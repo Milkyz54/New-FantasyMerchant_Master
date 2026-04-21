@@ -16,7 +16,7 @@ public static class QuickSmokeTester
 
     static void TestCsvParsing()
     {
-        string csv = "id,name,desc\n1,\"Hello, \""""World\""\"\",\"A field with comma\"\n2,Simple,No quotes";
+        string csv = "id,name,desc\n1,\"Hello, \"\"World\"\"\",\"A field with comma\"\n2,Simple,No quotes";
         var rows = CsvReflectionMapper.ParseText<SmokeCsvRow>(csv);
         Debug.Log($"[SmokeTest] CSV parsed rows={rows.Count}");
         foreach (var r in rows)

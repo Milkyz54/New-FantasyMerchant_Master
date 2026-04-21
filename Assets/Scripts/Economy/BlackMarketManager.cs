@@ -101,7 +101,7 @@ public class BlackMarketManager : MonoBehaviour
         yield return new WaitForSeconds(tip.durationDays * 24f * 3600f); // approximate real seconds
         tip.isActive = false;
         _tipModifiers.Remove(tip.resourceID);
-        DynamicMarket.Instance?.ClearEventModifier(tip.resourceID);
+        DynamicMarket.Instance?.SetEventModifier(tip.resourceID, 1f);
         Debug.Log($"[BlackMarket] Tip '{tip.description}' หมดอายุ");
     }
 
@@ -121,7 +121,7 @@ public class BlackMarketManager : MonoBehaviour
             if (bubble.timeRemaining <= 0f)
             {
                 activeBubbles.RemoveAt(i);
-                DynamicMarket.Instance?.ClearEventModifier(bubble.resourceID);
+                DynamicMarket.Instance?.SetEventModifier(bubble.resourceID, 1f);
                 Debug.Log($"[BlackMarket] Bubble '{bubble.description}' แตกแล้ว");
             }
         }
@@ -143,7 +143,7 @@ public class BlackMarketManager : MonoBehaviour
         };
         activeBubbles.Add(bubble);
         DynamicMarket.Instance?.SetEventModifier(resID, bubble.peakMultiplier);
-        WarningSystem.Instance?.AddAlert(WarningType.EconomyEvent, bubble.bubbleID, bubble.description, 0.8f);
+        WarningSystem.Instance?.AddAlert(WarningType.CrisisEvent, bubble.bubbleID, bubble.description, 0.8f);
         Debug.Log($"[BlackMarket] 💥 Market Bubble: {bubble.description} — {resID} x{bubble.peakMultiplier} for {bubble.durationDays} days");
     }
 

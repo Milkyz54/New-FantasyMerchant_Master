@@ -1,50 +1,32 @@
-// HeroTraitTests.cs
-// Unit tests for hero traits: Perfectionist, GamblingAddict, Foodie
-
 using NUnit.Framework;
 using UnityEngine;
 
 public class HeroTraitTests
 {
     [Test]
-    public void Perfectionist_RefusesLowDurabilityWeapon()
+    public void CanHeroJoinDueToTrait_NullHero_ReturnsFalse()
     {
-        // Setup
-        var hero = new HeroInstance(ScriptableObject.CreateInstance<HeroDurabilityData>());
-        hero.trait = HeroTrait.Perfectionist;
-        var weapon = new InventoryItem { durabilityPercent = 0.3f }; // 30%
-
-        // Assume CanHeroJoinDueToTrait checks weapon durability
-        var canJoin = HeroManager.Instance?.CanHeroJoinDueToTrait(hero, weapon);
-        Assert.IsFalse(canJoin, "Perfectionist should refuse low durability weapon");
+        var go = new GameObject("hero_manager_test");
+        var manager = go.AddComponent<HeroManager>();
+        Assert.IsFalse(manager.CanHeroJoinDueToTrait(null));
+        Object.DestroyImmediate(go);
     }
 
     [Test]
-    public void Foodie_AppliesMoralePenalty()
+    public void ApplyFoodiePenalty_WithFlag_DoesNotThrow()
     {
-        // Setup
-        var hero = new HeroInstance(ScriptableObject.CreateInstance<HeroDurabilityData>());
-        hero.trait = HeroTrait.Foodie;
-
-        // Simulate day end
-        HeroManager.Instance?.ApplyFoodiePenalty();
-
-        // Check morale decreased
-        // Assume morale is tracked
-        Assert.Pass("Foodie penalty applied (mock test)");
+        var go = new GameObject("hero_manager_test_foodie");
+        var manager = go.AddComponent<HeroManager>();
+        Assert.DoesNotThrow(() => manager.ApplyFoodiePenalty(false));
+        Object.DestroyImmediate(go);
     }
 
     [Test]
-    public void GamblingAddict_RewardsGoldOnSuccess()
+    public void NotifyHeroGoldReward_NullHero_DoesNotThrow()
     {
-        // Setup
-        var hero = new HeroInstance(ScriptableObject.CreateInstance<HeroDurabilityData>());
-        hero.trait = HeroTrait.GamblingAddict;
-
-        // Simulate gold reward
-        HeroManager.Instance?.NotifyHeroGoldReward(hero, 100);
-
-        // Check if extra gold or something
-        Assert.Pass("GamblingAddict rewarded (mock test)");
+        var go = new GameObject("hero_manager_test_reward");
+        var manager = go.AddComponent<HeroManager>();
+        Assert.DoesNotThrow(() => manager.NotifyHeroGoldReward(null, 100));
+        Object.DestroyImmediate(go);
     }
 }

@@ -3,6 +3,7 @@
 
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 
 public class BlackMarketTests
@@ -29,17 +30,18 @@ public class BlackMarketTests
     }
 
     [Test]
-    public void MarketBubble_Triggered()
+    public void MarketBubble_Triggered_OnDayEnd()
     {
-        // Setup
-        var bm = new BlackMarketManager();
+        var go = new GameObject("bm_test");
+        var bm = go.AddComponent<BlackMarketManager>();
         bm.bubbleRollChance = 1f; // always trigger
 
-        // Simulate day end
-        bm.HandleDayEnd(new CalendarDate());
+        var method = typeof(BlackMarketManager).GetMethod("HandleDayEnd", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.IsNotNull(method);
+        method.Invoke(bm, new object[] { new CalendarDate() });
 
-        // Check bubble created
         Assert.Greater(bm.activeBubbles.Count, 0, "Bubble should be triggered");
+        Object.DestroyImmediate(go);
     }
 
     [Test]

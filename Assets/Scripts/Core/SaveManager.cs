@@ -118,6 +118,12 @@ public class PlayerSessionSaveData
 }
 
 [Serializable]
+public class EquipmentSaveData
+{
+    public List<WeaponSaveData> storedWeapons = new();
+}
+
+[Serializable]
 public class GameSaveFile
 {
     public string          saveVersion   = "1.2";

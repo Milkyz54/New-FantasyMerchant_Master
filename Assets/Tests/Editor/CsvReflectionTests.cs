@@ -3,14 +3,21 @@ using System.Collections.Generic;
 
 public class CsvReflectionTests
 {
-    [Test]
-    public void SplitRow_HandlesEscapedQuotes()
+    class CsvRow
     {
-        var line = "1,\"Hello, \"\"World\"\"\",3";
-        var parts = CsvReflectionMapper.SplitRow(line);
-        Assert.AreEqual(3, parts.Length);
-        Assert.AreEqual("1", parts[0]);
-        Assert.AreEqual("Hello, \"World\"", parts[1]);
-        Assert.AreEqual("3", parts[2]);
+        public int id;
+        public string name;
+        public string desc;
+    }
+
+    [Test]
+    public void ParseText_HandlesEscapedQuotesAndCommas()
+    {
+        string csv = "id,name,desc\n1,\"Hello, \"\"World\"\"\",\"A field with comma\"\n";
+        var rows = CsvReflectionMapper.ParseText<CsvRow>(csv);
+        Assert.AreEqual(1, rows.Count);
+        Assert.AreEqual(1, rows[0].id);
+        Assert.AreEqual("Hello, \"World\"", rows[0].name);
+        Assert.AreEqual("A field with comma", rows[0].desc);
     }
 }
