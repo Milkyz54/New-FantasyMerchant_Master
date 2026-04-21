@@ -90,23 +90,31 @@ public class DynamicMarket : MonoBehaviour
     // ==================== Player Transactions ====================
 
     /// <summary>
-    /// ตรวจว่า resourceID นี้ขายได้ในฤดูปัจจุบันไหม
-    /// "All" หรือ null/empty = ขายได้ทุกฤดู
+    /// ตรวจว่า resourceID นี้ซื้อ/ขายได้ในฤดูปัจจุบันไหม
+    /// "All" หรือ null/empty = ทุกฤดู
+    /// รองรับหลายฤดู เช่น "Summer,Winter" (คั่นด้วย comma)
     /// </summary>
     public bool IsAvailableInCurrentSeason(string resourceID)
     {
         if (!_market.TryGetValue(resourceID, out var entry)) return false;
 
         string allowed = entry.seasonAvailable;
-        if (string.IsNullOrWhiteSpace(allowed) || allowed == "All") return true;
+        if (string.IsNullOrWhiteSpace(allowed) || allowed.Equals("All", System.StringComparison.OrdinalIgnoreCase))
+            return true;
 
         Season current = GameTimeManager.Instance != null
             ? GameTimeManager.Instance.CurrentSeason
-            : Season.Spring; // fallback ถ้า GameTimeManager ยังไม่พร้อม
+            : Season.Spring;
 
-        // รองรับทั้ง "Summer" และ "ฤดูร้อน" — เปรียบเทียบแบบ case-insensitive
-        return string.Equals(allowed.Trim(), current.ToString(),
-                             System.StringComparison.OrdinalIgnoreCase);
+        // [M3 FIX] รองรับ multi-season เช่น "Summer,Winter"
+        // เดิมรองรับแค่ฤดูเดียว — ถ้าใส่ "Summer,Winter" จะ return false เสมอ
+        string currentStr = current.ToString();
+        foreach (var s in allowed.Split(','))
+        {
+            if (string.Equals(s.Trim(), currentStr, System.StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
     }
 
     /// <summary>ผู้เล่นขายของ → กดดันราคา + รับเงิน</summary>
@@ -147,7 +155,25 @@ public class DynamicMarket : MonoBehaviour
     {
         if (!_market.TryGetValue(resourceID, out var entry)) return false;
 
+        // [M1 FIX] เช็ค season ก่อน — เดิมซื้อได้ทุกฤดูแม้ไอเทมเป็น seasonal
+        if (!IsAvailableInCurrentSeason(resourceID))
+        {
+            Season current = GameTimeManager.Instance?.CurrentSeason ?? Season.Spring;
+            Debug.LogWarning(
+                $"[Market] {resourceID} ซื้อได้เฉพาะฤดู '{entry.seasonAvailable}' " +
+                $"แต่ตอนนี้คือ {current}");
+            return false;
+        }
+
         int cost = Mathf.RoundToInt(entry.currentPrice * qty);
+
+        // [M2 FIX] เช็คว่า inventory รับได้ก่อน แล้วค่อยหักเงิน
+        // เดิม: SpendGold() ก่อน → ถ้า AddItem() ล้มเหลว (slot/weight เต็ม) เงินหายไปเลย
+        if (!Inventory.Instance.CanAddHeroItem(resourceID, qty))
+        {
+            Debug.LogWarning($"[Market] Inventory เต็ม ไม่สามารถซื้อ {resourceID} x{qty}");
+            return false;
+        }
         if (!Inventory.Instance.SpendGold(cost, TransactionType.MarketBuy,
             $"ซื้อ {resourceID} x{qty} @ {entry.currentPrice:F1}")) return false;
 
@@ -165,6 +191,18 @@ public class DynamicMarket : MonoBehaviour
     {
         foreach (var entry in _market.Values)
         {
+            // [M4 FIX] ไอเทม out-of-season → freeze ราคาไว้, ข้าม recovery/modifier ทั้งหมด
+            // เดิม: ยังคำนวณ RecoverPrice() และ externalModifier ทุกวัน
+            // → ราคาขยับแม้ไม่มีใครซื้อขายได้จริง ทำให้กลับมาเปิดตลาดแล้วราคาผิดปกติ
+            bool isSeasonActive = IsAvailableInCurrentSeason(entry.resourceID);
+            if (!isSeasonActive)
+            {
+                // reset volume แต่ไม่แตะราคา
+                entry.dailySellVolume = 0;
+                entry.dailyBuyVolume  = 0;
+                continue;
+            }
+
             // Price decay จาก sell pressure ที่เหลือ
             // Recovery ถ้า volume ต่ำ
             if (entry.dailySellVolume == 0 && entry.dailyBuyVolume == 0)
