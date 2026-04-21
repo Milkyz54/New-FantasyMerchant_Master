@@ -1,0 +1,4 @@
+﻿Time,Boss Type,Difficulty,Reward Gold,Drop Item (see Drop Item.csv),Drop Tier,Duration,Scope (PlanB / PlanA)
+10:00,Goblin King,Easy,50,Food Bundle,Common,15 min,PlanB
+15:00,Ogre Lord,Medium,80,Iron Gear,Rare,15 min,PlanB
+20:00,Fire Dragon,Hard,120,Crystal,Epic,15 min,PlanB

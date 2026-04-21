@@ -1,0 +1,54 @@
+Fantasy Merchant — แผนที่ไฟล์ C# (แก้โค้ดดูที่นี่ก่อน)
+อัปเดตตามโครงสร้างใน Assets/
+
+--- โฟลเดอร์หลัก ---
+Assets/_Data/
+  PlantData.cs
+    คลาสข้อมูลพืช (สืบทอด ItemDefinition) — ค่าจาก CSV ปลูก/เก็บเกี่ยว
+    แก้: เวลาโต, ราคา, ฤดูในข้อความ (SeasonCondition), การ import
+
+Assets/_Scripts/DataDefinitions/
+  ContentScopeKind.cs
+    enum PlanB / PlanA — ใช้กรองคอนเทนต์ build กับ runtime
+  ItemDefinition.cs
+    ฐานไอเทม (ID, ชื่อ, ประเภท, มูลค่า, ContentScope)
+  HeroDefinition.cs
+    ข้อมูลฮีโร่ (สเตต, ราคาจ้าง, ContentScope)
+  MonsterDefinition.cs
+    ข้อมูลมอนสเตอร์ (ดรอป, ContentScope)
+  RecipeDefinition.cs
+    สูตรคราฟ (วัตถุดิบ → ผลลัพธ์) — ยังไม่ผูก import อัตโนมัติจาก CSV
+
+Assets/_Scripts/Systems/
+  GameContentDatabase.cs
+    ScriptableObject รวมลิงก์ Plant/Item/Hero/Monster — ลากจาก Imported มาใส่
+    แก้: รายการอ้างอิง, ฟิลเตอร์ Enumerate*(ContentScopeKind?)
+  SimulationClock.cs
+    เวลาในเกม (วัน/ชั่วโมง) — 1 วัน = realSecondsPerGameDay วินาที
+  SeasonWeatherSystem.cs
+    ฤดู 3 แบบ + สภาพอากาศสุ่ม — คูณความเร็วปลูก (GetPlantGrowthMultiplier)
+  BossInvasionSystem.cs
+    บอสตามชั่วโมง (ดีฟอลต์ 10/15/20 น.) — event InvasionAnnounced
+    หมายเหตุ: ถ้าตั้งสองช่องเวลาเดียวกัน ระบบจะยิงแค่ช่องแรกในรายการ (กันซ้ำชั่วโมงต่อวัน)
+
+Assets/_Scripts/Editor/
+  FantasyMerchantCsvImporter.cs
+    Import CSV → สร้าง/อัปเดต .asset ใน Assets/_Data/Imported (มีเมนู Plan B scope)
+  FantasyMerchantDataPipeline.cs
+    Normalize CSV, validate, catalog
+  FantasyMerchantCsvUtility.cs
+    อ่าน/เขียน CSV (encoding)
+  FantasyMerchantCreateSystemsMenu.cs
+    เมนูสร้าง GameObject SimulationSystems (Clock + Weather + Boss)
+
+Assets/_Scripts/
+  FarmingPlot.cs
+    แปลงปลูก — สะสม "งานการเติบโต" ตามสภาพอากาศ (ไม่สะดุดเมื่อฝนเปลี่ยน)
+
+--- ข้อมูลดิบ (ไม่ใช่ C#) ---
+Doc/Data/ … CSV ต้นฉบับ
+Doc/NormalizedData/ … CSV หลัง normalize
+Doc/Game plan PDF/ … แผนเกม + Data_alignment_notes.txt
+
+--- ยังไม่มีโค้ดในโปรเจกต์ (ช่องว่างออกแบบ) ---
+ดันเจี้ยนต่อสู้จริง, อินเวนทอรี UI, เมือง/อาคาร, เซฟ/โหลด, เครือข่าย

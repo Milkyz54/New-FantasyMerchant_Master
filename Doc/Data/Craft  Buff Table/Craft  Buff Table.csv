@@ -1,0 +1,6 @@
+Craft / Buff Table,,,,,,
+,,,,,,
+Buff Name,Effect,Duration,Cost,Resource Used,Scaling,Type
+Attack Boost,+10% ATK,10 min,20 gold,Food,+2%/level,Combat
+Speed Boost,+15% Speed,5 min,15 gold,Fruit,+3%/level,Utility
+Defense Boost,+10% DEF,10 min,25 gold,Wood,+2%/level,Combat

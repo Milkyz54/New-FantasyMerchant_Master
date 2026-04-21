@@ -1,0 +1,7 @@
+ActivityID,Activity,Stamina Cost,Reward,Risk,Notes
+AC001,Farming,1,+15 gold,ต่ำ,income baseline
+AC002,Crafting,2,Buff item,ต่ำ,ใช้ resource
+AC003,Dungeon,30,+gold + drop,กลาง-สูง,core gameplay
+AC004,Boss Fight,50,Rare drop,สูง,จำกัดต่อวัน
+AC005,City Build,5,Passive income,ต่ำ,long-term
+AC006,Exploration Event,10,Random reward,กลาง,optional

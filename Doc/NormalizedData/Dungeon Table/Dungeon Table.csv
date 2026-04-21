@@ -1,0 +1,5 @@
+﻿Floor,Difficulty,Enemy HP,Reward Gold,Rare Drop Chance,Stamina Cost,Scope (PlanB / PlanA)
+1,Easy,50,10,1%,30,PlanB
+5,Medium,150,30,5%,30,PlanB
+10,Hard,300,60,10%,30,PlanB
+20,Boss,800,150,25%,30,PlanA

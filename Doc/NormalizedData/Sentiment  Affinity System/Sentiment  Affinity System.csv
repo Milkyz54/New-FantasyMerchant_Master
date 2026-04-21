@@ -1,0 +1,30 @@
+Sentiment Level ID,ระดับ,Score Range,Effect เมือง,Income Modifier,Special Effect
+ST001,แย่มาก,0–20,คนย้ายออก,-50%,event ลบ
+ST002,แย่,21–40,ทำงานช้า,-25%,complain
+ST003,ปกติ,41–60,ปกติ,0%,-
+ST004,ดี,61–80,ทำงานไว,0.15,bonus
+ST005,ดีมาก,81–100,peak,0.3,rare boost
+,,,,,
+,,,,,
+ตัวแปรที่มีผลต่อ Sentiment,,,,,
+Factor ID,ปัจจัย,Effect,Source,,
+SF001,Carbon สูง,-10,โรงงาน,,
+SF002,อาคารพัง,-15,Maintenance,,
+SF003,มีสวนสนุก,20,Amusement,,
+SF004,มีบริการดี,15,Service,,
+SF005,ภัยพิบัติ,-20,Event,,
+SF006,ความแออัด,-10,Population,,
+,,,,,
+,,,,,
+Affinity (ความผูกพันผู้เล่น-เมือง),,,,,
+Affinity ID,ระดับ,Effect,,,
+AF001,Low,ไม่มีโบนัส,,,
+AF002,Medium,ลด OPEX 5%,,,
+AF003,High,เพิ่ม income 10%,,,
+AF004,Max,unlock event พิเศษ,,,
+,,,,,
+,,,,,
+Intent:,,,,,
+,,,,,
+ทำให้ “เมืองมีชีวิต”,,,,,
+Player ต้องบาลานซ์ “เงิน vs ความสุข”,,,,,

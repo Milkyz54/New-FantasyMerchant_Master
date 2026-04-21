@@ -1,0 +1,7 @@
+Fantasy Merchant Validation Report
+Generated: 2026-04-19 00:59:52
+
+[OK] Doc/NormalizedData/Raw Materials & Supply Chain/Raw Materials & Supply Chain.csv
+[OK] Doc/NormalizedData/Resource Table/Resource Table.csv
+[OK] Doc/NormalizedData/Hero Type/Hero Type.csv
+[OK] Doc/NormalizedData/Monster Type/Monster Type.csv

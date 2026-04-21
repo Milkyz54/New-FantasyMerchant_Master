@@ -1,0 +1,39 @@
+SourceName,RawRelativePath,NormalizedRelativePath,HeaderRowIndex,HeaderColumnCount
+Animal Feed System,Doc/Data/Animal Feed System/Animal Feed System.csv,Doc/NormalizedData/Animal Feed System/Animal Feed System.csv,1,8
+Boss Event Table,Doc/Data/Boss Event Table/Boss Event Table.csv,Doc/NormalizedData/Boss Event Table/Boss Event Table.csv,2,8
+City  Passive Income Table,Doc/Data/City  Passive Income Table/City  Passive Income Table.csv,Doc/NormalizedData/City  Passive Income Table/City  Passive Income Table.csv,2,6
+Craft  Buff Table,Doc/Data/Craft  Buff Table/Craft  Buff Table.csv,Doc/NormalizedData/Craft  Buff Table/Craft  Buff Table.csv,2,7
+Customer Segments,Doc/Data/Customer Segments/Customer Segments.csv,Doc/NormalizedData/Customer Segments/Customer Segments.csv,2,14
+Drop Item,Doc/Data/Drop Item/Drop Item.csv,Doc/NormalizedData/Drop Item/Drop Item.csv,0,11
+Dungeon Table,Doc/Data/Dungeon Table/Dungeon Table.csv,Doc/NormalizedData/Dungeon Table/Dungeon Table.csv,2,7
+Economy Balance Table (สำคัญมาก),Doc/Data/Economy Balance Table (สำคัญมาก)/Economy Balance Table (สำคัญมาก).csv,Doc/NormalizedData/Economy Balance Table (สำคัญมาก)/Economy Balance Table (สำคัญมาก).csv,0,5
+Environmental Disaster,Doc/Data/Environmental Disaster/Environmental Disaster.csv,Doc/NormalizedData/Environmental Disaster/Environmental Disaster.csv,2,10
+Events & Seasonality,Doc/Data/Events & Seasonality/Events & Seasonality.csv,Doc/NormalizedData/Events & Seasonality/Events & Seasonality.csv,2,8
+Finance, Tax & Legal,Doc/Data/Finance, Tax & Legal/Finance, Tax & Legal.csv,Doc/NormalizedData/Finance, Tax & Legal/Finance, Tax & Legal.csv,1,7
+Financial Assets,Doc/Data/Financial Assets/Financial Assets.csv,Doc/NormalizedData/Financial Assets/Financial Assets.csv,1,8
+Finished Goods - Retai,Doc/Data/Finished Goods - Retai/Finished Goods - Retai.csv,Doc/NormalizedData/Finished Goods - Retai/Finished Goods - Retai.csv,2,15
+Fixed Assets & Infrastructure,Doc/Data/Fixed Assets & Infrastructure/Fixed Assets & Infrastructure.csv,Doc/NormalizedData/Fixed Assets & Infrastructure/Fixed Assets & Infrastructure.csv,4,15
+Fixed Assets Maintenance,Doc/Data/Fixed Assets Maintenance/Fixed Assets Maintenance.csv,Doc/NormalizedData/Fixed Assets Maintenance/Fixed Assets Maintenance.csv,2,7
+Food & Beverage Processing,Doc/Data/Food & Beverage Processing/Food & Beverage Processing.csv,Doc/NormalizedData/Food & Beverage Processing/Food & Beverage Processing.csv,1,7
+Hero Fatigue  Stress System,Doc/Data/Hero Fatigue  Stress System/Hero Fatigue  Stress System.csv,Doc/NormalizedData/Hero Fatigue  Stress System/Hero Fatigue  Stress System.csv,4,8
+Hero Type,Doc/Data/Hero Type/Hero Type.csv,Doc/NormalizedData/Hero Type/Hero Type.csv,0,10
+Human Capital  OPEX,Doc/Data/Human Capital  OPEX/Human Capital  OPEX.csv,Doc/NormalizedData/Human Capital  OPEX/Human Capital  OPEX.csv,1,9
+Item Sinks,Doc/Data/Item Sinks/Item Sinks.csv,Doc/NormalizedData/Item Sinks/Item Sinks.csv,2,5
+Livestock & Animal Assets,Doc/Data/Livestock & Animal Assets/Livestock & Animal Assets.csv,Doc/NormalizedData/Livestock & Animal Assets/Livestock & Animal Assets.csv,1,7
+Logistics + Freshness System,Doc/Data/Logistics + Freshness System/Logistics + Freshness System.csv,Doc/NormalizedData/Logistics + Freshness System/Logistics + Freshness System.csv,3,7
+Maintenance Cycle Logic,Doc/Data/Maintenance Cycle Logic/Maintenance Cycle Logic.csv,Doc/NormalizedData/Maintenance Cycle Logic/Maintenance Cycle Logic.csv,2,3
+Market Risks & Content,Doc/Data/Market Risks & Content/Market Risks & Content.csv,Doc/NormalizedData/Market Risks & Content/Market Risks & Content.csv,2,14
+Marketing & Promotion Tools,Doc/Data/Marketing & Promotion Tools/Marketing & Promotion Tools.csv,Doc/NormalizedData/Marketing & Promotion Tools/Marketing & Promotion Tools.csv,1,11
+Monster Type,Doc/Data/Monster Type/Monster Type.csv,Doc/NormalizedData/Monster Type/Monster Type.csv,0,10
+Price Volatility,Doc/Data/Price Volatility/Price Volatility.csv,Doc/NormalizedData/Price Volatility/Price Volatility.csv,11,6
+Raw Materials & Supply Chain,Doc/Data/Raw Materials & Supply Chain/Raw Materials & Supply Chain.csv,Doc/NormalizedData/Raw Materials & Supply Chain/Raw Materials & Supply Chain.csv,2,14
+Resource Table,Doc/Data/Resource Table/Resource Table.csv,Doc/NormalizedData/Resource Table/Resource Table.csv,0,8
+Scaling Logic,Doc/Data/Scaling Logic/Scaling Logic.csv,Doc/NormalizedData/Scaling Logic/Scaling Logic.csv,2,6
+Sentiment  Affinity System,Doc/Data/Sentiment  Affinity System/Sentiment  Affinity System.csv,Doc/NormalizedData/Sentiment  Affinity System/Sentiment  Affinity System.csv,3,6
+Service & Experience,Doc/Data/Service & Experience/Service & Experience.csv,Doc/NormalizedData/Service & Experience/Service & Experience.csv,2,15
+Service & PR,Doc/Data/Service & PR/Service & PR.csv,Doc/NormalizedData/Service & PR/Service & PR.csv,1,8
+Stamina Cost,Doc/Data/Stamina Cost/Stamina Cost.csv,Doc/NormalizedData/Stamina Cost/Stamina Cost.csv,0,5
+UI Data Mapping,Doc/Data/UI Data Mapping/UI Data Mapping.csv,Doc/NormalizedData/UI Data Mapping/UI Data Mapping.csv,3,5
+Waste Management  ESG,Doc/Data/Waste Management  ESG/Waste Management  ESG.csv,Doc/NormalizedData/Waste Management  ESG/Waste Management  ESG.csv,1,9
+Weaponry & Tool Crafting,Doc/Data/Weaponry & Tool Crafting/Weaponry & Tool Crafting.csv,Doc/NormalizedData/Weaponry & Tool Crafting/Weaponry & Tool Crafting.csv,1,8
+บริการฟื้นฟู (เชื่อม City),Doc/Data/บริการฟื้นฟู (เชื่อม City)/บริการฟื้นฟู (เชื่อม City).csv,Doc/NormalizedData/บริการฟื้นฟู (เชื่อม City)/บริการฟื้นฟู (เชื่อม City).csv,3,8

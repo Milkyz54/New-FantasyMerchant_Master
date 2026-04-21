@@ -1,0 +1,7 @@
+Economy Balance Table (สำคัญมาก),,,,
+,,,,
+System,Gold Gain,Gold Sink,Net Effect,Risk
+Farming,+15/min,0,15,Low
+Dungeon,+25/run,-10 (fail),15,Medium
+City,+Passive,Upkeep,Stable,Low
+Craft,0,-Gold,Sink,Low

@@ -1,0 +1,36 @@
+ID,ชื่ออาคาร,ประเภท,แหล่งได้มา,พื้นที่,ค่าก่อสร้าง,OPEX/ชม.,Capacity,รายได้/ชม.,Primary Effect,เลเวล,Carbon,Durability,Sentiment,Secondary Effect
+SV001,โรงเตี๊ยม,Service,สร้าง,3x3,150,5,10,40,-Fatigue,1,ต่ำ,120,12,ฟื้น stamina
+SV002,ร้านอาหาร,Service,สร้าง,3x3,200,6,12,50,+Buff,2,ต่ำ,120,15,เพิ่ม ATK
+SV003,ร้านกาแฟ,Service,สร้าง,2x2,250,5,8,45,+Regen,3,ต่ำ,100,10,regen stamina
+SV004,โรงแรม,Service,ปลดล็อก,4x4,1000,20,20,150,+Recovery,6,กลาง,150,18,ฟื้นเต็ม
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+Recovery (ฟื้นฟู),,,,,,,,,,,,,,
+ID,ชื่ออาคาร,ประเภท,แหล่งได้มา,พื้นที่,ค่าก่อสร้าง,OPEX/ชม.,Capacity,รายได้/ชม.,Primary Effect,เลเวล,Carbon,Durability,Sentiment,Secondary Effect
+SE001,อาบน้ำแร่ร้อน,Recovery,สร้าง,3x3,300,6,10,50,-Fatigue++,2,ต่ำ,120,15,ฟื้นเร็ว
+SE002,สปาหรู,Recovery,ปลดล็อก,4x4,800,15,15,120,-Fatigue+++,5,กลาง,150,20,ฟื้นแรง
+SE003,ศูนย์ฟื้นฟู,Recovery,ปลดล็อก,4x4,1200,25,20,180,Full Recovery,8,กลาง,180,25,ฟื้นเต็ม
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+Amusement (สวนสนุก),,,,,,,,,,,,,,
+ID,ชื่ออาคาร,ประเภท,แหล่งได้มา,พื้นที่,ค่าก่อสร้าง,OPEX/ชม.,Capacity,รายได้/ชม.,Primary Effect,เลเวล,Carbon,Durability,Sentiment,Secondary Effect
+AM001,ม้าหมุน,Amusement,สร้าง,3x3,300,8,20,80,+Happiness,2,ต่ำ,120,20,เพิ่มความสุข
+AM002,รถไฟเหาะ,Amusement,สร้าง,4x4,800,15,30,150,+ATK Buff,4,กลาง,150,25,buff ฮีโร่
+AM003,บ้านผีสิง,Amusement,สร้าง,3x3,700,12,25,130,+Crit,5,กลาง,140,18,เพิ่ม crit
+AM004,Ferris Wheel,Amusement,สร้าง,3x3,600,10,20,100,+Stamina Regen,3,ต่ำ,130,22,regen
+AM005,Water Park,Amusement,ปลดล็อก,5x5,1200,25,40,250,+All Buff,7,สูง,180,30,buff รวม
+AM006,Theme Park,Amusement,ปลดล็อก,6x6,2000,40,60,400,+10% ALL,10,สูง,200,40,endgame
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+Production (ผลิตทรัพยากร),,,,,,,,,,,,,,
+ID,ชื่ออาคาร,ประเภท,แหล่งได้มา,พื้นที่,ค่าก่อสร้าง,OPEX/ชม.,Capacity,รายได้/ชม.,Primary Effect,เลเวล,Carbon,Durability,Sentiment,Secondary Effect
+PR001,โรงเลื่อย,Production,สร้าง,3x3,200,6,10,0,+Wood,2,กลาง,120,-2,resource
+PR002,โรงถลุงเหล็ก,Production,สร้าง,3x3,400,10,10,0,+Iron,4,สูง,130,-5,resource
+PR003,ห้องทดลอง,Production,ปลดล็อก,4x4,800,20,8,0,+Crystal,6,สูง,150,-8,rare
+,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,
+หมวดเทคโนโลยีและงานวิจัย (R&D / Intangible Assets),,,,,,,,,,,,,,
+ID,ชื่อเทคโนโลยี,ประเภท,แหล่งได้มา,Carbon Footprint,Durability (Obsolescence),Sentiment Score,ค่าวิจัย,ผลกระทบ (Outcome),,,,,,
+RD001,ปุ๋ยชีวภาพนาโน,เกษตร,ซื้อสิ่งปลูกสร้าง,-10 (ลดสารเคมี),30 วัน (ต้องวิจัยใหม่),92,"10,000",พืชโตไวขึ้น 50%,,,,,,
+RD002,ระบบ CRM ฮีโร่,การตลาด,ซื้อสิ่งปลูกสร้าง,+1,Infinite (ถาวร),88,"25,000",ฮีโร่ SSR มาเมืองบ่อยขึ้น,,,,,,
+RD003,การถลุงเหล็กไร้ควัน,อุตสาหกรรม,ซื้อสิ่งปลูกสร้าง,-40 (Eco-Friendly),Infinite,98 (คนเมืองรักเลย),"100,000",ลด Carbon ของโรงงานทั้งหมด,,,,,,

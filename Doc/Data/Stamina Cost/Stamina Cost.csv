@@ -1,0 +1,14 @@
+,,,,
+Activity,Stamina Cost,Reward,Risk,Notes
+Farming (ต่อครั้ง),1,+15 gold,ต่ำ,income baseline
+Crafting,2,Buff item,ต่ำ,ใช้ resource
+Dungeon (ต่อชั้น),30,+gold + drop,กลาง-สูง,core gameplay
+Boss Fight,50,Rare drop,สูง,จำกัดต่อวัน
+City Build,5,Passive income,ต่ำ,long-term
+Exploration Event,10,Random reward,กลาง,optional
+,,,,
+,,,,
+ตรงกับที่กำหนด,,,,
+,,,,
+Max 200,,,,
+ลงดัน ~6–12 ชั้น / run,,,,

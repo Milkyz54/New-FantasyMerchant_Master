@@ -1,0 +1,8 @@
+﻿,,,,,,
+,,,,,,
+,,,,,,
+Resource Name,Type,Rarity,Base Value,Source,Usage,Notes,Scope (PlanB / PlanA)
+Gold,Currency,Common,1,All,ซื้อ / อัปเกรด,Core economy,PlanB
+Wood,Material,Common,2,Farming,Craft,Early game,PlanB
+Food,Consumable,Common,3,Farming,Buff,ใช้ stamina,PlanB
+Crystal,Rare,Rare,50,Dungeon,Upgrade,Late game,PlanA

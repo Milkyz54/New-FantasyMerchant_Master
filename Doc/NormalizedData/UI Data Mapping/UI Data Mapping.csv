@@ -1,0 +1,18 @@
+ID,ชื่อตัวแปร (Field Name),ประเภทข้อมูล (Data Type),Icon Path (Placeholder),คำอธิบาย (Short Desc TH)
+UI_001,Total_Revenue,Float / Double,Icons/UI_Gold_In,รายได้รวมทั้งหมดในรอบวัน
+UI_002,Net_Profit,Float / Double,Icons/UI_Profit,กำไรสุทธิหลังหัก Upkeep
+UI_003,Current_Tax_Rate,Percent (%),Icons/UI_Tax,อัตราภาษีที่เมืองเรียกเก็บปัจจุบัน
+UI_004,Penalty_Level,Integer (0-2),Icons/UI_Alert,"ระดับบทลงโทษ (0=ปกติ, 2=วิกฤต)"
+UI_005,Item_Efficiency,Percent (%),Icons/UI_Buff,ประสิทธิภาพบัฟจากสวนสนุกปัจจุบัน
+,,,,
+,,,,
+,,,,
+,,,,
+เป้าหมาย: ตัวแปรสำหรับดึงไปโชว์บน Dashboard ที่ออกแบบไว้,,,,
+,,,,
+UI_ID,Data_Field (ตัวแปร),Display_Name (ชื่อที่โชว์),Icon_Ref,คำอธิบาย (Short Desc)
+UI_001,daily_revenue,รายได้วันนี้,icon_gold_in,รวมยอดขายวัตถุดิบและค่าตั๋วสวนสนุก
+UI_002,total_upkeep,ค่าใช้จ่ายเมือง,icon_gold_out,รวมค่าบำรุงรักษาอาคารตาม Tier ปัจจุบัน
+UI_003,happiness_index,ความสุขประชากร,icon_heart,ส่งผลต่อตัวคูณราคาขาย (Price Multiplier)
+UI_004,boss_threat_lv,ระดับการคุกคาม,icon_boss,บอกสถานะก่อนเกิด Boss Invasion
+UI_005,cash_flow_status,สถานะกระแสเงินสด,icon_chart,"บอกว่าตอนนี้ ""กำไร"" หรือ ""ถังแตก"""
