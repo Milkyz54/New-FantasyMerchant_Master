@@ -1,0 +1,13 @@
+,,,,,,,,
+รหัส,Monster Type,Level Range,HP,ATK,Drop Gold,Drop Item,Drop Rate,Notes
+MS001,Slime,1–3,50,5,5–10,Wood / Food,80%,เริ่มเกม
+MS002,Goblin,3–6,100,10,10–20,Food / Iron,70%,กลางต้น
+MS003,Wolf,5–8,150,15,15–25,Meat / Fur,65%,เร็ว
+MS004,Skeleton,7–10,200,20,20–30,Bone / Iron,60%,ดันลึก
+MS005,Orc,10–15,300,25,30–50,Iron / Gear,50%,mid game
+MS006,Elemental,15–20,400,30,40–60,Crystal,30%,rare source
+MS007,Phantom,18–20,500,40,50–80,Magic Fruit,20%,rare มาก
+,,,,,,,,
+,,,,,,,,
+,,,,,,,,
+,เชื่อมกับระบบ:,Crystal / Magic Fruit = rare resource,,,,,,

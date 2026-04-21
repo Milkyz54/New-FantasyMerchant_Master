@@ -1,0 +1,6 @@
+BossID,Boss Name,Level,HP,ATK,Reward Gold,Drop Item,DropRate,Special,Notes,IconPath
+BS001,Goblin King,1,500,30,50,RS003,1.0,เรียกลูกน้อง,10:00 invasion,Icons/Boss/BS001
+BS002,Ogre Lord,2,800,50,80,RS004,0.7,Stun,15:00 invasion,Icons/Boss/BS002
+BS003,Fire Dragon,3,1200,80,120,RS005,0.5,Burn,20:00 invasion,Icons/Boss/BS003
+BS004,Shadow Demon,4,1500,100,150,RS006,0.3,Lifesteal,deep dungeon boss,Icons/Boss/BS004
+BS005,Ancient Titan,5,2000,120,200,IS_005,0.2,AoE Smash,endgame boss,Icons/Boss/BS005

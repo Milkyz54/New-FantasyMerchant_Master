@@ -1,0 +1,4 @@
+UtilityItemID,NameTH,EffectType,GrowthDays,YieldBonus,GoldCostModifierPct,IconPath,Notes
+UT001,บัวรดน้ำพื้นฐาน,Watering,1,0,0,Icons/Item/UT001,ลดเวลาโต 1 วัน
+UT002,น้ำยาบำรุงพืช,Watering,2,1,0,Icons/Item/UT002,ลดเวลาโต 2 วัน เพิ่มผลผลิต 1
+UT003,ชุดเครื่องมือช่างคราฟ,CraftAssist,0,0,-10,Icons/Item/UT003,ลดต้นทุนการคราฟ 10%

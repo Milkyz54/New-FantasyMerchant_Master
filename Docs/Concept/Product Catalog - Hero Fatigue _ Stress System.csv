@@ -1,0 +1,10 @@
+Hero Fatigue / Stress System,,,,,,,
+,,,,,,,
+ระบบนี้ = ตัว “บังคับพัก” + “เพิ่ม Sink (ดูดเงิน)” + “ทำให้ Loop สมจริง”,,,,,,,
+,,,,,,,
+Fatigue Level,Stamina Regen,Combat Efficiency,Effect,Trigger,Recovery Method,Cost (Gold),Time
+Fresh,0,100%,ปกติ,เริ่มเกม / พักเต็ม,-,-,-
+Tired,-10%,95%,ฟาร์มช้าลง,ใช้ stamina > 100,พัก / โรงเตี๊ยม,10,2 นาที
+Exhausted,-25%,85%,ดาเมจลด,ใช้ stamina > 150,อาบน้ำแร่ (SE001),25,3 นาที
+Burnout,-50%,70%,เสี่ยงแพ้สูง,ใช้ stamina = 0,โรงเตี๊ยม + อาหาร,50,5 นาที
+Collapse,-80%,50%,ใช้งานไม่ได้,ฝืนเล่น,Forced Rest,0,5 นาที

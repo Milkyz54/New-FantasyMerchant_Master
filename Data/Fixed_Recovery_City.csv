@@ -1,0 +1,6 @@
+Service ID,Service Name,Effect,Fatigue Reduce,Stamina Restore,Cost,Duration,Notes
+SE001,อาบน้ำแร่ร้อน,ฟื้นฟูเร็ว,-40,50,25,3,mid-tier
+SV001,โรงเตี๊ยม,ฟื้นฟูพื้นฐาน,-25,30,10,2,early game
+SV002,ร้านอาหาร,ลด fatigue + buff,-20,20,15,2,ATK support
+SE002,Spa ระดับสูง,ฟื้นฟูเต็ม,-70,100,60,5,late game
+EV001,Festival Event,ล้าง fatigue,-100,80,0,1,event only
