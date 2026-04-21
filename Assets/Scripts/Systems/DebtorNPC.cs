@@ -13,6 +13,7 @@ public class DebtorNPC : MonoBehaviour
     {
         public string npcID;
         public string name;
+        public string reasonKey;
         public string demandMessage;
         public int goldDemanded;
         public bool isActive;
@@ -28,26 +29,64 @@ public class DebtorNPC : MonoBehaviour
     {
         if (Instance != null) { Destroy(gameObject); return; }
         Instance = this;
+        DontDestroyOnLoad(gameObject);
     }
 
     void Start()
     {
         // Subscribe to bankruptcy events
         if (BankruptcyManager.Instance != null)
-            BankruptcyManager.Instance.OnDefault += OnPlayerDefault;
+            BankruptcyManager.Instance.OnLoanDefaulted += HandleLoanDefaulted;
+    }
+
+    void OnDestroy()
+    {
+        if (BankruptcyManager.Instance != null)
+            BankruptcyManager.Instance.OnLoanDefaulted -= HandleLoanDefaulted;
     }
 
     // ==================== API ====================
 
+    void HandleLoanDefaulted(LoanRecord _)
+    {
+        SpawnDebtor(
+            "loan_default",
+            "จ่ายหนี้เงินกู้ด้วย! ถ้าผิดนัดอีก เมืองจะพังหนักกว่าเดิม!",
+            Random.Range(50, 200),
+            WarningType.CrisisEvent);
+    }
+
+    public void OnCityUpkeepArrears(int outstandingDebt, int missedDays)
+    {
+        // เริ่มส่งเจ้าหนี้ทวงค่าบำรุงเมื่อค้าง 2 วันขึ้นไป
+        if (missedDays < 2 || outstandingDebt <= 0) return;
+
+        int demand = Mathf.Clamp(Mathf.RoundToInt(outstandingDebt * 0.25f), 40, 300);
+        SpawnDebtor(
+            "upkeep_arrears",
+            $"ค่าบำรุงเมืองค้าง {missedDays} วันแล้ว! รีบชำระก่อนโครงสร้างจะพัง",
+            demand,
+            WarningType.CityUpkeepArrears);
+    }
+
     public void OnPlayerDefault()
     {
-        // Add a new debtor
+        // backward compatibility: รองรับโค้ดเก่าที่เรียกชื่อเดิม
+        HandleLoanDefaulted(null);
+    }
+
+    void SpawnDebtor(string reasonKey, string message, int demandGold, WarningType warningType)
+    {
+        if (activeDebtors.Exists(d => d.isActive && d.reasonKey == reasonKey))
+            return;
+
         var debtor = new DebtorData
         {
             npcID = $"DEBTOR_{Random.Range(1000,9999)}",
             name = GetRandomDebtorName(),
-            demandMessage = "จ่ายค่าบำรุงเมืองด้วย! ไม่งั้นบ้านนายจะโดนเผา!",
-            goldDemanded = Random.Range(50, 200),
+            reasonKey = reasonKey,
+            demandMessage = message,
+            goldDemanded = demandGold,
             isActive = true
         };
         activeDebtors.Add(debtor);
@@ -59,7 +98,7 @@ public class DebtorNPC : MonoBehaviour
         }
 
         // Alert
-        WarningSystem.Instance?.AddAlert(WarningType.Crisis, debtor.npcID, $"{debtor.name}: {debtor.demandMessage}", 0.9f);
+        WarningSystem.Instance?.AddAlert(warningType, debtor.npcID, $"{debtor.name}: {debtor.demandMessage}", 0.9f);
 
         Debug.Log($"[Debtor] 👤 {debtor.name} มาหา: {debtor.demandMessage} ({debtor.goldDemanded} gold)");
     }

@@ -145,6 +145,7 @@ public class DailyCycleManager : MonoBehaviour
             missedUpkeepDays = Mathf.Clamp(missedUpkeepDays + 1, 0, 999);
             Debug.LogWarning(
                 $"[DailyCycle] ค้างค่าบำรุงเมือง {remainingDebt} ทอง ({missedUpkeepDays} วัน) — เมืองเสื่อมเร็ว รายได้ลด ป้องกันเมืองอ่อนลง");
+            DebtorNPC.Instance?.OnCityUpkeepArrears(outstandingUpkeepDebt, missedUpkeepDays);
         }
         else if (totalDue > 0)
         {
