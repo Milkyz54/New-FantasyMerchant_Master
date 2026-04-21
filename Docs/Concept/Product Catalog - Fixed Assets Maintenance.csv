@@ -1,0 +1,8 @@
+Fixed Assets Maintenance,,,,,,
+,,,,,,
+Building,Durability Max,Decay Rate,Repair Threshold,Repair Cost,Repair Time,Effect if Not Repaired
+House,100,-1 / 2 นาที,<50,20,1 นาที,income -20%
+Market,150,-2 / 2 นาที,<75,50,2 นาที,income -30%
+Amusement Park,200,-3 / 2 นาที,<100,100,3 นาที,buff -50%
+Tavern,120,-2 / 2 นาที,<60,40,2 นาที,fatigue recovery -30%
+Spa,180,-3 / 2 นาที,<90,80,3 นาที,stamina restore -40%

@@ -1,0 +1,39 @@
+Price Volatility (ความผันผวนราคา),,,,,
+,,,,,
+ระบบนี้ = หัวใจตลาด + ทำให้เกมมีชีวิต,,,,,
+,,,,,
+,,,,,
+Resource Price Volatility,,,,,
+,,,,,
+Resource,Base Price,Volatility,Price Range,Trigger,Notes
+Gold,1,ต่ำ,คงที่,-,currency
+Wood,2,ต่ำ,1.5–2.5,ฟาร์มเยอะ,stable
+Food,3,กลาง,2–5,demand สูง,ใช้บ่อย
+Iron,5,กลาง,3–7,craft,mid
+Crystal,50,สูง,30–80,dungeon,rare
+Magic Fruit,80,สูงมาก,50–120,boss,ultra rare
+,,,,,
+,,,,,
+,,,,,
+,,,,,
+Market Behavior,,,,,
+Event,Effect,,,,
+ผู้เล่นฟาร์มเยอะ,ราคาลด,,,,
+ของขาดตลาด,ราคาขึ้น,,,,
+Boss Drop,ราคาลดชั่วคราว,,,,
+Event Festival,ราคาพุ่ง,,,,
+,,,,,
+,,,,,
+Volatility Level Definition,,,,,
+Level,% Change Range,Behavior,,,
+Low,±10%,stable,,,
+Medium,±30%,fluctuate,,,
+High,±60%,risky,,,
+Extreme,±100%,gambling,,,
+,,,,,
+,,,,,
+Design Intent:,,,,,
+,,,,,
+ทำให้ “ขาย vs เก็บ” เป็น decision,,,,,
+เพิ่ม replay value,,,,,
+เชื่อมกับ Dungeon / Boss,,,,,

@@ -1,0 +1,14 @@
+Maintenance Cycle Logic,,
+,,
+Cycle Type,Interval,Effect
+Passive Decay,ทุก 2 นาที,durability ลด
+Soft Warning,<70%,แจ้งเตือน
+Critical,<40%,efficiency ลดหนัก
+Broken,0,หยุดทำงาน
+,,
+,,
+ Design Intent:,,
+,,
+Passive income ต้อง “มีค่าใช้จ่าย”,,
+ป้องกัน AFK รวย,,
+บังคับ player กลับมาเล่น,,
