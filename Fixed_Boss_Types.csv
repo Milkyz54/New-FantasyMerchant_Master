@@ -1,0 +1,9 @@
+BossID,Boss Name,Level,HP,ATK,Reward Gold,Drop Item,DropRate,Special,Notes,IconPath
+BS001,Goblin King,Easy,500.0,30.0,50.0,Food Bundle,1.0,เรียกลูกน้อง,10:00,Icons/Boss/BS001
+BS002,Ogre Lord,Medium,800.0,50.0,80.0,Iron Gear,0.7,Stun,mid,Icons/Boss/BS002
+BS003,Fire Dragon,Hard,1200.0,80.0,120.0,Crystal,0.5,Burn,15:00,Icons/Boss/BS003
+BS004,Shadow Demon,Very Hard,1500.0,100.0,150.0,Magic Fruit,0.3,Lifesteal,20:00,Icons/Boss/BS004
+BS005,Ancient Titan,Extreme,2000.0,120.0,200.0,Epic Gear,0.2,AoE Smash,endgame,Icons/Boss/BS005
+, IMPORTANT (กันเงินเฟ้อ):,,,,,,,,,Icons/Boss/nan
+,บอส = เน้นของ ไม่เน้น gold,,,,,,,,,Icons/Boss/nan
+,drop จำกัด → คุม economy,,,,,,,,,Icons/Boss/nan

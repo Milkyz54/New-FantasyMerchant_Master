@@ -1,0 +1,238 @@
+// DynamicMarket.cs
+// ระบบตลาดแบบ Dynamic — Supply & Demand ป้องกันความน่าเบื่อ
+// ถ้าผู้เล่นขาย "ผัก" เยอะเกินไปใน 1 วัน ราคาพรุ่งนี้จะตก (Price Decay)
+// ถ้าไม่ขายเลย ราคาค่อยๆ ฟื้น (Recovery)
+
+using System.Collections.Generic;
+using UnityEngine;
+
+[System.Serializable]
+public class MarketEntry
+{
+    public string resourceID;
+    public float  basePrice;
+    public float  currentPrice;
+    public float  volatilityFactor;  // 0.1 = Low, 0.3 = Med, 0.6 = High, 1.0 = Extreme
+    public int    dailySellVolume;   // จำนวนที่ขายวันนี้
+    public int    dailyBuyVolume;    // จำนวนที่ซื้อวันนี้
+    public float  priceMin;
+    public float  priceMax;
+    // Modifier จาก event/season/environment
+    public float  externalModifier  = 1f;
+
+    // "All" | "Spring" | "Summer" | "Autumn" | "Winter"
+    // ขายได้เฉพาะฤดูที่กำหนด, "All" = ไม่จำกัดฤดู
+    public string seasonAvailable   = "All";
+}
+
+public class DynamicMarket : MonoBehaviour
+{
+    public static DynamicMarket Instance { get; private set; }
+
+    [Header("Tuning")]
+    [Tooltip("ราคาตกต่อ % ของ volume ที่ขายเกิน threshold")]
+    [Range(0f, 1f)] public float sellPressureRate   = 0.05f;
+    [Tooltip("ราคาฟื้นต่อวันที่ไม่มี volume")]
+    [Range(0f, 1f)] public float priceRecoveryRate  = 0.03f;
+    [Tooltip("ขายเกินกี่ชิ้นถึงเริ่มกดราคา")]
+    public int sellVolumeThreshold = 10;
+
+    private Dictionary<string, MarketEntry> _market = new();
+
+    public event System.Action<string, float> OnPriceChanged; // resourceID, newPrice
+
+    void Awake()
+    {
+        if (Instance != null) { Destroy(gameObject); return; }
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+    }
+
+    /// <summary>เรียกหลัง GlobalDataLibrary พร้อม เพื่อ seed ข้อมูลราคาเริ่มต้น</summary>
+    public void Initialize(CSVLoader csv)
+    {
+        if (csv?.Prices == null) return;
+        foreach (var p in csv.Prices)
+        {
+            if (string.IsNullOrWhiteSpace(p.resourceID) || p.basePrice <= 0) continue;
+            float vol = p.volatility switch
+            {
+                "ต่ำ"   => 0.10f,
+                "กลาง"  => 0.30f,
+                "สูง"   => 0.60f,
+                "สูงมาก" => 1.00f,
+                _       => 0.10f
+            };
+            // parse price range "30–80"
+            float pMin = p.basePrice * 0.5f;
+            float pMax = p.basePrice * 2.0f;
+            var parts = p.priceRange?.Split('–');
+            if (parts?.Length == 2)
+            {
+                if (float.TryParse(parts[0].Trim(), out float lo)) pMin = lo;
+                if (float.TryParse(parts[1].Trim(), out float hi)) pMax = hi;
+            }
+            _market[p.resourceID] = new MarketEntry
+            {
+                resourceID       = p.resourceID,
+                basePrice        = p.basePrice,
+                currentPrice     = p.basePrice,
+                volatilityFactor = vol,
+                priceMin         = pMin,
+                priceMax         = pMax,
+                seasonAvailable  = string.IsNullOrWhiteSpace(p.seasonAvailable)
+                                   ? "All" : p.seasonAvailable
+            };
+        }
+        Debug.Log($"[DynamicMarket] Seeded {_market.Count} items");
+    }
+
+    // ==================== Player Transactions ====================
+
+    /// <summary>
+    /// ตรวจว่า resourceID นี้ขายได้ในฤดูปัจจุบันไหม
+    /// "All" หรือ null/empty = ขายได้ทุกฤดู
+    /// </summary>
+    public bool IsAvailableInCurrentSeason(string resourceID)
+    {
+        if (!_market.TryGetValue(resourceID, out var entry)) return false;
+
+        string allowed = entry.seasonAvailable;
+        if (string.IsNullOrWhiteSpace(allowed) || allowed == "All") return true;
+
+        Season current = GameTimeManager.Instance != null
+            ? GameTimeManager.Instance.CurrentSeason
+            : Season.Spring; // fallback ถ้า GameTimeManager ยังไม่พร้อม
+
+        // รองรับทั้ง "Summer" และ "ฤดูร้อน" — เปรียบเทียบแบบ case-insensitive
+        return string.Equals(allowed.Trim(), current.ToString(),
+                             System.StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>ผู้เล่นขายของ → กดดันราคา + รับเงิน</summary>
+    public int SellItem(string resourceID, int qty)
+    {
+        if (!_market.TryGetValue(resourceID, out var entry))
+        {
+            Debug.LogWarning($"[Market] ไม่รู้จัก {resourceID}");
+            return 0;
+        }
+
+        // เช็ค seasonal availability ก่อนอนุญาตให้ขาย
+        if (!IsAvailableInCurrentSeason(resourceID))
+        {
+            Season current = GameTimeManager.Instance?.CurrentSeason ?? Season.Spring;
+            Debug.LogWarning(
+                $"[Market] {resourceID} ขายได้เฉพาะฤดู '{entry.seasonAvailable}' " +
+                $"แต่ตอนนี้คือ {current}");
+            return 0; // UI ควรเช็ค IsAvailableInCurrentSeason() ก่อนแสดงปุ่ม Sell
+        }
+
+        // BUG FIX: Inventory.RemoveItem signature = (itemID, qty, fromWarehouse=false, desc="")
+        // ต้องระบุ fromWarehouse=false ก่อน desc
+        if (!Inventory.Instance.RemoveItem(resourceID, qty, fromWarehouse: false, desc: "market sell")) return 0;
+
+        int revenue = Mathf.RoundToInt(entry.currentPrice * qty);
+        Inventory.Instance.AddGold(revenue, TransactionType.MarketSell,
+            $"ขาย {resourceID} x{qty} @ {entry.currentPrice:F1}");
+
+        entry.dailySellVolume += qty;
+        ApplySellPressure(entry);
+        OnPriceChanged?.Invoke(resourceID, entry.currentPrice);
+        return revenue;
+    }
+
+    /// <summary>ผู้เล่นซื้อของ → ดันราคาขึ้นเล็กน้อย</summary>
+    public bool BuyItem(string resourceID, int qty)
+    {
+        if (!_market.TryGetValue(resourceID, out var entry)) return false;
+
+        int cost = Mathf.RoundToInt(entry.currentPrice * qty);
+        if (!Inventory.Instance.SpendGold(cost, TransactionType.MarketBuy,
+            $"ซื้อ {resourceID} x{qty} @ {entry.currentPrice:F1}")) return false;
+
+        Inventory.Instance.AddItem(resourceID, qty, desc: "market buy");
+        entry.dailyBuyVolume += qty;
+        ApplyBuyPressure(entry);
+        OnPriceChanged?.Invoke(resourceID, entry.currentPrice);
+        return true;
+    }
+
+    // ==================== Day End Tick ====================
+
+    /// <summary>เรียกจาก DailyCycleManager ทุกวัน</summary>
+    public void ProcessDayEnd()
+    {
+        foreach (var entry in _market.Values)
+        {
+            // Price decay จาก sell pressure ที่เหลือ
+            // Recovery ถ้า volume ต่ำ
+            if (entry.dailySellVolume == 0 && entry.dailyBuyVolume == 0)
+                RecoverPrice(entry);
+
+            // Apply external modifiers (event/weather)
+            if (!Mathf.Approximately(entry.externalModifier, 1f))
+            {
+                float target = entry.basePrice * entry.externalModifier;
+                entry.currentPrice = Mathf.Lerp(entry.currentPrice, target, 0.3f);
+                entry.currentPrice = Mathf.Clamp(entry.currentPrice, entry.priceMin, entry.priceMax);
+            }
+
+            // Reset daily volume
+            entry.dailySellVolume = 0;
+            entry.dailyBuyVolume  = 0;
+            OnPriceChanged?.Invoke(entry.resourceID, entry.currentPrice);
+        }
+    }
+
+    // ==================== Event/Season Modifier ====================
+
+    /// <summary>ปรับ external modifier จาก event (เรียกจาก DailyCycleManager)</summary>
+    public void SetEventModifier(string resourceID, float modifier)
+    {
+        if (_market.TryGetValue(resourceID, out var entry))
+            entry.externalModifier = modifier;
+    }
+
+    public void ClearEventModifiers()
+    {
+        foreach (var e in _market.Values)
+            e.externalModifier = 1f;
+    }
+
+    // ==================== Queries ====================
+
+    public float GetPrice(string resourceID)
+        => _market.TryGetValue(resourceID, out var e) ? e.currentPrice : 0f;
+
+    public MarketEntry GetEntry(string resourceID)
+        => _market.TryGetValue(resourceID, out var e) ? e : null;
+
+    public Dictionary<string, MarketEntry> GetAllEntries() => _market;
+
+    // ==================== Internal ====================
+
+    void ApplySellPressure(MarketEntry entry)
+    {
+        int excess = entry.dailySellVolume - sellVolumeThreshold;
+        if (excess <= 0) return;
+        float drop = entry.basePrice * sellPressureRate * (excess / (float)sellVolumeThreshold);
+        drop *= entry.volatilityFactor;
+        entry.currentPrice = Mathf.Max(entry.priceMin, entry.currentPrice - drop);
+    }
+
+    void ApplyBuyPressure(MarketEntry entry)
+    {
+        float rise = entry.basePrice * 0.02f * entry.volatilityFactor;
+        entry.currentPrice = Mathf.Min(entry.priceMax, entry.currentPrice + rise);
+    }
+
+    void RecoverPrice(MarketEntry entry)
+    {
+        if (Mathf.Approximately(entry.currentPrice, entry.basePrice)) return;
+        entry.currentPrice = Mathf.Lerp(entry.currentPrice, entry.basePrice,
+            priceRecoveryRate * entry.volatilityFactor);
+        if (Mathf.Abs(entry.currentPrice - entry.basePrice) < 0.5f)
+            entry.currentPrice = entry.basePrice;
+    }
+}
