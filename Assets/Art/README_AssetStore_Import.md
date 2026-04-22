@@ -4,6 +4,7 @@ This folder is prepared so new visual packs from Unity Asset Store can be droppe
 
 ## Recommended flow
 
+0. In Unity menu run `FantasyMerchant/Project Setup/Prepare Project For Asset Store`.
 1. Import package into `Assets/Art/AssetStore/_Incoming/<PackName>/`.
 2. Review licenses and remove demo scenes/scripts you do not use.
 3. Move finalized assets into category folders under `Assets/Art/Production/`.
@@ -29,3 +30,8 @@ This folder is prepared so new visual packs from Unity Asset Store can be droppe
 
 Gameplay systems remain in `Assets/Scripts`.
 Runtime data remains in `Assets/Resources/Data`.
+
+## One-click check before Play
+
+Run `FantasyMerchant/Project Setup/Validate Ready To Play`.
+If presentation assets are still missing, the game will run in placeholder mode instead of breaking.

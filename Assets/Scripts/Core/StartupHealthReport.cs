@@ -21,6 +21,7 @@ public static class StartupHealthReport
             ("LoginManager", LoginManager.Instance != null),
             ("SaveManager", SaveManager.Instance != null),
             ("GameSessionManager", GameSessionManager.Instance != null),
+            ("PresentationProfile", PresentationProfileRuntime.Current != null),
         };
 
         bool allOk = true;
@@ -34,6 +35,14 @@ public static class StartupHealthReport
         }
 
         sb.AppendLine($"[StartupHealth] RESULT: {(allOk ? "PASS" : "FAIL")}");
+        if (!PresentationProfileRuntime.HasSavedProfile())
+            sb.AppendLine("[StartupHealth] INFO: Using runtime fallback presentation profile (import Asset Store packs and create Resources/Config profile when ready).");
+
+        if (PresentationProfileRuntime.Current != null && PresentationProfileRuntime.Current.logMissingPresentationAssets)
+        {
+            PresentationProfileRuntime.ValidateOptionalAssetPaths(out string presentationReport);
+            sb.AppendLine(presentationReport);
+        }
         sb.AppendLine("[StartupHealth] --------------------------------");
 
         if (allOk) Debug.Log(sb.ToString());

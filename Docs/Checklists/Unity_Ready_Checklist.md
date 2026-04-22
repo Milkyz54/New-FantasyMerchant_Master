@@ -121,3 +121,9 @@
   - New Game/Continue ได้
   - Save/Load ได้
   - Day progression และ dungeon/farm/crafting action ทำงาน
+
+## 9. Asset Store Ready Gate (No Code Restructure Needed)
+- รัน `FantasyMerchant/Project Setup/Prepare Project For Asset Store` อย่างน้อยหนึ่งครั้ง
+- ตรวจว่ามีไฟล์ `Assets/Resources/Config/GamePresentationProfile.asset`
+- ถ้ายังไม่ลง art pack ครบ ให้รันต่อได้ใน placeholder mode
+- ก่อนเดโม/เทสต์ ให้กด `FantasyMerchant/Project Setup/Validate Ready To Play`
