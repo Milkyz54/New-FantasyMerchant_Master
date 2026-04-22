@@ -118,6 +118,14 @@ public class FarmManager : MonoBehaviour
     public FarmPlotState GetPlot(string plotID)
         => plots.Find(p => p.plotID == plotID);
 
+    public bool AddPlot(string plotID)
+    {
+        if (string.IsNullOrWhiteSpace(plotID)) return false;
+        if (plots.Exists(p => p.plotID == plotID)) return false;
+        plots.Add(new FarmPlotState { plotID = plotID });
+        return true;
+    }
+
     public int GetDaysUntilHarvest(string plotID)
     {
         var plot = GetPlot(plotID);

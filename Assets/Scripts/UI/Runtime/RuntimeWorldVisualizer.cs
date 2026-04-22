@@ -3,9 +3,13 @@ using UnityEngine;
 
 public class RuntimeWorldVisualizer : MonoBehaviour
 {
+    public static RuntimeWorldVisualizer Instance { get; private set; }
+
     private readonly Dictionary<string, GameObject> _farmObjects = new();
     private readonly Dictionary<string, GameObject> _buildingObjects = new();
     private readonly Dictionary<string, GameObject> _heroObjects = new();
+    private readonly Dictionary<string, GameObject> _decorBlocks = new();
+    private int _nextDecorIndex = 1;
 
     private Sprite _pixel;
     private GameObject _ground;
@@ -23,6 +27,8 @@ public class RuntimeWorldVisualizer : MonoBehaviour
 
     void Awake()
     {
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        Instance = this;
         _pixel = BuildPixelSprite();
         ConfigureCamera();
         EnsureGround();
@@ -49,6 +55,47 @@ public class RuntimeWorldVisualizer : MonoBehaviour
     {
         if (_ground != null) return;
         _ground = CreateRect("Ground", new Vector3(0f, -0.3f, 8f), new Vector2(24f, 13f), new Color(0.38f, 0.72f, 0.32f), -20);
+    }
+
+    public bool TryAddBuildingById(string buildingID)
+    {
+        if (string.IsNullOrWhiteSpace(buildingID) || DailyCycleManager.Instance == null)
+            return false;
+
+        var building = DailyCycleManager.Instance.GetOrCreateBuilding(buildingID);
+        return building != null;
+    }
+
+    public bool TryAddBuildingByNameContains(string keyword)
+    {
+        if (string.IsNullOrWhiteSpace(keyword) || CSVLoader.Instance?.Assets == null || DailyCycleManager.Instance == null)
+            return false;
+
+        foreach (var asset in CSVLoader.Instance.Assets)
+        {
+            if (asset == null || string.IsNullOrWhiteSpace(asset.buildingID)) continue;
+            bool match = asset.buildingName != null && asset.buildingName.Contains(keyword, System.StringComparison.OrdinalIgnoreCase);
+            if (!match) continue;
+            var created = DailyCycleManager.Instance.GetOrCreateBuilding(asset.buildingID);
+            if (created != null) return true;
+        }
+
+        return false;
+    }
+
+    public bool TryAddFarmPlot()
+    {
+        if (FarmManager.Instance == null) return false;
+        int next = FarmManager.Instance.plots.Count + 1;
+        string id = $"PLOT{next:000}";
+        return FarmManager.Instance.AddPlot(id);
+    }
+
+    public void AddDecorBlock(string label, Color color, Vector2 size)
+    {
+        string key = $"{label}_{_nextDecorIndex++}";
+        var go = CreateRect($"Decor_{key}", GetDecorPosition(_decorBlocks.Count), size, color, 4);
+        _decorBlocks[key] = go;
     }
 
     void SyncFarmPlots()
@@ -143,5 +190,12 @@ public class RuntimeWorldVisualizer : MonoBehaviour
         tex.SetPixel(0, 0, Color.white);
         tex.Apply();
         return Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+    }
+
+    Vector3 GetDecorPosition(int index)
+    {
+        int col = index % 6;
+        int row = index / 6;
+        return new Vector3(3.5f + col * 1.4f, -3.5f + row * 1.0f, 0f);
     }
 }

@@ -92,6 +92,7 @@ public class RuntimeGameHUD : MonoBehaviour
         DrawFarmPanel();
         DrawCraftPanel();
         DrawDungeonPanel();
+        DrawBuildPalettePanel();
         DrawSavePanel();
     }
 
@@ -284,6 +285,47 @@ public class RuntimeGameHUD : MonoBehaviour
             _statusMessage = "Save deleted";
         }
         GUI.Label(new Rect(450, 410, 670, 64), _statusMessage);
+    }
+
+    void DrawBuildPalettePanel()
+    {
+        GUI.Box(new Rect(16, 490, 1120, 92), "Build Palette (บ้าน/แปลงผัก/สวนสนุก/บล็อก)");
+
+        if (GUI.Button(new Rect(30, 520, 160, 24), "Add House"))
+        {
+            bool ok = RuntimeWorldVisualizer.Instance != null &&
+                      (RuntimeWorldVisualizer.Instance.TryAddBuildingByNameContains("House") ||
+                       RuntimeWorldVisualizer.Instance.TryAddBuildingById("BLD001"));
+            _statusMessage = ok ? "House added" : "House add failed";
+        }
+
+        if (GUI.Button(new Rect(200, 520, 160, 24), "Add Farm Plot"))
+        {
+            bool ok = RuntimeWorldVisualizer.Instance != null && RuntimeWorldVisualizer.Instance.TryAddFarmPlot();
+            _statusMessage = ok ? "Farm plot added" : "Farm plot add failed";
+        }
+
+        if (GUI.Button(new Rect(370, 520, 160, 24), "Add Amusement"))
+        {
+            bool ok = RuntimeWorldVisualizer.Instance != null &&
+                      (RuntimeWorldVisualizer.Instance.TryAddBuildingByNameContains("Amusement") ||
+                       RuntimeWorldVisualizer.Instance.TryAddBuildingById("BLD003"));
+            _statusMessage = ok ? "Amusement park added" : "Amusement add failed";
+        }
+
+        if (GUI.Button(new Rect(540, 520, 160, 24), "Add Block"))
+        {
+            RuntimeWorldVisualizer.Instance?.AddDecorBlock("block", new Color(0.60f, 0.60f, 0.65f), new Vector2(1.1f, 1.1f));
+            _statusMessage = "Decor block added";
+        }
+
+        if (GUI.Button(new Rect(710, 520, 200, 24), "Add Market Building"))
+        {
+            bool ok = RuntimeWorldVisualizer.Instance != null &&
+                      (RuntimeWorldVisualizer.Instance.TryAddBuildingByNameContains("Market") ||
+                       RuntimeWorldVisualizer.Instance.TryAddBuildingById("BLD002"));
+            _statusMessage = ok ? "Market building added" : "Market add failed";
+        }
     }
 
     void DrawSummary()
