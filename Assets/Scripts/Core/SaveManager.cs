@@ -167,7 +167,14 @@ public class SaveManager : MonoBehaviour
     [Tooltip("เก็บจำนวน backup save ล่าสุด (timestamped files) ระหว่าง autosaves)")]
     public int maxSaveBackups = 3;
 
-    private string EffectiveSaveFileName => LoginManager.Instance?.CurrentSaveFileStem ?? saveFileName;
+    private string EffectiveSaveFileName
+    {
+        get
+        {
+            var raw = LoginManager.Instance?.CurrentSaveFileStem ?? saveFileName;
+            return SanitizeSaveFileStem(raw);
+        }
+    }
     private string SavePath => Path.Combine(Application.persistentDataPath, $"{EffectiveSaveFileName}.json");
     private float  _autoSaveTimer;
     private Action<CalendarDate> _onDayEndHandler;
@@ -811,5 +818,24 @@ public class SaveManager : MonoBehaviour
         }
 
         return true;
+    }
+
+    static string SanitizeSaveFileStem(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return "gamesave";
+
+        string fileNameOnly = Path.GetFileNameWithoutExtension(input);
+        if (string.IsNullOrWhiteSpace(fileNameOnly))
+            return "gamesave";
+
+        var chars = new List<char>(fileNameOnly.Length);
+        foreach (char ch in fileNameOnly)
+        {
+            chars.Add(char.IsLetterOrDigit(ch) || ch == '_' || ch == '-' ? ch : '_');
+        }
+
+        string sanitized = new string(chars.ToArray()).Trim('_');
+        return string.IsNullOrWhiteSpace(sanitized) ? "gamesave" : sanitized;
     }
 }
