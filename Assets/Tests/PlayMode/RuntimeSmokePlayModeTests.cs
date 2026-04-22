@@ -103,6 +103,86 @@ public class RuntimeSmokePlayModeTests
         Assert.AreEqual(WeatherType.Storm, WeatherManager.Instance.CurrentWeather);
     }
 
+    [UnityTest]
+    public System.Collections.IEnumerator UpkeepDebt_SaveLoad_PersistsPenaltyState()
+    {
+        yield return WaitForBootstrap();
+
+        ConfigureUniqueSaveStem("playmode_debt");
+        SaveManager.Instance.DeleteSave();
+
+        DailyCycleManager.Instance.LoadUpkeepPenaltyState(0, 0);
+        DailyCycleManager.Instance.AddOutstandingDebt(amount: 240, daysIncrement: 3);
+        Assert.Greater(DailyCycleManager.Instance.OutstandingUpkeepDebt, 0);
+        Assert.GreaterOrEqual(DailyCycleManager.Instance.MissedUpkeepDays, 1);
+
+        SaveManager.Instance.SaveGame();
+        DailyCycleManager.Instance.LoadUpkeepPenaltyState(0, 0);
+
+        Assert.IsTrue(SaveManager.Instance.LoadGame(), "Debt state should load from save");
+        Assert.AreEqual(240, DailyCycleManager.Instance.OutstandingUpkeepDebt);
+        Assert.AreEqual(3, DailyCycleManager.Instance.MissedUpkeepDays);
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator Invasion_TriggersBySchedule_AndNoDefenderCallIsSafe()
+    {
+        yield return WaitForBootstrap();
+
+        var invasion = BossInvasionManager.Instance;
+        Assert.NotNull(invasion);
+
+        var checkTrigger = typeof(BossInvasionManager).GetMethod("CheckInvasionTrigger", BindingFlags.Instance | BindingFlags.NonPublic);
+        var resolveDefeat = typeof(BossInvasionManager).GetMethod("ResolveDefeat", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.NotNull(checkTrigger);
+        Assert.NotNull(resolveDefeat);
+
+        checkTrigger.Invoke(invasion, new object[] { new CalendarDate { day = 1, month = 1, year = 1, timeOfDay = 10f } });
+        Assert.AreEqual(InvasionState.Incoming, invasion.State);
+        Assert.AreEqual(InvasionDifficulty.Weak, invasion.CurrentDiff);
+        invasion.StartFight(new System.Collections.Generic.List<HeroInstance>()); // should not throw on empty defenders
+        resolveDefeat.Invoke(invasion, new object[] { InvasionDifficulty.Weak, null });
+
+        checkTrigger.Invoke(invasion, new object[] { new CalendarDate { day = 1, month = 1, year = 1, timeOfDay = 15f } });
+        Assert.AreEqual(InvasionDifficulty.Mid, invasion.CurrentDiff);
+        resolveDefeat.Invoke(invasion, new object[] { InvasionDifficulty.Mid, null });
+
+        checkTrigger.Invoke(invasion, new object[] { new CalendarDate { day = 1, month = 1, year = 1, timeOfDay = 20f } });
+        Assert.AreEqual(InvasionDifficulty.Hard, invasion.CurrentDiff);
+        resolveDefeat.Invoke(invasion, new object[] { InvasionDifficulty.Hard, null });
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator BossHeartAndGradeRoll_PersistAfterSaveLoad()
+    {
+        yield return WaitForBootstrap();
+
+        ConfigureUniqueSaveStem("playmode_grade");
+        SaveManager.Instance.DeleteSave();
+
+        var inventory = Inventory.Instance;
+        var heroes = HeroManager.Instance;
+        Assert.NotNull(inventory);
+        Assert.NotNull(heroes);
+        Assert.Greater(heroes.Heroes.Count, 0, "Need at least one starter hero");
+
+        var giveBossHeart = typeof(BossInvasionManager).GetMethod("GiveBossHeart", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.NotNull(giveBossHeart);
+        giveBossHeart.Invoke(BossInvasionManager.Instance, new object[] { InvasionDifficulty.Hard });
+        Assert.GreaterOrEqual(inventory.GetWarehouseCount("BH003"), 1, "Boss heart should be granted");
+
+        var hero = heroes.Heroes[0];
+        bool rerolled = heroes.RerollHeroGrade(hero.heroID, "BH003", fromWarehouse: true);
+        Assert.IsTrue(rerolled, "Hero grade reroll should succeed");
+        HeroGrade rolledGrade = heroes.GetHero(hero.heroID).grade;
+        Assert.IsTrue(Enum.IsDefined(typeof(HeroGrade), rolledGrade));
+
+        SaveManager.Instance.SaveGame();
+        heroes.GetHero(hero.heroID).ApplyGrade(HeroGrade.C, preserveHealthRatio: true);
+        Assert.IsTrue(SaveManager.Instance.LoadGame(), "Save should load");
+        Assert.AreEqual(rolledGrade, heroes.GetHero(hero.heroID).grade, "Rolled grade should persist after load");
+    }
+
     private static System.Collections.IEnumerator WaitForBootstrap()
     {
         EnsureBootstrapperExists();
