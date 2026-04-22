@@ -337,6 +337,13 @@ public class BossInvasionManager : MonoBehaviour
 
     void HandleDayEnd(CalendarDate date) => _easyDone = _midDone = _hardDone = false;
 
+    public void RunScheduledChecksNow()
+    {
+        var now = GameTimeManager.Instance?.Now;
+        if (now != null)
+            CheckInvasionTrigger(now);
+    }
+
     public float     BossHPPercent  => _currentBoss != null && _currentBoss.hp > 0
         ? Mathf.Max(0f, (float)_bossCurrentHP / _currentBoss.hp) : 0f;
     public float     TimerRemaining => _timerRemaining;

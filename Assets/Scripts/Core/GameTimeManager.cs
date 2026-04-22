@@ -122,6 +122,15 @@ public class GameTimeManager : MonoBehaviour
         OnDayEnd?.Invoke(_current);
     }
 
+    /// <summary>
+    /// Runtime-friendly day advancement entry point for menu/UI actions.
+    /// Keeps all day-end hooks consistent by reusing the same internal flow.
+    /// </summary>
+    public void AdvanceOneDayForDebug()
+    {
+        AdvanceOneDay();
+    }
+
     void TickActiveEvents()
     {
         for (int i = _activeEvents.Count - 1; i >= 0; i--)

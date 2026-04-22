@@ -103,6 +103,8 @@ public class GameBootstrapper : MonoBehaviour
         EnsureSystem<LoginManager>("LoginManager");
         EnsureSystem<SaveManager>("SaveManager");
         var session = EnsureSystem<GameSessionManager>("GameSessionManager");
+        EnsureSystem<GameFlowManager>("GameFlowManager");
+        EnsureSystem<EarlyGameProgressionDirector>("EarlyGameProgressionDirector");
 
         // [B2 FIX] BankruptcyManager.Awake() subscribe event ขณะสร้าง
         // แต่ Inventory/GameTimeManager อาจยังไม่ได้ค่า config ครบในตอนนั้น

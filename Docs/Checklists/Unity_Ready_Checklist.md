@@ -106,3 +106,18 @@
 6. ทดสอบ Invasion + Boss Heart + Hero Grade Roll
 7. ทดสอบ Farm + Craft + Equip
 8. จด error/warning ที่เหลือแล้วเก็บทีละรายการ
+
+## 8. Steam-Ready Build Gate (Windows + macOS)
+- ตั้งค่า `Project Settings > Player` ให้ไม่ใช้ค่า template:
+  - `Company Name` ต้องไม่ใช่ `DefaultCompany`
+  - `Application Identifier` ต้องไม่ใช่ `com.DefaultCompany.2D-URP`
+- ตรวจ build gate ใน Unity menu:
+  - `FantasyMerchant/Build/Validate Build Gate`
+- สร้าง build ผ่านเมนู:
+  - `FantasyMerchant/Build/Windows (Steam Ready)`
+  - `FantasyMerchant/Build/macOS (Steam Ready)`
+- หลัง build ให้รัน smoke test:
+  - เข้าหน้า Main Menu
+  - New Game/Continue ได้
+  - Save/Load ได้
+  - Day progression และ dungeon/farm/crafting action ทำงาน

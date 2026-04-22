@@ -8,6 +8,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using UnityEngine;
 
 // ==================== Save Data Containers ====================
@@ -124,10 +126,20 @@ public class EquipmentSaveData
 }
 
 [Serializable]
+public class DisplaySettingsSaveData
+{
+    public int width;
+    public int height;
+    public bool fullscreen;
+    public float masterVolume = 1f;
+}
+
+[Serializable]
 public class GameSaveFile
 {
     public string          saveVersion   = "1.2";
     public string          saveTimestamp;
+    public string          integrityHash;
     public PlayerSessionSaveData player;
     public InventorySaveData inventory;
     public TimeSaveData      time;
@@ -141,6 +153,7 @@ public class GameSaveFile
     public FarmSaveData           farm;
     public GatheringSaveData      gathering;
     public EquipmentSaveData      equipment;
+    public DisplaySettingsSaveData settings;
 }
 
 [Serializable]
@@ -242,7 +255,10 @@ public class SaveManager : MonoBehaviour
                 farm          = CollectFarm(),
                 gathering     = CollectGathering(),
                 equipment     = CollectEquipment(),
+                settings      = CollectDisplaySettings(),
             };
+
+            file.integrityHash = ComputeIntegrityHash(file);
 
             string json = JsonUtility.ToJson(file, prettyPrint: true);
 
@@ -266,7 +282,7 @@ public class SaveManager : MonoBehaviour
     /// <summary>โหลดจากไฟล์ — return false ถ้าไม่พบไฟล์</summary>
     public bool LoadGame()
     {
-        if (!File.Exists(SavePath))
+        if (!TryResolveLoadCandidate(out string loadPath))
         {
             Debug.Log("[Save] ไม่พบไฟล์ save — เริ่มเกมใหม่");
             return false;
@@ -274,7 +290,7 @@ public class SaveManager : MonoBehaviour
 
         try
         {
-            string json = File.ReadAllText(SavePath);
+            string json = File.ReadAllText(loadPath);
             string migratedJson = PrepareJsonForLoad(json);
             var    file = JsonUtility.FromJson<GameSaveFile>(migratedJson);
 
@@ -301,7 +317,11 @@ public class SaveManager : MonoBehaviour
             ApplyFarm(file.farm);
             ApplyGathering(file.gathering);
             ApplyEquipment(file.equipment);
+            ApplyDisplaySettings(file.settings);
             WarningSystem.Instance?.EvaluateAll(DailyCycleManager.Instance?.cityBuildings ?? new List<BuildingInstance>());
+
+            if (!string.Equals(loadPath, SavePath, StringComparison.Ordinal))
+                Debug.LogWarning($"[Save] โหลดจาก backup file: {loadPath}");
 
             Debug.Log($"[Save] ✅ โหลดสำเร็จ (saved: {file.saveTimestamp})");
             OnLoadCompleted?.Invoke();
@@ -490,6 +510,17 @@ public class SaveManager : MonoBehaviour
         };
     }
 
+    DisplaySettingsSaveData CollectDisplaySettings()
+    {
+        return new DisplaySettingsSaveData
+        {
+            width = Screen.currentResolution.width,
+            height = Screen.currentResolution.height,
+            fullscreen = Screen.fullScreen,
+            masterVolume = AudioListener.volume
+        };
+    }
+
     PlayerSessionSaveData CollectPlayerSession()
     {
         return new PlayerSessionSaveData
@@ -612,6 +643,15 @@ public class SaveManager : MonoBehaviour
     void ApplyEquipment(EquipmentSaveData data)
     {
         EquipmentManager.Instance?.LoadStoredWeapons(data?.storedWeapons);
+    }
+
+    void ApplyDisplaySettings(DisplaySettingsSaveData data)
+    {
+        if (data == null) return;
+        int width = Mathf.Max(800, data.width);
+        int height = Mathf.Max(600, data.height);
+        AudioListener.volume = Mathf.Clamp01(data.masterVolume);
+        Screen.SetResolution(width, height, data.fullscreen);
     }
 
     void ValidateProfile(PlayerSessionSaveData data)
@@ -771,6 +811,7 @@ public class SaveManager : MonoBehaviour
     bool ValidateGameSave(GameSaveFile file)
     {
         if (file == null) { Debug.LogWarning("[Save] null save file"); return false; }
+        if (!ValidateIntegrity(file)) { Debug.LogWarning("[Save] integrity hash mismatch"); return false; }
         if (file.inventory == null) { Debug.LogWarning("[Save] inventory section missing"); return false; }
         if (file.time == null) { Debug.LogWarning("[Save] time section missing"); return false; }
         if (file.time.timeOfDay < 0f || file.time.timeOfDay >= 24f) { Debug.LogWarning("[Save] invalid timeOfDay"); return false; }
@@ -792,6 +833,70 @@ public class SaveManager : MonoBehaviour
         }
 
         return true;
+    }
+
+    bool ValidateIntegrity(GameSaveFile file)
+    {
+        if (file == null) return false;
+        if (string.IsNullOrWhiteSpace(file.integrityHash))
+            return true; // legacy save
+
+        string actual = ComputeIntegrityHash(file);
+        return string.Equals(file.integrityHash, actual, StringComparison.Ordinal);
+    }
+
+    string ComputeIntegrityHash(GameSaveFile file)
+    {
+        if (file == null) return string.Empty;
+
+        string existingHash = file.integrityHash;
+        file.integrityHash = string.Empty;
+        string normalized = JsonUtility.ToJson(file, prettyPrint: false);
+        file.integrityHash = existingHash;
+
+        byte[] bytes = Encoding.UTF8.GetBytes(normalized);
+        using var sha = SHA256.Create();
+        byte[] hash = sha.ComputeHash(bytes);
+        var sb = new StringBuilder(hash.Length * 2);
+        foreach (byte b in hash) sb.Append(b.ToString("X2"));
+        return sb.ToString();
+    }
+
+    bool TryResolveLoadCandidate(out string resolvedPath)
+    {
+        resolvedPath = SavePath;
+        if (File.Exists(SavePath))
+            return true;
+
+        var backup = GetMostRecentBackup();
+        if (string.IsNullOrWhiteSpace(backup))
+            return false;
+
+        resolvedPath = backup;
+        return true;
+    }
+
+    string GetMostRecentBackup()
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(SavePath);
+            if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir))
+                return string.Empty;
+
+            var stem = Path.GetFileNameWithoutExtension(SavePath);
+            var ext = Path.GetExtension(SavePath);
+            var files = Directory.GetFiles(dir, $"{stem}.bak.*{ext}");
+            if (files.Length == 0)
+                return string.Empty;
+
+            Array.Sort(files, (a, b) => StringComparer.OrdinalIgnoreCase.Compare(b, a));
+            return files[0];
+        }
+        catch
+        {
+            return string.Empty;
+        }
     }
 
     bool ValidateItems(List<ItemStack> items, string sectionName)

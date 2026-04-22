@@ -183,6 +183,53 @@ public class RuntimeSmokePlayModeTests
         Assert.AreEqual(rolledGrade, heroes.GetHero(hero.heroID).grade, "Rolled grade should persist after load");
     }
 
+    [UnityTest]
+    public System.Collections.IEnumerator GameFlow_MainMenuToGameplayToSummary_Works()
+    {
+        yield return WaitForBootstrap();
+
+        Assert.NotNull(GameFlowManager.Instance);
+        Assert.AreEqual(GameFlowState.MainMenu, GameFlowManager.Instance.CurrentState);
+
+        GameFlowManager.Instance.StartGameplay();
+        Assert.AreEqual(GameFlowState.Gameplay, GameFlowManager.Instance.CurrentState);
+
+        GameFlowManager.Instance.OpenSummary();
+        Assert.AreEqual(GameFlowState.Summary, GameFlowManager.Instance.CurrentState);
+
+        GameFlowManager.Instance.ReturnToGameplay();
+        Assert.AreEqual(GameFlowState.Gameplay, GameFlowManager.Instance.CurrentState);
+    }
+
+    [UnityTest]
+    public System.Collections.IEnumerator SaveLoad_FallsBackToLatestBackup_WhenPrimaryMissing()
+    {
+        yield return WaitForBootstrap();
+
+        ConfigureUniqueSaveStem("playmode_backup");
+        SaveManager.Instance.DeleteSave();
+
+        Inventory.Instance.SetStartGold(321);
+        SaveManager.Instance.SaveGame();
+
+        Inventory.Instance.SetStartGold(654);
+        SaveManager.Instance.SaveGame();
+
+        string stem = LoginManager.Instance.CurrentProfile.saveFileStem;
+        string savePath = Path.Combine(Application.persistentDataPath, $"{stem}.json");
+        Assert.IsTrue(File.Exists(savePath), "Primary save file should exist before deletion");
+        File.Delete(savePath);
+
+        string backupGlob = $"{stem}.bak.*.json";
+        var backups = Directory.GetFiles(Application.persistentDataPath, backupGlob);
+        Assert.Greater(backups.Length, 0, "At least one backup should exist");
+
+        Inventory.Instance.SetStartGold(0);
+        bool loaded = SaveManager.Instance.LoadGame();
+        Assert.IsTrue(loaded, "Load should succeed from backup");
+        Assert.Greater(Inventory.Instance.gold, 0, "Loaded backup should restore non-zero gold");
+    }
+
     private static System.Collections.IEnumerator WaitForBootstrap()
     {
         EnsureBootstrapperExists();
