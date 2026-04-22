@@ -12,6 +12,8 @@ public class LocalLoginProfile
     public string profileID;
     public string displayName;
     public string pinHash;
+    public string pinSalt;
+    public int pinHashVersion;
     public string createdAt;
     public string lastLoginAt;
     public string saveFileStem;
@@ -26,6 +28,9 @@ public class LocalLoginDatabase
 
 public class LoginManager : MonoBehaviour
 {
+    private const int CurrentPinHashVersion = 2;
+    private const int PinHashIterations = 100_000;
+
     public static LoginManager Instance { get; private set; }
 
     [Header("Defaults")]
@@ -79,11 +84,13 @@ public class LoginManager : MonoBehaviour
         {
             profileID = Guid.NewGuid().ToString("N"),
             displayName = displayName,
-            pinHash = ComputePinHash(pin),
+            pinSalt = GeneratePinSalt(),
+            pinHashVersion = CurrentPinHashVersion,
             createdAt = DateTime.UtcNow.ToString("o"),
             lastLoginAt = DateTime.UtcNow.ToString("o"),
             saveFileStem = BuildSaveFileStem(displayName)
         };
+        profile.pinHash = ComputePinHash(pin, profile.pinSalt, profile.pinHashVersion);
 
         _database.profiles.Add(profile);
         _database.lastProfileID = profile.profileID;
@@ -100,8 +107,18 @@ public class LoginManager : MonoBehaviour
         var profile = _database.profiles.FirstOrDefault(p =>
             string.Equals(p.displayName, displayName, StringComparison.OrdinalIgnoreCase));
         if (profile == null) return false;
-        if (!string.Equals(profile.pinHash, ComputePinHash(pin), StringComparison.Ordinal))
+        if (!VerifyPinHash(profile, pin))
             return false;
+
+        // Upgrade old/legacy hashes transparently after a successful login.
+        if (profile.pinHashVersion < CurrentPinHashVersion)
+        {
+            profile.pinSalt = GeneratePinSalt();
+            profile.pinHashVersion = CurrentPinHashVersion;
+            profile.pinHash = ComputePinHash(pin, profile.pinSalt, profile.pinHashVersion);
+            SaveDatabase();
+        }
+
         return LoginWithProfile(profile);
     }
 
@@ -168,17 +185,54 @@ public class LoginManager : MonoBehaviour
     static string SanitizeDisplayName(string displayName)
         => string.IsNullOrWhiteSpace(displayName) ? string.Empty : displayName.Trim();
 
-    static string ComputePinHash(string pin)
+    static bool VerifyPinHash(LocalLoginProfile profile, string pin)
+    {
+        if (profile == null) return false;
+        string expected = ComputePinHash(pin, profile.pinSalt, profile.pinHashVersion);
+        return string.Equals(profile.pinHash, expected, StringComparison.Ordinal);
+    }
+
+    static string GeneratePinSalt()
+    {
+        byte[] salt = new byte[16];
+        using var rng = RandomNumberGenerator.Create();
+        rng.GetBytes(salt);
+        return Convert.ToBase64String(salt);
+    }
+
+    static string ComputePinHash(string pin, string saltBase64, int version)
     {
         pin = pin ?? string.Empty;
-        using (var sha = SHA256.Create())
+        if (version >= 2)
         {
-            byte[] hash = sha.ComputeHash(Encoding.UTF8.GetBytes(pin));
+            if (string.IsNullOrWhiteSpace(saltBase64))
+                saltBase64 = Convert.ToBase64String(new byte[16]);
+
+            byte[] salt;
+            try
+            {
+                salt = Convert.FromBase64String(saltBase64);
+            }
+            catch
+            {
+                salt = new byte[16];
+            }
+
+            using var pbkdf2 = new Rfc2898DeriveBytes(pin, salt, PinHashIterations, HashAlgorithmName.SHA256);
+            byte[] hash = pbkdf2.GetBytes(32);
             var builder = new StringBuilder(hash.Length * 2);
             foreach (byte b in hash)
                 builder.Append(b.ToString("X2"));
             return builder.ToString();
         }
+
+        // Legacy format compatibility (existing profiles before hash migration).
+        using var sha = SHA256.Create();
+        byte[] legacyHash = sha.ComputeHash(Encoding.UTF8.GetBytes(pin));
+        var legacyBuilder = new StringBuilder(legacyHash.Length * 2);
+        foreach (byte b in legacyHash)
+            legacyBuilder.Append(b.ToString("X2"));
+        return legacyBuilder.ToString();
     }
 
     static string BuildSaveFileStem(string displayName)
