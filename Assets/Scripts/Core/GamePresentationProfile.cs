@@ -13,12 +13,12 @@ public class GamePresentationProfile : ScriptableObject
     public Color dangerUiColor = new(0.86f, 0.28f, 0.20f);
 
     [Header("Asset Store Mapping (Optional Paths)")]
-    public string playerIdleSpritePath = "Art/Production/Characters/player_idle";
-    public string townTilesetPath = "Art/Production/Tilesets/town_tileset";
-    public string shopPanelSpritePath = "Art/Production/UI/shop_panel";
-    public string slashVfxPrefabPath = "Art/Production/VFX/slash_hit";
-    public string clickSfxPath = "Art/Production/Audio/click";
-    public string bgmTownPath = "Art/Production/Audio/bgm_town";
+    public string playerIdleSpritePath = "Assets/Art/Production/Characters/player_idle.png";
+    public string townTilesetPath = "Assets/Art/Production/Tilesets/town_tileset.png";
+    public string shopPanelSpritePath = "Assets/Art/Production/UI/shop_panel.png";
+    public string slashVfxPrefabPath = "Assets/Art/Production/VFX/slash_hit.prefab";
+    public string clickSfxPath = "Assets/Art/Production/Audio/click.wav";
+    public string bgmTownPath = "Assets/Art/Production/Audio/bgm_town.wav";
 
     [Header("Behavior")]
     public bool logMissingPresentationAssets = true;

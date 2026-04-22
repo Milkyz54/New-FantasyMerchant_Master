@@ -124,6 +124,8 @@
 
 ## 9. Asset Store Ready Gate (No Code Restructure Needed)
 - รัน `FantasyMerchant/Project Setup/Prepare Project For Asset Store` อย่างน้อยหนึ่งครั้ง
+- รัน `FantasyMerchant/Project Setup/Auto Organize Incoming Asset Store Pack` หลัง import แต่ละแพ็ก
 - ตรวจว่ามีไฟล์ `Assets/Resources/Config/GamePresentationProfile.asset`
+- เปิดไฟล์ profile และใช้ Asset Mapping Wizard ใน Inspector เพื่อตั้ง mapping ด้วย dropdown
 - ถ้ายังไม่ลง art pack ครบ ให้รันต่อได้ใน placeholder mode
 - ก่อนเดโม/เทสต์ ให้กด `FantasyMerchant/Project Setup/Validate Ready To Play`

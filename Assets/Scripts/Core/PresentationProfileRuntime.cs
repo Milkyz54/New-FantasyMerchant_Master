@@ -1,4 +1,7 @@
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 public static class PresentationProfileRuntime
 {
@@ -53,7 +56,7 @@ public static class PresentationProfileRuntime
             return 0;
         }
 
-        Object loaded = Resources.Load(path, type);
+        Object loaded = TryLoad(path, type);
         if (loaded != null)
         {
             sb.AppendLine($"- {label}: OK ({path})");
@@ -62,5 +65,42 @@ public static class PresentationProfileRuntime
 
         sb.AppendLine($"- {label}: missing ({path})");
         return 1;
+    }
+
+    static Object TryLoad(string path, System.Type type)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return null;
+
+        // Support legacy values that point to Resources style path.
+        string resourcesPath = NormalizeResourcesPath(path);
+        if (!string.IsNullOrWhiteSpace(resourcesPath))
+        {
+            var fromResources = Resources.Load(resourcesPath, type);
+            if (fromResources != null) return fromResources;
+        }
+
+#if UNITY_EDITOR
+        if (path.StartsWith("Assets/", System.StringComparison.OrdinalIgnoreCase))
+            return AssetDatabase.LoadAssetAtPath(path, type);
+#endif
+        return null;
+    }
+
+    static string NormalizeResourcesPath(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return string.Empty;
+        if (!path.StartsWith("Assets/", System.StringComparison.OrdinalIgnoreCase))
+            return path;
+
+        const string marker = "/Resources/";
+        int idx = path.IndexOf(marker, System.StringComparison.OrdinalIgnoreCase);
+        if (idx < 0) return string.Empty;
+
+        string after = path[(idx + marker.Length)..];
+        int dot = after.LastIndexOf('.');
+        if (dot > 0) after = after[..dot];
+        return after;
     }
 }

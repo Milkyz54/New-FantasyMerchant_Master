@@ -44,6 +44,25 @@ public static class ProjectAutoSetupTool
             Debug.LogError("[ProjectAutoSetup] Validation failed. Resolve StartupHealth failures first.");
     }
 
+    [MenuItem("FantasyMerchant/Project Setup/Auto Organize Incoming Asset Store Pack")]
+    public static void AutoOrganizeIncomingAssetStorePack()
+    {
+        PrepareProjectForAssetStore();
+
+        var result = AssetStoreAutoOrganizer.OrganizeIncomingAssets();
+        Debug.Log($"[ProjectAutoSetup] Auto-organize done. moved={result.movedCount} skipped={result.skippedCount}");
+        if (result.movedCount > 0)
+        {
+            foreach (var line in result.moved)
+                Debug.Log($"[ProjectAutoSetup] {line}");
+        }
+        if (result.skippedCount > 0)
+        {
+            foreach (var line in result.skipped)
+                Debug.LogWarning($"[ProjectAutoSetup] {line}");
+        }
+    }
+
     static bool ValidatePreflight()
     {
         bool ok = true;

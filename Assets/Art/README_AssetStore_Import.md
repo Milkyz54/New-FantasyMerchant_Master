@@ -6,10 +6,12 @@ This folder is prepared so new visual packs from Unity Asset Store can be droppe
 
 0. In Unity menu run `FantasyMerchant/Project Setup/Prepare Project For Asset Store`.
 1. Import package into `Assets/Art/AssetStore/_Incoming/<PackName>/`.
-2. Review licenses and remove demo scenes/scripts you do not use.
-3. Move finalized assets into category folders under `Assets/Art/Production/`.
-4. Keep original sources in `_Incoming` for rollback/reference.
-5. Create your own reusable prefabs in `Assets/Art/Production/Prefabs/`.
+2. Run `FantasyMerchant/Project Setup/Auto Organize Incoming Asset Store Pack` (one-click auto move).
+3. Review licenses and remove demo scenes/scripts you do not use.
+4. Open `Assets/Resources/Config/GamePresentationProfile.asset` and use **Asset Mapping Wizard** in Inspector.
+5. Click `Auto Map Best Guesses` then adjust dropdowns if needed.
+6. Keep original sources in `_Incoming` for rollback/reference.
+7. Create your own reusable prefabs in `Assets/Art/Production/Prefabs/`.
 
 ## Folder rules
 
