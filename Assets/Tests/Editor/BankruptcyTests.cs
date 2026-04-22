@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using System.Reflection;
 using UnityEngine;
 
 public class BankruptcyTests
@@ -8,10 +9,19 @@ public class BankruptcyTests
     [SetUp]
     public void Setup()
     {
+        ResetSingleton<Inventory>();
+        ResetSingleton<DailyCycleManager>();
+        ResetSingleton<BankruptcyManager>();
+        ResetSingleton<SaveManager>();
+
         goInv = new GameObject("INV"); goInv.AddComponent<Inventory>();
         goDaily = new GameObject("DAILY"); goDaily.AddComponent<DailyCycleManager>();
         goBank = new GameObject("BANK"); goBank.AddComponent<BankruptcyManager>();
         goSave = new GameObject("SAVE"); var sm = goSave.AddComponent<SaveManager>(); sm.saveFileName = "test_save_bankruptcy";
+        ForceSingletonInstance(goInv.GetComponent<Inventory>());
+        ForceSingletonInstance(goDaily.GetComponent<DailyCycleManager>());
+        ForceSingletonInstance(goBank.GetComponent<BankruptcyManager>());
+        ForceSingletonInstance(goSave.GetComponent<SaveManager>());
 
         // Create a simple building and register to DailyCycleManager
         var bdata = ScriptableObject.CreateInstance<BuildingDurabilityData>();
@@ -28,11 +38,26 @@ public class BankruptcyTests
         Object.DestroyImmediate(goDaily);
         Object.DestroyImmediate(goBank);
         Object.DestroyImmediate(goSave);
-        // cleanup singleton instances
-        typeof(Inventory).GetProperty("Instance").SetValue(null, null);
-        typeof(DailyCycleManager).GetProperty("Instance").SetValue(null, null);
-        typeof(BankruptcyManager).GetProperty("Instance").SetValue(null, null);
-        typeof(SaveManager).GetProperty("Instance").SetValue(null, null);
+        ResetSingleton<Inventory>();
+        ResetSingleton<DailyCycleManager>();
+        ResetSingleton<BankruptcyManager>();
+        ResetSingleton<SaveManager>();
+    }
+
+    static void ResetSingleton<T>() where T : MonoBehaviour
+    {
+        var existing = Object.FindAnyObjectByType<T>();
+        if (existing != null)
+            Object.DestroyImmediate(existing.gameObject);
+
+        var backingField = typeof(T).GetField("<Instance>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic);
+        backingField?.SetValue(null, null);
+    }
+
+    static void ForceSingletonInstance<T>(T instance) where T : MonoBehaviour
+    {
+        var backingField = typeof(T).GetField("<Instance>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic);
+        backingField?.SetValue(null, instance);
     }
 
     [Test]
@@ -75,6 +100,7 @@ public class BankruptcyTests
     public void RepayLoan_RemovesPenaltyWhenNoDefaultedLoansRemain()
     {
         var bank = BankruptcyManager.Instance;
+        Inventory.Instance?.SetStartGold(500);
         Assert.IsNotNull(bank);
 
         bank.RequestEmergencyLoan(100);

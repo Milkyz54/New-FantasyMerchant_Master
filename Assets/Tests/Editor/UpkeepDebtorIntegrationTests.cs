@@ -13,6 +13,12 @@ public class UpkeepDebtorIntegrationTests
     [SetUp]
     public void Setup()
     {
+        ResetSingleton<Inventory>();
+        ResetSingleton<DailyCycleManager>();
+        ResetSingleton<BankruptcyManager>();
+        ResetSingleton<WarningSystem>();
+        ResetSingleton<DebtorNPC>();
+
         goInv = new GameObject("INV_TEST");
         goInv.AddComponent<Inventory>();
 
@@ -27,6 +33,11 @@ public class UpkeepDebtorIntegrationTests
 
         goDebtor = new GameObject("DEBTOR_TEST");
         var debtor = goDebtor.AddComponent<DebtorNPC>();
+        ForceSingletonInstance(goInv.GetComponent<Inventory>());
+        ForceSingletonInstance(goDaily.GetComponent<DailyCycleManager>());
+        ForceSingletonInstance(goBank.GetComponent<BankruptcyManager>());
+        ForceSingletonInstance(goWarn.GetComponent<WarningSystem>());
+        ForceSingletonInstance(debtor);
 
         // Simulate Unity Start() in EditMode tests so event wiring is active.
         typeof(DebtorNPC)
@@ -53,11 +64,11 @@ public class UpkeepDebtorIntegrationTests
         Object.DestroyImmediate(goDaily);
         Object.DestroyImmediate(goInv);
 
-        typeof(DebtorNPC).GetProperty("Instance")?.SetValue(null, null);
-        typeof(WarningSystem).GetProperty("Instance")?.SetValue(null, null);
-        typeof(BankruptcyManager).GetProperty("Instance")?.SetValue(null, null);
-        typeof(DailyCycleManager).GetProperty("Instance")?.SetValue(null, null);
-        typeof(Inventory).GetProperty("Instance")?.SetValue(null, null);
+        ResetSingleton<DebtorNPC>();
+        ResetSingleton<WarningSystem>();
+        ResetSingleton<BankruptcyManager>();
+        ResetSingleton<DailyCycleManager>();
+        ResetSingleton<Inventory>();
     }
 
     [Test]
@@ -110,5 +121,21 @@ public class UpkeepDebtorIntegrationTests
 
         Assert.IsTrue(debtor.activeDebtors.Exists(d => d.reasonKey == "loan_default"),
             "Loan default should create a debtor through subscribed event");
+    }
+
+    static void ResetSingleton<T>() where T : MonoBehaviour
+    {
+        var existing = Object.FindAnyObjectByType<T>();
+        if (existing != null)
+            Object.DestroyImmediate(existing.gameObject);
+
+        var backingField = typeof(T).GetField("<Instance>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic);
+        backingField?.SetValue(null, null);
+    }
+
+    static void ForceSingletonInstance<T>(T instance) where T : MonoBehaviour
+    {
+        var backingField = typeof(T).GetField("<Instance>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic);
+        backingField?.SetValue(null, instance);
     }
 }
