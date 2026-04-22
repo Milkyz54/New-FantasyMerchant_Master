@@ -1,0 +1,8 @@
+{
+  "name": "Archive",
+  "includePlatforms": [],
+  "excludePlatforms": [
+    "Editor",
+    "Standalone"
+  ]
+}
