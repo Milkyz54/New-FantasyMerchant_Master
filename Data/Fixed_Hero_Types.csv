@@ -1,7 +1,0 @@
-HeroID,Hero Type,Role,Grade,Base HP,Base ATK,Skill,Scaling,Cost (Gold),Notes,IconPath
-HR001,Warrior,Tank,Common,120,10,ลดดาเมจ 10%,10%/lvl,100,ดันลึก เสถียร,Icons/Hero/HR001
-HR002,Archer,DPS,Common,80,15,โจมตีเร็ว,+12%/lvl,120,ฟาร์มไว,Icons/Hero/HR002
-HR003,Mage,Burst,Rare,70,25,ดาเมจเวทแรง,+15%/lvl,250,ใช้ resource เยอะ,Icons/Hero/HR003
-HR004,Paladin,Tank/Support,Rare,140,12,Heal 5%,+10%/lvl,300,เหมาะ boss,Icons/Hero/HR004
-HR005,Assassin,DPS,Epic,90,30,Crit 25%,+18%/lvl,500,เสี่ยงสูง,Icons/Hero/HR005
-HR006,Dragon Knight,Hybrid,Legendary,180,35,Burn + Lifesteal,+20%/lvl,1000,เลทเกม,Icons/Hero/HR006

@@ -1,4 +1,0 @@
-BossID,InvasionTime,BossType,Difficulty,RewardItem,DropType,Duration_min,DropRate
-BI001,10:00,Goblin King,Easy,50 gold,Common,15 min,0.8
-BI002,15:00,Dragon,Medium,Crystal,Rare,15 min,0.5
-BI003,20:00,Demon Lord,Hard,Epic item,Epic,15 min,0.3

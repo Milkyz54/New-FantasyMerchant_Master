@@ -1,4 +1,0 @@
-BossID,InvasionTime,BossType,Difficulty,RewardItem,DropType,Duration_min,DropRate
-BS001,10:00,Goblin King,Easy,RS003,Common,15,1.0
-BS002,15:00,Ogre Lord,Medium,RS004,Rare,15,0.7
-BS003,20:00,Fire Dragon,Hard,RS005,Epic,15,0.5

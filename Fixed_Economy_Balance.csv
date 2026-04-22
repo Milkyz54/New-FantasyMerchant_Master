@@ -1,5 +1,0 @@
-SystemID,System,Gold Gain,Gold Sink,Net Effect,Risk
-ECO001,Farming,+15/min,0,15,Low
-ECO002,Dungeon,+25/run,-10 (fail),15,Medium
-ECO003,City,+Passive,Upkeep,Stable,Low
-ECO004,Craft,0,-Gold,Sink,Low

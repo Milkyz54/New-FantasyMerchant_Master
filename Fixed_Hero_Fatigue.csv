@@ -1,6 +1,0 @@
-FatigueID,Fatigue Level,Stamina Regen,Combat Efficiency,Effect,Trigger,Recovery Method,Cost (Gold),Time
-FTG001,Fresh,0,100%,ปกติ,เริ่มเกม / พักเต็ม,-,-,-
-FTG002,Tired,-10%,95%,ฟาร์มช้าลง,ใช้ stamina > 100,พัก / โรงเตี๊ยม,10,2 นาที
-FTG003,Exhausted,-25%,85%,ดาเมจลด,ใช้ stamina > 150,อาบน้ำแร่ (SE001),25,3 นาที
-FTG004,Burnout,-50%,70%,เสี่ยงแพ้สูง,ใช้ stamina = 0,โรงเตี๊ยม + อาหาร,50,5 นาที
-FTG005,Collapse,-80%,50%,ใช้งานไม่ได้,ฝืนเล่น,Forced Rest,0,5 นาที

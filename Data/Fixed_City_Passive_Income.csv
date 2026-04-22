@@ -1,7 +1,0 @@
-BuildingID,Building,Cost,Passive Income,Cap (%),Upkeep,Effect,IconPath,PassiveIncome_num
-BLD001,House,100,5/day,20,1/day,Increase population,Icons/Building/BLD001,5
-BLD002,Market,300,10/day,20,3/day,Boost trade,Icons/Building/BLD002,10
-BLD003,Amusement Park,1000,15/day,20,5/day,Buff Hero,Icons/Building/BLD003,15
-BLD004,Tavern,500,8/day,20,2/day,Fatigue recovery support,Icons/Building/BLD004,8
-BLD005,Spa,800,12/day,20,3/day,Stamina restore support,Icons/Building/BLD005,12
-BLD009,City Wall,1200,0/day,0,4/day,Reduce invasion damage chance,Icons/Building/BLD009,0

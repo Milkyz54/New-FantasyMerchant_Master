@@ -1,4 +1,0 @@
-BuildingID,Building,Cost,Passive Income,Cap (%),Upkeep,Effect,IconPath,PassiveIncome_num
-BLD001,House,100,5/sec,20%,1/sec,Increase population,Icons/Building/BLD001,5
-BLD002,Market,300,10/sec,20%,3/sec,Boost trade,Icons/Building/BLD002,20
-BLD003,Amusement Park,1000,20/sec,20%,5/sec,Buff Hero,Icons/Building/BLD003,15

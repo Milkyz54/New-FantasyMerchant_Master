@@ -1,5 +1,0 @@
-DungeonID,Floor,Difficulty,Enemy HP,Reward Gold,RareDropRate,Stamina Cost
-DN001,1,Easy,50,10,0.01,30
-DN002,5,Medium,150,30,0.05,30
-DN003,10,Hard,300,60,0.1,30
-DN004,20,Boss,800,150,0.25,30
