@@ -117,6 +117,12 @@ public class RuntimeGameHUD : MonoBehaviour
             bool ok = BankruptcyManager.Instance != null && BankruptcyManager.Instance.RequestEmergencyLoan(250);
             _statusMessage = ok ? "Emergency loan granted" : "Emergency loan unavailable";
         }
+
+        if (GUI.Button(new Rect(940, 92, 180, 20), "Create Next Building"))
+        {
+            bool ok = TryCreateNextBuilding();
+            _statusMessage = ok ? "Created next building from CSV list" : "No more buildings to create";
+        }
     }
 
     void DrawHeroPanel()
@@ -324,5 +330,23 @@ public class RuntimeGameHUD : MonoBehaviour
     {
         var now = GameTimeManager.Instance?.Now;
         return $"Gold {Inventory.Instance?.gold ?? 0} | Date {(now != null ? now.ToString() : "n/a")} | Crisis {BankruptcyManager.Instance?.CurrentCrisisLevel.ToString() ?? "n/a"}";
+    }
+
+    static bool TryCreateNextBuilding()
+    {
+        var csv = CSVLoader.Instance;
+        var daily = DailyCycleManager.Instance;
+        if (csv?.Assets == null || daily == null) return false;
+
+        foreach (var asset in csv.Assets)
+        {
+            if (asset == null || string.IsNullOrWhiteSpace(asset.buildingID)) continue;
+            bool exists = daily.cityBuildings.Exists(b => b?.data?.buildingID == asset.buildingID);
+            if (exists) continue;
+
+            return daily.GetOrCreateBuilding(asset.buildingID) != null;
+        }
+
+        return false;
     }
 }
