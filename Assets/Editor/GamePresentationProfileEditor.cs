@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEditor;
 using UnityEngine;
 
@@ -59,7 +58,13 @@ public class GamePresentationProfileEditor : Editor
 
         EditorGUILayout.Space(8);
         if (GUILayout.Button("Auto Map Best Guesses"))
-            AutoMapFromHeuristics();
+        {
+            if (!GamePresentationProfileAutoMapper.TryAutoMapDefaultProfile(out string msg))
+                Debug.LogWarning($"[AssetMappingWizard] {msg}");
+            else
+                Debug.Log($"[AssetMappingWizard] {msg}");
+            serializedObject.Update();
+        }
 
         if (GUILayout.Button("Validate Mapping"))
         {
@@ -112,31 +117,5 @@ public class GamePresentationProfileEditor : Editor
         return path.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)
             ? path["Assets/".Length..]
             : path;
-    }
-
-    void AutoMapFromHeuristics()
-    {
-        _playerIdle.stringValue = FindBest("Assets/Art/Production/Characters", "idle", typeof(Sprite), _playerIdle.stringValue);
-        _tileset.stringValue = FindBest("Assets/Art/Production/Tilesets", "tile", typeof(Texture2D), _tileset.stringValue);
-        _shopPanel.stringValue = FindBest("Assets/Art/Production/UI", "panel", typeof(Sprite), _shopPanel.stringValue);
-        _slashVfx.stringValue = FindBest("Assets/Art/Production/VFX", "slash", typeof(GameObject), _slashVfx.stringValue);
-        _clickSfx.stringValue = FindBest("Assets/Art/Production/Audio", "click", typeof(AudioClip), _clickSfx.stringValue);
-        _bgmTown.stringValue = FindBest("Assets/Art/Production/Audio", "bgm", typeof(AudioClip), _bgmTown.stringValue);
-        serializedObject.ApplyModifiedProperties();
-        EditorUtility.SetDirty(target);
-        AssetDatabase.SaveAssets();
-    }
-
-    static string FindBest(string root, string keyword, Type type, string fallback)
-    {
-        var options = BuildOptions(root, type);
-        foreach (var option in options)
-        {
-            if (string.IsNullOrWhiteSpace(option)) continue;
-            string file = Path.GetFileNameWithoutExtension(option);
-            if (file.Contains(keyword, StringComparison.OrdinalIgnoreCase))
-                return option;
-        }
-        return string.IsNullOrWhiteSpace(fallback) ? string.Empty : fallback;
     }
 }

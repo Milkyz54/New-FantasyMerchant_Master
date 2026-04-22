@@ -37,3 +37,10 @@ Runtime data remains in `Assets/Resources/Data`.
 
 Run `FantasyMerchant/Project Setup/Validate Ready To Play`.
 If presentation assets are still missing, the game will run in placeholder mode instead of breaking.
+
+## One-click everything
+
+If you want a single command, use:
+`FantasyMerchant/Project Setup/Run Full Import Pipeline (One Click)`
+
+This runs prepare + auto organize + auto map profile + ready-to-play validation.

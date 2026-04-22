@@ -63,6 +63,20 @@ public static class ProjectAutoSetupTool
         }
     }
 
+    [MenuItem("FantasyMerchant/Project Setup/Run Full Import Pipeline (One Click)")]
+    public static void RunFullImportPipeline()
+    {
+        PrepareProjectForAssetStore();
+        AutoOrganizeIncomingAssetStorePack();
+
+        if (!GamePresentationProfileAutoMapper.TryAutoMapDefaultProfile(out string mapMessage))
+            Debug.LogWarning($"[ProjectAutoSetup] Auto map profile failed: {mapMessage}");
+        else
+            Debug.Log($"[ProjectAutoSetup] {mapMessage}");
+
+        ValidateReadyToPlay();
+    }
+
     static bool ValidatePreflight()
     {
         bool ok = true;
