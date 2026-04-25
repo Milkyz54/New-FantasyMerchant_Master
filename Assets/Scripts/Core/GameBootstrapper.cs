@@ -24,6 +24,8 @@ namespace FantasyMerchant.Core
         [SerializeField] private TilemapLoader tilemapLoader;
         [SerializeField] private FarmSystem farmSystem;
         [SerializeField] private FatigueSystem fatigue;
+        [SerializeField] private HeroRosterSystem heroRoster;
+        [SerializeField] private HeroGradeExchangeSystem heroGradeExchange;
         [SerializeField] private BossHeartManager bossHeart;
         [SerializeField] private BossRaidManager bossRaid;
         [SerializeField] private DungeonSystem dungeonSystem;
@@ -49,6 +51,8 @@ namespace FantasyMerchant.Core
             tilemapLoader?.Initialize();
             farmSystem?.Initialize();
             fatigue?.Initialize();
+            heroRoster?.Initialize();
+            heroGradeExchange?.Initialize(heroRoster, inventory);
             bossHeart?.Initialize(ledger, inventory);
             bossRaid?.Initialize(ledger, city, time);
             dungeonSystem?.Initialize();
@@ -73,6 +77,8 @@ namespace FantasyMerchant.Core
             tilemapLoader = EnsureComponent(tilemapLoader, nameof(TilemapLoader));
             farmSystem = EnsureComponent(farmSystem, nameof(FarmSystem));
             fatigue = EnsureComponent(fatigue, nameof(FatigueSystem));
+            heroRoster = EnsureComponent(heroRoster, nameof(HeroRosterSystem));
+            heroGradeExchange = EnsureComponent(heroGradeExchange, nameof(HeroGradeExchangeSystem));
             bossHeart = EnsureComponent(bossHeart, nameof(BossHeartManager));
             bossRaid = EnsureComponent(bossRaid, nameof(BossRaidManager));
             dungeonSystem = EnsureComponent(dungeonSystem, nameof(DungeonSystem));

@@ -11,6 +11,7 @@ The project now runs on the new modular structure under `Assets/Scripts`:
 - `Map` — zone management, triggers, dungeon gate
 - `Farm` — tile lifecycle, interaction, stamina CSV table
 - `Hero` — hero data and fatigue
+- `Hero` — hero data/fatigue, hero roster, hero grade exchange by boss heart, dungeon/city assignment
 - `Combat/BossHeart` — drop context, table loader, drop calculator, manager
 - `Combat/BossRaid` — warning/active raid lifecycle, raid boss, city defense
 - `Combat/Dungeon` — player attack, enemies, spawner, dungeon completion flow
@@ -18,6 +19,7 @@ The project now runs on the new modular structure under `Assets/Scripts`:
 - `Economy` — ledger, inventory, market, volatility, item sink
 - `Environment` — daily cycle, weather, and season systems
 - `UI` — UI manager, HUD/panels, raid alert
+- `UI` — UI manager, HUD/panels, raid alert, hero management panel (switch dungeon/city roles + heart exchange actions)
 - `Tools/Editor` — setup and validation tools for scene wiring
 
 ## Scenes and Build Settings

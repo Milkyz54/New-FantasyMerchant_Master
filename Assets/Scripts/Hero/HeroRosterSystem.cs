@@ -1,0 +1,126 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace FantasyMerchant.Hero
+{
+    public class HeroRosterSystem : MonoBehaviour
+    {
+        [SerializeField] private List<HeroData> starterHeroes = new List<HeroData>();
+        private readonly List<HeroInstanceState> heroes = new List<HeroInstanceState>();
+        private string activeDungeonHeroId;
+
+        public event Action<string> OnDungeonHeroChanged;
+        public IReadOnlyList<HeroInstanceState> Heroes => heroes;
+        public string ActiveDungeonHeroId => activeDungeonHeroId;
+
+        public void Initialize()
+        {
+            heroes.Clear();
+            for (int i = 0; i < starterHeroes.Count; i++)
+            {
+                HeroData data = starterHeroes[i];
+                if (data == null || string.IsNullOrWhiteSpace(data.HeroId))
+                {
+                    continue;
+                }
+
+                heroes.Add(new HeroInstanceState(data.HeroId, data.Grade));
+            }
+
+            if (heroes.Count > 0)
+            {
+                activeDungeonHeroId = heroes[0].heroId;
+            }
+            else
+            {
+                // Runtime-safe fallback for scenes that forgot to assign starter heroes.
+                heroes.Add(new HeroInstanceState("HERO_FALLBACK", HeroGrade.C));
+                activeDungeonHeroId = "HERO_FALLBACK";
+            }
+        }
+
+        public bool ContainsHero(string heroId)
+        {
+            return FindHero(heroId) != null;
+        }
+
+        public bool SetActiveDungeonHero(string heroId)
+        {
+            HeroInstanceState hero = FindHero(heroId);
+            if (hero == null)
+            {
+                return false;
+            }
+
+            activeDungeonHeroId = hero.heroId;
+            OnDungeonHeroChanged?.Invoke(activeDungeonHeroId);
+            return true;
+        }
+
+        public bool AssignHeroToCityDefense(string heroId, bool assigned)
+        {
+            HeroInstanceState hero = FindHero(heroId);
+            if (hero == null)
+            {
+                return false;
+            }
+
+            hero.assignedToCityDefense = assigned;
+            return true;
+        }
+
+        public IReadOnlyList<HeroInstanceState> GetCityDefenseHeroes()
+        {
+            return heroes.Where(h => h.assignedToCityDefense).ToList();
+        }
+
+        public bool UpgradeHeroGrade(string heroId, HeroGrade targetGrade)
+        {
+            HeroInstanceState hero = FindHero(heroId);
+            if (hero == null)
+            {
+                return false;
+            }
+
+            if (hero.grade >= targetGrade)
+            {
+                return true;
+            }
+
+            hero.grade = targetGrade;
+            return true;
+        }
+
+        public bool RerollHeroGrade(string heroId, int seed)
+        {
+            HeroInstanceState hero = FindHero(heroId);
+            if (hero == null)
+            {
+                return false;
+            }
+
+            UnityEngine.Random.InitState(seed + hero.level);
+            int roll = UnityEngine.Random.Range(0, 100);
+            hero.grade = roll switch
+            {
+                < 45 => HeroGrade.C,
+                < 75 => HeroGrade.B,
+                < 95 => HeroGrade.A,
+                _ => HeroGrade.S
+            };
+            return true;
+        }
+
+        private HeroInstanceState FindHero(string heroId)
+        {
+            if (string.IsNullOrWhiteSpace(heroId))
+            {
+                return null;
+            }
+
+            return heroes.Find(h => h.heroId == heroId);
+        }
+    }
+}

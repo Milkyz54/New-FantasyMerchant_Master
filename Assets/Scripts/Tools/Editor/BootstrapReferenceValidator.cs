@@ -44,6 +44,8 @@ namespace FantasyMerchant.Tools.Editor
                 "tilemapLoader",
                 "farmSystem",
                 "fatigue",
+                "heroRoster",
+                "heroGradeExchange",
                 "bossHeart",
                 "bossRaid",
                 "dungeonSystem",

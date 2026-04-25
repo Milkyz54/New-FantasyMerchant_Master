@@ -39,6 +39,8 @@ namespace FantasyMerchant.Tests.Editor
                 "tilemapLoader",
                 "farmSystem",
                 "fatigue",
+                "heroRoster",
+                "heroGradeExchange",
                 "bossHeart",
                 "bossRaid",
                 "dungeonSystem",

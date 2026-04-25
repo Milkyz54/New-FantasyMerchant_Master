@@ -181,6 +181,8 @@ namespace FantasyMerchant.Tools.Editor
             TilemapLoader tilemap = EnsureChildComponent<TilemapLoader>(root, "TilemapLoader");
             FarmSystem farm = EnsureChildComponent<FarmSystem>(root, "FarmSystem");
             FatigueSystem fatigue = EnsureChildComponent<FatigueSystem>(root, "FatigueSystem");
+            HeroRosterSystem heroRoster = EnsureChildComponent<HeroRosterSystem>(root, "HeroRosterSystem");
+            HeroGradeExchangeSystem heroGradeExchange = EnsureChildComponent<HeroGradeExchangeSystem>(root, "HeroGradeExchangeSystem");
             BossHeartManager bossHeart = EnsureChildComponent<BossHeartManager>(root, "BossHeartManager");
             BossRaidManager bossRaid = EnsureChildComponent<BossRaidManager>(root, "BossRaidManager");
             DungeonSystem dungeon = EnsureChildComponent<DungeonSystem>(root, "DungeonSystem");
@@ -196,7 +198,7 @@ namespace FantasyMerchant.Tools.Editor
 
             AssignBootstrapReferences(
                 bootstrapper, csv, ledger, inventory, time, daily, season, weather, zones, tilemap, farm, fatigue,
-                bossHeart, bossRaid, dungeon, city, passiveIncome, market, priceVol, sink, save);
+                heroRoster, heroGradeExchange, bossHeart, bossRaid, dungeon, city, passiveIncome, market, priceVol, sink, save);
 
             AssignBossRaidReferences(bossRaid, time, cityDefense, raidAlert);
             AssignMarketReferences(market, priceVol);
@@ -217,6 +219,8 @@ namespace FantasyMerchant.Tools.Editor
             TilemapLoader tilemap,
             FarmSystem farm,
             FatigueSystem fatigue,
+            HeroRosterSystem heroRoster,
+            HeroGradeExchangeSystem heroGradeExchange,
             BossHeartManager bossHeart,
             BossRaidManager bossRaid,
             DungeonSystem dungeon,
@@ -239,6 +243,8 @@ namespace FantasyMerchant.Tools.Editor
             so.FindProperty("tilemapLoader").objectReferenceValue = tilemap;
             so.FindProperty("farmSystem").objectReferenceValue = farm;
             so.FindProperty("fatigue").objectReferenceValue = fatigue;
+            so.FindProperty("heroRoster").objectReferenceValue = heroRoster;
+            so.FindProperty("heroGradeExchange").objectReferenceValue = heroGradeExchange;
             so.FindProperty("bossHeart").objectReferenceValue = bossHeart;
             so.FindProperty("bossRaid").objectReferenceValue = bossRaid;
             so.FindProperty("dungeonSystem").objectReferenceValue = dungeon;
