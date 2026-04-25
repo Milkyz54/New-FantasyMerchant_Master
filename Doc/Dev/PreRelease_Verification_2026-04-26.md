@@ -45,3 +45,5 @@
 
 Current codebase is stable under available automated checks and wiring validation.
 Proceed to Unity Play Mode smoke test for final runtime confidence before release packaging.
+
+Play script reference: `Doc/Dev/Unity_PlayMode_Smoke_5min.md`
