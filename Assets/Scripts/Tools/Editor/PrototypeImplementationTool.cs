@@ -10,9 +10,13 @@ using FantasyMerchant.Hero;
 using FantasyMerchant.Map;
 using FantasyMerchant.UI;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using TMPro;
 
 namespace FantasyMerchant.Tools.Editor
 {
@@ -204,6 +208,7 @@ namespace FantasyMerchant.Tools.Editor
             AssignBossRaidReferences(bossRaid, time, cityDefense, raidAlert);
             AssignMarketReferences(market, priceVol);
             AssignBossHeartReferences(bossHeart);
+            EnsureHeroManagementButtons(heroRoster, heroGradeExchange);
             EnsureMainCamera();
         }
 
@@ -290,7 +295,87 @@ namespace FantasyMerchant.Tools.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        private static void EnsureHeroManagementButtons(HeroRosterSystem heroRoster, HeroGradeExchangeSystem heroGradeExchange)
+        {
+            GameObject canvasGo = EnsureSceneObject("UI Root");
+            Canvas canvas = canvasGo.GetComponent<Canvas>();
+            if (canvas == null)
+            {
+                canvas = canvasGo.AddComponent<Canvas>();
+            }
+
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            if (canvasGo.GetComponent<CanvasScaler>() == null)
+            {
+                canvasGo.AddComponent<CanvasScaler>();
+            }
+
+            if (canvasGo.GetComponent<GraphicRaycaster>() == null)
+            {
+                canvasGo.AddComponent<GraphicRaycaster>();
+            }
+
+            EnsureEventSystem();
+
+            GameObject panelGo = EnsureUiChild(canvasGo, "HeroManagementPanel");
+            RectTransform panelRt = EnsureRectTransform(panelGo);
+            panelRt.anchorMin = new Vector2(1f, 1f);
+            panelRt.anchorMax = new Vector2(1f, 1f);
+            panelRt.pivot = new Vector2(1f, 1f);
+            panelRt.anchoredPosition = new Vector2(-20f, -20f);
+            panelRt.sizeDelta = new Vector2(260f, 200f);
+            EnsureImage(panelGo, new Color(0.08f, 0.08f, 0.08f, 0.6f));
+
+            HeroManagementPanel panel = panelGo.GetComponent<HeroManagementPanel>();
+            if (panel == null)
+            {
+                panel = panelGo.AddComponent<HeroManagementPanel>();
+            }
+
+            GameObject statusGo = EnsureUiChild(panelGo, "StatusText");
+            TextMeshProUGUI statusText = EnsureTmpText(statusGo, "Hero panel ready");
+            RectTransform statusRt = EnsureRectTransform(statusGo);
+            statusRt.anchorMin = new Vector2(0f, 1f);
+            statusRt.anchorMax = new Vector2(1f, 1f);
+            statusRt.pivot = new Vector2(0.5f, 1f);
+            statusRt.anchoredPosition = new Vector2(0f, -12f);
+            statusRt.sizeDelta = new Vector2(-20f, 50f);
+
+            GameObject cooldownGo = EnsureUiChild(panelGo, "SwapCooldownText");
+            TextMeshProUGUI cooldownText = EnsureTmpText(cooldownGo, "Swap cooldown: Ready");
+            RectTransform cooldownRt = EnsureRectTransform(cooldownGo);
+            cooldownRt.anchorMin = new Vector2(0f, 1f);
+            cooldownRt.anchorMax = new Vector2(1f, 1f);
+            cooldownRt.pivot = new Vector2(0.5f, 1f);
+            cooldownRt.anchoredPosition = new Vector2(0f, -52f);
+            cooldownRt.sizeDelta = new Vector2(-20f, 30f);
+
+            Button berserkerButton = EnsureActionButton(panelGo, "BerserkerButton", "Use Heart: Berserker", new Vector2(0f, -90f));
+            Button guardianButton = EnsureActionButton(panelGo, "GuardianButton", "Use Heart: Guardian", new Vector2(0f, -126f));
+            Button traderButton = EnsureActionButton(panelGo, "TraderButton", "Use Heart: Trader", new Vector2(0f, -162f));
+
+            SerializedObject panelSo = new SerializedObject(panel);
+            panelSo.FindProperty("roster").objectReferenceValue = heroRoster;
+            panelSo.FindProperty("exchange").objectReferenceValue = heroGradeExchange;
+            panelSo.FindProperty("statusText").objectReferenceValue = statusText;
+            panelSo.FindProperty("swapCooldownText").objectReferenceValue = cooldownText;
+            panelSo.ApplyModifiedPropertiesWithoutUndo();
+
+            ClearPersistentListeners(berserkerButton.onClick);
+            ClearPersistentListeners(guardianButton.onClick);
+            ClearPersistentListeners(traderButton.onClick);
+            UnityEventTools.AddPersistentListener(berserkerButton.onClick, panel.ApplyBerserkerPathDefault);
+            UnityEventTools.AddPersistentListener(guardianButton.onClick, panel.ApplyGuardianPathDefault);
+            UnityEventTools.AddPersistentListener(traderButton.onClick, panel.ApplyTraderPathDefault);
+        }
+
         private static GameObject EnsureRoot(string name)
+        {
+            GameObject existing = GameObject.Find(name);
+            return existing != null ? existing : new GameObject(name);
+        }
+
+        private static GameObject EnsureSceneObject(string name)
         {
             GameObject existing = GameObject.Find(name);
             return existing != null ? existing : new GameObject(name);
@@ -308,6 +393,101 @@ namespace FantasyMerchant.Tools.Editor
             }
 
             return component;
+        }
+
+        private static GameObject EnsureUiChild(GameObject parent, string childName)
+        {
+            Transform child = parent.transform.Find(childName);
+            GameObject go = child != null ? child.gameObject : new GameObject(childName);
+            go.transform.SetParent(parent.transform, false);
+            EnsureRectTransform(go);
+            return go;
+        }
+
+        private static RectTransform EnsureRectTransform(GameObject gameObject)
+        {
+            RectTransform rect = gameObject.GetComponent<RectTransform>();
+            if (rect == null)
+            {
+                rect = gameObject.AddComponent<RectTransform>();
+            }
+
+            return rect;
+        }
+
+        private static void EnsureImage(GameObject gameObject, Color color)
+        {
+            Image image = gameObject.GetComponent<Image>();
+            if (image == null)
+            {
+                image = gameObject.AddComponent<Image>();
+            }
+
+            image.color = color;
+        }
+
+        private static TextMeshProUGUI EnsureTmpText(GameObject gameObject, string text)
+        {
+            TextMeshProUGUI tmp = gameObject.GetComponent<TextMeshProUGUI>();
+            if (tmp == null)
+            {
+                tmp = gameObject.AddComponent<TextMeshProUGUI>();
+            }
+
+            tmp.text = text;
+            tmp.fontSize = 20;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.color = Color.white;
+            return tmp;
+        }
+
+        private static Button EnsureActionButton(GameObject parent, string name, string label, Vector2 anchoredPos)
+        {
+            GameObject buttonGo = EnsureUiChild(parent, name);
+            RectTransform buttonRt = EnsureRectTransform(buttonGo);
+            buttonRt.anchorMin = new Vector2(0.5f, 1f);
+            buttonRt.anchorMax = new Vector2(0.5f, 1f);
+            buttonRt.pivot = new Vector2(0.5f, 1f);
+            buttonRt.anchoredPosition = anchoredPos;
+            buttonRt.sizeDelta = new Vector2(220f, 30f);
+            EnsureImage(buttonGo, new Color(0.2f, 0.2f, 0.2f, 0.95f));
+
+            Button button = buttonGo.GetComponent<Button>();
+            if (button == null)
+            {
+                button = buttonGo.AddComponent<Button>();
+            }
+
+            GameObject labelGo = EnsureUiChild(buttonGo, "Label");
+            RectTransform labelRt = EnsureRectTransform(labelGo);
+            labelRt.anchorMin = Vector2.zero;
+            labelRt.anchorMax = Vector2.one;
+            labelRt.offsetMin = Vector2.zero;
+            labelRt.offsetMax = Vector2.zero;
+            TextMeshProUGUI labelText = EnsureTmpText(labelGo, label);
+            labelText.fontSize = 18;
+            return button;
+        }
+
+        private static void EnsureEventSystem()
+        {
+            EventSystem eventSystem = Object.FindAnyObjectByType<EventSystem>();
+            if (eventSystem != null)
+            {
+                return;
+            }
+
+            GameObject eventSystemGo = new GameObject("EventSystem");
+            eventSystemGo.AddComponent<EventSystem>();
+            eventSystemGo.AddComponent<StandaloneInputModule>();
+        }
+
+        private static void ClearPersistentListeners(UnityEngine.Events.UnityEvent unityEvent)
+        {
+            for (int i = unityEvent.GetPersistentEventCount() - 1; i >= 0; i--)
+            {
+                UnityEventTools.RemovePersistentListener(unityEvent, i);
+            }
         }
 
         private static void EnsureMainCamera()

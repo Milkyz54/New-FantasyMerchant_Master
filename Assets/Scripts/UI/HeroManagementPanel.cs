@@ -10,6 +10,8 @@ namespace FantasyMerchant.UI
         [SerializeField] private HeroGradeExchangeSystem exchange;
         [SerializeField] private TextMeshProUGUI statusText;
         [SerializeField] private TextMeshProUGUI swapCooldownText;
+        [SerializeField] private string defaultHeroId = "HERO_FALLBACK";
+        [SerializeField] private string defaultHeartId = "HEART_T1";
 
         private void Update()
         {
@@ -94,6 +96,21 @@ namespace FantasyMerchant.UI
         public void ApplyTraderPath(string heroId, string heartId)
         {
             ApplySpecialization(heroId, heartId, HeroSpecialization.Trader);
+        }
+
+        public void ApplyBerserkerPathDefault()
+        {
+            ApplyBerserkerPath(defaultHeroId, defaultHeartId);
+        }
+
+        public void ApplyGuardianPathDefault()
+        {
+            ApplyGuardianPath(defaultHeroId, defaultHeartId);
+        }
+
+        public void ApplyTraderPathDefault()
+        {
+            ApplyTraderPath(defaultHeroId, defaultHeartId);
         }
 
         private void SetStatus(string message)
