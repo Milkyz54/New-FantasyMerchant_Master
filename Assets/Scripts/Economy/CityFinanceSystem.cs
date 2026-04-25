@@ -38,11 +38,13 @@ namespace FantasyMerchant.Economy
         private ActiveLoan activeLoan;
         private int delinquentDays;
         private int unpaidMaintenanceDebt;
+        private bool lastLoanInstallmentPaid;
 
         public int DelinquentDays => delinquentDays;
         public bool HasActiveLoan => activeLoan != null;
         public int OutstandingLoanDebt => activeLoan != null ? Mathf.Max(0, activeLoan.outstandingDebt) : 0;
         public int UnpaidMaintenanceDebt => unpaidMaintenanceDebt;
+        public int ActiveLoanDailyInstallment => activeLoan != null ? Mathf.Max(0, activeLoan.dailyInstallment) : 0;
 
         public void Initialize(ILedgerSystem ledgerSystem, CityBuildingSystem cityBuildingSystem, DailyCycleSystem dailyCycleSystem)
         {
@@ -97,6 +99,11 @@ namespace FantasyMerchant.Economy
             return true;
         }
 
+        public bool TryTakeLoanFromApeNpc(string planId)
+        {
+            return TryTakeLoan(planId);
+        }
+
         public void TickDailyFinance()
         {
             if (ledger == null)
@@ -104,6 +111,7 @@ namespace FantasyMerchant.Economy
                 return;
             }
 
+            lastLoanInstallmentPaid = false;
             int dueMaintenance = city != null ? city.GetDailyMaintenanceCost() : 0;
             int dueLoan = 0;
             if (activeLoan != null)
@@ -127,6 +135,7 @@ namespace FantasyMerchant.Economy
                 bool loanPaid = dueLoan == 0 || ledger.TryRecordExpense("LoanInstallment", dueLoan);
                 if (loanPaid)
                 {
+                    lastLoanInstallmentPaid = true;
                     activeLoan.outstandingDebt = Mathf.Max(0, activeLoan.outstandingDebt - dueLoan);
                     activeLoan.remainingDays = Mathf.Max(0, activeLoan.remainingDays - 1);
                     if (activeLoan.outstandingDebt == 0 || activeLoan.remainingDays == 0)
@@ -142,7 +151,7 @@ namespace FantasyMerchant.Economy
                 }
             }
 
-            if (maintenancePaid && (activeLoan == null || dueLoan == 0 || (activeLoan != null && dueLoan <= 0)))
+            if (maintenancePaid && (activeLoan == null || dueLoan == 0 || lastLoanInstallmentPaid))
             {
                 delinquentDays = Mathf.Max(0, delinquentDays - 1);
             }
@@ -241,6 +250,21 @@ namespace FantasyMerchant.Economy
             }
 
             return null;
+        }
+
+        public IReadOnlyList<string> GetAvailablePlanIds()
+        {
+            List<string> ids = new List<string>(loanPlans.Count);
+            for (int i = 0; i < loanPlans.Count; i++)
+            {
+                LoanPlan plan = loanPlans[i];
+                if (plan != null && !string.IsNullOrWhiteSpace(plan.planId))
+                {
+                    ids.Add(plan.planId);
+                }
+            }
+
+            return ids;
         }
     }
 }

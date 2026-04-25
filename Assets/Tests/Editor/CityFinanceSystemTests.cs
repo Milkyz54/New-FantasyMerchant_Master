@@ -86,6 +86,43 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(financeGo);
         }
 
+        [Test]
+        public void TryTakeLoanFromApeNpc_UsesSameLoanFlow()
+        {
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+            var cityGo = new GameObject("city");
+            var dailyGo = new GameObject("daily");
+            var financeGo = new GameObject("finance");
+
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var daily = dailyGo.AddComponent<DailyCycleSystem>();
+            var finance = financeGo.AddComponent<CityFinanceSystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            daily.Initialize();
+            city.Initialize(ledger, inventory);
+            SetField(finance, "loanPlansCsv", new TextAsset(
+                "PlanId,Principal,InterestRate,TermDays,MissPenaltyRate\n" +
+                "APE_LOAN,150,0.05,3,0.10\n"));
+            finance.Initialize(ledger, city, daily);
+
+            bool taken = finance.TryTakeLoanFromApeNpc("APE_LOAN");
+
+            Assert.IsTrue(taken);
+            Assert.GreaterOrEqual(ledger.Gold, 150);
+            Assert.IsTrue(finance.HasActiveLoan);
+
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(dailyGo);
+            Object.DestroyImmediate(financeGo);
+        }
+
         private static void SetField(Object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);

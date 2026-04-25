@@ -98,6 +98,7 @@ Illustrated Unity setup guide: `Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md`
 - `City` building unlocks apply CSV-driven passive effects via `BuildingBuffs.csv`, including per-building tiers (e.g., `AMUSEMENT_PARK` boosts passive income, `WATCH_TOWER` improves defense multiplier).
 - City building flow supports unlock + tier upgrades with heart consumption (`Unlock` / `UpgradeBuildingTier`), and upgrade heart type/amount is CSV-driven via `BuildingUpgradeCosts.csv`.
 - City finance supports daily maintenance costs (`BuildingMaintenanceCosts.csv`), delinquency penalties for unpaid obligations, and loan plans with repayment/missed-payment penalties (`LoanPlans.csv`).
+- Loan gameplay can be triggered from the in-world NPC `LoanSharkApeNpc` (default key: `F`, default plan: `STARTER_LOAN`).
 
 ## Asset Store Compatibility
 

@@ -193,6 +193,7 @@ namespace FantasyMerchant.Tools.Editor
             DungeonSystem dungeon = EnsureChildComponent<DungeonSystem>(root, "DungeonSystem");
             CityBuildingSystem city = EnsureChildComponent<CityBuildingSystem>(root, "CityBuildingSystem");
             CityFinanceSystem cityFinance = EnsureChildComponent<CityFinanceSystem>(root, "CityFinanceSystem");
+            LoanSharkApeNpc apeNpc = EnsureChildComponent<LoanSharkApeNpc>(root, "LoanSharkApeNpc");
             PassiveIncomeSystem passiveIncome = EnsureChildComponent<PassiveIncomeSystem>(root, "PassiveIncomeSystem");
             MarketSystem market = EnsureChildComponent<MarketSystem>(root, "MarketSystem");
             PriceVolatilitySystem priceVol = EnsureChildComponent<PriceVolatilitySystem>(root, "PriceVolatilitySystem");
@@ -209,6 +210,7 @@ namespace FantasyMerchant.Tools.Editor
             AssignBossRaidReferences(bossRaid, time, cityDefense, raidAlert);
             AssignMarketReferences(market, priceVol);
             AssignBossHeartReferences(bossHeart);
+            PositionLoanNpc(apeNpc);
             EnsureHeroManagementButtons(heroRoster, heroGradeExchange);
             EnsureMainCamera();
         }
@@ -582,6 +584,16 @@ namespace FantasyMerchant.Tools.Editor
             GameObject cameraGo = new GameObject("Main Camera");
             cameraGo.tag = "MainCamera";
             cameraGo.AddComponent<Camera>();
+        }
+
+        private static void PositionLoanNpc(LoanSharkApeNpc apeNpc)
+        {
+            if (apeNpc == null)
+            {
+                return;
+            }
+
+            apeNpc.transform.position = new Vector3(2f, 0f, 0f);
         }
     }
 }
