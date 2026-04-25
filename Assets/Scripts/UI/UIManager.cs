@@ -9,7 +9,9 @@ namespace FantasyMerchant.UI
         public static UIManager Instance { get; private set; }
         [SerializeField] private List<GameObject> panels = new List<GameObject>();
         [SerializeField] private TextMeshProUGUI globalStatusText;
+        [SerializeField] private int maxStatusHistory = 3;
         private readonly Dictionary<string, GameObject> panelByName = new Dictionary<string, GameObject>();
+        private readonly List<string> statusHistory = new List<string>();
 
         private void Awake()
         {
@@ -32,9 +34,28 @@ namespace FantasyMerchant.UI
 
         public void ShowGlobalStatus(string message)
         {
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                statusHistory.Clear();
+                if (globalStatusText != null)
+                {
+                    globalStatusText.text = string.Empty;
+                }
+
+                return;
+            }
+
+            string sanitized = message.Trim();
+            statusHistory.Add(sanitized);
+            int maxEntries = Mathf.Max(1, maxStatusHistory);
+            if (statusHistory.Count > maxEntries)
+            {
+                statusHistory.RemoveRange(0, statusHistory.Count - maxEntries);
+            }
+
             if (globalStatusText != null)
             {
-                globalStatusText.text = string.IsNullOrWhiteSpace(message) ? string.Empty : message.Trim();
+                globalStatusText.text = string.Join("\n", statusHistory);
             }
         }
 

@@ -77,6 +77,7 @@ Purpose: quick confidence pass before handoff/build upload.
    - Return to `Main` works.
    - Reward/ledger updates without errors.
    - At least one configured dungeon loot item can appear in inventory across repeated clears.
+   - Global status text keeps recent messages (latest ~3 lines) instead of showing only one event.
 
 ## Step 7 - Exit Criteria (30s)
 

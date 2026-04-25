@@ -478,15 +478,16 @@ namespace FantasyMerchant.Tools.Editor
             labelRt.anchorMax = new Vector2(0.5f, 0f);
             labelRt.pivot = new Vector2(0.5f, 0f);
             labelRt.anchoredPosition = new Vector2(0f, 16f);
-            labelRt.sizeDelta = new Vector2(720f, 34f);
+            labelRt.sizeDelta = new Vector2(760f, 88f);
 
             TextMeshProUGUI label = EnsureTmpText(labelGo, "Status: Ready");
-            label.fontSize = 18;
+            label.fontSize = 16;
             label.alignment = TextAlignmentOptions.Center;
-            label.enableWordWrapping = false;
+            label.enableWordWrapping = true;
 
             SerializedObject managerSo = new SerializedObject(uiManager);
             managerSo.FindProperty("globalStatusText").objectReferenceValue = label;
+            managerSo.FindProperty("maxStatusHistory").intValue = 3;
             managerSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
