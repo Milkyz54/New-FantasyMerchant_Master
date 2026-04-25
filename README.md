@@ -83,6 +83,7 @@ Use these menus in Unity:
 
 Core editor tests live in `Assets/Tests/Editor` (scene wiring, bootstrap safety, farm/raid/heart/economy checks).
 Manual runtime smoke flow: `Doc/Dev/Unity_PlayMode_Smoke_5min.md`.
+Beginner Unity setup guide: `Doc/Dev/Unity_Quickstart_For_Mew.md`.
 
 ## Current Scope Notes
 
