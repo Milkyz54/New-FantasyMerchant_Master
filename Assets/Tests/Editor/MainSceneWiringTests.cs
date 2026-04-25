@@ -89,5 +89,19 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.IsNotNull(prop.objectReferenceValue, $"Field '{field}' is not assigned.");
             }
         }
+
+        [Test]
+        public void MainScene_UIManagerGlobalStatusText_IsAssigned()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            PrototypeImplementationTool.RebuildMainSceneObjects();
+            var uiManager = Object.FindAnyObjectByType<UIManager>();
+            Assert.IsNotNull(uiManager, "UIManager missing.");
+
+            var so = new UnityEditor.SerializedObject(uiManager);
+            var statusProp = so.FindProperty("globalStatusText");
+            Assert.IsNotNull(statusProp, "Serialized field 'globalStatusText' not found.");
+            Assert.IsNotNull(statusProp.objectReferenceValue, "Field 'globalStatusText' is not assigned.");
+        }
     }
 }

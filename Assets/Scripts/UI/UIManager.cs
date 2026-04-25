@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 namespace FantasyMerchant.UI
@@ -7,6 +8,7 @@ namespace FantasyMerchant.UI
     {
         public static UIManager Instance { get; private set; }
         [SerializeField] private List<GameObject> panels = new List<GameObject>();
+        [SerializeField] private TextMeshProUGUI globalStatusText;
         private readonly Dictionary<string, GameObject> panelByName = new Dictionary<string, GameObject>();
 
         private void Awake()
@@ -25,6 +27,15 @@ namespace FantasyMerchant.UI
         public void ShowPrompt(string message)
         {
             Debug.Log($"[UI Prompt] {message}");
+            ShowGlobalStatus(message);
+        }
+
+        public void ShowGlobalStatus(string message)
+        {
+            if (globalStatusText != null)
+            {
+                globalStatusText.text = string.IsNullOrWhiteSpace(message) ? string.Empty : message.Trim();
+            }
         }
 
         public void ShowPanel(string panelName)

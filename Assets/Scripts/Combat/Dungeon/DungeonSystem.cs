@@ -1,6 +1,8 @@
 using FantasyMerchant.Economy;
+using FantasyMerchant.UI;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -27,6 +29,7 @@ namespace FantasyMerchant.Combat.Dungeon
         [SerializeField] private TextAsset dungeonItemDropCsv;
         [SerializeField] private string dungeonItemDropCsvPath = "Data/DungeonItemDropTable";
         [SerializeField] private List<DungeonItemDropRow> dropRows = new List<DungeonItemDropRow>();
+        [SerializeField] private string noLootMessage = "Dungeon clear: no loot dropped";
 
         public int CurrentFloor => currentFloor;
 
@@ -81,6 +84,7 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             bool droppedAny = false;
+            StringBuilder lootSummary = new StringBuilder();
             for (int i = 0; i < dropRows.Count; i++)
             {
                 DungeonItemDropRow row = dropRows[i];
@@ -99,9 +103,14 @@ namespace FantasyMerchant.Combat.Dungeon
                 int maxAmount = Mathf.Max(minAmount, row.maxAmount);
                 int amount = Random.Range(minAmount, maxAmount + 1);
                 inventory.AddItem(row.itemId, amount);
+                AppendLootSummary(lootSummary, row.itemId, amount);
                 droppedAny = true;
             }
 
+            string message = droppedAny
+                ? $"Dungeon loot: {lootSummary}"
+                : noLootMessage;
+            UIManager.Instance?.ShowPrompt(message);
             return droppedAny;
         }
 
@@ -187,6 +196,23 @@ namespace FantasyMerchant.Combat.Dungeon
                 new DungeonItemDropRow { floor = 2, itemId = "LOOT_ORE", minAmount = 1, maxAmount = 2, dropRate = 0.60f },
                 new DungeonItemDropRow { floor = 2, itemId = "LOOT_CRYSTAL", minAmount = 1, maxAmount = 1, dropRate = 0.25f }
             };
+        }
+
+        private static void AppendLootSummary(StringBuilder summary, string itemId, int amount)
+        {
+            if (summary == null || string.IsNullOrWhiteSpace(itemId) || amount <= 0)
+            {
+                return;
+            }
+
+            if (summary.Length > 0)
+            {
+                summary.Append(", ");
+            }
+
+            summary.Append(itemId);
+            summary.Append(" x");
+            summary.Append(amount);
         }
     }
 }

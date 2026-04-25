@@ -211,6 +211,7 @@ namespace FantasyMerchant.Tools.Editor
             AssignMarketReferences(market, priceVol);
             AssignBossHeartReferences(bossHeart);
             PositionLoanNpc(apeNpc);
+            EnsureUiManagerStatusText(uiManager);
             EnsureHeroManagementButtons(heroRoster, heroGradeExchange);
             EnsureBuildingInfoPanel(city);
             EnsureMainCamera();
@@ -444,6 +445,49 @@ namespace FantasyMerchant.Tools.Editor
             panelSo.FindProperty("statusText").objectReferenceValue = statusText;
             panelSo.FindProperty("citySystem").objectReferenceValue = citySystem;
             panelSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void EnsureUiManagerStatusText(UIManager uiManager)
+        {
+            if (uiManager == null)
+            {
+                return;
+            }
+
+            GameObject canvasGo = EnsureSceneObject("UI Root");
+            Canvas canvas = canvasGo.GetComponent<Canvas>();
+            if (canvas == null)
+            {
+                canvas = canvasGo.AddComponent<Canvas>();
+            }
+
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            if (canvasGo.GetComponent<CanvasScaler>() == null)
+            {
+                canvasGo.AddComponent<CanvasScaler>();
+            }
+
+            if (canvasGo.GetComponent<GraphicRaycaster>() == null)
+            {
+                canvasGo.AddComponent<GraphicRaycaster>();
+            }
+
+            GameObject labelGo = EnsureUiChild(canvasGo, "GlobalStatusText");
+            RectTransform labelRt = EnsureRectTransform(labelGo);
+            labelRt.anchorMin = new Vector2(0.5f, 0f);
+            labelRt.anchorMax = new Vector2(0.5f, 0f);
+            labelRt.pivot = new Vector2(0.5f, 0f);
+            labelRt.anchoredPosition = new Vector2(0f, 16f);
+            labelRt.sizeDelta = new Vector2(720f, 34f);
+
+            TextMeshProUGUI label = EnsureTmpText(labelGo, "Status: Ready");
+            label.fontSize = 18;
+            label.alignment = TextAlignmentOptions.Center;
+            label.enableWordWrapping = false;
+
+            SerializedObject managerSo = new SerializedObject(uiManager);
+            managerSo.FindProperty("globalStatusText").objectReferenceValue = label;
+            managerSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static GameObject EnsureRoot(string name)

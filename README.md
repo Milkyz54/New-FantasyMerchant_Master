@@ -96,6 +96,7 @@ Illustrated Unity setup guide: `Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md`
 
 - `Combat/Dungeon` includes clear reward + return-to-main flow and should be validated in Play Mode.
 - `Combat/Dungeon` now includes CSV-driven item drops per floor (`DungeonItemDropTable.csv`) that grant loot directly to `InventorySystem` on clear resolution.
+- `UIManager` now surfaces global status text in-scene (including latest dungeon loot summary) so players can see drop outcomes without debug logs.
 - `Environment` applies weather/season multipliers to farm growth and market sell price via `DailyCycleSystem`.
 - `Hero` specialization effects are wired and CSV-driven via `HeroSpecialization.csv`: `Berserker` boosts combat but increases resource/stamina costs, `Guardian` is safer but lowers money gain, `Trader` boosts market profits but lowers combat power.
 - `City` building unlocks apply CSV-driven passive effects via `BuildingBuffs.csv`, including per-building tiers (e.g., `AMUSEMENT_PARK` boosts passive income, `WATCH_TOWER` improves defense multiplier).
