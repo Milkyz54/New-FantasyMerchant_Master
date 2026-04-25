@@ -375,6 +375,9 @@ namespace FantasyMerchant.Tools.Editor
             panelSo.FindProperty("swapCooldownText").objectReferenceValue = cooldownText;
             panelSo.FindProperty("heroIdInput").objectReferenceValue = heroIdInput;
             panelSo.FindProperty("heartIdInput").objectReferenceValue = heartIdInput;
+            panelSo.FindProperty("berserkerButton").objectReferenceValue = berserkerButton;
+            panelSo.FindProperty("guardianButton").objectReferenceValue = guardianButton;
+            panelSo.FindProperty("traderButton").objectReferenceValue = traderButton;
             panelSo.ApplyModifiedPropertiesWithoutUndo();
 
             ClearPersistentListeners(berserkerButton.onClick);

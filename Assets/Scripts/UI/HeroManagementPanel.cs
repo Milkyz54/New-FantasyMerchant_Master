@@ -1,6 +1,8 @@
 using FantasyMerchant.Hero;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
 {
@@ -12,8 +14,15 @@ namespace FantasyMerchant.UI
         [SerializeField] private TextMeshProUGUI swapCooldownText;
         [SerializeField] private TMP_InputField heroIdInput;
         [SerializeField] private TMP_InputField heartIdInput;
+        [SerializeField] private Button berserkerButton;
+        [SerializeField] private Button guardianButton;
+        [SerializeField] private Button traderButton;
         [SerializeField] private string defaultHeroId = "HERO_FALLBACK";
         [SerializeField] private string defaultHeartId = "HEART_T1";
+        [SerializeField] private bool enforceInputValidation = true;
+
+        private static readonly Regex HeroIdPattern = new Regex("^HERO_[A-Z0-9_]+$");
+        private static readonly Regex HeartIdPattern = new Regex("^HEART_T[1-3]$");
 
         private void Awake()
         {
@@ -32,6 +41,8 @@ namespace FantasyMerchant.UI
             swapCooldownText.text = cooldown > 0f
                 ? $"Swap cooldown: {Mathf.CeilToInt(cooldown)}s"
                 : "Swap cooldown: Ready";
+
+            UpdateSpecializationButtonsState();
         }
 
         public void SetDungeonHero(string heroId)
@@ -146,6 +157,18 @@ namespace FantasyMerchant.UI
             defaultHeartId = string.IsNullOrWhiteSpace(heartId) ? defaultHeartId : heartId;
         }
 
+        public bool CanExecuteSpecializationAction()
+        {
+            if (!enforceInputValidation)
+            {
+                return true;
+            }
+
+            string heroId = ResolveHeroId(string.Empty);
+            string heartId = ResolveHeartId(string.Empty);
+            return IsHeroIdValid(heroId) && IsHeartIdValid(heartId);
+        }
+
         private void ResolveReferences()
         {
             roster ??= FindAnyObjectByType<HeroRosterSystem>();
@@ -185,6 +208,32 @@ namespace FantasyMerchant.UI
             }
 
             return defaultHeartId;
+        }
+
+        private void UpdateSpecializationButtonsState()
+        {
+            bool canExecute = CanExecuteSpecializationAction();
+            SetButtonInteractable(berserkerButton, canExecute);
+            SetButtonInteractable(guardianButton, canExecute);
+            SetButtonInteractable(traderButton, canExecute);
+        }
+
+        private static void SetButtonInteractable(Button button, bool interactable)
+        {
+            if (button != null)
+            {
+                button.interactable = interactable;
+            }
+        }
+
+        private static bool IsHeroIdValid(string heroId)
+        {
+            return !string.IsNullOrWhiteSpace(heroId) && HeroIdPattern.IsMatch(heroId.Trim());
+        }
+
+        private static bool IsHeartIdValid(string heartId)
+        {
+            return !string.IsNullOrWhiteSpace(heartId) && HeartIdPattern.IsMatch(heartId.Trim());
         }
 
         private void SetStatus(string message)

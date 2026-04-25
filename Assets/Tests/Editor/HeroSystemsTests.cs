@@ -1,7 +1,9 @@
 using FantasyMerchant.Economy;
 using FantasyMerchant.Hero;
+using FantasyMerchant.UI;
 using NUnit.Framework;
 using System.Reflection;
+using TMPro;
 using UnityEngine;
 
 namespace FantasyMerchant.Tests.Editor
@@ -250,6 +252,36 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(rosterGo);
             Object.DestroyImmediate(invGo);
             Object.DestroyImmediate(exchangeGo);
+        }
+
+        [Test]
+        public void HeroManagementPanel_InputValidation_WorksForExpectedFormats()
+        {
+            var panelGo = new GameObject("panel");
+            var panel = panelGo.AddComponent<HeroManagementPanel>();
+
+            var heroInputGo = new GameObject("heroInput");
+            var heartInputGo = new GameObject("heartInput");
+            var heroInput = heroInputGo.AddComponent<TMP_InputField>();
+            var heartInput = heartInputGo.AddComponent<TMP_InputField>();
+            SetField(panel, "heroIdInput", heroInput);
+            SetField(panel, "heartIdInput", heartInput);
+
+            heroInput.text = "invalid";
+            heartInput.text = "HEART_T1";
+            Assert.IsFalse(panel.CanExecuteSpecializationAction());
+
+            heroInput.text = "HERO_A";
+            heartInput.text = "HEART_T2";
+            Assert.IsTrue(panel.CanExecuteSpecializationAction());
+
+            heroInput.text = "HERO_B";
+            heartInput.text = "HEART_X";
+            Assert.IsFalse(panel.CanExecuteSpecializationAction());
+
+            Object.DestroyImmediate(panelGo);
+            Object.DestroyImmediate(heroInputGo);
+            Object.DestroyImmediate(heartInputGo);
         }
 
         private static void SetField(Object target, string fieldName, object value)
