@@ -40,6 +40,7 @@ namespace FantasyMerchant.Tests.Editor
                 "farmSystem",
                 "fatigue",
                 "heroRoster",
+                "heroSpecializationBalance",
                 "heroGradeExchange",
                 "bossHeart",
                 "bossRaid",

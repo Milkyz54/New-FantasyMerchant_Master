@@ -182,6 +182,7 @@ namespace FantasyMerchant.Tools.Editor
             FarmSystem farm = EnsureChildComponent<FarmSystem>(root, "FarmSystem");
             FatigueSystem fatigue = EnsureChildComponent<FatigueSystem>(root, "FatigueSystem");
             HeroRosterSystem heroRoster = EnsureChildComponent<HeroRosterSystem>(root, "HeroRosterSystem");
+            HeroSpecializationBalanceTable heroSpecBalance = EnsureChildComponent<HeroSpecializationBalanceTable>(root, "HeroSpecializationBalanceTable");
             HeroGradeExchangeSystem heroGradeExchange = EnsureChildComponent<HeroGradeExchangeSystem>(root, "HeroGradeExchangeSystem");
             BossHeartManager bossHeart = EnsureChildComponent<BossHeartManager>(root, "BossHeartManager");
             BossRaidManager bossRaid = EnsureChildComponent<BossRaidManager>(root, "BossRaidManager");
@@ -198,7 +199,7 @@ namespace FantasyMerchant.Tools.Editor
 
             AssignBootstrapReferences(
                 bootstrapper, csv, ledger, inventory, time, daily, season, weather, zones, tilemap, farm, fatigue,
-                heroRoster, heroGradeExchange, bossHeart, bossRaid, dungeon, city, passiveIncome, market, priceVol, sink, save);
+                heroRoster, heroSpecBalance, heroGradeExchange, bossHeart, bossRaid, dungeon, city, passiveIncome, market, priceVol, sink, save);
 
             AssignBossRaidReferences(bossRaid, time, cityDefense, raidAlert);
             AssignMarketReferences(market, priceVol);
@@ -220,6 +221,7 @@ namespace FantasyMerchant.Tools.Editor
             FarmSystem farm,
             FatigueSystem fatigue,
             HeroRosterSystem heroRoster,
+            HeroSpecializationBalanceTable heroSpecBalance,
             HeroGradeExchangeSystem heroGradeExchange,
             BossHeartManager bossHeart,
             BossRaidManager bossRaid,
@@ -244,6 +246,7 @@ namespace FantasyMerchant.Tools.Editor
             so.FindProperty("farmSystem").objectReferenceValue = farm;
             so.FindProperty("fatigue").objectReferenceValue = fatigue;
             so.FindProperty("heroRoster").objectReferenceValue = heroRoster;
+            so.FindProperty("heroSpecializationBalance").objectReferenceValue = heroSpecBalance;
             so.FindProperty("heroGradeExchange").objectReferenceValue = heroGradeExchange;
             so.FindProperty("bossHeart").objectReferenceValue = bossHeart;
             so.FindProperty("bossRaid").objectReferenceValue = bossRaid;

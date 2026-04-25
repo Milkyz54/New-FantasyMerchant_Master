@@ -127,15 +127,24 @@ namespace FantasyMerchant.Tests.Editor
             var rosterGo = new GameObject("roster");
             var invGo = new GameObject("inventory");
             var exchangeGo = new GameObject("exchange");
+            var tableGo = new GameObject("heroSpecTable");
 
             var roster = rosterGo.AddComponent<HeroRosterSystem>();
             var inventory = invGo.AddComponent<InventorySystem>();
             var exchange = exchangeGo.AddComponent<HeroGradeExchangeSystem>();
+            var table = tableGo.AddComponent<HeroSpecializationBalanceTable>();
 
             var hero = ScriptableObject.CreateInstance<HeroData>();
             SetField(hero, "heroId", "HERO_A");
             SetField(hero, "grade", HeroGrade.C);
             SetField(roster, "starterHeroes", new System.Collections.Generic.List<HeroData> { hero });
+            SetField(roster, "specializationBalance", table);
+            SetField(table, "specializationCsv", new TextAsset(
+                "Specialization,CombatMultiplier,ResourceCostMultiplier,MarketProfitMultiplier\n" +
+                "None,1.00,1.00,1.00\n" +
+                "Berserker,1.35,1.25,1.00\n" +
+                "Guardian,0.90,1.00,0.90\n" +
+                "Trader,0.75,1.00,1.20\n"));
 
             roster.Initialize();
             inventory.Initialize();
@@ -152,6 +161,7 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(rosterGo);
             Object.DestroyImmediate(invGo);
             Object.DestroyImmediate(exchangeGo);
+            Object.DestroyImmediate(tableGo);
         }
 
         private static void SetField(Object target, string fieldName, object value)

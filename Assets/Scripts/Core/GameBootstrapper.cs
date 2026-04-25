@@ -25,6 +25,7 @@ namespace FantasyMerchant.Core
         [SerializeField] private FarmSystem farmSystem;
         [SerializeField] private FatigueSystem fatigue;
         [SerializeField] private HeroRosterSystem heroRoster;
+        [SerializeField] private HeroSpecializationBalanceTable heroSpecializationBalance;
         [SerializeField] private HeroGradeExchangeSystem heroGradeExchange;
         [SerializeField] private BossHeartManager bossHeart;
         [SerializeField] private BossRaidManager bossRaid;
@@ -51,6 +52,7 @@ namespace FantasyMerchant.Core
             tilemapLoader?.Initialize();
             farmSystem?.Initialize();
             fatigue?.Initialize();
+            heroSpecializationBalance?.Initialize();
             heroRoster?.Initialize();
             heroGradeExchange?.Initialize(heroRoster, inventory);
             bossHeart?.Initialize(ledger, inventory);
@@ -78,6 +80,7 @@ namespace FantasyMerchant.Core
             farmSystem = EnsureComponent(farmSystem, nameof(FarmSystem));
             fatigue = EnsureComponent(fatigue, nameof(FatigueSystem));
             heroRoster = EnsureComponent(heroRoster, nameof(HeroRosterSystem));
+            heroSpecializationBalance = EnsureComponent(heroSpecializationBalance, nameof(HeroSpecializationBalanceTable));
             heroGradeExchange = EnsureComponent(heroGradeExchange, nameof(HeroGradeExchangeSystem));
             bossHeart = EnsureComponent(bossHeart, nameof(BossHeartManager));
             bossRaid = EnsureComponent(bossRaid, nameof(BossRaidManager));

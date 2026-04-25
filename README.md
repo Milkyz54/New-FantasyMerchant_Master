@@ -37,6 +37,7 @@ Runtime balance/config data is read from CSV files in:
 - `Assets/Resources/Data/BossEventTable.csv`
 - `Assets/Resources/Data/BossHeartDropTable.csv`
 - `Assets/Resources/Data/PriceVolatility.csv`
+- `Assets/Resources/Data/HeroSpecialization.csv`
 
 ## Editor/Test Gate
 
@@ -53,7 +54,7 @@ Core editor tests live in `Assets/Tests/Editor` (scene wiring, bootstrap safety,
 
 - `Combat/Dungeon` includes clear reward + return-to-main flow and should be validated in Play Mode.
 - `Environment` applies weather/season multipliers to farm growth and market sell price via `DailyCycleSystem`.
-- `Hero` specialization effects are wired: `Berserker` boosts combat but increases resource/stamina costs, `Guardian` is safer but lowers money gain, `Trader` boosts market profits but lowers combat power.
+- `Hero` specialization effects are wired and CSV-driven via `HeroSpecialization.csv`: `Berserker` boosts combat but increases resource/stamina costs, `Guardian` is safer but lowers money gain, `Trader` boosts market profits but lowers combat power.
 
 ## Asset Store Compatibility
 

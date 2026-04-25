@@ -9,6 +9,20 @@ namespace FantasyMerchant.UI
         [SerializeField] private HeroRosterSystem roster;
         [SerializeField] private HeroGradeExchangeSystem exchange;
         [SerializeField] private TextMeshProUGUI statusText;
+        [SerializeField] private TextMeshProUGUI swapCooldownText;
+
+        private void Update()
+        {
+            if (swapCooldownText == null || roster == null)
+            {
+                return;
+            }
+
+            float cooldown = roster.GetRemainingSwitchCooldownSeconds();
+            swapCooldownText.text = cooldown > 0f
+                ? $"Swap cooldown: {Mathf.CeilToInt(cooldown)}s"
+                : "Swap cooldown: Ready";
+        }
 
         public void SetDungeonHero(string heroId)
         {
@@ -65,6 +79,21 @@ namespace FantasyMerchant.UI
             }
 
             ApplySpecialization(heroId, heartId, specialization);
+        }
+
+        public void ApplyBerserkerPath(string heroId, string heartId)
+        {
+            ApplySpecialization(heroId, heartId, HeroSpecialization.Berserker);
+        }
+
+        public void ApplyGuardianPath(string heroId, string heartId)
+        {
+            ApplySpecialization(heroId, heartId, HeroSpecialization.Guardian);
+        }
+
+        public void ApplyTraderPath(string heroId, string heartId)
+        {
+            ApplySpecialization(heroId, heartId, HeroSpecialization.Trader);
         }
 
         private void SetStatus(string message)

@@ -9,6 +9,7 @@ namespace FantasyMerchant.Hero
     {
         [SerializeField] private List<HeroData> starterHeroes = new List<HeroData>();
         [SerializeField] private float switchCooldownSeconds = 600f;
+        [SerializeField] private HeroSpecializationBalanceTable specializationBalance;
         private readonly List<HeroInstanceState> heroes = new List<HeroInstanceState>();
         private string activeDungeonHeroId;
         private float nextAllowedSwitchTime;
@@ -19,6 +20,12 @@ namespace FantasyMerchant.Hero
 
         public void Initialize()
         {
+            if (specializationBalance == null)
+            {
+                specializationBalance = FindAnyObjectByType<HeroSpecializationBalanceTable>();
+            }
+
+            specializationBalance?.Initialize();
             heroes.Clear();
             for (int i = 0; i < starterHeroes.Count; i++)
             {
@@ -146,19 +153,34 @@ namespace FantasyMerchant.Hero
         public float GetActiveHeroCombatMultiplier()
         {
             HeroInstanceState hero = FindHero(activeDungeonHeroId);
-            return hero != null ? hero.GetCombatMultiplier() : 1f;
+            if (hero == null || specializationBalance == null)
+            {
+                return 1f;
+            }
+
+            return specializationBalance.GetCombatMultiplier(hero.specialization);
         }
 
         public float GetActiveHeroResourceCostMultiplier()
         {
             HeroInstanceState hero = FindHero(activeDungeonHeroId);
-            return hero != null ? hero.GetResourceCostMultiplier() : 1f;
+            if (hero == null || specializationBalance == null)
+            {
+                return 1f;
+            }
+
+            return specializationBalance.GetResourceCostMultiplier(hero.specialization);
         }
 
         public float GetActiveHeroMarketProfitMultiplier()
         {
             HeroInstanceState hero = FindHero(activeDungeonHeroId);
-            return hero != null ? hero.GetMarketProfitMultiplier() : 1f;
+            if (hero == null || specializationBalance == null)
+            {
+                return 1f;
+            }
+
+            return specializationBalance.GetMarketProfitMultiplier(hero.specialization);
         }
 
         private HeroInstanceState FindHero(string heroId)
