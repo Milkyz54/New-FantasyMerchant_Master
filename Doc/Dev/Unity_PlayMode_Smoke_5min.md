@@ -39,7 +39,22 @@ Purpose: quick confidence pass before handoff/build upload.
    - Swap is blocked while cooldown is active.
    - Cooldown text shows remaining seconds and counts down.
 
-## Step 4 - Core Loop Sanity (60s)
+## Step 4 - Building Panel Preview + Repair Flow (60s)
+
+1. Ensure `BuildingInfoPanel` is visible in Play Mode (from scene setup tool output).
+2. Trigger panel `Show` flow for a known building (for example `WATCH_TOWER`).
+3. Expected:
+   - `Next upgrade` preview text appears (tier + heart id + amount), or explicitly reports max tier/locked.
+   - `Repair cost` preview text appears (gold + optional heart requirement), or reports `no damage`.
+4. If possible, apply sabotage path to damage the same building, then reopen panel.
+5. Expected:
+   - Repair preview changes to actionable cost after damage.
+6. Trigger `Repair` action.
+7. Expected:
+   - Building repair resolves without null-reference exceptions.
+   - Repair preview returns to `no damage`.
+
+## Step 5 - Core Loop Sanity (60s)
 
 1. Run a short dungeon encounter.
 2. Clear encounter and return to Main flow.
@@ -47,7 +62,7 @@ Purpose: quick confidence pass before handoff/build upload.
    - Return to `Main` works.
    - Reward/ledger updates without errors.
 
-## Step 5 - Exit Criteria (30s)
+## Step 6 - Exit Criteria (30s)
 
 Release candidate is smoke-pass ready when all conditions hold:
 
@@ -55,6 +70,7 @@ Release candidate is smoke-pass ready when all conditions hold:
 - Hero panel buttons gate correctly for invalid/valid IDs.
 - Specialization actions execute without broken wiring.
 - Cooldown behavior is visible and enforced.
+- Building panel preview/wiring is present and updates before/after repair actions.
 - Main <-> Dungeon loop remains intact.
 
 ## If Any Step Fails
