@@ -1,0 +1,37 @@
+using FantasyMerchant.City;
+using FantasyMerchant.Economy;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace FantasyMerchant.Tests.Editor
+{
+    public class CityBuildingSystemTests
+    {
+        [Test]
+        public void Unlock_ConsumesRequiredHeartFromInventory()
+        {
+            var cityGo = new GameObject("city");
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T1", 1);
+            city.Initialize(ledger, inventory);
+
+            bool ok = city.Unlock("BUILDING_A", "HEART_T1", sinkValue: 10);
+
+            Assert.IsTrue(ok);
+            Assert.AreEqual(0, inventory.GetCount("HEART_T1"));
+            Assert.AreEqual(10, ledger.Gold);
+
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+        }
+    }
+}

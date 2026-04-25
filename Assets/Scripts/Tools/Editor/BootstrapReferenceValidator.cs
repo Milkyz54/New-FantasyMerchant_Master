@@ -1,0 +1,65 @@
+using FantasyMerchant.Core;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace FantasyMerchant.Tools.Editor
+{
+    public static class BootstrapReferenceValidator
+    {
+        [MenuItem("Tools/FantasyMerchant/Validate/Validate Main Bootstrap References")]
+        public static void ValidateMainBootstrapReferences()
+        {
+            const string mainScenePath = "Assets/Scenes/Main.unity";
+            if (!System.IO.File.Exists(mainScenePath))
+            {
+                Debug.LogError("[Validate] Main scene does not exist. Run setup first.");
+                return;
+            }
+
+            EditorSceneManager.OpenScene(mainScenePath, OpenSceneMode.Single);
+            GameBootstrapper bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
+            if (bootstrapper == null)
+            {
+                Debug.LogError("[Validate] GameBootstrapper missing in Main scene.");
+                return;
+            }
+
+            SerializedObject so = new SerializedObject(bootstrapper);
+            string[] requiredFields =
+            {
+                "csvLib",
+                "ledger",
+                "inventory",
+                "time",
+                "dailyCycle",
+                "zoneManager",
+                "tilemapLoader",
+                "farmSystem",
+                "fatigue",
+                "bossHeart",
+                "bossRaid",
+                "dungeonSystem",
+                "city",
+                "passiveIncome",
+                "market",
+                "priceVolatility",
+                "itemSink",
+                "saveSystem"
+            };
+
+            bool ok = true;
+            foreach (string field in requiredFields)
+            {
+                SerializedProperty prop = so.FindProperty(field);
+                if (prop == null || prop.objectReferenceValue == null)
+                {
+                    ok = false;
+                    Debug.LogError($"[Validate] Missing bootstrap reference: {field}");
+                }
+            }
+
+            Debug.Log(ok ? "[Validate] Main bootstrap references PASS" : "[Validate] Main bootstrap references FAIL");
+        }
+    }
+}

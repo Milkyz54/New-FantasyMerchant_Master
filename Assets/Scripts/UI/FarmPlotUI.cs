@@ -1,62 +1,81 @@
 using System.Collections.Generic;
+using FantasyMerchant.Farm;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class FarmPlotUI : MonoBehaviour
+namespace FantasyMerchant.UI
 {
-    public Transform plotContainer;
-    public GameObject farmPlotCellPrefab;
-
-    private readonly List<GameObject> _cells = new();
-
-    void Start()
+    public class FarmPlotUI : MonoBehaviour
     {
-        if (FarmManager.Instance != null)
-            FarmManager.Instance.OnPlotUpdated += HandlePlotUpdated;
-        Rebuild();
-    }
+        public Transform plotContainer;
+        public GameObject farmPlotCellPrefab;
+        [SerializeField] private List<FarmTile> farmTiles = new List<FarmTile>();
+        [SerializeField] private FarmSystem farmSystem;
 
-    void OnDestroy()
-    {
-        if (FarmManager.Instance != null)
-            FarmManager.Instance.OnPlotUpdated -= HandlePlotUpdated;
-    }
+        private readonly List<GameObject> _cells = new();
 
-    void HandlePlotUpdated(FarmPlotState _) => Rebuild();
-
-    public void Rebuild()
-    {
-        foreach (var c in _cells) if (c != null) Destroy(c);
-        _cells.Clear();
-        if (plotContainer == null || farmPlotCellPrefab == null || FarmManager.Instance == null) return;
-
-        foreach (var plot in FarmManager.Instance.plots)
+        private void Start()
         {
-            var go = Instantiate(farmPlotCellPrefab, plotContainer);
-            _cells.Add(go);
+            Rebuild();
+        }
 
-            var label = go.GetComponentInChildren<TextMeshProUGUI>();
-            if (label != null)
+        public void Rebuild()
+        {
+            foreach (GameObject cell in _cells)
             {
-                string crop = plot.isPlanted ? plot.cropNameTH : "Empty";
-                float pct = plot.daysToHarvest > 0 ? (float)plot.daysGrown / plot.daysToHarvest : 0f;
-                label.text = $"{plot.plotID} {crop}\nGrowth {Mathf.RoundToInt(pct * 100)}%";
+                if (cell != null)
+                {
+                    Destroy(cell);
+                }
+            }
+
+            _cells.Clear();
+            if (plotContainer == null || farmPlotCellPrefab == null)
+            {
+                return;
+            }
+
+            foreach (FarmTile tile in farmTiles)
+            {
+                GameObject go = Instantiate(farmPlotCellPrefab, plotContainer);
+                _cells.Add(go);
+
+                TextMeshProUGUI label = go.GetComponentInChildren<TextMeshProUGUI>();
+                if (label != null)
+                {
+                    string crop = tile != null && tile.Crop != null ? tile.Crop.CropId : "Empty";
+                    int pct = 0;
+                    if (tile != null && tile.Crop != null && tile.Crop.GrowDays > 0)
+                    {
+                        pct = Mathf.RoundToInt((float)tile.DaysGrown / tile.Crop.GrowDays * 100f);
+                    }
+
+                    label.text = $"{crop}\nGrowth {pct}%";
+                }
             }
         }
-    }
 
-    public void WaterPlot(int plotIndex)
-    {
-        if (FarmManager.Instance == null || plotIndex < 0 || plotIndex >= FarmManager.Instance.plots.Count) return;
-        string plotID = FarmManager.Instance.plots[plotIndex].plotID;
-        if (Inventory.Instance != null && Inventory.Instance.RemoveItem("UT001", 1, true, "farm water"))
-            FarmManager.Instance.UseWateringItem(plotID, "UT001", fromWarehouse: false);
-    }
+        public void WaterPlot(int plotIndex)
+        {
+            if (farmSystem == null || plotIndex < 0 || plotIndex >= farmTiles.Count)
+            {
+                return;
+            }
 
-    public void Harvest(int plotIndex)
-    {
-        if (FarmManager.Instance == null || plotIndex < 0 || plotIndex >= FarmManager.Instance.plots.Count) return;
-        FarmManager.Instance.Harvest(FarmManager.Instance.plots[plotIndex].plotID);
+            farmSystem.WaterCrop(farmTiles[plotIndex]);
+            Rebuild();
+        }
+
+        public void Harvest(int plotIndex)
+        {
+            if (farmSystem == null || plotIndex < 0 || plotIndex >= farmTiles.Count)
+            {
+                return;
+            }
+
+            farmSystem.Harvest(farmTiles[plotIndex]);
+            Rebuild();
+        }
     }
 }

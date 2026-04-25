@@ -1,15 +1,20 @@
 using UnityEngine;
 
-public static class BootstrapAutoRunner
+namespace FantasyMerchant.Core
 {
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void EnsureBootstrapperExists()
+    public static class BootstrapAutoRunner
     {
-        if (Object.FindAnyObjectByType<GameBootstrapper>() != null)
-            return;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void EnsureBootstrapperExists()
+        {
+            if (Object.FindAnyObjectByType<GameBootstrapper>() != null)
+            {
+                return;
+            }
 
-        var go = new GameObject("GameBootstrapper");
-        Object.DontDestroyOnLoad(go);
-        go.AddComponent<GameBootstrapper>();
+            var go = new GameObject("GameBootstrapper");
+            Object.DontDestroyOnLoad(go);
+            go.AddComponent<GameBootstrapper>();
+        }
     }
 }

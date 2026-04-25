@@ -1,0 +1,56 @@
+using FantasyMerchant.Core;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace FantasyMerchant.Tests.Editor
+{
+    public class MainSceneWiringTests
+    {
+        [Test]
+        public void MainScene_HasGameBootstrapperObject()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            var bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
+            Assert.IsNotNull(bootstrapper, "Main scene must contain GameBootstrapper.");
+        }
+
+        [Test]
+        public void MainScene_BootstrapperRequiredReferences_AreAssigned()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            var bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
+            Assert.IsNotNull(bootstrapper, "GameBootstrapper missing.");
+
+            var so = new UnityEditor.SerializedObject(bootstrapper);
+            string[] requiredFields =
+            {
+                "csvLib",
+                "ledger",
+                "inventory",
+                "time",
+                "dailyCycle",
+                "zoneManager",
+                "tilemapLoader",
+                "farmSystem",
+                "fatigue",
+                "bossHeart",
+                "bossRaid",
+                "dungeonSystem",
+                "city",
+                "passiveIncome",
+                "market",
+                "priceVolatility",
+                "itemSink",
+                "saveSystem"
+            };
+
+            foreach (string field in requiredFields)
+            {
+                var prop = so.FindProperty(field);
+                Assert.IsNotNull(prop, $"Serialized field '{field}' not found.");
+                Assert.IsNotNull(prop.objectReferenceValue, $"Field '{field}' is not assigned.");
+            }
+        }
+    }
+}
