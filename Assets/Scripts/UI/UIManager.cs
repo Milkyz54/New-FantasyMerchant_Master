@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
 {
@@ -9,6 +10,7 @@ namespace FantasyMerchant.UI
         public static UIManager Instance { get; private set; }
         [SerializeField] private List<GameObject> panels = new List<GameObject>();
         [SerializeField] private TextMeshProUGUI globalStatusText;
+        [SerializeField] private Button clearStatusButton;
         [SerializeField] private int maxStatusHistory = 3;
         private readonly Dictionary<string, GameObject> panelByName = new Dictionary<string, GameObject>();
         private readonly List<string> statusHistory = new List<string>();
@@ -24,6 +26,7 @@ namespace FantasyMerchant.UI
             Instance = this;
             DontDestroyOnLoad(gameObject);
             RebuildPanelMap();
+            BindRuntimeUiEvents();
         }
 
         public void ShowPrompt(string message)
@@ -56,6 +59,15 @@ namespace FantasyMerchant.UI
             if (globalStatusText != null)
             {
                 globalStatusText.text = string.Join("\n", statusHistory);
+            }
+        }
+
+        public void ClearGlobalStatusHistory()
+        {
+            statusHistory.Clear();
+            if (globalStatusText != null)
+            {
+                globalStatusText.text = string.Empty;
             }
         }
 
@@ -93,6 +105,17 @@ namespace FantasyMerchant.UI
                     panelByName.Add(panel.name, panel);
                 }
             }
+        }
+
+        private void BindRuntimeUiEvents()
+        {
+            if (clearStatusButton == null)
+            {
+                return;
+            }
+
+            clearStatusButton.onClick.RemoveListener(ClearGlobalStatusHistory);
+            clearStatusButton.onClick.AddListener(ClearGlobalStatusHistory);
         }
     }
 }

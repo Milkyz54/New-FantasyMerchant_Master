@@ -485,8 +485,17 @@ namespace FantasyMerchant.Tools.Editor
             label.alignment = TextAlignmentOptions.Center;
             label.enableWordWrapping = true;
 
+            Button clearButton = EnsureActionButton(canvasGo, "ClearStatusButton", "Clear Status", new Vector2(0f, 106f));
+            RectTransform clearButtonRt = EnsureRectTransform(clearButton.gameObject);
+            clearButtonRt.anchorMin = new Vector2(0.5f, 0f);
+            clearButtonRt.anchorMax = new Vector2(0.5f, 0f);
+            clearButtonRt.pivot = new Vector2(0.5f, 0f);
+            clearButtonRt.anchoredPosition = new Vector2(0f, 110f);
+            clearButtonRt.sizeDelta = new Vector2(180f, 28f);
+
             SerializedObject managerSo = new SerializedObject(uiManager);
             managerSo.FindProperty("globalStatusText").objectReferenceValue = label;
+            managerSo.FindProperty("clearStatusButton").objectReferenceValue = clearButton;
             managerSo.FindProperty("maxStatusHistory").intValue = 3;
             managerSo.ApplyModifiedPropertiesWithoutUndo();
         }

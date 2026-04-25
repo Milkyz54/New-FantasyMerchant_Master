@@ -100,8 +100,11 @@ namespace FantasyMerchant.Tests.Editor
 
             var so = new UnityEditor.SerializedObject(uiManager);
             var statusProp = so.FindProperty("globalStatusText");
+            var clearButtonProp = so.FindProperty("clearStatusButton");
             Assert.IsNotNull(statusProp, "Serialized field 'globalStatusText' not found.");
+            Assert.IsNotNull(clearButtonProp, "Serialized field 'clearStatusButton' not found.");
             Assert.IsNotNull(statusProp.objectReferenceValue, "Field 'globalStatusText' is not assigned.");
+            Assert.IsNotNull(clearButtonProp.objectReferenceValue, "Field 'clearStatusButton' is not assigned.");
         }
     }
 }
