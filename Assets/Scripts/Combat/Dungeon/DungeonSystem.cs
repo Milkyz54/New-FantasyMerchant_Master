@@ -1,4 +1,6 @@
 using FantasyMerchant.Economy;
+using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -6,16 +8,41 @@ namespace FantasyMerchant.Combat.Dungeon
 {
     public class DungeonSystem : MonoBehaviour
     {
+        [System.Serializable]
+        private class DungeonItemDropRow
+        {
+            public int floor = 1;
+            public string itemId = "LOOT_COMMON";
+            public int minAmount = 1;
+            public int maxAmount = 1;
+            public float dropRate = 0.25f;
+        }
+
         [SerializeField] private int currentFloor = 1;
         [SerializeField] private MonsterSpawner spawner;
         [SerializeField] private LedgerSystem ledger;
+        [SerializeField] private InventorySystem inventory;
         [SerializeField] private int clearRewardGold = 100;
         [SerializeField] private string returnSceneName = "Main";
+        [SerializeField] private TextAsset dungeonItemDropCsv;
+        [SerializeField] private string dungeonItemDropCsvPath = "Data/DungeonItemDropTable";
+        [SerializeField] private List<DungeonItemDropRow> dropRows = new List<DungeonItemDropRow>();
 
         public int CurrentFloor => currentFloor;
 
         public void Initialize()
         {
+            if (ledger == null)
+            {
+                ledger = FindAnyObjectByType<LedgerSystem>();
+            }
+
+            if (inventory == null)
+            {
+                inventory = FindAnyObjectByType<InventorySystem>();
+            }
+
+            LoadDropRows();
             if (spawner != null)
             {
                 spawner.OnMonsterDefeated -= HandleMonsterDefeated;
@@ -37,7 +64,129 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             ledger?.RecordIncome("DungeonClear", clearRewardGold);
+            TryGrantItemDropsForCurrentFloor();
             SceneManager.LoadScene(returnSceneName);
+        }
+
+        public bool TryGrantItemDropsForCurrentFloor()
+        {
+            if (inventory == null)
+            {
+                inventory = FindAnyObjectByType<InventorySystem>();
+            }
+
+            if (inventory == null || dropRows == null || dropRows.Count == 0)
+            {
+                return false;
+            }
+
+            bool droppedAny = false;
+            for (int i = 0; i < dropRows.Count; i++)
+            {
+                DungeonItemDropRow row = dropRows[i];
+                if (row == null || row.floor != currentFloor || string.IsNullOrWhiteSpace(row.itemId))
+                {
+                    continue;
+                }
+
+                float clampedRate = Mathf.Clamp01(row.dropRate);
+                if (Random.value > clampedRate)
+                {
+                    continue;
+                }
+
+                int minAmount = Mathf.Max(1, row.minAmount);
+                int maxAmount = Mathf.Max(minAmount, row.maxAmount);
+                int amount = Random.Range(minAmount, maxAmount + 1);
+                inventory.AddItem(row.itemId, amount);
+                droppedAny = true;
+            }
+
+            return droppedAny;
+        }
+
+        private void LoadDropRows()
+        {
+            TextAsset source = dungeonItemDropCsv != null ? dungeonItemDropCsv : Resources.Load<TextAsset>(dungeonItemDropCsvPath);
+            if (source == null)
+            {
+                EnsureDefaultDropRows();
+                return;
+            }
+
+            List<DungeonItemDropRow> loaded = new List<DungeonItemDropRow>();
+            string[] lines = source.text.Split('\n');
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    continue;
+                }
+
+                string[] cols = line.Split(',');
+                if (cols.Length < 5)
+                {
+                    continue;
+                }
+
+                if (!int.TryParse(cols[0].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int floor))
+                {
+                    continue;
+                }
+
+                string itemId = cols[1].Trim();
+                if (string.IsNullOrWhiteSpace(itemId))
+                {
+                    continue;
+                }
+
+                if (!int.TryParse(cols[2].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int minAmount))
+                {
+                    minAmount = 1;
+                }
+
+                if (!int.TryParse(cols[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int maxAmount))
+                {
+                    maxAmount = minAmount;
+                }
+
+                if (!float.TryParse(cols[4].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float dropRate))
+                {
+                    dropRate = 0f;
+                }
+
+                loaded.Add(new DungeonItemDropRow
+                {
+                    floor = Mathf.Max(1, floor),
+                    itemId = itemId,
+                    minAmount = Mathf.Max(1, minAmount),
+                    maxAmount = Mathf.Max(1, maxAmount),
+                    dropRate = Mathf.Clamp01(dropRate)
+                });
+            }
+
+            dropRows = loaded.Count > 0 ? loaded : new List<DungeonItemDropRow>();
+            if (dropRows.Count == 0)
+            {
+                EnsureDefaultDropRows();
+            }
+        }
+
+        private void EnsureDefaultDropRows()
+        {
+            if (dropRows != null && dropRows.Count > 0)
+            {
+                return;
+            }
+
+            dropRows = new List<DungeonItemDropRow>
+            {
+                new DungeonItemDropRow { floor = 1, itemId = "LOOT_HERB", minAmount = 1, maxAmount = 2, dropRate = 0.60f },
+                new DungeonItemDropRow { floor = 1, itemId = "LOOT_ORE", minAmount = 1, maxAmount = 1, dropRate = 0.35f },
+                new DungeonItemDropRow { floor = 2, itemId = "LOOT_ORE", minAmount = 1, maxAmount = 2, dropRate = 0.60f },
+                new DungeonItemDropRow { floor = 2, itemId = "LOOT_CRYSTAL", minAmount = 1, maxAmount = 1, dropRate = 0.25f }
+            };
         }
     }
 }

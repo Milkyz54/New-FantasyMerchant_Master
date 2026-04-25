@@ -17,6 +17,7 @@ namespace FantasyMerchant.Core
         [SerializeField] private TextAsset buildingMaintenanceCostsTable;
         [SerializeField] private TextAsset buildingRepairCostsTable;
         [SerializeField] private TextAsset loanPlansTable;
+        [SerializeField] private TextAsset dungeonItemDropTable;
 
         public IReadOnlyList<TextAsset> DataFiles => dataFiles;
         public TextAsset StaminaCostTable => staminaCostTable;
@@ -29,6 +30,7 @@ namespace FantasyMerchant.Core
         public TextAsset BuildingMaintenanceCostsTable => buildingMaintenanceCostsTable;
         public TextAsset BuildingRepairCostsTable => buildingRepairCostsTable;
         public TextAsset LoanPlansTable => loanPlansTable;
+        public TextAsset DungeonItemDropTable => dungeonItemDropTable;
 
         public void Initialize()
         {
@@ -42,6 +44,7 @@ namespace FantasyMerchant.Core
             buildingMaintenanceCostsTable = ResolveAsset(buildingMaintenanceCostsTable, "Data/BuildingMaintenanceCosts");
             buildingRepairCostsTable = ResolveAsset(buildingRepairCostsTable, "Data/BuildingRepairCosts");
             loanPlansTable = ResolveAsset(loanPlansTable, "Data/LoanPlans");
+            dungeonItemDropTable = ResolveAsset(dungeonItemDropTable, "Data/DungeonItemDropTable");
 
             if (dataFiles == null)
             {
@@ -59,6 +62,7 @@ namespace FantasyMerchant.Core
             AddIfExists(buildingMaintenanceCostsTable);
             AddIfExists(buildingRepairCostsTable);
             AddIfExists(loanPlansTable);
+            AddIfExists(dungeonItemDropTable);
 
             // Include the broader CSV catalog so systems that use fixed tables remain discoverable.
             TextAsset[] allDataTables = Resources.LoadAll<TextAsset>("Data");

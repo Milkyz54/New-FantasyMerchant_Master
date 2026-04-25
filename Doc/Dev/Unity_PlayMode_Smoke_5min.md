@@ -69,13 +69,14 @@ Purpose: quick confidence pass before handoff/build upload.
 7. Expected:
    - Repair action succeeds when costs are available and no runtime exceptions appear.
 
-## Step 6 - Core Loop Sanity (60s)
+## Step 6 - Core Loop Sanity + Dungeon Loot (60s)
 
 1. Run a short dungeon encounter.
 2. Clear encounter and return to Main flow.
 3. Expected:
    - Return to `Main` works.
    - Reward/ledger updates without errors.
+   - At least one configured dungeon loot item can appear in inventory across repeated clears.
 
 ## Step 7 - Exit Criteria (30s)
 
@@ -88,6 +89,7 @@ Release candidate is smoke-pass ready when all conditions hold:
 - Building panel preview/wiring is present and updates before/after repair actions.
 - City finance delinquency penalties, sabotage trigger, and hero labor strike gate are observable and recoverable.
 - Main <-> Dungeon loop remains intact.
+- Dungeon item drop flow is observable and tied to CSV configuration.
 
 ## If Any Step Fails
 
