@@ -1,6 +1,7 @@
 # Fantasy Merchant
 
 Unity 2D project aligned to the **FantasyMerchant_CursorPlan_v1** architecture.
+**Unity:** `6000.3.12f1` | **Type:** `2D`
 
 Last updated: `2026-04-26`
 
@@ -11,17 +12,19 @@ Recent updates:
 
 ## Getting Started (How to Run)
 
-1. Install/open Unity Editor version `6000.3.12f1`.
-2. Open project folder: `C:\FantasyMerchant`.
-3. Open `Assets/Scenes/Main.unity`.
-4. Run setup: `Tools/FantasyMerchant/Setup/Rebuild Main Scene Objects`.
-5. Run reference validation: `Tools/FantasyMerchant/Validate/Validate Main Bootstrap References`.
-6. Press Play.
+Quick run path:
+1. Open project folder `C:\FantasyMerchant` in Unity `6000.3.12f1`.
+2. Open `Assets/Scenes/Main.unity`.
+3. Run `Tools/FantasyMerchant/Setup/Rebuild Main Scene Objects`.
+4. Press Play.
+
+For full contributor workflow (setup, checks, PR/release gates), use [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Quickstart docs:
 - [Unity Quickstart (Illustrated)](Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md)
 - [5-Minute Play Mode Smoke Script](Doc/Dev/Unity_PlayMode_Smoke_5min.md)
 - [Contributing Guide](CONTRIBUTING.md)
+- [Game Design Overview](Doc/Design/GameDesign_Overview.md)
 
 ## Current Runtime Architecture
 

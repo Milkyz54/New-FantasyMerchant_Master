@@ -19,9 +19,10 @@ This guide defines the default workflow for code, content, and release contribut
 4. Run `Tools/FantasyMerchant/Validate/Validate Main Bootstrap References`.
 
 Reference docs:
-- `README.md`
+- `README.md` (quick run summary)
 - `Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md`
 - `Doc/Dev/Unity_PlayMode_Smoke_5min.md`
+- `Doc/Design/GameDesign_Overview.md`
 
 ## 3) Coding Rules
 
@@ -34,32 +35,35 @@ Reference docs:
 
 For AI/Cursor-specific do/don't constraints, follow `AGENTS.md`.
 
-## 4) Required Checks Before PR
-
-Run these checks and resolve issues before opening a PR:
-
-- Lint/IDE diagnostics for changed files
-- Duplicate filename scan (`*.cs`)
-- Duplicate class name scan
-- Scene/setup wiring integrity (`Rebuild Main Scene Objects` + validator)
-- Relevant editor tests in `Assets/Tests/Editor`
-- Manual smoke pass:
-  - `Doc/Dev/Unity_PlayMode_Smoke_5min.md`
-
-## 5) Pull Request Checklist
+## 4) PR Readiness Checklist
 
 - [ ] Scope is clear and limited
 - [ ] No unrelated file changes
-- [ ] Wiring/tooling updated if UI or bootstrap references changed
-- [ ] Tests added/updated for new behavior
+- [ ] Lint/IDE diagnostics resolved for changed files
+- [ ] Duplicate filename scan (`*.cs`) completed
+- [ ] Duplicate class name scan completed
+- [ ] Scene/setup wiring integrity verified (`Rebuild Main Scene Objects` + validator)
+- [ ] Relevant editor tests in `Assets/Tests/Editor` pass
+- [ ] Wiring/tooling updated if UI/bootstrap references changed
 - [ ] README/docs updated for user-visible behavior or workflow changes
-- [ ] Smoke script still passes end-to-end
+- [ ] Manual smoke script pass completed (`Doc/Dev/Unity_PlayMode_Smoke_5min.md`)
+
+## 5) Reviewer / Approver
+
+- Default code owner and final approver: project owner (Mew).
+- Until a reviewer pool is defined, changes should not be merged without owner review.
+- Suggested future extension: add reviewer list by area (`Core`, `UI`, `Economy`, `Docs`).
 
 ## 6) Release Gate
 
 Before tagging/releasing, run:
 
-- `Doc/Dev/PreRelease_Verification_2026-04-26.md`
+- latest dated `Doc/Dev/PreRelease_Verification_YYYY-MM-DD.md`
 - `Doc/Dev/Release_Readiness_Checklist.md`
 
 Release should be blocked if any checklist section fails.
+
+Pre-release doc workflow:
+1. Copy the most recent `PreRelease_Verification_YYYY-MM-DD.md`.
+2. Rename with current date.
+3. Update findings for the current release candidate before merge/tag.
