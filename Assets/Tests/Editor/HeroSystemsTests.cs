@@ -59,6 +59,32 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void HeroRoster_Reinitialize_ResetsCooldown()
+        {
+            var rosterGo = new GameObject("roster");
+            var roster = rosterGo.AddComponent<HeroRosterSystem>();
+
+            var heroA = ScriptableObject.CreateInstance<HeroData>();
+            var heroB = ScriptableObject.CreateInstance<HeroData>();
+            SetField(heroA, "heroId", "HERO_A");
+            SetField(heroA, "grade", HeroGrade.C);
+            SetField(heroB, "heroId", "HERO_B");
+            SetField(heroB, "grade", HeroGrade.B);
+            SetField(roster, "starterHeroes", new System.Collections.Generic.List<HeroData> { heroA, heroB });
+
+            roster.Initialize();
+            Assert.IsTrue(roster.SetActiveDungeonHero("HERO_B"));
+            Assert.Greater(roster.GetRemainingSwitchCooldownSeconds(), 0f);
+
+            roster.Initialize();
+            Assert.AreEqual(0f, roster.GetRemainingSwitchCooldownSeconds());
+
+            Object.DestroyImmediate(heroA);
+            Object.DestroyImmediate(heroB);
+            Object.DestroyImmediate(rosterGo);
+        }
+
+        [Test]
         public void HeroGradeExchange_ConsumesHeart_AndUpgradesGrade()
         {
             var rosterGo = new GameObject("roster");
@@ -162,6 +188,37 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(invGo);
             Object.DestroyImmediate(exchangeGo);
             Object.DestroyImmediate(tableGo);
+        }
+
+        [Test]
+        public void HeroSpecialization_NonePath_DoesNotConsumeHeart()
+        {
+            var rosterGo = new GameObject("roster");
+            var invGo = new GameObject("inventory");
+            var exchangeGo = new GameObject("exchange");
+
+            var roster = rosterGo.AddComponent<HeroRosterSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+            var exchange = exchangeGo.AddComponent<HeroGradeExchangeSystem>();
+
+            var hero = ScriptableObject.CreateInstance<HeroData>();
+            SetField(hero, "heroId", "HERO_A");
+            SetField(hero, "grade", HeroGrade.C);
+            SetField(roster, "starterHeroes", new System.Collections.Generic.List<HeroData> { hero });
+
+            roster.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T1", 1);
+            exchange.Initialize(roster, inventory);
+
+            bool ok = exchange.ApplyHeartSpecialization("HERO_A", "HEART_T1", HeroSpecialization.None);
+            Assert.IsFalse(ok);
+            Assert.AreEqual(1, inventory.GetCount("HEART_T1"));
+
+            Object.DestroyImmediate(hero);
+            Object.DestroyImmediate(rosterGo);
+            Object.DestroyImmediate(invGo);
+            Object.DestroyImmediate(exchangeGo);
         }
 
         private static void SetField(Object target, string fieldName, object value)

@@ -27,6 +27,7 @@ namespace FantasyMerchant.Hero
 
             specializationBalance?.Initialize();
             heroes.Clear();
+            nextAllowedSwitchTime = 0f;
             for (int i = 0; i < starterHeroes.Count; i++)
             {
                 HeroData data = starterHeroes[i];

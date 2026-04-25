@@ -7,6 +7,7 @@ using FantasyMerchant.Environment;
 using FantasyMerchant.Farm;
 using FantasyMerchant.Hero;
 using FantasyMerchant.Map;
+using FantasyMerchant.UI;
 using UnityEngine;
 
 namespace FantasyMerchant.Core
@@ -55,6 +56,7 @@ namespace FantasyMerchant.Core
             heroSpecializationBalance?.Initialize();
             heroRoster?.Initialize();
             heroGradeExchange?.Initialize(heroRoster, inventory);
+            WireHeroManagementPanel();
             bossHeart?.Initialize(ledger, inventory);
             bossRaid?.Initialize(ledger, city, time);
             dungeonSystem?.Initialize();
@@ -108,6 +110,18 @@ namespace FantasyMerchant.Core
 
             GameObject go = new GameObject(objectName);
             return go.AddComponent<T>();
+        }
+
+        private void WireHeroManagementPanel()
+        {
+            HeroManagementPanel panel = FindAnyObjectByType<HeroManagementPanel>();
+            if (panel == null)
+            {
+                return;
+            }
+
+            panel.BindSystems(heroRoster, heroGradeExchange);
+            panel.SetDefaultSelection(heroRoster != null ? heroRoster.ActiveDungeonHeroId : string.Empty, "HEART_T1");
         }
     }
 }

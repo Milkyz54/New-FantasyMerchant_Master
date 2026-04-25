@@ -13,8 +13,14 @@ namespace FantasyMerchant.UI
         [SerializeField] private string defaultHeroId = "HERO_FALLBACK";
         [SerializeField] private string defaultHeartId = "HEART_T1";
 
+        private void Awake()
+        {
+            ResolveReferences();
+        }
+
         private void Update()
         {
+            ResolveReferences();
             if (swapCooldownText == null || roster == null)
             {
                 return;
@@ -28,6 +34,8 @@ namespace FantasyMerchant.UI
 
         public void SetDungeonHero(string heroId)
         {
+            ResolveReferences();
+            heroId = ResolveHeroId(heroId);
             bool ok = roster != null && roster.SetActiveDungeonHero(heroId);
             if (ok)
             {
@@ -48,24 +56,35 @@ namespace FantasyMerchant.UI
 
         public void SetCityDefense(string heroId, bool assigned)
         {
+            ResolveReferences();
+            heroId = ResolveHeroId(heroId);
             bool ok = roster != null && roster.AssignHeroToCityDefense(heroId, assigned);
             SetStatus(ok ? $"City defense {(assigned ? "assigned" : "removed")}: {heroId}" : $"Failed city assignment: {heroId}");
         }
 
         public void ExchangeHeartForGrade(string heroId, string heartId)
         {
+            ResolveReferences();
+            heroId = ResolveHeroId(heroId);
+            heartId = ResolveHeartId(heartId);
             bool ok = exchange != null && exchange.ExchangeBossHeartForGrade(heroId, heartId);
             SetStatus(ok ? $"Grade upgraded for {heroId}" : $"Failed grade exchange for {heroId}");
         }
 
         public void RerollGrade(string heroId, string heartId)
         {
+            ResolveReferences();
+            heroId = ResolveHeroId(heroId);
+            heartId = ResolveHeartId(heartId);
             bool ok = exchange != null && exchange.RerollHeroGradeWithHeart(heroId, heartId);
             SetStatus(ok ? $"Grade rerolled for {heroId}" : $"Failed grade reroll for {heroId}");
         }
 
         public void ApplySpecialization(string heroId, string heartId, HeroSpecialization specialization)
         {
+            ResolveReferences();
+            heroId = ResolveHeroId(heroId);
+            heartId = ResolveHeartId(heartId);
             bool ok = exchange != null && exchange.ApplyHeartSpecialization(heroId, heartId, specialization);
             SetStatus(ok
                 ? $"Specialization set: {heroId} -> {specialization}"
@@ -111,6 +130,44 @@ namespace FantasyMerchant.UI
         public void ApplyTraderPathDefault()
         {
             ApplyTraderPath(defaultHeroId, defaultHeartId);
+        }
+
+        public void BindSystems(HeroRosterSystem rosterSystem, HeroGradeExchangeSystem exchangeSystem)
+        {
+            roster = rosterSystem;
+            exchange = exchangeSystem;
+        }
+
+        public void SetDefaultSelection(string heroId, string heartId)
+        {
+            defaultHeroId = string.IsNullOrWhiteSpace(heroId) ? defaultHeroId : heroId;
+            defaultHeartId = string.IsNullOrWhiteSpace(heartId) ? defaultHeartId : heartId;
+        }
+
+        private void ResolveReferences()
+        {
+            roster ??= FindAnyObjectByType<HeroRosterSystem>();
+            exchange ??= FindAnyObjectByType<HeroGradeExchangeSystem>();
+        }
+
+        private string ResolveHeroId(string heroId)
+        {
+            if (!string.IsNullOrWhiteSpace(heroId))
+            {
+                return heroId;
+            }
+
+            if (!string.IsNullOrWhiteSpace(defaultHeroId))
+            {
+                return defaultHeroId;
+            }
+
+            return roster != null ? roster.ActiveDungeonHeroId : string.Empty;
+        }
+
+        private string ResolveHeartId(string heartId)
+        {
+            return string.IsNullOrWhiteSpace(heartId) ? defaultHeartId : heartId;
         }
 
         private void SetStatus(string message)

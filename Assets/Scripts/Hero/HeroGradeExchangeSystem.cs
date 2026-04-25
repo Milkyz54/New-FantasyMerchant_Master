@@ -16,6 +16,7 @@ namespace FantasyMerchant.Hero
 
         public bool ExchangeBossHeartForGrade(string heroId, string heartId)
         {
+            EnsureReferences();
             if (roster == null || inventory == null || string.IsNullOrWhiteSpace(heartId) || !roster.ContainsHero(heroId))
             {
                 return false;
@@ -31,6 +32,7 @@ namespace FantasyMerchant.Hero
 
         public bool RerollHeroGradeWithHeart(string heroId, string heartId)
         {
+            EnsureReferences();
             if (roster == null || inventory == null || string.IsNullOrWhiteSpace(heartId) || !roster.ContainsHero(heroId))
             {
                 return false;
@@ -46,7 +48,12 @@ namespace FantasyMerchant.Hero
 
         public bool ApplyHeartSpecialization(string heroId, string heartId, HeroSpecialization specialization)
         {
-            if (roster == null || inventory == null || string.IsNullOrWhiteSpace(heartId) || !roster.ContainsHero(heroId))
+            EnsureReferences();
+            if (specialization == HeroSpecialization.None ||
+                roster == null ||
+                inventory == null ||
+                string.IsNullOrWhiteSpace(heartId) ||
+                !roster.ContainsHero(heroId))
             {
                 return false;
             }
@@ -57,6 +64,16 @@ namespace FantasyMerchant.Hero
             }
 
             return roster.SetHeroSpecialization(heroId, specialization);
+        }
+
+        private void EnsureReferences()
+        {
+            if (roster == null)
+            {
+                roster = FindAnyObjectByType<HeroRosterSystem>();
+            }
+
+            inventory ??= FindAnyObjectByType<InventorySystem>();
         }
 
         private static HeroGrade TargetGradeFromHeart(string heartId)
