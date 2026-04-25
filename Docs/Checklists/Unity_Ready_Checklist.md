@@ -2,109 +2,76 @@
 
 ## 1. Bootstrap Scene
 - วาง `GameBootstrapper` ใน scene เริ่มต้นเพียง 1 ตัว
-- อย่าวาง singleton ซ้ำเอง เช่น `Inventory`, `GameTimeManager`, `DynamicMarket`, `SaveManager`
-- `LoginManager` จะถูก bootstrap อัตโนมัติ ไม่ต้องวางแยกเอง
-- กด Play แล้วเช็ก Console ต้องเห็น `[GameBootstrapper] ✅ ระบบทั้งหมดพร้อม!`
+- scene เริ่มต้นต้องเป็น `Assets/Scenes/Main.unity`
+- กด `Tools/FantasyMerchant/Setup/Rebuild Main Scene Objects` ก่อนทดสอบทุกครั้งหลังเปลี่ยนโครง
+- กด Play แล้วต้องไม่มี `NullReferenceException` จาก bootstrap
 
 ## 2. Data / CSV
-- ถ้าใช้ Unity Resources ให้วาง CSV ใน `Assets/Resources/Data/`
-- ถ้ายังไม่ย้ายเข้า `Assets` ระบบ fallback จากโฟลเดอร์ `Data/` root ได้
-- เปิด Play แล้วต้องไม่มี error ประเภท `[CSVLoader] ไม่พบ ...`
+- CSV runtime ต้องอยู่ใน `Assets/Resources/Data/` เท่านั้น
+- ไฟล์ขั้นต่ำที่ต้องมี:
+  - `StaminaCost.csv`
+  - `BossEventTable.csv`
+  - `BossHeartDropTable.csv`
+  - `PriceVolatility.csv`
+- เปิด Play แล้วต้องไม่มี error โหลด CSV จากระบบใหม่ (`StaminaCostTable`, `BossRaidManager`, `BossHeartTableLoader`, `PriceVolatilitySystem`)
 
 ## 3. Core Runtime
-- Login:
-  - ถ้ายังไม่มี profile ระบบต้องสร้าง local profile เริ่มต้นให้อัตโนมัติ
-  - save file ต้องแยกตาม profile เช่น `gamesave_player.json`
-- New Game:
-  - มี starter heroes
-  - มี default buildings
-  - มี default farm plots
-  - มี default gathering nodes
-  - มี starter warehouse items รวม `UT001`
-- Load Game:
-  - เข้า profile เดิมอัตโนมัติ
-  - เวลาในเกมไม่รีเซ็ตกลับ `startTimeOfDay`
-  - weather ไม่ถูกสุ่มใหม่ทับค่าจากเซฟ
-  - active events, market context, warning state กลับมาครบ
+- `GameBootstrapper` ต้อง initialize ระบบหลักได้แม้ Inspector bind ไม่ครบ (runtime fallback)
+- `TimeSystem` ต้องขยับชั่วโมงได้ และ trigger raid hour events ได้
+- `MapZoneManager` ต้องเปลี่ยนโซนและ fire event เข้า/ออกโซน
+- `DungeonGate` ต้องเข้า `Dungeon.unity` ได้เมื่ออยู่ใน `DungeonEntrance`
 
 ## 4. UI Inspector Bindings
-- `EconomyDashboardUI`
-  - bind `totalInText`, `totalOutText`, `netProfitText`, `avgIncomeText`
-  - bind `passiveIncomeSlice`, `marketSlice`, `dungeonSlice`
-  - bind `seasonText`, `weatherText`, `environmentText`, `activeEventText`, `strategyHintText`
-  - ถ้าใช้ bar chart ให้จำนวน `pnlBars` และ `pnlLabels` เท่ากัน
-- `PriceTickerUI`
-  - bind `tickerText`
-  - แนะนำให้ bind `marketContextText`
-  - ถ้าไม่ใช้ `includeAllMarketItems` ให้ใส่ `trackedResourceIDs`
-- `WarningUIController`
-  - bind `alertPrefab`
-  - bind `alertContainer`
-  - prefab ควรมี `TextMeshProUGUI` และ `Image`
-- `NotificationUIController`
-  - bind `notificationPrefab`
-  - bind `notificationContainer`
-- `BuildingHealthBar`
-  - bind `trackedBuilding`
-  - bind อย่างน้อยหนึ่งใน `healthSlider`, `fillImage`, `durabilityText`
+- `UIManager`
+  - ต้องมี object เดียวใน scene และ `DontDestroyOnLoad`
+  - `ShowPanel/HidePanel/TogglePanel` ทำงานกับ panel ที่ register ไว้
+- `GameHUD`
+  - bind `ledger`, `fatigue`, `time` แล้วค่าแสดงผลต้องอัปเดตแบบ realtime
+- `RaidAlertUI`
+  - ต้องแสดง warning และ victory ได้เมื่อ raid lifecycle เปลี่ยน state
 
 ## 5. Priority Playtest
 ### Priority 1: Must Pass Before Anything Else
 - Boot:
   - กด Play แล้วไม่มี compile error
-  - ต้องเห็น `[GameBootstrapper] ✅ ระบบทั้งหมดพร้อม!`
+  - `Tools/FantasyMerchant/Validate/Validate Main Bootstrap References` ต้อง PASS
 - CSV:
-  - ต้องไม่มี `[CSVLoader] ไม่พบ ...`
-  - ถ้ามี warning แบบ `[CSVLoader][file:row]` ให้เปิดไฟล์นั้นแก้ก่อนทดสอบต่อ
-- New Game:
-  - มี local profile
-  - มี starter heroes / buildings / plots / nodes / items
-- Save/Load:
-  - save แล้ว load กลับได้
-  - เวลา, weather, active events, heroes, inventory ต้องตรง
+  - ระบบที่ใช้ CSV ต้องไม่ throw exception ตอน initialize
+- Scene:
+  - `Main.unity` และ `Dungeon.unity` ต้องอยู่ใน Build Settings และ enabled
 
 ### Priority 2: High Risk Runtime Flows
 - Economy:
-  - ผ่าน 1 วันในเกมแล้ว `passive income`, `upkeep`, `ledger` ต้องอัปเดต
-  - ถ้าทองไม่พอจ่าย `upkeep` ต้องเกิด warning ค้างค่าบำรุงเมือง
-  - วันถัดไปต้องเห็นผลของหนี้ค้าง: รายได้ลด, อาคารสึกเร็วขึ้น, ป้องกันเมืองอ่อนลง
-  - save/load แล้ว `upkeep debt` และจำนวนวันที่ค้างต้องไม่หาย
-- Invasion:
-  - trigger `10:00 / 15:00 / 20:00`
-  - ถ้าไม่มี defender ที่มีชีวิต ระบบต้องไม่ `NullReference`
-  - ชนะแล้วต้องได้หัวใจบอส `BH001/BH002/BH003`
-- Hero Grade Roll:
-  - ใช้หัวใจบอส recruit/re-roll แล้วเกรดต้องเปลี่ยนจริง
-  - save/load แล้ว grade ต้องไม่หาย
+  - `LedgerSystem`, `MarketSystem`, `PriceVolatilitySystem`, `ItemSinkSystem` ทำงานร่วมกัน
+- Boss Raid:
+  - trigger จาก `BossEventTable.csv` เท่านั้น
+  - warning -> active -> cleared/fail ไม่พังแม้ prefab ยังไม่ bind
+- Boss Heart:
+  - drop จาก table + calculator + pity flow
+  - unlock building ด้วย heart ผ่าน `CityBuildingSystem`
 
 ### Priority 3: Content Systems
 - Farm:
-  - ปลูก -> รดน้ำ `UT001` -> เช็กเวลาที่เหลือ -> เก็บเกี่ยว -> ของเข้าคลัง
-- Craft:
-  - คราฟ `UT001/UT002/UT003`
-  - คราฟ `EQ001/EQ002/EQ003`
-- Equipment:
-  - equip -> stat เปลี่ยน -> ลงดัน -> durability ลด -> upgrade -> save/load
+  - ปลูก -> รดน้ำ -> AdvanceDay -> Ready -> เก็บเกี่ยว -> เข้า Inventory
+- Dungeon:
+  - โจมตีศัตรูได้
+  - ศัตรูหมดแล้ว reward แล้วกลับ `Main`
 
 ## 6. Console Watchlist
 - ถ้าเจอ `...ยังไม่ได้ assign`:
-  - ไป bind field ใน Inspector ตามชื่อที่ Console บอก
-- ถ้าเจอ `WarningSystem ไม่พร้อม` หรือ `NotificationSystem ไม่พร้อม`:
-  - เช็กว่า scene เริ่มต้นใช้ `GameBootstrapper`
-- ถ้าเจอ `CSVLoader ไม่พบ ...`:
-  - เช็ก path ของ CSV
-- ถ้า dashboard/ticker ไม่ขึ้น:
-  - เช็ก TMP references
-  - เช็กว่า `EconomicLedger` และ `DynamicMarket` ถูก bootstrap แล้ว
+  - รัน `Rebuild Main Scene Objects` และ `Validate Main Bootstrap References` ซ้ำ
+- ถ้าเจอ raid ไม่ spawn:
+  - เช็ก `BossEventTable.csv` format และเวลาใน `TimeSystem`
+- ถ้า UI ไม่ขึ้น:
+  - เช็ก panel list ใน `UIManager`
 
 ## 7. Recommended First Run Order
-1. กด Play ใน Bootstrap Scene
+1. เปิด `Main.unity`
 2. เปิด Console แล้วล้าง log
-3. ทดสอบ New Game 1 รอบ
-4. ทดสอบ Save/Load 1 รอบ
-5. ทดสอบ Day End
-6. ทดสอบ Invasion + Boss Heart + Hero Grade Roll
-7. ทดสอบ Farm + Craft + Equip
+3. กด `Setup All (Recommended)`
+4. กด `Rebuild Main Scene Objects`
+5. กด `Validate Main Bootstrap References`
+6. ทดสอบ Farm + Dungeon + Raid + Boss Heart + Economy
 8. จด error/warning ที่เหลือแล้วเก็บทีละรายการ
 
 ## 8. Steam-Ready Build Gate (Windows + macOS)
@@ -116,11 +83,7 @@
 - สร้าง build ผ่านเมนู:
   - `FantasyMerchant/Build/Windows (Steam Ready)`
   - `FantasyMerchant/Build/macOS (Steam Ready)`
-- หลัง build ให้รัน smoke test:
-  - เข้าหน้า Main Menu
-  - New Game/Continue ได้
-  - Save/Load ได้
-  - Day progression และ dungeon/farm/crafting action ทำงาน
+- Build settings ต้องมี `Main.unity` และ `Dungeon.unity` enabled
 
 ## 9. Asset Store Ready Gate (No Code Restructure Needed)
 - รัน `FantasyMerchant/Project Setup/Prepare Project For Asset Store` อย่างน้อยหนึ่งครั้ง

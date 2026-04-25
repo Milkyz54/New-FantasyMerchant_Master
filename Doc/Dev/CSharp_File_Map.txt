@@ -1,54 +1,122 @@
-Fantasy Merchant — แผนที่ไฟล์ C# (แก้โค้ดดูที่นี่ก่อน)
-อัปเดตตามโครงสร้างใน Assets/
+Fantasy Merchant — Current C# File Map (Active Runtime)
+อัปเดตให้ตรงโครงใหม่ใน Assets/Scripts
 
---- โฟลเดอร์หลัก ---
-Assets/_Data/
-  PlantData.cs
-    คลาสข้อมูลพืช (สืบทอด ItemDefinition) — ค่าจาก CSV ปลูก/เก็บเกี่ยว
-    แก้: เวลาโต, ราคา, ฤดูในข้อความ (SeasonCondition), การ import
+--- Runtime Core ---
+Assets/Scripts/Core/
+  GameBootstrapper.cs
+    จุดเริ่ม runtime wiring (CSV/economy/map/farm/combat/city/ui/save)
+  TimeSystem.cs
+    เวลาในเกม (ชั่วโมง/วัน) + event OnHourChanged
+  SaveSystem.cs
+    Save/Load entry point (skeleton พร้อมต่อยอด)
+  CsvDataLibrary.cs
+    CSV data entry root
+  BootstrapAutoRunner.cs
+    สร้าง GameBootstrapper อัตโนมัติเมื่อ scene ไม่มี
 
-Assets/_Scripts/DataDefinitions/
-  ContentScopeKind.cs
-    enum PlanB / PlanA — ใช้กรองคอนเทนต์ build กับ runtime
-  ItemDefinition.cs
-    ฐานไอเทม (ID, ชื่อ, ประเภท, มูลค่า, ContentScope)
-  HeroDefinition.cs
-    ข้อมูลฮีโร่ (สเตต, ราคาจ้าง, ContentScope)
-  MonsterDefinition.cs
-    ข้อมูลมอนสเตอร์ (ดรอป, ContentScope)
-  RecipeDefinition.cs
-    สูตรคราฟ (วัตถุดิบ → ผลลัพธ์) — ยังไม่ผูก import อัตโนมัติจาก CSV
+--- Player ---
+Assets/Scripts/Player/
+  PlayerController.cs
+  PlayerAnimator.cs
+  PlayerStats.cs
 
-Assets/_Scripts/Systems/
-  GameContentDatabase.cs
-    ScriptableObject รวมลิงก์ Plant/Item/Hero/Monster — ลากจาก Imported มาใส่
-    แก้: รายการอ้างอิง, ฟิลเตอร์ Enumerate*(ContentScopeKind?)
-  SimulationClock.cs
-    เวลาในเกม (วัน/ชั่วโมง) — 1 วัน = realSecondsPerGameDay วินาที
-  SeasonWeatherSystem.cs
-    ฤดู 3 แบบ + สภาพอากาศสุ่ม — คูณความเร็วปลูก (GetPlantGrowthMultiplier)
-  BossInvasionSystem.cs
-    บอสตามชั่วโมง (ดีฟอลต์ 10/15/20 น.) — event InvasionAnnounced
-    หมายเหตุ: ถ้าตั้งสองช่องเวลาเดียวกัน ระบบจะยิงแค่ช่องแรกในรายการ (กันซ้ำชั่วโมงต่อวัน)
+--- Map ---
+Assets/Scripts/Map/
+  MapZoneManager.cs
+  ZoneTrigger.cs
+  DungeonGate.cs
+  TilemapLoader.cs
 
-Assets/_Scripts/Editor/
-  FantasyMerchantCsvImporter.cs
-    Import CSV → สร้าง/อัปเดต .asset ใน Assets/_Data/Imported (มีเมนู Plan B scope)
-  FantasyMerchantDataPipeline.cs
-    Normalize CSV, validate, catalog
-  FantasyMerchantCsvUtility.cs
-    อ่าน/เขียน CSV (encoding)
-  FantasyMerchantCreateSystemsMenu.cs
-    เมนูสร้าง GameObject SimulationSystems (Clock + Weather + Boss)
+--- Farm ---
+Assets/Scripts/Farm/
+  FarmSystem.cs
+  FarmTile.cs
+  FarmInteraction.cs
+  CropData.cs
+  StaminaCostTable.cs
 
-Assets/_Scripts/
-  FarmingPlot.cs
-    แปลงปลูก — สะสม "งานการเติบโต" ตามสภาพอากาศ (ไม่สะดุดเมื่อฝนเปลี่ยน)
+--- Hero ---
+Assets/Scripts/Hero/
+  HeroData.cs
+  HeroSupportSystem.cs
+  FatigueSystem.cs
 
---- ข้อมูลดิบ (ไม่ใช่ C#) ---
-Doc/Data/ … CSV ต้นฉบับ
-Doc/NormalizedData/ … CSV หลัง normalize
-Doc/Game plan PDF/ … แผนเกม + Data_alignment_notes.txt
+--- Combat: Dungeon ---
+Assets/Scripts/Combat/Dungeon/
+  IHittable.cs
+  PlayerCombat.cs
+  SimpleEnemy.cs
+  MonsterSpawner.cs
+  CombatResolver.cs
+  DungeonSystem.cs
 
---- ยังไม่มีโค้ดในโปรเจกต์ (ช่องว่างออกแบบ) ---
-ดันเจี้ยนต่อสู้จริง, อินเวนทอรี UI, เมือง/อาคาร, เซฟ/โหลด, เครือข่าย
+--- Combat: Boss Raid ---
+Assets/Scripts/Combat/BossRaid/
+  BossRaidManager.cs
+  RaidWaveData.cs
+  RaidBossEnemy.cs
+  CityDefenseSystem.cs
+
+--- Combat: Boss Heart ---
+Assets/Scripts/Combat/BossHeart/
+  BossHeartManager.cs
+  BossHeartTableLoader.cs
+  BossHeartDropCalculator.cs
+  BossHeartData.cs
+  DropContext.cs
+  DropCalculator.cs
+
+--- Economy ---
+Assets/Scripts/Economy/
+  ILedgerSystem.cs / IInventorySystem.cs
+  LedgerSystem.cs
+  InventorySystem.cs
+  MarketSystem.cs
+  PriceVolatilitySystem.cs
+  ItemSinkSystem.cs
+
+--- City ---
+Assets/Scripts/City/
+  CityBuildingSystem.cs
+  PassiveIncomeSystem.cs
+
+--- Environment ---
+Assets/Scripts/Environment/
+  DailyCycleSystem.cs
+
+--- UI ---
+Assets/Scripts/UI/
+  UIManager.cs
+  GameHUD.cs
+  RaidAlertUI.cs
+  UIBossPreviewPanel.cs
+  BuildingInfoPanel.cs
+  EconomyDashboard.cs
+  FarmUI.cs
+  LoginUI.cs
+  FarmPlotUI.cs
+
+--- Editor Tools (Runtime Setup/Validation) ---
+Assets/Scripts/Tools/Editor/
+  PrototypeImplementationTool.cs
+  BootstrapReferenceValidator.cs
+
+Assets/Editor/
+  SteamReadyBuildPipeline.cs
+  ProjectAutoSetupTool.cs
+  AssetStoreAutoOrganizer.cs
+  GamePresentationProfileAutoMapper.cs
+  GamePresentationProfileEditor.cs
+
+--- Tests (Active) ---
+Assets/Tests/Editor/
+  MainSceneWiringTests.cs
+  BootstrapRuntimeSafetyTests.cs
+  BootstrapStructureTests.cs
+  FarmLifecycleTests.cs
+  StaminaCostTableTests.cs
+  BossRaidManagerTests.cs
+  BossHeartSystemTests.cs
+  CityBuildingSystemTests.cs
+  PriceVolatilitySystemTests.cs
+  ItemSinkSystemTests.cs

@@ -1,30 +1,59 @@
 # Fantasy Merchant
 
-Unified project workspace for the core Unity game.
+Unity 2D project aligned to the **FantasyMerchant_CursorPlan_v1** architecture.
 
-## Project Structure
+## Current Runtime Architecture
 
-- `Assets/Scripts` - active runtime and editor systems (core, economy, combat, farm, city, UI, tools)
-- `Assets/Resources/Data` - active CSV source data loaded by runtime systems
-- `Assets/Tests/Editor` - editor/unit style regression tests
-- `Archive` - archived original prototype scripts/data/prefabs kept for reference (excluded from Unity compile)
-- `Doc` - concept PDF, alignment notes, and normalized/raw planning datasets
+The project now runs on the new modular structure under `Assets/Scripts`:
 
-## Integration Rules
+- `Core` — bootstrap, time, save, CSV data entry points
+- `Player` — movement, animator, stats
+- `Map` — zone management, triggers, dungeon gate
+- `Farm` — tile lifecycle, interaction, stamina CSV table
+- `Hero` — hero data and fatigue
+- `Combat/BossHeart` — drop context, table loader, drop calculator, manager
+- `Combat/BossRaid` — warning/active raid lifecycle, raid boss, city defense
+- `Combat/Dungeon` — player attack, enemies, spawner, dungeon completion flow
+- `City` — unlock/repair/passive income systems
+- `Economy` — ledger, inventory, market, volatility, item sink
+- `Environment` — daily cycle
+- `UI` — UI manager, HUD/panels, raid alert
+- `Tools/Editor` — setup and validation tools for scene wiring
 
-- Active game code lives only in `Assets/Scripts`
-- Active CSV files live only in `Assets/Resources/Data`
-- Prototype-only content stays in `Archive`
-- Avoid duplicating runtime classes under different folders
+## Scenes and Build Settings
 
-## Bootstrap Flow
+The active scenes are:
 
-Runtime starts from `GameBootstrapper` in `Assets/Scripts/Core` and wires systems in dependency order:
+1. `Assets/Scenes/Main.unity`
+2. `Assets/Scenes/Dungeon.unity`
 
-1. CSV + data library
-2. inventory/time/ledger/market
-3. environment + warning + daily cycle
-4. hero/farm/crafting/combat
-5. login + save + session init
+`SampleScene` is removed from runtime flow.
 
-This keeps old and new systems merged in a single source-of-truth structure.
+## Data Source of Truth
+
+Runtime balance/config data is read from CSV files in:
+
+- `Assets/Resources/Data/StaminaCost.csv`
+- `Assets/Resources/Data/BossEventTable.csv`
+- `Assets/Resources/Data/BossHeartDropTable.csv`
+- `Assets/Resources/Data/PriceVolatility.csv`
+
+## Editor/Test Gate
+
+Use these menus in Unity:
+
+- `Tools/FantasyMerchant/Setup/Setup All (Recommended)`
+- `Tools/FantasyMerchant/Setup/Rebuild Main Scene Objects`
+- `Tools/FantasyMerchant/Validate/Validate Main Bootstrap References`
+- `FantasyMerchant/Build/Validate Build Gate`
+
+Core editor tests live in `Assets/Tests/Editor` (scene wiring, bootstrap safety, farm/raid/heart/economy checks).
+
+## Asset Store Compatibility
+
+The project is prepared for future asset imports without changing core gameplay code:
+
+- Source packs: `Assets/Art/AssetStore/_Incoming`
+- Production-ready assets: `Assets/Art/Production/*`
+- Presentation profile: `Assets/Resources/Config/GamePresentationProfile.asset`
+- One-click pipeline: `FantasyMerchant/Project Setup/Run Full Import Pipeline (One Click)`
