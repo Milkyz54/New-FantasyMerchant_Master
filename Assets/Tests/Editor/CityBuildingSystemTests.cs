@@ -216,6 +216,44 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(invGo);
         }
 
+        [Test]
+        public void TryRepairDamagedBuilding_ConsumesConfiguredCosts_AndClearsDamage()
+        {
+            var cityGo = new GameObject("city");
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+
+            ledger.Initialize();
+            ledger.RecordIncome("seed", 500);
+            inventory.Initialize();
+            inventory.AddItem("HEART_T1", 1);
+            city.Initialize(ledger, inventory);
+
+            Assert.IsTrue(city.Unlock("WATCH_TOWER", "HEART_T1"));
+            Assert.IsTrue(city.MarkBuildingDamaged("WATCH_TOWER"));
+            SetField(city, "buildingRepairCostCsv", new TextAsset(
+                "BuildingId,Tier,GoldCost,HeartId,HeartAmount\n" +
+                "WATCH_TOWER,1,100,HEART_T1,1\n"));
+            city.Initialize(ledger, inventory);
+            Assert.IsTrue(city.MarkBuildingDamaged("WATCH_TOWER"));
+
+            int goldBefore = ledger.Gold;
+            bool repaired = city.TryRepairDamagedBuilding("WATCH_TOWER");
+
+            Assert.IsTrue(repaired);
+            Assert.IsFalse(city.IsBuildingDamaged("WATCH_TOWER"));
+            Assert.AreEqual(goldBefore - 100, ledger.Gold);
+            Assert.AreEqual(0, inventory.GetCount("HEART_T1"));
+
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+        }
+
         private static void SetField(Object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);

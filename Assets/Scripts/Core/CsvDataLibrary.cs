@@ -15,6 +15,7 @@ namespace FantasyMerchant.Core
         [SerializeField] private TextAsset buildingBuffsTable;
         [SerializeField] private TextAsset buildingUpgradeCostsTable;
         [SerializeField] private TextAsset buildingMaintenanceCostsTable;
+        [SerializeField] private TextAsset buildingRepairCostsTable;
         [SerializeField] private TextAsset loanPlansTable;
 
         public IReadOnlyList<TextAsset> DataFiles => dataFiles;
@@ -26,6 +27,7 @@ namespace FantasyMerchant.Core
         public TextAsset BuildingBuffsTable => buildingBuffsTable;
         public TextAsset BuildingUpgradeCostsTable => buildingUpgradeCostsTable;
         public TextAsset BuildingMaintenanceCostsTable => buildingMaintenanceCostsTable;
+        public TextAsset BuildingRepairCostsTable => buildingRepairCostsTable;
         public TextAsset LoanPlansTable => loanPlansTable;
 
         public void Initialize()
@@ -38,6 +40,7 @@ namespace FantasyMerchant.Core
             buildingBuffsTable = ResolveAsset(buildingBuffsTable, "Data/BuildingBuffs");
             buildingUpgradeCostsTable = ResolveAsset(buildingUpgradeCostsTable, "Data/BuildingUpgradeCosts");
             buildingMaintenanceCostsTable = ResolveAsset(buildingMaintenanceCostsTable, "Data/BuildingMaintenanceCosts");
+            buildingRepairCostsTable = ResolveAsset(buildingRepairCostsTable, "Data/BuildingRepairCosts");
             loanPlansTable = ResolveAsset(loanPlansTable, "Data/LoanPlans");
 
             if (dataFiles == null)
@@ -54,6 +57,7 @@ namespace FantasyMerchant.Core
             AddIfExists(buildingBuffsTable);
             AddIfExists(buildingUpgradeCostsTable);
             AddIfExists(buildingMaintenanceCostsTable);
+            AddIfExists(buildingRepairCostsTable);
             AddIfExists(loanPlansTable);
 
             // Include the broader CSV catalog so systems that use fixed tables remain discoverable.

@@ -42,6 +42,7 @@ Frequently tuned balance/config tables are:
 - `Assets/Resources/Data/BuildingBuffs.csv`
 - `Assets/Resources/Data/BuildingUpgradeCosts.csv`
 - `Assets/Resources/Data/BuildingMaintenanceCosts.csv`
+- `Assets/Resources/Data/BuildingRepairCosts.csv`
 - `Assets/Resources/Data/LoanPlans.csv`
 
 The full CSV catalog (including fixed content tables for monsters, heroes, city/economy and other datasets) also lives under `Assets/Resources/Data/*.csv` and is discoverable through `CsvDataLibrary`.
@@ -100,6 +101,7 @@ Illustrated Unity setup guide: `Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md`
 - City finance supports daily maintenance costs (`BuildingMaintenanceCosts.csv`), delinquency penalties for unpaid obligations, and loan plans with repayment/missed-payment penalties (`LoanPlans.csv`).
 - Loan gameplay can be triggered from the in-world NPC `LoanSharkApeNpc` (default key: `F`, default plan: `STARTER_LOAN`).
 - If debt remains overdue for more than 5 in-game days, Ape NPC sabotage can randomly damage one unlocked city building (and heroes may refuse dungeon/defense assignments until delinquency is reduced).
+- Damaged buildings can be repaired through `TryRepairDamagedBuilding` with CSV-driven gold/heart costs (`BuildingRepairCosts.csv`).
 
 ## Asset Store Compatibility
 

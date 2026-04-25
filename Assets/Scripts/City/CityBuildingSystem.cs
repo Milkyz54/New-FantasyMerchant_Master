@@ -34,15 +34,28 @@ namespace FantasyMerchant.City
             public int dailyMaintenanceCost;
         }
 
+        [System.Serializable]
+        private class BuildingRepairCostConfig
+        {
+            public string buildingId;
+            public int tier = 1;
+            public int goldCost;
+            public string heartId = "HEART_T1";
+            public int heartAmount = 0;
+        }
+
         [SerializeField] private TextAsset buildingBonusCsv;
         [SerializeField] private string buildingBonusCsvPath = "Data/BuildingBuffs";
         [SerializeField] private TextAsset buildingUpgradeCostCsv;
         [SerializeField] private string buildingUpgradeCostCsvPath = "Data/BuildingUpgradeCosts";
         [SerializeField] private TextAsset buildingMaintenanceCsv;
         [SerializeField] private string buildingMaintenanceCsvPath = "Data/BuildingMaintenanceCosts";
+        [SerializeField] private TextAsset buildingRepairCostCsv;
+        [SerializeField] private string buildingRepairCostCsvPath = "Data/BuildingRepairCosts";
         [SerializeField] private List<BuildingBonusConfig> buildingBonuses = new List<BuildingBonusConfig>();
         [SerializeField] private List<BuildingUpgradeCostConfig> buildingUpgradeCosts = new List<BuildingUpgradeCostConfig>();
         [SerializeField] private List<BuildingMaintenanceConfig> buildingMaintenance = new List<BuildingMaintenanceConfig>();
+        [SerializeField] private List<BuildingRepairCostConfig> buildingRepairCosts = new List<BuildingRepairCostConfig>();
 
         private ILedgerSystem ledger;
         private IInventorySystem inventory;
@@ -58,6 +71,7 @@ namespace FantasyMerchant.City
             LoadBuildingBonuses();
             LoadBuildingUpgradeCosts();
             LoadBuildingMaintenanceCosts();
+            LoadBuildingRepairCosts();
         }
 
         // Backward-compatible signature used by older tests/tools.
@@ -72,6 +86,7 @@ namespace FantasyMerchant.City
             LoadBuildingBonuses();
             LoadBuildingUpgradeCosts();
             LoadBuildingMaintenanceCosts();
+            LoadBuildingRepairCosts();
         }
 
         public bool TryRepairBuilding(int repairCost)
@@ -241,6 +256,47 @@ namespace FantasyMerchant.City
             }
 
             return damagedBuildingIds.Remove(buildingId);
+        }
+
+        public bool TryRepairDamagedBuilding(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId) || !damagedBuildingIds.Contains(buildingId) || ledger == null)
+            {
+                return false;
+            }
+
+            int tier = Mathf.Max(1, GetBuildingTier(buildingId));
+            BuildingRepairCostConfig repairCost = FindRepairCost(buildingId, tier);
+            if (repairCost == null)
+            {
+                return RepairDamagedBuilding(buildingId);
+            }
+
+            if (repairCost.goldCost > 0 && !ledger.TryRecordExpense("BuildingRepair", repairCost.goldCost))
+            {
+                return false;
+            }
+
+            if (repairCost.heartAmount > 0)
+            {
+                if (inventory == null)
+                {
+                    inventory = FindAnyObjectByType<InventorySystem>();
+                }
+
+                if (inventory == null || string.IsNullOrWhiteSpace(repairCost.heartId) || !inventory.RemoveItem(repairCost.heartId, repairCost.heartAmount))
+                {
+                    // Refund gold if heart part fails.
+                    if (repairCost.goldCost > 0)
+                    {
+                        ledger.RecordIncome("BuildingRepairRefund", repairCost.goldCost);
+                    }
+
+                    return false;
+                }
+            }
+
+            return RepairDamagedBuilding(buildingId);
         }
 
         public string ApplyApeSabotage()
@@ -535,6 +591,76 @@ namespace FantasyMerchant.City
             }
         }
 
+        private void LoadBuildingRepairCosts()
+        {
+            TextAsset source = buildingRepairCostCsv != null ? buildingRepairCostCsv : Resources.Load<TextAsset>(buildingRepairCostCsvPath);
+            if (source == null)
+            {
+                EnsureDefaultRepairCosts();
+                return;
+            }
+
+            List<BuildingRepairCostConfig> loaded = new List<BuildingRepairCostConfig>();
+            string[] lines = source.text.Split('\n');
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    continue;
+                }
+
+                string[] cols = line.Split(',');
+                if (cols.Length < 3)
+                {
+                    continue;
+                }
+
+                string id = cols[0].Trim();
+                if (string.IsNullOrWhiteSpace(id))
+                {
+                    continue;
+                }
+
+                if (!int.TryParse(cols[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int tier))
+                {
+                    tier = 1;
+                }
+
+                if (!int.TryParse(cols[2].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int goldCost))
+                {
+                    goldCost = 0;
+                }
+
+                string heartId = "HEART_T1";
+                if (cols.Length >= 4)
+                {
+                    heartId = cols[3].Trim();
+                }
+
+                int heartAmount = 0;
+                if (cols.Length >= 5)
+                {
+                    int.TryParse(cols[4].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out heartAmount);
+                }
+
+                loaded.Add(new BuildingRepairCostConfig
+                {
+                    buildingId = id,
+                    tier = Mathf.Max(1, tier),
+                    goldCost = Mathf.Max(0, goldCost),
+                    heartId = heartId,
+                    heartAmount = Mathf.Max(0, heartAmount)
+                });
+            }
+
+            buildingRepairCosts = loaded.Count > 0 ? loaded : new List<BuildingRepairCostConfig>();
+            if (buildingRepairCosts.Count == 0)
+            {
+                EnsureDefaultRepairCosts();
+            }
+        }
+
         private void EnsureDefaultBonuses()
         {
             if (buildingBonuses.Count > 0)
@@ -595,6 +721,24 @@ namespace FantasyMerchant.City
             };
         }
 
+        private void EnsureDefaultRepairCosts()
+        {
+            if (buildingRepairCosts.Count > 0)
+            {
+                return;
+            }
+
+            buildingRepairCosts = new List<BuildingRepairCostConfig>
+            {
+                new BuildingRepairCostConfig { buildingId = "AMUSEMENT_PARK", tier = 1, goldCost = 60, heartId = "HEART_T1", heartAmount = 0 },
+                new BuildingRepairCostConfig { buildingId = "AMUSEMENT_PARK", tier = 2, goldCost = 100, heartId = "HEART_T2", heartAmount = 1 },
+                new BuildingRepairCostConfig { buildingId = "AMUSEMENT_PARK", tier = 3, goldCost = 160, heartId = "HEART_T3", heartAmount = 1 },
+                new BuildingRepairCostConfig { buildingId = "WATCH_TOWER", tier = 1, goldCost = 50, heartId = "HEART_T1", heartAmount = 0 },
+                new BuildingRepairCostConfig { buildingId = "WATCH_TOWER", tier = 2, goldCost = 90, heartId = "HEART_T2", heartAmount = 1 },
+                new BuildingRepairCostConfig { buildingId = "WATCH_TOWER", tier = 3, goldCost = 140, heartId = "HEART_T3", heartAmount = 1 }
+            };
+        }
+
         private BuildingUpgradeCostConfig FindUpgradeCost(string buildingId, int targetTier)
         {
             for (int i = 0; i < buildingUpgradeCosts.Count; i++)
@@ -629,6 +773,26 @@ namespace FantasyMerchant.City
             }
 
             return Mathf.Max(0, bestCost);
+        }
+
+        private BuildingRepairCostConfig FindRepairCost(string buildingId, int tier)
+        {
+            BuildingRepairCostConfig best = null;
+            for (int i = 0; i < buildingRepairCosts.Count; i++)
+            {
+                BuildingRepairCostConfig config = buildingRepairCosts[i];
+                if (config == null || config.buildingId != buildingId)
+                {
+                    continue;
+                }
+
+                if (config.tier <= tier && (best == null || config.tier > best.tier))
+                {
+                    best = config;
+                }
+            }
+
+            return best;
         }
     }
 }

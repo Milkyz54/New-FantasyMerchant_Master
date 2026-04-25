@@ -48,6 +48,14 @@ namespace FantasyMerchant.UI
                 : $"Failed tier upgrade: {currentBuildingId}");
         }
 
+        public void RepairCurrentBuilding()
+        {
+            bool ok = citySystem != null && citySystem.TryRepairDamagedBuilding(currentBuildingId);
+            SetStatus(ok
+                ? $"Repaired building: {currentBuildingId}"
+                : $"Failed repair: {currentBuildingId}");
+        }
+
         private void SetStatus(string message)
         {
             if (statusText != null)
