@@ -8,11 +8,23 @@ namespace FantasyMerchant.Player
         [SerializeField] private float maxHp = 100f;
         [SerializeField] private float maxStamina = 100f;
         [SerializeField] private float attack = 10f;
+        [SerializeField] private string playerHeroId = "HERO_FALLBACK";
 
         public int Level => Mathf.Max(1, level);
         public float MaxHp => maxHp;
         public float MaxStamina => maxStamina;
         public float Attack => attack;
+        public string PlayerHeroId => playerHeroId;
+
+        public void SetPlayerHeroId(string heroId)
+        {
+            if (string.IsNullOrWhiteSpace(heroId))
+            {
+                return;
+            }
+
+            playerHeroId = heroId.Trim();
+        }
 
         public FantasyMerchant.Hero.HeroGrade GradeFromLevel()
         {

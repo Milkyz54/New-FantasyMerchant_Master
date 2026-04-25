@@ -28,16 +28,29 @@ The active scenes are:
 2. `Assets/Scenes/Dungeon.unity`
 
 `SampleScene` is removed from runtime flow.
+`GameBootstrapper` lives in `Main.unity` and is initialized during `Awake()` before feature systems are wired and used.
 
 ## Data Source of Truth
 
-Runtime balance/config data is read from CSV files in:
+Frequently tuned balance/config tables are:
 
 - `Assets/Resources/Data/StaminaCost.csv`
 - `Assets/Resources/Data/BossEventTable.csv`
 - `Assets/Resources/Data/BossHeartDropTable.csv`
 - `Assets/Resources/Data/PriceVolatility.csv`
 - `Assets/Resources/Data/HeroSpecialization.csv`
+
+The full CSV catalog (including fixed content tables for monsters, heroes, city/economy and other datasets) also lives under `Assets/Resources/Data/*.csv` and is discoverable through `CsvDataLibrary`.
+
+## Legacy Backend Mapping
+
+Legacy names from earlier prototype docs are mapped to current runtime systems:
+
+- `CSVLoader` -> `CsvDataLibrary`
+- `SaveManager` -> `SaveSystem`
+- `DynamicMarket` -> `MarketSystem`
+- `EconomicLedger` -> `LedgerSystem`
+- Bankruptcy checks are handled through `LedgerSystem` expense gating + economy systems, not a standalone `BankruptcyManager` class.
 
 ## Editor/Test Gate
 
