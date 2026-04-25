@@ -47,6 +47,7 @@ namespace FantasyMerchant.City
         private ILedgerSystem ledger;
         private IInventorySystem inventory;
         private readonly HashSet<string> unlockedBuildingIds = new HashSet<string>();
+        private readonly HashSet<string> damagedBuildingIds = new HashSet<string>();
         private readonly Dictionary<string, int> buildingTiers = new Dictionary<string, int>();
         private int delinquentDays;
 
@@ -216,6 +217,53 @@ namespace FantasyMerchant.City
             return Mathf.Clamp01(1f - (delinquentDays * 0.1f));
         }
 
+        public bool IsBuildingDamaged(string buildingId)
+        {
+            return !string.IsNullOrWhiteSpace(buildingId) && damagedBuildingIds.Contains(buildingId);
+        }
+
+        public bool MarkBuildingDamaged(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId) || !unlockedBuildingIds.Contains(buildingId))
+            {
+                return false;
+            }
+
+            damagedBuildingIds.Add(buildingId);
+            return true;
+        }
+
+        public bool RepairDamagedBuilding(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId))
+            {
+                return false;
+            }
+
+            return damagedBuildingIds.Remove(buildingId);
+        }
+
+        public string ApplyApeSabotage()
+        {
+            if (unlockedBuildingIds.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            List<string> candidates = new List<string>(unlockedBuildingIds);
+            int index = Random.Range(0, candidates.Count);
+            string target = candidates[index];
+            damagedBuildingIds.Add(target);
+
+            // Tier damage represents broken facilities that require recovery.
+            if (buildingTiers.TryGetValue(target, out int tier) && tier > 1)
+            {
+                buildingTiers[target] = tier - 1;
+            }
+
+            return target;
+        }
+
         private bool UpgradeBuildingTier(string buildingId, string requiredHeartId, int sinkValue, int heartAmount)
         {
             if (inventory == null)
@@ -259,7 +307,7 @@ namespace FantasyMerchant.City
             for (int i = 0; i < buildingBonuses.Count; i++)
             {
                 BuildingBonusConfig config = buildingBonuses[i];
-                if (config == null || !unlockedBuildingIds.Contains(config.buildingId))
+                if (config == null || !unlockedBuildingIds.Contains(config.buildingId) || damagedBuildingIds.Contains(config.buildingId))
                 {
                     continue;
                 }

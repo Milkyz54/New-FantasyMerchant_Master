@@ -1,5 +1,6 @@
 using FantasyMerchant.City;
 using FantasyMerchant.Environment;
+using FantasyMerchant.UI;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
@@ -32,6 +33,7 @@ namespace FantasyMerchant.Economy
         [SerializeField] private string loanPlansCsvPath = "Data/LoanPlans";
         [SerializeField] private DailyCycleSystem dailyCycle;
         [SerializeField] private CityBuildingSystem city;
+        [SerializeField] private int apeSabotageThresholdDays = 5;
 
         private readonly List<LoanPlan> loanPlans = new List<LoanPlan>();
         private ILedgerSystem ledger;
@@ -157,6 +159,15 @@ namespace FantasyMerchant.Economy
             }
 
             city?.SetDelinquentDays(delinquentDays);
+
+            if (city != null && delinquentDays > apeSabotageThresholdDays)
+            {
+                string sabotagedBuildingId = city.ApplyApeSabotage();
+                if (!string.IsNullOrWhiteSpace(sabotagedBuildingId))
+                {
+                    UIManager.Instance?.ShowPrompt($"Ape Loan Broker sabotaged {sabotagedBuildingId} due to overdue debt!");
+                }
+            }
         }
 
         private void HandleDayAdvanced(int _)

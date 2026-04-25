@@ -24,6 +24,7 @@ namespace FantasyMerchant.Combat.BossRaid
 
             float defenseMultiplier = cityBuildingSystem != null ? cityBuildingSystem.GetDefenseMultiplier() : 1f;
             int finalDamage = Mathf.Max(1, Mathf.RoundToInt(baseDurabilityDamage / Mathf.Max(0.1f, defenseMultiplier)));
+            cityBuildingSystem?.MarkBuildingDamaged(building.name);
             Debug.Log($"[CityDefense] Damaged building: {building.name} for {finalDamage}");
         }
 
@@ -34,6 +35,7 @@ namespace FantasyMerchant.Combat.BossRaid
                 return;
             }
 
+            cityBuildingSystem?.RepairDamagedBuilding(building.name);
             Debug.Log($"[CityDefense] Repaired building: {building.name}");
         }
     }

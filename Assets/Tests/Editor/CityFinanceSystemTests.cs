@@ -123,6 +123,49 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(financeGo);
         }
 
+        [Test]
+        public void DelinquentMoreThanFiveDays_TriggersApeSabotage()
+        {
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+            var cityGo = new GameObject("city");
+            var dailyGo = new GameObject("daily");
+            var financeGo = new GameObject("finance");
+
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var daily = dailyGo.AddComponent<DailyCycleSystem>();
+            var finance = financeGo.AddComponent<CityFinanceSystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T1", 1);
+            city.Initialize(ledger, inventory);
+            daily.Initialize();
+            Assert.IsTrue(city.Unlock("AMUSEMENT_PARK", "HEART_T1"));
+
+            SetField(city, "buildingMaintenanceCsv", new TextAsset(
+                "BuildingId,Tier,DailyMaintenanceCost\n" +
+                "AMUSEMENT_PARK,1,100\n"));
+            city.Initialize(ledger, inventory);
+
+            finance.Initialize(ledger, city, daily);
+            for (int i = 0; i < 6; i++)
+            {
+                finance.TickDailyFinance();
+            }
+
+            Assert.Greater(finance.DelinquentDays, 5);
+            Assert.IsTrue(city.IsBuildingDamaged("AMUSEMENT_PARK"));
+
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(dailyGo);
+            Object.DestroyImmediate(financeGo);
+        }
+
         private static void SetField(Object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);

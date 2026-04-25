@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using FantasyMerchant.Economy;
 using UnityEngine;
 
 namespace FantasyMerchant.Hero
@@ -10,6 +11,7 @@ namespace FantasyMerchant.Hero
         [SerializeField] private List<HeroData> starterHeroes = new List<HeroData>();
         [SerializeField] private float switchCooldownSeconds = 600f;
         [SerializeField] private HeroSpecializationBalanceTable specializationBalance;
+        [SerializeField] private CityFinanceSystem cityFinance;
         private readonly List<HeroInstanceState> heroes = new List<HeroInstanceState>();
         private string activeDungeonHeroId;
         private float nextAllowedSwitchTime;
@@ -23,6 +25,10 @@ namespace FantasyMerchant.Hero
             if (specializationBalance == null)
             {
                 specializationBalance = FindAnyObjectByType<HeroSpecializationBalanceTable>();
+            }
+            if (cityFinance == null)
+            {
+                cityFinance = FindAnyObjectByType<CityFinanceSystem>();
             }
 
             specializationBalance?.Initialize();
@@ -74,6 +80,11 @@ namespace FantasyMerchant.Hero
                 return false;
             }
 
+            if (IsHeroLaborStrikeActive())
+            {
+                return false;
+            }
+
             activeDungeonHeroId = hero.heroId;
             nextAllowedSwitchTime = Time.unscaledTime + Mathf.Max(0f, switchCooldownSeconds);
             OnDungeonHeroChanged?.Invoke(activeDungeonHeroId);
@@ -89,6 +100,11 @@ namespace FantasyMerchant.Hero
         {
             HeroInstanceState hero = FindHero(heroId);
             if (hero == null)
+            {
+                return false;
+            }
+
+            if (assigned && IsHeroLaborStrikeActive())
             {
                 return false;
             }
@@ -192,6 +208,11 @@ namespace FantasyMerchant.Hero
             }
 
             return heroes.Find(h => h.heroId == heroId);
+        }
+
+        private bool IsHeroLaborStrikeActive()
+        {
+            return cityFinance != null && cityFinance.DelinquentDays > 5;
         }
     }
 }

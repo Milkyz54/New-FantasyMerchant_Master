@@ -99,6 +99,7 @@ Illustrated Unity setup guide: `Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md`
 - City building flow supports unlock + tier upgrades with heart consumption (`Unlock` / `UpgradeBuildingTier`), and upgrade heart type/amount is CSV-driven via `BuildingUpgradeCosts.csv`.
 - City finance supports daily maintenance costs (`BuildingMaintenanceCosts.csv`), delinquency penalties for unpaid obligations, and loan plans with repayment/missed-payment penalties (`LoanPlans.csv`).
 - Loan gameplay can be triggered from the in-world NPC `LoanSharkApeNpc` (default key: `F`, default plan: `STARTER_LOAN`).
+- If debt remains overdue for more than 5 in-game days, Ape NPC sabotage can randomly damage one unlocked city building (and heroes may refuse dungeon/defense assignments until delinquency is reduced).
 
 ## Asset Store Compatibility
 

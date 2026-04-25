@@ -284,6 +284,38 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(heartInputGo);
         }
 
+        [Test]
+        public void HeroRoster_DelinquentDebt_BlocksDungeonAndDefenseAssignments()
+        {
+            var rosterGo = new GameObject("roster");
+            var financeGo = new GameObject("finance");
+            var roster = rosterGo.AddComponent<HeroRosterSystem>();
+            var finance = financeGo.AddComponent<CityFinanceSystem>();
+
+            var heroA = ScriptableObject.CreateInstance<HeroData>();
+            var heroB = ScriptableObject.CreateInstance<HeroData>();
+            SetField(heroA, "heroId", "HERO_A");
+            SetField(heroA, "grade", HeroGrade.C);
+            SetField(heroB, "heroId", "HERO_B");
+            SetField(heroB, "grade", HeroGrade.B);
+            SetField(roster, "starterHeroes", new System.Collections.Generic.List<HeroData> { heroA, heroB });
+            SetField(roster, "cityFinance", finance);
+
+            SetField(finance, "delinquentDays", 6);
+            roster.Initialize();
+
+            bool switchOk = roster.SetActiveDungeonHero("HERO_B");
+            bool defenseOk = roster.AssignHeroToCityDefense("HERO_B", true);
+
+            Assert.IsFalse(switchOk);
+            Assert.IsFalse(defenseOk);
+
+            Object.DestroyImmediate(heroA);
+            Object.DestroyImmediate(heroB);
+            Object.DestroyImmediate(rosterGo);
+            Object.DestroyImmediate(financeGo);
+        }
+
         private static void SetField(Object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
