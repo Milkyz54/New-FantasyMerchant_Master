@@ -32,7 +32,8 @@ namespace FantasyMerchant.City
             }
 
             float cityMultiplier = cityBuildingSystem != null ? cityBuildingSystem.GetPassiveIncomeMultiplier() : 1f;
-            int income = Mathf.Max(0, Mathf.RoundToInt(incomePerTick * incomeTier * cityMultiplier));
+            float delinquencyPenalty = cityBuildingSystem != null ? cityBuildingSystem.GetDelinquencyPenaltyMultiplier() : 1f;
+            int income = Mathf.Max(0, Mathf.RoundToInt(incomePerTick * incomeTier * cityMultiplier * delinquencyPenalty));
             ledger.RecordIncome("PassiveIncome", income);
         }
     }

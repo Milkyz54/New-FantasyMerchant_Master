@@ -51,6 +51,7 @@ namespace FantasyMerchant.Tools.Editor
                 "bossRaid",
                 "dungeonSystem",
                 "city",
+                "cityFinance",
                 "passiveIncome",
                 "market",
                 "priceVolatility",

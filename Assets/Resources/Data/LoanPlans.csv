@@ -1,0 +1,4 @@
+PlanId,Principal,InterestRate,TermDays,MissPenaltyRate
+STARTER_LOAN,200,0.10,7,0.10
+GROWTH_LOAN,500,0.15,10,0.12
+EXPANSION_LOAN,1000,0.20,14,0.15

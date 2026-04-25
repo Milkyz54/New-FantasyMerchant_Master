@@ -26,17 +26,29 @@ namespace FantasyMerchant.City
             public int sinkValue;
         }
 
+        [System.Serializable]
+        private class BuildingMaintenanceConfig
+        {
+            public string buildingId;
+            public int tier = 1;
+            public int dailyMaintenanceCost;
+        }
+
         [SerializeField] private TextAsset buildingBonusCsv;
         [SerializeField] private string buildingBonusCsvPath = "Data/BuildingBuffs";
         [SerializeField] private TextAsset buildingUpgradeCostCsv;
         [SerializeField] private string buildingUpgradeCostCsvPath = "Data/BuildingUpgradeCosts";
+        [SerializeField] private TextAsset buildingMaintenanceCsv;
+        [SerializeField] private string buildingMaintenanceCsvPath = "Data/BuildingMaintenanceCosts";
         [SerializeField] private List<BuildingBonusConfig> buildingBonuses = new List<BuildingBonusConfig>();
         [SerializeField] private List<BuildingUpgradeCostConfig> buildingUpgradeCosts = new List<BuildingUpgradeCostConfig>();
+        [SerializeField] private List<BuildingMaintenanceConfig> buildingMaintenance = new List<BuildingMaintenanceConfig>();
 
         private ILedgerSystem ledger;
         private IInventorySystem inventory;
         private readonly HashSet<string> unlockedBuildingIds = new HashSet<string>();
         private readonly Dictionary<string, int> buildingTiers = new Dictionary<string, int>();
+        private int delinquentDays;
 
         public void Initialize(ILedgerSystem ledgerSystem, IInventorySystem inventorySystem)
         {
@@ -44,6 +56,7 @@ namespace FantasyMerchant.City
             inventory = inventorySystem;
             LoadBuildingBonuses();
             LoadBuildingUpgradeCosts();
+            LoadBuildingMaintenanceCosts();
         }
 
         // Backward-compatible signature used by older tests/tools.
@@ -57,6 +70,7 @@ namespace FantasyMerchant.City
 
             LoadBuildingBonuses();
             LoadBuildingUpgradeCosts();
+            LoadBuildingMaintenanceCosts();
         }
 
         public bool TryRepairBuilding(int repairCost)
@@ -177,6 +191,29 @@ namespace FantasyMerchant.City
             }
 
             return Mathf.Max(1, max);
+        }
+
+        public int GetDailyMaintenanceCost()
+        {
+            int total = 0;
+            foreach (string buildingId in unlockedBuildingIds)
+            {
+                int tier = GetBuildingTier(buildingId);
+                total += GetMaintenanceCostForTier(buildingId, tier);
+            }
+
+            return Mathf.Max(0, total);
+        }
+
+        public void SetDelinquentDays(int days)
+        {
+            delinquentDays = Mathf.Max(0, days);
+        }
+
+        public float GetDelinquencyPenaltyMultiplier()
+        {
+            // 10% passive penalty per delinquent day, clamped to preserve playability.
+            return Mathf.Clamp01(1f - (delinquentDays * 0.1f));
         }
 
         private bool UpgradeBuildingTier(string buildingId, string requiredHeartId, int sinkValue, int heartAmount)
@@ -394,6 +431,62 @@ namespace FantasyMerchant.City
             }
         }
 
+        private void LoadBuildingMaintenanceCosts()
+        {
+            TextAsset source = buildingMaintenanceCsv != null ? buildingMaintenanceCsv : Resources.Load<TextAsset>(buildingMaintenanceCsvPath);
+            if (source == null)
+            {
+                EnsureDefaultMaintenanceCosts();
+                return;
+            }
+
+            List<BuildingMaintenanceConfig> loaded = new List<BuildingMaintenanceConfig>();
+            string[] lines = source.text.Split('\n');
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    continue;
+                }
+
+                string[] cols = line.Split(',');
+                if (cols.Length < 3)
+                {
+                    continue;
+                }
+
+                string id = cols[0].Trim();
+                if (string.IsNullOrWhiteSpace(id))
+                {
+                    continue;
+                }
+
+                if (!int.TryParse(cols[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int tier))
+                {
+                    tier = 1;
+                }
+
+                if (!int.TryParse(cols[2].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int cost))
+                {
+                    cost = 0;
+                }
+
+                loaded.Add(new BuildingMaintenanceConfig
+                {
+                    buildingId = id,
+                    tier = Mathf.Max(1, tier),
+                    dailyMaintenanceCost = Mathf.Max(0, cost)
+                });
+            }
+
+            buildingMaintenance = loaded.Count > 0 ? loaded : new List<BuildingMaintenanceConfig>();
+            if (buildingMaintenance.Count == 0)
+            {
+                EnsureDefaultMaintenanceCosts();
+            }
+        }
+
         private void EnsureDefaultBonuses()
         {
             if (buildingBonuses.Count > 0)
@@ -436,6 +529,24 @@ namespace FantasyMerchant.City
             };
         }
 
+        private void EnsureDefaultMaintenanceCosts()
+        {
+            if (buildingMaintenance.Count > 0)
+            {
+                return;
+            }
+
+            buildingMaintenance = new List<BuildingMaintenanceConfig>
+            {
+                new BuildingMaintenanceConfig { buildingId = "AMUSEMENT_PARK", tier = 1, dailyMaintenanceCost = 20 },
+                new BuildingMaintenanceConfig { buildingId = "AMUSEMENT_PARK", tier = 2, dailyMaintenanceCost = 35 },
+                new BuildingMaintenanceConfig { buildingId = "AMUSEMENT_PARK", tier = 3, dailyMaintenanceCost = 55 },
+                new BuildingMaintenanceConfig { buildingId = "WATCH_TOWER", tier = 1, dailyMaintenanceCost = 15 },
+                new BuildingMaintenanceConfig { buildingId = "WATCH_TOWER", tier = 2, dailyMaintenanceCost = 25 },
+                new BuildingMaintenanceConfig { buildingId = "WATCH_TOWER", tier = 3, dailyMaintenanceCost = 40 }
+            };
+        }
+
         private BuildingUpgradeCostConfig FindUpgradeCost(string buildingId, int targetTier)
         {
             for (int i = 0; i < buildingUpgradeCosts.Count; i++)
@@ -448,6 +559,28 @@ namespace FantasyMerchant.City
             }
 
             return null;
+        }
+
+        private int GetMaintenanceCostForTier(string buildingId, int tier)
+        {
+            int bestTier = 0;
+            int bestCost = 0;
+            for (int i = 0; i < buildingMaintenance.Count; i++)
+            {
+                BuildingMaintenanceConfig config = buildingMaintenance[i];
+                if (config == null || config.buildingId != buildingId)
+                {
+                    continue;
+                }
+
+                if (config.tier <= tier && config.tier >= bestTier)
+                {
+                    bestTier = config.tier;
+                    bestCost = config.dailyMaintenanceCost;
+                }
+            }
+
+            return Mathf.Max(0, bestCost);
         }
     }
 }

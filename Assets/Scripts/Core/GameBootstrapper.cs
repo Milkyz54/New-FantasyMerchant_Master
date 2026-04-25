@@ -32,6 +32,7 @@ namespace FantasyMerchant.Core
         [SerializeField] private BossRaidManager bossRaid;
         [SerializeField] private DungeonSystem dungeonSystem;
         [SerializeField] private CityBuildingSystem city;
+        [SerializeField] private CityFinanceSystem cityFinance;
         [SerializeField] private PassiveIncomeSystem passiveIncome;
         [SerializeField] private MarketSystem market;
         [SerializeField] private PriceVolatilitySystem priceVolatility;
@@ -61,6 +62,7 @@ namespace FantasyMerchant.Core
             bossRaid?.Initialize(ledger, city, time);
             dungeonSystem?.Initialize();
             city?.Initialize(ledger, inventory);
+            cityFinance?.Initialize(ledger, city, dailyCycle);
             passiveIncome?.Initialize(ledger);
             priceVolatility?.Initialize();
             market?.Initialize(ledger, inventory);
@@ -88,6 +90,7 @@ namespace FantasyMerchant.Core
             bossRaid = EnsureComponent(bossRaid, nameof(BossRaidManager));
             dungeonSystem = EnsureComponent(dungeonSystem, nameof(DungeonSystem));
             city = EnsureComponent(city, nameof(CityBuildingSystem));
+            cityFinance = EnsureComponent(cityFinance, nameof(CityFinanceSystem));
             passiveIncome = EnsureComponent(passiveIncome, nameof(PassiveIncomeSystem));
             market = EnsureComponent(market, nameof(MarketSystem));
             priceVolatility = EnsureComponent(priceVolatility, nameof(PriceVolatilitySystem));

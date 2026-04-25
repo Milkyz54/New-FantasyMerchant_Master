@@ -1,0 +1,246 @@
+using FantasyMerchant.City;
+using FantasyMerchant.Environment;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+namespace FantasyMerchant.Economy
+{
+    public class CityFinanceSystem : MonoBehaviour
+    {
+        [System.Serializable]
+        private class LoanPlan
+        {
+            public string planId;
+            public int principal;
+            public float interestRate;
+            public int termDays;
+            public float missPenaltyRate;
+        }
+
+        [System.Serializable]
+        private class ActiveLoan
+        {
+            public string planId;
+            public int remainingDays;
+            public int dailyInstallment;
+            public int outstandingDebt;
+            public float missPenaltyRate;
+        }
+
+        [SerializeField] private TextAsset loanPlansCsv;
+        [SerializeField] private string loanPlansCsvPath = "Data/LoanPlans";
+        [SerializeField] private DailyCycleSystem dailyCycle;
+        [SerializeField] private CityBuildingSystem city;
+
+        private readonly List<LoanPlan> loanPlans = new List<LoanPlan>();
+        private ILedgerSystem ledger;
+        private ActiveLoan activeLoan;
+        private int delinquentDays;
+        private int unpaidMaintenanceDebt;
+
+        public int DelinquentDays => delinquentDays;
+        public bool HasActiveLoan => activeLoan != null;
+        public int OutstandingLoanDebt => activeLoan != null ? Mathf.Max(0, activeLoan.outstandingDebt) : 0;
+        public int UnpaidMaintenanceDebt => unpaidMaintenanceDebt;
+
+        public void Initialize(ILedgerSystem ledgerSystem, CityBuildingSystem cityBuildingSystem, DailyCycleSystem dailyCycleSystem)
+        {
+            ledger = ledgerSystem;
+            city = cityBuildingSystem;
+            dailyCycle = dailyCycleSystem;
+            LoadLoanPlans();
+
+            if (dailyCycle != null)
+            {
+                dailyCycle.OnDayAdvanced -= HandleDayAdvanced;
+                dailyCycle.OnDayAdvanced += HandleDayAdvanced;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (dailyCycle != null)
+            {
+                dailyCycle.OnDayAdvanced -= HandleDayAdvanced;
+            }
+        }
+
+        public bool TryTakeLoan(string planId)
+        {
+            if (ledger == null || activeLoan != null || string.IsNullOrWhiteSpace(planId))
+            {
+                return false;
+            }
+
+            LoanPlan plan = FindPlan(planId);
+            if (plan == null)
+            {
+                return false;
+            }
+
+            int principal = Mathf.Max(0, plan.principal);
+            int totalRepayment = Mathf.CeilToInt(principal * (1f + Mathf.Max(0f, plan.interestRate)));
+            int term = Mathf.Max(1, plan.termDays);
+            int installment = Mathf.Max(1, Mathf.CeilToInt(totalRepayment / (float)term));
+
+            activeLoan = new ActiveLoan
+            {
+                planId = plan.planId,
+                remainingDays = term,
+                dailyInstallment = installment,
+                outstandingDebt = totalRepayment,
+                missPenaltyRate = Mathf.Max(0f, plan.missPenaltyRate)
+            };
+
+            ledger.RecordIncome("LoanDisbursement", principal);
+            return true;
+        }
+
+        public void TickDailyFinance()
+        {
+            if (ledger == null)
+            {
+                return;
+            }
+
+            int dueMaintenance = city != null ? city.GetDailyMaintenanceCost() : 0;
+            int dueLoan = 0;
+            if (activeLoan != null)
+            {
+                dueLoan = Mathf.Min(activeLoan.dailyInstallment, activeLoan.outstandingDebt);
+            }
+
+            bool maintenancePaid = dueMaintenance == 0 || ledger.TryRecordExpense("DailyMaintenance", dueMaintenance);
+            if (!maintenancePaid)
+            {
+                unpaidMaintenanceDebt += dueMaintenance;
+                delinquentDays++;
+            }
+            else if (unpaidMaintenanceDebt > 0 && ledger.TryRecordExpense("MaintenanceDebtPaydown", unpaidMaintenanceDebt))
+            {
+                unpaidMaintenanceDebt = 0;
+            }
+
+            if (activeLoan != null)
+            {
+                bool loanPaid = dueLoan == 0 || ledger.TryRecordExpense("LoanInstallment", dueLoan);
+                if (loanPaid)
+                {
+                    activeLoan.outstandingDebt = Mathf.Max(0, activeLoan.outstandingDebt - dueLoan);
+                    activeLoan.remainingDays = Mathf.Max(0, activeLoan.remainingDays - 1);
+                    if (activeLoan.outstandingDebt == 0 || activeLoan.remainingDays == 0)
+                    {
+                        activeLoan = null;
+                    }
+                }
+                else
+                {
+                    int penalty = Mathf.CeilToInt(dueLoan * activeLoan.missPenaltyRate);
+                    activeLoan.outstandingDebt += Mathf.Max(0, penalty);
+                    delinquentDays++;
+                }
+            }
+
+            if (maintenancePaid && (activeLoan == null || dueLoan == 0 || (activeLoan != null && dueLoan <= 0)))
+            {
+                delinquentDays = Mathf.Max(0, delinquentDays - 1);
+            }
+
+            city?.SetDelinquentDays(delinquentDays);
+        }
+
+        private void HandleDayAdvanced(int _)
+        {
+            TickDailyFinance();
+        }
+
+        private void LoadLoanPlans()
+        {
+            loanPlans.Clear();
+            TextAsset source = loanPlansCsv != null ? loanPlansCsv : Resources.Load<TextAsset>(loanPlansCsvPath);
+            if (source == null)
+            {
+                AddDefaultPlans();
+                return;
+            }
+
+            string[] lines = source.text.Split('\n');
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    continue;
+                }
+
+                string[] cols = line.Split(',');
+                if (cols.Length < 4)
+                {
+                    continue;
+                }
+
+                string id = cols[0].Trim();
+                if (string.IsNullOrWhiteSpace(id))
+                {
+                    continue;
+                }
+
+                if (!int.TryParse(cols[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int principal))
+                {
+                    continue;
+                }
+
+                if (!float.TryParse(cols[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float interest))
+                {
+                    interest = 0f;
+                }
+
+                if (!int.TryParse(cols[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int term))
+                {
+                    term = 7;
+                }
+
+                float missPenalty = 0.1f;
+                if (cols.Length >= 5)
+                {
+                    float.TryParse(cols[4].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out missPenalty);
+                }
+
+                loanPlans.Add(new LoanPlan
+                {
+                    planId = id,
+                    principal = Mathf.Max(1, principal),
+                    interestRate = Mathf.Max(0f, interest),
+                    termDays = Mathf.Max(1, term),
+                    missPenaltyRate = Mathf.Max(0f, missPenalty)
+                });
+            }
+
+            if (loanPlans.Count == 0)
+            {
+                AddDefaultPlans();
+            }
+        }
+
+        private void AddDefaultPlans()
+        {
+            loanPlans.Add(new LoanPlan { planId = "STARTER_LOAN", principal = 200, interestRate = 0.1f, termDays = 7, missPenaltyRate = 0.1f });
+            loanPlans.Add(new LoanPlan { planId = "GROWTH_LOAN", principal = 500, interestRate = 0.15f, termDays = 10, missPenaltyRate = 0.12f });
+        }
+
+        private LoanPlan FindPlan(string planId)
+        {
+            for (int i = 0; i < loanPlans.Count; i++)
+            {
+                LoanPlan plan = loanPlans[i];
+                if (plan != null && plan.planId == planId)
+                {
+                    return plan;
+                }
+            }
+
+            return null;
+        }
+    }
+}

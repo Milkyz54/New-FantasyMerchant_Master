@@ -41,6 +41,8 @@ Frequently tuned balance/config tables are:
 - `Assets/Resources/Data/HeroSpecialization.csv`
 - `Assets/Resources/Data/BuildingBuffs.csv`
 - `Assets/Resources/Data/BuildingUpgradeCosts.csv`
+- `Assets/Resources/Data/BuildingMaintenanceCosts.csv`
+- `Assets/Resources/Data/LoanPlans.csv`
 
 The full CSV catalog (including fixed content tables for monsters, heroes, city/economy and other datasets) also lives under `Assets/Resources/Data/*.csv` and is discoverable through `CsvDataLibrary`.
 
@@ -66,6 +68,7 @@ For AI/Cursor automation safety, do not change core gameplay/accounting logic in
 - `Assets/Scripts/Economy/MarketSystem.cs`
 - `Assets/Scripts/Hero/HeroRosterSystem.cs`
 - `Assets/Scripts/Hero/HeroGradeExchangeSystem.cs`
+- `Assets/Scripts/Economy/CityFinanceSystem.cs`
 
 Allowed changes without owner approval are limited to presentation/content wiring layers, for example:
 
@@ -94,6 +97,7 @@ Illustrated Unity setup guide: `Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md`
 - `Hero` specialization effects are wired and CSV-driven via `HeroSpecialization.csv`: `Berserker` boosts combat but increases resource/stamina costs, `Guardian` is safer but lowers money gain, `Trader` boosts market profits but lowers combat power.
 - `City` building unlocks apply CSV-driven passive effects via `BuildingBuffs.csv`, including per-building tiers (e.g., `AMUSEMENT_PARK` boosts passive income, `WATCH_TOWER` improves defense multiplier).
 - City building flow supports unlock + tier upgrades with heart consumption (`Unlock` / `UpgradeBuildingTier`), and upgrade heart type/amount is CSV-driven via `BuildingUpgradeCosts.csv`.
+- City finance supports daily maintenance costs (`BuildingMaintenanceCosts.csv`), delinquency penalties for unpaid obligations, and loan plans with repayment/missed-payment penalties (`LoanPlans.csv`).
 
 ## Asset Store Compatibility
 

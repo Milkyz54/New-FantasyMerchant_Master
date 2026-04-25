@@ -192,6 +192,7 @@ namespace FantasyMerchant.Tools.Editor
             BossRaidManager bossRaid = EnsureChildComponent<BossRaidManager>(root, "BossRaidManager");
             DungeonSystem dungeon = EnsureChildComponent<DungeonSystem>(root, "DungeonSystem");
             CityBuildingSystem city = EnsureChildComponent<CityBuildingSystem>(root, "CityBuildingSystem");
+            CityFinanceSystem cityFinance = EnsureChildComponent<CityFinanceSystem>(root, "CityFinanceSystem");
             PassiveIncomeSystem passiveIncome = EnsureChildComponent<PassiveIncomeSystem>(root, "PassiveIncomeSystem");
             MarketSystem market = EnsureChildComponent<MarketSystem>(root, "MarketSystem");
             PriceVolatilitySystem priceVol = EnsureChildComponent<PriceVolatilitySystem>(root, "PriceVolatilitySystem");
@@ -203,7 +204,7 @@ namespace FantasyMerchant.Tools.Editor
 
             AssignBootstrapReferences(
                 bootstrapper, csv, ledger, inventory, time, daily, season, weather, zones, tilemap, farm, fatigue,
-                heroRoster, heroSpecBalance, heroGradeExchange, bossHeart, bossRaid, dungeon, city, passiveIncome, market, priceVol, sink, save);
+                heroRoster, heroSpecBalance, heroGradeExchange, bossHeart, bossRaid, dungeon, city, cityFinance, passiveIncome, market, priceVol, sink, save);
 
             AssignBossRaidReferences(bossRaid, time, cityDefense, raidAlert);
             AssignMarketReferences(market, priceVol);
@@ -232,6 +233,7 @@ namespace FantasyMerchant.Tools.Editor
             BossRaidManager bossRaid,
             DungeonSystem dungeon,
             CityBuildingSystem city,
+            CityFinanceSystem cityFinance,
             PassiveIncomeSystem passiveIncome,
             MarketSystem market,
             PriceVolatilitySystem priceVol,
@@ -257,6 +259,7 @@ namespace FantasyMerchant.Tools.Editor
             so.FindProperty("bossRaid").objectReferenceValue = bossRaid;
             so.FindProperty("dungeonSystem").objectReferenceValue = dungeon;
             so.FindProperty("city").objectReferenceValue = city;
+            so.FindProperty("cityFinance").objectReferenceValue = cityFinance;
             so.FindProperty("passiveIncome").objectReferenceValue = passiveIncome;
             so.FindProperty("market").objectReferenceValue = market;
             so.FindProperty("priceVolatility").objectReferenceValue = priceVol;

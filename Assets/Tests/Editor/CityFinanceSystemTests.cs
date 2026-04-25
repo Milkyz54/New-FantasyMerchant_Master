@@ -1,0 +1,95 @@
+using FantasyMerchant.City;
+using FantasyMerchant.Economy;
+using FantasyMerchant.Environment;
+using NUnit.Framework;
+using System.Reflection;
+using UnityEngine;
+
+namespace FantasyMerchant.Tests.Editor
+{
+    public class CityFinanceSystemTests
+    {
+        [Test]
+        public void TickDailyFinance_UnpaidMaintenance_IncreasesDelinquency()
+        {
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+            var cityGo = new GameObject("city");
+            var dailyGo = new GameObject("daily");
+            var financeGo = new GameObject("finance");
+
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var daily = dailyGo.AddComponent<DailyCycleSystem>();
+            var finance = financeGo.AddComponent<CityFinanceSystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T1", 1);
+            daily.Initialize();
+            city.Initialize(ledger, inventory);
+            SetField(city, "buildingMaintenanceCsv", new TextAsset(
+                "BuildingId,Tier,DailyMaintenanceCost\n" +
+                "AMUSEMENT_PARK,1,50\n"));
+            city.Initialize(ledger, inventory);
+            Assert.IsTrue(city.Unlock("AMUSEMENT_PARK", "HEART_T1"));
+
+            finance.Initialize(ledger, city, daily);
+            finance.TickDailyFinance();
+
+            Assert.Greater(finance.DelinquentDays, 0);
+            Assert.Less(city.GetDelinquencyPenaltyMultiplier(), 1f);
+
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(dailyGo);
+            Object.DestroyImmediate(financeGo);
+        }
+
+        [Test]
+        public void TryTakeLoan_DisbursesGold_AndCreatesOutstandingDebt()
+        {
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+            var cityGo = new GameObject("city");
+            var dailyGo = new GameObject("daily");
+            var financeGo = new GameObject("finance");
+
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var daily = dailyGo.AddComponent<DailyCycleSystem>();
+            var finance = financeGo.AddComponent<CityFinanceSystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            daily.Initialize();
+            city.Initialize(ledger, inventory);
+            SetField(finance, "loanPlansCsv", new TextAsset(
+                "PlanId,Principal,InterestRate,TermDays,MissPenaltyRate\n" +
+                "TEST_LOAN,300,0.10,3,0.10\n"));
+            finance.Initialize(ledger, city, daily);
+
+            bool taken = finance.TryTakeLoan("TEST_LOAN");
+
+            Assert.IsTrue(taken);
+            Assert.GreaterOrEqual(ledger.Gold, 300);
+            Assert.IsTrue(finance.HasActiveLoan);
+            Assert.Greater(finance.OutstandingLoanDebt, 0);
+
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(dailyGo);
+            Object.DestroyImmediate(financeGo);
+        }
+
+        private static void SetField(Object target, string fieldName, object value)
+        {
+            FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+            field.SetValue(target, value);
+        }
+    }
+}

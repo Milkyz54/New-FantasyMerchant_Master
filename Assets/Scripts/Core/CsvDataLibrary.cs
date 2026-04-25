@@ -14,6 +14,8 @@ namespace FantasyMerchant.Core
         [SerializeField] private TextAsset heroSpecializationTable;
         [SerializeField] private TextAsset buildingBuffsTable;
         [SerializeField] private TextAsset buildingUpgradeCostsTable;
+        [SerializeField] private TextAsset buildingMaintenanceCostsTable;
+        [SerializeField] private TextAsset loanPlansTable;
 
         public IReadOnlyList<TextAsset> DataFiles => dataFiles;
         public TextAsset StaminaCostTable => staminaCostTable;
@@ -23,6 +25,8 @@ namespace FantasyMerchant.Core
         public TextAsset HeroSpecializationTable => heroSpecializationTable;
         public TextAsset BuildingBuffsTable => buildingBuffsTable;
         public TextAsset BuildingUpgradeCostsTable => buildingUpgradeCostsTable;
+        public TextAsset BuildingMaintenanceCostsTable => buildingMaintenanceCostsTable;
+        public TextAsset LoanPlansTable => loanPlansTable;
 
         public void Initialize()
         {
@@ -33,6 +37,8 @@ namespace FantasyMerchant.Core
             heroSpecializationTable = ResolveAsset(heroSpecializationTable, "Data/HeroSpecialization");
             buildingBuffsTable = ResolveAsset(buildingBuffsTable, "Data/BuildingBuffs");
             buildingUpgradeCostsTable = ResolveAsset(buildingUpgradeCostsTable, "Data/BuildingUpgradeCosts");
+            buildingMaintenanceCostsTable = ResolveAsset(buildingMaintenanceCostsTable, "Data/BuildingMaintenanceCosts");
+            loanPlansTable = ResolveAsset(loanPlansTable, "Data/LoanPlans");
 
             if (dataFiles == null)
             {
@@ -47,6 +53,8 @@ namespace FantasyMerchant.Core
             AddIfExists(heroSpecializationTable);
             AddIfExists(buildingBuffsTable);
             AddIfExists(buildingUpgradeCostsTable);
+            AddIfExists(buildingMaintenanceCostsTable);
+            AddIfExists(loanPlansTable);
 
             // Include the broader CSV catalog so systems that use fixed tables remain discoverable.
             TextAsset[] allDataTables = Resources.LoadAll<TextAsset>("Data");
