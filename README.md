@@ -52,6 +52,19 @@ Legacy names from earlier prototype docs are mapped to current runtime systems:
 - `EconomicLedger` -> `LedgerSystem`
 - Bankruptcy checks are handled through `LedgerSystem` expense gating + economy systems, not a standalone `BankruptcyManager` class.
 
+## Do Not Modify (Backend Logic)
+
+For AI/Cursor automation safety, do not change core gameplay/accounting logic in these files unless explicitly requested by project owner:
+
+- `Assets/Scripts/Core/GameBootstrapper.cs`
+- `Assets/Scripts/Core/SaveSystem.cs`
+- `Assets/Scripts/Core/CsvDataLibrary.cs`
+- `Assets/Scripts/Economy/LedgerSystem.cs`
+- `Assets/Scripts/Economy/InventorySystem.cs`
+- `Assets/Scripts/Economy/MarketSystem.cs`
+- `Assets/Scripts/Hero/HeroRosterSystem.cs`
+- `Assets/Scripts/Hero/HeroGradeExchangeSystem.cs`
+
 ## Editor/Test Gate
 
 Use these menus in Unity:
