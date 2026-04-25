@@ -10,6 +10,8 @@ namespace FantasyMerchant.UI
         [SerializeField] private HeroGradeExchangeSystem exchange;
         [SerializeField] private TextMeshProUGUI statusText;
         [SerializeField] private TextMeshProUGUI swapCooldownText;
+        [SerializeField] private TMP_InputField heroIdInput;
+        [SerializeField] private TMP_InputField heartIdInput;
         [SerializeField] private string defaultHeroId = "HERO_FALLBACK";
         [SerializeField] private string defaultHeartId = "HEART_T1";
 
@@ -119,17 +121,17 @@ namespace FantasyMerchant.UI
 
         public void ApplyBerserkerPathDefault()
         {
-            ApplyBerserkerPath(defaultHeroId, defaultHeartId);
+            ApplyBerserkerPath(ResolveHeroId(string.Empty), ResolveHeartId(string.Empty));
         }
 
         public void ApplyGuardianPathDefault()
         {
-            ApplyGuardianPath(defaultHeroId, defaultHeartId);
+            ApplyGuardianPath(ResolveHeroId(string.Empty), ResolveHeartId(string.Empty));
         }
 
         public void ApplyTraderPathDefault()
         {
-            ApplyTraderPath(defaultHeroId, defaultHeartId);
+            ApplyTraderPath(ResolveHeroId(string.Empty), ResolveHeartId(string.Empty));
         }
 
         public void BindSystems(HeroRosterSystem rosterSystem, HeroGradeExchangeSystem exchangeSystem)
@@ -157,6 +159,11 @@ namespace FantasyMerchant.UI
                 return heroId;
             }
 
+            if (heroIdInput != null && !string.IsNullOrWhiteSpace(heroIdInput.text))
+            {
+                return heroIdInput.text.Trim();
+            }
+
             if (!string.IsNullOrWhiteSpace(defaultHeroId))
             {
                 return defaultHeroId;
@@ -167,7 +174,17 @@ namespace FantasyMerchant.UI
 
         private string ResolveHeartId(string heartId)
         {
-            return string.IsNullOrWhiteSpace(heartId) ? defaultHeartId : heartId;
+            if (!string.IsNullOrWhiteSpace(heartId))
+            {
+                return heartId;
+            }
+
+            if (heartIdInput != null && !string.IsNullOrWhiteSpace(heartIdInput.text))
+            {
+                return heartIdInput.text.Trim();
+            }
+
+            return defaultHeartId;
         }
 
         private void SetStatus(string message)

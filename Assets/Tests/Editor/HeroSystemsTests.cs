@@ -221,6 +221,37 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(exchangeGo);
         }
 
+        [Test]
+        public void HeroGradeExchange_CanAutoResolveDependencies()
+        {
+            var rosterGo = new GameObject("roster");
+            var invGo = new GameObject("inventory");
+            var exchangeGo = new GameObject("exchange");
+
+            var roster = rosterGo.AddComponent<HeroRosterSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+            var exchange = exchangeGo.AddComponent<HeroGradeExchangeSystem>();
+
+            var hero = ScriptableObject.CreateInstance<HeroData>();
+            SetField(hero, "heroId", "HERO_A");
+            SetField(hero, "grade", HeroGrade.C);
+            SetField(roster, "starterHeroes", new System.Collections.Generic.List<HeroData> { hero });
+
+            roster.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T2", 1);
+
+            bool ok = exchange.ExchangeBossHeartForGrade("HERO_A", "HEART_T2");
+            Assert.IsTrue(ok);
+            Assert.AreEqual(HeroGrade.A, roster.Heroes[0].grade);
+            Assert.AreEqual(0, inventory.GetCount("HEART_T2"));
+
+            Object.DestroyImmediate(hero);
+            Object.DestroyImmediate(rosterGo);
+            Object.DestroyImmediate(invGo);
+            Object.DestroyImmediate(exchangeGo);
+        }
+
         private static void SetField(Object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);

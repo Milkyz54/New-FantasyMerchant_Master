@@ -323,7 +323,7 @@ namespace FantasyMerchant.Tools.Editor
             panelRt.anchorMax = new Vector2(1f, 1f);
             panelRt.pivot = new Vector2(1f, 1f);
             panelRt.anchoredPosition = new Vector2(-20f, -20f);
-            panelRt.sizeDelta = new Vector2(260f, 200f);
+            panelRt.sizeDelta = new Vector2(260f, 260f);
             EnsureImage(panelGo, new Color(0.08f, 0.08f, 0.08f, 0.6f));
 
             HeroManagementPanel panel = panelGo.GetComponent<HeroManagementPanel>();
@@ -350,15 +350,31 @@ namespace FantasyMerchant.Tools.Editor
             cooldownRt.anchoredPosition = new Vector2(0f, -52f);
             cooldownRt.sizeDelta = new Vector2(-20f, 30f);
 
-            Button berserkerButton = EnsureActionButton(panelGo, "BerserkerButton", "Use Heart: Berserker", new Vector2(0f, -90f));
-            Button guardianButton = EnsureActionButton(panelGo, "GuardianButton", "Use Heart: Guardian", new Vector2(0f, -126f));
-            Button traderButton = EnsureActionButton(panelGo, "TraderButton", "Use Heart: Trader", new Vector2(0f, -162f));
+            TMP_InputField heroIdInput = EnsureInputField(
+                panelGo,
+                "HeroIdInput",
+                "Hero ID (e.g. HERO_A)",
+                "HERO_FALLBACK",
+                new Vector2(0f, -84f));
+
+            TMP_InputField heartIdInput = EnsureInputField(
+                panelGo,
+                "HeartIdInput",
+                "Heart ID (e.g. HEART_T1)",
+                "HEART_T1",
+                new Vector2(0f, -118f));
+
+            Button berserkerButton = EnsureActionButton(panelGo, "BerserkerButton", "Use Heart: Berserker", new Vector2(0f, -154f));
+            Button guardianButton = EnsureActionButton(panelGo, "GuardianButton", "Use Heart: Guardian", new Vector2(0f, -188f));
+            Button traderButton = EnsureActionButton(panelGo, "TraderButton", "Use Heart: Trader", new Vector2(0f, -222f));
 
             SerializedObject panelSo = new SerializedObject(panel);
             panelSo.FindProperty("roster").objectReferenceValue = heroRoster;
             panelSo.FindProperty("exchange").objectReferenceValue = heroGradeExchange;
             panelSo.FindProperty("statusText").objectReferenceValue = statusText;
             panelSo.FindProperty("swapCooldownText").objectReferenceValue = cooldownText;
+            panelSo.FindProperty("heroIdInput").objectReferenceValue = heroIdInput;
+            panelSo.FindProperty("heartIdInput").objectReferenceValue = heartIdInput;
             panelSo.ApplyModifiedPropertiesWithoutUndo();
 
             ClearPersistentListeners(berserkerButton.onClick);
@@ -467,6 +483,65 @@ namespace FantasyMerchant.Tools.Editor
             TextMeshProUGUI labelText = EnsureTmpText(labelGo, label);
             labelText.fontSize = 18;
             return button;
+        }
+
+        private static TMP_InputField EnsureInputField(
+            GameObject parent,
+            string name,
+            string placeholder,
+            string initialValue,
+            Vector2 anchoredPos)
+        {
+            GameObject fieldGo = EnsureUiChild(parent, name);
+            RectTransform fieldRt = EnsureRectTransform(fieldGo);
+            fieldRt.anchorMin = new Vector2(0.5f, 1f);
+            fieldRt.anchorMax = new Vector2(0.5f, 1f);
+            fieldRt.pivot = new Vector2(0.5f, 1f);
+            fieldRt.anchoredPosition = anchoredPos;
+            fieldRt.sizeDelta = new Vector2(220f, 28f);
+            EnsureImage(fieldGo, new Color(0.15f, 0.15f, 0.15f, 0.95f));
+
+            TMP_InputField input = fieldGo.GetComponent<TMP_InputField>();
+            if (input == null)
+            {
+                input = fieldGo.AddComponent<TMP_InputField>();
+            }
+
+            GameObject textAreaGo = EnsureUiChild(fieldGo, "Text Area");
+            RectTransform textAreaRt = EnsureRectTransform(textAreaGo);
+            textAreaRt.anchorMin = Vector2.zero;
+            textAreaRt.anchorMax = Vector2.one;
+            textAreaRt.offsetMin = new Vector2(8f, 4f);
+            textAreaRt.offsetMax = new Vector2(-8f, -4f);
+
+            GameObject textGo = EnsureUiChild(textAreaGo, "Text");
+            RectTransform textRt = EnsureRectTransform(textGo);
+            textRt.anchorMin = Vector2.zero;
+            textRt.anchorMax = Vector2.one;
+            textRt.offsetMin = Vector2.zero;
+            textRt.offsetMax = Vector2.zero;
+            TextMeshProUGUI textComponent = EnsureTmpText(textGo, initialValue);
+            textComponent.alignment = TextAlignmentOptions.MidlineLeft;
+            textComponent.fontSize = 16;
+
+            GameObject placeholderGo = EnsureUiChild(textAreaGo, "Placeholder");
+            RectTransform placeholderRt = EnsureRectTransform(placeholderGo);
+            placeholderRt.anchorMin = Vector2.zero;
+            placeholderRt.anchorMax = Vector2.one;
+            placeholderRt.offsetMin = Vector2.zero;
+            placeholderRt.offsetMax = Vector2.zero;
+            TextMeshProUGUI placeholderComponent = EnsureTmpText(placeholderGo, placeholder);
+            placeholderComponent.alignment = TextAlignmentOptions.MidlineLeft;
+            placeholderComponent.fontSize = 16;
+            placeholderComponent.color = new Color(1f, 1f, 1f, 0.35f);
+
+            input.textViewport = textAreaRt;
+            input.textComponent = textComponent;
+            input.placeholder = placeholderComponent;
+            input.text = initialValue;
+            input.lineType = TMP_InputField.LineType.SingleLine;
+
+            return input;
         }
 
         private static void EnsureEventSystem()
