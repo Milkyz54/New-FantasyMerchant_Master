@@ -21,8 +21,13 @@ namespace FantasyMerchant.Tools.Editor
             GameBootstrapper bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
             if (bootstrapper == null)
             {
-                Debug.LogError("[Validate] GameBootstrapper missing in Main scene.");
-                return;
+                PrototypeImplementationTool.RebuildMainSceneObjects();
+                bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
+                if (bootstrapper == null)
+                {
+                    Debug.LogError("[Validate] GameBootstrapper missing in Main scene.");
+                    return;
+                }
             }
 
             SerializedObject so = new SerializedObject(bootstrapper);

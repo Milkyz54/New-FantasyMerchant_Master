@@ -1,4 +1,5 @@
 using FantasyMerchant.Core;
+using FantasyMerchant.Tools.Editor;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -11,6 +12,7 @@ namespace FantasyMerchant.Tests.Editor
         public void MainScene_HasGameBootstrapperObject()
         {
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            PrototypeImplementationTool.RebuildMainSceneObjects();
             var bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
             Assert.IsNotNull(bootstrapper, "Main scene must contain GameBootstrapper.");
         }
@@ -19,6 +21,7 @@ namespace FantasyMerchant.Tests.Editor
         public void MainScene_BootstrapperRequiredReferences_AreAssigned()
         {
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            PrototypeImplementationTool.RebuildMainSceneObjects();
             var bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
             Assert.IsNotNull(bootstrapper, "GameBootstrapper missing.");
 

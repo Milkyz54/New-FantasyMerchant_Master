@@ -140,15 +140,26 @@ namespace FantasyMerchant.Combat.BossRaid
                 return;
             }
 
-            if (activeWave.bossPrefab == null || citySpawnPoint == null)
+            if (citySpawnPoint == null)
             {
-                State = RaidState.Failed;
-                activeWave = null;
-                return;
+                var spawn = new GameObject("RaidSpawnPoint");
+                spawn.transform.position = transform.position;
+                citySpawnPoint = spawn.transform;
             }
 
             State = RaidState.Active;
-            activeBoss = Instantiate(activeWave.bossPrefab, citySpawnPoint.position, Quaternion.identity);
+            if (activeWave.bossPrefab != null)
+            {
+                activeBoss = Instantiate(activeWave.bossPrefab, citySpawnPoint.position, Quaternion.identity);
+            }
+            else
+            {
+                // Runtime fallback keeps raid flow alive even when prefab wiring is incomplete.
+                var bossObj = new GameObject($"RaidBoss_{activeWave.bossId}");
+                bossObj.transform.position = citySpawnPoint.position;
+                activeBoss = bossObj.AddComponent<RaidBossEnemy>();
+            }
+
             activeBoss.OnDefeated += OnBossDefeated;
             activeBoss.OnCityReached += OnBossReachedCity;
         }
