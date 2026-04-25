@@ -10,16 +10,14 @@ The project now runs on the new modular structure under `Assets/Scripts`:
 - `Player` — movement, animator, stats
 - `Map` — zone management, triggers, dungeon gate
 - `Farm` — tile lifecycle, interaction, stamina CSV table
-- `Hero` — hero data and fatigue
-- `Hero` — hero data/fatigue, hero roster, hero grade exchange by boss heart, dungeon/city assignment
+- `Hero` — hero data/fatigue, roster management, dungeon/city assignment, swap cooldown, heart-based grade + specialization upgrades (`Berserker`, `Guardian`, `Trader`)
 - `Combat/BossHeart` — drop context, table loader, drop calculator, manager
 - `Combat/BossRaid` — warning/active raid lifecycle, raid boss, city defense
 - `Combat/Dungeon` — player attack, enemies, spawner, dungeon completion flow
 - `City` — unlock/repair/passive income systems
 - `Economy` — ledger, inventory, market, volatility, item sink
 - `Environment` — daily cycle, weather, and season systems
-- `UI` — UI manager, HUD/panels, raid alert
-- `UI` — UI manager, HUD/panels, raid alert, hero management panel (switch dungeon/city roles + heart exchange actions)
+- `UI` — UI manager, HUD/panels, raid alert, hero management panel (switch dungeon/city roles + heart exchange + specialization choice)
 - `Tools/Editor` — setup and validation tools for scene wiring
 
 ## Scenes and Build Settings
@@ -55,6 +53,7 @@ Core editor tests live in `Assets/Tests/Editor` (scene wiring, bootstrap safety,
 
 - `Combat/Dungeon` includes clear reward + return-to-main flow and should be validated in Play Mode.
 - `Environment` applies weather/season multipliers to farm growth and market sell price via `DailyCycleSystem`.
+- `Hero` specialization effects are wired: `Berserker` boosts combat but increases resource/stamina costs, `Guardian` is safer but lowers money gain, `Trader` boosts market profits but lowers combat power.
 
 ## Asset Store Compatibility
 

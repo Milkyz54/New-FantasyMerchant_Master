@@ -44,6 +44,21 @@ namespace FantasyMerchant.Hero
             return roster.RerollHeroGrade(heroId, heartId.GetHashCode());
         }
 
+        public bool ApplyHeartSpecialization(string heroId, string heartId, HeroSpecialization specialization)
+        {
+            if (roster == null || inventory == null || string.IsNullOrWhiteSpace(heartId) || !roster.ContainsHero(heroId))
+            {
+                return false;
+            }
+
+            if (!inventory.RemoveItem(heartId, 1))
+            {
+                return false;
+            }
+
+            return roster.SetHeroSpecialization(heroId, specialization);
+        }
+
         private static HeroGrade TargetGradeFromHeart(string heartId)
         {
             if (heartId.Contains("T3"))

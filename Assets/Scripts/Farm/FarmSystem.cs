@@ -12,11 +12,17 @@ namespace FantasyMerchant.Farm
         [SerializeField] private FatigueSystem fatigue;
         [SerializeField] private InventorySystem inventory;
         [SerializeField] private DailyCycleSystem dailyCycle;
+        [SerializeField] private HeroRosterSystem heroRoster;
         [SerializeField] private List<FarmTile> trackedTiles = new List<FarmTile>();
 
         public void Initialize()
         {
             staminaTable?.Initialize();
+            if (heroRoster == null)
+            {
+                heroRoster = FindAnyObjectByType<HeroRosterSystem>();
+            }
+
             if (dailyCycle != null)
             {
                 dailyCycle.OnDayAdvanced -= HandleDayAdvanced;
@@ -39,7 +45,7 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            float cost = staminaTable.GetCost("Plant");
+            float cost = ApplyHeroResourceCost(staminaTable.GetCost("Plant"));
             if (!fatigue.TrySpendStamina(cost))
             {
                 return false;
@@ -57,7 +63,7 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            float cost = staminaTable.GetCost("Water");
+            float cost = ApplyHeroResourceCost(staminaTable.GetCost("Water"));
             if (!fatigue.TrySpendStamina(cost))
             {
                 return false;
@@ -79,7 +85,7 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            float cost = staminaTable.GetCost("Harvest");
+            float cost = ApplyHeroResourceCost(staminaTable.GetCost("Harvest"));
             if (!fatigue.TrySpendStamina(cost))
             {
                 return false;
@@ -106,6 +112,12 @@ namespace FantasyMerchant.Farm
             {
                 trackedTiles.Add(tile);
             }
+        }
+
+        private float ApplyHeroResourceCost(float baseCost)
+        {
+            float multiplier = heroRoster != null ? heroRoster.GetActiveHeroResourceCostMultiplier() : 1f;
+            return baseCost * multiplier;
         }
     }
 }

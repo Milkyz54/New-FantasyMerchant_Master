@@ -8,8 +8,10 @@ namespace FantasyMerchant.Hero
     public class HeroRosterSystem : MonoBehaviour
     {
         [SerializeField] private List<HeroData> starterHeroes = new List<HeroData>();
+        [SerializeField] private float switchCooldownSeconds = 600f;
         private readonly List<HeroInstanceState> heroes = new List<HeroInstanceState>();
         private string activeDungeonHeroId;
+        private float nextAllowedSwitchTime;
 
         public event Action<string> OnDungeonHeroChanged;
         public IReadOnlyList<HeroInstanceState> Heroes => heroes;
@@ -54,9 +56,25 @@ namespace FantasyMerchant.Hero
                 return false;
             }
 
+            if (activeDungeonHeroId == hero.heroId)
+            {
+                return true;
+            }
+
+            if (Time.unscaledTime < nextAllowedSwitchTime)
+            {
+                return false;
+            }
+
             activeDungeonHeroId = hero.heroId;
+            nextAllowedSwitchTime = Time.unscaledTime + Mathf.Max(0f, switchCooldownSeconds);
             OnDungeonHeroChanged?.Invoke(activeDungeonHeroId);
             return true;
+        }
+
+        public float GetRemainingSwitchCooldownSeconds()
+        {
+            return Mathf.Max(0f, nextAllowedSwitchTime - Time.unscaledTime);
         }
 
         public bool AssignHeroToCityDefense(string heroId, bool assigned)
@@ -111,6 +129,36 @@ namespace FantasyMerchant.Hero
                 _ => HeroGrade.S
             };
             return true;
+        }
+
+        public bool SetHeroSpecialization(string heroId, HeroSpecialization specialization)
+        {
+            HeroInstanceState hero = FindHero(heroId);
+            if (hero == null)
+            {
+                return false;
+            }
+
+            hero.specialization = specialization;
+            return true;
+        }
+
+        public float GetActiveHeroCombatMultiplier()
+        {
+            HeroInstanceState hero = FindHero(activeDungeonHeroId);
+            return hero != null ? hero.GetCombatMultiplier() : 1f;
+        }
+
+        public float GetActiveHeroResourceCostMultiplier()
+        {
+            HeroInstanceState hero = FindHero(activeDungeonHeroId);
+            return hero != null ? hero.GetResourceCostMultiplier() : 1f;
+        }
+
+        public float GetActiveHeroMarketProfitMultiplier()
+        {
+            HeroInstanceState hero = FindHero(activeDungeonHeroId);
+            return hero != null ? hero.GetMarketProfitMultiplier() : 1f;
         }
 
         private HeroInstanceState FindHero(string heroId)

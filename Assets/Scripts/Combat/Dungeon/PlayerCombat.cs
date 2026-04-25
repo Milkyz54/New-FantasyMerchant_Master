@@ -1,4 +1,5 @@
 using FantasyMerchant.Player;
+using FantasyMerchant.Hero;
 using UnityEngine;
 
 namespace FantasyMerchant.Combat.Dungeon
@@ -10,6 +11,7 @@ namespace FantasyMerchant.Combat.Dungeon
         [SerializeField] private float attackCooldown = 0.4f;
         [SerializeField] private LayerMask enemyLayer;
         [SerializeField] private PlayerController controller;
+        [SerializeField] private HeroRosterSystem heroRoster;
 
         private float cooldownTimer;
 
@@ -32,11 +34,13 @@ namespace FantasyMerchant.Combat.Dungeon
             cooldownTimer = attackCooldown;
             Vector2 origin = (Vector2)transform.position + controller.FacingDir * 0.5f;
             Collider2D[] hits = Physics2D.OverlapCircleAll(origin, attackRange, enemyLayer);
+            float heroMultiplier = heroRoster != null ? heroRoster.GetActiveHeroCombatMultiplier() : 1f;
+            float finalDamage = attackDamage * heroMultiplier;
             foreach (Collider2D hit in hits)
             {
                 if (hit.TryGetComponent(out IHittable target))
                 {
-                    target.TakeDamage(attackDamage);
+                    target.TakeDamage(finalDamage);
                 }
             }
         }

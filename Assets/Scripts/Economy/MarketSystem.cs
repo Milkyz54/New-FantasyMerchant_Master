@@ -1,5 +1,6 @@
 using UnityEngine;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Hero;
 
 namespace FantasyMerchant.Economy
 {
@@ -7,6 +8,7 @@ namespace FantasyMerchant.Economy
     {
         [SerializeField] private PriceVolatilitySystem priceVolatility;
         [SerializeField] private DailyCycleSystem dailyCycle;
+        [SerializeField] private HeroRosterSystem heroRoster;
         private ILedgerSystem ledger;
         private IInventorySystem inventory;
 
@@ -14,6 +16,10 @@ namespace FantasyMerchant.Economy
         {
             ledger = ledgerSystem;
             inventory = inventorySystem;
+            if (heroRoster == null)
+            {
+                heroRoster = FindAnyObjectByType<HeroRosterSystem>();
+            }
         }
 
         public bool SellItem(string itemId, int amount, int unitPrice)
@@ -30,7 +36,8 @@ namespace FantasyMerchant.Economy
 
             int volatilePrice = priceVolatility != null ? priceVolatility.Apply(itemId, unitPrice) : unitPrice;
             float envMultiplier = dailyCycle != null ? dailyCycle.GetMarketMultiplier() : 1f;
-            int finalUnitPrice = Mathf.Max(0, Mathf.RoundToInt(volatilePrice * envMultiplier));
+            float heroMultiplier = heroRoster != null ? heroRoster.GetActiveHeroMarketProfitMultiplier() : 1f;
+            int finalUnitPrice = Mathf.Max(0, Mathf.RoundToInt(volatilePrice * envMultiplier * heroMultiplier));
             ledger.RecordIncome("MarketSell", amount * finalUnitPrice);
             return true;
         }
