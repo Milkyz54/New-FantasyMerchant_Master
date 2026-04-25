@@ -93,9 +93,10 @@ namespace FantasyMerchant.Farm
 
         private void HandleDayAdvanced(int _)
         {
+            float growthMultiplier = dailyCycle != null ? dailyCycle.GetGrowthMultiplier() : 1f;
             for (int i = 0; i < trackedTiles.Count; i++)
             {
-                trackedTiles[i]?.AdvanceDay();
+                trackedTiles[i]?.AdvanceDay(growthMultiplier);
             }
         }
 

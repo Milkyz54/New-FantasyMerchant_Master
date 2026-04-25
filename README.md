@@ -16,7 +16,7 @@ The project now runs on the new modular structure under `Assets/Scripts`:
 - `Combat/Dungeon` — player attack, enemies, spawner, dungeon completion flow
 - `City` — unlock/repair/passive income systems
 - `Economy` — ledger, inventory, market, volatility, item sink
-- `Environment` — daily cycle
+- `Environment` — daily cycle, weather, and season systems
 - `UI` — UI manager, HUD/panels, raid alert
 - `Tools/Editor` — setup and validation tools for scene wiring
 
@@ -48,6 +48,11 @@ Use these menus in Unity:
 - `FantasyMerchant/Build/Validate Build Gate`
 
 Core editor tests live in `Assets/Tests/Editor` (scene wiring, bootstrap safety, farm/raid/heart/economy checks).
+
+## Current Scope Notes
+
+- `Combat/Dungeon` includes clear reward + return-to-main flow and should be validated in Play Mode.
+- `Environment` applies weather/season multipliers to farm growth and market sell price via `DailyCycleSystem`.
 
 ## Asset Store Compatibility
 

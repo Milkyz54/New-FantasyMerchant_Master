@@ -17,6 +17,7 @@ namespace FantasyMerchant.Farm
         public CropData Crop { get; private set; }
         public int DaysGrown { get; private set; }
         public bool IsWateredToday { get; private set; }
+        private float growthProgress;
 
         public bool IsReady => State == FarmTileState.Ready;
 
@@ -24,6 +25,7 @@ namespace FantasyMerchant.Farm
         {
             Crop = crop;
             DaysGrown = 0;
+            growthProgress = 0f;
             IsWateredToday = false;
             State = FarmTileState.Planted;
         }
@@ -40,7 +42,7 @@ namespace FantasyMerchant.Farm
             return true;
         }
 
-        public void AdvanceDay()
+        public void AdvanceDay(float growthMultiplier = 1f)
         {
             if (Crop == null)
             {
@@ -49,7 +51,8 @@ namespace FantasyMerchant.Farm
 
             if (IsWateredToday)
             {
-                DaysGrown++;
+                growthProgress += Mathf.Max(0f, growthMultiplier);
+                DaysGrown = Mathf.FloorToInt(growthProgress);
             }
 
             IsWateredToday = false;
@@ -66,6 +69,7 @@ namespace FantasyMerchant.Farm
             int result = Crop.YieldCount;
             Crop = null;
             DaysGrown = 0;
+            growthProgress = 0f;
             IsWateredToday = false;
             State = FarmTileState.Empty;
             return result;

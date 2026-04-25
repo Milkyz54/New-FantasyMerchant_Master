@@ -38,6 +38,8 @@ namespace FantasyMerchant.Tools.Editor
                 "inventory",
                 "time",
                 "dailyCycle",
+                "seasonSystem",
+                "weatherSystem",
                 "zoneManager",
                 "tilemapLoader",
                 "farmSystem",

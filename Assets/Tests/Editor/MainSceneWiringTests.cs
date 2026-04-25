@@ -33,6 +33,8 @@ namespace FantasyMerchant.Tests.Editor
                 "inventory",
                 "time",
                 "dailyCycle",
+                "seasonSystem",
+                "weatherSystem",
                 "zoneManager",
                 "tilemapLoader",
                 "farmSystem",

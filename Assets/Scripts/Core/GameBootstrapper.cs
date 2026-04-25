@@ -18,6 +18,8 @@ namespace FantasyMerchant.Core
         [SerializeField] private InventorySystem inventory;
         [SerializeField] private TimeSystem time;
         [SerializeField] private DailyCycleSystem dailyCycle;
+        [SerializeField] private SeasonSystem seasonSystem;
+        [SerializeField] private WeatherSystem weatherSystem;
         [SerializeField] private MapZoneManager zoneManager;
         [SerializeField] private TilemapLoader tilemapLoader;
         [SerializeField] private FarmSystem farmSystem;
@@ -41,6 +43,8 @@ namespace FantasyMerchant.Core
             inventory?.Initialize();
             time?.Initialize();
             dailyCycle?.Initialize();
+            seasonSystem?.Initialize(currentDay: 1);
+            weatherSystem?.Initialize(currentDay: 1);
             zoneManager?.Initialize();
             tilemapLoader?.Initialize();
             farmSystem?.Initialize();
@@ -63,6 +67,8 @@ namespace FantasyMerchant.Core
             inventory = EnsureComponent(inventory, nameof(InventorySystem));
             time = EnsureComponent(time, nameof(TimeSystem));
             dailyCycle = EnsureComponent(dailyCycle, nameof(DailyCycleSystem));
+            seasonSystem = EnsureComponent(seasonSystem, nameof(SeasonSystem));
+            weatherSystem = EnsureComponent(weatherSystem, nameof(WeatherSystem));
             zoneManager = EnsureComponent(zoneManager, nameof(MapZoneManager));
             tilemapLoader = EnsureComponent(tilemapLoader, nameof(TilemapLoader));
             farmSystem = EnsureComponent(farmSystem, nameof(FarmSystem));

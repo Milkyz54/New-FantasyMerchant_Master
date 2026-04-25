@@ -175,6 +175,8 @@ namespace FantasyMerchant.Tools.Editor
             InventorySystem inventory = EnsureChildComponent<InventorySystem>(root, "InventorySystem");
             TimeSystem time = EnsureChildComponent<TimeSystem>(root, "TimeSystem");
             DailyCycleSystem daily = EnsureChildComponent<DailyCycleSystem>(root, "DailyCycleSystem");
+            SeasonSystem season = EnsureChildComponent<SeasonSystem>(root, "SeasonSystem");
+            WeatherSystem weather = EnsureChildComponent<WeatherSystem>(root, "WeatherSystem");
             MapZoneManager zones = EnsureChildComponent<MapZoneManager>(root, "MapZoneManager");
             TilemapLoader tilemap = EnsureChildComponent<TilemapLoader>(root, "TilemapLoader");
             FarmSystem farm = EnsureChildComponent<FarmSystem>(root, "FarmSystem");
@@ -193,7 +195,7 @@ namespace FantasyMerchant.Tools.Editor
             CityDefenseSystem cityDefense = EnsureChildComponent<CityDefenseSystem>(root, "CityDefenseSystem");
 
             AssignBootstrapReferences(
-                bootstrapper, csv, ledger, inventory, time, daily, zones, tilemap, farm, fatigue,
+                bootstrapper, csv, ledger, inventory, time, daily, season, weather, zones, tilemap, farm, fatigue,
                 bossHeart, bossRaid, dungeon, city, passiveIncome, market, priceVol, sink, save);
 
             AssignBossRaidReferences(bossRaid, time, cityDefense, raidAlert);
@@ -209,6 +211,8 @@ namespace FantasyMerchant.Tools.Editor
             InventorySystem inventory,
             TimeSystem time,
             DailyCycleSystem daily,
+            SeasonSystem season,
+            WeatherSystem weather,
             MapZoneManager zones,
             TilemapLoader tilemap,
             FarmSystem farm,
@@ -229,6 +233,8 @@ namespace FantasyMerchant.Tools.Editor
             so.FindProperty("inventory").objectReferenceValue = inventory;
             so.FindProperty("time").objectReferenceValue = time;
             so.FindProperty("dailyCycle").objectReferenceValue = daily;
+            so.FindProperty("seasonSystem").objectReferenceValue = season;
+            so.FindProperty("weatherSystem").objectReferenceValue = weather;
             so.FindProperty("zoneManager").objectReferenceValue = zones;
             so.FindProperty("tilemapLoader").objectReferenceValue = tilemap;
             so.FindProperty("farmSystem").objectReferenceValue = farm;
