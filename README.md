@@ -21,6 +21,7 @@ Recent updates:
 Quickstart docs:
 - [Unity Quickstart (Illustrated)](Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md)
 - [5-Minute Play Mode Smoke Script](Doc/Dev/Unity_PlayMode_Smoke_5min.md)
+- [Contributing Guide](CONTRIBUTING.md)
 
 ## Current Runtime Architecture
 
@@ -79,6 +80,7 @@ Legacy names from earlier prototype docs are mapped to current runtime systems:
 - Bankruptcy checks are handled through `LedgerSystem` expense gating + economy systems, not a standalone `BankruptcyManager` class.
 
 AI/Cursor automation rules have been moved to [AGENTS.md](AGENTS.md).
+Team contribution workflow is documented in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Editor/Test Gate
 
