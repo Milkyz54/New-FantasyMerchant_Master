@@ -2,6 +2,26 @@
 
 Unity 2D project aligned to the **FantasyMerchant_CursorPlan_v1** architecture.
 
+Last updated: `2026-04-26`
+
+Recent updates:
+- Added CSV-driven dungeon loot drops via `DungeonItemDropTable.csv`.
+- Added global in-scene status history with `Clear Status` control.
+- Expanded release smoke checks for finance delinquency and repair loops.
+
+## Getting Started (How to Run)
+
+1. Install/open Unity Editor version `6000.3.12f1`.
+2. Open project folder: `C:\FantasyMerchant`.
+3. Open `Assets/Scenes/Main.unity`.
+4. Run setup: `Tools/FantasyMerchant/Setup/Rebuild Main Scene Objects`.
+5. Run reference validation: `Tools/FantasyMerchant/Validate/Validate Main Bootstrap References`.
+6. Press Play.
+
+Quickstart docs:
+- [Unity Quickstart (Illustrated)](Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md)
+- [5-Minute Play Mode Smoke Script](Doc/Dev/Unity_PlayMode_Smoke_5min.md)
+
 ## Current Runtime Architecture
 
 The project now runs on the new modular structure under `Assets/Scripts`:
@@ -58,26 +78,7 @@ Legacy names from earlier prototype docs are mapped to current runtime systems:
 - `EconomicLedger` -> `LedgerSystem`
 - Bankruptcy checks are handled through `LedgerSystem` expense gating + economy systems, not a standalone `BankruptcyManager` class.
 
-## Do Not Modify (Backend Logic)
-
-For AI/Cursor automation safety, do not change core gameplay/accounting logic in these files unless explicitly requested by project owner:
-
-- `Assets/Scripts/Core/GameBootstrapper.cs`
-- `Assets/Scripts/Core/SaveSystem.cs`
-- `Assets/Scripts/Core/CsvDataLibrary.cs`
-- `Assets/Scripts/Economy/LedgerSystem.cs`
-- `Assets/Scripts/Economy/InventorySystem.cs`
-- `Assets/Scripts/Economy/MarketSystem.cs`
-- `Assets/Scripts/Hero/HeroRosterSystem.cs`
-- `Assets/Scripts/Hero/HeroGradeExchangeSystem.cs`
-- `Assets/Scripts/Economy/CityFinanceSystem.cs`
-
-Allowed changes without owner approval are limited to presentation/content wiring layers, for example:
-
-- UI layout/text/prefab hookups (`Assets/Scripts/UI/*`, scene UI objects)
-- Art/audio/VFX assets and import settings under `Assets/Art/*` and related content folders
-- New data rows/tuning in CSV files (without changing backend parsing contracts)
-- Editor utilities and documentation updates (`Assets/Scripts/Tools/Editor/*`, `Doc/*`)
+AI/Cursor automation rules have been moved to [AGENTS.md](AGENTS.md).
 
 ## Editor/Test Gate
 
@@ -89,28 +90,45 @@ Use these menus in Unity:
 - `FantasyMerchant/Build/Validate Build Gate`
 
 Core editor tests live in `Assets/Tests/Editor` (scene wiring, bootstrap safety, farm/raid/heart/economy checks).
-Manual runtime smoke flow: `Doc/Dev/Unity_PlayMode_Smoke_5min.md`.
-Illustrated Unity setup guide: `Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md`.
+Manual runtime smoke flow: [Unity Play Mode Smoke (5 min)](Doc/Dev/Unity_PlayMode_Smoke_5min.md).
+Illustrated setup guide: [Unity Quickstart For Mew](Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md).
+Pre-release checklist: [PreRelease Verification](Doc/Dev/PreRelease_Verification_2026-04-26.md).
+Release checklist: [Release Readiness Checklist](Doc/Dev/Release_Readiness_Checklist.md).
 
 ## Current Scope Notes
 
-- `Combat/Dungeon` includes clear reward + return-to-main flow and should be validated in Play Mode.
-- `Combat/Dungeon` now includes CSV-driven item drops per floor (`DungeonItemDropTable.csv`) that grant loot directly to `InventorySystem` on clear resolution.
-- `UIManager` now surfaces in-scene global status history (last 3 lines, including dungeon loot summaries) so players can see recent outcomes without debug logs.
-- A `Clear Status` button is wired by scene setup to let players reset status history instantly.
-- `Environment` applies weather/season multipliers to farm growth and market sell price via `DailyCycleSystem`.
-- `Hero` specialization effects are wired and CSV-driven via `HeroSpecialization.csv`: `Berserker` boosts combat but increases resource/stamina costs, `Guardian` is safer but lowers money gain, `Trader` boosts market profits but lowers combat power.
-- `City` building unlocks apply CSV-driven passive effects via `BuildingBuffs.csv`, including per-building tiers (e.g., `AMUSEMENT_PARK` boosts passive income, `WATCH_TOWER` improves defense multiplier).
-- City building flow supports unlock + tier upgrades with heart consumption (`Unlock` / `UpgradeBuildingTier`), and upgrade heart type/amount is CSV-driven via `BuildingUpgradeCosts.csv`.
-- City finance supports daily maintenance costs (`BuildingMaintenanceCosts.csv`), delinquency penalties for unpaid obligations, and loan plans with repayment/missed-payment penalties (`LoanPlans.csv`).
-- Loan gameplay can be triggered from the in-world NPC `LoanSharkApeNpc` (default key: `F`, default plan: `STARTER_LOAN`).
-- If debt remains overdue for more than 5 in-game days, Ape NPC sabotage can randomly damage one unlocked city building (and heroes may refuse dungeon/defense assignments until delinquency is reduced).
-- Damaged buildings can be repaired through `TryRepairDamagedBuilding` with CSV-driven gold/heart costs (`BuildingRepairCosts.csv`).
-- `BuildingInfoPanel` now supports pre-action previews for next-tier upgrade requirements and repair costs before confirming actions.
+### Combat
 
-## Asset Store Compatibility
+- `Combat/Dungeon` includes clear reward + return-to-main flow and now supports CSV-driven per-floor item drops (`DungeonItemDropTable.csv`) into `InventorySystem`.
+- `Combat/BossHeart` handles boss heart drop roll, pity tracking, and inventory grants.
+- `Combat/BossRaid` handles city defense lifecycle and raid warnings.
 
-The project is prepared for future asset imports without changing core gameplay code:
+### Hero
+
+- Hero specialization is CSV-driven via `HeroSpecialization.csv` (`Berserker`, `Guardian`, `Trader`).
+- Hero swap cooldown is enforced.
+- Severe delinquency can block hero dungeon/defense assignment until recovery.
+
+### City + Economy
+
+- City building unlock/upgrade/repair are CSV-driven (`BuildingBuffs.csv`, `BuildingUpgradeCosts.csv`, `BuildingRepairCosts.csv`).
+- City finance supports maintenance, loans, delinquency penalties, and sabotage trigger (`LoanPlans.csv`, `BuildingMaintenanceCosts.csv`).
+- Ape NPC loan interaction is enabled (`LoanSharkApeNpc`), including delinquency consequences and recovery loop.
+
+### Environment + Farm
+
+- `DailyCycleSystem` applies season/weather multipliers to farm growth and market pricing.
+- Farm stamina costs are CSV-driven and integrated with hero specialization multipliers.
+
+### UI + Tooling
+
+- `UIManager` shows global status history (last 3 lines) for outcomes like dungeon loot and supports a `Clear Status` action.
+- `BuildingInfoPanel` shows upgrade/repair previews before action.
+- `PrototypeImplementationTool` auto-creates critical UI wiring to reduce scene setup mistakes.
+
+## Asset Store Compatibility (In Progress)
+
+This pipeline is currently scaffolded and still being expanded:
 
 - Source packs: `Assets/Art/AssetStore/_Incoming`
 - Production-ready assets: `Assets/Art/Production/*`
