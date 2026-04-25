@@ -12,6 +12,7 @@ namespace FantasyMerchant.UI
 
         private string currentBuildingId;
         private string currentHeartId;
+        [SerializeField] private TextMeshProUGUI statusText;
 
         public void Show(string buildingId, string requiredHeartId)
         {
@@ -32,7 +33,29 @@ namespace FantasyMerchant.UI
 
         public void UnlockCurrent()
         {
-            citySystem?.Unlock(currentBuildingId, currentHeartId);
+            bool ok = citySystem != null && citySystem.Unlock(currentBuildingId, currentHeartId);
+            SetStatus(ok
+                ? $"Unlocked building: {currentBuildingId}"
+                : $"Failed unlock: {currentBuildingId}");
+        }
+
+        public void UpgradeCurrentTier()
+        {
+            bool ok = citySystem != null && citySystem.UpgradeBuildingTier(currentBuildingId, currentHeartId);
+            int tier = citySystem != null ? citySystem.GetBuildingTier(currentBuildingId) : 0;
+            SetStatus(ok
+                ? $"Upgraded {currentBuildingId} to tier {tier}"
+                : $"Failed tier upgrade: {currentBuildingId}");
+        }
+
+        private void SetStatus(string message)
+        {
+            if (statusText != null)
+            {
+                statusText.text = message;
+            }
+
+            Debug.Log($"[BuildingInfoPanel] {message}");
         }
     }
 }

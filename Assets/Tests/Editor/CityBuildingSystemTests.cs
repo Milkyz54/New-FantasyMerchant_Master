@@ -101,6 +101,76 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(invGo);
         }
 
+        [Test]
+        public void UpgradeBuildingTier_ConsumesHeart_AndIncreasesTier()
+        {
+            var cityGo = new GameObject("city");
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T2", 2);
+            city.Initialize(ledger, inventory);
+            SetField(city, "buildingBonusCsv", new TextAsset(
+                "BuildingId,Tier,PassiveIncomeMultiplier,DefenseMultiplier\n" +
+                "AMUSEMENT_PARK,1,1.10,1.00\n" +
+                "AMUSEMENT_PARK,2,1.20,1.00\n"));
+            city.Initialize(ledger, inventory);
+
+            Assert.IsTrue(city.Unlock("AMUSEMENT_PARK", "HEART_T2"));
+            int beforeTier = city.GetBuildingTier("AMUSEMENT_PARK");
+            bool upgraded = city.UpgradeBuildingTier("AMUSEMENT_PARK", "HEART_T2");
+            int afterTier = city.GetBuildingTier("AMUSEMENT_PARK");
+
+            Assert.AreEqual(1, beforeTier);
+            Assert.IsTrue(upgraded);
+            Assert.AreEqual(2, afterTier);
+            Assert.AreEqual(0, inventory.GetCount("HEART_T2"));
+
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+        }
+
+        [Test]
+        public void UpgradeBuildingTier_FailsAtMaxTier_WithoutConsumingHeart()
+        {
+            var cityGo = new GameObject("city");
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T1", 2);
+            city.Initialize(ledger, inventory);
+            SetField(city, "buildingBonusCsv", new TextAsset(
+                "BuildingId,Tier,PassiveIncomeMultiplier,DefenseMultiplier\n" +
+                "WATCH_TOWER,1,1.00,1.10\n" +
+                "WATCH_TOWER,2,1.00,1.20\n"));
+            city.Initialize(ledger, inventory);
+
+            Assert.IsTrue(city.Unlock("WATCH_TOWER", "HEART_T1"));
+            Assert.IsTrue(city.UpgradeBuildingTier("WATCH_TOWER", "HEART_T1"));
+            int beforeHeart = inventory.GetCount("HEART_T1");
+            bool upgradedAgain = city.UpgradeBuildingTier("WATCH_TOWER", "HEART_T1");
+
+            Assert.IsFalse(upgradedAgain);
+            Assert.AreEqual(beforeHeart, inventory.GetCount("HEART_T1"));
+
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+        }
+
         private static void SetField(Object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);

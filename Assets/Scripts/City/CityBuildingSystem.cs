@@ -111,6 +111,42 @@ namespace FantasyMerchant.City
             return true;
         }
 
+        public bool UpgradeBuildingTier(string buildingId, string requiredHeartId, int sinkValue = 0)
+        {
+            if (inventory == null)
+            {
+                inventory = FindAnyObjectByType<InventorySystem>();
+            }
+
+            if (string.IsNullOrWhiteSpace(buildingId) ||
+                string.IsNullOrWhiteSpace(requiredHeartId) ||
+                inventory == null ||
+                !unlockedBuildingIds.Contains(buildingId))
+            {
+                return false;
+            }
+
+            int currentTier = GetBuildingTier(buildingId);
+            int maxTier = GetMaxTier(buildingId);
+            if (currentTier <= 0 || currentTier >= maxTier)
+            {
+                return false;
+            }
+
+            if (!inventory.RemoveItem(requiredHeartId, 1))
+            {
+                return false;
+            }
+
+            buildingTiers[buildingId] = currentTier + 1;
+            if (sinkValue > 0)
+            {
+                ledger?.RecordIncome("BuildingTierSink", sinkValue);
+            }
+
+            return true;
+        }
+
         public int GetBuildingTier(string buildingId)
         {
             if (string.IsNullOrWhiteSpace(buildingId))
@@ -119,6 +155,26 @@ namespace FantasyMerchant.City
             }
 
             return buildingTiers.TryGetValue(buildingId, out int tier) ? tier : 0;
+        }
+
+        public int GetMaxTier(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId))
+            {
+                return 0;
+            }
+
+            int max = 0;
+            for (int i = 0; i < buildingBonuses.Count; i++)
+            {
+                BuildingBonusConfig config = buildingBonuses[i];
+                if (config != null && config.buildingId == buildingId)
+                {
+                    max = Mathf.Max(max, config.tier);
+                }
+            }
+
+            return Mathf.Max(1, max);
         }
 
         private float GetCombinedMultiplier(System.Func<BuildingBonusConfig, float> selector)
