@@ -65,6 +65,13 @@ For AI/Cursor automation safety, do not change core gameplay/accounting logic in
 - `Assets/Scripts/Hero/HeroRosterSystem.cs`
 - `Assets/Scripts/Hero/HeroGradeExchangeSystem.cs`
 
+Allowed changes without owner approval are limited to presentation/content wiring layers, for example:
+
+- UI layout/text/prefab hookups (`Assets/Scripts/UI/*`, scene UI objects)
+- Art/audio/VFX assets and import settings under `Assets/Art/*` and related content folders
+- New data rows/tuning in CSV files (without changing backend parsing contracts)
+- Editor utilities and documentation updates (`Assets/Scripts/Tools/Editor/*`, `Doc/*`)
+
 ## Editor/Test Gate
 
 Use these menus in Unity:
