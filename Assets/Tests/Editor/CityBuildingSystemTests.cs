@@ -1,6 +1,7 @@
 using FantasyMerchant.City;
 using FantasyMerchant.Economy;
 using NUnit.Framework;
+using System.Reflection;
 using UnityEngine;
 
 namespace FantasyMerchant.Tests.Editor
@@ -60,6 +61,45 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(cityGo);
             Object.DestroyImmediate(ledgerGo);
             Object.DestroyImmediate(invGo);
+        }
+
+        [Test]
+        public void BuildingBuffsCsv_WatchTower_ImprovesDefenseMultiplier()
+        {
+            var cityGo = new GameObject("city");
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T2", 1);
+            city.Initialize(ledger, inventory);
+
+            SetField(city, "buildingBonusCsv", new TextAsset(
+                "BuildingId,PassiveIncomeMultiplier,DefenseMultiplier\n" +
+                "WATCH_TOWER,1.00,1.30\n"));
+            city.Initialize(ledger, inventory);
+
+            float before = city.GetDefenseMultiplier();
+            bool ok = city.Unlock("WATCH_TOWER", "HEART_T2");
+            float after = city.GetDefenseMultiplier();
+
+            Assert.IsTrue(ok);
+            Assert.Greater(after, before);
+
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+        }
+
+        private static void SetField(Object target, string fieldName, object value)
+        {
+            FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+            field.SetValue(target, value);
         }
     }
 }
