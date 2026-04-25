@@ -80,16 +80,21 @@ namespace FantasyMerchant.Tests.Editor
             city.Initialize(ledger, inventory);
 
             SetField(city, "buildingBonusCsv", new TextAsset(
-                "BuildingId,PassiveIncomeMultiplier,DefenseMultiplier\n" +
-                "WATCH_TOWER,1.00,1.30\n"));
+                "BuildingId,Tier,PassiveIncomeMultiplier,DefenseMultiplier\n" +
+                "WATCH_TOWER,1,1.00,1.10\n" +
+                "WATCH_TOWER,2,1.00,1.30\n"));
             city.Initialize(ledger, inventory);
 
             float before = city.GetDefenseMultiplier();
             bool ok = city.Unlock("WATCH_TOWER", "HEART_T2");
-            float after = city.GetDefenseMultiplier();
+            float tier1 = city.GetDefenseMultiplier();
+            bool tierUpdated = city.SetBuildingTier("WATCH_TOWER", 2);
+            float tier2 = city.GetDefenseMultiplier();
 
             Assert.IsTrue(ok);
-            Assert.Greater(after, before);
+            Assert.Greater(tier1, before);
+            Assert.IsTrue(tierUpdated);
+            Assert.Greater(tier2, tier1);
 
             Object.DestroyImmediate(cityGo);
             Object.DestroyImmediate(ledgerGo);

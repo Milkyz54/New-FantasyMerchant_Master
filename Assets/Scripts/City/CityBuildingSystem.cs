@@ -11,6 +11,7 @@ namespace FantasyMerchant.City
         private class BuildingBonusConfig
         {
             public string buildingId;
+            public int tier = 1;
             public float passiveIncomeMultiplier = 1f;
             public float defenseMultiplier = 1f;
         }
@@ -22,6 +23,7 @@ namespace FantasyMerchant.City
         private ILedgerSystem ledger;
         private IInventorySystem inventory;
         private readonly HashSet<string> unlockedBuildingIds = new HashSet<string>();
+        private readonly Dictionary<string, int> buildingTiers = new Dictionary<string, int>();
 
         public void Initialize(ILedgerSystem ledgerSystem, IInventorySystem inventorySystem)
         {
@@ -75,6 +77,11 @@ namespace FantasyMerchant.City
             }
 
             unlockedBuildingIds.Add(buildingId);
+            if (!buildingTiers.ContainsKey(buildingId))
+            {
+                buildingTiers[buildingId] = 1;
+            }
+
             if (sinkValue > 0)
             {
                 ledger?.RecordIncome("HeartSink", sinkValue);
@@ -93,9 +100,30 @@ namespace FantasyMerchant.City
             return GetCombinedMultiplier(config => config.defenseMultiplier);
         }
 
+        public bool SetBuildingTier(string buildingId, int tier)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId) || tier <= 0 || !unlockedBuildingIds.Contains(buildingId))
+            {
+                return false;
+            }
+
+            buildingTiers[buildingId] = tier;
+            return true;
+        }
+
+        public int GetBuildingTier(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId))
+            {
+                return 0;
+            }
+
+            return buildingTiers.TryGetValue(buildingId, out int tier) ? tier : 0;
+        }
+
         private float GetCombinedMultiplier(System.Func<BuildingBonusConfig, float> selector)
         {
-            float value = 1f;
+            Dictionary<string, float> bestByBuilding = new Dictionary<string, float>();
             for (int i = 0; i < buildingBonuses.Count; i++)
             {
                 BuildingBonusConfig config = buildingBonuses[i];
@@ -104,7 +132,27 @@ namespace FantasyMerchant.City
                     continue;
                 }
 
-                value *= Mathf.Max(0.1f, selector(config));
+                int unlockedTier = buildingTiers.TryGetValue(config.buildingId, out int tier) ? Mathf.Max(1, tier) : 1;
+                if (config.tier > unlockedTier)
+                {
+                    continue;
+                }
+
+                float candidate = Mathf.Max(0.1f, selector(config));
+                if (bestByBuilding.TryGetValue(config.buildingId, out float existing))
+                {
+                    bestByBuilding[config.buildingId] = Mathf.Max(existing, candidate);
+                }
+                else
+                {
+                    bestByBuilding.Add(config.buildingId, candidate);
+                }
+            }
+
+            float value = 1f;
+            foreach (KeyValuePair<string, float> entry in bestByBuilding)
+            {
+                value *= entry.Value;
             }
 
             return Mathf.Max(0.1f, value);
@@ -141,12 +189,26 @@ namespace FantasyMerchant.City
                     continue;
                 }
 
-                if (!float.TryParse(cols[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float passive))
+                int tier = 1;
+                int passiveIndex = 1;
+                int defenseIndex = 2;
+                if (cols.Length >= 4)
+                {
+                    if (int.TryParse(cols[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedTier))
+                    {
+                        tier = Mathf.Max(1, parsedTier);
+                    }
+
+                    passiveIndex = 2;
+                    defenseIndex = 3;
+                }
+
+                if (!float.TryParse(cols[passiveIndex].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float passive))
                 {
                     passive = 1f;
                 }
 
-                if (!float.TryParse(cols[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float defense))
+                if (!float.TryParse(cols[defenseIndex].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float defense))
                 {
                     defense = 1f;
                 }
@@ -154,6 +216,7 @@ namespace FantasyMerchant.City
                 loaded.Add(new BuildingBonusConfig
                 {
                     buildingId = id,
+                    tier = tier,
                     passiveIncomeMultiplier = Mathf.Max(0.1f, passive),
                     defenseMultiplier = Mathf.Max(0.1f, defense)
                 });
@@ -178,12 +241,14 @@ namespace FantasyMerchant.City
                 new BuildingBonusConfig
                 {
                     buildingId = "AMUSEMENT_PARK",
+                    tier = 1,
                     passiveIncomeMultiplier = 1.2f,
                     defenseMultiplier = 1f
                 },
                 new BuildingBonusConfig
                 {
                     buildingId = "WATCH_TOWER",
+                    tier = 1,
                     passiveIncomeMultiplier = 1f,
                     defenseMultiplier = 1.15f
                 }
