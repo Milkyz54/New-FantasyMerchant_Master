@@ -54,7 +54,22 @@ Purpose: quick confidence pass before handoff/build upload.
    - Building repair resolves without null-reference exceptions.
    - Repair preview returns to `no damage`.
 
-## Step 5 - Core Loop Sanity (60s)
+## Step 5 - City Finance Delinquency Loop (60s)
+
+1. Ensure player has an active loan (via `LoanSharkApeNpc` or debug setup).
+2. Advance in-game day until at least one missed payment/maintenance event is recorded.
+3. Expected:
+   - Delinquency increases (visible in related UI/debug output).
+   - Passive income is reduced by delinquency penalty multiplier.
+4. Keep delinquency above threshold (`> 5` days) and advance one more day.
+5. Expected:
+   - One unlocked building is sabotaged (damaged state applied).
+   - Hero assignment to dungeon/city defense is blocked while severe delinquency remains.
+6. Repair sabotaged building using building repair flow.
+7. Expected:
+   - Repair action succeeds when costs are available and no runtime exceptions appear.
+
+## Step 6 - Core Loop Sanity (60s)
 
 1. Run a short dungeon encounter.
 2. Clear encounter and return to Main flow.
@@ -62,7 +77,7 @@ Purpose: quick confidence pass before handoff/build upload.
    - Return to `Main` works.
    - Reward/ledger updates without errors.
 
-## Step 6 - Exit Criteria (30s)
+## Step 7 - Exit Criteria (30s)
 
 Release candidate is smoke-pass ready when all conditions hold:
 
@@ -71,6 +86,7 @@ Release candidate is smoke-pass ready when all conditions hold:
 - Specialization actions execute without broken wiring.
 - Cooldown behavior is visible and enforced.
 - Building panel preview/wiring is present and updates before/after repair actions.
+- City finance delinquency penalties, sabotage trigger, and hero labor strike gate are observable and recoverable.
 - Main <-> Dungeon loop remains intact.
 
 ## If Any Step Fails

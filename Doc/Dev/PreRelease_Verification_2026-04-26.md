@@ -11,9 +11,11 @@
 - No duplicate class names in `Assets`.
 - No leftover `DropCalculator` class file.
 - No `TODO/FIXME/HACK/XXX` markers in runtime scripts.
+- No duplicate `class` declarations detected across runtime/editor C# sources.
 - Wiring consistency verified for:
   - `heroSpecializationBalance` across bootstrap, validator, and scene wiring tests.
   - Hero specialization default button methods across UI panel and setup tool.
+  - `BuildingInfoPanel` preview references (`upgradePreviewText`, `repairPreviewText`) via setup tool + scene wiring tests.
 
 ## Runtime Hardening Confirmed
 
@@ -23,11 +25,14 @@
 - Exchange system auto-resolves roster/inventory dependencies.
 - Invalid specialization (`None`) does not consume hearts.
 - Roster cooldown state resets on re-initialize.
+- Building repair now supports CSV-driven costs with safe refund path if mixed-cost payment fails.
+- Building upgrade/repair preview queries are exposed via non-mutating APIs before action commit.
 
 ## Editor/Test Coverage Confirmed
 
 - `Assets/Tests/Editor/MainSceneWiringTests.cs`
 - `Assets/Tests/Editor/HeroSystemsTests.cs`
+- `Assets/Tests/Editor/CityBuildingSystemTests.cs`
 - `Assets/Scripts/Tools/Editor/BootstrapReferenceValidator.cs`
 
 ## Manual In-Editor Smoke Test (Recommended Before External Build)
@@ -39,7 +44,9 @@
    - Verify valid `HERO_*` + `HEART_T*` enable buttons.
    - Verify applying specialization updates status text.
 4. Verify hero swap cooldown counts down and blocks immediate re-swap.
-5. Verify dungeon clear returns to Main and reward/gold flow still works.
+5. Verify building panel preview and repair flow updates before/after damage.
+6. Verify delinquency loop (loan/maintenance -> penalties -> sabotage -> repair) resolves cleanly.
+7. Verify dungeon clear returns to Main and reward/gold flow still works.
 
 ## Release Readiness Status
 
