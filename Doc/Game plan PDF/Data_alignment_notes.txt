@@ -1,25 +1,82 @@
-Fantasy Merchant — ข้อตกลงระหว่างแผน (PDF) กับข้อมูล (CSV)
-อัปเดต: ใช้ร่วมกับคอลัมน์ Scope ใน Doc/Data และ Doc/NormalizedData
+Fantasy Merchant — Concept Scope Alignment (Full Plan + MVP Plan)
+อัปเดตล่าสุด: สอดคล้องกับโค้ดและเอกสารในโปรเจกต์ ณ ปัจจุบัน
 
-1) Plan B vs Plan A (อ้าง Concept Game.pdf หน้า Plan B vs Plan A + Roadmap 19 เดือน)
-   - Plan B: ฮีโร่อาชีพหลักนักดาบ (Warrior), บอสไทม์การ์ด 3 ตัวแรก, ชั้นดันเจี้ยนหลักจนถึงช่วงกลาง, คราฟ/ของสำเร็จรูประดับเริ่มต้น
-   - Plan A: อาชีพเพิ่ม, บอส/ดันเจี้ยนเลทเกม, ของ Epic/ระบบเมืองเชิงลึกเพิ่มเติม
+วัตถุประสงค์ไฟล์นี้:
+- ใช้เป็นจุดอ้างอิงเดียวสำหรับการแยกสโคป Full Plan กับ MVP Plan
+- ใช้ร่วมกับ CSV ใน `Assets/Resources/Data` และเอกสารใน `Doc/Dev`
 
-2) แก้ความขัดแย้งภายใน PDF
-   - "พืช 2 ชนิด" (MVP LOCK) = ขั้นต่ายสำหรับพิสูจน์ระบบปลูกเท่านั้น
-   - "พืช 10 ชนิด" / แถวพืชใน CSV (AG001–AG010) = ขอบเขต Plan B ฝั่งคอนเทนต์
-   - ตาราง FORBIDDEN LIST ที่ห้าม "เมือง / เศรษฐกิจจริง" ขัดกับแกนของเกม — ถือเป็นตารางเทมเพลตผิดบริบท ไม่ใช้ยึดเป็นข้อจำกัดดีไซน์
+==================================================
+MVP PLAN (ส่งมอบได้เร็ว, playable loop ชัดเจน)
+==================================================
+1) Core Runtime
+   - Scene หลัก: `Main.unity` และ `Dungeon.unity`
+   - Bootstrap: `GameBootstrapper` + runtime-safe reference fallback
+   - ระบบพื้นฐาน: Save, Time, Daily Cycle
 
-3) แหล่งข้อมูลหลัก
-   - คอลัมน์ Scope = PlanB | PlanA ใน CSV (Doc/Data และ Doc/NormalizedData) เป็นตัวกรองเนื้อหาที่ส่งมอบก่อน / หลัง
-   - catalog.csv (HeaderColumnCount) อัปเดตให้ตรงจำนวนคอลัมน์หลังเพิ่ม Scope
+2) Economy + Farm Loop
+   - Inventory + Ledger + Market ขายของได้จริง
+   - Farm ปลูก/รดน้ำ/เก็บเกี่ยวได้
+   - Stamina cost อ่านจาก CSV (`StaminaCost.csv`)
+   - Price volatility + DailyCycle multiplier ใช้งานในตลาด
 
-4) แผนที่โค้ด C# (มิ้วแก้โค้ดดูที่นี่)
-   - Doc/Dev/CSharp_File_Map.txt — รายชื่อไฟล์ว่าแต่ละไฟล์ทำอะไร
-   - Doc/Dev/PlanB_vs_PlanA_advice.txt — คำแนะนำสโคป
+3) Hero Loop (MVP อัปเดตล่าสุด)
+   - สลับฮีโร่ลงดัน/assign เมืองได้
+   - มีค่า Cost การสลับแบบ cooldown 10 นาที
+   - ใช้ Boss Heart เพื่อ:
+     - อัปเกรด grade
+     - reroll grade
+     - เลือก specialization 1 สาย: Berserker / Guardian / Trader
+   - specialization มีผลจริงกับระบบ:
+     - Combat damage
+     - Resource/Stamina cost
+     - Market profit
+   - ค่า specialization อ่านจาก CSV (`HeroSpecialization.csv`) ไม่ hardcode
 
-5) ความสอดคล้องระหว่างตาราง
-   - Boss Event Table ใช้ชื่อบอสและ Reward Gold ให้ตรงกับ Drop Item.csv แถว BS001–BS003
-   - Resource Table: Crystal = PlanA (ดันเจี้ยนเลท); Gold/Wood/Food = PlanB
-   - Raw Materials: AG002 (ผลไม้เวทมนตร์ Rare) = PlanA ส่วนที่เหลือในแคตตาล็อก = PlanB
-   - พืชในแคตตาล็อก AG001–AG010 = 10 ชนิด (ตาม Roadmap Plan B); Unity: เมนู Tools → Fantasy Merchant → Import → Core CSV Data (Plan B scope) จะ import เฉพาะแถวที่ Scope มีคำว่า PlanB
+4) Combat + Boss Event
+   - Dungeon combat + clear reward + return Main flow
+   - Boss raid lifecycle พื้นฐาน (warning/active/clear/fail)
+   - Boss heart drop table + pity logic (ตามระบบที่มี)
+
+5) UI + Tooling + Tests
+   - Hero management panel รองรับการสลับ/assign/heart exchange/specialization
+   - แสดง cooldown สลับฮีโร่แบบ realtime
+   - Editor tools สำหรับ setup/rebuild/validate scene wiring
+   - Editor tests ครอบคลุม wiring + hero systems + economy/farm/boss ส่วนหลัก
+
+==================================================
+FULL PLAN (ขยายจาก MVP ไป production scope)
+==================================================
+1) Content Expansion
+   - เพิ่มจำนวนฮีโร่, สายอาชีพ, enemy archetype, boss tiers
+   - เพิ่มดันเจี้ยนเลทเกมและความหลากหลายของ wave/mechanics
+   - เพิ่มพืช/วัตถุดิบ/สูตรคราฟ/อัปเกรดหลายระดับ
+
+2) Systems Depth
+   - City management เชิงลึก (building synergies, defense strategy, sinks ขั้นสูง)
+   - Economy balancing ระดับเมตา (event-driven economy, regional modifiers)
+   - Hero progression เชิงลึก (talent trees, multi-path progression, long-term sinks)
+
+3) Data Pipeline & Live Ops Readiness
+   - ขยายชุด CSV และ validator ครบทุกตาราง content
+   - เพิ่ม tooling สำหรับ import/normalize/check consistency อัตโนมัติ
+   - เตรียม structure สำหรับ seasonal events / live balancing
+
+4) UX/Presentation + Asset Store Integration
+   - อัปเกรด UI/UX และ HUD ให้ครบ flow production
+   - ผูก art/audio/VFX จาก Asset Store ผ่าน pipeline ที่กำหนด
+   - เพิ่ม polish, onboarding, QoL และ performance budget
+
+==================================================
+Scope Rules (ใช้ตัดสินใจก่อนเพิ่มงานใหม่)
+==================================================
+- ถ้างานทำให้เกมเล่นลูปหลักได้จริงและทดสอบได้ทันที => จัดเป็น MVP
+- ถ้างานเป็นการขยายคอนเทนต์เชิงปริมาณ/เชิงลึก หรือ polish production => จัดเป็น Full Plan
+- ทุกค่า balance ใหม่ควรลง CSV ก่อน แล้วจึงผูกเข้าระบบ
+
+==================================================
+Reference
+==================================================
+- Code map: `Doc/Dev/CSharp_File_Map.txt`
+- Scope advice: `Doc/Dev/PlanB_vs_PlanA_advice.txt`
+- Runtime architecture overview: `README.md`
+- Active data source: `Assets/Resources/Data/*.csv`
