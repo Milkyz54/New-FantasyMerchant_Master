@@ -7,11 +7,16 @@ namespace FantasyMerchant.City
     {
         [SerializeField] private int incomePerTick = 10;
         [SerializeField] private int incomeTier = 1;
+        [SerializeField] private CityBuildingSystem cityBuildingSystem;
         private ILedgerSystem ledger;
 
         public void Initialize(ILedgerSystem ledgerSystem)
         {
             ledger = ledgerSystem;
+            if (cityBuildingSystem == null)
+            {
+                cityBuildingSystem = FindAnyObjectByType<CityBuildingSystem>();
+            }
         }
 
         public void SetTier(int tier)
@@ -21,10 +26,14 @@ namespace FantasyMerchant.City
 
         public void TickIncome()
         {
-            if (ledger != null)
+            if (ledger == null)
             {
-                ledger.RecordIncome("PassiveIncome", incomePerTick * incomeTier);
+                return;
             }
+
+            float cityMultiplier = cityBuildingSystem != null ? cityBuildingSystem.GetPassiveIncomeMultiplier() : 1f;
+            int income = Mathf.Max(0, Mathf.RoundToInt(incomePerTick * incomeTier * cityMultiplier));
+            ledger.RecordIncome("PassiveIncome", income);
         }
     }
 }

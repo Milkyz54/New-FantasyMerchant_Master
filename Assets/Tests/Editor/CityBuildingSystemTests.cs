@@ -33,5 +33,33 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(ledgerGo);
             Object.DestroyImmediate(invGo);
         }
+
+        [Test]
+        public void Unlock_AmusementPark_ImprovesPassiveIncomeMultiplier()
+        {
+            var cityGo = new GameObject("city");
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T2", 1);
+            city.Initialize(ledger, inventory);
+
+            float before = city.GetPassiveIncomeMultiplier();
+            bool ok = city.Unlock("AMUSEMENT_PARK", "HEART_T2");
+            float after = city.GetPassiveIncomeMultiplier();
+
+            Assert.IsTrue(ok);
+            Assert.Greater(after, before);
+
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+        }
     }
 }
