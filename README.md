@@ -102,6 +102,7 @@ Illustrated Unity setup guide: `Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md`
 - Loan gameplay can be triggered from the in-world NPC `LoanSharkApeNpc` (default key: `F`, default plan: `STARTER_LOAN`).
 - If debt remains overdue for more than 5 in-game days, Ape NPC sabotage can randomly damage one unlocked city building (and heroes may refuse dungeon/defense assignments until delinquency is reduced).
 - Damaged buildings can be repaired through `TryRepairDamagedBuilding` with CSV-driven gold/heart costs (`BuildingRepairCosts.csv`).
+- `BuildingInfoPanel` now supports pre-action previews for next-tier upgrade requirements and repair costs before confirming actions.
 
 ## Asset Store Compatibility
 

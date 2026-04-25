@@ -8,6 +8,8 @@ namespace FantasyMerchant.UI
     {
         [SerializeField] private TextMeshProUGUI buildingIdText;
         [SerializeField] private TextMeshProUGUI requiredHeartText;
+        [SerializeField] private TextMeshProUGUI upgradePreviewText;
+        [SerializeField] private TextMeshProUGUI repairPreviewText;
         [SerializeField] private CityBuildingSystem citySystem;
 
         private string currentBuildingId;
@@ -28,6 +30,7 @@ namespace FantasyMerchant.UI
                 requiredHeartText.text = requiredHeartId;
             }
 
+            RefreshCostPreview();
             gameObject.SetActive(true);
         }
 
@@ -37,6 +40,7 @@ namespace FantasyMerchant.UI
             SetStatus(ok
                 ? $"Unlocked building: {currentBuildingId}"
                 : $"Failed unlock: {currentBuildingId}");
+            RefreshCostPreview();
         }
 
         public void UpgradeCurrentTier()
@@ -46,6 +50,7 @@ namespace FantasyMerchant.UI
             SetStatus(ok
                 ? $"Upgraded {currentBuildingId} to tier {tier}"
                 : $"Failed tier upgrade: {currentBuildingId}");
+            RefreshCostPreview();
         }
 
         public void RepairCurrentBuilding()
@@ -54,6 +59,44 @@ namespace FantasyMerchant.UI
             SetStatus(ok
                 ? $"Repaired building: {currentBuildingId}"
                 : $"Failed repair: {currentBuildingId}");
+            RefreshCostPreview();
+        }
+
+        private void RefreshCostPreview()
+        {
+            if (citySystem == null || string.IsNullOrWhiteSpace(currentBuildingId))
+            {
+                SetPreviewText(upgradePreviewText, "Next upgrade: N/A");
+                SetPreviewText(repairPreviewText, "Repair cost: N/A");
+                return;
+            }
+
+            if (citySystem.TryGetNextUpgradeCost(currentBuildingId, out int targetTier, out string upgradeHeartId, out int upgradeHeartAmount))
+            {
+                SetPreviewText(upgradePreviewText, $"Next upgrade (Tier {targetTier}): {upgradeHeartId} x{upgradeHeartAmount}");
+            }
+            else
+            {
+                SetPreviewText(upgradePreviewText, "Next upgrade: MAX tier or locked");
+            }
+
+            if (citySystem.TryGetRepairCost(currentBuildingId, out int goldCost, out string repairHeartId, out int repairHeartAmount))
+            {
+                string heartText = repairHeartAmount > 0 ? $", {repairHeartId} x{repairHeartAmount}" : string.Empty;
+                SetPreviewText(repairPreviewText, $"Repair cost: Gold {goldCost}{heartText}");
+            }
+            else
+            {
+                SetPreviewText(repairPreviewText, "Repair cost: no damage");
+            }
+        }
+
+        private static void SetPreviewText(TextMeshProUGUI label, string value)
+        {
+            if (label != null)
+            {
+                label.text = value;
+            }
         }
 
         private void SetStatus(string message)

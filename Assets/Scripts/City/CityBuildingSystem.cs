@@ -179,6 +179,30 @@ namespace FantasyMerchant.City
             return UpgradeBuildingTier(buildingId, cost.heartId, cost.sinkValue, cost.heartAmount);
         }
 
+        public bool TryGetNextUpgradeCost(string buildingId, out int targetTier, out string heartId, out int heartAmount)
+        {
+            targetTier = 0;
+            heartId = string.Empty;
+            heartAmount = 0;
+            if (string.IsNullOrWhiteSpace(buildingId) || !unlockedBuildingIds.Contains(buildingId))
+            {
+                return false;
+            }
+
+            int currentTier = GetBuildingTier(buildingId);
+            int nextTier = currentTier + 1;
+            BuildingUpgradeCostConfig cost = FindUpgradeCost(buildingId, nextTier);
+            if (cost == null)
+            {
+                return false;
+            }
+
+            targetTier = Mathf.Max(1, cost.targetTier);
+            heartId = cost.heartId;
+            heartAmount = Mathf.Max(1, cost.heartAmount);
+            return true;
+        }
+
         public int GetBuildingTier(string buildingId)
         {
             if (string.IsNullOrWhiteSpace(buildingId))
@@ -297,6 +321,29 @@ namespace FantasyMerchant.City
             }
 
             return RepairDamagedBuilding(buildingId);
+        }
+
+        public bool TryGetRepairCost(string buildingId, out int goldCost, out string heartId, out int heartAmount)
+        {
+            goldCost = 0;
+            heartId = string.Empty;
+            heartAmount = 0;
+            if (string.IsNullOrWhiteSpace(buildingId) || !damagedBuildingIds.Contains(buildingId))
+            {
+                return false;
+            }
+
+            int tier = Mathf.Max(1, GetBuildingTier(buildingId));
+            BuildingRepairCostConfig repairCost = FindRepairCost(buildingId, tier);
+            if (repairCost == null)
+            {
+                return false;
+            }
+
+            goldCost = Mathf.Max(0, repairCost.goldCost);
+            heartId = repairCost.heartId;
+            heartAmount = Mathf.Max(0, repairCost.heartAmount);
+            return true;
         }
 
         public string ApplyApeSabotage()

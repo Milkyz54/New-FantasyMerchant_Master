@@ -254,6 +254,77 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(invGo);
         }
 
+        [Test]
+        public void TryGetNextUpgradeCost_ReturnsConfiguredRequirement()
+        {
+            var cityGo = new GameObject("city");
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T1", 1);
+            city.Initialize(ledger, inventory);
+            SetField(city, "buildingBonusCsv", new TextAsset(
+                "BuildingId,Tier,PassiveIncomeMultiplier,DefenseMultiplier\n" +
+                "WATCH_TOWER,1,1.00,1.10\n" +
+                "WATCH_TOWER,2,1.00,1.20\n"));
+            SetField(city, "buildingUpgradeCostCsv", new TextAsset(
+                "BuildingId,TargetTier,RequiredHeartId,RequiredHeartAmount,SinkValue\n" +
+                "WATCH_TOWER,2,HEART_T2,2,50\n"));
+            city.Initialize(ledger, inventory);
+
+            Assert.IsTrue(city.Unlock("WATCH_TOWER", "HEART_T1"));
+            bool hasCost = city.TryGetNextUpgradeCost("WATCH_TOWER", out int targetTier, out string heartId, out int heartAmount);
+
+            Assert.IsTrue(hasCost);
+            Assert.AreEqual(2, targetTier);
+            Assert.AreEqual("HEART_T2", heartId);
+            Assert.AreEqual(2, heartAmount);
+
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+        }
+
+        [Test]
+        public void TryGetRepairCost_ReturnsConfiguredRequirement_ForDamagedBuilding()
+        {
+            var cityGo = new GameObject("city");
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T1", 1);
+            city.Initialize(ledger, inventory);
+            SetField(city, "buildingRepairCostCsv", new TextAsset(
+                "BuildingId,Tier,GoldCost,HeartId,HeartAmount\n" +
+                "WATCH_TOWER,1,80,HEART_T1,1\n"));
+            city.Initialize(ledger, inventory);
+
+            Assert.IsTrue(city.Unlock("WATCH_TOWER", "HEART_T1"));
+            Assert.IsTrue(city.MarkBuildingDamaged("WATCH_TOWER"));
+            bool hasCost = city.TryGetRepairCost("WATCH_TOWER", out int goldCost, out string heartId, out int heartAmount);
+
+            Assert.IsTrue(hasCost);
+            Assert.AreEqual(80, goldCost);
+            Assert.AreEqual("HEART_T1", heartId);
+            Assert.AreEqual(1, heartAmount);
+
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+        }
+
         private static void SetField(Object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
