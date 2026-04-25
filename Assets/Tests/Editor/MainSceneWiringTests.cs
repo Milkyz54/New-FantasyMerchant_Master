@@ -1,5 +1,6 @@
 using FantasyMerchant.Core;
 using FantasyMerchant.Tools.Editor;
+using FantasyMerchant.UI;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -52,6 +53,33 @@ namespace FantasyMerchant.Tests.Editor
                 "priceVolatility",
                 "itemSink",
                 "saveSystem"
+            };
+
+            foreach (string field in requiredFields)
+            {
+                var prop = so.FindProperty(field);
+                Assert.IsNotNull(prop, $"Serialized field '{field}' not found.");
+                Assert.IsNotNull(prop.objectReferenceValue, $"Field '{field}' is not assigned.");
+            }
+        }
+
+        [Test]
+        public void MainScene_BuildingInfoPanelPreviewReferences_AreAssigned()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
+            PrototypeImplementationTool.RebuildMainSceneObjects();
+            var panel = Object.FindAnyObjectByType<BuildingInfoPanel>();
+            Assert.IsNotNull(panel, "BuildingInfoPanel missing.");
+
+            var so = new UnityEditor.SerializedObject(panel);
+            string[] requiredFields =
+            {
+                "buildingIdText",
+                "requiredHeartText",
+                "upgradePreviewText",
+                "repairPreviewText",
+                "statusText",
+                "citySystem"
             };
 
             foreach (string field in requiredFields)

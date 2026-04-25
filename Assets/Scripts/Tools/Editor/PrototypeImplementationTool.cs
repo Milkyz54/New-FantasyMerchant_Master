@@ -212,6 +212,7 @@ namespace FantasyMerchant.Tools.Editor
             AssignBossHeartReferences(bossHeart);
             PositionLoanNpc(apeNpc);
             EnsureHeroManagementButtons(heroRoster, heroGradeExchange);
+            EnsureBuildingInfoPanel(city);
             EnsureMainCamera();
         }
 
@@ -393,6 +394,58 @@ namespace FantasyMerchant.Tools.Editor
             UnityEventTools.AddPersistentListener(traderButton.onClick, panel.ApplyTraderPathDefault);
         }
 
+        private static void EnsureBuildingInfoPanel(CityBuildingSystem citySystem)
+        {
+            GameObject canvasGo = EnsureSceneObject("UI Root");
+            Canvas canvas = canvasGo.GetComponent<Canvas>();
+            if (canvas == null)
+            {
+                canvas = canvasGo.AddComponent<Canvas>();
+            }
+
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            if (canvasGo.GetComponent<CanvasScaler>() == null)
+            {
+                canvasGo.AddComponent<CanvasScaler>();
+            }
+
+            if (canvasGo.GetComponent<GraphicRaycaster>() == null)
+            {
+                canvasGo.AddComponent<GraphicRaycaster>();
+            }
+
+            GameObject panelGo = EnsureUiChild(canvasGo, "BuildingInfoPanel");
+            RectTransform panelRt = EnsureRectTransform(panelGo);
+            panelRt.anchorMin = new Vector2(0f, 1f);
+            panelRt.anchorMax = new Vector2(0f, 1f);
+            panelRt.pivot = new Vector2(0f, 1f);
+            panelRt.anchoredPosition = new Vector2(20f, -20f);
+            panelRt.sizeDelta = new Vector2(340f, 220f);
+            EnsureImage(panelGo, new Color(0.08f, 0.08f, 0.08f, 0.6f));
+
+            BuildingInfoPanel panel = panelGo.GetComponent<BuildingInfoPanel>();
+            if (panel == null)
+            {
+                panel = panelGo.AddComponent<BuildingInfoPanel>();
+            }
+
+            TextMeshProUGUI buildingIdText = EnsurePanelLabel(panelGo, "BuildingIdText", "Building: -", new Vector2(0f, -14f), 26f);
+            TextMeshProUGUI requiredHeartText = EnsurePanelLabel(panelGo, "RequiredHeartText", "Unlock heart: -", new Vector2(0f, -42f), 24f);
+            TextMeshProUGUI upgradePreviewText = EnsurePanelLabel(panelGo, "UpgradePreviewText", "Next upgrade: N/A", new Vector2(0f, -74f), 30f);
+            TextMeshProUGUI repairPreviewText = EnsurePanelLabel(panelGo, "RepairPreviewText", "Repair cost: N/A", new Vector2(0f, -108f), 30f);
+            TextMeshProUGUI statusText = EnsurePanelLabel(panelGo, "StatusText", "Building panel ready", new Vector2(0f, -146f), 54f);
+            statusText.enableWordWrapping = true;
+
+            SerializedObject panelSo = new SerializedObject(panel);
+            panelSo.FindProperty("buildingIdText").objectReferenceValue = buildingIdText;
+            panelSo.FindProperty("requiredHeartText").objectReferenceValue = requiredHeartText;
+            panelSo.FindProperty("upgradePreviewText").objectReferenceValue = upgradePreviewText;
+            panelSo.FindProperty("repairPreviewText").objectReferenceValue = repairPreviewText;
+            panelSo.FindProperty("statusText").objectReferenceValue = statusText;
+            panelSo.FindProperty("citySystem").objectReferenceValue = citySystem;
+            panelSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static GameObject EnsureRoot(string name)
         {
             GameObject existing = GameObject.Find(name);
@@ -491,6 +544,22 @@ namespace FantasyMerchant.Tools.Editor
             TextMeshProUGUI labelText = EnsureTmpText(labelGo, label);
             labelText.fontSize = 18;
             return button;
+        }
+
+        private static TextMeshProUGUI EnsurePanelLabel(GameObject parent, string name, string text, Vector2 anchoredPos, float height)
+        {
+            GameObject labelGo = EnsureUiChild(parent, name);
+            RectTransform labelRt = EnsureRectTransform(labelGo);
+            labelRt.anchorMin = new Vector2(0.5f, 1f);
+            labelRt.anchorMax = new Vector2(0.5f, 1f);
+            labelRt.pivot = new Vector2(0.5f, 1f);
+            labelRt.anchoredPosition = anchoredPos;
+            labelRt.sizeDelta = new Vector2(320f, height);
+
+            TextMeshProUGUI label = EnsureTmpText(labelGo, text);
+            label.fontSize = 16;
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            return label;
         }
 
         private static TMP_InputField EnsureInputField(
