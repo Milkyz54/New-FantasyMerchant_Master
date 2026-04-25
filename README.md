@@ -40,6 +40,7 @@ Frequently tuned balance/config tables are:
 - `Assets/Resources/Data/PriceVolatility.csv`
 - `Assets/Resources/Data/HeroSpecialization.csv`
 - `Assets/Resources/Data/BuildingBuffs.csv`
+- `Assets/Resources/Data/BuildingUpgradeCosts.csv`
 
 The full CSV catalog (including fixed content tables for monsters, heroes, city/economy and other datasets) also lives under `Assets/Resources/Data/*.csv` and is discoverable through `CsvDataLibrary`.
 
@@ -92,7 +93,7 @@ Illustrated Unity setup guide: `Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md`
 - `Environment` applies weather/season multipliers to farm growth and market sell price via `DailyCycleSystem`.
 - `Hero` specialization effects are wired and CSV-driven via `HeroSpecialization.csv`: `Berserker` boosts combat but increases resource/stamina costs, `Guardian` is safer but lowers money gain, `Trader` boosts market profits but lowers combat power.
 - `City` building unlocks apply CSV-driven passive effects via `BuildingBuffs.csv`, including per-building tiers (e.g., `AMUSEMENT_PARK` boosts passive income, `WATCH_TOWER` improves defense multiplier).
-- City building flow supports unlock + tier upgrades with heart consumption (`Unlock` / `UpgradeBuildingTier`) while respecting max tier caps from CSV.
+- City building flow supports unlock + tier upgrades with heart consumption (`Unlock` / `UpgradeBuildingTier`), and upgrade heart type/amount is CSV-driven via `BuildingUpgradeCosts.csv`.
 
 ## Asset Store Compatibility
 

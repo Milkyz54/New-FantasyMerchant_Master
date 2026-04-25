@@ -41,7 +41,7 @@ namespace FantasyMerchant.UI
 
         public void UpgradeCurrentTier()
         {
-            bool ok = citySystem != null && citySystem.UpgradeBuildingTier(currentBuildingId, currentHeartId);
+            bool ok = citySystem != null && citySystem.UpgradeBuildingTier(currentBuildingId);
             int tier = citySystem != null ? citySystem.GetBuildingTier(currentBuildingId) : 0;
             SetStatus(ok
                 ? $"Upgraded {currentBuildingId} to tier {tier}"

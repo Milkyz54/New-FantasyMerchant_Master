@@ -13,6 +13,7 @@ namespace FantasyMerchant.Core
         [SerializeField] private TextAsset priceVolatilityTable;
         [SerializeField] private TextAsset heroSpecializationTable;
         [SerializeField] private TextAsset buildingBuffsTable;
+        [SerializeField] private TextAsset buildingUpgradeCostsTable;
 
         public IReadOnlyList<TextAsset> DataFiles => dataFiles;
         public TextAsset StaminaCostTable => staminaCostTable;
@@ -21,6 +22,7 @@ namespace FantasyMerchant.Core
         public TextAsset PriceVolatilityTable => priceVolatilityTable;
         public TextAsset HeroSpecializationTable => heroSpecializationTable;
         public TextAsset BuildingBuffsTable => buildingBuffsTable;
+        public TextAsset BuildingUpgradeCostsTable => buildingUpgradeCostsTable;
 
         public void Initialize()
         {
@@ -30,6 +32,7 @@ namespace FantasyMerchant.Core
             priceVolatilityTable = ResolveAsset(priceVolatilityTable, "Data/PriceVolatility");
             heroSpecializationTable = ResolveAsset(heroSpecializationTable, "Data/HeroSpecialization");
             buildingBuffsTable = ResolveAsset(buildingBuffsTable, "Data/BuildingBuffs");
+            buildingUpgradeCostsTable = ResolveAsset(buildingUpgradeCostsTable, "Data/BuildingUpgradeCosts");
 
             if (dataFiles == null)
             {
@@ -43,6 +46,7 @@ namespace FantasyMerchant.Core
             AddIfExists(priceVolatilityTable);
             AddIfExists(heroSpecializationTable);
             AddIfExists(buildingBuffsTable);
+            AddIfExists(buildingUpgradeCostsTable);
 
             // Include the broader CSV catalog so systems that use fixed tables remain discoverable.
             TextAsset[] allDataTables = Resources.LoadAll<TextAsset>("Data");

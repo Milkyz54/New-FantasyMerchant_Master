@@ -16,9 +16,22 @@ namespace FantasyMerchant.City
             public float defenseMultiplier = 1f;
         }
 
+        [System.Serializable]
+        private class BuildingUpgradeCostConfig
+        {
+            public string buildingId;
+            public int targetTier = 2;
+            public string heartId = "HEART_T1";
+            public int heartAmount = 1;
+            public int sinkValue;
+        }
+
         [SerializeField] private TextAsset buildingBonusCsv;
         [SerializeField] private string buildingBonusCsvPath = "Data/BuildingBuffs";
+        [SerializeField] private TextAsset buildingUpgradeCostCsv;
+        [SerializeField] private string buildingUpgradeCostCsvPath = "Data/BuildingUpgradeCosts";
         [SerializeField] private List<BuildingBonusConfig> buildingBonuses = new List<BuildingBonusConfig>();
+        [SerializeField] private List<BuildingUpgradeCostConfig> buildingUpgradeCosts = new List<BuildingUpgradeCostConfig>();
 
         private ILedgerSystem ledger;
         private IInventorySystem inventory;
@@ -30,6 +43,7 @@ namespace FantasyMerchant.City
             ledger = ledgerSystem;
             inventory = inventorySystem;
             LoadBuildingBonuses();
+            LoadBuildingUpgradeCosts();
         }
 
         // Backward-compatible signature used by older tests/tools.
@@ -42,6 +56,7 @@ namespace FantasyMerchant.City
             }
 
             LoadBuildingBonuses();
+            LoadBuildingUpgradeCosts();
         }
 
         public bool TryRepairBuilding(int repairCost)
@@ -113,38 +128,25 @@ namespace FantasyMerchant.City
 
         public bool UpgradeBuildingTier(string buildingId, string requiredHeartId, int sinkValue = 0)
         {
-            if (inventory == null)
-            {
-                inventory = FindAnyObjectByType<InventorySystem>();
-            }
+            return UpgradeBuildingTier(buildingId, requiredHeartId, sinkValue, heartAmount: 1);
+        }
 
-            if (string.IsNullOrWhiteSpace(buildingId) ||
-                string.IsNullOrWhiteSpace(requiredHeartId) ||
-                inventory == null ||
-                !unlockedBuildingIds.Contains(buildingId))
+        public bool UpgradeBuildingTier(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId) || !unlockedBuildingIds.Contains(buildingId))
             {
                 return false;
             }
 
             int currentTier = GetBuildingTier(buildingId);
-            int maxTier = GetMaxTier(buildingId);
-            if (currentTier <= 0 || currentTier >= maxTier)
+            int targetTier = currentTier + 1;
+            BuildingUpgradeCostConfig cost = FindUpgradeCost(buildingId, targetTier);
+            if (cost == null)
             {
                 return false;
             }
 
-            if (!inventory.RemoveItem(requiredHeartId, 1))
-            {
-                return false;
-            }
-
-            buildingTiers[buildingId] = currentTier + 1;
-            if (sinkValue > 0)
-            {
-                ledger?.RecordIncome("BuildingTierSink", sinkValue);
-            }
-
-            return true;
+            return UpgradeBuildingTier(buildingId, cost.heartId, cost.sinkValue, cost.heartAmount);
         }
 
         public int GetBuildingTier(string buildingId)
@@ -175,6 +177,43 @@ namespace FantasyMerchant.City
             }
 
             return Mathf.Max(1, max);
+        }
+
+        private bool UpgradeBuildingTier(string buildingId, string requiredHeartId, int sinkValue, int heartAmount)
+        {
+            if (inventory == null)
+            {
+                inventory = FindAnyObjectByType<InventorySystem>();
+            }
+
+            if (string.IsNullOrWhiteSpace(buildingId) ||
+                string.IsNullOrWhiteSpace(requiredHeartId) ||
+                inventory == null ||
+                !unlockedBuildingIds.Contains(buildingId))
+            {
+                return false;
+            }
+
+            int currentTier = GetBuildingTier(buildingId);
+            int maxTier = GetMaxTier(buildingId);
+            if (currentTier <= 0 || currentTier >= maxTier)
+            {
+                return false;
+            }
+
+            int requiredAmount = Mathf.Max(1, heartAmount);
+            if (!inventory.RemoveItem(requiredHeartId, requiredAmount))
+            {
+                return false;
+            }
+
+            buildingTiers[buildingId] = currentTier + 1;
+            if (sinkValue > 0)
+            {
+                ledger?.RecordIncome("BuildingTierSink", sinkValue);
+            }
+
+            return true;
         }
 
         private float GetCombinedMultiplier(System.Func<BuildingBonusConfig, float> selector)
@@ -285,6 +324,76 @@ namespace FantasyMerchant.City
             }
         }
 
+        private void LoadBuildingUpgradeCosts()
+        {
+            TextAsset source = buildingUpgradeCostCsv != null ? buildingUpgradeCostCsv : Resources.Load<TextAsset>(buildingUpgradeCostCsvPath);
+            if (source == null)
+            {
+                EnsureDefaultUpgradeCosts();
+                return;
+            }
+
+            List<BuildingUpgradeCostConfig> loaded = new List<BuildingUpgradeCostConfig>();
+            string[] lines = source.text.Split('\n');
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    continue;
+                }
+
+                string[] cols = line.Split(',');
+                if (cols.Length < 4)
+                {
+                    continue;
+                }
+
+                string id = cols[0].Trim();
+                if (string.IsNullOrWhiteSpace(id))
+                {
+                    continue;
+                }
+
+                if (!int.TryParse(cols[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int targetTier))
+                {
+                    continue;
+                }
+
+                string heartId = cols[2].Trim();
+                if (string.IsNullOrWhiteSpace(heartId))
+                {
+                    continue;
+                }
+
+                if (!int.TryParse(cols[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int amount))
+                {
+                    amount = 1;
+                }
+
+                int sink = 0;
+                if (cols.Length >= 5)
+                {
+                    int.TryParse(cols[4].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out sink);
+                }
+
+                loaded.Add(new BuildingUpgradeCostConfig
+                {
+                    buildingId = id,
+                    targetTier = Mathf.Max(2, targetTier),
+                    heartId = heartId,
+                    heartAmount = Mathf.Max(1, amount),
+                    sinkValue = Mathf.Max(0, sink)
+                });
+            }
+
+            buildingUpgradeCosts = loaded.Count > 0 ? loaded : new List<BuildingUpgradeCostConfig>();
+            if (buildingUpgradeCosts.Count == 0)
+            {
+                EnsureDefaultUpgradeCosts();
+            }
+        }
+
         private void EnsureDefaultBonuses()
         {
             if (buildingBonuses.Count > 0)
@@ -309,6 +418,36 @@ namespace FantasyMerchant.City
                     defenseMultiplier = 1.15f
                 }
             };
+        }
+
+        private void EnsureDefaultUpgradeCosts()
+        {
+            if (buildingUpgradeCosts.Count > 0)
+            {
+                return;
+            }
+
+            buildingUpgradeCosts = new List<BuildingUpgradeCostConfig>
+            {
+                new BuildingUpgradeCostConfig { buildingId = "AMUSEMENT_PARK", targetTier = 2, heartId = "HEART_T2", heartAmount = 1, sinkValue = 50 },
+                new BuildingUpgradeCostConfig { buildingId = "AMUSEMENT_PARK", targetTier = 3, heartId = "HEART_T3", heartAmount = 1, sinkValue = 100 },
+                new BuildingUpgradeCostConfig { buildingId = "WATCH_TOWER", targetTier = 2, heartId = "HEART_T2", heartAmount = 1, sinkValue = 50 },
+                new BuildingUpgradeCostConfig { buildingId = "WATCH_TOWER", targetTier = 3, heartId = "HEART_T3", heartAmount = 1, sinkValue = 100 }
+            };
+        }
+
+        private BuildingUpgradeCostConfig FindUpgradeCost(string buildingId, int targetTier)
+        {
+            for (int i = 0; i < buildingUpgradeCosts.Count; i++)
+            {
+                BuildingUpgradeCostConfig config = buildingUpgradeCosts[i];
+                if (config != null && config.buildingId == buildingId && config.targetTier == targetTier)
+                {
+                    return config;
+                }
+            }
+
+            return null;
         }
     }
 }
