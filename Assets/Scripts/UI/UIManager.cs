@@ -40,11 +40,7 @@ namespace FantasyMerchant.UI
             if (string.IsNullOrWhiteSpace(message))
             {
                 statusHistory.Clear();
-                if (globalStatusText != null)
-                {
-                    globalStatusText.text = string.Empty;
-                }
-
+                UpdateGlobalStatusText();
                 return;
             }
 
@@ -56,10 +52,7 @@ namespace FantasyMerchant.UI
                 statusHistory.RemoveRange(0, statusHistory.Count - maxEntries);
             }
 
-            if (globalStatusText != null)
-            {
-                globalStatusText.text = string.Join("\n", statusHistory);
-            }
+            UpdateGlobalStatusText();
         }
 
         public void ShowCelebration(string title, string details)
@@ -74,26 +67,17 @@ namespace FantasyMerchant.UI
         public void ClearGlobalStatusHistory()
         {
             statusHistory.Clear();
-            if (globalStatusText != null)
-            {
-                globalStatusText.text = string.Empty;
-            }
+            UpdateGlobalStatusText();
         }
 
         public void ShowPanel(string panelName)
         {
-            if (panelByName.TryGetValue(panelName, out GameObject panel))
-            {
-                panel.SetActive(true);
-            }
+            SetPanelActive(panelName, true);
         }
 
         public void HidePanel(string panelName)
         {
-            if (panelByName.TryGetValue(panelName, out GameObject panel))
-            {
-                panel.SetActive(false);
-            }
+            SetPanelActive(panelName, false);
         }
 
         public void TogglePanel(string panelName)
@@ -125,6 +109,22 @@ namespace FantasyMerchant.UI
 
             clearStatusButton.onClick.RemoveListener(ClearGlobalStatusHistory);
             clearStatusButton.onClick.AddListener(ClearGlobalStatusHistory);
+        }
+
+        private void UpdateGlobalStatusText()
+        {
+            if (globalStatusText != null)
+            {
+                globalStatusText.text = statusHistory.Count == 0 ? string.Empty : string.Join("\n", statusHistory);
+            }
+        }
+
+        private void SetPanelActive(string panelName, bool active)
+        {
+            if (panelByName.TryGetValue(panelName, out GameObject panel))
+            {
+                panel.SetActive(active);
+            }
         }
     }
 }

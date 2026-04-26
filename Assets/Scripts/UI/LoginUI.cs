@@ -18,43 +18,82 @@ namespace FantasyMerchant.UI
 
         private void Start()
         {
-            if (loginButton != null) loginButton.onClick.AddListener(HandleLogin);
-            if (newProfileButton != null) newProfileButton.onClick.AddListener(HandleRegister);
-            if (profilesDropdown != null) profilesDropdown.onValueChanged.AddListener(HandleProfileSelected);
+            if (loginButton != null)
+            {
+                loginButton.onClick.AddListener(HandleLogin);
+            }
+
+            if (newProfileButton != null)
+            {
+                newProfileButton.onClick.AddListener(HandleRegister);
+            }
+
+            if (profilesDropdown != null)
+            {
+                profilesDropdown.onValueChanged.AddListener(HandleProfileSelected);
+            }
+
             RefreshProfiles();
             Show();
         }
 
         private void OnDestroy()
         {
-            if (loginButton != null) loginButton.onClick.RemoveListener(HandleLogin);
-            if (newProfileButton != null) newProfileButton.onClick.RemoveListener(HandleRegister);
-            if (profilesDropdown != null) profilesDropdown.onValueChanged.RemoveListener(HandleProfileSelected);
+            if (loginButton != null)
+            {
+                loginButton.onClick.RemoveListener(HandleLogin);
+            }
+
+            if (newProfileButton != null)
+            {
+                newProfileButton.onClick.RemoveListener(HandleRegister);
+            }
+
+            if (profilesDropdown != null)
+            {
+                profilesDropdown.onValueChanged.RemoveListener(HandleProfileSelected);
+            }
         }
 
         public void Show()
         {
-            if (rootPanel != null) rootPanel.SetActive(true);
+            SetRootPanelActive(true);
         }
 
         public void Hide()
         {
-            if (rootPanel != null) rootPanel.SetActive(false);
+            SetRootPanelActive(false);
         }
 
         private void RefreshProfiles()
         {
-            if (profilesDropdown == null) return;
+            if (profilesDropdown == null)
+            {
+                return;
+            }
+
             profilesDropdown.ClearOptions();
-            var options = new List<string>(localProfiles);
-            if (options.Count == 0) options.Add("(No profiles)");
-            profilesDropdown.AddOptions(options);
+            List<string> profileOptions = new List<string>(localProfiles);
+            if (profileOptions.Count == 0)
+            {
+                profileOptions.Add("(No profiles)");
+            }
+
+            profilesDropdown.AddOptions(profileOptions);
         }
 
         private void HandleProfileSelected(int index)
         {
-            if (displayNameInput == null) return;
-            if (index < 0 || index >= localProfiles.Count) return;
+            if (displayNameInput == null)
+            {
+                return;
+            }
+
+            if (index < 0 || index >= localProfiles.Count)
+            {
+                return;
+            }
+
             displayNameInput.text = localProfiles[index];
         }
 
@@ -89,9 +128,20 @@ namespace FantasyMerchant.UI
             }
         }
 
-        private void SetStatus(string msg)
+        private void SetStatus(string message)
         {
-            if (statusText != null) statusText.text = msg;
+            if (statusText != null)
+            {
+                statusText.text = message;
+            }
+        }
+
+        private void SetRootPanelActive(bool active)
+        {
+            if (rootPanel != null)
+            {
+                rootPanel.SetActive(active);
+            }
         }
     }
 }

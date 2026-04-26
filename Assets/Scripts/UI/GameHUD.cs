@@ -33,6 +33,12 @@ namespace FantasyMerchant.UI
             {
                 staminaBar.value = fatigue.CurrentStamina;
             }
+
+            if (hpBar != null)
+            {
+                // Keep UI stable when HP wiring is not yet available in prototype scenes.
+                hpBar.value = Mathf.Clamp01(hpBar.value);
+            }
         }
     }
 }
