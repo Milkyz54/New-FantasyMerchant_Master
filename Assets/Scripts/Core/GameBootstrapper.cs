@@ -39,6 +39,10 @@ namespace FantasyMerchant.Core
         [SerializeField] private ItemSinkSystem itemSink;
         [SerializeField] private SaveSystem saveSystem;
         [SerializeField, Range(1, 10)] private int progressionStep = 4;
+        [SerializeField] private bool autoAdvanceTime = true;
+        [SerializeField, Min(1f)] private float secondsPerHour = 30f;
+
+        private float hourTickTimer;
 
         private void Awake()
         {
@@ -70,6 +74,21 @@ namespace FantasyMerchant.Core
             itemSink?.Initialize(ledger, inventory);
             saveSystem?.Initialize();
             ApplyProgressionLocks();
+        }
+
+        private void Update()
+        {
+            if (!autoAdvanceTime || time == null || secondsPerHour <= 0f)
+            {
+                return;
+            }
+
+            hourTickTimer += Time.unscaledDeltaTime;
+            while (hourTickTimer >= secondsPerHour)
+            {
+                hourTickTimer -= secondsPerHour;
+                AdvanceTimeAndDayCycle();
+            }
         }
 
         private void EnsureReferences()
@@ -182,6 +201,21 @@ namespace FantasyMerchant.Core
             else
             {
                 manager.HidePanel(panelName);
+            }
+        }
+
+        private void AdvanceTimeAndDayCycle()
+        {
+            if (time == null)
+            {
+                return;
+            }
+
+            int previousHour = time.CurrentHour;
+            time.AdvanceHour();
+            if (dailyCycle != null && time.CurrentHour < previousHour)
+            {
+                dailyCycle.AdvanceDay();
             }
         }
     }

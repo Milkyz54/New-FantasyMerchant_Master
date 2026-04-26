@@ -8,6 +8,11 @@ namespace FantasyMerchant.Map
         [SerializeField] private ZoneType zoneType = ZoneType.Path;
         [SerializeField] private MapZoneManager zoneManager;
 
+        private void Awake()
+        {
+            zoneManager ??= FindAnyObjectByType<MapZoneManager>();
+        }
+
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (!other.CompareTag("Player"))

@@ -35,6 +35,11 @@ namespace FantasyMerchant.Combat.Dungeon
 
         public void Initialize()
         {
+            if (spawner == null)
+            {
+                spawner = FindAnyObjectByType<MonsterSpawner>();
+            }
+
             if (ledger == null)
             {
                 ledger = FindAnyObjectByType<LedgerSystem>();
@@ -51,6 +56,10 @@ namespace FantasyMerchant.Combat.Dungeon
                 spawner.OnMonsterDefeated -= HandleMonsterDefeated;
                 spawner.OnMonsterDefeated += HandleMonsterDefeated;
                 spawner.SpawnAll();
+            }
+            else
+            {
+                Debug.LogWarning("[DungeonSystem] MonsterSpawner missing; dungeon clear flow will not auto-trigger.");
             }
         }
 

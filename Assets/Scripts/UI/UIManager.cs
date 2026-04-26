@@ -82,6 +82,11 @@ namespace FantasyMerchant.UI
 
         public void TogglePanel(string panelName)
         {
+            if (!panelByName.ContainsKey(panelName))
+            {
+                RebuildPanelMap();
+            }
+
             if (panelByName.TryGetValue(panelName, out GameObject panel))
             {
                 panel.SetActive(!panel.activeSelf);
@@ -121,6 +126,11 @@ namespace FantasyMerchant.UI
 
         private void SetPanelActive(string panelName, bool active)
         {
+            if (!panelByName.ContainsKey(panelName))
+            {
+                RebuildPanelMap();
+            }
+
             if (panelByName.TryGetValue(panelName, out GameObject panel))
             {
                 panel.SetActive(active);
