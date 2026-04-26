@@ -37,7 +37,7 @@ The project now runs on the new modular structure under `Assets/Scripts`:
 - `Player` — movement, animator, stats
 - `Map` — zone management, triggers, dungeon gate
 - `Farm` — tile lifecycle, interaction, stamina CSV table
-- `Hero` — hero data/fatigue, roster management, dungeon/city assignment, swap cooldown, heart-based grade + specialization upgrades (`Berserker`, `Guardian`, `Trader`)
+- `Hero` — single-player hero progression (player-led decisions), swap cooldown, heart-based grade + specialization upgrades (`Berserker`, `Guardian`, `Trader`)
 - `Combat/BossHeart` — drop context, table loader, drop calculator, manager
 - `Combat/BossRaid` — warning/active raid lifecycle, raid boss, city defense
 - `Combat/Dungeon` — player attack, enemies, spawner, dungeon completion flow
@@ -117,12 +117,13 @@ Release checklist: [Release Readiness Checklist](Doc/Dev/Release_Readiness_Check
 - Hero swap cooldown is enforced.
 - Severe delinquency can block hero dungeon/defense assignment until recovery.
 - Hero panel now reports clearer before/after feedback for grade reroll/upgrade and specialization effects.
+- Runtime direction is player-first control (single hero focus), with UI guidance replacing mandatory multi-hero assignment flows.
 
 ### City + Economy
 
 - City building unlock/upgrade/repair are CSV-driven (`BuildingBuffs.csv`, `BuildingUpgradeCosts.csv`, `BuildingRepairCosts.csv`).
 - City finance supports maintenance, loans, delinquency penalties, and sabotage trigger (`LoanPlans.csv`, `BuildingMaintenanceCosts.csv`).
-- Ape NPC loan interaction is enabled (`LoanSharkApeNpc`), including delinquency consequences and recovery loop.
+- Ape NPC loan interaction (`LoanSharkApeNpc`) is phase-locked and unlocks with full economy progression.
 
 ### Environment + Farm
 
@@ -135,6 +136,14 @@ Release checklist: [Release Readiness Checklist](Doc/Dev/Release_Readiness_Check
 - `UIManager` now supports explicit celebration status entries for memorable progression moments.
 - `BuildingInfoPanel` shows upgrade/repair previews before action.
 - `PrototypeImplementationTool` auto-creates critical UI wiring to reduce scene setup mistakes.
+- `RaidAlertUI` and `EconomyDashboard` are now progression-gated at bootstrap (`Step 8+` and `Step 9+` respectively).
+
+## Phase Progression Locks
+
+- `GameBootstrapper.progressionStep` is the single runtime gate for progression-sensitive systems.
+- `Step < 8`: `RaidAlertUI` remains hidden.
+- `Step < 9`: `PriceVolatility` is disabled in `MarketSystem`; `LoanSharkApeNpc` interaction and `CityFinanceSystem` loan intake stay locked; `EconomyDashboard` and `LoanPanel` remain hidden.
+- `Step >= 9`: full economy behaviors unlock (volatility + loan/debt interaction + economy panel visibility).
 
 ## Asset Store Compatibility (In Progress)
 

@@ -38,6 +38,7 @@ namespace FantasyMerchant.Core
         [SerializeField] private PriceVolatilitySystem priceVolatility;
         [SerializeField] private ItemSinkSystem itemSink;
         [SerializeField] private SaveSystem saveSystem;
+        [SerializeField, Range(1, 10)] private int progressionStep = 4;
 
         private void Awake()
         {
@@ -68,6 +69,7 @@ namespace FantasyMerchant.Core
             market?.Initialize(ledger, inventory);
             itemSink?.Initialize(ledger, inventory);
             saveSystem?.Initialize();
+            ApplyProgressionLocks();
         }
 
         private void EnsureReferences()
@@ -125,6 +127,62 @@ namespace FantasyMerchant.Core
 
             panel.BindSystems(heroRoster, heroGradeExchange);
             panel.SetDefaultSelection(heroRoster != null ? heroRoster.ActiveDungeonHeroId : string.Empty, "HEART_T1");
+        }
+
+        private void ApplyProgressionLocks()
+        {
+            bool isStep9OrLater = progressionStep >= 9;
+            bool isStep8OrLater = progressionStep >= 8;
+
+            market?.SetVolatilityEnabled(isStep9OrLater);
+            cityFinance?.SetLoansEnabled(isStep9OrLater);
+
+            LoanSharkApeNpc loanNpc = FindAnyObjectByType<LoanSharkApeNpc>();
+            if (loanNpc != null)
+            {
+                loanNpc.SetInteractionEnabled(isStep9OrLater);
+                loanNpc.gameObject.SetActive(isStep9OrLater);
+            }
+
+            SetUiGroupActive<RaidAlertUI>(isStep8OrLater);
+            SetUiGroupActive<EconomyDashboard>(isStep9OrLater);
+            SetUiPanelActive("LoanPanel", isStep9OrLater);
+        }
+
+        private static void SetUiGroupActive<T>(bool active) where T : Component
+        {
+            T[] instances = FindObjectsByType<T>(FindObjectsSortMode.None);
+            for (int i = 0; i < instances.Length; i++)
+            {
+                T instance = instances[i];
+                if (instance != null)
+                {
+                    instance.gameObject.SetActive(active);
+                }
+            }
+        }
+
+        private static void SetUiPanelActive(string panelName, bool active)
+        {
+            if (string.IsNullOrWhiteSpace(panelName))
+            {
+                return;
+            }
+
+            UIManager manager = UIManager.Instance ?? FindAnyObjectByType<UIManager>();
+            if (manager == null)
+            {
+                return;
+            }
+
+            if (active)
+            {
+                manager.ShowPanel(panelName);
+            }
+            else
+            {
+                manager.HidePanel(panelName);
+            }
         }
     }
 }
