@@ -26,6 +26,7 @@ For full contributor workflow (setup, checks, PR/release gates), use [CONTRIBUTI
 Quickstart docs:
 - [Unity Quickstart (Illustrated)](Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md)
 - [5-Minute Play Mode Smoke Script](Doc/Dev/Unity_PlayMode_Smoke_5min.md)
+- [Asset Store Import SOP](Doc/Dev/Asset_Import_SOP.md)
 - [Contributing Guide](CONTRIBUTING.md)
 - [Game Design Overview](Doc/Design/GameDesign_Overview.md)
 
