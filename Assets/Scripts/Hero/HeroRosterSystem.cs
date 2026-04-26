@@ -143,8 +143,9 @@ namespace FantasyMerchant.Hero
                 return false;
             }
 
-            UnityEngine.Random.InitState(seed + hero.level);
-            int roll = UnityEngine.Random.Range(0, 100);
+            int finalSeed = unchecked(seed + (hero.level * 7919));
+            var random = new System.Random(finalSeed);
+            int roll = random.Next(0, 100);
             hero.grade = roll switch
             {
                 < 45 => HeroGrade.C,
@@ -198,6 +199,34 @@ namespace FantasyMerchant.Hero
             }
 
             return specializationBalance.GetMarketProfitMultiplier(hero.specialization);
+        }
+
+        public bool TryGetHeroGrade(string heroId, out HeroGrade grade)
+        {
+            HeroInstanceState hero = FindHero(heroId);
+            if (hero == null)
+            {
+                grade = HeroGrade.C;
+                return false;
+            }
+
+            grade = hero.grade;
+            return true;
+        }
+
+        public float GetCombatMultiplierForSpecialization(HeroSpecialization specialization)
+        {
+            return specializationBalance != null ? specializationBalance.GetCombatMultiplier(specialization) : 1f;
+        }
+
+        public float GetResourceCostMultiplierForSpecialization(HeroSpecialization specialization)
+        {
+            return specializationBalance != null ? specializationBalance.GetResourceCostMultiplier(specialization) : 1f;
+        }
+
+        public float GetMarketProfitMultiplierForSpecialization(HeroSpecialization specialization)
+        {
+            return specializationBalance != null ? specializationBalance.GetMarketProfitMultiplier(specialization) : 1f;
         }
 
         private HeroInstanceState FindHero(string heroId)

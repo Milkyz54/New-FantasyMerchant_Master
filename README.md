@@ -9,6 +9,9 @@ Recent updates:
 - Added CSV-driven dungeon loot drops via `DungeonItemDropTable.csv`.
 - Added global in-scene status history with `Clear Status` control.
 - Expanded release smoke checks for finance delinquency and repair loops.
+- Added first Boss Heart guaranteed WOW flow and celebration status messaging.
+- Added soft-intro raid warning mode (warning-first, optional activation gate).
+- Hardened reroll RNG isolation, market overflow guards, and save payload signature checks.
 
 ## Getting Started (How to Run)
 
@@ -113,6 +116,7 @@ Release checklist: [Release Readiness Checklist](Doc/Dev/Release_Readiness_Check
 - Hero specialization is CSV-driven via `HeroSpecialization.csv` (`Berserker`, `Guardian`, `Trader`).
 - Hero swap cooldown is enforced.
 - Severe delinquency can block hero dungeon/defense assignment until recovery.
+- Hero panel now reports clearer before/after feedback for grade reroll/upgrade and specialization effects.
 
 ### City + Economy
 
@@ -128,6 +132,7 @@ Release checklist: [Release Readiness Checklist](Doc/Dev/Release_Readiness_Check
 ### UI + Tooling
 
 - `UIManager` shows global status history (last 3 lines) for outcomes like dungeon loot and supports a `Clear Status` action.
+- `UIManager` now supports explicit celebration status entries for memorable progression moments.
 - `BuildingInfoPanel` shows upgrade/repair previews before action.
 - `PrototypeImplementationTool` auto-creates critical UI wiring to reduce scene setup mistakes.
 

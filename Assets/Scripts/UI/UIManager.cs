@@ -62,6 +62,15 @@ namespace FantasyMerchant.UI
             }
         }
 
+        public void ShowCelebration(string title, string details)
+        {
+            string safeTitle = string.IsNullOrWhiteSpace(title) ? "Celebration" : title.Trim();
+            string safeDetails = string.IsNullOrWhiteSpace(details) ? string.Empty : details.Trim();
+            ShowGlobalStatus(string.IsNullOrEmpty(safeDetails)
+                ? $"[WOW] {safeTitle}"
+                : $"[WOW] {safeTitle} - {safeDetails}");
+        }
+
         public void ClearGlobalStatusHistory()
         {
             statusHistory.Clear();

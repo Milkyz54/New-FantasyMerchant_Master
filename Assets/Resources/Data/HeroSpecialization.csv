@@ -1,5 +1,5 @@
 Specialization,CombatMultiplier,ResourceCostMultiplier,MarketProfitMultiplier
 None,1.00,1.00,1.00
-Berserker,1.35,1.25,1.00
-Guardian,0.90,1.00,0.90
-Trader,0.75,1.00,1.20
+Berserker,1.40,1.20,0.95
+Guardian,0.95,0.90,0.95
+Trader,0.80,1.00,1.25

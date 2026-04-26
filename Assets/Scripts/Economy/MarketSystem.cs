@@ -24,7 +24,7 @@ namespace FantasyMerchant.Economy
 
         public bool SellItem(string itemId, int amount, int unitPrice)
         {
-            if (inventory == null || ledger == null || unitPrice < 0)
+            if (inventory == null || ledger == null || string.IsNullOrWhiteSpace(itemId) || amount <= 0 || unitPrice < 0)
             {
                 return false;
             }
@@ -38,7 +38,13 @@ namespace FantasyMerchant.Economy
             float envMultiplier = dailyCycle != null ? dailyCycle.GetMarketMultiplier() : 1f;
             float heroMultiplier = heroRoster != null ? heroRoster.GetActiveHeroMarketProfitMultiplier() : 1f;
             int finalUnitPrice = Mathf.Max(0, Mathf.RoundToInt(volatilePrice * envMultiplier * heroMultiplier));
-            ledger.RecordIncome("MarketSell", amount * finalUnitPrice);
+            long totalValue = (long)amount * finalUnitPrice;
+            if (totalValue > int.MaxValue)
+            {
+                return false;
+            }
+
+            ledger.RecordIncome("MarketSell", (int)totalValue);
             return true;
         }
     }

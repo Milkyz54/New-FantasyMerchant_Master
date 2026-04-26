@@ -80,8 +80,12 @@ namespace FantasyMerchant.UI
             ResolveReferences();
             heroId = ResolveHeroId(heroId);
             heartId = ResolveHeartId(heartId);
+            HeroGrade before = TryGetHeroGrade(heroId);
             bool ok = exchange != null && exchange.ExchangeBossHeartForGrade(heroId, heartId);
-            SetStatus(ok ? $"Grade upgraded for {heroId}" : $"Failed grade exchange for {heroId}");
+            HeroGrade after = TryGetHeroGrade(heroId);
+            SetStatus(ok
+                ? $"Grade upgraded: {heroId} {before} -> {after}"
+                : $"Failed grade exchange for {heroId}");
         }
 
         public void RerollGrade(string heroId, string heartId)
@@ -89,8 +93,12 @@ namespace FantasyMerchant.UI
             ResolveReferences();
             heroId = ResolveHeroId(heroId);
             heartId = ResolveHeartId(heartId);
+            HeroGrade before = TryGetHeroGrade(heroId);
             bool ok = exchange != null && exchange.RerollHeroGradeWithHeart(heroId, heartId);
-            SetStatus(ok ? $"Grade rerolled for {heroId}" : $"Failed grade reroll for {heroId}");
+            HeroGrade after = TryGetHeroGrade(heroId);
+            SetStatus(ok
+                ? $"Grade rerolled: {heroId} {before} -> {after}"
+                : $"Failed grade reroll for {heroId}");
         }
 
         public void ApplySpecialization(string heroId, string heartId, HeroSpecialization specialization)
@@ -98,10 +106,21 @@ namespace FantasyMerchant.UI
             ResolveReferences();
             heroId = ResolveHeroId(heroId);
             heartId = ResolveHeartId(heartId);
+            float combatBefore = roster != null ? roster.GetActiveHeroCombatMultiplier() : 1f;
+            float costBefore = roster != null ? roster.GetActiveHeroResourceCostMultiplier() : 1f;
+            float marketBefore = roster != null ? roster.GetActiveHeroMarketProfitMultiplier() : 1f;
             bool ok = exchange != null && exchange.ApplyHeartSpecialization(heroId, heartId, specialization);
-            SetStatus(ok
-                ? $"Specialization set: {heroId} -> {specialization}"
-                : $"Failed specialization upgrade for {heroId}");
+            if (!ok)
+            {
+                SetStatus($"Failed specialization upgrade for {heroId}");
+                return;
+            }
+
+            float combatAfter = roster != null ? roster.GetActiveHeroCombatMultiplier() : 1f;
+            float costAfter = roster != null ? roster.GetActiveHeroResourceCostMultiplier() : 1f;
+            float marketAfter = roster != null ? roster.GetActiveHeroMarketProfitMultiplier() : 1f;
+            SetStatus(
+                $"Spec set: {heroId} -> {specialization} | Combat {combatBefore:0.00}->{combatAfter:0.00}, Cost {costBefore:0.00}->{costAfter:0.00}, Profit {marketBefore:0.00}->{marketAfter:0.00}");
         }
 
         public void ApplySpecializationByName(string heroId, string heartId, string specializationName)
@@ -243,7 +262,18 @@ namespace FantasyMerchant.UI
                 statusText.text = message;
             }
 
+            UIManager.Instance?.ShowGlobalStatus(message);
             Debug.Log($"[HeroManagementPanel] {message}");
+        }
+
+        private HeroGrade TryGetHeroGrade(string heroId)
+        {
+            if (roster != null && roster.TryGetHeroGrade(heroId, out HeroGrade grade))
+            {
+                return grade;
+            }
+
+            return HeroGrade.C;
         }
     }
 }

@@ -19,7 +19,8 @@ namespace FantasyMerchant.Economy
                 return;
             }
 
-            Gold += amount;
+            long next = (long)Gold + amount;
+            Gold = next > int.MaxValue ? int.MaxValue : (int)next;
         }
 
         public bool TryRecordExpense(string source, int amount)
@@ -29,7 +30,8 @@ namespace FantasyMerchant.Economy
                 return false;
             }
 
-            Gold -= amount;
+            long next = (long)Gold - amount;
+            Gold = next < 0 ? 0 : (int)next;
             return true;
         }
     }
