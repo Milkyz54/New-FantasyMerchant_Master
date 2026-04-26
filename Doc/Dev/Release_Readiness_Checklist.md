@@ -35,7 +35,9 @@ Use this checklist before tagging a production build.
 - [ ] `MonsterSpawner` tracks active enemies and defeat events.
 - [ ] `DungeonSystem` grants clear reward and returns to `Main`.
 - [ ] `BossRaidManager` warning/active/clear flow runs without null references.
+- [ ] Soft-intro raid mode can complete warning phase without immediate attack (when enabled).
 - [ ] `BossHeartManager` roll+grant flow works with pity stacks.
+- [ ] First Boss Heart onboarding flow guarantees first drop and shows celebration status.
 
 ## 6) Farm + Resource + Crafting
 
@@ -52,6 +54,7 @@ Use this checklist before tagging a production build.
 ## 8) Save / Load Integrity
 
 - [ ] `SaveSystem` initialize/save/load calls do not throw exceptions.
+- [ ] Tampered save payload signature is rejected safely (no corrupted state applied).
 - [ ] Scene transition (`Main` <-> `Dungeon`) does not break bootstrap wiring.
 
 ## 9) Automated Test Gate (EditMode)
@@ -62,6 +65,7 @@ Use this checklist before tagging a production build.
 - [ ] `StaminaCostTableTests` / `FarmLifecycleTests` pass.
 - [ ] `BossRaidManagerTests` / `BossHeartSystemTests` pass.
 - [ ] `CityBuildingSystemTests` / `PriceVolatilitySystemTests` / `ItemSinkSystemTests` pass.
+- [ ] `MarketSystemTests` / `SaveSystemTests` / `BossHeartSystemTests` / `BossRaidManagerTests` new hardening scenarios pass.
 
 ### Recommended CLI command
 

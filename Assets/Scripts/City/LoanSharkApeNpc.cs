@@ -13,6 +13,7 @@ namespace FantasyMerchant.City
         [SerializeField] private float interactionRange = 2.2f;
         [SerializeField] private CityFinanceSystem financeSystem;
         [SerializeField] private Transform playerTransform;
+        [SerializeField] private bool interactionEnabled = true;
 
         private void Awake()
         {
@@ -22,6 +23,11 @@ namespace FantasyMerchant.City
         private void Update()
         {
             ResolveReferences();
+            if (!interactionEnabled)
+            {
+                return;
+            }
+
             if (financeSystem == null || playerTransform == null)
             {
                 return;
@@ -52,6 +58,15 @@ namespace FantasyMerchant.City
                 {
                     playerTransform = player.transform;
                 }
+            }
+        }
+
+        public void SetInteractionEnabled(bool enabled)
+        {
+            interactionEnabled = enabled;
+            if (!enabled)
+            {
+                UIManager.Instance?.ShowGlobalStatus("Loan system remains locked for this phase.");
             }
         }
     }

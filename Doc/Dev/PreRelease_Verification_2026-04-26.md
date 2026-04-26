@@ -27,6 +27,11 @@
 - Roster cooldown state resets on re-initialize.
 - Building repair now supports CSV-driven costs with safe refund path if mixed-cost payment fails.
 - Building upgrade/repair preview queries are exposed via non-mutating APIs before action commit.
+- Hero reroll now uses isolated local RNG and no longer mutates Unity global random state.
+- Market sell flow now rejects overflow-prone transactions and validates amount/item inputs.
+- Save payload now includes integrity signature and rejects tampered payloads while preserving legacy load fallback.
+- First Boss Heart drop can be guaranteed for onboarding WOW flow and emits celebration status.
+- Boss raid warning now supports soft-intro mode that can end without immediate attack.
 
 ## Editor/Test Coverage Confirmed
 
@@ -34,6 +39,10 @@
 - `Assets/Tests/Editor/HeroSystemsTests.cs`
 - `Assets/Tests/Editor/CityBuildingSystemTests.cs`
 - `Assets/Scripts/Tools/Editor/BootstrapReferenceValidator.cs`
+- `Assets/Tests/Editor/BossHeartSystemTests.cs` (first-drop guarantee coverage)
+- `Assets/Tests/Editor/BossRaidManagerTests.cs` (soft-intro warning coverage)
+- `Assets/Tests/Editor/SaveSystemTests.cs` (tamper-signature rejection coverage)
+- `Assets/Tests/Editor/MarketSystemTests.cs` (overflow transaction rejection coverage)
 
 ## Manual In-Editor Smoke Test (Recommended Before External Build)
 

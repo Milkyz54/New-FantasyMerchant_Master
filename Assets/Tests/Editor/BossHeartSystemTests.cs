@@ -59,6 +59,42 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(invGo);
         }
 
+        [Test]
+        public void BossHeartManager_GuaranteesFirstDrop_EvenAtZeroRate()
+        {
+            var managerGo = new GameObject("manager");
+            var calcGo = new GameObject("calc");
+            var loaderGo = new GameObject("loader");
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inv");
+
+            var manager = managerGo.AddComponent<BossHeartManager>();
+            var calculator = calcGo.AddComponent<BossHeartDropCalculator>();
+            var loader = loaderGo.AddComponent<BossHeartTableLoader>();
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+
+            SetPrivateField(loader, "dropTableCsv", new TextAsset("BossID,HeartID,BaseDropRate\nBOSS_ZERO,HEART_ZERO,0.0\n"));
+            SetPrivateField(manager, "tableLoader", loader);
+            SetPrivateField(manager, "dropCalculator", calculator);
+            SetPrivateField(manager, "guaranteeFirstHeartDrop", true);
+
+            ledger.Initialize();
+            inventory.Initialize();
+            manager.Initialize(ledger, inventory);
+
+            bool dropped = manager.TryRollAndGrant("BOSS_ZERO", new DropContext(), "Dungeon");
+
+            Assert.IsTrue(dropped);
+            Assert.AreEqual(1, inventory.GetCount("HEART_ZERO"));
+
+            Object.DestroyImmediate(managerGo);
+            Object.DestroyImmediate(calcGo);
+            Object.DestroyImmediate(loaderGo);
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+        }
+
         private static void SetPrivateField(Object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);

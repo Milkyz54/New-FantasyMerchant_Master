@@ -37,6 +37,8 @@ namespace FantasyMerchant.Combat.BossRaid
         [SerializeField] private RaidAlertUI alertUI;
         [SerializeField] private Transform citySpawnPoint;
         [SerializeField] private List<RaidWaveConfig> raidWaves = new List<RaidWaveConfig>();
+        [SerializeField] private bool softIntroRaidMode = true;
+        [SerializeField] private bool allowRaidActivationDuringSoftIntro;
 
         private ILedgerSystem ledger;
         private CityBuildingSystem city;
@@ -91,6 +93,15 @@ namespace FantasyMerchant.Combat.BossRaid
             warningTimer -= deltaTime;
             if (warningTimer <= 0f)
             {
+                if (softIntroRaidMode && !allowRaidActivationDuringSoftIntro)
+                {
+                    alertUI?.ShowSoftIntroResolved();
+                    UIManager.Instance?.ShowGlobalStatus("Raid scouts spotted. No attack yet - prepare defenses.");
+                    State = RaidState.Idle;
+                    activeWave = null;
+                    return;
+                }
+
                 ActivateRaid();
             }
         }
@@ -130,6 +141,7 @@ namespace FantasyMerchant.Combat.BossRaid
             State = RaidState.Warning;
             warningTimer = Mathf.Max(0f, wave.warningSeconds);
             alertUI?.ShowWarning(wave.warningSeconds);
+            UIManager.Instance?.ShowGlobalStatus($"Raid warning: {wave.bossId} incoming soon.");
         }
 
         private void ActivateRaid()

@@ -3,12 +3,27 @@ using FantasyMerchant.Economy;
 using FantasyMerchant.Hero;
 using FantasyMerchant.Player;
 using System;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace FantasyMerchant.Core
 {
     public class SaveSystem : MonoBehaviour
     {
+        [Serializable]
+        private class SavePayload
+        {
+            public int version;
+            public string dataJson;
+            public string signature;
+        }
+
         private const string SaveKey = "FantasyMerchant.SaveFile";
+        private const int SaveVersion = 2;
+        private const int MaxAllowedGold = 1_000_000_000;
+        private const string SignatureSalt = "FantasyMerchant_Save_Signature_v2";
+        private static readonly Regex HeroIdPattern = new Regex("^HERO_[A-Z0-9_]+$");
 
         [SerializeField] private LedgerSystem ledger;
         [SerializeField] private HeroRosterSystem heroRoster;
@@ -23,8 +38,16 @@ namespace FantasyMerchant.Core
         {
             ResolveReferences();
             GameSaveFile file = CaptureCurrentState();
-            string json = JsonUtility.ToJson(file);
-            PlayerPrefs.SetString(SaveKey, json);
+            string dataJson = JsonUtility.ToJson(file);
+            SavePayload payload = new SavePayload
+            {
+                version = SaveVersion,
+                dataJson = dataJson,
+                signature = ComputeSignature(dataJson)
+            };
+
+            string payloadJson = JsonUtility.ToJson(payload);
+            PlayerPrefs.SetString(SaveKey, payloadJson);
             PlayerPrefs.Save();
         }
 
@@ -36,13 +59,13 @@ namespace FantasyMerchant.Core
                 return;
             }
 
-            string json = PlayerPrefs.GetString(SaveKey, string.Empty);
-            if (string.IsNullOrWhiteSpace(json))
+            string raw = PlayerPrefs.GetString(SaveKey, string.Empty);
+            if (string.IsNullOrWhiteSpace(raw))
             {
                 return;
             }
 
-            GameSaveFile file = JsonUtility.FromJson<GameSaveFile>(json);
+            GameSaveFile file = TryParsePayload(raw);
             ApplySaveFile(file);
         }
 
@@ -51,7 +74,7 @@ namespace FantasyMerchant.Core
             ResolveReferences();
             return new GameSaveFile
             {
-                gold = ledger != null ? Mathf.Max(0, ledger.Gold) : 0,
+                gold = ledger != null ? Mathf.Clamp(ledger.Gold, 0, MaxAllowedGold) : 0,
                 playerHeroId = ResolvePlayerHeroId(),
                 savedAtUnixSeconds = (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds()
             };
@@ -98,7 +121,7 @@ namespace FantasyMerchant.Core
                 return;
             }
 
-            int clampedGold = Mathf.Max(0, targetGold);
+            int clampedGold = Mathf.Clamp(targetGold, 0, MaxAllowedGold);
             if (ledger.Gold < clampedGold)
             {
                 ledger.RecordIncome("SaveLoadSync", clampedGold - ledger.Gold);
@@ -119,6 +142,16 @@ namespace FantasyMerchant.Core
             }
 
             string normalized = heroId.Trim();
+            if (!HeroIdPattern.IsMatch(normalized))
+            {
+                normalized = "HERO_FALLBACK";
+            }
+
+            if (heroRoster != null && !heroRoster.ContainsHero(normalized))
+            {
+                normalized = heroRoster.ActiveDungeonHeroId;
+            }
+
             if (playerStats != null)
             {
                 playerStats.SetPlayerHeroId(normalized);
@@ -128,6 +161,40 @@ namespace FantasyMerchant.Core
             {
                 heroRoster.SetActiveDungeonHero(normalized);
             }
+        }
+
+        private static string ComputeSignature(string dataJson)
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes($"{SignatureSalt}:{dataJson}");
+            byte[] hash;
+            using (SHA256 sha = SHA256.Create())
+            {
+                hash = sha.ComputeHash(bytes);
+            }
+
+            return Convert.ToBase64String(hash);
+        }
+
+        private static GameSaveFile TryParsePayload(string raw)
+        {
+            SavePayload payload = JsonUtility.FromJson<SavePayload>(raw);
+            if (payload != null &&
+                payload.version >= SaveVersion &&
+                !string.IsNullOrWhiteSpace(payload.dataJson) &&
+                !string.IsNullOrWhiteSpace(payload.signature))
+            {
+                string expected = ComputeSignature(payload.dataJson);
+                if (payload.signature == expected)
+                {
+                    return JsonUtility.FromJson<GameSaveFile>(payload.dataJson);
+                }
+
+                Debug.LogWarning("[SaveSystem] Save signature mismatch. Ignoring tampered payload.");
+                return null;
+            }
+
+            // Backward compatibility with legacy v1 raw save format.
+            return JsonUtility.FromJson<GameSaveFile>(raw);
         }
     }
 }

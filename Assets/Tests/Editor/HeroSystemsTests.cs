@@ -316,6 +316,33 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(financeGo);
         }
 
+        [Test]
+        public void HeroRoster_Reroll_DoesNotMutateUnityGlobalRandomState()
+        {
+            var rosterGo = new GameObject("roster");
+            var roster = rosterGo.AddComponent<HeroRosterSystem>();
+            var hero = ScriptableObject.CreateInstance<HeroData>();
+            SetField(hero, "heroId", "HERO_A");
+            SetField(hero, "grade", HeroGrade.C);
+            SetField(roster, "starterHeroes", new System.Collections.Generic.List<HeroData> { hero });
+            roster.Initialize();
+
+            Random.InitState(12345);
+            float expectedFirst = Random.value;
+            float expectedSecond = Random.value;
+
+            Random.InitState(12345);
+            float actualFirst = Random.value;
+            roster.RerollHeroGrade("HERO_A", 999);
+            float actualSecond = Random.value;
+
+            Assert.AreEqual(expectedFirst, actualFirst);
+            Assert.AreEqual(expectedSecond, actualSecond);
+
+            Object.DestroyImmediate(hero);
+            Object.DestroyImmediate(rosterGo);
+        }
+
         private static void SetField(Object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);

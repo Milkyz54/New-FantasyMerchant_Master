@@ -34,6 +34,7 @@ namespace FantasyMerchant.Economy
         [SerializeField] private DailyCycleSystem dailyCycle;
         [SerializeField] private CityBuildingSystem city;
         [SerializeField] private int apeSabotageThresholdDays = 5;
+        [SerializeField] private bool loansEnabled = true;
 
         private readonly List<LoanPlan> loanPlans = new List<LoanPlan>();
         private ILedgerSystem ledger;
@@ -72,7 +73,7 @@ namespace FantasyMerchant.Economy
 
         public bool TryTakeLoan(string planId)
         {
-            if (ledger == null || activeLoan != null || string.IsNullOrWhiteSpace(planId))
+            if (!loansEnabled || ledger == null || activeLoan != null || string.IsNullOrWhiteSpace(planId))
             {
                 return false;
             }
@@ -104,6 +105,11 @@ namespace FantasyMerchant.Economy
         public bool TryTakeLoanFromApeNpc(string planId)
         {
             return TryTakeLoan(planId);
+        }
+
+        public void SetLoansEnabled(bool enabled)
+        {
+            loansEnabled = enabled;
         }
 
         public void TickDailyFinance()
