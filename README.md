@@ -44,7 +44,7 @@ The project now runs on the new modular structure under `Assets/Scripts`:
 - `City` — unlock/repair/passive income systems
 - `Economy` — ledger, inventory, market, volatility, item sink
 - `Environment` — daily cycle, weather, and season systems
-- `UI` — UI manager, HUD/panels, raid alert, hero management panel (switch dungeon/city roles + heart exchange + specialization choice)
+- `UI` — UI manager, HUD/panels, raid alert, hero panel (class/spec switch + heart exchange + specialization choice)
 - `Tools/Editor` — setup and validation tools for scene wiring
 
 ## Scenes and Build Settings
