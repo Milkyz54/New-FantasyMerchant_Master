@@ -1,5 +1,4 @@
 using FantasyMerchant.Economy;
-using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -17,12 +16,14 @@ namespace FantasyMerchant.City
 
         private void Awake()
         {
-            ResolveReferences();
+            if (financeSystem == null || playerTransform == null)
+            {
+                Debug.LogWarning("[LoanSharkApeNpc] Missing references. Assign financeSystem and playerTransform.");
+            }
         }
 
         private void Update()
         {
-            ResolveReferences();
             if (!interactionEnabled)
             {
                 return;
@@ -48,17 +49,10 @@ namespace FantasyMerchant.City
             }
         }
 
-        private void ResolveReferences()
+        public void Initialize(CityFinanceSystem finance, Transform player)
         {
-            financeSystem ??= FindAnyObjectByType<CityFinanceSystem>();
-            if (playerTransform == null)
-            {
-                PlayerController player = FindAnyObjectByType<PlayerController>();
-                if (player != null)
-                {
-                    playerTransform = player.transform;
-                }
-            }
+            financeSystem = finance;
+            playerTransform = player;
         }
 
         public void SetInteractionEnabled(bool enabled)

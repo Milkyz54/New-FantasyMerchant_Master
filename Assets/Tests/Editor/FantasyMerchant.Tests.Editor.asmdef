@@ -2,7 +2,8 @@
   "name": "FantasyMerchant.Tests.Editor",
   "rootNamespace": "",
   "references": [
-    "FantasyMerchant.Runtime"
+    "FantasyMerchant.Runtime",
+    "Unity.TextMeshPro"
   ],
   "includePlatforms": [
     "Editor"

@@ -10,6 +10,10 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void Apply_UsesCsvMultiplier()
         {
+            var phaseGo = new GameObject("phase");
+            var phaseManager = phaseGo.AddComponent<FantasyMerchant.Core.GamePhaseManager>();
+            phaseManager.TryAdvance(FantasyMerchant.Core.GamePhase.Phase3);
+
             var go = new GameObject("volatility");
             var system = go.AddComponent<PriceVolatilitySystem>();
             SetField(system, "volatilityCsv", new TextAsset("ItemID,Multiplier\nTurnip,1.5\n"));
@@ -17,6 +21,20 @@ namespace FantasyMerchant.Tests.Editor
 
             int priced = system.Apply("Turnip", 10);
             Assert.AreEqual(15, priced);
+            Object.DestroyImmediate(phaseGo);
+            Object.DestroyImmediate(go);
+        }
+
+        [Test]
+        public void GetMultiplier_Phase1_ReturnsOne()
+        {
+            var go = new GameObject("volatility");
+            var system = go.AddComponent<PriceVolatilitySystem>();
+            SetField(system, "volatilityCsv", new TextAsset("ItemID,Multiplier\nTurnip,1.5\n"));
+            system.Initialize();
+
+            float multiplier = system.GetMultiplier("Turnip");
+            Assert.AreEqual(1f, multiplier);
             Object.DestroyImmediate(go);
         }
 

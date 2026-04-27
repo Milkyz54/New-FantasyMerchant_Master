@@ -42,17 +42,16 @@ namespace FantasyMerchant.Environment
             return season * weather;
         }
 
+        public float GetSeasonMarketMultiplier()
+        {
+            return seasonSystem != null ? seasonSystem.GetMarketMultiplier() : 1f;
+        }
+
         private T EnsureComponent<T>(T current, string name) where T : Component
         {
             if (current != null)
             {
                 return current;
-            }
-
-            T existing = FindAnyObjectByType<T>();
-            if (existing != null)
-            {
-                return existing;
             }
 
             var go = new GameObject(name);

@@ -10,11 +10,12 @@ namespace FantasyMerchant.Map
 
         private void Awake()
         {
-            zoneManager ??= FindAnyObjectByType<MapZoneManager>();
+            zoneManager ??= MapZoneManager.Instance;
         }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
+            zoneManager ??= MapZoneManager.Instance;
             if (!other.CompareTag("Player"))
             {
                 return;
@@ -25,12 +26,19 @@ namespace FantasyMerchant.Map
 
         private void OnTriggerExit2D(Collider2D other)
         {
+            zoneManager ??= MapZoneManager.Instance;
             if (!other.CompareTag("Player"))
             {
                 return;
             }
 
             zoneManager?.PlayerExitedZone(zoneType);
+        }
+
+        public void Configure(ZoneType type, MapZoneManager manager)
+        {
+            zoneType = type;
+            zoneManager = manager;
         }
     }
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Environment;
 using UnityEngine;
 
 namespace FantasyMerchant.Hero
@@ -9,12 +10,17 @@ namespace FantasyMerchant.Hero
     public class HeroRosterSystem : MonoBehaviour
     {
         [SerializeField] private List<HeroData> starterHeroes = new List<HeroData>();
-        [SerializeField] private float switchCooldownSeconds = 600f;
+        [SerializeField, Min(1)] private int switchCooldownDays = 1;
         [SerializeField] private HeroSpecializationBalanceTable specializationBalance;
         [SerializeField] private CityFinanceSystem cityFinance;
+        [SerializeField] private LedgerSystem ledgerSystem;
+        [SerializeField] private FatigueSystem fatigueSystem;
+        [SerializeField] private DailyCycleSystem dailyCycle;
+        [SerializeField, Min(0f)] private float fatigueCostPerSwap = 10f;
+        [SerializeField, Min(0f)] private float fatigueCostCityAssign = 5f;
         private readonly List<HeroInstanceState> heroes = new List<HeroInstanceState>();
         private string activeDungeonHeroId;
-        private float nextAllowedSwitchTime;
+        private int nextAllowedSwitchDay;
 
         public event Action<string> OnDungeonHeroChanged;
         public IReadOnlyList<HeroInstanceState> Heroes => heroes;
@@ -22,18 +28,9 @@ namespace FantasyMerchant.Hero
 
         public void Initialize()
         {
-            if (specializationBalance == null)
-            {
-                specializationBalance = FindAnyObjectByType<HeroSpecializationBalanceTable>();
-            }
-            if (cityFinance == null)
-            {
-                cityFinance = FindAnyObjectByType<CityFinanceSystem>();
-            }
-
             specializationBalance?.Initialize();
             heroes.Clear();
-            nextAllowedSwitchTime = 0f;
+            nextAllowedSwitchDay = 0;
             for (int i = 0; i < starterHeroes.Count; i++)
             {
                 HeroData data = starterHeroes[i];
@@ -42,7 +39,11 @@ namespace FantasyMerchant.Hero
                     continue;
                 }
 
-                heroes.Add(new HeroInstanceState(data.HeroId, data.Grade));
+                var state = new HeroInstanceState(data.HeroId, data.Grade)
+                {
+                    specialization = data.Specialization
+                };
+                heroes.Add(state);
             }
 
             if (heroes.Count > 0)
@@ -75,7 +76,7 @@ namespace FantasyMerchant.Hero
                 return true;
             }
 
-            if (Time.unscaledTime < nextAllowedSwitchTime)
+            if (GetCurrentDay() < nextAllowedSwitchDay)
             {
                 return false;
             }
@@ -85,15 +86,26 @@ namespace FantasyMerchant.Hero
                 return false;
             }
 
+            if (fatigueSystem != null && !fatigueSystem.TrySpendStamina(fatigueCostPerSwap))
+            {
+                return false;
+            }
+
             activeDungeonHeroId = hero.heroId;
-            nextAllowedSwitchTime = Time.unscaledTime + Mathf.Max(0f, switchCooldownSeconds);
+            nextAllowedSwitchDay = GetCurrentDay() + Mathf.Max(1, switchCooldownDays);
             OnDungeonHeroChanged?.Invoke(activeDungeonHeroId);
             return true;
         }
 
         public float GetRemainingSwitchCooldownSeconds()
         {
-            return Mathf.Max(0f, nextAllowedSwitchTime - Time.unscaledTime);
+            int remainingDays = GetRemainingSwitchCooldownDays();
+            return remainingDays <= 0 ? 0f : remainingDays * 86400f;
+        }
+
+        public int GetRemainingSwitchCooldownDays()
+        {
+            return Mathf.Max(0, nextAllowedSwitchDay - GetCurrentDay());
         }
 
         public bool AssignHeroToCityDefense(string heroId, bool assigned)
@@ -105,6 +117,11 @@ namespace FantasyMerchant.Hero
             }
 
             if (assigned && IsHeroLaborStrikeActive())
+            {
+                return false;
+            }
+
+            if (assigned && fatigueSystem != null && !fatigueSystem.TrySpendStamina(fatigueCostCityAssign))
             {
                 return false;
             }
@@ -241,7 +258,14 @@ namespace FantasyMerchant.Hero
 
         private bool IsHeroLaborStrikeActive()
         {
-            return cityFinance != null && cityFinance.DelinquentDays > 5;
+            bool delinquentBlocked = cityFinance != null && cityFinance.IsActionBlocked;
+            bool balanceBlocked = ledgerSystem != null && ledgerSystem.IsBalanceNegativeOrBlocked;
+            return delinquentBlocked || balanceBlocked;
+        }
+
+        private int GetCurrentDay()
+        {
+            return dailyCycle != null ? dailyCycle.TotalDaysElapsed : 0;
         }
     }
 }

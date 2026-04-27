@@ -166,6 +166,43 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(financeGo);
         }
 
+        [Test]
+        public void TryRepayOutstandingDebt_ReducesDebt_AndCanCloseLoan()
+        {
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+            var cityGo = new GameObject("city");
+            var dailyGo = new GameObject("daily");
+            var financeGo = new GameObject("finance");
+
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var daily = dailyGo.AddComponent<DailyCycleSystem>();
+            var finance = financeGo.AddComponent<CityFinanceSystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            daily.Initialize();
+            city.Initialize(ledger, inventory);
+            SetField(finance, "loanPlansCsv", new TextAsset(
+                "PlanId,Principal,InterestRate,TermDays,MissPenaltyRate\n" +
+                "PAYOFF_LOAN,100,0.00,2,0.10\n"));
+            finance.Initialize(ledger, city, daily);
+            Assert.IsTrue(finance.TryTakeLoan("PAYOFF_LOAN"));
+
+            bool repaid = finance.TryRepayOutstandingDebt(1000);
+            Assert.IsTrue(repaid);
+            Assert.IsFalse(finance.HasActiveLoan);
+            Assert.AreEqual(0, finance.OutstandingLoanDebt);
+
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(dailyGo);
+            Object.DestroyImmediate(financeGo);
+        }
+
         private static void SetField(Object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);

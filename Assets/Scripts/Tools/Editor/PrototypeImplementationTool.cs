@@ -8,7 +8,9 @@ using FantasyMerchant.Environment;
 using FantasyMerchant.Farm;
 using FantasyMerchant.Hero;
 using FantasyMerchant.Map;
+using FantasyMerchant.Player;
 using FantasyMerchant.UI;
+using System;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
@@ -86,7 +88,15 @@ namespace FantasyMerchant.Tools.Editor
         {
             CreateRequiredFolders();
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            new GameObject("DungeonRoot");
+            GameObject dungeonRoot = new GameObject("DungeonRoot");
+            GameObject ground = new GameObject("DungeonGround");
+            ground.transform.SetParent(dungeonRoot.transform, false);
+            SpriteRenderer groundRenderer = ground.AddComponent<SpriteRenderer>();
+            groundRenderer.color = new Color(0.16f, 0.16f, 0.2f, 1f);
+            ground.transform.localScale = new Vector3(12f, 8f, 1f);
+
+            PlayerStats playerStats = EnsurePlayerRig();
+            EnsureCameraFollow(playerStats);
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/Dungeon.unity");
             Debug.Log("[Setup] Dungeon scene skeleton created.");
         }
@@ -193,6 +203,7 @@ namespace FantasyMerchant.Tools.Editor
             DungeonSystem dungeon = EnsureChildComponent<DungeonSystem>(root, "DungeonSystem");
             CityBuildingSystem city = EnsureChildComponent<CityBuildingSystem>(root, "CityBuildingSystem");
             CityFinanceSystem cityFinance = EnsureChildComponent<CityFinanceSystem>(root, "CityFinanceSystem");
+            DelinquencySystem delinquency = EnsureChildComponent<DelinquencySystem>(root, "DelinquencySystem");
             LoanSharkApeNpc apeNpc = EnsureChildComponent<LoanSharkApeNpc>(root, "LoanSharkApeNpc");
             PassiveIncomeSystem passiveIncome = EnsureChildComponent<PassiveIncomeSystem>(root, "PassiveIncomeSystem");
             MarketSystem market = EnsureChildComponent<MarketSystem>(root, "MarketSystem");
@@ -205,15 +216,21 @@ namespace FantasyMerchant.Tools.Editor
 
             AssignBootstrapReferences(
                 bootstrapper, csv, ledger, inventory, time, daily, season, weather, zones, tilemap, farm, fatigue,
-                heroRoster, heroSpecBalance, heroGradeExchange, bossHeart, bossRaid, dungeon, city, cityFinance, passiveIncome, market, priceVol, sink, save);
+                heroRoster, heroSpecBalance, heroGradeExchange, bossHeart, bossRaid, dungeon, city, cityFinance, delinquency, passiveIncome, market, priceVol, sink, save);
 
             AssignBossRaidReferences(bossRaid, time, cityDefense, raidAlert);
             AssignMarketReferences(market, priceVol);
             AssignBossHeartReferences(bossHeart);
+            EnsureBasicWorldLayout(zones);
+            PlayerStats playerStats = EnsurePlayerRig();
+            AssignSaveSystemReferences(save, ledger, heroRoster, playerStats);
+            EnsureCameraFollow(playerStats);
             PositionLoanNpc(apeNpc);
             EnsureUiManagerStatusText(uiManager);
+            WireUiManagerPanels(uiManager);
             EnsureHeroManagementButtons(heroRoster, heroGradeExchange);
             EnsureBuildingInfoPanel(city);
+            EnsureHouseAndSleepSystem(daily, fatigue, save, playerStats);
             EnsureMainCamera();
         }
 
@@ -238,6 +255,7 @@ namespace FantasyMerchant.Tools.Editor
             DungeonSystem dungeon,
             CityBuildingSystem city,
             CityFinanceSystem cityFinance,
+            DelinquencySystem delinquency,
             PassiveIncomeSystem passiveIncome,
             MarketSystem market,
             PriceVolatilitySystem priceVol,
@@ -264,6 +282,7 @@ namespace FantasyMerchant.Tools.Editor
             so.FindProperty("dungeonSystem").objectReferenceValue = dungeon;
             so.FindProperty("city").objectReferenceValue = city;
             so.FindProperty("cityFinance").objectReferenceValue = cityFinance;
+            so.FindProperty("delinquencySystem").objectReferenceValue = delinquency;
             so.FindProperty("passiveIncome").objectReferenceValue = passiveIncome;
             so.FindProperty("market").objectReferenceValue = market;
             so.FindProperty("priceVolatility").objectReferenceValue = priceVol;
@@ -299,6 +318,24 @@ namespace FantasyMerchant.Tools.Editor
             SerializedObject so = new SerializedObject(manager);
             so.FindProperty("tableLoader").objectReferenceValue = loader;
             so.FindProperty("dropCalculator").objectReferenceValue = calc;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void AssignSaveSystemReferences(
+            SaveSystem saveSystem,
+            LedgerSystem ledger,
+            HeroRosterSystem heroRoster,
+            PlayerStats playerStats)
+        {
+            if (saveSystem == null)
+            {
+                return;
+            }
+
+            SerializedObject so = new SerializedObject(saveSystem);
+            so.FindProperty("ledger").objectReferenceValue = ledger;
+            so.FindProperty("heroRoster").objectReferenceValue = heroRoster;
+            so.FindProperty("playerStats").objectReferenceValue = playerStats;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -500,6 +537,32 @@ namespace FantasyMerchant.Tools.Editor
             managerSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        private static void WireUiManagerPanels(UIManager uiManager)
+        {
+            if (uiManager == null)
+            {
+                return;
+            }
+
+            GameObject tutorial = GameObject.Find("TutorialOverlay");
+            GameObject hero = GameObject.Find("HeroManagementPanel");
+            GameObject building = GameObject.Find("BuildingInfoPanel");
+            GameObject raid = GameObject.Find("RaidAlertUI");
+            GameObject economy = GameObject.Find("EconomyDashboard");
+            GameObject hud = GameObject.Find("GameHUD");
+            GameObject farmUi = GameObject.Find("FarmUI");
+
+            SerializedObject so = new SerializedObject(uiManager);
+            so.FindProperty("tutorialOverlay").objectReferenceValue = tutorial;
+            so.FindProperty("heroPanel").objectReferenceValue = hero;
+            so.FindProperty("buildingPanel").objectReferenceValue = building;
+            so.FindProperty("raidAlert").objectReferenceValue = raid;
+            so.FindProperty("economyDashboard").objectReferenceValue = economy;
+            so.FindProperty("gameHud").objectReferenceValue = hud;
+            so.FindProperty("farmUi").objectReferenceValue = farmUi;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static GameObject EnsureRoot(string name)
         {
             GameObject existing = GameObject.Find(name);
@@ -677,7 +740,7 @@ namespace FantasyMerchant.Tools.Editor
 
         private static void EnsureEventSystem()
         {
-            EventSystem eventSystem = Object.FindAnyObjectByType<EventSystem>();
+            EventSystem eventSystem = EventSystem.current;
             if (eventSystem != null)
             {
                 return;
@@ -709,6 +772,184 @@ namespace FantasyMerchant.Tools.Editor
             cameraGo.AddComponent<Camera>();
         }
 
+        private static PlayerStats EnsurePlayerRig()
+        {
+            GameObject playerGo = EnsureSceneObject("Player");
+            playerGo.tag = "Player";
+            playerGo.transform.position = Vector3.zero;
+            EnsurePlaceholderSquare(playerGo, "PlayerPlaceholder", new Color(0.2f, 0.9f, 0.25f, 1f), 10);
+
+            Rigidbody2D rb = playerGo.GetComponent<Rigidbody2D>();
+            if (rb == null)
+            {
+                rb = playerGo.AddComponent<Rigidbody2D>();
+            }
+            rb.gravityScale = 0f;
+            rb.freezeRotation = true;
+
+            if (playerGo.GetComponent<CapsuleCollider2D>() == null)
+            {
+                playerGo.AddComponent<CapsuleCollider2D>();
+            }
+
+            PlayerAnimator animator = playerGo.GetComponent<PlayerAnimator>();
+            if (animator == null)
+            {
+                animator = playerGo.AddComponent<PlayerAnimator>();
+            }
+
+            PlayerController controller = playerGo.GetComponent<PlayerController>();
+            if (controller == null)
+            {
+                controller = playerGo.AddComponent<PlayerController>();
+            }
+
+            SerializedObject controllerSo = new SerializedObject(controller);
+            controllerSo.FindProperty("animator").objectReferenceValue = animator;
+            controllerSo.ApplyModifiedPropertiesWithoutUndo();
+
+            PlayerStats stats = playerGo.GetComponent<PlayerStats>();
+            if (stats == null)
+            {
+                stats = playerGo.AddComponent<PlayerStats>();
+            }
+
+            return stats;
+        }
+
+        private static void EnsureCameraFollow(PlayerStats playerStats)
+        {
+            EnsureMainCamera();
+            Camera main = Camera.main;
+            if (main == null)
+            {
+                return;
+            }
+
+            CameraFollow2D follow = main.GetComponent<CameraFollow2D>();
+            if (follow == null)
+            {
+                follow = main.gameObject.AddComponent<CameraFollow2D>();
+            }
+
+            if (playerStats != null)
+            {
+                follow.Initialize(playerStats.transform);
+            }
+
+            if (!main.orthographic)
+            {
+                main.orthographic = true;
+            }
+            main.orthographicSize = 5f;
+            main.transform.position = new Vector3(0f, 0f, -10f);
+        }
+
+        private static void EnsureBasicWorldLayout(MapZoneManager zoneManager)
+        {
+            GameObject ground = EnsureSceneObject("Ground");
+            ground.transform.position = Vector3.zero;
+            SpriteRenderer groundRenderer = ground.GetComponent<SpriteRenderer>();
+            if (groundRenderer == null)
+            {
+                groundRenderer = ground.AddComponent<SpriteRenderer>();
+            }
+            groundRenderer.color = new Color(0.15f, 0.35f, 0.18f, 1f);
+            ground.transform.localScale = new Vector3(12f, 8f, 1f);
+
+            EnsureZone("FarmZone", new Vector3(-3f, 0f, 0f), new Vector2(3f, 3f), ZoneType.Farm, zoneManager);
+            EnsureZone("CityZone", new Vector3(3f, 0f, 0f), new Vector2(3f, 3f), ZoneType.City, zoneManager);
+
+            GameObject dungeonGate = EnsureZone("DungeonGateZone", new Vector3(0f, 2.5f, 0f), new Vector2(2f, 1.5f), ZoneType.DungeonEntrance, zoneManager);
+            if (dungeonGate.GetComponent<DungeonGate>() == null)
+            {
+                dungeonGate.AddComponent<DungeonGate>();
+            }
+        }
+
+        private static GameObject EnsureZone(
+            string name,
+            Vector3 position,
+            Vector2 size,
+            ZoneType zoneType,
+            MapZoneManager zoneManager)
+        {
+            GameObject zoneGo = EnsureSceneObject(name);
+            zoneGo.transform.position = position;
+            EnsureZonePlaceholder(zoneGo, zoneType, size);
+            BoxCollider2D collider = zoneGo.GetComponent<BoxCollider2D>();
+            if (collider == null)
+            {
+                collider = zoneGo.AddComponent<BoxCollider2D>();
+            }
+            collider.isTrigger = true;
+            collider.size = size;
+
+            ZoneTrigger trigger = zoneGo.GetComponent<ZoneTrigger>();
+            if (trigger == null)
+            {
+                trigger = zoneGo.AddComponent<ZoneTrigger>();
+            }
+
+            SerializedObject so = new SerializedObject(trigger);
+            so.FindProperty("zoneType").enumValueIndex = (int)zoneType;
+            so.FindProperty("zoneManager").objectReferenceValue = zoneManager;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return zoneGo;
+        }
+
+        private static void EnsureZonePlaceholder(GameObject zoneGo, ZoneType zoneType, Vector2 size)
+        {
+            Color color = zoneType switch
+            {
+                ZoneType.Farm => new Color(0.45f, 0.28f, 0.15f, 0.7f),
+                ZoneType.City => new Color(0.55f, 0.55f, 0.55f, 0.7f),
+                ZoneType.DungeonEntrance => new Color(0.55f, 0.25f, 0.7f, 0.8f),
+                _ => new Color(1f, 1f, 1f, 0.4f)
+            };
+
+            EnsurePlaceholderSquare(zoneGo, $"{zoneGo.name}_Placeholder", color, 2, size);
+        }
+
+        private static void EnsurePlaceholderSquare(
+            GameObject gameObject,
+            string textureName,
+            Color color,
+            int sortingOrder,
+            Vector2? worldSize = null)
+        {
+            SpriteRenderer renderer = gameObject.GetComponent<SpriteRenderer>();
+            if (renderer == null)
+            {
+                renderer = gameObject.AddComponent<SpriteRenderer>();
+            }
+
+            renderer.sprite = CreateSolidSquareSprite(textureName, color);
+            renderer.sortingOrder = sortingOrder;
+            Vector2 size = worldSize ?? Vector2.one;
+            gameObject.transform.localScale = new Vector3(size.x, size.y, 1f);
+        }
+
+        private static Sprite CreateSolidSquareSprite(string textureName, Color color)
+        {
+            Texture2D texture = new Texture2D(32, 32, TextureFormat.RGBA32, false)
+            {
+                name = textureName,
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+
+            Color[] pixels = new Color[32 * 32];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                pixels[i] = color;
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply();
+            return Sprite.Create(texture, new Rect(0f, 0f, 32f, 32f), new Vector2(0.5f, 0.5f), 32f);
+        }
+
         private static void PositionLoanNpc(LoanSharkApeNpc apeNpc)
         {
             if (apeNpc == null)
@@ -717,6 +958,135 @@ namespace FantasyMerchant.Tools.Editor
             }
 
             apeNpc.transform.position = new Vector3(2f, 0f, 0f);
+        }
+
+        private static void EnsureHouseAndSleepSystem(
+            DailyCycleSystem dailyCycleSystem,
+            FatigueSystem fatigueSystem,
+            SaveSystem saveSystem,
+            PlayerStats playerStats)
+        {
+            GameObject canvasGo = EnsureSceneObject("UI Root");
+            Canvas canvas = canvasGo.GetComponent<Canvas>();
+            if (canvas == null)
+            {
+                canvas = canvasGo.AddComponent<Canvas>();
+            }
+
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            if (canvasGo.GetComponent<CanvasScaler>() == null)
+            {
+                canvasGo.AddComponent<CanvasScaler>();
+            }
+
+            if (canvasGo.GetComponent<GraphicRaycaster>() == null)
+            {
+                canvasGo.AddComponent<GraphicRaycaster>();
+            }
+
+            GameObject sleepPanelGo = EnsureUiChild(canvasGo, "SleepPanel");
+            RectTransform sleepPanelRt = EnsureRectTransform(sleepPanelGo);
+            sleepPanelRt.anchorMin = new Vector2(0.5f, 0.5f);
+            sleepPanelRt.anchorMax = new Vector2(0.5f, 0.5f);
+            sleepPanelRt.pivot = new Vector2(0.5f, 0.5f);
+            sleepPanelRt.anchoredPosition = Vector2.zero;
+            sleepPanelRt.sizeDelta = new Vector2(360f, 180f);
+            EnsureImage(sleepPanelGo, new Color(0.05f, 0.05f, 0.08f, 0.85f));
+
+            Component sleepPanel = EnsureComponentByTypeName(sleepPanelGo, "FantasyMerchant.UI.SleepPanel");
+
+            GameObject summaryPanelGo = EnsureUiChild(canvasGo, "DailySummaryPanel");
+            RectTransform summaryRt = EnsureRectTransform(summaryPanelGo);
+            summaryRt.anchorMin = new Vector2(0.5f, 0.5f);
+            summaryRt.anchorMax = new Vector2(0.5f, 0.5f);
+            summaryRt.pivot = new Vector2(0.5f, 0.5f);
+            summaryRt.anchoredPosition = Vector2.zero;
+            summaryRt.sizeDelta = new Vector2(420f, 220f);
+            EnsureImage(summaryPanelGo, new Color(0.08f, 0.08f, 0.12f, 0.92f));
+
+            Component summaryPanel = EnsureComponentByTypeName(summaryPanelGo, "FantasyMerchant.UI.DailySummaryPanel");
+
+            TextMeshProUGUI summaryText = EnsurePanelLabel(summaryPanelGo, "SummaryText", "Daily Summary Ready", new Vector2(0f, -22f), 96f);
+            summaryText.alignment = TextAlignmentOptions.Center;
+            Button summaryCloseButton = EnsureActionButton(summaryPanelGo, "CloseButton", "Close", new Vector2(0f, -156f));
+            if (summaryPanel != null)
+            {
+                SerializedObject summarySo = new SerializedObject(summaryPanel);
+                summarySo.FindProperty("summaryText").objectReferenceValue = summaryText;
+                summarySo.FindProperty("closeButton").objectReferenceValue = summaryCloseButton;
+                summarySo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            TextMeshProUGUI sleepStatus = EnsurePanelLabel(sleepPanelGo, "StatusText", "นอนหลับเพื่อเริ่มวันใหม่", new Vector2(0f, -24f), 46f);
+            sleepStatus.alignment = TextAlignmentOptions.Center;
+            Button sleepButton = EnsureActionButton(sleepPanelGo, "SleepButton", "นอนหลับ", new Vector2(0f, -94f));
+            Button closeButton = EnsureActionButton(sleepPanelGo, "CloseButton", "ปิด", new Vector2(0f, -132f));
+
+            if (sleepPanel != null)
+            {
+                SerializedObject sleepSo = new SerializedObject(sleepPanel);
+                sleepSo.FindProperty("dailyCycleSystem").objectReferenceValue = dailyCycleSystem;
+                sleepSo.FindProperty("playerStats").objectReferenceValue = playerStats;
+                sleepSo.FindProperty("fatigueSystem").objectReferenceValue = fatigueSystem;
+                sleepSo.FindProperty("saveSystem").objectReferenceValue = saveSystem;
+                sleepSo.FindProperty("dailySummaryPanel").objectReferenceValue = summaryPanelGo;
+                sleepSo.FindProperty("sleepButton").objectReferenceValue = sleepButton;
+                sleepSo.FindProperty("closeButton").objectReferenceValue = closeButton;
+                sleepSo.FindProperty("statusText").objectReferenceValue = sleepStatus;
+                sleepSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            GameObject houseGo = EnsureSceneObject("House");
+            houseGo.transform.position = new Vector3(-1.5f, -1.8f, 0f);
+            EnsurePlaceholderSquare(houseGo, "HousePlaceholder", new Color(0.2f, 0.4f, 0.85f, 1f), 6, new Vector2(1f, 1f));
+            if (houseGo.GetComponent<BoxCollider2D>() == null)
+            {
+                houseGo.AddComponent<BoxCollider2D>();
+            }
+
+            Component houseInteraction = EnsureComponentByTypeName(houseGo, "FantasyMerchant.Map.HouseInteraction");
+            if (houseInteraction != null)
+            {
+                SerializedObject houseSo = new SerializedObject(houseInteraction);
+                houseSo.FindProperty("sleepPanel").objectReferenceValue = sleepPanel;
+                houseSo.FindProperty("playerTransform").objectReferenceValue = playerStats != null ? playerStats.transform : null;
+                houseSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static Component EnsureComponentByTypeName(GameObject target, string fullTypeName)
+        {
+            if (target == null || string.IsNullOrWhiteSpace(fullTypeName))
+            {
+                return null;
+            }
+
+            Component existing = target.GetComponent(fullTypeName);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            Type resolved = Type.GetType(fullTypeName);
+            if (resolved == null)
+            {
+                for (int i = 0; i < AppDomain.CurrentDomain.GetAssemblies().Length; i++)
+                {
+                    var assembly = AppDomain.CurrentDomain.GetAssemblies()[i];
+                    resolved = assembly.GetType(fullTypeName);
+                    if (resolved != null)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            if (resolved == null || !typeof(Component).IsAssignableFrom(resolved))
+            {
+                return null;
+            }
+
+            return target.GetComponent(resolved) ?? target.AddComponent(resolved);
         }
     }
 }

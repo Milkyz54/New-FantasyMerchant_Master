@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using FantasyMerchant.Core;
+using FantasyMerchant.Economy;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,11 +11,20 @@ namespace FantasyMerchant.UI
     {
         public static UIManager Instance { get; private set; }
         [SerializeField] private List<GameObject> panels = new List<GameObject>();
+        [Header("Phase Panels")]
+        [SerializeField] private GameObject tutorialOverlay;
+        [SerializeField] private GameObject heroPanel;
+        [SerializeField] private GameObject buildingPanel;
+        [SerializeField] private GameObject raidAlert;
+        [SerializeField] private GameObject economyDashboard;
+        [SerializeField] private GameObject gameHud;
+        [SerializeField] private GameObject farmUi;
         [SerializeField] private TextMeshProUGUI globalStatusText;
         [SerializeField] private Button clearStatusButton;
         [SerializeField] private int maxStatusHistory = 3;
         private readonly Dictionary<string, GameObject> panelByName = new Dictionary<string, GameObject>();
         private readonly List<string> statusHistory = new List<string>();
+        [SerializeField] private MarketSystem marketSystem;
 
         private void Awake()
         {
@@ -27,12 +38,47 @@ namespace FantasyMerchant.UI
             DontDestroyOnLoad(gameObject);
             RebuildPanelMap();
             BindRuntimeUiEvents();
+            OnPhaseChanged(GamePhaseManager.Current);
+        }
+
+        private void OnEnable()
+        {
+            GamePhaseManager.OnPhaseChanged += OnPhaseChanged;
+        }
+
+        private void OnDisable()
+        {
+            GamePhaseManager.OnPhaseChanged -= OnPhaseChanged;
         }
 
         public void ShowPrompt(string message)
         {
             Debug.Log($"[UI Prompt] {message}");
             ShowGlobalStatus(message);
+        }
+
+        public bool TrySellInventoryItem(string itemId, int amount, int unitPrice)
+        {
+            bool ok = marketSystem != null && marketSystem.SellItem(itemId, amount, unitPrice);
+            ShowGlobalStatus(ok
+                ? $"Sold {itemId} x{amount} for {unitPrice} each"
+                : $"Sell failed: {itemId} x{amount}");
+            return ok;
+        }
+
+        public void BindMarketSystem(MarketSystem market)
+        {
+            marketSystem = market;
+        }
+
+        public void UnlockPanel(string panelName)
+        {
+            SetPanelActive(panelName, true);
+        }
+
+        public void LockPanel(string panelName)
+        {
+            SetPanelActive(panelName, false);
         }
 
         public void ShowGlobalStatus(string message)
@@ -62,6 +108,11 @@ namespace FantasyMerchant.UI
             ShowGlobalStatus(string.IsNullOrEmpty(safeDetails)
                 ? $"[WOW] {safeTitle}"
                 : $"[WOW] {safeTitle} - {safeDetails}");
+        }
+
+        public void ShowAnnouncement(string message)
+        {
+            ShowCelebration("Announcement", message);
         }
 
         public void ClearGlobalStatusHistory()
@@ -135,6 +186,17 @@ namespace FantasyMerchant.UI
             {
                 panel.SetActive(active);
             }
+        }
+
+        private void OnPhaseChanged(GamePhase p)
+        {
+            if (tutorialOverlay != null) tutorialOverlay.SetActive(p == GamePhase.Phase1);
+            if (heroPanel != null) heroPanel.SetActive(p >= GamePhase.Phase2);
+            if (buildingPanel != null) buildingPanel.SetActive(p >= GamePhase.Phase2);
+            if (raidAlert != null) raidAlert.SetActive(p >= GamePhase.Phase3);
+            if (economyDashboard != null) economyDashboard.SetActive(p >= GamePhase.Phase3);
+            if (gameHud != null) gameHud.SetActive(true);
+            if (farmUi != null) farmUi.SetActive(true);
         }
     }
 }

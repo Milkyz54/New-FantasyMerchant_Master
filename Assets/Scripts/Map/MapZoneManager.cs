@@ -14,9 +14,32 @@ namespace FantasyMerchant.Map
 
     public class MapZoneManager : MonoBehaviour
     {
+        public static MapZoneManager Instance { get; private set; }
+
         public ZoneType CurrentZone { get; private set; } = ZoneType.Path;
         public event Action<ZoneType> OnPlayerEnterZone;
         public event Action<ZoneType> OnPlayerExitZone;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            Initialize();
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
 
         public void Initialize()
         {

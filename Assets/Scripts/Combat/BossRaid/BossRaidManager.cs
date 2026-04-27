@@ -3,6 +3,7 @@ using FantasyMerchant.City;
 using FantasyMerchant.Economy;
 using FantasyMerchant.UI;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
@@ -39,12 +40,15 @@ namespace FantasyMerchant.Combat.BossRaid
         [SerializeField] private List<RaidWaveConfig> raidWaves = new List<RaidWaveConfig>();
         [SerializeField] private bool softIntroRaidMode = true;
         [SerializeField] private bool allowRaidActivationDuringSoftIntro;
+        [SerializeField] private bool phase3Only = true;
 
         private ILedgerSystem ledger;
         private CityBuildingSystem city;
         private RaidWaveConfig activeWave;
         private RaidBossEnemy activeBoss;
-        private float warningTimer;
+        private Coroutine raidRoutine;
+        private bool raidScheduleActive;
+        private Action<GamePhase> phaseChangedHandler;
 
         public RaidState State { get; private set; } = RaidState.Idle;
         public int LoadedWaveCount => raidWaves.Count;
@@ -59,50 +63,30 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             LoadWavesFromCsv();
+        }
 
-            if (timeSystem != null)
+        private void Start()
+        {
+            phaseChangedHandler = p =>
             {
-                timeSystem.OnHourChanged -= HandleHourChanged;
-                timeSystem.OnHourChanged += HandleHourChanged;
+                if (!phase3Only || p == GamePhase.Phase3)
+                {
+                    ActivateRaidSchedule();
+                }
+            };
+            GamePhaseManager.OnPhaseChanged += phaseChangedHandler;
+            if (!phase3Only || GamePhaseManager.Current >= GamePhase.Phase3)
+            {
+                ActivateRaidSchedule();
             }
         }
 
         private void OnDestroy()
         {
-            if (timeSystem != null)
+            DeactivateRaidSchedule();
+            if (phaseChangedHandler != null)
             {
-                timeSystem.OnHourChanged -= HandleHourChanged;
-            }
-        }
-
-        private void Update()
-        {
-            if (State == RaidState.Warning)
-            {
-                TickWarning(Time.deltaTime);
-            }
-        }
-
-        public void TickWarning(float deltaTime)
-        {
-            if (State != RaidState.Warning)
-            {
-                return;
-            }
-
-            warningTimer -= deltaTime;
-            if (warningTimer <= 0f)
-            {
-                if (softIntroRaidMode && !allowRaidActivationDuringSoftIntro)
-                {
-                    alertUI?.ShowSoftIntroResolved();
-                    UIManager.Instance?.ShowGlobalStatus("Raid scouts spotted. No attack yet - prepare defenses.");
-                    State = RaidState.Idle;
-                    activeWave = null;
-                    return;
-                }
-
-                ActivateRaid();
+                GamePhaseManager.OnPhaseChanged -= phaseChangedHandler;
             }
         }
 
@@ -123,7 +107,7 @@ namespace FantasyMerchant.Combat.BossRaid
 
         private void HandleHourChanged(int hour)
         {
-            if (State == RaidState.Warning || State == RaidState.Active)
+            if (!raidScheduleActive || State == RaidState.Warning || State == RaidState.Active)
             {
                 return;
             }
@@ -131,49 +115,64 @@ namespace FantasyMerchant.Combat.BossRaid
             RaidWaveConfig wave = raidWaves.Find(w => w.raidHour == hour);
             if (wave != null)
             {
-                StartWarning(wave);
+                StartRaidCoroutine(wave);
             }
         }
 
-        private void StartWarning(RaidWaveConfig wave)
+        private void StartRaidCoroutine(RaidWaveConfig wave)
+        {
+            if (raidRoutine != null)
+            {
+                StopCoroutine(raidRoutine);
+            }
+
+            raidRoutine = StartCoroutine(RaidCoroutine(wave));
+        }
+
+        private IEnumerator RaidCoroutine(RaidWaveConfig wave)
         {
             activeWave = wave;
             State = RaidState.Warning;
-            warningTimer = Mathf.Max(0f, wave.warningSeconds);
             alertUI?.ShowWarning(wave.warningSeconds);
             UIManager.Instance?.ShowGlobalStatus($"Raid warning: {wave.bossId} incoming soon.");
-        }
+            yield return new WaitForSeconds(Mathf.Max(0f, wave.warningSeconds));
 
-        private void ActivateRaid()
-        {
+            if (softIntroRaidMode && !allowRaidActivationDuringSoftIntro)
+            {
+                alertUI?.ShowSoftIntroResolved();
+                UIManager.Instance?.ShowGlobalStatus("Raid scouts spotted. No attack yet - prepare defenses.");
+                State = RaidState.Idle;
+                activeWave = null;
+                raidRoutine = null;
+                yield break;
+            }
+
             if (activeWave == null)
             {
                 State = RaidState.Idle;
-                return;
+                raidRoutine = null;
+                yield break;
             }
 
-            if (citySpawnPoint == null)
+            if (citySpawnPoint == null || activeWave.bossPrefab == null)
             {
-                var spawn = new GameObject("RaidSpawnPoint");
-                spawn.transform.position = transform.position;
-                citySpawnPoint = spawn.transform;
+                State = RaidState.Failed;
+                UIManager.Instance?.ShowGlobalStatus("Raid start failed: spawn point or boss prefab missing.");
+                raidRoutine = null;
+                yield break;
             }
 
             State = RaidState.Active;
-            if (activeWave.bossPrefab != null)
-            {
-                activeBoss = Instantiate(activeWave.bossPrefab, citySpawnPoint.position, Quaternion.identity);
-            }
-            else
-            {
-                // Runtime fallback keeps raid flow alive even when prefab wiring is incomplete.
-                var bossObj = new GameObject($"RaidBoss_{activeWave.bossId}");
-                bossObj.transform.position = citySpawnPoint.position;
-                activeBoss = bossObj.AddComponent<RaidBossEnemy>();
-            }
-
+            activeBoss = Instantiate(activeWave.bossPrefab, citySpawnPoint.position, Quaternion.identity);
+            alertUI?.ShowRaidStartFlash();
             activeBoss.OnDefeated += OnBossDefeated;
             activeBoss.OnCityReached += OnBossReachedCity;
+            raidRoutine = null;
+        }
+
+        public void TickWarning(float deltaTime)
+        {
+            // Warning timing runs inside RaidCoroutine for Step 8 soft intro.
         }
 
         private void OnBossDefeated()
@@ -184,6 +183,10 @@ namespace FantasyMerchant.Combat.BossRaid
         private void OnBossReachedCity(GameObject building)
         {
             defenseSystem?.DamageBuilding(building);
+            State = RaidState.Failed;
+            UIManager.Instance?.ShowGlobalStatus($"Raid hit city at {building?.name ?? "UnknownBuilding"}");
+            CleanupActiveBoss();
+            State = RaidState.Idle;
         }
 
         private void OnRaidCleared()
@@ -210,6 +213,32 @@ namespace FantasyMerchant.Combat.BossRaid
             activeBoss.OnCityReached -= OnBossReachedCity;
             activeBoss = null;
             activeWave = null;
+        }
+
+        private void ActivateRaidSchedule()
+        {
+            if (raidScheduleActive || timeSystem == null)
+            {
+                return;
+            }
+
+            raidScheduleActive = true;
+            timeSystem.OnHourChanged -= HandleHourChanged;
+            timeSystem.OnHourChanged += HandleHourChanged;
+        }
+
+        private void DeactivateRaidSchedule()
+        {
+            if (!raidScheduleActive)
+            {
+                return;
+            }
+
+            raidScheduleActive = false;
+            if (timeSystem != null)
+            {
+                timeSystem.OnHourChanged -= HandleHourChanged;
+            }
         }
 
         private void LoadWavesFromCsv()

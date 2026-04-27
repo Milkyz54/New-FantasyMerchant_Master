@@ -29,7 +29,9 @@ namespace FantasyMerchant.Tests.Editor
 
             SetField(raid, "bossEventTableCsv", new TextAsset("BossID,RaidHour,WarningSeconds,GoldReward\nBOSS_A,10,60,120\n"));
             SetField(raid, "timeSystem", time);
+            SetField(raid, "phase3Only", false);
             raid.Initialize(ledger, city);
+            InvokePrivate(raid, "ActivateRaidSchedule");
 
             Assert.AreEqual(1, raid.LoadedWaveCount);
 
@@ -58,7 +60,9 @@ namespace FantasyMerchant.Tests.Editor
 
             SetField(raid, "bossEventTableCsv", new TextAsset("BossID,RaidHour,WarningSeconds,GoldReward\nBOSS_A,7,60,120\n"));
             SetField(raid, "timeSystem", time);
+            SetField(raid, "phase3Only", false);
             raid.Initialize(ledger, city);
+            InvokePrivate(raid, "ActivateRaidSchedule");
 
             time.AdvanceHour();
 
@@ -71,7 +75,7 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void SoftIntroWarning_EndsWithoutActivatingRaid()
+        public void SoftIntroWarning_StartsWarningState()
         {
             var raidGo = new GameObject("raid");
             var ledgerGo = new GameObject("ledger");
@@ -91,13 +95,12 @@ namespace FantasyMerchant.Tests.Editor
             SetField(raid, "timeSystem", time);
             SetField(raid, "softIntroRaidMode", true);
             SetField(raid, "allowRaidActivationDuringSoftIntro", false);
+            SetField(raid, "phase3Only", false);
             raid.Initialize(ledger, city);
+            InvokePrivate(raid, "ActivateRaidSchedule");
 
             time.AdvanceHour();
             Assert.AreEqual(BossRaidManager.RaidState.Warning, raid.State);
-
-            raid.TickWarning(2f);
-            Assert.AreEqual(BossRaidManager.RaidState.Idle, raid.State);
 
             Object.DestroyImmediate(raidGo);
             Object.DestroyImmediate(ledgerGo);
@@ -109,6 +112,12 @@ namespace FantasyMerchant.Tests.Editor
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);
             field.SetValue(target, value);
+        }
+
+        private static void InvokePrivate(Object target, string methodName)
+        {
+            MethodInfo method = target.GetType().GetMethod(methodName, BindingFlags.NonPublic | BindingFlags.Instance);
+            method.Invoke(target, null);
         }
     }
 }

@@ -1,4 +1,7 @@
 using FantasyMerchant.Economy;
+using FantasyMerchant.Combat.BossHeart;
+using FantasyMerchant.Core;
+using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using System.Collections.Generic;
 using System.Globalization;
@@ -30,29 +33,20 @@ namespace FantasyMerchant.Combat.Dungeon
         [SerializeField] private string dungeonItemDropCsvPath = "Data/DungeonItemDropTable";
         [SerializeField] private List<DungeonItemDropRow> dropRows = new List<DungeonItemDropRow>();
         [SerializeField] private string noLootMessage = "Dungeon clear: no loot dropped";
+        [SerializeField] private BossHeartManager bossHeartManager;
+        [SerializeField] private PlayerStats playerStats;
+        private int clearCount;
 
         public int CurrentFloor => currentFloor;
+        public int ClearCount => clearCount;
 
         public void Initialize()
         {
-            if (spawner == null)
-            {
-                spawner = FindAnyObjectByType<MonsterSpawner>();
-            }
-
-            if (ledger == null)
-            {
-                ledger = FindAnyObjectByType<LedgerSystem>();
-            }
-
-            if (inventory == null)
-            {
-                inventory = FindAnyObjectByType<InventorySystem>();
-            }
-
             LoadDropRows();
             if (spawner != null)
             {
+                spawner.OnMonsterSpawned -= HandleMonsterSpawned;
+                spawner.OnMonsterSpawned += HandleMonsterSpawned;
                 spawner.OnMonsterDefeated -= HandleMonsterDefeated;
                 spawner.OnMonsterDefeated += HandleMonsterDefeated;
                 spawner.SpawnAll();
@@ -76,17 +70,14 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             ledger?.RecordIncome("DungeonClear", clearRewardGold);
+            clearCount++;
             TryGrantItemDropsForCurrentFloor();
+            TryRollBossHeartDropFromDungeon();
             SceneManager.LoadScene(returnSceneName);
         }
 
         public bool TryGrantItemDropsForCurrentFloor()
         {
-            if (inventory == null)
-            {
-                inventory = FindAnyObjectByType<InventorySystem>();
-            }
-
             if (inventory == null || dropRows == null || dropRows.Count == 0)
             {
                 return false;
@@ -222,6 +213,41 @@ namespace FantasyMerchant.Combat.Dungeon
             summary.Append(itemId);
             summary.Append(" x");
             summary.Append(amount);
+        }
+
+        private void TryRollBossHeartDropFromDungeon()
+        {
+            if (bossHeartManager == null)
+            {
+                return;
+            }
+
+            int bossTier = Mathf.Clamp(currentFloor, 1, 3);
+            string bossId = $"BOSS_T{bossTier}";
+            bossHeartManager.TryRollAndGrant(
+                bossId,
+                new DropContext { DungeonFloor = currentFloor, PlayerProxy = playerStats },
+                "DungeonClear");
+        }
+
+        private void HandleMonsterSpawned(SimpleEnemy enemy)
+        {
+            if (enemy == null)
+            {
+                return;
+            }
+
+            enemy.ApplyHpMultiplier(GetEnemyHPMultiplier());
+        }
+
+        private static float GetEnemyHPMultiplier()
+        {
+            return GamePhaseManager.Current switch
+            {
+                GamePhase.Phase1 => 0.3f,
+                GamePhase.Phase2 => 0.7f,
+                _ => 1f
+            };
         }
     }
 }

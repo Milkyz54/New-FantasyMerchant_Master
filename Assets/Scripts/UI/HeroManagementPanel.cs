@@ -1,4 +1,5 @@
 using FantasyMerchant.Hero;
+using FantasyMerchant.Core;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
@@ -12,11 +13,13 @@ namespace FantasyMerchant.UI
         [SerializeField] private HeroGradeExchangeSystem exchange;
         [SerializeField] private TextMeshProUGUI statusText;
         [SerializeField] private TextMeshProUGUI swapCooldownText;
+        [SerializeField] private TextMeshProUGUI heroStatsText;
         [SerializeField] private TMP_InputField heroIdInput;
         [SerializeField] private TMP_InputField heartIdInput;
         [SerializeField] private Button berserkerButton;
         [SerializeField] private Button guardianButton;
         [SerializeField] private Button traderButton;
+        [SerializeField] private FatigueSystem fatigueSystem;
         [SerializeField] private string defaultHeroId = "HERO_FALLBACK";
         [SerializeField] private string defaultHeartId = "HEART_T1";
         [SerializeField] private bool enforceInputValidation = true;
@@ -26,28 +29,37 @@ namespace FantasyMerchant.UI
 
         private void Awake()
         {
-            ResolveReferences();
+            SetPanelUnlocked(GamePhaseManager.Current >= GamePhase.Phase2);
+        }
+
+        private void OnEnable()
+        {
+            GamePhaseManager.OnPhaseChanged += HandlePhaseChanged;
+        }
+
+        private void OnDisable()
+        {
+            GamePhaseManager.OnPhaseChanged -= HandlePhaseChanged;
         }
 
         private void Update()
         {
-            ResolveReferences();
             if (swapCooldownText == null || roster == null)
             {
                 return;
             }
 
-            float cooldown = roster.GetRemainingSwitchCooldownSeconds();
-            swapCooldownText.text = cooldown > 0f
-                ? $"Swap cooldown: {Mathf.CeilToInt(cooldown)}s"
+            int cooldownDays = roster.GetRemainingSwitchCooldownDays();
+            swapCooldownText.text = cooldownDays > 0
+                ? $"Swap cooldown: {cooldownDays} day(s)"
                 : "Swap cooldown: Ready";
+            RefreshHeroStats();
 
             UpdateSpecializationButtonsState();
         }
 
         public void SetDungeonHero(string heroId)
         {
-            ResolveReferences();
             heroId = ResolveHeroId(heroId);
             bool ok = roster != null && roster.SetActiveDungeonHero(heroId);
             if (ok)
@@ -56,10 +68,10 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            float cooldown = roster != null ? roster.GetRemainingSwitchCooldownSeconds() : 0f;
-            if (cooldown > 0f)
+            int cooldownDays = roster != null ? roster.GetRemainingSwitchCooldownDays() : 0;
+            if (cooldownDays > 0)
             {
-                SetStatus($"Swap cooldown active: {Mathf.CeilToInt(cooldown)}s remaining");
+                SetStatus($"Swap cooldown active: {cooldownDays} day(s) remaining");
             }
             else
             {
@@ -69,7 +81,6 @@ namespace FantasyMerchant.UI
 
         public void SetCityDefense(string heroId, bool assigned)
         {
-            ResolveReferences();
             heroId = ResolveHeroId(heroId);
             bool ok = roster != null && roster.AssignHeroToCityDefense(heroId, assigned);
             SetStatus(ok ? $"City defense {(assigned ? "assigned" : "removed")}: {heroId}" : $"Failed city assignment: {heroId}");
@@ -77,7 +88,6 @@ namespace FantasyMerchant.UI
 
         public void ExchangeHeartForGrade(string heroId, string heartId)
         {
-            ResolveReferences();
             heroId = ResolveHeroId(heroId);
             heartId = ResolveHeartId(heartId);
             HeroGrade before = TryGetHeroGrade(heroId);
@@ -90,7 +100,6 @@ namespace FantasyMerchant.UI
 
         public void RerollGrade(string heroId, string heartId)
         {
-            ResolveReferences();
             heroId = ResolveHeroId(heroId);
             heartId = ResolveHeartId(heartId);
             HeroGrade before = TryGetHeroGrade(heroId);
@@ -103,7 +112,6 @@ namespace FantasyMerchant.UI
 
         public void ApplySpecialization(string heroId, string heartId, HeroSpecialization specialization)
         {
-            ResolveReferences();
             heroId = ResolveHeroId(heroId);
             heartId = ResolveHeartId(heartId);
             float combatBefore = roster != null ? roster.GetActiveHeroCombatMultiplier() : 1f;
@@ -188,10 +196,44 @@ namespace FantasyMerchant.UI
             return IsHeroIdValid(heroId) && IsHeartIdValid(heartId);
         }
 
-        private void ResolveReferences()
+        private void HandlePhaseChanged(GamePhase phase)
         {
-            roster ??= FindAnyObjectByType<HeroRosterSystem>();
-            exchange ??= FindAnyObjectByType<HeroGradeExchangeSystem>();
+            SetPanelUnlocked(phase >= GamePhase.Phase2);
+        }
+
+        private void SetPanelUnlocked(bool unlocked)
+        {
+            gameObject.SetActive(unlocked);
+        }
+
+        private void RefreshHeroStats()
+        {
+            if (heroStatsText == null || roster == null)
+            {
+                return;
+            }
+
+            string heroId = ResolveHeroId(string.Empty);
+            if (!roster.TryGetHeroGrade(heroId, out HeroGrade grade))
+            {
+                heroStatsText.text = "Hero stats unavailable";
+                return;
+            }
+
+            HeroSpecialization specialization = HeroSpecialization.None;
+            var heroes = roster.Heroes;
+            for (int i = 0; i < heroes.Count; i++)
+            {
+                if (heroes[i] != null && heroes[i].heroId == heroId)
+                {
+                    specialization = heroes[i].specialization;
+                    break;
+                }
+            }
+
+            float stamina = fatigueSystem != null ? fatigueSystem.CurrentStamina : 0f;
+            heroStatsText.text =
+                $"Hero: {heroId}\nGrade: {grade}\nSpec: {specialization}\nCombat x{roster.GetActiveHeroCombatMultiplier():0.00}\nStamina: {stamina:0}";
         }
 
         private string ResolveHeroId(string heroId)

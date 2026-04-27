@@ -1,4 +1,6 @@
 using FantasyMerchant.Economy;
+using FantasyMerchant.Core;
+using FantasyMerchant.UI;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
@@ -56,6 +58,7 @@ namespace FantasyMerchant.City
         [SerializeField] private List<BuildingUpgradeCostConfig> buildingUpgradeCosts = new List<BuildingUpgradeCostConfig>();
         [SerializeField] private List<BuildingMaintenanceConfig> buildingMaintenance = new List<BuildingMaintenanceConfig>();
         [SerializeField] private List<BuildingRepairCostConfig> buildingRepairCosts = new List<BuildingRepairCostConfig>();
+        [SerializeField] private ItemSinkSystem itemSinkSystem;
 
         private ILedgerSystem ledger;
         private IInventorySystem inventory;
@@ -63,6 +66,9 @@ namespace FantasyMerchant.City
         private readonly HashSet<string> damagedBuildingIds = new HashSet<string>();
         private readonly Dictionary<string, int> buildingTiers = new Dictionary<string, int>();
         private int delinquentDays;
+        private const string Phase3UnlockAnnouncement = "เมืองเติบโตแล้ว! ระวัง... บอสกำลังจะบุก";
+
+        public int UnlockedBuildingCount => unlockedBuildingIds.Count;
 
         public void Initialize(ILedgerSystem ledgerSystem, IInventorySystem inventorySystem)
         {
@@ -74,15 +80,16 @@ namespace FantasyMerchant.City
             LoadBuildingRepairCosts();
         }
 
+        public void Initialize(ILedgerSystem ledgerSystem, IInventorySystem inventorySystem, ItemSinkSystem sinkSystem)
+        {
+            itemSinkSystem = sinkSystem;
+            Initialize(ledgerSystem, inventorySystem);
+        }
+
         // Backward-compatible signature used by older tests/tools.
         public void Initialize(ILedgerSystem ledgerSystem)
         {
             ledger = ledgerSystem;
-            if (inventory == null)
-            {
-                inventory = FindAnyObjectByType<InventorySystem>();
-            }
-
             LoadBuildingBonuses();
             LoadBuildingUpgradeCosts();
             LoadBuildingMaintenanceCosts();
@@ -101,11 +108,6 @@ namespace FantasyMerchant.City
 
         public bool Unlock(string buildingId, string requiredHeartId, int sinkValue = 0)
         {
-            if (inventory == null)
-            {
-                inventory = FindAnyObjectByType<InventorySystem>();
-            }
-
             if (string.IsNullOrWhiteSpace(buildingId) || string.IsNullOrWhiteSpace(requiredHeartId) || inventory == null)
             {
                 return false;
@@ -129,15 +131,37 @@ namespace FantasyMerchant.City
 
             if (sinkValue > 0)
             {
-                ledger?.RecordIncome("HeartSink", sinkValue);
+                itemSinkSystem?.RecordSink("HeartSink", sinkValue);
             }
 
+            CheckPhase3Unlock();
             return true;
         }
 
         public float GetPassiveIncomeMultiplier()
         {
             return GetCombinedMultiplier(config => config.passiveIncomeMultiplier);
+        }
+
+        public float GetPassiveIncomePerDayFromCsv()
+        {
+            float total = 0f;
+            foreach (string buildingId in unlockedBuildingIds)
+            {
+                if (damagedBuildingIds.Contains(buildingId))
+                {
+                    continue;
+                }
+
+                int tier = Mathf.Max(1, GetBuildingTier(buildingId));
+                BuildingBonusConfig config = FindBonusConfigForTier(buildingId, tier);
+                if (config != null)
+                {
+                    total += Mathf.Max(0f, config.passiveIncomeMultiplier);
+                }
+            }
+
+            return total;
         }
 
         public float GetDefenseMultiplier()
@@ -303,11 +327,6 @@ namespace FantasyMerchant.City
 
             if (repairCost.heartAmount > 0)
             {
-                if (inventory == null)
-                {
-                    inventory = FindAnyObjectByType<InventorySystem>();
-                }
-
                 if (inventory == null || string.IsNullOrWhiteSpace(repairCost.heartId) || !inventory.RemoveItem(repairCost.heartId, repairCost.heartAmount))
                 {
                     // Refund gold if heart part fails.
@@ -369,11 +388,6 @@ namespace FantasyMerchant.City
 
         private bool UpgradeBuildingTier(string buildingId, string requiredHeartId, int sinkValue, int heartAmount)
         {
-            if (inventory == null)
-            {
-                inventory = FindAnyObjectByType<InventorySystem>();
-            }
-
             if (string.IsNullOrWhiteSpace(buildingId) ||
                 string.IsNullOrWhiteSpace(requiredHeartId) ||
                 inventory == null ||
@@ -398,7 +412,7 @@ namespace FantasyMerchant.City
             buildingTiers[buildingId] = currentTier + 1;
             if (sinkValue > 0)
             {
-                ledger?.RecordIncome("BuildingTierSink", sinkValue);
+                itemSinkSystem?.RecordSink("BuildingTierSink", sinkValue);
             }
 
             return true;
@@ -446,7 +460,8 @@ namespace FantasyMerchant.City
             TextAsset source = buildingBonusCsv != null ? buildingBonusCsv : Resources.Load<TextAsset>(buildingBonusCsvPath);
             if (source == null)
             {
-                EnsureDefaultBonuses();
+                buildingBonuses = new List<BuildingBonusConfig>();
+                Debug.LogWarning("[CityBuildingSystem] BuildingBuffs CSV missing.");
                 return;
             }
 
@@ -506,10 +521,6 @@ namespace FantasyMerchant.City
             }
 
             buildingBonuses = loaded.Count > 0 ? loaded : new List<BuildingBonusConfig>();
-            if (buildingBonuses.Count == 0)
-            {
-                EnsureDefaultBonuses();
-            }
         }
 
         private void LoadBuildingUpgradeCosts()
@@ -517,7 +528,8 @@ namespace FantasyMerchant.City
             TextAsset source = buildingUpgradeCostCsv != null ? buildingUpgradeCostCsv : Resources.Load<TextAsset>(buildingUpgradeCostCsvPath);
             if (source == null)
             {
-                EnsureDefaultUpgradeCosts();
+                buildingUpgradeCosts = new List<BuildingUpgradeCostConfig>();
+                Debug.LogWarning("[CityBuildingSystem] BuildingUpgradeCosts CSV missing.");
                 return;
             }
 
@@ -576,10 +588,6 @@ namespace FantasyMerchant.City
             }
 
             buildingUpgradeCosts = loaded.Count > 0 ? loaded : new List<BuildingUpgradeCostConfig>();
-            if (buildingUpgradeCosts.Count == 0)
-            {
-                EnsureDefaultUpgradeCosts();
-            }
         }
 
         private void LoadBuildingMaintenanceCosts()
@@ -587,7 +595,8 @@ namespace FantasyMerchant.City
             TextAsset source = buildingMaintenanceCsv != null ? buildingMaintenanceCsv : Resources.Load<TextAsset>(buildingMaintenanceCsvPath);
             if (source == null)
             {
-                EnsureDefaultMaintenanceCosts();
+                buildingMaintenance = new List<BuildingMaintenanceConfig>();
+                Debug.LogWarning("[CityBuildingSystem] BuildingMaintenanceCosts CSV missing.");
                 return;
             }
 
@@ -632,10 +641,6 @@ namespace FantasyMerchant.City
             }
 
             buildingMaintenance = loaded.Count > 0 ? loaded : new List<BuildingMaintenanceConfig>();
-            if (buildingMaintenance.Count == 0)
-            {
-                EnsureDefaultMaintenanceCosts();
-            }
         }
 
         private void LoadBuildingRepairCosts()
@@ -643,7 +648,8 @@ namespace FantasyMerchant.City
             TextAsset source = buildingRepairCostCsv != null ? buildingRepairCostCsv : Resources.Load<TextAsset>(buildingRepairCostCsvPath);
             if (source == null)
             {
-                EnsureDefaultRepairCosts();
+                buildingRepairCosts = new List<BuildingRepairCostConfig>();
+                Debug.LogWarning("[CityBuildingSystem] BuildingRepairCosts CSV missing.");
                 return;
             }
 
@@ -702,88 +708,15 @@ namespace FantasyMerchant.City
             }
 
             buildingRepairCosts = loaded.Count > 0 ? loaded : new List<BuildingRepairCostConfig>();
-            if (buildingRepairCosts.Count == 0)
-            {
-                EnsureDefaultRepairCosts();
-            }
         }
 
-        private void EnsureDefaultBonuses()
+        private void CheckPhase3Unlock()
         {
-            if (buildingBonuses.Count > 0)
+            if (UnlockedBuildingCount >= 3 && GamePhaseManager.Current == GamePhase.Phase2)
             {
-                return;
+                GamePhaseManager.Instance?.TryAdvance(GamePhase.Phase3);
+                UIManager.Instance?.ShowAnnouncement(Phase3UnlockAnnouncement);
             }
-
-            buildingBonuses = new List<BuildingBonusConfig>
-            {
-                new BuildingBonusConfig
-                {
-                    buildingId = "AMUSEMENT_PARK",
-                    tier = 1,
-                    passiveIncomeMultiplier = 1.2f,
-                    defenseMultiplier = 1f
-                },
-                new BuildingBonusConfig
-                {
-                    buildingId = "WATCH_TOWER",
-                    tier = 1,
-                    passiveIncomeMultiplier = 1f,
-                    defenseMultiplier = 1.15f
-                }
-            };
-        }
-
-        private void EnsureDefaultUpgradeCosts()
-        {
-            if (buildingUpgradeCosts.Count > 0)
-            {
-                return;
-            }
-
-            buildingUpgradeCosts = new List<BuildingUpgradeCostConfig>
-            {
-                new BuildingUpgradeCostConfig { buildingId = "AMUSEMENT_PARK", targetTier = 2, heartId = "HEART_T2", heartAmount = 1, sinkValue = 50 },
-                new BuildingUpgradeCostConfig { buildingId = "AMUSEMENT_PARK", targetTier = 3, heartId = "HEART_T3", heartAmount = 1, sinkValue = 100 },
-                new BuildingUpgradeCostConfig { buildingId = "WATCH_TOWER", targetTier = 2, heartId = "HEART_T2", heartAmount = 1, sinkValue = 50 },
-                new BuildingUpgradeCostConfig { buildingId = "WATCH_TOWER", targetTier = 3, heartId = "HEART_T3", heartAmount = 1, sinkValue = 100 }
-            };
-        }
-
-        private void EnsureDefaultMaintenanceCosts()
-        {
-            if (buildingMaintenance.Count > 0)
-            {
-                return;
-            }
-
-            buildingMaintenance = new List<BuildingMaintenanceConfig>
-            {
-                new BuildingMaintenanceConfig { buildingId = "AMUSEMENT_PARK", tier = 1, dailyMaintenanceCost = 20 },
-                new BuildingMaintenanceConfig { buildingId = "AMUSEMENT_PARK", tier = 2, dailyMaintenanceCost = 35 },
-                new BuildingMaintenanceConfig { buildingId = "AMUSEMENT_PARK", tier = 3, dailyMaintenanceCost = 55 },
-                new BuildingMaintenanceConfig { buildingId = "WATCH_TOWER", tier = 1, dailyMaintenanceCost = 15 },
-                new BuildingMaintenanceConfig { buildingId = "WATCH_TOWER", tier = 2, dailyMaintenanceCost = 25 },
-                new BuildingMaintenanceConfig { buildingId = "WATCH_TOWER", tier = 3, dailyMaintenanceCost = 40 }
-            };
-        }
-
-        private void EnsureDefaultRepairCosts()
-        {
-            if (buildingRepairCosts.Count > 0)
-            {
-                return;
-            }
-
-            buildingRepairCosts = new List<BuildingRepairCostConfig>
-            {
-                new BuildingRepairCostConfig { buildingId = "AMUSEMENT_PARK", tier = 1, goldCost = 60, heartId = "HEART_T1", heartAmount = 0 },
-                new BuildingRepairCostConfig { buildingId = "AMUSEMENT_PARK", tier = 2, goldCost = 100, heartId = "HEART_T2", heartAmount = 1 },
-                new BuildingRepairCostConfig { buildingId = "AMUSEMENT_PARK", tier = 3, goldCost = 160, heartId = "HEART_T3", heartAmount = 1 },
-                new BuildingRepairCostConfig { buildingId = "WATCH_TOWER", tier = 1, goldCost = 50, heartId = "HEART_T1", heartAmount = 0 },
-                new BuildingRepairCostConfig { buildingId = "WATCH_TOWER", tier = 2, goldCost = 90, heartId = "HEART_T2", heartAmount = 1 },
-                new BuildingRepairCostConfig { buildingId = "WATCH_TOWER", tier = 3, goldCost = 140, heartId = "HEART_T3", heartAmount = 1 }
-            };
         }
 
         private BuildingUpgradeCostConfig FindUpgradeCost(string buildingId, int targetTier)
@@ -828,6 +761,26 @@ namespace FantasyMerchant.City
             for (int i = 0; i < buildingRepairCosts.Count; i++)
             {
                 BuildingRepairCostConfig config = buildingRepairCosts[i];
+                if (config == null || config.buildingId != buildingId)
+                {
+                    continue;
+                }
+
+                if (config.tier <= tier && (best == null || config.tier > best.tier))
+                {
+                    best = config;
+                }
+            }
+
+            return best;
+        }
+
+        private BuildingBonusConfig FindBonusConfigForTier(string buildingId, int tier)
+        {
+            BuildingBonusConfig best = null;
+            for (int i = 0; i < buildingBonuses.Count; i++)
+            {
+                BuildingBonusConfig config = buildingBonuses[i];
                 if (config == null || config.buildingId != buildingId)
                 {
                     continue;

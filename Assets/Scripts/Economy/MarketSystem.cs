@@ -1,3 +1,4 @@
+using FantasyMerchant.Core;
 using UnityEngine;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Hero;
@@ -10,6 +11,8 @@ namespace FantasyMerchant.Economy
         [SerializeField] private DailyCycleSystem dailyCycle;
         [SerializeField] private HeroRosterSystem heroRoster;
         [SerializeField] private bool volatilityEnabled = true;
+        [SerializeField] private bool softIntroVolatilityEnabled = true;
+        [SerializeField, Range(0f, 1f)] private float softIntroVolatilityPercent = 0.1f;
         private ILedgerSystem ledger;
         private IInventorySystem inventory;
 
@@ -17,10 +20,6 @@ namespace FantasyMerchant.Economy
         {
             ledger = ledgerSystem;
             inventory = inventorySystem;
-            if (heroRoster == null)
-            {
-                heroRoster = FindAnyObjectByType<HeroRosterSystem>();
-            }
         }
 
         public bool SellItem(string itemId, int amount, int unitPrice)
@@ -35,12 +34,8 @@ namespace FantasyMerchant.Economy
                 return false;
             }
 
-            int volatilePrice = volatilityEnabled && priceVolatility != null
-                ? priceVolatility.Apply(itemId, unitPrice)
-                : unitPrice;
-            float envMultiplier = dailyCycle != null ? dailyCycle.GetMarketMultiplier() : 1f;
-            float heroMultiplier = heroRoster != null ? heroRoster.GetActiveHeroMarketProfitMultiplier() : 1f;
-            int finalUnitPrice = Mathf.Max(0, Mathf.RoundToInt(volatilePrice * envMultiplier * heroMultiplier));
+            int finalUnitPrice = Mathf.Max(0, Mathf.RoundToInt(GetSellPrice(itemId, unitPrice)));
+
             long totalValue = (long)amount * finalUnitPrice;
             if (totalValue > int.MaxValue)
             {
@@ -54,6 +49,26 @@ namespace FantasyMerchant.Economy
         public void SetVolatilityEnabled(bool enabled)
         {
             volatilityEnabled = enabled;
+        }
+
+        public float GetSellPrice(string itemId, float basePrice)
+        {
+            float b = Mathf.Max(0f, basePrice);
+            if (GamePhaseManager.Current < GamePhase.Phase3 || !volatilityEnabled || priceVolatility == null)
+            {
+                return b;
+            }
+
+            float volatilePrice = b * priceVolatility.GetMultiplier(itemId);
+            if (softIntroVolatilityEnabled)
+            {
+                float min = b * (1f - softIntroVolatilityPercent);
+                float max = b * (1f + softIntroVolatilityPercent);
+                volatilePrice = Mathf.Clamp(volatilePrice, min, max);
+            }
+
+            float heroMultiplier = heroRoster != null ? heroRoster.GetActiveHeroMarketProfitMultiplier() : 1f;
+            return Mathf.Max(0f, volatilePrice * heroMultiplier);
         }
     }
 }

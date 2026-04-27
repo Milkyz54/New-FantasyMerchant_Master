@@ -17,36 +17,16 @@ namespace FantasyMerchant.Farm
 
         public void Initialize()
         {
-            if (staminaTable == null)
-            {
-                staminaTable = FindAnyObjectByType<StaminaCostTable>();
-            }
-
-            if (fatigue == null)
-            {
-                fatigue = FindAnyObjectByType<FatigueSystem>();
-            }
-
-            if (inventory == null)
-            {
-                inventory = FindAnyObjectByType<InventorySystem>();
-            }
-
-            if (dailyCycle == null)
-            {
-                dailyCycle = FindAnyObjectByType<DailyCycleSystem>();
-            }
-
             staminaTable?.Initialize();
-            if (heroRoster == null)
-            {
-                heroRoster = FindAnyObjectByType<HeroRosterSystem>();
-            }
 
             if (dailyCycle != null)
             {
                 dailyCycle.OnDayAdvanced -= HandleDayAdvanced;
                 dailyCycle.OnDayAdvanced += HandleDayAdvanced;
+            }
+            else
+            {
+                Debug.LogWarning("[FarmSystem] DailyCycleSystem is not assigned; crops will not advance automatically.");
             }
         }
 

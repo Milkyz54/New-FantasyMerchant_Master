@@ -34,6 +34,14 @@ namespace FantasyMerchant.Core
             ResolveReferences();
         }
 
+        public void Initialize(LedgerSystem ledgerSystem, HeroRosterSystem rosterSystem, PlayerStats playerStatsSystem)
+        {
+            ledger = ledgerSystem;
+            heroRoster = rosterSystem;
+            playerStats = playerStatsSystem;
+            ResolveReferences();
+        }
+
         public void SaveGame()
         {
             ResolveReferences();
@@ -94,9 +102,10 @@ namespace FantasyMerchant.Core
 
         private void ResolveReferences()
         {
-            ledger ??= FindAnyObjectByType<LedgerSystem>();
-            heroRoster ??= FindAnyObjectByType<HeroRosterSystem>();
-            playerStats ??= FindAnyObjectByType<PlayerStats>();
+            if (ledger == null || heroRoster == null || playerStats == null)
+            {
+                Debug.LogWarning("[SaveSystem] Missing serialized references. Save/load may be limited until references are wired.");
+            }
         }
 
         private string ResolvePlayerHeroId()

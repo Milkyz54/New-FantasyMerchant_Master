@@ -40,7 +40,7 @@ namespace FantasyMerchant.Combat.Dungeon
             {
                 if (hit.TryGetComponent(out IHittable target))
                 {
-                    target.TakeDamage(finalDamage);
+                    target.TakeHit(finalDamage);
                 }
             }
         }

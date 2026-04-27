@@ -7,13 +7,16 @@ using FantasyMerchant.Environment;
 using FantasyMerchant.Farm;
 using FantasyMerchant.Hero;
 using FantasyMerchant.Map;
+using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace FantasyMerchant.Core
 {
     public class GameBootstrapper : MonoBehaviour
     {
+        public static GameBootstrapper Instance { get; private set; }
         [SerializeField] private CsvDataLibrary csvLib;
         [SerializeField] private LedgerSystem ledger;
         [SerializeField] private InventorySystem inventory;
@@ -26,6 +29,7 @@ namespace FantasyMerchant.Core
         [SerializeField] private FarmSystem farmSystem;
         [SerializeField] private FatigueSystem fatigue;
         [SerializeField] private HeroRosterSystem heroRoster;
+        [SerializeField] private PlayerStats playerStats;
         [SerializeField] private HeroSpecializationBalanceTable heroSpecializationBalance;
         [SerializeField] private HeroGradeExchangeSystem heroGradeExchange;
         [SerializeField] private BossHeartManager bossHeart;
@@ -38,7 +42,12 @@ namespace FantasyMerchant.Core
         [SerializeField] private PriceVolatilitySystem priceVolatility;
         [SerializeField] private ItemSinkSystem itemSink;
         [SerializeField] private SaveSystem saveSystem;
-        [SerializeField, Range(1, 10)] private int progressionStep = 4;
+        [SerializeField] private DelinquencySystem delinquencySystem;
+        [SerializeField] private GamePhaseManager gamePhaseManager;
+        [SerializeField] private UIManager uiManager;
+        [SerializeField] private HeroManagementPanel heroManagementPanel;
+        [SerializeField] private LoanSharkApeNpc loanSharkApeNpc;
+        [SerializeField] private bool enableLoanSharkInStep9 = true;
         [SerializeField] private bool autoAdvanceTime = true;
         [SerializeField, Min(1f)] private float secondsPerHour = 30f;
 
@@ -46,13 +55,23 @@ namespace FantasyMerchant.Core
 
         private void Awake()
         {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
             EnsureReferences();
 
             csvLib?.Initialize();
+            gamePhaseManager?.TryAdvance(GamePhase.Phase1);
             ledger?.Initialize();
             inventory?.Initialize();
             time?.Initialize();
             dailyCycle?.Initialize();
+            uiManager?.ShowGlobalStatus("Systems initialized");
             seasonSystem?.Initialize(currentDay: 1);
             weatherSystem?.Initialize(currentDay: 1);
             zoneManager?.Initialize();
@@ -66,13 +85,23 @@ namespace FantasyMerchant.Core
             bossHeart?.Initialize(ledger, inventory);
             bossRaid?.Initialize(ledger, city, time);
             dungeonSystem?.Initialize();
-            city?.Initialize(ledger, inventory);
+            city?.Initialize(ledger, inventory, itemSink);
+            delinquencySystem?.Initialize(city);
             cityFinance?.Initialize(ledger, city, dailyCycle);
+            if (loanSharkApeNpc != null)
+            {
+                loanSharkApeNpc.Initialize(cityFinance, FindPlayerTransform());
+            }
             passiveIncome?.Initialize(ledger);
+            WireDailyIncomeTrigger();
             priceVolatility?.Initialize();
             market?.Initialize(ledger, inventory);
             itemSink?.Initialize(ledger, inventory);
-            saveSystem?.Initialize();
+            playerStats ??= ResolvePlayerStatsFromScene();
+            saveSystem?.Initialize(ledger, heroRoster, playerStats);
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+            EnsureRuntimeSceneSetup(SceneManager.GetActiveScene().name);
             ApplyProgressionLocks();
         }
 
@@ -91,6 +120,15 @@ namespace FantasyMerchant.Core
             }
         }
 
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                SceneManager.sceneLoaded -= HandleSceneLoaded;
+                Instance = null;
+            }
+        }
+
         private void EnsureReferences()
         {
             csvLib = EnsureComponent(csvLib, nameof(CsvDataLibrary));
@@ -105,6 +143,7 @@ namespace FantasyMerchant.Core
             farmSystem = EnsureComponent(farmSystem, nameof(FarmSystem));
             fatigue = EnsureComponent(fatigue, nameof(FatigueSystem));
             heroRoster = EnsureComponent(heroRoster, nameof(HeroRosterSystem));
+            playerStats = EnsureComponent(playerStats, nameof(PlayerStats));
             heroSpecializationBalance = EnsureComponent(heroSpecializationBalance, nameof(HeroSpecializationBalanceTable));
             heroGradeExchange = EnsureComponent(heroGradeExchange, nameof(HeroGradeExchangeSystem));
             bossHeart = EnsureComponent(bossHeart, nameof(BossHeartManager));
@@ -112,6 +151,7 @@ namespace FantasyMerchant.Core
             dungeonSystem = EnsureComponent(dungeonSystem, nameof(DungeonSystem));
             city = EnsureComponent(city, nameof(CityBuildingSystem));
             cityFinance = EnsureComponent(cityFinance, nameof(CityFinanceSystem));
+            delinquencySystem = EnsureComponent(delinquencySystem, nameof(DelinquencySystem));
             passiveIncome = EnsureComponent(passiveIncome, nameof(PassiveIncomeSystem));
             market = EnsureComponent(market, nameof(MarketSystem));
             priceVolatility = EnsureComponent(priceVolatility, nameof(PriceVolatilitySystem));
@@ -126,19 +166,13 @@ namespace FantasyMerchant.Core
                 return current;
             }
 
-            T existing = FindAnyObjectByType<T>();
-            if (existing != null)
-            {
-                return existing;
-            }
-
             GameObject go = new GameObject(objectName);
             return go.AddComponent<T>();
         }
 
         private void WireHeroManagementPanel()
         {
-            HeroManagementPanel panel = FindAnyObjectByType<HeroManagementPanel>();
+            HeroManagementPanel panel = heroManagementPanel;
             if (panel == null)
             {
                 return;
@@ -150,22 +184,25 @@ namespace FantasyMerchant.Core
 
         private void ApplyProgressionLocks()
         {
-            bool isStep9OrLater = progressionStep >= 9;
-            bool isStep8OrLater = progressionStep >= 8;
+            bool isPhase3 = GamePhaseManager.Current >= GamePhase.Phase3;
+            bool isPhase2OrLater = GamePhaseManager.Current >= GamePhase.Phase2;
 
-            market?.SetVolatilityEnabled(isStep9OrLater);
-            cityFinance?.SetLoansEnabled(isStep9OrLater);
+            market?.SetVolatilityEnabled(isPhase3);
+            cityFinance?.SetLoansEnabled(isPhase3 && enableLoanSharkInStep9);
 
-            LoanSharkApeNpc loanNpc = FindAnyObjectByType<LoanSharkApeNpc>();
+            LoanSharkApeNpc loanNpc = loanSharkApeNpc;
             if (loanNpc != null)
             {
-                loanNpc.SetInteractionEnabled(isStep9OrLater);
-                loanNpc.gameObject.SetActive(isStep9OrLater);
+                bool loanEnabled = isPhase3 && enableLoanSharkInStep9;
+                loanNpc.SetInteractionEnabled(loanEnabled);
+                loanNpc.gameObject.SetActive(loanEnabled);
             }
 
-            SetUiGroupActive<RaidAlertUI>(isStep8OrLater);
-            SetUiGroupActive<EconomyDashboard>(isStep9OrLater);
-            SetUiPanelActive("LoanPanel", isStep9OrLater);
+            SetUiGroupActive<RaidAlertUI>(isPhase3);
+            SetUiGroupActive<EconomyDashboard>(isPhase3);
+            SetUiPanelActive("LoanPanel", isPhase3);
+            SetUiGroupActive<HeroManagementPanel>(isPhase2OrLater);
+            SetUiGroupActive<BuildingInfoPanel>(isPhase2OrLater);
         }
 
         private static void SetUiGroupActive<T>(bool active) where T : Component
@@ -188,7 +225,7 @@ namespace FantasyMerchant.Core
                 return;
             }
 
-            UIManager manager = UIManager.Instance ?? FindAnyObjectByType<UIManager>();
+            UIManager manager = UIManager.Instance;
             if (manager == null)
             {
                 return;
@@ -204,6 +241,22 @@ namespace FantasyMerchant.Core
             }
         }
 
+        private void WireDailyIncomeTrigger()
+        {
+            if (dailyCycle == null || passiveIncome == null)
+            {
+                return;
+            }
+
+            dailyCycle.OnDayAdvanced -= HandleDayAdvancedIncomeTick;
+            dailyCycle.OnDayAdvanced += HandleDayAdvancedIncomeTick;
+        }
+
+        private void HandleDayAdvancedIncomeTick(int _)
+        {
+            passiveIncome?.TickIncome();
+        }
+
         private void AdvanceTimeAndDayCycle()
         {
             if (time == null)
@@ -217,6 +270,122 @@ namespace FantasyMerchant.Core
             {
                 dailyCycle.AdvanceDay();
             }
+        }
+
+        private Transform FindPlayerTransform()
+        {
+            PlayerController[] players = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+            return players.Length > 0 ? players[0].transform : null;
+        }
+
+        private PlayerStats ResolvePlayerStatsFromScene()
+        {
+            PlayerStats[] players = FindObjectsByType<PlayerStats>(FindObjectsSortMode.None);
+            return players.Length > 0 ? players[0] : null;
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            EnsureRuntimeSceneSetup(scene.name);
+        }
+
+        private void EnsureRuntimeSceneSetup(string sceneName)
+        {
+            PlayerStats stats = EnsurePlayerRuntime();
+            EnsureCameraRuntime(stats != null ? stats.transform : null);
+            if (string.Equals(sceneName, "Main", System.StringComparison.OrdinalIgnoreCase))
+            {
+                EnsureMainZonesAndGround();
+            }
+        }
+
+        private PlayerStats EnsurePlayerRuntime()
+        {
+            PlayerStats[] existing = FindObjectsByType<PlayerStats>(FindObjectsSortMode.None);
+            if (existing.Length > 0)
+            {
+                playerStats = existing[0];
+                return playerStats;
+            }
+
+            GameObject playerGo = new GameObject("Player");
+            playerGo.tag = "Player";
+            var rb = playerGo.AddComponent<Rigidbody2D>();
+            rb.gravityScale = 0f;
+            rb.freezeRotation = true;
+            playerGo.AddComponent<CapsuleCollider2D>();
+            playerGo.AddComponent<PlayerAnimator>();
+            playerGo.AddComponent<PlayerController>();
+            playerStats = playerGo.AddComponent<PlayerStats>();
+            return playerStats;
+        }
+
+        private static void EnsureCameraRuntime(Transform target)
+        {
+            Camera main = Camera.main;
+            if (main == null)
+            {
+                GameObject cameraGo = new GameObject("Main Camera");
+                cameraGo.tag = "MainCamera";
+                main = cameraGo.AddComponent<Camera>();
+                main.orthographic = true;
+                main.orthographicSize = 5f;
+            }
+
+            CameraFollow2D follow = main.GetComponent<CameraFollow2D>();
+            if (follow == null)
+            {
+                follow = main.gameObject.AddComponent<CameraFollow2D>();
+            }
+
+            if (target != null)
+            {
+                follow.Initialize(target);
+            }
+        }
+
+        private void EnsureMainZonesAndGround()
+        {
+            if (GameObject.Find("Ground") == null)
+            {
+                GameObject ground = new GameObject("Ground");
+                var renderer = ground.AddComponent<SpriteRenderer>();
+                renderer.color = new Color(0.2f, 0.35f, 0.2f, 1f);
+                ground.transform.localScale = new Vector3(12f, 8f, 1f);
+            }
+
+            EnsureZone("FarmZone", new Vector3(-3f, 0f, 0f), new Vector2(3f, 3f), ZoneType.Farm);
+            EnsureZone("CityZone", new Vector3(3f, 0f, 0f), new Vector2(3f, 3f), ZoneType.City);
+            GameObject gateZone = EnsureZone("DungeonGateZone", new Vector3(0f, 2.5f, 0f), new Vector2(2f, 1.5f), ZoneType.DungeonEntrance);
+            DungeonGate gate = gateZone.GetComponent<DungeonGate>();
+            if (gate == null)
+            {
+                gate = gateZone.AddComponent<DungeonGate>();
+            }
+
+            gate.Configure(zoneManager, "Dungeon", GamePhase.Phase1);
+        }
+
+        private GameObject EnsureZone(string zoneName, Vector3 position, Vector2 size, ZoneType type)
+        {
+            GameObject zone = GameObject.Find(zoneName) ?? new GameObject(zoneName);
+            zone.transform.position = position;
+            BoxCollider2D collider = zone.GetComponent<BoxCollider2D>();
+            if (collider == null)
+            {
+                collider = zone.AddComponent<BoxCollider2D>();
+            }
+
+            collider.isTrigger = true;
+            collider.size = size;
+            ZoneTrigger zoneTrigger = zone.GetComponent<ZoneTrigger>();
+            if (zoneTrigger == null)
+            {
+                zoneTrigger = zone.AddComponent<ZoneTrigger>();
+            }
+
+            zoneTrigger.Configure(type, zoneManager);
+            return zone;
         }
     }
 }

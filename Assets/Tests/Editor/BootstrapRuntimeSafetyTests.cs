@@ -14,9 +14,9 @@ namespace FantasyMerchant.Tests.Editor
 
             bootstrapper.SendMessage("Awake");
 
-            var csv = Object.FindAnyObjectByType<CsvDataLibrary>();
-            var time = Object.FindAnyObjectByType<TimeSystem>();
-            var save = Object.FindAnyObjectByType<SaveSystem>();
+            var csv = GameObject.Find("CsvDataLibrary")?.GetComponent<CsvDataLibrary>();
+            var time = GameObject.Find("TimeSystem")?.GetComponent<TimeSystem>();
+            var save = GameObject.Find("SaveSystem")?.GetComponent<SaveSystem>();
 
             Assert.IsNotNull(csv);
             Assert.IsNotNull(time);

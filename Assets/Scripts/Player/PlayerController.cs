@@ -1,4 +1,5 @@
 using UnityEngine;
+using FantasyMerchant.Combat.Dungeon;
 
 namespace FantasyMerchant.Player
 {
@@ -8,6 +9,9 @@ namespace FantasyMerchant.Player
         [SerializeField] private float moveSpeed = 4f;
         [SerializeField] private bool eightDirectional;
         [SerializeField] private PlayerAnimator animator;
+        [SerializeField] private float attackDamage = 10f;
+        [SerializeField] private float attackRange = 1.2f;
+        [SerializeField] private KeyCode attackKey = KeyCode.Space;
 
         private Rigidbody2D rb;
         private Vector2 moveInput;
@@ -37,6 +41,10 @@ namespace FantasyMerchant.Player
             }
 
             animator?.SetMovement(moveInput, lastDir);
+            if (Input.GetKeyDown(attackKey))
+            {
+                TryAttack();
+            }
         }
 
         private void FixedUpdate()
@@ -57,6 +65,31 @@ namespace FantasyMerchant.Player
             }
 
             return new Vector2(0f, Mathf.Sign(value.y));
+        }
+
+        private void TryAttack()
+        {
+            Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, attackRange);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                Collider2D hit = hits[i];
+                if (hit == null)
+                {
+                    continue;
+                }
+
+                IHittable hittable = hit.GetComponent<IHittable>();
+                if (hittable != null)
+                {
+                    hittable.TakeHit(attackDamage);
+                }
+            }
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(transform.position, attackRange);
         }
     }
 }

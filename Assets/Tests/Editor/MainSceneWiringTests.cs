@@ -14,7 +14,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
             PrototypeImplementationTool.RebuildMainSceneObjects();
-            var bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
+            var bootstrapper = ResolveComponentInSystemsRoot<GameBootstrapper>("GameBootstrapper");
             Assert.IsNotNull(bootstrapper, "Main scene must contain GameBootstrapper.");
         }
 
@@ -23,7 +23,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
             PrototypeImplementationTool.RebuildMainSceneObjects();
-            var bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
+            var bootstrapper = ResolveComponentInSystemsRoot<GameBootstrapper>("GameBootstrapper");
             Assert.IsNotNull(bootstrapper, "GameBootstrapper missing.");
 
             var so = new UnityEditor.SerializedObject(bootstrapper);
@@ -68,7 +68,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
             PrototypeImplementationTool.RebuildMainSceneObjects();
-            var panel = Object.FindAnyObjectByType<BuildingInfoPanel>();
+            var panel = ResolveComponentInScene<BuildingInfoPanel>("BuildingInfoPanel");
             Assert.IsNotNull(panel, "BuildingInfoPanel missing.");
 
             var so = new UnityEditor.SerializedObject(panel);
@@ -95,7 +95,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
             PrototypeImplementationTool.RebuildMainSceneObjects();
-            var uiManager = Object.FindAnyObjectByType<UIManager>();
+            var uiManager = ResolveComponentInSystemsRoot<UIManager>("UIManager");
             Assert.IsNotNull(uiManager, "UIManager missing.");
 
             var so = new UnityEditor.SerializedObject(uiManager);
@@ -105,6 +105,24 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsNotNull(clearButtonProp, "Serialized field 'clearStatusButton' not found.");
             Assert.IsNotNull(statusProp.objectReferenceValue, "Field 'globalStatusText' is not assigned.");
             Assert.IsNotNull(clearButtonProp.objectReferenceValue, "Field 'clearStatusButton' is not assigned.");
+        }
+
+        private static T ResolveComponentInSystemsRoot<T>(string childName) where T : Component
+        {
+            var systems = GameObject.Find("Systems");
+            if (systems == null)
+            {
+                return null;
+            }
+
+            var child = systems.transform.Find(childName);
+            return child != null ? child.GetComponent<T>() : null;
+        }
+
+        private static T ResolveComponentInScene<T>(string objectName) where T : Component
+        {
+            var go = GameObject.Find(objectName);
+            return go != null ? go.GetComponent<T>() : null;
         }
     }
 }

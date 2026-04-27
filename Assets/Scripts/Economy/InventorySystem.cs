@@ -22,6 +22,11 @@ namespace FantasyMerchant.Economy
             return itemCounts.TryGetValue(itemId, out int count) ? count : 0;
         }
 
+        public int GetQuantity(string itemId)
+        {
+            return GetCount(itemId);
+        }
+
         public void AddItem(string itemId, int amount)
         {
             if (string.IsNullOrWhiteSpace(itemId) || amount <= 0)

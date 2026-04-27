@@ -5,6 +5,7 @@ namespace FantasyMerchant.Hero
     public class FatigueSystem : MonoBehaviour
     {
         [SerializeField] private float maxStamina = 100f;
+        [SerializeField] private float recoveryPerSecond = 2f;
         public float CurrentStamina { get; private set; }
 
         public void Initialize()
@@ -21,6 +22,27 @@ namespace FantasyMerchant.Hero
 
             CurrentStamina -= amount;
             return true;
+        }
+
+        public void RecoverOverTime(float deltaTime)
+        {
+            if (deltaTime <= 0f || recoveryPerSecond <= 0f)
+            {
+                return;
+            }
+
+            CurrentStamina = Mathf.Min(Mathf.Max(0f, maxStamina), CurrentStamina + (recoveryPerSecond * deltaTime));
+        }
+
+        public void RestorePercent(float percent)
+        {
+            float clamped = Mathf.Clamp01(percent);
+            CurrentStamina = Mathf.Min(Mathf.Max(0f, maxStamina), CurrentStamina + (maxStamina * clamped));
+        }
+
+        private void Update()
+        {
+            RecoverOverTime(Time.unscaledDeltaTime);
         }
     }
 }

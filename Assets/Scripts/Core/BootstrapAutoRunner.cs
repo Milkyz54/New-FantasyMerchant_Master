@@ -7,7 +7,7 @@ namespace FantasyMerchant.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void EnsureBootstrapperExists()
         {
-            if (Object.FindAnyObjectByType<GameBootstrapper>() != null)
+            if (GameBootstrapper.Instance != null)
             {
                 return;
             }

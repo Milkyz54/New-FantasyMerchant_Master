@@ -5,9 +5,8 @@ namespace FantasyMerchant.Farm
     public enum FarmTileState
     {
         Empty,
-        Tilled,
-        Planted,
-        Watered,
+        Seeded,
+        Growing,
         Ready
     }
 
@@ -23,22 +22,30 @@ namespace FantasyMerchant.Farm
 
         public void Plant(CropData crop)
         {
+            if (crop == null)
+            {
+                return;
+            }
+
             Crop = crop;
             DaysGrown = 0;
             growthProgress = 0f;
             IsWateredToday = false;
-            State = FarmTileState.Planted;
+            State = FarmTileState.Seeded;
         }
 
         public bool Water()
         {
-            if (Crop == null || State == FarmTileState.Empty || State == FarmTileState.Tilled || State == FarmTileState.Ready)
+            if (Crop == null || State == FarmTileState.Empty || State == FarmTileState.Ready)
             {
                 return false;
             }
 
             IsWateredToday = true;
-            State = FarmTileState.Watered;
+            if (State == FarmTileState.Seeded)
+            {
+                State = FarmTileState.Growing;
+            }
             return true;
         }
 
@@ -56,7 +63,7 @@ namespace FantasyMerchant.Farm
             }
 
             IsWateredToday = false;
-            State = DaysGrown >= Crop.GrowDays ? FarmTileState.Ready : FarmTileState.Planted;
+            State = DaysGrown >= Crop.GrowDays ? FarmTileState.Ready : FarmTileState.Growing;
         }
 
         public int Harvest()

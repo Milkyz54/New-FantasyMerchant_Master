@@ -1,4 +1,5 @@
 using FantasyMerchant.City;
+using FantasyMerchant.Core;
 using FantasyMerchant.Environment;
 using FantasyMerchant.UI;
 using System.Collections.Generic;
@@ -33,6 +34,7 @@ namespace FantasyMerchant.Economy
         [SerializeField] private string loanPlansCsvPath = "Data/LoanPlans";
         [SerializeField] private DailyCycleSystem dailyCycle;
         [SerializeField] private CityBuildingSystem city;
+        [SerializeField] private DelinquencySystem delinquencySystem;
         [SerializeField] private int apeSabotageThresholdDays = 5;
         [SerializeField] private bool loansEnabled = true;
 
@@ -48,6 +50,7 @@ namespace FantasyMerchant.Economy
         public int OutstandingLoanDebt => activeLoan != null ? Mathf.Max(0, activeLoan.outstandingDebt) : 0;
         public int UnpaidMaintenanceDebt => unpaidMaintenanceDebt;
         public int ActiveLoanDailyInstallment => activeLoan != null ? Mathf.Max(0, activeLoan.dailyInstallment) : 0;
+        public bool IsActionBlocked => delinquencySystem != null ? delinquencySystem.IsActionBlocked : delinquentDays > 5;
 
         public void Initialize(ILedgerSystem ledgerSystem, CityBuildingSystem cityBuildingSystem, DailyCycleSystem dailyCycleSystem)
         {
@@ -105,6 +108,30 @@ namespace FantasyMerchant.Economy
         public bool TryTakeLoanFromApeNpc(string planId)
         {
             return TryTakeLoan(planId);
+        }
+
+        public bool TryRepayOutstandingDebt(int amount)
+        {
+            if (ledger == null || activeLoan == null || amount <= 0)
+            {
+                return false;
+            }
+
+            int repayment = Mathf.Min(amount, activeLoan.outstandingDebt);
+            if (!ledger.TryRecordExpense("LoanManualRepay", repayment))
+            {
+                return false;
+            }
+
+            activeLoan.outstandingDebt = Mathf.Max(0, activeLoan.outstandingDebt - repayment);
+            if (activeLoan.outstandingDebt == 0)
+            {
+                activeLoan = null;
+            }
+
+            delinquentDays = Mathf.Max(0, delinquentDays - 1);
+            city?.SetDelinquentDays(delinquentDays);
+            return true;
         }
 
         public void SetLoansEnabled(bool enabled)
@@ -166,13 +193,17 @@ namespace FantasyMerchant.Economy
 
             city?.SetDelinquentDays(delinquentDays);
 
-            if (city != null && delinquentDays > apeSabotageThresholdDays)
+            string sabotagedBuildingId = delinquencySystem != null
+                ? delinquencySystem.Evaluate(delinquentDays)
+                : string.Empty;
+            if (city != null && string.IsNullOrWhiteSpace(sabotagedBuildingId) && delinquentDays > apeSabotageThresholdDays)
             {
-                string sabotagedBuildingId = city.ApplyApeSabotage();
-                if (!string.IsNullOrWhiteSpace(sabotagedBuildingId))
-                {
-                    UIManager.Instance?.ShowPrompt($"Ape Loan Broker sabotaged {sabotagedBuildingId} due to overdue debt!");
-                }
+                sabotagedBuildingId = city.ApplyApeSabotage();
+            }
+
+            if (!string.IsNullOrWhiteSpace(sabotagedBuildingId))
+            {
+                UIManager.Instance?.ShowPrompt($"Ape Loan Broker sabotaged {sabotagedBuildingId} due to overdue debt!");
             }
         }
 

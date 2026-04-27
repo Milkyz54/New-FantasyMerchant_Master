@@ -1,4 +1,6 @@
 using FantasyMerchant.Economy;
+using FantasyMerchant.Core;
+using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using System.Collections.Generic;
 using UnityEngine;
@@ -11,6 +13,7 @@ namespace FantasyMerchant.Combat.BossHeart
         [SerializeField] private BossHeartDropCalculator dropCalculator;
         [SerializeField] private bool guaranteeFirstHeartDrop = true;
         [SerializeField] private int firstHeartPowerBoostPercent = 30;
+        [SerializeField] private ParticleSystem firstHeartBurstVfx;
 
         private ILedgerSystem ledger;
         private IInventorySystem inventory;
@@ -36,7 +39,8 @@ namespace FantasyMerchant.Combat.BossHeart
                 return false;
             }
 
-            int pity = pityByBossId.TryGetValue(bossId, out int pityCount) ? pityCount : 0;
+            bool pityEnabled = GamePhaseManager.Current >= GamePhase.Phase2;
+            int pity = pityEnabled && pityByBossId.TryGetValue(bossId, out int pityCount) ? pityCount : 0;
             float finalRate = dropCalculator.ComputeFinalRate(data.BaseDropRate, pity, context);
             bool dropped = (guaranteeFirstHeartDrop && !firstHeartGranted) || dropCalculator.Roll(finalRate);
             if (dropped)
@@ -46,9 +50,15 @@ namespace FantasyMerchant.Combat.BossHeart
                 if (!firstHeartGranted)
                 {
                     firstHeartGranted = true;
+                    ApplyFirstHeartPowerBoost(context);
+                    if (firstHeartBurstVfx != null)
+                    {
+                        firstHeartBurstVfx.Play();
+                    }
+
                     UIManager.Instance?.ShowCelebration(
                         "First Boss Heart",
-                        $"Power spikes by +{Mathf.Max(0, firstHeartPowerBoostPercent)}%");
+                        $"Power spikes by +{Mathf.Max(0, firstHeartPowerBoostPercent)}% - Legendary burst!");
                 }
                 else
                 {
@@ -58,8 +68,23 @@ namespace FantasyMerchant.Combat.BossHeart
                 return true;
             }
 
-            pityByBossId[bossId] = pity + 1;
+            if (pityEnabled)
+            {
+                pityByBossId[bossId] = pity + 1;
+            }
             return false;
+        }
+
+        private void ApplyFirstHeartPowerBoost(DropContext context)
+        {
+            PlayerStats player = context != null ? context.PlayerProxy : null;
+            if (player == null)
+            {
+                return;
+            }
+
+            player.ApplyBossHeartPowerBoostPercent(firstHeartPowerBoostPercent);
+            UIManager.Instance?.ShowGlobalStatus($"Attack boosted to {player.Attack:0.##} after first Boss Heart.");
         }
 
         public void RecordBossHeartSink(string source, int goldValue)

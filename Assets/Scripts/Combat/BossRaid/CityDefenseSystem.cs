@@ -7,14 +7,6 @@ namespace FantasyMerchant.Combat.BossRaid
         [SerializeField] private FantasyMerchant.City.CityBuildingSystem cityBuildingSystem;
         [SerializeField] private int baseDurabilityDamage = 10;
 
-        private void Awake()
-        {
-            if (cityBuildingSystem == null)
-            {
-                cityBuildingSystem = FindAnyObjectByType<FantasyMerchant.City.CityBuildingSystem>();
-            }
-        }
-
         public void DamageBuilding(GameObject building)
         {
             if (building == null)

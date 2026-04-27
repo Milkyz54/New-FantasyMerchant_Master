@@ -1,0 +1,42 @@
+using FantasyMerchant.Core;
+using FantasyMerchant.Map;
+using FantasyMerchant.UI;
+using UnityEngine;
+
+namespace FantasyMerchant.City
+{
+    public class CityBuilding : MonoBehaviour
+    {
+        [SerializeField] private string buildingId = "AMUSEMENT_PARK";
+        [SerializeField] private string requiredHeartId = "HEART_T1";
+        [SerializeField] private KeyCode interactKey = KeyCode.E;
+        [SerializeField] private BuildingInfoPanel buildingInfoPanel;
+        [SerializeField] private MapZoneManager zoneManager;
+        [SerializeField] private ZoneType requiredZone = ZoneType.City;
+
+        private void Update()
+        {
+            if (GamePhaseManager.Current < GamePhase.Phase2)
+            {
+                return;
+            }
+
+            if (!Input.GetKeyDown(interactKey))
+            {
+                return;
+            }
+
+            if (zoneManager != null && zoneManager.CurrentZone != requiredZone)
+            {
+                return;
+            }
+
+            if (buildingInfoPanel == null)
+            {
+                return;
+            }
+
+            buildingInfoPanel.Show(buildingId, requiredHeartId);
+        }
+    }
+}

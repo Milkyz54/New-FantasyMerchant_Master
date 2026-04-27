@@ -5,23 +5,12 @@ namespace FantasyMerchant.City
 {
     public class PassiveIncomeSystem : MonoBehaviour
     {
-        [SerializeField] private int incomePerTick = 10;
-        [SerializeField] private int incomeTier = 1;
         [SerializeField] private CityBuildingSystem cityBuildingSystem;
         private ILedgerSystem ledger;
 
         public void Initialize(ILedgerSystem ledgerSystem)
         {
             ledger = ledgerSystem;
-            if (cityBuildingSystem == null)
-            {
-                cityBuildingSystem = FindAnyObjectByType<CityBuildingSystem>();
-            }
-        }
-
-        public void SetTier(int tier)
-        {
-            incomeTier = Mathf.Max(1, tier);
         }
 
         public void TickIncome()
@@ -31,9 +20,21 @@ namespace FantasyMerchant.City
                 return;
             }
 
-            float cityMultiplier = cityBuildingSystem != null ? cityBuildingSystem.GetPassiveIncomeMultiplier() : 1f;
-            float delinquencyPenalty = cityBuildingSystem != null ? cityBuildingSystem.GetDelinquencyPenaltyMultiplier() : 1f;
-            int income = Mathf.Max(0, Mathf.RoundToInt(incomePerTick * incomeTier * cityMultiplier * delinquencyPenalty));
+            if (cityBuildingSystem == null)
+            {
+                return;
+            }
+
+            float baseIncomeFromCsv = cityBuildingSystem.GetPassiveIncomePerDayFromCsv();
+            if (baseIncomeFromCsv <= 0f)
+            {
+                return;
+            }
+
+            float delinquencyPenalty = cityBuildingSystem.GetDelinquencyPenaltyMultiplier();
+            int income = Mathf.Max(
+                0,
+                Mathf.RoundToInt(baseIncomeFromCsv * delinquencyPenalty));
             ledger.RecordIncome("PassiveIncome", income);
         }
     }

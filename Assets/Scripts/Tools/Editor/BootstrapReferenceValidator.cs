@@ -18,11 +18,11 @@ namespace FantasyMerchant.Tools.Editor
             }
 
             EditorSceneManager.OpenScene(mainScenePath, OpenSceneMode.Single);
-            GameBootstrapper bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
+            GameBootstrapper bootstrapper = ResolveBootstrapperFromScene();
             if (bootstrapper == null)
             {
                 PrototypeImplementationTool.RebuildMainSceneObjects();
-                bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
+                bootstrapper = ResolveBootstrapperFromScene();
                 if (bootstrapper == null)
                 {
                     Debug.LogError("[Validate] GameBootstrapper missing in Main scene.");
@@ -52,6 +52,7 @@ namespace FantasyMerchant.Tools.Editor
                 "dungeonSystem",
                 "city",
                 "cityFinance",
+                "delinquencySystem",
                 "passiveIncome",
                 "market",
                 "priceVolatility",
@@ -71,6 +72,23 @@ namespace FantasyMerchant.Tools.Editor
             }
 
             Debug.Log(ok ? "[Validate] Main bootstrap references PASS" : "[Validate] Main bootstrap references FAIL");
+        }
+
+        private static GameBootstrapper ResolveBootstrapperFromScene()
+        {
+            GameObject systemsRoot = GameObject.Find("Systems");
+            if (systemsRoot == null)
+            {
+                return null;
+            }
+
+            Transform bootstrapTransform = systemsRoot.transform.Find("GameBootstrapper");
+            if (bootstrapTransform == null)
+            {
+                return null;
+            }
+
+            return bootstrapTransform.GetComponent<GameBootstrapper>();
         }
     }
 }

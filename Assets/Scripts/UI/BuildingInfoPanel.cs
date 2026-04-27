@@ -1,4 +1,5 @@
 using FantasyMerchant.City;
+using FantasyMerchant.Core;
 using TMPro;
 using UnityEngine;
 
@@ -16,8 +17,24 @@ namespace FantasyMerchant.UI
         private string currentHeartId;
         [SerializeField] private TextMeshProUGUI statusText;
 
+        private void OnEnable()
+        {
+            GamePhaseManager.OnPhaseChanged += HandlePhaseChanged;
+            HandlePhaseChanged(GamePhaseManager.Current);
+        }
+
+        private void OnDisable()
+        {
+            GamePhaseManager.OnPhaseChanged -= HandlePhaseChanged;
+        }
+
         public void Show(string buildingId, string requiredHeartId)
         {
+            if (GamePhaseManager.Current < GamePhase.Phase2)
+            {
+                return;
+            }
+
             currentBuildingId = buildingId;
             currentHeartId = requiredHeartId;
             if (buildingIdText != null)
@@ -107,6 +124,11 @@ namespace FantasyMerchant.UI
             }
 
             Debug.Log($"[BuildingInfoPanel] {message}");
+        }
+
+        private void HandlePhaseChanged(GamePhase phase)
+        {
+            gameObject.SetActive(phase >= GamePhase.Phase2);
         }
     }
 }

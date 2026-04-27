@@ -32,5 +32,15 @@ namespace FantasyMerchant.Economy
 
             return true;
         }
+
+        public void RecordSink(string sinkSource, int sinkValue)
+        {
+            if (ledger == null || sinkValue <= 0)
+            {
+                return;
+            }
+
+            ledger.RecordIncome(sinkSource, sinkValue);
+        }
     }
 }
