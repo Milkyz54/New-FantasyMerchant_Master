@@ -48,7 +48,7 @@ namespace FantasyMerchant.Tests.Editor
             SetField(heroB, "heroId", "HERO_B");
             SetField(heroB, "grade", HeroGrade.B);
             SetField(roster, "starterHeroes", new System.Collections.Generic.List<HeroData> { heroA, heroB });
-            SetField(roster, "switchCooldownSeconds", 600f);
+            SetField(roster, "switchCooldownDays", 1);
 
             roster.Initialize();
             Assert.IsTrue(roster.SetActiveDungeonHero("HERO_B"));

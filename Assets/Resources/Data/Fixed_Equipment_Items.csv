@@ -1,4 +1,4 @@
-EquipmentItemID,NameTH,Role,BaseAtkBonusPct,BaseDefBonusPct,MaxDurability,LossNormal,LossDungeon,LossBoss,RepairItem1ID,RepairItem1Qty,RepairItem2ID,RepairItem2Qty,RepairGoldCost,IconPath,MaxUpgradeLevel
-EQ001,ดาบตลาดเหล็ก,Warrior,20,5,90,1,2,4,RP009,1,RS004,2,90,Icons/Item/EQ001,3
-EQ002,คันธนูนักเก็บเกี่ยว,Archer,18,3,80,1,2,3,RP009,1,RS002,3,85,Icons/Item/EQ002,3
-EQ003,คทาผลึกพาณิชย์,Mage,28,0,70,1,2,4,RP010,1,RS005,1,140,Icons/Item/EQ003,3
+EquipmentItemID,Name,Role,BaseAtkBonusPct,BaseDefBonusPct,MaxDurability,LossNormal,LossDungeon,LossBoss,RepairItem1ID,RepairItem1Qty,RepairItem2ID,RepairItem2Qty,RepairGoldCost,IconPath,MaxUpgradeLevel
+EQ001,Market Steel Sword,Warrior,20,5,90,1,2,4,RP009,1,RS004,2,90,Icons/Item/EQ001,3
+EQ002,Harvester Bow,Archer,18,3,80,1,2,3,RP009,1,RS002,3,85,Icons/Item/EQ002,3
+EQ003,Commerce Crystal Staff,Mage,28,0,70,1,2,4,RP010,1,RS005,1,140,Icons/Item/EQ003,3

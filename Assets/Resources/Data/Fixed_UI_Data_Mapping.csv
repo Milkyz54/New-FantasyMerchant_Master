@@ -1,6 +1,6 @@
 UI_ID,Data_Field,Display_Name,Icon_Ref,Description
-UI_001,daily_revenue,รายได้วันนี้,icon_gold_in,รวมรายได้ทั้งหมดของวัน
-UI_002,total_upkeep,ค่าใช้จ่ายเมือง,icon_gold_out,รวมค่าบำรุงรักษาและ sink
-UI_003,net_profit,กำไรสุทธิ,icon_profit,กำไรหลังหักรายจ่าย
-UI_004,boss_threat_lv,ระดับการคุกคาม,icon_boss,ใช้โชว์ก่อนเกิด Boss Invasion
-UI_005,cash_flow_status,สถานะกระแสเงินสด,icon_chart,สรุปว่ากำไรหรือใกล้ถังแตก
+UI_001,daily_revenue,Revenue Today,icon_gold_in,Total revenue earned today
+UI_002,total_upkeep,City Upkeep,icon_gold_out,Total maintenance and sink costs
+UI_003,net_profit,Net Profit,icon_profit,Profit after all expenses
+UI_004,boss_threat_lv,Threat Level,icon_boss,Display before a Boss Invasion
+UI_005,cash_flow_status,Cash Flow Status,icon_chart,Shows whether the city is profitable or near bankruptcy

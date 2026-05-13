@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using UnityEngine;
@@ -266,6 +267,81 @@ namespace FantasyMerchant.Hero
         private int GetCurrentDay()
         {
             return dailyCycle != null ? dailyCycle.TotalDaysElapsed : 0;
+        }
+
+        /// <summary>Save/load only: day index used for hero switch cooldown (not gameplay).</summary>
+        public int GetNextAllowedSwitchDayForSave()
+        {
+            return nextAllowedSwitchDay;
+        }
+
+        public HeroRosterSnapshot[] BuildHeroRosterSnapshotsForSave()
+        {
+            var list = new List<HeroRosterSnapshot>(heroes.Count);
+            for (int i = 0; i < heroes.Count; i++)
+            {
+                HeroInstanceState h = heroes[i];
+                if (h == null || string.IsNullOrWhiteSpace(h.heroId))
+                {
+                    continue;
+                }
+
+                list.Add(new HeroRosterSnapshot
+                {
+                    heroId = h.heroId.Trim(),
+                    heroGrade = (int)h.grade,
+                    level = Mathf.Max(1, h.level),
+                    assignedToCityDefense = h.assignedToCityDefense,
+                    specialization = (int)h.specialization
+                });
+            }
+
+            return list.ToArray();
+        }
+
+        /// <summary>Save/load only: replaces roster and active hero without fatigue/cooldown/strike checks.</summary>
+        public void RestoreFromSave(HeroRosterSnapshot[] snapshots, string activeHeroId, int nextSwitchDay)
+        {
+            heroes.Clear();
+            if (snapshots != null)
+            {
+                for (int i = 0; i < snapshots.Length; i++)
+                {
+                    HeroRosterSnapshot s = snapshots[i];
+                    if (s == null || string.IsNullOrWhiteSpace(s.heroId))
+                    {
+                        continue;
+                    }
+
+                    var grade = (HeroGrade)Mathf.Clamp(s.heroGrade, (int)HeroGrade.C, (int)HeroGrade.S);
+                    var spec = (HeroSpecialization)Mathf.Clamp(
+                        s.specialization,
+                        (int)HeroSpecialization.None,
+                        (int)HeroSpecialization.Trader);
+                    var state = new HeroInstanceState(s.heroId.Trim(), grade)
+                    {
+                        level = Mathf.Max(1, s.level),
+                        assignedToCityDefense = s.assignedToCityDefense,
+                        specialization = spec
+                    };
+                    heroes.Add(state);
+                }
+            }
+
+            if (heroes.Count == 0)
+            {
+                heroes.Add(new HeroInstanceState("HERO_FALLBACK", HeroGrade.C));
+            }
+
+            string active = string.IsNullOrWhiteSpace(activeHeroId) ? null : activeHeroId.Trim();
+            if (active == null || FindHero(active) == null)
+            {
+                active = heroes[0].heroId;
+            }
+
+            activeDungeonHeroId = active;
+            nextAllowedSwitchDay = Mathf.Max(0, nextSwitchDay);
+            OnDungeonHeroChanged?.Invoke(activeDungeonHeroId);
         }
     }
 }

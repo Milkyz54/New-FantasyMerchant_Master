@@ -1,0 +1,839 @@
+using System;
+using System.Collections.Generic;
+using FantasyMerchant.Core;
+using FantasyMerchant.Economy;
+using FantasyMerchant.Farm;
+using FantasyMerchant.Player;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace FantasyMerchant.City
+{
+    [DisallowMultipleComponent]
+    public class BuildingSystem : MonoBehaviour
+    {
+        public static BuildingSystem Instance { get; private set; }
+
+        [SerializeField] private TimeSystem timeSystem;
+
+        private ILedgerSystem ledger;
+        private IInventorySystem inventory;
+        private readonly List<PlacedBuilding> placed = new List<PlacedBuilding>();
+        private readonly Dictionary<string, int> countByBuildingId =
+            new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        private readonly Dictionary<string, GameObject> placementVisualByGuid =
+            new Dictionary<string, GameObject>(StringComparer.Ordinal);
+        private FarmPlotSnapshot[] transientFarmPlotSnapshots;
+
+        /// <summary>Shared 1×1 white tex — AF001 uses PPU=1 so one sprite unit = 1 world unit before <see cref="Transform.localScale"/>.</summary>
+        private static Texture2D _af001OneByOneWhite;
+
+        private static Texture2D GetAf001OneByOneWhiteTexture()
+        {
+            if (_af001OneByOneWhite == null)
+            {
+                _af001OneByOneWhite = new Texture2D(1, 1, TextureFormat.RGBA32, false);
+                _af001OneByOneWhite.SetPixel(0, 0, Color.white);
+                _af001OneByOneWhite.Apply(false, false);
+            }
+
+            return _af001OneByOneWhite;
+        }
+
+        public event Action PlacementsChanged;
+
+        [Serializable]
+        public class PlacedBuilding
+        {
+            public string instanceGuid;
+            public string buildingId;
+            public float worldX;
+            public float worldY;
+            public float worldZ;
+        }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            BuildingDataCatalog.EnsureLoaded();
+            ledger = LedgerSystem.Instance;
+            inventory = InventorySystem.Instance;
+        }
+
+        private void OnEnable()
+        {
+            SceneManager.sceneLoaded += HandleMainSceneLoaded;
+            SceneManager.sceneUnloaded += HandleSceneUnloaded;
+            if (timeSystem == null)
+            {
+                timeSystem = UnityEngine.Object.FindFirstObjectByType<TimeSystem>();
+            }
+
+            if (timeSystem != null)
+            {
+                timeSystem.OnHourChanged -= HandleHourChanged;
+                timeSystem.OnHourChanged += HandleHourChanged;
+            }
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= HandleMainSceneLoaded;
+            SceneManager.sceneUnloaded -= HandleSceneUnloaded;
+            if (timeSystem != null)
+            {
+                timeSystem.OnHourChanged -= HandleHourChanged;
+            }
+        }
+
+        private void HandleMainSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (!string.Equals(scene.name, "Main", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            ResyncPlacementVisualsFromRuntimeState();
+            if (transientFarmPlotSnapshots != null && transientFarmPlotSnapshots.Length > 0)
+            {
+                RestoreFarmPlotsFromSnapshots(transientFarmPlotSnapshots);
+            }
+        }
+
+        private void HandleSceneUnloaded(Scene scene)
+        {
+            if (!string.Equals(scene.name, "Main", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            // Preserve in-memory FP001 crop states across Main <-> Barn scene switches.
+            FarmPlotSnapshot[] captured = CaptureFarmPlotsForSave();
+            // Do not overwrite a valid cache with an empty late-unload capture.
+            if (captured != null && captured.Length > 0)
+            {
+                transientFarmPlotSnapshots = captured;
+            }
+        }
+
+        /// <summary>Force-capture FP001 runtime states before explicit scene transitions (e.g. entering Barn).</summary>
+        public void CacheTransientFarmPlotsNow()
+        {
+            transientFarmPlotSnapshots = CaptureFarmPlotsForSave();
+        }
+
+        /// <summary>
+        /// Recreates world markers for every runtime placement (e.g. after loading Main again — visuals are scene-bound).
+        /// </summary>
+        public void ResyncPlacementVisualsFromRuntimeState()
+        {
+            BuildingDataCatalog.EnsureLoaded();
+            ResolveServices();
+            ClearAllPlacementVisuals();
+            for (int i = 0; i < placed.Count; i++)
+            {
+                PlacedBuilding p = placed[i];
+                if (p == null || string.IsNullOrWhiteSpace(p.buildingId))
+                {
+                    continue;
+                }
+
+                if (!BuildingDataCatalog.TryGetBuilding(p.buildingId, out BuildingEntryJson def) || def == null)
+                {
+                    continue;
+                }
+
+                SpawnPlacementWorldMarker(p, def);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void EnsureRuntime()
+        {
+            if (UnityEngine.Object.FindFirstObjectByType<BuildingSystem>() != null)
+            {
+                return;
+            }
+
+            new GameObject(nameof(BuildingSystem)).AddComponent<BuildingSystem>();
+        }
+
+        public IReadOnlyList<PlacedBuilding> GetPlacedBuildings()
+        {
+            return placed;
+        }
+
+        public int GetCountForBuildingId(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId))
+            {
+                return 0;
+            }
+
+            return countByBuildingId.TryGetValue(buildingId.Trim(), out int c) ? c : 0;
+        }
+
+        public bool TryBuyFromNpc(string buildingId, PlayerStats playerStats = null)
+        {
+            BuildingDataCatalog.EnsureLoaded();
+            ResolveServices();
+            bool hasDef = BuildingDataCatalog.TryGetBuilding(buildingId, out BuildingEntryJson def);
+            if (!hasDef || ledger == null || inventory == null)
+            {
+                Debug.Log($"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return false — TryGetBuilding={hasDef}, ledger={(ledger != null)}, inventory={(inventory != null)}.");
+                return false;
+            }
+
+            if (playerStats == null)
+            {
+                playerStats = PlayerStats.Instance;
+            }
+
+            if (playerStats != null && playerStats.Level < def.unlockLevel)
+            {
+                Debug.Log($"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return false — player level {playerStats.Level} < unlockLevel {def.unlockLevel}.");
+                return false;
+            }
+
+            if (CityScoreManager.Instance != null && CityScoreManager.Instance.BlocksNewBuildingPurchases())
+            {
+                Debug.Log($"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return false — BlocksNewBuildingPurchases() is true.");
+                return false;
+            }
+
+            int price = Mathf.Max(0, def.npcBuyPrice);
+            if (!ledger.TryRecordExpense("NpcBuildingBuy", price))
+            {
+                Debug.Log($"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return false — TryRecordExpense(\"NpcBuildingBuy\", {price}) failed (gold or ledger rejected).");
+                return false;
+            }
+
+            inventory.AddItem(def.id, 1);
+            Debug.Log($"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return true — paid {price}G, inventory +1 '{def.id}'.");
+            return true;
+        }
+
+        public bool TryPlaceFromInventory(string buildingId)
+        {
+            return TryPlaceFromInventory(buildingId, null);
+        }
+
+        /// <summary>
+        /// Removes one building item from inventory and registers a placed instance (buffs, OPEX, pens).
+        /// When <paramref name="worldSpawnPosition"/> is set, stores world coordinates on <see cref="PlacedBuilding"/> and spawns a world marker (save/load).
+        /// </summary>
+        public bool TryPlaceFromInventory(string buildingId, Vector3? worldSpawnPosition)
+        {
+            BuildingDataCatalog.EnsureLoaded();
+            ResolveServices();
+            if (!BuildingDataCatalog.TryGetBuilding(buildingId, out BuildingEntryJson def) || inventory == null)
+            {
+                return false;
+            }
+
+            if (!inventory.RemoveItem(def.id, 1))
+            {
+                return false;
+            }
+
+            var pb = new PlacedBuilding
+            {
+                instanceGuid = Guid.NewGuid().ToString("N"),
+                buildingId = def.id
+            };
+            if (worldSpawnPosition.HasValue)
+            {
+                Vector3 w = worldSpawnPosition.Value;
+                w.z = 0f;
+                pb.worldX = w.x;
+                pb.worldY = w.y;
+                pb.worldZ = w.z;
+            }
+
+            placed.Add(pb);
+            AddCount(def.id, 1);
+            if (string.Equals(def.id, AnimalFarmSystem.LivestockPenBuildingId, StringComparison.OrdinalIgnoreCase))
+            {
+                AnimalFarmSystem farm = AnimalFarmSystem.Instance;
+                if (farm == null)
+                {
+                    farm = UnityEngine.Object.FindFirstObjectByType<AnimalFarmSystem>();
+                }
+
+                farm?.TryRegisterPen(pb.instanceGuid, def.id);
+            }
+
+            PlacementsChanged?.Invoke();
+            if (worldSpawnPosition.HasValue)
+            {
+                SpawnPlacementWorldMarker(pb, def);
+            }
+
+            return true;
+        }
+
+        /// <summary>Spawns or replaces the world-space sprite marker for one placement (restore, resync, new place).</summary>
+        private void SpawnPlacementWorldMarker(PlacedBuilding pb, BuildingEntryJson def)
+        {
+            if (pb == null || def == null || string.IsNullOrWhiteSpace(pb.instanceGuid))
+            {
+                return;
+            }
+
+            string guid = pb.instanceGuid.Trim();
+            RemovePlacementVisual(guid);
+
+            string suffix = guid.Length >= 8 ? guid.Substring(0, 8) : guid;
+            bool isLivestockPen = string.Equals(
+                def.id,
+                AnimalFarmSystem.LivestockPenBuildingId,
+                StringComparison.OrdinalIgnoreCase);
+            bool isFarmPlot = string.Equals(
+                def.id,
+                FarmPlotWorldInteract.FarmPlotBuildingId,
+                StringComparison.OrdinalIgnoreCase);
+            GameObject go = new GameObject($"Placed_{def.id}_{suffix}");
+            Vector3 pos = new Vector3(pb.worldX, pb.worldY, pb.worldZ);
+            go.transform.position = pos;
+            float scale;
+            if (isLivestockPen)
+            {
+                scale = 3.5f;
+            }
+            else if (isFarmPlot)
+            {
+                scale = 2f;
+            }
+            else
+            {
+                float sizeHint = Mathf.Max(1f, def.gridW + def.gridH) * 0.12f;
+                scale = Mathf.Clamp(sizeHint, 0.35f, 2.5f);
+            }
+
+            go.transform.localScale = new Vector3(scale, scale, 1f);
+
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            if (isLivestockPen || isFarmPlot)
+            {
+                Texture2D t1 = GetAf001OneByOneWhiteTexture();
+                sr.sprite = Sprite.Create(
+                    t1,
+                    new Rect(0f, 0f, t1.width, t1.height),
+                    new Vector2(0.5f, 0.5f),
+                    1f);
+            }
+            else
+            {
+                Texture2D t = Texture2D.whiteTexture;
+                sr.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 64f);
+            }
+
+            sr.color = isFarmPlot
+                ? new Color(0.35f, 0.55f, 0.3f, 0.95f)
+                : new Color(0.42f, 0.76f, 0.88f, 0.92f);
+            sr.sortingOrder = 42;
+            placementVisualByGuid[guid] = go;
+
+#if UNITY_EDITOR
+            if (isLivestockPen)
+            {
+                Bounds b = sr.bounds;
+                const float expected = 3.5f;
+                if (Mathf.Abs(b.size.x - expected) > 0.2f || Mathf.Abs(b.size.y - expected) > 0.2f)
+                {
+                    Debug.LogWarning(
+                        $"[BuildingSystem] AF001 marker bounds.size={b.size} (expected ~({expected}, {expected})) on {go.name}.",
+                        go);
+                }
+            }
+#endif
+            if (isLivestockPen)
+            {
+                AttachLivestockBarnEntranceTrigger(go, pb);
+                LivestockPenWorldSlotsController slots =
+                    go.GetComponent<LivestockPenWorldSlotsController>() ??
+                    go.AddComponent<LivestockPenWorldSlotsController>();
+                slots.Configure(guid);
+            }
+            else if (isFarmPlot)
+            {
+                AttachFarmPlotTrigger(go);
+                FarmPlotWorldInteract plot =
+                    go.GetComponent<FarmPlotWorldInteract>() ??
+                    go.AddComponent<FarmPlotWorldInteract>();
+                plot.Configure(guid);
+                FarmPlotVisual visual = go.GetComponent<FarmPlotVisual>();
+                if (visual == null)
+                {
+                    go.AddComponent<FarmPlotVisual>();
+                }
+            }
+        }
+
+        private static void AttachFarmPlotTrigger(GameObject plotRoot)
+        {
+            if (plotRoot == null)
+            {
+                return;
+            }
+
+            BoxCollider2D box = plotRoot.GetComponent<BoxCollider2D>();
+            if (box == null)
+            {
+                box = plotRoot.AddComponent<BoxCollider2D>();
+            }
+
+            box.isTrigger = true;
+            box.offset = Vector2.zero;
+            box.size = new Vector2(1.1f, 1.1f);
+        }
+
+        private static void AttachLivestockBarnEntranceTrigger(GameObject penVisualRoot, PlacedBuilding pb)
+        {
+            if (penVisualRoot == null || pb == null || string.IsNullOrWhiteSpace(pb.instanceGuid))
+            {
+                return;
+            }
+
+            SpriteRenderer sr = penVisualRoot.GetComponent<SpriteRenderer>();
+            BoxCollider2D box = penVisualRoot.GetComponent<BoxCollider2D>();
+            if (box == null)
+            {
+                box = penVisualRoot.AddComponent<BoxCollider2D>();
+            }
+
+            box.isTrigger = true;
+
+            if (sr != null && sr.sprite != null)
+            {
+                Bounds b = sr.bounds;
+                Transform t = penVisualRoot.transform;
+                Vector3 lossy = t.lossyScale;
+                float sx = Mathf.Max(1e-4f, Mathf.Abs(lossy.x));
+                float sy = Mathf.Max(1e-4f, Mathf.Abs(lossy.y));
+                box.size = new Vector2(b.size.x / sx, b.size.y / sy);
+                Vector3 localCenter = t.InverseTransformPoint(b.center);
+                box.offset = new Vector2(localCenter.x, localCenter.y);
+            }
+            else
+            {
+                box.offset = Vector2.zero;
+                box.size = new Vector2(1.65f, 1.2f);
+            }
+
+            LivestockBarnEntrance ent = penVisualRoot.GetComponent<LivestockBarnEntrance>();
+            if (ent == null)
+            {
+                ent = penVisualRoot.AddComponent<LivestockBarnEntrance>();
+            }
+
+            ent.Configure(pb.instanceGuid);
+        }
+
+        private void RemovePlacementVisual(string instanceGuid)
+        {
+            if (string.IsNullOrWhiteSpace(instanceGuid))
+            {
+                return;
+            }
+
+            string key = instanceGuid.Trim();
+            if (placementVisualByGuid.TryGetValue(key, out GameObject go) && go != null)
+            {
+                Destroy(go);
+            }
+
+            placementVisualByGuid.Remove(key);
+        }
+
+        private void ClearAllPlacementVisuals()
+        {
+            foreach (KeyValuePair<string, GameObject> pair in placementVisualByGuid)
+            {
+                if (pair.Value != null)
+                {
+                    if (Application.isPlaying)
+                    {
+                        Destroy(pair.Value);
+                    }
+                    else
+                    {
+                        DestroyImmediate(pair.Value);
+                    }
+                }
+            }
+
+            placementVisualByGuid.Clear();
+        }
+
+        public bool TrySellBackPlaced(string instanceGuid)
+        {
+            BuildingDataCatalog.EnsureLoaded();
+            ResolveServices();
+            if (string.IsNullOrWhiteSpace(instanceGuid) || ledger == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < placed.Count; i++)
+            {
+                if (placed[i] != null && string.Equals(placed[i].instanceGuid, instanceGuid, StringComparison.Ordinal))
+                {
+                    string bid = placed[i].buildingId;
+                    if (!BuildingDataCatalog.TryGetBuilding(bid, out BuildingEntryJson def))
+                    {
+                        return false;
+                    }
+
+                    AnimalFarmSystem farm = AnimalFarmSystem.Instance;
+                    if (farm == null)
+                    {
+                        farm = UnityEngine.Object.FindFirstObjectByType<AnimalFarmSystem>();
+                    }
+
+                    farm?.RemovePenRefundContents(instanceGuid);
+                    RemovePlacementVisual(instanceGuid);
+
+                    int refund = Mathf.Max(0, def.sellBackPrice);
+                    placed.RemoveAt(i);
+                    AddCount(bid, -1);
+                    ledger.RecordIncome("BuildingSellBack", refund);
+                    PlacementsChanged?.Invoke();
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public bool TrySellFromInventory(string buildingId, int quantity)
+        {
+            BuildingDataCatalog.EnsureLoaded();
+            ResolveServices();
+            if (inventory == null || ledger == null || quantity <= 0 ||
+                !BuildingDataCatalog.TryGetBuilding(buildingId, out BuildingEntryJson def))
+            {
+                return false;
+            }
+
+            if (inventory.GetCount(def.id) < quantity)
+            {
+                return false;
+            }
+
+            if (!inventory.RemoveItem(def.id, quantity))
+            {
+                return false;
+            }
+
+            int per = Mathf.Max(0, def.sellBackPrice);
+            ledger.RecordIncome("BuildingSellBackInventory", per * quantity);
+            return true;
+        }
+
+        private void HandleHourChanged(int _)
+        {
+            BuildingDataCatalog.EnsureLoaded();
+            ResolveServices();
+            if (ledger == null || placed.Count == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < placed.Count; i++)
+            {
+                PlacedBuilding p = placed[i];
+                if (p == null || string.IsNullOrWhiteSpace(p.buildingId))
+                {
+                    continue;
+                }
+
+                if (!BuildingDataCatalog.TryGetBuilding(p.buildingId, out BuildingEntryJson def))
+                {
+                    continue;
+                }
+
+                int interval = Mathf.Max(1, def.opexIntervalHours);
+                int hourly = Mathf.CeilToInt(def.opexGold / (float)interval);
+                if (hourly > 0)
+                {
+                    ledger.TryRecordExpense("BuildingOpex_" + def.id, hourly);
+                }
+            }
+        }
+
+        private void ResolveServices()
+        {
+            ledger ??= LedgerSystem.Instance;
+            inventory ??= InventorySystem.Instance;
+        }
+
+        private void AddCount(string buildingId, int delta)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId))
+            {
+                return;
+            }
+
+            string key = buildingId.Trim();
+            countByBuildingId.TryGetValue(key, out int cur);
+            int next = Mathf.Max(0, cur + delta);
+            if (next == 0)
+            {
+                countByBuildingId.Remove(key);
+            }
+            else
+            {
+                countByBuildingId[key] = next;
+            }
+        }
+
+        public bool TryUpgradePlaced(string instanceGuid, PlayerStats playerStats = null)
+        {
+            BuildingDataCatalog.EnsureLoaded();
+            BuildingUpgradeRootJson up = BuildingDataCatalog.Upgrades;
+            if (up?.rows == null || ledger == null || inventory == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < placed.Count; i++)
+            {
+                PlacedBuilding p = placed[i];
+                if (p == null || !string.Equals(p.instanceGuid, instanceGuid, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                for (int r = 0; r < up.rows.Length; r++)
+                {
+                    BuildingUpgradeRowJson row = up.rows[r];
+                    if (row == null || !string.Equals(row.fromId, p.buildingId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    if (playerStats == null)
+                    {
+                        playerStats = PlayerStats.Instance;
+                    }
+
+                    if (playerStats != null && playerStats.Level < row.requiredPlayerLevel)
+                    {
+                        return false;
+                    }
+
+                    int cost = Mathf.Max(0, row.goldCost);
+                    if (!ledger.TryRecordExpense("BuildingUpgrade", cost))
+                    {
+                        return false;
+                    }
+
+                    p.buildingId = row.toId;
+                    AddCount(row.fromId, -1);
+                    AddCount(row.toId, 1);
+                    PlacementsChanged?.Invoke();
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public PlacedBuildingSnapshot[] CapturePlacementsForSave()
+        {
+            var list = new List<PlacedBuildingSnapshot>(placed.Count);
+            for (int i = 0; i < placed.Count; i++)
+            {
+                PlacedBuilding p = placed[i];
+                if (p == null ||
+                    string.IsNullOrWhiteSpace(p.instanceGuid) ||
+                    string.IsNullOrWhiteSpace(p.buildingId))
+                {
+                    continue;
+                }
+
+                list.Add(new PlacedBuildingSnapshot
+                {
+                    instanceGuid = p.instanceGuid.Trim(),
+                    buildingId = p.buildingId.Trim(),
+                    worldX = p.worldX,
+                    worldY = p.worldY,
+                    worldZ = p.worldZ
+                });
+            }
+
+            return list.ToArray();
+        }
+
+        public FarmPlotSnapshot[] CaptureFarmPlotsForSave()
+        {
+            var list = new List<FarmPlotSnapshot>();
+            for (int i = 0; i < placed.Count; i++)
+            {
+                PlacedBuilding p = placed[i];
+                if (p == null ||
+                    string.IsNullOrWhiteSpace(p.instanceGuid) ||
+                    !string.Equals(p.buildingId, FarmPlotWorldInteract.FarmPlotBuildingId, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                string guid = p.instanceGuid.Trim();
+                if (!placementVisualByGuid.TryGetValue(guid, out GameObject go) || go == null)
+                {
+                    continue;
+                }
+
+                FarmPlotWorldInteract plot = go.GetComponent<FarmPlotWorldInteract>();
+                if (plot == null)
+                {
+                    continue;
+                }
+
+                list.Add(plot.BuildSnapshot(p.worldX, p.worldY));
+            }
+
+            return list.ToArray();
+        }
+
+        /// <summary>Replace runtime placements from save. Pass null to leave current state unchanged.</summary>
+        public void RestorePlacementsFromSave(PlacedBuildingSnapshot[] snapshots)
+        {
+            RestorePlacementsFromSave(snapshots, null);
+        }
+
+        /// <summary>Replace placements and apply optional farm plot state (FP001).</summary>
+        public void RestorePlacementsFromSave(PlacedBuildingSnapshot[] snapshots, FarmPlotSnapshot[] farmPlots)
+        {
+            if (snapshots == null)
+            {
+                return;
+            }
+
+            BuildingDataCatalog.EnsureLoaded();
+            ResolveServices();
+            placed.Clear();
+            countByBuildingId.Clear();
+            ClearAllPlacementVisuals();
+
+            if (snapshots.Length == 0)
+            {
+                PlacementsChanged?.Invoke();
+                return;
+            }
+
+            for (int i = 0; i < snapshots.Length; i++)
+            {
+                PlacedBuildingSnapshot s = snapshots[i];
+                if (s == null ||
+                    string.IsNullOrWhiteSpace(s.instanceGuid) ||
+                    string.IsNullOrWhiteSpace(s.buildingId))
+                {
+                    continue;
+                }
+
+                if (!BuildingDataCatalog.TryGetBuilding(s.buildingId, out BuildingEntryJson def) || def == null)
+                {
+                    continue;
+                }
+
+                string guid = s.instanceGuid.Trim();
+                string bid = def.id.Trim();
+                var pb = new PlacedBuilding
+                {
+                    instanceGuid = guid,
+                    buildingId = bid,
+                    worldX = s.worldX,
+                    worldY = s.worldY,
+                    worldZ = s.worldZ
+                };
+                placed.Add(pb);
+                AddCount(bid, 1);
+                if (string.Equals(bid, AnimalFarmSystem.LivestockPenBuildingId, StringComparison.OrdinalIgnoreCase))
+                {
+                    AnimalFarmSystem farm = AnimalFarmSystem.Instance;
+                    if (farm == null)
+                    {
+                        farm = UnityEngine.Object.FindFirstObjectByType<AnimalFarmSystem>();
+                    }
+
+                    farm?.TryRegisterPen(guid, bid);
+                }
+
+                SpawnPlacementWorldMarker(pb, def);
+            }
+
+            RestoreFarmPlotsFromSnapshots(farmPlots);
+
+            PlacementsChanged?.Invoke();
+        }
+
+        /// <summary>Applies saved FP001 plot state to existing placement markers (buildings must already be loaded).</summary>
+        public void RestoreFarmPlotsFromSave(FarmPlotSnapshot[] farmPlots)
+        {
+            if (farmPlots == null || farmPlots.Length == 0)
+            {
+                return;
+            }
+
+            BuildingDataCatalog.EnsureLoaded();
+            ResolveServices();
+            RestoreFarmPlotsFromSnapshots(farmPlots);
+        }
+
+        private void RestoreFarmPlotsFromSnapshots(FarmPlotSnapshot[] farmPlots)
+        {
+            if (farmPlots == null || farmPlots.Length == 0)
+            {
+                return;
+            }
+
+            for (int i = 0; i < farmPlots.Length; i++)
+            {
+                FarmPlotSnapshot fs = farmPlots[i];
+                if (fs == null || string.IsNullOrWhiteSpace(fs.instanceGuid))
+                {
+                    continue;
+                }
+
+                string guid = fs.instanceGuid.Trim();
+                if (!placementVisualByGuid.TryGetValue(guid, out GameObject go) || go == null)
+                {
+                    continue;
+                }
+
+                FarmPlotWorldInteract plot = go.GetComponent<FarmPlotWorldInteract>();
+                plot?.RestoreFromSnapshot(fs);
+
+                Transform t = go.transform;
+                t.position = new Vector3(fs.worldX, fs.worldY, t.position.z);
+                for (int p = 0; p < placed.Count; p++)
+                {
+                    if (placed[p] != null && string.Equals(placed[p].instanceGuid, guid, StringComparison.Ordinal))
+                    {
+                        placed[p].worldX = fs.worldX;
+                        placed[p].worldY = fs.worldY;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}

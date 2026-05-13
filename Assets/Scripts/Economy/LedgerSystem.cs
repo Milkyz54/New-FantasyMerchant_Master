@@ -1,17 +1,57 @@
+using System;
 using UnityEngine;
 
 namespace FantasyMerchant.Economy
 {
     public class LedgerSystem : MonoBehaviour, ILedgerSystem
     {
+        public static event Action<int> OnBalanceChanged;
+        public struct TodaySummary
+        {
+            public int GoldEarned;
+            public int GoldSpent;
+            public int ItemsCollected;
+            public int EnemiesDefeated;
+        }
+
+        public static LedgerSystem Instance { get; private set; }
+
         [SerializeField] private int startingGold = 0;
         public int Gold { get; private set; }
         public bool IsBalanceNegativeOrBlocked { get; private set; }
+        private TodaySummary todaySummary;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
+        /// <summary>Override serialized starting gold before <see cref="Initialize"/> (e.g. bootstrap test hook).</summary>
+        public void SetStartingGold(int amount)
+        {
+            startingGold = Mathf.Max(0, amount);
+        }
 
         public void Initialize()
         {
             Gold = startingGold;
             IsBalanceNegativeOrBlocked = Gold <= 0;
+            todaySummary = default;
+            OnBalanceChanged?.Invoke(Gold);
         }
 
         public void RecordIncome(string source, int amount)
@@ -24,6 +64,8 @@ namespace FantasyMerchant.Economy
             long next = (long)Gold + amount;
             Gold = next > int.MaxValue ? int.MaxValue : (int)next;
             IsBalanceNegativeOrBlocked = Gold <= 0;
+            todaySummary.GoldEarned += amount;
+            OnBalanceChanged?.Invoke(Gold);
         }
 
         public bool TryRecordExpense(string source, int amount)
@@ -37,6 +79,8 @@ namespace FantasyMerchant.Economy
             long next = (long)Gold - amount;
             Gold = next < 0 ? 0 : (int)next;
             IsBalanceNegativeOrBlocked = Gold <= 0;
+            todaySummary.GoldSpent += amount;
+            OnBalanceChanged?.Invoke(Gold);
             return true;
         }
 
@@ -48,6 +92,32 @@ namespace FantasyMerchant.Economy
         public int GetBalance()
         {
             return Gold;
+        }
+
+        public TodaySummary GetTodaySummary()
+        {
+            return todaySummary;
+        }
+
+        public void ResetTodaySummary()
+        {
+            todaySummary = default;
+        }
+
+        public void RecordTodayItemCollected(int amount)
+        {
+            if (amount > 0)
+            {
+                todaySummary.ItemsCollected += amount;
+            }
+        }
+
+        public void RecordTodayEnemyDefeated(int amount)
+        {
+            if (amount > 0)
+            {
+                todaySummary.EnemiesDefeated += amount;
+            }
         }
     }
 }

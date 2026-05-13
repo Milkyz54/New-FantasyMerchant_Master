@@ -71,7 +71,27 @@ namespace FantasyMerchant.Hero
 
         private void EnsureReferences()
         {
-            // References are injected via Initialize() or serialized fields.
+            if (roster == null)
+            {
+                roster = FindFirstObjectByType<HeroRosterSystem>(FindObjectsInactive.Include);
+            }
+
+            if (inventory == null)
+            {
+                InventorySystem legacy = InventorySystem.Instance;
+                if (legacy != null)
+                {
+                    inventory = legacy;
+                }
+                else
+                {
+                    InventorySystem found = FindFirstObjectByType<InventorySystem>(FindObjectsInactive.Include);
+                    if (found != null)
+                    {
+                        inventory = found;
+                    }
+                }
+            }
         }
 
         private static HeroGrade TargetGradeFromHeart(string heartId)

@@ -27,6 +27,7 @@ namespace FantasyMerchant.Tests.Editor
             city.Initialize(ledger, inventory);
             Assert.IsTrue(city.Unlock("AMUSEMENT_PARK", "HEART_T1"));
             delinquency.Initialize(city);
+            delinquency.RegisterLoan();
 
             string sabotaged = delinquency.Evaluate(7);
             Assert.IsFalse(string.IsNullOrWhiteSpace(sabotaged));

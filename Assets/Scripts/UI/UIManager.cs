@@ -36,6 +36,8 @@ namespace FantasyMerchant.UI
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            HideStatusOverlayUi();
+
             RebuildPanelMap();
             BindRuntimeUiEvents();
             OnPhaseChanged(GamePhaseManager.Current);
@@ -60,9 +62,10 @@ namespace FantasyMerchant.UI
         public bool TrySellInventoryItem(string itemId, int amount, int unitPrice)
         {
             bool ok = marketSystem != null && marketSystem.SellItem(itemId, amount, unitPrice);
+            string label = ItemDatabase.GetItemDisplayName(itemId);
             ShowGlobalStatus(ok
-                ? $"Sold {itemId} x{amount} for {unitPrice} each"
-                : $"Sell failed: {itemId} x{amount}");
+                ? $"Sold {label} x{amount} for {unitPrice} each"
+                : $"Sell failed: {label} x{amount}");
             return ok;
         }
 
@@ -158,20 +161,44 @@ namespace FantasyMerchant.UI
 
         private void BindRuntimeUiEvents()
         {
-            if (clearStatusButton == null)
+            if (clearStatusButton != null)
             {
-                return;
+                clearStatusButton.onClick.RemoveListener(ClearGlobalStatusHistory);
+                clearStatusButton.onClick.AddListener(ClearGlobalStatusHistory);
             }
 
-            clearStatusButton.onClick.RemoveListener(ClearGlobalStatusHistory);
-            clearStatusButton.onClick.AddListener(ClearGlobalStatusHistory);
+            HideStatusOverlayUi();
         }
 
         private void UpdateGlobalStatusText()
         {
+            // Keep history for logs/debug, but hide runtime overlay text by user request.
             if (globalStatusText != null)
             {
-                globalStatusText.text = statusHistory.Count == 0 ? string.Empty : string.Join("\n", statusHistory);
+                globalStatusText.raycastTarget = false;
+                globalStatusText.text = string.Empty;
+                globalStatusText.gameObject.SetActive(false);
+            }
+
+            if (clearStatusButton != null)
+            {
+                clearStatusButton.gameObject.SetActive(false);
+            }
+        }
+
+
+        private void HideStatusOverlayUi()
+        {
+            if (globalStatusText != null)
+            {
+                globalStatusText.raycastTarget = false;
+                globalStatusText.text = string.Empty;
+                globalStatusText.gameObject.SetActive(false);
+            }
+
+            if (clearStatusButton != null)
+            {
+                clearStatusButton.gameObject.SetActive(false);
             }
         }
 

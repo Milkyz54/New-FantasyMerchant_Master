@@ -1,6 +1,9 @@
-using FantasyMerchant.Hero;
-using FantasyMerchant.Core;
+using System;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using FantasyMerchant.Core;
+using FantasyMerchant.Environment;
+using FantasyMerchant.Hero;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,6 +12,9 @@ namespace FantasyMerchant.UI
 {
     public class HeroManagementPanel : MonoBehaviour
     {
+        public static event Action<float> OnSwapCooldownStarted;
+        public static event Action OnSwapCooldownEnded;
+
         [SerializeField] private HeroRosterSystem roster;
         [SerializeField] private HeroGradeExchangeSystem exchange;
         [SerializeField] private TextMeshProUGUI statusText;
@@ -16,6 +22,7 @@ namespace FantasyMerchant.UI
         [SerializeField] private TextMeshProUGUI heroStatsText;
         [SerializeField] private TMP_InputField heroIdInput;
         [SerializeField] private TMP_InputField heartIdInput;
+        [SerializeField] private Button swapButton;
         [SerializeField] private Button berserkerButton;
         [SerializeField] private Button guardianButton;
         [SerializeField] private Button traderButton;
@@ -23,13 +30,22 @@ namespace FantasyMerchant.UI
         [SerializeField] private string defaultHeroId = "HERO_FALLBACK";
         [SerializeField] private string defaultHeartId = "HEART_T1";
         [SerializeField] private bool enforceInputValidation = true;
+        [SerializeField] private string heroDataCsvResourcePath = "Data/HeroData";
 
-        private static readonly Regex HeroIdPattern = new Regex("^HERO_[A-Z0-9_]+$");
+        private static readonly Regex HeroIdPattern = new Regex("^[A-Z0-9_]+$");
         private static readonly Regex HeartIdPattern = new Regex("^HEART_T[1-3]$");
+
+        private readonly Dictionary<string, float> swapCooldownByHeroId = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+        private float defaultSwapCooldownSeconds;
+        private float swapCooldownRemaining;
+        private bool swapCooldownActive;
+        private Color swapButtonOriginalColor = Color.white;
 
         private void Awake()
         {
             SetPanelUnlocked(GamePhaseManager.Current >= GamePhase.Phase2);
+            CacheSwapButtonColor();
+            LoadSwapCooldownSettings();
         }
 
         private void OnEnable()
@@ -44,18 +60,26 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
-            if (swapCooldownText == null || roster == null)
+            TickSwapCooldown();
+            RefreshSwapCooldownLabel();
+            RefreshHeroStats();
+            UpdateSpecializationButtonsState();
+        }
+
+        public void SwapClass(string specializationName)
+        {
+            SwapClass(ResolveHeroId(string.Empty), ResolveHeartId(string.Empty), specializationName);
+        }
+
+        public void SwapClass(string heroId, string heartId, string specializationName)
+        {
+            if (!Enum.TryParse(specializationName, true, out HeroSpecialization specialization))
             {
+                SetStatus($"Invalid specialization: {specializationName}");
                 return;
             }
 
-            int cooldownDays = roster.GetRemainingSwitchCooldownDays();
-            swapCooldownText.text = cooldownDays > 0
-                ? $"Swap cooldown: {cooldownDays} day(s)"
-                : "Swap cooldown: Ready";
-            RefreshHeroStats();
-
-            UpdateSpecializationButtonsState();
+            ApplySpecialization(heroId, heartId, specialization);
         }
 
         public void SetDungeonHero(string heroId)
@@ -112,6 +136,12 @@ namespace FantasyMerchant.UI
 
         public void ApplySpecialization(string heroId, string heartId, HeroSpecialization specialization)
         {
+            if (swapCooldownActive)
+            {
+                SetStatus($"Swap cooldown active: {FormatCooldown(swapCooldownRemaining)}");
+                return;
+            }
+
             heroId = ResolveHeroId(heroId);
             heartId = ResolveHeartId(heartId);
             float combatBefore = roster != null ? roster.GetActiveHeroCombatMultiplier() : 1f;
@@ -124,6 +154,9 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            float cooldownSeconds = GetSwapCooldownSeconds(heroId);
+            StartSwapCooldown(cooldownSeconds);
+
             float combatAfter = roster != null ? roster.GetActiveHeroCombatMultiplier() : 1f;
             float costAfter = roster != null ? roster.GetActiveHeroResourceCostMultiplier() : 1f;
             float marketAfter = roster != null ? roster.GetActiveHeroMarketProfitMultiplier() : 1f;
@@ -133,13 +166,7 @@ namespace FantasyMerchant.UI
 
         public void ApplySpecializationByName(string heroId, string heartId, string specializationName)
         {
-            if (!System.Enum.TryParse(specializationName, true, out HeroSpecialization specialization))
-            {
-                SetStatus($"Invalid specialization: {specializationName}");
-                return;
-            }
-
-            ApplySpecialization(heroId, heartId, specialization);
+            SwapClass(heroId, heartId, specializationName);
         }
 
         public void ApplyBerserkerPath(string heroId, string heartId)
@@ -240,7 +267,7 @@ namespace FantasyMerchant.UI
         {
             if (!string.IsNullOrWhiteSpace(heroId))
             {
-                return heroId;
+                return heroId.Trim();
             }
 
             if (heroIdInput != null && !string.IsNullOrWhiteSpace(heroIdInput.text))
@@ -260,7 +287,7 @@ namespace FantasyMerchant.UI
         {
             if (!string.IsNullOrWhiteSpace(heartId))
             {
-                return heartId;
+                return heartId.Trim();
             }
 
             if (heartIdInput != null && !string.IsNullOrWhiteSpace(heartIdInput.text))
@@ -273,10 +300,11 @@ namespace FantasyMerchant.UI
 
         private void UpdateSpecializationButtonsState()
         {
-            bool canExecute = CanExecuteSpecializationAction();
+            bool canExecute = CanExecuteSpecializationAction() && !swapCooldownActive;
             SetButtonInteractable(berserkerButton, canExecute);
             SetButtonInteractable(guardianButton, canExecute);
             SetButtonInteractable(traderButton, canExecute);
+            SetButtonInteractable(swapButton, !swapCooldownActive);
         }
 
         private static void SetButtonInteractable(Button button, bool interactable)
@@ -316,6 +344,185 @@ namespace FantasyMerchant.UI
             }
 
             return HeroGrade.C;
+        }
+
+        private void TickSwapCooldown()
+        {
+            if (!swapCooldownActive)
+            {
+                return;
+            }
+
+            swapCooldownRemaining = Mathf.Max(0f, swapCooldownRemaining - Time.unscaledDeltaTime);
+            if (swapCooldownRemaining <= 0f)
+            {
+                EndSwapCooldown();
+            }
+        }
+
+        private void StartSwapCooldown(float totalCooldownSeconds)
+        {
+            swapCooldownRemaining = Mathf.Max(0f, totalCooldownSeconds);
+            swapCooldownActive = swapCooldownRemaining > 0f;
+
+            if (swapCooldownActive)
+            {
+                SetSwapButtonVisualLocked(true);
+                OnSwapCooldownStarted?.Invoke(swapCooldownRemaining);
+            }
+            else
+            {
+                EndSwapCooldown();
+            }
+        }
+
+        private void EndSwapCooldown()
+        {
+            swapCooldownRemaining = 0f;
+            bool wasActive = swapCooldownActive;
+            swapCooldownActive = false;
+            SetSwapButtonVisualLocked(false);
+            if (wasActive)
+            {
+                OnSwapCooldownEnded?.Invoke();
+            }
+        }
+
+        private void SetSwapButtonVisualLocked(bool locked)
+        {
+            if (swapButton == null)
+            {
+                return;
+            }
+
+            swapButton.interactable = !locked;
+            Image image = swapButton.targetGraphic as Image;
+            if (image != null)
+            {
+                image.color = locked ? new Color32(0x88, 0x88, 0x88, 0xFF) : swapButtonOriginalColor;
+            }
+        }
+
+        private void RefreshSwapCooldownLabel()
+        {
+            if (swapCooldownText == null)
+            {
+                return;
+            }
+
+            swapCooldownText.text = swapCooldownActive
+                ? $"Swap cooldown: {FormatCooldown(swapCooldownRemaining)}"
+                : "Swap cooldown: Ready";
+        }
+
+        private static string FormatCooldown(float seconds)
+        {
+            int total = Mathf.CeilToInt(Mathf.Max(0f, seconds));
+            int minutes = total / 60;
+            int remain = total % 60;
+            return $"{minutes:00}:{remain:00}";
+        }
+
+        private float GetSwapCooldownSeconds(string heroId)
+        {
+            if (!string.IsNullOrWhiteSpace(heroId) && swapCooldownByHeroId.TryGetValue(heroId.Trim(), out float perHero))
+            {
+                return perHero;
+            }
+
+            return Mathf.Max(0f, defaultSwapCooldownSeconds);
+        }
+
+        private void LoadSwapCooldownSettings()
+        {
+            swapCooldownByHeroId.Clear();
+            defaultSwapCooldownSeconds = 0f;
+
+            TextAsset csv = Resources.Load<TextAsset>(heroDataCsvResourcePath);
+            if (csv == null || string.IsNullOrWhiteSpace(csv.text))
+            {
+                return;
+            }
+
+            string[] lines = csv.text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            if (lines.Length < 2)
+            {
+                return;
+            }
+
+            string[] headers = lines[0].Split(',');
+            int heroIdIndex = FindHeaderIndex(headers, "hero_id", "heroid", "id");
+            int cooldownIndex = FindHeaderIndex(headers, "swap_cooldown_seconds");
+            if (cooldownIndex < 0)
+            {
+                return;
+            }
+
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string raw = lines[i].Trim();
+                if (string.IsNullOrWhiteSpace(raw))
+                {
+                    continue;
+                }
+
+                string[] parts = raw.Split(',');
+                if (cooldownIndex >= parts.Length)
+                {
+                    continue;
+                }
+
+                if (!float.TryParse(parts[cooldownIndex].Trim(), out float seconds))
+                {
+                    continue;
+                }
+
+                seconds = Mathf.Max(0f, seconds);
+                if (defaultSwapCooldownSeconds <= 0f)
+                {
+                    defaultSwapCooldownSeconds = seconds;
+                }
+
+                if (heroIdIndex >= 0 && heroIdIndex < parts.Length)
+                {
+                    string heroId = parts[heroIdIndex].Trim();
+                    if (!string.IsNullOrWhiteSpace(heroId))
+                    {
+                        swapCooldownByHeroId[heroId] = seconds;
+                    }
+                }
+            }
+        }
+
+        private static int FindHeaderIndex(string[] headers, params string[] accepted)
+        {
+            for (int i = 0; i < headers.Length; i++)
+            {
+                string normalized = headers[i].Trim().ToLowerInvariant();
+                for (int j = 0; j < accepted.Length; j++)
+                {
+                    if (normalized == accepted[j])
+                    {
+                        return i;
+                    }
+                }
+            }
+
+            return -1;
+        }
+
+        private void CacheSwapButtonColor()
+        {
+            if (swapButton == null)
+            {
+                return;
+            }
+
+            Image image = swapButton.targetGraphic as Image;
+            if (image != null)
+            {
+                swapButtonOriginalColor = image.color;
+            }
         }
     }
 }

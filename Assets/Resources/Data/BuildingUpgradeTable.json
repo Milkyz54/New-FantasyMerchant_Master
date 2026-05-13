@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "source": "BuildingData.md",
+  "rows": [
+    {
+      "fromId": "RS001",
+      "toId": "RS002",
+      "goldCost": 12000,
+      "requiredPlayerLevel": 3
+    },
+    {
+      "fromId": "RS002",
+      "toId": "RS003",
+      "goldCost": 40000,
+      "requiredPlayerLevel": 6
+    },
+    {
+      "fromId": "SV001",
+      "toId": "SV002",
+      "goldCost": 120,
+      "requiredPlayerLevel": 2
+    },
+    {
+      "fromId": "SV002",
+      "toId": "SV003",
+      "goldCost": 180,
+      "requiredPlayerLevel": 3
+    },
+    {
+      "fromId": "SV003",
+      "toId": "SV004",
+      "goldCost": 800,
+      "requiredPlayerLevel": 6
+    },
+    {
+      "fromId": "SE001",
+      "toId": "SE002",
+      "goldCost": 600,
+      "requiredPlayerLevel": 5
+    },
+    {
+      "fromId": "SE002",
+      "toId": "SE003",
+      "goldCost": 500,
+      "requiredPlayerLevel": 8
+    }
+  ]
+}

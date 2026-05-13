@@ -6,33 +6,28 @@ namespace FantasyMerchant.Map
 {
     public class DungeonGate : MonoBehaviour
     {
+        // TEST-ONLY DEBUG: interaction trace logs for gate trigger troubleshooting.
         [SerializeField] private string dungeonSceneName = "Dungeon";
-        [SerializeField] private KeyCode interactKey = KeyCode.E;
+        [SerializeField] private string playerTag = "Player";
+        [SerializeField] private bool interactionEnabled = true;
+        [SerializeField] private bool enforceRuntimePosition = true;
+        [SerializeField] private Vector3 runtimePosition = new Vector3(15f, 0f, 0f);
         [SerializeField] private MapZoneManager zoneManager;
         [SerializeField] private GamePhase minimumPhaseToEnter = GamePhase.Phase1;
+        private bool playerNearby;
 
         private void Awake()
         {
             zoneManager ??= MapZoneManager.Instance;
+            if (enforceRuntimePosition)
+            {
+                transform.position = runtimePosition;
+            }
         }
 
-        private void Update()
+        private void OnDisable()
         {
-            zoneManager ??= MapZoneManager.Instance;
-            if (zoneManager == null)
-            {
-                return;
-            }
-
-            if (zoneManager.CurrentZone == ZoneType.DungeonEntrance && Input.GetKeyDown(interactKey))
-            {
-                if (GamePhaseManager.Current < minimumPhaseToEnter)
-                {
-                    return;
-                }
-
-                SceneManager.LoadScene(dungeonSceneName);
-            }
+            InteractionManager.Instance?.UnregisterCandidate(this);
         }
 
         public void Configure(MapZoneManager manager, string sceneName, GamePhase minPhase)
@@ -44,6 +39,86 @@ namespace FantasyMerchant.Map
             }
 
             minimumPhaseToEnter = minPhase;
+        }
+
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            if (!interactionEnabled)
+            {
+                return;
+            }
+
+            if (!IsPlayerCollider(other))
+            {
+                return;
+            }
+
+            Debug.Log("DungeonGate trigger entered");
+            playerNearby = true;
+            InteractionManager.Instance?.RegisterCandidate(
+                this,
+                transform,
+                CanInteract,
+                Interact,
+                priority: 10);
+        }
+
+        private void OnTriggerExit2D(Collider2D other)
+        {
+            if (!interactionEnabled)
+            {
+                return;
+            }
+
+            if (!IsPlayerCollider(other))
+            {
+                return;
+            }
+
+            playerNearby = false;
+            InteractionManager.Instance?.UnregisterCandidate(this);
+        }
+
+        private bool CanInteract()
+        {
+            if (!interactionEnabled)
+            {
+                return false;
+            }
+
+            zoneManager ??= MapZoneManager.Instance;
+            if (zoneManager == null || !playerNearby)
+            {
+                return false;
+            }
+
+            if (zoneManager.CurrentZone != ZoneType.DungeonEntrance)
+            {
+                return false;
+            }
+
+            return GamePhaseManager.Current >= minimumPhaseToEnter;
+        }
+
+        private void Interact()
+        {
+            if (!interactionEnabled)
+            {
+                return;
+            }
+
+            if (!CanInteract())
+            {
+                return;
+            }
+
+            Debug.Log("DungeonGate E pressed");
+            SceneManager.LoadScene(dungeonSceneName);
+        }
+
+        private bool IsPlayerCollider(Collider2D other)
+        {
+            return other != null && (other.CompareTag(playerTag) || other.transform.CompareTag(playerTag));
         }
     }
 }

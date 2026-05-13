@@ -1,5 +1,8 @@
 using UnityEngine;
+using FantasyMerchant.City;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Environment;
+using FantasyMerchant.Farm;
 using FantasyMerchant.Hero;
 using FantasyMerchant.Player;
 using System;
@@ -59,6 +62,17 @@ namespace FantasyMerchant.Core
             PlayerPrefs.Save();
         }
 
+        public bool HasSaveFile()
+        {
+            if (!PlayerPrefs.HasKey(SaveKey))
+            {
+                return false;
+            }
+
+            string raw = PlayerPrefs.GetString(SaveKey, string.Empty);
+            return !string.IsNullOrWhiteSpace(raw);
+        }
+
         public void LoadGame()
         {
             ResolveReferences();
@@ -74,17 +88,36 @@ namespace FantasyMerchant.Core
             }
 
             GameSaveFile file = TryParsePayload(raw);
+            if (file == null)
+            {
+                return;
+            }
+
             ApplySaveFile(file);
         }
 
         public GameSaveFile CaptureCurrentState()
         {
             ResolveReferences();
+            DailyCycleSystem dailyCycle = DailyCycleSystem.Instance ??
+                UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(UnityEngine.FindObjectsInactive.Include);
+            int totalTicks = dailyCycle != null ? dailyCycle.TotalDaysElapsed : 0;
+            int currentDay = totalTicks + 1;
             return new GameSaveFile
             {
+                saveDataVersion = 1,
                 gold = ledger != null ? Mathf.Clamp(ledger.Gold, 0, MaxAllowedGold) : 0,
                 playerHeroId = ResolvePlayerHeroId(),
-                savedAtUnixSeconds = (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                savedAtUnixSeconds = (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                currentDay = currentDay,
+                totalGameDaysElapsed = totalTicks,
+                inventoryItems = CaptureInventorySnapshotsForSave(),
+                placedBuildings = CapturePlacedBuildingsForSave(),
+                farmPlots = CaptureFarmPlotSnapshotsForSave(),
+                wateringCanCharge = WateringCanChargeRuntime.CurrentCharge,
+                animalFarmPens = CaptureAnimalFarmPensForSave(),
+                heroRosterSnapshots = CaptureHeroRosterSnapshotsForSave(),
+                heroNextAllowedSwitchDay = CaptureHeroNextAllowedSwitchDayForSave()
             };
         }
 
@@ -97,15 +130,119 @@ namespace FantasyMerchant.Core
 
             ResolveReferences();
             ApplyGold(file.gold);
+
+            if (file.saveDataVersion >= 1)
+            {
+                ApplyInventoryFromSave(file.inventoryItems ?? Array.Empty<InventoryItemSnapshot>());
+                WateringCanChargeRuntime.SetCharge(Mathf.Clamp(file.wateringCanCharge, 0, WateringCanChargeRuntime.MaxCharge));
+
+                BuildingSystem buildingSystem = BuildingSystem.Instance ??
+                    UnityEngine.Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
+                if (file.placedBuildings != null)
+                {
+                    buildingSystem?.RestorePlacementsFromSave(file.placedBuildings, file.farmPlots);
+                }
+                else
+                {
+                    buildingSystem?.RestoreFarmPlotsFromSave(file.farmPlots);
+                }
+
+                DailyCycleSystem cycle = DailyCycleSystem.Instance ??
+                    UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(UnityEngine.FindObjectsInactive.Include);
+                if (cycle != null)
+                {
+                    int ticks = file.totalGameDaysElapsed > 0
+                        ? file.totalGameDaysElapsed
+                        : (file.currentDay > 0 ? Mathf.Max(0, file.currentDay - 1) : 0);
+                    cycle.ApplyLoadedTotalDaysElapsed(Mathf.Max(0, ticks));
+                }
+
+                AnimalFarmSystem animalFarm = AnimalFarmSystem.Instance ??
+                    UnityEngine.Object.FindFirstObjectByType<AnimalFarmSystem>(FindObjectsInactive.Include);
+                animalFarm?.ApplySaveSnapshots(file.animalFarmPens);
+
+                ApplyHeroRosterFromSave(file);
+            }
+            else
+            {
+                ApplyPlayerHeroId(file.playerHeroId);
+            }
+        }
+
+        private static InventoryItemSnapshot[] CaptureInventorySnapshotsForSave()
+        {
+            InventorySystem inv = InventorySystem.Instance ??
+                UnityEngine.Object.FindFirstObjectByType<InventorySystem>(FindObjectsInactive.Include);
+            return inv == null ? null : inv.CaptureInventoryForSave();
+        }
+
+        private static PlacedBuildingSnapshot[] CapturePlacedBuildingsForSave()
+        {
+            BuildingSystem bs = BuildingSystem.Instance ??
+                UnityEngine.Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
+            return bs == null ? null : bs.CapturePlacementsForSave();
+        }
+
+        private static FarmPlotSnapshot[] CaptureFarmPlotSnapshotsForSave()
+        {
+            BuildingSystem bs = BuildingSystem.Instance ??
+                UnityEngine.Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
+            return bs == null ? null : bs.CaptureFarmPlotsForSave();
+        }
+
+        private static AnimalFarmPenSnapshot[] CaptureAnimalFarmPensForSave()
+        {
+            AnimalFarmSystem farm = AnimalFarmSystem.Instance ??
+                UnityEngine.Object.FindFirstObjectByType<AnimalFarmSystem>(FindObjectsInactive.Include);
+            return farm == null ? null : farm.BuildSaveSnapshots();
+        }
+
+        private HeroRosterSnapshot[] CaptureHeroRosterSnapshotsForSave()
+        {
+            HeroRosterSystem roster = heroRoster ??
+                UnityEngine.Object.FindFirstObjectByType<HeroRosterSystem>(FindObjectsInactive.Include);
+            return roster == null ? null : roster.BuildHeroRosterSnapshotsForSave();
+        }
+
+        private int CaptureHeroNextAllowedSwitchDayForSave()
+        {
+            HeroRosterSystem roster = heroRoster ??
+                UnityEngine.Object.FindFirstObjectByType<HeroRosterSystem>(FindObjectsInactive.Include);
+            return roster != null ? roster.GetNextAllowedSwitchDayForSave() : 0;
+        }
+
+        private void ApplyHeroRosterFromSave(GameSaveFile file)
+        {
+            HeroRosterSystem roster = heroRoster ??
+                UnityEngine.Object.FindFirstObjectByType<HeroRosterSystem>(FindObjectsInactive.Include);
+            if (roster != null && file.heroRosterSnapshots != null)
+            {
+                roster.RestoreFromSave(file.heroRosterSnapshots, file.playerHeroId, file.heroNextAllowedSwitchDay);
+                if (playerStats != null && !string.IsNullOrWhiteSpace(roster.ActiveDungeonHeroId))
+                {
+                    playerStats.SetPlayerHeroId(roster.ActiveDungeonHeroId);
+                }
+
+                return;
+            }
+
             ApplyPlayerHeroId(file.playerHeroId);
+        }
+
+        private static void ApplyInventoryFromSave(InventoryItemSnapshot[] items)
+        {
+            if (items == null)
+            {
+                return;
+            }
+
+            InventorySystem inv = InventorySystem.Instance ??
+                UnityEngine.Object.FindFirstObjectByType<InventorySystem>(FindObjectsInactive.Include);
+            inv?.RestoreInventoryFromSave(items);
         }
 
         private void ResolveReferences()
         {
-            if (ledger == null || heroRoster == null || playerStats == null)
-            {
-                Debug.LogWarning("[SaveSystem] Missing serialized references. Save/load may be limited until references are wired.");
-            }
         }
 
         private string ResolvePlayerHeroId()
@@ -198,7 +335,6 @@ namespace FantasyMerchant.Core
                     return JsonUtility.FromJson<GameSaveFile>(payload.dataJson);
                 }
 
-                Debug.LogWarning("[SaveSystem] Save signature mismatch. Ignoring tampered payload.");
                 return null;
             }
 

@@ -1,23 +1,47 @@
+using FantasyMerchant.City;
 using UnityEngine;
 
 namespace FantasyMerchant.Combat.BossRaid
 {
     public class CityDefenseSystem : MonoBehaviour
     {
-        [SerializeField] private FantasyMerchant.City.CityBuildingSystem cityBuildingSystem;
+        [SerializeField] private CityBuildingSystem cityBuildingSystem;
         [SerializeField] private int baseDurabilityDamage = 10;
 
         public void DamageBuilding(GameObject building)
         {
-            if (building == null)
+            DamageBuilding(building, out _);
+        }
+
+        private void EnsureCityBuildingSystem()
+        {
+            if (cityBuildingSystem == null)
+            {
+                cityBuildingSystem = FindFirstObjectByType<CityBuildingSystem>();
+            }
+        }
+
+        public void DamageBuilding(GameObject building, out bool cityStructureDestroyed)
+        {
+            cityStructureDestroyed = false;
+            EnsureCityBuildingSystem();
+            if (building == null || cityBuildingSystem == null)
             {
                 return;
             }
 
-            float defenseMultiplier = cityBuildingSystem != null ? cityBuildingSystem.GetDefenseMultiplier() : 1f;
+            CityBuilding cityBuilding = building.GetComponent<CityBuilding>();
+            string buildingId = cityBuilding != null ? cityBuilding.BuildingId : building.name;
+            if (string.IsNullOrWhiteSpace(buildingId))
+            {
+                buildingId = building.name;
+            }
+
+            float defenseMultiplier = cityBuildingSystem.GetDefenseMultiplier();
             int finalDamage = Mathf.Max(1, Mathf.RoundToInt(baseDurabilityDamage / Mathf.Max(0.1f, defenseMultiplier)));
-            cityBuildingSystem?.MarkBuildingDamaged(building.name);
-            Debug.Log($"[CityDefense] Damaged building: {building.name} for {finalDamage}");
+            cityBuildingSystem.ApplyRaidDamage(buildingId, finalDamage, out cityStructureDestroyed);
+            int cur = cityBuildingSystem.GetRaidDurability(buildingId, out int max);
+            Debug.Log($"[CityDefense] {buildingId} took {finalDamage} siege damage. Durability {cur}/{max}. Ruined={cityStructureDestroyed}");
         }
 
         public void RepairBuilding(GameObject building)
@@ -27,8 +51,10 @@ namespace FantasyMerchant.Combat.BossRaid
                 return;
             }
 
-            cityBuildingSystem?.RepairDamagedBuilding(building.name);
-            Debug.Log($"[CityDefense] Repaired building: {building.name}");
+            CityBuilding cityBuilding = building.GetComponent<CityBuilding>();
+            string buildingId = cityBuilding != null ? cityBuilding.BuildingId : building.name;
+            cityBuildingSystem?.RepairDamagedBuilding(buildingId);
+            Debug.Log($"[CityDefense] Repaired building: {buildingId}");
         }
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using FantasyMerchant.City;
 using FantasyMerchant.Combat.BossHeart;
 using FantasyMerchant.Combat.BossRaid;
@@ -14,6 +15,29 @@ using UnityEngine.SceneManagement;
 
 namespace FantasyMerchant.Core
 {
+    /// <summary>
+    /// Receives <c>SendMessage("Awake")</c> from legacy tooling. Unity does not deliver that message to
+    /// <see cref="GameBootstrapper"/>'s lifecycle <c>Awake</c> the same way; this sibling behaviour exposes a
+    /// public <c>Awake</c> entry point that forwards into <see cref="GameBootstrapper.RunBootstrapIfNeeded"/>.
+    /// Edit Mode tests should call <see cref="GameBootstrapper.RunBootstrapIfNeeded"/> with
+    /// <c>allowEditModeWithoutSendMessageStack: true</c> instead of <c>SendMessage</c> (Unity 6 editor assertion).
+    /// </summary>
+    [DisallowMultipleComponent]
+    [DefaultExecutionOrder(-1000)]
+    public sealed class BootstrapSendMessageAwakeShim : MonoBehaviour
+    {
+        public void Awake()
+        {
+            GameBootstrapper host = GetComponent<GameBootstrapper>();
+            if (host != null)
+            {
+                host.RunBootstrapIfNeeded();
+            }
+        }
+    }
+
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(BootstrapSendMessageAwakeShim))]
     public class GameBootstrapper : MonoBehaviour
     {
         public static GameBootstrapper Instance { get; private set; }
@@ -52,21 +76,58 @@ namespace FantasyMerchant.Core
         [SerializeField, Min(1f)] private float secondsPerHour = 30f;
 
         private float hourTickTimer;
+        private bool bootstrapBodyRan;
+
+        /// <summary>Starting gold when <see cref="LedgerSystem"/> initializes from bootstrap (play mode).</summary>
+        private const int DefaultPlayStartingGold = 15000;
 
         private void Awake()
         {
+            RunBootstrapIfNeeded();
+        }
+
+        internal void RunBootstrapIfNeeded(bool allowEditModeWithoutSendMessageStack = false)
+        {
+#if UNITY_EDITOR
+            if (!Application.isPlaying && !StackTraceIndicatesSendMessage() && !allowEditModeWithoutSendMessageStack)
+            {
+                return;
+            }
+#endif
+
             if (Instance != null && Instance != this)
             {
                 Destroy(gameObject);
                 return;
             }
 
+            if (bootstrapBodyRan)
+            {
+                return;
+            }
+
+            bootstrapBodyRan = true;
+
             Instance = this;
-            DontDestroyOnLoad(gameObject);
+            // DontDestroyOnLoad is play-mode only; Edit Mode tests may run bootstrap via RunBootstrapIfNeeded(true).
+            if (Application.isPlaying)
+            {
+                DontDestroyOnLoad(gameObject);
+            }
+
             EnsureReferences();
+            SyncBootstrapFinanceReferences();
 
             csvLib?.Initialize();
             gamePhaseManager?.TryAdvance(GamePhase.Phase1);
+            if (ledger != null)
+            {
+                if (saveSystem == null || !saveSystem.HasSaveFile())
+                {
+                    ledger.SetStartingGold(DefaultPlayStartingGold);
+                }
+            }
+
             ledger?.Initialize();
             inventory?.Initialize();
             time?.Initialize();
@@ -99,10 +160,20 @@ namespace FantasyMerchant.Core
             itemSink?.Initialize(ledger, inventory);
             playerStats ??= ResolvePlayerStatsFromScene();
             saveSystem?.Initialize(ledger, heroRoster, playerStats);
+
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             SceneManager.sceneLoaded += HandleSceneLoaded;
             EnsureRuntimeSceneSetup(SceneManager.GetActiveScene().name);
             ApplyProgressionLocks();
+        }
+
+        private void Start()
+        {
+            // Load after sceneLoaded + BuildingSystem.HandleMainSceneLoaded; otherwise Resync runs on empty placements and wipes restored markers.
+            if (saveSystem != null && saveSystem.HasSaveFile())
+            {
+                saveSystem.LoadGame();
+            }
         }
 
         private void Update()
@@ -126,6 +197,46 @@ namespace FantasyMerchant.Core
             {
                 SceneManager.sceneLoaded -= HandleSceneLoaded;
                 Instance = null;
+            }
+        }
+
+#if UNITY_EDITOR
+        private static bool StackTraceIndicatesSendMessage()
+        {
+            var trace = new System.Diagnostics.StackTrace(fNeedFileInfo: false);
+            for (int i = 0; i < trace.FrameCount; i++)
+            {
+                System.Reflection.MethodBase method = trace.GetFrame(i)?.GetMethod();
+                if (method == null)
+                {
+                    continue;
+                }
+
+                if (method.DeclaringType == typeof(GameObject) &&
+                    method.Name.IndexOf("SendMessage", StringComparison.Ordinal) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+#endif
+
+        /// <summary>
+        /// If <see cref="EnsureComponent{T}"/> spawned a duplicate <see cref="LedgerSystem"/> / <see cref="InventorySystem"/>,
+        /// it may self-destruct in Awake; the serialized field then fakes null. Use the surviving scene singletons.
+        /// </summary>
+        private void SyncBootstrapFinanceReferences()
+        {
+            if (ledger == null)
+            {
+                ledger = LedgerSystem.Instance;
+            }
+
+            if (inventory == null)
+            {
+                inventory = InventorySystem.Instance;
             }
         }
 
@@ -320,9 +431,24 @@ namespace FantasyMerchant.Core
             return playerStats;
         }
 
-        private static void EnsureCameraRuntime(Transform target)
+        private void EnsureCameraRuntime(Transform target)
         {
+            Transform followTarget = target != null ? target : FindPlayerTransform();
+            if (followTarget == null && playerStats != null)
+            {
+                followTarget = playerStats.transform;
+            }
+
             Camera main = Camera.main;
+            if (main == null)
+            {
+                Camera[] cameras = FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                if (cameras != null && cameras.Length > 0)
+                {
+                    main = cameras[0];
+                }
+            }
+
             if (main == null)
             {
                 GameObject cameraGo = new GameObject("Main Camera");
@@ -338,9 +464,9 @@ namespace FantasyMerchant.Core
                 follow = main.gameObject.AddComponent<CameraFollow2D>();
             }
 
-            if (target != null)
+            if (followTarget != null)
             {
-                follow.Initialize(target);
+                follow.Initialize(followTarget);
             }
         }
 

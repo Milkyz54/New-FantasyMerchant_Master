@@ -1,4 +1,5 @@
 using FantasyMerchant.Economy;
+using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -8,18 +9,21 @@ namespace FantasyMerchant.City
     {
         [SerializeField] private string npcName = "Ape Loan Broker";
         [SerializeField] private string defaultLoanPlanId = "STARTER_LOAN";
-        [SerializeField] private KeyCode interactKey = KeyCode.F;
-        [SerializeField] private float interactionRange = 2.2f;
+        [SerializeField] private KeyCode interactKey = KeyCode.E;
+        [SerializeField] private float interactionRange = 6f;
         [SerializeField] private CityFinanceSystem financeSystem;
         [SerializeField] private Transform playerTransform;
         [SerializeField] private bool interactionEnabled = true;
+        [SerializeField, Min(0.05f)] private float interactionCooldownSeconds = 0.35f;
+        [SerializeField, Min(0.1f)] private float promptIntervalSeconds = 0.5f;
+        [SerializeField, Min(0f)] private float farMessageExtraRange = 2f;
+
+        private float nextAllowedInteractTime;
+        private float nextPromptTime;
 
         private void Awake()
         {
-            if (financeSystem == null || playerTransform == null)
-            {
-                Debug.LogWarning("[LoanSharkApeNpc] Missing references. Assign financeSystem and playerTransform.");
-            }
+            TryResolveReferences();
         }
 
         private void Update()
@@ -31,19 +35,59 @@ namespace FantasyMerchant.City
 
             if (financeSystem == null || playerTransform == null)
             {
+                TryResolveReferences();
+            }
+
+            if (financeSystem == null || playerTransform == null)
+            {
                 return;
             }
 
             float distance = Vector3.Distance(transform.position, playerTransform.position);
             if (distance <= interactionRange)
             {
-                UIManager.Instance?.ShowPrompt($"Press {interactKey} to talk with {npcName} (Loan)");
+                if (Time.time >= nextPromptTime)
+                {
+                    ShowNpcMessage($"Press E or F to talk with {npcName} (Loan)");
+                    nextPromptTime = Time.time + promptIntervalSeconds;
+                }
             }
 
-            if (distance <= interactionRange && Input.GetKeyDown(interactKey))
+            bool pressedInteract =
+                Input.GetKeyDown(interactKey) ||
+                Input.GetKeyDown(KeyCode.E) ||
+                Input.GetKeyDown(KeyCode.F);
+
+            if (!pressedInteract)
             {
+                return;
+            }
+
+            if (Time.time < nextAllowedInteractTime)
+            {
+                return;
+            }
+            nextAllowedInteractTime = Time.time + interactionCooldownSeconds;
+
+            if (distance > interactionRange)
+            {
+                if (distance <= interactionRange + farMessageExtraRange)
+                {
+                    ShowNpcMessage($"{npcName}: Too far away. Come closer.");
+                }
+                return;
+            }
+
+            if (distance <= interactionRange)
+            {
+                if (financeSystem.HasActiveLoan)
+                {
+                    ShowNpcMessage($"{npcName}: I'm an Ape, not a bank! Pay your debt first!");
+                    return;
+                }
+
                 bool ok = financeSystem.TryTakeLoanFromApeNpc(defaultLoanPlanId);
-                UIManager.Instance?.ShowPrompt(ok
+                ShowNpcMessage(ok
                     ? $"{npcName}: Loan approved ({defaultLoanPlanId})."
                     : $"{npcName}: Loan request denied.");
             }
@@ -53,6 +97,40 @@ namespace FantasyMerchant.City
         {
             financeSystem = finance;
             playerTransform = player;
+        }
+
+        private void TryResolveReferences()
+        {
+            if (financeSystem == null)
+            {
+                financeSystem = Object.FindFirstObjectByType<CityFinanceSystem>();
+            }
+
+            if (playerTransform == null)
+            {
+                if (PlayerStats.Instance != null)
+                {
+                    playerTransform = PlayerStats.Instance.transform;
+                }
+                else
+                {
+                    PlayerStats stats = Object.FindFirstObjectByType<PlayerStats>();
+                    playerTransform = stats != null ? stats.transform : null;
+                }
+            }
+        }
+
+        private void ShowNpcMessage(string message)
+        {
+            if (string.IsNullOrWhiteSpace(message))
+            {
+                return;
+            }
+
+            if (UIManager.Instance != null)
+            {
+                UIManager.Instance.ShowPrompt(message);
+            }
         }
 
         public void SetInteractionEnabled(bool enabled)

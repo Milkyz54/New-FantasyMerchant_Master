@@ -1,8 +1,8 @@
 MonsterID,Monster Type,Level Range,HP,ATK,Drop Gold,Drop Item,DropRate,Notes,IconPath
-MS001,Slime,1-3,50,5,5-10,RS002 / RS003,0.8,เริ่มเกม,Icons/Monster/MS001
-MS002,Goblin,3-6,100,10,10-20,RS003 / RS004,0.7,กลางต้น,Icons/Monster/MS002
-MS003,Wolf,5-8,150,15,15-25,RS003 / RP009,0.65,เร็ว,Icons/Monster/MS003
-MS004,Skeleton,7-10,200,20,20-30,RP009 / RS004,0.6,ดันลึก,Icons/Monster/MS004
+MS001,Slime,1-3,50,5,5-10,RS002 / RS003,0.8,Early game,Icons/Monster/MS001
+MS002,Goblin,3-6,100,10,10-20,RS003 / RS004,0.7,Early-mid game,Icons/Monster/MS002
+MS003,Wolf,5-8,150,15,15-25,RS003 / RP009,0.65,Fast attacker,Icons/Monster/MS003
+MS004,Skeleton,7-10,200,20,20-30,RP009 / RS004,0.6,Deep dungeon,Icons/Monster/MS004
 MS005,Orc,10-15,300,25,30-50,RS004 / RP010,0.5,mid game,Icons/Monster/MS005
 MS006,Elemental,15-20,400,30,40-60,RS005,0.3,rare source,Icons/Monster/MS006
-MS007,Phantom,18-20,500,40,50-80,RS006,0.2,rare มาก,Icons/Monster/MS007
+MS007,Phantom,18-20,500,40,50-80,RS006,0.2,Very rare,Icons/Monster/MS007

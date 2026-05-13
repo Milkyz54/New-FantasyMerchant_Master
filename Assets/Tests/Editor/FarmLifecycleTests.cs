@@ -37,6 +37,7 @@ namespace FantasyMerchant.Tests.Editor
 
             var crop = ScriptableObject.CreateInstance<CropData>();
             InjectPrivateField(crop, "cropId", "Turnip");
+            InjectPrivateField(crop, "harvestItemId", "Turnip");
             InjectPrivateField(crop, "growDays", 1);
             InjectPrivateField(crop, "yieldCount", 1);
 

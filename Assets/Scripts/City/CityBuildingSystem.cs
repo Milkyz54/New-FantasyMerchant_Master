@@ -64,9 +64,12 @@ namespace FantasyMerchant.City
         private IInventorySystem inventory;
         private readonly HashSet<string> unlockedBuildingIds = new HashSet<string>();
         private readonly HashSet<string> damagedBuildingIds = new HashSet<string>();
+        private readonly Dictionary<string, int> buildingRaidDurabilityCurrent = new Dictionary<string, int>();
+        private readonly Dictionary<string, int> buildingRaidDurabilityMax = new Dictionary<string, int>();
+        [SerializeField] private int defaultRaidDurabilityMax = 100;
         private readonly Dictionary<string, int> buildingTiers = new Dictionary<string, int>();
         private int delinquentDays;
-        private const string Phase3UnlockAnnouncement = "เมืองเติบโตแล้ว! ระวัง... บอสกำลังจะบุก";
+        private const string Phase3UnlockAnnouncement = "The city has grown! Watch out... a boss raid is coming.";
 
         public int UnlockedBuildingCount => unlockedBuildingIds.Count;
 
@@ -129,10 +132,7 @@ namespace FantasyMerchant.City
                 buildingTiers[buildingId] = 1;
             }
 
-            if (sinkValue > 0)
-            {
-                itemSinkSystem?.RecordSink("HeartSink", sinkValue);
-            }
+            RecordSinkOrLedgerIncome("HeartSink", sinkValue);
 
             CheckPhase3Unlock();
             return true;
@@ -285,6 +285,69 @@ namespace FantasyMerchant.City
             return !string.IsNullOrWhiteSpace(buildingId) && damagedBuildingIds.Contains(buildingId);
         }
 
+        /// <summary>Raid / siege damage: reduces durability; when it hits 0 the structure is ruined (repairable).</summary>
+        public bool ApplyRaidDamage(string buildingId, int damage, out bool structureDestroyed)
+        {
+            structureDestroyed = false;
+            if (string.IsNullOrWhiteSpace(buildingId) || damage <= 0)
+            {
+                return false;
+            }
+
+            EnsureRaidDurability(buildingId);
+            int next = buildingRaidDurabilityCurrent[buildingId] - damage;
+            buildingRaidDurabilityCurrent[buildingId] = Mathf.Max(0, next);
+
+            if (buildingRaidDurabilityCurrent[buildingId] <= 0)
+            {
+                structureDestroyed = true;
+                damagedBuildingIds.Add(buildingId);
+            }
+
+            return true;
+        }
+
+        public int GetRaidDurability(string buildingId, out int maxDurability)
+        {
+            maxDurability = 0;
+            if (string.IsNullOrWhiteSpace(buildingId))
+            {
+                return 0;
+            }
+
+            EnsureRaidDurability(buildingId);
+            maxDurability = buildingRaidDurabilityMax.TryGetValue(buildingId, out int max) ? max : defaultRaidDurabilityMax;
+            return buildingRaidDurabilityCurrent.TryGetValue(buildingId, out int cur) ? cur : maxDurability;
+        }
+
+        private void EnsureRaidDurability(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId) || buildingRaidDurabilityMax.ContainsKey(buildingId))
+            {
+                return;
+            }
+
+            int max = Mathf.Max(1, defaultRaidDurabilityMax);
+            buildingRaidDurabilityMax[buildingId] = max;
+            buildingRaidDurabilityCurrent[buildingId] = max;
+        }
+
+        private void ResetRaidDurability(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId))
+            {
+                return;
+            }
+
+            if (!buildingRaidDurabilityMax.TryGetValue(buildingId, out int max))
+            {
+                max = Mathf.Max(1, defaultRaidDurabilityMax);
+                buildingRaidDurabilityMax[buildingId] = max;
+            }
+
+            buildingRaidDurabilityCurrent[buildingId] = max;
+        }
+
         public bool MarkBuildingDamaged(string buildingId)
         {
             if (string.IsNullOrWhiteSpace(buildingId) || !unlockedBuildingIds.Contains(buildingId))
@@ -303,7 +366,13 @@ namespace FantasyMerchant.City
                 return false;
             }
 
-            return damagedBuildingIds.Remove(buildingId);
+            bool removed = damagedBuildingIds.Remove(buildingId);
+            if (removed)
+            {
+                ResetRaidDurability(buildingId);
+            }
+
+            return removed;
         }
 
         public bool TryRepairDamagedBuilding(string buildingId)
@@ -410,12 +479,26 @@ namespace FantasyMerchant.City
             }
 
             buildingTiers[buildingId] = currentTier + 1;
-            if (sinkValue > 0)
-            {
-                itemSinkSystem?.RecordSink("BuildingTierSink", sinkValue);
-            }
+            RecordSinkOrLedgerIncome("BuildingTierSink", sinkValue);
 
             return true;
+        }
+
+        private void RecordSinkOrLedgerIncome(string sinkSource, int sinkValue)
+        {
+            if (sinkValue <= 0)
+            {
+                return;
+            }
+
+            if (itemSinkSystem != null)
+            {
+                itemSinkSystem.RecordSink(sinkSource, sinkValue);
+            }
+            else
+            {
+                ledger?.RecordIncome(sinkSource, sinkValue);
+            }
         }
 
         private float GetCombinedMultiplier(System.Func<BuildingBonusConfig, float> selector)

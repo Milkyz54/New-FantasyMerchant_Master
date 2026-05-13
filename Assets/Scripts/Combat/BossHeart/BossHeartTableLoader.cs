@@ -42,9 +42,16 @@ namespace FantasyMerchant.Combat.BossHeart
                     continue;
                 }
 
+                int goldReward = 0;
+                if (parts.Length >= 4)
+                {
+                    int.TryParse(parts[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out goldReward);
+                }
+
                 BossHeartData data = ScriptableObject.CreateInstance<BossHeartData>();
                 SetField(data, "heartId", heartId);
                 SetField(data, "baseDropRate", baseRate);
+                SetField(data, "goldReward", goldReward);
                 tableByBossId[bossId] = data;
             }
         }

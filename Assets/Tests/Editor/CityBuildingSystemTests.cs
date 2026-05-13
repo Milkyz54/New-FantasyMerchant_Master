@@ -8,6 +8,20 @@ namespace FantasyMerchant.Tests.Editor
 {
     public class CityBuildingSystemTests
     {
+        [SetUp]
+        public void SetUp()
+        {
+            ResetStaticSingletonProperty(typeof(LedgerSystem), "Instance");
+            ResetStaticSingletonProperty(typeof(InventorySystem), "Instance");
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            ResetStaticSingletonProperty(typeof(LedgerSystem), "Instance");
+            ResetStaticSingletonProperty(typeof(InventorySystem), "Instance");
+        }
+
         [Test]
         public void Unlock_ConsumesRequiredHeartFromInventory()
         {
@@ -114,6 +128,7 @@ namespace FantasyMerchant.Tests.Editor
 
             ledger.Initialize();
             inventory.Initialize();
+            inventory.AddItem("HEART_T1", 1);
             inventory.AddItem("HEART_T2", 1);
             inventory.AddItem("HEART_T3", 1);
             city.Initialize(ledger, inventory);
@@ -127,7 +142,7 @@ namespace FantasyMerchant.Tests.Editor
                 "AMUSEMENT_PARK,3,HEART_T3,1,100\n"));
             city.Initialize(ledger, inventory);
 
-            Assert.IsTrue(city.Unlock("AMUSEMENT_PARK", "HEART_T2"));
+            Assert.IsTrue(city.Unlock("AMUSEMENT_PARK", "HEART_T1"));
             int beforeTier = city.GetBuildingTier("AMUSEMENT_PARK");
             bool upgraded = city.UpgradeBuildingTier("AMUSEMENT_PARK");
             int afterTier = city.GetBuildingTier("AMUSEMENT_PARK");
@@ -240,6 +255,7 @@ namespace FantasyMerchant.Tests.Editor
                 "WATCH_TOWER,1,100,HEART_T1,1\n"));
             city.Initialize(ledger, inventory);
             Assert.IsTrue(city.MarkBuildingDamaged("WATCH_TOWER"));
+            inventory.AddItem("HEART_T1", 1);
 
             int goldBefore = ledger.Gold;
             bool repaired = city.TryRepairDamagedBuilding("WATCH_TOWER");
@@ -325,10 +341,17 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(invGo);
         }
 
-        private static void SetField(Object target, string fieldName, object value)
+        private static void SetField(UnityEngine.Object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
             field.SetValue(target, value);
+        }
+
+        private static void ResetStaticSingletonProperty(System.Type type, string propertyName)
+        {
+            PropertyInfo property = type.GetProperty(propertyName, BindingFlags.Public | BindingFlags.Static);
+            MethodInfo setter = property?.GetSetMethod(true);
+            setter?.Invoke(null, new object[] { null });
         }
     }
 }

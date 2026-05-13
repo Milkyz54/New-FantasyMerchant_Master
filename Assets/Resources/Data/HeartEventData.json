@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "npcs": [
+    {
+      "id": "niko",
+      "events": [
+        { "milestone": 2,  "lines": ["Niko gives you a small medicine kit 'just in case.' Won't explain why."] },
+        { "milestone": 4,  "lines": ["Niko quietly mentions he used to travel before Puri was born."] },
+        { "milestone": 6,  "lines": ["Niko asks you, very seriously, what your intentions are with this town."] },
+        { "milestone": 8,  "lines": ["Niko gives you an old family recipe. 'Puri likes this one.'"] },
+        { "milestone": 10, "lines": ["Niko simply nods when you show him the wedding ring. 'I know.'"] }
+      ]
+    },
+    {
+      "id": "puri",
+      "events": [
+        { "milestone": 2,  "lines": ["Puri trips and blames you. Then laughs. Gives you an apple."] },
+        { "milestone": 4,  "lines": ["Puri admits she applied to study medicine in the city once. Didn't go."] },
+        { "milestone": 6,  "lines": ["Puri finds you after a rough dungeon run and doesn't say anything. Just sits."] },
+        { "milestone": 8,  "lines": ["Puri gives you her old adventure journal. 'You're allowed to read the last page.'"] },
+        { "milestone": 10, "lines": ["Puri sees the ring. 'Oh. OH. Wait— is this— are you SERIOUS right now?!'"] }
+      ]
+    },
+    {
+      "id": "marisa",
+      "events": [
+        { "milestone": 2,  "lines": ["Marisa gives you a reading that's oddly specific. Then denies it."] },
+        { "milestone": 4,  "lines": ["Marisa mentions she used to have a partner. Changes the subject immediately."] },
+        { "milestone": 6,  "lines": ["Marisa reads your cards and goes quiet for a long time."] },
+        { "milestone": 8,  "lines": ["Marisa gives you a charm. 'Don't ask what it does. Just keep it.'"] },
+        { "milestone": 10, "lines": ["Marisa sees the ring. '...I saw this. Six months ago. I didn't write it down.'"] }
+      ]
+    },
+    {
+      "id": "marin",
+      "events": [
+        { "milestone": 2,  "lines": ["Marin introduces you to all thirteen dogs by full name. Takes 20 minutes."] },
+        { "milestone": 4,  "lines": ["Marin gets quiet for a moment and admits she moved here alone."] },
+        { "milestone": 6,  "lines": ["Marin cries a little. Immediately laughs. 'Don't tell anyone.'"] },
+        { "milestone": 8,  "lines": ["Marin gives you a dog photo. 'Her name is also Marin. After me.'"] },
+        { "milestone": 10, "lines": ["Marin sees the ring. Screams. Dogs bark. Half the town hears."] }
+      ]
+    },
+    {
+      "id": "namisa",
+      "events": [
+        { "milestone": 2,  "lines": ["Namisa insists you eat before leaving. Won't accept no."] },
+        { "milestone": 4,  "lines": ["Namisa mentions Ayumi's father briefly. Quickly changes subject."] },
+        { "milestone": 6,  "lines": ["Namisa closes the shop early. Just sits with you. Makes tea."] },
+        { "milestone": 8,  "lines": ["Namisa teaches you her grandmother's recipe. 'Don't share it.'"] },
+        { "milestone": 10, "lines": ["Namisa sees the ring. Sets down her apron. Hugs you without a word."] }
+      ]
+    },
+    {
+      "id": "ayumi",
+      "events": [
+        { "milestone": 2,  "lines": ["Ayumi accidentally shows you a drawing. Immediately hides it. It's very good."] },
+        { "milestone": 4,  "lines": ["Ayumi reads you a short story she wrote. Voice shaking the whole time."] },
+        { "milestone": 6,  "lines": ["Ayumi gives you a small sketch. 'It's the dungeon. How I imagined you'd look.'"] },
+        { "milestone": 8,  "lines": ["Ayumi shows you her full sketchbook. You're on almost every page."] },
+        { "milestone": 10, "lines": ["Ayumi sees the ring. Goes completely silent. Then: 'Can I draw this?'"] }
+      ]
+    },
+    {
+      "id": "astra",
+      "events": [
+        { "milestone": 2,  "lines": ["Astra tells a loud, ridiculous story. Laughs the hardest at himself."] },
+        { "milestone": 4,  "lines": ["Astra mentions a name. Doesn't explain. Changes subject fast."] },
+        { "milestone": 6,  "lines": ["Astra closes early. Just the two of you. He actually talks quietly."] },
+        { "milestone": 8,  "lines": ["Astra gives you a bottle he's been saving for 'the right moment.'"] },
+        { "milestone": 10, "lines": ["Astra sees the ring. Gets suspiciously quiet. Then: '...yeah. Yeah, okay.'"] }
+      ]
+    },
+    {
+      "id": "rawin",
+      "events": [
+        { "milestone": 2,  "lines": ["Rawin gives you a perfect orange. Says nothing. That's the whole event."] },
+        { "milestone": 4,  "lines": ["Rawin tells you about the person she lost. Very briefly. Very quietly."] },
+        { "milestone": 6,  "lines": ["Rawin takes you to her favorite spot. Sunset. Neither of you talk much."] },
+        { "milestone": 8,  "lines": ["Rawin gives you a seedling. 'Plant it somewhere that matters.'"] },
+        { "milestone": 10, "lines": ["Rawin sees the ring. Looks at you for a long time. '...the tree will be ready by then.'"] }
+      ]
+    },
+    {
+      "id": "set",
+      "events": [
+        { "milestone": 2,  "lines": ["Set tells a joke. Very deadpan. Surprisingly good."] },
+        { "milestone": 4,  "lines": ["Set talks about the fish like they're old friends. You realize they are."] },
+        { "milestone": 6,  "lines": ["Set sits with you at the water's edge at dusk. Says three meaningful things."] },
+        { "milestone": 8,  "lines": ["Set gives you a fishing rod he carved himself. 'I'll teach you.'"] },
+        { "milestone": 10, "lines": ["Set sees the ring. Long pause. '...good. I was waiting.'"] }
+      ]
+    },
+    {
+      "id": "mawinie",
+      "events": [
+        { "milestone": 2,  "lines": ["Mawinie gives you a full 10-minute presentation on fishing techniques. Slides included (hand-drawn)."] },
+        { "milestone": 4,  "lines": ["Mawinie goes quiet for a moment. 'Do you think I'm too much?' You say no."] },
+        { "milestone": 6,  "lines": ["Mawinie admits he moved here because someone told him he was 'too loud for the city.'"] },
+        { "milestone": 8,  "lines": ["Mawinie gives you his best fishing rod. 'This is a big deal. I need you to know that.'"] },
+        { "milestone": 10, "lines": ["Mawinie sees the ring. Gives the longest, most heartfelt, loudest 'YES' in town history."] }
+      ]
+    }
+  ]
+}

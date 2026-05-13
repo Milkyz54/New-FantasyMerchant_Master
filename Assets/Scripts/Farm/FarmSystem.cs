@@ -1,6 +1,7 @@
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Hero;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -14,10 +15,36 @@ namespace FantasyMerchant.Farm
         [SerializeField] private DailyCycleSystem dailyCycle;
         [SerializeField] private HeroRosterSystem heroRoster;
         [SerializeField] private List<FarmTile> trackedTiles = new List<FarmTile>();
+        private readonly List<FarmPlotWorldInteract> trackedWorldPlots = new List<FarmPlotWorldInteract>();
 
         public void Initialize()
         {
+            ResolveReferencesIfNeeded();
             staminaTable?.Initialize();
+            SubscribeToDailyCycle();
+        }
+
+        private void OnEnable()
+        {
+            ResolveReferencesIfNeeded();
+            SubscribeToDailyCycle();
+        }
+
+        private void OnDisable()
+        {
+            UnsubscribeFromDailyCycle();
+        }
+
+        private void SubscribeToDailyCycle()
+        {
+            ResolveReferencesIfNeeded();
+            DailyCycleSystem[] allCycles = UnityEngine.Object.FindObjectsByType<DailyCycleSystem>(
+                UnityEngine.FindObjectsInactive.Include,
+                UnityEngine.FindObjectsSortMode.None);
+            if (allCycles.Length > 1)
+            {
+                Debug.LogWarning("[Farm] Multiple DailyCycleSystem instances (" + allCycles.Length + "). Sleep/advance may use a different instance than FarmSystem; crop days may not tick.");
+            }
 
             if (dailyCycle != null)
             {
@@ -30,7 +57,7 @@ namespace FantasyMerchant.Farm
             }
         }
 
-        private void OnDestroy()
+        private void UnsubscribeFromDailyCycle()
         {
             if (dailyCycle != null)
             {
@@ -38,33 +65,75 @@ namespace FantasyMerchant.Farm
             }
         }
 
+        private void ResolveReferencesIfNeeded()
+        {
+            if (staminaTable == null)
+            {
+                staminaTable = UnityEngine.Object.FindFirstObjectByType<StaminaCostTable>();
+            }
+
+            if (fatigue == null)
+            {
+                fatigue = UnityEngine.Object.FindFirstObjectByType<FatigueSystem>();
+            }
+
+            if (dailyCycle == null)
+            {
+                dailyCycle = UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>();
+            }
+
+            if (inventory == null)
+            {
+                inventory = InventorySystem.Instance;
+                if (inventory == null)
+                {
+                    inventory = UnityEngine.Object.FindFirstObjectByType<InventorySystem>();
+                }
+            }
+
+            if (fatigue != null && fatigue.CurrentStamina <= 0f)
+            {
+                fatigue.Initialize();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribeFromDailyCycle();
+        }
+
         public bool PlantCrop(FarmTile tile, CropData crop)
         {
-            if (tile == null || crop == null || staminaTable == null || fatigue == null)
+            ResolveReferencesIfNeeded();
+            if (tile == null || crop == null)
             {
+                Debug.LogWarning("[FarmSystem] Plant blocked: tile or crop is null.");
                 return false;
             }
 
-            float cost = ApplyHeroResourceCost(staminaTable.GetCost("Plant"));
-            if (!fatigue.TrySpendStamina(cost))
+            float cost = GetActionCost("Plant");
+            if (!TrySpendStamina(cost, "Plant"))
             {
+                Debug.LogWarning($"[FarmSystem] Plant blocked: not enough stamina. Required={cost}");
                 return false;
             }
 
             tile.Plant(crop);
             TryTrackTile(tile);
+            Debug.Log($"[FarmSystem] Planted {crop.CropId} on {tile.gameObject.name}.");
             return true;
         }
 
         public bool WaterCrop(FarmTile tile)
         {
-            if (tile == null || staminaTable == null || fatigue == null)
+            ResolveReferencesIfNeeded();
+            if (tile == null)
             {
                 return false;
             }
 
-            float cost = ApplyHeroResourceCost(staminaTable.GetCost("Water"));
-            if (!fatigue.TrySpendStamina(cost))
+            float cost = GetActionCost("Water");
+            if (!TrySpendStamina(cost, "Water"))
             {
                 return false;
             }
@@ -80,29 +149,55 @@ namespace FantasyMerchant.Farm
 
         public bool Harvest(FarmTile tile)
         {
-            if (tile == null || staminaTable == null || fatigue == null || inventory == null || !tile.IsReady || tile.Crop == null)
+            ResolveReferencesIfNeeded();
+            if (tile == null || inventory == null || !tile.IsReady || tile.Crop == null)
             {
                 return false;
             }
 
-            float cost = ApplyHeroResourceCost(staminaTable.GetCost("Harvest"));
-            if (!fatigue.TrySpendStamina(cost))
+            if (string.Equals(tile.Crop.CropId, "MagicFruit", StringComparison.OrdinalIgnoreCase))
+            {
+                if (inventory.GetCount("GoldenScissors") < 1)
+                {
+                    Debug.LogWarning("[FarmSystem] MagicFruit harvest requires GoldenScissors in inventory.");
+                    return false;
+                }
+            }
+
+            float cost = GetActionCost("Harvest");
+            if (!TrySpendStamina(cost, "Harvest"))
             {
                 return false;
             }
 
-            string cropId = tile.Crop.CropId;
+            string harvestItemId = tile.Crop.HarvestItemId;
             int count = tile.Harvest();
-            inventory.AddItem(cropId, count);
+            inventory.AddItem(harvestItemId, count);
+            LedgerSystem.Instance?.RecordTodayItemCollected(count);
             return true;
         }
 
-        private void HandleDayAdvanced(int _)
+        private void HandleDayAdvanced(int dayIndex)
         {
+            Debug.Log("[Farm] OnDayAdvanced received - checking crops (dayIndex=" + dayIndex + ")");
+            ResolveReferencesIfNeeded();
+            if (trackedTiles.Count == 0 && trackedWorldPlots.Count == 0)
+            {
+                Debug.Log("[Farm] No tracked farm tiles (Plant/Water never registered tiles, or save cleared list). Day tick will not update crops.");
+            }
+
             float growthMultiplier = dailyCycle != null ? dailyCycle.GetGrowthMultiplier() : 1f;
             for (int i = 0; i < trackedTiles.Count; i++)
             {
-                trackedTiles[i]?.AdvanceDay(growthMultiplier);
+                FarmTile tile = trackedTiles[i];
+                if (tile == null)
+                {
+                    continue;
+                }
+
+                Debug.Log("[Farm] Tile state (before day tick): " + tile.State + " days: " + tile.DaysGrown + " wateredToday: " + tile.IsWateredToday + " on " + tile.gameObject.name);
+                tile.AdvanceDay(growthMultiplier);
+                Debug.Log("[Farm] Tile state (after day tick): " + tile.State + " days: " + tile.DaysGrown + " on " + tile.gameObject.name);
             }
         }
 
@@ -114,10 +209,45 @@ namespace FantasyMerchant.Farm
             }
         }
 
+        /// <summary>World farm plots use <see cref="FarmPlotWorldInteract"/>, not <see cref="FarmTile"/>; register so day-tick diagnostics match actual plots.</summary>
+        public void RegisterWorldPlotIfNeeded(FarmPlotWorldInteract plot)
+        {
+            if (plot == null || trackedWorldPlots.Contains(plot))
+            {
+                return;
+            }
+
+            trackedWorldPlots.Add(plot);
+        }
+
         private float ApplyHeroResourceCost(float baseCost)
         {
             float multiplier = heroRoster != null ? heroRoster.GetActiveHeroResourceCostMultiplier() : 1f;
             return baseCost * multiplier;
         }
+
+        private float GetActionCost(string action)
+        {
+            if (staminaTable == null)
+            {
+                return ApplyHeroResourceCost(1f);
+            }
+
+            float configured = staminaTable.GetCost(action);
+            float fallback = configured > 0f ? configured : 1f;
+            return ApplyHeroResourceCost(fallback);
+        }
+
+        private bool TrySpendStamina(float cost, string action)
+        {
+            if (fatigue == null)
+            {
+                Debug.LogWarning($"[FarmSystem] {action} running without FatigueSystem; skipping stamina spend.");
+                return true;
+            }
+
+            return fatigue.TrySpendStamina(Mathf.Max(0f, cost));
+        }
     }
 }
+
