@@ -86,6 +86,13 @@ namespace FantasyMerchant.Core
         /// <summary><see cref="FantasyMerchant.Farm.FungusSeverity"/> name; empty = None.</summary>
         public string fungusSeverity;
         public int fungusDaysSinceInfection;
+        /// <summary>Fractional growth accumulator for seasonal plots (legacy saves: 0 → inferred from daysGrown).</summary>
+        public float growthProgress;
+        public int consecutiveDryDays;
+        public bool isWilted;
+        public bool wateredForGrowthToday;
+        /// <summary>Last <see cref="FantasyMerchant.Environment.DailyCycleSystem.TotalDaysElapsed"/> tick applied (0 = none).</summary>
+        public int lastGrowthDayIndex;
     }
 
     [Serializable]

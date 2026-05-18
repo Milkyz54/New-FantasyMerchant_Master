@@ -89,6 +89,8 @@ Assets/Scripts/Farm/
   WinterForestSpawnCoordinator.cs / WinterForestWorldState.cs
   WinterForestPersistenceBridge.cs
     last spawn day + dedupe guards (ไม่ reroll หลังเก็บหมดแล้ว save/load)
+  FarmPlotPersistenceBridge.cs
+    once-per-day growth tick guard for world farm plots (FP001)
   FarmSystem.cs
   FarmTile.cs
   FarmInteraction.cs
@@ -186,3 +188,5 @@ Assets/Tests/Editor/
   WinterForestPersistenceHardeningTests.cs
     dedupe, collected-not-in-save, lastSpawnDay round-trip, same-day spawn skip
   WinterSpawnSaveRoundTripTests.cs
+  FarmPlotPersistenceHardeningTests.cs
+    planted/watered/wilt snapshot + growth tick guard + SaveSystem farm fields

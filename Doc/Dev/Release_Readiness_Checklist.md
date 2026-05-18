@@ -19,6 +19,7 @@ Use this checklist before tagging a production build.
 | ForestZone seasonal spawns | ✅ | `ForestSeasonSpawnIntegrationTests` (4); manual ฤดูฝน วัน 41 + ฤดูหนาว วัน 81 (2026-05-18) |
 | Wild mushroom persistence | ✅ | `WildMushroomPersistenceHardeningTests` (6); manual วัน 41: เก็บ 1/4 → save 3 → reload 3 · `Spawn skipped` ไม่ชุดใหม่ (2026-05-18) |
 | Winter forest persistence | ✅ | commit `ce2fa12` · `WinterForestPersistenceHardeningTests` (6) + `WinterSpawnSaveRoundTripTests` (4); `winterForestLastSpawnDay` + same-day spawn skip; manual วัน 81 ผ่าน (2026-05-18) |
+| Seasonal farm plot persistence | ⏳ | `FarmPlotPersistenceHardeningTests` (4); growth/water/wilt in `FarmPlotSnapshot`; once-per-day growth guard — manual plant/water/sleep/save รอ confirm |
 | Season / weather / mushroom manual | ✅ | บันทึกใน [`SeasonFarmCraft_Implementation_Checklist.md`](../Documentation/SeasonFarmCraft_Implementation_Checklist.md) release smoke |
 | §1–8, §10–11 ด้านล่าง | ⏳ | ยังไม่ติ๊กครบ — ต้องยืนยันก่อน production tag |
 
@@ -104,6 +105,7 @@ Use this checklist before tagging a production build.
 - [x] `ForestSeasonSpawnIntegrationTests` (4) — rainy/winter spawn days; resolver wiring.
 - [x] `WildMushroomPersistenceHardeningTests` (6) — dedupe, collected persistence, last spawn day save field.
 - [x] `WinterForestPersistenceHardeningTests` (6) — dedupe, collected persistence, same-day spawn skip, `winterForestLastSpawnDay` round-trip.
+- [x] `FarmPlotPersistenceHardeningTests` (4) — seasonal snapshot round-trip, empty harvest, once-per-day growth tick, SaveSystem farm fields.
 - [x] `MarketSystemTests` / `SaveSystemTests` / `BossHeartSystemTests` pass.
 
 ### PlayMode automated gate

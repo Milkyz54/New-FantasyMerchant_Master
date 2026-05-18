@@ -72,6 +72,7 @@ _Last reviewed: 2026-05-18_
 - [x] รดน้ำอัตโนมัติวันฝน (Drizzle / SteadyRain / HeavyRain + legacy Rainy)
 - [x] วันร้อนจัด — หักบัวรดน้ำ 2 ชาร์จ — [`WateringCanSeasonalConsume.cs`](../../Assets/Scripts/Farm/WateringCanSeasonalConsume.cs)
 - [x] EditMode: `SeasonalWateringRulesTests`, `FarmTileSeasonalWateringTests` (+ `FarmLifecycleTests` regression)
+- [x] Farm plot save continuity — extended `FarmPlotSnapshot` (growthProgress, watered/wilt, lastGrowthDayIndex); `FarmPlotPersistenceBridge` once-per-day growth guard; `FarmPlotPersistenceHardeningTests` (4) — manual plant/water/sleep/save รอ confirm
 
 ---
 
@@ -160,6 +161,7 @@ _Last reviewed: 2026-05-18_
 | เห็ดป่า | snapshot + `wildMushroomLastSpawnDay`; same-day reroll prevention | `WildMushroomPersistenceHardeningTests` (6) + manual วัน 41 ✅ 2026-05-18 |
 | Winter spawn / persistence | snapshot + `winterForestLastSpawnDay`; same-day reroll prevention; catch-up เข้า ForestZone | `WinterForestPersistenceHardeningTests` (6), `WinterSpawnSaveRoundTripTests` (4) + manual วัน 81 ✅ 2026-05-18 |
 | Save continuity (wild + winter) | เก็บแล้วไม่กลับ · ที่เหลือคงหลัง Save & Quit / sleep | manual + `SleepSaveOrderingTests` (6) ✅ 2026-05-18 |
+| Farm plot (FP001) | growthProgress + watered/wilt + once-per-day tick ใน snapshot | `FarmPlotPersistenceHardeningTests` (4) — manual รอ confirm |
 | Sleep save | AdvanceDay ก่อน main save ครั้งเดียว | `SleepSaveOrderingTests` (6) |
 
 ---

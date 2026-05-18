@@ -120,6 +120,8 @@
 | ระบบ | สถานะ | หมายเหตุ |
 |------|--------|----------|
 | วงจรฟาร์ม + stamina จาก CSV | ✅ | `FarmLifecycleTests`, `StaminaCostTableTests` |
+| **Seasonal farm plot persistence (FP001)** | ✅ | `FarmPlotPersistenceBridge` + extended `FarmPlotSnapshot` (growthProgress, watered/wilt, lastGrowthDayIndex); `FarmPlotPersistenceHardeningTests` (4) + `SaveSystemTests` farm round-trip |
+| **Farm plot — integration checkpoints** | ⏳ | 1 planted · 2 watered · 3 sleep growth · 4 harvest · 5 season/weather · 6 multi-scene · 7 tests · 8 regression — รอ manual smoke |
 | `FarmSystem` / `FarmTile` / plot UI ทั้งหมดใน Play | 🟡 | logic หลักมีเทสต์ — edge case / UI ควร manual |
 | **Stamina หมด → กลับบ้าน + sleep** | ✅ | `StaminaDepletionHandler` — prompt แล้ว warp `Main` + `SleepSequence.Begin()` (ไม่ใช่ HP) |
 | **HP หมด → panel + กลับบ้าน + ค่ารักษา** | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPanel` — freeze input, confirm, หักทอง 5% (cap 50), warp `Main` + `HouseSpawn`/`House`, heal ~35% max HP; **ไม่** sleep / game over; manual dungeon ผ่าน (2026-05-18) |
@@ -239,6 +241,7 @@
 | ForestZone seasonal spawns | `DailyCycleEnvironmentResolver`, coordinators catch-up | `ForestSeasonSpawnIntegrationTests` (4) + manual ฤดูฝน/หนาว |
 | Wild mushroom persistence | `WildMushroomPersistenceBridge`, `wildMushroomLastSpawnDay` | `WildMushroomPersistenceHardeningTests` (6) + manual partial collect/save/reload |
 | Winter forest persistence (`ce2fa12`) | `WinterForestPersistenceBridge`, `winterForestLastSpawnDay`, same-day spawn skip | `WinterForestPersistenceHardeningTests` (6) + `WinterSpawnSaveRoundTripTests` (4) + manual วัน 81 |
+| Seasonal farm plot persistence | `FarmPlotPersistenceBridge`, extended `FarmPlotSnapshot` fields | `FarmPlotPersistenceHardeningTests` (4) |
 
 **ยังไม่ commit แยก (working tree):** Kappa buff, seasonal economy patches ฯลฯ — ทำทีละ commit ตามคิว
 
