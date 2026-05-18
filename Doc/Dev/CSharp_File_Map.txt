@@ -1,6 +1,14 @@
 Fantasy Merchant — Current C# File Map (Active Runtime)
 อัปเดตให้ตรงโครงใหม่ใน Assets/Scripts
 
+--- Environment (season / weather) ---
+Assets/Scripts/Environment/
+  SeasonSystem.cs
+  WeatherSystem.cs
+  WeatherSeasonRollResolver.cs
+  WeatherSaveBridge.cs
+  FungusWeatherDayTracker.cs
+
 --- Runtime Core ---
 Assets/Scripts/Core/
   GameBootstrapper.cs

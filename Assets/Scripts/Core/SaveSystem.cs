@@ -111,6 +111,7 @@ namespace FantasyMerchant.Core
                 savedAtUnixSeconds = (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
                 currentDay = currentDay,
                 totalGameDaysElapsed = totalTicks,
+                currentWeather = WeatherSaveBridge.CaptureOrdinalForSave(),
                 inventoryItems = CaptureInventorySnapshotsForSave(),
                 placedBuildings = CapturePlacedBuildingsForSave(),
                 farmPlots = CaptureFarmPlotSnapshotsForSave(),
@@ -155,6 +156,7 @@ namespace FantasyMerchant.Core
                         ? file.totalGameDaysElapsed
                         : (file.currentDay > 0 ? Mathf.Max(0, file.currentDay - 1) : 0);
                     cycle.ApplyLoadedTotalDaysElapsed(Mathf.Max(0, ticks));
+                    WeatherSaveBridge.ApplyAfterLoad(cycle, file.currentWeather);
                 }
 
                 AnimalFarmSystem animalFarm = AnimalFarmSystem.Instance ??

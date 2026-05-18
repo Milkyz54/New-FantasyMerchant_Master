@@ -8,7 +8,13 @@ namespace FantasyMerchant.Environment
         Rainy,
         HeavyRain,
         Cloudy,
-        Storm
+        Storm,
+        Scorching,
+        Drizzle,
+        SteadyRain,
+        Foggy,
+        Brisk,
+        Freezing
     }
 
     public class WeatherSystem : MonoBehaviour
@@ -16,23 +22,17 @@ namespace FantasyMerchant.Environment
         [SerializeField] private int randomSeed = 1337;
         public WeatherType CurrentWeather { get; private set; } = WeatherType.Sunny;
 
-        public void Initialize(int currentDay)
+        /// <param name="season">Season context for the roll; defaults to <see cref="SeasonType.Summer"/> so callers that only pass day (e.g. bootstrap) stay valid on day 1.</param>
+        public void Initialize(int currentDay, SeasonType season = SeasonType.Summer)
         {
-            RollWeather(currentDay);
+            RollWeather(currentDay, season);
         }
 
-        public void RollWeather(int currentDay)
+        public void RollWeather(int currentDay, SeasonType season)
         {
-            Random.InitState(randomSeed + currentDay);
+            Random.InitState(randomSeed + currentDay + (int)season * 997);
             int roll = Random.Range(0, 100);
-            CurrentWeather = roll switch
-            {
-                < 45 => WeatherType.Sunny,
-                < 70 => WeatherType.Cloudy,
-                < 90 => WeatherType.Rainy,
-                < 97 => WeatherType.HeavyRain,
-                _ => WeatherType.Storm
-            };
+            CurrentWeather = WeatherSeasonRollResolver.Resolve(season, roll);
         }
 
         public float GetGrowthMultiplier()
@@ -44,6 +44,12 @@ namespace FantasyMerchant.Environment
                 WeatherType.Rainy => 1.2f,
                 WeatherType.HeavyRain => 1.1f,
                 WeatherType.Storm => 0.75f,
+                WeatherType.Scorching => 0.95f,
+                WeatherType.Drizzle => 1.12f,
+                WeatherType.SteadyRain => 1.18f,
+                WeatherType.Foggy => 1.0f,
+                WeatherType.Brisk => 1.05f,
+                WeatherType.Freezing => 0.88f,
                 _ => 1f
             };
         }
@@ -57,8 +63,53 @@ namespace FantasyMerchant.Environment
                 WeatherType.Rainy => 1.05f,
                 WeatherType.HeavyRain => 1.02f,
                 WeatherType.Storm => 1.15f,
+                WeatherType.Scorching => 1.0f,
+                WeatherType.Drizzle => 1.04f,
+                WeatherType.SteadyRain => 1.05f,
+                WeatherType.Foggy => 1.0f,
+                WeatherType.Brisk => 1.02f,
+                WeatherType.Freezing => 1.08f,
                 _ => 1f
             };
+        }
+
+        /// <summary>Debug: set this weather on every <see cref="WeatherSystem"/> in loaded scenes (Play/Editor).</summary>
+        public static void DebugForceWeatherGlobally(WeatherType type)
+        {
+            WeatherSystem[] systems = UnityEngine.Object.FindObjectsByType<WeatherSystem>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+            for (int i = 0; i < systems.Length; i++)
+            {
+                if (systems[i] != null)
+                {
+                    systems[i].ApplyDebugWeather(type);
+                }
+            }
+
+            Debug.Log($"[WeatherSystem] Debug: forced {type} on {systems.Length} WeatherSystem instance(s).");
+        }
+
+        public void RestoreSavedWeather(WeatherType type)
+        {
+            CurrentWeather = type;
+        }
+
+        private void ApplyDebugWeather(WeatherType type)
+        {
+            CurrentWeather = type;
+        }
+
+        [ContextMenu("Debug/Force Rainy (global)")]
+        private void ContextMenuForceRainyGlobal()
+        {
+            DebugForceWeatherGlobally(WeatherType.Rainy);
+        }
+
+        [ContextMenu("Debug/Force Heavy Rain (global)")]
+        private void ContextMenuForceHeavyRainGlobal()
+        {
+            DebugForceWeatherGlobally(WeatherType.HeavyRain);
         }
 
         // TEST-ONLY: weather override helper for Kappa flow validation.

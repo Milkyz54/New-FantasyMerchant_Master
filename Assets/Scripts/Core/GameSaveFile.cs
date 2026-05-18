@@ -74,6 +74,8 @@ namespace FantasyMerchant.Core
         public int currentDay;
         /// <summary>Matches <see cref="FantasyMerchant.Environment.DailyCycleSystem.TotalDaysElapsed"/> (completed day ticks).</summary>
         public int totalGameDaysElapsed;
+        /// <summary><see cref="FantasyMerchant.Environment.WeatherType"/> ordinal; -1 = legacy save (re-roll once on load).</summary>
+        public int currentWeather = -1;
         public PlacedBuildingSnapshot[] placedBuildings;
         public InventoryItemSnapshot[] inventoryItems;
         public AnimalFarmPenSnapshot[] animalFarmPens;

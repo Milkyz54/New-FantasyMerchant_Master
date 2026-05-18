@@ -39,16 +39,29 @@ namespace FantasyMerchant.Environment
             seasonSystem = EnsureComponent(seasonSystem, nameof(SeasonSystem));
             weatherSystem = EnsureComponent(weatherSystem, nameof(WeatherSystem));
             seasonSystem.Initialize(currentDay: 1);
-            weatherSystem.Initialize(currentDay: 1);
+            weatherSystem.Initialize(currentDay: 1, seasonSystem.CurrentSeason);
         }
 
         public void AdvanceDay()
         {
             TotalDaysElapsed++;
             int currentDay = TotalDaysElapsed + 1;
+            WeatherType weatherEndingYesterday = weatherSystem != null
+                ? weatherSystem.CurrentWeather
+                : WeatherType.Sunny;
             seasonSystem?.RefreshSeason(currentDay);
-            weatherSystem?.RollWeather(currentDay);
+            SeasonType seasonForWeather = seasonSystem != null ? seasonSystem.CurrentSeason : SeasonType.Summer;
+            FungusWeatherDayTracker.CaptureBeforeWeatherRoll(weatherEndingYesterday);
+            weatherSystem?.RollWeather(currentDay, seasonForWeather);
             Debug.Log("[Farm] DailyCycleSystem.AdvanceDay — invoking OnDayAdvanced, TotalDaysElapsed=" + TotalDaysElapsed);
+            if (seasonSystem != null && seasonSystem.IsSeasonEndWarning)
+            {
+                int daysLeft = 40 - seasonSystem.DayInSeason;
+                string seasonName = seasonSystem.CurrentSeason.ToString();
+                FantasyMerchant.UI.UIManager.Instance?.ShowPrompt(
+                    $"⚠️ {seasonName} ends in {daysLeft} day{(daysLeft == 1 ? "" : "s")}!");
+            }
+
             OnDayAdvanced?.Invoke(TotalDaysElapsed);
         }
 
@@ -58,7 +71,6 @@ namespace FantasyMerchant.Environment
             TotalDaysElapsed = Mathf.Max(0, completedDayTicks);
             int currentDay = TotalDaysElapsed + 1;
             seasonSystem?.RefreshSeason(currentDay);
-            weatherSystem?.RollWeather(currentDay);
             Debug.Log("[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=" + TotalDaysElapsed);
         }
 
