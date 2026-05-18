@@ -8,7 +8,7 @@ Use this checklist before tagging a production build.
 
 | Gate | สถานะ | หมายเหตุ |
 |------|--------|----------|
-| EditMode regression | ✅ | **282** tests · **280 passed** · **0 failed** · **2 skipped** (`CombatRuntimeSafetyTests` — Physics2D) |
+| EditMode regression | ✅ | **290** tests · **288 passed** · **0 failed** · **2 skipped** (`CombatRuntimeSafetyTests` — Physics2D) |
 | PlayMode regression | ✅ | **40/40 passed** · `TestResults-PlayMode-Full.xml` |
 | HP death penalty (return home) | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPlayModeTests` (4); manual dungeon confirm ผ่าน (2026-05-18) |
 | Bootstrap / building / UI scene hooks | ✅ | `BootstrapOrphanSystemParentFixTests`, `BuildingPlacementSceneRulesTests` (3), `UiEventSystemEnsureTests` (1) |
@@ -16,10 +16,11 @@ Use this checklist before tagging a production build.
 | Multi-scene zones (Forest / CityIndoor / shops) | ✅ | **15** EditMode zone tests; **19** scenes ใน build — `MultiSceneZoneLayout.md` |
 | City Defense / Raid EditMode | ✅ | `CityDefenseSystemTests` (5), `RaidBossSiegeIntegrationTests` (4), `BossRaidManagerTests` (6) — ไม่แตะ gameplay code |
 | Combat PlayMode | ✅ | `CombatPlayModeTests` (4), `EnemyCombatPlayModeTests` (3) — ครอบคลุม `CombatRuntimeSafetyTests` 2 skip (Physics2D / stamina hit) |
+| ForestZone seasonal spawns | ✅ | `ForestSeasonSpawnIntegrationTests` (4); manual ฤดูฝน วัน 41 + ฤดูหนาว วัน 81 (2026-05-18) |
 | Season / weather / mushroom manual | ✅ | บันทึกใน [`SeasonFarmCraft_Implementation_Checklist.md`](../Documentation/SeasonFarmCraft_Implementation_Checklist.md) release smoke |
 | §1–8, §10–11 ด้านล่าง | ⏳ | ยังไม่ติ๊กครบ — ต้องยืนยันก่อน production tag |
 
-**Manual ที่ผ่านแล้ว (scope ฤดู/ฟาร์ม — ไม่ใช่ ship gate ทั้งเกม):** Save & Quit คงฤดู/อากาศ/วัน · sleep ไม่ข้ามฤดูก่อนครบรอบ · ForestZone เห็ดคงหลังโหลด
+**Manual ที่ผ่านแล้ว (scope ฤดู/ฟาร์ม — ไม่ใช่ ship gate ทั้งเกม):** Save & Quit คงฤดู/อากาศ/วัน · sleep ไม่ข้ามฤดูก่อนครบรอบ · ForestZone spawn/collect วัน 41 (ฝน) และ 81 (หนาว) · นอนแล้ว clear ฤดูที่ไม่ตรง (Rainy↔Winter)
 
 ## 1) Core Architecture
 
@@ -90,6 +91,7 @@ Use this checklist before tagging a production build.
 - [x] `BootstrapOrphanSystemParentFixTests` / `BuildingPlacementSceneRulesTests` / `UiEventSystemEnsureTests` pass.
 - [x] `ZoneNavContextTests` (3) / `ShopInteriorSystemTests` (6) / `MultiSceneZoneIntegrationTests` (6) pass.
 - [x] `SleepSaveOrderingTests` (6) — sleep AdvanceDay before main save; duplicate save blocked.
+- [x] `ForestSeasonSpawnIntegrationTests` (4) — rainy/winter spawn days; resolver wiring.
 - [x] `MarketSystemTests` / `SaveSystemTests` / `BossHeartSystemTests` pass.
 
 ### PlayMode automated gate
@@ -99,7 +101,7 @@ Use this checklist before tagging a production build.
 - [x] `DeathPenaltyPlayModeTests` (4) — HP=0 panel/freeze, confirm penalty+heal+warp, no duplicate flow, penalty calc.
 - [x] Season / mushroom PlayMode suites (29 legacy + 11 combat/death = **40** total) — `TestResults-PlayMode-Full.xml`.
 
-**หลักฐานล่าสุด:** EditMode 2026-05-18 — **280 passed / 0 failed / 2 skipped (282 total)** · PlayMode — **40/40**. Re-run ก่อน merge/release.
+**หลักฐานล่าสุด:** EditMode 2026-05-18 — **288 passed / 0 failed / 2 skipped (290 total)** · PlayMode — **40/40**. Re-run ก่อน merge/release.
 
 **หมายเหตุ (ยังไม่ติ๊ก §3 / §5 manual):** Hero `assignedToCityDefense` = UI/Data only — ไม่ใช่ combat defense; §3 “city reach through CityDefenseSystem” และ §5 “warning/active/clear in Play” ยังต้อง manual smoke ก่อน production tag.
 

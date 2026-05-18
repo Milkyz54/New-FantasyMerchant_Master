@@ -4,9 +4,9 @@
 
 **วิธีใช้:** ติ๊ก `[x]` เมื่อ **ฟีเจอร์ครบตามขอบเขตในแถวนั้น** และ **เทสที่ตกลงกันแล้วผ่าน** (EditMode / Play ตามคอลัมน์) แล้วค่อยอัปเดต commit / PR คำอธิบายสั้น ๆ ได้
 
-**อัปเดตล่าสุดในไฟล์นี้:** Phase 1–5.5, 7–8 ครบ + save/load ฤดู/อากาศ/เห็ดป่า; Phase 6 Stamina ยกเลิก — manual release smoke ผ่าน — 2026-05-17 · **โปรเจกต์รวม EditMode (2026-05-18):** **280/282** passed (2 skipped) — season/weather commit แยกใน `pr-1` — ดู `Doc/Dev/Project_Systems_Status.md` §12
+**อัปเดตล่าสุดในไฟล์นี้:** Phase 1–8 + ForestZone spawn fix + sleep save ordering — manual ฤดูฝน/หนาว ผ่าน — 2026-05-18 · **โปรเจกต์รวม EditMode:** **288/290** passed (2 skipped) — ดู `Doc/Dev/Project_Systems_Status.md` §12
 
-_Last reviewed: 2026-05-17_
+_Last reviewed: 2026-05-18_
 
 ---
 
@@ -29,10 +29,10 @@ _Last reviewed: 2026-05-17_
 | 3 | §8 รดน้ำตามฤดู | `SeasonalWateringRulesTests`, `FarmTileSeasonalWateringTests` | แปลง / ฝน / ข้ามวัน |
 | 4 | §4–§7, §7 ตารางพืช | `SeasonalCropRulesTests`, PlayMode planting | ปลูก/ห้ามปลูกตามฤดู |
 | 5 | §9 เชื้อรา | `SeasonalFungusRulesTests`, `FungusSaveRoundTripTests`, PlayMode | หลัง HeavyRain + ยา |
-| 5.5 | §5.5 เห็ดป่า | `WildMushroom*` suites, PlayMode | ✅ ForestZone persist หลัง Save & Quit |
+| 5.5 | §5.5 เห็ดป่า | `WildMushroom*` + `ForestSeasonSpawnIntegrationTests` | ✅ ฤดูฝน วัน 41 spawn + เก็บ (2026-05-18) |
 | 6 | §11 Stamina ตามฤดู/อากาศ | N/A (ยกเลิก) | N/A |
 | 7 | §10 ราคาตามฤดู | `SeasonalPriceRulesTests` | ขายของข้ามฤดู |
-| 8 | §6.4 Winter spawn + §13 ไอเทม | `WinterForestSpawnRulesTests`, `WinterSpawnSaveRoundTripTests` | ฤดูหนาว โซนที่เกี่ยว |
+| 8 | §6.4 Winter spawn + §13 ไอเทม | `WinterForest*` + `ForestSeasonSpawnIntegrationTests` | ✅ ฤดูหนาว วัน 81 spawn + เก็บ (2026-05-18) |
 
 ---
 
@@ -101,6 +101,7 @@ _Last reviewed: 2026-05-17_
 - [x] เห็ดมีพิษ — ไม่เก็บ + ข้อความ (§5.5)
 - [x] สูตรคราฟ FD-NEW03 / FD-NEW04 (§5.5) + ไอเทมที่เกี่ยว (§13)
 - [x] Save/load snapshot — `WildMushroomSaveRoundTripTests` + manual ForestZone ✅ 2026-05-17
+- [x] Spawn ตามฤดูจริง (ไม่ใช้ Shift+M) — วัน 1/4/7 ของฤดูฝน; `DailyCycleEnvironmentResolver` ✅ 2026-05-18
 
 ---
 
@@ -123,6 +124,19 @@ _Last reviewed: 2026-05-17_
 - [x] Spawn rate ปลา / ทรัพยากรฤดูหนาว
 - [x] กวาง / เนื้อกวาง / เห็ดหนาว และสูตร FD-NEW01 / FD-NEW02
 - [x] ไอเทมและ NPC ขายปุ๋ยต้านเชื้อราตาม §13 — `SeasonalNpcShopItemGate` (Rainy only)
+- [x] ForestZone spawn ฤดูหนาว — `WinterForestSpawnCoordinator` + manual วัน 81 ✅ 2026-05-18
+
+---
+
+## Editor debug hotkeys (เทสเท่านั้น — `#if UNITY_EDITOR`)
+
+| ปุ่ม | ใช้เมื่อ |
+|------|----------|
+| **Shift+R** | กระโดดฤดูฝน (วัน 41) — ตามด้วยเข้า Forest หรือ **Shift+N** |
+| **Shift+W** | กระโดดฤดูหนาว (วัน 81) — ตามด้วยเข้า Forest หรือ **Shift+N** |
+| **Shift+N** | เลื่อนวัน 1 วัน (เรียก `AdvanceDay` + spawn จริง) |
+| **Shift+Y** | บังคับ spawn ของป่าหนาว (debug) |
+| **Shift+M** | บังคับเห็ดฝน — **อย่าใช้** ถ้าอยากเทส “ตามฤดู” (ไม่สน season) |
 
 ---
 
@@ -139,7 +153,8 @@ _Last reviewed: 2026-05-17_
 | ฤดูกาล | เปลี่ยนเฉพาะเมื่อ `AdvanceDay()`; โหลดเซฟใช้ `RefreshSeason(currentDay)` จาก `totalGameDaysElapsed` เท่านั้น — ไม่ข้ามฤดูเมื่อ Save & Quit | `SeasonSystemTests`, `WeatherSaveRoundTripTests.ApplyLoadedTotalDaysElapsed_RefreshesSeasonFromDayTicksOnly` |
 | อากาศ | บันทึก `GameSaveFile.currentWeather`; โหลดผ่าน `WeatherSaveBridge` — ไม่ `RollWeather` ใหม่ | `WeatherSaveRoundTripTests` (4 tests) |
 | HUD / สีพื้นหลัง | หลังโหลดสอดคล้องวัน/ฤดู/อากาศ (wired field + deferred refresh) | manual Play ✅ 2026-05-17 |
-| เห็ดป่า / Winter spawn | snapshot ในเซฟ; โหลดตามวันที่บันทึก | `WildMushroomSaveRoundTripTests`, `WinterSpawnSaveRoundTripTests` + manual ForestZone ✅ 2026-05-17 |
+| เห็ดป่า / Winter spawn | snapshot ในเซฟ; spawn ตามฤดู + วัน 1/4/7; catch-up เข้า ForestZone | `ForestSeasonSpawnIntegrationTests` (4), save round-trip + manual วัน 41/81 ✅ 2026-05-18 |
+| Sleep save | AdvanceDay ก่อน main save ครั้งเดียว | `SleepSaveOrderingTests` (6) |
 
 ---
 
@@ -149,4 +164,5 @@ _Last reviewed: 2026-05-17_
 - [x] Save / load กลางรอบฤดู — ฤดู + อากาศ + วันเหมือนเดิมเมื่อ Save & Quit (ไม่นอน) — manual 2026-05-17
 - [x] Sleep วัน 2 ในรอบฤดู — ฤดูไม่เปลี่ยน — manual 2026-05-17
 - [x] ForestZone: เห็ดป่าหลัง Save & Quit (ไม่นอน) → โหลด → เห็ดยังอยู่ — manual 2026-05-17
-- [x] Test Runner EditMode: ชุด `FantasyMerchant.Tests.Editor` — 245 passed / 0 failed / 2 skipped (247 tests, รวม `WeatherSaveRoundTripTests`)
+- [x] ForestZone: ฤดูฝน วัน 41 + ฤดูหนาว วัน 81 — spawn, เก็บ, นอน, summary — manual 2026-05-18
+- [x] Test Runner EditMode: **288/290** passed (2 skipped) · PlayMode **40/40** — 2026-05-18

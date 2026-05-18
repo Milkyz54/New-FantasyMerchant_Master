@@ -80,6 +80,11 @@ Assets/Resources/Data/
 
 --- Farm ---
 Assets/Scripts/Farm/
+  DailyCycleEnvironmentResolver.cs
+    อ่าน SeasonSystem/WeatherSystem จาก field ที่ DailyCycle wire (ไม่ใช่แค่ GetComponentInChildren)
+  DailyCycleEnvironmentSnapshot.cs
+  WildMushroomSpawnCoordinator.cs / WildMushroomWorldState.cs
+  WinterForestSpawnCoordinator.cs / WinterForestWorldState.cs
   FarmSystem.cs
   FarmTile.cs
   FarmInteraction.cs

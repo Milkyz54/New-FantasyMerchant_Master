@@ -6,7 +6,7 @@
 |-------|------|-----------------|
 | **Main** | House, farm (`Warehouse`), cow pens, **CommerceHubGate** → CityIndoor, **ForestZoneGate** → ForestZone | Player origin |
 | **CityIndoor** | One scene, multiple shop areas via interior doors; amusement/commercial building slots | `CitySpawn` (0, 0) |
-| **ForestZone** | Trail → **WaterZone** + Kappa → **DungeonGate** → Dungeon | `ForestSpawn` (-12, 0) |
+| **ForestZone** | Trail → **WaterZone** + Kappa → **DungeonGate** → Dungeon; seasonal spawns (Rainy mushrooms / Winter resources) | `ForestSpawn` (-12, 0) |
 | **Dungeon** | Unchanged combat scene | Existing |
 | **Barn** | Unchanged livestock interior | Existing |
 
@@ -39,3 +39,10 @@ Entering from legacy **Main** gate (if left enabled) returns to **Main**.
 - `FantasyMerchant/Zone Scenes/Create ForestZone + CityIndoor Scenes`
 - `FantasyMerchant/Zone Scenes/Wire Main Warp Gates`
 - `FantasyMerchant/Zone Scenes/Apply Main Cleanup (disable moved content)`
+
+## Integration status (2026-05-18)
+
+- **Committed** on `pr-1`: zone scenes in build, `ZoneSceneTeleport` / `ZoneTransitionRuntimeGuard`, nav contexts, shop registry.
+- **EditMode:** `MultiSceneZoneIntegrationTests` (6) + `ZoneNavContextTests` (3) + `ShopInteriorSystemTests` (6) = **15**.
+- **Teleport API:** ใช้ `ApplyToPlayer(GameObject player, Vector3 pos)` เมื่อมีหลาย Player ใน Editor (เช่น Main เปิดค้าง).
+- **Manual smoke:** Main → Forest → CityIndoor → ShopInterior (อย่างน้อย Seed + Pharmacy) → กลับ Main.
