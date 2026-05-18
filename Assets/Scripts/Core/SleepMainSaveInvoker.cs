@@ -1,0 +1,28 @@
+using UnityEngine;
+
+namespace FantasyMerchant.Core
+{
+    /// <summary>Single entry for sleep main save — enforces ordering without changing <see cref="SaveSystem"/>.</summary>
+    public static class SleepMainSaveInvoker
+    {
+        public static bool TrySaveAfterSleep(SaveSystem save)
+        {
+            if (save == null)
+            {
+                return false;
+            }
+
+            if (!SleepSaveOrderingGuard.TryBeginMainSave(out string blockReason))
+            {
+                Debug.LogWarning("[SleepSave] " + blockReason);
+                return false;
+            }
+
+            SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneBeforeMainSaveGame);
+            save.SaveGame();
+            SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneAfterMainSaveGame);
+            SleepSaveOrderingGuard.NotifyMainSaveCompleted();
+            return true;
+        }
+    }
+}

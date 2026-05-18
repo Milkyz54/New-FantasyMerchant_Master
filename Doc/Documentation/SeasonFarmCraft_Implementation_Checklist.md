@@ -1,0 +1,151 @@
+# Season / Farm / Craft — Implementation checklist
+
+อ้างอิงแผนหลัก: [`SeasonSystem_FarmAndCraft.md`](SeasonSystem_FarmAndCraft.md) (รวม §14 ลำดับ implement)
+
+**วิธีใช้:** ติ๊ก `[x]` เมื่อ **ฟีเจอร์ครบตามขอบเขตในแถวนั้น** และ **เทสที่ตกลงกันแล้วผ่าน** (EditMode / Play ตามคอลัมน์) แล้วค่อยอัปเดต commit / PR คำอธิบายสั้น ๆ ได้
+
+**อัปเดตล่าสุดในไฟล์นี้:** Phase 1–5.5, 7–8 ครบ + save/load ฤดู/อากาศ/เห็ดป่า; Phase 6 Stamina ยกเลิก — manual release smoke ผ่าน — 2026-05-17 · **โปรเจกต์รวม EditMode (2026-05-18):** **280/282** passed (2 skipped) — season/weather commit แยกใน `pr-1` — ดู `Doc/Dev/Project_Systems_Status.md` §12
+
+_Last reviewed: 2026-05-17_
+
+---
+
+## Legend
+
+| สัญลักษณ์ | ความหมาย |
+|-----------|-----------|
+| `[ ]` | ยังไม่เสร็จ / ยังไม่ติ๊กเทส |
+| `[x]` | เสร็จและผ่านเกณฑ์เทสที่ระบุในแถว |
+| N/A | ยังไม่มีเทสอัตโนมัติ — ใช้ Play / manual ตามคอลัมน์ |
+
+---
+
+## Phase overview
+
+| Phase | หัวข้อ (อ้าง md) | EditMode | Play / manual |
+|-------|------------------|----------|---------------|
+| 1 | §2 วงจรฤดู (+ §12 แจ้งเตือน/ตัดฤดู) | `SeasonSystemTests`, `SeasonEndWarningTests` | ✅ sleep ข้ามฤดู (2026-05-17) |
+| 2 | §3 สภาพอากาศ (+ §12 HUD) | `WeatherSeasonRollResolverTests`, `WeatherSaveRoundTripTests`, … | ✅ Save & Quit อากาศคงเดิม |
+| 3 | §8 รดน้ำตามฤดู | `SeasonalWateringRulesTests`, `FarmTileSeasonalWateringTests` | แปลง / ฝน / ข้ามวัน |
+| 4 | §4–§7, §7 ตารางพืช | `SeasonalCropRulesTests`, PlayMode planting | ปลูก/ห้ามปลูกตามฤดู |
+| 5 | §9 เชื้อรา | `SeasonalFungusRulesTests`, `FungusSaveRoundTripTests`, PlayMode | หลัง HeavyRain + ยา |
+| 5.5 | §5.5 เห็ดป่า | `WildMushroom*` suites, PlayMode | ✅ ForestZone persist หลัง Save & Quit |
+| 6 | §11 Stamina ตามฤดู/อากาศ | N/A (ยกเลิก) | N/A |
+| 7 | §10 ราคาตามฤดู | `SeasonalPriceRulesTests` | ขายของข้ามฤดู |
+| 8 | §6.4 Winter spawn + §13 ไอเทม | `WinterForestSpawnRulesTests`, `WinterSpawnSaveRoundTripTests` | ฤดูหนาว โซนที่เกี่ยว |
+
+---
+
+## Phase 1 — Season cycle (§2, §12)
+
+- [x] นับวันในรอบ 120 วัน (3×40) และ loop วัน 121 → ฤดู Summer อีกครั้ง (`SeasonSystem`)
+- [x] `DayInSeason`, `IsSeasonEndWarning` (วัน ≥ 38 ในฤดู)
+- [x] แจ้งเตือนล่วงหน้า 2 วัน (วัน 38, 78, 118) ตาม §2 — `DailyCycleSystem` + `UIManager.ShowPrompt`
+- [x] สีพื้นหลัง Camera ตามฤดู + บอกเปลี่ยนฤดูวัน 40/80/120 (`SeasonAmbientColorSystem` — แทนหน้าจอ/ซีนแยก; sleep / save-load / debug hotkey)
+- [x] Sleep → `AdvanceDay` → `SaveGame` ครั้งเดียว (`SleepMainSaveInvoker` + `SleepSaveOrderingGuard`; อากาศ/เห็ดจับใน `CaptureCurrentState` หลัง advance)
+- [x] EditMode: `SeasonSystemTests`, `SeasonEndWarningTests` ผ่าน
+
+**Phase 1 สรุป:** ครบตาม §2 / §12 — ไม่มีหน้าจอเปลี่ยนฤดูแยก (ใช้สีพื้นหลัง)
+
+---
+
+## Phase 2 — Weather (§3, §12)
+
+- [x] ต้นวัน (ผ่าน `DailyCycleSystem`) เรียก roll หลังอัปเดตฤดู และส่ง `SeasonType` เข้า `WeatherSystem.RollWeather` (แบบ A)
+- [x] `Random.InitState` ผสม `currentDay` + `season` (seed แยกตามฤดู)
+- [x] ตารางน้ำหนักสภาพอากาศ **ต่อฤดู** ตาม §3 — ใช้ [`WeatherSeasonRollResolver.cs`](../../Assets/Scripts/Environment/WeatherSeasonRollResolver.cs) (ฤดูฝนใน doc รวม 90%; roll 90–99 map เป็น `Drizzle` เพื่อให้วงล้อ 0–99 ครบ)
+- [x] ประเภทอากาศ doc → `WeatherType`: W01 `Sunny`, W02 `Cloudy`, W03 `Scorching`, W04 `Drizzle`, W05 `SteadyRain`, W06 `HeavyRain`, W07 `Foggy`, W08 `Brisk`, W09 `Freezing` (`Rainy`/`Storm` เก็บไว้สำหรับ debug/legacy)
+- [x] HUD: SeasonWeatherHUD (runtime auto-spawn)
+- [x] EditMode: `WeatherSeasonRollResolverTests`, `WeatherSystemSeasonArgTests`, `EnvironmentSystemsTests`; `KappaSpawnSystemTests` ยืนยันเฉพาะ `HeavyRain` สำหรับกัปปะ
+- [x] Save/load อากาศไม่สุ่มใหม่ — `WeatherSaveBridge` + `currentWeather` ในเซฟ
+- [x] EditMode: `WeatherSaveRoundTripTests` (4 tests)
+
+**Phase 2 สรุป:** logic + HUD + เทสครบ — ผ่านเกณฑ์ doc §3 / §12.1
+
+---
+
+## Phase 3 — Seasonal watering (§8)
+
+- [x] ความถี่รดน้ำตามฤดู (ร้อน / ฝน / หนาว) — [`SeasonalWateringRules.cs`](../../Assets/Scripts/Farm/SeasonalWateringRules.cs) + partial บน `FarmTile` / `FarmPlotWorldInteract`
+- [x] ผลเมื่อไม่รดน้ำ (ลด growth / เหี่ยว ตาม §8) — dry scale + wilt (ฤดูร้อน 2 วันแห้ง)
+- [x] รดน้ำอัตโนมัติวันฝน (Drizzle / SteadyRain / HeavyRain + legacy Rainy)
+- [x] วันร้อนจัด — หักบัวรดน้ำ 2 ชาร์จ — [`WateringCanSeasonalConsume.cs`](../../Assets/Scripts/Farm/WateringCanSeasonalConsume.cs)
+- [x] EditMode: `SeasonalWateringRulesTests`, `FarmTileSeasonalWateringTests` (+ `FarmLifecycleTests` regression)
+
+---
+
+## Phase 4 — Crops (§4–§7, §7)
+
+- [x] Growth modifier รายพืช + ฤดู (ตาราง §4, §5, §6, §7)
+- [x] ห้ามปลูกพืชตามรายการฤดูหนาว (§6.2)
+- [x] AG002 ปลูกได้เฉพาะวันแดดจัด (W01) (§4.2)
+- [x] ข้อความ UI เมื่อพยายามปลูกผิดฤดู (§6.2)
+
+---
+
+## Phase 5 — Fungus (§9)
+
+- [x] หลัง HeavyRain — เช็คต้นวันถัดไป ต่อแปลง (ความน่าจะเป็น §9.1)
+- [x] สถานะเชื้อรา + ผลต่อ yield / ตาย (§9.2)
+- [x] ปุ๋ยต้านเชื้อรา (§9.3) + ไอเทม TL002 (§13)
+- [x] HeavyRain ซ้ำขณะมีเชื้อรา — โอกาส 50% (§9.4)
+- [x] Save/Load fungus state round-trip (FungusSaveRoundTripTests 3/3)
+
+---
+
+## Phase 5.5 — Wild mushrooms (§5.5)
+
+- [x] Spawn ทุก 3 วันในฤดูฝน, จำนวนจุด 3–6, โซนป่า/ทุ่ง
+- [x] TTL 3 วัน, น้ำหนักชนิดเห็ด (§5.5)
+- [x] เห็ดมีพิษ — ไม่เก็บ + ข้อความ (§5.5)
+- [x] สูตรคราฟ FD-NEW03 / FD-NEW04 (§5.5) + ไอเทมที่เกี่ยว (§13)
+- [x] Save/load snapshot — `WildMushroomSaveRoundTripTests` + manual ForestZone ✅ 2026-05-17
+
+---
+
+## Phase 6 — Stamina (§11) — ยกเลิก (ไม่ทำ)
+
+- N/A ตัวคูณ drain ตามฤดู / ช่วงเวลาในเกม / W03, W08, W09
+- N/A เชื่อมอาหาร FD-ST01 / FD-ST02 ตาม §11
+
+---
+
+## Phase 7 — Seasonal prices (§10)
+
+- [x] ตารางราคาต่อสินค้าและฤดู (หรือ data-driven) ตาม §10
+- [x] เชื่อม NPC / `MarketSystem` ให้สอดคล้อง — `SeasonalSellPriceResolver`, `PriceVolatilitySystem`
+
+---
+
+## Phase 8 — Winter spawn + new items (§6.4, §13)
+
+- [x] Spawn rate ปลา / ทรัพยากรฤดูหนาว
+- [x] กวาง / เนื้อกวาง / เห็ดหนาว และสูตร FD-NEW01 / FD-NEW02
+- [x] ไอเทมและ NPC ขายปุ๋ยต้านเชื้อราตาม §13 — `SeasonalNpcShopItemGate` (Rainy only)
+
+---
+
+## ข้อยกเว้นตามเอกสาร (ไม่ต้องทำซ้ำใน checklist นี้)
+
+- ระบบกัปปะ **HeavyRain** — ถือว่ามีแล้ว; แตะเฉพาะเมื่อผูก Phase 2/5 โดยไม่รื้อของเดิม
+
+---
+
+## Integration checkpoints (save/load + ฤดู/อากาศ)
+
+| ระบบ | พฤติกรรมที่ยืนยันแล้ว | EditMode |
+|------|------------------------|----------|
+| ฤดูกาล | เปลี่ยนเฉพาะเมื่อ `AdvanceDay()`; โหลดเซฟใช้ `RefreshSeason(currentDay)` จาก `totalGameDaysElapsed` เท่านั้น — ไม่ข้ามฤดูเมื่อ Save & Quit | `SeasonSystemTests`, `WeatherSaveRoundTripTests.ApplyLoadedTotalDaysElapsed_RefreshesSeasonFromDayTicksOnly` |
+| อากาศ | บันทึก `GameSaveFile.currentWeather`; โหลดผ่าน `WeatherSaveBridge` — ไม่ `RollWeather` ใหม่ | `WeatherSaveRoundTripTests` (4 tests) |
+| HUD / สีพื้นหลัง | หลังโหลดสอดคล้องวัน/ฤดู/อากาศ (wired field + deferred refresh) | manual Play ✅ 2026-05-17 |
+| เห็ดป่า / Winter spawn | snapshot ในเซฟ; โหลดตามวันที่บันทึก | `WildMushroomSaveRoundTripTests`, `WinterSpawnSaveRoundTripTests` + manual ForestZone ✅ 2026-05-17 |
+
+---
+
+## Release smoke (หลัง Phase ที่เกี่ยวข้องเสร็จ)
+
+- [x] Play: ข้ามวันอย่างน้อยหนึ่งรอบฤดู (1→41→81→121) ไม่ error — manual 2026-05-17 (sleep จนฤดูเปลี่ยน Summer→Rainy→Winter)
+- [x] Save / load กลางรอบฤดู — ฤดู + อากาศ + วันเหมือนเดิมเมื่อ Save & Quit (ไม่นอน) — manual 2026-05-17
+- [x] Sleep วัน 2 ในรอบฤดู — ฤดูไม่เปลี่ยน — manual 2026-05-17
+- [x] ForestZone: เห็ดป่าหลัง Save & Quit (ไม่นอน) → โหลด → เห็ดยังอยู่ — manual 2026-05-17
+- [x] Test Runner EditMode: ชุด `FantasyMerchant.Tests.Editor` — 245 passed / 0 failed / 2 skipped (247 tests, รวม `WeatherSaveRoundTripTests`)

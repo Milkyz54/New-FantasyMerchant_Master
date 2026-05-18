@@ -167,6 +167,8 @@ namespace FantasyMerchant.UI
             }
 
             ResolveSystemsIfNeeded();
+            SleepSaveOrdering.Reset();
+            SleepSaveOrderingGuard.ResetSleepCycle();
             EnsureDailySummaryPanel();
             if (dailySummaryPanelController == null)
             {
@@ -188,7 +190,10 @@ namespace FantasyMerchant.UI
             if (!dayAdvancedForPendingSleep)
             {
                 dailyCycleSystem?.AdvanceDay();
+                SleepSaveOrderingGuard.NotifyDayAdvanced();
             }
+
+            SleepSaveOrdering.Mark(SleepSaveOrdering.PanelMilestoneAfterAdvanceDay);
 
             dayAdvancedForPendingSleep = false;
             pendingAnimalSummaryLines = System.Array.Empty<string>();
@@ -196,11 +201,13 @@ namespace FantasyMerchant.UI
             playerStats?.RestoreHpPercent(hpRestorePercent);
             playerStats?.RestoreStaminaPercent(staminaRestorePercent);
             fatigueSystem?.RestorePercent(staminaRestorePercent);
-            saveSystem?.SaveGame();
+            SleepMainSaveInvoker.TrySaveAfterSleep(saveSystem);
+            SleepSaveOrdering.Mark(SleepSaveOrdering.PanelMilestoneAfterMainSaveGame);
             DungeonItemPickup.ResetDailyCollectedCount();
 
             yield return FadeOverlay(1f, 0f, fadeDurationSeconds);
             gameObject.SetActive(false);
+            SleepSaveOrdering.Mark(SleepSaveOrdering.PanelMilestoneAfterPanelClosed);
             isSleeping = false;
             CaptureDayStartSnapshot(force: true);
 
@@ -403,6 +410,8 @@ namespace FantasyMerchant.UI
 
         private void ShowDailySummaryBeforeSleep()
         {
+            int wildMushroomForSummary = WildMushroomDailySummaryTracker.CaptureForDailySummary();
+            int winterForestForSummary = WinterForestDailySummaryTracker.CaptureForDailySummary();
             EnsureApeWarningPanel();
             CaptureDayStartSnapshot(force: false);
             SetPanelVisibleState(false);
@@ -420,6 +429,7 @@ namespace FantasyMerchant.UI
             if (!dayAdvancedForPendingSleep)
             {
                 cycle?.AdvanceDay();
+                SleepSaveOrderingGuard.NotifyDayAdvanced();
                 dayAdvancedForPendingSleep = true;
             }
 
@@ -436,7 +446,9 @@ namespace FantasyMerchant.UI
             int dungeonPickupDelta = Mathf.Max(0, DungeonItemPickup.TotalCollectedCount - dayStartDungeonPickupCount);
             int itemsCollected = Mathf.Max(
                 Mathf.Max(inventoryDeltaItems, dungeonPickupDelta),
-                DungeonItemPickup.DailyCollectedCount);
+                Mathf.Max(
+                    DungeonItemPickup.DailyCollectedCount,
+                    Mathf.Max(wildMushroomForSummary, winterForestForSummary)));
             int dungeonsCleared = Mathf.Max(0, currentClears - dayStartDungeonClears);
 
             System.Action showSummaryAction = () =>
@@ -452,7 +464,9 @@ namespace FantasyMerchant.UI
                         ? pendingAnimalSummaryLines
                         : null,
                     BeginSleepAfterSummary,
-                    farmCropLedgerSnapshot);
+                    farmCropLedgerSnapshot,
+                    wildMushroomForSummary,
+                    winterForestForSummary);
                 BossRaidDailyLootTracker.ResetDay();
                 pendingSleepAfterSummary = true;
             };
@@ -473,6 +487,8 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            WildMushroomDailySummaryTracker.ResetDay();
+            WinterForestDailySummaryTracker.ResetDay();
             pendingSleepAfterSummary = false;
             gameObject.SetActive(true);
             StartCoroutine(SleepSequenceRoutine());

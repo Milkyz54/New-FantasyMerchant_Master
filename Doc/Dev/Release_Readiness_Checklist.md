@@ -8,10 +8,12 @@ Use this checklist before tagging a production build.
 
 | Gate | สถานะ | หมายเหตุ |
 |------|--------|----------|
-| EditMode regression | ✅ | **276** tests · **274 passed** · **0 failed** · **2 skipped** (`CombatRuntimeSafetyTests` — Physics2D) · `TestResults-FullEditMode.xml` |
+| EditMode regression | ✅ | **282** tests · **280 passed** · **0 failed** · **2 skipped** (`CombatRuntimeSafetyTests` — Physics2D) |
 | PlayMode regression | ✅ | **40/40 passed** · `TestResults-PlayMode-Full.xml` |
 | HP death penalty (return home) | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPlayModeTests` (4); manual dungeon confirm ผ่าน (2026-05-18) |
-| Multi-scene zones (Forest / CityIndoor / shops) | ✅ | `MultiSceneZoneIntegrationTests` (6) + `ZoneNavContextTests` + `ShopInteriorSystemTests`; build 16 zone scenes |
+| Bootstrap / building / UI scene hooks | ✅ | `BootstrapOrphanSystemParentFixTests`, `BuildingPlacementSceneRulesTests` (3), `UiEventSystemEnsureTests` (1) |
+| Sleep save ordering | ✅ | `SleepSaveOrderingTests` (6) — AdvanceDay ก่อน main save; กัน duplicate `SaveGame` |
+| Multi-scene zones (Forest / CityIndoor / shops) | ✅ | **15** EditMode zone tests; **19** scenes ใน build — `MultiSceneZoneLayout.md` |
 | City Defense / Raid EditMode | ✅ | `CityDefenseSystemTests` (5), `RaidBossSiegeIntegrationTests` (4), `BossRaidManagerTests` (6) — ไม่แตะ gameplay code |
 | Combat PlayMode | ✅ | `CombatPlayModeTests` (4), `EnemyCombatPlayModeTests` (3) — ครอบคลุม `CombatRuntimeSafetyTests` 2 skip (Physics2D / stamina hit) |
 | Season / weather / mushroom manual | ✅ | บันทึกใน [`SeasonFarmCraft_Implementation_Checklist.md`](../Documentation/SeasonFarmCraft_Implementation_Checklist.md) release smoke |
@@ -84,7 +86,10 @@ Use this checklist before tagging a production build.
 - [x] `CityDefenseSystemTests` (5) — siege durability, multiplier, repair, ruin.
 - [x] `RaidBossSiegeIntegrationTests` (4) — boss siege → ruin event → manager fail path.
 - [x] `BossRaidManagerTests` expanded (6) — clear gold, ruin fail, no gold on fail/timeout.
-- [x] `HouseDecorationSystemTests` / `HouseTierSystemTests` pass.
+- [x] `HouseDecorationSystemTests` / `HouseTierSystemTests` (7) pass.
+- [x] `BootstrapOrphanSystemParentFixTests` / `BuildingPlacementSceneRulesTests` / `UiEventSystemEnsureTests` pass.
+- [x] `ZoneNavContextTests` (3) / `ShopInteriorSystemTests` (6) / `MultiSceneZoneIntegrationTests` (6) pass.
+- [x] `SleepSaveOrderingTests` (6) — sleep AdvanceDay before main save; duplicate save blocked.
 - [x] `MarketSystemTests` / `SaveSystemTests` / `BossHeartSystemTests` pass.
 
 ### PlayMode automated gate
@@ -94,7 +99,7 @@ Use this checklist before tagging a production build.
 - [x] `DeathPenaltyPlayModeTests` (4) — HP=0 panel/freeze, confirm penalty+heal+warp, no duplicate flow, penalty calc.
 - [x] Season / mushroom PlayMode suites (29 legacy + 11 combat/death = **40** total) — `TestResults-PlayMode-Full.xml`.
 
-**หลักฐานล่าสุด:** EditMode 2026-05-18 — **274 passed / 0 failed / 2 skipped (276 total)** · PlayMode — **40/40**. Re-run ก่อน merge/release.
+**หลักฐานล่าสุด:** EditMode 2026-05-18 — **280 passed / 0 failed / 2 skipped (282 total)** · PlayMode — **40/40**. Re-run ก่อน merge/release.
 
 **หมายเหตุ (ยังไม่ติ๊ก §3 / §5 manual):** Hero `assignedToCityDefense` = UI/Data only — ไม่ใช่ combat defense; §3 “city reach through CityDefenseSystem” และ §5 “warning/active/clear in Play” ยังต้อง manual smoke ก่อน production tag.
 

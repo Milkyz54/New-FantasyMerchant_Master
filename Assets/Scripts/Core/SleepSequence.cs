@@ -17,11 +17,16 @@ namespace FantasyMerchant.Core
         private static SleepSequence _instance;
         private Image _fadeOverlay;
 
+        /// <summary>EditMode tests: multiply fade durations (default 1). Reset after tests.</summary>
+        public static float FadeDurationScaleForTests = 1f;
+
         public static event Action OnSleepFadeToBlackComplete;
         public static event Action OnWakeFadeToClearComplete;
 
         public static void Begin()
         {
+            SleepSaveOrdering.Reset();
+            SleepSaveOrderingGuard.ResetSleepCycle();
             if (_instance == null)
             {
                 GameObject go = new GameObject("SleepSequence");
@@ -43,22 +48,31 @@ namespace FantasyMerchant.Core
             LedgerSystem ledger = ResolveSystem<LedgerSystem>();
             LedgerSystem.TodaySummary today = ledger != null ? ledger.GetTodaySummary() : default;
             cycle?.AdvanceDay();
+            SleepSaveOrderingGuard.NotifyDayAdvanced();
+            SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneAfterAdvanceDay);
 
             DailySummaryPanel summary = ResolveOrCreateSummaryPanel();
             bool dismissed = false;
             if (summary != null)
             {
                 int dungeonsCleared = ResolveDungeonClears();
+                int wildMushroomForSummary = WildMushroomDailySummaryTracker.CaptureForDailySummary();
+                int winterForestForSummary = WinterForestDailySummaryTracker.CaptureForDailySummary();
+                int itemsCollected = Mathf.Max(
+                    today.ItemsCollected,
+                    Mathf.Max(wildMushroomForSummary, winterForestForSummary));
                 summary.ShowSummary(
                     cycle != null ? cycle.TotalDaysElapsed + 1 : 1,
                     today.GoldEarned,
                     today.GoldSpent,
                     today.GoldEarned - today.GoldSpent,
-                    today.ItemsCollected,
+                    itemsCollected,
                     dungeonsCleared,
                     null,
                     () => { dismissed = true; },
-                    today.ItemsCollected);
+                    today.ItemsCollected,
+                    wildMushroomForSummary,
+                    winterForestForSummary);
                 BossRaidDailyLootTracker.ResetDay();
             }
             else
@@ -75,6 +89,9 @@ namespace FantasyMerchant.Core
                 yield return null;
             }
 
+            WildMushroomDailySummaryTracker.ResetDay();
+            WinterForestDailySummaryTracker.ResetDay();
+
             PlayerStats stats = PlayerStats.Instance;
             if (stats != null)
             {
@@ -82,11 +99,13 @@ namespace FantasyMerchant.Core
             }
 
             SaveSystem save = ResolveSystem<SaveSystem>();
-            save?.SaveGame();
+            SleepMainSaveInvoker.TrySaveAfterSleep(save);
 
             ledger?.ResetTodaySummary();
+            SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneBeforeWakeFadeOut);
             yield return Fade(1f, 0f, 1f);
             OnWakeFadeToClearComplete?.Invoke();
+            SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneAfterWakeFadeOut);
         }
 
         private int ResolveDungeonClears()
@@ -168,8 +187,16 @@ namespace FantasyMerchant.Core
                 yield break;
             }
 
+            duration = Mathf.Max(0f, duration * FadeDurationScaleForTests);
             float elapsed = 0f;
             Color c = _fadeOverlay.color;
+            if (duration <= 0f)
+            {
+                c.a = to;
+                _fadeOverlay.color = c;
+                yield break;
+            }
+
             while (elapsed < duration)
             {
                 elapsed += Time.unscaledDeltaTime;

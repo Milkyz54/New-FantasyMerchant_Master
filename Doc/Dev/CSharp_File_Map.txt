@@ -17,6 +17,12 @@ Assets/Scripts/Core/
     เวลาในเกม (ชั่วโมง/วัน) + event OnHourChanged
   SaveSystem.cs
     Save/Load entry point (skeleton พร้อมต่อยอด)
+  SleepSaveOrderingGuard.cs
+    sleep cycle guard: AdvanceDay ก่อน SaveGame ครั้งเดียว
+  SleepMainSaveInvoker.cs
+    entry point sleep save ผ่าน guard (ไม่แก้ SaveSystem)
+  SleepSaveOrdering.cs
+    milestone diagnostics สำหรับ sleep ordering tests
   CsvDataLibrary.cs
     CSV data entry root
   BootstrapAutoRunner.cs
@@ -47,6 +53,7 @@ Assets/Scripts/City/
 --- Map (multi-scene zones) ---
 Assets/Scripts/Map/
   ZoneSceneTeleport.cs
+    ApplyToPlayer(Vector3) และ ApplyToPlayer(GameObject, Vector3) — หลีกเลี่ยง Find Player ผิดตัวใน Editor
   ZoneTransitionRuntimeGuard.cs
   ForestNavContext.cs / ForestZoneWarp.cs / ForestExitPortal.cs
   ShopNavContext.cs / ShopInteriorRegistry.cs / ShopInteriorDoor.cs

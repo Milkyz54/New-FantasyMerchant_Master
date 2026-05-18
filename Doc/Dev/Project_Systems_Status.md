@@ -1,6 +1,6 @@
 # Fantasy Merchant — สถานะระบบในโปรเจกต์ (สแนปช็อต)
 
-> **อัปเดตล่าสุด:** 2026-05-18 · **รีเฟรชรอบนี้:** Multi-scene zones — Forest/CityIndoor/ShopInterior×14, `ZoneSceneTeleport`, `MultiSceneZoneIntegrationTests` (15)  
+> **อัปเดตล่าสุด:** 2026-05-18 · **รีเฟรชรอบนี้:** doc sync หลัง scoped commits (HP death, bootstrap, zones, season, house tier) — regression **280/282** EditMode · **40/40** PlayMode  
 > **แผนงานบ้าน / Robin (รายละเอียด):** [`HouseDecoration_ImplementationPlan.md`](../Documentation/HouseDecoration_ImplementationPlan.md)
 
 > **วิธีใช้:** อ่านเป็นตาราง checklist — **ไม่แทนที่** `Release_Readiness_Checklist.md` (เกณฑ์ก่อนปล่อยยังต้องติ๊กแยกตามนั้น)
@@ -20,7 +20,7 @@
 
 | มิติ | โดยประมาณ | หมายเหตุสั้น ๆ |
 |------|------------|----------------|
-| ฟีเจอร์หลักในโค้ด + regression (EditMode **276** + PlayMode **40**) | **~79%** | EditMode **274/276**; PlayMode **40/40**; HP death flow + combat PlayMode — raid full scene manual ยัง 🟡 |
+| ฟีเจอร์หลักในโค้ด + regression (EditMode **282** + PlayMode **40**) | **~82%** | EditMode **280/282** (2 skip); PlayMode **40/40**; HP death + multi-scene + season save ใน repo แล้ว — ยังเหลือ wild mushroom/winter save commit แยก |
 | House / Decoration / Tier / Robin (Post-v1 ตามแผน) | **~90%** | ชุดที่ปิด checklist แล้ว + ขอบเขตห้อง + แถบหมวดร้าน — **ไม่รวม** “คู่แต่งงานในบ้าน” (**ย้ายเป็น DLC** ไม่ใช่ baseline) |
 | พร้อมปล่อย (ship-ready ตาม `Release_Readiness_Checklist.md`) | **~30%** | รายการส่วนใหญ่ยัง `[ ]` + build / Steam gates |
 | Master Plan v7 (Phase A / art / DLC) | **~45%** | อ้าง `FantasyMerchant_MasterPlan_v7.md` — Phase A / asset / DLC ยังมีช่องงาน |
@@ -38,14 +38,16 @@
 
 | Platform | Total | Passed | Failed | Skipped | หลักฐาน |
 |----------|-------|--------|--------|---------|---------|
-| **EditMode** | 276 | 274 | 0 | 2 | `TestResults-FullEditMode.xml` — skipped: `CombatRuntimeSafetyTests` (Physics2D EditMode; ครอบคลุมใน PlayMode) |
+| **EditMode** | 282 | 280 | 0 | 2 | skipped: `CombatRuntimeSafetyTests` (Physics2D; ครอบคลุมใน PlayMode) |
 | **PlayMode** | 40 | 40 | 0 | 0 | `TestResults-PlayMode-Full.xml` |
 
-**Combat / HP death PlayMode fixtures (2026-05-18):** `CombatPlayModeTests` (4), `EnemyCombatPlayModeTests` (3), `DeathPenaltyPlayModeTests` (4)
+**Scoped integration EditMode (2026-05-18):** `BootstrapOrphanSystemParentFixTests` (1), `BuildingPlacementSceneRulesTests` (3), `UiEventSystemEnsureTests` (1), `HouseTierSystemTests` (7), `MultiSceneZoneIntegrationTests` (6), `ZoneNavContextTests` (3), `ShopInteriorSystemTests` (6), `SeasonSystemTests` / `WeatherSaveRoundTripTests` / `WeatherSeasonRollResolverTests` (commit แยก)
 
-**City Defense / Raid EditMode fixtures:** `CityDefenseSystemTests` (5), `RaidBossSiegeIntegrationTests` (4), `BossRaidManagerTests` (6)
+**PlayMode (2026-05-18):** `CombatPlayModeTests` (4), `EnemyCombatPlayModeTests` (3), `DeathPenaltyPlayModeTests` (4), `SeasonalPlantingPlayModeTests` (18), `SeasonalFungusPlayModeTests` (8), `WildMushroomPlayModeTests` (3)
 
-**HUD EditMode fixtures:** `GameHUDTests` (3), `PlayerHpHUDTests` (4), `StaminaHUDTests` (4), `RaidAlertUITests` (6)
+**City Defense / Raid EditMode:** `CityDefenseSystemTests` (5), `RaidBossSiegeIntegrationTests` (4), `BossRaidManagerTests` (6)
+
+**HUD EditMode:** `GameHUDTests` (3), `PlayerHpHUDTests` (4), `StaminaHUDTests` (4), `RaidAlertUITests` (6)
 
 **Build Settings (19 scenes):** Main, Dungeon, Barn, ForestZone, CityIndoor, ShopInterior_×14 — ดู `ProjectSettings/EditorBuildSettings.asset`
 
@@ -62,7 +64,7 @@
 | ⏳ | อยู่ใน **Release Readiness** เป็นเกณฑ์ — ในไฟล์ต้นฉบับยังเป็น `[ ]` ไม่ได้บันทึกว่า gate ผ่านแล้ว |
 | 🔒 | **Backlog / DLC / Phase ถัดไป** ตาม Master Plan — ไม่ได้สรุปว่า “เสร็จในโค้ด” |
 
-**ชุดอัตโนมัติ:** EditMode **67** fixture files / **276** cases · PlayMode **6** fixture files / **40** cases — รันตาม `Doc/Dev/Release_Readiness_Checklist.md` §9
+**ชุดอัตโนมัติ:** EditMode **~71** fixture files / **282** cases · PlayMode **6** fixture files / **40** cases — รันตาม `Doc/Dev/Release_Readiness_Checklist.md` §9
 
 ---
 
@@ -104,7 +106,8 @@
 | `TimeSystem` | 🟡 | ปรากฏใน `BossRaidManagerTests`, `BootstrapRuntimeSafetyTests` — **ไม่มี** suite ชื่อ `TimeSystemTests` |
 | `SeasonSystem` / `WeatherSystem` | ✅ | `SeasonSystemTests`, `SeasonEndWarningTests`, `WeatherSeasonRollResolverTests`, `WeatherSaveRoundTripTests`; manual Save & Quit + sleep cycle ผ่าน (2026-05-17) |
 | `WeatherSaveBridge` + `currentWeather` ในเซฟ | ✅ | โหลดไม่ re-roll อากาศ; legacy `-1` re-roll ครั้งเดียว |
-| Multi-scene zones (Forest / CityIndoor / ShopInterior) | ✅ | `ZoneNavContextTests` (3), `ShopInteriorSystemTests` (6), `MultiSceneZoneIntegrationTests` (6); `ZoneTransitionRuntimeGuard`; 16 scenes ใน build — ดู `MultiSceneZoneLayout.md` |
+| **Sleep save ordering** | ✅ | `SleepSaveOrderingGuard` + `SleepMainSaveInvoker` — AdvanceDay → SaveGame ครั้งเดียว; `SleepSaveOrderingTests` (6) |
+| Multi-scene zones (Forest / CityIndoor / ShopInterior) | ✅ | **15** EditMode (`MultiSceneZoneIntegrationTests` 6 + `ZoneNavContextTests` 3 + `ShopInteriorSystemTests` 6); `ZoneSceneTeleport` + `ZoneTransitionRuntimeGuard`; **19** scenes ใน build — [`MultiSceneZoneLayout.md`](MultiSceneZoneLayout.md) |
 | `WildMushroom` / `WinterForest` world save | ✅ | save round-trip tests + manual ForestZone mushroom persist |
 
 ---
@@ -217,16 +220,35 @@
 
 ---
 
+## 12) Scoped integration commits (2026-05-18) — ใน `pr-1` แล้ว
+
+| Commit (สรุป) | ระบบ | Tests หลัก |
+|---------------|------|------------|
+| HP death penalty | `DeathPenaltyHandler`, `DeathPenaltyPanel` | `DeathPenaltyPlayModeTests` (4) |
+| Bootstrap orphan fix | `BootstrapOrphanSystemParentFix` | (1) |
+| Building placement zones | `BuildingPlacementSceneRules`, `CityNavContext` | (3) |
+| UI EventSystem | `UiEventSystemEnsure` | (1) |
+| Season / weather save | `WeatherSaveBridge`, `WeatherSeasonRollResolver`, 3-season `SeasonSystem` | Season/weather EditMode suites |
+| House tier 1–3 | `HouseTierSystem`, layout JSON, Robin expansion UI | `HouseTierSystemTests` (7) |
+| Multi-scene zones | Forest/CityIndoor/ShopInterior×14, nav contexts, teleports | **15** zone EditMode tests |
+| Zone teleport hotfix | `ApplyToPlayer(GameObject, Vector3)` | รวมใน `MultiSceneZoneIntegrationTests` |
+| Sleep save ordering | `SleepSaveOrderingGuard`, `SleepMainSaveInvoker` | `SleepSaveOrderingTests` (6) |
+
+**ยังไม่ commit แยก (working tree):** Wild mushroom / Winter forest patches ใน `SaveSystem` (ถ้ายังค้าง), Kappa buff ฯลฯ — ทำทีละ commit ตามคิว
+
+---
+
 ## สรุปสั้น ๆ สำหรับทีม
 
-- **ความคืบหน้ารวม baseline:** **~60%** (repo + regression) · **~30%** (ship-ready)
-- **อัตโนมัติ:** EditMode **274/276** · PlayMode **40/40** (2026-05-18)
+- **ความคืบหน้ารวม baseline:** **~65%** (repo + regression หลัง scoped commits) · **~30%** (ship-ready)
+- **อัตโนมัติ:** EditMode **280/282** · PlayMode **40/40** (2026-05-18)
 - **HP death:** panel + penalty + warp home — `DeathPenaltyPlayModeTests` (4) + manual dungeon ผ่าน
 - **Combat PlayMode:** overlap + stamina + enemy attack มีเทสแล้ว — EditMode 2 skip ครอบคลุมใน PlayMode
 - **City Defense / Raid:** EditMode siege + ruin + clear/fail/gold ครอบแล้ว — Hero city defense ยังเป็น data/UI เท่านั้น
 - **HUD:** `GameHUD` = legacy (ปิด) · `PlayerHpHUD` + `StaminaHUD` = ใช้งานจริงใน Main
 - **Manual ผ่านแล้ว (season/farm scope):** Save & Quit ฤดู/อากาศ/วัน; sleep ไม่ข้ามฤดูก่อนครบรอบ; ForestZone เห็ดคงอยู่หลังโหลด — ดู [`SeasonFarmCraft_Implementation_Checklist.md`](../Documentation/SeasonFarmCraft_Implementation_Checklist.md)
-- **ยังต้องคนเล่น:** Main↔Dungeon full loop, shop interior ทุก archetype, combat attack path, Release §1–8 / §10–11
+- **Multi-scene:** commit แล้ว — manual smoke Main↔Forest↔City↔Shop แนะนำก่อน release
+- **ยังต้องคนเล่น:** shop interior ทุก archetype (14), Release §1–8 / §10–11
 - **บ้าน + Robin tier:** ผ่านชุดที่บันทึก (manual + tier/deco tests)
 - **แต่งงาน × บ้าน (เดินในบ้าน):** **DLC** — ดู §9 checklist “DLC / backlog”
 
