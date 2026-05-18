@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-18 00:46:52Z" end-time="2026-05-18 00:47:01Z" duration="8.7941217">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-05-18 00:46:52Z" end-time="2026-05-18 00:47:01Z" duration="8.794122" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1316" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-05-18 00:46:52Z" end-time="2026-05-18 00:47:01Z" duration="8.790294" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="6186" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1317" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-05-18 00:46:52Z" end-time="2026-05-18 00:47:01Z" duration="8.789029" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1318" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-05-18 00:46:52Z" end-time="2026-05-18 00:47:01Z" duration="8.787882" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1319" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="253" result="Passed" start-time="2026-05-18 00:46:52Z" end-time="2026-05-18 00:47:01Z" duration="8.786708" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1179" name="RaidAlertUITests" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-05-18 00:46:52Z" end-time="2026-05-18 00:47:01Z" duration="8.784519" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1184" name="SetRaidPresentationActive_False_BeforePhase3" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests.SetRaidPresentationActive_False_BeforePhase3" methodname="SetRaidPresentationActive_False_BeforePhase3" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" seed="374090203" result="Passed" start-time="2026-05-18 00:46:52Z" end-time="2026-05-18 00:46:52Z" duration="0.005631" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1185" name="SetRaidPresentationActive_True_Phase3" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests.SetRaidPresentationActive_True_Phase3" methodname="SetRaidPresentationActive_True_Phase3" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" seed="407615073" result="Passed" start-time="2026-05-18 00:46:52Z" end-time="2026-05-18 00:46:52Z" duration="0.000250" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1183" name="ShowVictory_HidesAfter5s" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests.ShowVictory_HidesAfter5s" methodname="ShowVictory_HidesAfter5s" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" seed="1934759889" result="Passed" start-time="2026-05-18 00:46:52Z" end-time="2026-05-18 00:46:57Z" duration="5.041804" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[RaidAlertUI] Raid cleared
+]]></output>
+              </test-case>
+              <test-case id="1182" name="ShowVictory_ShowsText" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests.ShowVictory_ShowsText" methodname="ShowVictory_ShowsText" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" seed="1913555989" result="Passed" start-time="2026-05-18 00:46:57Z" end-time="2026-05-18 00:46:57Z" duration="0.001872" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[RaidAlertUI] Raid cleared
+]]></output>
+              </test-case>
+              <test-case id="1181" name="ShowWarning_CountsDown" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests.ShowWarning_CountsDown" methodname="ShowWarning_CountsDown" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" seed="1840594113" result="Passed" start-time="2026-05-18 00:46:57Z" end-time="2026-05-18 00:47:01Z" duration="3.727488" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1180" name="ShowWarning_DisplaysCorrectText" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests.ShowWarning_DisplaysCorrectText" methodname="ShowWarning_DisplaysCorrectText" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" seed="1716172248" result="Passed" start-time="2026-05-18 00:47:01Z" end-time="2026-05-18 00:47:01Z" duration="0.001799" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[RaidAlertUI] Boss raid incoming in 3s
+Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

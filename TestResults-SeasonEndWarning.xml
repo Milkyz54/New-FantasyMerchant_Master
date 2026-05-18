@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-17 10:04:49Z" end-time="2026-05-17 10:04:49Z" duration="0.0239623">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="221" result="Passed" start-time="2026-05-17 10:04:49Z" end-time="2026-05-17 10:04:49Z" duration="0.023962" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1277" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="221" result="Passed" start-time="2026-05-17 10:04:49Z" end-time="2026-05-17 10:04:49Z" duration="0.019128" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="75632" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1278" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="221" result="Passed" start-time="2026-05-17 10:04:49Z" end-time="2026-05-17 10:04:49Z" duration="0.017605" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1279" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="221" result="Passed" start-time="2026-05-17 10:04:49Z" end-time="2026-05-17 10:04:49Z" duration="0.016293" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1280" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="221" result="Passed" start-time="2026-05-17 10:04:49Z" end-time="2026-05-17 10:04:49Z" duration="0.014599" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1178" name="SeasonEndWarningTests" fullname="FantasyMerchant.Tests.Editor.SeasonEndWarningTests" classname="FantasyMerchant.Tests.Editor.SeasonEndWarningTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-17 10:04:49Z" end-time="2026-05-17 10:04:49Z" duration="0.012281" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1179" name="SeasonEndWarning_Day37_IsFalse" fullname="FantasyMerchant.Tests.Editor.SeasonEndWarningTests.SeasonEndWarning_Day37_IsFalse" methodname="SeasonEndWarning_Day37_IsFalse" classname="FantasyMerchant.Tests.Editor.SeasonEndWarningTests" runstate="Runnable" seed="1914307423" result="Passed" start-time="2026-05-17 10:04:49Z" end-time="2026-05-17 10:04:49Z" duration="0.004193" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1180" name="SeasonEndWarning_Day38_IsTrue" fullname="FantasyMerchant.Tests.Editor.SeasonEndWarningTests.SeasonEndWarning_Day38_IsTrue" methodname="SeasonEndWarning_Day38_IsTrue" classname="FantasyMerchant.Tests.Editor.SeasonEndWarningTests" runstate="Runnable" seed="115300150" result="Passed" start-time="2026-05-17 10:04:49Z" end-time="2026-05-17 10:04:49Z" duration="0.000176" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1181" name="SeasonEndWarning_Day40_IsTrue" fullname="FantasyMerchant.Tests.Editor.SeasonEndWarningTests.SeasonEndWarning_Day40_IsTrue" methodname="SeasonEndWarning_Day40_IsTrue" classname="FantasyMerchant.Tests.Editor.SeasonEndWarningTests" runstate="Runnable" seed="1876932522" result="Passed" start-time="2026-05-17 10:04:49Z" end-time="2026-05-17 10:04:49Z" duration="0.000077" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1182" name="SeasonEndWarning_Day78_IsTrue" fullname="FantasyMerchant.Tests.Editor.SeasonEndWarningTests.SeasonEndWarning_Day78_IsTrue" methodname="SeasonEndWarning_Day78_IsTrue" classname="FantasyMerchant.Tests.Editor.SeasonEndWarningTests" runstate="Runnable" seed="1488697881" result="Passed" start-time="2026-05-17 10:04:49Z" end-time="2026-05-17 10:04:49Z" duration="0.001912" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

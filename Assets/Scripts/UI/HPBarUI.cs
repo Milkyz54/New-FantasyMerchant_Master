@@ -34,7 +34,15 @@ namespace FantasyMerchant.UI
             // Rogue/root HPBarUI instances cause the red strip at top-left.
             if (!IsUnderCombatOwner(transform))
             {
-                Destroy(gameObject);
+                if (Application.isPlaying)
+                {
+                    Destroy(gameObject);
+                }
+                else
+                {
+                    DestroyImmediate(gameObject);
+                }
+
                 return;
             }
 

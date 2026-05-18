@@ -1,3 +1,4 @@
+using System;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Core;
 using FantasyMerchant.UI;
@@ -441,8 +442,43 @@ namespace FantasyMerchant.City
                 return string.Empty;
             }
 
-            List<string> candidates = new List<string>(unlockedBuildingIds);
-            int index = Random.Range(0, candidates.Count);
+            BuildingDataCatalog.EnsureLoaded();
+            List<string> candidates = new List<string>(unlockedBuildingIds.Count);
+            foreach (string rawId in unlockedBuildingIds)
+            {
+                if (string.IsNullOrWhiteSpace(rawId))
+                {
+                    continue;
+                }
+
+                string id = rawId.Trim();
+                if (!BuildingDataCatalog.TryGetBuilding(id, out BuildingEntryJson def) || def == null)
+                {
+                    continue;
+                }
+
+                string cat = def.category != null ? def.category.Trim() : string.Empty;
+                bool eligible = string.Equals(cat, "Economic", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(cat, "Service", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(cat, "Amusement", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(cat, "Commercial", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(cat, "Shop", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(cat, "Entertainment", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(cat, "Park", StringComparison.OrdinalIgnoreCase);
+                if (!eligible)
+                {
+                    continue;
+                }
+
+                candidates.Add(id);
+            }
+
+            if (candidates.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            int index = UnityEngine.Random.Range(0, candidates.Count);
             string target = candidates[index];
             damagedBuildingIds.Add(target);
 

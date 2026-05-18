@@ -341,6 +341,74 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(invGo);
         }
 
+        [Test]
+        public void ApplyApeSabotage_OnlyTargetsCommercialShopEntertainmentOrParkCategories()
+        {
+            BuildingDataCatalog.EnsureLoaded();
+
+            var cityGo = new GameObject("city");
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T1", 10);
+            city.Initialize(ledger, inventory);
+
+            Assert.IsTrue(city.Unlock("RS001", "HEART_T1"));
+            Assert.IsTrue(city.Unlock("FP001", "HEART_T1"));
+            Assert.IsTrue(city.Unlock("AF001", "HEART_T1"));
+            Assert.IsTrue(city.Unlock("EC001", "HEART_T1"));
+            Assert.IsTrue(city.Unlock("SV001", "HEART_T1"));
+
+            for (int i = 0; i < 80; i++)
+            {
+                string hit = city.ApplyApeSabotage();
+                Assert.IsFalse(string.IsNullOrEmpty(hit), "Expected at least one eligible sabotage target.");
+                Assert.AreNotEqual("RS001", hit);
+                Assert.AreNotEqual("FP001", hit);
+                Assert.AreNotEqual("AF001", hit);
+                Assert.IsTrue(hit == "EC001" || hit == "SV001", $"Unexpected sabotage target: {hit}");
+                city.RepairDamagedBuilding(hit);
+            }
+
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+        }
+
+        [Test]
+        public void ApplyApeSabotage_ReturnsEmptyWhenNoEligibleCommercialBuildings()
+        {
+            BuildingDataCatalog.EnsureLoaded();
+
+            var cityGo = new GameObject("city");
+            var ledgerGo = new GameObject("ledger");
+            var invGo = new GameObject("inventory");
+
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = invGo.AddComponent<InventorySystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            inventory.AddItem("HEART_T1", 2);
+            city.Initialize(ledger, inventory);
+
+            Assert.IsTrue(city.Unlock("RS001", "HEART_T1"));
+            Assert.IsTrue(city.Unlock("FP001", "HEART_T1"));
+
+            Assert.AreEqual(string.Empty, city.ApplyApeSabotage());
+
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(invGo);
+        }
+
         private static void SetField(UnityEngine.Object target, string fieldName, object value)
         {
             FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);

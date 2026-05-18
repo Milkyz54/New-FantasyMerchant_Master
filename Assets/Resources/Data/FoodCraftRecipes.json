@@ -18,6 +18,10 @@
     { "id": "FD-HP02", "outputItemId": "GrilledChicken", "outputQty": 1, "inputs": [{ "itemId": "ChickenMeat", "qty": 1 }, { "itemId": "Salt", "qty": 1 }] },
     { "id": "FD-HP03", "outputItemId": "GrilledPork", "outputQty": 1, "inputs": [{ "itemId": "Pork", "qty": 1 }, { "itemId": "Salt", "qty": 1 }] },
     { "id": "FD-ST01", "outputItemId": "ChickenSalad", "outputQty": 1, "inputs": [{ "itemId": "Cucumber", "qty": 1 }, { "itemId": "RedBean", "qty": 1 }, { "itemId": "Tomato", "qty": 1 }, { "itemId": "Grape", "qty": 1 }, { "itemId": "GrilledChicken", "qty": 1 }, { "itemId": "Lettuce", "qty": 1 }] },
-    { "id": "FD-ST02", "outputItemId": "FishSalad", "outputQty": 1, "inputs": [{ "itemId": "Cucumber", "qty": 1 }, { "itemId": "RedBean", "qty": 1 }, { "itemId": "Tomato", "qty": 1 }, { "itemId": "Grape", "qty": 1 }, { "itemId": "GrilledFish", "qty": 1 }, { "itemId": "Lettuce", "qty": 1 }] }
+    { "id": "FD-ST02", "outputItemId": "FishSalad", "outputQty": 1, "inputs": [{ "itemId": "Cucumber", "qty": 1 }, { "itemId": "RedBean", "qty": 1 }, { "itemId": "Tomato", "qty": 1 }, { "itemId": "Grape", "qty": 1 }, { "itemId": "GrilledFish", "qty": 1 }, { "itemId": "Lettuce", "qty": 1 }] },
+    { "id": "FD-NEW03", "outputItemId": "MushroomSoup", "outputQty": 1, "inputs": [{ "itemId": "SHR002", "qty": 2 }, { "itemId": "Salt", "qty": 1 }] },
+    { "id": "FD-NEW04", "outputItemId": "GoldenMushroomSoup", "outputQty": 1, "inputs": [{ "itemId": "SHR004", "qty": 1 }, { "itemId": "Salt", "qty": 1 }] },
+    { "id": "FD-NEW01", "outputItemId": "WinterMushroomStew", "outputQty": 1, "inputs": [{ "itemId": "WinterMushroom", "qty": 2 }, { "itemId": "Pork", "qty": 1 }] },
+    { "id": "FD-NEW02", "outputItemId": "DeerMeatSoup", "outputQty": 1, "inputs": [{ "itemId": "DeerMeat", "qty": 1 }, { "itemId": "Salt", "qty": 1 }] }
   ]
 }

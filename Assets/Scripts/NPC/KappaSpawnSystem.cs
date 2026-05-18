@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using FantasyMerchant.Core;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Map;
 using FantasyMerchant.Player;
 
 namespace FantasyMerchant.NPC
@@ -89,13 +90,37 @@ namespace FantasyMerchant.NPC
             RefreshPlaceholderNpc();
         }
 
-        private void HandleSceneLoaded(Scene _, LoadSceneMode __)
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode __)
         {
+            if (scene.IsValid() && ShopInteriorRegistry.IsShopInteriorScene(scene.name))
+            {
+                _placeholderNpc = null;
+                return;
+            }
+
             BindSystems();
         }
 
         private void RefreshPlaceholderNpc()
         {
+            Scene active = SceneManager.GetActiveScene();
+            if (active.IsValid() && ShopInteriorRegistry.IsShopInteriorScene(active.name))
+            {
+                _placeholderNpc = null;
+                return;
+            }
+
+            Scene targetScene;
+            if (KappaSpawnSceneGate.EditModeTestsBypassForestWaterSpawnGate)
+            {
+                targetScene = active;
+            }
+            else if (!KappaSpawnSceneGate.TryGetForestZoneLoadedScene(out targetScene))
+            {
+                _placeholderNpc = null;
+                return;
+            }
+
             _placeholderNpc = null;
             List<KappaNpc> matches = new List<KappaNpc>(4);
             KappaNpc[] allNpcs = UnityEngine.Object.FindObjectsByType<KappaNpc>(
@@ -110,10 +135,17 @@ namespace FantasyMerchant.NPC
                     continue;
                 }
 
-                if (string.Equals(npc.gameObject.name, kappaPlaceholderName, StringComparison.Ordinal))
+                if (!string.Equals(npc.gameObject.name, kappaPlaceholderName, StringComparison.Ordinal))
                 {
-                    matches.Add(npc);
+                    continue;
                 }
+
+                if (targetScene.IsValid() && npc.gameObject.scene.handle != targetScene.handle)
+                {
+                    continue;
+                }
+
+                matches.Add(npc);
             }
 
             if (matches.Count > 1)
@@ -138,7 +170,7 @@ namespace FantasyMerchant.NPC
             }
             else
             {
-                CreateRuntimePlaceholderIfNeeded();
+                CreateRuntimePlaceholderIfNeeded(targetScene);
             }
 
             if (_placeholderNpc != null)
@@ -147,8 +179,7 @@ namespace FantasyMerchant.NPC
                 _placeholderNpc.gameObject.SetActive(false);
 
                 // Cache where "near water" should be: placeholder offset relative to the water object.
-                Transform water = FindWaterTransform();
-                if (water != null)
+                if (KappaSpawnSceneGate.TryFindWaterInScene(targetScene, waterObjectName, waterNameContains, out Transform water))
                 {
                     _offsetFromWater = _placeholderNpc.transform.position - water.position;
                 }
@@ -162,28 +193,42 @@ namespace FantasyMerchant.NPC
         /// <summary>
         /// If the scene has no KappaNpcPlaceholder (e.g. removed by mistake), create a minimal one so spawn + cucumber flow still works.
         /// </summary>
-        private void CreateRuntimePlaceholderIfNeeded()
+        private void CreateRuntimePlaceholderIfNeeded(Scene targetScene)
         {
-            GameObject go = new GameObject(kappaPlaceholderName);
-            Scene active = SceneManager.GetActiveScene();
-            if (active.IsValid())
+            if (!KappaSpawnSceneGate.EditModeTestsBypassForestWaterSpawnGate)
             {
-                SceneManager.MoveGameObjectToScene(go, active);
+                if (!targetScene.IsValid()
+                    || !KappaSpawnSceneGate.IsForestScene(targetScene)
+                    || !KappaSpawnSceneGate.TryFindWaterInScene(targetScene, waterObjectName, waterNameContains, out _))
+                {
+                    return;
+                }
             }
 
-            Transform water = FindWaterTransform();
-            if (water != null)
+            GameObject go = new GameObject(kappaPlaceholderName);
+            if (targetScene.IsValid())
+            {
+                SceneManager.MoveGameObjectToScene(go, targetScene);
+            }
+
+            if (KappaSpawnSceneGate.TryFindWaterInScene(targetScene, waterObjectName, waterNameContains, out Transform water))
             {
                 go.transform.position = water.position + new Vector3(1.1f, 0f, 0f);
             }
-            else
+            else if (KappaSpawnSceneGate.EditModeTestsBypassForestWaterSpawnGate)
             {
                 PlayerStats p = PlayerStats.Instance;
                 go.transform.position = p != null ? p.transform.position + new Vector3(1f, 0.5f, 0f) : Vector3.zero;
             }
+            else
+            {
+                UnityEngine.Object.Destroy(go);
+                return;
+            }
 
             EnsurePlaceholderHasCollider2D(go);
             _placeholderNpc = go.AddComponent<KappaNpc>();
+            EnsureKappaPlaceholderSpriteVisible(go);
             go.SetActive(false);
             Debug.LogWarning(
                 "[KappaSpawnSystem] No KappaNpcPlaceholder in scene — created a runtime placeholder. " +
@@ -210,6 +255,30 @@ namespace FantasyMerchant.NPC
             box.size = new Vector2(1.5f, 1.5f);
         }
 
+        private static void EnsureKappaPlaceholderSpriteVisible(GameObject go)
+        {
+            if (go == null)
+            {
+                return;
+            }
+
+            SpriteRenderer sr = go.GetComponent<SpriteRenderer>();
+            if (sr == null)
+            {
+                go.transform.localScale = new Vector3(1.8f, 1.8f, 1f);
+                sr = go.AddComponent<SpriteRenderer>();
+                Texture2D tex = Texture2D.whiteTexture;
+                sr.sprite = Sprite.Create(
+                    tex,
+                    new Rect(0f, 0f, tex.width, tex.height),
+                    new Vector2(0.5f, 0.5f),
+                    64f);
+                sr.sortingOrder = 8;
+            }
+
+            sr.color = KappaPurple;
+        }
+
         private void LoadKappaData()
         {
             if (_dataLoaded)
@@ -220,7 +289,7 @@ namespace FantasyMerchant.NPC
             TextAsset csv = Resources.Load<TextAsset>("Data/KappaData");
             if (csv == null)
             {
-                Debug.LogError("❌ Missing Resources/Data/KappaData.csv");
+                Debug.LogError("[ERROR] Missing Resources/Data/KappaData.csv");
                 return;
             }
 
@@ -247,7 +316,7 @@ namespace FantasyMerchant.NPC
 
                 if (!float.TryParse(cols[0].Trim(), out _kappaSpawnChance))
                 {
-                    Debug.LogError("❌ Failed parsing kappa_spawn_chance from KappaData.csv");
+                    Debug.LogError("[ERROR] Failed parsing kappa_spawn_chance from KappaData.csv");
                     _kappaSpawnChance = 0f;
                     return;
                 }
@@ -283,7 +352,21 @@ namespace FantasyMerchant.NPC
                 }
             }
 
-            if (_weather.CurrentWeather != WeatherType.HeavyRain)
+            if (!KappaSpawnSceneGate.EditModeTestsBypassForestWaterSpawnGate)
+            {
+                Scene activeScene = SceneManager.GetActiveScene();
+                if (!KappaSpawnSceneGate.IsForestScene(activeScene))
+                {
+                    yield break;
+                }
+
+                if (!KappaSpawnSceneGate.TryFindWaterInScene(activeScene, waterObjectName, waterNameContains, out _))
+                {
+                    yield break;
+                }
+            }
+
+            if (!KappaSpawnSceneGate.IsHeavyRainForKappaSpawn(_weather.CurrentWeather))
             {
                 yield break;
             }
@@ -315,7 +398,8 @@ namespace FantasyMerchant.NPC
 
             if (_placeholderNpc == null)
             {
-                Debug.LogError("❌ Kappa placeholder not found in scene.");
+                Debug.LogError(
+                    "[ERROR] Kappa placeholder not found. Open or load ForestZone (with WaterZone); Main alone has no kappa pond.");
                 return;
             }
 
@@ -324,22 +408,31 @@ namespace FantasyMerchant.NPC
                 return; // already spawned and waiting for interaction
             }
 
-            Transform water = FindWaterTransform();
-            if (water != null)
+            if (!KappaSpawnSceneGate.EditModeTestsBypassForestWaterSpawnGate)
             {
-                _placeholderNpc.transform.position = water.position + _offsetFromWater + spawnOffset;
+                if (!KappaSpawnSceneGate.TryGetForestZoneLoadedScene(out Scene forestScene)
+                    || !KappaSpawnSceneGate.TryFindWaterInScene(forestScene, waterObjectName, waterNameContains, out Transform pond))
+                {
+                    Debug.LogWarning("[KappaSpawnSystem] Spawn skipped: WaterZone missing in ForestZone.");
+                    return;
+                }
+
+                _placeholderNpc.transform.position = pond.position + _offsetFromWater + spawnOffset;
             }
             else
             {
-                Vector3 fallback = ResolveWaterPosition();
-                _placeholderNpc.transform.position = fallback + spawnOffset;
+                Transform water = FindWaterTransform();
+                if (water != null)
+                {
+                    _placeholderNpc.transform.position = water.position + _offsetFromWater + spawnOffset;
+                }
+                else
+                {
+                    _placeholderNpc.transform.position = ResolveWaterPosition() + spawnOffset;
+                }
             }
 
-            SpriteRenderer sr = _placeholderNpc.GetComponent<SpriteRenderer>();
-            if (sr != null)
-            {
-                sr.color = KappaPurple;
-            }
+            EnsureKappaPlaceholderSpriteVisible(_placeholderNpc.gameObject);
 
             _placeholderNpc.gameObject.SetActive(true);
         }
@@ -355,18 +448,31 @@ namespace FantasyMerchant.NPC
 
             if (_placeholderNpc == null)
             {
-                Debug.LogError("❌ Kappa placeholder not found in scene.");
+                Debug.LogError(
+                    "[ERROR] Kappa placeholder not found. Open or load ForestZone (with WaterZone); Main alone has no kappa pond.");
                 return;
             }
 
-            Vector3 spawnPosition = new Vector3(-3f, 4f, 0f);
+            Vector3 spawnPosition;
+            if (KappaSpawnSceneGate.EditModeTestsBypassForestWaterSpawnGate)
+            {
+                spawnPosition = new Vector3(-3f, 4f, 0f);
+            }
+            else
+            {
+                if (!KappaSpawnSceneGate.TryGetForestZoneLoadedScene(out Scene sc)
+                    || !KappaSpawnSceneGate.TryFindWaterInScene(sc, waterObjectName, waterNameContains, out Transform waterTr))
+                {
+                    Debug.LogError("[ERROR] ForceSpawnKappa: no WaterZone in ForestZone scene (is Forest loaded?).");
+                    return;
+                }
+
+                spawnPosition = waterTr.position + new Vector3(1.1f, 0f, 0f);
+            }
+
             _placeholderNpc.transform.position = spawnPosition;
 
-            SpriteRenderer sr = _placeholderNpc.GetComponent<SpriteRenderer>();
-            if (sr != null)
-            {
-                sr.color = KappaPurple;
-            }
+            EnsureKappaPlaceholderSpriteVisible(_placeholderNpc.gameObject);
 
             GameObject spawnedKappa = _placeholderNpc.gameObject;
             var col = spawnedKappa.GetComponent<BoxCollider2D>();
@@ -378,42 +484,21 @@ namespace FantasyMerchant.NPC
             col.size = new Vector2(1.5f, 1.5f);
 
             spawnedKappa.SetActive(true);
-            Debug.Log("🥒 Kappa spawned at " + spawnPosition);
+            Debug.Log("Kappa spawned at " + spawnPosition);
         }
 
         private Transform FindWaterTransform()
         {
-            GameObject water = GameObject.Find(waterObjectName);
-            if (water != null)
-            {
-                return water.transform;
-            }
-
-            GameObject[] all = UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
-            for (int i = 0; i < all.Length; i++)
-            {
-                GameObject go = all[i];
-                if (go == null) continue;
-                if (!string.IsNullOrEmpty(go.name) && go.name.IndexOf(waterNameContains, StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    return go.transform;
-                }
-            }
-
-            return null;
+            Scene s = SceneManager.GetActiveScene();
+            return KappaSpawnSceneGate.TryFindWaterInScene(s, waterObjectName, waterNameContains, out Transform t)
+                ? t
+                : null;
         }
 
         private Vector3 ResolveWaterPosition()
         {
             Transform water = FindWaterTransform();
-            if (water != null)
-            {
-                return water.position;
-            }
-
-            // Fallback: spawn at player's position so the system still works.
-            PlayerStats p = PlayerStats.Instance;
-            return p != null ? p.transform.position : Vector3.zero;
+            return water != null ? water.position : Vector3.zero;
         }
 
         private static T ResolveSystem<T>() where T : Component

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Player;
 using FantasyMerchant.City;
@@ -10,6 +11,9 @@ namespace FantasyMerchant.Combat.BossRaid
 {
     public class RaidBossEnemy : MonoBehaviour, IHittable
     {
+        private static readonly Dictionary<string, Sprite> BossPlaceholderSpriteCache =
+            new Dictionary<string, Sprite>(StringComparer.Ordinal);
+
         [SerializeField] private float maxHp = 200f;
         [SerializeField] private float moveSpeed = 1.75f;
         [SerializeField] private float cityReachDistance = 1.75f;
@@ -53,6 +57,7 @@ namespace FantasyMerchant.Combat.BossRaid
 
             if (spriteRenderer != null)
             {
+                EnsureBossPlaceholderSpriteIfMissing();
                 originalColor = spriteRenderer.color;
             }
 
@@ -84,6 +89,37 @@ namespace FantasyMerchant.Combat.BossRaid
             if (cityReachDistance < 1f)
             {
                 cityReachDistance = 1.75f;
+            }
+        }
+
+        private void EnsureBossPlaceholderSpriteIfMissing()
+        {
+            if (spriteRenderer == null || spriteRenderer.sprite != null)
+            {
+                return;
+            }
+
+            Color body = new Color(0.72f, 0.08f, 0.22f, 1f);
+            string key = ColorUtility.ToHtmlStringRGBA(body);
+            if (!BossPlaceholderSpriteCache.TryGetValue(key, out Sprite sprite) || sprite == null)
+            {
+                Texture2D texture = new Texture2D(1, 1, TextureFormat.RGBA32, false)
+                {
+                    name = $"RaidBoss1x1_{key}",
+                    filterMode = FilterMode.Point,
+                    wrapMode = TextureWrapMode.Clamp
+                };
+                texture.SetPixel(0, 0, body);
+                texture.Apply(false, false);
+                sprite = Sprite.Create(texture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
+                sprite.name = $"RaidBossPlaceholder_{key}";
+                BossPlaceholderSpriteCache[key] = sprite;
+            }
+
+            spriteRenderer.sprite = sprite;
+            if (spriteRenderer.sortingOrder < 8)
+            {
+                spriteRenderer.sortingOrder = 8;
             }
         }
 
@@ -245,14 +281,13 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             attackTimer = Mathf.Max(0.1f, attackCooldown);
-            if (PlayerStats.Instance != null)
+            if (PlayerStats.Instance == null)
             {
-                PlayerStats.Instance.TakeDamage(Mathf.Max(1, attackDamage));
+                return;
             }
-            if (PlayerStats.Instance != null)
-            {
-                Debug.Log("BOSS attacks! Player HP: " + PlayerStats.Instance.CurrentHp);
-            }
+
+            PlayerStats.Instance.TakeDamage(Mathf.Max(1, attackDamage));
+            Debug.Log("BOSS attacks! Player HP: " + PlayerStats.Instance.CurrentHp);
         }
 
         private void HandleBossDrops()

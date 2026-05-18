@@ -25,7 +25,8 @@ namespace FantasyMerchant.Tests.Editor
             inventory.Initialize();
             inventory.AddItem("HEART_T1", 1);
             city.Initialize(ledger, inventory);
-            Assert.IsTrue(city.Unlock("AMUSEMENT_PARK", "HEART_T1"));
+            BuildingDataCatalog.EnsureLoaded();
+            Assert.IsTrue(city.Unlock("AM001", "HEART_T1"));
             delinquency.Initialize(city);
             delinquency.RegisterLoan();
 

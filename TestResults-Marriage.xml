@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="10" result="Passed" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.0333366">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="119" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.033337" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1148" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="119" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.029341" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="14112" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1149" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="119" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.028449" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1150" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="119" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.027649" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1151" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="119" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.026836" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1101" name="MarriageSystemTests" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.025246" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1108" name="CanProposeTo_False_AlreadyMarried_ToSomeoneElse" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.CanProposeTo_False_AlreadyMarried_ToSomeoneElse" methodname="CanProposeTo_False_AlreadyMarried_ToSomeoneElse" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="343629995" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.014316" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Marriage] Proposal accepted by 'puri'.
+]]></output>
+              </test-case>
+              <test-case id="1104" name="CanProposeTo_False_WhenNoWeddingRing" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.CanProposeTo_False_WhenNoWeddingRing" methodname="CanProposeTo_False_WhenNoWeddingRing" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="1784353446" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.000259" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1102" name="CanProposeTo_False_WhenNpcNotDateable" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.CanProposeTo_False_WhenNpcNotDateable" methodname="CanProposeTo_False_WhenNpcNotDateable" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="1987853460" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.000163" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1103" name="CanProposeTo_False_WhenPinkHeartsBelowTen" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.CanProposeTo_False_WhenPinkHeartsBelowTen" methodname="CanProposeTo_False_WhenPinkHeartsBelowTen" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="773800000" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.000131" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1105" name="CanProposeTo_True_WhenAllGatesMet" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.CanProposeTo_True_WhenAllGatesMet" methodname="CanProposeTo_True_WhenAllGatesMet" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="1461464523" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.000136" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1109" name="GetMarriedNpcId_ResolvesFromRelationship_WhenCacheEmpty" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.GetMarriedNpcId_ResolvesFromRelationship_WhenCacheEmpty" methodname="GetMarriedNpcId_ResolvesFromRelationship_WhenCacheEmpty" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="1683556606" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.001281" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1110" name="TryGrantDailyGiftFromSpouse_AddsPoolItem_AndInvokesEvent" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.TryGrantDailyGiftFromSpouse_AddsPoolItem_AndInvokesEvent" methodname="TryGrantDailyGiftFromSpouse_AddsPoolItem_AndInvokesEvent" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="1571825517" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.002108" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Marriage] Spouse 'puri' gave a daily gift: ChiliPepper x1.
+]]></output>
+              </test-case>
+              <test-case id="1111" name="TryGrantDailyGiftFromSpouse_False_WhenNotMarried" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.TryGrantDailyGiftFromSpouse_False_WhenNotMarried" methodname="TryGrantDailyGiftFromSpouse_False_WhenNotMarried" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="952362880" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.000148" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1106" name="TryPropose_ConsumesRing_SetsSpouse_AndFiresOnProposalAccepted" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.TryPropose_ConsumesRing_SetsSpouse_AndFiresOnProposalAccepted" methodname="TryPropose_ConsumesRing_SetsSpouse_AndFiresOnProposalAccepted" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="508343112" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.000461" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Marriage] Proposal accepted by 'puri'.
+]]></output>
+              </test-case>
+              <test-case id="1107" name="TryPropose_WhenInvalid_DoesNotConsumeRing" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.TryPropose_WhenInvalid_DoesNotConsumeRing" methodname="TryPropose_WhenInvalid_DoesNotConsumeRing" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="2045815812" result="Passed" start-time="2026-05-14 07:03:44Z" end-time="2026-05-14 07:03:44Z" duration="0.000154" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

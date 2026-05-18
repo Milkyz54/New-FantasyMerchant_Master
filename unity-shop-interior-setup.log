@@ -1,0 +1,28 @@
+Unity Editor version:    6000.3.12f1 (fca03ac9b0d5)
+Branch:                  6000.3/staging
+Build type:              Release
+Batch mode:              YES
+macOS version:           Version 26.3.1 (a) (Build 25D771280a)
+Darwin version:          25.3.0
+Architecture:            arm64
+Running under Rosetta:   NO
+Available memory:        16384 MB
+Date:                    2026-05-15T15:19:15Z
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-lelux" at "2026-05-15T15:19:15.045453Z"
+Launching external process: /Applications/Unity/Hub/Editor/6000.3.12f1/Unity.app/Contents/Resources/PackageManager/Server/UnityPackageManager
+
+COMMAND LINE ARGUMENTS:
+/Applications/Unity/Hub/Editor/6000.3.12f1/Unity.app/Contents/MacOS/Unity
+-batchmode
+-nographics
+-quit
+-projectPath
+/Users/lelux/New-FantasyMerchant_Master
+-executeMethod
+FantasyMerchant.Tools.Editor.ShopInteriorSetupTool.CreateAllShopInteriorScenes
+-logFile
+/Users/lelux/New-FantasyMerchant_Master/unity-shop-interior-setup.log
+Successfully changed project path to: /Users/lelux/New-FantasyMerchant_Master
+/Users/lelux/New-FantasyMerchant_Master
+[Package Manager] Server process was shutdown

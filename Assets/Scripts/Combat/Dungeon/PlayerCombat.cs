@@ -84,7 +84,9 @@ namespace FantasyMerchant.Combat.Dungeon
             // Fallback: if physics overlap did not detect targets, scan nearby enemies directly.
             if (!hitMonster)
             {
-                SimpleEnemy[] enemies = UnityEngine.Object.FindObjectsByType<SimpleEnemy>(FindObjectsSortMode.None);
+                SimpleEnemy[] enemies = UnityEngine.Object.FindObjectsByType<SimpleEnemy>(
+                    FindObjectsInactive.Include,
+                    FindObjectsSortMode.None);
                 for (int i = 0; i < enemies.Length; i++)
                 {
                     SimpleEnemy enemy = enemies[i];
@@ -104,7 +106,9 @@ namespace FantasyMerchant.Combat.Dungeon
 
             if (!hitMonster)
             {
-                RaidBossEnemy[] raidBosses = UnityEngine.Object.FindObjectsByType<RaidBossEnemy>(FindObjectsSortMode.None);
+                RaidBossEnemy[] raidBosses = UnityEngine.Object.FindObjectsByType<RaidBossEnemy>(
+                    FindObjectsInactive.Include,
+                    FindObjectsSortMode.None);
                 for (int i = 0; i < raidBosses.Length; i++)
                 {
                     RaidBossEnemy boss = raidBosses[i];

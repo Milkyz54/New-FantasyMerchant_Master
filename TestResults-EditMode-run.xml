@@ -1,0 +1,1080 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="138" result="Skipped:Ignored" total="138" passed="136" failed="0" inconclusive="0" skipped="2" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:32Z" duration="1.6672071">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="138" result="Skipped" label="Ignored" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:32Z" duration="1.667207" total="138" passed="136" failed="0" inconclusive="0" skipped="2" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <reason>
+      <message><![CDATA[One or more child tests were ignored]]></message>
+    </reason>
+    <test-suite type="Assembly" id="1173" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="138" result="Skipped" label="Ignored" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:32Z" duration="1.663849" total="138" passed="136" failed="0" inconclusive="0" skipped="2" asserts="0">
+      <properties>
+        <property name="_PID" value="36690" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <reason>
+        <message><![CDATA[One or more child tests were ignored]]></message>
+      </reason>
+      <test-suite type="TestSuite" id="1174" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="138" result="Skipped" label="Ignored" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:32Z" duration="1.663193" total="138" passed="136" failed="0" inconclusive="0" skipped="2" asserts="0">
+        <properties />
+        <reason>
+          <message><![CDATA[One or more child tests were ignored]]></message>
+        </reason>
+        <test-suite type="TestSuite" id="1175" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="138" result="Skipped" label="Ignored" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:32Z" duration="1.662627" total="138" passed="136" failed="0" inconclusive="0" skipped="2" asserts="0">
+          <properties />
+          <reason>
+            <message><![CDATA[One or more child tests were ignored]]></message>
+          </reason>
+          <test-suite type="TestSuite" id="1176" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="138" result="Skipped" label="Ignored" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:32Z" duration="1.661919" total="138" passed="136" failed="0" inconclusive="0" skipped="2" asserts="0">
+            <properties />
+            <reason>
+              <message><![CDATA[One or more child tests were ignored]]></message>
+            </reason>
+            <test-suite type="TestFixture" id="1002" name="BootstrapRuntimeSafetyTests" fullname="FantasyMerchant.Tests.Editor.BootstrapRuntimeSafetyTests" classname="FantasyMerchant.Tests.Editor.BootstrapRuntimeSafetyTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.036781" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1003" name="Awake_WithMissingReferences_AutoCreatesCoreSystems" fullname="FantasyMerchant.Tests.Editor.BootstrapRuntimeSafetyTests.Awake_WithMissingReferences_AutoCreatesCoreSystems" methodname="Awake_WithMissingReferences_AutoCreatesCoreSystems" classname="FantasyMerchant.Tests.Editor.BootstrapRuntimeSafetyTests" runstate="Runnable" seed="1644998094" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.030709" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1004" name="ResolvePlayerStatsFromScene_ReturnsAnyScenePlayerStats" fullname="FantasyMerchant.Tests.Editor.BootstrapRuntimeSafetyTests.ResolvePlayerStatsFromScene_ReturnsAnyScenePlayerStats" methodname="ResolvePlayerStatsFromScene_ReturnsAnyScenePlayerStats" classname="FantasyMerchant.Tests.Editor.BootstrapRuntimeSafetyTests" runstate="Runnable" seed="671199659" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000536" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1005" name="BootstrapStructureTests" fullname="FantasyMerchant.Tests.Editor.BootstrapStructureTests" classname="FantasyMerchant.Tests.Editor.BootstrapStructureTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.002881" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1009" name="BossRaidManager_IsReadyAfterInitialize" fullname="FantasyMerchant.Tests.Editor.BootstrapStructureTests.BossRaidManager_IsReadyAfterInitialize" methodname="BossRaidManager_IsReadyAfterInitialize" classname="FantasyMerchant.Tests.Editor.BootstrapStructureTests" runstate="Runnable" seed="2129593215" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000252" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="LedgerSystem_TracksIncomeAndExpense" fullname="FantasyMerchant.Tests.Editor.BootstrapStructureTests.LedgerSystem_TracksIncomeAndExpense" methodname="LedgerSystem_TracksIncomeAndExpense" classname="FantasyMerchant.Tests.Editor.BootstrapStructureTests" runstate="Runnable" seed="693411815" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001458" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1008" name="MapZoneManager_ExitingCurrentZone_ReturnsToPath" fullname="FantasyMerchant.Tests.Editor.BootstrapStructureTests.MapZoneManager_ExitingCurrentZone_ReturnsToPath" methodname="MapZoneManager_ExitingCurrentZone_ReturnsToPath" classname="FantasyMerchant.Tests.Editor.BootstrapStructureTests" runstate="Runnable" seed="347477954" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000498" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1007" name="MapZoneManager_RaisesEnterZoneEvent" fullname="FantasyMerchant.Tests.Editor.BootstrapStructureTests.MapZoneManager_RaisesEnterZoneEvent" methodname="MapZoneManager_RaisesEnterZoneEvent" classname="FantasyMerchant.Tests.Editor.BootstrapStructureTests" runstate="Runnable" seed="705225692" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000151" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1010" name="BossHeartSystemTests" fullname="FantasyMerchant.Tests.Editor.BossHeartSystemTests" classname="FantasyMerchant.Tests.Editor.BossHeartSystemTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001869" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1012" name="BossHeartManager_GrantsHeart_WhenRollSucceeds" fullname="FantasyMerchant.Tests.Editor.BossHeartSystemTests.BossHeartManager_GrantsHeart_WhenRollSucceeds" methodname="BossHeartManager_GrantsHeart_WhenRollSucceeds" classname="FantasyMerchant.Tests.Editor.BossHeartSystemTests" runstate="Runnable" seed="579455725" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001043" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1013" name="BossHeartManager_GuaranteesFirstDrop_EvenAtZeroRate" fullname="FantasyMerchant.Tests.Editor.BossHeartSystemTests.BossHeartManager_GuaranteesFirstDrop_EvenAtZeroRate" methodname="BossHeartManager_GuaranteesFirstDrop_EvenAtZeroRate" classname="FantasyMerchant.Tests.Editor.BossHeartSystemTests" runstate="Runnable" seed="2083701970" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000226" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1011" name="TableLoader_ReadsBossHeartRows" fullname="FantasyMerchant.Tests.Editor.BossHeartSystemTests.TableLoader_ReadsBossHeartRows" methodname="TableLoader_ReadsBossHeartRows" classname="FantasyMerchant.Tests.Editor.BossHeartSystemTests" runstate="Runnable" seed="1777674331" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000279" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1014" name="BossRaidManagerTests" fullname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" classname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001594" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1016" name="HourMatchingCsv_TransitionsToWarning" fullname="FantasyMerchant.Tests.Editor.BossRaidManagerTests.HourMatchingCsv_TransitionsToWarning" methodname="HourMatchingCsv_TransitionsToWarning" classname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" runstate="Runnable" seed="1578391987" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000853" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1015" name="Initialize_LoadsWavesFromCsv" fullname="FantasyMerchant.Tests.Editor.BossRaidManagerTests.Initialize_LoadsWavesFromCsv" methodname="Initialize_LoadsWavesFromCsv" classname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" runstate="Runnable" seed="1574210384" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000218" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1017" name="SoftIntroWarning_StartsWarningState" fullname="FantasyMerchant.Tests.Editor.BossRaidManagerTests.SoftIntroWarning_StartsWarningState" methodname="SoftIntroWarning_StartsWarningState" classname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" runstate="Runnable" seed="756201335" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000218" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1018" name="BossRaidTimerTests" fullname="FantasyMerchant.Tests.Editor.BossRaidTimerTests" classname="FantasyMerchant.Tests.Editor.BossRaidTimerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001012" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1019" name="RaidActiveCountdown_StartsAt1200Seconds_WhenRaidBecomesActive" fullname="FantasyMerchant.Tests.Editor.BossRaidTimerTests.RaidActiveCountdown_StartsAt1200Seconds_WhenRaidBecomesActive" methodname="RaidActiveCountdown_StartsAt1200Seconds_WhenRaidBecomesActive" classname="FantasyMerchant.Tests.Editor.BossRaidTimerTests" runstate="Runnable" seed="1802043556" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000316" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1020" name="RaidCountdown_ReachesZero_AbortsRaid_ToIdle" fullname="FantasyMerchant.Tests.Editor.BossRaidTimerTests.RaidCountdown_ReachesZero_AbortsRaid_ToIdle" methodname="RaidCountdown_ReachesZero_AbortsRaid_ToIdle" classname="FantasyMerchant.Tests.Editor.BossRaidTimerTests" runstate="Runnable" seed="1435316355" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000179" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1021" name="RaidTimeRemaining_SerializesInGameSaveFile" fullname="FantasyMerchant.Tests.Editor.BossRaidTimerTests.RaidTimeRemaining_SerializesInGameSaveFile" methodname="RaidTimeRemaining_SerializesInGameSaveFile" classname="FantasyMerchant.Tests.Editor.BossRaidTimerTests" runstate="Runnable" seed="176211555" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000245" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1022" name="CityBuildingSystemTests" fullname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" classname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.008703" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1032" name="ApplyApeSabotage_OnlyTargetsCommercialShopEntertainmentOrParkCategories" fullname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests.ApplyApeSabotage_OnlyTargetsCommercialShopEntertainmentOrParkCategories" methodname="ApplyApeSabotage_OnlyTargetsCommercialShopEntertainmentOrParkCategories" classname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" runstate="Runnable" seed="950560493" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.002602" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1033" name="ApplyApeSabotage_ReturnsEmptyWhenNoEligibleCommercialBuildings" fullname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests.ApplyApeSabotage_ReturnsEmptyWhenNoEligibleCommercialBuildings" methodname="ApplyApeSabotage_ReturnsEmptyWhenNoEligibleCommercialBuildings" classname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" runstate="Runnable" seed="1082420205" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000333" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1025" name="BuildingBuffsCsv_WatchTower_ImprovesDefenseMultiplier" fullname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests.BuildingBuffsCsv_WatchTower_ImprovesDefenseMultiplier" methodname="BuildingBuffsCsv_WatchTower_ImprovesDefenseMultiplier" classname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" runstate="Runnable" seed="1511463530" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.002245" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1030" name="TryGetNextUpgradeCost_ReturnsConfiguredRequirement" fullname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests.TryGetNextUpgradeCost_ReturnsConfiguredRequirement" methodname="TryGetNextUpgradeCost_ReturnsConfiguredRequirement" classname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" runstate="Runnable" seed="225892859" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000503" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1031" name="TryGetRepairCost_ReturnsConfiguredRequirement_ForDamagedBuilding" fullname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests.TryGetRepairCost_ReturnsConfiguredRequirement_ForDamagedBuilding" methodname="TryGetRepairCost_ReturnsConfiguredRequirement_ForDamagedBuilding" classname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" runstate="Runnable" seed="846608138" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000388" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1029" name="TryRepairDamagedBuilding_ConsumesConfiguredCosts_AndClearsDamage" fullname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests.TryRepairDamagedBuilding_ConsumesConfiguredCosts_AndClearsDamage" methodname="TryRepairDamagedBuilding_ConsumesConfiguredCosts_AndClearsDamage" classname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" runstate="Runnable" seed="1380710133" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000351" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1024" name="Unlock_AmusementPark_ImprovesPassiveIncomeMultiplier" fullname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests.Unlock_AmusementPark_ImprovesPassiveIncomeMultiplier" methodname="Unlock_AmusementPark_ImprovesPassiveIncomeMultiplier" classname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" runstate="Runnable" seed="1123873512" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000239" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1023" name="Unlock_ConsumesRequiredHeartFromInventory" fullname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests.Unlock_ConsumesRequiredHeartFromInventory" methodname="Unlock_ConsumesRequiredHeartFromInventory" classname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" runstate="Runnable" seed="1950498623" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000198" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1026" name="UpgradeBuildingTier_ConsumesHeart_AndIncreasesTier" fullname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests.UpgradeBuildingTier_ConsumesHeart_AndIncreasesTier" methodname="UpgradeBuildingTier_ConsumesHeart_AndIncreasesTier" classname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" runstate="Runnable" seed="1899300762" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000365" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1027" name="UpgradeBuildingTier_FailsAtMaxTier_WithoutConsumingHeart" fullname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests.UpgradeBuildingTier_FailsAtMaxTier_WithoutConsumingHeart" methodname="UpgradeBuildingTier_FailsAtMaxTier_WithoutConsumingHeart" classname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" runstate="Runnable" seed="2012892566" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000237" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1028" name="UpgradeBuildingTier_FailsWhenRequiredHeartMissing" fullname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests.UpgradeBuildingTier_FailsWhenRequiredHeartMissing" methodname="UpgradeBuildingTier_FailsWhenRequiredHeartMissing" classname="FantasyMerchant.Tests.Editor.CityBuildingSystemTests" runstate="Runnable" seed="1981952951" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000229" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1034" name="CityFinanceSystemTests" fullname="FantasyMerchant.Tests.Editor.CityFinanceSystemTests" classname="FantasyMerchant.Tests.Editor.CityFinanceSystemTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.004241" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1038" name="DelinquentMoreThanFiveDays_TriggersApeSabotage" fullname="FantasyMerchant.Tests.Editor.CityFinanceSystemTests.DelinquentMoreThanFiveDays_TriggersApeSabotage" methodname="DelinquentMoreThanFiveDays_TriggersApeSabotage" classname="FantasyMerchant.Tests.Editor.CityFinanceSystemTests" runstate="Runnable" seed="1219093387" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000793" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1035" name="TickDailyFinance_UnpaidMaintenance_IncreasesDelinquency" fullname="FantasyMerchant.Tests.Editor.CityFinanceSystemTests.TickDailyFinance_UnpaidMaintenance_IncreasesDelinquency" methodname="TickDailyFinance_UnpaidMaintenance_IncreasesDelinquency" classname="FantasyMerchant.Tests.Editor.CityFinanceSystemTests" runstate="Runnable" seed="212198499" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000346" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1039" name="TryRepayOutstandingDebt_ReducesDebt_AndCanCloseLoan" fullname="FantasyMerchant.Tests.Editor.CityFinanceSystemTests.TryRepayOutstandingDebt_ReducesDebt_AndCanCloseLoan" methodname="TryRepayOutstandingDebt_ReducesDebt_AndCanCloseLoan" classname="FantasyMerchant.Tests.Editor.CityFinanceSystemTests" runstate="Runnable" seed="1524114895" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001312" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LoanShark] Loan approved. planId=PAYOFF_LOAN principal=100 delinquency.HasActiveLoan=True overdueDays=0
+]]></output>
+              </test-case>
+              <test-case id="1036" name="TryTakeLoan_DisbursesGold_AndCreatesOutstandingDebt" fullname="FantasyMerchant.Tests.Editor.CityFinanceSystemTests.TryTakeLoan_DisbursesGold_AndCreatesOutstandingDebt" methodname="TryTakeLoan_DisbursesGold_AndCreatesOutstandingDebt" classname="FantasyMerchant.Tests.Editor.CityFinanceSystemTests" runstate="Runnable" seed="1410019539" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000562" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LoanShark] Loan approved. planId=TEST_LOAN principal=300 delinquency.HasActiveLoan=True overdueDays=0
+]]></output>
+              </test-case>
+              <test-case id="1037" name="TryTakeLoanFromApeNpc_UsesSameLoanFlow" fullname="FantasyMerchant.Tests.Editor.CityFinanceSystemTests.TryTakeLoanFromApeNpc_UsesSameLoanFlow" methodname="TryTakeLoanFromApeNpc_UsesSameLoanFlow" classname="FantasyMerchant.Tests.Editor.CityFinanceSystemTests" runstate="Runnable" seed="200327474" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000492" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LoanShark] Loan approved. planId=APE_LOAN principal=150 delinquency.HasActiveLoan=True overdueDays=0
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1040" name="CityScoreManagerDirtyFlagTests" fullname="FantasyMerchant.Tests.Editor.CityScoreManagerDirtyFlagTests" classname="FantasyMerchant.Tests.Editor.CityScoreManagerDirtyFlagTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001639" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1043" name="DirtyFlushMatchesDirectRecomputeCacheSnapshot" fullname="FantasyMerchant.Tests.Editor.CityScoreManagerDirtyFlagTests.DirtyFlushMatchesDirectRecomputeCacheSnapshot" methodname="DirtyFlushMatchesDirectRecomputeCacheSnapshot" classname="FantasyMerchant.Tests.Editor.CityScoreManagerDirtyFlagTests" runstate="Runnable" seed="1350605217" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000906" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1042" name="DirtySet_RecomputesOnceThenStaysColdAcrossLateUpdates" fullname="FantasyMerchant.Tests.Editor.CityScoreManagerDirtyFlagTests.DirtySet_RecomputesOnceThenStaysColdAcrossLateUpdates" methodname="DirtySet_RecomputesOnceThenStaysColdAcrossLateUpdates" classname="FantasyMerchant.Tests.Editor.CityScoreManagerDirtyFlagTests" runstate="Runnable" seed="1366265458" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000146" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1041" name="NoBuildingSystem_ThreeLateUpdates_DoesNotRerunRecomputeCache" fullname="FantasyMerchant.Tests.Editor.CityScoreManagerDirtyFlagTests.NoBuildingSystem_ThreeLateUpdates_DoesNotRerunRecomputeCache" methodname="NoBuildingSystem_ThreeLateUpdates_DoesNotRerunRecomputeCache" classname="FantasyMerchant.Tests.Editor.CityScoreManagerDirtyFlagTests" runstate="Runnable" seed="1023013780" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000239" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1044" name="CombatRuntimeSafetyTests" fullname="FantasyMerchant.Tests.Editor.CombatRuntimeSafetyTests" classname="FantasyMerchant.Tests.Editor.CombatRuntimeSafetyTests" runstate="Runnable" testcasecount="3" result="Skipped" label="Ignored" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.002863" total="3" passed="1" failed="0" inconclusive="0" skipped="2" asserts="0">
+              <properties />
+              <reason>
+                <message><![CDATA[One or more child tests were ignored]]></message>
+              </reason>
+              <test-case id="1047" name="PlayerCombat_TryAttack_WithoutPlayerStats_DoesNotThrow_AndCanStillDamageEnemy" fullname="FantasyMerchant.Tests.Editor.CombatRuntimeSafetyTests.PlayerCombat_TryAttack_WithoutPlayerStats_DoesNotThrow_AndCanStillDamageEnemy" methodname="PlayerCombat_TryAttack_WithoutPlayerStats_DoesNotThrow_AndCanStillDamageEnemy" classname="FantasyMerchant.Tests.Editor.CombatRuntimeSafetyTests" runstate="Ignored" seed="368801006" result="Skipped" label="Ignored" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000062" asserts="0">
+                <properties>
+                  <property name="_SKIPREASON" value="Physics2D.OverlapCircle does not function in EditMode. Verify manually in PlayMode or move to PlayMode test suite." />
+                </properties>
+                <reason>
+                  <message><![CDATA[Physics2D.OverlapCircle does not function in EditMode. Verify manually in PlayMode or move to PlayMode test suite.]]></message>
+                </reason>
+              </test-case>
+              <test-case id="1046" name="PlayerCombat_TryAttack_WithStamina_ReducesEnemyHpAndSpendsStamina" fullname="FantasyMerchant.Tests.Editor.CombatRuntimeSafetyTests.PlayerCombat_TryAttack_WithStamina_ReducesEnemyHpAndSpendsStamina" methodname="PlayerCombat_TryAttack_WithStamina_ReducesEnemyHpAndSpendsStamina" classname="FantasyMerchant.Tests.Editor.CombatRuntimeSafetyTests" runstate="Ignored" seed="1407912978" result="Skipped" label="Ignored" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000001" asserts="0">
+                <properties>
+                  <property name="_SKIPREASON" value="Physics2D.OverlapCircle does not function in EditMode. Verify manually in PlayMode or move to PlayMode test suite." />
+                </properties>
+                <reason>
+                  <message><![CDATA[Physics2D.OverlapCircle does not function in EditMode. Verify manually in PlayMode or move to PlayMode test suite.]]></message>
+                </reason>
+              </test-case>
+              <test-case id="1045" name="PlayerCombat_TryAttack_WithZeroStamina_DoesNotSpendOrHit" fullname="FantasyMerchant.Tests.Editor.CombatRuntimeSafetyTests.PlayerCombat_TryAttack_WithZeroStamina_DoesNotSpendOrHit" methodname="PlayerCombat_TryAttack_WithZeroStamina_DoesNotSpendOrHit" classname="FantasyMerchant.Tests.Editor.CombatRuntimeSafetyTests" runstate="Runnable" seed="1624214779" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.002490" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1048" name="CombatSystemTests" fullname="FantasyMerchant.Tests.Editor.CombatSystemTests" classname="FantasyMerchant.Tests.Editor.CombatSystemTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000746" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1049" name="CombatResolver_ReducesDamageByDefense_AndFloorsAtOne" fullname="FantasyMerchant.Tests.Editor.CombatSystemTests.CombatResolver_ReducesDamageByDefense_AndFloorsAtOne" methodname="CombatResolver_ReducesDamageByDefense_AndFloorsAtOne" classname="FantasyMerchant.Tests.Editor.CombatSystemTests" runstate="Runnable" seed="336242369" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000069" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1050" name="SimpleEnemy_TakeHit_ReducesHp_AndClampsAtZero" fullname="FantasyMerchant.Tests.Editor.CombatSystemTests.SimpleEnemy_TakeHit_ReducesHp_AndClampsAtZero" methodname="SimpleEnemy_TakeHit_ReducesHp_AndClampsAtZero" classname="FantasyMerchant.Tests.Editor.CombatSystemTests" runstate="Runnable" seed="1873697639" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000395" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1051" name="DelinquencySystemTests" fullname="FantasyMerchant.Tests.Editor.DelinquencySystemTests" classname="FantasyMerchant.Tests.Editor.DelinquencySystemTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000442" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1052" name="SevereDelinquency_TriggersSabotage" fullname="FantasyMerchant.Tests.Editor.DelinquencySystemTests.SevereDelinquency_TriggersSabotage" methodname="SevereDelinquency_TriggersSabotage" classname="FantasyMerchant.Tests.Editor.DelinquencySystemTests" runstate="Runnable" seed="1815838207" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000257" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1053" name="DialogueSystemTests" fullname="FantasyMerchant.Tests.Editor.DialogueSystemTests" classname="FantasyMerchant.Tests.Editor.DialogueSystemTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.010390" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1056" name="DialogueCatalog_GetLine_ReturnsLineFromRequestedStage" fullname="FantasyMerchant.Tests.Editor.DialogueSystemTests.DialogueCatalog_GetLine_ReturnsLineFromRequestedStage" methodname="DialogueCatalog_GetLine_ReturnsLineFromRequestedStage" classname="FantasyMerchant.Tests.Editor.DialogueSystemTests" runstate="Runnable" seed="1937720607" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001466" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[DialogueCatalog] Loaded 10 NPC dialogue entries.
+]]></output>
+              </test-case>
+              <test-case id="1057" name="DialogueCatalog_GetLineWithRng_DoesNotRepeatConsecutively" fullname="FantasyMerchant.Tests.Editor.DialogueSystemTests.DialogueCatalog_GetLineWithRng_DoesNotRepeatConsecutively" methodname="DialogueCatalog_GetLineWithRng_DoesNotRepeatConsecutively" classname="FantasyMerchant.Tests.Editor.DialogueSystemTests" runstate="Runnable" seed="1502229935" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000640" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[DialogueCatalog] Loaded 10 NPC dialogue entries.
+]]></output>
+              </test-case>
+              <test-case id="1054" name="DialogueCatalog_LoadsAllTenNpcs_FromResources" fullname="FantasyMerchant.Tests.Editor.DialogueSystemTests.DialogueCatalog_LoadsAllTenNpcs_FromResources" methodname="DialogueCatalog_LoadsAllTenNpcs_FromResources" classname="FantasyMerchant.Tests.Editor.DialogueSystemTests" runstate="Runnable" seed="410578436" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000515" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[DialogueCatalog] Loaded 10 NPC dialogue entries.
+]]></output>
+              </test-case>
+              <test-case id="1055" name="DialogueCatalog_StageFromHearts_MapsToDesignDocBuckets" fullname="FantasyMerchant.Tests.Editor.DialogueSystemTests.DialogueCatalog_StageFromHearts_MapsToDesignDocBuckets" methodname="DialogueCatalog_StageFromHearts_MapsToDesignDocBuckets" classname="FantasyMerchant.Tests.Editor.DialogueSystemTests" runstate="Runnable" seed="84106353" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000192" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1059" name="HeartEventSystem_FiresOnce_PerMilestone" fullname="FantasyMerchant.Tests.Editor.DialogueSystemTests.HeartEventSystem_FiresOnce_PerMilestone" methodname="HeartEventSystem_FiresOnce_PerMilestone" classname="FantasyMerchant.Tests.Editor.DialogueSystemTests" runstate="Runnable" seed="1214235406" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.004665" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[HeartEventSystem] Loaded heart events for 10 NPCs.
+[HeartEventSystem] Queued event 'puri' milestone 2.
+]]></output>
+              </test-case>
+              <test-case id="1058" name="HeartEventSystem_QueuesMilestonesAtOrBelowCurrentRedHearts" fullname="FantasyMerchant.Tests.Editor.DialogueSystemTests.HeartEventSystem_QueuesMilestonesAtOrBelowCurrentRedHearts" methodname="HeartEventSystem_QueuesMilestonesAtOrBelowCurrentRedHearts" classname="FantasyMerchant.Tests.Editor.DialogueSystemTests" runstate="Runnable" seed="295241593" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.002397" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[HeartEventSystem] Loaded heart events for 10 NPCs.
+[HeartEventSystem] Queued event 'puri' milestone 2.
+[HeartEventSystem] Queued event 'puri' milestone 4.
+[HeartEventSystem] Queued event 'puri' milestone 6.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1060" name="DungeonSystemTests" fullname="FantasyMerchant.Tests.Editor.DungeonSystemTests" classname="FantasyMerchant.Tests.Editor.DungeonSystemTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000855" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1061" name="TryGrantItemDropsForCurrentFloor_AddsItems_WhenRateIsGuaranteed" fullname="FantasyMerchant.Tests.Editor.DungeonSystemTests.TryGrantItemDropsForCurrentFloor_AddsItems_WhenRateIsGuaranteed" methodname="TryGrantItemDropsForCurrentFloor_AddsItems_WhenRateIsGuaranteed" classname="FantasyMerchant.Tests.Editor.DungeonSystemTests" runstate="Runnable" seed="789667355" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000333" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1062" name="TryGrantItemDropsForCurrentFloor_DoesNotAddItems_WhenRateIsZero" fullname="FantasyMerchant.Tests.Editor.DungeonSystemTests.TryGrantItemDropsForCurrentFloor_DoesNotAddItems_WhenRateIsZero" methodname="TryGrantItemDropsForCurrentFloor_DoesNotAddItems_WhenRateIsZero" classname="FantasyMerchant.Tests.Editor.DungeonSystemTests" runstate="Runnable" seed="1056848745" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000161" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1063" name="EnemyDeathTests" fullname="FantasyMerchant.Tests.Editor.EnemyDeathTests" classname="FantasyMerchant.Tests.Editor.EnemyDeathTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.004167" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1065" name="MonsterSpawner_SpawnAllTwice_ReplacesActiveMonsters" fullname="FantasyMerchant.Tests.Editor.EnemyDeathTests.MonsterSpawner_SpawnAllTwice_ReplacesActiveMonsters" methodname="MonsterSpawner_SpawnAllTwice_ReplacesActiveMonsters" classname="FantasyMerchant.Tests.Editor.EnemyDeathTests" runstate="Runnable" seed="1342482168" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.003689" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1064" name="SimpleEnemy_DefeatFiresStaticEventOnce_OnLethalHitSequence" fullname="FantasyMerchant.Tests.Editor.EnemyDeathTests.SimpleEnemy_DefeatFiresStaticEventOnce_OnLethalHitSequence" methodname="SimpleEnemy_DefeatFiresStaticEventOnce_OnLethalHitSequence" classname="FantasyMerchant.Tests.Editor.EnemyDeathTests" runstate="Runnable" seed="200622887" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000219" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1066" name="EnvironmentSystemsTests" fullname="FantasyMerchant.Tests.Editor.EnvironmentSystemsTests" classname="FantasyMerchant.Tests.Editor.EnvironmentSystemsTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000764" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1067" name="DailyCycle_AdvanceDay_UpdatesEnvironmentMultipliers" fullname="FantasyMerchant.Tests.Editor.EnvironmentSystemsTests.DailyCycle_AdvanceDay_UpdatesEnvironmentMultipliers" methodname="DailyCycle_AdvanceDay_UpdatesEnvironmentMultipliers" classname="FantasyMerchant.Tests.Editor.EnvironmentSystemsTests" runstate="Runnable" seed="712386180" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000547" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.AdvanceDay — invoking OnDayAdvanced, TotalDaysElapsed=1
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1068" name="FarmLifecycleTests" fullname="FantasyMerchant.Tests.Editor.FarmLifecycleTests" classname="FantasyMerchant.Tests.Editor.FarmLifecycleTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.003542" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1069" name="WateredTile_GrowsOnDayAdvance_AndBecomesReady" fullname="FantasyMerchant.Tests.Editor.FarmLifecycleTests.WateredTile_GrowsOnDayAdvance_AndBecomesReady" methodname="WateredTile_GrowsOnDayAdvance_AndBecomesReady" classname="FantasyMerchant.Tests.Editor.FarmLifecycleTests" runstate="Runnable" seed="755871382" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.003329" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] Multiple DailyCycleSystem instances (2). Sleep/advance may use a different instance than FarmSystem; crop days may not tick.
+[FarmSystem] Planted Turnip on tile.
+[Farm] DailyCycleSystem.AdvanceDay — invoking OnDayAdvanced, TotalDaysElapsed=1
+[Farm] OnDayAdvanced received - checking crops (dayIndex=1)
+[Farm] Tile state (before day tick): Growing days: 0 wateredToday: True on tile
+[Farm] Crop ready to harvest: Turnip (growDays=1, daysGrown=1)
+[Farm] Tile state (after day tick): Ready days: 1 on tile
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1070" name="HeroSystemsTests" fullname="FantasyMerchant.Tests.Editor.HeroSystemsTests" classname="FantasyMerchant.Tests.Editor.HeroSystemsTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.008452" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1078" name="HeroGradeExchange_CanAutoResolveDependencies" fullname="FantasyMerchant.Tests.Editor.HeroSystemsTests.HeroGradeExchange_CanAutoResolveDependencies" methodname="HeroGradeExchange_CanAutoResolveDependencies" classname="FantasyMerchant.Tests.Editor.HeroSystemsTests" runstate="Runnable" seed="137885755" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000632" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1074" name="HeroGradeExchange_ConsumesHeart_AndUpgradesGrade" fullname="FantasyMerchant.Tests.Editor.HeroSystemsTests.HeroGradeExchange_ConsumesHeart_AndUpgradesGrade" methodname="HeroGradeExchange_ConsumesHeart_AndUpgradesGrade" classname="FantasyMerchant.Tests.Editor.HeroSystemsTests" runstate="Runnable" seed="638899613" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000220" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1075" name="HeroGradeExchange_InvalidHero_DoesNotConsumeHeart" fullname="FantasyMerchant.Tests.Editor.HeroSystemsTests.HeroGradeExchange_InvalidHero_DoesNotConsumeHeart" methodname="HeroGradeExchange_InvalidHero_DoesNotConsumeHeart" classname="FantasyMerchant.Tests.Editor.HeroSystemsTests" runstate="Runnable" seed="827958048" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000190" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1079" name="HeroManagementPanel_InputValidation_WorksForExpectedFormats" fullname="FantasyMerchant.Tests.Editor.HeroSystemsTests.HeroManagementPanel_InputValidation_WorksForExpectedFormats" methodname="HeroManagementPanel_InputValidation_WorksForExpectedFormats" classname="FantasyMerchant.Tests.Editor.HeroSystemsTests" runstate="Runnable" seed="1503431958" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.004487" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1071" name="HeroRoster_CanSwitchDungeonHero_AndAssignCityDefense" fullname="FantasyMerchant.Tests.Editor.HeroSystemsTests.HeroRoster_CanSwitchDungeonHero_AndAssignCityDefense" methodname="HeroRoster_CanSwitchDungeonHero_AndAssignCityDefense" classname="FantasyMerchant.Tests.Editor.HeroSystemsTests" runstate="Runnable" seed="236871756" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000496" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1080" name="HeroRoster_DelinquentDebt_BlocksDungeonAndDefenseAssignments" fullname="FantasyMerchant.Tests.Editor.HeroSystemsTests.HeroRoster_DelinquentDebt_BlocksDungeonAndDefenseAssignments" methodname="HeroRoster_DelinquentDebt_BlocksDungeonAndDefenseAssignments" classname="FantasyMerchant.Tests.Editor.HeroSystemsTests" runstate="Runnable" seed="1307243796" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000234" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1073" name="HeroRoster_Reinitialize_ResetsCooldown" fullname="FantasyMerchant.Tests.Editor.HeroSystemsTests.HeroRoster_Reinitialize_ResetsCooldown" methodname="HeroRoster_Reinitialize_ResetsCooldown" classname="FantasyMerchant.Tests.Editor.HeroSystemsTests" runstate="Runnable" seed="1946472372" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000192" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1081" name="HeroRoster_Reroll_DoesNotMutateUnityGlobalRandomState" fullname="FantasyMerchant.Tests.Editor.HeroSystemsTests.HeroRoster_Reroll_DoesNotMutateUnityGlobalRandomState" methodname="HeroRoster_Reroll_DoesNotMutateUnityGlobalRandomState" classname="FantasyMerchant.Tests.Editor.HeroSystemsTests" runstate="Runnable" seed="195140764" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000171" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1072" name="HeroRoster_SwapHasCooldown" fullname="FantasyMerchant.Tests.Editor.HeroSystemsTests.HeroRoster_SwapHasCooldown" methodname="HeroRoster_SwapHasCooldown" classname="FantasyMerchant.Tests.Editor.HeroSystemsTests" runstate="Runnable" seed="688724941" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000160" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1076" name="HeroSpecialization_ConsumesHeart_AndAppliesTraderModifier" fullname="FantasyMerchant.Tests.Editor.HeroSystemsTests.HeroSpecialization_ConsumesHeart_AndAppliesTraderModifier" methodname="HeroSpecialization_ConsumesHeart_AndAppliesTraderModifier" classname="FantasyMerchant.Tests.Editor.HeroSystemsTests" runstate="Runnable" seed="1971390302" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000493" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1077" name="HeroSpecialization_NonePath_DoesNotConsumeHeart" fullname="FantasyMerchant.Tests.Editor.HeroSystemsTests.HeroSpecialization_NonePath_DoesNotConsumeHeart" methodname="HeroSpecialization_NonePath_DoesNotConsumeHeart" classname="FantasyMerchant.Tests.Editor.HeroSystemsTests" runstate="Runnable" seed="1550609460" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000191" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1082" name="HouseDecorationSystemTests" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.016937" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1090" name="DecorationShopPanel_TryBuy_DeductsGoldAndAddsVirtualInventory" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests.DecorationShopPanel_TryBuy_DeductsGoldAndAddsVirtualInventory" methodname="DecorationShopPanel_TryBuy_DeductsGoldAndAddsVirtualInventory" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" seed="1141075021" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.003050" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[DecorationShop] Bought Simple Wooden Bed x1 (-800g).
+[DecorationShop] BUY BED_01 for 800g.
+]]></output>
+              </test-case>
+              <test-case id="1092" name="HouseDecoration_PlayerPrefsKey_IsDistinct_FromOtherKnownPrefixes" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests.HouseDecoration_PlayerPrefsKey_IsDistinct_FromOtherKnownPrefixes" methodname="HouseDecoration_PlayerPrefsKey_IsDistinct_FromOtherKnownPrefixes" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" seed="1971664084" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000606" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1094" name="HouseDecorationSaveBridge_Placements_RoundTrip_ViaPlayerPrefs" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests.HouseDecorationSaveBridge_Placements_RoundTrip_ViaPlayerPrefs" methodname="HouseDecorationSaveBridge_Placements_RoundTrip_ViaPlayerPrefs" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" seed="581607169" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.003881" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[HouseDecorationSaveBridge] Restored virtual inventory (0 ids) + placements.
+]]></output>
+              </test-case>
+              <test-case id="1091" name="HouseDecorationSaveBridge_PlayerPrefs_RoundTripsVirtualInventory" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests.HouseDecorationSaveBridge_PlayerPrefs_RoundTripsVirtualInventory" methodname="HouseDecorationSaveBridge_PlayerPrefs_RoundTripsVirtualInventory" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" seed="1580226966" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001616" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[HouseDecorationSaveBridge] Restored virtual inventory (2 ids) + placements.
+]]></output>
+              </test-case>
+              <test-case id="1093" name="HouseDecorationSaveBridge_PlayerPrefsKey_IsStableDocumentedValue" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests.HouseDecorationSaveBridge_PlayerPrefsKey_IsStableDocumentedValue" methodname="HouseDecorationSaveBridge_PlayerPrefsKey_IsStableDocumentedValue" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" seed="778228519" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000560" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1086" name="HouseDecorationSystem_AddToVirtualInventory_StacksCount" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests.HouseDecorationSystem_AddToVirtualInventory_StacksCount" methodname="HouseDecorationSystem_AddToVirtualInventory_StacksCount" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" seed="657227271" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000852" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1089" name="HouseDecorationSystem_GetDefinitionsInCategory_FiltersBed" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests.HouseDecorationSystem_GetDefinitionsInCategory_FiltersBed" methodname="HouseDecorationSystem_GetDefinitionsInCategory_FiltersBed" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" seed="665891506" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001156" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1083" name="HouseDecorationSystem_LoadsFurnitureData_FromResources" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests.HouseDecorationSystem_LoadsFurnitureData_FromResources" methodname="HouseDecorationSystem_LoadsFurnitureData_FromResources" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" seed="1482651775" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000770" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1088" name="HouseDecorationSystem_TryConsume_DecrementsCount" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests.HouseDecorationSystem_TryConsume_DecrementsCount" methodname="HouseDecorationSystem_TryConsume_DecrementsCount" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" seed="536569146" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000842" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1087" name="HouseDecorationSystem_TryConsume_FailsIfMissing" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests.HouseDecorationSystem_TryConsume_FailsIfMissing" methodname="HouseDecorationSystem_TryConsume_FailsIfMissing" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" seed="315458570" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000537" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1085" name="HouseDecorationSystem_TryGetDefinition_FailsForUnknown" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests.HouseDecorationSystem_TryGetDefinition_FailsForUnknown" methodname="HouseDecorationSystem_TryGetDefinition_FailsForUnknown" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" seed="759037071" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000729" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1084" name="HouseDecorationSystem_TryGetDefinition_ReturnsBed" fullname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests.HouseDecorationSystem_TryGetDefinition_ReturnsBed" methodname="HouseDecorationSystem_TryGetDefinition_ReturnsBed" classname="FantasyMerchant.Tests.Editor.HouseDecorationSystemTests" runstate="Runnable" seed="1746302427" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000721" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1095" name="HouseTierSystemTests" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.008212" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1099" name="HouseLayoutResolver_Tier1_Matches_LegacyFloorDimensions" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HouseLayoutResolver_Tier1_Matches_LegacyFloorDimensions" methodname="HouseLayoutResolver_Tier1_Matches_LegacyFloorDimensions" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="93758347" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001113" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1102" name="HousePlacementTierMigration_Reclaims_OutOfBounds" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HousePlacementTierMigration_Reclaims_OutOfBounds" methodname="HousePlacementTierMigration_Reclaims_OutOfBounds" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="322315975" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001558" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[HousePlacementTierMigration] Reclaimed 1 placement(s) outside bounds.
+]]></output>
+              </test-case>
+              <test-case id="1096" name="HouseTierSave_PlayerPrefsKey_IsDistinct_FromDecorationSave" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HouseTierSave_PlayerPrefsKey_IsDistinct_FromDecorationSave" methodname="HouseTierSave_PlayerPrefsKey_IsDistinct_FromDecorationSave" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="267015681" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000505" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1098" name="HouseTierSaveBridge_Save_WritesCurrentTier" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HouseTierSaveBridge_Save_WritesCurrentTier" methodname="HouseTierSaveBridge_Save_WritesCurrentTier" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="1777920772" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000901" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1097" name="HouseTierSaveBridge_TryLoad_RestoresTier_FromPlayerPrefs" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HouseTierSaveBridge_TryLoad_RestoresTier_FromPlayerPrefs" methodname="HouseTierSaveBridge_TryLoad_RestoresTier_FromPlayerPrefs" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="607750283" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001194" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[HouseTierSaveBridge] Restored house tier 3.
+]]></output>
+              </test-case>
+              <test-case id="1100" name="HouseUpgradeCostTable_ReturnsCosts_ForTier1And2" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HouseUpgradeCostTable_ReturnsCosts_ForTier1And2" methodname="HouseUpgradeCostTable_ReturnsCosts_ForTier1And2" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="943957160" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000803" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1101" name="HouseUpgradeService_TryPurchase_AdvancesTier_AndDeductsGold" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HouseUpgradeService_TryPurchase_AdvancesTier_AndDeductsGold" methodname="HouseUpgradeService_TryPurchase_AdvancesTier_AndDeductsGold" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="313425725" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001358" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1103" name="ItemSinkSystemTests" fullname="FantasyMerchant.Tests.Editor.ItemSinkSystemTests" classname="FantasyMerchant.Tests.Editor.ItemSinkSystemTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000615" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1104" name="ConsumeForSink_RemovesItem_AndRecordsSinkValue" fullname="FantasyMerchant.Tests.Editor.ItemSinkSystemTests.ConsumeForSink_RemovesItem_AndRecordsSinkValue" methodname="ConsumeForSink_RemovesItem_AndRecordsSinkValue" classname="FantasyMerchant.Tests.Editor.ItemSinkSystemTests" runstate="Runnable" seed="2100104365" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000236" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1105" name="KappaSpawnSystemTests" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.007144" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1107" name="DuplicatePlaceholders_DisablesExtras_ExactlyOneActiveAfterForceSpawn" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.DuplicatePlaceholders_DisablesExtras_ExactlyOneActiveAfterForceSpawn" methodname="DuplicatePlaceholders_DisablesExtras_ExactlyOneActiveAfterForceSpawn" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="1864133878" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.004174" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[KappaSpawnSystem] Found 2 objects named 'KappaNpcPlaceholder'. Using the first by instance ID; disable or delete extras (menu: FantasyMerchant / Cleanup Duplicate KappaNpcPlaceholders).
+Kappa spawned at (-3.00, 4.00, 0.00)
+]]></output>
+              </test-case>
+              <test-case id="1106" name="ForceSpawnKappa_ActivatesPlaceholder_AndSetsExpectedWorldPosition" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.ForceSpawnKappa_ActivatesPlaceholder_AndSetsExpectedWorldPosition" methodname="ForceSpawnKappa_ActivatesPlaceholder_AndSetsExpectedWorldPosition" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="623691506" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000686" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Kappa spawned at (-3.00, 4.00, 0.00)
+]]></output>
+              </test-case>
+              <test-case id="1108" name="Midnight_HeavyRain_AndSpawnRoll_Fails_KappaStaysHidden" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.Midnight_HeavyRain_AndSpawnRoll_Fails_KappaStaysHidden" methodname="Midnight_HeavyRain_AndSpawnRoll_Fails_KappaStaysHidden" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="1695368769" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001012" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Weather forced to HeavyRain
+]]></output>
+              </test-case>
+              <test-case id="1109" name="Midnight_NotHeavyRain_DoesNotSpawn_EvenWithPassingRoll" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.Midnight_NotHeavyRain_DoesNotSpawn_EvenWithPassingRoll" methodname="Midnight_NotHeavyRain_DoesNotSpawn_EvenWithPassingRoll" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="129125672" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000703" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1110" name="LoanSharkPersistenceTests" fullname="FantasyMerchant.Tests.Editor.LoanSharkPersistenceTests" classname="FantasyMerchant.Tests.Editor.LoanSharkPersistenceTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.006121" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1114" name="SaveLoad_AfterLoanMiss_DelinquencyAndDebtPersist" fullname="FantasyMerchant.Tests.Editor.LoanSharkPersistenceTests.SaveLoad_AfterLoanMiss_DelinquencyAndDebtPersist" methodname="SaveLoad_AfterLoanMiss_DelinquencyAndDebtPersist" classname="FantasyMerchant.Tests.Editor.LoanSharkPersistenceTests" runstate="Runnable" seed="1892021527" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.002805" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LoanShark] Loan approved. planId=MISS_LOAN principal=200 delinquency.HasActiveLoan=True overdueDays=0
+[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=0
+]]></output>
+              </test-case>
+              <test-case id="1113" name="SaveLoad_AfterRepayLoan_RestoresNoActiveLoan" fullname="FantasyMerchant.Tests.Editor.LoanSharkPersistenceTests.SaveLoad_AfterRepayLoan_RestoresNoActiveLoan" methodname="SaveLoad_AfterRepayLoan_RestoresNoActiveLoan" classname="FantasyMerchant.Tests.Editor.LoanSharkPersistenceTests" runstate="Runnable" seed="686618717" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.001402" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LoanShark] Loan approved. planId=REPAY_TEST principal=80 delinquency.HasActiveLoan=True overdueDays=0
+[LoanShark] Loan approved. planId=REPAY_TEST principal=80 delinquency.HasActiveLoan=True overdueDays=0
+[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=0
+]]></output>
+              </test-case>
+              <test-case id="1112" name="SaveLoad_AfterTakeLoan_RestoresLoanState" fullname="FantasyMerchant.Tests.Editor.LoanSharkPersistenceTests.SaveLoad_AfterTakeLoan_RestoresLoanState" methodname="SaveLoad_AfterTakeLoan_RestoresLoanState" classname="FantasyMerchant.Tests.Editor.LoanSharkPersistenceTests" runstate="Runnable" seed="1683813228" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000990" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LoanShark] Loan approved. planId=PERSIST_LOAN principal=250 delinquency.HasActiveLoan=True overdueDays=0
+[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=0
+]]></output>
+              </test-case>
+              <test-case id="1111" name="TryTakeLoan_IncreasesLedgerGoldByPrincipal" fullname="FantasyMerchant.Tests.Editor.LoanSharkPersistenceTests.TryTakeLoan_IncreasesLedgerGoldByPrincipal" methodname="TryTakeLoan_IncreasesLedgerGoldByPrincipal" classname="FantasyMerchant.Tests.Editor.LoanSharkPersistenceTests" runstate="Runnable" seed="1176792765" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.000521" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[LoanShark] Loan approved. planId=GOLD_TEST principal=400 delinquency.HasActiveLoan=True overdueDays=0
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1115" name="MainSceneWiringTests" fullname="FantasyMerchant.Tests.Editor.MainSceneWiringTests" classname="FantasyMerchant.Tests.Editor.MainSceneWiringTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:32Z" duration="1.407477" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1117" name="MainScene_BootstrapperRequiredReferences_AreAssigned" fullname="FantasyMerchant.Tests.Editor.MainSceneWiringTests.MainScene_BootstrapperRequiredReferences_AreAssigned" methodname="MainScene_BootstrapperRequiredReferences_AreAssigned" classname="FantasyMerchant.Tests.Editor.MainSceneWiringTests" runstate="Runnable" seed="1270611305" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:31Z" duration="0.401496" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Setup] Required folders created.
+[Setup] Main scene objects rebuilt and bound.
+]]></output>
+              </test-case>
+              <test-case id="1118" name="MainScene_BuildingInfoPanelPreviewReferences_AreAssigned" fullname="FantasyMerchant.Tests.Editor.MainSceneWiringTests.MainScene_BuildingInfoPanelPreviewReferences_AreAssigned" methodname="MainScene_BuildingInfoPanelPreviewReferences_AreAssigned" classname="FantasyMerchant.Tests.Editor.MainSceneWiringTests" runstate="Runnable" seed="441938715" result="Passed" start-time="2026-05-15 14:26:31Z" end-time="2026-05-15 14:26:32Z" duration="0.332282" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Setup] Required folders created.
+[Setup] Main scene objects rebuilt and bound.
+]]></output>
+              </test-case>
+              <test-case id="1116" name="MainScene_HasGameBootstrapperObject" fullname="FantasyMerchant.Tests.Editor.MainSceneWiringTests.MainScene_HasGameBootstrapperObject" methodname="MainScene_HasGameBootstrapperObject" classname="FantasyMerchant.Tests.Editor.MainSceneWiringTests" runstate="Runnable" seed="197112944" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.337784" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Setup] Required folders created.
+[Setup] Main scene objects rebuilt and bound.
+]]></output>
+              </test-case>
+              <test-case id="1119" name="MainScene_UIManagerGlobalStatusText_IsAssigned" fullname="FantasyMerchant.Tests.Editor.MainSceneWiringTests.MainScene_UIManagerGlobalStatusText_IsAssigned" methodname="MainScene_UIManagerGlobalStatusText_IsAssigned" classname="FantasyMerchant.Tests.Editor.MainSceneWiringTests" runstate="Runnable" seed="531731736" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.335130" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Setup] Required folders created.
+[Setup] Main scene objects rebuilt and bound.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1120" name="MarketSystemTests" fullname="FantasyMerchant.Tests.Editor.MarketSystemTests" classname="FantasyMerchant.Tests.Editor.MarketSystemTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.035336" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <output><![CDATA[The character with Unicode value \U0001F504 was not found in the [LiberationSans SDF] font asset or any potential fallbacks. It was replaced by Unicode character \u25A1 in text object [CooldownText].
+]]></output>
+              <test-case id="1121" name="SellItem_RejectsOverflowingTransaction" fullname="FantasyMerchant.Tests.Editor.MarketSystemTests.SellItem_RejectsOverflowingTransaction" methodname="SellItem_RejectsOverflowingTransaction" classname="FantasyMerchant.Tests.Editor.MarketSystemTests" runstate="Runnable" seed="3815746" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000363" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1122" name="MarriageSystemTests" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.011082" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1129" name="CanProposeTo_False_AlreadyMarried_ToSomeoneElse" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.CanProposeTo_False_AlreadyMarried_ToSomeoneElse" methodname="CanProposeTo_False_AlreadyMarried_ToSomeoneElse" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="854250728" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.006926" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Marriage] Proposal accepted by 'puri'.
+]]></output>
+              </test-case>
+              <test-case id="1125" name="CanProposeTo_False_WhenNoWeddingRing" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.CanProposeTo_False_WhenNoWeddingRing" methodname="CanProposeTo_False_WhenNoWeddingRing" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="1407267778" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000227" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1123" name="CanProposeTo_False_WhenNpcNotDateable" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.CanProposeTo_False_WhenNpcNotDateable" methodname="CanProposeTo_False_WhenNpcNotDateable" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="337109143" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000202" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1124" name="CanProposeTo_False_WhenPinkHeartsBelowTen" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.CanProposeTo_False_WhenPinkHeartsBelowTen" methodname="CanProposeTo_False_WhenPinkHeartsBelowTen" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="1645451724" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000192" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1126" name="CanProposeTo_True_WhenAllGatesMet" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.CanProposeTo_True_WhenAllGatesMet" methodname="CanProposeTo_True_WhenAllGatesMet" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="575669401" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000190" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1130" name="GetMarriedNpcId_ResolvesFromRelationship_WhenCacheEmpty" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.GetMarriedNpcId_ResolvesFromRelationship_WhenCacheEmpty" methodname="GetMarriedNpcId_ResolvesFromRelationship_WhenCacheEmpty" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="1866336033" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000253" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1131" name="TryGrantDailyGiftFromSpouse_AddsPoolItem_AndInvokesEvent" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.TryGrantDailyGiftFromSpouse_AddsPoolItem_AndInvokesEvent" methodname="TryGrantDailyGiftFromSpouse_AddsPoolItem_AndInvokesEvent" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="170107541" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.001231" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Marriage] Spouse 'puri' gave a daily gift: Bread x1.
+]]></output>
+              </test-case>
+              <test-case id="1132" name="TryGrantDailyGiftFromSpouse_False_WhenNotMarried" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.TryGrantDailyGiftFromSpouse_False_WhenNotMarried" methodname="TryGrantDailyGiftFromSpouse_False_WhenNotMarried" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="266874530" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000223" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1127" name="TryPropose_ConsumesRing_SetsSpouse_AndFiresOnProposalAccepted" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.TryPropose_ConsumesRing_SetsSpouse_AndFiresOnProposalAccepted" methodname="TryPropose_ConsumesRing_SetsSpouse_AndFiresOnProposalAccepted" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="108599412" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000525" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Marriage] Proposal accepted by 'puri'.
+]]></output>
+              </test-case>
+              <test-case id="1128" name="TryPropose_WhenInvalid_DoesNotConsumeRing" fullname="FantasyMerchant.Tests.Editor.MarriageSystemTests.TryPropose_WhenInvalid_DoesNotConsumeRing" methodname="TryPropose_WhenInvalid_DoesNotConsumeRing" classname="FantasyMerchant.Tests.Editor.MarriageSystemTests" runstate="Runnable" seed="1226482304" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000205" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1133" name="NPCRelationshipSystemTests" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.003272" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1134" name="Awake_ClaimsInstance_AndLoadsNpcData" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests.Awake_ClaimsInstance_AndLoadsNpcData" methodname="Awake_ClaimsInstance_AndLoadsNpcData" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" seed="323599393" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000440" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1142" name="GetStage_TransitionsFriend_CloseFriend_Romantic_Married" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests.GetStage_TransitionsFriend_CloseFriend_Romantic_Married" methodname="GetStage_TransitionsFriend_CloseFriend_Romantic_Married" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" seed="1956908150" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000212" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1143" name="MarkMarried_IsIdempotent_AndRaisesEventOnce" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests.MarkMarried_IsIdempotent_AndRaisesEventOnce" methodname="MarkMarried_IsIdempotent_AndRaisesEventOnce" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" seed="2004088013" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000208" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1140" name="RegisterDailyTalk_GatesOncePerDay" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests.RegisterDailyTalk_GatesOncePerDay" methodname="RegisterDailyTalk_GatesOncePerDay" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" seed="2091705473" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000251" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1141" name="RegisterDailyTalk_TenTalks_EqualOneRedHeart" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests.RegisterDailyTalk_TenTalks_EqualOneRedHeart" methodname="RegisterDailyTalk_TenTalks_EqualOneRedHeart" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" seed="1158957808" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000154" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1139" name="RegisterGiftGiven_BeyondTenRed_StartsFillingPink" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests.RegisterGiftGiven_BeyondTenRed_StartsFillingPink" methodname="RegisterGiftGiven_BeyondTenRed_StartsFillingPink" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" seed="896709458" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000201" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1138" name="RegisterGiftGiven_FiftyGifts_FillsRedHeartsToTen" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests.RegisterGiftGiven_FiftyGifts_FillsRedHeartsToTen" methodname="RegisterGiftGiven_FiftyGifts_FillsRedHeartsToTen" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" seed="1205116927" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000166" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1137" name="RegisterGiftGiven_FiveGiftsEqualOneRedHeart_NoPinkYet" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests.RegisterGiftGiven_FiveGiftsEqualOneRedHeart_NoPinkYet" methodname="RegisterGiftGiven_FiveGiftsEqualOneRedHeart_NoPinkYet" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" seed="224189130" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000144" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1136" name="RegisterGiftGiven_GatesOncePerDay_AndUnlockedAfterReset" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests.RegisterGiftGiven_GatesOncePerDay_AndUnlockedAfterReset" methodname="RegisterGiftGiven_GatesOncePerDay_AndUnlockedAfterReset" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" seed="907503431" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000131" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1145" name="RegisterGiftGiven_RaisesOnRelationshipChanged" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests.RegisterGiftGiven_RaisesOnRelationshipChanged" methodname="RegisterGiftGiven_RaisesOnRelationshipChanged" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" seed="979530654" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000147" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1144" name="ResetDailyFlags_ClearsGiftGivenAndTalkedFlags" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests.ResetDailyFlags_ClearsGiftGivenAndTalkedFlags" methodname="ResetDailyFlags_ClearsGiftGivenAndTalkedFlags" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" seed="1783938425" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000152" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1135" name="TryGetRelationshipState_LazyCreatesForKnownNpc_AndRejectsUnknown" fullname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests.TryGetRelationshipState_LazyCreatesForKnownNpc_AndRejectsUnknown" methodname="TryGetRelationshipState_LazyCreatesForKnownNpc_AndRejectsUnknown" classname="FantasyMerchant.Tests.Editor.NPCRelationshipSystemTests" runstate="Runnable" seed="1872583052" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000163" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1146" name="PriceVolatilitySystemTests" fullname="FantasyMerchant.Tests.Editor.PriceVolatilitySystemTests" classname="FantasyMerchant.Tests.Editor.PriceVolatilitySystemTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000604" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1147" name="Apply_UsesCsvMultiplier" fullname="FantasyMerchant.Tests.Editor.PriceVolatilitySystemTests.Apply_UsesCsvMultiplier" methodname="Apply_UsesCsvMultiplier" classname="FantasyMerchant.Tests.Editor.PriceVolatilitySystemTests" runstate="Runnable" seed="720511411" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000260" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1148" name="GetMultiplier_Phase1_ReturnsOne" fullname="FantasyMerchant.Tests.Editor.PriceVolatilitySystemTests.GetMultiplier_Phase1_ReturnsOne" methodname="GetMultiplier_Phase1_ReturnsOne" classname="FantasyMerchant.Tests.Editor.PriceVolatilitySystemTests" runstate="Runnable" seed="1798061633" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000080" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1149" name="RaidPersistenceTests" fullname="FantasyMerchant.Tests.Editor.RaidPersistenceTests" classname="FantasyMerchant.Tests.Editor.RaidPersistenceTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.006174" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1150" name="NoRaidActive_SaveCapture_ThenApply_NoRaidFlag_LeavesIdle" fullname="FantasyMerchant.Tests.Editor.RaidPersistenceTests.NoRaidActive_SaveCapture_ThenApply_NoRaidFlag_LeavesIdle" methodname="NoRaidActive_SaveCapture_ThenApply_NoRaidFlag_LeavesIdle" classname="FantasyMerchant.Tests.Editor.RaidPersistenceTests" runstate="Runnable" seed="815400142" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.001320" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=0
+]]></output>
+              </test-case>
+              <test-case id="1152" name="RaidActiveFlagOnLoad_AbortClearsWithoutRaidGold" fullname="FantasyMerchant.Tests.Editor.RaidPersistenceTests.RaidActiveFlagOnLoad_AbortClearsWithoutRaidGold" methodname="RaidActiveFlagOnLoad_AbortClearsWithoutRaidGold" classname="FantasyMerchant.Tests.Editor.RaidPersistenceTests" runstate="Runnable" seed="881996776" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000992" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=0
+]]></output>
+              </test-case>
+              <test-case id="1151" name="RaidWarning_CaptureFlagsTrue_ApplyClearsToIdle" fullname="FantasyMerchant.Tests.Editor.RaidPersistenceTests.RaidWarning_CaptureFlagsTrue_ApplyClearsToIdle" methodname="RaidWarning_CaptureFlagsTrue_ApplyClearsToIdle" classname="FantasyMerchant.Tests.Editor.RaidPersistenceTests" runstate="Runnable" seed="799391367" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.003557" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[RaidAlertUI] Boss raid incoming in 60s
+[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=0
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1153" name="SaveSystemTests" fullname="FantasyMerchant.Tests.Editor.SaveSystemTests" classname="FantasyMerchant.Tests.Editor.SaveSystemTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.012355" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1156" name="ApplySaveFile_WithInjectedSystems_RestoresGoldAndHero" fullname="FantasyMerchant.Tests.Editor.SaveSystemTests.ApplySaveFile_WithInjectedSystems_RestoresGoldAndHero" methodname="ApplySaveFile_WithInjectedSystems_RestoresGoldAndHero" classname="FantasyMerchant.Tests.Editor.SaveSystemTests" runstate="Runnable" seed="33466913" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000602" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1154" name="CaptureCurrentState_IncludesPlayerHeroId_AndGold" fullname="FantasyMerchant.Tests.Editor.SaveSystemTests.CaptureCurrentState_IncludesPlayerHeroId_AndGold" methodname="CaptureCurrentState_IncludesPlayerHeroId_AndGold" classname="FantasyMerchant.Tests.Editor.SaveSystemTests" runstate="Runnable" seed="1512422613" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000403" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1155" name="LoadGame_IgnoresTamperedPayloadSignature" fullname="FantasyMerchant.Tests.Editor.SaveSystemTests.LoadGame_IgnoresTamperedPayloadSignature" methodname="LoadGame_IgnoresTamperedPayloadSignature" classname="FantasyMerchant.Tests.Editor.SaveSystemTests" runstate="Runnable" seed="1768342387" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.002182" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1160" name="SaveSystem_SavesAndRestores_AnimalFarmPens" fullname="FantasyMerchant.Tests.Editor.SaveSystemTests.SaveSystem_SavesAndRestores_AnimalFarmPens" methodname="SaveSystem_SavesAndRestores_AnimalFarmPens" classname="FantasyMerchant.Tests.Editor.SaveSystemTests" runstate="Runnable" seed="278613162" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.004358" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=0
+]]></output>
+              </test-case>
+              <test-case id="1159" name="SaveSystem_SavesAndRestores_FarmPlots" fullname="FantasyMerchant.Tests.Editor.SaveSystemTests.SaveSystem_SavesAndRestores_FarmPlots" methodname="SaveSystem_SavesAndRestores_FarmPlots" classname="FantasyMerchant.Tests.Editor.SaveSystemTests" runstate="Runnable" seed="1465778881" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.002720" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=0
+]]></output>
+              </test-case>
+              <test-case id="1157" name="SaveSystem_SavesAndRestores_InventoryItems" fullname="FantasyMerchant.Tests.Editor.SaveSystemTests.SaveSystem_SavesAndRestores_InventoryItems" methodname="SaveSystem_SavesAndRestores_InventoryItems" classname="FantasyMerchant.Tests.Editor.SaveSystemTests" runstate="Runnable" seed="1165041948" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000785" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=0
+]]></output>
+              </test-case>
+              <test-case id="1158" name="SaveSystem_SavesAndRestores_WateringCanCharge" fullname="FantasyMerchant.Tests.Editor.SaveSystemTests.SaveSystem_SavesAndRestores_WateringCanCharge" methodname="SaveSystem_SavesAndRestores_WateringCanCharge" classname="FantasyMerchant.Tests.Editor.SaveSystemTests" runstate="Runnable" seed="1830678388" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000679" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=0
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1161" name="SleepSaveOrderingTests" fullname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests" classname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.051562" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1163" name="SleepPanel_MainSaveRunsBeforePanelClose" fullname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests.SleepPanel_MainSaveRunsBeforePanelClose" methodname="SleepPanel_MainSaveRunsBeforePanelClose" classname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests" runstate="Runnable" seed="1398434994" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.047763" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.AdvanceDay — invoking OnDayAdvanced, TotalDaysElapsed=1
+]]></output>
+              </test-case>
+              <test-case id="1162" name="SleepSequence_AdvanceDayThenMainSaveThenWakeFade" fullname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests.SleepSequence_AdvanceDayThenMainSaveThenWakeFade" methodname="SleepSequence_AdvanceDayThenMainSaveThenWakeFade" classname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests" runstate="Runnable" seed="1562034348" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.003320" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.AdvanceDay — invoking OnDayAdvanced, TotalDaysElapsed=1
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1164" name="StaminaCostTableTests" fullname="FantasyMerchant.Tests.Editor.StaminaCostTableTests" classname="FantasyMerchant.Tests.Editor.StaminaCostTableTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000350" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1165" name="Initialize_ReadsActionCostFromCsvTextAsset" fullname="FantasyMerchant.Tests.Editor.StaminaCostTableTests.Initialize_ReadsActionCostFromCsvTextAsset" methodname="Initialize_ReadsActionCostFromCsvTextAsset" classname="FantasyMerchant.Tests.Editor.StaminaCostTableTests" runstate="Runnable" seed="852798140" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000160" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1166" name="TrashPanelTests" fullname="FantasyMerchant.Tests.Editor.TrashPanelTests" classname="FantasyMerchant.Tests.Editor.TrashPanelTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000570" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1167" name="TryDiscardFromInventory_RemovesSelectedQuantity" fullname="FantasyMerchant.Tests.Editor.TrashPanelTests.TryDiscardFromInventory_RemovesSelectedQuantity" methodname="TryDiscardFromInventory_RemovesSelectedQuantity" classname="FantasyMerchant.Tests.Editor.TrashPanelTests" runstate="Runnable" seed="1066857411" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000225" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1168" name="TryDiscardFromInventory_ReturnsFalse_WhenQuantityTooHigh" fullname="FantasyMerchant.Tests.Editor.TrashPanelTests.TryDiscardFromInventory_ReturnsFalse_WhenQuantityTooHigh" methodname="TryDiscardFromInventory_ReturnsFalse_WhenQuantityTooHigh" classname="FantasyMerchant.Tests.Editor.TrashPanelTests" runstate="Runnable" seed="1262762730" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000107" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1169" name="ZoneNavContextTests" fullname="FantasyMerchant.Tests.Editor.ZoneNavContextTests" classname="FantasyMerchant.Tests.Editor.ZoneNavContextTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000616" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1170" name="CityNavContext_StoresReturnPosition" fullname="FantasyMerchant.Tests.Editor.ZoneNavContextTests.CityNavContext_StoresReturnPosition" methodname="CityNavContext_StoresReturnPosition" classname="FantasyMerchant.Tests.Editor.ZoneNavContextTests" runstate="Runnable" seed="687561444" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000105" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1172" name="DungeonNavContext_ReturnsForestWhenSet" fullname="FantasyMerchant.Tests.Editor.ZoneNavContextTests.DungeonNavContext_ReturnsForestWhenSet" methodname="DungeonNavContext_ReturnsForestWhenSet" classname="FantasyMerchant.Tests.Editor.ZoneNavContextTests" runstate="Runnable" seed="1178069550" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000185" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1171" name="ForestNavContext_StoresReturnPosition" fullname="FantasyMerchant.Tests.Editor.ZoneNavContextTests.ForestNavContext_StoresReturnPosition" methodname="ForestNavContext_StoresReturnPosition" classname="FantasyMerchant.Tests.Editor.ZoneNavContextTests" runstate="Runnable" seed="195174932" result="Passed" start-time="2026-05-15 14:26:32Z" end-time="2026-05-15 14:26:32Z" duration="0.000062" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

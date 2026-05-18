@@ -1,6 +1,8 @@
 # House Decoration System — Implementation Plan
 **Fantasy Merchant** | Version 1.1
 
+> **ความคืบหน้าโปรเจกต์ทั้ง repo:** สแนปช็อตระบบ (รวมบ้าน + Robin ในบริบทใหญ่) — [`Doc/Dev/Project_Systems_Status.md`](../Dev/Project_Systems_Status.md) · อัปเดตวันที่/รายการในไฟล์นั้นเมื่อปิด checkpoint หรือรอบ release
+
 ---
 
 ## นโยบายการแก้ไข (Edit Policy)
@@ -278,6 +280,61 @@ Design:  เปิด 18:00 / ปิด 06:00
 
 ---
 
+## Post-v1 — Phase 2A–2E (ล็อกสโคป + บ้าน 3 tier)
+
+**ข้อตกลง (สรุป):** เก็บ `HouseFurnitureData.json` เต็ม catalog ไม่ลดจำนวน · Robin (Construction) เป็น NPC ปกติ **ไม่ผูก** `DailyCycleSystem` / ชั่วโมงเปิดร้าน · ขยายพื้นที่บ้าน **3 ระดับ (tier 1–3)** แยก persistence / layout / migration
+
+### Integration Checkpoints (2A)
+
+1. เอกสาร Post-v1 นี้สอดคล้องกับสโคปล่าสุด  
+2. Play mode smoke: เข้า Robin (Construction) แล้วกด E เปิดร้านได้โดยไม่พึ่งเวลาในเกม  
+
+**Stop:** หลัง checklist 2A ครบ
+
+### Phase 2B — House tier persistence (key แยกจาก decoration)
+
+- ไฟล์ใหม่: `HouseTierSystem.cs`, `HouseTierSaveBridge.cs`, `HouseTierSystemTests.cs`  
+- PlayerPrefs key แยกจาก `HouseDecorationSaveBridge` — ไม่รวม JSON เดียวกัน  
+
+**Stop:** round-trip tier 1→3 + ไม่ทับ key decoration
+
+### Phase 2C — Layout ต่อ tier + hook `HouseInteriorManager`
+
+- ข้อมูล: `Resources/Data/HouseInteriorLayoutData.json`  
+- โค้ดใหม่: `HouseLayoutResolver.cs` (อ่าน layout; tier 1 ต้องเทียบเท่า procedural v1)  
+- แก้เฉพาะจุด: `HouseInteriorManager.BuildRuntimeInterior` ใช้ค่าจาก resolver  
+
+**Stop:** เข้าบ้าน tier 1 เหมือนเดิม; สลับ tier (debug) rebuild ได้
+
+### Phase 2D — อัปเกรดบ้าน (ทองผ่าน `LedgerSystem` public API เท่านั้น)
+
+- ไฟล์ใหม่: `HouseUpgradeCosts.json`, `HouseUpgradeCostTable.cs`, `HouseUpgradeService.cs` — ปุ่มอัปเกรดใน `DecorationShopPanel` (Robin)  
+
+**Stop:** จ่ายตาม config → tier +1; ปฏิเสธเมื่อเงินไม่พอหรือ tier สูงสุด
+
+### Phase 2E — Migration พิกัดหลังเปลี่ยน tier
+
+- ไฟล์ใหม่: `HousePlacementTierMigration.cs` — ของที่อยู่นอก bounds ที่กำหนดใน layout → คืน virtual inventory ผ่าน API ที่มีของ `HouseDecorationSystem`  
+- เทสต์ regression + E2E manual checklist  
+
+**Stop:** หลัง checklist 2E ครบ
+
+### Integration — Robin แถบหมวดหมู่ (หลัง Phase 2)
+
+โค้ดอ้างอิง: `DecorationShopPanel.cs` — แถบหมวดอยู่ในกรอบ Panel (`ScrollRect` แนวนอน + `Mask` + `HorizontalLayoutGroup` + ชื่อหมวดอ่านง่ายจากคีย์ข้อมูล) · **ไม่กระทบ** persistence บ้าน / tier / migration / save key
+
+**Manual checklist (Play):**
+
+1. เปิดร้าน Robin → แถบหมวดไม่ล้นออกนอกกรอบ Panel  
+2. หมวดเยอะ → เลื่อนแนวนอนในแถบได้ (ลาก / trackpad)  
+3. กดหมวด → รายการสินค้าเปลี่ยนตามเดิม  
+4. ซื้อของ / ทอง / Hero home ยังทำงานเหมือนเดิม  
+5. EditMode tests ผ่านครบ  
+
+**Stop:** หลัง checklist ครบ — บันทึกความคืบหน้าโปรเจกต์รวมได้ที่ [`Project_Systems_Status.md`](../Dev/Project_Systems_Status.md) § บ้าน / Robin
+
+---
+
 ## สรุปทุกไฟล์ที่จะสร้าง / แตะ / ขยาย
 
 ### ไฟล์ใหม่ (ตาม Phase)
@@ -289,13 +346,18 @@ Design:  เปิด 18:00 / ปิด 06:00
 | 1C | `DecorationModeController.cs`, `PlacementCursor.cs`, `FurniturePlacementObject.cs`, `DecorationInventoryPanel.cs` |
 | 1D | `TVNewsPanel.cs`, `TVInteraction.cs` |
 | 1E | *(ไม่มีไฟล์ใหม่บังคับ)* |
+| 2A | *(เอกสาร + smoke; คอมเมนต์ Robin ถ้าจำเป็น)* |
+| 2B | `HouseTierSystem.cs`, `HouseTierSaveBridge.cs`, `HouseTierSystemTests.cs` |
+| 2C | `HouseInteriorLayoutData.json`, `HouseLayoutResolver.cs` |
+| 2D | `HouseUpgradeCosts.json`, `HouseUpgradeCostTable.cs`, `HouseUpgradeService.cs` |
+| 2E | `HousePlacementTierMigration.cs` |
 
 ### Fill skeleton
 
 | ไฟล์ | Phase |
 |---|---|
 | `HouseDecorationSystem.cs` | 1A, 1C |
-| `DecorationShopPanel.cs` | 1A, 1C |
+| `DecorationShopPanel.cs` | 1A, 1C, 2D |
 | `TVNewsSystem.cs` | 1D |
 | `LampAutoController.cs` | 1D |
 
@@ -304,6 +366,7 @@ Design:  เปิด 18:00 / ปิด 06:00
 | ไฟล์ | Phase | หมายเหตุ |
 |---|---|---|
 | `HouseInteraction.cs` | 1B | เฉพาะ branch เข้า interior |
+| `HouseInteriorManager.cs` | 2C | layout จาก `HouseLayoutResolver` + `RebuildRuntimeInteriorWhenInsideHouse` |
 | `SleepPanel.cs` | 1B | spawn หลัง wake |
 | `EquipmentPanel.cs` / `RelationshipPanel.cs` | 1C เท่าที่จำเป็น | early-return ขณะ decoration mode — **เลี่ยงถ้า gate รวมศูนย์ได้** |
 
@@ -317,10 +380,10 @@ Design:  เปิด 18:00 / ปิด 06:00
 
 - Wardrobe + Outfit System  
 - Lamp real-time (18:00/06:00) — ต้องมี hour event ใน DailyCycleSystem หรือ bridge แยก  
-- Robin shop hours  
-- 150+ furniture items ครบทุกชิ้นใน UI  
+- Robin shop hours (Post-v1 เลือก **ไม่ใช้** — Robin เปิดได้ตลอด; รายการนี้คงไว้ถ้าจะทำโหมดอื่นทีหลัง)  
+- 150+ furniture items ครบทุกชิ้นใน UI (catalog ปัจจุบันเก็บเต็มใน JSON — UI อาจเพิ่ม filter/pagination ทีหลัง)  
 - Furniture crafting  
-- House upgrade (ขยายพื้นที่)
+- ~~House upgrade (ขยายพื้นที่)~~ → **ย้ายไป Post-v1 Phase 2B–2E** ด้านบน
 
 ---
 

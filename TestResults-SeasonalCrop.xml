@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="8" result="Passed" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.0300778">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="185" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.030078" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1232" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="185" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.026210" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="65490" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1233" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="185" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.024781" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1234" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="185" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.023653" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1235" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="185" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.022559" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1182" name="SeasonalCropRulesTests" fullname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests" classname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.020609" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1190" name="CropCatalog_ParsesSeasonColumn_FromResources" fullname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests.CropCatalog_ParsesSeasonColumn_FromResources" methodname="CropCatalog_ParsesSeasonColumn_FromResources" classname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests" runstate="Runnable" seed="103224720" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.013605" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1187" name="Growth_Cucumber_Rainy_HasRainBoost" fullname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests.Growth_Cucumber_Rainy_HasRainBoost" methodname="Growth_Cucumber_Rainy_HasRainBoost" classname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests" runstate="Runnable" seed="183696093" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.000486" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1189" name="Growth_Lettuce_Winter_HasWinterBoost" fullname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests.Growth_Lettuce_Winter_HasWinterBoost" methodname="Growth_Lettuce_Winter_HasWinterBoost" classname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests" runstate="Runnable" seed="1964142895" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.000058" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1188" name="Growth_Tomato_Summer_HasSummerBoost" fullname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests.Growth_Tomato_Summer_HasSummerBoost" methodname="Growth_Tomato_Summer_HasSummerBoost" classname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests" runstate="Runnable" seed="174375855" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.000051" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1185" name="Planting_MagicFruit_RainySummer_RequiresSunnyDay" fullname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests.Planting_MagicFruit_RainySummer_RequiresSunnyDay" methodname="Planting_MagicFruit_RainySummer_RequiresSunnyDay" classname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests" runstate="Runnable" seed="1195216330" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.000329" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1186" name="Planting_MagicFruit_SunnySummer_IsAllowed" fullname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests.Planting_MagicFruit_SunnySummer_IsAllowed" methodname="Planting_MagicFruit_SunnySummer_IsAllowed" classname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests" runstate="Runnable" seed="1766601676" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.000080" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1184" name="Planting_Tomato_Summer_IsAllowed" fullname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests.Planting_Tomato_Summer_IsAllowed" methodname="Planting_Tomato_Summer_IsAllowed" classname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests" runstate="Runnable" seed="1061861892" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.000080" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1183" name="Planting_Tomato_Winter_IsDenied" fullname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests.Planting_Tomato_Winter_IsDenied" methodname="Planting_Tomato_Winter_IsDenied" classname="FantasyMerchant.Tests.Editor.SeasonalCropRulesTests" runstate="Runnable" seed="928259786" result="Passed" start-time="2026-05-17 04:08:17Z" end-time="2026-05-17 04:08:17Z" duration="0.000042" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

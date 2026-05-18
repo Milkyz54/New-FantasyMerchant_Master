@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-18 01:26:04Z" end-time="2026-05-18 01:26:04Z" duration="0.0460729">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="276" result="Passed" start-time="2026-05-18 01:26:04Z" end-time="2026-05-18 01:26:04Z" duration="0.046073" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1344" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="276" result="Passed" start-time="2026-05-18 01:26:04Z" end-time="2026-05-18 01:26:04Z" duration="0.041359" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="11394" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1345" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="276" result="Passed" start-time="2026-05-18 01:26:04Z" end-time="2026-05-18 01:26:04Z" duration="0.039541" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1346" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="276" result="Passed" start-time="2026-05-18 01:26:04Z" end-time="2026-05-18 01:26:04Z" duration="0.037838" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1347" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="276" result="Passed" start-time="2026-05-18 01:26:04Z" end-time="2026-05-18 01:26:04Z" duration="0.036087" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1204" name="RaidBossSiegeIntegrationTests" fullname="FantasyMerchant.Tests.Editor.RaidBossSiegeIntegrationTests" classname="FantasyMerchant.Tests.Editor.RaidBossSiegeIntegrationTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-18 01:26:04Z" end-time="2026-05-18 01:26:04Z" duration="0.032303" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1205" name="BossReachesBuilding_TriggersSiege" fullname="FantasyMerchant.Tests.Editor.RaidBossSiegeIntegrationTests.BossReachesBuilding_TriggersSiege" methodname="BossReachesBuilding_TriggersSiege" classname="FantasyMerchant.Tests.Editor.RaidBossSiegeIntegrationTests" runstate="Runnable" seed="1054556936" result="Passed" start-time="2026-05-18 01:26:04Z" end-time="2026-05-18 01:26:04Z" duration="0.020694" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[CityDefense] RAID_SIEGE_TARGET took 10 siege damage. Durability 40/50. Ruined=False
+]]></output>
+              </test-case>
+              <test-case id="1207" name="BuildingDestroyed_TriggersRuinEvent" fullname="FantasyMerchant.Tests.Editor.RaidBossSiegeIntegrationTests.BuildingDestroyed_TriggersRuinEvent" methodname="BuildingDestroyed_TriggersRuinEvent" classname="FantasyMerchant.Tests.Editor.RaidBossSiegeIntegrationTests" runstate="Runnable" seed="301399366" result="Passed" start-time="2026-05-18 01:26:04Z" end-time="2026-05-18 01:26:04Z" duration="0.000946" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[CityDefense] RAID_SIEGE_TARGET took 10 siege damage. Durability 0/10. Ruined=True
+]]></output>
+              </test-case>
+              <test-case id="1208" name="RuinEvent_SetsRaidToFailed" fullname="FantasyMerchant.Tests.Editor.RaidBossSiegeIntegrationTests.RuinEvent_SetsRaidToFailed" methodname="RuinEvent_SetsRaidToFailed" classname="FantasyMerchant.Tests.Editor.RaidBossSiegeIntegrationTests" runstate="Runnable" seed="1575368514" result="Passed" start-time="2026-05-18 01:26:04Z" end-time="2026-05-18 01:26:04Z" duration="0.003987" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[CityDefense] RAID_SIEGE_TARGET took 10 siege damage. Durability 0/10. Ruined=True
+]]></output>
+              </test-case>
+              <test-case id="1206" name="SiegeBuilding_ReducesCityDurability" fullname="FantasyMerchant.Tests.Editor.RaidBossSiegeIntegrationTests.SiegeBuilding_ReducesCityDurability" methodname="SiegeBuilding_ReducesCityDurability" classname="FantasyMerchant.Tests.Editor.RaidBossSiegeIntegrationTests" runstate="Runnable" seed="457959534" result="Passed" start-time="2026-05-18 01:26:04Z" end-time="2026-05-18 01:26:04Z" duration="0.000598" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[CityDefense] RAID_SIEGE_TARGET took 10 siege damage. Durability 40/50. Ruined=False
+Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

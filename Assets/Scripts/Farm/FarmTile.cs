@@ -1,3 +1,4 @@
+using FantasyMerchant.Environment;
 using UnityEngine;
 
 namespace FantasyMerchant.Farm
@@ -10,7 +11,7 @@ namespace FantasyMerchant.Farm
         Ready
     }
 
-    public class FarmTile : MonoBehaviour
+    public partial class FarmTile : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer tileRenderer;
         [SerializeField] private Color emptyColor = new Color(0.25f, 0.25f, 0.25f, 1f);
@@ -61,6 +62,7 @@ namespace FantasyMerchant.Farm
             }
 
             IsWateredToday = true;
+            OnSeasonalWaterApplied();
             if (State == FarmTileState.Seeded)
             {
                 State = FarmTileState.Growing;
@@ -72,26 +74,7 @@ namespace FantasyMerchant.Farm
 
         public void AdvanceDay(float growthMultiplier = 1f)
         {
-            if (Crop == null)
-            {
-                return;
-            }
-
-            if (IsWateredToday)
-            {
-                growthProgress += Mathf.Max(0f, growthMultiplier);
-                DaysGrown = Mathf.FloorToInt(growthProgress);
-            }
-
-            IsWateredToday = false;
-            FarmTileState nextState = DaysGrown >= Crop.GrowDays ? FarmTileState.Ready : FarmTileState.Growing;
-            if (nextState == FarmTileState.Ready && State != FarmTileState.Ready)
-            {
-                Debug.Log("[Farm] Crop ready to harvest: " + Crop.CropId + " (growDays=" + Crop.GrowDays + ", daysGrown=" + DaysGrown + ")");
-            }
-
-            State = nextState;
-            RefreshVisual();
+            AdvanceDaySeasonal(growthMultiplier, SeasonType.Summer, WeatherType.Sunny);
         }
 
         public int Harvest()

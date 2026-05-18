@@ -1,5 +1,6 @@
 ﻿<Solution>
   <Project Path="FantasyMerchant.Runtime.csproj" />
   <Project Path="FantasyMerchant.Tests.Editor.csproj" />
+  <Project Path="FantasyMerchant.Tests.PlayMode.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
 </Solution>

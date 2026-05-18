@@ -57,7 +57,14 @@ public class SimpleEnemy : MonoBehaviour, IHittable
         var boxCol = GetComponent<BoxCollider2D>();
         if (boxCol != null)
         {
-            Destroy(boxCol);
+            if (Application.isPlaying)
+            {
+                Destroy(boxCol);
+            }
+            else
+            {
+                DestroyImmediate(boxCol);
+            }
         }
         var circleCol = GetComponent<CircleCollider2D>();
         if (circleCol == null)
@@ -141,6 +148,11 @@ public class SimpleEnemy : MonoBehaviour, IHittable
         }
         if (targetStats == null)
         {
+            if (PlayerStats.Instance == null)
+            {
+                return;
+            }
+
             targetStats = PlayerStats.Instance;
         }
 
@@ -186,16 +198,34 @@ public class SimpleEnemy : MonoBehaviour, IHittable
             return;
         }
 
+        if (currentHp <= 0f)
+        {
+            return;
+        }
+
         currentHp -= damage;
         currentHp = Mathf.Max(0f, currentHp);
         UpdateHPBar();
-        StartCoroutine(HitFlash());
         if (currentHp <= 0f)
         {
             hpBarUi?.HandleDefeated();
             OnDefeated?.Invoke(this);
             OnAnyDefeated?.Invoke(this);
-            Destroy(gameObject);
+            if (Application.isPlaying)
+            {
+                Destroy(gameObject);
+            }
+            else
+            {
+                DestroyImmediate(gameObject);
+            }
+
+            return;
+        }
+
+        if (Application.isPlaying)
+        {
+            StartCoroutine(HitFlash());
         }
     }
 

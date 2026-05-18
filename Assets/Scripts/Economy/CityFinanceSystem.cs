@@ -82,6 +82,8 @@ namespace FantasyMerchant.Economy
                 Debug.LogWarning("[LoanShark] Loan denied: loans disabled (phase gate).");
                 return false;
             }
+
+            ledger ??= LedgerSystem.Instance;
             if (ledger == null)
             {
                 Debug.LogWarning("[LoanShark] Loan denied: ledger not ready.");
@@ -361,6 +363,64 @@ namespace FantasyMerchant.Economy
             }
 
             return ids;
+        }
+
+        /// <summary>Writes loan snapshot fields on <paramref name="file"/> for <see cref="SaveSystem.CaptureCurrentState"/>.</summary>
+        public void PopulateLoanFieldsForSave(GameSaveFile file)
+        {
+            if (file == null)
+            {
+                return;
+            }
+
+            file.isLoanActive = activeLoan != null;
+            file.loanPlanId = activeLoan != null ? activeLoan.planId : string.Empty;
+            file.activeLoanAmount = activeLoan != null ? Mathf.Max(0, activeLoan.outstandingDebt) : 0;
+            file.loanInterestRate = activeLoan != null ? activeLoan.missPenaltyRate : 0f;
+            file.loanDueDay = activeLoan != null ? activeLoan.remainingDays : 0;
+            file.loanDailyInstallment = activeLoan != null ? Mathf.Max(0, activeLoan.dailyInstallment) : 0;
+            file.loanDelinquentDays = Mathf.Max(0, delinquentDays);
+            file.loanUnpaidMaintenanceDebt = Mathf.Max(0, unpaidMaintenanceDebt);
+        }
+
+        /// <summary>Restores loan + delinquency counters from <paramref name="file"/> after <see cref="SaveSystem.ApplySaveFile"/>.</summary>
+        public void ApplyLoanFieldsFromSave(GameSaveFile file)
+        {
+            if (file == null)
+            {
+                return;
+            }
+
+            if (file.isLoanActive
+                && !string.IsNullOrWhiteSpace(file.loanPlanId)
+                && FindPlan(file.loanPlanId.Trim()) != null
+                && file.activeLoanAmount > 0)
+            {
+                activeLoan = new ActiveLoan
+                {
+                    planId = file.loanPlanId.Trim(),
+                    remainingDays = Mathf.Max(0, file.loanDueDay),
+                    dailyInstallment = Mathf.Max(0, file.loanDailyInstallment),
+                    outstandingDebt = Mathf.Max(0, file.activeLoanAmount),
+                    missPenaltyRate = Mathf.Max(0f, file.loanInterestRate)
+                };
+                if (activeLoan.remainingDays > 0 && activeLoan.dailyInstallment <= 0 && activeLoan.outstandingDebt > 0)
+                {
+                    activeLoan.dailyInstallment = Mathf.Max(1, Mathf.CeilToInt(activeLoan.outstandingDebt / (float)activeLoan.remainingDays));
+                }
+                ResolveDelinquencySystemIfNeeded();
+                delinquencySystem?.RegisterLoan(file.loanPlanId.Trim(), 1);
+            }
+            else
+            {
+                activeLoan = null;
+                delinquencySystem?.RecordPayment();
+            }
+
+            delinquentDays = Mathf.Max(0, file.loanDelinquentDays);
+            unpaidMaintenanceDebt = Mathf.Max(0, file.loanUnpaidMaintenanceDebt);
+            lastLoanInstallmentPaid = false;
+            city?.SetDelinquentDays(delinquentDays);
         }
     }
 }

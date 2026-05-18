@@ -1,6 +1,7 @@
 using FantasyMerchant.Economy;
 using FantasyMerchant.Combat.BossHeart;
 using FantasyMerchant.Core;
+using FantasyMerchant.Map;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using System.Collections.Generic;
@@ -281,7 +282,25 @@ namespace FantasyMerchant.Combat.Dungeon
 
         private void ExitDungeon()
         {
-            SceneManager.LoadScene(returnSceneName);
+            LeaveDungeonToReturnScene();
+        }
+
+        private void LeaveDungeonToReturnScene()
+        {
+            string fallback = string.IsNullOrWhiteSpace(returnSceneName)
+                ? CityNavContext.MainSceneName
+                : returnSceneName;
+            string scene = DungeonNavContext.GetReturnSceneName(fallback);
+
+            if (DungeonNavContext.HasReturn)
+            {
+                Vector3 pos = DungeonNavContext.ReturnWorldPosition;
+                DungeonNavContext.Clear();
+                ZoneSceneTeleport.LoadSceneWithReturn(scene, pos);
+                return;
+            }
+
+            SceneManager.LoadScene(scene);
         }
 
         private static void EnsureEventSystemForUi()
@@ -408,7 +427,7 @@ namespace FantasyMerchant.Combat.Dungeon
             ledger?.RecordIncome("DungeonClear", runtimeClearRewardGold);
             clearCount++;
             TryRollBossHeartDropFromDungeon();
-            SceneManager.LoadScene(returnSceneName);
+            LeaveDungeonToReturnScene();
         }
 
         private void HandleAnyMonsterDefeated(SimpleEnemy enemy)

@@ -179,7 +179,7 @@ namespace FantasyMerchant.Tools.Editor
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, MainScenePath);
             SetupStaminaHUD();
-            Debug.Log("✅ Scene setup complete!");
+            Debug.Log("[OK] Scene setup complete!");
         }
 
         [MenuItem("FantasyMerchant/Ensure UIManager In Main Scene")]
@@ -189,7 +189,7 @@ namespace FantasyMerchant.Tools.Editor
             EnsureUiManagerWiring(EnsureCanvas());
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), MainScenePath);
-            Debug.Log("✅ UIManager + GameBootstrapper.uiManager wiring saved.");
+            Debug.Log("[OK] UIManager + GameBootstrapper.uiManager wiring saved.");
         }
 
         private static void EnsureUiManagerWiring(GameObject canvas)
@@ -813,7 +813,7 @@ namespace FantasyMerchant.Tools.Editor
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, MainScenePath);
-            Debug.Log("✅ Stamina HUD setup complete!");
+            Debug.Log("[OK] Stamina HUD setup complete!");
         }
 
         private static void SetupPlayerHpHud(GameObject canvasGo)

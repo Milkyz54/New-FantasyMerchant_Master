@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.0240359">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="191" result="Passed" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.024036" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1239" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="191" result="Passed" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.019430" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="66870" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1240" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="191" result="Passed" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.018008" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1241" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="191" result="Passed" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.016682" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1242" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="191" result="Passed" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.015335" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1191" name="SeasonalFungusRulesTests" fullname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests" classname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.013131" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1197" name="FungusOnlyAppliesInRainySeason" fullname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests.FungusOnlyAppliesInRainySeason" methodname="FungusOnlyAppliesInRainySeason" classname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests" runstate="Runnable" seed="388585864" result="Passed" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.004576" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1196" name="FungusWeatherDayTracker_CapturesBeforeRoll" fullname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests.FungusWeatherDayTracker_CapturesBeforeRoll" methodname="FungusWeatherDayTracker_CapturesBeforeRoll" classname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests" runstate="Runnable" seed="77764838" result="Passed" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.001806" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1194" name="GetSeverityForDays_MatchesDocStages" fullname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests.GetSeverityForDays_MatchesDocStages" methodname="GetSeverityForDays_MatchesDocStages" classname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests" runstate="Runnable" seed="1317155048" result="Passed" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.000111" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1192" name="InfectionChance_Is30_Or50WhenAnyFungus" fullname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests.InfectionChance_Is30_Or50WhenAnyFungus" methodname="InfectionChance_Is30_Or50WhenAnyFungus" classname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests" runstate="Runnable" seed="1992778488" result="Passed" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.000318" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1193" name="RollInfects_RespectsThreshold" fullname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests.RollInfects_RespectsThreshold" methodname="RollInfects_RespectsThreshold" classname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests" runstate="Runnable" seed="1351175285" result="Passed" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.000041" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1195" name="ScaleYield_Spreading_IsHalfMinimumOne" fullname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests.ScaleYield_Spreading_IsHalfMinimumOne" methodname="ScaleYield_Spreading_IsHalfMinimumOne" classname="FantasyMerchant.Tests.Editor.SeasonalFungusRulesTests" runstate="Runnable" seed="171026577" result="Passed" start-time="2026-05-17 04:38:57Z" end-time="2026-05-17 04:38:57Z" duration="0.000101" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

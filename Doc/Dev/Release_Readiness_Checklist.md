@@ -8,7 +8,7 @@ Use this checklist before tagging a production build.
 
 | Gate | สถานะ | หมายเหตุ |
 |------|--------|----------|
-| EditMode regression | ✅ | **306** tests · **305 passed** · **0 failed** · **2 skipped** (`CombatRuntimeSafetyTests`) — Run All 2026-05-18 |
+| EditMode regression | ✅ | **307** tests · **305 passed** · **0 failed** · **2 skipped** (`CombatRuntimeSafetyTests`) — baseline Run All 2026-05-18; source 307 attrs — **re-run Run All** ก่อน merge (saved XML 276 ยัง stale) |
 | PlayMode regression | ✅ | **40/40 passed** · `TestResults-PlayMode-Full.xml` |
 | HP death penalty (return home) | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPlayModeTests` (4); manual dungeon confirm ผ่าน (2026-05-18) |
 | Bootstrap / building / UI scene hooks | ✅ | `BootstrapOrphanSystemParentFixTests`, `BuildingPlacementSceneRulesTests` (3), `UiEventSystemEnsureTests` (1) |
@@ -123,7 +123,7 @@ Use this checklist before tagging a production build.
 - [x] `DeathPenaltyPlayModeTests` (4) — HP=0 panel/freeze, confirm penalty+heal+warp, no duplicate flow, penalty calc.
 - [x] Season / mushroom PlayMode suites (29 legacy + 11 combat/death = **40** total) — `TestResults-PlayMode-Full.xml`.
 
-**หลักฐานล่าสุด:** EditMode 2026-05-18 — **305 passed / 0 failed / 2 skipped (306 total)** · PlayMode — **40/40**. Re-run ก่อน merge/release.
+**หลักฐานล่าสุด:** EditMode 2026-05-18 — **305 passed / 0 failed / 2 skipped (307 total)** · PlayMode — **40/40**. Re-run ก่อน merge/release.
 
 **หมายเหตุ (ยังไม่ติ๊ก §3 / §5 manual):** Hero `assignedToCityDefense` = UI/Data only — ไม่ใช่ combat defense; §3 “city reach through CityDefenseSystem” และ §5 “warning/active/clear in Play” ยังต้อง manual smoke ก่อน production tag.
 

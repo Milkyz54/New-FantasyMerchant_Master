@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="15" result="Passed" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.0623093">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="282" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.062309" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1351" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="282" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.049640" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="21274" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1352" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="282" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.040104" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1353" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="282" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.035911" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1354" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="282" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.026431" total="15" passed="15" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1176" name="MultiSceneZoneIntegrationTests" fullname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests" classname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.018143" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1179" name="EventSystemPersistence_AfterClear_EnsureRecreates" fullname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests.EventSystemPersistence_AfterClear_EnsureRecreates" methodname="EventSystemPersistence_AfterClear_EnsureRecreates" classname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests" runstate="Runnable" seed="1355264481" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.006813" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1178" name="PlayerReturnPosition_MainForestCityShop_ChainPreserved" fullname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests.PlayerReturnPosition_MainForestCityShop_ChainPreserved" methodname="PlayerReturnPosition_MainForestCityShop_ChainPreserved" classname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests" runstate="Runnable" seed="568113076" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.001796" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1181" name="SceneBootstrapPersistence_InteractionManager_SingleInstanceAfterEnsure" fullname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests.SceneBootstrapPersistence_InteractionManager_SingleInstanceAfterEnsure" methodname="SceneBootstrapPersistence_InteractionManager_SingleInstanceAfterEnsure" classname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests" runstate="Runnable" seed="1733050250" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.000893" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1180" name="SceneBootstrapPersistence_ReparentOrphans_UnderBootstrap" fullname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests.SceneBootstrapPersistence_ReparentOrphans_UnderBootstrap" methodname="SceneBootstrapPersistence_ReparentOrphans_UnderBootstrap" classname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests" runstate="Runnable" seed="931592950" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.001096" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1182" name="ShopInteriorRegistry_AllRegisteredScenes_UsePrefix" fullname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests.ShopInteriorRegistry_AllRegisteredScenes_UsePrefix" methodname="ShopInteriorRegistry_AllRegisteredScenes_UsePrefix" classname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests" runstate="Runnable" seed="2040309533" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.001059" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1177" name="ZoneSceneTeleport_ApplyToPlayer_MovesRigidbody" fullname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests.ZoneSceneTeleport_ApplyToPlayer_MovesRigidbody" methodname="ZoneSceneTeleport_ApplyToPlayer_MovesRigidbody" classname="FantasyMerchant.Tests.Editor.MultiSceneZoneIntegrationTests" runstate="Runnable" seed="1538397271" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.000688" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1271" name="ShopInteriorSystemTests" fullname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests" classname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.001187" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1276" name="ShopInteriorLegacyCleanup_LegacyNames_AreDefined" fullname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests.ShopInteriorLegacyCleanup_LegacyNames_AreDefined" methodname="ShopInteriorLegacyCleanup_LegacyNames_AreDefined" classname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests" runstate="Runnable" seed="1388961891" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.000089" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1273" name="ShopInteriorRegistry_HasFourteenInteriors" fullname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests.ShopInteriorRegistry_HasFourteenInteriors" methodname="ShopInteriorRegistry_HasFourteenInteriors" classname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests" runstate="Runnable" seed="275990542" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.000031" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1277" name="ShopInteriorRegistry_Pharmacy_HasCashierAndPartner" fullname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests.ShopInteriorRegistry_Pharmacy_HasCashierAndPartner" methodname="ShopInteriorRegistry_Pharmacy_HasCashierAndPartner" classname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests" runstate="Runnable" seed="1022663847" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.000108" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1274" name="ShopInteriorRegistry_RecognizesScenePrefix" fullname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests.ShopInteriorRegistry_RecognizesScenePrefix" methodname="ShopInteriorRegistry_RecognizesScenePrefix" classname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests" runstate="Runnable" seed="174709824" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.000038" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1275" name="ShopInteriorRegistry_TryGetBySceneName_ReturnsSeedDef" fullname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests.ShopInteriorRegistry_TryGetBySceneName_ReturnsSeedDef" methodname="ShopInteriorRegistry_TryGetBySceneName_ReturnsSeedDef" classname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests" runstate="Runnable" seed="1447082467" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.000073" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1272" name="ShopNavContext_StoresReturnPosition" fullname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests.ShopNavContext_StoresReturnPosition" methodname="ShopNavContext_StoresReturnPosition" classname="FantasyMerchant.Tests.Editor.ShopInteriorSystemTests" runstate="Runnable" seed="159049082" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.000078" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1347" name="ZoneNavContextTests" fullname="FantasyMerchant.Tests.Editor.ZoneNavContextTests" classname="FantasyMerchant.Tests.Editor.ZoneNavContextTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.000554" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1348" name="CityNavContext_StoresReturnPosition" fullname="FantasyMerchant.Tests.Editor.ZoneNavContextTests.CityNavContext_StoresReturnPosition" methodname="CityNavContext_StoresReturnPosition" classname="FantasyMerchant.Tests.Editor.ZoneNavContextTests" runstate="Runnable" seed="1372490683" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.000157" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1350" name="DungeonNavContext_ReturnsForestWhenSet" fullname="FantasyMerchant.Tests.Editor.ZoneNavContextTests.DungeonNavContext_ReturnsForestWhenSet" methodname="DungeonNavContext_ReturnsForestWhenSet" classname="FantasyMerchant.Tests.Editor.ZoneNavContextTests" runstate="Runnable" seed="1199967649" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.000075" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1349" name="ForestNavContext_StoresReturnPosition" fullname="FantasyMerchant.Tests.Editor.ZoneNavContextTests.ForestNavContext_StoresReturnPosition" methodname="ForestNavContext_StoresReturnPosition" classname="FantasyMerchant.Tests.Editor.ZoneNavContextTests" runstate="Runnable" seed="917236820" result="Passed" start-time="2026-05-18 02:39:46Z" end-time="2026-05-18 02:39:46Z" duration="0.000050" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -10,8 +10,12 @@ namespace FantasyMerchant.Farm
         [SerializeField] private Color seededColor = new Color(0.52f, 0.38f, 0.2f, 0.95f);
         [SerializeField] private Color growingColor = new Color(0.2f, 0.85f, 0.32f, 0.98f);
         [SerializeField] private Color readyColor = new Color(0.95f, 0.93f, 0.2f, 1f);
+        [SerializeField] private Color fungusInitialColor = new Color(0.95f, 0.75f, 0.15f, 1f);
+        [SerializeField] private Color fungusSpreadingColor = new Color(0.9f, 0.45f, 0.1f, 1f);
 
         private Transform growthVisual;
+        private Transform fungusIndicator;
+        private SpriteRenderer fungusRenderer;
         private SpriteRenderer growthRenderer;
         private static Sprite sharedWhiteSprite;
 
@@ -22,6 +26,14 @@ namespace FantasyMerchant.Farm
         }
 
         public void ApplyVisual(FarmPlotWorldInteract.PlotState state, float growthPercent)
+        {
+            ApplyVisual(state, growthPercent, FungusSeverity.None);
+        }
+
+        public void ApplyVisual(
+            FarmPlotWorldInteract.PlotState state,
+            float growthPercent,
+            FungusSeverity fungusSeverity)
         {
             EnsureVisuals();
             growthPercent = Mathf.Clamp01(growthPercent);
@@ -63,6 +75,19 @@ namespace FantasyMerchant.Farm
                 float size = Mathf.Lerp(0.1f, 0.5f, growthPercent);
                 growthVisual.localScale = new Vector3(size, size, 1f);
                 growthVisual.gameObject.SetActive(state == FarmPlotWorldInteract.PlotState.Growing || state == FarmPlotWorldInteract.PlotState.Ready || state == FarmPlotWorldInteract.PlotState.Seeded);
+            }
+
+            if (fungusIndicator != null)
+            {
+                bool showFungus = fungusSeverity != FungusSeverity.None
+                    && state != FarmPlotWorldInteract.PlotState.Empty;
+                fungusIndicator.gameObject.SetActive(showFungus);
+                if (showFungus && fungusRenderer != null)
+                {
+                    fungusRenderer.color = fungusSeverity == FungusSeverity.Spreading
+                        ? fungusSpreadingColor
+                        : fungusInitialColor;
+                }
             }
         }
 
@@ -111,6 +136,35 @@ namespace FantasyMerchant.Farm
 
                 growthRenderer.sprite = GetWhiteSprite();
                 growthRenderer.sortingOrder = 43;
+            }
+
+            if (fungusIndicator == null)
+            {
+                Transform existing = transform.Find("FungusIndicator");
+                if (existing != null)
+                {
+                    fungusIndicator = existing;
+                }
+                else
+                {
+                    GameObject go = new GameObject("FungusIndicator");
+                    go.transform.SetParent(transform, false);
+                    fungusIndicator = go.transform;
+                    fungusIndicator.localPosition = new Vector3(0f, 0.32f, 0f);
+                    fungusIndicator.localScale = new Vector3(0.42f, 0.42f, 1f);
+                }
+            }
+
+            if (fungusIndicator != null && fungusRenderer == null)
+            {
+                fungusRenderer = fungusIndicator.GetComponent<SpriteRenderer>();
+                if (fungusRenderer == null)
+                {
+                    fungusRenderer = fungusIndicator.gameObject.AddComponent<SpriteRenderer>();
+                }
+
+                fungusRenderer.sprite = GetWhiteSprite();
+                fungusRenderer.sortingOrder = 55;
             }
         }
 

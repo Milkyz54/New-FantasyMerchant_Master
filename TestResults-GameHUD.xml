@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-18 01:04:42Z" end-time="2026-05-18 01:04:42Z" duration="0.1791464">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="264" result="Passed" start-time="2026-05-18 01:04:42Z" end-time="2026-05-18 01:04:42Z" duration="0.179146" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1330" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="264" result="Passed" start-time="2026-05-18 01:04:42Z" end-time="2026-05-18 01:04:42Z" duration="0.175260" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="9219" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1331" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="264" result="Passed" start-time="2026-05-18 01:04:42Z" end-time="2026-05-18 01:04:42Z" duration="0.174216" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1332" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="264" result="Passed" start-time="2026-05-18 01:04:42Z" end-time="2026-05-18 01:04:42Z" duration="0.173300" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1333" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="264" result="Passed" start-time="2026-05-18 01:04:42Z" end-time="2026-05-18 01:04:42Z" duration="0.172382" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1083" name="GameHUDTests" fullname="FantasyMerchant.Tests.Editor.GameHUDTests" classname="FantasyMerchant.Tests.Editor.GameHUDTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-18 01:04:42Z" end-time="2026-05-18 01:04:42Z" duration="0.170076" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1085" name="LegacyHud_DoesNotInterfere_WithPlayerHpHUD" fullname="FantasyMerchant.Tests.Editor.GameHUDTests.LegacyHud_DoesNotInterfere_WithPlayerHpHUD" methodname="LegacyHud_DoesNotInterfere_WithPlayerHpHUD" classname="FantasyMerchant.Tests.Editor.GameHUDTests" runstate="Runnable" seed="1130969650" result="Passed" start-time="2026-05-18 01:04:42Z" end-time="2026-05-18 01:04:42Z" duration="0.163992" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1086" name="LegacyHud_DoesNotInterfere_WithStaminaHUD" fullname="FantasyMerchant.Tests.Editor.GameHUDTests.LegacyHud_DoesNotInterfere_WithStaminaHUD" methodname="LegacyHud_DoesNotInterfere_WithStaminaHUD" classname="FantasyMerchant.Tests.Editor.GameHUDTests" runstate="Runnable" seed="1567988699" result="Passed" start-time="2026-05-18 01:04:42Z" end-time="2026-05-18 01:04:42Z" duration="0.000768" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1084" name="LegacyHud_IsDisabledByDefault" fullname="FantasyMerchant.Tests.Editor.GameHUDTests.LegacyHud_IsDisabledByDefault" methodname="LegacyHud_IsDisabledByDefault" classname="FantasyMerchant.Tests.Editor.GameHUDTests" runstate="Runnable" seed="519750266" result="Passed" start-time="2026-05-18 01:04:42Z" end-time="2026-05-18 01:04:42Z" duration="0.000165" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

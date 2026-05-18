@@ -143,11 +143,12 @@ namespace FantasyMerchant.Tests.Editor
             inventory.AddItem("HEART_T1", 1);
             city.Initialize(ledger, inventory);
             daily.Initialize();
-            Assert.IsTrue(city.Unlock("AMUSEMENT_PARK", "HEART_T1"));
+            BuildingDataCatalog.EnsureLoaded();
+            Assert.IsTrue(city.Unlock("AM001", "HEART_T1"));
 
             SetField(city, "buildingMaintenanceCsv", new TextAsset(
                 "BuildingId,Tier,DailyMaintenanceCost\n" +
-                "AMUSEMENT_PARK,1,100\n"));
+                "AM001,1,100\n"));
             city.Initialize(ledger, inventory);
 
             finance.Initialize(ledger, city, daily);
@@ -157,7 +158,7 @@ namespace FantasyMerchant.Tests.Editor
             }
 
             Assert.Greater(finance.DelinquentDays, 5);
-            Assert.IsTrue(city.IsBuildingDamaged("AMUSEMENT_PARK"));
+            Assert.IsTrue(city.IsBuildingDamaged("AM001"));
 
             Object.DestroyImmediate(ledgerGo);
             Object.DestroyImmediate(invGo);

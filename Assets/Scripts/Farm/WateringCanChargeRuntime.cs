@@ -15,6 +15,14 @@ namespace FantasyMerchant.Farm
             currentCharge = MaxCharge;
         }
 
+        /// <summary>Raises charge to <see cref="MaxCharge"/>; returns units added.</summary>
+        public static int RefillMissingToMax()
+        {
+            int before = CurrentCharge;
+            RefillToMax();
+            return CurrentCharge - before;
+        }
+
         public static void SetCharge(int charge)
         {
             currentCharge = Mathf.Clamp(charge, 0, MaxCharge);

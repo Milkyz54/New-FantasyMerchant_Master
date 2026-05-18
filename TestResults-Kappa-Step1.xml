@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="11" result="Passed" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.3825926">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="227" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.382593" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1284" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="227" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.365475" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="78382" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1285" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="227" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.357234" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1286" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="227" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.350259" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1287" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="227" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.339101" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1118" name="KappaSpawnSystemTests" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.305408" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1127" name="AlreadyActive_Midnight_HeavyRain_DoesNotSpawnTwice" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.AlreadyActive_Midnight_HeavyRain_DoesNotSpawnTwice" methodname="AlreadyActive_Midnight_HeavyRain_DoesNotSpawnTwice" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="1064502461" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.090335" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Kappa spawned at (-3.00, 4.00, 0.00)
+Weather forced to HeavyRain
+]]></output>
+              </test-case>
+              <test-case id="1123" name="DuplicatePlaceholders_DisablesExtras_ExactlyOneActiveAfterForceSpawn" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.DuplicatePlaceholders_DisablesExtras_ExactlyOneActiveAfterForceSpawn" methodname="DuplicatePlaceholders_DisablesExtras_ExactlyOneActiveAfterForceSpawn" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="1535321617" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.013224" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[KappaSpawnSystem] Found 2 objects named 'KappaNpcPlaceholder'. Using the first by instance ID; disable or delete extras (menu: FantasyMerchant / Cleanup Duplicate KappaNpcPlaceholders).
+Kappa spawned at (-3.00, 4.00, 0.00)
+]]></output>
+              </test-case>
+              <test-case id="1122" name="ForceSpawnKappa_ActivatesPlaceholder_AndSetsExpectedWorldPosition" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.ForceSpawnKappa_ActivatesPlaceholder_AndSetsExpectedWorldPosition" methodname="ForceSpawnKappa_ActivatesPlaceholder_AndSetsExpectedWorldPosition" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="2109621953" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.003565" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Kappa spawned at (-3.00, 4.00, 0.00)
+]]></output>
+              </test-case>
+              <test-case id="1121" name="KappaSpawnSceneGate_IsForestScene_MatchesForestZoneName" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.KappaSpawnSceneGate_IsForestScene_MatchesForestZoneName" methodname="KappaSpawnSceneGate_IsForestScene_MatchesForestZoneName" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="1689006930" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.000457" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1119" name="KappaSpawnSceneGate_IsHeavyRainForKappaSpawn_OnlyHeavyRain" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.KappaSpawnSceneGate_IsHeavyRainForKappaSpawn_OnlyHeavyRain" methodname="KappaSpawnSceneGate_IsHeavyRainForKappaSpawn_OnlyHeavyRain" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="1220390013" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.000452" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1120" name="KappaSpawnSceneGate_TryGetForestZoneLoadedScene_WhenNoForest_ReturnsFalse" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.KappaSpawnSceneGate_TryGetForestZoneLoadedScene_WhenNoForest_ReturnsFalse" methodname="KappaSpawnSceneGate_TryGetForestZoneLoadedScene_WhenNoForest_ReturnsFalse" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="2144064467" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.000425" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1124" name="Midnight_HeavyRain_AndSpawnRoll_Fails_KappaStaysHidden" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.Midnight_HeavyRain_AndSpawnRoll_Fails_KappaStaysHidden" methodname="Midnight_HeavyRain_AndSpawnRoll_Fails_KappaStaysHidden" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="799167560" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.059556" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Weather forced to HeavyRain
+]]></output>
+              </test-case>
+              <test-case id="1125" name="Midnight_HeavyRain_RollFails" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.Midnight_HeavyRain_RollFails" methodname="Midnight_HeavyRain_RollFails" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="772936007" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.059395" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Weather forced to HeavyRain
+]]></output>
+              </test-case>
+              <test-case id="1126" name="Midnight_HeavyRain_RollPasses_KappaPlaceholderBecomesActive" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.Midnight_HeavyRain_RollPasses_KappaPlaceholderBecomesActive" methodname="Midnight_HeavyRain_RollPasses_KappaPlaceholderBecomesActive" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="1559945989" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.026727" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Weather forced to HeavyRain
+]]></output>
+              </test-case>
+              <test-case id="1128" name="Midnight_NotHeavyRain_DoesNotSpawn_EvenWithPassingRoll" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.Midnight_NotHeavyRain_DoesNotSpawn_EvenWithPassingRoll" methodname="Midnight_NotHeavyRain_DoesNotSpawn_EvenWithPassingRoll" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="1074794508" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.034576" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1129" name="Midnight_Rainy_DoesNotSpawn_EvenWithPassingRoll" fullname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests.Midnight_Rainy_DoesNotSpawn_EvenWithPassingRoll" methodname="Midnight_Rainy_DoesNotSpawn_EvenWithPassingRoll" classname="FantasyMerchant.Tests.Editor.KappaSpawnSystemTests" runstate="Runnable" seed="1168042303" result="Passed" start-time="2026-05-17 11:47:07Z" end-time="2026-05-17 11:47:07Z" duration="0.001188" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

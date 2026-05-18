@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="8" result="Passed" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.0303129">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="205" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.030313" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1256" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="205" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.025620" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="72749" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1257" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="205" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.024025" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1258" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="205" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.022631" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1259" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="205" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.020994" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1159" name="PriceVolatilitySystemTests" fullname="FantasyMerchant.Tests.Editor.PriceVolatilitySystemTests" classname="FantasyMerchant.Tests.Editor.PriceVolatilitySystemTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.017092" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1160" name="Apply_UsesCsvMultiplier" fullname="FantasyMerchant.Tests.Editor.PriceVolatilitySystemTests.Apply_UsesCsvMultiplier" methodname="Apply_UsesCsvMultiplier" classname="FantasyMerchant.Tests.Editor.PriceVolatilitySystemTests" runstate="Runnable" seed="2071286486" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.009323" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1161" name="GetMultiplier_Phase1_ReturnsOne" fullname="FantasyMerchant.Tests.Editor.PriceVolatilitySystemTests.GetMultiplier_Phase1_ReturnsOne" methodname="GetMultiplier_Phase1_ReturnsOne" classname="FantasyMerchant.Tests.Editor.PriceVolatilitySystemTests" runstate="Runnable" seed="1381568402" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.000511" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1198" name="SeasonalPriceRulesTests" fullname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests" classname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.001154" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1201" name="Apple_Winter_IsFifteenPercentPremium" fullname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests.Apple_Winter_IsFifteenPercentPremium" methodname="Apple_Winter_IsFifteenPercentPremium" classname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests" runstate="Runnable" seed="1712776382" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.000127" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1200" name="Cucumber_Rainy_IsTenPercentDiscount" fullname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests.Cucumber_Rainy_IsTenPercentDiscount" methodname="Cucumber_Rainy_IsTenPercentDiscount" classname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests" runstate="Runnable" seed="1645096518" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.000042" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1202" name="FishMeat_Winter_IsThirtyPercentPremium" fullname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests.FishMeat_Winter_IsThirtyPercentPremium" methodname="FishMeat_Winter_IsThirtyPercentPremium" classname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests" runstate="Runnable" seed="1715114879" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.000037" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1204" name="MagicFruit_AllSeasons_StayFlat" fullname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests.MagicFruit_AllSeasons_StayFlat" methodname="MagicFruit_AllSeasons_StayFlat" classname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests" runstate="Runnable" seed="687669963" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.000050" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1199" name="Tomato_Summer_IsTenPercentDiscount" fullname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests.Tomato_Summer_IsTenPercentDiscount" methodname="Tomato_Summer_IsTenPercentDiscount" classname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests" runstate="Runnable" seed="1485101712" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.000039" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1203" name="UnknownItem_ReturnsNeutralMultiplier" fullname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests.UnknownItem_ReturnsNeutralMultiplier" methodname="UnknownItem_ReturnsNeutralMultiplier" classname="FantasyMerchant.Tests.Editor.SeasonalPriceRulesTests" runstate="Runnable" seed="428450581" result="Passed" start-time="2026-05-17 08:42:41Z" end-time="2026-05-17 08:42:41Z" duration="0.000029" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

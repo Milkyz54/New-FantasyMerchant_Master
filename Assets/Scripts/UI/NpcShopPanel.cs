@@ -2,10 +2,12 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using FantasyMerchant.City;
+using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Player;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
@@ -32,6 +34,8 @@ namespace FantasyMerchant.UI
         private NpcMerchantShopKind activeMerchantKind = NpcMerchantShopKind.SeedShop;
         private readonly List<ItemDbEntry> merchantInventory = new List<ItemDbEntry>();
         private readonly List<BuildingEntryJson> buildingInventory = new List<BuildingEntryJson>();
+        private readonly List<(string itemId, int quantity)> sellRowBuffer = new List<(string, int)>();
+        private bool shopUiSellTabSelected;
 
         private void Awake()
         {
@@ -88,6 +92,8 @@ namespace FantasyMerchant.UI
         /// <inheritdoc cref="Open"/>
         public void Open(NpcMerchantShopKind shopKind)
         {
+            EnsureEventSystemExists();
+            shopUiSellTabSelected = false;
             activeMerchantKind = shopKind;
             gameObject.SetActive(true);
             RefreshMerchantInventory();
@@ -99,6 +105,31 @@ namespace FantasyMerchant.UI
         public void Close()
         {
             gameObject.SetActive(false);
+        }
+
+        /// <summary>Runtime-built shop (same pattern as <see cref="PauseMenuSetup"/>): UI clicks need an active EventSystem.</summary>
+        private static void EnsureEventSystemExists()
+        {
+            if (EventSystem.current != null)
+            {
+                return;
+            }
+
+            GameObject eventSystemObject = GameObject.Find("EventSystem");
+            EventSystem eventSystem = eventSystemObject != null ? eventSystemObject.GetComponent<EventSystem>() : null;
+            if (eventSystem == null)
+            {
+                GameObject target = eventSystemObject ?? new GameObject("EventSystem");
+                if (target.GetComponent<EventSystem>() == null)
+                {
+                    target.AddComponent<EventSystem>();
+                }
+
+                if (target.GetComponent<StandaloneInputModule>() == null)
+                {
+                    target.AddComponent<StandaloneInputModule>();
+                }
+            }
         }
 
         private void HandleGoldChanged(int _)
@@ -174,6 +205,7 @@ namespace FantasyMerchant.UI
             }
 
             ItemDatabase.CollectNpcMerchantShopInventory(activeMerchantKind, merchantInventory);
+            SeasonalNpcShopItemGate.FilterMerchantInventory(merchantInventory);
         }
 
         private static int CompareBuildingDisplayOrder(BuildingEntryJson a, BuildingEntryJson b)
@@ -241,7 +273,7 @@ namespace FantasyMerchant.UI
             srt.anchorMin = new Vector2(0f, 0f);
             srt.anchorMax = new Vector2(1f, 1f);
             srt.offsetMin = new Vector2(24f, 24f);
-            srt.offsetMax = new Vector2(-24f, -100f);
+            srt.offsetMax = new Vector2(-24f, -140f);
             ScrollRect sr = scrollGo.AddComponent<ScrollRect>();
             sr.horizontal = false;
             sr.vertical = true;
@@ -305,6 +337,36 @@ namespace FantasyMerchant.UI
             crt.pivot = new Vector2(1f, 0.5f);
             crt.sizeDelta = new Vector2(64f, 56f);
             crt.anchoredPosition = new Vector2(-16f, 0f);
+
+            GameObject tabRow = CreateChild(panel, "TabBar", true);
+            RectTransform tabRt = tabRow.GetComponent<RectTransform>();
+            tabRt.anchorMin = new Vector2(0f, 1f);
+            tabRt.anchorMax = new Vector2(1f, 1f);
+            tabRt.pivot = new Vector2(0.5f, 1f);
+            tabRt.sizeDelta = new Vector2(0f, 44f);
+            tabRt.anchoredPosition = new Vector2(0f, -88f);
+            Image tabBg = tabRow.AddComponent<Image>();
+            tabBg.color = new Color(1f, 0.97f, 0.99f, 0.85f);
+            tabBg.raycastTarget = true;
+            HorizontalLayoutGroup tabH = tabRow.AddComponent<HorizontalLayoutGroup>();
+            tabH.padding = new RectOffset(24, 24, 4, 4);
+            tabH.spacing = 12f;
+            tabH.childAlignment = TextAnchor.MiddleCenter;
+            tabH.childForceExpandHeight = true;
+            tabH.childForceExpandWidth = true;
+            tabH.childControlHeight = true;
+            tabH.childControlWidth = true;
+
+            Button tabBuy = CreateButton(tabRow.transform, "TabBuy", "Buy", 24, BuyPink, OnBuyTabClicked);
+            LayoutElement tabBuyLe = tabBuy.gameObject.AddComponent<LayoutElement>();
+            tabBuyLe.flexibleWidth = 1f;
+            tabBuyLe.preferredHeight = 36f;
+            Button tabSell = CreateButton(tabRow.transform, "TabSell", "Sell", 24, HeaderAccent, OnSellTabClicked);
+            LayoutElement tabSellLe = tabSell.gameObject.AddComponent<LayoutElement>();
+            tabSellLe.flexibleWidth = 1f;
+            tabSellLe.preferredHeight = 36f;
+
+            tabRow.transform.SetSiblingIndex(1);
         }
 
         private void RebuildRows()
@@ -320,6 +382,12 @@ namespace FantasyMerchant.UI
             }
 
             int balance = GetLedgerGoldForUi();
+
+            if (shopUiSellTabSelected)
+            {
+                RebuildSellRows();
+                return;
+            }
 
             if (activeMerchantKind == NpcMerchantShopKind.BuildingShop)
             {
@@ -421,6 +489,167 @@ namespace FantasyMerchant.UI
             wle.preferredHeight = 22f;
         }
 
+        private void OnBuyTabClicked()
+        {
+            shopUiSellTabSelected = false;
+            RebuildRows();
+        }
+
+        private void OnSellTabClicked()
+        {
+            shopUiSellTabSelected = true;
+            RebuildRows();
+        }
+
+        private static int GetSellUnitPriceGold(string itemId) =>
+            SeasonalSellPriceResolver.GetUnitSellPrice(itemId);
+
+        private void RebuildSellRows()
+        {
+            InventorySystem inv = InventorySystem.Instance;
+            if (inv == null)
+            {
+                AddSellMessageRow("Bag not available.");
+                return;
+            }
+
+            InventoryItemSnapshot[] snaps = inv.CaptureInventoryForSave();
+            sellRowBuffer.Clear();
+            if (snaps != null)
+            {
+                for (int i = 0; i < snaps.Length; i++)
+                {
+                    InventoryItemSnapshot s = snaps[i];
+                    if (s == null || string.IsNullOrWhiteSpace(s.itemId) || s.quantity <= 0)
+                    {
+                        continue;
+                    }
+
+                    sellRowBuffer.Add((s.itemId.Trim(), s.quantity));
+                }
+            }
+
+            if (sellRowBuffer.Count == 0)
+            {
+                AddSellMessageRow("No items in bag.");
+                return;
+            }
+
+            sellRowBuffer.Sort((a, b) =>
+                string.Compare(
+                    ItemDatabase.GetItemDisplayName(a.itemId),
+                    ItemDatabase.GetItemDisplayName(b.itemId),
+                    StringComparison.OrdinalIgnoreCase));
+
+            for (int i = 0; i < sellRowBuffer.Count; i++)
+            {
+                (string itemId, int quantity) = sellRowBuffer[i];
+                string title = ItemDatabase.GetItemDisplayName(itemId);
+                int unit = GetSellUnitPriceGold(itemId);
+                AddSellRow(itemId, title, quantity, unit);
+            }
+        }
+
+        private void AddSellMessageRow(string message)
+        {
+            GameObject row = CreateChild(scrollContent.gameObject, "SellMsg", true);
+            RectTransform rr = row.GetComponent<RectTransform>();
+            rr.sizeDelta = new Vector2(0f, 56f);
+            TextMeshProUGUI tmp = CreateTmp(row.transform, "Text", message, 26, TextAlignmentOptions.Midline);
+            LayoutElement le = tmp.gameObject.AddComponent<LayoutElement>();
+            le.preferredHeight = 48f;
+        }
+
+        private void AddSellRow(string itemId, string titleTh, int quantity, int unitPrice)
+        {
+            GameObject row = CreateChild(scrollContent.gameObject, "SellRow_" + itemId, true);
+            RectTransform rr = row.GetComponent<RectTransform>();
+            rr.sizeDelta = new Vector2(0f, 96f);
+            HorizontalLayoutGroup h = row.AddComponent<HorizontalLayoutGroup>();
+            h.padding = new RectOffset(12, 12, 8, 8);
+            h.spacing = 16f;
+            h.childAlignment = TextAnchor.MiddleLeft;
+            h.childForceExpandHeight = true;
+            h.childForceExpandWidth = false;
+
+            GameObject iconGo = CreateChild(row, "Icon", true);
+            RectTransform ir = iconGo.GetComponent<RectTransform>();
+            ir.sizeDelta = new Vector2(80f, 80f);
+            LayoutElement ile = iconGo.AddComponent<LayoutElement>();
+            ile.preferredWidth = 80f;
+            ile.preferredHeight = 80f;
+            Image iconImg = iconGo.AddComponent<Image>();
+            iconImg.sprite = ShopPlaceholderSprites.GetOrCreate(itemId, 80);
+            iconImg.preserveAspect = true;
+            Outline io = iconGo.AddComponent<Outline>();
+            io.effectColor = OutlineBrown;
+            io.effectDistance = new Vector2(3f, -3f);
+
+            GameObject textCol = CreateChild(row, "Texts", true);
+            LayoutElement tle = textCol.AddComponent<LayoutElement>();
+            tle.flexibleWidth = 1f;
+            VerticalLayoutGroup v = textCol.AddComponent<VerticalLayoutGroup>();
+            v.childAlignment = TextAnchor.MiddleLeft;
+            v.spacing = 4f;
+            TextMeshProUGUI nameTmp = CreateTmp(textCol.transform, "Name", titleTh, 28, TextAlignmentOptions.MidlineLeft);
+            LayoutElement nle = nameTmp.gameObject.AddComponent<LayoutElement>();
+            nle.preferredHeight = 36f;
+            string detail = $"Qty: {quantity:N0}    {unitPrice:N0} gold each";
+            TextMeshProUGUI detailTmp = CreateTmp(textCol.transform, "Detail", detail, 24, TextAlignmentOptions.MidlineLeft);
+            detailTmp.color = new Color(0.35f, 0.3f, 0.28f, 1f);
+            LayoutElement dle = detailTmp.gameObject.AddComponent<LayoutElement>();
+            dle.preferredHeight = 30f;
+
+            GameObject btnCol = CreateChild(row, "SellCol", true);
+            LayoutElement ble = btnCol.AddComponent<LayoutElement>();
+            ble.preferredWidth = 200f;
+            VerticalLayoutGroup bv = btnCol.AddComponent<VerticalLayoutGroup>();
+            bv.childAlignment = TextAnchor.MiddleCenter;
+            bv.spacing = 4f;
+
+            int capturedPrice = unitPrice;
+            string capturedId = itemId;
+            Button sell = CreateButton(btnCol.transform, "Sell", "Sell", 26, BuyPink, () =>
+            {
+                if (!TrySellOne(capturedId, capturedPrice))
+                {
+                    return;
+                }
+
+                RefreshHeaderTexts();
+                RebuildRows();
+            });
+            LayoutElement sellLe = sell.gameObject.AddComponent<LayoutElement>();
+            sellLe.preferredHeight = 48f;
+            sell.interactable = quantity > 0;
+            ColorBlock scb = sell.colors;
+            scb.disabledColor = new Color(0.75f, 0.75f, 0.78f, 0.6f);
+            sell.colors = scb;
+        }
+
+        private static bool TrySellOne(string itemId, int unitGold)
+        {
+            InventorySystem inv = InventorySystem.Instance;
+            LedgerSystem led = ResolveLedger();
+            if (inv == null || led == null)
+            {
+                return false;
+            }
+
+            if (inv.GetCount(itemId) < 1)
+            {
+                return false;
+            }
+
+            if (!inv.RemoveItem(itemId, 1))
+            {
+                return false;
+            }
+
+            led.RecordIncome("NpcShopSell", unitGold);
+            return true;
+        }
+
         private static bool TryPurchase(string id, int price, bool purchaseAsItem)
         {
             LedgerSystem led = ResolveLedger();
@@ -444,6 +673,11 @@ namespace FantasyMerchant.UI
                 }
 
                 return shop.TryPurchaseItem(id, 1, led, inv);
+            }
+
+            if (PlayerStats.Instance == null)
+            {
+                return false;
             }
 
             return shop.TryPurchaseBuildingFromNpc(id, PlayerStats.Instance);
@@ -504,6 +738,7 @@ namespace FantasyMerchant.UI
             o.effectColor = OutlineBrown;
             o.effectDistance = new Vector2(3f, -3f);
             Button btn = go.AddComponent<Button>();
+            btn.targetGraphic = img;
             btn.onClick.AddListener(() => onClick?.Invoke());
             GameObject txtGo = CreateChild(go, "Label", true);
             RectTransform tr = txtGo.GetComponent<RectTransform>();

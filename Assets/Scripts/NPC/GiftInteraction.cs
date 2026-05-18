@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
@@ -32,6 +33,46 @@ namespace FantasyMerchant.NPC
         private Text resultText;
         private readonly List<GameObject> rows = new List<GameObject>();
         private Font cachedFont;
+
+        private void OnEnable()
+        {
+            StartCoroutine(RefreshPlayerNearbyNextFrame());
+        }
+
+        private IEnumerator RefreshPlayerNearbyNextFrame()
+        {
+            yield return null;
+            SyncPlayerNearbyFromPhysics();
+        }
+
+        private void SyncPlayerNearbyFromPhysics()
+        {
+            playerNearby = false;
+            if (string.IsNullOrEmpty(playerTag))
+            {
+                return;
+            }
+
+            Collider2D self = GetComponent<Collider2D>();
+            if (self == null)
+            {
+                return;
+            }
+
+            ContactFilter2D filter = new ContactFilter2D();
+            filter.useTriggers = true;
+            Collider2D[] hits = new Collider2D[4];
+            int count = self.Overlap(filter, hits);
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D other = hits[i];
+                if (other != null && other.CompareTag(playerTag))
+                {
+                    playerNearby = true;
+                    return;
+                }
+            }
+        }
 
         private void Update()
         {

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-18 01:15:31Z" end-time="2026-05-18 01:15:31Z" duration="0.0380974">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="269" result="Passed" start-time="2026-05-18 01:15:31Z" end-time="2026-05-18 01:15:31Z" duration="0.038097" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1336" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="269" result="Passed" start-time="2026-05-18 01:15:31Z" end-time="2026-05-18 01:15:31Z" duration="0.034588" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="10172" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1337" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="269" result="Passed" start-time="2026-05-18 01:15:31Z" end-time="2026-05-18 01:15:31Z" duration="0.033612" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1338" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="269" result="Passed" start-time="2026-05-18 01:15:31Z" end-time="2026-05-18 01:15:31Z" duration="0.032724" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1339" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="269" result="Passed" start-time="2026-05-18 01:15:31Z" end-time="2026-05-18 01:15:31Z" duration="0.031842" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1040" name="CityDefenseSystemTests" fullname="FantasyMerchant.Tests.Editor.CityDefenseSystemTests" classname="FantasyMerchant.Tests.Editor.CityDefenseSystemTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-05-18 01:15:31Z" end-time="2026-05-18 01:15:31Z" duration="0.028314" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1041" name="DamageBuilding_ReducesDurability" fullname="FantasyMerchant.Tests.Editor.CityDefenseSystemTests.DamageBuilding_ReducesDurability" methodname="DamageBuilding_ReducesDurability" classname="FantasyMerchant.Tests.Editor.CityDefenseSystemTests" runstate="Runnable" seed="1876486923" result="Passed" start-time="2026-05-18 01:15:31Z" end-time="2026-05-18 01:15:31Z" duration="0.017441" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[CityDefense] SIEGE_TARGET took 10 siege damage. Durability 90/100. Ruined=False
+]]></output>
+              </test-case>
+              <test-case id="1043" name="DamageBuilding_ToZero_SetsRuinedFlag" fullname="FantasyMerchant.Tests.Editor.CityDefenseSystemTests.DamageBuilding_ToZero_SetsRuinedFlag" methodname="DamageBuilding_ToZero_SetsRuinedFlag" classname="FantasyMerchant.Tests.Editor.CityDefenseSystemTests" runstate="Runnable" seed="2061968800" result="Passed" start-time="2026-05-18 01:15:31Z" end-time="2026-05-18 01:15:31Z" duration="0.000975" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[CityDefense] SIEGE_TARGET took 10 siege damage. Durability 2/12. Ruined=False
+[CityDefense] SIEGE_TARGET took 10 siege damage. Durability 0/12. Ruined=True
+]]></output>
+              </test-case>
+              <test-case id="1042" name="DamageBuilding_WithHighMultiplier_ReducesDamage" fullname="FantasyMerchant.Tests.Editor.CityDefenseSystemTests.DamageBuilding_WithHighMultiplier_ReducesDamage" methodname="DamageBuilding_WithHighMultiplier_ReducesDamage" classname="FantasyMerchant.Tests.Editor.CityDefenseSystemTests" runstate="Runnable" seed="1358487144" result="Passed" start-time="2026-05-18 01:15:31Z" end-time="2026-05-18 01:15:31Z" duration="0.001746" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[CityDefense] SIEGE_TARGET took 10 siege damage. Durability 90/100. Ruined=False
+[CityDefense] SIEGE_TARGET took 5 siege damage. Durability 95/100. Ruined=False
+]]></output>
+              </test-case>
+              <test-case id="1045" name="DefenseMultiplier_IncreasesWithBuildingTier" fullname="FantasyMerchant.Tests.Editor.CityDefenseSystemTests.DefenseMultiplier_IncreasesWithBuildingTier" methodname="DefenseMultiplier_IncreasesWithBuildingTier" classname="FantasyMerchant.Tests.Editor.CityDefenseSystemTests" runstate="Runnable" seed="1179985910" result="Passed" start-time="2026-05-18 01:15:31Z" end-time="2026-05-18 01:15:31Z" duration="0.000393" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1044" name="RepairBuilding_RestoresDurability" fullname="FantasyMerchant.Tests.Editor.CityDefenseSystemTests.RepairBuilding_RestoresDurability" methodname="RepairBuilding_RestoresDurability" classname="FantasyMerchant.Tests.Editor.CityDefenseSystemTests" runstate="Runnable" seed="1836380692" result="Passed" start-time="2026-05-18 01:15:31Z" end-time="2026-05-18 01:15:31Z" duration="0.002091" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[CityDefense] SIEGE_TARGET took 10 siege damage. Durability 0/10. Ruined=True
+[CityDefense] Repaired building: SIEGE_TARGET
+Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

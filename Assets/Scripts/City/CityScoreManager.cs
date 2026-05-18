@@ -14,6 +14,10 @@ namespace FantasyMerchant.City
         private int lastNetCarbon;
         private bool blockProductionCached;
         private bool blockNewBuildingsCached;
+        [NonSerialized] private bool _isDirty = true;
+        [NonSerialized] private BuildingSystem _placementsSubscriptionSource;
+        [NonSerialized] private int _recomputeCallCount;
+        [NonSerialized] private bool _isRecomputingCache;
 
         private void Awake()
         {
@@ -25,12 +29,19 @@ namespace FantasyMerchant.City
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            _isDirty = true;
             BuildingDataCatalog.EnsureLoaded();
-            RecomputeCache();
+            TickDirtyScoreCache();
         }
 
         private void OnDestroy()
         {
+            if (_placementsSubscriptionSource != null)
+            {
+                _placementsSubscriptionSource.PlacementsChanged -= OnBuildingPlacementsChanged;
+                _placementsSubscriptionSource = null;
+            }
+
             if (Instance == this)
             {
                 Instance = null;
@@ -50,11 +61,67 @@ namespace FantasyMerchant.City
 
         private void LateUpdate()
         {
-            RecomputeCache();
+            TickDirtyScoreCache();
+        }
+
+        private void TickDirtyScoreCache()
+        {
+            TrySubscribePlacementsChanged();
+            FlushDirtyCacheIfNeeded();
+        }
+
+        private void TrySubscribePlacementsChanged()
+        {
+            if (_placementsSubscriptionSource != null)
+            {
+                return;
+            }
+
+            BuildingSystem bs = BuildingSystem.Instance ??
+                UnityEngine.Object.FindFirstObjectByType<BuildingSystem>(UnityEngine.FindObjectsInactive.Include);
+            if (bs == null)
+            {
+                return;
+            }
+
+            _placementsSubscriptionSource = bs;
+            bs.PlacementsChanged += OnBuildingPlacementsChanged;
+            _isDirty = true;
+        }
+
+        private void OnBuildingPlacementsChanged()
+        {
+            if (_isRecomputingCache)
+            {
+                return;
+            }
+
+            _isDirty = true;
+        }
+
+        private void FlushDirtyCacheIfNeeded()
+        {
+            if (!_isDirty)
+            {
+                return;
+            }
+
+            _isRecomputingCache = true;
+            try
+            {
+                RecomputeCache();
+            }
+            finally
+            {
+                _isRecomputingCache = false;
+            }
+
+            _isDirty = false;
         }
 
         private void RecomputeCache()
         {
+            _recomputeCallCount++;
             lastSentimentScore = ComputeAverageSentimentScore();
             lastNetCarbon = ComputeNetCarbon();
             blockProductionCached = EvaluateBlockProduction(lastSentimentScore);
@@ -112,6 +179,12 @@ namespace FantasyMerchant.City
         {
             return lastNetCarbon;
         }
+
+        /// <summary>EditMode / diagnostics: number of completed <see cref="RecomputeCache"/> runs on this instance.</summary>
+        public int EditorDiagnosticsRecomputeCount => _recomputeCallCount;
+
+        /// <summary>EditMode / diagnostics: whether a recompute is pending for the next <see cref="LateUpdate"/> tick.</summary>
+        public bool EditorDiagnosticsIsDirty => _isDirty;
 
         private float ComputeAverageSentimentScore()
         {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Collections;
 using FantasyMerchant.Core;
+using FantasyMerchant.Environment;
 using FantasyMerchant.Map;
 using FantasyMerchant.UI;
 using UnityEngine;
@@ -165,6 +166,11 @@ namespace FantasyMerchant.Farm
 
             CropData crop = ResolveCropForSeed(seedItemId);
             if (crop == null)
+            {
+                return 0;
+            }
+
+            if (TryShowSeasonalPlantDenial(crop.CropId, seedItemId))
             {
                 return 0;
             }
@@ -1559,6 +1565,20 @@ namespace FantasyMerchant.Farm
                 }));
         }
 
+        private bool TryShowSeasonalPlantDenial(string cropId, string displayItemId)
+        {
+            DailyCycleSystem cycle = UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(
+                UnityEngine.FindObjectsInactive.Include);
+            string display = ItemDatabase.GetItemDisplayName(displayItemId);
+            if (SeasonalCropPlantingRules.TryGetDenialMessage(cropId, cycle, display, out string denial))
+            {
+                UIManager.Instance?.ShowPrompt(denial);
+                return true;
+            }
+
+            return false;
+        }
+
         private bool TryPlantTileWithSelectedSeed(FarmTile tile)
         {
             farmSystem ??= UnityEngine.Object.FindFirstObjectByType<FarmSystem>();
@@ -1581,6 +1601,11 @@ namespace FantasyMerchant.Farm
             if (crop == null || InventorySystem.Instance == null)
             {
                 Debug.LogWarning("[FarmPanel] Plant fail: crop or inventory is null.");
+                return false;
+            }
+
+            if (TryShowSeasonalPlantDenial(crop.CropId, seedItemId))
+            {
                 return false;
             }
 

@@ -248,6 +248,100 @@
       "npcShopId": "MaterialShop"
     },
     {
+      "id": "SHR001",
+      "docId": "SHR001",
+      "nameTh": "เห็ดป่าสีน้ำตาล",
+      "nameEn": "Brown Wild Mushroom",
+      "category": "forage",
+      "sellPrice": 15
+    },
+    {
+      "id": "SHR002",
+      "docId": "SHR002",
+      "nameTh": "เห็ดป่าสีแดง",
+      "nameEn": "Red Wild Mushroom",
+      "category": "forage",
+      "sellPrice": 30
+    },
+    {
+      "id": "SHR003",
+      "docId": "SHR003",
+      "nameTh": "เห็ดมีพิษ",
+      "nameEn": "Poisonous Mushroom",
+      "category": "forage",
+      "sellPrice": 0
+    },
+    {
+      "id": "SHR004",
+      "docId": "SHR004",
+      "nameTh": "เห็ดทอง",
+      "nameEn": "Golden Mushroom",
+      "category": "forage",
+      "sellPrice": 120
+    },
+    {
+      "id": "MushroomSoup",
+      "docId": "FD-NEW03",
+      "nameTh": "ซุปเห็ด",
+      "nameEn": "Mushroom Soup",
+      "category": "food",
+      "sellPrice": 70,
+      "hpBonus": 20,
+      "staminaBonus": 10
+    },
+    {
+      "id": "GoldenMushroomSoup",
+      "docId": "FD-NEW04",
+      "nameTh": "ซุปเห็ดทอง",
+      "nameEn": "Golden Mushroom Soup",
+      "category": "food",
+      "sellPrice": 280,
+      "hpBonus": 50,
+      "staminaBonus": 30
+    },
+    {
+      "id": "WinterMushroom",
+      "docId": "MT-NEW02",
+      "nameTh": "เห็ดหนาว",
+      "nameEn": "Winter Mushroom",
+      "category": "forage",
+      "sellPrice": 20
+    },
+    {
+      "id": "DeerMeat",
+      "docId": "MT-NEW01",
+      "nameTh": "เนื้อกวาง",
+      "nameEn": "Deer Meat",
+      "category": "meat",
+      "sellPrice": 55
+    },
+    {
+      "id": "IceFish",
+      "nameTh": "ปลาน้ำแข็ง",
+      "nameEn": "Ice Fish",
+      "category": "fish",
+      "tier": "Rare",
+      "sellPrice": 140
+    },
+    {
+      "id": "WinterMushroomStew",
+      "docId": "FD-NEW01",
+      "nameTh": "สตูว์เห็ดหนาว",
+      "nameEn": "Winter Mushroom Stew",
+      "category": "food",
+      "sellPrice": 90,
+      "staminaBonus": 35
+    },
+    {
+      "id": "DeerMeatSoup",
+      "docId": "FD-NEW02",
+      "nameTh": "ซุปกวาง",
+      "nameEn": "Deer Meat Soup",
+      "category": "food",
+      "sellPrice": 110,
+      "hpBonus": 45
+    },
+    {
       "id": "IronOre",
       "docId": "MT001",
       "nameTh": "แร่เหล็กดิบ",
@@ -462,6 +556,17 @@
       "category": "tool",
       "rarity": "Rare",
       "sellPrice": 800
+    },
+    {
+      "id": "TL002",
+      "docId": "TL002",
+      "nameTh": "ปุ๋ยต้านเชื้อรา",
+      "nameEn": "Fungicide",
+      "category": "tool",
+      "rarity": "Common",
+      "sellPrice": 10,
+      "npcBuyPrice": 25,
+      "npcShopId": "MaterialShop"
     },
     {
       "id": "GoldenScissors",

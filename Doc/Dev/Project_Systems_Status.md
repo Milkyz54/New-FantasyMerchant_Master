@@ -1,6 +1,6 @@
 # Fantasy Merchant — สถานะระบบในโปรเจกต์ (สแนปช็อต)
 
-> **อัปเดตล่าสุด:** 2026-05-18 · **รีเฟรชรอบนี้:** seasonal farm persistence (`c5129ef` + `747c9a2` death→home) — manual ครบรวมแปลงไม่หายหลังตาย dungeon — regression **305/306** EditMode (2 skip) · **40/40** PlayMode  
+> **อัปเดตล่าสุด:** 2026-05-16 · **รีเฟรชรอบนี้:** full project audit + doc sync — seasonal farm (`c5129ef` + `747c9a2`) · winter/wild mushroom persistence · regression baseline **305/307** EditMode (2 skip) · **40/40** PlayMode (`TestResults-PlayMode-Full.xml` 2026-05-18)  
 > **แผนงานบ้าน / Robin (รายละเอียด):** [`HouseDecoration_ImplementationPlan.md`](../Documentation/HouseDecoration_ImplementationPlan.md)
 
 > **วิธีใช้:** อ่านเป็นตาราง checklist — **ไม่แทนที่** `Release_Readiness_Checklist.md` (เกณฑ์ก่อนปล่อยยังต้องติ๊กแยกตามนั้น)
@@ -20,7 +20,7 @@
 
 | มิติ | โดยประมาณ | หมายเหตุสั้น ๆ |
 |------|------------|----------------|
-| ฟีเจอร์หลักในโค้ด + regression (EditMode **306** + PlayMode **40**) | **~88%** | EditMode **305/306** (2 skip); PlayMode **40/40**; farm + ป่า persistence + sleep save ใน `pr-1` แล้ว |
+| ฟีเจอร์หลักในโค้ด + regression (EditMode **307** + PlayMode **40**) | **~88%** | EditMode **305/307** (2 skip); PlayMode **40/40**; farm + ป่า persistence + sleep save ใน `pr-1` แล้ว |
 | House / Decoration / Tier / Robin (Post-v1 ตามแผน) | **~90%** | ชุดที่ปิด checklist แล้ว + ขอบเขตห้อง + แถบหมวดร้าน — **ไม่รวม** “คู่แต่งงานในบ้าน” (**ย้ายเป็น DLC** ไม่ใช่ baseline) |
 | พร้อมปล่อย (ship-ready ตาม `Release_Readiness_Checklist.md`) | **~30%** | รายการส่วนใหญ่ยัง `[ ]` + build / Steam gates |
 | Master Plan v7 (Phase A / art / DLC) | **~45%** | อ้าง `FantasyMerchant_MasterPlan_v7.md` — Phase A / asset / DLC ยังมีช่องงาน |
@@ -38,7 +38,7 @@
 
 | Platform | Total | Passed | Failed | Skipped | หลักฐาน |
 |----------|-------|--------|--------|---------|---------|
-| **EditMode** | 306 | 305 | 0 | 2 | skipped: `CombatRuntimeSafetyTests` (Physics2D; ครอบคลุมใน PlayMode); รวม `FarmPlotPersistenceHardeningTests` (5) — Run All 2026-05-18 |
+| **EditMode** | 307 | 305 | 0 | 2 | skipped: `CombatRuntimeSafetyTests` (Physics2D; ครอบคลุมใน PlayMode); รวม `FarmPlotPersistenceHardeningTests` (5) — baseline Run All 2026-05-18; source **307** attrs (290 `[Test]` + 17 `[UnityTest]` ใน Editor) |
 | **PlayMode** | 40 | 40 | 0 | 0 | `TestResults-PlayMode-Full.xml` |
 
 **Scoped integration EditMode (2026-05-18):** `FarmPlotPersistenceHardeningTests` (5), `WildMushroomPersistenceHardeningTests` (6), `WinterForestPersistenceHardeningTests` (6), `SleepSaveOrderingTests` (6), `ForestSeasonSpawnIntegrationTests` (4), `WildMushroomSaveRoundTripTests` (4), `WinterSpawnSaveRoundTripTests` (4), zone/bootstrap/house tier suites
@@ -64,7 +64,7 @@
 | ⏳ | อยู่ใน **Release Readiness** เป็นเกณฑ์ — ในไฟล์ต้นฉบับยังเป็น `[ ]` ไม่ได้บันทึกว่า gate ผ่านแล้ว |
 | 🔒 | **Backlog / DLC / Phase ถัดไป** ตาม Master Plan — ไม่ได้สรุปว่า “เสร็จในโค้ด” |
 
-**ชุดอัตโนมัติ:** EditMode **~74** fixture files / **296** cases · PlayMode **6** fixture files / **40** cases — รันตาม `Doc/Dev/Release_Readiness_Checklist.md` §9
+**ชุดอัตโนมัติ:** EditMode **72** fixture files / **307** cases (290 `[Test]` + 17 `[UnityTest]`) · PlayMode **6** fixture files / **40** cases ใน runner (41 attrs ใน source) — รันตาม `Doc/Dev/Release_Readiness_Checklist.md` §9 · **Re-run Run All ก่อน merge** (saved `TestResults-FullEditMode.xml` ยังเป็น 276/276 จากรอบก่อนเพิ่มเทส)
 
 ---
 
@@ -125,7 +125,7 @@
 | `FarmSystem` / `FarmTile` / plot UI ทั้งหมดใน Play | 🟡 | logic หลักมีเทสต์ — edge case / UI ควร manual |
 | **Stamina หมด → กลับบ้าน + sleep** | ✅ | `StaminaDepletionHandler` — prompt แล้ว warp `Main` + `SleepSequence.Begin()` (ไม่ใช่ HP) |
 | **HP หมด → panel + กลับบ้าน + ค่ารักษา** | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPanel` — freeze input, confirm, หักทอง 5% (cap 50), warp `Main` + `HouseSpawn`/`House`, heal ~35% max HP; **ไม่** sleep / game over; manual dungeon ผ่าน (2026-05-18) |
-| **HP death — integration checkpoints** | ✅ | 1 trigger (`PlayerStats`) · 2 panel · 3 warp home · 4 penalty+heal · 5 dungeon/forest/main (manual) · 6 `DeathPenaltyPlayModeTests` 4/4 · 7 EditMode regression 294+2 skip |
+| **HP death — integration checkpoints** | ✅ | 1 trigger (`PlayerStats`) · 2 panel · 3 warp home · 4 penalty+heal · 5 dungeon/forest/main (manual) · 6 `DeathPenaltyPlayModeTests` 4/4 · 7 EditMode regression 305+2 skip |
 | **กด F กินอาหาร** (`PlayerStats`) | 🟡 | HP (+ stamina ถ้า ItemDB มี bonus); **ทุก zone**; Orange/Bread ไม่มีใน `ItemDB.json` → fallback heal **+20 HP** — **ไม่มี** food tests |
 
 ---
@@ -250,7 +250,8 @@
 ## สรุปสั้น ๆ สำหรับทีม
 
 - **ความคืบหน้ารวม baseline:** **~65%** (repo + regression หลัง scoped commits) · **~30%** (ship-ready)
-- **อัตโนมัติ:** EditMode **305/306** (2 skip) · PlayMode **40/40** (2026-05-18)
+- **อัตโนมัติ:** EditMode **305/307** (2 skip) · PlayMode **40/40** (2026-05-18)
+- **Working tree:** มีการแก้ gameplay หลายไฟล์ยังไม่ commit (farm economy, combat, NPC, UI) — อย่า merge จนกว่าจะ scoped commit + Run All ผ่าน
 - **Seasonal farm plot persistence (`c5129ef`, `747c9a2`):** ปลูก/รด/เก็บ/นอน/Save & Quit ผ่าน · ตาย dungeon → กลับบ้าน **แปลงผักไม่หาย** — manual re-verify ผ่าน
 - **เห็ดป่า persistence:** เก็บบางดอก · ที่เหลือคงหลัง Save & Quit · ไม่ reroll ชุดใหม่วันเดียวกัน — manual ผ่าน
 - **Winter forest persistence (`ce2fa12`):** เก็บบางชิ้น · ที่เหลือคงตำแหน่งหลัง Save & Quit · `[WinterForest] Spawn skipped` ไม่ reroll วันเดียวกัน · sleep save ปกติ · ตาย dungeon → panel → กลับบ้าน — manual ผ่าน

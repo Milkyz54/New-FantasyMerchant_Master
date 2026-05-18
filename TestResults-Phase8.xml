@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.0427436">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="211" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.042744" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1264" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="211" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.035707" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="73516" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1265" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="211" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.032674" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1266" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="211" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.029697" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1267" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="211" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.027113" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1198" name="SeasonalNpcShopItemGateTests" fullname="FantasyMerchant.Tests.Editor.SeasonalNpcShopItemGateTests" classname="FantasyMerchant.Tests.Editor.SeasonalNpcShopItemGateTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.016084" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1199" name="Fungicide_OnlyAvailableInRainySeason" fullname="FantasyMerchant.Tests.Editor.SeasonalNpcShopItemGateTests.Fungicide_OnlyAvailableInRainySeason" methodname="Fungicide_OnlyAvailableInRainySeason" classname="FantasyMerchant.Tests.Editor.SeasonalNpcShopItemGateTests" runstate="Runnable" seed="1094379486" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.007282" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1254" name="WinterForestSpawnRulesTests" fullname="FantasyMerchant.Tests.Editor.WinterForestSpawnRulesTests" classname="FantasyMerchant.Tests.Editor.WinterForestSpawnRulesTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.006656" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1259" name="FishSpawnRateMultipliers_MatchDoc" fullname="FantasyMerchant.Tests.Editor.WinterForestSpawnRulesTests.FishSpawnRateMultipliers_MatchDoc" methodname="FishSpawnRateMultipliers_MatchDoc" classname="FantasyMerchant.Tests.Editor.WinterForestSpawnRulesTests" runstate="Runnable" seed="722018835" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.002526" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1258" name="ResolveItemId_MapsKinds" fullname="FantasyMerchant.Tests.Editor.WinterForestSpawnRulesTests.ResolveItemId_MapsKinds" methodname="ResolveItemId_MapsKinds" classname="FantasyMerchant.Tests.Editor.WinterForestSpawnRulesTests" runstate="Runnable" seed="578626252" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.000150" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1256" name="RollSpawnCount_IsBetween3And6" fullname="FantasyMerchant.Tests.Editor.WinterForestSpawnRulesTests.RollSpawnCount_IsBetween3And6" methodname="RollSpawnCount_IsBetween3And6" classname="FantasyMerchant.Tests.Editor.WinterForestSpawnRulesTests" runstate="Runnable" seed="857758983" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.001975" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1257" name="RollSpawnKind_ReturnsExpectedKinds" fullname="FantasyMerchant.Tests.Editor.WinterForestSpawnRulesTests.RollSpawnKind_ReturnsExpectedKinds" methodname="RollSpawnKind_ReturnsExpectedKinds" classname="FantasyMerchant.Tests.Editor.WinterForestSpawnRulesTests" runstate="Runnable" seed="1001087293" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.000673" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1255" name="ShouldSpawnToday_WinterDays_1_4_7" fullname="FantasyMerchant.Tests.Editor.WinterForestSpawnRulesTests.ShouldSpawnToday_WinterDays_1_4_7" methodname="ShouldSpawnToday_WinterDays_1_4_7" classname="FantasyMerchant.Tests.Editor.WinterForestSpawnRulesTests" runstate="Runnable" seed="1540496617" result="Passed" start-time="2026-05-17 09:02:15Z" end-time="2026-05-17 09:02:15Z" duration="0.000085" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

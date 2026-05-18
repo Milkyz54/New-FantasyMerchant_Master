@@ -97,7 +97,7 @@ namespace FantasyMerchant.Combat
             TextAsset csv = Resources.Load<TextAsset>("Data/KappaData");
             if (csv == null)
             {
-                Debug.LogError("❌ Missing Resources/Data/KappaData.csv");
+                Debug.LogError("[ERROR] Missing Resources/Data/KappaData.csv");
                 return;
             }
 
@@ -143,7 +143,7 @@ namespace FantasyMerchant.Combat
         {
             if (_buffMultiplier <= 0f || _buffDurationSeconds <= 0f)
             {
-                Debug.LogError("❌ Kappa buff data not loaded from CSV.");
+                Debug.LogError("[ERROR] Kappa buff data not loaded from CSV.");
                 return;
             }
 

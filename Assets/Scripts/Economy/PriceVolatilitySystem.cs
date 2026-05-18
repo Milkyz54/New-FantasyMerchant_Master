@@ -59,13 +59,14 @@ namespace FantasyMerchant.Economy
 
         public float GetMultiplier(string itemId)
         {
+            SeasonType season = SeasonalPriceRules.ResolveCurrentSeason(dailyCycle);
+            float seasonMultiplier = SeasonalPriceRules.GetMultiplier(itemId, season);
             if (GamePhaseManager.Current < GamePhase.Phase3)
             {
-                return 1f;
+                return seasonMultiplier;
             }
 
             float csvMultiplier = multiplierByItem.TryGetValue(itemId, out float value) ? value : defaultMultiplier;
-            float seasonMultiplier = dailyCycle != null ? dailyCycle.GetSeasonMarketMultiplier() : 1f;
             return Mathf.Max(0f, csvMultiplier * seasonMultiplier);
         }
     }

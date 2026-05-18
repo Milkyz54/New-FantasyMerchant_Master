@@ -96,12 +96,13 @@ namespace FantasyMerchant.NPC
 
         private void TryTalkTo(string npcId)
         {
-            NPCRelationshipSystem rel = NPCRelationshipSystem.Instance;
-            if (rel == null)
+            if (NPCRelationshipSystem.Instance == null)
             {
                 Debug.LogWarning("[TalkInteraction] NPCRelationshipSystem.Instance is null.");
                 return;
             }
+
+            NPCRelationshipSystem rel = NPCRelationshipSystem.Instance;
 
             // RegisterDailyTalk returns false when the player already talked to
             // this NPC today — surface that to the console so testing is easy.
@@ -245,6 +246,11 @@ namespace FantasyMerchant.NPC
 
         private static string ResolveDisplayName(string npcId)
         {
+            if (NPCRelationshipSystem.Instance == null)
+            {
+                return string.IsNullOrWhiteSpace(npcId) ? "?" : npcId;
+            }
+
             NPCRelationshipSystem rel = NPCRelationshipSystem.Instance;
             if (rel != null
                 && rel.TryGetNPCData(npcId, out NPCData data)

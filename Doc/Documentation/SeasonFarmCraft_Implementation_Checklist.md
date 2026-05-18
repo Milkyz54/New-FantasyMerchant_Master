@@ -4,9 +4,9 @@
 
 **วิธีใช้:** ติ๊ก `[x]` เมื่อ **ฟีเจอร์ครบตามขอบเขตในแถวนั้น** และ **เทสที่ตกลงกันแล้วผ่าน** (EditMode / Play ตามคอลัมน์) แล้วค่อยอัปเดต commit / PR คำอธิบายสั้น ๆ ได้
 
-**อัปเดตล่าสุดในไฟล์นี้:** Phase 1–8 + farm/wild/winter persistence — save continuity + death→home แปลงคง — 2026-05-18 · **โปรเจกต์รวม EditMode:** **305/306** (2 skipped) — ดู `Doc/Dev/Project_Systems_Status.md` §12
+**อัปเดตล่าสุดในไฟล์นี้:** Phase 1–8 + farm/wild/winter persistence — save continuity + death→home แปลงคง — 2026-05-18 · **โปรเจกต์รวม EditMode:** **305/307** (2 skipped) — ดู `Doc/Dev/Project_Systems_Status.md` §12
 
-_Last reviewed: 2026-05-18_
+_Last reviewed: 2026-05-16 (audit doc sync)_
 
 ---
 
@@ -177,4 +177,4 @@ _Last reviewed: 2026-05-18_
 - [x] Winter วัน 81: เก็บบางชิ้น → Save & Quit → reload คงตำแหน่ง · ไม่ reroll (`Spawn skipped`) — manual 2026-05-18
 - [x] ตาย dungeon → death panel → กลับบ้าน — winter + farm plots ไม่เพี้ยน (`747c9a2` re-verify) — manual 2026-05-18
 - [x] Farm FP001: ปลูก → รดน้ำ/เติมบัว → นอน (วันไม่กระโดด) → เก็บเกี่ยว → Save & Quit — manual 2026-05-18
-- [x] Test Runner EditMode: **305/306** (2 skipped) · PlayMode **40/40** — 2026-05-18
+- [x] Test Runner EditMode: **305/307** (2 skipped) · PlayMode **40/40** — 2026-05-18

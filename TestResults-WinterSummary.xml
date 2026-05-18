@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.0899066">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="213" result="Passed" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.089907" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1267" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="213" result="Passed" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.073750" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="74049" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1268" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="213" result="Passed" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.062311" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1269" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="213" result="Passed" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.050979" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1270" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="213" result="Passed" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.040388" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1244" name="WildMushroomDailySummaryTrackerTests" fullname="FantasyMerchant.Tests.Editor.WildMushroomDailySummaryTrackerTests" classname="FantasyMerchant.Tests.Editor.WildMushroomDailySummaryTrackerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.018714" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1247" name="CaptureForDailySummary_ReturnsCurrentCountBeforeReset" fullname="FantasyMerchant.Tests.Editor.WildMushroomDailySummaryTrackerTests.CaptureForDailySummary_ReturnsCurrentCountBeforeReset" methodname="CaptureForDailySummary_ReturnsCurrentCountBeforeReset" classname="FantasyMerchant.Tests.Editor.WildMushroomDailySummaryTrackerTests" runstate="Runnable" seed="1017046404" result="Passed" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.009118" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1245" name="RecordPickup_IncrementsDailyCount" fullname="FantasyMerchant.Tests.Editor.WildMushroomDailySummaryTrackerTests.RecordPickup_IncrementsDailyCount" methodname="RecordPickup_IncrementsDailyCount" classname="FantasyMerchant.Tests.Editor.WildMushroomDailySummaryTrackerTests" runstate="Runnable" seed="75870342" result="Passed" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.000159" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1246" name="ResetDay_ClearsDailyCount" fullname="FantasyMerchant.Tests.Editor.WildMushroomDailySummaryTrackerTests.ResetDay_ClearsDailyCount" methodname="ResetDay_ClearsDailyCount" classname="FantasyMerchant.Tests.Editor.WildMushroomDailySummaryTrackerTests" runstate="Runnable" seed="1839201877" result="Passed" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.000157" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1254" name="WinterForestDailySummaryTrackerTests" fullname="FantasyMerchant.Tests.Editor.WinterForestDailySummaryTrackerTests" classname="FantasyMerchant.Tests.Editor.WinterForestDailySummaryTrackerTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.005045" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1256" name="CaptureForDailySummary_ReturnsCountBeforeReset" fullname="FantasyMerchant.Tests.Editor.WinterForestDailySummaryTrackerTests.CaptureForDailySummary_ReturnsCountBeforeReset" methodname="CaptureForDailySummary_ReturnsCountBeforeReset" classname="FantasyMerchant.Tests.Editor.WinterForestDailySummaryTrackerTests" runstate="Runnable" seed="523373776" result="Passed" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.000294" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1255" name="RecordPickup_IncrementsDailyCount" fullname="FantasyMerchant.Tests.Editor.WinterForestDailySummaryTrackerTests.RecordPickup_IncrementsDailyCount" methodname="RecordPickup_IncrementsDailyCount" classname="FantasyMerchant.Tests.Editor.WinterForestDailySummaryTrackerTests" runstate="Runnable" seed="1005880942" result="Passed" start-time="2026-05-17 09:12:48Z" end-time="2026-05-17 09:12:48Z" duration="0.000163" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

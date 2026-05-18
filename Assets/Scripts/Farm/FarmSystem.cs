@@ -187,6 +187,7 @@ namespace FantasyMerchant.Farm
             }
 
             float growthMultiplier = dailyCycle != null ? dailyCycle.GetGrowthMultiplier() : 1f;
+            DailyCycleEnvironmentSnapshot.GetForDailyCycle(dailyCycle, out SeasonType season, out WeatherType weather);
             for (int i = 0; i < trackedTiles.Count; i++)
             {
                 FarmTile tile = trackedTiles[i];
@@ -196,7 +197,7 @@ namespace FantasyMerchant.Farm
                 }
 
                 Debug.Log("[Farm] Tile state (before day tick): " + tile.State + " days: " + tile.DaysGrown + " wateredToday: " + tile.IsWateredToday + " on " + tile.gameObject.name);
-                tile.AdvanceDay(growthMultiplier);
+                tile.AdvanceDaySeasonal(growthMultiplier, season, weather);
                 Debug.Log("[Farm] Tile state (after day tick): " + tile.State + " days: " + tile.DaysGrown + " on " + tile.gameObject.name);
             }
         }

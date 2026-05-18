@@ -78,11 +78,34 @@ namespace FantasyMerchant.UI
 
         public void ShowVictory()
         {
+            if (warningRoutine != null)
+            {
+                StopCoroutine(warningRoutine);
+                warningRoutine = null;
+            }
+
+            if (countdownText != null)
+            {
+                countdownText.text = string.Empty;
+                countdownText.gameObject.SetActive(false);
+            }
+
             EnsureDefaultPresentation();
             if (victoryText != null)
             {
                 victoryText.text = "Victory!";
                 victoryText.gameObject.SetActive(true);
+
+                IEnumerator HideVictoryAfterFiveSeconds()
+                {
+                    yield return new WaitForSecondsRealtime(5f);
+                    if (victoryText != null)
+                    {
+                        victoryText.gameObject.SetActive(false);
+                    }
+                }
+
+                StartCoroutine(HideVictoryAfterFiveSeconds());
             }
 
             Debug.Log("[RaidAlertUI] Raid cleared");

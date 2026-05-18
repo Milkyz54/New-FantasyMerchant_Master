@@ -70,6 +70,11 @@ namespace FantasyMerchant.NPC
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntime()
         {
+            if (FantasyMerchant.Map.ShopInteriorRegistry.SuppressGlobalServiceNpcSpawn)
+            {
+                return;
+            }
+
             if (UnityEngine.Object.FindFirstObjectByType<WeddingShopNpc>() != null)
             {
                 return;

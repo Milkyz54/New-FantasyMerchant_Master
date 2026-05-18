@@ -26,6 +26,7 @@ namespace FantasyMerchant.UI
 
         private Canvas rootCanvas;
         private TextMeshProUGUI headerText;
+        private TextMeshProUGUI goldText;
         private Transform scrollContent;
         private TMP_FontAsset fontAsset;
         private bool panelOpen;
@@ -56,6 +57,11 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
+            if (panelOpen)
+            {
+                RefreshGoldDisplay();
+            }
+
             if (!Input.GetKeyDown(KeyCode.I))
             {
                 return;
@@ -89,11 +95,40 @@ namespace FantasyMerchant.UI
         private void SetPanelOpen(bool open)
         {
             panelOpen = open;
+            if (open)
+            {
+                UiEventSystemEnsure.EnsureExists();
+            }
+
             rootCanvas.enabled = open;
             if (open)
             {
+                RefreshGoldDisplay();
                 RebuildRows();
             }
+        }
+
+        private static LedgerSystem ResolveLedger()
+        {
+            LedgerSystem led = LedgerSystem.Instance;
+            if (led != null)
+            {
+                return led;
+            }
+
+            return UnityEngine.Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
+        }
+
+        private void RefreshGoldDisplay()
+        {
+            if (goldText == null)
+            {
+                return;
+            }
+
+            LedgerSystem ledger = ResolveLedger();
+            int g = ledger != null ? ledger.Gold : 0;
+            goldText.text = string.Format(System.Globalization.CultureInfo.InvariantCulture, "Gold: {0:N0}", g);
         }
 
         private void ResolveFont()
@@ -337,9 +372,17 @@ namespace FantasyMerchant.UI
             headerText.raycastTarget = false;
             RectTransform htr = headerText.rectTransform;
             htr.anchorMin = new Vector2(0f, 0f);
-            htr.anchorMax = new Vector2(0.78f, 1f);
+            htr.anchorMax = new Vector2(0.5f, 1f);
             htr.offsetMin = new Vector2(20f, 6f);
             htr.offsetMax = new Vector2(-6f, -6f);
+
+            goldText = CreateTmp(header.transform, "Gold", "Gold: 0", 22, TextAlignmentOptions.MidlineRight);
+            goldText.raycastTarget = false;
+            RectTransform gtr = goldText.rectTransform;
+            gtr.anchorMin = new Vector2(0.5f, 0f);
+            gtr.anchorMax = new Vector2(1f, 1f);
+            gtr.offsetMin = new Vector2(8f, 6f);
+            gtr.offsetMax = new Vector2(-72f, -6f);
 
             Button closeBtn = CreateButton(header.transform, "CloseBtn", "X", 28, HeaderAccent, Close);
             RectTransform crt = closeBtn.GetComponent<RectTransform>();

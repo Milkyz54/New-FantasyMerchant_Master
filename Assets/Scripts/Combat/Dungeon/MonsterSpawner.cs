@@ -177,7 +177,14 @@ namespace FantasyMerchant.Combat.Dungeon
                 if (enemy != null)
                 {
                     enemy.OnDefeated -= HandleMonsterDefeated;
-                    Destroy(enemy.gameObject);
+                    if (Application.isPlaying)
+                    {
+                        Destroy(enemy.gameObject);
+                    }
+                    else
+                    {
+                        DestroyImmediate(enemy.gameObject);
+                    }
                 }
             }
 

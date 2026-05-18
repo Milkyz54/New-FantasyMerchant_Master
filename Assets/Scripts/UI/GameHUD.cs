@@ -84,6 +84,19 @@ namespace FantasyMerchant.UI
 
         private void ResolveReferencesIfNeeded()
         {
+            if (ledger == null)
+            {
+                ledger = LedgerSystem.Instance;
+                if (ledger == null)
+                {
+                    LedgerSystem[] found = UnityEngine.Object.FindObjectsByType<LedgerSystem>(FindObjectsSortMode.None);
+                    if (found.Length > 0)
+                    {
+                        ledger = found[0];
+                    }
+                }
+            }
+
             if (playerStats == null)
             {
                 playerStats = PlayerStats.Instance;

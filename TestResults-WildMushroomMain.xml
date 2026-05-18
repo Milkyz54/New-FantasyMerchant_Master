@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="8" result="Passed" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.0794849">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="224" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.079485" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1281" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="224" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.066433" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="76161" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1282" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="224" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.056911" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1283" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="224" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.047803" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1284" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="224" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.037634" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1257" name="WildMushroomMainZoneTests" fullname="FantasyMerchant.Tests.Editor.WildMushroomMainZoneTests" classname="FantasyMerchant.Tests.Editor.WildMushroomMainZoneTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.015944" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1260" name="EvenSlot_UsesForest_OddSlot_UsesMeadow" fullname="FantasyMerchant.Tests.Editor.WildMushroomMainZoneTests.EvenSlot_UsesForest_OddSlot_UsesMeadow" methodname="EvenSlot_UsesForest_OddSlot_UsesMeadow" classname="FantasyMerchant.Tests.Editor.WildMushroomMainZoneTests" runstate="Runnable" seed="102741715" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.006413" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1259" name="SpawnPosition_ForestZone_IsInExpectedRect" fullname="FantasyMerchant.Tests.Editor.WildMushroomMainZoneTests.SpawnPosition_ForestZone_IsInExpectedRect" methodname="SpawnPosition_ForestZone_IsInExpectedRect" classname="FantasyMerchant.Tests.Editor.WildMushroomMainZoneTests" runstate="Runnable" seed="1269138057" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.001839" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1258" name="SpawnPosition_MainZone_IsInExpectedRect" fullname="FantasyMerchant.Tests.Editor.WildMushroomMainZoneTests.SpawnPosition_MainZone_IsInExpectedRect" methodname="SpawnPosition_MainZone_IsInExpectedRect" classname="FantasyMerchant.Tests.Editor.WildMushroomMainZoneTests" runstate="Runnable" seed="1374640925" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.000123" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1261" name="WildMushroomSpawnRulesTests" fullname="FantasyMerchant.Tests.Editor.WildMushroomSpawnRulesTests" classname="FantasyMerchant.Tests.Editor.WildMushroomSpawnRulesTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.006541" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1266" name="Entry_ExpiresAfterTtl" fullname="FantasyMerchant.Tests.Editor.WildMushroomSpawnRulesTests.Entry_ExpiresAfterTtl" methodname="Entry_ExpiresAfterTtl" classname="FantasyMerchant.Tests.Editor.WildMushroomSpawnRulesTests" runstate="Runnable" seed="1609662825" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.000168" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1265" name="PoisonousMushroom_CannotPickup" fullname="FantasyMerchant.Tests.Editor.WildMushroomSpawnRulesTests.PoisonousMushroom_CannotPickup" methodname="PoisonousMushroom_CannotPickup" classname="FantasyMerchant.Tests.Editor.WildMushroomSpawnRulesTests" runstate="Runnable" seed="2114514446" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.000138" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1264" name="RollMushroomItemId_ReturnsKnownIds" fullname="FantasyMerchant.Tests.Editor.WildMushroomSpawnRulesTests.RollMushroomItemId_ReturnsKnownIds" methodname="RollMushroomItemId_ReturnsKnownIds" classname="FantasyMerchant.Tests.Editor.WildMushroomSpawnRulesTests" runstate="Runnable" seed="2003635089" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.000192" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1263" name="RollSpawnCount_IsBetween3And6" fullname="FantasyMerchant.Tests.Editor.WildMushroomSpawnRulesTests.RollSpawnCount_IsBetween3And6" methodname="RollSpawnCount_IsBetween3And6" classname="FantasyMerchant.Tests.Editor.WildMushroomSpawnRulesTests" runstate="Runnable" seed="178545172" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.001163" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1262" name="ShouldSpawnToday_RainyDays_1_4_7" fullname="FantasyMerchant.Tests.Editor.WildMushroomSpawnRulesTests.ShouldSpawnToday_RainyDays_1_4_7" methodname="ShouldSpawnToday_RainyDays_1_4_7" classname="FantasyMerchant.Tests.Editor.WildMushroomSpawnRulesTests" runstate="Runnable" seed="761139402" result="Passed" start-time="2026-05-17 10:16:45Z" end-time="2026-05-17 10:16:45Z" duration="0.000107" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
