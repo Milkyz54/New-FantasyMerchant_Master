@@ -8,6 +8,8 @@ namespace FantasyMerchant.House
     /// <summary>
     /// In-world Robin (Construction) NPC. Player walks nearby and presses <c>E</c> to open
     /// <see cref="DecorationShopPanel"/>. Pattern mirrors <see cref="FantasyMerchant.NPC.WeddingShopNpc"/>.
+    /// Post-v1: house size upgrades (gold) are purchased from the same <see cref="DecorationShopPanel"/>
+    /// (see <see cref="HouseUpgradeService"/>). This shop does not use <c>DailyCycleSystem</c> or time-of-day gates.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ConstructionShopNpc : MonoBehaviour
@@ -33,6 +35,11 @@ namespace FantasyMerchant.House
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntime()
         {
+            if (FantasyMerchant.Map.ShopInteriorRegistry.SuppressGlobalServiceNpcSpawn)
+            {
+                return;
+            }
+
             if (UnityEngine.Object.FindFirstObjectByType<ConstructionShopNpc>() != null)
             {
                 return;

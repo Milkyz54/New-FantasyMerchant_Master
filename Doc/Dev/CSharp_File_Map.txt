@@ -44,10 +44,16 @@ Assets/Scripts/City/
   BuildingPlacementSceneRules.cs
   BuildingPlacementRuntimeResolver.cs
 
---- Map ---
+--- Map (multi-scene zones) ---
 Assets/Scripts/Map/
+  ZoneSceneTeleport.cs
+  ZoneTransitionRuntimeGuard.cs
+  ForestNavContext.cs / ForestZoneWarp.cs / ForestExitPortal.cs
+  ShopNavContext.cs / ShopInteriorRegistry.cs / ShopInteriorDoor.cs
+  DungeonNavContext.cs
+  CommerceHubWarp.cs / CityExitPortal.cs
+  MainZoneWarpBootstrap.cs / MainSceneContentCleanup.cs
   CityNavContext.cs
-    scene name constants สำหรับ Main / CityIndoor placement gate
   MapZoneManager.cs
   ZoneTrigger.cs
   DungeonGate.cs

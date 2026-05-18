@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace FantasyMerchant.Core
 {
@@ -22,6 +23,7 @@ namespace FantasyMerchant.Core
 
         private readonly List<Candidate> candidates = new List<Candidate>();
         private Transform playerTransform;
+        private static bool s_sceneHooked;
 
         private void Awake()
         {
@@ -38,6 +40,12 @@ namespace FantasyMerchant.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntime()
         {
+            if (!s_sceneHooked)
+            {
+                s_sceneHooked = true;
+                SceneManager.sceneLoaded += OnAnySceneLoaded;
+            }
+
             InteractionManager[] existing = UnityEngine.Object.FindObjectsByType<InteractionManager>(
                 FindObjectsInactive.Exclude,
                 FindObjectsSortMode.None);
@@ -48,6 +56,14 @@ namespace FantasyMerchant.Core
 
             GameObject host = new GameObject(nameof(InteractionManager));
             host.AddComponent<InteractionManager>();
+        }
+
+        private static void OnAnySceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (Instance != null)
+            {
+                Instance.playerTransform = null;
+            }
         }
 
         public void RegisterCandidate(

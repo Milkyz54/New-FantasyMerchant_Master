@@ -11,6 +11,7 @@ Use this checklist before tagging a production build.
 | EditMode regression | ✅ | **276** tests · **274 passed** · **0 failed** · **2 skipped** (`CombatRuntimeSafetyTests` — Physics2D) · `TestResults-FullEditMode.xml` |
 | PlayMode regression | ✅ | **40/40 passed** · `TestResults-PlayMode-Full.xml` |
 | HP death penalty (return home) | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPlayModeTests` (4); manual dungeon confirm ผ่าน (2026-05-18) |
+| Multi-scene zones (Forest / CityIndoor / shops) | ✅ | `MultiSceneZoneIntegrationTests` (6) + `ZoneNavContextTests` + `ShopInteriorSystemTests`; build 16 zone scenes |
 | City Defense / Raid EditMode | ✅ | `CityDefenseSystemTests` (5), `RaidBossSiegeIntegrationTests` (4), `BossRaidManagerTests` (6) — ไม่แตะ gameplay code |
 | Combat PlayMode | ✅ | `CombatPlayModeTests` (4), `EnemyCombatPlayModeTests` (3) — ครอบคลุม `CombatRuntimeSafetyTests` 2 skip (Physics2D / stamina hit) |
 | Season / weather / mushroom manual | ✅ | บันทึกใน [`SeasonFarmCraft_Implementation_Checklist.md`](../Documentation/SeasonFarmCraft_Implementation_Checklist.md) release smoke |

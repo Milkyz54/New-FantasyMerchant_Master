@@ -1,6 +1,6 @@
 # Fantasy Merchant — สถานะระบบในโปรเจกต์ (สแนปช็อต)
 
-> **อัปเดตล่าสุด:** 2026-05-18 · **รีเฟรชรอบนี้:** House tier 1–3 — `HouseTierSystem`, upgrade gold, layout JSON, `HouseTierSystemTests` (7)  
+> **อัปเดตล่าสุด:** 2026-05-18 · **รีเฟรชรอบนี้:** Multi-scene zones — Forest/CityIndoor/ShopInterior×14, `ZoneSceneTeleport`, `MultiSceneZoneIntegrationTests` (15)  
 > **แผนงานบ้าน / Robin (รายละเอียด):** [`HouseDecoration_ImplementationPlan.md`](../Documentation/HouseDecoration_ImplementationPlan.md)
 
 > **วิธีใช้:** อ่านเป็นตาราง checklist — **ไม่แทนที่** `Release_Readiness_Checklist.md` (เกณฑ์ก่อนปล่อยยังต้องติ๊กแยกตามนั้น)
@@ -104,7 +104,7 @@
 | `TimeSystem` | 🟡 | ปรากฏใน `BossRaidManagerTests`, `BootstrapRuntimeSafetyTests` — **ไม่มี** suite ชื่อ `TimeSystemTests` |
 | `SeasonSystem` / `WeatherSystem` | ✅ | `SeasonSystemTests`, `SeasonEndWarningTests`, `WeatherSeasonRollResolverTests`, `WeatherSaveRoundTripTests`; manual Save & Quit + sleep cycle ผ่าน (2026-05-17) |
 | `WeatherSaveBridge` + `currentWeather` ในเซฟ | ✅ | โหลดไม่ re-roll อากาศ; legacy `-1` re-roll ครั้งเดียว |
-| Multi-scene zones (Forest / CityIndoor / ShopInterior) | ✅ | `ZoneNavContextTests`, `ShopInteriorSystemTests`; 14 interiors ใน build |
+| Multi-scene zones (Forest / CityIndoor / ShopInterior) | ✅ | `ZoneNavContextTests` (3), `ShopInteriorSystemTests` (6), `MultiSceneZoneIntegrationTests` (6); `ZoneTransitionRuntimeGuard`; 16 scenes ใน build — ดู `MultiSceneZoneLayout.md` |
 | `WildMushroom` / `WinterForest` world save | ✅ | save round-trip tests + manual ForestZone mushroom persist |
 
 ---
