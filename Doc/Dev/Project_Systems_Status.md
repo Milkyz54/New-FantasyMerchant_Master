@@ -121,7 +121,7 @@
 |------|--------|----------|
 | วงจรฟาร์ม + stamina จาก CSV | ✅ | `FarmLifecycleTests`, `StaminaCostTableTests` |
 | **Seasonal farm plot persistence (FP001)** | ✅ | commit **`c5129ef`** · `FarmPlotPersistenceBridge` + extended `FarmPlotSnapshot` (growthProgress, watered/wilt, lastGrowthDayIndex); once-per-day growth guard |
-| **Farm plot — integration checkpoints** | ✅ | 1 planted · 2 watered/refill · 3 sleep growth (ไม่กระโดดวัน) · 4 harvest · 5 season/weather · 6 Save & Quit · 7 EditMode 304+2 skip · 8 manual smoke ผ่าน (2026-05-18) |
+| **Farm plot — integration checkpoints** | ✅ | 1 planted · 2 watered/refill · 3 sleep growth (ไม่กระโดดวัน) · 4 harvest · 5 season/weather · 6 Save & Quit · 7 death→home แปลงไม่หาย · 8 EditMode + manual (2026-05-18) |
 | `FarmSystem` / `FarmTile` / plot UI ทั้งหมดใน Play | 🟡 | logic หลักมีเทสต์ — edge case / UI ควร manual |
 | **Stamina หมด → กลับบ้าน + sleep** | ✅ | `StaminaDepletionHandler` — prompt แล้ว warp `Main` + `SleepSequence.Begin()` (ไม่ใช่ HP) |
 | **HP หมด → panel + กลับบ้าน + ค่ารักษา** | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPanel` — freeze input, confirm, หักทอง 5% (cap 50), warp `Main` + `HouseSpawn`/`House`, heal ~35% max HP; **ไม่** sleep / game over; manual dungeon ผ่าน (2026-05-18) |

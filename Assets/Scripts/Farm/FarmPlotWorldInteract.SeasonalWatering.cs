@@ -45,6 +45,7 @@ namespace FantasyMerchant.Farm
             }
 
             RefreshVisual();
+            TrackRuntimeSnapshot();
             UIManager.Instance?.ShowPrompt($"Watered! (charge {remaining}/{WateringCanChargeRuntime.MaxCharge} remaining)");
         }
 
@@ -76,6 +77,7 @@ namespace FantasyMerchant.Farm
                 wateredForGrowthToday = false;
                 lastGrowthDayIndex = dayIndex;
                 RefreshVisual();
+                TrackRuntimeSnapshot();
                 return;
             }
 
@@ -99,6 +101,7 @@ namespace FantasyMerchant.Farm
                     wateredForGrowthToday = false;
                     lastGrowthDayIndex = dayIndex;
                     RefreshVisual();
+                    TrackRuntimeSnapshot();
                     return;
                 }
             }
@@ -118,6 +121,7 @@ namespace FantasyMerchant.Farm
 
             lastGrowthDayIndex = dayIndex;
             RefreshVisual();
+            TrackRuntimeSnapshot();
         }
 
         private void ResetSeasonalWateringOnPlant()

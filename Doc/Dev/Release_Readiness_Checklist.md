@@ -39,7 +39,7 @@ Use this checklist before tagging a production build.
 - [x] นอน (sleep) — วันไม่กระโดด · ผักโตตามรอบ (Growing Day 1/2 → Ready)
 - [x] เก็บเกี่ยว (Cucumber ฯลฯ) — แปลงว่างหลัง harvest
 - [x] Save & Quit → reload — วัน/ฤดู/แปลงคงต่อเนื่อง
-- [x] ตาย dungeon → death panel → Return Home — farm state ไม่เพี้ยน
+- [x] ตาย dungeon → death panel → Return Home — แปลงผักคงอยู่ (cache ก่อนเข้า dungeon + runtime snapshot registry)
 
 ## 1) Core Architecture
 

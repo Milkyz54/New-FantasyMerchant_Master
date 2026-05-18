@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Farm;
+using FantasyMerchant.Map;
 using FantasyMerchant.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -96,7 +97,7 @@ namespace FantasyMerchant.City
 
         private void HandleMainSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (!string.Equals(scene.name, "Main", StringComparison.OrdinalIgnoreCase))
+            if (!IsBuildingPlacementScene(scene.name))
             {
                 return;
             }
@@ -106,6 +107,12 @@ namespace FantasyMerchant.City
             {
                 RestoreFarmPlotsFromSnapshots(transientFarmPlotSnapshots);
             }
+        }
+
+        private static bool IsBuildingPlacementScene(string sceneName)
+        {
+            return string.Equals(sceneName, "Main", StringComparison.OrdinalIgnoreCase)
+                   || string.Equals(sceneName, CityNavContext.CityIndoorSceneName, StringComparison.OrdinalIgnoreCase);
         }
 
         private void HandleSceneUnloaded(Scene scene)
@@ -240,6 +247,11 @@ namespace FantasyMerchant.City
         /// </summary>
         public bool TryPlaceFromInventory(string buildingId, Vector3? worldSpawnPosition)
         {
+            if (Application.isPlaying && !BuildingPlacementSceneRules.IsPlacementAllowedInActiveScene())
+            {
+                return false;
+            }
+
             BuildingDataCatalog.EnsureLoaded();
             ResolveServices();
             if (!BuildingDataCatalog.TryGetBuilding(buildingId, out BuildingEntryJson def) || inventory == null)
@@ -580,8 +592,17 @@ namespace FantasyMerchant.City
 
         private void ResolveServices()
         {
-            ledger ??= LedgerSystem.Instance;
-            inventory ??= InventorySystem.Instance;
+            ledger = LedgerSystem.Instance;
+            if (ledger == null)
+            {
+                ledger = UnityEngine.Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
+            }
+
+            inventory = InventorySystem.Instance;
+            if (inventory == null)
+            {
+                inventory = UnityEngine.Object.FindFirstObjectByType<InventorySystem>(FindObjectsInactive.Include);
+            }
         }
 
         private void AddCount(string buildingId, int delta)
@@ -685,6 +706,8 @@ namespace FantasyMerchant.City
         public FarmPlotSnapshot[] CaptureFarmPlotsForSave()
         {
             var list = new List<FarmPlotSnapshot>();
+            var capturedGuids = new HashSet<string>(StringComparer.Ordinal);
+            var farmPlotPlacements = new List<FarmPlotPlacementRef>();
             for (int i = 0; i < placed.Count; i++)
             {
                 PlacedBuilding p = placed[i];
@@ -696,6 +719,13 @@ namespace FantasyMerchant.City
                 }
 
                 string guid = p.instanceGuid.Trim();
+                farmPlotPlacements.Add(new FarmPlotPlacementRef
+                {
+                    instanceGuid = guid,
+                    worldX = p.worldX,
+                    worldY = p.worldY
+                });
+
                 if (!placementVisualByGuid.TryGetValue(guid, out GameObject go) || go == null)
                 {
                     continue;
@@ -708,8 +738,10 @@ namespace FantasyMerchant.City
                 }
 
                 list.Add(plot.BuildSnapshot(p.worldX, p.worldY));
+                capturedGuids.Add(guid);
             }
 
+            FarmPlotPersistenceBridge.AppendMissingPlotSnapshots(list, capturedGuids, farmPlotPlacements);
             return list.ToArray();
         }
 

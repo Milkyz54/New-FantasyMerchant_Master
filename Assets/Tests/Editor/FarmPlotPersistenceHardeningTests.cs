@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using FantasyMerchant.City;
 using FantasyMerchant.Core;
@@ -18,6 +19,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             FarmPlotPersistenceBridge.ResetForTests();
             DestroyAllRootsWithComponent<DailyCycleSystem>();
+            DestroyAllRootsWithComponent<BuildingSystem>();
         }
 
         [TearDown]
@@ -76,6 +78,35 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(string.Empty, snap.cropId);
 
             Object.DestroyImmediate(plot.gameObject);
+        }
+
+        [Test]
+        public void AppendMissingPlotSnapshots_RestoresPlotWhenVisualCaptureMissed()
+        {
+            var list = new List<FarmPlotSnapshot>();
+            var captured = new HashSet<string>(System.StringComparer.Ordinal);
+            FarmPlotPersistenceBridge.RegisterPlotSnapshot(new FarmPlotSnapshot
+            {
+                instanceGuid = "lost-plot",
+                state = FarmPlotWorldInteract.PlotState.Growing.ToString(),
+                cropId = "TomatoSeed",
+                daysGrown = 1,
+                totalGrowDays = 3,
+                growthProgress = 1f,
+                wateredForGrowthToday = true
+            });
+
+            var placements = new[]
+            {
+                new FarmPlotPlacementRef { instanceGuid = "lost-plot", worldX = 5f, worldY = 6f }
+            };
+
+            FarmPlotPersistenceBridge.AppendMissingPlotSnapshots(list, captured, placements);
+
+            Assert.AreEqual(1, list.Count);
+            Assert.AreEqual("lost-plot", list[0].instanceGuid);
+            Assert.AreEqual(5f, list[0].worldX, 1e-4f);
+            Assert.AreEqual("TomatoSeed", list[0].cropId);
         }
 
         [Test]

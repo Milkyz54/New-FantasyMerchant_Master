@@ -1,3 +1,4 @@
+using FantasyMerchant.City;
 using FantasyMerchant.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -135,6 +136,7 @@ namespace FantasyMerchant.Map
                 DungeonNavContext.SetReturn(CityNavContext.MainSceneName, returnPos);
             }
 
+            BuildingSystem.Instance?.CacheTransientFarmPlotsNow();
             ZoneTransitionRuntimeGuard.ApplyGuards();
             SceneManager.LoadScene(dungeonSceneName);
         }

@@ -91,6 +91,7 @@ namespace FantasyMerchant.Farm
             if (loadedState == PlotState.Empty || string.IsNullOrWhiteSpace(crop))
             {
                 RefreshVisual();
+                TrackRuntimeSnapshot();
                 return;
             }
 
@@ -135,6 +136,18 @@ namespace FantasyMerchant.Farm
 
             RefreshVisual();
             RegisterWithFarmSystem();
+            TrackRuntimeSnapshot();
+        }
+
+        private void TrackRuntimeSnapshot()
+        {
+            if (string.IsNullOrWhiteSpace(placementGuid))
+            {
+                return;
+            }
+
+            Vector3 pos = transform.position;
+            FarmPlotPersistenceBridge.RegisterPlotSnapshot(BuildSnapshot(pos.x, pos.y));
         }
 
         private void RegisterWithFarmSystem()
@@ -329,6 +342,7 @@ namespace FantasyMerchant.Farm
             ResetSeasonalWateringOnPlant();
             ResetFungusOnPlant();
             RefreshVisual();
+            TrackRuntimeSnapshot();
 
             string seedName = ItemDatabase.GetItemDisplayName(chosenSeed);
             UIManager.Instance?.ShowPrompt($"Seeded: {seedName}. Press E to water.");
@@ -373,6 +387,7 @@ namespace FantasyMerchant.Farm
             ResetSeasonalWateringOnPlant();
             ResetFungusOnPlant();
             RefreshVisual();
+            TrackRuntimeSnapshot();
         }
 
         private int ResolveYieldCount(string seedItemId)
