@@ -24,10 +24,12 @@ Assets/Scripts/Player/
   DeathPenaltyHandler.cs
     HP=0: freeze input, confirm panel, gold penalty, warp home, partial heal (ไม่ sleep)
 
---- UI (HP death panel) ---
+--- UI ---
 Assets/Scripts/UI/
   DeathPenaltyPanel.cs
     runtime overlay ยืนยันกลับบ้านหลัง HP หมด
+  UiEventSystemEnsure.cs
+    สร้าง EventSystem หลังโหลด scene ถ้าหายไป
 
 --- City (building placement) ---
 Assets/Scripts/City/

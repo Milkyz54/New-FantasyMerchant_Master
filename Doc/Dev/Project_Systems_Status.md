@@ -168,6 +168,7 @@
 | `RaidAlertUI` | ✅ | `RaidAlertUITests` (6); Release §7 signature HUD ยัง ⏳ manual |
 | `GameHUD` gold/time/day lines (ถ้าเปิด legacy) | 🟡 | โค้ดมีแต่ legacy ปิด — ไม่ใช่ HUD หลักในเกม |
 | `TrashPanel` | ✅ | `TrashPanelTests` |
+| `UiEventSystemEnsure` (สร้าง EventSystem หลัง scene load) | ✅ | `UiEventSystemEnsureTests` (1) — `AfterSceneLoad` hook; `InventoryPanel` เรียกซ้ำเมื่อเปิด (commit แยก) |
 
 ---
 
