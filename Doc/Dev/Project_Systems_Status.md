@@ -3,7 +3,8 @@
 > **อัปเดตล่าสุด:** 2026-05-16 · **รีเฟรชรอบนี้:** full project audit + doc sync — seasonal farm (`c5129ef` + `747c9a2`) · winter/wild mushroom persistence · regression baseline **305/307** EditMode (2 skip) · **40/40** PlayMode (`TestResults-PlayMode-Full.xml` 2026-05-18)  
 > **แผนงานบ้าน / Robin (รายละเอียด):** [`HouseDecoration_ImplementationPlan.md`](../Documentation/HouseDecoration_ImplementationPlan.md)
 
-> **วิธีใช้:** อ่านเป็นตาราง checklist — **ไม่แทนที่** `Release_Readiness_Checklist.md` (เกณฑ์ก่อนปล่อยยังต้องติ๊กแยกตามนั้น)
+> **วิธีใช้:** อ่านเป็นตาราง checklist — **ไม่แทนที่** `Release_Readiness_Checklist.md` (เกณฑ์ก่อนปล่อยยังต้องติ๊กแยกตามนั้น)  
+> **Integration checkpoints (ทีละระบบ):** [`Integration_Checkpoints.md`](Integration_Checkpoints.md) · WIP แยก branch `wip/uncommitted-2026-05-16`
 
 ## ความคืบหน้าโปรเจกต์โดยประมาณ (%)
 
@@ -38,7 +39,8 @@
 
 | Platform | Total | Passed | Failed | Skipped | หลักฐาน |
 |----------|-------|--------|--------|---------|---------|
-| **EditMode** | 307 | 305 | 0 | 2 | skipped: `CombatRuntimeSafetyTests` (Physics2D; ครอบคลุมใน PlayMode); รวม `FarmPlotPersistenceHardeningTests` (5) — baseline Run All 2026-05-18; source **307** attrs (290 `[Test]` + 17 `[UnityTest]` ใน Editor) |
+| **EditMode (`pr-1` หลัง compile closure)** | 170 | 167 | 3 | 0 | `TestResults-EditMode-pr1.xml` 2026-05-18 — 3 fail ดู `Integration_Checkpoints.md` §Known failures |
+| **EditMode (wip branch รวมชุดใหญ่)** | 307 | 305 | 0 | 2 | บน `wip/uncommitted-2026-05-16` — ยังไม่ merge |
 | **PlayMode** | 40 | 40 | 0 | 0 | `TestResults-PlayMode-Full.xml` |
 
 **Scoped integration EditMode (2026-05-18):** `FarmPlotPersistenceHardeningTests` (5), `WildMushroomPersistenceHardeningTests` (6), `WinterForestPersistenceHardeningTests` (6), `SleepSaveOrderingTests` (6), `ForestSeasonSpawnIntegrationTests` (4), `WildMushroomSaveRoundTripTests` (4), `WinterSpawnSaveRoundTripTests` (4), zone/bootstrap/house tier suites
@@ -243,7 +245,7 @@
 | Winter forest persistence (`ce2fa12`) | `WinterForestPersistenceBridge`, `winterForestLastSpawnDay`, same-day spawn skip | `WinterForestPersistenceHardeningTests` (6) + `WinterSpawnSaveRoundTripTests` (4) + manual วัน 81 |
 | Seasonal farm plot persistence (`c5129ef`, `747c9a2`) | `FarmPlotPersistenceBridge`, runtime snapshot registry, `DungeonGate` cache | `FarmPlotPersistenceHardeningTests` (5) + manual ครบรวม death→home |
 
-**ยังไม่ commit แยก (working tree):** Kappa buff, seasonal economy patches ฯลฯ — ทำทีละ commit ตามคิว
+**WIP แยก branch แล้ว (2026-05-16):** `wip/uncommitted-2026-05-16` @ `2131f04` — farm/combat/NPC/UI + seasonal economy; merge ทีละระบบจาก checkpoint §WIP
 
 ---
 
@@ -251,7 +253,7 @@
 
 - **ความคืบหน้ารวม baseline:** **~65%** (repo + regression หลัง scoped commits) · **~30%** (ship-ready)
 - **อัตโนมัติ:** EditMode **305/307** (2 skip) · PlayMode **40/40** (2026-05-18)
-- **Working tree:** มีการแก้ gameplay หลายไฟล์ยังไม่ commit (farm economy, combat, NPC, UI) — อย่า merge จนกว่าจะ scoped commit + Run All ผ่าน
+- **`pr-1` working tree:** สะอาด (WIP ย้ายไป `wip/uncommitted-2026-05-16`) — รัน checkpoint ตาม `Integration_Checkpoints.md`
 - **Seasonal farm plot persistence (`c5129ef`, `747c9a2`):** ปลูก/รด/เก็บ/นอน/Save & Quit ผ่าน · ตาย dungeon → กลับบ้าน **แปลงผักไม่หาย** — manual re-verify ผ่าน
 - **เห็ดป่า persistence:** เก็บบางดอก · ที่เหลือคงหลัง Save & Quit · ไม่ reroll ชุดใหม่วันเดียวกัน — manual ผ่าน
 - **Winter forest persistence (`ce2fa12`):** เก็บบางชิ้น · ที่เหลือคงตำแหน่งหลัง Save & Quit · `[WinterForest] Spawn skipped` ไม่ reroll วันเดียวกัน · sleep save ปกติ · ตาย dungeon → panel → กลับบ้าน — manual ผ่าน
