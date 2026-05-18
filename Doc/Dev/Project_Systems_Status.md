@@ -109,7 +109,7 @@
 | **Sleep save ordering** | ✅ | `SleepSaveOrderingGuard` + `SleepMainSaveInvoker` — AdvanceDay → SaveGame ครั้งเดียว; `SleepSaveOrderingTests` (6) |
 | Multi-scene zones (Forest / CityIndoor / ShopInterior) | ✅ | **15** EditMode (`MultiSceneZoneIntegrationTests` 6 + `ZoneNavContextTests` 3 + `ShopInteriorSystemTests` 6); `ZoneSceneTeleport` + `ZoneTransitionRuntimeGuard`; **19** scenes ใน build — [`MultiSceneZoneLayout.md`](MultiSceneZoneLayout.md) |
 | **ForestZone seasonal spawns** | ✅ | ฤดูฝน → `WildMushroomSpawnCoordinator`; ฤดูหนาว → `WinterForestSpawnCoordinator`; `DailyCycleEnvironmentResolver`; spawn วัน 1/4/7 ของฤดู; catch-up เข้า ForestZone; `ForestSeasonSpawnIntegrationTests` (4) + manual วัน 41/81 ผ่าน (2026-05-18) |
-| `WildMushroom` / `WinterForest` world save | ✅ | `WildMushroomPersistenceBridge` + `wildMushroomLastSpawnDay`; manual วัน 41: spawn 4 → เก็บ 1 → save `capture 3` → reload `restored 3` · ไม่ชุดใหม่ (`Spawn skipped`) — `WildMushroomPersistenceHardeningTests` (6) + `WildMushroom*` suites |
+| `WildMushroom` / `WinterForest` world save | ✅ | `WildMushroomPersistenceBridge` + `wildMushroomLastSpawnDay`; `WinterForestPersistenceBridge` + `winterForestLastSpawnDay`; dedupe + catch-up guard; `WildMushroomPersistenceHardeningTests` (6) + `WinterForestPersistenceHardeningTests` (6) + round-trip suites |
 
 ---
 
@@ -236,6 +236,7 @@
 | Sleep save ordering | `SleepSaveOrderingGuard`, `SleepMainSaveInvoker` | `SleepSaveOrderingTests` (6) |
 | ForestZone seasonal spawns | `DailyCycleEnvironmentResolver`, coordinators catch-up | `ForestSeasonSpawnIntegrationTests` (4) + manual ฤดูฝน/หนาว |
 | Wild mushroom persistence | `WildMushroomPersistenceBridge`, `wildMushroomLastSpawnDay` | `WildMushroomPersistenceHardeningTests` (6) + manual partial collect/save/reload |
+| Winter forest persistence | `WinterForestPersistenceBridge`, `winterForestLastSpawnDay` | `WinterForestPersistenceHardeningTests` (6) + `WinterSpawnSaveRoundTripTests` (4) |
 
 **ยังไม่ commit แยก (working tree):** Kappa buff, seasonal economy patches ฯลฯ — ทำทีละ commit ตามคิว
 

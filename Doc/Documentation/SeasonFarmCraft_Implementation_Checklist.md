@@ -127,6 +127,7 @@ _Last reviewed: 2026-05-18_
 - [x] กวาง / เนื้อกวาง / เห็ดหนาว และสูตร FD-NEW01 / FD-NEW02
 - [x] ไอเทมและ NPC ขายปุ๋ยต้านเชื้อราตาม §13 — `SeasonalNpcShopItemGate` (Rainy only)
 - [x] ForestZone spawn ฤดูหนาว — `WinterForestSpawnCoordinator` + manual วัน 81 ✅ 2026-05-18
+- [x] Persistence hardening — `WinterForestPersistenceBridge` + `winterForestLastSpawnDay`; `WinterForestPersistenceHardeningTests` (6) ✅ 2026-05-18
 
 ---
 

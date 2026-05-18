@@ -12,6 +12,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             WildMushroomWorldState.ClearAll();
             WinterForestWorldState.ClearAll();
+            WinterForestPersistenceBridge.ResetForTests();
             PurgeSceneObjects<WildMushroomSpawnCoordinator>();
             PurgeSceneObjects<WinterForestSpawnCoordinator>();
             PurgeSceneObjects<DailyCycleSystem>();
@@ -22,6 +23,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             WildMushroomWorldState.ClearAll();
             WinterForestWorldState.ClearAll();
+            WinterForestPersistenceBridge.ResetForTests();
             PurgeSceneObjects<WildMushroomSpawnCoordinator>();
             PurgeSceneObjects<WinterForestSpawnCoordinator>();
             PurgeSceneObjects<DailyCycleSystem>();

@@ -82,13 +82,23 @@ namespace FantasyMerchant.Farm
                 RefreshDailyCycleBinding();
             }
 
-            if (dailyCycle == null || WinterForestWorldState.ActiveEntries.Count > 0)
+            if (dailyCycle == null)
             {
                 return;
             }
 
             int dayIndex = dailyCycle.TotalDaysElapsed;
             int currentDay = dayIndex + 1;
+            if (WinterForestPersistenceBridge.WasSpawnCompletedForDay(currentDay))
+            {
+                return;
+            }
+
+            if (WinterForestWorldState.ActiveEntries.Count > 0)
+            {
+                return;
+            }
+
             SeasonSystem seasonSystem = DailyCycleEnvironmentResolver.ResolveSeasonSystem(dailyCycle);
             SeasonType season = seasonSystem != null ? seasonSystem.CurrentSeason : SeasonType.Summer;
             int dayInSeason = seasonSystem != null ? seasonSystem.DayInSeason : 1;
@@ -135,6 +145,12 @@ namespace FantasyMerchant.Farm
 
         private static void SpawnBatch(int currentDay, int dayIndex)
         {
+            if (!WinterForestPersistenceBridge.TryBeginSpawnBatch(currentDay))
+            {
+                Debug.Log($"[WinterForest] Spawn skipped — batch already ran for day {currentDay}.");
+                return;
+            }
+
             int rollBase = unchecked(dayIndex * 224682251 + 67890);
             int count = WinterForestSpawnRules.RollSpawnCount((rollBase >> 8) % 100);
             var batch = new List<WinterForestSpawnEntry>(count);
@@ -159,6 +175,7 @@ namespace FantasyMerchant.Farm
 
             WinterForestSpawnBatchGuarantees.EnsureAtLeastOneDeer(batch, dayIndex, currentDay);
             WinterForestWorldState.AddBatch(batch);
+            WinterForestPersistenceBridge.MarkSpawnBatchComplete(currentDay);
             Debug.Log($"[WinterForest] Spawned {batch.Count} winter resources (day {currentDay}).");
         }
 

@@ -121,6 +121,7 @@ namespace FantasyMerchant.Core
                 wildMushroomSpawns = CaptureWildMushroomSpawnsForSave(),
                 wildMushroomLastSpawnDay = WildMushroomPersistenceBridge.LastSpawnDay,
                 winterSpawns = CaptureWinterForestSpawnsForSave(),
+                winterForestLastSpawnDay = WinterForestPersistenceBridge.LastSpawnDay,
                 wateringCanCharge = WateringCanChargeRuntime.CurrentCharge,
                 animalFarmPens = CaptureAnimalFarmPensForSave(),
                 heroRosterSnapshots = CaptureHeroRosterSnapshotsForSave(),
@@ -197,6 +198,7 @@ namespace FantasyMerchant.Core
                 ApplyWildMushroomSpawnsFromSave(file.wildMushroomSpawns, wildMushroomDay);
 
                 int winterSpawnDay = file.currentDay > 0 ? file.currentDay : 1;
+                WinterForestPersistenceBridge.RestoreLastSpawnDay(file.winterForestLastSpawnDay);
                 ApplyWinterForestSpawnsFromSave(file.winterSpawns, winterSpawnDay);
             }
             else

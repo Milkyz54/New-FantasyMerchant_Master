@@ -110,6 +110,8 @@ namespace FantasyMerchant.Core
         /// <summary>Last calendar day a spawn batch ran (0 = none). Stops catch-up reroll after all collected.</summary>
         public int wildMushroomLastSpawnDay;
         public WinterForestSpawnSnapshot[] winterSpawns;
+        /// <summary>Last calendar day a winter spawn batch ran (0 = none). Stops catch-up reroll after all collected.</summary>
+        public int winterForestLastSpawnDay;
         public int wateringCanCharge;
         /// <summary>When non-null, replaces full roster on load (grades, levels, city defense, specialization).</summary>
         public HeroRosterSnapshot[] heroRosterSnapshots;
