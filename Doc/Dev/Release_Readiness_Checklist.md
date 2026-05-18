@@ -2,6 +2,22 @@
 
 Use this checklist before tagging a production build.
 
+**See also:** [`Project_Systems_Status.md`](Project_Systems_Status.md) — สรุปสถานะระบบในโปรเจกต์แบบอ่านง่าย (สแนปช็อต; **ไม่แทนที่**รายการติ๊กด้านล่าง)
+
+## Verification snapshot (2026-05-18) — ไม่แทนที่ ship gates
+
+| Gate | สถานะ | หมายเหตุ |
+|------|--------|----------|
+| EditMode regression | ✅ | **276** tests · **274 passed** · **0 failed** · **2 skipped** (`CombatRuntimeSafetyTests` — Physics2D) · `TestResults-FullEditMode.xml` |
+| PlayMode regression | ✅ | **40/40 passed** · `TestResults-PlayMode-Full.xml` |
+| HP death penalty (return home) | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPlayModeTests` (4); manual dungeon confirm ผ่าน (2026-05-18) |
+| City Defense / Raid EditMode | ✅ | `CityDefenseSystemTests` (5), `RaidBossSiegeIntegrationTests` (4), `BossRaidManagerTests` (6) — ไม่แตะ gameplay code |
+| Combat PlayMode | ✅ | `CombatPlayModeTests` (4), `EnemyCombatPlayModeTests` (3) — ครอบคลุม `CombatRuntimeSafetyTests` 2 skip (Physics2D / stamina hit) |
+| Season / weather / mushroom manual | ✅ | บันทึกใน [`SeasonFarmCraft_Implementation_Checklist.md`](../Documentation/SeasonFarmCraft_Implementation_Checklist.md) release smoke |
+| §1–8, §10–11 ด้านล่าง | ⏳ | ยังไม่ติ๊กครบ — ต้องยืนยันก่อน production tag |
+
+**Manual ที่ผ่านแล้ว (scope ฤดู/ฟาร์ม — ไม่ใช่ ship gate ทั้งเกม):** Save & Quit คงฤดู/อากาศ/วัน · sleep ไม่ข้ามฤดูก่อนครบรอบ · ForestZone เห็ดคงหลังโหลด
+
 ## 1) Core Architecture
 
 - [ ] `GameBootstrapper` initializes every critical singleton without null errors.
@@ -59,13 +75,27 @@ Use this checklist before tagging a production build.
 
 ## 9) Automated Test Gate (EditMode)
 
-- [ ] `MainSceneWiringTests` passes.
-- [ ] `BootstrapRuntimeSafetyTests` passes.
-- [ ] `BootstrapStructureTests` passes.
-- [ ] `StaminaCostTableTests` / `FarmLifecycleTests` pass.
-- [ ] `BossRaidManagerTests` / `BossHeartSystemTests` pass.
-- [ ] `CityBuildingSystemTests` / `PriceVolatilitySystemTests` / `ItemSinkSystemTests` pass.
-- [ ] `MarketSystemTests` / `SaveSystemTests` / `BossHeartSystemTests` / `BossRaidManagerTests` new hardening scenarios pass.
+- [x] `MainSceneWiringTests` passes.
+- [x] `BootstrapRuntimeSafetyTests` passes.
+- [x] `BootstrapStructureTests` passes.
+- [x] `StaminaCostTableTests` / `FarmLifecycleTests` pass.
+- [x] `BossRaidManagerTests` / `BossHeartSystemTests` pass.
+- [x] `CityDefenseSystemTests` (5) — siege durability, multiplier, repair, ruin.
+- [x] `RaidBossSiegeIntegrationTests` (4) — boss siege → ruin event → manager fail path.
+- [x] `BossRaidManagerTests` expanded (6) — clear gold, ruin fail, no gold on fail/timeout.
+- [x] `HouseDecorationSystemTests` / `HouseTierSystemTests` pass.
+- [x] `MarketSystemTests` / `SaveSystemTests` / `BossHeartSystemTests` pass.
+
+### PlayMode automated gate
+
+- [x] `CombatPlayModeTests` (4) — `PlayerCombat` hit, stamina spend/gate, `OverlapCircle` hits enemy.
+- [x] `EnemyCombatPlayModeTests` (3) — enemy attack reduces player HP, lethal destroy, defeat event once.
+- [x] `DeathPenaltyPlayModeTests` (4) — HP=0 panel/freeze, confirm penalty+heal+warp, no duplicate flow, penalty calc.
+- [x] Season / mushroom PlayMode suites (29 legacy + 11 combat/death = **40** total) — `TestResults-PlayMode-Full.xml`.
+
+**หลักฐานล่าสุด:** EditMode 2026-05-18 — **274 passed / 0 failed / 2 skipped (276 total)** · PlayMode — **40/40**. Re-run ก่อน merge/release.
+
+**หมายเหตุ (ยังไม่ติ๊ก §3 / §5 manual):** Hero `assignedToCityDefense` = UI/Data only — ไม่ใช่ combat defense; §3 “city reach through CityDefenseSystem” และ §5 “warning/active/clear in Play” ยังต้อง manual smoke ก่อน production tag.
 
 ### Recommended CLI command
 

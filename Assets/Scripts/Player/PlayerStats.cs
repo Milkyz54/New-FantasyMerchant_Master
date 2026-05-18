@@ -219,6 +219,7 @@ namespace FantasyMerchant.Player
             UpdateHpBar();
             if (currentHp <= 0f)
             {
+                DeathPenaltyHandler.NotifyHpDepleted(this);
             }
         }
 

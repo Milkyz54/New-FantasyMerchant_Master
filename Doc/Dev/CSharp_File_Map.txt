@@ -19,6 +19,13 @@ Assets/Scripts/Player/
   PlayerController.cs
   PlayerAnimator.cs
   PlayerStats.cs
+  DeathPenaltyHandler.cs
+    HP=0: freeze input, confirm panel, gold penalty, warp home, partial heal (ไม่ sleep)
+
+--- UI (HP death panel) ---
+Assets/Scripts/UI/
+  DeathPenaltyPanel.cs
+    runtime overlay ยืนยันกลับบ้านหลัง HP หมด
 
 --- Map ---
 Assets/Scripts/Map/
@@ -116,6 +123,8 @@ Assets/Tests/Editor/
   FarmLifecycleTests.cs
   StaminaCostTableTests.cs
   BossRaidManagerTests.cs
+  CityDefenseSystemTests.cs
+  RaidBossSiegeIntegrationTests.cs
   BossHeartSystemTests.cs
   CityBuildingSystemTests.cs
   PriceVolatilitySystemTests.cs
