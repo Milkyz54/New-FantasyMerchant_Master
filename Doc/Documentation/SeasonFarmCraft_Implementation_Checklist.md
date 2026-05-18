@@ -4,7 +4,7 @@
 
 **วิธีใช้:** ติ๊ก `[x]` เมื่อ **ฟีเจอร์ครบตามขอบเขตในแถวนั้น** และ **เทสที่ตกลงกันแล้วผ่าน** (EditMode / Play ตามคอลัมน์) แล้วค่อยอัปเดต commit / PR คำอธิบายสั้น ๆ ได้
 
-**อัปเดตล่าสุดในไฟล์นี้:** Phase 1–8 + wild/winter persistence — save continuity stable — 2026-05-18 · **โปรเจกต์รวม EditMode:** **300/300** — ดู `Doc/Dev/Project_Systems_Status.md` §12
+**อัปเดตล่าสุดในไฟล์นี้:** Phase 1–8 + farm/wild/winter persistence — save continuity stable — 2026-05-18 · **โปรเจกต์รวม EditMode:** **304/306** (2 skipped) — ดู `Doc/Dev/Project_Systems_Status.md` §12
 
 _Last reviewed: 2026-05-18_
 
@@ -72,7 +72,7 @@ _Last reviewed: 2026-05-18_
 - [x] รดน้ำอัตโนมัติวันฝน (Drizzle / SteadyRain / HeavyRain + legacy Rainy)
 - [x] วันร้อนจัด — หักบัวรดน้ำ 2 ชาร์จ — [`WateringCanSeasonalConsume.cs`](../../Assets/Scripts/Farm/WateringCanSeasonalConsume.cs)
 - [x] EditMode: `SeasonalWateringRulesTests`, `FarmTileSeasonalWateringTests` (+ `FarmLifecycleTests` regression)
-- [x] Farm plot save continuity — extended `FarmPlotSnapshot` (growthProgress, watered/wilt, lastGrowthDayIndex); `FarmPlotPersistenceBridge` once-per-day growth guard; `FarmPlotPersistenceHardeningTests` (4) — manual plant/water/sleep/save รอ confirm
+- [x] Farm plot save continuity — `FarmPlotPersistenceBridge` + extended `FarmPlotSnapshot`; once-per-day growth guard; `FarmPlotPersistenceHardeningTests` (4) — commit `c5129ef` — manual ปลูก/รด/เก็บ/นอน/Save & Quit ผ่าน ✅ 2026-05-18
 
 ---
 
@@ -161,7 +161,7 @@ _Last reviewed: 2026-05-18_
 | เห็ดป่า | snapshot + `wildMushroomLastSpawnDay`; same-day reroll prevention | `WildMushroomPersistenceHardeningTests` (6) + manual วัน 41 ✅ 2026-05-18 |
 | Winter spawn / persistence | snapshot + `winterForestLastSpawnDay`; same-day reroll prevention; catch-up เข้า ForestZone | `WinterForestPersistenceHardeningTests` (6), `WinterSpawnSaveRoundTripTests` (4) + manual วัน 81 ✅ 2026-05-18 |
 | Save continuity (wild + winter) | เก็บแล้วไม่กลับ · ที่เหลือคงหลัง Save & Quit / sleep | manual + `SleepSaveOrderingTests` (6) ✅ 2026-05-18 |
-| Farm plot (FP001) | growthProgress + watered/wilt + once-per-day tick ใน snapshot | `FarmPlotPersistenceHardeningTests` (4) — manual รอ confirm |
+| Farm plot (FP001) | growthProgress + watered/wilt + once-per-day tick ใน snapshot | `FarmPlotPersistenceHardeningTests` (4) + manual ผ่าน ✅ 2026-05-18 |
 | Sleep save | AdvanceDay ก่อน main save ครั้งเดียว | `SleepSaveOrderingTests` (6) |
 
 ---
@@ -175,4 +175,6 @@ _Last reviewed: 2026-05-18_
 - [x] ForestZone: ฤดูฝน วัน 41 + ฤดูหนาว วัน 81 — spawn, เก็บ, นอน, summary — manual 2026-05-18
 - [x] Winter วัน 81: เก็บบางชิ้น → Save & Quit → reload คงตำแหน่ง · ไม่ reroll (`Spawn skipped`) — manual 2026-05-18
 - [x] ตาย dungeon → death panel → กลับบ้าน — ไม่ corrupt winter state — manual 2026-05-18
-- [x] Test Runner EditMode: **300/300** · PlayMode **40/40** — 2026-05-18
+- [x] Farm FP001: ปลูก → รดน้ำ/เติมบัว → นอน (วันไม่กระโดด) → เก็บเกี่ยว → Save & Quit — manual 2026-05-18
+- [x] ตาย dungeon → กลับบ้าน — farm state ไม่เพี้ยน — manual 2026-05-18
+- [x] Test Runner EditMode: **304/306** (2 skipped) · PlayMode **40/40** — 2026-05-18

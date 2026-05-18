@@ -1,6 +1,6 @@
 # Fantasy Merchant — สถานะระบบในโปรเจกต์ (สแนปช็อต)
 
-> **อัปเดตล่าสุด:** 2026-05-18 · **รีเฟรชรอบนี้:** winter forest persistence hardening (`ce2fa12`) — manual วัน 81 เก็บบางชิ้น/Save & Quit/นอน/ตายกลับบ้าน ผ่าน — regression **300/300** EditMode · **40/40** PlayMode  
+> **อัปเดตล่าสุด:** 2026-05-18 · **รีเฟรชรอบนี้:** seasonal farm plot persistence (`c5129ef`) — ปลูก/รด/เก็บ/นอน/Save & Quit/ตายกลับบ้าน ผ่าน — regression **304/306** EditMode (2 skip) · **40/40** PlayMode  
 > **แผนงานบ้าน / Robin (รายละเอียด):** [`HouseDecoration_ImplementationPlan.md`](../Documentation/HouseDecoration_ImplementationPlan.md)
 
 > **วิธีใช้:** อ่านเป็นตาราง checklist — **ไม่แทนที่** `Release_Readiness_Checklist.md` (เกณฑ์ก่อนปล่อยยังต้องติ๊กแยกตามนั้น)
@@ -20,7 +20,7 @@
 
 | มิติ | โดยประมาณ | หมายเหตุสั้น ๆ |
 |------|------------|----------------|
-| ฟีเจอร์หลักในโค้ด + regression (EditMode **300** + PlayMode **40**) | **~87%** | EditMode **300/300**; PlayMode **40/40**; ป่า + wild/winter persistence + sleep save ใน `pr-1` แล้ว |
+| ฟีเจอร์หลักในโค้ด + regression (EditMode **306** + PlayMode **40**) | **~88%** | EditMode **304/306** (2 skip); PlayMode **40/40**; farm + ป่า persistence + sleep save ใน `pr-1` แล้ว |
 | House / Decoration / Tier / Robin (Post-v1 ตามแผน) | **~90%** | ชุดที่ปิด checklist แล้ว + ขอบเขตห้อง + แถบหมวดร้าน — **ไม่รวม** “คู่แต่งงานในบ้าน” (**ย้ายเป็น DLC** ไม่ใช่ baseline) |
 | พร้อมปล่อย (ship-ready ตาม `Release_Readiness_Checklist.md`) | **~30%** | รายการส่วนใหญ่ยัง `[ ]` + build / Steam gates |
 | Master Plan v7 (Phase A / art / DLC) | **~45%** | อ้าง `FantasyMerchant_MasterPlan_v7.md` — Phase A / asset / DLC ยังมีช่องงาน |
@@ -38,10 +38,10 @@
 
 | Platform | Total | Passed | Failed | Skipped | หลักฐาน |
 |----------|-------|--------|--------|---------|---------|
-| **EditMode** | 300 | 300 | 0 | 0 | รวม `WinterForestPersistenceHardeningTests` (6); Unity Test Runner Run All 2026-05-18 |
+| **EditMode** | 306 | 304 | 0 | 2 | skipped: `CombatRuntimeSafetyTests` (Physics2D; ครอบคลุมใน PlayMode); รวม `FarmPlotPersistenceHardeningTests` (4) — Run All 2026-05-18 |
 | **PlayMode** | 40 | 40 | 0 | 0 | `TestResults-PlayMode-Full.xml` |
 
-**Scoped integration EditMode (2026-05-18):** `WildMushroomPersistenceHardeningTests` (6), `WinterForestPersistenceHardeningTests` (6), `SleepSaveOrderingTests` (6), `ForestSeasonSpawnIntegrationTests` (4), `WildMushroomSaveRoundTripTests` (4), `WinterSpawnSaveRoundTripTests` (4), zone/bootstrap/house tier suites
+**Scoped integration EditMode (2026-05-18):** `FarmPlotPersistenceHardeningTests` (4), `WildMushroomPersistenceHardeningTests` (6), `WinterForestPersistenceHardeningTests` (6), `SleepSaveOrderingTests` (6), `ForestSeasonSpawnIntegrationTests` (4), `WildMushroomSaveRoundTripTests` (4), `WinterSpawnSaveRoundTripTests` (4), zone/bootstrap/house tier suites
 
 **PlayMode (2026-05-18):** `CombatPlayModeTests` (4), `EnemyCombatPlayModeTests` (3), `DeathPenaltyPlayModeTests` (4), `SeasonalPlantingPlayModeTests` (18), `SeasonalFungusPlayModeTests` (8), `WildMushroomPlayModeTests` (3)
 
@@ -120,8 +120,8 @@
 | ระบบ | สถานะ | หมายเหตุ |
 |------|--------|----------|
 | วงจรฟาร์ม + stamina จาก CSV | ✅ | `FarmLifecycleTests`, `StaminaCostTableTests` |
-| **Seasonal farm plot persistence (FP001)** | ✅ | `FarmPlotPersistenceBridge` + extended `FarmPlotSnapshot` (growthProgress, watered/wilt, lastGrowthDayIndex); `FarmPlotPersistenceHardeningTests` (4) + `SaveSystemTests` farm round-trip |
-| **Farm plot — integration checkpoints** | ⏳ | 1 planted · 2 watered · 3 sleep growth · 4 harvest · 5 season/weather · 6 multi-scene · 7 tests · 8 regression — รอ manual smoke |
+| **Seasonal farm plot persistence (FP001)** | ✅ | commit **`c5129ef`** · `FarmPlotPersistenceBridge` + extended `FarmPlotSnapshot` (growthProgress, watered/wilt, lastGrowthDayIndex); once-per-day growth guard |
+| **Farm plot — integration checkpoints** | ✅ | 1 planted · 2 watered/refill · 3 sleep growth (ไม่กระโดดวัน) · 4 harvest · 5 season/weather · 6 Save & Quit · 7 EditMode 304+2 skip · 8 manual smoke ผ่าน (2026-05-18) |
 | `FarmSystem` / `FarmTile` / plot UI ทั้งหมดใน Play | 🟡 | logic หลักมีเทสต์ — edge case / UI ควร manual |
 | **Stamina หมด → กลับบ้าน + sleep** | ✅ | `StaminaDepletionHandler` — prompt แล้ว warp `Main` + `SleepSequence.Begin()` (ไม่ใช่ HP) |
 | **HP หมด → panel + กลับบ้าน + ค่ารักษา** | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPanel` — freeze input, confirm, หักทอง 5% (cap 50), warp `Main` + `HouseSpawn`/`House`, heal ~35% max HP; **ไม่** sleep / game over; manual dungeon ผ่าน (2026-05-18) |
@@ -241,7 +241,7 @@
 | ForestZone seasonal spawns | `DailyCycleEnvironmentResolver`, coordinators catch-up | `ForestSeasonSpawnIntegrationTests` (4) + manual ฤดูฝน/หนาว |
 | Wild mushroom persistence | `WildMushroomPersistenceBridge`, `wildMushroomLastSpawnDay` | `WildMushroomPersistenceHardeningTests` (6) + manual partial collect/save/reload |
 | Winter forest persistence (`ce2fa12`) | `WinterForestPersistenceBridge`, `winterForestLastSpawnDay`, same-day spawn skip | `WinterForestPersistenceHardeningTests` (6) + `WinterSpawnSaveRoundTripTests` (4) + manual วัน 81 |
-| Seasonal farm plot persistence | `FarmPlotPersistenceBridge`, extended `FarmPlotSnapshot` fields | `FarmPlotPersistenceHardeningTests` (4) |
+| Seasonal farm plot persistence (`c5129ef`) | `FarmPlotPersistenceBridge`, extended `FarmPlotSnapshot` fields | `FarmPlotPersistenceHardeningTests` (4) + manual plant/water/harvest/sleep/save |
 
 **ยังไม่ commit แยก (working tree):** Kappa buff, seasonal economy patches ฯลฯ — ทำทีละ commit ตามคิว
 
@@ -250,7 +250,8 @@
 ## สรุปสั้น ๆ สำหรับทีม
 
 - **ความคืบหน้ารวม baseline:** **~65%** (repo + regression หลัง scoped commits) · **~30%** (ship-ready)
-- **อัตโนมัติ:** EditMode **300/300** · PlayMode **40/40** (2026-05-18)
+- **อัตโนมัติ:** EditMode **304/306** (2 skip) · PlayMode **40/40** (2026-05-18)
+- **Seasonal farm plot persistence (`c5129ef`):** ปลูก/ซื้อเมล็ด · รดน้ำ/เติมบัว · เก็บเกี่ยว · นอนไม่กระโดดวัน · Save & Quit นับวันต่อ · ตาย dungeon → กลับบ้าน — manual ผ่าน
 - **เห็ดป่า persistence:** เก็บบางดอก · ที่เหลือคงหลัง Save & Quit · ไม่ reroll ชุดใหม่วันเดียวกัน — manual ผ่าน
 - **Winter forest persistence (`ce2fa12`):** เก็บบางชิ้น · ที่เหลือคงตำแหน่งหลัง Save & Quit · `[WinterForest] Spawn skipped` ไม่ reroll วันเดียวกัน · sleep save ปกติ · ตาย dungeon → panel → กลับบ้าน — manual ผ่าน
 - **ForestZone:** ฤดูฝนวัน 41 · ฤดูหนาววัน 81 — spawn/collect/นอน ผ่าน

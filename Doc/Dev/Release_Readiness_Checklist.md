@@ -8,7 +8,7 @@ Use this checklist before tagging a production build.
 
 | Gate | สถานะ | หมายเหตุ |
 |------|--------|----------|
-| EditMode regression | ✅ | **300** tests · **300 passed** · **0 failed** · **0 skipped** — Unity Test Runner Run All (2026-05-18) |
+| EditMode regression | ✅ | **306** tests · **304 passed** · **0 failed** · **2 skipped** (`CombatRuntimeSafetyTests`) — Run All 2026-05-18 |
 | PlayMode regression | ✅ | **40/40 passed** · `TestResults-PlayMode-Full.xml` |
 | HP death penalty (return home) | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPlayModeTests` (4); manual dungeon confirm ผ่าน (2026-05-18) |
 | Bootstrap / building / UI scene hooks | ✅ | `BootstrapOrphanSystemParentFixTests`, `BuildingPlacementSceneRulesTests` (3), `UiEventSystemEnsureTests` (1) |
@@ -19,7 +19,7 @@ Use this checklist before tagging a production build.
 | ForestZone seasonal spawns | ✅ | `ForestSeasonSpawnIntegrationTests` (4); manual ฤดูฝน วัน 41 + ฤดูหนาว วัน 81 (2026-05-18) |
 | Wild mushroom persistence | ✅ | `WildMushroomPersistenceHardeningTests` (6); manual วัน 41: เก็บ 1/4 → save 3 → reload 3 · `Spawn skipped` ไม่ชุดใหม่ (2026-05-18) |
 | Winter forest persistence | ✅ | commit `ce2fa12` · `WinterForestPersistenceHardeningTests` (6) + `WinterSpawnSaveRoundTripTests` (4); `winterForestLastSpawnDay` + same-day spawn skip; manual วัน 81 ผ่าน (2026-05-18) |
-| Seasonal farm plot persistence | ⏳ | `FarmPlotPersistenceHardeningTests` (4); growth/water/wilt in `FarmPlotSnapshot`; once-per-day growth guard — manual plant/water/sleep/save รอ confirm |
+| Seasonal farm plot persistence | ✅ | commit `c5129ef` · `FarmPlotPersistenceHardeningTests` (4); growth/water/wilt in `FarmPlotSnapshot`; once-per-day growth guard; manual ผ่าน (2026-05-18) |
 | Season / weather / mushroom manual | ✅ | บันทึกใน [`SeasonFarmCraft_Implementation_Checklist.md`](../Documentation/SeasonFarmCraft_Implementation_Checklist.md) release smoke |
 | §1–8, §10–11 ด้านล่าง | ⏳ | ยังไม่ติ๊กครบ — ต้องยืนยันก่อน production tag |
 
@@ -32,6 +32,14 @@ Use this checklist before tagging a production build.
 - [x] Save & Quit → reload — ชิ้นที่เก็บไม่กลับ · ชิ้นที่เหลือคงตำแหน่งเดิม (ไม่ reroll ชุดใหม่)
 - [x] นอน (sleep save) — ไม่ duplicate spawn วันเดียวกัน (`Spawn skipped` ใน console เมื่อเหมาะสม)
 - [x] ตายใน dungeon → death panel → Return Home — winter state ไม่เพี้ยน
+
+**Farm plot persistence manual smoke (`c5129ef` — ผ่าน 2026-05-18):**
+
+- [x] ซื้อเมล็ด → ปลูก FP001 → รดน้ำ → เติมบัวที่ well
+- [x] นอน (sleep) — วันไม่กระโดด · ผักโตตามรอบ (Growing Day 1/2 → Ready)
+- [x] เก็บเกี่ยว (Cucumber ฯลฯ) — แปลงว่างหลัง harvest
+- [x] Save & Quit → reload — วัน/ฤดู/แปลงคงต่อเนื่อง
+- [x] ตาย dungeon → death panel → Return Home — farm state ไม่เพี้ยน
 
 ## 1) Core Architecture
 
@@ -115,7 +123,7 @@ Use this checklist before tagging a production build.
 - [x] `DeathPenaltyPlayModeTests` (4) — HP=0 panel/freeze, confirm penalty+heal+warp, no duplicate flow, penalty calc.
 - [x] Season / mushroom PlayMode suites (29 legacy + 11 combat/death = **40** total) — `TestResults-PlayMode-Full.xml`.
 
-**หลักฐานล่าสุด:** EditMode 2026-05-18 — **300 passed / 0 failed / 0 skipped (300 total)** · PlayMode — **40/40**. Re-run ก่อน merge/release.
+**หลักฐานล่าสุด:** EditMode 2026-05-18 — **304 passed / 0 failed / 2 skipped (306 total)** · PlayMode — **40/40**. Re-run ก่อน merge/release.
 
 **หมายเหตุ (ยังไม่ติ๊ก §3 / §5 manual):** Hero `assignedToCityDefense` = UI/Data only — ไม่ใช่ combat defense; §3 “city reach through CityDefenseSystem” และ §5 “warning/active/clear in Play” ยังต้อง manual smoke ก่อน production tag.
 
