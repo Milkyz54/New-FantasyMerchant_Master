@@ -13,6 +13,8 @@ Assets/Scripts/Core/
     CSV data entry root
   BootstrapAutoRunner.cs
     สร้าง GameBootstrapper อัตโนมัติเมื่อ scene ไม่มี
+  BootstrapOrphanSystemParentFix.cs
+    reparent root singletons ใต้ GameBootstrapper หลังโหลด scene
 
 --- Player ---
 Assets/Scripts/Player/

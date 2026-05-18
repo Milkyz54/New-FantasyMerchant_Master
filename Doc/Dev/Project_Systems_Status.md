@@ -71,6 +71,7 @@
 | ระบบ / หัวข้อ | สถานะ | หมายเหตุ |
 |----------------|--------|----------|
 | `GameBootstrapper` + critical singletons | ✅ | `BootstrapRuntimeSafetyTests`, `BootstrapStructureTests` |
+| `BootstrapOrphanSystemParentFix` (DDOL reparent หลัง scene load) | ✅ | `BootstrapOrphanSystemParentFixTests` (1) — เรียกซ้ำจาก zone teleport / test hotkey |
 | `Main` wiring (รวม `UIManager` reference) | ✅ | `MainSceneWiringTests` |
 | `SaveSystem` load/save/tamper path | ✅ | `SaveSystemTests`, `WeatherSaveRoundTripTests`, wild/winter/fungus save suites |
 | `SaveSystem` / `GameSaveFile` แก้ไขโดยไม่รีวิว | 🔒 | ตาม `AGENTS.md` — frozen; เพิ่ม field/hook เท่านั้น |
