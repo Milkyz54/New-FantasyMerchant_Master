@@ -11,6 +11,13 @@ namespace FantasyMerchant.NPC
         [SerializeField] private string playerTag = "Player";
         [SerializeField] private NpcMerchantShopKind merchantShopKind = NpcMerchantShopKind.SeedShop;
 
+        public NpcMerchantShopKind MerchantShopKind => merchantShopKind;
+
+        public void Configure(NpcMerchantShopKind kind)
+        {
+            merchantShopKind = kind;
+        }
+
         private bool _playerInRange;
 
         private void Awake()

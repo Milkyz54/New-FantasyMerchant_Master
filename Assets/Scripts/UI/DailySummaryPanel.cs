@@ -2,6 +2,7 @@ using System;
 using System.Text;
 using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Farm;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -41,7 +42,7 @@ namespace FantasyMerchant.UI
             int dungeonsCleared,
             Action onClose)
         {
-            ShowSummary(dayNumber, goldEarned, goldSpent, netProfit, itemsCollected, dungeonsCleared, null, onClose, -1);
+            ShowSummary(dayNumber, goldEarned, goldSpent, netProfit, itemsCollected, dungeonsCleared, null, onClose, -1, -1, -1);
         }
 
         public void ShowSummary(
@@ -53,7 +54,9 @@ namespace FantasyMerchant.UI
             int dungeonsCleared,
             string[] animalFarmLines,
             Action onClose,
-            int farmCropLedgerSnapshot = -1)
+            int farmCropLedgerSnapshot = -1,
+            int wildMushroomSnapshot = -1,
+            int winterForestSnapshot = -1)
         {
             // If summary gets called twice for the same day and the latter call has no animal lines,
             // keep previously captured lines instead of overwriting the livestock section.
@@ -70,7 +73,17 @@ namespace FantasyMerchant.UI
             lastShownAnimalLines = hasIncomingAnimalLines ? animalFarmLines : lastShownAnimalLines;
             closeAction = onClose;
             SuppressLegacyClearStatusOverlay();
-            string formatted = FormatSummary(dayNumber, goldEarned, goldSpent, netProfit, itemsCollected, dungeonsCleared, animalFarmLines, farmCropLedgerSnapshot);
+            string formatted = FormatSummary(
+                dayNumber,
+                goldEarned,
+                goldSpent,
+                netProfit,
+                itemsCollected,
+                dungeonsCleared,
+                animalFarmLines,
+                farmCropLedgerSnapshot,
+                wildMushroomSnapshot,
+                winterForestSnapshot);
             SetSummaryText(formatted);
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
@@ -132,7 +145,9 @@ namespace FantasyMerchant.UI
             int itemsCollected,
             int dungeonsCleared,
             string[] animalFarmLines,
-            int farmCropLedgerSnapshot)
+            int farmCropLedgerSnapshot,
+            int wildMushroomSnapshot,
+            int winterForestSnapshot)
         {
             string bossLootLine = string.Empty;
             if (BossRaidDailyLootTracker.DailyGoldDrops > 0 || BossRaidDailyLootTracker.DailyHeartDrops > 0)
@@ -144,6 +159,20 @@ namespace FantasyMerchant.UI
                 ? farmCropLedgerSnapshot
                 : (LedgerSystem.Instance != null ? LedgerSystem.Instance.GetTodaySummary().ItemsCollected : 0);
             string farmHarvestLine = $"\nFarm harvest (crop items): {Mathf.Max(0, farmHarvestItemUnits)}";
+
+            int wildMushroomUnits = wildMushroomSnapshot >= 0
+                ? wildMushroomSnapshot
+                : WildMushroomDailySummaryTracker.DailyCollectedCount;
+            string wildMushroomLine = wildMushroomUnits > 0
+                ? $"\nWild mushrooms collected: {wildMushroomUnits}"
+                : string.Empty;
+
+            int winterForestUnits = winterForestSnapshot >= 0
+                ? winterForestSnapshot
+                : WinterForestDailySummaryTracker.DailyCollectedCount;
+            string winterForestLine = winterForestUnits > 0
+                ? $"\nWinter resources collected: {winterForestUnits}"
+                : string.Empty;
 
             string animalBlock = string.Empty;
             if (animalFarmLines != null && animalFarmLines.Length > 0)
@@ -167,6 +196,8 @@ namespace FantasyMerchant.UI
                 $"Dungeons cleared: {Mathf.Max(0, dungeonsCleared)}" +
                 bossLootLine +
                 farmHarvestLine +
+                wildMushroomLine +
+                winterForestLine +
                 animalBlock;
         }
 

@@ -13,19 +13,22 @@ namespace FantasyMerchant.Farm
         public readonly string HarvestItemId;
         public readonly int GrowDays;
         public readonly int YieldCount;
+        public readonly string SeasonSpec;
 
         public CropDefinition(
             string cropId,
             string seedItemId,
             string harvestItemId,
             int growDays,
-            int yieldCount)
+            int yieldCount,
+            string seasonSpec = "Any")
         {
             CropId = cropId;
             SeedItemId = seedItemId;
             HarvestItemId = harvestItemId;
             GrowDays = growDays;
             YieldCount = yieldCount;
+            SeasonSpec = string.IsNullOrWhiteSpace(seasonSpec) ? "Any" : seasonSpec.Trim();
         }
     }
 
@@ -137,12 +140,20 @@ namespace FantasyMerchant.Farm
                     yieldCount = 1;
                 }
 
+                string seasonSpec = cols.Length >= 8 ? cols[7].Trim() : "Any";
+
                 if (string.IsNullOrEmpty(seedItemId))
                 {
                     continue;
                 }
 
-                var def = new CropDefinition(cropId, seedItemId, harvestItemId, Mathf.Max(1, growDays), Mathf.Max(1, yieldCount));
+                var def = new CropDefinition(
+                    cropId,
+                    seedItemId,
+                    harvestItemId,
+                    Mathf.Max(1, growDays),
+                    Mathf.Max(1, yieldCount),
+                    seasonSpec);
                 bySeedId[seedItemId] = def;
                 if (!string.IsNullOrEmpty(cropId))
                 {

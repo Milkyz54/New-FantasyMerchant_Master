@@ -152,7 +152,7 @@ namespace FantasyMerchant.Farm
             if (afs != null && afs.TryPetSlot(penInstanceGuid, slotIndex))
             {
                 string name = ItemDatabase.GetAnimalDisplayNameById(animalDefId);
-                UIManager.Instance?.ShowPrompt($"You petted {name}! ❤️");
+                UIManager.Instance?.ShowPrompt($"You petted {name}! Heart");
             }
 
             nextInteractOpensManagementPanel = true;
