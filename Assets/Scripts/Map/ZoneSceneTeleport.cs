@@ -54,13 +54,17 @@ namespace FantasyMerchant.Map
 
         public static void ApplyToPlayer(Vector3 worldPosition)
         {
-            worldPosition.z = 0f;
-            GameObject playerGo = GameObject.FindGameObjectWithTag("Player");
+            ApplyToPlayer(GameObject.FindGameObjectWithTag("Player"), worldPosition);
+        }
+
+        public static void ApplyToPlayer(GameObject playerGo, Vector3 worldPosition)
+        {
             if (playerGo == null)
             {
                 return;
             }
 
+            worldPosition.z = 0f;
             Rigidbody2D rb = playerGo.GetComponent<Rigidbody2D>();
             if (rb != null)
             {
@@ -69,6 +73,7 @@ namespace FantasyMerchant.Map
             }
 
             playerGo.transform.position = worldPosition;
+            Physics2D.SyncTransforms();
         }
     }
 }

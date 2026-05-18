@@ -31,7 +31,7 @@ namespace FantasyMerchant.Tests.Editor
             rb.position = Vector2.zero;
             CombatEditModeTestUtil.EnsureInActiveLoadedScene(playerGo);
 
-            ZoneSceneTeleport.ApplyToPlayer(new Vector3(5f, -3f, 0f));
+            ZoneSceneTeleport.ApplyToPlayer(playerGo, new Vector3(5f, -3f, 0f));
 
             Vector2 expected = new Vector2(5f, -3f);
             Assert.AreEqual(expected, (Vector2)playerGo.transform.position);
