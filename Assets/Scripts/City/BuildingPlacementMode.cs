@@ -1,6 +1,7 @@
 using System;
 using FantasyMerchant.Economy;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace FantasyMerchant.City
 {
@@ -99,6 +100,14 @@ namespace FantasyMerchant.City
                 EndPlacementSilently();
             }
 
+            if (Application.isPlaying && !BuildingPlacementSceneRules.IsPlacementAllowedInActiveScene())
+            {
+                Debug.LogWarning("[BuildingPlacementMode] Begin aborted: active scene does not allow building placement (use Main or CityIndoor).");
+                onFinished?.Invoke(true);
+                return;
+            }
+
+            BuildingPlacementRuntimeResolver.EnsureBuildingSystemExists();
             BuildingDataCatalog.EnsureLoaded();
             if (!BuildingDataCatalog.TryGetBuilding(buildingId, out BuildingEntryJson def) || def == null)
             {
@@ -107,7 +116,7 @@ namespace FantasyMerchant.City
                 return;
             }
 
-            InventorySystem inv = InventorySystem.Instance;
+            InventorySystem inv = BuildingPlacementRuntimeResolver.ResolveInventory();
             int count = inv != null ? inv.GetCount(def.id) : 0;
             if (inv == null || count < 1)
             {
@@ -160,10 +169,15 @@ namespace FantasyMerchant.City
                 return;
             }
 
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            {
+                return;
+            }
+
             if (Input.GetMouseButtonDown(0))
             {
                 Vector3 world = ScreenToBuildingPlane(Input.mousePosition);
-                BuildingSystem bs = BuildingSystem.Instance;
+                BuildingSystem bs = BuildingPlacementRuntimeResolver.ResolveBuildingSystem();
                 bool ok = bs != null && bs.TryPlaceFromInventory(pendingBuildingId, world);
                 Debug.Log($"[BuildingPlacementMode] Confirm click world={world} TryPlaceFromInventory={(ok ? "SUCCESS" : "FAIL")} buildingId=\"{pendingBuildingId}\"");
                 if (ok)

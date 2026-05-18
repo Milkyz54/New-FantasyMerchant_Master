@@ -90,6 +90,7 @@
 | `ItemSinkSystem` | ✅ | `ItemSinkSystemTests` |
 | `CityFinanceSystem` | ✅ | `CityFinanceSystemTests` |
 | `CityBuildingSystem` (unlock / upgrade / repair / passive multiplier) | ✅ | `CityBuildingSystemTests` |
+| `BuildingPlacementSceneRules` (Main + CityIndoor only) | ✅ | `BuildingPlacementSceneRulesTests` (3) — `BuildingPlacementRuntimeResolver` + UI click guard ใน `BuildingPlacementMode` |
 | `PassiveIncomeSystem` (runtime loop แยกจาก multiplier ใน city tests) | 🟡 | ถูกอ้างถึงผ่าน city/building tests — **ไม่มี** `PassiveIncomeSystemTests.cs` ชื่อตรง |
 | `DelinquencySystem` | ✅ | `DelinquencySystemTests` |
 

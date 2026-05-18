@@ -29,8 +29,15 @@ Assets/Scripts/UI/
   DeathPenaltyPanel.cs
     runtime overlay ยืนยันกลับบ้านหลัง HP หมด
 
+--- City (building placement) ---
+Assets/Scripts/City/
+  BuildingPlacementSceneRules.cs
+  BuildingPlacementRuntimeResolver.cs
+
 --- Map ---
 Assets/Scripts/Map/
+  CityNavContext.cs
+    scene name constants สำหรับ Main / CityIndoor placement gate
   MapZoneManager.cs
   ZoneTrigger.cs
   DungeonGate.cs
