@@ -85,13 +85,23 @@ namespace FantasyMerchant.Farm
                 RefreshDailyCycleBinding();
             }
 
-            if (dailyCycle == null || WildMushroomWorldState.ActiveEntries.Count > 0)
+            if (dailyCycle == null)
             {
                 return;
             }
 
             int dayIndex = dailyCycle.TotalDaysElapsed;
             int currentDay = dayIndex + 1;
+            if (WildMushroomPersistenceBridge.WasSpawnCompletedForDay(currentDay))
+            {
+                return;
+            }
+
+            if (WildMushroomWorldState.ActiveEntries.Count > 0)
+            {
+                return;
+            }
+
             SeasonSystem seasonSystem = DailyCycleEnvironmentResolver.ResolveSeasonSystem(dailyCycle);
             SeasonType season = seasonSystem != null ? seasonSystem.CurrentSeason : SeasonType.Summer;
             int dayInSeason = seasonSystem != null ? seasonSystem.DayInSeason : 1;
@@ -138,6 +148,12 @@ namespace FantasyMerchant.Farm
 
         private static void SpawnBatch(int currentDay, int dayIndex)
         {
+            if (!WildMushroomPersistenceBridge.TryBeginSpawnBatch(currentDay))
+            {
+                Debug.Log($"[WildMushroom] Spawn skipped — batch already ran for day {currentDay}.");
+                return;
+            }
+
             int rollBase = (dayIndex * 1103515245) + 12345;
             int count = WildMushroomSpawnRules.RollSpawnCount((rollBase >> 8) % 100);
             var batch = new List<WildMushroomSpawnEntry>(count);
@@ -161,6 +177,7 @@ namespace FantasyMerchant.Farm
             }
 
             WildMushroomWorldState.AddBatch(batch);
+            WildMushroomPersistenceBridge.MarkSpawnBatchComplete(currentDay);
             Debug.Log($"[WildMushroom] Spawned {batch.Count} wild mushrooms (day {currentDay}).");
         }
 

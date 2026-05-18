@@ -102,6 +102,7 @@ _Last reviewed: 2026-05-18_
 - [x] สูตรคราฟ FD-NEW03 / FD-NEW04 (§5.5) + ไอเทมที่เกี่ยว (§13)
 - [x] Save/load snapshot — `WildMushroomSaveRoundTripTests` + manual ForestZone ✅ 2026-05-17
 - [x] Spawn ตามฤดูจริง (ไม่ใช้ Shift+M) — วัน 1/4/7 ของฤดูฝน; `DailyCycleEnvironmentResolver` ✅ 2026-05-18
+- [x] Persistence hardening — `WildMushroomPersistenceBridge` (last spawn day + dedupe); `WildMushroomPersistenceHardeningTests` (6); เก็บแล้วไม่กลับหลัง save/load ✅ 2026-05-18
 
 ---
 

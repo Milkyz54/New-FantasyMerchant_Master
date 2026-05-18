@@ -17,6 +17,7 @@ Use this checklist before tagging a production build.
 | City Defense / Raid EditMode | ✅ | `CityDefenseSystemTests` (5), `RaidBossSiegeIntegrationTests` (4), `BossRaidManagerTests` (6) — ไม่แตะ gameplay code |
 | Combat PlayMode | ✅ | `CombatPlayModeTests` (4), `EnemyCombatPlayModeTests` (3) — ครอบคลุม `CombatRuntimeSafetyTests` 2 skip (Physics2D / stamina hit) |
 | ForestZone seasonal spawns | ✅ | `ForestSeasonSpawnIntegrationTests` (4); manual ฤดูฝน วัน 41 + ฤดูหนาว วัน 81 (2026-05-18) |
+| Wild mushroom persistence | ✅ | `WildMushroomPersistenceHardeningTests` (6) + save round-trip; collected stay gone after reload |
 | Season / weather / mushroom manual | ✅ | บันทึกใน [`SeasonFarmCraft_Implementation_Checklist.md`](../Documentation/SeasonFarmCraft_Implementation_Checklist.md) release smoke |
 | §1–8, §10–11 ด้านล่าง | ⏳ | ยังไม่ติ๊กครบ — ต้องยืนยันก่อน production tag |
 
@@ -92,6 +93,7 @@ Use this checklist before tagging a production build.
 - [x] `ZoneNavContextTests` (3) / `ShopInteriorSystemTests` (6) / `MultiSceneZoneIntegrationTests` (6) pass.
 - [x] `SleepSaveOrderingTests` (6) — sleep AdvanceDay before main save; duplicate save blocked.
 - [x] `ForestSeasonSpawnIntegrationTests` (4) — rainy/winter spawn days; resolver wiring.
+- [x] `WildMushroomPersistenceHardeningTests` (6) — dedupe, collected persistence, last spawn day save field.
 - [x] `MarketSystemTests` / `SaveSystemTests` / `BossHeartSystemTests` pass.
 
 ### PlayMode automated gate

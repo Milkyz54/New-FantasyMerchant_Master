@@ -49,6 +49,29 @@ namespace FantasyMerchant.Core
     }
 
     [Serializable]
+    public class WinterForestSpawnSnapshot
+    {
+        public string entryId;
+        public int spawnKind;
+        public string itemId;
+        public string sceneName;
+        public float worldX;
+        public float worldY;
+        public int expiresOnDay;
+    }
+
+    [Serializable]
+    public class WildMushroomSpawnSnapshot
+    {
+        public string entryId;
+        public string itemId;
+        public string sceneName;
+        public float worldX;
+        public float worldY;
+        public int expiresOnDay;
+    }
+
+    [Serializable]
     public class FarmPlotSnapshot
     {
         public string instanceGuid;
@@ -60,6 +83,9 @@ namespace FantasyMerchant.Core
         public int totalGrowDays;
         public float worldX;
         public float worldY;
+        /// <summary><see cref="FantasyMerchant.Farm.FungusSeverity"/> name; empty = None.</summary>
+        public string fungusSeverity;
+        public int fungusDaysSinceInfection;
     }
 
     [Serializable]
@@ -80,10 +106,30 @@ namespace FantasyMerchant.Core
         public InventoryItemSnapshot[] inventoryItems;
         public AnimalFarmPenSnapshot[] animalFarmPens;
         public FarmPlotSnapshot[] farmPlots;
+        public WildMushroomSpawnSnapshot[] wildMushroomSpawns;
+        /// <summary>Last calendar day a spawn batch ran (0 = none). Stops catch-up reroll after all collected.</summary>
+        public int wildMushroomLastSpawnDay;
+        public WinterForestSpawnSnapshot[] winterSpawns;
         public int wateringCanCharge;
         /// <summary>When non-null, replaces full roster on load (grades, levels, city defense, specialization).</summary>
         public HeroRosterSnapshot[] heroRosterSnapshots;
         /// <summary>Matches <see cref="FantasyMerchant.Hero.HeroRosterSystem"/> switch cooldown day index.</summary>
         public int heroNextAllowedSwitchDay;
+
+        /// <summary>Loan snapshot for <see cref="FantasyMerchant.Economy.CityFinanceSystem"/> (v2+ payload).</summary>
+        public bool isLoanActive;
+        public string loanPlanId;
+        public int activeLoanAmount;
+        public float loanInterestRate;
+        public int loanDueDay;
+        public int loanDailyInstallment;
+        public int loanDelinquentDays;
+        public int loanUnpaidMaintenanceDebt;
+
+        /// <summary>True when save was written during raid warning or active combat (Option B: discard on load, no resume).</summary>
+        public bool wasRaidActiveOnSave;
+
+        /// <summary>Seconds remaining on the active-raid timer when saved (0 when not in <see cref="FantasyMerchant.Combat.BossRaid.BossRaidManager.RaidState.Active"/>).</summary>
+        public float raidTimeRemaining;
     }
 }

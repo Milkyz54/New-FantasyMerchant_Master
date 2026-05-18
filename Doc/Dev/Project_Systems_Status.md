@@ -109,7 +109,7 @@
 | **Sleep save ordering** | ✅ | `SleepSaveOrderingGuard` + `SleepMainSaveInvoker` — AdvanceDay → SaveGame ครั้งเดียว; `SleepSaveOrderingTests` (6) |
 | Multi-scene zones (Forest / CityIndoor / ShopInterior) | ✅ | **15** EditMode (`MultiSceneZoneIntegrationTests` 6 + `ZoneNavContextTests` 3 + `ShopInteriorSystemTests` 6); `ZoneSceneTeleport` + `ZoneTransitionRuntimeGuard`; **19** scenes ใน build — [`MultiSceneZoneLayout.md`](MultiSceneZoneLayout.md) |
 | **ForestZone seasonal spawns** | ✅ | ฤดูฝน → `WildMushroomSpawnCoordinator`; ฤดูหนาว → `WinterForestSpawnCoordinator`; `DailyCycleEnvironmentResolver`; spawn วัน 1/4/7 ของฤดู; catch-up เข้า ForestZone; `ForestSeasonSpawnIntegrationTests` (4) + manual วัน 41/81 ผ่าน (2026-05-18) |
-| `WildMushroom` / `WinterForest` world save | ✅ | round-trip + sleep ordering; manual เก็บของป่า + นอน + summary ผ่าน |
+| `WildMushroom` / `WinterForest` world save | ✅ | `WildMushroomPersistenceBridge` + `wildMushroomLastSpawnDay` ในเซฟ; dedupe entryId; กัน spawn ซ้ำวันเดียว/catch-up reroll; `WildMushroomPersistenceHardeningTests` (6) |
 
 ---
 

@@ -1,5 +1,6 @@
 using UnityEngine;
 using FantasyMerchant.City;
+using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Farm;
@@ -9,6 +10,7 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using UnityEngine.SceneManagement;
 
 namespace FantasyMerchant.Core
 {
@@ -27,6 +29,7 @@ namespace FantasyMerchant.Core
         private const int MaxAllowedGold = 1_000_000_000;
         private const string SignatureSalt = "FantasyMerchant_Save_Signature_v2";
         private static readonly Regex HeroIdPattern = new Regex("^HERO_[A-Z0-9_]+$");
+        private static bool s_wildMushroomVisualResyncHooked;
 
         [SerializeField] private LedgerSystem ledger;
         [SerializeField] private HeroRosterSystem heroRoster;
@@ -103,7 +106,7 @@ namespace FantasyMerchant.Core
                 UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(UnityEngine.FindObjectsInactive.Include);
             int totalTicks = dailyCycle != null ? dailyCycle.TotalDaysElapsed : 0;
             int currentDay = totalTicks + 1;
-            return new GameSaveFile
+            GameSaveFile file = new GameSaveFile
             {
                 saveDataVersion = 1,
                 gold = ledger != null ? Mathf.Clamp(ledger.Gold, 0, MaxAllowedGold) : 0,
@@ -115,11 +118,21 @@ namespace FantasyMerchant.Core
                 inventoryItems = CaptureInventorySnapshotsForSave(),
                 placedBuildings = CapturePlacedBuildingsForSave(),
                 farmPlots = CaptureFarmPlotSnapshotsForSave(),
+                wildMushroomSpawns = CaptureWildMushroomSpawnsForSave(),
+                wildMushroomLastSpawnDay = WildMushroomPersistenceBridge.LastSpawnDay,
+                winterSpawns = CaptureWinterForestSpawnsForSave(),
                 wateringCanCharge = WateringCanChargeRuntime.CurrentCharge,
                 animalFarmPens = CaptureAnimalFarmPensForSave(),
                 heroRosterSnapshots = CaptureHeroRosterSnapshotsForSave(),
                 heroNextAllowedSwitchDay = CaptureHeroNextAllowedSwitchDayForSave()
             };
+            BossRaidManager raidSnap = UnityEngine.Object.FindFirstObjectByType<BossRaidManager>(UnityEngine.FindObjectsInactive.Include);
+            file.wasRaidActiveOnSave = raidSnap != null
+                && (raidSnap.State == BossRaidManager.RaidState.Warning || raidSnap.State == BossRaidManager.RaidState.Active);
+            file.raidTimeRemaining = raidSnap != null ? raidSnap.GetRaidTimeRemainingForPersistence() : 0f;
+            CityFinanceSystem finance = UnityEngine.Object.FindFirstObjectByType<CityFinanceSystem>(UnityEngine.FindObjectsInactive.Include);
+            finance?.PopulateLoanFieldsForSave(file);
+            return file;
         }
 
         public void ApplySaveFile(GameSaveFile file)
@@ -130,6 +143,15 @@ namespace FantasyMerchant.Core
             }
 
             ResolveReferences();
+            if (file.wasRaidActiveOnSave)
+            {
+                BossRaidManager raid = UnityEngine.Object.FindFirstObjectByType<BossRaidManager>(UnityEngine.FindObjectsInactive.Include);
+                raid?.AbortRaidStateForPersistence();
+                raid?.ClearRaidTimerAfterPersistenceAbort();
+                file.wasRaidActiveOnSave = false;
+                file.raidTimeRemaining = 0f;
+            }
+
             ApplyGold(file.gold);
 
             if (file.saveDataVersion >= 1)
@@ -164,6 +186,18 @@ namespace FantasyMerchant.Core
                 animalFarm?.ApplySaveSnapshots(file.animalFarmPens);
 
                 ApplyHeroRosterFromSave(file);
+
+                CityFinanceSystem finance = UnityEngine.Object.FindFirstObjectByType<CityFinanceSystem>(FindObjectsInactive.Include);
+                finance?.ApplyLoanFieldsFromSave(file);
+
+                int wildMushroomDay = cycle != null
+                    ? cycle.TotalDaysElapsed + 1
+                    : (file.currentDay > 0 ? file.currentDay : 1);
+                WildMushroomPersistenceBridge.RestoreLastSpawnDay(file.wildMushroomLastSpawnDay);
+                ApplyWildMushroomSpawnsFromSave(file.wildMushroomSpawns, wildMushroomDay);
+
+                int winterSpawnDay = file.currentDay > 0 ? file.currentDay : 1;
+                ApplyWinterForestSpawnsFromSave(file.winterSpawns, winterSpawnDay);
             }
             else
             {
@@ -190,6 +224,57 @@ namespace FantasyMerchant.Core
             BuildingSystem bs = BuildingSystem.Instance ??
                 UnityEngine.Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
             return bs == null ? null : bs.CaptureFarmPlotsForSave();
+        }
+
+        private static WildMushroomSpawnSnapshot[] CaptureWildMushroomSpawnsForSave()
+        {
+            WildMushroomSpawnSnapshot[] snapshots = WildMushroomWorldState.CaptureForSave();
+            Debug.Log($"[WildMushroom] capture {snapshots.Length} entries for save");
+            return snapshots;
+        }
+
+        private static void ApplyWildMushroomSpawnsFromSave(WildMushroomSpawnSnapshot[] snapshots, int currentDay)
+        {
+            int snapshotCount = snapshots != null ? snapshots.Length : 0;
+            WildMushroomWorldState.RestoreFromSave(snapshots, currentDay);
+            int restored = WildMushroomWorldState.ActiveEntries.Count;
+            Debug.Log($"[WildMushroom] restored {restored} entries (snapshots={snapshotCount}, currentDay={currentDay})");
+            EnsureWildMushroomVisualResyncOnSceneLoad();
+            WildMushroomVisualSync.SyncAllLoadedScenes();
+            Debug.Log("[WildMushroom] SyncScene ForestZone (ApplySaveFile)");
+        }
+
+        private static void EnsureWildMushroomVisualResyncOnSceneLoad()
+        {
+            if (s_wildMushroomVisualResyncHooked)
+            {
+                return;
+            }
+
+            s_wildMushroomVisualResyncHooked = true;
+            SceneManager.sceneLoaded += ResyncWildMushroomVisualsOnSceneLoaded;
+        }
+
+        private static void ResyncWildMushroomVisualsOnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (!string.Equals(scene.name, WildMushroomSpawnRules.ForestSceneName, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            Debug.Log($"[WildMushroom] SyncScene {scene.name} (sceneLoaded hook, active={WildMushroomWorldState.ActiveEntries.Count})");
+            WildMushroomVisualSync.SyncScene(scene.name);
+        }
+
+        private static WinterForestSpawnSnapshot[] CaptureWinterForestSpawnsForSave()
+        {
+            return WinterForestWorldState.CaptureForSave();
+        }
+
+        private static void ApplyWinterForestSpawnsFromSave(WinterForestSpawnSnapshot[] snapshots, int currentDay)
+        {
+            WinterForestWorldState.RestoreFromSave(snapshots, currentDay);
+            WinterForestVisualSync.SyncAllLoadedScenes();
         }
 
         private static AnimalFarmPenSnapshot[] CaptureAnimalFarmPensForSave()
