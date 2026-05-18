@@ -67,10 +67,8 @@ namespace FantasyMerchant.Map
                 rb.linearVelocity = Vector2.zero;
                 rb.position = worldPosition;
             }
-            else
-            {
-                playerGo.transform.position = worldPosition;
-            }
+
+            playerGo.transform.position = worldPosition;
         }
     }
 }

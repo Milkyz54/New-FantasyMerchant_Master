@@ -29,10 +29,13 @@ namespace FantasyMerchant.Tests.Editor
             playerGo.tag = "Player";
             Rigidbody2D rb = playerGo.AddComponent<Rigidbody2D>();
             rb.position = Vector2.zero;
+            CombatEditModeTestUtil.EnsureInActiveLoadedScene(playerGo);
 
             ZoneSceneTeleport.ApplyToPlayer(new Vector3(5f, -3f, 0f));
 
-            Assert.AreEqual(new Vector2(5f, -3f), rb.position);
+            Vector2 expected = new Vector2(5f, -3f);
+            Assert.AreEqual(expected, (Vector2)playerGo.transform.position);
+            Assert.AreEqual(expected, rb.position);
             Object.DestroyImmediate(playerGo);
         }
 
