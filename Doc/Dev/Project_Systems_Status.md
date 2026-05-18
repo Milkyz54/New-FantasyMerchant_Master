@@ -1,6 +1,6 @@
 # Fantasy Merchant — สถานะระบบในโปรเจกต์ (สแนปช็อต)
 
-> **อัปเดตล่าสุด:** 2026-05-18 · **รีเฟรชรอบนี้:** Season/Weather — 3-season cycle, `WeatherSeasonRollResolver`, `WeatherSaveBridge` + `currentWeather` save (22 EditMode tests)  
+> **อัปเดตล่าสุด:** 2026-05-18 · **รีเฟรชรอบนี้:** House tier 1–3 — `HouseTierSystem`, upgrade gold, layout JSON, `HouseTierSystemTests` (7)  
 > **แผนงานบ้าน / Robin (รายละเอียด):** [`HouseDecoration_ImplementationPlan.md`](../Documentation/HouseDecoration_ImplementationPlan.md)
 
 > **วิธีใช้:** อ่านเป็นตาราง checklist — **ไม่แทนที่** `Release_Readiness_Checklist.md` (เกณฑ์ก่อนปล่อยยังต้องติ๊กแยกตามนั้น)

@@ -53,6 +53,18 @@ Assets/Scripts/Map/
   DungeonGate.cs
   TilemapLoader.cs
 
+--- House (tier / interior) ---
+Assets/Scripts/House/
+  HouseTierSystem.cs
+  HouseTierSaveBridge.cs
+  HouseLayoutResolver.cs
+  HouseUpgradeService.cs
+  HouseUpgradeCostTable.cs
+  HousePlacementTierMigration.cs
+Assets/Resources/Data/
+  HouseInteriorLayoutData.json
+  HouseUpgradeCosts.json
+
 --- Farm ---
 Assets/Scripts/Farm/
   FarmSystem.cs
