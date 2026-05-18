@@ -1,6 +1,6 @@
 # Fantasy Merchant — สถานะระบบในโปรเจกต์ (สแนปช็อต)
 
-> **อัปเดตล่าสุด:** 2026-05-18 · **รีเฟรชรอบนี้:** wild mushroom persistence hardening — manual เก็บบางดอก/โหลดคง 3 ไม่ reroll — regression **294/296** EditMode · **40/40** PlayMode  
+> **อัปเดตล่าสุด:** 2026-05-18 · **รีเฟรชรอบนี้:** winter forest persistence hardening (`ce2fa12`) — manual วัน 81 เก็บบางชิ้น/Save & Quit/นอน/ตายกลับบ้าน ผ่าน — regression **300/300** EditMode · **40/40** PlayMode  
 > **แผนงานบ้าน / Robin (รายละเอียด):** [`HouseDecoration_ImplementationPlan.md`](../Documentation/HouseDecoration_ImplementationPlan.md)
 
 > **วิธีใช้:** อ่านเป็นตาราง checklist — **ไม่แทนที่** `Release_Readiness_Checklist.md` (เกณฑ์ก่อนปล่อยยังต้องติ๊กแยกตามนั้น)
@@ -20,7 +20,7 @@
 
 | มิติ | โดยประมาณ | หมายเหตุสั้น ๆ |
 |------|------------|----------------|
-| ฟีเจอร์หลักในโค้ด + regression (EditMode **296** + PlayMode **40**) | **~86%** | EditMode **294/296** (2 skip); PlayMode **40/40**; ป่า + persistence + sleep save ใน `pr-1` แล้ว |
+| ฟีเจอร์หลักในโค้ด + regression (EditMode **300** + PlayMode **40**) | **~87%** | EditMode **300/300**; PlayMode **40/40**; ป่า + wild/winter persistence + sleep save ใน `pr-1` แล้ว |
 | House / Decoration / Tier / Robin (Post-v1 ตามแผน) | **~90%** | ชุดที่ปิด checklist แล้ว + ขอบเขตห้อง + แถบหมวดร้าน — **ไม่รวม** “คู่แต่งงานในบ้าน” (**ย้ายเป็น DLC** ไม่ใช่ baseline) |
 | พร้อมปล่อย (ship-ready ตาม `Release_Readiness_Checklist.md`) | **~30%** | รายการส่วนใหญ่ยัง `[ ]` + build / Steam gates |
 | Master Plan v7 (Phase A / art / DLC) | **~45%** | อ้าง `FantasyMerchant_MasterPlan_v7.md` — Phase A / asset / DLC ยังมีช่องงาน |
@@ -38,10 +38,10 @@
 
 | Platform | Total | Passed | Failed | Skipped | หลักฐาน |
 |----------|-------|--------|--------|---------|---------|
-| **EditMode** | 296 | 294 | 0 | 2 | skipped: `CombatRuntimeSafetyTests` (Physics2D; ครอบคลุมใน PlayMode) |
+| **EditMode** | 300 | 300 | 0 | 0 | รวม `WinterForestPersistenceHardeningTests` (6); Unity Test Runner Run All 2026-05-18 |
 | **PlayMode** | 40 | 40 | 0 | 0 | `TestResults-PlayMode-Full.xml` |
 
-**Scoped integration EditMode (2026-05-18):** `WildMushroomPersistenceHardeningTests` (6), `SleepSaveOrderingTests` (6), `ForestSeasonSpawnIntegrationTests` (4), `WildMushroomSaveRoundTripTests` (4), `WinterSpawnSaveRoundTripTests` (4), zone/bootstrap/house tier suites
+**Scoped integration EditMode (2026-05-18):** `WildMushroomPersistenceHardeningTests` (6), `WinterForestPersistenceHardeningTests` (6), `SleepSaveOrderingTests` (6), `ForestSeasonSpawnIntegrationTests` (4), `WildMushroomSaveRoundTripTests` (4), `WinterSpawnSaveRoundTripTests` (4), zone/bootstrap/house tier suites
 
 **PlayMode (2026-05-18):** `CombatPlayModeTests` (4), `EnemyCombatPlayModeTests` (3), `DeathPenaltyPlayModeTests` (4), `SeasonalPlantingPlayModeTests` (18), `SeasonalFungusPlayModeTests` (8), `WildMushroomPlayModeTests` (3)
 
@@ -109,7 +109,9 @@
 | **Sleep save ordering** | ✅ | `SleepSaveOrderingGuard` + `SleepMainSaveInvoker` — AdvanceDay → SaveGame ครั้งเดียว; `SleepSaveOrderingTests` (6) |
 | Multi-scene zones (Forest / CityIndoor / ShopInterior) | ✅ | **15** EditMode (`MultiSceneZoneIntegrationTests` 6 + `ZoneNavContextTests` 3 + `ShopInteriorSystemTests` 6); `ZoneSceneTeleport` + `ZoneTransitionRuntimeGuard`; **19** scenes ใน build — [`MultiSceneZoneLayout.md`](MultiSceneZoneLayout.md) |
 | **ForestZone seasonal spawns** | ✅ | ฤดูฝน → `WildMushroomSpawnCoordinator`; ฤดูหนาว → `WinterForestSpawnCoordinator`; `DailyCycleEnvironmentResolver`; spawn วัน 1/4/7 ของฤดู; catch-up เข้า ForestZone; `ForestSeasonSpawnIntegrationTests` (4) + manual วัน 41/81 ผ่าน (2026-05-18) |
-| `WildMushroom` / `WinterForest` world save | ✅ | `WildMushroomPersistenceBridge` + `wildMushroomLastSpawnDay`; `WinterForestPersistenceBridge` + `winterForestLastSpawnDay`; dedupe + catch-up guard; `WildMushroomPersistenceHardeningTests` (6) + `WinterForestPersistenceHardeningTests` (6) + round-trip suites |
+| `WildMushroom` / `WinterForest` world save | ✅ | `WildMushroomPersistenceBridge` + `wildMushroomLastSpawnDay`; `WinterForestPersistenceBridge` + `winterForestLastSpawnDay`; **same-day reroll prevention** (`TryBeginSpawnBatch` / `winterForestLastSpawnDay`); dedupe + catch-up guard |
+| **Winter forest persistence hardening** | ✅ | commit **`ce2fa12`** · EditMode `WinterForestPersistenceHardeningTests` (6) + `WinterSpawnSaveRoundTripTests` (4) · manual วัน 81: spawn → เก็บบางชิ้น → Save & Quit คงตำแหน่ง/ไม่ชุดใหม่ → นอน → ตาย dungeon กลับบ้าน ผ่าน (2026-05-18) |
+| **Winter persistence — integration checkpoints** | ✅ | 1 spawn day guard · 2 collected/despawn ใน snapshot · 3 sleep/save continuity · 4 season spawn integrity · 5 multi-scene catch-up · 6 EditMode 19/19 filter · 7 manual smoke ผ่าน |
 
 ---
 
@@ -236,7 +238,7 @@
 | Sleep save ordering | `SleepSaveOrderingGuard`, `SleepMainSaveInvoker` | `SleepSaveOrderingTests` (6) |
 | ForestZone seasonal spawns | `DailyCycleEnvironmentResolver`, coordinators catch-up | `ForestSeasonSpawnIntegrationTests` (4) + manual ฤดูฝน/หนาว |
 | Wild mushroom persistence | `WildMushroomPersistenceBridge`, `wildMushroomLastSpawnDay` | `WildMushroomPersistenceHardeningTests` (6) + manual partial collect/save/reload |
-| Winter forest persistence | `WinterForestPersistenceBridge`, `winterForestLastSpawnDay` | `WinterForestPersistenceHardeningTests` (6) + `WinterSpawnSaveRoundTripTests` (4) |
+| Winter forest persistence (`ce2fa12`) | `WinterForestPersistenceBridge`, `winterForestLastSpawnDay`, same-day spawn skip | `WinterForestPersistenceHardeningTests` (6) + `WinterSpawnSaveRoundTripTests` (4) + manual วัน 81 |
 
 **ยังไม่ commit แยก (working tree):** Kappa buff, seasonal economy patches ฯลฯ — ทำทีละ commit ตามคิว
 
@@ -245,8 +247,9 @@
 ## สรุปสั้น ๆ สำหรับทีม
 
 - **ความคืบหน้ารวม baseline:** **~65%** (repo + regression หลัง scoped commits) · **~30%** (ship-ready)
-- **อัตโนมัติ:** EditMode **294/296** · PlayMode **40/40** (2026-05-18)
+- **อัตโนมัติ:** EditMode **300/300** · PlayMode **40/40** (2026-05-18)
 - **เห็ดป่า persistence:** เก็บบางดอก · ที่เหลือคงหลัง Save & Quit · ไม่ reroll ชุดใหม่วันเดียวกัน — manual ผ่าน
+- **Winter forest persistence (`ce2fa12`):** เก็บบางชิ้น · ที่เหลือคงตำแหน่งหลัง Save & Quit · `[WinterForest] Spawn skipped` ไม่ reroll วันเดียวกัน · sleep save ปกติ · ตาย dungeon → panel → กลับบ้าน — manual ผ่าน
 - **ForestZone:** ฤดูฝนวัน 41 · ฤดูหนาววัน 81 — spawn/collect/นอน ผ่าน
 - **HP death:** panel + penalty + warp home — `DeathPenaltyPlayModeTests` (4) + manual dungeon ผ่าน
 - **Combat PlayMode:** overlap + stamina + enemy attack มีเทสแล้ว — EditMode 2 skip ครอบคลุมใน PlayMode

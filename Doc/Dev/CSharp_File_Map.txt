@@ -182,3 +182,7 @@ Assets/Tests/Editor/
   CityBuildingSystemTests.cs
   PriceVolatilitySystemTests.cs
   ItemSinkSystemTests.cs
+  WildMushroomPersistenceHardeningTests.cs
+  WinterForestPersistenceHardeningTests.cs
+    dedupe, collected-not-in-save, lastSpawnDay round-trip, same-day spawn skip
+  WinterSpawnSaveRoundTripTests.cs

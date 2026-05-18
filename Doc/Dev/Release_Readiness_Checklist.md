@@ -8,7 +8,7 @@ Use this checklist before tagging a production build.
 
 | Gate | สถานะ | หมายเหตุ |
 |------|--------|----------|
-| EditMode regression | ✅ | **296** tests · **294 passed** · **0 failed** · **2 skipped** (`CombatRuntimeSafetyTests` — Physics2D) |
+| EditMode regression | ✅ | **300** tests · **300 passed** · **0 failed** · **0 skipped** — Unity Test Runner Run All (2026-05-18) |
 | PlayMode regression | ✅ | **40/40 passed** · `TestResults-PlayMode-Full.xml` |
 | HP death penalty (return home) | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPlayModeTests` (4); manual dungeon confirm ผ่าน (2026-05-18) |
 | Bootstrap / building / UI scene hooks | ✅ | `BootstrapOrphanSystemParentFixTests`, `BuildingPlacementSceneRulesTests` (3), `UiEventSystemEnsureTests` (1) |
@@ -18,11 +18,19 @@ Use this checklist before tagging a production build.
 | Combat PlayMode | ✅ | `CombatPlayModeTests` (4), `EnemyCombatPlayModeTests` (3) — ครอบคลุม `CombatRuntimeSafetyTests` 2 skip (Physics2D / stamina hit) |
 | ForestZone seasonal spawns | ✅ | `ForestSeasonSpawnIntegrationTests` (4); manual ฤดูฝน วัน 41 + ฤดูหนาว วัน 81 (2026-05-18) |
 | Wild mushroom persistence | ✅ | `WildMushroomPersistenceHardeningTests` (6); manual วัน 41: เก็บ 1/4 → save 3 → reload 3 · `Spawn skipped` ไม่ชุดใหม่ (2026-05-18) |
-| Winter forest persistence | ✅ | `WinterForestPersistenceHardeningTests` (6) + `WinterSpawnSaveRoundTripTests` (4); `winterForestLastSpawnDay` + dedupe/catch-up guard (2026-05-18) |
+| Winter forest persistence | ✅ | commit `ce2fa12` · `WinterForestPersistenceHardeningTests` (6) + `WinterSpawnSaveRoundTripTests` (4); `winterForestLastSpawnDay` + same-day spawn skip; manual วัน 81 ผ่าน (2026-05-18) |
 | Season / weather / mushroom manual | ✅ | บันทึกใน [`SeasonFarmCraft_Implementation_Checklist.md`](../Documentation/SeasonFarmCraft_Implementation_Checklist.md) release smoke |
 | §1–8, §10–11 ด้านล่าง | ⏳ | ยังไม่ติ๊กครบ — ต้องยืนยันก่อน production tag |
 
 **Manual ที่ผ่านแล้ว (scope ฤดู/ฟาร์ม — ไม่ใช่ ship gate ทั้งเกม):** Save & Quit คงฤดู/อากาศ/วัน · sleep ไม่ข้ามฤดูก่อนครบรอบ · ForestZone spawn/collect วัน 41/81 · เห็ดเก็บแล้วไม่กลับ ที่เหลือคงหลัง reload · นอนแล้ว clear ฤดูที่ไม่ตรง (Rainy↔Winter)
+
+**Winter persistence manual smoke (`ce2fa12` — ผ่าน 2026-05-18):**
+
+- [x] Shift+W → winter day 81 → เข้า ForestZone → winter resources spawn
+- [x] เก็บบางชิ้น (เช่น Winter Mushroom) — ชิ้นที่เก็บหาย
+- [x] Save & Quit → reload — ชิ้นที่เก็บไม่กลับ · ชิ้นที่เหลือคงตำแหน่งเดิม (ไม่ reroll ชุดใหม่)
+- [x] นอน (sleep save) — ไม่ duplicate spawn วันเดียวกัน (`Spawn skipped` ใน console เมื่อเหมาะสม)
+- [x] ตายใน dungeon → death panel → Return Home — winter state ไม่เพี้ยน
 
 ## 1) Core Architecture
 
@@ -95,6 +103,7 @@ Use this checklist before tagging a production build.
 - [x] `SleepSaveOrderingTests` (6) — sleep AdvanceDay before main save; duplicate save blocked.
 - [x] `ForestSeasonSpawnIntegrationTests` (4) — rainy/winter spawn days; resolver wiring.
 - [x] `WildMushroomPersistenceHardeningTests` (6) — dedupe, collected persistence, last spawn day save field.
+- [x] `WinterForestPersistenceHardeningTests` (6) — dedupe, collected persistence, same-day spawn skip, `winterForestLastSpawnDay` round-trip.
 - [x] `MarketSystemTests` / `SaveSystemTests` / `BossHeartSystemTests` pass.
 
 ### PlayMode automated gate
@@ -104,7 +113,7 @@ Use this checklist before tagging a production build.
 - [x] `DeathPenaltyPlayModeTests` (4) — HP=0 panel/freeze, confirm penalty+heal+warp, no duplicate flow, penalty calc.
 - [x] Season / mushroom PlayMode suites (29 legacy + 11 combat/death = **40** total) — `TestResults-PlayMode-Full.xml`.
 
-**หลักฐานล่าสุด:** EditMode 2026-05-18 — **294 passed / 0 failed / 2 skipped (296 total)** · PlayMode — **40/40**. Re-run ก่อน merge/release.
+**หลักฐานล่าสุด:** EditMode 2026-05-18 — **300 passed / 0 failed / 0 skipped (300 total)** · PlayMode — **40/40**. Re-run ก่อน merge/release.
 
 **หมายเหตุ (ยังไม่ติ๊ก §3 / §5 manual):** Hero `assignedToCityDefense` = UI/Data only — ไม่ใช่ combat defense; §3 “city reach through CityDefenseSystem” และ §5 “warning/active/clear in Play” ยังต้อง manual smoke ก่อน production tag.
 
