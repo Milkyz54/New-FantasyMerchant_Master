@@ -7,7 +7,7 @@
 
 **วิธีใช้:** ติ๊ก `[x]` เมื่อฟีเจอร์ครบตามแถวและเทส/Play ตามคอลัมน์ผ่านแล้ว
 
-**อัปเดตล่าสุดในไฟล์นี้:** **100% production-safe (scoped A6)** — Kappa **19/19**, Manual Play **5/5** — 2026-05-17 · **โปรเจกต์รวม EditMode (2026-05-18):** **288/290** passed (2 skipped) — ดู `Doc/Dev/Project_Systems_Status.md`
+**อัปเดตล่าสุดในไฟล์นี้:** **100% production-safe (scoped A6)** — Kappa **19/19**, Manual Play **5/5** — 2026-05-17 · **โปรเจกต์รวม EditMode (2026-05-18):** **294/296** passed (2 skipped) — ดู `Doc/Dev/Project_Systems_Status.md`
 
 _Last reviewed: 2026-05-17 (Manual Play verified)_
 
@@ -28,7 +28,7 @@ _Last reviewed: 2026-05-17 (Manual Play verified)_
 | มิติ | โดยประมาณ |
 |------|------------|
 | โค้ดตามดีไซน์ (ให้แตงกวา → buff) | **100%** |
-| EditMode regression | **100%** (Kappa scope) — Kappa suites **19/19**; โปรเจกต์รวม **288/290** (2026-05-18) |
+| EditMode regression | **100%** (Kappa scope) — Kappa suites **19/19**; โปรเจกต์รวม **294/296** (2026-05-18) |
 | Runtime verified (ForestZone + HeavyRain) | **100%** — Manual Play 5/5 (2026-05-17) |
 | Production-ready | **alpha-ready** ✅ |
 

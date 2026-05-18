@@ -4,7 +4,7 @@
 
 **วิธีใช้:** ติ๊ก `[x]` เมื่อ **ฟีเจอร์ครบตามขอบเขตในแถวนั้น** และ **เทสที่ตกลงกันแล้วผ่าน** (EditMode / Play ตามคอลัมน์) แล้วค่อยอัปเดต commit / PR คำอธิบายสั้น ๆ ได้
 
-**อัปเดตล่าสุดในไฟล์นี้:** Phase 1–8 + ForestZone spawn fix + sleep save ordering — manual ฤดูฝน/หนาว ผ่าน — 2026-05-18 · **โปรเจกต์รวม EditMode:** **288/290** passed (2 skipped) — ดู `Doc/Dev/Project_Systems_Status.md` §12
+**อัปเดตล่าสุดในไฟล์นี้:** Phase 1–8 + wild mushroom persistence — manual เก็บบางดอก/save/reload ผ่าน — 2026-05-18 · **โปรเจกต์รวม EditMode:** **294/296** passed (2 skipped) — ดู `Doc/Dev/Project_Systems_Status.md` §12
 
 _Last reviewed: 2026-05-18_
 
@@ -102,7 +102,8 @@ _Last reviewed: 2026-05-18_
 - [x] สูตรคราฟ FD-NEW03 / FD-NEW04 (§5.5) + ไอเทมที่เกี่ยว (§13)
 - [x] Save/load snapshot — `WildMushroomSaveRoundTripTests` + manual ForestZone ✅ 2026-05-17
 - [x] Spawn ตามฤดูจริง (ไม่ใช้ Shift+M) — วัน 1/4/7 ของฤดูฝน; `DailyCycleEnvironmentResolver` ✅ 2026-05-18
-- [x] Persistence hardening — `WildMushroomPersistenceBridge` (last spawn day + dedupe); `WildMushroomPersistenceHardeningTests` (6); เก็บแล้วไม่กลับหลัง save/load ✅ 2026-05-18
+- [x] Persistence hardening — `WildMushroomPersistenceBridge` + `wildMushroomLastSpawnDay`; `WildMushroomPersistenceHardeningTests` (6) ✅ 2026-05-18
+- [x] Manual วัน 41: spawn 4 → เก็บ 1 → Save & Quit (`capture 3`) → reload (`restored 3`, ไม่ชุดใหม่) ✅ 2026-05-18
 
 ---
 
@@ -166,4 +167,4 @@ _Last reviewed: 2026-05-18_
 - [x] Sleep วัน 2 ในรอบฤดู — ฤดูไม่เปลี่ยน — manual 2026-05-17
 - [x] ForestZone: เห็ดป่าหลัง Save & Quit (ไม่นอน) → โหลด → เห็ดยังอยู่ — manual 2026-05-17
 - [x] ForestZone: ฤดูฝน วัน 41 + ฤดูหนาว วัน 81 — spawn, เก็บ, นอน, summary — manual 2026-05-18
-- [x] Test Runner EditMode: **288/290** passed (2 skipped) · PlayMode **40/40** — 2026-05-18
+- [x] Test Runner EditMode: **294/296** passed (2 skipped) · PlayMode **40/40** — 2026-05-18
