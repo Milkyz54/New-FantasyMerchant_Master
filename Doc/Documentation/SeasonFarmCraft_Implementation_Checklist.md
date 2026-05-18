@@ -43,6 +43,7 @@ _Last reviewed: 2026-05-17_
 - [x] แจ้งเตือนล่วงหน้า 2 วัน (วัน 38, 78, 118) ตาม §2 — `DailyCycleSystem` + `UIManager.ShowPrompt`
 - [x] สีพื้นหลัง Camera ตามฤดู + บอกเปลี่ยนฤดูวัน 40/80/120 (`SeasonAmbientColorSystem` — แทนหน้าจอ/ซีนแยก; sleep / save-load / debug hotkey)
 - [x] Sleep → `AdvanceDay` → `SaveGame` ครั้งเดียว (`SleepMainSaveInvoker` + `SleepSaveOrderingGuard`; อากาศ/เห็ดจับใน `CaptureCurrentState` หลัง advance)
+- [x] ForestZone seasonal spawns — `DailyCycleEnvironmentResolver` + winter/rainy coordinators; `ForestSeasonSpawnIntegrationTests` (4)
 - [x] EditMode: `SeasonSystemTests`, `SeasonEndWarningTests` ผ่าน
 
 **Phase 1 สรุป:** ครบตาม §2 / §12 — ไม่มีหน้าจอเปลี่ยนฤดูแยก (ใช้สีพื้นหลัง)
