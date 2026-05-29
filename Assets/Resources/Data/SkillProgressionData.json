@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "farming": {
+    "maxLevel": 20,
+    "levelThresholds": [
+      0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200,
+      4100, 5100, 6300, 7700, 9400, 11400, 13700, 16300, 19200, 22500
+    ],
+    "plantExpByGrowDays": [
+      { "growDays": 1, "exp": 3 },
+      { "growDays": 2, "exp": 5 },
+      { "growDays": 3, "exp": 7 },
+      { "growDays": 4, "exp": 7 },
+      { "growDays": 6, "exp": 10 },
+      { "growDays": 8, "exp": 10 }
+    ],
+    "harvestExpByGrowDays": [
+      { "growDays": 1, "exp": 8 },
+      { "growDays": 2, "exp": 14 },
+      { "growDays": 3, "exp": 20 },
+      { "growDays": 4, "exp": 20 },
+      { "growDays": 6, "exp": 28 },
+      { "growDays": 8, "exp": 28 }
+    ],
+    "cropOverrides": [
+      { "cropId": "MagicFruit", "plantExp": 0, "harvestExp": 40 }
+    ],
+    "milestoneBonuses": [
+      { "level": 5, "type": "double_crop_chance", "value": 0.05 },
+      { "level": 10, "type": "grow_time_reduction", "value": 0.10 },
+      { "level": 15, "type": "exp_multiplier", "value": 1.15 },
+      { "level": 20, "type": "golden_harvest", "value": 2.0 }
+    ]
+  },
+  "fishing": {
+    "maxLevel": 20,
+    "levelThresholds": [
+      0, 120, 280, 500, 800, 1150, 1600, 2150, 2800, 3600,
+      4600, 5800, 7200, 8800, 10700, 12900, 15400, 18200, 21400, 25000
+    ],
+    "catchExpByFishType": [
+      { "fishTypeId": "CommonFish", "exp": 5 },
+      { "fishTypeId": "UncommonFish", "exp": 10 },
+      { "fishTypeId": "RareFish", "exp": 20 },
+      { "fishTypeId": "SpecialFish", "exp": 35 },
+      { "fishTypeId": "LegendaryFish", "exp": 60 }
+    ],
+    "milestoneBonuses": [
+      { "level": 5, "type": "rare_fish_chance", "value": 0.05 },
+      { "level": 10, "type": "fishing_time_reduction", "value": 0.15 },
+      { "level": 15, "type": "exp_multiplier", "value": 1.15 },
+      { "level": 20, "type": "special_fish_chance", "value": 0.10 }
+    ]
+  }
+}

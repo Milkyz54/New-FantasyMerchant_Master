@@ -118,7 +118,7 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void ShopInteriorRegistry_AllRegisteredScenes_UsePrefix()
         {
-            Assert.AreEqual(14, ShopInteriorRegistry.Interiors.Count);
+            Assert.AreEqual(15, ShopInteriorRegistry.Interiors.Count);
             for (int i = 0; i < ShopInteriorRegistry.Interiors.Count; i++)
             {
                 Assert.IsTrue(ShopInteriorRegistry.IsShopInteriorScene(ShopInteriorRegistry.Interiors[i].SceneName));

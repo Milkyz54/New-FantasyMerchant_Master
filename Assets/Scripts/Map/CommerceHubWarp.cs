@@ -58,7 +58,9 @@ namespace FantasyMerchant.Map
             Vector3 ret = playerGo != null ? playerGo.transform.position : transform.position;
             ret.z = 0f;
             CityNavContext.SetEntering(ret);
-            ZoneSceneTeleport.LoadSceneWithSpawn(CityNavContext.CityIndoorSceneName, citySpawnPosition);
+            Vector3 spawn = ZoneWarpSpawnPositionResolver.Resolve(ZoneWarpSpawnKind.CityFromMain);
+            ZoneWarpSpawnLateApplyBridge.Schedule(CityNavContext.CityIndoorSceneName, ZoneWarpSpawnKind.CityFromMain);
+            ZoneSceneTeleport.LoadSceneWithSpawn(CityNavContext.CityIndoorSceneName, spawn);
         }
 
         private bool IsPlayerCollider(Collider2D other)

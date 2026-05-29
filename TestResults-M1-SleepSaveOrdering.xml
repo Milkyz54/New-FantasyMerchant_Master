@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.0866341">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.086634" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1226" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.082950" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="8172" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1227" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.081757" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1228" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.080629" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1229" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.079495" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1172" name="SleepSaveOrderingTests" fullname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests" classname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.077635" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1175" name="CaptureAfterAdvanceDay_PersistsWeatherSeasonAndMushroom" fullname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests.CaptureAfterAdvanceDay_PersistsWeatherSeasonAndMushroom" methodname="CaptureAfterAdvanceDay_PersistsWeatherSeasonAndMushroom" classname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests" runstate="Runnable" seed="595907778" result="Passed" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.013042" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=40
+[Farm] DailyCycleSystem.AdvanceDay — invoking OnDayAdvanced, TotalDaysElapsed=41
+[WildMushroom] capture 1 entries for save
+[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=41
+[WildMushroom] restored 1 entries (snapshots=1, currentDay=42)
+[WildMushroom] SyncScene ForestZone (ApplySaveFile)
+]]></output>
+              </test-case>
+              <test-case id="1176" name="DeathPenaltyHandler_DoesNotReferenceSleepMainSave" fullname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests.DeathPenaltyHandler_DoesNotReferenceSleepMainSave" methodname="DeathPenaltyHandler_DoesNotReferenceSleepMainSave" classname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests" runstate="Runnable" seed="1966428754" result="Passed" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.000308" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1173" name="Guard_BlocksSaveUntilDayAdvanced" fullname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests.Guard_BlocksSaveUntilDayAdvanced" methodname="Guard_BlocksSaveUntilDayAdvanced" classname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests" runstate="Runnable" seed="1287538192" result="Passed" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.000199" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1174" name="Invoker_BlocksDuplicateSaveInSameSleepCycle" fullname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests.Invoker_BlocksDuplicateSaveInSameSleepCycle" methodname="Invoker_BlocksDuplicateSaveInSameSleepCycle" classname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests" runstate="Runnable" seed="1452256899" result="Passed" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.004613" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.AdvanceDay — invoking OnDayAdvanced, TotalDaysElapsed=1
+[WildMushroom] capture 0 entries for save
+[SleepSave] Main save blocked: SaveGame already ran for this sleep cycle.
+]]></output>
+              </test-case>
+              <test-case id="1178" name="SleepPanel_MainSaveRunsBeforePanelClose" fullname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests.SleepPanel_MainSaveRunsBeforePanelClose" methodname="SleepPanel_MainSaveRunsBeforePanelClose" classname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests" runstate="Runnable" seed="1202732941" result="Passed" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.049147" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.AdvanceDay — invoking OnDayAdvanced, TotalDaysElapsed=1
+[WildMushroom] capture 0 entries for save
+]]></output>
+              </test-case>
+              <test-case id="1177" name="SleepSequence_AdvanceDayThenMainSaveThenWakeFade" fullname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests.SleepSequence_AdvanceDayThenMainSaveThenWakeFade" methodname="SleepSequence_AdvanceDayThenMainSaveThenWakeFade" classname="FantasyMerchant.Tests.Editor.SleepSaveOrderingTests" runstate="Runnable" seed="1714160133" result="Passed" start-time="2026-05-19 05:01:03Z" end-time="2026-05-19 05:01:03Z" duration="0.004667" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.AdvanceDay — invoking OnDayAdvanced, TotalDaysElapsed=1
+[WildMushroom] capture 0 entries for save
+Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

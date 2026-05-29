@@ -152,7 +152,8 @@ namespace FantasyMerchant.Farm
             }
 
             int rollBase = unchecked(dayIndex * 224682251 + 67890);
-            int count = WinterForestSpawnRules.RollSpawnCount((rollBase >> 8) % 100);
+            int count = ForestDayNightSpawnMultiplier.ScaleSpawnCount(
+                WinterForestSpawnRules.RollSpawnCount((rollBase >> 8) % 100));
             var batch = new List<WinterForestSpawnEntry>(count);
             int slot = 0;
             for (int i = 0; i < count; i++)

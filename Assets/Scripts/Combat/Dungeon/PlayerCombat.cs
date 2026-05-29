@@ -1,5 +1,5 @@
-using FantasyMerchant.Player;
 using FantasyMerchant.Hero;
+using FantasyMerchant.Player;
 using FantasyMerchant.Combat.BossRaid;
 using UnityEngine;
 
@@ -31,7 +31,7 @@ namespace FantasyMerchant.Combat.Dungeon
         private void Update()
         {
             cooldownTimer -= Time.deltaTime;
-            if (Input.GetKeyDown(KeyCode.Z) || Input.GetMouseButtonDown(0))
+            if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
             {
                 TryAttack();
             }
@@ -123,9 +123,13 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             // Spend stamina only when an attack actually connects with a monster.
-            if (hitMonster && localPlayerStats != null)
+            if (hitMonster)
             {
-                localPlayerStats.SpendStamina(attackStaminaCost);
+                PlayerCombatDurabilityWearBridge.NotifyWeaponAttackConnected();
+                if (localPlayerStats != null)
+                {
+                    localPlayerStats.SpendStamina(attackStaminaCost);
+                }
             }
         }
     }

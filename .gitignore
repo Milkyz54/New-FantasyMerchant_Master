@@ -29,5 +29,12 @@
 .DS_Store
 Thumbs.db
 
+# Unity batch-mode / test run logs (regenerable noise)
+*.log
+
+# Unity test-runner temporary scenes
+[Aa]ssets/InitTestScene*.unity
+[Aa]ssets/InitTestScene*.unity.meta
+
 # Cursor / local agent metadata
 .cursor/

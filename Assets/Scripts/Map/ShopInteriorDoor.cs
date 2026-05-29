@@ -11,9 +11,11 @@ namespace FantasyMerchant.Map
         [SerializeField] private string targetSceneName = "ShopInterior_Seed";
         [SerializeField] private Vector3 interiorSpawnPosition = Vector3.zero;
         [SerializeField] private string playerTag = "Player";
-        [SerializeField] private int interactPriority = 12;
+        [SerializeField] private int interactPriority = CityIndoorShopInteractPriorityRules.ShopInteriorDoorPriority;
 
         private bool playerNearby;
+
+        public string TargetSceneName => targetSceneName;
 
         public void Configure(string sceneName, Vector3 spawnPosition)
         {

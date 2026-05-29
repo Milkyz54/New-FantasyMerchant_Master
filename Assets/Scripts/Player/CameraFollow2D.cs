@@ -58,6 +58,20 @@ namespace FantasyMerchant.Player
             initialSnapComplete = true;
         }
 
+        /// <summary>Immediate follow snap (e.g. house interior warp at Y offset).</summary>
+        public void ForceSnapToTarget()
+        {
+            Physics2D.SyncTransforms();
+            RefreshFollowTransform();
+            if (target == null)
+            {
+                return;
+            }
+
+            SnapToTargetImmediate();
+            initialSnapComplete = true;
+        }
+
         private void LateUpdate()
         {
             Physics2D.SyncTransforms();

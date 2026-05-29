@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.0518942">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.051894" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1226" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.048647" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="8373" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1227" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.048092" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1228" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.047599" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1229" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.047096" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1002" name="BootstrapOrphanSystemParentFixTests" fullname="FantasyMerchant.Tests.Editor.BootstrapOrphanSystemParentFixTests" classname="FantasyMerchant.Tests.Editor.BootstrapOrphanSystemParentFixTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.014525" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1003" name="ReparentSpawnedSystemsUnderBootstrap_ParentsRootLedgerUnderBootstrap" fullname="FantasyMerchant.Tests.Editor.BootstrapOrphanSystemParentFixTests.ReparentSpawnedSystemsUnderBootstrap_ParentsRootLedgerUnderBootstrap" methodname="ReparentSpawnedSystemsUnderBootstrap_ParentsRootLedgerUnderBootstrap" classname="FantasyMerchant.Tests.Editor.BootstrapOrphanSystemParentFixTests" runstate="Runnable" seed="297304900" result="Passed" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.007269" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1004" name="BootstrapRuntimeSafetyTests" fullname="FantasyMerchant.Tests.Editor.BootstrapRuntimeSafetyTests" classname="FantasyMerchant.Tests.Editor.BootstrapRuntimeSafetyTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.027218" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1005" name="Awake_WithMissingReferences_AutoCreatesCoreSystems" fullname="FantasyMerchant.Tests.Editor.BootstrapRuntimeSafetyTests.Awake_WithMissingReferences_AutoCreatesCoreSystems" methodname="Awake_WithMissingReferences_AutoCreatesCoreSystems" classname="FantasyMerchant.Tests.Editor.BootstrapRuntimeSafetyTests" runstate="Runnable" seed="1183971678" result="Passed" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.026133" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1006" name="ResolvePlayerStatsFromScene_ReturnsAnyScenePlayerStats" fullname="FantasyMerchant.Tests.Editor.BootstrapRuntimeSafetyTests.ResolvePlayerStatsFromScene_ReturnsAnyScenePlayerStats" methodname="ResolvePlayerStatsFromScene_ReturnsAnyScenePlayerStats" classname="FantasyMerchant.Tests.Editor.BootstrapRuntimeSafetyTests" runstate="Runnable" seed="965835950" result="Passed" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.000499" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1184" name="UiEventSystemEnsureTests" fullname="FantasyMerchant.Tests.Editor.UiEventSystemEnsureTests" classname="FantasyMerchant.Tests.Editor.UiEventSystemEnsureTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.002754" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1185" name="EnsureExists_CreatesEventSystemWhenMissing" fullname="FantasyMerchant.Tests.Editor.UiEventSystemEnsureTests.EnsureExists_CreatesEventSystemWhenMissing" methodname="EnsureExists_CreatesEventSystemWhenMissing" classname="FantasyMerchant.Tests.Editor.UiEventSystemEnsureTests" runstate="Runnable" seed="93486599" result="Passed" start-time="2026-05-19 05:04:45Z" end-time="2026-05-19 05:04:45Z" duration="0.002070" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

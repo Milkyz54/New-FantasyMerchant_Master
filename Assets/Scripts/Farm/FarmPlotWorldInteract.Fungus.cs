@@ -102,20 +102,20 @@ namespace FantasyMerchant.Farm
             RefreshVisual();
         }
 
-        private void TryApplyFungicide(InventorySystem inv)
+        private void TryApplyFungicide()
         {
             if (!HasActiveFungus)
             {
                 return;
             }
 
-            if (inv.GetCount(SeasonalFungusRules.FungicideItemId) < 1)
+            if (FarmPlotHeroBagBridge.CountItem(SeasonalFungusRules.FungicideItemId) < 1)
             {
                 UIManager.Instance?.ShowPrompt("Need Fungicide (TL002) to treat fungus");
                 return;
             }
 
-            if (!inv.RemoveItem(SeasonalFungusRules.FungicideItemId, 1))
+            if (!FarmPlotHeroBagBridge.TryRemoveItem(SeasonalFungusRules.FungicideItemId, 1))
             {
                 UIManager.Instance?.ShowPrompt("Need Fungicide (TL002) to treat fungus");
                 return;

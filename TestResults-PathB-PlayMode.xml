@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="44" result="Passed" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.1600211">
+  <test-suite type="TestSuite" id="1059" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.160021" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1052" name="FantasyMerchant.Tests.PlayMode.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.PlayMode.dll" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.156384" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="48079" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1053" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.155683" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1054" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.155196" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1055" name="PlayMode" fullname="FantasyMerchant.Tests.PlayMode" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.154707" total="44" passed="44" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="CombatPlayModeTests" fullname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests" classname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.084107" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1004" name="PlayerCombat_NoStamina_DoesNotAttack" fullname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests.PlayerCombat_NoStamina_DoesNotAttack" methodname="PlayerCombat_NoStamina_DoesNotAttack" classname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests" runstate="Runnable" seed="1269948628" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.023863" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="PlayerCombat_OverlapCircle_HitsEnemy" fullname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests.PlayerCombat_OverlapCircle_HitsEnemy" methodname="PlayerCombat_OverlapCircle_HitsEnemy" classname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests" runstate="Runnable" seed="598665725" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.015415" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1002" name="PlayerCombat_TryAttack_ReducesEnemyHp" fullname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests.PlayerCombat_TryAttack_ReducesEnemyHp" methodname="PlayerCombat_TryAttack_ReducesEnemyHp" classname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests" runstate="Runnable" seed="1107883686" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.021347" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1003" name="PlayerCombat_TryAttack_SpendsStamina" fullname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests.PlayerCombat_TryAttack_SpendsStamina" methodname="PlayerCombat_TryAttack_SpendsStamina" classname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests" runstate="Runnable" seed="893801881" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.017903" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1006" name="DeathPenaltyPlayModeTests" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.013498" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1010" name="CalculatePenalty_UsesPercentAndCap" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests.CalculatePenalty_UsesPercentAndCap" methodname="CalculatePenalty_UsesPercentAndCap" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" seed="1860845087" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.001855" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1008" name="Confirm_AppliesPenalty_RestoresHp_AndWarpsHome" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests.Confirm_AppliesPenalty_RestoresHp_AndWarpsHome" methodname="Confirm_AppliesPenalty_RestoresHp_AndWarpsHome" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" seed="23291415" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.006674" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1007" name="HpZero_OpensDeathPanel_AndFreezesInput" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests.HpZero_OpensDeathPanel_AndFreezesInput" methodname="HpZero_OpensDeathPanel_AndFreezesInput" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" seed="1904753066" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.001930" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1009" name="HpZeroWhileActive_DoesNotReopenDuplicateFlow" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests.HpZeroWhileActive_DoesNotReopenDuplicateFlow" methodname="HpZeroWhileActive_DoesNotReopenDuplicateFlow" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" seed="25493995" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.002157" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1011" name="EnemyCombatPlayModeTests" fullname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests" classname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.007081" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1012" name="SimpleEnemy_Attack_ReducesPlayerHp" fullname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests.SimpleEnemy_Attack_ReducesPlayerHp" methodname="SimpleEnemy_Attack_ReducesPlayerHp" classname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests" runstate="Runnable" seed="1793319345" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.002546" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1014" name="SimpleEnemy_Defeat_FiresEventOnce" fullname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests.SimpleEnemy_Defeat_FiresEventOnce" methodname="SimpleEnemy_Defeat_FiresEventOnce" classname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests" runstate="Runnable" seed="1720318942" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.001865" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1013" name="SimpleEnemy_LethalHit_DestroysEnemy" fullname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests.SimpleEnemy_LethalHit_DestroysEnemy" methodname="SimpleEnemy_LethalHit_DestroysEnemy" classname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests" runstate="Runnable" seed="110348236" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.001898" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1015" name="RaidBossSiegePlayModeTests" fullname="FantasyMerchant.Tests.PlayMode.RaidBossSiegePlayModeTests" classname="FantasyMerchant.Tests.PlayMode.RaidBossSiegePlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.019942" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1016" name="BossReachesBuilding_TriggersSiege" fullname="FantasyMerchant.Tests.PlayMode.RaidBossSiegePlayModeTests.BossReachesBuilding_TriggersSiege" methodname="BossReachesBuilding_TriggersSiege" classname="FantasyMerchant.Tests.PlayMode.RaidBossSiegePlayModeTests" runstate="Runnable" seed="93371343" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.007450" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[RuntimeEconomyHudStrip] Press Shift+G (recommended) or F9 for +10,000 test gold. Press C for city dashboard.
+[CityDefense] RAID_SIEGE_TARGET took 10 siege damage. Durability 40/50. Ruined=False
+[CityDefense] RAID_SIEGE_TARGET took 10 siege damage. Durability 30/50. Ruined=False
+]]></output>
+              </test-case>
+              <test-case id="1018" name="BuildingDestroyed_TriggersRuinEvent" fullname="FantasyMerchant.Tests.PlayMode.RaidBossSiegePlayModeTests.BuildingDestroyed_TriggersRuinEvent" methodname="BuildingDestroyed_TriggersRuinEvent" classname="FantasyMerchant.Tests.PlayMode.RaidBossSiegePlayModeTests" runstate="Runnable" seed="951273141" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.003569" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[CityDefense] RAID_SIEGE_TARGET took 10 siege damage. Durability 0/10. Ruined=True
+[CityDefense] RAID_SIEGE_TARGET took 10 siege damage. Durability 0/10. Ruined=True
+]]></output>
+              </test-case>
+              <test-case id="1019" name="RuinEvent_SetsRaidToFailed" fullname="FantasyMerchant.Tests.PlayMode.RaidBossSiegePlayModeTests.RuinEvent_SetsRaidToFailed" methodname="RuinEvent_SetsRaidToFailed" classname="FantasyMerchant.Tests.PlayMode.RaidBossSiegePlayModeTests" runstate="Runnable" seed="1769350144" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.005274" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[CityDefense] RAID_SIEGE_TARGET took 10 siege damage. Durability 0/10. Ruined=True
+[CityDefense] RAID_SIEGE_TARGET took 10 siege damage. Durability 0/10. Ruined=True
+]]></output>
+              </test-case>
+              <test-case id="1017" name="SiegeBuilding_ReducesCityDurability" fullname="FantasyMerchant.Tests.PlayMode.RaidBossSiegePlayModeTests.SiegeBuilding_ReducesCityDurability" methodname="SiegeBuilding_ReducesCityDurability" classname="FantasyMerchant.Tests.PlayMode.RaidBossSiegePlayModeTests" runstate="Runnable" seed="1230012343" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.002908" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[CityDefense] RAID_SIEGE_TARGET took 10 siege damage. Durability 40/50. Ruined=False
+[CityDefense] RAID_SIEGE_TARGET took 10 siege damage. Durability 30/50. Ruined=False
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1020" name="SeasonalFungusPlayModeTests" fullname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests" classname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.008336" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1022" name="Checkpoint5a_BaseInfectionChance_Is30Percent" fullname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests.Checkpoint5a_BaseInfectionChance_Is30Percent" methodname="Checkpoint5a_BaseInfectionChance_Is30Percent" classname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests" runstate="Runnable" seed="1517467619" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000949" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1021" name="Checkpoint5a_HeavyRainYesterday_EnablesInfectionCheck" fullname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests.Checkpoint5a_HeavyRainYesterday_EnablesInfectionCheck" methodname="Checkpoint5a_HeavyRainYesterday_EnablesInfectionCheck" classname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests" runstate="Runnable" seed="1505805318" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000920" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1023" name="Checkpoint5a_OnlyRainySeason_AllowsFungusContext" fullname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests.Checkpoint5a_OnlyRainySeason_AllowsFungusContext" methodname="Checkpoint5a_OnlyRainySeason_AllowsFungusContext" classname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests" runstate="Runnable" seed="1961098117" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000875" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1024" name="Checkpoint5b_InitialThenSpreading_SeverityByDay" fullname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests.Checkpoint5b_InitialThenSpreading_SeverityByDay" methodname="Checkpoint5b_InitialThenSpreading_SeverityByDay" classname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests" runstate="Runnable" seed="1631327909" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000913" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1026" name="Checkpoint5b_Severe_KillsCropFlag" fullname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests.Checkpoint5b_Severe_KillsCropFlag" methodname="Checkpoint5b_Severe_KillsCropFlag" classname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests" runstate="Runnable" seed="739373983" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000890" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1025" name="Checkpoint5b_Spreading_HalvesHarvestYield" fullname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests.Checkpoint5b_Spreading_HalvesHarvestYield" methodname="Checkpoint5b_Spreading_HalvesHarvestYield" classname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests" runstate="Runnable" seed="833630599" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000945" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1027" name="Checkpoint5c_FungicideItemId_IsTL002" fullname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests.Checkpoint5c_FungicideItemId_IsTL002" methodname="Checkpoint5c_FungicideItemId_IsTL002" classname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests" runstate="Runnable" seed="1030011928" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000988" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1028" name="Checkpoint5d_ElevatedChance_Is50WhenAnyPlotHasFungus" fullname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests.Checkpoint5d_ElevatedChance_Is50WhenAnyPlotHasFungus" methodname="Checkpoint5d_ElevatedChance_Is50WhenAnyPlotHasFungus" classname="FantasyMerchant.Tests.PlayMode.SeasonalFungusPlayModeTests" runstate="Runnable" seed="1748166168" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000911" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1029" name="SeasonalPlantingPlayModeTests" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.017443" total="18" passed="18" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1033" name="Checkpoint4b_BellPepper_Winter_IsDenied" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4b_BellPepper_Winter_IsDenied" methodname="Checkpoint4b_BellPepper_Winter_IsDenied" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="1918377146" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.001048" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1032" name="Checkpoint4b_Chili_Winter_IsDenied" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4b_Chili_Winter_IsDenied" methodname="Checkpoint4b_Chili_Winter_IsDenied" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="626236" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000870" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1035" name="Checkpoint4b_Cucumber_Winter_IsAllowed" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4b_Cucumber_Winter_IsAllowed" methodname="Checkpoint4b_Cucumber_Winter_IsAllowed" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="893130503" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000881" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1031" name="Checkpoint4b_Grape_Winter_IsDenied" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4b_Grape_Winter_IsDenied" methodname="Checkpoint4b_Grape_Winter_IsDenied" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="458567863" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000920" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1034" name="Checkpoint4b_Grass_Winter_IsAllowed" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4b_Grass_Winter_IsAllowed" methodname="Checkpoint4b_Grass_Winter_IsAllowed" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="1419785797" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000864" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1030" name="Checkpoint4b_Tomato_Winter_IsDenied" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4b_Tomato_Winter_IsDenied" methodname="Checkpoint4b_Tomato_Winter_IsDenied" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="820992850" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000868" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1038" name="Checkpoint4c_MagicFruit_RainySeason_IsDenied" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4c_MagicFruit_RainySeason_IsDenied" methodname="Checkpoint4c_MagicFruit_RainySeason_IsDenied" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="1938511877" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000881" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1037" name="Checkpoint4c_MagicFruit_Summer_Rainy_IsDenied" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4c_MagicFruit_Summer_Rainy_IsDenied" methodname="Checkpoint4c_MagicFruit_Summer_Rainy_IsDenied" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="658929879" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000877" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1036" name="Checkpoint4c_MagicFruit_Summer_Sunny_IsAllowed" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4c_MagicFruit_Summer_Sunny_IsAllowed" methodname="Checkpoint4c_MagicFruit_Summer_Sunny_IsAllowed" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="245935997" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000850" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1039" name="Checkpoint4c_MagicFruit_Winter_IsDenied" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4c_MagicFruit_Winter_IsDenied" methodname="Checkpoint4c_MagicFruit_Winter_IsDenied" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="1581587058" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000872" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1046" name="Checkpoint4d_Apple_Winter_Boost_Is1Point1" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4d_Apple_Winter_Boost_Is1Point1" methodname="Checkpoint4d_Apple_Winter_Boost_Is1Point1" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="578012840" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000938" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1041" name="Checkpoint4d_Cucumber_Rainy_Boost_Is1Point25" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4d_Cucumber_Rainy_Boost_Is1Point25" methodname="Checkpoint4d_Cucumber_Rainy_Boost_Is1Point25" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="833438205" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000891" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1047" name="Checkpoint4d_EmptyCropId_Returns1" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4d_EmptyCropId_Returns1" methodname="Checkpoint4d_EmptyCropId_Returns1" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="159963570" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000863" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1044" name="Checkpoint4d_Grape_Summer_Boost_Is1Point2" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4d_Grape_Summer_Boost_Is1Point2" methodname="Checkpoint4d_Grape_Summer_Boost_Is1Point2" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="877982543" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000886" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1045" name="Checkpoint4d_Lettuce_Rainy_Boost_Is1Point25" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4d_Lettuce_Rainy_Boost_Is1Point25" methodname="Checkpoint4d_Lettuce_Rainy_Boost_Is1Point25" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="1739584418" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000902" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1042" name="Checkpoint4d_Lettuce_Winter_Boost_Is1Point1" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4d_Lettuce_Winter_Boost_Is1Point1" methodname="Checkpoint4d_Lettuce_Winter_Boost_Is1Point1" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="461430473" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000934" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1040" name="Checkpoint4d_Tomato_Summer_Boost_Is1Point2" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4d_Tomato_Summer_Boost_Is1Point2" methodname="Checkpoint4d_Tomato_Summer_Boost_Is1Point2" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="1158224618" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000881" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1043" name="Checkpoint4d_Tomato_Winter_NoBoost" fullname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests.Checkpoint4d_Tomato_Winter_NoBoost" methodname="Checkpoint4d_Tomato_Winter_NoBoost" classname="FantasyMerchant.Tests.PlayMode.SeasonalPlantingPlayModeTests" runstate="Runnable" seed="1600512162" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000853" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1048" name="WildMushroomPlayModeTests" fullname="FantasyMerchant.Tests.PlayMode.WildMushroomPlayModeTests" classname="FantasyMerchant.Tests.PlayMode.WildMushroomPlayModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.003154" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1051" name="Checkpoint55_OnlyRainySeason" fullname="FantasyMerchant.Tests.PlayMode.WildMushroomPlayModeTests.Checkpoint55_OnlyRainySeason" methodname="Checkpoint55_OnlyRainySeason" classname="FantasyMerchant.Tests.PlayMode.WildMushroomPlayModeTests" runstate="Runnable" seed="1322904236" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000882" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1050" name="Checkpoint55_Poison_IsBlocked" fullname="FantasyMerchant.Tests.PlayMode.WildMushroomPlayModeTests.Checkpoint55_Poison_IsBlocked" methodname="Checkpoint55_Poison_IsBlocked" classname="FantasyMerchant.Tests.PlayMode.WildMushroomPlayModeTests" runstate="Runnable" seed="1374174771" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000868" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1049" name="Checkpoint55_SpawnSchedule_Day1And4" fullname="FantasyMerchant.Tests.PlayMode.WildMushroomPlayModeTests.Checkpoint55_SpawnSchedule_Day1And4" methodname="Checkpoint55_SpawnSchedule_Day1And4" classname="FantasyMerchant.Tests.PlayMode.WildMushroomPlayModeTests" runstate="Runnable" seed="707503931" result="Passed" start-time="2026-05-20 06:23:13Z" end-time="2026-05-20 06:23:13Z" duration="0.000880" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -12,7 +12,10 @@ namespace FantasyMerchant.Farm
         private const string WellObjectName = "Well";
         private const string WateringCanItemId = "WateringCan";
 
-        [SerializeField] private int interactionPriority = 25;
+        // InteractionManager picks highest priority first (then distance only for ties).
+        // Keep this below FarmInteraction (20), barn entrance (6), and pen animal proxies (5)
+        // so overlapping triggers near the default well position still prefer warehouse / AF001.
+        [SerializeField] private int interactionPriority = 4;
         [SerializeField] private bool playerNearby;
 
         private static bool mainWellSceneHookRegistered;
@@ -82,6 +85,8 @@ namespace FantasyMerchant.Farm
 
         private void OnEnable()
         {
+            playerNearby = false;
+            InteractionManager.Instance?.UnregisterCandidate(this);
             TryRegisterIfPlayerAlreadyInside();
         }
 
@@ -150,8 +155,7 @@ namespace FantasyMerchant.Farm
 
         public void Interact()
         {
-            InventorySystem inv = InventorySystem.Instance ?? Object.FindFirstObjectByType<InventorySystem>();
-            if (inv == null || inv.GetCount(WateringCanItemId) < 1)
+            if (FarmPlotHeroBagBridge.CountItem(WateringCanItemId) < 1)
             {
                 UIManager.Instance?.ShowPrompt("Need a Watering Can");
                 return;

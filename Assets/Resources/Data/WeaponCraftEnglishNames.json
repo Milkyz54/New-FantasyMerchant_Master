@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "names": [
+    {
+      "id": "AR-AC01",
+      "nameEn": "AC Helm 01"
+    },
+    {
+      "id": "AR-AC02",
+      "nameEn": "Leather Shirt"
+    },
+    {
+      "id": "AR-AC03",
+      "nameEn": "AC Armor 03"
+    },
+    {
+      "id": "AR-AS01",
+      "nameEn": "Assassin Helm 01"
+    },
+    {
+      "id": "AR-AS02",
+      "nameEn": "Assassin Armor 02"
+    },
+    {
+      "id": "AR-AS03",
+      "nameEn": "Assassin Armor 03"
+    },
+    {
+      "id": "AR-DK01",
+      "nameEn": "Dragon Knight Helm 01"
+    },
+    {
+      "id": "AR-DK02",
+      "nameEn": "Dragon Knight Armor 02"
+    },
+    {
+      "id": "AR-DK03",
+      "nameEn": "Dragon Knight Armor 03"
+    },
+    {
+      "id": "AR-DK04",
+      "nameEn": "Dragon Knight Armor 04"
+    },
+    {
+      "id": "AR-MC01",
+      "nameEn": "Merchant Helm 01"
+    },
+    {
+      "id": "AR-MC02",
+      "nameEn": "Merchant Armor 02"
+    },
+    {
+      "id": "AR-MC03",
+      "nameEn": "Merchant Armor 03"
+    },
+    {
+      "id": "AR-MG01",
+      "nameEn": "Mage Helm 01"
+    },
+    {
+      "id": "AR-MG02",
+      "nameEn": "Mage Armor 02"
+    },
+    {
+      "id": "AR-MG03",
+      "nameEn": "Mage Armor 03"
+    },
+    {
+      "id": "AR-MG04",
+      "nameEn": "Mage Armor 04"
+    },
+    {
+      "id": "AR-PL01",
+      "nameEn": "Paladin Armor 01"
+    },
+    {
+      "id": "AR-PL02",
+      "nameEn": "Paladin Armor 02"
+    },
+    {
+      "id": "AR-PL03",
+      "nameEn": "Magic Shield"
+    },
+    {
+      "id": "AR-PL04",
+      "nameEn": "Paladin Armor 04"
+    },
+    {
+      "id": "AR-PL05",
+      "nameEn": "Paladin Helm 05"
+    },
+    {
+      "id": "AR-PL06",
+      "nameEn": "Paladin Helm 06"
+    },
+    {
+      "id": "AR-WR01",
+      "nameEn": "Warrior Helm 01"
+    },
+    {
+      "id": "AR-WR02",
+      "nameEn": "Iron Armor"
+    },
+    {
+      "id": "AR-WR03",
+      "nameEn": "Warrior Armor 03"
+    },
+    {
+      "id": "AR-WR04",
+      "nameEn": "Warrior Armor 04"
+    },
+    {
+      "id": "RG-AR01",
+      "nameEn": "Archer Ring 01"
+    },
+    {
+      "id": "RG-AR02",
+      "nameEn": "Archer Ring 02"
+    },
+    {
+      "id": "RG-AS01",
+      "nameEn": "Assassin Ring 01"
+    },
+    {
+      "id": "RG-AS02",
+      "nameEn": "Assassin Ring 02"
+    },
+    {
+      "id": "RG-DK01",
+      "nameEn": "Dragon Knight Ring 01"
+    },
+    {
+      "id": "RG-DK02",
+      "nameEn": "Dragon Knight Ring 02"
+    },
+    {
+      "id": "RG-GL01",
+      "nameEn": "Ring 01"
+    },
+    {
+      "id": "RG-GL02",
+      "nameEn": "Ring 02"
+    },
+    {
+      "id": "RG-GL03",
+      "nameEn": "Ring 03"
+    },
+    {
+      "id": "RG-GL04",
+      "nameEn": "Ring 04"
+    },
+    {
+      "id": "RG-MC01",
+      "nameEn": "Merchant Ring 01"
+    },
+    {
+      "id": "RG-MC02",
+      "nameEn": "Merchant Ring 02"
+    },
+    {
+      "id": "RG-MG01",
+      "nameEn": "Mage Ring 01"
+    },
+    {
+      "id": "RG-MG02",
+      "nameEn": "Mage Ring 02"
+    },
+    {
+      "id": "RG-PL01",
+      "nameEn": "Paladin Ring 01"
+    },
+    {
+      "id": "RG-PL02",
+      "nameEn": "Paladin Ring 02"
+    },
+    {
+      "id": "RG-WR01",
+      "nameEn": "Warrior Ring 01"
+    },
+    {
+      "id": "RG-WR02",
+      "nameEn": "Warrior Ring 02"
+    },
+    {
+      "id": "WP-AR01",
+      "nameEn": "Archer Weapon 01"
+    },
+    {
+      "id": "WP-AR02",
+      "nameEn": "Archer Weapon 02"
+    },
+    {
+      "id": "WP-AR03",
+      "nameEn": "Archer Weapon 03"
+    },
+    {
+      "id": "WP-AR04",
+      "nameEn": "Archer Weapon 04"
+    },
+    {
+      "id": "WP-AS01",
+      "nameEn": "Assassin Weapon 01"
+    },
+    {
+      "id": "WP-AS02",
+      "nameEn": "Assassin Weapon 02"
+    },
+    {
+      "id": "WP-AS03",
+      "nameEn": "Assassin Weapon 03"
+    },
+    {
+      "id": "WP-AS04",
+      "nameEn": "Assassin Weapon 04"
+    },
+    {
+      "id": "WP-DK01",
+      "nameEn": "Dragon Knight Weapon 01"
+    },
+    {
+      "id": "WP-DK02",
+      "nameEn": "Dragon Knight Weapon 02"
+    },
+    {
+      "id": "WP-DK03",
+      "nameEn": "Dragon Knight Weapon 03"
+    },
+    {
+      "id": "WP-DK04",
+      "nameEn": "Dragon Knight Weapon 04"
+    },
+    {
+      "id": "WP-MC01",
+      "nameEn": "Merchant Staff"
+    },
+    {
+      "id": "WP-MC02",
+      "nameEn": "Merchant Weapon 02"
+    },
+    {
+      "id": "WP-MC03",
+      "nameEn": "Merchant Weapon 03"
+    },
+    {
+      "id": "WP-MC04",
+      "nameEn": "Merchant Weapon 04"
+    },
+    {
+      "id": "WP-MG01",
+      "nameEn": "Mage Weapon 01"
+    },
+    {
+      "id": "WP-MG02",
+      "nameEn": "Mage Weapon 02"
+    },
+    {
+      "id": "WP-MG03",
+      "nameEn": "Mage Weapon 03"
+    },
+    {
+      "id": "WP-MG04",
+      "nameEn": "Mage Weapon 04"
+    },
+    {
+      "id": "WP-PL01",
+      "nameEn": "Paladin Weapon 01"
+    },
+    {
+      "id": "WP-PL02",
+      "nameEn": "Paladin Weapon 02"
+    },
+    {
+      "id": "WP-PL03",
+      "nameEn": "Paladin Weapon 03"
+    },
+    {
+      "id": "WP-PL04",
+      "nameEn": "Paladin Weapon 04"
+    },
+    {
+      "id": "WP-WR01",
+      "nameEn": "Steel Sword"
+    },
+    {
+      "id": "WP-WR02",
+      "nameEn": "Warrior Weapon 02"
+    },
+    {
+      "id": "WP-WR03",
+      "nameEn": "Warrior Weapon 03"
+    },
+    {
+      "id": "WP-WR04",
+      "nameEn": "Warrior Weapon 04"
+    }
+  ]
+}

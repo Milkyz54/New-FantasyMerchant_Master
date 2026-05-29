@@ -320,6 +320,9 @@ namespace FantasyMerchant.Economy
                 case NpcMerchantShopKind.MaterialShop:
                     tag = "MaterialShop";
                     return true;
+                case NpcMerchantShopKind.NolandFishingShop:
+                    tag = "NolandShop";
+                    return true;
                 default:
                     tag = string.Empty;
                     return false;

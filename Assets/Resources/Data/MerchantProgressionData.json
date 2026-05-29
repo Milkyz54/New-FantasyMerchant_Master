@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "maxLevel": 10,
+  "levelThresholds": [0, 80, 200, 380, 620, 920, 1280, 1700, 2200, 2800]
+}

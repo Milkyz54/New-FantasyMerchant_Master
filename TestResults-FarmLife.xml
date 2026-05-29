@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-18 06:12:56Z" end-time="2026-05-18 06:12:56Z" duration="0.0583072">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="170" result="Passed" start-time="2026-05-18 06:12:56Z" end-time="2026-05-18 06:12:56Z" duration="0.058307" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1212" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="170" result="Passed" start-time="2026-05-18 06:12:56Z" end-time="2026-05-18 06:12:56Z" duration="0.052779" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="35279" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1213" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="170" result="Passed" start-time="2026-05-18 06:12:56Z" end-time="2026-05-18 06:12:56Z" duration="0.049975" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1214" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="170" result="Passed" start-time="2026-05-18 06:12:56Z" end-time="2026-05-18 06:12:56Z" duration="0.047407" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1215" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="170" result="Passed" start-time="2026-05-18 06:12:56Z" end-time="2026-05-18 06:12:56Z" duration="0.044923" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1054" name="FarmLifecycleTests" fullname="FantasyMerchant.Tests.Editor.FarmLifecycleTests" classname="FantasyMerchant.Tests.Editor.FarmLifecycleTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-18 06:12:56Z" end-time="2026-05-18 06:12:56Z" duration="0.037075" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1055" name="WateredTile_GrowsOnDayAdvance_AndBecomesReady" fullname="FantasyMerchant.Tests.Editor.FarmLifecycleTests.WateredTile_GrowsOnDayAdvance_AndBecomesReady" methodname="WateredTile_GrowsOnDayAdvance_AndBecomesReady" classname="FantasyMerchant.Tests.Editor.FarmLifecycleTests" runstate="Runnable" seed="1805643758" result="Passed" start-time="2026-05-18 06:12:56Z" end-time="2026-05-18 06:12:56Z" duration="0.030215" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FarmSystem] Planted Turnip on tile.
+[Farm] DailyCycleSystem.AdvanceDay — invoking OnDayAdvanced, TotalDaysElapsed=1
+[Farm] OnDayAdvanced received - checking crops (dayIndex=1)
+[Farm] Tile state (before day tick): Growing days: 0 wateredToday: True on tile
+[Farm] Crop ready to harvest: Turnip (growDays=1, daysGrown=1)
+[Farm] Tile state (after day tick): Ready days: 1 on tile
+Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

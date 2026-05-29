@@ -1,4 +1,5 @@
 using FantasyMerchant.Core;
+using FantasyMerchant.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -14,6 +15,7 @@ namespace FantasyMerchant.Map
         public static void LoadSceneWithReturn(string sceneName, Vector3 returnWorldPosition)
         {
             ScheduleTeleport(sceneName, returnWorldPosition);
+            PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
             ZoneTransitionRuntimeGuard.ApplyGuards();
             SceneManager.LoadScene(sceneName);
         }
@@ -21,6 +23,7 @@ namespace FantasyMerchant.Map
         public static void LoadSceneWithSpawn(string sceneName, Vector3 spawnWorldPosition)
         {
             ScheduleTeleport(sceneName, spawnWorldPosition);
+            PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
             ZoneTransitionRuntimeGuard.ApplyGuards();
             SceneManager.LoadScene(sceneName);
         }
@@ -54,6 +57,14 @@ namespace FantasyMerchant.Map
 
         public static void ApplyToPlayer(Vector3 worldPosition)
         {
+            PlayerStats stats = PlayerStats.Instance ??
+                Object.FindFirstObjectByType<PlayerStats>(FindObjectsInactive.Include);
+            if (stats != null)
+            {
+                ApplyToPlayer(stats.gameObject, worldPosition);
+                return;
+            }
+
             ApplyToPlayer(GameObject.FindGameObjectWithTag("Player"), worldPosition);
         }
 

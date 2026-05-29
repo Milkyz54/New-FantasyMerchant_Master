@@ -94,6 +94,15 @@ namespace FantasyMerchant.UI
             }
         }
 
+        /// <summary>§HS10 — refresh Zincrae row when hearts change while panel is open.</summary>
+        internal void RequestRefreshIfVisible()
+        {
+            if (panelVisible)
+            {
+                RefreshCards();
+            }
+        }
+
         private void SetPanelVisible(bool visible)
         {
             panelVisible = visible;
@@ -127,6 +136,11 @@ namespace FantasyMerchant.UI
                 int pink = rel.GetPinkHearts(id);
                 NPCRelationshipStage stage = rel.GetStage(id);
                 BuildCard(data, stage, red, pink);
+                shown++;
+            }
+
+            if (RelationshipPanelZincraeCardBridge.TryAppend(listContentRt, cards, uiFont))
+            {
                 shown++;
             }
 

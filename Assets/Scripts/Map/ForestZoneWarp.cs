@@ -57,7 +57,9 @@ namespace FantasyMerchant.Map
             Vector3 ret = playerGo != null ? playerGo.transform.position : transform.position;
             ret.z = 0f;
             ForestNavContext.SetEntering(ret);
-            ZoneSceneTeleport.LoadSceneWithSpawn(ForestNavContext.ForestSceneName, forestSpawnPosition);
+            Vector3 spawn = ZoneWarpSpawnPositionResolver.Resolve(ZoneWarpSpawnKind.ForestFromMain);
+            ZoneWarpSpawnLateApplyBridge.Schedule(ForestNavContext.ForestSceneName, ZoneWarpSpawnKind.ForestFromMain);
+            ZoneSceneTeleport.LoadSceneWithSpawn(ForestNavContext.ForestSceneName, spawn);
         }
 
         private bool IsPlayerCollider(Collider2D other)

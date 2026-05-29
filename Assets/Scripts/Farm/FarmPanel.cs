@@ -11,6 +11,7 @@ using UnityEngine.UI;
 using TMPro;
 using FantasyMerchant.City;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.Player;
 
 namespace FantasyMerchant.Farm
@@ -1332,13 +1333,10 @@ namespace FantasyMerchant.Farm
         {
             ItemDatabase.EnsureLoaded();
             AnimalFarmSystem afs = AnimalFarmSystem.Instance;
-            InventorySystem inv = InventorySystem.Instance;
-            if (afs == null || inv == null)
+            if (afs == null || HeroInventorySystem.Instance == null)
             {
                 return;
             }
-
-            NormalizeLegacyLivestockBagIds(inv);
 
             var candidates = new List<AnimalFarmDefJson>(8);
             void TryAddCandidate(AnimalFarmDefJson d)
@@ -1348,7 +1346,7 @@ namespace FantasyMerchant.Farm
                     return;
                 }
 
-                if (inv.GetCount(d.id) <= 0)
+                if (FarmPlotHeroBagBridge.CountItem(d.id) <= 0)
                 {
                     return;
                 }
@@ -1384,7 +1382,7 @@ namespace FantasyMerchant.Farm
                     continue;
                 }
 
-                if (inv.GetCount(e.id) <= 0)
+                if (FarmPlotHeroBagBridge.CountItem(e.id) <= 0)
                 {
                     continue;
                 }
@@ -1398,7 +1396,7 @@ namespace FantasyMerchant.Farm
             for (int i = 0; i < candidates.Count; i++)
             {
                 AnimalFarmDefJson d = candidates[i];
-                if (afs.TryAssignAnimalToSlot(instanceGuid, slotIndex, d.id))
+                if (AnimalFarmHeroBagBridge.TryAssignAnimalToSlotFromHeroBag(instanceGuid, slotIndex, d.id))
                 {
                     UIManager.Instance?.ShowPrompt($"Placed {ItemDatabase.GetAnimalDisplayName(d)} in pen.");
                     return;

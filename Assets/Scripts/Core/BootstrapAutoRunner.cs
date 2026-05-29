@@ -7,6 +7,11 @@ namespace FantasyMerchant.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void EnsureBootstrapperExists()
         {
+            if (PlayModeTestRuntimeGuard.ShouldSuppressGameplayBoot())
+            {
+                return;
+            }
+
             if (GameBootstrapper.Instance != null)
             {
                 return;

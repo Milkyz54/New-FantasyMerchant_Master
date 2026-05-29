@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "maxHearts": 10,
+  "giftsPerVisit": 1,
+  "mushroomHearts": [
+    { "itemId": "CommonMushroom", "hearts": 1 },
+    { "itemId": "ForestMushroom", "hearts": 2 },
+    { "itemId": "GlowingMushroom", "hearts": 3 },
+    { "itemId": "GoldenMushroom", "hearts": 5 },
+    { "itemId": "PoisonousMushroom", "hearts": -1 }
+  ],
+  "friendshipTiers": [
+    { "min": 0, "max": 2, "label": "Stranger" },
+    { "min": 3, "max": 4, "label": "Acquaintance" },
+    { "min": 5, "max": 6, "label": "Friend" },
+    { "min": 7, "max": 9, "label": "Close Friend" },
+    { "min": 10, "max": 10, "label": "Trusted" }
+  ]
+}

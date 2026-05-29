@@ -28,6 +28,8 @@ namespace FantasyMerchant.Core
         public float worldX;
         public float worldY;
         public float worldZ;
+        /// <summary>Scene where the building was placed (Main or CityIndoor). Empty = Main (legacy saves).</summary>
+        public string placementSceneName;
     }
 
     [Serializable]
@@ -140,5 +142,29 @@ namespace FantasyMerchant.Core
 
         /// <summary>Seconds remaining on the active-raid timer when saved (0 when not in <see cref="FantasyMerchant.Combat.BossRaid.BossRaidManager.RaidState.Active"/>).</summary>
         public float raidTimeRemaining;
+
+        /// <summary>Embedded <see cref="FantasyMerchant.Inventory.HeroInventorySaveBridge"/> JSON (§HS9).</summary>
+        public string heroInventorySaveJson;
+
+        /// <summary>Embedded <see cref="FantasyMerchant.Equipment.EquipmentUpgradeSaveBridge"/> JSON (§HS9).</summary>
+        public string equipmentUpgradeSaveJson;
+
+        /// <summary>Embedded <see cref="FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge"/> JSON (§HS9b).</summary>
+        public string equipmentDurabilitySaveJson;
+
+        /// <summary>Equipped weapon item id (hero-bag equip path).</summary>
+        public string equippedWeaponId;
+
+        /// <summary>Equipped armor item id (hero-bag equip path).</summary>
+        public string equippedArmorId;
+
+        /// <summary>§OB1 — first run welcome/coach marks (GameSaveFile, not PlayerPrefs).</summary>
+        public bool isFirstSession = true;
+
+        /// <summary>§OB1 — completed coach mark step ids.</summary>
+        public string[] completedOnboardingSteps = new string[0];
+
+        /// <summary>§OB2 — panel keys unlocked by day/progress gatekeeper.</summary>
+        public string[] unlockedPanels = new string[0];
     }
 }

@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa8ca28c490d54450a9e131e6228ec62, type: 3}
+  m_Name: UtilityServiceConfig
+  m_EditorClassIdentifier: FantasyMerchant.Runtime::FantasyMerchant.Utilities.UtilityServiceConfig
+  electricity:
+    serviceId: 0
+    buildingCode: UT001
+    displayName: Power Station
+    tier0HappinessPenalty: -10
+    tier0PedestrianMultiplier: 1
+    tier0TourismMultiplier: 1
+    tiers:
+    - tier: 1
+      displayName: Small Station
+      happinessBonus: 0
+      dailyCostGold: 50
+      buildOrUpgradeCostGold: 3000
+      materialItemId: 
+      materialCount: 0
+    - tier: 2
+      displayName: Power Station
+      happinessBonus: 5
+      dailyCostGold: 90
+      buildOrUpgradeCostGold: 8000
+      materialItemId: 
+      materialCount: 0
+    - tier: 3
+      displayName: Power Plant
+      happinessBonus: 12
+      dailyCostGold: 160
+      buildOrUpgradeCostGold: 15000
+      materialItemId: Crystal
+      materialCount: 2
+  sanitation:
+    serviceId: 1
+    buildingCode: UT002
+    displayName: Waste Center
+    tier0HappinessPenalty: -8
+    tier0PedestrianMultiplier: 0.7
+    tier0TourismMultiplier: 0.8
+    tiers:
+    - tier: 1
+      displayName: Trash Bins
+      happinessBonus: 0
+      dailyCostGold: 35
+      buildOrUpgradeCostGold: 2000
+      materialItemId: 
+      materialCount: 0
+    - tier: 2
+      displayName: Waste Center
+      happinessBonus: 5
+      dailyCostGold: 65
+      buildOrUpgradeCostGold: 6000
+      materialItemId: 
+      materialCount: 0
+    - tier: 3
+      displayName: Recycling Plant
+      happinessBonus: 12
+      dailyCostGold: 120
+      buildOrUpgradeCostGold: 12000
+      materialItemId: IronOre
+      materialCount: 3
+  water:
+    serviceId: 2
+    buildingCode: UT003
+    displayName: Water Works
+    tier0HappinessPenalty: -6
+    tier0PedestrianMultiplier: 1
+    tier0TourismMultiplier: 1
+    tiers:
+    - tier: 1
+      displayName: Well
+      happinessBonus: 0
+      dailyCostGold: 40
+      buildOrUpgradeCostGold: 2500
+      materialItemId: 
+      materialCount: 0
+    - tier: 2
+      displayName: Water System
+      happinessBonus: 5
+      dailyCostGold: 75
+      buildOrUpgradeCostGold: 7000
+      materialItemId: 
+      materialCount: 0
+    - tier: 3
+      displayName: Filtration Plant
+      happinessBonus: 12
+      dailyCostGold: 140
+      buildOrUpgradeCostGold: 14000
+      materialItemId: SilverOre
+      materialCount: 2
+  transport:
+    serviceId: 3
+    buildingCode: UT004
+    displayName: Transport Hub
+    tier0HappinessPenalty: -5
+    tier0PedestrianMultiplier: 1
+    tier0TourismMultiplier: 0.7
+    tiers:
+    - tier: 1
+      displayName: Wagon Stop
+      happinessBonus: 0
+      dailyCostGold: 45
+      buildOrUpgradeCostGold: 2800
+      materialItemId: 
+      materialCount: 0
+    - tier: 2
+      displayName: Coach Station
+      happinessBonus: 5
+      dailyCostGold: 85
+      buildOrUpgradeCostGold: 7500
+      materialItemId: 
+      materialCount: 0
+    - tier: 3
+      displayName: Transport Hub
+      happinessBonus: 12
+      dailyCostGold: 150
+      buildOrUpgradeCostGold: 16000
+      materialItemId: BrassGear
+      materialCount: 4

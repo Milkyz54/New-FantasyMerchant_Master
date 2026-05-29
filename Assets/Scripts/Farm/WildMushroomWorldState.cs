@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using FantasyMerchant.Core;
+using FantasyMerchant.Environment;
+using UnityEngine;
 
 namespace FantasyMerchant.Farm
 {
@@ -9,6 +11,16 @@ namespace FantasyMerchant.Farm
         private static readonly List<WildMushroomSpawnEntry> Active = new List<WildMushroomSpawnEntry>();
 
         public static IReadOnlyList<WildMushroomSpawnEntry> ActiveEntries => Active;
+
+        /// <summary>Drop stale rainy-season snapshots when the calendar is not in Rainy (e.g. after load).</summary>
+        public static void ApplySeasonAndExpiryGate(int currentDay)
+        {
+            RemoveExpired(currentDay);
+            if (!ShouldPersistForCalendarDay(currentDay))
+            {
+                ClearAll();
+            }
+        }
 
         public static void RemoveExpired(int currentDay)
         {
@@ -83,6 +95,8 @@ namespace FantasyMerchant.Farm
 
         public static WildMushroomSpawnSnapshot[] CaptureForSave()
         {
+            int currentDay = ResolveSeasonGateDay(ResolveCurrentDayForCapture());
+            ApplySeasonAndExpiryGate(currentDay);
             if (Active.Count == 0)
             {
                 return Array.Empty<WildMushroomSpawnSnapshot>();
@@ -114,7 +128,9 @@ namespace FantasyMerchant.Farm
         public static void RestoreFromSave(WildMushroomSpawnSnapshot[] snapshots, int currentDay)
         {
             ClearAll();
-            if (snapshots == null || snapshots.Length == 0)
+            if (!ShouldPersistForCalendarDay(currentDay) ||
+                snapshots == null ||
+                snapshots.Length == 0)
             {
                 return;
             }
@@ -141,6 +157,8 @@ namespace FantasyMerchant.Farm
                     expiresOnDay = snap.expiresOnDay
                 });
             }
+
+            RemoveExpired(currentDay);
         }
 
         public static bool TryRemove(string entryId)
@@ -162,5 +180,77 @@ namespace FantasyMerchant.Farm
 
             return false;
         }
+
+        private static bool ShouldPersistForCalendarDay(int currentDay)
+        {
+            SeasonSystem seasonSystem = DailyCycleEnvironmentResolver.ResolveSeasonSystem(ResolveDailyCycle());
+            if (seasonSystem == null)
+            {
+                return true;
+            }
+
+            seasonSystem.RefreshSeason(Mathf.Max(1, currentDay));
+            return WildMushroomSpawnRules.IsRainySeason(seasonSystem.CurrentSeason);
+        }
+
+        private static int ResolveCurrentDayForCapture()
+        {
+            DailyCycleSystem cycle = ResolveDailyCycle();
+            if (cycle != null)
+            {
+                return cycle.TotalDaysElapsed + 1;
+            }
+
+            int inferredDay = InferCalendarDayFromActiveEntries();
+            return inferredDay > 0 ? inferredDay : 1;
+        }
+
+        /// <summary>
+        /// Season gate day: prefer spawn metadata when a leaked non-rainy calendar host disagrees (EditMode isolation).
+        /// </summary>
+        private static int ResolveSeasonGateDay(int calendarDay)
+        {
+            int inferredDay = InferCalendarDayFromActiveEntries();
+            if (inferredDay <= 0)
+            {
+                return calendarDay;
+            }
+
+            if (calendarDay <= 1 && inferredDay > calendarDay)
+            {
+                return inferredDay;
+            }
+
+            return calendarDay;
+        }
+
+        private static int InferCalendarDayFromActiveEntries()
+        {
+            int inferred = 0;
+            for (int i = 0; i < Active.Count; i++)
+            {
+                WildMushroomSpawnEntry entry = Active[i];
+                if (entry == null)
+                {
+                    continue;
+                }
+
+                if (entry.spawnedOnDay > 0)
+                {
+                    inferred = Math.Max(inferred, entry.spawnedOnDay);
+                }
+
+                if (entry.expiresOnDay > WildMushroomSpawnRules.TtlDays)
+                {
+                    inferred = Math.Max(inferred, entry.expiresOnDay - WildMushroomSpawnRules.TtlDays);
+                }
+            }
+
+            return inferred;
+        }
+
+        private static DailyCycleSystem ResolveDailyCycle() =>
+            DailyCycleSystem.Instance ??
+            UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
     }
 }

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Failed(Child)" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-21 04:10:12Z" end-time="2026-05-21 04:10:12Z" duration="0.0767393">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="336" result="Failed" site="Child" start-time="2026-05-21 04:10:12Z" end-time="2026-05-21 04:10:12Z" duration="0.076739" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1431" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="336" result="Failed" site="Child" start-time="2026-05-21 04:10:12Z" end-time="2026-05-21 04:10:12Z" duration="0.072163" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="21162" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1432" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="336" result="Failed" site="Child" start-time="2026-05-21 04:10:12Z" end-time="2026-05-21 04:10:12Z" duration="0.070673" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1433" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="336" result="Failed" site="Child" start-time="2026-05-21 04:10:12Z" end-time="2026-05-21 04:10:12Z" duration="0.069345" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1434" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="336" result="Failed" site="Child" start-time="2026-05-21 04:10:12Z" end-time="2026-05-21 04:10:12Z" duration="0.067900" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1114" name="DungeonFloorWarpRulesTests" fullname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests" classname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-05-21 04:10:12Z" end-time="2026-05-21 04:10:12Z" duration="0.064113" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1116" name="AscendAndDescendWarpPositions_Differ_OnSameFloor" fullname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests.AscendAndDescendWarpPositions_Differ_OnSameFloor" methodname="AscendAndDescendWarpPositions_Differ_OnSameFloor" classname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests" runstate="Runnable" seed="478224019" result="Passed" start-time="2026-05-21 04:10:12Z" end-time="2026-05-21 04:10:12Z" duration="0.008027" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1115" name="CanDescendViaStairs_Floor1_False_Floor2_True" fullname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests.CanDescendViaStairs_Floor1_False_Floor2_True" methodname="CanDescendViaStairs_Floor1_False_Floor2_True" classname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests" runstate="Runnable" seed="1115151570" result="Passed" start-time="2026-05-21 04:10:12Z" end-time="2026-05-21 04:10:12Z" duration="0.000564" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1117" name="ClampToNearestWalkable_PullsOffPathPositionOntoPath" fullname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests.ClampToNearestWalkable_PullsOffPathPositionOntoPath" methodname="ClampToNearestWalkable_PullsOffPathPositionOntoPath" classname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests" runstate="Runnable" seed="38363122" result="Failed" start-time="2026-05-21 04:10:12Z" end-time="2026-05-21 04:10:12Z" duration="0.002201" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests.ClampToNearestWalkable_PullsOffPathPositionOntoPath () [0x00016] in /Users/lelux/New-FantasyMerchant_Master/Assets/Tests/Editor/DungeonFloorWarpRulesTests.cs:29
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1118" name="TryDescendViaStairs_AdvancesDownOneFloor" fullname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests.TryDescendViaStairs_AdvancesDownOneFloor" methodname="TryDescendViaStairs_AdvancesDownOneFloor" classname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests" runstate="Runnable" seed="454803427" result="Passed" start-time="2026-05-21 04:10:12Z" end-time="2026-05-21 04:10:12Z" duration="0.047194" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

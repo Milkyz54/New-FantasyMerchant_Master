@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.0507498">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="685" result="Passed" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.050750" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1900" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="685" result="Passed" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.044464" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="15193" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1901" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="685" result="Passed" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.040946" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1902" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="685" result="Passed" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.037475" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1903" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="685" result="Passed" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.033629" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1334" name="FoodCraftBuffRecipeCatalogTests" fullname="FantasyMerchant.Tests.Editor.FoodCraftBuffRecipeCatalogTests" classname="FantasyMerchant.Tests.Editor.FoodCraftBuffRecipeCatalogTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.021336" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1335" name="EnsureLoaded_LoadsFortyBuffRecipes" fullname="FantasyMerchant.Tests.Editor.FoodCraftBuffRecipeCatalogTests.EnsureLoaded_LoadsFortyBuffRecipes" methodname="EnsureLoaded_LoadsFortyBuffRecipes" classname="FantasyMerchant.Tests.Editor.FoodCraftBuffRecipeCatalogTests" runstate="Runnable" seed="933589924" result="Passed" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.013443" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1337" name="LookupBridge_IncludesBuffAndLegacyFoodIds" fullname="FantasyMerchant.Tests.Editor.FoodCraftBuffRecipeCatalogTests.LookupBridge_IncludesBuffAndLegacyFoodIds" methodname="LookupBridge_IncludesBuffAndLegacyFoodIds" classname="FantasyMerchant.Tests.Editor.FoodCraftBuffRecipeCatalogTests" runstate="Runnable" seed="1292010756" result="Passed" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.001121" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1336" name="TryGetRecipe_FcHp02_MapsToGrilledChicken" fullname="FantasyMerchant.Tests.Editor.FoodCraftBuffRecipeCatalogTests.TryGetRecipe_FcHp02_MapsToGrilledChicken" methodname="TryGetRecipe_FcHp02_MapsToGrilledChicken" classname="FantasyMerchant.Tests.Editor.FoodCraftBuffRecipeCatalogTests" runstate="Runnable" seed="351379799" result="Passed" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.001391" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1578" name="NpcCraftFoodCraftEffectUxBridgeTests" fullname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftEffectUxBridgeTests" classname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftEffectUxBridgeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.002608" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1579" name="BuildEffectSummary_FcDef03_UsesCatalogBuffLine" fullname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftEffectUxBridgeTests.BuildEffectSummary_FcDef03_UsesCatalogBuffLine" methodname="BuildEffectSummary_FcDef03_UsesCatalogBuffLine" classname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftEffectUxBridgeTests" runstate="Runnable" seed="2031529451" result="Passed" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.001650" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1580" name="BuildEffectSummary_LegacyFdHp01_UsesItemDbHp" fullname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftEffectUxBridgeTests.BuildEffectSummary_LegacyFdHp01_UsesItemDbHp" methodname="BuildEffectSummary_LegacyFdHp01_UsesItemDbHp" classname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftEffectUxBridgeTests" runstate="Runnable" seed="148802554" result="Passed" start-time="2026-05-24 06:21:29Z" end-time="2026-05-24 06:21:29Z" duration="0.000169" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

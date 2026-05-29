@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using FantasyMerchant.Player;
+using FantasyMerchant.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -73,6 +75,18 @@ namespace FantasyMerchant.Core
             Action onInteract,
             int priority = 0)
         {
+            RegisterCandidate(owner, point, canInteract, onInteract, priority, null, null);
+        }
+
+        public void RegisterCandidate(
+            MonoBehaviour owner,
+            Transform point,
+            Func<bool> canInteract,
+            Action onInteract,
+            int priority,
+            string hintInteractKey,
+            string hintLabel)
+        {
             if (owner == null || point == null || onInteract == null)
             {
                 return;
@@ -87,6 +101,7 @@ namespace FantasyMerchant.Core
                     c.canInteract = canInteract;
                     c.onInteract = onInteract;
                     c.priority = priority;
+                    InteractionHintRegistry.Register(owner, point, canInteract, priority, hintInteractKey, hintLabel);
                     return;
                 }
             }
@@ -99,6 +114,7 @@ namespace FantasyMerchant.Core
                 onInteract = onInteract,
                 priority = priority
             });
+            InteractionHintRegistry.Register(owner, point, canInteract, priority, hintInteractKey, hintLabel);
         }
 
         public void UnregisterCandidate(MonoBehaviour owner)
@@ -115,6 +131,8 @@ namespace FantasyMerchant.Core
                     candidates.RemoveAt(i);
                 }
             }
+
+            InteractionHintRegistry.Unregister(owner);
         }
 
         private void Update()
@@ -170,14 +188,28 @@ namespace FantasyMerchant.Core
 
         private Transform ResolvePlayerTransform()
         {
+            PlayerStats stats = PlayerStats.Instance ??
+                UnityEngine.Object.FindFirstObjectByType<PlayerStats>(FindObjectsInactive.Include);
+            if (stats != null)
+            {
+                playerTransform = stats.transform;
+                return playerTransform;
+            }
+
             if (playerTransform != null)
             {
                 return playerTransform;
             }
 
-            GameObject player = GameObject.FindWithTag(playerTag);
-            playerTransform = player != null ? player.transform : null;
-            return playerTransform;
+            GameObject player = GameObject.FindGameObjectWithTag(playerTag);
+            if (player != null)
+            {
+                playerTransform = player.transform;
+                return playerTransform;
+            }
+
+            playerTransform = null;
+            return null;
         }
     }
 }

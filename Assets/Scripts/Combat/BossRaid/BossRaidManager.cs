@@ -59,6 +59,7 @@ namespace FantasyMerchant.Combat.BossRaid
 
         public RaidState State { get; private set; } = RaidState.Idle;
         public int LoadedWaveCount => raidWaves.Count;
+        public bool HasActiveBoss => activeBoss != null;
 
         public float GetRaidTimeRemainingForPersistence()
         {
@@ -299,27 +300,26 @@ namespace FantasyMerchant.Combat.BossRaid
             StopRaidCountdownFields();
             activeWave = wave;
             State = RaidState.Warning;
-            if (alertUI != null)
+            if (BossRaidAlertUiGuard.TryShowWarning(alertUI, wave.warningSeconds, out RaidAlertUI resolvedWarning))
             {
-                alertUI.SetRaidPresentationActive(true);
-                alertUI.gameObject.SetActive(true);
+                alertUI = resolvedWarning;
             }
-
-            alertUI?.ShowWarning(wave.warningSeconds);
             UIManager.Instance?.ShowGlobalStatus($"Raid warning: {wave.bossId} incoming soon.");
+            BossRaidCommerceSpawnBridge.NotifyTravelToCommerceZone();
+            BossRaidDontDestroyOnLoadBridge.EnsurePinnedForRaid();
             yield return new WaitForSeconds(Mathf.Max(0f, wave.warningSeconds));
 
             bool bypassSoftIntro = forceRaidBypassSoftIntro;
             forceRaidBypassSoftIntro = false;
             if (softIntroRaidMode && !allowRaidActivationDuringSoftIntro && !bypassSoftIntro)
             {
-                alertUI?.ShowSoftIntroResolved();
+                BossRaidAlertUiGuard.TryShowSoftIntroResolved(alertUI, out alertUI);
                 UIManager.Instance?.ShowGlobalStatus("Raid scouts spotted. No attack yet - prepare defenses.");
                 State = RaidState.Idle;
                 activeWave = null;
                 raidRoutine = null;
                 StopRaidCountdownFields();
-                alertUI?.SetRaidPresentationActive(false);
+                BossRaidAlertUiGuard.TrySetRaidPresentationActive(alertUI, false);
                 yield break;
             }
 
@@ -328,29 +328,69 @@ namespace FantasyMerchant.Combat.BossRaid
                 State = RaidState.Idle;
                 raidRoutine = null;
                 StopRaidCountdownFields();
-                alertUI?.SetRaidPresentationActive(false);
+                BossRaidAlertUiGuard.TrySetRaidPresentationActive(alertUI, false);
                 yield break;
             }
 
-            if (citySpawnPoint == null || activeWave.bossPrefab == null)
+            if (!BossRaidCommerceSpawnRules.CanStartActiveRaid(activeWave.bossPrefab))
             {
                 State = RaidState.Failed;
-                UIManager.Instance?.ShowGlobalStatus("Raid start failed: spawn point or boss prefab missing.");
+                UIManager.Instance?.ShowGlobalStatus("Raid start failed: boss prefab missing.");
                 raidRoutine = null;
                 StopRaidCountdownFields();
-                alertUI?.SetRaidPresentationActive(false);
+                BossRaidAlertUiGuard.TrySetRaidPresentationActive(alertUI, false);
                 yield break;
             }
 
             State = RaidState.Active;
             raidTimeRemaining = RaidActiveDurationSeconds;
             raidFiveMinuteWarningIssued = false;
-            activeBoss = Instantiate(activeWave.bossPrefab, citySpawnPoint.position, Quaternion.identity);
+            activeBoss = BossRaidCommerceSpawnBridge.SpawnBossOrDefer(activeWave.bossPrefab, citySpawnPoint);
+            if (activeBoss != null)
+            {
+                TryAssignRaidBossTargetsFromScene(activeBoss);
+                activeBoss.OnDefeated += OnBossDefeated;
+                activeBoss.OnCityStructureDestroyed += OnCityStructureRuined;
+            }
+            else
+            {
+                BossRaidCommerceSpawnBridge.BindDeferredSpawn(this, activeWave.bossPrefab);
+            }
+
+            BossRaidAlertUiGuard.TryShowRaidStartFlash(alertUI, out alertUI);
+            raidRoutine = null;
+        }
+
+        internal void CompleteDeferredSpawn(RaidBossEnemy boss)
+        {
+            activeBoss = boss;
+            if (activeBoss == null)
+            {
+                return;
+            }
+
             TryAssignRaidBossTargetsFromScene(activeBoss);
-            alertUI?.ShowRaidStartFlash();
             activeBoss.OnDefeated += OnBossDefeated;
             activeBoss.OnCityStructureDestroyed += OnCityStructureRuined;
-            raidRoutine = null;
+        }
+
+        internal void TryCommerceRespawnIfMissing()
+        {
+            if (State != RaidState.Active || activeBoss != null || activeWave?.bossPrefab == null)
+            {
+                return;
+            }
+
+            activeBoss = BossRaidCommerceSpawnBridge.SpawnBossOrDefer(activeWave.bossPrefab, citySpawnPoint);
+            if (activeBoss != null)
+            {
+                TryAssignRaidBossTargetsFromScene(activeBoss);
+                activeBoss.OnDefeated += OnBossDefeated;
+                activeBoss.OnCityStructureDestroyed += OnCityStructureRuined;
+                return;
+            }
+
+            BossRaidCommerceSpawnBridge.BindDeferredSpawn(this, activeWave.bossPrefab);
         }
 
         private static void TryAssignRaidBossTargetsFromScene(RaidBossEnemy boss)
@@ -401,10 +441,14 @@ namespace FantasyMerchant.Combat.BossRaid
                 ledger?.RecordIncome("RaidClear", activeWave.goldReward);
             }
 
-            alertUI?.ShowVictory();
-            CleanupActiveBoss(destroyBossIfStillPresent: false);
+            if (BossRaidAlertUiGuard.TryShowVictory(alertUI, out RaidAlertUI resolvedAlert))
+            {
+                alertUI = resolvedAlert;
+            }
+
+            CleanupActiveBoss(destroyBossIfStillPresent: true);
             State = RaidState.Idle;
-            alertUI?.SetRaidPresentationActive(false);
+            BossRaidAlertUiGuard.TrySetRaidPresentationActive(alertUI, false);
         }
 
         private void CleanupActiveBoss(bool destroyBossIfStillPresent = false)

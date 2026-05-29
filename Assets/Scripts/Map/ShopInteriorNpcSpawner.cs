@@ -47,6 +47,9 @@ namespace FantasyMerchant.Map
                 case ShopNpcSpawnRole.ServiceConstruction:
                     SpawnServiceConstruction(scene, npc);
                     return;
+                case ShopNpcSpawnRole.LoanApeBroker:
+                    ShopInteriorApeLoanNpcSpawnBridge.Spawn(scene, npc, patrolBounds);
+                    return;
             }
 
             GameObject go = new GameObject(npc.ObjectName);
@@ -58,8 +61,9 @@ namespace FantasyMerchant.Map
             col.isTrigger = true;
             col.size = new Vector2(1.8f, 1.8f);
 
+            // Cashier (dual-shop interiors) keeps GiftInteraction only — no NpcShopMerchantNpc here so E does
+            // not open Material/Seed panels on counter NPCs meant for relationship play (gift F, talk T).
             bool opensShop = npc.Role == ShopNpcSpawnRole.MerchantOnly
-                || npc.Role == ShopNpcSpawnRole.Cashier
                 || npc.Role == ShopNpcSpawnRole.RelationshipSingle;
 
             if (opensShop && npc.ShopKind.HasValue)

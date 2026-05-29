@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Map;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
@@ -22,7 +24,7 @@ namespace FantasyMerchant.UI
         [SerializeField] private int fontSize = 20;
         [SerializeField] private int buttonFontSize = 16;
         [SerializeField] private Vector3 stationPosition = new Vector3(-3f, -3f, 0f);
-        [SerializeField] private Vector2 stationSize = new Vector2(0.9f, 0.9f);
+        [SerializeField] private Vector2 stationSize = new Vector2(1.6f, 1.6f);
         [SerializeField] private Color stationColor = new Color(1f, 0.5f, 0f, 1f);
 
         private Canvas canvas;
@@ -58,11 +60,33 @@ namespace FantasyMerchant.UI
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
+            SceneManager.sceneLoaded += HandleMainSceneLoaded;
+
             EnsureEventSystemExists();
             EnsureCraftingSystem();
             BuildUi();
-            EnsureCraftingStation();
+            EnsureCraftingStationInMain();
             SetPanelVisible(false);
+        }
+
+        private void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= HandleMainSceneLoaded;
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
+        private void HandleMainSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (!scene.IsValid()
+                || !string.Equals(scene.name, CityNavContext.MainSceneName, System.StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            EnsureCraftingStationInMain();
         }
 
         public void ToggleCraftPanel()
@@ -272,14 +296,26 @@ namespace FantasyMerchant.UI
             CreateRecipeRows(listRoot, arial);
         }
 
-        private void EnsureCraftingStation()
+        private void EnsureCraftingStationInMain()
         {
-            if (GameObject.Find("CraftingStation") != null)
+            Scene main = SceneManager.GetSceneByName(CityNavContext.MainSceneName);
+            if (!main.IsValid() || !main.isLoaded)
             {
                 return;
             }
 
+            GameObject[] roots = main.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                GameObject r = roots[i];
+                if (r != null && string.Equals(r.name, "CraftingStation", System.StringComparison.Ordinal))
+                {
+                    return;
+                }
+            }
+
             GameObject station = new GameObject("CraftingStation");
+            SceneManager.MoveGameObjectToScene(station, main);
             station.transform.position = stationPosition;
 
             SpriteRenderer renderer = station.AddComponent<SpriteRenderer>();

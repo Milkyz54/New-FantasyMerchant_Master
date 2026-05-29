@@ -1,3 +1,4 @@
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.NPC
@@ -42,7 +43,7 @@ namespace FantasyMerchant.NPC
             Vector3 pos = transform.position;
             Vector3 next = Vector3.MoveTowards(pos, target, moveSpeed * Time.deltaTime);
             next.z = 0f;
-            transform.position = next;
+            transform.position = NpcMovementBlockingBridge.ClampPosition(transform, pos, next);
 
             if ((next - target).sqrMagnitude <= arriveDistance * arriveDistance)
             {

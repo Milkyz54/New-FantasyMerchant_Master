@@ -40,6 +40,7 @@ namespace FantasyMerchant.Core
         {
             EnsureFadeOverlay();
             yield return Fade(0f, 1f, 1f);
+            FantasyMerchant.Utilities.UtilityPlacedBuildingSleepCaptureBridge.CaptureBeforeSleepProcessing();
             OnSleepFadeToBlackComplete?.Invoke();
 
             DailyCycleSystem cycle = DailyCycleSystem.Instance ??

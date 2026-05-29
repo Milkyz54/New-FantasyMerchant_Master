@@ -4,12 +4,17 @@ Use this checklist before tagging a production build.
 
 **See also:** [`Project_Systems_Status.md`](Project_Systems_Status.md) — สรุปสถานะระบบในโปรเจกต์แบบอ่านง่าย (สแนปช็อต; **ไม่แทนที่**รายการติ๊กด้านล่าง)
 
-## Verification snapshot (2026-05-18) — ไม่แทนที่ ship gates
+## Verification snapshot (2026-05-22) — ไม่แทนที่ ship gates
 
 | Gate | สถานะ | หมายเหตุ |
 |------|--------|----------|
-| EditMode regression | ✅ | **307** tests · **305 passed** · **0 failed** · **2 skipped** (`CombatRuntimeSafetyTests`) — baseline Run All 2026-05-18; source 307 attrs — **re-run Run All** ก่อน merge (saved XML 276 ยัง stale) |
-| PlayMode regression | ✅ | **40/40 passed** · `TestResults-PlayMode-Full.xml` |
+| EditMode regression | ✅ | **514/514 passed** — `Logs/release-editmode-all.xml` (2026-05-22 · agent CLI หลัง Phase 4) |
+| PlayMode regression | ✅ | **44/44 passed** — `Logs/release-playmode-all.xml` (2026-05-22) |
+| Phase 4 Utilities §U1–§U7 | ✅ | `PHASE4_Integration_Checkpoints.md` — **OFFICIAL CLOSE** 2026-05-22 |
+| Release hygiene R-A/B | ✅ | `RELEASE_Integration_Checkpoints.md` — regression + Validate Gate |
+| Release hygiene R-C macOS build | ✅ auto · ☐ manual | `Builds/macOS/FantasyMerchant.app` · `Logs/release-macos-build.log` |
+| Phase 3 Economy + Loan | ✅ | `PHASE3_Integration_Checkpoints.md` — **OFFICIAL CLOSE** §P3.1–P3.4 |
+| Post-P3 parallel tracks | ✅ | `POST_PHASE3_Parallel_Integration_Checkpoints.md` — **OFFICIAL CLOSE** A · B · C (มิ้ว 2026-05-22) |
 | HP death penalty (return home) | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPlayModeTests` (4); manual dungeon confirm ผ่าน (2026-05-18) |
 | Bootstrap / building / UI scene hooks | ✅ | `BootstrapOrphanSystemParentFixTests`, `BuildingPlacementSceneRulesTests` (3), `UiEventSystemEnsureTests` (1) |
 | Sleep save ordering | ✅ | `SleepSaveOrderingTests` (6) — AdvanceDay ก่อน main save; กัน duplicate `SaveGame` |
@@ -21,7 +26,25 @@ Use this checklist before tagging a production build.
 | Winter forest persistence | ✅ | commit `ce2fa12` · `WinterForestPersistenceHardeningTests` (6) + `WinterSpawnSaveRoundTripTests` (4); `winterForestLastSpawnDay` + same-day spawn skip; manual วัน 81 ผ่าน (2026-05-18) |
 | Seasonal farm plot persistence | ✅ | `c5129ef` + `747c9a2` (death→home แปลงไม่หาย) · `FarmPlotPersistenceHardeningTests` (5); manual ครบ (2026-05-18) |
 | Season / weather / mushroom manual | ✅ | บันทึกใน [`SeasonFarmCraft_Implementation_Checklist.md`](../Documentation/SeasonFarmCraft_Implementation_Checklist.md) release smoke |
-| §1–8, §10–11 ด้านล่าง | ⏳ | ยังไม่ติ๊กครบ — ต้องยืนยันก่อน production tag |
+| §1–8, §10 ด้านล่าง | ✅ | Post–P3 Track **C** + Phase 4 regression **514+44** (2026-05-22) |
+| **§11 Steam-ready** | ✅ | **OFFICIAL CLOSE มิ้ว 2026-05-20** · **re-verify macOS build 2026-05-22** — `Logs/release-macos-build.log` · Win = มิ้ว rebuild ถ้าต้องการ depot |
+| **Stage A (pr-1) — OFFICIAL CLOSE** | ✅ | EditMode **186/186** · PlayMode **4/4** · gate **47/47** · manual มิ้ว 2026-05-19 |
+| **Stage B (pr-1) — automated** | ✅ | B-AUTO-1…8 — ยัง PASSED ใน Run All **191/191** (มิ้ว หลัง Stage C; ณ ปิด Stage B = **186/186**) |
+| **Stage B (pr-1) — manual + official close** | ✅ | B-MAN-1…6 long-session + Main Save & Quit position — มิ้ว 2026-05-19 |
+| **Stage C (pr-1) — OFFICIAL CLOSE** | ✅ | Kappa spawn scene gate (feature round) · `KappaSpawnSceneGateTests` **5/5** · EditMode **191/191** (มิ้ว Test Runner 2026-05-19) — `Integration_Checkpoints.md` |
+| **Stage C (pr-1) — Combat PlayMode OFFICIAL CLOSE** | ✅ | `CombatPlayModeTests` **4/4** · `EnemyCombatPlayModeTests` **3/3** · PlayMode **11/11** · EditMode **191/191** (มิ้ว Test Runner 2026-05-19) — tests only, no runtime edits |
+| **Stage C (pr-1) — City Defense siege PlayMode OFFICIAL CLOSE** | ✅ | `RaidBossSiegePlayModeTests` **4/4** · PlayMode **15/15** · EditMode **191/191** (มิ้ว Test Runner 2026-05-19) — tests only, no runtime edits |
+| **Stage C (pr-1) — Seasonal PlayMode + economy OFFICIAL CLOSE** | ✅ | PlayMode **29/29** seasonal · EditMode **7/7** economy · full **44/44** · **198/198** (มิ้ว Test Runner 2026-05-19) |
+| **Stage C (pr-1) — HUD tests OFFICIAL CLOSE** | ✅ | `PlayerHpHUDTests` **4/4** · `StaminaHUDTests` **4/4** · `GameHUDTests` **3/3** · `RaidAlertUITests` **6/6** · EditMode **215/215** · PlayMode **44/44** (มิ้ว Test Runner 2026-05-19) |
+| **Day/Night ①** `GameClock` + HUD | ✅ | `DayNightTests` **5/5** · EditMode **220/220** · PlayMode **44/44** · มิ้ว Play: เวลาเดิน + ช่วงวันบน HUD **ผ่าน** (2026-05-19) |
+| **Day/Night ②** โคม + Night Market | ✅ | มิ้ว Play: โคม 20:30 · ตลาด 21:30 (2026-05-20) |
+| **Day/Night ③** แสง + Dungeon มืด + HUD | ✅ | มิ้ว Play: พื้นหลังไล่สี · Dungeon มืด · HUD ใน Dungeon (2026-05-20) |
+| **Day/Night ④** Farm × night | ✅ | `FarmDayNightGrowthMultiplierTests` **3/3** · night growth **0.6×** (2026-05-20) |
+| **Day/Night ⑧** Forest spawn × night | ✅ | `ForestDayNightSpawnMultiplierTests` **2/2** · manual spawn ป่า **×1.3** กลางคืน — มิ้ว **2026-05-20** |
+| **Day/Night ⑨** Dungeon + Night events | ✅ | `DungeonDayNightCombatMultiplierTests` **2/2** · dungeon กลางคืน · Blood Moon · night event 20:00 — มิ้ว **2026-05-20** |
+| **Day/Night ①–⑨** official close | ✅ | ครบ manual + EditMode **259/259** · PlayMode **44/44** — `Integration_Checkpoints.md` Day/Night block |
+| **§G-fix** House door E (interior warp) | ✅ | `HouseInterior*` tests · manual G-fix.1–4 + Forest/Dungeon/Sleep/Save smoke — มิ้ว **2026-05-20** (`Integration_Checkpoints.md` §G-fix) |
+| **§10 Final production (runtime)** | ✅ | Stage B official close — มิ้ว 2026-05-19 (`Integration_Checkpoints.md`) |
 
 **Manual ที่ผ่านแล้ว (scope ฤดู/ฟาร์ม — ไม่ใช่ ship gate ทั้งเกม):** Save & Quit คงฤดู/อากาศ/วัน · sleep ไม่ข้ามฤดูก่อนครบรอบ · ForestZone spawn/collect วัน 41/81 · เห็ดเก็บแล้วไม่กลับ ที่เหลือคงหลัง reload · นอนแล้ว clear ฤดูที่ไม่ตรง (Rainy↔Winter)
 
@@ -33,6 +56,14 @@ Use this checklist before tagging a production build.
 - [x] นอน (sleep save) — ไม่ duplicate spawn วันเดียวกัน (`Spawn skipped` ใน console เมื่อเหมาะสม)
 - [x] ตายใน dungeon → death panel → Return Home — winter state ไม่เพี้ยน
 
+**Stage A manual smoke (`pr-1` — ผ่าน 2026-05-19, มิ้ว):**
+
+- [x] Boot / Main ↔ City ↔ Shop / House / Farm / Forest / Death — ตาม operator checklist (ไม่มี HUD/player/manager ซ้อน · Console ไม่แดง)
+- [x] **§G-fix (2026-05-20):** Main ประตูบ้าน **E** → interior + เตียง Sleep · EXIT/re-enter · Forest→Main ประตู · เห็ดฤดูฝน/หนาว · Dungeon · Save&Quit เวลา
+- [x] โซนวางอาคาร: แปลงผัก **Main** เท่านั้น · อาคารพาณิชย์ **CityIndoor** เท่านั้น
+- [x] Save & Quit ×3: ทองคง · ฮีโร่อยู่ตำแหน่งเดิม (`PlayerPositionSaveBridge` + `PlayerPositionMainLateApplyBridge` บน Main)
+- [x] PlayMode regression: `DeathPenaltyPlayModeTests` **4/4** (หลัง `PlayModeTestRuntimeGuard`)
+
 **Farm plot persistence manual smoke (`c5129ef` + `747c9a2` — ผ่าน 2026-05-18):**
 
 - [x] ซื้อเมล็ด → ปลูก FP001 → รดน้ำ → เติมบัวที่ well
@@ -43,58 +74,58 @@ Use this checklist before tagging a production build.
 
 ## 1) Core Architecture
 
-- [ ] `GameBootstrapper` initializes every critical singleton without null errors.
-- [ ] `Tools/FantasyMerchant/Validate/Validate Main Bootstrap References` passes.
-- [ ] No duplicate runtime classes in `Assets/Scripts`.
-- [ ] Runtime data source is only `Assets/Resources/Data`.
+- [x] `GameBootstrapper` initializes every critical singleton without null errors. — **Stage A 2026-05-19:** `BootstrapRuntimeSafetyTests`, `BootstrapStructureTests` (47-gate filter)
+- [x] `Tools/FantasyMerchant/Validate/Validate Main Bootstrap References` passes. — **AUTO 2026-05-22** CLI `BootstrapReferenceValidator` · `Logs/track-c-bootstrap-validate.log` (exit 0)
+- [ ] No duplicate runtime classes in `Assets/Scripts`. — DDOL singleton guards + `MultiSceneZoneIntegrationTests` (InteractionManager) — **long-session runtime smoke ยังต้อง operator**
+- [x] Runtime data source is only `Assets/Resources/Data`. — **Stage A 2026-05-19:** `CsvDataLibrary` → `Resources.LoadAll("Data")`; gameplay tables ใช้ `Data/` path
 
 ## 2) Core Economy Loop
 
-- [ ] `InventorySystem` add/remove/get count works in runtime and tests.
-- [ ] `LedgerSystem` records income/expense correctly.
-- [ ] `MarketSystem` applies volatility pricing (`PriceVolatilitySystem`).
-- [ ] `ItemSinkSystem` consumes items and records sink value.
-- [ ] `PassiveIncomeSystem` tier scaling works.
+- [x] `InventorySystem` add/remove/get count works in runtime and tests. — **Stage A:** `SaveSystemTests.SavesAndRestores_InventoryItems`; §H manual buy/sell continuity (2026-05-18)
+- [x] `LedgerSystem` records income/expense correctly. — **Stage A:** `BootstrapStructureTests.LedgerSystem_TracksIncomeAndExpense`; `NpcShopSellActionsTests`
+- [x] `MarketSystem` applies volatility pricing (`PriceVolatilitySystem`). — **Stage A:** `MarketSystemTests`, `PriceVolatilitySystemTests`
+- [x] `ItemSinkSystem` consumes items and records sink value. — **Stage A:** `ItemSinkSystemTests`
+- [x] `PassiveIncomeSystem` tier scaling works. — **Stage A:** `CityBuildingSystemTests.Unlock_AmusementPark_ImprovesPassiveIncomeMultiplier`
 
 ## 3) City + Penalty Systems
 
-- [ ] `CityBuildingSystem.Unlock()` consumes required heart item.
-- [ ] `CityBuildingSystem.TryRepairBuilding()` spends gold through ledger.
-- [ ] Boss raid city reach event routes through `CityDefenseSystem`.
+- [x] `CityBuildingSystem.Unlock()` consumes required heart item. — **Stage A:** `CityBuildingSystemTests.Unlock_ConsumesRequiredHeartFromInventory`
+- [x] `CityBuildingSystem.TryRepairBuilding()` spends gold through ledger. — **Stage A:** `CityBuildingSystemTests.TryRepairDamagedBuilding_ConsumesConfiguredCosts_AndClearsDamage`
+- [x] Boss raid city reach event routes through `CityDefenseSystem`. — **Stage C City Defense OFFICIAL CLOSE:** `RaidBossSiegePlayModeTests` **4/4** on `pr-1` (มิ้ว Test Runner 2026-05-19)
 
 ## 4) Time + Events
 
-- [ ] `TimeSystem` hour progression and event callback works.
-- [ ] `DailyCycleSystem` day advancement event triggers listeners.
-- [ ] `BossRaidManager` triggers only from `BossEventTable.csv`.
+- [ ] `TimeSystem` hour progression and event callback works. — อาศัย `BossRaidManagerTests` บางส่วน; ไม่มี `TimeSystemTests` ชื่อตรง
+- [x] `DailyCycleSystem` day advancement event triggers listeners. — **Stage A:** `EnvironmentSystemsTests.DailyCycle_AdvanceDay_UpdatesEnvironmentMultipliers`; `FarmLifecycleTests`
+- [x] `BossRaidManager` triggers only from `BossEventTable.csv`. — **Stage A:** `BossRaidManagerTests.Initialize_LoadsWavesFromCsv`, `HourMatchingCsv_TransitionsToWarning`
 
 ## 5) Combat + Dungeon
 
-- [ ] `PlayerCombat` damages `IHittable` targets.
-- [ ] `MonsterSpawner` tracks active enemies and defeat events.
-- [ ] `DungeonSystem` grants clear reward and returns to `Main`.
-- [ ] `BossRaidManager` warning/active/clear flow runs without null references.
-- [ ] Soft-intro raid mode can complete warning phase without immediate attack (when enabled).
-- [ ] `BossHeartManager` roll+grant flow works with pity stacks.
-- [ ] First Boss Heart onboarding flow guarantees first drop and shows celebration status.
+- [x] `PlayerCombat` damages `IHittable` targets. — **Stage C Combat OFFICIAL CLOSE:** `CombatPlayModeTests` **4/4** on `pr-1` (มิ้ว Test Runner 2026-05-19)
+- [ ] `MonsterSpawner` tracks active enemies and defeat events. — wip PlayMode; ต้อง manual dungeon loop
+- [ ] `DungeonSystem` grants clear reward and returns to `Main`. — `DungeonSystemTests` ครอบ drops เท่านั้น; §J manual exit ผ่าน (2026-05-19) แต่ gate นี้ยังไม่ติ๊ก automated
+- [x] `BossRaidManager` warning/active/clear flow runs without null references. — **Stage A:** `BossRaidManagerTests` (warning transitions)
+- [x] Soft-intro raid mode can complete warning phase without immediate attack (when enabled). — **Stage A:** `BossRaidManagerTests.SoftIntroWarning_StartsWarningState`
+- [x] `BossHeartManager` roll+grant flow works with pity stacks. — **Stage A:** `BossHeartSystemTests` (grant + table load)
+- [x] First Boss Heart onboarding flow guarantees first drop and shows celebration status. — **Stage A:** `BossHeartSystemTests.BossHeartManager_GuaranteesFirstDrop_EvenAtZeroRate`
 
 ## 6) Farm + Resource + Crafting
 
-- [ ] `FarmSystem` plant/water/harvest respects stamina costs from CSV.
-- [ ] `FarmTile` state transitions (`Planted/Watered/Ready`) are correct.
-- [ ] Harvest result enters `InventorySystem`.
+- [x] `FarmSystem` plant/water/harvest respects stamina costs from CSV. — **Stage A:** `FarmLifecycleTests`, `StaminaCostTableTests`; §D manual (2026-05-18)
+- [x] `FarmTile` state transitions (`Planted/Watered/Ready`) are correct. — **Stage A:** `FarmLifecycleTests.WateredTile_GrowsOnDayAdvance_AndBecomesReady`
+- [x] Harvest result enters `InventorySystem`. — **Stage A:** `FarmLifecycleTests` (yield assertions)
 
 ## 7) UI Signature Features
 
-- [ ] `UIManager` panel controls (`Show/Hide/Toggle`) are functional.
-- [ ] `GameHUD` updates gold/time/stamina live.
-- [ ] `RaidAlertUI` warning and victory states show as expected.
+- [x] `UIManager` panel controls (`Show/Hide/Toggle`) are functional. — **Stage A:** `MainSceneWiringTests.MainScene_UIManagerGlobalStatusText_IsAssigned`; §H manual panel open/close
+- [ ] `GameHUD` updates gold/time/stamina live. — legacy `GameHUD` ปิด; HUD จริง = `PlayerHpHUD`/`StaminaHUD`/`RuntimeEconomyHudStrip` (Editor) — ต้อง manual
+- [x] `RaidAlertUI` warning and victory states show as expected. — **Stage C HUD OFFICIAL CLOSE:** `RaidAlertUITests` **6/6** on `pr-1` (มิ้ว Test Runner 2026-05-19); §J manual banners 5s (2026-05-19)
 
 ## 8) Save / Load Integrity
 
-- [ ] `SaveSystem` initialize/save/load calls do not throw exceptions.
-- [ ] Tampered save payload signature is rejected safely (no corrupted state applied).
-- [ ] Scene transition (`Main` <-> `Dungeon`) does not break bootstrap wiring.
+- [x] `SaveSystem` initialize/save/load calls do not throw exceptions. — **Stage A:** `SaveSystemTests` (round-trip suites); ไม่แก้ `SaveSystem.cs` (frozen)
+- [x] Tampered save payload signature is rejected safely (no corrupted state applied). — **Stage A:** `SaveSystemTests.LoadGame_IgnoresTamperedPayloadSignature`
+- [x] Scene transition (`Main` <-> `Dungeon`) does not break bootstrap wiring. — **Stage A:** `MultiSceneZoneIntegrationTests` (bootstrap persistence, return chain); §E manual transitions (2026-05-18)
 
 ## 9) Automated Test Gate (EditMode)
 
@@ -123,7 +154,7 @@ Use this checklist before tagging a production build.
 - [x] `DeathPenaltyPlayModeTests` (4) — HP=0 panel/freeze, confirm penalty+heal+warp, no duplicate flow, penalty calc.
 - [x] Season / mushroom PlayMode suites (29 legacy + 11 combat/death = **40** total) — `TestResults-PlayMode-Full.xml`.
 
-**หลักฐานล่าสุด:** EditMode 2026-05-18 — **305 passed / 0 failed / 2 skipped (307 total)** · PlayMode — **40/40**. Re-run ก่อน merge/release.
+**หลักฐานล่าสุด:** EditMode **514/514** · PlayMode **44/44** (2026-05-22 · `Logs/release-editmode-all.xml` · `Logs/release-playmode-all.xml`). Re-run ก่อน tag production.
 
 **หมายเหตุ (ยังไม่ติ๊ก §3 / §5 manual):** Hero `assignedToCityDefense` = UI/Data only — ไม่ใช่ combat defense; §3 “city reach through CityDefenseSystem” และ §5 “warning/active/clear in Play” ยังต้อง manual smoke ก่อน production tag.
 
@@ -135,16 +166,22 @@ Do **not** pass `-quit` together with `-runTests` on Unity 6: the editor can exi
 
 ## 10) Final Production Gate
 
-- [ ] Unity Console has no blocking errors at startup and after one in-game day.
-- [ ] `Main` -> `Dungeon` -> `Main` loop passes.
-- [ ] Farm, raid, dungeon, economy, and UI loops run without runtime exceptions.
-- [ ] GitHub `main` includes latest code and checklist updates.
+**Stage B official close (2026-05-19, มิ้ว):** runtime gates ด้านล่างติ๊กแล้ว — หลักฐาน `Integration_Checkpoints.md` Stage B (B-MAN-1…6) + EditMode **186/186** + PlayMode **4/4** (ณ เวลาปิด Stage B). **Stage C OFFICIAL CLOSE (มิ้ว):** Kappa feature round — EditMode **191/191** · `KappaSpawnSceneGateTests` **5/5**. **Stage C Combat OFFICIAL CLOSE (มิ้ว):** PlayMode **11/11** · EditMode **191/191** — ดู `Integration_Checkpoints.md` Stage C Combat block. **Stage C City Defense siege OFFICIAL CLOSE (มิ้ว):** `RaidBossSiegePlayModeTests` **4/4** · PlayMode **15/15** · EditMode **191/191** — ดู Stage C City Defense block. **Stage C Seasonal PlayMode + economy OFFICIAL CLOSE (มิ้ว):** PlayMode **44/44** · EditMode **198/198** — ดู `Integration_Checkpoints.md` Stage C Seasonal block. **Stage C HUD OFFICIAL CLOSE (มิ้ว):** EditMode **215/215** · PlayMode **44/44** — ดู Stage C HUD block. **Day/Night (มิ้ว):** `DayNightTests` **5/5** · EditMode **220/220** — ดู `Integration_Checkpoints.md` Day/Night block.
+
+- [x] Unity Console has no blocking errors at startup and after one in-game day. — **Stage B:** B-MAN-6 (มิ้ว 2026-05-19)
+- [x] `Main` -> `Dungeon` -> `Main` loop passes. — **Stage B:** B-MAN-2 (มิ้ว 2026-05-19)
+- [x] Farm, raid, dungeon, economy, and UI loops run without runtime exceptions. — **Stage B:** B-MAN-4 / B-MAN-6 (มิ้ว 2026-05-19)
+- [ ] GitHub `main` includes latest code and checklist updates. — operator / release process (นอก scope Stage B)
 
 ## 11) Steam-Ready Platform Gate (without Steam SDK)
 
-- [ ] `ProjectSettings.asset` uses production metadata (company + identifier not template).
-- [ ] Unity menu `FantasyMerchant/Build/Validate Build Gate` passes.
-- [ ] Windows build generated by `FantasyMerchant/Build/Windows (Steam Ready)`.
-- [ ] macOS build generated by `FantasyMerchant/Build/macOS (Steam Ready)`.
-- [ ] Runtime HUD flow works: Main Menu -> Gameplay -> Summary/FailState.
-- [ ] Save fallback path tested by loading from latest backup when main save is missing.
+- [x] `ProjectSettings.asset` uses production metadata (company + identifier not template). — **AUTO 2026-05-20:** `MilkyzStudio` · `com.milkyzstudio.fantasymerchant`
+- [x] Unity menu `FantasyMerchant/Build/Validate Build Gate` passes. — **AUTO 2026-05-20:** batchmode `SteamReadyBuildPipeline.ValidateBuildGate` · `unity-pathb-validate-gate.log`
+- [x] Windows build generated by `FantasyMerchant/Build/Windows (Steam Ready)`. — **PASSED มิ้ว 2026-05-20** — log `Build succeeded: StandaloneWindows64` → โฟลเดอร์ `Builds/Windows/` (ชื่อ `.exe` ตาม `PlayerSettings.productName` / pipeline)
+- [x] macOS build generated by `FantasyMerchant/Build/macOS (Steam Ready)`. — **PASSED มิ้ว 2026-05-20** — log `Build succeeded: StandaloneOSX` → `Builds/macOS/*.app`
+- [x] Runtime HUD flow works: Main Menu -> Gameplay -> Summary/FailState. — **PASSED มิ้ว 2026-05-20** — บน **player build**: นอน → Daily Summary · dungeon → return (prototype ไม่มี Main Menu แยก)
+- [x] Save fallback path tested by loading from latest backup when main save is missing. — **N/A (ยืนยัน 2026-05-20)** — `SaveSystem` ไม่มีชุด backup แยกเมื่อ save หลักหาย · **Sleep / Save&Quit = save หลักปกติ** (ไม่ใช่ข้อทดสอบข้อนี้)
+
+**Path B §11 — OFFICIAL CLOSE (มิ้ว 2026-05-20):** M1–M3 ครบ · M4 N/A · EditMode **259/259** · PlayMode **44/44** · Validate Build Gate ผ่าน
+
+**Build compile fix (agent 2026-05-20):** `FantasyMerchant.Tools.Editor.asmdef` แยก `Assets/Scripts/Tools/Editor/*` ออกจาก runtime assembly (กัน `UnityEditor` ถูกดึงเข้า standalone) · `SteamReadyBuildPipeline` ตรวจ `BuildPipeline.IsBuildTargetSupported` ก่อน build (ข้อความชี้ Unity Hub modules)

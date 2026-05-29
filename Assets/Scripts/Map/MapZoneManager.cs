@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FantasyMerchant.UI;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace FantasyMerchant.Map
 {
@@ -56,7 +57,8 @@ namespace FantasyMerchant.Map
             zoneStack.Add(zone);
             CurrentZone = zone;
             OnPlayerEnterZone?.Invoke(zone);
-            if (zone == ZoneType.DungeonEntrance)
+            if (zone == ZoneType.DungeonEntrance
+                && DungeonGateSceneRules.IsDungeonEntryAllowedInScene(SceneManager.GetActiveScene().name))
             {
                 UIManager.Instance?.ShowPrompt("Press E to enter Dungeon");
             }

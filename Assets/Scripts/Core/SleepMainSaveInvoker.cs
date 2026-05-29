@@ -19,7 +19,17 @@ namespace FantasyMerchant.Core
             }
 
             SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneBeforeMainSaveGame);
-            save.SaveGame();
+            SaveLedgerWireBridge.EnsureSaveSystemWired(save);
+            GameSaveHeroEquipmentWireBridge.CaptureBeforeMainSave();
+            PlayerPositionSaveBridge.CaptureAndSave();
+            GameClockSaveBridge.CaptureAndSave();
+            FantasyMerchant.Utilities.UtilityPlacedBuildingSaveBridge.CaptureAndSave();
+            FantasyMerchant.Utilities.UtilityPlacedBuildingSleepRestoreBridge.TryReapplyActiveCityIndoorAfterSleep();
+            if (!SaveSystemErrorNotifyBridge.TrySaveGame(save))
+            {
+                return false;
+            }
+
             SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneAfterMainSaveGame);
             SleepSaveOrderingGuard.NotifyMainSaveCompleted();
             return true;

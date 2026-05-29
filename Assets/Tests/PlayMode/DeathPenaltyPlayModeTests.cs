@@ -1,3 +1,4 @@
+using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
@@ -19,6 +20,7 @@ namespace FantasyMerchant.Tests.PlayMode
         public void SetUp()
         {
             DeathPenaltyHandler.BlockSceneLoadForTests = true;
+            PlayerPositionRestoreBridge.SuppressRestoreForTests = true;
             DeathPenaltyHandler.ResetFlowForTests();
             ResetPlayerStatsInstance();
             ResetLedgerInstance();
@@ -29,6 +31,7 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             DeathPenaltyHandler.ResetFlowForTests();
             DeathPenaltyHandler.BlockSceneLoadForTests = false;
+            PlayerPositionRestoreBridge.SuppressRestoreForTests = false;
             for (int i = _created.Count - 1; i >= 0; i--)
             {
                 if (_created[i] != null)

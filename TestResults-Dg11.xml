@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Failed(Child)" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.0327573">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="379" result="Failed" site="Child" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.032757" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1489" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="379" result="Failed" site="Child" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.028407" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="31047" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1490" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="379" result="Failed" site="Child" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.026673" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1491" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="379" result="Failed" site="Child" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.025134" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1492" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="379" result="Failed" site="Child" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.023641" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1122" name="DungeonFloorLayoutWalkableRulesTests" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.012571" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1123" name="Floor5_ClearestStand_IsNotCornerWarpCell" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests.Floor5_ClearestStand_IsNotCornerWarpCell" methodname="Floor5_ClearestStand_IsNotCornerWarpCell" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests" runstate="Runnable" seed="269623135" result="Passed" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.007201" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1124" name="Floor5_OpenFloorTile_IsWalkable" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests.Floor5_OpenFloorTile_IsWalkable" methodname="Floor5_OpenFloorTile_IsWalkable" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests" runstate="Runnable" seed="270776533" result="Passed" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.000078" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1125" name="Floor5_WallTile_IsNotWalkable" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests.Floor5_WallTile_IsNotWalkable" methodname="Floor5_WallTile_IsNotWalkable" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests" runstate="Runnable" seed="1040483321" result="Passed" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.000086" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1126" name="DungeonFloorLayoutWarpPlayerPlacementRulesTests" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWarpPlayerPlacementRulesTests" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWarpPlayerPlacementRulesTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.006063" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1127" name="AfterAscending_StandNearLayoutEscapeExit_NotCornerSlot" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWarpPlayerPlacementRulesTests.AfterAscending_StandNearLayoutEscapeExit_NotCornerSlot" methodname="AfterAscending_StandNearLayoutEscapeExit_NotCornerSlot" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWarpPlayerPlacementRulesTests" runstate="Runnable" seed="2036666879" result="Failed" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.004682" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Floor 5 stand far from ^ warp
+  Expected: less than 4.5f
+  But was:  4.67334127f
+]]></message>
+                  <stack-trace><![CDATA[at FantasyMerchant.Tests.Editor.DungeonFloorLayoutWarpPlayerPlacementRulesTests.AfterAscending_StandNearLayoutEscapeExit_NotCornerSlot () [0x0001a] in /Users/lelux/New-FantasyMerchant_Master/Assets/Tests/Editor/DungeonFloorLayoutWarpPlayerPlacementRulesTests.cs:20
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1128" name="AfterDescending_StandNearLayoutStairDown" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWarpPlayerPlacementRulesTests.AfterDescending_StandNearLayoutStairDown" methodname="AfterDescending_StandNearLayoutStairDown" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWarpPlayerPlacementRulesTests" runstate="Runnable" seed="1326977601" result="Passed" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.000250" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1129" name="AscendStand_DiffersPerFloor" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWarpPlayerPlacementRulesTests.AscendStand_DiffersPerFloor" methodname="AscendStand_DiffersPerFloor" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWarpPlayerPlacementRulesTests" runstate="Runnable" seed="1821553002" result="Passed" start-time="2026-05-21 10:23:29Z" end-time="2026-05-21 10:23:29Z" duration="0.000591" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

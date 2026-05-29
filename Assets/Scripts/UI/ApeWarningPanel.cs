@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Collections;
+using FantasyMerchant.City;
 using FantasyMerchant.Combat.BossRaid;
+using FantasyMerchant.Map;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using TMPro;
@@ -56,14 +58,26 @@ namespace FantasyMerchant.UI
             ResolveSystemsIfNeeded();
             onRepayComplete = repayComplete;
             onAcknowledgeComplete = acknowledgeComplete;
-            if (delinquencySystem == null || !delinquencySystem.HasActiveLoan || delinquencySystem.OverdueDays < 3)
+            bool hasActiveLoan = cityFinanceSystem != null && cityFinanceSystem.HasActiveLoan;
+            int overdueDays = cityFinanceSystem != null
+                ? LoanDelinquencyActionRules.GetDisplayOverdueDays(cityFinanceSystem)
+                : 0;
+            if (!hasActiveLoan && delinquencySystem != null)
+            {
+                hasActiveLoan = delinquencySystem.HasActiveLoan;
+                overdueDays = delinquencySystem.OverdueDays;
+            }
+
+            if (!hasActiveLoan || overdueDays < 3)
             {
                 gameObject.SetActive(false);
                 return false;
             }
 
-            int overdueDays = delinquencySystem.OverdueDays;
+            delinquencySystem?.SyncFromFinance(hasActiveLoan, overdueDays);
             int debtAmount = cityFinanceSystem != null ? cityFinanceSystem.OutstandingLoanDebt : 0;
+            EnsureOverlayCanvasParent();
+            DelinquencyLoanAlertPanel.ShowLoanDelinquencyAlert(overdueDays, debtAmount);
             string message = ResolveMessage(overdueDays);
             if (warningText != null)
             {
@@ -85,7 +99,7 @@ namespace FantasyMerchant.UI
             if (delinquencySystem == null)
                 delinquencySystem = UnityEngine.Object.FindFirstObjectByType<DelinquencySystem>();
             if (cityFinanceSystem == null)
-                cityFinanceSystem = UnityEngine.Object.FindFirstObjectByType<CityFinanceSystem>();
+                cityFinanceSystem = LoanSharkFinanceResolveBridge.ResolveFinance();
             if (cityDefenseSystem == null)
                 cityDefenseSystem = UnityEngine.Object.FindFirstObjectByType<CityDefenseSystem>();
         }
@@ -116,6 +130,8 @@ namespace FantasyMerchant.UI
             }
 
             delinquencySystem.RecordPayment();
+            LoanManualPaymentDayBridge.NotifyManualDebtPayment();
+            LoanRepayBorrowCooldownBridge.NotifyFullDebtRepaid();
             CloseAndInvokeRepay();
         }
 
@@ -332,11 +348,11 @@ namespace FantasyMerchant.UI
             }
 
             if (target != null &&
+                IsCommercialPadSabotageVisual(targetBuilding) &&
                 delinquencySystem != null &&
                 delinquencySystem.HasActiveLoan &&
                 !delinquencySystem.SabotageBlocked)
             {
-                cityDefenseSystem?.DamageBuilding(targetBuilding);
                 yield return StartCoroutine(FlashTargetBuilding(targetBuilding));
             }
 
@@ -372,75 +388,64 @@ namespace FantasyMerchant.UI
 
         private GameObject ResolveSabotageTarget()
         {
-            if (sabotageTargetBuilding != null && IsEligibleSabotageTarget(sabotageTargetBuilding))
+            CityBuildingSystem cityBuilding = UnityEngine.Object.FindFirstObjectByType<CityBuildingSystem>();
+            GameObject commercialPadTarget = CommercialPadApeSabotageBridge.ResolveVisualTargetGameObject(cityBuilding);
+            if (commercialPadTarget != null)
+            {
+                return commercialPadTarget;
+            }
+
+            if (sabotageTargetBuilding != null && IsCommercialPadSabotageVisual(sabotageTargetBuilding))
             {
                 return sabotageTargetBuilding;
             }
 
-            if (!useRandomTargetIfUnassigned)
-            {
-                return null;
-            }
-
-            List<GameObject> eligibleTargets = new List<GameObject>();
-            for (int i = 0; i < sabotageCandidateBuildings.Count; i++)
-            {
-                GameObject candidate = sabotageCandidateBuildings[i];
-                if (candidate != null && IsEligibleSabotageTarget(candidate))
-                {
-                    eligibleTargets.Add(candidate);
-                }
-            }
-
-            if (eligibleTargets.Count == 0)
-            {
-                AutoPopulateCandidateTargets(eligibleTargets);
-            }
-
-            if (eligibleTargets.Count == 0)
-            {
-                return null;
-            }
-
-            int index = UnityEngine.Random.Range(0, eligibleTargets.Count);
-            return eligibleTargets[index];
+            return null;
         }
 
-        private static bool IsEligibleSabotageTarget(GameObject target)
+        private static bool IsCommercialPadSabotageVisual(GameObject target)
         {
             if (target == null)
             {
                 return false;
             }
 
-            string lowerName = target.name.ToLowerInvariant();
-            if (lowerName.Contains("house") || lowerName.Contains("home") || lowerName.Contains("farm") || lowerName.Contains("plot") || lowerName.Contains("vegetable"))
+            CityBuilding cityBuilding = target.GetComponent<CityBuilding>();
+            if (cityBuilding == null)
             {
                 return false;
             }
 
-            bool isBuilding = lowerName.Contains("building");
-            bool isAmusement = lowerName.Contains("amusement") || lowerName.Contains("park");
-            return isBuilding || isAmusement;
+            return CommercialPadApeSabotageRules.IsCommercialPadBuildingId(cityBuilding.BuildingId)
+                && CommercialPadApeSabotageRules.IsOnCommercialBuildingPad(target.transform.position);
         }
 
-        private void AutoPopulateCandidateTargets(List<GameObject> output)
+        private void EnsureOverlayCanvasParent()
         {
-            Transform[] transforms = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
-            for (int i = 0; i < transforms.Length; i++)
+            Canvas overlay = FindOverlayCanvas();
+            if (overlay == null)
             {
-                Transform t = transforms[i];
-                if (t == null || t.parent != null)
-                {
-                    continue;
-                }
+                return;
+            }
 
-                GameObject go = t.gameObject;
-                if (IsEligibleSabotageTarget(go))
+            if (transform.parent != overlay.transform)
+            {
+                transform.SetParent(overlay.transform, false);
+            }
+        }
+
+        private static Canvas FindOverlayCanvas()
+        {
+            Canvas[] canvases = UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+            for (int i = 0; i < canvases.Length; i++)
+            {
+                if (canvases[i].renderMode != RenderMode.WorldSpace)
                 {
-                    output.Add(go);
+                    return canvases[i];
                 }
             }
+
+            return null;
         }
 
         private static Sprite CreatePlaceholderSprite()

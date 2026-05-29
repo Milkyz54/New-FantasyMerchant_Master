@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="9" result="Passed" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.045061">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="727" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.045061" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1957" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="727" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.039863" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="24063" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1958" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="727" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.037430" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1959" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="727" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.035480" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1960" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="727" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.033524" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1024" name="BuildingCityBuffDetailRulesTests" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.022442" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1025" name="AppendDetailLines_Am007_IncludesTourismPerCopy" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests.AppendDetailLines_Am007_IncludesTourismPerCopy" methodname="AppendDetailLines_Am007_IncludesTourismPerCopy" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests" runstate="Runnable" seed="450092028" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.014469" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1026" name="AppendDetailLines_Am010_IncludesSpeedAndCooldown" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests.AppendDetailLines_Am010_IncludesSpeedAndCooldown" methodname="AppendDetailLines_Am010_IncludesSpeedAndCooldown" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests" runstate="Runnable" seed="2115865477" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.000194" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1027" name="AppendDetailLines_Ec001_NoLines" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests.AppendDetailLines_Ec001_NoLines" methodname="AppendDetailLines_Ec001_NoLines" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests" runstate="Runnable" seed="1519858348" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.001627" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1028" name="BuildingCityBuffP2AggregateRulesTests" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.003515" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1030" name="Compute_Am007TwoCopies_CapsTourismAt30" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests.Compute_Am007TwoCopies_CapsTourismAt30" methodname="Compute_Am007TwoCopies_CapsTourismAt30" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests" runstate="Runnable" seed="1453881598" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.000489" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1032" name="Compute_Am008TwoCopies_CapsDefAt20" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests.Compute_Am008TwoCopies_CapsDefAt20" methodname="Compute_Am008TwoCopies_CapsDefAt20" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests" runstate="Runnable" seed="904331373" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.000088" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1031" name="Compute_Am010TwoCopies_CapsSpeedAndCooldown" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests.Compute_Am010TwoCopies_CapsSpeedAndCooldown" methodname="Compute_Am010TwoCopies_CapsSpeedAndCooldown" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests" runstate="Runnable" seed="1714618058" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.000088" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1033" name="CooldownBridge_ReducesSwapSeconds" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests.CooldownBridge_ReducesSwapSeconds" methodname="CooldownBridge_ReducesSwapSeconds" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests" runstate="Runnable" seed="2135391859" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.000127" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1029" name="LoadedJson_HasAm007ThroughAm010Rows" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests.LoadedJson_HasAm007ThroughAm010Rows" methodname="LoadedJson_HasAm007ThroughAm010Rows" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests" runstate="Runnable" seed="383157835" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.001607" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1034" name="TourismBridge_ScalesVisitors" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests.TourismBridge_ScalesVisitors" methodname="TourismBridge_ScalesVisitors" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffP2AggregateRulesTests" runstate="Runnable" seed="240242089" result="Passed" start-time="2026-05-24 09:08:54Z" end-time="2026-05-24 09:08:54Z" duration="0.000342" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -3,6 +3,7 @@
   "rootNamespace": "",
   "references": [
     "FantasyMerchant.Runtime",
+    "FantasyMerchant.Tools.Editor",
     "Unity.TextMeshPro"
   ],
   "includePlatforms": [

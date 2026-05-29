@@ -18,6 +18,9 @@ EditorBuildSettings:
     path: Assets/Scenes/ForestZone.unity
     guid: f1e2d3c4b5a6978012345678abcdef04
   - enabled: 1
+    path: Assets/Scenes/LakeZone.unity
+    guid: 2584f39272bd8fd0449e4cf1b2038aeb
+  - enabled: 1
     path: Assets/Scenes/CityIndoor.unity
     guid: f1e2d3c4b5a6978012345678abcdef05
   - enabled: 1
@@ -62,6 +65,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ShopInterior_Construction.unity
     guid: 28e13c457b52448bac0bc9686bce6b16
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_ApeLoan.unity
+    guid: b1c2d3e4f5a6478990abcdef12345678
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

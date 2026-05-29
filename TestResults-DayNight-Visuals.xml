@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="9" result="Passed" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.0257003">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="224" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.025700" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1278" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="224" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.022037" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="35890" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1279" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="224" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.021176" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1280" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="224" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.020400" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1281" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="224" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.019601" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1045" name="DayNightTests" fullname="FantasyMerchant.Tests.Editor.DayNightTests" classname="FantasyMerchant.Tests.Editor.DayNightTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.016738" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1049" name="TestAssignRoots_TogglesLampsAndMarket" fullname="FantasyMerchant.Tests.Editor.DayNightTests.TestAssignRoots_TogglesLampsAndMarket" methodname="TestAssignRoots_TogglesLampsAndMarket" classname="FantasyMerchant.Tests.Editor.DayNightTests" runstate="Runnable" seed="1321096400" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.005019" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1054" name="TestBloodMoonEffect" fullname="FantasyMerchant.Tests.Editor.DayNightTests.TestBloodMoonEffect" methodname="TestBloodMoonEffect" classname="FantasyMerchant.Tests.Editor.DayNightTests" runstate="Runnable" seed="648827850" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.001730" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1052" name="TestCityZone_LightDimmerAtNightThanNoon" fullname="FantasyMerchant.Tests.Editor.DayNightTests.TestCityZone_LightDimmerAtNightThanNoon" methodname="TestCityZone_LightDimmerAtNightThanNoon" classname="FantasyMerchant.Tests.Editor.DayNightTests" runstate="Runnable" seed="452640763" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.002373" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1046" name="TestClockAdvancesCorrectly" fullname="FantasyMerchant.Tests.Editor.DayNightTests.TestClockAdvancesCorrectly" methodname="TestClockAdvancesCorrectly" classname="FantasyMerchant.Tests.Editor.DayNightTests" runstate="Runnable" seed="1438689097" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.000409" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1047" name="TestDayNightTransitionAt20h" fullname="FantasyMerchant.Tests.Editor.DayNightTests.TestDayNightTransitionAt20h" methodname="TestDayNightTransitionAt20h" classname="FantasyMerchant.Tests.Editor.DayNightTests" runstate="Runnable" seed="539817468" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.000378" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1051" name="TestDungeonZone_DisablesDirectionalLightAtNoon" fullname="FantasyMerchant.Tests.Editor.DayNightTests.TestDungeonZone_DisablesDirectionalLightAtNoon" methodname="TestDungeonZone_DisablesDirectionalLightAtNoon" classname="FantasyMerchant.Tests.Editor.DayNightTests" runstate="Runnable" seed="808566671" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.000173" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1048" name="TestMidnightDungeonMultiplier" fullname="FantasyMerchant.Tests.Editor.DayNightTests.TestMidnightDungeonMultiplier" methodname="TestMidnightDungeonMultiplier" classname="FantasyMerchant.Tests.Editor.DayNightTests" runstate="Runnable" seed="1108460340" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.000147" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1050" name="TestNightMarketOpenHours" fullname="FantasyMerchant.Tests.Editor.DayNightTests.TestNightMarketOpenHours" methodname="TestNightMarketOpenHours" classname="FantasyMerchant.Tests.Editor.DayNightTests" runstate="Runnable" seed="1199395796" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.000183" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1053" name="TestResolveZoneId_MapsScenes" fullname="FantasyMerchant.Tests.Editor.DayNightTests.TestResolveZoneId_MapsScenes" methodname="TestResolveZoneId_MapsScenes" classname="FantasyMerchant.Tests.Editor.DayNightTests" runstate="Runnable" seed="225873615" result="Passed" start-time="2026-05-20 00:40:03Z" end-time="2026-05-20 00:40:03Z" duration="0.000067" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

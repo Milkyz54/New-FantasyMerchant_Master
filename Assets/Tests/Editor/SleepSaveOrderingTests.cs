@@ -81,6 +81,7 @@ namespace FantasyMerchant.Tests.Editor
             var dailyGo = new GameObject("Daily");
             var daily = dailyGo.AddComponent<DailyCycleSystem>();
             daily.Initialize();
+            daily.ApplyLoadedTotalDaysElapsed(40);
             WeatherSystem weather = GetWiredWeather(daily);
             weather.RestoreSavedWeather(WeatherType.Foggy);
 
@@ -94,8 +95,8 @@ namespace FantasyMerchant.Tests.Editor
                     sceneName = WildMushroomSpawnRules.ForestSceneName,
                     worldX = 1f,
                     worldY = 2f,
-                    spawnedOnDay = 2,
-                    expiresOnDay = 5
+                    spawnedOnDay = 41,
+                    expiresOnDay = 44
                 }
             });
 

@@ -72,6 +72,8 @@ namespace FantasyMerchant.Farm
         {
             if (string.Equals(scene.name, WildMushroomSpawnRules.ForestSceneName, StringComparison.OrdinalIgnoreCase))
             {
+                int currentDay = dailyCycle != null ? dailyCycle.TotalDaysElapsed + 1 : 1;
+                WildMushroomWorldState.ApplySeasonAndExpiryGate(currentDay);
                 TryCatchUpSpawnIfNeeded();
                 Debug.Log($"[WildMushroom] SyncScene {scene.name} (sceneLoaded, active={WildMushroomWorldState.ActiveEntries.Count})");
                 WildMushroomVisualSync.SyncScene(scene.name);
@@ -155,7 +157,8 @@ namespace FantasyMerchant.Farm
             }
 
             int rollBase = (dayIndex * 1103515245) + 12345;
-            int count = WildMushroomSpawnRules.RollSpawnCount((rollBase >> 8) % 100);
+            int count = ForestDayNightSpawnMultiplier.ScaleSpawnCount(
+                WildMushroomSpawnRules.RollSpawnCount((rollBase >> 8) % 100));
             var batch = new List<WildMushroomSpawnEntry>(count);
             int slot = 0;
             for (int i = 0; i < count; i++)

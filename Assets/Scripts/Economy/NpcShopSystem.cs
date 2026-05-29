@@ -1,4 +1,5 @@
 using FantasyMerchant.City;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.Player;
 using UnityEngine;
 
@@ -60,8 +61,7 @@ namespace FantasyMerchant.Economy
                 return false;
             }
 
-            inventory.AddItem(itemId.Trim(), quantity);
-            return true;
+            return HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero(itemId, quantity);
         }
 
         public bool TryPurchaseBuildingFromNpc(string buildingId, PlayerStats playerStats = null)

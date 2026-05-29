@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "spawnChancePerNightMarket": 0.3,
+  "bossHeartDropChance": 0.3,
+  "bossHeartDropAmount": 1,
+  "activeOnlyDuring": "NightMarket",
+  "spawnPointTag": "NightMarketZone",
+  "randomizeSpawnPoint": true
+}

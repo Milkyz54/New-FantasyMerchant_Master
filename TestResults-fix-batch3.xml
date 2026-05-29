@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="11" result="Failed(Child)" total="11" passed="9" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:13Z" duration="8.7977154">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="231" result="Failed" site="Child" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:13Z" duration="8.797715" total="11" passed="9" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1289" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="231" result="Failed" site="Child" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:13Z" duration="8.793927" total="11" passed="9" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="39041" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1290" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="231" result="Failed" site="Child" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:13Z" duration="8.793155" total="11" passed="9" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1291" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="231" result="Failed" site="Child" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:13Z" duration="8.792466" total="11" passed="9" failed="2" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1292" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="231" result="Failed" site="Child" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:13Z" duration="8.791732" total="11" passed="9" failed="2" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1016" name="BossRaidManagerTests" fullname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" classname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:04Z" duration="0.027926" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1018" name="HourMatchingCsv_TransitionsToWarning" fullname="FantasyMerchant.Tests.Editor.BossRaidManagerTests.HourMatchingCsv_TransitionsToWarning" methodname="HourMatchingCsv_TransitionsToWarning" classname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" runstate="Runnable" seed="1964031490" result="Failed" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:04Z" duration="0.020187" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[Unhandled log message: '[Exception] InvalidOperationException: The following game object is invoking the DontDestroyOnLoad method: raid. Notice that DontDestroyOnLoad can only be used in play mode and, as such, cannot be part of an editor script.'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+                  <stack-trace><![CDATA[UnityEngine.Object.DontDestroyOnLoad (UnityEngine.Object target) (at <9a2f474df7f6484195698f7aa6ae5cb0>:0)
+FantasyMerchant.Combat.BossRaid.BossRaidDontDestroyOnLoadBridge.PinComponentHost[T] () (at Assets/Scripts/Combat/BossRaid/BossRaidDontDestroyOnLoadBridge.cs:65)
+FantasyMerchant.Combat.BossRaid.BossRaidDontDestroyOnLoadBridge.PinRaidSystems () (at Assets/Scripts/Combat/BossRaid/BossRaidDontDestroyOnLoadBridge.cs:39)
+FantasyMerchant.Combat.BossRaid.BossRaidDontDestroyOnLoadBridge.EnsurePinnedForRaid () (at Assets/Scripts/Combat/BossRaid/BossRaidDontDestroyOnLoadBridge.cs:34)
+FantasyMerchant.Combat.BossRaid.BossRaidManager+<RaidCoroutine>d__49.MoveNext () (at Assets/Scripts/Combat/BossRaid/BossRaidManager.cs:311)
+UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+UnityEngine.MonoBehaviour:StartCoroutine(IEnumerator)
+FantasyMerchant.Combat.BossRaid.BossRaidManager:StartRaidCoroutine(RaidWaveConfig) (at Assets/Scripts/Combat/BossRaid/BossRaidManager.cs:294)
+FantasyMerchant.Combat.BossRaid.BossRaidManager:HandleHourChanged(Int32) (at Assets/Scripts/Combat/BossRaid/BossRaidManager.cs:283)
+FantasyMerchant.Core.TimeSystem:AdvanceHour() (at Assets/Scripts/Core/TimeSystem.cs:30)
+FantasyMerchant.Tests.Editor.BossRaidManagerTests:HourMatchingCsv_TransitionsToWarning() (at Assets/Tests/Editor/BossRaidManagerTests.cs:67)
+System.Reflection.MethodBase:Invoke(Object, Object[])
+NUnit.Framework.Internal.Reflect:InvokeMethod(MethodInfo, Object, Object[])
+NUnit.Framework.Internal.MethodWrapper:Invoke(Object, Object[])
+NUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod(ITestExecutionContext)
+NUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod(ITestExecutionContext)
+NUnit.Framework.Internal.Commands.TestMethodCommand:Execute(ITestExecutionContext)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions() (at /Users/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:392)
+
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[InvalidOperationException: The following game object is invoking the DontDestroyOnLoad method: raid. Notice that DontDestroyOnLoad can only be used in play mode and, as such, cannot be part of an editor script.
+UnityEngine.Object.DontDestroyOnLoad (UnityEngine.Object target) (at <9a2f474df7f6484195698f7aa6ae5cb0>:0)
+FantasyMerchant.Combat.BossRaid.BossRaidDontDestroyOnLoadBridge.PinComponentHost[T] () (at Assets/Scripts/Combat/BossRaid/BossRaidDontDestroyOnLoadBridge.cs:65)
+FantasyMerchant.Combat.BossRaid.BossRaidDontDestroyOnLoadBridge.PinRaidSystems () (at Assets/Scripts/Combat/BossRaid/BossRaidDontDestroyOnLoadBridge.cs:39)
+FantasyMerchant.Combat.BossRaid.BossRaidDontDestroyOnLoadBridge.EnsurePinnedForRaid () (at Assets/Scripts/Combat/BossRaid/BossRaidDontDestroyOnLoadBridge.cs:34)
+FantasyMerchant.Combat.BossRaid.BossRaidManager+<RaidCoroutine>d__49.MoveNext () (at Assets/Scripts/Combat/BossRaid/BossRaidManager.cs:311)
+UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+UnityEngine.MonoBehaviour:StartCoroutine(IEnumerator)
+FantasyMerchant.Combat.BossRaid.BossRaidManager:StartRaidCoroutine(RaidWaveConfig) (at Assets/Scripts/Combat/BossRaid/BossRaidManager.cs:294)
+FantasyMerchant.Combat.BossRaid.BossRaidManager:HandleHourChanged(Int32) (at Assets/Scripts/Combat/BossRaid/BossRaidManager.cs:283)
+FantasyMerchant.Core.TimeSystem:AdvanceHour() (at Assets/Scripts/Core/TimeSystem.cs:30)
+FantasyMerchant.Tests.Editor.BossRaidManagerTests:HourMatchingCsv_TransitionsToWarning() (at Assets/Tests/Editor/BossRaidManagerTests.cs:67)
+System.Reflection.MethodBase:Invoke(Object, Object[])
+NUnit.Framework.Internal.Reflect:InvokeMethod(MethodInfo, Object, Object[])
+NUnit.Framework.Internal.MethodWrapper:Invoke(Object, Object[])
+NUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod(ITestExecutionContext)
+NUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod(ITestExecutionContext)
+NUnit.Framework.Internal.Commands.TestMethodCommand:Execute(ITestExecutionContext)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions() (at /Users/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:392)
+
+]]></output>
+              </test-case>
+              <test-case id="1017" name="Initialize_LoadsWavesFromCsv" fullname="FantasyMerchant.Tests.Editor.BossRaidManagerTests.Initialize_LoadsWavesFromCsv" methodname="Initialize_LoadsWavesFromCsv" classname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" runstate="Runnable" seed="83480492" result="Passed" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:04Z" duration="0.001391" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1019" name="SoftIntroWarning_StartsWarningState" fullname="FantasyMerchant.Tests.Editor.BossRaidManagerTests.SoftIntroWarning_StartsWarningState" methodname="SoftIntroWarning_StartsWarningState" classname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" runstate="Runnable" seed="1691534985" result="Failed" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:04Z" duration="0.001219" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[Unhandled log message: '[Exception] InvalidOperationException: The following game object is invoking the DontDestroyOnLoad method: raid. Notice that DontDestroyOnLoad can only be used in play mode and, as such, cannot be part of an editor script.'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+                  <stack-trace><![CDATA[UnityEngine.Object.DontDestroyOnLoad (UnityEngine.Object target) (at <9a2f474df7f6484195698f7aa6ae5cb0>:0)
+FantasyMerchant.Combat.BossRaid.BossRaidDontDestroyOnLoadBridge.PinComponentHost[T] () (at Assets/Scripts/Combat/BossRaid/BossRaidDontDestroyOnLoadBridge.cs:65)
+FantasyMerchant.Combat.BossRaid.BossRaidDontDestroyOnLoadBridge.PinRaidSystems () (at Assets/Scripts/Combat/BossRaid/BossRaidDontDestroyOnLoadBridge.cs:39)
+FantasyMerchant.Combat.BossRaid.BossRaidDontDestroyOnLoadBridge.EnsurePinnedForRaid () (at Assets/Scripts/Combat/BossRaid/BossRaidDontDestroyOnLoadBridge.cs:34)
+FantasyMerchant.Combat.BossRaid.BossRaidManager+<RaidCoroutine>d__49.MoveNext () (at Assets/Scripts/Combat/BossRaid/BossRaidManager.cs:311)
+UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+UnityEngine.MonoBehaviour:StartCoroutine(IEnumerator)
+FantasyMerchant.Combat.BossRaid.BossRaidManager:StartRaidCoroutine(RaidWaveConfig) (at Assets/Scripts/Combat/BossRaid/BossRaidManager.cs:294)
+FantasyMerchant.Combat.BossRaid.BossRaidManager:HandleHourChanged(Int32) (at Assets/Scripts/Combat/BossRaid/BossRaidManager.cs:283)
+FantasyMerchant.Core.TimeSystem:AdvanceHour() (at Assets/Scripts/Core/TimeSystem.cs:30)
+FantasyMerchant.Tests.Editor.BossRaidManagerTests:SoftIntroWarning_StartsWarningState() (at Assets/Tests/Editor/BossRaidManagerTests.cs:102)
+System.Reflection.MethodBase:Invoke(Object, Object[])
+NUnit.Framework.Internal.Reflect:InvokeMethod(MethodInfo, Object, Object[])
+NUnit.Framework.Internal.MethodWrapper:Invoke(Object, Object[])
+NUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod(ITestExecutionContext)
+NUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod(ITestExecutionContext)
+NUnit.Framework.Internal.Commands.TestMethodCommand:Execute(ITestExecutionContext)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions() (at /Users/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:392)
+
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[InvalidOperationException: The following game object is invoking the DontDestroyOnLoad method: raid. Notice that DontDestroyOnLoad can only be used in play mode and, as such, cannot be part of an editor script.
+UnityEngine.Object.DontDestroyOnLoad (UnityEngine.Object target) (at <9a2f474df7f6484195698f7aa6ae5cb0>:0)
+FantasyMerchant.Combat.BossRaid.BossRaidDontDestroyOnLoadBridge.PinComponentHost[T] () (at Assets/Scripts/Combat/BossRaid/BossRaidDontDestroyOnLoadBridge.cs:65)
+FantasyMerchant.Combat.BossRaid.BossRaidDontDestroyOnLoadBridge.PinRaidSystems () (at Assets/Scripts/Combat/BossRaid/BossRaidDontDestroyOnLoadBridge.cs:39)
+FantasyMerchant.Combat.BossRaid.BossRaidDontDestroyOnLoadBridge.EnsurePinnedForRaid () (at Assets/Scripts/Combat/BossRaid/BossRaidDontDestroyOnLoadBridge.cs:34)
+FantasyMerchant.Combat.BossRaid.BossRaidManager+<RaidCoroutine>d__49.MoveNext () (at Assets/Scripts/Combat/BossRaid/BossRaidManager.cs:311)
+UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/Coroutines.cs:17)
+UnityEngine.MonoBehaviour:StartCoroutine(IEnumerator)
+FantasyMerchant.Combat.BossRaid.BossRaidManager:StartRaidCoroutine(RaidWaveConfig) (at Assets/Scripts/Combat/BossRaid/BossRaidManager.cs:294)
+FantasyMerchant.Combat.BossRaid.BossRaidManager:HandleHourChanged(Int32) (at Assets/Scripts/Combat/BossRaid/BossRaidManager.cs:283)
+FantasyMerchant.Core.TimeSystem:AdvanceHour() (at Assets/Scripts/Core/TimeSystem.cs:30)
+FantasyMerchant.Tests.Editor.BossRaidManagerTests:SoftIntroWarning_StartsWarningState() (at Assets/Tests/Editor/BossRaidManagerTests.cs:102)
+System.Reflection.MethodBase:Invoke(Object, Object[])
+NUnit.Framework.Internal.Reflect:InvokeMethod(MethodInfo, Object, Object[])
+NUnit.Framework.Internal.MethodWrapper:Invoke(Object, Object[])
+NUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod(ITestExecutionContext)
+NUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod(ITestExecutionContext)
+NUnit.Framework.Internal.Commands.TestMethodCommand:Execute(ITestExecutionContext)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions() (at /Users/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:392)
+
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1086" name="GameClockSaveBridgeTests" fullname="FantasyMerchant.Tests.Editor.GameClockSaveBridgeTests" classname="FantasyMerchant.Tests.Editor.GameClockSaveBridgeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:04Z" duration="0.002699" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1087" name="CaptureAndSave_RoundTripsClockState" fullname="FantasyMerchant.Tests.Editor.GameClockSaveBridgeTests.CaptureAndSave_RoundTripsClockState" methodname="CaptureAndSave_RoundTripsClockState" classname="FantasyMerchant.Tests.Editor.GameClockSaveBridgeTests" runstate="Runnable" seed="647778992" result="Passed" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:04Z" duration="0.001913" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1088" name="TryApplySaved_ReturnsFalseWhenEmpty" fullname="FantasyMerchant.Tests.Editor.GameClockSaveBridgeTests.TryApplySaved_ReturnsFalseWhenEmpty" methodname="TryApplySaved_ReturnsFalseWhenEmpty" classname="FantasyMerchant.Tests.Editor.GameClockSaveBridgeTests" runstate="Runnable" seed="1938563880" result="Passed" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:04Z" duration="0.000148" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1184" name="RaidAlertUITests" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:13Z" duration="8.757732" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1189" name="SetRaidPresentationActive_False_BeforePhase3" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests.SetRaidPresentationActive_False_BeforePhase3" methodname="SetRaidPresentationActive_False_BeforePhase3" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" seed="1167794192" result="Passed" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:04Z" duration="0.001116" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1190" name="SetRaidPresentationActive_True_Phase3" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests.SetRaidPresentationActive_True_Phase3" methodname="SetRaidPresentationActive_True_Phase3" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" seed="346320264" result="Passed" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:04Z" duration="0.000116" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1188" name="ShowVictory_HidesAfter5s" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests.ShowVictory_HidesAfter5s" methodname="ShowVictory_HidesAfter5s" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" seed="1530871737" result="Passed" start-time="2026-05-20 02:19:04Z" end-time="2026-05-20 02:19:09Z" duration="5.036897" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[RaidAlertUI] Raid cleared
+]]></output>
+              </test-case>
+              <test-case id="1187" name="ShowVictory_ShowsText" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests.ShowVictory_ShowsText" methodname="ShowVictory_ShowsText" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" seed="1039748850" result="Passed" start-time="2026-05-20 02:19:09Z" end-time="2026-05-20 02:19:09Z" duration="0.000960" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[RaidAlertUI] Raid cleared
+]]></output>
+              </test-case>
+              <test-case id="1186" name="ShowWarning_CountsDown" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests.ShowWarning_CountsDown" methodname="ShowWarning_CountsDown" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" seed="205292562" result="Passed" start-time="2026-05-20 02:19:09Z" end-time="2026-05-20 02:19:13Z" duration="3.715872" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1185" name="ShowWarning_DisplaysCorrectText" fullname="FantasyMerchant.Tests.Editor.RaidAlertUITests.ShowWarning_DisplaysCorrectText" methodname="ShowWarning_DisplaysCorrectText" classname="FantasyMerchant.Tests.Editor.RaidAlertUITests" runstate="Runnable" seed="274379574" result="Passed" start-time="2026-05-20 02:19:13Z" end-time="2026-05-20 02:19:13Z" duration="0.001873" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[RaidAlertUI] Boss raid incoming in 3s
+Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

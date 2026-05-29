@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    { "itemId": "ChiliSauce", "buffs": [{ "stat": "ATK", "percent": 8, "durationSeconds": 300 }] },
+    { "itemId": "PorkChiliStirFry", "buffs": [{ "stat": "ATK", "percent": 12, "durationSeconds": 480 }] },
+    { "itemId": "ChickenStirFry", "buffs": [{ "stat": "ATK", "percent": 15, "durationSeconds": 600 }] },
+    { "itemId": "PorkChiliSteak", "buffs": [{ "stat": "ATK", "percent": 20, "durationSeconds": 720 }] },
+    { "itemId": "DragonGrillSteak", "buffs": [{ "stat": "ATK", "percent": 25, "durationSeconds": 900 }] },
+    { "itemId": "FriedEgg", "buffs": [{ "stat": "DEF", "percent": 8, "durationSeconds": 300 }] },
+    { "itemId": "Omelette", "buffs": [{ "stat": "DEF", "percent": 12, "durationSeconds": 480 }] },
+    { "itemId": "MilkSoup", "buffs": [{ "stat": "DEF", "percent": 15, "durationSeconds": 600 }] },
+    { "itemId": "VegStew", "buffs": [{ "stat": "DEF", "percent": 18, "durationSeconds": 720 }] },
+    { "itemId": "MeatStew", "buffs": [{ "stat": "DEF", "percent": 22, "durationSeconds": 900 }] },
+    { "itemId": "GrapeJuice", "buffs": [{ "stat": "Speed", "percent": 8, "durationSeconds": 180 }] },
+    { "itemId": "MixedFruitJuice", "buffs": [{ "stat": "Speed", "percent": 12, "durationSeconds": 300 }] },
+    { "itemId": "TomatoSauce", "buffs": [{ "stat": "Speed", "percent": 10, "durationSeconds": 300 }] },
+    { "itemId": "SpicyFruitSalad", "buffs": [{ "stat": "Speed", "percent": 18, "durationSeconds": 480 }] },
+    { "itemId": "AppleVinegar", "buffs": [{ "stat": "Speed", "percent": 15, "durationSeconds": 600 }] },
+    { "itemId": "CatnipTea", "buffs": [{ "stat": "Crit", "percent": 5, "durationSeconds": 300 }] },
+    { "itemId": "CatnipHoneyTea", "buffs": [{ "stat": "Crit", "percent": 8, "durationSeconds": 480 }] },
+    { "itemId": "WildHoneyDrink", "buffs": [{ "stat": "Crit", "percent": 12, "durationSeconds": 600 }] },
+    { "itemId": "HunterSecretSauce", "buffs": [{ "stat": "Crit", "percent": 15, "durationSeconds": 600 }] },
+    { "itemId": "WarriorMeal", "buffs": [{ "stat": "ATK", "percent": 10, "durationSeconds": 600 }, { "stat": "DEF", "percent": 10, "durationSeconds": 600 }] },
+    { "itemId": "HunterMenu", "buffs": [{ "stat": "ATK", "percent": 12, "durationSeconds": 600 }, { "stat": "Crit", "percent": 8, "durationSeconds": 600 }] },
+    { "itemId": "RunnerMeal", "buffs": [{ "stat": "Speed", "percent": 15, "durationSeconds": 480 }] },
+    { "itemId": "ChefSpecialPlate", "buffs": [{ "stat": "ATK", "percent": 15, "durationSeconds": 720 }, { "stat": "DEF", "percent": 15, "durationSeconds": 720 }, { "stat": "Speed", "percent": 10, "durationSeconds": 720 }] },
+    { "itemId": "DragonFeast", "buffs": [{ "stat": "ATK", "percent": 20, "durationSeconds": 900 }, { "stat": "DEF", "percent": 20, "durationSeconds": 900 }, { "stat": "Crit", "percent": 15, "durationSeconds": 900 }] }
+  ]
+}

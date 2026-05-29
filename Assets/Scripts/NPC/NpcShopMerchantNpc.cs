@@ -58,12 +58,12 @@ namespace FantasyMerchant.NPC
 
         private bool CanInteract()
         {
-            return _playerInRange && NpcShopPanel.Instance != null;
+            return _playerInRange;
         }
 
         private void Interact()
         {
-            if (!CanInteract())
+            if (!_playerInRange || NpcShopPanel.Instance == null)
             {
                 return;
             }

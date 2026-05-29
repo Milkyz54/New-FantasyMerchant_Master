@@ -256,6 +256,14 @@
       "sellPrice": 50
     },
     {
+      "id": "StoneOre",
+      "docId": "MT002b",
+      "nameTh": "หิน",
+      "nameEn": "Stone Ore",
+      "category": "mineral",
+      "sellPrice": 40
+    },
+    {
       "id": "IronBar",
       "docId": "MT002",
       "nameTh": "แร่เหล็ก",
@@ -311,6 +319,40 @@
       "nameEn": "Wood Log",
       "category": "natural",
       "sellPrice": 50
+    },
+    {
+      "id": "WildGrass",
+      "docId": "MT-GR01",
+      "nameTh": "หญ้า",
+      "nameEn": "Grass",
+      "category": "natural",
+      "sellPrice": 3
+    },
+    {
+      "id": "Clay",
+      "docId": "MT-CL01",
+      "nameTh": "ดินเหนียว",
+      "nameEn": "Clay",
+      "category": "natural",
+      "sellPrice": 10
+    },
+    {
+      "id": "RareWood",
+      "docId": "MT-WD02",
+      "nameTh": "ไม้หายาก",
+      "nameEn": "Rare Wood",
+      "category": "natural",
+      "rarity": "Rare",
+      "sellPrice": 120
+    },
+    {
+      "id": "SpecialFiber",
+      "docId": "MT-FB01",
+      "nameTh": "เส้นใยพิเศษ",
+      "nameEn": "Special Fiber",
+      "category": "natural",
+      "rarity": "Rare",
+      "sellPrice": 80
     },
     {
       "id": "FriedEgg",
@@ -422,6 +464,258 @@
       "staminaBonus": 25
     },
     {
+      "id": "SalmonMeat",
+      "nameTh": "เนื้อปลาแซลมอน",
+      "nameEn": "Salmon Meat",
+      "category": "material",
+      "sellPrice": 90
+    },
+    {
+      "id": "MT009",
+      "nameTh": "กระดูก",
+      "nameEn": "Bone",
+      "category": "material",
+      "sellPrice": 15
+    },
+    {
+      "id": "Water",
+      "nameTh": "น้ำ",
+      "nameEn": "Water",
+      "category": "material",
+      "sellPrice": 5
+    },
+    {
+      "id": "SalmonSteak",
+      "docId": "FC-HP04",
+      "nameTh": "สเต็กปลาแซลมอน",
+      "nameEn": "Salmon Steak",
+      "category": "food_hp",
+      "sellPrice": 180,
+      "hpBonus": 60
+    },
+    {
+      "id": "BoneSoup",
+      "docId": "FC-HP05",
+      "nameTh": "ซุปกระดูก",
+      "nameEn": "Bone Soup",
+      "category": "food_hp",
+      "sellPrice": 70,
+      "hpBonus": 45
+    },
+    {
+      "id": "ChickenPorridge",
+      "docId": "FC-HP06",
+      "nameTh": "ข้าวต้มไก่",
+      "nameEn": "Chicken Porridge",
+      "category": "food_hp",
+      "sellPrice": 120,
+      "hpBonus": 55
+    },
+    {
+      "id": "HoneyLemonDrink",
+      "docId": "FC-ST04",
+      "nameTh": "น้ำผึ้งมะนาว",
+      "nameEn": "Honey Lemon Drink",
+      "category": "food_stamina",
+      "sellPrice": 130,
+      "staminaBonus": 35
+    },
+    {
+      "id": "FruitSmoothie",
+      "docId": "FC-ST05",
+      "nameTh": "สมูทตี้ผลไม้",
+      "nameEn": "Fruit Smoothie",
+      "category": "food_stamina",
+      "sellPrice": 180,
+      "staminaBonus": 40
+    },
+    {
+      "id": "PorkChiliSteak",
+      "docId": "FC-ATK04",
+      "nameTh": "สเต็กหมูซอสพริก",
+      "nameEn": "Pork Chili Steak",
+      "category": "food",
+      "sellPrice": 220
+    },
+    {
+      "id": "DragonGrillSteak",
+      "docId": "FC-ATK05",
+      "nameTh": "เนื้อมังกรย่าง",
+      "nameEn": "Dragon Grill Steak",
+      "category": "food",
+      "sellPrice": 350
+    },
+    {
+      "id": "MilkSoup",
+      "docId": "FC-DEF03",
+      "nameTh": "ซุปนม",
+      "nameEn": "Milk Soup",
+      "category": "food",
+      "sellPrice": 90
+    },
+    {
+      "id": "VegStew",
+      "docId": "FC-DEF04",
+      "nameTh": "สตูว์ผัก",
+      "nameEn": "Veg Stew",
+      "category": "food",
+      "sellPrice": 140
+    },
+    {
+      "id": "MeatStew",
+      "docId": "FC-DEF05",
+      "nameTh": "สตูว์เนื้อ",
+      "nameEn": "Meat Stew",
+      "category": "food",
+      "sellPrice": 260
+    },
+    {
+      "id": "GrapeJuice",
+      "docId": "FC-SPD01",
+      "nameTh": "น้ำองุ่น",
+      "nameEn": "Grape Juice",
+      "category": "food",
+      "sellPrice": 60
+    },
+    {
+      "id": "MixedFruitJuice",
+      "docId": "FC-SPD02",
+      "nameTh": "น้ำผลไม้รวม",
+      "nameEn": "Mixed Fruit Juice",
+      "category": "food",
+      "sellPrice": 80
+    },
+    {
+      "id": "SpicyFruitSalad",
+      "docId": "FC-SPD04",
+      "nameTh": "สลัดผลไม้รสเผ็ด",
+      "nameEn": "Spicy Fruit Salad",
+      "category": "food",
+      "sellPrice": 180
+    },
+    {
+      "id": "CatnipTea",
+      "docId": "FC-CR01",
+      "nameTh": "หญ้าแมวต้ม",
+      "nameEn": "Catnip Tea",
+      "category": "food",
+      "sellPrice": 40
+    },
+    {
+      "id": "CatnipHoneyTea",
+      "docId": "FC-CR02",
+      "nameTh": "ชาหญ้าแมว",
+      "nameEn": "Catnip Honey Tea",
+      "category": "food",
+      "sellPrice": 90
+    },
+    {
+      "id": "WildHoneyDrink",
+      "docId": "FC-CR03",
+      "nameTh": "น้ำผึ้งป่า",
+      "nameEn": "Wild Honey Drink",
+      "category": "food",
+      "sellPrice": 160
+    },
+    {
+      "id": "HunterSecretSauce",
+      "docId": "FC-CR04",
+      "nameTh": "ซอสลับนักล่า",
+      "nameEn": "Hunter Secret Sauce",
+      "category": "food",
+      "sellPrice": 280
+    },
+    {
+      "id": "WarriorMeal",
+      "docId": "FC-CB01",
+      "nameTh": "อาหารนักรบ",
+      "nameEn": "Warrior Meal",
+      "category": "food",
+      "sellPrice": 300
+    },
+    {
+      "id": "HunterMenu",
+      "docId": "FC-CB02",
+      "nameTh": "เมนูนักล่า",
+      "nameEn": "Hunter Menu",
+      "category": "food",
+      "sellPrice": 380
+    },
+    {
+      "id": "RunnerMeal",
+      "docId": "FC-CB03",
+      "nameTh": "อาหารนักวิ่ง",
+      "nameEn": "Runner Meal",
+      "category": "food",
+      "sellPrice": 320
+    },
+    {
+      "id": "ChefSpecialPlate",
+      "docId": "FC-CB04",
+      "nameTh": "จานพิเศษพ่อครัว",
+      "nameEn": "Chef Special Plate",
+      "category": "food",
+      "sellPrice": 700
+    },
+    {
+      "id": "DragonFeast",
+      "docId": "FC-CB05",
+      "nameTh": "เลี้ยงฉลองมังกร",
+      "nameEn": "Dragon Feast",
+      "category": "food",
+      "sellPrice": 1500
+    },
+    {
+      "id": "SaltedEggPlate",
+      "docId": "FC-GN01",
+      "nameTh": "ไข่เจียวเกลือ",
+      "nameEn": "Salted Egg Plate",
+      "category": "food",
+      "sellPrice": 55,
+      "hpBonus": 15,
+      "staminaBonus": 10
+    },
+    {
+      "id": "EggFriedRice",
+      "docId": "FC-GN02",
+      "nameTh": "ข้าวผัดไข่",
+      "nameEn": "Egg Fried Rice",
+      "category": "food",
+      "sellPrice": 45,
+      "hpBonus": 20,
+      "staminaBonus": 15
+    },
+    {
+      "id": "HoneyBread",
+      "docId": "FC-GN03",
+      "nameTh": "ขนมปังน้ำผึ้ง",
+      "nameEn": "Honey Bread",
+      "category": "food",
+      "sellPrice": 100,
+      "hpBonus": 10,
+      "staminaBonus": 25
+    },
+    {
+      "id": "TomatoPasta",
+      "docId": "FC-GN04",
+      "nameTh": "พาสต้ามะเขือเทศ",
+      "nameEn": "Tomato Pasta",
+      "category": "food",
+      "sellPrice": 80,
+      "hpBonus": 25,
+      "staminaBonus": 20
+    },
+    {
+      "id": "GranolaBowl",
+      "docId": "FC-GN05",
+      "nameTh": "กราโนล่า",
+      "nameEn": "Granola Bowl",
+      "category": "food",
+      "sellPrice": 120,
+      "hpBonus": 15,
+      "staminaBonus": 35
+    },
+    {
       "id": "SteelSword",
       "docId": "EQ001",
       "nameTh": "ดาบเหล็กกล้า",
@@ -472,6 +766,50 @@
       "sellPrice": 0
     },
     {
+      "id": "Shovel",
+      "docId": "TL-SH01",
+      "nameTh": "พลั่วธรรมดา",
+      "nameEn": "Shovel",
+      "category": "tool",
+      "rarity": "Common",
+      "sellPrice": 50,
+      "npcBuyPrice": 100,
+      "npcShopId": "MaterialShop"
+    },
+    {
+      "id": "Axe",
+      "docId": "TL-AX01",
+      "nameTh": "ขวานธรรมดา",
+      "nameEn": "Axe",
+      "category": "tool",
+      "rarity": "Common",
+      "sellPrice": 55,
+      "npcBuyPrice": 110,
+      "npcShopId": "MaterialShop"
+    },
+    {
+      "id": "Sickle",
+      "docId": "TL-SK01",
+      "nameTh": "เคียวธรรมดา",
+      "nameEn": "Sickle",
+      "category": "tool",
+      "rarity": "Common",
+      "sellPrice": 45,
+      "npcBuyPrice": 90,
+      "npcShopId": "MaterialShop"
+    },
+    {
+      "id": "Hoe",
+      "docId": "TL-HO01",
+      "nameTh": "จอบธรรมดา",
+      "nameEn": "Hoe",
+      "category": "tool",
+      "rarity": "Common",
+      "sellPrice": 47,
+      "npcBuyPrice": 95,
+      "npcShopId": "MaterialShop"
+    },
+    {
       "id": "AN001",
       "nameTh": "ผึ้ง",
       "nameEn": "Bee",
@@ -502,6 +840,1124 @@
       "category": "animal_livestock",
       "npcBuyPrice": 1800,
       "npcShopId": "LivestockShop"
+    },
+    {
+      "id": "fish_red",
+      "docId": "LZ-F01",
+      "nameTh": "ปลาแดง",
+      "nameEn": "Red Fish",
+      "category": "fish",
+      "rarity": "Common",
+      "sellPrice": 9,
+      "basePrice": 10,
+      "stackable": true,
+      "maxStack": 99,
+      "priceVolatility": 0.05
+    },
+    {
+      "id": "fish_carp",
+      "docId": "LZ-F02",
+      "nameTh": "ปลาคาร์ป",
+      "nameEn": "Carp",
+      "category": "fish",
+      "rarity": "Common",
+      "sellPrice": 13,
+      "basePrice": 15,
+      "stackable": true,
+      "maxStack": 99,
+      "priceVolatility": 0.05
+    },
+    {
+      "id": "fish_gold",
+      "docId": "LZ-F03",
+      "nameTh": "ปลาทอง",
+      "nameEn": "Goldfish",
+      "category": "fish",
+      "rarity": "Rare",
+      "sellPrice": 45,
+      "basePrice": 50,
+      "stackable": true,
+      "maxStack": 99,
+      "priceVolatility": 0.1
+    },
+    {
+      "id": "fish_marlin",
+      "docId": "LZ-F04",
+      "nameTh": "ปลากระโทง",
+      "nameEn": "Marlin",
+      "category": "fish",
+      "rarity": "Rare",
+      "sellPrice": 63,
+      "basePrice": 70,
+      "stackable": true,
+      "maxStack": 99,
+      "priceVolatility": 0.1
+    },
+    {
+      "id": "fish_dragon",
+      "docId": "LZ-F05",
+      "nameTh": "ปลามังกร",
+      "nameEn": "Dragon Fish",
+      "category": "fish",
+      "rarity": "Legendary",
+      "sellPrice": 270,
+      "basePrice": 300,
+      "stackable": true,
+      "maxStack": 99,
+      "priceVolatility": 0.15
+    },
+    {
+      "id": "fish_sword",
+      "docId": "LZ-F06",
+      "nameTh": "ปลาดาบ",
+      "nameEn": "Swordfish",
+      "category": "fish",
+      "rarity": "Legendary",
+      "sellPrice": 225,
+      "basePrice": 250,
+      "stackable": true,
+      "maxStack": 99,
+      "priceVolatility": 0.15
+    },
+    {
+      "id": "shell",
+      "docId": "LZ-M01",
+      "nameTh": "หอยทะเล",
+      "nameEn": "Seashell",
+      "category": "material",
+      "rarity": "Common",
+      "sellPrice": 13,
+      "basePrice": 15,
+      "stackable": true,
+      "maxStack": 99,
+      "priceVolatility": 0.05
+    },
+    {
+      "id": "starfish",
+      "docId": "LZ-M02",
+      "nameTh": "ปลาดาว",
+      "nameEn": "Starfish",
+      "category": "material",
+      "rarity": "Rare",
+      "sellPrice": 90,
+      "basePrice": 100,
+      "stackable": true,
+      "maxStack": 99,
+      "priceVolatility": 0.1
+    },
+    {
+      "id": "NolandBaitBasic",
+      "docId": "LN-001",
+      "nameTh": "เบ็ดธรรมดา",
+      "nameEn": "Basic Bait",
+      "category": "fishing_supply",
+      "rarity": "Common",
+      "sellPrice": 5,
+      "npcBuyPrice": 30,
+      "npcShopId": "NolandShop"
+    },
+    {
+      "id": "NolandBaitSilver",
+      "docId": "LN-002",
+      "nameTh": "เบ็ดเงิน",
+      "nameEn": "Silver Bait",
+      "category": "fishing_supply",
+      "rarity": "Rare",
+      "sellPrice": 20,
+      "npcBuyPrice": 120,
+      "npcShopId": "NolandShop"
+    },
+    {
+      "id": "NolandBaitGold",
+      "docId": "LN-003",
+      "nameTh": "เบ็ดทอง",
+      "nameEn": "Gold Bait",
+      "category": "fishing_supply",
+      "rarity": "Legendary",
+      "sellPrice": 50,
+      "npcBuyPrice": 350,
+      "npcShopId": "NolandShop"
+    },
+    {
+      "id": "NolandFishFoodCommon",
+      "docId": "LN-004",
+      "nameTh": "อาหารปลา (Common)",
+      "nameEn": "Fish Food (Common)",
+      "category": "fishing_supply",
+      "rarity": "Common",
+      "sellPrice": 1,
+      "npcBuyPrice": 5,
+      "npcShopId": "NolandShop"
+    },
+    {
+      "id": "NolandFishFoodSpecial",
+      "docId": "LN-005",
+      "nameTh": "อาหารปลา (Special)",
+      "nameEn": "Fish Food (Special)",
+      "category": "fishing_supply",
+      "rarity": "Rare",
+      "sellPrice": 5,
+      "npcBuyPrice": 25,
+      "npcShopId": "NolandShop"
+    },
+    {
+      "id": "CommonMushroom",
+      "docId": "ZM-001",
+      "nameTh": "เห็ดธรรมดา",
+      "nameEn": "Common Mushroom",
+      "category": "mushroom_gift",
+      "tier": "Common",
+      "sellPrice": 12
+    },
+    {
+      "id": "ForestMushroom",
+      "docId": "ZM-002",
+      "nameTh": "เห็ดป่า",
+      "nameEn": "Forest Mushroom",
+      "category": "mushroom_gift",
+      "tier": "Uncommon",
+      "sellPrice": 28
+    },
+    {
+      "id": "GlowingMushroom",
+      "docId": "ZM-003",
+      "nameTh": "เห็ดเรืองแสง",
+      "nameEn": "Glowing Mushroom",
+      "category": "mushroom_gift",
+      "tier": "Rare",
+      "sellPrice": 55
+    },
+    {
+      "id": "GoldenMushroom",
+      "docId": "ZM-004",
+      "nameTh": "เห็ดทอง",
+      "nameEn": "Golden Mushroom",
+      "category": "mushroom_gift",
+      "tier": "Epic",
+      "sellPrice": 120
+    },
+    {
+      "id": "PoisonousMushroom",
+      "docId": "ZM-005",
+      "nameTh": "เห็ดพิษ",
+      "nameEn": "Poisonous Mushroom",
+      "category": "mushroom_gift",
+      "tier": "Common",
+      "sellPrice": 5
+    },
+    {
+      "id": "WP-MC01",
+      "docId": "WP-MC01",
+      "nameTh": "ไม้เท้าพ่อค้า",
+      "nameEn": "Merchant Staff",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 120,
+      "craftAt": "npc_craft",
+      "attackBonus": 8,
+      "heroLock": [
+        "HR000"
+      ]
+    },
+    {
+      "id": "WP-MC02",
+      "docId": "WP-MC02",
+      "nameTh": "ไม้เท้าเหล็ก",
+      "nameEn": "Merchant Weapon 02",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 350,
+      "craftAt": "npc_craft",
+      "attackBonus": 14,
+      "heroLock": [
+        "HR000"
+      ]
+    },
+    {
+      "id": "WP-MC03",
+      "docId": "WP-MC03",
+      "nameTh": "ไม้เท้าเงิน",
+      "nameEn": "Merchant Weapon 03",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 900,
+      "craftAt": "npc_craft",
+      "attackBonus": 20,
+      "heroLock": [
+        "HR000"
+      ]
+    },
+    {
+      "id": "WP-MC04",
+      "docId": "WP-MC04",
+      "nameTh": "ไม้เท้าคริสตัล",
+      "nameEn": "Merchant Weapon 04",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 28,
+      "heroLock": [
+        "HR000"
+      ]
+    },
+    {
+      "id": "AR-MC01",
+      "docId": "AR-MC01",
+      "nameTh": "หมวกพ่อค้า",
+      "nameEn": "Merchant Helm 01",
+      "category": "head",
+      "rarity": "Common",
+      "sellPrice": 80,
+      "craftAt": "npc_craft",
+      "defenseBonus": 3,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-MC02",
+      "docId": "AR-MC02",
+      "nameTh": "เสื้อกาวน์ผ้า",
+      "nameEn": "Merchant Armor 02",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 100,
+      "craftAt": "npc_craft",
+      "defenseBonus": 5,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-MC03",
+      "docId": "AR-MC03",
+      "nameTh": "เสื้อกาวน์เหล็ก",
+      "nameEn": "Merchant Armor 03",
+      "category": "armor",
+      "rarity": "Rare",
+      "sellPrice": 400,
+      "craftAt": "npc_craft",
+      "defenseBonus": 12,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "RG-MC01",
+      "docId": "RG-MC01",
+      "nameTh": "แหวนทองแดง",
+      "nameEn": "Merchant Ring 01",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 200,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-MC02",
+      "docId": "RG-MC02",
+      "nameTh": "แหวนเงินพ่อค้า",
+      "nameEn": "Merchant Ring 02",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 600,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "WP-WR01",
+      "docId": "WP-WR01",
+      "nameTh": "ดาบเหล็กกล้า",
+      "nameEn": "Steel Sword",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 450,
+      "craftAt": "npc_craft",
+      "attackBonus": 15,
+      "heroLock": [
+        "HR001"
+      ]
+    },
+    {
+      "id": "WP-WR02",
+      "docId": "WP-WR02",
+      "nameTh": "ดาบสองมือ",
+      "nameEn": "Warrior Weapon 02",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 900,
+      "craftAt": "npc_craft",
+      "attackBonus": 24,
+      "heroLock": [
+        "HR001"
+      ]
+    },
+    {
+      "id": "WP-WR03",
+      "docId": "WP-WR03",
+      "nameTh": "ดาบเงิน",
+      "nameEn": "Warrior Weapon 03",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 36,
+      "heroLock": [
+        "HR001"
+      ]
+    },
+    {
+      "id": "WP-WR04",
+      "docId": "WP-WR04",
+      "nameTh": "ดาบมังกร",
+      "nameEn": "Warrior Weapon 04",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 50,
+      "heroLock": [
+        "HR001"
+      ]
+    },
+    {
+      "id": "AR-WR01",
+      "docId": "AR-WR01",
+      "nameTh": "หมวกเหล็ก",
+      "nameEn": "Warrior Helm 01",
+      "category": "head",
+      "rarity": "Common",
+      "sellPrice": 200,
+      "craftAt": "npc_craft",
+      "defenseBonus": 8,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-WR02",
+      "docId": "AR-WR02",
+      "nameTh": "เกราะเหล็ก",
+      "nameEn": "Iron Armor",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 500,
+      "craftAt": "npc_craft",
+      "defenseBonus": 15,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-WR03",
+      "docId": "AR-WR03",
+      "nameTh": "เกราะเหล็กกล้า",
+      "nameEn": "Warrior Armor 03",
+      "category": "armor",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 25,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-WR04",
+      "docId": "AR-WR04",
+      "nameTh": "เกราะเงิน",
+      "nameEn": "Warrior Armor 04",
+      "category": "armor",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 40,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "RG-WR01",
+      "docId": "RG-WR01",
+      "nameTh": "แหวนเหล็ก",
+      "nameEn": "Warrior Ring 01",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 180,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-WR02",
+      "docId": "RG-WR02",
+      "nameTh": "แหวนป้องกัน",
+      "nameEn": "Warrior Ring 02",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 550,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "WP-AR01",
+      "docId": "WP-AR01",
+      "nameTh": "ธนูไม้",
+      "nameEn": "Archer Weapon 01",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 280,
+      "craftAt": "npc_craft",
+      "attackBonus": 14,
+      "heroLock": [
+        "HR002"
+      ]
+    },
+    {
+      "id": "WP-AR02",
+      "docId": "WP-AR02",
+      "nameTh": "ธนูเหล็ก",
+      "nameEn": "Archer Weapon 02",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 700,
+      "craftAt": "npc_craft",
+      "attackBonus": 22,
+      "heroLock": [
+        "HR002"
+      ]
+    },
+    {
+      "id": "WP-AR03",
+      "docId": "WP-AR03",
+      "nameTh": "ธนูเงิน",
+      "nameEn": "Archer Weapon 03",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 34,
+      "heroLock": [
+        "HR002"
+      ]
+    },
+    {
+      "id": "WP-AR04",
+      "docId": "WP-AR04",
+      "nameTh": "ธนูผลึกดาว",
+      "nameEn": "Archer Weapon 04",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 48,
+      "heroLock": [
+        "HR002"
+      ]
+    },
+    {
+      "id": "AR-AC01",
+      "docId": "AR-AC01",
+      "nameTh": "หมวกหนัง",
+      "nameEn": "AC Helm 01",
+      "category": "head",
+      "rarity": "Common",
+      "sellPrice": 120,
+      "craftAt": "npc_craft",
+      "defenseBonus": 4,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-AC02",
+      "docId": "AR-AC02",
+      "nameTh": "เสื้อหนัง",
+      "nameEn": "Leather Shirt",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 220,
+      "craftAt": "npc_craft",
+      "defenseBonus": 7,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-AC03",
+      "docId": "AR-AC03",
+      "nameTh": "เสื้อหนังเหล็ก",
+      "nameEn": "AC Armor 03",
+      "category": "armor",
+      "rarity": "Rare",
+      "sellPrice": 600,
+      "craftAt": "npc_craft",
+      "defenseBonus": 15,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "RG-AR01",
+      "docId": "RG-AR01",
+      "nameTh": "แหวนนักธนู",
+      "nameEn": "Archer Ring 01",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 220,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-AR02",
+      "docId": "RG-AR02",
+      "nameTh": "แหวนคริสตัล",
+      "nameEn": "Archer Ring 02",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 700,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "WP-MG01",
+      "docId": "WP-MG01",
+      "nameTh": "คทาไม้",
+      "nameEn": "Mage Weapon 01",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 600,
+      "craftAt": "npc_craft",
+      "attackBonus": 18,
+      "heroLock": [
+        "HR003"
+      ]
+    },
+    {
+      "id": "WP-MG02",
+      "docId": "WP-MG02",
+      "nameTh": "คทาเหล็ก",
+      "nameEn": "Mage Weapon 02",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 28,
+      "heroLock": [
+        "HR003"
+      ]
+    },
+    {
+      "id": "WP-MG03",
+      "docId": "WP-MG03",
+      "nameTh": "คทาเงิน",
+      "nameEn": "Mage Weapon 03",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 42,
+      "heroLock": [
+        "HR003"
+      ]
+    },
+    {
+      "id": "WP-MG04",
+      "docId": "WP-MG04",
+      "nameTh": "คทาคริสตัลโบราณ",
+      "nameEn": "Mage Weapon 04",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 60,
+      "heroLock": [
+        "HR003"
+      ]
+    },
+    {
+      "id": "AR-MG01",
+      "docId": "AR-MG01",
+      "nameTh": "หมวกนักเวท",
+      "nameEn": "Mage Helm 01",
+      "category": "head",
+      "rarity": "Common",
+      "sellPrice": 250,
+      "craftAt": "npc_craft",
+      "defenseBonus": 3,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-MG02",
+      "docId": "AR-MG02",
+      "nameTh": "ชุดนักเวท",
+      "nameEn": "Mage Armor 02",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 300,
+      "craftAt": "npc_craft",
+      "defenseBonus": 5,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-MG03",
+      "docId": "AR-MG03",
+      "nameTh": "ชุดผ้าเงิน",
+      "nameEn": "Mage Armor 03",
+      "category": "armor",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 10,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-MG04",
+      "docId": "AR-MG04",
+      "nameTh": "ชุดคริสตัล",
+      "nameEn": "Mage Armor 04",
+      "category": "armor",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 18,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "RG-MG01",
+      "docId": "RG-MG01",
+      "nameTh": "แหวนคริสตัล",
+      "nameEn": "Mage Ring 01",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 350,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-MG02",
+      "docId": "RG-MG02",
+      "nameTh": "แหวนเงินเวท",
+      "nameEn": "Mage Ring 02",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "WP-PL01",
+      "docId": "WP-PL01",
+      "nameTh": "ค้อนสงคราม",
+      "nameEn": "Paladin Weapon 01",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 480,
+      "craftAt": "npc_craft",
+      "attackBonus": 12,
+      "heroLock": [
+        "HR004"
+      ]
+    },
+    {
+      "id": "WP-PL02",
+      "docId": "WP-PL02",
+      "nameTh": "ค้อนเหล็กกล้า",
+      "nameEn": "Paladin Weapon 02",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 20,
+      "heroLock": [
+        "HR004"
+      ]
+    },
+    {
+      "id": "WP-PL03",
+      "docId": "WP-PL03",
+      "nameTh": "ค้อนเงินศักดิ์สิทธิ์",
+      "nameEn": "Paladin Weapon 03",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 30,
+      "heroLock": [
+        "HR004"
+      ]
+    },
+    {
+      "id": "WP-PL04",
+      "docId": "WP-PL04",
+      "nameTh": "ค้อนแสงศักดิ์สิทธิ์",
+      "nameEn": "Paladin Weapon 04",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 44,
+      "heroLock": [
+        "HR004"
+      ]
+    },
+    {
+      "id": "AR-PL01",
+      "docId": "AR-PL01",
+      "nameTh": "โล่ไม้",
+      "nameEn": "Paladin Armor 01",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 180,
+      "craftAt": "npc_craft",
+      "defenseBonus": 10,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-PL02",
+      "docId": "AR-PL02",
+      "nameTh": "โล่เหล็ก",
+      "nameEn": "Paladin Armor 02",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 500,
+      "craftAt": "npc_craft",
+      "defenseBonus": 20,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-PL03",
+      "docId": "AR-PL03",
+      "nameTh": "โล่สะท้อนเวทย์",
+      "nameEn": "Magic Shield",
+      "category": "armor",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 50,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-PL04",
+      "docId": "AR-PL04",
+      "nameTh": "โล่ศักดิ์สิทธิ์",
+      "nameEn": "Paladin Armor 04",
+      "category": "armor",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 70,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-PL05",
+      "docId": "AR-PL05",
+      "nameTh": "หมวกอัศวิน",
+      "nameEn": "Paladin Helm 05",
+      "category": "head",
+      "rarity": "Common",
+      "sellPrice": 300,
+      "craftAt": "npc_craft",
+      "defenseBonus": 10,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-PL06",
+      "docId": "AR-PL06",
+      "nameTh": "หมวกเงินศักดิ์สิทธิ์",
+      "nameEn": "Paladin Helm 06",
+      "category": "head",
+      "rarity": "Rare",
+      "sellPrice": 900,
+      "craftAt": "npc_craft",
+      "defenseBonus": 20,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "RG-PL01",
+      "docId": "RG-PL01",
+      "nameTh": "แหวนพลังชีวิต",
+      "nameEn": "Paladin Ring 01",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 200,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-PL02",
+      "docId": "RG-PL02",
+      "nameTh": "แหวนศักดิ์สิทธิ์",
+      "nameEn": "Paladin Ring 02",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 800,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "WP-AS01",
+      "docId": "WP-AS01",
+      "nameTh": "กริชเหล็ก",
+      "nameEn": "Assassin Weapon 01",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 400,
+      "craftAt": "npc_craft",
+      "attackBonus": 18,
+      "heroLock": [
+        "HR005"
+      ]
+    },
+    {
+      "id": "WP-AS02",
+      "docId": "WP-AS02",
+      "nameTh": "กริชคู่เหล็กกล้า",
+      "nameEn": "Assassin Weapon 02",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 28,
+      "heroLock": [
+        "HR005"
+      ]
+    },
+    {
+      "id": "WP-AS03",
+      "docId": "WP-AS03",
+      "nameTh": "กริชเงิน",
+      "nameEn": "Assassin Weapon 03",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 42,
+      "heroLock": [
+        "HR005"
+      ]
+    },
+    {
+      "id": "WP-AS04",
+      "docId": "WP-AS04",
+      "nameTh": "กริชเงามืด",
+      "nameEn": "Assassin Weapon 04",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 60,
+      "heroLock": [
+        "HR005"
+      ]
+    },
+    {
+      "id": "AR-AS01",
+      "docId": "AR-AS01",
+      "nameTh": "หมวกผ้าดำ",
+      "nameEn": "Assassin Helm 01",
+      "category": "head",
+      "rarity": "Common",
+      "sellPrice": 150,
+      "craftAt": "npc_craft",
+      "defenseBonus": 4,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-AS02",
+      "docId": "AR-AS02",
+      "nameTh": "ชุดนักลอบ",
+      "nameEn": "Assassin Armor 02",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 400,
+      "craftAt": "npc_craft",
+      "defenseBonus": 8,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-AS03",
+      "docId": "AR-AS03",
+      "nameTh": "ชุดเงามืด",
+      "nameEn": "Assassin Armor 03",
+      "category": "armor",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 18,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "RG-AS01",
+      "docId": "RG-AS01",
+      "nameTh": "แหวนเงามืด",
+      "nameEn": "Assassin Ring 01",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 600,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-AS02",
+      "docId": "RG-AS02",
+      "nameTh": "แหวนสังหาร",
+      "nameEn": "Assassin Ring 02",
+      "category": "ring",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "WP-DK01",
+      "docId": "WP-DK01",
+      "nameTh": "หอกเหล็ก",
+      "nameEn": "Dragon Knight Weapon 01",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 550,
+      "craftAt": "npc_craft",
+      "attackBonus": 20,
+      "heroLock": [
+        "HR006"
+      ]
+    },
+    {
+      "id": "WP-DK02",
+      "docId": "WP-DK02",
+      "nameTh": "หอกเงิน",
+      "nameEn": "Dragon Knight Weapon 02",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 32,
+      "heroLock": [
+        "HR006"
+      ]
+    },
+    {
+      "id": "WP-DK03",
+      "docId": "WP-DK03",
+      "nameTh": "หอกมังกร",
+      "nameEn": "Dragon Knight Weapon 03",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 48,
+      "heroLock": [
+        "HR006"
+      ]
+    },
+    {
+      "id": "WP-DK04",
+      "docId": "WP-DK04",
+      "nameTh": "หอกลิ้นมังกร",
+      "nameEn": "Dragon Knight Weapon 04",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "attackBonus": 70,
+      "heroLock": [
+        "HR006"
+      ]
+    },
+    {
+      "id": "AR-DK01",
+      "docId": "AR-DK01",
+      "nameTh": "หมวกเหล็กมังกร",
+      "nameEn": "Dragon Knight Helm 01",
+      "category": "head",
+      "rarity": "Rare",
+      "sellPrice": 800,
+      "craftAt": "npc_craft",
+      "defenseBonus": 15,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-DK02",
+      "docId": "AR-DK02",
+      "nameTh": "เกราะมังกร",
+      "nameEn": "Dragon Knight Armor 02",
+      "category": "armor",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 30,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-DK03",
+      "docId": "AR-DK03",
+      "nameTh": "เกราะมังกรโบราณ",
+      "nameEn": "Dragon Knight Armor 03",
+      "category": "armor",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 48,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-DK04",
+      "docId": "AR-DK04",
+      "nameTh": "เกราะลิ้นมังกร",
+      "nameEn": "Dragon Knight Armor 04",
+      "category": "armor",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 65,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "RG-DK01",
+      "docId": "RG-DK01",
+      "nameTh": "แหวนมังกร",
+      "nameEn": "Dragon Knight Ring 01",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 700,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-DK02",
+      "docId": "RG-DK02",
+      "nameTh": "แหวนลิ้นมังกร",
+      "nameEn": "Dragon Knight Ring 02",
+      "category": "ring",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-GL01",
+      "docId": "RG-GL01",
+      "nameTh": "แหวนนักผจญภัย",
+      "nameEn": "Ring 01",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 150,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-GL02",
+      "docId": "RG-GL02",
+      "nameTh": "แหวนนักฟาร์ม",
+      "nameEn": "Ring 02",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 200,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-GL03",
+      "docId": "RG-GL03",
+      "nameTh": "แหวนนักตกปลา",
+      "nameEn": "Ring 03",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 200,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-GL04",
+      "docId": "RG-GL04",
+      "nameTh": "แหวนคริสตัลโบราณ",
+      "nameEn": "Ring 04",
+      "category": "ring",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
     }
   ],
   "buffs": [

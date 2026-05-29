@@ -13,6 +13,21 @@ namespace FantasyMerchant.Tests.Editor
         {
             WildMushroomWorldState.ClearAll();
             WildMushroomPersistenceBridge.ResetForTests();
+            ClearLeakedDailyCycleHosts();
+        }
+
+        private static void ClearLeakedDailyCycleHosts()
+        {
+            DailyCycleSystem[] cycles = Object.FindObjectsByType<DailyCycleSystem>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+            for (int i = 0; i < cycles.Length; i++)
+            {
+                if (cycles[i] != null)
+                {
+                    Object.DestroyImmediate(cycles[i].gameObject);
+                }
+            }
         }
 
         [TearDown]
@@ -145,6 +160,60 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual("existing", WildMushroomWorldState.ActiveEntries[0].entryId);
 
             Object.DestroyImmediate(cycle.gameObject);
+            DestroyStrayCoordinators();
+        }
+
+        [Test]
+        public void RestoreFromSave_InSummerSeason_DiscardsRainySnapshots()
+        {
+            var seasonGo = new GameObject("Season_SummerMushroom");
+            SeasonSystem season = seasonGo.AddComponent<SeasonSystem>();
+            season.Initialize(6);
+
+            var snapshots = new[]
+            {
+                new WildMushroomSpawnSnapshot
+                {
+                    entryId = "stale",
+                    itemId = WildMushroomSpawnRules.BrownMushroomId,
+                    sceneName = WildMushroomSpawnRules.ForestSceneName,
+                    worldX = 1f,
+                    worldY = 2f,
+                    expiresOnDay = 50
+                }
+            };
+
+            WildMushroomWorldState.RestoreFromSave(snapshots, currentDay: 6);
+            Assert.AreEqual(0, WildMushroomWorldState.ActiveEntries.Count);
+
+            Object.DestroyImmediate(seasonGo);
+        }
+
+        [Test]
+        public void CaptureForSave_InSummerSeason_ReturnsEmptyEvenWhenActiveHasEntries()
+        {
+            var seasonGo = new GameObject("Season_SummerCapture");
+            SeasonSystem season = seasonGo.AddComponent<SeasonSystem>();
+            season.Initialize(6);
+
+            WildMushroomWorldState.AddBatch(new[]
+            {
+                new WildMushroomSpawnEntry
+                {
+                    entryId = "orphan",
+                    itemId = WildMushroomSpawnRules.BrownMushroomId,
+                    sceneName = WildMushroomSpawnRules.ForestSceneName,
+                    worldX = 1f,
+                    worldY = 1f,
+                    spawnedOnDay = 5,
+                    expiresOnDay = 20
+                }
+            });
+
+            Assert.AreEqual(0, WildMushroomWorldState.CaptureForSave().Length);
+            Assert.AreEqual(0, WildMushroomWorldState.ActiveEntries.Count);
+
+            Object.DestroyImmediate(seasonGo);
         }
 
         [Test]
@@ -188,6 +257,20 @@ namespace FantasyMerchant.Tests.Editor
         {
             var wildGo = new GameObject(nameof(WildMushroomSpawnCoordinator));
             wildGo.AddComponent<WildMushroomSpawnCoordinator>().RefreshDailyCycleBinding();
+        }
+
+        private static void DestroyStrayCoordinators()
+        {
+            WildMushroomSpawnCoordinator[] coordinators = Object.FindObjectsByType<WildMushroomSpawnCoordinator>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+            for (int i = 0; i < coordinators.Length; i++)
+            {
+                if (coordinators[i] != null && coordinators[i].gameObject != null)
+                {
+                    Object.DestroyImmediate(coordinators[i].gameObject);
+                }
+            }
         }
     }
 }

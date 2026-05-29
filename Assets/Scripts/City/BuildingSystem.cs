@@ -52,6 +52,7 @@ namespace FantasyMerchant.City
             public float worldX;
             public float worldY;
             public float worldZ;
+            public string placementSceneName;
         }
 
         private void Awake()
@@ -158,6 +159,11 @@ namespace FantasyMerchant.City
                     continue;
                 }
 
+                if (!BuildingPlacementVisualScope.BelongsToActiveScene(p.placementSceneName))
+                {
+                    continue;
+                }
+
                 SpawnPlacementWorldMarker(p, def);
             }
         }
@@ -212,9 +218,12 @@ namespace FantasyMerchant.City
                 playerStats = PlayerStats.Instance;
             }
 
-            if (playerStats != null && playerStats.Level < def.unlockLevel)
+            int merchantLevel = playerStats != null ? playerStats.Level : 1;
+            int heroLevel = FantasyMerchant.Hero.HeroBuildingUnlockBridge.ResolveActiveHeroLevel();
+            if (!FantasyMerchant.Hero.HeroBuildingUnlockBridge.MeetsDualGate(def, merchantLevel, heroLevel))
             {
-                Debug.Log($"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return false — player level {playerStats.Level} < unlockLevel {def.unlockLevel}.");
+                Debug.Log(
+                    $"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return false — Dual Gate (merchant {merchantLevel}/{def.unlockLevel}, hero {heroLevel}/{def.heroUnlockLevel}).");
                 return false;
             }
 
@@ -231,8 +240,9 @@ namespace FantasyMerchant.City
                 return false;
             }
 
-            inventory.AddItem(def.id, 1);
-            Debug.Log($"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return true — paid {price}G, inventory +1 '{def.id}'.");
+            FantasyMerchant.Inventory.HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero(def.id, 1);
+            FantasyMerchant.Economy.MerchantExpBuildingBuyBridge.OnBuildingPurchased(def.id);
+            Debug.Log($"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return true — paid {price}G, hero bag +1 '{def.id}'.");
             return true;
         }
 
@@ -247,7 +257,14 @@ namespace FantasyMerchant.City
         /// </summary>
         public bool TryPlaceFromInventory(string buildingId, Vector3? worldSpawnPosition)
         {
-            if (Application.isPlaying && !BuildingPlacementSceneRules.IsPlacementAllowedInActiveScene())
+            if (FantasyMerchant.Utilities.UtilityBlueprintPlacementGateBridge.IsUtilityBuildingId(buildingId))
+            {
+                return FantasyMerchant.Utilities.UtilityBlueprintPlacementGateBridge.TryPlaceUtilityBuilding(
+                    buildingId,
+                    worldSpawnPosition);
+            }
+
+            if (Application.isPlaying && !BuildingPlacementSceneRules.IsPlacementAllowedInActiveScene(buildingId))
             {
                 return false;
             }
@@ -267,7 +284,8 @@ namespace FantasyMerchant.City
             var pb = new PlacedBuilding
             {
                 instanceGuid = Guid.NewGuid().ToString("N"),
-                buildingId = def.id
+                buildingId = def.id,
+                placementSceneName = BuildingPlacementVisualScope.CaptureActiveSceneName()
             };
             if (worldSpawnPosition.HasValue)
             {
@@ -308,6 +326,11 @@ namespace FantasyMerchant.City
                 return;
             }
 
+            if (Application.isPlaying && !BuildingPlacementVisualScope.BelongsToActiveScene(pb.placementSceneName))
+            {
+                return;
+            }
+
             string guid = pb.instanceGuid.Trim();
             RemovePlacementVisual(guid);
 
@@ -338,9 +361,21 @@ namespace FantasyMerchant.City
                 scale = Mathf.Clamp(sizeHint, 0.35f, 2.5f);
             }
 
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            if (CommercialPadPlacedBuildingVisualBridge.TryConfigurePlacedMarker(
+                    sr,
+                    def,
+                    pos,
+                    pb.placementSceneName))
+            {
+                CommercialPadPlacedBuildingClickSpawnBridge.EnsureSpawnedMarkerClickable(go, def, guid);
+                placementVisualByGuid[guid] = go;
+                BuildingPlacementSceneRules.AttachMarkerToActivePlacementScene(go);
+                return;
+            }
+
             go.transform.localScale = new Vector3(scale, scale, 1f);
 
-            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
             if (isLivestockPen || isFarmPlot)
             {
                 Texture2D t1 = GetAf001OneByOneWhiteTexture();
@@ -361,6 +396,7 @@ namespace FantasyMerchant.City
                 : new Color(0.42f, 0.76f, 0.88f, 0.92f);
             sr.sortingOrder = 42;
             placementVisualByGuid[guid] = go;
+            BuildingPlacementSceneRules.AttachMarkerToActivePlacementScene(go);
 
 #if UNITY_EDITOR
             if (isLivestockPen)
@@ -468,7 +504,7 @@ namespace FantasyMerchant.City
             string key = instanceGuid.Trim();
             if (placementVisualByGuid.TryGetValue(key, out GameObject go) && go != null)
             {
-                Destroy(go);
+                PlacedBuildingMarkerDestroyBridge.DestroyMarker(go);
             }
 
             placementVisualByGuid.Remove(key);
@@ -534,6 +570,42 @@ namespace FantasyMerchant.City
             return false;
         }
 
+        /// <summary>Removes a placed instance and returns one item to inventory (no sell-back gold).</summary>
+        public bool TryReturnPlacedToInventory(string instanceGuid)
+        {
+            BuildingDataCatalog.EnsureLoaded();
+            ResolveServices();
+            if (string.IsNullOrWhiteSpace(instanceGuid) || inventory == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < placed.Count; i++)
+            {
+                if (placed[i] == null || !string.Equals(placed[i].instanceGuid, instanceGuid, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                string bid = placed[i].buildingId;
+                AnimalFarmSystem farm = AnimalFarmSystem.Instance;
+                if (farm == null)
+                {
+                    farm = UnityEngine.Object.FindFirstObjectByType<AnimalFarmSystem>();
+                }
+
+                farm?.RemovePenRefundContents(instanceGuid);
+                RemovePlacementVisual(instanceGuid);
+                inventory.AddItem(bid, 1);
+                placed.RemoveAt(i);
+                AddCount(bid, -1);
+                PlacementsChanged?.Invoke();
+                return true;
+            }
+
+            return false;
+        }
+
         public bool TrySellFromInventory(string buildingId, int quantity)
         {
             BuildingDataCatalog.EnsureLoaded();
@@ -561,6 +633,11 @@ namespace FantasyMerchant.City
 
         private void HandleHourChanged(int _)
         {
+            if (BuildingOpexLoadGuard.ShouldSuppressHourlyOpex)
+            {
+                return;
+            }
+
             BuildingDataCatalog.EnsureLoaded();
             ResolveServices();
             if (ledger == null || placed.Count == 0)
@@ -696,7 +773,8 @@ namespace FantasyMerchant.City
                     buildingId = p.buildingId.Trim(),
                     worldX = p.worldX,
                     worldY = p.worldY,
-                    worldZ = p.worldZ
+                    worldZ = p.worldZ,
+                    placementSceneName = p.placementSceneName
                 });
             }
 
@@ -794,7 +872,8 @@ namespace FantasyMerchant.City
                     buildingId = bid,
                     worldX = s.worldX,
                     worldY = s.worldY,
-                    worldZ = s.worldZ
+                    worldZ = s.worldZ,
+                    placementSceneName = s.placementSceneName
                 };
                 placed.Add(pb);
                 AddCount(bid, 1);

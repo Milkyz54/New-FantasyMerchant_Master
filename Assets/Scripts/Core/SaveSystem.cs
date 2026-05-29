@@ -133,6 +133,7 @@ namespace FantasyMerchant.Core
             file.raidTimeRemaining = raidSnap != null ? raidSnap.GetRaidTimeRemainingForPersistence() : 0f;
             CityFinanceSystem finance = UnityEngine.Object.FindFirstObjectByType<CityFinanceSystem>(UnityEngine.FindObjectsInactive.Include);
             finance?.PopulateLoanFieldsForSave(file);
+            GameSaveHeroEquipmentWireBridge.PopulateCaptureFields(file);
             return file;
         }
 
@@ -205,6 +206,8 @@ namespace FantasyMerchant.Core
             {
                 ApplyPlayerHeroId(file.playerHeroId);
             }
+
+            GameSaveHeroEquipmentWireBridge.ApplyFromSaveFile(file);
         }
 
         private static InventoryItemSnapshot[] CaptureInventorySnapshotsForSave()

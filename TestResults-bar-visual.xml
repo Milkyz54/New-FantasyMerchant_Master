@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Failed(Child)" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.179364">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="238" result="Failed" site="Child" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.179364" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1300" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="238" result="Failed" site="Child" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.175607" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="42184" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1301" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="238" result="Failed" site="Child" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.174664" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1302" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="238" result="Failed" site="Child" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.173801" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1303" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="238" result="Failed" site="Child" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.172903" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1045" name="CityRaidDurabilityHudRulesTests" fullname="FantasyMerchant.Tests.Editor.CityRaidDurabilityHudRulesTests" classname="FantasyMerchant.Tests.Editor.CityRaidDurabilityHudRulesTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.010632" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1049" name="FormatDurabilityLine_UsesDisplayNameAndClamps" fullname="FantasyMerchant.Tests.Editor.CityRaidDurabilityHudRulesTests.FormatDurabilityLine_UsesDisplayNameAndClamps" methodname="FormatDurabilityLine_UsesDisplayNameAndClamps" classname="FantasyMerchant.Tests.Editor.CityRaidDurabilityHudRulesTests" runstate="Runnable" seed="2005861138" result="Passed" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.005156" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1048" name="ShouldShow_BossPresentInCityIndoor_ReturnsTrue" fullname="FantasyMerchant.Tests.Editor.CityRaidDurabilityHudRulesTests.ShouldShow_BossPresentInCityIndoor_ReturnsTrue" methodname="ShouldShow_BossPresentInCityIndoor_ReturnsTrue" classname="FantasyMerchant.Tests.Editor.CityRaidDurabilityHudRulesTests" runstate="Runnable" seed="424741688" result="Passed" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.000185" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1046" name="ShouldShow_InCityIndoorDuringWarning_ReturnsTrue" fullname="FantasyMerchant.Tests.Editor.CityRaidDurabilityHudRulesTests.ShouldShow_InCityIndoorDuringWarning_ReturnsTrue" methodname="ShouldShow_InCityIndoorDuringWarning_ReturnsTrue" classname="FantasyMerchant.Tests.Editor.CityRaidDurabilityHudRulesTests" runstate="Runnable" seed="1119266748" result="Passed" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.000028" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1047" name="ShouldShow_InMainScene_ReturnsFalse" fullname="FantasyMerchant.Tests.Editor.CityRaidDurabilityHudRulesTests.ShouldShow_InMainScene_ReturnsFalse" methodname="ShouldShow_InMainScene_ReturnsFalse" classname="FantasyMerchant.Tests.Editor.CityRaidDurabilityHudRulesTests" runstate="Runnable" seed="904730584" result="Passed" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.000067" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1198" name="RaidCombatPlayerStatsAuthorityTests" fullname="FantasyMerchant.Tests.Editor.RaidCombatPlayerStatsAuthorityTests" classname="FantasyMerchant.Tests.Editor.RaidCombatPlayerStatsAuthorityTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.149120" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1199" name="ResolveAuthoritative_PrefersTaggedPlayerOverStaleInstance" fullname="FantasyMerchant.Tests.Editor.RaidCombatPlayerStatsAuthorityTests.ResolveAuthoritative_PrefersTaggedPlayerOverStaleInstance" methodname="ResolveAuthoritative_PrefersTaggedPlayerOverStaleInstance" classname="FantasyMerchant.Tests.Editor.RaidCombatPlayerStatsAuthorityTests" runstate="Runnable" seed="339435659" result="Passed" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.148542" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1200" name="RuntimeHudFillVisualTests" fullname="FantasyMerchant.Tests.Editor.RuntimeHudFillVisualTests" classname="FantasyMerchant.Tests.Editor.RuntimeHudFillVisualTests" runstate="Runnable" testcasecount="1" result="Failed" site="Child" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.009529" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1201" name="ApplyRatio_SetsFillAmountAndWidth" fullname="FantasyMerchant.Tests.Editor.RuntimeHudFillVisualTests.ApplyRatio_SetsFillAmountAndWidth" methodname="ApplyRatio_SetsFillAmountAndWidth" classname="FantasyMerchant.Tests.Editor.RuntimeHudFillVisualTests" runstate="Runnable" seed="187701552" result="Failed" start-time="2026-05-20 03:09:42Z" end-time="2026-05-20 03:09:42Z" duration="0.008907" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: 70.0f +/- 1.0f
+  But was:  35.0f
+]]></message>
+                  <stack-trace><![CDATA[at FantasyMerchant.Tests.Editor.RuntimeHudFillVisualTests.ApplyRatio_SetsFillAmountAndWidth () [0x000ca] in /Users/lelux/New-FantasyMerchant_Master/Assets/Tests/Editor/RuntimeHudFillVisualTests.cs:27
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

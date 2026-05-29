@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-24 06:01:12Z" end-time="2026-05-24 06:01:12Z" duration="0.0589918">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="680" result="Failed" site="Child" start-time="2026-05-24 06:01:12Z" end-time="2026-05-24 06:01:12Z" duration="0.058992" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1893" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="680" result="Failed" site="Child" start-time="2026-05-24 06:01:12Z" end-time="2026-05-24 06:01:12Z" duration="0.052135" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="14541" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1894" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="680" result="Failed" site="Child" start-time="2026-05-24 06:01:12Z" end-time="2026-05-24 06:01:12Z" duration="0.048546" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1895" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="680" result="Failed" site="Child" start-time="2026-05-24 06:01:12Z" end-time="2026-05-24 06:01:12Z" duration="0.045012" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1896" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="680" result="Failed" site="Child" start-time="2026-05-24 06:01:12Z" end-time="2026-05-24 06:01:12Z" duration="0.041128" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1574" name="NpcCraftFoodCraftRulesTests" fullname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftRulesTests" classname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftRulesTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-05-24 06:01:12Z" end-time="2026-05-24 06:01:12Z" duration="0.033690" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1575" name="IsFoodRecipeId_MatchesFdAndFcPrefixes" fullname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftRulesTests.IsFoodRecipeId_MatchesFdAndFcPrefixes" methodname="IsFoodRecipeId_MatchesFdAndFcPrefixes" classname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftRulesTests" runstate="Runnable" seed="391399371" result="Passed" start-time="2026-05-24 06:01:12Z" end-time="2026-05-24 06:01:12Z" duration="0.018172" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1577" name="TryCraftRecipe_Food_DoesNotDeliverToMerchantWhenBagFull" fullname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftRulesTests.TryCraftRecipe_Food_DoesNotDeliverToMerchantWhenBagFull" methodname="TryCraftRecipe_Food_DoesNotDeliverToMerchantWhenBagFull" classname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftRulesTests" runstate="Runnable" seed="1830995542" result="Failed" start-time="2026-05-24 06:01:12Z" end-time="2026-05-24 06:01:12Z" duration="0.007917" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at FantasyMerchant.Tests.Editor.NpcCraftFoodCraftRulesTests.TryCraftRecipe_Food_DoesNotDeliverToMerchantWhenBagFull () [0x00080] in /Users/lelux/New-FantasyMerchant_Master/Assets/Tests/Editor/NpcCraftFoodCraftRulesTests.cs:82
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1576" name="TryDeliverFoodOutput_GrantsToHeroBagOnly" fullname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftRulesTests.TryDeliverFoodOutput_GrantsToHeroBagOnly" methodname="TryDeliverFoodOutput_GrantsToHeroBagOnly" classname="FantasyMerchant.Tests.Editor.NpcCraftFoodCraftRulesTests" runstate="Runnable" seed="826554800" result="Passed" start-time="2026-05-24 06:01:12Z" end-time="2026-05-24 06:01:12Z" duration="0.001528" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

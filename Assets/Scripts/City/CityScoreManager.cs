@@ -12,6 +12,7 @@ namespace FantasyMerchant.City
 
         private float lastSentimentScore;
         private int lastNetCarbon;
+        private int utilityHappiness;
         private bool blockProductionCached;
         private bool blockNewBuildingsCached;
 
@@ -113,6 +114,13 @@ namespace FantasyMerchant.City
             return lastNetCarbon;
         }
 
+        public int UtilityHappiness => utilityHappiness;
+
+        public void SetUtilityHappiness(int value)
+        {
+            utilityHappiness = value;
+        }
+
         private float ComputeAverageSentimentScore()
         {
             BuildingSystem bs = BuildingSystem.Instance;
@@ -190,7 +198,9 @@ namespace FantasyMerchant.City
                 sum += s;
             }
 
-            return sum / (float)list.Count;
+            float average = sum / (float)list.Count;
+            average += BuildingCityBuffSentimentBridge.GetSentimentBonusPoints();
+            return average;
         }
 
         private int ComputeNetCarbon()

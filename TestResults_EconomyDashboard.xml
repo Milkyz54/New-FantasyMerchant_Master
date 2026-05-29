@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="16" result="Passed" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.0335016">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="407" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.033502" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1528" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="407" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.029240" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="34144" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1529" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="407" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.027524" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1530" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="407" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.025919" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1531" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="407" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.024199" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1176" name="EconomyDashboardAlertRulesTests" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardAlertRulesTests" classname="FantasyMerchant.Tests.Editor.EconomyDashboardAlertRulesTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.009741" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1177" name="CollectAlerts_NegativePnl_AddsWarning" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardAlertRulesTests.CollectAlerts_NegativePnl_AddsWarning" methodname="CollectAlerts_NegativePnl_AddsWarning" classname="FantasyMerchant.Tests.Editor.EconomyDashboardAlertRulesTests" runstate="Runnable" seed="1190783521" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.004189" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1178" name="CollectAlerts_NoIssues_AddsOkLine" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardAlertRulesTests.CollectAlerts_NoIssues_AddsOkLine" methodname="CollectAlerts_NoIssues_AddsOkLine" classname="FantasyMerchant.Tests.Editor.EconomyDashboardAlertRulesTests" runstate="Runnable" seed="1433152131" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000090" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1179" name="EconomyDashboardHistoryDisplayRulesTests" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardHistoryDisplayRulesTests" classname="FantasyMerchant.Tests.Editor.EconomyDashboardHistoryDisplayRulesTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.003365" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1180" name="BuildDisplayPnlSeries_IncludesTodayFromLedger" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardHistoryDisplayRulesTests.BuildDisplayPnlSeries_IncludesTodayFromLedger" methodname="BuildDisplayPnlSeries_IncludesTodayFromLedger" classname="FantasyMerchant.Tests.Editor.EconomyDashboardHistoryDisplayRulesTests" runstate="Runnable" seed="266780656" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.002840" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1181" name="EconomyDashboardHistoryRulesTests" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardHistoryRulesTests" classname="FantasyMerchant.Tests.Editor.EconomyDashboardHistoryRulesTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000950" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1184" name="Clear_ResetsCount" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardHistoryRulesTests.Clear_ResetsCount" methodname="Clear_ResetsCount" classname="FantasyMerchant.Tests.Editor.EconomyDashboardHistoryRulesTests" runstate="Runnable" seed="796755745" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000195" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1183" name="FormatHistoryLines_ShowsTodayLabel" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardHistoryRulesTests.FormatHistoryLines_ShowsTodayLabel" methodname="FormatHistoryLines_ShowsTodayLabel" classname="FantasyMerchant.Tests.Editor.EconomyDashboardHistoryRulesTests" runstate="Runnable" seed="1784112150" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000124" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1182" name="RecordDayPnl_KeepsLastSevenDays" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardHistoryRulesTests.RecordDayPnl_KeepsLastSevenDays" methodname="RecordDayPnl_KeepsLastSevenDays" classname="FantasyMerchant.Tests.Editor.EconomyDashboardHistoryRulesTests" runstate="Runnable" seed="1064805415" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000075" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1185" name="EconomyDashboardMetricsSnapshotRulesTests" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardMetricsSnapshotRulesTests" classname="FantasyMerchant.Tests.Editor.EconomyDashboardMetricsSnapshotRulesTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.001481" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1186" name="BuildSnapshot_ComputesPnlFromLedgerToday" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardMetricsSnapshotRulesTests.BuildSnapshot_ComputesPnlFromLedgerToday" methodname="BuildSnapshot_ComputesPnlFromLedgerToday" classname="FantasyMerchant.Tests.Editor.EconomyDashboardMetricsSnapshotRulesTests" runstate="Runnable" seed="687518827" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000270" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1187" name="BuildSnapshot_NightZeroesTourismVisitors" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardMetricsSnapshotRulesTests.BuildSnapshot_NightZeroesTourismVisitors" methodname="BuildSnapshot_NightZeroesTourismVisitors" classname="FantasyMerchant.Tests.Editor.EconomyDashboardMetricsSnapshotRulesTests" runstate="Runnable" seed="28711138" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000982" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1188" name="EconomyDashboardPhaseGateRulesTests" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardPhaseGateRulesTests" classname="FantasyMerchant.Tests.Editor.EconomyDashboardPhaseGateRulesTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000380" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1190" name="Phase2_BlocksDashboard" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardPhaseGateRulesTests.Phase2_BlocksDashboard" methodname="Phase2_BlocksDashboard" classname="FantasyMerchant.Tests.Editor.EconomyDashboardPhaseGateRulesTests" runstate="Runnable" seed="1030923811" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000089" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1189" name="Phase3_AllowsDashboard" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardPhaseGateRulesTests.Phase3_AllowsDashboard" methodname="Phase3_AllowsDashboard" classname="FantasyMerchant.Tests.Editor.EconomyDashboardPhaseGateRulesTests" runstate="Runnable" seed="1813732568" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000031" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1191" name="EconomyDashboardProgressionBridgeTests" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardProgressionBridgeTests" classname="FantasyMerchant.Tests.Editor.EconomyDashboardProgressionBridgeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000935" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1192" name="ApplyPhase_Phase3_ActivatesDashboardHost" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardProgressionBridgeTests.ApplyPhase_Phase3_ActivatesDashboardHost" methodname="ApplyPhase_Phase3_ActivatesDashboardHost" classname="FantasyMerchant.Tests.Editor.EconomyDashboardProgressionBridgeTests" runstate="Runnable" seed="1010845824" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000744" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1193" name="EconomyDashboardSparklineRulesTests" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardSparklineRulesTests" classname="FantasyMerchant.Tests.Editor.EconomyDashboardSparklineRulesTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000538" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1196" name="BuildFromPnlValues_Empty_ReturnsPlaceholder" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardSparklineRulesTests.BuildFromPnlValues_Empty_ReturnsPlaceholder" methodname="BuildFromPnlValues_Empty_ReturnsPlaceholder" classname="FantasyMerchant.Tests.Editor.EconomyDashboardSparklineRulesTests" runstate="Runnable" seed="887009526" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000108" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1195" name="BuildFromPnlValues_FlatValues_UsesMiddleBar" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardSparklineRulesTests.BuildFromPnlValues_FlatValues_UsesMiddleBar" methodname="BuildFromPnlValues_FlatValues_UsesMiddleBar" classname="FantasyMerchant.Tests.Editor.EconomyDashboardSparklineRulesTests" runstate="Runnable" seed="407368338" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000116" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1194" name="BuildFromPnlValues_ReturnsBarPerDay" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardSparklineRulesTests.BuildFromPnlValues_ReturnsBarPerDay" methodname="BuildFromPnlValues_ReturnsBarPerDay" classname="FantasyMerchant.Tests.Editor.EconomyDashboardSparklineRulesTests" runstate="Runnable" seed="1808518850" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000039" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1197" name="EconomyDashboardTimeIndicatorRulesTests" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardTimeIndicatorRulesTests" classname="FantasyMerchant.Tests.Editor.EconomyDashboardTimeIndicatorRulesTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000612" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1199" name="FormatHeaderTime_Night_IncludesNightPrefix" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardTimeIndicatorRulesTests.FormatHeaderTime_Night_IncludesNightPrefix" methodname="FormatHeaderTime_Night_IncludesNightPrefix" classname="FantasyMerchant.Tests.Editor.EconomyDashboardTimeIndicatorRulesTests" runstate="Runnable" seed="227947600" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000377" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1198" name="FormatHeaderTime_NullSystem_ReturnsPlaceholder" fullname="FantasyMerchant.Tests.Editor.EconomyDashboardTimeIndicatorRulesTests.FormatHeaderTime_NullSystem_ReturnsPlaceholder" methodname="FormatHeaderTime_NullSystem_ReturnsPlaceholder" classname="FantasyMerchant.Tests.Editor.EconomyDashboardTimeIndicatorRulesTests" runstate="Runnable" seed="1380342006" result="Passed" start-time="2026-05-21 13:50:01Z" end-time="2026-05-21 13:50:01Z" duration="0.000029" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,68 @@
+using FantasyMerchant.City;
+using FantasyMerchant.Core;
+using FantasyMerchant.Economy;
+using FantasyMerchant.Environment;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace FantasyMerchant.Tests.Editor
+{
+    public class LoanDelinquencyStreakBridgeTests
+    {
+        [Test]
+        public void Refresh_IncrementsStreakWhenInstallmentNotPaid()
+        {
+            LoanDelinquencyStreakBridge.ResetForTests();
+
+            var ledgerGo = new GameObject("ledger");
+            var inventoryGo = new GameObject("inventory");
+            var cityGo = new GameObject("city");
+            var dailyGo = new GameObject("daily");
+            var financeGo = new GameObject("finance");
+
+            var ledger = ledgerGo.AddComponent<LedgerSystem>();
+            var inventory = inventoryGo.AddComponent<InventorySystem>();
+            var city = cityGo.AddComponent<CityBuildingSystem>();
+            var daily = dailyGo.AddComponent<DailyCycleSystem>();
+            var finance = financeGo.AddComponent<CityFinanceSystem>();
+
+            ledger.Initialize();
+            inventory.Initialize();
+            city.Initialize(ledger, inventory);
+            daily.Initialize();
+            finance.Initialize(ledger, city, daily);
+            finance.SetLoansEnabled(true);
+            Assert.IsTrue(finance.TryTakeLoan("STARTER_LOAN"));
+
+            finance.TickDailyFinance();
+            LoanDelinquencyStreakBridge.RefreshAfterFinanceDayTick(finance, 1);
+            Assert.AreEqual(1, LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays);
+
+            finance.TickDailyFinance();
+            LoanDelinquencyStreakBridge.RefreshAfterFinanceDayTick(finance, 2);
+            Assert.AreEqual(2, LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays);
+
+            LoanManualPaymentDayBridge.NotifyManualDebtPayment();
+            Assert.AreEqual(0, LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays);
+
+            finance.TickDailyFinance();
+            LoanDelinquencyStreakBridge.RefreshAfterFinanceDayTick(finance, 3);
+            Assert.AreEqual(1, LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays);
+
+            finance.TickDailyFinance();
+            LoanDelinquencyStreakBridge.RefreshAfterFinanceDayTick(finance, 4);
+            Assert.AreEqual(2, LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays);
+
+            finance.TickDailyFinance();
+            LoanDelinquencyStreakBridge.RefreshAfterFinanceDayTick(finance, 5);
+            Assert.AreEqual(3, LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays);
+            Assert.IsTrue(LoanDelinquencyActionRules.ShouldRunApeSabotage(finance));
+
+            Object.DestroyImmediate(ledgerGo);
+            Object.DestroyImmediate(inventoryGo);
+            Object.DestroyImmediate(cityGo);
+            Object.DestroyImmediate(dailyGo);
+            Object.DestroyImmediate(financeGo);
+        }
+    }
+}

@@ -23,17 +23,37 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void IsPlacementAllowed_MainAndCityIndoor_True()
+        public void IsPlacementAllowed_FarmPlot_MainOnly()
         {
-            Assert.IsTrue(BuildingPlacementSceneRules.IsPlacementAllowed(CityNavContext.MainSceneName));
-            Assert.IsTrue(BuildingPlacementSceneRules.IsPlacementAllowed(CityNavContext.CityIndoorSceneName));
+            Assert.IsTrue(BuildingPlacementSceneRules.IsPlacementAllowed(
+                CityNavContext.MainSceneName, FarmPlotWorldInteract.FarmPlotBuildingId));
+            Assert.IsFalse(BuildingPlacementSceneRules.IsPlacementAllowed(
+                CityNavContext.CityIndoorSceneName, FarmPlotWorldInteract.FarmPlotBuildingId));
+        }
+
+        [Test]
+        public void IsPlacementAllowed_LivestockPen_MainOnly()
+        {
+            Assert.IsTrue(BuildingPlacementSceneRules.IsPlacementAllowed(
+                CityNavContext.MainSceneName, AnimalFarmSystem.LivestockPenBuildingId));
+            Assert.IsFalse(BuildingPlacementSceneRules.IsPlacementAllowed(
+                CityNavContext.CityIndoorSceneName, AnimalFarmSystem.LivestockPenBuildingId));
+        }
+
+        [Test]
+        public void IsPlacementAllowed_CommercialBuilding_CityIndoorOnly()
+        {
+            Assert.IsFalse(BuildingPlacementSceneRules.IsPlacementAllowed(
+                CityNavContext.MainSceneName, "EC003"));
+            Assert.IsTrue(BuildingPlacementSceneRules.IsPlacementAllowed(
+                CityNavContext.CityIndoorSceneName, "EC003"));
         }
 
         [Test]
         public void IsPlacementAllowed_ShopInterior_False()
         {
-            Assert.IsFalse(BuildingPlacementSceneRules.IsPlacementAllowed("ShopInterior_Seed"));
-            Assert.IsFalse(BuildingPlacementSceneRules.IsPlacementAllowed("ForestZone"));
+            Assert.IsFalse(BuildingPlacementSceneRules.IsPlacementAllowed("ShopInterior_Seed", "EC003"));
+            Assert.IsFalse(BuildingPlacementSceneRules.IsPlacementAllowed("ForestZone", FarmPlotWorldInteract.FarmPlotBuildingId));
         }
 
         [Test]

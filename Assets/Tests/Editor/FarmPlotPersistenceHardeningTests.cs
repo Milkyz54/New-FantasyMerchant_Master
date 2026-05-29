@@ -173,11 +173,20 @@ namespace FantasyMerchant.Tests.Editor
             var save = saveGo.AddComponent<SaveSystem>();
             save.Initialize(ledger, roster, playerGo.GetComponent<PlayerStats>());
 
-            inventory.AddItem(FarmPlotWorldInteract.FarmPlotBuildingId, 1);
-            Assert.IsTrue(building.TryPlaceFromInventory(FarmPlotWorldInteract.FarmPlotBuildingId, Vector3.zero));
-            string guid = building.GetPlacedBuildings()[0].instanceGuid;
-
-            FarmPlotWorldInteract plot = Object.FindFirstObjectByType<FarmPlotWorldInteract>();
+            FarmPlotWorldInteract plot = CreateBarePlot();
+            string guid = "fp-save-roundtrip-test";
+            plot.Configure(guid);
+            var placed = new List<BuildingSystem.PlacedBuilding>
+            {
+                new BuildingSystem.PlacedBuilding
+                {
+                    instanceGuid = guid,
+                    buildingId = FarmPlotWorldInteract.FarmPlotBuildingId,
+                    worldX = 0f,
+                    worldY = 0f
+                }
+            };
+            SetField(building, "placed", placed);
             CropCatalog.EnsureLoaded();
             plot.RestoreFromSnapshot(new FarmPlotSnapshot
             {

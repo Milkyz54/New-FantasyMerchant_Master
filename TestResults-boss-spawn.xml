@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-20 03:37:56Z" end-time="2026-05-20 03:37:56Z" duration="0.0340912">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="243" result="Passed" start-time="2026-05-20 03:37:56Z" end-time="2026-05-20 03:37:56Z" duration="0.034091" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1308" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="243" result="Passed" start-time="2026-05-20 03:37:56Z" end-time="2026-05-20 03:37:56Z" duration="0.030481" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="43033" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1309" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="243" result="Passed" start-time="2026-05-20 03:37:56Z" end-time="2026-05-20 03:37:56Z" duration="0.029537" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1310" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="243" result="Passed" start-time="2026-05-20 03:37:56Z" end-time="2026-05-20 03:37:56Z" duration="0.028748" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1311" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="243" result="Passed" start-time="2026-05-20 03:37:56Z" end-time="2026-05-20 03:37:56Z" duration="0.028028" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1016" name="BossRaidCommerceSpawnRulesTests" fullname="FantasyMerchant.Tests.Editor.BossRaidCommerceSpawnRulesTests" classname="FantasyMerchant.Tests.Editor.BossRaidCommerceSpawnRulesTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-20 03:37:56Z" end-time="2026-05-20 03:37:56Z" duration="0.009049" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1017" name="CanStartActiveRaid_RequiresBossPrefabOnly" fullname="FantasyMerchant.Tests.Editor.BossRaidCommerceSpawnRulesTests.CanStartActiveRaid_RequiresBossPrefabOnly" methodname="CanStartActiveRaid_RequiresBossPrefabOnly" classname="FantasyMerchant.Tests.Editor.BossRaidCommerceSpawnRulesTests" runstate="Runnable" seed="1903413998" result="Passed" start-time="2026-05-20 03:37:56Z" end-time="2026-05-20 03:37:56Z" duration="0.004146" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1018" name="BossRaidManagerTests" fullname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" classname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-20 03:37:56Z" end-time="2026-05-20 03:37:56Z" duration="0.015459" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1020" name="HourMatchingCsv_TransitionsToWarning" fullname="FantasyMerchant.Tests.Editor.BossRaidManagerTests.HourMatchingCsv_TransitionsToWarning" methodname="HourMatchingCsv_TransitionsToWarning" classname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" runstate="Runnable" seed="262664423" result="Passed" start-time="2026-05-20 03:37:56Z" end-time="2026-05-20 03:37:56Z" duration="0.014140" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1019" name="Initialize_LoadsWavesFromCsv" fullname="FantasyMerchant.Tests.Editor.BossRaidManagerTests.Initialize_LoadsWavesFromCsv" methodname="Initialize_LoadsWavesFromCsv" classname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" runstate="Runnable" seed="2079925112" result="Passed" start-time="2026-05-20 03:37:56Z" end-time="2026-05-20 03:37:56Z" duration="0.000587" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1021" name="SoftIntroWarning_StartsWarningState" fullname="FantasyMerchant.Tests.Editor.BossRaidManagerTests.SoftIntroWarning_StartsWarningState" methodname="SoftIntroWarning_StartsWarningState" classname="FantasyMerchant.Tests.Editor.BossRaidManagerTests" runstate="Runnable" seed="168184522" result="Passed" start-time="2026-05-20 03:37:56Z" end-time="2026-05-20 03:37:56Z" duration="0.000242" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

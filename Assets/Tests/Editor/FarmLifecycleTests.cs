@@ -7,6 +7,43 @@ namespace FantasyMerchant.Tests.Editor
 {
     public class FarmLifecycleTests
     {
+        [SetUp]
+        public void SetUp()
+        {
+            TearDownLeftoverEnvironmentHosts();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            TearDownLeftoverEnvironmentHosts();
+        }
+
+        private static void TearDownLeftoverEnvironmentHosts()
+        {
+            DailyCycleSystem[] cycles = Object.FindObjectsByType<DailyCycleSystem>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+            for (int i = 0; i < cycles.Length; i++)
+            {
+                if (cycles[i] != null)
+                {
+                    Object.DestroyImmediate(cycles[i].gameObject);
+                }
+            }
+
+            FarmSystem[] farms = Object.FindObjectsByType<FarmSystem>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+            for (int i = 0; i < farms.Length; i++)
+            {
+                if (farms[i] != null)
+                {
+                    Object.DestroyImmediate(farms[i].gameObject);
+                }
+            }
+        }
+
         [Test]
         public void WateredTile_GrowsOnDayAdvance_AndBecomesReady()
         {
@@ -24,7 +61,7 @@ namespace FantasyMerchant.Tests.Editor
             var fatigue = fatigueGo.AddComponent<FantasyMerchant.Hero.FatigueSystem>();
             var inventory = invGo.AddComponent<FantasyMerchant.Economy.InventorySystem>();
 
-            daily.Initialize();
+            // Do not call daily.Initialize() here — it auto-spawns Season/Weather with multipliers that can block growth in isolation.
             table.Initialize();
             fatigue.Initialize();
             inventory.Initialize();

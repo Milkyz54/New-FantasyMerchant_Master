@@ -10,7 +10,8 @@ namespace FantasyMerchant.Map
         Cashier = 2,
         Partner = 3,
         ServiceWedding = 4,
-        ServiceConstruction = 5
+        ServiceConstruction = 5,
+        LoanApeBroker = 6
     }
 
     public readonly struct ShopNpcSpawnDef
@@ -113,7 +114,9 @@ namespace FantasyMerchant.Map
 
         private static ShopInteriorDef[] BuildAll()
         {
-            Vector3 spawn = new Vector3(0f, 0f, 0f);
+            // Spawn just inside the entrance door (exit portal at y=-3.5) so the hero
+            // appears at the shop doorway instead of mid-room.
+            Vector3 spawn = new Vector3(0f, -2.5f, 0f);
             Vector3 exit = new Vector3(0f, -3.5f, 0f);
             Vector2 patrol = new Vector2(5.5f, 3.5f);
 
@@ -290,6 +293,19 @@ namespace FantasyMerchant.Map
                     {
                         new ShopNpcSpawnDef("Robin", string.Empty, new Color(0.95f, 0.55f, 0.2f, 1f),
                             new Vector3(1f, 0.5f, 0f), ShopNpcSpawnRole.ServiceConstruction)
+                    }),
+                new ShopInteriorDef(
+                    "ShopInterior_ApeLoan",
+                    "Door_ApeLoan",
+                    new Vector3(-14f, -4.2f, 0f),
+                    spawn,
+                    exit,
+                    patrol,
+                    new[]
+                    {
+                        new ShopNpcSpawnDef("LoanSharkApeNpc", string.Empty,
+                            new Color(0.85f, 0.55f, 0.2f, 1f),
+                            new Vector3(1f, 0.5f, 0f), ShopNpcSpawnRole.LoanApeBroker)
                     })
             };
         }

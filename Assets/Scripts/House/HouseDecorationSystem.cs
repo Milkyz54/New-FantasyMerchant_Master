@@ -553,6 +553,7 @@ namespace FantasyMerchant.House
             Color tint = new Color(0.2f, 0.85f, 1f, 1f);
             bool isTv = false;
             bool isLamp = false;
+            bool isWardrobe = false;
             if (TryGetDefinition(it.itemId, out FurnitureDefinition def) && def != null)
             {
                 if (def.isTv)
@@ -564,6 +565,11 @@ namespace FantasyMerchant.House
                 {
                     tint = new Color(1f, 0.95f, 0.55f, 1f);
                     isLamp = true;
+                }
+                else if (def.isWardrobe)
+                {
+                    tint = new Color(0.72f, 0.45f, 0.95f, 1f);
+                    isWardrobe = true;
                 }
             }
 
@@ -583,6 +589,12 @@ namespace FantasyMerchant.House
             {
                 LampAutoController lamp = go.AddComponent<LampAutoController>();
                 lamp.Configure(it.itemId);
+            }
+
+            if (isWardrobe)
+            {
+                HouseWardrobeInteraction wardrobe = go.AddComponent<HouseWardrobeInteraction>();
+                wardrobe.Configure(it.itemId);
             }
 
             placementVisuals[it.instanceGuid] = go;

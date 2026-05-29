@@ -1,11 +1,12 @@
 using System;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Utilities;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace FantasyMerchant.City
 {
-    /// <summary>Free-place mode: ghost at cursor, LMB confirm, Esc cancel (inventory unchanged until confirm).</summary>
+    /// <summary>Free-place mode: ghost at cursor, RMB confirm, Esc cancel (hero bag unchanged until confirm).</summary>
     [DisallowMultipleComponent]
     public class BuildingPlacementMode : MonoBehaviour
     {
@@ -100,9 +101,9 @@ namespace FantasyMerchant.City
                 EndPlacementSilently();
             }
 
-            if (Application.isPlaying && !BuildingPlacementSceneRules.IsPlacementAllowedInActiveScene())
+            if (Application.isPlaying && !BuildingPlacementSceneRules.IsPlacementAllowedInActiveScene(buildingId))
             {
-                Debug.LogWarning("[BuildingPlacementMode] Begin aborted: active scene does not allow building placement (use Main or CityIndoor).");
+                Debug.LogWarning("[BuildingPlacementMode] Begin aborted: building cannot be placed in this scene (farm=Main, commercial=CityIndoor).");
                 onFinished?.Invoke(true);
                 return;
             }
@@ -116,11 +117,10 @@ namespace FantasyMerchant.City
                 return;
             }
 
-            InventorySystem inv = BuildingPlacementRuntimeResolver.ResolveInventory();
-            int count = inv != null ? inv.GetCount(def.id) : 0;
-            if (inv == null || count < 1)
+            int count = BuildingPlacementHeroBagBridge.CountActiveHeroItem(def.id);
+            if (count < 1)
             {
-                Debug.LogWarning($"[BuildingPlacementMode] Begin aborted: inventory missing or count={count} for def.id=\"{def.id}\".");
+                Debug.LogWarning($"[BuildingPlacementMode] Begin aborted: hero bag count={count} for def.id=\"{def.id}\".");
                 onFinished?.Invoke(true);
                 return;
             }
@@ -174,12 +174,19 @@ namespace FantasyMerchant.City
                 return;
             }
 
-            if (Input.GetMouseButtonDown(0))
+            if (Input.GetMouseButtonDown(1))
             {
+                PlacedBuildingPanelClickSuppressBridge.NotifyPlacementConfirmClick();
                 Vector3 world = ScreenToBuildingPlane(Input.mousePosition);
-                BuildingSystem bs = BuildingPlacementRuntimeResolver.ResolveBuildingSystem();
-                bool ok = bs != null && bs.TryPlaceFromInventory(pendingBuildingId, world);
-                Debug.Log($"[BuildingPlacementMode] Confirm click world={world} TryPlaceFromInventory={(ok ? "SUCCESS" : "FAIL")} buildingId=\"{pendingBuildingId}\"");
+                if (BuildingPlacementSceneRules.IsCommercialPlacementSceneActive()
+                    && !BuildingPlacementCommercialPadRules.IsAllowedPlacementPosition(world))
+                {
+                    Debug.LogWarning("[BuildingPlacementMode] Place on the right commercial building pad only.");
+                    return;
+                }
+
+                bool ok = BuildingPlacementHeroBagBridge.TryPlaceFromActiveHeroBag(pendingBuildingId, world);
+                Debug.Log($"[BuildingPlacementMode] Confirm RMB world={world} TryPlaceFromHeroBag={(ok ? "SUCCESS" : "FAIL")} buildingId=\"{pendingBuildingId}\"");
                 if (ok)
                 {
                     EndModeAfterSuccessfulPlace();
@@ -246,6 +253,17 @@ namespace FantasyMerchant.City
             ghost.transform.localScale = new Vector3(scale, scale, 1f);
 
             SpriteRenderer sr = ghost.AddComponent<SpriteRenderer>();
+            if (UtilityBuildingPlacementVisualBridge.TryConfigureGhost(ghostDef.id, ghost))
+            {
+                return;
+            }
+
+            if (CommercialPadPlacedBuildingVisualBridge.TryConfigureGhost(sr, ghostDef, ghost.transform))
+            {
+                return;
+            }
+
+            ghost.transform.localScale = new Vector3(scale, scale, 1f);
             Texture2D t = Texture2D.whiteTexture;
             sr.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 64f);
             sr.color = new Color(0.55f, 0.88f, 0.95f, 0.45f);

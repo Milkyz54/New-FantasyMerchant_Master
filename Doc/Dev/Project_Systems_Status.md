@@ -137,12 +137,13 @@
 | ระบบ | สถานะ | ความสมบูรณ์โดยประมาณ | หมายเหตุ |
 |------|--------|----------------------|----------|
 | `DungeonSystem` (รางวัล clear) | ✅ | — | `DungeonSystemTests` |
+| **Dungeon floor layouts 1–10** (ASCII · warp · walk · connectivity) | ✅ | — | §Dg8–§Dg13 **OFFICIAL CLOSE** (มิ้ว 2026-05-21 · **391/391** · **44/44**) — `PHASE_Dungeon_Integration_Checkpoints.md` |
 | **City Defense** (`CityDefenseSystem` siege/repair + building-tier multiplier) | ✅ | **~65%** | `CityDefenseSystemTests` (5); defense จาก **อาคารเมือง tier** — **Hero `assignedToCityDefense` = UI/Data only** (`HeroSystemsTests` assign flag เท่านั้น ไม่มีผล combat) |
 | **Raid integration** (boss siege → ruin → manager fail/clear) | ✅ | **~70%** | `RaidBossSiegeIntegrationTests` (4), `BossRaidManagerTests` (6), `BossRaidTimerTests`, `RaidPersistenceTests`, `RaidAlertUITests` (6); save กลาง raid = abort on load (Option B) |
 | `BossRaidManager` (schedule / warning / gold / fail) | ✅ | — | รวมในแถว Raid integration ด้านบน |
 | `BossHeartManager` / ตารางหัวใจ | ✅ | — | `BossHeartSystemTests` |
 | **Combat PlayMode** (`PlayerCombat` overlap/stamina + enemy→player damage) | ✅ | **~60%** | `CombatPlayModeTests` (4), `EnemyCombatPlayModeTests` (3); `CombatRuntimeSafetyTests` 2 skip ใน EditMode → ครอบคลุมใน PlayMode |
-| `PlayerCombat` / `MonsterSpawner` **ใน Dungeon scene จริง** | 🟡 | — | PlayMode ครอบ harness แล้ว — Release §5 manual (scene loop) ยัง ⏳ |
+| `PlayerCombat` / `MonsterSpawner` **ใน Dungeon scene จริง** | ✅ | — | §Dg1–§Dg13 manual ผ่าน (มิ้ว 2026-05-21 · Forest→Dungeon→ชั้น 1–10) |
 | Raid warning → active → clear **ใน Play ครบ scene** | 🟡 | — | EditMode ครอบ logic หลักแล้ว — manual / Play smoke ยัง ⏳ Release §3–5, §10 |
 
 ---
@@ -211,10 +212,12 @@
 
 | หัวข้อ | สถานะ | อ้างอิง |
 |--------|--------|---------|
-| Console สะอาดหลัง startup + 1 วันในเกม | ⏳ | `Release_Readiness_Checklist.md` §10 |
-| Loop `Main` ↔ `Dungeon` | ⏳ | §10 |
-| Validate Build Gate / Steam-ready build | ⏳ | §10–11 |
-| รายการ §1–§8 ใน Release checklist | ⏳ | ยังเป็น `[ ]` ในไฟล์ต้นฉบับ — **ไม่ได้แปลว่าระบบพัง** แปลว่า **ยังไม่ได้ติ๊กยืนยันก่อน release** |
+| Console สะอาดหลัง startup + 1 วันในเกม | ✅ | Stage B B-MAN-6 มิ้ว 2026-05-19 — `Release_Readiness_Checklist.md` §10 |
+| Loop `Main` ↔ `Dungeon` | ✅ | Stage B B-MAN-2 มิ้ว 2026-05-19 — §10 |
+| Validate Build Gate / Steam-ready build | ✅ | §11 มิ้ว 2026-05-20 · **re-verify 2026-05-22** — `Logs/release-validate-gate.log` · `Builds/macOS/FantasyMerchant.app` |
+| Release hygiene (R-A/B) | ✅ | `RELEASE_Integration_Checkpoints.md` — **514+44** post Phase 4 |
+| Player build smoke (R-C) | ⏳ | มิ้ว — เปิด `.app` ไม่ใช่ Editor |
+| รายการ §1–§8 ใน Release checklist | ⏳ | บางแถวยัง `[ ]` ในไฟล์ต้นฉบับ — regression ผ่านแล้ว |
 
 ---
 

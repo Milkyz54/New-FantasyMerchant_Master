@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-20 09:44:07Z" end-time="2026-05-20 09:44:07Z" duration="0.0234299">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="276" result="Passed" start-time="2026-05-20 09:44:07Z" end-time="2026-05-20 09:44:07Z" duration="0.023430" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1355" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="276" result="Passed" start-time="2026-05-20 09:44:07Z" end-time="2026-05-20 09:44:07Z" duration="0.018936" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="55936" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1356" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="276" result="Passed" start-time="2026-05-20 09:44:07Z" end-time="2026-05-20 09:44:07Z" duration="0.017615" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1357" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="276" result="Passed" start-time="2026-05-20 09:44:07Z" end-time="2026-05-20 09:44:07Z" duration="0.016365" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1358" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="276" result="Passed" start-time="2026-05-20 09:44:07Z" end-time="2026-05-20 09:44:07Z" duration="0.015124" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1116" name="FishingSpotTests" fullname="FantasyMerchant.Tests.Editor.FishingSpotTests" classname="FantasyMerchant.Tests.Editor.FishingSpotTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-20 09:44:07Z" end-time="2026-05-20 09:44:07Z" duration="0.011444" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1117" name="FishingSpot_Common_DefinesRarityCommon" fullname="FantasyMerchant.Tests.Editor.FishingSpotTests.FishingSpot_Common_DefinesRarityCommon" methodname="FishingSpot_Common_DefinesRarityCommon" classname="FantasyMerchant.Tests.Editor.FishingSpotTests" runstate="Runnable" seed="1673589519" result="Passed" start-time="2026-05-20 09:44:07Z" end-time="2026-05-20 09:44:07Z" duration="0.005891" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1119" name="FishingSpot_Legendary_DefinesRarityLegendary" fullname="FantasyMerchant.Tests.Editor.FishingSpotTests.FishingSpot_Legendary_DefinesRarityLegendary" methodname="FishingSpot_Legendary_DefinesRarityLegendary" classname="FantasyMerchant.Tests.Editor.FishingSpotTests" runstate="Runnable" seed="521938829" result="Passed" start-time="2026-05-20 09:44:07Z" end-time="2026-05-20 09:44:07Z" duration="0.000169" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1118" name="FishingSpot_Rare_DefinesRarityRare" fullname="FantasyMerchant.Tests.Editor.FishingSpotTests.FishingSpot_Rare_DefinesRarityRare" methodname="FishingSpot_Rare_DefinesRarityRare" classname="FantasyMerchant.Tests.Editor.FishingSpotTests" runstate="Runnable" seed="1115894488" result="Passed" start-time="2026-05-20 09:44:07Z" end-time="2026-05-20 09:44:07Z" duration="0.000089" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

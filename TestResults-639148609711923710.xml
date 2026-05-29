@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="9" result="Passed" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.0780291">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="228" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.078029" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1284" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="228" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.073101" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="36615" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1285" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="228" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.071127" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1286" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="228" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.069727" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1287" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="228" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.065241" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1069" name="FarmDayNightGrowthMultiplierTests" fullname="FantasyMerchant.Tests.Editor.FarmDayNightGrowthMultiplierTests" classname="FantasyMerchant.Tests.Editor.FarmDayNightGrowthMultiplierTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.011651" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1071" name="Apply_AtDay_KeepsFullEnvironmentGrowth" fullname="FantasyMerchant.Tests.Editor.FarmDayNightGrowthMultiplierTests.Apply_AtDay_KeepsFullEnvironmentGrowth" methodname="Apply_AtDay_KeepsFullEnvironmentGrowth" classname="FantasyMerchant.Tests.Editor.FarmDayNightGrowthMultiplierTests" runstate="Runnable" seed="1725353029" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.005978" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1070" name="Apply_AtNight_ScalesToSixtyPercent" fullname="FantasyMerchant.Tests.Editor.FarmDayNightGrowthMultiplierTests.Apply_AtNight_ScalesToSixtyPercent" methodname="Apply_AtNight_ScalesToSixtyPercent" classname="FantasyMerchant.Tests.Editor.FarmDayNightGrowthMultiplierTests" runstate="Runnable" seed="133969502" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.000109" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1072" name="Apply_WithoutDayNight_ReturnsEnvironmentOnly" fullname="FantasyMerchant.Tests.Editor.FarmDayNightGrowthMultiplierTests.Apply_WithoutDayNight_ReturnsEnvironmentOnly" methodname="Apply_WithoutDayNight_ReturnsEnvironmentOnly" classname="FantasyMerchant.Tests.Editor.FarmDayNightGrowthMultiplierTests" runstate="Runnable" seed="2044428747" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.000033" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1073" name="FarmLifecycleTests" fullname="FantasyMerchant.Tests.Editor.FarmLifecycleTests" classname="FantasyMerchant.Tests.Editor.FarmLifecycleTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.014807" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1074" name="WateredTile_GrowsOnDayAdvance_AndBecomesReady" fullname="FantasyMerchant.Tests.Editor.FarmLifecycleTests.WateredTile_GrowsOnDayAdvance_AndBecomesReady" methodname="WateredTile_GrowsOnDayAdvance_AndBecomesReady" classname="FantasyMerchant.Tests.Editor.FarmLifecycleTests" runstate="Runnable" seed="80219826" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.014271" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FarmSystem] Planted Turnip on tile.
+[Farm] DailyCycleSystem.AdvanceDay — invoking OnDayAdvanced, TotalDaysElapsed=1
+[Farm] OnDayAdvanced received - checking crops (dayIndex=1)
+[Farm] Tile state (before day tick): Growing days: 0 wateredToday: True on tile
+[Farm] Crop ready to harvest: Turnip (growDays=1, daysGrown=1)
+[Farm] Tile state (after day tick): Ready days: 1 on tile
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1075" name="FarmPlotPersistenceHardeningTests" fullname="FantasyMerchant.Tests.Editor.FarmPlotPersistenceHardeningTests" classname="FantasyMerchant.Tests.Editor.FarmPlotPersistenceHardeningTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.017635" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1078" name="AppendMissingPlotSnapshots_RestoresPlotWhenVisualCaptureMissed" fullname="FantasyMerchant.Tests.Editor.FarmPlotPersistenceHardeningTests.AppendMissingPlotSnapshots_RestoresPlotWhenVisualCaptureMissed" methodname="AppendMissingPlotSnapshots_RestoresPlotWhenVisualCaptureMissed" classname="FantasyMerchant.Tests.Editor.FarmPlotPersistenceHardeningTests" runstate="Runnable" seed="726425767" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.001018" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1076" name="BuildSnapshot_RoundTripsSeasonalWateringFields" fullname="FantasyMerchant.Tests.Editor.FarmPlotPersistenceHardeningTests.BuildSnapshot_RoundTripsSeasonalWateringFields" methodname="BuildSnapshot_RoundTripsSeasonalWateringFields" classname="FantasyMerchant.Tests.Editor.FarmPlotPersistenceHardeningTests" runstate="Runnable" seed="520693082" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.002608" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1079" name="GrowthTick_AppliesOncePerDayIndex" fullname="FantasyMerchant.Tests.Editor.FarmPlotPersistenceHardeningTests.GrowthTick_AppliesOncePerDayIndex" methodname="GrowthTick_AppliesOncePerDayIndex" classname="FantasyMerchant.Tests.Editor.FarmPlotPersistenceHardeningTests" runstate="Runnable" seed="1230596562" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.002212" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=9
+]]></output>
+              </test-case>
+              <test-case id="1077" name="RestoreFromSnapshot_HarvestedEmpty_DoesNotRestoreCrop" fullname="FantasyMerchant.Tests.Editor.FarmPlotPersistenceHardeningTests.RestoreFromSnapshot_HarvestedEmpty_DoesNotRestoreCrop" methodname="RestoreFromSnapshot_HarvestedEmpty_DoesNotRestoreCrop" classname="FantasyMerchant.Tests.Editor.FarmPlotPersistenceHardeningTests" runstate="Runnable" seed="753554976" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.000156" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1080" name="SaveSystem_CaptureAndApply_RoundTripsSeasonalFarmPlotFields" fullname="FantasyMerchant.Tests.Editor.FarmPlotPersistenceHardeningTests.SaveSystem_CaptureAndApply_RoundTripsSeasonalFarmPlotFields" methodname="SaveSystem_CaptureAndApply_RoundTripsSeasonalFarmPlotFields" classname="FantasyMerchant.Tests.Editor.FarmPlotPersistenceHardeningTests" runstate="Runnable" seed="361968492" result="Passed" start-time="2026-05-20 01:02:51Z" end-time="2026-05-20 01:02:51Z" duration="0.010817" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[WildMushroom] capture 0 entries for save
+[WildMushroom] restored 0 entries (snapshots=0, currentDay=1)
+[WildMushroom] SyncScene ForestZone (ApplySaveFile)
+Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -32,9 +32,52 @@ namespace FantasyMerchant.House
 
         public bool IsInsideHouse { get; private set; }
 
+        public Vector3 GetMainWorldReturnPosition()
+        {
+            Vector3 p = savedMainWorldPosition;
+            p.z = 0f;
+            return p;
+        }
+
+        /// <summary>Resume procedural interior after load (Save &amp; Quit) without using the door flow.</summary>
+        public bool TryResumeInsideHouseAtSavedState(Vector3 interiorWorldPosition, Vector3 mainWorldReturnPosition)
+        {
+            if (IsInsideHouse)
+            {
+                return false;
+            }
+
+            PlayerStats ps = HouseInteriorActivePlayerResolver.Resolve();
+            if (ps == null)
+            {
+                return false;
+            }
+
+            mainWorldReturnPosition.z = 0f;
+            interiorWorldPosition.z = 0f;
+            savedMainWorldPosition = mainWorldReturnPosition;
+            BuildRuntimeInterior();
+            HouseInteriorPlayerPositionBridge.SnapPlayerToWorld(interiorWorldPosition);
+            IsInsideHouse = true;
+            Debug.Log("[HouseInteriorManager] Resumed procedural house interior from save.");
+            return true;
+        }
+
         public Transform GetInteriorRoot()
         {
             return runtimeRoot != null ? runtimeRoot.transform : null;
+        }
+
+        public bool TryGetInteriorSpawnWorldPosition(out Vector3 worldPosition)
+        {
+            if (!IsInsideHouse || interiorPlayerSpawn == null)
+            {
+                worldPosition = default;
+                return false;
+            }
+
+            worldPosition = interiorPlayerSpawn.position;
+            return true;
         }
 
         private Vector3 savedMainWorldPosition;
@@ -91,8 +134,7 @@ namespace FantasyMerchant.House
                 return false;
             }
 
-            PlayerStats ps = PlayerStats.Instance ??
-                Object.FindFirstObjectByType<PlayerStats>(FindObjectsInactive.Include);
+            PlayerStats ps = HouseInteriorActivePlayerResolver.Resolve();
             if (ps == null)
             {
                 Debug.LogWarning("[HouseInteriorManager] No PlayerStats — cannot enter house.");
@@ -101,9 +143,10 @@ namespace FantasyMerchant.House
 
             savedMainWorldPosition = mainWorldReturnPosition;
             BuildRuntimeInterior();
-            ps.transform.position = interiorPlayerSpawn != null
+            Vector3 interiorPos = interiorPlayerSpawn != null
                 ? interiorPlayerSpawn.position
                 : runtimeRoot.transform.position + new Vector3(0f, 1f, 0f);
+            HouseInteriorPlayerPositionBridge.SnapPlayerToWorld(interiorPos);
             IsInsideHouse = true;
             Debug.Log("[HouseInteriorManager] Entered procedural house interior.");
             return true;
@@ -125,11 +168,10 @@ namespace FantasyMerchant.House
 
             DecorationInventoryPanel.HidePanelStatic();
 
-            PlayerStats ps = PlayerStats.Instance ??
-                Object.FindFirstObjectByType<PlayerStats>(FindObjectsInactive.Include);
+            PlayerStats ps = HouseInteriorActivePlayerResolver.Resolve();
             if (ps != null)
             {
-                ps.transform.position = savedMainWorldPosition;
+                HouseInteriorPlayerPositionBridge.SnapPlayerToWorld(savedMainWorldPosition);
             }
 
             IsInsideHouse = false;
@@ -147,12 +189,11 @@ namespace FantasyMerchant.House
                 return;
             }
 
-            PlayerStats ps = PlayerStats.Instance ??
-                Object.FindFirstObjectByType<PlayerStats>(FindObjectsInactive.Include);
+            PlayerStats ps = HouseInteriorActivePlayerResolver.Resolve();
             BuildRuntimeInterior();
             if (ps != null && interiorPlayerSpawn != null)
             {
-                ps.transform.position = interiorPlayerSpawn.position;
+                HouseInteriorPlayerPositionBridge.SnapPlayerToWorld(interiorPlayerSpawn.position);
             }
         }
 
@@ -165,21 +206,24 @@ namespace FantasyMerchant.House
             int tier = HouseTierSystem.Instance != null ? HouseTierSystem.Instance.CurrentTier : 1;
             HouseInteriorLayoutEntry layout = HouseLayoutResolver.GetLayoutEntry(tier);
 
-            // Floor
-            GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            floor.name = "Floor";
+            // Floor (2D sprite — 3D Quad rotated on X is edge-on to orthographic camera)
+            GameObject floor = new GameObject("Floor");
             floor.transform.SetParent(runtimeRoot.transform, false);
             floor.transform.localPosition = Vector3.zero;
             floor.transform.localScale = new Vector3(layout.floorScaleX, layout.floorScaleY, 1f);
-            floor.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            Object.Destroy(floor.GetComponent<Collider>());
+            SpriteRenderer floorSr = floor.AddComponent<SpriteRenderer>();
+            floorSr.sprite = CreateSolidSprite1x1();
+            floorSr.color = new Color(0.38f, 0.34f, 0.3f, 1f);
+            floorSr.sortingOrder = 2;
 
             CreateRoomBoundaryRing(runtimeRoot.transform, layout, tier);
 
-            // Player spawn
+            // Player spawn — stand just in front of the exit door (orange), offset slightly
+            // toward room center so the hero is not on the exit trigger.
             GameObject spawnGo = new GameObject("PlayerSpawn");
             spawnGo.transform.SetParent(runtimeRoot.transform, false);
-            spawnGo.transform.localPosition = new Vector3(layout.spawnLocalX, layout.spawnLocalY, 0f);
+            float spawnInFrontOfExitX = layout.exitLocalX + (layout.exitLocalX < 0f ? 1.5f : -1.5f);
+            spawnGo.transform.localPosition = new Vector3(spawnInFrontOfExitX, layout.exitLocalY, 0f);
             HouseSpawnPoint sp = spawnGo.AddComponent<HouseSpawnPoint>();
             sp.Configure(HouseSpawnPoint.Role.InteriorPlayerSpawn);
             interiorPlayerSpawn = spawnGo.transform;
@@ -199,6 +243,8 @@ namespace FantasyMerchant.House
             bed.AddComponent<BedInteraction>();
             HouseSpawnPoint bedAnchor = bed.AddComponent<HouseSpawnPoint>();
             bedAnchor.Configure(HouseSpawnPoint.Role.BedSleepAnchor);
+
+            HouseInteriorDefaultWardrobeBootstrap.EnsureDefaultWardrobe(runtimeRoot.transform, layout);
 
             // Exit zone
             GameObject exit = new GameObject("HouseExit");

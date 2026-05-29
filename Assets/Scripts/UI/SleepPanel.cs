@@ -1,5 +1,6 @@
 using System.Collections;
 using FantasyMerchant.Core;
+using FantasyMerchant.Environment;
 using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Economy;
@@ -186,12 +187,15 @@ namespace FantasyMerchant.UI
             SetStatusText("Saving...");
             yield return FadeOverlay(0f, 1f, fadeDurationSeconds);
             yield return new WaitForSecondsRealtime(fadeHoldSeconds);
+            FantasyMerchant.Utilities.UtilityPlacedBuildingSleepCaptureBridge.CaptureBeforeSleepProcessing();
 
             if (!dayAdvancedForPendingSleep)
             {
                 dailyCycleSystem?.AdvanceDay();
                 SleepSaveOrderingGuard.NotifyDayAdvanced();
             }
+
+            GameClockSleepBridge.ApplyWakeClockReset();
 
             SleepSaveOrdering.Mark(SleepSaveOrdering.PanelMilestoneAfterAdvanceDay);
 
@@ -206,6 +210,8 @@ namespace FantasyMerchant.UI
             DungeonItemPickup.ResetDailyCollectedCount();
 
             yield return FadeOverlay(1f, 0f, fadeDurationSeconds);
+            FantasyMerchant.Utilities.UtilityPlacedBuildingSleepRestoreBridge.TryReapplyActiveCityIndoorAfterSleep();
+            GameClockSleepBridge.ApplyWakeClockReset();
             gameObject.SetActive(false);
             SleepSaveOrdering.Mark(SleepSaveOrdering.PanelMilestoneAfterPanelClosed);
             isSleeping = false;
@@ -443,12 +449,16 @@ namespace FantasyMerchant.UI
             int spent = Mathf.Max(0, -balanceDelta);
             int net = balanceDelta;
             int inventoryDeltaItems = Mathf.Max(0, currentItems - dayStartItemCount);
+            int heroBagDeltaItems = DailySummaryHeroBagSnapshotBridge.GetDeltaSinceCapture();
+            int ledgerItemsCollected = ledgerSystem != null ? ledgerSystem.GetTodaySummary().ItemsCollected : 0;
             int dungeonPickupDelta = Mathf.Max(0, DungeonItemPickup.TotalCollectedCount - dayStartDungeonPickupCount);
             int itemsCollected = Mathf.Max(
-                Mathf.Max(inventoryDeltaItems, dungeonPickupDelta),
+                Mathf.Max(Mathf.Max(inventoryDeltaItems, heroBagDeltaItems), ledgerItemsCollected),
                 Mathf.Max(
-                    DungeonItemPickup.DailyCollectedCount,
-                    Mathf.Max(wildMushroomForSummary, winterForestForSummary)));
+                    dungeonPickupDelta,
+                    Mathf.Max(
+                        DungeonItemPickup.DailyCollectedCount,
+                        Mathf.Max(wildMushroomForSummary, winterForestForSummary))));
             int dungeonsCleared = Mathf.Max(0, currentClears - dayStartDungeonClears);
 
             System.Action showSummaryAction = () =>
@@ -522,6 +532,7 @@ namespace FantasyMerchant.UI
 
             dayStartBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : 0;
             dayStartItemCount = inventorySystem != null ? inventorySystem.GetTotalItemCount() : 0;
+            DailySummaryHeroBagSnapshotBridge.CaptureDayStart();
             dayStartDungeonClears = dungeonSystem != null ? dungeonSystem.ClearCount : 0;
             dayStartDungeonPickupCount = DungeonItemPickup.TotalCollectedCount;
             daySnapshotReady = true;

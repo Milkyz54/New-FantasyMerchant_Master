@@ -1,3 +1,5 @@
+using System;
+using FantasyMerchant.NPC;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -52,12 +54,20 @@ namespace FantasyMerchant.Map
             }
 
             HideLegacyStreetShops(scene);
+            CityIndoorShopLegacySuppressBridge.Suppress(scene);
 
             System.Collections.Generic.IReadOnlyList<ShopInteriorDef> interiors = ShopInteriorRegistry.Interiors;
             for (int i = 0; i < interiors.Count; i++)
             {
                 EnsureDoor(scene, interiors[i]);
             }
+
+            CityIndoorShopDoorLayoutBridge.ApplyLayout(scene);
+            SceneDeferredInvoke.NextFrame(() =>
+            {
+                CityIndoorShopLegacySuppressBridge.Suppress(scene);
+                CityIndoorShopDoorLayoutBridge.ApplyLayout(scene);
+            });
         }
 
         private static void HideLegacyStreetShops(Scene scene)
@@ -87,6 +97,44 @@ namespace FantasyMerchant.Map
             for (int n = 0; n < relationshipRow.Length; n++)
             {
                 SetInactiveInScene(scene, relationshipRow[n]);
+            }
+
+            // Any legacy street stall still active would beat ShopInteriorDoor (priority 55 vs 12) and open
+            // the wrong in-place panel next to the door. Deactivate every NpcShopMerchantNpc under ShopArea_*.
+            DisableLegacyStreetShopNpcMerchants(scene);
+        }
+
+        private static void DisableLegacyStreetShopNpcMerchants(Scene scene)
+        {
+            if (!scene.IsValid())
+            {
+                return;
+            }
+
+            GameObject[] roots = scene.GetRootGameObjects();
+            for (int r = 0; r < roots.Length; r++)
+            {
+                NpcShopMerchantNpc[] npcs = roots[r].GetComponentsInChildren<NpcShopMerchantNpc>(true);
+                for (int i = 0; i < npcs.Length; i++)
+                {
+                    NpcShopMerchantNpc npc = npcs[i];
+                    if (npc == null)
+                    {
+                        continue;
+                    }
+
+                    Transform t = npc.transform;
+                    while (t != null)
+                    {
+                        if (t.name.StartsWith("ShopArea_", StringComparison.OrdinalIgnoreCase))
+                        {
+                            t.gameObject.SetActive(false);
+                            break;
+                        }
+
+                        t = t.parent;
+                    }
+                }
             }
         }
 

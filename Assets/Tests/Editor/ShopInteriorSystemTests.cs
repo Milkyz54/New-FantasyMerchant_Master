@@ -21,7 +21,7 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void ShopInteriorRegistry_HasFourteenInteriors()
         {
-            Assert.AreEqual(14, ShopInteriorRegistry.Interiors.Count);
+            Assert.AreEqual(15, ShopInteriorRegistry.Interiors.Count);
         }
 
         [Test]
@@ -45,6 +45,15 @@ namespace FantasyMerchant.Tests.Editor
         {
             Assert.IsTrue(ShopInteriorRegistry.IsShopInteriorScene("ShopInterior_Cake"));
             Assert.IsFalse(ShopInteriorRegistry.IsShopInteriorScene("ForestZone"));
+        }
+
+        [Test]
+        public void ShopInteriorRegistry_ApeLoan_HasLoanBrokerNpc()
+        {
+            Assert.IsTrue(ShopInteriorRegistry.TryGetBySceneName("ShopInterior_ApeLoan", out ShopInteriorDef def));
+            Assert.AreEqual("Door_ApeLoan", def.DoorName);
+            Assert.AreEqual(1, def.Npcs.Length);
+            Assert.AreEqual(ShopNpcSpawnRole.LoanApeBroker, def.Npcs[0].Role);
         }
 
         [Test]

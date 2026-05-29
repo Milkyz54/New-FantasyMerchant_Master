@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 3,
+  "maxLevel": 20,
+  "levelThresholds": [
+    0, 150, 350, 650, 1050, 1550, 2200, 3000, 4000, 5200,
+    6700, 8500, 10600, 13000, 15800, 19000, 22600, 26700, 31300, 36500
+  ],
+  "dungeonKillExp": [
+    { "monsterTypeId": "MS001", "exp": 4 },
+    { "monsterTypeId": "MS002", "exp": 6 },
+    { "monsterTypeId": "MS003", "exp": 9 },
+    { "monsterTypeId": "MS004", "exp": 12 },
+    { "monsterTypeId": "MS005", "exp": 16 },
+    { "monsterTypeId": "MS006", "exp": 20 },
+    { "monsterTypeId": "MS007", "exp": 35 }
+  ],
+  "maxStaminaBase": 100,
+  "maxStaminaPerLevel": 5,
+  "swapCooldownSeconds": 600,
+  "sitRestStaminaPerTick": 15,
+  "sitRestTickIntervalSeconds": 5
+}

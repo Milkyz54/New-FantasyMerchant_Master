@@ -1,4 +1,5 @@
 using FantasyMerchant.City;
+using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -45,10 +46,12 @@ namespace FantasyMerchant.Map
                 root = rootGo.transform;
             }
 
-            EnsureCommercialGround(root);
-            EnsureCityZoneTrigger(root);
+            Transform commercialZone = CityIndoorCommercialZoneVisualBootstrap.EnsureZoneRoot(root);
+            EnsureCityZoneTrigger(root, commercialZone);
             EnsureRaidSpawnPoint(root);
             EnsureMarketHallTarget(root);
+            BossRaidCommerceSpawnRetryBridge.OnCityIndoorReady();
+            CityIndoorMainHubSpawnFinalizeBridge.ApplyAfterCommercialZoneIfPending();
         }
 
         private static void EnsureMapZoneManager(Scene scene)
@@ -73,25 +76,7 @@ namespace FantasyMerchant.Map
             managerGo.AddComponent<MapZoneManager>();
         }
 
-        private static void EnsureCommercialGround(Transform root)
-        {
-            GameObject existing = FindNamedChild(root, "CommercialZone");
-            if (existing != null)
-            {
-                Object.DestroyImmediate(existing);
-            }
-
-            GameObject pad = new GameObject("CommercialZone");
-            pad.transform.SetParent(root, false);
-            pad.transform.localPosition = new Vector3(0f, -1.5f, 0f);
-            pad.transform.localScale = new Vector3(14f, 5f, 1f);
-
-            SpriteRenderer padRenderer = pad.AddComponent<SpriteRenderer>();
-            padRenderer.color = new Color(0.55f, 0.52f, 0.48f, 1f);
-            padRenderer.sortingOrder = 1;
-        }
-
-        private static void EnsureCityZoneTrigger(Transform root)
+        private static void EnsureCityZoneTrigger(Transform root, Transform commercialZone)
         {
             GameObject existing = FindNamedChild(root, "CityZone");
             if (existing != null)
@@ -101,8 +86,11 @@ namespace FantasyMerchant.Map
 
             GameObject zone = new GameObject("CityZone");
             zone.transform.SetParent(root, false);
-            zone.transform.localPosition = new Vector3(0f, -1.5f, 0f);
-            zone.transform.localScale = new Vector3(14f, 5f, 1f);
+            Vector3 center = commercialZone != null
+                ? commercialZone.position
+                : CityIndoorCommercialZoneLayoutRules.ZoneCenter;
+            zone.transform.position = center;
+            zone.transform.localScale = CityIndoorCommercialZoneLayoutRules.ZoneScale;
 
             SpriteRenderer sr = zone.AddComponent<SpriteRenderer>();
             sr.color = new Color(1f, 0.92f, 0.2f, 0.35f);
@@ -125,7 +113,7 @@ namespace FantasyMerchant.Map
 
             GameObject spawn = new GameObject("RaidSpawnPoint");
             spawn.transform.SetParent(root, false);
-            spawn.transform.localPosition = new Vector3(8f, -1.5f, 0f);
+            spawn.transform.position = CityIndoorCommercialZoneLayoutRules.RaidSpawnWorld;
         }
 
         private static void EnsureMarketHallTarget(Transform root)
@@ -138,7 +126,7 @@ namespace FantasyMerchant.Map
 
             GameObject hall = new GameObject("CityMarketHall");
             hall.transform.SetParent(root, false);
-            hall.transform.localPosition = new Vector3(0f, -1.5f, 0f);
+            hall.transform.position = CityIndoorCommercialZoneLayoutRules.MarketHallWorld;
             hall.transform.localScale = new Vector3(2f, 2f, 1f);
 
             SpriteRenderer sr = hall.AddComponent<SpriteRenderer>();

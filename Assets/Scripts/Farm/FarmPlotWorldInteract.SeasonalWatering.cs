@@ -15,9 +15,9 @@ namespace FantasyMerchant.Farm
 
         public bool IsWilted => isWilted;
 
-        private void TryWaterSeasonal(InventorySystem inv)
+        private void TryWaterSeasonal()
         {
-            if (inv.GetCount(WateringCanItemId) < 1)
+            if (FarmPlotHeroBagBridge.CountItem(WateringCanItemId) < 1)
             {
                 UIManager.Instance?.ShowPrompt("Need a Watering Can");
                 return;
@@ -62,7 +62,9 @@ namespace FantasyMerchant.Farm
             }
 
             DailyCycleEnvironmentSnapshot.GetForDailyCycle(dailyCycle, out SeasonType season, out WeatherType weather);
-            float envGrowth = dailyCycle != null ? dailyCycle.GetGrowthMultiplier() : 1f;
+            float envGrowth = FarmUtilityWaterGrowthMultiplier.Apply(
+                FarmDayNightGrowthMultiplier.Apply(
+                    dailyCycle != null ? dailyCycle.GetGrowthMultiplier() : 1f));
             bool autoWater = SeasonalWateringRules.WeatherAutoWaters(weather);
             bool countedAsWatered = wateredForGrowthToday || autoWater;
 
