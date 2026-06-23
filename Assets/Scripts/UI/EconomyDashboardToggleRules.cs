@@ -9,6 +9,11 @@ namespace FantasyMerchant.UI
 
         public static bool ShouldSuppressToggle()
         {
+            if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return true;
+            }
+
             DialoguePanel dialogue = DialoguePanel.Instance;
             if (dialogue != null && dialogue.IsOpen)
             {

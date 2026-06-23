@@ -115,23 +115,70 @@ namespace FantasyMerchant.Core
             return dungeon != null ? dungeon.ClearCount : 0;
         }
 
+        private void OnDestroy()
+        {
+            if (_instance == this)
+            {
+                _instance = null;
+            }
+        }
+
+        private static bool IsExcludedSummaryCanvas(Canvas canvas)
+        {
+            if (canvas == null)
+            {
+                return true;
+            }
+
+            string canvasName = canvas.name ?? string.Empty;
+            return canvasName.IndexOf("CoachMark", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || canvasName.IndexOf("SleepFade", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool IsOnExcludedSummaryCanvas(Transform panelTransform)
+        {
+            if (panelTransform == null)
+            {
+                return true;
+            }
+
+            Canvas parentCanvas = panelTransform.GetComponentInParent<Canvas>();
+            return IsExcludedSummaryCanvas(parentCanvas);
+        }
+
         private DailySummaryPanel ResolveOrCreateSummaryPanel()
         {
-            DailySummaryPanel[] panels = FindObjectsByType<DailySummaryPanel>(FindObjectsSortMode.None);
-            if (panels.Length > 0)
+            DailySummaryPanel[] panels = FindObjectsByType<DailySummaryPanel>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+            for (int i = 0; i < panels.Length; i++)
             {
-                return panels[0];
+                DailySummaryPanel panel = panels[i];
+                if (panel == null || IsOnExcludedSummaryCanvas(panel.transform))
+                {
+                    continue;
+                }
+
+                return panel;
             }
 
             Canvas targetCanvas = null;
             Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsSortMode.None);
             for (int i = 0; i < canvases.Length; i++)
             {
-                if (canvases[i].renderMode != RenderMode.WorldSpace)
+                Canvas canvas = canvases[i];
+                if (canvas == null || canvas.renderMode == RenderMode.WorldSpace)
                 {
-                    targetCanvas = canvases[i];
-                    break;
+                    continue;
                 }
+
+                if (IsExcludedSummaryCanvas(canvas))
+                {
+                    continue;
+                }
+
+                targetCanvas = canvas;
+                break;
             }
 
             if (targetCanvas == null)
@@ -155,11 +202,19 @@ namespace FantasyMerchant.Core
             Canvas target = null;
             for (int i = 0; i < canvases.Length; i++)
             {
-                if (canvases[i].renderMode != RenderMode.WorldSpace)
+                Canvas canvas = canvases[i];
+                if (canvas == null || canvas.renderMode == RenderMode.WorldSpace)
                 {
-                    target = canvases[i];
-                    break;
+                    continue;
                 }
+
+                if (IsExcludedSummaryCanvas(canvas))
+                {
+                    continue;
+                }
+
+                target = canvas;
+                break;
             }
 
             if (target == null)

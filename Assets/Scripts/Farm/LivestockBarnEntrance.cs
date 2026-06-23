@@ -22,6 +22,11 @@ namespace FantasyMerchant.Farm
                 : instanceGuid.Trim();
         }
 
+        public void SetInteractPriority(int priority)
+        {
+            interactPriority = priority;
+        }
+
         private void OnDisable()
         {
             InteractionManager.Instance?.UnregisterCandidate(this);

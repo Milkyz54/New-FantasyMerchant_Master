@@ -21,7 +21,7 @@ namespace FantasyMerchant.Core
             SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneBeforeMainSaveGame);
             SaveLedgerWireBridge.EnsureSaveSystemWired(save);
             GameSaveHeroEquipmentWireBridge.CaptureBeforeMainSave();
-            PlayerPositionSaveBridge.CaptureAndSave();
+            PlayerPositionQuitPersistBridge.CaptureForSaveQuit();
             GameClockSaveBridge.CaptureAndSave();
             FantasyMerchant.Utilities.UtilityPlacedBuildingSaveBridge.CaptureAndSave();
             FantasyMerchant.Utilities.UtilityPlacedBuildingSleepRestoreBridge.TryReapplyActiveCityIndoorAfterSleep();

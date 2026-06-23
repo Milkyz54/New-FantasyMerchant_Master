@@ -50,6 +50,7 @@ namespace FantasyMerchant.UI
             ScrollRect scroll = listContent.GetComponentInParent<ScrollRect>();
             if (scroll != null)
             {
+                NpcCraftWorkstationListScrollBridge.Configure(scroll);
                 scroll.verticalNormalizedPosition = 1f;
             }
         }

@@ -296,55 +296,27 @@ namespace FantasyMerchant.Farm
                 return "Empty";
             }
 
-            string bond = s.affection > 0 ? $" Bond: {s.affection}" : string.Empty;
+            string bond = AnimalAffectionRules.FormatBondLabel(s.affection);
             switch (s.phase)
             {
                 case AnimalFarmSlotPhase.IdleNeedsFeed:
-                    return "Needs feed" + bond;
+                    return "Needs feed · " + bond;
                 case AnimalFarmSlotPhase.Producing:
-                    return "Producing… (harvest after enough fed days + sleep)" + bond;
+                    return "Producing… (harvest after enough fed days + sleep) · " + bond;
                 case AnimalFarmSlotPhase.ReadyToCollect:
-                    return "Product ready in the pen — walk to the drop and press E." + bond;
+                    return "Product ready in the pen — walk to the drop and press E. · " + bond;
                 default:
-                    return "Idle" + bond;
+                    return "Idle · " + bond;
             }
         }
 
         private void OnFeedClicked()
         {
-            AnimalFarmSystem afs = AnimalFarmSystem.Instance;
-            if (afs == null)
-            {
-                return;
-            }
-
-            if (afs.TryFeedSlot(penGuid, slotIndex))
+            if (AnimalFeedAction.TryActiveFeed(penGuid, slotIndex, animalDefId, out _))
             {
                 RefreshUI();
-                UIManager.Instance?.ShowPrompt("Fed.");
+                AnimalFeedHitVisualBridge.PlayFeedHit(penGuid, slotIndex);
                 BarnInteriorController.ActiveInstance?.SyncBarnProductPickups();
-            }
-            else
-            {
-                string hint = "Cannot feed right now.";
-                InventorySystem inv = InventorySystem.Instance;
-                if (inv != null &&
-                    afs.TryGetPen(penGuid, out AnimalPenState pen) &&
-                    slotIndex >= 0 &&
-                    slotIndex < pen.slots.Count)
-                {
-                    AnimalFarmSlotState st = pen.slots[slotIndex];
-                    if (st != null &&
-                        ItemDatabase.TryGetAnimalDefinition(st.animalDefId, out AnimalFarmDefJson def) &&
-                        def != null &&
-                        !string.IsNullOrWhiteSpace(def.feedItemId) &&
-                        inv.GetCount(def.feedItemId) < 1)
-                    {
-                        hint = $"Need {ItemDatabase.GetItemDisplayName(def.feedItemId)} (x1) in bag to feed.";
-                    }
-                }
-
-                UIManager.Instance?.ShowPrompt(hint);
             }
         }
     }

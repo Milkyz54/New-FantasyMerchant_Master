@@ -1,0 +1,11 @@
+{
+  "dayUnlocks": [
+    { "day": 2, "panelKey": "NpcShopPanel", "conditionType": "Day", "eventId": "panel_npc_shop" },
+    { "day": 3, "panelKey": "EconomyDashboard", "conditionType": "Day", "eventId": "panel_economy" },
+    { "day": 3, "panelKey": "HeroActiveSwapPanel", "conditionType": "Progress", "progressKey": "heroLevel>=2", "eventId": "panel_hero_swap" },
+    { "day": 5, "panelKey": "RelationshipPanel", "conditionType": "Day", "eventId": "panel_relationship" },
+    { "day": 7, "panelKey": "HouseWardrobePanel", "conditionType": "Day", "eventId": "panel_wardrobe" },
+    { "day": 8, "conditionType": "Narrative", "eventId": "narrative_hero2_hint", "hintMessage": "A second hero can join your journey — keep training and exploring!" },
+    { "day": 10, "conditionType": "Narrative", "eventId": "narrative_phase2_city_hint", "hintMessage": "City growth awaits — build utilities on the commercial pad when you reach Phase 2." }
+  ]
+}

@@ -37,11 +37,8 @@ namespace FantasyMerchant.Tools
             ("MixedFruitJuice", 2),
         };
 
-        public static bool WasGrantHotkeyPressedThisFrame()
-        {
-            return Input.GetKeyDown(KeyCode.F)
-                && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
-        }
+        public static bool WasGrantHotkeyPressedThisFrame() =>
+            EditorPlayShiftHotkeyRules.WasShiftComboPressedThisFrame(KeyCode.F);
 
         public static bool TryGrant()
         {

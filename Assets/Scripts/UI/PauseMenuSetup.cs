@@ -181,12 +181,13 @@ namespace FantasyMerchant.UI
             ResolveSaveSystem();
             SaveLedgerWireBridge.EnsureSaveSystemWired(saveSystem);
             GameSaveHeroEquipmentWireBridge.CaptureBeforeMainSave();
-            PlayerPositionSaveBridge.CaptureAndSave();
+            PlayerPositionQuitPersistBridge.CaptureForSaveQuit();
             GameClockSaveBridge.CaptureAndSave();
             FantasyMerchant.Utilities.UtilityPlacedBuildingSaveBridge.CaptureAndSave();
             if (saveSystem != null)
             {
                 SaveSystemErrorNotifyBridge.TrySaveGame(saveSystem);
+                OnboardingEntrySaveSlotBridge.SyncActiveSlotAfterSave();
             }
             yield return new WaitForSecondsRealtime(Mathf.Max(0.01f, quitDelaySeconds));
             Application.Quit();

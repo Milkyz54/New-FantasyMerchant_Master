@@ -123,7 +123,6 @@ namespace FantasyMerchant.Utilities
                 goldText.text = $"Gold: {gold}G";
             }
 
-            InventorySystem inv = MikChangShopInventoryBridge.ResolveInventory();
             UtilityBlueprintEntry[] entries = shop.Data.entries;
             for (int i = 0; i < buyButtons.Length && i < entries.Length; i++)
             {
@@ -145,7 +144,7 @@ namespace FantasyMerchant.Utilities
                     rowIcons[i].sprite = UtilityBlueprintShopUiSprites.GetIcon(entry.buildingCode);
                 }
 
-                int bagCount = inv != null ? inv.GetCount(entry.buildingCode) : 0;
+                int bagCount = UtilityBlueprintHeroBagCountBridge.CountInActiveHero(entry.buildingCode);
                 RefreshSellButton(sellButton, entry, bagCount);
 
                 bool owned = UtilityBlueprintRegistry.IsUnlocked(entry.buildingCode);

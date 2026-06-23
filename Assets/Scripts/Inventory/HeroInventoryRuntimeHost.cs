@@ -49,12 +49,15 @@ namespace FantasyMerchant.Inventory
                 inv.EnsureDefaultBagsForRoster();
             }
 
+            FarmEquipmentAutoWateringCanSaveMigrateBridge.RunBeforeLoad();
             HouseWardrobeDepositOnlySaveMigrationBridge.RunBeforeLoad();
 
             if (!HeroInventorySaveBridge.TryApplySaved())
             {
                 inv?.EnsureDefaultBagsForRoster();
             }
+
+            FarmEquipmentAutoWateringCanSaveMigrateBridge.MigrateRuntimeIfNeeded();
         }
     }
 }

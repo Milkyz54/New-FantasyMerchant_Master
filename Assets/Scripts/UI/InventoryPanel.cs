@@ -58,6 +58,11 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
+            if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return;
+            }
+
             if (!Input.GetKeyDown(KeyCode.I))
             {
                 return;

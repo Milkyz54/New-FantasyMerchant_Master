@@ -6,10 +6,8 @@ using UnityEngine.UI;
 namespace FantasyMerchant.House
 {
     /// <summary>
-    /// In-world Robin (Construction) NPC. Player walks nearby and presses <c>E</c> to open
-    /// <see cref="DecorationShopPanel"/>. Pattern mirrors <see cref="FantasyMerchant.NPC.WeddingShopNpc"/>.
-    /// Post-v1: house size upgrades (gold) are purchased from the same <see cref="DecorationShopPanel"/>
-    /// (see <see cref="HouseUpgradeService"/>). This shop does not use <c>DailyCycleSystem</c> or time-of-day gates.
+    /// In-world Robin NPC. Player walks nearby and presses <c>E</c> to open
+    /// <see cref="DecorationShopPanel"/> (farm decoration + house furniture categories).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ConstructionShopNpc : MonoBehaviour
@@ -91,6 +89,7 @@ namespace FantasyMerchant.House
             {
                 if (!playerNearby)
                 {
+                    NpcShopWanderPauseBridge.OnShopClosed();
                     shopPanel.CloseShop();
                 }
 
@@ -99,6 +98,7 @@ namespace FantasyMerchant.House
 
             if (Input.GetKeyDown(interactKey) && playerNearby)
             {
+                NpcShopWanderPauseBridge.OnShopOpened(transform);
                 shopPanel.OpenShop();
             }
         }
@@ -153,9 +153,15 @@ namespace FantasyMerchant.House
                 return;
             }
 
+            if (IsShopOpen)
+            {
+                floatingPromptText.text = string.Empty;
+                return;
+            }
+
             if (playerNearby)
             {
-                floatingPromptText.text = npcName + "  (Press " + interactKey + ")";
+                floatingPromptText.text = npcName + "  (E Open Shop)";
                 floatingPromptText.color = new Color(1f, 0.95f, 0.65f, 1f);
             }
             else

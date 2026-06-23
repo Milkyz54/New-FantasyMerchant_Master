@@ -11,11 +11,6 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            if (ErrorToastBridge.TryShowCraftFailureAsSoftToast(message))
-            {
-                return;
-            }
-
             CraftStationResultToastBridge.ShowFailure(message);
         }
     }

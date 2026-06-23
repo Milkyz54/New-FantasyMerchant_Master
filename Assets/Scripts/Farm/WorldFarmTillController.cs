@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
-using FantasyMerchant.Equipment;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using UnityEngine;
@@ -73,8 +72,7 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            if (!string.Equals(ActiveFarmToolEquipBridge.ResolveEquippedToolId(), WorldFarmTileRules.HoeToolId,
-                    System.StringComparison.OrdinalIgnoreCase))
+            if (!FarmToolSystem.IsEquippedTool(WorldFarmTileRules.HoeToolId))
             {
                 return false;
             }
@@ -89,12 +87,12 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            string equipped = ActiveFarmToolEquipBridge.ResolveEquippedToolId();
-            int owned = string.IsNullOrWhiteSpace(equipped) ? 0 : FarmPlotHeroBagBridge.CountItem(equipped);
-            int durability = EquipmentDurabilityStore.GetCurrent(WorldFarmTileRules.HoeToolId);
+            if (!FarmToolSystem.CanDispatchLmbWorldAction())
+            {
+                return;
+            }
 
-            switch (FarmGatherRules.ResolveEquippedOutcome(
-                        equipped, WorldFarmTileRules.HoeToolId, owned, durability))
+            switch (FarmToolSystem.ResolveEquippedGatherOutcome(WorldFarmTileRules.HoeToolId))
             {
                 case FarmGatherOutcome.NoTool:
                     ErrorToastBridge.Show("Equip a Hoe first (right-click it in bag)");
@@ -125,10 +123,11 @@ namespace FantasyMerchant.Farm
             tilledCells.Add(cell);
 
             FarmPlotHeroBagBridge.AddHarvest(WorldFarmTileRules.ClayItemId, WorldFarmTileRules.TillClayYield);
-            EquipmentDurabilityStore.ApplyWear(WorldFarmTileRules.HoeToolId, WorldFarmTileRules.HoeDurabilityCost);
+            FarmToolDurabilityWearBridge.ApplyWear(WorldFarmTileRules.HoeToolId, WorldFarmTileRules.HoeDurabilityCost);
 
             string clayName = ItemDatabase.GetItemDisplayName(WorldFarmTileRules.ClayItemId);
             ErrorToastBridge.Show($"Tilled soil (+{WorldFarmTileRules.TillClayYield} {clayName}) — equip a seed to plant");
+            FantasyMerchant.UI.CoachMarkAdvanceBridge.NotifyWorldFarmTileTilled();
         }
 
         private void SpawnTile(Vector3 worldPos)
@@ -138,6 +137,18 @@ namespace FantasyMerchant.Farm
             go.transform.position = worldPos;
             WorldFarmTile tile = go.AddComponent<WorldFarmTile>();
             tile.Configure(new Vector3(1f, 1f, 1f), WorldFarmTileState.Tilled);
+        }
+
+        /// <summary>§WorldFarmTile save — clear runtime till tracking before restore.</summary>
+        internal void ClearTilledCellsForRestore()
+        {
+            tilledCells.Clear();
+        }
+
+        /// <summary>§WorldFarmTile save — prevent re-till on restored cells.</summary>
+        internal void RegisterRestoredTilledCell(Vector2Int cell)
+        {
+            tilledCells.Add(cell);
         }
 
         // Bare ground only: solid colliders (houses / buildings) block a cell, but triggers (warps, hint

@@ -167,6 +167,7 @@ namespace FantasyMerchant.House
             }
 
             DecorationInventoryPanel.HidePanelStatic();
+            FantasyMerchant.Farm.FarmDecorationPanel.Instance?.Close();
 
             PlayerStats ps = HouseInteriorActivePlayerResolver.Resolve();
             if (ps != null)

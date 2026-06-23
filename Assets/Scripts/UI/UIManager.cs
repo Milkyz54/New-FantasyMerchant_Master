@@ -178,9 +178,11 @@ namespace FantasyMerchant.UI
             }
         }
 
-        /// <summary>PF-6 skeleton — Phase 2 implements day/progress dispatch (FIX-1).</summary>
+        /// <summary>PF-6 / §P2-B — day/progress → <see cref="ProgressiveUIGatekeeper"/>; phase stays on <see cref="GamePhaseManager"/>.</summary>
         public void RegisterGate(string panelKey, UiGateCondition condition)
         {
+            ProgressiveUIGatekeeperRegisterBridge.EnsureDefaultsRegistered();
+            ProgressiveUIGatekeeper.Register(panelKey, condition);
         }
 
         private void RebuildPanelMap()

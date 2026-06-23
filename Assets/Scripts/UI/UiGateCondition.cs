@@ -12,5 +12,7 @@ namespace FantasyMerchant.UI
     public struct UiGateCondition
     {
         public UiGateConditionType type;
+        public int thresholdDay;
+        public int thresholdHeroLevel;
     }
 }

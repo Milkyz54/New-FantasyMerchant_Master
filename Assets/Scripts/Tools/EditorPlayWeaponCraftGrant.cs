@@ -22,11 +22,8 @@ namespace FantasyMerchant.Tools
             ("BrassGear", 10),
         };
 
-        public static bool WasGrantHotkeyPressedThisFrame()
-        {
-            return Input.GetKeyDown(KeyCode.W)
-                && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
-        }
+        public static bool WasGrantHotkeyPressedThisFrame() =>
+            EditorPlayShiftHotkeyRules.WasShiftComboPressedThisFrame(KeyCode.W);
 
         public static bool TryGrant()
         {

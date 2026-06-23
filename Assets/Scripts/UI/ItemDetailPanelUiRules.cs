@@ -29,6 +29,7 @@ namespace FantasyMerchant.UI
 
             var lines = new List<string>(8);
             ItemDetailPanelDisplayResolver.AppendDetailLines(itemId, lines, upgradeTier);
+            ItemDetailPanelFarmToolDurabilityBridge.AppendWarningLines(itemId, lines);
             ItemDetailPanelBuildingBuffBridge.AppendCityBuffLines(itemId, lines);
             ItemDetailPanelFoodEffectBridge.AppendEffectLines(itemId, lines);
             if (lines.Count == 0)

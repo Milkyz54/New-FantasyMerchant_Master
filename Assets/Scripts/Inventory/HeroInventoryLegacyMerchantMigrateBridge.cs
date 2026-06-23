@@ -1,5 +1,6 @@
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Farm;
 using FantasyMerchant.Hero;
 using UnityEngine;
 
@@ -43,6 +44,11 @@ namespace FantasyMerchant.Inventory
 
                 string id = slot.itemId.Trim();
                 if (!HeroInventoryRules.CanAcceptInHeroBag(id))
+                {
+                    continue;
+                }
+
+                if (WarehouseStoragePersistRules.ShouldRemainInMerchantWarehouse(id))
                 {
                     continue;
                 }

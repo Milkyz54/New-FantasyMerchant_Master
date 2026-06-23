@@ -11,8 +11,15 @@ namespace FantasyMerchant.World
 
         public static void EnsurePenFence(Transform penRoot)
         {
-            if (penRoot == null || penRoot.Find(PenBoundaryRootName) != null)
+            if (penRoot == null)
             {
+                return;
+            }
+
+            Transform existing = penRoot.Find(PenBoundaryRootName);
+            if (existing != null)
+            {
+                EnsureFenceWalkable(existing);
                 return;
             }
 
@@ -49,13 +56,15 @@ namespace FantasyMerchant.World
             if (sr != null && sr.sprite != null)
             {
                 Bounds b = sr.bounds;
-                halfW = b.extents.x;
-                halfH = b.extents.y;
+                float sx = Mathf.Max(Mathf.Abs(penRoot.lossyScale.x), 0.01f);
+                float sy = Mathf.Max(Mathf.Abs(penRoot.lossyScale.y), 0.01f);
+                halfW = b.extents.x / sx;
+                halfH = b.extents.y / sy;
                 return halfW > 0.15f && halfH > 0.15f;
             }
 
-            halfW = Mathf.Clamp(Mathf.Abs(penRoot.lossyScale.x) * 0.42f, 0.35f, 2.8f);
-            halfH = Mathf.Clamp(Mathf.Abs(penRoot.lossyScale.y) * 0.36f, 0.28f, 2.4f);
+            halfW = Mathf.Clamp(Mathf.Abs(penRoot.localScale.x) * 0.42f, 0.35f, 2.8f);
+            halfH = Mathf.Clamp(Mathf.Abs(penRoot.localScale.y) * 0.36f, 0.28f, 2.4f);
             return true;
         }
 
@@ -67,9 +76,38 @@ namespace FantasyMerchant.World
             wall.transform.localScale = localScale;
 
             BoxCollider2D col = wall.AddComponent<BoxCollider2D>();
-            col.isTrigger = false;
+            col.isTrigger = true;
             DungeonFloorLayoutPhysics.ApplyGroundLayer(wall);
-            wall.AddComponent<WorldMovementBlockingColliderMarker>();
+        }
+
+        private static void EnsureFenceWalkable(Transform boundaryRoot)
+        {
+            if (boundaryRoot == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < boundaryRoot.childCount; i++)
+            {
+                Transform wall = boundaryRoot.GetChild(i);
+                if (wall == null || !wall.name.StartsWith("PenWall_", System.StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                BoxCollider2D col = wall.GetComponent<BoxCollider2D>();
+                if (col != null)
+                {
+                    col.isTrigger = true;
+                }
+
+                WorldMovementBlockingColliderMarker marker =
+                    wall.GetComponent<WorldMovementBlockingColliderMarker>();
+                if (marker != null)
+                {
+                    Object.Destroy(marker);
+                }
+            }
         }
     }
 }

@@ -15,6 +15,7 @@ namespace FantasyMerchant.UI
     /// Does not modify frozen economy systems.
     /// </summary>
     [DisallowMultipleComponent]
+    [DefaultExecutionOrder(-500)]
     internal sealed class RuntimeEconomyHudStrip : MonoBehaviour
     {
         private const string DungeonSceneName = "Dungeon";
@@ -56,76 +57,6 @@ namespace FantasyMerchant.UI
                 label.gameObject.SetActive(true);
             }
 
-            if (EditorPlayGoldGrant.WasGrantHotkeyPressedThisFrame())
-            {
-                EditorPlayGoldGrant.TryGrant();
-            }
-
-            if (EditorPlayLakeBaitGrant.WasGrantHotkeyPressedThisFrame())
-            {
-                EditorPlayLakeBaitGrant.TryGrant();
-            }
-
-            if (EditorPlayWeaponCraftGrant.WasGrantHotkeyPressedThisFrame())
-            {
-                EditorPlayWeaponCraftGrant.TryGrant();
-            }
-
-            if (EditorPlayFoodCraftGrant.WasGrantHotkeyPressedThisFrame())
-            {
-                EditorPlayFoodCraftGrant.TryGrant();
-            }
-
-            if (EditorPlayEquipmentWearGrant.WasGrantHotkeyPressedThisFrame())
-            {
-                EditorPlayEquipmentWearGrant.TryApplyWear();
-            }
-
-            if (EditorPlayZincraeMushroomGrant.WasGrantHotkeyPressedThisFrame())
-            {
-                EditorPlayZincraeMushroomGrant.TryGrant();
-            }
-
-            if (EditorPlayHeroTestGrant.WasUnlockHotkeyPressedThisFrame())
-            {
-                EditorPlayHeroTestGrant.TryUnlockTestHero();
-            }
-
-            if (EditorPlayHeroTestGrant.WasClearCooldownHotkeyPressedThisFrame())
-            {
-                EditorPlayHeroTestGrant.TryClearSwapCooldown();
-            }
-
-            if (EditorPlayHeroTestGrant.WasBossHeartHotkeyPressedThisFrame())
-            {
-                EditorPlayHeroTestGrant.TryGrantBossHeart();
-            }
-
-            if (EditorPlayHeroLevelGrant.WasLevelUpHotkeyPressedThisFrame())
-            {
-                EditorPlayHeroLevelGrant.TryLevelUpActiveHero();
-            }
-
-            if (EditorPlayMerchantExpGrant.WasGrantHotkeyPressedThisFrame())
-            {
-                EditorPlayMerchantExpGrant.TryGrantExp();
-            }
-
-            if (EditorPlayMerchantExpReset.WasResetHotkeyPressedThisFrame())
-            {
-                EditorPlayMerchantExpReset.TryResetMerchantExp();
-            }
-
-            if (EditorPlayClockTestGrant.WasAdvanceHourHotkeyPressedThisFrame())
-            {
-                EditorPlayClockTestGrant.TryAdvanceHours();
-            }
-
-            if (EditorPlayClockTestGrant.WasJumpNightMarketHotkeyPressedThisFrame())
-            {
-                EditorPlayClockTestGrant.TryJumpToNightMarketHour();
-            }
-
             Refresh();
         }
 
@@ -160,7 +91,7 @@ namespace FantasyMerchant.UI
             if (!loggedHint && ledger != null && gold < 100)
             {
                 loggedHint = true;
-                Debug.Log("[RuntimeEconomyHudStrip] Shift+L hero +1Lv · Shift+N night · Shift+] +1h · Shift+7 BossHeart · Shift+U HR001 · Shift+0 swap CD · Shift+M mushrooms · J swap · CityIndoor for Zincrae.");
+                Debug.Log("[RuntimeEconomyHudStrip] Shift+K RareWateringCan · Shift+B lake bait · Shift+L hero +1Lv · Shift+N night · Shift+] +1h · Shift+7 BossHeart · Shift+U HR001 · Shift+0 swap CD · Shift+M mushrooms · J swap · CityIndoor for Zincrae.");
             }
         }
 

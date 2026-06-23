@@ -57,8 +57,17 @@ namespace FantasyMerchant.UI
 
         public static void ShowLockedHeroHint()
         {
-            EnsureRuntime();
-            instance?.Show(HeroSelectLockedHintPopupUiRules.ResolveMessage());
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+
+            ToastQueueManager.Enqueue(
+                ToastQueuePriority.P3_Normal,
+                HeroSelectLockedHintPopupUiRules.ResolveMessage(),
+                ToastQueuePlacement.ScreenCenter,
+                ToastQueueStyle.Neutral,
+                3f);
         }
 
         private void Show(string message)

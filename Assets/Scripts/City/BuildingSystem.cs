@@ -218,7 +218,7 @@ namespace FantasyMerchant.City
                 playerStats = PlayerStats.Instance;
             }
 
-            int merchantLevel = playerStats != null ? playerStats.Level : 1;
+            int merchantLevel = NpcShopBuildingMerchantLevelBridge.ResolveForBuildingShopGate();
             int heroLevel = FantasyMerchant.Hero.HeroBuildingUnlockBridge.ResolveActiveHeroLevel();
             if (!FantasyMerchant.Hero.HeroBuildingUnlockBridge.MeetsDualGate(def, merchantLevel, heroLevel))
             {
@@ -234,13 +234,24 @@ namespace FantasyMerchant.City
             }
 
             int price = Mathf.Max(0, def.npcBuyPrice);
+            string heroId = FantasyMerchant.Inventory.HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+            if (!FantasyMerchant.Inventory.HeroInventoryBagSpaceRules.CanFit(heroId, def.id, 1))
+            {
+                Debug.Log($"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return false — hero bag full for '{def.id}'.");
+                return false;
+            }
+
             if (!ledger.TryRecordExpense("NpcBuildingBuy", price))
             {
                 Debug.Log($"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return false — TryRecordExpense(\"NpcBuildingBuy\", {price}) failed (gold or ledger rejected).");
                 return false;
             }
 
-            FantasyMerchant.Inventory.HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero(def.id, 1);
+            if (!FantasyMerchant.Inventory.HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero(def.id, 1))
+            {
+                Debug.Log($"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return false — hero bag grant failed for '{def.id}'.");
+                return false;
+            }
             FantasyMerchant.Economy.MerchantExpBuildingBuyBridge.OnBuildingPurchased(def.id);
             Debug.Log($"[NpcShop] TryBuyFromNpc(\"{buildingId}\"): return true — paid {price}G, hero bag +1 '{def.id}'.");
             return true;
@@ -486,12 +497,12 @@ namespace FantasyMerchant.City
             }
 
             LivestockBarnEntrance ent = penVisualRoot.GetComponent<LivestockBarnEntrance>();
-            if (ent == null)
+            if (ent != null)
             {
-                ent = penVisualRoot.AddComponent<LivestockBarnEntrance>();
+                Destroy(ent);
             }
 
-            ent.Configure(pb.instanceGuid);
+            LivestockBarnEntrancePortalBridge.EnsurePortal(penVisualRoot.transform, pb.instanceGuid, box.size);
         }
 
         private void RemovePlacementVisual(string instanceGuid)
@@ -588,6 +599,11 @@ namespace FantasyMerchant.City
                 }
 
                 string bid = placed[i].buildingId;
+                if (!BuildingPlacedReturnToHeroBagBridge.CanFitInActiveHeroBag(bid))
+                {
+                    return false;
+                }
+
                 AnimalFarmSystem farm = AnimalFarmSystem.Instance;
                 if (farm == null)
                 {
@@ -595,8 +611,12 @@ namespace FantasyMerchant.City
                 }
 
                 farm?.RemovePenRefundContents(instanceGuid);
+                if (!BuildingPlacedReturnToHeroBagBridge.TryGrantReturnedBuilding(bid))
+                {
+                    return false;
+                }
+
                 RemovePlacementVisual(instanceGuid);
-                inventory.AddItem(bid, 1);
                 placed.RemoveAt(i);
                 AddCount(bid, -1);
                 PlacementsChanged?.Invoke();

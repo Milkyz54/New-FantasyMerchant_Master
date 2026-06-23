@@ -1,6 +1,26 @@
 # Fantasy Merchant — สถานะระบบในโปรเจกต์ (สแนปช็อต)
 
-> **อัปเดตล่าสุด:** 2026-05-16 · **รีเฟรชรอบนี้:** full project audit + doc sync — seasonal farm (`c5129ef` + `747c9a2`) · winter/wild mushroom persistence · regression baseline **305/307** EditMode (2 skip) · **40/40** PlayMode (`TestResults-PlayMode-Full.xml` 2026-05-18)  
+> ## 🔖 สถานะปัจจุบัน (อัปเดต 2026-05-29 · branch `pr-1`)
+>
+> **Daily matrix (กันสับสน):** [`FarmEnhancement_Daily_Progress_Matrix.md`](../Documentation/FarmEnhancement/FarmEnhancement_Daily_Progress_Matrix.md)
+>
+> ตารางรายละเอียด §1–§12 ด้านล่าง = audit รอบ **2026-05-16/05-18** — ใช้บล็อกนี้เป็น **ภาพรวมล่าสุด**
+>
+> | # | ชุดงานใหญ่ | สถานะ |
+> |---|------------|--------|
+> | [0] | Phase 4 Utilities (§U1–U7) | ✅ OFFICIAL CLOSE (2026-05-22) |
+> | [1] | Hero System (HS1–HS13) | ✅ OFFICIAL CLOSE (2026-05-24) |
+> | [2] | Merchant Progression (MP1–MP5) | ✅ OFFICIAL CLOSE (2026-05-24) |
+> | [3] | Building data P2 (buff JSON) | ✅ OFFICIAL CLOSE (2026-05-20) |
+> | [4] | UI Polish P1-A/B/C | ✅ OFFICIAL CLOSE (2026-05-26) |
+> | [4] | UI Polish P2–P6 | ⏳ ยังไม่เริ่ม |
+> | [4] | Phase NC (World Collision) | 🔄 โค้ด ✅ · manual ค้าง · **เลื่อนท้ายสุด** |
+> | [5a] | FarmEquipment_Craft (ข้อมูล/สูตร) | ✅ **OFFICIAL CLOSE** (2026-05-30) |
+> | [5b] | Farm Enhancement (ระบบฟาร์มใหม่) | ✅ **OFFICIAL CLOSE** (2026-05-29 · §REG · EM 1005 · PM 44) |
+>
+> **Regression ล่าสุด:** EditMode **1005/1005** · PlayMode **44/44** (2026-05-29 · [5b] OFFICIAL CLOSE)
+
+> **อัปเดตล่าสุด (audit เดิม):** 2026-05-16 · **รีเฟรชรอบนี้:** full project audit + doc sync — seasonal farm (`c5129ef` + `747c9a2`) · winter/wild mushroom persistence · regression baseline **305/307** EditMode (2 skip) · **40/40** PlayMode (`TestResults-PlayMode-Full.xml` 2026-05-18)  
 > **แผนงานบ้าน / Robin (รายละเอียด):** [`HouseDecoration_ImplementationPlan.md`](../Documentation/HouseDecoration_ImplementationPlan.md)
 
 > **วิธีใช้:** อ่านเป็นตาราง checklist — **ไม่แทนที่** `Release_Readiness_Checklist.md` (เกณฑ์ก่อนปล่อยยังต้องติ๊กแยกตามนั้น)  
@@ -35,13 +55,14 @@
 
 **ถ้าต้องการเลขเดียวตอบคำถาม “คืบหน้ากี่ % แล้ว”:** ใช้ **~60%** ของ **baseline เกมหลัก** — หรือ **~30%** ถ้าถามว่า **ใกล้ปล่อยแค่ไหน**
 
-### Automated test baseline (2026-05-18)
+### อัปเดตล่าสุด (audit เครื่องใหม่ 2026-05-29)
 
 | Platform | Total | Passed | Failed | Skipped | หลักฐาน |
 |----------|-------|--------|--------|---------|---------|
-| **EditMode (`pr-1` หลัง compile closure)** | 170 | 167 | 3 | 0 | `TestResults-EditMode-pr1.xml` 2026-05-18 — 3 fail ดู `Integration_Checkpoints.md` §Known failures |
-| **EditMode (wip branch รวมชุดใหญ่)** | 307 | 305 | 0 | 2 | บน `wip/uncommitted-2026-05-16` — ยังไม่ merge |
-| **PlayMode** | 40 | 40 | 0 | 0 | `TestResults-PlayMode-Full.xml` |
+| **EditMode (`pr-1` · เครื่องใหม่)** | **814** | **814** | **0** | **0** | `TestResults_C2b.xml` 2026-05-29 · หลัง C-2 |
+| **EditMode (C-1 baseline)** | **807** | **807** | **0** | **0** | 2026-05-29 · หลัง C-1 |
+| **EditMode (UI Polish baseline)** | 771 | 771 | 0 | 0 | 2026-05-26 |
+| **PlayMode (2026-05-29 มิ้ว re-run)** | **44** | **44** | **0** | **0** | Test Runner PlayMode tab |
 
 **Scoped integration EditMode (2026-05-18):** `FarmPlotPersistenceHardeningTests` (5), `WildMushroomPersistenceHardeningTests` (6), `WinterForestPersistenceHardeningTests` (6), `SleepSaveOrderingTests` (6), `ForestSeasonSpawnIntegrationTests` (4), `WildMushroomSaveRoundTripTests` (4), `WinterSpawnSaveRoundTripTests` (4), zone/bootstrap/house tier suites
 
@@ -121,9 +142,17 @@
 
 | ระบบ | สถานะ | หมายเหตุ |
 |------|--------|----------|
-| วงจรฟาร์ม + stamina จาก CSV | ✅ | `FarmLifecycleTests`, `StaminaCostTableTests` |
-| **Seasonal farm plot persistence (FP001)** | ✅ | `c5129ef` snapshot/growth guard · `747c9a2` dungeon death→home แปลงไม่หาย (runtime registry + cache ก่อนเข้า dungeon) |
-| **Farm plot — integration checkpoints** | ✅ | 1 planted · 2 watered/refill · 3 sleep · 4 harvest · 5 season · 6 Save & Quit · 7 death→home แปลงครบ · 8 tests 305+2 skip · manual ผ่าน (2026-05-18) |
+| วงจรฟาร์ม + stamina จาก CSV | ✅ | `FarmLifecycleTests`, `StaminaCostTableTests` — **807/807 regression ผ่าน 2026-05-29** |
+| **Seasonal farm plot persistence (FP001)** | ✅ | `c5129ef` · `747c9a2` — `FarmPlotPersistenceHardeningTests` Passed |
+| **Farm plot — integration checkpoints** | ✅ | manual ผ่าน 2026-05-18 |
+| **🆕 Farm Tools + Gather + Free-form Tilling (2026-05-29)** | ✅ | **FT-VERIFY OFFICIAL CLOSE** — EM 801/801 · PM 44/44 |
+| **🆕 C-2 Water/Harvest — รดน้ำ→เก็บบน free-form tile (2026-05-29)** | ✅ | **C-2 OFFICIAL CLOSE** — EM 814/814 · PM 44/44 · equip WateringCan |
+| **World Farm Loop (FT-VERIFY→C-1→C-2)** | ✅ | ขุด→ปลูก→รด→เก็บ บน `WorldFarmTile` |
+| ↳ Tool equip (RMB/ช่อง Tool) | ✅ | `ActiveFarmToolStore`, `FarmToolEquipRules`, `FarmToolEquipRulesTests` · manual ผ่าน |
+| ↳ Gather nodes §B B-2/4/5 | ✅ partial | FT-2 29/05 + **§B OFFICIAL re-verify 30/05** มิ้ว |
+| ↳ Free-form tilling §B B-6 | ✅ partial | FT-VERIFY 29/05 + **§B OFFICIAL re-verify 30/05** มิ้ว |
+| ↳ FP001 ออกจาก Building Shop | ✅ | manual ผ่าน |
+| ↳ Durability ใน item detail | ✅ | manual ผ่าน |
 | `FarmSystem` / `FarmTile` / plot UI ทั้งหมดใน Play | 🟡 | logic หลักมีเทสต์ — edge case / UI ควร manual |
 | **Stamina หมด → กลับบ้าน + sleep** | ✅ | `StaminaDepletionHandler` — prompt แล้ว warp `Main` + `SleepSequence.Begin()` (ไม่ใช่ HP) |
 | **HP หมด → panel + กลับบ้าน + ค่ารักษา** | ✅ | `DeathPenaltyHandler` + `DeathPenaltyPanel` — freeze input, confirm, หักทอง 5% (cap 50), warp `Main` + `HouseSpawn`/`House`, heal ~35% max HP; **ไม่** sleep / game over; manual dungeon ผ่าน (2026-05-18) |
@@ -254,8 +283,8 @@
 
 ## สรุปสั้น ๆ สำหรับทีม
 
-- **ความคืบหน้ารวม baseline:** **~65%** (repo + regression หลัง scoped commits) · **~30%** (ship-ready)
-- **อัตโนมัติ:** EditMode **305/307** (2 skip) · PlayMode **40/40** (2026-05-18)
+- **ความคืบหน้ารวม baseline:** **~68%** (repo + regression 807/807 · farm C-1 ปิด) · **~30%** (ship-ready)
+- **อัตโนมัติ:** EditMode **814/814** (2026-05-29) · PlayMode **44/44** (2026-05-29)
 - **`pr-1` working tree:** สะอาด (WIP ย้ายไป `wip/uncommitted-2026-05-16`) — รัน checkpoint ตาม `Integration_Checkpoints.md`
 - **Seasonal farm plot persistence (`c5129ef`, `747c9a2`):** ปลูก/รด/เก็บ/นอน/Save & Quit ผ่าน · ตาย dungeon → กลับบ้าน **แปลงผักไม่หาย** — manual re-verify ผ่าน
 - **เห็ดป่า persistence:** เก็บบางดอก · ที่เหลือคงหลัง Save & Quit · ไม่ reroll ชุดใหม่วันเดียวกัน — manual ผ่าน

@@ -322,6 +322,7 @@ namespace FantasyMerchant.Farm
             string seedName = ItemDatabase.GetItemDisplayName(chosenSeed);
             UIManager.Instance?.ShowPrompt($"Seeded: {seedName}. Press E to water.");
             FarmingSkillExpBridge.NotifyPlanted(chosen.CropId, requiredGrowthDays);
+            FantasyMerchant.UI.CoachMarkAdvanceBridge.NotifyFarmPlotPlanted();
         }
 
         private void TryWater()

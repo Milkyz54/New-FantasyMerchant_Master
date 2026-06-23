@@ -119,7 +119,7 @@ namespace FantasyMerchant.UI
                 : NpcCraftWorkstationLayoutRules.ActionDisabled;
             Button btn = go.AddComponent<Button>();
             btn.targetGraphic = img;
-            btn.interactable = enabled;
+            CraftStationCraftButtonInteractRules.Apply(btn, enabled);
             btn.onClick.AddListener(() => onClick?.Invoke());
             GameObject lbl = new GameObject("Label", typeof(RectTransform));
             lbl.transform.SetParent(go.transform, false);

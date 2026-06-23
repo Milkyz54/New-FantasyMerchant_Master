@@ -38,7 +38,10 @@ namespace FantasyMerchant.Farm
             // inventory and can never become a "ghost" the player re-buys); the bag panel simply hides the
             // one that is equipped. Equipping a different tool only changes the selection — nothing is
             // moved, so the previously equipped tool reappears in the bag automatically.
+            ActiveSeedStore.Clear();
+            ActiveAnimalFeedStore.Clear();
             ActiveFarmToolStore.SetEquipped(trimmed);
+            CoachMarkAdvanceBridge.NotifyFarmToolEquipped();
             UIManager.Instance?.ShowPrompt($"Equipped {ItemDatabase.GetItemDisplayName(trimmed)}");
             return true;
         }

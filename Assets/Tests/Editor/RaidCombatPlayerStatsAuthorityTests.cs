@@ -13,6 +13,12 @@ namespace FantasyMerchant.Tests.Editor
         [SetUp]
         public void SetUp()
         {
+            GameObject[] scenePlayers = GameObject.FindGameObjectsWithTag("Player");
+            for (int i = 0; i < scenePlayers.Length; i++)
+            {
+                Object.DestroyImmediate(scenePlayers[i]);
+            }
+
             taggedPlayer = new GameObject("TaggedPlayer");
             taggedPlayer.tag = "Player";
             PlayerStats taggedStats = taggedPlayer.AddComponent<PlayerStats>();

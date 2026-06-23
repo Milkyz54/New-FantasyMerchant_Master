@@ -34,6 +34,8 @@ namespace FantasyMerchant.UI
         private Transform scrollContent;
         private TMP_FontAsset fontAsset;
         private NpcMerchantShopKind activeMerchantKind = NpcMerchantShopKind.SeedShop;
+
+        public NpcMerchantShopKind ActiveMerchantKind => activeMerchantKind;
         private readonly List<ItemDbEntry> merchantInventory = new List<ItemDbEntry>();
         private readonly List<BuildingEntryJson> buildingInventory = new List<BuildingEntryJson>();
         private bool buyMode = true;
@@ -95,8 +97,16 @@ namespace FantasyMerchant.UI
         /// <inheritdoc cref="Open"/>
         public void Open(NpcMerchantShopKind shopKind)
         {
+            if (!ProgressiveUIGatekeeperPanelOpenBridge.TryOpenOrShowLocked(
+                    ProgressiveUIGatekeeperRules.NpcShopPanelKey))
+            {
+                return;
+            }
+
+            CoachMarkAdvanceBridge.NotifyNpcShopOpened();
             activeMerchantKind = shopKind;
             buyMode = true;
+            NpcShopWanderPauseBridge.OnShopOpened();
             gameObject.SetActive(true);
             RefreshMerchantInventory();
             RefreshHeaderTexts();
@@ -107,6 +117,7 @@ namespace FantasyMerchant.UI
 
         public void Close()
         {
+            NpcShopWanderPauseBridge.OnShopClosed();
             gameObject.SetActive(false);
         }
 
@@ -211,6 +222,8 @@ namespace FantasyMerchant.UI
                     return "Building Shop";
                 case NpcMerchantShopKind.NolandFishingShop:
                     return "Noland Shop — Fishing Supplies";
+                case NpcMerchantShopKind.RobinFarmDecorationShop:
+                    return "Robin — Farm Decoration";
                 default:
                     return "Shop";
             }
@@ -284,6 +297,7 @@ namespace FantasyMerchant.UI
             ContentSizeFitter csf = content.AddComponent<ContentSizeFitter>();
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             sr.content = crt2;
+            NpcShopPanelScrollBridge.Configure(sr, scrollGo.transform);
             scrollContent = content.transform;
 
             GameObject header = CreateChild(panel, "Header", true);
@@ -377,7 +391,7 @@ namespace FantasyMerchant.UI
                     }
 
                     string title = BuildingDataCatalog.GetBuildingDisplayName(b);
-                    int merchantLv = PlayerStats.Instance != null ? PlayerStats.Instance.Level : 1;
+                    int merchantLv = NpcShopBuildingMerchantLevelBridge.ResolveForBuildingShopGate();
                     int heroLv = FantasyMerchant.Hero.HeroBuildingUnlockBridge.ResolveActiveHeroLevel();
                     bool gateOk = FantasyMerchant.Hero.HeroBuildingUnlockBridge.MeetsDualGate(b, merchantLv, heroLv);
                     string gateHint = gateOk
@@ -695,6 +709,7 @@ namespace FantasyMerchant.UI
             }
 
             Debug.Log($"Sell button clicked: {id}");
+            CoachMarkAdvanceBridge.NotifyHeroBagSold();
             RefreshHeaderTexts();
             RebuildRows();
         }

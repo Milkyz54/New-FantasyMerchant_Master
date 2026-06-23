@@ -111,12 +111,26 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            string id = ActiveFarmToolEquipBridge.ResolveEquippedToolId();
+            if (!TryGetActiveSlot(out string id, out bool isSeed))
+            {
+                if (refs.label != null)
+                {
+                    refs.label.text = "Tool\n(none)";
+                }
+
+                if (refs.icon != null)
+                {
+                    refs.icon.sprite = null;
+                    refs.icon.color = new Color(0.35f, 0.42f, 0.35f, 1f);
+                }
+
+                return;
+            }
+
             if (refs.label != null)
             {
-                refs.label.text = string.IsNullOrWhiteSpace(id)
-                    ? "Tool\n(none)"
-                    : "Tool\n" + ItemDatabase.GetItemDisplayName(id);
+                string prefix = isSeed ? "Seed" : "Tool";
+                refs.label.text = prefix + "\n" + ItemDatabase.GetItemDisplayName(id);
             }
 
             if (refs.icon == null)
@@ -124,26 +138,37 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(id))
-            {
-                refs.icon.sprite = null;
-                refs.icon.color = new Color(0.35f, 0.42f, 0.35f, 1f);
-                return;
-            }
-
             refs.icon.sprite = ShopPlaceholderSprites.GetOrCreate(id, 52);
             refs.icon.color = Color.white;
         }
 
+        private static bool TryGetActiveSlot(out string id, out bool isSeed)
+        {
+            if (FarmToolSlotRules.TryResolveActiveSlot(out FarmToolSlotState state))
+            {
+                id = state.ItemId;
+                isSeed = state.IsSeed;
+                return true;
+            }
+
+            id = null;
+            isSeed = false;
+            return false;
+        }
+
         private static string FormatLine()
         {
-            string id = ActiveFarmToolEquipBridge.ResolveEquippedToolId();
-            if (string.IsNullOrWhiteSpace(id))
+            if (!TryGetActiveSlot(out string id, out bool isSeed))
             {
-                return "Farm Tool: none — right-click a tool in bag (I)";
+                return "Farm Tool/Seed: none — right-click in bag (I)";
             }
 
             string name = ItemDatabase.GetItemDisplayName(id);
+            if (isSeed)
+            {
+                return $"Holding seed: {name}";
+            }
+
             int dur = EquipmentDurabilityStore.GetCurrent(id);
             return dur > 0 ? $"Farm Tool: {name}  [{dur}]" : $"Farm Tool: {name}";
         }

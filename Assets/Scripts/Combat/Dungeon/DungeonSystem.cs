@@ -436,7 +436,16 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             clearCount++;
-            TryRollBossHeartDropFromDungeon();
+            bool heartDropped = TryRollBossHeartDropFromDungeon();
+            BossVictoryBossDefeatNotifyBridge.TryShow(new BossVictoryShowRequest
+            {
+                BossId = $"BOSS_T{Mathf.Clamp(currentFloor, 1, 3)}",
+                Floor = currentFloor,
+                HeartDropped = heartDropped,
+                GoldReward = DungeonFloorClearRewardPolicy.ShouldRecordFloorClearIncome(runtimeClearRewardGold)
+                    ? runtimeClearRewardGold
+                    : 0
+            });
             if (DungeonFloorAscendAuthority.TryCompleteFloorClear(currentFloor))
             {
                 return;
@@ -858,16 +867,16 @@ namespace FantasyMerchant.Combat.Dungeon
             pickup.Initialize(itemId, amount, inventory);
         }
 
-        private void TryRollBossHeartDropFromDungeon()
+        private bool TryRollBossHeartDropFromDungeon()
         {
             if (bossHeartManager == null)
             {
-                return;
+                return false;
             }
 
             int bossTier = Mathf.Clamp(currentFloor, 1, 3);
             string bossId = $"BOSS_T{bossTier}";
-            bossHeartManager.TryRollAndGrant(
+            return bossHeartManager.TryRollAndGrant(
                 bossId,
                 new DropContext { DungeonFloor = currentFloor, PlayerProxy = playerStats },
                 "DungeonClear");

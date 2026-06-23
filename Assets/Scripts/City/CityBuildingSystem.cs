@@ -164,6 +164,21 @@ namespace FantasyMerchant.City
             return total;
         }
 
+        /// <summary>§P5-C — passive income CSV contribution for one unlocked building (0 if missing/damaged).</summary>
+        public float GetPassiveIncomeContribution(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId)
+                || !unlockedBuildingIds.Contains(buildingId)
+                || damagedBuildingIds.Contains(buildingId))
+            {
+                return 0f;
+            }
+
+            int tier = Mathf.Max(1, GetBuildingTier(buildingId));
+            BuildingBonusConfig config = FindBonusConfigForTier(buildingId, tier);
+            return config != null ? Mathf.Max(0f, config.passiveIncomeMultiplier) : 0f;
+        }
+
         /// <summary>Passive income base from unlocked Residential-category buildings only (§U4 water scale).</summary>
         public float GetResidentialPassiveIncomePerDayFromCsv()
         {

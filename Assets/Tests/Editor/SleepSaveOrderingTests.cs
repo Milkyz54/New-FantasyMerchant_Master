@@ -19,8 +19,15 @@ namespace FantasyMerchant.Tests.Editor
         [SetUp]
         public void SetUp()
         {
+            SleepEditModeTestIsolationRules.PurgeTransientSleepTestHosts();
             SleepSaveOrdering.Reset();
             SleepSaveOrderingGuard.ResetSleepCycle();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            SleepEditModeTestIsolationRules.PurgeTransientSleepTestHosts();
         }
 
         [Test]
@@ -182,14 +189,13 @@ namespace FantasyMerchant.Tests.Editor
                         !SleepSaveOrdering.Steps.Contains(SleepSaveOrdering.MilestoneBeforeMainSaveGame))
                     {
                         DailySummaryPanel[] summaries = Object.FindObjectsByType<DailySummaryPanel>(
-                            FindObjectsInactive.Exclude,
+                            FindObjectsInactive.Include,
                             FindObjectsSortMode.None);
                         for (int s = 0; s < summaries.Length; s++)
                         {
                             if (summaries[s] != null && summaries[s].gameObject.activeSelf)
                             {
                                 summaries[s].Hide();
-                                break;
                             }
                         }
                     }

@@ -29,12 +29,12 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void NolandShop_CollectsFiveItemsViaNpcShopTag()
+        public void NolandShop_CollectsSixItemsViaNpcShopTag()
         {
             ItemDatabase.EnsureLoaded();
             var list = new List<ItemDbEntry>();
             ItemDatabase.CollectNpcMerchantShopInventory(NpcMerchantShopKind.NolandFishingShop, list);
-            Assert.AreEqual(5, list.Count);
+            Assert.AreEqual(6, list.Count);
         }
     }
 }

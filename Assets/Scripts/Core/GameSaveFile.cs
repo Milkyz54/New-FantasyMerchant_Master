@@ -1,7 +1,16 @@
 using System;
+using FantasyMerchant.Farm;
 
 namespace FantasyMerchant.Core
 {
+    [Serializable]
+    public class AnimalAffectionSnapshot
+    {
+        public string penInstanceGuid;
+        public int slotIndex;
+        public int affection;
+    }
+
     [Serializable]
     public class AnimalFarmSlotSnapshot
     {
@@ -10,6 +19,7 @@ namespace FantasyMerchant.Core
         public int productionDaysAccumulated;
         public int lastFedDayIndex;
         public int affection;
+        public int consecutiveUnfedDays;
     }
 
     [Serializable]
@@ -98,6 +108,26 @@ namespace FantasyMerchant.Core
     }
 
     [Serializable]
+    public class WorldFarmTileSnapshot
+    {
+        public float worldX;
+        public float worldY;
+        /// <summary>Matches <see cref="FantasyMerchant.Farm.WorldFarmTileState"/> name.</summary>
+        public string state;
+        public string plantedSeedItemId;
+        public string plantedCropId;
+        public string harvestItemId;
+        public int harvestYieldCount = 1;
+        public int requiredGrowthDays = 1;
+        public int elapsedGrowthDays;
+        public float plotGrowthProgress;
+        public bool wateredForGrowthToday;
+        public int consecutiveDryDays;
+        public bool isWilted;
+        public int lastGrowthDayIndex;
+    }
+
+    [Serializable]
     public class GameSaveFile
     {
         /// <summary>0 = legacy payload (gold + hero only). 1 = extended payload with inventory, farm plots, watering can, animal pens.</summary>
@@ -114,6 +144,8 @@ namespace FantasyMerchant.Core
         public PlacedBuildingSnapshot[] placedBuildings;
         public InventoryItemSnapshot[] inventoryItems;
         public AnimalFarmPenSnapshot[] animalFarmPens;
+        /// <summary>§FPF-4 / §C-4 — flat affection rows (populated by AnimalAffectionSaveBridge in §C-4).</summary>
+        public AnimalAffectionSnapshot[] animalAffection;
         public FarmPlotSnapshot[] farmPlots;
         public WildMushroomSpawnSnapshot[] wildMushroomSpawns;
         /// <summary>Last calendar day a spawn batch ran (0 = none). Stops catch-up reroll after all collected.</summary>
@@ -166,5 +198,49 @@ namespace FantasyMerchant.Core
 
         /// <summary>§OB2 — panel keys unlocked by day/progress gatekeeper.</summary>
         public string[] unlockedPanels = new string[0];
+
+        /// <summary>§P2-A-ENTRY — player-facing character name (optional).</summary>
+        public string playerDisplayName;
+
+        /// <summary>§P2-A-ENTRY — player-facing character surname (optional).</summary>
+        public string playerSurname;
+
+        /// <summary>§P2-A-ENTRY — farm name (optional).</summary>
+        public string playerFarmName;
+
+        /// <summary>§P2-A-ENTRY — favorite thing (optional).</summary>
+        public string playerFavoriteThing;
+
+        /// <summary>§P2-A-ENTRY — character appearance (placeholder indices).</summary>
+        public int playerSkinIndex;
+        public int playerHairIndex;
+        public int playerHairColorIndex;
+        public int playerShirtIndex;
+        public int playerPantsIndex;
+        public int playerAccessoryIndex;
+        public int playerGenderIndex;
+
+        /// <summary>§D-6 — placed farm decorations on Main grid.</summary>
+        public FarmDecorationPlacedEntry[] farmDecorations;
+
+        /// <summary>§D-6 — Robin Tab inventory (not hero bag).</summary>
+        public InventoryItemSnapshot[] farmDecorationTabInventory;
+
+        /// <summary>§WorldFarmTile save — free-form tilled/planted tiles on Main.</summary>
+        public WorldFarmTileSnapshot[] worldFarmTiles;
+
+        /// <summary>§C-5b — active scene when saved (Save &amp; Quit).</summary>
+        public string playerSceneName;
+
+        /// <summary>§C-5b — hero world position when saved.</summary>
+        public float playerWorldX;
+
+        public float playerWorldY;
+
+        public bool playerInsideProceduralHouse;
+
+        public float playerMainReturnX;
+
+        public float playerMainReturnY;
     }
 }

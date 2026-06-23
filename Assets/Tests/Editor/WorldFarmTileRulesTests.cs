@@ -17,6 +17,26 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void CanPlant_OnlyWhenTilled()
+        {
+            Assert.IsFalse(WorldFarmTileRules.CanPlant(WorldFarmTileState.Untilled));
+            Assert.IsTrue(WorldFarmTileRules.CanPlant(WorldFarmTileState.Tilled));
+            Assert.IsFalse(WorldFarmTileRules.CanPlant(WorldFarmTileState.Seeded));
+            Assert.IsFalse(WorldFarmTileRules.CanPlant(WorldFarmTileState.Growing));
+            Assert.IsFalse(WorldFarmTileRules.CanPlant(WorldFarmTileState.Ready));
+        }
+
+        [Test]
+        public void HasCrop_WhenSeededGrowingOrReady()
+        {
+            Assert.IsFalse(WorldFarmTileRules.HasCrop(WorldFarmTileState.Untilled));
+            Assert.IsFalse(WorldFarmTileRules.HasCrop(WorldFarmTileState.Tilled));
+            Assert.IsTrue(WorldFarmTileRules.HasCrop(WorldFarmTileState.Seeded));
+            Assert.IsTrue(WorldFarmTileRules.HasCrop(WorldFarmTileState.Growing));
+            Assert.IsTrue(WorldFarmTileRules.HasCrop(WorldFarmTileState.Ready));
+        }
+
+        [Test]
         public void Constants_MatchHoeGatherSpec()
         {
             // Tilling must use the same Hoe tool id as the existing clay gather spec, so the equipped-tool

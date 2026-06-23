@@ -1,6 +1,8 @@
 using System.Reflection;
 using FantasyMerchant.City;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Hero;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.Map;
 using NUnit.Framework;
 using UnityEngine;
@@ -19,6 +21,7 @@ namespace FantasyMerchant.Tests.Editor
         [TearDown]
         public void TearDown()
         {
+            HeroInventorySystem.ClearInstanceForTests();
             ClearInventoryAndBuildingSingletons();
         }
 
@@ -33,6 +36,9 @@ namespace FantasyMerchant.Tests.Editor
         {
             InventorySystem inv = CreateInventory();
             BuildingSystem bs = CreateBuildingSystem();
+            GameObject heroHost = new GameObject("HeroInventory_CommercialPadStoreTest");
+            HeroInventorySystem heroInv = heroHost.AddComponent<HeroInventorySystem>();
+            heroInv.RegisterInstanceForEditModeTests();
 
             Vector3 padPos = CityIndoorCommercialZoneLayoutRules.ZoneCenter
                 + CityIndoorCommercialZoneLayoutRules.BuildingPadLocalOffset;
@@ -43,8 +49,11 @@ namespace FantasyMerchant.Tests.Editor
 
             string guid = bs.GetPlacedBuildings()[0].instanceGuid;
             Assert.IsTrue(bs.TryReturnPlacedToInventory(guid));
-            Assert.AreEqual(1, inv.GetCount(buildingId));
+            Assert.AreEqual(1, heroInv.CountItem(HeroProgressionRules.MerchantHeroId, buildingId));
+            Assert.AreEqual(0, inv.GetCount(buildingId));
             Assert.AreEqual(0, bs.GetPlacedBuildings().Count);
+
+            Object.DestroyImmediate(heroHost);
         }
 
         private static InventorySystem CreateInventory()

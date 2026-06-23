@@ -68,6 +68,7 @@ namespace FantasyMerchant.NPC
                 return;
             }
 
+            NpcShopWanderPauseBridge.PendingMerchantAnchor = transform;
             NpcShopPanel.Instance.Open(merchantShopKind);
         }
 

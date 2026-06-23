@@ -25,6 +25,7 @@ namespace FantasyMerchant.Farm
             ResolveReferencesIfNeeded();
             staminaTable?.Initialize();
             SubscribeToDailyCycle();
+            FarmDecorationRuntimeBootstrap.EnsureInitialized();
         }
 
         private void OnEnable()

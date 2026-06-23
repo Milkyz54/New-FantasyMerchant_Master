@@ -1,3 +1,5 @@
+using FantasyMerchant.Core;
+using FantasyMerchant.Environment;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -41,7 +43,9 @@ namespace FantasyMerchant.Fishing
             }
 
             playerInZone = true;
-            InteractionHintRegistry.Register(this, transform, () => playerInZone, 12, "F", "Cast line");
+            SeasonType season = FishingSpotWinterHintRules.ResolveCurrentSeason();
+            string hint = FishingSpotWinterHintRules.ResolveCastHintLabel(zoneRarity, season);
+            InteractionHintRegistry.Register(this, transform, () => playerInZone, 12, "F", hint);
         }
 
         private void OnTriggerExit2D(Collider2D other)

@@ -57,7 +57,11 @@ namespace FantasyMerchant.Utilities
             }
 
             UtilityBlueprintRegistry.UnlockBlueprint(buildingCode);
-            MikChangShopInventoryBridge.GrantBlueprintToken(buildingCode);
+            if (!UtilityBlueprintHeroBagCountBridge.HasTokenInActiveHero(buildingCode))
+            {
+                MikChangShopInventoryBridge.GrantBlueprintToken(buildingCode);
+            }
+
             message = "Purchased.";
             return true;
         }

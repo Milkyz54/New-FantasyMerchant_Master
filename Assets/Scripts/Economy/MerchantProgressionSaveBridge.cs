@@ -58,6 +58,33 @@ namespace FantasyMerchant.Economy
             }
         }
 
+        public static bool TryPeekSavedTotalExp(out int totalExp)
+        {
+            totalExp = 0;
+            if (!PlayerPrefs.HasKey(PlayerPrefsKey))
+            {
+                return false;
+            }
+
+            string json = PlayerPrefs.GetString(PlayerPrefsKey, string.Empty);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return false;
+            }
+
+            try
+            {
+                SaveRoot root = JsonUtility.FromJson<SaveRoot>(json);
+                totalExp = Mathf.Max(0, root.totalExp);
+                return true;
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[MerchantProgressionSaveBridge] Peek failed: " + ex.Message);
+                return false;
+            }
+        }
+
         public static void ClearForTests()
         {
             PlayerPrefs.DeleteKey(PlayerPrefsKey);

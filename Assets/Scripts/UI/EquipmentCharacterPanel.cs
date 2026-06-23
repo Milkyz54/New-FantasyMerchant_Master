@@ -89,6 +89,8 @@ namespace FantasyMerchant.UI
             DurabilityRepairSystem.OnItemRepaired += HandleItemRepaired;
             FoodBuffRuntimeBridge.OnBuffsChanged += HandleFoodBuffsChanged;
             ActiveFarmToolStore.OnChanged += HandleEquipmentChanged;
+            ActiveSeedStore.OnChanged += HandleEquipmentChanged;
+            ActiveAnimalFeedStore.OnChanged += HandleEquipmentChanged;
             SubscribeCityPlacements();
         }
 
@@ -99,6 +101,8 @@ namespace FantasyMerchant.UI
             DurabilityRepairSystem.OnItemRepaired -= HandleItemRepaired;
             FoodBuffRuntimeBridge.OnBuffsChanged -= HandleFoodBuffsChanged;
             ActiveFarmToolStore.OnChanged -= HandleEquipmentChanged;
+            ActiveSeedStore.OnChanged -= HandleEquipmentChanged;
+            ActiveAnimalFeedStore.OnChanged -= HandleEquipmentChanged;
             UnsubscribeCityPlacements();
         }
 
@@ -147,6 +151,11 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
+            if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return;
+            }
+
             if (Input.GetKeyDown(ToggleKey))
             {
                 if (DecorationInventoryPanel.IsAnyVisible() ||
@@ -355,6 +364,28 @@ namespace FantasyMerchant.UI
 
         private void UnequipFarmTool()
         {
+            if (ActiveSeedEquipBridge.Unequip())
+            {
+                RefreshAll();
+                if (statusText != null)
+                {
+                    statusText.text = "Unequipped seed";
+                }
+
+                return;
+            }
+
+            if (ActiveAnimalFeedEquipBridge.Unequip())
+            {
+                RefreshAll();
+                if (statusText != null)
+                {
+                    statusText.text = "Unequipped feed";
+                }
+
+                return;
+            }
+
             if (ActiveFarmToolEquipBridge.Unequip())
             {
                 RefreshAll();

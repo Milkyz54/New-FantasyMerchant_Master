@@ -11,6 +11,12 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
+            if (!ProgressiveUIGatekeeperPanelOpenBridge.TryOpenOrShowLocked(
+                    ProgressiveUIGatekeeperRules.EconomyDashboardKey))
+            {
+                return false;
+            }
+
             if (!EconomyDashboardPhaseGateRules.IsDashboardAllowedNow())
             {
                 EconomyDashboardToggleBlockedNoticeBridge.NotifyBlocked();

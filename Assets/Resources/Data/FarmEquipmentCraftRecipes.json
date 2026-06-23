@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "source": "FarmEquipment_CraftRecipes_v1_0.md",
+  "recipes": [
+    { "id": "FE-TL-WC02", "outputItemId": "RareWateringCan", "outputQty": 1, "inputs": [{ "itemId": "SteelBar", "qty": 2 }, { "itemId": "BrassGear", "qty": 3 }, { "itemId": "Crystal", "qty": 1 }] },
+    { "id": "FE-TL-SH02", "outputItemId": "RareShovel", "outputQty": 1, "inputs": [{ "itemId": "SteelBar", "qty": 3 }, { "itemId": "Coal", "qty": 1 }, { "itemId": "IronOre", "qty": 2 }] },
+    { "id": "FE-TL-AX02", "outputItemId": "RareAxe", "outputQty": 1, "inputs": [{ "itemId": "SteelBar", "qty": 2 }, { "itemId": "WoodLog", "qty": 2 }, { "itemId": "IronOre", "qty": 1 }] },
+    { "id": "FE-TL-SK02", "outputItemId": "RareSickle", "outputQty": 1, "inputs": [{ "itemId": "SteelBar", "qty": 2 }, { "itemId": "SilverOre", "qty": 1 }, { "itemId": "WoodLog", "qty": 1 }] },
+    { "id": "FE-TL-HO02", "outputItemId": "RareHoe", "outputQty": 1, "inputs": [{ "itemId": "SteelBar", "qty": 3 }, { "itemId": "Coal", "qty": 2 }, { "itemId": "SilverOre", "qty": 1 }] },
+    { "id": "FE-TL-FR02", "outputItemId": "RareFishingRod", "outputQty": 1, "inputs": [{ "itemId": "SteelBar", "qty": 2 }, { "itemId": "WoodLog", "qty": 2 }, { "itemId": "SpecialFiber", "qty": 1 }] },
+    { "id": "FE-DC-SP02", "outputItemId": "FarmDecoSp02", "outputQty": 1, "inputs": [{ "itemId": "GatherStone", "qty": 2 }, { "itemId": "Clay", "qty": 1 }] },
+    { "id": "FE-DC-SP03", "outputItemId": "FarmDecoSp03", "outputQty": 1, "inputs": [{ "itemId": "GatherStone", "qty": 3 }, { "itemId": "Crystal", "qty": 1 }] },
+    { "id": "FE-DC-WP02", "outputItemId": "FarmDecoWp02", "outputQty": 1, "inputs": [{ "itemId": "WoodLog", "qty": 3 }] },
+    { "id": "FE-DC-WP03", "outputItemId": "FarmDecoWp03", "outputQty": 1, "inputs": [{ "itemId": "WoodLog", "qty": 2 }, { "itemId": "BrassGear", "qty": 1 }] },
+    { "id": "FE-DC-SF02", "outputItemId": "FarmDecoSf02", "outputQty": 1, "inputs": [{ "itemId": "GatherStone", "qty": 4 }] },
+    { "id": "FE-DC-SF03", "outputItemId": "FarmDecoSf03", "outputQty": 1, "inputs": [{ "itemId": "GatherStone", "qty": 3 }, { "itemId": "Crystal", "qty": 1 }] },
+    { "id": "FE-DC-WF02", "outputItemId": "FarmDecoWf02", "outputQty": 1, "inputs": [{ "itemId": "WoodLog", "qty": 3 }] },
+    { "id": "FE-DC-WF03", "outputItemId": "FarmDecoWf03", "outputQty": 1, "inputs": [{ "itemId": "WoodLog", "qty": 2 }, { "itemId": "WildGrass", "qty": 3 }] },
+    { "id": "FE-DC-BW02", "outputItemId": "FarmDecoBw02", "outputQty": 1, "inputs": [{ "itemId": "Clay", "qty": 3 }, { "itemId": "GatherStone", "qty": 1 }] },
+    { "id": "FE-DC-BW03", "outputItemId": "FarmDecoBw03", "outputQty": 1, "inputs": [{ "itemId": "Clay", "qty": 4 }, { "itemId": "Coal", "qty": 1 }] },
+    { "id": "FE-DC-CW02", "outputItemId": "FarmDecoCw02", "outputQty": 1, "inputs": [{ "itemId": "GatherStone", "qty": 3 }, { "itemId": "Clay", "qty": 2 }] },
+    { "id": "FE-DC-CW03", "outputItemId": "FarmDecoCw03", "outputQty": 1, "inputs": [{ "itemId": "GatherStone", "qty": 4 }, { "itemId": "Coal", "qty": 1 }, { "itemId": "SilverOre", "qty": 1 }] },
+    { "id": "FE-DC-LT02", "outputItemId": "FarmDecoLt02", "outputQty": 1, "inputs": [{ "itemId": "BrassGear", "qty": 2 }, { "itemId": "SilverOre", "qty": 1 }, { "itemId": "Crystal", "qty": 1 }] },
+    { "id": "FE-DC-LT03", "outputItemId": "FarmDecoLt03", "outputQty": 1, "inputs": [{ "itemId": "BrassGear", "qty": 3 }, { "itemId": "Crystal", "qty": 2 }, { "itemId": "SilverOre", "qty": 1 }] }
+  ]
+}

@@ -1,3 +1,4 @@
+using FantasyMerchant.Economy;
 using FantasyMerchant.Farm;
 using NUnit.Framework;
 
@@ -22,9 +23,23 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void IsEquippableFarmTool_TrueForWateringCan()
+        {
+            Assert.IsTrue(FarmToolEquipRules.IsEquippableFarmTool("WateringCan"));
+            Assert.IsTrue(FarmToolEquipRules.IsEquippableFarmTool("wateringcan"));
+            Assert.IsTrue(FarmToolEquipRules.IsEquippableFarmTool(FarmToolItemDbRules.WateringCanRareId));
+        }
+
+        [Test]
+        public void IsEquippableFarmTool_TrueForFishingRod()
+        {
+            Assert.IsTrue(FarmToolEquipRules.IsEquippableFarmTool("FishingRod"));
+            Assert.IsTrue(FarmToolEquipRules.IsEquippableFarmTool("RareFishingRod"));
+        }
+
+        [Test]
         public void IsEquippableFarmTool_FalseForNonGatherTools()
         {
-            Assert.IsFalse(FarmToolEquipRules.IsEquippableFarmTool("WateringCan"));
             Assert.IsFalse(FarmToolEquipRules.IsEquippableFarmTool("WoodLog"));
             Assert.IsFalse(FarmToolEquipRules.IsEquippableFarmTool(""));
             Assert.IsFalse(FarmToolEquipRules.IsEquippableFarmTool(null));

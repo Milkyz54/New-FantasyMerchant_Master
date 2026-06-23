@@ -11,9 +11,9 @@ namespace FantasyMerchant.Farm
     [DisallowMultipleComponent]
     public class LivestockPenWorldSlotsController : MonoBehaviour
     {
-        private const float ProxyWorldSizeUnits = 0.65f;
+        private const float ProxyWorldSizeUnits = 1.0f;
 
-        /// <summary>1×1 white, PPU=1 → one sprite unit; localScale cancels pen scale so world footprint ≈ <see cref="ProxyWorldSizeUnits"/>.</summary>
+        /// <summary>Fallback when hero is unavailable; runtime uses <see cref="LivestockPenHeroFootprintRules"/>.</summary>
         private static Texture2D _proxyOneWhite;
 
         [SerializeField] private string penInstanceGuid = string.Empty;
@@ -35,6 +35,8 @@ namespace FantasyMerchant.Farm
                 : instanceGuid.Trim();
         }
 
+        public string PenInstanceGuid => penInstanceGuid;
+
         private static Texture2D GetProxyOneWhiteTexture()
         {
             if (_proxyOneWhite == null)
@@ -47,12 +49,18 @@ namespace FantasyMerchant.Farm
             return _proxyOneWhite;
         }
 
-        /// <summary>Sprite + collider ≈ <see cref="ProxyWorldSizeUnits"/>× in world space despite parent pen scale.</summary>
+        private float ResolveProxyWorldSizeUnits()
+        {
+            return LivestockPenAnimalProxyLayoutRules.ResolveAnimalVisualWorldUnits();
+        }
+
+        /// <summary>Sprite ≈ 50% hero; collider stays hero-sized for easier [E].</summary>
         private void ApplyProxyWorldFootprint(GameObject animalGo)
         {
+            float worldSize = ResolveProxyWorldSizeUnits();
             float px = Mathf.Max(1e-4f, Mathf.Abs(transform.lossyScale.x));
             float py = Mathf.Max(1e-4f, Mathf.Abs(transform.lossyScale.y));
-            animalGo.transform.localScale = new Vector3(ProxyWorldSizeUnits / px, ProxyWorldSizeUnits / py, 1f);
+            animalGo.transform.localScale = new Vector3(worldSize / px, worldSize / py, 1f);
 
             SpriteRenderer sr = animalGo.GetComponent<SpriteRenderer>();
             if (sr != null && sr.sprite == null)
@@ -64,7 +72,8 @@ namespace FantasyMerchant.Farm
             BoxCollider2D box = animalGo.GetComponent<BoxCollider2D>();
             if (box != null)
             {
-                box.size = Vector2.one;
+                float interactMult = LivestockPenAnimalProxyLayoutRules.ResolveInteractColliderLocalMultiplier();
+                box.size = Vector2.one * interactMult;
                 box.isTrigger = true;
             }
         }
@@ -280,7 +289,7 @@ namespace FantasyMerchant.Farm
                     bool inside = penRect.Contains(new Vector2(wx, wy));
                     Debug.Log(
                         $"[LivestockPenWorldSlots] proxy slot={i} world=({wx:F3},{wy:F3}) z={baseZ:F3} " +
-                        $"centerInsideComputedRect={inside} proxyWorldSize={ProxyWorldSizeUnits:F2}",
+                        $"centerInsideComputedRect={inside} proxyWorldSize={ResolveProxyWorldSizeUnits():F2}",
                         this);
                 }
 

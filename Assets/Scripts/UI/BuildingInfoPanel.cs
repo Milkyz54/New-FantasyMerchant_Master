@@ -17,6 +17,7 @@ namespace FantasyMerchant.UI
         private string currentBuildingId;
         private string currentHeartId;
         [SerializeField] private TextMeshProUGUI statusText;
+        [SerializeField] private TextMeshProUGUI synergyPreviewText;
 
         private void OnEnable()
         {
@@ -49,6 +50,7 @@ namespace FantasyMerchant.UI
             }
 
             RefreshCostPreview();
+            RefreshSynergyPreview();
             gameObject.SetActive(true);
         }
 
@@ -81,6 +83,16 @@ namespace FantasyMerchant.UI
                 ? $"Repaired building: {dn}"
                 : $"Failed repair: {dn}");
             RefreshCostPreview();
+        }
+
+        private void RefreshSynergyPreview()
+        {
+            if (synergyPreviewText == null || string.IsNullOrWhiteSpace(currentBuildingId))
+            {
+                return;
+            }
+
+            synergyPreviewText.text = BuildingInfoPanelSynergyTabFormatBridge.FormatSection(currentBuildingId, string.Empty);
         }
 
         private void RefreshCostPreview()

@@ -24,30 +24,18 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            EnsureHud();
-            if (s_body != null)
-            {
-                s_body.text = message.Trim();
-            }
-
-            if (s_root != null)
-            {
-                s_root.SetActive(true);
-                s_root.transform.SetAsLastSibling();
-            }
-
-            EnsureHost();
-            if (s_host != null)
-            {
-                if (s_hideRoutine != null)
-                {
-                    s_host.StopCoroutine(s_hideRoutine);
-                }
-
-                s_hideRoutine = s_host.StartCoroutine(HideAfter(durationSeconds));
-            }
-
             Debug.Log($"[UtilityNotice] {message}");
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+
+            ToastQueueManager.Enqueue(
+                ToastQueuePriority.P4_Low,
+                message.Trim(),
+                ToastQueuePlacement.BottomLeft,
+                ToastQueueStyle.Neutral,
+                durationSeconds);
         }
 
         private static IEnumerator HideAfter(float seconds)

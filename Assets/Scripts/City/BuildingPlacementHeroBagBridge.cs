@@ -1,5 +1,6 @@
 using FantasyMerchant.Hero;
 using FantasyMerchant.Inventory;
+using FantasyMerchant.UI;
 using UnityEngine;
 
 namespace FantasyMerchant.City
@@ -66,6 +67,8 @@ namespace FantasyMerchant.City
             }
             else
             {
+                int placedCount = bs.GetCountForBuildingId(id);
+                BuffStackCapPlacementNotifyBridge.TryNotifyAfterPlacement(id, placedCount);
                 FantasyMerchant.Economy.MerchantExpBuildingPlaceBridge.OnBuildingPlaced(id);
             }
 

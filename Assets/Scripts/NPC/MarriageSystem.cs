@@ -1,5 +1,6 @@
 using System;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Inventory;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -117,8 +118,7 @@ namespace FantasyMerchant.NPC
                 return false;
             }
 
-            InventorySystem inv = InventorySystem.Instance;
-            if (inv == null || inv.GetCount(WeddingRingItemId) <= 0)
+            if (!MarriageWeddingRingInventoryBridge.HasWeddingRing(WeddingRingItemId))
             {
                 return false;
             }
@@ -133,8 +133,7 @@ namespace FantasyMerchant.NPC
                 return false;
             }
 
-            InventorySystem inv = InventorySystem.Instance;
-            if (inv == null || !inv.RemoveItem(WeddingRingItemId, 1))
+            if (!MarriageWeddingRingInventoryBridge.TryConsumeWeddingRing(WeddingRingItemId, out bool ringFromHeroBag))
             {
                 return false;
             }
@@ -142,8 +141,8 @@ namespace FantasyMerchant.NPC
             NPCRelationshipSystem rel = NPCRelationshipSystem.Instance;
             if (rel == null || !rel.MarkMarried(npcId))
             {
-                // Roll back the consumed ring if the relationship system refused.
-                inv.AddItem(WeddingRingItemId, 1);
+                // Roll back the consumed ring (to its original source) if the relationship system refused.
+                MarriageWeddingRingInventoryBridge.RefundWeddingRing(WeddingRingItemId, ringFromHeroBag);
                 return false;
             }
 

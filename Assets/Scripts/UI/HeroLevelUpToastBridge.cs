@@ -193,24 +193,17 @@ namespace FantasyMerchant.UI
         private void ShowToast(string message)
         {
             TrySubscribeSystems();
-            if (toastText == null || toastGroup == null)
+            if (!Application.isPlaying || string.IsNullOrWhiteSpace(message))
             {
                 return;
             }
 
-            toastText.text = message;
-            toastGroup.alpha = 1f;
-            if (toastCanvas != null)
-            {
-                toastCanvas.enabled = true;
-            }
-
-            if (hideRoutine != null)
-            {
-                StopCoroutine(hideRoutine);
-            }
-
-            hideRoutine = StartCoroutine(HideAfterDelay());
+            ToastQueueManager.Enqueue(
+                ToastQueuePriority.P2_Medium,
+                message.Trim(),
+                ToastQueuePlacement.TopCenter,
+                ToastQueueStyle.LevelUp,
+                HeroLevelUpToastUiRules.ToastDurationSeconds);
         }
 
         private IEnumerator HideAfterDelay()

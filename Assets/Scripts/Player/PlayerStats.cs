@@ -137,6 +137,12 @@ namespace FantasyMerchant.Player
         {
             if (Input.GetKeyDown(consumeHealingItemKey))
             {
+#if UNITY_EDITOR
+                if (FantasyMerchant.Tools.EditorPlayShiftHotkeyRules.IsShiftHeld())
+                {
+                    return;
+                }
+#endif
                 TryConsumeHealingItem();
             }
         }

@@ -25,5 +25,12 @@ namespace FantasyMerchant.Farm
         public const int HoeDurabilityCost = 1;
 
         public static bool CanTill(WorldFarmTileState state) => state == WorldFarmTileState.Untilled;
+
+        public static bool CanPlant(WorldFarmTileState state) => state == WorldFarmTileState.Tilled;
+
+        public static bool HasCrop(WorldFarmTileState state) =>
+            state == WorldFarmTileState.Seeded ||
+            state == WorldFarmTileState.Growing ||
+            state == WorldFarmTileState.Ready;
     }
 }

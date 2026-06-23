@@ -3,7 +3,9 @@
 > **แหล่งอ้างอิง:** [`UI_Polish_Onboarding_Dialog_Design_v3_2.md`](UI_Polish_Onboarding_Dialog_Design_v3_2.md) v3.2  
 > **แผน implement:** [`UI_Polish_Implementation_Plan_v1_0.md`](UI_Polish_Implementation_Plan_v1_0.md)  
 > **Repo map (Path A):** [`Implementation_Plan_v1_0_Repo_Map.md`](Implementation_Plan_v1_0_Repo_Map.md)  
-> **ลำดางานรวม:** [`WORK_Master_Order_After_Hero_v1_0.md`](../Ui%20polish%20and%20onboarding%20design/WORK_Master_Order_After_Hero_v1_0.md) § [4]
+> **ลำดางานรวม:** [`WORK_Master_Order_After_Hero_v1_0.md`](../Ui%20polish%20and%20onboarding%20design/WORK_Master_Order_After_Hero_v1_0.md) § [4]  
+> **📊 Dashboard:** [`UI_Polish_Integration_Dashboard.md`](UI_Polish_Integration_Dashboard.md)  
+> **🔄 Handoff (สลับบัญชี Cursor):** [`UI_Polish_Cursor_Account_Handoff.md`](UI_Polish_Cursor_Account_Handoff.md)
 
 ---
 
@@ -12,7 +14,7 @@
 - ระบบใหม่ → **ไฟล์ใหม่** · **ห้าม rewrite** ทั้งไฟล์  
 - ไฟล์ frozen (`AGENTS.md`) → bridge ใหม่เท่านั้น ยกเว้น approve  
 - EditMode → (ถ้ามี) PlayMode manual → **STOP** ก่อน § ถัดไป  
-- Baseline regression: EditMode **771** · PlayMode **44** (มิ้ว 2026-05-26)
+- Baseline regression: EditMode **1005+** (หลัง Farm [5b]) · PlayMode **44**
 
 ---
 
@@ -25,12 +27,13 @@
 | **P1-B** | Interaction Hints [E]/[F] + vitals overlap fix | ✅ **OFFICIAL CLOSE** (771/44 มิ้ว 2026-05-26) |
 | **P1-C** | Error UX (modal / toast / inline) | ✅ **OFFICIAL CLOSE** (771/44 มิ้ว 2026-05-26) |
 | **P1** | Core UX รวม A+B+C | ✅ **OFFICIAL CLOSE** |
-| **P2** | Onboarding OB1–OB5 | ⏳ |
-| **P3** | Toast queue · boss · buff cap · TMP | ⏳ |
-| **P4** | Building Synergy | ⏳ |
-| **P5** | Dialog pool · bridges · events | ⏳ |
-| **P6** | Regression + OFFICIAL CLOSE | ⏳ |
-| **[4] รวม** | UI Polish + Onboarding | 🔄 **P1 ✅** · ถัดไป **Phase NC** → P2 |
+| **P2** | Onboarding OB1–OB5 | ✅ **P2-A–D CLOSED** (OB-T14/gate ถ้ามี) |
+| **P3** | Toast queue · boss · buff cap · TMP · NS social | ✅ **OFFICIAL CLOSE** (1074/44 มิ้ว 2026-06-03) |
+| **P4** | Building Synergy | ✅ **OFFICIAL CLOSE** (P4-A–D · มิ้ว **ปิดจากรูป manual เดิม** 2026-06-03) |
+| **P5** | Dialog pool · bridges · events | ✅ **OFFICIAL CLOSE** (P5-A–F · 1142/44) |
+| **P6** | Regression + OFFICIAL CLOSE | ✅ **OFFICIAL CLOSE** (1142/44 batch · 2026-06-23) |
+| **NC** | World Navigation & Collision | 🔄 code ✅ · manual ค้าง · **⏸ เลื่อนท้ายสุด** (มิ้ว 2026-05-29) |
+| **[4] รวม** | UI Polish + Onboarding | 🎉 **P1–P6 ✅ OFFICIAL CLOSE** (2026-06-23) · NC ⏸ |
 
 **Scope รอบ 1:** ไม่รวม Design §12–13 + `ProductionItemPickup` (ดู Repo Map)
 
@@ -158,71 +161,102 @@
 
 ## §P2 — Onboarding Core (~3–4 วัน)
 
+> **Audit (กันทำซ้ำ):** [`UI_Polish_P2_Onboarding_AUDIT_Checkpoint.md`](UI_Polish_P2_Onboarding_AUDIT_Checkpoint.md)  
+> **อย่าทำซ้ำ:** P1-A pickup · P1-B hints (**OB-T07/T08 ปิดแล้ว**) · P1-C error UX
+
 ### P2-A — §OB1 First Session
 
-**ไฟล์ใหม่:** `WelcomeModal.cs`, `CoachMarkSystem.cs`, `HighlightOverlay.cs`, `OnboardingSaveBridge.cs`  
-**Touch:** `TutorialOverlay.cs` (wire หรือ disable — surgical)
+**Slice 1 ✅ OFFICIAL CLOSE (2026-05-29):** save + welcome + hint block  
+**ไฟล์:** `OnboardingSaveBridge` · `WelcomeModal` · `OnboardingWelcomeUiBlockRules` · `OnboardingLegacyTutorialSuppressBridge` · tests  
+**Manual:** OB-T01/T02 ✅ — [`UI_Polish_P2A_OB1_VERIFY_Checkpoint.md`](UI_Polish_P2A_OB1_VERIFY_Checkpoint.md)
+
+**P2-A-ENTRY ✅ OFFICIAL CLOSE (2026-06-03):** Title (`New Game` / `Play The Old One`) → Hero → **Character create** → Main · black backdrop  
+**ไฟล์ใหม่:** `OnboardingEntryFlowRules` · `OnboardingEntrySaveSlotBridge` · `OnboardingTitleScreenModal` · `OnboardingHeroCreateModal` · `OnboardingCharacterCreateModal` · `OnboardingCharacterCreateSaveBridge` · `OnboardingCharacterHairColorPlayerOverlayBridge` · `OnboardingEntryWorldBackdropRules` · `OnboardingEntryWorldBackdropBridge` · `OnboardingEntryRuntimeBridge` · tests (7)  
+**Touch:** `OnboardingSaveBridge` · `GameSaveFile` · `OnboardingGameSaveWireBridge` · `OnboardingWelcomeUiBlockRules` · `PauseMenuSetup` · `FarmDecorationPanelInputBridge`  
+**Checkpoint:** [`UI_Polish_P2A_ENTRY_Scope_Checkpoint.md`](UI_Polish_P2A_ENTRY_Scope_Checkpoint.md)
 
 | # | Test | Manual |
 |---|------|--------|
-| OB-T01 | Welcome ครั้งแรก | [ ] |
-| OB-T02 | ครั้งที่ 2 ไม่ขึ้น | [ ] |
-| OB-T03 | Coach step แปลงฟาร์ม | [ ] |
-| OB-T14 | Load กลาง step 3 → resume | [ ] |
+| OB-T01 | Welcome (slice 1) · ไม่ซ้อน hint | [x] มิ้ว 2026-05-29 |
+| OB-T02 | Save/Load ไม่ขึ้น Welcome ซ้ำ | [x] มิ้ว 2026-05-29 |
+| ENTRY-1 | New game → Title → Hero → **Character** → Main | [x] มิ้ว 2026-06-03 |
+| ENTRY-2 | Existing profile → Title options | [x] มิ้ว 2026-06-03 |
+| ENTRY-3 | `Play The Old One` → load old save | [x] มิ้ว 2026-06-03 |
+| ENTRY-4 | Character create · Hair/Hair Color · Tab/hotkey block | [x] มิ้ว 2026-06-03 |
+| OB-T03 | Coach step แปลงฟาร์ม | [x] มิ้ว 2026-06-03 |
+| OB-T14 | Load กลาง step 3 → resume | [x] มิ้ว 2026-06-03 |
 
-**🛑 STOP §P2-A**
+**P2-A slice 2 ✅ OFFICIAL CLOSE (2026-06-03):** CoachMark 10 steps · crop popup · zone persist · **auto-dismiss มิ้ว**  
+**Checkpoint:** [`UI_Polish_P2A_CoachMark_VERIFY_Checkpoint.md`](UI_Polish_P2A_CoachMark_VERIFY_Checkpoint.md) · [`UI_Polish_WorldFarmTile_ZonePersist_VERIFY_Checkpoint.md`](UI_Polish_WorldFarmTile_ZonePersist_VERIFY_Checkpoint.md)
+
+**EditMode:** **1042/1042** · **PlayMode:** **44/44** (มิ้ว 2026-06-03)
+
+**🎉 STOP §P2-A OFFICIAL CLOSE** (slice 1 + ENTRY + CoachMark + farm UX)
+
+**ถัดไป §P2-B:** [`UI_Polish_P2B_Gatekeeper_Scope_Checkpoint.md`](UI_Polish_P2B_Gatekeeper_Scope_Checkpoint.md)
 
 ---
 
-### P2-B — §OB2 Gatekeeper
+### P2-B — §OB2 Gatekeeper ✅ OFFICIAL CLOSE (2026-06-03)
 
-**ไฟล์ใหม่:** `ProgressiveUIGatekeeper.cs`, `LockedPanelModal.cs`  
-**Touch:** `UIManager.cs` — implement `RegisterGate` (FIX-1: Phase → GamePhaseManager · Day/Progress → Gatekeeper)
+**ไฟล์ใหม่:** `ProgressiveUIGatekeeperRules.cs` · `ProgressiveUIGatekeeper.cs` · `LockedPanelModal.cs` · `ProgressiveUIGatekeeperRegisterBridge.cs` · `ProgressiveUIGatekeeperPanelOpenBridge.cs` · `ProgressiveUIGatekeeperRulesTests.cs` (3)  
+**Touch (surgical):** `UiGateCondition.cs` · `UIManager.RegisterGate` · `EconomyDashboardToggleBridge` · `HeroActiveSwapPanel` · `RelationshipPanel` · `NpcShopPanel.Open` · `HouseWardrobePanel.Open`  
+**Checkpoint:** [`UI_Polish_P2B_Gatekeeper_Scope_Checkpoint.md`](UI_Polish_P2B_Gatekeeper_Scope_Checkpoint.md)
 
 | Panel key (runtime) | Unlock |
 |---------------------|--------|
-| `HeroActiveInventoryPanel` | วัน 1 |
+| `HeroActiveInventoryPanel` ([I]) | วัน 1 — **ไม่ gate** |
 | `NpcShopPanel` | วัน 2 |
-| `EconomyDashboard` | วัน 3 |
-| `HeroActiveSwapPanel` | วัน 3 หรือ hero Lv.2 |
-| `RelationshipPanel` | วัน 5 |
+| `EconomyDashboard` ([L]) | วัน 3 (`EconomyDashboardProgressiveDayGateBridge`) |
+| `HeroActiveSwapPanel` ([J]) | วัน 3 หรือ hero Lv.2 |
+| `RelationshipPanel` ([R]) | วัน 5 |
 | `HouseWardrobePanel` | วัน 7 |
 | City building place | **Phase 2 only** (ไม่ gate ซ้ำ) |
 
-| # | Test | Manual |
-|---|------|--------|
-| OB-T04 | [L] วัน 1 locked | [ ] |
-| OB-T05 | [L] วัน 3 เปิด | [ ] |
-| OB-T11 | Phase gate ไม่ผ่าน Gatekeeper | [ ] |
-| OB-T12 | Day gate ไม่ถูก Phase override | [ ] |
+| # | Test | EditMode | Manual |
+|---|------|----------|--------|
+| Rules | day / hero-swap OR | [x] 3 tests | — |
+| OB-T04 | [L] วัน 1 locked | [x] | [x] มิ้ว |
+| OB-T05 | [L] วัน 3 เปิด | [x] | [x] มิ้ว |
+| OB-T11 | [J] hero Lv.2 | [x] | [x] มิ้ว |
+| Extra NPC / [I] | day curve + coach step 2 | [x] | [x] มิ้ว |
+| Regression | Run All | [x] **1045/1045** · PlayMode **44/44** | — |
 
-**🛑 STOP §P2-B**
-
----
-
-### P2-C — §OB3 Phase Unlock Popup
-
-**ไฟล์ใหม่:** `PhaseUnlockPopup.cs`  
-**Touch:** `GamePhaseManager.cs` — event surgical 1 จุด
-
-| # | Test | Manual |
-|---|------|--------|
-| OB-T06 | Phase 1→2 popup | [ ] |
-| OB-T15 | ForcePhase3 + gatekeeper sync | [ ] |
-
-**🛑 STOP §P2-C**
+**🎉 STOP §P2-B OFFICIAL CLOSE**
 
 ---
 
-### P2-D — §OB5 Day Curve + JSON
+### P2-C — §OB3 Phase Unlock Popup ✅ OFFICIAL CLOSE (2026-06-03)
 
-**ไฟล์ใหม่:** `DayUnlockCurveSystem.cs`, `OnboardingEventBus.cs`, `OnboardingData.json`
+**ไฟล์ใหม่:** `PhaseUnlockPopupCopyRules.cs` · `PhaseUnlockPopup.cs` · `PhaseUnlockPopupListenBridge.cs` · tests  
+**MikChang fix:** [`UI_Polish_MikChangShop_HeroBag_VERIFY_Checkpoint.md`](UI_Polish_MikChangShop_HeroBag_VERIFY_Checkpoint.md) ✅
 
 | # | Test | Manual |
 |---|------|--------|
-| OB-T09 | วัน 10 = แนะนำ Phase 2 · building ยังตาม Phase gate | [ ] |
-| OB-T10 | Load วัน 8 · unlock คงอยู่ | [ ] |
-| OB-T13 | ลบ profile → isFirstSession จาก GameSaveFile | [ ] |
+| OB-T06 | Phase 1→2 (วาง UT001+UT002) | [x] มิ้ว |
+| OB-T15 | Force Phase 3 popup | [x] มิ้ว |
+
+**Checkpoint:** [`UI_Polish_P2C_PhasePopup_Scope_Checkpoint.md`](UI_Polish_P2C_PhasePopup_Scope_Checkpoint.md)
+
+**🎉 STOP §P2-C OFFICIAL CLOSE**
+
+---
+
+### P2-D — §OB5 Day Curve + JSON ✅ OFFICIAL CLOSE (2026-06-03)
+
+**Checkpoint:** [`UI_Polish_P2D_DayCurve_Scope_Checkpoint.md`](UI_Polish_P2D_DayCurve_Scope_Checkpoint.md)
+
+**Fix รูป 5:** Phase popup ไม่ทับ title — `PhaseUnlockPopupShowRules` + New Game reset
+
+| # | Test | Manual |
+|---|------|--------|
+| OB-T09 | Phase 2 modal (แทน toast วัน 10) | [x] มิ้ว |
+| OB-T10 | Load วัน 8 · Hero swap | [x] มิ้ว |
+| OB-T13 | New game / Welcome | [x] มิ้ว |
+
+**EditMode:** **1055/1055** · PlayMode **44/44**
+
+**🎉 STOP §P2-D OFFICIAL CLOSE**
 
 **Gate Phase 2**
 
@@ -235,109 +269,155 @@
 
 ## §P3 — Game Feel (~2–3 วัน)
 
-### P3-A — ToastQueueManager
+### P3-A — ToastQueueManager ✅ OFFICIAL CLOSE (2026-06-03)
 
-**ไฟล์ใหม่:** `ToastQueueManager.cs`  
-**Migrate:** `HeroLevelUpToastBridge`, `CraftStationResultToastBridge`, `HeroSelectLockedHintPopupBridge`, `UtilityBottomLeftNoticePanel`, `ErrorToastBridge`
+**Checkpoint:** [`UI_Polish_P3A_ToastQueue_Scope_Checkpoint.md`](UI_Polish_P3A_ToastQueue_Scope_Checkpoint.md)
 
-| # | Checkpoint | EditMode |
-|---|------------|----------|
-| P3-A.1 | P0 ตัด P3 | [ ] |
-| P3-A.2 | P3 คิวหลัง P1 | [ ] |
-| P3-A.3 | 5 toast ไม่ทับ | [ ] |
-| P3-A.4 | migrate ไม่พัง | [ ] |
+| # | Checkpoint | Manual |
+|---|------------|--------|
+| P3-A.1–4 | EditMode 4 tests + ToastQueue | [x] |
+| Error toast | gold / bag full | [x] มิ้ว |
+| Craft kit | Shift+C/F/W + Debug menu | [x] มิ้ว |
+| Craft toast + scroll | H panel overlay + list scroll | [x] มิ้ว |
 
-**🛑 STOP §P3-A**
+**EditMode:** **1060/1060** · PlayMode **44/44**
 
----
-
-### P3-B — Boss Victory Panel
-
-**ไฟล์ใหม่:** `BossVictoryPanel.cs`  
-**Touch:** `BossHeartManager.cs` (surgical)
-
-- [ ] PlayMode: boss ตาย → panel + dialog pool  
-- [ ] ปิด panel → gameplay ปกติ  
-
-**🛑 STOP §P3-B**
+**🎉 STOP §P3-A OFFICIAL CLOSE**
 
 ---
 
-### P3-C — Buff Stack Cap Dialogue
+### P3-B — Boss Victory Panel ✅ OFFICIAL CLOSE (2026-06-03)
 
-**ไฟล์ใหม่:** `BuffStackCapDialogue.cs`  
-**Touch:** bridge ใหม่จาก `BuildingCityBuffAggregateRules` / placement (ไม่ใช่ AmusementBuffSystem)
+**Checkpoint:** [`UI_Polish_P3B_BossVictory_Scope_Checkpoint.md`](UI_Polish_P3B_BossVictory_Scope_Checkpoint.md)
 
-- [ ] AM001 cap dialogue  
-- [ ] AM003 cap dialogue  
-- [ ] stack &lt; cap → ไม่ขึ้น  
+| # | Checkpoint | Manual |
+|---|------------|--------|
+| Victory panel | floor clear + hero line | [x] มิ้ว |
+| Continue | panel ปิด · ขึ้นบันไดได้ | [x] มิ้ว |
 
-**🛑 STOP §P3-C**
+**EditMode:** **1082/1082** · PlayMode **44/44**
+
+**🎉 STOP §P3-B OFFICIAL CLOSE**
 
 ---
 
-### P3-D — DialoguePanel TMP
+### P3-C — Buff Stack Cap Dialogue ✅ OFFICIAL CLOSE (2026-06-06)
 
-**Touch:** `DialoguePanel.cs` — Text → TMP surgical
+**Checkpoint:** [`UI_Polish_P3C_BuffStackCap_Scope_Checkpoint.md`](UI_Polish_P3C_BuffStackCap_Scope_Checkpoint.md)
 
-- [ ] Font ตรง panel อื่น  
-- [ ] `DialogueSystemTests` ผ่าน  
+| # | Checkpoint | Manual |
+|---|------------|--------|
+| P3-C.1–2 | rules + dialogue + notify bridge | [x] |
+| P3-C.3 | AM001×4 · AM003×3 · Carousel×4 dialogue | [x] มิ้ว |
+| P3-C.4 | stack &lt; cap → ไม่ขึ้น | [x] มิ้ว |
+| Gate | เก็บ building → [I] · Hint [E] ทุกโซน · Season HUD | [x] มิ้ว |
 
-**Gate Phase 3**
+**EditMode:** **1068/1068** · PlayMode **44/44**
 
-- [ ] P3-A–D ครบ  
-- [ ] PlayMode **44** ผ่าน  
+**🎉 STOP §P3-C OFFICIAL CLOSE**
 
-**🛑 STOP §P3**
+---
+
+### P3-D — DialoguePanel TMP ✅ OFFICIAL CLOSE (2026-06-03)
+
+**Checkpoint:** [`UI_Polish_P3D_DialoguePanelTMP_Scope_Checkpoint.md`](UI_Polish_P3D_DialoguePanelTMP_Scope_Checkpoint.md)
+
+| # | Checkpoint | Manual |
+|---|------------|--------|
+| P3-D.1–3 | TMP + LiberationSans SDF + DialogueSystemTests | [x] มิ้ว |
+| Talk / Heart Event / ESC·Continue·X | font + layout + close | [x] มิ้ว |
+
+**EditMode:** **1074/1074** · PlayMode **44/44**
+
+**🎉 STOP §P3-D OFFICIAL CLOSE**
+
+---
+
+### P3-NS — NPC Social + Gift + Relationship Scroll ✅ OFFICIAL CLOSE (2026-06-03)
+
+**Checkpoint:** [`UI_Polish_NPCSocialPause_RelationshipScroll_Scope_Checkpoint.md`](UI_Polish_NPCSocialPause_RelationshipScroll_Scope_Checkpoint.md)
+
+| # | Checkpoint | Manual |
+|---|------------|--------|
+| NS-1 | NPC pause T/F | [x] มิ้ว |
+| NS-2 | Relationship scroll | [x] มิ้ว |
+| NS-3 | Gift → hero bag −1 | [x] มิ้ว |
+| NS-4 | Thank you! toast 3s | [x] มิ้ว |
+
+**🎉 STOP §P3-NS OFFICIAL CLOSE**
+
+---
+
+**Gate §P3**
+
+- [x] P3-A–D + NS ครบ
+- [x] EditMode **1079/1079** · PlayMode **44/44** (มิ้ว re-verify 2026-06-03)
+
+**🎉 STOP §P3 OFFICIAL CLOSE** — ถัดไป **§P4-A** (`SynergyPairs.json`)
 
 ---
 
 ## §P4 — Building Synergy (~3–4 วัน)
 
-### P4-A — `SynergyPairs.json`
+> **Gate §P4 OFFICIAL CLOSE** — มิ้ว sign-off **จากรูป PlayMode manual เดิม** (2026-06-03) · ไม่ re-verify รอบเพิ่ม · Regression **1095+ EM · 44 PM**
 
-- [ ] JSON parse ผ่าน  
-- [ ] ทุก ID ตรง BuildingDB  
-- [ ] SY009 rare flag  
+### P4-A — `SynergyPairs.json` ✅ OFFICIAL CLOSE (2026-06-03)
 
-**🛑 STOP §P4-A**
+**Checkpoint:** [`UI_Polish_P4A_SynergyPairs_Scope_Checkpoint.md`](UI_Polish_P4A_SynergyPairs_Scope_Checkpoint.md)
 
----
+| # | Checkpoint | EditMode |
+|---|------------|----------|
+| P4-A.1–4 | JSON 10 คู่ · ID validate · SY009 rare | [x] 5 tests |
 
-### P4-B — `BuildingSynergySystem.cs`
-
-**Touch:** `BuildingSystem` via `BuildingSynergyPlacementBridge.cs` (ใหม่) — ไม่ใช่ CityBuildingSystem
-
-- [ ] Activate ระยะ ≤5 tiles  
-- [ ] ไม่ activate ไกล  
-- [ ] ขาย/พัง → deactivate  
-- [ ] SY009 ทะลุ cap ตามสเปก  
-- [ ] 10 คู่ค่า bonus ถูก  
-
-**🛑 STOP §P4-B**
+**🎉 STOP §P4-A OFFICIAL CLOSE** — ถัดไป **§P4-B**
 
 ---
 
-### P4-C — `SynergyNotificationUI.cs`
+### P4-B — `BuildingSynergySystem.cs` ✅ OFFICIAL CLOSE (2026-06-03)
 
-- [ ] PlayMode: วางคู่ → notification + glow  
-- [ ] ขาย → deactivate UI  
-- [ ] Rare synergy note  
+**Checkpoint:** [`UI_Polish_P4B_BuildingSynergySystem_Scope_Checkpoint.md`](UI_Polish_P4B_BuildingSynergySystem_Scope_Checkpoint.md)
 
-**🛑 STOP §P4-C**
+| # | Checkpoint | Manual |
+|---|------------|--------|
+| P4-B.1–6 | range · sold · SY009 · placement | [x] มิ้ว |
+
+**EditMode:** **1087/1087** · PlayMode **44/44**
+
+**🎉 STOP §P4-B OFFICIAL CLOSE**
 
 ---
 
-### P4-D — `BuildingInfoPanel` extend
+### P4-C — Synergy Notification UI ✅ OFFICIAL CLOSE (2026-06-03)
 
-- [ ] Tab Synergy active/inactive  
-- [ ] ไม่ break building buff / P2 tests  
+**Checkpoint:** [`UI_Polish_P4C_SynergyNotification_Scope_Checkpoint.md`](UI_Polish_P4C_SynergyNotification_Scope_Checkpoint.md)
+
+| # | Checkpoint | Manual |
+|---|------------|--------|
+| P4-C.1–4 | RS001+SV003 · bonus popup · glow · SY009 | [x] มิ้ว re-verify |
+
+**EditMode:** **1095/1095** · PlayMode **44/44** · bonus popup กลางจอ **3s**
+
+**🎉 STOP §P4-C OFFICIAL CLOSE**
+
+---
+
+### P4-D — BuildingInfoPanel Synergy Tab ✅ OFFICIAL CLOSE (2026-06-03)
+
+**Checkpoint:** [`UI_Polish_P4D_BuildingInfoPanelSynergyTab_Scope_Checkpoint.md`](UI_Polish_P4D_BuildingInfoPanelSynergyTab_Scope_Checkpoint.md)
+
+| # | Checkpoint | Manual |
+|---|------------|--------|
+| P4-D.1–4 | panel English · AM003 hint · toast English | [x] มิ้ว |
+
+**🎉 STOP §P4-D OFFICIAL CLOSE**
+
+---
 
 **Gate Phase 4**
 
-- [ ] P4-A–D ครบ  
+- [x] P4-A–D ครบ (มิ้ว 2026-06-03)
 
-**🛑 STOP §P4**
+**🎉 STOP §P4 OFFICIAL CLOSE** — §P5-A ✅ (2026-06-03) · ถัดไป **§P5-B** (`HeroSpeechBubble.cs`)
 
 ---
 
@@ -345,44 +425,81 @@
 
 | § | รายการ | สถานะ |
 |---|--------|--------|
-| P5-A | `DialogueData.json` + `HeroSpeechPool.json` + `SystemDialogData.json` | [ ] |
-| P5-B | `HeroSpeechBubble.cs` | [ ] |
-| P5-C | AM007 night income → `PassiveIncomeSystem` bridge + toast | [ ] |
-| P5-D | AM009 → tourism/summary bridge | [ ] |
-| P5-E | `WorldEventNotification.cs` | [ ] |
-| P5-F | `NPCRelationshipMilestone.cs` | [ ] |
+| P5-A | `DialogueData.json` + `HeroSpeechPool.json` + `SystemDialogData.json` | ✅ **OFFICIAL CLOSE** (มิ้ว **1105 EM · 44 PM** 2026-06-03) |
+| P5-B | `HeroSpeechBubble.cs` | ✅ **OFFICIAL CLOSE** (มิ้ว manual 2026-06-03) |
+| P5-C | AM007 night income → `PassiveIncomeSystem` bridge + toast | ✅ **OFFICIAL CLOSE** (มิ้ว **1114 EM · 44 PM** 2026-06-03) |
+| P5-D | AM009 → tourism/summary bridge | ✅ **OFFICIAL CLOSE** (มิ้ว **1120 EM · 44 PM** 2026-06-03) |
+| P5-E | `WorldEventNotification.cs` | ✅ **OFFICIAL CLOSE** (มิ้ว **1129 EM · 44 PM** 2026-06-03) |
+| P5-F | `NPCRelationshipMilestone.cs` | ✅ **OFFICIAL CLOSE** (มิ้ว manual F.1/F.2a/F.2b ผ่าน · 2026-06-18) |
 
-**🛑 STOP §P5**
+**🎉 STOP §P5-C OFFICIAL CLOSE** (มิ้ว 1114/44 · 2026-06-03)
+
+### P5-C — AM007 Night Income Bridge ✅ OFFICIAL CLOSE
+
+**Checkpoint:** [`UI_Polish_P5C_AM007NightIncome_Scope_Checkpoint.md`](UI_Polish_P5C_AM007NightIncome_Scope_Checkpoint.md)
+
+### P5-D — AM009 Family Visitor Bridge ✅ OFFICIAL CLOSE
+
+**Checkpoint:** [`UI_Polish_P5D_AM009FamilyVisitor_Scope_Checkpoint.md`](UI_Polish_P5D_AM009FamilyVisitor_Scope_Checkpoint.md)
+
+**🎉 STOP §P5-D OFFICIAL CLOSE** (มิ้ว 1120/44 · Day 13 `Family Tourism Bonus: +120G` · 2026-06-03)
+
+### P5-E — World Event Notifications ✅ OFFICIAL CLOSE
+
+**Checkpoint:** [`UI_Polish_P5E_WorldEventNotification_Scope_Checkpoint.md`](UI_Polish_P5E_WorldEventNotification_Scope_Checkpoint.md)
+
+**🎉 STOP §P5-E OFFICIAL CLOSE** (มิ้ว 1129/44 · Blood Moon · Festival · Kappa · Carbon 275 · 2026-06-03)
+
+### P5-F — NPC Relationship Milestone ✅ OFFICIAL CLOSE
+
+**Checkpoint:** [`UI_Polish_P5F_NPCRelationshipMilestone_Scope_Checkpoint.md`](UI_Polish_P5F_NPCRelationshipMilestone_Scope_Checkpoint.md)
+
+| # | Checkpoint | EditMode | Manual |
+|---|------------|----------|--------|
+| P5-F.1 | Heart up → milestone toast | [x] | [x] |
+| P5-F.2 | Marriage accept / reject toast | [x] | [x] |
+
+**🎉 STOP §P5-F OFFICIAL CLOSE** (มิ้ว F.1 `Relationship improved!` · F.2a `said yes!` · F.2b `Too soon...` · 2026-06-18)
 
 ---
 
-## §P6 — Regression & OFFICIAL CLOSE (~1–2 วัน)
+## 🐞 Bug fixes (post-P5-F runtime)
+
+| Fix | Checkpoint | สถานะ |
+|-----|-----------|-------|
+| F8 TestItemGranter → Hero Bag | [`Fix_F8_TestItemGranter_HeroBag_Checkpoint.md`](Fix_F8_TestItemGranter_HeroBag_Checkpoint.md) | ✅ CLOSED (1135 EM · manual ผ่าน) |
+| Wedding Shop → Hero Bag + Open-shop hint | [`Fix_WeddingShop_HeroBag_Hint_Checkpoint.md`](Fix_WeddingShop_HeroBag_Hint_Checkpoint.md) | ✅ EditMode 1142/1142 · ✅ manual ผ่าน |
+| Propose prompt proximity + NPC wander pause | [`Fix_ProposeInteraction_Proximity_WanderPause_Checkpoint.md`](Fix_ProposeInteraction_Proximity_WanderPause_Checkpoint.md) | ✅ CLOSED — EditMode **1142/1142** · manual ผ่านครบ (2026-06-23) |
+
+---
+
+## §P6 — Regression & OFFICIAL CLOSE ✅ (2026-06-23)
 
 ### P6-A — OB-T01–T15 + E-T01–T06
 
-รันครบตาม Plan Phase 6 tables
+- [x] OB-T / E-T verify ครบระหว่าง §P1–§P5 (ดูตาราง P1–P5 ด้านบน) · ไม่มี regress
 
-### P6-B — Baseline
+### P6-B — Baseline (batch mode ของจริง 2026-06-23)
 
-- [ ] EditMode **729+** (หลังเพิ่ม test ใหม่)  
-- [ ] PlayMode **44**  
+- [x] EditMode **1142/1142** · 0 fail · `result=Passed` (`TestResults-P6-FullEditMode.xml`)
+- [x] PlayMode **44/44** · 0 fail · `result=Passed` (`TestResults-P6-PlayMode.xml`)
 
 ### P6-C — เอกสาร + AGENTS
 
-- [ ] ตารางนี้ติ๊ก OFFICIAL CLOSE  
-- [ ] `AGENTS.md` — frozen list ไฟล์ใหม่ที่ stable (หลังมิ้ว sign-off)
+- [x] ตารางนี้ติ๊ก OFFICIAL CLOSE
+- [x] `AGENTS.md` — เพิ่ม frozen list (Marriage/Propose/WeddingShop/RingBridge) ใต้ "Stabilized — UI Polish track OFFICIAL CLOSE"
 
 ---
 
-## 🏁 UI Polish + Onboarding — OFFICIAL CLOSE
-
-**รอ:** P6 ครบ + manual sign-off (miu)
+## 🏁 UI Polish + Onboarding — 🎉 OFFICIAL CLOSE
 
 ```
-วันที่ปิด: ___________
-EditMode: ___/___
+วันที่ปิด: 2026-06-23
+EditMode: 1142/1142
 PlayMode: 44/44
 ```
+
+**ปิดครบ:** PF · P1 · P2 · P3 · P4 · P5(A–F) · 🐞 post-P5-F bug fixes (F8 / Wedding Shop / Propose) · P6
 
 **ถัดไป (MVP+):** Design §12–13 · `ProductionItemPickup` · controller/mobile hints
 

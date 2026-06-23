@@ -46,6 +46,13 @@ namespace FantasyMerchant.Player
         {
             moveInput.x = Input.GetAxisRaw("Horizontal");
             moveInput.y = Input.GetAxisRaw("Vertical");
+#if UNITY_EDITOR
+            if (FantasyMerchant.Tools.EditorPlayGrantMovementSuppressBridge.ShouldSuppressMovement
+                || FantasyMerchant.Tools.EditorPlayShiftHotkeyRules.IsShiftComboHeld(KeyCode.W))
+            {
+                moveInput = Vector2.zero;
+            }
+#endif
 
             if (!eightDirectional)
             {

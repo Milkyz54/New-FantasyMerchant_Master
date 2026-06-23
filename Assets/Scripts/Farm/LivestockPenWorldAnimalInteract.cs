@@ -15,7 +15,10 @@ namespace FantasyMerchant.Farm
         [SerializeField] private string penInstanceGuid = string.Empty;
         [SerializeField] private int slotIndex;
         [SerializeField] private string animalDefId = string.Empty;
-        [SerializeField] private int interactPriority = 5;
+        [SerializeField] private int interactPriority = 12;
+
+        public string PenInstanceGuid => penInstanceGuid;
+        public int SlotIndex => slotIndex;
 
         /// <summary>When false, next E performs pet; when true, next E attempts feed.</summary>
         private bool nextInteractIsFeed;
@@ -129,41 +132,34 @@ namespace FantasyMerchant.Farm
             {
                 if (afs.TryPetSlot(penInstanceGuid, slotIndex))
                 {
+                    AnimalPetHeartPopupBridge.PlayPetHeart(penInstanceGuid, slotIndex);
                     string name = ItemDatabase.GetAnimalDisplayNameById(animalDefId);
-                    UIManager.Instance?.ShowPrompt($"You petted {name}! Heart");
+                    if (afs.TryGetPen(penInstanceGuid, out AnimalPenState pen) &&
+                        slotIndex >= 0 &&
+                        slotIndex < pen.slots.Count &&
+                        pen.slots[slotIndex] != null)
+                    {
+                        UIManager.Instance?.ShowPrompt(
+                            $"You petted {name}! {AnimalAffectionRules.FormatBondLabel(pen.slots[slotIndex].affection)}");
+                    }
+                    else
+                    {
+                        UIManager.Instance?.ShowPrompt($"You petted {name}!");
+                    }
                 }
 
                 nextInteractIsFeed = true;
                 return;
             }
 
-            ItemDatabase.EnsureLoaded();
-            if (!ItemDatabase.TryGetAnimalDefinition(animalDefId, out AnimalFarmDefJson def) || def == null)
+            if (AnimalFeedAction.TryActiveFeed(penInstanceGuid, slotIndex, animalDefId, out _))
             {
                 nextInteractIsFeed = false;
-                return;
             }
-
-            InventorySystem inv = InventorySystem.Instance;
-            if (inv == null)
+            else
             {
                 nextInteractIsFeed = false;
-                return;
             }
-
-            if (string.IsNullOrWhiteSpace(def.feedItemId) || inv.GetCount(def.feedItemId) < 1)
-            {
-                UIManager.Instance?.ShowPrompt("No StrawFeed in bag");
-                return;
-            }
-
-            if (afs.TryFeedSlot(penInstanceGuid, slotIndex))
-            {
-                nextInteractIsFeed = false;
-                return;
-            }
-
-            nextInteractIsFeed = false;
         }
     }
 }

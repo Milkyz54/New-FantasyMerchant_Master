@@ -53,6 +53,11 @@ namespace FantasyMerchant.UI
                 return "Farm";
             }
 
+            if (name.IndexOf("LivestockBarn", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "Enter pen";
+            }
+
             if (name.IndexOf("Warp", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("Door", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("Portal", StringComparison.OrdinalIgnoreCase) >= 0)

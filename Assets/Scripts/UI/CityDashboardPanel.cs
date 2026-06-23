@@ -2,6 +2,7 @@ using FantasyMerchant.City;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.House;
+using FantasyMerchant.Tools;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -58,13 +59,19 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
-            if (panelVisible && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(toggleKey)))
+            if (panelVisible && Input.GetKeyDown(KeyCode.Escape))
             {
                 SetPanelVisible(false);
                 return;
             }
 
-            if (!Input.GetKeyDown(toggleKey))
+            if (panelVisible && Input.GetKeyDown(toggleKey) && !EditorPlayShiftHotkeyRules.IsShiftHeld())
+            {
+                SetPanelVisible(false);
+                return;
+            }
+
+            if (!Input.GetKeyDown(toggleKey) || EditorPlayShiftHotkeyRules.IsShiftHeld())
             {
                 return;
             }
@@ -84,6 +91,11 @@ namespace FantasyMerchant.UI
 
         private static bool ShouldSuppressToggle()
         {
+            if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return true;
+            }
+
             DialoguePanel dialogue = DialoguePanel.Instance;
             if (dialogue != null && dialogue.IsOpen)
             {
@@ -122,9 +134,8 @@ namespace FantasyMerchant.UI
                 ? Mathf.Clamp(Mathf.RoundToInt(scores.GetLastSentimentScore()), 0, 100)
                 : 0;
 
-            int pollutionPct = scores != null
-                ? Mathf.Clamp(scores.GetLastNetCarbon(), 0, 100)
-                : 0;
+            int netCarbon = scores != null ? scores.GetLastNetCarbon() : 0;
+            int pollutionPct = Mathf.Clamp(netCarbon, 0, 100);
 
             int balance = ledger != null ? ledger.GetBalance() : 0;
             int todayPnl = 0;
@@ -138,28 +149,28 @@ namespace FantasyMerchant.UI
 
             if (happinessText != null)
             {
-                happinessText.text = $"🏙️ ความสุขเมือง (Happiness): {happinessPct}%";
+                happinessText.text = $"City Happiness: {happinessPct}%";
             }
 
             if (pollutionText != null)
             {
-                pollutionText.text = $"🌿 มลภาวะ (Pollution): {pollutionPct}%";
+                pollutionText.text = $"Net Carbon: {netCarbon} (Pollution bar: {pollutionPct}%)";
             }
 
             if (pnlText != null)
             {
                 string sign = todayPnl >= 0 ? "+" : string.Empty;
-                pnlText.text = $"💰 กำไร/ขาดทุนวันนี้ (Today P&L): {sign}{todayPnl} gold";
+                pnlText.text = $"Today P&L: {sign}{todayPnl} gold";
             }
 
             if (balanceText != null)
             {
-                balanceText.text = $"🏦 ยอดคงเหลือ (Balance): {balance} gold";
+                balanceText.text = $"Balance: {balance} gold";
             }
 
             if (dayText != null)
             {
-                dayText.text = $"📅 วันที่ (Day): {day}";
+                dayText.text = $"Day: {day}";
             }
         }
 

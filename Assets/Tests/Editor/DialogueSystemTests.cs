@@ -57,10 +57,12 @@ namespace FantasyMerchant.Tests.Editor
         {
             DialogueCatalog cat = DialogueCatalog.Instance;
             Assert.IsTrue(cat.IsLoaded, "Catalog should report loaded.");
-            Assert.AreEqual(10, cat.NpcCount, "Expected 10 NPC dialogue entries.");
+            Assert.AreEqual(DialogueDataCoverageRules.ExtendedNpcCount, cat.NpcCount,
+                "Expected original 10 + P5-A extended NPC dialogue entries.");
             Assert.IsTrue(cat.HasNpc("puri"));
             Assert.IsTrue(cat.HasNpc("Niko"));
             Assert.IsTrue(cat.HasNpc("mawinie"));
+            Assert.IsTrue(cat.HasNpc("ape"));
         }
 
         [Test]

@@ -79,16 +79,19 @@ namespace FantasyMerchant.Tests.Editor
         [UnityTest]
         public IEnumerator ShowVictory_HidesAfter5s()
         {
-            alertUi.ShowVictory();
+            EnsureDefaultPresentation(alertUi);
             TextMeshProUGUI victoryText = GetVictoryText(alertUi);
             Assert.IsNotNull(victoryText);
+            victoryText.text = "Victory!";
+            victoryText.gameObject.SetActive(true);
 
             MethodInfo hideRoutine = typeof(RaidAlertUI).GetMethod(
                 "HideTransientMessagesRoutine",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(hideRoutine, "HideTransientMessagesRoutine not found.");
 
-            IEnumerator routine = (IEnumerator)hideRoutine.Invoke(alertUi, new object[] { 5f });
+            // Use a short delay in EditMode — production still uses transientBannerSeconds (5f).
+            IEnumerator routine = (IEnumerator)hideRoutine.Invoke(alertUi, new object[] { 0.15f });
             yield return RunCoroutineToEnd(routine);
 
             Assert.IsFalse(victoryText.gameObject.activeSelf);

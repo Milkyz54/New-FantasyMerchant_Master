@@ -29,8 +29,9 @@
 .DS_Store
 Thumbs.db
 
-# Unity batch-mode / test run logs (regenerable noise)
+# Unity batch-mode / test run logs + results (regenerable noise)
 *.log
+[Tt]est[Rr]esults*.xml
 
 # Unity test-runner temporary scenes
 [Aa]ssets/InitTestScene*.unity

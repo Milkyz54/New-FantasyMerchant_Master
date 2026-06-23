@@ -168,7 +168,7 @@ namespace FantasyMerchant.Fishing
                 return;
             }
 
-            string fishId = fishingSystem.RollFishItemId();
+            string fishId = FishingLakeCatchIdRules.MapLakeRollToFarmCatchId(fishingSystem.RollFishItemId());
             FishingCatchHeroBagBridge.TryGrantToActiveHero(fishId);
             FishingSkillExpBridge.NotifyFishCaught(fishId);
         }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using FantasyMerchant.UI;
 using FantasyMerchant.Map;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -100,7 +101,15 @@ namespace FantasyMerchant.Utilities
                 return;
             }
 
-            UtilityBlueprintRegistry.RestoreSnapshot(root.unlockedBlueprints, root.builtBlueprints);
+            PhaseUnlockPopupRestoreSuppressBridge.Enter();
+            try
+            {
+                UtilityBlueprintRegistry.RestoreSnapshot(root.unlockedBlueprints, root.builtBlueprints);
+            }
+            finally
+            {
+                PhaseUnlockPopupRestoreSuppressBridge.Exit();
+            }
             UtilitiesManager manager = UtilitiesManager.GetOrCreateForTests();
             RestoreServiceTiers(manager, root.serviceTiers);
             DestroyUtilityMarkersInScene(scene);

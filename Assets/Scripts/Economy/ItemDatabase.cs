@@ -19,6 +19,14 @@ namespace FantasyMerchant.Economy
         public int staminaBonus;
         public string rarity;
         public string npcShopId;
+        /// <summary>Max durability for farm/equipment tools (§FE-3). 0 = use runtime default.</summary>
+        public int maxDurability;
+        /// <summary>Flat gold repair cost at NPC craft (§FE-3 §8). 0 = use tier table.</summary>
+        public int repairCost;
+        /// <summary>High-level type e.g. FarmTool (§FE-3).</summary>
+        public string itemType;
+        /// <summary>Farm tool subtype e.g. Hoe, Axe (§FE-3).</summary>
+        public string subType;
     }
 
     [Serializable]
@@ -322,6 +330,9 @@ namespace FantasyMerchant.Economy
                     return true;
                 case NpcMerchantShopKind.NolandFishingShop:
                     tag = "NolandShop";
+                    return true;
+                case NpcMerchantShopKind.RobinFarmDecorationShop:
+                    tag = FarmDecorationItemDbRules.RobinFarmDecorationShopTag;
                     return true;
                 default:
                     tag = string.Empty;

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "source": "Building_Catalog_Data_Spec_v1_0.md Synergy 10 pairs + UI_Polish Design §15.2",
+  "synergyPairs": [
+    {
+      "synergyID": "SY001",
+      "synergyName": "ย่านอยู่อาศัยอบอุ่น",
+      "buildingAIDs": ["RS001", "RS002", "RS003"],
+      "buildingBID": "SV003",
+      "bonusType": "ResidentSpending",
+      "bonusValue": 0.20,
+      "isRareSynergy": false
+    },
+    {
+      "synergyID": "SY002",
+      "synergyName": "วันหยุดสมบูรณ์แบบ",
+      "buildingAID": "AM002",
+      "buildingBID": "SV002",
+      "bonusType": "PairedBuildingIncome",
+      "bonusValue": 0.25,
+      "isRareSynergy": false
+    },
+    {
+      "synergyID": "SY003",
+      "synergyName": "ตลาดนัดสวนสนุก",
+      "buildingAID": "AM001",
+      "buildingBID": "EC001",
+      "bonusType": "HappinessAndTrade",
+      "bonusValue": 0.10,
+      "isRareSynergy": false
+    },
+    {
+      "synergyID": "SY004",
+      "synergyName": "อุตสาหกรรมสะอาด",
+      "buildingAID": "PR002",
+      "buildingBID": "WT002",
+      "bonusType": "CarbonOffsetBoost",
+      "bonusValue": 15.0,
+      "isRareSynergy": false
+    },
+    {
+      "synergyID": "SY005",
+      "synergyName": "วิทยาศาสตร์เพื่อสุขภาพ",
+      "buildingAID": "PR003",
+      "buildingBID": "SE003",
+      "bonusType": "CrystalProductionRate",
+      "bonusValue": 0.30,
+      "isRareSynergy": false
+    },
+    {
+      "synergyID": "SY006",
+      "synergyName": "รีสอร์ทเมืองแฟนตาซี",
+      "buildingAID": "AM005",
+      "buildingBID": "SV004",
+      "bonusType": "TourismMultiplier",
+      "bonusValue": 2.0,
+      "isRareSynergy": false
+    },
+    {
+      "synergyID": "SY007",
+      "synergyName": "ผ่อนคลายริมทะเลสาบ",
+      "buildingAID": "AM004",
+      "buildingBID": "SE001",
+      "bonusType": "StaminaRegenFlat",
+      "bonusValue": 10.0,
+      "isRareSynergy": false
+    },
+    {
+      "synergyID": "SY008",
+      "synergyName": "ย่านการเงินกลางเมือง",
+      "buildingAID": "EC003",
+      "buildingBID": "EC002",
+      "bonusType": "CityPassiveIncome",
+      "bonusValue": 0.20,
+      "isRareSynergy": false
+    },
+    {
+      "synergyID": "SY009",
+      "synergyName": "สวนสนุกแห่งความกล้า",
+      "buildingAID": "AM003",
+      "buildingBID": "AM006",
+      "bonusType": "CritRate",
+      "bonusValue": 0.03,
+      "isRareSynergy": true
+    },
+    {
+      "synergyID": "SY010",
+      "synergyName": "สวนสาธารณะกลางเมือง",
+      "buildingAID": "WT003",
+      "buildingBID": "AM004",
+      "bonusType": "HappinessAndCarbon",
+      "bonusValue": 3.0,
+      "isRareSynergy": false
+    }
+  ]
+}

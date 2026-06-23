@@ -89,6 +89,42 @@ namespace FantasyMerchant.UI
             });
         }
 
+        public static void ShowFarmEquipmentCraftRecipe(
+            RectTransform root,
+            Font font,
+            string recipeId,
+            string title,
+            string materialsLine,
+            bool canCraft,
+            System.Action onCraft,
+            System.Action<string> setStatus)
+        {
+            Clear(root);
+            if (root == null)
+            {
+                return;
+            }
+
+            BuildHeader(root, font, title, title);
+            BuildCompareColumns(root, font, "Output", title, "Materials", materialsLine);
+            BuildHint(root, font, "Farm equipment craft · mats from hero bag (I) · output → hero bag (I).");
+            BuildActionButton(root, font, canCraft ? "Craft" : "Need materials", canCraft, () =>
+            {
+                if (NpcCraftFarmEquipmentCraftBridge.TryCraftRecipe(recipeId, out string message))
+                {
+                    CraftStationResultToastNotifyBridge.Notify(true, message);
+                    setStatus?.Invoke(message);
+                    onCraft?.Invoke();
+                }
+                else
+                {
+                    string fail = string.IsNullOrWhiteSpace(message) ? "Could not craft." : message;
+                    CraftStationResultToastNotifyBridge.Notify(false, fail);
+                    setStatus?.Invoke(fail);
+                }
+            });
+        }
+
         public static void ShowRefineItem(
             RectTransform root,
             Font font,
@@ -402,7 +438,7 @@ namespace FantasyMerchant.UI
             img.color = enabled ? NpcCraftWorkstationLayoutRules.ActionButton : NpcCraftWorkstationLayoutRules.ActionDisabled;
             Button btn = go.AddComponent<Button>();
             btn.targetGraphic = img;
-            btn.interactable = enabled;
+            CraftStationCraftButtonInteractRules.Apply(btn, enabled);
             btn.onClick.AddListener(() => onClick?.Invoke());
             GameObject lbl = new GameObject("Label", typeof(RectTransform));
             lbl.transform.SetParent(go.transform, false);

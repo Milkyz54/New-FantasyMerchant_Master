@@ -1,7 +1,6 @@
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
-using FantasyMerchant.Equipment;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -109,15 +108,13 @@ namespace FantasyMerchant.Farm
             }
 
             string toolName = ItemDatabase.GetItemDisplayName(spec.RequiredToolId);
-            string equippedToolId = ActiveFarmToolEquipBridge.ResolveEquippedToolId();
-            int ownedCount = string.IsNullOrWhiteSpace(equippedToolId)
-                ? 0
-                : FarmPlotHeroBagBridge.CountItem(equippedToolId);
-            int toolDurability = EquipmentDurabilityStore.GetCurrent(spec.RequiredToolId);
+            if (!FarmToolSystem.CanDispatchLmbWorldAction())
+            {
+                UIManager.Instance?.ShowPrompt("Equip a farm tool first (right-click it in bag)");
+                return;
+            }
 
-            // The equipped tool now stays in the hero bag; gathering only succeeds while it is both the
-            // active selection and still owned.
-            switch (FarmGatherRules.ResolveEquippedOutcome(equippedToolId, spec.RequiredToolId, ownedCount, toolDurability))
+            switch (FarmToolSystem.ResolveEquippedGatherOutcome(spec.RequiredToolId))
             {
                 case FarmGatherOutcome.NoTool:
                     UIManager.Instance?.ShowPrompt($"Equip {toolName} first (right-click it in bag)");
@@ -136,7 +133,7 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            EquipmentDurabilityStore.ApplyWear(spec.RequiredToolId, spec.DurabilityCost);
+            FarmToolDurabilityWearBridge.ApplyWear(spec.RequiredToolId, spec.DurabilityCost);
 
             string materialName = ItemDatabase.GetItemDisplayName(spec.OutputItemId);
             UIManager.Instance?.ShowPrompt($"Gathered {spec.OutputQuantity} {materialName}");

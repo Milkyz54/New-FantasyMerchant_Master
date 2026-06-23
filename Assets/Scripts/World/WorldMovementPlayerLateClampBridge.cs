@@ -1,3 +1,4 @@
+using FantasyMerchant.Core;
 using FantasyMerchant.Player;
 using UnityEngine;
 
@@ -31,9 +32,32 @@ namespace FantasyMerchant.World
             lastSafePosition = body != null ? body.position : (Vector2)transform.position;
         }
 
+        /// <summary>Tests / post-load restore — accept a teleported position as the new safe cell.</summary>
+        public void SyncSafePosition(Vector2 worldPosition)
+        {
+            lastSafePosition = worldPosition;
+            if (body != null)
+            {
+                body.position = worldPosition;
+            }
+
+            transform.position = worldPosition;
+            if (body != null)
+            {
+                body.linearVelocity = Vector2.zero;
+            }
+
+            Physics2D.SyncTransforms();
+        }
+
         private void LateUpdate()
         {
             if (!WorldMovementBlockingScenePolicyRules.ShouldApplyOpenWorldBlocking())
+            {
+                return;
+            }
+
+            if (PlayerPositionMainLateApplyBridge.HasPendingRestore)
             {
                 return;
             }

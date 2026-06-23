@@ -47,6 +47,12 @@ namespace FantasyMerchant.Economy
             Instance = null;
         }
 
+        /// <summary>EditMode tests (Awake may not run).</summary>
+        public void RegisterInstanceForEditModeTests()
+        {
+            RegisterInstance();
+        }
+
         public void ResetRuntimeForTests()
         {
             totalExp = 0;

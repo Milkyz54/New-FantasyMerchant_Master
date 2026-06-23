@@ -11,8 +11,7 @@ namespace FantasyMerchant.Tools
 
         public static bool WasGrantHotkeyPressedThisFrame()
         {
-            if (Input.GetKeyDown(KeyCode.G)
-                && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
+            if (EditorPlayShiftHotkeyRules.WasShiftComboPressedThisFrame(KeyCode.G))
             {
                 return true;
             }

@@ -321,6 +321,14 @@
       "sellPrice": 50
     },
     {
+      "id": "GatherStone",
+      "docId": "MT-ST01",
+      "nameTh": "หิน",
+      "nameEn": "Stone",
+      "category": "natural",
+      "sellPrice": 8
+    },
+    {
       "id": "WildGrass",
       "docId": "MT-GR01",
       "nameTh": "หญ้า",
@@ -739,20 +747,24 @@
     },
     {
       "id": "WateringCan",
-      "docId": "TL000",
-      "nameTh": "บัวรดน้ำ",
+      "docId": "TL-WC01",
+      "nameTh": "บัวรดน้ำธรรมดา",
       "nameEn": "Watering Can",
       "category": "tool",
       "rarity": "Common",
-      "sellPrice": 120,
-      "npcBuyPrice": 150,
-      "npcShopId": "MaterialShop"
+      "sellPrice": 60,
+      "npcBuyPrice": 120,
+      "npcShopId": "MaterialShop",
+      "maxDurability": 100,
+      "repairCost": 20,
+      "itemType": "FarmTool",
+      "subType": "WateringCan"
     },
     {
       "id": "AutoWateringCan",
       "docId": "TL001",
-      "nameTh": "บัวรดน้ำอัตโนมัติ",
-      "nameEn": "Auto Watering Can",
+      "nameTh": "[Deprecated] บัวรดน้ำอัตโนมัติ",
+      "nameEn": "[Deprecated] Auto Watering Can",
       "category": "tool",
       "rarity": "Rare",
       "sellPrice": 800
@@ -774,7 +786,11 @@
       "rarity": "Common",
       "sellPrice": 50,
       "npcBuyPrice": 100,
-      "npcShopId": "MaterialShop"
+      "npcShopId": "MaterialShop",
+      "maxDurability": 100,
+      "repairCost": 20,
+      "itemType": "FarmTool",
+      "subType": "Shovel"
     },
     {
       "id": "Axe",
@@ -785,7 +801,11 @@
       "rarity": "Common",
       "sellPrice": 55,
       "npcBuyPrice": 110,
-      "npcShopId": "MaterialShop"
+      "npcShopId": "MaterialShop",
+      "maxDurability": 100,
+      "repairCost": 20,
+      "itemType": "FarmTool",
+      "subType": "Axe"
     },
     {
       "id": "Sickle",
@@ -796,7 +816,11 @@
       "rarity": "Common",
       "sellPrice": 45,
       "npcBuyPrice": 90,
-      "npcShopId": "MaterialShop"
+      "npcShopId": "MaterialShop",
+      "maxDurability": 100,
+      "repairCost": 20,
+      "itemType": "FarmTool",
+      "subType": "Sickle"
     },
     {
       "id": "Hoe",
@@ -807,7 +831,286 @@
       "rarity": "Common",
       "sellPrice": 47,
       "npcBuyPrice": 95,
-      "npcShopId": "MaterialShop"
+      "npcShopId": "MaterialShop",
+      "maxDurability": 100,
+      "repairCost": 20,
+      "itemType": "FarmTool",
+      "subType": "Hoe"
+    },
+    {
+      "id": "RareWateringCan",
+      "docId": "TL-WC02",
+      "nameTh": "บัวรดน้ำพิเศษ",
+      "nameEn": "Rare Watering Can",
+      "category": "tool",
+      "rarity": "Rare",
+      "sellPrice": 480,
+      "maxDurability": 200,
+      "repairCost": 60,
+      "itemType": "FarmTool",
+      "subType": "WateringCan"
+    },
+    {
+      "id": "RareShovel",
+      "docId": "TL-SH02",
+      "nameTh": "พลั่วพิเศษ",
+      "nameEn": "Rare Shovel",
+      "category": "tool",
+      "rarity": "Rare",
+      "sellPrice": 420,
+      "maxDurability": 200,
+      "repairCost": 60,
+      "itemType": "FarmTool",
+      "subType": "Shovel"
+    },
+    {
+      "id": "RareAxe",
+      "docId": "TL-AX02",
+      "nameTh": "ขวานพิเศษ",
+      "nameEn": "Rare Axe",
+      "category": "tool",
+      "rarity": "Rare",
+      "sellPrice": 400,
+      "maxDurability": 200,
+      "repairCost": 60,
+      "itemType": "FarmTool",
+      "subType": "Axe"
+    },
+    {
+      "id": "RareSickle",
+      "docId": "TL-SK02",
+      "nameTh": "เคียวพิเศษ",
+      "nameEn": "Rare Sickle",
+      "category": "tool",
+      "rarity": "Rare",
+      "sellPrice": 360,
+      "maxDurability": 200,
+      "repairCost": 60,
+      "itemType": "FarmTool",
+      "subType": "Sickle"
+    },
+    {
+      "id": "RareHoe",
+      "docId": "TL-HO02",
+      "nameTh": "จอบพิเศษ",
+      "nameEn": "Rare Hoe",
+      "category": "tool",
+      "rarity": "Rare",
+      "sellPrice": 380,
+      "maxDurability": 200,
+      "repairCost": 60,
+      "itemType": "FarmTool",
+      "subType": "Hoe"
+    },
+    {
+      "id": "FishingRod",
+      "docId": "TL-FR01",
+      "nameTh": "เบ็ดตกปลาธรรมดา",
+      "nameEn": "Fishing Rod",
+      "category": "tool",
+      "rarity": "Common",
+      "sellPrice": 40,
+      "npcBuyPrice": 80,
+      "npcShopId": "NolandShop",
+      "maxDurability": 100,
+      "repairCost": 20,
+      "itemType": "FarmTool",
+      "subType": "FishingRod"
+    },
+    {
+      "id": "RareFishingRod",
+      "docId": "TL-FR02",
+      "nameTh": "เบ็ดตกปลาพิเศษ",
+      "nameEn": "Rare Fishing Rod",
+      "category": "tool",
+      "rarity": "Rare",
+      "sellPrice": 350,
+      "maxDurability": 200,
+      "repairCost": 60,
+      "itemType": "FarmTool",
+      "subType": "FishingRod"
+    },
+    {
+      "id": "FarmDecoSp01",
+      "docId": "DC-SP01",
+      "nameTh": "กระเบื้องหินเรียบ",
+      "nameEn": "Plain Stone Path",
+      "category": "farm_decoration",
+      "sellPrice": 12,
+      "npcBuyPrice": 25,
+      "npcShopId": "RobinFarmDecorationShop"
+    },
+    {
+      "id": "FarmDecoSp02",
+      "docId": "DC-SP02",
+      "nameTh": "กระเบื้องหินกระดาน",
+      "nameEn": "Stone Plank Path",
+      "category": "farm_decoration",
+      "sellPrice": 15
+    },
+    {
+      "id": "FarmDecoSp03",
+      "docId": "DC-SP03",
+      "nameTh": "กระเบื้องหินโมเสก",
+      "nameEn": "Stone Mosaic Path",
+      "category": "farm_decoration",
+      "sellPrice": 20
+    },
+    {
+      "id": "FarmDecoWp01",
+      "docId": "DC-WP01",
+      "nameTh": "ทางเดินไม้เรียบ",
+      "nameEn": "Plain Wood Path",
+      "category": "farm_decoration",
+      "sellPrice": 10,
+      "npcBuyPrice": 20,
+      "npcShopId": "RobinFarmDecorationShop"
+    },
+    {
+      "id": "FarmDecoWp02",
+      "docId": "DC-WP02",
+      "nameTh": "ทางเดินไม้ปาร์เกต์",
+      "nameEn": "Parquet Wood Path",
+      "category": "farm_decoration",
+      "sellPrice": 14
+    },
+    {
+      "id": "FarmDecoWp03",
+      "docId": "DC-WP03",
+      "nameTh": "ทางเดินไม้ระแนง",
+      "nameEn": "Latticed Wood Path",
+      "category": "farm_decoration",
+      "sellPrice": 17
+    },
+    {
+      "id": "FarmDecoSf01",
+      "docId": "DC-SF01",
+      "nameTh": "รั้วหินธรรมดา",
+      "nameEn": "Plain Stone Fence",
+      "category": "farm_decoration",
+      "sellPrice": 17,
+      "npcBuyPrice": 35,
+      "npcShopId": "RobinFarmDecorationShop"
+    },
+    {
+      "id": "FarmDecoSf02",
+      "docId": "DC-SF02",
+      "nameTh": "รั้วหินก้อนใหญ่",
+      "nameEn": "Large Stone Fence",
+      "category": "farm_decoration",
+      "sellPrice": 22
+    },
+    {
+      "id": "FarmDecoSf03",
+      "docId": "DC-SF03",
+      "nameTh": "รั้วหินแกะสลัก",
+      "nameEn": "Carved Stone Fence",
+      "category": "farm_decoration",
+      "sellPrice": 30
+    },
+    {
+      "id": "FarmDecoWf01",
+      "docId": "DC-WF01",
+      "nameTh": "รั้วไม้ตรง",
+      "nameEn": "Straight Wood Fence",
+      "category": "farm_decoration",
+      "sellPrice": 11,
+      "npcBuyPrice": 22,
+      "npcShopId": "RobinFarmDecorationShop"
+    },
+    {
+      "id": "FarmDecoWf02",
+      "docId": "DC-WF02",
+      "nameTh": "รั้วไม้ไขว้",
+      "nameEn": "Cross Wood Fence",
+      "category": "farm_decoration",
+      "sellPrice": 15
+    },
+    {
+      "id": "FarmDecoWf03",
+      "docId": "DC-WF03",
+      "nameTh": "รั้วไม้ประดับ",
+      "nameEn": "Ornate Wood Fence",
+      "category": "farm_decoration",
+      "sellPrice": 21
+    },
+    {
+      "id": "FarmDecoBw01",
+      "docId": "DC-BW01",
+      "nameTh": "กำแพงอิฐแดง",
+      "nameEn": "Red Brick Wall",
+      "category": "farm_decoration",
+      "sellPrice": 25,
+      "npcBuyPrice": 50,
+      "npcShopId": "RobinFarmDecorationShop"
+    },
+    {
+      "id": "FarmDecoBw02",
+      "docId": "DC-BW02",
+      "nameTh": "กำแพงอิฐเหลือง",
+      "nameEn": "Yellow Brick Wall",
+      "category": "farm_decoration",
+      "sellPrice": 30
+    },
+    {
+      "id": "FarmDecoBw03",
+      "docId": "DC-BW03",
+      "nameTh": "กำแพงอิฐสลัก",
+      "nameEn": "Carved Brick Wall",
+      "category": "farm_decoration",
+      "sellPrice": 40
+    },
+    {
+      "id": "FarmDecoCw01",
+      "docId": "DC-CW01",
+      "nameTh": "กำแพงปูนเรียบ",
+      "nameEn": "Plain Concrete Wall",
+      "category": "farm_decoration",
+      "sellPrice": 27,
+      "npcBuyPrice": 55,
+      "npcShopId": "RobinFarmDecorationShop"
+    },
+    {
+      "id": "FarmDecoCw02",
+      "docId": "DC-CW02",
+      "nameTh": "กำแพงปูนนูน",
+      "nameEn": "Relief Concrete Wall",
+      "category": "farm_decoration",
+      "sellPrice": 35
+    },
+    {
+      "id": "FarmDecoCw03",
+      "docId": "DC-CW03",
+      "nameTh": "กำแพงปูนสไตล์ญี่ปุ่น",
+      "nameEn": "Japanese Concrete Wall",
+      "category": "farm_decoration",
+      "sellPrice": 47
+    },
+    {
+      "id": "FarmDecoLt01",
+      "docId": "DC-LT01",
+      "nameTh": "ไฟทรงกลม",
+      "nameEn": "Round Path Light",
+      "category": "farm_decoration",
+      "sellPrice": 40,
+      "npcBuyPrice": 80,
+      "npcShopId": "RobinFarmDecorationShop"
+    },
+    {
+      "id": "FarmDecoLt02",
+      "docId": "DC-LT02",
+      "nameTh": "ไฟทรงโคม",
+      "nameEn": "Lantern Path Light",
+      "category": "farm_decoration",
+      "sellPrice": 50
+    },
+    {
+      "id": "FarmDecoLt03",
+      "docId": "DC-LT03",
+      "nameTh": "ไฟทรงดาว",
+      "nameEn": "Star Path Light",
+      "category": "farm_decoration",
+      "sellPrice": 70
     },
     {
       "id": "AN001",
@@ -918,6 +1221,40 @@
       "stackable": true,
       "maxStack": 99,
       "priceVolatility": 0.15
+    },
+    {
+      "id": "CatchFishCommon",
+      "docId": "FI-CM01",
+      "nameTh": "ปลาธรรมดา",
+      "nameEn": "Common Fish",
+      "category": "fish",
+      "rarity": "Common",
+      "sellPrice": 15,
+      "hpBonus": 20,
+      "stackable": true,
+      "maxStack": 99
+    },
+    {
+      "id": "CatchFishRare",
+      "docId": "FI-RA01",
+      "nameTh": "ปลาหายาก",
+      "nameEn": "Rare Fish",
+      "category": "fish",
+      "rarity": "Rare",
+      "sellPrice": 80,
+      "stackable": true,
+      "maxStack": 99
+    },
+    {
+      "id": "CatchFishLegendary",
+      "docId": "FI-LE01",
+      "nameTh": "ปลามังกร",
+      "nameEn": "Legendary Dragon Fish",
+      "category": "fish",
+      "rarity": "Legendary",
+      "sellPrice": 300,
+      "stackable": true,
+      "maxStack": 99
     },
     {
       "id": "shell",
@@ -1958,6 +2295,46 @@
       "sellPrice": 0,
       "craftAt": "npc_craft",
       "ringSlot": "both"
+    },
+    {
+      "id": "BridalDress",
+      "docId": "WD001",
+      "nameTh": "ชุดแต่งงานเจ้าสาว",
+      "nameEn": "Bridal Wedding Dress",
+      "category": "wedding",
+      "tier": "Epic",
+      "sellPrice": 0,
+      "npcBuyPrice": 0
+    },
+    {
+      "id": "GroomSuit",
+      "docId": "WD002",
+      "nameTh": "ชุดแต่งงานเจ้าบ่าว",
+      "nameEn": "Groom Wedding Suit",
+      "category": "wedding",
+      "tier": "Epic",
+      "sellPrice": 0,
+      "npcBuyPrice": 0
+    },
+    {
+      "id": "WeddingRing",
+      "docId": "WD003",
+      "nameTh": "แหวนแต่งงาน",
+      "nameEn": "Wedding Ring",
+      "category": "wedding",
+      "tier": "Legendary",
+      "sellPrice": 0,
+      "npcBuyPrice": 0
+    },
+    {
+      "id": "Flowers",
+      "docId": "WD004",
+      "nameTh": "ช่อดอกไม้แต่งงาน",
+      "nameEn": "Wedding Flowers",
+      "category": "wedding",
+      "tier": "Rare",
+      "sellPrice": 0,
+      "npcBuyPrice": 0
     }
   ],
   "buffs": [

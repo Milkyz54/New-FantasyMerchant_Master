@@ -61,7 +61,7 @@ Use this checklist before tagging a production build.
 - [x] Boot / Main ↔ City ↔ Shop / House / Farm / Forest / Death — ตาม operator checklist (ไม่มี HUD/player/manager ซ้อน · Console ไม่แดง)
 - [x] **§G-fix (2026-05-20):** Main ประตูบ้าน **E** → interior + เตียง Sleep · EXIT/re-enter · Forest→Main ประตู · เห็ดฤดูฝน/หนาว · Dungeon · Save&Quit เวลา
 - [x] โซนวางอาคาร: แปลงผัก **Main** เท่านั้น · อาคารพาณิชย์ **CityIndoor** เท่านั้น
-- [x] Save & Quit ×3: ทองคง · ฮีโร่อยู่ตำแหน่งเดิม (`PlayerPositionSaveBridge` + `PlayerPositionMainLateApplyBridge` บน Main)
+- [x] Save & Quit ×3: ทองคง · ฮีโร่อยู่ตำแหน่งเดิม (`PlayerPositionSaveBridge` + `PlayerPositionMainLateApplyBridge` บน Main · **§C-5b** Barn interior 2026-05-30)
 - [x] PlayMode regression: `DeathPenaltyPlayModeTests` **4/4** (หลัง `PlayModeTestRuntimeGuard`)
 
 **Farm plot persistence manual smoke (`c5129ef` + `747c9a2` — ผ่าน 2026-05-18):**

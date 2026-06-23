@@ -246,20 +246,22 @@ namespace FantasyMerchant.UI
             }
 
             int heroRows = 0;
+            int farmEquipRows = 0;
             if (!foodOnly)
             {
                 heroRows = NpcCraftWorkstationWeaponCraftListBridge.AppendGearRecipeRows(AddListRow);
+                farmEquipRows = NpcCraftWorkstationFarmEquipmentListBridge.AppendGearRecipeRows(AddListRow);
             }
 
             if (!foodOnly)
             {
                 string filterNote = NpcCraftWorkstationGearHeroFilterBridge.FormatGearTabFilterNote(
                     NpcCraftWorkstationGearHeroFilterBridge.ResolveActiveHeroId());
-                SetStatus(ids.Count + heroRows + " recipe(s) — " + filterNote + ".");
+                SetStatus(ids.Count + heroRows + farmEquipRows + " recipe(s) — " + filterNote + ".");
             }
             else
             {
-                SetStatus(ids.Count + heroRows + " recipe(s) — select · detail on the right.");
+                SetStatus(ids.Count + heroRows + farmEquipRows + " recipe(s) — select · detail on the right.");
             }
         }
 
@@ -357,8 +359,12 @@ namespace FantasyMerchant.UI
                     else if (activeTab == NpcCraftWorkstationTab.Gear)
                     {
                         NpcCraftWorkstationFoodDetailFooterBridge.Hide(detailRoot.parent as RectTransform);
-                        NpcCraftWorkstationHeroCraftDetailBridge.TryShow(
-                            detailRoot, uiFont, selectedKey, refresh, setStatus);
+                        if (!NpcCraftWorkstationHeroCraftDetailBridge.TryShow(
+                                detailRoot, uiFont, selectedKey, refresh, setStatus))
+                        {
+                            NpcCraftWorkstationFarmEquipmentDetailBridge.TryShow(
+                                detailRoot, uiFont, selectedKey, refresh, setStatus);
+                        }
                     }
 
                     break;
@@ -422,6 +428,7 @@ namespace FantasyMerchant.UI
             sr.horizontal = false;
             sr.vertical = true;
             sr.movementType = ScrollRect.MovementType.Clamped;
+            NpcCraftWorkstationListScrollBridge.Configure(sr);
             return content;
         }
 

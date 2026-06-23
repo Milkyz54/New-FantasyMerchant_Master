@@ -70,7 +70,7 @@ namespace FantasyMerchant.City
         {
             BuildingDataCatalog.EnsureLoaded();
             return BuildingDataCatalog.TryGetBuilding(buildingId, out BuildingEntryJson def)
-                && CommercialPadPlacedBuildingVisualRules.IsCommercialPadBuffBuilding(def);
+                && CommercialPadPlacedBuildingResidentialInteractRules.IsInteractiveOnCommercialPad(buildingId);
         }
     }
 }

@@ -14,13 +14,22 @@ namespace FantasyMerchant.UI
             }
 
             Image bg = target.GetComponent<Image>();
-            if (bg == null)
+            if (bg == null && target.GetComponent<Graphic>() == null)
             {
                 bg = target.AddComponent<Image>();
-                bg.color = new Color(1f, 1f, 1f, 0.02f);
+                if (bg != null)
+                {
+                    bg.color = new Color(1f, 1f, 1f, 0.02f);
+                }
             }
 
-            bg.raycastTarget = true;
+            Graphic graphic = bg != null ? bg : target.GetComponent<Graphic>();
+            if (graphic == null)
+            {
+                return;
+            }
+
+            graphic.raycastTarget = true;
 
             Button btn = target.GetComponent<Button>();
             if (btn == null)
@@ -28,7 +37,13 @@ namespace FantasyMerchant.UI
                 btn = target.AddComponent<Button>();
             }
 
+            if (btn == null)
+            {
+                return;
+            }
+
             btn.transition = Selectable.Transition.None;
+            btn.targetGraphic = graphic;
             string capturedId = itemId.Trim();
             int capturedQty = Mathf.Max(1, quantity);
             btn.onClick.RemoveAllListeners();

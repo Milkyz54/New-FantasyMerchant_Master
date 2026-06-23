@@ -87,6 +87,12 @@ namespace FantasyMerchant.House
 
         public void Open()
         {
+            if (!ProgressiveUIGatekeeperPanelOpenBridge.TryOpenOrShowLocked(
+                    ProgressiveUIGatekeeperRules.HouseWardrobePanelKey))
+            {
+                return;
+            }
+
             HouseWardrobeDepositOnlySaveMigrationBridge.RunBeforeLoad();
             HouseWardrobeDepositOnlySaveMigrationBridge.SyncRuntimeIfSaveWardrobeEmpty();
             SetOpen(true);

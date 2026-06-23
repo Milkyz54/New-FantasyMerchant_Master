@@ -49,9 +49,16 @@ namespace FantasyMerchant.City
 
             sb.AppendLine();
             sb.Append("Store in bag — removes from zone; place again or sell.");
-            return CommercialPadPlacedBuildingUpgradePreviewBridge.AppendToPlacedBody(
+            string body = CommercialPadPlacedBuildingUpgradePreviewBridge.AppendToPlacedBody(
                 sb.ToString().TrimEnd(),
                 id);
+            string synergy = FantasyMerchant.UI.BuildingInfoPanelSynergyTabFormatBridge.FormatSection(id, instanceGuid);
+            if (string.IsNullOrWhiteSpace(synergy))
+            {
+                return body;
+            }
+
+            return body + System.Environment.NewLine + synergy;
         }
     }
 }

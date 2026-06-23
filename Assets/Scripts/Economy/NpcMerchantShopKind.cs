@@ -7,5 +7,6 @@ namespace FantasyMerchant.Economy
         MaterialShop = 2,
         BuildingShop = 3,
         NolandFishingShop = 4,
+        RobinFarmDecorationShop = 5,
     }
 }

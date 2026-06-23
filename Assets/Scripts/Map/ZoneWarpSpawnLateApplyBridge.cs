@@ -72,7 +72,7 @@ namespace FantasyMerchant.Map
                 s_hasPending = false;
                 s_framesLeft = 0;
                 s_spawnKind = ZoneWarpSpawnKind.None;
-                PlayerPositionSaveBridge.CaptureAndSave();
+                PlayerPositionQuitPersistBridge.CaptureForSaveQuit();
             }
         }
     }

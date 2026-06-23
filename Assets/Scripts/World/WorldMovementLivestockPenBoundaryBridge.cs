@@ -16,8 +16,12 @@ namespace FantasyMerchant.World
                 if (pen != null)
                 {
                     WorldMovementLivestockPenBoundaryRules.EnsurePenFence(pen.transform);
+                    LivestockPenBoundaryVisualRules.EnsurePenVisual(pen.transform);
+                    LivestockPenInteriorFloorVisualRules.EnsureInteriorVisual(pen.transform);
                 }
             }
+
+            LivestockBarnEntrancePortalRuntimeBridge.EnsureAllPenPortals();
         }
     }
 }

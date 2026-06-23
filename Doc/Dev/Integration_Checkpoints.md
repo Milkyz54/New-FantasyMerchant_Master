@@ -1,7 +1,7 @@
 # Integration Checkpoints — `pr-1` baseline
 
 > **Branch:** `pr-1` (clean persistence + zone scope) · **WIP แยก:** `wip/uncommitted-2026-05-16`  
-> **อัปเดต:** 2026-05-20 (Path B §11 **OFFICIAL CLOSE** · Post-Hero **[3] Building P2** **OFFICIAL CLOSE**) · **วิธีใช้:** ทำทีละระบบ → รัน EditMode filter → manual ตามคอลัมน์ → ติ๊ก `[x]` → **STOP** ก่อนระบบถัดไป
+> **อัปเดต:** 2026-05-30 ([5a] OFFICIAL CLOSE · §C + §C-5b OFFICIAL CLOSE · WF-LOOP ปิดครบ)
 
 ## Post-Hero master order (มิ้ว — ลำดางานรวม)
 
@@ -11,8 +11,15 @@
 | [1] | Hero HS1–HS13 + WC + FC | `HERO_System_Integration_Checkpoints.md` | ✅ OFFICIAL CLOSE |
 | [2] | Merchant MP1–MP5 | `Merchant_Progression_Integration_Checkpoints.md` | ✅ OFFICIAL CLOSE (2026-05-24) |
 | [3] | Building data P2 (city buffs) | `Building_P2_Integration_Checkpoints.md` | ✅ OFFICIAL CLOSE (2026-05-20) · EM **729** · PM **44** |
-| [4] | UI Polish + Onboarding + Dialog | `UI_Polish_Onboarding_Dialog_Design_v3_2/UI_Polish_Integration_Checkpoints.md` | 🔄 PF ✅ · **P1-A/B/C ✅** (771/44) · **NC** ถัดไป |
-| [NC] | World navigation / collision (Phase NC ในแผน [4]) | `World_Navigation_Collision_Integration_Checkpoints.md` | 🔄 **NC-PF ✅ · NC-A/B/C/D code ✅** · manual + NC-E รอมิ้ว |
+| [4] | UI Polish + Onboarding + Dialog | `UI_Polish_Onboarding_Dialog_Design_v3_2/UI_Polish_Integration_Checkpoints.md` | 🔄 P1 ✅ · P2–P6 ⏳ · **NC ⏸ เลื่อนท้ายสุด** |
+| [NC] | World navigation / collision | `World_Navigation_Collision_Integration_Checkpoints.md` | 🔄 code ✅ · manual ค้าง · **เลื่อนท้ายสุด** (2026-05-29) |
+| [5a] | FarmEquipment_Craft (ข้อมูล/สูตร) | `FarmEquipment_Craf/FarmEquipment_Craft_Integration_Checkpoints.md` | ✅ **OFFICIAL CLOSE** (2026-05-30) · EM **857** · PM **44** |
+| [5b] | Farm Enhancement (ระบบ) | `FarmEnhancement/FarmEnhancement_Integration_Checkpoints.md` | 🔄 **§B ✅ PARTIAL CLOSE** · **§C ✅ OFFICIAL CLOSE (C-3/C-4/C-5/C-5b)** · §D ถัดไป |
+
+> **Daily matrix:** [`FarmEnhancement_Daily_Progress_Matrix.md`](Documentation/FarmEnhancement/FarmEnhancement_Daily_Progress_Matrix.md)
+> **Regression ล่าสุด:** EditMode **952/952** · PlayMode **44/44**
+> **§D-1 OFFICIAL CLOSE (2026-05-30):** FarmDecorationSystem grid · [`FarmEnhancement_D1_VERIFY_Checkpoint.md`](Documentation/FarmEnhancement/FarmEnhancement_D1_VERIFY_Checkpoint.md)
+> **🛑 ถัดไป:** **§D-2 FarmDecorationPanel**
 
 > ลำดางาน: `WORK_Master_Order_After_Hero_v1_0.md`
 
@@ -708,6 +715,8 @@ Branch: `wip/uncommitted-2026-05-16` (commit `2131f04`) — **ไม่ merge �
 | 2026-05-19 | `pr-1` | §J hotfix + manual | filter **8/8** (re-run) | — | dungeon→ForestZone · boss sprite · raid UI 5s | มิ้ว |
 | 2026-05-19 | `pr-1` | **Stage A** Release Light §1–§8 | EditMode **181/181** · gate filter **47/47** · PlayMode **4/4** | `TestResults-StageA-*.xml` | Release checklist **22/32** · manual long-session re-verify แนะนำ | agent |
 | 2026-05-19 | `pr-1` | **Stage A** smoke fixes (placement + gold) | `BuildingPlacementSceneRulesTests` **5/5** · EditMode **186/186** | Test Runner มิ้ว | Main/CityIndoor zone · Save & Quit ×3 ทองคง · **PASSED** | มิ้ว |
+| 2026-05-30 | `pr-1` | **§D-1** FarmDecorationSystem | `FarmEnhancementD1RulesTests` **10/10** · Run All **952/952** | PlayMode **44/44** | grid place/remove · EditMode DDOL guard · **PASSED** | มิ้ว |
+| 2026-05-30 | `pr-1` | **§C-5b** Save & Quit position (Barn) | `PlayerPositionBarnNavPersistBridgeTests` **3/3** · Run All **942/942** | PlayMode **44/44** | Main/Barn/Forest/Lake/CityIndoor/House · Save & Quit → Play คืนจุดเดิม · **PASSED** | มิ้ว |
 | 2026-05-19 | `pr-1` | **Player position** Save & Quit reload | `PlayerPositionSaveBridgeTests` **3/3** | PlayMode **4/4** (หลัง `PlayModeTestRuntimeGuard`) | ESC save คืนจุดเดิม · **PASSED** | มิ้ว |
 | 2026-05-19 | `pr-1` | **Stage A official close** | EditMode **186/186** · PlayMode **4/4** · gate **47/47** | มิ้ว manual smoke ครบ | **PASSED** | มิ้ว |
 | 2026-05-19 | `pr-1` | **Stage B** automated (production stability) | filter B-AUTO-1…8 (รวมใน **186/186** ณ batch) | batchmode exit 0 | **PASSED** (automated only) | agent |
@@ -789,7 +798,7 @@ Cross-ref ผ่านแล้วใน §A–§H (2026-05-18/19): transitions 
 |--------|----------|
 | โซนวางอาคาร Main vs CityIndoor | `BuildingPlacementSceneRules.cs` + callers |
 | ทองไม่ลดหลัง reload | `SaveLedgerWireBridge`, `SaveLoadQuietPeriodBridge`, `BuildingOpexLoadGuard` |
-| ตำแหน่งหลัง Save & Quit | `PlayerPositionSaveBridge`, `PlayerPositionRestoreBridge`, `PlayModeTestRuntimeGuard` |
+| ตำแหน่งหลัง Save & Quit | `PlayerPositionSaveBridge`, `PlayerPositionRestoreBridge`, `PlayerPositionQuitPersistBridge`, `PlayerPositionBarnNavPersistBridge`, `PlayModeTestRuntimeGuard` |
 | PlayMode test ไม่ค้าง | `PlayModeTestRunnerHook` (Editor) — ไม่ hijack InitTestScene |
 
 ### Duplication guards (code review — no change)

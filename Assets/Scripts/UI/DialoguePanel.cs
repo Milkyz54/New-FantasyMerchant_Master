@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -42,11 +43,11 @@ namespace FantasyMerchant.UI
         private Canvas canvas;
         private RectTransform panelRt;
         private GameObject backdrop;
-        private Text titleText;
-        private Text bodyText;
+        private TextMeshProUGUI titleText;
+        private TextMeshProUGUI bodyText;
         private GameObject bannerGo;
-        private Text bannerText;
-        private Font uiFont;
+        private TextMeshProUGUI bannerText;
+        private TMP_FontAsset fontAsset;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureHost()
@@ -70,11 +71,7 @@ namespace FantasyMerchant.UI
             }
             _instance = this;
 
-            uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (uiFont == null)
-            {
-                uiFont = Font.CreateDynamicFontFromOSFont("Arial", 18);
-            }
+            fontAsset = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
 
             BuildUi();
             SetVisible(false);
@@ -190,18 +187,18 @@ namespace FantasyMerchant.UI
             titleText = CreateLabel(panelGo.transform, "?",
                 new Vector2(0f, panelSize.y / 2f - 70f),
                 new Vector2(panelSize.x - 80f, 36f),
-                22, FontStyle.Bold,
+                22, FontStyles.Bold,
                 new Color(1f, 0.94f, 0.6f, 1f),
-                TextAnchor.MiddleCenter);
+                TextAlignmentOptions.Center);
 
             bodyText = CreateLabel(panelGo.transform, "...",
                 new Vector2(0f, -10f),
                 new Vector2(panelSize.x - 60f, panelSize.y - 180f),
-                17, FontStyle.Normal,
+                17, FontStyles.Normal,
                 new Color(0.95f, 0.95f, 0.95f, 1f),
-                TextAnchor.UpperCenter);
-            bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            bodyText.verticalOverflow = VerticalWrapMode.Overflow;
+                TextAlignmentOptions.Top);
+            bodyText.enableWordWrapping = true;
+            bodyText.overflowMode = TextOverflowModes.Overflow;
 
             BuildCloseButton(panelGo.transform);
             BuildContinueButton(panelGo.transform);
@@ -225,11 +222,11 @@ namespace FantasyMerchant.UI
             txtRt.anchorMax = Vector2.one;
             txtRt.offsetMin = Vector2.zero;
             txtRt.offsetMax = Vector2.zero;
-            bannerText = txtGo.AddComponent<Text>();
-            bannerText.font = uiFont;
+            bannerText = txtGo.AddComponent<TextMeshProUGUI>();
+            ApplyFont(bannerText);
             bannerText.fontSize = 16;
-            bannerText.fontStyle = FontStyle.Bold;
-            bannerText.alignment = TextAnchor.MiddleCenter;
+            bannerText.fontStyle = FontStyles.Bold;
+            bannerText.alignment = TextAlignmentOptions.Center;
             bannerText.color = Color.white;
             bannerText.text = "Heart Event";
 
@@ -257,10 +254,10 @@ namespace FantasyMerchant.UI
             lrt.anchorMax = Vector2.one;
             lrt.offsetMin = Vector2.zero;
             lrt.offsetMax = Vector2.zero;
-            Text txt = labelGo.AddComponent<Text>();
-            txt.font = uiFont;
+            TextMeshProUGUI txt = labelGo.AddComponent<TextMeshProUGUI>();
+            ApplyFont(txt);
             txt.fontSize = 15;
-            txt.alignment = TextAnchor.MiddleCenter;
+            txt.alignment = TextAlignmentOptions.Center;
             txt.color = Color.white;
             txt.text = "Continue (ESC)";
         }
@@ -286,16 +283,16 @@ namespace FantasyMerchant.UI
             xRt.anchorMax = Vector2.one;
             xRt.offsetMin = Vector2.zero;
             xRt.offsetMax = Vector2.zero;
-            Text xTxt = xGo.AddComponent<Text>();
-            xTxt.font = uiFont;
+            TextMeshProUGUI xTxt = xGo.AddComponent<TextMeshProUGUI>();
+            ApplyFont(xTxt);
             xTxt.fontSize = 18;
-            xTxt.alignment = TextAnchor.MiddleCenter;
+            xTxt.alignment = TextAlignmentOptions.Center;
             xTxt.color = Color.white;
             xTxt.text = "X";
         }
 
-        private Text CreateLabel(Transform parent, string text, Vector2 anchoredPos, Vector2 size,
-            int fontSize, FontStyle style, Color color, TextAnchor anchor)
+        private TextMeshProUGUI CreateLabel(Transform parent, string text, Vector2 anchoredPos, Vector2 size,
+            int fontSize, FontStyles style, Color color, TextAlignmentOptions anchor)
         {
             GameObject go = new GameObject("Label");
             go.transform.SetParent(parent, false);
@@ -303,18 +300,32 @@ namespace FantasyMerchant.UI
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = size;
             rt.anchoredPosition = anchoredPos;
-            Text t = go.AddComponent<Text>();
-            t.font = uiFont;
+            TextMeshProUGUI t = go.AddComponent<TextMeshProUGUI>();
+            ApplyFont(t);
             t.fontSize = fontSize;
             t.fontStyle = style;
             t.alignment = anchor;
             t.color = color;
             t.text = text ?? string.Empty;
+            t.raycastTarget = false;
             return t;
+        }
+
+        private void ApplyFont(TextMeshProUGUI tmp)
+        {
+            if (tmp != null && fontAsset != null)
+            {
+                tmp.font = fontAsset;
+            }
         }
 
         private void SetVisible(bool v)
         {
+            if (!v && IsOpen)
+            {
+                NpcSocialInteractWanderPauseBridge.OnDialogueClosed();
+            }
+
             IsOpen = v;
             if (canvas != null)
             {

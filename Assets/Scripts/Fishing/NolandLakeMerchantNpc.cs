@@ -62,6 +62,7 @@ namespace FantasyMerchant.Fishing
                 return;
             }
 
+            NpcShopWanderPauseBridge.PendingMerchantAnchor = transform;
             LakeNolandShopOpenGuard.OpenNolandShop();
         }
 

@@ -11,6 +11,11 @@ namespace FantasyMerchant.UI
 
         public static bool IsDashboardAllowedNow()
         {
+            if (EconomyDashboardProgressiveDayGateBridge.AllowsDashboardByDayCurve())
+            {
+                return true;
+            }
+
             return IsDashboardAllowed(GamePhaseManager.Current);
         }
     }

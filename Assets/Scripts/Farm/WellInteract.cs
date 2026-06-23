@@ -155,7 +155,7 @@ namespace FantasyMerchant.Farm
 
         public void Interact()
         {
-            if (FarmPlotHeroBagBridge.CountItem(WateringCanItemId) < 1)
+            if (!WateringCanToolRules.HeroBagOwnsAnyWateringCan())
             {
                 UIManager.Instance?.ShowPrompt("Need a Watering Can");
                 return;

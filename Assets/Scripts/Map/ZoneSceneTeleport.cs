@@ -1,4 +1,5 @@
 using FantasyMerchant.Core;
+using FantasyMerchant.Farm;
 using FantasyMerchant.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -15,6 +16,7 @@ namespace FantasyMerchant.Map
         public static void LoadSceneWithReturn(string sceneName, Vector3 returnWorldPosition)
         {
             ScheduleTeleport(sceneName, returnWorldPosition);
+            WorldFarmTileZoneTransitionBridge.CaptureBeforeSceneLoadIfOnMain();
             PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
             ZoneTransitionRuntimeGuard.ApplyGuards();
             SceneManager.LoadScene(sceneName);
@@ -23,6 +25,7 @@ namespace FantasyMerchant.Map
         public static void LoadSceneWithSpawn(string sceneName, Vector3 spawnWorldPosition)
         {
             ScheduleTeleport(sceneName, spawnWorldPosition);
+            WorldFarmTileZoneTransitionBridge.CaptureBeforeSceneLoadIfOnMain();
             PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
             ZoneTransitionRuntimeGuard.ApplyGuards();
             SceneManager.LoadScene(sceneName);

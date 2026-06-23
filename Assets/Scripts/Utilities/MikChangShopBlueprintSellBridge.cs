@@ -13,8 +13,20 @@ namespace FantasyMerchant.Utilities
             }
 
             string code = buildingCode.Trim();
-            InventorySystem inv = MikChangShopInventoryBridge.ResolveInventory();
-            if (inv == null || inv.GetCount(code) < 1)
+            if (!UtilityBlueprintHeroBagCountBridge.HasTokenInActiveHero(code))
+            {
+                InventorySystem inv = MikChangShopInventoryBridge.ResolveInventory();
+                if (inv == null || inv.GetCount(code) < 1)
+                {
+                    return false;
+                }
+
+                if (!inv.RemoveItem(code, 1))
+                {
+                    return false;
+                }
+            }
+            else if (!UtilityBlueprintHeroBagConsumeBridge.TryConsumeFromActiveHero(code))
             {
                 return false;
             }
@@ -24,11 +36,6 @@ namespace FantasyMerchant.Utilities
             if (sellPrice < 1)
             {
                 sellPrice = 1;
-            }
-
-            if (!inv.RemoveItem(code, 1))
-            {
-                return false;
             }
 
             UtilityBlueprintRegistry.UnmarkBuilt(code);

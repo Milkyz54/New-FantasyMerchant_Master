@@ -55,13 +55,7 @@ namespace FantasyMerchant.Economy
                 return false;
             }
 
-            int total = unit * quantity;
-            if (!ledger.TryRecordExpense("NpcShop_" + itemId, total))
-            {
-                return false;
-            }
-
-            return HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero(itemId, quantity);
+            return NpcShopPurchaseGrantBridge.TryPurchaseAndGrantHeroBag(itemId, quantity, ledger, inventory);
         }
 
         public bool TryPurchaseBuildingFromNpc(string buildingId, PlayerStats playerStats = null)

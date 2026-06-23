@@ -26,6 +26,7 @@ namespace FantasyMerchant.UI
         private TMP_FontAsset fontAsset;
         private bool panelOpen;
         private SlotWidget[] slotWidgets;
+        private FarmToolSlotRefs farmToolSlotRefs;
 
         private struct SlotWidget
         {
@@ -63,12 +64,16 @@ namespace FantasyMerchant.UI
             // Equipping a farm tool no longer moves the item, so refresh on the equip-selection change too
             // (otherwise the equipped tool would stay visible until the next inventory mutation).
             ActiveFarmToolStore.OnChanged += HandleInventoryChanged;
+            ActiveSeedStore.OnChanged += HandleInventoryChanged;
+            ActiveAnimalFeedStore.OnChanged += HandleInventoryChanged;
         }
 
         private void OnDestroy()
         {
             HeroInventorySystem.OnInventoryChanged -= HandleInventoryChanged;
             ActiveFarmToolStore.OnChanged -= HandleInventoryChanged;
+            ActiveSeedStore.OnChanged -= HandleInventoryChanged;
+            ActiveAnimalFeedStore.OnChanged -= HandleInventoryChanged;
             if (Instance == this)
             {
                 Instance = null;
@@ -173,7 +178,11 @@ namespace FantasyMerchant.UI
             // The equipped farm tool stays in the bag but one instance is hidden here so it reads as
             // "worn" — mirroring how equipped weapons/armor disappear from the bag.
             string equippedTool = ActiveFarmToolEquipBridge.ResolveEquippedToolId();
+            string equippedSeed = ActiveSeedEquipBridge.ResolveEquippedSeedId();
+            string equippedFeed = ActiveAnimalFeedEquipBridge.ResolveEquippedFeedId();
             bool hidEquippedTool = false;
+            bool hidEquippedSeed = false;
+            bool hidEquippedFeed = false;
 
             for (int i = 0; i < slotWidgets.Length; i++)
             {
@@ -188,9 +197,29 @@ namespace FantasyMerchant.UI
                         ? new HeroItemSlot { itemId = slot.itemId, quantity = shown, upgradeTier = slot.upgradeTier }
                         : HeroItemSlot.Empty;
                 }
+                else if (!hidEquippedSeed && !slot.IsEmpty && !string.IsNullOrEmpty(equippedSeed) &&
+                    string.Equals(slot.itemId, equippedSeed, StringComparison.OrdinalIgnoreCase))
+                {
+                    hidEquippedSeed = true;
+                    int shown = slot.quantity - 1;
+                    slot = shown > 0
+                        ? new HeroItemSlot { itemId = slot.itemId, quantity = shown, upgradeTier = slot.upgradeTier }
+                        : HeroItemSlot.Empty;
+                }
+                else if (!hidEquippedFeed && !slot.IsEmpty && !string.IsNullOrEmpty(equippedFeed) &&
+                    string.Equals(slot.itemId, equippedFeed, StringComparison.OrdinalIgnoreCase))
+                {
+                    hidEquippedFeed = true;
+                    int shown = slot.quantity - 1;
+                    slot = shown > 0
+                        ? new HeroItemSlot { itemId = slot.itemId, quantity = shown, upgradeTier = slot.upgradeTier }
+                        : HeroItemSlot.Empty;
+                }
 
                 ApplySlotVisual(slotWidgets[i], slot, heroId);
             }
+
+            FarmToolSlotBridge.Refresh(farmToolSlotRefs);
         }
 
         private void ApplySlotVisual(SlotWidget widget, HeroItemSlot slot, string heroId)
@@ -242,7 +271,7 @@ namespace FantasyMerchant.UI
             int capturedTier = upgradeTier;
 
             EventTrigger.Entry rightDown = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
-            rightDown.callback.AddListener(data => OnSlotRightDown(data, capturedHero, capturedItem, capturedTier));
+            rightDown.callback.AddListener(data => OnSlotRightDown(data, capturedHero, capturedItem, capturedQty, capturedTier));
             trigger.triggers.Add(rightDown);
 
             EventTrigger.Entry entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
@@ -250,7 +279,7 @@ namespace FantasyMerchant.UI
             trigger.triggers.Add(entry);
         }
 
-        private static void OnSlotRightDown(BaseEventData data, string heroId, string itemId, int upgradeTier)
+        private static void OnSlotRightDown(BaseEventData data, string heroId, string itemId, int quantity, int upgradeTier)
         {
             if (data is not PointerEventData ped || ped.button != PointerEventData.InputButton.Right)
             {
@@ -274,13 +303,13 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            if (ActiveFarmToolEquipBridge.TryEquipFromHeroBag(itemId))
+            if (HeroBagRmbPriorityBridge.TryHandle(itemId, quantity, upgradeTier, out bool refreshBag))
             {
-                return;
-            }
+                if (refreshBag)
+                {
+                    Instance?.RefreshIfOpen();
+                }
 
-            if (HeroBagEquipRightClickBridge.TryHandle(itemId, upgradeTier))
-            {
                 return;
             }
 
@@ -332,7 +361,9 @@ namespace FantasyMerchant.UI
             RectTransform prt = panel.GetComponent<RectTransform>();
             prt.anchorMin = new Vector2(0.72f, 0.5f);
             prt.anchorMax = new Vector2(0.72f, 0.5f);
-            prt.sizeDelta = new Vector2(gridW + 48f, gridH + 148f);
+            prt.sizeDelta = new Vector2(
+                FarmToolSlotLayoutRules.ComputePanelWidth(gridW),
+                FarmToolSlotLayoutRules.ComputePanelHeight(gridH));
             panel.GetComponent<Image>().color = new Color(0.94f, 0.97f, 1f, 0.98f);
 
             GameObject header = new GameObject("Header", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -360,6 +391,7 @@ namespace FantasyMerchant.UI
             }
 
             AddDetailsButton(panel.transform);
+            farmToolSlotRefs = FarmToolSlotBridge.Build(panel.GetComponent<RectTransform>(), fontAsset);
 
             GameObject hint = new GameObject("Hint", typeof(RectTransform), typeof(TextMeshProUGUI));
             hint.transform.SetParent(panel.transform, false);
@@ -367,14 +399,17 @@ namespace FantasyMerchant.UI
             hintRt.anchorMin = new Vector2(0f, 0f);
             hintRt.anchorMax = new Vector2(1f, 0f);
             hintRt.pivot = new Vector2(0.5f, 0f);
-            hintRt.sizeDelta = new Vector2(0f, 28f);
-            hintRt.anchoredPosition = new Vector2(0f, 8f);
+            hintRt.sizeDelta = new Vector2(0f, FarmToolSlotLayoutRules.BottomHintHeightPixels);
+            hintRt.anchoredPosition = new Vector2(0f, FarmToolSlotLayoutRules.BottomHintOffsetPixels);
             TextMeshProUGUI hintTmp = hint.GetComponent<TextMeshProUGUI>();
-            hintTmp.text = "Right-click building/plot to place · Double-click food to eat · I closes · Character Details";
-            hintTmp.fontSize = 16f;
+            hintTmp.text = "Right-click building/plot to place · Double-click food to eat\nI closes · Character Details";
+            hintTmp.fontSize = 13f;
+            hintTmp.enableWordWrapping = true;
+            hintTmp.overflowMode = TextOverflowModes.Overflow;
+            hintTmp.lineSpacing = -4f;
             hintTmp.color = new Color(0.35f, 0.32f, 0.38f, 1f);
             hintTmp.alignment = TextAlignmentOptions.MidlineLeft;
-            hintTmp.margin = new Vector4(14f, 0f, 14f, 0f);
+            hintTmp.margin = new Vector4(FarmToolSlotLayoutRules.ComputeGridLeftInsetPixels(), 0f, FarmToolSlotLayoutRules.ComputeGridLeftInsetPixels(), 0f);
             if (fontAsset != null)
             {
                 hintTmp.font = fontAsset;
@@ -383,11 +418,11 @@ namespace FantasyMerchant.UI
             GameObject gridHost = new GameObject("Grid", typeof(RectTransform), typeof(GridLayoutGroup));
             gridHost.transform.SetParent(panel.transform, false);
             RectTransform gridRt = gridHost.GetComponent<RectTransform>();
-            gridRt.anchorMin = new Vector2(0.5f, 0.5f);
-            gridRt.anchorMax = new Vector2(0.5f, 0.5f);
-            gridRt.pivot = new Vector2(0.5f, 0.5f);
+            gridRt.anchorMin = new Vector2(0.5f, 1f);
+            gridRt.anchorMax = new Vector2(0.5f, 1f);
+            gridRt.pivot = new Vector2(0.5f, 1f);
             gridRt.sizeDelta = new Vector2(gridW, gridH);
-            gridRt.anchoredPosition = new Vector2(0f, -28f);
+            gridRt.anchoredPosition = new Vector2(0f, -FarmToolSlotLayoutRules.GridTopOffsetFromPanelTop);
 
             GridLayoutGroup grid = gridHost.GetComponent<GridLayoutGroup>();
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;

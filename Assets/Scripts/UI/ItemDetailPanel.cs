@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
 {
-    /// <summary>Item detail popup — left-click row/slot · X / ESC close.</summary>
+    /// <summary>Item detail popup — left-click row/slot · X / ESC close. Hero-bag RMB routing: §FPF-2 <see cref="HeroBagRmbPriorityBridge"/>.</summary>
     [DisallowMultipleComponent]
     public sealed class ItemDetailPanel : MonoBehaviour
     {

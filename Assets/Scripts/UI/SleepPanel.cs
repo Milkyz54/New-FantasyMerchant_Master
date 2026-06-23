@@ -427,17 +427,24 @@ namespace FantasyMerchant.UI
 
             AnimalFarmSystem animalFarm = AnimalFarmSystem.Instance ??
                 UnityEngine.Object.FindFirstObjectByType<AnimalFarmSystem>();
-            pendingAnimalSummaryLines = animalFarm != null
-                ? animalFarm.GetAndClearDailyAnimalSummaryLines()
-                : System.Array.Empty<string>();
 
-            // Advance day after livestock snapshot so the summary reflects the day ending, not the next morning tick.
+            int concludingDayIndex = cycle != null ? cycle.TotalDaysElapsed : 0;
+            if (dayAdvancedForPendingSleep && concludingDayIndex > 0)
+            {
+                concludingDayIndex--;
+            }
+
+            int familyTourismBonus = FantasyMerchant.City.Am009FamilyVisitorDailyBridge.TryApplyForConcludingDay(
+                concludingDayIndex);
+
             if (!dayAdvancedForPendingSleep)
             {
                 cycle?.AdvanceDay();
                 SleepSaveOrderingGuard.NotifyDayAdvanced();
                 dayAdvancedForPendingSleep = true;
             }
+
+            pendingAnimalSummaryLines = AnimalFarmDailySummaryCollectBridge.Collect(animalFarm);
 
             int currentDay = cycle != null ? cycle.TotalDaysElapsed : 1;
             int currentBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : dayStartBalance;
@@ -463,6 +470,7 @@ namespace FantasyMerchant.UI
 
             System.Action showSummaryAction = () =>
             {
+                DailySummaryAm009FamilyTourismSleepPanelBridge.SetPendingBonus(familyTourismBonus);
                 dailySummaryPanelController.ShowSummary(
                     currentDay,
                     earned,

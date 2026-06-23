@@ -1,5 +1,6 @@
 using FantasyMerchant.Economy;
 using FantasyMerchant.Equipment;
+using FantasyMerchant.Farm;
 using FantasyMerchant.Inventory;
 using UnityEngine;
 
@@ -34,6 +35,11 @@ namespace FantasyMerchant.Core
             EquipmentSystem eq = EquipmentSystem.Instance;
             file.equippedWeaponId = eq != null ? eq.EquippedWeaponId : null;
             file.equippedArmorId = eq != null ? eq.EquippedArmorId : null;
+            AnimalAffectionSaveBridge.PopulateCaptureFields(file);
+            FarmDecorationSaveBridge.PopulateCaptureFields(file);
+            WorldFarmTileSaveBridge.PopulateCaptureFields(file);
+            PlayerPositionGameSaveWireBridge.PopulateCaptureFields(file);
+            OnboardingGameSaveWireBridge.PopulateCaptureFields(file);
         }
 
         public static void ApplyFromSaveFile(GameSaveFile file)
@@ -47,10 +53,18 @@ namespace FantasyMerchant.Core
             WritePrefsIfPresent(EquipmentUpgradeSaveBridge.PlayerPrefsKey, file.equipmentUpgradeSaveJson);
             WritePrefsIfPresent(EquipmentDurabilitySaveBridge.PlayerPrefsKey, file.equipmentDurabilitySaveJson);
 
+            FarmEquipmentAutoWateringCanSaveMigrateBridge.RunBeforeLoad();
+
             HeroInventorySaveBridge.TryApplySaved();
             EquipmentUpgradeSaveBridge.TryApplySaved();
             EquipmentDurabilitySaveBridge.TryApplySaved();
             EquipmentEquippedRestoreBridge.TryRestore(file.equippedWeaponId, file.equippedArmorId);
+            AnimalAffectionSaveBridge.ApplyFromSaveFile(file);
+            FarmDecorationSaveBridge.ApplyFromSaveFile(file);
+            WorldFarmTileSaveBridge.ApplyFromSaveFile(file);
+            FarmEquipmentAutoWateringCanSaveMigrateBridge.MigrateRuntimeIfNeeded();
+            PlayerPositionGameSaveWireBridge.ApplyFromSaveFile(file);
+            OnboardingGameSaveWireBridge.ApplyFromSaveFile(file);
         }
 
         private static string ReadPrefs(string key)

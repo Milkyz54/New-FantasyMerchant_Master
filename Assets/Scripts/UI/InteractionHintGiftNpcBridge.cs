@@ -80,13 +80,13 @@ namespace FantasyMerchant.UI
                     continue;
                 }
 
-                bool near = InteractionHintGiftNpcProximityRules.IsPlayerNearTransform(npc.transform);
+                bool near = InteractionHintWeddingNpcRules.CanShowWeddingOpenHint(npc);
                 if (near)
                 {
                     InteractionHintRegistry.Register(
                         npc,
                         npc.transform,
-                        () => InteractionHintGiftNpcProximityRules.IsPlayerNearTransform(npc.transform),
+                        () => InteractionHintWeddingNpcRules.CanShowWeddingOpenHint(npc),
                         48,
                         "F",
                         "Open shop");
@@ -109,13 +109,13 @@ namespace FantasyMerchant.UI
                     continue;
                 }
 
-                bool near = InteractionHintGiftNpcProximityRules.IsPlayerNearTransform(npc.transform);
+                bool near = InteractionHintConstructionNpcRules.CanShowRobinOpenHint(npc);
                 if (near)
                 {
                     InteractionHintRegistry.Register(
                         npc,
                         npc.transform,
-                        () => InteractionHintGiftNpcProximityRules.IsPlayerNearTransform(npc.transform),
+                        () => InteractionHintConstructionNpcRules.CanShowRobinOpenHint(npc),
                         48,
                         "E",
                         "Open shop");

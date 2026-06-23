@@ -73,6 +73,11 @@ namespace FantasyMerchant.Core
                 yield break;
             }
 
+            if (PlayerPositionSaveLoadCoordinatorBridge.WasPostSaveLoadScheduled)
+            {
+                yield break;
+            }
+
             if (!PlayerPositionSaveBridge.TryLoad(
                     out string sceneName,
                     out Vector3 worldPosition,
@@ -83,7 +88,7 @@ namespace FantasyMerchant.Core
             }
 
             s_appliedThisSession = true;
-            PlayerPositionSaveBridge.ApplyRestore(sceneName, worldPosition, insideHouse, mainReturn);
+            PlayerPositionQuitPersistBridge.ApplySavedPositionRestore(sceneName, worldPosition, insideHouse, mainReturn);
         }
 
         private static bool ShouldSkipRestore()

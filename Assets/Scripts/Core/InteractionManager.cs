@@ -137,6 +137,11 @@ namespace FantasyMerchant.Core
 
         private void Update()
         {
+            if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return;
+            }
+
             if (!Input.GetKeyDown(interactKey))
             {
                 return;
@@ -150,6 +155,10 @@ namespace FantasyMerchant.Core
 
             Candidate active = PickClosest(player.position);
             active?.onInteract?.Invoke();
+            if (active?.owner != null)
+            {
+                CoachMarkAdvanceBridge.NotifyInteractInvoked(active.owner);
+            }
         }
 
         private Candidate PickClosest(Vector3 playerPos)

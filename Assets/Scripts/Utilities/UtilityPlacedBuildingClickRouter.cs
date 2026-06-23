@@ -48,7 +48,6 @@ namespace FantasyMerchant.Utilities
         private void Update()
         {
             if (!Input.GetMouseButtonDown(0)
-                || UtilityPlacedBuildingPointerRules.IsPointerOverGameUI()
                 || !UtilityPlacedBuildingPointerRules.IsCityIndoorActive()
                 || BuildingPlacementMode.IsActive
                 || PlacedBuildingPanelClickSuppressBridge.ShouldSuppressPanelOpen())
@@ -57,6 +56,17 @@ namespace FantasyMerchant.Utilities
             }
 
             if (!UtilityPlacedBuildingPointerRules.TryGetMouseWorld(out Vector2 world))
+            {
+                return;
+            }
+
+            if (CommercialPadPlacedBuildingPickBridge.TryPick(world, out _))
+            {
+                CommercialPadPlacedBuildingClickDispatchBridge.TryHandleLeftClick(world);
+                return;
+            }
+
+            if (UtilityPlacedBuildingPointerRules.IsPointerOverGameUI())
             {
                 return;
             }

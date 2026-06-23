@@ -62,12 +62,7 @@ namespace FantasyMerchant.UI
             }
 
             EnsureInstance();
-            if (instance == null)
-            {
-                return;
-            }
-
-            instance.Present(message, success);
+            instance?.Present(message, success);
         }
 
         private static void EnsureInstance()
@@ -124,10 +119,10 @@ namespace FantasyMerchant.UI
             GameObject panelGo = new GameObject("ToastPanel");
             panelGo.transform.SetParent(canvasGo.transform, false);
             panelRt = panelGo.AddComponent<RectTransform>();
-            panelRt.anchorMin = panelRt.anchorMax = new Vector2(0.5f, 1f);
-            panelRt.pivot = new Vector2(0.5f, 1f);
+            panelRt.anchorMin = panelRt.anchorMax = new Vector2(0.5f, 0.5f);
+            panelRt.pivot = new Vector2(0.5f, 0.5f);
             panelRt.sizeDelta = CraftStationResultToastLayoutRules.ToastSize;
-            panelRt.anchoredPosition = CraftStationResultToastLayoutRules.ScreenOffsetFromTop;
+            panelRt.anchoredPosition = CraftStationResultToastLayoutRules.ScreenCenterOffset;
 
             panelBg = panelGo.AddComponent<Image>();
             panelBg.raycastTarget = false;

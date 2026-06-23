@@ -4,7 +4,8 @@
   "references": [
     "FantasyMerchant.Runtime",
     "FantasyMerchant.Tools.Editor",
-    "Unity.TextMeshPro"
+    "Unity.TextMeshPro",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [
     "Editor"

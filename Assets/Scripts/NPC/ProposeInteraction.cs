@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using FantasyMerchant.Player;
+using FantasyMerchant.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -159,12 +160,15 @@ namespace FantasyMerchant.NPC
                 return;
             }
 
-            // Primary path: scan every GiftInteraction in the scene. Each
+            // Primary path: scan every ACTIVE GiftInteraction in the scene. Each
             // dateable NPC already carries one for the F-key gift menu, so this
             // is the most reliable way to map npcId -> Transform regardless of
             // how the user named the GameObject in the Hierarchy.
+            // Exclude inactive ones — Main keeps a hidden legacy NPC (e.g. "Puri ")
+            // that MainSceneContentCleanup disables; including it would surface a
+            // bogus propose prompt in Main. This matches InteractionHintGiftNpcBridge.
             GiftInteraction[] gifters = UnityEngine.Object.FindObjectsByType<GiftInteraction>(
-                FindObjectsInactive.Include, FindObjectsSortMode.None);
+                FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             if (gifters != null && GiftInteractionNpcIdField != null)
             {
                 for (int g = 0; g < gifters.Length; g++)
@@ -228,6 +232,13 @@ namespace FantasyMerchant.NPC
             {
                 string id = KnownNpcIds[i];
                 if (!npcTransformCache.TryGetValue(id, out Transform t) || t == null)
+                {
+                    continue;
+                }
+
+                // Skip NPCs that are hidden/disabled (e.g. the legacy "Puri " in Main
+                // hidden by MainSceneContentCleanup) — proposing must require the live NPC.
+                if (!t.gameObject.activeInHierarchy)
                 {
                     continue;
                 }
@@ -386,6 +397,13 @@ namespace FantasyMerchant.NPC
             }
             SetHudPromptVisible(false);
             SetModalVisible(true);
+
+            // Freeze the proposed NPC's wander while the confirmation modal is open
+            // (same social-interaction pause used by dialogue / gift menus).
+            if (npcTransformCache.TryGetValue(npcId, out Transform npcTransform) && npcTransform != null)
+            {
+                NpcSocialInteractWanderPauseBridge.OnDialogueOpened(npcTransform);
+            }
         }
 
         private void Confirm()
@@ -421,6 +439,8 @@ namespace FantasyMerchant.NPC
                 {
                     modalResultText.text = "Proposal failed (no longer eligible).";
                 }
+
+                NPCRelationshipMilestoneMarriageRejectBridge.TryShowRejected(pendingNpcId);
                 Debug.Log("[ProposeInteraction] Proposal failed for '" + pendingNpcId + "'.");
             }
         }
@@ -431,6 +451,12 @@ namespace FantasyMerchant.NPC
             if (modalCanvas != null)
             {
                 modalCanvas.gameObject.SetActive(v);
+            }
+
+            // Resume the NPC's wander whenever the modal closes (ESC / No / X / after result).
+            if (!v)
+            {
+                NpcSocialInteractWanderPauseBridge.OnDialogueClosed();
             }
         }
 

@@ -18,7 +18,14 @@ namespace FantasyMerchant.UI
             bool trash = TrashPanel.Instance != null && TrashPanel.Instance.IsPanelOpen;
             bool npcShop = NpcShopPanel.Instance != null && NpcShopPanel.Instance.gameObject.activeInHierarchy;
             bool farm = IsFarmPanelVisible();
-            return ShouldSuppressHints(dialogue, heroBag, merchantBag, trash, npcShop, farm);
+            bool farmDeco = FarmDecorationPanelVisibilityRules.IsOpen;
+            bool dailySummary = DailySummaryPanelVisibilityBridge.IsOpen;
+            bool constructionShop = DecorationShopPanelVisibilityRules.IsAnyOpen;
+            return ShouldSuppressHints(dialogue, heroBag, merchantBag, trash, npcShop, farm)
+                || farmDeco
+                || dailySummary
+                || constructionShop
+                || OnboardingWelcomeUiBlockRules.ShouldBlockWorldInteractionHints;
         }
 
         private static bool IsFarmPanelVisible()

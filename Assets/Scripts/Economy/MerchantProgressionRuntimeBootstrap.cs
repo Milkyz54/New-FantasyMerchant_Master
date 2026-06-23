@@ -12,17 +12,23 @@ namespace FantasyMerchant.Economy
         {
             if (MerchantProgressionSystem.Instance != null)
             {
+                TryHydrateIfEmpty(MerchantProgressionSystem.Instance);
                 return;
             }
 
             GameObject existing = GameObject.Find(HostName);
-            if (existing != null && existing.GetComponent<MerchantProgressionSystem>() != null)
+            if (existing != null)
             {
-                return;
+                MerchantProgressionSystem existingSystem = existing.GetComponent<MerchantProgressionSystem>();
+                if (existingSystem != null)
+                {
+                    TryHydrateIfEmpty(existingSystem);
+                    return;
+                }
             }
 
             GameObject host = existing != null ? existing : new GameObject(HostName);
-            if (existing == null)
+            if (existing == null && Application.isPlaying)
             {
                 Object.DontDestroyOnLoad(host);
             }
@@ -39,6 +45,24 @@ namespace FantasyMerchant.Economy
             }
 
             MerchantProgressionSeedBridge.ApplyIfUnset(system);
+        }
+
+        public static void EnsureReady()
+        {
+            EnsureHost();
+        }
+
+        private static void TryHydrateIfEmpty(MerchantProgressionSystem system)
+        {
+            if (system == null || system.GetTotalExp() > 0)
+            {
+                return;
+            }
+
+            if (!MerchantProgressionSaveBridge.TryApplySaved())
+            {
+                MerchantProgressionSeedBridge.ApplyIfUnset(system);
+            }
         }
     }
 }

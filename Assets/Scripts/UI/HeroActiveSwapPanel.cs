@@ -81,6 +81,11 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
+            if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return;
+            }
+
             HeroSwapSystem.TickCooldownHud();
 
             if (panelOpen && Input.GetKeyDown(KeyCode.Escape))
@@ -90,6 +95,13 @@ namespace FantasyMerchant.UI
             }
 
             if (!Input.GetKeyDown(toggleKey))
+            {
+                return;
+            }
+
+            if (!panelOpen &&
+                !ProgressiveUIGatekeeperPanelOpenBridge.TryOpenOrShowLocked(
+                    ProgressiveUIGatekeeperRules.HeroActiveSwapPanelKey))
             {
                 return;
             }

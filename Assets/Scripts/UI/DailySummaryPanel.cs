@@ -13,7 +13,7 @@ namespace FantasyMerchant.UI
         [SerializeField] private Text summaryText;
         [SerializeField] private Button closeButton;
         [SerializeField] private string summaryMessage = "Day Complete";
-        [SerializeField] private Vector2 panelSize = new Vector2(520f, 360f);
+        [SerializeField] private Vector2 panelSize = new Vector2(600f, 480f);
         [SerializeField] private Color panelColor = new Color(0.11764706f, 0.11764706f, 0.23529412f, 0.85f);
         [SerializeField] private Color buttonColor = new Color(0.78431374f, 0.78431374f, 0.78431374f, 1f);
         [SerializeField] private Color textColor = Color.white;
@@ -85,6 +85,14 @@ namespace FantasyMerchant.UI
                 wildMushroomSnapshot,
                 winterForestSnapshot);
             SetSummaryText(formatted);
+            RectTransform root = transform as RectTransform;
+            DailySummaryPanelLayoutBridge.EnsureModalLayout(root, summaryText, closeButton, panelSize);
+            if (summaryText != null)
+            {
+                summaryText.color = new Color(0.22f, 0.16f, 0.1f, 1f);
+            }
+
+            DailySummaryPanelVisibilityBridge.SetOpen(true);
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
         }
@@ -101,18 +109,18 @@ namespace FantasyMerchant.UI
             closeAction = onClose;
             var sb = new StringBuilder();
             sb.AppendLine("Livestock");
-            sb.AppendLine();
-            for (int i = 0; i < animalFarmLines.Length; i++)
-            {
-                sb.AppendLine(animalFarmLines[i]);
-            }
+            sb.Append(DailySummaryFormatRules.FormatLivestockSection(animalFarmLines));
 
             SetSummaryText(sb.ToString().TrimEnd());
+            RectTransform root = transform as RectTransform;
+            DailySummaryPanelLayoutBridge.EnsureModalLayout(root, summaryText, closeButton, panelSize);
+            DailySummaryPanelVisibilityBridge.SetOpen(true);
             gameObject.SetActive(true);
         }
 
         public void Hide()
         {
+            DailySummaryPanelVisibilityBridge.SetOpen(false);
             gameObject.SetActive(false);
             Action callback = closeAction;
             closeAction = null;
@@ -177,23 +185,24 @@ namespace FantasyMerchant.UI
             string animalBlock = string.Empty;
             if (animalFarmLines != null && animalFarmLines.Length > 0)
             {
-                var sb = new StringBuilder();
-                sb.Append("\n\nLivestock:\n");
-                for (int i = 0; i < animalFarmLines.Length; i++)
-                {
-                    sb.AppendLine(animalFarmLines[i]);
-                }
+                animalBlock = DailySummaryFormatRules.FormatLivestockSection(animalFarmLines);
+            }
 
-                animalBlock = sb.ToString().TrimEnd();
+            string familyTourismLine = DailySummaryAm009FamilyTourismSleepPanelBridge.TryConsumePendingLine();
+            if (string.IsNullOrEmpty(familyTourismLine))
+            {
+                familyTourismLine = DailySummaryAm009FamilyTourismFormatBridge.TryFormatLine();
             }
 
             return
-                $"Day {Mathf.Max(1, dayNumber)} Complete!\n" +
+                $"Day {Mathf.Max(1, dayNumber)} Conclusion\n" +
+                $"────────────────\n" +
                 $"Gold earned: +{Mathf.Max(0, goldEarned)}\n" +
                 $"Gold spent: -{Mathf.Max(0, goldSpent)}\n" +
                 $"Net profit: {netProfit}\n" +
                 $"Items collected: {Mathf.Max(0, itemsCollected)}\n" +
                 $"Dungeons cleared: {Mathf.Max(0, dungeonsCleared)}" +
+                familyTourismLine +
                 bossLootLine +
                 farmHarvestLine +
                 wildMushroomLine +
@@ -227,35 +236,15 @@ namespace FantasyMerchant.UI
 
             if (summaryText == null)
             {
-                summaryText = EnsureText(root, "SummaryText", new Vector2(0f, 56f), new Vector2(panelSize.x - 40f, panelSize.y - 220f), summaryMessage, fontSize);
-            }
-            else
-            {
-                RectTransform textRect = summaryText.rectTransform;
-                Center(textRect, new Vector2(0f, 56f), new Vector2(panelSize.x - 40f, panelSize.y - 220f));
-            }
-
-            if (summaryText != null)
-            {
-                summaryText.alignment = TextAnchor.UpperLeft;
-                summaryText.supportRichText = true;
-                summaryText.lineSpacing = 1.0f;
-                summaryText.horizontalOverflow = HorizontalWrapMode.Wrap;
-                summaryText.verticalOverflow = VerticalWrapMode.Overflow;
+                summaryText = EnsureText(root, "SummaryText", new Vector2(0f, 48f), new Vector2(panelSize.x - 40f, panelSize.y - 200f), summaryMessage, fontSize);
             }
 
             if (closeButton == null)
             {
                 closeButton = EnsureButton(root, "CloseButton", new Vector2(0f, -164f), new Vector2(120f, 28f), "Close");
             }
-            else
-            {
-                RectTransform closeRect = closeButton.transform as RectTransform;
-                if (closeRect != null)
-                {
-                    Center(closeRect, new Vector2(0f, -164f), new Vector2(120f, 28f));
-                }
-            }
+
+            DailySummaryPanelLayoutBridge.EnsureModalLayout(root, summaryText, closeButton, panelSize);
         }
 
         private Image EnsureImage(RectTransform parent, string childName, bool stretch)

@@ -25,7 +25,7 @@ namespace FantasyMerchant.Utilities
                     continue;
                 }
 
-                if (MikChangShopInventoryBridge.ResolveInventory()?.GetCount(code) > 0)
+                if (UtilityBlueprintHeroBagCountBridge.HasTokenInActiveHero(code))
                 {
                     continue;
                 }

@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "confirmDialogs": [
+    {
+      "id": "sellBuilding",
+      "title": "Confirm sell back?",
+      "messageTemplate": "Sell back {buildingName} for {goldAmount} Gold — building and buffs will be removed immediately.",
+      "confirmLabel": "Sell back",
+      "cancelLabel": "Cancel"
+    },
+    {
+      "id": "discardItem",
+      "title": "Confirm discard?",
+      "messageTemplate": "Discard {itemName} x{quantity} — cannot be recovered.",
+      "confirmLabel": "Discard",
+      "cancelLabel": "Cancel"
+    },
+    {
+      "id": "upgradeBuilding",
+      "title": "Confirm upgrade?",
+      "messageTemplate": "Upgrade {buildingName}? Review costs and effects before confirming.",
+      "confirmLabel": "Confirm",
+      "cancelLabel": "Cancel"
+    },
+    {
+      "id": "repairEquipment",
+      "title": "Confirm repair?",
+      "messageTemplate": "Repair {itemName} for {goldAmount} Gold?",
+      "confirmLabel": "Repair",
+      "cancelLabel": "Cancel"
+    },
+    {
+      "id": "quitWithoutSave",
+      "title": "Quit game?",
+      "messageTemplate": "Unsaved progress will be lost.",
+      "confirmLabel": "Quit without saving",
+      "cancelLabel": "Cancel",
+      "secondaryLabel": "Save and quit"
+    }
+  ],
+  "infoDialogs": [
+    {
+      "id": "weaponDurabilityZero",
+      "message": "This weapon is broken — repair at a craft NPC before use."
+    },
+    {
+      "id": "armorDurabilityZero",
+      "message": "This armor is damaged — repair before equipping."
+    },
+    {
+      "id": "buildingStackCap",
+      "messageTemplate": "{buildingName} stack is full — building more has no effect."
+    },
+    {
+      "id": "rndAlreadyActive",
+      "messageTemplate": "{rndName} is already active and running."
+    },
+    {
+      "id": "inventoryFull",
+      "message": "Inventory full! Discard or sell some items first."
+    }
+  ],
+  "marriageResults": [
+    {
+      "npcId": "puri",
+      "title": "Puri said yes!",
+      "acceptLine": "I... I accept! Don't make this weird, okay?!",
+      "benefitLines": [
+        "Puri moves into your home.",
+        "New heart events unlocked.",
+        "Permanent buff: ATK +5%"
+      ],
+      "buttonLabel": "I'll always take care of you"
+    },
+    {
+      "npcId": "marisa",
+      "title": "Marisa said yes!",
+      "acceptLine": "...I saw this coming. Six months ago. I didn't write it down.",
+      "benefitLines": [
+        "Marisa moves into your home.",
+        "New heart events unlocked.",
+        "Permanent buff: ATK +5%"
+      ],
+      "buttonLabel": "I'll always take care of you"
+    },
+    {
+      "npcId": "marin",
+      "title": "Marin said yes!",
+      "acceptLine": "YES! YES! YES! The dogs approve too!",
+      "benefitLines": [
+        "Marin moves into your home.",
+        "New heart events unlocked.",
+        "Permanent buff: ATK +5%"
+      ],
+      "buttonLabel": "I'll always take care of you"
+    },
+    {
+      "npcId": "namisa",
+      "title": "Namisa said yes!",
+      "acceptLine": "I set down my apron. ...Yes. I'll stay.",
+      "benefitLines": [
+        "Namisa moves into your home.",
+        "New heart events unlocked.",
+        "Permanent buff: ATK +5%"
+      ],
+      "buttonLabel": "I'll always take care of you"
+    },
+    {
+      "npcId": "ayumi",
+      "title": "Ayumi said yes!",
+      "acceptLine": "...Can I draw this moment? ...Yes. I'll marry you.",
+      "benefitLines": [
+        "Ayumi moves into your home.",
+        "New heart events unlocked.",
+        "Permanent buff: ATK +5%"
+      ],
+      "buttonLabel": "I'll always take care of you"
+    },
+    {
+      "npcId": "astra",
+      "title": "Astra said yes!",
+      "acceptLine": "...Yeah. Yeah, okay. Last call's forever, then.",
+      "benefitLines": [
+        "Astra moves into your home.",
+        "New heart events unlocked.",
+        "Permanent buff: ATK +5%"
+      ],
+      "buttonLabel": "I'll always take care of you"
+    },
+    {
+      "npcId": "rawin",
+      "title": "Rawin said yes!",
+      "acceptLine": "...The tree will be ready by then. So will I.",
+      "benefitLines": [
+        "Rawin moves into your home.",
+        "New heart events unlocked.",
+        "Permanent buff: ATK +5%"
+      ],
+      "buttonLabel": "I'll always take care of you"
+    },
+    {
+      "npcId": "set",
+      "title": "Set said yes!",
+      "acceptLine": "...Good. I was waiting.",
+      "benefitLines": [
+        "Set moves into your home.",
+        "New heart events unlocked.",
+        "Permanent buff: ATK +5%"
+      ],
+      "buttonLabel": "I'll always take care of you"
+    },
+    {
+      "npcId": "mawinie",
+      "title": "Mawinie said yes!",
+      "acceptLine": "YES! Best catch of my life — and I'm keeping the metaphor!",
+      "benefitLines": [
+        "Mawinie moves into your home.",
+        "New heart events unlocked.",
+        "Permanent buff: ATK +5%"
+      ],
+      "buttonLabel": "I'll always take care of you"
+    },
+    {
+      "npcId": "zincrae",
+      "title": "Zincrae said yes!",
+      "acceptLine": "I... accept. Don't expect me to do everything for you.",
+      "benefitLines": [
+        "Zincrae moves into your home.",
+        "New heart events unlocked.",
+        "Permanent buff: ATK +5%"
+      ],
+      "buttonLabel": "I'll always take care of you"
+    }
+  ]
+}

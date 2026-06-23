@@ -26,6 +26,7 @@ namespace FantasyMerchant.Environment
 
         public string TimeString => $"{Hour:D2}:{Minute:D2}";
         public string DateString => $"Day {Day}, Month {Month}, Year {Year}";
+        public float TimeScale => timeScale;
 
         public event Action<int> OnHourChanged;
         public event Action<int> OnDayChanged;

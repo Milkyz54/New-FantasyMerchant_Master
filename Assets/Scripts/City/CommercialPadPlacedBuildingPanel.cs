@@ -98,19 +98,30 @@ namespace FantasyMerchant.City
             panelRoot = new GameObject("CommercialPadPanelRoot");
             panelRoot.transform.SetParent(transform, false);
             RectTransform panelRt = panelRoot.AddComponent<RectTransform>();
-            panelRt.sizeDelta = new Vector2(440f, 360f);
+            panelRt.sizeDelta = new Vector2(
+                CommercialPadPlacedBuildingPanelLayoutBridge.PanelWidth,
+                CommercialPadPlacedBuildingPanelLayoutBridge.PanelHeight);
             panelRt.anchorMin = panelRt.anchorMax = panelRt.pivot = new Vector2(0.5f, 0.5f);
             panelRoot.AddComponent<Image>().color = new Color(0.08f, 0.1f, 0.14f, 0.96f);
 
             titleText = CreateLabel(panelRoot.transform, "Title", new Vector2(0f, 132f), 400f, 36f, 20, FontStyles.Bold);
             titleText.alignment = TextAlignmentOptions.Center;
-            bodyText = CreateLabel(panelRoot.transform, "Body", new Vector2(0f, 18f), 400f, 210f, 15, FontStyles.Normal);
+            bodyText = CreateLabel(
+                panelRoot.transform,
+                "Body",
+                new Vector2(0f, CommercialPadPlacedBuildingPanelLayoutBridge.BodyAnchoredY),
+                400f,
+                CommercialPadPlacedBuildingPanelLayoutBridge.BodyHeight,
+                14,
+                FontStyles.Normal);
+            bodyText.enableWordWrapping = true;
+            bodyText.overflowMode = TextOverflowModes.Overflow;
 
             GameObject footer = new GameObject("Footer");
             footer.transform.SetParent(panelRoot.transform, false);
             RectTransform footerRt = footer.AddComponent<RectTransform>();
             footerRt.sizeDelta = new Vector2(400f, 52f);
-            footerRt.anchoredPosition = new Vector2(0f, -138f);
+            footerRt.anchoredPosition = new Vector2(0f, CommercialPadPlacedBuildingPanelLayoutBridge.FooterAnchoredY);
             footer.AddComponent<Image>().color = new Color(0.05f, 0.07f, 0.1f, 0.95f);
 
             upgradeButton = CreateButton(footer.transform, "UpgradeButton", "Upgrade", new Vector2(-130f, 0f));
@@ -140,6 +151,8 @@ namespace FantasyMerchant.City
                     boundPick.BuildingId,
                     boundPick.InstanceGuid);
             }
+
+            EnsureExpandedLayout();
 
             if (upgradeButton != null && boundPick != null)
             {
@@ -184,6 +197,20 @@ namespace FantasyMerchant.City
                     Close();
                 }
             });
+        }
+
+        private void EnsureExpandedLayout()
+        {
+            if (panelRoot == null || bodyText == null)
+            {
+                return;
+            }
+
+            Transform footer = panelRoot.transform.Find("Footer");
+            CommercialPadPlacedBuildingPanelLayoutBridge.ApplyExpandedLayout(
+                panelRoot.GetComponent<RectTransform>(),
+                bodyText.rectTransform,
+                footer != null ? footer.GetComponent<RectTransform>() : null);
         }
 
         private void EnsureStoreButtonExists()

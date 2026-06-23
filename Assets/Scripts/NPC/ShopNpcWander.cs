@@ -1,3 +1,4 @@
+using FantasyMerchant.UI;
 using FantasyMerchant.World;
 using UnityEngine;
 
@@ -30,7 +31,8 @@ namespace FantasyMerchant.NPC
 
         private void Update()
         {
-            if (!hasBounds)
+            if (!hasBounds || NpcShopWanderPauseRules.IsPaused(this)
+                || NpcSocialInteractWanderPauseRules.IsPaused(this))
             {
                 return;
             }

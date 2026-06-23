@@ -67,6 +67,11 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
+            if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return;
+            }
+
             if (panelVisible && Input.GetKeyDown(KeyCode.Escape))
             {
                 TogglePanel();
@@ -77,6 +82,13 @@ namespace FantasyMerchant.UI
             {
                 if (DecorationInventoryPanel.IsAnyVisible() ||
                     (HouseDecorationSystem.Instance != null && HouseDecorationSystem.Instance.IsDecorationModeActive))
+                {
+                    return;
+                }
+
+                if (!panelVisible &&
+                    !ProgressiveUIGatekeeperPanelOpenBridge.TryOpenOrShowLocked(
+                        ProgressiveUIGatekeeperRules.RelationshipPanelKey))
                 {
                     return;
                 }
@@ -199,13 +211,13 @@ namespace FantasyMerchant.UI
             scrollRt.anchoredPosition = new Vector2(0f, -35f);
             Image scrollBg = scrollGo.AddComponent<Image>();
             scrollBg.color = new Color(0f, 0f, 0f, 0.35f);
-            scrollGo.AddComponent<RectMask2D>();
             ScrollRect scrollRect = scrollGo.AddComponent<ScrollRect>();
-            scrollRect.horizontal = false;
-            scrollRect.viewport = scrollRt;
+            RectTransform viewportRt = RelationshipPanelScrollBridge.CreateViewport(scrollGo.transform);
+            scrollRect.viewport = viewportRt;
+            RelationshipPanelScrollBridge.Configure(scrollRect);
 
             GameObject content = new GameObject("Content");
-            content.transform.SetParent(scrollGo.transform, false);
+            content.transform.SetParent(viewportRt, false);
             listContentRt = content.AddComponent<RectTransform>();
             listContentRt.anchorMin = new Vector2(0f, 1f);
             listContentRt.anchorMax = new Vector2(1f, 1f);

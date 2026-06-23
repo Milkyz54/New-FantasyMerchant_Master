@@ -5,6 +5,11 @@ namespace FantasyMerchant.UI
     {
         public static bool TryOpenProgressionHeroPanel()
         {
+            if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return false;
+            }
+
             HeroActiveSwapPanel active = HeroActiveSwapPanel.Instance;
             if (active == null)
             {
@@ -23,6 +28,11 @@ namespace FantasyMerchant.UI
 
         public static void ToggleProgressionHeroPanel()
         {
+            if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return;
+            }
+
             HeroActiveSwapPanel active = HeroActiveSwapPanel.Instance;
             if (active == null)
             {

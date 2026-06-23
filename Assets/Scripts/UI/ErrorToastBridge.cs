@@ -65,8 +65,12 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            EnsureInstance();
-            instance?.Present(message.Trim());
+            ToastQueueManager.Enqueue(
+                ToastQueuePriority.P3_Normal,
+                message.Trim(),
+                ToastQueuePlacement.TopCenter,
+                ToastQueueStyle.Neutral,
+                ErrorToastRules.DefaultDurationSeconds);
         }
 
         private static void EnsureInstance()

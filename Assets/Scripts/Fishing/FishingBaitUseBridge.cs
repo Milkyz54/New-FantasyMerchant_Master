@@ -8,11 +8,27 @@ namespace FantasyMerchant.Fishing
         public const string BasicBaitId = "NolandBaitBasic";
         public const string SilverBaitId = "NolandBaitSilver";
         public const string GoldBaitId = "NolandBaitGold";
+        private const string MissingBaitMessage =
+            "No bait in hero bag — buy at Noland's shop (I), then press F";
+
+        public static bool HeroBagHasAnyBait()
+        {
+            return FishingBaitHeroBagBridge.CountBait(GoldBaitId) > 0
+                || FishingBaitHeroBagBridge.CountBait(SilverBaitId) > 0
+                || FishingBaitHeroBagBridge.CountBait(BasicBaitId) > 0;
+        }
+
+        public static string BuildPreCastHintMessage()
+        {
+            return HeroBagHasAnyBait()
+                ? "Bait ready in hero bag — press F to cast"
+                : MissingBaitMessage;
+        }
 
         public static bool TryConsumeBaitForCast(out string baitIdUsed, out string message)
         {
             baitIdUsed = null;
-            message = "No bait in hero bag — buy at Noland's shop (I), then press F";
+            message = MissingBaitMessage;
 
             if (FishingBaitHeroBagBridge.CountBait(GoldBaitId) > 0)
             {

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "FoodCraft_BuffSystem_v1_0.md",
   "recipes": [
-    { "id": "FC-HP01", "outputItemId": "GrilledFish", "outputQty": 1, "inputs": [{ "itemId": "FishMeat", "qty": 1 }, { "itemId": "Salt", "qty": 1 }] },
+    { "id": "FC-HP01", "outputItemId": "GrilledFish", "outputQty": 1, "inputs": [{ "itemId": "CatchFishCommon", "qty": 1 }, { "itemId": "Salt", "qty": 1 }] },
     { "id": "FC-HP02", "outputItemId": "GrilledChicken", "outputQty": 1, "inputs": [{ "itemId": "ChickenMeat", "qty": 1 }, { "itemId": "Salt", "qty": 1 }] },
     { "id": "FC-HP03", "outputItemId": "GrilledPork", "outputQty": 1, "inputs": [{ "itemId": "Pork", "qty": 1 }, { "itemId": "Salt", "qty": 1 }] },
     { "id": "FC-HP04", "outputItemId": "SalmonSteak", "outputQty": 1, "inputs": [{ "itemId": "SalmonMeat", "qty": 1 }, { "itemId": "Salt", "qty": 1 }, { "itemId": "Tomato", "qty": 1 }] },

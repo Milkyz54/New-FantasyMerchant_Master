@@ -100,6 +100,16 @@
         { "milestone": 8,  "lines": ["Mawinie gives you his best fishing rod. 'This is a big deal. I need you to know that.'"] },
         { "milestone": 10, "lines": ["Mawinie sees the ring. Gives the longest, most heartfelt, loudest 'YES' in town history."] }
       ]
+    },
+    {
+      "id": "zincrae",
+      "events": [
+        { "milestone": 2,  "lines": ["Zincrae: 'You're back again... odd merchant.'", "You smile quietly."] },
+        { "milestone": 4,  "lines": ["Zincrae hands you a wildflower. 'Picked it for you... no special meaning.'"] },
+        { "milestone": 6,  "lines": ["Zincrae sits by the lake in heavy rain: 'Sometimes I don't know what I want...'"] },
+        { "milestone": 8,  "lines": ["You discover today is Zincrae's birthday — she never told anyone."] },
+        { "milestone": 10, "lines": ["Zincrae: 'I've never stayed anywhere this long... all because of you.'"] }
+      ]
     }
   ]
 }

@@ -1,11 +1,12 @@
 #if UNITY_EDITOR
-using FantasyMerchant.Economy;
+using FantasyMerchant.Inventory;
 using UnityEngine;
 
 namespace FantasyMerchant.Tools
 {
     /// <summary>
-    /// Editor-only: F8 in Play Mode adds crafting test ingredients via <see cref="InventorySystem.AddItem"/>. Not included in player builds.
+    /// Editor-only: F8 in Play Mode adds crafting test ingredients into the active hero bag (I)
+    /// via <see cref="HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero"/>. Not included in player builds.
     /// </summary>
     internal sealed class TestItemGranter : MonoBehaviour
     {
@@ -13,10 +14,10 @@ namespace FantasyMerchant.Tools
         {
             ("ChickenEgg", 5),
             ("Milk", 5),
-            ("Bread", 5),
-            ("Fish", 3),
+            ("ChickenMeat", 5),
+            ("FishMeat", 3),
             ("Salt", 3),
-            ("ChiliPepper", 5),
+            ("Chili", 5),
             ("Tomato", 5),
             ("Apple", 5),
             ("Cucumber", 3),
@@ -49,14 +50,13 @@ namespace FantasyMerchant.Tools
                 return;
             }
 
-            InventorySystem inv = InventorySystem.Instance ??
-                FindFirstObjectByType<InventorySystem>(FindObjectsInactive.Include);
-            if (inv == null)
+            if (HeroInventorySystem.Instance == null)
             {
-                Debug.LogWarning("[TestItemGranter] No InventorySystem — cannot add items.");
+                Debug.LogWarning("[TestItemGranter] No HeroInventorySystem — cannot add items to hero bag (I).");
                 return;
             }
 
+            int granted = 0;
             for (int i = 0; i < Grants.Length; i++)
             {
                 (string itemId, int qty) = Grants[i];
@@ -65,10 +65,19 @@ namespace FantasyMerchant.Tools
                     continue;
                 }
 
-                inv.AddItem(itemId.Trim(), qty);
+                if (HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero(itemId.Trim(), qty))
+                {
+                    granted++;
+                }
             }
 
-            Debug.Log($"[TestItemGranter] Added editor test ingredients ({hotKey}).");
+            if (granted <= 0)
+            {
+                Debug.LogWarning("[TestItemGranter] Grant failed — hero bag (I) full or items invalid.");
+                return;
+            }
+
+            Debug.Log($"[TestItemGranter] Added {granted} editor test ingredient stacks to hero bag (I) ({hotKey}).");
         }
     }
 }
