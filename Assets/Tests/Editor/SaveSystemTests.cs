@@ -405,7 +405,8 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual((int)AnimalFarmSlotPhase.Producing, captured.animalFarmPens[0].slots[0].phase);
 
             animalFarm.ApplySaveSnapshots(System.Array.Empty<AnimalFarmPenSnapshot>());
-            Assert.IsFalse(animalFarm.TryGetPen(penGuid, out _));
+            Assert.IsTrue(animalFarm.TryGetPen(penGuid, out AnimalPenState stillThere));
+            Assert.AreEqual("AN002", stillThere.slots[0].animalDefId);
 
             save.ApplySaveFile(captured);
             Assert.IsTrue(animalFarm.TryGetPen(penGuid, out AnimalPenState restored));

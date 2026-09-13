@@ -6,8 +6,8 @@ using UnityEngine.UI;
 namespace FantasyMerchant.House
 {
     /// <summary>
-    /// In-world Robin (Construction) NPC. Player walks nearby and presses <c>E</c> to open
-    /// <see cref="DecorationShopPanel"/>. Pattern mirrors <see cref="FantasyMerchant.NPC.WeddingShopNpc"/>.
+    /// In-world Robin NPC. Player walks nearby and presses <c>E</c> to open
+    /// <see cref="DecorationShopPanel"/> (farm decoration + house furniture categories).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ConstructionShopNpc : MonoBehaviour
@@ -33,6 +33,11 @@ namespace FantasyMerchant.House
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntime()
         {
+            if (FantasyMerchant.Map.ShopInteriorRegistry.SuppressGlobalServiceNpcSpawn)
+            {
+                return;
+            }
+
             if (UnityEngine.Object.FindFirstObjectByType<ConstructionShopNpc>() != null)
             {
                 return;
@@ -84,6 +89,7 @@ namespace FantasyMerchant.House
             {
                 if (!playerNearby)
                 {
+                    NpcShopWanderPauseBridge.OnShopClosed();
                     shopPanel.CloseShop();
                 }
 
@@ -92,6 +98,7 @@ namespace FantasyMerchant.House
 
             if (Input.GetKeyDown(interactKey) && playerNearby)
             {
+                NpcShopWanderPauseBridge.OnShopOpened(transform);
                 shopPanel.OpenShop();
             }
         }
@@ -146,9 +153,15 @@ namespace FantasyMerchant.House
                 return;
             }
 
+            if (IsShopOpen)
+            {
+                floatingPromptText.text = string.Empty;
+                return;
+            }
+
             if (playerNearby)
             {
-                floatingPromptText.text = npcName + "  (Press " + interactKey + ")";
+                floatingPromptText.text = npcName + "  (E Open Shop)";
                 floatingPromptText.color = new Color(1f, 0.95f, 0.65f, 1f);
             }
             else

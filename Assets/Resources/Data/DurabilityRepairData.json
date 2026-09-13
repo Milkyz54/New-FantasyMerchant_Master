@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "maxDurability": 100,
+  "repairRestoresTo": 100,
+  "repairCostByUpgradeLevel": [50, 80, 120, 180, 260, 380, 520, 700, 920, 1200, 1550],
+  "repairMaterial": "Gold",
+  "durabilityLossPerAction": {
+    "weapon_attack": 1,
+    "armor_hit": 1,
+    "ring_passive": 1,
+    "tool_use": 1,
+    "golden_scissors": 5
+  },
+  "ringDecayIntervalSeconds": 600,
+  "brokenThreshold": 0,
+  "warningThreshold": 20,
+  "allowedItemTypes": ["weapon", "armor", "head", "ring", "accessory", "tool"],
+  "repairTiers": [
+    { "damageMinPct": 1, "damageMaxPct": 100, "gold": 50, "ironOre": 0, "stoneOre": 0 }
+  ],
+  "repairMaterials": ["Gold"]
+}

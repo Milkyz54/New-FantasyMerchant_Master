@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Globalization;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Farm;
 using FantasyMerchant.House;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -10,25 +12,35 @@ namespace FantasyMerchant.UI
     /// <summary>
     /// Robin's Construction shop UI — browses <see cref="HouseFurnitureData.json"/> categories,
     /// lists items with price, buys with gold into <see cref="HouseDecorationSystem"/> virtual inventory.
-    /// Includes <b>Decorate House</b> when the player is inside the procedural interior.
+    /// Includes <b>Decorate House</b> when the player is inside the procedural interior,
+    /// and <b>house expansion</b> (gold tiers) via <see cref="HouseUpgradeService"/>.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DecorationShopPanel : MonoBehaviour
     {
         private const float PanelWidth = 720f;
-        private const float PanelHeight = 520f;
+        private const float PanelHeight = 700f;
 
         private Font uiFont;
         private Canvas canvas;
         private Text statusGoldText;
         private Text resultText;
         private Transform categoryStrip;
+        private ScrollRect categoryScrollRect;
         private Transform listContent;
         private ScrollRect listScroll;
         private readonly List<Button> categoryButtons = new List<Button>();
         private readonly List<GameObject> listRows = new List<GameObject>();
 
+        private Text houseExpansionTitleText;
+        private Text houseExpansionBodyText;
+        private Button houseExpansionUpgradeButton;
+
         private bool panelVisible;
+        private bool ownedInventoryViewActive;
+        private RobinTabPanelCategoryRules.Category ownedViewCategory =
+            RobinTabPanelCategoryRules.Category.FarmOutdoor;
+        private Text tabInventoryButtonLabel;
         private string activeCategoryFilter = "flooring";
 
         public bool IsPanelVisible => panelVisible;
@@ -63,31 +75,61 @@ namespace FantasyMerchant.UI
                 BuildShopUi();
             }
 
+            if (panelVisible)
+            {
+                RefreshList();
+                RefreshGoldLine();
+                return;
+            }
+
+            ownedInventoryViewActive = false;
+            if (tabInventoryButtonLabel != null)
+            {
+                tabInventoryButtonLabel.text = "Tab Inventory";
+            }
+
             panelVisible = true;
+            RobinShopTabInventoryAfterShopBridge.CloseTabPanelIfOpen();
+            DecorationShopEventSystemNavigationBridge.SuppressWhileShopOpen();
+            FantasyMerchant.Farm.RobinShopTabPanelLayerSyncBridge.SyncTabPanelLayerForRobinShop();
             if (canvas != null)
             {
                 canvas.gameObject.SetActive(true);
             }
 
-            HouseDecorationSystem sys = HouseDecorationSystem.Instance;
-            List<string> cats = sys != null ? sys.GetAllCategoryKeys() : new List<string>();
-            if (cats.Count > 0)
-            {
-                activeCategoryFilter = cats[0];
-            }
+            activeCategoryFilter = DecorationShopFarmDecorationRules.CategoryKey;
 
             RebuildCategoryButtons();
+            if (categoryScrollRect != null)
+            {
+                categoryScrollRect.horizontalNormalizedPosition = 0f;
+            }
+
             RefreshList();
             RefreshGoldLine();
+            RefreshHouseExpansionUi();
             if (resultText != null)
             {
-                resultText.text = string.Empty;
+                resultText.text = DecorationShopOwnedHintRules.ShopFooterHint;
             }
         }
 
         public void CloseShop()
         {
+            if (!panelVisible)
+            {
+                return;
+            }
+
             panelVisible = false;
+            ownedInventoryViewActive = false;
+            if (tabInventoryButtonLabel != null)
+            {
+                tabInventoryButtonLabel.text = "Tab Inventory";
+            }
+            DecorationShopEventSystemNavigationBridge.RestoreAfterShopClose();
+            FantasyMerchant.Farm.RobinShopTabPanelLayerSyncBridge.SyncTabPanelLayerForRobinShop();
+            NpcShopWanderPauseBridge.OnShopClosed();
             if (canvas != null)
             {
                 canvas.gameObject.SetActive(false);
@@ -117,7 +159,24 @@ namespace FantasyMerchant.UI
             }
 
             listRows.Clear();
-            if (listContent == null || sys == null)
+            if (listContent == null)
+            {
+                return;
+            }
+
+            if (ownedInventoryViewActive)
+            {
+                RefreshOwnedInventoryList();
+                return;
+            }
+
+            if (DecorationShopFarmDecorationRules.IsFarmDecorationCategory(activeCategoryFilter))
+            {
+                RefreshFarmDecorationList();
+                return;
+            }
+
+            if (sys == null)
             {
                 return;
             }
@@ -134,42 +193,110 @@ namespace FantasyMerchant.UI
             {
                 listScroll.verticalNormalizedPosition = 1f;
             }
+
+            SyncListContentWidth();
+        }
+
+        private void SyncListContentWidth()
+        {
+            if (listScroll == null || listContent == null)
+            {
+                return;
+            }
+
+            RectTransform contentRt = listContent as RectTransform;
+            if (contentRt == null)
+            {
+                return;
+            }
+
+            DecorationShopPanelLayoutBridge.SyncListContentToViewport(listScroll, contentRt);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(contentRt);
+        }
+
+        private void RefreshFarmDecorationList()
+        {
+            var catalog = new List<ItemDbEntry>();
+            DecorationShopFarmDecorationRules.CollectCatalog(catalog);
+            for (int i = 0; i < catalog.Count; i++)
+            {
+                ItemDbEntry entry = catalog[i];
+                if (entry == null || string.IsNullOrWhiteSpace(entry.id))
+                {
+                    continue;
+                }
+
+                GameObject row = CreateFarmDecorationItemRow(listContent, entry);
+                listRows.Add(row);
+            }
+
+            if (listScroll != null)
+            {
+                listScroll.verticalNormalizedPosition = 1f;
+            }
+
+            SyncListContentWidth();
+        }
+
+        private GameObject CreateFarmDecorationItemRow(Transform parent, ItemDbEntry entry)
+        {
+            string itemId = entry.id.Trim();
+            DecorationShopItemRowLayoutBridge.RowHost host = DecorationShopItemRowLayoutBridge.BuildRow(
+                parent, uiFont, "Row_" + itemId);
+
+            Image iconImg = host.IconGo.GetComponent<Image>();
+            DecorationShopItemRowLayoutBridge.SetIconSprite(iconImg, itemId);
+            DecorationShopItemRowLayoutBridge.BindFarmDecorationDetailTargets(host.IconGo, host.NameGo, itemId);
+
+            host.NameText.text = ItemDatabase.GetItemDisplayName(entry);
+            host.OwnedText.text = "Tab: " + DecorationShopFarmDecorationRules.CountOwnedInTab(itemId);
+            host.OwnedText.color = new Color(0.75f, 0.8f, 0.95f, 1f);
+            host.PriceText.text = entry.npcBuyPrice + "g";
+
+            host.BuyButton.onClick.AddListener(() =>
+            {
+                if (TryBuyFarmDecoration(itemId))
+                {
+                    RefreshList();
+                    RefreshGoldLine();
+                }
+            });
+
+            return host.Row;
+        }
+
+        private bool TryBuyFarmDecoration(string itemId)
+        {
+            if (!DecorationShopFarmDecorationPurchaseBridge.TryPurchase(itemId, out string msg))
+            {
+                ShowResult(msg);
+                return false;
+            }
+
+            ShowResult(msg);
+            Debug.Log("[DecorationShop] FARM_DECO BUY " + itemId);
+            return true;
         }
 
         private GameObject CreateItemRow(Transform parent, FurnitureDefinition d)
         {
-            GameObject row = new GameObject("Row_" + d.id);
-            row.transform.SetParent(parent, false);
-            RectTransform rt = row.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(0f, 44f);
-            LayoutElement le = row.AddComponent<LayoutElement>();
-            le.preferredHeight = 44f;
-            le.minHeight = 44f;
-            le.flexibleWidth = 1f;
+            DecorationShopItemRowLayoutBridge.RowHost host = DecorationShopItemRowLayoutBridge.BuildRow(
+                parent, uiFont, "Row_" + d.id);
 
-            Image bg = row.AddComponent<Image>();
-            bg.color = new Color(1f, 1f, 1f, 0.05f);
+            Image iconImg = host.IconGo.GetComponent<Image>();
+            DecorationShopItemRowLayoutBridge.SetIconSprite(iconImg, d.id);
+            DecorationShopItemRowLayoutBridge.BindHouseFurnitureDetailTargets(host.IconGo, host.NameGo, d.id);
 
-            Text nameTxt = CreateText(row.transform, d.nameEn + "  (" + d.id + ")", 14,
-                TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(12f, -22f), new Vector2(280f, 22f));
-            nameTxt.color = Color.white;
-
+            host.NameText.text = d.nameEn;
             int owned = HouseDecorationSystem.Instance != null
                 ? HouseDecorationSystem.Instance.GetVirtualCount(d.id)
                 : 0;
-            Text ownedTxt = CreateText(row.transform, "owned: " + owned, 11,
-                TextAnchor.MiddleLeft, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
-                new Vector2(300f, -18f), new Vector2(420f, 18f));
-            ownedTxt.color = new Color(0.75f, 0.8f, 0.95f, 1f);
-
-            Text priceTxt = CreateText(row.transform, d.price + "g", 13,
-                TextAnchor.MiddleRight, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-                new Vector2(-200f, -22f), new Vector2(-100f, 22f));
-            priceTxt.color = new Color(1f, 0.9f, 0.5f, 1f);
+            host.OwnedText.text = "Tab: " + owned;
+            host.OwnedText.color = new Color(0.75f, 0.8f, 0.95f, 1f);
+            host.PriceText.text = d.price + "g";
 
             string fid = d.id;
-            CreateBuyButton(row.transform, () =>
+            host.BuyButton.onClick.AddListener(() =>
             {
                 bool ok = TryBuy(fid);
                 if (ok)
@@ -179,7 +306,7 @@ namespace FantasyMerchant.UI
                 }
             });
 
-            return row;
+            return host.Row;
         }
 
         private void CreateBuyButton(Transform parent, UnityEngine.Events.UnityAction onClick)
@@ -188,8 +315,8 @@ namespace FantasyMerchant.UI
             btnGo.transform.SetParent(parent, false);
             RectTransform rt = btnGo.AddComponent<RectTransform>();
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0.5f);
-            rt.sizeDelta = new Vector2(88f, 34f);
-            rt.anchoredPosition = new Vector2(-12f, 0f);
+            rt.sizeDelta = new Vector2(88f, 36f);
+            rt.anchoredPosition = new Vector2(-14f, 0f);
             Image img = btnGo.AddComponent<Image>();
             img.color = new Color(0.2f, 0.45f, 0.28f, 1f);
             Button btn = btnGo.AddComponent<Button>();
@@ -246,23 +373,41 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            if (ownedInventoryViewActive)
+            {
+                RebuildOwnedInventoryCategoryButtons();
+                return;
+            }
+
             HouseDecorationSystem sys = HouseDecorationSystem.Instance;
-            List<string> cats = sys != null ? sys.GetAllCategoryKeys() : new List<string>();
-            float x = 6f;
+            var cats = new List<string> { DecorationShopFarmDecorationRules.CategoryKey };
+            if (sys != null)
+            {
+                cats.AddRange(sys.GetAllCategoryKeys());
+            }
             for (int i = 0; i < cats.Count; i++)
             {
                 string cat = cats[i];
                 GameObject btnGo = new GameObject("Cat_" + cat);
                 btnGo.transform.SetParent(categoryStrip, false);
                 RectTransform rt = btnGo.AddComponent<RectTransform>();
-                rt.sizeDelta = new Vector2(100f, 28f);
-                rt.anchoredPosition = new Vector2(x + 50f, 0f);
-                x += 108f;
+                LayoutElement le = btnGo.AddComponent<LayoutElement>();
+                string display = FormatCategoryDisplayName(cat);
+                le.preferredWidth = Mathf.Clamp(20f + display.Length * 7.4f, 76f, 200f);
+                le.minHeight = 32f;
+                le.preferredHeight = 32f;
                 Image img = btnGo.AddComponent<Image>();
                 bool active = string.Equals(cat, activeCategoryFilter, System.StringComparison.OrdinalIgnoreCase);
-                img.color = active ? new Color(0.25f, 0.4f, 0.65f, 1f) : new Color(0.15f, 0.15f, 0.2f, 1f);
+                img.color = active
+                    ? new Color(0.28f, 0.46f, 0.72f, 1f)
+                    : new Color(0.16f, 0.19f, 0.26f, 1f);
                 Button btn = btnGo.AddComponent<Button>();
                 btn.targetGraphic = img;
+                ColorBlock cb = btn.colors;
+                cb.highlightedColor = new Color(0.32f, 0.38f, 0.5f, 1f);
+                cb.pressedColor = new Color(0.22f, 0.28f, 0.38f, 1f);
+                cb.disabledColor = new Color(0.2f, 0.2f, 0.22f, 0.55f);
+                btn.colors = cb;
                 string captured = cat;
                 btn.onClick.AddListener(() =>
                 {
@@ -276,23 +421,145 @@ namespace FantasyMerchant.UI
                 RectTransform lrt = lg.AddComponent<RectTransform>();
                 lrt.anchorMin = Vector2.zero;
                 lrt.anchorMax = Vector2.one;
-                lrt.offsetMin = Vector2.zero;
-                lrt.offsetMax = Vector2.zero;
+                lrt.offsetMin = new Vector2(8f, 2f);
+                lrt.offsetMax = new Vector2(-8f, -2f);
                 Text t = lg.AddComponent<Text>();
                 t.font = uiFont;
-                t.fontSize = 11;
+                t.fontSize = 12;
                 t.alignment = TextAnchor.MiddleCenter;
                 t.color = Color.white;
-                t.text = cat;
+                t.horizontalOverflow = HorizontalWrapMode.Overflow;
+                t.text = display;
 
                 categoryButtons.Add(btn);
             }
 
-            RectTransform stripRt = categoryStrip.GetComponent<RectTransform>();
-            if (stripRt != null)
+            RectTransform contentRt = categoryStrip.GetComponent<RectTransform>();
+            if (contentRt != null)
             {
-                stripRt.sizeDelta = new Vector2(Mathf.Max(PanelWidth - 40f, x + 20f), 36f);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(contentRt);
             }
+        }
+
+        private void RebuildOwnedInventoryCategoryButtons()
+        {
+            RobinTabPanelCategoryRules.Category[] categories =
+            {
+                RobinTabPanelCategoryRules.Category.FarmOutdoor,
+                RobinTabPanelCategoryRules.Category.HouseInterior
+            };
+
+            for (int i = 0; i < categories.Length; i++)
+            {
+                RobinTabPanelCategoryRules.Category cat = categories[i];
+                string key = cat.ToString();
+                GameObject btnGo = new GameObject("Cat_" + key);
+                btnGo.transform.SetParent(categoryStrip, false);
+                RectTransform rt = btnGo.AddComponent<RectTransform>();
+                LayoutElement le = btnGo.AddComponent<LayoutElement>();
+                string display = RobinTabPanelCategoryRules.GetDisplayName(cat);
+                le.preferredWidth = Mathf.Clamp(20f + display.Length * 7.4f, 76f, 160f);
+                le.minHeight = 32f;
+                le.preferredHeight = 32f;
+                Image img = btnGo.AddComponent<Image>();
+                bool active = cat == ownedViewCategory;
+                img.color = active
+                    ? new Color(0.28f, 0.46f, 0.72f, 1f)
+                    : new Color(0.16f, 0.19f, 0.26f, 1f);
+                Button btn = btnGo.AddComponent<Button>();
+                btn.targetGraphic = img;
+                RobinTabPanelCategoryRules.Category captured = cat;
+                btn.onClick.AddListener(() =>
+                {
+                    ownedViewCategory = captured;
+                    RebuildCategoryButtons();
+                    RefreshList();
+                });
+
+                GameObject lg = new GameObject("Label");
+                lg.transform.SetParent(btnGo.transform, false);
+                RectTransform lrt = lg.AddComponent<RectTransform>();
+                lrt.anchorMin = Vector2.zero;
+                lrt.anchorMax = Vector2.one;
+                lrt.offsetMin = new Vector2(8f, 2f);
+                lrt.offsetMax = new Vector2(-8f, -2f);
+                Text t = lg.AddComponent<Text>();
+                t.font = uiFont;
+                t.fontSize = 12;
+                t.alignment = TextAnchor.MiddleCenter;
+                t.color = Color.white;
+                t.text = display;
+                categoryButtons.Add(btn);
+            }
+
+            RectTransform contentRt = categoryStrip.GetComponent<RectTransform>();
+            if (contentRt != null)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(contentRt);
+            }
+        }
+
+        private void RefreshOwnedInventoryList()
+        {
+            ClearListRows();
+            int shown = DecorationShopOwnedInventoryViewBridge.PopulateOwnedRows(
+                listContent,
+                uiFont,
+                ownedViewCategory,
+                listRows);
+            if (listScroll != null)
+            {
+                listScroll.verticalNormalizedPosition = 1f;
+            }
+
+            SyncListContentWidth();
+            string categoryName = RobinTabPanelCategoryRules.GetDisplayName(ownedViewCategory);
+            ShowResult(shown > 0
+                ? "Owned " + categoryName + " items: " + shown
+                : "No owned " + categoryName + " items yet — use Buy tabs.");
+        }
+
+        private void ClearListRows()
+        {
+            for (int i = 0; i < listRows.Count; i++)
+            {
+                if (listRows[i] != null)
+                {
+                    Destroy(listRows[i]);
+                }
+            }
+
+            listRows.Clear();
+        }
+
+        /// <summary>
+        /// Turns data keys like <c>ceiling_lamp</c> into readable chip labels.
+        /// </summary>
+        private static string FormatCategoryDisplayName(string categoryKey)
+        {
+            if (string.IsNullOrWhiteSpace(categoryKey))
+            {
+                return string.Empty;
+            }
+
+            if (DecorationShopFarmDecorationRules.IsFarmDecorationCategory(categoryKey))
+            {
+                return DecorationShopFarmDecorationRules.CategoryDisplayName;
+            }
+
+            string[] parts = categoryKey.Split('_');
+            for (int p = 0; p < parts.Length; p++)
+            {
+                string s = parts[p];
+                if (s.Length == 0)
+                {
+                    continue;
+                }
+
+                parts[p] = char.ToUpperInvariant(s[0]) + (s.Length > 1 ? s.Substring(1).ToLowerInvariant() : string.Empty);
+            }
+
+            return string.Join(" ", parts);
         }
 
         private void RefreshGoldLine()
@@ -304,7 +571,8 @@ namespace FantasyMerchant.UI
 
             LedgerSystem led = LedgerSystem.Instance;
             int g = led != null ? led.Gold : 0;
-            statusGoldText.text = "Your gold: " + g + "g";
+            statusGoldText.text = "Your gold: " + FormatGold(g) + " gold";
+            RefreshHouseExpansionUi();
         }
 
         public bool TryBuy(string furnitureId)
@@ -336,7 +604,9 @@ namespace FantasyMerchant.UI
             }
 
             sys.AddToVirtualInventory(def.id, 1);
-            ShowResult("Bought " + def.nameEn + " x1 (-" + def.price + "g).");
+            ShowResult("Bought " + def.nameEn + " x1 (-" + def.price + "g). Tab inventory.");
+            FantasyMerchant.Farm.HouseDecorationPurchaseSuccessToastBridge.ShowPurchased(def.id, def.nameEn);
+            FantasyMerchant.Farm.RobinTabPanelRefreshBridge.RefreshIfOpen();
             Debug.Log("[DecorationShop] BUY " + def.id + " for " + def.price + "g.");
             return true;
         }
@@ -391,27 +661,72 @@ namespace FantasyMerchant.UI
             CreateCloseButton(panelGo.transform);
             CreateDecorateHouseButton(panelGo.transform);
             CreateOwnedFurnitureButton(panelGo.transform);
+            CreateHouseExpansionSection(panelGo.transform);
 
-            GameObject stripGo = new GameObject("CategoryStrip");
-            stripGo.transform.SetParent(panelGo.transform, false);
-            RectTransform stripRt = stripGo.AddComponent<RectTransform>();
-            stripRt.anchorMin = new Vector2(0.5f, 1f);
-            stripRt.anchorMax = new Vector2(0.5f, 1f);
-            stripRt.pivot = new Vector2(0.5f, 1f);
-            stripRt.sizeDelta = new Vector2(PanelWidth - 32f, 36f);
-            stripRt.anchoredPosition = new Vector2(0f, -100f);
-            categoryStrip = stripGo.transform;
+            GameObject trayGo = new GameObject("CategoryTray");
+            trayGo.transform.SetParent(panelGo.transform, false);
+            RectTransform trayRt = trayGo.AddComponent<RectTransform>();
+            DecorationShopPanelLayoutBridge.ApplyCategoryTrayLayout(trayRt);
+            Image trayBg = trayGo.AddComponent<Image>();
+            trayBg.color = new Color(0.04f, 0.06f, 0.09f, 0.94f);
+
+            GameObject catScrollGo = new GameObject("CategoryScroll");
+            catScrollGo.transform.SetParent(trayGo.transform, false);
+            RectTransform catScrollRt = catScrollGo.AddComponent<RectTransform>();
+            catScrollRt.anchorMin = Vector2.zero;
+            catScrollRt.anchorMax = Vector2.one;
+            catScrollRt.offsetMin = new Vector2(8f, 14f);
+            catScrollRt.offsetMax = new Vector2(-8f, -6f);
+            Image catScrollImg = catScrollGo.AddComponent<Image>();
+            catScrollImg.color = new Color(0f, 0f, 0f, 0.12f);
+            catScrollImg.raycastTarget = true;
+            categoryScrollRect = catScrollGo.AddComponent<ScrollRect>();
+            categoryScrollRect.horizontal = true;
+            categoryScrollRect.vertical = false;
+            categoryScrollRect.movementType = ScrollRect.MovementType.Clamped;
+            categoryScrollRect.horizontalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport;
+            categoryScrollRect.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+
+            GameObject catViewport = new GameObject("Viewport");
+            catViewport.transform.SetParent(catScrollGo.transform, false);
+            RectTransform catVpRt = catViewport.AddComponent<RectTransform>();
+            catVpRt.anchorMin = Vector2.zero;
+            catVpRt.anchorMax = Vector2.one;
+            catVpRt.offsetMin = Vector2.zero;
+            catVpRt.offsetMax = Vector2.zero;
+            Image catVpImg = catViewport.AddComponent<Image>();
+            catVpImg.color = new Color(0f, 0f, 0f, 0.02f);
+            catVpImg.raycastTarget = false;
+            catViewport.AddComponent<Mask>().showMaskGraphic = false;
+            categoryScrollRect.viewport = catVpRt;
+
+            GameObject catContent = new GameObject("CategoryContent");
+            catContent.transform.SetParent(catViewport.transform, false);
+            RectTransform catContentRt = catContent.AddComponent<RectTransform>();
+            catContentRt.anchorMin = new Vector2(0f, 0.5f);
+            catContentRt.anchorMax = new Vector2(0f, 0.5f);
+            catContentRt.pivot = new Vector2(0f, 0.5f);
+            catContentRt.anchoredPosition = Vector2.zero;
+            catContentRt.sizeDelta = new Vector2(0f, 34f);
+            HorizontalLayoutGroup catHlg = catContent.AddComponent<HorizontalLayoutGroup>();
+            catHlg.spacing = 8f;
+            catHlg.padding = new RectOffset(2, 16, 0, 0);
+            catHlg.childAlignment = TextAnchor.MiddleLeft;
+            catHlg.childControlWidth = true;
+            catHlg.childControlHeight = true;
+            catHlg.childForceExpandWidth = false;
+            catHlg.childForceExpandHeight = false;
+            ContentSizeFitter catCsf = catContent.AddComponent<ContentSizeFitter>();
+            catCsf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            catCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            categoryScrollRect.content = catContentRt;
+            categoryStrip = catContent.transform;
+            DecorationShopPanelScrollBridge.ConfigureCategoryStrip(categoryScrollRect, trayGo.transform);
 
             GameObject scrollGo = new GameObject("ItemScroll");
             scrollGo.transform.SetParent(panelGo.transform, false);
             RectTransform scrollRt = scrollGo.AddComponent<RectTransform>();
-            scrollRt.anchorMin = new Vector2(0.5f, 0f);
-            scrollRt.anchorMax = new Vector2(0.5f, 1f);
-            scrollRt.pivot = new Vector2(0.5f, 0.5f);
-            scrollRt.sizeDelta = new Vector2(PanelWidth - 32f, PanelHeight - 160f);
-            scrollRt.anchoredPosition = new Vector2(0f, -24f);
-            scrollRt.offsetMin = new Vector2(-PanelWidth / 2f + 16f, 48f);
-            scrollRt.offsetMax = new Vector2(PanelWidth / 2f - 16f, -118f);
+            DecorationShopPanelLayoutBridge.ApplyItemListLayout(scrollRt);
             Image scrollBg = scrollGo.AddComponent<Image>();
             scrollBg.color = new Color(0f, 0f, 0f, 0.2f);
             listScroll = scrollGo.AddComponent<ScrollRect>();
@@ -439,10 +754,11 @@ namespace FantasyMerchant.UI
             contentRt.sizeDelta = new Vector2(0f, 400f);
             listScroll.content = contentRt;
             listContent = content.transform;
+            DecorationShopPanelScrollBridge.ConfigureItemList(listScroll);
             VerticalLayoutGroup vlg = content.AddComponent<VerticalLayoutGroup>();
-            vlg.childAlignment = TextAnchor.UpperCenter;
-            vlg.spacing = 4f;
-            vlg.padding = new RectOffset(4, 4, 8, 8);
+            vlg.childAlignment = TextAnchor.UpperLeft;
+            vlg.spacing = 8f;
+            vlg.padding = new RectOffset(4, 4, 8, 10);
             vlg.childControlHeight = true;
             vlg.childControlWidth = true;
             vlg.childForceExpandHeight = false;
@@ -455,6 +771,8 @@ namespace FantasyMerchant.UI
             resultText = CreateLabel(panelGo.transform, string.Empty,
                 new Vector2(0f, -PanelHeight / 2f + 28f), 13, FontStyle.Italic,
                 new Color(0.85f, 0.95f, 0.8f, 1f));
+
+            DecorationShopPanelLeftNavLayerBridge.BringNavigationAboveScroll(panelGo.transform);
         }
 
         private Text CreateLabel(Transform parent, string text, Vector2 anchoredPos, int size, FontStyle style, Color color)
@@ -542,10 +860,10 @@ namespace FantasyMerchant.UI
             rt.sizeDelta = new Vector2(200f, 34f);
             rt.anchoredPosition = new Vector2(12f, -88f);
             Image img = btnGo.AddComponent<Image>();
-            img.color = new Color(0.18f, 0.22f, 0.26f, 1f);
+            img.color = new Color(0.22f, 0.38f, 0.62f, 1f);
             Button btn = btnGo.AddComponent<Button>();
             btn.targetGraphic = img;
-            btn.onClick.AddListener(OnOwnedFurnitureClicked);
+            btn.onClick.AddListener(OnTabInventoryClicked);
 
             GameObject lg = new GameObject("Label");
             lg.transform.SetParent(btnGo.transform, false);
@@ -559,40 +877,206 @@ namespace FantasyMerchant.UI
             t.fontSize = 13;
             t.alignment = TextAnchor.MiddleCenter;
             t.color = Color.white;
-            t.text = "Owned Furniture";
+            t.text = "Tab Inventory";
+            tabInventoryButtonLabel = t;
+        }
+
+        private void CreateHouseExpansionSection(Transform parent)
+        {
+            houseExpansionTitleText = CreateLabel(parent, "Hero home — size",
+                new Vector2(0f, PanelHeight / 2f - 100f), 15, FontStyle.Bold,
+                new Color(0.96f, 0.94f, 1f, 1f));
+            RectTransform titleRt = houseExpansionTitleText.GetComponent<RectTransform>();
+            if (titleRt != null)
+            {
+                titleRt.sizeDelta = new Vector2(PanelWidth - 40f, 30f);
+            }
+
+            houseExpansionTitleText.alignment = TextAnchor.MiddleCenter;
+            houseExpansionBodyText = CreateLabel(parent, "Loading…",
+                new Vector2(0f, PanelHeight / 2f - 140f), 13, FontStyle.Normal,
+                new Color(0.86f, 0.91f, 0.97f, 1f));
+            RectTransform bodyRt = houseExpansionBodyText.GetComponent<RectTransform>();
+            if (bodyRt != null)
+            {
+                bodyRt.sizeDelta = new Vector2(PanelWidth - 48f, 72f);
+            }
+
+            houseExpansionBodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            houseExpansionBodyText.verticalOverflow = VerticalWrapMode.Overflow;
+            houseExpansionBodyText.alignment = TextAnchor.UpperCenter;
+
+            GameObject btnGo = new GameObject("ExpandHouse");
+            btnGo.transform.SetParent(parent, false);
+            RectTransform rt = btnGo.AddComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+            rt.sizeDelta = new Vector2(PanelWidth - 40f, 42f);
+            rt.anchoredPosition = new Vector2(20f, -218f);
+            Image img = btnGo.AddComponent<Image>();
+            img.color = new Color(0.32f, 0.24f, 0.52f, 1f);
+            houseExpansionUpgradeButton = btnGo.AddComponent<Button>();
+            houseExpansionUpgradeButton.targetGraphic = img;
+            houseExpansionUpgradeButton.onClick.AddListener(OnHouseExpansionUpgradeClicked);
+
+            GameObject lg = new GameObject("Label");
+            lg.transform.SetParent(btnGo.transform, false);
+            RectTransform lrt = lg.AddComponent<RectTransform>();
+            lrt.anchorMin = Vector2.zero;
+            lrt.anchorMax = Vector2.one;
+            lrt.offsetMin = Vector2.zero;
+            lrt.offsetMax = Vector2.zero;
+            Text t = lg.AddComponent<Text>();
+            t.font = uiFont;
+            t.fontSize = 14;
+            t.alignment = TextAnchor.MiddleCenter;
+            t.color = Color.white;
+            t.text = "Upgrade house floor space";
+        }
+
+        private static string FormatGold(int amount)
+        {
+            return amount.ToString("N0", CultureInfo.InvariantCulture);
+        }
+
+        private void RefreshHouseExpansionUi()
+        {
+            if (houseExpansionTitleText == null || houseExpansionBodyText == null ||
+                houseExpansionUpgradeButton == null)
+            {
+                return;
+            }
+
+            HouseTierSystem tierSys = HouseTierSystem.Instance;
+            int tier = tierSys != null ? tierSys.CurrentTier : 1;
+            tier = Mathf.Clamp(tier, HouseTierSystem.MinTier, HouseTierSystem.MaxTier);
+
+            if (tier >= HouseTierSystem.MaxTier)
+            {
+                houseExpansionTitleText.text = "Hero home — fully expanded";
+                houseExpansionBodyText.text =
+                    "You are on tier 3 of 3.\n" +
+                    "The interior is as large as it can get. No more gold upgrades.";
+                houseExpansionBodyText.color = new Color(0.82f, 0.9f, 0.85f, 1f);
+                houseExpansionUpgradeButton.interactable = false;
+                Text btnLabel = houseExpansionUpgradeButton.GetComponentInChildren<Text>();
+                if (btnLabel != null)
+                {
+                    btnLabel.text = "No further upgrades";
+                }
+
+                return;
+            }
+
+            int cost = HouseUpgradeCostTable.GetGoldCostToAdvanceFrom(tier);
+            if (cost < 0)
+            {
+                houseExpansionTitleText.text = "Hero home — upgrade unavailable";
+                houseExpansionBodyText.text = "Upgrade costs are not configured for this tier.";
+                houseExpansionBodyText.color = new Color(1f, 0.72f, 0.72f, 1f);
+                houseExpansionUpgradeButton.interactable = false;
+                return;
+            }
+
+            LedgerSystem ledger = LedgerSystem.Instance;
+            int gold = ledger != null ? ledger.Gold : 0;
+            bool canAfford = gold >= cost;
+            string costStr = FormatGold(cost);
+            string goldStr = FormatGold(gold);
+
+            houseExpansionTitleText.text = "Hero home — tier " + tier + " of 3";
+            houseExpansionBodyText.text =
+                "Next upgrade adds more floor space inside your house.\n" +
+                "Price: " + costStr + " gold\n" +
+                "Your gold: " + goldStr + " gold" +
+                (canAfford ? string.Empty : "\n(need " + costStr + " gold to continue)");
+            houseExpansionBodyText.color = canAfford
+                ? new Color(0.86f, 0.91f, 0.97f, 1f)
+                : new Color(1f, 0.82f, 0.72f, 1f);
+
+            houseExpansionUpgradeButton.interactable = canAfford;
+            Text bl = houseExpansionUpgradeButton.GetComponentInChildren<Text>();
+            if (bl != null)
+            {
+                bl.text = canAfford
+                    ? ("Pay " + costStr + " gold — go to tier " + (tier + 1))
+                    : ("Need " + costStr + " gold (you have " + goldStr + ")");
+            }
+        }
+
+        private void OnHouseExpansionUpgradeClicked()
+        {
+            if (HouseUpgradeService.TryPurchaseNextTier(out string msg))
+            {
+                ShowResult(msg);
+            }
+            else
+            {
+                ShowResult(msg);
+            }
+
+            RefreshGoldLine();
+            RebuildCategoryButtons();
+            RefreshList();
         }
 
         private void OnDecorateHouseClicked()
         {
             HouseInteriorManager him = HouseInteriorManager.Instance;
             HouseDecorationSystem deco = HouseDecorationSystem.Instance;
-            if (him == null || deco == null)
+            if (deco == null)
             {
                 ShowResult("Decoration systems unavailable.");
                 return;
             }
 
-            if (!him.IsInsideHouse)
+            if (DecorationShopDecorateHouseClickRules.CanEnterInHouseDecorationMode(him))
             {
-                ShowResult("Enter your house first, then use Decorate House.");
+                CloseShop();
+                deco.EnterDecorationMode();
+                RobinTabPanelOpenBridge.OpenCategory(
+                    RobinTabPanelCategoryRules.Category.HouseInterior);
                 return;
             }
 
-            CloseShop();
-            deco.EnterDecorationMode();
-            DecorationInventoryPanel.ShowPanelStatic();
+            ownedInventoryViewActive = true;
+            ownedViewCategory = RobinTabPanelCategoryRules.Category.HouseInterior;
+            if (tabInventoryButtonLabel != null)
+            {
+                tabInventoryButtonLabel.text = "Back to Shop";
+            }
+
+            RebuildCategoryButtons();
+            RefreshList();
+            ShowResult(DecorationShopDecorateHouseClickRules.OwnedHousePreviewHint);
+        }
+
+        private void OnTabInventoryClicked()
+        {
+            ownedInventoryViewActive = !ownedInventoryViewActive;
+            if (ownedInventoryViewActive)
+            {
+                ownedViewCategory = RobinTabPanelCategoryRules.ResolveDefaultCategory();
+            }
+
+            if (tabInventoryButtonLabel != null)
+            {
+                tabInventoryButtonLabel.text = ownedInventoryViewActive ? "Back to Shop" : "Tab Inventory";
+            }
+
+            RebuildCategoryButtons();
+            RefreshList();
         }
 
         private void OnOwnedFurnitureClicked()
         {
-            // Allow checking virtual inventory even outside the house.
             if (HouseDecorationSystem.Instance == null)
             {
                 ShowResult("Decoration systems unavailable.");
                 return;
             }
 
-            DecorationInventoryPanel.ShowPanelStatic();
+            FantasyMerchant.Farm.RobinTabPanelOpenBridge.OpenCategory(
+                FantasyMerchant.Farm.RobinTabPanelCategoryRules.Category.HouseInterior);
         }
 
         private static void EnsureEventSystem()

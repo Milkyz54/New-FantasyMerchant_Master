@@ -15,7 +15,6 @@ namespace FantasyMerchant.Combat.Dungeon
         [SerializeField] private string playerTag = "Player";
         [SerializeField, Min(0.1f)] private float promptIntervalSeconds = 0.75f;
 
-        private InventorySystem inventory;
         private bool playerNearby;
         private float nextPromptTime;
 
@@ -23,7 +22,6 @@ namespace FantasyMerchant.Combat.Dungeon
         {
             itemId = string.IsNullOrWhiteSpace(newItemId) ? itemId : newItemId;
             amount = Mathf.Max(1, newAmount);
-            inventory = targetInventory;
         }
 
         private void Awake()
@@ -47,7 +45,17 @@ namespace FantasyMerchant.Combat.Dungeon
             InteractionManager.Instance?.RegisterCandidate(this, transform, CanInteract, Collect, priority: 90);
             if (Time.time >= nextPromptTime)
             {
-                UIManager.Instance?.ShowPrompt($"Press E to collect {ItemDatabase.GetItemDisplayName(itemId)} x{amount}");
+                if (DungeonItemPickupHeroBagBridge.CanCollectToActiveHeroBag(itemId, amount))
+                {
+                    UIManager.Instance?.ShowPrompt(
+                        $"Press E to collect {ItemDatabase.GetItemDisplayName(itemId)} x{amount}");
+                }
+                else
+                {
+                    UIManager.Instance?.ShowPrompt(
+                        $"Bag full — cannot collect {ItemDatabase.GetItemDisplayName(itemId)} x{amount}");
+                }
+
                 nextPromptTime = Time.time + promptIntervalSeconds;
             }
         }
@@ -77,37 +85,14 @@ namespace FantasyMerchant.Combat.Dungeon
 
         private void Collect()
         {
-            InventorySystem targetInventory = inventory != null ? inventory : InventorySystem.Instance;
-            if (targetInventory == null)
-            {
-                InventorySystem[] inventories = UnityEngine.Object.FindObjectsByType<InventorySystem>(FindObjectsSortMode.None);
-                if (inventories != null && inventories.Length > 0)
-                {
-                    targetInventory = inventories[0];
-                }
-            }
-
-            if (targetInventory == null)
-            {
-                GameObject runtimeInventoryHost = GameObject.Find(nameof(InventorySystem)) ?? new GameObject(nameof(InventorySystem));
-                targetInventory = runtimeInventoryHost.GetComponent<InventorySystem>();
-                if (targetInventory == null)
-                {
-                    targetInventory = runtimeInventoryHost.AddComponent<InventorySystem>();
-                    targetInventory.Initialize();
-                }
-            }
-
-            if (targetInventory == null)
+            if (!DungeonItemPickupHeroBagBridge.TryCollectToActiveHeroBag(itemId, amount))
             {
                 return;
             }
 
-            targetInventory.AddItem(itemId, amount);
             int collectedAmount = Mathf.Max(1, amount);
             TotalCollectedCount += collectedAmount;
             DailyCollectedCount += collectedAmount;
-            UIManager.Instance?.ShowPrompt($"Collected: {ItemDatabase.GetItemDisplayName(itemId)} x{amount}");
             InteractionManager.Instance?.UnregisterCandidate(this);
             Destroy(gameObject);
         }

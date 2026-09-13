@@ -12,6 +12,8 @@ namespace FantasyMerchant.UI
     {
         public static TrashPanel Instance { get; private set; }
 
+        public bool IsPanelOpen => gameObject.activeInHierarchy;
+
         private const int OverlayCanvasSortingOrder = short.MaxValue - 16;
 
         private Canvas rootCanvas;
@@ -86,13 +88,23 @@ namespace FantasyMerchant.UI
 
         public static bool TryDiscardFromInventory(string itemId, int quantity)
         {
+            if (string.IsNullOrWhiteSpace(itemId) || quantity <= 0)
+            {
+                return false;
+            }
+
+            if (TrashPanelHeroBagBridge.UsesHeroBag())
+            {
+                return TrashPanelHeroBagBridge.TryDiscard(itemId, quantity);
+            }
+
             InventorySystem inv = InventorySystem.Instance;
             if (inv == null)
             {
                 inv = FindFirstObjectByType<InventorySystem>(FindObjectsInactive.Include);
             }
 
-            if (inv == null || string.IsNullOrWhiteSpace(itemId) || quantity <= 0)
+            if (inv == null)
             {
                 return false;
             }
@@ -202,6 +214,29 @@ namespace FantasyMerchant.UI
             selectedOwnedQuantity = 0;
             selectedQuantity = 0;
             UpdateSelectionUi();
+
+            if (TrashPanelHeroBagBridge.UsesHeroBag())
+            {
+                TrashPanelHeroBagBridge.TrashBagRow[] rows = TrashPanelHeroBagBridge.CaptureAggregatedRows();
+                if (rows == null || rows.Length == 0)
+                {
+                    CreateText(listContent, "Empty", "No items in hero bag (I).", 20, Vector2.zero, new Vector2(700f, 32f), TextAlignmentOptions.MidlineLeft);
+                    return;
+                }
+
+                for (int i = 0; i < rows.Length; i++)
+                {
+                    TrashPanelHeroBagBridge.TrashBagRow row = rows[i];
+                    if (string.IsNullOrWhiteSpace(row.ItemId) || row.Quantity <= 0)
+                    {
+                        continue;
+                    }
+
+                    CreateItemRow(row.ItemId, row.Quantity);
+                }
+
+                return;
+            }
 
             InventorySystem inv = InventorySystem.Instance;
             if (inv == null)

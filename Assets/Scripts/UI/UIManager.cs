@@ -62,6 +62,12 @@ namespace FantasyMerchant.UI
         public bool TrySellInventoryItem(string itemId, int amount, int unitPrice)
         {
             bool ok = marketSystem != null && marketSystem.SellItem(itemId, amount, unitPrice);
+            if (ok)
+            {
+                FantasyMerchant.Economy.MerchantExpSaleBridge.OnSaleGoldEarned(
+                    Mathf.Max(0, unitPrice) * Mathf.Max(1, amount));
+            }
+
             string label = ItemDatabase.GetItemDisplayName(itemId);
             ShowGlobalStatus(ok
                 ? $"Sold {label} x{amount} for {unitPrice} each"
@@ -102,6 +108,31 @@ namespace FantasyMerchant.UI
             }
 
             UpdateGlobalStatusText();
+        }
+
+        public void ShowErrorModal(ErrorModalData data)
+        {
+            ErrorModalController.Show(data);
+        }
+
+        public void ShowErrorToast(string message)
+        {
+            ErrorToastBridge.Show(message);
+        }
+
+        public void ShowInsufficientGoldToast(int requiredGold, int currentGold)
+        {
+            ErrorToastBridge.ShowInsufficientGold(requiredGold, currentGold);
+        }
+
+        public void ShowBagFullToast()
+        {
+            ErrorToastBridge.ShowBagFull();
+        }
+
+        public void ShowStaminaDepletedToast()
+        {
+            ErrorToastBridge.ShowStaminaDepleted();
         }
 
         public void ShowCelebration(string title, string details)
@@ -145,6 +176,13 @@ namespace FantasyMerchant.UI
             {
                 panel.SetActive(!panel.activeSelf);
             }
+        }
+
+        /// <summary>PF-6 / §P2-B — day/progress → <see cref="ProgressiveUIGatekeeper"/>; phase stays on <see cref="GamePhaseManager"/>.</summary>
+        public void RegisterGate(string panelKey, UiGateCondition condition)
+        {
+            ProgressiveUIGatekeeperRegisterBridge.EnsureDefaultsRegistered();
+            ProgressiveUIGatekeeper.Register(panelKey, condition);
         }
 
         private void RebuildPanelMap()

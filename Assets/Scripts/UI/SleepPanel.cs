@@ -1,5 +1,6 @@
 using System.Collections;
 using FantasyMerchant.Core;
+using FantasyMerchant.Environment;
 using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Economy;
@@ -167,6 +168,8 @@ namespace FantasyMerchant.UI
             }
 
             ResolveSystemsIfNeeded();
+            SleepSaveOrdering.Reset();
+            SleepSaveOrderingGuard.ResetSleepCycle();
             EnsureDailySummaryPanel();
             if (dailySummaryPanelController == null)
             {
@@ -184,11 +187,17 @@ namespace FantasyMerchant.UI
             SetStatusText("Saving...");
             yield return FadeOverlay(0f, 1f, fadeDurationSeconds);
             yield return new WaitForSecondsRealtime(fadeHoldSeconds);
+            FantasyMerchant.Utilities.UtilityPlacedBuildingSleepCaptureBridge.CaptureBeforeSleepProcessing();
 
             if (!dayAdvancedForPendingSleep)
             {
                 dailyCycleSystem?.AdvanceDay();
+                SleepSaveOrderingGuard.NotifyDayAdvanced();
             }
+
+            GameClockSleepBridge.ApplyWakeClockReset();
+
+            SleepSaveOrdering.Mark(SleepSaveOrdering.PanelMilestoneAfterAdvanceDay);
 
             dayAdvancedForPendingSleep = false;
             pendingAnimalSummaryLines = System.Array.Empty<string>();
@@ -196,11 +205,15 @@ namespace FantasyMerchant.UI
             playerStats?.RestoreHpPercent(hpRestorePercent);
             playerStats?.RestoreStaminaPercent(staminaRestorePercent);
             fatigueSystem?.RestorePercent(staminaRestorePercent);
-            saveSystem?.SaveGame();
+            SleepMainSaveInvoker.TrySaveAfterSleep(saveSystem);
+            SleepSaveOrdering.Mark(SleepSaveOrdering.PanelMilestoneAfterMainSaveGame);
             DungeonItemPickup.ResetDailyCollectedCount();
 
             yield return FadeOverlay(1f, 0f, fadeDurationSeconds);
+            FantasyMerchant.Utilities.UtilityPlacedBuildingSleepRestoreBridge.TryReapplyActiveCityIndoorAfterSleep();
+            GameClockSleepBridge.ApplyWakeClockReset();
             gameObject.SetActive(false);
+            SleepSaveOrdering.Mark(SleepSaveOrdering.PanelMilestoneAfterPanelClosed);
             isSleeping = false;
             CaptureDayStartSnapshot(force: true);
 
@@ -403,6 +416,8 @@ namespace FantasyMerchant.UI
 
         private void ShowDailySummaryBeforeSleep()
         {
+            int wildMushroomForSummary = WildMushroomDailySummaryTracker.CaptureForDailySummary();
+            int winterForestForSummary = WinterForestDailySummaryTracker.CaptureForDailySummary();
             EnsureApeWarningPanel();
             CaptureDayStartSnapshot(force: false);
             SetPanelVisibleState(false);
@@ -412,16 +427,24 @@ namespace FantasyMerchant.UI
 
             AnimalFarmSystem animalFarm = AnimalFarmSystem.Instance ??
                 UnityEngine.Object.FindFirstObjectByType<AnimalFarmSystem>();
-            pendingAnimalSummaryLines = animalFarm != null
-                ? animalFarm.GetAndClearDailyAnimalSummaryLines()
-                : System.Array.Empty<string>();
 
-            // Advance day after livestock snapshot so the summary reflects the day ending, not the next morning tick.
+            int concludingDayIndex = cycle != null ? cycle.TotalDaysElapsed : 0;
+            if (dayAdvancedForPendingSleep && concludingDayIndex > 0)
+            {
+                concludingDayIndex--;
+            }
+
+            int familyTourismBonus = FantasyMerchant.City.Am009FamilyVisitorDailyBridge.TryApplyForConcludingDay(
+                concludingDayIndex);
+
             if (!dayAdvancedForPendingSleep)
             {
                 cycle?.AdvanceDay();
+                SleepSaveOrderingGuard.NotifyDayAdvanced();
                 dayAdvancedForPendingSleep = true;
             }
+
+            pendingAnimalSummaryLines = AnimalFarmDailySummaryCollectBridge.Collect(animalFarm);
 
             int currentDay = cycle != null ? cycle.TotalDaysElapsed : 1;
             int currentBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : dayStartBalance;
@@ -433,14 +456,21 @@ namespace FantasyMerchant.UI
             int spent = Mathf.Max(0, -balanceDelta);
             int net = balanceDelta;
             int inventoryDeltaItems = Mathf.Max(0, currentItems - dayStartItemCount);
+            int heroBagDeltaItems = DailySummaryHeroBagSnapshotBridge.GetDeltaSinceCapture();
+            int ledgerItemsCollected = ledgerSystem != null ? ledgerSystem.GetTodaySummary().ItemsCollected : 0;
             int dungeonPickupDelta = Mathf.Max(0, DungeonItemPickup.TotalCollectedCount - dayStartDungeonPickupCount);
             int itemsCollected = Mathf.Max(
-                Mathf.Max(inventoryDeltaItems, dungeonPickupDelta),
-                DungeonItemPickup.DailyCollectedCount);
+                Mathf.Max(Mathf.Max(inventoryDeltaItems, heroBagDeltaItems), ledgerItemsCollected),
+                Mathf.Max(
+                    dungeonPickupDelta,
+                    Mathf.Max(
+                        DungeonItemPickup.DailyCollectedCount,
+                        Mathf.Max(wildMushroomForSummary, winterForestForSummary))));
             int dungeonsCleared = Mathf.Max(0, currentClears - dayStartDungeonClears);
 
             System.Action showSummaryAction = () =>
             {
+                DailySummaryAm009FamilyTourismSleepPanelBridge.SetPendingBonus(familyTourismBonus);
                 dailySummaryPanelController.ShowSummary(
                     currentDay,
                     earned,
@@ -452,7 +482,9 @@ namespace FantasyMerchant.UI
                         ? pendingAnimalSummaryLines
                         : null,
                     BeginSleepAfterSummary,
-                    farmCropLedgerSnapshot);
+                    farmCropLedgerSnapshot,
+                    wildMushroomForSummary,
+                    winterForestForSummary);
                 BossRaidDailyLootTracker.ResetDay();
                 pendingSleepAfterSummary = true;
             };
@@ -473,6 +505,8 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            WildMushroomDailySummaryTracker.ResetDay();
+            WinterForestDailySummaryTracker.ResetDay();
             pendingSleepAfterSummary = false;
             gameObject.SetActive(true);
             StartCoroutine(SleepSequenceRoutine());
@@ -506,6 +540,7 @@ namespace FantasyMerchant.UI
 
             dayStartBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : 0;
             dayStartItemCount = inventorySystem != null ? inventorySystem.GetTotalItemCount() : 0;
+            DailySummaryHeroBagSnapshotBridge.CaptureDayStart();
             dayStartDungeonClears = dungeonSystem != null ? dungeonSystem.ClearCount : 0;
             dayStartDungeonPickupCount = DungeonItemPickup.TotalCollectedCount;
             daySnapshotReady = true;

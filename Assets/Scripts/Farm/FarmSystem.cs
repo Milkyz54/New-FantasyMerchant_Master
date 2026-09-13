@@ -1,8 +1,11 @@
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Hero;
+using FantasyMerchant.UI;
 using System;
 using System.Collections.Generic;
+using FantasyMerchant.Player;
+using FantasyMerchant.UI;
 using UnityEngine;
 
 namespace FantasyMerchant.Farm
@@ -22,6 +25,7 @@ namespace FantasyMerchant.Farm
             ResolveReferencesIfNeeded();
             staminaTable?.Initialize();
             SubscribeToDailyCycle();
+            FarmDecorationRuntimeBootstrap.EnsureInitialized();
         }
 
         private void OnEnable()
@@ -173,6 +177,7 @@ namespace FantasyMerchant.Farm
             string harvestItemId = tile.Crop.HarvestItemId;
             int count = tile.Harvest();
             inventory.AddItem(harvestItemId, count);
+            ItemPickupNotifyBridge.NotifyMerchantCollected(harvestItemId, count);
             LedgerSystem.Instance?.RecordTodayItemCollected(count);
             return true;
         }
@@ -186,7 +191,10 @@ namespace FantasyMerchant.Farm
                 Debug.Log("[Farm] No tracked farm tiles (Plant/Water never registered tiles, or save cleared list). Day tick will not update crops.");
             }
 
-            float growthMultiplier = dailyCycle != null ? dailyCycle.GetGrowthMultiplier() : 1f;
+            float growthMultiplier = FarmUtilityWaterGrowthMultiplier.Apply(
+                FarmDayNightGrowthMultiplier.Apply(
+                    dailyCycle != null ? dailyCycle.GetGrowthMultiplier() : 1f));
+            DailyCycleEnvironmentSnapshot.GetForDailyCycle(dailyCycle, out SeasonType season, out WeatherType weather);
             for (int i = 0; i < trackedTiles.Count; i++)
             {
                 FarmTile tile = trackedTiles[i];
@@ -196,7 +204,7 @@ namespace FantasyMerchant.Farm
                 }
 
                 Debug.Log("[Farm] Tile state (before day tick): " + tile.State + " days: " + tile.DaysGrown + " wateredToday: " + tile.IsWateredToday + " on " + tile.gameObject.name);
-                tile.AdvanceDay(growthMultiplier);
+                tile.AdvanceDaySeasonal(growthMultiplier, season, weather);
                 Debug.Log("[Farm] Tile state (after day tick): " + tile.State + " days: " + tile.DaysGrown + " on " + tile.gameObject.name);
             }
         }
@@ -240,13 +248,47 @@ namespace FantasyMerchant.Farm
 
         private bool TrySpendStamina(float cost, string action)
         {
+            float amount = Mathf.Max(0f, cost);
+            if (amount <= 0f)
+            {
+                return true;
+            }
+
+            PlayerStats stats = PlayerStats.Instance ??
+                UnityEngine.Object.FindFirstObjectByType<PlayerStats>(FindObjectsInactive.Include);
+            if (stats != null)
+            {
+                if (!stats.HasStamina(amount))
+                {
+                    if (stats.CurrentStamina <= 0f)
+                    {
+                        ErrorToastBridge.ShowStaminaDepleted();
+                    }
+
+                    return false;
+                }
+
+                stats.SpendStamina(amount);
+                return true;
+            }
+
             if (fatigue == null)
             {
                 Debug.LogWarning($"[FarmSystem] {action} running without FatigueSystem; skipping stamina spend.");
                 return true;
             }
 
-            return fatigue.TrySpendStamina(Mathf.Max(0f, cost));
+            if (fatigue.TrySpendStamina(amount))
+            {
+                return true;
+            }
+
+            if (fatigue.CurrentStamina <= 0f)
+            {
+                ErrorToastBridge.ShowStaminaDepleted();
+            }
+
+            return false;
         }
     }
 }

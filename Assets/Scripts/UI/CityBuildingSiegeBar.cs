@@ -1,4 +1,5 @@
 using FantasyMerchant.City;
+using FantasyMerchant.Combat.BossRaid;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -51,7 +52,8 @@ namespace FantasyMerchant.UI
         {
             if (citySystem == null)
             {
-                citySystem = FindFirstObjectByType<CityBuildingSystem>();
+                citySystem = CityRaidSystemsAuthority.ResolveCityBuildingSystem()
+                    ?? FindFirstObjectByType<CityBuildingSystem>();
             }
 
             if (cityBuilding == null || citySystem == null || fillImage == null)

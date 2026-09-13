@@ -1,0 +1,30 @@
+using UnityEngine;
+
+namespace FantasyMerchant.Map
+{
+    /// <summary>§L8.2 — LakeZone = ทะเลทราย + ทะเล (spawn / สีพื้น).</summary>
+    public static class LakeZoneBiomeLayoutRules
+    {
+        public static readonly Vector3 PlayerSpawnPosition = new Vector3(0f, 2f, 0f);
+        public static readonly Vector3 DesertGroundScale = new Vector3(64f, 20f, 1f);
+        public static readonly Color DesertGroundColor = new Color(0.86f, 0.74f, 0.48f, 1f);
+        public static readonly Vector3 SeaZoneLocalPosition = new Vector3(18f, -6f, 0f);
+        public static readonly Vector3 SeaZoneScale = new Vector3(22f, 10f, 1f);
+        public static readonly Color SeaZoneColor = new Color(0.12f, 0.55f, 0.82f, 1f);
+
+        public static readonly Vector3 ForestExitGateLocalPosition = new Vector3(-10f, 1f, 0f);
+        public static readonly Vector3 ForestExitGateScale = new Vector3(2.5f, 2.5f, 1f);
+        public static readonly Color ForestExitGateColor = new Color(0.35f, 0.65f, 0.35f, 1f);
+
+        public static Vector3 ResolveLakeSpawnWorld()
+        {
+            Transform root = GameObject.Find("ForestRoot")?.transform;
+            if (root != null)
+            {
+                return root.TransformPoint(PlayerSpawnPosition);
+            }
+
+            return PlayerSpawnPosition;
+        }
+    }
+}

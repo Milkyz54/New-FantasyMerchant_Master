@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Failed(Child)" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-24 05:47:24Z" end-time="2026-05-24 05:47:24Z" duration="0.0568689">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="677" result="Failed" site="Child" start-time="2026-05-24 05:47:24Z" end-time="2026-05-24 05:47:24Z" duration="0.056869" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1889" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="677" result="Failed" site="Child" start-time="2026-05-24 05:47:24Z" end-time="2026-05-24 05:47:24Z" duration="0.051179" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="14173" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1890" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="677" result="Failed" site="Child" start-time="2026-05-24 05:47:24Z" end-time="2026-05-24 05:47:24Z" duration="0.048399" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1891" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="677" result="Failed" site="Child" start-time="2026-05-24 05:47:24Z" end-time="2026-05-24 05:47:24Z" duration="0.045493" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1892" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="677" result="Failed" site="Child" start-time="2026-05-24 05:47:24Z" end-time="2026-05-24 05:47:24Z" duration="0.042554" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1201" name="DungeonItemPickupFloorChangeCleanupBridgeTests" fullname="FantasyMerchant.Tests.Editor.DungeonItemPickupFloorChangeCleanupBridgeTests" classname="FantasyMerchant.Tests.Editor.DungeonItemPickupFloorChangeCleanupBridgeTests" runstate="Runnable" testcasecount="1" result="Failed" site="Child" start-time="2026-05-24 05:47:24Z" end-time="2026-05-24 05:47:24Z" duration="0.014072" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1202" name="ClearPickupsOnFloorTransition_DestroysAllDungeonItemPickups" fullname="FantasyMerchant.Tests.Editor.DungeonItemPickupFloorChangeCleanupBridgeTests.ClearPickupsOnFloorTransition_DestroysAllDungeonItemPickups" methodname="ClearPickupsOnFloorTransition_DestroysAllDungeonItemPickups" classname="FantasyMerchant.Tests.Editor.DungeonItemPickupFloorChangeCleanupBridgeTests" runstate="Runnable" seed="360232267" result="Failed" start-time="2026-05-24 05:47:24Z" end-time="2026-05-24 05:47:24Z" duration="0.008801" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: 0
+  But was:  2
+]]></message>
+                  <stack-trace><![CDATA[at FantasyMerchant.Tests.Editor.DungeonItemPickupFloorChangeCleanupBridgeTests.ClearPickupsOnFloorTransition_DestroysAllDungeonItemPickups () [0x00031] in /Users/lelux/New-FantasyMerchant_Master/Assets/Tests/Editor/DungeonItemPickupFloorChangeCleanupBridgeTests.cs:33
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1248" name="EquipmentDurabilityCombatWearBridgeTests" fullname="FantasyMerchant.Tests.Editor.EquipmentDurabilityCombatWearBridgeTests" classname="FantasyMerchant.Tests.Editor.EquipmentDurabilityCombatWearBridgeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-24 05:47:24Z" end-time="2026-05-24 05:47:24Z" duration="0.018897" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1250" name="ApplyHeadHitWear_ReducesEquippedHeadDurability" fullname="FantasyMerchant.Tests.Editor.EquipmentDurabilityCombatWearBridgeTests.ApplyHeadHitWear_ReducesEquippedHeadDurability" methodname="ApplyHeadHitWear_ReducesEquippedHeadDurability" classname="FantasyMerchant.Tests.Editor.EquipmentDurabilityCombatWearBridgeTests" runstate="Runnable" seed="1983189077" result="Passed" start-time="2026-05-24 05:47:24Z" end-time="2026-05-24 05:47:24Z" duration="0.015955" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1251" name="ApplyRingPassiveWear_ReducesBothEquippedRings" fullname="FantasyMerchant.Tests.Editor.EquipmentDurabilityCombatWearBridgeTests.ApplyRingPassiveWear_ReducesBothEquippedRings" methodname="ApplyRingPassiveWear_ReducesBothEquippedRings" classname="FantasyMerchant.Tests.Editor.EquipmentDurabilityCombatWearBridgeTests" runstate="Runnable" seed="134132601" result="Passed" start-time="2026-05-24 05:47:24Z" end-time="2026-05-24 05:47:24Z" duration="0.001300" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1249" name="ApplyWeaponAttackWear_ReducesEquippedWeaponDurability" fullname="FantasyMerchant.Tests.Editor.EquipmentDurabilityCombatWearBridgeTests.ApplyWeaponAttackWear_ReducesEquippedWeaponDurability" methodname="ApplyWeaponAttackWear_ReducesEquippedWeaponDurability" classname="FantasyMerchant.Tests.Editor.EquipmentDurabilityCombatWearBridgeTests" runstate="Runnable" seed="1240330088" result="Passed" start-time="2026-05-24 05:47:24Z" end-time="2026-05-24 05:47:24Z" duration="0.001040" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "layouts": [
+    {
+      "tier": 1,
+      "floorScaleX": 12,
+      "floorScaleY": 8,
+      "spawnLocalX": 0,
+      "spawnLocalY": 1,
+      "bedLocalX": 3,
+      "bedLocalY": 0.5,
+      "exitLocalX": -4.5,
+      "exitLocalY": 0.5,
+      "placementMinWorldX": -6,
+      "placementMaxWorldX": 6,
+      "placementMinWorldY": 418,
+      "placementMaxWorldY": 424.5
+    },
+    {
+      "tier": 2,
+      "floorScaleX": 22,
+      "floorScaleY": 14,
+      "spawnLocalX": 0,
+      "spawnLocalY": 1,
+      "bedLocalX": 5.5,
+      "bedLocalY": 0.5,
+      "exitLocalX": -8,
+      "exitLocalY": 0.5,
+      "placementMinWorldX": -11,
+      "placementMaxWorldX": 11,
+      "placementMinWorldY": 415.5,
+      "placementMaxWorldY": 426.5
+    },
+    {
+      "tier": 3,
+      "floorScaleX": 30,
+      "floorScaleY": 18,
+      "spawnLocalX": 0,
+      "spawnLocalY": 1,
+      "bedLocalX": 7,
+      "bedLocalY": 0.5,
+      "exitLocalX": -11,
+      "exitLocalY": 0.5,
+      "placementMinWorldX": -15,
+      "placementMaxWorldX": 15,
+      "placementMinWorldY": 413.5,
+      "placementMaxWorldY": 428.5
+    }
+  ]
+}

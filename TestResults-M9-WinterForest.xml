@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="10" result="Passed" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-19 05:22:00Z" end-time="2026-05-19 05:22:01Z" duration="0.047503">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:22:00Z" end-time="2026-05-19 05:22:01Z" duration="0.047503" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1226" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:22:00Z" end-time="2026-05-19 05:22:01Z" duration="0.040988" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="9413" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1227" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:22:00Z" end-time="2026-05-19 05:22:01Z" duration="0.038911" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1228" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:22:00Z" end-time="2026-05-19 05:22:01Z" duration="0.037067" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1229" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="181" result="Passed" start-time="2026-05-19 05:22:00Z" end-time="2026-05-19 05:22:01Z" duration="0.034907" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1210" name="WinterForestPersistenceHardeningTests" fullname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests" classname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-05-19 05:22:00Z" end-time="2026-05-19 05:22:01Z" duration="0.026901" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1211" name="AddBatch_SkipsDuplicateEntryIds" fullname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests.AddBatch_SkipsDuplicateEntryIds" methodname="AddBatch_SkipsDuplicateEntryIds" classname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests" runstate="Runnable" seed="1110741004" result="Passed" start-time="2026-05-19 05:22:00Z" end-time="2026-05-19 05:22:01Z" duration="0.009836" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1215" name="AdvanceDay_OnWinterSpawnDay_DoesNotDuplicateWhenBatchAlreadyMarked" fullname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests.AdvanceDay_OnWinterSpawnDay_DoesNotDuplicateWhenBatchAlreadyMarked" methodname="AdvanceDay_OnWinterSpawnDay_DoesNotDuplicateWhenBatchAlreadyMarked" classname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests" runstate="Runnable" seed="921693926" result="Passed" start-time="2026-05-19 05:22:01Z" end-time="2026-05-19 05:22:01Z" duration="0.004254" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[Farm] DailyCycleSystem.ApplyLoadedTotalDaysElapsed — TotalDaysElapsed=79
+[Farm] DailyCycleSystem.AdvanceDay — invoking OnDayAdvanced, TotalDaysElapsed=80
+[WinterForest] Spawn skipped — batch already ran for day 81.
+]]></output>
+              </test-case>
+              <test-case id="1216" name="RestoreFromSave_DedupesSnapshotEntryIds" fullname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests.RestoreFromSave_DedupesSnapshotEntryIds" methodname="RestoreFromSave_DedupesSnapshotEntryIds" classname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests" runstate="Runnable" seed="1228216554" result="Passed" start-time="2026-05-19 05:22:01Z" end-time="2026-05-19 05:22:01Z" duration="0.000324" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1214" name="SaveRoundTrip_RestoresLastSpawnDay_PreventsCatchUpReroll" fullname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests.SaveRoundTrip_RestoresLastSpawnDay_PreventsCatchUpReroll" methodname="SaveRoundTrip_RestoresLastSpawnDay_PreventsCatchUpReroll" classname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests" runstate="Runnable" seed="1363636763" result="Passed" start-time="2026-05-19 05:22:01Z" end-time="2026-05-19 05:22:01Z" duration="0.003673" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[WildMushroom] capture 0 entries for save
+[WildMushroom] restored 0 entries (snapshots=0, currentDay=1)
+[WildMushroom] SyncScene ForestZone (ApplySaveFile)
+]]></output>
+              </test-case>
+              <test-case id="1213" name="SpawnBatchGuard_BlocksDuplicateSpawnSameDay" fullname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests.SpawnBatchGuard_BlocksDuplicateSpawnSameDay" methodname="SpawnBatchGuard_BlocksDuplicateSpawnSameDay" classname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests" runstate="Runnable" seed="313660386" result="Passed" start-time="2026-05-19 05:22:01Z" end-time="2026-05-19 05:22:01Z" duration="0.000233" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1212" name="TryRemove_CollectedWinterObject_NotCapturedOnSave" fullname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests.TryRemove_CollectedWinterObject_NotCapturedOnSave" methodname="TryRemove_CollectedWinterObject_NotCapturedOnSave" classname="FantasyMerchant.Tests.Editor.WinterForestPersistenceHardeningTests" runstate="Runnable" seed="1592502999" result="Passed" start-time="2026-05-19 05:22:01Z" end-time="2026-05-19 05:22:01Z" duration="0.000179" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1217" name="WinterSpawnSaveRoundTripTests" fullname="FantasyMerchant.Tests.Editor.WinterSpawnSaveRoundTripTests" classname="FantasyMerchant.Tests.Editor.WinterSpawnSaveRoundTripTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-19 05:22:01Z" end-time="2026-05-19 05:22:01Z" duration="0.003817" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1218" name="CaptureForSave_WritesPositionSceneKindItemIdAndTtl" fullname="FantasyMerchant.Tests.Editor.WinterSpawnSaveRoundTripTests.CaptureForSave_WritesPositionSceneKindItemIdAndTtl" methodname="CaptureForSave_WritesPositionSceneKindItemIdAndTtl" classname="FantasyMerchant.Tests.Editor.WinterSpawnSaveRoundTripTests" runstate="Runnable" seed="1308987262" result="Passed" start-time="2026-05-19 05:22:01Z" end-time="2026-05-19 05:22:01Z" duration="0.000650" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1219" name="RestoreFromSave_PreservesActiveSpawnsAtSamePositions" fullname="FantasyMerchant.Tests.Editor.WinterSpawnSaveRoundTripTests.RestoreFromSave_PreservesActiveSpawnsAtSamePositions" methodname="RestoreFromSave_PreservesActiveSpawnsAtSamePositions" classname="FantasyMerchant.Tests.Editor.WinterSpawnSaveRoundTripTests" runstate="Runnable" seed="1084612535" result="Passed" start-time="2026-05-19 05:22:01Z" end-time="2026-05-19 05:22:01Z" duration="0.000198" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1220" name="RestoreFromSave_SkipsExpiredEntries" fullname="FantasyMerchant.Tests.Editor.WinterSpawnSaveRoundTripTests.RestoreFromSave_SkipsExpiredEntries" methodname="RestoreFromSave_SkipsExpiredEntries" classname="FantasyMerchant.Tests.Editor.WinterSpawnSaveRoundTripTests" runstate="Runnable" seed="472319843" result="Passed" start-time="2026-05-19 05:22:01Z" end-time="2026-05-19 05:22:01Z" duration="0.000149" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1221" name="SaveSystem_CaptureAndApply_RoundTripsWinterSpawns" fullname="FantasyMerchant.Tests.Editor.WinterSpawnSaveRoundTripTests.SaveSystem_CaptureAndApply_RoundTripsWinterSpawns" methodname="SaveSystem_CaptureAndApply_RoundTripsWinterSpawns" classname="FantasyMerchant.Tests.Editor.WinterSpawnSaveRoundTripTests" runstate="Runnable" seed="1758470576" result="Passed" start-time="2026-05-19 05:22:01Z" end-time="2026-05-19 05:22:01Z" duration="0.001997" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[WildMushroom] capture 0 entries for save
+[WildMushroom] restored 0 entries (snapshots=0, currentDay=82)
+[WildMushroom] SyncScene ForestZone (ApplySaveFile)
+Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

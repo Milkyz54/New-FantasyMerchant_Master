@@ -49,6 +49,17 @@ namespace FantasyMerchant.Editor
         {
             ValidateBuildGate();
 
+            BuildTargetGroup group = BuildPipeline.GetBuildTargetGroup(target);
+            if (!BuildPipeline.IsBuildTargetSupported(group, target))
+            {
+                throw new InvalidOperationException(
+                    $"Build target {target} is not installed or unsupported on this machine. " +
+                    "Unity Hub → Installs → your Editor version → Add modules → enable " +
+                    (target == BuildTarget.StandaloneWindows64
+                        ? "Windows Build Support (Mono or IL2CPP)."
+                        : "macOS Build Support (Mono)."));
+            }
+
             string fullOutput = Path.GetFullPath(outputPath);
             string dir = Path.GetDirectoryName(fullOutput);
             if (!string.IsNullOrWhiteSpace(dir))
@@ -64,7 +75,12 @@ namespace FantasyMerchant.Editor
 
             BuildReport report = BuildPipeline.BuildPlayer(options);
             if (report.summary.result != BuildResult.Succeeded)
-                throw new Exception($"Build failed for {target}: {report.summary.result}");
+            {
+                throw new Exception(
+                    $"Build failed for {target}: {report.summary.result} " +
+                    $"(totalErrors={report.summary.totalErrors}, totalWarnings={report.summary.totalWarnings}). " +
+                    "If errors mention UnityEditor, ensure editor-only tools live in an asmdef with includePlatforms: Editor only.");
+            }
 
             UnityEngine.Debug.Log($"[SteamReadyBuildPipeline] Build succeeded: {target} -> {fullOutput}");
         }

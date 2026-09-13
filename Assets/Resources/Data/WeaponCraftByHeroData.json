@@ -1,0 +1,2083 @@
+{
+  "schemaVersion": 1,
+  "source": "WeaponCraft_ByHero_v1_2.md",
+  "materialDocIds": {
+    "MT001": "IronOre",
+    "MT002": "IronBar",
+    "MT002b": "StoneOre",
+    "MT003": "SilverOre",
+    "MT004": "SteelBar",
+    "MT005": "Coal",
+    "MT006": "Crystal",
+    "MT007": "BrassGear",
+    "MT008": "WoodLog"
+  },
+  "items": [
+    {
+      "id": "WP-MC01",
+      "nameEn": "ไม้เท้าพ่อค้า",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 120,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR000"
+      ],
+      "attackBonus": 8
+    },
+    {
+      "id": "WP-MC02",
+      "nameEn": "ไม้เท้าเหล็ก",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 350,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR000"
+      ],
+      "attackBonus": 14
+    },
+    {
+      "id": "WP-MC03",
+      "nameEn": "ไม้เท้าเงิน",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 900,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR000"
+      ],
+      "attackBonus": 20
+    },
+    {
+      "id": "WP-MC04",
+      "nameEn": "ไม้เท้าคริสตัล",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR000"
+      ],
+      "attackBonus": 28
+    },
+    {
+      "id": "AR-MC01",
+      "nameEn": "หมวกพ่อค้า",
+      "category": "head",
+      "rarity": "Common",
+      "sellPrice": 80,
+      "craftAt": "npc_craft",
+      "defenseBonus": 3,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-MC02",
+      "nameEn": "เสื้อกาวน์ผ้า",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 100,
+      "craftAt": "npc_craft",
+      "defenseBonus": 5,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-MC03",
+      "nameEn": "เสื้อกาวน์เหล็ก",
+      "category": "armor",
+      "rarity": "Rare",
+      "sellPrice": 400,
+      "craftAt": "npc_craft",
+      "defenseBonus": 12,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "RG-MC01",
+      "nameEn": "แหวนทองแดง",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 200,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-MC02",
+      "nameEn": "แหวนเงินพ่อค้า",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 600,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "WP-WR01",
+      "nameEn": "ดาบเหล็กกล้า",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 450,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR001"
+      ],
+      "attackBonus": 15
+    },
+    {
+      "id": "WP-WR02",
+      "nameEn": "ดาบสองมือ",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 900,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR001"
+      ],
+      "attackBonus": 24
+    },
+    {
+      "id": "WP-WR03",
+      "nameEn": "ดาบเงิน",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR001"
+      ],
+      "attackBonus": 36
+    },
+    {
+      "id": "WP-WR04",
+      "nameEn": "ดาบมังกร",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR001"
+      ],
+      "attackBonus": 50
+    },
+    {
+      "id": "AR-WR01",
+      "nameEn": "หมวกเหล็ก",
+      "category": "head",
+      "rarity": "Common",
+      "sellPrice": 200,
+      "craftAt": "npc_craft",
+      "defenseBonus": 8,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-WR02",
+      "nameEn": "เกราะเหล็ก",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 500,
+      "craftAt": "npc_craft",
+      "defenseBonus": 15,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-WR03",
+      "nameEn": "เกราะเหล็กกล้า",
+      "category": "armor",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 25,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-WR04",
+      "nameEn": "เกราะเงิน",
+      "category": "armor",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 40,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "RG-WR01",
+      "nameEn": "แหวนเหล็ก",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 180,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-WR02",
+      "nameEn": "แหวนป้องกัน",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 550,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "WP-AR01",
+      "nameEn": "ธนูไม้",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 280,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR002"
+      ],
+      "attackBonus": 14
+    },
+    {
+      "id": "WP-AR02",
+      "nameEn": "ธนูเหล็ก",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 700,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR002"
+      ],
+      "attackBonus": 22
+    },
+    {
+      "id": "WP-AR03",
+      "nameEn": "ธนูเงิน",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR002"
+      ],
+      "attackBonus": 34
+    },
+    {
+      "id": "WP-AR04",
+      "nameEn": "ธนูผลึกดาว",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR002"
+      ],
+      "attackBonus": 48
+    },
+    {
+      "id": "AR-AC01",
+      "nameEn": "หมวกหนัง",
+      "category": "head",
+      "rarity": "Common",
+      "sellPrice": 120,
+      "craftAt": "npc_craft",
+      "defenseBonus": 4,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-AC02",
+      "nameEn": "เสื้อหนัง",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 220,
+      "craftAt": "npc_craft",
+      "defenseBonus": 7,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-AC03",
+      "nameEn": "เสื้อหนังเหล็ก",
+      "category": "armor",
+      "rarity": "Rare",
+      "sellPrice": 600,
+      "craftAt": "npc_craft",
+      "defenseBonus": 15,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "RG-AR01",
+      "nameEn": "แหวนนักธนู",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 220,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-AR02",
+      "nameEn": "แหวนคริสตัล",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 700,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "WP-MG01",
+      "nameEn": "คทาไม้",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 600,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR003"
+      ],
+      "attackBonus": 18
+    },
+    {
+      "id": "WP-MG02",
+      "nameEn": "คทาเหล็ก",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR003"
+      ],
+      "attackBonus": 28
+    },
+    {
+      "id": "WP-MG03",
+      "nameEn": "คทาเงิน",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR003"
+      ],
+      "attackBonus": 42
+    },
+    {
+      "id": "WP-MG04",
+      "nameEn": "คทาคริสตัลโบราณ",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR003"
+      ],
+      "attackBonus": 60
+    },
+    {
+      "id": "AR-MG01",
+      "nameEn": "หมวกนักเวท",
+      "category": "head",
+      "rarity": "Common",
+      "sellPrice": 250,
+      "craftAt": "npc_craft",
+      "defenseBonus": 3,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-MG02",
+      "nameEn": "ชุดนักเวท",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 300,
+      "craftAt": "npc_craft",
+      "defenseBonus": 5,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-MG03",
+      "nameEn": "ชุดผ้าเงิน",
+      "category": "armor",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 10,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-MG04",
+      "nameEn": "ชุดคริสตัล",
+      "category": "armor",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 18,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "RG-MG01",
+      "nameEn": "แหวนคริสตัล",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 350,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-MG02",
+      "nameEn": "แหวนเงินเวท",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "WP-PL01",
+      "nameEn": "ค้อนสงคราม",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 480,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR004"
+      ],
+      "attackBonus": 12
+    },
+    {
+      "id": "WP-PL02",
+      "nameEn": "ค้อนเหล็กกล้า",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR004"
+      ],
+      "attackBonus": 20
+    },
+    {
+      "id": "WP-PL03",
+      "nameEn": "ค้อนเงินศักดิ์สิทธิ์",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR004"
+      ],
+      "attackBonus": 30
+    },
+    {
+      "id": "WP-PL04",
+      "nameEn": "ค้อนแสงศักดิ์สิทธิ์",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR004"
+      ],
+      "attackBonus": 44
+    },
+    {
+      "id": "AR-PL01",
+      "nameEn": "โล่ไม้",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 180,
+      "craftAt": "npc_craft",
+      "defenseBonus": 10,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-PL02",
+      "nameEn": "โล่เหล็ก",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 500,
+      "craftAt": "npc_craft",
+      "defenseBonus": 20,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-PL03",
+      "nameEn": "โล่สะท้อนเวทย์",
+      "category": "armor",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 50,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-PL04",
+      "nameEn": "โล่ศักดิ์สิทธิ์",
+      "category": "armor",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 70,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-PL05",
+      "nameEn": "หมวกอัศวิน",
+      "category": "head",
+      "rarity": "Common",
+      "sellPrice": 300,
+      "craftAt": "npc_craft",
+      "defenseBonus": 10,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-PL06",
+      "nameEn": "หมวกเงินศักดิ์สิทธิ์",
+      "category": "head",
+      "rarity": "Rare",
+      "sellPrice": 900,
+      "craftAt": "npc_craft",
+      "defenseBonus": 20,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "RG-PL01",
+      "nameEn": "แหวนพลังชีวิต",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 200,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-PL02",
+      "nameEn": "แหวนศักดิ์สิทธิ์",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 800,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "WP-AS01",
+      "nameEn": "กริชเหล็ก",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 400,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR005"
+      ],
+      "attackBonus": 18
+    },
+    {
+      "id": "WP-AS02",
+      "nameEn": "กริชคู่เหล็กกล้า",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR005"
+      ],
+      "attackBonus": 28
+    },
+    {
+      "id": "WP-AS03",
+      "nameEn": "กริชเงิน",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR005"
+      ],
+      "attackBonus": 42
+    },
+    {
+      "id": "WP-AS04",
+      "nameEn": "กริชเงามืด",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR005"
+      ],
+      "attackBonus": 60
+    },
+    {
+      "id": "AR-AS01",
+      "nameEn": "หมวกผ้าดำ",
+      "category": "head",
+      "rarity": "Common",
+      "sellPrice": 150,
+      "craftAt": "npc_craft",
+      "defenseBonus": 4,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-AS02",
+      "nameEn": "ชุดนักลอบ",
+      "category": "armor",
+      "rarity": "Common",
+      "sellPrice": 400,
+      "craftAt": "npc_craft",
+      "defenseBonus": 8,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-AS03",
+      "nameEn": "ชุดเงามืด",
+      "category": "armor",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 18,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "RG-AS01",
+      "nameEn": "แหวนเงามืด",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 600,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-AS02",
+      "nameEn": "แหวนสังหาร",
+      "category": "ring",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "WP-DK01",
+      "nameEn": "หอกเหล็ก",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 550,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR006"
+      ],
+      "attackBonus": 20
+    },
+    {
+      "id": "WP-DK02",
+      "nameEn": "หอกเงิน",
+      "category": "weapon",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR006"
+      ],
+      "attackBonus": 32
+    },
+    {
+      "id": "WP-DK03",
+      "nameEn": "หอกมังกร",
+      "category": "weapon",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR006"
+      ],
+      "attackBonus": 48
+    },
+    {
+      "id": "WP-DK04",
+      "nameEn": "หอกลิ้นมังกร",
+      "category": "weapon",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "heroLockList": [
+        "HR006"
+      ],
+      "attackBonus": 70
+    },
+    {
+      "id": "AR-DK01",
+      "nameEn": "หมวกเหล็กมังกร",
+      "category": "head",
+      "rarity": "Rare",
+      "sellPrice": 800,
+      "craftAt": "npc_craft",
+      "defenseBonus": 15,
+      "equipSlot": "Head"
+    },
+    {
+      "id": "AR-DK02",
+      "nameEn": "เกราะมังกร",
+      "category": "armor",
+      "rarity": "Rare",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 30,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-DK03",
+      "nameEn": "เกราะมังกรโบราณ",
+      "category": "armor",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 48,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "AR-DK04",
+      "nameEn": "เกราะลิ้นมังกร",
+      "category": "armor",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "defenseBonus": 65,
+      "equipSlot": "Body"
+    },
+    {
+      "id": "RG-DK01",
+      "nameEn": "แหวนมังกร",
+      "category": "ring",
+      "rarity": "Rare",
+      "sellPrice": 700,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-DK02",
+      "nameEn": "แหวนลิ้นมังกร",
+      "category": "ring",
+      "rarity": "Legendary",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-GL01",
+      "nameEn": "แหวนนักผจญภัย",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 150,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-GL02",
+      "nameEn": "แหวนนักฟาร์ม",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 200,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-GL03",
+      "nameEn": "แหวนนักตกปลา",
+      "category": "ring",
+      "rarity": "Common",
+      "sellPrice": 200,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    },
+    {
+      "id": "RG-GL04",
+      "nameEn": "แหวนคริสตัลโบราณ",
+      "category": "ring",
+      "rarity": "Epic",
+      "sellPrice": 0,
+      "craftAt": "npc_craft",
+      "ringSlot": "both"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "WC_WP_MC01",
+      "outputItemId": "WP-MC01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_MC02",
+      "outputItemId": "WP-MC02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        },
+        {
+          "docId": "MT001",
+          "itemId": "IronOre",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_MC03",
+      "outputItemId": "WP-MC03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 3
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        },
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_MC04",
+      "outputItemId": "WP-MC04",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 3
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        },
+        {
+          "docId": "MT005",
+          "itemId": "Coal",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_MC01",
+      "outputItemId": "AR-MC01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_MC02",
+      "outputItemId": "AR-MC02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_MC03",
+      "outputItemId": "AR-MC03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT001",
+          "itemId": "IronOre",
+          "qty": 2
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_MC01",
+      "outputItemId": "RG-MC01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_MC02",
+      "outputItemId": "RG-MC02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        },
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_WR01",
+      "outputItemId": "WP-WR01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_WR02",
+      "outputItemId": "WP-WR02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 3
+        },
+        {
+          "docId": "MT001",
+          "itemId": "IronOre",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_WR03",
+      "outputItemId": "WP-WR03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 4
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        },
+        {
+          "docId": "MT005",
+          "itemId": "Coal",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_WR04",
+      "outputItemId": "WP-WR04",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 2
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 3
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 3
+        },
+        {
+          "docId": "MT005",
+          "itemId": "Coal",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_WR01",
+      "outputItemId": "AR-WR01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_WR02",
+      "outputItemId": "AR-WR02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_WR03",
+      "outputItemId": "AR-WR03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 3
+        },
+        {
+          "docId": "MT001",
+          "itemId": "IronOre",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_WR04",
+      "outputItemId": "AR-WR04",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 3
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_WR01",
+      "outputItemId": "RG-WR01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_WR02",
+      "outputItemId": "RG-WR02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 1
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_AR01",
+      "outputItemId": "WP-AR01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_AR02",
+      "outputItemId": "WP-AR02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 2
+        },
+        {
+          "docId": "MT001",
+          "itemId": "IronOre",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_AR03",
+      "outputItemId": "WP-AR03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 3
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        },
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_AR04",
+      "outputItemId": "WP-AR04",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 2
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 2
+        },
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_AC01",
+      "outputItemId": "AR-AC01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_AC02",
+      "outputItemId": "AR-AC02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_AC03",
+      "outputItemId": "AR-AC03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT001",
+          "itemId": "IronOre",
+          "qty": 1
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_AR01",
+      "outputItemId": "RG-AR01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 1
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_AR02",
+      "outputItemId": "RG-AR02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 1
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_MG01",
+      "outputItemId": "WP-MG01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 2
+        },
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_MG02",
+      "outputItemId": "WP-MG02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 1
+        },
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 2
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_MG03",
+      "outputItemId": "WP-MG03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 3
+        },
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_MG04",
+      "outputItemId": "WP-MG04",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 4
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 3
+        },
+        {
+          "docId": "MT005",
+          "itemId": "Coal",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_MG01",
+      "outputItemId": "AR-MG01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        },
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_MG02",
+      "outputItemId": "AR-MG02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_MG03",
+      "outputItemId": "AR-MG03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_MG04",
+      "outputItemId": "AR-MG04",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 2
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_MG01",
+      "outputItemId": "RG-MG01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_MG02",
+      "outputItemId": "RG-MG02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 1
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_PL01",
+      "outputItemId": "WP-PL01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_PL02",
+      "outputItemId": "WP-PL02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 3
+        },
+        {
+          "docId": "MT001",
+          "itemId": "IronOre",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_PL03",
+      "outputItemId": "WP-PL03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 3
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        },
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_PL04",
+      "outputItemId": "WP-PL04",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 2
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 3
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_PL01",
+      "outputItemId": "AR-PL01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_PL02",
+      "outputItemId": "AR-PL02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_PL03",
+      "outputItemId": "AR-PL03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 5
+        },
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_PL04",
+      "outputItemId": "AR-PL04",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 3
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 4
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_PL05",
+      "outputItemId": "AR-PL05",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 1
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_PL06",
+      "outputItemId": "AR-PL06",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_PL01",
+      "outputItemId": "RG-PL01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 1
+        },
+        {
+          "docId": "MT001",
+          "itemId": "IronOre",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_PL02",
+      "outputItemId": "RG-PL02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        },
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_AS01",
+      "outputItemId": "WP-AS01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 1
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_AS02",
+      "outputItemId": "WP-AS02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        },
+        {
+          "docId": "MT001",
+          "itemId": "IronOre",
+          "qty": 1
+        },
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_AS03",
+      "outputItemId": "WP-AS03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        },
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_AS04",
+      "outputItemId": "WP-AS04",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 2
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 3
+        },
+        {
+          "docId": "MT005",
+          "itemId": "Coal",
+          "qty": 2
+        },
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_AS01",
+      "outputItemId": "AR-AS01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_AS02",
+      "outputItemId": "AR-AS02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 2
+        },
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_AS03",
+      "outputItemId": "AR-AS03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        },
+        {
+          "docId": "MT005",
+          "itemId": "Coal",
+          "qty": 1
+        },
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_AS01",
+      "outputItemId": "RG-AS01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT005",
+          "itemId": "Coal",
+          "qty": 1
+        },
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_AS02",
+      "outputItemId": "RG-AS02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 1
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_DK01",
+      "outputItemId": "WP-DK01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_DK02",
+      "outputItemId": "WP-DK02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_DK03",
+      "outputItemId": "WP-DK03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 2
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        },
+        {
+          "docId": "MT005",
+          "itemId": "Coal",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_WP_DK04",
+      "outputItemId": "WP-DK04",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 4
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 4
+        },
+        {
+          "docId": "MT005",
+          "itemId": "Coal",
+          "qty": 3
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 3
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_DK01",
+      "outputItemId": "AR-DK01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        },
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_DK02",
+      "outputItemId": "AR-DK02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 3
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_DK03",
+      "outputItemId": "AR-DK03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 2
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_AR_DK04",
+      "outputItemId": "AR-DK04",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 3
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 3
+        },
+        {
+          "docId": "MT005",
+          "itemId": "Coal",
+          "qty": 2
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_DK01",
+      "outputItemId": "RG-DK01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT005",
+          "itemId": "Coal",
+          "qty": 2
+        },
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_DK02",
+      "outputItemId": "RG-DK02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 2
+        },
+        {
+          "docId": "MT005",
+          "itemId": "Coal",
+          "qty": 2
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_GL01",
+      "outputItemId": "RG-GL01",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT004",
+          "itemId": "SteelBar",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_GL02",
+      "outputItemId": "RG-GL02",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 1
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_GL03",
+      "outputItemId": "RG-GL03",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT007",
+          "itemId": "BrassGear",
+          "qty": 1
+        },
+        {
+          "docId": "MT008",
+          "itemId": "WoodLog",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "WC_RG_GL04",
+      "outputItemId": "RG-GL04",
+      "outputQty": 1,
+      "inputs": [
+        {
+          "docId": "MT006",
+          "itemId": "Crystal",
+          "qty": 2
+        },
+        {
+          "docId": "MT003",
+          "itemId": "SilverOre",
+          "qty": 2
+        }
+      ]
+    }
+  ]
+}

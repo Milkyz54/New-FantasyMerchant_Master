@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.0616424">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="613" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.061642" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1797" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="613" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.055687" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="88133" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1798" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="613" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.052731" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1799" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="613" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.049830" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1800" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="613" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.046921" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1235" name="EquipmentHeroBagEquipBridgeTests" fullname="FantasyMerchant.Tests.Editor.EquipmentHeroBagEquipBridgeTests" classname="FantasyMerchant.Tests.Editor.EquipmentHeroBagEquipBridgeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.029687" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1236" name="TryEquipFromHeroBag_SteelSword_EquipsAndRemovesFromBag" fullname="FantasyMerchant.Tests.Editor.EquipmentHeroBagEquipBridgeTests.TryEquipFromHeroBag_SteelSword_EquipsAndRemovesFromBag" methodname="TryEquipFromHeroBag_SteelSword_EquipsAndRemovesFromBag" classname="FantasyMerchant.Tests.Editor.EquipmentHeroBagEquipBridgeTests" runstate="Runnable" seed="2097125312" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.022564" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1237" name="TryUnequipToHeroBag_ReturnsItemToBag" fullname="FantasyMerchant.Tests.Editor.EquipmentHeroBagEquipBridgeTests.TryUnequipToHeroBag_ReturnsItemToBag" methodname="TryUnequipToHeroBag_ReturnsItemToBag" classname="FantasyMerchant.Tests.Editor.EquipmentHeroBagEquipBridgeTests" runstate="Runnable" seed="1514830662" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.001617" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1246" name="EquipmentWardrobeEquipBridgeTests" fullname="FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests" classname="FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.003422" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1247" name="TryEquipFromWardrobe_SteelSword_EquipsAndRemovesFromWardrobe" fullname="FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests.TryEquipFromWardrobe_SteelSword_EquipsAndRemovesFromWardrobe" methodname="TryEquipFromWardrobe_SteelSword_EquipsAndRemovesFromWardrobe" classname="FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests" runstate="Runnable" seed="526125302" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.001627" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1248" name="TryUnequipToWardrobe_ReturnsItemToWardrobe" fullname="FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests.TryUnequipToWardrobe_ReturnsItemToWardrobe" methodname="TryUnequipToWardrobe_ReturnsItemToWardrobe" classname="FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests" runstate="Runnable" seed="768041524" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.001310" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1443" name="HouseWardrobePanelListBridgeTests" fullname="FantasyMerchant.Tests.Editor.HouseWardrobePanelListBridgeTests" classname="FantasyMerchant.Tests.Editor.HouseWardrobePanelListBridgeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.002423" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1444" name="CollectRows_ShowsBagAndStoredAfterDeposit" fullname="FantasyMerchant.Tests.Editor.HouseWardrobePanelListBridgeTests.CollectRows_ShowsBagAndStoredAfterDeposit" methodname="CollectRows_ShowsBagAndStoredAfterDeposit" classname="FantasyMerchant.Tests.Editor.HouseWardrobePanelListBridgeTests" runstate="Runnable" seed="1327826377" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.002182" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1445" name="HouseWardrobeTransferBridgeTests" fullname="FantasyMerchant.Tests.Editor.HouseWardrobeTransferBridgeTests" classname="FantasyMerchant.Tests.Editor.HouseWardrobeTransferBridgeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.001719" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1446" name="DepositThenWithdraw_RoundTripsSteelSword" fullname="FantasyMerchant.Tests.Editor.HouseWardrobeTransferBridgeTests.DepositThenWithdraw_RoundTripsSteelSword" methodname="DepositThenWithdraw_RoundTripsSteelSword" classname="FantasyMerchant.Tests.Editor.HouseWardrobeTransferBridgeTests" runstate="Runnable" seed="307398151" result="Passed" start-time="2026-05-23 12:55:51Z" end-time="2026-05-23 12:55:51Z" duration="0.001464" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

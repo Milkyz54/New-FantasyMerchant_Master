@@ -1,5 +1,8 @@
-using UnityEngine;
 using FantasyMerchant.Combat.Dungeon;
+using FantasyMerchant.Hero;
+using FantasyMerchant.City;
+using FantasyMerchant.World;
+using UnityEngine;
 
 namespace FantasyMerchant.Player
 {
@@ -13,7 +16,7 @@ namespace FantasyMerchant.Player
         [SerializeField] private float attackRange = 1.2f;
         [SerializeField] private float attackStaminaCost = 5f;
         [SerializeField] private KeyCode attackKeyPrimary = KeyCode.Space;
-        [SerializeField] private KeyCode attackKeySecondary = KeyCode.Z;
+        [SerializeField] private KeyCode attackKeySecondary = KeyCode.None;
         [SerializeField] private int attackMouseButton = 0;
         [SerializeField] private string playerTag = "Player";
 
@@ -43,6 +46,13 @@ namespace FantasyMerchant.Player
         {
             moveInput.x = Input.GetAxisRaw("Horizontal");
             moveInput.y = Input.GetAxisRaw("Vertical");
+#if UNITY_EDITOR
+            if (FantasyMerchant.Tools.EditorPlayGrantMovementSuppressBridge.ShouldSuppressMovement
+                || FantasyMerchant.Tools.EditorPlayShiftHotkeyRules.IsShiftComboHeld(KeyCode.W))
+            {
+                moveInput = Vector2.zero;
+            }
+#endif
 
             if (!eightDirectional)
             {
@@ -59,7 +69,7 @@ namespace FantasyMerchant.Player
             bool hasCombatModule = playerCombat != null && playerCombat.enabled;
             if (!hasCombatModule &&
                 (Input.GetKeyDown(attackKeyPrimary) ||
-                Input.GetKeyDown(attackKeySecondary) ||
+                (attackKeySecondary != KeyCode.None && Input.GetKeyDown(attackKeySecondary)) ||
                 Input.GetMouseButtonDown(attackMouseButton)))
             {
                 TryAttack();
@@ -73,7 +83,11 @@ namespace FantasyMerchant.Player
                 rb.linearVelocity = Vector2.zero;
                 return;
             }
-            rb.MovePosition(rb.position + moveInput * moveSpeed * Time.fixedDeltaTime);
+            Vector2 delta = moveInput * moveSpeed *
+                FoodBuffRuntimeBridge.GetSpeedMultiplier() *
+                BuildingCityBuffSpeedBridge.GetSpeedMultiplier() *
+                Time.fixedDeltaTime;
+            rb.MovePosition(PlayerMovementBlockingBridge.ResolvePosition(rb, delta));
         }
 
         private static Vector2 SnapToCardinal(Vector2 value)
@@ -139,9 +153,13 @@ namespace FantasyMerchant.Player
             }
 
             // Spend stamina only when attack actually lands on a target.
-            if (hitMonster && localPlayerStats != null)
+            if (hitMonster)
             {
-                localPlayerStats.SpendStamina(attackStaminaCost);
+                PlayerCombatDurabilityWearBridge.NotifyWeaponAttackConnected();
+                if (localPlayerStats != null)
+                {
+                    localPlayerStats.SpendStamina(attackStaminaCost);
+                }
             }
         }
 

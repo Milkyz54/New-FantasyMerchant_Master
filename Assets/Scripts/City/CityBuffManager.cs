@@ -135,56 +135,7 @@ namespace FantasyMerchant.City
 
         private void ApplyBuffsToPlayer()
         {
-            BuildingSystem bs = BuildingSystem.Instance;
-            BuildingCityBuffRootJson buffRoot = BuildingDataCatalog.CityBuff;
-            PlayerStats ps = PlayerStats.Instance;
-            if (bs == null || buffRoot?.caps == null || buffRoot.perBuilding == null || ps == null)
-            {
-                return;
-            }
-
-            int happiness = 0;
-            int atk = 0;
-            int def = 0;
-            int crit = 0;
-            int themeAll = 0;
-
-            for (int i = 0; i < buffRoot.perBuilding.Length; i++)
-            {
-                AmusementBuffRowJson row = buffRoot.perBuilding[i];
-                if (row == null || string.IsNullOrWhiteSpace(row.buildingId))
-                {
-                    continue;
-                }
-
-                int c = bs.GetCountForBuildingId(row.buildingId);
-                if (c <= 0)
-                {
-                    continue;
-                }
-
-                happiness += row.happinessPerCopy * c;
-                atk += row.atkPercentPerCopy * c;
-                def += row.defPercentPerCopy * c;
-                crit += row.critPercentPerCopy * c;
-
-                if (row.allStatsPercentIfAny > 0 && c > 0)
-                {
-                    int capCopies = Mathf.Max(1, row.maxCopiesForAllStatsBonus);
-                    if (c >= 1 && capCopies >= 1)
-                    {
-                        themeAll = Mathf.Max(themeAll, row.allStatsPercentIfAny);
-                    }
-                }
-            }
-
-            happiness = Mathf.Min(happiness, buffRoot.caps.happinessFlat);
-            atk = Mathf.Min(atk, buffRoot.caps.atkPercent);
-            def = Mathf.Min(def, buffRoot.caps.defPercent);
-            crit = Mathf.Min(crit, buffRoot.caps.critPercent);
-            themeAll = Mathf.Min(themeAll, buffRoot.caps.allStatsPercent);
-
-            ps.SetCityAmusementBuffs(atk, def, crit, themeAll);
+            BuildingCityBuffApplyBridge.ApplyFromPlacements();
         }
     }
 }

@@ -1,7 +1,16 @@
 using System;
+using FantasyMerchant.Farm;
 
 namespace FantasyMerchant.Core
 {
+    [Serializable]
+    public class AnimalAffectionSnapshot
+    {
+        public string penInstanceGuid;
+        public int slotIndex;
+        public int affection;
+    }
+
     [Serializable]
     public class AnimalFarmSlotSnapshot
     {
@@ -10,6 +19,7 @@ namespace FantasyMerchant.Core
         public int productionDaysAccumulated;
         public int lastFedDayIndex;
         public int affection;
+        public int consecutiveUnfedDays;
     }
 
     [Serializable]
@@ -28,6 +38,8 @@ namespace FantasyMerchant.Core
         public float worldX;
         public float worldY;
         public float worldZ;
+        /// <summary>Scene where the building was placed (Main or CityIndoor). Empty = Main (legacy saves).</summary>
+        public string placementSceneName;
     }
 
     [Serializable]
@@ -49,6 +61,29 @@ namespace FantasyMerchant.Core
     }
 
     [Serializable]
+    public class WinterForestSpawnSnapshot
+    {
+        public string entryId;
+        public int spawnKind;
+        public string itemId;
+        public string sceneName;
+        public float worldX;
+        public float worldY;
+        public int expiresOnDay;
+    }
+
+    [Serializable]
+    public class WildMushroomSpawnSnapshot
+    {
+        public string entryId;
+        public string itemId;
+        public string sceneName;
+        public float worldX;
+        public float worldY;
+        public int expiresOnDay;
+    }
+
+    [Serializable]
     public class FarmPlotSnapshot
     {
         public string instanceGuid;
@@ -60,6 +95,36 @@ namespace FantasyMerchant.Core
         public int totalGrowDays;
         public float worldX;
         public float worldY;
+        /// <summary><see cref="FantasyMerchant.Farm.FungusSeverity"/> name; empty = None.</summary>
+        public string fungusSeverity;
+        public int fungusDaysSinceInfection;
+        /// <summary>Fractional growth accumulator for seasonal plots (legacy saves: 0 → inferred from daysGrown).</summary>
+        public float growthProgress;
+        public int consecutiveDryDays;
+        public bool isWilted;
+        public bool wateredForGrowthToday;
+        /// <summary>Last <see cref="FantasyMerchant.Environment.DailyCycleSystem.TotalDaysElapsed"/> tick applied (0 = none).</summary>
+        public int lastGrowthDayIndex;
+    }
+
+    [Serializable]
+    public class WorldFarmTileSnapshot
+    {
+        public float worldX;
+        public float worldY;
+        /// <summary>Matches <see cref="FantasyMerchant.Farm.WorldFarmTileState"/> name.</summary>
+        public string state;
+        public string plantedSeedItemId;
+        public string plantedCropId;
+        public string harvestItemId;
+        public int harvestYieldCount = 1;
+        public int requiredGrowthDays = 1;
+        public int elapsedGrowthDays;
+        public float plotGrowthProgress;
+        public bool wateredForGrowthToday;
+        public int consecutiveDryDays;
+        public bool isWilted;
+        public int lastGrowthDayIndex;
     }
 
     [Serializable]
@@ -74,14 +139,108 @@ namespace FantasyMerchant.Core
         public int currentDay;
         /// <summary>Matches <see cref="FantasyMerchant.Environment.DailyCycleSystem.TotalDaysElapsed"/> (completed day ticks).</summary>
         public int totalGameDaysElapsed;
+        /// <summary><see cref="FantasyMerchant.Environment.WeatherType"/> ordinal; -1 = legacy save (re-roll once on load).</summary>
+        public int currentWeather = -1;
         public PlacedBuildingSnapshot[] placedBuildings;
         public InventoryItemSnapshot[] inventoryItems;
         public AnimalFarmPenSnapshot[] animalFarmPens;
+        /// <summary>§FPF-4 / §C-4 — flat affection rows (populated by AnimalAffectionSaveBridge in §C-4).</summary>
+        public AnimalAffectionSnapshot[] animalAffection;
         public FarmPlotSnapshot[] farmPlots;
+        public WildMushroomSpawnSnapshot[] wildMushroomSpawns;
+        /// <summary>Last calendar day a spawn batch ran (0 = none). Stops catch-up reroll after all collected.</summary>
+        public int wildMushroomLastSpawnDay;
+        public WinterForestSpawnSnapshot[] winterSpawns;
+        /// <summary>Last calendar day a winter spawn batch ran (0 = none). Stops catch-up reroll after all collected.</summary>
+        public int winterForestLastSpawnDay;
         public int wateringCanCharge;
         /// <summary>When non-null, replaces full roster on load (grades, levels, city defense, specialization).</summary>
         public HeroRosterSnapshot[] heroRosterSnapshots;
         /// <summary>Matches <see cref="FantasyMerchant.Hero.HeroRosterSystem"/> switch cooldown day index.</summary>
         public int heroNextAllowedSwitchDay;
+
+        /// <summary>Loan snapshot for <see cref="FantasyMerchant.Economy.CityFinanceSystem"/> (v2+ payload).</summary>
+        public bool isLoanActive;
+        public string loanPlanId;
+        public int activeLoanAmount;
+        public float loanInterestRate;
+        public int loanDueDay;
+        public int loanDailyInstallment;
+        public int loanDelinquentDays;
+        public int loanUnpaidMaintenanceDebt;
+
+        /// <summary>True when save was written during raid warning or active combat (Option B: discard on load, no resume).</summary>
+        public bool wasRaidActiveOnSave;
+
+        /// <summary>Seconds remaining on the active-raid timer when saved (0 when not in <see cref="FantasyMerchant.Combat.BossRaid.BossRaidManager.RaidState.Active"/>).</summary>
+        public float raidTimeRemaining;
+
+        /// <summary>Embedded <see cref="FantasyMerchant.Inventory.HeroInventorySaveBridge"/> JSON (§HS9).</summary>
+        public string heroInventorySaveJson;
+
+        /// <summary>Embedded <see cref="FantasyMerchant.Equipment.EquipmentUpgradeSaveBridge"/> JSON (§HS9).</summary>
+        public string equipmentUpgradeSaveJson;
+
+        /// <summary>Embedded <see cref="FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge"/> JSON (§HS9b).</summary>
+        public string equipmentDurabilitySaveJson;
+
+        /// <summary>Equipped weapon item id (hero-bag equip path).</summary>
+        public string equippedWeaponId;
+
+        /// <summary>Equipped armor item id (hero-bag equip path).</summary>
+        public string equippedArmorId;
+
+        /// <summary>§OB1 — first run welcome/coach marks (GameSaveFile, not PlayerPrefs).</summary>
+        public bool isFirstSession = true;
+
+        /// <summary>§OB1 — completed coach mark step ids.</summary>
+        public string[] completedOnboardingSteps = new string[0];
+
+        /// <summary>§OB2 — panel keys unlocked by day/progress gatekeeper.</summary>
+        public string[] unlockedPanels = new string[0];
+
+        /// <summary>§P2-A-ENTRY — player-facing character name (optional).</summary>
+        public string playerDisplayName;
+
+        /// <summary>§P2-A-ENTRY — player-facing character surname (optional).</summary>
+        public string playerSurname;
+
+        /// <summary>§P2-A-ENTRY — farm name (optional).</summary>
+        public string playerFarmName;
+
+        /// <summary>§P2-A-ENTRY — favorite thing (optional).</summary>
+        public string playerFavoriteThing;
+
+        /// <summary>§P2-A-ENTRY — character appearance (placeholder indices).</summary>
+        public int playerSkinIndex;
+        public int playerHairIndex;
+        public int playerHairColorIndex;
+        public int playerShirtIndex;
+        public int playerPantsIndex;
+        public int playerAccessoryIndex;
+        public int playerGenderIndex;
+
+        /// <summary>§D-6 — placed farm decorations on Main grid.</summary>
+        public FarmDecorationPlacedEntry[] farmDecorations;
+
+        /// <summary>§D-6 — Robin Tab inventory (not hero bag).</summary>
+        public InventoryItemSnapshot[] farmDecorationTabInventory;
+
+        /// <summary>§WorldFarmTile save — free-form tilled/planted tiles on Main.</summary>
+        public WorldFarmTileSnapshot[] worldFarmTiles;
+
+        /// <summary>§C-5b — active scene when saved (Save &amp; Quit).</summary>
+        public string playerSceneName;
+
+        /// <summary>§C-5b — hero world position when saved.</summary>
+        public float playerWorldX;
+
+        public float playerWorldY;
+
+        public bool playerInsideProceduralHouse;
+
+        public float playerMainReturnX;
+
+        public float playerMainReturnY;
     }
 }

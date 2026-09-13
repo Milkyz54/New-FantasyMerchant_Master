@@ -102,13 +102,13 @@ namespace FantasyMerchant.Farm
         private void Interact()
         {
             AnimalFarmSystem afs = AnimalFarmSystem.Instance;
-            if (afs == null || !afs.TryCollectSlot(penInstanceGuid, slotIndex))
+            if (afs == null || !afs.TryCollectSlot(penInstanceGuid, slotIndex, out int qty))
             {
                 UIManager.Instance?.ShowPrompt("Nothing to collect.");
                 return;
             }
 
-            UIManager.Instance?.ShowPrompt($"Collected {ItemDatabase.GetItemDisplayName(productItemId)} x1.");
+            UIManager.Instance?.ShowPrompt($"Collected {ItemDatabase.GetItemDisplayName(productItemId)} x{qty}.");
             Destroy(gameObject);
         }
     }

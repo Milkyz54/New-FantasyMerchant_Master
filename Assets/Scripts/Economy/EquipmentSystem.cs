@@ -71,6 +71,26 @@ namespace FantasyMerchant.Economy
             LoadEquipDataIfNeeded();
         }
 
+        /// <summary>EditMode tests (Awake may not run).</summary>
+        public void RegisterInstanceForEditModeTests()
+        {
+            if (Instance != null && Instance != this)
+            {
+                return;
+            }
+
+            Instance = this;
+            LoadEquipDataIfNeeded();
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
         private void LoadEquipDataIfNeeded()
         {
             if (dataLoaded)
@@ -114,6 +134,11 @@ namespace FantasyMerchant.Economy
             {
                 Debug.LogWarning("[EquipmentSystem] Failed to parse ItemDB.json: " + ex.Message);
             }
+        }
+
+        public void EnsureEquipDataLoaded()
+        {
+            LoadEquipDataIfNeeded();
         }
 
         public bool IsEquippable(string itemId)
@@ -165,6 +190,34 @@ namespace FantasyMerchant.Economy
             return slot == EquipmentSlot.Weapon ? EquippedWeaponId : EquippedArmorId;
         }
 
+        /// <summary>Save-load only — sets equipped ids and base stat bonuses (no inventory mutation).</summary>
+        public void ApplyPersistenceEquippedState(string weaponId, string armorId)
+        {
+            EquippedWeaponId = string.IsNullOrWhiteSpace(weaponId) ? null : weaponId.Trim();
+            EquippedArmorId = string.IsNullOrWhiteSpace(armorId) ? null : armorId.Trim();
+
+            PlayerStats ps = PlayerStats.Instance;
+            if (ps == null)
+            {
+                OnEquipmentChanged?.Invoke();
+                return;
+            }
+
+            ApplyBaseBonusForItem(EquippedWeaponId, ps);
+            ApplyBaseBonusForItem(EquippedArmorId, ps);
+            OnEquipmentChanged?.Invoke();
+        }
+
+        private void ApplyBaseBonusForItem(string itemId, PlayerStats ps)
+        {
+            if (string.IsNullOrWhiteSpace(itemId) || !TryGetBonuses(itemId, out int atk, out int def))
+            {
+                return;
+            }
+
+            ps.ApplyEquipmentBonus(atk, def);
+        }
+
         public bool Equip(string itemId)
         {
             if (string.IsNullOrWhiteSpace(itemId))
@@ -203,6 +256,32 @@ namespace FantasyMerchant.Economy
             else
             {
                 EquippedArmorId = trimmed;
+            }
+
+            OnEquipmentChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>Hero-bag equip path — clears slot stats without merchant inventory mutation.</summary>
+        public bool ReleaseEquippedSlot(EquipmentSlot slot)
+        {
+            string equipped = slot == EquipmentSlot.Weapon ? EquippedWeaponId : EquippedArmorId;
+            if (string.IsNullOrWhiteSpace(equipped))
+            {
+                return false;
+            }
+
+            TryGetBonuses(equipped, out int atk, out int def);
+            PlayerStats ps = PlayerStats.Instance;
+            ps?.RemoveEquipmentBonus(atk, def);
+
+            if (slot == EquipmentSlot.Weapon)
+            {
+                EquippedWeaponId = null;
+            }
+            else
+            {
+                EquippedArmorId = null;
             }
 
             OnEquipmentChanged?.Invoke();

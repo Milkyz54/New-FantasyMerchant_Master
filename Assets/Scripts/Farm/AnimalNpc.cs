@@ -16,7 +16,7 @@ namespace FantasyMerchant.Farm
         [SerializeField] private float wanderSpeed = 1.25f;
         [SerializeField] private float pickTargetIntervalMin = 2f;
         [SerializeField] private float pickTargetIntervalMax = 4.5f;
-        [SerializeField] private int interactPriority = 8;
+        [SerializeField] private int interactPriority = 12;
 
         private Rect walkBounds;
         private Vector2 target;
@@ -141,6 +141,12 @@ namespace FantasyMerchant.Farm
         {
             if (nextInteractOpensManagementPanel)
             {
+                if (AnimalFeedAction.TryActiveFeed(penInstanceGuid, slotIndex, animalDefId, out _))
+                {
+                    nextInteractOpensManagementPanel = false;
+                    return;
+                }
+
                 AnimalBarnInteractPanel.EnsureWorldInstance();
                 AnimalBarnInteractPanel.Instance?.Open(penInstanceGuid, slotIndex, animalDefId);
                 nextInteractOpensManagementPanel = false;
@@ -151,8 +157,20 @@ namespace FantasyMerchant.Farm
             AnimalFarmSystem afs = AnimalFarmSystem.Instance;
             if (afs != null && afs.TryPetSlot(penInstanceGuid, slotIndex))
             {
+                AnimalPetHeartPopupBridge.PlayPetHeart(penInstanceGuid, slotIndex);
                 string name = ItemDatabase.GetAnimalDisplayNameById(animalDefId);
-                UIManager.Instance?.ShowPrompt($"You petted {name}! ❤️");
+                if (afs.TryGetPen(penInstanceGuid, out AnimalPenState pen) &&
+                    slotIndex >= 0 &&
+                    slotIndex < pen.slots.Count &&
+                    pen.slots[slotIndex] != null)
+                {
+                    UIManager.Instance?.ShowPrompt(
+                        $"You petted {name}! {AnimalAffectionRules.FormatBondLabel(pen.slots[slotIndex].affection)}");
+                }
+                else
+                {
+                    UIManager.Instance?.ShowPrompt($"You petted {name}!");
+                }
             }
 
             nextInteractOpensManagementPanel = true;

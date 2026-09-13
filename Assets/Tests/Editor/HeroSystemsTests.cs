@@ -241,6 +241,7 @@ namespace FantasyMerchant.Tests.Editor
 
             roster.Initialize();
             inventory.Initialize();
+            exchange.Initialize(roster, inventory);
             inventory.AddItem("HEART_T2", 1);
 
             bool ok = exchange.ExchangeBossHeartForGrade("HERO_A", "HEART_T2");

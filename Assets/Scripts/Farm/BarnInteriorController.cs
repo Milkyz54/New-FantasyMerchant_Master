@@ -158,6 +158,10 @@ namespace FantasyMerchant.Farm
             activePenGuid = penGuid;
             penBounds = new Rect(-penHalfWidth, -penHalfHeight, penHalfWidth * 2f, penHalfHeight * 2f);
             Rect bounds = penBounds;
+            BarnInteriorPenVisualRules.EnsurePenVisual(transform, penHalfWidth, penHalfHeight);
+
+            float animalSize = LivestockPenAnimalProxyLayoutRules.ResolveAnimalVisualWorldUnits();
+            float interactMult = LivestockPenAnimalProxyLayoutRules.ResolveInteractColliderLocalMultiplier();
 
             for (int i = 0; i < pen.slots.Count; i++)
             {
@@ -176,12 +180,13 @@ namespace FantasyMerchant.Farm
 
                 SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
                 Texture2D t = Texture2D.whiteTexture;
-                sr.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 64f);
+                sr.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 1f);
                 sr.sortingOrder = 50;
+                go.transform.localScale = new Vector3(animalSize, animalSize, 1f);
 
                 BoxCollider2D box = go.AddComponent<BoxCollider2D>();
                 box.isTrigger = true;
-                box.size = Vector2.one * animalColliderSize;
+                box.size = Vector2.one * interactMult;
 
                 AnimalNpc npc = go.AddComponent<AnimalNpc>();
                 npc.Configure(penGuid, i, slot.animalDefId, bounds);

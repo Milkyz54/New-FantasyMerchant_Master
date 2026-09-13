@@ -1,0 +1,271 @@
+using FantasyMerchant.Player;
+using FantasyMerchant.Utilities;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace FantasyMerchant.City
+{
+    public sealed class CommercialPadPlacedBuildingPanel : MonoBehaviour
+    {
+        private static CommercialPadPlacedBuildingPanel instance;
+
+        public static bool IsPanelOpen =>
+            instance != null && instance.panelRoot != null && instance.panelRoot.activeSelf;
+
+        private GameObject panelRoot;
+        private TextMeshProUGUI titleText;
+        private TextMeshProUGUI bodyText;
+        private Button upgradeButton;
+        private Button storeButton;
+        private Button closeButton;
+        private CommercialPadPlacedBuildingPick boundPick;
+
+        public static CommercialPadPlacedBuildingPanel EnsureInstance()
+        {
+            if (instance != null)
+            {
+                instance.EnsureStoreButtonExists();
+                return instance;
+            }
+
+            GameObject host = new GameObject(nameof(CommercialPadPlacedBuildingPanel));
+            instance = host.AddComponent<CommercialPadPlacedBuildingPanel>();
+            instance.BuildUi();
+            return instance;
+        }
+
+        public void Open(CommercialPadPlacedBuildingPick pick)
+        {
+            boundPick = pick;
+            if (boundPick != null
+                && string.IsNullOrWhiteSpace(boundPick.InstanceGuid)
+                && boundPick.MarkerRoot != null
+                && CommercialPadPlacedBuildingPickRules.TryParseMarkerName(
+                    boundPick.MarkerRoot.name,
+                    out _,
+                    out string guidSuffix)
+                && CommercialPadPlacedBuildingResolveBridge.TryResolveInstanceGuid(guidSuffix, out string resolved))
+            {
+                boundPick = CommercialPadPlacedBuildingPick.Commercial(
+                    pick.BuildingId,
+                    resolved,
+                    pick.MarkerRoot);
+            }
+            EnsureInstance();
+            EnsureStoreButtonExists();
+            if (panelRoot != null)
+            {
+                panelRoot.SetActive(true);
+            }
+
+            UtilityPopupManager.NotifyUpgradePanelOpening();
+            Refresh();
+        }
+
+        public void Close()
+        {
+            if (panelRoot != null)
+            {
+                panelRoot.SetActive(false);
+            }
+
+            boundPick = null;
+            UtilityPopupManager.NotifyUpgradePanelClosed();
+        }
+
+        private void Update()
+        {
+            if (panelRoot == null || !panelRoot.activeSelf)
+            {
+                return;
+            }
+
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                Close();
+            }
+        }
+
+        private void BuildUi()
+        {
+            Canvas canvas = gameObject.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = short.MaxValue - 19;
+            gameObject.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            gameObject.AddComponent<GraphicRaycaster>();
+
+            panelRoot = new GameObject("CommercialPadPanelRoot");
+            panelRoot.transform.SetParent(transform, false);
+            RectTransform panelRt = panelRoot.AddComponent<RectTransform>();
+            panelRt.sizeDelta = new Vector2(
+                CommercialPadPlacedBuildingPanelLayoutBridge.PanelWidth,
+                CommercialPadPlacedBuildingPanelLayoutBridge.PanelHeight);
+            panelRt.anchorMin = panelRt.anchorMax = panelRt.pivot = new Vector2(0.5f, 0.5f);
+            panelRoot.AddComponent<Image>().color = new Color(0.08f, 0.1f, 0.14f, 0.96f);
+
+            titleText = CreateLabel(panelRoot.transform, "Title", new Vector2(0f, 132f), 400f, 36f, 20, FontStyles.Bold);
+            titleText.alignment = TextAlignmentOptions.Center;
+            bodyText = CreateLabel(
+                panelRoot.transform,
+                "Body",
+                new Vector2(0f, CommercialPadPlacedBuildingPanelLayoutBridge.BodyAnchoredY),
+                400f,
+                CommercialPadPlacedBuildingPanelLayoutBridge.BodyHeight,
+                14,
+                FontStyles.Normal);
+            bodyText.enableWordWrapping = true;
+            bodyText.overflowMode = TextOverflowModes.Overflow;
+
+            GameObject footer = new GameObject("Footer");
+            footer.transform.SetParent(panelRoot.transform, false);
+            RectTransform footerRt = footer.AddComponent<RectTransform>();
+            footerRt.sizeDelta = new Vector2(400f, 52f);
+            footerRt.anchoredPosition = new Vector2(0f, CommercialPadPlacedBuildingPanelLayoutBridge.FooterAnchoredY);
+            footer.AddComponent<Image>().color = new Color(0.05f, 0.07f, 0.1f, 0.95f);
+
+            upgradeButton = CreateButton(footer.transform, "UpgradeButton", "Upgrade", new Vector2(-130f, 0f));
+            storeButton = CreateButton(footer.transform, "StoreButton", "Store in bag", new Vector2(0f, 0f));
+            closeButton = CreateButton(footer.transform, "CloseButton", "Close", new Vector2(130f, 0f));
+            upgradeButton.onClick.AddListener(OnUpgradeClicked);
+            storeButton.onClick.AddListener(OnStoreClicked);
+            closeButton.onClick.AddListener(Close);
+            panelRoot.SetActive(false);
+        }
+
+        private void Refresh()
+        {
+            if (boundPick == null)
+            {
+                return;
+            }
+
+            if (titleText != null)
+            {
+                titleText.text = BuildingDataCatalog.GetBuildingDisplayName(boundPick.BuildingId);
+            }
+
+            if (bodyText != null)
+            {
+                bodyText.text = CommercialPadPlacedBuildingPanelBodyBridge.Format(
+                    boundPick.BuildingId,
+                    boundPick.InstanceGuid);
+            }
+
+            EnsureExpandedLayout();
+
+            if (upgradeButton != null && boundPick != null)
+            {
+                CommercialUpgradeButtonState state = CommercialPadPlacedBuildingUpgradeButtonBridge.Resolve(
+                    boundPick.BuildingId,
+                    boundPick.InstanceGuid);
+                upgradeButton.interactable = state.Interactable;
+                TextMeshProUGUI label = upgradeButton.GetComponentInChildren<TextMeshProUGUI>();
+                if (label != null)
+                {
+                    label.text = state.Label;
+                }
+            }
+        }
+
+        private void OnUpgradeClicked()
+        {
+            if (boundPick == null)
+            {
+                return;
+            }
+
+            CommercialPadPlacedBuildingUpgradeButtonBridge.TryExecuteUpgrade(boundPick.InstanceGuid);
+            Refresh();
+        }
+
+        private void OnStoreClicked()
+        {
+            if (boundPick == null)
+            {
+                return;
+            }
+
+            string title = BuildingDataCatalog.GetBuildingDisplayName(boundPick.BuildingId);
+            PlacedBuildingStoreConfirmPanel.Show(title, () =>
+            {
+                if (CommercialPadBuildingSystemStoreToBagBridge.TryStoreToBag(
+                        boundPick.BuildingId,
+                        boundPick.InstanceGuid,
+                        boundPick.MarkerRoot))
+                {
+                    Close();
+                }
+            });
+        }
+
+        private void EnsureExpandedLayout()
+        {
+            if (panelRoot == null || bodyText == null)
+            {
+                return;
+            }
+
+            Transform footer = panelRoot.transform.Find("Footer");
+            CommercialPadPlacedBuildingPanelLayoutBridge.ApplyExpandedLayout(
+                panelRoot.GetComponent<RectTransform>(),
+                bodyText.rectTransform,
+                footer != null ? footer.GetComponent<RectTransform>() : null);
+        }
+
+        private void EnsureStoreButtonExists()
+        {
+            if (storeButton != null || panelRoot == null)
+            {
+                return;
+            }
+
+            Transform footer = panelRoot.transform.Find("Footer");
+            if (footer == null)
+            {
+                return;
+            }
+
+            storeButton = CreateButton(footer.transform, "StoreButton", "Store in bag", new Vector2(0f, 0f));
+            storeButton.onClick.AddListener(OnStoreClicked);
+        }
+
+        private static TextMeshProUGUI CreateLabel(
+            Transform parent,
+            string name,
+            Vector2 pos,
+            float width,
+            float height,
+            int fontSize,
+            FontStyles style)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(width, height);
+            rt.anchoredPosition = pos;
+            TextMeshProUGUI text = go.AddComponent<TextMeshProUGUI>();
+            text.fontSize = fontSize;
+            text.fontStyle = style;
+            text.alignment = TextAlignmentOptions.TopLeft;
+            text.color = Color.white;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            return text;
+        }
+
+        private static Button CreateButton(Transform parent, string name, string label, Vector2 pos)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            RectTransform rt = go.AddComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(118f, 40f);
+            rt.anchoredPosition = pos;
+            go.AddComponent<Image>().color = new Color(0.2f, 0.35f, 0.55f, 1f);
+            Button button = go.AddComponent<Button>();
+            TextMeshProUGUI text = CreateLabel(go.transform, "Label", Vector2.zero, 110f, 30f, 13, FontStyles.Normal);
+            text.alignment = TextAlignmentOptions.Center;
+            text.text = label;
+            return button;
+        }
+    }
+}

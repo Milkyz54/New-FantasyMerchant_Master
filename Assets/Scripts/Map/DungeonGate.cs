@@ -1,3 +1,4 @@
+using FantasyMerchant.City;
 using FantasyMerchant.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -113,6 +114,30 @@ namespace FantasyMerchant.Map
             }
 
             Debug.Log("DungeonGate E pressed");
+            string activeScene = SceneManager.GetActiveScene().name;
+            Vector3 returnPos = transform.position;
+            GameObject playerGo = GameObject.FindGameObjectWithTag(playerTag);
+            if (playerGo != null)
+            {
+                returnPos = playerGo.transform.position;
+            }
+
+            returnPos.z = 0f;
+            if (string.Equals(activeScene, ForestNavContext.ForestSceneName, System.StringComparison.OrdinalIgnoreCase))
+            {
+                DungeonNavContext.SetReturn(ForestNavContext.ForestSceneName, returnPos);
+            }
+            else if (string.Equals(activeScene, CityNavContext.MainSceneName, System.StringComparison.OrdinalIgnoreCase))
+            {
+                DungeonNavContext.SetReturn(CityNavContext.MainSceneName, returnPos);
+            }
+            else
+            {
+                DungeonNavContext.SetReturn(CityNavContext.MainSceneName, returnPos);
+            }
+
+            BuildingSystem.Instance?.CacheTransientFarmPlotsNow();
+            ZoneTransitionRuntimeGuard.ApplyGuards();
             SceneManager.LoadScene(dungeonSceneName);
         }
 

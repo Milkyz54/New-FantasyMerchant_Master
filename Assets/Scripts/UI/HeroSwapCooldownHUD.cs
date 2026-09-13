@@ -1,3 +1,4 @@
+using FantasyMerchant.Hero;
 using TMPro;
 using UnityEngine;
 
@@ -30,12 +31,16 @@ namespace FantasyMerchant.UI
         {
             HeroManagementPanel.OnSwapCooldownStarted += HandleCooldownStarted;
             HeroManagementPanel.OnSwapCooldownEnded += HandleCooldownEnded;
+            HeroSwapSystem.OnSwapCooldownStarted += HandleCooldownStarted;
+            HeroSwapSystem.OnSwapCooldownEnded += HandleCooldownEnded;
         }
 
         private void OnDisable()
         {
             HeroManagementPanel.OnSwapCooldownStarted -= HandleCooldownStarted;
             HeroManagementPanel.OnSwapCooldownEnded -= HandleCooldownEnded;
+            HeroSwapSystem.OnSwapCooldownStarted -= HandleCooldownStarted;
+            HeroSwapSystem.OnSwapCooldownEnded -= HandleCooldownEnded;
         }
 
         private void Update()

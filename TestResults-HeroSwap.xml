@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-19 03:39:25Z" end-time="2026-05-19 03:39:25Z" duration="0.0204549">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="179" result="Passed" start-time="2026-05-19 03:39:25Z" end-time="2026-05-19 03:39:25Z" duration="0.020455" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1223" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="179" result="Passed" start-time="2026-05-19 03:39:25Z" end-time="2026-05-19 03:39:25Z" duration="0.016781" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="4760" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1224" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="179" result="Passed" start-time="2026-05-19 03:39:25Z" end-time="2026-05-19 03:39:25Z" duration="0.015969" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1225" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="179" result="Passed" start-time="2026-05-19 03:39:25Z" end-time="2026-05-19 03:39:25Z" duration="0.015269" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1226" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="179" result="Passed" start-time="2026-05-19 03:39:25Z" end-time="2026-05-19 03:39:25Z" duration="0.014527" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1067" name="HeroSwapPanelTests" fullname="FantasyMerchant.Tests.Editor.HeroSwapPanelTests" classname="FantasyMerchant.Tests.Editor.HeroSwapPanelTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-19 03:39:25Z" end-time="2026-05-19 03:39:25Z" duration="0.012626" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1070" name="CanAttemptSwitch_BlockedWhenCooldownActive" fullname="FantasyMerchant.Tests.Editor.HeroSwapPanelTests.CanAttemptSwitch_BlockedWhenCooldownActive" methodname="CanAttemptSwitch_BlockedWhenCooldownActive" classname="FantasyMerchant.Tests.Editor.HeroSwapPanelTests" runstate="Runnable" seed="1320102589" result="Passed" start-time="2026-05-19 03:39:25Z" end-time="2026-05-19 03:39:25Z" duration="0.005783" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1068" name="FormatCooldownMessage_ZeroDays_Ready" fullname="FantasyMerchant.Tests.Editor.HeroSwapPanelTests.FormatCooldownMessage_ZeroDays_Ready" methodname="FormatCooldownMessage_ZeroDays_Ready" classname="FantasyMerchant.Tests.Editor.HeroSwapPanelTests" runstate="Runnable" seed="285469389" result="Passed" start-time="2026-05-19 03:39:25Z" end-time="2026-05-19 03:39:25Z" duration="0.001207" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1069" name="FormatHeroDisplayName_FallbackReadable" fullname="FantasyMerchant.Tests.Editor.HeroSwapPanelTests.FormatHeroDisplayName_FallbackReadable" methodname="FormatHeroDisplayName_FallbackReadable" classname="FantasyMerchant.Tests.Editor.HeroSwapPanelTests" runstate="Runnable" seed="320098104" result="Passed" start-time="2026-05-19 03:39:25Z" end-time="2026-05-19 03:39:25Z" duration="0.000073" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

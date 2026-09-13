@@ -80,10 +80,12 @@
   - `Application Identifier` ต้องไม่ใช่ `com.DefaultCompany.2D-URP`
 - ตรวจ build gate ใน Unity menu:
   - `FantasyMerchant/Build/Validate Build Gate`
+- **บน macOS:** ถ้าจะ build **Windows** ต้องติดตั้ง module **Windows Build Support** ใน Unity Hub (Installs → เวอร์ชัน Editor → Add modules) — ไม่งั้นจะขึ้น `build target was unsupported`
 - สร้าง build ผ่านเมนู:
   - `FantasyMerchant/Build/Windows (Steam Ready)`
   - `FantasyMerchant/Build/macOS (Steam Ready)`
 - Build settings ต้องมี `Main.unity` และ `Dungeon.unity` enabled
+- **หมายเหตุ (pr-1):** สคริปต์ setup ใน `Assets/Scripts/Tools/Editor/` อยู่ใน assembly **`FantasyMerchant.Tools.Editor`** (Editor เท่านั้น) — อย่าใส่โค้ด `UnityEditor` ใต้ `FantasyMerchant.Runtime.asmdef` โดยตรง
 
 ## 9. Asset Store Ready Gate (No Code Restructure Needed)
 - รัน `FantasyMerchant/Project Setup/Prepare Project For Asset Store` อย่างน้อยหนึ่งครั้ง

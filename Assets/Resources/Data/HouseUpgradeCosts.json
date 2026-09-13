@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "rows": [
+    { "fromTier": 1, "toTier": 2, "goldCost": 100000 },
+    { "fromTier": 2, "toTier": 3, "goldCost": 300000 }
+  ]
+}

@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using FantasyMerchant.Player;
+using FantasyMerchant.UI;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace FantasyMerchant.Core
 {
@@ -22,6 +25,7 @@ namespace FantasyMerchant.Core
 
         private readonly List<Candidate> candidates = new List<Candidate>();
         private Transform playerTransform;
+        private static bool s_sceneHooked;
 
         private void Awake()
         {
@@ -38,6 +42,12 @@ namespace FantasyMerchant.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntime()
         {
+            if (!s_sceneHooked)
+            {
+                s_sceneHooked = true;
+                SceneManager.sceneLoaded += OnAnySceneLoaded;
+            }
+
             InteractionManager[] existing = UnityEngine.Object.FindObjectsByType<InteractionManager>(
                 FindObjectsInactive.Exclude,
                 FindObjectsSortMode.None);
@@ -50,12 +60,32 @@ namespace FantasyMerchant.Core
             host.AddComponent<InteractionManager>();
         }
 
+        private static void OnAnySceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (Instance != null)
+            {
+                Instance.playerTransform = null;
+            }
+        }
+
         public void RegisterCandidate(
             MonoBehaviour owner,
             Transform point,
             Func<bool> canInteract,
             Action onInteract,
             int priority = 0)
+        {
+            RegisterCandidate(owner, point, canInteract, onInteract, priority, null, null);
+        }
+
+        public void RegisterCandidate(
+            MonoBehaviour owner,
+            Transform point,
+            Func<bool> canInteract,
+            Action onInteract,
+            int priority,
+            string hintInteractKey,
+            string hintLabel)
         {
             if (owner == null || point == null || onInteract == null)
             {
@@ -71,6 +101,7 @@ namespace FantasyMerchant.Core
                     c.canInteract = canInteract;
                     c.onInteract = onInteract;
                     c.priority = priority;
+                    InteractionHintRegistry.Register(owner, point, canInteract, priority, hintInteractKey, hintLabel);
                     return;
                 }
             }
@@ -83,6 +114,7 @@ namespace FantasyMerchant.Core
                 onInteract = onInteract,
                 priority = priority
             });
+            InteractionHintRegistry.Register(owner, point, canInteract, priority, hintInteractKey, hintLabel);
         }
 
         public void UnregisterCandidate(MonoBehaviour owner)
@@ -99,10 +131,17 @@ namespace FantasyMerchant.Core
                     candidates.RemoveAt(i);
                 }
             }
+
+            InteractionHintRegistry.Unregister(owner);
         }
 
         private void Update()
         {
+            if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return;
+            }
+
             if (!Input.GetKeyDown(interactKey))
             {
                 return;
@@ -116,6 +155,10 @@ namespace FantasyMerchant.Core
 
             Candidate active = PickClosest(player.position);
             active?.onInteract?.Invoke();
+            if (active?.owner != null)
+            {
+                CoachMarkAdvanceBridge.NotifyInteractInvoked(active.owner);
+            }
         }
 
         private Candidate PickClosest(Vector3 playerPos)
@@ -154,14 +197,28 @@ namespace FantasyMerchant.Core
 
         private Transform ResolvePlayerTransform()
         {
+            PlayerStats stats = PlayerStats.Instance ??
+                UnityEngine.Object.FindFirstObjectByType<PlayerStats>(FindObjectsInactive.Include);
+            if (stats != null)
+            {
+                playerTransform = stats.transform;
+                return playerTransform;
+            }
+
             if (playerTransform != null)
             {
                 return playerTransform;
             }
 
-            GameObject player = GameObject.FindWithTag(playerTag);
-            playerTransform = player != null ? player.transform : null;
-            return playerTransform;
+            GameObject player = GameObject.FindGameObjectWithTag(playerTag);
+            if (player != null)
+            {
+                playerTransform = player.transform;
+                return playerTransform;
+            }
+
+            playerTransform = null;
+            return null;
         }
     }
 }

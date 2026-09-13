@@ -14,6 +14,15 @@ Purpose: keep AI/Cursor edits safe, reviewable, and consistent with runtime arch
 - `Assets/Scripts/Hero/HeroGradeExchangeSystem.cs`
 - `Assets/Scripts/Economy/CityFinanceSystem.cs`
 
+### Stabilized — UI Polish track OFFICIAL CLOSE (verified runtime 2026-06-23)
+
+> Marriage / propose / hero-bag purchase flow ผ่าน EditMode 1142/1142 + PlayMode 44/44 + manual runtime แล้ว — แก้เฉพาะเมื่อ owner อนุมัติ (กัน regress flow ที่ verify ยากผ่าน automated test เพราะเป็น MonoBehaviour runtime)
+
+- `Assets/Scripts/NPC/MarriageSystem.cs`
+- `Assets/Scripts/NPC/ProposeInteraction.cs`
+- `Assets/Scripts/NPC/WeddingShopNpc.cs`
+- `Assets/Scripts/Inventory/MarriageWeddingRingInventoryBridge.cs`
+
 ## Allowed Changes
 
 - UI layout/text/prefab hookups (`Assets/Scripts/UI/*`, scene UI objects)

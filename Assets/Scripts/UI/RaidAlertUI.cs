@@ -12,6 +12,7 @@ namespace FantasyMerchant.UI
         [SerializeField] private TextMeshProUGUI victoryText;
         [SerializeField] private Image flashOverlay;
         [SerializeField, Min(0f)] private float flashDuration = 0.2f;
+        [SerializeField, Min(1f)] private float transientBannerSeconds = 5f;
         [SerializeField] private bool showRegardlessOfPhase;
 
         /// <summary>
@@ -20,6 +21,7 @@ namespace FantasyMerchant.UI
         private bool raidPresentationActive;
 
         private Coroutine warningRoutine;
+        private Coroutine transientHideRoutine;
         private static Sprite cachedWhiteSprite;
 
         public bool ShouldRemainVisibleRegardlessOfPhase()
@@ -55,6 +57,11 @@ namespace FantasyMerchant.UI
 
         public void ShowWarning(float seconds)
         {
+            if (!this)
+            {
+                return;
+            }
+
             EnsureDefaultPresentation();
             transform.SetAsLastSibling();
             if (countdownText != null)
@@ -78,13 +85,25 @@ namespace FantasyMerchant.UI
 
         public void ShowVictory()
         {
+            if (!this)
+            {
+                return;
+            }
+
             EnsureDefaultPresentation();
+            if (countdownText != null)
+            {
+                countdownText.text = string.Empty;
+                countdownText.gameObject.SetActive(false);
+            }
+
             if (victoryText != null)
             {
                 victoryText.text = "Victory!";
                 victoryText.gameObject.SetActive(true);
             }
 
+            ScheduleHideTransientMessages(transientBannerSeconds);
             Debug.Log("[RaidAlertUI] Raid cleared");
         }
 
@@ -99,6 +118,11 @@ namespace FantasyMerchant.UI
 
         private void EnsureDefaultPresentation()
         {
+            if (!this)
+            {
+                return;
+            }
+
             if (flashOverlay != null && countdownText != null && victoryText != null)
             {
                 return;
@@ -241,6 +265,11 @@ namespace FantasyMerchant.UI
             float remaining = Mathf.Max(0f, seconds);
             while (remaining > 0f)
             {
+                if (!this)
+                {
+                    yield break;
+                }
+
                 if (countdownText != null)
                 {
                     countdownText.text = $"Raid incoming in {Mathf.CeilToInt(remaining)}s";
@@ -255,6 +284,35 @@ namespace FantasyMerchant.UI
             {
                 countdownText.text = "Raid active!";
             }
+
+            ScheduleHideTransientMessages(transientBannerSeconds);
+        }
+
+        private void ScheduleHideTransientMessages(float seconds)
+        {
+            if (transientHideRoutine != null)
+            {
+                StopCoroutine(transientHideRoutine);
+            }
+
+            transientHideRoutine = StartCoroutine(HideTransientMessagesRoutine(seconds));
+        }
+
+        private IEnumerator HideTransientMessagesRoutine(float seconds)
+        {
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.1f, seconds));
+            if (countdownText != null)
+            {
+                countdownText.text = string.Empty;
+                countdownText.gameObject.SetActive(false);
+            }
+
+            if (victoryText != null)
+            {
+                victoryText.gameObject.SetActive(false);
+            }
+
+            transientHideRoutine = null;
         }
 
         private IEnumerator FlashOnce()

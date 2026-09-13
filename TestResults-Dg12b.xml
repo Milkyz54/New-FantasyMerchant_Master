@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-21 10:32:08Z" end-time="2026-05-21 10:32:08Z" duration="0.0294882">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="383" result="Passed" start-time="2026-05-21 10:32:08Z" end-time="2026-05-21 10:32:08Z" duration="0.029488" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1494" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="383" result="Passed" start-time="2026-05-21 10:32:08Z" end-time="2026-05-21 10:32:08Z" duration="0.025312" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="31408" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1495" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="383" result="Passed" start-time="2026-05-21 10:32:08Z" end-time="2026-05-21 10:32:08Z" duration="0.023887" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1496" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="383" result="Passed" start-time="2026-05-21 10:32:08Z" end-time="2026-05-21 10:32:08Z" duration="0.022448" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1497" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="383" result="Passed" start-time="2026-05-21 10:32:08Z" end-time="2026-05-21 10:32:08Z" duration="0.021029" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1111" name="DungeonFloorLayoutGridConnectivityFixRulesTests" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-21 10:32:08Z" end-time="2026-05-21 10:32:08Z" duration="0.017054" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1113" name="AllFloors_AfterFix_NoOneTileBottleneck" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests.AllFloors_AfterFix_NoOneTileBottleneck" methodname="AllFloors_AfterFix_NoOneTileBottleneck" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests" runstate="Runnable" seed="315765159" result="Passed" start-time="2026-05-21 10:32:08Z" end-time="2026-05-21 10:32:08Z" duration="0.009069" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1112" name="AllFloors_AfterFix_SingleConnectedComponent" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests.AllFloors_AfterFix_SingleConnectedComponent" methodname="AllFloors_AfterFix_SingleConnectedComponent" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests" runstate="Runnable" seed="36118805" result="Passed" start-time="2026-05-21 10:32:08Z" end-time="2026-05-21 10:32:08Z" duration="0.001987" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1114" name="AllFloors_AfterFix_SpawnRegionsReachMain" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests.AllFloors_AfterFix_SpawnRegionsReachMain" methodname="AllFloors_AfterFix_SpawnRegionsReachMain" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests" runstate="Runnable" seed="1098233199" result="Passed" start-time="2026-05-21 10:32:08Z" end-time="2026-05-21 10:32:08Z" duration="0.000579" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1115" name="Floor5_RawLayout_HasMultipleComponents_BeforeRuntimeOnly" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests.Floor5_RawLayout_HasMultipleComponents_BeforeRuntimeOnly" methodname="Floor5_RawLayout_HasMultipleComponents_BeforeRuntimeOnly" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests" runstate="Runnable" seed="1002069210" result="Passed" start-time="2026-05-21 10:32:08Z" end-time="2026-05-21 10:32:08Z" duration="0.000108" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -8,8 +8,84 @@
 |---|---|
 | **Unity** | 6000.3.12f1 · 2D Top-Down · Stardew-Style · Real-Time Combat |
 | **Version** | v7.0 FINAL — v6.0 + Swap Cooldown 10 min + Daily Grade S/A/B/F + Ape Safety Rule confirmed |
-| **Last Updated** | 2026-04-27 |
-| **สถานะ** | Core Loop ✅ Done · Phase A Features 🔄 ทำตอนเย็น · Art/Sound ⏳ รอ Asset |
+| **Last Updated (design)** | 2026-04-27 |
+| **Last Updated (progress sync)** | **2026-05-29** — ดูบล็อก 📌 ด้านล่าง |
+| **สถานะ (design doc)** | Core Loop ✅ · Step 0–10 ✅ · Phase A prompts ยังเป็นแผนเดิม |
+| **สถานะ (implementation จริง)** | **→ ดู [`Project_Systems_Status.md`](../Dev/Project_Systems_Status.md) + [`WORK_Master_Order_After_Hero_v1_0.md`](Ui%20polish%20and%20onboarding%20design/WORK_Master_Order_After_Hero_v1_0.md)** |
+
+---
+
+## 📌 สถานะปัจจุบัน (sync 2026-05-29 · branch `pr-1` · เครื่องใหม่)
+
+> เอกสาร v7 นี้ = **Game Design Bible + Prompt แรก** (2026-04) · โปรเจกทำไปไกลกว่า Part 4 มากแล้ว  
+> ใช้บล็อกนี้ + เอกสารอ้างอิงเป็น **ความจริงล่าสุด** — อย่าอ่าน Part 3/4 ด้านล่างเป็นสถานะปัจจุบัน
+
+### ลำดางานหลัก (Post-Hero)
+
+| # | ชุดงาน | สถานะ |
+|---|--------|--------|
+| [0] | Phase 4 Utilities §U1–U7 | ✅ OFFICIAL CLOSE (2026-05-22) |
+| [1] | Hero System HS1–HS13 | ✅ OFFICIAL CLOSE (2026-05-24) |
+| [2] | Merchant Progression MP1–MP5 | ✅ OFFICIAL CLOSE (2026-05-24) |
+| [3] | Building data P2 (buff JSON) | ✅ OFFICIAL CLOSE (2026-05-20) |
+| [4] | UI Polish P1-A/B/C | ✅ OFFICIAL CLOSE (2026-05-26) |
+| [4] | UI Polish P2–P6 | ⏳ ยังไม่เริ่ม |
+| [4] | Phase NC (World Collision) | 🔄 โค้ดลงครบ · **manual ค้าง · เลื่อนท้ายสุด** (มิ้ว 2026-05-29) |
+| [5a] | FarmEquipment_Craft (ข้อมูล/สูตร) | 🔄 **บางส่วน** — Common tools + วัตถุดิบ gather ลง ItemDB แล้ว · Rare/Fishing/Deco/สูตร ยัง `[ ]` |
+| [5b] | Farm Enhancement (ระบบ) | 🔄 **WF-LOOP ✅** (2026-05-29) · ถัดไป [5a] data |
+
+### Regression ล่าสุด (ยืนยันระบบเดิมไม่พัง · 2026-05-29 เครื่องใหม่)
+
+| Platform | ผล | หมายเหตุ |
+|----------|-----|----------|
+| **EditMode** | **814/814 Passed** | หลัง C-2 (+7 tests) |
+| **PlayMode** | **44/44 Passed** (2026-05-29) | มิ้ว re-run หลัง C-2 manual |
+
+ชุด regression หลักที่ยืนยันผ่าน: `SaveSystemTests` · `MarketSystemTests` · `HeroSystemsTests` · `FarmLifecycleTests` · `FarmPlotPersistenceHardeningTests` · `MainSceneWiringTests` · `DelinquencySystemTests` · `BossRaidManagerTests` · `SeasonSystemTests` · `MultiSceneZoneIntegrationTests` · ฯลฯ
+
+### ✅ FT-VERIFY ปิดแล้ว (2026-05-29)
+
+**Checkpoint:** [`FarmTools_FreeformTilling_VERIFY_Checkpoint.md`](FarmEnhancement/FarmTools_FreeformTilling_VERIFY_Checkpoint.md) — **OFFICIAL CLOSE**
+
+| ส่วน | สถานะ |
+|------|--------|
+| **A — EditMode** | ✅ 801/801 |
+| **B — Manual** | ✅ 5/5 (มิ้ว sign-off) |
+| **PlayMode regression** | ✅ 44/44 |
+
+**🛑 ถัดไป:** [5a] `FarmEquipment_Craft` §FE-PF (ข้อมูล/สูตร)
+
+### ✅ C-2 Water/Harvest ปิดแล้ว (2026-05-29)
+
+**Checkpoint:** [`FarmWorldTile_WaterHarvest_C2_VERIFY_Checkpoint.md`](FarmEnhancement/FarmWorldTile_WaterHarvest_C2_VERIFY_Checkpoint.md) — **OFFICIAL CLOSE**
+
+| ส่วน | สถานะ |
+|------|--------|
+| **A — EditMode** | ✅ 814/814 |
+| **B — Manual** | ✅ มิ้ว sign-off |
+| **C — PlayMode regression** | ✅ 44/44 |
+
+**World Farm Loop:** FT-VERIFY → C-1 → C-2 = **ขุด→ปลูก→รด→เก็บ** บน `WorldFarmTile` ✅
+
+**Checkpoint:** [`FarmActivePlanting_C1_VERIFY_Checkpoint.md`](FarmEnhancement/FarmActivePlanting_C1_VERIFY_Checkpoint.md) — **OFFICIAL CLOSE**
+
+| ส่วน | สถานะ |
+|------|--------|
+| **A — EditMode** | ✅ 807/807 |
+| **B — Manual** | ✅ B-1–B-8 มิ้ว · B-9 regression proxy |
+| **C — PlayMode regression** | ✅ 44/44 |
+
+### Phase A (v7 Part 4) vs ความจริงใน repo
+
+| Feature v7 | ใน repo ตอนนี้ |
+|------------|----------------|
+| A1 HP Bar | ✅ มี (`HPBarUI`) |
+| A2 Sleep + Save | ✅ มี (`SleepPanel`, `HouseInteraction`) |
+| A3 Daily Summary | 🟡 มี panel — logic เต็ม (grade/debt) ยังไม่ครบ spec v7 |
+| A4 Quit Game | 🟡 ตรวจใน repo แยก |
+| A5 Crafting | ✅ มีหลายระบบ (FoodCraft, WeaponCraft ฯลฯ) |
+| A6 Kappa | ✅ OFFICIAL CLOSE |
+| A7 Contextual Tutorial | ⏳ รอ UI Polish P2 Onboarding |
 
 ---
 
@@ -136,6 +212,8 @@
 ---
 
 # PART 3 — สถานะระบบทั้งหมด
+
+> ⚠️ **Historical snapshot (2026-04-27)** — สถานะจริงล่าสุดดูบล็อก 📌 ด้้านบน + [`Project_Systems_Status.md`](../Dev/Project_Systems_Status.md)
 
 ## ✅ พร้อมแล้ว
 
@@ -1000,17 +1078,20 @@ STOP after Gate Checklist. Wait for Unity Console result.
 
 ---
 
-## สรุป Feature ทั้งหมดที่ต้องทำ (อัปเดต)
+## สรุป Feature ทั้งหมดที่ต้องทำ (อัปเดต 2026-05-29)
 
-| Feature | ระบบ | สถานะ |
+> ⚠️ ตาราง Phase A ด้านบน (Part 4) = prompt เดิม · ตารางนี้ = **สถานะจริงใน repo**
+
+| Feature | ระบบ | สถานะใน repo |
 |---|---|---|
-| A1 | ❤️ HP Bar UI บน Enemy/Boss | ⏳ ทำตอนเย็น |
-| A2 | 🏠 บ้านพักนอน + เซฟอัตโนมัติ | ⏳ ทำตอนเย็น |
-| A3 | 📋 สรุปผลรายวัน | ⏳ ทำตอนเย็น |
-| A4 | 🚪 ปุ่มออกเกม + เซฟก่อนออก | ⏳ ทำตอนเย็น |
-| A5 | 🔨 แปรรูปวัตถุดิบ | ⏳ ทำตอนเย็น |
-| A6 | 🥒 กัปปะแห่งสายฝน | ⏳ ทำตอนเย็น |
-| A7 | 🎓 Contextual Tutorial (4 Pain Points) | ⏳ ทำหลัง A6 |
+| A1 | ❤️ HP Bar UI บน Enemy/Boss | ✅ `HPBarUI` |
+| A2 | 🏠 บ้านพักนอน + เซฟอัตโนมัติ | ✅ `SleepPanel` + `HouseInteraction` |
+| A3 | 📋 สรุปผลรายวัน | 🟡 panel มี · grade/debt logic ยังไม่ครบ spec v7 |
+| A4 | 🚪 ปุ่มออกเกม + เซฟก่อนออก | 🟡 ตรวจแยก |
+| A5 | 🔨 แปรรูปวัตถุดิบ | ✅ FoodCraft / WeaponCraft ฯลฯ |
+| A6 | 🥒 กัปปะแห่งสายฝน | ✅ OFFICIAL CLOSE |
+| A7 | 🎓 Contextual Tutorial | ⏳ รอ UI Polish P2 |
+| **Post-v7 [5b]** | 🌾 Farm Tools + Free-form Tilling + C-1 Planting | ✅ **C-1 OFFICIAL CLOSE** (2026-05-29) · ถัดไป water/harvest |
 
 ### 🆕 รายละเอียดเพิ่มเติม Feature A3 — สรุปผลรายวัน (v7.0)
 

@@ -1,0 +1,37 @@
+namespace FantasyMerchant.UI
+{
+    /// <summary>Entry points for pickup feedback (§P1-A) — keeps hooks minimal in gameplay files.</summary>
+    public static class ItemPickupNotifyBridge
+    {
+        public static void NotifyMerchantCollected(string itemId, int amount)
+        {
+            ItemPickupPopup.ShowCollected(itemId, amount);
+        }
+
+        public static void NotifyDungeonCollected(string itemId, int amount)
+        {
+            ItemPickupPopup.ShowCollected(itemId, amount);
+        }
+
+        public static void NotifyHeroBagCollected(string itemId, int amount)
+        {
+            ItemPickupPopup.ShowCollected(itemId, amount);
+        }
+
+        public static void NotifyHeroBagFull(string itemId, int amount)
+        {
+            ItemPickupPopup.ShowBagFull(itemId, amount);
+        }
+
+        public static void OpenHeroBagFromPickupUi()
+        {
+            HeroInventoryPanelOpenBridge.ToggleHeroBagPanel();
+        }
+
+        public static void ShowBossHeartRecipeHint()
+        {
+            UIManager.Instance?.ShowPrompt(
+                "BossHeart: visit Zincrae at the Night Market or use Magic Fruit recipes.");
+        }
+    }
+}

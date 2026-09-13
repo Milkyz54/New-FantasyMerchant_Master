@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using FantasyMerchant.City;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Fishing;
+using FantasyMerchant.Hero;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -56,12 +58,17 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
+            if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return;
+            }
+
             if (!Input.GetKeyDown(KeyCode.I))
             {
                 return;
             }
 
-            Toggle();
+            HeroInventoryPanelOpenBridge.ToggleHeroBagPanel();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -74,6 +81,13 @@ namespace FantasyMerchant.UI
 
             GameObject host = new GameObject(nameof(InventoryPanel));
             host.AddComponent<InventoryPanel>();
+        }
+
+        public bool IsPanelOpen => panelOpen;
+
+        public void Open()
+        {
+            SetPanelOpen(true);
         }
 
         public void Toggle()
@@ -93,6 +107,10 @@ namespace FantasyMerchant.UI
             if (open)
             {
                 RebuildRows();
+            }
+            else
+            {
+                ItemDetailPanelOpenBridge.Close();
             }
         }
 
@@ -147,9 +165,10 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            for (int i = scrollContent.childCount - 1; i >= 0; i--)
+            // Destroy() is deferred to end-of-frame; rebuilding in the same frame stacks old + new rows (overlapping UI).
+            while (scrollContent.childCount > 0)
             {
-                Destroy(scrollContent.GetChild(i).gameObject);
+                DestroyImmediate(scrollContent.GetChild(0).gameObject);
             }
 
             InventorySystem inv = InventorySystem.Instance;
@@ -206,6 +225,8 @@ namespace FantasyMerchant.UI
         {
             string nameEn = ResolveDisplayNameEnglish(itemId);
             bool place = IsPlaceEligible(itemId);
+            bool scatterFishFood = LakeFishFoodUseRules.IsFishFood(itemId);
+            bool recoveryFood = HeroFoodInventoryUseBridge.IsRecoveryFoodItemId(itemId);
 
             GameObject row = CreateChild(scrollContent.gameObject, "Row_" + itemId, true);
             LayoutElement rowLe = row.AddComponent<LayoutElement>();
@@ -248,17 +269,70 @@ namespace FantasyMerchant.UI
                 mi.SetColor(TMPro.ShaderUtilities.ID_OutlineColor, OutlineBrown);
             }
 
-            if (place)
+            if (recoveryFood)
+            {
+                string idForFood = itemId;
+                HeroFoodInventoryUseBridge.AttachDoubleClickUse(lineGo, idForFood,
+                    () =>
+                    {
+                        SetPanelOpen(false);
+                        RebuildRows();
+                    });
+            }
+
+            if (place || scatterFishFood || recoveryFood)
             {
                 GameObject btnCol = CreateChild(row, "Actions", true);
                 LayoutElement ble = btnCol.AddComponent<LayoutElement>();
-                ble.preferredWidth = 120f;
+                int actionCount = (place ? 1 : 0) + (scatterFishFood ? 1 : 0) + (recoveryFood ? 1 : 0);
+                ble.preferredWidth = actionCount > 1 ? 220f : 120f;
                 string idCaptured = itemId;
-                Button placeBtn = CreateButton(btnCol.transform, "Place", "Place", 22, ActionTeal,
-                    () => OnPlaceClicked(idCaptured));
-                LayoutElement ple = placeBtn.gameObject.AddComponent<LayoutElement>();
-                ple.preferredWidth = 110f;
-                ple.preferredHeight = 42f;
+
+                if (place)
+                {
+                    Button placeBtn = CreateButton(btnCol.transform, "Place", "Place", 22, ActionTeal,
+                        () => OnPlaceClicked(idCaptured));
+                    LayoutElement ple = placeBtn.gameObject.AddComponent<LayoutElement>();
+                    ple.preferredWidth = 110f;
+                    ple.preferredHeight = 42f;
+                }
+
+                if (scatterFishFood)
+                {
+                    Button useBtn = CreateButton(btnCol.transform, "Use", "Use", 22, ActionTeal,
+                        () => OnScatterFishFoodClicked(idCaptured));
+                    LayoutElement ule = useBtn.gameObject.AddComponent<LayoutElement>();
+                    ule.preferredWidth = 110f;
+                    ule.preferredHeight = 42f;
+                }
+
+                if (recoveryFood)
+                {
+                    Button eatBtn = CreateButton(btnCol.transform, "Eat", "Eat", 22, ActionTeal,
+                        () => OnEatRecoveryFoodClicked(idCaptured));
+                    LayoutElement ele = eatBtn.gameObject.AddComponent<LayoutElement>();
+                    ele.preferredWidth = 110f;
+                    ele.preferredHeight = 42f;
+                }
+            }
+
+            ItemDetailPanelClickBindBridge.BindLeftClick(row, itemId, quantity);
+        }
+
+        private void OnEatRecoveryFoodClicked(string itemId)
+        {
+            if (HeroFoodInventoryUseBridge.TryUseFromInventoryButton(itemId, RebuildRows))
+            {
+                RebuildRows();
+            }
+        }
+
+        private void OnScatterFishFoodClicked(string itemId)
+        {
+            if (LakeFishFoodScatterBridge.TryScatterFromInventory(itemId))
+            {
+                SetPanelOpen(false);
+                RebuildRows();
             }
         }
 
@@ -309,8 +383,8 @@ namespace FantasyMerchant.UI
 
             GameObject panel = CreateChild(gameObject, "Panel", true);
             RectTransform prt = panel.GetComponent<RectTransform>();
-            prt.anchorMin = new Vector2(0.5f, 0.5f);
-            prt.anchorMax = new Vector2(0.5f, 0.5f);
+            prt.anchorMin = new Vector2(0.32f, 0.5f);
+            prt.anchorMax = new Vector2(0.32f, 0.5f);
             prt.pivot = new Vector2(0.5f, 0.5f);
             prt.sizeDelta = new Vector2(880f, 620f);
             prt.anchoredPosition = Vector2.zero;

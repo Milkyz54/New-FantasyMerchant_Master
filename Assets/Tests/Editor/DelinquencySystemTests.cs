@@ -29,8 +29,9 @@ namespace FantasyMerchant.Tests.Editor
             delinquency.Initialize(city);
             delinquency.RegisterLoan();
 
-            string sabotaged = delinquency.Evaluate(7);
-            Assert.IsFalse(string.IsNullOrWhiteSpace(sabotaged));
+            delinquency.Evaluate(3);
+            string sabotaged = CommercialPadApeSabotageBridge.TryApply(city);
+            Assert.AreEqual("AMUSEMENT_PARK", sabotaged);
             Assert.IsTrue(city.IsBuildingDamaged(sabotaged));
 
             Object.DestroyImmediate(ledgerGo);

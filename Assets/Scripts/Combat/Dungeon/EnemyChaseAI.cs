@@ -1,3 +1,5 @@
+using FantasyMerchant.Player;
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.Combat.Dungeon
@@ -47,14 +49,14 @@ namespace FantasyMerchant.Combat.Dungeon
 
         private void Update()
         {
-            GameObject playerGo = GameObject.FindWithTag(playerTag);
+            GameObject playerGo = ResolvePlayerGameObject();
             Vector2 pos = rb.position;
 
             if (playerGo == null)
             {
                 // RETURN / IDLE: no tagged player — walk home if away from spawn.
                 MoveTowardsPoint(startPosition, ref pos);
-                rb.MovePosition(pos);
+                rb.MovePosition(EnemyMovementBlockingBridge.ClampPosition(rb, pos));
                 return;
             }
 
@@ -72,13 +74,23 @@ namespace FantasyMerchant.Combat.Dungeon
                 // CHASE
                 Vector2 dir = (playerPos - pos).normalized;
                 pos += dir * (moveSpeed * Time.deltaTime);
-                rb.MovePosition(pos);
+                rb.MovePosition(EnemyMovementBlockingBridge.ClampPosition(rb, pos));
                 return;
             }
 
             // RETURN: player left detection radius
             MoveTowardsPoint(startPosition, ref pos);
-            rb.MovePosition(pos);
+            rb.MovePosition(EnemyMovementBlockingBridge.ClampPosition(rb, pos));
+        }
+
+        private GameObject ResolvePlayerGameObject()
+        {
+            if (PlayerStats.Instance != null)
+            {
+                return PlayerStats.Instance.gameObject;
+            }
+
+            return GameObject.FindWithTag(playerTag);
         }
 
         /// <summary>

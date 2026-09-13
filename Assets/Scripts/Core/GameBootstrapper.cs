@@ -477,7 +477,7 @@ namespace FantasyMerchant.Core
                 GameObject ground = new GameObject("Ground");
                 var renderer = ground.AddComponent<SpriteRenderer>();
                 renderer.color = new Color(0.2f, 0.35f, 0.2f, 1f);
-                ground.transform.localScale = new Vector3(12f, 8f, 1f);
+                ground.transform.localScale = new Vector3(320f, 200f, 1f);
             }
 
             EnsureZone("FarmZone", new Vector3(-3f, 0f, 0f), new Vector2(3f, 3f), ZoneType.Farm);

@@ -1,16 +1,15 @@
 #if UNITY_EDITOR
-using FantasyMerchant.Economy;
 using UnityEngine;
 
 namespace FantasyMerchant.Tools
 {
     /// <summary>
-    /// Editor-only: press the hotkey in Play Mode to grant gold for shop/UI tests. Does not ship in player builds.
+    /// Editor-only: Shift+G or F9 in Play Mode grants gold for shop/UI tests.
+    /// Input is handled by <see cref="EditorPlayGoldGrant"/> (Input System + legacy).
     /// </summary>
     internal sealed class RuntimeTestGoldHotkey : MonoBehaviour
     {
-        [SerializeField] private KeyCode hotKey = KeyCode.F9;
-        [SerializeField] private int grantAmount = 10_000;
+        [SerializeField] private int grantAmount = EditorPlayGoldGrant.DefaultGrantAmount;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureHost()
@@ -27,25 +26,12 @@ namespace FantasyMerchant.Tools
 
         private void Update()
         {
-            if (!Input.GetKeyDown(hotKey))
+            if (!EditorPlayGoldGrant.WasGrantHotkeyPressedThisFrame())
             {
                 return;
             }
 
-            LedgerSystem ledger = LedgerSystem.Instance ??
-                FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
-            if (ledger == null)
-            {
-                Debug.LogWarning("[RuntimeTestGoldHotkey] No LedgerSystem — cannot grant gold.");
-                return;
-            }
-
-            int n = Mathf.Max(0, grantAmount);
-            if (n > 0)
-            {
-                ledger.RecordIncome("EditorTestGold", n);
-                Debug.Log($"[RuntimeTestGoldHotkey] Granted {n} gold ({hotKey}).");
-            }
+            EditorPlayGoldGrant.TryGrant(grantAmount);
         }
     }
 }

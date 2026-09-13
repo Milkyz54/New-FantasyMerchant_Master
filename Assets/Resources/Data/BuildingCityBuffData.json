@@ -6,8 +6,11 @@
     "defPercent": 20,
     "critPercent": 15,
     "staminaRegenFlat": 30,
-    "happinessFlat": 20,
-    "allStatsPercent": 10
+    "happinessFlat": 40,
+    "allStatsPercent": 10,
+    "tourismPercent": 30,
+    "speedPercent": 16,
+    "cooldownReducePercent": 10
   },
   "perBuilding": [
     {
@@ -36,6 +39,23 @@
       "buildingId": "AM006",
       "allStatsPercentIfAny": 10,
       "maxCopiesForAllStatsBonus": 1
+    },
+    {
+      "buildingId": "AM007",
+      "tourismPercentPerCopy": 15
+    },
+    {
+      "buildingId": "AM008",
+      "defPercentPerCopy": 10
+    },
+    {
+      "buildingId": "AM009",
+      "happinessPerCopy": 10
+    },
+    {
+      "buildingId": "AM010",
+      "speedPercentPerCopy": 8,
+      "cooldownReducePercentPerCopy": 5
     }
   ]
 }

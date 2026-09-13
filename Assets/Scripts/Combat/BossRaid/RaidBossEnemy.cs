@@ -79,6 +79,7 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             EnsureTargetsPopulated();
+            EnsureVisibleBossSprite();
 
             // Older prefabs used an extremely small reach distance; siege never triggered.
             if (cityReachDistance < 1f)
@@ -90,6 +91,32 @@ namespace FantasyMerchant.Combat.BossRaid
         private void Start()
         {
             EnsureTargetsPopulated();
+            EnsureVisibleBossSprite();
+        }
+
+        private void EnsureVisibleBossSprite()
+        {
+            if (spriteRenderer == null)
+            {
+                spriteRenderer = GetComponent<SpriteRenderer>();
+            }
+
+            if (spriteRenderer == null)
+            {
+                spriteRenderer = gameObject.AddComponent<SpriteRenderer>();
+            }
+
+            if (spriteRenderer.sprite == null)
+            {
+                string key = string.IsNullOrWhiteSpace(bossId) ? "RaidBoss" : bossId.Trim();
+                spriteRenderer.sprite = ShopPlaceholderSprites.GetOrCreate(key, 96);
+                spriteRenderer.color = new Color(0.92f, 0.28f, 0.22f, 1f);
+            }
+
+            if (spriteRenderer.sortingOrder < 11)
+            {
+                spriteRenderer.sortingOrder = 11;
+            }
         }
 
         private void Update()
@@ -245,13 +272,12 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             attackTimer = Mathf.Max(0.1f, attackCooldown);
-            if (PlayerStats.Instance != null)
+            PlayerStats targetStats = RaidCombatPlayerStatsAuthority.ResolveAuthoritative();
+            if (targetStats != null)
             {
-                PlayerStats.Instance.TakeDamage(Mathf.Max(1, attackDamage));
-            }
-            if (PlayerStats.Instance != null)
-            {
-                Debug.Log("BOSS attacks! Player HP: " + PlayerStats.Instance.CurrentHp);
+                PlayerStats.SetRuntimeInstance(targetStats);
+                targetStats.TakeDamage(Mathf.Max(1, attackDamage));
+                Debug.Log("BOSS attacks! Player HP: " + targetStats.CurrentHp);
             }
         }
 

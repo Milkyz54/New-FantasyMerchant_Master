@@ -1,6 +1,14 @@
 Fantasy Merchant — Current C# File Map (Active Runtime)
 อัปเดตให้ตรงโครงใหม่ใน Assets/Scripts
 
+--- Environment (season / weather) ---
+Assets/Scripts/Environment/
+  SeasonSystem.cs
+  WeatherSystem.cs
+  WeatherSeasonRollResolver.cs
+  WeatherSaveBridge.cs
+  FungusWeatherDayTracker.cs
+
 --- Runtime Core ---
 Assets/Scripts/Core/
   GameBootstrapper.cs
@@ -9,26 +17,80 @@ Assets/Scripts/Core/
     เวลาในเกม (ชั่วโมง/วัน) + event OnHourChanged
   SaveSystem.cs
     Save/Load entry point (skeleton พร้อมต่อยอด)
+  SleepSaveOrderingGuard.cs
+    sleep cycle guard: AdvanceDay ก่อน SaveGame ครั้งเดียว
+  SleepMainSaveInvoker.cs
+    entry point sleep save ผ่าน guard (ไม่แก้ SaveSystem)
+  SleepSaveOrdering.cs
+    milestone diagnostics สำหรับ sleep ordering tests
   CsvDataLibrary.cs
     CSV data entry root
   BootstrapAutoRunner.cs
     สร้าง GameBootstrapper อัตโนมัติเมื่อ scene ไม่มี
+  BootstrapOrphanSystemParentFix.cs
+    reparent root singletons ใต้ GameBootstrapper หลังโหลด scene
 
 --- Player ---
 Assets/Scripts/Player/
   PlayerController.cs
   PlayerAnimator.cs
   PlayerStats.cs
+  DeathPenaltyHandler.cs
+    HP=0: freeze input, confirm panel, gold penalty, warp home, partial heal (ไม่ sleep)
 
---- Map ---
+--- UI ---
+Assets/Scripts/UI/
+  DeathPenaltyPanel.cs
+    runtime overlay ยืนยันกลับบ้านหลัง HP หมด
+  UiEventSystemEnsure.cs
+    สร้าง EventSystem หลังโหลด scene ถ้าหายไป
+
+--- City (building placement) ---
+Assets/Scripts/City/
+  BuildingPlacementSceneRules.cs
+  BuildingPlacementRuntimeResolver.cs
+
+--- Map (multi-scene zones) ---
 Assets/Scripts/Map/
+  ZoneSceneTeleport.cs
+    ApplyToPlayer(Vector3) และ ApplyToPlayer(GameObject, Vector3) — หลีกเลี่ยง Find Player ผิดตัวใน Editor
+  ZoneTransitionRuntimeGuard.cs
+  ForestNavContext.cs / ForestZoneWarp.cs / ForestExitPortal.cs
+  ShopNavContext.cs / ShopInteriorRegistry.cs / ShopInteriorDoor.cs
+  DungeonNavContext.cs
+  CommerceHubWarp.cs / CityExitPortal.cs
+  MainZoneWarpBootstrap.cs / MainSceneContentCleanup.cs
+  CityNavContext.cs
   MapZoneManager.cs
   ZoneTrigger.cs
   DungeonGate.cs
   TilemapLoader.cs
 
+--- House (tier / interior) ---
+Assets/Scripts/House/
+  HouseTierSystem.cs
+  HouseTierSaveBridge.cs
+  HouseLayoutResolver.cs
+  HouseUpgradeService.cs
+  HouseUpgradeCostTable.cs
+  HousePlacementTierMigration.cs
+Assets/Resources/Data/
+  HouseInteriorLayoutData.json
+  HouseUpgradeCosts.json
+
 --- Farm ---
 Assets/Scripts/Farm/
+  DailyCycleEnvironmentResolver.cs
+    อ่าน SeasonSystem/WeatherSystem จาก field ที่ DailyCycle wire (ไม่ใช่แค่ GetComponentInChildren)
+  DailyCycleEnvironmentSnapshot.cs
+  WildMushroomSpawnCoordinator.cs / WildMushroomWorldState.cs
+  WildMushroomPersistenceBridge.cs
+    last spawn day + dedupe guards (ไม่ reroll หลังเก็บหมดแล้ว save/load)
+  WinterForestSpawnCoordinator.cs / WinterForestWorldState.cs
+  WinterForestPersistenceBridge.cs
+    last spawn day + dedupe guards (ไม่ reroll หลังเก็บหมดแล้ว save/load)
+  FarmPlotPersistenceBridge.cs
+    once-per-day growth tick guard + runtime FP001 snapshot registry (scene unload / death return)
   FarmSystem.cs
   FarmTile.cs
   FarmInteraction.cs
@@ -116,7 +178,15 @@ Assets/Tests/Editor/
   FarmLifecycleTests.cs
   StaminaCostTableTests.cs
   BossRaidManagerTests.cs
+  CityDefenseSystemTests.cs
+  RaidBossSiegeIntegrationTests.cs
   BossHeartSystemTests.cs
   CityBuildingSystemTests.cs
   PriceVolatilitySystemTests.cs
   ItemSinkSystemTests.cs
+  WildMushroomPersistenceHardeningTests.cs
+  WinterForestPersistenceHardeningTests.cs
+    dedupe, collected-not-in-save, lastSpawnDay round-trip, same-day spawn skip
+  WinterSpawnSaveRoundTripTests.cs
+  FarmPlotPersistenceHardeningTests.cs
+    planted/watered/wilt snapshot + registry merge + growth tick guard + SaveSystem farm fields

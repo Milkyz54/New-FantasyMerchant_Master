@@ -2,13 +2,15 @@ using System;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Hero;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.UI;
 using UnityEngine;
 
 namespace FantasyMerchant.Farm
 {
     [DisallowMultipleComponent]
-    public class FarmPlotWorldInteract : MonoBehaviour
+    public partial class FarmPlotWorldInteract : MonoBehaviour
     {
         public const string FarmPlotBuildingId = "FP001";
         private const string WateringCanItemId = "WateringCan";
@@ -48,7 +50,14 @@ namespace FantasyMerchant.Farm
                 daysGrown = elapsedGrowthDays,
                 totalGrowDays = Mathf.Max(1, requiredGrowthDays),
                 worldX = worldX,
-                worldY = worldY
+                worldY = worldY,
+                fungusSeverity = fungusSeverity.ToString(),
+                fungusDaysSinceInfection = fungusDaysSinceInfection,
+                growthProgress = plotGrowthProgress,
+                consecutiveDryDays = consecutiveDryDays,
+                isWilted = isWilted,
+                wateredForGrowthToday = wateredForGrowthToday,
+                lastGrowthDayIndex = lastGrowthDayIndex
             };
         }
 
@@ -74,10 +83,17 @@ namespace FantasyMerchant.Farm
             harvestItemId = string.Empty;
             requiredGrowthDays = 1;
             elapsedGrowthDays = 0;
+            ClearFungusState();
+            if (TryParseFungusSeverity(snap.fungusSeverity, out FungusSeverity loadedSeverity))
+            {
+                fungusSeverity = loadedSeverity;
+                fungusDaysSinceInfection = Mathf.Max(0, snap.fungusDaysSinceInfection);
+            }
 
             if (loadedState == PlotState.Empty || string.IsNullOrWhiteSpace(crop))
             {
                 RefreshVisual();
+                TrackRuntimeSnapshot();
                 return;
             }
 
@@ -94,6 +110,11 @@ namespace FantasyMerchant.Farm
             }
 
             int grown = Mathf.Max(0, snap.daysGrown);
+            consecutiveDryDays = Mathf.Max(0, snap.consecutiveDryDays);
+            isWilted = snap.isWilted;
+            wateredForGrowthToday = snap.wateredForGrowthToday;
+            lastGrowthDayIndex = Mathf.Max(0, snap.lastGrowthDayIndex);
+            plotGrowthProgress = snap.growthProgress > 0f ? snap.growthProgress : grown;
             state = loadedState;
 
             switch (state)
@@ -117,6 +138,18 @@ namespace FantasyMerchant.Farm
 
             RefreshVisual();
             RegisterWithFarmSystem();
+            TrackRuntimeSnapshot();
+        }
+
+        private void TrackRuntimeSnapshot()
+        {
+            if (string.IsNullOrWhiteSpace(placementGuid))
+            {
+                return;
+            }
+
+            Vector3 pos = transform.position;
+            FarmPlotPersistenceBridge.RegisterPlotSnapshot(BuildSnapshot(pos.x, pos.y));
         }
 
         private void RegisterWithFarmSystem()
@@ -222,65 +255,55 @@ namespace FantasyMerchant.Farm
 
         private void Interact()
         {
-            InventorySystem inv = InventorySystem.Instance;
-            if (inv == null)
+            if (HeroInventorySystem.Instance == null)
             {
-                UIManager.Instance?.ShowPrompt("Inventory unavailable");
+                UIManager.Instance?.ShowPrompt("Hero bag unavailable");
                 return;
             }
 
             switch (state)
             {
                 case PlotState.Empty:
-                    TryPlantFromInventory(inv);
+                    TryPlantFromHeroBag();
                     break;
                 case PlotState.Seeded:
-                    TryWater(inv);
-                    break;
                 case PlotState.Growing:
-                    TryWater(inv);
+                    if (HasActiveFungus)
+                    {
+                        TryApplyFungicide();
+                    }
+
+                    TryWater();
                     break;
                 case PlotState.Ready:
-                    HarvestToInventory(inv);
+                    HarvestToHeroBag();
                     break;
             }
         }
 
-        private void TryPlantFromInventory(InventorySystem inv)
+        private void TryPlantFromHeroBag()
         {
-            InventoryItemSnapshot[] bag = inv.CaptureInventoryForSave();
-            CropDefinition chosen = default;
-            bool found = false;
-            string chosenSeed = string.Empty;
-
-            for (int i = 0; i < bag.Length; i++)
-            {
-                InventoryItemSnapshot slot = bag[i];
-                if (slot == null || slot.quantity <= 0 || string.IsNullOrWhiteSpace(slot.itemId))
-                {
-                    continue;
-                }
-
-                if (!CropCatalog.TryGetBySeedItemId(slot.itemId, out CropDefinition def))
-                {
-                    continue;
-                }
-
-                if (!found || string.Compare(ItemDatabase.GetItemDisplayName(slot.itemId), ItemDatabase.GetItemDisplayName(chosenSeed), StringComparison.OrdinalIgnoreCase) < 0)
-                {
-                    chosen = def;
-                    chosenSeed = slot.itemId.Trim();
-                    found = true;
-                }
-            }
-
-            if (!found || string.IsNullOrWhiteSpace(chosenSeed))
+            if (!FarmPlotHeroBagBridge.TryPickSeedForPlant(out string chosenSeed, out CropDefinition chosen))
             {
                 UIManager.Instance?.ShowPrompt("No seed in bag");
                 return;
             }
 
-            if (!inv.RemoveItem(chosenSeed, 1))
+            DailyCycleEnvironmentSnapshot.GetForDailyCycle(dailyCycle, out SeasonType season, out WeatherType weather);
+            string cropDisplayName = ItemDatabase.GetItemDisplayName(chosenSeed);
+            if (SeasonalCropPlantingRules.TryGetDenialMessage(
+                    chosen.CropId,
+                    chosen.SeasonSpec,
+                    season,
+                    weather,
+                    cropDisplayName,
+                    out string plantDenial))
+            {
+                UIManager.Instance?.ShowPrompt(plantDenial);
+                return;
+            }
+
+            if (!FarmPlotHeroBagBridge.TryRemoveSeed(chosenSeed))
             {
                 UIManager.Instance?.ShowPrompt("No seed in bag");
                 return;
@@ -291,54 +314,29 @@ namespace FantasyMerchant.Farm
             requiredGrowthDays = Mathf.Max(1, chosen.GrowDays);
             elapsedGrowthDays = 0;
             state = PlotState.Seeded;
+            ResetSeasonalWateringOnPlant();
+            ResetFungusOnPlant();
             RefreshVisual();
+            TrackRuntimeSnapshot();
 
             string seedName = ItemDatabase.GetItemDisplayName(chosenSeed);
             UIManager.Instance?.ShowPrompt($"Seeded: {seedName}. Press E to water.");
+            FarmingSkillExpBridge.NotifyPlanted(chosen.CropId, requiredGrowthDays);
+            FantasyMerchant.UI.CoachMarkAdvanceBridge.NotifyFarmPlotPlanted();
         }
 
-        private void TryWater(InventorySystem inv)
+        private void TryWater()
         {
-            if (inv.GetCount(WateringCanItemId) < 1)
-            {
-                UIManager.Instance?.ShowPrompt("Need a Watering Can");
-                return;
-            }
-
-            if (!WateringCanChargeRuntime.TryConsumeOne(out int remaining))
-            {
-                UIManager.Instance?.ShowPrompt("Watering can is empty! Refill at the well");
-                return;
-            }
-
-            if (state == PlotState.Seeded)
-            {
-                state = PlotState.Growing;
-                elapsedGrowthDays = 0;
-            }
-
-            RefreshVisual();
-            UIManager.Instance?.ShowPrompt($"Watered! (charge {remaining}/{WateringCanChargeRuntime.MaxCharge} remaining)");
+            TryWaterSeasonal();
         }
 
-        private void HandleDayAdvanced(int _)
+        private void HandleDayAdvanced(int dayIndex)
         {
-            if (state != PlotState.Growing)
-            {
-                return;
-            }
-
-            elapsedGrowthDays = Mathf.Min(requiredGrowthDays, elapsedGrowthDays + 1);
-            if (elapsedGrowthDays >= requiredGrowthDays)
-            {
-                state = PlotState.Ready;
-                UIManager.Instance?.ShowPrompt("Ready to harvest! Press E to collect");
-            }
-
-            RefreshVisual();
+            HandleDayAdvancedFungusGlobal(dayIndex);
+            HandleDayAdvancedSeasonal(dayIndex);
         }
 
-        private void HarvestToInventory(InventorySystem inv)
+        private void HarvestToHeroBag()
         {
             string itemId = string.IsNullOrWhiteSpace(harvestItemId)
                 ? selectedSeedItemId
@@ -348,20 +346,35 @@ namespace FantasyMerchant.Farm
                 itemId = "Crop";
             }
 
-            int yieldCount = ResolveYieldCount(selectedSeedItemId);
-            inv.AddItem(itemId, yieldCount);
+            string cropIdForExp = selectedSeedItemId;
+            if (CropCatalog.TryGetBySeedItemId(selectedSeedItemId, out CropDefinition cropDef))
+            {
+                cropIdForExp = cropDef.CropId;
+            }
+
+            int growDaysForExp = requiredGrowthDays;
+            int yieldCount = SeasonalFungusRules.ScaleYield(
+                ResolveYieldCount(selectedSeedItemId),
+                fungusSeverity);
+            if (!FarmPlotHeroBagBridge.AddHarvest(itemId, yieldCount))
+            {
+                return;
+            }
+
+            FarmingSkillExpBridge.NotifyHarvested(cropIdForExp, growDaysForExp);
             LedgerSystem ledger = LedgerSystem.Instance ??
                 UnityEngine.Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
             ledger?.RecordTodayItemCollected(yieldCount);
-            string itemName = ItemDatabase.GetItemDisplayName(itemId);
-            UIManager.Instance?.ShowPrompt($"Harvested {itemName} x{yieldCount}");
 
             state = PlotState.Empty;
             selectedSeedItemId = string.Empty;
             harvestItemId = string.Empty;
             requiredGrowthDays = 1;
             elapsedGrowthDays = 0;
+            ResetSeasonalWateringOnPlant();
+            ResetFungusOnPlant();
             RefreshVisual();
+            TrackRuntimeSnapshot();
         }
 
         private int ResolveYieldCount(string seedItemId)
@@ -394,7 +407,7 @@ namespace FantasyMerchant.Farm
                 growthPercent = 1f;
             }
 
-            plotVisual.ApplyVisual(state, growthPercent);
+            plotVisual.ApplyVisual(state, growthPercent, fungusSeverity);
         }
 
         private void ShowPromptForCurrentState()
@@ -405,10 +418,21 @@ namespace FantasyMerchant.Farm
                     UIManager.Instance?.ShowPrompt("Press E to plant");
                     break;
                 case PlotState.Seeded:
-                    UIManager.Instance?.ShowPrompt($"Watered — Growing Day {GetDisplayGrowthDay()}/{requiredGrowthDays}");
+                    UIManager.Instance?.ShowPrompt(
+                        $"Watered — Growing Day {GetDisplayGrowthDay()}/{requiredGrowthDays}{FarmUtilityWaterGrowthPromptRules.FormatGrowthPromptSuffix()}");
                     break;
                 case PlotState.Growing:
-                    UIManager.Instance?.ShowPrompt($"Growing Day {GetDisplayGrowthDay()}/{requiredGrowthDays} — Press E to water");
+                    if (HasActiveFungus)
+                    {
+                        UIManager.Instance?.ShowPrompt(
+                            $"Fungus ({fungusSeverity}) — E: water / fungicide (TL002)");
+                    }
+                    else
+                    {
+                        UIManager.Instance?.ShowPrompt(
+                            $"Growing Day {GetDisplayGrowthDay()}/{requiredGrowthDays}{FarmUtilityWaterGrowthPromptRules.FormatGrowthPromptSuffix()} — Press E to water");
+                    }
+
                     break;
                 case PlotState.Ready:
                     UIManager.Instance?.ShowPrompt("Ready to harvest! Press E to collect");

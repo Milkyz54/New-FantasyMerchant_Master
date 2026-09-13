@@ -12,7 +12,10 @@ namespace FantasyMerchant.Farm
         private const string WellObjectName = "Well";
         private const string WateringCanItemId = "WateringCan";
 
-        [SerializeField] private int interactionPriority = 9;
+        // InteractionManager picks highest priority first (then distance only for ties).
+        // Keep this below FarmInteraction (20), barn entrance (6), and pen animal proxies (5)
+        // so overlapping triggers near the default well position still prefer warehouse / AF001.
+        [SerializeField] private int interactionPriority = 4;
         [SerializeField] private bool playerNearby;
 
         private static bool mainWellSceneHookRegistered;
@@ -65,10 +68,26 @@ namespace FantasyMerchant.Farm
                 box.size = new Vector2(1.2f, 1.2f);
             }
 
+            Rigidbody2D rb = well.GetComponent<Rigidbody2D>();
+            if (rb == null)
+            {
+                rb = well.AddComponent<Rigidbody2D>();
+            }
+
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.simulated = true;
+
             if (well.GetComponent<WellInteract>() == null)
             {
                 well.AddComponent<WellInteract>();
             }
+        }
+
+        private void OnEnable()
+        {
+            playerNearby = false;
+            InteractionManager.Instance?.UnregisterCandidate(this);
+            TryRegisterIfPlayerAlreadyInside();
         }
 
         private void OnDisable()
@@ -83,6 +102,11 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
+            RegisterAsInteractCandidate();
+        }
+
+        private void RegisterAsInteractCandidate()
+        {
             playerNearby = true;
             InteractionManager.Instance?.RegisterCandidate(
                 this,
@@ -90,7 +114,31 @@ namespace FantasyMerchant.Farm
                 CanInteract,
                 Interact,
                 interactionPriority);
-            UIManager.Instance?.ShowPrompt("Press E to refill watering can");
+            int charge = WateringCanChargeRuntime.CurrentCharge;
+            UIManager.Instance?.ShowPrompt(
+                $"Press E to refill watering can ({charge}/{WateringCanChargeRuntime.MaxCharge})");
+        }
+
+        private void TryRegisterIfPlayerAlreadyInside()
+        {
+            Collider2D wellCol = GetComponent<Collider2D>();
+            if (wellCol == null)
+            {
+                return;
+            }
+
+            ContactFilter2D filter = new ContactFilter2D();
+            filter.useTriggers = true;
+            Collider2D[] hits = new Collider2D[8];
+            int count = wellCol.Overlap(filter, hits);
+            for (int i = 0; i < count; i++)
+            {
+                if (IsPlayer(hits[i]))
+                {
+                    RegisterAsInteractCandidate();
+                    return;
+                }
+            }
         }
 
         private void OnTriggerExit2D(Collider2D other)
@@ -107,15 +155,18 @@ namespace FantasyMerchant.Farm
 
         public void Interact()
         {
-            InventorySystem inv = InventorySystem.Instance ?? Object.FindFirstObjectByType<InventorySystem>();
-            if (inv == null || inv.GetCount(WateringCanItemId) < 1)
+            if (!WateringCanToolRules.HeroBagOwnsAnyWateringCan())
             {
                 UIManager.Instance?.ShowPrompt("Need a Watering Can");
                 return;
             }
 
-            WateringCanChargeRuntime.RefillToMax();
-            UIManager.Instance?.ShowPrompt("Watering can refilled! (5/5)");
+            int added = WateringCanChargeRuntime.RefillMissingToMax();
+            int after = WateringCanChargeRuntime.CurrentCharge;
+            UIManager.Instance?.ShowPrompt(
+                added <= 0
+                    ? $"Watering can already full ({after}/{WateringCanChargeRuntime.MaxCharge})"
+                    : $"Watering can refilled! (+{added} → {after}/{WateringCanChargeRuntime.MaxCharge})");
         }
 
         private bool CanInteract()

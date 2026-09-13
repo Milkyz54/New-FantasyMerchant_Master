@@ -1,4 +1,5 @@
 using FantasyMerchant.City;
+using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using UnityEngine;
 
@@ -7,7 +8,7 @@ namespace FantasyMerchant.Core
     public class DelinquencySystem : MonoBehaviour
     {
         [SerializeField, Min(1)] private int blockActionsThresholdDays = 3;
-        [SerializeField, Min(1)] private int severeSabotageThresholdDays = 6;
+        [SerializeField, Min(1)] private int severeSabotageThresholdDays = 3;
         [SerializeField] private CityBuildingSystem cityBuildingSystem;
         [SerializeField] private DailyCycleSystem dailyCycleSystem;
         [SerializeField] private bool paymentMadeToday;
@@ -63,18 +64,25 @@ namespace FantasyMerchant.Core
 
         public string Evaluate(int delinquentDays)
         {
+            ResolveActiveLoanFromFinance();
             CurrentDelinquentDays = Mathf.Max(0, delinquentDays);
+            OverdueDays = CurrentDelinquentDays;
+
             if (SabotageBlocked)
             {
                 return string.Empty;
             }
 
-            if (!IsSevere || cityBuildingSystem == null)
-            {
-                return string.Empty;
-            }
+            // Data + world sabotage run once per day in LoanSharkApeCommercialPadSabotageBridge (after finance tick).
+            return string.Empty;
+        }
 
-            return cityBuildingSystem.ApplyApeSabotage();
+        public void SyncFromFinance(bool hasActiveLoan, int delinquentDays)
+        {
+            HasActiveLoan = hasActiveLoan;
+            int days = Mathf.Max(0, delinquentDays);
+            OverdueDays = days;
+            CurrentDelinquentDays = days;
         }
 
         public void RegisterLoan()
@@ -108,7 +116,6 @@ namespace FantasyMerchant.Core
 
         private void HandleDayAdvanced(int _)
         {
-            TickOverdue();
             paymentMadeToday = false;
         }
 
@@ -136,6 +143,15 @@ namespace FantasyMerchant.Core
 
             dailyCycleSystem.OnDayAdvanced -= HandleDayAdvanced;
             dailyCycleSystem.OnDayAdvanced += HandleDayAdvanced;
+        }
+
+        private void ResolveActiveLoanFromFinance()
+        {
+            CityFinanceSystem finance = Object.FindFirstObjectByType<CityFinanceSystem>(FindObjectsInactive.Include);
+            if (finance != null && finance.HasActiveLoan)
+            {
+                HasActiveLoan = true;
+            }
         }
     }
 }

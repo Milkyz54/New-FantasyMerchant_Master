@@ -1,4 +1,5 @@
 using FantasyMerchant.Economy;
+using FantasyMerchant.Map;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using UnityEngine;
@@ -78,19 +79,30 @@ namespace FantasyMerchant.City
                 return;
             }
 
+            if (UsesDelegatedPanelFlow())
+            {
+                return;
+            }
+
             if (distance <= interactionRange)
             {
-                if (financeSystem.HasActiveLoan)
-                {
-                    ShowNpcMessage($"{npcName}: I'm an Ape, not a bank! Pay your debt first!");
-                    return;
-                }
-
-                bool ok = financeSystem.TryTakeLoanFromApeNpc(defaultLoanPlanId);
-                ShowNpcMessage(ok
-                    ? $"{npcName}: Loan approved ({defaultLoanPlanId})."
-                    : $"{npcName}: Loan request denied.");
+                bool ok = LoanSharkLoanRequestBridge.TryRequestLoan(
+                    financeSystem,
+                    defaultLoanPlanId,
+                    out string result);
+                ShowNpcMessage($"{npcName}: {result}");
             }
+        }
+
+        private bool UsesDelegatedPanelFlow()
+        {
+            if (GetComponent<LoanSharkApeCityInteractable>() != null
+                || GetComponent<LoanSharkInteriorLoanInputBridge>() != null)
+            {
+                return true;
+            }
+
+            return GetComponentInParent<LoanSharkInteriorLoanInputBridge>(true) != null;
         }
 
         public void Initialize(CityFinanceSystem finance, Transform player)

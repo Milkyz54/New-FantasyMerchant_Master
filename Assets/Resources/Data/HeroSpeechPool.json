@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "pools": [
+    {
+      "triggerId": "hpBelow30",
+      "heroClass": "",
+      "lines": [
+        "It hurts... need healing, fast!",
+        "Still standing! Don't back down!",
+        "Need food before this gets worse..."
+      ]
+    },
+    {
+      "triggerId": "staminaBelow20",
+      "heroClass": "",
+      "lines": [
+        "Getting tired... need a rest.",
+        "Running low on stamina. Should head back.",
+        "Legs feel heavy already."
+      ]
+    },
+    {
+      "triggerId": "legendaryPickup",
+      "heroClass": "",
+      "lines": [
+        "This is... one of the rarest finds!",
+        "This piece is worth a fortune!",
+        "Legendary. I can feel the power."
+      ]
+    },
+    {
+      "triggerId": "dungeonNewFloor",
+      "heroClass": "",
+      "lines": [
+        "Deeper still... stay sharp.",
+        "This floor feels tougher than the last.",
+        "No turning back now."
+      ]
+    },
+    {
+      "triggerId": "bossHp50",
+      "heroClass": "",
+      "lines": [
+        "Halfway there! Keep pushing!",
+        "The boss is faltering — don't stop!",
+        "Almost got it!"
+      ]
+    },
+    {
+      "triggerId": "bossVictory",
+      "heroClass": "",
+      "lines": [
+        "Done... still got fight left in me.",
+        "Tougher than expected, but I made it.",
+        "Victory. On to the next challenge."
+      ]
+    },
+    {
+      "triggerId": "heavyRain",
+      "heroClass": "",
+      "lines": [
+        "Rain this heavy... the Kappa might appear.",
+        "Perfect weather for something weird to happen.",
+        "Everything's soaked. Keep moving."
+      ]
+    },
+    {
+      "triggerId": "enterCityMorning",
+      "heroClass": "",
+      "lines": [
+        "New day. The town keeps growing.",
+        "Should check the buildings first — anything broken?",
+        "Morning in town. Time to get to work."
+      ]
+    },
+    {
+      "triggerId": "synergyActivate",
+      "heroClass": "",
+      "lines": [
+        "Those buildings work well together!",
+        "Nice — synergy online.",
+        "The city's getting smarter."
+      ]
+    },
+    {
+      "triggerId": "synergyDeactivate",
+      "heroClass": "",
+      "lines": [
+        "Lost that synergy bonus...",
+        "Buildings aren't linking anymore.",
+        "Need to place those closer again."
+      ]
+    },
+    {
+      "triggerId": "buffStackCapAtk",
+      "heroClass": "Warrior",
+      "lines": [
+        "Stronger again! Nobody can stop me!"
+      ]
+    },
+    {
+      "triggerId": "buffStackCapCrit",
+      "heroClass": "Mage",
+      "lines": [
+        "Arcane power flowing perfectly..."
+      ]
+    },
+    {
+      "triggerId": "critHit",
+      "heroClass": "Archer",
+      "lines": [
+        "Weakest point — pierced!"
+      ]
+    },
+    {
+      "triggerId": "stealthKill",
+      "heroClass": "Assassin",
+      "lines": [
+        "Never saw it coming..."
+      ]
+    },
+    {
+      "triggerId": "healParty",
+      "heroClass": "Paladin",
+      "lines": [
+        "I'll protect everyone!"
+      ]
+    },
+    {
+      "triggerId": "burnApplied",
+      "heroClass": "DragonKnight",
+      "lines": [
+        "Dragon fire — rise!"
+      ]
+    },
+    {
+      "triggerId": "highPriceSale",
+      "heroClass": "Merchant",
+      "lines": [
+        "Great price. I'm good at this."
+      ]
+    }
+  ]
+}

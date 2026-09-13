@@ -320,6 +320,113 @@
         "You're the only person who let me be exactly this loud. I will never recover from that.",
         "I found a new rare fish today. I named it after us. Both our names. Hyphenated."
       ]
+    },
+    {
+      "id": "ape",
+      "stranger": [
+        "No business with me today? Good. Keep it that way.",
+        "Doing well for yourself? If you need coin, you know where to find me.",
+        "I'm reasonable — just don't forget the interest."
+      ],
+      "friend": [
+        "Remember — debt accrues interest every day. Don't let it sit.",
+        "Pay whenever you can. Just don't drag your feet.",
+        "The books are open. Your name is on page one."
+      ],
+      "closeFriend": [
+        "I've already sent someone to check on you... be careful.",
+        "Still not paid? I may need to manage your business personally.",
+        "Overdue debts have a way of finding people. Just saying."
+      ],
+      "romantic": [],
+      "married": []
+    },
+    {
+      "id": "kappa",
+      "stranger": [
+        "*croak* ...cucumber?",
+        "The lake water is clear today... *stares blankly*",
+        "*head full of water* ...mm?"
+      ],
+      "friend": [
+        "Cucumber! ...thank you. *head sloshes happily*",
+        "Kappa is happy... you will fight well tonight!",
+        "*happy croak* ...more cucumber someday?"
+      ],
+      "closeFriend": [
+        "Rain is good... Kappa likes rain. Cucumber would be better.",
+        "*sits in the rain* ...peaceful.",
+        "Heavy rain... *content gurgle*"
+      ],
+      "romantic": [],
+      "married": []
+    },
+    {
+      "id": "zincrae",
+      "stranger": [
+        "I'm busy... did you need something?",
+        "This town keeps getting more interesting.",
+        "Don't stare too long. I notice."
+      ],
+      "friend": [
+        "You're back again... I wasn't waiting.",
+        "You work too hard. Take care of yourself.",
+        "The night market is quieter when you're not around."
+      ],
+      "closeFriend": [
+        "I feel at ease near you... that's strange.",
+        "Maybe this town isn't so bad after all.",
+        "I picked these by the lake. No special meaning."
+      ],
+      "romantic": [
+        "I want to stay in this town... if you don't mind.",
+        "I've never stayed anywhere this long. Because of you.",
+        "Don't go on a long adventure without telling me first."
+      ],
+      "married": [
+        "I accepted. Don't expect me to do everything for you.",
+        "Home feels different now. Better, I think.",
+        "I'll stay. You stay too."
+      ]
+    },
+    {
+      "id": "townsfolk",
+      "stranger": [
+        "This town grows every day. Thank you for building it up.",
+        "I heard there's a boss in the dungeon... be careful out there.",
+        "Beautiful weather today — perfect for a hunt.",
+        "The streets feel safer lately. Good work."
+      ],
+      "friend": [],
+      "closeFriend": [],
+      "romantic": [],
+      "married": []
+    },
+    {
+      "id": "marketvendor",
+      "stranger": [
+        "Plenty of stock today — and fair prices too!",
+        "Crystal prices are up again — good time to sell.",
+        "Fresh goods just arrived. Take a look!",
+        "Business is booming. Can't complain."
+      ],
+      "friend": [],
+      "closeFriend": [],
+      "romantic": [],
+      "married": []
+    },
+    {
+      "id": "townchild",
+      "stranger": [
+        "The carousel is spinning! Can I go play?",
+        "I want to be a dungeon hunter when I grow up!",
+        "Did you see the big building downtown? So cool!",
+        "Mom said not to talk to strangers. You're okay though."
+      ],
+      "friend": [],
+      "closeFriend": [],
+      "romantic": [],
+      "married": []
     }
   ]
 }

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="20" result="Passed" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.0401113">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="329" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.040111" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1422" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="329" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.035894" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="20446" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1423" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="329" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.034507" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1424" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="329" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.033218" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1425" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="329" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.031752" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1084" name="DungeonArenaLayoutRulesTests" fullname="FantasyMerchant.Tests.Editor.DungeonArenaLayoutRulesTests" classname="FantasyMerchant.Tests.Editor.DungeonArenaLayoutRulesTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.012677" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1089" name="BoundaryWalls_FormFourSegments" fullname="FantasyMerchant.Tests.Editor.DungeonArenaLayoutRulesTests.BoundaryWalls_FormFourSegments" methodname="BoundaryWalls_FormFourSegments" classname="FantasyMerchant.Tests.Editor.DungeonArenaLayoutRulesTests" runstate="Runnable" seed="269066082" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.005579" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1085" name="GroundScale_IsWiderThanLegacyDungeon" fullname="FantasyMerchant.Tests.Editor.DungeonArenaLayoutRulesTests.GroundScale_IsWiderThanLegacyDungeon" methodname="GroundScale_IsWiderThanLegacyDungeon" classname="FantasyMerchant.Tests.Editor.DungeonArenaLayoutRulesTests" runstate="Runnable" seed="1672475558" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000930" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1088" name="SpawnGrid_DoesNotOverlapStairsCorner" fullname="FantasyMerchant.Tests.Editor.DungeonArenaLayoutRulesTests.SpawnGrid_DoesNotOverlapStairsCorner" methodname="SpawnGrid_DoesNotOverlapStairsCorner" classname="FantasyMerchant.Tests.Editor.DungeonArenaLayoutRulesTests" runstate="Runnable" seed="1110519897" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000356" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1087" name="SpawnGrid_StaysInsideInnerZone_AwayFromEdges" fullname="FantasyMerchant.Tests.Editor.DungeonArenaLayoutRulesTests.SpawnGrid_StaysInsideInnerZone_AwayFromEdges" methodname="SpawnGrid_StaysInsideInnerZone_AwayFromEdges" classname="FantasyMerchant.Tests.Editor.DungeonArenaLayoutRulesTests" runstate="Runnable" seed="1056356203" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000385" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1086" name="Stairs_AtNortheastEdge_NotCenter" fullname="FantasyMerchant.Tests.Editor.DungeonArenaLayoutRulesTests.Stairs_AtNortheastEdge_NotCenter" methodname="Stairs_AtNortheastEdge_NotCenter" classname="FantasyMerchant.Tests.Editor.DungeonArenaLayoutRulesTests" runstate="Runnable" seed="115225523" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000086" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1093" name="DungeonFloorAscendRulesTests" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.011029" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1097" name="CanAscendViaStairs_RequiresUnlockAndNotMaxFloor" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests.CanAscendViaStairs_RequiresUnlockAndNotMaxFloor" methodname="CanAscendViaStairs_RequiresUnlockAndNotMaxFloor" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" seed="1785852501" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000118" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1094" name="GetNextFloor_FromFloor1_Returns2" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests.GetNextFloor_FromFloor1_Returns2" methodname="GetNextFloor_FromFloor1_Returns2" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" seed="1531444673" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000041" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1095" name="GetNextFloor_FromFloor10_Stays10" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests.GetNextFloor_FromFloor10_Stays10" methodname="GetNextFloor_FromFloor10_Stays10" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" seed="1748252658" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000033" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1096" name="ShouldExitDungeonAfterClear_Floor9_False_Floor10_True" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests.ShouldExitDungeonAfterClear_Floor9_False_Floor10_True" methodname="ShouldExitDungeonAfterClear_Floor9_False_Floor10_True" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" seed="26134920" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000039" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1099" name="TryAscendViaStairs_AdvancesFloorAndRespawns" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests.TryAscendViaStairs_AdvancesFloorAndRespawns" methodname="TryAscendViaStairs_AdvancesFloorAndRespawns" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" seed="668587195" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.009952" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1098" name="TryCompleteFloorClear_Floor9_UnlocksStairs_Floor10_DoesNot" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests.TryCompleteFloorClear_Floor9_UnlocksStairs_Floor10_DoesNot" methodname="TryCompleteFloorClear_Floor9_UnlocksStairs_Floor10_DoesNot" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" seed="1252615330" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000079" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1100" name="DungeonFloorMonsterLayoutRulesTests" fullname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests" classname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.003131" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1109" name="CsvRows_MatchRules_AllFloors" fullname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests.CsvRows_MatchRules_AllFloors" methodname="CsvRows_MatchRules_AllFloors" classname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests" runstate="Runnable" seed="2131892074" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.001831" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1106" name="EachFloor_HasExpectedPrimaryMonsterId" fullname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests.EachFloor_HasExpectedPrimaryMonsterId" methodname="EachFloor_HasExpectedPrimaryMonsterId" classname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests" runstate="Runnable" seed="1240223512" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000086" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1101" name="Floor1_OnlySlime" fullname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests.Floor1_OnlySlime" methodname="Floor1_OnlySlime" classname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests" runstate="Runnable" seed="1907536755" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000051" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1108" name="Floor10_IncludesAllPlanBMonsterTypes" fullname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests.Floor10_IncludesAllPlanBMonsterTypes" methodname="Floor10_IncludesAllPlanBMonsterTypes" classname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests" runstate="Runnable" seed="1805557517" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000119" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1102" name="Floor2_GoblinAndSlime" fullname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests.Floor2_GoblinAndSlime" methodname="Floor2_GoblinAndSlime" classname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests" runstate="Runnable" seed="1908760667" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000047" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1103" name="Floor3_PrimaryWolf_SecondaryGoblin" fullname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests.Floor3_PrimaryWolf_SecondaryGoblin" methodname="Floor3_PrimaryWolf_SecondaryGoblin" classname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests" runstate="Runnable" seed="562888972" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000025" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1104" name="Floor4_PrimarySkeleton_SecondaryWolf" fullname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests.Floor4_PrimarySkeleton_SecondaryWolf" methodname="Floor4_PrimarySkeleton_SecondaryWolf" classname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests" runstate="Runnable" seed="301759843" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000038" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1107" name="Floor9_And_Floor10_UsePhantomPrimary" fullname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests.Floor9_And_Floor10_UsePhantomPrimary" methodname="Floor9_And_Floor10_UsePhantomPrimary" classname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests" runstate="Runnable" seed="1167705148" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000031" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1105" name="Floors1Through6_PrimaryMonsterIdsAreDistinct" fullname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests.Floors1Through6_PrimaryMonsterIdsAreDistinct" methodname="Floors1Through6_PrimaryMonsterIdsAreDistinct" classname="FantasyMerchant.Tests.Editor.DungeonFloorMonsterLayoutRulesTests" runstate="Runnable" seed="1431183687" result="Passed" start-time="2026-05-21 03:47:55Z" end-time="2026-05-21 03:47:55Z" duration="0.000060" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="7" result="Failed(Child)" total="7" passed="6" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.0416077">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="383" result="Failed" site="Child" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.041608" total="7" passed="6" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1494" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="383" result="Failed" site="Child" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.037170" total="7" passed="6" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="31330" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1495" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="383" result="Failed" site="Child" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.035509" total="7" passed="6" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1496" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="383" result="Failed" site="Child" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.033903" total="7" passed="6" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1497" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="383" result="Failed" site="Child" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.032397" total="7" passed="6" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1111" name="DungeonFloorLayoutGridConnectivityFixRulesTests" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.024595" total="4" passed="3" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1113" name="AllFloors_AfterFix_NoOneTileBottleneck" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests.AllFloors_AfterFix_NoOneTileBottleneck" methodname="AllFloors_AfterFix_NoOneTileBottleneck" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests" runstate="Runnable" seed="310111922" result="Passed" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.012350" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1112" name="AllFloors_AfterFix_SingleConnectedComponent" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests.AllFloors_AfterFix_SingleConnectedComponent" methodname="AllFloors_AfterFix_SingleConnectedComponent" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests" runstate="Runnable" seed="602226381" result="Failed" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.004253" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Floor 6 should be one connected region
+  Expected: 1
+  But was:  2
+]]></message>
+                  <stack-trace><![CDATA[at FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests.AllFloors_AfterFix_SingleConnectedComponent () [0x0002d] in /Users/lelux/New-FantasyMerchant_Master/Assets/Tests/Editor/DungeonFloorLayoutGridConnectivityFixRulesTests.cs:15
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1114" name="AllFloors_AfterFix_SpawnRegionsReachMain" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests.AllFloors_AfterFix_SpawnRegionsReachMain" methodname="AllFloors_AfterFix_SpawnRegionsReachMain" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests" runstate="Runnable" seed="400556126" result="Passed" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.001754" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1115" name="Floor5_RawLayout_HasMultipleComponents_BeforeRuntimeOnly" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests.Floor5_RawLayout_HasMultipleComponents_BeforeRuntimeOnly" methodname="Floor5_RawLayout_HasMultipleComponents_BeforeRuntimeOnly" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutGridConnectivityFixRulesTests" runstate="Runnable" seed="157817591" result="Passed" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.000261" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1127" name="DungeonFloorLayoutWalkableRulesTests" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.002343" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1128" name="Floor5_ClearestStand_IsNotCornerWarpCell" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests.Floor5_ClearestStand_IsNotCornerWarpCell" methodname="Floor5_ClearestStand_IsNotCornerWarpCell" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests" runstate="Runnable" seed="770998886" result="Passed" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.001660" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1129" name="Floor5_OpenFloorTile_IsWalkable" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests.Floor5_OpenFloorTile_IsWalkable" methodname="Floor5_OpenFloorTile_IsWalkable" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests" runstate="Runnable" seed="714780230" result="Passed" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.000053" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1130" name="Floor5_WallTile_IsNotWalkable" fullname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests.Floor5_WallTile_IsNotWalkable" methodname="Floor5_WallTile_IsNotWalkable" classname="FantasyMerchant.Tests.Editor.DungeonFloorLayoutWalkableRulesTests" runstate="Runnable" seed="2002980072" result="Passed" start-time="2026-05-21 10:31:30Z" end-time="2026-05-21 10:31:30Z" duration="0.000051" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

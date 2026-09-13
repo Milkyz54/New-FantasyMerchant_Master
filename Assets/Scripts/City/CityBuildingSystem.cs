@@ -164,6 +164,51 @@ namespace FantasyMerchant.City
             return total;
         }
 
+        /// <summary>§P5-C — passive income CSV contribution for one unlocked building (0 if missing/damaged).</summary>
+        public float GetPassiveIncomeContribution(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId)
+                || !unlockedBuildingIds.Contains(buildingId)
+                || damagedBuildingIds.Contains(buildingId))
+            {
+                return 0f;
+            }
+
+            int tier = Mathf.Max(1, GetBuildingTier(buildingId));
+            BuildingBonusConfig config = FindBonusConfigForTier(buildingId, tier);
+            return config != null ? Mathf.Max(0f, config.passiveIncomeMultiplier) : 0f;
+        }
+
+        /// <summary>Passive income base from unlocked Residential-category buildings only (§U4 water scale).</summary>
+        public float GetResidentialPassiveIncomePerDayFromCsv()
+        {
+            BuildingDataCatalog.EnsureLoaded();
+            float total = 0f;
+            foreach (string buildingId in unlockedBuildingIds)
+            {
+                if (damagedBuildingIds.Contains(buildingId))
+                {
+                    continue;
+                }
+
+                if (!BuildingDataCatalog.TryGetBuilding(buildingId, out BuildingEntryJson entry)
+                    || entry == null
+                    || !string.Equals(entry.category, "Residential", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                int tier = Mathf.Max(1, GetBuildingTier(buildingId));
+                BuildingBonusConfig config = FindBonusConfigForTier(buildingId, tier);
+                if (config != null)
+                {
+                    total += Mathf.Max(0f, config.passiveIncomeMultiplier);
+                }
+            }
+
+            return total;
+        }
+
         public float GetDefenseMultiplier()
         {
             return GetCombinedMultiplier(config => config.defenseMultiplier);
@@ -436,23 +481,25 @@ namespace FantasyMerchant.City
 
         public string ApplyApeSabotage()
         {
-            if (unlockedBuildingIds.Count == 0)
+            return CommercialPadApeSabotageBridge.TryApply(this);
+        }
+
+        public string ApplyApeSabotageToBuildingId(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId) || !unlockedBuildingIds.Contains(buildingId))
             {
                 return string.Empty;
             }
 
-            List<string> candidates = new List<string>(unlockedBuildingIds);
-            int index = Random.Range(0, candidates.Count);
-            string target = candidates[index];
-            damagedBuildingIds.Add(target);
+            damagedBuildingIds.Add(buildingId);
 
             // Tier damage represents broken facilities that require recovery.
-            if (buildingTiers.TryGetValue(target, out int tier) && tier > 1)
+            if (buildingTiers.TryGetValue(buildingId, out int tier) && tier > 1)
             {
-                buildingTiers[target] = tier - 1;
+                buildingTiers[buildingId] = tier - 1;
             }
 
-            return target;
+            return buildingId;
         }
 
         private bool UpgradeBuildingTier(string buildingId, string requiredHeartId, int sinkValue, int heartAmount)

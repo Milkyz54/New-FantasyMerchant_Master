@@ -1,3 +1,4 @@
+using System;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Hero;
@@ -8,6 +9,7 @@ using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
 {
+    [Obsolete("Superseded by split vitals HUD + RuntimeEconomyHudStrip — PF-4 legacy cleanup.")]
     public class GameHUD : MonoBehaviour
     {
         [SerializeField] private bool disableLegacyHudRoot = true;

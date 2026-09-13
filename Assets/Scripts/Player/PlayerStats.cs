@@ -3,6 +3,7 @@ using UnityEngine;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Core;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Hero;
 
 namespace FantasyMerchant.Player
 {
@@ -53,7 +54,8 @@ namespace FantasyMerchant.Player
             bossHeartAttackMultiplier *
             _temporaryAttackMultiplier *
             (1f + _cityAmusementAtkPercent / 100f) *
-            (1f + _cityAmusementAllStatsPercent / 100f);
+            (1f + _cityAmusementAllStatsPercent / 100f) *
+            FoodBuffRuntimeBridge.GetAttackMultiplier();
 
         public int CityAmusementCritBonusPercent => _cityAmusementCritPercent;
 
@@ -98,10 +100,49 @@ namespace FantasyMerchant.Player
             Instance = stats;
         }
 
+        /// <summary>Sets base HP/stamina caps (used by <see cref="PlayerStatsVitalsBoostBridge"/>).</summary>
+        public void ApplyBaseVitals(float newMaxHp, float newMaxStamina, bool topUpToNewMax = true)
+        {
+            maxHp = Mathf.Max(1f, newMaxHp);
+            maxStamina = Mathf.Max(1f, newMaxStamina);
+            if (topUpToNewMax)
+            {
+                currentHp = maxHp;
+                currentStamina = maxStamina;
+            }
+            else
+            {
+                currentHp = Mathf.Clamp(currentHp, 0f, maxHp);
+                currentStamina = Mathf.Clamp(currentStamina, 0f, maxStamina);
+            }
+
+            OnHpChanged?.Invoke(currentHp, maxHp);
+            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+            UpdateHpBar();
+        }
+
+        /// <summary>Restore HP/STA after scene transition without topping up (HS4).</summary>
+        public void ApplyRuntimeVitals(float newCurrentHp, float newCurrentStamina, float newMaxHp, float newMaxStamina)
+        {
+            maxHp = Mathf.Max(1f, newMaxHp);
+            maxStamina = Mathf.Max(1f, newMaxStamina);
+            currentHp = Mathf.Clamp(newCurrentHp, 0f, maxHp);
+            currentStamina = Mathf.Clamp(newCurrentStamina, 0f, maxStamina);
+            OnHpChanged?.Invoke(currentHp, maxHp);
+            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+            UpdateHpBar();
+        }
+
         private void Update()
         {
             if (Input.GetKeyDown(consumeHealingItemKey))
             {
+#if UNITY_EDITOR
+                if (FantasyMerchant.Tools.EditorPlayShiftHotkeyRules.IsShiftHeld())
+                {
+                    return;
+                }
+#endif
                 TryConsumeHealingItem();
             }
         }
@@ -206,11 +247,13 @@ namespace FantasyMerchant.Player
         public void TakeDamage(int amount)
         {
             int safeAmount = Mathf.Max(0, amount);
+            safeAmount = FoodBuffRuntimeBridge.ApplyDefReduction(safeAmount);
             if (safeAmount <= 0)
             {
                 return;
             }
 
+            PlayerStatsDurabilityWearBridge.NotifyPlayerDamaged();
             currentHp -= safeAmount;
             currentHp = Mathf.Max(0f, currentHp);
             OnHpChanged?.Invoke(currentHp, maxHp);
@@ -219,6 +262,7 @@ namespace FantasyMerchant.Player
             UpdateHpBar();
             if (currentHp <= 0f)
             {
+                DeathPenaltyHandler.NotifyHpDepleted(this);
             }
         }
 

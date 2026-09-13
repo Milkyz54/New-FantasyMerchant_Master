@@ -1,5 +1,8 @@
-using UnityEngine;
 using FantasyMerchant.Core;
+using FantasyMerchant.Economy;
+using FantasyMerchant.Environment;
+using FantasyMerchant.UI;
+using UnityEngine;
 
 namespace FantasyMerchant.Farm
 {
@@ -87,6 +90,15 @@ namespace FantasyMerchant.Farm
             {
                 if (defaultCrop != null)
                 {
+                    DailyCycleSystem cycle = UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(
+                        UnityEngine.FindObjectsInactive.Include);
+                    string display = ItemDatabase.GetItemDisplayName(defaultCrop.CropId);
+                    if (SeasonalCropPlantingRules.TryGetDenialMessage(defaultCrop.CropId, cycle, display, out string denial))
+                    {
+                        UIManager.Instance?.ShowPrompt(denial);
+                        return;
+                    }
+
                     farmSystem.PlantCrop(tile, defaultCrop);
                 }
 

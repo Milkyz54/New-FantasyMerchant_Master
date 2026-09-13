@@ -10,6 +10,14 @@ namespace FantasyMerchant.City
         [SerializeField] private string buildingId = "AMUSEMENT_PARK";
 
         public string BuildingId => buildingId;
+
+        public void SetBuildingIdForRuntime(string id)
+        {
+            if (!string.IsNullOrWhiteSpace(id))
+            {
+                buildingId = id.Trim();
+            }
+        }
         [SerializeField] private string requiredHeartId = "HEART_T1";
         [SerializeField] private KeyCode interactKey = KeyCode.E;
         [SerializeField] private BuildingInfoPanel buildingInfoPanel;

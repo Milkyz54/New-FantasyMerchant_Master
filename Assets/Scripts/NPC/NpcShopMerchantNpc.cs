@@ -11,6 +11,13 @@ namespace FantasyMerchant.NPC
         [SerializeField] private string playerTag = "Player";
         [SerializeField] private NpcMerchantShopKind merchantShopKind = NpcMerchantShopKind.SeedShop;
 
+        public NpcMerchantShopKind MerchantShopKind => merchantShopKind;
+
+        public void Configure(NpcMerchantShopKind kind)
+        {
+            merchantShopKind = kind;
+        }
+
         private bool _playerInRange;
 
         private void Awake()
@@ -51,16 +58,17 @@ namespace FantasyMerchant.NPC
 
         private bool CanInteract()
         {
-            return _playerInRange && NpcShopPanel.Instance != null;
+            return _playerInRange;
         }
 
         private void Interact()
         {
-            if (!CanInteract())
+            if (!_playerInRange || NpcShopPanel.Instance == null)
             {
                 return;
             }
 
+            NpcShopWanderPauseBridge.PendingMerchantAnchor = transform;
             NpcShopPanel.Instance.Open(merchantShopKind);
         }
 

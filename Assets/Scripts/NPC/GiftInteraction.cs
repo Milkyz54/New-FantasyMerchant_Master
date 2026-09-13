@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FantasyMerchant.Core;
-using FantasyMerchant.Economy;
+using FantasyMerchant.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -31,6 +31,8 @@ namespace FantasyMerchant.NPC
         private Text titleText;
         private Text resultText;
         private readonly List<GameObject> rows = new List<GameObject>();
+        private readonly List<GiftInteractionHeroBagBridge.ItemRow> giftRows =
+            new List<GiftInteractionHeroBagBridge.ItemRow>();
         private Font cachedFont;
 
         private void Update()
@@ -77,6 +79,7 @@ namespace FantasyMerchant.NPC
             }
 
             menuOpen = true;
+            NpcSocialInteractWanderPauseBridge.OnGiftMenuOpened(transform);
         }
 
         private void CloseGiftMenu()
@@ -87,25 +90,13 @@ namespace FantasyMerchant.NPC
             }
 
             menuOpen = false;
+            NpcSocialInteractWanderPauseBridge.OnGiftMenuClosed(transform);
         }
 
         public bool TryGiveGift(string itemId)
         {
             if (string.IsNullOrWhiteSpace(itemId) || string.IsNullOrWhiteSpace(npcId))
             {
-                return false;
-            }
-
-            InventorySystem inv = InventorySystem.Instance;
-            if (inv == null)
-            {
-                ShowResult("Inventory unavailable.");
-                return false;
-            }
-
-            if (inv.GetCount(itemId) <= 0)
-            {
-                ShowResult("You don't have that item.");
                 return false;
             }
 
@@ -116,7 +107,7 @@ namespace FantasyMerchant.NPC
                 return false;
             }
 
-            // Pre-check the daily-gift gate so we don't deduct inventory if the gift would be rejected.
+            // Pre-check the daily-gift gate so we don't deduct hero bag if the gift would be rejected.
             if (rel.TryGetRelationshipState(npcId, out NPCRelationshipState state)
                 && state != null
                 && state.giftGivenToday)
@@ -125,21 +116,27 @@ namespace FantasyMerchant.NPC
                 return false;
             }
 
-            if (!inv.RemoveItem(itemId, 1))
+            if (GiftInteractionHeroBagBridge.CountItem(itemId) <= 0)
             {
-                ShowResult("Failed to remove item from inventory.");
+                ShowResult("You don't have that item.");
+                return false;
+            }
+
+            if (!GiftInteractionHeroBagBridge.TryRemoveItem(itemId, 1))
+            {
+                ShowResult("Failed to remove item from hero bag.");
                 return false;
             }
 
             bool registered = rel.RegisterGiftGiven(npcId, itemId);
             if (!registered)
             {
-                // Roll back inventory if the system unexpectedly refused.
-                inv.AddItem(itemId, 1);
+                GiftInteractionHeroBagBridge.TryRestoreItem(itemId, 1);
                 ShowResult("Gift was not accepted.");
                 return false;
             }
 
+            GiftInteractionThankYouToastBridge.ShowAfterGift();
             ShowResult(BuildGiftFeedback(rel, itemId));
             CloseGiftMenu();
             return true;
@@ -363,38 +360,25 @@ namespace FantasyMerchant.NPC
                 titleText.text = "Give Gift to " + ResolveDisplayName(rel) + "  (ESC = close)";
             }
 
-            InventorySystem inv = InventorySystem.Instance;
-            if (inv == null || listContentRt == null)
+            if (listContentRt == null)
             {
-                CreateRow("(Inventory not available)", null);
                 return;
             }
 
-            InventoryItemSnapshot[] snapshots = inv.CaptureInventoryForSave();
-            if (snapshots == null || snapshots.Length == 0)
+            giftRows.Clear();
+            GiftInteractionHeroBagBridge.CollectGiftableItems(giftRows);
+            if (giftRows.Count == 0)
             {
-                CreateRow("(Inventory is empty)", null);
+                CreateRow("(Hero bag is empty)", null);
                 return;
             }
 
-            int added = 0;
-            for (int i = 0; i < snapshots.Length; i++)
+            for (int i = 0; i < giftRows.Count; i++)
             {
-                InventoryItemSnapshot s = snapshots[i];
-                if (s == null || string.IsNullOrWhiteSpace(s.itemId) || s.quantity <= 0)
-                {
-                    continue;
-                }
-
-                string itemId = s.itemId;
-                int qty = s.quantity;
+                GiftInteractionHeroBagBridge.ItemRow row = giftRows[i];
+                string itemId = row.ItemId;
+                int qty = row.Quantity;
                 CreateRow(itemId + "  x" + qty, () => TryGiveGift(itemId));
-                added++;
-            }
-
-            if (added == 0)
-            {
-                CreateRow("(No giftable items)", null);
             }
         }
 

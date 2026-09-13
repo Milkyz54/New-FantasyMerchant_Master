@@ -63,6 +63,23 @@ namespace FantasyMerchant.Economy
             LoadRecipes();
         }
 
+        /// <summary>EditMode tests (Awake may not run).</summary>
+        public void RegisterInstanceForEditModeTests()
+        {
+            if (Instance != null && Instance != this)
+            {
+                return;
+            }
+
+            Instance = this;
+            LoadRecipes();
+        }
+
+        public static void ClearInstanceForTests()
+        {
+            Instance = null;
+        }
+
         private void OnDestroy()
         {
             if (Instance == this)

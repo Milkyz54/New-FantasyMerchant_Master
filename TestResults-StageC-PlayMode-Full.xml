@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="11" result="Passed" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.1086025">
+  <test-suite type="TestSuite" id="1022" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.108603" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1015" name="FantasyMerchant.Tests.PlayMode.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.PlayMode.dll" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.105062" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="22761" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1016" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.104649" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1017" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.104347" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1018" name="PlayMode" fullname="FantasyMerchant.Tests.PlayMode" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.104032" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="CombatPlayModeTests" fullname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests" classname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.084883" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1004" name="PlayerCombat_NoStamina_DoesNotAttack" fullname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests.PlayerCombat_NoStamina_DoesNotAttack" methodname="PlayerCombat_NoStamina_DoesNotAttack" classname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests" runstate="Runnable" seed="2022859125" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.025796" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1005" name="PlayerCombat_OverlapCircle_HitsEnemy" fullname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests.PlayerCombat_OverlapCircle_HitsEnemy" methodname="PlayerCombat_OverlapCircle_HitsEnemy" classname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests" runstate="Runnable" seed="363599962" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.013926" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1002" name="PlayerCombat_TryAttack_ReducesEnemyHp" fullname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests.PlayerCombat_TryAttack_ReducesEnemyHp" methodname="PlayerCombat_TryAttack_ReducesEnemyHp" classname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests" runstate="Runnable" seed="463815862" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.021065" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1003" name="PlayerCombat_TryAttack_SpendsStamina" fullname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests.PlayerCombat_TryAttack_SpendsStamina" methodname="PlayerCombat_TryAttack_SpendsStamina" classname="FantasyMerchant.Tests.PlayMode.CombatPlayModeTests" runstate="Runnable" seed="429374736" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.018370" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1006" name="DeathPenaltyPlayModeTests" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.012725" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1010" name="CalculatePenalty_UsesPercentAndCap" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests.CalculatePenalty_UsesPercentAndCap" methodname="CalculatePenalty_UsesPercentAndCap" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" seed="1194846823" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.001761" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1008" name="Confirm_AppliesPenalty_RestoresHp_AndWarpsHome" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests.Confirm_AppliesPenalty_RestoresHp_AndWarpsHome" methodname="Confirm_AppliesPenalty_RestoresHp_AndWarpsHome" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" seed="1451361773" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.007009" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1007" name="HpZero_OpensDeathPanel_AndFreezesInput" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests.HpZero_OpensDeathPanel_AndFreezesInput" methodname="HpZero_OpensDeathPanel_AndFreezesInput" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" seed="346076650" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.001525" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1009" name="HpZeroWhileActive_DoesNotReopenDuplicateFlow" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests.HpZeroWhileActive_DoesNotReopenDuplicateFlow" methodname="HpZeroWhileActive_DoesNotReopenDuplicateFlow" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" seed="37875582" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.001568" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1011" name="EnemyCombatPlayModeTests" fullname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests" classname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.005731" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1012" name="SimpleEnemy_Attack_ReducesPlayerHp" fullname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests.SimpleEnemy_Attack_ReducesPlayerHp" methodname="SimpleEnemy_Attack_ReducesPlayerHp" classname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests" runstate="Runnable" seed="215118493" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.001851" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1014" name="SimpleEnemy_Defeat_FiresEventOnce" fullname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests.SimpleEnemy_Defeat_FiresEventOnce" methodname="SimpleEnemy_Defeat_FiresEventOnce" classname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests" runstate="Runnable" seed="1571089164" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.001800" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1013" name="SimpleEnemy_LethalHit_DestroysEnemy" fullname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests.SimpleEnemy_LethalHit_DestroysEnemy" methodname="SimpleEnemy_LethalHit_DestroysEnemy" classname="FantasyMerchant.Tests.PlayMode.EnemyCombatPlayModeTests" runstate="Runnable" seed="914628840" result="Passed" start-time="2026-05-19 10:03:53Z" end-time="2026-05-19 10:03:53Z" duration="0.001453" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

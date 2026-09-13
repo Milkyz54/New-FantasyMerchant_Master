@@ -14,6 +14,60 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Barn.unity
     guid: e1f2a3b4c5d6789012345678abcdef01
+  - enabled: 1
+    path: Assets/Scenes/ForestZone.unity
+    guid: f1e2d3c4b5a6978012345678abcdef04
+  - enabled: 1
+    path: Assets/Scenes/LakeZone.unity
+    guid: 2584f39272bd8fd0449e4cf1b2038aeb
+  - enabled: 1
+    path: Assets/Scenes/CityIndoor.unity
+    guid: f1e2d3c4b5a6978012345678abcdef05
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_Seed.unity
+    guid: d8477d5180294a8794528243ac361f13
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_Livestock.unity
+    guid: c7e1fd33e6574a5bb811f1df7f10d2ff
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_Material.unity
+    guid: 75cb8e4f1ff2416f9fb811c25a7490f2
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_Building.unity
+    guid: 960635f93fc14b829c269328eb4b5114
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_Pharmacy.unity
+    guid: eabb10116cc54cceac3e162fb10ed62e
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_Cake.unity
+    guid: 5736abde12fd428faece5ebf0acc45e0
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_Fortune.unity
+    guid: 8ac83350e18b465391c683cfdb904ed4
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_Pet.unity
+    guid: 74615a3a78734831a7c27e4c8e9fce91
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_Brewery.unity
+    guid: c5eb490afe3d44e4835e4ea1b67103ca
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_Fishing.unity
+    guid: f84ca2dde9e84cd68490ce8d97462afb
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_OrangeFarm.unity
+    guid: 8b2a0e5c09ae4d9299b94d68037e9d35
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_FishFarm.unity
+    guid: 4ab1dbab6d3549b38195df1a7d42bc28
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_Wedding.unity
+    guid: 20455d0642f14c72b411f7ca775b44d4
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_Construction.unity
+    guid: 28e13c457b52448bac0bc9686bce6b16
+  - enabled: 1
+    path: Assets/Scenes/ShopInterior_ApeLoan.unity
+    guid: b1c2d3e4f5a6478990abcdef12345678
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

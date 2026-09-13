@@ -24,6 +24,8 @@ namespace FantasyMerchant.Farm
         public int productionDaysAccumulated;
         public int lastFedDayIndex = -1;
         public int affection;
+        /// <summary>§C-4 — consecutive mornings without feed (resets on feed).</summary>
+        public int consecutiveUnfedDays;
     }
 
     [Serializable]
@@ -241,7 +243,7 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            int cap = Mathf.Max(1, def.capacity);
+            int cap = LivestockPenCapacityRules.ResolveSlotCapacity(def.id, def.capacity);
             if (pens.ContainsKey(instanceGuid))
             {
                 return true;
@@ -309,7 +311,10 @@ namespace FantasyMerchant.Farm
                 if (s.phase == AnimalFarmSlotPhase.ReadyToCollect &&
                     !string.IsNullOrWhiteSpace(def.productItemId))
                 {
-                    inventory.AddItem(def.productItemId, 1);
+                    AnimalAffectionProductionBridge.GrantCollectedProduct(
+                        inventory,
+                        def.productItemId,
+                        s.affection);
                 }
 
                 inventory.AddItem(def.id, 1);
@@ -331,12 +336,12 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            AnimalFarmSlotState s = pen.slots[slotIndex];
-            if (s == null || s.phase != AnimalFarmSlotPhase.Empty ||
-                !string.IsNullOrWhiteSpace(s.animalDefId))
+            if (!LivestockPenCapacityRules.CanAssignToSlot(pen, slotIndex))
             {
                 return false;
             }
+
+            AnimalFarmSlotState s = pen.slots[slotIndex];
 
             if (!ItemDatabase.TryGetAnimalDefinition(animalItemId, out AnimalFarmDefJson def) || def == null)
             {
@@ -353,6 +358,7 @@ namespace FantasyMerchant.Farm
             s.productionDaysAccumulated = 0;
             s.lastFedDayIndex = -1;
             s.affection = 0;
+            s.consecutiveUnfedDays = 0;
             return true;
         }
 
@@ -384,7 +390,8 @@ namespace FantasyMerchant.Farm
             s.productionDaysAccumulated = 0;
             s.lastFedDayIndex = -1;
             s.affection = 0;
-            inventory.AddItem(id, 1);
+            s.consecutiveUnfedDays = 0;
+            AnimalFarmRemoveToHeroBagBridge.TryReturnRemovedAnimal(id);
             return true;
         }
 
@@ -437,6 +444,7 @@ namespace FantasyMerchant.Farm
                 s.productionDaysAccumulated = 1;
                 s.lastFedDayIndex = day;
                 s.phase = AnimalFarmSlotPhase.Producing;
+                AnimalAffectionSystem.NotifyFed(s);
                 Debug.Log($"[AnimalFarm] TryFeedSlot TRUE: IdleNeedsFeed → Producing (fed day {day}, progress={s.productionDaysAccumulated}/{need}; ready after enough calendar days + OnDayAdvanced).");
                 return true;
             }
@@ -453,6 +461,7 @@ namespace FantasyMerchant.Farm
                 s.productionDaysAccumulated++;
                 s.lastFedDayIndex = day;
                 s.phase = AnimalFarmSlotPhase.Producing;
+                AnimalAffectionSystem.NotifyFed(s);
                 Debug.Log($"[AnimalFarm] TryFeedSlot TRUE: Producing fed again day {day}, progress={s.productionDaysAccumulated}/{need} (harvest unlocks on a later day via OnDayAdvanced).");
                 return true;
             }
@@ -472,20 +481,17 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            AnimalFarmSlotState s = pen.slots[slotIndex];
-            if (s == null ||
-                string.IsNullOrWhiteSpace(s.animalDefId) ||
-                s.phase == AnimalFarmSlotPhase.Empty)
-            {
-                return false;
-            }
-
-            s.affection = Mathf.Clamp(s.affection + 1, 0, 999999);
-            return true;
+            return AnimalAffectionSystem.TryPetSlot(instanceGuid, slotIndex);
         }
 
         public bool TryCollectSlot(string instanceGuid, int slotIndex)
         {
+            return TryCollectSlot(instanceGuid, slotIndex, out _);
+        }
+
+        public bool TryCollectSlot(string instanceGuid, int slotIndex, out int collectedQuantity)
+        {
+            collectedQuantity = 0;
             ItemDatabase.EnsureLoaded();
             inventory ??= InventorySystem.Instance;
             if (inventory == null ||
@@ -510,8 +516,19 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            inventory.AddItem(def.productItemId, 1);
-            string collectedLine = $"Collected {ItemDatabase.GetItemDisplayName(def.productItemId)} x1";
+            int collectedQty = AnimalAffectionProductionBridge.GrantCollectedProduct(
+                inventory,
+                def.productItemId,
+                s.affection);
+            if (collectedQty <= 0)
+            {
+                return false;
+            }
+
+            collectedQuantity = collectedQty;
+            string collectedLine = AnimalAffectionProductionBridge.FormatCollectedSummaryLine(
+                def.productItemId,
+                collectedQty);
             SharedDailyAnimalCollectionLines.Add(collectedLine);
             s.phase = AnimalFarmSlotPhase.IdleNeedsFeed;
             s.productionDaysAccumulated = 0;
@@ -550,7 +567,8 @@ namespace FantasyMerchant.Farm
                         phase = s != null ? (int)s.phase : 0,
                         productionDaysAccumulated = s != null ? s.productionDaysAccumulated : 0,
                         lastFedDayIndex = s != null ? s.lastFedDayIndex : -1,
-                        affection = s != null ? s.affection : 0
+                        affection = s != null ? AnimalAffectionRules.ClampAffection(s.affection) : 0,
+                        consecutiveUnfedDays = s != null ? Mathf.Max(0, s.consecutiveUnfedDays) : 0
                     };
                 }
 
@@ -563,12 +581,12 @@ namespace FantasyMerchant.Farm
         /// <summary>Replace all pen runtime state from save. Pass null to clear only.</summary>
         public void ApplySaveSnapshots(AnimalFarmPenSnapshot[] data)
         {
-            pens.Clear();
             if (data == null || data.Length == 0)
             {
                 return;
             }
 
+            pens.Clear();
             BuildingDataCatalog.EnsureLoaded();
             for (int p = 0; p < data.Length; p++)
             {
@@ -588,7 +606,7 @@ namespace FantasyMerchant.Farm
                     continue;
                 }
 
-                int cap = Mathf.Max(1, def.capacity);
+                int cap = LivestockPenCapacityRules.ResolveSlotCapacity(def.id, def.capacity);
                 var pen = new AnimalPenState
                 {
                     instanceGuid = snap.instanceGuid.Trim(),
@@ -615,13 +633,15 @@ namespace FantasyMerchant.Farm
                         dst.phase = (AnimalFarmSlotPhase)Mathf.Clamp(ss.phase, 0, 3);
                         dst.productionDaysAccumulated = Mathf.Max(0, ss.productionDaysAccumulated);
                         dst.lastFedDayIndex = ss.lastFedDayIndex;
-                        dst.affection = Mathf.Max(0, ss.affection);
+                        dst.affection = AnimalAffectionRules.ClampAffection(Mathf.Max(0, ss.affection));
+                        dst.consecutiveUnfedDays = Mathf.Max(0, ss.consecutiveUnfedDays);
                         if (string.IsNullOrWhiteSpace(dst.animalDefId))
                         {
                             dst.phase = AnimalFarmSlotPhase.Empty;
                             dst.productionDaysAccumulated = 0;
                             dst.lastFedDayIndex = -1;
                             dst.affection = 0;
+                            dst.consecutiveUnfedDays = 0;
                         }
                     }
                 }

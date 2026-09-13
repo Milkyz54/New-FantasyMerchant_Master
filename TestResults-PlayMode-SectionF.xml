@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-18 08:17:42Z" end-time="2026-05-18 08:17:42Z" duration="0.0292655">
+  <test-suite type="TestSuite" id="1013" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-18 08:17:42Z" end-time="2026-05-18 08:17:42Z" duration="0.029266" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1006" name="FantasyMerchant.Tests.PlayMode.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.PlayMode.dll" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-18 08:17:42Z" end-time="2026-05-18 08:17:42Z" duration="0.025642" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="39349" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestSuite" id="1007" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-18 08:17:42Z" end-time="2026-05-18 08:17:42Z" duration="0.025265" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1008" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-18 08:17:42Z" end-time="2026-05-18 08:17:42Z" duration="0.025026" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1009" name="PlayMode" fullname="FantasyMerchant.Tests.PlayMode" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-18 08:17:42Z" end-time="2026-05-18 08:17:42Z" duration="0.024795" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1001" name="DeathPenaltyPlayModeTests" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-05-18 08:17:42Z" end-time="2026-05-18 08:17:42Z" duration="0.024263" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1005" name="CalculatePenalty_UsesPercentAndCap" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests.CalculatePenalty_UsesPercentAndCap" methodname="CalculatePenalty_UsesPercentAndCap" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" seed="1168315964" result="Passed" start-time="2026-05-18 08:17:42Z" end-time="2026-05-18 08:17:42Z" duration="0.006711" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1003" name="Confirm_AppliesPenalty_RestoresHp_AndWarpsHome" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests.Confirm_AppliesPenalty_RestoresHp_AndWarpsHome" methodname="Confirm_AppliesPenalty_RestoresHp_AndWarpsHome" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" seed="590131103" result="Passed" start-time="2026-05-18 08:17:42Z" end-time="2026-05-18 08:17:42Z" duration="0.009688" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1002" name="HpZero_OpensDeathPanel_AndFreezesInput" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests.HpZero_OpensDeathPanel_AndFreezesInput" methodname="HpZero_OpensDeathPanel_AndFreezesInput" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" seed="693739707" result="Passed" start-time="2026-05-18 08:17:42Z" end-time="2026-05-18 08:17:42Z" duration="0.001431" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1004" name="HpZeroWhileActive_DoesNotReopenDuplicateFlow" fullname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests.HpZeroWhileActive_DoesNotReopenDuplicateFlow" methodname="HpZeroWhileActive_DoesNotReopenDuplicateFlow" classname="FantasyMerchant.Tests.PlayMode.DeathPenaltyPlayModeTests" runstate="Runnable" seed="1897183387" result="Passed" start-time="2026-05-18 08:17:42Z" end-time="2026-05-18 08:17:42Z" duration="0.001358" asserts="0">
+                <properties>
+                  <property name="_JOINTYPE" value="UnityCombinatorial" />
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

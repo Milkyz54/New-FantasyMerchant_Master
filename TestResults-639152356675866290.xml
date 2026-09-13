@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-24 09:07:47Z" end-time="2026-05-24 09:07:47Z" duration="0.0685739">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="727" result="Failed" site="Child" start-time="2026-05-24 09:07:47Z" end-time="2026-05-24 09:07:47Z" duration="0.068574" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1957" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="727" result="Failed" site="Child" start-time="2026-05-24 09:07:47Z" end-time="2026-05-24 09:07:47Z" duration="0.063368" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="24009" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1958" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="727" result="Failed" site="Child" start-time="2026-05-24 09:07:47Z" end-time="2026-05-24 09:07:47Z" duration="0.060751" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1959" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="727" result="Failed" site="Child" start-time="2026-05-24 09:07:47Z" end-time="2026-05-24 09:07:47Z" duration="0.058525" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1960" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="727" result="Failed" site="Child" start-time="2026-05-24 09:07:47Z" end-time="2026-05-24 09:07:47Z" duration="0.056398" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1024" name="BuildingCityBuffDetailRulesTests" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-05-24 09:07:47Z" end-time="2026-05-24 09:07:47Z" duration="0.024369" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1025" name="AppendDetailLines_Am007_IncludesTourismPerCopy" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests.AppendDetailLines_Am007_IncludesTourismPerCopy" methodname="AppendDetailLines_Am007_IncludesTourismPerCopy" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests" runstate="Runnable" seed="327079971" result="Passed" start-time="2026-05-24 09:07:47Z" end-time="2026-05-24 09:07:47Z" duration="0.014214" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1026" name="AppendDetailLines_Am010_IncludesSpeedAndCooldown" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests.AppendDetailLines_Am010_IncludesSpeedAndCooldown" methodname="AppendDetailLines_Am010_IncludesSpeedAndCooldown" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests" runstate="Runnable" seed="1430354650" result="Failed" start-time="2026-05-24 09:07:47Z" end-time="2026-05-24 09:07:47Z" duration="0.002047" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests.AppendDetailLines_Am010_IncludesSpeedAndCooldown () [0x00021] in /Users/lelux/New-FantasyMerchant_Master/Assets/Tests/Editor/BuildingCityBuffDetailRulesTests.cs:30
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1027" name="AppendDetailLines_Ec001_NoLines" fullname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests.AppendDetailLines_Ec001_NoLines" methodname="AppendDetailLines_Ec001_NoLines" classname="FantasyMerchant.Tests.Editor.BuildingCityBuffDetailRulesTests" runstate="Runnable" seed="1188088732" result="Passed" start-time="2026-05-24 09:07:47Z" end-time="2026-05-24 09:07:47Z" duration="0.001476" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,195 @@
+using FantasyMerchant.Core;
+using FantasyMerchant.Economy;
+using FantasyMerchant.Player;
+using FantasyMerchant.UI;
+using NUnit.Framework;
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace FantasyMerchant.Tests.PlayMode
+{
+    public class DeathPenaltyPlayModeTests
+    {
+        private readonly List<GameObject> _created = new List<GameObject>();
+
+        [SetUp]
+        public void SetUp()
+        {
+            DeathPenaltyHandler.BlockSceneLoadForTests = true;
+            PlayerPositionRestoreBridge.SuppressRestoreForTests = true;
+            FantasyMerchant.World.WorldMovementBlockingScenePolicyRules.SuppressForTests = true;
+            DeathPenaltyHandler.ResetFlowForTests();
+            ResetPlayerStatsInstance();
+            ResetLedgerInstance();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            DeathPenaltyHandler.ResetFlowForTests();
+            DeathPenaltyHandler.BlockSceneLoadForTests = false;
+            PlayerPositionRestoreBridge.SuppressRestoreForTests = false;
+            FantasyMerchant.World.WorldMovementBlockingScenePolicyRules.SuppressForTests = false;
+            for (int i = _created.Count - 1; i >= 0; i--)
+            {
+                if (_created[i] != null)
+                {
+                    Object.Destroy(_created[i]);
+                }
+            }
+
+            _created.Clear();
+            ResetPlayerStatsInstance();
+            ResetLedgerInstance();
+        }
+
+        [UnityTest]
+        public IEnumerator HpZero_OpensDeathPanel_AndFreezesInput()
+        {
+            PlayerStats player = CreatePlayer(hp: 100f, maxHp: 100f);
+            DeathPenaltyHandlerTestAccess.EnsureRuntimeForTests();
+            yield return null;
+
+            player.TakeDamage(100);
+
+            yield return null;
+            Assert.IsTrue(DeathPenaltyHandler.IsDeathFlowActive);
+            Assert.IsTrue(DeathPenaltyPanel.Ensure().gameObject.activeInHierarchy);
+            PlayerController controller = player.GetComponent<PlayerController>();
+            Assert.IsFalse(controller.CanMove);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Confirm_AppliesPenalty_RestoresHp_AndWarpsHome()
+        {
+            PlayerStats player = CreatePlayer(hp: 50f, maxHp: 100f);
+            LedgerSystem ledger = CreateLedger(gold: 200);
+            GameObject spawn = CreateHouseSpawn(new Vector3(12f, 3f, 0f));
+            DeathPenaltyHandlerTestAccess.EnsureRuntimeForTests();
+            yield return null;
+
+            player.TakeDamage(50);
+            yield return null;
+
+            int goldBefore = ledger.Gold;
+            ClickDeathPanelConfirm();
+            yield return null;
+
+            Assert.IsFalse(DeathPenaltyHandler.IsDeathFlowActive);
+            Assert.Less(ledger.Gold, goldBefore);
+            Assert.Greater(player.CurrentHp, 0);
+            Assert.Less(Vector2.Distance(player.transform.position, spawn.transform.position), 0.25f);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator HpZeroWhileActive_DoesNotReopenDuplicateFlow()
+        {
+            PlayerStats player = CreatePlayer(hp: 20f, maxHp: 100f);
+            DeathPenaltyHandlerTestAccess.EnsureRuntimeForTests();
+            yield return null;
+
+            player.TakeDamage(20);
+            yield return null;
+            Assert.IsTrue(DeathPenaltyHandler.IsDeathFlowActive);
+
+            player.TakeDamage(5);
+            yield return null;
+            Assert.IsTrue(DeathPenaltyHandler.IsDeathFlowActive);
+            ClickDeathPanelConfirm();
+            yield return null;
+            Assert.IsFalse(DeathPenaltyHandler.IsDeathFlowActive);
+        }
+
+        [Test]
+        public void CalculatePenalty_UsesPercentAndCap()
+        {
+            Assert.AreEqual(50, DeathPenaltyHandler.CalculatePenaltyAmount(2000, 0.05f, 50));
+            Assert.AreEqual(10, DeathPenaltyHandler.CalculatePenaltyAmount(200, 0.05f, 50));
+            Assert.AreEqual(0, DeathPenaltyHandler.CalculatePenaltyAmount(0, 0.05f, 50));
+        }
+
+        private PlayerStats CreatePlayer(float hp, float maxHp)
+        {
+            GameObject playerGo = new GameObject("DeathTest_Player");
+            playerGo.tag = "Player";
+            playerGo.AddComponent<Rigidbody2D>();
+            PlayerController controller = playerGo.AddComponent<PlayerController>();
+            PlayerStats stats = playerGo.AddComponent<PlayerStats>();
+            SetField(stats, "maxHp", maxHp);
+            SetField(stats, "currentHp", hp);
+            PlayerStats.SetRuntimeInstance(stats);
+            Track(playerGo);
+            return stats;
+        }
+
+        private LedgerSystem CreateLedger(int gold)
+        {
+            GameObject ledgerGo = new GameObject("DeathTest_Ledger");
+            LedgerSystem ledger = ledgerGo.AddComponent<LedgerSystem>();
+            ledger.SetStartingGold(gold);
+            ledger.Initialize();
+            Track(ledgerGo);
+            return ledger;
+        }
+
+        private GameObject CreateHouseSpawn(Vector3 position)
+        {
+            GameObject spawnGo = new GameObject("House");
+            spawnGo.transform.position = position;
+            Track(spawnGo);
+            return spawnGo;
+        }
+
+        private static void ClickDeathPanelConfirm()
+        {
+            DeathPenaltyPanel panel = DeathPenaltyPanel.Ensure();
+            Button button = panel.GetComponentInChildren<Button>(true);
+            Assert.IsNotNull(button);
+            button.onClick.Invoke();
+        }
+
+        private void Track(GameObject go)
+        {
+            _created.Add(go);
+        }
+
+        private static void SetField(object target, string fieldName, object value)
+        {
+            FieldInfo field = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+            field.SetValue(target, value);
+        }
+
+        private static void ResetPlayerStatsInstance()
+        {
+            PropertyInfo property = typeof(PlayerStats).GetProperty("Instance", BindingFlags.Public | BindingFlags.Static);
+            property?.GetSetMethod(true)?.Invoke(null, new object[] { null });
+        }
+
+        private static void ResetLedgerInstance()
+        {
+            PropertyInfo property = typeof(LedgerSystem).GetProperty("Instance", BindingFlags.Public | BindingFlags.Static);
+            property?.GetSetMethod(true)?.Invoke(null, new object[] { null });
+        }
+    }
+
+    internal static class DeathPenaltyHandlerTestAccess
+    {
+        public static void EnsureRuntimeForTests()
+        {
+            if (DeathPenaltyHandler.Instance != null)
+            {
+                return;
+            }
+
+            GameObject host = new GameObject(nameof(DeathPenaltyHandler));
+            Object.DontDestroyOnLoad(host);
+            host.AddComponent<DeathPenaltyHandler>();
+        }
+    }
+}

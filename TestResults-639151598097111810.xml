@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Failed(Child)" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-23 12:03:29Z" end-time="2026-05-23 12:03:29Z" duration="0.0568736">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="609" result="Failed" site="Child" start-time="2026-05-23 12:03:29Z" end-time="2026-05-23 12:03:29Z" duration="0.056874" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1790" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="609" result="Failed" site="Child" start-time="2026-05-23 12:03:29Z" end-time="2026-05-23 12:03:29Z" duration="0.039203" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="86481" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1791" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="609" result="Failed" site="Child" start-time="2026-05-23 12:03:29Z" end-time="2026-05-23 12:03:29Z" duration="0.035237" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1792" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="609" result="Failed" site="Child" start-time="2026-05-23 12:03:29Z" end-time="2026-05-23 12:03:29Z" duration="0.032639" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1793" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="609" result="Failed" site="Child" start-time="2026-05-23 12:03:29Z" end-time="2026-05-23 12:03:29Z" duration="0.030304" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1243" name="EquipmentWardrobeEquipBridgeTests" fullname="FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests" classname="FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-05-23 12:03:29Z" end-time="2026-05-23 12:03:29Z" duration="0.024206" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1244" name="TryEquipFromWardrobe_SteelSword_EquipsAndRemovesFromWardrobe" fullname="FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests.TryEquipFromWardrobe_SteelSword_EquipsAndRemovesFromWardrobe" methodname="TryEquipFromWardrobe_SteelSword_EquipsAndRemovesFromWardrobe" classname="FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests" runstate="Runnable" seed="1901863672" result="Failed" start-time="2026-05-23 12:03:29Z" end-time="2026-05-23 12:03:29Z" duration="0.017302" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests.TryEquipFromWardrobe_SteelSword_EquipsAndRemovesFromWardrobe () [0x00016] in /Users/lelux/New-FantasyMerchant_Master/Assets/Tests/Editor/EquipmentWardrobeEquipBridgeTests.cs:45
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1245" name="TryUnequipToWardrobe_ReturnsItemToWardrobe" fullname="FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests.TryUnequipToWardrobe_ReturnsItemToWardrobe" methodname="TryUnequipToWardrobe_ReturnsItemToWardrobe" classname="FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests" runstate="Runnable" seed="1148952555" result="Failed" start-time="2026-05-23 12:03:29Z" end-time="2026-05-23 12:03:29Z" duration="0.001098" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+                  <stack-trace><![CDATA[at FantasyMerchant.Tests.Editor.EquipmentWardrobeEquipBridgeTests.TryUnequipToWardrobe_ReturnsItemToWardrobe () [0x00016] in /Users/lelux/New-FantasyMerchant_Master/Assets/Tests/Editor/EquipmentWardrobeEquipBridgeTests.cs:55
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -24,6 +24,7 @@ namespace FantasyMerchant.City
         public int sentiment;
         public string secondaryEffect;
         public int unlockLevel;
+        public int heroUnlockLevel;
         public int opexGold;
         public int opexIntervalHours;
     }
@@ -45,6 +46,9 @@ namespace FantasyMerchant.City
         public int staminaRegenFlat;
         public int happinessFlat;
         public int allStatsPercent;
+        public int tourismPercent;
+        public int speedPercent;
+        public int cooldownReducePercent;
     }
 
     [Serializable]
@@ -59,6 +63,9 @@ namespace FantasyMerchant.City
         public int staminaPercentPerCopy;
         public int allStatsPercentIfAny;
         public int maxCopiesForAllStatsBonus;
+        public int tourismPercentPerCopy;
+        public int speedPercentPerCopy;
+        public int cooldownReducePercentPerCopy;
     }
 
     [Serializable]

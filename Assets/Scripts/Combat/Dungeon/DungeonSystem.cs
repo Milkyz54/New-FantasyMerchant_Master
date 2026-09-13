@@ -1,6 +1,8 @@
+using FantasyMerchant.City;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Combat.BossHeart;
 using FantasyMerchant.Core;
+using FantasyMerchant.Map;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using System.Collections.Generic;
@@ -196,7 +198,9 @@ namespace FantasyMerchant.Combat.Dungeon
                     spawner.OnMonsterDefeated += HandleMonsterDefeated;
                 }
 
+                DungeonFloorAscendAuthority.PrepareDungeonEntry(this);
                 ApplyDungeonSpawnForCurrentFloor();
+                DungeonArenaLayoutBootstrap.EnsureArenaLayout(currentFloor, relocatePlayerToEntrySpawn: true);
                 spawner?.SpawnAll();
                 EnsureExitButtonForDungeon();
                 return;
@@ -281,7 +285,20 @@ namespace FantasyMerchant.Combat.Dungeon
 
         private void ExitDungeon()
         {
-            SceneManager.LoadScene(returnSceneName);
+            LoadReturnFromDungeon();
+        }
+
+        public void RequestExitFromDungeon()
+        {
+            LoadReturnFromDungeon();
+        }
+
+        private void LoadReturnFromDungeon()
+        {
+            string scene = DungeonNavContext.GetReturnSceneName(ForestNavContext.ForestSceneName);
+            Vector3 pos = DungeonNavContext.HasReturn ? DungeonNavContext.ReturnWorldPosition : Vector3.zero;
+            BuildingSystem.Instance?.CacheTransientFarmPlotsNow();
+            ZoneSceneTeleport.LoadSceneWithSpawn(scene, pos);
         }
 
         private static void EnsureEventSystemForUi()
@@ -310,6 +327,14 @@ namespace FantasyMerchant.Combat.Dungeon
         public void SetFloor(int floor)
         {
             currentFloor = Mathf.Max(1, floor);
+        }
+
+        /// <summary>§Dg2 — re-apply CSV spawn plan and respawn monsters after stairs ascend.</summary>
+        public void RefreshSpawnForCurrentFloor()
+        {
+            ApplyDungeonSpawnForCurrentFloor();
+            DungeonArenaLayoutBootstrap.EnsureArenaLayout(currentFloor);
+            spawner?.SpawnAll();
         }
 
         private void ApplyDungeonSpawnForCurrentFloor()
@@ -405,10 +430,28 @@ namespace FantasyMerchant.Combat.Dungeon
                 return;
             }
 
-            ledger?.RecordIncome("DungeonClear", runtimeClearRewardGold);
+            if (DungeonFloorClearRewardPolicy.ShouldRecordFloorClearIncome(runtimeClearRewardGold))
+            {
+                ledger?.RecordIncome("DungeonClear", runtimeClearRewardGold);
+            }
+
             clearCount++;
-            TryRollBossHeartDropFromDungeon();
-            SceneManager.LoadScene(returnSceneName);
+            bool heartDropped = TryRollBossHeartDropFromDungeon();
+            BossVictoryBossDefeatNotifyBridge.TryShow(new BossVictoryShowRequest
+            {
+                BossId = $"BOSS_T{Mathf.Clamp(currentFloor, 1, 3)}",
+                Floor = currentFloor,
+                HeartDropped = heartDropped,
+                GoldReward = DungeonFloorClearRewardPolicy.ShouldRecordFloorClearIncome(runtimeClearRewardGold)
+                    ? runtimeClearRewardGold
+                    : 0
+            });
+            if (DungeonFloorAscendAuthority.TryCompleteFloorClear(currentFloor))
+            {
+                return;
+            }
+
+            LoadReturnFromDungeon();
         }
 
         private void HandleAnyMonsterDefeated(SimpleEnemy enemy)
@@ -461,7 +504,8 @@ namespace FantasyMerchant.Combat.Dungeon
                     continue;
                 }
 
-                float clampedRate = Mathf.Clamp01(row.dropRate);
+                float clampedRate = Mathf.Clamp01(row.dropRate)
+                    * DungeonDayNightCombatMultiplier.GetCombinedDropRateScale();
                 if (Random.value > clampedRate)
                 {
                     continue;
@@ -823,16 +867,16 @@ namespace FantasyMerchant.Combat.Dungeon
             pickup.Initialize(itemId, amount, inventory);
         }
 
-        private void TryRollBossHeartDropFromDungeon()
+        private bool TryRollBossHeartDropFromDungeon()
         {
             if (bossHeartManager == null)
             {
-                return;
+                return false;
             }
 
             int bossTier = Mathf.Clamp(currentFloor, 1, 3);
             string bossId = $"BOSS_T{bossTier}";
-            bossHeartManager.TryRollAndGrant(
+            return bossHeartManager.TryRollAndGrant(
                 bossId,
                 new DropContext { DungeonFloor = currentFloor, PlayerProxy = playerStats },
                 "DungeonClear");
@@ -850,15 +894,16 @@ namespace FantasyMerchant.Combat.Dungeon
                 return;
             }
 
+            float nightAttackScale = DungeonDayNightCombatMultiplier.GetCombinedAttackScale();
             if (TryGetFloorScaling(currentFloor, out DungeonFloorScalingRow row))
             {
                 enemy.ApplyHpMultiplier(row.hpMultiplier);
-                enemy.ApplyAttackMultiplier(row.attackMultiplier);
+                enemy.ApplyAttackMultiplier(row.attackMultiplier * nightAttackScale);
                 return;
             }
 
             enemy.ApplyHpMultiplier(GetEnemyHPMultiplier());
-            enemy.ApplyAttackMultiplier(GetEnemyAttackMultiplier());
+            enemy.ApplyAttackMultiplier(GetEnemyAttackMultiplier() * nightAttackScale);
         }
 
         private float GetEnemyHPMultiplier()

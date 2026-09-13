@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="13" result="Failed(Child)" total="13" passed="10" failed="3" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.1421065">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="336" result="Failed" site="Child" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.142107" total="13" passed="10" failed="3" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1431" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="336" result="Failed" site="Child" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.137250" total="13" passed="10" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="21074" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1432" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="336" result="Failed" site="Child" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.135821" total="13" passed="10" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1433" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="336" result="Failed" site="Child" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.134475" total="13" passed="10" failed="3" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1434" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="336" result="Failed" site="Child" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.132371" total="13" passed="10" failed="3" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1093" name="DungeonFloorAscendRulesTests" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.063070" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1097" name="CanAscendViaStairs_NoClearRequired_Floors1Through9" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests.CanAscendViaStairs_NoClearRequired_Floors1Through9" methodname="CanAscendViaStairs_NoClearRequired_Floors1Through9" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" seed="107776517" result="Passed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.004211" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1094" name="GetNextFloor_FromFloor1_Returns2" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests.GetNextFloor_FromFloor1_Returns2" methodname="GetNextFloor_FromFloor1_Returns2" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" seed="862528476" result="Passed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.001550" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1095" name="GetNextFloor_FromFloor10_Stays10" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests.GetNextFloor_FromFloor10_Stays10" methodname="GetNextFloor_FromFloor10_Stays10" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" seed="1956795169" result="Passed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.000086" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1096" name="ShouldExitDungeonAfterClear_Floor9_False_Floor10_True" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests.ShouldExitDungeonAfterClear_Floor9_False_Floor10_True" methodname="ShouldExitDungeonAfterClear_Floor9_False_Floor10_True" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" seed="2143138585" result="Passed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.000058" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1099" name="TryAscendViaStairs_AdvancesFloorAndRespawns" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests.TryAscendViaStairs_AdvancesFloorAndRespawns" methodname="TryAscendViaStairs_AdvancesFloorAndRespawns" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" seed="1321162376" result="Passed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.051228" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1098" name="TryCompleteFloorClear_Floor9_UnlocksStairs_Floor10_DoesNot" fullname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests.TryCompleteFloorClear_Floor9_UnlocksStairs_Floor10_DoesNot" methodname="TryCompleteFloorClear_Floor9_UnlocksStairs_Floor10_DoesNot" classname="FantasyMerchant.Tests.Editor.DungeonFloorAscendRulesTests" runstate="Runnable" seed="1388281009" result="Passed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.000124" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1110" name="DungeonFloorPathLayoutRulesTests" fullname="FantasyMerchant.Tests.Editor.DungeonFloorPathLayoutRulesTests" classname="FantasyMerchant.Tests.Editor.DungeonFloorPathLayoutRulesTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.029464" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1111" name="Floor1_And_Floor2_WalkableSets_Differ" fullname="FantasyMerchant.Tests.Editor.DungeonFloorPathLayoutRulesTests.Floor1_And_Floor2_WalkableSets_Differ" methodname="Floor1_And_Floor2_WalkableSets_Differ" classname="FantasyMerchant.Tests.Editor.DungeonFloorPathLayoutRulesTests" runstate="Runnable" seed="1922344895" result="Passed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.001259" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1113" name="MonsterSpawns_StayOnWalkablePath" fullname="FantasyMerchant.Tests.Editor.DungeonFloorPathLayoutRulesTests.MonsterSpawns_StayOnWalkablePath" methodname="MonsterSpawns_StayOnWalkablePath" classname="FantasyMerchant.Tests.Editor.DungeonFloorPathLayoutRulesTests" runstate="Runnable" seed="936789601" result="Passed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.000526" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1112" name="Stairs_And_PlayerSpawn_OnWalkableCells" fullname="FantasyMerchant.Tests.Editor.DungeonFloorPathLayoutRulesTests.Stairs_And_PlayerSpawn_OnWalkableCells" methodname="Stairs_And_PlayerSpawn_OnWalkableCells" classname="FantasyMerchant.Tests.Editor.DungeonFloorPathLayoutRulesTests" runstate="Runnable" seed="1983555033" result="Passed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.000293" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1114" name="DungeonFloorWarpRulesTests" fullname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests" classname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests" runstate="Runnable" testcasecount="4" result="Failed" site="Child" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.034910" total="4" passed="1" failed="3" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1116" name="AscendAndDescendWarpPositions_Differ_OnSameFloor" fullname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests.AscendAndDescendWarpPositions_Differ_OnSameFloor" methodname="AscendAndDescendWarpPositions_Differ_OnSameFloor" classname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests" runstate="Runnable" seed="1461222663" result="Failed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.001959" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: greater than 4.0f
+  But was:  2.1500001f
+]]></message>
+                  <stack-trace><![CDATA[at FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests.AscendAndDescendWarpPositions_Differ_OnSameFloor () [0x0000d] in /Users/lelux/New-FantasyMerchant_Master/Assets/Tests/Editor/DungeonFloorWarpRulesTests.cs:22
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1115" name="CanDescendViaStairs_Floor1_False_Floor2_True" fullname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests.CanDescendViaStairs_Floor1_False_Floor2_True" methodname="CanDescendViaStairs_Floor1_False_Floor2_True" classname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests" runstate="Runnable" seed="1341328049" result="Passed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.000189" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1117" name="ClampToNearestWalkable_PullsOffPathPositionOntoPath" fullname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests.ClampToNearestWalkable_PullsOffPathPositionOntoPath" methodname="ClampToNearestWalkable_PullsOffPathPositionOntoPath" classname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests" runstate="Runnable" seed="1684448916" result="Failed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.000163" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests.ClampToNearestWalkable_PullsOffPathPositionOntoPath () [0x00020] in /Users/lelux/New-FantasyMerchant_Master/Assets/Tests/Editor/DungeonFloorWarpRulesTests.cs:29
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1118" name="TryDescendViaStairs_AdvancesDownOneFloor" fullname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests.TryDescendViaStairs_AdvancesDownOneFloor" methodname="TryDescendViaStairs_AdvancesDownOneFloor" classname="FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests" runstate="Runnable" seed="758913154" result="Failed" start-time="2026-05-21 04:09:32Z" end-time="2026-05-21 04:09:32Z" duration="0.032065" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[Unhandled log message: '[Error] Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+                  <stack-trace><![CDATA[UnityEngine.Object:Destroy (UnityEngine.Object)
+FantasyMerchant.Combat.Dungeon.DungeonArenaLayoutBootstrap:ClearChildren (UnityEngine.Transform) (at Assets/Scripts/Combat/Dungeon/DungeonArenaLayoutBootstrap.cs:170)
+FantasyMerchant.Combat.Dungeon.DungeonArenaLayoutBootstrap:EnsureBoundaryWalls () (at Assets/Scripts/Combat/Dungeon/DungeonArenaLayoutBootstrap.cs:49)
+FantasyMerchant.Combat.Dungeon.DungeonArenaLayoutBootstrap:EnsureArenaLayout (int) (at Assets/Scripts/Combat/Dungeon/DungeonArenaLayoutBootstrap.cs:16)
+FantasyMerchant.Combat.Dungeon.DungeonSystem:RefreshSpawnForCurrentFloor () (at Assets/Scripts/Combat/Dungeon/DungeonSystem.cs:335)
+FantasyMerchant.Combat.Dungeon.DungeonFloorAscendAuthority:TryDescendViaStairs (FantasyMerchant.Combat.Dungeon.DungeonSystem) (at Assets/Scripts/Combat/Dungeon/DungeonFloorAscendAuthority.cs:83)
+FantasyMerchant.Tests.Editor.DungeonFloorWarpRulesTests:TryDescendViaStairs_AdvancesDownOneFloor () (at Assets/Tests/Editor/DungeonFloorWarpRulesTests.cs:42)
+System.Reflection.MethodBase:Invoke (object,object[])
+NUnit.Framework.Internal.Reflect:InvokeMethod (System.Reflection.MethodInfo,object,object[])
+NUnit.Framework.Internal.MethodWrapper:Invoke (object,object[])
+NUnit.Framework.Internal.Commands.TestMethodCommand:RunNonAsyncTestMethod (NUnit.Framework.Internal.ITestExecutionContext)
+NUnit.Framework.Internal.Commands.TestMethodCommand:RunTestMethod (NUnit.Framework.Internal.ITestExecutionContext)
+NUnit.Framework.Internal.Commands.TestMethodCommand:Execute (NUnit.Framework.Internal.ITestExecutionContext)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions ()
+[./Library/PackageCache/com.unity.test-framework@aebcb98460c6/UnityEditor.TestRunner/TestRunner/EditModeRunner.cs line
+
+]]></stack-trace>
+                </failure>
+                <output><![CDATA[Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Destroy may not be called from edit mode! Use DestroyImmediate instead.
+Destroying an object in edit mode destroys it permanently.
+Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

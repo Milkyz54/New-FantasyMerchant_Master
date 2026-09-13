@@ -38,6 +38,17 @@ namespace FantasyMerchant.Combat.Dungeon
             fallbackSpawnCount = Mathf.Max(1, count);
         }
 
+        /// <summary>§Dg2 — wide arena spawn grid from <see cref="DungeonArenaLayoutBootstrap"/>.</summary>
+        public void ApplyRuntimeSpawnGrid(Transform[] points, float innerFallbackRadius)
+        {
+            if (points != null && points.Length > 0)
+            {
+                spawnPoints = points;
+            }
+
+            fallbackSpawnRadius = Mathf.Max(0.5f, innerFallbackRadius);
+        }
+
         public void SetDungeonPrefabOverride(GameObject prefab)
         {
             dungeonPrefabOverride = prefab;
@@ -156,6 +167,11 @@ namespace FantasyMerchant.Combat.Dungeon
         }
 
         public int ActiveMonsterCount => activeMonsters.Count;
+
+        public int GetDungeonPlannedSpawnCount()
+        {
+            return dungeonMixedSpawnQueue != null ? dungeonMixedSpawnQueue.Count : 0;
+        }
 
         private void HandleMonsterDefeated(SimpleEnemy enemy)
         {
@@ -310,6 +326,7 @@ namespace FantasyMerchant.Combat.Dungeon
 
             float minDetect = Mathf.Max(0.5f, ringRadius + chaseDetectionExtra);
             chase.SetDetectionRadiusFromSpawner(minDetect);
+            DungeonEnemySpawnPhysicsBridge.EnsureWallCollisionReady(go);
         }
 
         private static Sprite CreateDebugSprite()

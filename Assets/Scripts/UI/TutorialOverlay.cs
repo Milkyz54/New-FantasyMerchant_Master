@@ -22,6 +22,12 @@ namespace FantasyMerchant.UI
 
         private void OnEnable()
         {
+            if (OnboardingLegacyTutorialSuppressBridge.ShouldSuppressLegacyTutorialOverlay)
+            {
+                SetVisible(false);
+                return;
+            }
+
             if (GamePhaseManager.Current != GamePhase.Phase1)
             {
                 SetVisible(false);

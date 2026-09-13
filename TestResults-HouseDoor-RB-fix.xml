@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="9" result="Passed" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.0459732">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="258" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.045973" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1332" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="258" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.041815" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="45704" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1333" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="258" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.040301" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1334" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="258" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.038909" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1335" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="258" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.037482" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1151" name="HouseInteriorPlayerPositionBridgeTests" fullname="FantasyMerchant.Tests.Editor.HouseInteriorPlayerPositionBridgeTests" classname="FantasyMerchant.Tests.Editor.HouseInteriorPlayerPositionBridgeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.011981" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1152" name="SnapPlayerToWorld_SyncsRigidbody2DPosition" fullname="FantasyMerchant.Tests.Editor.HouseInteriorPlayerPositionBridgeTests.SnapPlayerToWorld_SyncsRigidbody2DPosition" methodname="SnapPlayerToWorld_SyncsRigidbody2DPosition" classname="FantasyMerchant.Tests.Editor.HouseInteriorPlayerPositionBridgeTests" runstate="Runnable" seed="1886254769" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.006963" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1153" name="HouseInteriorStaleStateRulesTests" fullname="FantasyMerchant.Tests.Editor.HouseInteriorStaleStateRulesTests" classname="FantasyMerchant.Tests.Editor.HouseInteriorStaleStateRulesTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.000543" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1154" name="IsOnMainWorldPlane_UsesInteriorYOffsetThreshold" fullname="FantasyMerchant.Tests.Editor.HouseInteriorStaleStateRulesTests.IsOnMainWorldPlane_UsesInteriorYOffsetThreshold" methodname="IsOnMainWorldPlane_UsesInteriorYOffsetThreshold" classname="FantasyMerchant.Tests.Editor.HouseInteriorStaleStateRulesTests" runstate="Runnable" seed="715494846" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.000217" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1155" name="HouseTierSystemTests" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.021216" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1159" name="HouseLayoutResolver_Tier1_Matches_LegacyFloorDimensions" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HouseLayoutResolver_Tier1_Matches_LegacyFloorDimensions" methodname="HouseLayoutResolver_Tier1_Matches_LegacyFloorDimensions" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="1439849047" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.010548" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1162" name="HousePlacementTierMigration_Reclaims_OutOfBounds" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HousePlacementTierMigration_Reclaims_OutOfBounds" methodname="HousePlacementTierMigration_Reclaims_OutOfBounds" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="1170393799" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.003827" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[HousePlacementTierMigration] Reclaimed 1 placement(s) outside bounds.
+]]></output>
+              </test-case>
+              <test-case id="1156" name="HouseTierSave_PlayerPrefsKey_IsDistinct_FromDecorationSave" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HouseTierSave_PlayerPrefsKey_IsDistinct_FromDecorationSave" methodname="HouseTierSave_PlayerPrefsKey_IsDistinct_FromDecorationSave" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="465534397" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.001100" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1158" name="HouseTierSaveBridge_Save_WritesCurrentTier" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HouseTierSaveBridge_Save_WritesCurrentTier" methodname="HouseTierSaveBridge_Save_WritesCurrentTier" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="2132488755" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.001058" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1157" name="HouseTierSaveBridge_TryLoad_RestoresTier_FromPlayerPrefs" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HouseTierSaveBridge_TryLoad_RestoresTier_FromPlayerPrefs" methodname="HouseTierSaveBridge_TryLoad_RestoresTier_FromPlayerPrefs" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="1593177998" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.001420" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[HouseTierSaveBridge] Restored house tier 3.
+]]></output>
+              </test-case>
+              <test-case id="1160" name="HouseUpgradeCostTable_ReturnsCosts_ForTier1And2" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HouseUpgradeCostTable_ReturnsCosts_ForTier1And2" methodname="HouseUpgradeCostTable_ReturnsCosts_ForTier1And2" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="76912245" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.001131" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1161" name="HouseUpgradeService_TryPurchase_AdvancesTier_AndDeductsGold" fullname="FantasyMerchant.Tests.Editor.HouseTierSystemTests.HouseUpgradeService_TryPurchase_AdvancesTier_AndDeductsGold" methodname="HouseUpgradeService_TryPurchase_AdvancesTier_AndDeductsGold" classname="FantasyMerchant.Tests.Editor.HouseTierSystemTests" runstate="Runnable" seed="1455409740" result="Passed" start-time="2026-05-20 05:33:39Z" end-time="2026-05-20 05:33:39Z" duration="0.001259" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

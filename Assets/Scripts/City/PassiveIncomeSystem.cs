@@ -1,4 +1,5 @@
 using FantasyMerchant.Economy;
+using FantasyMerchant.UI;
 using UnityEngine;
 
 namespace FantasyMerchant.City
@@ -38,10 +39,20 @@ namespace FantasyMerchant.City
 
             float delinquencyPenalty = cityBuildingSystem.GetDelinquencyPenaltyMultiplier();
             float cityMult = CityScoreManager.Instance != null ? CityScoreManager.Instance.GetPassiveIncomeMultiplier() : 1f;
-            int income = Mathf.Max(
-                0,
-                Mathf.RoundToInt(baseIncomeFromCsv * delinquencyPenalty * cityMult));
+            int scaledBase = CityPassiveIncomeUtilityWaterBridge.ComputeDailyPassiveIncome(
+                cityBuildingSystem,
+                delinquencyPenalty,
+                cityMult);
+            int income = Am007NightPassiveIncomeBridge.ComputeAdjustedDailyIncome(
+                cityBuildingSystem,
+                delinquencyPenalty,
+                cityMult,
+                Am007NightPassiveIncomeBridge.ResolveCurrentHour());
             ledger.RecordIncome("PassiveIncome", income);
+            if (income > scaledBase)
+            {
+                Am007NightIncomeToastBridge.TryShow();
+            }
         }
     }
 }

@@ -4,16 +4,18 @@ namespace FantasyMerchant.Environment
 {
     public enum SeasonType
     {
-        Spring,
         Summer,
-        Autumn,
+        Rainy,
         Winter
     }
 
     public class SeasonSystem : MonoBehaviour
     {
-        [SerializeField] private int daysPerSeason = 14;
-        public SeasonType CurrentSeason { get; private set; } = SeasonType.Spring;
+        private const int DaysPerSeason = 40;
+        private const int SeasonCount = 3;
+        public SeasonType CurrentSeason { get; private set; } = SeasonType.Summer;
+        public int DayInSeason { get; private set; }
+        public bool IsSeasonEndWarning => DayInSeason >= 38;
 
         public void Initialize(int currentDay)
         {
@@ -22,20 +24,20 @@ namespace FantasyMerchant.Environment
 
         public void RefreshSeason(int currentDay)
         {
-            int seasonLength = Mathf.Max(1, daysPerSeason);
-            int seasonIndex = Mathf.Max(0, currentDay - 1) / seasonLength % 4;
-            CurrentSeason = (SeasonType)seasonIndex;
+            int cycleDay   = Mathf.Max(0, currentDay - 1) % (DaysPerSeason * SeasonCount);
+            int seasonIndex = cycleDay / DaysPerSeason;
+            DayInSeason     = cycleDay % DaysPerSeason + 1;
+            CurrentSeason   = (SeasonType)seasonIndex;
         }
 
         public float GetGrowthMultiplier()
         {
             return CurrentSeason switch
             {
-                SeasonType.Spring => 1.1f,
                 SeasonType.Summer => 1.0f,
-                SeasonType.Autumn => 0.95f,
+                SeasonType.Rainy  => 1.1f,
                 SeasonType.Winter => 0.8f,
-                _ => 1f
+                _                 => 1f
             };
         }
 
@@ -43,11 +45,10 @@ namespace FantasyMerchant.Environment
         {
             return CurrentSeason switch
             {
-                SeasonType.Spring => 1.0f,
                 SeasonType.Summer => 1.05f,
-                SeasonType.Autumn => 1.1f,
+                SeasonType.Rainy  => 1.0f,
                 SeasonType.Winter => 1.15f,
-                _ => 1f
+                _                 => 1f
             };
         }
     }

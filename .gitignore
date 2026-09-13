@@ -29,5 +29,16 @@
 .DS_Store
 Thumbs.db
 
+# Unity batch-mode / test run logs + results (regenerable noise)
+*.log
+[Tt]est[Rr]esults*.xml
+
+# Phase NC runtime diagnostic dump (regenerated every play session)
+NcDiagnostic.txt
+
+# Unity test-runner temporary scenes
+[Aa]ssets/InitTestScene*.unity
+[Aa]ssets/InitTestScene*.unity.meta
+
 # Cursor / local agent metadata
 .cursor/

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Collections;
 using FantasyMerchant.Core;
+using FantasyMerchant.Environment;
 using FantasyMerchant.Map;
 using FantasyMerchant.UI;
 using UnityEngine;
@@ -10,6 +11,7 @@ using UnityEngine.UI;
 using TMPro;
 using FantasyMerchant.City;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.Player;
 
 namespace FantasyMerchant.Farm
@@ -165,6 +167,11 @@ namespace FantasyMerchant.Farm
 
             CropData crop = ResolveCropForSeed(seedItemId);
             if (crop == null)
+            {
+                return 0;
+            }
+
+            if (TryShowSeasonalPlantDenial(crop.CropId, seedItemId))
             {
                 return 0;
             }
@@ -771,7 +778,7 @@ namespace FantasyMerchant.Farm
             {
                 activeFarmTab = FarmUiTab.Storage;
                 RefreshFarmTabVisibility();
-                UIManager.Instance?.ShowPrompt("Storage tab — read-only inventory view.");
+                UIManager.Instance?.ShowPrompt("Storage tab — tap Take to move items to hero bag (I).");
             });
 
             animalsTabRoot = new GameObject("AnimalsTabContent");
@@ -782,20 +789,7 @@ namespace FantasyMerchant.Farm
             atr.offsetMin = new Vector2(12f, 10f);
             atr.offsetMax = new Vector2(-12f, -48f);
 
-            GameObject inner = new GameObject("AnimalsList");
-            inner.transform.SetParent(atr, false);
-            RectTransform ir = inner.AddComponent<RectTransform>();
-            StretchRectFull(ir);
-            VerticalLayoutGroup vlg = inner.AddComponent<VerticalLayoutGroup>();
-            vlg.childAlignment = TextAnchor.UpperCenter;
-            vlg.spacing = 10f;
-            vlg.padding = new RectOffset(4, 4, 6, 6);
-            vlg.childControlHeight = true;
-            vlg.childControlWidth = true;
-            vlg.childForceExpandWidth = true;
-            ContentSizeFitter cf = inner.AddComponent<ContentSizeFitter>();
-            cf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            animalsListContent = inner.transform;
+            animalsListContent = FarmAnimalsTabScrollBridge.CreateScrollListContent(atr);
 
             storageTabRoot = new GameObject("StorageTabContent");
             storageTabRoot.transform.SetParent(root, false);
@@ -954,8 +948,7 @@ namespace FantasyMerchant.Farm
                     continue;
                 }
 
-                string label = ItemDatabase.GetItemDisplayName(s.itemId);
-                AddStorageLine(font, $"{label} x{s.quantity}");
+                FarmStorageTabWithdrawUiBridge.AddWithdrawRow(storageListContent, font, s.itemId, s.quantity, RefreshStorageListUi);
             }
         }
 
@@ -1018,6 +1011,8 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
+            Transform pickerHost = panelRoot != null ? panelRoot.transform : transform;
+            FarmAnimalsTabLivestockPickerBridge.CloseExisting(pickerHost);
             RecoverLivestockPenRegistrations();
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -1054,7 +1049,7 @@ namespace FantasyMerchant.Farm
             for (int p = 0; p < pens.Count; p++)
             {
                 string guid = pens[p].Item1;
-                string shortId = guid.Length > 8 ? guid.Substring(0, 8) : guid;
+                int penNumber = p + 1;
 
                 AnimalPenState penState;
                 bool hasState = afs.TryGetPen(guid, out penState) && penState != null && penState.slots != null;
@@ -1064,12 +1059,12 @@ namespace FantasyMerchant.Farm
                     afs.TryGetPen(guid, out penState);
                 }
 
-                GameObject penGo = new GameObject("Pen_" + shortId, typeof(RectTransform));
+                GameObject penGo = new GameObject("Pen_" + penNumber, typeof(RectTransform));
                 Transform penBlock = penGo.transform;
                 penBlock.SetParent(animalsListContent, false);
                 VerticalLayoutGroup penV = penGo.AddComponent<VerticalLayoutGroup>();
-                penV.spacing = 6f;
-                penV.padding = new RectOffset(6, 6, 4, 4);
+                penV.spacing = 4f;
+                penV.padding = new RectOffset(8, 8, 6, 6);
                 penV.childAlignment = TextAnchor.UpperCenter;
                 penV.childForceExpandWidth = true;
                 penV.childControlHeight = true;
@@ -1078,7 +1073,12 @@ namespace FantasyMerchant.Farm
                 penBg.color = new Color(0.12f, 0.12f, 0.14f, 0.92f);
                 penBg.raycastTarget = false;
 
-                AddAnimalsLineText(font, penBlock, $"Pen {shortId}… ({AnimalFarmSystem.LivestockPenBuildingId})", 15, FontStyle.Bold);
+                AddAnimalsLineText(
+                    font,
+                    penBlock,
+                    FarmAnimalsTabUiFormatRules.FormatPenHeader(penNumber, penState),
+                    15,
+                    FontStyle.Bold);
                 LayoutElement penLe = penGo.AddComponent<LayoutElement>();
                 penLe.flexibleWidth = 1f;
                 penLe.minHeight = 72f;
@@ -1160,7 +1160,7 @@ namespace FantasyMerchant.Farm
             info.fontSize = 12;
             info.color = Color.white;
             info.alignment = TextAnchor.MiddleLeft;
-            info.text = FormatAnimalSlotLine(slot);
+            info.text = FarmAnimalsTabUiFormatRules.FormatSlotLine(slotIndex + 1, slot);
             info.horizontalOverflow = HorizontalWrapMode.Wrap;
             info.verticalOverflow = VerticalWrapMode.Overflow;
 
@@ -1170,17 +1170,21 @@ namespace FantasyMerchant.Farm
                 string.IsNullOrWhiteSpace(slot.animalDefId) ||
                 slot.phase == AnimalFarmSlotPhase.Empty;
 
-            AddMiniButton(row.transform, font, "Add", () =>
+            if (slotEmpty)
             {
-                TryAssignFirstLivestockFromBag(g, idx);
-                RefreshAnimalsListUi();
-            });
+                Transform pickerHost = panelRoot != null ? panelRoot.transform : transform;
+                AddMiniButton(row.transform, font, "Add", () =>
+                {
+                    FarmAnimalsTabLivestockPickerBridge.TryOpen(pickerHost, g, idx, RefreshAnimalsListUi);
+                });
+            }
+
             if (!slotEmpty)
             {
                 AddMiniButton(row.transform, font, "Collect", () =>
                 {
-                    bool ok = afs.TryCollectSlot(g, idx);
-                    UIManager.Instance?.ShowPrompt(ok ? "Collected product." : "Nothing to collect.");
+                    bool ok = afs.TryCollectSlot(g, idx, out int qty);
+                    UIManager.Instance?.ShowPrompt(ok ? $"Collected product x{qty}." : "Nothing to collect.");
                     RefreshAnimalsListUi();
                 });
                 AddMiniButton(row.transform, font, "Remove", () =>
@@ -1247,34 +1251,6 @@ namespace FantasyMerchant.Farm
             le.flexibleWidth = 1f;
         }
 
-        private string FormatAnimalSlotLine(AnimalFarmSlotState slot)
-        {
-            if (slot == null || string.IsNullOrWhiteSpace(slot.animalDefId) || slot.phase == AnimalFarmSlotPhase.Empty)
-            {
-                return $"Slot — empty";
-            }
-
-            ItemDatabase.EnsureLoaded();
-            if (!ItemDatabase.TryGetAnimalDefinition(slot.animalDefId, out AnimalFarmDefJson def) || def == null)
-            {
-                return $"Slot — {slot.animalDefId} (unknown def)";
-            }
-
-            int need = ItemDatabase.GetAnimalProductionGameDays(def);
-            string name = ItemDatabase.GetAnimalDisplayName(def);
-            switch (slot.phase)
-            {
-                case AnimalFarmSlotPhase.IdleNeedsFeed:
-                    return $"{name}: needs daily feed (progress 0/{need})";
-                case AnimalFarmSlotPhase.Producing:
-                    return $"{name}: producing {slot.productionDaysAccumulated}/{need} days fed";
-                case AnimalFarmSlotPhase.ReadyToCollect:
-                    return $"{name}: ready to collect";
-                default:
-                    return $"{name}: {slot.phase}";
-            }
-        }
-
         /// <summary>Legacy / display-only bag ids that must map to canonical ItemDB + animals[].id.</summary>
         private static readonly (string legacyBagId, string canonicalAnimalItemId)[] LegacyLivestockBagIdMigrations =
         {
@@ -1324,82 +1300,28 @@ namespace FantasyMerchant.Farm
 
         private void TryAssignFirstLivestockFromBag(string instanceGuid, int slotIndex)
         {
-            ItemDatabase.EnsureLoaded();
-            AnimalFarmSystem afs = AnimalFarmSystem.Instance;
-            InventorySystem inv = InventorySystem.Instance;
-            if (afs == null || inv == null)
+            if (AnimalFarmSystem.Instance == null || HeroInventorySystem.Instance == null)
             {
                 return;
             }
 
-            NormalizeLegacyLivestockBagIds(inv);
-
-            var candidates = new List<AnimalFarmDefJson>(8);
-            void TryAddCandidate(AnimalFarmDefJson d)
-            {
-                if (d == null || string.IsNullOrWhiteSpace(d.id))
-                {
-                    return;
-                }
-
-                if (inv.GetCount(d.id) <= 0)
-                {
-                    return;
-                }
-
-                for (int c = 0; c < candidates.Count; c++)
-                {
-                    if (candidates[c] != null && string.Equals(candidates[c].id, d.id, StringComparison.Ordinal))
-                    {
-                        return;
-                    }
-                }
-
-                candidates.Add(d);
-            }
-
-            IReadOnlyList<AnimalFarmDefJson> defs = ItemDatabase.GetAnimalDefinitions();
-            for (int i = 0; i < defs.Count; i++)
-            {
-                TryAddCandidate(defs[i]);
-            }
-
-            List<ItemDbEntry> items = ItemDatabase.GetAllItemEntriesSnapshot();
-            for (int i = 0; i < items.Count; i++)
-            {
-                ItemDbEntry e = items[i];
-                if (e == null || string.IsNullOrWhiteSpace(e.id))
-                {
-                    continue;
-                }
-
-                if (!string.Equals(e.category, "animal_livestock", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                if (inv.GetCount(e.id) <= 0)
-                {
-                    continue;
-                }
-
-                if (ItemDatabase.TryGetAnimalDefinition(e.id, out AnimalFarmDefJson byItem) && byItem != null)
-                {
-                    TryAddCandidate(byItem);
-                }
-            }
-
+            List<FarmAnimalsTabLivestockCandidateRules.LivestockCandidate> candidates =
+                FarmAnimalsTabLivestockCandidateRules.CollectHeroBagLivestockCandidates();
             for (int i = 0; i < candidates.Count; i++)
             {
-                AnimalFarmDefJson d = candidates[i];
-                if (afs.TryAssignAnimalToSlot(instanceGuid, slotIndex, d.id))
+                FarmAnimalsTabLivestockCandidateRules.LivestockCandidate c = candidates[i];
+                if (FarmAnimalsTabLivestockCandidateRules.TryAssignToSlot(
+                        instanceGuid,
+                        slotIndex,
+                        c.AnimalDefId,
+                        out string placedName))
                 {
-                    UIManager.Instance?.ShowPrompt($"Placed {ItemDatabase.GetAnimalDisplayName(d)} in pen.");
+                    UIManager.Instance?.ShowPrompt($"Placed {placedName} in pen.");
                     return;
                 }
             }
 
-            UIManager.Instance?.ShowPrompt("No livestock in bag for this slot (or slot not empty).");
+            FarmAnimalsTabLivestockCandidateRules.ShowAssignFailure(instanceGuid);
         }
 
         private static void SetCropPrivateField(CropData crop, string fieldName, object value)
@@ -1559,6 +1481,20 @@ namespace FantasyMerchant.Farm
                 }));
         }
 
+        private bool TryShowSeasonalPlantDenial(string cropId, string displayItemId)
+        {
+            DailyCycleSystem cycle = UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(
+                UnityEngine.FindObjectsInactive.Include);
+            string display = ItemDatabase.GetItemDisplayName(displayItemId);
+            if (SeasonalCropPlantingRules.TryGetDenialMessage(cropId, cycle, display, out string denial))
+            {
+                UIManager.Instance?.ShowPrompt(denial);
+                return true;
+            }
+
+            return false;
+        }
+
         private bool TryPlantTileWithSelectedSeed(FarmTile tile)
         {
             farmSystem ??= UnityEngine.Object.FindFirstObjectByType<FarmSystem>();
@@ -1581,6 +1517,11 @@ namespace FantasyMerchant.Farm
             if (crop == null || InventorySystem.Instance == null)
             {
                 Debug.LogWarning("[FarmPanel] Plant fail: crop or inventory is null.");
+                return false;
+            }
+
+            if (TryShowSeasonalPlantDenial(crop.CropId, seedItemId))
+            {
                 return false;
             }
 

@@ -61,6 +61,11 @@ namespace FantasyMerchant.NPC
 
         private void Update()
         {
+            if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return;
+            }
+
             // Do not steal input while a dialogue or any other modal is up.
             if (DialoguePanel.Instance != null && DialoguePanel.Instance.IsOpen)
             {
@@ -121,6 +126,7 @@ namespace FantasyMerchant.NPC
                 && HeartEventSystem.Instance.TryConsumePendingEvent(npcId, out HeartEventSystem.HeartEventInfo evt)
                 && evt != null)
             {
+                PauseWanderForNpc(npcId);
                 DialoguePanel panel = DialoguePanel.Instance;
                 if (panel != null)
                 {
@@ -153,10 +159,24 @@ namespace FantasyMerchant.NPC
                 line = "...";
             }
 
+            PauseWanderForNpc(npcId);
             DialoguePanel panel = DialoguePanel.Instance;
             if (panel != null)
             {
                 panel.ShowDialogue(displayName, line);
+            }
+        }
+
+        private void PauseWanderForNpc(string npcId)
+        {
+            if (string.IsNullOrWhiteSpace(npcId))
+            {
+                return;
+            }
+
+            if (npcTransformCache.TryGetValue(npcId.Trim(), out Transform npcTransform))
+            {
+                NpcSocialInteractWanderPauseBridge.OnDialogueOpened(npcTransform);
             }
         }
 

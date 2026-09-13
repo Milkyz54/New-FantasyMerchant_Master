@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.022158">
+  <test-suite type="TestSuite" id="1000" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="248" result="Passed" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.022158" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1317" name="FantasyMerchant.Tests.Editor.dll" fullname="/Users/lelux/New-FantasyMerchant_Master/Library/ScriptAssemblies/FantasyMerchant.Tests.Editor.dll" runstate="Runnable" testcasecount="248" result="Passed" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.018378" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="44429" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1318" name="FantasyMerchant" fullname="FantasyMerchant" runstate="Runnable" testcasecount="248" result="Passed" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.017299" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1319" name="Tests" fullname="FantasyMerchant.Tests" runstate="Runnable" testcasecount="248" result="Passed" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.016378" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1320" name="Editor" fullname="FantasyMerchant.Tests.Editor" runstate="Runnable" testcasecount="248" result="Passed" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.015438" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1047" name="CityIndoorShopInteractPriorityRulesTests" fullname="FantasyMerchant.Tests.Editor.CityIndoorShopInteractPriorityRulesTests" classname="FantasyMerchant.Tests.Editor.CityIndoorShopInteractPriorityRulesTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.010002" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1048" name="ShopInteriorDoorPriority_BeatsLoanFacade" fullname="FantasyMerchant.Tests.Editor.CityIndoorShopInteractPriorityRulesTests.ShopInteriorDoorPriority_BeatsLoanFacade" methodname="ShopInteriorDoorPriority_BeatsLoanFacade" classname="FantasyMerchant.Tests.Editor.CityIndoorShopInteractPriorityRulesTests" runstate="Runnable" seed="706461187" result="Passed" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.004856" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1156" name="LoanSharkShopInteriorAnchorBridgeTests" fullname="FantasyMerchant.Tests.Editor.LoanSharkShopInteriorAnchorBridgeTests" classname="FantasyMerchant.Tests.Editor.LoanSharkShopInteriorAnchorBridgeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.000946" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1157" name="ResolveCommercialAnchor_ReturnsNull_WhenCityIndoorNotLoaded" fullname="FantasyMerchant.Tests.Editor.LoanSharkShopInteriorAnchorBridgeTests.ResolveCommercialAnchor_ReturnsNull_WhenCityIndoorNotLoaded" methodname="ResolveCommercialAnchor_ReturnsNull_WhenCityIndoorNotLoaded" classname="FantasyMerchant.Tests.Editor.LoanSharkShopInteriorAnchorBridgeTests" runstate="Runnable" seed="1139993167" result="Passed" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.000520" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1158" name="LoanSharkShopLayoutRulesTests" fullname="FantasyMerchant.Tests.Editor.LoanSharkShopLayoutRulesTests" classname="FantasyMerchant.Tests.Editor.LoanSharkShopLayoutRulesTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.000703" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1160" name="FacadeLabelCharacterSize_IsSmallerThanOldDefault" fullname="FantasyMerchant.Tests.Editor.LoanSharkShopLayoutRulesTests.FacadeLabelCharacterSize_IsSmallerThanOldDefault" methodname="FacadeLabelCharacterSize_IsSmallerThanOldDefault" classname="FantasyMerchant.Tests.Editor.LoanSharkShopLayoutRulesTests" runstate="Runnable" seed="2057794938" result="Passed" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.000332" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1159" name="ShopLocalOnCommercial_IsOnBrownPadRightSide" fullname="FantasyMerchant.Tests.Editor.LoanSharkShopLayoutRulesTests.ShopLocalOnCommercial_IsOnBrownPadRightSide" methodname="ShopLocalOnCommercial_IsOnBrownPadRightSide" classname="FantasyMerchant.Tests.Editor.LoanSharkShopLayoutRulesTests" runstate="Runnable" seed="1531875375" result="Passed" start-time="2026-05-20 04:44:23Z" end-time="2026-05-20 04:44:23Z" duration="0.000131" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: /Users/lelux/Library/Application Support/MilkyzStudio/FantasyMerchant/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

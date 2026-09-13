@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.House;
+using FantasyMerchant.Inventory;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -15,9 +17,11 @@ namespace FantasyMerchant.UI
     /// scene wiring is required.
     /// </summary>
     [DisallowMultipleComponent]
+    [Obsolete("Superseded by EquipmentCharacterPanel — PF-4 legacy cleanup.")]
     public sealed class EquipmentPanel : MonoBehaviour
     {
-        private const string HostObjectName = "__EquipmentPanelHost";
+        public const string LegacyHostObjectName = "__EquipmentPanelHost";
+        private const string HostObjectName = LegacyHostObjectName;
 
         [SerializeField] private KeyCode toggleKey = KeyCode.Q;
         [SerializeField] private Vector2 panelSize = new Vector2(640f, 520f);
@@ -37,6 +41,11 @@ namespace FantasyMerchant.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureHost()
         {
+            if (GameObject.Find(EquipmentCharacterPanel.HostObjectName) != null)
+            {
+                return;
+            }
+
             if (GameObject.Find(HostObjectName) != null)
             {
                 return;
@@ -62,15 +71,22 @@ namespace FantasyMerchant.UI
         private void OnEnable()
         {
             EquipmentSystem.OnEquipmentChanged += HandleEquipmentChanged;
+            HeroInventorySystem.OnInventoryChanged += HandleEquipmentChanged;
         }
 
         private void OnDisable()
         {
             EquipmentSystem.OnEquipmentChanged -= HandleEquipmentChanged;
+            HeroInventorySystem.OnInventoryChanged -= HandleEquipmentChanged;
         }
 
         private void Update()
         {
+            if (EquipmentCharacterPanel.SupersedesLegacyPanel)
+            {
+                return;
+            }
+
             if (Input.GetKeyDown(toggleKey))
             {
                 if (DecorationInventoryPanel.IsAnyVisible() ||
@@ -108,6 +124,9 @@ namespace FantasyMerchant.UI
             if (canvas != null)
             {
                 canvas.gameObject.SetActive(visible);
+                canvas.sortingOrder = visible
+                    ? EquipmentPanelVisibilityBridge.SortOrderWhenOpen
+                    : EquipmentPanelVisibilityBridge.SortOrderWhenClosed;
             }
         }
 
@@ -119,7 +138,7 @@ namespace FantasyMerchant.UI
             host.transform.SetParent(transform, false);
             canvas = host.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = short.MaxValue - 20;
+            canvas.sortingOrder = EquipmentPanelVisibilityBridge.SortOrderWhenClosed;
             host.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             host.AddComponent<GraphicRaycaster>();
 
@@ -143,10 +162,10 @@ namespace FantasyMerchant.UI
             armorSlotButton = CreateSlotButton(panel, new Vector2(140f, slotY), "Armor", out armorSlotLabel);
             armorSlotButton.onClick.AddListener(() => UnequipSlot(EquipmentSlot.Armor));
 
-            CreateLabel(panel, "Click a slot above to unequip.", new Vector2(0f, slotY - 60f), 14, FontStyle.Italic);
+            CreateLabel(panel, "Click slot above to unequip → hero bag (I).", new Vector2(0f, slotY - 60f), 14, FontStyle.Italic);
 
             // Inventory list (lower half).
-            CreateLabel(panel, "Equippable Inventory", new Vector2(0f, slotY - 100f), 16, FontStyle.Bold);
+            CreateLabel(panel, "Hero bag — equippable (I)", new Vector2(0f, slotY - 100f), 16, FontStyle.Bold);
 
             GameObject scrollGo = new GameObject("Scroll");
             scrollGo.transform.SetParent(panel, false);
@@ -193,14 +212,14 @@ namespace FantasyMerchant.UI
             {
                 weaponSlotLabel.text = string.IsNullOrWhiteSpace(weapon)
                     ? "Weapon\n(empty)"
-                    : $"Weapon\n{FormatItem(weapon)}";
+                    : $"Weapon\n{EquipmentPanelUiRules.FormatItemWithTier(weapon)}";
             }
 
             if (armorSlotLabel != null)
             {
                 armorSlotLabel.text = string.IsNullOrWhiteSpace(armor)
                     ? "Armor\n(empty)"
-                    : $"Armor\n{FormatItem(armor)}";
+                    : $"Armor\n{EquipmentPanelUiRules.FormatItemWithTier(armor)}";
             }
         }
 
@@ -208,75 +227,35 @@ namespace FantasyMerchant.UI
         {
             ClearInventoryButtons();
 
-            InventorySystem inv = InventorySystem.Instance;
-            EquipmentSystem eq = EquipmentSystem.Instance;
-            if (inv == null || eq == null || inventoryScrollContent == null)
+            if (inventoryScrollContent == null)
             {
-                if (statusText != null)
-                {
-                    statusText.text = "Equipment systems unavailable.";
-                }
                 return;
             }
 
-            InventoryItemSnapshot[] snapshots = inv.CaptureInventoryForSave();
-            int shown = 0;
-            for (int i = 0; i < snapshots.Length; i++)
+            System.Collections.Generic.List<EquipmentPanelHeroBagRow> rows =
+                EquipmentPanelHeroBagListBridge.CollectEquippableRows();
+            for (int i = 0; i < rows.Count; i++)
             {
-                InventoryItemSnapshot s = snapshots[i];
-                if (s == null || string.IsNullOrWhiteSpace(s.itemId) || s.quantity <= 0)
-                {
-                    continue;
-                }
-
-                if (!eq.IsEquippable(s.itemId))
-                {
-                    continue;
-                }
-
-                string itemId = s.itemId;
-                eq.TryGetBonuses(itemId, out int atk, out int def);
-                string bonusText = BuildBonusText(atk, def);
-                string row = $"{FormatItem(itemId)}  ×{s.quantity}  [{bonusText}]";
-                CreateInventoryRow(row, () => EquipItem(itemId));
-                shown++;
+                EquipmentPanelHeroBagRow row = rows[i];
+                string bonusText = EquipmentPanelUiRules.FormatBonusLine(row.itemId);
+                string label =
+                    $"{EquipmentPanelUiRules.FormatItemWithTier(row.itemId, row.upgradeTier)}  ×{row.quantity}  [{bonusText}]";
+                CreateInventoryRow(label, row.itemId, row.quantity, row.upgradeTier);
             }
 
             if (statusText != null)
             {
-                statusText.text = shown == 0
-                    ? "No equippable items in inventory."
-                    : "Press the Equip button on an item to equip it.";
-            }
-        }
-
-        private void EquipItem(string itemId)
-        {
-            EquipmentSystem eq = EquipmentSystem.Instance;
-            if (eq == null)
-            {
-                return;
-            }
-
-            bool ok = eq.Equip(itemId);
-            if (!ok && statusText != null)
-            {
-                statusText.text = $"Could not equip {FormatItem(itemId)}.";
+                statusText.text = rows.Count == 0
+                    ? "No gear in hero bag (I) — craft (H) at station first."
+                    : "Click green Equip · or right-click row · Left-click details.";
             }
         }
 
         private void UnequipSlot(EquipmentSlot slot)
         {
-            EquipmentSystem eq = EquipmentSystem.Instance;
-            if (eq == null)
+            if (!EquipmentHeroBagEquipBridge.TryUnequipToHeroBag(slot, out string message) && statusText != null)
             {
-                return;
-            }
-
-            bool ok = eq.Unequip(slot);
-            if (!ok && statusText != null)
-            {
-                statusText.text = $"{slot} slot is empty.";
+                statusText.text = message;
             }
         }
 
@@ -294,12 +273,9 @@ namespace FantasyMerchant.UI
             inventoryRows.Clear();
         }
 
-        private void CreateInventoryRow(string text, UnityEngine.Events.UnityAction onClick)
+        private void CreateInventoryRow(string text, string itemId, int quantity, int upgradeTier)
         {
-            const float equipButtonWidth = 96f;
-            const float equipButtonRightPad = 8f;
-
-            GameObject rowGo = new GameObject("InventoryRow");
+            GameObject rowGo = new GameObject("InventoryRow_" + itemId);
             rowGo.transform.SetParent(inventoryScrollContent, false);
             var rt = rowGo.AddComponent<RectTransform>();
             rt.sizeDelta = new Vector2(0f, 38f);
@@ -312,47 +288,30 @@ namespace FantasyMerchant.UI
             lrt.anchorMin = Vector2.zero;
             lrt.anchorMax = Vector2.one;
             lrt.offsetMin = new Vector2(10f, 4f);
-            lrt.offsetMax = new Vector2(-(equipButtonWidth + equipButtonRightPad + 8f), -4f);
+            lrt.offsetMax = new Vector2(-84f, -4f);
             var label = labelGo.AddComponent<Text>();
             label.font = uiFont;
             label.fontSize = 16;
             label.color = Color.white;
             label.alignment = TextAnchor.MiddleLeft;
             label.text = text;
+            label.raycastTarget = false;
 
-            GameObject equipBtnGo = new GameObject("EquipButton");
-            equipBtnGo.transform.SetParent(rowGo.transform, false);
-            var ebrt = equipBtnGo.AddComponent<RectTransform>();
-            ebrt.anchorMin = new Vector2(1f, 0.5f);
-            ebrt.anchorMax = new Vector2(1f, 0.5f);
-            ebrt.pivot = new Vector2(1f, 0.5f);
-            ebrt.sizeDelta = new Vector2(equipButtonWidth, 28f);
-            ebrt.anchoredPosition = new Vector2(-equipButtonRightPad, 0f);
-            var ebImg = equipBtnGo.AddComponent<Image>();
-            ebImg.color = new Color(0.25f, 0.55f, 0.3f, 1f);
-            var ebBtn = equipBtnGo.AddComponent<Button>();
-            ebBtn.targetGraphic = ebImg;
-            ColorBlock colors = ebBtn.colors;
-            colors.normalColor = new Color(0.25f, 0.55f, 0.3f, 1f);
-            colors.highlightedColor = new Color(0.32f, 0.7f, 0.38f, 1f);
-            colors.pressedColor = new Color(0.18f, 0.42f, 0.22f, 1f);
-            ebBtn.colors = colors;
-            ebBtn.onClick.AddListener(onClick);
+            System.Action refresh = () =>
+            {
+                RefreshSlots();
+                RebuildInventoryList();
+            };
+            System.Action<string> setStatus = msg =>
+            {
+                if (statusText != null)
+                {
+                    statusText.text = msg;
+                }
+            };
 
-            GameObject ebLabelGo = new GameObject("Label");
-            ebLabelGo.transform.SetParent(equipBtnGo.transform, false);
-            var ebLrt = ebLabelGo.AddComponent<RectTransform>();
-            ebLrt.anchorMin = Vector2.zero;
-            ebLrt.anchorMax = Vector2.one;
-            ebLrt.offsetMin = Vector2.zero;
-            ebLrt.offsetMax = Vector2.zero;
-            var ebLabel = ebLabelGo.AddComponent<Text>();
-            ebLabel.font = uiFont;
-            ebLabel.fontSize = 14;
-            ebLabel.fontStyle = FontStyle.Bold;
-            ebLabel.color = Color.white;
-            ebLabel.alignment = TextAnchor.MiddleCenter;
-            ebLabel.text = "Equip";
+            EquipmentPanelRowInteractBridge.BindRow(rowGo, itemId, quantity, upgradeTier, refresh, setStatus);
+            EquipmentPanelRowEquipButtonBridge.Attach(rowGo, itemId, upgradeTier, uiFont, refresh, setStatus);
 
             inventoryRows.Add(rowGo);
         }

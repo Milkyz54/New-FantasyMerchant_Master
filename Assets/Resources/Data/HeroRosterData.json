@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "heroes": [
+    { "id": "HR000", "name": "Merchant", "grade": "Common", "baseHP": 90, "baseATK": 8, "atkScaling": 0.08, "unlockType": "free", "gacha_weight": 0 },
+    { "id": "HR001", "name": "Warrior", "grade": "Common", "baseHP": 120, "baseATK": 10, "atkScaling": 0.10, "unlockType": "bossheart", "gacha_weight": 25 },
+    { "id": "HR002", "name": "Archer", "grade": "Common", "baseHP": 80, "baseATK": 15, "atkScaling": 0.12, "unlockType": "bossheart", "gacha_weight": 25 },
+    { "id": "HR003", "name": "Mage", "grade": "Rare", "baseHP": 70, "baseATK": 25, "atkScaling": 0.15, "unlockType": "bossheart", "gacha_weight": 15 },
+    { "id": "HR004", "name": "Paladin", "grade": "Rare", "baseHP": 140, "baseATK": 12, "atkScaling": 0.10, "unlockType": "bossheart", "gacha_weight": 15 },
+    { "id": "HR005", "name": "Assassin", "grade": "Epic", "baseHP": 90, "baseATK": 30, "atkScaling": 0.18, "unlockType": "bossheart", "gacha_weight": 15 },
+    { "id": "HR006", "name": "Dragon Knight", "grade": "Legendary", "baseHP": 180, "baseATK": 35, "atkScaling": 0.20, "unlockType": "bossheart", "gacha_weight": 5 }
+  ]
+}

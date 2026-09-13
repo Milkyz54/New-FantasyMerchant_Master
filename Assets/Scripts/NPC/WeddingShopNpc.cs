@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.Player;
+using FantasyMerchant.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -16,8 +18,9 @@ namespace FantasyMerchant.NPC
     ///
     /// Same Buy / Sell / X-close / ESC-close mechanics as the previous hotkey
     /// version — only the entry point moved from a global key to NPC proximity.
-    /// Touches only public APIs of <see cref="LedgerSystem"/>,
-    /// <see cref="InventorySystem"/>, and <see cref="PlayerStats"/>.
+    /// Purchases deposit into the active hero bag (I) via
+    /// <see cref="HeroInventoryNpcShopGrantBridge"/> so items are visible to the
+    /// player (§HS6c unified bag); sells pull from the same hero bag.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class WeddingShopNpc : MonoBehaviour
@@ -55,6 +58,9 @@ namespace FantasyMerchant.NPC
         private Transform playerTransform;
         private bool playerNearby;
         private bool panelVisible;
+
+        /// <summary>True while the shop panel is open — used to suppress the world "[F] Open shop" hint.</summary>
+        public bool IsShopOpen => panelVisible;
 
         // UI references
         private Canvas canvas;
@@ -242,6 +248,15 @@ namespace FantasyMerchant.NPC
         private void SetPanelVisible(bool v)
         {
             panelVisible = v;
+            if (v)
+            {
+                NpcShopWanderPauseBridge.OnShopOpened(transform);
+            }
+            else
+            {
+                NpcShopWanderPauseBridge.OnShopClosed();
+            }
+
             if (canvas != null)
             {
                 canvas.gameObject.SetActive(v);
@@ -270,10 +285,11 @@ namespace FantasyMerchant.NPC
 
         private void RefreshRows()
         {
-            InventorySystem inv = InventorySystem.Instance;
+            HeroInventorySystem heroInv = HeroInventorySystem.Instance;
+            string heroId = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
             for (int i = 0; i < Catalog.Length && i < ownedTexts.Count; i++)
             {
-                int owned = inv != null ? inv.GetCount(Catalog[i].itemId) : 0;
+                int owned = heroInv != null ? heroInv.CountItem(heroId, Catalog[i].itemId) : 0;
                 if (ownedTexts[i] != null)
                 {
                     ownedTexts[i].text = "owned: " + owned;
@@ -293,8 +309,8 @@ namespace FantasyMerchant.NPC
             }
             ShopEntry e = Catalog[index];
             LedgerSystem ledger = LedgerSystem.Instance;
-            InventorySystem inv = InventorySystem.Instance;
-            if (ledger == null || inv == null)
+            HeroInventorySystem heroInv = HeroInventorySystem.Instance;
+            if (ledger == null || heroInv == null)
             {
                 ShowResult("Systems unavailable.");
                 return;
@@ -309,10 +325,17 @@ namespace FantasyMerchant.NPC
                 ShowResult("Ledger rejected the expense.");
                 return;
             }
-            inv.AddItem(e.itemId, 1);
+            if (!HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero(e.itemId, 1))
+            {
+                // Grant failed (bag full / invalid id) — refund so gold is never lost.
+                ledger.RecordIncome("WeddingShop_BuyRefund_" + e.itemId, e.buyPrice);
+                ShowResult("Hero bag (I) is full — purchase refunded.");
+                return;
+            }
+            HeroInventorySaveBridge.CaptureAndSave();
             ShowResult("Bought " + e.displayName + " x1 (-" + e.buyPrice + "g).");
             RefreshAll();
-            Debug.Log("[WeddingShop] BUY " + e.itemId + " x1 for " + e.buyPrice + "g.");
+            Debug.Log("[WeddingShop] BUY " + e.itemId + " x1 for " + e.buyPrice + "g (hero bag).");
         }
 
         private void TrySell(int index)
@@ -323,26 +346,28 @@ namespace FantasyMerchant.NPC
             }
             ShopEntry e = Catalog[index];
             LedgerSystem ledger = LedgerSystem.Instance;
-            InventorySystem inv = InventorySystem.Instance;
-            if (ledger == null || inv == null)
+            HeroInventorySystem heroInv = HeroInventorySystem.Instance;
+            if (ledger == null || heroInv == null)
             {
                 ShowResult("Systems unavailable.");
                 return;
             }
-            if (inv.GetCount(e.itemId) <= 0)
+            string heroId = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+            if (heroInv.CountItem(heroId, e.itemId) <= 0)
             {
                 ShowResult("You don't have any " + e.displayName + " to sell.");
                 return;
             }
-            if (!inv.RemoveItem(e.itemId, 1))
+            if (!heroInv.TryRemoveItem(heroId, e.itemId, 1))
             {
                 ShowResult("Could not remove item from inventory.");
                 return;
             }
+            HeroInventorySaveBridge.CaptureAndSave();
             ledger.RecordIncome("WeddingShop_Sell_" + e.itemId, e.sellPrice);
             ShowResult("Sold " + e.displayName + " x1 (+" + e.sellPrice + "g).");
             RefreshAll();
-            Debug.Log("[WeddingShop] SELL " + e.itemId + " x1 for " + e.sellPrice + "g.");
+            Debug.Log("[WeddingShop] SELL " + e.itemId + " x1 for " + e.sellPrice + "g (hero bag).");
         }
 
         private void ShowResult(string msg)
