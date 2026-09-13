@@ -1,7 +1,50 @@
 # World Navigation & Collision — Integration Checkpoints
 
-> **สถานะ 2026-05-29:** โค้ด NC-A/B/C/D ลงครบ · manual ทุกข้อยัง `[ ]` · **มิ้วเลื่อนไปทำท้ายสุด** (หลัง Farm)  
-> **ไม่ block** งาน Farm FT-VERIFY ปัจจุบัน
+> **สถานะ 2026-06-24:** โค้ด NC-A/B/C/D ลงครบ · **เปิดระบบแล้ว** (re-run Phase NC) · EditMode **1142/1142** หลังเปิด · manual Play Mode รอ verify
+>
+> **🔧 Root cause "เดินทะลุหมดทุกโซน" (2026-06-24):** `WorldMovementBlockingScenePolicyRules.TemporarilyDisableNc` ถูกตั้ง `= true` (พักระบบไว้ตอนทำ P1–P6 กัน collision ครึ่งๆ มากวน) → `ShouldApplyOpenWorldBlocking()` คืน false เสมอ → bootstrap ไม่สร้าง perimeter/collider/player-clamp เลย สวิตช์นี้ gate ทั้งระบบจุดเดียว (blocking rules · player fixed/late clamp · rigidbody policy · collider bootstrap · enemy/npc bridge)
+>
+> **🔧 Fix 1 (surgical · พลิก const ตัวเดียวตามที่คอมเมนต์สั่ง):** `TemporarilyDisableNc = true → false` · ไม่ rewrite · ไม่แตะไฟล์อื่น
+>
+> **🔧 Fix 2 (test isolation):** เปิด NC แล้ว PlayMode `DeathPenaltyPlayModeTests.Confirm_AppliesPenalty_RestoresHp_AndWarpsHome` แดง — bootstrap NC ไปสร้าง collider/clamp ทับ player ใน synthetic test scene ดึงตำแหน่งหลุดจากจุด warp (ไม่ใช่บั๊ก gameplay จริง — บ้านใน Main เดินได้) แก้ด้วย flag `WorldMovementBlockingScenePolicyRules.SuppressForTests` (ตามแพทเทิร์น `BlockSceneLoadForTests`/`SuppressRestoreForTests` เดิม) ตั้งใน SetUp/TearDown ของ test เท่านั้น
+>
+> **🔧 Fix 3 — "ยังเดินทะลุหมดหลังเปิด NC" (root cause จาก runtime diagnostic F10, 2026-06-24):** ระบบ tag ของ NC (`WorldMovementTagApplyRules.ResolveTag` → `IsSolidObject` → `IsActorRoot`) **เขียนทับ tag ของ Player จาก `"Player"` → `"Solid"`** เพราะ player นับเป็น actor root. ผลลูกโซ่: (1) `IsActorRoot(player)` พึ่ง `CompareTag("Player")` → พอ tag กลายเป็น Solid ก็คืน false → player หลุดจากการเป็น actor; (2) `GameObject.FindGameObjectWithTag("Player")` คืน null → `WorldMovementColliderBootstrap.AttachPlayerLateClamp` ไม่ติด movement bridge บน player ตัวจริง (ColliderShape/RbPolicy/Fixed+LateClamp = ไม่ติด) → rb ยังเป็น Dynamic + clamp safety-net ตาย. ตรวจด้วย runtime diagnostic (F10) log: `PC[0] 'Player' tag='Solid' ... bridges Shape=False RbPolicy=False FixedClamp=False LateClamp=False`.
+>
+> **🔧 Fix 3 (surgical · จุดเดียว):** ใส่ guard ต้น `WorldMovementTagApplyRules.ResolveTag()` — ถ้า object มี `PlayerController` ให้คืน `string.Empty` (ไม่แตะ tag) → player คง `"Player"` เสมอ. actor-blocking ของ NPC/monster ไม่เปลี่ยน (ใช้ `IsActorRoot` ไม่ใช่ tag). ไฟล์ใหม่ diagnostic-only: `Assets/Scripts/Tools/NcBlockingDiagnostic.cs` (F10, editor-only). ไม่ rewrite ไฟล์ใด · ไม่แตะ logic เสถียรอื่น.
+>
+> **🧪 Test (Fix 3):** `Assets/Tests/Editor/WorldMovementPlayerTagProtectionTests.cs` — ResolveTag(player)=empty · player คง tag "Player" หลัง apply · Wall_ ยังได้ Solid (ยืนยัน scope แคบ)
+>
+> **🔧 Fix 4 — "กด WASD แล้วฮีโร่ไม่ขยับเลย" (deadlock ที่โผล่หลัง Fix 3 ทำให้ clamp ทำงานจริงครั้งแรก):** เมื่อ bridge ติดได้แล้ว `WorldMovementPlayerFixedClampBridge` (order 200 · รันหลัง `PlayerController.FixedUpdate`) เขียน `body.position = lastSafePosition` ทุกสเต็ปที่ตำแหน่งปัจจุบันถูกบล็อก — การเขียน position ตรงๆ **ยกเลิก `MovePosition` ที่ค้างอยู่ในเฟรมนั้น** และถ้า `lastSafePosition` เองก็ถูกบล็อก (เช่น เซฟไว้ตอน NC ปิด ฮีโร่ยืนคาบ collider อาคาร → `Awake` จำตำแหน่งที่บล็อกเป็น safe cell) ฮีโร่จะถูกตรึงถาวร · ซ้ำร้าย `ResolveMovement` คืน `from` เมื่อ to/slideX/slideY ถูกบล็อกหมด (อยู่ใน geometry = ทุกทิศบล็อก) → ออกไม่ได้เลย = WASD ไม่ทำอะไร
+>
+> **🔧 Fix 4 (ระบบใหม่ = ไฟล์ใหม่ + hook จุดเล็ก 3 จุด):** `Assets/Scripts/World/WorldMovementStuckEscapeRules.cs` (pure predicates 2 ตัว: `AllowMoveWhileStuck` · `ShouldPinToSafePosition`) · hook: (1) `WorldMovementBlockingRules.ResolveMovement` — ก่อน `return from` ถ้า origin ถูกบล็อกอยู่แล้วให้ปล่อยเดินออก (ไม่แตะ happy path/slide เดิม · query เพิ่มเฉพาะกรณีบล็อกหมด) · (2)+(3) `WorldMovementPlayerFixedClampBridge` / `WorldMovementPlayerLateClampBridge` — pin กลับ safe cell เฉพาะเมื่อ safe cell นั้นว่างจริง ถ้าบล็อกทั้งคู่ให้ปล่อย clamp
+>
+> **🧪 Test (Fix 4):** `Assets/Tests/Editor/WorldMovementStuckEscapeRulesTests.cs` (5 เคส) — origin บล็อก→เดินออกได้ · origin ว่าง→ยัง block ปกติ (ไม่ walk-through) · pin เมื่อ safe cell ว่าง (safety net เดิมคงอยู่) · ทั้งคู่บล็อก→ปล่อย clamp
+>
+> **🔧 Fix 5 — "เดินได้แล้ว แต่ทะลุสิ่งกีดขวางหมด" (§NC-TAG STEP 2 · ยืนยันด้วย log จริง):** diagnostic ตัดสาเหตุออกหมดแล้ว — `WouldBlockPosition(here)=False` · `outsidePlayArea=False` · `lake=False` · `overlapsSolid=False` · `near: <no non-trigger>` · bridge ติดครบ (`Shape/RbPolicy/FixedClamp/LateClamp=True`) · `tag='Player'` (Fix 3 อยู่) · `GATE CanMove=True` ⇒ **ไม่ใช่ escape rule / ไม่ใช่ play area / ไม่ใช่ gate** แต่คือ **ขนาด collider ของอาคารเล็กเกินจนไม่โดน**: `WorldMovementObstacleColliderRules.MaxBuildingColliderSize = 0.6f` cap ขนาด solid ของทุกอาคารไว้ 0.6 local (`House` sprite 1×1 scale 1.5 → block แค่ 0.9 world เทียบภาพ 1.5) → ฮีโร่ (r=0.4) เดินผ่านขอบนอกของทุกอาคารได้ · log ยืนยัน `Solid(nonTrigger)=16` มีจริงแต่กระจุกเล็ก + perimeter อยู่ไกลที่ ±160/±100
+>
+> **🔧 Fix 5 (ระบบใหม่ = ไฟล์ใหม่ + hook 2 จุด):** `Assets/Scripts/World/WorldMovementObstacleColliderSizeRules.cs` — ขนาด solid ชิด sprite (`SpriteFitRatio 0.9` · ไม่มี cap บน · floor 0.35) + `ResolveMinInteractTriggerLocalSize` ให้ interact trigger โตตาม solid (`InteractReachWorld 0.65` = รัศมีฮีโร่ + margin · ไม่ต่ำกว่าเดิม 2.0) · **ยกเว้น `FarmZone*` คงคอร์เล็ก 0.6 เดิม** เพื่อไม่ให้พื้นฟาร์มกลายเป็นกำแพง (ขุด/ปลูก/รด/เก็บ ต้องเดินทับได้) · hook: `WorldMovementObstacleColliderRules.ResolveColliderSize` (delegate) + `EnsureMinInteractTriggerOnRoot` (min size) · ลบ const ที่ตายแล้ว 3 ตัว · ไม่ rewrite · ไม่แตะ whitelist/โครงสร้างอื่น
+>
+> **🧪 Test (Fix 5):** `Assets/Tests/Editor/WorldMovementObstacleColliderSizeRulesTests.cs` (6 เคส) — sprite 1×1→0.9 · sprite ใหญ่ไม่ถูก cap · sprite จิ๋วได้ floor · `FarmZone_Sprite` คงคอร์ 0.6 · trigger เลย solid + ไม่ต่ำกว่า 2.0 · trigger ชดเชย scale
+>
+> **🔧 Fix 6 — "กด E เข้าวาร์ปไม่ได้" (regression จาก Fix 3 · root cause ชัด 100%):** ทุกระบบ interact ในเกมกรอง trigger ด้วย `other.CompareTag("Player")` (`ForestZoneWarp` · `CommerceHubWarp` · `DungeonGate` · `ShopInteriorDoor` · `HouseInteraction` · `FishingSpot` · pickup ทั้งหมด — ~20 ไฟล์) แต่ `WorldMovementPlayerColliderShapeBridge` ย้าย collider จริงของฮีโร่ไปไว้บน **child `MovementBodyCircle` ที่ไม่มี tag** แล้วปิด BoxCollider2D บน root → collider ที่วิ่งเข้า trigger คือ child (tag `Untagged`) → เช็ก tag ไม่ผ่าน → ไม่มีการ `RegisterCandidate` → กด E/F ไม่เกิดอะไร (ก่อน Fix 3 bridge นี้ไม่เคยติดเพราะ tag Player ถูกเขียนทับ จึงยังใช้ box บน root ที่มี tag → ตอนนั้น interact ปกติ)
+>
+> **🔧 Fix 6 (ระบบใหม่ = ไฟล์ใหม่ + hook จุดเดียว):** `Assets/Scripts/World/WorldMovementPlayerBodyColliderHostRules.cs` — body collider ต้องอยู่บน **object เดียวกับที่ถือ tag "Player"**: `EnsureBodyColliderOnRoot` ใส่ `CircleCollider2D r=0.4` (รูปทรงกลม กันมุมกล่องติดขอบ — เจตนาเดิมของ bridge) **บน root** · ปิด BoxCollider2D เดิม · ปิด collider บน child `MovementBodyCircle` เก่าถ้ามี (กัน double-block) · `IsInteractionVisibleHost` = predicate สำหรับ test · hook: `WorldMovementPlayerColliderShapeBridge.ConfigureColliderShape` เรียก rules (เอา logic สร้าง child ออก) · ไม่แตะไฟล์ interact ทั้ง ~20 ไฟล์ · radius/พฤติกรรม block เท่าเดิม (`ResolveBodyRadius` ยังได้ 0.4)
+>
+> **🧪 Test (Fix 6):** `Assets/Tests/Editor/WorldMovementPlayerBodyColliderHostRulesTests.cs` (6 เคส) — collider อยู่บน root ที่มี tag · box ถูกปิด · เรียกซ้ำไม่ได้ collider ซ้อน · child เก่าถูกปิด · `IsInteractionVisibleHost` false เมื่ออยู่บน child / true เมื่ออยู่บน root
+>
+> **🔍 เครื่องมือ verify runtime:** `Assets/Scripts/Tools/NcBlockingDiagnostic.cs` (editor-only) — auto dump เต็มที่ ~2.5s หลังโหลด + sample สั้นทุก 1s เวลาฮีโร่ขยับ · **F6** สั่ง dump เพิ่ม (F9 ชนกับ `EditorPlayGoldGrant` · F10 ถูก editor/OS ดัก) · **ใหม่ใน Fix 6:** section `VISIBLE within 18u` ไล่ชื่อ sprite ทุกตัวรอบฮีโร่พร้อม `vis=` (ขนาดที่เห็น) vs `block=` (ขนาด solid จริง) และ `add=` (`ShouldAddSolidCollider`) → บรรทัดที่ `block=<none>` คือของที่เดินทะลุได้ ใช้ปิด coverage ที่เหลือแบบตรงจุด · **ใหม่ใน Fix 7:** dump เต็มถูกเขียนลงไฟล์ `NcDiagnostic.txt` ที่ root โปรเจกต์ด้วย (console ตัดบรรทัดยาว อ่านไม่ครบ)
+>
+> **🔧 Fix 7 — "ยังเดินทะลุต้นไม้/หิน" (root cause จาก log จริง + ไฟล์ scene · ยืนยันได้ 100%):** ของที่ฮีโร่เดินทะลุคือ **`GatherNode_*` (`FarmGatherNode`)** ไม่ใช่อาคาร — log ระหว่างเดินขึ้น `[UI Prompt] Press E to chop (needs Axe)` / `to mine (needs Shovel)` / `to cut (needs Sickle)` ทุกครั้งที่เดิน**ทับ** node · ตรงกับสีในจอ: Tree เขียวเข้ม scale (0.9,1.4) · Rock เทา (0.9,0.8) · GrassBush เขียวสด (0.85,0.6) · ClayDeposit น้ำตาล (0.85,0.7) จาก `FarmGatherRuntimeSpawner.ColorFor/ScaleFor` (12 ตัวต่อ scene) · สาเหตุ: `FarmGatherNode.EnsureCollider` สร้างแต่ **CircleCollider2D trigger r=0.7** (ใช้ interact) → `OverlapsSolid` ข้าม trigger ทั้งหมด + object ไม่เข้า whitelist ของ `ShouldAddSolidCollider` → ไม่มี solid ให้ชนเลย
+>
+> **🔧 Fix 7 (ระบบใหม่ = ไฟล์ใหม่ 2 ไฟล์ · ไม่แก้ไฟล์ระบบเดิมแม้จุดเดียว):** `Assets/Scripts/World/WorldMovementGatherNodeObstacleRules.cs` (pure rules: `ShouldBlockKind` = Tree/Rock บล็อก · GrassBush/ClayDeposit เดินทับได้ตามลูปฟาร์ม · `SolidFitRatio 0.75` เล็กกว่า ratio ของอาคาร (0.9) เพราะ trigger ของ node ตรึงที่ 0.7 local ไม่ถูกขยาย — solid ต้องอยู่ในวง trigger ไม่งั้น block ก่อน `OnTriggerEnter2D` แล้วกด [E] ไม่ติด · `KeepsInteractReachable` เป็น guard ของเงื่อนไขนี้ · `ShouldSolidBlock` ปิด solid ตาม sprite/trigger ที่ถูกซ่อนเวลา node หมดยอด) + `Assets/Scripts/World/WorldMovementGatherNodeSolidHost.cs` (host เดี่ยว `RuntimeInitializeOnLoadMethod` · rescan 0.5s สร้าง child `MovementBlockCollider` tag Solid ให้ node ที่ต้องบล็อก แล้ว sync `enabled` ตามความมองเห็น — **ตัดปัญหากำแพงล่องหนหลังฟันต้นไม้** · rescan เพราะ node ถูก spawn หลัง scene load 2 เฟรม และ respawn ข้ามวัน ซึ่ง bootstrap หน้าต่าง 4 เฟรมครอบไม่ถึง) · gate ด้วย `ShouldApplyOpenWorldBlocking()` ทั้ง install และ update (test isolation เดิมยังใช้ได้)
+>
+> **🧪 Test (Fix 7):** `Assets/Tests/Editor/WorldMovementGatherNodeObstacleRulesTests.cs` (7 เคส) — Tree/Rock บล็อก · Grass/Clay เดินทับได้ · sprite 1×1→0.75 · sprite จิ๋วได้ floor 0.3 · ขนาดที่ resolve ยังอยู่ในวง trigger · solid ใหญ่เกินถูก reject · node หมดยอด/sprite ซ่อน → หยุดบล็อก
+>
+> **📋 Coverage audit ที่เหลือ (เจอจากรอบนี้ · ยังไม่แตะ รอมิ้วสั่ง):** (1) `NpcShop*Merchant` มี `tag='Solid'` แต่ `block=<none>` — actor solid child หายไป กระทบ NC-A.5 (ชน NPC ไม่ทะลุ) · (2) `WaterZone` (0,1.5) ไม่มี collider เลย → เดินบนน้ำได้ · (3) `Placed_*` marker ของอาคารที่วางเอง sprite เล็กมาก ถ้าใส่ solid จะเป็นกำแพงล่องหน ต้องแก้ขนาด marker ก่อน
+>
+> **⏳ Coverage ที่รู้แล้วว่ายังขาด (รอ log ยืนยันก่อนแก้):** object ที่มีแต่ SpriteRenderer และไม่อยู่ใน whitelist จะถูก `IsFloorDeco` จับเป็น FloorDeco = เดินทะลุ เช่น `Placed_*` (world marker ของอาคารที่วางเอง จาก `BuildingSystem.SpawnPlacementWorldMarker`) — **ยังไม่ใส่ solid** เพราะ sprite ของ marker กลุ่มนี้เล็กมาก (`Texture2D.whiteTexture` 64 ppu ≈ 0.06 unit) ถ้าใส่ตอนนี้จะได้ floor 0.35 local = กำแพงล่องหนใหญ่กว่าภาพหลายเท่า · ต้องดู `VISIBLE` log ก่อนว่าอันที่ชนจริงคือตัวไหน แล้วค่อยกำหนดขนาดให้ตรงภาพ
+>
+> **✅ Regression:** EditMode **1162/1162** · PlayMode **44/44** (หลัง Fix 6 · มิ้ว 2026-08-26) · **NC-A.6 `[E]` warp ผ่านแล้ว** (Fix 6 ยืนยัน runtime) · ⏳ Fix 7 รอ re-run (คาด EditMode **1169**) + manual ชนต้นไม้/หิน
 
 ---
 
@@ -80,6 +123,8 @@
 | NC-A.3 | CityIndoor — ชนอาคาร/ร้าน ไม่ทะลุ | [ ] |
 | NC-A.4 | Lake — ยืนบนสะพานได้ · ขอบสะพานไม่หลุดลงน้ำ | [ ] |
 | NC-A.5 | ชน NPC/มอนสเตอร์อื่น ไม่ทะลุซ้อน | [ ] |
+| NC-A.6 | **interact ไม่พัง** — `[E]` เข้าวาร์ป (Forest/Commerce/Dungeon gate) · `[F]`/`[E]` ร้าน-บ้าน-บ่อน้ำ ยังทำงาน (regression Fix 6) | [x] มิ้ว 2026-08-26 |
+| NC-A.7 | ชนต้นไม้ (`GatherNode_Tree`) / หิน (`GatherNode_Rock`) ไม่ทะลุ · ยังกด [E] chop/mine ได้ · ฟันจนหมดแล้วเดินผ่านได้ (ไม่มีกำแพงล่องหน) · หญ้า/ดินเหนียวยังเดินทับได้ (Fix 7) | [ ] |
 
 **EditMode:** `WorldMovementBlockingRulesTests` · `LakeBridgeWalkableRulesTests` (overlap + สะพาน)
 
@@ -91,7 +136,9 @@
 | Fix v3: Main 320×200 · AF001 pen fence · NPC solid colliders · warp walkable | [x] 2026-05-26 |
 | Fix v4: actor root resolve · all-layer overlap · kinematic player · Fixed clamp | [x] 2026-05-26 |
 | `PlayerMovementBlockingBridge.cs` + hook `PlayerController` | [x] |
-| Manual NC-A.1–A.5 | [ ] มิ้ว re-test หลัง fix |
+| Fix 6: body collider บน root ที่มี tag Player (`WorldMovementPlayerBodyColliderHostRules`) | [x] 2026-08-26 |
+| Fix 7: solid ให้ gather node tree/rock (`WorldMovementGatherNodeObstacleRules` + `...SolidHost`) | [x] 2026-08-26 |
+| Manual NC-A.1–A.7 | [ ] มิ้ว re-test หลัง Fix 7 |
 
 **🛑 STOP §NC-A** — รัน manual โซน open world ก่อน NC-B
 

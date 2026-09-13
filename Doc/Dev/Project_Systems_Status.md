@@ -2,6 +2,8 @@
 
 > ## 🔖 สถานะปัจจุบัน (อัปเดต 2026-05-29 · branch `pr-1`)
 >
+> **รายงานส่งต่องาน (อ่านก่อนถ้าเป็นคนใหม่):** [`Project_Handoff_Report_2026-09-13.md`](Project_Handoff_Report_2026-09-13.md)
+>
 > **Daily matrix (กันสับสน):** [`FarmEnhancement_Daily_Progress_Matrix.md`](../Documentation/FarmEnhancement/FarmEnhancement_Daily_Progress_Matrix.md)
 >
 > ตารางรายละเอียด §1–§12 ด้านล่าง = audit รอบ **2026-05-16/05-18** — ใช้บล็อกนี้เป็น **ภาพรวมล่าสุด**
@@ -13,12 +15,12 @@
 > | [2] | Merchant Progression (MP1–MP5) | ✅ OFFICIAL CLOSE (2026-05-24) |
 > | [3] | Building data P2 (buff JSON) | ✅ OFFICIAL CLOSE (2026-05-20) |
 > | [4] | UI Polish P1-A/B/C | ✅ OFFICIAL CLOSE (2026-05-26) |
-> | [4] | UI Polish P2–P6 | ⏳ ยังไม่เริ่ม |
-> | [4] | Phase NC (World Collision) | 🔄 โค้ด ✅ · manual ค้าง · **เลื่อนท้ายสุด** |
+> | [4] | UI Polish P1–P6 (+ bug fix F8 · Wedding Shop · Propose) | ✅ **OFFICIAL CLOSE** (2026-06-23 · EM 1142 · PM 44) |
+> | [4] | Phase NC (World Collision) | 🔄 **กำลังทำ** — โค้ด ✅ · Fix 3–7 ลง · NC-A.6 (`[E]` warp) ผ่าน · manual NC-A.1–A.7 + coverage ค้าง |
 > | [5a] | FarmEquipment_Craft (ข้อมูล/สูตร) | ✅ **OFFICIAL CLOSE** (2026-05-30) |
 > | [5b] | Farm Enhancement (ระบบฟาร์มใหม่) | ✅ **OFFICIAL CLOSE** (2026-05-29 · §REG · EM 1005 · PM 44) |
 >
-> **Regression ล่าสุด:** EditMode **1005/1005** · PlayMode **44/44** (2026-05-29 · [5b] OFFICIAL CLOSE)
+> **Regression ล่าสุด:** EditMode **1162/1162** · PlayMode **44/44** (2026-08-26 · Phase NC Fix 6) · ⏳ Fix 7 คาด EditMode **1169**
 
 > **อัปเดตล่าสุด (audit เดิม):** 2026-05-16 · **รีเฟรชรอบนี้:** full project audit + doc sync — seasonal farm (`c5129ef` + `747c9a2`) · winter/wild mushroom persistence · regression baseline **305/307** EditMode (2 skip) · **40/40** PlayMode (`TestResults-PlayMode-Full.xml` 2026-05-18)  
 > **แผนงานบ้าน / Robin (รายละเอียด):** [`HouseDecoration_ImplementationPlan.md`](../Documentation/HouseDecoration_ImplementationPlan.md)
