@@ -21,6 +21,7 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             DeathPenaltyHandler.BlockSceneLoadForTests = true;
             PlayerPositionRestoreBridge.SuppressRestoreForTests = true;
+            FantasyMerchant.World.WorldMovementBlockingScenePolicyRules.SuppressForTests = true;
             DeathPenaltyHandler.ResetFlowForTests();
             ResetPlayerStatsInstance();
             ResetLedgerInstance();
@@ -32,6 +33,7 @@ namespace FantasyMerchant.Tests.PlayMode
             DeathPenaltyHandler.ResetFlowForTests();
             DeathPenaltyHandler.BlockSceneLoadForTests = false;
             PlayerPositionRestoreBridge.SuppressRestoreForTests = false;
+            FantasyMerchant.World.WorldMovementBlockingScenePolicyRules.SuppressForTests = false;
             for (int i = _created.Count - 1; i >= 0; i--)
             {
                 if (_created[i] != null)

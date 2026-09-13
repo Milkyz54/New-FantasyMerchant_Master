@@ -9,12 +9,18 @@ namespace FantasyMerchant.World
     {
         private const string DungeonSceneName = "Dungeon";
 
-        /// <summary>NC integration paused — set false when re-running Phase NC checkpoints.</summary>
-        public const bool TemporarilyDisableNc = true;
+        /// <summary>NC integration toggle. true = paused (no open-world blocking); false = active.
+        /// Re-enabled 2026-06-24 for Phase NC checkpoints — set true again only to fully pause NC.</summary>
+        public const bool TemporarilyDisableNc = false;
+
+        /// <summary>PlayMode tests that build synthetic scenes (e.g. death-penalty warp) set this so
+        /// runtime collider/clamp bootstrap stays inert and does not perturb harness object positions.
+        /// Mirrors the existing per-test isolation flags (BlockSceneLoadForTests / SuppressRestoreForTests).</summary>
+        public static bool SuppressForTests;
 
         public static bool ShouldApplyOpenWorldBlocking()
         {
-            if (TemporarilyDisableNc)
+            if (TemporarilyDisableNc || SuppressForTests)
             {
                 return false;
             }

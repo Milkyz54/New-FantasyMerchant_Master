@@ -2,6 +2,7 @@ using FantasyMerchant.City;
 using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Farm;
 using FantasyMerchant.NPC;
+using FantasyMerchant.Player;
 using UnityEngine;
 
 namespace FantasyMerchant.World
@@ -30,6 +31,15 @@ namespace FantasyMerchant.World
         public static string ResolveTag(GameObject go)
         {
             if (go == null)
+            {
+                return string.Empty;
+            }
+
+            // The player owns the "Player" tag. Never overwrite it with an NC tag: IsActorRoot
+            // relies on CompareTag("Player"), and tag-based player lookups (FindGameObjectWithTag,
+            // movement-bridge attach) break if the player is re-tagged "Solid". The player still
+            // blocks/gets blocked through IsActorRoot, so no collision behaviour is lost.
+            if (go.GetComponent<PlayerController>() != null)
             {
                 return string.Empty;
             }

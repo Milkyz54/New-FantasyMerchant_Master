@@ -9,10 +9,6 @@ namespace FantasyMerchant.World
     public static class WorldMovementObstacleColliderRules
     {
         private const string SolidChildName = "MovementBlockCollider";
-        private const float MaxBuildingColliderSize = 0.6f;
-        private const float MinBuildingColliderSize = 0.35f;
-        // interact trigger must extend past hero stop (child solid 0.3 + hero 0.4) + margin
-        private const float MinInteractTriggerSize = 2.0f;
 
         public static bool ShouldAddSolidCollider(Transform t)
         {
@@ -151,10 +147,11 @@ namespace FantasyMerchant.World
                 return;
             }
 
-            float sx = Mathf.Max(Mathf.Abs(go.transform.lossyScale.x), 0.01f);
-            float sy = Mathf.Max(Mathf.Abs(go.transform.lossyScale.y), 0.01f);
-            float minX = MinInteractTriggerSize / sx;
-            float minY = MinInteractTriggerSize / sy;
+            Vector2 minSize = WorldMovementObstacleColliderSizeRules.ResolveMinInteractTriggerLocalSize(
+                ResolveColliderSize(go.transform),
+                go.transform.lossyScale);
+            float minX = minSize.x;
+            float minY = minSize.y;
 
             if (triggerCol.size.x >= minX && triggerCol.size.y >= minY)
             {
@@ -169,19 +166,11 @@ namespace FantasyMerchant.World
         private static Vector2 ResolveColliderSize(Transform t)
         {
             SpriteRenderer sr = t.GetComponent<SpriteRenderer>();
-            if (sr != null && sr.sprite != null)
-            {
-                Vector2 spriteSize = sr.sprite.bounds.size;
-                Vector3 scale = t.lossyScale;
-                float w = Mathf.Clamp(spriteSize.x * Mathf.Abs(scale.x) * 0.85f, MinBuildingColliderSize, MaxBuildingColliderSize);
-                float h = Mathf.Clamp(spriteSize.y * Mathf.Abs(scale.y) * 0.85f, MinBuildingColliderSize, MaxBuildingColliderSize);
-                return new Vector2(w, h);
-            }
+            Vector2 spriteLocalSize = sr != null && sr.sprite != null
+                ? (Vector2)sr.sprite.bounds.size
+                : Vector2.one;
 
-            Vector3 s = t.lossyScale;
-            float fw = Mathf.Clamp(Mathf.Abs(s.x) * 0.85f, MinBuildingColliderSize, MaxBuildingColliderSize);
-            float fh = Mathf.Clamp(Mathf.Abs(s.y) * 0.85f, MinBuildingColliderSize, MaxBuildingColliderSize);
-            return new Vector2(fw, fh);
+            return WorldMovementObstacleColliderSizeRules.ResolveSolidLocalSize(t.name, spriteLocalSize);
         }
     }
 }

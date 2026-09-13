@@ -71,6 +71,14 @@ namespace FantasyMerchant.World
             int selfId = gameObject.GetInstanceID();
             if (WorldMovementBlockingRules.WouldBlockPosition(current, bodyRadius, selfId, bodyCollider))
             {
+                if (!WorldMovementStuckEscapeRules.ShouldPinToSafePosition(
+                    true,
+                    WorldMovementBlockingRules.WouldBlockPosition(
+                        lastSafePosition, bodyRadius, selfId, bodyCollider)))
+                {
+                    return;
+                }
+
                 body.position = lastSafePosition;
                 transform.position = lastSafePosition;
                 body.linearVelocity = Vector2.zero;

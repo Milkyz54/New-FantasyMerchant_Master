@@ -126,6 +126,12 @@ namespace FantasyMerchant.World
                 return slideY;
             }
 
+            if (WorldMovementStuckEscapeRules.AllowMoveWhileStuck(
+                WouldBlockPosition(from, radius, selfInstanceId, ignoreCollider)))
+            {
+                return to;
+            }
+
             return from;
         }
 
