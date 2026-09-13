@@ -1,4 +1,6 @@
+using FantasyMerchant.House;
 using FantasyMerchant.UI;
+using FantasyMerchant.Core;
 using UnityEngine;
 
 namespace FantasyMerchant.Map
@@ -7,11 +9,11 @@ namespace FantasyMerchant.Map
     {
         [SerializeField] private SleepPanel sleepPanel;
         [SerializeField] private string playerTag = "Player";
-        [SerializeField] private KeyCode interactKey = KeyCode.E;
         [SerializeField, Min(0.1f)] private float interactDistance = 1.5f;
         [SerializeField] private bool requireWalkToHouse = true;
 
         [SerializeField] private Transform playerTransform;
+        private bool isPlayerNearby;
 
         public void Initialize(SleepPanel panel, Transform player)
         {
@@ -19,15 +21,65 @@ namespace FantasyMerchant.Map
             playerTransform = player;
         }
 
-        private void Update()
+        private void OnDisable()
         {
-            if (!Input.GetKeyDown(interactKey) || sleepPanel == null)
+            InteractionManager.Instance?.UnregisterCandidate(this);
+        }
+
+        private void OnTriggerEnter2D(Collider2D other)
+        {
+            if (!IsPlayerCollider(other))
             {
                 return;
             }
 
+            isPlayerNearby = true;
+            playerTransform = other.transform;
+            InteractionManager.Instance?.RegisterCandidate(
+                this,
+                transform,
+                CanInteract,
+                Interact,
+                priority: 50);
+        }
+
+        private void OnTriggerExit2D(Collider2D other)
+        {
+            if (!IsPlayerCollider(other))
+            {
+                return;
+            }
+
+            isPlayerNearby = false;
+            InteractionManager.Instance?.UnregisterCandidate(this);
+        }
+
+        private bool CanInteract()
+        {
+            if (sleepPanel == null)
+            {
+                return false;
+            }
+
             playerTransform ??= ResolvePlayerTransform();
-            if (requireWalkToHouse && !IsPlayerInRange())
+            bool near = isPlayerNearby || IsPlayerInRange();
+            if (requireWalkToHouse && !near)
+            {
+                return false;
+            }
+
+            return near;
+        }
+
+        private void Interact()
+        {
+            if (!CanInteract())
+            {
+                return;
+            }
+
+            if (HouseInteriorManager.Instance != null &&
+                HouseInteriorManager.Instance.TryEnterHouseFromDoor(transform.position))
             {
                 return;
             }
@@ -49,6 +101,11 @@ namespace FantasyMerchant.Map
         {
             GameObject player = GameObject.FindWithTag(playerTag);
             return player != null ? player.transform : null;
+        }
+
+        private bool IsPlayerCollider(Collider2D other)
+        {
+            return other != null && (other.CompareTag(playerTag) || other.transform.CompareTag(playerTag));
         }
     }
 }

@@ -1,10 +1,15 @@
 using System.Collections;
 using FantasyMerchant.Core;
+using FantasyMerchant.Combat.BossRaid;
+using FantasyMerchant.Combat.Dungeon;
+using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Farm;
 using FantasyMerchant.Hero;
+using FantasyMerchant.House;
 using FantasyMerchant.Player;
-using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
@@ -16,26 +21,72 @@ namespace FantasyMerchant.UI
         [SerializeField] private FatigueSystem fatigueSystem;
         [SerializeField] private SaveSystem saveSystem;
         [SerializeField] private GameObject dailySummaryPanel;
+        [SerializeField] private DailySummaryPanel dailySummaryPanelController;
+        [SerializeField] private ApeWarningPanel apeWarningPanel;
+        [SerializeField] private LedgerSystem ledgerSystem;
+        [SerializeField] private InventorySystem inventorySystem;
+        [SerializeField] private DungeonSystem dungeonSystem;
         [SerializeField] private Button sleepButton;
         [SerializeField] private Button closeButton;
-        [SerializeField] private TMP_Text statusText;
+        [SerializeField] private Text statusText;
         [SerializeField] private string houseDataResourcePath = "Data/HouseData";
-        [SerializeField] private string sleepButtonLabel = "นอนหลับ";
+        [SerializeField] private string sleepButtonLabel = "Sleep";
         [SerializeField, Min(0.01f)] private float fadeDurationSeconds = 0.2f;
         [SerializeField, Min(0.01f)] private float fadeHoldSeconds = 0.1f;
         [SerializeField] private Color fadeColor = new Color(0f, 0f, 0f, 1f);
         [SerializeField] private Image fadeOverlay;
+        [SerializeField, Min(0f)] private float sleepButtonDebounceSeconds = 0.25f;
+        [SerializeField] private CanvasGroup panelCanvasGroup;
 
         private bool isSleeping;
         private float hpRestorePercent = 1f;
         private float staminaRestorePercent = 1f;
+        private int dayStartBalance;
+        private int dayStartItemCount;
+        private int dayStartDungeonClears;
+        private int dayStartDungeonPickupCount;
+        private bool daySnapshotReady;
+        private float panelShownAtTime;
+        private bool pendingSleepAfterSummary;
+        private bool dayAdvancedForPendingSleep;
+        private string[] pendingAnimalSummaryLines = System.Array.Empty<string>();
+
+        private DailyCycleSystem ResolveOrCreateDailyCycleForSleep()
+        {
+            // Always prefer the global singleton to avoid stale scene references.
+            dailyCycleSystem = DailyCycleSystem.Instance ??
+                dailyCycleSystem ??
+                UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
+
+            if (dailyCycleSystem == null)
+            {
+                Debug.LogError("[SleepPanel] DailyCycleSystem missing at sleep time; day advance skipped this press.");
+            }
+
+            return dailyCycleSystem;
+        }
 
         private void Awake()
         {
+            if (GetComponent<SleepPanelSetup>() == null)
+            {
+                gameObject.AddComponent<SleepPanelSetup>();
+            }
+
             LoadHouseData();
+            EnsureDailySummaryPanel();
+            EnsureApeWarningPanel();
+            ResolveSystemsIfNeeded();
+            CaptureDayStartSnapshot(force: true);
             EnsureFadeOverlay();
+            EnsurePanelCanvasGroup();
             BindButtons();
             gameObject.SetActive(false);
+        }
+
+        private void Start()
+        {
+            BindButtons();
         }
 
         public void Initialize(
@@ -50,7 +101,19 @@ namespace FantasyMerchant.UI
             fatigueSystem = fatigue;
             saveSystem = save;
             dailySummaryPanel = summaryPanel;
+            EnsureDailySummaryPanel();
+            EnsureApeWarningPanel();
+            ResolveSystemsIfNeeded();
+            CaptureDayStartSnapshot(force: true);
             LoadHouseData();
+            BindButtons();
+        }
+
+        public void ConfigureUi(Button sleep, Button close, Text status)
+        {
+            sleepButton = sleep;
+            closeButton = close;
+            statusText = status;
             BindButtons();
         }
 
@@ -61,7 +124,23 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            if (sleepButton != null)
+            {
+                sleepButton.gameObject.SetActive(true);
+                sleepButton.interactable = true;
+            }
+
+            SetPanelVisibleState(true);
+            EnsureCloseButtonVisible();
             gameObject.SetActive(true);
+            panelShownAtTime = Time.unscaledTime;
+
+            // Prevent Submit/keyboard focus from auto-clicking Sleep immediately.
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+
             SetStatusText(sleepButtonLabel);
         }
 
@@ -77,33 +156,72 @@ namespace FantasyMerchant.UI
 
         public void OnSleepButtonPressed()
         {
-            if (!isSleeping)
+            if (Time.unscaledTime - panelShownAtTime < sleepButtonDebounceSeconds)
+            {
+                return;
+            }
+
+            if (isSleeping)
+            {
+                return;
+            }
+
+            ResolveSystemsIfNeeded();
+            EnsureDailySummaryPanel();
+            if (dailySummaryPanelController == null)
             {
                 StartCoroutine(SleepSequenceRoutine());
+                return;
             }
+
+            ShowDailySummaryBeforeSleep();
         }
 
         private IEnumerator SleepSequenceRoutine()
         {
             isSleeping = true;
-            SetStatusText("กำลังนอนหลับ...");
+            pendingSleepAfterSummary = false;
+            SetStatusText("Saving...");
             yield return FadeOverlay(0f, 1f, fadeDurationSeconds);
             yield return new WaitForSecondsRealtime(fadeHoldSeconds);
 
-            dailyCycleSystem?.AdvanceDay();
+            if (!dayAdvancedForPendingSleep)
+            {
+                dailyCycleSystem?.AdvanceDay();
+            }
+
+            dayAdvancedForPendingSleep = false;
+            pendingAnimalSummaryLines = System.Array.Empty<string>();
+
             playerStats?.RestoreHpPercent(hpRestorePercent);
             playerStats?.RestoreStaminaPercent(staminaRestorePercent);
             fatigueSystem?.RestorePercent(staminaRestorePercent);
             saveSystem?.SaveGame();
-
-            if (dailySummaryPanel != null)
-            {
-                dailySummaryPanel.SetActive(true);
-            }
+            DungeonItemPickup.ResetDailyCollectedCount();
 
             yield return FadeOverlay(1f, 0f, fadeDurationSeconds);
             gameObject.SetActive(false);
             isSleeping = false;
+            CaptureDayStartSnapshot(force: true);
+
+            if (HouseInteriorRuntimeState.HasPendingWakeWorldPosition && playerStats != null)
+            {
+                playerStats.transform.position = HouseInteriorRuntimeState.PendingWakeWorldPosition;
+                HouseInteriorRuntimeState.ClearPendingWakeWorldPosition();
+            }
+        }
+
+        private void Update()
+        {
+            if (!pendingSleepAfterSummary || isSleeping || dailySummaryPanelController == null)
+            {
+                return;
+            }
+
+            if (!dailySummaryPanelController.gameObject.activeInHierarchy)
+            {
+                BeginSleepAfterSummary();
+            }
         }
 
         private IEnumerator FadeOverlay(float from, float to, float duration)
@@ -136,11 +254,36 @@ namespace FantasyMerchant.UI
 
         private void BindButtons()
         {
+            if (sleepButton == null)
+            {
+                Transform sleep = transform.Find("SleepButton");
+                if (sleep != null)
+                {
+                    sleepButton = sleep.GetComponent<Button>();
+                }
+            }
+
+            if (closeButton == null)
+            {
+                Transform close = transform.Find("CloseButton");
+                if (close != null)
+                {
+                    closeButton = close.GetComponent<Button>();
+                }
+            }
+
+            if (closeButton == null)
+            {
+                closeButton = CreateFallbackCloseButton();
+            }
+
             if (sleepButton != null)
             {
+                sleepButton.gameObject.SetActive(true);
+                sleepButton.interactable = true;
                 sleepButton.onClick.RemoveListener(OnSleepButtonPressed);
                 sleepButton.onClick.AddListener(OnSleepButtonPressed);
-                TMP_Text buttonText = sleepButton.GetComponentInChildren<TMP_Text>();
+                Text buttonText = sleepButton.GetComponentInChildren<Text>();
                 if (buttonText != null)
                 {
                     buttonText.text = sleepButtonLabel;
@@ -149,9 +292,105 @@ namespace FantasyMerchant.UI
 
             if (closeButton != null)
             {
+                closeButton.gameObject.SetActive(true);
+                closeButton.interactable = true;
                 closeButton.onClick.RemoveListener(Hide);
                 closeButton.onClick.AddListener(Hide);
+                Text closeText = closeButton.GetComponentInChildren<Text>();
+                if (closeText != null)
+                {
+                    closeText.text = "Close";
+                }
             }
+        }
+
+        private void EnsureCloseButtonVisible()
+        {
+            // If close reference is missing or accidentally points to SleepButton, create a dedicated one.
+            if (closeButton == null ||
+                closeButton.gameObject == null ||
+                closeButton.gameObject.name.Contains("SleepButton"))
+            {
+                closeButton = CreateFallbackCloseButton();
+            }
+
+            if (closeButton == null)
+            {
+                return;
+            }
+
+            RectTransform rt = closeButton.transform as RectTransform;
+            if (rt != null)
+            {
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = new Vector2(0f, -50f);
+                rt.sizeDelta = new Vector2(180f, 36f);
+            }
+
+            Image bg = closeButton.GetComponent<Image>();
+            if (bg != null)
+            {
+                bg.color = new Color(1f, 0f, 0f, 0.85f);
+                bg.raycastTarget = true;
+            }
+
+            Text closeText = closeButton.GetComponentInChildren<Text>();
+            if (closeText != null)
+            {
+                closeText.text = "Close";
+                closeText.color = Color.white;
+            }
+
+            closeButton.gameObject.SetActive(true);
+            closeButton.interactable = true;
+            closeButton.onClick.RemoveListener(Hide);
+            closeButton.onClick.AddListener(Hide);
+        }
+
+        private Button CreateFallbackCloseButton()
+        {
+            RectTransform root = transform as RectTransform;
+            if (root == null)
+            {
+                return null;
+            }
+
+            GameObject go = new GameObject("CloseButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(root, false);
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(0f, -48f);
+            rt.sizeDelta = new Vector2(180f, 36f);
+
+            Image bg = go.GetComponent<Image>();
+            bg.color = new Color(1f, 0f, 0f, 0.85f);
+            bg.raycastTarget = true;
+
+            GameObject textGo = new GameObject("Text", typeof(RectTransform), typeof(Text));
+            textGo.transform.SetParent(go.transform, false);
+            RectTransform textRt = textGo.GetComponent<RectTransform>();
+            textRt.anchorMin = Vector2.zero;
+            textRt.anchorMax = Vector2.one;
+            textRt.offsetMin = Vector2.zero;
+            textRt.offsetMax = Vector2.zero;
+
+            Text text = textGo.GetComponent<Text>();
+            text.text = "Close";
+            text.alignment = TextAnchor.MiddleCenter;
+            text.color = Color.white;
+            text.fontSize = 20;
+            text.raycastTarget = false;
+            text.font = Font.CreateDynamicFontFromOSFont("Arial", 20);
+            if (text.font == null)
+            {
+                text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            }
+
+            return go.GetComponent<Button>();
         }
 
         private void SetStatusText(string value)
@@ -162,11 +401,190 @@ namespace FantasyMerchant.UI
             }
         }
 
+        private void ShowDailySummaryBeforeSleep()
+        {
+            EnsureApeWarningPanel();
+            CaptureDayStartSnapshot(force: false);
+            SetPanelVisibleState(false);
+            DailyCycleSystem cycle = ResolveOrCreateDailyCycleForSleep();
+            ResolveSystemsIfNeeded();
+            int farmCropLedgerSnapshot = ledgerSystem != null ? ledgerSystem.GetTodaySummary().ItemsCollected : 0;
+
+            AnimalFarmSystem animalFarm = AnimalFarmSystem.Instance ??
+                UnityEngine.Object.FindFirstObjectByType<AnimalFarmSystem>();
+            pendingAnimalSummaryLines = animalFarm != null
+                ? animalFarm.GetAndClearDailyAnimalSummaryLines()
+                : System.Array.Empty<string>();
+
+            // Advance day after livestock snapshot so the summary reflects the day ending, not the next morning tick.
+            if (!dayAdvancedForPendingSleep)
+            {
+                cycle?.AdvanceDay();
+                dayAdvancedForPendingSleep = true;
+            }
+
+            int currentDay = cycle != null ? cycle.TotalDaysElapsed : 1;
+            int currentBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : dayStartBalance;
+            int currentItems = inventorySystem != null ? inventorySystem.GetTotalItemCount() : dayStartItemCount;
+            int currentClears = dungeonSystem != null ? dungeonSystem.ClearCount : dayStartDungeonClears;
+
+            int balanceDelta = currentBalance - dayStartBalance;
+            int earned = Mathf.Max(0, balanceDelta);
+            int spent = Mathf.Max(0, -balanceDelta);
+            int net = balanceDelta;
+            int inventoryDeltaItems = Mathf.Max(0, currentItems - dayStartItemCount);
+            int dungeonPickupDelta = Mathf.Max(0, DungeonItemPickup.TotalCollectedCount - dayStartDungeonPickupCount);
+            int itemsCollected = Mathf.Max(
+                Mathf.Max(inventoryDeltaItems, dungeonPickupDelta),
+                DungeonItemPickup.DailyCollectedCount);
+            int dungeonsCleared = Mathf.Max(0, currentClears - dayStartDungeonClears);
+
+            System.Action showSummaryAction = () =>
+            {
+                dailySummaryPanelController.ShowSummary(
+                    currentDay,
+                    earned,
+                    spent,
+                    net,
+                    itemsCollected,
+                    dungeonsCleared,
+                    pendingAnimalSummaryLines != null && pendingAnimalSummaryLines.Length > 0
+                        ? pendingAnimalSummaryLines
+                        : null,
+                    BeginSleepAfterSummary,
+                    farmCropLedgerSnapshot);
+                BossRaidDailyLootTracker.ResetDay();
+                pendingSleepAfterSummary = true;
+            };
+
+            FantasyMerchant.Core.DelinquencySystem delinquencySystem = UnityEngine.Object.FindFirstObjectByType<FantasyMerchant.Core.DelinquencySystem>();
+            bool warningShown = apeWarningPanel != null &&
+                apeWarningPanel.TryShowBeforeSummary(showSummaryAction, BeginSleepAfterSummary);
+            if (!warningShown)
+            {
+                showSummaryAction();
+            }
+        }
+
+        private void BeginSleepAfterSummary()
+        {
+            if (isSleeping)
+            {
+                return;
+            }
+
+            pendingSleepAfterSummary = false;
+            gameObject.SetActive(true);
+            StartCoroutine(SleepSequenceRoutine());
+        }
+
+        private void EnsureApeWarningPanel()
+        {
+            if (apeWarningPanel != null)
+            {
+                return;
+            }
+
+            ApeWarningPanel[] existingPanels = transform.root.GetComponentsInChildren<ApeWarningPanel>(true);
+            if (existingPanels != null && existingPanels.Length > 0)
+            {
+                apeWarningPanel = existingPanels[0];
+                return;
+            }
+
+            GameObject panelObject = new GameObject("ApeWarningPanel", typeof(RectTransform), typeof(ApeWarningPanel));
+            panelObject.transform.SetParent(transform.root, false);
+            apeWarningPanel = panelObject.GetComponent<ApeWarningPanel>();
+        }
+
+        private void CaptureDayStartSnapshot(bool force)
+        {
+            if (!force && daySnapshotReady)
+            {
+                return;
+            }
+
+            dayStartBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : 0;
+            dayStartItemCount = inventorySystem != null ? inventorySystem.GetTotalItemCount() : 0;
+            dayStartDungeonClears = dungeonSystem != null ? dungeonSystem.ClearCount : 0;
+            dayStartDungeonPickupCount = DungeonItemPickup.TotalCollectedCount;
+            daySnapshotReady = true;
+        }
+
+        private void ResolveSystemsIfNeeded()
+        {
+            if (dailyCycleSystem == null)
+            {
+                dailyCycleSystem = DailyCycleSystem.Instance ??
+                    UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
+            }
+
+            if (ledgerSystem == null)
+            {
+                ledgerSystem = LedgerSystem.Instance;
+                GameObject ledgerGo = GameObject.Find(nameof(LedgerSystem));
+                if (ledgerSystem == null && ledgerGo != null)
+                {
+                    ledgerSystem = ledgerGo.GetComponent<LedgerSystem>();
+                }
+            }
+
+            if (inventorySystem == null)
+            {
+                inventorySystem = InventorySystem.Instance;
+                GameObject inventoryGo = GameObject.Find(nameof(InventorySystem));
+                if (inventorySystem == null && inventoryGo != null)
+                {
+                    inventorySystem = inventoryGo.GetComponent<InventorySystem>();
+                }
+            }
+
+            if (dungeonSystem == null)
+            {
+                GameObject dungeonGo = GameObject.Find(nameof(DungeonSystem));
+                if (dungeonGo != null)
+                {
+                    dungeonSystem = dungeonGo.GetComponent<DungeonSystem>();
+                }
+            }
+        }
+
+        private void EnsureDailySummaryPanel()
+        {
+            if (dailySummaryPanelController != null)
+            {
+                dailySummaryPanel = dailySummaryPanelController.gameObject;
+                return;
+            }
+
+            if (dailySummaryPanel != null)
+            {
+                dailySummaryPanelController = dailySummaryPanel.GetComponent<DailySummaryPanel>();
+                if (dailySummaryPanelController != null)
+                {
+                    return;
+                }
+            }
+
+            Transform root = transform.root;
+            GameObject panelObject = new GameObject("DailySummaryPanel", typeof(RectTransform), typeof(DailySummaryPanel));
+            panelObject.transform.SetParent(root, false);
+            dailySummaryPanelController = panelObject.GetComponent<DailySummaryPanel>();
+            dailySummaryPanel = panelObject;
+        }
+
         private void LoadHouseData()
         {
-            TextAsset dataAsset = Resources.Load<TextAsset>(houseDataResourcePath);
+            string resourcePath = houseDataResourcePath;
+            if (string.IsNullOrWhiteSpace(resourcePath))
+            {
+                resourcePath = "Data/HouseData";
+            }
+
+            TextAsset dataAsset = Resources.Load<TextAsset>(resourcePath);
             if (dataAsset == null)
             {
+                Debug.LogWarning("SleepPanel: House data not found at Resources/" + resourcePath);
                 return;
             }
 
@@ -232,6 +650,33 @@ namespace FantasyMerchant.UI
             color.a = 0f;
             fadeOverlay.color = color;
             overlayObject.SetActive(false);
+        }
+
+        private void EnsurePanelCanvasGroup()
+        {
+            if (panelCanvasGroup != null)
+            {
+                return;
+            }
+
+            panelCanvasGroup = GetComponent<CanvasGroup>();
+            if (panelCanvasGroup == null)
+            {
+                panelCanvasGroup = gameObject.AddComponent<CanvasGroup>();
+            }
+        }
+
+        private void SetPanelVisibleState(bool visible)
+        {
+            EnsurePanelCanvasGroup();
+            if (panelCanvasGroup == null)
+            {
+                return;
+            }
+
+            panelCanvasGroup.alpha = visible ? 1f : 0f;
+            panelCanvasGroup.interactable = visible;
+            panelCanvasGroup.blocksRaycasts = visible;
         }
     }
 }

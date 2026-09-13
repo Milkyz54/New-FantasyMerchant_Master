@@ -20,6 +20,11 @@ namespace FantasyMerchant.City
                 return;
             }
 
+            if (CityScoreManager.Instance != null && CityScoreManager.Instance.BlocksProduction())
+            {
+                return;
+            }
+
             if (cityBuildingSystem == null)
             {
                 return;
@@ -32,9 +37,10 @@ namespace FantasyMerchant.City
             }
 
             float delinquencyPenalty = cityBuildingSystem.GetDelinquencyPenaltyMultiplier();
+            float cityMult = CityScoreManager.Instance != null ? CityScoreManager.Instance.GetPassiveIncomeMultiplier() : 1f;
             int income = Mathf.Max(
                 0,
-                Mathf.RoundToInt(baseIncomeFromCsv * delinquencyPenalty));
+                Mathf.RoundToInt(baseIncomeFromCsv * delinquencyPenalty * cityMult));
             ledger.RecordIncome("PassiveIncome", income);
         }
     }

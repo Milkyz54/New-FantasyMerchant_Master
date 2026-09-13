@@ -1,6 +1,6 @@
-ID,ชื่อเหตุการณ์,ประเภท,Carbon Footprint (Impact),Durability (Duration/Persistence),Sentiment Score (Market Mood),ผลต่อราคาสินค้า,กลยุทธ์การตลาดที่ควรใช้
-EV001,เทศกาลเก็บเกี่ยว,ฤดูกาล,20,7,95,พืชลดราคา 30%,Volume Sales
-EV002,ฤดูมรสุม/พายุเข้า,สภาพอากาศ,-10,3,30,ของป่าราคาพุ่ง 200%,Scarcity Marketing
-EV003,สงครามข้ามพรมแดน,วิกฤตการณ์,500,14,10,อาวุธ/ยา ราคา +500%,Essential Only
-EV004,วันสิ่งแวดล้อมโลก,อีเวนต์พิเศษ,-50,1,85,สินค้า Eco ขายดีขึ้น,Green Marketing
-EV005,โรคระบาดมอนสเตอร์,วิกฤตการณ์,5,14,45,ยา/บริการทำความสะอาด +100%,Trust Marketing
+ID,Event Name,Type,Carbon Footprint (Impact),Durability (Duration/Persistence),Sentiment Score (Market Mood),Price Effect,Recommended Marketing Strategy
+EV001,Harvest Festival,Seasonal,20,7,95,Crops -30%,Volume Sales
+EV002,Monsoon Storm,Weather,-10,3,30,Wild goods +200%,Scarcity Marketing
+EV003,Border War,Crisis,500,14,10,Weapons/Medicine +500%,Essential Only
+EV004,World Environment Day,Special Event,-50,1,85,Eco products sell better,Green Marketing
+EV005,Monster Plague,Crisis,5,14,45,Medicine/Cleaning +100%,Trust Marketing

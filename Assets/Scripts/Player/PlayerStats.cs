@@ -1,9 +1,18 @@
+using System.Collections;
 using UnityEngine;
+using FantasyMerchant.Economy;
+using FantasyMerchant.Core;
+using FantasyMerchant.Environment;
 
 namespace FantasyMerchant.Player
 {
     public class PlayerStats : MonoBehaviour
     {
+        public static PlayerStats Instance { get; private set; }
+        public static event System.Action<float, float> OnStaminaChanged;
+        public static event System.Action<float, float> OnHpChanged;
+        public event System.Action OnStaminaDepleted;
+
         [SerializeField] private int level = 1;
         [SerializeField] private float maxHp = 100f;
         [SerializeField] private float maxStamina = 100f;
@@ -12,19 +21,89 @@ namespace FantasyMerchant.Player
         [SerializeField, Min(1f)] private float bossHeartAttackMultiplier = 1f;
         [SerializeField] private float currentHp = 100f;
         [SerializeField] private float currentStamina = 100f;
+        [SerializeField] private KeyCode consumeHealingItemKey = KeyCode.F;
+        [SerializeField] private string primaryHealingItemId = "Orange";
+        [SerializeField] private string fallbackHealingItemId = "Bread";
+        [SerializeField] private int healingItemAmount = 20;
+        [SerializeField] private string playerTag = "Player";
+        [SerializeField] private Vector3 homePosition = new Vector3(-3f, -2f, 0f);
+        [SerializeField, Min(0f)] private float autoSleepDelaySeconds = 1f;
+        [SerializeField] private Color damageFlashColor = new Color(1f, 0.35f, 0.35f, 1f);
+        [SerializeField, Min(0.01f)] private float damageFlashDuration = 0.1f;
+        [SerializeField] private Color floatingDamageColor = new Color(1f, 0.2f, 0.2f, 1f);
+        [SerializeField, Min(8)] private int floatingDamageFontSize = 24;
+        [SerializeField, Min(0.1f)] private float floatingDamageLifetime = 0.6f;
+        [SerializeField, Min(0.1f)] private float floatingDamageRiseSpeed = 1.4f;
+        [SerializeField] private Vector3 floatingDamageOffset = new Vector3(0f, 0.9f, 0f);
+        private Coroutine autoSleepRoutine;
+        private Coroutine damageFlashRoutine;
+        [SerializeField] private DailyCycleSystem dailyCycleSystem;
+        private float _temporaryAttackMultiplier = 1f;
+        private int _cityAmusementAtkPercent;
+        private int _cityAmusementDefPercent;
+        private int _cityAmusementCritPercent;
+        private int _cityAmusementAllStatsPercent;
+        private int _equipmentDefenseBonus;
 
         public int Level => Mathf.Max(1, level);
         public float MaxHp => maxHp;
         public float MaxStamina => maxStamina;
-        public float Attack => attack * bossHeartAttackMultiplier;
+        public float Attack =>
+            attack *
+            bossHeartAttackMultiplier *
+            _temporaryAttackMultiplier *
+            (1f + _cityAmusementAtkPercent / 100f) *
+            (1f + _cityAmusementAllStatsPercent / 100f);
+
+        public int CityAmusementCritBonusPercent => _cityAmusementCritPercent;
+
+        public int CityAmusementDefenseBonusPercent => _cityAmusementDefPercent;
+
+        public void SetCityAmusementBuffs(int atkPercent, int defPercent, int critPercent, int allStatsPercentLast)
+        {
+            _cityAmusementAtkPercent = Mathf.Max(0, atkPercent);
+            _cityAmusementDefPercent = Mathf.Max(0, defPercent);
+            _cityAmusementCritPercent = Mathf.Max(0, critPercent);
+            _cityAmusementAllStatsPercent = Mathf.Max(0, allStatsPercentLast);
+        }
         public string PlayerHeroId => playerHeroId;
-        public float CurrentHp => Mathf.Clamp(currentHp, 0f, maxHp);
+        public int CurrentHp => Mathf.RoundToInt(Mathf.Clamp(currentHp, 0f, maxHp));
         public float CurrentStamina => Mathf.Clamp(currentStamina, 0f, maxStamina);
+        public float CurrentStaminaRaw => currentStamina;
 
         private void Awake()
         {
-            currentHp = Mathf.Clamp(currentHp, 0f, maxHp);
+            Instance = this;
+            if (!string.IsNullOrWhiteSpace(playerTag))
+            {
+                gameObject.tag = playerTag;
+            }
+
+            if (maxHp <= 0f) maxHp = 100f;
+            currentHp = maxHp;
             currentStamina = Mathf.Clamp(currentStamina, 0f, maxStamina);
+
+            OnHpChanged?.Invoke(currentHp, maxHp);
+            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+            UpdateHpBar();
+        }
+
+        public static void SetRuntimeInstance(PlayerStats stats)
+        {
+            if (stats == null)
+            {
+                return;
+            }
+
+            Instance = stats;
+        }
+
+        private void Update()
+        {
+            if (Input.GetKeyDown(consumeHealingItemKey))
+            {
+                TryConsumeHealingItem();
+            }
         }
 
         public void SetPlayerHeroId(string heroId)
@@ -63,16 +142,308 @@ namespace FantasyMerchant.Player
             bossHeartAttackMultiplier = Mathf.Max(1f, 1f + (clamped / 100f));
         }
 
+        public void SetTemporaryAttackMultiplier(float multiplier)
+        {
+            _temporaryAttackMultiplier = Mathf.Max(0f, multiplier);
+        }
+
+        public void ResetTemporaryAttackMultiplier()
+        {
+            _temporaryAttackMultiplier = 1f;
+        }
+
+        public void ApplyEquipmentBonus(int atkBonus, int defBonus)
+        {
+            int atk = Mathf.Max(0, atkBonus);
+            int def = Mathf.Max(0, defBonus);
+            attack += atk;
+            _equipmentDefenseBonus += def;
+        }
+
+        public void RemoveEquipmentBonus(int atkBonus, int defBonus)
+        {
+            int atk = Mathf.Max(0, atkBonus);
+            int def = Mathf.Max(0, defBonus);
+            attack = Mathf.Max(0f, attack - atk);
+            _equipmentDefenseBonus = Mathf.Max(0, _equipmentDefenseBonus - def);
+        }
+
         public void RestoreHpPercent(float percent)
         {
             float clamped = Mathf.Clamp01(percent);
             currentHp = Mathf.Clamp(currentHp + (maxHp * clamped), 0f, maxHp);
+            UpdateHpBar();
         }
 
         public void RestoreStaminaPercent(float percent)
         {
             float clamped = Mathf.Clamp01(percent);
             currentStamina = Mathf.Clamp(currentStamina + (maxStamina * clamped), 0f, maxStamina);
+            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+            // Keep legacy callsites behavior: no UI update method anymore.
+        }
+
+        public bool HasStamina(float amount) => currentStamina >= Mathf.Max(0f, amount);
+
+        public void SpendStamina(float amount)
+        {
+            float safeAmount = Mathf.Max(0f, amount);
+            currentStamina = Mathf.Max(0f, currentStamina - safeAmount);
+            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+            if (currentStamina <= 0f)
+            {
+                OnStaminaDepleted?.Invoke();
+            }
+        }
+
+        public void RestoreStamina(float amount)
+        {
+            float safeAmount = Mathf.Max(0f, amount);
+            currentStamina = Mathf.Min(maxStamina, currentStamina + safeAmount);
+            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+        }
+
+        public void TakeDamage(int amount)
+        {
+            int safeAmount = Mathf.Max(0, amount);
+            if (safeAmount <= 0)
+            {
+                return;
+            }
+
+            currentHp -= safeAmount;
+            currentHp = Mathf.Max(0f, currentHp);
+            OnHpChanged?.Invoke(currentHp, maxHp);
+            TriggerDamageFlash();
+            SpawnFloatingDamageText(safeAmount);
+            UpdateHpBar();
+            if (currentHp <= 0f)
+            {
+            }
+        }
+
+        public void Heal(int amount)
+        {
+            int safeAmount = Mathf.Max(0, amount);
+            if (safeAmount <= 0)
+            {
+                return;
+            }
+
+            currentHp = Mathf.Min(currentHp + safeAmount, maxHp);
+            OnHpChanged?.Invoke(currentHp, maxHp);
+            UpdateHpBar();
+        }
+
+        private void TryConsumeHealingItem()
+        {
+            if (InventorySystem.Instance == null)
+            {
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(primaryHealingItemId) &&
+                TryConsumeFoodWithItemDbBonuses(primaryHealingItemId))
+            {
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(fallbackHealingItemId) &&
+                TryConsumeFoodWithItemDbBonuses(fallbackHealingItemId))
+            {
+                return;
+            }
+
+            string consumedItemId = null;
+            if (!string.IsNullOrWhiteSpace(primaryHealingItemId) &&
+                InventorySystem.Instance.RemoveItem(primaryHealingItemId, 1))
+            {
+                consumedItemId = primaryHealingItemId;
+            }
+            else if (!string.IsNullOrWhiteSpace(fallbackHealingItemId) &&
+                     InventorySystem.Instance.RemoveItem(fallbackHealingItemId, 1))
+            {
+                consumedItemId = fallbackHealingItemId;
+            }
+
+            if (string.IsNullOrWhiteSpace(consumedItemId))
+            {
+                return;
+            }
+
+            Instance?.Heal(Mathf.Max(1, healingItemAmount));
+        }
+
+        private static bool TryConsumeFoodWithItemDbBonuses(string itemId)
+        {
+            if (InventorySystem.Instance == null || string.IsNullOrWhiteSpace(itemId))
+            {
+                return false;
+            }
+
+            if (!ItemDatabase.TryGetItem(itemId, out ItemDbEntry entry) || entry == null)
+            {
+                return false;
+            }
+
+            int hp = Mathf.Max(0, entry.hpBonus);
+            int st = Mathf.Max(0, entry.staminaBonus);
+            if (hp <= 0 && st <= 0)
+            {
+                return false;
+            }
+
+            if (!InventorySystem.Instance.RemoveItem(itemId, 1))
+            {
+                return false;
+            }
+
+            if (hp > 0)
+            {
+                Instance?.Heal(hp);
+            }
+
+            if (st > 0)
+            {
+                Instance?.RestoreStamina(st);
+            }
+
+            return true;
+        }
+
+        private void UpdateHpBar()
+        {
+            // No-op: stamina UI is event-driven (StaminaHUD).
+        }
+
+        // Stamina UI updates happen via OnStaminaChanged.
+
+        private IEnumerator AutoSleepRoutine()
+        {
+            var rb = GetComponent<Rigidbody2D>();
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector2.zero;
+                rb.bodyType = RigidbodyType2D.Kinematic;
+            }
+            var col = GetComponent<Collider2D>();
+            if (col != null) col.enabled = false;
+            var controller = GetComponent<PlayerController>();
+            if (controller != null) controller.enabled = false;
+
+            yield return new WaitForSeconds(Mathf.Max(0f, autoSleepDelaySeconds));
+            transform.position = homePosition;
+            if (rb != null) rb.bodyType = RigidbodyType2D.Dynamic;
+            if (col != null) col.enabled = true;
+            if (controller != null) controller.enabled = true;
+
+            currentStamina = maxStamina;
+            currentHp = Mathf.Max(1f, maxHp);
+            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+
+            if (dailyCycleSystem == null)
+            {
+                DailyCycleSystem[] systems = FindObjectsByType<DailyCycleSystem>(FindObjectsSortMode.None);
+                if (systems.Length > 0)
+                {
+                    dailyCycleSystem = systems[0];
+                }
+            }
+            dailyCycleSystem?.AdvanceDay();
+            autoSleepRoutine = null;
+        }
+
+        private void TriggerDamageFlash()
+        {
+            if (damageFlashRoutine != null)
+            {
+                StopCoroutine(damageFlashRoutine);
+            }
+
+            damageFlashRoutine = StartCoroutine(DamageFlashRoutine());
+        }
+
+        private IEnumerator DamageFlashRoutine()
+        {
+            SpriteRenderer[] renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            if (renderers == null || renderers.Length == 0)
+            {
+                yield break;
+            }
+
+            Color[] originalColors = new Color[renderers.Length];
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null)
+                {
+                    originalColors[i] = renderers[i].color;
+                    renderers[i].color = damageFlashColor;
+                }
+            }
+
+            yield return new WaitForSeconds(damageFlashDuration);
+
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null)
+                {
+                    renderers[i].color = originalColors[i];
+                }
+            }
+
+            damageFlashRoutine = null;
+        }
+
+        private void SpawnFloatingDamageText(int damage)
+        {
+            if (damage <= 0)
+            {
+                return;
+            }
+
+            GameObject textGo = new GameObject("PlayerDamageText");
+            textGo.transform.position = transform.position + floatingDamageOffset;
+
+            TextMesh textMesh = textGo.AddComponent<TextMesh>();
+            textMesh.text = "-" + damage;
+            textMesh.characterSize = 0.1f;
+            textMesh.fontSize = floatingDamageFontSize;
+            textMesh.alignment = TextAlignment.Center;
+            textMesh.anchor = TextAnchor.MiddleCenter;
+            textMesh.color = floatingDamageColor;
+
+            StartCoroutine(FloatingDamageRoutine(textGo.transform, textMesh));
+        }
+
+        private IEnumerator FloatingDamageRoutine(Transform textTransform, TextMesh textMesh)
+        {
+            float elapsed = 0f;
+            Color startColor = textMesh != null ? textMesh.color : Color.white;
+            while (elapsed < floatingDamageLifetime)
+            {
+                float dt = Time.deltaTime;
+                elapsed += dt;
+
+                if (textTransform != null)
+                {
+                    textTransform.position += Vector3.up * (floatingDamageRiseSpeed * dt);
+                }
+
+                if (textMesh != null)
+                {
+                    float t = Mathf.Clamp01(elapsed / floatingDamageLifetime);
+                    Color c = startColor;
+                    c.a = 1f - t;
+                    textMesh.color = c;
+                }
+
+                yield return null;
+            }
+
+            if (textTransform != null)
+            {
+                Destroy(textTransform.gameObject);
+            }
         }
     }
 }

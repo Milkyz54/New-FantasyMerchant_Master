@@ -1,5 +1,6 @@
 using FantasyMerchant.City;
 using FantasyMerchant.Core;
+using FantasyMerchant.Economy;
 using TMPro;
 using UnityEngine;
 
@@ -39,12 +40,12 @@ namespace FantasyMerchant.UI
             currentHeartId = requiredHeartId;
             if (buildingIdText != null)
             {
-                buildingIdText.text = buildingId;
+                buildingIdText.text = BuildingDataCatalog.GetBuildingDisplayName(buildingId);
             }
 
             if (requiredHeartText != null)
             {
-                requiredHeartText.text = requiredHeartId;
+                requiredHeartText.text = ItemDatabase.GetItemDisplayName(requiredHeartId);
             }
 
             RefreshCostPreview();
@@ -54,9 +55,10 @@ namespace FantasyMerchant.UI
         public void UnlockCurrent()
         {
             bool ok = citySystem != null && citySystem.Unlock(currentBuildingId, currentHeartId);
+            string dn = BuildingDataCatalog.GetBuildingDisplayName(currentBuildingId);
             SetStatus(ok
-                ? $"Unlocked building: {currentBuildingId}"
-                : $"Failed unlock: {currentBuildingId}");
+                ? $"Unlocked building: {dn}"
+                : $"Failed unlock: {dn}");
             RefreshCostPreview();
         }
 
@@ -64,18 +66,20 @@ namespace FantasyMerchant.UI
         {
             bool ok = citySystem != null && citySystem.UpgradeBuildingTier(currentBuildingId);
             int tier = citySystem != null ? citySystem.GetBuildingTier(currentBuildingId) : 0;
+            string dn = BuildingDataCatalog.GetBuildingDisplayName(currentBuildingId);
             SetStatus(ok
-                ? $"Upgraded {currentBuildingId} to tier {tier}"
-                : $"Failed tier upgrade: {currentBuildingId}");
+                ? $"Upgraded {dn} to tier {tier}"
+                : $"Failed tier upgrade: {dn}");
             RefreshCostPreview();
         }
 
         public void RepairCurrentBuilding()
         {
             bool ok = citySystem != null && citySystem.TryRepairDamagedBuilding(currentBuildingId);
+            string dn = BuildingDataCatalog.GetBuildingDisplayName(currentBuildingId);
             SetStatus(ok
-                ? $"Repaired building: {currentBuildingId}"
-                : $"Failed repair: {currentBuildingId}");
+                ? $"Repaired building: {dn}"
+                : $"Failed repair: {dn}");
             RefreshCostPreview();
         }
 
@@ -90,7 +94,8 @@ namespace FantasyMerchant.UI
 
             if (citySystem.TryGetNextUpgradeCost(currentBuildingId, out int targetTier, out string upgradeHeartId, out int upgradeHeartAmount))
             {
-                SetPreviewText(upgradePreviewText, $"Next upgrade (Tier {targetTier}): {upgradeHeartId} x{upgradeHeartAmount}");
+                string heartLabel = ItemDatabase.GetItemDisplayName(upgradeHeartId);
+                SetPreviewText(upgradePreviewText, $"Next upgrade (Tier {targetTier}): {heartLabel} x{upgradeHeartAmount}");
             }
             else
             {
@@ -99,7 +104,9 @@ namespace FantasyMerchant.UI
 
             if (citySystem.TryGetRepairCost(currentBuildingId, out int goldCost, out string repairHeartId, out int repairHeartAmount))
             {
-                string heartText = repairHeartAmount > 0 ? $", {repairHeartId} x{repairHeartAmount}" : string.Empty;
+                string heartText = repairHeartAmount > 0
+                    ? $", {ItemDatabase.GetItemDisplayName(repairHeartId)} x{repairHeartAmount}"
+                    : string.Empty;
                 SetPreviewText(repairPreviewText, $"Repair cost: Gold {goldCost}{heartText}");
             }
             else

@@ -1,4 +1,7 @@
-using TMPro;
+using System;
+using System.Text;
+using FantasyMerchant.Combat.BossRaid;
+using FantasyMerchant.Economy;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,39 +9,382 @@ namespace FantasyMerchant.UI
 {
     public class DailySummaryPanel : MonoBehaviour
     {
-        [SerializeField] private TMP_Text summaryText;
+        [SerializeField] private Text summaryText;
         [SerializeField] private Button closeButton;
-        [SerializeField] private string summaryMessage = "Daily Summary Ready";
+        [SerializeField] private string summaryMessage = "Day Complete";
+        [SerializeField] private Vector2 panelSize = new Vector2(520f, 360f);
+        [SerializeField] private Color panelColor = new Color(0.11764706f, 0.11764706f, 0.23529412f, 0.85f);
+        [SerializeField] private Color buttonColor = new Color(0.78431374f, 0.78431374f, 0.78431374f, 1f);
+        [SerializeField] private Color textColor = Color.white;
+        [SerializeField] private int fontSize = 18;
+        [SerializeField] private int buttonFontSize = 16;
+        [SerializeField] private Font fallbackFont;
+
+        private Action closeAction;
+        private int lastShownDayNumber = -1;
+        private string[] lastShownAnimalLines;
 
         private void Awake()
         {
-            if (summaryText != null)
-            {
-                summaryText.text = summaryMessage;
-            }
-
-            if (closeButton != null)
-            {
-                closeButton.onClick.RemoveListener(Hide);
-                closeButton.onClick.AddListener(Hide);
-            }
-
+            EnsureUi();
+            BindCloseButton();
+            SetSummaryText(summaryMessage);
             gameObject.SetActive(false);
         }
 
-        public void Show(string message)
+        public void ShowSummary(
+            int dayNumber,
+            int goldEarned,
+            int goldSpent,
+            int netProfit,
+            int itemsCollected,
+            int dungeonsCleared,
+            Action onClose)
         {
-            if (summaryText != null)
+            ShowSummary(dayNumber, goldEarned, goldSpent, netProfit, itemsCollected, dungeonsCleared, null, onClose, -1);
+        }
+
+        public void ShowSummary(
+            int dayNumber,
+            int goldEarned,
+            int goldSpent,
+            int netProfit,
+            int itemsCollected,
+            int dungeonsCleared,
+            string[] animalFarmLines,
+            Action onClose,
+            int farmCropLedgerSnapshot = -1)
+        {
+            // If summary gets called twice for the same day and the latter call has no animal lines,
+            // keep previously captured lines instead of overwriting the livestock section.
+            bool hasIncomingAnimalLines = animalFarmLines != null && animalFarmLines.Length > 0;
+            if (!hasIncomingAnimalLines &&
+                lastShownDayNumber == dayNumber &&
+                lastShownAnimalLines != null &&
+                lastShownAnimalLines.Length > 0)
             {
-                summaryText.text = string.IsNullOrWhiteSpace(message) ? summaryMessage : message;
+                animalFarmLines = lastShownAnimalLines;
             }
 
+            lastShownDayNumber = dayNumber;
+            lastShownAnimalLines = hasIncomingAnimalLines ? animalFarmLines : lastShownAnimalLines;
+            closeAction = onClose;
+            SuppressLegacyClearStatusOverlay();
+            string formatted = FormatSummary(dayNumber, goldEarned, goldSpent, netProfit, itemsCollected, dungeonsCleared, animalFarmLines, farmCropLedgerSnapshot);
+            SetSummaryText(formatted);
+            transform.SetAsLastSibling();
+            gameObject.SetActive(true);
+        }
+
+        /// <summary>Second step after sleep when the economic summary was shown before the day rolled (House sleep flow).</summary>
+        public void ShowAnimalsSupplement(string[] animalFarmLines, Action onClose)
+        {
+            if (animalFarmLines == null || animalFarmLines.Length == 0)
+            {
+                onClose?.Invoke();
+                return;
+            }
+
+            closeAction = onClose;
+            var sb = new StringBuilder();
+            sb.AppendLine("Livestock");
+            sb.AppendLine();
+            for (int i = 0; i < animalFarmLines.Length; i++)
+            {
+                sb.AppendLine(animalFarmLines[i]);
+            }
+
+            SetSummaryText(sb.ToString().TrimEnd());
             gameObject.SetActive(true);
         }
 
         public void Hide()
         {
             gameObject.SetActive(false);
+            Action callback = closeAction;
+            closeAction = null;
+            lastShownDayNumber = -1;
+            lastShownAnimalLines = null;
+            callback?.Invoke();
+        }
+
+        private void BindCloseButton()
+        {
+            if (closeButton == null)
+            {
+                return;
+            }
+
+            closeButton.onClick.RemoveListener(Hide);
+            closeButton.onClick.AddListener(Hide);
+            Text buttonText = closeButton.GetComponentInChildren<Text>();
+            if (buttonText != null)
+            {
+                buttonText.text = "Close";
+            }
+        }
+
+        private string FormatSummary(
+            int dayNumber,
+            int goldEarned,
+            int goldSpent,
+            int netProfit,
+            int itemsCollected,
+            int dungeonsCleared,
+            string[] animalFarmLines,
+            int farmCropLedgerSnapshot)
+        {
+            string bossLootLine = string.Empty;
+            if (BossRaidDailyLootTracker.DailyGoldDrops > 0 || BossRaidDailyLootTracker.DailyHeartDrops > 0)
+            {
+                bossLootLine = $"\nBoss loot: +{BossRaidDailyLootTracker.DailyGoldDrops} gold, hearts {BossRaidDailyLootTracker.DailyHeartDrops}";
+            }
+
+            int farmHarvestItemUnits = farmCropLedgerSnapshot >= 0
+                ? farmCropLedgerSnapshot
+                : (LedgerSystem.Instance != null ? LedgerSystem.Instance.GetTodaySummary().ItemsCollected : 0);
+            string farmHarvestLine = $"\nFarm harvest (crop items): {Mathf.Max(0, farmHarvestItemUnits)}";
+
+            string animalBlock = string.Empty;
+            if (animalFarmLines != null && animalFarmLines.Length > 0)
+            {
+                var sb = new StringBuilder();
+                sb.Append("\n\nLivestock:\n");
+                for (int i = 0; i < animalFarmLines.Length; i++)
+                {
+                    sb.AppendLine(animalFarmLines[i]);
+                }
+
+                animalBlock = sb.ToString().TrimEnd();
+            }
+
+            return
+                $"Day {Mathf.Max(1, dayNumber)} Complete!\n" +
+                $"Gold earned: +{Mathf.Max(0, goldEarned)}\n" +
+                $"Gold spent: -{Mathf.Max(0, goldSpent)}\n" +
+                $"Net profit: {netProfit}\n" +
+                $"Items collected: {Mathf.Max(0, itemsCollected)}\n" +
+                $"Dungeons cleared: {Mathf.Max(0, dungeonsCleared)}" +
+                bossLootLine +
+                farmHarvestLine +
+                animalBlock;
+        }
+
+        private void SetSummaryText(string value)
+        {
+            if (summaryText != null)
+            {
+                summaryText.text = string.IsNullOrWhiteSpace(value) ? summaryMessage : value;
+            }
+        }
+
+        private void EnsureUi()
+        {
+            RectTransform root = transform as RectTransform;
+            if (root == null)
+            {
+                return;
+            }
+
+            root.sizeDelta = panelSize;
+
+            Image background = EnsureImage(root, "Background", true);
+            if (background != null)
+            {
+                background.color = panelColor;
+            }
+
+            if (summaryText == null)
+            {
+                summaryText = EnsureText(root, "SummaryText", new Vector2(0f, 56f), new Vector2(panelSize.x - 40f, panelSize.y - 220f), summaryMessage, fontSize);
+            }
+            else
+            {
+                RectTransform textRect = summaryText.rectTransform;
+                Center(textRect, new Vector2(0f, 56f), new Vector2(panelSize.x - 40f, panelSize.y - 220f));
+            }
+
+            if (summaryText != null)
+            {
+                summaryText.alignment = TextAnchor.UpperLeft;
+                summaryText.supportRichText = true;
+                summaryText.lineSpacing = 1.0f;
+                summaryText.horizontalOverflow = HorizontalWrapMode.Wrap;
+                summaryText.verticalOverflow = VerticalWrapMode.Overflow;
+            }
+
+            if (closeButton == null)
+            {
+                closeButton = EnsureButton(root, "CloseButton", new Vector2(0f, -164f), new Vector2(120f, 28f), "Close");
+            }
+            else
+            {
+                RectTransform closeRect = closeButton.transform as RectTransform;
+                if (closeRect != null)
+                {
+                    Center(closeRect, new Vector2(0f, -164f), new Vector2(120f, 28f));
+                }
+            }
+        }
+
+        private Image EnsureImage(RectTransform parent, string childName, bool stretch)
+        {
+            RectTransform rect = EnsureRectTransform(parent, childName);
+            if (rect == null)
+            {
+                return null;
+            }
+
+            if (stretch)
+            {
+                Stretch(rect);
+            }
+
+            Image image = rect.GetComponent<Image>();
+            if (image == null)
+            {
+                image = rect.gameObject.AddComponent<Image>();
+            }
+
+            return image;
+        }
+
+        private Button EnsureButton(RectTransform parent, string childName, Vector2 anchoredPosition, Vector2 size, string textValue)
+        {
+            RectTransform rect = EnsureRectTransform(parent, childName);
+            if (rect == null)
+            {
+                return null;
+            }
+
+            Center(rect, anchoredPosition, size);
+            Image image = rect.GetComponent<Image>();
+            if (image == null)
+            {
+                image = rect.gameObject.AddComponent<Image>();
+            }
+
+            image.color = buttonColor;
+            Button button = rect.GetComponent<Button>();
+            if (button == null)
+            {
+                button = rect.gameObject.AddComponent<Button>();
+            }
+
+            EnsureText(rect, "Text", Vector2.zero, Vector2.zero, textValue, buttonFontSize);
+            return button;
+        }
+
+        private Text EnsureText(RectTransform parent, string childName, Vector2 anchoredPosition, Vector2 size, string textValue, int sizePx)
+        {
+            RectTransform rect = EnsureRectTransform(parent, childName);
+            if (rect == null)
+            {
+                return null;
+            }
+
+            if (size == Vector2.zero)
+            {
+                Stretch(rect);
+            }
+            else
+            {
+                Center(rect, anchoredPosition, size);
+            }
+
+            Text text = rect.GetComponent<Text>();
+            if (text == null)
+            {
+                text = rect.gameObject.AddComponent<Text>();
+            }
+
+            text.font = ResolveFont();
+            text.fontSize = Mathf.Max(12, sizePx);
+            text.color = textColor;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 10;
+            text.resizeTextMaxSize = Mathf.Max(12, sizePx);
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.text = textValue;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private Font ResolveFont()
+        {
+            if (fallbackFont != null)
+            {
+                return fallbackFont;
+            }
+
+            Font dynamicFont = Font.CreateDynamicFontFromOSFont("Arial", Mathf.Max(fontSize, buttonFontSize));
+            if (dynamicFont != null)
+            {
+                return dynamicFont;
+            }
+
+            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        }
+
+        private static RectTransform EnsureRectTransform(RectTransform parent, string childName)
+        {
+            Transform existing = parent.Find(childName);
+            if (existing != null)
+            {
+                return existing as RectTransform;
+            }
+
+            GameObject child = new GameObject(childName, typeof(RectTransform));
+            child.transform.SetParent(parent, false);
+            return child.GetComponent<RectTransform>();
+        }
+
+        /// <summary>Hides obsolete debug/runtime "Clear Status" button that can overlap the daily summary card.</summary>
+        private static void SuppressLegacyClearStatusOverlay()
+        {
+            GameObject byName = GameObject.Find("ClearStatusButton");
+            if (byName != null)
+            {
+                byName.SetActive(false);
+            }
+
+            Button[] buttons = UnityEngine.Object.FindObjectsByType<Button>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                Button b = buttons[i];
+                if (b == null)
+                {
+                    continue;
+                }
+
+                Text t = b.GetComponentInChildren<Text>(true);
+                if (t != null && string.Equals(t.text?.Trim(), "Clear Status", StringComparison.OrdinalIgnoreCase))
+                {
+                    b.gameObject.SetActive(false);
+                }
+            }
+        }
+
+        private static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = Vector2.zero;
+        }
+
+        private static void Center(RectTransform rect, Vector2 anchoredPosition, Vector2 size)
+        {
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = anchoredPosition;
+            rect.sizeDelta = size;
         }
     }
 }

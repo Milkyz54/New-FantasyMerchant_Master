@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "source": "BuildingData.md",
+  "caps": {
+    "atkPercent": 25,
+    "defPercent": 20,
+    "critPercent": 15,
+    "staminaRegenFlat": 30,
+    "happinessFlat": 20,
+    "allStatsPercent": 10
+  },
+  "perBuilding": [
+    {
+      "buildingId": "AM001",
+      "happinessPerCopy": 5
+    },
+    {
+      "buildingId": "AM002",
+      "atkPercentPerCopy": 8
+    },
+    {
+      "buildingId": "AM003",
+      "critPercentPerCopy": 5
+    },
+    {
+      "buildingId": "AM004",
+      "staminaRegenFlatPerCopy": 10
+    },
+    {
+      "buildingId": "AM005",
+      "atkPercentPerCopy": 5,
+      "defPercentPerCopy": 5,
+      "staminaPercentPerCopy": 15
+    },
+    {
+      "buildingId": "AM006",
+      "allStatsPercentIfAny": 10,
+      "maxCopiesForAllStatsBonus": 1
+    }
+  ]
+}

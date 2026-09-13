@@ -69,7 +69,9 @@ Use this checklist before tagging a production build.
 
 ### Recommended CLI command
 
-`Unity.exe -batchmode -quit -projectPath "c:\FantasyMerchant" -runTests -testPlatform EditMode -testResults "c:\FantasyMerchant\Logs\editmode-test-results.xml" -logFile "c:\FantasyMerchant\Logs\editmode-test-run.log"`
+Do **not** pass `-quit` together with `-runTests` on Unity 6: the editor can exit before tests start (see [Editor command line: `-quit`](https://docs.unity3d.com/6000.6/Documentation/Manual/EditorCommandLineArguments.html)). The test run still exits the process when finished.
+
+`Unity.exe -batchmode -nographics -projectPath "c:\FantasyMerchant" -runTests -testPlatform EditMode -testResults "c:\FantasyMerchant\Logs\editmode-test-results.xml" -logFile "c:\FantasyMerchant\Logs\editmode-test-run.log"`
 
 ## 10) Final Production Gate
 

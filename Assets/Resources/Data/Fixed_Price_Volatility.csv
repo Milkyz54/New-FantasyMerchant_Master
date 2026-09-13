@@ -1,7 +1,7 @@
 ResourceID,Resource,Base Price,Volatility,Price Range,Trigger,Notes,SeasonAvailable
-RS001,Gold,1,ต่ำ,1-1,currency,base currency,All
-RS002,Wood,2,ต่ำ,1.5-2.5,farming + logging,stable material,"Spring,Summer,Autumn"
-RS003,Food,3,กลาง,2-5,farm + fishing,high demand,All
-RS004,Iron,5,กลาง,3-7,craft + mining,mid-tier crafting,"Autumn,Winter"
-RS005,Crystal,50,สูง,30-80,dungeon + invasion,rare crafting core,Winter
-RS006,Magic Fruit,80,สูงมาก,50-120,boss + rare event,ultra rare seasonal,Summer
+RS001,Gold,1,Low,1-1,currency,base currency,All
+RS002,Wood,2,Low,1.5-2.5,farming + logging,stable material,"Spring,Summer,Autumn"
+RS003,Food,3,Medium,2-5,farm + fishing,high demand,All
+RS004,Iron,5,Medium,3-7,craft + mining,mid-tier crafting,"Autumn,Winter"
+RS005,Crystal,50,High,30-80,dungeon + invasion,rare crafting core,Winter
+RS006,Magic Fruit,80,Very High,50-120,boss + rare event,ultra rare seasonal,Summer

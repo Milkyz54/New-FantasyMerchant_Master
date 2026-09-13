@@ -62,7 +62,7 @@ namespace FantasyMerchant.Combat.BossHeart
                 }
                 else
                 {
-                    UIManager.Instance?.ShowGlobalStatus($"Boss Heart acquired: {data.HeartId}");
+                    UIManager.Instance?.ShowGlobalStatus($"Boss Heart acquired: {ItemDatabase.GetItemDisplayName(data.HeartId)}");
                 }
 
                 return true;

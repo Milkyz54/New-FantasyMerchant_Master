@@ -1,0 +1,168 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace FantasyMerchant.Core
+{
+    public class InteractionManager : MonoBehaviour
+    {
+        private class Candidate
+        {
+            public MonoBehaviour owner;
+            public Transform point;
+            public Func<bool> canInteract;
+            public Action onInteract;
+            public int priority;
+        }
+
+        public static InteractionManager Instance { get; private set; }
+
+        [SerializeField] private KeyCode interactKey = KeyCode.E;
+        [SerializeField] private string playerTag = "Player";
+
+        private readonly List<Candidate> candidates = new List<Candidate>();
+        private Transform playerTransform;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void EnsureRuntime()
+        {
+            InteractionManager[] existing = UnityEngine.Object.FindObjectsByType<InteractionManager>(
+                FindObjectsInactive.Exclude,
+                FindObjectsSortMode.None);
+            if (existing != null && existing.Length > 0)
+            {
+                return;
+            }
+
+            GameObject host = new GameObject(nameof(InteractionManager));
+            host.AddComponent<InteractionManager>();
+        }
+
+        public void RegisterCandidate(
+            MonoBehaviour owner,
+            Transform point,
+            Func<bool> canInteract,
+            Action onInteract,
+            int priority = 0)
+        {
+            if (owner == null || point == null || onInteract == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                Candidate c = candidates[i];
+                if (c.owner == owner)
+                {
+                    c.point = point;
+                    c.canInteract = canInteract;
+                    c.onInteract = onInteract;
+                    c.priority = priority;
+                    return;
+                }
+            }
+
+            candidates.Add(new Candidate
+            {
+                owner = owner,
+                point = point,
+                canInteract = canInteract,
+                onInteract = onInteract,
+                priority = priority
+            });
+        }
+
+        public void UnregisterCandidate(MonoBehaviour owner)
+        {
+            if (owner == null)
+            {
+                return;
+            }
+
+            for (int i = candidates.Count - 1; i >= 0; i--)
+            {
+                if (candidates[i].owner == owner)
+                {
+                    candidates.RemoveAt(i);
+                }
+            }
+        }
+
+        private void Update()
+        {
+            if (!Input.GetKeyDown(interactKey))
+            {
+                return;
+            }
+
+            Transform player = ResolvePlayerTransform();
+            if (player == null)
+            {
+                return;
+            }
+
+            Candidate active = PickClosest(player.position);
+            active?.onInteract?.Invoke();
+        }
+
+        private Candidate PickClosest(Vector3 playerPos)
+        {
+            Candidate best = null;
+            float bestDist = float.MaxValue;
+            int bestPriority = int.MinValue;
+
+            for (int i = candidates.Count - 1; i >= 0; i--)
+            {
+                Candidate c = candidates[i];
+                if (c == null || c.owner == null || c.point == null || !c.owner.isActiveAndEnabled)
+                {
+                    candidates.RemoveAt(i);
+                    continue;
+                }
+
+                if (c.canInteract != null && !c.canInteract.Invoke())
+                {
+                    continue;
+                }
+
+                float dist = Vector3.Distance(playerPos, c.point.position);
+                bool higherPriority = c.priority > bestPriority;
+                bool samePriorityCloser = c.priority == bestPriority && dist < bestDist;
+                if (higherPriority || samePriorityCloser)
+                {
+                    bestPriority = c.priority;
+                    bestDist = dist;
+                    best = c;
+                }
+            }
+
+            return best;
+        }
+
+        private Transform ResolvePlayerTransform()
+        {
+            if (playerTransform != null)
+            {
+                return playerTransform;
+            }
+
+            GameObject player = GameObject.FindWithTag(playerTag);
+            playerTransform = player != null ? player.transform : null;
+            return playerTransform;
+        }
+    }
+}
+

@@ -1,12 +1,12 @@
-RecipeID,OutputItemID,OutputNameTH,OutputQty,Tier,StationBuildingID,CraftMinutes,BuildingDurabilityCost,GoldCost,Input1ID,Input1Qty,Input2ID,Input2Qty,Input3ID,Input3Qty,Notes
-CR001,IS_001,ชุดซ่อมบำรุงเร่งด่วน,1,Advanced,BLD002,5,4,120,RS002,8,RP009,1,RS003,2,ซ่อมฉุกเฉินสำหรับอาคาร
-CR002,IS_002,ใบอนุญาตการค้าพิเศษ,1,Rare,BLD002,8,5,260,RS004,6,RS003,4,RP010,1,ของใช้สายการค้า
-CR003,IS_003,ยาชูใจฮีโร่ระดับสูง,1,Rare,BLD004,6,3,180,RS003,5,RS006,1,RS005,1,ของฟื้นกำลังใจ
-CR004,IS_004,เครื่องหอมดึงดูดลูกค้า,1,Advanced,BLD005,7,4,200,RS003,6,RS005,1,RS002,4,บัฟเมืองระยะสั้น
-CR005,IS_005,กล่องสุ่มชิ้นส่วนในตำนาน,1,Legendary,BLD005,12,8,750,RS005,3,RS006,2,RP010,2,ของปลายเกม
-CR006,UT001,บัวรดน้ำพื้นฐาน,1,Basic,BLD001,3,1,40,RS002,4,RS003,2,RP009,1,อุปกรณ์ช่วยเร่งการเติบโตของพืช
-CR007,UT002,น้ำยาบำรุงพืช,1,Advanced,BLD005,4,2,90,RS003,4,RS006,1,RS005,1,ของช่วยเพิ่มผลผลิตฟาร์ม
-CR008,UT003,ชุดเครื่องมือช่างคราฟ,1,Advanced,BLD002,5,3,120,RS004,4,RS002,4,RP010,1,ลดต้นทุนการผลิตบางส่วน
-CR009,EQ001,ดาบตลาดเหล็ก,1,Rare,BLD002,8,4,180,RS004,6,RS002,4,UT003,1,อาวุธสำหรับฮีโร่สายประชิด
-CR010,EQ002,คันธนูนักเก็บเกี่ยว,1,Rare,BLD002,8,4,180,RS002,6,RS003,4,UT003,1,อาวุธสำหรับฮีโร่สายยิง
-CR011,EQ003,คทาผลึกพาณิชย์,1,Legendary,BLD005,10,6,320,RS005,2,RS006,1,UT003,1,อาวุธสำหรับฮีโร่สายเวท
+RecipeID,OutputItemID,OutputName,OutputQty,Tier,StationBuildingID,CraftMinutes,BuildingDurabilityCost,GoldCost,Input1ID,Input1Qty,Input2ID,Input2Qty,Input3ID,Input3Qty,Notes
+CR001,IS_001,Emergency Repair Kit,1,Advanced,BLD002,5,4,120,RS002,8,RP009,1,RS003,2,Emergency building repair
+CR002,IS_002,Special Trade Permit,1,Rare,BLD002,8,5,260,RS004,6,RS003,4,RP010,1,Trade-focused utility item
+CR003,IS_003,Advanced Hero Tonic,1,Rare,BLD004,6,3,180,RS003,5,RS006,1,RS005,1,Morale recovery item
+CR004,IS_004,Customer Attraction Aroma,1,Advanced,BLD005,7,4,200,RS003,6,RS005,1,RS002,4,Short-term city buff
+CR005,IS_005,Legendary Parts Box,1,Legendary,BLD005,12,8,750,RS005,3,RS006,2,RP010,2,End-game item
+CR006,UT001,Basic Watering Can,1,Basic,BLD001,3,1,40,RS002,4,RS003,2,RP009,1,Farm growth support tool
+CR007,UT002,Plant Nutrient Solution,1,Advanced,BLD005,4,2,90,RS003,4,RS006,1,RS005,1,Improves farm yield
+CR008,UT003,Crafting Tool Kit,1,Advanced,BLD002,5,3,120,RS004,4,RS002,4,RP010,1,Reduce part of production costs
+CR009,EQ001,Market Steel Sword,1,Rare,BLD002,8,4,180,RS004,6,RS002,4,UT003,1,Melee hero weapon
+CR010,EQ002,Harvester Bow,1,Rare,BLD002,8,4,180,RS002,6,RS003,4,UT003,1,Ranged hero weapon
+CR011,EQ003,Commerce Crystal Staff,1,Legendary,BLD005,10,6,320,RS005,2,RS006,1,UT003,1,Mage hero weapon

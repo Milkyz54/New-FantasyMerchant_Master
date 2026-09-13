@@ -1,0 +1,574 @@
+{
+  "schemaVersion": 1,
+  "source": "GameData_FarmAndCraft.md",
+  "items": [
+    {
+      "id": "Grass",
+      "docId": "AG001",
+      "nameTh": "หญ้าน้ำค้าง",
+      "nameEn": "Morning Dew Grass",
+      "category": "crop_harvest",
+      "tier": "Common",
+      "sellPrice": 15
+    },
+    {
+      "id": "Cucumber",
+      "docId": "AG003",
+      "nameTh": "แตงกวา",
+      "nameEn": "Cucumber",
+      "category": "crop_harvest",
+      "tier": "Common",
+      "sellPrice": 40
+    },
+    {
+      "id": "Tomato",
+      "docId": "AG004",
+      "nameTh": "มะเขือเทศ",
+      "nameEn": "Tomato",
+      "category": "crop_harvest",
+      "tier": "Common",
+      "sellPrice": 50
+    },
+    {
+      "id": "RedBean",
+      "docId": "AG005",
+      "nameTh": "ถั่วแดง",
+      "nameEn": "Red Bean",
+      "category": "crop_harvest",
+      "tier": "Common",
+      "sellPrice": 20
+    },
+    {
+      "id": "Catnip",
+      "docId": "AG006",
+      "nameTh": "หญ้าแมว",
+      "nameEn": "Catnip",
+      "category": "crop_harvest",
+      "tier": "Common",
+      "sellPrice": 15
+    },
+    {
+      "id": "Grape",
+      "docId": "AG007",
+      "nameTh": "องุ่น",
+      "nameEn": "Grape",
+      "category": "crop_harvest",
+      "tier": "Common",
+      "sellPrice": 60
+    },
+    {
+      "id": "Chili",
+      "docId": "AG-NEW01",
+      "nameTh": "พริก",
+      "nameEn": "Chili Pepper",
+      "category": "crop_harvest",
+      "tier": "Common",
+      "sellPrice": 12
+    },
+    {
+      "id": "BellPepper",
+      "docId": "AG-NEW02",
+      "nameTh": "พริกหยวก",
+      "nameEn": "Bell Pepper",
+      "category": "crop_harvest",
+      "tier": "Common",
+      "sellPrice": 20
+    },
+    {
+      "id": "Lettuce",
+      "docId": "AG-NEW03",
+      "nameTh": "ผักสลัด",
+      "nameEn": "Lettuce",
+      "category": "crop_harvest",
+      "tier": "Common",
+      "sellPrice": 25
+    },
+    {
+      "id": "Apple",
+      "docId": "AG-NEW04",
+      "nameTh": "แอปเปิ้ล",
+      "nameEn": "Apple",
+      "category": "crop_harvest",
+      "tier": "Common",
+      "sellPrice": 35
+    },
+    {
+      "id": "MagicFruit",
+      "docId": "AG002",
+      "nameTh": "ผลไม้เวทมนตร์",
+      "nameEn": "Magic Fruit",
+      "category": "crop_harvest",
+      "tier": "Rare",
+      "sellPrice": 200
+    },
+    {
+      "id": "GrassSeed",
+      "nameEn": "Grass Seed",
+      "category": "seed",
+      "npcBuyPrice": 5,
+      "npcShopId": "SeedShop"
+    },
+    {
+      "id": "CatnipSeed",
+      "nameEn": "Catnip Seed",
+      "category": "seed",
+      "npcBuyPrice": 5,
+      "npcShopId": "SeedShop"
+    },
+    {
+      "id": "RedBeanSeed",
+      "nameEn": "Red Bean Seed",
+      "category": "seed",
+      "npcBuyPrice": 6,
+      "npcShopId": "SeedShop"
+    },
+    {
+      "id": "CucumberSeed",
+      "nameEn": "Cucumber Seed",
+      "category": "seed",
+      "npcBuyPrice": 8,
+      "npcShopId": "SeedShop"
+    },
+    {
+      "id": "TomatoSeed",
+      "nameEn": "Tomato Seed",
+      "category": "seed",
+      "npcBuyPrice": 9,
+      "npcShopId": "SeedShop"
+    },
+    {
+      "id": "GrapeSeed",
+      "nameEn": "Grape Seed",
+      "category": "seed",
+      "npcBuyPrice": 10,
+      "npcShopId": "SeedShop"
+    },
+    {
+      "id": "ChiliSeed",
+      "nameEn": "Chili Seed",
+      "category": "seed",
+      "npcBuyPrice": 5,
+      "npcShopId": "SeedShop"
+    },
+    {
+      "id": "BellPepperSeed",
+      "nameEn": "Bell Pepper Seed",
+      "category": "seed",
+      "npcBuyPrice": 7,
+      "npcShopId": "SeedShop"
+    },
+    {
+      "id": "LettuceSeed",
+      "nameEn": "Lettuce Seed",
+      "category": "seed",
+      "npcBuyPrice": 8,
+      "npcShopId": "SeedShop"
+    },
+    {
+      "id": "AppleSeed",
+      "nameEn": "Apple Seed",
+      "category": "seed",
+      "npcBuyPrice": 10,
+      "npcShopId": "SeedShop"
+    },
+    {
+      "id": "BossHeart",
+      "nameEn": "Boss Heart",
+      "category": "special_seed",
+      "sellPrice": 0
+    },
+    {
+      "id": "Honey",
+      "docId": "AN001",
+      "nameTh": "น้ำผึ้ง",
+      "nameEn": "Honey",
+      "category": "animal_product",
+      "sellPrice": 50
+    },
+    {
+      "id": "ChickenEgg",
+      "docId": "AN002",
+      "nameTh": "ไข่ไก่",
+      "nameEn": "Chicken Egg",
+      "category": "animal_product",
+      "sellPrice": 30
+    },
+    {
+      "id": "FishMeat",
+      "nameTh": "เนื้อปลา",
+      "nameEn": "Fish Meat",
+      "category": "animal_product",
+      "sellPrice": 90
+    },
+    {
+      "id": "Milk",
+      "docId": "AN-NEW01",
+      "nameTh": "นม",
+      "nameEn": "Milk",
+      "category": "animal_product",
+      "sellPrice": 30
+    },
+    {
+      "id": "Pork",
+      "docId": "AN-NEW02",
+      "nameTh": "เนื้อหมู",
+      "nameEn": "Pork",
+      "category": "animal_product",
+      "sellPrice": 40
+    },
+    {
+      "id": "ChickenMeat",
+      "nameTh": "เนื้อไก่",
+      "nameEn": "Chicken Meat",
+      "category": "meat",
+      "sellPrice": 35
+    },
+    {
+      "id": "FlowerFeed",
+      "nameTh": "ดอกไม้",
+      "nameEn": "Flower Feed",
+      "category": "animal_feed",
+      "npcBuyPrice": 8,
+      "npcShopId": "MaterialShop"
+    },
+    {
+      "id": "StrawFeed",
+      "nameTh": "ฟางข้าว",
+      "nameEn": "Straw Feed",
+      "category": "animal_feed",
+      "npcBuyPrice": 5,
+      "npcShopId": "MaterialShop"
+    },
+    {
+      "id": "Salt",
+      "nameTh": "เกลือ",
+      "nameEn": "Salt",
+      "category": "npc_only",
+      "npcBuyPrice": 5,
+      "npcShopId": "MaterialShop"
+    },
+    {
+      "id": "IronOre",
+      "docId": "MT001",
+      "nameTh": "แร่เหล็กดิบ",
+      "nameEn": "Iron Ore",
+      "category": "mineral",
+      "sellPrice": 50
+    },
+    {
+      "id": "IronBar",
+      "docId": "MT002",
+      "nameTh": "แร่เหล็ก",
+      "nameEn": "Iron Bar",
+      "category": "mineral",
+      "sellPrice": 50
+    },
+    {
+      "id": "SilverOre",
+      "docId": "MT003",
+      "nameTh": "แร่เงิน",
+      "nameEn": "Silver Ore",
+      "category": "mineral",
+      "sellPrice": 50
+    },
+    {
+      "id": "SteelBar",
+      "docId": "MT004",
+      "nameTh": "เหล็ก",
+      "nameEn": "Steel Bar",
+      "category": "mineral",
+      "sellPrice": 50
+    },
+    {
+      "id": "Coal",
+      "docId": "MT005",
+      "nameTh": "ถ่านหิน",
+      "nameEn": "Coal",
+      "category": "mineral",
+      "sellPrice": 50
+    },
+    {
+      "id": "Crystal",
+      "docId": "MT006",
+      "nameTh": "ผลึกคริสตัล",
+      "nameEn": "Crystal",
+      "category": "mineral",
+      "tier": "Rare",
+      "sellPrice": 50
+    },
+    {
+      "id": "BrassGear",
+      "docId": "MT007",
+      "nameTh": "เฟืองทองแดง",
+      "nameEn": "Brass Gear",
+      "category": "mineral",
+      "sellPrice": 50
+    },
+    {
+      "id": "WoodLog",
+      "docId": "MT008",
+      "nameTh": "ไม้",
+      "nameEn": "Wood Log",
+      "category": "natural",
+      "sellPrice": 50
+    },
+    {
+      "id": "FriedEgg",
+      "docId": "FD001",
+      "nameTh": "ไข่เจียว",
+      "nameEn": "Fried Egg",
+      "category": "food",
+      "sellPrice": 50
+    },
+    {
+      "id": "Omelette",
+      "docId": "FD002",
+      "nameTh": "ออมเล็ด",
+      "nameEn": "Omelette",
+      "category": "food",
+      "sellPrice": 40
+    },
+    {
+      "id": "ChickenStirFry",
+      "docId": "FD003",
+      "nameTh": "ไก่ผัดซอส",
+      "nameEn": "Chicken Stir-Fry",
+      "category": "food",
+      "sellPrice": 50
+    },
+    {
+      "id": "PorkChiliStirFry",
+      "docId": "FD004",
+      "nameTh": "หมูผัดพริก",
+      "nameEn": "Spicy Pork Stir-Fry",
+      "category": "food",
+      "sellPrice": 80
+    },
+    {
+      "id": "GardenSalad",
+      "docId": "FD005",
+      "nameTh": "สลัดผัก",
+      "nameEn": "Garden Salad",
+      "category": "food",
+      "sellPrice": 60
+    },
+    {
+      "id": "TomatoSauce",
+      "docId": "FD006",
+      "nameTh": "ซอสมะเขือเทศ",
+      "nameEn": "Tomato Sauce",
+      "category": "food",
+      "sellPrice": 100
+    },
+    {
+      "id": "ChiliSauce",
+      "docId": "FD007",
+      "nameTh": "ซอสพริก",
+      "nameEn": "Chili Sauce",
+      "category": "food",
+      "sellPrice": 100
+    },
+    {
+      "id": "AppleVinegar",
+      "docId": "FD008",
+      "nameTh": "น้ำส้มสายชู",
+      "nameEn": "Apple Vinegar",
+      "category": "food",
+      "sellPrice": 150
+    },
+    {
+      "id": "GrilledFish",
+      "docId": "FD-HP01",
+      "nameTh": "ปลาย่าง",
+      "nameEn": "Grilled Fish",
+      "category": "food_hp",
+      "sellPrice": 90,
+      "hpBonus": 30
+    },
+    {
+      "id": "GrilledChicken",
+      "docId": "FD-HP02",
+      "nameTh": "ไก่ย่าง",
+      "nameEn": "Grilled Chicken",
+      "category": "food_hp",
+      "sellPrice": 90,
+      "hpBonus": 40
+    },
+    {
+      "id": "GrilledPork",
+      "docId": "FD-HP03",
+      "nameTh": "หมูย่าง",
+      "nameEn": "Grilled Pork",
+      "category": "food_hp",
+      "sellPrice": 90,
+      "hpBonus": 50
+    },
+    {
+      "id": "ChickenSalad",
+      "docId": "FD-ST01",
+      "nameTh": "สลัดไก่ย่าง",
+      "nameEn": "Chicken Salad",
+      "category": "food_stamina",
+      "sellPrice": 160,
+      "staminaBonus": 30
+    },
+    {
+      "id": "FishSalad",
+      "docId": "FD-ST02",
+      "nameTh": "สลัดปลาย่าง",
+      "nameEn": "Fish Salad",
+      "category": "food_stamina",
+      "sellPrice": 160,
+      "staminaBonus": 25
+    },
+    {
+      "id": "SteelSword",
+      "docId": "EQ001",
+      "nameTh": "ดาบเหล็กกล้า",
+      "nameEn": "Steel Sword",
+      "category": "weapon",
+      "rarity": "Common",
+      "sellPrice": 450,
+      "attackBonus": 15,
+      "defenseBonus": 0
+    },
+    {
+      "id": "MagicShield",
+      "docId": "EQ002",
+      "nameTh": "โล่สะท้อนเวทย์",
+      "nameEn": "Magic Shield",
+      "category": "armor",
+      "rarity": "Epic",
+      "sellPrice": 2500,
+      "attackBonus": 0,
+      "defenseBonus": 25
+    },
+    {
+      "id": "WateringCan",
+      "docId": "TL000",
+      "nameTh": "บัวรดน้ำ",
+      "nameEn": "Watering Can",
+      "category": "tool",
+      "rarity": "Common",
+      "sellPrice": 120,
+      "npcBuyPrice": 150,
+      "npcShopId": "MaterialShop"
+    },
+    {
+      "id": "AutoWateringCan",
+      "docId": "TL001",
+      "nameTh": "บัวรดน้ำอัตโนมัติ",
+      "nameEn": "Auto Watering Can",
+      "category": "tool",
+      "rarity": "Rare",
+      "sellPrice": 800
+    },
+    {
+      "id": "GoldenScissors",
+      "nameTh": "กรรไกรทอง",
+      "nameEn": "Golden Scissors",
+      "category": "tool",
+      "rarity": "Rare",
+      "sellPrice": 0
+    },
+    {
+      "id": "AN001",
+      "nameTh": "ผึ้ง",
+      "nameEn": "Bee",
+      "category": "animal_livestock",
+      "npcBuyPrice": 800,
+      "npcShopId": "LivestockShop"
+    },
+    {
+      "id": "AN002",
+      "nameTh": "ไก่",
+      "nameEn": "Chicken",
+      "category": "animal_livestock",
+      "npcBuyPrice": 600,
+      "npcShopId": "LivestockShop"
+    },
+    {
+      "id": "AN-NEW01",
+      "nameTh": "วัว",
+      "nameEn": "Cow",
+      "category": "animal_livestock",
+      "npcBuyPrice": 2000,
+      "npcShopId": "LivestockShop"
+    },
+    {
+      "id": "AN-NEW02",
+      "nameTh": "หมู",
+      "nameEn": "Pig",
+      "category": "animal_livestock",
+      "npcBuyPrice": 1800,
+      "npcShopId": "LivestockShop"
+    }
+  ],
+  "buffs": [
+    {
+      "name": "Attack Boost",
+      "effect": "+10% ATK",
+      "durationMinutes": 10,
+      "costGold": 20,
+      "resourceUsed": "Food",
+      "scalingPerLevel": "+2%",
+      "type": "Combat"
+    },
+    {
+      "name": "Speed Boost",
+      "effect": "+15% Speed",
+      "durationMinutes": 5,
+      "costGold": 15,
+      "resourceUsed": "Fruit",
+      "scalingPerLevel": "+3%",
+      "type": "Utility"
+    },
+    {
+      "name": "Defense Boost",
+      "effect": "+10% DEF",
+      "durationMinutes": 10,
+      "costGold": 25,
+      "resourceUsed": "Wood",
+      "scalingPerLevel": "+2%",
+      "type": "Combat"
+    }
+  ],
+  "animals": [
+    {
+      "id": "AN001",
+      "nameTh": "ผึ้ง",
+      "nameEn": "Bee",
+      "productItemId": "Honey",
+      "cycleMinutes": 20,
+      "productionGameDays": 1,
+      "feedItemId": "FlowerFeed"
+    },
+    {
+      "id": "AN002",
+      "nameTh": "ไก่",
+      "nameEn": "Chicken",
+      "productItemId": "ChickenEgg",
+      "cycleMinutes": 15,
+      "productionGameDays": 1,
+      "feedItemId": "StrawFeed"
+    },
+    {
+      "id": "AN-NEW01",
+      "nameTh": "วัว",
+      "nameEn": "Cow",
+      "productItemId": "Milk",
+      "cycleMinutes": 1440,
+      "productionGameDays": 2,
+      "feedItemId": "StrawFeed"
+    },
+    {
+      "id": "AN-NEW02",
+      "nameTh": "หมู",
+      "nameEn": "Pig",
+      "productItemId": "Pork",
+      "cycleMinutes": 1440,
+      "productionGameDays": 2,
+      "feedItemId": "StrawFeed"
+    }
+  ]
+}

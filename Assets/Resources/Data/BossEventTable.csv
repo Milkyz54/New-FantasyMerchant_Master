@@ -1,4 +1,2 @@
-BossID,RaidHour,WarningSeconds,GoldReward
-BOSS_T1,10,60,120
-BOSS_T2,15,60,160
-BOSS_T3,20,60,220
+wave_id,raid_hour,warning_seconds,boss_prefab_name,gold_reward
+wave_001,22,10,RaidBoss,100

@@ -1,0 +1,256 @@
+using System;
+using FantasyMerchant.Economy;
+using UnityEngine;
+using Random = UnityEngine.Random;
+
+namespace FantasyMerchant.NPC
+{
+    /// <summary>
+    /// Proposal + marriage flow. Requires the player to hold a Wedding Ring,
+    /// the target NPC at max pink hearts (10), the NPC <c>dateable</c>, and the
+    /// NPC unmarried. On success: consumes the ring, marks the NPC married via
+    /// <see cref="NPCRelationshipSystem"/>, and exposes a daily-gift-from-spouse
+    /// hook for an external scheduler bridge.
+    /// Self-bootstraps a DontDestroyOnLoad host so no scene wiring is required.
+    /// </summary>
+    public sealed class MarriageSystem : MonoBehaviour
+    {
+        private const string HostObjectName = "__MarriageSystemHost";
+        private const int RequiredPinkHearts = 10;
+
+        // Small items the spouse may bring as a daily gift. Drawn at random by
+        // TryGrantDailyGiftFromSpouse() — bridge file decides when to fire.
+        private static readonly string[] SpouseDailyGiftPool = new[]
+        {
+            "Apple", "Bread", "ChickenEgg", "Milk",
+            "Tomato", "Cucumber", "ChiliPepper", "Fish"
+        };
+
+        // Discovery list (matches RelationshipPanel + NPCData.json). NPCRelationshipSystem
+        // exposes no enumeration API, so we probe these ids to rehydrate marriedNpcId.
+        private static readonly string[] KnownNpcIds = new[]
+        {
+            "niko", "puri", "marisa", "marin", "namisa",
+            "ayumi", "astra", "rawin", "set", "mawinie"
+        };
+
+        public static MarriageSystem Instance { get; private set; }
+
+        public const string WeddingRingItemId = "WeddingRing";
+
+        public event Action<string> OnProposalAccepted;
+        public event Action<string> OnDailyGiftFromSpouse;
+
+        private string marriedNpcId;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void EnsureRuntimeHost()
+        {
+            if (Instance != null)
+            {
+                return;
+            }
+
+            if (GameObject.Find(HostObjectName) != null)
+            {
+                return;
+            }
+
+            GameObject host = new GameObject(HostObjectName);
+            UnityEngine.Object.DontDestroyOnLoad(host);
+            host.AddComponent<MarriageSystem>();
+        }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                if (Application.isPlaying)
+                {
+                    Destroy(gameObject);
+                }
+                return;
+            }
+
+            Instance = this;
+            if (Application.isPlaying)
+            {
+                DontDestroyOnLoad(gameObject);
+            }
+
+            EnsureMarriedNpcResolved();
+        }
+
+        public bool CanProposeTo(string npcId)
+        {
+            if (string.IsNullOrWhiteSpace(npcId))
+            {
+                return false;
+            }
+
+            NPCRelationshipSystem rel = NPCRelationshipSystem.Instance;
+            if (rel == null)
+            {
+                return false;
+            }
+
+            if (!rel.TryGetNPCData(npcId, out NPCData data) || data == null || !data.dateable)
+            {
+                return false;
+            }
+
+            if (rel.GetPinkHearts(npcId) < RequiredPinkHearts)
+            {
+                return false;
+            }
+
+            if (rel.TryGetRelationshipState(npcId, out NPCRelationshipState state)
+                && state != null
+                && state.married)
+            {
+                return false;
+            }
+
+            // Player can only be married to one NPC at a time.
+            if (!string.IsNullOrWhiteSpace(GetMarriedNpcId()))
+            {
+                return false;
+            }
+
+            InventorySystem inv = InventorySystem.Instance;
+            if (inv == null || inv.GetCount(WeddingRingItemId) <= 0)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        public bool TryPropose(string npcId)
+        {
+            if (!CanProposeTo(npcId))
+            {
+                return false;
+            }
+
+            InventorySystem inv = InventorySystem.Instance;
+            if (inv == null || !inv.RemoveItem(WeddingRingItemId, 1))
+            {
+                return false;
+            }
+
+            NPCRelationshipSystem rel = NPCRelationshipSystem.Instance;
+            if (rel == null || !rel.MarkMarried(npcId))
+            {
+                // Roll back the consumed ring if the relationship system refused.
+                inv.AddItem(WeddingRingItemId, 1);
+                return false;
+            }
+
+            marriedNpcId = npcId.Trim();
+            OnProposalAccepted?.Invoke(marriedNpcId);
+            Debug.Log("[Marriage] Proposal accepted by '" + marriedNpcId + "'.");
+            return true;
+        }
+
+        public string GetMarriedNpcId()
+        {
+            if (!string.IsNullOrWhiteSpace(marriedNpcId))
+            {
+                return marriedNpcId;
+            }
+
+            EnsureMarriedNpcResolved();
+            return marriedNpcId;
+        }
+
+        public bool TryGrantDailyGiftFromSpouse()
+        {
+            string spouse = GetMarriedNpcId();
+            if (string.IsNullOrWhiteSpace(spouse))
+            {
+                return false;
+            }
+
+            InventorySystem inv = InventorySystem.Instance;
+            if (inv == null || SpouseDailyGiftPool.Length == 0)
+            {
+                return false;
+            }
+
+            string giftId = SpouseDailyGiftPool[Random.Range(0, SpouseDailyGiftPool.Length)];
+            inv.AddItem(giftId, 1);
+            OnDailyGiftFromSpouse?.Invoke(giftId);
+            Debug.Log("[Marriage] Spouse '" + spouse + "' gave a daily gift: " + giftId + " x1.");
+            return true;
+        }
+
+        // ===== Internal helpers =====
+
+        private void EnsureMarriedNpcResolved()
+        {
+            if (!string.IsNullOrWhiteSpace(marriedNpcId))
+            {
+                return;
+            }
+
+            NPCRelationshipSystem rel = NPCRelationshipSystem.Instance;
+            if (rel == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < KnownNpcIds.Length; i++)
+            {
+                string id = KnownNpcIds[i];
+                if (rel.TryGetRelationshipState(id, out NPCRelationshipState state)
+                    && state != null
+                    && state.married)
+                {
+                    marriedNpcId = id;
+                    return;
+                }
+            }
+        }
+
+        // ===== Editor / debugging helpers (ContextMenu in Inspector) =====
+
+        [ContextMenu("Setup Test Scenario (Puri max hearts + WeddingRing)")]
+        private void DebugSetupPuriScenario()
+        {
+            InventorySystem inv = InventorySystem.Instance;
+            if (inv != null)
+            {
+                inv.AddItem(WeddingRingItemId, 1);
+            }
+
+            NPCRelationshipSystem rel = NPCRelationshipSystem.Instance;
+            if (rel != null
+                && rel.TryGetRelationshipState("puri", out NPCRelationshipState state)
+                && state != null)
+            {
+                state.redHearts = 10;
+                state.pinkHearts = 10;
+                Debug.Log("[Marriage] DEBUG: Puri primed for proposal (10 red / 10 pink, WeddingRing x1 granted).");
+            }
+            else
+            {
+                Debug.LogWarning("[Marriage] DEBUG: could not resolve Puri state.");
+            }
+        }
+
+        [ContextMenu("Try Propose To Puri")]
+        private void DebugProposePuri()
+        {
+            bool ok = TryPropose("puri");
+            Debug.Log("[Marriage] DEBUG: TryPropose(\"puri\") -> " + ok + " (CanProposeTo=" + CanProposeTo("puri") + ").");
+        }
+
+        [ContextMenu("Grant Spouse Daily Gift")]
+        private void DebugGrantDailyGift()
+        {
+            bool ok = TryGrantDailyGiftFromSpouse();
+            Debug.Log("[Marriage] DEBUG: TryGrantDailyGiftFromSpouse -> " + ok + " (spouse=" + (GetMarriedNpcId() ?? "<none>") + ").");
+        }
+    }
+}

@@ -11,17 +11,32 @@ namespace FantasyMerchant.Player
         [SerializeField] private PlayerAnimator animator;
         [SerializeField] private float attackDamage = 10f;
         [SerializeField] private float attackRange = 1.2f;
-        [SerializeField] private KeyCode attackKey = KeyCode.Space;
+        [SerializeField] private float attackStaminaCost = 5f;
+        [SerializeField] private KeyCode attackKeyPrimary = KeyCode.Space;
+        [SerializeField] private KeyCode attackKeySecondary = KeyCode.Z;
+        [SerializeField] private int attackMouseButton = 0;
+        [SerializeField] private string playerTag = "Player";
 
         private Rigidbody2D rb;
+        private PlayerCombat playerCombat;
+        private PlayerStats localPlayerStats;
         private Vector2 moveInput;
         private Vector2 lastDir = Vector2.down;
 
         public Vector2 FacingDir => lastDir;
+        public bool CanMove { get; set; } = true;
 
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            playerCombat = GetComponent<PlayerCombat>();
+            localPlayerStats = GetComponent<PlayerStats>();
+            if (!string.IsNullOrWhiteSpace(playerTag))
+            {
+                gameObject.tag = playerTag;
+            }
+
+            EnsureVisiblePlayerSprite();
         }
 
         private void Update()
@@ -41,7 +56,11 @@ namespace FantasyMerchant.Player
             }
 
             animator?.SetMovement(moveInput, lastDir);
-            if (Input.GetKeyDown(attackKey))
+            bool hasCombatModule = playerCombat != null && playerCombat.enabled;
+            if (!hasCombatModule &&
+                (Input.GetKeyDown(attackKeyPrimary) ||
+                Input.GetKeyDown(attackKeySecondary) ||
+                Input.GetMouseButtonDown(attackMouseButton)))
             {
                 TryAttack();
             }
@@ -49,6 +68,11 @@ namespace FantasyMerchant.Player
 
         private void FixedUpdate()
         {
+            if (!CanMove)
+            {
+                rb.linearVelocity = Vector2.zero;
+                return;
+            }
             rb.MovePosition(rb.position + moveInput * moveSpeed * Time.fixedDeltaTime);
         }
 
@@ -69,7 +93,22 @@ namespace FantasyMerchant.Player
 
         private void TryAttack()
         {
+            if (localPlayerStats == null)
+            {
+                localPlayerStats = GetComponent<PlayerStats>();
+            }
+            if (localPlayerStats != null)
+            {
+                PlayerStats.SetRuntimeInstance(localPlayerStats);
+            }
+
+            if (localPlayerStats != null && !localPlayerStats.HasStamina(attackStaminaCost))
+            {
+                return;
+            }
+
             Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, attackRange);
+            bool hitMonster = false;
             for (int i = 0; i < hits.Length; i++)
             {
                 Collider2D hit = hits[i];
@@ -78,11 +117,31 @@ namespace FantasyMerchant.Player
                     continue;
                 }
 
+                // Player → Enemy only: never apply attack damage to self / player objects
+                if (hit.CompareTag(playerTag))
+                {
+                    continue;
+                }
+
                 IHittable hittable = hit.GetComponent<IHittable>();
                 if (hittable != null)
                 {
-                    hittable.TakeHit(attackDamage);
+                    float damage = localPlayerStats != null ? localPlayerStats.Attack : attackDamage;
+                    hittable.TakeHit(damage);
+                    hitMonster = true;
+
+                    float hpRemaining = 0f;
+                    if (hit.TryGetComponent(out SimpleEnemy simpleEnemy))
+                    {
+                        hpRemaining = simpleEnemy.RemainingHp;
+                    }
                 }
+            }
+
+            // Spend stamina only when attack actually lands on a target.
+            if (hitMonster && localPlayerStats != null)
+            {
+                localPlayerStats.SpendStamina(attackStaminaCost);
             }
         }
 
@@ -90,6 +149,39 @@ namespace FantasyMerchant.Player
         {
             Gizmos.color = Color.red;
             Gizmos.DrawWireSphere(transform.position, attackRange);
+        }
+
+        private void EnsureVisiblePlayerSprite()
+        {
+            SpriteRenderer renderer = GetComponent<SpriteRenderer>();
+            if (renderer == null)
+            {
+                renderer = gameObject.AddComponent<SpriteRenderer>();
+            }
+
+            if (renderer.sprite == null)
+            {
+                Texture2D texture = new Texture2D(1, 1, TextureFormat.RGBA32, false)
+                {
+                    name = "Player1x1Blue",
+                    filterMode = FilterMode.Point,
+                    wrapMode = TextureWrapMode.Clamp
+                };
+                texture.SetPixel(0, 0, new Color(0f, 0.75f, 1f, 1f));
+                texture.Apply();
+
+                renderer.sprite = Sprite.Create(
+                    texture,
+                    new Rect(0f, 0f, 1f, 1f),
+                    new Vector2(0.5f, 0.5f),
+                    1f);
+            }
+
+            renderer.color = new Color(0f, 0.75f, 1f, 1f);
+            if (renderer.sortingOrder < 10)
+            {
+                renderer.sortingOrder = 10;
+            }
         }
     }
 }

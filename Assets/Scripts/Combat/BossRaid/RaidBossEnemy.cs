@@ -1,6 +1,8 @@
 using System;
 using FantasyMerchant.Combat.Dungeon;
+using FantasyMerchant.Player;
 using FantasyMerchant.City;
+using FantasyMerchant.Economy;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -10,18 +12,36 @@ namespace FantasyMerchant.Combat.BossRaid
     {
         [SerializeField] private float maxHp = 200f;
         [SerializeField] private float moveSpeed = 1.75f;
-        [SerializeField] private float cityReachDistance = 0.25f;
+        [SerializeField] private float cityReachDistance = 1.75f;
         [SerializeField] private CityBuilding[] targetBuildings;
         [SerializeField] private HPBarUI hpBarUi;
         [SerializeField] private SpriteRenderer spriteRenderer;
         [SerializeField] private Color hitFlashColor = Color.white;
         [SerializeField, Min(0.01f)] private float hitFlashDurationSeconds = 0.1f;
+        [SerializeField] private int attackDamage = 25;
+        [SerializeField, Min(0.1f)] private float attackCooldown = 3f;
+        [SerializeField, Min(0.1f)] private float attackRange = 5f;
+        [SerializeField] private string playerTag = "Player";
+        [SerializeField] private string bossLabel = "BOSS";
+        [SerializeField] private Color bossLabelColor = Color.red;
+        [SerializeField] private Vector2 bossHpBarSize = new Vector2(120f, 30f);
+        [SerializeField, Min(8)] private int bossLabelFontSize = 20;
+        [SerializeField] private string bossId = "BOSS_T1";
+        [SerializeField] private string bossDropItemId = "BossHeart";
+        [SerializeField] private string bossGoldTableResourcePath = "Data/BossHeartDropTable";
+        [SerializeField, Range(0f, 1f)] private float bossHeartDropChance = 0.4f;
 
         public event Action OnDefeated;
-        public event Action<GameObject> OnCityReached;
+        /// <summary>Fired when a city building's durability is reduced to 0 (structure ruined).</summary>
+        public event Action<GameObject> OnCityStructureDestroyed;
+        [SerializeField, Min(0.25f)] private float cityAttackInterval = 2.25f;
+        private float citySiegeTimer;
+        private CityDefenseSystem cachedDefense;
+        [SerializeField, Min(1)] private int fallbackSiegeDamage = 10;
         private float currentHp;
         private Color originalColor = Color.white;
         private Coroutine flashRoutine;
+        private float attackTimer;
 
         private void Awake()
         {
@@ -51,30 +71,100 @@ namespace FantasyMerchant.Combat.BossRaid
             if (hpBarUi != null)
             {
                 hpBarUi.Bind(transform);
+                hpBarUi.SetBarSize(bossHpBarSize);
+                hpBarUi.SetLabel(bossLabel, bossLabelColor);
+                hpBarUi.SetLabelFontSize(bossLabelFontSize);
                 hpBarUi.Initialize(maxHp);
                 hpBarUi.SetHp(currentHp, maxHp);
             }
+
+            EnsureTargetsPopulated();
+
+            // Older prefabs used an extremely small reach distance; siege never triggered.
+            if (cityReachDistance < 1f)
+            {
+                cityReachDistance = 1.75f;
+            }
+        }
+
+        private void Start()
+        {
+            EnsureTargetsPopulated();
         }
 
         private void Update()
         {
+            EnsureTargetsPopulated();
             CityBuilding target = ResolveNearestTarget();
+            if (target != null)
+            {
+                float distCity = Vector2.Distance(transform.position, target.transform.position);
+                bool atCity = distCity <= cityReachDistance;
+
+                if (!atCity)
+                {
+                    Vector3 next = Vector3.MoveTowards(transform.position, target.transform.position, moveSpeed * Time.deltaTime);
+                    transform.position = next;
+                    TryAttackPlayer();
+                    citySiegeTimer = 0f;
+                }
+                else
+                {
+                    citySiegeTimer -= Time.deltaTime;
+                    if (citySiegeTimer <= 0f)
+                    {
+                        citySiegeTimer = Mathf.Max(0.1f, cityAttackInterval);
+                        TrySiegeCityBuilding(target);
+                    }
+                }
+            }
+            else
+            {
+                TryAttackPlayer();
+                citySiegeTimer = 0f;
+            }
+        }
+
+        private void TrySiegeCityBuilding(CityBuilding target)
+        {
             if (target == null)
             {
                 return;
             }
 
-            Vector3 next = Vector3.MoveTowards(transform.position, target.transform.position, moveSpeed * Time.deltaTime);
-            transform.position = next;
-            if (Vector3.Distance(transform.position, target.transform.position) <= cityReachDistance)
+            if (cachedDefense == null)
             {
-                ReachBuilding(target.gameObject);
+                cachedDefense = FindFirstObjectByType<CityDefenseSystem>();
             }
-        }
 
-        public void ReachBuilding(GameObject building)
-        {
-            OnCityReached?.Invoke(building);
+            bool ruined = false;
+            if (cachedDefense != null)
+            {
+                cachedDefense.DamageBuilding(target.gameObject, out ruined);
+            }
+            else
+            {
+                CityBuildingSystem citySystem = FindFirstObjectByType<CityBuildingSystem>();
+                if (citySystem == null)
+                {
+                    return;
+                }
+
+                string buildingId = target.BuildingId;
+                if (string.IsNullOrWhiteSpace(buildingId))
+                {
+                    buildingId = target.gameObject.name;
+                }
+
+                citySystem.ApplyRaidDamage(buildingId, Mathf.Max(1, fallbackSiegeDamage), out ruined);
+                int cur = citySystem.GetRaidDurability(buildingId, out int max);
+                Debug.Log($"[RaidBoss] Fallback siege damage {fallbackSiegeDamage} => {buildingId} durability {cur}/{max}");
+            }
+
+            if (ruined)
+            {
+                OnCityStructureDestroyed?.Invoke(target.gameObject);
+            }
         }
 
         public void TakeHit(float damage)
@@ -101,6 +191,7 @@ namespace FantasyMerchant.Combat.BossRaid
         public void Defeat()
         {
             hpBarUi?.HandleDefeated();
+            HandleBossDrops();
             OnDefeated?.Invoke();
             Destroy(gameObject);
         }
@@ -132,8 +223,106 @@ namespace FantasyMerchant.Combat.BossRaid
             flashRoutine = null;
         }
 
+        private void TryAttackPlayer()
+        {
+            attackTimer -= Time.deltaTime;
+            if (attackTimer > 0f)
+            {
+                return;
+            }
+
+            GameObject playerObj = GameObject.FindWithTag(playerTag);
+            if (playerObj == null)
+            {
+                Debug.Log("Player tag not found!");
+                return;
+            }
+
+            float dist = Vector2.Distance(transform.position, playerObj.transform.position);
+            if (dist > attackRange)
+            {
+                return;
+            }
+
+            attackTimer = Mathf.Max(0.1f, attackCooldown);
+            if (PlayerStats.Instance != null)
+            {
+                PlayerStats.Instance.TakeDamage(Mathf.Max(1, attackDamage));
+            }
+            if (PlayerStats.Instance != null)
+            {
+                Debug.Log("BOSS attacks! Player HP: " + PlayerStats.Instance.CurrentHp);
+            }
+        }
+
+        private void HandleBossDrops()
+        {
+            bool heartDropped = false;
+            if (bossHeartDropChance > 0f && UnityEngine.Random.value < bossHeartDropChance)
+            {
+                InventorySystem.Instance?.AddItem(bossDropItemId, 1);
+                heartDropped = true;
+            }
+
+            int goldReward = ResolveGoldFromCsv();
+            if (goldReward > 0)
+            {
+                LedgerSystem.Instance?.RecordIncome("BossDrop", goldReward);
+            }
+            BossRaidDailyLootTracker.RecordDrop(heartDropped, goldReward);
+            if (heartDropped)
+            {
+                UIManager.Instance?.ShowGlobalStatus("Congratulations! You received a Boss Heart.");
+            }
+
+            Debug.Log($"[RaidBoss] Loot: heart={heartDropped}, gold={goldReward}, heartRollChance={bossHeartDropChance}");
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(transform.position, attackRange);
+        }
+
+        private void EnsureTargetsPopulated()
+        {
+            bool hasAny = false;
+            if (targetBuildings != null)
+            {
+                for (int i = 0; i < targetBuildings.Length; i++)
+                {
+                    if (targetBuildings[i] != null)
+                    {
+                        hasAny = true;
+                        break;
+                    }
+                }
+            }
+
+            if (hasAny)
+            {
+                return;
+            }
+
+            CityBuilding[] found = FindObjectsByType<CityBuilding>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+            if (found == null || found.Length == 0)
+            {
+                return;
+            }
+
+            targetBuildings = found;
+        }
+
         private CityBuilding ResolveNearestTarget()
         {
+            EnsureTargetsPopulated();
+            if (targetBuildings == null || targetBuildings.Length == 0)
+            {
+                return null;
+            }
+
             CityBuilding best = null;
             float bestDistance = float.MaxValue;
             for (int i = 0; i < targetBuildings.Length; i++)
@@ -153,6 +342,43 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             return best;
+        }
+
+        private int ResolveGoldFromCsv()
+        {
+            TextAsset csv = Resources.Load<TextAsset>(bossGoldTableResourcePath);
+            if (csv == null)
+            {
+                return 0;
+            }
+
+            string[] lines = csv.text.Split('\n');
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    continue;
+                }
+
+                string[] cols = line.Split(',');
+                if (cols.Length < 4)
+                {
+                    continue;
+                }
+
+                if (!string.Equals(cols[0].Trim(), bossId, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (int.TryParse(cols[3].Trim(), out int gold))
+                {
+                    return Mathf.Max(0, gold);
+                }
+            }
+
+            return 0;
         }
     }
 }

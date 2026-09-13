@@ -1,0 +1,9 @@
+floor,prefab_name,monster_count,clear_reward_gold,skip_floor_scaling,monster_type_id
+1,BasicEnemy_Floor1,6,100,1,MS001
+1,BasicEnemy_Goblin_MS002,6,100,1,MS002
+2,BasicEnemy_Goblin_MS002,4,150,1,MS002
+2,BasicEnemy_Wolf_MS003,4,150,1,MS003
+2,BasicEnemy_Floor2,4,150,1,MS004
+3,BasicEnemy_Orc_MS005,4,200,1,MS005
+3,BasicEnemy_Floor3,4,200,1,MS006
+3,BasicEnemy_Phantom_MS007,4,200,1,MS007

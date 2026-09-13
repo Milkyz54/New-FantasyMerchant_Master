@@ -1,4 +1,4 @@
-PlanId,Principal,InterestRate,TermDays,MissPenaltyRate
-STARTER_LOAN,200,0.10,7,0.10
-GROWTH_LOAN,500,0.15,10,0.12
-EXPANSION_LOAN,1000,0.20,14,0.15
+plan_id,principal,interest_rate,term_days,miss_penalty_rate
+STARTER_LOAN,10000,0.10,7,0.10
+GROWTH_LOAN,50000,0.15,10,0.12
+BIG_LOAN,200000,0.20,14,0.15

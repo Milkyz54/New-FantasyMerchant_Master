@@ -6,6 +6,7 @@ namespace FantasyMerchant.Environment
     {
         Sunny,
         Rainy,
+        HeavyRain,
         Cloudy,
         Storm
     }
@@ -29,6 +30,7 @@ namespace FantasyMerchant.Environment
                 < 45 => WeatherType.Sunny,
                 < 70 => WeatherType.Cloudy,
                 < 90 => WeatherType.Rainy,
+                < 97 => WeatherType.HeavyRain,
                 _ => WeatherType.Storm
             };
         }
@@ -40,6 +42,7 @@ namespace FantasyMerchant.Environment
                 WeatherType.Sunny => 1.0f,
                 WeatherType.Cloudy => 0.95f,
                 WeatherType.Rainy => 1.2f,
+                WeatherType.HeavyRain => 1.1f,
                 WeatherType.Storm => 0.75f,
                 _ => 1f
             };
@@ -52,9 +55,18 @@ namespace FantasyMerchant.Environment
                 WeatherType.Sunny => 1.0f,
                 WeatherType.Cloudy => 1.0f,
                 WeatherType.Rainy => 1.05f,
+                WeatherType.HeavyRain => 1.02f,
                 WeatherType.Storm => 1.15f,
                 _ => 1f
             };
+        }
+
+        // TEST-ONLY: weather override helper for Kappa flow validation.
+        [ContextMenu("Force Heavy Rain")]
+        public void ForceHeavyRain()
+        {
+            CurrentWeather = WeatherType.HeavyRain;
+            Debug.Log("Weather forced to HeavyRain");
         }
     }
 }

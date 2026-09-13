@@ -1,3 +1,5 @@
+using FantasyMerchant.Combat.BossRaid;
+using FantasyMerchant.Combat.Dungeon;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,22 +12,53 @@ namespace FantasyMerchant.UI
         [SerializeField] private Canvas worldCanvas;
         [SerializeField] private Image fillImage;
         [SerializeField] private Image backgroundImage;
-        [SerializeField] private Vector2 barSize = new Vector2(1.2f, 0.2f);
+        [SerializeField] private Vector2 barSize = new Vector2(120f, 20f);
         [SerializeField] private Color fillColor = new Color(0.9f, 0.15f, 0.15f, 1f);
         [SerializeField] private Color backgroundColor = new Color(0.1f, 0.1f, 0.1f, 0.7f);
         [SerializeField, Min(0.01f)] private float smoothSpeed = 8f;
         [SerializeField] private bool hideWhenDepleted = true;
+        [SerializeField] private int sortingOrder = 200;
+        [SerializeField, Min(0.001f)] private float worldScale = 0.01f;
+        [SerializeField] private Text nameLabel;
+        [SerializeField] private Color nameLabelColor = Color.white;
+        [SerializeField] private int nameLabelFontSize = 14;
+        [SerializeField] private string defaultLabel = string.Empty;
 
         private float targetNormalized = 1f;
         private float displayedNormalized = 1f;
+        private static Sprite whiteSprite;
 
         private void Awake()
         {
+            // Hard guard: only allow HP bars that are parented under combat enemies.
+            // Rogue/root HPBarUI instances cause the red strip at top-left.
+            if (!IsUnderCombatOwner(transform))
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             EnsureVisuals();
+            EnsureFollowTarget();
+            SnapToTarget();
+        }
+
+        private void Start()
+        {
+            if (targetNormalized > 0f)
+            {
+                SetVisible(true);
+            }
+
+            if (!string.IsNullOrWhiteSpace(defaultLabel))
+            {
+                SetLabel(defaultLabel, nameLabelColor);
+            }
         }
 
         private void LateUpdate()
         {
+            EnsureFollowTarget();
             if (followTarget != null && worldCanvas != null)
             {
                 worldCanvas.transform.position = followTarget.position + worldOffset;
@@ -38,13 +71,20 @@ namespace FantasyMerchant.UI
             }
         }
 
+        // Fallback positioning to guarantee the HP bar stays above the target,
+        // even if the world canvas is created/assigned differently.
+        private void Update()
+        {
+            if (followTarget != null)
+            {
+                transform.position = followTarget.position + worldOffset;
+            }
+        }
+
         public void Bind(Transform targetTransform)
         {
             followTarget = targetTransform;
-            if (worldCanvas != null && followTarget != null)
-            {
-                worldCanvas.transform.position = followTarget.position + worldOffset;
-            }
+            SnapToTarget();
         }
 
         public void Initialize(float maxHp)
@@ -95,15 +135,18 @@ namespace FantasyMerchant.UI
                 GameObject canvasObject = new GameObject("HPBarCanvas");
                 canvasObject.transform.SetParent(transform, false);
                 worldCanvas = canvasObject.AddComponent<Canvas>();
-                worldCanvas.renderMode = RenderMode.WorldSpace;
-                worldCanvas.sortingOrder = 20;
                 canvasObject.AddComponent<CanvasScaler>();
                 canvasObject.AddComponent<GraphicRaycaster>();
             }
 
+            worldCanvas.renderMode = RenderMode.WorldSpace;
+            worldCanvas.overrideSorting = true;
+            worldCanvas.sortingOrder = sortingOrder;
+
             RectTransform canvasRect = worldCanvas.GetComponent<RectTransform>();
-            canvasRect.sizeDelta = barSize;
-            worldCanvas.transform.localScale = Vector3.one * 0.01f;
+            Vector2 safeBarSize = new Vector2(Mathf.Max(30f, barSize.x), Mathf.Max(6f, barSize.y));
+            canvasRect.sizeDelta = safeBarSize;
+            worldCanvas.transform.localScale = Vector3.one * worldScale;
 
             if (backgroundImage == null)
             {
@@ -117,7 +160,9 @@ namespace FantasyMerchant.UI
                 bgRect.offsetMax = Vector2.zero;
             }
 
+            backgroundImage.sprite = GetWhiteSprite();
             backgroundImage.color = backgroundColor;
+            backgroundImage.type = Image.Type.Simple;
 
             if (fillImage == null)
             {
@@ -131,11 +176,148 @@ namespace FantasyMerchant.UI
                 fillRect.offsetMax = Vector2.zero;
             }
 
+            fillImage.sprite = GetWhiteSprite();
             fillImage.color = fillColor;
             fillImage.type = Image.Type.Filled;
             fillImage.fillMethod = Image.FillMethod.Horizontal;
             fillImage.fillOrigin = (int)Image.OriginHorizontal.Left;
             fillImage.fillAmount = 1f;
+
+            EnsureNameLabel();
+        }
+
+        private bool IsUnderCombatOwner(Transform t)
+        {
+            Transform cursor = t;
+            while (cursor != null)
+            {
+                if (cursor.GetComponent<SimpleEnemy>() != null || cursor.GetComponent<RaidBossEnemy>() != null)
+                {
+                    return true;
+                }
+
+                cursor = cursor.parent;
+            }
+
+            return false;
+        }
+
+        private void EnsureFollowTarget()
+        {
+            if (followTarget != null)
+            {
+                return;
+            }
+
+            // Fallback: if this HPBarUI is a child of enemy, follow parent automatically.
+            if (transform.parent != null)
+            {
+                followTarget = transform.parent;
+            }
+        }
+
+        private void SnapToTarget()
+        {
+            if (worldCanvas != null && followTarget != null)
+            {
+                worldCanvas.transform.position = followTarget.position + worldOffset;
+            }
+        }
+
+        private static Sprite GetWhiteSprite()
+        {
+            if (whiteSprite != null)
+            {
+                return whiteSprite;
+            }
+
+            Texture2D texture = Texture2D.whiteTexture;
+            Rect rect = new Rect(0f, 0f, texture.width, texture.height);
+            whiteSprite = Sprite.Create(texture, rect, new Vector2(0.5f, 0.5f), 100f);
+            return whiteSprite;
+        }
+
+        public void SetLabel(string label, Color color)
+        {
+            EnsureNameLabel();
+            if (nameLabel == null)
+            {
+                return;
+            }
+
+            nameLabel.text = label ?? string.Empty;
+            nameLabel.color = color;
+        }
+
+        public void SetLabelFontSize(int size)
+        {
+            nameLabelFontSize = Mathf.Max(8, size);
+            EnsureNameLabel();
+            if (nameLabel != null)
+            {
+                nameLabel.fontSize = nameLabelFontSize;
+            }
+        }
+
+        public void SetBarSize(Vector2 size)
+        {
+            barSize = size;
+            if (worldCanvas == null)
+            {
+                return;
+            }
+
+            RectTransform canvasRect = worldCanvas.GetComponent<RectTransform>();
+            if (canvasRect != null)
+            {
+                canvasRect.sizeDelta = new Vector2(Mathf.Max(30f, size.x), Mathf.Max(6f, size.y));
+            }
+        }
+
+        private void EnsureNameLabel()
+        {
+            if (worldCanvas == null)
+            {
+                return;
+            }
+
+            if (nameLabel == null)
+            {
+                Transform existing = worldCanvas.transform.Find("NameLabel");
+                if (existing != null)
+                {
+                    nameLabel = existing.GetComponent<Text>();
+                }
+            }
+
+            if (nameLabel == null)
+            {
+                GameObject labelObject = new GameObject("NameLabel");
+                labelObject.transform.SetParent(worldCanvas.transform, false);
+                nameLabel = labelObject.AddComponent<Text>();
+            }
+
+            RectTransform labelRect = nameLabel.rectTransform;
+            labelRect.anchorMin = new Vector2(0.5f, 1f);
+            labelRect.anchorMax = new Vector2(0.5f, 1f);
+            labelRect.pivot = new Vector2(0.5f, 0f);
+            labelRect.anchoredPosition = new Vector2(0f, 4f);
+            labelRect.sizeDelta = new Vector2(Mathf.Max(80f, barSize.x + 40f), 28f);
+
+            Font arial = Font.CreateDynamicFontFromOSFont("Arial", nameLabelFontSize);
+            if (arial == null)
+            {
+                arial = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            }
+
+            nameLabel.font = arial;
+            nameLabel.fontSize = nameLabelFontSize;
+            nameLabel.alignment = TextAnchor.MiddleCenter;
+            nameLabel.raycastTarget = false;
+            if (string.IsNullOrWhiteSpace(nameLabel.text))
+            {
+                nameLabel.text = defaultLabel;
+            }
         }
     }
 }

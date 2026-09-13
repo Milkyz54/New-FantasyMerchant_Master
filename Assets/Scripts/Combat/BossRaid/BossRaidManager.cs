@@ -6,6 +6,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Reflection;
 using UnityEngine;
 
 namespace FantasyMerchant.Combat.BossRaid
@@ -38,9 +39,11 @@ namespace FantasyMerchant.Combat.BossRaid
         [SerializeField] private RaidAlertUI alertUI;
         [SerializeField] private Transform citySpawnPoint;
         [SerializeField] private List<RaidWaveConfig> raidWaves = new List<RaidWaveConfig>();
-        [SerializeField] private bool softIntroRaidMode = true;
+        [SerializeField] private bool softIntroRaidMode;
         [SerializeField] private bool allowRaidActivationDuringSoftIntro;
-        [SerializeField] private bool phase3Only = true;
+        [SerializeField] private bool phase3Only;
+        [SerializeField] private string raidBossPrefabResourcesSubfolder = "Prefabs";
+        private bool forceRaidBypassSoftIntro;
 
         private ILedgerSystem ledger;
         private CityBuildingSystem city;
@@ -62,7 +65,62 @@ namespace FantasyMerchant.Combat.BossRaid
                 timeSystem = sharedTimeSystem;
             }
 
+            WireRaidSceneReferencesIfMissing();
             LoadWavesFromCsv();
+        }
+
+        private void WireRaidSceneReferencesIfMissing()
+        {
+            if (defenseSystem == null)
+            {
+                CityDefenseSystem[] defenses = FindObjectsByType<CityDefenseSystem>(
+                    FindObjectsInactive.Include,
+                    FindObjectsSortMode.None);
+                for (int i = 0; i < defenses.Length; i++)
+                {
+                    CityDefenseSystem candidate = defenses[i];
+                    if (candidate != null && candidate.gameObject.name == "CityDefenseSystem")
+                    {
+                        defenseSystem = candidate;
+                        break;
+                    }
+                }
+
+                if (defenseSystem == null && defenses.Length > 0)
+                {
+                    defenseSystem = defenses[0];
+                }
+            }
+
+            if (citySpawnPoint == null)
+            {
+                GameObject spawnGo = GameObject.Find("RaidSpawnPoint");
+                if (spawnGo != null)
+                {
+                    citySpawnPoint = spawnGo.transform;
+                }
+            }
+
+            if (alertUI == null)
+            {
+                RaidAlertUI[] alerts = FindObjectsByType<RaidAlertUI>(
+                    FindObjectsInactive.Include,
+                    FindObjectsSortMode.None);
+                for (int i = 0; i < alerts.Length; i++)
+                {
+                    RaidAlertUI candidate = alerts[i];
+                    if (candidate != null && candidate.gameObject.name == "RaidAlertUI")
+                    {
+                        alertUI = candidate;
+                        break;
+                    }
+                }
+
+                if (alertUI == null && alerts.Length > 0)
+                {
+                    alertUI = alerts[0];
+                }
+            }
         }
 
         private void Start()
@@ -90,6 +148,7 @@ namespace FantasyMerchant.Combat.BossRaid
             }
         }
 
+        // TEST-ONLY: immediate raid clear shortcut for manual validation.
         public void ForceClearActiveRaid()
         {
             if (State != RaidState.Active || activeWave == null)
@@ -98,6 +157,27 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             OnRaidCleared();
+        }
+
+        [ContextMenu("Force Start Raid")]
+        public void ForceStartRaid()
+        {
+            WireRaidSceneReferencesIfMissing();
+            if (raidWaves == null || raidWaves.Count == 0)
+            {
+                Debug.LogError("No raid waves configured!");
+                return;
+            }
+
+            if (State == RaidState.Warning || State == RaidState.Active)
+            {
+                Debug.LogWarning("[BossRaidManager] ForceStartRaid ignored: raid already in progress.");
+                return;
+            }
+
+            forceRaidBypassSoftIntro = true;
+            StartRaidCoroutine(raidWaves[0]);
+            Debug.Log("Force started raid for testing");
         }
 
         public bool IsReady()
@@ -133,17 +213,26 @@ namespace FantasyMerchant.Combat.BossRaid
         {
             activeWave = wave;
             State = RaidState.Warning;
+            if (alertUI != null)
+            {
+                alertUI.SetRaidPresentationActive(true);
+                alertUI.gameObject.SetActive(true);
+            }
+
             alertUI?.ShowWarning(wave.warningSeconds);
             UIManager.Instance?.ShowGlobalStatus($"Raid warning: {wave.bossId} incoming soon.");
             yield return new WaitForSeconds(Mathf.Max(0f, wave.warningSeconds));
 
-            if (softIntroRaidMode && !allowRaidActivationDuringSoftIntro)
+            bool bypassSoftIntro = forceRaidBypassSoftIntro;
+            forceRaidBypassSoftIntro = false;
+            if (softIntroRaidMode && !allowRaidActivationDuringSoftIntro && !bypassSoftIntro)
             {
                 alertUI?.ShowSoftIntroResolved();
                 UIManager.Instance?.ShowGlobalStatus("Raid scouts spotted. No attack yet - prepare defenses.");
                 State = RaidState.Idle;
                 activeWave = null;
                 raidRoutine = null;
+                alertUI?.SetRaidPresentationActive(false);
                 yield break;
             }
 
@@ -151,6 +240,7 @@ namespace FantasyMerchant.Combat.BossRaid
             {
                 State = RaidState.Idle;
                 raidRoutine = null;
+                alertUI?.SetRaidPresentationActive(false);
                 yield break;
             }
 
@@ -159,15 +249,36 @@ namespace FantasyMerchant.Combat.BossRaid
                 State = RaidState.Failed;
                 UIManager.Instance?.ShowGlobalStatus("Raid start failed: spawn point or boss prefab missing.");
                 raidRoutine = null;
+                alertUI?.SetRaidPresentationActive(false);
                 yield break;
             }
 
             State = RaidState.Active;
             activeBoss = Instantiate(activeWave.bossPrefab, citySpawnPoint.position, Quaternion.identity);
+            TryAssignRaidBossTargetsFromScene(activeBoss);
             alertUI?.ShowRaidStartFlash();
             activeBoss.OnDefeated += OnBossDefeated;
-            activeBoss.OnCityReached += OnBossReachedCity;
+            activeBoss.OnCityStructureDestroyed += OnCityStructureRuined;
             raidRoutine = null;
+        }
+
+        private static void TryAssignRaidBossTargetsFromScene(RaidBossEnemy boss)
+        {
+            if (boss == null)
+            {
+                return;
+            }
+
+            CityBuilding[] found = FindObjectsByType<CityBuilding>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (found == null || found.Length == 0)
+            {
+                return;
+            }
+
+            FieldInfo field = typeof(RaidBossEnemy).GetField(
+                "targetBuildings",
+                BindingFlags.NonPublic | BindingFlags.Instance);
+            field?.SetValue(boss, found);
         }
 
         public void TickWarning(float deltaTime)
@@ -180,13 +291,13 @@ namespace FantasyMerchant.Combat.BossRaid
             OnRaidCleared();
         }
 
-        private void OnBossReachedCity(GameObject building)
+        private void OnCityStructureRuined(GameObject building)
         {
-            defenseSystem?.DamageBuilding(building);
             State = RaidState.Failed;
-            UIManager.Instance?.ShowGlobalStatus($"Raid hit city at {building?.name ?? "UnknownBuilding"}");
-            CleanupActiveBoss();
+            UIManager.Instance?.ShowGlobalStatus($"City ruined: {building?.name ?? "building"} — raid failed.");
+            CleanupActiveBoss(destroyBossIfStillPresent: true);
             State = RaidState.Idle;
+            alertUI?.SetRaidPresentationActive(false);
         }
 
         private void OnRaidCleared()
@@ -198,11 +309,12 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             alertUI?.ShowVictory();
-            CleanupActiveBoss();
+            CleanupActiveBoss(destroyBossIfStillPresent: false);
             State = RaidState.Idle;
+            alertUI?.SetRaidPresentationActive(false);
         }
 
-        private void CleanupActiveBoss()
+        private void CleanupActiveBoss(bool destroyBossIfStillPresent = false)
         {
             if (activeBoss == null)
             {
@@ -210,9 +322,14 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             activeBoss.OnDefeated -= OnBossDefeated;
-            activeBoss.OnCityReached -= OnBossReachedCity;
+            activeBoss.OnCityStructureDestroyed -= OnCityStructureRuined;
+            RaidBossEnemy boss = activeBoss;
             activeBoss = null;
             activeWave = null;
+            if (destroyBossIfStillPresent && boss != null)
+            {
+                Destroy(boss.gameObject);
+            }
         }
 
         private void ActivateRaidSchedule()
@@ -251,6 +368,15 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             string[] lines = csv.text.Split('\n');
+            if (lines.Length == 0)
+            {
+                return;
+            }
+
+            string header = lines[0].Trim();
+            bool newWaveFormat = header.IndexOf("wave_id", StringComparison.OrdinalIgnoreCase) >= 0
+                && header.IndexOf("boss_prefab", StringComparison.OrdinalIgnoreCase) >= 0;
+
             for (int i = 1; i < lines.Length; i++)
             {
                 string line = lines[i].Trim();
@@ -260,39 +386,91 @@ namespace FantasyMerchant.Combat.BossRaid
                 }
 
                 string[] cols = line.Split(',');
-                if (cols.Length < 3)
+                if (newWaveFormat)
                 {
-                    continue;
-                }
-
-                string bossId = cols[0].Trim();
-                if (!int.TryParse(cols[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int raidHour))
-                {
-                    continue;
-                }
-
-                if (!float.TryParse(cols[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float warningSeconds))
-                {
-                    warningSeconds = 60f;
-                }
-
-                int goldReward = 100;
-                if (cols.Length >= 4)
-                {
-                    if (int.TryParse(cols[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedReward))
+                    if (cols.Length < 4)
                     {
-                        goldReward = parsedReward;
+                        continue;
                     }
-                }
 
-                raidWaves.Add(new RaidWaveConfig
+                    string waveId = cols[0].Trim();
+                    if (!int.TryParse(cols[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int raidHour))
+                    {
+                        continue;
+                    }
+
+                    if (!float.TryParse(cols[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float warningSeconds))
+                    {
+                        warningSeconds = 60f;
+                    }
+
+                    string prefabName = cols[3].Trim();
+                    int goldReward = 100;
+                    if (cols.Length >= 5 && int.TryParse(cols[4].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedGold))
+                    {
+                        goldReward = parsedGold;
+                    }
+
+                    RaidBossEnemy bossPrefab = ResolveRaidBossPrefab(prefabName);
+                    raidWaves.Add(new RaidWaveConfig
+                    {
+                        bossId = waveId,
+                        raidHour = raidHour,
+                        warningSeconds = warningSeconds,
+                        goldReward = goldReward,
+                        bossPrefab = bossPrefab
+                    });
+                }
+                else
                 {
-                    bossId = bossId,
-                    raidHour = raidHour,
-                    warningSeconds = warningSeconds,
-                    goldReward = goldReward
-                });
+                    if (cols.Length < 3)
+                    {
+                        continue;
+                    }
+
+                    string bossId = cols[0].Trim();
+                    if (!int.TryParse(cols[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int raidHour))
+                    {
+                        continue;
+                    }
+
+                    if (!float.TryParse(cols[2].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float warningSeconds))
+                    {
+                        warningSeconds = 60f;
+                    }
+
+                    int goldReward = 100;
+                    if (cols.Length >= 4)
+                    {
+                        if (int.TryParse(cols[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedReward))
+                        {
+                            goldReward = parsedReward;
+                        }
+                    }
+
+                    raidWaves.Add(new RaidWaveConfig
+                    {
+                        bossId = bossId,
+                        raidHour = raidHour,
+                        warningSeconds = warningSeconds,
+                        goldReward = goldReward
+                    });
+                }
             }
+        }
+
+        private RaidBossEnemy ResolveRaidBossPrefab(string prefabName)
+        {
+            if (string.IsNullOrWhiteSpace(prefabName))
+            {
+                return null;
+            }
+
+            string folder = string.IsNullOrWhiteSpace(raidBossPrefabResourcesSubfolder)
+                ? "Prefabs"
+                : raidBossPrefabResourcesSubfolder.Trim().Trim('/');
+            GameObject asset = Resources.Load<GameObject>($"{folder}/{prefabName}");
+            return asset != null ? asset.GetComponent<RaidBossEnemy>() : null;
         }
     }
 }

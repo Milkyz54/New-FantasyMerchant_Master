@@ -57,6 +57,7 @@ namespace FantasyMerchant.Economy
             ledger = ledgerSystem;
             city = cityBuildingSystem;
             dailyCycle = dailyCycleSystem;
+            ResolveDelinquencySystemIfNeeded();
             LoadLoanPlans();
 
             if (dailyCycle != null)
@@ -76,14 +77,36 @@ namespace FantasyMerchant.Economy
 
         public bool TryTakeLoan(string planId)
         {
-            if (!loansEnabled || ledger == null || activeLoan != null || string.IsNullOrWhiteSpace(planId))
+            if (!loansEnabled)
             {
+                Debug.LogWarning("[LoanShark] Loan denied: loans disabled (phase gate).");
+                return false;
+            }
+            if (ledger == null)
+            {
+                Debug.LogWarning("[LoanShark] Loan denied: ledger not ready.");
+                return false;
+            }
+            if (activeLoan != null)
+            {
+                Debug.LogWarning("[LoanShark] Loan denied: already has active loan.");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(planId))
+            {
+                Debug.LogWarning("[LoanShark] Loan denied: planId is empty.");
                 return false;
             }
 
             LoanPlan plan = FindPlan(planId);
             if (plan == null)
             {
+                return false;
+            }
+
+            if (plan.principal > 200000)
+            {
+                Debug.LogWarning($"[LoanShark] Plan {planId} exceeds max loan cap of 200,000. Blocked.");
                 return false;
             }
 
@@ -102,6 +125,9 @@ namespace FantasyMerchant.Economy
             };
 
             ledger.RecordIncome("LoanDisbursement", principal);
+            ResolveDelinquencySystemIfNeeded();
+            delinquencySystem?.RegisterLoan(plan.planId, principal);
+            Debug.Log($"[LoanShark] Loan approved. planId={planId} principal={principal} delinquency.HasActiveLoan={delinquencySystem?.HasActiveLoan} overdueDays={delinquencySystem?.OverdueDays}");
             return true;
         }
 
@@ -127,6 +153,7 @@ namespace FantasyMerchant.Economy
             if (activeLoan.outstandingDebt == 0)
             {
                 activeLoan = null;
+                delinquencySystem?.RecordPayment();
             }
 
             delinquentDays = Mathf.Max(0, delinquentDays - 1);
@@ -137,6 +164,17 @@ namespace FantasyMerchant.Economy
         public void SetLoansEnabled(bool enabled)
         {
             loansEnabled = enabled;
+        }
+
+        // TEST-ONLY: resets active loan/debt state for rapid phase and warning panel validation.
+        public void ClearLoanForTesting()
+        {
+            activeLoan = null;
+            delinquentDays = 0;
+            unpaidMaintenanceDebt = 0;
+            lastLoanInstallmentPaid = false;
+            city?.SetDelinquentDays(delinquentDays);
+            delinquencySystem?.RecordPayment();
         }
 
         public void TickDailyFinance()
@@ -176,6 +214,7 @@ namespace FantasyMerchant.Economy
                     if (activeLoan.outstandingDebt == 0 || activeLoan.remainingDays == 0)
                     {
                         activeLoan = null;
+                        delinquencySystem?.RecordPayment();
                     }
                 }
                 else
@@ -203,13 +242,22 @@ namespace FantasyMerchant.Economy
 
             if (!string.IsNullOrWhiteSpace(sabotagedBuildingId))
             {
-                UIManager.Instance?.ShowPrompt($"Ape Loan Broker sabotaged {sabotagedBuildingId} due to overdue debt!");
+                UIManager.Instance?.ShowPrompt(
+                    $"Ape Loan Broker sabotaged {BuildingDataCatalog.GetBuildingDisplayName(sabotagedBuildingId)} due to overdue debt!");
             }
         }
 
         private void HandleDayAdvanced(int _)
         {
             TickDailyFinance();
+        }
+
+        private void ResolveDelinquencySystemIfNeeded()
+        {
+            if (delinquencySystem == null)
+            {
+                delinquencySystem = UnityEngine.Object.FindFirstObjectByType<DelinquencySystem>();
+            }
         }
 
         private void LoadLoanPlans()

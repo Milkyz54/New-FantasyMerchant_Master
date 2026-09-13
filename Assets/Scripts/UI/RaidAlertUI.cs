@@ -12,11 +12,38 @@ namespace FantasyMerchant.UI
         [SerializeField] private TextMeshProUGUI victoryText;
         [SerializeField] private Image flashOverlay;
         [SerializeField, Min(0f)] private float flashDuration = 0.2f;
+        [SerializeField] private bool showRegardlessOfPhase;
+
+        /// <summary>
+        /// When true, phase-based hiding (Phase 3 gate) is skipped — e.g. during an active raid warning or battle.
+        /// </summary>
+        private bool raidPresentationActive;
 
         private Coroutine warningRoutine;
+        private static Sprite cachedWhiteSprite;
+
+        public bool ShouldRemainVisibleRegardlessOfPhase()
+        {
+            return showRegardlessOfPhase || raidPresentationActive;
+        }
+
+        public void SetRaidPresentationActive(bool active)
+        {
+            raidPresentationActive = active;
+            if (!active)
+            {
+                HandlePhaseChanged(GamePhaseManager.Current);
+            }
+        }
+
+        private void Awake()
+        {
+            EnsureDefaultPresentation();
+        }
 
         private void OnEnable()
         {
+            EnsureDefaultPresentation();
             GamePhaseManager.OnPhaseChanged += HandlePhaseChanged;
             HandlePhaseChanged(GamePhaseManager.Current);
         }
@@ -28,6 +55,13 @@ namespace FantasyMerchant.UI
 
         public void ShowWarning(float seconds)
         {
+            EnsureDefaultPresentation();
+            transform.SetAsLastSibling();
+            if (countdownText != null)
+            {
+                countdownText.gameObject.SetActive(true);
+            }
+
             if (warningRoutine != null)
             {
                 StopCoroutine(warningRoutine);
@@ -44,6 +78,7 @@ namespace FantasyMerchant.UI
 
         public void ShowVictory()
         {
+            EnsureDefaultPresentation();
             if (victoryText != null)
             {
                 victoryText.text = "Victory!";
@@ -55,10 +90,150 @@ namespace FantasyMerchant.UI
 
         public void ShowRaidStartFlash()
         {
+            EnsureDefaultPresentation();
             if (flashOverlay != null)
             {
                 StartCoroutine(FlashOnce());
             }
+        }
+
+        private void EnsureDefaultPresentation()
+        {
+            if (flashOverlay != null && countdownText != null && victoryText != null)
+            {
+                return;
+            }
+
+            RectTransform root = transform as RectTransform;
+            if (root != null)
+            {
+                root.anchorMin = Vector2.zero;
+                root.anchorMax = Vector2.one;
+                root.offsetMin = Vector2.zero;
+                root.offsetMax = Vector2.zero;
+            }
+
+            if (flashOverlay == null)
+            {
+                Transform existing = transform.Find("RaidFlashOverlay");
+                if (existing != null)
+                {
+                    flashOverlay = existing.GetComponent<Image>();
+                }
+            }
+
+            if (flashOverlay == null)
+            {
+                GameObject flashGo = new GameObject("RaidFlashOverlay", typeof(RectTransform), typeof(Image));
+                flashGo.transform.SetParent(transform, false);
+                flashGo.transform.SetAsFirstSibling();
+                StretchToParent(flashGo.GetComponent<RectTransform>());
+                Image img = flashGo.GetComponent<Image>();
+                img.sprite = GetWhiteSprite();
+                img.color = new Color(1f, 1f, 1f, 0f);
+                img.raycastTarget = false;
+                flashOverlay = img;
+            }
+
+            if (countdownText == null)
+            {
+                Transform existing = transform.Find("RaidCountdownText");
+                if (existing != null)
+                {
+                    countdownText = existing.GetComponent<TextMeshProUGUI>();
+                }
+            }
+
+            if (countdownText == null)
+            {
+                GameObject textGo = new GameObject("RaidCountdownText", typeof(RectTransform));
+                textGo.transform.SetParent(transform, false);
+                StretchToParent(textGo.GetComponent<RectTransform>());
+                TextMeshProUGUI tmp = textGo.AddComponent<TextMeshProUGUI>();
+                TryAssignDefaultFont(tmp);
+                tmp.fontSize = 48f;
+                tmp.color = new Color(1f, 0.92f, 0.2f, 1f);
+                tmp.alignment = TextAlignmentOptions.Center;
+                tmp.raycastTarget = false;
+                tmp.text = string.Empty;
+                countdownText = tmp;
+            }
+
+            if (victoryText == null)
+            {
+                Transform existing = transform.Find("RaidVictoryText");
+                if (existing != null)
+                {
+                    victoryText = existing.GetComponent<TextMeshProUGUI>();
+                }
+            }
+
+            if (victoryText == null)
+            {
+                GameObject vGo = new GameObject("RaidVictoryText", typeof(RectTransform));
+                vGo.transform.SetParent(transform, false);
+                RectTransform vrt = vGo.GetComponent<RectTransform>();
+                vrt.anchorMin = new Vector2(0.5f, 0.65f);
+                vrt.anchorMax = new Vector2(0.5f, 0.65f);
+                vrt.pivot = new Vector2(0.5f, 0.5f);
+                vrt.sizeDelta = new Vector2(800f, 120f);
+                vrt.anchoredPosition = Vector2.zero;
+                TextMeshProUGUI vtmp = vGo.AddComponent<TextMeshProUGUI>();
+                TryAssignDefaultFont(vtmp);
+                vtmp.fontSize = 56f;
+                vtmp.color = Color.white;
+                vtmp.alignment = TextAlignmentOptions.Center;
+                vtmp.raycastTarget = false;
+                vtmp.text = string.Empty;
+                vGo.SetActive(false);
+                victoryText = vtmp;
+            }
+        }
+
+        private static void StretchToParent(RectTransform rt)
+        {
+            if (rt == null)
+            {
+                return;
+            }
+
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            rt.localScale = Vector3.one;
+        }
+
+        private static void TryAssignDefaultFont(TextMeshProUGUI tmp)
+        {
+            if (tmp == null)
+            {
+                return;
+            }
+
+            TMP_FontAsset font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+            if (font != null)
+            {
+                tmp.font = font;
+            }
+        }
+
+        private static Sprite GetWhiteSprite()
+        {
+            if (cachedWhiteSprite != null)
+            {
+                return cachedWhiteSprite;
+            }
+
+            Texture2D tex = new Texture2D(1, 1, TextureFormat.RGBA32, false)
+            {
+                hideFlags = HideFlags.DontSave
+            };
+            tex.SetPixel(0, 0, Color.white);
+            tex.Apply(false, true);
+            cachedWhiteSprite = Sprite.Create(tex, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 100f);
+            cachedWhiteSprite.name = "RaidAlertUI_WhitePixel";
+            return cachedWhiteSprite;
         }
 
         private IEnumerator ShowWarningRoutine(float seconds)
@@ -98,6 +273,11 @@ namespace FantasyMerchant.UI
 
         private void HandlePhaseChanged(GamePhase phase)
         {
+            if (showRegardlessOfPhase || raidPresentationActive)
+            {
+                return;
+            }
+
             gameObject.SetActive(phase >= GamePhase.Phase3);
         }
     }

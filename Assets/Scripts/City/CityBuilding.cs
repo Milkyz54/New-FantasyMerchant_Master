@@ -8,6 +8,8 @@ namespace FantasyMerchant.City
     public class CityBuilding : MonoBehaviour
     {
         [SerializeField] private string buildingId = "AMUSEMENT_PARK";
+
+        public string BuildingId => buildingId;
         [SerializeField] private string requiredHeartId = "HEART_T1";
         [SerializeField] private KeyCode interactKey = KeyCode.E;
         [SerializeField] private BuildingInfoPanel buildingInfoPanel;

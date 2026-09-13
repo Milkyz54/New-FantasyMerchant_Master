@@ -210,6 +210,7 @@ namespace FantasyMerchant.Tools.Editor
             PriceVolatilitySystem priceVol = EnsureChildComponent<PriceVolatilitySystem>(root, "PriceVolatilitySystem");
             ItemSinkSystem sink = EnsureChildComponent<ItemSinkSystem>(root, "ItemSinkSystem");
             SaveSystem save = EnsureChildComponent<SaveSystem>(root, "SaveSystem");
+            GamePhaseManager gamePhaseMgr = EnsureChildComponent<GamePhaseManager>(root, "GamePhaseManager");
             UIManager uiManager = EnsureChildComponent<UIManager>(root, "UIManager");
             RaidAlertUI raidAlert = EnsureChildComponent<RaidAlertUI>(root, "RaidAlertUI");
             CityDefenseSystem cityDefense = EnsureChildComponent<CityDefenseSystem>(root, "CityDefenseSystem");
@@ -232,6 +233,49 @@ namespace FantasyMerchant.Tools.Editor
             EnsureBuildingInfoPanel(city);
             EnsureHouseAndSleepSystem(daily, fatigue, save, playerStats);
             EnsureMainCamera();
+            WireGameBootstrapperExtendedReferences(bootstrapper, uiManager, gamePhaseMgr, apeNpc, playerStats);
+        }
+
+        private static void WireGameBootstrapperExtendedReferences(
+            GameBootstrapper bootstrapper,
+            UIManager uiManager,
+            GamePhaseManager gamePhaseManager,
+            LoanSharkApeNpc loanShark,
+            PlayerStats playerStats)
+        {
+            if (bootstrapper == null)
+            {
+                return;
+            }
+
+            GameObject heroGo = GameObject.Find("HeroManagementPanel");
+            HeroManagementPanel heroPanel = heroGo != null ? heroGo.GetComponent<HeroManagementPanel>() : null;
+
+            SerializedObject so = new SerializedObject(bootstrapper);
+            SetBootstrapRef(so, "uiManager", uiManager);
+            SetBootstrapRef(so, "gamePhaseManager", gamePhaseManager);
+            SetBootstrapRef(so, "loanSharkApeNpc", loanShark);
+            SetBootstrapRef(so, "playerStats", playerStats);
+            SetBootstrapRef(so, "heroManagementPanel", heroPanel);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            if (uiManager != null)
+            {
+                MarketSystem market = UnityEngine.Object.FindFirstObjectByType<MarketSystem>();
+                if (market != null)
+                {
+                    uiManager.BindMarketSystem(market);
+                }
+            }
+        }
+
+        private static void SetBootstrapRef(SerializedObject so, string fieldName, UnityEngine.Object value)
+        {
+            SerializedProperty prop = so.FindProperty(fieldName);
+            if (prop != null)
+            {
+                prop.objectReferenceValue = value;
+            }
         }
 
         private static void AssignBootstrapReferences(
@@ -1017,10 +1061,10 @@ namespace FantasyMerchant.Tools.Editor
                 summarySo.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            TextMeshProUGUI sleepStatus = EnsurePanelLabel(sleepPanelGo, "StatusText", "นอนหลับเพื่อเริ่มวันใหม่", new Vector2(0f, -24f), 46f);
+            TextMeshProUGUI sleepStatus = EnsurePanelLabel(sleepPanelGo, "StatusText", "Sleep to start a new day", new Vector2(0f, -24f), 46f);
             sleepStatus.alignment = TextAlignmentOptions.Center;
-            Button sleepButton = EnsureActionButton(sleepPanelGo, "SleepButton", "นอนหลับ", new Vector2(0f, -94f));
-            Button closeButton = EnsureActionButton(sleepPanelGo, "CloseButton", "ปิด", new Vector2(0f, -132f));
+            Button sleepButton = EnsureActionButton(sleepPanelGo, "SleepButton", "Sleep", new Vector2(0f, -94f));
+            Button closeButton = EnsureActionButton(sleepPanelGo, "CloseButton", "Close", new Vector2(0f, -132f));
 
             if (sleepPanel != null)
             {

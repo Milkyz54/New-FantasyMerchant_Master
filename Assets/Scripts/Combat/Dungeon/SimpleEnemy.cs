@@ -1,126 +1,301 @@
 using System;
-using FantasyMerchant.UI;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using FantasyMerchant.Combat.Dungeon;
+using FantasyMerchant.Player;
+using FantasyMerchant.UI;
 
-namespace FantasyMerchant.Combat.Dungeon
+public class SimpleEnemy : MonoBehaviour, IHittable
 {
-    public class SimpleEnemy : MonoBehaviour, IHittable
+    private static readonly Dictionary<string, Sprite> MonsterSpriteCache = new Dictionary<string, Sprite>();
+
+    [SerializeField, Tooltip("Fixed_Monster_Types id for loot + design (e.g. MS001 Slime, MS007 Phantom).")]
+    private string monsterTypeId = "GENERIC";
+    [SerializeField] private float baseHp = 30f;
+    [SerializeField] private int attackDamage = 5;
+    [SerializeField] private float attackCooldown = 2f;
+    [SerializeField, Min(0.05f)] private float attackProximityMax = 0.6f;
+    [SerializeField, Min(0.05f)] private float triggerColliderRadius = 0.5f;
+    [SerializeField] private float hitFlashDuration = 0.1f;
+    [SerializeField] private HPBarUI hpBarUi;
+    private Color originalColor;
+    private SpriteRenderer spriteRenderer;
+
+    private float _lastAttackTime = 0f;
+    private float currentHp;
+    private float maxHp;
+    private Transform _playerTransform;
+    private int _baseAttackDamage;
+
+    public event Action<SimpleEnemy> OnDefeated;
+    public static event Action<SimpleEnemy> OnAnyDefeated;
+    public float RemainingHp => Mathf.Max(0f, currentHp);
+    public string MonsterTypeId => string.IsNullOrWhiteSpace(monsterTypeId) ? "GENERIC" : monsterTypeId;
+
+    /// <summary>Applies <c>monster_type_id</c> from dungeon floor CSV when non-empty (overrides prefab default).</summary>
+    public void ApplySpawnTableMonsterType(string id)
     {
-        [SerializeField] private float baseHp = 30f;
-        [SerializeField] private float moveSpeed = 2f;
-        [SerializeField] private Transform target;
-        [SerializeField] private HPBarUI hpBarUi;
-        [SerializeField] private SpriteRenderer spriteRenderer;
-        [SerializeField] private Color hitFlashColor = Color.white;
-        [SerializeField, Min(0.01f)] private float hitFlashDurationSeconds = 0.1f;
-        public event Action<SimpleEnemy> OnDefeated;
-        private float hp;
-        private float maxHp;
-        private Color originalColor = Color.white;
-        private Coroutine flashRoutine;
-
-        private void Awake()
+        if (string.IsNullOrWhiteSpace(id))
         {
-            maxHp = Mathf.Max(1f, baseHp);
-            hp = maxHp;
-            if (spriteRenderer == null)
-            {
-                spriteRenderer = GetComponent<SpriteRenderer>();
-            }
+            return;
+        }
 
-            if (spriteRenderer != null)
-            {
-                originalColor = spriteRenderer.color;
-            }
+        monsterTypeId = id.Trim();
+    }
 
-            if (hpBarUi == null)
-            {
-                hpBarUi = GetComponentInChildren<HPBarUI>();
-            }
+    private void Awake()
+    {
+        _baseAttackDamage = Mathf.Max(1, attackDamage);
+        maxHp = Mathf.Max(1f, baseHp);
+        currentHp = maxHp;
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        EnsureVisibleMonsterSprite();
+        if (spriteRenderer != null)
+            originalColor = spriteRenderer.color;
 
-            if (hpBarUi == null)
-            {
-                GameObject hpBarObject = new GameObject("HPBarUI");
-                hpBarObject.transform.SetParent(transform, false);
-                hpBarUi = hpBarObject.AddComponent<HPBarUI>();
-            }
+        var boxCol = GetComponent<BoxCollider2D>();
+        if (boxCol != null)
+        {
+            Destroy(boxCol);
+        }
+        var circleCol = GetComponent<CircleCollider2D>();
+        if (circleCol == null)
+        {
+            circleCol = gameObject.AddComponent<CircleCollider2D>();
+        }
+        circleCol.isTrigger = true;
+        circleCol.radius = Mathf.Max(1.2f, triggerColliderRadius);
 
-            if (hpBarUi != null)
+        if (hpBarUi == null)
+        {
+            hpBarUi = GetComponentInChildren<HPBarUI>();
+        }
+
+        if (hpBarUi == null)
+        {
+            GameObject hpBarObject = new GameObject("HPBarUI");
+            hpBarObject.transform.SetParent(transform, false);
+            hpBarUi = hpBarObject.AddComponent<HPBarUI>();
+        }
+
+        hpBarUi.Bind(transform);
+        hpBarUi.Initialize(maxHp);
+        UpdateHPBar();
+    }
+
+    private void Start()
+    {
+        if (PlayerStats.Instance != null)
+        {
+            _playerTransform = PlayerStats.Instance.transform;
+        }
+    }
+
+    private void Update()
+    {
+        if (Time.time - _lastAttackTime < attackCooldown)
+        {
+            return;
+        }
+
+        PlayerStats targetStats = ResolvePlayerStats();
+        if (targetStats == null)
+        {
+            return;
+        }
+
+        float dist = Vector2.Distance(transform.position, targetStats.transform.position);
+        float engageRadius = Mathf.Max(1.4f, Mathf.Max(attackProximityMax, triggerColliderRadius + 0.2f));
+        if (dist <= engageRadius)
+        {
+            ApplyAttack(targetStats);
+        }
+    }
+
+    private void OnTriggerStay2D(Collider2D other)
+    {
+        if (other == null || !other.CompareTag("Player"))
+        {
+            return;
+        }
+
+        if (Time.time - _lastAttackTime < attackCooldown)
+        {
+            return;
+        }
+
+        PlayerStats targetStats = other.GetComponent<PlayerStats>();
+        if (targetStats == null)
+        {
+            targetStats = other.GetComponentInParent<PlayerStats>();
+        }
+
+        if (targetStats == null)
+        {
+            GameObject taggedPlayer = GameObject.FindWithTag("Player");
+            if (taggedPlayer != null)
             {
-                hpBarUi.Bind(transform);
-                hpBarUi.Initialize(maxHp);
-                hpBarUi.SetHp(hp, maxHp);
+                targetStats = taggedPlayer.GetComponent<PlayerStats>();
+            }
+        }
+        if (targetStats == null)
+        {
+            targetStats = PlayerStats.Instance;
+        }
+
+        ApplyAttack(targetStats);
+    }
+
+    private void ApplyAttack(PlayerStats targetStats)
+    {
+        if (targetStats == null || Time.time - _lastAttackTime < attackCooldown)
+        {
+            return;
+        }
+
+        _lastAttackTime = Time.time;
+        PlayerStats.SetRuntimeInstance(targetStats);
+        targetStats.TakeDamage(attackDamage);
+    }
+
+    private static PlayerStats ResolvePlayerStats()
+    {
+        GameObject tagged = GameObject.FindWithTag("Player");
+        if (tagged != null)
+        {
+            PlayerStats taggedStats = tagged.GetComponent<PlayerStats>();
+            if (taggedStats != null)
+            {
+                return taggedStats;
             }
         }
 
-        private void Start()
+        if (PlayerStats.Instance != null)
         {
-            hpBarUi?.Initialize(maxHp);
-            hpBarUi?.SetHp(hp, maxHp);
+            return PlayerStats.Instance;
         }
 
-        public void ApplyHpMultiplier(float multiplier)
+        return UnityEngine.Object.FindFirstObjectByType<PlayerStats>();
+    }
+
+    public void TakeHit(float damage)
+    {
+        if (damage <= 0f)
         {
-            float clamped = Mathf.Max(0.05f, multiplier);
-            maxHp = Mathf.Max(1f, baseHp * clamped);
-            hp = maxHp;
-            hpBarUi?.SetHp(hp, maxHp);
+            return;
         }
 
-        private void Update()
+        currentHp -= damage;
+        currentHp = Mathf.Max(0f, currentHp);
+        UpdateHPBar();
+        StartCoroutine(HitFlash());
+        if (currentHp <= 0f)
         {
-            if (target == null)
-            {
-                return;
-            }
+            hpBarUi?.HandleDefeated();
+            OnDefeated?.Invoke(this);
+            OnAnyDefeated?.Invoke(this);
+            Destroy(gameObject);
+        }
+    }
 
-            Vector3 next = Vector3.MoveTowards(transform.position, target.position, moveSpeed * Time.deltaTime);
-            transform.position = next;
+    private IEnumerator HitFlash()
+    {
+        if (spriteRenderer == null) yield break;
+        spriteRenderer.color = Color.white;
+        yield return new WaitForSeconds(hitFlashDuration);
+        spriteRenderer.color = originalColor;
+    }
+
+    public void TakeDamage(int damage)
+    {
+        TakeHit(damage);
+    }
+
+    public void ApplyHpMultiplier(float multiplier)
+    {
+        float clamped = Mathf.Max(0.01f, multiplier);
+        maxHp = Mathf.Max(1f, baseHp * clamped);
+        currentHp = maxHp;
+        UpdateHPBar();
+    }
+
+    public void ApplyAttackMultiplier(float multiplier)
+    {
+        float clamped = Mathf.Max(0.01f, multiplier);
+        attackDamage = Mathf.Max(1, Mathf.RoundToInt(_baseAttackDamage * clamped));
+    }
+
+    private void UpdateHPBar()
+    {
+        if (hpBarUi != null)
+        {
+            hpBarUi.SetHp(currentHp, maxHp);
+        }
+    }
+
+    private void EnsureVisibleMonsterSprite()
+    {
+        if (spriteRenderer == null)
+        {
+            spriteRenderer = gameObject.AddComponent<SpriteRenderer>();
         }
 
-        public void TakeHit(float damage)
+        Color bodyColor = ResolveMonsterColor(MonsterTypeId);
+        Sprite fallbackSprite = GetOrCreateMonsterSprite(bodyColor);
+        if (spriteRenderer.sprite == null)
         {
-            if (damage <= 0f)
-            {
-                return;
-            }
-
-            hp -= damage;
-            hpBarUi?.SetHp(hp, maxHp);
-            if (flashRoutine != null)
-            {
-                StopCoroutine(flashRoutine);
-            }
-
-            flashRoutine = StartCoroutine(HitFlash());
-            if (hp <= 0f)
-            {
-                hpBarUi?.HandleDefeated();
-                OnDefeated?.Invoke(this);
-                Destroy(gameObject);
-            }
+            spriteRenderer.sprite = fallbackSprite;
         }
 
-        public void TakeDamage(float amount)
+        // Keep monster types visually distinct even if prefab already has a sprite.
+        spriteRenderer.color = bodyColor;
+        if (spriteRenderer.sortingOrder < 8)
         {
-            TakeHit(amount);
+            spriteRenderer.sortingOrder = 8;
+        }
+    }
+
+    private static Sprite GetOrCreateMonsterSprite(Color color)
+    {
+        string key = ColorUtility.ToHtmlStringRGBA(color);
+        if (MonsterSpriteCache.TryGetValue(key, out Sprite cached) && cached != null)
+        {
+            return cached;
         }
 
-        private System.Collections.IEnumerator HitFlash()
+        Texture2D texture = new Texture2D(1, 1, TextureFormat.RGBA32, false)
         {
-            if (spriteRenderer == null || !isActiveAndEnabled)
-            {
-                yield break;
-            }
+            name = $"Enemy1x1_{key}",
+            filterMode = FilterMode.Point,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        texture.SetPixel(0, 0, color);
+        texture.Apply();
 
-            spriteRenderer.color = hitFlashColor;
-            yield return new WaitForSeconds(hitFlashDurationSeconds);
-            if (spriteRenderer != null)
-            {
-                spriteRenderer.color = originalColor;
-            }
+        Sprite sprite = Sprite.Create(
+            texture,
+            new Rect(0f, 0f, 1f, 1f),
+            new Vector2(0.5f, 0.5f),
+            1f);
+        sprite.name = $"EnemySprite_{key}";
+        MonsterSpriteCache[key] = sprite;
+        return sprite;
+    }
 
-            flashRoutine = null;
-        }
+    private static Color ResolveMonsterColor(string monsterTypeId)
+    {
+        string id = (monsterTypeId ?? string.Empty).Trim().ToUpperInvariant();
+        return id switch
+        {
+            "MS001" => new Color(0.2f, 0.9f, 0.2f, 1f),   // Slime
+            "MS002" => new Color(0.5f, 0.32f, 0.18f, 1f), // Goblin
+            "MS003" => new Color(0.55f, 0.55f, 0.55f, 1f),// Wolf
+            "MS004" => new Color(1f, 1f, 1f, 1f),         // Skeleton
+            "MS005" => new Color(0.08f, 0.45f, 0.08f, 1f),// Orc
+            "MS006" => new Color(0.2f, 0.75f, 1f, 1f),    // Elemental
+            "MS007" => new Color(0.55f, 0.2f, 0.8f, 1f),  // Phantom
+            _ => new Color(1f, 0f, 0f, 1f)                // fallback bright red
+        };
     }
 }

@@ -1,6 +1,6 @@
-ItemSinkID,ItemNameTH,Benefit_TH,SinkPower,BurnLogic_TH,IconPath
-IS_001,ชุดซ่อมบำรุงเร่งด่วน,ลดค่าความเสื่อมตึก 40%,สูง,ใช้ทันทีเพื่อเลี่ยง penalty,Icons/Item/IS_001
-IS_002,บัตรกำนัลความสุข,แก้สถานะฮีโร่หน้าบึ้งทันที,กลาง,ใช้ล้าง debuff morale,Icons/Item/IS_002
-IS_003,เรดาร์ตรวจจับบอส,บอกตำแหน่งบอสล่วงหน้า 1 วัน,ต่ำ,ใช้เตรียมบัฟก่อนบอส,Icons/Item/IS_003
-IS_004,ปุ๋ยเร่งโตระดับตำนาน,ลดเวลาฟาร์มลง 50% 1 รอบ,สูง,ใช้เร่งผลผลิตช่วงเงินขาดมือ,Icons/Item/IS_004
-IS_005,ตั๋วสุ่มฮีโร่พรีเมียม,เพิ่มโอกาสเจอเกรด S 20%,สูงมาก,ใช้ดูดเงินปลายเกม,Icons/Item/IS_005
+ItemSinkID,ItemName,Benefit,SinkPower,BurnLogic,IconPath
+IS_001,Emergency Repair Kit,Reduce building deterioration by 40%,High,Use immediately to avoid penalty,Icons/Item/IS_001
+IS_002,Happiness Voucher,Instantly clear hero bad mood,Medium,Use to clear morale debuff,Icons/Item/IS_002
+IS_003,Boss Detection Radar,Reveal boss location 1 day in advance,Low,Use to prepare buffs before boss fights,Icons/Item/IS_003
+IS_004,Legendary Growth Fertilizer,Reduce farm time by 50% for 1 cycle,High,Use to boost production during low-cash periods,Icons/Item/IS_004
+IS_005,Premium Hero Gacha Ticket,Increase S-grade chance by 20%,Very High,Use as an end-game gold sink,Icons/Item/IS_005

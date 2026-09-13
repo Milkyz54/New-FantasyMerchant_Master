@@ -12,7 +12,7 @@ namespace FantasyMerchant.Environment
 
     public class SeasonSystem : MonoBehaviour
     {
-        [SerializeField] private int daysPerSeason = 7;
+        [SerializeField] private int daysPerSeason = 14;
         public SeasonType CurrentSeason { get; private set; } = SeasonType.Spring;
 
         public void Initialize(int currentDay)

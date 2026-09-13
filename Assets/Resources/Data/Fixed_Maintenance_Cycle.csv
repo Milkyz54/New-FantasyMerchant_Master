@@ -1,9 +1,9 @@
 CycleID,Cycle Type,Interval,Effect
-MC001,Passive Decay,ทุก 2 นาที,durability ลด
-MC002,Soft Warning,<70%,แจ้งเตือน
-MC003,Critical,<40%,efficiency ลดหนัก
-MC004,Broken,0,หยุดทำงาน
-MC005, Design Intent:,,
-MC006,Passive income ต้อง “มีค่าใช้จ่าย”,,
-MC007,ป้องกัน AFK รวย,,
-MC008,บังคับ player กลับมาเล่น,,
+MC001,Passive Decay,Every 2 minutes,Durability decreases
+MC002,Soft Warning,<70%,Show warning
+MC003,Critical,<40%,Heavy efficiency reduction
+MC004,Broken,0,Stops operating
+MC005,Design Intent:,,
+MC006,Passive income must have upkeep costs,,
+MC007,Prevent AFK wealth farming,,
+MC008,Encourage active player engagement,,

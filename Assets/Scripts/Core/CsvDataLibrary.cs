@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
@@ -18,6 +19,7 @@ namespace FantasyMerchant.Core
         [SerializeField] private TextAsset buildingRepairCostsTable;
         [SerializeField] private TextAsset loanPlansTable;
         [SerializeField] private TextAsset dungeonItemDropTable;
+        [SerializeField] private TextAsset cropDataTable;
 
         public IReadOnlyList<TextAsset> DataFiles => dataFiles;
         public TextAsset StaminaCostTable => staminaCostTable;
@@ -31,6 +33,7 @@ namespace FantasyMerchant.Core
         public TextAsset BuildingRepairCostsTable => buildingRepairCostsTable;
         public TextAsset LoanPlansTable => loanPlansTable;
         public TextAsset DungeonItemDropTable => dungeonItemDropTable;
+        public TextAsset CropDataTable => cropDataTable;
 
         public void Initialize()
         {
@@ -45,6 +48,7 @@ namespace FantasyMerchant.Core
             buildingRepairCostsTable = ResolveAsset(buildingRepairCostsTable, "Data/BuildingRepairCosts");
             loanPlansTable = ResolveAsset(loanPlansTable, "Data/LoanPlans");
             dungeonItemDropTable = ResolveAsset(dungeonItemDropTable, "Data/DungeonItemDropTable");
+            cropDataTable = ResolveAsset(cropDataTable, "Data/CropData");
 
             if (dataFiles == null)
             {
@@ -63,12 +67,19 @@ namespace FantasyMerchant.Core
             AddIfExists(buildingRepairCostsTable);
             AddIfExists(loanPlansTable);
             AddIfExists(dungeonItemDropTable);
+            AddIfExists(cropDataTable);
 
-            // Include the broader CSV catalog so systems that use fixed tables remain discoverable.
+            // Include other runtime CSV/TextAssets under Data/ (skip Fixed_* — design backup only, different schemas).
             TextAsset[] allDataTables = Resources.LoadAll<TextAsset>("Data");
             for (int i = 0; i < allDataTables.Length; i++)
             {
-                AddIfExists(allDataTables[i]);
+                TextAsset ta = allDataTables[i];
+                if (ta == null || ta.name.StartsWith("Fixed_", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                AddIfExists(ta);
             }
         }
 
