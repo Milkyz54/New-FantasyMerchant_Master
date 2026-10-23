@@ -55,6 +55,12 @@ namespace FantasyMerchant.Map
         {
             Vector3 ret = CityNavContext.MainReturnWorldPosition;
             CityNavContext.Clear();
+
+            // The hero steps out at the hub warp they came through, every time — the remembered spot could
+            // be anywhere in Main (or zero, when the city was entered without using the warp), which is
+            // what used to drop them somewhere unrelated. The warp object only exists once Main is loaded,
+            // so the placement is scheduled for arrival.
+            ZoneWarpArrivalFallbackBridge.ScheduleInFrontOfCommerceHub(CityNavContext.MainSceneName);
             ZoneSceneTeleport.LoadSceneWithReturn(CityNavContext.MainSceneName, ret);
         }
 

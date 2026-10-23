@@ -1,3 +1,4 @@
+using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.NPC;
 using UnityEngine;
@@ -50,6 +51,7 @@ namespace FantasyMerchant.World
                 || go.GetComponent<KappaNpc>() != null
                 || go.GetComponent<EnemyChaseAI>() != null
                 || go.GetComponent<SimpleEnemy>() != null
+                || go.GetComponent<RaidBossEnemy>() != null
                 || go.CompareTag("Player")
                 || go.name.StartsWith("Pedestrian_", System.StringComparison.Ordinal);
         }

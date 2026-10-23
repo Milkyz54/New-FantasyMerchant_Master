@@ -56,7 +56,11 @@ namespace FantasyMerchant.Farm
             {
                 SpriteRenderer sr = well.AddComponent<SpriteRenderer>();
                 Texture2D t = Texture2D.whiteTexture;
-                sr.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 64f);
+
+                // Pixels-per-unit is the texture width so the well renders one unit across. At the old
+                // fixed 64 it was a 0.06-unit speck sitting inside a 1.2 interact trigger, which read as
+                // "the hero cannot reach it" even when the [E] prompt was up.
+                sr.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), t.width);
                 sr.color = new Color(0.2f, 0.6f, 1f, 1f);
                 sr.sortingOrder = 2;
             }

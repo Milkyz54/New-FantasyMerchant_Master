@@ -56,9 +56,11 @@ namespace FantasyMerchant.Map
 
         public static void ExitToCityIndoor()
         {
-            Vector3 ret = ShopNavContext.HasReturn
-                ? ShopNavContext.CityReturnWorldPosition
-                : Vector3.zero;
+            // Without a remembered entry spot this used to hand back Vector3.zero, dropping the hero in
+            // the middle of CityIndoor instead of at the shop they just walked out of.
+            Vector3 ret = ShopInteriorReturnAnchorBridge.ResolveCityReturnPosition(
+                ShopNavContext.HasReturn,
+                ShopNavContext.CityReturnWorldPosition);
             ShopNavContext.Clear();
             ZoneSceneTeleport.LoadSceneWithReturn(CityNavContext.CityIndoorSceneName, ret);
         }

@@ -40,11 +40,65 @@
 >
 > **🧪 Test (Fix 7):** `Assets/Tests/Editor/WorldMovementGatherNodeObstacleRulesTests.cs` (7 เคส) — Tree/Rock บล็อก · Grass/Clay เดินทับได้ · sprite 1×1→0.75 · sprite จิ๋วได้ floor 0.3 · ขนาดที่ resolve ยังอยู่ในวง trigger · solid ใหญ่เกินถูก reject · node หมดยอด/sprite ซ่อน → หยุดบล็อก
 >
-> **📋 Coverage audit ที่เหลือ (เจอจากรอบนี้ · ยังไม่แตะ รอมิ้วสั่ง):** (1) `NpcShop*Merchant` มี `tag='Solid'` แต่ `block=<none>` — actor solid child หายไป กระทบ NC-A.5 (ชน NPC ไม่ทะลุ) · (2) `WaterZone` (0,1.5) ไม่มี collider เลย → เดินบนน้ำได้ · (3) `Placed_*` marker ของอาคารที่วางเอง sprite เล็กมาก ถ้าใส่ solid จะเป็นกำแพงล่องหน ต้องแก้ขนาด marker ก่อน
+> **🔧 Fix 8 — coverage audit ข้อ (1) + (2) (2026-09-13 · ไฟล์ใหม่ล้วน ไม่แก้ไฟล์ระบบเดิมแม้จุดเดียว):**
+>
+> **(1) NPC ร้านค้าเดินทะลุ (NC-A.5):** NPC ในร้าน (Tina / Millie / Vitra / Roy / …) ถูกสร้าง runtime โดย `ShopInteriorNpcSpawner` ซึ่งจบงานได้**หลัง**หน้าต่าง bootstrap 4 เฟรมปิดไปแล้ว · ชื่อ object เป็นชื่อคน จึงไม่เข้า whitelist `ShouldAddSolidCollider` (ไม่ขึ้นต้น `ShopArea_`, ไม่มี `CityBuilding`) → พึ่ง `WorldMovementActorColliderBridge` ทางเดียว · watcher เดียวที่มีคือ `WorldMovementPlacedContentWatchHost` ซึ่ง **rescan เฉพาะ scene Main และผูกกับจำนวนคอกปศุสัตว์** จึงไม่เคยยิงในฉากร้าน → NPC เหลือแต่ trigger interact ไม่มี solid child = `block=<none>` ทั้งที่ root มี `tag='Solid'` (บทเรียนเดียวกับ gather node ใน Fix 7: ของที่ spawn ช้าต้องมี rescan ไม่ใช่ pass เดียวจบ)
+>
+> **แก้:** `Assets/Scripts/World/WorldMovementActorSolidRescanRules.cs` (pure gate: `ShouldEnsureActorColliders` — scan รอบแรกของฉาก · จำนวน actor เปลี่ยน · เงียบเมื่อไม่มี actor/ไม่มีอะไรเปลี่ยน) + `Assets/Scripts/World/WorldMovementActorSolidRescanHost.cs` (rescan 1s ทุกฉากที่ NC เปิด · probe ราคาถูกด้วยจำนวน `NpcShopMerchantNpc` + `ShopNpcWander` · reset เมื่อเปลี่ยนฉาก · เรียก `EnsureAllActorColliders()` ซึ่ง idempotent อยู่แล้ว)
+>
+> **(2) เดินบนน้ำได้ใน Main:** `SceneSetupTool` วาง `WaterZone` ที่ **(0, 1.5)** เป็น object ระดับ root ของ Main โดยไม่ใส่ collider · ส่วน §NC-D (`LakeBridgeWalkableRules.IsInsideForestWaterLocal`) กันน้ำด้วย rect แต่ตอบเฉพาะเมื่อ `IsForestScene()` **และ** หา `WaterZone` จาก `ForestRoot` เท่านั้น → น้ำใน Main ไม่มีทั้ง collider และ rect rule = เดินทะลุ
+>
+> **แก้:** `Assets/Scripts/World/WorldMovementSceneWaterObstacleRules.cs` (pure: `ShouldAddWaterSolid` — ใส่ solid เฉพาะน้ำที่ rect rule **ไม่ได้**ดูแล · `ResolveSolidLocalSize` ratio 0.9 floor 0.35 ตามอาคาร) + `Assets/Scripts/World/WorldMovementSceneWaterSolidHost.cs` (rescan 1s · ข้ามน้ำที่อยู่ใต้ `ForestRoot`) · **เจตนา:** น้ำใน Forest ต้องไม่มี solid เพราะ Kappa spawn ทับผิวน้ำ — solid จะตรึง NPC ทั้งที่ rect rule กันฮีโร่อยู่แล้ว
+>
+> **🧪 Test (Fix 8):** `WorldMovementSceneWaterObstacleRulesTests` (6 เคส) — น้ำนอก rect rule บล็อก · น้ำใต้ ForestRoot ไม่แตะ · `SeaZone`/`House`/ว่าง/null ไม่โดน · sprite 1×1→0.9 · sprite จิ๋วได้ floor · sprite ใหญ่ไม่ถูก cap · `WorldMovementActorSolidRescanRulesTests` (5 เคส) — scan แรกของฉาก · NPC spawn ช้า · จำนวนลด · ไม่เปลี่ยน=เงียบ · ไม่มี actor=เงียบ
+>
+> **📋 Coverage audit ข้อ (3) — ยังไม่แตะ รอเจ้าของตัดสินใจ:** `Placed_*` marker ของอาคารที่วางเอง · ตัวเลขจริงจากโค้ด: กิ่ง `else` ใน `BuildingSystem.SpawnPlacementWorldMarker` ใช้ `Texture2D.whiteTexture` (4×4 px) @64 ppu → sprite **0.0625** local · scale = `clamp((gridW+gridH)*0.12, 0.35, 2.5)` → **ที่เห็นจริงแค่ 0.02–0.16 world unit** (เล็กกว่าฮีโร่ r=0.4 หลายเท่า) · ถ้าใส่ solid ทางปกติจะได้ floor 0.35 local × scale = **0.12–0.88 world** = กำแพงล่องหนใหญ่กว่าภาพได้ถึง ~40 เท่า → **ห้ามใส่ solid จนกว่าจะแก้ขนาด marker** · ทางแก้ที่แนะนำ: ทำแบบเดียวกับ marker AF001 (คอกสัตว์) ที่ทำถูกอยู่แล้ว คือใช้เท็กซ์เจอร์ 1×1 @ppu 1 แล้วตั้ง `localScale = (gridW, gridH)` ให้ภาพเท่ากับ footprint จริง — พอภาพตรง footprint แล้ว path เดิม (`WorldMovementObstacleColliderSizeRules` ratio 0.9) จะได้ solid ที่ถูกต้องทันทีโดยไม่ต้อง special case · **เป็นการเปลี่ยนหน้าตาอาคารทั้งเกม + แตะ `BuildingSystem.cs` จึงรอเจ้าของสั่ง** · หมายเหตุ: marker คอกสัตว์/แปลงฟาร์มตั้งใจให้เดินทับได้อยู่แล้ว (คอกมีรั้ว `PenMovementBoundary` เอง · แปลงฟาร์มต้องเดินทับตามลูปฟาร์ม)
 >
 > **⏳ Coverage ที่รู้แล้วว่ายังขาด (รอ log ยืนยันก่อนแก้):** object ที่มีแต่ SpriteRenderer และไม่อยู่ใน whitelist จะถูก `IsFloorDeco` จับเป็น FloorDeco = เดินทะลุ เช่น `Placed_*` (world marker ของอาคารที่วางเอง จาก `BuildingSystem.SpawnPlacementWorldMarker`) — **ยังไม่ใส่ solid** เพราะ sprite ของ marker กลุ่มนี้เล็กมาก (`Texture2D.whiteTexture` 64 ppu ≈ 0.06 unit) ถ้าใส่ตอนนี้จะได้ floor 0.35 local = กำแพงล่องหนใหญ่กว่าภาพหลายเท่า · ต้องดู `VISIBLE` log ก่อนว่าอันที่ชนจริงคือตัวไหน แล้วค่อยกำหนดขนาดให้ตรงภาพ
 >
-> **✅ Regression:** EditMode **1162/1162** · PlayMode **44/44** (หลัง Fix 6 · มิ้ว 2026-08-26) · **NC-A.6 `[E]` warp ผ่านแล้ว** (Fix 6 ยืนยัน runtime) · ⏳ Fix 7 รอ re-run (คาด EditMode **1169**) + manual ชนต้นไม้/หิน
+> **✅ Regression:** EditMode **1180/1180** · PlayMode **44/44** (batch mode · 2026-09-13 · หลัง Fix 8) — ยืนยัน Fix 7 ได้ **1169/1169** ตามที่คาดไว้ก่อน แล้ว Fix 8 เพิ่มอีก 11 เคสเป็น 1180 · **NC-A.6 `[E]` warp ผ่านแล้ว** (Fix 6 ยืนยัน runtime 2026-08-26)
+>
+> **🔧 Fix 9 — ขยาย coverage ตาม feedback runtime ของมิ้ว (2026-09-13 · หลัง NC-A.7 ผ่าน):** โจทย์: ศูนย์การค้าต้องไม่ทะลุร้าน/NPC/สิ่งปลูกสร้าง/บอสบุกเมือง · ป่า-ทะเลสาบต้องไม่ทะลุต้นไม้/หิน/บ่อน้ำ/มอนสเตอร์ · แต่ยังเดินเข้าวาร์ป-ประตูได้
+>
+> **(a) มอนสเตอร์ + NPC ทุกชนิดยัง spawn ช้ากว่า rescan:** probe ของ Fix 8 นับแค่ `NpcShopMerchantNpc` + `ShopNpcWander` → มอนสเตอร์ (`MonsterSpawner` สร้าง `SimpleEnemy`/`EnemyChaseAI` ระหว่างเล่น) และ Kappa ไม่ทำให้ตัวเลขเปลี่ยน → rescan ไม่ยิง → ยังทะลุ · **แก้:** ขยาย probe เป็น 6 type (`NpcShopMerchantNpc` · `ShopNpcWander` · `KappaNpc` · `EnemyChaseAI` · `SimpleEnemy` · `RaidBossEnemy`) — ยังเป็น typed search ราคาถูก ส่วน pass เต็ม (ที่ไล่ทุก GameObject หา `Pedestrian_`) ยังอยู่หลัง gate เหมือนเดิม
+>
+> **(b) บอสบุกเมืองเดินทะลุ:** `RaidBossEnemy` เป็น MonoBehaviour เปล่า — **ไม่อยู่ใน `EnsureAllActorColliders` และไม่อยู่ใน `IsActorRoot`** จึงไม่เคยได้ solid เลย · **แก้ (surgical บรรทัดเดียวต่อไฟล์):** `EnsureOnType<RaidBossEnemy>()` ใน `WorldMovementActorColliderBridge` + เพิ่ม `RaidBossEnemy` ใน `WorldMovementActorRootRules.IsActorRoot`
+>
+> **(c) สิ่งปลูกสร้างที่ผู้เล่นวาง (`Placed_*`) เดินทะลุ — ปลดล็อก coverage audit ข้อ (3):** ทำได้แล้วเพราะพบว่า marker มี **2 path คนละขนาด** — commercial pad ใช้วงกลม `MarkerWorldScale 0.5` @32 ppu = **~0.5 world** (เห็นชัด เท่าตัวฮีโร่ r=0.5) ส่วน marker ทั่วไปใน Main ใช้ `Texture2D.whiteTexture` = **0.02–0.16 world** (จุดเล็ก) · **แก้:** ไฟล์ใหม่ `WorldMovementPlacedBuildingObstacleRules` + `...SolidHost` ตัดสินจาก **ขนาดที่เรนเดอร์จริง (`SpriteRenderer.bounds`)** ไม่ใช่ชื่อ — ต่ำกว่า `MinVisibleWorldSize 0.25` ไม่ใส่ solid (กันกำแพงล่องหนตามที่เตือนไว้ในข้อ 3) · ยกเว้นคอกสัตว์ (`LivestockPenWorldSlotsController` มีรั้วเอง) และแปลงฟาร์ม (`FarmPlotWorldInteract` ต้องเดินทับ) · scan gate ด้วยจำนวน `BuildingSystem.GetPlacedBuildings()` (probe ถูกมาก) · **ผลพลอยได้:** ถ้าวันหลังแก้ marker ทั่วไปให้ใหญ่เท่า footprint จริง มันจะเริ่มบล็อกเองทันทีโดยไม่ต้องแก้กฎ
+>
+> **(d) วาร์ป/ประตูต้องเดินเข้าได้:** host ใหม่ทั้ง 3 ตัวใส่ guard `IsWarpWalkableObject` แล้ว — ถ้าไม่ใส่ `ReinforceWarpGateObject` จะลบ `MovementBlockCollider` ทุกรอบ tag pass แล้วกลายเป็นสร้าง-ลบวนกัน
+>
+> **🧪 Test (Fix 9):** `WorldMovementPlacedBuildingObstacleRulesTests` (7 เคส) — marker commercial pad บล็อก · marker จุดเล็กไม่บล็อก · คอก/แปลงฟาร์มเดินทับได้ · ชื่ออื่น/ว่าง/null ไม่โดน · marker บางแกนเดียวไม่บล็อก · ชื่อ `Placed_` ถูกจับ `GatherNode_` ไม่โดน · ขนาด solid = 0.9 ของภาพที่เห็น
+>
+> **🔧 Fix 10 — แก้ regression "เข้าใกล้ของที่ต้องกด [E] ไม่ได้" + เฟอร์นิเจอร์ในบ้าน + ขนาด NPC ร้าน (2026-09-13):**
+>
+> **(a) 🔴 บ่อน้ำ/ถังขยะเข้าใกล้ไม่ได้ (บั๊กเก่า ไม่ใช่ของ Fix 8/9):** whitelist ของ `ShouldAddSolidCollider` เป็น name-based จึงจับ **จุด interact ที่วาดเป็นจุดจิ๋ว** ไปด้วย — `WellInteract` สร้าง sprite จาก `Texture2D.whiteTexture` (4×4 px @64 ppu) = **0.06 world** แต่มี interact trigger 1.2 · พอเข้า path ปกติ floor 0.35 เลยให้ solid **0.35 world = ใหญ่กว่าภาพ ~5.6 เท่า** → กลายเป็นกำแพงล่องหนคั่นระหว่างฮีโร่กับ `[E]` ที่ตั้งใจจะกด (เติมบัวรดน้ำ · ทิ้งของ) · **แก้:** ไฟล์ใหม่ `WorldMovementSolidVisibilityRules` (`MinVisibleWorldSize 0.25` — ตัวฮีโร่กว้าง 0.5 การบล็อกอะไรที่เล็กกว่าครึ่งนั้นผู้เล่นอ่านว่า "ชนอากาศ") + guard จุดเดียวใน `WorldMovementObstacleColliderRules.EnsureSolidCollider` · **หลักการเดียวกับ Fix 9c:** ตัดสินจากขนาดที่เรนเดอร์จริง ไม่ใช่ชื่อ · ของที่ไม่มี sprite เลย (ผนัง interior, perimeter) ไม่โดนกระทบ
+>
+> **(b) เฟอร์นิเจอร์ในบ้านเดินทะลุ:** `HouseDecorationSystem` สร้างของชื่อ `"Placed_" + itemId` — **ชื่อเดียวกับที่ host ของ Fix 9c จับอยู่แล้ว** และ sprite เป็น ppu = ขนาดเท็กซ์เจอร์ = 1.0 local (ขนาดจริง ไม่ใช่จุด) · แต่ gate ของ host ผูกกับจำนวน `BuildingSystem.GetPlacedBuildings()` อย่างเดียว → วางเฟอร์นิเจอร์แล้วตัวเลขไม่ขยับ scan ไม่ยิง · **แก้:** รวม `HouseDecorationSystem.GetPlacedItems().Count` เข้า gate ด้วย
+>
+> **(c) จุดร้านค้า NPC เล็กเกิน:** `ShopInteriorNpcSpawner.AddVisual` ตรึง ppu ไว้ที่ 64 กับเท็กซ์เจอร์ 4×4 → sprite 0.06 local × scale 2.2 = **0.14 world** (จุดจิ๋ว) ทั้งที่ solid ของมัน (r=0.3 × 2.2) ใหญ่กว่าภาพ ~10 เท่า · **แก้:** ตั้ง ppu = `tex.width` ให้ sprite เป็น 1 unit ก่อน scale → NPC เต็ม 2.2 world ตามที่ตั้งใจ และ solid อยู่ในตัวพอดี (เห็นชัด · ชนได้ · ยังกด `[E]` ได้)
+>
+> **🧪 Test (Fix 10):** `WorldMovementSolidVisibilityRulesTests` (5 เคส) — จุดจิ๋วไม่ได้ solid · อาคารจริงยังบล็อก · ของที่ไม่มี sprite ไม่เปลี่ยนพฤติกรรม · ขนาดพอดี threshold บล็อก · บางแกนเดียวไม่บล็อก
+>
+> **🔧 Fix 11 — ดันเจี้ยน: ชนมอนสเตอร์ได้แล้ว (2026-09-13 · ไม่แตะ clamp เดิมแม้จุดเดียว):** กำแพง/ต้นไม้/หิน ในดันเจี้ยนบล็อกอยู่แล้วผ่าน floor grid + Ground layer · ที่ขาดคือ **มอนสเตอร์** ซึ่งไม่อยู่ในทั้งสองระบบ · **ย้ายมอนสเตอร์ไป Ground layer ไม่ได้** เพราะ `DungeonEnemyWallCollisionRules.OverlapsBlockingTerrain` overlap mask เดียวกันที่ตำแหน่งตัวเอง → มอนสเตอร์จะอ่านตัวเองเป็นกำแพงแล้วค้าง (deadlock แบบเดียวกับ Fix 4) · **แก้:** ไฟล์ใหม่ `DungeonActorBlockingRules` (pure: `Overlaps` · `ResolvePushOut` — ดันฮีโร่ออกจากตัวมอนสเตอร์ ไม่ใช่บล็อกแข็ง เพื่อให้มอนสเตอร์ที่ spawn/พุ่งทับฮีโร่ดันออกแทนที่จะขังไว้) + `DungeonActorBlockingHost` (order 210 · หลัง `DungeonFloorLayoutMovementClamp` order 200 เพื่อให้ floor grid ยังชี้ขาดเรื่องพื้นเดินได้ · rescan 0.5s · ทำงานเฉพาะ scene `Dungeon`) · **NC ยังปิดในดันเจี้ยนเหมือนเดิม** ไม่แตะสวิตช์ · วาร์ป/บันไดไม่กระทบเพราะระบบนี้ดันออกจาก "ตัวมอนสเตอร์" อย่างเดียว
+>
+> **🧪 Test (Fix 11):** `DungeonActorBlockingRulesTests` (5 เคส) — ฮีโร่ทับตัวมอนสเตอร์=บล็อก · อยู่ห่าง=ไม่บล็อก · ดันออกไปขอบตัวพอดีและคงทิศเดิม · ฮีโร่พ้นอยู่แล้วไม่ถูกขยับ · จุดศูนย์กลางทับกันสนิทก็ยังหลุดออกได้ (ไม่ติดตาย)
+>
+> **🔧 Fix 11b — วาร์ป: ออกมาแล้วเด้งไปกลางแมป (คนละระบบ แต่เจอจากรอบเทสเดียวกัน):** `ShopInteriorExitPortal.ExitToCityIndoor` และ `CityExitPortal.ExitToMain` ใช้ตำแหน่งที่จำไว้จาก NavContext ซึ่งถูก `Clear()` ทุกครั้งที่ออก → ถ้าเข้าฉากโดยไม่ได้ผ่านประตู (โหลดเซฟในร้าน · เข้าฉากตรงๆ) ค่าที่ได้คือ **`Vector3.zero` = กลางแมป** · **แก้:** ไฟล์ใหม่ `ZoneWarpReturnAnchorRules` (pure: `IsUsableReturn` ปฏิเสธค่า zero ที่แปลว่า "ไม่เคยตั้ง" · `ResolveStandingSpot` = หน้าประตู เว้น 1.5 หน่วยให้พ้น trigger ไม่งั้นเด้งเข้าร้านเดิมซ้ำ) + `ShopInteriorReturnAnchorBridge` (หาประตูของร้านนั้นเองจาก `ShopInteriorRegistry` → `TryGetShopDoorWorldPosition`) + `ZoneWarpArrivalFallbackBridge` (ฝั่ง Main ต้องรอฉากโหลดก่อนถึงจะหา `CommerceHubWarp` เจอ จึงเลื่อนไปวางตำแหน่งหลังโหลด 1 เฟรม)
+>
+> **🧪 Test (Fix 11b):** `ZoneWarpReturnAnchorRulesTests` (4 เคส) — ตำแหน่งที่จำไว้ถูกใช้ · ค่า zero/ไม่มี return ถูกปฏิเสธ · จุดยืนอยู่หน้าประตูตามแกน · ระยะห่างพอให้พ้น trigger
+>
+> **🔧 Fix 12 — 🔴 root cause ตัวจริงของ "เดินทับ NPC ในร้านได้" (2026-09-13 · บั๊กที่ปิดระบบบล็อกทั้งห้องโดยไม่มีใครรู้):** ห้องร้านถูกสร้างรอบ `ShopInteriorRoot` ที่ (0,0) ด้วย `PatrolHalfExtents (5.5, 3.5)` → ห้องจริงคือ Y ∈ [−3.5, 3.5] · แต่ `WorldMovementPlayAreaBoundsRules` เอากล่องขนาดเดียวกันไป**ตั้งศูนย์กลางที่ `PlayerSpawn (0, −2.5)`** → play area กลายเป็น Y ∈ [−6.0, **1.0**] · NPC ยืนที่ Y = 0.5 และฮีโร่ที่เดินเข้าไปหาจะข้ามเส้น Y = 1.0 → `IsOutsidePlayArea` = true ทุกตำแหน่ง (to · slideX · slideY · **รวมทั้ง from**) → `WorldMovementStuckEscapeRules.AllowMoveWhileStuck(true)` สรุปว่าฮีโร่ติดอยู่ในเนื้อวัตถุจึง **ปล่อยให้เดินทะลุทุกอย่าง** = ระบบบล็อกถูกปิดเงียบๆ เฉพาะครึ่งห้องที่มีร้านอยู่พอดี · อธิบายได้ว่าทำไม Fix 8/9/10 (ที่ทำให้ NPC มี solid จริงแล้ว) ยังไม่เห็นผล — solid มีอยู่ แต่ไม่มีใครถาม
+>
+> **แก้:** ไฟล์ใหม่ `ShopInteriorPlayAreaRules` (`ResolveBounds` ตั้งศูนย์กลางที่ interior root ตรงกับที่ `EnsurePatrolZone` สร้างจริง · `ContainsRoomPoint` เป็น guard) + แก้ `WorldMovementPlayAreaBoundsRules` จุดเดียวให้เรียกใช้และหา root จาก `ShopInteriorRoot`
+>
+> **🧪 Test (Fix 12):** `ShopInteriorPlayAreaRulesTests` (5 เคส) — ขอบเขตตรงกับห้องจริง · ครอบตำแหน่ง NPC ทั้งช่อง merchant/cashier · **regression guard: กล่องแบบเก่า (ศูนย์กลาง PlayerSpawn) ต้องกินไม่ถึงฝั่งเคาน์เตอร์** · ตามการย้าย root · นอกห้องถูกปฏิเสธ
+>
+> **🔧 Fix 12b — ออกจากวาร์ปแล้วต้องยืนหน้าวาร์ปนั้นเสมอ:** เปลี่ยนจาก "ใช้ตำแหน่งที่จำไว้ ถ้าเสียค่อย fallback" เป็น **"ยืนหน้าประตู/วาร์ปที่เพิ่งออกมาเสมอ"** ตามที่มิ้วสั่ง — ตำแหน่งที่จำไว้เป็นที่ไหนก็ได้ใน Main (หรือเป็น 0 ถ้าเข้าเมืองโดยไม่ผ่านวาร์ป) ซึ่งคือเหตุที่เด้งไปโผล่ที่อื่น · ฝั่ง Main ต้องรอฉากโหลดก่อนถึงจะหา `CommerceHubWarp` เจอ และมี bootstrap หลายตัวขยับผู้เล่นในเฟรมแรกๆ จึง**ใส่ตำแหน่งซ้ำ 12 เฟรม** (แพทเทิร์นเดียวกับ `ZoneWarpSpawnLateApplyBridge` ที่ใช้ 45 เฟรมอยู่แล้ว)
+>
+> **🔧 Fix 12c — บ่อน้ำ/ถังขยะยังเป็นจุดจิ๋ว:** `WellInteract` และ `TrashCanInteract` ตรึง ppu ไว้ที่ 64 กับ `Texture2D.whiteTexture` (4×4) → **0.06 world** อยู่ในวง trigger 1.2 · แม้ Fix 10a จะเอากำแพงล่องหนออกแล้วจนกด `[E]` ได้ แต่ภาพยังเล็กจนดูเหมือน "เข้าไปไม่ถึง" · **แก้:** ppu = ความกว้างเท็กซ์เจอร์ → ภาพ 1 หน่วย พอดีกับ trigger (solid ที่ได้ 0.9 ยังเล็กกว่า trigger จึงกด `[E]` ได้เหมือนเดิม)
+>
+> **⏳ ยังรอ manual runtime (ทำ automated แทนไม่ได้):** NC-A.7 (ชนต้นไม้/หิน · `[E]` chop/mine · ฟันหมดแล้วไม่มีกำแพงล่องหน) · NC-A.5 หลัง Fix 8 (ชน NPC ในร้านไม่ทะลุ · `[E]` เปิดร้านยังได้) · เดินลงน้ำใน Main ไม่ได้แล้ว หลัง Fix 8 · NC-A.1–A.4 · NC-B · NC-C · NC-D
 
 ---
 
@@ -138,7 +192,9 @@
 | `PlayerMovementBlockingBridge.cs` + hook `PlayerController` | [x] |
 | Fix 6: body collider บน root ที่มี tag Player (`WorldMovementPlayerBodyColliderHostRules`) | [x] 2026-08-26 |
 | Fix 7: solid ให้ gather node tree/rock (`WorldMovementGatherNodeObstacleRules` + `...SolidHost`) | [x] 2026-08-26 |
-| Manual NC-A.1–A.7 | [ ] มิ้ว re-test หลัง Fix 7 |
+| Fix 8a: rescan actor solid ทุกฉาก (`WorldMovementActorSolidRescanRules` + `...Host`) — NPC ร้านที่ spawn ช้า | [x] 2026-09-13 |
+| Fix 8b: solid ให้น้ำที่ rect rule ไม่ดูแล (`WorldMovementSceneWaterObstacleRules` + `...SolidHost`) — WaterZone ใน Main | [x] 2026-09-13 |
+| Manual NC-A.1–A.7 | [ ] มิ้ว re-test หลัง Fix 8 |
 
 **🛑 STOP §NC-A** — รัน manual โซน open world ก่อน NC-B
 

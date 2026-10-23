@@ -73,6 +73,14 @@ namespace FantasyMerchant.World
 
             EnsureMinInteractTriggerOnRoot(go);
 
+            // Placeholder dots (Well, and anything else still drawn from Texture2D.whiteTexture) would get
+            // a solid from the size floor that dwarfs the sprite, walling the hero off from their own
+            // [E] prompt. Only block what the player can see.
+            if (IsDotSizedSprite(go))
+            {
+                return;
+            }
+
             if (go.GetComponent<WorldMovementBlockingColliderMarker>() != null)
             {
                 return;
@@ -161,6 +169,14 @@ namespace FantasyMerchant.World
             triggerCol.size = new Vector2(
                 Mathf.Max(triggerCol.size.x, minX),
                 Mathf.Max(triggerCol.size.y, minY));
+        }
+
+        private static bool IsDotSizedSprite(GameObject go)
+        {
+            SpriteRenderer sr = go.GetComponent<SpriteRenderer>();
+            bool hasRenderedSprite = sr != null && sr.sprite != null;
+            Vector2 visibleWorldSize = hasRenderedSprite ? (Vector2)sr.bounds.size : Vector2.zero;
+            return WorldMovementSolidVisibilityRules.ShouldSkipSolid(hasRenderedSprite, visibleWorldSize);
         }
 
         private static Vector2 ResolveColliderSize(Transform t)

@@ -45,7 +45,10 @@ namespace FantasyMerchant.Map
             go.transform.position = new Vector3(6f, 2f, 0f);
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
             Texture2D t = Texture2D.whiteTexture;
-            sr.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 64f);
+
+            // One unit across (see WellInteract): at the old fixed 64 ppu this was a 0.06-unit speck
+            // inside a 1.2 interact trigger, so walking up to it looked like the hero could not reach.
+            sr.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), t.width);
             sr.color = new Color(0.25f, 0.25f, 0.25f, 1f);
             sr.sortingOrder = 3;
 
@@ -75,7 +78,7 @@ namespace FantasyMerchant.Map
             {
                 sr = gameObject.AddComponent<SpriteRenderer>();
                 Texture2D t = Texture2D.whiteTexture;
-                sr.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 64f);
+                sr.sprite = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), t.width);
             }
 
             sr.color = new Color(0.4f, 0.25f, 0.1f);

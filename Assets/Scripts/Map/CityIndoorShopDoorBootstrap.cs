@@ -152,7 +152,11 @@ namespace FantasyMerchant.Map
 
             SpriteRenderer sr = door.AddComponent<SpriteRenderer>();
             Texture2D tex = Texture2D.whiteTexture;
-            sr.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 64f);
+
+            // Pixels-per-unit is the texture width so the doorway fills its own 2.2 x 1.8 scale. The old
+            // fixed 64 drew this 4x4 texture at 0.14 x 0.11 world — a speck the player could not see,
+            // wrapped in a 2 x 1.6 interact trigger they could not find.
+            sr.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), tex.width);
             sr.color = new Color(0.35f, 0.55f, 0.85f, 0.9f);
             sr.sortingOrder = 5;
 

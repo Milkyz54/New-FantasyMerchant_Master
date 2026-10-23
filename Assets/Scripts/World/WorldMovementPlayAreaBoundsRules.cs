@@ -42,9 +42,11 @@ namespace FantasyMerchant.World
 
             if (ShopInteriorRegistry.TryGetBySceneName(sceneName, out ShopInteriorDef interior))
             {
-                bounds = new Bounds(
-                    interior.PlayerSpawn,
-                    new Vector3(interior.PatrolHalfExtents.x * 2f, interior.PatrolHalfExtents.y * 2f, 0.1f));
+                // Centred on the interior root, not on PlayerSpawn: the room is built around the root, and
+                // the old offset box cut the counter end of the shop out of the play area.
+                bounds = ShopInteriorPlayAreaRules.ResolveBounds(
+                    ResolveShopInteriorRootPosition(),
+                    interior.PatrolHalfExtents);
                 return true;
             }
 
@@ -147,6 +149,12 @@ namespace FantasyMerchant.World
 
             bounds = WorldMovementMainPlayAreaLayoutRules.DefaultPlayBounds;
             return true;
+        }
+
+        private static Vector3 ResolveShopInteriorRootPosition()
+        {
+            GameObject root = GameObject.Find("ShopInteriorRoot");
+            return root != null ? root.transform.position : Vector3.zero;
         }
 
         private static Bounds BuildBoundsFromTransform(Transform t)

@@ -123,11 +123,16 @@ namespace FantasyMerchant.Map
             go.transform.localScale = new Vector3(2.2f, 2.2f, 1f);
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
             Texture2D tex = Texture2D.whiteTexture;
+
+            // Pixels-per-unit is the texture width so the sprite is exactly one unit before scaling:
+            // at the old fixed 64 ppu this 4x4 texture rendered 0.06 units, which left every shop NPC a
+            // 0.14-unit speck on screen while its movement solid (r=0.3, scaled) was ten times that.
+            // One unit here means the NPC fills its 2.2 scale and the solid sits comfortably inside it.
             sr.sprite = Sprite.Create(
                 tex,
                 new Rect(0f, 0f, tex.width, tex.height),
                 new Vector2(0.5f, 0.5f),
-                64f);
+                tex.width);
             sr.color = color;
             sr.sortingOrder = 6;
         }

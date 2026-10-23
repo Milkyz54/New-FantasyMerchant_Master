@@ -1,4 +1,5 @@
 using FantasyMerchant.City;
+using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.NPC;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace FantasyMerchant.World
             EnsureOnPedestrians();
             EnsureOnType<EnemyChaseAI>();
             EnsureOnType<SimpleEnemy>();
+            EnsureOnType<RaidBossEnemy>();
             EnsureGiftInteractionColliders();
             EnsureLoanSharkColliders();
         }
