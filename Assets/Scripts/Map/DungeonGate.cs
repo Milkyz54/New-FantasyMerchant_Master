@@ -1,4 +1,5 @@
 using FantasyMerchant.City;
+using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -109,6 +110,14 @@ namespace FantasyMerchant.Map
             }
 
             if (!CanInteract())
+            {
+                return;
+            }
+
+            // A1: a run costs stamina, so the hero cannot farm the dungeon indefinitely. Charged here
+            // because this is the only place that loads the Dungeon scene; refusing leaves the gate
+            // untouched so the player can simply walk away and sleep.
+            if (!DungeonEntryStaminaBridge.TrySpendForEntry())
             {
                 return;
             }
