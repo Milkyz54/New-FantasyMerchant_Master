@@ -65,15 +65,15 @@ namespace FantasyMerchant.Combat.Dungeon
             int f = ClampFloor(floor);
             int reward = GetClearRewardGold(f);
             const bool skipScaling = true;
-            const int primary = 8;
-            const int secondary = 4;
+            const int primary = 20;
+            const int secondary = 10;
 
             switch (f)
             {
                 case 1:
                     return new[]
                     {
-                        Line(f, IdSlime, PrefabSlime, 12, reward, skipScaling)
+                        Line(f, IdSlime, PrefabSlime, 30, reward, skipScaling)
                     };
                 case 2:
                     return new[]
@@ -137,10 +137,10 @@ namespace FantasyMerchant.Combat.Dungeon
         private static IReadOnlyList<FloorMonsterLine> GetFloor10Lines(int reward, bool skipScaling)
         {
             const int f = 10;
-            const int mini = 2;
+            const int mini = 3;
             return new[]
             {
-                Line(f, IdPhantom, PrefabPhantom, 6, reward, skipScaling),
+                Line(f, IdPhantom, PrefabPhantom, 12, reward, skipScaling),
                 Line(f, IdSlime, PrefabSlime, mini, reward, skipScaling),
                 Line(f, IdGoblin, PrefabGoblin, mini, reward, skipScaling),
                 Line(f, IdWolf, PrefabWolf, mini, reward, skipScaling),

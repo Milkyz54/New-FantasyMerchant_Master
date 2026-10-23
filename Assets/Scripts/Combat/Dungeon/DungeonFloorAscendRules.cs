@@ -4,7 +4,12 @@ namespace FantasyMerchant.Combat.Dungeon
     public static class DungeonFloorAscendRules
     {
         public const int MinFloor = 1;
-        public const int MaxFloor = 10;
+        /// <summary>
+        /// Dungeon depth. Raised from 10 to 20 once layouts existed for floors 11-20; floors without an
+        /// ASCII grid build no walls at all, so this must never run ahead of
+        /// <see cref="DungeonFloorAsciiLayoutRules"/>.
+        /// </summary>
+        public const int MaxFloor = 20;
 
         public static int GetNextFloor(int currentFloor)
         {

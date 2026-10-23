@@ -12,16 +12,20 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void GetNextFloor_FromFloor10_Stays10()
+        public void GetNextFloor_FromMaxFloor_StaysAtMaxFloor()
         {
-            Assert.AreEqual(10, DungeonFloorAscendRules.GetNextFloor(10));
+            Assert.AreEqual(
+                DungeonFloorAscendRules.MaxFloor,
+                DungeonFloorAscendRules.GetNextFloor(DungeonFloorAscendRules.MaxFloor));
+            Assert.AreEqual(11, DungeonFloorAscendRules.GetNextFloor(10), "Floor 10 is a mid point now, not the end.");
         }
 
         [Test]
-        public void ShouldExitDungeonAfterClear_Floor9_False_Floor10_True()
+        public void ShouldExitDungeonAfterClear_OnlyOnMaxFloor()
         {
             Assert.IsFalse(DungeonFloorAscendRules.ShouldExitDungeonAfterClear(9));
-            Assert.IsTrue(DungeonFloorAscendRules.ShouldExitDungeonAfterClear(10));
+            Assert.IsFalse(DungeonFloorAscendRules.ShouldExitDungeonAfterClear(10));
+            Assert.IsTrue(DungeonFloorAscendRules.ShouldExitDungeonAfterClear(DungeonFloorAscendRules.MaxFloor));
         }
 
         [Test]
@@ -29,19 +33,23 @@ namespace FantasyMerchant.Tests.Editor
         {
             Assert.IsTrue(DungeonFloorAscendRules.CanAscendViaStairs(1));
             Assert.IsTrue(DungeonFloorAscendRules.CanAscendViaStairs(9));
-            Assert.IsFalse(DungeonFloorAscendRules.CanAscendViaStairs(10));
-            Assert.IsTrue(DungeonFloorAscendRules.CanExitViaStairsOnMaxFloor(10));
+            Assert.IsTrue(DungeonFloorAscendRules.CanAscendViaStairs(10));
+            Assert.IsFalse(DungeonFloorAscendRules.CanAscendViaStairs(DungeonFloorAscendRules.MaxFloor));
+            Assert.IsFalse(DungeonFloorAscendRules.CanExitViaStairsOnMaxFloor(10));
+            Assert.IsTrue(DungeonFloorAscendRules.CanExitViaStairsOnMaxFloor(DungeonFloorAscendRules.MaxFloor));
         }
 
         [Test]
-        public void TryCompleteFloorClear_Floor9_UnlocksStairs_Floor10_DoesNot()
+        public void TryCompleteFloorClear_UnlocksStairs_ExceptOnMaxFloor()
         {
             DungeonFloorAscendAuthority.ResetForNewRun();
             Assert.IsTrue(DungeonFloorAscendAuthority.TryCompleteFloorClear(9));
             Assert.IsTrue(DungeonFloorAscendAuthority.StairsUnlocked);
 
             DungeonFloorAscendAuthority.ResetForNewRun();
-            Assert.IsFalse(DungeonFloorAscendAuthority.TryCompleteFloorClear(10));
+            Assert.IsTrue(DungeonFloorAscendAuthority.TryCompleteFloorClear(10));
+            Assert.IsFalse(
+                DungeonFloorAscendAuthority.TryCompleteFloorClear(DungeonFloorAscendRules.MaxFloor));
             Assert.IsFalse(DungeonFloorAscendAuthority.StairsUnlocked);
         }
 
