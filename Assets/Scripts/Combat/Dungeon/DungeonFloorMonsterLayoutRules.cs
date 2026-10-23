@@ -57,7 +57,10 @@ namespace FantasyMerchant.Combat.Dungeon
         public static int GetClearRewardGold(int floor)
         {
             int f = ClampFloor(floor);
-            return 100 + (f - 1) * 50;
+            // Cut tenfold so a floor clear is pocket change next to what the player carries home.
+            // Income is meant to come from selling drops, which is what makes dying on the way out cost
+            // something; a floor that paid 100-1050 gold by itself made the loot irrelevant.
+            return 10 + (f - 1) * 5;
         }
 
         public static IReadOnlyList<FloorMonsterLine> GetSpawnLines(int floor)

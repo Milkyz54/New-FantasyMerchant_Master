@@ -14,7 +14,19 @@ namespace FantasyMerchant.UI
         /// <summary>Item is in this merchant's buy catalog (<see cref="ItemDbEntry.npcShopId"/> + <see cref="ItemDbEntry.npcBuyPrice"/>).</summary>
         public static bool MatchesMerchantCatalog(ItemDbEntry entry, NpcMerchantShopKind merchantKind)
         {
-            if (entry == null || entry.npcBuyPrice <= 0 || string.IsNullOrWhiteSpace(entry.npcShopId))
+            if (entry == null)
+            {
+                return false;
+            }
+
+            // Dungeon haul sells to any merchant on the lane. Materials carry no npcBuyPrice or shopId,
+            // so they could never pass the catalogue check below and had nowhere to be sold at all.
+            if (CommerceZoneUniversalSellRules.IsUniversallySellable(entry.category, entry.sellPrice))
+            {
+                return true;
+            }
+
+            if (entry.npcBuyPrice <= 0 || string.IsNullOrWhiteSpace(entry.npcShopId))
             {
                 return false;
             }

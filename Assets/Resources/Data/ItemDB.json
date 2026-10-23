@@ -253,7 +253,8 @@
       "nameTh": "แร่เหล็กดิบ",
       "nameEn": "Iron Ore",
       "category": "mineral",
-      "sellPrice": 50
+      "sellPrice": 45,
+      "tier": "Uncommon"
     },
     {
       "id": "StoneOre",
@@ -277,7 +278,8 @@
       "nameTh": "แร่เงิน",
       "nameEn": "Silver Ore",
       "category": "mineral",
-      "sellPrice": 50
+      "sellPrice": 80,
+      "tier": "Rare"
     },
     {
       "id": "SteelBar",
@@ -293,7 +295,8 @@
       "nameTh": "ถ่านหิน",
       "nameEn": "Coal",
       "category": "mineral",
-      "sellPrice": 50
+      "sellPrice": 25,
+      "tier": "Common"
     },
     {
       "id": "Crystal",
@@ -301,8 +304,26 @@
       "nameTh": "ผลึกคริสตัล",
       "nameEn": "Crystal",
       "category": "mineral",
-      "tier": "Rare",
-      "sellPrice": 50
+      "tier": "Epic",
+      "sellPrice": 100
+    },
+    {
+      "id": "AnimalFur",
+      "docId": "MT008",
+      "nameTh": "หนังสัตว์",
+      "nameEn": "Animal Fur",
+      "category": "material",
+      "tier": "Uncommon",
+      "sellPrice": 35
+    },
+    {
+      "id": "Bone",
+      "docId": "MT009",
+      "nameTh": "กระดูก",
+      "nameEn": "Bone",
+      "category": "material",
+      "tier": "Common",
+      "sellPrice": 30
     },
     {
       "id": "BrassGear",
@@ -310,7 +331,8 @@
       "nameTh": "เฟืองทองแดง",
       "nameEn": "Brass Gear",
       "category": "mineral",
-      "sellPrice": 50
+      "sellPrice": 60,
+      "tier": "Rare"
     },
     {
       "id": "WoodLog",
@@ -318,7 +340,8 @@
       "nameTh": "ไม้",
       "nameEn": "Wood Log",
       "category": "natural",
-      "sellPrice": 50
+      "sellPrice": 20,
+      "tier": "Common"
     },
     {
       "id": "GatherStone",
