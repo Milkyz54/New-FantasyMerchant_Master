@@ -11,6 +11,14 @@ namespace FantasyMerchant.Combat.Dungeon
         [SerializeField] private float attackRange = 0.8f;
         [SerializeField] private float attackCooldown = 0.4f;
         [SerializeField] private float attackStaminaCost = 5f;
+
+        /// <summary>Balance hook — the scenes store the legacy cost, so it is replaced after load.</summary>
+        public float AttackStaminaCost => attackStaminaCost;
+
+        public void SetAttackStaminaCostForBalance(float cost)
+        {
+            attackStaminaCost = Mathf.Max(0f, cost);
+        }
         [SerializeField] private LayerMask enemyLayer;
         [SerializeField] private PlayerController controller;
         [SerializeField] private HeroRosterSystem heroRoster;

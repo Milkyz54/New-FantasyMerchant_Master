@@ -15,6 +15,14 @@ namespace FantasyMerchant.Player
         [SerializeField] private float attackDamage = 10f;
         [SerializeField] private float attackRange = 1.2f;
         [SerializeField] private float attackStaminaCost = 5f;
+
+        /// <summary>Balance hook — the scenes store the legacy cost, so it is replaced after load.</summary>
+        public float AttackStaminaCost => attackStaminaCost;
+
+        public void SetAttackStaminaCostForBalance(float cost)
+        {
+            attackStaminaCost = Mathf.Max(0f, cost);
+        }
         [SerializeField] private KeyCode attackKeyPrimary = KeyCode.Space;
         [SerializeField] private KeyCode attackKeySecondary = KeyCode.None;
         [SerializeField] private int attackMouseButton = 0;
