@@ -177,6 +177,10 @@ namespace FantasyMerchant.Player
 
         private void ApplyGoldPenalty()
         {
+            // The money is in the haul now, so that is what dying costs. Applied before the gold step
+            // because it must happen even when the ledger is missing or the player is broke.
+            FantasyMerchant.Combat.Dungeon.DungeonHaulPenaltyBridge.ApplyHaulLoss("You went down");
+
             LedgerSystem ledger = LedgerSystem.Instance;
             if (ledger == null)
             {
