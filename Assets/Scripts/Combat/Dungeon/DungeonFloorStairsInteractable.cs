@@ -56,6 +56,14 @@ namespace FantasyMerchant.Combat.Dungeon
                 return false;
             }
 
+            // §3b: the way down is earned. Clearing the mobs only opens the boss door; the stairs wait
+            // for the floor boss to fall. The always-open escape exit (^) is a separate interactable, so
+            // the player is never stranded.
+            if (!DungeonFloorBossRules.CanUseStairs(DungeonFloorBossHost.IsFloorBossDefeated))
+            {
+                return false;
+            }
+
             int floor = DungeonSystem.Instance.CurrentFloor;
             return DungeonFloorAscendRules.CanAscendViaStairs(floor) ||
                    DungeonFloorAscendRules.CanExitViaStairsOnMaxFloor(floor);
