@@ -36,7 +36,6 @@ namespace FantasyMerchant.Tests.Editor
             ResetSingleton(typeof(InventorySystem));
             ResetSingleton(typeof(BuildingSystem));
             ResetSingleton(typeof(AnimalFarmSystem));
-            LoanApeSabotageDayGuard.ResetForTests();
 
             ledgerGo = new GameObject("ledger");
             rosterGo = new GameObject("roster");
@@ -84,7 +83,6 @@ namespace FantasyMerchant.Tests.Editor
 
             DestroyAll<BuildingSystem>();
             PlayerPrefs.DeleteKey("FantasyMerchant.SaveFile");
-            LoanApeSabotageDayGuard.ResetForTests();
         }
 
         [Test]
@@ -161,14 +159,14 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void ApeSabotageDayGuard_SurvivesSaveLoad()
         {
-            LoanApeSabotageDayGuard.MarkRunOnDay(7);
+            city.MarkApeSabotageDay(7);
             GameSaveFile captured = save.CaptureCurrentState();
-            LoanApeSabotageDayGuard.ResetForTests();
+            Assert.AreEqual(7, captured.apeSabotageLastDayIndex);
+            city.MarkApeSabotageDay(-1);
 
             save.ApplySaveFile(captured);
 
-            Assert.AreEqual(7, LoanApeSabotageDayGuard.LastExecutedDayIndex);
-            Assert.IsTrue(LoanApeSabotageDayGuard.HasRunOnDay(7));
+            Assert.AreEqual(7, city.LastApeSabotageDayIndex);
         }
 
         [Test]
@@ -190,7 +188,7 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(1, city.UnlockedBuildingCount, "legacy save must not wipe city state");
             Assert.AreEqual(1, building.GetPlacedBuildings().Count);
             Assert.IsFalse(building.IsPlacedDamaged("abc"));
-            Assert.AreEqual(-1, LoanApeSabotageDayGuard.LastExecutedDayIndex);
+            Assert.AreEqual(-1, city.LastApeSabotageDayIndex);
         }
 
         private static void DestroyAll<T>() where T : Component

@@ -69,6 +69,7 @@ namespace FantasyMerchant.City
         [SerializeField] private int defaultRaidDurabilityMax = 100;
         private readonly Dictionary<string, int> buildingTiers = new Dictionary<string, int>();
         private int delinquentDays;
+        private int lastApeSabotageDayIndex = -1;
         private const string Phase3UnlockAnnouncement = "The city has grown! Watch out... a boss raid is coming.";
 
         public int UnlockedBuildingCount => unlockedBuildingIds.Count;
@@ -539,11 +540,17 @@ namespace FantasyMerchant.City
             return true;
         }
 
+        /// <summary>
+        /// V9 §21.2 — Ape damages every unlocked building at once (no tier loss). Returns the first newly damaged id
+        /// (ordinal order) or empty when nothing new was damaged. Daily gating lives in <see cref="LoanApeSabotageExecutor"/>.
+        /// </summary>
         public string ApplyApeSabotage()
         {
-            return CommercialPadApeSabotageBridge.TryApply(this);
+            List<string> newlyDamaged = ApplyApeSabotageToAllUnlocked();
+            return newlyDamaged.Count > 0 ? newlyDamaged[0] : string.Empty;
         }
 
+        /// <summary>V9 §21.2 — damages one building without tier loss. Already-damaged buildings are not hit again (returns empty).</summary>
         public string ApplyApeSabotageToBuildingId(string buildingId)
         {
             if (string.IsNullOrWhiteSpace(buildingId) || !unlockedBuildingIds.Contains(buildingId))
@@ -551,15 +558,67 @@ namespace FantasyMerchant.City
                 return string.Empty;
             }
 
-            damagedBuildingIds.Add(buildingId);
+            return damagedBuildingIds.Add(buildingId) ? buildingId : string.Empty;
+        }
 
-            // Tier damage represents broken facilities that require recovery.
-            if (buildingTiers.TryGetValue(buildingId, out int tier) && tier > 1)
+        /// <summary>V9 §21.2 — damages all unlocked, not-yet-damaged buildings. Returns the newly damaged ids (ordinal order).</summary>
+        public List<string> ApplyApeSabotageToAllUnlocked()
+        {
+            List<string> ids = new List<string>(unlockedBuildingIds);
+            ids.Sort(System.StringComparer.Ordinal);
+            List<string> newlyDamaged = new List<string>();
+            for (int i = 0; i < ids.Count; i++)
             {
-                buildingTiers[buildingId] = tier - 1;
+                if (damagedBuildingIds.Add(ids[i]))
+                {
+                    newlyDamaged.Add(ids[i]);
+                }
             }
 
-            return buildingId;
+            return newlyDamaged;
+        }
+
+        /// <summary>Currently damaged building ids (ordinal order).</summary>
+        public List<string> GetDamagedBuildingIds()
+        {
+            List<string> ids = new List<string>(damagedBuildingIds);
+            ids.Sort(System.StringComparer.Ordinal);
+            return ids;
+        }
+
+        /// <summary>V9 §21.2 — tier −1 for the given damaged buildings (minimum tier 1). Returns how many dropped.</summary>
+        public int DropTierForDamagedBuildings(IList<string> buildingIds)
+        {
+            if (buildingIds == null)
+            {
+                return 0;
+            }
+
+            int dropped = 0;
+            for (int i = 0; i < buildingIds.Count; i++)
+            {
+                string id = buildingIds[i];
+                if (string.IsNullOrWhiteSpace(id) || !damagedBuildingIds.Contains(id))
+                {
+                    continue;
+                }
+
+                if (buildingTiers.TryGetValue(id, out int tier) && tier > 1)
+                {
+                    buildingTiers[id] = tier - 1;
+                    dropped++;
+                }
+            }
+
+            return dropped;
+        }
+
+        /// <summary>V9 §21.2 — last game day index the Ape sabotage ran (-1 = never). Persisted via CityBuildingSaveBridge.</summary>
+        public int LastApeSabotageDayIndex => lastApeSabotageDayIndex;
+
+        public void MarkApeSabotageDay(int dayIndex)
+        {
+            lastApeSabotageDayIndex = dayIndex < 0 ? -1 : dayIndex;
         }
 
         private bool UpgradeBuildingTier(string buildingId, string requiredHeartId, int sinkValue, int heartAmount)

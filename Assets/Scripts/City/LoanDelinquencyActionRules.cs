@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace FantasyMerchant.City
 {
-    /// <summary>Loan Ape warning/sabotage only when an active loan is 3+ days delinquent; no loan = no smash.</summary>
+    /// <summary>Loan Ape warning from day 1; sabotage only when an active loan is MORE than 3 days delinquent (day 4, V9 §21.2); no loan = no smash.</summary>
     public static class LoanDelinquencyActionRules
     {
         public const int WarningThresholdDays = 1;
@@ -23,7 +23,7 @@ namespace FantasyMerchant.City
         public static bool ShouldRunApeSabotage(CityFinanceSystem finance)
         {
             return HasActiveLoan(finance)
-                && LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays >= SabotageThresholdDays;
+                && LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays > SabotageThresholdDays;
         }
 
         public static int GetDisplayOverdueDays(CityFinanceSystem finance)

@@ -56,7 +56,8 @@ namespace FantasyMerchant.Tests.Editor
             finance.TickDailyFinance();
             LoanDelinquencyStreakBridge.RefreshAfterFinanceDayTick(finance, 5);
             Assert.AreEqual(3, LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays);
-            Assert.IsTrue(LoanDelinquencyActionRules.ShouldRunApeSabotage(finance));
+            // V9 §21.2 (owner-approved expected-value change): sabotage only when MORE than 3 days overdue (day 4).
+            Assert.IsFalse(LoanDelinquencyActionRules.ShouldRunApeSabotage(finance));
 
             Object.DestroyImmediate(ledgerGo);
             Object.DestroyImmediate(inventoryGo);

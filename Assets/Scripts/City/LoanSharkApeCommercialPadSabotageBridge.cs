@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 namespace FantasyMerchant.City
 {
-    /// <summary>World-space Ape walk-in that damages only commercial-pad buildings when loan is 3+ days overdue.</summary>
+    /// <summary>World-space Ape walk-in (visual only, V9 §21.2) when the loan is more than 3 days overdue.</summary>
     public sealed class LoanSharkApeCommercialPadSabotageBridge : MonoBehaviour
     {
         private const string HostName = "__LoanSharkApeCommercialPadSabotageBridge";
@@ -72,25 +72,18 @@ namespace FantasyMerchant.City
                 yield break;
             }
 
+            // V9 §21.2 — data damage runs only in LoanApeSabotageExecutor (CityFinanceSystem day tick).
+            // This walk-in is visual only so the two paths can never damage twice.
             CityBuildingSystem city = Object.FindFirstObjectByType<CityBuildingSystem>(FindObjectsInactive.Include);
-            string sabotagedId = CommercialPadApeSabotageBridge.TryApply(city);
             bool hasVisualTarget = CommercialPadApeSabotageCityIndoorScopeBridge.HasVisualTarget(city);
-            if (string.IsNullOrWhiteSpace(sabotagedId) && !hasVisualTarget)
+            if (!hasVisualTarget)
             {
-                Debug.LogWarning("[LoanSharkApe] Sabotage skipped — no commercial-pad target in commerce zone.");
+                Debug.LogWarning("[LoanSharkApe] Walk-in skipped — no commercial-pad visual target in commerce zone.");
                 yield break;
             }
 
             lastSabotageDayIndex = dayIndex;
-
-            if (!string.IsNullOrWhiteSpace(sabotagedId))
-            {
-                Debug.Log($"[LoanSharkApe] Sabotaged commercial building {sabotagedId}.");
-            }
-            else if (hasVisualTarget)
-            {
-                Debug.Log("[LoanSharkApe] Visual walk-in — commerce pad target (tier damage skipped).");
-            }
+            Debug.Log("[LoanSharkApe] Visual walk-in — commerce pad target (damage handled by LoanApeSabotageExecutor).");
 
             yield return PlayWalkInRoutine();
         }

@@ -239,6 +239,103 @@ namespace FantasyMerchant.City
             return count;
         }
 
+        /// <summary>V9 §21.2 — Ape damages every placed BuildingDB building at once. Returns newly damaged guids (already damaged are skipped).</summary>
+        public List<string> MarkAllPlacedDamaged()
+        {
+            var newlyDamaged = new List<string>();
+            for (int i = 0; i < placed.Count; i++)
+            {
+                PlacedBuilding p = placed[i];
+                if (p == null || p.isDamaged || string.IsNullOrWhiteSpace(p.instanceGuid) || string.IsNullOrWhiteSpace(p.buildingId))
+                {
+                    continue;
+                }
+
+                p.isDamaged = true;
+                newlyDamaged.Add(p.instanceGuid);
+            }
+
+            if (newlyDamaged.Count > 0)
+            {
+                PlacementsChanged?.Invoke();
+            }
+
+            return newlyDamaged;
+        }
+
+        /// <summary>Guids of placed instances that are currently damaged.</summary>
+        public List<string> GetDamagedPlacedGuids()
+        {
+            var guids = new List<string>();
+            for (int i = 0; i < placed.Count; i++)
+            {
+                PlacedBuilding p = placed[i];
+                if (p != null && p.isDamaged && !string.IsNullOrWhiteSpace(p.instanceGuid))
+                {
+                    guids.Add(p.instanceGuid);
+                }
+            }
+
+            return guids;
+        }
+
+        /// <summary>
+        /// V9 §21.2 (overdue ≥ 7) — tier −1 for the given damaged instances by reversing one BuildingUpgrade row
+        /// (toId → fromId). Tier-1 buildings (no row ends at their id) are unchanged. Returns how many dropped.
+        /// </summary>
+        public int DowngradeDamagedPlacedOneTier(IList<string> instanceGuids)
+        {
+            if (instanceGuids == null || instanceGuids.Count == 0)
+            {
+                return 0;
+            }
+
+            BuildingDataCatalog.EnsureLoaded();
+            BuildingUpgradeRootJson up = BuildingDataCatalog.Upgrades;
+            if (up?.rows == null)
+            {
+                return 0;
+            }
+
+            int dropped = 0;
+            for (int g = 0; g < instanceGuids.Count; g++)
+            {
+                PlacedBuilding p = FindPlaced(instanceGuids[g]);
+                if (p == null || !p.isDamaged)
+                {
+                    continue;
+                }
+
+                for (int r = 0; r < up.rows.Length; r++)
+                {
+                    BuildingUpgradeRowJson row = up.rows[r];
+                    if (row == null || string.IsNullOrWhiteSpace(row.fromId)
+                        || !string.Equals(row.toId, p.buildingId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    AddCount(p.buildingId, -1);
+                    p.buildingId = row.fromId.Trim();
+                    AddCount(p.buildingId, 1);
+                    if (p.cumulativeInvestGold > 0)
+                    {
+                        p.cumulativeInvestGold = Mathf.Max(0, p.cumulativeInvestGold - Mathf.Max(0, row.goldCost));
+                    }
+
+                    dropped++;
+                    break;
+                }
+            }
+
+            if (dropped > 0)
+            {
+                PlacementsChanged?.Invoke();
+            }
+
+            return dropped;
+        }
+
         private PlacedBuilding FindPlaced(string instanceGuid)
         {
             if (string.IsNullOrWhiteSpace(instanceGuid))

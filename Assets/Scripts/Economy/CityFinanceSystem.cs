@@ -234,18 +234,16 @@ namespace FantasyMerchant.Economy
 
             city?.SetDelinquentDays(delinquentDays);
 
-            string sabotagedBuildingId = delinquencySystem != null
-                ? delinquencySystem.Evaluate(delinquentDays)
-                : string.Empty;
-            if (city != null && string.IsNullOrWhiteSpace(sabotagedBuildingId) && delinquentDays > apeSabotageThresholdDays)
+            delinquencySystem?.Evaluate(delinquentDays);
+            // V9 §21.2 — single sabotage path (LoanApeSabotageExecutor), at most once per game day.
+            if (delinquentDays > apeSabotageThresholdDays)
             {
-                sabotagedBuildingId = city.ApplyApeSabotage();
-            }
-
-            if (!string.IsNullOrWhiteSpace(sabotagedBuildingId))
-            {
-                UIManager.Instance?.ShowPrompt(
-                    $"Ape Loan Broker sabotaged {BuildingDataCatalog.GetBuildingDisplayName(sabotagedBuildingId)} due to overdue debt!");
+                LoanApeSabotageExecutor.Result sabotage = LoanApeSabotageExecutor.ExecuteForCurrentDay(city, delinquentDays);
+                if (sabotage.HasEffect)
+                {
+                    UIManager.Instance?.ShowPrompt(
+                        $"Ape Loan Broker damaged {sabotage.NewlyDamagedTotal} building(s) due to overdue debt!");
+                }
             }
         }
 
