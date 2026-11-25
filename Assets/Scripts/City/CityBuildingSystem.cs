@@ -307,6 +307,12 @@ namespace FantasyMerchant.City
             int total = 0;
             foreach (string buildingId in unlockedBuildingIds)
             {
+                // V9 §21.3 (C03): damaged buildings earn nothing and are not charged maintenance until repaired.
+                if (damagedBuildingIds.Contains(buildingId))
+                {
+                    continue;
+                }
+
                 int tier = GetBuildingTier(buildingId);
                 total += GetMaintenanceCostForTier(buildingId, tier);
             }
