@@ -35,7 +35,7 @@ namespace FantasyMerchant.Economy
         [SerializeField] private DailyCycleSystem dailyCycle;
         [SerializeField] private CityBuildingSystem city;
         [SerializeField] private DelinquencySystem delinquencySystem;
-        [SerializeField] private int apeSabotageThresholdDays = 5;
+        [SerializeField] private int apeSabotageThresholdDays = 3;
         [SerializeField] private bool loansEnabled = true;
 
         private readonly List<LoanPlan> loanPlans = new List<LoanPlan>();

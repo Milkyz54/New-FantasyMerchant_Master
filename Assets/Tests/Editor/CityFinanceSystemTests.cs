@@ -124,8 +124,18 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void DelinquentMoreThanFiveDays_TriggersApeSabotage()
+        public void DelinquentMoreThanThreeDays_TriggersApeSabotage()
         {
+            // V9 §21.2 / owner Q1 (rev 63): Ape threshold is "> 3" overdue days (was "> 5").
+            // Isolation: the Ape executor resolves BuildingSystem globally; remove leftovers from other tests.
+            foreach (BuildingSystem stray in Object.FindObjectsByType<BuildingSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Object.DestroyImmediate(stray.gameObject);
+            }
+
+            typeof(BuildingSystem).GetProperty("Instance", BindingFlags.Public | BindingFlags.Static)
+                ?.GetSetMethod(true)?.Invoke(null, new object[] { null });
+
             var ledgerGo = new GameObject("ledger");
             var invGo = new GameObject("inventory");
             var cityGo = new GameObject("city");
@@ -151,13 +161,18 @@ namespace FantasyMerchant.Tests.Editor
             city.Initialize(ledger, inventory);
 
             finance.Initialize(ledger, city, daily);
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 3; i++)
             {
                 finance.TickDailyFinance();
             }
 
-            Assert.Greater(finance.DelinquentDays, 5);
-            Assert.IsTrue(city.IsBuildingDamaged("AMUSEMENT_PARK"));
+            Assert.AreEqual(3, finance.DelinquentDays);
+            Assert.IsFalse(city.IsBuildingDamaged("AMUSEMENT_PARK"), "overdue 3 → no Ape yet");
+
+            finance.TickDailyFinance();
+
+            Assert.AreEqual(4, finance.DelinquentDays);
+            Assert.IsTrue(city.IsBuildingDamaged("AMUSEMENT_PARK"), "overdue 4 (> 3) → Ape damages the only building");
 
             Object.DestroyImmediate(ledgerGo);
             Object.DestroyImmediate(invGo);
