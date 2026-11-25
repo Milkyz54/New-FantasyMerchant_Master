@@ -37,7 +37,14 @@ namespace FantasyMerchant.City
                 }
             }
 
-            return count;
+            // V9 §21.3 — damaged AM007 copies earn nothing until repaired.
+            BuildingSystem buildingSystem = BuildingPlacementRuntimeResolver.ResolveBuildingSystem();
+            if (buildingSystem != null)
+            {
+                count -= buildingSystem.CountDamagedForBuildingId(Am007NightIncomeWindowRules.BuildingId);
+            }
+
+            return Mathf.Max(0, count);
         }
 
         public static bool HasActiveAm007()

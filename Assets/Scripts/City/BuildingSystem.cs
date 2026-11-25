@@ -336,6 +336,70 @@ namespace FantasyMerchant.City
             return dropped;
         }
 
+        /// <summary>V9 §21.4 — repair cost ratio of cumulative investment (TARGET 0.40, playtest before locking).</summary>
+        public const float RepairInvestRatio = 0.40f;
+
+        /// <summary>
+        /// V9 §21.4 — purchase price + upgrade gold up to the current tier (no hearts).
+        /// Legacy placements (0) fall back to the BuildingDB npcBuyPrice of the current id.
+        /// </summary>
+        public static int ResolveCumulativeInvestGold(PlacedBuilding p)
+        {
+            if (p == null)
+            {
+                return 0;
+            }
+
+            if (p.cumulativeInvestGold > 0)
+            {
+                return p.cumulativeInvestGold;
+            }
+
+            BuildingDataCatalog.EnsureLoaded();
+            return BuildingDataCatalog.TryGetBuilding(p.buildingId, out BuildingEntryJson def) && def != null
+                ? Mathf.Max(0, def.npcBuyPrice)
+                : 0;
+        }
+
+        public static int ComputeRepairCost(int cumulativeInvestGold)
+        {
+            return Mathf.Max(0, Mathf.FloorToInt(RepairInvestRatio * Mathf.Max(0, cumulativeInvestGold)));
+        }
+
+        /// <summary>V9 §21.4 — gold to repair one damaged placed building; false when not damaged / unknown.</summary>
+        public bool TryGetPlacedRepairCost(string instanceGuid, out int goldCost)
+        {
+            goldCost = 0;
+            PlacedBuilding p = FindPlaced(instanceGuid);
+            if (p == null || !p.isDamaged)
+            {
+                return false;
+            }
+
+            goldCost = ComputeRepairCost(ResolveCumulativeInvestGold(p));
+            return true;
+        }
+
+        /// <summary>
+        /// V9 §21.4 — repairs one damaged building (individually, no interest), paying through Ledger "BuildingRepair".
+        /// A second call on the same building is a no-op (not damaged), so repair is never charged twice.
+        /// </summary>
+        public bool TryRepairPlaced(string instanceGuid)
+        {
+            ResolveServices();
+            if (!TryGetPlacedRepairCost(instanceGuid, out int cost) || ledger == null)
+            {
+                return false;
+            }
+
+            if (cost > 0 && !ledger.TryRecordExpense("BuildingRepair", cost))
+            {
+                return false;
+            }
+
+            return SetPlacedDamaged(instanceGuid, false);
+        }
+
         private PlacedBuilding FindPlaced(string instanceGuid)
         {
             if (string.IsNullOrWhiteSpace(instanceGuid))
@@ -459,7 +523,8 @@ namespace FantasyMerchant.City
             {
                 instanceGuid = Guid.NewGuid().ToString("N"),
                 buildingId = def.id,
-                placementSceneName = BuildingPlacementVisualScope.CaptureActiveSceneName()
+                placementSceneName = BuildingPlacementVisualScope.CaptureActiveSceneName(),
+                cumulativeInvestGold = Mathf.Max(0, def.npcBuyPrice)
             };
             if (worldSpawnPosition.HasValue)
             {
@@ -836,6 +901,12 @@ namespace FantasyMerchant.City
                     continue;
                 }
 
+                // V9 §21.3 — damaged buildings are not charged opex until repaired.
+                if (p.isDamaged)
+                {
+                    continue;
+                }
+
                 if (!BuildingDataCatalog.TryGetBuilding(p.buildingId, out BuildingEntryJson def))
                 {
                     continue;
@@ -926,6 +997,7 @@ namespace FantasyMerchant.City
                         return false;
                     }
 
+                    p.cumulativeInvestGold = ResolveCumulativeInvestGold(p) + cost;
                     p.buildingId = row.toId;
                     AddCount(row.fromId, -1);
                     AddCount(row.toId, 1);

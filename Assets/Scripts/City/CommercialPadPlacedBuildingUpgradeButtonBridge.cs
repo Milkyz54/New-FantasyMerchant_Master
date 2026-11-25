@@ -25,6 +25,17 @@ namespace FantasyMerchant.City
                 return new CommercialUpgradeButtonState(false, "Upgrade");
             }
 
+            // V9 §21.4 — a damaged building shows Repair (40% of investment) on the same button instead of Upgrade.
+            BuildingSystem repairSystem = Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
+            if (repairSystem != null && repairSystem.TryGetPlacedRepairCost(instanceGuid.Trim(), out int repairCost))
+            {
+                LedgerSystem repairLedger = Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
+                int repairGold = repairLedger != null ? repairLedger.Gold : 0;
+                return repairGold >= repairCost
+                    ? new CommercialUpgradeButtonState(true, $"Repair ({repairCost}G)")
+                    : new CommercialUpgradeButtonState(false, $"Repair: need {repairCost}G");
+            }
+
             BuildingDataCatalog.EnsureLoaded();
             BuildingUpgradeRootJson upgrades = BuildingDataCatalog.Upgrades;
             if (upgrades?.rows == null)
@@ -70,7 +81,18 @@ namespace FantasyMerchant.City
             }
 
             BuildingSystem bs = Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
-            return bs != null && bs.TryUpgradePlaced(instanceGuid.Trim(), PlayerStats.Instance);
+            if (bs == null)
+            {
+                return false;
+            }
+
+            string guid = instanceGuid.Trim();
+            if (bs.IsPlacedDamaged(guid))
+            {
+                return bs.TryRepairPlaced(guid);
+            }
+
+            return bs.TryUpgradePlaced(guid, PlayerStats.Instance);
         }
     }
 }
