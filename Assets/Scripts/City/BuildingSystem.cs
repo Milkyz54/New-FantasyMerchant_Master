@@ -255,8 +255,8 @@ namespace FantasyMerchant.City
             return guids;
         }
 
-        /// <summary>V9 §21.4 — repair cost ratio of cumulative investment (TARGET 0.40, playtest before locking).</summary>
-        public const float RepairInvestRatio = 0.40f;
+        /// <summary>V9 §21.4 — repair cost = 40% of cumulative investment (TARGET, playtest before locking). Integer percent avoids float rounding.</summary>
+        public const int RepairInvestPercent = 40;
 
         /// <summary>
         /// V9 §21.4 — purchase price + upgrade gold up to the current tier (no hearts).
@@ -280,9 +280,11 @@ namespace FantasyMerchant.City
                 : 0;
         }
 
+        /// <summary>V9 §21.4 — repairCost = floor(0.40 × (build price + upgrade gold to current tier)); hearts excluded.</summary>
         public static int ComputeRepairCost(int cumulativeInvestGold)
         {
-            return Mathf.Max(0, Mathf.FloorToInt(RepairInvestRatio * Mathf.Max(0, cumulativeInvestGold)));
+            long invest = Mathf.Max(0, cumulativeInvestGold);
+            return (int)(invest * RepairInvestPercent / 100L);
         }
 
         /// <summary>V9 §21.4 — gold to repair one damaged placed building; false when not damaged / unknown.</summary>

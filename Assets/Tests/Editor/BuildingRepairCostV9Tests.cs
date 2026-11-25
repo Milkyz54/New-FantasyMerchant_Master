@@ -61,9 +61,49 @@ namespace FantasyMerchant.Tests.Editor
         [TestCase(50000, 20000)]
         [TestCase(12345, 4938)]
         [TestCase(0, 0)]
+        [TestCase(200000, 80000)]
+        [TestCase(1, 0)]
+        [TestCase(3, 1)]
         public void ComputeRepairCost_IsFloorFortyPercent(int invest, int expected)
         {
             Assert.AreEqual(expected, BuildingSystem.ComputeRepairCost(invest));
+        }
+
+        [Test]
+        public void C3_RepairCost_IsFortyPercentOfBuildPlusUpgrades_NotBuildOnly()
+        {
+            // floor(0.40 × (900 + 600)) = 600  (wrong grouping 0.40 × 900 + 600 would be 960)
+            Assert.AreEqual(600, BuildingSystem.ComputeRepairCost(900 + 600));
+
+            building.RestorePlacementsFromSave(new[]
+            {
+                new PlacedBuildingSnapshot
+                {
+                    instanceGuid = "c3case01",
+                    buildingId = "AM007",
+                    isDamaged = true,
+                    cumulativeInvestGold = 900 + 600
+                }
+            });
+
+            Assert.IsTrue(building.TryGetPlacedRepairCost("c3case01", out int cost));
+            Assert.AreEqual(600, cost);
+        }
+
+        [Test]
+        public void C3_PlaceThenUpgrade_UsesBuildPlusUpgradeSum()
+        {
+            inventory.AddItem("SV001", 1);
+            Assert.IsTrue(building.TryPlaceFromInventory("SV001", Vector3.zero));
+            string guid = building.GetPlacedBuildings()[0].instanceGuid;
+            ledger.RecordIncome("seed", 10000);
+            int build = NpcBuyPrice("SV001");
+            int upgrade = UpgradeGold("SV001", "SV002");
+            Assert.IsTrue(building.TryUpgradePlaced(guid));
+            Assert.IsTrue(building.SetPlacedDamaged(guid, true));
+
+            Assert.IsTrue(building.TryGetPlacedRepairCost(guid, out int cost));
+            Assert.AreEqual((build + upgrade) * 40 / 100, cost);
         }
 
         [Test]
