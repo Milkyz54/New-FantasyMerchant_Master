@@ -1,131 +1,126 @@
-# V9 Targeted Fixes — Batch Report (branch `feature/v9-targeted-fixes`)
+# V9 Targeted Fixes — Batch Report (branch `feature/v9-targeted-fixes`, Draft PR #3)
 
-อ้างอิง Master Plan V9 บท 18–24 · **ยังไม่ได้รัน Unity** (EditMode/PlayMode ยังไม่ได้รัน ไม่มี Unity ใน environment) · ไม่ใช่ OFFICIAL CLOSE
+อ้างอิง Master Plan V9.1 rev 22 (บท 18–24) + คำตัดสินเจ้าของรอบ 2
+**ยังไม่ได้ compile และยังไม่ได้รันเทสต์ใด ๆ** (ไม่มี Unity ใน environment) · ไม่ใช่ OFFICIAL CLOSE · ห้าม merge
+
+## สรุปสถานะ
 
 | Batch | Rule | สถานะ | Commit |
 | --- | --- | --- | --- |
-| A | C01 Stamina | ✅ แก้ default ในโค้ดแล้ว · ⏸ scene override 20 ไฟล์ รออนุมัติ | `C01: attack stamina cost default 5 -> 1` |
-| B | C08 ราคาวัตถุดิบ | ✅ 7/8 รายการ · ⏸ AnimalFur ไม่มีใน ItemDB | `C08: dungeon material sellPrice` |
-| C | C03 ค่าซ่อม | ✅ เฉพาะ §21.3 (อาคารพังไม่หัก maintenance) · ⏸ สูตร 40% รออนุมัติ | `C03 (§21.3 partial)` |
-| D | C02 อาแปะ | ⏸ ไม่ได้แก้ — ขัดกับเทสต์เดิม + ไฟล์ล็อก | — |
-| E | C05/C06 Collision | ⏸ ไม่ได้แก้ — ขัดกับเทสต์เดิม + ต้องดู runtime log | — |
-| F | C04 สเกล | 📋 รายงานเท่านั้น | — |
-| G | C07 อากาศ | 📋 เสนอ diff เท่านั้น | — |
+| A | C01 stamina | ✅ (รอบ 1 default 5→1 · รอบ 2 เป็นค่าคงที่ในโค้ด ไม่แตะ scene) | `0221447`, `17a8816` |
+| B | C08 ราคาวัตถุดิบ | ✅ 7 ราคา + Bone→MT009 + AnimalFur | `ba5fb12`, `d7d3af5` |
+| H | P0 Save | ✅ เซฟสถานะพัง/tier ทั้ง 2 ระบบอาคาร | `e2141ff`, `6d3c925` |
+| D | C02 อาแปะ | ✅ ยกเว้น `apeSabotageThresholdDays` 5→3 (⏸ ติดเทสต์เดิม ดูคำถาม Q1) | `7f33d4a` |
+| C | C03 ค่าซ่อม | ✅ maintenance (รอบ 1) + สูตร 40% สำหรับอาคาร BuildingDB (รอบ 2) | `1e3fa56`, `2ffbb41` |
+| E | C05/C06 collision | 📋 รายงานสาเหตุจาก static trace (ยังไม่ได้ดู runtime log จริง) · ไม่ได้แก้ | — |
+| F | C04 สเกล | ⏸ รออนุมัติ (รายงานรอบ 1 ด้านล่าง) | — |
+| G | C07 อากาศ | ⏸ รออนุมัติ (diff เสนอด้านล่าง) | — |
 
-Rollback แต่ละ batch: `git revert <commit>`
+Rollback: `git revert <commit>` ทีละ batch (ย้อนจากล่าสุด: C2 → D → B2 → A2 → H)
 
 ---
 
-## Batch A — C01 Stamina (§22)
+## H — [P0] Save สถานะอาคารพัง + tier
 
-**Trace:** การตีจริงในเกมวิ่งผ่าน `PlayerController.TryAttack` (fallback) เพราะ `PlayerCombat` (guid `49a19216…`) **ไม่มีอยู่ใน scene/prefab ใด และไม่มี `AddComponent<PlayerCombat>`** ทั้งสองเส้นทางหัก stamina เฉพาะเมื่อ `hitMonster == true` (ตีพลาด = 0) และเช็ก `HasStamina(cost)` ก่อนตี
+**Trace:** ก่อนแก้ `CityBuildingSystem` (`unlockedBuildingIds`, `buildingTiers`, `damagedBuildingIds`) ไม่ถูกเซฟเลย และอาคาร `BuildingDB` (`BuildingSystem.PlacedBuilding`) ไม่มีสถานะพัง
 
-| ไฟล์ | เดิม → ใหม่ |
+| ไฟล์ | เปลี่ยน |
 | --- | --- |
-| `Assets/Scripts/Player/PlayerController.cs` `attackStaminaCost` | 5 → 1 |
-| `Assets/Scripts/Combat/Dungeon/PlayerCombat.cs` `attackStaminaCost` | 5 → 1 |
-| `Assets/Tests/Editor/AttackStaminaCostV9Tests.cs` (ใหม่) | เช็ก default = 1 ทั้ง 2 component |
+| `Core/GameSaveFile.cs` | `PlacedBuildingSnapshot.isDamaged` (default false), `.cumulativeInvestGold` (default 0); ใหม่ `CityBuildingStateSnapshot`; `GameSaveFile.hasCityBuildingState` (false), `cityBuildingStates`, `apeSabotageLastDayIndex` (-1) |
+| `Core/SaveSystem.cs` 🔒 (อนุมัติ) | +1 บรรทัด capture, +1 บรรทัด apply → `CityBuildingSaveBridge` |
+| `Core/CityBuildingSaveBridge.cs` (ใหม่) | เขียน/อ่าน state ของ CityBuildingSystem + day guard |
+| `City/CityBuildingSystem.cs` | `CaptureStateForSave` / `RestoreStateFromSave` — ไม่แตะ ledger/inventory (ไม่จ่าย sink/ค่าซ่อม/ประกาศ phase ซ้ำ) |
+| `City/BuildingSystem.cs` | `isDamaged`/`cumulativeInvestGold` บน `PlacedBuilding` + copy ตอน capture/restore; `IsPlacedDamaged`, `SetPlacedDamaged`, `CountDamagedForBuildingId` |
 
-**⚠️ ยังไม่มีผลในเกมจนกว่าจะแก้ scene:** ค่า SerializeField `attackStaminaCost: 5` บน `PlayerController` (script guid `a5b7c93bad6881c4c8c0d06bea349714`) override อยู่ใน **20 scene** — AGENTS.md อนุญาตเฉพาะ "scene UI objects" จึงยังไม่แก้ รออนุมัติ:
+**เซฟเก่า:** ฟิลด์ใหม่ทุกตัวมี default · `hasCityBuildingState=false` → ไม่ทับ state เมือง · **ไม่ต้อง migration** (`saveDataVersion` และ signature format ไม่เปลี่ยน)
+**เทสต์ใหม่:** `BuildingDamageSaveV9Tests` — เซฟ→โหลด damaged/tier ตรงเดิม, โหลดซ้ำ idempotent, ทองไม่เปลี่ยน/หัวใจไม่หาย, JSON round-trip, legacy JSON โหลดได้
+**หมายเหตุ:** commit `e2141ff` เคยมี `LoanApeSabotageDayGuard` (static) — ถูกย้ายเป็น field ของ `CityBuildingSystem` ใน D เพราะ static จะค้างข้ามเทสต์
 
-`Main.unity:3925`, `CityIndoor.unity:308`, `ForestZone.unity:1965`, `LakeZone.unity:1965`, และ `ShopInterior_{ApeLoan,Brewery,Building,Cake,Construction,FishFarm,Fishing,Fortune,Livestock,Material,OrangeFarm,Pet,Pharmacy,Seed,Wedding}.unity:1965`
+## A2 — C01 stamina เป็นค่าคงที่
 
-Diff ที่เสนอ (บรรทัดเดียวต่อไฟล์): `  attackStaminaCost: 5` → `  attackStaminaCost: 1`
+**Trace (ตรงกับ §22.1 rev 22):** เส้นทางตีจริงคือ `PlayerController.TryAttack`; `PlayerCombat` ไม่อยู่ใน scene/prefab ใด
+- ลบ `[SerializeField] attackStaminaCost` ออกจาก `PlayerController` และ `PlayerCombat` → ใช้ `PlayerAttackStaminaRules` (ใหม่): `StaminaCostPerConnectedHit = 1`, `ResolveCost(hit) = hit ? 1 : 0`, ต้องมี ≥1 จึงตีได้
+- ค่า `attackStaminaCost: 5` ที่ค้างใน 20 scene ไม่มีผลแล้ว (Unity ข้าม field ที่ไม่มีในคลาส) · **ไม่ได้แตะไฟล์ scene**
+- เทสต์: EditMode `AttackStaminaCostV9Tests` (เขียนใหม่ทับไฟล์ของ branch นี้เอง — เดิมเช็ก field ซึ่งถูกลบแล้ว), PlayMode `AttackStaminaCostV9PlayModeTests` (ตีโดน 1 ครั้ง −1 พอดี / ตีพลาด 0 ผ่าน `PlayerController.TryAttack` จริง)
 
-**บาลานซ์ (§22.3, TARGET):** MaxStamina แนะนำ 125 → เดิม 25 ครั้งตีโดน/แถบ, ใหม่ 125 ครั้ง (×5) ตัวจำกัดดันเจี้ยนย้ายไปที่ HP/ความทนทานอุปกรณ์/ยา/เวลา ไม่ได้เปลี่ยนค่าเข้าดันเจี้ยนหรือ MaxStamina (ตามคำสั่ง) ถ้า playtest แล้ว stamina ไม่จำกัดเลย ให้เจ้าของเลือก (ก)/(ข)/(ค) ตาม §22.3
+## B2 — Bone / AnimalFur
 
-**ความเสี่ยง:** ต่ำ · ไม่มีเทสต์เดิมอ้างค่า 5
+**Drop table ที่อ้าง id ซึ่งไม่มีใน ItemDB (ก่อนแก้):**
 
-## Batch B — C08 ราคาวัตถุดิบดันเจี้ยน (§7.3)
+| ไฟล์ | id ที่ไม่มี | ถูกอ่านโดยโค้ด? |
+| --- | --- | --- |
+| `DungeonItemDropTable.csv` | `Bone` (MS004), `AnimalFur` (MS003) | ✅ `DungeonSystem` → **แก้แล้ว** |
+| `BossHeartDropTable.csv` | `HEART_T1/2/3` | ✅ แต่เป็นไอเท็มหัวใจที่ inventory จัดการเอง ไม่ใช่ราคาขาย ItemDB — ไม่แตะ |
+| `Fixed_Monster_Types.csv` / `Fixed_Boss_Types.csv` / `Fixed_Boss_Event_Table.csv` | `RS002–RS006`, `RP009`, `RP010`, `IS_005` | ❌ ไม่มีโค้ดอ่าน (legacy) — ไม่แตะ |
 
-**Trace:** ราคาขายอ่านจาก `ItemDbEntry.sellPrice` (`ItemDatabase.GetSuggestedSellPrice`, `NpcShopSellActions`, `NpcShopHeroBagSellBridge`) ไม่มีเทสต์เดิมตรึงราคาเหล่านี้
+- `MT009` = Bone ตัวเดียวกัน (`nameEn: "Bone"`, category material) → drop `Bone` → `MT009` (ไม่สร้างไอเท็มซ้ำ)
+- เพิ่ม `AnimalFur` (`nameTh ขนสัตว์`, category material, sellPrice 12) ตามรูปแบบ entry ของ MT009 (ไม่มี docId — ไม่ได้ตั้งเอง)
+- เทสต์: ทุก ItemId ใน `DungeonItemDropTable` ต้องมีใน ItemDB, ไม่มี id `Bone` ซ้ำ, AnimalFur = 12
 
-| ItemDB id | เดิม | ใหม่ |
-| --- | --: | --: |
-| WoodLog | 50 | 6 |
-| MT009 (Bone) | 15 | 10 |
-| Coal | 50 | 15 |
-| IronOre | 50 | 20 |
-| SilverOre | 50 | 45 |
-| BrassGear | 50 | 60 |
-| Crystal | 50 | 120 |
-| AnimalFur | — (ไม่มี entry) | ไม่ได้แก้ |
+## D — C02 อาแปะ
 
-ไม่ได้แตะ sellPrice ไอเทมอื่น · เพิ่ม `DungeonMaterialSellPriceV9Tests.cs`
+- `LoanApeSabotageExecutor` (ใหม่) = **เส้นทางเดียว** ที่แก้ข้อมูลอาคาร: overdue > 3 → อาคาร BuildingDB ที่วางแล้วทุกหลัง + อาคาร CityBuildingSystem ทุกหลังเป็น damaged พร้อมกัน ไม่ลด tier · หลังที่พังอยู่แล้วไม่ถูกหักซ้ำ · overdue ≥ 7 → tier −1 เฉพาะหลังที่พังก่อนวันนี้ (ต่ำสุด tier 1; อาคาร BuildingDB ลดโดยย้อนแถว `BuildingUpgradeTable` toId→fromId) · กันรันซ้ำวันเดียวกันด้วย `CityBuildingSystem.LastApeSabotageDayIndex` (เซฟแล้ว)
+- `CityFinanceSystem` 🔒 (อนุมัติ): day tick เรียก executor แทน `city.ApplyApeSabotage()` สุ่ม 1 หลัง
+- `LoanSharkApeCommercialPadSabotageBridge`: เดินเข้าเป็น **ภาพอย่างเดียว** (ตัด `TryApply` ที่เคยทำลายข้อมูลซ้ำอีกทาง)
+- `LoanDelinquencyActionRules.ShouldRunApeSabotage`: `>=` → `>` (ค่าคงที่ 3 เท่าเดิม)
+- `CityBuildingSystem.ApplyApeSabotage*`: ไม่ลด tier ครั้งแรกอีกต่อไป
+- เทสต์ใหม่ `LoanApeSabotageV9Tests`: overdue 3 ไม่พัง, overdue 4 พังครบ 1/5/20 หลังไม่ลด tier, รวมอาคารหัวใจ, วันเดียวกันรันซ้ำไม่มีผล, พังแล้วไม่หักซ้ำ, ≥7 ลด tier เฉพาะหลังเก่า, overdue 0 = ไม่มีเหตุการณ์
+- ⚠️ **ยังไม่ได้เปลี่ยน `apeSabotageThresholdDays` 5→3** — ดู Q1 · ผลตอนนี้ในเกม: ทางข้อมูลจะเริ่มทำงานเมื่อ `DelinquentDays > 5` (วันที่ 6) ส่วนป้ายเตือน/ภาพอาแปะเดินเข้า (streak) เริ่มวันที่ 4
 
-**⚠️ พบ (รอตัดสิน):** `DungeonItemDropTable.csv` ดรอป id `Bone` และ `AnimalFur` แต่ ItemDB มีแค่ `MT009` (Bone) และไม่มี AnimalFur เลย → ของ 2 ชิ้นนี้ที่ดรอปจริง **ไม่มีราคาขายใน ItemDB** (lookup คืน 0) ทางเลือก: (1) เพิ่ม entry `Bone`/`AnimalFur` ใน ItemDB (เป็นการเพิ่ม data row) หรือ (2) เปลี่ยน drop id `Bone`→`MT009` (ของ `Bone` ที่อยู่ในเซฟเก่าจะยังเป็น id เดิม) — ไม่ได้ทำทั้งคู่
+### เทสต์เดิมที่แก้ค่าคาดหวัง (ตามที่เจ้าของอนุมัติ — แก้เฉพาะค่า ไม่ลบ/ไม่หย่อน)
 
-## Batch C — C03 ค่าซ่อม (§21.3–21.4)
+| เทสต์ | เดิม | ใหม่ | เหตุผล |
+| --- | --- | --- | --- |
+| `LoanDelinquencyStreakBridgeTests.Refresh_IncrementsStreakWhenInstallmentNotPaid` | streak 3 → `ShouldRunApeSabotage` IsTrue | IsFalse | กติกาใหม่ "เกิน 3 วัน" = วันที่ 4 |
+| `CityBuildingApeSabotageScopeTests.ApplyApeSabotage_OnlyHitsCommercialPadBuilding` | `WATCH_TOWER` IsFalse (ไม่พัง) | IsTrue | กติกาใหม่ อาแปะทำทุกหลังพร้อมกัน (ชื่อเทสต์ยังเป็นชื่อเดิม เพราะอนุญาตแก้แค่ค่า) |
+| `CommercialPadApeSabotageBridgeTests` | — | ไม่ได้แก้ | helper เดิมยังทำงานเหมือนเดิม ไม่ขัดกติกาใหม่ |
+| `WorldMovementObstacleColliderSizeRulesTests.ResolveSolidLocalSize_UnitSprite_HugsSprite` | — | ไม่ได้แก้ | Batch E ยังไม่ให้แก้ |
 
-**Trace:**
-- มี **2 ระบบอาคารแยกกัน**:
-  - `CityBuildingSystem` — id เก่า `AMUSEMENT_PARK` / `WATCH_TOWER` / `MARKET_HALL` ปลดล็อกด้วยหัวใจ (`Unlock` จาก `BuildingInfoPanel`) มีสถานะ damaged, ค่าซ่อมจาก `BuildingRepairCosts.csv` (`TryRepairDamagedBuilding` → Ledger `BuildingRepair`), maintenance จาก CSV (`CityFinanceSystem.TickDailyFinance` → `GetDailyMaintenanceCost`)
-  - `BuildingSystem` — 38 รหัสใน `BuildingDB.json` ซื้อด้วยทอง (`NpcBuildingBuy`), อัปเกรด (`BuildingUpgrade`), opex รายชั่วโมง (`BuildingOpex_*`) — **ไม่มีสถานะ damaged เลย**
-- `BuildingRepairCosts.csv` ถูกใช้จริงเฉพาะ `CityBuildingSystem` (UI: `BuildingInfoPanel`) · id ที่ไม่มีใน CSV → ซ่อมฟรี
+## C2 — ค่าซ่อม 40% (เฉพาะอาคาร BuildingDB)
 
-**แก้แล้ว:** `CityBuildingSystem.GetDailyMaintenanceCost` ข้ามอาคารที่ damaged (รายได้ CSV ข้ามอยู่แล้ว) + `DamagedBuildingMaintenanceV9Tests.cs` · ผลข้างเคียง: เมื่ออาคารพัง maintenance ลด → ลดโอกาสที่ `delinquentDays` จะเพิ่มจากค่า maintenance ที่จ่ายไม่ไหว (ตรงกับเจตนา §21.3 "กันวงจรหนี้ลึก")
+- `cumulativeInvestGold` = `npcBuyPrice` ตอนวาง + `goldCost` ทุกครั้งที่อัปเกรด (ไม่รวมหัวใจ) · ลด tier จากอาแปะ → หักค่าอัปเกรดแถวนั้นออก · เซฟเก่า (0) → ใช้ `npcBuyPrice` ของ id ปัจจุบัน (สมมติฐาน ดู Q4)
+- `repairCost = floor(0.40 × cumulativeInvest)` (`BuildingSystem.RepairInvestRatio` = 0.40 TARGET) · `TryRepairPlaced` จ่ายผ่าน Ledger `BuildingRepair` ทีละหลัง ไม่มีดอกเบี้ย · ซ่อมซ้ำ = no-op (ไม่หักซ้ำ, รวมหลังโหลดเซฟ)
+- ระหว่างพัง: ไม่หัก opex รายชั่วโมง (`HandleHourChanged`), รายได้ AM007 (กลางคืน) / AM009 (ครอบครัว) ไม่นับหลังที่พัง
+- UI: ใช้ปุ่มเดิมใน `CommercialPadPlacedBuildingPanel` — ถ้าพังจะแสดง `Repair (xG)` แทน Upgrade (ไม่เพิ่ม prefab/scene wiring)
+- `CityBuildingSystem` (อาคารหัวใจ) ยังใช้ `BuildingRepairCosts.csv` เดิม → เทสต์เดิม 100/80 ไม่ถูกแตะ
+- เทสต์ใหม่ `BuildingRepairCostV9Tests`: 10,000→4,000, 3,000→1,200, 50,000→20,000, floor, รวมค่าอัปเกรด, เงินไม่พอซ่อมไม่ได้, ซ่อมทีละหลัง, legacy fallback, พังไม่เสีย opex
 
-**ยังไม่ได้แก้ (ต้องตัดสิน):**
-1. `cumulativeInvest` ไม่มีแหล่งข้อมูลสำหรับอาคารใน `CityBuildingSystem` (ปลดล็อกด้วยหัวใจ ไม่ได้จ่ายทอง; upgrade เป็น heart + `sinkValue`) → 40% = 0 · ส่วนอาคาร `BuildingDB` มีราคา (`npcBuyPrice` + ค่าอัปเกรด) แต่ไม่มีสถานะ damaged
-2. เทสต์เดิมตรึงค่าซ่อมจาก CSV: `CityBuildingSystemTests.TryRepairDamagedBuilding_ConsumesConfiguredCosts_AndClearsDamage` (คาด 100) และ `TryGetRepairCost_ReturnsConfiguredRequirement_ForDamagedBuilding` (คาด 80) — เปลี่ยนสูตรตรง ๆ จะทำให้ล้ม (ห้ามแก้เทสต์)
-3. ข้อเสนอที่ไม่ทำลายเทสต์: เพิ่มคอลัมน์ optional `RepairInvestPercent` ใน CSV (ไม่มีคอลัมน์ = ใช้ GoldCost เดิม) แล้วให้ `goldCost = max(GoldCost, floor(pct × cumulativeInvest))` — ต้องกำหนดก่อนว่า cumulativeInvest ของอาคารแต่ละแบบมาจากไหน
+## E — Collision: ทำไม solid ของ NPC ร้านค้า "ไม่ทำงาน" (static trace, **ยังไม่ได้ดู runtime log จริง**)
 
-**⚠️ อาจเป็น P0 (Save ไม่ตรง, ของเดิม ไม่ได้เกิดจากการแก้รอบนี้):** state ของ `CityBuildingSystem` (`unlockedBuildingIds`, `buildingTiers`, `damagedBuildingIds`) **ไม่ถูกบันทึกใน `GameSaveFile`/`SaveSystem`** → โหลดเซฟแล้วอาคารที่โดนอาแปะจะกลับเป็นปกติ (และ unlock/tier หาย) ขัดกับ §21.6 ข้อ 4–5 การแก้ต้องแตะ `SaveSystem.cs` (🔒) — **หยุดรออนุมัติ**
+ใน repo ไม่มี log runtime ที่ commit ไว้ (`NcDiagnostic.txt` ถูก gitignore) จึงไล่จากโค้ดเท่านั้น:
 
-## Batch D — C02 อาแปะ (§21.2)
+1. ชื่อที่ audit เจอ (`NpcShopSeedMerchant`, `…Livestock…`, `…Material…`, `…Building…`) มีอยู่**เฉพาะใน `Main.unity`** และถูก `MainSceneContentCleanup` (AfterSceneLoad) ปิดด้วย `SetActive(false)` (ร้านจริงย้ายไป CityIndoor = `ShopArea_*` และ ShopInterior spawn)
+2. `WorldMovementTagColliderBootstrap.ApplyAllTagsInActiveScene` ไล่ทุก Transform **รวม inactive** (`GetComponentsInChildren(true)`) → `IsSolidObject` คืน true เพราะเป็น actor root → ได้ `tag='Solid'`
+3. แต่ `WorldMovementActorColliderBridge.EnsureOnType<T>()` ใช้ `FindObjectsByType<T>(FindObjectsSortMode.None)` ซึ่ง**ไม่รวม inactive** → ไม่สร้าง child `MovementBlockCollider`
+4. `NcBlockingDiagnostic.DumpVisibleObstacleCoverage` ใช้ `FindObjectsInactive.Include` → พิมพ์ merchant ที่ซ่อนอยู่ด้วย → `block=<none>`
 
-**Trace — มี 2 เส้นทางทำลายอาคาร:**
-1. `CityFinanceSystem.TickDailyFinance` (🔒): `delinquentDays > apeSabotageThresholdDays (5)` → `city.ApplyApeSabotage()` → `CommercialPadApeSabotageBridge.TryApply` สุ่ม **1** อาคาร + tier −1
-2. `DelinquencyLoanNoticeBridge` / `DelinquencyLoanAlertChoiceBridge` → นับถอยหลัง 10 วิ → `LoanSharkApeCommercialPadSabotageBridge.RunDataAndWalkIn` เมื่อ `LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays >= 3` (**วันที่ 3** ไม่ใช่วันที่ 4) วันละครั้ง สุ่ม **1** อาคาร + tier −1
-- ผู้ถูกเลือกจำกัดแค่ id commercial pad (`AMUSEMENT_PARK`, `MARKET_HALL`) · `DelinquencySystem.Evaluate` คืนค่าว่างเสมอ · streak เป็น static ไม่ถูกเซฟ
+**สมมติฐานหลัก:** `tag='Solid' block=<none>` ของ `NpcShop*Merchant` เป็น **false positive ของ diagnostic** (วัตถุถูกปิดอยู่ ผู้เล่นชนไม่ได้อยู่แล้ว) ไม่ใช่ช่องโหว่ที่ผู้เล่นเดินทะลุได้จริง
+**ที่ต้องยืนยันด้วย log จริง:** (ก) ใน dump เพิ่ม/ดูค่า `activeInHierarchy` ของบรรทัด `NpcShop*Merchant`; (ข) รัน dump ใน CityIndoor ใกล้ `ShopArea_Seed` และใน ShopInterior ใกล้ NPC ที่ spawn — ต้องเห็น `block=(…)` ไม่ใช่ `<none>`; (ค) ถ้า ShopInterior/CityIndoor ยังเป็น `<none>` สาเหตุที่สองที่ต้องดูคือ timing: rescan เป็นระยะ (`WorldMovementPlacedContentWatchHost`) ทำงานเฉพาะ Main และเฉพาะตอนจำนวนคอกเปลี่ยน
+ไม่ได้แก้โค้ด collision · `TemporarilyDisableNc` ยังเป็น `false` · Rescan 0.5s ไม่ได้แตะ
 
-**เทสต์เดิมที่ขัดกับกฎเจ้าของ (จึงไม่ได้แก้):**
-- `LoanDelinquencyStreakBridgeTests.Refresh_IncrementsStreakWhenInstallmentNotPaid` — คาด `ShouldRunApeSabotage == true` ที่ streak 3 (กฎใหม่ = วันที่ 4)
-- `CityBuildingApeSabotageScopeTests.ApplyApeSabotage_OnlyHitsCommercialPadBuilding` — คาด `WATCH_TOWER` ต้องไม่พัง (กฎใหม่ = ทุกอาคาร)
-- `CommercialPadApeSabotageBridgeTests.CollectCandidateBuildingIds_IncludesOnlyCommercialPadIds` — คาดเฉพาะ commercial id
+## F — สเกล (รออนุมัติ, รายงานรอบ 1)
 
-**Diff ที่เสนอ (ยังไม่ apply):**
-```diff
-// LoanDelinquencyActionRules.cs — คงค่าคงที่ 3 (เทสต์ SabotageThreshold_IsThreeDays ผ่าน) แต่เปลี่ยนความหมายเป็น "เกิน 3"
--                && LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays >= SabotageThresholdDays;
-+                && LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays > SabotageThresholdDays;
+PPU: `CraftingStationWorldMarkerRules.PixelsPerUnit` 1 · `UtilityBuildingPlacementVisualRules.SpritePixelsPerUnit` 1 · `CommercialPadPlacedBuildingVisualRules.SpritePixelsPerUnit` 32 · Ape placeholder 64 (+scale 3.5) · scale ฮาร์ดโค้ด: `BarnAnimalProductPickup` 1.35, `WinterForestDeerInteract` 1.45, `LakeNolandShopInteriorRules` 1.35, `SceneSetupTool` House 1.5, `LoanSharkApeCommercialPadSabotageBridge` 3.5 (runtime ทั้งหมด 29 จุดที่ไม่ใช่ 1)
 
-// CityFinanceSystem.cs:38 (🔒)
--        [SerializeField] private int apeSabotageThresholdDays = 5;
-+        [SerializeField] private int apeSabotageThresholdDays = 3;
-```
-+ เมธอดใหม่ `CityBuildingSystem.ApplyApeSabotageToAllOwned(int overdueDays)`: ทุก unlocked ที่ยังไม่ damaged → damaged (ไม่ลด tier); `overdueDays >= 7` → ลด tier −1 ของที่พังอยู่ วันละครั้ง (ต่ำสุด 1) แล้วให้ทั้ง 2 เส้นทางเรียกเมธอดนี้แทนการสุ่ม 1 หลัง
-+ ถ้า "อาคารอสังหา" = 38 รหัส `BuildingDB` (§21.2) ต้องเพิ่มสถานะ damaged ให้ `BuildingSystem.PlacedBuilding` + ฟิลด์เซฟใน `PlacedBuildingSnapshot` (เป็นงานระดับ feature + แตะ save) — ต้องอนุมัติ
-+ `apeSabotageThresholdDays` 5→3 บนเส้นทาง 1 ไม่ทำให้ `CityFinanceSystemTests.DelinquentMoreThanFiveDays_TriggersApeSabotage` ล้ม
+## G — อากาศ (รออนุมัติ)
 
-## Batch E — Collision C05/C06 (§19–20)
+เสนอเพิ่มตัวคูณเดียวใน `PlayerController.FixedUpdate`: `* WeatherMovementSpeedRules.GetOutdoorSpeedMultiplier()` (ไฟล์ใหม่อ่าน `WeatherSystem.CurrentWeather` ตาม §20.6; ในอาคาร/ดันเจี้ยน = 1.0) ไม่แตะ collision
 
-**Trace:**
-- `WorldMovementActorColliderBridge.EnsureOnType<NpcShopMerchantNpc>()` ใส่ `MovementBlockCollider` (circle r=0.3) ให้อยู่แล้ว แต่ audit เดิม (`World_Navigation_Collision_Integration_Checkpoints.md` บรรทัด 43) พบ `tag='Solid'` แต่ `block=<none>` → สาเหตุต้องดูจาก runtime log (เช่น ถูก `IsWarpWalkableObject` กันเพราะชื่อมี Gate/Portal/Warp หรือสร้างหลัง rescan) — ไม่สามารถยืนยันได้โดยไม่รัน Unity
-- `WaterZone` (ForestZone) ไม่มี collider · `Placed_*` marker ใช้ `Texture2D.whiteTexture` 64 ppu (~0.06 unit) ถ้าใส่ solid ตอนนี้จะได้ floor 0.35 = กำแพงล่องหน (ตามเอกสาร NC เดิม)
-- Collider ฐานอาคาร (§20.3): `WorldMovementObstacleColliderSizeRulesTests.ResolveSolidLocalSize_UnitSprite_HugsSprite` ตรึง `"House"` y = 0.9 × sprite → การเปลี่ยนเป็นฐาน 0.6 ทำให้เทสต์ล้ม **(ห้ามแก้เทสต์ → รายงาน)**
+---
 
-**ข้อเสนอ:** (1) เก็บ `NcBlockingDiagnostic` log ของ NpcShop merchant 1 รอบ แล้วแก้ที่สาเหตุ; (2) `WaterZone` ใส่ `EdgeCollider2D` เว้นเข้า 0.3 เว้นช่องสะพาน (`LakeBridgeWalkableRules`); (3) `Placed_*` ใช้ขนาดฐานจาก `gridW/gridH` ใน BuildingDB แทนขนาด sprite; (4) collider ฐานอาคารให้เป็นเมธอดใหม่ `ResolveBuildingBaseLocalSize` + offset ลง (ไม่แตะ `ResolveSolidLocalSize`) เมื่อเจ้าของยืนยันว่าเทสต์ "House hugs sprite" ปรับได้ · ไม่แตะ Rescan 0.5s · `TemporarilyDisableNc` ยังเป็น `false`
+## ข้อจำกัดที่ทราบ / ความเสี่ยง
 
-## Batch F — C04 สเกล (รายงานเท่านั้น)
+- **ยังไม่ compile / ยังไม่รันเทสต์** — ต้องรัน EditMode + PlayMode เต็มชุดก่อนพิจารณา
+- Batch D แก้ 7 ไฟล์โค้ด (+ลบ 1) และ C2 แก้ 4 ไฟล์โค้ด + 1 เทสต์ (เกินเกณฑ์ ~5 ไฟล์ใน D เพราะต้องรวมสองเส้นทางพร้อมกัน ไม่งั้นจะ push ระบบที่ integrate ไม่ครบ)
+- อาคารที่พังยังให้บัฟ/synergy/คะแนนเมืองตามปกติ (§21.3 พูดถึงรายได้/opex เท่านั้น)
+- อาคาร BuildingDB นอก commercial pad (FP001, AF001, UT*, WT*) ถูกทำให้พังตามกติกา 38 รหัส แต่**ยังไม่มีปุ่มซ่อม**ใน UI ของมัน (ซ่อมได้ผ่าน `BuildingSystem.TryRepairPlaced` เท่านั้น)
+- เซฟเก่าที่มี `Bone` อยู่ในกระเป๋า (ดรอปก่อนแก้) ยังเป็น id `Bone` (ไม่มีราคา) — ไม่ได้ทำ migration เพราะต้องแตะ `InventorySystem` 🔒
 
-| ไฟล์ | ค่า PPU |
-| --- | --: |
-| `Assets/Scripts/UI/CraftingStationWorldMarkerRules.cs:8` `PixelsPerUnit` | 1 |
-| `Assets/Scripts/Utilities/UtilityBuildingPlacementVisualRules.cs:9` `SpritePixelsPerUnit` | 1 |
-| `Assets/Scripts/City/CommercialPadPlacedBuildingVisualRules.cs:13` `SpritePixelsPerUnit` | 32 |
-| `LoanSharkApeCommercialPadSabotageBridge.CreatePlaceholderSprite` | 64 (+ scale 3.5) |
+## คำถามถึงเจ้าของ
 
-Scale ฮาร์ดโค้ด: `BarnAnimalProductPickup.cs:55` 1.35 · `WinterForestDeerInteract.cs:95` 1.45 · `LakeNolandShopInteriorRules.cs:15` 1.35 · `SceneSetupTool.cs:71` House 1.5 · `LoanSharkApeCommercialPadSabotageBridge.cs:118` 3.5 · รวม `localScale = new Vector3(...)` ที่ไม่ใช่ 1 ใน runtime scripts 29 จุด · ไม่ได้เปลี่ยน
-
-## Batch G — C07 อากาศ (เสนอ diff เท่านั้น)
-
-`PlayerController.FixedUpdate` คูณความเร็วด้วย buff อยู่แล้ว เสนอเพิ่มตัวคูณเดียว (ไม่แตะ collision):
-```diff
-             Vector2 delta = moveInput * moveSpeed *
-                 FoodBuffRuntimeBridge.GetSpeedMultiplier() *
-                 BuildingCityBuffSpeedBridge.GetSpeedMultiplier() *
-+                WeatherMovementSpeedRules.GetOutdoorSpeedMultiplier() *
-                 Time.fixedDeltaTime;
-```
-+ ไฟล์ใหม่ `WeatherMovementSpeedRules` (static): อ่าน `WeatherSystem.CurrentWeather` ตารางตาม §20.6 (Drizzle/Rainy/SteadyRain 0.97, HeavyRain 0.92, Storm 0.85, Scorching 0.95, Freezing 0.90, อื่น 1.0) คืน 1.0 เมื่ออยู่ในอาคาร/ดันเจี้ยน · ตัวคูณ stamina กลางแจ้งไม่ใช้กับการตี
+1. **Q1 (บล็อก D):** `CityFinanceSystemTests.DelinquentMoreThanFiveDays_TriggersApeSabotage` (ไม่อยู่ใน 3 เทสต์ที่อนุมัติ) เช็ก `Assert.Greater(finance.DelinquentDays, 5)` หลัง 6 tick · ถ้า threshold = 3 อาคารจะพังที่ tick 4 → maintenance ของหลังที่พัง = 0 (กฎ §21.3) → `DelinquentDays` ลดเหลือ 2 → เทสต์ล้ม · อนุมัติให้ (ก) เปลี่ยน `apeSabotageThresholdDays` 5→3 **และ** แก้ค่าคาดหวังบรรทัดนั้นเป็น `Assert.AreEqual(2, finance.DelinquentDays)` ไหม (เทสต์ยังเช็ก `IsBuildingDamaged("AMUSEMENT_PARK")` เหมือนเดิม)
+2. **Q2:** ตัวนับ "ค้างชำระ" ใช้ `CityFinanceSystem.DelinquentDays` (เพิ่มเมื่อจ่าย installment **หรือ** maintenance ไม่ได้ → อาจ +2/วัน; ลด 1 เมื่อจ่ายครบวันนั้น) แต่ป้ายเตือน/อาแปะเดินเข้าใช้ `LoanDelinquencyStreakBridge` (นับวันที่ไม่จ่ายเองด้วยมือ แม้ระบบหักอัตโนมัติสำเร็จ; เป็น static ไม่ถูกเซฟ) — ต้องการให้ยึดตัวไหนเป็นตัวเดียว
+3. **Q3:** 38 รหัสรวม FP001 (แปลงฟาร์ม), AF001 (คอก), UT*/WT* — §21.2 เดิมบอกไม่รวมฟาร์ม/คอก/บ้าน · ตอนนี้ทำตามคำตัดสินข้อ 4 (รวมทั้ง 38) ต้องการตัดกลุ่มไหนออกไหม และต้องการปุ่มซ่อมสำหรับกลุ่มนอก commercial pad ไหม
+4. **Q4:** เซฟเก่าไม่รู้ประวัติลงทุน → ใช้ `npcBuyPrice` ของ id ปัจจุบัน (เช่น RS002 = 15,000) แทนการรวม chain (RS001 5,000 + อัปเกรด 12,000 = 17,000) — โอเคไหม
+5. **Q5:** อาคารหัวใจ (CityBuildingSystem) ถูกอาแปะทำพังด้วย (ใช้ค่าซ่อม CSV เดิม) — ถูกต้องไหม
+6. **Q6:** อนุมัติ F / G หรือยัง และอนุญาตแก้ `ResolveSolidLocalSize_UnitSprite_HugsSprite` เมื่อเริ่ม C05 ไหม
