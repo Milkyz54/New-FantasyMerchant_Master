@@ -53,6 +53,10 @@ namespace FantasyMerchant.City
             public float worldY;
             public float worldZ;
             public string placementSceneName;
+            /// <summary>V9 §21.3 — damaged by Ape sabotage; no income/opex until repaired.</summary>
+            public bool isDamaged;
+            /// <summary>V9 §21.4 — gold invested (purchase + upgrades); 0 = unknown (legacy), resolved on use.</summary>
+            public int cumulativeInvestGold;
         }
 
         private void Awake()
@@ -190,6 +194,68 @@ namespace FantasyMerchant.City
         public IReadOnlyList<PlacedBuilding> GetPlacedBuildings()
         {
             return placed;
+        }
+
+        /// <summary>V9 §21.3 — true when the placed instance is damaged.</summary>
+        public bool IsPlacedDamaged(string instanceGuid)
+        {
+            PlacedBuilding p = FindPlaced(instanceGuid);
+            return p != null && p.isDamaged;
+        }
+
+        /// <summary>V9 §21.3 — sets the damaged flag. Returns true only when the flag actually changed.</summary>
+        public bool SetPlacedDamaged(string instanceGuid, bool damaged)
+        {
+            PlacedBuilding p = FindPlaced(instanceGuid);
+            if (p == null || p.isDamaged == damaged)
+            {
+                return false;
+            }
+
+            p.isDamaged = damaged;
+            PlacementsChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>V9 §21.3 — number of damaged placed instances of <paramref name="buildingId"/> (income consumers subtract this).</summary>
+        public int CountDamagedForBuildingId(string buildingId)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId))
+            {
+                return 0;
+            }
+
+            string key = buildingId.Trim();
+            int count = 0;
+            for (int i = 0; i < placed.Count; i++)
+            {
+                PlacedBuilding p = placed[i];
+                if (p != null && p.isDamaged && string.Equals(p.buildingId, key, StringComparison.OrdinalIgnoreCase))
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        private PlacedBuilding FindPlaced(string instanceGuid)
+        {
+            if (string.IsNullOrWhiteSpace(instanceGuid))
+            {
+                return null;
+            }
+
+            string guid = instanceGuid.Trim();
+            for (int i = 0; i < placed.Count; i++)
+            {
+                if (placed[i] != null && string.Equals(placed[i].instanceGuid, guid, StringComparison.Ordinal))
+                {
+                    return placed[i];
+                }
+            }
+
+            return null;
         }
 
         public int GetCountForBuildingId(string buildingId)
@@ -794,7 +860,9 @@ namespace FantasyMerchant.City
                     worldX = p.worldX,
                     worldY = p.worldY,
                     worldZ = p.worldZ,
-                    placementSceneName = p.placementSceneName
+                    placementSceneName = p.placementSceneName,
+                    isDamaged = p.isDamaged,
+                    cumulativeInvestGold = Mathf.Max(0, p.cumulativeInvestGold)
                 });
             }
 
@@ -893,7 +961,9 @@ namespace FantasyMerchant.City
                     worldX = s.worldX,
                     worldY = s.worldY,
                     worldZ = s.worldZ,
-                    placementSceneName = s.placementSceneName
+                    placementSceneName = s.placementSceneName,
+                    isDamaged = s.isDamaged,
+                    cumulativeInvestGold = Mathf.Max(0, s.cumulativeInvestGold)
                 };
                 placed.Add(pb);
                 AddCount(bid, 1);

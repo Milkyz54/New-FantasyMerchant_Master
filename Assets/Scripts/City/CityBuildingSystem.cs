@@ -99,6 +99,60 @@ namespace FantasyMerchant.City
             LoadBuildingRepairCosts();
         }
 
+        /// <summary>V9 H — unlocked buildings with tier + damaged flag for <see cref="GameSaveFile.cityBuildingStates"/>.</summary>
+        public CityBuildingStateSnapshot[] CaptureStateForSave()
+        {
+            List<string> ids = new List<string>(unlockedBuildingIds);
+            ids.Sort(System.StringComparer.Ordinal);
+            CityBuildingStateSnapshot[] rows = new CityBuildingStateSnapshot[ids.Count];
+            for (int i = 0; i < ids.Count; i++)
+            {
+                string id = ids[i];
+                rows[i] = new CityBuildingStateSnapshot
+                {
+                    buildingId = id,
+                    tier = Mathf.Max(1, GetBuildingTier(id)),
+                    isDamaged = damagedBuildingIds.Contains(id)
+                };
+            }
+
+            return rows;
+        }
+
+        /// <summary>
+        /// V9 H — replaces unlocked/tier/damaged state from save. Does not touch the ledger or inventory
+        /// (no sink income, no repair cost, no phase announcement) so loading never pays twice.
+        /// </summary>
+        public void RestoreStateFromSave(CityBuildingStateSnapshot[] rows)
+        {
+            unlockedBuildingIds.Clear();
+            buildingTiers.Clear();
+            damagedBuildingIds.Clear();
+            buildingRaidDurabilityCurrent.Clear();
+            buildingRaidDurabilityMax.Clear();
+            if (rows == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < rows.Length; i++)
+            {
+                CityBuildingStateSnapshot row = rows[i];
+                if (row == null || string.IsNullOrWhiteSpace(row.buildingId))
+                {
+                    continue;
+                }
+
+                string id = row.buildingId.Trim();
+                unlockedBuildingIds.Add(id);
+                buildingTiers[id] = Mathf.Max(1, row.tier);
+                if (row.isDamaged)
+                {
+                    damagedBuildingIds.Add(id);
+                }
+            }
+        }
+
         public bool TryRepairBuilding(int repairCost)
         {
             if (ledger == null || repairCost <= 0)

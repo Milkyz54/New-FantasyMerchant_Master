@@ -40,6 +40,19 @@ namespace FantasyMerchant.Core
         public float worldZ;
         /// <summary>Scene where the building was placed (Main or CityIndoor). Empty = Main (legacy saves).</summary>
         public string placementSceneName;
+        /// <summary>V9 §21.3 — building is damaged (Ape sabotage); no income/opex until repaired. Legacy saves: false.</summary>
+        public bool isDamaged;
+        /// <summary>V9 §21.4 — gold invested (purchase + upgrades) for repair pricing. Legacy saves: 0 (resolved from BuildingDB on use).</summary>
+        public int cumulativeInvestGold;
+    }
+
+    /// <summary>V9 H — <see cref="FantasyMerchant.City.CityBuildingSystem"/> heart-unlocked building row.</summary>
+    [Serializable]
+    public class CityBuildingStateSnapshot
+    {
+        public string buildingId;
+        public int tier;
+        public bool isDamaged;
     }
 
     [Serializable]
@@ -242,5 +255,14 @@ namespace FantasyMerchant.Core
         public float playerMainReturnX;
 
         public float playerMainReturnY;
+
+        /// <summary>V9 H — true when <see cref="cityBuildingStates"/> was written (legacy saves: false → CityBuildingSystem state left unchanged on load).</summary>
+        public bool hasCityBuildingState;
+
+        /// <summary>V9 H — CityBuildingSystem unlocked buildings with tier and damaged flag.</summary>
+        public CityBuildingStateSnapshot[] cityBuildingStates;
+
+        /// <summary>V9 §21.2 — last day index the Ape sabotage ran (-1 = never / legacy save). Prevents a second run on the same day after reload.</summary>
+        public int apeSabotageLastDayIndex = -1;
     }
 }
