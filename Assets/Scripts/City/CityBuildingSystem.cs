@@ -540,14 +540,10 @@ namespace FantasyMerchant.City
             return true;
         }
 
-        /// <summary>
-        /// V9 §21.2 — Ape damages every unlocked building at once (no tier loss). Returns the first newly damaged id
-        /// (ordinal order) or empty when nothing new was damaged. Daily gating lives in <see cref="LoanApeSabotageExecutor"/>.
-        /// </summary>
+        /// <summary>Legacy single-building sabotage (commercial-pad candidates). The V9 daily rule lives in <see cref="LoanApeSabotageExecutor"/>.</summary>
         public string ApplyApeSabotage()
         {
-            List<string> newlyDamaged = ApplyApeSabotageToAllUnlocked();
-            return newlyDamaged.Count > 0 ? newlyDamaged[0] : string.Empty;
+            return CommercialPadApeSabotageBridge.TryApply(this);
         }
 
         /// <summary>V9 §21.2 — damages one building without tier loss. Already-damaged buildings are not hit again (returns empty).</summary>
@@ -561,56 +557,20 @@ namespace FantasyMerchant.City
             return damagedBuildingIds.Add(buildingId) ? buildingId : string.Empty;
         }
 
-        /// <summary>V9 §21.2 — damages all unlocked, not-yet-damaged buildings. Returns the newly damaged ids (ordinal order).</summary>
-        public List<string> ApplyApeSabotageToAllUnlocked()
+        /// <summary>V9 §21.2 — unlocked buildings that are not damaged (Ape candidates), ordinal order.</summary>
+        public List<string> GetUndamagedUnlockedBuildingIds()
         {
-            List<string> ids = new List<string>(unlockedBuildingIds);
-            ids.Sort(System.StringComparer.Ordinal);
-            List<string> newlyDamaged = new List<string>();
-            for (int i = 0; i < ids.Count; i++)
+            List<string> ids = new List<string>();
+            foreach (string id in unlockedBuildingIds)
             {
-                if (damagedBuildingIds.Add(ids[i]))
+                if (!damagedBuildingIds.Contains(id))
                 {
-                    newlyDamaged.Add(ids[i]);
+                    ids.Add(id);
                 }
             }
 
-            return newlyDamaged;
-        }
-
-        /// <summary>Currently damaged building ids (ordinal order).</summary>
-        public List<string> GetDamagedBuildingIds()
-        {
-            List<string> ids = new List<string>(damagedBuildingIds);
             ids.Sort(System.StringComparer.Ordinal);
             return ids;
-        }
-
-        /// <summary>V9 §21.2 — tier −1 for the given damaged buildings (minimum tier 1). Returns how many dropped.</summary>
-        public int DropTierForDamagedBuildings(IList<string> buildingIds)
-        {
-            if (buildingIds == null)
-            {
-                return 0;
-            }
-
-            int dropped = 0;
-            for (int i = 0; i < buildingIds.Count; i++)
-            {
-                string id = buildingIds[i];
-                if (string.IsNullOrWhiteSpace(id) || !damagedBuildingIds.Contains(id))
-                {
-                    continue;
-                }
-
-                if (buildingTiers.TryGetValue(id, out int tier) && tier > 1)
-                {
-                    buildingTiers[id] = tier - 1;
-                    dropped++;
-                }
-            }
-
-            return dropped;
         }
 
         /// <summary>V9 §21.2 — last game day index the Ape sabotage ran (-1 = never). Persisted via CityBuildingSaveBridge.</summary>

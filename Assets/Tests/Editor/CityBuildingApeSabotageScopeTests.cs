@@ -29,8 +29,7 @@ namespace FantasyMerchant.Tests.Editor
             string sabotaged = city.ApplyApeSabotage();
             Assert.AreEqual("AMUSEMENT_PARK", sabotaged);
             Assert.IsTrue(city.IsBuildingDamaged("AMUSEMENT_PARK"));
-            // V9 §21.2 (owner-approved expected-value change): Ape now damages every owned building at once.
-            Assert.IsTrue(city.IsBuildingDamaged("WATCH_TOWER"));
+            Assert.IsFalse(city.IsBuildingDamaged("WATCH_TOWER"));
 
             Object.DestroyImmediate(ledgerGo);
             Object.DestroyImmediate(inventoryGo);

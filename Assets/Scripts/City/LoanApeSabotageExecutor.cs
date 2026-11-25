@@ -5,25 +5,26 @@ using UnityEngine;
 namespace FantasyMerchant.City
 {
     /// <summary>
-    /// V9 §21.2 (C02) — the single code path that damages buildings for overdue loan debt.
-    /// Overdue &gt; 3 days (day 4): every placed BuildingDB building + every unlocked CityBuildingSystem building
-    /// becomes damaged at once, without tier loss. Already damaged buildings are not hit again.
-    /// Overdue ≥ 7: buildings that were already damaged before today lose one tier (minimum tier 1).
-    /// Runs at most once per game day (guard persisted on CityBuildingSystem / save).
+    /// V9 §21.2 (C02, rev 63) — the single code path that damages buildings for overdue loan debt.
+    /// Overdue &gt; 3 days (day 4 on): the Ape damages ONE random owned building per day that is not damaged yet.
+    /// No tier loss ever; the player repairs it. Already damaged buildings are never hit again; when every
+    /// eligible building is damaged nothing more happens. Runs at most once per game day (guard persisted
+    /// on <see cref="CityBuildingSystem.LastApeSabotageDayIndex"/>). The walk-in animation is visual only.
     /// </summary>
     public static class LoanApeSabotageExecutor
     {
-        public const int TierDropFromOverdueDays = 7;
-
         public struct Result
         {
             public bool ran;
-            public int newlyDamagedPlaced;
-            public int newlyDamagedCity;
-            public int tierDrops;
+            /// <summary>Instance guid of the placed BuildingDB building damaged today (empty if none).</summary>
+            public string damagedPlacedGuid;
+            /// <summary>CityBuildingSystem (heart-unlocked) id damaged today (empty if none).</summary>
+            public string damagedCityBuildingId;
 
-            public int NewlyDamagedTotal => newlyDamagedPlaced + newlyDamagedCity;
-            public bool HasEffect => NewlyDamagedTotal > 0 || tierDrops > 0;
+            public int NewlyDamagedTotal =>
+                (string.IsNullOrEmpty(damagedPlacedGuid) ? 0 : 1) + (string.IsNullOrEmpty(damagedCityBuildingId) ? 0 : 1);
+
+            public bool HasEffect => NewlyDamagedTotal > 0;
         }
 
         public static bool ShouldSabotage(int overdueDays)
@@ -47,7 +48,13 @@ namespace FantasyMerchant.City
             return Execute(city, buildings, overdueDays, dayIndex);
         }
 
-        public static Result Execute(CityBuildingSystem city, BuildingSystem buildings, int overdueDays, int dayIndex)
+        /// <param name="rng">Optional deterministic RNG (tests). Null = UnityEngine.Random.</param>
+        public static Result Execute(
+            CityBuildingSystem city,
+            BuildingSystem buildings,
+            int overdueDays,
+            int dayIndex,
+            System.Random rng = null)
         {
             Result result = default;
             if (!ShouldSabotage(overdueDays) || (city == null && buildings == null))
@@ -60,39 +67,61 @@ namespace FantasyMerchant.City
                 return result;
             }
 
-            // Snapshot "already damaged before today" so a building damaged today never loses a tier the same day.
-            List<string> previouslyDamagedPlaced = buildings != null ? buildings.GetDamagedPlacedGuids() : null;
-            List<string> previouslyDamagedCity = city != null ? city.GetDamagedBuildingIds() : null;
-
             result.ran = true;
-            if (buildings != null)
-            {
-                result.newlyDamagedPlaced = buildings.MarkAllPlacedDamaged().Count;
-            }
-
-            if (city != null)
-            {
-                result.newlyDamagedCity = city.ApplyApeSabotageToAllUnlocked().Count;
-            }
-
-            if (overdueDays >= TierDropFromOverdueDays)
-            {
-                if (buildings != null)
-                {
-                    result.tierDrops += buildings.DowngradeDamagedPlacedOneTier(previouslyDamagedPlaced);
-                }
-
-                if (city != null)
-                {
-                    result.tierDrops += city.DropTierForDamagedBuildings(previouslyDamagedCity);
-                }
-            }
-
             city?.MarkApeSabotageDay(dayIndex);
+
+            List<string> placedCandidates = CollectPlacedCandidates(buildings);
+            List<string> cityCandidates = city != null ? city.GetUndamagedUnlockedBuildingIds() : new List<string>();
+            int total = placedCandidates.Count + cityCandidates.Count;
+            if (total == 0)
+            {
+                Debug.Log($"[LoanSharkApe] overdue={overdueDays} day={dayIndex} — every eligible building already damaged.");
+                return result;
+            }
+
+            int pick = rng != null ? rng.Next(total) : Random.Range(0, total);
+            if (pick < placedCandidates.Count)
+            {
+                string guid = placedCandidates[pick];
+                if (buildings.SetPlacedDamaged(guid, true))
+                {
+                    result.damagedPlacedGuid = guid;
+                }
+            }
+            else
+            {
+                string id = city.ApplyApeSabotageToBuildingId(cityCandidates[pick - placedCandidates.Count]);
+                result.damagedCityBuildingId = id ?? string.Empty;
+            }
+
             Debug.Log(
-                $"[LoanSharkApe] overdue={overdueDays} day={dayIndex} damagedPlaced+={result.newlyDamagedPlaced} " +
-                $"damagedCity+={result.newlyDamagedCity} tierDrops={result.tierDrops}");
+                $"[LoanSharkApe] overdue={overdueDays} day={dayIndex} damagedPlaced='{result.damagedPlacedGuid}' " +
+                $"damagedCity='{result.damagedCityBuildingId}' candidates={total}");
             return result;
+        }
+
+        private static List<string> CollectPlacedCandidates(BuildingSystem buildings)
+        {
+            var guids = new List<string>();
+            if (buildings == null)
+            {
+                return guids;
+            }
+
+            IReadOnlyList<BuildingSystem.PlacedBuilding> placed = buildings.GetPlacedBuildings();
+            for (int i = 0; i < placed.Count; i++)
+            {
+                BuildingSystem.PlacedBuilding p = placed[i];
+                if (p == null || p.isDamaged || string.IsNullOrWhiteSpace(p.instanceGuid)
+                    || !LoanApeSabotageTargetRules.IsEligibleBuildingDbTarget(p.buildingId))
+                {
+                    continue;
+                }
+
+                guids.Add(p.instanceGuid);
+            }
+
+            return guids;
         }
     }
 }

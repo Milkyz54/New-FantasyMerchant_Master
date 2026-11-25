@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using FantasyMerchant.City;
+using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using NUnit.Framework;
 using System.Reflection;
@@ -8,14 +9,14 @@ using UnityEngine;
 namespace FantasyMerchant.Tests.Editor
 {
     /// <summary>
-    /// V9 §21.2 / §21.6 (C02) — overdue &gt; 3 days: every owned building damaged at once, no tier loss first time,
-    /// tier −1 from overdue ≥ 7, already damaged not hit again, at most once per day.
+    /// V9 §21.2 / §21.6 (C02, rev 63) — overdue &gt; 3 days: ONE random undamaged building per day, no tier loss,
+    /// never hit twice, nothing more once all are damaged, at most once per day. FP001/AF001 never targeted (Q3).
     /// </summary>
     public class LoanApeSabotageV9Tests
     {
         private static readonly string[] PlaceableIds =
         {
-            "RS001", "RS002", "EC001", "SV001", "SV002", "SE001", "SE002", "AM001", "AM002", "PR001", "RD001"
+            "RS001", "RS002", "EC001", "SV001", "SV002", "SE001", "SE002", "AM001", "AM002", "PR001", "WT001"
         };
 
         private GameObject ledgerGo, invGo, buildingGo, cityGo;
@@ -62,102 +63,103 @@ namespace FantasyMerchant.Tests.Editor
         public void Overdue3_DamagesNothing()
         {
             PlaceBuildings(5);
-            LoanApeSabotageExecutor.Result r = LoanApeSabotageExecutor.Execute(city, building, overdueDays: 3, dayIndex: 3);
+            LoanApeSabotageExecutor.Result r = LoanApeSabotageExecutor.Execute(city, building, overdueDays: 3, dayIndex: 3, new System.Random(1));
             Assert.IsFalse(r.ran);
-            Assert.AreEqual(0, building.GetDamagedPlacedGuids().Count);
+            Assert.AreEqual(0, DamagedCount());
         }
 
         [TestCase(1)]
         [TestCase(5)]
         [TestCase(20)]
-        public void Overdue4_DamagesEveryPlacedBuilding_WithoutTierLoss(int count)
+        public void Overdue4_DamagesExactlyOneBuilding_NoTierLoss(int count)
         {
             PlaceBuildings(count);
             List<string> idsBefore = SnapshotIds();
 
-            LoanApeSabotageExecutor.Result r = LoanApeSabotageExecutor.Execute(city, building, overdueDays: 4, dayIndex: 4);
+            LoanApeSabotageExecutor.Result r = LoanApeSabotageExecutor.Execute(city, building, 4, 4, new System.Random(7));
 
             Assert.IsTrue(r.ran);
-            Assert.AreEqual(count, r.newlyDamagedPlaced);
-            Assert.AreEqual(count, building.GetDamagedPlacedGuids().Count, "no building may be skipped");
-            Assert.AreEqual(0, r.tierDrops);
-            CollectionAssert.AreEqual(idsBefore, SnapshotIds(), "first damage must not lose a tier");
+            Assert.AreEqual(1, r.NewlyDamagedTotal);
+            Assert.AreEqual(1, DamagedCount(), "only one building per day");
+            CollectionAssert.AreEqual(idsBefore, SnapshotIds(), "damage never changes tier / building id");
+        }
+
+        [TestCase(1)]
+        [TestCase(5)]
+        [TestCase(20)]
+        public void Overdue5_TotalTwo_DifferentBuildings_ThenStopsWhenAllDamaged(int count)
+        {
+            PlaceBuildings(count);
+            var rng = new System.Random(11);
+            var hit = new HashSet<string>();
+            for (int day = 4; day < 4 + count + 3; day++)
+            {
+                LoanApeSabotageExecutor.Result r = LoanApeSabotageExecutor.Execute(city, building, day, day, rng);
+                int expectedDamaged = Mathf.Min(count, day - 3);
+                Assert.AreEqual(expectedDamaged, DamagedCount(), "day " + day);
+                if (!string.IsNullOrEmpty(r.damagedPlacedGuid))
+                {
+                    Assert.IsTrue(hit.Add(r.damagedPlacedGuid), "already damaged building hit again");
+                }
+                else
+                {
+                    Assert.IsTrue(day - 3 > count, "no hit only after everything is damaged");
+                }
+            }
         }
 
         [Test]
-        public void Overdue4_AlsoDamagesHeartUnlockedCityBuildings_WithoutTierLoss()
+        public void SameDay_SecondRun_DoesNothing_EvenAfterRepair()
         {
-            inventory.AddItem("HEART_T1", 2);
-            Assert.IsTrue(city.Unlock("AMUSEMENT_PARK", "HEART_T1"));
+            PlaceBuildings(5);
+            LoanApeSabotageExecutor.Result first = LoanApeSabotageExecutor.Execute(city, building, 4, 4, new System.Random(3));
+            Assert.IsTrue(building.SetPlacedDamaged(first.damagedPlacedGuid, false)); // repaired same day
+
+            LoanApeSabotageExecutor.Result again = LoanApeSabotageExecutor.Execute(city, building, 4, 4, new System.Random(3));
+
+            Assert.IsFalse(again.ran);
+            Assert.AreEqual(0, DamagedCount());
+        }
+
+        [Test]
+        public void HeartUnlockedCityBuilding_CanBeHit_WithoutTierLoss()
+        {
+            inventory.AddItem("HEART_T1", 1);
             Assert.IsTrue(city.Unlock("WATCH_TOWER", "HEART_T1"));
             Assert.IsTrue(city.SetBuildingTier("WATCH_TOWER", 2));
 
-            LoanApeSabotageExecutor.Result r = LoanApeSabotageExecutor.Execute(city, building, 4, 4);
+            LoanApeSabotageExecutor.Result r = LoanApeSabotageExecutor.Execute(city, building, 4, 4, new System.Random(1));
 
-            Assert.AreEqual(2, r.newlyDamagedCity);
-            Assert.IsTrue(city.IsBuildingDamaged("AMUSEMENT_PARK"));
+            Assert.AreEqual("WATCH_TOWER", r.damagedCityBuildingId);
             Assert.IsTrue(city.IsBuildingDamaged("WATCH_TOWER"));
             Assert.AreEqual(2, city.GetBuildingTier("WATCH_TOWER"));
         }
 
         [Test]
-        public void SameDay_SecondRun_DoesNothing()
+        public void FarmPlotAndLivestockPen_AreNeverTargeted()
         {
-            PlaceBuildings(5);
-            LoanApeSabotageExecutor.Execute(city, building, 4, 4);
-            building.SetPlacedDamaged(building.GetPlacedBuildings()[0].instanceGuid, false); // repaired same day
+            Assert.IsFalse(LoanApeSabotageTargetRules.IsEligibleBuildingDbTarget("FP001"));
+            Assert.IsFalse(LoanApeSabotageTargetRules.IsEligibleBuildingDbTarget("AF001"));
+            Assert.IsTrue(LoanApeSabotageTargetRules.IsEligibleBuildingDbTarget("RS001"));
 
-            LoanApeSabotageExecutor.Result again = LoanApeSabotageExecutor.Execute(city, building, 4, 4);
+            building.RestorePlacementsFromSave(new[]
+            {
+                new PlacedBuildingSnapshot { instanceGuid = "farm01", buildingId = "FP001" }
+            });
+            LoanApeSabotageExecutor.Result r = LoanApeSabotageExecutor.Execute(city, building, 10, 10, new System.Random(1));
 
-            Assert.IsFalse(again.ran);
-            Assert.AreEqual(4, building.GetDamagedPlacedGuids().Count);
-        }
-
-        [Test]
-        public void AlreadyDamaged_IsNotHitAgain_NextDay()
-        {
-            PlaceBuildings(3);
-            LoanApeSabotageExecutor.Execute(city, building, 4, 4);
-
-            LoanApeSabotageExecutor.Result day5 = LoanApeSabotageExecutor.Execute(city, building, 5, 5);
-
-            Assert.IsTrue(day5.ran);
-            Assert.AreEqual(0, day5.NewlyDamagedTotal);
-            Assert.AreEqual(0, day5.tierDrops);
-        }
-
-        [Test]
-        public void Overdue7_DropsOneTier_OnlyForBuildingsDamagedBeforeToday()
-        {
-            inventory.AddItem("RS002", 1);
-            Assert.IsTrue(building.TryPlaceFromInventory("RS002", new Vector3(0f, 0f, 0f)));
-            string oldGuid = building.GetPlacedBuildings()[0].instanceGuid;
-            LoanApeSabotageExecutor.Execute(city, building, 4, 4);
-
-            inventory.AddItem("SV002", 1);
-            Assert.IsTrue(building.TryPlaceFromInventory("SV002", new Vector3(5f, 0f, 0f)));
-            string newGuid = building.GetPlacedBuildings()[1].instanceGuid;
-
-            LoanApeSabotageExecutor.Result day7 = LoanApeSabotageExecutor.Execute(city, building, 7, 7);
-
-            Assert.AreEqual(1, day7.newlyDamagedPlaced);
-            Assert.AreEqual(1, day7.tierDrops);
-            Assert.AreEqual("RS001", FindId(oldGuid), "damaged since day 4 → tier −1");
-            Assert.AreEqual("SV002", FindId(newGuid), "damaged today → no tier loss today");
-
-            LoanApeSabotageExecutor.Result day8 = LoanApeSabotageExecutor.Execute(city, building, 8, 8);
-            Assert.AreEqual("RS001", FindId(oldGuid), "tier 1 is the minimum");
-            Assert.AreEqual("SV001", FindId(newGuid));
-            Assert.AreEqual(1, day8.tierDrops);
+            Assert.IsTrue(r.ran);
+            Assert.IsFalse(r.HasEffect);
+            Assert.IsFalse(building.IsPlacedDamaged("farm01"));
         }
 
         [Test]
         public void PaidBeforeDay4_OverdueBackToZero_NoEvent()
         {
             PlaceBuildings(5);
-            LoanApeSabotageExecutor.Result r = LoanApeSabotageExecutor.Execute(city, building, overdueDays: 0, dayIndex: 4);
+            LoanApeSabotageExecutor.Result r = LoanApeSabotageExecutor.Execute(city, building, overdueDays: 0, dayIndex: 4, new System.Random(1));
             Assert.IsFalse(r.ran);
-            Assert.AreEqual(0, building.GetDamagedPlacedGuids().Count);
+            Assert.AreEqual(0, DamagedCount());
         }
 
         [Test]
@@ -179,6 +181,11 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(count, building.GetPlacedBuildings().Count);
         }
 
+        private int DamagedCount()
+        {
+            return building.GetDamagedPlacedGuids().Count;
+        }
+
         private List<string> SnapshotIds()
         {
             var ids = new List<string>();
@@ -188,19 +195,6 @@ namespace FantasyMerchant.Tests.Editor
             }
 
             return ids;
-        }
-
-        private string FindId(string guid)
-        {
-            foreach (BuildingSystem.PlacedBuilding p in building.GetPlacedBuildings())
-            {
-                if (p.instanceGuid == guid)
-                {
-                    return p.buildingId;
-                }
-            }
-
-            return null;
         }
 
         private static void DestroyAll<T>() where T : Component
