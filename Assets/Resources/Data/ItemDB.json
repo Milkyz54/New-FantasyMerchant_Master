@@ -486,6 +486,13 @@
       "sellPrice": 10
     },
     {
+      "id": "AnimalFur",
+      "nameTh": "ขนสัตว์",
+      "nameEn": "Animal Fur",
+      "category": "material",
+      "sellPrice": 12
+    },
+    {
       "id": "Water",
       "nameTh": "น้ำ",
       "nameEn": "Water",

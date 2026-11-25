@@ -7,7 +7,7 @@ Floor,ItemId,MinAmount,MaxAmount,DropRate,MonsterTypeId
 2,AnimalFur,1,1,0.65,MS003
 2,IronOre,1,1,0.50,MS004
 2,Coal,1,1,0.50,MS004
-2,Bone,1,1,0.60,MS004
+2,MT009,1,1,0.60,MS004
 3,IronOre,1,1,0.60,MS005
 3,SilverOre,1,1,0.25,MS005
 3,Coal,1,1,0.50,MS005
