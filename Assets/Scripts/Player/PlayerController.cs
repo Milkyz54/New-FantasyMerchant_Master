@@ -14,7 +14,7 @@ namespace FantasyMerchant.Player
         [SerializeField] private PlayerAnimator animator;
         [SerializeField] private float attackDamage = 10f;
         [SerializeField] private float attackRange = 1.2f;
-        [SerializeField] private float attackStaminaCost = 5f;
+        [SerializeField] private float attackStaminaCost = 1f; // V9 C01 (§22): 1 stamina per attack that connects with a monster; misses cost 0.
         [SerializeField] private KeyCode attackKeyPrimary = KeyCode.Space;
         [SerializeField] private KeyCode attackKeySecondary = KeyCode.None;
         [SerializeField] private int attackMouseButton = 0;
