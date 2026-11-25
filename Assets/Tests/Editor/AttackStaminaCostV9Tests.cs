@@ -2,53 +2,57 @@ using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Player;
 using NUnit.Framework;
 using System.Reflection;
-using UnityEngine;
 
 namespace FantasyMerchant.Tests.Editor
 {
     /// <summary>
-    /// V9 C01 (§22): attacking a monster costs 1 stamina per connected hit (misses cost 0).
-    /// Verifies the code defaults of both attack paths (PlayerController fallback + PlayerCombat module).
-    /// Scene-serialized overrides are verified separately once the scene update is approved.
+    /// V9 C01 (§22): 1 stamina per attack that connects, 0 on a miss. The cost is a code constant so the
+    /// legacy serialized <c>attackStaminaCost: 5</c> in scenes cannot override it.
+    /// Real attack path (PlayerController.TryAttack) is covered by PlayMode AttackStaminaCostV9PlayModeTests.
     /// </summary>
     public class AttackStaminaCostV9Tests
     {
-        private static float ReadCost(Component component)
+        [Test]
+        public void ResolveCost_Hit_IsOne()
         {
-            FieldInfo field = component.GetType().GetField("attackStaminaCost", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.IsNotNull(field, component.GetType().Name + " must expose attackStaminaCost");
-            return (float)field.GetValue(component);
+            Assert.AreEqual(1f, PlayerAttackStaminaRules.ResolveCost(hitMonster: true));
+            Assert.AreEqual(1f, PlayerAttackStaminaRules.StaminaCostPerConnectedHit);
+            Assert.AreEqual(1f, PlayerAttackStaminaRules.StaminaRequiredToAttack);
         }
 
         [Test]
-        public void PlayerController_DefaultAttackStaminaCost_IsOne()
+        public void ResolveCost_Miss_IsZero()
         {
-            var go = new GameObject("v9-c01-controller");
-            try
-            {
-                var controller = go.AddComponent<PlayerController>();
-                Assert.AreEqual(1f, ReadCost(controller));
-            }
-            finally
-            {
-                Object.DestroyImmediate(go);
-            }
+            Assert.AreEqual(0f, PlayerAttackStaminaRules.ResolveCost(hitMonster: false));
         }
 
         [Test]
-        public void PlayerCombat_DefaultAttackStaminaCost_IsOne()
+        public void PlayerController_And_PlayerCombat_NoLongerSerializeAttackStaminaCost()
         {
-            var go = new GameObject("v9-c01-combat");
-            try
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+            Assert.IsNull(typeof(PlayerController).GetField("attackStaminaCost", flags),
+                "scene value attackStaminaCost: 5 must not be able to override the V9 constant");
+            Assert.IsNull(typeof(PlayerCombat).GetField("attackStaminaCost", flags));
+        }
+
+        [Test]
+        public void TenHits_CostTen_TenMisses_CostZero()
+        {
+            float spent = 0f;
+            for (int i = 0; i < 10; i++)
             {
-                go.AddComponent<Rigidbody2D>();
-                var combat = go.AddComponent<PlayerCombat>();
-                Assert.AreEqual(1f, ReadCost(combat));
+                spent += PlayerAttackStaminaRules.ResolveCost(true);
             }
-            finally
+
+            Assert.AreEqual(10f, spent);
+
+            spent = 0f;
+            for (int i = 0; i < 10; i++)
             {
-                Object.DestroyImmediate(go);
+                spent += PlayerAttackStaminaRules.ResolveCost(false);
             }
+
+            Assert.AreEqual(0f, spent);
         }
     }
 }

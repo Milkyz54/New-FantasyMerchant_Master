@@ -10,7 +10,8 @@ namespace FantasyMerchant.Combat.Dungeon
         [SerializeField] private float attackDamage = 10f;
         [SerializeField] private float attackRange = 0.8f;
         [SerializeField] private float attackCooldown = 0.4f;
-        [SerializeField] private float attackStaminaCost = 1f; // V9 C01 (§22): 1 stamina per attack that connects with a monster; misses cost 0.
+        // V9 C01: attack stamina cost is PlayerAttackStaminaRules (code constant); the old serialized
+        // attackStaminaCost value left in scenes is intentionally ignored.
         [SerializeField] private LayerMask enemyLayer;
         [SerializeField] private PlayerController controller;
         [SerializeField] private HeroRosterSystem heroRoster;
@@ -53,7 +54,7 @@ namespace FantasyMerchant.Combat.Dungeon
                 PlayerStats.SetRuntimeInstance(localPlayerStats);
             }
 
-            if (localPlayerStats != null && !localPlayerStats.HasStamina(attackStaminaCost))
+            if (localPlayerStats != null && !localPlayerStats.HasStamina(PlayerAttackStaminaRules.StaminaRequiredToAttack))
             {
                 return;
             }
@@ -128,7 +129,7 @@ namespace FantasyMerchant.Combat.Dungeon
                 PlayerCombatDurabilityWearBridge.NotifyWeaponAttackConnected();
                 if (localPlayerStats != null)
                 {
-                    localPlayerStats.SpendStamina(attackStaminaCost);
+                    localPlayerStats.SpendStamina(PlayerAttackStaminaRules.ResolveCost(hitMonster));
                 }
             }
         }

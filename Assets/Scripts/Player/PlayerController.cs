@@ -14,7 +14,8 @@ namespace FantasyMerchant.Player
         [SerializeField] private PlayerAnimator animator;
         [SerializeField] private float attackDamage = 10f;
         [SerializeField] private float attackRange = 1.2f;
-        [SerializeField] private float attackStaminaCost = 1f; // V9 C01 (§22): 1 stamina per attack that connects with a monster; misses cost 0.
+        // V9 C01: attack stamina cost is PlayerAttackStaminaRules (code constant); the old serialized
+        // attackStaminaCost value left in scenes is intentionally ignored.
         [SerializeField] private KeyCode attackKeyPrimary = KeyCode.Space;
         [SerializeField] private KeyCode attackKeySecondary = KeyCode.None;
         [SerializeField] private int attackMouseButton = 0;
@@ -116,7 +117,7 @@ namespace FantasyMerchant.Player
                 PlayerStats.SetRuntimeInstance(localPlayerStats);
             }
 
-            if (localPlayerStats != null && !localPlayerStats.HasStamina(attackStaminaCost))
+            if (localPlayerStats != null && !localPlayerStats.HasStamina(PlayerAttackStaminaRules.StaminaRequiredToAttack))
             {
                 return;
             }
@@ -158,7 +159,7 @@ namespace FantasyMerchant.Player
                 PlayerCombatDurabilityWearBridge.NotifyWeaponAttackConnected();
                 if (localPlayerStats != null)
                 {
-                    localPlayerStats.SpendStamina(attackStaminaCost);
+                    localPlayerStats.SpendStamina(PlayerAttackStaminaRules.ResolveCost(hitMonster));
                 }
             }
         }
