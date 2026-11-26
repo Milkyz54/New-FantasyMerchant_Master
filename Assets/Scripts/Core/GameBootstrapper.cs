@@ -73,7 +73,7 @@ namespace FantasyMerchant.Core
         [SerializeField] private LoanSharkApeNpc loanSharkApeNpc;
         [SerializeField] private bool enableLoanSharkInStep9 = true;
         [SerializeField] private bool autoAdvanceTime = true;
-        [SerializeField, Min(1f)] private float secondsPerHour = 30f;
+        [SerializeField, Min(1f)] private float secondsPerHour = 50f;
 
         private float hourTickTimer;
         private bool bootstrapBodyRan;

@@ -575,7 +575,7 @@ MonoBehaviour:
   loanSharkApeNpc: {fileID: 0}
   enableLoanSharkInStep9: 1
   autoAdvanceTime: 1
-  secondsPerHour: 30
+  secondsPerHour: 50
 --- !u!4 &62663021
 Transform:
   m_ObjectHideFlags: 0
