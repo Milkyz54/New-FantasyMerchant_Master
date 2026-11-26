@@ -98,6 +98,7 @@ namespace FantasyMerchant.World
 
             col.isTrigger = false;
             col.size = ResolveColliderSize(go.transform);
+            WorldMovementBuildingBaseColliderBridge.TryApply(col, go.transform); // V9 C05: buildings block at the base only
             DungeonFloorLayoutPhysics.ApplyGroundLayer(go);
             go.AddComponent<WorldMovementBlockingColliderMarker>();
         }
@@ -118,6 +119,7 @@ namespace FantasyMerchant.World
             BoxCollider2D col = child.AddComponent<BoxCollider2D>();
             col.isTrigger = false;
             col.size = ResolveColliderSize(go.transform);
+            WorldMovementBuildingBaseColliderBridge.TryApply(col, go.transform); // V9 C05 (child shares the root's local frame)
             DungeonFloorLayoutPhysics.ApplyGroundLayer(child);
             child.AddComponent<WorldMovementBlockingColliderMarker>();
             go.AddComponent<WorldMovementBlockingColliderMarker>();

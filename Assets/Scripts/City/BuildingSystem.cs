@@ -530,6 +530,7 @@ namespace FantasyMerchant.City
             {
                 CommercialPadPlacedBuildingClickSpawnBridge.EnsureSpawnedMarkerClickable(go, def, guid);
                 placementVisualByGuid[guid] = go;
+                FantasyMerchant.World.WorldMovementPlacedFootprintSolidBridge.Apply(go, def); // V9 §20.4 footprint solid
                 BuildingPlacementSceneRules.AttachMarkerToActivePlacementScene(go);
                 return;
             }
@@ -556,6 +557,7 @@ namespace FantasyMerchant.City
                 : new Color(0.42f, 0.76f, 0.88f, 0.92f);
             sr.sortingOrder = 42;
             placementVisualByGuid[guid] = go;
+            FantasyMerchant.World.WorldMovementPlacedFootprintSolidBridge.Apply(go, def); // V9 §20.4 footprint solid
             BuildingPlacementSceneRules.AttachMarkerToActivePlacementScene(go);
 
 #if UNITY_EDITOR
