@@ -61,6 +61,12 @@ namespace FantasyMerchant.UI
 
         public bool TrySellInventoryItem(string itemId, int amount, int unitPrice)
         {
+            if (FantasyMerchant.Economy.MarketPriceRules.IsSellBlockedByZeroCap(itemId))
+            {
+                ShowGlobalStatus(FantasyMerchant.Economy.SellResultMessageRules.FormatZeroValue(ItemDatabase.GetItemDisplayName(itemId))); // V9 Q18
+                return false;
+            }
+
             // V9 K3: one transaction id per command (double-click reuses it → no second sale), EXP only for a new commit.
             int goldPaid = 0;
             bool wasRetry = false;

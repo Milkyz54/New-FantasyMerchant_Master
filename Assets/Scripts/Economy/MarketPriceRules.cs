@@ -91,6 +91,12 @@ namespace FantasyMerchant.Economy
             return int.MaxValue;
         }
 
+        /// <summary>V9 Q18 — shop-bought item whose buy-back cap floors to 0 (npcBuyPrice 1) cannot be sold back.</summary>
+        public static bool IsSellBlockedByZeroCap(string itemId)
+        {
+            return ResolveShopBuyBackCap(itemId) <= 0;
+        }
+
         /// <summary>Total for <paramref name="amount"/> pieces starting at <paramref name="q"/> (piece i uses Q + i − 1).</summary>
         public static long QuoteTotal(int basePrice, int amount, double q, double marketFactor, double global, double hero, double channel)
         {

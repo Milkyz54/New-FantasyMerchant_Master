@@ -33,7 +33,7 @@ namespace FantasyMerchant.Economy
             }
 
             if (decision == ReplayDecision.Reject || ledger == null || removeItems == null
-                || quotedTotal < 0 || quotedTotal > int.MaxValue)
+                || quotedTotal <= 0 || quotedTotal > int.MaxValue) // Q18: never sell for 0
             {
                 return false;
             }

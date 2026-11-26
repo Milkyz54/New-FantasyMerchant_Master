@@ -126,6 +126,12 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
+            if (MarketPriceRules.IsSellBlockedByZeroCap(id))
+            {
+                UIManager.Instance?.ShowPrompt(SellResultMessageRules.FormatZeroValue(ItemDatabase.GetItemDisplayName(id))); // V9 Q18
+                return false;
+            }
+
             string heroId = ResolveActiveHeroId();
             HeroInventorySystem inv = HeroInventorySystem.Instance;
             LedgerSystem led = LedgerSystem.Instance ??

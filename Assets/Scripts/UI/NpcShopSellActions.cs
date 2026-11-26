@@ -118,6 +118,12 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
+            if (MarketPriceRules.IsSellBlockedByZeroCap(id))
+            {
+                UIManager.Instance?.ShowPrompt(SellResultMessageRules.FormatZeroValue(ItemDatabase.GetItemDisplayName(id))); // V9 Q18
+                return false;
+            }
+
             if (TrySellViaMarketOrInventory(id, unit, out int goldPaid))
             {
                 NotifySellResult(true, id, goldPaid); // V9 K3: show the gold actually paid

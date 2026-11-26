@@ -12,6 +12,12 @@ namespace FantasyMerchant.Economy
                 : $"Sold {label} x{n} for {goldPaid} gold (~{perPiece} each)";
         }
 
+        /// <summary>V9 Q18 — explicit reason when the buy-back cap makes the item worth 0.</summary>
+        public static string FormatZeroValue(string label)
+        {
+            return $"Cannot sell {label}: its buy-back value is 0 gold (shop price too low to sell back).";
+        }
+
         public static string FormatFailed(string label, int amount)
         {
             return $"Sell failed: {label} x{(amount < 1 ? 1 : amount)}";
