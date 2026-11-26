@@ -1227,3 +1227,66 @@ finalDamage  = round(damageAfterWall × (1 − reduction))
 - เกณฑ์ 150 เก็บเป็นค่าคงที่ในโค้ดก่อน แล้วย้ายไปค่าใน `Fixed_Economy_Balance.csv` ทีหลังเมื่อมีตัวอ่าน CSV (ตอนนี้ owner อนุมัติให้เก็บเป็นค่าคงที่ในโค้ด)
 - เทสต์: วันที่ได้ 149 → ไม่จ่าย, 150 → จ่าย, ได้จาก PassiveIncome/เงินกู้ไม่นับ, AFK 3 วัน opex ถูกหักครบ ไม่จ่ายซ้ำเมื่อโหลดเซฟ
 - ไม่ใช้ค่านี้เปลี่ยนรายได้บ้าน/ผลบัฟอาคาร (ยังคงเดิม — ไม่ขึ้นกับการเล่น)
+
+## 26. หัวใจบอส (Boss Heart) — สเปกรวม ผลตรวจ repo และสิ่งที่ต้องตัดสิน
+
+**ที่มา:** ไฟล์ `Boss_Heart_Final_Implementation_V9_rev70.xlsx` (scope lock, ไม่เพิ่มระบบใหม่) เทียบกับโค้ดใน branch `feature/v9-targeted-fixes` ทุกแถวที่ติด CHECKED ด้านล่างอ่านจากไฟล์จริงใน repo ไม่ได้รัน Unity ตัวเลขใหม่เป็น TARGET
+
+### 26.1 ผลตรวจ repo (CHECKED)
+
+| # | พบอะไร | ไฟล์ | ผล |
+| --- | --- | --- | --- |
+| 1 | **หัวใจมี 2 ระบบ ID ที่ไม่เชื่อมกัน:** `ItemDB.json` มีแต่ `BossHeart` (generic) ไม่มี `HEART_T1–3` ใน ItemDB แต่โค้ดดันเจี้ยนแจก `HEART_T1–3` (ผ่าน `AddItem` ที่ไม่ตรวจ ID) | `ItemDB.json`, `BossHeartManager`, `InventorySystem.AddItem` | หัวใจจากดันเจี้ยนไม่มีชื่อ/ราคา/stack ใน ItemDB |
+| 2 | ผู้ใช้ `HEART_T*`: อัปเกรดอาคาร, ซ่อมอาคาร, แลก/สุ่มเกรดฮีโร่, specialization (UI regex `^HEART_T[1-3]$`) | `BuildingUpgradeCosts.csv`, `HeroManagementPanel`, `HeroGradeExchangeSystem` | บอสบุกให้ generic ใช้ไม่ได้ |
+| 3 | ผู้ใช้ `BossHeart` generic: Golden Scissors, Magic Fruit (เมล็ด), Zincrae | `FoodCraftRecipes.json`, `CropData.csv`, `ZincraeBossHeartUseBridge` | หัวใจจากดันเจี้ยนใช้ไม่ได้ |
+| 4 | **บอสบุกแจก `BossHeart` generic โอกาสคงที่ 40%** ไม่ผ่านตาราง 10/8/6%, ไม่มี pity, ไม่มีรับประกันครั้งแรก (V9 §8.2 ระบุว่าใช้ 10/8/6% ตาม tier) | `RaidBossEnemy` (`bossHeartDropChance = 0.4`) | หัวใจบุกมากกว่าตารางราว 4–7 เท่า |
+| 5 | **ทองบอสบุกอ่านจากคอลัมน์ 4 ของ `BossHeartDropTable.csv` = 150/250/400** (ไม่ใช่ 50/80/120 ที่ V9 §8 ระบุ) เพราะไฟล์มีแถวซ้ำ 3 แถวที่มีคอลัมน์ 4; loader ใช้แถวหลังทับแถวแรก | `BossHeartDropTable.csv`, `BossHeartTableLoader`, `RaidBossEnemy.ResolveGoldFromCsv` | ทองบอสสูงกว่าเป้า 3 เท่า |
+| 6 | `Fixed_Hero_Grade_Rolls.csv` (BH001–003, 55/28/14/3 …) **ไม่มีโค้ดอ่านเลย** `RerollHeroGrade` ใช้เกณฑ์ 45/30/20/5 ตายตัวทุก tier และ seed จาก `Guid`/เวลา (ทดสอบซ้ำไม่ได้) | `HeroRosterSystem.RerollHeroGrade` 🔒 | ตาราง V9 §7.1 ยังไม่ทำงาน |
+| 7 | **เสียหัวใจฟรี:** `ExchangeBossHeartForGrade` หักหัวใจก่อน ถ้าฮีโร่เกรดสูงกว่าหรือเท่าเป้าอยู่แล้ว `UpgradeHeroGrade` คืน true โดยไม่เปลี่ยนอะไร หัวใจหายเปล่า | `HeroGradeExchangeSystem` 🔒 | บั๊กจริง (BH04) |
+| 8 | สุ่มเกรดใหม่ลดเกรดได้ (เช่น ฮีโร่ S สุ่มด้วยหัวใจ T1 อาจเหลือ C) และไม่มี rollback | `HeroRosterSystem`, `HeroGradeExchangeSystem` | ต้องให้เจ้าของตัดสิน (§26.4 ข้อ 3) |
+| 9 | pity (`pityByBossId`) และ `firstHeartGranted` เป็นตัวแปรในหน่วยความจำ **ไม่ถูกเซฟ** โหลดแล้วรับรองหัวใจครั้งแรกและบัฟพลังโจมตี +30% ซ้ำได้ | `BossHeartManager` | BH03 ยืนยันแล้ว |
+| 10 | อัตราดรอปฐาน 10/8/6%, pity 0.02/fail (Phase2+), bonus เกรด B/A/S 3/6/10%, radar 5%, เพดาน 95% ตรงกับไฟล์ xlsx | `BossHeartDropCalculator`, `BossHeartDropTable.csv` | KEEP |
+| 11 | ตารางซ่อมเก่า 60/100/160 ฯลฯ ถูกแทนที่แล้วด้วย V9 §21.4 (40% ของต้นทุนสะสม) หัวใจ 0/1/1 คงเดิม | `BuildingRepairCosts.csv` | ตาราง 05\_BUILDINGS ของ xlsx ต้องอ่านค่าทองเดิมเป็น "ถูกแทนที่" ไม่ใช่ KEEP |
+| 12 | Magic Fruit: ผลผลิตเดียว 200 ทอง, เมล็ด = `BossHeart`, วัน 1, Summer, ต้องใช้ Golden Scissors ตอนเก็บ | `CropData.csv` | xlsx เสนอให้ใช้หัวใจได้ทั้ง 3 tier และราคา 500 (TARGET) |
+
+### 26.2 สเปกที่ยึดตาม xlsx (APPROVED / KEEP)
+
+- หัวใจ 3 ระดับ T1/T2/T3 ไม่เพิ่มไอเทมหรือบัฟใหม่; เพิ่มเกรดตรง: T1→B, T2→A, T3→S (`HeroGradeExchangeSystem`)
+- ตารางสุ่มเกรด (ตรงกับ `Fixed_Hero_Grade_Rolls.csv`): T1 C55/B28/A14/S3, T2 C30/B35/A25/S10, T3 C10/B25/A40/S25 (%)
+- Specialization (Berserker/Guardian/Trader) ใช้หัวใจ 1 ชิ้น ค่า combat/market ตาม §7.1
+- ซ่อมอาคาร legacy: หัวใจ T1 = 0, T2 = 1, T3 = 1 ทองตาม §21.4; อัปเกรด legacy ใช้ T2 ×1, T3 ×1
+- Zincrae: คงเงื่อนไขทั้งหมด (Night Market 30%, มิตรภาพเต็ม 10, 3 ครั้ง/การพบ, โอกาสปลดล็อก 30%) ตรวจเฉพาะ mapping/owner/ธุรกรรม/เซฟ
+- DEFER: Heart Recovery Kit, Heart Farm Catalyst, Merchant Seal, Guardian Seal, Artisan Core, Resilience Core ห้าม implement
+
+### 26.3 ข้อเสนอแก้ (TARGET, เรียงตามความสำคัญ)
+
+| # | แก้อะไร | วิธี | ล็อก |
+| --- | --- | --- | --- |
+| H1 | **รวม ID หัวใจให้เหลือชุดเดียว** | ใช้ `HEART_T1–3` เป็น ID จริงทั้งเกม ลงทะเบียนใน `ItemDB.json` (ชื่อ, `sellPrice` 0, stack 99) ผู้ใช้เดิมที่ใช้ `BossHeart` (Golden Scissors, Magic Fruit, Zincrae) รับ `HEART_T1–3` ตัวใดก็ได้ ใช้ตัวต่ำสุดก่อน `BossHeart` เก่าในเซฟนับเป็น `HEART_T1` ที่ชั้นอ่าน (ไม่ migrate ในคลัง) ทำ helper ใหม่ในไฟล์ใหม่ที่ไม่ล็อก | ไม่ล็อก (ถ้าไม่แตะ `InventorySystem`) |
+| H2 | บอสบุกใช้ตารางดรอป | `RaidBossEnemy` เรียก `BossHeartManager.TryRollAndGrant` ตาม `bossId` (10/8/6%, pity, ไม่ใช้ 40%) | ไม่ล็อก |
+| H3 | ทองบอสบุก 50/80/120 | แก้ `BossHeartDropTable.csv`: รวมแถวซ้ำเป็น 1 แถวต่อบอส เพิ่มหัวคอลัมน์ `GoldReward` ค่า 50/80/120 ตาม §8.2 | ข้อมูลเท่านั้น |
+| H4 | เซฟ pity และ first drop | เก็บ `pityByBossId`, `firstHeartGranted`, สถานะบัฟครั้งแรก ในเซฟ (ฟิลด์ใหม่ค่า default เซฟเก่าโหลดได้) บัฟ +30% ใช้ครั้งเดียวต่อเซฟ | `SaveSystem` 🔒 |
+| H5 | ตารางสุ่มเกรดอ่านจาก CSV ตาม tier | `RerollHeroGrade` รับ tier ของหัวใจ อ่านน้ำหนักจาก `Fixed_Hero_Grade_Rolls.csv` seed ส่งเข้ามาจากภายนอกได้เพื่อทดสอบ | `HeroRosterSystem` 🔒 |
+| H6 | ไม่เสียหัวใจฟรี | validate ก่อนหัก: ฮีโร่เกรด ≥ เป้า → ปฏิเสธและไม่หัก; ล้มกลางทาง → คืนหัวใจ (rollback) | `HeroGradeExchangeSystem` 🔒 |
+
+### 26.4 ที่เจ้าของต้องตัดสิน
+
+1. **นโยบาย ID (H1):** รวมเป็น `HEART_T1–3` ชุดเดียวตามข้างบน หรือคง 2 ชุดแยก (ไม่แนะนำ: บอสบุกกับดันเจี้ยนแจกหัวใจคนละชนิดที่ใช้แทนกันไม่ได้)
+2. **Magic Fruit 500 ทอง:** หัวใจ 1 ชิ้น → ผล 1 ชิ้น → 500 ทอง คือการแปลงหัวใจเป็นทองตรงๆ ถ้าบอสบุกให้หัวใจ 10/8/6% ต่อรอบ มูลค่าคาดหวังประมาณ 30–50 ทอง/รอบเท่านั้นเมื่อดรอปตามตาราง แต่ถ้าราคา 500 และหัวใจหาง่ายขึ้นจะเกินทองบอสเอง (50/80/120) **ข้อเสนอ:** คงราคา 200 (CHECKED) จนกว่า simulation ผ่าน แล้วจำกัดปลูก Magic Fruit ≤ 1 ต้นต่อวัน ไม่ใช้ 500 เป็นค่าเริ่ม
+3. **สุ่มเกรดแล้วลดเกรด:** ยอมให้ลด (ตามโค้ดเดิม) พร้อมคำเตือน UI เมื่อฮีโร่เกรด ≥ A หรือไม่ให้ลดต่ำกว่าเกรดปัจจุบัน (ข้อเสนอ: ยอมให้ลดแต่มีคำเตือน เพราะ xlsx สั่ง "คงฟังก์ชันเดิม")
+4. **อนุมัติแตะไฟล์ล็อก:** `SaveSystem` (H4), `HeroRosterSystem` (H5), `HeroGradeExchangeSystem` (H6) แบบ diff เล็กที่สุด
+
+**สถานะ:** เจ้าของอนุมัติข้อ 1–3 แล้ว (รวม ID เป็น HEART\_T1–3 ชุดเดียว / คงราคา Magic Fruit 200 และจำกัดปลูก ≤ 1 ต้นต่อวันจนกว่าจะ simulation / คงฟังก์ชันสุ่มเกรดเดิมที่ลดเกรดได้ พร้อมคำเตือน UI เมื่อฮีโร่เกรด ≥ A) ส่วนข้อ 4 (แตะไฟล์ล็อก SaveSystem, HeroRosterSystem, HeroGradeExchangeSystem) **ยังรอการอนุมัติที่ระบุชัดเจนจากเจ้าของ**
+
+### 26.5 ทดสอบ (เพิ่มจาก BH01–BH15 ใน xlsx)
+
+- BH01: `HEART_T1–3` มีใน ItemDB, เซฟเก่าที่มี `BossHeart` ใช้ได้เป็น T1 ไม่หาย ไม่ clone
+- BH02: บอสหนึ่งตัวจ่ายหัวใจครั้งเดียว; บอสบุกใช้ 10/8/6% ไม่ใช่ 40%; ทองบอสบุก 50/80/120 ครั้งเดียว
+- BH03: เซฟ→โหลดแล้ว pity ไม่หาย, first drop และบัฟ +30% ไม่รับซ้ำ
+- BH04/H6: ฮีโร่เกรดสูงกว่าเป้า → ไม่หักหัวใจ; ล้มกลางทาง → หัวใจกลับ
+- BH05/H5: น้ำหนักตาม tier (T1 55/28/14/3 …) สุ่ม 10,000 ครั้งโดยใช้ seed คงที่ ค่าเฉลี่ยอยู่ในช่วง ±2%
+- BH06–BH08: Magic Fruit รับ T1–T3 หัก 1 ชิ้น ได้ผลชนิดเดียว ราคาผ่านท่อเดียว §4
+- BH09–BH11: Zincrae หักจากคลังที่ถูกต้องครั้งเดียว โหลดแล้วจำนวนครั้ง/ปลดล็อกไม่เปลี่ยน
+- BH12–BH15: ตามไฟล์ xlsx พร้อมแก้ BH12 เป็น "ซ่อมทอง 40% (§21.4) + หัวใจ 0/1/1"
+
+**ข้อจำกัด:** ผลตรวจข้างต้นอ่านจากโค้ดใน repo ไม่ได้รัน Unity ไม่ได้ยืนยันว่า scene/prefab ตั้งค่า `bossHeartDropChance` เป็นค่าอื่นแทน 0.4 (VERIFY ใน Inspector ของ prefab บอสบุก)
