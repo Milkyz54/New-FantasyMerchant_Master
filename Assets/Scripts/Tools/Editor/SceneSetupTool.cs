@@ -1502,7 +1502,7 @@ namespace FantasyMerchant.Tools.Editor
                 SerializedProperty hour0 = el0.FindPropertyRelative("raidHour");
                 if (hour0 != null)
                 {
-                    hour0.intValue = 22;
+                    hour0.intValue = 10; // V9 R8 §8.1 (was 22)
                 }
 
                 SerializedProperty warn0 = el0.FindPropertyRelative("warningSeconds");
@@ -1514,7 +1514,7 @@ namespace FantasyMerchant.Tools.Editor
                 SerializedProperty gold0 = el0.FindPropertyRelative("goldReward");
                 if (gold0 != null)
                 {
-                    gold0.intValue = 100;
+                    gold0.intValue = 20; // V9 R8 §8.3 RaidClear bonus (was 100)
                 }
             }
 

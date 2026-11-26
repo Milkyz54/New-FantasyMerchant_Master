@@ -7590,9 +7590,9 @@ MonoBehaviour:
   citySpawnPoint: {fileID: 288861173}
   raidWaves:
   - bossId: wave_001
-    raidHour: 22
+    raidHour: 10
     warningSeconds: 10
-    goldReward: 100
+    goldReward: 20
     bossPrefab: {fileID: 9185964857242975160, guid: 4be2ee645cc1b4d2797c98c7a59fd8e9, type: 3}
   softIntroRaidMode: 0
   allowRaidActivationDuringSoftIntro: 0

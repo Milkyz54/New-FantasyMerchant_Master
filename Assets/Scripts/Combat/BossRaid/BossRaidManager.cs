@@ -45,7 +45,12 @@ namespace FantasyMerchant.Combat.BossRaid
         [SerializeField] private string raidBossPrefabResourcesSubfolder = "Prefabs";
         private bool forceRaidBypassSoftIntro;
 
-        private const float RaidActiveDurationSeconds = 1200f;
+        /// <summary>V9 R8 §8.2 — active raid window (TARGET 100–150 s; owner measures time-to-kill). Was 1,200.
+        /// Counted with Time.deltaTime (real seconds, pauses with Time.timeScale = 0), not with the game clock.</summary>
+        public const float RaidActiveDurationSeconds = 120f;
+        private const float FiveMinuteWarningSeconds = 300f;
+        private bool buildingDestroyedThisRaid;
+        private bool raidClearPaidThisRaid;
         private float raidTimeRemaining;
         private bool raidFiveMinuteWarningIssued;
 
@@ -201,7 +206,8 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             raidTimeRemaining -= deltaSeconds;
-            if (!raidFiveMinuteWarningIssued && raidTimeRemaining <= 300f)
+            // V9 R8: a 120 s raid would show "5 minutes left" at once — only warn when the raid is longer than 5 min.
+            if (!raidFiveMinuteWarningIssued && RaidActiveDurationSeconds > FiveMinuteWarningSeconds && raidTimeRemaining <= FiveMinuteWarningSeconds)
             {
                 raidFiveMinuteWarningIssued = true;
                 UIManager.Instance?.ShowGlobalStatus("⚠️ บอสจะกลับรังใน 5 นาที!");
@@ -345,6 +351,8 @@ namespace FantasyMerchant.Combat.BossRaid
             State = RaidState.Active;
             raidTimeRemaining = RaidActiveDurationSeconds;
             raidFiveMinuteWarningIssued = false;
+            buildingDestroyedThisRaid = false; // V9 R8 §8.3: per-raid flags
+            raidClearPaidThisRaid = false;
             activeBoss = BossRaidCommerceSpawnBridge.SpawnBossOrDefer(activeWave.bossPrefab, citySpawnPoint);
             if (activeBoss != null)
             {
@@ -424,6 +432,7 @@ namespace FantasyMerchant.Combat.BossRaid
 
         private void OnCityStructureRuined(GameObject building)
         {
+            buildingDestroyedThisRaid = true; // V9 R8 §8.3 — same event every ruin goes through (ApplyRaidDamage → OnCityStructureDestroyed)
             StopRaidCountdownFields();
             State = RaidState.Failed;
             UIManager.Instance?.ShowGlobalStatus($"City ruined: {building?.name ?? "building"} — raid failed.");
@@ -436,9 +445,15 @@ namespace FantasyMerchant.Combat.BossRaid
         {
             StopRaidCountdownFields();
             State = RaidState.Cleared;
-            if (activeWave != null)
+            if (activeWave != null && !raidClearPaidThisRaid)
             {
-                ledger?.RecordIncome("RaidClear", activeWave.goldReward);
+                // V9 R8 §8.3: RaidClear bonus only when the boss died and no building was destroyed; paid once per raid.
+                int clearGold = BossRaidRewardRules.ResolveRaidClearGold(activeWave.goldReward, buildingDestroyedThisRaid);
+                raidClearPaidThisRaid = true;
+                if (clearGold > 0)
+                {
+                    ledger?.RecordIncome("RaidClear", clearGold);
+                }
             }
 
             if (BossRaidAlertUiGuard.TryShowVictory(alertUI, out RaidAlertUI resolvedAlert))
@@ -542,7 +557,7 @@ namespace FantasyMerchant.Combat.BossRaid
                     }
 
                     string prefabName = cols[3].Trim();
-                    int goldReward = 100;
+                    int goldReward = BossRaidRewardRules.DefaultRaidClearGold; // V9 R8: was 100
                     if (cols.Length >= 5 && int.TryParse(cols[4].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedGold))
                     {
                         goldReward = parsedGold;
@@ -576,7 +591,7 @@ namespace FantasyMerchant.Combat.BossRaid
                         warningSeconds = 60f;
                     }
 
-                    int goldReward = 100;
+                    int goldReward = BossRaidRewardRules.DefaultRaidClearGold; // V9 R8: was 100
                     if (cols.Length >= 4)
                     {
                         if (int.TryParse(cols[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedReward))

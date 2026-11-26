@@ -1,2 +1,2 @@
 wave_id,raid_hour,warning_seconds,boss_prefab_name,gold_reward
-wave_001,22,10,RaidBoss,100
+wave_001,10,10,RaidBoss,20
