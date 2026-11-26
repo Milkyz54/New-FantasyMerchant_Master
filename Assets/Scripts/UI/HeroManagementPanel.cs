@@ -122,11 +122,30 @@ namespace FantasyMerchant.UI
                 : $"Failed grade exchange for {heroId}");
         }
 
+        private string pendingRerollConfirmKey;
+        private float pendingRerollConfirmTime;
+
         public void RerollGrade(string heroId, string heartId)
         {
             heroId = ResolveHeroId(heroId);
             heartId = ResolveHeartId(heartId);
             HeroGrade before = TryGetHeroGrade(heroId);
+
+            // V9 §26.4 #3: warn before rerolling an A/S hero (the reroll itself is unchanged and may lower the grade).
+            if (HeroGradeRerollWarningRules.ShouldWarn(before))
+            {
+                string key = heroId + "|" + heartId;
+                float now = Time.realtimeSinceStartup;
+                if (!HeroGradeRerollWarningRules.IsConfirmed(pendingRerollConfirmKey, pendingRerollConfirmTime, key, now))
+                {
+                    pendingRerollConfirmKey = key;
+                    pendingRerollConfirmTime = now;
+                    SetStatus(HeroGradeRerollWarningRules.BuildWarning(heroId, before));
+                    return;
+                }
+            }
+
+            pendingRerollConfirmKey = null;
             bool ok = exchange != null && exchange.RerollHeroGradeWithHeart(heroId, heartId);
             HeroGrade after = TryGetHeroGrade(heroId);
             SetStatus(ok
