@@ -33,6 +33,7 @@ namespace FantasyMerchant.Farm
             }
 
             bool found = false;
+            bool foundIsHeart = false;
             for (int i = 0; i < bag.Count; i++)
             {
                 HeroItemSlot slot = bag[i];
@@ -46,14 +47,20 @@ namespace FantasyMerchant.Farm
                     continue;
                 }
 
-                if (!found || string.Compare(
+                // V9 §26 H1: Boss Hearts (also used for upgrades/grades) are only auto-picked when no normal seed exists.
+                bool isHeart = FantasyMerchant.Inventory.BossHeartItemRules.IsHeartId(slot.itemId);
+                bool better = !found
+                    || (foundIsHeart && !isHeart)
+                    || (foundIsHeart == isHeart && string.Compare(
                         ItemDatabase.GetItemDisplayName(slot.itemId),
                         ItemDatabase.GetItemDisplayName(seedItemId),
-                        StringComparison.OrdinalIgnoreCase) < 0)
+                        StringComparison.OrdinalIgnoreCase) < 0);
+                if (better)
                 {
                     cropDef = def;
                     seedItemId = slot.itemId.Trim();
                     found = true;
+                    foundIsHeart = isHeart;
                 }
             }
 
@@ -66,6 +73,12 @@ namespace FantasyMerchant.Farm
             if (heroInv == null || string.IsNullOrWhiteSpace(seedItemId))
             {
                 return false;
+            }
+
+            // V9 §26 H1: a heart used as Magic Fruit seed spends the lowest tier in the bag first.
+            if (FantasyMerchant.Inventory.BossHeartItemRules.IsHeartId(seedItemId))
+            {
+                return FantasyMerchant.Inventory.BossHeartItemRules.TryConsumeOneLowest(heroInv, ResolveActiveHeroId(), null, out _);
             }
 
             return heroInv.TryRemoveItem(ResolveActiveHeroId(), seedItemId.Trim(), 1);

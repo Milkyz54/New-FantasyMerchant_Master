@@ -123,6 +123,7 @@ namespace FantasyMerchant.Farm
             }
 
             tile.Plant(crop);
+            MagicFruitDailyPlantLimit.RecordPlanted(crop.CropId); // V9 §26.4 #2
             TryTrackTile(tile);
             Debug.Log($"[FarmSystem] Planted {crop.CropId} on {tile.gameObject.name}.");
             return true;

@@ -13,6 +13,13 @@ namespace FantasyMerchant.NPC
                 return 0;
             }
 
+            if (BossHeartItemRules.IsAnyHeartToken(itemId))
+            {
+                // V9 §26 H1: Zincrae accepts HEART_T1–3 (legacy BossHeart = T1).
+                return BossHeartItemRules.CountAllInHeroBag(HeroInventorySystem.Instance, HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId())
+                    + BossHeartItemRules.CountAll(InventorySystem.Instance);
+            }
+
             int count = 0;
             HeroInventorySystem heroInv = HeroInventorySystem.Instance;
             if (heroInv != null)
@@ -34,6 +41,15 @@ namespace FantasyMerchant.NPC
             if (string.IsNullOrWhiteSpace(itemId))
             {
                 return false;
+            }
+
+            if (BossHeartItemRules.IsAnyHeartToken(itemId))
+            {
+                return BossHeartItemRules.TryConsumeOneLowest(
+                    HeroInventorySystem.Instance,
+                    HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId(),
+                    InventorySystem.Instance,
+                    out _);
             }
 
             HeroInventorySystem heroInv = HeroInventorySystem.Instance;

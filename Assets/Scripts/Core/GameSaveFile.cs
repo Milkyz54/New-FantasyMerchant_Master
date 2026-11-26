@@ -297,5 +297,9 @@ namespace FantasyMerchant.Core
 
         /// <summary>V9 J3 — replay guard state per owner (never pruned with the 3-day markers). Legacy: null → empty.</summary>
         public TransactionReplaySnapshot[] transactionReplayOwners;
+
+        /// <summary>V9 §26 — Magic Fruit planted today (≤ 1/day). Legacy: -1 / 0.</summary>
+        public int magicFruitPlantDayIndex = -1;
+        public int magicFruitPlantedToday;
     }
 }

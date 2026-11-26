@@ -15,4 +15,4 @@ Floor,ItemId,MinAmount,MaxAmount,DropRate,MonsterTypeId
 3,SilverOre,1,1,0.40,MS006
 3,Crystal,1,1,0.30,MS006
 3,BrassGear,1,1,0.35,MS006
-3,BossHeart,1,1,0.20,MS007
+3,HEART_T1,1,1,0.20,MS007

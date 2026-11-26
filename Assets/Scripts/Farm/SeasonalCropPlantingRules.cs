@@ -50,6 +50,12 @@ namespace FantasyMerchant.Farm
                     return true;
                 }
 
+                if (MagicFruitDailyPlantLimit.IsLimitReached())
+                {
+                    message = $"{name}: only {MagicFruitDailyPlantLimit.MaxPerDay} can be planted per day.";
+                    return true;
+                }
+
                 return false;
             }
 

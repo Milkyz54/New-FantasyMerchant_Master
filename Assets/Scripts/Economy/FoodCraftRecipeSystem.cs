@@ -148,7 +148,10 @@ namespace FantasyMerchant.Economy
                 }
 
                 int need = Mathf.Max(1, inRow.qty);
-                if (inventory.GetCount(inRow.itemId) < need)
+                int have = FantasyMerchant.Inventory.BossHeartItemRules.IsAnyHeartToken(inRow.itemId)
+                    ? FantasyMerchant.Inventory.BossHeartItemRules.CountAll(inventory) // V9 §26 H1: any heart tier
+                    : inventory.GetCount(inRow.itemId);
+                if (have < need)
                 {
                     return false;
                 }
@@ -173,7 +176,10 @@ namespace FantasyMerchant.Economy
             {
                 FoodCraftInputJson inRow = r.inputs[i];
                 int need = Mathf.Max(1, inRow.qty);
-                if (!inventory.RemoveItem(inRow.itemId, need))
+                bool removed = FantasyMerchant.Inventory.BossHeartItemRules.IsAnyHeartToken(inRow.itemId)
+                    ? FantasyMerchant.Inventory.BossHeartItemRules.TryConsumeLowest(inventory, need) // lowest tier first
+                    : inventory.RemoveItem(inRow.itemId, need);
+                if (!removed)
                 {
                     return false;
                 }

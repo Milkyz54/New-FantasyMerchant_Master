@@ -5,6 +5,7 @@ namespace FantasyMerchant.Hero
     {
         public static void NotifyPlanted(string cropId, int growDays)
         {
+            FantasyMerchant.Farm.MagicFruitDailyPlantLimit.RecordPlanted(cropId); // V9 §26.4 #2
             TryGrant(cropId, growDays, isHarvest: false);
         }
 

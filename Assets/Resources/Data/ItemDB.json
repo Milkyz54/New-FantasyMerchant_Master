@@ -178,6 +178,27 @@
       "sellPrice": 0
     },
     {
+      "id": "HEART_T1",
+      "nameTh": "หัวใจบอส T1",
+      "nameEn": "Boss Heart T1",
+      "category": "special_seed",
+      "sellPrice": 0
+    },
+    {
+      "id": "HEART_T2",
+      "nameTh": "หัวใจบอส T2",
+      "nameEn": "Boss Heart T2",
+      "category": "special_seed",
+      "sellPrice": 0
+    },
+    {
+      "id": "HEART_T3",
+      "nameTh": "หัวใจบอส T3",
+      "nameEn": "Boss Heart T3",
+      "category": "special_seed",
+      "sellPrice": 0
+    },
+    {
       "id": "Honey",
       "docId": "AN001",
       "nameTh": "น้ำผึ้ง",

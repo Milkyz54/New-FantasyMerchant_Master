@@ -89,7 +89,16 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            return bySeedId.TryGetValue(seedItemId.Trim(), out def);
+            return bySeedId.TryGetValue(ResolveSeedKey(seedItemId), out def);
+        }
+
+        /// <summary>V9 §26 H1 — HEART_T1–3 plant the crop whose seed is the generic BossHeart (Magic Fruit).</summary>
+        private static string ResolveSeedKey(string seedItemId)
+        {
+            string id = seedItemId.Trim();
+            return FantasyMerchant.Inventory.BossHeartItemRules.IsHeartId(id)
+                ? FantasyMerchant.Inventory.BossHeartItemRules.LegacyBossHeart
+                : id;
         }
 
         public static bool IsRegisteredPlantingItem(string itemId)
@@ -100,7 +109,7 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            return bySeedId.ContainsKey(itemId.Trim());
+            return bySeedId.ContainsKey(ResolveSeedKey(itemId));
         }
 
         private static void Parse(string text)
