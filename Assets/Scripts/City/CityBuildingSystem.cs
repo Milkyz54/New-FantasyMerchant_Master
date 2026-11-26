@@ -176,7 +176,7 @@ namespace FantasyMerchant.City
                 return true;
             }
 
-            if (!inventory.RemoveItem(requiredHeartId, 1))
+            if (!FantasyMerchant.Inventory.BossHeartItemRules.TryConsumeTier(inventory, requiredHeartId, 1)) // V9 R6 Q22: legacy BossHeart = T1
             {
                 return false;
             }
@@ -502,7 +502,7 @@ namespace FantasyMerchant.City
 
             if (repairCost.heartAmount > 0)
             {
-                if (inventory == null || string.IsNullOrWhiteSpace(repairCost.heartId) || !inventory.RemoveItem(repairCost.heartId, repairCost.heartAmount))
+                if (inventory == null || string.IsNullOrWhiteSpace(repairCost.heartId) || !FantasyMerchant.Inventory.BossHeartItemRules.TryConsumeTier(inventory, repairCost.heartId, repairCost.heartAmount)) // V9 R6 Q22
                 {
                     // Refund gold if heart part fails.
                     if (repairCost.goldCost > 0)
@@ -599,7 +599,7 @@ namespace FantasyMerchant.City
             }
 
             int requiredAmount = Mathf.Max(1, heartAmount);
-            if (!inventory.RemoveItem(requiredHeartId, requiredAmount))
+            if (!FantasyMerchant.Inventory.BossHeartItemRules.TryConsumeTier(inventory, requiredHeartId, requiredAmount)) // V9 R6 Q22
             {
                 return false;
             }

@@ -47,7 +47,7 @@ namespace FantasyMerchant.Inventory
         }
 
         /// <summary>Owned count of a tier id where T1 includes legacy BossHeart (read-side mapping).</summary>
-        public static int CountTier(InventorySystem inventory, string tierId)
+        public static int CountTier(IInventorySystem inventory, string tierId)
         {
             if (inventory == null || string.IsNullOrWhiteSpace(tierId))
             {
@@ -85,8 +85,9 @@ namespace FantasyMerchant.Inventory
             return TryConsumeFromOrder(inventory, ConsumeOrder, quantity);
         }
 
-        /// <summary>Removes <paramref name="quantity"/> of a specific tier id; HEART_T1 may be paid with legacy BossHeart first.</summary>
-        public static bool TryConsumeTier(InventorySystem inventory, string tierId, int quantity)
+        /// <summary>Removes <paramref name="quantity"/> of a specific tier id; HEART_T1 may be paid with legacy BossHeart first.
+        /// V9 R6 Q22: takes IInventorySystem so CityBuildingSystem (which holds the interface) can use it.</summary>
+        public static bool TryConsumeTier(IInventorySystem inventory, string tierId, int quantity)
         {
             if (string.IsNullOrWhiteSpace(tierId))
             {
@@ -144,7 +145,7 @@ namespace FantasyMerchant.Inventory
             return false;
         }
 
-        private static bool TryConsumeFromOrder(InventorySystem inventory, string[] order, int quantity)
+        private static bool TryConsumeFromOrder(IInventorySystem inventory, string[] order, int quantity)
         {
             if (inventory == null || quantity <= 0)
             {

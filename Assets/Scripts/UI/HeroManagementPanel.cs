@@ -121,7 +121,7 @@ namespace FantasyMerchant.UI
             heroId = ResolveHeroId(heroId);
             heartId = ResolveHeartId(heartId);
             HeroGrade before = TryGetHeroGrade(heroId);
-            bool ok = exchange != null && exchange.ExchangeBossHeartForGrade(heroId, heartId);
+            bool ok = exchange != null && exchange.ExchangeBossHeartForGrade(heroId, HeroHeartSpendIdRules.ResolveRuntime(heartId)) /* V9 R6 Q22 */;
             HeroGrade after = TryGetHeroGrade(heroId);
             SetStatus(ok
                 ? $"Grade upgraded: {heroId} {before} -> {after}"
@@ -152,7 +152,7 @@ namespace FantasyMerchant.UI
             }
 
             pendingRerollConfirmKey = null;
-            bool ok = exchange != null && exchange.RerollHeroGradeWithHeart(heroId, heartId);
+            bool ok = exchange != null && exchange.RerollHeroGradeWithHeart(heroId, HeroHeartSpendIdRules.ResolveRuntime(heartId)) /* V9 R6 Q22 */;
             HeroGrade after = TryGetHeroGrade(heroId);
             SetStatus(ok
                 ? $"Grade rerolled: {heroId} {before} -> {after}"
@@ -172,7 +172,7 @@ namespace FantasyMerchant.UI
             float combatBefore = roster != null ? roster.GetActiveHeroCombatMultiplier() : 1f;
             float costBefore = roster != null ? roster.GetActiveHeroResourceCostMultiplier() : 1f;
             float marketBefore = roster != null ? roster.GetActiveHeroMarketProfitMultiplier() : 1f;
-            bool ok = exchange != null && exchange.ApplyHeartSpecialization(heroId, heartId, specialization);
+            bool ok = exchange != null && exchange.ApplyHeartSpecialization(heroId, HeroHeartSpendIdRules.ResolveRuntime(heartId), specialization) /* V9 R6 Q22 */;
             if (!ok)
             {
                 SetStatus($"Failed specialization upgrade for {heroId}");
