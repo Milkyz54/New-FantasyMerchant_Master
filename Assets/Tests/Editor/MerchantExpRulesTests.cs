@@ -6,11 +6,12 @@ namespace FantasyMerchant.Tests.Editor
     public class MerchantExpRulesTests
     {
         [Test]
-        public void GetExpFromSaleGold_CapsAt20()
+        public void GetExpFromSaleGold_CapsAtDaily150()
         {
+            // V9 Q10 (owner-approved test change): the 20-per-transaction cap is replaced by a daily cap of 150.
             Assert.AreEqual(0, MerchantExpRules.GetExpFromSaleGold(0));
             Assert.AreEqual(1, MerchantExpRules.GetExpFromSaleGold(50));
-            Assert.AreEqual(20, MerchantExpRules.GetExpFromSaleGold(50_000));
+            Assert.AreEqual(150, MerchantExpRules.GetExpFromSaleGold(50_000));
         }
 
         [Test]

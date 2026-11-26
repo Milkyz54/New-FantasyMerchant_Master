@@ -65,7 +65,7 @@ namespace FantasyMerchant.UI
             if (ok)
             {
                 FantasyMerchant.Economy.MerchantExpSaleBridge.OnSaleGoldEarned(
-                    Mathf.Max(0, unitPrice) * Mathf.Max(1, amount));
+                    marketSystem.LastCommittedSaleGold); // V9: EXP from committed gold
             }
 
             string label = ItemDatabase.GetItemDisplayName(itemId);

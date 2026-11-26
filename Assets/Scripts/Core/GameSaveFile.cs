@@ -273,5 +273,13 @@ namespace FantasyMerchant.Core
 
         /// <summary>V9 I2 — active income accumulated in the current (not yet settled) day.</summary>
         public int activeIncomeToday;
+
+        /// <summary>V9 J2 — market Q per item (parallel arrays) and the last day Q decayed (-1 = never). Legacy: none → Q 0.</summary>
+        public string[] marketDemandItemIds;
+        public float[] marketDemandQ;
+        public int marketDemandLastDecayDay = -1;
+
+        /// <summary>V9 J2 — sale gold accumulated today for the daily Merchant EXP cap.</summary>
+        public int merchantSaleGoldToday;
     }
 }

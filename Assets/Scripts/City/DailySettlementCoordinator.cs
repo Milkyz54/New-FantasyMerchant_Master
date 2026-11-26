@@ -107,6 +107,8 @@ namespace FantasyMerchant.City
 
             // (7) reset per-day tallies for the new day
             ActivePlayDayTracker.ResetForNewDay();
+            MerchantExpSaleBridge.ResetForNewDay();
+            MarketDemandState.ApplyDailyDecay(dayIndex);
             s_lastOrder.Add("ResetDailyTallies");
 
             result.settled = true;

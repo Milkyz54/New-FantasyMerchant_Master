@@ -29,21 +29,51 @@ namespace FantasyMerchant.Economy
                 return false;
             }
 
-            if (!inventory.RemoveItem(itemId, amount))
-            {
-                return false;
-            }
-
-            int finalUnitPrice = Mathf.Max(0, Mathf.RoundToInt(GetSellPrice(itemId, unitPrice)));
-
-            long totalValue = (long)amount * finalUnitPrice;
+            // V9 J2: quote (per-piece demand) and overflow check BEFORE removing items — a rejected sale loses nothing.
+            long totalValue = QuoteSellTotal(itemId, amount, unitPrice);
             if (totalValue > int.MaxValue)
             {
                 return false;
             }
 
+            if (!inventory.RemoveItem(itemId, amount))
+            {
+                return false;
+            }
+
             ledger.RecordIncome("MarketSell", (int)totalValue);
+            MarketDemandState.AddSold(itemId, amount);
+            LastCommittedSaleGold = (int)totalValue;
             return true;
+        }
+
+        /// <summary>V9 J2 — gold actually committed by the last successful <see cref="SellItem"/> (EXP uses this, not the base price).</summary>
+        public int LastCommittedSaleGold { get; private set; }
+
+        /// <summary>V9 §4.1 — total for selling <paramref name="amount"/> now (per-piece Q + i − 1, floor per piece).</summary>
+        public long QuoteSellTotal(string itemId, int amount, int basePrice)
+        {
+            ResolveQuoteFactors(itemId, out double marketFactor, out double hero);
+            return MarketPriceRules.QuoteTotal(
+                Mathf.Max(0, basePrice),
+                amount,
+                MarketDemandState.GetQ(itemId),
+                marketFactor,
+                1.0,   // global market (step 7): no system in code yet — VERIFY
+                hero,
+                1.0);  // channel (step 9): market 1.00
+        }
+
+        private void ResolveQuoteFactors(string itemId, out double marketFactor, out double hero)
+        {
+            // Steps 2–4: csvMult × season from PriceVolatilitySystem (Phase 3+ only, as before); event = 1 (no event system yet — VERIFY).
+            float csvTimesSeason = GamePhaseManager.Current >= GamePhase.Phase3 && volatilityEnabled && priceVolatility != null
+                ? priceVolatility.GetMultiplier(itemId)
+                : 1f;
+            DailyCycleSystem cycle = dailyCycle != null ? dailyCycle : DailyCycleSystem.Instance;
+            int dayNumber = cycle != null ? cycle.TotalDaysElapsed + 1 : 1;
+            marketFactor = MarketPriceRules.MarketFactor(csvTimesSeason, 1f, dayNumber, softIntroVolatilityEnabled, softIntroVolatilityPercent);
+            hero = heroRoster != null ? heroRoster.GetActiveHeroMarketProfitMultiplier() : 1f;
         }
 
         public void SetVolatilityEnabled(bool enabled)
@@ -51,24 +81,11 @@ namespace FantasyMerchant.Economy
             volatilityEnabled = enabled;
         }
 
+        /// <summary>V9 J2 — price of the NEXT single piece through the same equation as <see cref="SellItem"/>.</summary>
         public float GetSellPrice(string itemId, float basePrice)
         {
-            float b = Mathf.Max(0f, basePrice);
-            if (GamePhaseManager.Current < GamePhase.Phase3 || !volatilityEnabled || priceVolatility == null)
-            {
-                return b;
-            }
-
-            float volatilePrice = b * priceVolatility.GetMultiplier(itemId);
-            if (softIntroVolatilityEnabled)
-            {
-                float min = b * (1f - softIntroVolatilityPercent);
-                float max = b * (1f + softIntroVolatilityPercent);
-                volatilePrice = Mathf.Clamp(volatilePrice, min, max);
-            }
-
-            float heroMultiplier = heroRoster != null ? heroRoster.GetActiveHeroMarketProfitMultiplier() : 1f;
-            return Mathf.Max(0f, volatilePrice * heroMultiplier);
+            int b = Mathf.Max(0, Mathf.FloorToInt(basePrice));
+            return QuoteSellTotal(itemId, 1, b);
         }
     }
 }

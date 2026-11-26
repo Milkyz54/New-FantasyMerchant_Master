@@ -140,7 +140,7 @@ namespace FantasyMerchant.UI
             MarketSystem market = UnityEngine.Object.FindFirstObjectByType<MarketSystem>();
             if (market != null && market.SellItem(itemId, 1, unitPrice))
             {
-                MerchantExpSaleBridge.OnSaleGoldEarned(unitPrice);
+                MerchantExpSaleBridge.OnSaleGoldEarned(market.LastCommittedSaleGold); // V9: EXP from committed gold
                 return true;
             }
 

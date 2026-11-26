@@ -20,6 +20,8 @@ namespace FantasyMerchant.Core
             file.hasEconomyV9State = true;
             file.settlementLastDayIndex = DailySettlementCoordinator.LastSettledDayIndex;
             file.activeIncomeToday = ActivePlayDayTracker.ActiveIncomeToday;
+            MarketDemandState.Capture(out file.marketDemandItemIds, out file.marketDemandQ, out file.marketDemandLastDecayDay);
+            file.merchantSaleGoldToday = MerchantExpSaleBridge.SaleGoldToday;
         }
 
         public static void ApplyFromSaveFile(GameSaveFile file)
@@ -32,6 +34,11 @@ namespace FantasyMerchant.Core
             bool has = file.hasEconomyV9State;
             DailySettlementCoordinator.RestoreLastSettledDayIndex(has ? file.settlementLastDayIndex : -1);
             ActivePlayDayTracker.RestoreFromSave(has ? file.activeIncomeToday : 0);
+            MarketDemandState.Restore(
+                has ? file.marketDemandItemIds : null,
+                has ? file.marketDemandQ : null,
+                has ? file.marketDemandLastDecayDay : -1);
+            MerchantExpSaleBridge.RestoreFromSave(has ? file.merchantSaleGoldToday : 0);
         }
     }
 }
