@@ -71,9 +71,10 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void Starter_And_Growth_PinnedNumbers()
         {
-            // Pinned against the CSV at the time of R7 (10,000 / 50,000). If LoanPlans.csv is retuned (rev75 §10:
-            // 800 / 3,000 / 6,000) these pins must be updated by the owner — the row/borrow tests above stay valid.
-            Assume.That(ReadCsvRow("STARTER_LOAN", out int p, out _, out _, out _) && p == 10000);
+            // Pinned against the CSV at the time of R7 (10,000 @ 7 days / 50,000 @ 10 days). If LoanPlans.csv is retuned
+            // (e.g. Round 8 terms 20/30/45) these pins are skipped — the row/borrow tests above stay valid.
+            Assume.That(ReadCsvRow("STARTER_LOAN", out int p, out _, out int st, out _) && p == 10000 && st == 7);
+            Assume.That(ReadCsvRow("GROWTH_LOAN", out int gp, out _, out int gt, out _) && gp == 50000 && gt == 10);
             Assert.IsTrue(finance.TryGetLoanPlanTerms("STARTER_LOAN", out CityFinanceSystem.LoanPlanTerms s));
             Assert.AreEqual(11000, s.totalRepayment);
             Assert.AreEqual(1572, s.dailyInstallment);

@@ -628,7 +628,7 @@ Part B: prompt มี `OWNER_APPROVED_SECONDS_PER_HOUR: YES` + commit เจ้�
 
 - **Q27:** คง `secondsPerHour: 50` ใน `Main.unity:578` — ไม่ได้ทำอะไรเพิ่ม
 - **Q25:** ป้าย UI คงภาษาอังกฤษ — รอบนี้ไม่ได้เพิ่มข้อความไทยใน UI
-- ระหว่างรอบเจ้าของ push `Claude_Code_Prompt_Round8.md` → merge เข้า branch แล้ว (`c738a0a`) · **ไม่ได้ทำรอบ 8**
+- ระหว่างรอบเจ้าของ push `Claude_Code_Prompt_Round8.md` (+ แก้ Part C: คงเงินต้น/ดอกเบี้ย ขยายระยะ 20/30/45) → merge เข้า branch แล้ว (`c738a0a`, `c7b4d45`) · **ไม่ได้ทำรอบ 8** · ข้อขัดแย้ง 800/3,000/6,000 ด้านล่างจึงถือว่าเจ้าของตัดสินแล้วในรอบ 8 (คง 10,000/50,000/200,000)
 
 ## Batch ที่ทำ
 
@@ -675,7 +675,7 @@ Part B: prompt มี `OWNER_APPROVED_SECONDS_PER_HOUR: YES` + commit เจ้�
 
 | เทสต์ | ประเภท | ครอบคลุม |
 | --- | --- | --- |
-| `CityFinanceLoanTermsApiV9Tests` | ใหม่ | STARTER/GROWTH/BIG: แถว CSV = API · API = สิ่งที่ `TryTakeLoan` บันทึก (เงินที่ได้, หนี้รวม, งวด/วัน) · pin STARTER 11,000/1,572/158 และ GROWTH 57,500/5,750/690 (Assume CSV ยัง 10,000) · แผนไม่รู้จัก → false · `TryGetPrincipal` = ค่าจริง ไม่ใช่ fallback · ข้อความข้อเสนอใช้ตัวเลข API · ฟิลด์ `LoanPlan` ยังอยู่ (ล้มถ้าเปลี่ยนชื่อ) |
+| `CityFinanceLoanTermsApiV9Tests` | ใหม่ | STARTER/GROWTH/BIG: แถว CSV = API · API = สิ่งที่ `TryTakeLoan` บันทึก (เงินที่ได้, หนี้รวม, งวด/วัน) · pin STARTER 11,000/1,572/158 และ GROWTH 57,500/5,750/690 (Assume CSV ยังเป็น 10,000@7 / 50,000@10 — ถ้ารอบ 8 เปลี่ยนระยะเป็น 20/30/45 เทสต์ pin จะถูกข้าม ไม่ล้ม) · แผนไม่รู้จัก → false · `TryGetPrincipal` = ค่าจริง ไม่ใช่ fallback · ข้อความข้อเสนอใช้ตัวเลข API · ฟิลด์ `LoanPlan` ยังอยู่ (ล้มถ้าเปลี่ยนชื่อ) |
 | `GameClockTimeSystemSyncV9Tests` | ใหม่ | `timeScale × secondsPerHour = 3600` · นาฬิกาใหม่ = 72 · ค่าใน `GameBootstrapper.cs` และ `Main.unity` = 50 · 24 ชม.เกม = 1,200 วิจริง (จำลอง step เดียวกับ `Update` dt = 1 วิ, คลาดได้ ≤ 1 นาทีเกมจาก float) |
 | `UiDailyEconomicsQuoteV9Tests` (ของรอบ 6, ยังไม่เคยรัน) | **แก้** | `Loan_Numbers_MirrorCityFinanceFormula` → `Loan_ActiveLine_CoverageAndOverdue`: เมธอดสูตรที่ลอกมา (`ResolveTotalRepay/Installment/MissPenalty`) **ถูกลบตามคำสั่ง Q26** เทสต์นี้จึงเรียกไม่ได้ ตัวเลขแผนย้ายไปตรวจกับ `CityFinanceSystem` ใน `CityFinanceLoanTermsApiV9Tests` — ไม่ได้แก้เพื่อให้ผ่าน |
 
