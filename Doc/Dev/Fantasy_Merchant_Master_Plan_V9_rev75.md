@@ -919,6 +919,8 @@ finalDamage  = round(damageAfterWall × (1 − reduction))
 
 ตัวเลขฐานเป็น TARGET กลุ่มหมวด (ไม่มีขนาดต่อรหัสใน BuildingDB ปัจจุบัน) ให้กรอกขนาดจริงต่อรหัสตอนนำ art เข้า แล้วยึดกฎ 19.1 ทางเดิน ≥ 2.0
 
+**แก้ไข (rev74, CHECKED จาก `BuildingDB.json` ใน repo):** BuildingDB **มี `gridW`/`gridH` ต่อรหัสแล้ว** คำว่า "ไม่มีขนาดต่อรหัสใน BuildingDB" ข้างบนผิด และขนาดฐานในตารางข้างบน (เช่น RS001 3×3, RS003 5×5) **ถูกแทนที่ด้วยค่าจริงในบท 27.3** กฎ: รักษา grid เดิม ห้ามย้ายอาคารที่เซฟไว้ ความสูง sprite ในตารางนี้ยังเป็น TARGET
+
 ### 19.4 ธรรมชาติและสิ่งปลูกสร้างเล็ก (ขนาด sprite → ขนาด collider)
 
 | สิ่งของ | sprite (กว้าง×สูง) | collider | ชน? |
@@ -1292,3 +1294,42 @@ finalDamage  = round(damageAfterWall × (1 − reduction))
 - BH12–BH15: ตามไฟล์ xlsx พร้อมแก้ BH12 เป็น "ซ่อมทอง 40% (§21.4) + หัวใจ 0/1/1"
 
 **ข้อจำกัด:** ผลตรวจข้างต้นอ่านจากโค้ดใน repo ไม่ได้รัน Unity ไม่ได้ยืนยันว่า scene/prefab ตั้งค่า `bossHeartDropChance` เป็นค่าอื่นแทน 0.4 (VERIFY ใน Inspector ของ prefab บอสบุก)
+
+## 27. World Scale และ UI Polish — สเปกรวม ผลตรวจ repo และการแบ่งงาน
+
+**ที่มา:** ไฟล์ `World_Scale_UI_Polish_V9_rev70.xlsx` (9 แผ่น, SCOPE LOCK: ไม่เพิ่ม gameplay ไม่ rewrite UIManager ไม่แตะเศรษฐกิจ/combat/inventory/save/NPC) เทียบกับ repo และบท 12, 14, 19, 20 อ่านจากโค้ดใน repo ไม่ได้รัน Unity ไม่ได้วัด asset จริง (repo มี PNG แค่ 2 ไฟล์)
+
+### 27.1 ผลตรวจ repo (CHECKED)
+
+| # | พบอะไร | ผล |
+| --- | --- | --- |
+| 1 | PPU ไม่เท่ากัน: `CommercialPadPlacedBuildingVisualRules` = 32 แต่ `UtilityBuildingPlacementVisualRules` และ `CraftingStationWorldMarkerRules` = 1; ไฟล์สไปรต์ใน repo ตั้ง 32 อยู่ 1 ไฟล์ และ 100 อยู่ 1 ไฟล์ | ต้องตรวจว่า art เตรียมมาสำหรับ PPU ไหนก่อนแก้ (ห้ามบิดสัดส่วน) |
+| 2 | `BuildingDB.json` มี `gridW`/`gridH` จริง ขัดกับ §19.3 | ยึดค่าจริง (บท 27.3) |
+| 3 | RD001–003 มี grid 0×0 | อาจไม่ใช่อาคารทางกายภาพ (NON-SPATIAL?) ห้ามสร้าง footprint จนตรวจ consumer |
+| 4 | Canvas reference resolution ไม่สม่ำเสมอ: 1920×1080 ใน 37 จุด, 1280×720 ใน 1 จุด, 800×600 ใน 3 จุด (ฟาร์ม/คอก) | ตรวจอ่าน/ไม่เปลี่ยน layout อัตโนมัติ |
+| 5 | ฝีโร่ใน `HeroRosterData.json` = 7 (HR000–HR006) ตรงกับ §19.2 ไฟล์ xlsx เขียน 6 ผิด | ไม่ต้องแก้ |
+| 6 | HUD แสดงฉพาะฤดูกาล "Day n/40" สภาพอากาศ เวลา ไม่แสดงเดือน/ปี | **เจ้าของอนุมัติไม่แสดงเดือน/ปี**; `GameClock.Month/Year` เป็นข้อมูลภายใน ห้ามลบ (เซฟอ้างอิง) |
+| 7 | ฤดูคำนวณจาก `DailyCycleSystem.TotalDaysElapsed` (120 วัน = 3 × 40) ไม่ใช่วันของ `GameClock` (เดือนละ 30) | ถูกต้อง KEEP |
+
+### 27.2 กฎที่รับจาก xlsx (APPROVED)
+
+- ลำดับ: P0 สเกล+collision → P1 asset → P2 UI polish → QA; ไม่เปลี่ยนตำแหน่งที่เซฟไว้ ห้าม rescale โลกทั้งใบ
+- คงค่า: interact reach 0.65, min solid 0.35, rescan 0.5 วิ, collider อาคารกว้าง × 0.95 ลึก 0.6 (§20.3)
+- UI: ใช้ prefab/style/asset เดิม ไม่สร้างหน้าจอใหม่ ไม่เพิ่มระบบ animation/input ใหม่
+- สี palette, rarity, ขนาดช่อง inventory ใน sheet 05 เป็น **PROPOSED เท่านั้น** ไม่บังคับจนเจ้าของอนุมัติ ให้ตรวจ contrast และรายงานเท่านั้น
+- เกณฑ์ QA: S01–S10 (สเกล/collision), U01–U07 (UI), R01 (regression)
+
+### 27.3 ขนาดอาคารจริงใน repo (`gridW×gridH`, CHECKED)
+
+RS001 4×4 · RS002 6×6 · RS003 10×10 · EC001 3×3 · EC002–003 4×4 · SV001–002 3×3 · SV003 2×2 · SV004 4×4 · SE001 3×3 · SE002–003 4×4 · AM001/003/004 3×3 · AM002/007/010 4×4 · AM005/008 5×5 · AM006/009 6×6 · PR001–002 3×3 · PR003 4×4 · RD001–003 0×0 (VERIFY consumer) · WT001 3×3 · WT002 4×4 · WT003 5×5 · AF001 3×3 · FP001 1×1 · UT001–004 3×3
+
+### 27.4 แบ่งงาน (รอบ 6)
+
+| กลุ่ม | ใครทำได้ | งาน |
+| --- | --- | --- |
+| A — โค้ด/ข้อมูล | Claude Code (cloud) อ่านโค้ด ไม่มี Unity | UI หน่วยรายวัน (§14.3), ราคาในรายการร้านตรง quote, ปิด 3 จุดเดินทะลุ (NPC ร้านค้า, น้ำ, `Placed_*`), collider ฐานอาคาร (C05), ตรวจ CanvasScaler, ตรวจ consumer ของ RD, ตรวจ PPU ในโค้ด, `secondsPerHour` 30 → 50 (`GameBootstrapper` 🔒 ต้องขออนุมัติแยก) |
+| B — Unity บนเครื่องเจ้าของ | เจ้าของเท่านั้น | วัด sprite จริง, ตั้ง importer/PPU, ภาพ before/after, manual NC-A.1–A.7 และ QA S01–S10, U01–U07, รัน EditMode/PlayMode |
+
+**ห้าม:** เปลี่ยน Boss Heart/Zincrae/Ape/เศรษฐกิจ/เซฟ schema เพื่อ polish · ห้ามแก้เทสต์ให้ผ่าน · ห้ามประกาศปิดงานจน manual และ automated gate ผ่าน
+
+**ข้อจำกัด:** ผลตรวจอ่านจาก repo ไม่ได้รัน Unity ขนาดสไปรต์และ PPU จริงยังไม่ทราบ ค่าใน sheet 02 (ขนาดตัวละคร) ยังเป็น "รอตรวจ" ทั้งหมด

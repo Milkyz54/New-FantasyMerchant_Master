@@ -1,6 +1,6 @@
 # Claude Code Prompt — รอบ 5 (หัวใจบอส + ผลสืบเนื่องรอบ 4)
 
-อ่าน AGENTS.md และ `Doc/Dev/Fantasy_Merchant_Master_Plan_V9_rev73.md` (โดยเฉพาะ §26) ก่อนเริ่ม ทำต่อบน branch `feature/v9-targeted-fixes` (Draft PR #3) อัปเดตรายงานใน `Doc/Dev/V9_Targeted_Fixes_Report.md` เพิ่มหัวข้อ "รอบ 5"
+อ่าน AGENTS.md และ `Doc/Dev/Fantasy_Merchant_Master_Plan_V9_rev75.md` (โดยเฉพาะ §26) ก่อนเริ่ม ทำต่อบน branch `feature/v9-targeted-fixes` (Draft PR #3) อัปเดตรายงานใน `Doc/Dev/V9_Targeted_Fixes_Report.md` เพิ่มหัวข้อ "รอบ 5"
 
 ## กฎคงเดิม
 - ห้ามลบระบบ / ห้ามอ้างว่ารันจริงหรือ compile ผ่าน (ไม่มี Unity) / ห้ามประกาศ OFFICIAL CLOSE
