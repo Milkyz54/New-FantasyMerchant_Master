@@ -151,6 +151,15 @@ namespace FantasyMerchant.UI
             return false;
         }
 
+        /// <summary>V9 Q20 — selling a building back is a Refund (BuildingSellBack): stays in the Ledger, not active income, no EXP.</summary>
+        public static string ResolveLedgerSource(string itemId)
+        {
+            BuildingDataCatalog.EnsureLoaded();
+            return !string.IsNullOrWhiteSpace(itemId) && BuildingDataCatalog.TryGetBuilding(itemId.Trim(), out _)
+                ? "BuildingSellBack"
+                : "NpcShopHeroBagSell";
+        }
+
         /// <summary>Owner name of the replay guard for hero-bag sales.</summary>
         public const string ReplayOwner = "NpcShopHeroBagSell";
 
@@ -181,14 +190,18 @@ namespace FantasyMerchant.UI
                 quote,
                 () => inv.TryRemoveItem(heroId, itemId, 1),
                 led,
-                "NpcShopHeroBagSell",
+                ResolveLedgerSource(itemId), // Q20
                 itemId,
                 1,
                 out goldPaid,
                 out bool wasRetry);
             if (ok && !wasRetry)
             {
-                MerchantExpSaleBridge.OnSaleGoldEarned(goldPaid);
+                if (!isBuilding)
+                {
+                    MerchantExpSaleBridge.OnSaleGoldEarned(goldPaid); // Q20: no Merchant EXP for a building refund
+                }
+
                 HeroInventorySaveBridge.CaptureAndSave();
             }
 
