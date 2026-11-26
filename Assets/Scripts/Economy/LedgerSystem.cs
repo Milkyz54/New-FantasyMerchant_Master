@@ -65,6 +65,7 @@ namespace FantasyMerchant.Economy
             Gold = next > int.MaxValue ? int.MaxValue : (int)next;
             IsBalanceNegativeOrBlocked = Gold <= 0;
             todaySummary.GoldEarned += amount;
+            ActivePlayDayTracker.NotifyIncome(source, amount);
             OnBalanceChanged?.Invoke(Gold);
         }
 
