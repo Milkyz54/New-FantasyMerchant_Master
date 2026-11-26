@@ -12,8 +12,9 @@
 | H | P0 Save | ✅ เซฟสถานะพัง/tier ทั้ง 2 ระบบอาคาร | `e2141ff`, `6d3c925` |
 | D → **D2** | C02 อาแปะ | ✅ **1 หลัง/วัน สุ่ม ไม่ลด tier** (D2 แทน D เดิม) + threshold 5→3 (Q1) | `7f33d4a` → `b7467ca`, `ef66682` |
 | C → **C3** | C03 ค่าซ่อม | ✅ maintenance + `floor(0.40 × (ราคาสร้าง + ค่าอัปเกรดสะสม))` สำหรับอาคาร BuildingDB | `1e3fa56`, `2ffbb41`, `802713d` |
-| I | C13 รายได้เฉพาะวันเล่นจริง | 📋 แผน diff เท่านั้น (ต้องแตะ `LedgerSystem`/`GameBootstrapper`/`CityFinanceSystem` 🔒) | — |
-| J | ตลาด/EXP/replay/AM007 | 📋 แผน diff เท่านั้น | — |
+| I | C13 รายได้เฉพาะวันเล่นจริง | ✅ รอบ 3: I2 + I1 (ดูหัวข้อ "รอบ 3") | `ca1229d`, `19e43dd` |
+| Q2 | ตัวนับวันค้างเดียว | ✅ รอบ 3 | `72ab6ac` |
+| J | ตลาด/EXP/replay/AM007 | ✅ รอบ 3: J1, J2 · ◐ J3 (guard + เซฟ + overload ใน MarketSystem; UI ยังไม่ใช้ id) | `4514cf6`, `2aa9128`, `17af86f` |
 | E | C05/C06 collision | 📋 รายงานสาเหตุจาก static trace (ยังไม่ได้ดู runtime log จริง) · ไม่ได้แก้ | — |
 | F | C04 สเกล | ⏸ รออนุมัติ (รายงานรอบ 1 ด้านล่าง) | — |
 | G | C07 อากาศ | ⏸ รออนุมัติ (diff เสนอด้านล่าง) | — |
@@ -272,3 +273,74 @@ public static class ActivePlayDayTracker {
 10. **Q10:** อนุมัติแก้ `MerchantExpRulesTests.GetExpFromSaleGold_CapsAt20` เมื่อเปลี่ยนเป็นเพดานรายวัน 150 ไหม
 11. **Q11:** AM007 รายได้รายวัน 81 (§9) หรือ 80 (§16 T6) และยืนยันว่าให้ปิด hourly bridge ไหม
 12. **Q12:** อนุมัติ Batch I/J (ไฟล์ล็อก: `LedgerSystem`, `GameBootstrapper`, `CityFinanceSystem`, `MarketSystem`, `SaveSystem`) ตาม diff ด้านบนไหม
+
+---
+
+# รอบ 3 (Master Plan rev 66 → rev 70 · Prompt รอบ 3 / Q7–Q12)
+
+**ยังไม่ compile และยังไม่รันเทสต์** — environment นี้ไม่มี Unity และไม่มี C# compiler ทุกอย่างด้านล่างตรวจด้วยการอ่านโค้ดเท่านั้น
+
+แหล่งอ้างอิง: เจ้าของ push `Doc/Dev/Fantasy_Merchant_Master_Plan_V9_rev66.md` แล้วตามด้วย **rev 70** (`2982894`, แก้ T6 = 81, Ape > 3 ใน §10.3, เกณฑ์ 150 เป็นค่าคงที่ในโค้ด, แถว EXP) ระหว่างที่ทำงาน → merge เข้า branch (`0ef8411`, `6e0a6b7`) และยึด rev 70 · ทั้ง 4 จุดที่ rev 70 แก้ตรงกับที่ทำในรอบนี้
+
+## Batch ที่ทำ
+
+| Batch | สิ่งที่ทำ | Commit |
+| --- | --- | --- |
+| **I2** | `ActivePlayDayTracker`: วันเล่นจริง = รายได้เชิงรุกสะสม ≥ `ActiveDayIncomeThreshold = 150` (ค่าคงที่ในโค้ด, Q9) จาก `MarketSell`, `NpcShopSell`, `NpcShopHeroBagSell` (Q9), `DungeonClear`, `RaidClear`, `BossDrop` · ไม่นับ Passive/Am007/Am009/เงินกู้/refund/ขายคืน/SaveLoadSync · ใช้ชื่อหมวด Ledger เดิม | `ca1229d` |
+| **I1** | `DailySettlementCoordinator` = จุดชำระบัญชีเดียวบน `OnDayAdvanced`: (1) วันเล่นจริง? → (2) รายได้อาคาร (เฉพาะวันเล่นจริง; อาคารพังไม่นับ) → (3) opex (หักเสมอ ยกเว้นพัง) → (4)(5)(6) `CityFinanceSystem.TickDailyFinance` (CSV maintenance → ค่างวด → วันค้าง → Ape) → (7) รีเซ็ตยอดรายวัน · รันครั้งเดียวต่อ day index, ตัวกันรันซ้ำ + ยอดเชิงรุกถูกเซฟ · opex ย้ายจากรายชั่วโมงเป็นรายวัน (`BuildingSystem.ChargeDailyOpex`; hourly ถูกปิด → ไม่มีการหักเงินช่วง 06:00) · AM009 จ่ายเฉพาะวันเล่นจริง · จ่ายหนี้ครบและไม่มีค่าบำรุงค้าง → วันค้างรีเซ็ตเป็น 0 | `19e43dd` |
+| **Q2/Q7** | `CityFinanceSystem.DelinquentDays` เป็นตัวนับเดียว · `LoanDelinquencyStreakBridge` ไม่เก็บ streak เอง (อ่านจาก finance) · `LoanDelinquencyActionRules` เตือน/ตี/แสดงผลใช้ตัวเดียวกัน · public API เดิมคงไว้ | `72ab6ac` |
+| **J1** | AM007 = **81/วัน** ต่อหลังที่ไม่พัง (54 × 1.5, Q11) จ่ายใน settlement ขั้น 2 · ปิดตัวจ่ายรายชั่วโมง (`Am007DailyIncomeRules.HourlyPayoutEnabled = false`, โค้ดยังอยู่) · ตัด ×1.5 ซ้ำใน CSV daily tick · **ไม่ได้แก้** `incomePerHour` (120) ใน BuildingDB | `4514cf6` |
+| **J2** | สมการราคา §4.1 (`MarketPriceRules`), ระบบ Q/demand (`MarketDemandState`: ราคาทีละชิ้น Q+i−1, floor ทีละชิ้น, Q × 0.70 ต่อวัน, เซฟพร้อมวันล่าสุด; เซฟเก่า = Q 0), soft-intro ±10% เฉพาะวัน 1–7, EXP ขาย `min(floor(ยอดขายสะสมวัน ÷ 50), 150)` ต่อวัน (ยกเลิก 20/ธุรกรรม), **แก้บั๊ก** `SellItem` ตรวจ overflow ก่อน `RemoveItem`, EXP คิดจากทองที่จ่ายจริง | `2aa9128` |
+| **J3** | `TransactionReplayGuard`: `transactionId = dayIndex + sequence` (+1 ต่อ owner) · เซฟ `lastAcceptedSequence` + `lastResult` ต่อ owner ถาวร · ลำดับตรวจ: id เดิม = คืนผลเดิม → sequence ≤ high-water หรือเก่ากว่า 3 วัน = ปฏิเสธ · `MarketSystem.SellItem(..., TransactionId, out goldPaid)` (overload ใหม่) · **◐ UI ยังเรียก `SellItem` แบบเดิม** (Q13) | `17af86f` |
+
+## ไฟล์ล็อกที่แก้ (Q12) — บรรทัด + เหตุผล
+
+| ไฟล์ 🔒 | บรรทัด (หลังแก้) | เปลี่ยน | เหตุผล |
+| --- | --- | --- | --- |
+| `Economy/LedgerSystem.cs` | 68 (+1) | `ActivePlayDayTracker.NotifyIncome(source, amount);` ใน `RecordIncome` | I2: นับรายได้เชิงรุกตามหมวดเดิม ไม่เปลี่ยนยอด/ลำดับ |
+| `Core/GameBootstrapper.cs` | 364 (+1), 367, 369 | `DailySettlementCoordinator.Register(this);` ใน `WireDailyIncomeTrigger` · handler รับ `dayIndex` และเรียก `Settle(...)` แทน `passiveIncome?.TickIncome()` | I1: จุดชำระบัญชีเดียวตามลำดับ LP8 |
+| `Economy/CityFinanceSystem.cs` | 162–166 (+5) | ใน `TryRepayOutstandingDebt`: ถ้าหนี้หมดและไม่มี `unpaidMaintenanceDebt` → `delinquentDays = 0` | LP8 "จ่ายค้างครบ → วันค้างรีเซ็ต" (เดิม −1 ต่อครั้ง) |
+| `Economy/CityFinanceSystem.cs` | 257–261 (+5) | `HandleDayAdvanced`: `if (DailySettlementCoordinator.IsActive) return;` | I1: กัน finance tick ซ้ำ/ผิดลำดับ (ไม่มี coordinator เช่นในเทสต์เดิม = ทำงานแบบเดิม) |
+| `Economy/MarketSystem.cs` | 32–60, 65–123 | `SellItem`: quote + เช็ก overflow ก่อน `RemoveItem`, บันทึก Q, `LastCommittedSaleGold` · `QuoteSellTotal`, `ResolveQuoteFactors` (ใหม่) · `GetSellPrice` ใช้สมการเดียวกัน · overload `SellItem(..., TransactionId, out int)` + `ReplayOwner` | J2 + J3 + บั๊กไอเท็มหาย |
+| `Core/SaveSystem.cs` | 138 (+1), 192 (+1) | `EconomyV9SaveBridge.PopulateCaptureFields(file)` / `ApplyFromSaveFile(file)` | I1/J2/J3: เซฟ guard, ยอดรายวัน, Q, EXP วัน, replay |
+
+ไม่ได้แตะ: `InventorySystem`, `CsvDataLibrary`, `HeroRosterSystem`, `HeroGradeExchangeSystem`, `Marriage*` (ตรวจด้วย `git diff` แล้วว่าไม่มีการเปลี่ยน)
+
+**เซฟ:** ฟิลด์ใหม่ใน `GameSaveFile` ทั้งหมดมีค่า default (`hasEconomyV9State=false`, `settlementLastDayIndex=-1`, `marketDemandLastDecayDay=-1`, array = null) → เซฟเก่าโหลดได้ ไม่ต้อง migrate · `saveDataVersion`/signature ไม่เปลี่ยน
+
+**ไฟล์เกิน ~5 ต่อ batch:** I1 (8 ไฟล์โค้ด) และ J2 (10 ไฟล์โค้ด) — ลำดับชำระบัญชี/สมการราคาต้องแก้ตัวเรียก + เซฟ + UI ที่ส่ง EXP พร้อมกัน ไม่งั้นจะเป็นระบบที่ integrate ไม่ครบ
+
+## เทสต์ที่แก้ / เพิ่ม
+
+| เทสต์ | ประเภท | เหตุผล |
+| --- | --- | --- |
+| `LoanDelinquencyStreakBridgeTests.Refresh_IncrementsStreakWhenInstallmentNotPaid` | เทสต์เดิม (อนุมัติ Q7) | ตัวนับเดียว: ดูดทองออกให้ค่างวดจ่ายไม่ได้จริง (เดิม streak นับแม้ระบบหักสำเร็จ) · ยืนยัน streak == `DelinquentDays` · จ่ายบางส่วน → −1 (แทน "รีเซ็ตเป็น 0" ของ streak เดิม) · overdue 3 ไม่ตี / 4 ตี (เข้มขึ้น: เพิ่มเช็กวันที่ 4) |
+| `MerchantExpRulesTests.GetExpFromSaleGold_CapsAt20` → `GetExpFromSaleGold_CapsAtDaily150` | เทสต์เดิม (อนุมัติ Q10) | 50,000 ทอง → 150 (เดิม 20) ตามเพดานรายวัน · 0 → 0 และ 50 → 1 คงเดิม |
+| `BuildingRepairCostV9Tests.DamagedBuilding_IsNotChargedOpex` | เทสต์ของ branch นี้เอง | opex ย้ายเป็นรายวัน → เรียก `ChargeDailyOpex` แทน `HandleHourChanged` |
+| `ActivePlayDayTrackerV9Tests` | ใหม่ | 149 ไม่ใช่ / 150 ใช่, passive/refund/เงินกู้/SaveLoadSync ไม่นับ, ขายแบ่งหลายครั้งรวม 150 ใช่, ทุกหมวดเชิงรุกนับ |
+| `DailySettlementLp8V9Tests` | ใหม่ | LP8: ลำดับ 7 ขั้น, เงินพอ, เงินไม่พอค่างวด (วันค้าง +1, ทอง ≥ 0), AFK (ไม่มีรายได้แต่หัก opex), จ่ายครบรีเซ็ต, โหลดเซฟกลางวันไม่หักซ้ำ, เซฟเก่า default, finance ไม่ tick เองเมื่อ coordinator ทำงาน |
+| `Am007DailyIncomeV9Tests` | ใหม่ | 81 = 54×1.5, hourly ปิด, จ่ายต่อหลังที่ไม่พัง, จ่ายเฉพาะวันเล่นจริงและวันละครั้ง |
+| `MarketPricingV9Tests` | ใหม่ | demand Q=20 → 1.00, clamp 0.70/1.30, ตาราง §4.4, soft-intro วัน 7/8, ฤดูอยู่ใน 0.90–1.20, ขายก้อน 20 = ขาย 20 ครั้ง, overflow ไม่ทำไอเท็มหาย, Q × 0.70 วันละครั้ง, Q เซฟ/เซฟเก่า = 0, EXP 149/150/151 และสะสมรายวัน |
+| `TransactionReplayGuardV9Tests` | ใหม่ | retry ได้ผลเดิม, sequence ต่ำกว่าถูกปฏิเสธ, replay id เก่าหลัง lastResult เปลี่ยนแล้วถูกปฏิเสธ, เก่ากว่า 3 วันถูกปฏิเสธ, เซฟ/เซฟเก่า, ขายซ้ำด้วย id เดิมไม่จ่ายซ้ำ/ไม่ลบของซ้ำ |
+| `MarketSystemTests.SellItem_RejectsOverflowingTransaction` | เทสต์เดิม | ไม่แตะ (ยังผ่านตามตรรกะ: ปฏิเสธก่อนลบของ) |
+| `WorldMovementObstacleColliderSizeRulesTests` | เทสต์เดิม | ไม่แตะ (Q6) |
+
+## VERIFY ที่ค้าง
+
+- ทั้งหมดยังไม่ compile / ไม่รันเทสต์
+- **opex รายวัน** = `ceil(opexGold × 24 / opexIntervalHours)` (เท่ากับยอด 24 ชม. ของ hourly เดิม) — ยังไม่ใช่ `opexPerDay` ตาม §9.3/C10 (เช่น AM007 ได้ 432/วัน แต่ตารางเป้าหมาย = 32) · เดิมหัก hourly เฉพาะชั่วโมงที่นาฬิกาเดินจริง ตอนนี้หักเต็ม 24 ชม. ทุกวัน → ผู้เล่นที่นอนเร็วจะเสีย opex มากขึ้น (Q14)
+- opex ที่จ่ายไม่ไหวยังหายเงียบเหมือนเดิม (`TryRecordExpense` คืน false) — §3.4 #6 ให้บันทึกเป็นหนี้ (Q15)
+- event (ขั้น 4) และ global market (ขั้น 7) = 1.0 เพราะยังไม่มีระบบในโค้ด · channel ของ `MarketSystem` = 1.00 ทุกทาง (ร้าน NPC ที่เรียกผ่าน `MarketSystem` ยังไม่ใช้ 0.95) · fallback `NpcShopSellActions.TrySellViaInventoryAndLedger` / `NpcShopHeroBagSellBridge` ยังจ่ายราคาฐานไม่ผ่าน demand (C09 QuoteSell/CommitSell อยู่นอกขอบเขต)
+- ตัวคูณฮีโร่ในตลาดตอนนี้ใช้ทุก Phase (เดิมเฉพาะ Phase 3+) ตามสมการ §4.1
+- ข้อความ UI "Sold … for {unitPrice} each" ยังแสดงราคาฐาน ไม่ใช่ราคาที่จ่ายจริง
+- AM009 ยังจ่ายก่อน `AdvanceDay` (ก่อนนอน) ไม่ได้อยู่ในจุดชำระบัญชีเดียว แต่ถูก gate ด้วยวันเล่นจริงแล้ว
+- รายได้จาก settlement เกิดหลัง `SleepSequence` เก็บ `TodaySummary` → ไปโผล่ในสรุปของวันถัดไป (พฤติกรรมเดิมของ PassiveIncome)
+- `DelinquencySystem.IsSevere` ยังเป็น `≥ 3` (rev 70 ให้ใช้เกณฑ์เดียวกับอาแปะ) แต่ไม่มีโค้ดอ่าน `IsSevere` เลย — ไม่ได้แก้
+- Batch E (collision) ข้าม · F/G ไม่ทำ (ไม่อนุมัติ)
+
+## คำถามใหม่
+
+13. **Q13:** ให้ UI (`UIManager.TrySellInventoryItem`, `NpcShopSellActions`) สร้าง `TransactionId` ต่อคำสั่งผู้เล่นแล้วเรียก overload ใหม่ไหม (ต้องมีจุดที่เก็บ id ไว้ retry เช่นปุ่มกดซ้ำ/ค้างกลางธุรกรรม) · และ owner อื่นที่ควรใช้ guard (ซื้อของ, ซ่อม, เงินกู้)?
+14. **Q14:** opex รายวันควรคิดแบบไหนระหว่างรอ C10: (ก) 24 ชม. เต็มตามที่ทำ, (ข) เฉพาะชั่วโมงตื่น 06–24 (18 ชม.), (ค) เพิ่ม `opexPerDay` ตาม §9.3 เลย
+15. **Q15:** opex ที่จ่ายไม่ไหว ให้บันทึกเข้า `unpaidMaintenanceDebt` (และนับวันค้าง) ไหม — ต้องแตะ `CityFinanceSystem` เพิ่ม
+16. **Q16:** ร้าน NPC ที่ขายผ่าน `MarketSystem` ควรใช้ channel 0.95 ไหม (ต้องเพิ่มพารามิเตอร์ channel ใน `SellItem`)
