@@ -619,3 +619,94 @@ Part B: prompt มี `OWNER_APPROVED_SECONDS_PER_HOUR: YES` + commit เจ้�
 25. **Q25:** ป้ายภาษาไทย ("รายได้/วัน", "ยังไม่มีผลต่อการบุก") ต้องมี TMP font ไทย — จะเพิ่ม font asset/fallback ไหม หรือใช้อังกฤษต่อ
 26. **Q26:** อนุญาตให้ `CityFinanceSystem` เพิ่ม API อ่านเงื่อนไขแผนกู้ (แทน reflection + สูตรลอก) ไหม
 27. **Q27:** `Main.unity:578` — ยืนยันให้คง 50 ใน scene (ไม่งั้นค่าในโค้ดไม่มีผล)
+
+---
+
+# รอบ 7 (Prompt รอบ 7 · Q24 ซิงก์นาฬิกา · Q26 API อ่านแผนกู้ · Q25/Q27 รับทราบ)
+
+**ยังไม่ compile และยังไม่รันเทสต์** — ไม่มี Unity ตรวจด้วยการอ่านเท่านั้น · ไม่ใช่ OFFICIAL CLOSE
+
+- **Q27:** คง `secondsPerHour: 50` ใน `Main.unity:578` — ไม่ได้ทำอะไรเพิ่ม
+- **Q25:** ป้าย UI คงภาษาอังกฤษ — รอบนี้ไม่ได้เพิ่มข้อความไทยใน UI
+- ระหว่างรอบเจ้าของ push `Claude_Code_Prompt_Round8.md` → merge เข้า branch แล้ว (`c738a0a`) · **ไม่ได้ทำรอบ 8**
+
+## Batch ที่ทำ
+
+| Batch | สิ่งที่ทำ | Commit |
+| --- | --- | --- |
+| **Q26** 🔒 | `CityFinanceSystem` เพิ่ม `struct LoanPlanTerms` + `TryGetLoanPlanTerms(planId, out terms)` (เงินต้น ดอกเบี้ย ระยะ ค่าปรับ ยอดชำระรวม งวด/วัน ค่าปรับต่องวด) ใช้สูตรเดียวกับ `TryTakeLoan` · `LoanSharkLoanPlanReadBridge` **ลบ reflection** → `TryGetPrincipal` คืนเงินต้นจริงของแผน (bug เดิม: ค้นแค่ `NonPublic` → ได้ fallback 10,000 เสมอ) · `LoanInfoDisplayRules` **ลบสูตรที่ลอกมา** → `FormatOffer(LoanPlanTerms)` · หน้าข้อเสนอหา finance ด้วย `LoanSharkFinanceCanonicalResolveBridge` (ตัวเดียวกับตอนกดยืม) | `07a1042` |
+| **Q24** | `GameClock`: `SyncedSecondsPerHour = 50`, `ResolveTimeScale(s) = 3600 / s`, `DefaultTimeScale = 72`, `RealSecondsPerGameDay = 1200` · ค่า default `timeScale` 60 → `DefaultTimeScale` (72) · fallback 60 ใน `FarmCropDetailMinutesRules` / `FarmTileCropDetailQueryRules` → `GameClock.DefaultTimeScale` · **ไม่แตะ `GameBootstrapper`** (เทสต์ใหม่ล็อกให้ค่าใน source + `Main.unity` เท่ากับ `SyncedSecondsPerHour`) · ไม่ลบ Month/Year | `45755be` |
+| Merge | owner doc รอบ 8 | `c738a0a` |
+| Doc | รายงานรอบ 7 | (commit นี้) |
+
+## ไฟล์ล็อกที่แตะรอบนี้
+
+| ไฟล์ 🔒 | บรรทัด (หลังแก้) | เปลี่ยน |
+| --- | --- | --- |
+| `Economy/CityFinanceSystem.cs` | 55–108 (เพิ่มอย่างเดียว ระหว่าง `IsActionBlocked` กับ field ถัดไป) | `LoanPlanTerms` + `TryGetLoanPlanTerms` · เรียก `FindPlan` (private เดิม) แบบอ่านอย่างเดียว · **ไม่ lazy-load** แผน (ถ้ายังไม่ `Initialize` → คืน false) เพื่อไม่ให้พฤติกรรม `TryTakeLoan` เปลี่ยน · ไม่แก้เมธอด/สูตร/fallback เดิม |
+
+ไม่แตะ: `GameBootstrapper` และไฟล์ล็อกอื่นทั้งหมด
+
+## Q24 — ผล grep (จุดที่สมมติ 60 วิ/ชม. หรือ 24 นาที/วัน)
+
+| ไฟล์ | ผล |
+| --- | --- |
+| `Environment/GameClock.cs` | `timeScale = 60` + doc "1 real minute = 1 game hour" → **แก้** เป็น 72 / ค่าคงที่ใหม่ · ไม่มี scene/prefab override (`grep timeScale:` ใน `.unity`/`.prefab`/`.asset` = 0; GameClock ถูก `AddComponent` ตอน runtime ใน `GameClockRuntimeHost`) |
+| `Farm/FarmCropDetailMinutesRules.cs` | `DefaultTimeScale = 60` (fallback เมื่อ scale ≤ 0) → **แก้** เป็น `GameClock.DefaultTimeScale` · สูตร `24×60 ÷ scale` = นาทีจริง/วันเกม ใช้ scale จริงของนาฬิกาอยู่แล้ว → หลังแก้แสดง 20 นาที/วัน (ตรงกับวันใหม่ของ TimeSystem) |
+| `Farm/FarmTileCropDetailQueryRules.cs` | fallback `60f` เมื่อไม่มี GameClock → **แก้** |
+| `Farm/Decoration/FarmLightController.cs` | อ่าน `Hour` ของ GameClock เท่านั้น ไม่สมมติความเร็ว |
+| `Environment/NightMarketController.cs` | อ่านชั่วโมง ไม่สมมติความเร็ว |
+| `Environment/NightEventSystem.cs` | ตาม `OnHourChanged` ไม่สมมติความเร็ว |
+| `Environment/DayNightSystem.cs` / `DayNightVisuals.cs` | ใช้ hour/minute ของเกม (`Hour*60+Minute`, `/24f`) = เวลาเกม ไม่ใช่วินาทีจริง |
+| `City/Am007NightIncomeHourTickDedupRules.cs` | กันจ่ายซ้ำเมื่อ GameClock + TimeSystem ยิงชั่วโมงเดียวกัน — ตาม key (hour, day) ไม่สมมติความเร็ว · หลังซิงก์ความเร็ว สองนาฬิกายังคนละ phase ได้ (ดู VERIFY) |
+| `City/Am009FamilyVisitorDailyBridge.cs` | fallback วันจาก `GameClock.Day` เมื่อไม่มี DailyCycle — ไม่สมมติความเร็ว |
+| `Tools/EditorPlayClockTestGrant.cs` | `AdvanceMinutes(steps * 60)` = นาทีเกม ไม่ขึ้นกับ scale |
+| อื่น ๆ | `ItemDatabase` 1440 = นาทีเกม/วัน · `HeroRosterSystem.GetRemainingSwitchCooldownSeconds` = วัน × 86,400 (วินาทีจริงตามปฏิทินจริง? ไม่สัมพันธ์กับนาฬิกาเกม — VERIFY มีมาก่อน) · `BossRaidManager.warningSeconds = 60` = วินาทีจริงของคำเตือน ไม่เกี่ยว |
+
+**เทสต์ที่ผูกกับ 60/1,440 วินาที:** ไม่พบ — `FarmCropDetailMinutesRulesTests` ส่ง `timeScale = 60f` เข้า pure function ตรง ๆ (ไม่พึ่งค่า default) จึงไม่กระทบ · เทสต์ GameClock อื่น (`DayNightTests`, `GameClockSleepBridgeTests`, …) ใช้ `AdvanceMinutes`/`SetTime` ไม่พึ่งความเร็ว
+
+## Q26 — ข้อขัดแย้งที่ต้องแจ้ง
+
+- **prompt บอก "800/3,000/6,000 ตาม `LoanPlans.csv`" แต่ไฟล์จริงคือ 10,000 / 50,000 / 200,000** (rev75 §10 บรรทัด 732 เป็นแค่ข้อเสนอให้เปลี่ยน) · prompt รอบ 8 ระบุ `LOAN_PLAN_DECISION` ว่าง = ห้ามแก้ CSV → **ไม่ได้แก้ CSV** · `TryGetPrincipal` ตอนนี้คืนค่าจริงจาก CSV (= 10,000 / 50,000 / 200,000) · เทสต์เทียบกับ CSV + `TryTakeLoan` ไม่ hardcode 800
+- ผู้ใช้ `TryGetPrincipal`: `LoanSharkApeInteractFlowBridge` (ข้อความ "Borrow X Gold now?") และ log ใน `LoanSharkApeBorrowChoiceBridge` เท่านั้น — ไม่มีโค้ดใดพึ่งค่า 10,000 · ผลเปลี่ยนเดียว: ถ้าโหลด CSV ไม่ได้ (fallback ของ CityFinance = STARTER 200) ข้อความจะแสดง 200 ตามจริงแทน 10,000
+- **ปัดเศษ float ในสูตรเดิม:** `Mathf.CeilToInt(principal * (1f + rate))` คิดแบบ float32 → BIG 200,000 × 1.2 = **240,001** (ไม่ใช่ 240,000) · ถ้า CSV เปลี่ยนเป็น BIG 6,000 ตามข้อเสนอ จะได้ **7,201** (แผนเขียน 7,200), งวด 515 · STARTER 800 → 880 / 126 / ปรับ 13 · GROWTH 3,000 → 3,450 / 345 / ปรับ 42 · เป็นพฤติกรรมเดิมของไฟล์ล็อก ไม่ได้แก้ (Q28) · API ใหม่คืนค่าเดียวกับที่ยืมจริง (เทสต์ `Terms_EqualWhatBorrowingBooks`)
+
+## เทสต์
+
+| เทสต์ | ประเภท | ครอบคลุม |
+| --- | --- | --- |
+| `CityFinanceLoanTermsApiV9Tests` | ใหม่ | STARTER/GROWTH/BIG: แถว CSV = API · API = สิ่งที่ `TryTakeLoan` บันทึก (เงินที่ได้, หนี้รวม, งวด/วัน) · pin STARTER 11,000/1,572/158 และ GROWTH 57,500/5,750/690 (Assume CSV ยัง 10,000) · แผนไม่รู้จัก → false · `TryGetPrincipal` = ค่าจริง ไม่ใช่ fallback · ข้อความข้อเสนอใช้ตัวเลข API · ฟิลด์ `LoanPlan` ยังอยู่ (ล้มถ้าเปลี่ยนชื่อ) |
+| `GameClockTimeSystemSyncV9Tests` | ใหม่ | `timeScale × secondsPerHour = 3600` · นาฬิกาใหม่ = 72 · ค่าใน `GameBootstrapper.cs` และ `Main.unity` = 50 · 24 ชม.เกม = 1,200 วิจริง (จำลอง step เดียวกับ `Update` dt = 1 วิ, คลาดได้ ≤ 1 นาทีเกมจาก float) |
+| `UiDailyEconomicsQuoteV9Tests` (ของรอบ 6, ยังไม่เคยรัน) | **แก้** | `Loan_Numbers_MirrorCityFinanceFormula` → `Loan_ActiveLine_CoverageAndOverdue`: เมธอดสูตรที่ลอกมา (`ResolveTotalRepay/Installment/MissPenalty`) **ถูกลบตามคำสั่ง Q26** เทสต์นี้จึงเรียกไม่ได้ ตัวเลขแผนย้ายไปตรวจกับ `CityFinanceSystem` ใน `CityFinanceLoanTermsApiV9Tests` — ไม่ได้แก้เพื่อให้ผ่าน |
+
+## เสี่ยง compile (ตรวจด้วยการอ่าน)
+
+- `GameClock`: `const float DefaultTimeScale = (MinutesPerHour * 60f) / SyncedSecondsPerHour;` — const จาก const int × float literal ÷ const float = constant expression ถูกต้อง · ใช้ก่อนประกาศได้ (const) · field initializer ใช้ const ได้
+- `FarmCropDetailMinutesRules` อ้าง `Environment.GameClock.DefaultTimeScale` ใน namespace `FantasyMerchant.Farm` — resolve เป็น `FantasyMerchant.Environment` (ไฟล์ไม่มี `using System;` ที่จะชนกับ `System.Environment`)
+- `CityFinanceSystem.LoanPlanTerms` เป็น public nested struct ใน class public · ใช้ `FindPlan` (private, คืน `LoanPlan` private) ภายในคลาสเดียวกัน — ไม่รั่ว type private ออก signature public
+- `LoanSharkLoanPlanReadBridge` ลบ `using System.Reflection;` แล้ว ไม่มีโค้ดที่เหลือใช้
+- `LoanInfoDisplayRules` เพิ่ม `using FantasyMerchant.Economy;` สำหรับ `CityFinanceSystem.LoanPlanTerms`
+- ไม่มีโค้ดอื่นเรียก `ResolveTotalRepay/ResolveInstallment/ResolveMissPenalty` หรือ `FormatOffer(int, float, int, float)` / `TryGetPlanTerms` แบบ 6 พารามิเตอร์ (grep แล้ว)
+- เทสต์ `GameClockTimeSystemSyncV9Tests` อ่านไฟล์ด้วย path สัมพัทธ์ (`Assets/...`) — ถูกเมื่อ working dir = root ของโปรเจกต์ (ปกติของ Unity Test Runner)
+- ไม่มีชื่อคลาส/ไฟล์ซ้ำ
+
+## VERIFY / ทำบางส่วน
+
+- ยังไม่ compile / ไม่รันเทสต์
+- ซิงก์ **ความเร็ว** แล้ว แต่ **phase** ของสองนาฬิกายังไม่ผูกกัน (GameClock เริ่ม 06:00 จาก `startHour`, TimeSystem มีชั่วโมงของตัวเอง; นอน → GameClock `SetTime(6,0)` ส่วน TimeSystem/DailyCycle เดินคนละทาง) → ชั่วโมงที่ HUD แสดงอาจไม่ตรงกับชั่วโมงที่บุก/วันใหม่เกิด (Q29)
+- `secondsPerHour` ยังมี 2 ที่ (`GameBootstrapper` ล็อก + `GameClock.SyncedSecondsPerHour`) — กันหลุดด้วยเทสต์ ไม่ใช่ด้วยโค้ด เพราะห้ามแก้ `GameBootstrapper` เพิ่ม
+- ช่วงกลางวัน/กลางคืน (`DayNightSystem`) ตอนนี้ 20 นาทีจริง/วัน (เดิม 24) — ตลาดกลางคืน/Zincrae/AM007 กลางคืนสั้นลงตามสัดส่วนเวลาจริง
+- ค่าปรับที่แสดง = ค่าปรับของงวดเต็ม (งวดสุดท้ายที่หนี้น้อยกว่างวด ค่าปรับจริงจะน้อยกว่า: `min(installment, debt) × rate`)
+
+## รอเจ้าของ (ทำใน Unity)
+
+1. compile รอบ 1–7 และรัน EditMode + PlayMode ทั้งชุด
+2. สร้าง TMP Font Asset ไทย (Q25) — ก่อนนั้นห้ามใส่ข้อความไทยใน UI
+3. วัด sprite/PPU · ภาพ before/after
+4. Manual NC-A.1–A.7 · QA S01–S10 / U01–U07
+5. ตัดสิน `LOAN_PLAN_DECISION` (CSV 10,000 → 800 หรือไม่)
+
+## คำถามใหม่
+
+28. **Q28:** สูตรกู้ใน `CityFinanceSystem` ปัดแบบ float32 → BIG ได้ 240,001 (และ 7,201 ถ้าใช้ 6,000) — ให้แก้เป็นคิดด้วย integer/decimal ไหม (แตะสูตรในไฟล์ล็อก)
+29. **Q29:** ให้ผูก phase ของ GameClock กับ TimeSystem ด้วยไหม (เช่น GameClock อ่านชั่วโมงจาก TimeSystem) หรือพอแค่ความเร็วเท่ากัน
