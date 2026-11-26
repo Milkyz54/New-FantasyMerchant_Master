@@ -29,6 +29,7 @@ namespace FantasyMerchant.Combat.BossRaid
         [SerializeField] private string bossId = "BOSS_T1";
         [SerializeField] private string bossDropItemId = "BossHeart";
         [SerializeField] private string bossGoldTableResourcePath = "Data/BossHeartDropTable";
+        [Tooltip("Legacy flat chance — IGNORED since V9 §26 H2 (raid boss hearts use BossHeartManager's table: 10/8/6%, pity, first drop).")]
         [SerializeField, Range(0f, 1f)] private float bossHeartDropChance = 0.4f;
 
         public event Action OnDefeated;
@@ -283,11 +284,20 @@ namespace FantasyMerchant.Combat.BossRaid
 
         private void HandleBossDrops()
         {
+            // V9 §26 H2: one table for every heart drop (BossHeartDropTable.csv via BossHeartManager) — no flat 40%.
             bool heartDropped = false;
-            if (bossHeartDropChance > 0f && UnityEngine.Random.value < bossHeartDropChance)
+            FantasyMerchant.Combat.BossHeart.BossHeartManager heartManager =
+                UnityEngine.Object.FindFirstObjectByType<FantasyMerchant.Combat.BossHeart.BossHeartManager>(FindObjectsInactive.Include);
+            if (heartManager != null)
             {
-                InventorySystem.Instance?.AddItem(bossDropItemId, 1);
-                heartDropped = true;
+                heartDropped = heartManager.TryRollAndGrant(
+                    string.IsNullOrWhiteSpace(bossId) ? "BOSS_T1" : bossId.Trim(),
+                    new FantasyMerchant.Combat.BossHeart.DropContext { PlayerProxy = RaidCombatPlayerStatsAuthority.ResolveAuthoritative() },
+                    "RaidBoss");
+            }
+            else
+            {
+                Debug.LogWarning("[RaidBoss] BossHeartManager not found — no heart roll (legacy flat chance is not used).");
             }
 
             int goldReward = ResolveGoldFromCsv();
@@ -296,12 +306,8 @@ namespace FantasyMerchant.Combat.BossRaid
                 LedgerSystem.Instance?.RecordIncome("BossDrop", goldReward);
             }
             BossRaidDailyLootTracker.RecordDrop(heartDropped, goldReward);
-            if (heartDropped)
-            {
-                UIManager.Instance?.ShowGlobalStatus("Congratulations! You received a Boss Heart.");
-            }
 
-            Debug.Log($"[RaidBoss] Loot: heart={heartDropped}, gold={goldReward}, heartRollChance={bossHeartDropChance}");
+            Debug.Log($"[RaidBoss] Loot: boss={bossId} heart={heartDropped}, gold={goldReward} (legacy chance {bossHeartDropChance} / item '{bossDropItemId}' ignored)");
         }
 
         private void OnDrawGizmosSelected()
