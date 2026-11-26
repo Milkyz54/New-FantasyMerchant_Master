@@ -155,6 +155,12 @@ namespace FantasyMerchant.Hero
 
         public bool RerollHeroGrade(string heroId, int seed)
         {
+            return RerollHeroGrade(heroId, seed, 1);
+        }
+
+        /// <summary>V9 §26 H5 — reroll with the Boss Heart tier's weights (Fixed_Hero_Grade_Rolls.csv); seed is supplied by the caller.</summary>
+        public bool RerollHeroGrade(string heroId, int seed, int heartTier)
+        {
             HeroInstanceState hero = FindHero(heroId);
             if (hero == null)
             {
@@ -163,14 +169,7 @@ namespace FantasyMerchant.Hero
 
             int finalSeed = unchecked(seed + (hero.level * 7919));
             var random = new System.Random(finalSeed);
-            int roll = random.Next(0, 100);
-            hero.grade = roll switch
-            {
-                < 45 => HeroGrade.C,
-                < 75 => HeroGrade.B,
-                < 95 => HeroGrade.A,
-                _ => HeroGrade.S
-            };
+            hero.grade = HeroGradeRollTable.Pick(heartTier, random);
             return true;
         }
 
