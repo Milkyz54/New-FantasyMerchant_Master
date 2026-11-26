@@ -135,6 +135,7 @@ namespace FantasyMerchant.Core
             finance?.PopulateLoanFieldsForSave(file);
             GameSaveHeroEquipmentWireBridge.PopulateCaptureFields(file);
             CityBuildingSaveBridge.PopulateCaptureFields(file);
+            EconomyV9SaveBridge.PopulateCaptureFields(file);
             return file;
         }
 
@@ -188,6 +189,7 @@ namespace FantasyMerchant.Core
                     UnityEngine.Object.FindFirstObjectByType<AnimalFarmSystem>(FindObjectsInactive.Include);
                 animalFarm?.ApplySaveSnapshots(file.animalFarmPens);
                 CityBuildingSaveBridge.ApplyFromSaveFile(file);
+                EconomyV9SaveBridge.ApplyFromSaveFile(file);
 
                 ApplyHeroRosterFromSave(file);
 

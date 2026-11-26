@@ -1,0 +1,122 @@
+using System.Collections.Generic;
+using FantasyMerchant.Economy;
+using UnityEngine;
+
+namespace FantasyMerchant.City
+{
+    /// <summary>
+    /// V9 §3.4 / §24 LP8 / §25 (I1) — the ONE daily settlement point, run once per new day index on
+    /// <c>DailyCycleSystem.OnDayAdvanced</c> (sleep or midnight). Fixed order:
+    /// (1) real play day? → (2) building income (only on a real play day; damaged buildings excluded)
+    /// → (3) opex (always, damaged excluded) → (4) loan installment → (5) overdue days → (6) Ape (&gt; 3)
+    /// → (7) reset daily tallies. Steps 4–6 (and the heart-building CSV maintenance that is part of 3) are
+    /// <see cref="CityFinanceSystem.TickDailyFinance"/>, which keeps its internal order.
+    /// Nothing is paid at 06:00 wake-up. Guard <see cref="LastSettledDayIndex"/> is saved, so a load mid-day
+    /// followed by the day change never settles twice.
+    /// </summary>
+    public static class DailySettlementCoordinator
+    {
+        private static Object s_owner;
+        private static readonly List<string> s_lastOrder = new List<string>();
+
+        public static int LastSettledDayIndex { get; private set; } = -1;
+
+        /// <summary>Step names of the last settlement, in execution order (tests / diagnostics).</summary>
+        public static IReadOnlyList<string> LastOrder => s_lastOrder;
+
+        /// <summary>True while a live owner (GameBootstrapper) drives settlement; CityFinanceSystem then skips its own day handler.</summary>
+        public static bool IsActive => s_owner != null;
+
+        public static void Register(Object owner)
+        {
+            s_owner = owner;
+        }
+
+        public static void Unregister(Object owner)
+        {
+            if (s_owner == owner)
+            {
+                s_owner = null;
+            }
+        }
+
+        public static void RestoreLastSettledDayIndex(int dayIndex)
+        {
+            LastSettledDayIndex = dayIndex < 0 ? -1 : dayIndex;
+        }
+
+        public static void ResetForTests()
+        {
+            s_owner = null;
+            LastSettledDayIndex = -1;
+            s_lastOrder.Clear();
+            if (buildings == null)
+            {
+                buildings = Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
+            }
+        }
+
+        public struct Result
+        {
+            public bool settled;
+            public bool realPlayDay;
+            public int opexCharged;
+        }
+
+        public static Result Settle(
+            int dayIndex,
+            PassiveIncomeSystem passiveIncome,
+            BuildingSystem buildings,
+            CityFinanceSystem finance)
+        {
+            Result result = default;
+            if (dayIndex >= 0 && dayIndex <= LastSettledDayIndex)
+            {
+                Debug.Log($"[DailySettlement] day={dayIndex} already settled (last={LastSettledDayIndex}) — skipped.");
+                return result;
+            }
+
+            s_lastOrder.Clear();
+
+            // (1) real play day (§25)
+            result.realPlayDay = ActivePlayDayTracker.IsActivePlayDay();
+            s_lastOrder.Add("ActiveDayCheck");
+
+            // (2) building income — only on a real play day
+            if (result.realPlayDay && passiveIncome != null)
+            {
+                passiveIncome.TickIncome();
+            }
+
+            s_lastOrder.Add("Income");
+
+            // (3) opex — always (damaged buildings excluded inside)
+            if (buildings != null)
+            {
+                result.opexCharged = buildings.ChargeDailyOpex(dayIndex);
+            }
+
+            s_lastOrder.Add("Opex");
+
+            // (4)+(5)+(6) maintenance CSV → installment → overdue days → Ape
+            finance?.TickDailyFinance();
+            s_lastOrder.Add("Installment");
+            s_lastOrder.Add("OverdueDays");
+            s_lastOrder.Add("ApeCheck");
+
+            // (7) reset per-day tallies for the new day
+            ActivePlayDayTracker.ResetForNewDay();
+            s_lastOrder.Add("ResetDailyTallies");
+
+            result.settled = true;
+            if (dayIndex >= 0)
+            {
+                LastSettledDayIndex = dayIndex;
+            }
+
+            Debug.Log(
+                $"[DailySettlement] day={dayIndex} realPlayDay={result.realPlayDay} opex={result.opexCharged}");
+            return result;
+        }
+    }
+}

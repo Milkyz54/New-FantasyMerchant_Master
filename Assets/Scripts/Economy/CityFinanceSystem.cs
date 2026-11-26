@@ -159,6 +159,11 @@ namespace FantasyMerchant.Economy
             }
 
             delinquentDays = Mathf.Max(0, delinquentDays - 1);
+            if (activeLoan == null && unpaidMaintenanceDebt == 0)
+            {
+                delinquentDays = 0; // V9 LP8: debt fully paid → overdue days reset
+            }
+
             city?.SetDelinquentDays(delinquentDays);
             return true;
         }
@@ -249,6 +254,11 @@ namespace FantasyMerchant.Economy
 
         private void HandleDayAdvanced(int _)
         {
+            if (DailySettlementCoordinator.IsActive)
+            {
+                return; // V9 I1: settled in order by DailySettlementCoordinator
+            }
+
             TickDailyFinance();
         }
 

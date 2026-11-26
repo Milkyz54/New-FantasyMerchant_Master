@@ -264,5 +264,14 @@ namespace FantasyMerchant.Core
 
         /// <summary>V9 §21.2 — last day index the Ape sabotage ran (-1 = never / legacy save). Prevents a second run on the same day after reload.</summary>
         public int apeSabotageLastDayIndex = -1;
+
+        /// <summary>V9 round 3 — true when the economy fields below were written (legacy saves: false → safe defaults).</summary>
+        public bool hasEconomyV9State;
+
+        /// <summary>V9 I1 — last day index settled by DailySettlementCoordinator (-1 = none).</summary>
+        public int settlementLastDayIndex = -1;
+
+        /// <summary>V9 I2 — active income accumulated in the current (not yet settled) day.</summary>
+        public int activeIncomeToday;
     }
 }

@@ -800,8 +800,65 @@ namespace FantasyMerchant.City
             return true;
         }
 
+        /// <summary>
+        /// V9 §3.3 #5 / I1 — opex is charged once per day by <see cref="DailySettlementCoordinator"/> via
+        /// <see cref="ChargeDailyOpex"/>; the hourly charge below is kept but disabled (no payments at 06:00 etc.).
+        /// </summary>
+        public static readonly bool OpexSettledDaily = true;
+
+        /// <summary>
+        /// V9 I1 step 3 — charge one day of opex for every placed, non-damaged building.
+        /// Daily amount = ceil(opexGold × 24 / opexIntervalHours) (same 24-hour total the hourly tick used; TARGET until C10 opexPerDay).
+        /// Returns the gold actually charged.
+        /// </summary>
+        public int ChargeDailyOpex(int dayIndex)
+        {
+            BuildingDataCatalog.EnsureLoaded();
+            ResolveServices();
+            if (ledger == null || placed.Count == 0)
+            {
+                return 0;
+            }
+
+            int charged = 0;
+            for (int i = 0; i < placed.Count; i++)
+            {
+                PlacedBuilding p = placed[i];
+                if (p == null || p.isDamaged || string.IsNullOrWhiteSpace(p.buildingId)
+                    || !BuildingDataCatalog.TryGetBuilding(p.buildingId, out BuildingEntryJson def) || def == null)
+                {
+                    continue;
+                }
+
+                int daily = ComputeDailyOpex(def.opexGold, def.opexIntervalHours);
+                if (daily > 0 && ledger.TryRecordExpense("BuildingOpex_" + def.id, daily))
+                {
+                    charged += daily;
+                }
+            }
+
+            return charged;
+        }
+
+        public static int ComputeDailyOpex(int opexGold, int opexIntervalHours)
+        {
+            if (opexGold <= 0)
+            {
+                return 0;
+            }
+
+            long interval = Mathf.Max(1, opexIntervalHours);
+            long total = ((long)opexGold * 24L + interval - 1L) / interval;
+            return total > int.MaxValue ? int.MaxValue : (int)total;
+        }
+
         private void HandleHourChanged(int _)
         {
+            if (OpexSettledDaily)
+            {
+                return;
+            }
+
             if (BuildingOpexLoadGuard.ShouldSuppressHourlyOpex)
             {
                 return;

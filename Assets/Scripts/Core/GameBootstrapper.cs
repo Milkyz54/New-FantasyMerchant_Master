@@ -361,11 +361,12 @@ namespace FantasyMerchant.Core
 
             dailyCycle.OnDayAdvanced -= HandleDayAdvancedIncomeTick;
             dailyCycle.OnDayAdvanced += HandleDayAdvancedIncomeTick;
+            DailySettlementCoordinator.Register(this);
         }
 
-        private void HandleDayAdvancedIncomeTick(int _)
+        private void HandleDayAdvancedIncomeTick(int dayIndex)
         {
-            passiveIncome?.TickIncome();
+            DailySettlementCoordinator.Settle(dayIndex, passiveIncome, BuildingSystem.Instance, cityFinance);
         }
 
         private void AdvanceTimeAndDayCycle()

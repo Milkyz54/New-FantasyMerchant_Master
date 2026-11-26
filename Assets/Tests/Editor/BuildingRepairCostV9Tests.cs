@@ -182,19 +182,18 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void DamagedBuilding_IsNotChargedOpex()
         {
+            // Round 3 (I1): opex moved from the hourly tick to the daily settlement → test the daily path.
             string guid = PlaceRs001();
             ledger.RecordIncome("seed", 100000);
-            MethodInfo tick = typeof(BuildingSystem).GetMethod("HandleHourChanged", BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.IsNotNull(tick);
 
             int before = ledger.Gold;
-            tick.Invoke(building, new object[] { 7 });
-            int intactCharge = before - ledger.Gold;
+            int intactCharge = building.ChargeDailyOpex(1);
             Assert.Greater(intactCharge, 0, "precondition: intact RS001 pays opex");
+            Assert.AreEqual(before - intactCharge, ledger.Gold);
 
             building.SetPlacedDamaged(guid, true);
             int damagedBefore = ledger.Gold;
-            tick.Invoke(building, new object[] { 8 });
+            Assert.AreEqual(0, building.ChargeDailyOpex(2));
             Assert.AreEqual(damagedBefore, ledger.Gold, "damaged building must not pay opex");
         }
 

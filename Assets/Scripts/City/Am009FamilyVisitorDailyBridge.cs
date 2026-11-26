@@ -26,6 +26,13 @@ namespace FantasyMerchant.City
                 return 0;
             }
 
+            // V9 §25 — building income is paid only on a real play day (active income >= 150).
+            if (!ActivePlayDayTracker.IsActivePlayDay())
+            {
+                Am009FamilyVisitorDailySummaryStore.SetBonus(0);
+                return 0;
+            }
+
             if (!Am009FamilyVisitorActiveRules.HasActiveAm009())
             {
                 Am009FamilyVisitorDailySummaryStore.SetBonus(0);
