@@ -146,7 +146,7 @@ namespace FantasyMerchant.UI
             {
                 // V9 K3: one transaction id per command; double-click reuses it → returns the first result, no second sale.
                 TransactionId tx = SellCommandIdCache.GetOrCreate(MarketSystem.ReplayOwner, "npc|" + itemId + "|1|" + unitPrice);
-                if (market.SellItem(itemId, 1, unitPrice, tx, out goldPaid, out bool wasRetry))
+                if (market.SellItem(itemId, 1, unitPrice, tx, MarketSellChannel.NpcShop, out goldPaid, out bool wasRetry)) // K4: 0.95
                 {
                     if (!wasRetry)
                     {
@@ -176,7 +176,9 @@ namespace FantasyMerchant.UI
             }
 
             // V9 K3: same quote rules + replay guard as MarketSystem (no market context → factors 1.0).
-            long quote = MarketPriceRules.QuoteTotal(unitPrice, 1, MarketDemandState.GetQ(itemId), 1.0, 1.0, 1.0, 1.0);
+            long quote = MarketPriceRules.QuoteTotal(unitPrice, 1, MarketDemandState.GetQ(itemId), 1.0, 1.0, 1.0,
+                MarketChannelRules.Multiplier(MarketSellChannel.NpcShop), // K4: 0.95
+                MarketPriceRules.ResolveShopBuyBackCap(itemId)); // §4.3
             TransactionId tx = SellCommandIdCache.GetOrCreate(FallbackReplayOwner, itemId + "|1|" + unitPrice);
             bool ok = GuardedSaleRules.TryCommit(
                 FallbackReplayOwner,

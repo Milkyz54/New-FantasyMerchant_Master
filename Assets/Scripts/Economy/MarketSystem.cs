@@ -26,10 +26,10 @@ namespace FantasyMerchant.Economy
         [System.Obsolete("V9 K3: use SellItem(itemId, amount, unitPrice, TransactionId, out goldPaid, out wasRetry) with SellCommandIdCache.")]
         public bool SellItem(string itemId, int amount, int unitPrice)
         {
-            return SellItemCore(itemId, amount, unitPrice);
+            return SellItemCore(itemId, amount, unitPrice, MarketSellChannel.Market);
         }
 
-        private bool SellItemCore(string itemId, int amount, int unitPrice)
+        private bool SellItemCore(string itemId, int amount, int unitPrice, MarketSellChannel channel)
         {
             if (inventory == null || ledger == null || string.IsNullOrWhiteSpace(itemId) || amount <= 0 || unitPrice < 0)
             {
@@ -37,7 +37,7 @@ namespace FantasyMerchant.Economy
             }
 
             // V9 J2: quote (per-piece demand) and overflow check BEFORE removing items — a rejected sale loses nothing.
-            long totalValue = QuoteSellTotal(itemId, amount, unitPrice);
+            long totalValue = QuoteSellTotal(itemId, amount, unitPrice, channel);
             if (totalValue > int.MaxValue)
             {
                 return false;
@@ -48,7 +48,7 @@ namespace FantasyMerchant.Economy
                 return false;
             }
 
-            ledger.RecordIncome("MarketSell", (int)totalValue);
+            ledger.RecordIncome(MarketChannelRules.LedgerSource(channel), (int)totalValue);
             MarketDemandState.AddSold(itemId, amount);
             LastCommittedSaleGold = (int)totalValue;
             return true;
@@ -70,6 +70,19 @@ namespace FantasyMerchant.Economy
         /// <summary>V9 K3 — as above; <paramref name="wasRetry"/> = true when the stored result was returned (no new sale: callers must not grant EXP again).</summary>
         public bool SellItem(string itemId, int amount, int unitPrice, TransactionId transactionId, out int goldPaid, out bool wasRetry)
         {
+            return SellItem(itemId, amount, unitPrice, transactionId, MarketSellChannel.Market, out goldPaid, out wasRetry);
+        }
+
+        /// <summary>V9 K4 — as above with the sale channel (NPC shop 0.95, market/wedding 1.00).</summary>
+        public bool SellItem(
+            string itemId,
+            int amount,
+            int unitPrice,
+            TransactionId transactionId,
+            MarketSellChannel channel,
+            out int goldPaid,
+            out bool wasRetry)
+        {
             wasRetry = false;
             DailyCycleSystem cycle = dailyCycle != null ? dailyCycle : DailyCycleSystem.Instance;
             int today = cycle != null ? cycle.TotalDaysElapsed : -1;
@@ -87,7 +100,7 @@ namespace FantasyMerchant.Economy
                 return false;
             }
 
-            bool ok = SellItemCore(itemId, amount, unitPrice);
+            bool ok = SellItemCore(itemId, amount, unitPrice, channel);
             goldPaid = ok ? LastCommittedSaleGold : 0;
             if (ok)
             {
@@ -103,6 +116,12 @@ namespace FantasyMerchant.Economy
         /// <summary>V9 §4.1 — total for selling <paramref name="amount"/> now (per-piece Q + i − 1, floor per piece).</summary>
         public long QuoteSellTotal(string itemId, int amount, int basePrice)
         {
+            return QuoteSellTotal(itemId, amount, basePrice, MarketSellChannel.Market);
+        }
+
+        /// <summary>V9 K4 — quote for a given channel (step 9).</summary>
+        public long QuoteSellTotal(string itemId, int amount, int basePrice, MarketSellChannel channel)
+        {
             ResolveQuoteFactors(itemId, out double marketFactor, out double hero);
             return MarketPriceRules.QuoteTotal(
                 Mathf.Max(0, basePrice),
@@ -111,7 +130,8 @@ namespace FantasyMerchant.Economy
                 marketFactor,
                 1.0,   // global market (step 7): no system in code yet — VERIFY
                 hero,
-                1.0);  // channel (step 9): market 1.00
+                MarketChannelRules.Multiplier(channel), // channel (step 9)
+                MarketPriceRules.ResolveShopBuyBackCap(itemId)); // §4.3 no buy→sell profit
         }
 
         private void ResolveQuoteFactors(string itemId, out double marketFactor, out double hero)

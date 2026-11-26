@@ -74,8 +74,39 @@ namespace FantasyMerchant.Economy
             return unit > int.MaxValue ? int.MaxValue : (int)unit;
         }
 
+        /// <summary>V9 §4.3 — shop-bought items never sell above floor(npcBuyPrice × 0.95) per piece (no buy→sell profit loop).</summary>
+        public const double ShopBuyBackCapRatio = 0.95;
+
+        /// <summary>Per-piece cap for an item sold back to the game: floor(npcBuyPrice × 0.95); int.MaxValue when not shop-bought.</summary>
+        public static int ResolveShopBuyBackCap(string itemId)
+        {
+            if (!string.IsNullOrWhiteSpace(itemId)
+                && ItemDatabase.TryGetItem(itemId, out ItemDbEntry e)
+                && e != null
+                && e.npcBuyPrice > 0)
+            {
+                return (int)System.Math.Floor(e.npcBuyPrice * ShopBuyBackCapRatio + FloorEpsilon);
+            }
+
+            return int.MaxValue;
+        }
+
         /// <summary>Total for <paramref name="amount"/> pieces starting at <paramref name="q"/> (piece i uses Q + i − 1).</summary>
         public static long QuoteTotal(int basePrice, int amount, double q, double marketFactor, double global, double hero, double channel)
+        {
+            return QuoteTotal(basePrice, amount, q, marketFactor, global, hero, channel, int.MaxValue);
+        }
+
+        /// <summary>As above with a per-piece cap (§4.3 shop buy-back cap).</summary>
+        public static long QuoteTotal(
+            int basePrice,
+            int amount,
+            double q,
+            double marketFactor,
+            double global,
+            double hero,
+            double channel,
+            int perPieceCap)
         {
             if (amount <= 0 || basePrice <= 0)
             {
@@ -89,12 +120,12 @@ namespace FantasyMerchant.Economy
                 if (qi >= QAtDemandFloor)
                 {
                     // Demand is clamped from here on: remaining pieces all cost the same.
-                    long unitAtFloor = QuoteUnit(basePrice, marketFactor, DemandMin, global, hero, channel);
+                    long unitAtFloor = System.Math.Min(QuoteUnit(basePrice, marketFactor, DemandMin, global, hero, channel), perPieceCap);
                     total += unitAtFloor * (long)(amount - i);
                     break;
                 }
 
-                total += QuoteUnit(basePrice, marketFactor, Demand(qi), global, hero, channel);
+                total += System.Math.Min(QuoteUnit(basePrice, marketFactor, Demand(qi), global, hero, channel), perPieceCap);
             }
 
             return total;

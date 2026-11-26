@@ -163,8 +163,10 @@ namespace FantasyMerchant.UI
             long quote = isBuilding
                 ? unitPrice
                 : market != null
-                    ? market.QuoteSellTotal(itemId, 1, unitPrice)
-                    : MarketPriceRules.QuoteTotal(unitPrice, 1, MarketDemandState.GetQ(itemId), 1.0, 1.0, 1.0, 1.0);
+                    ? market.QuoteSellTotal(itemId, 1, unitPrice, MarketSellChannel.NpcShop) // K4: 0.95
+                    : MarketPriceRules.QuoteTotal(unitPrice, 1, MarketDemandState.GetQ(itemId), 1.0, 1.0, 1.0,
+                        MarketChannelRules.Multiplier(MarketSellChannel.NpcShop),
+                        MarketPriceRules.ResolveShopBuyBackCap(itemId)); // §4.3
             TransactionId tx = SellCommandIdCache.GetOrCreate(ReplayOwner, heroId + "|" + itemId + "|1|" + unitPrice);
             bool ok = GuardedSaleRules.TryCommit(
                 ReplayOwner,
