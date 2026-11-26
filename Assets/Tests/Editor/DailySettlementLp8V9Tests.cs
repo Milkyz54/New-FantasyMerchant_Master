@@ -94,7 +94,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             DailySettlementCoordinator.Settle(1, passive, building, finance);
             CollectionAssert.AreEqual(
-                new[] { "ActiveDayCheck", "Income", "Opex", "Installment", "OverdueDays", "ApeCheck", "ResetDailyTallies" },
+                new[] { "ActiveDayCheck", "DebtPaydown", "Income", "Opex", "Installment", "OverdueDays", "ApeCheck", "ResetDailyTallies" },
                 DailySettlementCoordinator.LastOrder);
         }
 
@@ -124,6 +124,7 @@ namespace FantasyMerchant.Tests.Editor
 
             Assert.AreEqual(0, ledger.Gold);
             Assert.AreEqual(1, finance.DelinquentDays);
+            Assert.AreEqual(6, finance.UnpaidMaintenanceDebt, "K2: unpaid SV001 opex recorded as debt");
         }
 
         [Test]
@@ -157,6 +158,7 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(2, finance.DelinquentDays);
 
             ledger.RecordIncome("seed", 10000);
+            Assert.IsTrue(finance.TryPayUnpaidMaintenanceDebt(), "K2: unpaid opex from the 2 dry days");
             Assert.IsTrue(finance.TryRepayOutstandingDebt(finance.OutstandingLoanDebt));
 
             Assert.IsFalse(finance.HasActiveLoan);

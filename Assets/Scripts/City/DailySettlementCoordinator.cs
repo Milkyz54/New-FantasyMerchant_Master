@@ -61,6 +61,8 @@ namespace FantasyMerchant.City
             public bool settled;
             public bool realPlayDay;
             public int opexCharged;
+            public int opexUnpaidRecordedAsDebt;
+            public bool debtPaidBeforeIncome;
         }
 
         public static Result Settle(
@@ -82,6 +84,10 @@ namespace FantasyMerchant.City
             result.realPlayDay = ActivePlayDayTracker.IsActivePlayDay();
             s_lastOrder.Add("ActiveDayCheck");
 
+            // (1b) K2: settle yesterday's unpaid opex/maintenance debt before any new income (all or nothing)
+            result.debtPaidBeforeIncome = finance != null && finance.UnpaidMaintenanceDebt > 0 && finance.TryPayUnpaidMaintenanceDebt();
+            s_lastOrder.Add("DebtPaydown");
+
             // (2) building income — only on a real play day
             if (result.realPlayDay && passiveIncome != null)
             {
@@ -94,7 +100,19 @@ namespace FantasyMerchant.City
             // (3) opex — always (damaged buildings excluded inside)
             if (buildings != null)
             {
-                result.opexCharged = buildings.ChargeDailyOpex(dayIndex);
+                result.opexCharged = buildings.ChargeDailyOpex(dayIndex, out int unpaid);
+                if (unpaid > 0)
+                {
+                    if (finance != null)
+                    {
+                        finance.RecordUnpaidOpexDebt(unpaid); // K2: never dropped silently
+                        result.opexUnpaidRecordedAsDebt = unpaid;
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"[DailySettlement] {unpaid} opex unpaid and no CityFinanceSystem to record the debt.");
+                    }
+                }
             }
 
             s_lastOrder.Add("Opex");

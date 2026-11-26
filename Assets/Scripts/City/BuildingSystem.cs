@@ -813,6 +813,16 @@ namespace FantasyMerchant.City
         /// </summary>
         public int ChargeDailyOpex(int dayIndex)
         {
+            return ChargeDailyOpex(dayIndex, out _);
+        }
+
+        /// <summary>
+        /// V9 K2 — same as <see cref="ChargeDailyOpex(int)"/>; <paramref name="unpaidGold"/> is the opex of buildings whose
+        /// charge was refused for lack of gold (each building is all-or-nothing, E01). The caller records it as debt.
+        /// </summary>
+        public int ChargeDailyOpex(int dayIndex, out int unpaidGold)
+        {
+            unpaidGold = 0;
             BuildingDataCatalog.EnsureLoaded();
             ResolveServices();
             if (ledger == null || placed.Count == 0)
@@ -831,9 +841,18 @@ namespace FantasyMerchant.City
                 }
 
                 int daily = Mathf.Max(0, def.opexPerDay);
-                if (daily > 0 && ledger.TryRecordExpense("BuildingOpex_" + def.id, daily))
+                if (daily <= 0)
+                {
+                    continue;
+                }
+
+                if (ledger.TryRecordExpense("BuildingOpex_" + def.id, daily))
                 {
                     charged += daily;
+                }
+                else
+                {
+                    unpaidGold += daily;
                 }
             }
 

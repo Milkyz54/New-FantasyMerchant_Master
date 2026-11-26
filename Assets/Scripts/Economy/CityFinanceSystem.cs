@@ -168,6 +168,35 @@ namespace FantasyMerchant.Economy
             return true;
         }
 
+        /// <summary>V9 K2 (§3.4 #6) — opex the player could not pay is recorded as debt (never dropped, gold never negative).</summary>
+        public void RecordUnpaidOpexDebt(int amount)
+        {
+            if (amount <= 0)
+            {
+                return;
+            }
+
+            long next = (long)unpaidMaintenanceDebt + amount;
+            unpaidMaintenanceDebt = next > int.MaxValue ? int.MaxValue : (int)next;
+        }
+
+        /// <summary>V9 K2 — pays the whole recorded debt if gold allows (E01: all or nothing). True when no debt remains.</summary>
+        public bool TryPayUnpaidMaintenanceDebt()
+        {
+            if (unpaidMaintenanceDebt <= 0)
+            {
+                return true;
+            }
+
+            if (ledger == null || !ledger.TryRecordExpense("MaintenanceDebtPaydown", unpaidMaintenanceDebt))
+            {
+                return false;
+            }
+
+            unpaidMaintenanceDebt = 0;
+            return true;
+        }
+
         public void SetLoansEnabled(bool enabled)
         {
             loansEnabled = enabled;
