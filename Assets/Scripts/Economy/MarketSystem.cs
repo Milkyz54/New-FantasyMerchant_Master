@@ -22,7 +22,14 @@ namespace FantasyMerchant.Economy
             inventory = inventorySystem;
         }
 
+        /// <summary>Legacy entry without a transaction id (no replay protection). V9 K3: use the TransactionId overload.</summary>
+        [System.Obsolete("V9 K3: use SellItem(itemId, amount, unitPrice, TransactionId, out goldPaid, out wasRetry) with SellCommandIdCache.")]
         public bool SellItem(string itemId, int amount, int unitPrice)
+        {
+            return SellItemCore(itemId, amount, unitPrice);
+        }
+
+        private bool SellItemCore(string itemId, int amount, int unitPrice)
         {
             if (inventory == null || ledger == null || string.IsNullOrWhiteSpace(itemId) || amount <= 0 || unitPrice < 0)
             {
@@ -57,12 +64,20 @@ namespace FantasyMerchant.Economy
         /// </summary>
         public bool SellItem(string itemId, int amount, int unitPrice, TransactionId transactionId, out int goldPaid)
         {
+            return SellItem(itemId, amount, unitPrice, transactionId, out goldPaid, out _);
+        }
+
+        /// <summary>V9 K3 — as above; <paramref name="wasRetry"/> = true when the stored result was returned (no new sale: callers must not grant EXP again).</summary>
+        public bool SellItem(string itemId, int amount, int unitPrice, TransactionId transactionId, out int goldPaid, out bool wasRetry)
+        {
+            wasRetry = false;
             DailyCycleSystem cycle = dailyCycle != null ? dailyCycle : DailyCycleSystem.Instance;
             int today = cycle != null ? cycle.TotalDaysElapsed : -1;
             ReplayDecision decision = TransactionReplayGuard.Check(ReplayOwner, transactionId, today, out TransactionResult previous);
             if (decision == ReplayDecision.ReturnPrevious)
             {
                 goldPaid = previous.amount;
+                wasRetry = true;
                 return previous.success;
             }
 
@@ -72,7 +87,7 @@ namespace FantasyMerchant.Economy
                 return false;
             }
 
-            bool ok = SellItem(itemId, amount, unitPrice);
+            bool ok = SellItemCore(itemId, amount, unitPrice);
             goldPaid = ok ? LastCommittedSaleGold : 0;
             if (ok)
             {
@@ -82,7 +97,7 @@ namespace FantasyMerchant.Economy
             return ok;
         }
 
-        /// <summary>V9 J2 — gold actually committed by the last successful <see cref="SellItem"/> (EXP uses this, not the base price).</summary>
+        /// <summary>V9 J2 — gold actually committed by the last successful SellItem (EXP uses this, not the base price).</summary>
         public int LastCommittedSaleGold { get; private set; }
 
         /// <summary>V9 §4.1 — total for selling <paramref name="amount"/> now (per-piece Q + i − 1, floor per piece).</summary>
@@ -116,7 +131,7 @@ namespace FantasyMerchant.Economy
             volatilityEnabled = enabled;
         }
 
-        /// <summary>V9 J2 — price of the NEXT single piece through the same equation as <see cref="SellItem"/>.</summary>
+        /// <summary>V9 J2 — price of the NEXT single piece through the same equation as SellItem.</summary>
         public float GetSellPrice(string itemId, float basePrice)
         {
             int b = Mathf.Max(0, Mathf.FloorToInt(basePrice));

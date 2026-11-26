@@ -118,9 +118,9 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
-            if (TrySellViaMarketOrInventory(id, unit))
+            if (TrySellViaMarketOrInventory(id, unit, out int goldPaid))
             {
-                NotifySellResult(true, id, unit);
+                NotifySellResult(true, id, goldPaid); // V9 K3: show the gold actually paid
                 return true;
             }
 
@@ -135,20 +135,34 @@ namespace FantasyMerchant.UI
         }
 
         /// <summary>MarketSystem may exist without <see cref="MarketSystem.Initialize"/> refs in shop scenes — fall back to live singletons.</summary>
-        private static bool TrySellViaMarketOrInventory(string itemId, int unitPrice)
+        /// <summary>Owner name of the replay guard for the NPC-shop fallback path (no MarketSystem in scene).</summary>
+        public const string FallbackReplayOwner = "NpcShopSell";
+
+        private static bool TrySellViaMarketOrInventory(string itemId, int unitPrice, out int goldPaid)
         {
+            goldPaid = 0;
             MarketSystem market = UnityEngine.Object.FindFirstObjectByType<MarketSystem>();
-            if (market != null && market.SellItem(itemId, 1, unitPrice))
+            if (market != null)
             {
-                MerchantExpSaleBridge.OnSaleGoldEarned(market.LastCommittedSaleGold); // V9: EXP from committed gold
-                return true;
+                // V9 K3: one transaction id per command; double-click reuses it → returns the first result, no second sale.
+                TransactionId tx = SellCommandIdCache.GetOrCreate(MarketSystem.ReplayOwner, "npc|" + itemId + "|1|" + unitPrice);
+                if (market.SellItem(itemId, 1, unitPrice, tx, out goldPaid, out bool wasRetry))
+                {
+                    if (!wasRetry)
+                    {
+                        MerchantExpSaleBridge.OnSaleGoldEarned(goldPaid);
+                    }
+
+                    return true;
+                }
             }
 
-            return TrySellViaInventoryAndLedger(itemId, unitPrice);
+            return TrySellViaInventoryAndLedger(itemId, unitPrice, out goldPaid);
         }
 
-        private static bool TrySellViaInventoryAndLedger(string itemId, int unitPrice)
+        private static bool TrySellViaInventoryAndLedger(string itemId, int unitPrice, out int goldPaid)
         {
+            goldPaid = 0;
             InventorySystem inv = InventorySystem.Instance;
             LedgerSystem led = LedgerSystem.Instance;
             if (led == null)
@@ -161,14 +175,27 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
-            if (!inv.RemoveItem(itemId, 1))
+            // V9 K3: same quote rules + replay guard as MarketSystem (no market context → factors 1.0).
+            long quote = MarketPriceRules.QuoteTotal(unitPrice, 1, MarketDemandState.GetQ(itemId), 1.0, 1.0, 1.0, 1.0);
+            TransactionId tx = SellCommandIdCache.GetOrCreate(FallbackReplayOwner, itemId + "|1|" + unitPrice);
+            bool ok = GuardedSaleRules.TryCommit(
+                FallbackReplayOwner,
+                tx,
+                SellCommandIdCache.CurrentDayIndex(),
+                quote,
+                () => inv.RemoveItem(itemId, 1),
+                led,
+                "NpcShopSell",
+                itemId,
+                1,
+                out goldPaid,
+                out bool wasRetry);
+            if (ok && !wasRetry)
             {
-                return false;
+                MerchantExpSaleBridge.OnSaleGoldEarned(goldPaid);
             }
 
-            led.RecordIncome("NpcShopSell", unitPrice);
-            MerchantExpSaleBridge.OnSaleGoldEarned(unitPrice);
-            return true;
+            return ok;
         }
 
         private static void NotifySellResult(bool ok, string itemId, int unitPrice)
@@ -183,11 +210,11 @@ namespace FantasyMerchant.UI
 
             if (ok)
             {
-                ui.ShowGlobalStatus($"Sold {label} x1 for {unitPrice} each");
+                ui.ShowGlobalStatus(SellResultMessageRules.FormatSold(label, 1, unitPrice));
             }
             else
             {
-                ui.ShowPrompt($"Sell failed: {label} x1");
+                ui.ShowPrompt(SellResultMessageRules.FormatFailed(label, 1));
             }
         }
     }

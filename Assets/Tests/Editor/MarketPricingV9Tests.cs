@@ -12,6 +12,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             MarketDemandState.ResetForTests();
             MerchantExpSaleBridge.ResetForNewDay();
+            TransactionReplayGuard.ResetForTests();
         }
 
         [TearDown]
@@ -116,7 +117,8 @@ namespace FantasyMerchant.Tests.Editor
                 market.Initialize(ledger, inventory);
                 int goldBefore = ledger.Gold;
 
-                Assert.IsFalse(market.SellItem("Turnip", int.MaxValue, 2));
+                Assert.IsFalse(market.SellItem("Turnip", int.MaxValue, 2, NewTx(), out int paid, out _));
+                Assert.AreEqual(0, paid);
                 Assert.AreEqual(int.MaxValue, inventory.GetCount("Turnip"), "rejected sale must not remove items");
                 Assert.AreEqual(goldBefore, ledger.Gold);
             }
@@ -169,6 +171,11 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(1, MerchantExpRules.GetExpForSale(25, 25), "small sales add up across the day");
         }
 
+        private static TransactionId NewTx()
+        {
+            return TransactionReplayGuard.Next(MarketSystem.ReplayOwner, SellCommandIdCache.CurrentDayIndex());
+        }
+
         private static long SellThroughMarket(int amountPerSale, int sales)
         {
             var marketGo = new GameObject("market");
@@ -186,7 +193,8 @@ namespace FantasyMerchant.Tests.Editor
                 market.Initialize(ledger, inventory);
                 for (int i = 0; i < sales; i++)
                 {
-                    Assert.IsTrue(market.SellItem("Tomato", amountPerSale, 50));
+                    Assert.IsTrue(market.SellItem("Tomato", amountPerSale, 50, NewTx(), out _, out bool retry));
+                    Assert.IsFalse(retry);
                 }
 
                 return ledger.Gold;

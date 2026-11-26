@@ -61,17 +61,25 @@ namespace FantasyMerchant.UI
 
         public bool TrySellInventoryItem(string itemId, int amount, int unitPrice)
         {
-            bool ok = marketSystem != null && marketSystem.SellItem(itemId, amount, unitPrice);
-            if (ok)
+            // V9 K3: one transaction id per command (double-click reuses it → no second sale), EXP only for a new commit.
+            int goldPaid = 0;
+            bool wasRetry = false;
+            bool ok = marketSystem != null && marketSystem.SellItem(
+                itemId,
+                amount,
+                unitPrice,
+                FantasyMerchant.Economy.SellCommandIdCache.GetOrCreate(MarketSystem.ReplayOwner, itemId + "|" + amount + "|" + unitPrice),
+                out goldPaid,
+                out wasRetry);
+            if (ok && !wasRetry)
             {
-                FantasyMerchant.Economy.MerchantExpSaleBridge.OnSaleGoldEarned(
-                    marketSystem.LastCommittedSaleGold); // V9: EXP from committed gold
+                FantasyMerchant.Economy.MerchantExpSaleBridge.OnSaleGoldEarned(goldPaid);
             }
 
             string label = ItemDatabase.GetItemDisplayName(itemId);
             ShowGlobalStatus(ok
-                ? $"Sold {label} x{amount} for {unitPrice} each"
-                : $"Sell failed: {label} x{amount}");
+                ? FantasyMerchant.Economy.SellResultMessageRules.FormatSold(label, amount, goldPaid)
+                : FantasyMerchant.Economy.SellResultMessageRules.FormatFailed(label, amount));
             return ok;
         }
 

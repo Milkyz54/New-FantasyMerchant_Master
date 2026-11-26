@@ -135,9 +135,9 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
-            if (TrySellHeroBagStack(heroId, id, unit, inv, led))
+            if (TrySellHeroBagStack(heroId, id, unit, inv, led, out int goldPaid))
             {
-                NotifySellResult(true, id, unit);
+                NotifySellResult(true, id, goldPaid); // V9 K3: show the gold actually paid
                 return true;
             }
 
@@ -145,22 +145,46 @@ namespace FantasyMerchant.UI
             return false;
         }
 
+        /// <summary>Owner name of the replay guard for hero-bag sales.</summary>
+        public const string ReplayOwner = "NpcShopHeroBagSell";
+
         private static bool TrySellHeroBagStack(
             string heroId,
             string itemId,
             int unitPrice,
             HeroInventorySystem inv,
-            LedgerSystem led)
+            LedgerSystem led,
+            out int goldPaid)
         {
-            if (!inv.TryRemoveItem(heroId, itemId, 1))
+            // V9 K3: same quote as MarketSystem (buildings keep their fixed sell-back price) + replay guard per command.
+            BuildingDataCatalog.EnsureLoaded();
+            bool isBuilding = BuildingDataCatalog.TryGetBuilding(itemId, out _);
+            MarketSystem market = UnityEngine.Object.FindFirstObjectByType<MarketSystem>();
+            long quote = isBuilding
+                ? unitPrice
+                : market != null
+                    ? market.QuoteSellTotal(itemId, 1, unitPrice)
+                    : MarketPriceRules.QuoteTotal(unitPrice, 1, MarketDemandState.GetQ(itemId), 1.0, 1.0, 1.0, 1.0);
+            TransactionId tx = SellCommandIdCache.GetOrCreate(ReplayOwner, heroId + "|" + itemId + "|1|" + unitPrice);
+            bool ok = GuardedSaleRules.TryCommit(
+                ReplayOwner,
+                tx,
+                SellCommandIdCache.CurrentDayIndex(),
+                quote,
+                () => inv.TryRemoveItem(heroId, itemId, 1),
+                led,
+                "NpcShopHeroBagSell",
+                itemId,
+                1,
+                out goldPaid,
+                out bool wasRetry);
+            if (ok && !wasRetry)
             {
-                return false;
+                MerchantExpSaleBridge.OnSaleGoldEarned(goldPaid);
+                HeroInventorySaveBridge.CaptureAndSave();
             }
 
-            led.RecordIncome("NpcShopHeroBagSell", unitPrice);
-            MerchantExpSaleBridge.OnSaleGoldEarned(unitPrice);
-            HeroInventorySaveBridge.CaptureAndSave();
-            return true;
+            return ok;
         }
 
         private static void NotifySellResult(bool ok, string itemId, int unitPrice)
@@ -181,7 +205,7 @@ namespace FantasyMerchant.UI
 
             if (ok)
             {
-                ui.ShowGlobalStatus($"Sold {label} x1 for {unitPrice} gold");
+                ui.ShowGlobalStatus(SellResultMessageRules.FormatSold(label, 1, unitPrice));
             }
             else
             {
