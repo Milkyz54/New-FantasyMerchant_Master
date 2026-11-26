@@ -1,6 +1,6 @@
 # Claude Code Prompt — รอบ 6 (World Scale + UI Polish + ปฏิทิน + ปิดช่องเดินทะลุ)
 
-อ่าน AGENTS.md และ `Doc/Dev/Fantasy_Merchant_Master_Plan_V9_rev75.md` (โดยเฉพาะ §12, §14, §19, §20, §27) ก่อนเริ่ม ทำต่อบน branch `feature/v9-targeted-fixes` (Draft PR #3) เริ่มหลังรอบ 5 เสร็จและ push แล้วเท่านั้น (ตรวจ `git log` ว่ามี commit ของรอบ 5) อัปเดต `Doc/Dev/V9_Targeted_Fixes_Report.md` เพิ่มหัวข้อ "รอบ 6"
+อ่าน AGENTS.md และ `Doc/Dev/Fantasy_Merchant_Master_Plan_V9_rev75.md` (โดยเฉพาะ §12, §14, §19, §20, §27) ก่อนเริ่ม ทำต่อบน branch `feature/v9-targeted-fixes` (Draft PR #3) รอบ 5 เสร็จและ push แล้ว (commit สุดท้าย `060292e`) อ่านหัวข้อ "รอบ 5" ในรายงานก่อน อัปเดต `Doc/Dev/V9_Targeted_Fixes_Report.md` เพิ่มหัวข้อ "รอบ 6"
 
 ## กฎคงเดิม
 - ห้ามลบระบบ / ห้ามอ้างว่ารันหรือ compile ผ่าน (ไม่มี Unity) / ห้ามประกาศ OFFICIAL CLOSE
@@ -17,6 +17,8 @@
 3. ตรวจ PPU ในโค้ด: `CommercialPadPlacedBuildingVisualRules` = 32, `UtilityBuildingPlacementVisualRules` และ `CraftingStationWorldMarkerRules` = 1 ว่าตั้งใจหรือไม่ (ดูที่มาของสไปรต์ที่ใช้) **ห้ามเปลี่ยนจนมีหลักฐาน** แค่รายงาน
 4. ตรวจ CanvasScaler ทุกจุด (1920×1080 ×37, 1280×720 ×1, 800×600 ×3) รายงานว่าจุดไหนไม่ใช่ 1920×1080 และเหตุผล ห้ามแก้ layout อัตโนมัติ
 5. ยืนยันว่าฮีโร่ใน `HeroRosterData.json` มี 7 ตัว
+6. (ผลสืบเนื่องรอบ 5) ตรวจว่า scene ที่มีบอสบุกมี `BossHeartManager` อยู่จริง ถ้าไม่มี หัวใจจะไม่ดรอป ให้รายงาน scene ที่ขาด (เพิ่มได้ถ้าไม่แตะไฟล์ล็อก)
+7. (ผลสืบเนื่องรอบ 5) `DungeonItemDropTable.csv` แถว `3,HEART_T1,1,1,0.20,MS007` ให้โอกาสดรอปหัวใจ 20% จากมอนสเตอร์ธรรมดาชั้น 3 นอกตารางบอส 10/8/6% ให้คำนวณจำนวนหัวใจคาดหวังต่อรอบชั้น 3 (จำนวน MS007 ต่อชั้น × 0.20) แล้วรายงานเทียบกับตารางบอส ห้ามแก้ค่าจนกว่าเจ้าของตอบ Q23
 
 ## Part A — ทำได้เลย (ไม่แตะไฟล์ล็อก)
 
@@ -48,6 +50,13 @@
 > `OWNER_APPROVED_SECONDS_PER_HOUR: <ว่าง = ห้ามทำ / YES = ทำ>`
 
 ถ้า YES: `GameBootstrapper.secondsPerHour` 30 → 50 (diff บรรทัดเดียว) ตรวจ consumer ของ 30 ที่ฮาร์ดโค้ดอยู่ที่อื่น และรายงานผลต่อ `DayNightSystem`/ฟาร์ม/บอสบุก (เวลาเป็นวินาทีจริง) ห้ามแก้เทสต์ที่ผูกกับ 30 ให้รายงานว่าเทสต์ใดต้องปรับและรอเจ้าของ ถ้าไม่ใช่ YES ข้ามและเขียนว่า "รออนุมัติ"
+
+
+## Part C — ผลสืบเนื่องรอบ 5 (ทำเมื่อมีคำตอบจากเจ้าของเท่านั้น)
+
+> `Q21: <ว่าง>` `Q22: <ว่าง>` `Q23: <ว่าง>`
+
+ช่องไหนว่าง = ห้ามทำข้อนั้น ให้รายงานว่ารอคำตอบ
 
 ## สิ่งที่ Claude Code ทำไม่ได้ (เจ้าของทำเองใน Unity — ห้ามอ้างว่าทำแล้ว)
 วัด sprite จริง, ตั้ง importer/PPU, ภาพ before/after, manual NC-A.1–A.7, QA S01–S10 / U01–U07, รัน EditMode/PlayMode ให้เขียนรายการนี้ท้ายรายงานเป็น "รอเจ้าของ"
