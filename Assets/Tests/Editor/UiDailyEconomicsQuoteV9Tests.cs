@@ -88,21 +88,11 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void Loan_Numbers_MirrorCityFinanceFormula()
+        public void Loan_ActiveLine_CoverageAndOverdue()
         {
-            // STARTER_LOAN: 10,000 @ 10 % over 7 days, miss 10 %.
-            int total = LoanInfoDisplayRules.ResolveTotalRepay(10000, 0.10f);
-            Assert.AreEqual(11000, total);
-            int installment = LoanInfoDisplayRules.ResolveInstallment(total, 7);
-            Assert.AreEqual(1572, installment, "ceil(11000/7)");
-            Assert.AreEqual(158, LoanInfoDisplayRules.ResolveMissPenalty(installment, 0.10f));
-            Assert.AreEqual(3, LoanInfoDisplayRules.ResolveCoverageDays(5000, installment));
+            // R7 Q26: plan numbers (total / G per day / penalty) moved to CityFinanceLoanTermsApiV9Tests (read from CityFinanceSystem).
+            Assert.AreEqual(3, LoanInfoDisplayRules.ResolveCoverageDays(5000, 1572));
             Assert.AreEqual(0, LoanInfoDisplayRules.ResolveCoverageDays(5000, 0));
-
-            string offer = LoanInfoDisplayRules.FormatOffer(10000, 0.10f, 7, 0.10f);
-            StringAssert.Contains("Total repay 11,000 G", offer);
-            StringAssert.Contains("1,572 G/day for 7 days", offer);
-            StringAssert.Contains($"Overdue > {LoanDelinquencyActionRules.SabotageThresholdDays} days", offer);
 
             string active = LoanInfoDisplayRules.FormatActive(9428, 1572, 2, 5000);
             StringAssert.Contains("covers 3 day(s)", active);

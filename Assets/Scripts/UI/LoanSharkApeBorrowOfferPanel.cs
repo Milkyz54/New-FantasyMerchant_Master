@@ -117,10 +117,9 @@ namespace FantasyMerchant.UI
 
         private static string ResolveTermsSuffix()
         {
-            CityFinanceSystem finance = Object.FindFirstObjectByType<CityFinanceSystem>(FindObjectsInactive.Include);
-            return LoanSharkLoanPlanReadBridge.TryGetPlanTerms(finance, DefaultPlanId,
-                    out int principal, out float interest, out int term, out float penalty)
-                ? "\n" + LoanInfoDisplayRules.FormatOffer(principal, interest, term, penalty)
+            CityFinanceSystem finance = LoanSharkFinanceCanonicalResolveBridge.Resolve(); // same instance ConfirmBorrow uses
+            return LoanSharkLoanPlanReadBridge.TryGetPlanTerms(finance, DefaultPlanId, out CityFinanceSystem.LoanPlanTerms terms)
+                ? "\n" + LoanInfoDisplayRules.FormatOffer(terms) // V9 R7 Q26: numbers from CityFinanceSystem
                 : string.Empty;
         }
 

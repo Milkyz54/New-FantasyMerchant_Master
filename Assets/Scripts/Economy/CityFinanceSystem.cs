@@ -52,6 +52,61 @@ namespace FantasyMerchant.Economy
         public int ActiveLoanDailyInstallment => activeLoan != null ? Mathf.Max(0, activeLoan.dailyInstallment) : 0;
         public bool IsActionBlocked => delinquencySystem != null ? delinquencySystem.IsActionBlocked : delinquentDays > 5;
 
+        // ---- V9 R6/R7 Q26 (OWNER_APPROVED_CITYFINANCE_READONLY_API) — additive, read-only. No existing method changed. ----
+
+        /// <summary>Read-only loan plan terms for UI. Numbers use the same formula as <see cref="TryTakeLoan"/> /
+        /// the daily installment path (flat interest, ceil). Pinned by CityFinanceLoanTermsApiV9Tests.</summary>
+        public struct LoanPlanTerms
+        {
+            public string planId;
+            public int principal;
+            public float interestRate;
+            public int termDays;
+            public float missPenaltyRate;
+            /// <summary>ceil(principal × (1 + interest)).</summary>
+            public int totalRepayment;
+            /// <summary>max(1, ceil(totalRepayment ÷ termDays)) — same as ActiveLoanDailyInstallment after borrowing.</summary>
+            public int dailyInstallment;
+            /// <summary>ceil(dailyInstallment × missPenaltyRate) — debt added for one missed full installment.</summary>
+            public int missPenaltyPerInstallment;
+        }
+
+        public bool TryGetLoanPlanTerms(string planId, out LoanPlanTerms terms)
+        {
+            terms = default;
+            if (string.IsNullOrWhiteSpace(planId))
+            {
+                return false;
+            }
+
+            // No lazy load here: plans exist only after Initialize (unchanged behaviour of TryTakeLoan).
+            LoanPlan plan = FindPlan(planId.Trim());
+            if (plan == null)
+            {
+                return false;
+            }
+
+            int principal = Mathf.Max(0, plan.principal);
+            int totalRepayment = Mathf.CeilToInt(principal * (1f + Mathf.Max(0f, plan.interestRate)));
+            int term = Mathf.Max(1, plan.termDays);
+            int installment = Mathf.Max(1, Mathf.CeilToInt(totalRepayment / (float)term));
+            float missRate = Mathf.Max(0f, plan.missPenaltyRate);
+            terms = new LoanPlanTerms
+            {
+                planId = plan.planId,
+                principal = principal,
+                interestRate = Mathf.Max(0f, plan.interestRate),
+                termDays = term,
+                missPenaltyRate = missRate,
+                totalRepayment = totalRepayment,
+                dailyInstallment = installment,
+                missPenaltyPerInstallment = Mathf.Max(0, Mathf.CeilToInt(installment * missRate))
+            };
+            return true;
+        }
+
+        // ---- end V9 Q26 ----
+
         public void Initialize(ILedgerSystem ledgerSystem, CityBuildingSystem cityBuildingSystem, DailyCycleSystem dailyCycleSystem)
         {
             ledger = ledgerSystem;
