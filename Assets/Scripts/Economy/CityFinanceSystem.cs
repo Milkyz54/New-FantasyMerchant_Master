@@ -87,7 +87,8 @@ namespace FantasyMerchant.Economy
             }
 
             int principal = Mathf.Max(0, plan.principal);
-            int totalRepayment = Mathf.CeilToInt(principal * (1f + Mathf.Max(0f, plan.interestRate)));
+            // V9 R8 Q28 (OWNER_APPROVED_CITYFINANCE_ROUNDING): decimal, then ceil — float32 gave 240,001 for 200,000 × 1.2.
+            int totalRepayment = (int)System.Math.Ceiling(principal * (1m + (decimal)Mathf.Max(0f, plan.interestRate)));
             int term = Mathf.Max(1, plan.termDays);
             int installment = Mathf.Max(1, Mathf.CeilToInt(totalRepayment / (float)term));
             float missRate = Mathf.Max(0f, plan.missPenaltyRate);
@@ -168,7 +169,8 @@ namespace FantasyMerchant.Economy
             }
 
             int principal = Mathf.Max(0, plan.principal);
-            int totalRepayment = Mathf.CeilToInt(principal * (1f + Mathf.Max(0f, plan.interestRate)));
+            // V9 R8 Q28 (OWNER_APPROVED_CITYFINANCE_ROUNDING): decimal, then ceil — float32 gave 240,001 for 200,000 × 1.2.
+            int totalRepayment = (int)System.Math.Ceiling(principal * (1m + (decimal)Mathf.Max(0f, plan.interestRate)));
             int term = Mathf.Max(1, plan.termDays);
             int installment = Mathf.Max(1, Mathf.CeilToInt(totalRepayment / (float)term));
 
