@@ -422,3 +422,86 @@ public static class ActivePlayDayTracker {
 18. **Q18:** ให้ยกเลิก fallback "ขายด้วย `npcBuyPrice` เมื่อ `sellPrice ≤ 0`" ตาม §4.1 ขั้น 1 ไหม (เมล็ด/อาหารสัตว์/เกลือ/สัตว์จะขายคืนร้านไม่ได้) หรือคงไว้พร้อมเพดาน 0.95 ตามที่ทำ
 19. **Q19:** AM009 ควรได้ทั้ง `incomePerDay` และโบนัสครอบครัว หรือโบนัสแทนส่วนหนึ่งของรายได้
 20. **Q20:** การขายอาคารคืน (sell-back) ผ่าน hero bag ควรลง Ledger หมวด Refund (`BuildingSellBack`) แทน `NpcShopHeroBagSell` ไหม (มีผลกับการนับวันเล่นจริง)
+
+---
+
+# รอบ 5 (rev 73 §26 Boss Heart · Prompt รอบ 5 · Q17–Q20)
+
+**ยังไม่ compile และยังไม่รันเทสต์** — ไม่มี Unity และไม่มี C# compiler ตรวจด้วยการอ่านเท่านั้น
+
+แหล่งอ้างอิง: เจ้าของ push `Fantasy_Merchant_Master_Plan_V9_rev72.md` (§26) แล้ว rev 73 + `Doc/Dev/Claude_Code_Prompt_Round5.md` ระหว่างรอบ → merge เข้า branch · **Part B:** prompt มีบรรทัด `OWNER_APPROVED_LOCKED_HEART_EDITS: YES` และ rev 73 §26.4 บันทึกว่า "เจ้าของอนุมัติข้อ 4 แล้ว (ตอบ YES)" → ทำ Part B
+
+## Batch ที่ทำ
+
+| Batch | สิ่งที่ทำ | Commit |
+| --- | --- | --- |
+| **H1** | `ItemDB.json` เพิ่ม `HEART_T1/T2/T3` (รูปแบบเดียวกับ `BossHeart`, sellPrice 0) · `BossHeartItemRules` (ไฟล์ใหม่): map tier, legacy `BossHeart` อ่านเป็น T1, ใช้ตัวต่ำสุดก่อน (BossHeart → T1 → T2 → T3), หักทั้งหมดหรือไม่หักเลย + rollback · ไม่ migrate คลัง ไม่ clone · Golden Scissors (`FoodCraftRecipeSystem`), Magic Fruit (alias ใน `CropCatalog` + `FarmPlotHeroBagBridge.TryRemoveSeed` ใช้ tier ต่ำสุด), Zincrae (`ZincraeBossHeartInventoryBridge`) รับ tier ไหนก็ได้ · ดรอปดันเจี้ยนชั้น 3 `BossHeart` → `HEART_T1` · **Magic Fruit ≤ 1 ต้น/วัน** (ราคาคง 200): นับที่ `FarmingSkillExpBridge.NotifyPlanted` + `FarmSystem.PlantCrop`, บังคับใน `SeasonalCropPlantingRules`, เซฟผ่าน `EconomyV9SaveBridge` | `ee4650f` |
+| **H3** | `BossHeartDropTable.csv` เหลือ 1 แถว/บอส + หัวคอลัมน์ `GoldReward` = 50/80/120 (เดิม 6 แถว แถวซ้ำมีคอลัมน์ 4 = 150/250/400 ทับแถวแรก) · ผู้อ่านไฟล์: `BossHeartTableLoader` (คอลัมน์ 4 → goldReward), `RaidBossEnemy.ResolveGoldFromCsv` (`cols[3]`), `CsvDataLibrary` (แค่ resolve asset) — ไม่มีใครพึ่งแถวซ้ำ | `bc5f5ab` |
+| **H2** | `RaidBossEnemy.HandleBossDrops` เรียก `BossHeartManager.TryRollAndGrant(bossId)` (10/8/6%, pity, รับประกันครั้งแรก) แทนสุ่ม 40% และไม่แจก `BossHeart` แล้ว · field `bossHeartDropChance` คงไว้ (tooltip: ignored) | `a846bf7` |
+| **UI** | `HeroManagementPanel.RerollGrade`: ฮีโร่เกรด ≥ A → ขึ้นคำเตือน และต้องกด Reroll ซ้ำ (ฮีโร่+หัวใจเดิม) ภายใน 5 วิ จึงสุ่ม · logic `RerollHeroGrade` ไม่เปลี่ยน (ลดเกรดได้) | `fcabfa1` |
+| **H4** 🔒 | `BossHeartManager`: `CaptureState`/`RestoreState` (pity ต่อบอส, `firstHeartGranted`, % บัฟที่ให้ไปแล้ว) · บัฟ +30% ใส่กลับแบบ idempotent (PlayerStats **ตั้ง** ค่าตัวคูณ ไม่บวก) → ไม่ได้ซ้ำ · `GameSaveFile` ฟิลด์ใหม่มี default (`hasBossHeartState=false` → เซฟเก่าไม่แตะ manager) · **ไม่ต้องแก้ `SaveSystem`** เพราะผ่าน `EconomyV9SaveBridge` ที่ SaveSystem เรียกอยู่แล้ว (รอบ 3) | `60318f0` |
+| **H5** 🔒 | `HeroRosterSystem.RerollHeroGrade(heroId, seed, heartTier)` (overload ใหม่) อ่านน้ำหนักจาก `Fixed_Hero_Grade_Rolls.csv` ผ่าน `HeroGradeRollTable` (ไฟล์ใหม่; BH001/2/3 = T1/T2/T3; fallback ค่าสเปก) · seed ยังมาจากภายนอก · `RerollHeroGrade(heroId, seed)` เดิม = tier 1 | `78af552` |
+| **H6** 🔒 | `HeroGradeExchangeSystem`: ตรวจก่อนหัก (เกรด ≥ เป้า → ปฏิเสธ ไม่หักหัวใจ) · อัปเกรด/สุ่ม/specialization ล้ม → คืนหัวใจ · ส่ง tier ของหัวใจให้ reroll | `466b047` |
+| **Q17** | WT001/002/003 `opexPerDay` = 10 / 400 / 1,000 (WT001 = floor(2% × 500)) **เพราะพบ consumer จริง:** Building Shop (`NpcShopPanel`) ขายทุกอาคารที่ `npcBuyPrice > 0` → ซื้อ/วางได้ → `ChargeDailyOpex` หัก opexPerDay, `CityScoreManager` อ่าน carbonOffset · UT001–004 คง 0 | `ba57beb` |
+| **Q18** | คง fallback `npcBuyPrice` + เพดาน 0.95 · เพดานได้ 0 → ปฏิเสธพร้อมข้อความ (`SellResultMessageRules.FormatZeroValue`) ใน `UIManager`, `NpcShopSellActions`, `NpcShopHeroBagSellBridge` และ `GuardedSaleRules` ไม่ commit quote 0 · **ไม่แตะ `MarketSystem`** (ตอนนี้ไม่มีไอเท็มที่ `npcBuyPrice = 1`) | `ae3803d` |
+| **Q19** | โบนัส AM009 ถูกจำกัดให้ incomePerDay + โบนัส ≤ 144 × 1.25 = 180 ต่อหลังที่ไม่พัง (โบนัสสูงสุด 36/หลัง) · **ค่าเดิมในโค้ด:** bonus = round(base × 1.3) − base, base = clamp(40 + happiness/2, 0, 200) × tourism (≥ 1) × 5 ทอง → ≈ 60–135+ ทอง/วัน จ่ายครั้งเดียวไม่ขึ้นกับจำนวนหลัง → รวมกับ 144 ได้ ≈ 204–279 | `e84ec4c` |
+| **Q20** | ขายอาคารคืนผ่าน hero bag → Ledger `BuildingSellBack` (Refund: ยังอยู่ใน Ledger, ไม่นับวันเล่นจริง, ไม่ได้ Merchant EXP) · ไอเท็มอื่นยัง `NpcShopHeroBagSell` · ไม่แตะ `LedgerSystem`/`WeddingShopNpc` | `060292e` |
+
+## ไฟล์ล็อกที่แก้รอบนี้ — บรรทัด + เหตุผล
+
+| ไฟล์ 🔒 | บรรทัด (หลังแก้) | เปลี่ยน | เหตุผล |
+| --- | --- | --- | --- |
+| `Hero/HeroRosterSystem.cs` | 156–172 | `RerollHeroGrade(heroId, seed)` เรียก overload tier 1 · overload ใหม่ `(heroId, seed, heartTier)` ใช้ `HeroGradeRollTable.Pick` แทน switch 45/30/20/5 · การผสม seed (`seed + level × 7919`) และ `System.Random` เดิม · ไม่แตะ clamp/ฟังก์ชันอื่น | H5 |
+| `Hero/HeroGradeExchangeSystem.cs` | 27–33, 39–45 | `ExchangeBossHeartForGrade`: `TryGetHeroGrade` ≥ เป้า → `return false` ก่อน `RemoveItem`; `UpgradeHeroGrade` ล้ม → `AddItem` คืน | H6 |
+| `Hero/HeroGradeExchangeSystem.cs` | 62–69 | `RerollHeroGradeWithHeart`: tier จาก `BossHeartItemRules.ResolveTier` → `RerollHeroGrade(..., tier)`; ล้ม → คืนหัวใจ | H5/H6 |
+| `Hero/HeroGradeExchangeSystem.cs` | 89–95 | `ApplyHeartSpecialization`: ล้ม → คืนหัวใจ | H6 |
+
+ไม่ได้แตะรอบนี้: `SaveSystem` (H4 ผ่าน bridge เดิม), `GameBootstrapper`, `CsvDataLibrary`, `LedgerSystem`, `InventorySystem`, `MarketSystem`, `CityFinanceSystem`, `MarriageSystem`, `ProposeInteraction`, `WeddingShopNpc`, `MarriageWeddingRingInventoryBridge` (ตรวจด้วย `git diff` แล้ว)
+
+## ผลตรวจ prefab/scene บอสบุก (H2)
+
+- มีบอสบุก prefab เดียว: `Assets/Resources/Prefabs/RaidBoss.prefab` → `bossId: BOSS_T1`, `bossDropItemId: BossHeart`, **ไม่มี override `bossHeartDropChance`** (ใช้ค่าในโค้ด 0.4 — ซึ่งตอนนี้ไม่ถูกใช้แล้ว)
+- ไม่พบ `RaidBossEnemy` ใน scene ใด (มีแค่ `SceneSetupTool` ที่ `AddComponent` ตอน setup)
+- `BossRaidManager` อ่าน wave จาก `BossEventTable` แต่ prefab ที่ spawn มี `bossId` = BOSS_T1 เสมอ → **ทุก wave ใช้แถว T1 (10%, HEART_T1, 50 ทอง)** → VERIFY / Q21
+- `BossHeartManager` ต้องอยู่ใน scene ที่มีบอสบุก (หาด้วย `FindFirstObjectByType`) ถ้าไม่พบ = ไม่ดรอปหัวใจ (log warning) → VERIFY
+
+## เทสต์ที่แก้ / เพิ่ม
+
+| เทสต์ | ประเภท | ครอบคลุม |
+| --- | --- | --- |
+| `BossHeartUnifiedIdV9Tests` | ใหม่ | BH01 HEART_T1–3 ใน ItemDB · legacy = T1 · ลำดับต่ำสุดก่อน + all-or-nothing · Golden Scissors รับทุก tier (และ legacy) หักชิ้นเดียว ใช้ต่ำสุดก่อน · Magic Fruit รับทุก tier · ≤ 1 ต้น/วัน · ดรอปชั้น 3 = HEART_T1 |
+| `BossRaidHeartTableV9Tests` | ใหม่ | BH02 ตารางไม่มี bossId ซ้ำ, 50/80/120, อัตรา 0.10/0.08/0.06, หัวใจอยู่ใน ItemDB · loader อ่าน GoldReward · บอสบุกไม่ใช้ 40% (ตาราง 0 → ไม่ได้แม้ legacy 1.0) · ตาราง 1.0 → ได้ HEART จากตาราง |
+| `BossHeartPartBV9Tests` | ใหม่ | BH05 น้ำหนักตาม CSV · 10,000 ครั้ง seed คงที่ ±2% ทุก tier · reroll seed เดิมได้ผลเดิม · BH04 เกรด ≥ เป้า → ไม่หักหัวใจ (4 เคส) · ต่ำกว่าเป้า → หัก 1 อัปเกรด · BH03 pity/first/บัฟ +30% เซฟ→โหลดไม่หาย ไม่ได้ซ้ำ · เซฟเก่าไม่แตะ manager |
+| `HeroGradeRerollWarningV9Tests` | ใหม่ | เตือนตั้งแต่เกรด A · กดซ้ำในหน้าต่างเท่านั้นที่ยืนยัน |
+| `Round5PartCV9Tests` | ใหม่ | Q18 quote 0 ถูกปฏิเสธไม่ลบของ · Q19 cap 36/หลัง · Q20 อาคาร → BuildingSellBack ไม่ใช่รายได้เชิงรุก |
+| `BuildingDailyIncomeOpexV9Tests` | ของ branch นี้ | เพิ่มเคส WT001–003 = 10/400/1,000, UT001 = 0 |
+| เทสต์เดิม | — | ไม่แตะ (`HeroSystemsTests`, `BossHeartSystemTests`, `ZincraeBossHeartUseBridgeTests`, `MarketSystemTests`, collider tests) |
+
+## เสี่ยง compile (ตรวจด้วยการอ่าน)
+
+- ไฟล์ใหม่ทุกไฟล์อยู่ใน asmdef เดิม (`FantasyMerchant.Runtime`) — namespace ข้ามกัน (Economy → Inventory, Farm → Inventory, Hero → Farm/Inventory, Core → Combat.BossHeart) อยู่ใน assembly เดียวกัน อ้างแบบ fully-qualified
+- `HeroGradeRollTable` ใช้ switch expression (C# 8) — โปรเจกต์มี switch expression อยู่แล้ว (`HeroRosterSystem` เดิม)
+- `out file.bossHeartPityBossIds` ฯลฯ ส่ง field ของ object เป็น `out` (ถูกต้องใน C#)
+- `BossRaidHeartTableV9Tests` ใช้ named tuple ใน `Dictionary` (C# 7+)
+- `RaidBossEnemy` อ้าง `FantasyMerchant.Combat.BossHeart.*` แบบเต็มใน namespace `FantasyMerchant.Combat.BossRaid` (ไม่ชนชื่อ)
+- field ที่ไม่ใช้แล้วแต่ยังถูกอ่านใน log (`bossHeartDropChance`, `bossDropItemId`) → ไม่มี CS0414
+- ไม่มีชื่อคลาส/ไฟล์ซ้ำ (ตรวจแล้ว)
+
+## VERIFY / ทำบางส่วน / งานค้าง
+
+- ยังไม่ compile / ไม่รันเทสต์
+- **stack 99:** schema `ItemDB` ไม่มีคอลัมน์ stack และ inventory ไม่มีเพดาน stack สำหรับไอเท็มทั่วไป (stack ตาม id ไม่จำกัด) → ไม่ได้ใส่ค่า
+- legacy `BossHeart` = T1 ใช้แล้วใน Golden Scissors / Magic Fruit / Zincrae / `BossHeartItemRules.TryConsumeTier` แต่ **ผู้ใช้ `HEART_T1` แบบระบุ id เดิม (อัปเกรด/ซ่อม/ปลดล็อกอาคารหัวใจใน `CityBuildingSystem`, specialization)** ยังเรียก `inventory.RemoveItem("HEART_T1")` ตรง → BossHeart เก่าจ่ายแทนไม่ได้ (Q22)
+- Magic Fruit: ปลูกจาก hero bag ใช้ tier ต่ำสุด; legacy FarmTile path (`FarmPanel`/`FarmInteraction` → `FarmSystem.PlantCrop`) ใช้ `CropData` แบบ ScriptableObject ไม่ได้หักหัวใจตรงนี้ (VERIFY ว่า path นี้ยังใช้ในเกม)
+- ทุก wave บอสบุกใช้ BOSS_T1 (prefab เดียว) (Q21)
+- `RerollHeroGrade(heroId, seed)` 2 พารามิเตอร์ตอนนี้ใช้น้ำหนัก T1 (55/28/14/3) แทน 45/30/20/5 เดิม
+- BH09–BH11 (Zincrae หักจากคลังที่ถูกต้องครั้งเดียว / โหลดแล้วไม่เปลี่ยน) — ยังไม่มีเทสต์เฉพาะ (เทสต์ Zincrae เดิมยังใช้ `BossHeart`)
+- ค่า 1.25 (Q19) และหน้าต่างยืนยัน 5 วิ (UI) เป็น TARGET
+- `CountPlacedAm009()` คืน 0 นอก Play mode → cap ทดสอบได้แค่ที่ rule (pure)
+- E / F / G ยังไม่ทำ
+
+## คำถามใหม่
+
+21. **Q21:** บอสบุกทุก wave ใช้ prefab เดียว `bossId = BOSS_T1` — ให้ map wave → BOSS_T1/T2/T3 (เช่นตาม `BossEventTable` BS001–BS003) ไหม (แตะ `BossRaidManager` ที่ไม่ล็อก)
+22. **Q22:** ให้ผู้ใช้ `HEART_T1` แบบระบุ id (อาคารหัวใจใน `CityBuildingSystem`, specialization) รับ `BossHeart` เก่าเป็น T1 ด้วยไหม (ใช้ `BossHeartItemRules.TryConsumeTier`)
+23. **Q23:** ดรอปดันเจี้ยนชั้น 3 (MS007) เปลี่ยน `BossHeart` → `HEART_T1` ตามการรวม ID — tier นี้ถูกต้องไหม
