@@ -77,7 +77,27 @@ namespace FantasyMerchant.Combat.BossHeart
         {
             ledger = ledgerSystem;
             inventory = inventorySystem;
+            EnsureDropDependencies();
             tableLoader?.Initialize();
+        }
+
+        /// <summary>
+        /// V9 round 6 (step 0 #6) — GameBootstrapper creates this manager at runtime (EnsureComponent) with no
+        /// tableLoader/dropCalculator, which made every TryRollAndGrant return false (no heart could ever drop).
+        /// Fallback for missing scene references: add both on this GameObject (defaults = BossHeartDropTable.csv, cap 95%).
+        /// Serialized references set in a scene are kept.
+        /// </summary>
+        private void EnsureDropDependencies()
+        {
+            if (tableLoader == null)
+            {
+                tableLoader = GetComponent<BossHeartTableLoader>() ?? gameObject.AddComponent<BossHeartTableLoader>();
+            }
+
+            if (dropCalculator == null)
+            {
+                dropCalculator = GetComponent<BossHeartDropCalculator>() ?? gameObject.AddComponent<BossHeartDropCalculator>();
+            }
         }
 
         public bool TryRollAndGrant(string bossId, DropContext context, string sourceTag)
