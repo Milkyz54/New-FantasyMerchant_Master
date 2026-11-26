@@ -4,7 +4,8 @@ using UnityEngine;
 namespace FantasyMerchant.Environment
 {
     /// <summary>
-    /// In-game clock and calendar. Default scale: 60× (1 real minute = 1 game hour).
+    /// In-game clock and calendar. Default scale: 72× (50 real seconds = 1 game hour, 1 game day = 20 real minutes),
+    /// synced with TimeSystem driven by GameBootstrapper.secondsPerHour (V9 R7 Q24).
     /// </summary>
     public class GameClock : MonoBehaviour
     {
@@ -13,7 +14,23 @@ namespace FantasyMerchant.Environment
         private const int DaysPerMonth = 30;
         private const int MonthsPerYear = 12;
 
-        [SerializeField] private float timeScale = 60f;
+        /// <summary>V9 R7 Q24 — real seconds per game hour shared by both clocks. Must equal
+        /// GameBootstrapper.secondsPerHour (locked file; 50 approved Q27). Pinned by GameClockTimeSystemSyncV9Tests.</summary>
+        public const float SyncedSecondsPerHour = 50f;
+
+        /// <summary>V9 R7 Q24 — the one relationship between the clocks: timeScale = 3600 / secondsPerHour.</summary>
+        public static float ResolveTimeScale(float secondsPerHour)
+        {
+            return secondsPerHour > 0f ? (MinutesPerHour * 60f) / secondsPerHour : DefaultTimeScale;
+        }
+
+        /// <summary>3600 / 50 = 72 game minutes per real minute.</summary>
+        public const float DefaultTimeScale = (MinutesPerHour * 60f) / SyncedSecondsPerHour;
+
+        /// <summary>Real seconds for one full game day at <see cref="DefaultTimeScale"/> (24 × 50 = 1,200).</summary>
+        public const float RealSecondsPerGameDay = HoursPerDay * SyncedSecondsPerHour;
+
+        [SerializeField] private float timeScale = DefaultTimeScale; // V9 R7 Q24: was 60 (60 s/hour, 24 min/day)
         [SerializeField] private int startHour = 6;
 
         private float _minuteAccumulator;

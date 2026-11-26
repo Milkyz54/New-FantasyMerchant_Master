@@ -9,7 +9,7 @@ namespace FantasyMerchant.Farm
     public static class FarmCropDetailMinutesRules
     {
         private const int GameMinutesPerDay = 24 * 60;
-        private const float DefaultTimeScale = 60f;
+        private const float DefaultTimeScale = Environment.GameClock.DefaultTimeScale; // V9 R7 Q24 (was 60)
 
         public static int ResolveMinutesUntilHarvest(
             float requiredGrowDays,

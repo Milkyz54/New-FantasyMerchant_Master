@@ -55,7 +55,7 @@ namespace FantasyMerchant.Farm
         private static float ResolveClockTimeScale()
         {
             GameClock clock = Object.FindFirstObjectByType<GameClock>(FindObjectsInactive.Include);
-            return clock != null ? clock.TimeScale : 60f;
+            return clock != null ? clock.TimeScale : GameClock.DefaultTimeScale; // V9 R7 Q24 (was 60)
         }
     }
 }
