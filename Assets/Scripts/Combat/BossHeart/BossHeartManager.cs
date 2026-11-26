@@ -91,12 +91,20 @@ namespace FantasyMerchant.Combat.BossHeart
         {
             if (tableLoader == null)
             {
-                tableLoader = GetComponent<BossHeartTableLoader>() ?? gameObject.AddComponent<BossHeartTableLoader>();
+                tableLoader = GetComponent<BossHeartTableLoader>();
+                if (tableLoader == null)
+                {
+                    tableLoader = gameObject.AddComponent<BossHeartTableLoader>();
+                }
             }
 
             if (dropCalculator == null)
             {
-                dropCalculator = GetComponent<BossHeartDropCalculator>() ?? gameObject.AddComponent<BossHeartDropCalculator>();
+                dropCalculator = GetComponent<BossHeartDropCalculator>();
+                if (dropCalculator == null)
+                {
+                    dropCalculator = gameObject.AddComponent<BossHeartDropCalculator>();
+                }
             }
         }
 
