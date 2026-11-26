@@ -43,6 +43,11 @@ namespace FantasyMerchant.City
             float tourismScale = BuildingCityBuffTourismBridge.GetTourismMultiplier();
             int baseSpending = Am009FamilyVisitorSpendingRules.ComputeBaseDailySpending(happiness, tourismScale);
             int bonus = Am009FamilyVisitorSpendingRules.ComputeFamilyTourismBonus(baseSpending, true);
+            // V9 Q19: incomePerDay (144) + bonus ≤ 144 × 1.25 per undamaged AM009.
+            bonus = Am009FamilyVisitorSpendingRules.ClampBonusToDailyIncomeCap(
+                bonus,
+                Am009FamilyVisitorActiveRules.CountPlacedAm009(),
+                Am009FamilyVisitorSpendingRules.ResolveAm009IncomePerDay());
             if (bonus <= 0)
             {
                 Am009FamilyVisitorDailySummaryStore.SetBonus(0);
