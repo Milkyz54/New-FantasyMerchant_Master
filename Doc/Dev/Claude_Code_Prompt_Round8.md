@@ -6,7 +6,7 @@
 - ห้ามลบระบบ / ห้ามอ้างว่ารันหรือ compile ผ่าน (ไม่มี Unity) / ห้ามประกาศ OFFICIAL CLOSE
 - ห้ามแก้เทสต์เพื่อให้ผ่าน / ห้ามคืน `TemporarilyDisableNc = true`
 - ห้ามเปลี่ยน Boss Heart, Zincrae, Ape, combat, hitbox, AI หรือ Save schema
-- ไฟล์ล็อก (ต้องอนุมัติ): GameBootstrapper, SaveSystem, CsvDataLibrary, LedgerSystem, InventorySystem, MarketSystem, HeroRosterSystem, HeroGradeExchangeSystem, CityFinanceSystem, MarriageSystem, ProposeInteraction, WeddingShopNpc, MarriageWeddingRingInventoryBridge — **รอบนี้ไม่ได้อนุมัติไฟล์ล็อกใดเพิ่ม** ถ้างานต้องแตะ ให้หยุดข้อนั้นและรายงาน
+- ไฟล์ล็อก (ต้องอนุมัติ): GameBootstrapper, SaveSystem, CsvDataLibrary, LedgerSystem, InventorySystem, MarketSystem, HeroRosterSystem, HeroGradeExchangeSystem, CityFinanceSystem, MarriageSystem, ProposeInteraction, WeddingShopNpc, MarriageWeddingRingInventoryBridge — **รอบนี้อนุมัติไฟล์ล็อกเพิ่มเพียงข้อเดียวคือ Q28 (Part D)** ไฟล์ล็อกอื่นถ้างานต้องแตะ ให้หยุดข้อนั้นและรายงาน
 - ทุก commit ลงท้ายด้วย Co-Authored-By และ Claude-Session ตามที่ระบุ ตรวจ compile ด้วยการอ่านเอง และท้ายรายงานมีรายการ "เสี่ยง compile"
 
 ## ขั้น 0 — อ่านอย่างเดียว (รายงานก่อนแก้)
@@ -48,11 +48,12 @@
 4. ระบุอัตราส่วนงวดต่อรายได้ใน §10.2 ของแผน (surplus coverage) ของสามแผนใหม่ ว่าเทียบกับรายได้ช่วงที่ปลดล็อกแล้วเป็นอย่างไร (รายงานตัวเลขเท่านั้น)
 
 ## Part D — คำถามค้างจากรอบ 7 (ช่องคำตอบ — ว่าง = ห้ามทำ)
-> `Q28_LOAN_ROUNDING_FIX: <ว่าง>` — สูตรกู้ใน `CityFinanceSystem` (ไฟล์ล็อก) ปัดแบบ float ทำให้ BIG ได้ 240,001 แทน 240,000 (ต่างไม่เกิน ~1 ทอง) **ว่าง = ไม่แก้** ห้ามแตะสูตรเอง
+> `Q28_LOAN_ROUNDING_FIX: YES` + `OWNER_APPROVED_CITYFINANCE_ROUNDING: YES` (เจ้าของตอบ YES) — สูตรกู้ใน `CityFinanceSystem` (ไฟล์ล็อก) ปัดแบบ float ทำให้ BIG ได้ 240,001 แทน 240,000
+> ขอบเขต: แก้เฉพาะการคำนวณ `totalRepayment` (และบรรทัดที่ซ้ำสูตรเดียวกันใน `TryGetLoanPlanTerms`/ตอนยืมจริง) ให้ปัดโดยไม่เพี้ยนจาก float เช่น คำนวณด้วย decimal หรือจำนวนเต็ม แล้ว ceil ตามพฤติกรรมเดิม ห้ามแตะส่วนอื่นของไฟล์ ห้ามเปลี่ยนเงินต้น ดอกเบี้ย หรือ term รายงานเลขบรรทัดที่แตะ เพิ่มเทสต์ใหม่: STARTER 10,000 × 1.10 = 11,000 / GROWTH 57,500 / BIG 240,000 พอดี และงวดรายวันตรงกับ `ceil(total ÷ term)`
 > `Q29_CLOCK_HOUR_SYNC: YES` (เจ้าของตอบ YES) — ผูกชั่วโมงของ `GameClock` กับ `TimeSystem` ให้ HUD ตรงกับเวลาที่บอสบุก 10:00 และขึ้นวันใหม่ **`TimeSystem` เป็นต้นทางเวลา** `GameClock` ตามหลัง
 > ขั้นแรกอ่านอย่างเดียวและรายงานว่าสองนาฬิกาเลื่อนห่างกันได้ที่จุดไหน (pause, นอน, เริ่มวัน, ข้ามวัน) แล้วแก้เฉพาะไฟล์ไม่ล็อก (`GameClock`, `TimeSystem` ไม่อยู่ในรายการล็อก) ห้ามแตะ `GameBootstrapper`; ถ้าต้องแตะไฟล์ล็อกให้หยุดและรายงาน เพิ่มเทสต์ใหม่ที่ยืนยันว่าชั่วโมงตรงกันหลังนอนและข้ามวัน ห้ามแก้เทสต์เดิม
 
-Q28 ยังว่าง = ไม่แก้ (ไฟล์ล็อก ยังไม่ได้รับอนุมัติ) ถ้าเจ้าของเติม `YES` ภายหลังให้แก้เฉพาะบรรทัดปัดเศษพร้อมเทสต์ใหม่และรายงานบรรทัดที่แตะ
+รอบนี้อนุมัติไฟล์ล็อกเพิ่ม 1 ไฟล์: `CityFinanceSystem.cs` เฉพาะการปัดเศษเงินกู้ (Q28) ส่วนบรรทัด 'ไม่ได้อนุมัติไฟล์ล็อกเพิ่ม' ด้านบนให้ถือว่ามีข้อยกเว้นนี้ข้อเดียว
 
 ## หมายเหตุจากรอบ 7 ที่ต้องรู้
 - `CityFinanceSystem` อยู่ที่ `Assets/Scripts/Economy/` มี `TryGetLoanPlanTerms` แล้ว (รอบ 7) เงินกู้หลังเปลี่ยน term จะคำนวณผ่าน API นี้
@@ -63,4 +64,4 @@ Q28 ยังว่าง = ไม่แก้ (ไฟล์ล็อก ยั�
 compile รอบ 1–8, รัน EditMode/PlayMode, วัด time-to-kill ของบอส (ว่า 120 วินาทีพอไหม), manual NC และ QA S/U
 
 ## สิ่งที่ต้องรายงานท้ายงาน
-ทำแล้ว / ทำบางส่วน / ยังไม่ได้ทำ / ยังไม่ได้ตรวจ ผลขั้น 0, ไฟล์ล็อกที่แตะ (ควรเป็น 0), commit hash ของแต่ละ batch และรายการเสี่ยง compile
+ทำแล้ว / ทำบางส่วน / ยังไม่ได้ทำ / ยังไม่ได้ตรวจ ผลขั้น 0, ไฟล์ล็อกที่แตะ (ควรเป็น `CityFinanceSystem.cs` ไฟล์เดียว), commit hash ของแต่ละ batch และรายการเสี่ยง compile
