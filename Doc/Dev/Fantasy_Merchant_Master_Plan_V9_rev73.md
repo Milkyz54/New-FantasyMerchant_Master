@@ -1278,6 +1278,8 @@ finalDamage  = round(damageAfterWall × (1 − reduction))
 
 **สถานะ:** เจ้าของอนุมัติข้อ 1–3 แล้ว (รวม ID เป็น HEART\_T1–3 ชุดเดียว / คงราคา Magic Fruit 200 และจำกัดปลูก ≤ 1 ต้นต่อวันจนกว่าจะ simulation / คงฟังก์ชันสุ่มเกรดเดิมที่ลดเกรดได้ พร้อมคำเตือน UI เมื่อฮีโร่เกรด ≥ A) ส่วนข้อ 4 (แตะไฟล์ล็อก SaveSystem, HeroRosterSystem, HeroGradeExchangeSystem) **ยังรอการอนุมัติที่ระบุชัดเจนจากเจ้าของ**
 
+**อัปเดตสถานะ:** เจ้าของอนุมัติข้อ 4 แล้ว (ตอบ YES ในแชต) ให้แตะ SaveSystem, HeroRosterSystem, HeroGradeExchangeSystem ด้วย diff เล็กที่สุดตาม H4–H6 เท่านั้น
+
 ### 26.5 ทดสอบ (เพิ่มจาก BH01–BH15 ใน xlsx)
 
 - BH01: `HEART_T1–3` มีใน ItemDB, เซฟเก่าที่มี `BossHeart` ใช้ได้เป็น T1 ไม่หาย ไม่ clone
