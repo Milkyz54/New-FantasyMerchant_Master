@@ -698,7 +698,9 @@
       "secondaryEffect": "compost",
       "unlockLevel": 1,
       "opexGold": 500,
-      "opexIntervalHours": 24
+      "opexIntervalHours": 24,
+      "incomePerDay": 0,
+      "opexPerDay": 10
     },
     {
       "id": "WT002",
@@ -719,7 +721,9 @@
       "secondaryEffect": "factory pollution",
       "unlockLevel": 1,
       "opexGold": 20000,
-      "opexIntervalHours": 24
+      "opexIntervalHours": 24,
+      "incomePerDay": 0,
+      "opexPerDay": 400
     },
     {
       "id": "WT003",
@@ -740,7 +744,9 @@
       "secondaryEffect": "forest",
       "unlockLevel": 1,
       "opexGold": 50000,
-      "opexIntervalHours": 24
+      "opexIntervalHours": 24,
+      "incomePerDay": 0,
+      "opexPerDay": 1000
     },
     {
       "id": "AF001",
