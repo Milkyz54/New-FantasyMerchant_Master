@@ -24,12 +24,25 @@ namespace FantasyMerchant.Hero
                 return false;
             }
 
+            // V9 §26 H6: validate BEFORE taking the heart — a hero already at/above the target grade keeps the heart.
+            HeroGrade target = TargetGradeFromHeart(heartId);
+            if (roster.TryGetHeroGrade(heroId, out HeroGrade current) && current >= target)
+            {
+                return false;
+            }
+
             if (!inventory.RemoveItem(heartId, 1))
             {
                 return false;
             }
 
-            return roster.UpgradeHeroGrade(heroId, TargetGradeFromHeart(heartId));
+            if (!roster.UpgradeHeroGrade(heroId, target))
+            {
+                inventory.AddItem(heartId, 1); // H6 rollback
+                return false;
+            }
+
+            return true;
         }
 
         public bool RerollHeroGradeWithHeart(string heroId, string heartId)
@@ -46,7 +59,14 @@ namespace FantasyMerchant.Hero
             }
 
             int seed = BuildRerollSeed(heroId, heartId);
-            return roster.RerollHeroGrade(heroId, seed);
+            int tier = FantasyMerchant.Inventory.BossHeartItemRules.ResolveTier(heartId); // V9 §26 H5
+            if (!roster.RerollHeroGrade(heroId, seed, tier < 1 ? 1 : tier))
+            {
+                inventory.AddItem(heartId, 1); // H6 rollback
+                return false;
+            }
+
+            return true;
         }
 
         public bool ApplyHeartSpecialization(string heroId, string heartId, HeroSpecialization specialization)
@@ -66,7 +86,13 @@ namespace FantasyMerchant.Hero
                 return false;
             }
 
-            return roster.SetHeroSpecialization(heroId, specialization);
+            if (!roster.SetHeroSpecialization(heroId, specialization))
+            {
+                inventory.AddItem(heartId, 1); // H6 rollback
+                return false;
+            }
+
+            return true;
         }
 
         private void EnsureReferences()
