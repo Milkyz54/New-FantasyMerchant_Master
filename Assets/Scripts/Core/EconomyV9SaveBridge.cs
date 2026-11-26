@@ -25,6 +25,15 @@ namespace FantasyMerchant.Core
             file.transactionReplayOwners = TransactionReplayGuard.Capture();
             file.magicFruitPlantDayIndex = FantasyMerchant.Farm.MagicFruitDailyPlantLimit.DayIndex;
             file.magicFruitPlantedToday = FantasyMerchant.Farm.MagicFruitDailyPlantLimit.PlantedToday;
+
+            // V9 §26 H4 — Boss Heart pity / first heart / boost
+            FantasyMerchant.Combat.BossHeart.BossHeartManager hearts =
+                UnityEngine.Object.FindFirstObjectByType<FantasyMerchant.Combat.BossHeart.BossHeartManager>(UnityEngine.FindObjectsInactive.Include);
+            if (hearts != null)
+            {
+                hearts.CaptureState(out file.bossHeartPityBossIds, out file.bossHeartPityCounts, out file.bossHeartFirstGranted, out file.bossHeartFirstBoostPercent);
+                file.hasBossHeartState = true;
+            }
         }
 
         public static void ApplyFromSaveFile(GameSaveFile file)
@@ -46,6 +55,19 @@ namespace FantasyMerchant.Core
             FantasyMerchant.Farm.MagicFruitDailyPlantLimit.RestoreFromSave(
                 has ? file.magicFruitPlantDayIndex : -1,
                 has ? file.magicFruitPlantedToday : 0);
+
+            // V9 §26 H4 — legacy saves (no Boss Heart state) leave the manager as it is.
+            if (file.hasBossHeartState)
+            {
+                FantasyMerchant.Combat.BossHeart.BossHeartManager hearts =
+                    UnityEngine.Object.FindFirstObjectByType<FantasyMerchant.Combat.BossHeart.BossHeartManager>(UnityEngine.FindObjectsInactive.Include);
+                hearts?.RestoreState(
+                    file.bossHeartPityBossIds,
+                    file.bossHeartPityCounts,
+                    file.bossHeartFirstGranted,
+                    file.bossHeartFirstBoostPercent,
+                    FantasyMerchant.Player.PlayerStats.Instance);
+            }
         }
     }
 }

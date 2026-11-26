@@ -301,5 +301,12 @@ namespace FantasyMerchant.Core
         /// <summary>V9 §26 — Magic Fruit planted today (≤ 1/day). Legacy: -1 / 0.</summary>
         public int magicFruitPlantDayIndex = -1;
         public int magicFruitPlantedToday;
+
+        /// <summary>V9 §26 H4 — Boss Heart pity per boss (parallel arrays), first-heart flag and applied first-heart boost %.</summary>
+        public bool hasBossHeartState;
+        public string[] bossHeartPityBossIds;
+        public int[] bossHeartPityCounts;
+        public bool bossHeartFirstGranted;
+        public int bossHeartFirstBoostPercent;
     }
 }
