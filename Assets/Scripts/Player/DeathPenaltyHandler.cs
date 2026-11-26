@@ -1,4 +1,5 @@
 using FantasyMerchant.Combat.Dungeon;
+using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.UI;
 using System;
@@ -30,14 +31,24 @@ namespace FantasyMerchant.Player
 
             Instance.deathFlowActive = false;
             Instance.activeStats = null;
+            Instance.pendingPenalty = 0;
             Instance.UnfreezePlayer();
             DeathPenaltyPanel.Ensure().Hide();
         }
 
         [SerializeField] private string mainSceneName = "Main";
         [SerializeField] private string houseSpawnTag = "HouseSpawn";
-        [SerializeField, Range(0.01f, 0.25f)] private float goldPenaltyPercent = 0.05f;
-        [SerializeField, Min(1)] private int goldPenaltyCap = 50;
+        // V9 R8 §7.5: 10 % of carried gold, floor, cap 50 before loans unlock / 200 after (was 5 %, cap 50).
+        [SerializeField, Range(0.01f, 0.25f)] private float goldPenaltyPercent = DefaultPenaltyPercent;
+        [SerializeField, Min(1)] private int goldPenaltyCap = CapBeforeLoanUnlock;
+        [SerializeField, Min(1)] private int goldPenaltyCapAfterLoanUnlock = CapAfterLoanUnlock;
+
+        public const float DefaultPenaltyPercent = 0.10f;
+        public const int CapBeforeLoanUnlock = 50;
+        public const int CapAfterLoanUnlock = 200;
+
+        /// <summary>Penalty fixed when HP hits 0 (shown on the panel) and charged once on confirm.</summary>
+        private int pendingPenalty;
         [SerializeField, Range(0.1f, 1f)] private float partialHpRestorePercent = 0.35f;
 
         private bool deathFlowActive;
@@ -95,6 +106,8 @@ namespace FantasyMerchant.Player
             Instance?.HandleHpDepleted(stats);
         }
 
+        /// <summary>V9 R8 §7.5 — floor(gold × percent), never negative, ≤ cap. (Was round with a minimum of 1.)
+        /// Computed in double with a tiny epsilon so 1,500 × 0.10f gives 150, not 149.</summary>
         public static int CalculatePenaltyAmount(int currentGold, float percent, int cap)
         {
             if (currentGold <= 0)
@@ -102,8 +115,31 @@ namespace FantasyMerchant.Player
                 return 0;
             }
 
-            int fromPercent = Mathf.Max(1, Mathf.RoundToInt(currentGold * Mathf.Clamp01(percent)));
-            return Mathf.Min(Mathf.Max(1, cap), fromPercent);
+            double raw = currentGold * (double)Mathf.Clamp01(percent);
+            int fromPercent = (int)System.Math.Floor(raw + 1e-6);
+            return Mathf.Clamp(fromPercent, 0, Mathf.Max(0, cap));
+        }
+
+        /// <summary>Loans unlock with Phase 3 (GameBootstrapper.ApplyProgressionLocks: Phase3 &amp;&amp; enableLoanSharkInStep9).</summary>
+        public static bool IsLoanUnlocked()
+        {
+            return GamePhaseManager.Current >= GamePhase.Phase3;
+        }
+
+        public static int ResolveCap(bool loanUnlocked, int capBefore = CapBeforeLoanUnlock, int capAfter = CapAfterLoanUnlock)
+        {
+            return loanUnlocked ? capAfter : capBefore;
+        }
+
+        /// <summary>V9 R8 §7.5 — penalty for one death with the current progression.</summary>
+        public static int CalculateDeathPenalty(int currentGold, bool loanUnlocked)
+        {
+            return CalculatePenaltyAmount(currentGold, DefaultPenaltyPercent, ResolveCap(loanUnlocked));
+        }
+
+        private int CalculateForCurrentProgression(int gold)
+        {
+            return CalculatePenaltyAmount(gold, goldPenaltyPercent, ResolveCap(IsLoanUnlocked(), goldPenaltyCap, goldPenaltyCapAfterLoanUnlock));
         }
 
         private void HandleHpDepleted(PlayerStats stats)
@@ -119,8 +155,8 @@ namespace FantasyMerchant.Player
             FreezePlayer(stats);
 
             int currentGold = LedgerSystem.Instance != null ? LedgerSystem.Instance.Gold : 0;
-            int penalty = CalculatePenaltyAmount(currentGold, goldPenaltyPercent, goldPenaltyCap);
-            DeathPenaltyPanel.Ensure().Show(penalty, ConfirmReturnHome);
+            pendingPenalty = CalculateForCurrentProgression(currentGold); // fixed once per death
+            DeathPenaltyPanel.Ensure().Show(pendingPenalty, ConfirmReturnHome);
         }
 
         private void ConfirmReturnHome()
@@ -147,7 +183,9 @@ namespace FantasyMerchant.Player
                 return;
             }
 
-            int penalty = CalculatePenaltyAmount(ledger.Gold, goldPenaltyPercent, goldPenaltyCap);
+            // V9 R8: charge the amount shown at death exactly once (no recompute, no second charge).
+            int penalty = pendingPenalty;
+            pendingPenalty = 0;
             if (penalty <= 0)
             {
                 return;
