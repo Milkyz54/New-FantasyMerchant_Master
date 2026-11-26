@@ -1,4 +1,5 @@
 using System;
+using FantasyMerchant.Core;
 using UnityEngine;
 
 namespace FantasyMerchant.Environment
@@ -52,15 +53,111 @@ namespace FantasyMerchant.Environment
 
         private void Update()
         {
-            if (timeScale <= 0f)
+            AdvanceRealSeconds(Time.deltaTime);
+        }
+
+        /// <summary>
+        /// Advances by real seconds at <see cref="TimeScale"/> (what Update does each frame). V9 R8 Q29: while following
+        /// TimeSystem, the clock only interpolates minutes inside the current hour (stops at :59) — the hour itself
+        /// changes only when TimeSystem ticks, so HUD hour = raid / new-day hour.
+        /// </summary>
+        public void AdvanceRealSeconds(float realSeconds)
+        {
+            if (timeScale <= 0f || realSeconds <= 0f)
             {
                 return;
             }
 
-            // 1 real second at 60× → 1 game minute.
-            float gameMinutes = Time.deltaTime * timeScale / MinutesPerHour;
+            float gameMinutes = realSeconds * timeScale / MinutesPerHour;
+            if (IsFollowingTimeSystem)
+            {
+                float leftInHour = (MinutesPerHour - 1 - Minute) + (1f - _minuteAccumulator) - 0.001f;
+                gameMinutes = Mathf.Min(gameMinutes, Mathf.Max(0f, leftInHour));
+            }
+
             AdvanceMinutesInternal(gameMinutes);
         }
+
+        // ---- V9 R8 Q29: TimeSystem is the source of the hour; GameClock follows. ----
+
+        /// <summary>Clock ahead of the source by more than this (minutes) → snap silently instead of fast-forwarding a day.</summary>
+        public const int MaxCatchUpMinutes = 12 * MinutesPerHour;
+
+        private TimeSystem _followSource;
+
+        public bool IsFollowingTimeSystem => _followSource != null;
+
+        public bool IsFollowing(TimeSystem source) => source != null && _followSource == source;
+
+        /// <summary>
+        /// Start following <paramref name="source"/>. The source is seeded ONCE from this clock's hour (saved time on
+        /// load, 06:00 on a new game — TimeSystem itself is not saved), then every source hour tick drives this clock.
+        /// </summary>
+        public void FollowTimeSystem(TimeSystem source)
+        {
+            if (_followSource == source)
+            {
+                return;
+            }
+
+            if (_followSource != null)
+            {
+                _followSource.OnHourChanged -= SyncToSourceHour;
+            }
+
+            _followSource = source;
+            if (source == null)
+            {
+                return;
+            }
+
+            source.SetHourSilently(Hour);
+            source.OnHourChanged -= SyncToSourceHour;
+            source.OnHourChanged += SyncToSourceHour;
+        }
+
+        /// <summary>Move to <paramref name="sourceHour"/>:00. Normal case = 1 minute forward (from :59), firing the usual
+        /// hour/day events; a larger gap (pause, missed ticks) fast-forwards and fires each event once; a clock that is
+        /// ahead of the source snaps back silently.</summary>
+        public void SyncToSourceHour(int sourceHour)
+        {
+            int target = Mathf.Clamp(sourceHour, 0, HoursPerDay - 1) * MinutesPerHour;
+            int now = Hour * MinutesPerHour + Minute;
+            int forward = (target - now + HoursPerDay * MinutesPerHour) % (HoursPerDay * MinutesPerHour);
+            _minuteAccumulator = 0f;
+            if (forward == 0)
+            {
+                return;
+            }
+
+            if (forward > MaxCatchUpMinutes)
+            {
+                Hour = Mathf.Clamp(sourceHour, 0, HoursPerDay - 1);
+                Minute = 0;
+                DayNightSystem dayNight = GetComponent<DayNightSystem>();
+                if (dayNight != null)
+                {
+                    dayNight.SyncLastObservedHourFromClock();
+                }
+
+                return;
+            }
+
+            for (int i = 0; i < forward; i++)
+            {
+                AdvanceOneMinute();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_followSource != null)
+            {
+                _followSource.OnHourChanged -= SyncToSourceHour;
+            }
+        }
+
+        // ---- end V9 R8 Q29 ----
 
         /// <summary>Advance game time by whole minutes (tests and tooling).</summary>
         public void AdvanceMinutes(int minutes)

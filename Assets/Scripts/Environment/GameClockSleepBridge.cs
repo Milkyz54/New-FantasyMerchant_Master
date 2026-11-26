@@ -45,6 +45,20 @@ namespace FantasyMerchant.Environment
             }
 
             clock.SetTime(6, 0, clock.Day, clock.Month, clock.Year);
+
+            // V9 R8 Q29: TimeSystem is the source of the hour — wake it at 06:00 too (silently), otherwise the clock
+            // follower would jump back to the pre-sleep hour on the next tick.
+            TimeSystem time = Object.FindFirstObjectByType<TimeSystem>(FindObjectsInactive.Include);
+            if (time != null)
+            {
+                time.SetHourSilently(6);
+            }
+
+            DayNightSystem dayNight = clock.GetComponent<DayNightSystem>();
+            if (dayNight != null)
+            {
+                dayNight.SyncLastObservedHourFromClock();
+            }
         }
     }
 }
