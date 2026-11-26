@@ -46,6 +46,19 @@ namespace FantasyMerchant.Core
         public int cumulativeInvestGold;
     }
 
+    /// <summary>V9 J3 — permanent replay high-water mark + last result for one transaction owner.</summary>
+    [Serializable]
+    public class TransactionReplaySnapshot
+    {
+        public string owner;
+        public long lastAcceptedSequence;
+        public bool hasLastResult;
+        public int lastDayIndex;
+        public long lastSequence;
+        public bool lastSuccess;
+        public int lastAmount;
+    }
+
     /// <summary>V9 H — <see cref="FantasyMerchant.City.CityBuildingSystem"/> heart-unlocked building row.</summary>
     [Serializable]
     public class CityBuildingStateSnapshot
@@ -281,5 +294,8 @@ namespace FantasyMerchant.Core
 
         /// <summary>V9 J2 — sale gold accumulated today for the daily Merchant EXP cap.</summary>
         public int merchantSaleGoldToday;
+
+        /// <summary>V9 J3 — replay guard state per owner (never pruned with the 3-day markers). Legacy: null → empty.</summary>
+        public TransactionReplaySnapshot[] transactionReplayOwners;
     }
 }

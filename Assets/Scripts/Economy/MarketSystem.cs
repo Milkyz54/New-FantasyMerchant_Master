@@ -47,6 +47,41 @@ namespace FantasyMerchant.Economy
             return true;
         }
 
+        /// <summary>Replay-guard owner name for market sales (V9 J3).</summary>
+        public const string ReplayOwner = "MarketSell";
+
+        /// <summary>
+        /// V9 J3 — idempotent sale: a retry with the same <paramref name="transactionId"/> returns the stored result
+        /// without selling again; an older/out-of-window id is rejected. Callers create ids with
+        /// <see cref="TransactionReplayGuard.Next"/> once per player command and reuse them on retry.
+        /// </summary>
+        public bool SellItem(string itemId, int amount, int unitPrice, TransactionId transactionId, out int goldPaid)
+        {
+            DailyCycleSystem cycle = dailyCycle != null ? dailyCycle : DailyCycleSystem.Instance;
+            int today = cycle != null ? cycle.TotalDaysElapsed : -1;
+            ReplayDecision decision = TransactionReplayGuard.Check(ReplayOwner, transactionId, today, out TransactionResult previous);
+            if (decision == ReplayDecision.ReturnPrevious)
+            {
+                goldPaid = previous.amount;
+                return previous.success;
+            }
+
+            if (decision == ReplayDecision.Reject)
+            {
+                goldPaid = 0;
+                return false;
+            }
+
+            bool ok = SellItem(itemId, amount, unitPrice);
+            goldPaid = ok ? LastCommittedSaleGold : 0;
+            if (ok)
+            {
+                TransactionReplayGuard.Commit(ReplayOwner, transactionId, new TransactionResult { success = true, amount = goldPaid });
+            }
+
+            return ok;
+        }
+
         /// <summary>V9 J2 — gold actually committed by the last successful <see cref="SellItem"/> (EXP uses this, not the base price).</summary>
         public int LastCommittedSaleGold { get; private set; }
 

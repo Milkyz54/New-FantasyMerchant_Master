@@ -22,6 +22,7 @@ namespace FantasyMerchant.Core
             file.activeIncomeToday = ActivePlayDayTracker.ActiveIncomeToday;
             MarketDemandState.Capture(out file.marketDemandItemIds, out file.marketDemandQ, out file.marketDemandLastDecayDay);
             file.merchantSaleGoldToday = MerchantExpSaleBridge.SaleGoldToday;
+            file.transactionReplayOwners = TransactionReplayGuard.Capture();
         }
 
         public static void ApplyFromSaveFile(GameSaveFile file)
@@ -39,6 +40,7 @@ namespace FantasyMerchant.Core
                 has ? file.marketDemandQ : null,
                 has ? file.marketDemandLastDecayDay : -1);
             MerchantExpSaleBridge.RestoreFromSave(has ? file.merchantSaleGoldToday : 0);
+            TransactionReplayGuard.Restore(has ? file.transactionReplayOwners : null);
         }
     }
 }
