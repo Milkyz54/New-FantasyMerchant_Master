@@ -1,0 +1,41 @@
+# Claude Code Prompt — รอบ 8 (โทษตาย + บอสบุก; เงินกู้รอเจ้าของ)
+
+อ่าน AGENTS.md, `Doc/Dev/Fantasy_Merchant_Master_Plan_V9_rev76.md` (§7.5, §8.1–8.3, §28) และหัวข้อ "รอบ 7" ใน `Doc/Dev/V9_Targeted_Fixes_Report.md` ก่อนเริ่ม เริ่มหลังรอบ 7 push แล้วเท่านั้น (ตรวจ `git log`) ทำบน branch `feature/v9-targeted-fixes` (Draft PR #3) เพิ่มหัวข้อ "รอบ 8" ในรายงาน
+
+## กฎคงเดิม
+- ห้ามลบระบบ / ห้ามอ้างว่ารันหรือ compile ผ่าน (ไม่มี Unity) / ห้ามประกาศ OFFICIAL CLOSE
+- ห้ามแก้เทสต์เพื่อให้ผ่าน / ห้ามคืน `TemporarilyDisableNc = true`
+- ห้ามเปลี่ยน Boss Heart, Zincrae, Ape, combat, hitbox, AI หรือ Save schema
+- ไฟล์ล็อก (ต้องอนุมัติ): GameBootstrapper, SaveSystem, CsvDataLibrary, LedgerSystem, InventorySystem, MarketSystem, HeroRosterSystem, HeroGradeExchangeSystem, CityFinanceSystem, MarriageSystem, ProposeInteraction, WeddingShopNpc, MarriageWeddingRingInventoryBridge — **รอบนี้ไม่ได้อนุมัติไฟล์ล็อกใดเพิ่ม** ถ้างานต้องแตะ ให้หยุดข้อนั้นและรายงาน
+- ทุก commit ลงท้ายด้วย Co-Authored-By และ Claude-Session ตามที่ระบุ ตรวจ compile ด้วยการอ่านเอง และท้ายรายงานมีรายการ "เสี่ยง compile"
+
+## ขั้น 0 — อ่านอย่างเดียว (รายงานก่อนแก้)
+1. หา consumer ของ `DeathPenaltyHandler` (`goldPenaltyPercent`, `goldPenaltyCap` เป็น SerializeField) และค่าที่ scene/prefab override (ค้น `goldPenaltyPercent:` ใน `.unity`/`.prefab`)
+2. หา property/ค่า `progressionStep` ที่ปลดล็อกเงินกู้ (ปัจจุบันเกี่ยวกับ `enableLoanSharkInStep9`) และวิธีอ่านค่านั้น
+3. หาวิธีรู้ว่าบอสบุกรอบนี้ "มีอาคารถูกทำลาย" หรือไม่ (`CityDefenseSystem`/`BossRaidManager`/ตัวนับความเสียหายอาคาร) ถ้าไม่มี ให้รายงาน ห้ามเดา
+4. ตรวจว่านาฬิกาเดินหรือ pause ระหว่างรอบบุก และ `BossRaidManager` ใช้ `Time.deltaTime` หรือเวลาเกม (§17.1 ข้อ 12)
+
+## Part A — โทษตาย (§7.5) เจ้าของอนุมัติ
+- เปลี่ยนเป็น **10% ของทองที่ถือ ปัดลง ไม่ติดลบ ไม่คิดซ้ำต่อเหตุการณ์**
+- เพดาน **50 ก่อนปลดล็อกเงินกู้** และ **200 หลังปลดล็อก** (ผูกกับ progressionStep จากขั้น 0 ข้อ 2) ไม่ใช้วันที่ตายตัว
+- แก้ค่า default ใน `DeathPenaltyHandler` และค่า Serialized ใน scene/prefab ที่ override (ถ้ามี) ห้ามแก้เฉพาะโค้ดแล้วปล่อย scene เป็น 5%
+- ตัวอย่างเทสต์: ถือ 1,500 → 150 · ถือ 5,000 หลังปลดล็อก → 200 (cap) · ถือ 5,000 ก่อนปลดล็อก → 50 · ถือ 40 → 4 · ถือ 0 → 0
+- เทสต์ใหม่ใน `Assets/Tests/Editor/*` ห้ามแก้เทสต์เดิมที่ผูกกับ 5%/50 ให้รายงานชื่อเทสต์และรอเจ้าของ
+
+## Part B — บอสบุกรอบ 1 (§8.1–8.3) เจ้าของอนุมัติ
+- `BossEventTable.csv`: `wave_001` เปลี่ยน `raid_hour` เป็น **10** (เดิม 22), `gold_reward` เป็น **20** (โบนัส RaidClear), warning คง 10 วินาที ไม่เพิ่มแถวรอบ 2–3 (ยังปิดตาม §8.1)
+- `RaidClear` จ่าย **เฉพาะเมื่อบอสตายและไม่มีอาคารถูกทำลาย**; ถ้ามีอาคารพัง = 0 ทอง `BossDrop` (50) ยังจ่ายตามเดิมทางเดียว ถ้าขั้น 0 ข้อ 3 ไม่พบตัวนับที่เชื่อถือได้ ให้หยุดข้อนี้ รายงาน และคงพฤติกรรมเดิม (ห้ามเดา)
+- `RaidActiveDurationSeconds` 1,200 → **120** วินาที (TARGET อยู่ในช่วง 100–150 รอเจ้าของวัด time-to-kill ใน Unity) ถ้ากลไกนับด้วยเวลาที่นาฬิกาเดินแทน `Time.deltaTime` ให้รายงานก่อน
+- ตรวจ `BossEventTable` loader ว่ารับ 10 กับ reward 20 ได้ และไม่มีโค้ดอื่นพึ่ง 22:00 (ชนกับเตือนนอน 23:00/23:50 ตาม §2)
+- เทสต์ใหม่: รอบ 1 ได้รวม ≤ 70 ทอง (50 + 20) เมื่อไม่มีอาคารพัง, = 50 เมื่อมีอาคารพัง, ไม่จ่าย `RaidClear` 100 เดิม, จ่ายทางเดียวต่อรอบ
+
+## Part C — เงินกู้ (รอเจ้าของ)
+> `LOAN_PLAN_DECISION: <ว่าง = ห้ามแก้ LoanPlans.csv>`
+
+ถ้าว่าง ห้ามแตะ `LoanPlans.csv` และห้ามแก้ค่า fallback ใน `CityFinanceSystem`
+
+## สิ่งที่ Claude Code ทำไม่ได้ (เจ้าของทำเองใน Unity — ห้ามอ้างว่าทำแล้ว)
+compile รอบ 1–8, รัน EditMode/PlayMode, วัด time-to-kill ของบอส (ว่า 120 วินาทีพอไหม), manual NC และ QA S/U
+
+## สิ่งที่ต้องรายงานท้ายงาน
+ทำแล้ว / ทำบางส่วน / ยังไม่ได้ทำ / ยังไม่ได้ตรวจ ผลขั้น 0, ไฟล์ล็อกที่แตะ (ควรเป็น 0), commit hash ของแต่ละ batch และรายการเสี่ยง compile
