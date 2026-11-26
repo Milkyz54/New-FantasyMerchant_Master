@@ -430,15 +430,21 @@ namespace FantasyMerchant.Combat.BossRaid
             OnRaidCleared();
         }
 
+        /// <summary>
+        /// V9 R9 Q30 (owner): a ruined building no longer ends the raid. The raid ends only when the boss dies
+        /// (BossDrop + heart roll in RaidBossEnemy.Defeat → OnRaidCleared) or when the 120 s window runs out
+        /// (TickRaidCountdown → no reward). A ruin only marks the raid so RaidClear (+20) is not paid.
+        /// The boss keeps sieging the same (nearest) building — AI/targeting unchanged.
+        /// </summary>
         private void OnCityStructureRuined(GameObject building)
         {
+            bool firstRuin = !buildingDestroyedThisRaid;
             buildingDestroyedThisRaid = true; // V9 R8 §8.3 — same event every ruin goes through (ApplyRaidDamage → OnCityStructureDestroyed)
-            StopRaidCountdownFields();
-            State = RaidState.Failed;
-            UIManager.Instance?.ShowGlobalStatus($"City ruined: {building?.name ?? "building"} — raid failed.");
-            CleanupActiveBoss(destroyBossIfStillPresent: true);
-            State = RaidState.Idle;
-            alertUI?.SetRaidPresentationActive(false);
+            if (firstRuin)
+            {
+                string label = building != null ? building.name : "building";
+                UIManager.Instance?.ShowGlobalStatus($"City ruined: {label} — no raid-clear bonus. Defeat the boss before time runs out!");
+            }
         }
 
         private void OnRaidCleared()
