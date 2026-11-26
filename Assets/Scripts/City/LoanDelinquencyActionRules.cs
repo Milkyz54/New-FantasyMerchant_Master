@@ -17,13 +17,13 @@ namespace FantasyMerchant.City
         public static bool ShouldShowWarning(CityFinanceSystem finance)
         {
             return HasActiveLoan(finance)
-                && LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays >= WarningThresholdDays;
+                && LoanDelinquencyStreakBridge.GetOverdueDays(finance) >= WarningThresholdDays;
         }
 
         public static bool ShouldRunApeSabotage(CityFinanceSystem finance)
         {
             return HasActiveLoan(finance)
-                && LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays > SabotageThresholdDays;
+                && LoanDelinquencyStreakBridge.GetOverdueDays(finance) > SabotageThresholdDays;
         }
 
         public static int GetDisplayOverdueDays(CityFinanceSystem finance)
@@ -33,9 +33,7 @@ namespace FantasyMerchant.City
                 return 0;
             }
 
-            return Mathf.Max(
-                LoanDelinquencyStreakBridge.ConsecutiveInstallmentMissDays,
-                finance.DelinquentDays);
+            return LoanDelinquencyStreakBridge.GetOverdueDays(finance); // V9 Q2: single counter
         }
     }
 }

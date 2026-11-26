@@ -3,13 +3,24 @@ using UnityEngine;
 
 namespace FantasyMerchant.City
 {
-    /// <summary>Counts consecutive Sleep days without manual Ape debt payment (auto ledger deductions do not reset).</summary>
+    /// <summary>
+    /// V9 Q2 (owner-approved round 3) — there is ONE overdue counter: <see cref="CityFinanceSystem.DelinquentDays"/>
+    /// (saved). This bridge no longer keeps its own streak; it only reads the finance counter so warnings,
+    /// the Ape walk-in and the data-side sabotage all use the same number.
+    /// </summary>
     public static class LoanDelinquencyStreakBridge
     {
-        public static int ConsecutiveInstallmentMissDays { get; private set; }
+        /// <summary>Overdue days from the live <see cref="CityFinanceSystem"/> (0 when none is loaded).</summary>
+        public static int ConsecutiveInstallmentMissDays => GetOverdueDays(ResolveFinance());
 
         private static int lastProcessedDayIndex = -1;
 
+        public static int GetOverdueDays(CityFinanceSystem finance)
+        {
+            return finance != null ? Mathf.Max(0, finance.DelinquentDays) : 0;
+        }
+
+        /// <summary>Day-tick hook kept for callers; logs the single counter (no separate state).</summary>
         public static void RefreshAfterFinanceDayTick(CityFinanceSystem finance, int dayIndex)
         {
             if (dayIndex >= 0 && dayIndex == lastProcessedDayIndex)
@@ -18,39 +29,25 @@ namespace FantasyMerchant.City
             }
 
             lastProcessedDayIndex = dayIndex;
-
-            if (finance == null || !finance.HasActiveLoan)
-            {
-                ConsecutiveInstallmentMissDays = 0;
-                Debug.Log("[DelinquencyLoan] No active loan — streak reset.");
-                return;
-            }
-
-            ConsecutiveInstallmentMissDays++;
-
-            bool autoInstallmentPaid = false;
-            if (CityFinanceLoanTickReadBridge.TryReadLastLoanInstallmentPaid(finance, out bool paid))
-            {
-                autoInstallmentPaid = paid;
-            }
-
             Debug.Log(
-                $"[DelinquencyLoan] day={dayIndex} streak={ConsecutiveInstallmentMissDays} " +
-                $"financeDelinquent={finance.DelinquentDays} autoInstallmentPaid={autoInstallmentPaid} " +
-                $"debt={finance.OutstandingLoanDebt} daily={finance.ActiveLoanDailyInstallment} " +
-                "(auto Sleep payment does not reset streak; use Ape Repay or clear loan)");
+                $"[DelinquencyLoan] day={dayIndex} overdueDays={GetOverdueDays(finance)} " +
+                $"hasLoan={(finance != null && finance.HasActiveLoan)} debt={(finance != null ? finance.OutstandingLoanDebt : 0)}");
         }
 
+        /// <summary>Manual Ape repayment already updates <see cref="CityFinanceSystem.DelinquentDays"/>; nothing extra to reset.</summary>
         public static void ResetStreakForManualPayment()
         {
-            ConsecutiveInstallmentMissDays = 0;
-            Debug.Log("[DelinquencyLoan] Manual debt payment — streak reset.");
+            Debug.Log("[DelinquencyLoan] Manual debt payment — overdue days come from CityFinanceSystem.DelinquentDays.");
         }
 
         public static void ResetForTests()
         {
-            ConsecutiveInstallmentMissDays = 0;
             lastProcessedDayIndex = -1;
+        }
+
+        private static CityFinanceSystem ResolveFinance()
+        {
+            return Object.FindFirstObjectByType<CityFinanceSystem>(FindObjectsInactive.Include);
         }
     }
 }
