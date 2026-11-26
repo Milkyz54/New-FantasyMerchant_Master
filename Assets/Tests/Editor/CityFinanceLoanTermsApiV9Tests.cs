@@ -71,19 +71,33 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void Starter_And_Growth_PinnedNumbers()
         {
-            // Pinned against the CSV at the time of R7 (10,000 @ 7 days / 50,000 @ 10 days). If LoanPlans.csv is retuned
-            // (e.g. Round 8 terms 20/30/45) these pins are skipped — the row/borrow tests above stay valid.
-            Assume.That(ReadCsvRow("STARTER_LOAN", out int p, out _, out int st, out _) && p == 10000 && st == 7);
-            Assume.That(ReadCsvRow("GROWTH_LOAN", out int gp, out _, out int gt, out _) && gp == 50000 && gt == 10);
+            // R9 Part B (owner-approved expected values only): pinned against LoanPlans.csv after Round 8 Part C
+            // (principal/rates kept, terms 20 / 30 / 45) and the Q28 decimal total. The CSV row is asserted (not
+            // assumed) so a retune fails loudly instead of skipping.
+            Assert.IsTrue(ReadCsvRow("STARTER_LOAN", out int p, out _, out int st, out _));
+            Assert.AreEqual(10000, p);
+            Assert.AreEqual(20, st);
+            Assert.IsTrue(ReadCsvRow("GROWTH_LOAN", out int gp, out _, out int gt, out _));
+            Assert.AreEqual(50000, gp);
+            Assert.AreEqual(30, gt);
+            Assert.IsTrue(ReadCsvRow("BIG_LOAN", out int bp, out _, out int bt, out _));
+            Assert.AreEqual(200000, bp);
+            Assert.AreEqual(45, bt);
+
             Assert.IsTrue(finance.TryGetLoanPlanTerms("STARTER_LOAN", out CityFinanceSystem.LoanPlanTerms s));
             Assert.AreEqual(11000, s.totalRepayment);
-            Assert.AreEqual(1572, s.dailyInstallment);
-            Assert.AreEqual(158, s.missPenaltyPerInstallment);
+            Assert.AreEqual(550, s.dailyInstallment);
+            Assert.AreEqual(55, s.missPenaltyPerInstallment);
 
             Assert.IsTrue(finance.TryGetLoanPlanTerms("GROWTH_LOAN", out CityFinanceSystem.LoanPlanTerms g));
             Assert.AreEqual(57500, g.totalRepayment);
-            Assert.AreEqual(5750, g.dailyInstallment);
-            Assert.AreEqual(690, g.missPenaltyPerInstallment);
+            Assert.AreEqual(1917, g.dailyInstallment);
+            Assert.AreEqual(231, g.missPenaltyPerInstallment);
+
+            Assert.IsTrue(finance.TryGetLoanPlanTerms("BIG_LOAN", out CityFinanceSystem.LoanPlanTerms b));
+            Assert.AreEqual(240000, b.totalRepayment);
+            Assert.AreEqual(5334, b.dailyInstallment);
+            Assert.AreEqual(801, b.missPenaltyPerInstallment);
         }
 
         [Test]
