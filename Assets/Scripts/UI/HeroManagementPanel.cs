@@ -103,11 +103,17 @@ namespace FantasyMerchant.UI
             }
         }
 
+        /// <summary>V9 R6 A1 — shown until city defense assignment affects raids.</summary>
+        public const string CityDefenseNotWiredNote = "no effect on raids yet";
+
         public void SetCityDefense(string heroId, bool assigned)
         {
             heroId = ResolveHeroId(heroId);
             bool ok = roster != null && roster.AssignHeroToCityDefense(heroId, assigned);
-            SetStatus(ok ? $"City defense {(assigned ? "assigned" : "removed")}: {heroId}" : $"Failed city assignment: {heroId}");
+            // V9 R6 A1: assignment is saved but no raid/defense system reads it yet (GetCityDefenseHeroes has no consumer).
+            SetStatus(ok
+                ? $"City defense {(assigned ? "assigned" : "removed")}: {heroId} — {CityDefenseNotWiredNote}"
+                : $"Failed city assignment: {heroId}");
         }
 
         public void ExchangeHeartForGrade(string heroId, string heartId)

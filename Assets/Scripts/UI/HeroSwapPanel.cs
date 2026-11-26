@@ -301,7 +301,7 @@ namespace FantasyMerchant.UI
             string sub = $"Grade {hero.grade}  ·  {hero.specialization}";
             if (hero.assignedToCityDefense)
             {
-                sub += "  ·  City defense";
+                sub += "  ·  City defense (" + HeroManagementPanel.CityDefenseNotWiredNote + ")"; // V9 R6 A1
             }
 
             TextMeshProUGUI subLine = CreateTmp(textWrap.transform, "Sub", sub, 18, TextAlignmentOptions.MidlineLeft);

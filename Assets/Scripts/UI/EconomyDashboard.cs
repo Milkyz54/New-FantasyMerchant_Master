@@ -270,8 +270,13 @@ namespace FantasyMerchant.UI
 
             if (loanStatusText != null)
             {
+                // V9 R6 A1: debt · G/day · coverage · overdue (+ consequences) from read-only CityFinanceSystem APIs.
                 loanStatusText.text = cityFinance.HasActiveLoan
-                    ? $"Loan: active, debt {cityFinance.OutstandingLoanDebt}, daily {cityFinance.ActiveLoanDailyInstallment}"
+                    ? LoanInfoDisplayRules.FormatActive(
+                        cityFinance.OutstandingLoanDebt,
+                        cityFinance.ActiveLoanDailyInstallment,
+                        cityFinance.DelinquentDays,
+                        ledger != null ? ledger.GetBalance() : 0)
                     : "Loan: none";
             }
 

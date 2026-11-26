@@ -636,7 +636,7 @@ namespace FantasyMerchant.UI
 
         private void AddSellRow(string itemId, int quantity)
         {
-            int unit = NpcShopHeroBagSellBridge.GetDisplaySellUnitPrice(itemId);
+            int unit = NpcShopHeroBagSellBridge.GetQuotedSellUnitPrice(itemId); // V9 R6 A1: = gold paid (quote)
             string title = ResolveSellRowSortKey(itemId);
             string rowId = itemId;
 

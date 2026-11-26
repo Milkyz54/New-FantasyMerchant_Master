@@ -22,9 +22,11 @@ namespace FantasyMerchant.City
                     sb.AppendLine($"Effect: {def.primaryEffect}");
                 }
 
-                if (def.opexGold > 0)
+                // V9 round 6 A1: daily numbers from the same fields daily settlement uses (was legacy hourly upkeep).
+                string daily = FantasyMerchant.UI.BuildingDailyEconomicsDisplayRules.FormatLine(def);
+                if (!string.IsNullOrEmpty(daily))
                 {
-                    sb.AppendLine($"Upkeep: {def.opexGold}G / {def.opexIntervalHours}h");
+                    sb.AppendLine(daily);
                 }
             }
             else

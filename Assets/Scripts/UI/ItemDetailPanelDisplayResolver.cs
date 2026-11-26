@@ -111,6 +111,12 @@ namespace FantasyMerchant.UI
                 lines.Add($"NPC price: {building.npcBuyPrice:N0} G");
             }
 
+            string daily = BuildingDailyEconomicsDisplayRules.FormatLine(building); // V9 round 6 A1
+            if (!string.IsNullOrEmpty(daily))
+            {
+                lines.Add(daily);
+            }
+
             AppendIfPresent(lines, "Effect", building.primaryEffect);
             AppendIfPresent(lines, "Also", building.secondaryEffect);
         }

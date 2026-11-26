@@ -112,6 +112,40 @@ namespace FantasyMerchant.UI
             return Mathf.Max(0, entry.npcBuyPrice);
         }
 
+        /// <summary>
+        /// V9 round 6 A1 — gold paid for ONE piece right now: the exact quote the sale commits (NpcShop channel 0.95,
+        /// per-piece demand Q, §4.3 buy-back cap). Buildings keep their fixed sell-back price. Used by the sell list so
+        /// the price shown before selling equals the gold paid.
+        /// </summary>
+        public static long QuoteSellOne(string itemId, int basePrice)
+        {
+            if (string.IsNullOrWhiteSpace(itemId) || basePrice <= 0)
+            {
+                return 0;
+            }
+
+            string id = itemId.Trim();
+            BuildingDataCatalog.EnsureLoaded();
+            if (BuildingDataCatalog.TryGetBuilding(id, out _))
+            {
+                return basePrice;
+            }
+
+            MarketSystem market = UnityEngine.Object.FindFirstObjectByType<MarketSystem>();
+            return market != null
+                ? market.QuoteSellTotal(id, 1, basePrice, MarketSellChannel.NpcShop) // K4: 0.95
+                : MarketPriceRules.QuoteTotal(basePrice, 1, MarketDemandState.GetQ(id), 1.0, 1.0, 1.0,
+                    MarketChannelRules.Multiplier(MarketSellChannel.NpcShop),
+                    MarketPriceRules.ResolveShopBuyBackCap(id)); // §4.3
+        }
+
+        /// <summary>V9 round 6 A1 — price shown in the sell list (= <see cref="QuoteSellOne"/> of the base price).</summary>
+        public static int GetQuotedSellUnitPrice(string itemId)
+        {
+            long q = QuoteSellOne(itemId, GetDisplaySellUnitPrice(itemId));
+            return q > int.MaxValue ? int.MaxValue : (int)System.Math.Max(0L, q);
+        }
+
         public static bool TrySellOneFromHeroBag(string itemId)
         {
             if (!IsSellEligible(itemId))
@@ -174,14 +208,7 @@ namespace FantasyMerchant.UI
             // V9 K3: same quote as MarketSystem (buildings keep their fixed sell-back price) + replay guard per command.
             BuildingDataCatalog.EnsureLoaded();
             bool isBuilding = BuildingDataCatalog.TryGetBuilding(itemId, out _);
-            MarketSystem market = UnityEngine.Object.FindFirstObjectByType<MarketSystem>();
-            long quote = isBuilding
-                ? unitPrice
-                : market != null
-                    ? market.QuoteSellTotal(itemId, 1, unitPrice, MarketSellChannel.NpcShop) // K4: 0.95
-                    : MarketPriceRules.QuoteTotal(unitPrice, 1, MarketDemandState.GetQ(itemId), 1.0, 1.0, 1.0,
-                        MarketChannelRules.Multiplier(MarketSellChannel.NpcShop),
-                        MarketPriceRules.ResolveShopBuyBackCap(itemId)); // §4.3
+            long quote = QuoteSellOne(itemId, unitPrice);
             TransactionId tx = SellCommandIdCache.GetOrCreate(ReplayOwner, heroId + "|" + itemId + "|1|" + unitPrice);
             bool ok = GuardedSaleRules.TryCommit(
                 ReplayOwner,

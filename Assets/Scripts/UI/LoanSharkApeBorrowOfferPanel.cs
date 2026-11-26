@@ -1,3 +1,4 @@
+using FantasyMerchant.Economy;
 using FantasyMerchant.Map;
 using TMPro;
 using UnityEngine;
@@ -92,6 +93,9 @@ namespace FantasyMerchant.UI
             bodyGo.transform.SetParent(card.transform, false);
             bodyText = bodyGo.AddComponent<TextMeshProUGUI>();
             bodyText.fontSize = 19f;
+            bodyText.enableAutoSizing = true; // V9 R6 A1: loan terms fit the existing 460×90 box
+            bodyText.fontSizeMin = 12f;
+            bodyText.fontSizeMax = 19f;
             bodyText.alignment = TextAlignmentOptions.Center;
             bodyText.color = Color.white;
             RectTransform bodyRect = bodyGo.GetComponent<RectTransform>();
@@ -111,13 +115,23 @@ namespace FantasyMerchant.UI
                 HidePanel);
         }
 
+        private static string ResolveTermsSuffix()
+        {
+            CityFinanceSystem finance = Object.FindFirstObjectByType<CityFinanceSystem>(FindObjectsInactive.Include);
+            return LoanSharkLoanPlanReadBridge.TryGetPlanTerms(finance, DefaultPlanId,
+                    out int principal, out float interest, out int term, out float penalty)
+                ? "\n" + LoanInfoDisplayRules.FormatOffer(principal, interest, term, penalty)
+                : string.Empty;
+        }
+
         private void Present(int principalGold)
         {
             if (bodyText != null)
             {
                 bodyText.text =
                     "Want a loan? Interest is not too harsh.\n" +
-                    $"Borrow {principalGold:N0} Gold now?";
+                    $"Borrow {principalGold:N0} Gold now?" +
+                    ResolveTermsSuffix(); // V9 R6 A1: total repay, G/day, consequences
             }
 
             transform.SetAsLastSibling();
