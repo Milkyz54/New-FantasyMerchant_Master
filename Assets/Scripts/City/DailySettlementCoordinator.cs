@@ -86,6 +86,7 @@ namespace FantasyMerchant.City
             if (result.realPlayDay && passiveIncome != null)
             {
                 passiveIncome.TickIncome();
+                passiveIncome.TickBuildingDbDailyIncome(buildings);
             }
 
             s_lastOrder.Add("Income");

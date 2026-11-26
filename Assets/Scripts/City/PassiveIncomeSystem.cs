@@ -43,16 +43,36 @@ namespace FantasyMerchant.City
                 cityBuildingSystem,
                 delinquencyPenalty,
                 cityMult);
-            int income = Am007NightPassiveIncomeBridge.ComputeAdjustedDailyIncome(
-                cityBuildingSystem,
-                delinquencyPenalty,
-                cityMult,
-                Am007NightPassiveIncomeBridge.ResolveCurrentHour());
+            // V9 J1: the AM007 night ×1.5 is already inside its flat daily 81 (TickBuildingDbDailyIncome);
+            // no second night multiplier on the CSV passive tick.
+            int income = scaledBase;
             ledger.RecordIncome("PassiveIncome", income);
-            if (income > scaledBase)
+        }
+
+        /// <summary>
+        /// V9 J1 — daily BuildingDB income paid by DailySettlementCoordinator step 2 (real play days only):
+        /// AM007 = 81 per undamaged copy. Returns gold paid.
+        /// </summary>
+        public int TickBuildingDbDailyIncome(BuildingSystem buildings)
+        {
+            if (ledger == null)
             {
+                return 0;
+            }
+
+            if (CityScoreManager.Instance != null && CityScoreManager.Instance.BlocksProduction())
+            {
+                return 0;
+            }
+
+            int am007 = Am007DailyIncomeRules.ComputeDailyIncome(Am007DailyIncomeRules.CountUndamagedPlaced(buildings));
+            if (am007 > 0)
+            {
+                ledger.RecordIncome("Am007NightTheatre", am007);
                 Am007NightIncomeToastBridge.TryShow();
             }
+
+            return am007;
         }
     }
 }

@@ -124,6 +124,12 @@ namespace FantasyMerchant.City
 
         private void TryPayNightHour(int hour)
         {
+            // V9 J1: hourly AM007 payout is OFF — AM007 earns 81/day once in DailySettlementCoordinator.
+            if (!Am007DailyIncomeRules.HourlyPayoutEnabled)
+            {
+                return;
+            }
+
             if (!Am007NightIncomeWindowRules.IsNightTheatreHour(hour))
             {
                 return;
