@@ -344,3 +344,81 @@ public static class ActivePlayDayTracker {
 14. **Q14:** opex รายวันควรคิดแบบไหนระหว่างรอ C10: (ก) 24 ชม. เต็มตามที่ทำ, (ข) เฉพาะชั่วโมงตื่น 06–24 (18 ชม.), (ค) เพิ่ม `opexPerDay` ตาม §9.3 เลย
 15. **Q15:** opex ที่จ่ายไม่ไหว ให้บันทึกเข้า `unpaidMaintenanceDebt` (และนับวันค้าง) ไหม — ต้องแตะ `CityFinanceSystem` เพิ่ม
 16. **Q16:** ร้าน NPC ที่ขายผ่าน `MarketSystem` ควรใช้ channel 0.95 ไหม (ต้องเพิ่มพารามิเตอร์ channel ใน `SellItem`)
+
+---
+
+# รอบ 4 (rev 70 · Prompt รอบ 4 / Q13–Q16)
+
+**ยังไม่ compile และยังไม่รันเทสต์** — ไม่มี Unity และไม่มี C# compiler ใน environment นี้ ตรวจ compile ด้วยการอ่านเท่านั้น (ดูรายการ "เสี่ยง compile")
+
+## Batch ที่ทำ
+
+| Batch | สิ่งที่ทำ | Commit |
+| --- | --- | --- |
+| **K1** (C10, Q14) | `BuildingDB.json` เพิ่ม `incomePerDay`/`opexPerDay` ตาราง §9.3 ครบ 23 รหัส (SV001–004, EC001–003, SE001–003, AM001–010, RS001–003) + §9.4: PR001–003 = 0/6, 0/10, 0/20 · AF001 = 0/24 (VERIFY ชั่วโมงทำงาน) · RD001–003 = 0/0 · **ไม่แตะ** WT001–003, UT001–004, FP001 · คง `incomePerHour`/`opexGold`/`opexIntervalHours` ไว้ (โค้ดรายวันไม่อ่านแล้ว) · `ChargeDailyOpex` อ่าน `opexPerDay` (ลบ helper ×24 ของ branch นี้) · `TickBuildingDbDailyIncome` จ่าย `incomePerDay` ต่อหลังที่ไม่พัง (AM007 = 81 → `Am007NightTheatre`, หลังอื่น → `BuildingIncome_{id}`) · **D05:** `BuildingMaintenanceCosts.csv` มีแค่ AMUSEMENT_PARK / WATCH_TOWER / MARKET_HALL (อาคารหัวใจ) ไม่ซ้ำรหัส BuildingDB → instance เดียวจ่ายแหล่งเดียว | `74ea2c1` |
+| **K2** (Q15) | opex ที่จ่ายไม่ไหว → `CityFinanceSystem.RecordUnpaidOpexDebt` (เข้า `unpaidMaintenanceDebt`) · ขั้นใหม่ `DebtPaydown` หลังตรวจวันเล่นจริง **ก่อนรับรายได้** (`TryPayUnpaidMaintenanceDebt` จ่ายทั้งก้อนหรือไม่จ่าย, E01) · ทองไม่ติดลบ · เซฟใช้ฟิลด์เดิม `loanUnpaidMaintenanceDebt` (เซฟ/โหลดอยู่แล้ว ไม่แตะ `SaveSystem`) · โหลดกลางวันไม่หักซ้ำ (guard I1) | `4200eee` |
+| **K3** (Q13) | `SellCommandIdCache`: คำสั่งขายเดียวกันซ้ำภายใน 0.35 วิ (TARGET) ใช้ id เดิม → double-click ได้ผลเดิม ไม่ขายซ้ำ · `MarketSystem.SellItem(itemId, amount, unitPrice)` เดิม → `[Obsolete]` (ยังทำงาน) · overload ใหม่ `out wasRetry` (ไม่ให้ EXP ซ้ำตอน retry) · ต่อครบ 3 ทาง: `UIManager.TrySellInventoryItem`, `NpcShopSellActions` (ทาง MarketSystem + ทาง fallback), `NpcShopHeroBagSellBridge` (ผ่าน `GuardedSaleRules` เพราะลบของจาก hero bag ไม่ใช่ `InventorySystem`) · ข้อความหลังขาย = ทองที่เข้า Ledger จริง (`SellResultMessageRules`) | `cbc2a82` |
+| **K4** (Q16) | `MarketSellChannel`: ตลาด 1.00 / ร้าน NPC 0.95 / ร้านแต่งงาน 1.00 · ร้าน NPC + hero bag ใช้ 0.95 และลง Ledger `NpcShopSell` · **แก้ช่องโหว่ arbitrage (§4.3)** ด้วยเพดาน `floor(npcBuyPrice × 0.95)` ต่อชิ้น (ไม่แก้ราคาใน data) | `8fd137b` |
+
+## ⚠️ พบช่องโหว่เงินงอก (แก้แล้วใน K4)
+
+- 17 ไอเท็มที่ซื้อจากร้านได้แต่ `sellPrice = 0` (GrassSeed, CatnipSeed, RedBeanSeed, CucumberSeed, TomatoSeed, GrapeSeed, ChiliSeed, BellPepperSeed, LettuceSeed, AppleSeed, FlowerFeed, StrawFeed, Salt, AN001, AN002, AN-NEW01, AN-NEW02) — `NpcShopSellActions.GetDisplaySellUnitPrice` / `NpcShopHeroBagSellBridge.GetDisplaySellUnitPrice` ใช้ `npcBuyPrice` แทน
+- หลัง J2 (demand สูงสุด ×1.30) ราคาขายกลับ > ราคาซื้อ เช่น TomatoSeed ซื้อ 9 ขาย floor(9 × 1.30 × 0.95) = 11 → ซื้อ-ขายวนได้กำไรไม่จำกัด · ช่องนี้**เกิดจากงาน J2/K3 ของ branch นี้** (ก่อนหน้านั้นขายเท่าราคาซื้อพอดี ยกเว้น Trader ×1.25 ใน Phase 3 ซึ่งก็กำไรได้อยู่แล้ว)
+- ตรวจด้วยสคริปต์ทุกไอเท็มที่ `npcBuyPrice > 0` (35 ชิ้น): ตัวคูณสูงสุดตามเอกสาร (demand 1.30 × global 1.80 × season 1.20 × event 1.50 × Trader 1.25) = 31 ชิ้นขายได้เกินราคาซื้อ · ตัวคูณสูงสุดที่โค้ดมีจริงตอนนี้ (1.30 × 1.15 × 1.25) = 17 ชิ้น · **หลังใส่เพดาน: 0 ชิ้น** (เทสต์ `ShopBoughtItem_NeverSellsAboveBuyPrice_AtMaxMultipliers`)
+- ไม่มีไอเท็มที่ `sellPrice > npcBuyPrice × 0.95`
+- fallback "ใช้ `npcBuyPrice` เมื่อ `sellPrice ≤ 0`" ยังอยู่ (§4.1 ขั้น 1 บอกว่าควรขายไม่ได้) → Q18
+
+## ไฟล์ล็อกที่แก้รอบนี้ — บรรทัด + เหตุผล
+
+| ไฟล์ 🔒 | บรรทัด (หลังแก้) | เปลี่ยน | เหตุผล |
+| --- | --- | --- | --- |
+| `Economy/CityFinanceSystem.cs` | 171–199 (+29) | `RecordUnpaidOpexDebt(int)`, `TryPayUnpaidMaintenanceDebt()` (เมธอดใหม่ ไม่เปลี่ยนเมธอดเดิม) | K2 |
+| `Economy/MarketSystem.cs` | 25–31 | `[Obsolete]` บน `SellItem` 3 พารามิเตอร์ → เรียก `SellItemCore` | K3 |
+| `Economy/MarketSystem.cs` | 32–56 | `SellItemCore(..., channel)` (เนื้อเดิม + quote ตาม channel + Ledger source ตาม channel) | K3/K4 |
+| `Economy/MarketSystem.cs` | 67–86, 93, 103 | overload `out wasRetry` และ overload มี `MarketSellChannel` · ส่ง `wasRetry = true` ตอนคืนผลเดิม | K3/K4 |
+| `Economy/MarketSystem.cs` | 113, 118–123, 133–134, 154 | `QuoteSellTotal(..., channel)` + ส่ง channel multiplier และเพดาน §4.3 · แก้ cref ใน XML doc | K4 + arbitrage |
+
+ไม่ได้แตะรอบนี้: `LedgerSystem`, `GameBootstrapper`, `SaveSystem`, `InventorySystem`, `CsvDataLibrary`, `HeroRosterSystem`, `HeroGradeExchangeSystem`, `Marriage*` (ตรวจด้วย `git diff` แล้ว) · ไฟล์ร้านแต่งงาน `WeddingShopNpc` (Marriage stabilized) ไม่ได้ต่อ channel — ยังจ่ายตามเดิม
+
+## เทสต์ที่แก้ / เพิ่ม
+
+| เทสต์ | ประเภท | เหตุผล |
+| --- | --- | --- |
+| `BuildingDailyIncomeOpexV9Tests` | ใหม่ (K1) | ค่าจาก §9.3/§9.4 ใน DB · EC001 1 วัน = +30 / −12 · AM007 = +81 / −32 · ไม่ใช่วันเล่นจริง = 0 รายได้ แต่ −opex · พังไม่ได้ไม่เสีย · AM007 DB = ค่าคงที่ 81 |
+| `OpexDebtV9Tests` | ใหม่ (K2) | ทองไม่พอ → หนี้ 12 · วันถัดไปหักหนี้ก่อนรายได้ · เงินไม่พอทั้งก้อน = ไม่หักครึ่ง · เซฟ/โหลดหนี้ยังอยู่และไม่หักซ้ำ |
+| `SellCommandTransactionV9Tests` | ใหม่ (K3) | id เดิมในหน้าต่าง / ใหม่นอกหน้าต่าง · double-click ขายครั้งเดียว · retry ได้ผลเดิม · ข้อความ = ยอด Ledger · guarded sale ลบของครั้งเดียว · overflow ไม่ลบของ |
+| `MarketChannelV9Tests` | ใหม่ (K4) | ตลาด 100 / NPC 95 / แต่งงาน 100 ที่ base 100 Q 20 · ขาย NPC ลง `NpcShopSell` และนับเป็นรายได้เชิงรุก · ไม่มีกำไรซื้อ-ขายที่ตัวคูณสูงสุด · เพดานผ่าน `MarketSystem` |
+| `DailySettlementLp8V9Tests` | ของ branch นี้ | ลำดับเพิ่มขั้น `DebtPaydown` · opex ใช้ `opexPerDay` (SV001 = 6) · เคสเงินไม่พอเช็กหนี้ 6 · เคสจ่ายครบเรียก `TryPayUnpaidMaintenanceDebt` ก่อน |
+| `Am007DailyIncomeV9Tests` | ของ branch นี้ | opex AM007 = 32 (แทน ×24) |
+| `MarketPricingV9Tests` | ของ branch นี้ | ย้ายไปเรียก overload ใหม่ (ไม่ใช่ `[Obsolete]`) |
+| `MarketSystemTests`, `WorldMovementObstacleColliderSizeRulesTests` | เทสต์เดิม | ไม่แตะ |
+
+## เสี่ยง compile (ตรวจด้วยการอ่าน — ยังไม่ได้ compile จริง)
+
+- `MarketSystemTests.SellItem_RejectsOverflowingTransaction` เรียก `SellItem` 3 พารามิเตอร์ที่เป็น `[Obsolete]` → **warning CS0618** (ไม่ใช่ error; ไม่พบ `-warnaserror`/`csc.rsp` ใน repo) · ไม่ได้แก้เพราะเป็นเทสต์เดิม
+- overload `MarketSystem.SellItem` มี 4 แบบ (3, 5, 6 และ 7 พารามิเตอร์) แยกกันด้วยจำนวนพารามิเตอร์ ไม่น่าคลุมเครือ · ตัวเรียกทุกตัวใช้ `out` ครบ
+- `MarketPriceRules` (Economy) เรียก `ItemDatabase` (Economy) — namespace เดียวกัน · `DailySettlementCoordinator` (City) อ่าน `CityFinanceSystem.UnpaidMaintenanceDebt` (มี public อยู่แล้ว)
+- `NpcShopSellActions` / `NpcShopHeroBagSellBridge` ใช้ lambda `Func<bool>` (มี `using System;` แล้วทั้งสองไฟล์)
+- `out goldPaid` ส่งต่อ out parameter ของเมธอดเอง (C# อนุญาต)
+- ทุกไฟล์อยู่ใน asmdef เดิม (`FantasyMerchant.Runtime` / `FantasyMerchant.Tests.Editor`) ไม่มี asmdef ใหม่ · ตรวจชื่อคลาส/ไฟล์ซ้ำแล้ว ไม่พบ
+- JSON `BuildingDB.json` parse ได้ (ตรวจด้วย Python) · ฟิลด์ใหม่ใน `BuildingEntryJson` ชื่อตรงกับคีย์
+
+## VERIFY ที่ค้าง
+
+- ยังไม่ compile / ไม่รันเทสต์
+- AF001 opexPerDay 24 (= 4 × 6 ชม.ทำงาน) — ชั่วโมงทำงานจริงยังไม่ยืนยัน
+- **WT001–003, UT001–004, FP001 ไม่มีคอลัมน์รายวัน → opex รายวัน = 0** (เดิม hourly หัก WT001 500/24 ชม., WT002 20,000, WT003 50,000 — §9.4 ระบุว่าเป็นข้อมูลผิดสเกล) → Q17
+- ตัวคูณรายได้ §9.2 (tier/happiness/service/delinquency) ยังไม่ใช้กับ `incomePerDay` (คูณ 1)
+- AM009 ได้ทั้ง `incomePerDay` 144 และโบนัสครอบครัว (`Am009FamilyTourism`) — อาจซ้อนกัน → Q19
+- หน้าต่าง double-click 0.35 วิ (TARGET) · กดขายของชิ้นเดิมซ้ำเร็วกว่านี้โดยตั้งใจจะถูกนับเป็นคำสั่งเดียว
+- ขายอาคารผ่าน hero bag (`sellBackPrice`) ยังลง Ledger เป็น `NpcShopHeroBagSell` → นับเป็นรายได้เชิงรุก ทั้งที่ §3.2 จัดเป็น Refund → Q20
+- เพดาน §4.3 ถ้า `npcBuyPrice = 1` จะได้ floor(0.95) = 0 → ขายได้ 0 ทอง (ตอนนี้ไม่มีไอเท็มแบบนี้)
+- ราคาในรายการร้าน (ก่อนกดขาย) ยังแสดงราคาฐาน ส่วนข้อความหลังขายแสดงยอดจริงแล้ว
+- E / F / G ยังไม่ทำ
+
+## คำถามใหม่
+
+17. **Q17:** WT001–003 (บำบัดน้ำเสีย/ป่าคาร์บอน) และ UT001–004 จะให้ opexPerDay เท่าไร — §9.4 เสนอ ≤ 2% ของทุน/วัน (WT002 400, WT003 1,000) ถ้ามี consumer · ตอนนี้ = 0
+18. **Q18:** ให้ยกเลิก fallback "ขายด้วย `npcBuyPrice` เมื่อ `sellPrice ≤ 0`" ตาม §4.1 ขั้น 1 ไหม (เมล็ด/อาหารสัตว์/เกลือ/สัตว์จะขายคืนร้านไม่ได้) หรือคงไว้พร้อมเพดาน 0.95 ตามที่ทำ
+19. **Q19:** AM009 ควรได้ทั้ง `incomePerDay` และโบนัสครอบครัว หรือโบนัสแทนส่วนหนึ่งของรายได้
+20. **Q20:** การขายอาคารคืน (sell-back) ผ่าน hero bag ควรลง Ledger หมวด Refund (`BuildingSellBack`) แทน `NpcShopHeroBagSell` ไหม (มีผลกับการนับวันเล่นจริง)
