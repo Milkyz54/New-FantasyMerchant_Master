@@ -799,3 +799,59 @@ Part B: prompt มี `OWNER_APPROVED_SECONDS_PER_HOUR: YES` + commit เจ้�
 30. **Q30:** อาคารพังระหว่างบุก → ปัจจุบันบุกจบทันที (0 ทอง) — ต้องการให้บุกต่อจนบอสตาย/หมดเวลาเพื่อให้ได้ BossDrop 50 ไหม (เปลี่ยนพฤติกรรมการบุก)
 31. **Q31:** BIG coverage < 1.5 แม้ที่งบสูงสุด — ยอมรับหรือปรับ term/principal
 32. **Q32:** fallback แผนกู้ 200/500 ขัด §10.2 ("ห้าม fallback เงียบ") — ให้เปลี่ยนเป็นปิดการกู้ + ข้อความไหม (แตะไฟล์ล็อก)
+
+---
+
+# รอบ 9 (Prompt รอบ 9 · Q30 บอสอยู่ครบเวลา · ค่าคาดหวังเทสต์เงินกู้) — รอบสุดท้ายก่อนเจ้าของเข้า Unity
+
+**ยังไม่ compile และยังไม่รันเทสต์** — ไม่มี Unity ตรวจด้วยการอ่านเท่านั้น · ไม่ใช่ OFFICIAL CLOSE · อ่าน `Owner_Decisions_Round8_Q30-Q32.md` แล้ว
+
+## ขั้น 0 (อ่านอย่างเดียว)
+
+1. **จุดที่จบการบุกเมื่ออาคารพัง:** `BossRaidManager.OnCityStructureRuined` (เดิม: หยุด countdown → `Failed` → `CleanupActiveBoss(destroy)` → `Idle` → ปิด alert) — ผูกกับ `RaidBossEnemy.OnCityStructureDestroyed` ใน `RaidCoroutine`, `CompleteDeferredSpawn`, `TryCommerceRespawnIfMissing` · **ผู้พึ่งพฤติกรรมนี้:** ข้อความ UI "City ruined … raid failed." (ในเมธอดเดียวกัน) · เทสต์ `RaidBossSiegePlayModeTests.RuinEvent_SetsRaidToFailed` (คาดว่า State = Idle หลังอาคารพัง) · **ไม่มี** UI/อาแปะ/ระบบอื่นอ่าน `RaidState.Failed` (grep: ใช้เฉพาะ Active/Warning ใน `BossRaidCommerceSpawnRetryBridge`, `RaidCombatPlayerHudBridge`, `PlayerVitalsBossRaidVisibilityRules`, `SaveSystem`)
+2. **ถ้าบุกต่อ ทำลายได้กี่หลัง:** `RaidBossEnemy.ResolveNearestTarget` เลือกอาคารที่ใกล้บอสที่สุด **ไม่กรองอาคารที่พังแล้ว** และบอสหยุดยืนที่เป้าเมื่อถึงระยะ (`cityReachDistance`) ไม่มี knockback → บอสตีอาคารหลังเดิม (durability 0) ซ้ำทุก 2.25 วิ ไม่เปลี่ยนเป้า → **อาคารพังต่างหลังได้สูงสุด 1 หลังต่อรอบ** (ตัวจำกัดเกิดจาก AI เดิมโดยบังเอิญ ไม่ใช่กลไกจำกัดที่ตั้งใจ) · การพังซ้ำ: `damagedBuildingIds` เป็น `HashSet` (ไม่ซ้ำ) และ event มีผู้ฟังเดียว (`BossRaidManager`) → **ไม่ต้องเพิ่มกลไกจำกัดใหม่ → ทำ Part A ได้** · ถ้าในอนาคตบอสถูกผลัก/เปลี่ยนเป้า จำนวนอาจเพิ่ม (VERIFY)
+
+## Batch ที่ทำ
+
+| Batch | สิ่งที่ทำ | Commit |
+| --- | --- | --- |
+| **A Q30** | `OnCityStructureRuined` เหลือแค่ตั้ง `buildingDestroyedThisRaid` + ข้อความครั้งแรก ("no raid-clear bonus. Defeat the boss before time runs out!") — **ไม่จบการบุก** ไม่ทำลายบอส · ทางจบเหลือ 2: **บอสตาย** (`Defeat` → BossDrop 50 + `TryRollAndGrant` → `OnRaidCleared` → RaidClear 20 เฉพาะไม่มีอาคารพัง) หรือ **หมด 120 วิ** (`TickRaidCountdown` → `AbortRaidStateForPersistence`: ไม่จ่าย ไม่มีหัวใจ — เดิมอยู่แล้ว) · ไม่แตะ AI/hitbox | `cee12ec` |
+| **B** | `CityFinanceLoanTermsApiV9Tests.Starter_And_Growth_PinnedNumbers`: ค่าคาดหวังใหม่ STARTER 11,000/550/55 · GROWTH 57,500/1,917/231 · **BIG 240,000/5,334/801 (เพิ่ม)** — ตรวจกับสูตรจริงก่อนแก้ (total = decimal แล้ว ceil; งวด = `CeilToInt(total / (float)term)`; ค่าปรับ = `CeilToInt(งวด × rate)` float32 → 55.0 / 230.04 / 800.10 → 55 / 231 / 801) ตรงทุกตัว · `Assume` (ข้ามได้) → `Assert` แถว CSV (เข้มขึ้น ไม่ข้ามเงียบ) · ไม่ลบเทสต์ ไม่หย่อนเกณฑ์ | `f59577b` |
+| Doc | รายงานรอบ 9 | (commit นี้) |
+
+Part C (Q31 ยอมรับ BIG coverage, Q32 คง fallback) — ไม่ได้ทำอะไรตามคำสั่ง
+
+## ไฟล์ล็อกที่แตะรอบนี้
+
+**0 ไฟล์** (`git diff 1e5d45d..HEAD --stat`) — `BossRaidManager` และเทสต์ไม่อยู่ในรายการล็อก
+
+## เทสต์
+
+| เทสต์ | ประเภท | ครอบคลุม |
+| --- | --- | --- |
+| `RaidFullDurationV9PlayModeTests` (PlayMode — ต้องมี `Destroy` จริงของบอส) | ใหม่ | อาคารพังแล้วการบุกยัง Active (ตีซ้ำก็ยัง Active) → บอสตาย = **50** ไม่มี RaidClear · บอสตายไม่มีอาคารพัง = **70** · หมดเวลา (มีอาคารพังด้วย) = **0** ไม่มี event ตาย (ไม่มี BossDrop/หัวใจ) บอสถูกลบ · จ่ายครั้งเดียวต่อรอบ (ForceClear/หมดเวลาหลังจบ ไม่จ่ายเพิ่ม) |
+| `CityFinanceLoanTermsApiV9Tests.Starter_And_Growth_PinnedNumbers` | แก้ค่าคาดหวัง (อนุมัติ) | ดู Part B |
+| **`RaidBossSiegePlayModeTests.RuinEvent_SetsRaidToFailed`** | **ขัดกับกฎใหม่ — ไม่ได้แก้** | คาดว่า `State == Idle` หลังอาคารพัง → ตอนนี้จะเป็น `Active` → **จะล้ม** รอเจ้าของตัดสิน (เสนอ: เปลี่ยนเป็นคาดว่า Active + `buildingDestroyedThisRaid == true`) |
+| เทสต์รอบ 8 `BossRaidRoundOneV9Tests` | ไม่ขัด | ตั้ง flag ตรง ๆ แล้ว `ForceClearActiveRaid` — ผลเท่าเดิม |
+
+## เสี่ยง compile (ตรวจด้วยการอ่าน)
+
+- `OnCityStructureRuined` ยังเป็น `private void (GameObject)` ตรง `Action<GameObject>` · `building != null ? building.name : …` (เลี่ยง `?.` กับ UnityEngine.Object)
+- `StopRaidCountdownFields`, `CleanupActiveBoss` ยังถูกใช้ที่อื่น (ไม่เกิด warning unused)
+- PlayMode test อยู่ใน asmdef `FantasyMerchant.Tests.PlayMode` (อ้าง `FantasyMerchant.Runtime`) · ใช้ reflection ชื่อ `raidWaves`, `activeWave`, `activeBoss`, `buildingDestroyedThisRaid`, `raidClearPaidThisRaid`, `OnBossDefeated`, `OnCityStructureRuined`, `TrySiegeCityBuilding`, `defaultRaidDurabilityMax`, `cityBuildingSystem`, `buildingId`, `targetBuildings` — ตรงกับโค้ดปัจจุบัน · `CityBuildingSystem.Initialize(ILedgerSystem)` มี overload นี้
+- `Assert.IsTrue(boss == null)` ใช้ Unity `==` (destroyed = null หลัง 1 frame)
+- ไม่มีชื่อคลาส/ไฟล์ซ้ำ
+
+## VERIFY
+
+- ยังไม่ compile / ไม่รันเทสต์
+- ตัวจำกัด "1 หลังต่อรอบ" มาจาก AI เดิม (ไม่เปลี่ยนเป้าหลังอาคารพัง) — ถ้าเจ้าของอยากให้บอสเดินไปตีหลังถัดไปจะเป็นงาน AI (ห้ามรอบนี้)
+- ระหว่างเวลาที่เหลือ บอสยังยืนตีอาคารที่พังแล้วและโจมตีผู้เล่นได้ (`TryAttackPlayer` เฉพาะตอนเดิน — VERIFY ใน Unity ว่าผู้เล่นเข้าไปตีบอสได้สะดวก)
+- PlayMode test ใช้ `BossHeartDropTable.csv` แถว BOSS_T1 (gold 50) และไม่มี `BossHeartManager` ในฉากทดสอบ (log warning "BossHeartManager not found" — ไม่ใช่ error)
+
+## รอเจ้าของ (ทำใน Unity)
+
+1. compile รอบ 1–9 · รัน EditMode + PlayMode ทั้งชุด
+2. ตัดสิน `RaidBossSiegePlayModeTests.RuinEvent_SetsRaidToFailed` (ขัดกับ Q30)
+3. วัดเวลาฆ่าบอส (120 วิพอไหม)
+4. Manual NC-A.1–A.7 · QA S01–S10 / U01–U07 · TMP font ไทย · sprite/PPU · before/after · ยืนยันว่า `LoanPlans.csv` โหลดตอน runtime (Q32)
