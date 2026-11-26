@@ -111,7 +111,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             PlaceAm007(1);
             ledger.RecordIncome("seed", 10000);
-            int opexPerDay = BuildingSystem.ComputeDailyOpex(18, 1);
+            int opexPerDay = 32; // AM007 opexPerDay (K1)
 
             int beforeAfk = ledger.Gold;
             DailySettlementCoordinator.Settle(1, passive, building, null);

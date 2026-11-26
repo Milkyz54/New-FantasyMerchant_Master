@@ -21,7 +21,9 @@
       "secondaryEffect": "demand small",
       "unlockLevel": 1,
       "opexGold": 100,
-      "opexIntervalHours": 2
+      "opexIntervalHours": 2,
+      "incomePerDay": 200,
+      "opexPerDay": 80
     },
     {
       "id": "RS002",
@@ -42,7 +44,9 @@
       "secondaryEffect": "demand",
       "unlockLevel": 3,
       "opexGold": 500,
-      "opexIntervalHours": 5
+      "opexIntervalHours": 5,
+      "incomePerDay": 600,
+      "opexPerDay": 240
     },
     {
       "id": "RS003",
@@ -63,7 +67,9 @@
       "secondaryEffect": "economy",
       "unlockLevel": 6,
       "opexGold": 2500,
-      "opexIntervalHours": 10
+      "opexIntervalHours": 10,
+      "incomePerDay": 1800,
+      "opexPerDay": 720
     },
     {
       "id": "EC001",
@@ -84,7 +90,9 @@
       "secondaryEffect": "sell price",
       "unlockLevel": 1,
       "opexGold": 8,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 30,
+      "opexPerDay": 12
     },
     {
       "id": "EC002",
@@ -105,7 +113,9 @@
       "secondaryEffect": "demand",
       "unlockLevel": 1,
       "opexGold": 15,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 70,
+      "opexPerDay": 28
     },
     {
       "id": "EC003",
@@ -126,7 +136,9 @@
       "secondaryEffect": "gold boost",
       "unlockLevel": 1,
       "opexGold": 25,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 124,
+      "opexPerDay": 50
     },
     {
       "id": "SV001",
@@ -147,7 +159,9 @@
       "secondaryEffect": "stamina",
       "unlockLevel": 1,
       "opexGold": 5,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 15,
+      "opexPerDay": 6
     },
     {
       "id": "SV002",
@@ -168,7 +182,9 @@
       "secondaryEffect": "ATK",
       "unlockLevel": 1,
       "opexGold": 6,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 20,
+      "opexPerDay": 8
     },
     {
       "id": "SV003",
@@ -189,7 +205,9 @@
       "secondaryEffect": "stamina regen",
       "unlockLevel": 1,
       "opexGold": 5,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 25,
+      "opexPerDay": 10
     },
     {
       "id": "SV004",
@@ -210,7 +228,9 @@
       "secondaryEffect": "full recover",
       "unlockLevel": 1,
       "opexGold": 20,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 88,
+      "opexPerDay": 35
     },
     {
       "id": "SE001",
@@ -231,7 +251,9 @@
       "secondaryEffect": "fast recover",
       "unlockLevel": 1,
       "opexGold": 6,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 30,
+      "opexPerDay": 12
     },
     {
       "id": "SE002",
@@ -252,7 +274,9 @@
       "secondaryEffect": "strong",
       "unlockLevel": 1,
       "opexGold": 15,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 70,
+      "opexPerDay": 28
     },
     {
       "id": "SE003",
@@ -273,7 +297,9 @@
       "secondaryEffect": "full",
       "unlockLevel": 1,
       "opexGold": 25,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 100,
+      "opexPerDay": 40
     },
     {
       "id": "AM001",
@@ -295,7 +321,9 @@
       "unlockLevel": 2,
       "heroUnlockLevel": 1,
       "opexGold": 8,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 30,
+      "opexPerDay": 12
     },
     {
       "id": "AM002",
@@ -317,7 +345,9 @@
       "unlockLevel": 4,
       "heroUnlockLevel": 3,
       "opexGold": 15,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 70,
+      "opexPerDay": 28
     },
     {
       "id": "AM003",
@@ -339,7 +369,9 @@
       "unlockLevel": 5,
       "heroUnlockLevel": 5,
       "opexGold": 12,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 66,
+      "opexPerDay": 26
     },
     {
       "id": "AM004",
@@ -361,7 +393,9 @@
       "unlockLevel": 3,
       "heroUnlockLevel": 1,
       "opexGold": 10,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 57,
+      "opexPerDay": 23
     },
     {
       "id": "AM005",
@@ -383,7 +417,9 @@
       "unlockLevel": 7,
       "heroUnlockLevel": 9,
       "opexGold": 25,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 100,
+      "opexPerDay": 40
     },
     {
       "id": "AM006",
@@ -405,7 +441,9 @@
       "unlockLevel": 10,
       "heroUnlockLevel": 15,
       "opexGold": 40,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 160,
+      "opexPerDay": 64
     },
     {
       "id": "AM007",
@@ -427,7 +465,9 @@
       "unlockLevel": 5,
       "heroUnlockLevel": 5,
       "opexGold": 18,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 81,
+      "opexPerDay": 32
     },
     {
       "id": "AM008",
@@ -449,7 +489,9 @@
       "unlockLevel": 6,
       "heroUnlockLevel": 7,
       "opexGold": 22,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 124,
+      "opexPerDay": 50
     },
     {
       "id": "AM009",
@@ -471,7 +513,9 @@
       "unlockLevel": 8,
       "heroUnlockLevel": 12,
       "opexGold": 30,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 144,
+      "opexPerDay": 58
     },
     {
       "id": "AM010",
@@ -493,7 +537,9 @@
       "unlockLevel": 6,
       "heroUnlockLevel": 7,
       "opexGold": 20,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 91,
+      "opexPerDay": 36
     },
     {
       "id": "PR001",
@@ -514,7 +560,9 @@
       "secondaryEffect": "wood",
       "unlockLevel": 1,
       "opexGold": 6,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 0,
+      "opexPerDay": 6
     },
     {
       "id": "PR002",
@@ -535,7 +583,9 @@
       "secondaryEffect": "iron",
       "unlockLevel": 1,
       "opexGold": 10,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 0,
+      "opexPerDay": 10
     },
     {
       "id": "PR003",
@@ -556,7 +606,9 @@
       "secondaryEffect": "crystal",
       "unlockLevel": 1,
       "opexGold": 20,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 0,
+      "opexPerDay": 20
     },
     {
       "id": "RD001",
@@ -577,7 +629,9 @@
       "secondaryEffect": "30d",
       "unlockLevel": 1,
       "opexGold": 0,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 0,
+      "opexPerDay": 0
     },
     {
       "id": "RD002",
@@ -598,7 +652,9 @@
       "secondaryEffect": "permanent",
       "unlockLevel": 1,
       "opexGold": 0,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 0,
+      "opexPerDay": 0
     },
     {
       "id": "RD003",
@@ -619,7 +675,9 @@
       "secondaryEffect": "permanent",
       "unlockLevel": 1,
       "opexGold": 0,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 0,
+      "opexPerDay": 0
     },
     {
       "id": "WT001",
@@ -704,7 +762,9 @@
       "secondaryEffect": "farm animals",
       "unlockLevel": 1,
       "opexGold": 4,
-      "opexIntervalHours": 1
+      "opexIntervalHours": 1,
+      "incomePerDay": 0,
+      "opexPerDay": 24
     },
     {
       "id": "FP001",

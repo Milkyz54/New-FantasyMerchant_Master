@@ -27,6 +27,10 @@ namespace FantasyMerchant.City
         public int heroUnlockLevel;
         public int opexGold;
         public int opexIntervalHours;
+        /// <summary>V9 §9.2–9.3 (C10, K1) — gold income per game day (paid once in daily settlement on real play days). Missing = 0.</summary>
+        public int incomePerDay;
+        /// <summary>V9 §9.2–9.4 (C10, K1) — opex per game day (charged once in daily settlement). Missing = 0. Legacy incomePerHour/opexGold are no longer read by the daily path.</summary>
+        public int opexPerDay;
     }
 
     [Serializable]

@@ -71,7 +71,7 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsTrue(finance.TryTakeLoan("TEST_LOAN"));
 
             inventory.AddItem("SV001", 1);
-            Assert.IsTrue(building.TryPlaceFromInventory("SV001", Vector3.zero)); // opex 5/h → 120/day
+            Assert.IsTrue(building.TryPlaceFromInventory("SV001", Vector3.zero)); // SV001: +15 / −6 per day (K1)
         }
 
         [TearDown]
@@ -109,7 +109,7 @@ namespace FantasyMerchant.Tests.Editor
 
             Assert.IsTrue(r.settled);
             Assert.IsTrue(r.realPlayDay);
-            Assert.AreEqual(BuildingSystem.ComputeDailyOpex(5, 1), r.opexCharged);
+            Assert.AreEqual(6, r.opexCharged); // SV001 opexPerDay (K1)
             Assert.AreEqual(debtBefore - 10, finance.OutstandingLoanDebt);
             Assert.AreEqual(0, finance.DelinquentDays);
         }

@@ -50,12 +50,13 @@ namespace FantasyMerchant.City
         }
 
         /// <summary>
-        /// V9 J1 — daily BuildingDB income paid by DailySettlementCoordinator step 2 (real play days only):
-        /// AM007 = 81 per undamaged copy. Returns gold paid.
+        /// V9 J1 / K1 — daily BuildingDB income paid by DailySettlementCoordinator step 2 (real play days only):
+        /// BuildingDB <c>incomePerDay</c> once per undamaged placed instance (AM007 = 81). Returns gold paid.
+        /// Multipliers of §9.2 (tier/happiness/service/delinquency) are not applied yet — VERIFY.
         /// </summary>
         public int TickBuildingDbDailyIncome(BuildingSystem buildings)
         {
-            if (ledger == null)
+            if (ledger == null || buildings == null)
             {
                 return 0;
             }
@@ -65,14 +66,35 @@ namespace FantasyMerchant.City
                 return 0;
             }
 
-            int am007 = Am007DailyIncomeRules.ComputeDailyIncome(Am007DailyIncomeRules.CountUndamagedPlaced(buildings));
+            BuildingDataCatalog.EnsureLoaded();
+            int total = 0;
+            int am007 = 0;
+            System.Collections.Generic.IReadOnlyList<BuildingSystem.PlacedBuilding> placed = buildings.GetPlacedBuildings();
+            for (int i = 0; i < placed.Count; i++)
+            {
+                BuildingSystem.PlacedBuilding p = placed[i];
+                if (p == null || p.isDamaged
+                    || !BuildingDataCatalog.TryGetBuilding(p.buildingId, out BuildingEntryJson def)
+                    || def == null || def.incomePerDay <= 0)
+                {
+                    continue;
+                }
+
+                bool isAm007 = string.Equals(def.id, Am007NightIncomeWindowRules.BuildingId, System.StringComparison.OrdinalIgnoreCase);
+                ledger.RecordIncome(isAm007 ? "Am007NightTheatre" : "BuildingIncome_" + def.id, def.incomePerDay);
+                total += def.incomePerDay;
+                if (isAm007)
+                {
+                    am007 += def.incomePerDay;
+                }
+            }
+
             if (am007 > 0)
             {
-                ledger.RecordIncome("Am007NightTheatre", am007);
                 Am007NightIncomeToastBridge.TryShow();
             }
 
-            return am007;
+            return total;
         }
     }
 }

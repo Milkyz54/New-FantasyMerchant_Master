@@ -807,8 +807,8 @@ namespace FantasyMerchant.City
         public static readonly bool OpexSettledDaily = true;
 
         /// <summary>
-        /// V9 I1 step 3 — charge one day of opex for every placed, non-damaged building.
-        /// Daily amount = ceil(opexGold × 24 / opexIntervalHours) (same 24-hour total the hourly tick used; TARGET until C10 opexPerDay).
+        /// V9 I1 step 3 / K1 — charge one day of opex for every placed, non-damaged building.
+        /// Daily amount = BuildingDB <c>opexPerDay</c> (C10; no ×24 of the legacy hourly <c>opexGold</c>).
         /// Returns the gold actually charged.
         /// </summary>
         public int ChargeDailyOpex(int dayIndex)
@@ -830,7 +830,7 @@ namespace FantasyMerchant.City
                     continue;
                 }
 
-                int daily = ComputeDailyOpex(def.opexGold, def.opexIntervalHours);
+                int daily = Mathf.Max(0, def.opexPerDay);
                 if (daily > 0 && ledger.TryRecordExpense("BuildingOpex_" + def.id, daily))
                 {
                     charged += daily;
@@ -838,18 +838,6 @@ namespace FantasyMerchant.City
             }
 
             return charged;
-        }
-
-        public static int ComputeDailyOpex(int opexGold, int opexIntervalHours)
-        {
-            if (opexGold <= 0)
-            {
-                return 0;
-            }
-
-            long interval = Mathf.Max(1, opexIntervalHours);
-            long total = ((long)opexGold * 24L + interval - 1L) / interval;
-            return total > int.MaxValue ? int.MaxValue : (int)total;
         }
 
         private void HandleHourChanged(int _)
