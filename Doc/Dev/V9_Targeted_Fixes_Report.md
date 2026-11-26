@@ -710,3 +710,92 @@ Part B: prompt มี `OWNER_APPROVED_SECONDS_PER_HOUR: YES` + commit เจ้�
 
 28. **Q28:** สูตรกู้ใน `CityFinanceSystem` ปัดแบบ float32 → BIG ได้ 240,001 (และ 7,201 ถ้าใช้ 6,000) — ให้แก้เป็นคิดด้วย integer/decimal ไหม (แตะสูตรในไฟล์ล็อก)
 29. **Q29:** ให้ผูก phase ของ GameClock กับ TimeSystem ด้วยไหม (เช่น GameClock อ่านชั่วโมงจาก TimeSystem) หรือพอแค่ความเร็วเท่ากัน
+
+---
+
+# รอบ 8 (rev 76 · Prompt รอบ 8 · โทษตาย §7.5 · บอสบุก §8.1–8.3 · เงินกู้ term · Q28/Q29) — รอบสุดท้ายที่เพิ่มโค้ด
+
+**ยังไม่ compile และยังไม่รันเทสต์** — ไม่มี Unity ตรวจด้วยการอ่านเท่านั้น · ไม่ใช่ OFFICIAL CLOSE
+
+## ขั้น 0 (อ่านอย่างเดียว)
+
+| # | หัวข้อ | ผล |
+| --- | --- | --- |
+| 1 | `DeathPenaltyHandler` | สร้างตอน runtime (`RuntimeInitializeOnLoadMethod` → `EnsureRuntime`) — **ไม่อยู่ใน scene/prefab ใด** (`grep goldPenaltyPercent:` = 0) → ไม่มีค่า Serialized ที่ override · consumer: `PlayerStats` → `NotifyHpDepleted` · `DeathPenaltyPanel` แสดงยอด · เทสต์เดิม `DeathPenaltyPlayModeTests.CalculatePenalty_UsesPercentAndCap` ส่ง 0.05/50 เข้าไปตรง ๆ (ผลยังเท่าเดิมหลังเปลี่ยนเป็น floor: 2,000→50, 200→10, 0→0) · `DeathFlow_*` ใช้ทอง 200 → หัก 20 ยัง `Less` ผ่านตามตรรกะ |
+| 2 | ปลดล็อกเงินกู้ | **ไม่มี property `progressionStep`** · เงื่อนไขจริงอยู่ใน `GameBootstrapper.ApplyProgressionLocks`: `GamePhaseManager.Current >= Phase3 && enableLoanSharkInStep9` (Main.unity = 1) → ใช้ `GamePhaseManager.Current >= Phase3` (static, อ่านได้) · หมายเหตุ: bridge ของ Ape (`LoanSharkLoanRequestBridge`, `LoanSharkFinanceEnsureBridge`, `LoanSharkShopInteriorManager`, `LoanSharkInteriorLoanInputBridge`) เรียก `SetLoansEnabled(true)` เองตอนคุยกับ Ape (มีมาก่อน) |
+| 3 | "มีอาคารถูกทำลาย" ในรอบบุก | **มีตัวบอกที่เชื่อถือได้:** ทุกการทำลายผ่าน `CityBuildingSystem.ApplyRaidDamage(..., out structureDestroyed)` (ทั้งทาง `CityDefenseSystem.DamageBuilding` และ fallback) → `RaidBossEnemy.OnCityStructureDestroyed` → `BossRaidManager.OnCityStructureRuined` · **พฤติกรรมเดิม:** อาคารพัง 1 หลัง = จบการบุกทันที (Failed → บอสถูก Destroy โดยไม่ `Defeat`) → **ไม่ได้ BossDrop 50 ด้วย** (รวม 0 ไม่ใช่ 50) — ดู Q30 |
+| 4 | นาฬิการะหว่างบุก | นาฬิกา **ไม่ pause** ระหว่างบุก · `BossRaidManager` นับด้วย `Time.deltaTime` (วินาทีจริง หยุดเมื่อ `Time.timeScale = 0`) ไม่ใช่เวลาเกม · TimeSystem เดินด้วย `unscaledDeltaTime` (เดินต่อแม้ pause) |
+
+## Batch ที่ทำ
+
+| Batch | สิ่งที่ทำ | Commit |
+| --- | --- | --- |
+| **Q29** | `GameClock` ตาม `TimeSystem`: ระหว่างผูก นาทีเดินได้ถึง :59 เท่านั้น ชั่วโมงเปลี่ยนเมื่อ TimeSystem tick (เดินหน้า 1 นาที → event ปกติ) · ช่องว่างใหญ่ (pause) เดินหน้าทีละนาทีจน event ครบครั้งเดียว · นาฬิกานำหน้าต้นทาง > 12 ชม. → snap เงียบ · `TimeSystem.SetHourSilently` (ไม่ยิง event ไม่แตะวัน) · `GameClockTimeSystemFollowHost` (Fix 7) ผูกเมื่อ TimeSystem initialize แล้ว และ **seed ชั่วโมงของ TimeSystem จาก GameClock ครั้งเดียว** (เวลาที่เซฟไว้ตอนโหลด; TimeSystem ไม่ได้ถูกเซฟ) · ตื่นนอน: TimeSystem → 06:00 ด้วย · ไม่แตะ `GameBootstrapper` · timeScale ยัง 72 | `10e94bd` |
+| **A** | โทษตาย 10% ของทองที่ถือ **ปัดลง** ไม่ติดลบ ≤ เพดาน · เพดาน 50 ก่อนปลดล็อกกู้ / 200 หลังปลดล็อก (Phase 3) · ยอดคงที่ตั้งแต่ HP = 0 (ที่แสดงบนแผง) และหัก **ครั้งเดียว** ตอนยืนยัน (เดิมคำนวณใหม่ตอนยืนยัน) · เดิม round + ขั้นต่ำ 1 → ตอนนี้ floor (ทอง 9 → 0) | `520c8c5` |
+| **B** | `BossEventTable.csv` wave_001: 22 → **10**, 100 → **20** (warning 10 คงเดิม ไม่มีแถว 2–3) · `Main.unity` `raidWaves` + `SceneSetupTool` ปรับตาม (scene ถูกล้างและโหลดจาก CSV ทุกครั้งใน `Initialize` อยู่แล้ว) · `RaidActiveDurationSeconds` 1,200 → **120** (`Time.deltaTime`) · RaidClear ผ่าน `BossRaidRewardRules`: 0 ถ้ามีอาคารถูกทำลายในรอบนี้, จ่ายครั้งเดียวต่อรอบ · loader fallback 100 → 20 · คำเตือน "เหลือ 5 นาที" แสดงเฉพาะรอบที่ยาวกว่า 300 วิ (ไม่งั้นขึ้นทันทีที่เริ่ม) · BossDrop 50 ไม่เปลี่ยน · ไม่มีโค้ดอื่นพึ่ง 22:00 (`grep`) | `a4cf459` |
+| **C** | `LoanPlans.csv` เฉพาะ `term_days` 7/10/14 → **20/30/45** | `20acce6` |
+| **D Q28** 🔒 | `CityFinanceSystem` บรรทัด `totalRepayment` 2 จุด (ยืมจริง + `TryGetLoanPlanTerms`) → `(int)Math.Ceiling(principal × (1m + (decimal)interest))` · BIG 240,001 → **240,000** · ค่าอื่นของ loader/เทสต์เดิม (100/150/300/500 × 0/0.05/0.1) ให้ผลเท่าเดิม (ตรวจด้วย float32 vs decimal) | `bfca4b1` |
+
+## ไฟล์ล็อกที่แตะรอบนี้
+
+| ไฟล์ 🔒 | บรรทัด (หลังแก้) | เปลี่ยน |
+| --- | --- | --- |
+| `Economy/CityFinanceSystem.cs` | 90–91 (`TryGetLoanPlanTerms`), 172–173 (`TryTakeLoan`) | บรรทัด `totalRepayment` float → decimal + comment · ไม่แตะส่วนอื่น |
+
+ไฟล์ล็อกอื่นไม่ได้แตะ (`git diff 4e73fcb..HEAD --stat`) — ไม่มีข้อไหนต้องหยุดเพราะไฟล์ล็อก
+
+## Part C — ตรวจก่อนแก้
+
+1. **เทสต์ผูก term 7/10/14:** `CityFinanceLoanTermsApiV9Tests.Starter_And_Growth_PinnedNumbers` → `Assume` (term 7/10) ไม่ผ่าน → **ถูกข้าม (Inconclusive) ไม่ล้ม** · ไม่ได้แก้ · ตัวเลขใหม่ที่เสนอให้เจ้าของ pin: STARTER 11,000 / 550 / ปรับ 55 · GROWTH 57,500 / 1,917 / 231 · BIG 240,000 / 5,334 / 801 (ใส่ไว้แล้วในเทสต์ใหม่ `CityFinanceLoanRoundingV9Tests.RoundEight_Terms_Installments` — ส่วนเทสต์เก่าให้เจ้าของตัดสินว่าจะ pin ใหม่หรือลบ) · เทสต์อื่น (`CityFinanceSystemTests`, `LoanRepayBorrowCooldownBridgeTests`, `LoanSharkLoanRequestBridgeTests`, `DailySettlementLp8V9Tests`) ใส่ CSV ของตัวเอง ไม่กระทบ · `LoanDelinquencyStreakBridgeTests` ใช้ STARTER จริงแต่ดูดทองออกหมด → ไม่ขึ้นกับงวด
+2. **เกณฑ์อาแปะ:** `DelinquentDays` (นับวันพลาด) > 3 และ `DelinquencySystem` block/severe = 3 — **ผูกกับวันค้าง ไม่ใช่ term** · term ยาวขึ้น = มีวันที่ต้องจ่ายมากขึ้น (เสี่ยงพลาดได้นานขึ้น) แต่งวดเล็กลง 2.9–3.2 เท่า · หนี้ปิดเมื่อ `outstandingDebt == 0` หรือ `remainingDays == 0` (นับเฉพาะวันที่จ่าย) ไม่เพี้ยน
+3. **fallback 200/500:** ใช้เมื่อโหลด `Resources/Data/LoanPlans` ไม่ได้หรือไม่มีแถว · `Main.unity` ไม่ได้ assign `loanPlansCsv` และไฟล์มีอยู่ → **dead path ในเกมปกติ** (ไม่แตะ; ขัดกับ §10.2 "ห้าม fallback 200 แบบเงียบ")
+4. **coverage (§10.2, surplus ÷ งวด, เกณฑ์ ≥ 1.5)** เทียบงบ §9.7 (ทองรวมต่อวัน — surplus จริงต่ำกว่านี้):
+
+| แผน | งวด/วัน | surplus ที่ต้องมีให้ coverage 1.5 | เทียบงบ |
+| --- | --: | --: | --- |
+| STARTER | 550 | 825 | D8–30 (800–2,000) ต้นช่วงยังไม่ถึง · ปลายช่วง coverage ≈ 3.6 |
+| GROWTH | 1,917 | 2,876 | D31–90 (2,000–6,000) ต้นช่วง coverage ≈ 1.04 · ปลายช่วง ≈ 3.1 |
+| BIG | 5,334 | 8,001 | **เกินงบสูงสุด D31–90 (6,000 → coverage ≈ 1.12)** |
+
+## เทสต์ใหม่ (ไม่ได้แก้เทสต์เดิม)
+
+| เทสต์ | ครอบคลุม |
+| --- | --- |
+| `GameClockFollowsTimeSystemV9Tests` | seed จากนาฬิกาที่เซฟ · รอ TimeSystem initialize · ไม่ข้ามชั่วโมงเอง (หยุด :59) · 10:00 ตรงกัน + event 1 ครั้ง/tick · ข้ามวัน (23→0) ทั้งคู่ +1 วัน · ตื่นนอนทั้งคู่ 06:00 แล้วเดินตรงกัน · นาฬิกานำหน้า snap ไม่ยิงวัน · `SetHourSilently` ไม่ยิง event |
+| `DeathPenaltyV9Tests` | 1,500→150 · 5,000 หลังปลดล็อก→200 · 5,000 ก่อน→50 · 40→4 · 0→0 · ติดลบ→0 · 9→0 · 499→49 · Phase 3 = ปลดล็อก · ไม่เกินทองที่มี |
+| `BossRaidRoundOneV9Tests` | CSV 1 แถว 10:00 / 20 / 10 วิ · 120 วิ · 50 + 20 = 70 ≤ 70 · มีอาคารพัง → 50 (rule) · ปิดรอบได้ 20 ไม่ใช่ 100 และจ่ายครั้งเดียว · มีอาคารพัง → RaidClear 0 |
+| `CityFinanceLoanRoundingV9Tests` | 11,000 / 57,500 / 240,000 พอดี · งวด = ceil(total ÷ term) · ยืมจริงบันทึกยอดเดียวกัน · term ใหม่ → 550 / 1,917 / 5,334 |
+
+## เสี่ยง compile (ตรวจด้วยการอ่าน)
+
+- `GameClock` เพิ่ม `using FantasyMerchant.Core;` (TimeSystem) — namespace `FantasyMerchant.Environment` ใช้ `Core` ได้ (GameClockSleepBridge ทำอยู่แล้ว) · ไฟล์มี `using System;` อยู่ก่อน ไม่มีชนชื่อ `TimeSystem`
+- `GameClock.OnDestroy` ใหม่ (ไม่มีของเดิม) · `SyncToSourceHour(int)` ตรง signature `Action<int>` ของ `TimeSystem.OnHourChanged`
+- `GameClockTimeSystemFollowHost` เรียก `FindFirstObjectByType<T>` จาก static method ของ MonoBehaviour (สืบทอด static ของ `Object`)
+- `DeathPenaltyHandler`: `const` ใช้เป็นค่าเริ่ม field `[Range]` ได้ · `System.Math.Floor` (ไฟล์มี `using System;` — `Math` ไม่ชน `Mathf`) · เพิ่ม `using FantasyMerchant.Core;` สำหรับ `GamePhaseManager`/`GamePhase`
+- `BossRaidManager.RaidActiveDurationSeconds` เปลี่ยน `private const` → `public const` · `BossRaidRewardRules` namespace เดียวกัน
+- `CityFinanceSystem`: `principal * (1m + (decimal)float)` — int × decimal = decimal, `System.Math.Ceiling(decimal)` คืน decimal → cast `(int)` · float→decimal explicit cast ถูกต้อง (ปัด 7 หลัก: 0.1f → 0.1m)
+- เทสต์ใช้ reflection อ่าน field private (`raidWaves`, `activeWave`, `buildingDestroyedThisRaid`, `raidClearPaidThisRaid`) — ชื่อตรงกับโค้ด
+- ไม่มีชื่อคลาส/ไฟล์ซ้ำ
+
+## VERIFY / ทำบางส่วน
+
+- ยังไม่ compile / ไม่รันเทสต์
+- **Q30 (สำคัญ):** prompt ต้องการ "มีอาคารพัง = 50 ทอง (BossDrop ยังจ่าย)" แต่ในโค้ดเดิม อาคารพังหลังแรก = การบุกจบทันทีและบอสหายไปโดยไม่ตาย → ได้ **0** ทอง · การทำให้บุกต่อหลังอาคารพังเป็นการเปลี่ยน combat/AI (ห้าม) → ไม่ได้แก้ · ตอนนี้ RaidClear guard ถูกต้องตาม rule แต่ในเกมจริงกรณี "บอสตาย + มีอาคารพัง" ยังเกิดไม่ได้
+- **โทษตาย:** ยอดคงที่ ณ ตอนตาย — ถ้ามีรายได้/รายจ่ายระหว่างแผงเปิด (เช่น settlement) จะหัก `min(ยอดที่แสดง, ทองตอนนั้น)`
+- **Q29:** seed TimeSystem จาก GameClock ตอนผูก → หลังโหลดเซฟ เวลาบุก/วันใหม่จะเดินจากเวลาที่เซฟ (เดิม TimeSystem เริ่ม 06:00 ทุกครั้งที่โหลด) · ตื่นนอนตั้ง TimeSystem 06:00 → **ป้องกันวันซ้ำ** (เดิม: นอนตอน 22:00 → DailyCycle +1 จากการนอน แล้ว TimeSystem ยังเดินจาก 22 → ข้ามเที่ยงคืนอีก 2 ชม.ต่อมา → `AdvanceDay` อีกครั้ง) — เปลี่ยนจังหวะวันในเกม ต้องทดสอบใน Unity · เฉพาะทางนอน `SleepSequence.OnWakeFadeToClearComplete` เท่านั้นที่ผ่าน `ApplyWakeClockReset` (ทาง `SleepPanel`/`PlayerStats` ที่เรียก `AdvanceDay` ตรง ๆ VERIFY ว่าจบที่ SleepSequence ด้วยไหม)
+- `EditorPlayClockTestGrant` (เครื่องมือ) เลื่อน GameClock อย่างเดียว → ขณะผูก tick ถัดไปจะ snap กลับตาม TimeSystem
+- PlayMode tests ที่ขับ GameClock ด้วย `Update` และมี TimeSystem ในฉาก จะถูกผูกโดย host (หยุดที่ :59 จน TimeSystem tick) → VERIFY ตอนรัน PlayMode
+- 120 วิเป็น TARGET (100–150) — รอเจ้าของวัด time-to-kill
+
+## รอเจ้าของ (ทำใน Unity)
+
+1. compile รอบ 1–8 · รัน EditMode + PlayMode ทั้งชุด
+2. วัด time-to-kill ของบอส (120 วิพอไหม)
+3. ตัดสินเทสต์ pin เก่า `Starter_And_Growth_PinnedNumbers` (ตอนนี้ถูกข้าม)
+4. Manual NC-A.1–A.7 · QA S01–S10 / U01–U07 · TMP font ไทย · sprite/PPU · before/after
+
+## คำถามใหม่
+
+30. **Q30:** อาคารพังระหว่างบุก → ปัจจุบันบุกจบทันที (0 ทอง) — ต้องการให้บุกต่อจนบอสตาย/หมดเวลาเพื่อให้ได้ BossDrop 50 ไหม (เปลี่ยนพฤติกรรมการบุก)
+31. **Q31:** BIG coverage < 1.5 แม้ที่งบสูงสุด — ยอมรับหรือปรับ term/principal
+32. **Q32:** fallback แผนกู้ 200/500 ขัด §10.2 ("ห้าม fallback เงียบ") — ให้เปลี่ยนเป็นปิดการกู้ + ข้อความไหม (แตะไฟล์ล็อก)
