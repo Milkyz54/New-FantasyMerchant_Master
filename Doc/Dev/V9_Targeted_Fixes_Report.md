@@ -505,3 +505,117 @@ public static class ActivePlayDayTracker {
 21. **Q21:** บอสบุกทุก wave ใช้ prefab เดียว `bossId = BOSS_T1` — ให้ map wave → BOSS_T1/T2/T3 (เช่นตาม `BossEventTable` BS001–BS003) ไหม (แตะ `BossRaidManager` ที่ไม่ล็อก)
 22. **Q22:** ให้ผู้ใช้ `HEART_T1` แบบระบุ id (อาคารหัวใจใน `CityBuildingSystem`, specialization) รับ `BossHeart` เก่าเป็น T1 ด้วยไหม (ใช้ `BossHeartItemRules.TryConsumeTier`)
 23. **Q23:** ดรอปดันเจี้ยนชั้น 3 (MS007) เปลี่ยน `BossHeart` → `HEART_T1` ตามการรวม ID — tier นี้ถูกต้องไหม
+
+---
+
+# รอบ 6 (rev 75 · Prompt รอบ 6 · A1–A5 · Part B secondsPerHour · Q21–Q23)
+
+**ยังไม่ compile และยังไม่รันเทสต์** — ไม่มี Unity และไม่มี C# compiler ตรวจด้วยการอ่านเท่านั้น · ไม่ใช่ OFFICIAL CLOSE
+
+Part B: prompt มี `OWNER_APPROVED_SECONDS_PER_HOUR: YES` + commit เจ้าของ `1adbe6f` "secondsPerHour approved" → ทำ
+
+## ขั้น 0 (อ่านอย่างเดียว) — ผล
+
+| # | หัวข้อ | ผล |
+| --- | --- | --- |
+| 1 | commit / Unity | HEAD ก่อนรอบ = `1adbe6f` · Unity `6000.3.12f1` (`ProjectSettings/ProjectVersion.txt`) |
+| 2 | RD001–003 | grid 0×0, npcBuyPrice 10k/25k/100k · **ไม่มีโค้ดอ่าน id/ผล** · ขายใน Building Shop (ทุกอาคาร npcBuyPrice > 0) และวางได้ใน CityIndoor → ถือเป็น research/ไม่มีพื้นที่: **ไม่ให้ footprint solid** (`TryResolvePlacedFootprintWorld` คืน false) |
+| 3 | PPU (รายงานเท่านั้น) | `CraftingStationWorldMarkerRules` = 1, `UtilityBuildingPlacementVisualRules` = 1 (texture 1×1 runtime → 1 sprite = 1 unit ตั้งใจ) · `CommercialPadPlacedBuildingVisualRules` = 32 (วงกลม runtime) · marker ของ `BuildingSystem` = whiteTexture PPU 64 / AF001–FP001 1×1 PPU 1 · PNG ใน repo มีแค่ `_Enemy1x1White.png` (PPU 32) + TMP EmojiOne · **ไม่ได้แก้** |
+| 4 | CanvasScaler (ไม่แก้) | โค้ด: 37 × 1920×1080, 1 × 1280×720 (`NPC/GiftInteraction.cs:278`), 3 × 800×600 (`Farm/BarnInteriorController.cs:79`, `Farm/Decoration/FarmDecorationPanelBuildBridge.cs:19`, `Farm/AnimalBarnInteractPanel.cs:108`) · `Main.unity` มี scene canvas 800×600 อีก 2 อัน |
+| 5 | ฮีโร่ | `HeroRosterData.json` 7 ตัว (HR000–HR006) |
+| 6 | BossHeartManager ในฉากบุก | **ไม่อยู่ใน scene/prefab ใด** · `GameBootstrapper.EnsureComponent` สร้างตอน runtime โดย ref loader/calculator = null → `TryRollAndGrant` คืน false เสมอ = **ไม่มีหัวใจดรอปเลย** → แก้ใน `BossHeartManager` (ไม่ล็อก): `EnsureDropDependencies()` เติม `BossHeartTableLoader`/`BossHeartDropCalculator` บน GameObject ตัวเอง (`12b34a6`, `d4d9dfe` — เช็ก `== null` ตรง ไม่ใช้ `??`) · `BossRaidManager` อยู่ใน `Main.unity` |
+| 7 | MS007 ชั้น 3 (Q23 VERIFY) | ดูหัวข้อ Q23 ด้านล่าง — ไม่แก้ CSV |
+
+## Batch ที่ทำ
+
+| Batch | สิ่งที่ทำ | Commit |
+| --- | --- | --- |
+| **ขั้น 0 #6** | `BossHeartManager.Initialize` → `EnsureDropDependencies()` + เทสต์ `BossHeartManagerFallbackV9Tests` | `12b34a6`, `d4d9dfe` |
+| **A3/A4** | `WorldMovementCoverageSolidRules` (ไฟล์ใหม่): NPC 0.35 world, น้ำ inset 0.3, ฐานอาคาร = กว้าง × 0.95 / ลึก 0.6 ของความสูง sprite ชิดล่าง ไม่เกิน footprint (กว้าง ≤ gridW × 0.95, ลึก ≤ gridH) · `WorldMovementCoverageSolidHost` (pattern Fix 7: RuntimeInitializeOnLoad + DontDestroyOnLoad + rescan 0.5 วิ): `NpcShop*Merchant` (child solid circle, trigger เดิมไม่แตะ) + `WaterZone` (child box inset — **ข้ามถ้าสะพานทับ** ตรวจ 9×9 จุดด้วย `LakeBridgeWalkableRules.IsOnBridgeAtWorld`) · `WorldMovementPlacedFootprintSolidBridge`: `Placed_*` ได้ solid จาก gridW/gridH ทันทีที่ spawn marker (path เดียวกับโหลดเซฟ `RestorePlacementsFromSave → SpawnPlacementWorldMarker`) · ยกเว้น FP001 / AF001 / 0×0 · `WorldMovementBuildingBaseColliderBridge`: hook เดียวหลัง `ResolveColliderSize` ใน `WorldMovementObstacleColliderRules` (root + child) · ค่า `SpriteFitRatio`/`MinSolidLocalSize`/`InteractReachWorld` ไม่เปลี่ยน · ไม่แตะ hitbox combat · ไม่ย้ายอาคาร · ไม่ rescale | `ad31cb4` |
+| **A1** | หน้าอาคาร (`CommercialPadPlacedBuildingPanelBodyBridge` + `ItemDetailPanelDisplayResolver`): "Income/day · Opex/day · Payback (days)" จาก `incomePerDay`/`opexPerDay` (บรรทัด upkeep รายชั่วโมงเดิมเลิกแสดง) · payback = ceil(npcBuyPrice ÷ (income − opex)), net ≤ 0 → "no payback" · **ราคาในรายการขาย** (`NpcShopPanel` sell rows) = `NpcShopHeroBagSellBridge.QuoteSellOne` ซึ่งเป็นฟังก์ชันเดียวกับที่การขายจริง commit (NpcShop 0.95, Q ต่อชิ้น, เพดาน buy-back) — ไม่แตะ `MarketSystem` · **หน้ากู้**: ข้อเสนอแสดง total repay, G/วัน, ค่าปรับเมื่อพลาด, ผล Ape > 3 วัน · dashboard แสดงหนี้, G/วัน, เงินพอจ่ายกี่วัน, วันค้าง — อ่านผ่าน API อ่านอย่างเดียว + `LoanSharkLoanPlanReadBridge.TryGetPlanTerms` (reflection) — **ไม่แตะ `CityFinanceSystem`** · **ป้องกันเมือง**: `GetCityDefenseHeroes()` ไม่มี consumer เลย → แสดง "no effect on raids yet" ใน `HeroManagementPanel` + `HeroSwapPanel` | `d0a9307` |
+| **A2** | ตรวจแล้ว **ไม่ต้องแก้**: `SeasonWeatherHUD` (เมือง) แสดง Season / `Day n/40` / Weather / กลางวัน-กลางคืน / เวลา · ดันเจี้ยนแสดงโซน + กลางวันกลางคืน + เวลา · **ไม่มี UI ใดใช้ `GameClock.DateString` หรือ Month/Year** (ใช้แค่ใน `GameClockSleepBridge`, `HeroGlobalSleepinessBridge` key, `GameClockSaveBridge`) · ไม่ลบ Month/Year · หมายเหตุ: `GameHUD.timeText` "Day {abs} HH:00" (ไม่อยู่ใน `Main.unity`) และ `CityDashboardPanel` "Day: {abs}" เป็นวันสะสม ไม่ใช่เดือน/ปี | — |
+| **Part B** 🔒 | `GameBootstrapper.secondsPerHour` 30 → 50 | `593ed29` |
+| **Q22** | `BossHeartItemRules.CountTier/TryConsumeTier` รับ `IInventorySystem` · `CityBuildingSystem` Unlock / UpgradeBuildingTier / ค่าหัวใจซ่อม → `TryConsumeTier` (legacy BossHeart จ่ายก่อนสำหรับ HEART_T1, all-or-nothing, T2/T3 เหมือนเดิม) · specialization/เกรด/reroll: `HeroHeartSpendIdRules` (UI) ส่ง id `BossHeart` เมื่อเลือก HEART_T1 และยังมี legacy → **ไม่แตะ `HeroGradeExchangeSystem`** | `3ba8ef3` |
+
+## ไฟล์ล็อกที่แก้รอบนี้ — บรรทัด + เหตุผล
+
+| ไฟล์ 🔒 | บรรทัด | เปลี่ยน | เหตุผล |
+| --- | --- | --- | --- |
+| `Core/GameBootstrapper.cs` | 76 | `secondsPerHour = 30f` → `50f` | Part B (อนุมัติ) |
+| `Scenes/Main.unity` (ไม่อยู่ในรายการล็อก แต่แจ้ง) | 578 | `secondsPerHour: 30` → `50` | scene serialize ค่า 30 ไว้ ถ้าไม่แก้บรรทัดนี้ค่าในโค้ดจะไม่มีผลใน Main เลย — **ถ้าเจ้าของต้องการ diff บรรทัดเดียวจริง ๆ ให้ revert บรรทัดนี้ (แล้วจะยังเป็น 30)** |
+
+ไม่ได้แตะ: `SaveSystem`, `CsvDataLibrary`, `LedgerSystem`, `InventorySystem`, `MarketSystem`, `HeroRosterSystem`, `HeroGradeExchangeSystem`, `CityFinanceSystem`, `MarriageSystem`, `ProposeInteraction`, `WeddingShopNpc`, `MarriageWeddingRingInventoryBridge` (ตรวจด้วย `git diff 1adbe6f..HEAD --stat`)
+
+## Part B — ผลของ 30 → 50
+
+มี **นาฬิกา 2 ตัว** ในเกม:
+
+| นาฬิกา | ความเร็ว | ใครใช้ | ผลจาก 50 |
+| --- | --- | --- | --- |
+| `TimeSystem` (เดินโดย `GameBootstrapper.Update`, `unscaledDeltaTime`) | 30 → **50 วิจริง/ชม.** · 1 วัน = 12 → **20 นาที** | **วันใหม่ (`DailyCycleSystem.AdvanceDay` เมื่อชั่วโมงวนรอบ)** → settlement รายวัน, ฟาร์ม (`FarmSystem`, `FarmPlotWorldInteract`, `FarmGatherNode`, …ผ่าน `OnDayAdvanced`), ฤดู/อากาศ · รายชั่วโมง: `BossRaidManager` (wave ตาม `raidHour`), `KappaSpawnSystem` (เที่ยงคืน), `StaminaDepletionHandler` (เที่ยงคืน → วาร์ป/นอน), `CityBuffManager` (stamina regen/ชม.), `BuildingSystem` hourly opex (ปิดอยู่เพราะ `OpexSettledDaily`), `Am007NightPassiveIncomeHourTickBridge`, `PedestrianDayNightRespawnBridge` | ทุกอย่างช้าลง ×5/3 ตามเวลาจริง: พืชโตช้าลงต่อนาทีจริง, ช่วงระหว่างบอสบุกยาวขึ้น, stamina regen ต่อนาทีจริงลดลง 40% |
+| `GameClock` (`timeScale` 60 = 60 วิ/ชม., 24 นาที/วัน) | **ไม่เปลี่ยน** | `DayNightSystem` / `DayNightVisuals`, `NightMarketController`, `NightEventSystem`, `FarmLightController`, `HeroGlobalSleepinessBridge`, `UtilityNightMarketNoticeBridge`, HUD เวลา (`TimeString`), รายละเอียดนาทีของพืช (`FarmCropDetailMinutesRules`) | ไม่มีผล — **สองนาฬิกาไม่ sync กันอยู่แล้ว** (ก่อน: 12 vs 24 นาที/วัน · หลัง: 20 vs 24) → VERIFY / Q24 |
+
+- บอสบุก: `RaidActiveDurationSeconds = 1200` วิจริง (`Time.deltaTime`) ไม่เปลี่ยน · ตอนนี้ = 24 ชม. `TimeSystem` พอดี (เดิม = 40 ชม.)
+- ไม่พบค่า 30 hardcode ที่อ้าง `secondsPerHour` (grep `secondsPerHour|SecondsPerHour|720` ใน Scripts)
+- **เทสต์ที่ผูกกับ 30: ไม่พบ** (`720` ใน `BuildingDailyIncomeOpexV9Tests` = opex ของ RS003 ไม่เกี่ยว) → ไม่มีเทสต์ต้องแก้
+
+## Q21–Q23
+
+- **Q21:** คง BOSS_T1 — ไม่ทำอะไร
+- **Q22:** ทำแล้ว (ดู batch)
+- **Q23 (VERIFY เท่านั้น ไม่แก้ CSV):** แถว `3,HEART_T1,…,MS007` — `DungeonSystem` จับคู่ทั้ง **ชั้น AND ชนิดมอนสเตอร์** และชั้น 3 spawn แค่ MS003/MS002 → แถวนี้ไม่เคยตรง = **คาดหวัง 0 หัวใจ/รอบ** · ถ้าจับคู่แค่ MS007: ชั้น 9 (8 × 0.2 = 1.6) + ชั้น 10 (6 × 0.2 = 1.2) = **2.8/รอบ** · ตารางบอส: 1 roll ต่อชั้นที่เคลียร์ ได้ BOSS_T{min(floor,3)} 10/8/6% ≈ **0.66 หัวใจ/10 ชั้น** ก่อน pity · แถวอื่นของ drop table ก็ไม่ตรงกับ `DungeonFloors` (มีมาก่อน)
+
+## เทสต์ที่เพิ่ม (ไม่ได้แก้เทสต์เดิม)
+
+| เทสต์ | ครอบคลุม |
+| --- | --- |
+| `BossHeartManagerFallbackV9Tests` | manager ที่สร้างแบบ ref = null ยัง roll/grant หัวใจได้ |
+| `WorldCoverageSolidV9Tests` | ฐานอาคาร (2×4 → 1.9×2.4, offset −0.8) · cap footprint + ค่าต่ำสุด · ค่าคงที่เดิมไม่เปลี่ยน · House ได้ฐาน / Well คงกล่องเต็ม · Placed footprint 4×4 → 3.8×2.4 · RD 0×0 / FP001 / AF001 ไม่ได้ · marker RS001 scale 2 → child box = world ÷ scale · NPC circle 0.35 world (trigger เดิมคงอยู่) · WaterZone inset 0.3 |
+| `UiDailyEconomicsQuoteV9Tests` | ROI ใช้ฟิลด์รายวัน (ไม่โชว์รายชั่วโมง) · payback ceil · no payback · AM007 จริง · ราคารายการขาย = quote (fallback ไม่มี MarketSystem) · ตาม Q หลังขาย · อาคาร = sellBackPrice · ตัวเลขกู้ STARTER (11,000 / 1,572 ต่อวัน / ปรับ 158 / พอจ่าย 3 วัน) · ข้อความป้องกันเมือง |
+| `CityHeartLegacyT1V9Tests` | ปลดล็อกด้วย legacy อย่างเดียวได้ · ใช้ legacy ก่อน T1 · T2 ไม่รับ legacy (ไม่หักเมื่อล้ม) · `HeroHeartSpendIdRules` map เฉพาะเมื่อมี legacy |
+
+เทสต์ collider เดิม (`WorldMovementObstacleColliderSizeRulesTests`) ไม่แตะ
+
+## เสี่ยง compile (ตรวจด้วยการอ่าน)
+
+- ไฟล์ใหม่ทั้งหมดอยู่ใน `FantasyMerchant.Runtime` / `FantasyMerchant.Tests.Editor` · ไม่มีชื่อคลาส/ไฟล์ซ้ำ (ตรวจด้วย grep `class X\b`)
+- `WorldMovementCoverageSolidHost` เปลี่ยนเป็น `public` เพราะไม่มี `InternalsVisibleTo` (เทสต์ต้องเรียก)
+- `BossHeartItemRules.CountTier/TryConsumeTier` เปลี่ยนพารามิเตอร์ `InventorySystem` → `IInventorySystem` — caller เดิมส่ง `InventorySystem` ยัง bind ได้ (implicit conversion); ไม่มีการใช้เป็น method group
+- `CityBuildingSystem` อ้าง `FantasyMerchant.Inventory.BossHeartItemRules` แบบเต็ม (ไม่มีคลาสชื่อ `Inventory` ใน namespace `FantasyMerchant` ที่จะชน — ตรวจแล้ว)
+- `LoanSharkLoanPlanReadBridge.TryGetPlanTerms` ใช้ `is not` + pattern `is int p` (C# 9 — ไฟล์เดิมใช้ `is not` อยู่แล้ว)
+- `LoanSharkApeBorrowOfferPanel` เพิ่ม `using FantasyMerchant.Economy;` · `Object` = `UnityEngine.Object` (ไม่มี `using System;` ในไฟล์)
+- `EconomyDashboard` ใช้ field `ledger` (LedgerSystem) ซึ่งอาจ null ตอน refresh → เช็กแล้ว
+- เทสต์ `WorldCoverageSolidV9Tests` ใช้ `Sprite.Create` + `NpcShopMerchantNpc` ที่มี `[RequireComponent(typeof(Collider2D))]` — เพิ่ม BoxCollider2D ก่อน AddComponent แล้ว · `Awake` ของ NpcShopMerchantNpc รันใน EditMode? (MonoBehaviour ไม่มี `[ExecuteAlways]` → ไม่รัน)
+- `HeroManagementPanel` comment `/* */` แทรกก่อน `;` (ถูก syntax)
+
+## VERIFY / ทำบางส่วน / งานค้าง
+
+- ยังไม่ compile / ไม่รันเทสต์ / ไม่ได้ดูในเกม
+- **ฐานอาคาร** สมมุติว่า pivot sprite อยู่กลาง/ล่างตาม `sprite.bounds` — ถ้า pivot ไม่ปกติ ฐานอาจเลื่อน (ต้องดูภาพ)
+- **Placed_* footprint** สมมุติว่าตำแหน่ง marker = กลาง footprint · อาจบังคลิก/ทางเดินบน pad (§19.1 ทางเดิน ≥ 2.0) → ต้องทดสอบมือ
+- **WaterZone** ที่มีสะพานทับ → ไม่ใส่ collider (ใช้การบล็อกตำแหน่งเดิม `LakeBridgeWalkableRules.BlocksHeroMovement` ใน Forest) · WaterZone ใน ShopInterior หลายฉากได้ collider เต็มกรอบ inset 0.3
+- `NpcShop*Merchant` เดิมได้วงกลม 0.3 local จาก `WorldMovementActorColliderBridge.EnsureOnType` (เฉพาะช่วง bootstrap) — host ใหม่ปรับเป็น 0.35 world และครอบคลุมตัวที่เกิดทีหลัง
+- ป้าย UI เป็นภาษาอังกฤษ เพราะ TMP font ที่ใช้ (`LiberationSans SDF`) ไม่มีอักษรไทย — ข้อความไทยตาม prompt จะเป็นกล่องสี่เหลี่ยม (Q25)
+- สูตรกู้ใน `LoanInfoDisplayRules` **ลอก** จาก `CityFinanceSystem.TryTakeLoan/TickDailyFinance` (ล็อก) — ถ้าสูตรต้นทางเปลี่ยน ตัวเลขแสดงจะเพี้ยน
+- **พบ bug เดิม (ไม่แก้):** `LoanSharkLoanPlanReadBridge.TryGetPrincipal` หา field ด้วย `NonPublic` อย่างเดียว แต่ `LoanPlan.planId/principal` เป็น public → คืน fallback 10,000 เสมอ (บังเอิญตรงกับ CSV STARTER) — method ใหม่ใช้ Public|NonPublic
+- `NpcShopSellActions.GetDisplaySellUnitPrice` ไม่มี UI ใดใช้แสดง (path ขายของ merchant shop) → ไม่ได้แก้
+- ป้องกันเมืองยังไม่เชื่อมกับการบุก (แค่แสดงข้อความ)
+- Q22: legacy `BossHeart` ใน reroll ให้ tier 1 (เท่ากับ T1) · `RaidBossEnemy.bossDropItemId` ยังเป็น `"BossHeart"` (field ไม่ถูกใช้แจกแล้วตั้งแต่ H2)
+- BossHeartManager GameObject อยู่ข้าม scene ไหม (DontDestroyOnLoad ของ bootstrapper) → VERIFY ในเกม
+- E / F / G (collision รอบเก่า) — A3/A4 รอบนี้ครอบคลุมส่วน walk-through 3 จุด + ฐานอาคาร ส่วนที่เหลือของ E/F/G ยังไม่ทำ
+
+## รอเจ้าของ (ทำใน Unity)
+
+1. รัน EditMode + PlayMode ทั้งชุด (โดยเฉพาะ 4 ไฟล์เทสต์ใหม่ + `MainSceneWiringTests`, `WorldMovementObstacleColliderSizeRulesTests`, `CityBuildingSystemTests`, `BossHeartUnifiedIdV9Tests`)
+2. วัดขนาด sprite อาคารจริง + ตรวจ importer/PPU
+3. ภาพ before/after: ฐานอาคาร (เดินหลังหลังคาได้), NPC ร้าน, ขอบน้ำ/สะพาน, Placed_* บน pad
+4. Manual NC-A.1–A.7
+5. QA S01–S10 / U01–U07
+6. ตรวจความรู้สึกวันละ 20 นาที (TimeSystem) เทียบ GameClock 24 นาที
+
+## คำถามใหม่
+
+24. **Q24:** `TimeSystem` (วัน/settlement/ฟาร์ม/บุก) กับ `GameClock` (กลางวันกลางคืน/ตลาดกลางคืน/HUD เวลา) เดินคนละความเร็ว (20 vs 24 นาที/วันหลังแก้) — ให้ sync กันไหม เช่นตั้ง `GameClock.timeScale` = 72 (50 วิ/ชม.) หรือให้ GameClock ตาม TimeSystem
+25. **Q25:** ป้ายภาษาไทย ("รายได้/วัน", "ยังไม่มีผลต่อการบุก") ต้องมี TMP font ไทย — จะเพิ่ม font asset/fallback ไหม หรือใช้อังกฤษต่อ
+26. **Q26:** อนุญาตให้ `CityFinanceSystem` เพิ่ม API อ่านเงื่อนไขแผนกู้ (แทน reflection + สูตรลอก) ไหม
+27. **Q27:** `Main.unity:578` — ยืนยันให้คง 50 ใน scene (ไม่งั้นค่าในโค้ดไม่มีผล)
