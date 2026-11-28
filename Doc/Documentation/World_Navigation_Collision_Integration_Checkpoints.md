@@ -273,3 +273,56 @@ Checkpoint แยก: ไฟล์นี้ · แผนรวม: `UI_Polish_Im
 ---
 
 *อัปเดต: 2026-05-26 — Tag-based blocking wired; manual STEPS 2–7 + NC-E รอมิ้ว Play Mode*
+
+---
+
+## NC-S · ร้านค้า/NPC ในร้าน: เดินทะลุไม่ได้ + สเกลถูกต้อง (2026-11-28, สาขา `feature/v9-targeted-fixes`)
+
+**อาการที่มิ้วเจอ:** ใน `ShopInterior_*` เดินทะลุ NPC ร้านค้า (`mawinie_npc`) ได้ และจุดร้าน/NPC เป็นจุดเล็กจิ๋ว
+
+### ต้นเหตุ (ยืนยันจากโค้ด ไม่ใช่เดา)
+
+| # | ไฟล์ | ปัญหา |
+|---|------|-------|
+| 1 | `World/WorldMovementPlayAreaBoundsRules.cs:45` | play area ของร้านคิดจาก `ShopInteriorDef.PlayerSpawn` **(0, −2.5)** แต่ห้องจริง (floor / walls / `PatrolZone`) สร้างรอบ `ShopInteriorRoot` ที่ **(0, 0)** → กล่องเลื่อนต่ำไป 2.5 หน่วย ทำให้แถบ y > +0.5 (ที่พ่อค้ายืนอยู่ที่ y = 0.5) ถูกอ่านว่า **อยู่นอก play area** |
+| 2 | `Map/ShopInteriorNpcSpawner.cs`, `Map/CityIndoorShopDoorBootstrap.cs` | `Sprite.Create(..., 64f)` บน `Texture2D.whiteTexture` ที่เป็น **4×4 px** → sprite = 4/64 = **0.0625 หน่วย** ทั้งที่ทุก `localScale` เขียนไว้แบบคิดว่า sprite = 1 หน่วย → NPC/ประตูที่ตั้งใจให้กว้าง 2.2 วาดออกมา **0.14** |
+
+**ลูกโซ่ของข้อ 1 คือเหตุที่เดินทะลุ:** `WorldMovementBlockingRules.ResolveMovement` เห็นช่องต้นทางเป็น blocked → เข้า branch `WorldMovementStuckEscapeRules.AllowMoveWhileStuck` → `return to` คือ **อนุญาตทุกการเคลื่อนที่** → blocking ปิดทั้งก้อนในครึ่งบนของทุกห้องร้าน รวมถึง solid circle รัศมี 0.35 ของพ่อค้า
+
+### การแก้ (ไฟล์ใหม่ + แก้จุดเดียวในไฟล์เดิม)
+
+| ไฟล์ | สถานะ | สาระ |
+|------|-------|------|
+| `World/ShopInteriorPlayAreaRules.cs` | **ใหม่** | คิด bounds จากห้องจริง — ใช้ `PatrolZone` collider ที่ shell กำหนดขนาดไว้แล้วเป็นหลัก, fallback เป็น root/origin + `PatrolHalfExtents` |
+| `World/UnitWhiteSpriteRules.cs` | **ใหม่** | `ResolveUnitPixelsPerUnit` / `CreateUnitSprite` — ppu จากความกว้าง texture ให้ sprite = 1 หน่วยพอดี |
+| `World/WorldMovementPlayAreaBoundsRules.cs` | แก้ 4 → 3 บรรทัด | delegate ไป `ShopInteriorPlayAreaRules.BuildBoundsForInterior` |
+| `Map/ShopInteriorNpcSpawner.cs` | แก้ 3 จุด + 1 using | ppu → `UnitWhiteSpriteRules` (NPC / InteriorFloor / Exit_Door) |
+| `Map/CityIndoorShopDoorBootstrap.cs` | แก้ 1 จุด + 1 using | ppu → `UnitWhiteSpriteRules` (ประตูร้านบน CityIndoor) |
+| `Tests/Editor/ShopInteriorPlayAreaRulesTests.cs` | **ใหม่** | 6 เทส รวม regression test ที่ล็อกไว้ว่า bounds แบบ spawn-centred คือตัวที่รายงานจุดพ่อค้าว่าอยู่นอกพื้นที่ |
+
+**ไม่แตะ collider ใด ๆ:** collider ทุกตัวใน `ShopInteriorNpcSpawner` กำหนด `size` เองหมด (NPC trigger 1.8×1.8 · PatrolZone 11×7 · Exit_Door 2×1) และประตูบน CityIndoor ก็ 2×1.6 → การแก้ ppu เป็นงานภาพล้วน
+**ไม่แตะไฟล์ frozen** ตาม `AGENTS.md` และ **ไม่แก้เทสเดิมให้ผ่าน** ตาม V9 §16.4 (`WorldCoverageSolidV9Tests` ยังล็อกรัศมี solid ไว้ที่ 0.35 เดิม)
+
+### ขนาดหลังแก้ (world units)
+
+| วัตถุ | ก่อน | หลัง |
+|-------|------|------|
+| ประตูร้าน CityIndoor | 0.14 × 0.11 | **2.2 × 1.8** |
+| NPC ในร้าน | 0.14 × 0.14 | **2.2 × 2.2** |
+| พื้นห้อง `InteriorFloor` | 0.76 × 0.48 | **12.1 × 7.7** (คลุมห้อง 11 × 7) |
+| `Exit_Door` | 0.16 × 0.08 | **2.5 × 1.2** |
+
+### Gate
+
+- EditMode **1431/1431** ✅ (1425 เดิม + 6 ใหม่) — 2026-11-28 03:07Z
+- PlayMode **50/50** ✅ — 2026-11-28 03:08Z
+- Manual (รอมิ้ว): เข้า `ShopInterior_Fishing` → (ก) เห็น NPC/พื้น/ประตูขนาดปกติ (ข) เดินชนพ่อค้า → ตัน (ค) กด `[E]` ติดพ่อค้า → เปิดร้านได้ (ง) เดินออกประตู `Exit_Door` ได้ (จ) เดินไม่ออกนอกห้อง
+
+### ค้างไว้ (ยังไม่แก้ รอมิ้วตัดสิน)
+
+1. **solid ของพ่อค้าเล็กกว่าภาพ** — `WorldMovementCoverageSolidRules.ShopNpcSolidWorldRadius = 0.35` แต่ภาพกว้าง 2.2 → จะเห็นตัวละครซ้อนขอบ NPC ได้ ~0.25 ก่อนตัน ขยายต้องแก้ค่าที่ `WorldCoverageSolidV9Tests:122` ล็อกไว้ → ต้องขออนุมัติ owner
+2. **กำแพงห้อง `ShopInteriorBoundaryVisuals`** — `CreateWhiteSprite()` ยังใช้ ppu 64 และ `CreateWall` ปล่อย `BoxCollider2D` auto-size จาก sprite → collider กำแพงเหลือราว 0.75 × 0.03 เท่านั้น แก้แล้วกำแพงจะกลายเป็นของจริง (12 × 0.5) ซึ่งเป็นการเปลี่ยนพฤติกรรม จึงแยกเป็นสเตปถัดไป
+
+---
+
+*อัปเดต: 2026-11-28 — NC-S ปิด automated gate แล้ว · รอ manual ของมิ้ว*

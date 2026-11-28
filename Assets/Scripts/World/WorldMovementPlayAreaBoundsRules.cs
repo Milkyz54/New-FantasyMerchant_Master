@@ -42,9 +42,8 @@ namespace FantasyMerchant.World
 
             if (ShopInteriorRegistry.TryGetBySceneName(sceneName, out ShopInteriorDef interior))
             {
-                bounds = new Bounds(
-                    interior.PlayerSpawn,
-                    new Vector3(interior.PatrolHalfExtents.x * 2f, interior.PatrolHalfExtents.y * 2f, 0.1f));
+                // The room is centred on ShopInteriorRoot, not on PlayerSpawn — see ShopInteriorPlayAreaRules.
+                bounds = ShopInteriorPlayAreaRules.BuildBoundsForInterior(interior);
                 return true;
             }
 

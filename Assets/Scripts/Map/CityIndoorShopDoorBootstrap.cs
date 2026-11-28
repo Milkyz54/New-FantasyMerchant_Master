@@ -1,5 +1,6 @@
 using System;
 using FantasyMerchant.NPC;
+using FantasyMerchant.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -152,7 +153,7 @@ namespace FantasyMerchant.Map
 
             SpriteRenderer sr = door.AddComponent<SpriteRenderer>();
             Texture2D tex = Texture2D.whiteTexture;
-            sr.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 64f);
+            sr.sprite = UnitWhiteSpriteRules.CreateUnitSprite(tex); // 64 ppu drew this 2.2-unit door at 0.14
             sr.color = new Color(0.35f, 0.55f, 0.85f, 0.9f);
             sr.sortingOrder = 5;
 

@@ -1,6 +1,7 @@
 using FantasyMerchant.Economy;
 using FantasyMerchant.House;
 using FantasyMerchant.NPC;
+using FantasyMerchant.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -123,11 +124,7 @@ namespace FantasyMerchant.Map
             go.transform.localScale = new Vector3(2.2f, 2.2f, 1f);
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
             Texture2D tex = Texture2D.whiteTexture;
-            sr.sprite = Sprite.Create(
-                tex,
-                new Rect(0f, 0f, tex.width, tex.height),
-                new Vector2(0.5f, 0.5f),
-                64f);
+            sr.sprite = UnitWhiteSpriteRules.CreateUnitSprite(tex); // 64 ppu drew this 2.2-unit NPC at 0.14
             sr.color = color;
             sr.sortingOrder = 6;
         }
@@ -156,7 +153,7 @@ namespace FantasyMerchant.Map
             floor.transform.localScale = new Vector3(halfExtents.x * 2.2f, halfExtents.y * 2.2f, 1f);
             SpriteRenderer sr = floor.AddComponent<SpriteRenderer>();
             Texture2D tex = Texture2D.whiteTexture;
-            sr.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 64f);
+            sr.sprite = UnitWhiteSpriteRules.CreateUnitSprite(tex);
             sr.color = new Color(0.42f, 0.40f, 0.36f, 1f);
             sr.sortingOrder = 0;
         }
@@ -195,7 +192,7 @@ namespace FantasyMerchant.Map
             exit.transform.localScale = new Vector3(2.5f, 1.2f, 1f);
             SpriteRenderer sr = exit.AddComponent<SpriteRenderer>();
             Texture2D tex = Texture2D.whiteTexture;
-            sr.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 64f);
+            sr.sprite = UnitWhiteSpriteRules.CreateUnitSprite(tex);
             sr.color = new Color(0.55f, 0.35f, 0.2f, 1f);
             sr.sortingOrder = 2;
             BoxCollider2D col = exit.AddComponent<BoxCollider2D>();
