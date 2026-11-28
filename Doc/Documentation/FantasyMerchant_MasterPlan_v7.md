@@ -15,65 +15,67 @@
 
 ---
 
-## 📌 สถานะปัจจุบัน (sync 2026-05-29 · branch `pr-1` · เครื่องใหม่)
+## 📌 สถานะปัจจุบัน (sync **2026-11-28** · branch `pr-1` · HEAD `1dbde07`)
 
-> เอกสาร v7 นี้ = **Game Design Bible + Prompt แรก** (2026-04) · โปรเจกทำไปไกลกว่า Part 4 มากแล้ว  
-> ใช้บล็อกนี้ + เอกสารอ้างอิงเป็น **ความจริงล่าสุด** — อย่าอ่าน Part 3/4 ด้านล่างเป็นสถานะปัจจุบัน
+> เอกสาร v7 นี้ = **Game Design Bible + Prompt แรก** (2026-04) · โปรเจกต์เดินไปไกลกว่า Part 3/4 มากแล้ว
+> ใช้บล็อกนี้เป็น **ความจริงล่าสุด** — Part 3/4 ด้านล่างเก็บไว้เป็นบันทึกประวัติ **อย่าอ่านเป็นสถานะปัจจุบัน**
 
-### ลำดางานหลัก (Post-Hero)
+### ตัวเลขจริงในโปรเจกต์ (นับจากโค้ด 2026-11-28)
 
-| # | ชุดงาน | สถานะ |
-|---|--------|--------|
+| รายการ | ค่า |
+|--------|-----|
+| **EditMode** | **1,243 / 1,243 Passed** (0 failed) |
+| **PlayMode** | **44 / 44 Passed** |
+| Compile error | 0 |
+| สคริปต์ runtime | 1,379 ไฟล์ |
+| ไฟล์เทส | EditMode 358 · PlayMode 7 |
+| Scenes | 21 |
+| ข้อมูลเกม | CSV 40 (20 ไฟล์ `Fixed_*` **ไม่ถูกโหลดตอนรัน**) · JSON 30 |
+| ดันเจี้ยน | **20 ชั้น** · ผัง ASCII ครบ 20 |
+| Unity | 6000.3.12f1 |
+
+### ลำดับงานหลัก (Post-Hero) — แก้ให้ตรงความจริงแล้ว
+
+| # | ชุดงาน | สถานะจริง |
+|---|--------|-----------|
 | [0] | Phase 4 Utilities §U1–U7 | ✅ OFFICIAL CLOSE (2026-05-22) |
 | [1] | Hero System HS1–HS13 | ✅ OFFICIAL CLOSE (2026-05-24) |
 | [2] | Merchant Progression MP1–MP5 | ✅ OFFICIAL CLOSE (2026-05-24) |
 | [3] | Building data P2 (buff JSON) | ✅ OFFICIAL CLOSE (2026-05-20) |
 | [4] | UI Polish P1-A/B/C | ✅ OFFICIAL CLOSE (2026-05-26) |
-| [4] | UI Polish P2–P6 | ⏳ ยังไม่เริ่ม |
-| [4] | Phase NC (World Collision) | 🔄 โค้ดลงครบ · **manual ค้าง · เลื่อนท้ายสุด** (มิ้ว 2026-05-29) |
-| [5a] | FarmEquipment_Craft (ข้อมูล/สูตร) | 🔄 **บางส่วน** — Common tools + วัตถุดิบ gather ลง ItemDB แล้ว · Rare/Fishing/Deco/สูตร ยัง `[ ]` |
-| [5b] | Farm Enhancement (ระบบ) | 🔄 **WF-LOOP ✅** (2026-05-29) · ถัดไป [5a] data |
+| [4] | UI Polish **P2–P6** | ✅ **OFFICIAL CLOSE (2026-06-23)** — *v7 เดิมเขียนว่า "ยังไม่เริ่ม" ซึ่งไม่ตรงแล้ว* |
+| [4] | Phase NC (World Collision) | 🔄 **โค้ดถึง Fix 12** · ⏳ **manual ค้าง 17 ข้อ** |
+| [5a] | FarmEquipment_Craft | ✅ **OFFICIAL CLOSE (2026-05-30)** — *v7 เดิมเขียนว่า "บางส่วน"* |
+| [5b] | Farm Enhancement | ✅ **OFFICIAL CLOSE (2026-05-29→31)** — *v7 เดิมเขียนว่า "WF-LOOP"* |
+| [6] | Lake Zone §L1–L10 · Dungeon §Dg1–Dg13 | ✅ OFFICIAL CLOSE (2026-05-21) |
+| [7] | FoodCraft Buff §FC-A · WeaponCraft §WC-A | ✅ OFFICIAL CLOSE (2026-05-24 / 05-20) |
+| **[8]** | **Shop Front / Commerce Lane** | ✅ **OFFICIAL CLOSE (2026-09-13)** 🆕 ไม่มีใน v7 เดิม |
+| **[9]** | **Core Loop Rebalance** | 🔄 **โค้ด+เทสครบ · ⏳ manual ค้างทั้งชุด** 🆕 ไม่มีใน v7 เดิม |
 
-### Regression ล่าสุด (ยืนยันระบบเดิมไม่พัง · 2026-05-29 เครื่องใหม่)
+### 🆕 [9] Core Loop Rebalance (2026-10-23 → 11-28)
 
-| Platform | ผล | หมายเหตุ |
-|----------|-----|----------|
-| **EditMode** | **814/814 Passed** | หลัง C-2 (+7 tests) |
-| **PlayMode** | **44/44 Passed** (2026-05-29) | มิ้ว re-run หลัง C-2 manual |
+เกิดจาก audit พบว่าระบบ ~20 ชุด **ไม่ได้คุยกัน** — ดันเจี้ยนไม่มีความเสี่ยง/ขีดจำกัด และจ่าย gold มากจนฟาร์ม·คราฟ·เมืองไม่จำเป็น
+**เอกสารแกน:** [`CoreLoop_Rebalance_v1.md`](../Design/CoreLoop_Rebalance_v1.md)
 
-ชุด regression หลักที่ยืนยันผ่าน: `SaveSystemTests` · `MarketSystemTests` · `HeroSystemsTests` · `FarmLifecycleTests` · `FarmPlotPersistenceHardeningTests` · `MainSceneWiringTests` · `DelinquencySystemTests` · `BossRaidManagerTests` · `SeasonSystemTests` · `MultiSceneZoneIntegrationTests` · ฯลฯ
+| ขั้น | สิ่งที่ทำ | commit | automated |
+|------|-----------|--------|-----------|
+| — | ตีโดนมอน −5 → **−1 stamina** (ผ่าน balance bridge เพราะค่าฝังใน 21 scene) | `313ba70` | ✅ |
+| 3a | **ดันเจี้ยน 10 → 20 ชั้น** · ผังใหม่ 10 ชั้น · มอน **30 ตัว/ชั้น** · scaling ถึง HP ×14.3 | `adcfa8e` | ✅ |
+| 3b | **บอสประจำทุกชั้น** — เคลียร์มอน → บอสเกิดไล่ตี → ล้มบอสบันไดจึงเปิด | `15fb40d` | ✅ |
+| 3c | **เศรษฐกิจ** — ราคาตามความหายาก · ลด gold เคลียร์ชั้น 10 เท่า · ขายวัตถุดิบได้ทุกร้าน | `f6e22eb` | ✅ |
+| 3d | **โทษ** — ตาย / กลับไม่ทันเที่ยงคืน = เสียของครึ่งหนึ่ง | `dcb1300` `1dbde07` | ✅ |
 
-### ✅ FT-VERIFY ปิดแล้ว (2026-05-29)
+**ผลที่ตั้งใจ:** รายได้ย้ายจาก "gold ตอนเคลียร์ชั้น" ไปอยู่ที่ "ของที่แบกกลับมาขาย" → การตัดสินใจ *ลงอีกชั้น หรือกลับไปขาย* จึงมีน้ำหนัก
 
-**Checkpoint:** [`FarmTools_FreeformTilling_VERIFY_Checkpoint.md`](FarmEnhancement/FarmTools_FreeformTilling_VERIFY_Checkpoint.md) — **OFFICIAL CLOSE**
+### ⏳ ค้างอยู่ตอนนี้ (เรียงตามความสำคัญ)
 
-| ส่วน | สถานะ |
-|------|--------|
-| **A — EditMode** | ✅ 801/801 |
-| **B — Manual** | ✅ 5/5 (มิ้ว sign-off) |
-| **PlayMode regression** | ✅ 44/44 |
-
-**🛑 ถัดไป:** [5a] `FarmEquipment_Craft` §FE-PF (ข้อมูล/สูตร)
-
-### ✅ C-2 Water/Harvest ปิดแล้ว (2026-05-29)
-
-**Checkpoint:** [`FarmWorldTile_WaterHarvest_C2_VERIFY_Checkpoint.md`](FarmEnhancement/FarmWorldTile_WaterHarvest_C2_VERIFY_Checkpoint.md) — **OFFICIAL CLOSE**
-
-| ส่วน | สถานะ |
-|------|--------|
-| **A — EditMode** | ✅ 814/814 |
-| **B — Manual** | ✅ มิ้ว sign-off |
-| **C — PlayMode regression** | ✅ 44/44 |
-
-**World Farm Loop:** FT-VERIFY → C-1 → C-2 = **ขุด→ปลูก→รด→เก็บ** บน `WorldFarmTile` ✅
-
-**Checkpoint:** [`FarmActivePlanting_C1_VERIFY_Checkpoint.md`](FarmEnhancement/FarmActivePlanting_C1_VERIFY_Checkpoint.md) — **OFFICIAL CLOSE**
-
-| ส่วน | สถานะ |
-|------|--------|
-| **A — EditMode** | ✅ 807/807 |
-| **B — Manual** | ✅ B-1–B-8 มิ้ว · B-9 regression proxy |
-| **C — PlayMode regression** | ✅ 44/44 |
+| # | เรื่อง | รายละเอียด |
+|---|--------|------------|
+| 1 | **Manual verify ค้าง 2 track** | Core Loop (3a–3d) ยังไม่มีใครเล่นจริงเลย · Phase NC เหลือ 17 ข้อ |
+| 2 | **กราฟิก** | ทั้งเกมยังเป็นสี่เหลี่ยมสีล้วน — **ตัวบล็อกใหญ่สุดของการปล่อยเดโม** |
+| 3 | ระบบนอกแกนที่ตั้งใจพักไว้ | มลภาวะ/carbon · สุขาภิบาล · แต่งงาน · แต่งบ้าน (ไม่ลบ แค่ไม่โชว์ในเดโม) |
+| 4 | ยังไม่มีในโค้ด | เงินเฟ้อ · ขั้นภาษี · Steam Cloud · Localization · จ้าง NPC ทำงานแทน · ระบบขุดแร่ |
+| 5 | Save เข้ารหัส | เป็น **SHA256 signature (กันแก้ไข)** ไม่ใช่การเข้ารหัสจริง |
 
 ### Phase A (v7 Part 4) vs ความจริงใน repo
 
@@ -82,12 +84,16 @@
 | A1 HP Bar | ✅ มี (`HPBarUI`) |
 | A2 Sleep + Save | ✅ มี (`SleepPanel`, `HouseInteraction`) |
 | A3 Daily Summary | 🟡 มี panel — logic เต็ม (grade/debt) ยังไม่ครบ spec v7 |
-| A4 Quit Game | 🟡 ตรวจใน repo แยก |
-| A5 Crafting | ✅ มีหลายระบบ (FoodCraft, WeaponCraft ฯลฯ) |
+| A4 Quit Game | ✅ มี (`PauseMenuSetup` — Save & Quit) |
+| A5 Crafting | ✅ มีหลายระบบ (FoodCraft, WeaponCraft, FarmEquipment) |
 | A6 Kappa | ✅ OFFICIAL CLOSE |
-| A7 Contextual Tutorial | ⏳ รอ UI Polish P2 Onboarding |
+| A7 Contextual Tutorial | ✅ มาพร้อม UI Polish P2 Onboarding (CLOSE 2026-06-23) |
+
+> บันทึกรายละเอียดของแต่ละ track อยู่ในไฟล์ checkpoint ของตัวเอง (`Doc/Documentation/*_Integration_Checkpoints.md`)
+> ไฟล์ก่อนอัปเดตรอบนี้: `FantasyMerchant_MasterPlan_v7.backup.md`
 
 ---
+
 
 ## สารบัญ (v7.0)
 
