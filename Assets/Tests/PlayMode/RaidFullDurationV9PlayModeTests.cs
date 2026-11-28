@@ -31,6 +31,11 @@ namespace FantasyMerchant.Tests.PlayMode
         [SetUp]
         public void SetUp()
         {
+            // The play-mode runner reuses this fixture instance, so a counter left over from the
+            // previous test keeps climbing — which is why these tests passed alone and failed in the
+            // suite, reporting 2 and 3 payouts where one happened.
+            bossDefeatedEvents = 0;
+
             ResetInstance(typeof(LedgerSystem));
             ledger = New("ledger").AddComponent<LedgerSystem>();
             ledger.Initialize();
@@ -51,8 +56,11 @@ namespace FantasyMerchant.Tests.PlayMode
             StartRaidWithBoss();
         }
 
-        [TearDown]
-        public void TearDown()
+        // UnityTearDown, not TearDown: in play mode Object.Destroy is deferred to the end of the
+        // frame, so objects from one test were still alive — and still subscribed to raid events —
+        // when the next test began, which made event counts accumulate across the suite.
+        [UnityTearDown]
+        public IEnumerator UnityTearDown()
         {
             for (int i = created.Count - 1; i >= 0; i--)
             {
@@ -64,6 +72,8 @@ namespace FantasyMerchant.Tests.PlayMode
 
             created.Clear();
             ResetInstance(typeof(LedgerSystem));
+
+            yield return null;
         }
 
         [UnityTest]

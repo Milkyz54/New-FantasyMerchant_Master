@@ -50,7 +50,9 @@ namespace FantasyMerchant.Tests.Editor
 
             Assert.IsTrue(NpcShopSellActions.TrySellOneFromBag("FlowerFeed", NpcMerchantShopKind.MaterialShop));
             Assert.AreEqual(1, inv.GetCount("FlowerFeed"));
-            Assert.AreEqual(8, led.Gold);
+            // V9 §4.3 — a shop-bought item sells back for at most floor(npcBuyPrice x 0.95),
+            // so FlowerFeed at a buy price of 8 returns 7. Pre-rule this test expected 8.
+            Assert.AreEqual(7, led.Gold);
 
             Object.DestroyImmediate(invGo);
             Object.DestroyImmediate(ledGo);

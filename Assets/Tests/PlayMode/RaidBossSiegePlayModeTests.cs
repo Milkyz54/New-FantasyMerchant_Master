@@ -27,8 +27,11 @@ namespace FantasyMerchant.Tests.PlayMode
             ResetStaticSingletonProperty(typeof(LedgerSystem), "Instance");
         }
 
-        [TearDown]
-        public void TearDown()
+        // UnityTearDown, not TearDown: in play mode Object.Destroy is deferred to the end of the
+        // frame, so objects from one test were still alive — and still subscribed to raid events —
+        // when the next test began, which made event counts accumulate across the suite.
+        [UnityTearDown]
+        public IEnumerator UnityTearDown()
         {
             for (int i = _created.Count - 1; i >= 0; i--)
             {
@@ -40,6 +43,8 @@ namespace FantasyMerchant.Tests.PlayMode
 
             _created.Clear();
             ResetStaticSingletonProperty(typeof(LedgerSystem), "Instance");
+
+            yield return null;
         }
 
         [UnityTest]
@@ -91,7 +96,7 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator RuinEvent_SetsRaidToFailed()
+        public IEnumerator RuinEvent_LeavesRaidRunning_Q30()
         {
             SiegeHarness harness = CreateSiegeHarness(maxDurability: 10);
             var raidGo = new GameObject("raid");
@@ -105,16 +110,20 @@ namespace FantasyMerchant.Tests.PlayMode
                 "OnCityStructureRuined",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(onRuined);
+            // Q30: a ruin no longer removes the boss. The raid runs until the boss dies or time is up.
             harness.Boss.OnCityStructureDestroyed += building =>
             {
-                SetField(raid, "activeBoss", null);
                 onRuined.Invoke(raid, new object[] { building });
             };
 
             yield return null;
             InvokeTrySiege(harness.Boss, harness.Building);
 
-            Assert.AreEqual(BossRaidManager.RaidState.Idle, raid.State);
+            // Q30 — losing a building costs the raid-clear bonus, not the raid itself.
+            Assert.AreEqual(
+                BossRaidManager.RaidState.Active,
+                raid.State,
+                "A destroyed building must not end the raid; only boss death or the timeout does.");
             yield return null;
         }
 

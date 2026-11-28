@@ -8,6 +8,27 @@ namespace FantasyMerchant.Tests.Editor
     {
         private GameObject wall;
 
+        /// <summary>
+        /// This fixture asserts that a point away from its own wall is clear, so it has to own the scene
+        /// it measures. Other suites leave Ground-layer colliders behind — the runtime bootstraps build
+        /// them and nothing tears them down — and one of them sat close enough to (4, 0) to make the
+        /// "nothing here" assertion fail when the whole suite ran, while passing on its own.
+        /// </summary>
+        [SetUp]
+        public void SetUp()
+        {
+            int ground = DungeonFloorLayoutPhysics.GroundLayer;
+            Collider2D[] stray = Object.FindObjectsByType<Collider2D>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < stray.Length; i++)
+            {
+                if (stray[i] != null && stray[i].gameObject.layer == ground)
+                {
+                    Object.DestroyImmediate(stray[i].gameObject);
+                }
+            }
+        }
+
         [TearDown]
         public void TearDown()
         {
