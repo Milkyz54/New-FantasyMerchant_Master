@@ -50,10 +50,6 @@ namespace FantasyMerchant.City
             s_owner = null;
             LastSettledDayIndex = -1;
             s_lastOrder.Clear();
-            if (buildings == null)
-            {
-                buildings = Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
-            }
         }
 
         public struct Result
