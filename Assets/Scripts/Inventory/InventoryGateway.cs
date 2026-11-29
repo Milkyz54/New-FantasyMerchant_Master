@@ -59,6 +59,11 @@ namespace FantasyMerchant.Inventory
 
             string id = itemId.Trim();
 
+            if (owner == InventoryOwner.HouseDecoration)
+            {
+                return 0; // owned by HouseDecorationSystem, see TryAddTo
+            }
+
             if (owner == InventoryOwner.HeroBag)
             {
                 HeroInventorySystem hero = HeroInventorySystem.Instance;
@@ -91,6 +96,16 @@ namespace FantasyMerchant.Inventory
 
             string id = itemId.Trim();
             int qty = Mathf.Max(1, quantity);
+
+            if (owner == InventoryOwner.HouseDecoration)
+            {
+                // Furniture lives in HouseDecorationSystem with its own save. Refuse rather than put
+                // it in a store the decoration UI never reads - a silent fallback here would hide
+                // the furniture exactly the way the other stores hid items.
+                Debug.LogWarning(
+                    $"[InventoryGateway] '{id}' belongs to HouseDecorationSystem; add it through that system.");
+                return false;
+            }
 
             if (owner == InventoryOwner.HeroBag)
             {
@@ -134,6 +149,11 @@ namespace FantasyMerchant.Inventory
 
             string id = itemId.Trim();
             int qty = Mathf.Max(1, quantity);
+
+            if (owner == InventoryOwner.HouseDecoration)
+            {
+                return false; // owned by HouseDecorationSystem, see TryAddTo
+            }
 
             if (owner == InventoryOwner.HeroBag)
             {

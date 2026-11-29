@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using FantasyMerchant.Economy;
 
 namespace FantasyMerchant.Inventory
@@ -10,7 +10,15 @@ namespace FantasyMerchant.Inventory
         Main = 0,
 
         /// <summary>Per-hero bag, 20 slots, what the player opens with [I].</summary>
-        HeroBag = 1
+        HeroBag = 1,
+
+        /// <summary>
+        /// The third store: <c>House.HouseDecorationSystem.virtualInventory</c>, with its own save
+        /// through <c>HouseDecorationSaveBridge</c>. Its own summary says "virtual furniture inventory
+        /// (not main InventorySystem)" — furniture is seen and placed from the house decoration UI,
+        /// never from the hero bag. Plan V9 line 22 says three stores; this is the one easily missed.
+        /// </summary>
+        HouseDecoration = 2
     }
 
     /// <summary>
@@ -38,7 +46,14 @@ namespace FantasyMerchant.Inventory
         {
             "weapon", "armor", "head", "ring", "tool",
             "food", "food_hp", "food_stamina", "meat", "fish",
-            "mineral", "material", "natural", "mushroom_gift", "special_seed"
+            "mineral", "material", "natural", "mushroom_gift", "special_seed",
+
+            // TRACED 2026-11-29, and it corrected this table. Harvested crops go to the hero bag via
+            // FarmHarvestItemPickupBridge, not to the main store as first written here. The owner's
+            // own screenshot shows Cucumber (crop_harvest) x7 sitting in the bag. Had the first
+            // version been used to migrate the farm, the harvest would have moved out of the bag the
+            // player watches — the very bug this table exists to prevent.
+            "crop_harvest"
         };
 
         /// <summary>
@@ -47,8 +62,22 @@ namespace FantasyMerchant.Inventory
         /// </summary>
         private static readonly string[] MainStoreCategories =
         {
-            "seed", "crop_harvest", "animal_product", "animal_livestock", "animal_feed",
-            "farm_decoration", "fishing_supply", "wedding", "npc_only"
+            // TRACED: AnimalFarmSystem adds produce and feed through InventorySystem.AddItem.
+            "animal_product", "animal_livestock", "animal_feed",
+
+            // NOT YET TRACED to a call site. Left on the main store, which cannot refuse an item for
+            // want of space, so a wrong guess here costs nothing until someone traces it. Plan §11.2
+            // asks for the whole matrix to be traced before it is relied on.
+            "seed", "fishing_supply", "wedding", "npc_only"
+        };
+
+        /// <summary>
+        /// Furniture: bought and placed through <c>HouseDecorationSystem</c>, which keeps its own
+        /// inventory and its own save file. It never passes through either of the other two stores.
+        /// </summary>
+        private static readonly string[] HouseDecorationCategories =
+        {
+            "farm_decoration"
         };
 
         /// <summary>Unknown categories go to the main store: it cannot run out of room, so nothing is lost.</summary>
@@ -79,6 +108,14 @@ namespace FantasyMerchant.Inventory
                 }
             }
 
+            for (int i = 0; i < HouseDecorationCategories.Length; i++)
+            {
+                if (string.Equals(HouseDecorationCategories[i], key, StringComparison.OrdinalIgnoreCase))
+                {
+                    return InventoryOwner.HouseDecoration;
+                }
+            }
+
             return FallbackOwner;
         }
 
@@ -102,9 +139,11 @@ namespace FantasyMerchant.Inventory
         /// <summary>Every category this table knows, so a test can prove none was left unclaimed.</summary>
         public static string[] GetKnownCategories()
         {
-            var all = new string[HeroBagCategories.Length + MainStoreCategories.Length];
+            var all = new string[
+                HeroBagCategories.Length + MainStoreCategories.Length + HouseDecorationCategories.Length];
             HeroBagCategories.CopyTo(all, 0);
             MainStoreCategories.CopyTo(all, HeroBagCategories.Length);
+            HouseDecorationCategories.CopyTo(all, HeroBagCategories.Length + MainStoreCategories.Length);
             return all;
         }
 

@@ -19,7 +19,8 @@ namespace FantasyMerchant.Tests.Editor
                      {
                          "weapon", "armor", "head", "ring", "tool",
                          "food", "food_hp", "food_stamina", "meat", "fish",
-                         "mineral", "material", "natural", "mushroom_gift"
+                         "mineral", "material", "natural", "mushroom_gift",
+                         "crop_harvest"
                      })
             {
                 Assert.AreEqual(
@@ -34,8 +35,8 @@ namespace FantasyMerchant.Tests.Editor
         {
             foreach (string category in new[]
                      {
-                         "seed", "crop_harvest", "animal_product", "animal_livestock",
-                         "animal_feed", "farm_decoration", "fishing_supply", "wedding"
+                         "seed", "animal_product", "animal_livestock",
+                         "animal_feed", "fishing_supply", "wedding"
                      })
             {
                 Assert.AreEqual(
@@ -125,17 +126,27 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void FieldPickupRule_DisagreesWithCategoryForBulkItems_OnPurpose()
+        public void Furniture_LivesInItsOwnStore()
+        {
+            // HouseDecorationSystem keeps its own inventory and its own save; furniture is seen and
+            // placed from the decoration UI, never from the hero bag. Plan line 22 says three stores.
+            Assert.AreEqual(
+                InventoryOwner.HouseDecoration,
+                InventoryOwnershipRules.ResolveOwnerForCategory("farm_decoration"));
+        }
+
+        [Test]
+        public void FieldPickupRule_IsByContext_NotCategory()
         {
             Assert.AreEqual(
                 InventoryOwner.Main,
-                InventoryOwnershipRules.ResolveOwnerForCategory("crop_harvest"),
-                "At rest a crop lives in the main store...");
+                InventoryOwnershipRules.ResolveOwnerForCategory("animal_product"),
+                "Barn produce is added straight to the main store by AnimalFarmSystem...");
 
             Assert.AreEqual(
                 InventoryOwner.HeroBag,
                 InventoryOwnershipRules.ResolveOwnerForFieldPickup(),
-                "...but picked up in the field it goes in the bag, so the player sees it.");
+                "...but anything picked up in the field goes in the bag, so the player sees it.");
         }
 
         [Test]
