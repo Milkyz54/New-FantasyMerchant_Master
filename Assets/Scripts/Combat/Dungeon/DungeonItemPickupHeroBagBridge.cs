@@ -1,4 +1,4 @@
-using FantasyMerchant.Inventory;
+﻿using FantasyMerchant.Inventory;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -41,6 +41,9 @@ namespace FantasyMerchant.Combat.Dungeon
                 return false;
             }
 
+            // "Items collected" in the daily report only ever counted farm harvest, so a dungeon run
+            // full of loot read as nothing. LedgerSystem is locked, so the count goes here.
+            DailyItemPickupTracker.Record(qty);
             ItemPickupNotifyBridge.NotifyDungeonCollected(id, qty);
             return true;
         }

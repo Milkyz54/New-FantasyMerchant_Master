@@ -1,4 +1,4 @@
-using FantasyMerchant.UI;
+﻿using FantasyMerchant.UI;
 using UnityEngine;
 
 namespace FantasyMerchant.Inventory
@@ -53,6 +53,7 @@ namespace FantasyMerchant.Inventory
                 return false;
             }
 
+            DailyItemPickupTracker.Record(qty);
             return true;
         }
     }

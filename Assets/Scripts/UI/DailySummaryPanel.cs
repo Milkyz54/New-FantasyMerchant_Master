@@ -3,6 +3,7 @@ using System.Text;
 using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Farm;
+using FantasyMerchant.Inventory;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -193,6 +194,11 @@ namespace FantasyMerchant.UI
                 bossSnapshotHearts = BossRaidDailyLootTracker.DailyHeartDrops;
                 bossSnapshotGold = BossRaidDailyLootTracker.DailyGoldDrops;
             }
+
+            // LedgerSystem.RecordTodayItemCollected is only called from farm harvesting, so a dungeon
+            // run full of loot reported nothing. Fold in what actually reached the hero bag.
+            int pickedUpToday = DailyItemPickupTracker.CaptureForDay(dayNumber);
+            itemsCollected = Mathf.Max(Mathf.Max(0, itemsCollected), pickedUpToday);
 
             // Always shown, even at zero. Hiding it at zero made "no boss killed today", "killed one
             // but the 10/8/6% roll missed" and "the system is broken" look identical in the report,
