@@ -185,9 +185,7 @@ namespace FantasyMerchant.Farm
                     continue;
                 }
 
-                // §11.3 — a seed bought at a shop lands in the hero bag, so reading only the main
-                // store stopped a plant-all with a bag full of seeds.
-                if (!FantasyMerchant.Inventory.InventoryGateway.TryRemoveAnywhere(seedItemId, 1))
+                if (InventorySystem.Instance == null || !InventorySystem.Instance.RemoveItem(seedItemId, 1))
                 {
                     break;
                 }
@@ -507,7 +505,7 @@ namespace FantasyMerchant.Farm
             SetButtonInteractable(button, true);
             CropData selected = seeds[index];
             string selectedSeedId = seedItemIds[index];
-            int count = FantasyMerchant.Inventory.InventoryGateway.CountTotal(selectedSeedId);
+            int count = InventorySystem.Instance != null ? InventorySystem.Instance.GetCount(selectedSeedId) : 0;
             SetButtonLabel(button, $"{BeautifySeedLabel(selectedSeedId)} x{count}");
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(() =>
@@ -1516,9 +1514,9 @@ namespace FantasyMerchant.Farm
             }
 
             CropData crop = ResolveCropForSeed(seedItemId);
-            if (crop == null)
+            if (crop == null || InventorySystem.Instance == null)
             {
-                Debug.LogWarning("[FarmPanel] Plant fail: no crop for seed.");
+                Debug.LogWarning("[FarmPanel] Plant fail: crop or inventory is null.");
                 return false;
             }
 
@@ -1527,7 +1525,7 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            if (!FantasyMerchant.Inventory.InventoryGateway.TryRemoveAnywhere(seedItemId, 1))
+            if (!InventorySystem.Instance.RemoveItem(seedItemId, 1))
             {
                 Debug.LogWarning($"[FarmPanel] Plant fail: no seed left ({seedItemId}).");
                 return false;
@@ -1536,7 +1534,7 @@ namespace FantasyMerchant.Farm
             bool planted = farmSystem.PlantCrop(tile, crop);
             if (!planted)
             {
-                FantasyMerchant.Inventory.InventoryGateway.TryAdd(seedItemId, 1);
+                InventorySystem.Instance.AddItem(seedItemId, 1);
                 Debug.LogWarning("[FarmPanel] Plant fail: FarmSystem rejected plant; seed refunded.");
             }
 
