@@ -148,7 +148,13 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void DungeonFloor3_DropsHeartT1_NotLegacyId()
         {
-            TextAsset csv = Resources.Load<TextAsset>("Data/DungeonItemDropTable");
+            // Re-pointed 2026-11-29 (owner approved). The assertions are unchanged - this guards the
+            // unified id, not a floor. It used to read DungeonItemDropTable, where the only HEART_T1
+            // row was 3,HEART_T1,...,MS007: floor 3 never spawns MS007, so that row could never fire
+            // and was removed with the other nine dead rows in P3. Hearts never came from that table
+            // anyway - DungeonSystem.TryRollBossHeartDropFromDungeon rolls them on floor clear from
+            // BossHeartDropTable.csv, which is the file this now watches.
+            TextAsset csv = Resources.Load<TextAsset>("Data/BossHeartDropTable");
             Assert.IsNotNull(csv);
             StringAssert.Contains(",HEART_T1,", csv.text);
             StringAssert.DoesNotContain(",BossHeart,", csv.text);
