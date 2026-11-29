@@ -1,4 +1,4 @@
-# World Navigation & Collision — Integration Checkpoints
+﻿# World Navigation & Collision — Integration Checkpoints
 
 > **สถานะ 2026-06-24:** โค้ด NC-A/B/C/D ลงครบ · **เปิดระบบแล้ว** (re-run Phase NC) · EditMode **1142/1142** หลังเปิด · manual Play Mode รอ verify
 >
@@ -475,4 +475,29 @@ LoadScene("Main")  →  ซีนดันเจี้ยนถูกทำล�
 
 ---
 
-*อัปเดต: 2026-11-29 — P1 ปิด automated gate · รอ manual ของมิ้ว*
+### เพิ่มเติม — ทำให้ฝั่งดันเจี้ยนตรวจสอบได้ (เจ้าของสั่ง 2026-11-29)
+
+**เรทดรอปไม่เปลี่ยน** หัวใจบอสยังสุ่มตามตารางเดิม BOSS_T1 **10%** · T2 **8%** · T3 **6%** (`BossHeartDropTable.csv`) บวก pity ที่ทำงานตั้งแต่ Phase2 ขึ้นไป
+
+ปัญหาคือฝั่งดันเจี้ยน `return false` เงียบ ๆ เจ้าของจึงแยกไม่ออกว่า "ตัวจัดการหาย" กับ "ทอยไม่ติด" ต่างกันตรงไหน ที่ 6–10% ต้องฆ่าบอสราว 20 ครั้งถึงจะเดาได้
+
+เพิ่ม log 2 บรรทัดใน `TryRollBossHeartDropFromDungeon` ให้เทียบเท่าฝั่ง raid:
+
+```
+[Dungeon] BossHeartManager not found — no heart roll.          ← ยังพัง
+[Dungeon] Boss heart roll: boss=BOSS_T1 floor=1 heart=False    ← ทำงานแล้ว แค่ทอยไม่ติด
+```
+
+`heart=False` คือผลปกติของ 90% ของการฆ่าบอส สิ่งที่พิสูจน์ว่าแก้สำเร็จคือ**บรรทัดที่สองโผล่มา** ไม่ใช่ `heart=True`
+
+### ยังไม่ได้แตะ รอเจ้าของตัดสิน
+
+`guaranteeFirstHeartDrop = true` → **หัวใจดวงแรกของเซฟยังได้แน่นอน** ดวงที่สองเป็นต้นไปจึงสุ่ม อันนี้อยู่ในแผน V9 §26 H2 ("10/8/6%, pity, first drop") จึงคงไว้ ถ้าเจ้าของอยากให้สุ่มล้วนตั้งแต่ดวงแรก แก้ flag เดียวที่ `BossHeartManager:14`
+
+### ข้อสังเกต ไม่ได้แก้
+
+`Mathf.Clamp(currentFloor, 1, 3)` → ชั้น 4–20 แมปเป็น `BOSS_T3` (6%) ทั้งหมด ตารางมีแค่ T1–T3 ถ้าอยากให้ชั้นลึกมีบอสเทียร์สูงกว่านี้ ต้องขยายตารางก่อน
+
+---
+
+*อัปเดต: 2026-11-29 — P1 ปิด automated gate (EditMode 1459/1459 · PlayMode 50/50) · รอ manual ของมิ้ว*

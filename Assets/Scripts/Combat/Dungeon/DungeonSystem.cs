@@ -879,15 +879,23 @@ namespace FantasyMerchant.Combat.Dungeon
 
             if (bossHeartManager == null)
             {
+                // The raid side logs this; the dungeon side used to fail silently, so there was no way
+                // to tell a missing manager apart from an unlucky roll.
+                Debug.LogWarning("[Dungeon] BossHeartManager not found — no heart roll.");
                 return false;
             }
 
             int bossTier = Mathf.Clamp(currentFloor, 1, 3);
             string bossId = $"BOSS_T{bossTier}";
-            return bossHeartManager.TryRollAndGrant(
+            bool granted = bossHeartManager.TryRollAndGrant(
                 bossId,
                 new DropContext { DungeonFloor = currentFloor, PlayerProxy = playerStats },
                 "DungeonClear");
+
+            // heart=False is the normal result: the table is 10/8/6%. What this line proves is that the
+            // roll happened at all.
+            Debug.Log($"[Dungeon] Boss heart roll: boss={bossId} floor={currentFloor} heart={granted}");
+            return granted;
         }
 
         private void HandleMonsterSpawned(SimpleEnemy enemy)
