@@ -1,4 +1,4 @@
-using FantasyMerchant.Combat.Dungeon;
+﻿using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.UI;
@@ -208,14 +208,9 @@ namespace FantasyMerchant.Player
 
                 // LoadScene only completes at the end of the frame, so Main's House and the house
                 // interior do not exist yet — resolving the respawn point now would search the scene
-                // the player just died in.
-                FantasyMerchant.Map.SceneDeferredInvoke.NextFrame(() =>
-                {
-                    activeStats = PlayerStats.Instance != null
-                        ? PlayerStats.Instance
-                        : UnityEngine.Object.FindFirstObjectByType<PlayerStats>();
-                    WarpPlayerToHouseSpawn();
-                });
+                // the player just died in. SceneDeferredInvoke cannot carry this across the load: its
+                // host object lives in the scene being unloaded, so the callback never ran at all.
+                DeathRespawnHouseBedRetryHost.Schedule(mainSceneName);
                 return;
             }
 
