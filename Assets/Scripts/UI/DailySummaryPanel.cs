@@ -177,11 +177,11 @@ namespace FantasyMerchant.UI
             int wildMushroomSnapshot,
             int winterForestSnapshot)
         {
-            string bossLootLine = string.Empty;
-            if (BossRaidDailyLootTracker.DailyGoldDrops > 0 || BossRaidDailyLootTracker.DailyHeartDrops > 0)
-            {
-                bossLootLine = $"\nBoss loot: +{BossRaidDailyLootTracker.DailyGoldDrops} gold, hearts {BossRaidDailyLootTracker.DailyHeartDrops}";
-            }
+            // Always shown, even at zero. Hiding it at zero made "no boss killed today", "killed one
+            // but the 10/8/6% roll missed" and "the system is broken" look identical in the report,
+            // which cost the owner two playtests to tell apart.
+            string bossLootLine =
+                $"\nBoss loot: +{BossRaidDailyLootTracker.DailyGoldDrops} gold, hearts {BossRaidDailyLootTracker.DailyHeartDrops}";
 
             int farmHarvestItemUnits = farmCropLedgerSnapshot >= 0
                 ? farmCropLedgerSnapshot
