@@ -12,6 +12,7 @@ TagManager:
   - FloorDeco
   - Bridge
   - Hazard
+  - Interactable
   layers:
   - Default
   - TransparentFX

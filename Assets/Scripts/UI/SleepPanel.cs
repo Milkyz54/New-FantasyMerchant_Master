@@ -4,7 +4,6 @@ using FantasyMerchant.Environment;
 using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Economy;
-using FantasyMerchant.Environment;
 using FantasyMerchant.Farm;
 using FantasyMerchant.Hero;
 using FantasyMerchant.House;

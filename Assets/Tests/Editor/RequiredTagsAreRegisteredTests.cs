@@ -35,7 +35,11 @@ namespace FantasyMerchant.Tests.Editor
                          DungeonFloorLayoutPhysics.HazardTag,
                          "SpawnZone",
                          "PlayerStart",
-                         "BossSpawn"
+                         "BossSpawn",
+
+                         // SceneSetupTool tags the house with this; it was never defined either,
+                         // which is the same omission Hazard was, just in an editor tool.
+                         "Interactable"
                      })
             {
                 Assert.IsTrue(
