@@ -86,12 +86,25 @@ namespace FantasyMerchant.Map
                 return;
             }
 
+            // The saved-position restore runs at order 1200 with a 90-frame window, so it outlives and
+            // out-orders this bridge and would drag the player back to wherever they last saved.
+            // Cancelling every frame also covers PlayerPositionPendingRestoreBridge re-arming it once
+            // Main and the player are ready, which a single cancel at schedule time would miss.
+            PlayerPositionMainLateApplyBridge.CancelPendingApply();
+
             Vector3 target = ResolveTarget();
-            ZoneSceneTeleport.ApplyToPlayer(stats.gameObject, target);
+
+            // Only correct an actual teleport. Walking away is the player's choice, so the arrival
+            // point is held against other systems, never against their input.
+            if (ZoneReturnAnchorRules.ShouldSnapBack(
+                    stats.transform.position, target, ZoneReturnAnchorRules.SnapBackRadius))
+            {
+                ZoneSceneTeleport.ApplyToPlayer(stats.gameObject, target);
+            }
+
             s_framesLeft--;
 
-            if (s_framesLeft <= 0
-                || Vector3.Distance(stats.transform.position, target) < 0.05f)
+            if (s_framesLeft <= 0)
             {
                 ClearPending();
                 PlayerPositionQuitPersistBridge.CaptureForSaveQuit();

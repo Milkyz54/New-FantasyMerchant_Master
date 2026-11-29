@@ -17,6 +17,18 @@ namespace FantasyMerchant.Map
         /// <summary>Gate half-height 1.0 + body radius 0.5 + margin.</summary>
         public const float GateClearance = 2f;
 
+        /// <summary>
+        /// A drift this large in one frame is a teleport, not walking: at base speed 4 a hero covers
+        /// about 0.07 units per frame. Used to tell "another bridge moved the player" apart from
+        /// "the player is walking away", so holding the arrival point never fights their input.
+        /// </summary>
+        public const float SnapBackRadius = 2f;
+
+        public static bool ShouldSnapBack(Vector3 current, Vector3 target, float snapBackRadius)
+        {
+            return Vector3.Distance(current, target) > Mathf.Max(0.01f, snapBackRadius);
+        }
+
         public static Vector3 ResolveInFrontOfGate(Vector3 gateWorld, float clearance)
         {
             float c = Mathf.Max(0.1f, clearance);

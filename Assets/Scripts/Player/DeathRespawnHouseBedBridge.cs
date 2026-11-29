@@ -1,5 +1,6 @@
-using FantasyMerchant.House;
+﻿using FantasyMerchant.House;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace FantasyMerchant.Player
 {
@@ -43,6 +44,13 @@ namespace FantasyMerchant.Player
             }
 
             HouseInteriorPlayerPositionBridge.SnapPlayerToWorld(wakePosition);
+
+            // SnapPlayerToWorld cancels the saved-position restore once, but
+            // PlayerPositionPendingRestoreBridge re-arms it as soon as Main and the player are ready,
+            // and that restore runs at order 1200 for 90 frames — which is what pulled the player back
+            // out of the house. Hold the bed for the first frames so it cannot.
+            FantasyMerchant.Map.ZoneWarpReturnLateApplyBridge.Schedule(
+                SceneManager.GetActiveScene().name, string.Empty, wakePosition);
             return true;
         }
 

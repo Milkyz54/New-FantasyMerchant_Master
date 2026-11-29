@@ -1,4 +1,4 @@
-using FantasyMerchant.Map;
+﻿using FantasyMerchant.Map;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -58,6 +58,27 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsFalse(
                 ZoneReturnAnchorRules.ClearsGateTrigger(
                     CommerceGate, CommerceGate, GateTriggerWorldSize, BodyRadius));
+        }
+
+        [Test]
+        public void SnapBack_CorrectsATeleport_ButNotWalking()
+        {
+            Vector3 target = new Vector3(6f, -2f, 0f);
+
+            // What actually happened: the saved-position restore dragged the hero to (18.28, -1.95).
+            Assert.IsTrue(
+                ZoneReturnAnchorRules.ShouldSnapBack(
+                    new Vector3(18.28f, -1.95f, 0f), target, ZoneReturnAnchorRules.SnapBackRadius),
+                "Another bridge teleporting the player away must be corrected.");
+
+            // One frame of walking at base speed 4 is about 0.07 units.
+            Assert.IsFalse(
+                ZoneReturnAnchorRules.ShouldSnapBack(
+                    target + new Vector3(0.07f, 0f, 0f), target, ZoneReturnAnchorRules.SnapBackRadius),
+                "Holding the arrival point must never fight the player's own movement.");
+
+            Assert.IsFalse(
+                ZoneReturnAnchorRules.ShouldSnapBack(target, target, ZoneReturnAnchorRules.SnapBackRadius));
         }
 
         [Test]
