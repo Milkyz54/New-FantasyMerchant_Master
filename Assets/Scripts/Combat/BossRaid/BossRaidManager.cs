@@ -311,6 +311,10 @@ namespace FantasyMerchant.Combat.BossRaid
                 alertUI = resolvedWarning;
             }
             UIManager.Instance?.ShowGlobalStatus($"Raid warning: {wave.bossId} incoming soon.");
+
+            // RaidAlertUI only exists in Main, so the panel above shows nothing in CityIndoor. This
+            // counts the last seconds down as text, which works in any scene.
+            BossRaidWarningCountdownHost.Schedule(wave.bossId, wave.warningSeconds);
             BossRaidCommerceSpawnBridge.NotifyTravelToCommerceZone();
             BossRaidDontDestroyOnLoadBridge.EnsurePinnedForRaid();
             yield return new WaitForSeconds(Mathf.Max(0f, wave.warningSeconds));
