@@ -43,9 +43,7 @@ namespace FantasyMerchant.UI
         private float hpRestorePercent = 1f;
         private float staminaRestorePercent = 1f;
         private int dayStartBalance;
-        private int dayStartItemCount;
         private int dayStartDungeonClears;
-        private int dayStartDungeonPickupCount;
         private bool daySnapshotReady;
         private float panelShownAtTime;
         private bool pendingSleepAfterSummary;
@@ -448,24 +446,18 @@ namespace FantasyMerchant.UI
 
             int currentDay = cycle != null ? cycle.TotalDaysElapsed : 1;
             int currentBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : dayStartBalance;
-            int currentItems = inventorySystem != null ? inventorySystem.GetTotalItemCount() : dayStartItemCount;
             int currentClears = dungeonSystem != null ? dungeonSystem.ClearCount : dayStartDungeonClears;
 
             int balanceDelta = currentBalance - dayStartBalance;
             int earned = Mathf.Max(0, balanceDelta);
             int spent = Mathf.Max(0, -balanceDelta);
             int net = balanceDelta;
-            int inventoryDeltaItems = Mathf.Max(0, currentItems - dayStartItemCount);
-            int heroBagDeltaItems = DailySummaryHeroBagSnapshotBridge.GetDeltaSinceCapture();
-            int ledgerItemsCollected = ledgerSystem != null ? ledgerSystem.GetTodaySummary().ItemsCollected : 0;
-            int dungeonPickupDelta = Mathf.Max(0, DungeonItemPickup.TotalCollectedCount - dayStartDungeonPickupCount);
-            int itemsCollected = Mathf.Max(
-                Mathf.Max(Mathf.Max(inventoryDeltaItems, heroBagDeltaItems), ledgerItemsCollected),
-                Mathf.Max(
-                    dungeonPickupDelta,
-                    Mathf.Max(
-                        DungeonItemPickup.DailyCollectedCount,
-                        Mathf.Max(wildMushroomForSummary, winterForestForSummary))));
+            // DailySummaryPanel resolves "Items collected" from DailyItemPickupTracker and ignores
+            // what is passed here. The seven overlapping estimates that used to be combined into this
+            // argument existed only to feed it, so they are gone rather than left running nightly for
+            // a value nobody reads. The mushroom and winter figures are still passed separately below,
+            // where they have lines of their own.
+            const int itemsCollected = 0;
             int dungeonsCleared = Mathf.Max(0, currentClears - dayStartDungeonClears);
 
             System.Action showSummaryAction = () =>
@@ -539,10 +531,8 @@ namespace FantasyMerchant.UI
             }
 
             dayStartBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : 0;
-            dayStartItemCount = inventorySystem != null ? inventorySystem.GetTotalItemCount() : 0;
             DailySummaryHeroBagSnapshotBridge.CaptureDayStart();
             dayStartDungeonClears = dungeonSystem != null ? dungeonSystem.ClearCount : 0;
-            dayStartDungeonPickupCount = DungeonItemPickup.TotalCollectedCount;
             daySnapshotReady = true;
         }
 

@@ -198,9 +198,17 @@ namespace FantasyMerchant.UI
 
             // LedgerSystem.RecordTodayItemCollected is only called from farm harvesting, so a dungeon
             // run full of loot reported nothing. Fold in what actually reached the hero bag.
-            int pickedUpToday = DailyItemPickupTracker.CaptureForDay(dayNumber);
-            int itemsFromCallers = Mathf.Max(0, itemsCollected);
-            itemsCollected = Mathf.Max(itemsFromCallers, pickedUpToday);
+            // "Items collected" means what the player picked up - dungeon, world, beach - and
+            // nothing else (owner's decision, 2026-11-29). Spouse gifts, boss loot and farm harvest
+            // each have their own line below, so folding them in here would report them twice on one
+            // screen.
+            //
+            // The callers' figure is deliberately ignored. Both of them took Mathf.Max over several
+            // overlapping estimates - hero bag delta already contains the dungeon, world and mushroom
+            // counts, and also counts anything bought - so it could not be right in either direction:
+            // it double-described one source and dropped a gift that arrived through another. This
+            // tracker counts the pickups themselves, once each.
+            itemsCollected = DailyItemPickupTracker.CaptureForDay(dayNumber);
 
             // The owner sees "Items collected: 1" on days they picked nothing up, and the usual
             // suspects are ruled out (the spouse gift uses InventorySystem.AddItem, which does not

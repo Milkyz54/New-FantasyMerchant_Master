@@ -59,9 +59,10 @@ namespace FantasyMerchant.Core
                 int dungeonsCleared = ResolveDungeonClears();
                 int wildMushroomForSummary = WildMushroomDailySummaryTracker.CaptureForDailySummary();
                 int winterForestForSummary = WinterForestDailySummaryTracker.CaptureForDailySummary();
-                int itemsCollected = Mathf.Max(
-                    today.ItemsCollected,
-                    Mathf.Max(wildMushroomForSummary, winterForestForSummary));
+                // Resolved by DailySummaryPanel from DailyItemPickupTracker; this argument is
+                // ignored. today.ItemsCollected is still passed below as the farm crop figure, which
+                // is what the ledger actually records.
+                const int itemsCollected = 0;
                 summary.ShowSummary(
                     cycle != null ? cycle.TotalDaysElapsed + 1 : 1,
                     today.GoldEarned,
