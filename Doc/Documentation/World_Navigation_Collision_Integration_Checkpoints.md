@@ -776,3 +776,75 @@ build ครั้งที่ 2 ของวัน 30 → ไม่ถือว
 ---
 
 *อัปเดต: 2026-11-29 — P1-F ปิด automated gate · Items collected รอ log จาก manual*
+
+---
+
+## P1-G · หัวใจผีข้ามรอบเล่น (2026-11-29)
+
+### ผลเทสรอบก่อน — สรุปเดือนถูกแล้ว
+
+```
+Month 1 Summary
+Days recorded: 22        ← เริ่มเล่นวันที่ 9 จึงได้ 22 วัน ถูกต้อง
+Items collected: 26
+Boss hearts: 1
+Best day: Day 9
+```
+
+และ console มี `Month 1 complete.` **บรรทัดเดียว** → บั๊กยิงซ้ำปิดแล้ว ✅
+
+### เรื่องที่ 1 — รายงานว่าได้หัวใจทั้งที่วันนั้นไม่ได้
+
+`BossRaidDailyLootTracker` **ไม่มี `[RuntimeInitializeOnLoadMethod(SubsystemRegistration)]`** ต่างจากตัวนับรายวันตัวอื่นในโปรเจกต์ทุกตัว
+
+ถ้า Enter Play Mode Options ปิด domain reload ไว้ ค่า `static` จะ**ข้ามรอบเล่น** → รอบ 13:16 ได้หัวใจ 1 ดวง ค่าค้างอยู่ → รอบ 13:27 วันที่ 9 เลยรายงาน `hearts 1` ทั้งที่ลงดันแล้วไม่ได้
+
+**แก้:** เพิ่ม reset ตอนเข้า Play แบบเดียวกับตัวนับอื่น — 1 เมธอดในไฟล์ที่เป็นต้นเหตุเอง
+
+### เรื่องที่ 2 — Items collected: 1 ยังไม่รู้ต้นตอ แต่แคบลงมาก
+
+log ที่ใส่ไว้ตอบได้แล้วว่า**ไม่ใช่ตัวนับใหม่ของผม**
+
+```
+[DailySummary] day=31 itemsCollected=1 (fromCallers=1 bagPickups=0)
+```
+
+`fromCallers=1` คือค่าที่ `SleepSequence`/`SleepPanel` ส่งมา ซึ่งคำนวณเป็น
+
+```csharp
+Mathf.Max(today.ItemsCollected, Mathf.Max(wildMushroom, winterForest))
+```
+
+และ `Farm harvest (crop items): 0` ซึ่งอ่าน `today.ItemsCollected` ตัวเดียวกัน → ledger = **0**
+
+**สรุป: `Max(mushroom, winter) = 1`**
+
+**ตรวจแล้วตัดออก:**
+
+| สมมติฐาน | ผลตรวจ |
+|---|---|
+| `ClearAll` รายวันนับเป็นการเก็บ | ไม่ใช่ — ทั้งสองไฟล์ใช้ `Active.Clear()` ไม่แตะ `RecordPickup` |
+| reset ถูกข้าม | ไม่ใช่ — `SleepSequence:93-94` อยู่หลัง `while (!dismissed)` ซึ่งเจ้าของกดปิดพาเนลจริง |
+| ของขวัญคู่สมรส | ไม่ใช่ — `MarriageSystem:181` ใช้ `InventorySystem.AddItem` ไม่แตะ ledger |
+
+**ยังไม่เดาต่อ** ขยาย log ให้ชี้ตัวได้ในรอบเดียว:
+
+```
+[DailySummary] day=31 itemsCollected=1 (fromCallers=1 bagPickups=0 ledgerToday=0 mushroom=? winter=?)
+```
+
+ตัวไหนเป็น 1 คือตัวนั้น
+
+### Gate
+
+- EditMode **1481/1481** ✅ · PlayMode **50/50** ✅ · ไฟล์ล็อกที่แตะ **0**
+
+### Manual (รอมิ้ว)
+
+1. **ปิดเกมแล้วเปิดใหม่ → วันแรกต้องขึ้น `hearts 0`** (ไม่ใช่ค้างจากรอบก่อน)
+2. ลงดันได้หัวใจ → นอน → `hearts 1` · วันถัดไป → กลับเป็น 0
+3. ส่งบรรทัด `[DailySummary] ... mushroom=? winter=?` มาให้ดู แล้วผมปิดเรื่องเลข 1 ให้จบ
+
+---
+
+*อัปเดต: 2026-11-29 — P1-G ปิด automated gate · เลข 1 รอ log ชุดใหม่*
