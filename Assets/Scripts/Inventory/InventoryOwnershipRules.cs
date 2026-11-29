@@ -65,10 +65,18 @@ namespace FantasyMerchant.Inventory
             // TRACED: AnimalFarmSystem adds produce and feed through InventorySystem.AddItem.
             "animal_product", "animal_livestock", "animal_feed",
 
-            // NOT YET TRACED to a call site. Left on the main store, which cannot refuse an item for
-            // want of space, so a wrong guess here costs nothing until someone traces it. Plan §11.2
-            // asks for the whole matrix to be traced before it is relied on.
-            "seed", "fishing_supply", "wedding", "npc_only"
+            // TRACED: MarriageSystem:223 adds the wedding ring through InventorySystem.AddItem.
+            "wedding",
+
+            // TRACED, and the answer is "both". FarmPanel:188/1528/1537 takes seeds from the main
+            // store while FarmPlotHeroBagBridge:84 takes them from the hero bag; fishing is the same
+            // shape, FishingSystem:85 against FishingCatchHeroBagBridge:22. Listing one owner here
+            // would be a lie either way, which is why the gateway reads and removes across both
+            // stores (CountTotal, TryRemoveAnywhere) instead of trusting this row for consumption.
+            "seed", "fishing_supply",
+
+            // TRACED: no code references this category at all — it is data-only, for NPC-side items.
+            "npc_only"
         };
 
         /// <summary>

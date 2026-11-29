@@ -171,6 +171,93 @@ namespace FantasyMerchant.Inventory
             return main != null && main.RemoveItem(id, qty);
         }
 
+        /// <summary>The other of the two real stores. Furniture is a separate system, not a partner here.</summary>
+        private static bool TryGetPartnerStore(InventoryOwner owner, out InventoryOwner partner)
+        {
+            switch (owner)
+            {
+                case InventoryOwner.Main:
+                    partner = InventoryOwner.HeroBag;
+                    return true;
+                case InventoryOwner.HeroBag:
+                    partner = InventoryOwner.Main;
+                    return true;
+                default:
+                    partner = owner;
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// How many the player has in total, across both real stores.
+        ///
+        /// This is the question nothing in the codebase could answer: no code anywhere added the two
+        /// stores together, so every "do you have this?" was really "do you have this in the one store
+        /// I happened to check". With the same item reachable through two paths — seeds and fish each
+        /// have one into each store — a single-store check tells the player they have nothing while
+        /// they are looking at it.
+        /// </summary>
+        public static int CountTotal(string itemId)
+        {
+            if (string.IsNullOrWhiteSpace(itemId))
+            {
+                return 0;
+            }
+
+            string id = itemId.Trim();
+            return CountIn(InventoryOwner.Main, id) + CountIn(InventoryOwner.HeroBag, id);
+        }
+
+        /// <summary>
+        /// Takes items from wherever they are, owner store first, and all-or-nothing.
+        ///
+        /// This is what makes the two-paths-two-stores split harmless without rewriting 136 call
+        /// sites: the consumer no longer has to know, or guess, which store its seed went into. If the
+        /// total is short nothing is taken, and if the second store refuses after the first gave, the
+        /// first is put back rather than leaving the player short.
+        /// </summary>
+        public static bool TryRemoveAnywhere(string itemId, int quantity)
+        {
+            if (!InventoryOwnershipRules.IsValidRequest(itemId, quantity))
+            {
+                return false;
+            }
+
+            string id = itemId.Trim();
+            int qty = Mathf.Max(1, quantity);
+
+            InventoryOwner owner = ResolveOwner(id);
+            if (!TryGetPartnerStore(owner, out InventoryOwner partner))
+            {
+                return false; // HouseDecoration: its own system owns this
+            }
+
+            if (CountTotal(id) < qty)
+            {
+                return false;
+            }
+
+            int fromOwner = Mathf.Min(qty, CountIn(owner, id));
+            int fromPartner = qty - fromOwner;
+
+            if (fromOwner > 0 && !TryRemoveFrom(owner, id, fromOwner))
+            {
+                return false;
+            }
+
+            if (fromPartner > 0 && !TryRemoveFrom(partner, id, fromPartner))
+            {
+                if (fromOwner > 0)
+                {
+                    TryAddTo(owner, id, fromOwner);
+                }
+
+                return false;
+            }
+
+            return true;
+        }
+
         /// <summary>
         /// Whether a field pickup would fit, without taking anything. Lets a caller leave the item on
         /// the ground instead of consuming it into a full bag.
