@@ -855,3 +855,78 @@ Part C (Q31 ยอมรับ BIG coverage, Q32 คง fallback) — ไม่�
 2. ตัดสิน `RaidBossSiegePlayModeTests.RuinEvent_SetsRaidToFailed` (ขัดกับ Q30)
 3. วัดเวลาฆ่าบอส (120 วิพอไหม)
 4. Manual NC-A.1–A.7 · QA S01–S10 / U01–U07 · TMP font ไทย · sprite/PPU · before/after · ยืนยันว่า `LoanPlans.csv` โหลดตอน runtime (Q32)
+
+---
+
+# รอบ 10–11 (กำแพงห้องร้าน · 5 เรื่องจากการเล่นจริง) — 2026-11-28/29
+
+สาขา `feature/v9-targeted-fixes` · push ครบแล้ว · **ไฟล์ล็อกที่แตะ: 0**
+
+## สถานะรวม — ใช้ติ๊กหลังมิ้วเทส
+
+| # | เรื่อง | commit | automated | มิ้วเทสแล้ว |
+|---|--------|--------|-----------|-------------|
+| A | กระเป๋า — ของเก็บในโลกเข้ากระเป๋าฮีโร่ | `6c51c01` | ✅ | ✅ **ผ่าน** (รูปที่ 6) |
+| B | ร้านขายอุปกรณ์ตกปลา เข้าได้ | `4bd13f8` + `46ac7d2` | ✅ | ✅ **ผ่าน** |
+| C | ห้องร้าน — NPC ในร้านเดินทะลุไม่ได้ | `4bd13f8` | ✅ | ⬜ รอเทส |
+| D | ห้องร้าน — กำแพงเป็นของจริง | `f2a62cd` | ✅ | ⬜ รอเทส |
+| E | โซนการค้า — play area ถูกต้อง | `46ac7d2` | ✅ | ⬜ รอเทส |
+| F | โซนการค้า — เดินชนร้านได้ ทะลุไม่ได้ กด [E] เข้าได้ | `8245991` | ✅ | ⬜ รอเทส |
+| G | ในบ้าน — เตียง/ตู้/ของตกแต่ง เดินทะลุไม่ได้ | `9ce8c86` | ✅ | ⬜ รอเทส |
+| H | ตายแล้วตื่นในบ้าน บนเตียง | `1698505` | ✅ | ⬜ รอเทส |
+| I | กลับจากโซน → ยืนหน้าประตูวาร์ปบน Main | `cd426c2` | ✅ | ⬜ รอเทส |
+
+**automated = EditMode 1452/1452 · PlayMode 50/50** — ย้ำว่าเทสต์เขียวไม่เท่ากับเกมถูกต้อง ข้อ C–I ยังต้องให้เจ้าของเล่นเอง
+
+## ต้นเหตุร่วมที่เจอรอบนี้: ppu 64 บน `Texture2D.whiteTexture`
+
+`Texture2D.whiteTexture` เป็น **4×4 px** การใส่ ppu `64f` ทำให้ sprite = 4/64 = **0.0625 หน่วย** ขณะที่ทุกจุดเขียน `localScale` แบบคิดว่า sprite = 1 หน่วย ผลคือของถูกวาดเล็กกว่าที่ตั้งใจ ~16 เท่า และที่ร้ายกว่าคือ **collider ที่ auto-size จาก sprite ก็เล็กตาม**
+
+| จุด | ของที่พัง | ก่อน | หลัง |
+|-----|-----------|------|------|
+| `ShopInteriorNpcSpawner` | NPC / พื้นห้อง / ประตูออก | 0.14 · 0.76×0.48 · 0.16×0.08 | 2.2 · 12.1×7.7 · 2.5×1.2 |
+| `CityIndoorShopDoorBootstrap` | ประตูร้าน | 0.14×0.11 | 2.2×1.8 |
+| `ShopInteriorBoundaryVisuals` | **collider กำแพงห้อง** | 0.75×0.03 | 12×0.5 |
+| `CityIndoorCommercialZoneVisualBootstrap` | **play area ทั้งโซนการค้า** | 4.5×1.375 | 72×22 |
+
+สองแถวล่างคือเหตุที่ "เดินทะลุได้ทุกอย่าง": เมื่อ play area เล็กกว่าที่ผู้เล่นยืนจริง `WorldMovementBlockingRules` อ่านว่าช่องต้นทาง blocked → เข้า branch `WorldMovementStuckEscapeRules.AllowMoveWhileStuck` → **อนุญาตทุกการเคลื่อนที่** คือปิด blocking ทั้งโซน
+
+แก้ด้วยไฟล์ใหม่ `UnitWhiteSpriteRules` (ppu จากความกว้าง texture) ทุกจุด
+
+## ไฟล์ใหม่รอบนี้
+
+| ไฟล์ | หน้าที่ |
+|------|---------|
+| `World/UnitWhiteSpriteRules.cs` | ppu ที่ทำให้ sprite = 1 หน่วย |
+| `World/ShopInteriorPlayAreaRules.cs` | play area ห้องร้านจากห้องจริง ไม่ใช่จาก PlayerSpawn |
+| `World/ShopInteriorWallLayoutRules.cs` | กำแพง 4 ด้าน ปิดมุมครบ อยู่นอกห้อง |
+| `Inventory/WorldItemPickupHeroBagBridge.cs` | ของเก็บในโลก → กระเป๋าฮีโร่ |
+| `Player/DeathRespawnHouseBedBridge.cs` | ตาย → ตื่นบนเตียงในบ้าน |
+| `House/HouseInteriorFurnitureSolidRules/Host.cs` | เตียง/ตู้/ของตกแต่ง มี solid แต่ [E] ยังติด |
+| `Map/CityIndoorShopDoorSolidRules/Host.cs` | ร้านบน CityIndoor ชนได้ ทะลุไม่ได้ [E] เข้าได้ |
+| `Map/ZoneReturnAnchorRules.cs` + `ZoneWarpReturnLateApplyBridge.cs` | ขากลับ Main ยืนหน้าประตูวาร์ป |
+
+เทสต์ใหม่ 26 ตัว ใน `Assets/Tests/Editor/` (ShopInteriorPlayArea 6 · ShopInteriorWallLayout 7 · HouseInteriorFurnitureSolid 4 · CityIndoorShopDoorSolid 5 · ZoneReturnAnchor 5)
+
+## เทสต์เดิมที่ถูกแก้ และเหตุผล
+
+`DeathPenaltyPlayModeTests.Confirm_AppliesPenalty_RestoresHp_AndWarpsHome` — เดิมล็อกว่าผู้เล่นต้องไปโผล่ที่ `HouseSpawn` object บน Main
+
+เจ้าของเปลี่ยนความต้องการ 2026-11-29 ("ตายแล้วแต่มาเกิดตรงนี้ จริงๆ ต้องในบ้าน หรือบนเตียง") จึงปรับความคาดหมายเป็น "อยู่ในบ้าน · บนเตียง · ไม่อยู่หน้าบ้านแล้ว"
+
+**แก้เพราะความต้องการเปลี่ยน ไม่ใช่เพื่อให้โค้ดที่ล้มผ่าน** — ก่อนได้รับอนุมัติ ผมถอดการต่อสายออกเพื่อให้ชุดเทสต์เขียว แทนที่จะแก้เทสต์
+
+## ข้อสังเกตที่รายงานไว้ ไม่ได้แก้
+
+1. `Exit_Door` trigger (y −4.1…−2.9) ซ้อนแถบกำแพงใต้ (y −4.0…−3.5) บางส่วน — ส่วนที่ผู้เล่นเดินถึง (−3.0…−2.9) โล่ง และ portal เป็น `OnTriggerEnter2D` จึงยังกดออกได้ ล็อกไว้ด้วย `ExitStaysReachable`
+2. solid ของ NPC ร้าน = รัศมี 0.35 คงเดิมตาม §20.4 แต่ภาพกว้าง 2.2 → เห็นตัวละครซ้อนขอบ NPC ได้ ~0.25 ก่อนตัน (เจ้าของตัดสินแล้วว่าไม่ขยาย)
+3. `HeroGlobalSleepinessBridge` เขียนทับ `CityNavContext` ด้วยตำแหน่งประตูบ้าน ตอนลำดับ "ง่วงจัดถูกส่งกลับบ้าน" — ไม่กระทบวาร์ปปกติ แต่ถ้าเจอกลับบ้านผิดจังหวะ ให้สงสัยจุดนี้
+
+## ค้างจากรอบ 10 ยังไม่ทำ
+
+- **สเตป 3**: รายงานขนาดภาพ NPC เทียบแผน §19 (เป้า NPC/ผู้เล่น **1.25 × 1.0**, PPU 32, `Transform scale = 1`) ปัจจุบัน NPC ร้าน **2.2 × 2.2** คือกว้างเกินเป้า ~2.2 เท่าและผิดสัดส่วน (จัตุรัสแทนสูงกว่ากว้าง) ยังไม่ได้วัดผู้เล่นกับประตูเทียบ และยังไม่ได้เสนอ 3 ตัวเลือก
+- ตั้ง PPU = 32 ที่ import setting (งานใน Unity ไม่ใช่โค้ด)
+
+---
+
+*อัปเดต: 2026-11-29 — รอมิ้วเทส C–I*
