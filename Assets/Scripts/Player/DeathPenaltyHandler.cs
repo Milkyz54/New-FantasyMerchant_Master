@@ -233,10 +233,17 @@ namespace FantasyMerchant.Player
                 return;
             }
 
-            // Waking up in bed inside the house is ready in DeathRespawnHouseBedBridge, but wiring it
-            // in here contradicts DeathPenaltyPlayModeTests, which asserts the player lands on a
-            // HouseSpawn object. That expectation needs the owner's approval to change, so the call
-            // stays out until then rather than editing the test to fit.
+            // Wake up in bed inside the house (owner decision, 2026-11-29). Falls through to the old
+            // exterior lookup when the house interior is not available.
+            GameObject houseOnMain = GameObject.Find("House");
+            Vector3 returnPosition = houseOnMain != null
+                ? houseOnMain.transform.position
+                : stats.transform.position;
+            if (DeathRespawnHouseBedBridge.TryWakeOnOwnBed(returnPosition))
+            {
+                return;
+            }
+
             GameObject spawn = null;
             if (!string.IsNullOrWhiteSpace(houseSpawnTag))
             {

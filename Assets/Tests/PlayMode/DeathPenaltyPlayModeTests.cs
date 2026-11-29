@@ -1,4 +1,5 @@
 using FantasyMerchant.Core;
+using FantasyMerchant.House;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
@@ -83,7 +84,22 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsFalse(DeathPenaltyHandler.IsDeathFlowActive);
             Assert.Less(ledger.Gold, goldBefore);
             Assert.Greater(player.CurrentHp, 0);
-            Assert.Less(Vector2.Distance(player.transform.position, spawn.transform.position), 0.25f);
+            // Owner decision 2026-11-29: death sends the player to bed inside the house, not to the
+            // house exterior on Main. This expectation was updated with that change, not to fit code.
+            HouseInteriorManager interior = HouseInteriorManager.Instance;
+            Assert.IsNotNull(interior, "The house interior must exist for the player to wake in it.");
+            Assert.IsTrue(interior.IsInsideHouse, "Death respawn must place the player inside the house.");
+            Assert.IsTrue(
+                DeathRespawnHouseBedBridge.TryResolveBedWorldPosition(interior, out Vector3 bedPosition),
+                "The interior must expose a bed, or its own spawn point, to wake on.");
+            Assert.Less(
+                Vector2.Distance(player.transform.position, bedPosition),
+                0.25f,
+                "The player must wake up on the bed.");
+            Assert.Greater(
+                Vector2.Distance(player.transform.position, spawn.transform.position),
+                0.25f,
+                "...and no longer standing at the house exterior on Main.");
             yield return null;
         }
 
