@@ -1,4 +1,4 @@
-using FantasyMerchant.Core;
+﻿using FantasyMerchant.Core;
 using UnityEngine;
 
 namespace FantasyMerchant.Map
@@ -55,6 +55,11 @@ namespace FantasyMerchant.Map
         {
             Vector3 ret = ForestNavContext.MainReturnWorldPosition;
             ForestNavContext.Clear();
+
+            // Hold the player in front of the Main gate for the first frames, the way the outbound
+            // trip already does — otherwise a later bridge moves them and the return lands elsewhere.
+            ZoneWarpReturnLateApplyBridge.Schedule(
+                ForestNavContext.MainSceneName, ZoneReturnAnchorRules.ForestGateName, ret);
             ZoneSceneTeleport.LoadSceneWithReturn(ForestNavContext.MainSceneName, ret);
         }
 
