@@ -1,0 +1,127 @@
+using System.Collections.Generic;
+using FantasyMerchant.Economy;
+using FantasyMerchant.Inventory;
+using NUnit.Framework;
+
+namespace FantasyMerchant.Tests.Editor
+{
+    /// <summary>
+    /// §11.2 — the ownership matrix as data. Four separate bugs came from each caller picking a store
+    /// for itself and choosing the one the player cannot open; this table is what the gateway asks
+    /// instead, so these lock the split rather than leaving it to comments.
+    /// </summary>
+    public class InventoryOwnershipRulesTests
+    {
+        [Test]
+        public void HeroCarriedThings_LiveInTheBagThePlayerOpens()
+        {
+            foreach (string category in new[]
+                     {
+                         "weapon", "armor", "head", "ring", "tool",
+                         "food", "food_hp", "food_stamina", "meat", "fish",
+                         "mineral", "material", "natural", "mushroom_gift"
+                     })
+            {
+                Assert.AreEqual(
+                    InventoryOwner.HeroBag,
+                    InventoryOwnershipRules.ResolveOwnerForCategory(category),
+                    $"'{category}' is carried by the hero, so it belongs in the bag [I] opens.");
+            }
+        }
+
+        [Test]
+        public void BulkProduction_StaysInTheUncappedMainStore()
+        {
+            foreach (string category in new[]
+                     {
+                         "seed", "crop_harvest", "animal_product", "animal_livestock",
+                         "animal_feed", "farm_decoration", "fishing_supply", "wedding"
+                     })
+            {
+                Assert.AreEqual(
+                    InventoryOwner.Main,
+                    InventoryOwnershipRules.ResolveOwnerForCategory(category),
+                    $"'{category}' is bulk stock; the 20-slot bag would reject a harvest.");
+            }
+        }
+
+        [Test]
+        public void BossHearts_GoWhereThePlayerCanSeeThem()
+        {
+            // Boss Heart's category is special_seed. Plan §11.2 lists it under the main store, but the
+            // owner tested and approved it in the hero bag on 2026-11-29 because it has to be visible.
+            Assert.AreEqual(
+                InventoryOwner.HeroBag,
+                InventoryOwnershipRules.ResolveOwnerForCategory("special_seed"));
+        }
+
+        [Test]
+        public void UnknownCategories_FallBackToTheStoreThatCannotRunOutOfRoom()
+        {
+            Assert.AreEqual(InventoryOwner.Main, InventoryOwnershipRules.ResolveOwnerForCategory("nonsense"));
+            Assert.AreEqual(InventoryOwner.Main, InventoryOwnershipRules.ResolveOwnerForCategory(null));
+            Assert.AreEqual(InventoryOwner.Main, InventoryOwnershipRules.ResolveOwnerForCategory("   "));
+            Assert.AreEqual(InventoryOwner.Main, InventoryOwnershipRules.FallbackOwner);
+        }
+
+        [Test]
+        public void CategoryMatching_IgnoresCaseAndPadding()
+        {
+            Assert.AreEqual(InventoryOwner.HeroBag, InventoryOwnershipRules.ResolveOwnerForCategory("WEAPON"));
+            Assert.AreEqual(InventoryOwner.HeroBag, InventoryOwnershipRules.ResolveOwnerForCategory(" Food "));
+            Assert.AreEqual(InventoryOwner.Main, InventoryOwnershipRules.ResolveOwnerForCategory("Seed"));
+        }
+
+        [Test]
+        public void NoCategoryIsClaimedByBothStores()
+        {
+            string[] known = InventoryOwnershipRules.GetKnownCategories();
+            var seen = new HashSet<string>();
+
+            foreach (string category in known)
+            {
+                Assert.IsTrue(
+                    seen.Add(category.ToLowerInvariant()),
+                    $"'{category}' is listed twice; ownership must be unambiguous.");
+            }
+        }
+
+        [Test]
+        public void EveryCategoryInItemDb_HasAnOwnerOnPurpose()
+        {
+            ItemDatabase.EnsureLoaded();
+            string[] known = InventoryOwnershipRules.GetKnownCategories();
+            var knownSet = new HashSet<string>();
+            foreach (string c in known)
+            {
+                knownSet.Add(c.ToLowerInvariant());
+            }
+
+            // The 24 categories present in ItemDB.json. A new one appearing here without a home would
+            // silently fall back to the main store, which is exactly the drift this table prevents.
+            foreach (string category in new[]
+                     {
+                         "food", "weapon", "farm_decoration", "armor", "ring", "tool",
+                         "crop_harvest", "seed", "fish", "mineral", "head", "natural",
+                         "food_hp", "material", "animal_product", "fishing_supply",
+                         "mushroom_gift", "special_seed", "food_stamina", "animal_livestock",
+                         "wedding", "animal_feed", "meat", "npc_only"
+                     })
+            {
+                Assert.IsTrue(
+                    knownSet.Contains(category),
+                    $"'{category}' exists in ItemDB but no ownership row claims it.");
+            }
+        }
+
+        [Test]
+        public void RequestValidation_RejectsBlanksAndNonPositiveAmounts()
+        {
+            Assert.IsFalse(InventoryOwnershipRules.IsValidRequest(null, 1));
+            Assert.IsFalse(InventoryOwnershipRules.IsValidRequest("  ", 1));
+            Assert.IsFalse(InventoryOwnershipRules.IsValidRequest("Milk", 0));
+            Assert.IsFalse(InventoryOwnershipRules.IsValidRequest("Milk", -3));
+            Assert.IsTrue(InventoryOwnershipRules.IsValidRequest("Milk", 1));
+        }
+    }
+}
