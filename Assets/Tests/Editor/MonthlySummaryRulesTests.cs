@@ -174,6 +174,41 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void MonthEnd_FiresOnce_EvenWhenTheSameDayIsCapturedTwice()
+        {
+            MonthlySummaryTracker.ResetMonth();
+            int fires = 0;
+            int lastDays = -1;
+            System.Action<int, string> handler = (m, r) =>
+            {
+                fires++;
+                System.Text.RegularExpressions.Match match =
+                    System.Text.RegularExpressions.Regex.Match(r, @"Days recorded: (\d+)");
+                lastDays = match.Success ? int.Parse(match.Groups[1].Value) : -1;
+            };
+            MonthlySummaryTracker.MonthCompleted += handler;
+
+            try
+            {
+                for (int d = 1; d <= 30; d++)
+                {
+                    MonthlySummaryTracker.CaptureDay(Day(d, 10, 0));
+                }
+
+                // The daily summary is built twice for one day; the repeat must not open a new month.
+                MonthlySummaryTracker.CaptureDay(Day(30, 10, 0));
+
+                Assert.AreEqual(1, fires, "A second build of day 30 must not fire a second report.");
+                Assert.AreEqual(30, lastDays, "The report must cover the whole month, not one day.");
+            }
+            finally
+            {
+                MonthlySummaryTracker.MonthCompleted -= handler;
+                MonthlySummaryTracker.ResetMonth();
+            }
+        }
+
+        [Test]
         public void Tracker_ResetStartsTheNextMonthClean()
         {
             MonthlySummaryTracker.ResetMonth();

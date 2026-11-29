@@ -54,7 +54,12 @@ namespace FantasyMerchant.Economy
             {
                 int month = MonthlySummaryRules.ResolveMonthNumber(day.DayNumber);
                 string report = MonthlySummaryRules.BuildReport(month, s_totals);
-                ResetMonth();
+
+                // Clear the totals but KEEP the captured day. ResetMonth() also clears it, which let
+                // the second build of that same day look like a new day: it was captured again, hit
+                // the month end again, and fired a second report showing a one-day month — which is
+                // the one the player saw.
+                s_totals = default;
                 MonthCompleted?.Invoke(month, report);
             }
 

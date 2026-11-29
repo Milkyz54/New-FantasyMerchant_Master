@@ -198,7 +198,16 @@ namespace FantasyMerchant.UI
             // LedgerSystem.RecordTodayItemCollected is only called from farm harvesting, so a dungeon
             // run full of loot reported nothing. Fold in what actually reached the hero bag.
             int pickedUpToday = DailyItemPickupTracker.CaptureForDay(dayNumber);
-            itemsCollected = Mathf.Max(Mathf.Max(0, itemsCollected), pickedUpToday);
+            int itemsFromCallers = Mathf.Max(0, itemsCollected);
+            itemsCollected = Mathf.Max(itemsFromCallers, pickedUpToday);
+
+            // The owner sees "Items collected: 1" on days they picked nothing up, and the usual
+            // suspects are ruled out (the spouse gift uses InventorySystem.AddItem, which does not
+            // record; the mushroom and winter trackers are reset every night). This names which
+            // contributor supplied the figure so the next playtest points straight at it.
+            Debug.Log(
+                $"[DailySummary] day={dayNumber} itemsCollected={itemsCollected}" +
+                $" (fromCallers={itemsFromCallers} bagPickups={pickedUpToday})");
 
             // Always shown, even at zero. Hiding it at zero made "no boss killed today", "killed one
             // but the 10/8/6% roll missed" and "the system is broken" look identical in the report,
