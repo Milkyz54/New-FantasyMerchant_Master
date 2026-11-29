@@ -1099,9 +1099,23 @@ main ถูก fast-forward ไปที่งานรอบนี้แล้�
 
 `origin/pr-1` และ `origin/feat/house-decoration-v1-release` **อยู่ใน main ครบแล้ว** (0 commit ค้าง) เหลือ branch นี้ branch เดียวที่มีงานจริงค้างอยู่
 
-**ถ้าจะเอา 20 ชั้นเข้าด้วย ต้องทำเพิ่ม:** ขยายตารางดรอปเป็นชั้น 11-20 · ต่อเส้นโค้งจำนวนมอนเกินชั้น 10 · ตรวจบอสประจำชั้นกับ `DungeonFloorAscendAuthority`
+#### ✅ owner ตัดสินใจแล้ว (2026-11-29): **เอาแค่ 10 ชั้นพอ**
 
-ข้อดีคือ **เทส `EveryMonsterThatSpawns_CanDropSomething` จะแดงทันทีถ้าลืมทำ** ไม่หลุดเงียบเหมือนรอบก่อน
+**ไม่ merge `adcfa8e` Extend the dungeon from 10 to 20 floors** — `DungeonFloorAscendRules.MaxFloor = 10` คือตัวเลขที่ใช้จริง และตารางดรอป/เส้นโค้งจำนวนมอนที่ทำไว้ก็ครอบ 10 ชั้นพอดีอยู่แล้ว **ไม่มีงานค้างจากข้อนี้**
+
+> ถ้าวันหน้าเปลี่ยนใจ ต้องทำ 3 อย่าง: ขยายตารางดรอปเป็นชั้น 11-20 · ต่อเส้นโค้งจำนวนมอนเกินชั้น 10 · ตรวจบอสประจำชั้นกับ `DungeonFloorAscendAuthority`
+> เทส `EveryMonsterThatSpawns_CanDropSomething` จะแดงทันทีถ้าลืม — ไม่หลุดเงียบเหมือนรอบก่อน
+
+#### ยังไม่ได้ถาม — 4 commit ที่เหลือใน branch นั้น ไม่เกี่ยวกับจำนวนชั้น
+
+| commit | เรื่อง |
+|--------|--------|
+| `f6e22eb` Make dungeon haul the income, not the floor clear reward | **ตรงกับข้อค้าง `clear_reward_gold` ในกลุ่ม A** |
+| `dcb1300` Make a failed run cost half the dungeon haul | บทลงโทษตอนตาย |
+| `1dbde07` Cover the haul penalty rules with tests | เทสของข้อบน |
+| `313ba70` Lower attack stamina cost from 5 to 1 per landed hit | สมดุลการต่อสู้ |
+
+**ยังไม่ได้ทำอะไรกับ 4 ตัวนี้** รอ owner ว่าจะเอาด้วยไหม
 
 ---
 
