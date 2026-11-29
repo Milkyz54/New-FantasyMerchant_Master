@@ -118,6 +118,26 @@ namespace FantasyMerchant.UI
             gameObject.SetActive(true);
         }
 
+        /// <summary>
+        /// Shows an already-formatted page in this panel — used by the 30-day month report, which has
+        /// its own fields and so cannot go through ShowSummary. Same layout path as the other pages.
+        /// </summary>
+        public void ShowTextPage(string body, Action onClose)
+        {
+            if (string.IsNullOrWhiteSpace(body))
+            {
+                onClose?.Invoke();
+                return;
+            }
+
+            closeAction = onClose;
+            SetSummaryText(body.TrimEnd());
+            RectTransform root = transform as RectTransform;
+            DailySummaryPanelLayoutBridge.EnsureModalLayout(root, summaryText, closeButton, panelSize);
+            DailySummaryPanelVisibilityBridge.SetOpen(true);
+            gameObject.SetActive(true);
+        }
+
         public void Hide()
         {
             DailySummaryPanelVisibilityBridge.SetOpen(false);
@@ -193,6 +213,22 @@ namespace FantasyMerchant.UI
             {
                 familyTourismLine = DailySummaryAm009FamilyTourismFormatBridge.TryFormatLine();
             }
+
+            // Feed the 30-day month report from the figures already resolved here, so the two can
+            // never disagree. Repeats of the same day are ignored inside the tracker.
+            MonthlySummaryTracker.CaptureDay(new MonthlyDayRecord
+            {
+                DayNumber = Mathf.Max(1, dayNumber),
+                GoldEarned = Mathf.Max(0, goldEarned),
+                GoldSpent = Mathf.Max(0, goldSpent),
+                ItemsCollected = Mathf.Max(0, itemsCollected),
+                DungeonsCleared = Mathf.Max(0, dungeonsCleared),
+                FarmCropUnits = Mathf.Max(0, farmHarvestItemUnits),
+                BossHearts = BossRaidDailyLootTracker.DailyHeartDrops,
+                BossGold = BossRaidDailyLootTracker.DailyGoldDrops,
+                WildMushrooms = wildMushroomUnits,
+                WinterResources = winterForestUnits
+            });
 
             return
                 $"Day {Mathf.Max(1, dayNumber)} Conclusion\n" +

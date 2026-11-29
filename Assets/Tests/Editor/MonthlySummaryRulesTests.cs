@@ -1,0 +1,136 @@
+using FantasyMerchant.Economy;
+using NUnit.Framework;
+
+namespace FantasyMerchant.Tests.Editor
+{
+    /// <summary>
+    /// §NC — the 30-day month report (owner decision 2026-11-29: GameClock's DaysPerMonth, not the
+    /// 40-day season on the HUD). LedgerSystem keeps only the current day and is a locked file, so
+    /// these totals are accumulated here instead.
+    /// </summary>
+    public class MonthlySummaryRulesTests
+    {
+        private static MonthlyDayRecord Day(int n, int earned, int spent, int hearts = 0)
+        {
+            return new MonthlyDayRecord
+            {
+                DayNumber = n,
+                GoldEarned = earned,
+                GoldSpent = spent,
+                ItemsCollected = 2,
+                DungeonsCleared = 1,
+                FarmCropUnits = 3,
+                BossHearts = hearts,
+                BossGold = 50,
+                WildMushrooms = 1,
+                WinterResources = 0
+            };
+        }
+
+        [Test]
+        public void Accumulate_AddsEveryColumn()
+        {
+            MonthlyTotals t = default;
+            t = MonthlySummaryRules.Accumulate(t, Day(1, 100, 40, hearts: 1));
+            t = MonthlySummaryRules.Accumulate(t, Day(2, 200, 60));
+
+            Assert.AreEqual(2, t.DaysRecorded);
+            Assert.AreEqual(300, t.GoldEarned);
+            Assert.AreEqual(100, t.GoldSpent);
+            Assert.AreEqual(200, t.NetProfit);
+            Assert.AreEqual(4, t.ItemsCollected);
+            Assert.AreEqual(2, t.DungeonsCleared);
+            Assert.AreEqual(6, t.FarmCropUnits);
+            Assert.AreEqual(1, t.BossHearts);
+            Assert.AreEqual(100, t.BossGold);
+        }
+
+        [Test]
+        public void BestDay_TracksTheHighestNet_NotTheHighestEarnings()
+        {
+            MonthlyTotals t = default;
+            t = MonthlySummaryRules.Accumulate(t, Day(1, 500, 480)); // earns most, nets 20
+            t = MonthlySummaryRules.Accumulate(t, Day(2, 120, 10));  // earns less, nets 110
+
+            Assert.AreEqual(2, t.BestDayNumber);
+            Assert.AreEqual(110, t.BestDayNetProfit);
+        }
+
+        [Test]
+        public void AveragePerDay_RoundsDown_AndSurvivesAnEmptyMonth()
+        {
+            MonthlyTotals t = default;
+            t = MonthlySummaryRules.Accumulate(t, Day(1, 100, 0));
+            t = MonthlySummaryRules.Accumulate(t, Day(2, 101, 0));
+
+            Assert.AreEqual(100, MonthlySummaryRules.ResolveAverageNetPerDay(t)); // 201 / 2 = 100.5
+            Assert.AreEqual(0, MonthlySummaryRules.ResolveAverageNetPerDay(default));
+        }
+
+        [Test]
+        public void NegativeFigures_AreTreatedAsZero_NotSubtracted()
+        {
+            MonthlyTotals t = default;
+            t = MonthlySummaryRules.Accumulate(t, new MonthlyDayRecord
+            {
+                DayNumber = 1,
+                GoldEarned = -50,
+                ItemsCollected = -3
+            });
+
+            Assert.AreEqual(0, t.GoldEarned);
+            Assert.AreEqual(0, t.ItemsCollected);
+        }
+
+        [Test]
+        public void Report_NamesTheMonthAndTheHeadlineFigures()
+        {
+            MonthlyTotals t = default;
+            t = MonthlySummaryRules.Accumulate(t, Day(1, 100, 40, hearts: 2));
+
+            string report = MonthlySummaryRules.BuildReport(3, t);
+
+            StringAssert.Contains("Month 3 Summary", report);
+            StringAssert.Contains("Net profit: 60", report);
+            StringAssert.Contains("Boss hearts: 2", report);
+            StringAssert.Contains("Days recorded: 1", report);
+        }
+
+        [Test]
+        public void Report_SaysSoWhenNothingWasRecorded()
+        {
+            string report = MonthlySummaryRules.BuildReport(1, default);
+
+            StringAssert.Contains("No days were recorded", report);
+        }
+
+        [Test]
+        public void Tracker_IgnoresTheSameDayTwice()
+        {
+            MonthlySummaryTracker.ResetMonth();
+
+            Assert.IsTrue(MonthlySummaryTracker.CaptureDay(Day(1, 100, 0)));
+            Assert.IsFalse(
+                MonthlySummaryTracker.CaptureDay(Day(1, 100, 0)),
+                "DailySummaryPanel can be shown twice for one day; it must not count twice.");
+            Assert.IsTrue(MonthlySummaryTracker.CaptureDay(Day(2, 100, 0)));
+
+            Assert.AreEqual(2, MonthlySummaryTracker.Totals.DaysRecorded);
+            Assert.AreEqual(200, MonthlySummaryTracker.Totals.GoldEarned);
+
+            MonthlySummaryTracker.ResetMonth();
+        }
+
+        [Test]
+        public void Tracker_ResetStartsTheNextMonthClean()
+        {
+            MonthlySummaryTracker.ResetMonth();
+            MonthlySummaryTracker.CaptureDay(Day(1, 999, 0));
+            MonthlySummaryTracker.ResetMonth();
+
+            Assert.AreEqual(0, MonthlySummaryTracker.Totals.DaysRecorded);
+            Assert.AreEqual(0, MonthlySummaryTracker.Totals.GoldEarned);
+            Assert.AreEqual(-1, MonthlySummaryTracker.LastCapturedDayNumber);
+        }
+    }
+}
