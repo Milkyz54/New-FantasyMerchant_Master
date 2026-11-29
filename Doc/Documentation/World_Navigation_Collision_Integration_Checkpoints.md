@@ -1788,4 +1788,56 @@ Assets/Tests/Editor/EditorPlayDungeonFloorSkipHotkeyTests.cs
 
 ---
 
-*อัปเดต: 2026-11-29 — **ปิดครบทุกงานในรอบนี้** P1 · INV-4/5 · P2 · P3 · P3-B · TAG-1 · TOOL-1 ลบแล้ว · งานที่เหลือดูที่ `Doc/Dev/V9_Targeted_Fixes_Report.md`*
+## CORE-1 · ย้ายรายได้ไปที่ของที่แบกกลับ + บทลงโทษเมื่อรันล้มเหลว (2026-11-29)
+
+ยกมาจาก branch `backup/core-loop-rebalance-2026-11-28` ตามที่ owner สั่ง — **แต่ยกได้ไม่ครบตามที่สั่ง และต้องรายงานว่าทำไม**
+
+### สั่งมา 4 commit ผลจริงไม่เหมือนกันสักตัว
+
+| commit | ผล |
+|--------|-----|
+| `313ba70` stamina 5 → 1 | ❌ **ข้าม — main มีแล้วและดีกว่า** `PlayerAttackStaminaRules` เป็น const ในโค้ด (ไม่ต้องแก้ซีน 20 ไฟล์) และคิด 0 เมื่อโจมตีพลาด · cherry-pick แล้วชนจริงจึง abort |
+| `dcb1300` เสียครึ่งของที่แบกเมื่อรันล้มเหลว | ✅ cherry-pick สะอาด |
+| `1dbde07` เทสของข้อบน | ✅ cherry-pick สะอาด |
+| `f6e22eb` ย้ายรายได้ | ⚠️ ยกได้เฉพาะส่วน — ขน CSV 20 ชั้น และ ItemDB ที่**ลบ `HEART_T1/T2/T3`** มาด้วย |
+
+### ของที่ยกมาจริงจาก `f6e22eb`
+
+| ส่วน | |
+|------|---|
+| `clear_reward_gold` ลดสิบเท่า | ✅ **ชั้น 1 = 10 · ชั้น 10 = 55** (เดิม 100/550) แก้ทั้ง `GetClearRewardGold()` และ CSV พร้อมกันเพราะเทสผูกไว้ |
+| `PriceVolatility.csv` 4 → 19 แถว | ✅ แก้ `Bone` → `MT009` ให้ตรง main (แถวเดิมมี `Turnip` ซึ่งไม่มีไอเทมนี้อยู่จริง) |
+| `CommerceZoneUniversalSellRules.cs` | ✅ **แต่ไม่ได้ใช้เพื่อการขาย** ดูหัวข้อถัดไป |
+| CSV ดัน 2 ไฟล์ · `ItemDB.json` · `DungeonFloorMonsterLayoutRules` | ❌ ไม่เอา — จะล้าง P2-B/P3 และทำให้หัวใจบอสพัง |
+
+### ผมเข้าใจผิดเรื่องการขาย owner เป็นคนจับได้
+
+ผมเชื่อ commit message ของ branch ว่า "แร่/วัสดุขายไม่ได้สักร้าน" แล้วยก hook เข้า `NpcShopSellActions` **ซึ่งไม่มีผลอะไรเลย**
+
+owner เทสแล้วพบว่าขายได้ทุกร้านอยู่แล้ว ตามโค้ดจึงเจอว่า `NpcShopHeroBagSellBridge.CollectSellRows()` คือตัวสร้างรายการขายจริง **กรองด้วยราคาอย่างเดียว ไม่ดูชนิดร้าน** ส่วน `NpcShopSellActions.IsSellEligible` / `MatchesMerchantCatalog` **ไม่มีใครเรียกทั้งคู่**
+
+**คืนค่า `NpcShopSellActions.cs` แล้ว** — คำอธิบายของ branch จริงกับโค้ดของ branch เอง ไม่จริงกับ main ผมควรอ่านโค้ด main ก่อนเชื่อ
+
+`CommerceZoneUniversalSellRules` ยังอยู่เพราะ `DungeonHaulPenaltyRules` ใช้ตัดสินว่าหมวดไหนหายตอนตาย
+
+### ผลเทสในเกม — ผ่านทั้งสองข้อ (owner ยืนยัน)
+
+| ข้อ | หลักฐาน |
+|-----|---------|
+| ตายในดัน → ของที่แบกหายครึ่ง | ✅ log `You went down — you dropped 13 item(s) from your haul.` |
+| ไม่กลับทันเที่ยงคืน → หายครึ่ง | ✅ |
+| ขายได้ทุกร้านรวมเมล็ด/อาวุธ/ปศุสัตว์ | ✅ (ถูกมาก่อนแล้ว ไม่ใช่ผลจากงานนี้) |
+
+หายเฉพาะแร่/วัสดุ/ของธรรมชาติ · เครื่องมือ อาหาร อุปกรณ์ที่เตรียมไปเอง**ไม่หาย** — ลงโทษความโลภ ไม่ลงโทษการเตรียมตัว
+
+### Gate
+
+EditMode **1541/1541** ✅ · PlayMode **50/50** ✅ · ไฟล์ล็อก/stabilized ที่แตะ **0**
+
+### หมายเหตุ
+
+`DungeonHaulPenaltyBridge` อ่าน `HeroInventorySystem` ตรง ๆ ไม่ผ่าน `InventoryGateway` — **ถูกคลังอยู่แล้ว** (ของที่แบกอยู่กระเป๋าฮีโร่) แต่เป็น 1 ใน caller ที่ยังไม่ได้ย้ายตาม INV-5
+
+---
+
+*อัปเดต: 2026-11-29 — **ปิดครบทุกงานในรอบนี้** P1 · INV-4/5 · P2 · P3 · P3-B · TAG-1 · CORE-1 · TOOL-1 ลบแล้ว · main = งานทั้งหมดนี้ · งานที่เหลือดูที่ `Doc/Dev/V9_Targeted_Fixes_Report.md`*
