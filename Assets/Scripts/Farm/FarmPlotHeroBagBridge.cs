@@ -109,20 +109,17 @@ namespace FantasyMerchant.Farm
             return InventoryGateway.CountTotal(itemId);
         }
 
+        /// <summary>
+        /// Takes the items from whichever store holds them (§11.3).
+        ///
+        /// This has to match <see cref="CountItem"/> exactly. Both of its callers count first and then
+        /// remove, and FishingBaitUseBridge ignores the result: with a counting half that sees both
+        /// stores and a removing half that saw only the bag, bait bought into the main store would be
+        /// counted, fail to be removed, and still grant the cast — every cast, for ever.
+        /// </summary>
         public static bool TryRemoveItem(string itemId, int quantity)
         {
-            if (string.IsNullOrWhiteSpace(itemId) || quantity <= 0)
-            {
-                return false;
-            }
-
-            HeroInventorySystem heroInv = HeroInventorySystem.Instance;
-            if (heroInv == null)
-            {
-                return false;
-            }
-
-            return heroInv.TryRemoveItem(ResolveActiveHeroId(), itemId.Trim(), quantity);
+            return InventoryGateway.TryRemoveAnywhere(itemId, quantity);
         }
     }
 }
