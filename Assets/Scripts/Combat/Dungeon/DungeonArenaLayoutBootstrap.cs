@@ -109,6 +109,20 @@ namespace FantasyMerchant.Combat.Dungeon
             {
                 positions = DungeonArenaOpenLayoutRules.BuildSpreadMonsterSpawnPositions(floor, maxSpawns);
             }
+            else
+            {
+                // maxSpawns was read from the CSV above and then thrown away on this path: the floor
+                // got one monster per 'S' cell and MonsterSpawner clamped the rest away, so the level
+                // art decided the count and monster_count did nothing. Top the authored cells up from
+                // the floor's own walkable tiles instead (§P2).
+                positions = DungeonSpawnPointTopUpRules.BuildSpawnPositions(
+                    positions,
+                    CollectFillCells(floor),
+                    DungeonFloorLayoutBootstrap.GetPlayerSpawnWorld(floor),
+                    DungeonSpawnPointTopUpRules.DefaultKeepClearRadius,
+                    DungeonSpawnPointTopUpRules.DefaultDuplicateOffset,
+                    maxSpawns);
+            }
             var points = new Transform[positions.Count];
             for (int i = 0; i < positions.Count; i++)
             {
@@ -119,6 +133,14 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             spawner.ApplyRuntimeSpawnGrid(points, 3f);
+        }
+
+        /// <summary>Plain walkable tiles a monster may stand on - no hazards, stairs, chests or exits.</summary>
+        private static List<Vector3> CollectFillCells(int floor)
+        {
+            List<Vector3> cells = new List<Vector3>(64);
+            DungeonFloorAsciiLayoutRules.CollectCells(floor, DungeonFloorLayoutCell.Floor, cells);
+            return cells;
         }
 
         private static void TeleportPlayerToSpawn(int floor)
