@@ -1,6 +1,7 @@
 using FantasyMerchant.City;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Combat.BossHeart;
+using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Core;
 using FantasyMerchant.Map;
 using FantasyMerchant.Player;
@@ -895,6 +896,11 @@ namespace FantasyMerchant.Combat.Dungeon
             // heart=False is the normal result: the table is 10/8/6%. What this line proves is that the
             // roll happened at all.
             Debug.Log($"[Dungeon] Boss heart roll: boss={bossId} floor={currentFloor} heart={granted}");
+
+            // Only RaidBossEnemy recorded drops, so a heart won in the dungeon never reached the day's
+            // "Boss loot" line and the summary looked as if nothing had dropped. Gold is 0 here: the
+            // dungeon pays its gold through its own reward path, not this roll.
+            BossRaidDailyLootTracker.RecordDrop(granted, 0);
             return granted;
         }
 
