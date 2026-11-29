@@ -1,22 +1,25 @@
-using FantasyMerchant.Environment;
 using FantasyMerchant.UI;
 using UnityEngine;
 
 namespace FantasyMerchant.Economy
 {
     /// <summary>
-    /// Shows the 30-day month report when <see cref="GameClock.OnNewMonth"/> fires, then starts the
-    /// next month's totals.
+    /// Shows the 30-day month report once the last day of a month has been recorded.
     ///
-    /// Owner decision 2026-11-29: a month is GameClock's 30 days, not the 40-day season on the HUD.
-    /// The clock already raises the event and nothing listened to it; the panel is the existing daily
-    /// one, reused through its text page so no second modal has to be built and wired.
+    /// It first listened to <c>GameClock.OnNewMonth</c>, which was wrong: that clock advances its day
+    /// from its own Update on real elapsed time, while the day the player lives through comes from
+    /// <c>DailyCycleSystem.TotalDaysElapsed</c> and moves when they sleep. Thirty sleeps never fired
+    /// it. The boundary now comes from <see cref="MonthlySummaryTracker"/>, off the same day number
+    /// the daily report prints.
+    ///
+    /// The panel is the existing daily one, reused through its text page, so no second modal has to
+    /// be built and wired.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MonthlySummaryHost : MonoBehaviour
     {
         private static MonthlySummaryHost s_instance;
-        private GameClock boundClock;
+        private string pendingReport;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
@@ -31,60 +34,53 @@ namespace FantasyMerchant.Economy
             s_instance = go.AddComponent<MonthlySummaryHost>();
         }
 
+        private void OnEnable()
+        {
+            MonthlySummaryTracker.MonthCompleted += HandleMonthCompleted;
+        }
+
+        private void OnDisable()
+        {
+            MonthlySummaryTracker.MonthCompleted -= HandleMonthCompleted;
+        }
+
         private void OnDestroy()
         {
-            Unbind();
             if (s_instance == this)
             {
                 s_instance = null;
             }
         }
 
+        private void HandleMonthCompleted(int monthNumber, string report)
+        {
+            // The daily conclusion is on screen at this moment, so the month page waits for it to
+            // close rather than replacing it.
+            pendingReport = report;
+            Debug.Log($"[MonthlySummary] Month {monthNumber} complete.\n{report}");
+        }
+
         private void Update()
         {
-            // The clock is spawned by the bootstrap and replaced across scene loads, so rebind rather
-            // than resolving once.
-            GameClock clock = FindFirstObjectByType<GameClock>(FindObjectsInactive.Include);
-
-            if (clock == boundClock)
+            if (string.IsNullOrEmpty(pendingReport))
             {
                 return;
             }
-
-            Unbind();
-            boundClock = clock;
-            if (boundClock != null)
-            {
-                boundClock.OnNewMonth += HandleNewMonth;
-            }
-        }
-
-        private void Unbind()
-        {
-            if (boundClock != null)
-            {
-                boundClock.OnNewMonth -= HandleNewMonth;
-                boundClock = null;
-            }
-        }
-
-        private void HandleNewMonth()
-        {
-            // OnNewMonth fires after Month has already advanced, so the month that just ended is the
-            // one before it.
-            int endedMonth = boundClock != null ? Mathf.Max(1, boundClock.Month - 1) : 1;
-            string report = MonthlySummaryTracker.BuildReport(endedMonth);
-            MonthlySummaryTracker.ResetMonth();
 
             DailySummaryPanel panel = FindFirstObjectByType<DailySummaryPanel>(FindObjectsInactive.Include);
-            if (panel != null)
+            if (panel == null)
             {
-                panel.ShowTextPage(report, null);
                 return;
             }
 
-            // No panel in this scene — the report is still worth seeing.
-            Debug.Log($"[MonthlySummary]\n{report}");
+            if (panel.gameObject.activeInHierarchy)
+            {
+                return; // the daily page is still up
+            }
+
+            string report = pendingReport;
+            pendingReport = null;
+            panel.ShowTextPage(report, null);
         }
     }
 }

@@ -17,6 +17,13 @@ namespace FantasyMerchant.Economy
         public static MonthlyTotals Totals => s_totals;
         public static int LastCapturedDayNumber => s_lastCapturedDayNumber;
 
+        /// <summary>
+        /// Raised with (monthNumber, report) once the last day of a month has been captured, after
+        /// which the totals start again. Driven by the day number the daily report uses, not by
+        /// GameClock.OnNewMonth — that clock advances on real time, not on sleeping.
+        /// </summary>
+        public static event System.Action<int, string> MonthCompleted;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetForPlayMode()
         {
@@ -42,6 +49,15 @@ namespace FantasyMerchant.Economy
 
             s_totals = MonthlySummaryRules.Accumulate(s_totals, day);
             s_lastCapturedDayNumber = day.DayNumber;
+
+            if (MonthlySummaryRules.IsMonthEndDay(day.DayNumber))
+            {
+                int month = MonthlySummaryRules.ResolveMonthNumber(day.DayNumber);
+                string report = MonthlySummaryRules.BuildReport(month, s_totals);
+                ResetMonth();
+                MonthCompleted?.Invoke(month, report);
+            }
+
             return true;
         }
 

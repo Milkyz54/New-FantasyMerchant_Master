@@ -47,6 +47,31 @@ namespace FantasyMerchant.Economy
     /// </summary>
     public static class MonthlySummaryRules
     {
+        /// <summary>
+        /// Matches <c>GameClock.DaysPerMonth</c>, but the boundary is detected from the day number the
+        /// daily report uses (<c>DailyCycleSystem.TotalDaysElapsed + 1</c>). GameClock advances from its
+        /// own Update on real time, not from sleeping, so its OnNewMonth does not line up with the days
+        /// the player actually lives through.
+        /// </summary>
+        public const int DaysPerMonth = 30;
+
+        /// <summary>True on the last day of a month — day 30, 60, 90 …</summary>
+        public static bool IsMonthEndDay(int dayNumber)
+        {
+            return dayNumber > 0 && dayNumber % DaysPerMonth == 0;
+        }
+
+        /// <summary>Which month a day belongs to: days 1–30 are month 1, 31–60 month 2 …</summary>
+        public static int ResolveMonthNumber(int dayNumber)
+        {
+            if (dayNumber <= 0)
+            {
+                return 1;
+            }
+
+            return ((dayNumber - 1) / DaysPerMonth) + 1;
+        }
+
         public static MonthlyTotals Accumulate(MonthlyTotals totals, MonthlyDayRecord day)
         {
             totals.DaysRecorded++;

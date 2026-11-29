@@ -25,6 +25,14 @@ namespace FantasyMerchant.UI
         private int lastShownDayNumber = -1;
         private string[] lastShownAnimalLines;
 
+        // The summary is built twice for one day (see the note in ShowSummary), and the first build is
+        // followed by BossRaidDailyLootTracker.ResetDay(). Reading the live tracker on the second build
+        // therefore returned zero and the day's hearts vanished from the report. Remembered per day,
+        // the same way the livestock lines already are.
+        private int bossSnapshotDayNumber = -1;
+        private int bossSnapshotHearts;
+        private int bossSnapshotGold;
+
         private void Awake()
         {
             EnsureUi();
@@ -177,11 +185,19 @@ namespace FantasyMerchant.UI
             int wildMushroomSnapshot,
             int winterForestSnapshot)
         {
+            // Take the day's boss loot once. The second build for the same day happens after
+            // ResetDay(), so reading the tracker again would report zero.
+            if (bossSnapshotDayNumber != dayNumber)
+            {
+                bossSnapshotDayNumber = dayNumber;
+                bossSnapshotHearts = BossRaidDailyLootTracker.DailyHeartDrops;
+                bossSnapshotGold = BossRaidDailyLootTracker.DailyGoldDrops;
+            }
+
             // Always shown, even at zero. Hiding it at zero made "no boss killed today", "killed one
             // but the 10/8/6% roll missed" and "the system is broken" look identical in the report,
             // which cost the owner two playtests to tell apart.
-            string bossLootLine =
-                $"\nBoss loot: +{BossRaidDailyLootTracker.DailyGoldDrops} gold, hearts {BossRaidDailyLootTracker.DailyHeartDrops}";
+            string bossLootLine = $"\nBoss loot: +{bossSnapshotGold} gold, hearts {bossSnapshotHearts}";
 
             int farmHarvestItemUnits = farmCropLedgerSnapshot >= 0
                 ? farmCropLedgerSnapshot
@@ -224,8 +240,8 @@ namespace FantasyMerchant.UI
                 ItemsCollected = Mathf.Max(0, itemsCollected),
                 DungeonsCleared = Mathf.Max(0, dungeonsCleared),
                 FarmCropUnits = Mathf.Max(0, farmHarvestItemUnits),
-                BossHearts = BossRaidDailyLootTracker.DailyHeartDrops,
-                BossGold = BossRaidDailyLootTracker.DailyGoldDrops,
+                BossHearts = bossSnapshotHearts,
+                BossGold = bossSnapshotGold,
                 WildMushrooms = wildMushroomUnits,
                 WinterResources = winterForestUnits
             });

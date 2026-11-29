@@ -1,4 +1,4 @@
-using FantasyMerchant.Economy;
+﻿using FantasyMerchant.Economy;
 using NUnit.Framework;
 
 namespace FantasyMerchant.Tests.Editor
@@ -119,6 +119,58 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(200, MonthlySummaryTracker.Totals.GoldEarned);
 
             MonthlySummaryTracker.ResetMonth();
+        }
+
+        [Test]
+        public void MonthEnd_IsEveryThirtiethDay()
+        {
+            Assert.IsTrue(MonthlySummaryRules.IsMonthEndDay(30));
+            Assert.IsTrue(MonthlySummaryRules.IsMonthEndDay(60));
+            Assert.IsFalse(MonthlySummaryRules.IsMonthEndDay(29));
+            Assert.IsFalse(MonthlySummaryRules.IsMonthEndDay(31));
+            Assert.IsFalse(MonthlySummaryRules.IsMonthEndDay(0));
+        }
+
+        [Test]
+        public void MonthNumber_CountsFromDayOne()
+        {
+            Assert.AreEqual(1, MonthlySummaryRules.ResolveMonthNumber(1));
+            Assert.AreEqual(1, MonthlySummaryRules.ResolveMonthNumber(30));
+            Assert.AreEqual(2, MonthlySummaryRules.ResolveMonthNumber(31));
+            Assert.AreEqual(3, MonthlySummaryRules.ResolveMonthNumber(90));
+            Assert.AreEqual(1, MonthlySummaryRules.ResolveMonthNumber(0));
+        }
+
+        [Test]
+        public void Tracker_FiresTheReportOnDayThirty_AndStartsOver()
+        {
+            MonthlySummaryTracker.ResetMonth();
+            int firedMonth = -1;
+            string firedReport = null;
+            System.Action<int, string> handler = (m, r) => { firedMonth = m; firedReport = r; };
+            MonthlySummaryTracker.MonthCompleted += handler;
+
+            try
+            {
+                for (int d = 1; d <= 29; d++)
+                {
+                    MonthlySummaryTracker.CaptureDay(Day(d, 10, 0));
+                }
+
+                Assert.AreEqual(-1, firedMonth, "Nothing should fire before the month ends.");
+
+                MonthlySummaryTracker.CaptureDay(Day(30, 10, 0));
+
+                Assert.AreEqual(1, firedMonth);
+                StringAssert.Contains("Month 1 Summary", firedReport);
+                StringAssert.Contains("Days recorded: 30", firedReport);
+                Assert.AreEqual(0, MonthlySummaryTracker.Totals.DaysRecorded, "Month 2 starts clean.");
+            }
+            finally
+            {
+                MonthlySummaryTracker.MonthCompleted -= handler;
+                MonthlySummaryTracker.ResetMonth();
+            }
         }
 
         [Test]
