@@ -150,6 +150,35 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void ShopPurchases_AlwaysGoToTheBagTheBuyerIsCarrying()
+        {
+            // Every sale runs through NpcShopSystem:58 into the active hero bag, whatever the item's
+            // category. The owner saw it in play on 2026-11-29: Basic Bait (fishing_supply), Flower
+            // Feed (animal_feed) and an Axe (tool) all landed in the bag after being bought.
+            Assert.AreEqual(InventoryOwner.HeroBag, InventoryOwnershipRules.ResolveOwnerForShopPurchase());
+        }
+
+        [Test]
+        public void TwoPathCategories_AreOwnedInBulkButBoughtIntoTheBag()
+        {
+            // These are the categories that reach the player through both stores. A migration that
+            // read the category row alone would move the bought copy out of the bag the player is
+            // looking at, so the row and the context rule have to disagree out loud.
+            foreach (string category in new[] { "animal_feed", "seed", "fishing_supply", "wedding" })
+            {
+                Assert.AreEqual(
+                    InventoryOwner.Main,
+                    InventoryOwnershipRules.ResolveOwnerForCategory(category),
+                    $"'{category}' is bulk stock...");
+
+                Assert.AreEqual(
+                    InventoryOwner.HeroBag,
+                    InventoryOwnershipRules.ResolveOwnerForShopPurchase(),
+                    $"...but a bought '{category}' is in the buyer's bag, so consumers must ask both stores.");
+            }
+        }
+
+        [Test]
         public void RequestValidation_RejectsBlanksAndNonPositiveAmounts()
         {
             Assert.IsFalse(InventoryOwnershipRules.IsValidRequest(null, 1));

@@ -1244,4 +1244,58 @@ EditMode **1503/1503** ✅ (เพิ่ม 6 เทส) · PlayMode **50/50** �
 
 ---
 
-*อัปเดต: 2026-11-29 — INV-4 ปิด automated gate · gateway ครบแล้ว รอย้าย caller กลุ่มที่เหลือ*
+## INV-5 · แกนที่สามของ ownership — ของที่ซื้อเข้ากระเป๋าฮีโร่เสมอ (2026-11-29)
+
+### มาจากภาพเทสของ owner ไม่ได้มาจากโค้ด
+
+ภาพ runtime 2026-11-29 แสดง **Flower Feed หมวด `animal_feed` นั่งอยู่ในกระเป๋าฮีโร่** หลังซื้อ — แต่ตาราง INV-4 เขียนว่า `animal_feed` เป็นของคลังหลัก
+
+ตารางไม่ได้ผิด แต่ **trace เจอแกนเดียว ทั้งที่มีสาม**
+
+`NpcShopSystem:58` → `NpcShopPurchaseGrantBridge:51` → **ของที่ซื้อทุกชิ้นเข้ากระเป๋าฮีโร่ ไม่ว่าหมวดอะไร** (เช่นเดียวกับ `BuildingSystem`, craft panel, `WeddingShopNpc`)
+
+### ownership มีสามแกน ไม่ใช่แกนเดียว
+
+| แกน | กฎ |
+|-----|-----|
+| หมวดของไอเท็ม | ของในคลังแบบ bulk อยู่ที่ไหน |
+| `ResolveOwnerForFieldPickup()` | เก็บในสนาม → กระเป๋าที่ฮีโร่ถืออยู่ |
+| `ResolveOwnerForShopPurchase()` ← **ใหม่** | ซื้อ → กระเป๋าที่ผู้ซื้อถืออยู่ |
+
+**แถวหมวดบอกว่าของแบบ bulk อยู่ไหน ไม่ได้บอกว่าชิ้นที่ผู้เล่นเพิ่งจ่ายเงินซื้ออยู่ไหน**
+
+### หมวดสองเส้นทางเพิ่มอีกสอง
+
+| หมวด | คลังหลัก | กระเป๋าฮีโร่ |
+|------|----------|--------------|
+| `animal_feed` | `AnimalFarmSystem:434` กินอาหารสัตว์ | ซื้อจากร้าน · `AnimalFeedHeroBagBridge:31` |
+| `wedding` | `MarriageSystem:223` | `WeddingShopNpc:328` · `MarriageWeddingRingInventoryBridge:68` |
+
+รวมกับ `seed` / `fishing_supply` จาก INV-4 เป็น **4 หมวดที่เชื่อแถวหมวดเดี่ยว ๆ ไม่ได้**
+
+### หลักฐานว่าปัญหานี้เป็นของจริง ไม่ใช่ทฤษฎี
+
+`AnimalBarnPanelFeedBridge:66-68` **บวกสองคลังด้วยมือไว้ก่อนแล้ว** ก่อนจะมี gateway:
+
+```
+int heroHave = FarmPlotHeroBagBridge.CountItem(feedId);
+int merchantHave = InventorySystem.Instance != null ? InventorySystem.Instance.GetCount(feedId) : 0;
+```
+
+คือ `CountTotal` ที่เขียนยาวออกมา — เคยมีคนเจอบั๊กนี้แล้วแก้เฉพาะจุดเดียว
+
+### ทำอะไรบ้าง
+
+**ไม่เปลี่ยนพฤติกรรมใด ๆ** เพิ่ม `ResolveOwnerForShopPurchase()` + หมายเหตุ trace ในตาราง เพื่อไม่ให้คนที่ย้าย caller ต่อเชื่อแถว `animal_feed → คลังหลัก` แล้วย้ายอาหารสัตว์ที่ซื้อมาออกจากกระเป๋าที่ผู้เล่นมองเห็น — ซึ่งคือบั๊กเดิมเป๊ะ ๆ มาทางตารางเอง
+
+วันนี้ยังไม่เป็นบั๊ก เพราะ caller ที่ย้ายแล้ว 3 ตัวใช้ปลายทางชัดเจน/field pickup ไม่ได้ตัดสินจากหมวด และ `TryRemoveAnywhere` ครอบสองคลังอยู่แล้ว
+
+### Gate
+
+EditMode **1506/1506** ✅ (เพิ่ม 3 เทส) · ไฟล์ล็อก/stabilized ที่แตะ **0**
+
+ไม่รัน PlayMode ซ้ำเพราะ**ไม่มีโค้ด runtime เปลี่ยน** — เพิ่ม static method ที่ยังไม่มี caller + คอมเมนต์ + เทส เท่านั้น
+
+---
+
+*อัปเดต: 2026-11-29 — INV-5 ปิด · ownership ครบสามแกน · ต่อไป P2 (มอนสเตอร์ 5→30)*

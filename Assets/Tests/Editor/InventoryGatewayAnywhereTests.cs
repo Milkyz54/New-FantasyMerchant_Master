@@ -86,6 +86,29 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void TwoPathItems_AreTakenThroughAnywhere_NotThroughTheirCategoryRow()
+        {
+            // FlowerFeed is animal_feed, whose category row says main store - and that row is right
+            // about the barn's own stock. But feed bought at a shop is in the hero bag
+            // (NpcShopSystem:58), which is where the owner found it in play. A consumer that trusted
+            // the row alone would tell the player they have no feed while the feed is on screen.
+            InventorySystem.Instance.AddItem("FlowerFeed", 2);
+
+            Assert.AreEqual(
+                InventoryOwner.Main,
+                InventoryGateway.ResolveOwner("FlowerFeed"),
+                "The category row still owns feed in bulk...");
+
+            Assert.AreEqual(
+                InventoryOwner.HeroBag,
+                InventoryOwnershipRules.ResolveOwnerForShopPurchase(),
+                "...while a bought one is in the bag, so neither store alone is the answer.");
+
+            Assert.IsTrue(InventoryGateway.TryRemoveAnywhere("FlowerFeed", 2));
+            Assert.AreEqual(0, InventoryGateway.CountTotal("FlowerFeed"));
+        }
+
+        [Test]
         public void Furniture_IsNotTakenFromTheOtherStores()
         {
             // farm_decoration belongs to HouseDecorationSystem, which keeps its own inventory and its

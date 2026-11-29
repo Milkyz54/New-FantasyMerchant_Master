@@ -34,6 +34,12 @@ namespace FantasyMerchant.Inventory
     /// bulk production and economy stock stays in the main store, which has no slot limit and so can
     /// never reject a harvest.
     ///
+    /// Ownership has three axes, not one. A category row says where an item belongs in bulk;
+    /// <see cref="ResolveOwnerForFieldPickup"/> and <see cref="ResolveOwnerForShopPurchase"/> override
+    /// it by context, because the copy the hero just looted, or just paid for, belongs in the bag the
+    /// player can open right then. Read a category row on its own and you will move that copy out of
+    /// sight — the bug this table exists to prevent.
+    ///
     /// NOTE for the owner: plan §11.2 lists Boss Heart under the main store. Boss Heart's category is
     /// <c>special_seed</c>, which this table puts in the hero bag, matching the behaviour approved in
     /// play on 2026-11-29 — the heart has to be visible to the player. The plan text and this table
@@ -62,17 +68,29 @@ namespace FantasyMerchant.Inventory
         /// </summary>
         private static readonly string[] MainStoreCategories =
         {
-            // TRACED: AnimalFarmSystem adds produce and feed through InventorySystem.AddItem.
+            // TRACED: AnimalFarmSystem adds produce and feed through InventorySystem.AddItem, and
+            // AnimalFarmSystem:434 eats feed from there.
+            //
+            // animal_feed is two-path all the same: feed bought at a shop lands in the hero bag
+            // (ResolveOwnerForShopPurchase) and AnimalFeedHeroBagBridge:31 eats it from there. The
+            // owner saw exactly this in play on 2026-11-29 - Flower Feed (animal_feed) sitting in the
+            // hero bag after a purchase. AnimalBarnPanelFeedBridge:66-68 already adds the two stores
+            // by hand before answering "do you have feed"; that hand-written sum is what the
+            // gateway's CountTotal generalises.
             "animal_product", "animal_livestock", "animal_feed",
 
-            // TRACED: MarriageSystem:223 adds the wedding ring through InventorySystem.AddItem.
+            // TRACED, two-path: MarriageSystem:223 adds the wedding ring through
+            // InventorySystem.AddItem, while WeddingShopNpc:328 and
+            // MarriageWeddingRingInventoryBridge:68 grant it to the hero bag as a purchase.
             "wedding",
 
             // TRACED, and the answer is "both". FarmPanel:188/1528/1537 takes seeds from the main
             // store while FarmPlotHeroBagBridge:84 takes them from the hero bag; fishing is the same
-            // shape, FishingSystem:85 against FishingCatchHeroBagBridge:22. Listing one owner here
-            // would be a lie either way, which is why the gateway reads and removes across both
-            // stores (CountTotal, TryRemoveAnywhere) instead of trusting this row for consumption.
+            // shape, FishingSystem:85 against FishingCatchHeroBagBridge:22. The hero-bag path is the
+            // same one every time: every sale goes through NpcShopSystem:58 into the bag the buyer is
+            // carrying. Listing one owner here would be a lie either way, which is why the gateway
+            // reads and removes across both stores (CountTotal, TryRemoveAnywhere) instead of
+            // trusting this row for consumption.
             "seed", "fishing_supply",
 
             // TRACED: no code references this category at all — it is data-only, for NPC-side items.
@@ -168,6 +186,24 @@ namespace FantasyMerchant.Inventory
         /// them back out of sight, which is the bug this whole gateway exists to prevent.
         /// </summary>
         public static InventoryOwner ResolveOwnerForFieldPickup()
+        {
+            return InventoryOwner.HeroBag;
+        }
+
+        /// <summary>
+        /// The third axis: anything bought goes into the bag the buyer is carrying.
+        ///
+        /// Every shop sale runs through NpcShopSystem:58 to NpcShopPurchaseGrantBridge:51, which
+        /// grants to the active hero bag whatever the item's category is; BuildingSystem, the craft
+        /// panels and WeddingShopNpc grant the same way. So a category row is the owner of an item in
+        /// bulk, not of the copy the player just paid for - feed bought at a shop sits in the hero
+        /// bag while the barn's own stock sits in the main store.
+        ///
+        /// Written down because the next caller to be migrated would otherwise read "animal_feed is
+        /// Main" and move purchased feed out of the bag the player is looking at. That is the bug
+        /// this table exists to prevent, arriving by way of the table itself.
+        /// </summary>
+        public static InventoryOwner ResolveOwnerForShopPurchase()
         {
             return InventoryOwner.HeroBag;
         }
