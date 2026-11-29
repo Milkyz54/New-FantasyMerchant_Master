@@ -1,9 +1,10 @@
-using System;
+﻿using System;
 using System.Text;
 using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Farm;
 using FantasyMerchant.Inventory;
+using FantasyMerchant.NPC;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -205,12 +206,13 @@ namespace FantasyMerchant.UI
             // suspects are ruled out (the spouse gift uses InventorySystem.AddItem, which does not
             // record; the mushroom and winter trackers are reset every night). This names which
             // contributor supplied the figure so the next playtest points straight at it.
-            Debug.Log(
-                $"[DailySummary] day={dayNumber} itemsCollected={itemsCollected}" +
-                $" (fromCallers={itemsFromCallers} bagPickups={pickedUpToday}" +
-                $" ledgerToday={farmCropLedgerSnapshot}" +
-                $" mushroom={WildMushroomDailySummaryTracker.DailyCollectedCount}" +
-                $" winter={WinterForestDailySummaryTracker.DailyCollectedCount})");
+            // The spouse's daily gift lands in the legacy inventory, whose daily delta SleepPanel folds
+            // into "Items collected" — which is why that line read 1 on days nothing was picked up.
+            // The figure was right; naming the gift is what was missing.
+            string spouseGiftLine = DailySpouseGiftTracker.TryCaptureForDay(
+                dayNumber, out string giftId, out int giftCount)
+                ? $"\nSpouse gift: {ItemDatabase.GetItemDisplayName(giftId)} x{giftCount}"
+                : string.Empty;
 
             // Always shown, even at zero. Hiding it at zero made "no boss killed today", "killed one
             // but the 10/8/6% roll missed" and "the system is broken" look identical in the report,
@@ -273,6 +275,7 @@ namespace FantasyMerchant.UI
                 $"Items collected: {Mathf.Max(0, itemsCollected)}\n" +
                 $"Dungeons cleared: {Mathf.Max(0, dungeonsCleared)}" +
                 familyTourismLine +
+                spouseGiftLine +
                 bossLootLine +
                 farmHarvestLine +
                 wildMushroomLine +
