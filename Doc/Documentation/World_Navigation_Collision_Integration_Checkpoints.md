@@ -427,3 +427,52 @@ LoadScene("Main")  →  ซีนดันเจี้ยนถูกทำล�
 ---
 
 *อัปเดต: 2026-11-29 — NC-U ปิด automated gate · รอ manual ของมิ้ว*
+
+---
+
+## P1 · Boss Heart ดรอปได้จริง (2026-11-29)
+
+> หมายเหตุ: หัวข้อนี้ไม่ใช่งาน NC แต่บันทึกต่อในไฟล์เดียวกันเพื่อให้ไล่ลำดับงานรอบ 10–14 ได้ครบในที่เดียว
+
+### แก้ข้อมูลที่ผมเคยเสนอผิด
+
+ในแผนผมเขียนว่า "`BossHeartManager` ไม่มี `[RuntimeInitializeOnLoadMethod]` จึงไม่เคยถูกสร้าง" — **ไม่ถูกต้อง** พอตรวจลึกแล้วพบว่ามันถูกสร้างจริงที่ `GameBootstrapper:260` ผ่าน `EnsureComponent` ปัญหาอยู่ที่มัน**ไม่รอดข้าม scene load** ต่างหาก
+
+### ต้นเหตุจริง (2 จุด)
+
+**จุดที่ 1 — ตัวจัดการตายตอนเปลี่ยนซีน**
+
+- `GameBootstrapper` อยู่ใน **`Main.unity` ซีนเดียว** และ `DontDestroyOnLoad` เฉพาะ**ตัวมันเอง**
+- `EnsureComponent` สร้างระบบเป็น **root GameObject ใหม่** ไม่ parent ไว้กับใคร ไม่มี `DontDestroyOnLoad`
+- ไม่มีซีนไหน bake `BossHeartManager` ไว้เลย
+- → พอโหลดซีนถัดไป ซีน Main ถูกทิ้ง **ตัวจัดการตายไปด้วย**
+- บอสอยู่ใน Dungeon กับ CityIndoor **ไม่เคยอยู่ใน Main** → ตอนบอสตายจึงหาไม่เจอทุกครั้ง
+
+`Core/BootstrapOrphanSystemParentFix` มีอยู่แล้วเพื่อแก้ปัญหานี้โดยเฉพาะ — doc ของมันเขียนไว้ตรง ๆ ว่า *"Those roots are destroyed on the next single-scene load unless parented under the DDOL bootstrap"* มันย้าย 11 ระบบไปอยู่ใต้ bootstrapper แต่ **`BossHeartManager` ไม่อยู่ในลิสต์**
+
+**จุดที่ 2 — ฝั่งดันเจี้ยนเงียบสนิท**
+
+`Combat/Dungeon/DungeonSystem.cs:872` ใช้แค่ serialized `bossHeartManager` ซึ่งไม่มีซีนไหนตั้งค่าให้ → `return false` โดย**ไม่มี warning เลย** บอสประจำชั้นจึงไม่เคยทอยหัวใจ และไม่มีร่องรอยใน console ด้วยซ้ำ (ต่างจากฝั่ง raid ที่อย่างน้อยยัง log เตือน)
+
+**ผลรวม:** ระบบเกรดฮีโร่ C/B/A/S ที่อิง Boss Heart (BH001/BH002/BH003) ไม่เคยทำงานจริงเลย
+
+### การแก้ — 2 บรรทัด + 5 บรรทัด ไม่สร้างระบบใหม่
+
+| ไฟล์ | แก้ |
+|------|-----|
+| `Core/BootstrapOrphanSystemParentFix.cs` | เพิ่ม `using` + `ReparentIfRootOrphan<BossHeartManager>(host);` ต่อท้ายลิสต์เดิม |
+| `Combat/Dungeon/DungeonSystem.cs` | เพิ่ม fallback `FindFirstObjectByType` เมื่อ serialized ref ว่าง (ถ้าตั้งค่าไว้ ใช้ของเดิมเหมือนเดิม) |
+
+**ไม่สร้าง self-install host ใหม่** ตามที่เคยเสนอ เพราะจะกลายเป็นกลไกซ้ำซ้อนกับ `BootstrapOrphanSystemParentFix` ที่มีอยู่และทำงานถูกต้องกับอีก 11 ระบบแล้ว · **ไม่แตะ `GameBootstrapper`** ซึ่งเป็นไฟล์ล็อก
+
+**จังหวะปลอดภัย:** `EnsureReferences` รันใน `Awake` ส่วน `BootstrapOrphanSystemParentFix.Install` รันที่ `AfterSceneLoad` คือหลัง Awake ของซีนแรก — เป็นจังหวะเดียวกับที่ 11 ระบบเดิมใช้อยู่แล้วและรอดมาตลอด
+
+### Gate
+
+- EditMode **1459/1459** ✅ (เพิ่ม 2 เทส) · PlayMode **50/50** ✅ · ไฟล์ล็อกที่แตะ **0**
+- เทสใหม่ล็อกไว้ 2 อย่าง: manager ที่เป็น root ถูกย้ายไปใต้ bootstrapper · manager ที่ซีนเป็นเจ้าของอยู่แล้ว **ห้ามถูกแย่ง** parent
+- **เทสอัตโนมัติครอบไม่ถึง:** การรอดข้าม scene load จริง และการทอยหัวใจตอนบอสตาย ต้องให้เจ้าของเล่น
+
+---
+
+*อัปเดต: 2026-11-29 — P1 ปิด automated gate · รอ manual ของมิ้ว*

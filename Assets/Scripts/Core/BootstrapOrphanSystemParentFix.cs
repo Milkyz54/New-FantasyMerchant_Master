@@ -1,4 +1,5 @@
 using FantasyMerchant.City;
+using FantasyMerchant.Combat.BossHeart;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Farm;
@@ -49,6 +50,11 @@ namespace FantasyMerchant.Core
             ReparentIfRootOrphan<HeroRosterSystem>(host);
             ReparentIfRootOrphan<BuildingSystem>(host);
             ReparentIfRootOrphan<AnimalFarmSystem>(host);
+
+            // Boss fights happen in Dungeon and CityIndoor, never in Main, and GameBootstrapper lives
+            // only in Main. Without this the manager it spawns died on the first scene load, so every
+            // RaidBossEnemy lookup logged "BossHeartManager not found" and no heart could ever drop.
+            ReparentIfRootOrphan<BossHeartManager>(host);
         }
 
         private static void ReparentIfRootOrphan<T>(Transform host) where T : Component

@@ -871,6 +871,14 @@ namespace FantasyMerchant.Combat.Dungeon
         {
             if (bossHeartManager == null)
             {
+                // No scene bakes this manager — GameBootstrapper spawns it at runtime, so the
+                // serialized reference is always empty in the Dungeon scene and floor bosses were
+                // rolling no heart at all, silently.
+                bossHeartManager = Object.FindFirstObjectByType<BossHeartManager>(FindObjectsInactive.Include);
+            }
+
+            if (bossHeartManager == null)
+            {
                 return false;
             }
 
