@@ -1,17 +1,22 @@
 namespace FantasyMerchant.Economy
 {
     /// <summary>
-    /// Every shop on the commerce lane buys dungeon haul. Shop catalogues are otherwise one-to-one: an
-    /// item carries a single <c>npcShopId</c> and only that shop will take it, which is right for seeds
-    /// and livestock but wrong for what the player drags out of the dungeon — hunting down the one
-    /// merchant who accepts iron ore is friction, not a decision.
-    /// Materials also have no <c>npcBuyPrice</c>, since no shop sells them, so they could never satisfy
-    /// the catalogue check at all. This rule is the exception that lets them through; their
-    /// <c>sellPrice</c> is what the player is paid.
+    /// Which categories count as dungeon haul — the things the player went down to fetch, as opposed to
+    /// the tools, food and equipment they packed before leaving.
+    ///
+    /// It was ported to open selling up, and that turned out to be unnecessary: selling here is already
+    /// universal. <c>NpcShopHeroBagSellBridge.CollectSellRows</c> lists everything priced in the hero
+    /// bag at every shop and never looks at the merchant kind, so seeds, livestock and minerals alike
+    /// already sell anywhere, which is what the owner wants. (<c>NpcShopSellActions.IsSellEligible</c>,
+    /// which does check a catalogue, has no callers at all and reads the legacy store besides.)
+    ///
+    /// What it is actually for is <see cref="FantasyMerchant.Combat.Dungeon.DungeonHaulPenaltyRules"/>:
+    /// a failed run drops half of these categories and leaves everything else alone, so dying costs the
+    /// greed and not the preparation.
     /// </summary>
     public static class CommerceZoneUniversalSellRules
     {
-        /// <summary>Categories that any commerce-zone merchant will take off the player's hands.</summary>
+        /// <summary>Mineral, material and natural: what comes out of the dungeon rather than into it.</summary>
         public static bool IsUniversallySellableCategory(string category)
         {
             if (string.IsNullOrWhiteSpace(category))
