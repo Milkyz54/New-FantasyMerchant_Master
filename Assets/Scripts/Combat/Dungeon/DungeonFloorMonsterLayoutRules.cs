@@ -81,10 +81,15 @@ namespace FantasyMerchant.Combat.Dungeon
             return (total * numerator * 2 + denominator) / (denominator * 2);
         }
 
+        /// <summary>
+        /// Cut tenfold from 100 +50 a floor (ported from the core-loop rebalance): a floor clear used to
+        /// pay far more than anything the player carried out, so the haul was decoration. The money is in
+        /// what you drag home now, which is also what a failed run takes away.
+        /// </summary>
         public static int GetClearRewardGold(int floor)
         {
             int f = ClampFloor(floor);
-            return 100 + (f - 1) * 50;
+            return 10 + (f - 1) * 5;
         }
 
         public static IReadOnlyList<FloorMonsterLine> GetSpawnLines(int floor)
