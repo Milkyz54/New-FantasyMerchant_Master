@@ -21,10 +21,33 @@ namespace FantasyMerchant.World
         /// <summary>§20.3 — base collider depth = lowest 60% of the sprite height.</summary>
         public const float BaseDepthRatio = 0.6f;
 
-        public static float ResolveShopNpcLocalRadius(Vector3 lossyScale)
+        /// <summary>
+        /// Solid radius for a shop NPC, taken from how big the NPC actually looks.
+        ///
+        /// The flat 0.35 made every merchant 0.7 wide to walk into while the sprite was 2.2 wide, so
+        /// the player walked through most of the visible body — the "เดินทะลุ NPC" the owner reported.
+        /// Both values were as configured; nothing related them to each other.
+        ///
+        /// One constant cannot serve them either: the shop-interior merchant is 2.2 × 2.2 and the
+        /// CityIndoor one is 2.5 × 2.0, so a radius that fits the first pokes out of the second.
+        /// Using the smaller of the two visible sides keeps the circle inside the body whatever the
+        /// NPC's size — including the real art that will replace these squares, which may well arrive
+        /// taller than it is wide.
+        ///
+        /// <paramref name="visibleWorldSize"/> of zero (no renderer to measure) falls back to the old
+        /// constant, so nothing loses a collider it had.
+        /// </summary>
+        public static float ResolveShopNpcLocalRadius(Vector3 lossyScale, Vector2 visibleWorldSize)
         {
             float s = Mathf.Max(Mathf.Abs(lossyScale.x), Mathf.Abs(lossyScale.y));
-            return ShopNpcSolidWorldRadius / Mathf.Max(0.01f, s);
+            return ResolveShopNpcWorldRadius(visibleWorldSize) / Mathf.Max(0.01f, s);
+        }
+
+        /// <summary>Half the narrower visible side, never below the old constant.</summary>
+        public static float ResolveShopNpcWorldRadius(Vector2 visibleWorldSize)
+        {
+            float narrowSide = Mathf.Min(Mathf.Abs(visibleWorldSize.x), Mathf.Abs(visibleWorldSize.y));
+            return Mathf.Max(ShopNpcSolidWorldRadius, narrowSide * 0.5f);
         }
 
         /// <summary>Water solid in the water object's local space: sprite size minus 2 × inset (world → local), never below 0.</summary>
