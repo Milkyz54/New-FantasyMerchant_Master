@@ -1,5 +1,6 @@
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -81,15 +82,12 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            InventorySystem inv = InventorySystem.Instance ??
-                FindFirstObjectByType<InventorySystem>(FindObjectsInactive.Include);
-            if (inv == null)
+            // Into the hero bag, which is what [I] shows — the legacy InventorySystem is invisible there.
+            if (!WorldItemPickupHeroBagBridge.TryCollectToActiveHeroBag(itemId, 1))
             {
-                UIManager.Instance?.ShowPrompt("Inventory unavailable");
                 return;
             }
 
-            inv.AddItem(itemId, 1);
             WildMushroomWorldState.TryRemove(entryId);
             string name = ItemDatabase.GetItemDisplayName(itemId);
             UIManager.Instance?.ShowPrompt($"Picked {name}");

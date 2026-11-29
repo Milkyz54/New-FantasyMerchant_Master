@@ -1,5 +1,6 @@
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -75,14 +76,14 @@ namespace FantasyMerchant.Map
                 return;
             }
 
-            InventorySystem inv = InventorySystem.Instance;
-            if (inv == null)
+            ItemDatabase.EnsureLoaded();
+
+            // Into the hero bag, which is what [I] shows — the legacy InventorySystem is invisible there.
+            if (!WorldItemPickupHeroBagBridge.TryCollectToActiveHeroBag(itemId, 1))
             {
                 return;
             }
 
-            ItemDatabase.EnsureLoaded();
-            inv.AddItem(itemId, 1);
             string name = ItemDatabase.GetItemDisplayName(itemId);
             UIManager.Instance?.ShowPrompt($"Picked up {name}");
             Destroy(gameObject);
