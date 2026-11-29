@@ -1,3 +1,4 @@
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.Map
@@ -81,8 +82,10 @@ namespace FantasyMerchant.Map
 
         private static Sprite CreateWhiteSprite()
         {
-            Texture2D tex = Texture2D.whiteTexture;
-            return Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), 64f);
+            // 64 ppu on the 4x4 whiteTexture made this 0.0625 unit, so CommercialZone_Ground at
+            // localScale (72, 22) measured 4.5 x 1.375 — and WorldMovementPlayAreaBoundsRules takes the
+            // commercial zone's play area straight from that object's bounds.
+            return UnitWhiteSpriteRules.CreateUnitSprite(Texture2D.whiteTexture);
         }
     }
 }
