@@ -11,6 +11,7 @@ TagManager:
   - Trigger
   - FloorDeco
   - Bridge
+  - Hazard
   layers:
   - Default
   - TransparentFX

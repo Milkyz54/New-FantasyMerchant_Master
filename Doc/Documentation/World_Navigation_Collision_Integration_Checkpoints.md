@@ -1691,4 +1691,68 @@ EditMode **1529/1529** ✅ (เพิ่ม 3 เทส) · PlayMode ✅ · **�
 
 ---
 
-*อัปเดต: 2026-11-29 — **P3 ปิด** · P2, P3, P3-B ผ่านครบ · เหลือลบ TOOL-1 เมื่อ owner ดูชั้นลึกเสร็จ*
+## TAG-1 · tag `Hazard` ไม่ได้ลงทะเบียน — error 108 ตัวที่ชั้น 10 (2026-11-29)
+
+### เจอได้เพราะปุ่มลัด
+
+owner กด `Shift + /` ไปชั้น 10 แล้ว console แดง **108 ตัว** `Tag: Hazard is not defined`
+
+**ไม่ใช่ของใหม่จาก P2/P3** เป็นของเดิมที่ซ่อนอยู่ เพราะไม่เคยมีใครไปถึงชั้นที่มีช่องอันตราย (`~`) — TOOL-1 เพิ่งทำให้มองเห็น
+
+### ต้นเหตุ — ลงทะเบียน tag ไว้ 3 ใน 4 ตัว
+
+`DungeonFloorLayoutBootstrap` เขียน tag 4 แบบ:
+
+| tag | ใน Project Settings |
+|-----|---------------------|
+| `SpawnZone` | ✅ |
+| `PlayerStart` | ✅ |
+| `BossSpawn` | ✅ |
+| **`Hazard`** | ❌ **ขาด** |
+
+ระบบเดียวกันลงทะเบียนไว้ครบ 3 ตัว ขาดตัวที่ 4 — เป็นการลืม ไม่ใช่การตั้งใจ
+
+### ทำไม try/catch ที่มีอยู่ไม่ช่วย
+
+`DungeonFloorLayoutPhysics.cs:36-43` ดักไว้แล้ว:
+
+```csharp
+try { go.tag = tagName; }
+catch (UnityException) { /* Tag not registered — keep Untagged. */ }
+```
+
+แต่ **Unity log error ออกมาเฉย ๆ ไม่ได้ throw** — stack ในรูปคือ `UnityEngine.GameObject:set_tag (string)` ไม่ใช่ exception `catch` จึงไม่เคยทำงาน
+
+### ผลกระทบจริง — console รกอย่างเดียว ไม่ได้พังเกม
+
+ตรวจแล้ว **ไม่มีโค้ดที่ไหนอ่าน `HazardTag` เลย มีแต่เขียน** และความเสียหายของกับดักมาจาก trigger ของ `DungeonFloorHazardTile` ไม่ได้มาจาก tag
+
+**กับดักในดันยังทำงานปกติมาตลอด** ไม่มีอะไรเสียหายย้อนหลัง
+
+### ทำอะไร
+
+เพิ่ม `Hazard` เข้า `ProjectSettings/TagManager.asset` **บรรทัดเดียว ไม่แตะโค้ดเลยสักบรรทัด**
+
+แก้ที่ต้นเหตุ (tag หาย) ไม่ใช่ที่อาการ (error รก) — ถ้าไปแก้ `TrySetTag` ให้เงียบ จะได้ console สะอาดแต่ tag ยังไม่มีอยู่ดี
+
+### เทสใหม่ — ตัวที่ควรมีตั้งแต่แรก
+
+`RequiredTagsAreRegisteredTests` — ทุก tag ที่โค้ดเขียนต้องมีใน Project Settings โดยอ้างจาก **const ในโค้ดจริง** ไม่ใช่พิมพ์ซ้ำ
+
+### พบแล้วไม่ได้แก้
+
+- `SceneSetupTool.cs:74` เขียน tag `Interactable` ซึ่ง**ไม่มีใน TagManager เหมือนกัน** แต่เป็น editor tool ไม่ใช่ runtime ที่ owner เจอ จึงไม่แตะ และไม่ใส่ในเทส
+- `TrySetTag` ทั้งสองตัว (`DungeonFloorLayoutPhysics`, `WorldMovementTagApplyRules`) ยัง catch ไม่ได้ผลเหมือนเดิม — ถ้าวันหน้ามี tag หายอีกจะรัวอีก **ไม่แก้เพราะไม่ใช่จุดที่เป็นปัญหาวันนี้** และเทสตัวใหม่จะจับได้ก่อน
+
+### Gate
+
+EditMode **1530/1530** ✅ (เพิ่ม 1 เทส) · PlayMode ✅ · แตะโค้ด **0 บรรทัด**
+
+### ต้องเทสในเกม
+
+1. ไปชั้น 6 หรือ 10 อีกรอบ — **console ต้องไม่มี `Tag: Hazard is not defined` แล้ว**
+2. ยืนบนช่องอันตราย — เลือดต้องลดเหมือนเดิม (ไม่ควรเปลี่ยน แต่ควรยืนยัน)
+
+---
+
+*อัปเดต: 2026-11-29 — TAG-1 ปิด automated gate · P2/P3/P3-B ผ่านครบ · ชั้นลึกดรอป Silver Ore, Coal ยืนยันแล้ว · เหลือลบ TOOL-1*
