@@ -848,3 +848,55 @@ Mathf.Max(today.ItemsCollected, Mathf.Max(wildMushroom, winterForest))
 ---
 
 *อัปเดต: 2026-11-29 — P1-G ปิด automated gate · เลข 1 รอ log ชุดใหม่*
+
+---
+
+## P1-H · หัวใจบอสเข้ากระเป๋าที่ผู้เล่นเปิดดูได้ (2026-11-29)
+
+### ผลเทสรอบก่อน — หัวใจผีหายแล้ว ✅
+
+รอบเล่นใหม่ วันที่ 9 ขึ้น `Boss loot: +0 gold, hearts 0` ไม่ค้างจากรอบก่อนแล้ว
+
+### ต้นเหตุใหม่ — ดรอปจริงแต่ไม่เข้ากระเป๋า
+
+console ยืนยันว่าทอยติด:
+
+```
+[13:38:11] [Dungeon] Boss heart roll: boss=BOSS_T1 floor=1 heart=True
+```
+
+แต่เปิดกระเป๋าฮีโร่แล้วไม่มีหัวใจ
+
+`GameBootstrapper:146` → `bossHeart?.Initialize(ledger, inventory)` โดย `inventory` คือ **`Economy.InventorySystem` ตัวเก่า** จากนั้น `BossHeartManager:129` → `inventory.AddItem(data.HeartId, 1)`
+
+ปุ่ม **[I]** เปิด**กระเป๋าฮีโร่** หัวใจจึงถูกเก็บไปไว้ในที่ที่ผู้เล่นเปิดดูไม่ได้ — **บั๊กคลาสเดียวกับของเก็บในโลก** ที่แก้ไปแล้วด้วย `WorldItemPickupHeroBagBridge`
+
+### การแก้
+
+**ไฟล์ใหม่** `Inventory/BossHeartHeroBagGrantBridge.cs` — ใส่กระเป๋าฮีโร่ก่อน · ถ้ากระเป๋าเต็มหรือไม่มีฮีโร่ประจำการ **ยังใส่ลง inventory เดิมเป็น fallback** เพื่อไม่ให้รางวัลหาย และแจ้งเตือนผู้เล่น
+
+แก้ `BossHeartManager` **1 บรรทัด** ตรงจุดที่ใส่ของ · ไม่แตะ `GameBootstrapper` ซึ่งเป็นไฟล์ล็อก
+
+### Gate
+
+- EditMode **1481/1481** ✅ · PlayMode **50/50** ✅ · ไฟล์ล็อกที่แตะ **0**
+
+### Manual (รอมิ้ว)
+
+1. ลงดัน เคลียร์ชั้นจนได้ `heart=True` → **เปิดกระเป๋า [I] ต้องเห็น Boss Heart T1**
+2. ยังเห็นข้อความ `Boss Heart acquired: ...` และ (ดวงแรกของเซฟ) เอฟเฟกต์ `Attack boosted to ...`
+3. นอน → `Boss loot: ... hearts 1` ยังถูกเหมือนเดิม
+
+### ค้าง — Items collected: 1
+
+log ที่ขยายแล้วยังไม่ได้เห็นค่าเต็ม (ภาพตัดท้ายบรรทัด) ขอบรรทัดเต็ม:
+
+```
+[DailySummary] day=9 itemsCollected=1 (fromCallers=1 bagPickups=0 ledgerToday=? mushroom=? winter=?)
+```
+
+ตัวไหนเป็น 1 คือต้นตอ
+
+---
+
+*อัปเดต: 2026-11-29 — P1-H ปิด automated gate · รอ manual + log เต็มบรรทัด*

@@ -1,4 +1,4 @@
-using FantasyMerchant.Economy;
+﻿using FantasyMerchant.Economy;
 using FantasyMerchant.Core;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
@@ -126,7 +126,10 @@ namespace FantasyMerchant.Combat.BossHeart
             bool dropped = (guaranteeFirstHeartDrop && !firstHeartGranted) || dropCalculator.Roll(finalRate);
             if (dropped)
             {
-                inventory.AddItem(data.HeartId, 1);
+                // [I] opens the hero bag; the injected inventory is the legacy one, so granting
+                // there left the heart nowhere the player could see it.
+                FantasyMerchant.Inventory.BossHeartHeroBagGrantBridge.TryGrantToActiveHeroBag(
+                    data.HeartId, 1, inventory);
                 pityByBossId[bossId] = 0;
                 if (!firstHeartGranted)
                 {
