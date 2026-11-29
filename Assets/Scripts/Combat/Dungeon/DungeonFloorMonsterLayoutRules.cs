@@ -54,6 +54,33 @@ namespace FantasyMerchant.Combat.Dungeon
             }
         }
 
+        /// <summary>
+        /// §P2 curve B, chosen by the owner on 2026-11-29: twelve monsters on floor 1, two more each
+        /// floor, thirty at floor 10.
+        ///
+        /// This column did nothing until P2-A. The spawner took one monster per 'S' cell in the ASCII
+        /// layout and clamped the rest away, so the level art set the count and monster_count was
+        /// decoration. Now the layout says where and this says how many.
+        /// </summary>
+        public const int FloorOneMonsterCount = 12;
+
+        public const int MonsterCountStepPerFloor = 2;
+
+        public static int GetFloorMonsterCount(int floor)
+        {
+            int f = ClampFloor(floor);
+            return FloorOneMonsterCount + (f - 1) * MonsterCountStepPerFloor;
+        }
+
+        /// <summary>
+        /// A line's share of the floor, rounded half up without floats so the table and the CSV can
+        /// never disagree by a rounding mode.
+        /// </summary>
+        private static int RoundedShare(int total, int numerator, int denominator)
+        {
+            return (total * numerator * 2 + denominator) / (denominator * 2);
+        }
+
         public static int GetClearRewardGold(int floor)
         {
             int f = ClampFloor(floor);
@@ -65,15 +92,20 @@ namespace FantasyMerchant.Combat.Dungeon
             int f = ClampFloor(floor);
             int reward = GetClearRewardGold(f);
             const bool skipScaling = true;
-            const int primary = 8;
-            const int secondary = 4;
+
+            // The mix keeps its authored shape - the floor's lead type to its support type was 8:4 -
+            // while the total follows the curve. The support line is rounded and the lead line takes
+            // the remainder, so every floor totals exactly GetFloorMonsterCount.
+            int total = GetFloorMonsterCount(f);
+            int secondary = RoundedShare(total, 4, 12);
+            int primary = total - secondary;
 
             switch (f)
             {
                 case 1:
                     return new[]
                     {
-                        Line(f, IdSlime, PrefabSlime, 12, reward, skipScaling)
+                        Line(f, IdSlime, PrefabSlime, total, reward, skipScaling)
                     };
                 case 2:
                     return new[]
@@ -124,7 +156,7 @@ namespace FantasyMerchant.Combat.Dungeon
                         Line(f, IdElemental, PrefabElemental, secondary, reward, skipScaling)
                     };
                 default:
-                    return GetFloor10Lines(reward, skipScaling);
+                    return GetFloor10Lines(total, reward, skipScaling);
             }
         }
 
@@ -134,13 +166,17 @@ namespace FantasyMerchant.Combat.Dungeon
             return lines.Count > 0 ? lines[0].MonsterTypeId : string.Empty;
         }
 
-        private static IReadOnlyList<FloorMonsterLine> GetFloor10Lines(int reward, bool skipScaling)
+        private static IReadOnlyList<FloorMonsterLine> GetFloor10Lines(int total, int reward, bool skipScaling)
         {
             const int f = 10;
-            const int mini = 2;
+
+            // Floor 10 is the parade: one phantom line plus every earlier type. The six mini lines
+            // stay equal to each other, authored 2 of 18, and the phantom line takes the remainder.
+            int mini = RoundedShare(total, 2, 18);
+            int phantom = total - (mini * 6);
             return new[]
             {
-                Line(f, IdPhantom, PrefabPhantom, 6, reward, skipScaling),
+                Line(f, IdPhantom, PrefabPhantom, phantom, reward, skipScaling),
                 Line(f, IdSlime, PrefabSlime, mini, reward, skipScaling),
                 Line(f, IdGoblin, PrefabGoblin, mini, reward, skipScaling),
                 Line(f, IdWolf, PrefabWolf, mini, reward, skipScaling),
