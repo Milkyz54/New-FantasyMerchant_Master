@@ -112,5 +112,17 @@ namespace FantasyMerchant.Inventory
         {
             return !string.IsNullOrWhiteSpace(itemId) && quantity > 0;
         }
+
+        /// <summary>
+        /// §11.2 row "ของในกระเป๋าฮีโร่ระหว่างเดินทาง": anything the hero picks up in the field goes to
+        /// the bag they are carrying, whatever its category. Ownership has two axes, not one — a
+        /// crop in the barn belongs to the main store, the same crop looted mid-run belongs to the bag
+        /// the player can open right then. Routing field pickups by category alone would put some of
+        /// them back out of sight, which is the bug this whole gateway exists to prevent.
+        /// </summary>
+        public static InventoryOwner ResolveOwnerForFieldPickup()
+        {
+            return InventoryOwner.HeroBag;
+        }
     }
 }

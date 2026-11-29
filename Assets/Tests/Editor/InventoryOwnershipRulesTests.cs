@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Inventory;
 using NUnit.Framework;
@@ -112,6 +112,30 @@ namespace FantasyMerchant.Tests.Editor
                     knownSet.Contains(category),
                     $"'{category}' exists in ItemDB but no ownership row claims it.");
             }
+        }
+
+        [Test]
+        public void FieldPickups_AlwaysGoToTheBagTheHeroIsCarrying()
+        {
+            // Ownership has two axes. A crop in the barn belongs to the main store, but the same crop
+            // looted mid-run belongs to the bag the player can open right then (§11.2 travelling row).
+            // Routing pickups by category alone would put some of them back out of sight, which is
+            // the bug the gateway exists to prevent.
+            Assert.AreEqual(InventoryOwner.HeroBag, InventoryOwnershipRules.ResolveOwnerForFieldPickup());
+        }
+
+        [Test]
+        public void FieldPickupRule_DisagreesWithCategoryForBulkItems_OnPurpose()
+        {
+            Assert.AreEqual(
+                InventoryOwner.Main,
+                InventoryOwnershipRules.ResolveOwnerForCategory("crop_harvest"),
+                "At rest a crop lives in the main store...");
+
+            Assert.AreEqual(
+                InventoryOwner.HeroBag,
+                InventoryOwnershipRules.ResolveOwnerForFieldPickup(),
+                "...but picked up in the field it goes in the bag, so the player sees it.");
         }
 
         [Test]

@@ -22,8 +22,7 @@ namespace FantasyMerchant.Inventory
                 return false;
             }
 
-            string heroId = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
-            return !ItemPickupPopupUiRules.ShouldBlockHeroBagPickup(heroId, itemId.Trim(), quantity);
+            return InventoryGateway.CanCollectFieldPickup(itemId, quantity);
         }
 
         /// <summary>
@@ -37,17 +36,10 @@ namespace FantasyMerchant.Inventory
                 return false;
             }
 
-            string heroId = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
-            string id = itemId.Trim();
             int qty = Mathf.Max(1, quantity);
 
-            if (ItemPickupPopupUiRules.ShouldBlockHeroBagPickup(heroId, id, qty))
-            {
-                ErrorToastBridge.ShowBagFull();
-                return false;
-            }
-
-            if (!HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero(id, qty))
+            // One door: the gateway owns the hero-bag grant and its checks (§11.3).
+            if (!InventoryGateway.TryCollectFieldPickup(itemId, qty))
             {
                 ErrorToastBridge.ShowBagFull();
                 return false;

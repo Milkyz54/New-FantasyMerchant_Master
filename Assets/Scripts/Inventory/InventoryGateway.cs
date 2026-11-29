@@ -1,4 +1,5 @@
-using FantasyMerchant.Economy;
+﻿using FantasyMerchant.Economy;
+using FantasyMerchant.UI;
 using UnityEngine;
 
 namespace FantasyMerchant.Inventory
@@ -148,6 +149,40 @@ namespace FantasyMerchant.Inventory
 
             InventorySystem main = InventorySystem.Instance;
             return main != null && main.RemoveItem(id, qty);
+        }
+
+        /// <summary>
+        /// Whether a field pickup would fit, without taking anything. Lets a caller leave the item on
+        /// the ground instead of consuming it into a full bag.
+        /// </summary>
+        public static bool CanCollectFieldPickup(string itemId, int quantity)
+        {
+            if (!InventoryOwnershipRules.IsValidRequest(itemId, quantity))
+            {
+                return false;
+            }
+
+            string heroId = ResolveHeroId();
+            return !string.IsNullOrWhiteSpace(heroId)
+                && !ItemPickupPopupUiRules.ShouldBlockHeroBagPickup(heroId, itemId.Trim(), quantity);
+        }
+
+        /// <summary>
+        /// Takes something the hero picked up in the field into the bag they are carrying — the §11.2
+        /// travelling row, which is by context rather than category.
+        ///
+        /// No fallback on purpose: the three pickup callers disagree about what a full bag should mean
+        /// (leave it on the ground, or store it elsewhere), so that choice stays with them. This owns
+        /// only the part they share.
+        /// </summary>
+        public static bool TryCollectFieldPickup(string itemId, int quantity)
+        {
+            if (!CanCollectFieldPickup(itemId, quantity))
+            {
+                return false;
+            }
+
+            return TryAddTo(InventoryOwnershipRules.ResolveOwnerForFieldPickup(), itemId, quantity);
         }
 
         /// <summary>

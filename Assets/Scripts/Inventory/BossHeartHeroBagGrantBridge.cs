@@ -1,4 +1,4 @@
-using FantasyMerchant.Economy;
+﻿using FantasyMerchant.Economy;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -27,7 +27,8 @@ namespace FantasyMerchant.Inventory
             string id = heartId.Trim();
             int qty = Mathf.Max(1, quantity);
 
-            if (HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero(id, qty))
+            // One door: the gateway owns the hero-bag grant and its checks (§11.3).
+            if (InventoryGateway.TryAddTo(InventoryOwner.HeroBag, id, qty))
             {
                 return true;
             }
