@@ -1,3 +1,4 @@
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.Map
@@ -5,7 +6,7 @@ namespace FantasyMerchant.Map
     /// <summary>Visible wall colliders around a shop interior play area.</summary>
     public static class ShopInteriorBoundaryVisuals
     {
-        private const float WallThickness = 0.5f;
+        private const float WallThickness = ShopInteriorWallLayoutRules.DefaultWallThickness;
         private const int WallSortingOrder = 3;
 
         private static readonly Color WallColor = new Color(0.26f, 0.22f, 0.18f, 1f);
@@ -23,10 +24,9 @@ namespace FantasyMerchant.Map
                 return;
             }
 
-            float hw = Mathf.Max(0.5f, halfExtents.x);
-            float hh = Mathf.Max(0.5f, halfExtents.y);
-            float roomW = hw * 2f;
-            float roomH = hh * 2f;
+            Vector2 h = ShopInteriorWallLayoutRules.ClampHalfExtents(halfExtents);
+            float roomW = h.x * 2f;
+            float roomH = h.y * 2f;
 
             GameObject boundaryRoot = new GameObject("InteriorBoundary");
             boundaryRoot.transform.SetParent(root, false);
@@ -34,19 +34,13 @@ namespace FantasyMerchant.Map
 
             EnsureOutline(boundaryRoot.transform, roomW, roomH);
 
-            float spanW = roomW + WallThickness * 2f;
-            CreateWall(boundaryRoot.transform, "Wall_North",
-                new Vector3(0f, hh + WallThickness * 0.5f, 0f),
-                new Vector3(spanW, WallThickness, 1f));
-            CreateWall(boundaryRoot.transform, "Wall_South",
-                new Vector3(0f, -hh - WallThickness * 0.5f, 0f),
-                new Vector3(spanW, WallThickness, 1f));
-            CreateWall(boundaryRoot.transform, "Wall_East",
-                new Vector3(hw + WallThickness * 0.5f, 0f, 0f),
-                new Vector3(WallThickness, roomH, 1f));
-            CreateWall(boundaryRoot.transform, "Wall_West",
-                new Vector3(-hw - WallThickness * 0.5f, 0f, 0f),
-                new Vector3(WallThickness, roomH, 1f));
+            // Positions and spans come from the rules, which derive them from the same half-extents the
+            // play area and the PatrolZone use, so the three cannot drift apart.
+            ShopInteriorWallRect[] walls = ShopInteriorWallLayoutRules.BuildWalls(halfExtents, WallThickness);
+            for (int i = 0; i < walls.Length; i++)
+            {
+                CreateWall(boundaryRoot.transform, walls[i]);
+            }
         }
 
         private static void EnsureOutline(Transform parent, float roomW, float roomH)
@@ -61,12 +55,14 @@ namespace FantasyMerchant.Map
             sr.sortingOrder = 1;
         }
 
-        private static void CreateWall(Transform parent, string name, Vector3 localPos, Vector3 scale)
+        private static void CreateWall(Transform parent, ShopInteriorWallRect rect)
         {
-            GameObject wall = new GameObject(name);
+            GameObject wall = new GameObject(rect.Name);
             wall.transform.SetParent(parent, false);
-            wall.transform.localPosition = localPos;
-            wall.transform.localScale = scale;
+            wall.transform.localPosition = new Vector3(rect.LocalCenter.x, rect.LocalCenter.y, 0f);
+
+            // The sprite is exactly one unit (UnitWhiteSpriteRules), so localScale IS the world size.
+            wall.transform.localScale = new Vector3(rect.LocalSize.x, rect.LocalSize.y, 1f);
 
             SpriteRenderer sr = wall.AddComponent<SpriteRenderer>();
             sr.sprite = CreateWhiteSprite();
@@ -75,6 +71,10 @@ namespace FantasyMerchant.Map
 
             BoxCollider2D col = wall.AddComponent<BoxCollider2D>();
             col.isTrigger = false;
+
+            // Set explicitly instead of letting the collider auto-size from the sprite: that is how the
+            // walls ended up ~0.75 x 0.03 while the sprite was still 0.0625 unit.
+            col.size = Vector2.one;
         }
 
         private static Sprite s_whiteSprite;
@@ -86,12 +86,8 @@ namespace FantasyMerchant.Map
                 return s_whiteSprite;
             }
 
-            Texture2D tex = Texture2D.whiteTexture;
-            s_whiteSprite = Sprite.Create(
-                tex,
-                new Rect(0f, 0f, tex.width, tex.height),
-                new Vector2(0.5f, 0.5f),
-                64f);
+            // 64 ppu on the 4x4 whiteTexture made this 0.0625 unit, which the wall colliders inherited.
+            s_whiteSprite = UnitWhiteSpriteRules.CreateUnitSprite(Texture2D.whiteTexture);
             return s_whiteSprite;
         }
     }
