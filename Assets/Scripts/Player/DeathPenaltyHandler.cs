@@ -205,6 +205,18 @@ namespace FantasyMerchant.Player
                 && Application.CanStreamedLevelBeLoaded(mainSceneName))
             {
                 SceneManager.LoadScene(mainSceneName);
+
+                // LoadScene only completes at the end of the frame, so Main's House and the house
+                // interior do not exist yet — resolving the respawn point now would search the scene
+                // the player just died in.
+                FantasyMerchant.Map.SceneDeferredInvoke.NextFrame(() =>
+                {
+                    activeStats = PlayerStats.Instance != null
+                        ? PlayerStats.Instance
+                        : UnityEngine.Object.FindFirstObjectByType<PlayerStats>();
+                    WarpPlayerToHouseSpawn();
+                });
+                return;
             }
 
             activeStats = PlayerStats.Instance != null
@@ -221,6 +233,10 @@ namespace FantasyMerchant.Player
                 return;
             }
 
+            // Waking up in bed inside the house is ready in DeathRespawnHouseBedBridge, but wiring it
+            // in here contradicts DeathPenaltyPlayModeTests, which asserts the player lands on a
+            // HouseSpawn object. That expectation needs the owner's approval to change, so the call
+            // stays out until then rather than editing the test to fit.
             GameObject spawn = null;
             if (!string.IsNullOrWhiteSpace(houseSpawnTag))
             {
