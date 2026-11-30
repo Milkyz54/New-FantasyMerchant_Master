@@ -5,8 +5,8 @@ Tomato,TomatoSeed,Tomato,2,3,12,50,Summer|Rainy,AG004 มะเขือเท�
 RedBean,RedBeanSeed,RedBean,1,4,5,20,Any,AG005 ถั่วแดง (doc 10 min → 1 day)
 Catnip,CatnipSeed,Catnip,1,3,3,15,Any,AG006 หญ้าแมว (doc 2 min)
 Grape,GrapeSeed,Grape,2,2,15,60,Summer|Rainy,AG007 องุ่น (doc 20 min)
-Chili,ChiliSeed,Chili,3,3,5,12,Summer|Rainy,AG-NEW01 พริก — 3 days
-BellPepper,BellPepperSeed,BellPepper,4,2,8,20,Summer|Rainy,AG-NEW02 พริกหยวก — 4 days
-Lettuce,LettuceSeed,Lettuce,6,2,8,25,Any,AG-NEW03 ผักสลัด — 6 days
-Apple,AppleSeed,Apple,8,1,10,35,Any,AG-NEW04 แอปเปิ้ล — 8 days
+Chili,ChiliSeed,Chili,3,3,5,35,Summer|Rainy,AG-NEW01 พริก — 3 days
+BellPepper,BellPepperSeed,BellPepper,4,2,8,60,Summer|Rainy,AG-NEW02 พริกหยวก — 4 days
+Lettuce,LettuceSeed,Lettuce,6,2,8,75,Any,AG-NEW03 ผักสลัด — 6 days
+Apple,AppleSeed,Apple,8,2,10,100,Any,AG-NEW04 แอปเปิ้ล — 8 days
 MagicFruit,BossHeart,MagicFruit,1,1,0,200,Summer,AG002 ผลไม้เวทมนตร์ — BossHeart only; harvest needs Golden Scissors (design)

@@ -63,7 +63,7 @@
       "nameEn": "Chili Pepper",
       "category": "crop_harvest",
       "tier": "Common",
-      "sellPrice": 12
+      "sellPrice": 35
     },
     {
       "id": "BellPepper",
@@ -72,7 +72,7 @@
       "nameEn": "Bell Pepper",
       "category": "crop_harvest",
       "tier": "Common",
-      "sellPrice": 20
+      "sellPrice": 60
     },
     {
       "id": "Lettuce",
@@ -81,7 +81,7 @@
       "nameEn": "Lettuce",
       "category": "crop_harvest",
       "tier": "Common",
-      "sellPrice": 25
+      "sellPrice": 75
     },
     {
       "id": "Apple",
@@ -90,7 +90,7 @@
       "nameEn": "Apple",
       "category": "crop_harvest",
       "tier": "Common",
-      "sellPrice": 35
+      "sellPrice": 100
     },
     {
       "id": "MagicFruit",
@@ -227,7 +227,7 @@
       "nameTh": "นม",
       "nameEn": "Milk",
       "category": "animal_product",
-      "sellPrice": 30
+      "sellPrice": 80
     },
     {
       "id": "Pork",
@@ -235,7 +235,7 @@
       "nameTh": "เนื้อหมู",
       "nameEn": "Pork",
       "category": "animal_product",
-      "sellPrice": 40
+      "sellPrice": 85
     },
     {
       "id": "ChickenMeat",
@@ -429,7 +429,7 @@
       "nameTh": "ซอสมะเขือเทศ",
       "nameEn": "Tomato Sauce",
       "category": "food",
-      "sellPrice": 100
+      "sellPrice": 300
     },
     {
       "id": "ChiliSauce",
@@ -437,7 +437,7 @@
       "nameTh": "ซอสพริก",
       "nameEn": "Chili Sauce",
       "category": "food",
-      "sellPrice": 100
+      "sellPrice": 210
     },
     {
       "id": "AppleVinegar",
@@ -445,7 +445,7 @@
       "nameTh": "น้ำส้มสายชู",
       "nameEn": "Apple Vinegar",
       "category": "food",
-      "sellPrice": 150
+      "sellPrice": 480
     },
     {
       "id": "GrilledFish",
