@@ -21,6 +21,21 @@ namespace FantasyMerchant.UI
             eventSystemGo.AddComponent<StandaloneInputModule>();
         }
 
+        private const string OwnCanvasName = "LoanSharkApePanelCanvas_Runtime";
+
+        /// <summary>
+        /// Canvas the Ape loan panels draw on.
+        ///
+        /// It used to borrow whichever canvas had the highest sortingOrder, with no check that the
+        /// canvas could show anything. That is how pressing E at the broker did nothing: the interact
+        /// ran, the panel was built and SetActive(true) was called on it, and it was parented under a
+        /// canvas that was not drawing — so nothing appeared and nothing was reported.
+        ///
+        /// A borrowed canvas is only accepted now if it is actually active and enabled. Otherwise the
+        /// panels get one of their own, the same way EnsureEventSystem already makes an EventSystem
+        /// when the scene has none. A modal loan panel should not depend on what else a scene happens
+        /// to have built.
+        /// </summary>
         public static Canvas FindOverlayCanvas()
         {
             Canvas best = null;
@@ -34,11 +49,23 @@ namespace FantasyMerchant.UI
                     continue;
                 }
 
+                // The check that was missing: a canvas that is disabled, or sitting under an inactive
+                // parent, draws nothing — and anything parented to it inherits that silence.
+                if (!canvas.isActiveAndEnabled)
+                {
+                    continue;
+                }
+
                 if (canvas.sortingOrder >= bestOrder)
                 {
                     bestOrder = canvas.sortingOrder;
                     best = canvas;
                 }
+            }
+
+            if (best == null)
+            {
+                best = CreateOwnCanvas();
             }
 
             if (best != null && best.GetComponent<GraphicRaycaster>() == null)
@@ -47,6 +74,27 @@ namespace FantasyMerchant.UI
             }
 
             return best;
+        }
+
+        private static Canvas CreateOwnCanvas()
+        {
+            GameObject existing = GameObject.Find(OwnCanvasName);
+            if (existing != null)
+            {
+                Canvas found = existing.GetComponent<Canvas>();
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+
+            GameObject go = new GameObject(OwnCanvasName);
+            Canvas canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 5000; // above the scene's own UI; this is a modal
+            go.AddComponent<CanvasScaler>();
+            go.AddComponent<GraphicRaycaster>();
+            return canvas;
         }
 
         public static Button CreateButton(
