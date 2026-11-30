@@ -35,6 +35,11 @@ namespace FantasyMerchant.Map
             float now = Time.unscaledTime;
             if (IsDuplicate(now, lastInteractUnscaledTime, DuplicateWindowSeconds))
             {
+                // Refusing an interact without saying so is why "E does nothing" could not be traced:
+                // every other branch of HandleApeInteract opens a panel or warns, so a silent refusal
+                // here was indistinguishable from the key never arriving at all.
+                Debug.LogWarning(
+                    $"[LoanShark] Ape interact suppressed as a duplicate. now={now:0.00} last={lastInteractUnscaledTime:0.00}");
                 return false;
             }
 
