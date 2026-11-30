@@ -20,6 +20,11 @@ namespace FantasyMerchant.UI
             LoanSharkApeBorrowOfferPanel panel = EnsureInstance();
             if (panel == null)
             {
+                // EnsureInstance returns null when no overlay canvas can be found. Dropping that on
+                // the floor is why pressing E at the Ape looked like nothing happened at all: the
+                // interact ran, chose this panel, and failed without saying so. The debt repay panel
+                // already warns here; these two did not.
+                Debug.LogWarning($"[LoanShark] Borrow offer panel unavailable (no overlay canvas). principal={principalGold}G.");
                 return;
             }
 

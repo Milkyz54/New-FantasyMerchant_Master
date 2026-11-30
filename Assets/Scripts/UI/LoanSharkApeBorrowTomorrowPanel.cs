@@ -19,6 +19,9 @@ namespace FantasyMerchant.UI
             LoanSharkApeBorrowTomorrowPanel panel = EnsureInstance();
             if (panel == null)
             {
+                // Same silent drop as the borrow offer panel: no overlay canvas, no panel, no word
+                // about it. See LoanSharkApeDebtRepayPanel, which has always warned here.
+                Debug.LogWarning("[LoanShark] Borrow-tomorrow panel unavailable (no overlay canvas).");
                 return;
             }
 
