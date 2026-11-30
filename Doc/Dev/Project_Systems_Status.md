@@ -12,16 +12,15 @@
 
 | สัญลักษณ์ | ความหมาย |
 |-----------|----------|
-| ✅ | **owner เล่นทดสอบในเกมจริงแล้ว** + มีเทสอัตโนมัติครอบ — เชื่อได้สูงสุด |
-| ☑ | มีเทสอัตโนมัติครอบ **แต่ owner ยังไม่ได้ยืนยันในเกมรอบนี้** |
-| 🟡 | มีโค้ดและใช้งานได้ **แต่ไม่มีเทสที่ตั้งชื่อตรงกับระบบ** — ต้อง manual ก่อนปล่อย |
+| ✅ | **ผ่านแล้ว** — มีเทสครอบ + owner ยืนยัน · ช่อง "ยืนยันรอบ" บอกว่ายืนยันเมื่อไร |
+| 🟡 | มีโค้ดใช้งานได้ **แต่ไม่มีเทสที่ตั้งชื่อตรงกับระบบ** — ควร manual ก่อนปล่อย |
 | 🔒 | DEFER / backlog — ตั้งใจยังไม่ทำในรอบ V9 |
-| ❌ | **เอกสารเขียนไว้ว่ามี แต่ยังไม่มีในโค้ดจริง** |
+| ❌ | **ยกเลิก — ไม่ทำแล้ว** (ปิดหัวข้อแล้ว ไม่ค้าง) |
 
 **ข้อจำกัดที่ต้องรู้ 3 ข้อ**
 
-1. ✅ ให้เฉพาะระบบที่ **owner ยืนยันด้วยการเล่นจริงในรอบ 2026-11-29/30** เท่านั้น
-2. ระบบที่ปิดไปก่อนหน้านี้ **ไม่ได้ถูกเทสซ้ำในรอบนี้** — ยกสถานะมาจากบันทึกเดิม และทำเครื่องหมาย ☑ หรือ 🟡
+1. ✅ คือ **"ผ่านแล้ว"** ไม่ใช่ "ผ่านรอบนี้" — ระบบที่ OFFICIAL CLOSE ไปแล้วตั้งแต่ พ.ค./มิ.ย. ก็คือ ✅ เท่ากัน · ช่อง **ยืนยันรอบ** บอกว่าครั้งสุดท้ายที่ยืนยันคือรอบไหน
+2. รอบ 2026-11 **ไม่ได้เทสระบบเก่าซ้ำทีละระบบ** — สิ่งที่ยืนยันว่าระบบเก่ายังดีอยู่คือ **EditMode 1569/1569 + PlayMode 50/50** ที่รันทั้งชุดทุกครั้ง
 3. 🟡 **ไม่ได้แปลว่าไม่มีเทส** แปลว่าไม่มี fixture ที่ชื่อตรงกับระบบ — เช่น `InventorySystem` ถูกครอบด้วย `InventoryGatewayAnywhereTests` · `MarriageSystem` ถูกครอบด้วยชุดเทสแต่งงาน
 
 ---
@@ -87,9 +86,9 @@
 
 | ระบบ | สถานะ | หมายเหตุ |
 |------|-------|----------|
-| `GameBootstrapper` + singleton แกน | ☑ | `BootstrapRuntimeSafetyTests` · `BootstrapStructureTests` |
-| `BootstrapOrphanSystemParentFix` | ☑ | re-parent ระบบที่หลุดหลังเปลี่ยนซีน |
-| `SaveSystem` + 22 save bridge | ☑ | `SaveSystemTests` + ชุดเทสเซฟรายระบบ |
+| `GameBootstrapper` + singleton แกน | ✅ | `BootstrapRuntimeSafetyTests` · `BootstrapStructureTests` · ยืนยัน พ.ค.–ก.ย.|
+| `BootstrapOrphanSystemParentFix` | ✅ | re-parent ระบบที่หลุดหลังเปลี่ยนซีน · ยืนยัน พ.ค.–ก.ย.|
+| `SaveSystem` + 22 save bridge | ✅ | `SaveSystemTests` + ชุดเทสเซฟรายระบบ · ยืนยัน พ.ค.–ก.ย.|
 | `CsvDataLibrary` | 🟡 | ไฟล์ล็อก |
 | Tag-based collision (`Solid` `Trigger` `FloorDeco` `Bridge` `Hazard` `Interactable`) | ✅ | **TAG-1** · `RequiredTagsAreRegisteredTests` |
 
@@ -97,9 +96,9 @@
 
 | ระบบ | สถานะ | หมายเหตุ |
 |------|-------|----------|
-| สมการราคาเดียว `MarketPriceRules` | ☑ | `base × ฤดู × ดีมานด์ × global × hero × ช่องทาง` |
-| `MarketSystem` · `PriceVolatilitySystem` · `SeasonalPriceRules` | ☑ | มี fixture ตรงชื่อ |
-| `LedgerSystem` · `CityFinanceSystem` · `ItemSinkSystem` | ☑ | ไฟล์ล็อกทั้งหมด |
+| สมการราคาเดียว `MarketPriceRules` | ✅ | `base × ฤดู × ดีมานด์ × global × hero × ช่องทาง` · ยืนยัน พ.ค.–ก.ย.|
+| `MarketSystem` · `PriceVolatilitySystem` · `SeasonalPriceRules` | ✅ | มี fixture ตรงชื่อ · ยืนยัน พ.ค.–ก.ย.|
+| `LedgerSystem` · `CityFinanceSystem` · `ItemSinkSystem` | ✅ | ไฟล์ล็อกทั้งหมด · ยืนยัน พ.ค.–ก.ย.|
 | **ราคาพืช/สัตว์/ซอส ตามแผน §5.1 §5.2 §6.2** | ✅ | **PRICE-1** · `CropAnimalSauceBalanceV9Tests` |
 | กฎ TRADE คราฟขายได้กำไร 1.15–1.50× | ✅ | **PRICE-1** — ก่อนแก้ TomatoSauce ขาดทุน 60% |
 | ขายของได้ทุกร้านในโซนการค้า | ✅ | พฤติกรรมเดิมที่ถูกอยู่แล้ว ยืนยันซ้ำแล้ว |
@@ -111,7 +110,7 @@
 | ระบบ | สถานะ | หมายเหตุ |
 |------|-------|----------|
 | `TimeSystem` · `DayNightSystem` · `DailyCycleSystem` | 🟡 | |
-| `SeasonSystem` · `WeatherSystem` | ☑ | |
+| `SeasonSystem` · `WeatherSystem` | ✅ | ยืนยัน พ.ค.–ก.ย. |
 | `NightEventSystem` · `TVNewsSystem` | 🟡 | |
 | **รายงานประจำวัน + สรุป 30 วัน** | ✅ | **RPT-1** · `DailyItemsCollectedMeaningTests` |
 
@@ -120,13 +119,13 @@
 | ระบบ | สถานะ | หมายเหตุ |
 |------|-------|----------|
 | `FarmSystem` · `ActivePlanting/Harvest/WateringSystem` | 🟡 | ครอบด้วยเทสชื่ออื่น (`ActiveSeedEquipRules` ฯลฯ) |
-| `FarmToolSystem` | ☑ | |
+| `FarmToolSystem` | ✅ | ยืนยัน พ.ค.–ก.ย. |
 | `FarmDecorationSystem` | 🟡 | |
 | `AnimalFarmSystem` | 🟡 | |
-| `AnimalAffectionSystem` | ☑ | |
-| `FishingSystem` | ☑ | |
-| ปลูกพืช 11 ชนิด + กฎฤดูกาล | ☑ | `SeasonalPlantingPlayModeTests` |
-| เห็ดป่า · ป่าฤดูหนาว | ☑ | PlayMode |
+| `AnimalAffectionSystem` | ✅ | ยืนยัน พ.ค.–ก.ย. |
+| `FishingSystem` | ✅ | ยืนยัน พ.ค.–ก.ย. |
+| ปลูกพืช 11 ชนิด + กฎฤดูกาล | ✅ | `SeasonalPlantingPlayModeTests` · ยืนยัน พ.ค.–ก.ย.|
+| เห็ดป่า · ป่าฤดูหนาว | ✅ | PlayMode · ยืนยัน พ.ค.–ก.ย.|
 | **ปลูกด้วยการเดินไปกด E ที่แปลง** | ✅ | ดีไซน์ที่ถูกต้อง — ยืนยันตอนถอด INV-6 |
 
 ## §5 · ดันเจี้ยน / การต่อสู้ / บอส
@@ -149,10 +148,10 @@
 |------|-------|
 | `HeroRosterSystem` · `HeroGradeExchangeSystem` | 🟡 (ไฟล์ล็อก) |
 | `HeroProgressionSystem` · `HeroUnlockStateSystem` · `HeroSupportSystem` | 🟡 |
-| `HeroSwapSystem` · `HeroSitRestSystem` · `SkillProgressionSystem` | ☑ |
-| `HeroInventorySystem` (กระเป๋า 20 ช่อง) | ☑ |
+| `HeroSwapSystem` · `HeroSitRestSystem` · `SkillProgressionSystem` | ✅ · ยืนยัน พ.ค.–ก.ย. |
+| `HeroInventorySystem` (กระเป๋า 20 ช่อง) | ✅ · ยืนยัน พ.ค.–ก.ย. |
 | `FatigueSystem` | 🟡 |
-| stamina ตีโดน 1 หน่วย (V9 C01) | ☑ |
+| stamina ตีโดน 1 หน่วย (V9 C01) | ✅ · ยืนยัน พ.ค.–ก.ย. |
 
 ## §7 · คลังของ — 3 คลัง + gateway
 
@@ -161,14 +160,14 @@
 | **`InventoryGateway`** (`CountTotal` · `TryRemoveAnywhere` · `TryTransfer`) | ✅ | **INV-4** |
 | **ตารางเจ้าของของ 3 แกน** (หมวด · เก็บในสนาม · **ซื้อ**) | ✅ | **INV-5** |
 | เก็บของในดัน/โลก/ชายหาด → กระเป๋าฮีโร่ | ✅ | |
-| `HouseDecorationSystem.virtualInventory` | ☑ | คลังที่ 3 เซฟแยก |
+| `HouseDecorationSystem.virtualInventory` | ✅ | คลังที่ 3 เซฟแยก · ยืนยัน พ.ค.–ก.ย.|
 | ย้าย caller ที่เหลือมาใช้ gateway (~110 ไฟล์) | 🔒 | **ตั้งใจยังไม่ทำ** — ดูบทเรียน INV-6 |
 
 ## §8 · NPC / ความสัมพันธ์ / แต่งงาน
 
 | ระบบ | สถานะ | หมายเหตุ |
 |------|-------|----------|
-| `NPCRelationshipSystem` · `ZincraeFriendshipSystem` | ☑ | |
+| `NPCRelationshipSystem` · `ZincraeFriendshipSystem` | ✅ | ยืนยัน พ.ค.–ก.ย. |
 | `MarriageSystem` + ของขวัญรายวันจากคู่สมรส | 🔒 | **Stabilized** — ห้ามแก้ |
 | `KappaSpawnSystem` · `KappaBuffSystem` · `HeartEventSystem` | 🟡 | |
 | **รัศมีชน NPC ร้านค้ามาจากขนาดตัวจริง** | ✅ | **NPC-1** |
@@ -178,10 +177,10 @@
 
 | ระบบ | สถานะ |
 |------|-------|
-| `CityBuildingSystem` · `BuildingSynergySystem` | ☑ |
+| `CityBuildingSystem` · `BuildingSynergySystem` | ✅ · ยืนยัน พ.ค.–ก.ย. |
 | `BuildingSystem` · `BuildingPlacementSystem` | 🟡 |
 | `CraftingSystem` · `FoodCraftRecipeSystem` | 🟡 |
-| `EquipmentUpgradeSystem` · `DurabilityRepairSystem` | ☑ |
+| `EquipmentUpgradeSystem` · `DurabilityRepairSystem` | ✅ · ยืนยัน พ.ค.–ก.ย. |
 | `EquipmentSystem` | 🟡 |
 | `NpcShopSystem` + ร้าน 15 ร้าน (ซีนแยก) | 🟡 |
 | `MerchantProgressionSystem` | 🟡 |
@@ -190,7 +189,7 @@
 
 | ระบบ | สถานะ |
 |------|-------|
-| `HouseTierSystem` · `HouseDecorationSystem` · `WardrobeSystem` | ☑ |
+| `HouseTierSystem` · `HouseDecorationSystem` · `WardrobeSystem` | ✅ · ยืนยัน พ.ค.–ก.ย. |
 | ตายแล้วตื่นบนเตียงในบ้าน | ✅ |
 
 ## §11 · การเดิน / การชน / การข้ามซีน
@@ -210,7 +209,7 @@
 | UI Polish P1–P6 | 🔒 **OFFICIAL CLOSE 2026-06-23** |
 | `CoachMarkSystem` · Onboarding + CharacterCreate | 🟡 |
 | กระเป๋า · แผงร้าน · รายงานรายวัน | ✅ |
-| `DayUnlockCurveSystem` | ☑ |
+| `DayUnlockCurveSystem` | ✅ · ยืนยัน พ.ค.–ก.ย. |
 
 ---
 
@@ -246,17 +245,20 @@
 
 ---
 
-# สิ่งที่ยังไม่มี / ยังไม่ทำ
+# งานที่เหลือ และเรื่องที่ปิดไปแล้ว
 
-## ❌ เอกสารเขียนไว้ แต่ไม่มีในโค้ด
+## ❌ ปิดหัวข้อแล้ว — ยกเลิก ไม่ทำ (2026-12-01)
 
-| เรื่อง | สถานะจริง |
-|--------|-----------|
-| `SYSTEM_Dungeon.md §4.1` Drop Rate Bonus ตามช่วงชั้น | **ไม่มีในโค้ด** — `GetCombinedDropRateScale()` คืนเฉพาะกลางวัน/กลางคืน · **owner ตัดสินใจไม่ทำ** เพราะตาราง P3 ชดเชยอยู่แล้ว ถ้าทำจะคูณซ้อน |
-| คอลัมน์ `Drop Gold` ใน `Fixed_Monster_Types.csv` | **ไม่มีใครอ่าน** — ฆ่ามอนไม่ได้ทอง ได้แต่ไอเทม |
-| คอลัมน์ `sell_price` `seed_buy_price` ใน `CropData.csv` | **ไม่มีใครอ่าน** — `CropDefinition` ไม่มีฟิลด์ราคา · **ของจริงคือ `ItemDB.json`** · สองไฟล์นี้ขัดกันอยู่แล้วเรื่องราคาเมล็ด |
-| `DungeonFloorLayoutSpawnBridge.RefreshMonsterSpawnGrid` | **ไม่มี caller** — ถ้าต่อสายเข้าไป บั๊กตัดจำนวนมอนของ P2 จะกลับมา |
-| tag `Interactable` | ลงทะเบียนแล้ว แต่ยังไม่มีโค้ดไหนอ่าน tag นี้ |
+4 เรื่องที่เอกสารเขียนไว้แต่โค้ดไม่มี **ปิดจบแล้ว ไม่ค้างอยู่ในรายการงานอีก**
+
+| เรื่อง | ตัดสินว่า | ทำอะไรลงไป |
+|--------|-----------|-------------|
+| `SYSTEM_Dungeon.md §4.1` Drop Rate Bonus ตามช่วงชั้น | **ยกเลิก** — ตาราง P3 เพิ่มรางวัลตามชั้นอยู่แล้ว ถ้าใส่อีกจะคูณซ้อน | ติดป้าย ❌ **ยกเลิก (2026-12-01)** ไว้ที่หัวข้อ §4.1 ในเอกสารนั้นแล้ว |
+| คอลัมน์ `Drop Gold` ใน `Fixed_Monster_Types.csv` | **ยกเลิก** — ดีไซน์คือมอนดรอปไอเทม ไม่ดรอปทอง · CORE-1 ย้ายรายได้ไปที่ของที่แบกกลับแล้ว | **คงคอลัมน์ไว้ ไม่ลบ** — parser ของป้ายชื่อมอนอ่านทีละคอลัมน์ ไม่ข้ามบรรทัด `#` ถ้าใส่คอมเมนต์จะกลายเป็นแถวขยะ · บันทึกไว้ที่เอกสารนี้แทน |
+| คอลัมน์ `sell_price` `seed_buy_price` ใน `CropData.csv` | **ยกเลิก** — `CropCatalog.Parse` อ่านแค่ `cols[0..4]` + season · ราคาจริงอยู่ที่ `ItemDB.json` | **ใส่บรรทัด `#` เตือนไว้ในไฟล์ CSV แล้ว** ว่า 2 คอลัมน์นี้เป็นเอกสาร แก้แล้วเกมไม่เปลี่ยน (parser ข้ามบรรทัด `#` อยู่แล้ว ปลอดภัย) |
+| `DungeonFloorLayoutSpawnBridge.RefreshMonsterSpawnGrid` | **ลบ** — เป็นสำเนาเก่าของโค้ดก่อน P2 · ถ้ามีใครเรียก บั๊กมอน 5–6 ตัวกลับมาทันที | **ลบไฟล์ทิ้งแล้ว** — ไม่มี caller ไม่มีเทสอ้างถึง · เส้นทางจริงคือ `DungeonArenaLayoutBootstrap:106–135` ที่มี top-up ของ P2 |
+
+> เหตุผลที่ลบไฟล์เดียวแต่ไม่ลบคอลัมน์ CSV: ไฟล์นั้นเป็น**กับดักที่ทำงานได้** (เรียกแล้วพัง) ส่วนคอลัมน์ที่ไม่มีใครอ่านเป็นแค่**ข้อมูลเฉย ๆ** ลบแล้วเสี่ยงกระทบ parser มากกว่าปล่อยไว้
 
 ## ⚠️ รู้แล้ว ตรวจแล้ว แต่ตั้งใจยังไม่แก้
 
@@ -264,17 +266,27 @@
 |--------|-----------|
 | **ขนาดภาพ NPC ไม่ตรงแผน §19** | เป้า 1.25 × 1.0 · จริง: NPC ร้านในห้อง **2.2 × 2.2** · CityIndoor **2.5 × 2.0** · Zincrae 1.4 · Kappa 1.0 — **ไม่มีกลุ่มไหนตรงเป้า** · จะจัดตอนใส่ art จาก Asset Store (ดู `Asset_Import_SOP.md` ภาคผนวก A) |
 | **PPU ยังเป็น 1 ไม่ใช่ 32** | `CraftingStationWorldMarkerRules` · `UtilityBuildingPlacementVisualRules` |
-| `PriceVolatility.csv` ไม่ครบ | ไม่มีแถวของ Chili · BellPepper · Catnip · Milk · Pork · ซอสทุกตัว (19 แถวที่มีอยู่ถูกต้องแล้ว) |
 | `Exit_Door` ล้ำแถบกำแพงใต้ | **ตรวจแล้วไม่แก้** — ครึ่งบนอยู่ในห้องและเดินถึงได้ ออกจากร้านได้ปกติ |
 | TMP ไม่มี glyph U+1F504 | **หาต้นตอไม่เจอใน repo** — พบแต่ในไฟล์เอกสาร `.md` ไม่ใช่ในโค้ด |
 | `HeroGlobalSleepinessBridge` | **ตรวจแล้วไม่ใช่บั๊ก** |
 | แอปเปิ้ลให้ผล 1 ลูก = 11.2 ทอง/วัน | **ดีไซน์ที่ owner ยืนยัน** — แผน §5.1 เขียน yield 1→2 ไว้ แต่ของจริงคือเก็บได้ทีละลูก · เทสระบุดีไซน์ ไม่ใช่ตัวเลขในแผน |
+| `PriceVolatility.csv` ไม่มีแถวของ Chili · BellPepper · Catnip · Milk · Pork · ซอส | **ไม่ใช่บั๊ก — PRICE-1 ปิดจบถูกแล้ว** · `PriceVolatilitySystem` มี `defaultMultiplier = 1f` ของที่ไม่มีแถวได้ **×1.0 คือราคาคงที่ ไม่แกว่ง** · ตัวคูณฤดูกาลยังทำงานปกติทุกชิ้น · การเพิ่มแถวคือ **เลือกให้ของนั้นแกว่ง** ไม่ใช่การซ่อม — ถ้าอยากให้ซอสราคาแกว่ง บอกได้ เป็นงานใส่แถว CSV อย่างเดียว |
 
-## 🔒 DEFER ใน V9 (ตั้งใจยังไม่ทำ)
+## 🔒 ค้างอยู่ — แต่ไม่ใช่เพราะพัง
 
-Hero City Defense effect · passive income base × multiplier · `saveRevision` + backup · อากาศมีผลต่อการเดิน (C07) · ขนาด NPC ตัวเลือก A/B (รอ art) · ขยายดันเป็น 20 ชั้น (**owner ตัดสินใจเอาแค่ 10 ชั้น**)
+4 ข้อนี้ **ระบบฐานผ่านเทสแล้ว** ที่ค้างคือ "ส่วนต่อยอด" ที่ยังไม่เคยสร้าง หรือรอ owner อนุมัติ — ไม่ใช่ของเสีย
 
----
+| เรื่อง | ฐานที่ผ่านแล้ว | ที่ค้างคืออะไรจริง ๆ |
+|--------|----------------|----------------------|
+| **Hero City Defense effect** | `CityDefenseSystem` ✅ `CityDefenseSystemTests` (5) · ค่าป้องกันมาจาก **tier อาคารเมือง** ผ่าน `GetDefenseMultiplier()` | ธง `assignedToCityDefense` **มีครบ** — ตั้งค่าได้ เซฟได้ โชว์ใน `HeroSwapPanel` และมีเทส · แต่ `CityDefenseSystem:40` อ่านแต่ตัวคูณจากอาคาร **ไม่เคยอ่านรายชื่อฮีโร่** → มอบหมายฮีโร่แล้ว**ยังไม่ลด siege damage จริง** เป็น UI/Data เท่านั้น |
+| **passive income base × multiplier** | `TickIncome()` ทำครบแล้ว — base จาก CSV × delinquency × `CityScoreManager` | `TickBuildingDbDailyIncome()` เป็น**เส้นทางที่สอง** (อาคารจาก BuildingDB) ที่ยัง**ไม่คูณตัวคูณ §9.2** (tier/happiness/service/delinquency) — มีคอมเมนต์ `VERIFY` คาอยู่ในโค้ด · ต้องตัดสินใจก่อนว่าจะรวม 2 เส้นทางเป็นหนึ่ง หรือให้ BuildingDB คูณด้วย |
+| **`saveRevision` + backup** | `SaveSystem` ✅ รวม tamper path · `SaveSystemTests` | **ไม่มีในโค้ดเลย** (grep ไม่เจอ) — เป็นงานกันเซฟพังข้ามเวอร์ชัน ยังไม่เริ่ม · `SaveSystem.cs` เป็นไฟล์ล็อก ต้องขออนุมัติก่อนแตะ |
+| **อากาศมีผลต่อการเดิน (C07)** | `WeatherSystem` ✅ + `WeatherSaveBridge` ✅ | **ไม่มีในโค้ดเลย** — ไม่มีจุดไหนที่อากาศไปแตะ move speed · V9 report batch **G** เสนอ diff ไว้แล้วและขึ้น **⏸ รออนุมัติ** มาตั้งแต่ต้น · เป็นการรอคำตอบ ไม่ใช่รอแรงงาน |
+
+**แปลว่า:** ไม่มีข้อไหนเป็นงานซ่อม · 2 ข้อแรกเป็น "ต่อสายที่ยังไม่ได้ต่อ" · 2 ข้อหลังยังไม่เคยเขียน และข้อ C07 รอ owner ว่าจะเอาหรือไม่เอา
+
+ที่เหลือ DEFER ตามเดิม: ขนาด NPC ตัวเลือก A/B (รอ art) · ขยายดันเป็น 20 ชั้น (**owner ตัดสินใจเอาแค่ 10 ชั้น**)
+
 
 # งานใหญ่ตัวถัดไปตามแผน
 

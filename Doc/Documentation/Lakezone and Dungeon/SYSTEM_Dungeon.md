@@ -115,7 +115,10 @@ public static class DungeonScaling
 
 ## 4. Drop System per Floor
 
-### 4.1 Drop Rate Bonus ตาม Floor
+### 4.1 Drop Rate Bonus ตาม Floor — ❌ **ยกเลิก (2026-12-01)**
+
+> **ไม่ทำ ไม่มีในโค้ด และจะไม่ทำ** — ตารางของดรอปรายชั้น (`DungeonItemDropTable.csv` · P3) เพิ่มรางวัลตามชั้นอยู่แล้ว (58 → 3,234 ทอง) ถ้าใส่โบนัสนี้อีกจะกลายเป็น**การคูณซ้อน** · `GetCombinedDropRateScale()` คืนเพียงตัวคูณกลางวัน/กลางคืน ตามคำตัดสินของ owner · ตารางด้านล่างเก็บไว้เป็นเจตนารมณ์เดิมเท่านั้น
+
 
 | Floor Range | Drop Rate Bonus | Drop Value Multiplier |
 |------------|----------------|----------------------|
