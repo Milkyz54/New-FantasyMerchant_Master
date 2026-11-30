@@ -1,4 +1,6 @@
-﻿# World Navigation & Collision — Integration Checkpoints
+# World Navigation & Collision — Integration Checkpoints
+
+> ❗ **สรุปสถานะระบบรวม ให้ยึด** [`Doc/Dev/Project_Systems_Status.md`](../Dev/Project_Systems_Status.md) **(อัปเดท 2026-12-01)** — ไฟล์นี้คือ**เช็กพอยต์รายระบบพร้อมหลักฐาน**ของงานที่ปิดในรอบ 2026-11 (ยังใช้อ้างอิงได้)
 
 > **สถานะ 2026-06-24:** โค้ด NC-A/B/C/D ลงครบ · **เปิดระบบแล้ว** (re-run Phase NC) · EditMode **1142/1142** หลังเปิด · manual Play Mode รอ verify
 >
@@ -2133,4 +2135,4 @@ EditMode **1568/1568** ✅ (เพิ่ม 11 เทส) · PlayMode **50/50** 
 
 ---
 
-*อัปเดต: 2026-11-30 — **ปิดครบทุกงานในรอบนี้** P1 · INV-4/5 · P2 · P3 · P3-B · TAG-1 · CORE-1 · RPT-1 · NPC-1 · APE-1 · PRICE-1 · TOOL-1 ลบแล้ว · INV-6 ถอดออก (แก้ปัญหาที่ไม่มีจริง) · งานที่เหลือดูที่ `Doc/Dev/V9_Targeted_Fixes_Report.md`*
+*อัปเดต: 2026-12-01 — **ปิดครบทุกงานในรอบนี้** P1 · INV-4/5 · P2 · P3 · P3-B · TAG-1 · CORE-1 · RPT-1 · NPC-1 · APE-1 · PRICE-1 · TOOL-1 ลบแล้ว · INV-6 ถอดออก (แก้ปัญหาที่ไม่มีจริง) · งานที่เหลือดูที่ `Doc/Dev/V9_Targeted_Fixes_Report.md`*

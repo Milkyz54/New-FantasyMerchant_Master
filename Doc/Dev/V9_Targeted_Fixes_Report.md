@@ -1,7 +1,9 @@
-﻿# V9 Targeted Fixes — Batch Report (branch `feature/v9-targeted-fixes`, Draft PR #3)
+# V9 Targeted Fixes — Batch Report
+
+> **อัปเดท 2026-12-01:** งานทุก batch ที่ปิดอยู่ใน `main` @ `1892367` แล้ว · EditMode 1569/1569 · PlayMode 50/50 · **บรรทัด "ยังไม่ได้ compile / ห้าม merge" เดิมหมดอายุแล้ว**
+> สถานะระบบปัจจุบันให้ยึด [`Project_Systems_Status.md`](Project_Systems_Status.md) · ไฟล์นี้เหลือเป็นบันทึกรายละเอียด batch A–J
 
 อ้างอิง Master Plan V9.1 rev 22 → **rev 63** (บท 18–25) + คำตัดสินเจ้าของ (ล่าสุด: Prompt รอบ 2 / Q1–Q6) · rev 63 ยังไม่อยู่ใน repo — อ่านจากไฟล์แนบ
-**ยังไม่ได้ compile และยังไม่ได้รันเทสต์ใด ๆ** (ไม่มี Unity ใน environment) · ไม่ใช่ OFFICIAL CLOSE · ห้าม merge
 
 ## สรุปสถานะ
 

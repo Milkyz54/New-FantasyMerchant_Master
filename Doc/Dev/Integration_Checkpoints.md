@@ -1,5 +1,7 @@
 # Integration Checkpoints — `pr-1` baseline
 
+> ❗ **สถานะระบบปัจจุบัน ให้ยึด** [`Doc/Dev/Project_Systems_Status.md`](Project_Systems_Status.md) **(อัปเดท 2026-12-01)** — ไฟล์นี้เก็บไว้เป็นบันทึกประวัติ
+
 > **Branch:** `pr-1` (clean persistence + zone scope) · **WIP แยก:** `wip/uncommitted-2026-05-16`  
 > **อัปเดต:** 2026-05-30 ([5a] OFFICIAL CLOSE · §C + §C-5b OFFICIAL CLOSE · WF-LOOP ปิดครบ)
 
