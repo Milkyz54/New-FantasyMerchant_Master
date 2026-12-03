@@ -237,7 +237,7 @@ namespace FantasyMerchant.Tools
             }
 
             // Solid colliders in scene
-            int total = 0, nonTrigger = 0, solidNonTrigger = 0, markers = 0;
+            int total = 0, nonTrigger = 0, solidNonTrigger = 0, markers = 0, inactiveSkipped = 0;
             var solidNames = new StringBuilder();
             int listed = 0;
             Collider2D[] cols = FindObjectsByType<Collider2D>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -246,6 +246,16 @@ namespace FantasyMerchant.Tools
                 Collider2D c = cols[i];
                 if (c == null)
                 {
+                    continue;
+                }
+
+                // V9 NC-DIAG-1: MainSceneContentCleanup disables 13 legacy objects on Main
+                // (the shop merchants, WaterZone, the old DungeonGate, CityZone...). They are not
+                // in play, so counting their colliders inflated this census and described geometry
+                // the player can never touch. Reported separately rather than dropped silently.
+                if (!c.gameObject.activeInHierarchy)
+                {
+                    inactiveSkipped++;
                     continue;
                 }
 
@@ -272,7 +282,8 @@ namespace FantasyMerchant.Tools
                 }
             }
 
-            L($"COLLIDERS total={total} nonTrigger={nonTrigger} Solid(nonTrigger)={solidNonTrigger} BlockMarkers={markers}");
+            L($"COLLIDERS total={total} nonTrigger={nonTrigger} Solid(nonTrigger)={solidNonTrigger}"
+                + $" BlockMarkers={markers} inactiveSkipped={inactiveSkipped} (active objects only)");
             L($"  Solid geom: {solidNames}");
 
             DumpVisibleObstacleCoverage();
@@ -303,11 +314,22 @@ namespace FantasyMerchant.Tools
             SpriteRenderer[] renderers = FindObjectsByType<SpriteRenderer>(
                 FindObjectsInactive.Include, FindObjectsSortMode.None);
             var visible = new List<SpriteRenderer>();
+            int inactiveHidden = 0;
             for (int i = 0; i < renderers.Length; i++)
             {
                 SpriteRenderer sr = renderers[i];
                 if (sr == null || sr.sprite == null)
                 {
+                    continue;
+                }
+
+                // V9 NC-DIAG-1: this list means "things the hero can walk straight through", and a
+                // disabled object is not one - it is absent. Listing the objects
+                // MainSceneContentCleanup turned off made them read as walk-through holes, which is
+                // what left the C05/C06 trace inconclusive.
+                if (!sr.gameObject.activeInHierarchy)
+                {
+                    inactiveHidden++;
                     continue;
                 }
 
@@ -328,7 +350,8 @@ namespace FantasyMerchant.Tools
                 Vector2.Distance(heroPos, a.bounds.center).CompareTo(
                     Vector2.Distance(heroPos, b.bounds.center)));
 
-            L($"VISIBLE within {VisibleReportRange}u of hero: {visible.Count} (block=<none> means walk-through)");
+            L($"VISIBLE within {VisibleReportRange}u of hero: {visible.Count} (block=<none> means walk-through)"
+                + $" | {inactiveHidden} disabled object(s) skipped - not in play, not walk-through");
             for (int i = 0; i < visible.Count && i < VisibleReportMaxLines; i++)
             {
                 SpriteRenderer sr = visible[i];
