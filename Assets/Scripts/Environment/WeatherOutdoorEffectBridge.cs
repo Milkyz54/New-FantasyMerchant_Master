@@ -22,6 +22,9 @@ namespace FantasyMerchant.Environment
         private static int missFrame = int.MinValue;
         private static float speedMultiplier = WeatherMovementSpeedRules.Neutral;
         private static float staminaMultiplier = WeatherOutdoorStaminaRules.Neutral;
+        private static WeatherType lastLoggedWeather = (WeatherType)(-1);
+        private static bool lastLoggedOutdoor;
+        private static string lastLoggedScene;
 
         /// <summary>Enter Play Mode without domain reload keeps statics from the previous session,
         /// and Time.frameCount restarts - a kept reference would point at a destroyed object and a
@@ -34,6 +37,9 @@ namespace FantasyMerchant.Environment
             missFrame = int.MinValue;
             speedMultiplier = WeatherMovementSpeedRules.Neutral;
             staminaMultiplier = WeatherOutdoorStaminaRules.Neutral;
+            lastLoggedWeather = (WeatherType)(-1);
+            lastLoggedOutdoor = false;
+            lastLoggedScene = null;
         }
 
         /// <summary>Walking-speed scale for the chain in PlayerController.FixedUpdate.</summary>
@@ -70,10 +76,31 @@ namespace FantasyMerchant.Environment
             }
 
             resolvedFrame = frame;
-            bool outdoor = WeatherOutdoorScopeRules.IsOutdoor(ResolveSceneName(), IsInsideHouseInterior());
+            string sceneName = ResolveSceneName();
+            bool insideHouse = IsInsideHouseInterior();
+            bool outdoor = WeatherOutdoorScopeRules.IsOutdoor(sceneName, insideHouse);
             WeatherType current = weather.CurrentWeather;
             speedMultiplier = WeatherMovementSpeedRules.ResolveSpeedMultiplier(current, outdoor);
             staminaMultiplier = WeatherOutdoorStaminaRules.ResolveStaminaMultiplier(current, outdoor);
+            LogWhenChanged(current, outdoor, sceneName, insideHouse);
+        }
+
+        /// <summary>A 15% slowdown is hard to see by eye, so the numbers in force say so in the
+        /// console. Only on change, which is a handful of lines a day, not per frame.</summary>
+        private static void LogWhenChanged(WeatherType weather, bool outdoor, string sceneName, bool insideHouse)
+        {
+            if (weather == lastLoggedWeather
+                && outdoor == lastLoggedOutdoor
+                && string.Equals(sceneName, lastLoggedScene, System.StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            lastLoggedWeather = weather;
+            lastLoggedOutdoor = outdoor;
+            lastLoggedScene = sceneName;
+            Debug.Log($"[C07] speed x{speedMultiplier:0.00} - stamina x{staminaMultiplier:0.00} | " +
+                      $"{weather} | outdoor={outdoor} scene='{sceneName}' insideHouse={insideHouse}");
         }
 
         private static WeatherSystem ResolveWeather(int frame)

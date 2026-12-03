@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: FloorData_01
   m_EditorClassIdentifier: FantasyMerchant.Runtime::FantasyMerchant.Combat.Dungeon.FloorData
   floorNumber: 1
-  floorName: 
-  primaryMonsterTypeId: 
+  floorName: Slime Cave
+  primaryMonsterTypeId: MS001
   secondaryMonsterTypeId: 
-  difficultyStars: 
+  difficultyStars: 1
   planAOnly: 0

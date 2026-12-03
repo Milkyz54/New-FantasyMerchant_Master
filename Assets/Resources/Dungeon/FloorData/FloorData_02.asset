@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: FloorData_02
   m_EditorClassIdentifier: FantasyMerchant.Runtime::FantasyMerchant.Combat.Dungeon.FloorData
   floorNumber: 2
-  floorName: Slime Cave
-  primaryMonsterTypeId: MS001
-  secondaryMonsterTypeId: 
-  difficultyStars: 1
+  floorName: Goblin Warren
+  primaryMonsterTypeId: MS002
+  secondaryMonsterTypeId: MS001
+  difficultyStars: 2
   planAOnly: 0

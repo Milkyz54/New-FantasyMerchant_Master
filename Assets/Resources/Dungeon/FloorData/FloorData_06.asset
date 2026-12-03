@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: FloorData_06
   m_EditorClassIdentifier: FantasyMerchant.Runtime::FantasyMerchant.Combat.Dungeon.FloorData
   floorNumber: 6
-  floorName: Orcish Stronghold
-  primaryMonsterTypeId: MS005
-  secondaryMonsterTypeId: MS004
-  difficultyStars: 3
+  floorName: Elemental Rift
+  primaryMonsterTypeId: MS006
+  secondaryMonsterTypeId: MS005
+  difficultyStars: 4
   planAOnly: 0

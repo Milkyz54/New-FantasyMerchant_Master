@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: FloorData_04
   m_EditorClassIdentifier: FantasyMerchant.Runtime::FantasyMerchant.Combat.Dungeon.FloorData
   floorNumber: 4
-  floorName: Wolf Den
-  primaryMonsterTypeId: MS003
-  secondaryMonsterTypeId: MS002
-  difficultyStars: 2
+  floorName: Crypt
+  primaryMonsterTypeId: MS004
+  secondaryMonsterTypeId: MS003
+  difficultyStars: 3
   planAOnly: 0

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: FloorData_10
   m_EditorClassIdentifier: FantasyMerchant.Runtime::FantasyMerchant.Combat.Dungeon.FloorData
   floorNumber: 10
-  floorName: Phantom Hall
+  floorName: Abyss
   primaryMonsterTypeId: MS007
-  secondaryMonsterTypeId: MS006
-  difficultyStars: 5
+  secondaryMonsterTypeId: MS001
+  difficultyStars: 6
   planAOnly: 1

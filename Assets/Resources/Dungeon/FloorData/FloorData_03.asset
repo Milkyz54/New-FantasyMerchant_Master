@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: FloorData_03
   m_EditorClassIdentifier: FantasyMerchant.Runtime::FantasyMerchant.Combat.Dungeon.FloorData
   floorNumber: 3
-  floorName: Goblin Warren
-  primaryMonsterTypeId: MS002
-  secondaryMonsterTypeId: MS001
+  floorName: Wolf Den
+  primaryMonsterTypeId: MS003
+  secondaryMonsterTypeId: MS002
   difficultyStars: 2
   planAOnly: 0

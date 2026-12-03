@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: FloorData_09
   m_EditorClassIdentifier: FantasyMerchant.Runtime::FantasyMerchant.Combat.Dungeon.FloorData
   floorNumber: 9
-  floorName: Cursed Forest
-  primaryMonsterTypeId: MS003
-  secondaryMonsterTypeId: MS005
+  floorName: Phantom Hall
+  primaryMonsterTypeId: MS007
+  secondaryMonsterTypeId: MS006
   difficultyStars: 5
   planAOnly: 1

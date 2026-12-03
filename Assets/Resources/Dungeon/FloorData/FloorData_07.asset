@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: FloorData_07
   m_EditorClassIdentifier: FantasyMerchant.Runtime::FantasyMerchant.Combat.Dungeon.FloorData
   floorNumber: 7
-  floorName: Elemental Rift
-  primaryMonsterTypeId: MS006
-  secondaryMonsterTypeId: MS005
+  floorName: Deep Crypt
+  primaryMonsterTypeId: MS004
+  secondaryMonsterTypeId: MS006
   difficultyStars: 4
   planAOnly: 0

@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: FloorData_05
   m_EditorClassIdentifier: FantasyMerchant.Runtime::FantasyMerchant.Combat.Dungeon.FloorData
   floorNumber: 5
-  floorName: Crypt
-  primaryMonsterTypeId: MS004
-  secondaryMonsterTypeId: MS003
+  floorName: Orcish Stronghold
+  primaryMonsterTypeId: MS005
+  secondaryMonsterTypeId: MS004
   difficultyStars: 3
   planAOnly: 0
