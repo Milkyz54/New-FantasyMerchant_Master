@@ -1,7 +1,7 @@
 # Fantasy Merchant — สถานะระบบ (เอกสารอ้างอิงหลัก)
 
 > **อัปเดต: 2026-12-03** · branch `feature/v9-targeted-fixes` (ยังไม่ merge เข้า `main` — รอ owner เทสในเกม)
-> **EditMode 1589/1589 ✅ · PlayMode 50/50 ✅**
+> **EditMode 1592/1592 ✅ · PlayMode 50/50 ✅**
 >
 > **เอกสารนี้คือแหล่งอ้างอิงเดียวว่าโปรเจกต์มีระบบอะไร สถานะเป็นยังไง และอะไรเชื่อมกับอะไร**
 > ถ้าเอกสารอื่นขัดกับไฟล์นี้ **ให้ยึดไฟล์นี้** แล้วไปแก้เอกสารนั้น
@@ -110,7 +110,7 @@
 | ระบบ | สถานะ | หมายเหตุ |
 |------|-------|----------|
 | `TimeSystem` · `DayNightSystem` · `DailyCycleSystem` | 🟡 | |
-| `SeasonSystem` · `WeatherSystem` | ✅ | ยืนยัน พ.ค.–ก.ย. |
+| `SeasonSystem` · `WeatherSystem` | ✅ | ยืนยัน พ.ค.–ก.ย. · **ฤดูเป็นผลของวันล้วน ๆ บังคับไม่ได้**: วัน 1–40 Summer · 41–80 Rainy · 81–120 Winter · อยากดูฤดูอื่นใช้ `FantasyMerchant → Debug → SEASON-1 Season (preview)` (พรีวิวเฉย ๆ ไม่ขยับวัน ไม่เขียนเซฟ) |
 | `NightEventSystem` · `TVNewsSystem` | 🟡 | |
 | **รายงานประจำวัน + สรุป 30 วัน** | ✅ | **RPT-1** · `DailyItemsCollectedMeaningTests` |
 | **อากาศมีผลต่อการเดิน + stamina กลางแจ้ง (§20.6)** | ✅ | **C07** · owner ยืนยัน log ครบ 5 เคส 2026-12-03 (Main กลางแจ้ง x0.85 · ในบ้าน · CityIndoor · Dungeon · ForestZone) · `WeatherOutdoorEffectV9Tests` (9) · บังคับอากาศได้ที่ `FantasyMerchant → Debug → C07 Weather` |

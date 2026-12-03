@@ -2391,4 +2391,20 @@ owner ปลูกผักแล้ว **stamina ลดทีละ 1** ตา�
 
 ฤดูเป็น**ผลลัพธ์ของวันล้วน ๆ** (`SeasonSystem.RefreshSeason`): วัน 1–40 = Summer · 41–80 = Rainy · **81–120 = Winter** — เกมอยู่วันที่ 9 HUD จึงขึ้น `Summer` **ถูกแล้ว**
 
-ไม่มีอะไรต้องซ่อม — สิ่งที่ขาดคือ**เครื่องมือเทสฤดู** รอ owner ตัดสินว่าจะสร้างแบบไหน
+ไม่มีอะไรต้องซ่อม — สิ่งที่ขาดคือ**เครื่องมือเทสฤดู**
+
+### สิ่งที่ทำ — พรีวิวฤดู ไม่แตะตัวนับวัน (owner เลือก)
+
+เมนูใหม่ `FantasyMerchant → Debug → SEASON-1 Season (preview)` — Summer / Rainy / Winter / **Back To The Real Day**
+
+วิธีทำ: เรียก `SeasonSystem.RefreshSeason(วันแรกของฤดูนั้น)` ทุก instance ที่โหลดอยู่ — **ไม่แตะ `DailyCycleSystem.TotalDaysElapsed` ไม่ fire `OnDayAdvanced` ไม่เขียนเซฟ** · พืช รายได้ หนี้ ไม่ขยับสักวัน
+
+ข้อแลก: **พอข้ามวันจริง ฤดูเด้งกลับตามวันจริง** — เป็นพรีวิว ไม่ใช่การข้ามเวลา
+
+| ไฟล์ | สิ่งที่ทำ |
+|------|-----------|
+| `Tools/Editor/SeasonPreviewDayRules.cs` | **ใหม่** — ฤดู → วันแรกของฤดู (1 / 41 / 81) |
+| `Tools/Editor/SeasonManualTestEditorMenu.cs` | **ใหม่** — เมนู 4 อัน · ใส่ทุก `SeasonSystem` ที่เจอ |
+| `Tests/Editor/SeasonPreviewV9Tests.cs` | **ใหม่** — 3 เทส · เอาเลขวันของเมนูไปยิง `SeasonSystem` จริง ถ้าความยาวฤดูเปลี่ยน เทสแดง |
+
+**ไม่แตะไฟล์ runtime สักไฟล์** — `SeasonSystem` · `DailyCycleSystem` · `WeatherSystem` · HUD คงเดิมทั้งหมด
