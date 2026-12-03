@@ -2436,4 +2436,24 @@ owner ปลูกผักแล้ว **stamina ลดทีละ 1** ตา�
 
 **EditMode 1592/1592 · PlayMode 50/50** · branch `feature/v9-targeted-fixes` · ยังไม่ merge เข้า `main`
 
-**ค้างรอคำสั่ง:** โรงนา (`LivestockBarnEntrance` · `BarnExitPortal` · `BarnInteriorController`) — บั๊กชนิดเดียวกับ DUN-VIT-1
+---
+
+## BARN-VIT-1 · เข้า/ออกโรงนาแล้วหลอดเต็ม (2026-12-03) — แก้แล้ว ⏳ รอเทสในเกม
+
+**บั๊กชนิดเดียวกับ DUN-VIT-1 เป๊ะ** — ประตูโรงนาเรียก `SceneManager.LoadScene` เอง ไม่ผ่าน `ZoneSceneTeleport` จึงไม่มี snapshot · owner อนุมัติให้แก้พร้อม DUN-VIT-1
+
+| ไฟล์ | สิ่งที่ทำ |
+|------|-----------|
+| `Farm/LivestockBarnEntrance.cs` | **เพิ่ม 1 บรรทัด** ใน `Interact()` — เก็บ snapshot ก่อนเข้าโรงนา |
+| `Farm/BarnExitPortal.cs` | **เพิ่ม 1 บรรทัด** ใน `ExitBarnToMain()` — เก็บ snapshot ก่อนกลับ Main |
+| `Tests/Editor/BarnEntryVitalsV9Tests.cs` | **ใหม่** — 3 เทส |
+
+### ทำไมไม่แตะ `BarnInteriorController` ทั้งที่มันก็ `LoadScene` เอง
+
+บรรทัดนั้นอยู่ใน `Start()` เส้นทาง error (หาคอกสัตว์ไม่เจอ → เด้งกลับ Main) — ตอนนั้นอยู่**เฟรมแรกของซีนโรงนา ก่อน restore จะทำงานเสร็จ** ถ้าไปเก็บ snapshot ตรงนั้น **จะทับ snapshot ดีด้วยหลอดเต็ม** — กลายเป็นการสร้างบั๊กแทน
+
+ปล่อยไว้เฉย ๆ ถูกแล้ว: snapshot จากประตูขาเข้ายัง pending อยู่ พอโหลด Main ก็คืนค่าเดิมให้เอง · ส่วนการกด Escape ในโรงนาเรียก `BarnExitPortal.ExitBarnToMain()` อยู่แล้ว จึงได้ snapshot ไปด้วย — **มีเทสล็อกข้อนี้ไว้**
+
+### ⏳ เหลือ: เทสในเกม
+
+ตีมอน/ทำฟาร์มให้ stamina ลง → เข้าโรงนา → ออกโรงนา — หลอดควรเท่าเดิมทั้งสองขา

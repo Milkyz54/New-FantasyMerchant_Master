@@ -1,4 +1,5 @@
 using FantasyMerchant.Core;
+using FantasyMerchant.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -62,6 +63,9 @@ namespace FantasyMerchant.Farm
             BarnNavContext.Clear();
             SceneManager.sceneLoaded -= TeleportPlayerOnceInMain;
             SceneManager.sceneLoaded += TeleportPlayerOnceInMain;
+            // V9 BARN-VIT-1: snapshot while the Barn's player is still alive, or Main comes up on a
+            // fresh PlayerStats and whatever the barn cost the player is given back.
+            PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
             SceneManager.LoadScene(BarnNavContext.MainSceneName);
         }
 
