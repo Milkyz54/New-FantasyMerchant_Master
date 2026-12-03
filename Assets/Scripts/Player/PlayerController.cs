@@ -1,4 +1,5 @@
 using FantasyMerchant.Combat.Dungeon;
+using FantasyMerchant.Environment;
 using FantasyMerchant.Hero;
 using FantasyMerchant.City;
 using FantasyMerchant.World;
@@ -87,6 +88,7 @@ namespace FantasyMerchant.Player
             Vector2 delta = moveInput * moveSpeed *
                 FoodBuffRuntimeBridge.GetSpeedMultiplier() *
                 BuildingCityBuffSpeedBridge.GetSpeedMultiplier() *
+                WeatherOutdoorEffectBridge.GetSpeedMultiplier() * // V9 C07 §20.6: outdoor only, 1.0 elsewhere
                 Time.fixedDeltaTime;
             rb.MovePosition(PlayerMovementBlockingBridge.ResolvePosition(rb, delta));
         }

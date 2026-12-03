@@ -239,12 +239,20 @@ namespace FantasyMerchant.Farm
         {
             if (staminaTable == null)
             {
-                return ApplyHeroResourceCost(1f);
+                return ApplyWeatherCost(ApplyHeroResourceCost(1f));
             }
 
             float configured = staminaTable.GetCost(action);
             float fallback = configured > 0f ? configured : 1f;
-            return ApplyHeroResourceCost(fallback);
+            return ApplyWeatherCost(ApplyHeroResourceCost(fallback));
+        }
+
+        /// <summary>V9 C07 §20.6 — working a plot in a storm costs more stamina. Outdoor only, and
+        /// 1.0 whenever no WeatherSystem is present, so farm tests keep their original costs.
+        /// Attacking is not scaled this way: §22 fixes that at 1 per connected hit.</summary>
+        private static float ApplyWeatherCost(float cost)
+        {
+            return cost * WeatherOutdoorEffectBridge.GetStaminaMultiplier();
         }
 
         private bool TrySpendStamina(float cost, string action)

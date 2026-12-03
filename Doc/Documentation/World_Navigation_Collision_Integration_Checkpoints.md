@@ -2135,4 +2135,77 @@ EditMode **1568/1568** ✅ (เพิ่ม 11 เทส) · PlayMode **50/50** 
 
 ---
 
+---
+
+## C07 · อากาศมีผลต่อการเดิน + stamina กลางแจ้ง (2026-12-03) — ⏳ รอ owner เทสในเกม
+
+**ที่มา:** V9 §20.6 ตั้งเป้าไว้ว่าฝน/หนาว/ร้อนต้องมีผลต่อการเดิน แต่โค้ดไม่เคยมี · batch G ของ V9 report เสนอ diff ไว้และขึ้น ⏸ **รออนุมัติ** มาตั้งแต่ต้น · owner อนุมัติ 2026-12-03 ให้ทำทั้ง 2 ครึ่งตามตัวเลขแผน
+
+### ไม่ได้เขียนระบบใหม่ — เสียบในโซ่ที่มีอยู่แล้ว
+
+`PlayerController.FixedUpdate` มีโซ่ตัวคูณความเร็วอยู่แล้ว 2 ตัว (`FoodBuffRuntimeBridge` · `BuildingCityBuffSpeedBridge`) C07 เป็นตัวที่สาม · ฝั่ง stamina เสียบที่ `FarmSystem.GetActionCost()` ข้าง `ApplyHeroResourceCost` ที่มีอยู่แล้ว
+
+| ไฟล์ | เปลี่ยน |
+|------|---------|
+| `Environment/WeatherMovementSpeedRules.cs` | **ใหม่** — ตรรกะล้วน: `(WeatherType, outdoor) → float` ครบ 11 ชนิด |
+| `Environment/WeatherOutdoorStaminaRules.cs` | **ใหม่** — ตรรกะล้วน: ตัวคูณ stamina |
+| `Environment/WeatherOutdoorScopeRules.cs` | **ใหม่** — ตรรกะล้วน: ชื่อซีน + อยู่ในบ้าน → กลางแจ้งหรือไม่ |
+| `Environment/WeatherOutdoorEffectBridge.cs` | **ใหม่** — cache + `SubsystemRegistration` reset |
+| `Player/PlayerController.cs` | **+2 บรรทัด** — `using` + ตัวคูณในโซ่เดิม |
+| `Farm/FarmSystem.cs` | **+1 wrap + helper 4 บรรทัด** — `ApplyWeatherCost(ApplyHeroResourceCost(...))` |
+| `Tools/Editor/WeatherManualTestEditorMenu.cs` | **ใหม่ (Editor only)** — บังคับอากาศได้ 6 แบบ เพราะอากาศสุ่มรายวัน เทสมือไม่ได้ |
+| `Tests/Editor/WeatherOutdoorEffectV9Tests.cs` | **ใหม่** — 9 เทส |
+
+**ไม่แตะ:** `WeatherSystem.cs` · ไฟล์ล็อกทุกไฟล์ · stabilized ทุกไฟล์ · collision ทุกจุด
+
+### ตัวเลขตาม §20.6 (ครบ 11 ชนิด)
+
+| อากาศ | ความเร็ว | stamina |
+|-------|----------|---------|
+| Sunny · Cloudy · Brisk · Foggy | ×1.00 | ×1.00 |
+| Drizzle · Rainy · SteadyRain | ×0.97 | ×1.00 |
+| Scorching | ×0.95 | ×1.20 |
+| HeavyRain | ×0.92 | ×1.10 |
+| Freezing | ×0.90 | ×1.15 |
+| Storm | ×0.85 | ×1.20 |
+
+### 3 กับดักที่เจอจากการอ่านโค้ด และวิธีกัน
+
+**1 · บ้านอยู่ในซีน `Main`** — เข้าบ้านแล้ว `SceneManager.GetActiveScene().name` ยังคืน `Main` เพราะระบบสร้าง `HouseInterior_Runtime` ขึ้นมาในซีนเดิม ไม่ได้โหลดซีนใหม่ · ถ้าเช็กแค่ชื่อซีน **ฝนจะตกในบ้าน** → `WeatherOutdoorScopeRules` รับ `insideHouseInterior` เป็นพารามิเตอร์ที่สอง และ bridge อ่านจาก `HouseInteriorManager.Instance.IsInsideHouse`
+
+**2 · `FixedUpdate` รัน 50 ครั้ง/วินาที** — `WeatherSystem` ไม่มี `Instance` static ทางเดียวที่เข้าถึงได้คือ `FindFirstObjectByType` · เรียกทุกเฟรมคือการค้นทั้งซีน 50 ครั้ง/วินาที → bridge cache ทั้ง reference และคำตอบ **เฟรมละครั้ง** และถ้าหาไม่เจอจะรอ 30 เฟรมก่อนค้นใหม่ ไม่ใช่ค้นรัว
+
+**3 · domain reload ปิดอยู่ในโปรเจกต์นี้** — static จะค้างข้ามรอบเล่น แต่ `Time.frameCount` เริ่มที่ 0 ใหม่ · reference ที่ค้างจะชี้ไปที่ object ที่ถูกทำลาย และเลขเฟรมที่ค้างจะดูเหมือนอนาคต → `[RuntimeInitializeOnLoadMethod(SubsystemRegistration)]` ล้างทั้งคู่ (บั๊กคลาสเดียวกับที่เจอมาแล้ว 4 ครั้งในโปรเจกต์นี้)
+
+### จุดที่แผนเขียนไว้แต่ไม่มีที่เสียบ
+
+§20.6 บอกว่าตัวคูณ stamina ใช้กับ *"งานฟาร์ม/ตกปลา/เก็บของ"* แต่ **ตกปลาและเก็บของไม่หัก stamina เลยในโค้ดวันนี้** — `StaminaCost.csv` มีแค่ `Plant` `Water` `Harvest` `Dungeon` `BossFight` `CityBuild` และ `FarmSystem.GetActionCost` เรียกเฉพาะ 3 ตัวแรก · C07 จึงมีผลกับ **ฟาร์มเท่านั้น** ไม่ใช่ 3 อย่างตามแผน · `Dungeon`/`BossFight` ไม่ผ่าน `GetActionCost` จึงไม่โดน ตรงตาม §22 ที่ตรึงการตีไว้ที่ 1 ต่อครั้ง
+
+### ตัวกันเทสเดิมพัง
+
+ไม่เจอ `WeatherSystem` ในซีน → คืน **1.0 ทั้งคู่** และ**ไม่ mark เฟรมว่าคำนวณแล้ว** (เผื่อซีนกำลังถูกประกอบ) · ซีนสังเคราะห์ใน PlayMode และ EditMode ทั้งหมดไม่มี WeatherSystem จึงไม่มีอะไรเปลี่ยน · มีเทสล็อกข้อนี้ไว้ (`NoWeatherSystemInScene_LeavesSpeedAndStaminaUntouched`)
+
+และมีเทส `PlanTable_CoversEveryWeatherType` ที่จะ **fail ถ้ามีใครเพิ่ม `WeatherType` ใหม่แล้วไม่ใส่ค่า** — กันไม่ให้ชนิดใหม่ตกไปที่ default เงียบ ๆ
+
+### เทสอัตโนมัติ
+
+**EditMode 1578/1578 ✅** (เพิ่ม 9 เทสจาก 1569) · **PlayMode 50/50 ✅**
+
+### ⏳ เหลือ: เทสในเกมจริง
+
+อากาศสุ่มรายวัน เลยทำเมนู Editor ให้บังคับ — **เข้า Play Mode ก่อน** แล้ว `FantasyMerchant → Debug → C07 Weather →` เลือกอากาศ
+
+| ต้องเช็ก | คาดว่าจะเห็น |
+|----------|---------------|
+| บังคับ **Storm** แล้วเดินใน `Main` | เดินช้าลงชัดเจน (×0.85) |
+| บังคับ **Sunny** แล้วเดินใน `Main` | เร็วเท่าเดิม |
+| Storm อยู่ แล้ว**เข้าร้าน / เข้า CityIndoor / เข้าดัน** | **เร็วเท่าเดิม** ไม่ช้า |
+| Storm อยู่ แล้ว**เข้าบ้าน** (ซีนยังเป็น Main) | **เร็วเท่าเดิม** ไม่ช้า ← กับดักข้อ 1 |
+| Storm อยู่ แล้ว **ปลูก/รดน้ำ/เก็บ** ที่แปลง | stamina ลดเร็วกว่าปกติ 20% |
+| Storm อยู่ แล้ว **ตีมอน** | stamina ยังหัก 1 ต่อครั้ง **ไม่เปลี่ยน** |
+| ออกจาก Play Mode แล้วเข้าใหม่ | ความเร็วไม่ค้างค่าเก่า ← กับดักข้อ 3 |
+| Console | ไม่มี error ใหม่ |
+
+**ยังไม่ OFFICIAL CLOSE จนกว่า owner เทสผ่าน** (V9 §16.4)
+
 *อัปเดต: 2026-12-01 — **ปิดครบทุกงานในรอบนี้** P1 · INV-4/5 · P2 · P3 · P3-B · TAG-1 · CORE-1 · RPT-1 · NPC-1 · APE-1 · PRICE-1 · TOOL-1 ลบแล้ว · INV-6 ถอดออก (แก้ปัญหาที่ไม่มีจริง) · งานที่เหลือดูที่ `Doc/Dev/V9_Targeted_Fixes_Report.md`*
