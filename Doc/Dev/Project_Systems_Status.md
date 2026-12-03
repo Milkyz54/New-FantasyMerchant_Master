@@ -1,6 +1,6 @@
 # Fantasy Merchant — สถานะระบบ (เอกสารอ้างอิงหลัก)
 
-> **อัปเดต: 2026-12-03** · branch `feature/v9-targeted-fixes` (ยังไม่ merge เข้า `main` — รอ owner เทสในเกม)
+> **อัปเดต: 2026-12-03** · `main` = `f8a5c62` (merge แล้ว ผ่านเทสในเกมครบ) · branch `feature/v9-targeted-fixes` นำอยู่ 1 commit — **BARN-VIT-1 รอ owner เทสในเกม**
 > **EditMode 1595/1595 ✅ · PlayMode 50/50 ✅**
 >
 > **เอกสารนี้คือแหล่งอ้างอิงเดียวว่าโปรเจกต์มีระบบอะไร สถานะเป็นยังไง และอะไรเชื่อมกับอะไร**
