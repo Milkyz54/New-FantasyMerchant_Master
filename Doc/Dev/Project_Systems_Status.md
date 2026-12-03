@@ -1,7 +1,7 @@
 # Fantasy Merchant — สถานะระบบ (เอกสารอ้างอิงหลัก)
 
-> **อัปเดต: 2026-12-03** · branch `main` · commit `1892367`
-> **EditMode 1578/1578 ✅ · PlayMode 50/50 ✅**
+> **อัปเดต: 2026-12-03** · branch `feature/v9-targeted-fixes` (ยังไม่ merge เข้า `main` — รอ owner เทสในเกม)
+> **EditMode 1589/1589 ✅ · PlayMode 50/50 ✅**
 >
 > **เอกสารนี้คือแหล่งอ้างอิงเดียวว่าโปรเจกต์มีระบบอะไร สถานะเป็นยังไง และอะไรเชื่อมกับอะไร**
 > ถ้าเอกสารอื่นขัดกับไฟล์นี้ **ให้ยึดไฟล์นี้** แล้วไปแก้เอกสารนั้น
@@ -113,7 +113,8 @@
 | `SeasonSystem` · `WeatherSystem` | ✅ | ยืนยัน พ.ค.–ก.ย. |
 | `NightEventSystem` · `TVNewsSystem` | 🟡 | |
 | **รายงานประจำวัน + สรุป 30 วัน** | ✅ | **RPT-1** · `DailyItemsCollectedMeaningTests` |
-| **อากาศมีผลต่อการเดิน + stamina กลางแจ้ง (§20.6)** | ⏳ | **C07** — โค้ดลงแล้ว EditMode 1578 · `WeatherOutdoorEffectV9Tests` (9) · **รอ owner เทสในเกม** — บังคับอากาศได้ที่ `FantasyMerchant → Debug → C07 Weather` |
+| **อากาศมีผลต่อการเดิน + stamina กลางแจ้ง (§20.6)** | ✅ | **C07** · owner ยืนยัน log ครบ 5 เคส 2026-12-03 (Main กลางแจ้ง x0.85 · ในบ้าน · CityIndoor · Dungeon · ForestZone) · `WeatherOutdoorEffectV9Tests` (9) · บังคับอากาศได้ที่ `FantasyMerchant → Debug → C07 Weather` |
+| **ป้ายอากาศบน HUD** | ✅ | **WEATHER-HUD-1** 2026-12-03 — `Storm` กับ `Rainy` ขาดใน switch จึงขึ้น "-- Unknown" · ย้ายมา `WeatherHudLabelRules` · `WeatherHudLabelV9Tests` (4) ครอบทุกค่าใน enum |
 
 ## §4 · ฟาร์ม / พืช / สัตว์ / ตกปลา
 
@@ -283,7 +284,7 @@
 | **passive income base × multiplier** | `TickIncome()` ทำครบแล้ว — base จาก CSV × delinquency × `CityScoreManager` | `TickBuildingDbDailyIncome()` เป็น**เส้นทางที่สอง** (อาคารจาก BuildingDB) ที่ยัง**ไม่คูณตัวคูณ §9.2** (tier/happiness/service/delinquency) — มีคอมเมนต์ `VERIFY` คาอยู่ในโค้ด · ต้องตัดสินใจก่อนว่าจะรวม 2 เส้นทางเป็นหนึ่ง หรือให้ BuildingDB คูณด้วย |
 | **`saveRevision` + backup** | `SaveSystem` ✅ รวม tamper path · `SaveSystemTests` | **ไม่มีในโค้ดเลย** (grep ไม่เจอ) — เป็นงานกันเซฟพังข้ามเวอร์ชัน ยังไม่เริ่ม · `SaveSystem.cs` เป็นไฟล์ล็อก ต้องขออนุมัติก่อนแตะ |
 
-**แปลว่า:** ไม่มีข้อไหนเป็นงานซ่อม · 2 ข้อแรกเป็น "ต่อสายที่ยังไม่ได้ต่อ" · `saveRevision` ยังไม่เคยเขียน · **C07 ทำแล้ว 2026-12-03 รอ owner เทส**
+**แปลว่า:** ไม่มีข้อไหนเป็นงานซ่อม · 2 ข้อแรกเป็น "ต่อสายที่ยังไม่ได้ต่อ" · `saveRevision` ยังไม่เคยเขียน · **C07 ผ่านแล้ว 2026-12-03**
 
 ที่เหลือ DEFER ตามเดิม: ขนาด NPC ตัวเลือก A/B (รอ art) · ขยายดันเป็น 20 ชั้น (**owner ตัดสินใจเอาแค่ 10 ชั้น**)
 

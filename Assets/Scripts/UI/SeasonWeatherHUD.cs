@@ -282,22 +282,10 @@ namespace FantasyMerchant.UI
         {
             if (weather == null)
             {
-                return "-- Unknown";
+                return WeatherHudLabelRules.UnknownLabel;
             }
 
-            return weather.CurrentWeather switch
-            {
-                WeatherType.Sunny => "Sunny",
-                WeatherType.Cloudy => "Cloudy",
-                WeatherType.Scorching => "Scorching",
-                WeatherType.Drizzle => "Drizzle",
-                WeatherType.SteadyRain => "Steady Rain",
-                WeatherType.HeavyRain => "Heavy Rain",
-                WeatherType.Foggy => "Foggy",
-                WeatherType.Brisk => "Brisk",
-                WeatherType.Freezing => "Freezing",
-                _ => "-- Unknown"
-            };
+            return WeatherHudLabelRules.Format(weather.CurrentWeather);
         }
 
         private static bool IsDungeonScene()

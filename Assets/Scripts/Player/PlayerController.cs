@@ -161,14 +161,7 @@ namespace FantasyMerchant.Player
                 PlayerCombatDurabilityWearBridge.NotifyWeaponAttackConnected();
                 if (localPlayerStats != null)
                 {
-                    // The owner counted 2 stamina per hit while this spends 1, and nothing else in
-                    // the project spends attack stamina (PlayerCombat is on no scene or prefab, and
-                    // is skipped above when present). Printing before and after makes a second
-                    // deduction show up as a second line instead of an argument about the bar.
-                    float cost = PlayerAttackStaminaRules.ResolveCost(hitMonster);
-                    float before = localPlayerStats.CurrentStamina;
-                    localPlayerStats.SpendStamina(cost);
-                    Debug.Log($"[C01] attack stamina -{cost:0.##} | {before:0.##} -> {localPlayerStats.CurrentStamina:0.##}");
+                    localPlayerStats.SpendStamina(PlayerAttackStaminaRules.ResolveCost(hitMonster));
                 }
             }
         }

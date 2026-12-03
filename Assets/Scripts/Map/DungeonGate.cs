@@ -1,5 +1,6 @@
 using FantasyMerchant.City;
 using FantasyMerchant.Core;
+using FantasyMerchant.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -137,6 +138,10 @@ namespace FantasyMerchant.Map
             }
 
             BuildingSystem.Instance?.CacheTransientFarmPlotsNow();
+            // V9 DUN-VIT-1: every other zone portal loads through ZoneSceneTeleport, which snapshots
+            // HP/STA first; this gate calls LoadScene directly, so without this line the Dungeon scene
+            // starts on a fresh PlayerStats and the bars jump back to full on the way in.
+            PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
             ZoneTransitionRuntimeGuard.ApplyGuards();
             SceneManager.LoadScene(dungeonSceneName);
         }
