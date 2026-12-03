@@ -4,7 +4,20 @@ Use this checklist before tagging a production build.
 
 **See also:** [`Project_Systems_Status.md`](Project_Systems_Status.md) — สรุปสถานะระบบในโปรเจกต์แบบอ่านง่าย (สแนปช็อต; **ไม่แทนที่**รายการติ๊กด้านล่าง)
 
-## Verification snapshot (2026-05-22) — ไม่แทนที่ ship gates
+## Verification snapshot (2026-12-04) — ล่าสุด
+
+| Gate | สถานะ | หมายเหตุ |
+|------|--------|----------|
+| EditMode regression | ✅ | **1600/1600 passed** — owner รัน Test Runner เอง (2026-12-04) |
+| PlayMode regression | ✅ | **50/50 passed** — owner รัน Test Runner เอง (2026-12-04) |
+| `main` | ✅ | `11744b3` · push ขึ้น GitHub แล้ว |
+| Zone transition persistence | ✅ | DUN-VIT-1 · BARN-VIT-1 · FARM-TILE-PERSIST-1 — owner เทสในเกมครบ + ยืนยันจากไฟล์เซฟ |
+
+> ยังไม่ได้ทำรอบนี้: **§16.3 Simulation 7/30/90 วัน** (เกณฑ์รายได้ต่อวัน) · Hero City Defense ยังไม่มีผลต่อการรบ · passive income §9.2 multipliers · `saveRevision` + backups · จุดเสี่ยง `WorldFarmTileSaveBridge.ReplaceRuntimeTiles` (owner เลือกพักไว้ก่อน)
+
+---
+
+## Verification snapshot (2026-05-22) — ประวัติ · ไม่แทนที่ ship gates
 
 | Gate | สถานะ | หมายเหตุ |
 |------|--------|----------|

@@ -3,9 +3,19 @@
 Unity 2D project aligned to the **FantasyMerchant_CursorPlan_v1** architecture.
 **Unity:** `6000.3.12f1` | **Type:** `2D`
 
-Last updated: `2026-04-26`
+Last updated: `2026-12-04`
 
-Recent updates:
+Recent updates (2026-12):
+- Closed a recurring bug class: zone doors that call `SceneManager.LoadScene` themselves
+  skipped the pre-load captures `ZoneSceneTeleport` does, losing player vitals (dungeon, barn)
+  and then whole tilled/planted farm tiles. A test now walks every hand-rolled scene load.
+- Added a Play Mode season preview menu (`FantasyMerchant/Debug/SEASON-1`) that previews a
+  season without touching the day counter.
+- Weather HUD now labels every `WeatherType`; `Storm` and `Rainy` used to read `-- Unknown`.
+- Weather affects walking speed and outdoor stamina (§20.6); farm actions spend stamina on
+  the live `WorldFarmTile` path.
+
+Earlier updates (2026-04):
 - Added CSV-driven dungeon loot drops via `DungeonItemDropTable.csv`.
 - Added global in-scene status history with `Clear Status` control.
 - Expanded release smoke checks for finance delinquency and repair loops.
@@ -16,7 +26,7 @@ Recent updates:
 ## Getting Started (How to Run)
 
 Quick run path:
-1. Open project folder `C:\FantasyMerchant` in Unity `6000.3.12f1`.
+1. Open project folder `C:\New-FantasyMerchant_Master` in Unity `6000.3.12f1`.
 2. Open `Assets/Scenes/Main.unity`.
 3. Run `Tools/FantasyMerchant/Setup/Rebuild Main Scene Objects`.
 4. Press Play.
@@ -45,17 +55,34 @@ The project now runs on the new modular structure under `Assets/Scripts`:
 - `City` — unlock/repair/passive income systems
 - `Economy` — ledger, inventory, market, volatility, item sink
 - `Environment` — daily cycle, weather, and season systems
+- `NPC` — townspeople, dialogue, relationships, marriage flow
+- `Inventory` / `Items` / `Equipment` — bag, item definitions, durability and upgrades
+- `House` — player house tiers, decoration, wardrobe, bed respawn
+- `Fishing` — fishing spots and catch tables
+- `World` / `Ambient` — world-space props, gather nodes, ambient population
+- `Systems` / `Utilities` — shared services and helpers
 - `UI` — UI manager, HUD/panels, raid alert, hero panel (class/spec switch + heart exchange + specialization choice)
 - `Tools/Editor` — setup and validation tools for scene wiring
 
 ## Scenes and Build Settings
 
-The active scenes are:
+The project is multi-scene. `Assets/Scenes` holds 21 scenes; Build Settings carries the
+playable set:
 
-1. `Assets/Scenes/Main.unity`
-2. `Assets/Scenes/Dungeon.unity`
+- **Outdoor zones** — `Main`, `ForestZone`, `LakeZone`
+- **Interiors** — `CityIndoor`, `Barn`, and the `ShopInterior_*` scenes (seed, livestock,
+  material, building, pharmacy, cake, fortune, brewery, construction, fish farm, fishing,
+  orange farm, pet, wedding, ape loan)
+- **Dungeon** — `Dungeon`
 
 `SampleScene` is removed from runtime flow.
+
+**Scene transitions must go through `ZoneSceneTeleport`.** It snapshots player vitals and
+stashes the Main scene's farm tiles before `LoadScene`, because both live on GameObjects that
+are destroyed with the outgoing scene. A door that calls `SceneManager.LoadScene` itself has
+to do the same two captures by hand — three separate bugs came from doors that did not.
+`FarmTilePersistAcrossZonesV9Tests` fails on any new hand-rolled scene load that is not on its
+reviewed list.
 `GameBootstrapper` lives in `Main.unity` and is initialized during `Awake()` before feature systems are wired and used.
 
 ## Data Source of Truth
