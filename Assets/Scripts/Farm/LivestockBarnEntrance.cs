@@ -77,6 +77,10 @@ namespace FantasyMerchant.Farm
             Vector3 ret = playerGo != null ? playerGo.transform.position : Vector3.zero;
             ret.z = 0f;
             BarnNavContext.SetEntering(penInstanceGuid, ret);
+            // V9 FARM-TILE-PERSIST-1: the same gap, one line over. Main unloads next and takes every
+            // WorldFarmTile GameObject with it, so the tilled/planted ground has to be stashed here
+            // too or walking into the barn silently wipes the whole vegetable patch.
+            WorldFarmTileZoneTransitionBridge.CaptureBeforeSceneLoadIfOnMain();
             // V9 BARN-VIT-1: same gap DungeonGate had - this loads the scene itself instead of going
             // through ZoneSceneTeleport, so without the snapshot the Barn starts on a fresh
             // PlayerStats and the bars come back full.

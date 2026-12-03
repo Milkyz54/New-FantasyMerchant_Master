@@ -1,5 +1,6 @@
 using FantasyMerchant.City;
 using FantasyMerchant.Core;
+using FantasyMerchant.Farm;
 using FantasyMerchant.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -138,6 +139,10 @@ namespace FantasyMerchant.Map
             }
 
             BuildingSystem.Instance?.CacheTransientFarmPlotsNow();
+            // V9 FARM-TILE-PERSIST-1: Main is about to unload, which destroys every WorldFarmTile
+            // GameObject with it. ZoneSceneTeleport stashes them first; this gate loads the scene
+            // itself, so without this line tilled/planted ground is gone for good on the way back.
+            WorldFarmTileZoneTransitionBridge.CaptureBeforeSceneLoadIfOnMain();
             // V9 DUN-VIT-1: every other zone portal loads through ZoneSceneTeleport, which snapshots
             // HP/STA first; this gate calls LoadScene directly, so without this line the Dungeon scene
             // starts on a fresh PlayerStats and the bars jump back to full on the way in.
