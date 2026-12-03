@@ -31,6 +31,29 @@ namespace FantasyMerchant.Farm
             return Mathf.Clamp(Mathf.Abs(penLocalWidth) * 0.55f, 1.1f, 2.2f);
         }
 
+        /// <summary>
+        /// Where the doorway's centre has to be: on the enter portal, which the portal bridge puts
+        /// at the pen root's own local x = 0.
+        ///
+        /// The fence rect comes from the pen's trigger box, and that box is offset to the sprite's
+        /// centre - which is not the root's origin unless the sprite's pivot happens to sit there.
+        /// Cutting the gap at the rect's centre instead of the portal's put the opening somewhere
+        /// the portal was not, so the fence stood between the player and [E] Enter pen.
+        ///
+        /// Clamped so the gap always stays on the bottom edge, however far the rect is offset.
+        /// </summary>
+        public static float DoorwayCenterX(float offsetX, float penLocalWidth)
+        {
+            float halfW = Mathf.Abs(penLocalWidth) * 0.5f;
+            float halfDoor = DoorwayWidth(penLocalWidth) * 0.5f;
+            float min = offsetX - halfW + halfDoor;
+            float max = offsetX + halfW - halfDoor;
+            return max <= min ? offsetX : Mathf.Clamp(PortalLocalX, min, max);
+        }
+
+        /// <summary>The portal bridge parents the portal at local x = 0 on the pen root.</summary>
+        public const float PortalLocalX = 0f;
+
         /// <summary>One solid rail: local centre and local size.</summary>
         public readonly struct Rail
         {
@@ -62,6 +85,7 @@ namespace FantasyMerchant.Farm
             float halfW = w * 0.5f;
             float halfH = h * 0.5f;
             float door = DoorwayWidth(w);
+            float doorX = DoorwayCenterX(offset.x, w);
 
             var top = new Rail(new Vector2(offset.x, offset.y + halfH), new Vector2(w, t));
             var left = new Rail(new Vector2(offset.x - halfW, offset.y), new Vector2(t, h));
@@ -73,12 +97,31 @@ namespace FantasyMerchant.Farm
                 return new[] { top, left, right };
             }
 
-            float stubWidth = (w - door) * 0.5f;
-            float stubOffset = (w + door) * 0.25f;
+            // Each stub runs from its own corner to its side of the doorway, so the gap lands on
+            // the portal even when the rect is offset and the two stubs end up different widths.
+            float leftEdge = offset.x - halfW;
+            float rightEdge = offset.x + halfW;
+            float doorLeft = doorX - door * 0.5f;
+            float doorRight = doorX + door * 0.5f;
+
+            float leftWidth = doorLeft - leftEdge;
+            float rightWidth = rightEdge - doorRight;
+            float bottomY = offset.y - halfH;
+
             var bottomLeft = new Rail(
-                new Vector2(offset.x - stubOffset, offset.y - halfH), new Vector2(stubWidth, t));
+                new Vector2((leftEdge + doorLeft) * 0.5f, bottomY), new Vector2(leftWidth, t));
             var bottomRight = new Rail(
-                new Vector2(offset.x + stubOffset, offset.y - halfH), new Vector2(stubWidth, t));
+                new Vector2((doorRight + rightEdge) * 0.5f, bottomY), new Vector2(rightWidth, t));
+
+            if (leftWidth <= 0.0001f)
+            {
+                return new[] { top, left, right, bottomRight };
+            }
+
+            if (rightWidth <= 0.0001f)
+            {
+                return new[] { top, left, right, bottomLeft };
+            }
 
             return new[] { top, left, right, bottomLeft, bottomRight };
         }

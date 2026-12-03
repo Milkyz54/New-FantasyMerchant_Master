@@ -56,14 +56,50 @@ namespace FantasyMerchant.Tests.Editor
                 Mathf.Clamp(PenSize.x * 0.55f, 1.1f, 2.2f),
                 LivestockPenFenceRules.DoorwayWidth(PenSize.x),
                 0.0001f);
+
+            StringAssert.Contains("transform.SetParent(penRoot, false)", portalSrc,
+                "The portal is parented to the pen root, which is why the doorway uses the root's local x.");
+            Assert.AreEqual(0f, LivestockPenFenceRules.PortalLocalX,
+                "The portal bridge places the portal at local x = 0; the doorway must follow that.");
         }
 
         [Test]
         public void TheBottomStubsSitEitherSideOfTheGap_AndDoNotOverlapIt()
         {
-            LivestockPenFenceRules.Rail[] rails = LivestockPenFenceRules.BuildRails(PenOffset, PenSize);
-            float door = LivestockPenFenceRules.DoorwayWidth(PenSize.x);
-            float bottomY = PenOffset.y - PenSize.y * 0.5f;
+            AssertDoorwayIsClear(PenOffset, PenSize, 2);
+        }
+
+        /// <summary>
+        /// The bug the owner walked into: the fence rect comes from the pen's trigger box, which is
+        /// offset to the sprite's centre, while the enter portal hangs at the pen root's local x=0.
+        /// Cutting the gap at the rect's centre put the opening away from the portal, so the fence
+        /// stood between the player and [E] Enter pen - E pet an animal instead.
+        /// </summary>
+        [Test]
+        public void AnOffsetRect_StillOpensItsDoorwayOnThePortal()
+        {
+            foreach (float offsetX in new[] { -1.2f, -0.6f, 0f, 0.6f, 1.2f })
+            {
+                var offset = new Vector2(offsetX, 0.4f);
+                AssertDoorwayIsClear(offset, PenSize, -1);
+
+                float doorX = LivestockPenFenceRules.DoorwayCenterX(offset.x, PenSize.x);
+                float halfDoor = LivestockPenFenceRules.DoorwayWidth(PenSize.x) * 0.5f;
+
+                Assert.LessOrEqual(
+                    Mathf.Abs(LivestockPenFenceRules.PortalLocalX - doorX),
+                    halfDoor + 0.0001f,
+                    $"With the rect offset by {offsetX} the doorway no longer covers the portal.");
+            }
+        }
+
+        /// <summary>Walks the bottom edge and checks nothing solid sits across the doorway.</summary>
+        private static void AssertDoorwayIsClear(Vector2 offset, Vector2 size, int expectedStubs)
+        {
+            LivestockPenFenceRules.Rail[] rails = LivestockPenFenceRules.BuildRails(offset, size);
+            float door = LivestockPenFenceRules.DoorwayWidth(size.x);
+            float doorX = LivestockPenFenceRules.DoorwayCenterX(offset.x, size.x);
+            float bottomY = offset.y - size.y * 0.5f;
 
             int bottomRails = 0;
             foreach (LivestockPenFenceRules.Rail rail in rails)
@@ -74,12 +110,18 @@ namespace FantasyMerchant.Tests.Editor
                 }
 
                 bottomRails++;
-                float innerEdge = Mathf.Abs(rail.Center.x) - rail.Size.x * 0.5f;
-                Assert.GreaterOrEqual(innerEdge, door * 0.5f - 0.0001f,
-                    "A bottom stub reaches into the doorway, narrowing the way in.");
+                float railLeft = rail.Center.x - rail.Size.x * 0.5f;
+                float railRight = rail.Center.x + rail.Size.x * 0.5f;
+                bool overlapsDoor = railRight > doorX - door * 0.5f + 0.0001f
+                                    && railLeft < doorX + door * 0.5f - 0.0001f;
+
+                Assert.IsFalse(overlapsDoor, "A bottom rail crosses the doorway and blocks the way in.");
             }
 
-            Assert.AreEqual(2, bottomRails, "The bottom edge should be two stubs, not one solid rail.");
+            if (expectedStubs >= 0)
+            {
+                Assert.AreEqual(expectedStubs, bottomRails, "Unexpected number of bottom rails.");
+            }
         }
 
         [Test]
