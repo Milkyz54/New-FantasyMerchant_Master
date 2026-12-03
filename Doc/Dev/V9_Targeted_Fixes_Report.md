@@ -19,7 +19,7 @@
 | J | ตลาด/EXP/replay/AM007 | ✅ รอบ 3: J1, J2 · ◐ J3 (guard + เซฟ + overload ใน MarketSystem; UI ยังไม่ใช้ id) | `4514cf6`, `2aa9128`, `17af86f` |
 | E | C05/C06 collision | 📋 รายงานสาเหตุจาก static trace (ยังไม่ได้ดู runtime log จริง) · ไม่ได้แก้ | — |
 | F | C04 สเกล | ⏸ รออนุมัติ (รายงานรอบ 1 ด้านล่าง) | — |
-| G | C07 อากาศ | ⏸ รออนุมัติ (diff เสนอด้านล่าง) | — |
+| G | C07 อากาศ | ✅ **ปิดแล้ว 2026-12-03** — owner เทสในเกมผ่าน 5 กรณี · ครึ่ง B ย้ายมาเส้นที่ใช้จริงใน FARM-STAM-1 | `c10df1d` |
 
 Rollback: `git revert <commit>` ทีละ batch (ย้อนจากล่าสุด: C3 → Q1 → D2 → C2 → D → B2 → A2 → H)
 
