@@ -14,6 +14,14 @@ namespace FantasyMerchant.Farm
         private const string FenceRootName = "PenFence";
         private const string RailPrefix = "PenFenceRail_";
 
+        /// <summary>Pen floor draws at 42 and the animal proxies at 44, so the fence sits between:
+        /// above the floor it stands on, behind the animals so it never hides one.</summary>
+        private const int FenceSortingOrder = 43;
+
+        private static readonly Color FenceColor = new Color(0.45f, 0.31f, 0.18f, 1f);
+
+        private static Sprite s_railSprite;
+
         public static void EnsureFence(Transform penRoot)
         {
             if (penRoot == null)
@@ -62,7 +70,12 @@ namespace FantasyMerchant.Farm
             GameObject railGo = existing != null ? existing.gameObject : new GameObject(railName);
 
             railGo.transform.SetParent(fenceRoot, false);
-            railGo.transform.localPosition = Vector3.zero;
+
+            // Position and scale carry the rail's shape, so the drawn rail and the collider are the
+            // same rectangle by construction - a sprite sized separately from the collider would
+            // eventually drift and show a fence where there is none, or worse, the reverse.
+            railGo.transform.localPosition = new Vector3(rail.Center.x, rail.Center.y, 0f);
+            railGo.transform.localScale = new Vector3(rail.Size.x, rail.Size.y, 1f);
 
             // Tag "Solid" + a non-trigger collider is what WorldMovementTagBlockingRules looks for.
             railGo.tag = WorldMovementTagDefinitions.Solid;
@@ -74,8 +87,51 @@ namespace FantasyMerchant.Farm
             }
 
             box.isTrigger = false;
-            box.offset = rail.Center;
-            box.size = rail.Size;
+            box.offset = Vector2.zero;
+            box.size = Vector2.one;
+
+            ApplyRailSprite(railGo);
+        }
+
+        /// <summary>
+        /// Draws the rail. Without this the fence is an invisible wall with an invisible gap, and
+        /// the player has to find the way in by bumping along the edge - which is exactly what
+        /// happened the first time it was played.
+        /// </summary>
+        private static void ApplyRailSprite(GameObject railGo)
+        {
+            SpriteRenderer sr = railGo.GetComponent<SpriteRenderer>();
+            if (sr == null)
+            {
+                sr = railGo.AddComponent<SpriteRenderer>();
+            }
+
+            sr.sprite = GetRailSprite();
+            sr.color = FenceColor;
+            sr.sortingOrder = FenceSortingOrder;
+        }
+
+        /// <summary>A one-unit white square, stretched to the rail by the transform's scale.
+        /// Placeholder art, same trick the pen's own animal proxies use.</summary>
+        private static Sprite GetRailSprite()
+        {
+            if (s_railSprite != null)
+            {
+                return s_railSprite;
+            }
+
+            var tex = new Texture2D(1, 1, TextureFormat.RGBA32, false)
+            {
+                name = "PenFenceRail1x1",
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            tex.SetPixel(0, 0, Color.white);
+            tex.Apply();
+
+            s_railSprite = Sprite.Create(
+                tex, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
+            return s_railSprite;
         }
     }
 }

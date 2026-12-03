@@ -156,6 +156,52 @@ namespace FantasyMerchant.Tests.Editor
             }
         }
 
+        /// <summary>
+        /// The fence was invisible on its first play: colliders and no sprite, so the owner walked
+        /// the whole perimeter without finding the opening. The drawn rail has to be the same
+        /// rectangle as the one that blocks, or the fence lies about where it is.
+        /// </summary>
+        [Test]
+        public void TheDrawnRailIsTheSameRectangleAsTheOneThatBlocks()
+        {
+            string src = System.IO.File.ReadAllText(
+                "Assets/Scripts/Farm/LivestockPenFenceColliderBridge.cs");
+
+            StringAssert.Contains("AddComponent<SpriteRenderer>()", src, "The rail is not drawn at all.");
+            StringAssert.Contains("localScale = new Vector3(rail.Size.x, rail.Size.y, 1f)", src,
+                "The rail's shape must come from its transform, so sprite and collider cannot disagree.");
+            StringAssert.Contains("box.size = Vector2.one", src,
+                "With the shape in the transform, the collider is a unit box; sizing it twice would double-scale it.");
+        }
+
+        /// <summary>
+        /// Drawn above the pen floor it stands on, behind the animal proxies so a fence rail never
+        /// hides an animal the player is trying to reach.
+        /// </summary>
+        [Test]
+        public void TheFenceDrawsBetweenThePenFloorAndTheAnimals()
+        {
+            int fence = ReadSortingOrder(
+                "Assets/Scripts/Farm/LivestockPenFenceColliderBridge.cs", "FenceSortingOrder = ");
+            int penFloor = ReadSortingOrder("Assets/Scripts/City/BuildingSystem.cs", "sr.sortingOrder = ");
+            int animals = ReadSortingOrder(
+                "Assets/Scripts/Farm/LivestockPenWorldSlotsController.cs", "sr.sortingOrder = ");
+
+            Assert.Greater(fence, penFloor, "The fence would be hidden under the pen floor.");
+            Assert.Less(fence, animals, "The fence would draw over the animals and hide them.");
+        }
+
+        private static int ReadSortingOrder(string path, string marker)
+        {
+            string src = System.IO.File.ReadAllText(path);
+            int at = src.IndexOf(marker, System.StringComparison.Ordinal);
+            Assert.Greater(at, -1, "Could not find '" + marker + "' in " + path + "; this test needs updating.");
+
+            int start = at + marker.Length;
+            int end = src.IndexOf(';', start);
+            return int.Parse(src.Substring(start, end - start).Trim());
+        }
+
         /// <summary>The fence must be added as children; the pen's own trigger is what offers
         /// [E] Enter pen and turning it solid would break entering the barn.</summary>
         [Test]
