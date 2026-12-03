@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using FantasyMerchant.Combat.Dungeon;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace FantasyMerchant.Tools
 {
@@ -89,7 +90,9 @@ namespace FantasyMerchant.Tools
             sampling = true;
             sampleEndsAt = Time.unscaledTime + SampleSeconds;
 
-            Debug.Log($"[PERF-1] Sampling {SampleSeconds:0}s in scene '{gameObject.scene.name}'. " +
+            // The host is DontDestroyOnLoad, so gameObject.scene is "DontDestroyOnLoad" and never
+            // the floor being measured. The active scene is the one worth naming in the result.
+            Debug.Log($"[PERF-1] Sampling {SampleSeconds:0}s in scene '{SceneManager.GetActiveScene().name}'. " +
                       $"Monsters alive right now: {monstersAtStart}. " +
                       "Keep playing - fight them, let them chase. Press F7 again to stop early.");
         }
