@@ -115,21 +115,39 @@ namespace FantasyMerchant.Farm
 
         public void Interact()
         {
+            // Stamina is checked before the action and spent only once it succeeded, so a refused
+            // plant (no seed equipped, wrong season) stays free. This path charged nothing at all
+            // until now, while FarmPanel's unused path always did.
             if (state == WorldFarmTileState.Tilled)
             {
-                ActivePlantingSystem.TryPlantOnTile(this);
+                if (ActiveFarmStaminaBridge.CanAfford(ActiveFarmStaminaRules.Plant)
+                    && ActivePlantingSystem.TryPlantOnTile(this))
+                {
+                    ActiveFarmStaminaBridge.SpendAfterSuccess(ActiveFarmStaminaRules.Plant);
+                }
+
                 return;
             }
 
             if (ActiveWateringRules.CanWater(state))
             {
-                ActiveWateringSystem.TryWaterOnTile(this);
+                if (ActiveFarmStaminaBridge.CanAfford(ActiveFarmStaminaRules.Water)
+                    && ActiveWateringSystem.TryWaterOnTile(this))
+                {
+                    ActiveFarmStaminaBridge.SpendAfterSuccess(ActiveFarmStaminaRules.Water);
+                }
+
                 return;
             }
 
             if (state == WorldFarmTileState.Ready)
             {
-                ActiveHarvestSystem.TryHarvestOnTile(this);
+                if (ActiveFarmStaminaBridge.CanAfford(ActiveFarmStaminaRules.Harvest)
+                    && ActiveHarvestSystem.TryHarvestOnTile(this))
+                {
+                    ActiveFarmStaminaBridge.SpendAfterSuccess(ActiveFarmStaminaRules.Harvest);
+                }
+
                 return;
             }
 

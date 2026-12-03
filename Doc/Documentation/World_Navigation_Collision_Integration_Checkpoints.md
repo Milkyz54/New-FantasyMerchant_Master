@@ -2208,4 +2208,108 @@ EditMode **1568/1568** ✅ (เพิ่ม 11 เทส) · PlayMode **50/50** 
 
 **ยังไม่ OFFICIAL CLOSE จนกว่า owner เทสผ่าน** (V9 §16.4)
 
+---
+
+## C07 · ผลเทสในเกม (2026-12-03) — ✅ ผ่าน
+
+owner เทสแล้ว log ยืนยันครบทุกเคส ไม่ต้องเดาอีก
+
+```
+[C07] speed x0.85 - stamina x1.20 | Storm | outdoor=True  scene='Main'       insideHouse=False
+[C07] speed x1.00 - stamina x1.00 | Sunny | outdoor=True  scene='Main'       insideHouse=False
+[C07] speed x1.00 - stamina x1.00 | Storm | outdoor=False scene='Main'       insideHouse=True
+[C07] speed x1.00 - stamina x1.00 | Storm | outdoor=False scene='CityIndoor' insideHouse=False
+[C07] speed x1.00 - stamina x1.00 | Storm | outdoor=False scene='Dungeon'    insideHouse=False
+```
+
+**กับดักทั้ง 3 ข้อกันได้จริง** — เข้าบ้าน (ซีนยังเป็น `Main`) ได้ ×1.00 · เข้า CityIndoor/Dungeon ได้ ×1.00 · ออกจากบ้านกลับมาได้ ×0.85 ทันที
+
+**สมมติฐานที่ผิด:** ผมเคยสงสัยว่าหลายซีนโหลดพร้อมกันแล้ว `GetActiveScene()` จะอ่านผิด — **ไม่จริง** อ่านถูกทุกเคส
+
+---
+
+## FARM-STAM-1 · ปลูก/รดน้ำ/เก็บ ไม่หัก stamina (2026-12-03) — ⏳ รอ owner เทสในเกม
+
+**อาการที่ owner เจอ:** ปลูกผักแล้ว stamina ไม่ลดเลย
+
+**ไม่ใช่ของใหม่จาก C07 — เป็นของเดิมที่ไม่เคยหักมาตั้งแต่แรก**
+
+### ต้นเหตุ: ฟาร์มมี 2 เส้นทาง และ stamina อยู่บนเส้นที่เกมไม่ใช้
+
+| เส้นทาง | ใช้จริงไหม | หัก stamina ไหม |
+|---------|------------|------------------|
+| `FarmPanel` / `FarmInteraction` → `FarmSystem.PlantCrop/WaterCrop/Harvest` → `GetActionCost` | **ไม่** — console ขึ้น `[Farm] No tracked farm tiles` | ✅ หักมาตลอด |
+| **`WorldFarmTile.Interact()` → `ActivePlantingSystem` / `ActiveWateringSystem` / `ActiveHarvestSystem`** | **ใช่** — ดีไซน์ "เดินไปกด E ที่แปลง" | ❌ **ไม่มีโค้ด stamina เลยสักบรรทัด** |
+
+ยืนยันด้วย grep: ทั้งโฟลเดอร์ `Assets/Scripts/Farm/` มีคำว่า `Stamina` แค่ใน `CropData.cs` · `FarmSystem.cs` · `StaminaCostTable.cs` — ไฟล์ `WorldFarmTile.cs` และ `Active*System.cs` ทั้ง 3 ตัว **ไม่มีเลย**
+
+แปลว่า `StaminaCost.csv` แถว `Plant` `Water` `Harvest` = 1 **ไม่เคยถูกใช้ในเกมจริง** — รูปแบบเดียวกับที่ P2 เจอ (CSV อ่านแล้วโยนทิ้ง)
+
+### ผลข้างเคียงกับ C07 ที่ต้องยอมรับตรง ๆ
+
+ตัวคูณ stamina ของ C07 ผมไปเสียบที่ `FarmSystem.GetActionCost` ซึ่งอยู่บน**เส้นที่ตายแล้ว** → **ครึ่ง B ของ C07 ไม่เคยมีผลในเกมจริง** จนกว่าจะแก้ข้อนี้ · ตอนนี้ย้ายมาอยู่บนเส้นที่ใช้จริงแล้ว
+
+### ที่แก้
+
+| ไฟล์ | เปลี่ยน |
+|------|---------|
+| `Farm/ActiveFarmStaminaRules.cs` | **ใหม่** — ตรรกะล้วน: `(tableCost, hero, weather) → cost` + ชื่อ action ตรง CSV |
+| `Farm/ActiveFarmStaminaBridge.cs` | **ใหม่** — `CanAfford` / `SpendAfterSuccess` · cache + `SubsystemRegistration` reset |
+| `Farm/WorldFarmTile.cs` | **แตะเฉพาะ `Interact()`** — 3 ที่ ใส่เช็กก่อนทำ และหักหลังทำสำเร็จ |
+| `Tests/Editor/ActiveFarmStaminaV9Tests.cs` | **ใหม่** — 5 เทส |
+
+**ไม่แตะ:** `ActivePlantingSystem` · `ActiveWateringSystem` · `ActiveHarvestSystem` · `FarmSystem` · ไฟล์ล็อกทุกไฟล์
+
+### ทำไมเช็กก่อน แล้วค่อยหักหลังสำเร็จ
+
+`TryPlantOnTile` คืน false ได้หลายกรณี (ไม่ได้ถือเมล็ด · ผิดฤดู · แปลงไม่พร้อม) ถ้าหักก่อนแล้วคืนทีหลังจะยุ่งและพลาดง่าย — **เช็กว่าพอไหม → ทำ → สำเร็จค่อยหัก** กดแล้วไม่ได้ปลูกจึงไม่เสีย stamina ฟรี
+
+ค่าที่ใช้ตามลำดับเดียวกับ `FarmSystem.GetActionCost` เป๊ะ: `StaminaCost.csv` → ตัวคูณสายฮีโร่ → ตัวคูณอากาศ (C07)
+
+### ตัวกันเทสเดิมพัง
+
+ไม่เจอ `PlayerStats` ในซีน → **ปล่อยให้ทำได้** ไม่บล็อก (เหมือน `FarmSystem.TrySpendStamina` ที่ข้ามเมื่อไม่มี stats) · `SeasonalPlantingPlayModeTests` 18 เทสจึงไม่กระทบ
+
+### เทสอัตโนมัติ
+
+**EditMode 1583/1583 ✅** (เพิ่ม 5) · **PlayMode 50/50 ✅**
+
+### ⏳ เหลือ: เทสในเกม
+
+| ต้องเช็ก | คาดว่าจะเห็น |
+|----------|---------------|
+| ปลูก 1 ครั้ง (อากาศปกติ) | stamina ลด **1** |
+| รดน้ำ 1 ครั้ง | stamina ลด **1** |
+| เก็บเกี่ยว 1 ครั้ง | stamina ลด **1** |
+| บังคับ **Storm** แล้วปลูก | stamina ลด **1.2** |
+| กด E แล้ว**ปลูกไม่สำเร็จ** (ไม่ได้ถือเมล็ด) | stamina **ไม่ลด** |
+| stamina เหลือ 0 แล้วกดปลูก | ขึ้นเตือน ปลูกไม่ได้ |
+
+---
+
+## C01 · ตีมอนหัก stamina เท่าไร (2026-12-03) — 🔍 กำลังวัด ยังไม่แก้
+
+**อาการที่ owner เจอ:** ตีมอนหัก 2 ไม่ใช่ 1
+
+**ยังไม่แก้ เพราะอ่านโค้ดแล้วไม่เจอจุดที่หัก 2** ไล่มาแล้ว:
+
+| ตรวจ | ผล |
+|------|-----|
+| `PlayerController.TryAttack` หักกี่ครั้ง | **1 ครั้ง** — `SpendStamina` อยู่**นอกลูป** ตีโดน 2 ตัวก็ยังหักครั้งเดียว |
+| `PlayerCombat` หักด้วยไหม | มีโค้ดหัก แต่ **ไม่ได้ติดอยู่กับซีนหรือ prefab ไหนเลย** (grep guid ไม่เจอ) และ `Update()` ข้ามการตีของตัวเองเมื่อมี combat module อยู่แล้ว |
+| `SpendStamina` มีตัวคูณซ่อนไหม | **ไม่มี** — ลบตรง ๆ |
+| `PlayerAttackStaminaRules.ResolveCost` | คืน **1** เมื่อโดน · 0 เมื่อไม่โดน |
+| มี `PlayerController` ซ้อนกัน 2 ตัวไหม | `GameBootstrapper.EnsurePlayerRuntime` กันซ้ำอยู่ — ถ้ามี `PlayerStats` แล้วจะไม่สร้างใหม่ |
+| ระบบอื่นหัก stamina ตอนสู้ไหม | ไม่มี — `SpendStamina` ทั้งโปรเจกต์มีแค่ฟาร์ม · ตี · เครื่องมือเทส |
+
+**โค้ดบอกว่า 1 แต่ owner เห็น 2** → ใส่ log นับให้เห็นตัวเลขจริงแทนการเดา
+
+```
+[C01] attack stamina -1 | 83 -> 82
+```
+
+ถ้าตี 1 ครั้งแล้วขึ้น **2 บรรทัด** = ถูกเรียกซ้ำ · ถ้าขึ้นบรรทัดเดียวแต่เลขลด 2 = มีคนอื่นหักด้วย · ถ้าลด 1 ตามปกติ = เป็นเรื่องการอ่านหลอดเลือด
+
+**ยังไม่ปิดเคสนี้จนกว่าจะเห็นตัวเลขจริง**
+
 *อัปเดต: 2026-12-01 — **ปิดครบทุกงานในรอบนี้** P1 · INV-4/5 · P2 · P3 · P3-B · TAG-1 · CORE-1 · RPT-1 · NPC-1 · APE-1 · PRICE-1 · TOOL-1 ลบแล้ว · INV-6 ถอดออก (แก้ปัญหาที่ไม่มีจริง) · งานที่เหลือดูที่ `Doc/Dev/V9_Targeted_Fixes_Report.md`*
