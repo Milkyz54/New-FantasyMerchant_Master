@@ -1,6 +1,6 @@
 # Fantasy Merchant — สถานะระบบ (เอกสารอ้างอิงหลัก)
 
-> **อัปเดต: 2026-12-04** · `main` = `f8a5c62` (merge แล้ว ผ่านเทสในเกมครบ) · branch `feature/v9-targeted-fixes` นำอยู่ 3 commit — BARN-VIT-1 ✅ ผ่านเทสในเกม · **FARM-TILE-PERSIST-1 รอ owner เทสในเกม**
+> **อัปเดต: 2026-12-04** · `main` = `f8a5c62` (merge แล้ว ผ่านเทสในเกมครบ) · branch `feature/v9-targeted-fixes` นำอยู่ 5 commit — **BARN-VIT-1 ✅ · FARM-TILE-PERSIST-1 ✅ ผ่านเทสในเกมครบแล้ว รอ merge**
 > **EditMode 1600/1600 ✅ · PlayMode 50/50 ✅**
 >
 > **เอกสารนี้คือแหล่งอ้างอิงเดียวว่าโปรเจกต์มีระบบอะไร สถานะเป็นยังไง และอะไรเชื่อมกับอะไร**
