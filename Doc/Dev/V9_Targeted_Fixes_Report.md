@@ -1,6 +1,6 @@
 # V9 Targeted Fixes — Batch Report
 
-> **อัปเดท 2026-12-04:** งานทุก batch ที่ปิดอยู่ใน `main` @ `11744b3` แล้ว · EditMode 1600/1600 · PlayMode 50/50 · **บรรทัด "ยังไม่ได้ compile / ห้าม merge" เดิมหมดอายุแล้ว**
+> **อัปเดท 2026-12-04:** งานทุก batch ที่ปิดอยู่ใน `main` @ `e2a7e1c` แล้ว · EditMode 1624/1624 · PlayMode 50/50 · **บรรทัด "ยังไม่ได้ compile / ห้าม merge" เดิมหมดอายุแล้ว**
 > สถานะระบบปัจจุบันให้ยึด [`Project_Systems_Status.md`](Project_Systems_Status.md) · ไฟล์นี้เหลือเป็นบันทึกรายละเอียด batch A–J
 
 อ้างอิง Master Plan V9.1 rev 22 → **rev 63** (บท 18–25) + คำตัดสินเจ้าของ (ล่าสุด: Prompt รอบ 2 / Q1–Q6) · rev 63 ยังไม่อยู่ใน repo — อ่านจากไฟล์แนบ
