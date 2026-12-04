@@ -15,6 +15,31 @@ namespace FantasyMerchant.City
             ledger = ledgerSystem;
         }
 
+        /// <summary>
+        /// V9 §9.2 - finds the live CityBuildingSystem when the scene did not hand one over.
+        ///
+        /// <para>Main.unity has never filled this field: GameBootstrapper creates both systems with
+        /// EnsureComponent and calls <c>Initialize(ledger)</c>, which carries no city reference, and the
+        /// scene setup tool wires <c>bootstrapper.passiveIncome</c> without wiring this. So the field was
+        /// null in every real session, which silently turned off the whole CSV passive path and pinned
+        /// the §9.2 tier and delinquency factors at 1 - the city the player paid to upgrade, and the
+        /// debt they let run, changed nothing about their income.</para>
+        ///
+        /// <para>Resolved here rather than in GameBootstrapper because that file is owner-locked, and
+        /// AGENTS.md asks for fallbacks on missing scene references. Same shape EconomyDashboard already
+        /// uses. Cached on first success; called once per day, so the search cost is irrelevant.</para>
+        /// </summary>
+        private CityBuildingSystem ResolveCityBuildingSystem()
+        {
+            if (cityBuildingSystem == null)
+            {
+                cityBuildingSystem = Object.FindFirstObjectByType<CityBuildingSystem>(
+                    FindObjectsInactive.Include);
+            }
+
+            return cityBuildingSystem;
+        }
+
         public void TickIncome()
         {
             if (ledger == null)
@@ -27,7 +52,7 @@ namespace FantasyMerchant.City
                 return;
             }
 
-            if (cityBuildingSystem == null)
+            if (ResolveCityBuildingSystem() == null)
             {
                 return;
             }
@@ -75,6 +100,7 @@ namespace FantasyMerchant.City
             // V9 §9.2: read once per day, not per building - "แต่ละตัวคูณใช้ครั้งเดียว". Every one of
             // these falls back to 1 when its system is absent, so an unwired scene pays exactly what
             // it paid before this change rather than nothing.
+            _ = ResolveCityBuildingSystem();
             float tierMultiplier = cityBuildingSystem != null
                 ? cityBuildingSystem.GetPassiveIncomeMultiplier()
                 : 1f;

@@ -21,8 +21,17 @@
 >
 > ถ้าการปรับบาลานซ์ดูเหมือนจะต้องมีระบบใหม่ **ให้บอกและถามก่อน อย่าสร้างแล้วค่อยอธิบายทีหลัง** · กฎเดียวกันอยู่ใน `AGENTS.md` แล้ว
 
-> **อัปเดต: 2026-12-04** · `main` = `0a4fe79` — **merge + push แล้ว ผ่านเทสในเกมครบ**
-> **EditMode 1628/1628 ✅ · PlayMode 50/50 ✅** (เดิม 1624 → +4 เทสกันธง `assignedToCityDefense` ถูกต่อกลับ)
+> **อัปเดต: 2026-12-04** · `main` = `14a27b5` — **merge + push แล้ว ผ่านเทสในเกมครบ**
+> **EditMode 1649/1649 ✅ · PlayMode 50/50 ✅**
+>
+> สาขา **`feature/v9-building-income-multipliers`** ยังไม่ merge — รอ owner เทสในเกม (งาน §9.2)
+> วิธีเทสละเอียด: **`Doc/Dev/Playtest_V9_92_Building_Income.md`**
+>
+> **§9.2 เจอบั๊กซ่อน**: `PassiveIncomeSystem.cityBuildingSystem` ไม่เคยถูกต่อใน `Main.unity`
+> (`passiveIncome: {fileID: 0}` · `city: {fileID: 0}`) ทำให้ตัวคูณ tier และค้างหนี้ค้างที่ 1 มาตลอด
+> และทาง CSV passive income ไม่จ่ายเลย — ซ่อมด้วย fallback lookup ใน `PassiveIncomeSystem.cs`
+> เทสเดิม 1,643 ตัวจับไม่ได้เพราะทุกตัว inject ฟิลด์ด้วย reflection ก่อน
+> ดู §9.2-WIRE ใน `Doc/Documentation/World_Navigation_Collision_Integration_Checkpoints.md`
 >
 > รอบล่าสุดปิด **NC-DIAG-1 · PERF-1 · C06-PEN-1 · TOOL-1 (กลับมา owner เลือกเก็บไว้)** — เฟรมเรตมอน 30 ตัววัดแล้วจริง แย่สุด **32.4 FPS** (ผ่านเกณฑ์ ≥ 30 แต่เหลือเส้นแค่ 2.4 FPS)
 >

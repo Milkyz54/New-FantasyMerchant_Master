@@ -2907,8 +2907,67 @@ owner ถามตัวเลือกนี้ไว้ — **ไม่คว�
 
 ### ⏳ เหลือ: เทสในเกม
 
-1. วางอาคาร **RS001–003** แล้วปล่อยผ่านวัน → ดู ledger ว่าได้ `BuildingIncome_RS00x`
-2. **อัปเกรด tier เมือง** → รายได้ต่อวันต้อง**เพิ่มขึ้น** ← ของใหม่ เดิมไม่ขยับ
-3. ทำให้ชาวเมืองไม่พอใจ → รายได้ต้อง**ลดลง**
-4. ติดหนี้หลายวัน → รายได้อาคารต้องลดลงตามวัน และถึง 0 ที่ 10 วัน
-5. AM007 ยังโชว์ toast กลางคืนปกติ
+~~1. วางอาคาร RS001–003 แล้วปล่อยผ่านวัน → ดู ledger ว่าได้ `BuildingIncome_RS00x`~~
+~~2. อัปเกรด tier เมือง → รายได้ต่อวันต้องเพิ่มขึ้น~~
+~~3. ทำให้ชาวเมืองไม่พอใจ → รายได้ต้องลดลง~~
+~~4. ติดหนี้หลายวัน → รายได้อาคารต้องลดลงตามวัน และถึง 0 ที่ 10 วัน~~
+~~5. AM007 ยังโชว์ toast กลางคืนปกติ~~
+
+> **ยกเลิก 5 ข้อข้างบน — ผิด 3 จุด** (ตรวจ UI ทั้งเส้นทาง 2026-12-04 หลัง owner ถามว่า
+> "ที่ให้เทสเนี่ย มีโค้ดครบแล้วหรอ") ใช้ **`Doc/Dev/Playtest_V9_92_Building_Income.md`** แทน
+
+### §9.2-WIRE · เหตุผลที่วิธีเทสเดิมใช้ไม่ได้
+
+**ผิดจุดที่ 1 — ข้อ 2 และ 4 เป็นไปไม่ได้เลย: ฟิลด์ไม่ถูกต่อในซีน**
+
+`PassiveIncomeSystem.cityBuildingSystem` เป็น null ตลอดใน `Main.unity` หลักฐาน 4 ชั้น:
+
+| เช็ก | ผล |
+|---|---|
+| `Main.unity` → GameBootstrapper | `passiveIncome: {fileID: 0}` · `city: {fileID: 0}` ว่างทั้งคู่ |
+| grep guid `CityBuildingSystem` ทุก `*.unity` / `*.prefab` | ไม่อยู่ที่ไหนเลย |
+| `GameBootstrapper:156` | `passiveIncome?.Initialize(ledger)` — ส่งแต่ ledger ไม่เคยส่ง city |
+| `PrototypeImplementationTool:330` | ต่อ `bootstrapper.passiveIncome` แต่ไม่เคยต่อ `passiveIncome.cityBuildingSystem` |
+
+ผล: `TickIncome()` return ที่ null check → **ทาง CSV passive income ไม่จ่ายเลยแม้แต่บาทเดียว** ·
+`TickBuildingDbDailyIncome()` ได้ `tierMultiplier = 1` และ `delinquencyFactor = 1` →
+**อัปเกรดเมืองและค้างหนี้ไม่มีผลต่อรายได้** เหลือทำงานจริงแค่ happiness + water service
+
+**ซ่อมแล้ว**: เพิ่ม fallback lookup ใน `PassiveIncomeSystem.cs` (ไฟล์ไม่ล็อก) ตามที่ AGENTS.md
+กำหนด "Add fallbacks for missing scene references" และตามรูปแบบที่ `EconomyDashboard` ใช้อยู่แล้ว
+ไม่แตะ `GameBootstrapper.cs` ซึ่งเป็นไฟล์ล็อก
+
+**ทำไมเทส 1,643 ตัวจับไม่ได้** — ทุกตัวที่แตะระบบนี้ inject ฟิลด์ด้วย reflection ก่อน
+(`Am007DailyIncomeV9Tests.SetUp:46`) เทสที่ยื่น dependency ให้โค้ดเอง ค้นไม่เจอว่าไม่มีใครยื่นให้จริง
+→ เทสใหม่ `PassiveIncomeCityWiringV9Tests` **ตั้งใจไม่ inject** สร้างระบบแบบเดียวกับที่เกมสร้าง
+
+**ผิดจุดที่ 2 — ข้อ 1 จะได้รายได้ศูนย์: ติดแบนด์ Riot**
+
+sentiment = ค่าเฉลี่ยของอาคารที่วางทุกหลัง + โบนัส EcoCity 5 แต้มเมื่อ netCarbon ≤ 0
+RS001+RS002+RS003 → (5+8+15)/3 + 5 = **14.3** → ต่ำกว่า 20 → แบนด์ Riot มี `blockProduction: true`
+→ `TickBuildingDbDailyIncome` return 0 ทั้งก้อน
+(ยังไม่นับว่า RS003 ราคา 50,000 และต้องเลเวล 6 — เริ่มเกมมี 15,000)
+
+ชุดที่ใช้ได้จริง: **SE003 ×1 → +WT001 ×1 → +WT001 ×9** ให้ 30% / 57.5% / 80% = ×0.9 / ×1.0 / ×1.1
+ทำให้รายได้ SE003 เดินเป็น **90 → 100 → 110** และเป็นบรรทัดเดียวใน ledger (WT001 income 0)
+
+**ผิดจุดที่ 3 — ทั้ง 5 ข้อไม่ได้บอกว่าต้องหาเงินก่อน**
+
+`DailySettlementCoordinator` จ่าย building income เฉพาะเมื่อ `realPlayDay == true` ซึ่งต้องมีรายได้จาก
+`MarketSell` · `NpcShopSell` · `NpcShopHeroBagSell` · `DungeonClear` · `RaidClear` · `BossDrop`
+รวม **≥ 150 ทอง** ในวันนั้น (`ActivePlayDayTracker.ActiveDayIncomeThreshold`)
+**วางอาคารแล้วนอนเลย = ไม่ได้เงินสักบาท** และ Console จะบอกตรง ๆ ว่า `realPlayDay=False`
+
+### §9.2-UI · แดชบอร์ดที่มีอยู่จริง (ตอบคำถาม owner)
+
+| ปุ่ม | แผง | เงื่อนไข | โชว์อะไร |
+|---|---|---|---|
+| `C` | `CityDashboardPanel` | ไม่มีเลย สร้างตัวเองด้วย `RuntimeInitializeOnLoadMethod` | City Happiness % · Net Carbon · Today P&L · Balance · Day |
+| `L` | `EconomyDashboard` | **Day 3** (หรือ Phase 3 / Phase 2+§U-A) ถ้าล็อกมีกล่องบอก | Balance · Income/Expense today · Daily P&L + sparkline · ไทล์ Consumption/Production/**Happiness %**/Tourism/Taxes · Maintenance · **Delinquency: N day(s)** · Loan · City buffs · Alerts · History |
+
+ทั้งสองแผง**สร้าง UI ด้วยโค้ดตอนรันไทม์** ไม่พึ่ง prefab หรือ wiring ในซีน — ต่างจากเคส C11 ที่ไม่มีปุ่มจริง
+
+**ไม่มี UI ที่โชว์**: ตัวคูณ §9.2 ทั้ง 4 ตัวเป็นเลข (grep `GetPassiveIncomeMultiplier` → ไม่มีไฟล์ UI เรียกเลย) ·
+`BuildingIncome_<id>` รายอาคาร (มีแต่ยอดรวม) · ช่อง "City buffs" คือ buff อาคาร Amusement **ไม่ใช่** tier multiplier
+
+⚠️ `CityDashboardPanel.RefreshStats()` ถูกเรียกตอนเปิดครั้งเดียว — ต้องปิดเปิดใหม่ตัวเลขจึงอัปเดต
