@@ -185,6 +185,22 @@ namespace FantasyMerchant.Tests.Editor
             DailySettlementCoordinator.Settle(1, null, null, null);
         }
 
+        /// <summary>
+        /// The finance step has the same problem the income step had: on a save with no loan and
+        /// nothing unlocked, "nothing changed" is both the correct outcome and what a dead system
+        /// looks like. It has to name which one it was, or the playtest cannot fail.
+        /// </summary>
+        [Test]
+        public void TheSkippedFinanceStep_SaysWhy_InsteadOfGoingQuiet()
+        {
+            DailySettlementCoordinator.ResetForTests();
+            ActivePlayDayTracker.ResetForNewDay();
+
+            LogAssert.Expect(LogType.Log, new Regex(@"\[CityFinance\] skipped - no CityFinanceSystem"));
+
+            DailySettlementCoordinator.Settle(2, null, null, null);
+        }
+
         private static void SetBootstrapInstance(GameBootstrapper value)
         {
             PropertyInfo property = typeof(GameBootstrapper).GetProperty(
