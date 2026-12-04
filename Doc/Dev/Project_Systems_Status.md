@@ -334,7 +334,7 @@
 
 เหลือ **1 ข้อ** — ระบบฐานผ่านเทสแล้ว
 
-> ✅ **passive income §9.2 — ต่อสายแล้ว 2026-12-04** งานแรกภายใต้ feature freeze · branch `feature/v9-building-income-multipliers` รอ owner เทส · รายละเอียดดู **§9.2** ใน `World_Navigation_Collision_Integration_Checkpoints.md` ที่ค้างคือ "ส่วนต่อยอด" ที่ยังไม่เคยสร้าง หรือรอ owner อนุมัติ — ไม่ใช่ของเสีย
+> ✅ **passive income §9.2 — ต่อสาย + owner เทสในเกมผ่าน + merge เข้า `main` แล้ว (2026-12-04)** งานแรกภายใต้ feature freeze · รายละเอียดดู **§9.2 / §9.2-WIRE / §9.2-LIFE / §9.2-DONE** ใน `World_Navigation_Collision_Integration_Checkpoints.md` · สถานะเต็มของระบบนี้ดูหัวข้อ **💰 Passive Income** ข้างล่าง · ที่ค้างคือ "ส่วนต่อยอด" ที่ยังไม่เคยสร้าง หรือรอ owner อนุมัติ — ไม่ใช่ของเสีย
 
 | เรื่อง | ฐานที่ผ่านแล้ว | ที่ค้างคืออะไรจริง ๆ |
 |--------|----------------|----------------------|
@@ -375,6 +375,36 @@
 
 ---
 
+## 💰 Passive Income (รายได้อาคารเมือง) — อยู่ตรงไหนในแผน
+
+> **คำถาม owner 2026-12-04: "Passive income จะไม่มีในแผนไหม"** — ตรวจแผนทั้งไฟล์แล้ว **มีครับ และเป็นแกนหลัก ไม่ใช่หัวข้อที่ถูกยกเลิก**
+
+| ที่ในแผน `Fantasy_Merchant_Master_Plan_V9_rev76.md` | เขียนว่าอะไร |
+|---|---|
+| §3.2 ตารางจำแนกแหล่งรายได้ | `PassiveIncome` = **Operating revenue** จ่ายรายวันครั้งเดียว |
+| **บทที่ 9 ทั้งบท** "เมือง อาคาร รายได้ ค่าบำรุง สาธารณูปโภค" | §9.1 ปัญหาหน่วย · §9.2 กฎหน่วยใหม่ (`incomePerDay × tierMult × happinessMult × serviceFactor × delinquencyFactor`) · §9.3 ตารางรายได้/วัน ครบ 38 อาคาร |
+| **บทที่ 25** (กฎล่าสุดของ owner เอง) | *"ระบบ Passive Income **ยังต้องรักษา (ห้ามลบ)**"* → จ่ายเฉพาะ **วันที่เล่นจริง** (รายได้ active ≥ 150 ทอง) · AFK ได้ 0 แต่ยังโดนหัก opex |
+| §23 / §24 ตัววัด | **passive share** ต้องอยู่ 10–20% (D1–7) → 20–35% (D8–30) → 35–50% (D31–90) |
+
+### ⚠️ สองจุดที่ต้องอ่านให้ครบ ไม่งั้นเข้าใจผิด
+
+1. **บทที่ 25 เขียนชัดว่า "แทนที่ §9 ส่วนรายได้อาคารและ §24.2"** — §9 ไม่ได้ถูกยกเลิก แต่**เงื่อนไขการจ่าย**ถูก §25 ทับ (ตัวเลขรายได้/opex ใน §9 ยังใช้อยู่ทั้งหมด)
+2. **แถบความสุขใน §9.2 ของแผนล้าสมัยแล้ว** — แผนเขียน `Unhappy 20–49 · Riot 0–19` แต่ของจริงใน `main` คือ **`Unhappy 10–49` · `Riot 0–9`** (ติดป้าย ⚠️ ไว้ในแผนแล้ว) · เหตุผลและหลักฐานที่ §9.2-BAL2 / §9.2-BAL2-DONE
+
+### สถานะโค้ดจริง (ตรวจ 2026-12-04)
+
+| ส่วน | ไฟล์ | สถานะ |
+|---|---|---|
+| จ่ายรายได้รายวัน | `DailySettlementCoordinator.cs` | ✅ owner เทสในเกมผ่าน (รอบ 7 — เมือง 4 หลัง +40 ทอง/วัน) |
+| กฎ "วันที่เล่นจริง" (§25 / C13) | `ActivePlayDayTracker.cs` | ✅ เกณฑ์ **150** เป็น const ในโค้ด (**owner ตัดสิน Q9** — `Fixed_Economy_Balance.csv` ไม่มีโค้ดไหนอ่าน) · ไม่นับ `PassiveIncome` / `LoanDisbursement` / ขายคืน |
+| ตัวคูณความสุข | `CityScoreManager.cs` + `BuildingRules.json` | ✅ แถบใหม่ 0-9 / 10-49 / 50-79 / 80-100 ต่อกันครบ มีเทสกันช่องว่าง |
+| ระบบรอดข้าม scene | `BootstrapOrphanSystemParentFix.cs` | ✅ `PassiveIncomeSystem` + `CityBuildingSystem` ถูกเพิ่มเข้าบัญชีแล้ว (§9.2-LIFE) |
+| โบนัส synergy | `BuildingSynergyStaminaRegenBridge.cs` | ✅ SY007 เท่านั้น · อีก 7 คู่ยังไม่มีใครอ่าน — ดู §15.2-SY-DONE |
+
+🔎 **ฝากไว้ดูตอน §16.3:** แผง Economy Dashboard ขึ้น `Income today` เท่ากับ**ยอดเงินตั้งต้นของวัน** ไม่ใช่รายได้จริง (เห็นในรอบ 7: Balance 354 / Income today 1254 / Expense 900) — ยังไม่ได้ตรวจ ไม่ใช่เรื่อง synergy
+
+---
+
 # เอกสารอื่น — อันไหนยังใช้ได้
 
 สารบัญเอกสารทั้งหมด (150+ ไฟล์) อยู่ที่ **[`Doc/README.md`](../README.md)**
@@ -385,7 +415,7 @@
 | [`V9_Targeted_Fixes_Report.md`](V9_Targeted_Fixes_Report.md) | ✅ **ล่าสุด** — บอร์ดงานที่เหลือ แยกตามว่าติดอะไรอยู่ |
 | [`Asset_Import_SOP.md`](Asset_Import_SOP.md) | ✅ **ล่าสุด** — ภาคผนวก A เรื่องขนาด/PPU/pivot สำหรับตอนซื้อ art |
 | `CoreLoop_C_Economy_Integration_Checkpoints.md` | ✅ ล่าสุด |
-| [`Fantasy_Merchant_Master_Plan_V9_rev76.md`](Fantasy_Merchant_Master_Plan_V9_rev76.md) | 📘 **แผน ไม่ใช่สถานะ — ห้ามใช้แทนไฟล์นี้** · ตัวเลขในนั้นเป็นเป้า บางข้อยังไม่ได้ทำ และบางข้อ owner **ตัดสินไม่ทำแล้ว**:<br>• 20 ชั้น (เอาแค่ 10)<br>• §4.1 drop bonus<br>• yield แอปเปิ้ล<br>• **§8.5 Hero City Defense — เป็นดีไซน์ multi-hero ที่เลิกไปแล้ว อ่านแล้วอย่าทำตาม (C11)** |
+| [`Fantasy_Merchant_Master_Plan_V9_rev76.md`](Fantasy_Merchant_Master_Plan_V9_rev76.md) | 📘 **แผน ไม่ใช่สถานะ — ห้ามใช้แทนไฟล์นี้** · ตัวเลขในนั้นเป็นเป้า บางข้อยังไม่ได้ทำ และบางข้อ owner **ตัดสินไม่ทำแล้ว**:<br>• 20 ชั้น (เอาแค่ 10)<br>• §4.1 drop bonus<br>• yield แอปเปิ้ล<br>• **§8.5 Hero City Defense — เป็นดีไซน์ multi-hero ที่เลิกไปแล้ว อ่านแล้วอย่าทำตาม (C11)**<br>• **§9.2 แถบความสุข `Riot 0–19` ล้าสมัย** — ของจริงคือ `Riot 0–9` / `Unhappy 10–49` (ติดป้ายไว้ในแผนแล้ว)<br>✅ **ส่วนที่ยังใช้ได้เต็ม ๆ:** บทที่ 9 ตัวเลขรายได้/opex 38 อาคาร · **บทที่ 25** กฎ "จ่ายเฉพาะวันที่เล่นจริง" (owner ยืนยันเอง ห้ามลบ Passive Income) |
 | `Project_Handoff_Report_2026-09-13.md` | ⚠️ **เก่า (ก.ย.)** — อ่านประกอบได้ แต่สถานะให้ยึดไฟล์นี้ |
 | `Integration_Checkpoints.md` · `FarmEnhancement/*` · `UI_Polish*` | ⚠️ **เก่า (พ.ค.–มิ.ย.)** — เป็นบันทึกประวัติ ไม่ใช่สถานะปัจจุบัน |
 | `Release_Readiness_Checklist.md` | 📋 เกณฑ์ก่อนปล่อย — ยังต้องติ๊กแยก ไฟล์นี้ไม่แทนที่ |

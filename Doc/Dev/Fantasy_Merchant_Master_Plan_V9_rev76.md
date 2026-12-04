@@ -451,7 +451,10 @@ finalDamage  = round(damageAfterWall × (1 − reduction))
 - **หน่วยหลัก = ทองต่อวันเกม จ่ายปลายวันครั้งเดียวต่อ building instance** (txId `slot:INCOME:{guid}:{day}`)
 - เพิ่มคอลัมน์ใน `BuildingDB.json`: `incomePerDay`, `opexPerDay` (คง `incomePerHour`/`opexGold` ไว้ในไฟล์เป็นข้อมูลเก่า ไม่ลบ แต่โค้ดใหม่ไม่อ่าน) จำนวนที่จ่าย = `incomePerDay × tierMult × happinessMult × serviceFactor × delinquencyFactor` แต่ละตัวคูณใช้ครั้งเดียว
 - `tierMult` = `PassiveIncomeMultiplier` (1.10/1.20/1.30 ไม่ใช่ทอง) คูณกับฐาน ไม่บวก
-- `happinessMult` จาก `BuildingRules.json`: Happy 80–100 ×1.1, Neutral 50–79 ×1.0, Unhappy 20–49 ×0.9, Riot 0–19 ×0.9 + blockProduction
+- `happinessMult` จาก `BuildingRules.json`: Happy 80–100 ×1.1, Neutral 50–79 ×1.0, ~~Unhappy 20–49~~, ~~Riot 0–19~~ ×0.9 + blockProduction
+  **⚠️ แถบนี้ล้าสมัยแล้ว (2026-12-04)** — ของจริงที่อยู่ใน `main` คือ **Unhappy 10–49 ×0.9** และ **Riot 0–9 ×0.9 + blockProduction**
+  เพราะ 21 ใน 38 อาคารมี sentiment < 20 เมืองหนึ่งหลังจึงติด Riot รายได้ 0 ทั้งที่ยังจ่าย opex อยู่
+  ยึด `Doc/Dev/Project_Systems_Status.md` · หลักฐานที่ §9.2-BAL2 / §9.2-BAL2-DONE
 - ค่าใช้จ่าย `opexPerDay` หักวันละครั้ง (txId `slot:OPEX:{guid}:{day}`) เป็นส่วนเดียวกับการปิดวัน ปิด `HandleHourChanged` สำหรับอาคารประเภทอื่นที่ไม่ใช้ `unpaidMaintenanceDebt`
 - AM007: **ปิด hourly bridge** ใช้รายได้รายวัน 80 (base 54 × โบนัสกลางคืน 1.5 ≈ 81) แทน 1,080/วันเดิม
 
