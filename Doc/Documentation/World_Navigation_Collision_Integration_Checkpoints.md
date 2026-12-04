@@ -3016,3 +3016,48 @@ sentiment ของเมือง = **ค่าเฉลี่ย** ของ�
 **owner ตัดสิน**: ข้ามไปก่อน เทส §9.2 ให้จบก่อน แล้วค่อยกลับมาคุยตอน §16.3 รวมรอบเดียว
 เป็นงาน CSV tuning (`sentiment` ของ AF001/FP001 ใน `BuildingDB.json` หรือขอบแบนด์ Riot ใน
 `BuildingRules.json`) ไม่ใช่ระบบใหม่ — แต่กระทบเลขบาลานซ์ทั้งเกม จึงไม่แก้เดี่ยว ๆ
+
+### §9.2-PT2 · ผลเทสในเกมรอบ 2 (2026-12-04)
+
+| ข้อ | ผล | หลักฐาน |
+|---|---|---|
+| วาง SE003 | ✅ | `[MerchantExp] +10 from building_place:SE003` · `[BuildingPlacementMode] Confirm RMB world=(8.87, 3.23, 0.00)` |
+| Happiness พ้น Riot | ✅ | `City Happiness: 20%` — ตรงกับที่คำนวณ (11 + 30) ÷ 2 = 20.5 → 20 |
+| ขาย ≥150 ทอง | ✅ | `realPlayDay=True` (ถ้าไม่ถึงจะเป็น False) |
+| `realPlayDay=True` | ✅ | `[DailySettlement] day=9 realPlayDay=True opex=64` |
+| แผง `L` อ่านได้ครบ | ✅ | หัวข้อ · Balance · Income today · Expense · Daily P&L · Delinquency: 0 day(s) · City buffs · Alerts 4 บรรทัด — **การซ่อม layout ใช้ได้จริง** |
+| SE003 จ่าย 90 จริงไหม | ⏳ | **ยังวัดไม่ได้** — ดู §9.2-DIAG |
+
+`opex=64` = SE003 (40) + AF001 (24) ตรงเป๊ะ → ยืนยันว่า settlement มองเห็นอาคารทั้งสองหลัง
+
+### §9.2-DIAG · ทำไมถึงยังวัดยอดรายได้อาคารไม่ได้ — เพิ่ม log แล้ว
+
+เจอ 3 ชั้นที่บังตัวเลขอยู่:
+
+1. **แผง `Day N Conclusion` ถ่าย snapshot ก่อน settlement**
+   `SleepSequence.RunSequence()` ทำตามลำดับ: `today = ledger.GetTodaySummary()` → `cycle.AdvanceDay()`
+   (ซึ่งเป็นจังหวะที่ `DailySettlementCoordinator.Settle` จ่ายรายได้) → `ShowSummary(today.GoldEarned ...)`
+   → **`Gold earned: +0` จึงขึ้นเสมอ ไม่ว่าจะจ่ายหรือไม่จ่าย** ไม่ใช่หลักฐานว่า §9.2 พัง
+2. **`Income today` ปนกับ SaveLoadSync** — `SaveSystem.cs:369` บันทึก
+   `ledger.RecordIncome("SaveLoadSync", clampedGold - ledger.Gold)` ตอนโหลดเซฟ
+   → เงินทั้งก้อนกลายเป็น "รายได้วันนี้" (เห็นได้จาก `Income today: 11489G` ≈ `Balance: 10225G`)
+3. **ไม่มี UI หรือ log ของรายได้รายอาคาร** — `BuildingIncome_<id>` เข้า ledger แต่ไม่มีใครแสดง
+
+**ซ่อม**: เพิ่ม `Debug.Log` 3 จุดใน `PassiveIncomeSystem.cs` (ไฟล์เดิม ไม่แตะที่อื่น)
+
+```
+[BuildingIncome] blocked - city sentiment (11%) is in the Riot band, so no building is paid today.
+[BuildingIncome] factors tier=1.00 happy=0.90 water=1.00 debt=1.00
+[BuildingIncome] SE003 base=100 x0.900 paid=90
+```
+
+บรรทัดแรกคือสิ่งที่ควรมีตั้งแต่รอบ 1 — ตอนนั้นได้ศูนย์แล้วไม่มีอะไรบอกว่าเพราะ Riot
+log ออกวันละชุด และเฉพาะวันที่เป็น real play day เท่านั้น จึงไม่รก และใช้ดูตอนทำ §16.3 ได้ต่อ
+
+### §9.2-UI3 · จุดเล็กที่เจอระหว่างทาง (ยังไม่แก้)
+
+- **แผง `C` โชว์ `Day: 1` ทั้งที่ HUD เป็น Day 9** — ในซีน `CityIndoor` หา `TimeSystem` ไม่เจอ
+  เลย fallback เป็น 1 (`CityDashboardPanel.RefreshStats`) ในซีน `Main` ปกติ
+- **`gridW` / `gridH` ไม่ใช่ขนาดพื้นที่** — ใช้เป็นแค่ขนาดรูป
+  `sizeHint = (gridW + gridH) × 0.12` (`BuildingPlacementMode.cs:251`, `BuildingSystem.cs:520`)
+  ไม่มีการจองช่องหรือเช็กที่ว่างตามตาราง — เอกสารเทสเคยเขียนว่า "ใช้ที่ 4×4" ซึ่งผิด แก้แล้ว

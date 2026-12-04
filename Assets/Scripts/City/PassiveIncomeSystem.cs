@@ -94,6 +94,10 @@ namespace FantasyMerchant.City
 
             if (CityScoreManager.Instance != null && CityScoreManager.Instance.BlocksProduction())
             {
+                Debug.Log(
+                    "[BuildingIncome] blocked - city sentiment "
+                    + $"({CityScoreManager.Instance.GetLastSentimentScore():0}%) is in the Riot band, "
+                    + "so no building is paid today.");
                 return 0;
             }
 
@@ -112,6 +116,14 @@ namespace FantasyMerchant.City
                 ? cityBuildingSystem.GetDelinquencyPenaltyMultiplier()
                 : 1f;
 
+            // V9 §9.2-DIAG: what each building is paid is not readable anywhere in game. The sleep
+            // summary snapshots the ledger before settlement runs, so it always reads +0, and
+            // "Income today" counts the SaveLoadSync entry a load writes for the whole balance. One
+            // line a day, and only on a real play day, so it stays cheap to leave in.
+            Debug.Log(
+                $"[BuildingIncome] factors tier={tierMultiplier:0.00} happy={happinessMultiplier:0.00} "
+                + $"water={residentialRevenue:0.00} debt={delinquencyFactor:0.00}");
+
             BuildingDataCatalog.EnsureLoaded();
             int total = 0;
             int am007 = 0;
@@ -129,10 +141,11 @@ namespace FantasyMerchant.City
                 // V9 §9.2: the water service scales residential revenue only, same as the CSV path.
                 float serviceFactor = BuildingDbIncomeMultiplierRules.ResolveServiceFactor(
                     def.category, residentialRevenue);
-                int paid = BuildingDbIncomeMultiplierRules.ApplyTo(
-                    def.incomePerDay,
-                    BuildingDbIncomeMultiplierRules.Combine(
-                        tierMultiplier, happinessMultiplier, serviceFactor, delinquencyFactor));
+                float combined = BuildingDbIncomeMultiplierRules.Combine(
+                    tierMultiplier, happinessMultiplier, serviceFactor, delinquencyFactor);
+                int paid = BuildingDbIncomeMultiplierRules.ApplyTo(def.incomePerDay, combined);
+                Debug.Log(
+                    $"[BuildingIncome] {def.id} base={def.incomePerDay} x{combined:0.000} paid={paid}");
 
                 if (paid <= 0)
                 {
