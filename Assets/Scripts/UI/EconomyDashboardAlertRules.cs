@@ -14,6 +14,7 @@ namespace FantasyMerchant.UI
             output.Clear();
 
             EconomyDashboardUtilityAlertBridge.CollectUtilityAlerts(output);
+            EconomyDashboardSentimentAlertBridge.CollectSentimentAlerts(output);
 
             if (cityFinance != null && cityFinance.DelinquentDays > 0)
             {
