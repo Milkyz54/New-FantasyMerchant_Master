@@ -62,6 +62,15 @@ namespace FantasyMerchant.Core
             ReparentIfRootOrphan<PassiveIncomeSystem>(host);
             ReparentIfRootOrphan<CityBuildingSystem>(host);
 
+            // The rest of the settlement fell into the same hole. CityFinanceSystem holds the active
+            // loan, the unpaid maintenance debt and the delinquent-day count, so losing it on a scene
+            // load meant TickDailyFinance never ran and a loan taken from the Ape simply evaporated the
+            // next time the player walked through a door. DelinquencySystem goes with it: every bridge
+            // that reads it (the Ape warning panel, the sleep panel, the repay bridge, the sabotage
+            // bridge) looks it up with FindFirstObjectByType and had been finding nothing.
+            ReparentIfRootOrphan<CityFinanceSystem>(host);
+            ReparentIfRootOrphan<DelinquencySystem>(host);
+
             // Boss fights happen in Dungeon and CityIndoor, never in Main, and GameBootstrapper lives
             // only in Main. Without this the manager it spawns died on the first scene load, so every
             // RaidBossEnemy lookup logged "BossHeartManager not found" and no heart could ever drop.
