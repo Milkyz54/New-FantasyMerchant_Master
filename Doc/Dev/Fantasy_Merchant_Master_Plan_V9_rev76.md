@@ -697,7 +697,8 @@ finalDamage  = round(damageAfterWall × (1 − reduction))
 ### 13.3 NPC, แต่งงาน, ความสุข (KEEP)
 
 - คงตารางชีวิต NPC, ความสัมพันธ์/Heart Event, Kappa/Zincrae, Night Market, pedestrian spawner, ชุด Marriage (🔒 อย่าแตะ) ไม่เพิ่ม NPC simulation
-- ความสุข (`BuildingRules.json`): Happy 80–100 ×1.1, Neutral 50–79 ×1.0, Unhappy 20–49 ×0.9, Riot 0–19 ×0.9 + blockProduction (ไม่ใช้ ×1.2 จาก Concept PDF เก่า ซึ่งขัดกันเอง) บัฟอาคารเพิ่มความสุขได้สูงสุด +40 (REF)
+- ความสุข (`BuildingRules.json`): Happy 80–100 ×1.1, Neutral 50–79 ×1.0, ~~Unhappy 20–49~~, ~~Riot 0–19~~ ×0.9 + blockProduction (ไม่ใช้ ×1.2 จาก Concept PDF เก่า ซึ่งขัดกันเอง) บัฟอาคารเพิ่มความสุขได้สูงสุด +40 (REF)
+  **⚠️ ล้าสมัยเหมือน §9.2 (2026-12-04)** — ของจริงคือ **Unhappy 10–49** · **Riot 0–9** ยึด `Doc/Dev/Project_Systems_Status.md`
 - ไม่เก็บภาษีใหม่ (ค่าบำรุงเดิมควบคุมเงินเฟ้ออยู่แล้ว) ค่าจ้าง/ผลผลิตของตัวช่วยอัตโนมัติหากมีจริงต้องเข้าบัญชีครั้งเดียว การจ้าง NPC ทำฟาร์ม/สัตว์เก็บของ = DEFER (ยังเป็น vision ไม่เคลมว่ามีแล้ว)
 
 ### 13.4 ไฟล์ที่เกี่ยวข้อง
