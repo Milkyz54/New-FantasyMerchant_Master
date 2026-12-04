@@ -2,6 +2,29 @@
 
 Purpose: keep AI/Cursor edits safe, reviewable, and consistent with runtime architecture.
 
+## Feature freeze — balance and wiring only (owner, 2026-12-04)
+
+**Do not add new systems.** The project already has more systems than are fully wired or tuned, so
+the remaining work is balancing the game and connecting the systems that exist.
+
+> เราจะไม่เพิ่มระบบแล้วนะ เพราะตอนนี้มันเยอะ เราจะปรับบาลานซ์เกมอย่างเดียวให้ระบบทุกระบบเชื่อมกันเท่านั้น
+
+Before writing anything, classify the task:
+
+| Kind | Proceed? |
+|---|---|
+| Tuning values, CSV rows, formulas | ✅ yes |
+| Connecting two systems that already exist | ✅ yes |
+| Fixing a bug in a shipped system | ✅ yes |
+| A new system, mechanic, screen or file-of-its-own feature | ⛔ **ask the owner first** |
+
+If a balance fix appears to need a new system, say so and ask — do not build it and explain
+afterwards. Two features in one week were written before their intent was checked (the pen fence,
+and C11 Hero City Defense against a retired plan section); this freeze is the response to that.
+
+**A section in the Master Plan is not authorisation.** The plan is a design target and several of its
+sections have been retired. Check `Doc/Dev/Project_Systems_Status.md` first, every time.
+
 ## Do Not Modify Without Owner Approval
 
 - `Assets/Scripts/Core/GameBootstrapper.cs`
