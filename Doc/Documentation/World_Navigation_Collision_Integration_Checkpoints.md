@@ -3061,3 +3061,41 @@ log ออกวันละชุด และเฉพาะวันที่
 - **`gridW` / `gridH` ไม่ใช่ขนาดพื้นที่** — ใช้เป็นแค่ขนาดรูป
   `sizeHint = (gridW + gridH) × 0.12` (`BuildingPlacementMode.cs:251`, `BuildingSystem.cs:520`)
   ไม่มีการจองช่องหรือเช็กที่ว่างตามตาราง — เอกสารเทสเคยเขียนว่า "ใช้ที่ 4×4" ซึ่งผิด แก้แล้ว
+
+---
+
+### §9.2-LIFE · ระบบรายได้ตายเมื่อเปลี่ยน scene — ต้นเหตุจริงของ §9.2 (แก้แล้ว 2026-12-04)
+
+**อาการ:** เทสรอบ 3 ผ่านทุกขั้น (`realPlayDay=True` · Happiness 20% · `opex=64`)
+แต่ **ไม่มีบรรทัด `[BuildingIncome]` เลย** — คือโค้ดจ่ายเงินไม่เคยถูกเรียก ไม่ใช่คิดได้ 0
+
+**ห่วงโซ่:** `GameBootstrapper.EnsureComponent` สร้างระบบเป็น GameObject รากลอย ๆ ที่ถูกทำลาย
+ทุกครั้งที่ `LoadScene` แบบ Single · `BootstrapOrphanSystemParentFix` มีหน้าที่เก็บระบบเหล่านี้
+ไปไว้ใต้ bootstrap ที่ DontDestroyOnLoad — **แต่เป็นบัญชีรายชื่อแบบเขียนมือ**
+
+สิ่งที่ทำให้หายาก: component ที่ถูกทำลายแล้วเท่ากับ `null` ใน Unity เพราะฉะนั้น
+`if (result.realPlayDay && passiveIncome != null)` ใน `DailySettlementCoordinator`
+จึงข้ามขั้นจ่ายรายได้ทั้งก้อน **โดยไม่ log อะไรเลย** ขณะที่ `opex` ยังหักได้ตามปกติ
+
+| ระบบ | DDOL | อยู่ในบัญชีเดิม | สถานะ |
+|---|---|---|---|
+| `BuildingSystem` | ✓ | ✓ | รอด → opex ทำงานตลอด |
+| `DailyCycleSystem` | ✓ | ✓ | รอด → `[DailySettlement]` ยังพิมพ์ |
+| `LedgerSystem` | ✗ | ✓ | รอด → เงินไม่หาย |
+| `CityScoreManager` | ✓ | – | รอด → Happiness อ่านได้ |
+| **`PassiveIncomeSystem`** | ✗ | ✗ | **ตาย → รายได้อาคารไม่เคยจ่าย** |
+| **`CityBuildingSystem`** | ✗ | ✗ | **ตาย → tier/delinquency ค้างที่ 1 ตลอด** |
+
+**แก้ไป 3 จุด (ไม่แตะไฟล์ที่ล็อก):**
+
+1. `Assets/Scripts/Core/BootstrapOrphanSystemParentFix.cs` — เพิ่ม 2 บรรทัดเข้าบัญชี
+2. `Assets/Scripts/City/DailySettlementCoordinator.cs` — ใส่ `else` ให้การข้ามขั้นจ่ายบอกเหตุออกมา
+3. `Assets/Tests/Editor/BootstrapSystemSceneSurvivalV9Tests.cs` — เทส 4 ตัว ตรึงทั้งสองเรื่อง
+
+**เทส:** EditMode 1658/1658 ✅
+
+**⚙ รอ owner ตัดสิน — ระบบอื่นที่ตกหลุมเดียวกัน (ยังไม่แตะ):**
+`CityFinanceSystem` กับ `DelinquencySystem` ก็ตายทุกครั้งที่เปลี่ยน scene เหมือนกัน
+→ ขั้น (4) ของ settlement (ค่าซ่อม CSV · งวดหนี้ · วันค้างชำระ · Ape) ถูกข้ามเงียบ ๆ มาตลอด
+การปลุกขึ้นมาเท่ากับเปิดหนี้/ค่าซ่อมให้เดินจริง ซึ่งเปลี่ยนเศรษฐกิจที่ owner เทสผ่านมาแล้ว
+จึงยังไม่แตะ และน่าจะเหมาะกับ §16.3 ที่วัดเศรษฐกิจ 7/30/90 วันอยู่แล้ว

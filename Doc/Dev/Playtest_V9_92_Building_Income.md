@@ -84,6 +84,35 @@ Day: 4
 
 ## 3. ขั้นตอนเทส
 
+> ## 🔴 รอบ 3 (2026-12-04) — เจอต้นเหตุจริง แก้แล้ว
+>
+> ทุกขั้นผ่าน — SE003 วางติด · Happiness 20% · `realPlayDay=True` · แผง `L` อ่านครบ
+> แต่ **ไม่มีบรรทัด `[BuildingIncome]` เลย** ทั้งที่เพิ่ง log ไปรอบก่อนหน้า
+> → แสดงว่าโค้ดจ่ายเงิน **ไม่เคยถูกเรียก** ไม่ใช่คิดออกมาเป็น 0
+>
+> **ต้นเหตุ:** `BootstrapOrphanSystemParentFix` มีบัญชีรายชื่อระบบที่ต้องรอดข้าม scene
+> และ **`PassiveIncomeSystem` กับ `CityBuildingSystem` ไม่อยู่ในนั้น**
+>
+> | สิ่งที่เกิด | ทำไม |
+> |---|---|
+> | เข้าร้าน Roy → `PassiveIncomeSystem` ถูกทำลาย | ประกอบเป็น GameObject ลอย ไม่มี DontDestroyOnLoad |
+> | `GameBootstrapper` รอด แต่ถืออ้างอิงที่ตายแล้ว | DontDestroyOnLoad เฉพาะตัวมันเอง |
+> | `passiveIncome != null` เป็น false | Unity ถือ component ที่ถูกทำลายว่าเท่ากับ null |
+> | ขั้นจ่ายรายได้ถูกข้ามทั้งก้อน **โดยไม่ log** | `else` ว่างเปล่า → console หน้าตาเหมือนวันที่ไม่ได้เงินเป๊ะ |
+> | `opex=64` หักได้ · `[DailySettlement]` ยังพิมพ์ | `BuildingSystem` กับ `DailyCycleSystem` อยู่ในบัญชี → รอด |
+>
+> สรุป: **รายได้อาคารไม่เคยจ่ายใน session จริงเลย** ตั้งแต่ก่อนมี §9.2 — ไม่ใช่เรื่องสูตรหรือบาลานส์
+> (ไฟล์เดียวกันมีคอมเมนต์บันทึกไว้อยู่แล้วว่า `BossHeartManager` เคยตกหลุมเดียวกันนี้มาก่อน)
+>
+> **แก้แล้ว 3 จุด:** เพิ่มสองระบบเข้าบัญชี · ใส่ log เวลาข้ามขั้นจ่าย · เทสใหม่ 4 ตัวตรึงไว้
+>
+> รอบ 4 ต้องเห็นสองบรรทัดนี้ใน Console:
+> ```
+> [BuildingIncome] factors tier=1.00 happy=0.90 water=1.00 debt=1.00
+> [BuildingIncome] SE003 base=100 x0.900 paid=90
+> ```
+> ถ้าเห็น `[BuildingIncome] skipped - ...` แทน → บรรทัดนั้นบอกเหตุเองเลย ไม่ต้องเดาอีก
+
 > ## ✅ รอบ 2 (2026-12-04) — ผ่านถึงขั้น `realPlayDay=True` แล้ว
 >
 > วาง SE003 ติด · `City Happiness: 20%` (พ้น Riot) · `[DailySettlement] day=9 realPlayDay=True opex=64`

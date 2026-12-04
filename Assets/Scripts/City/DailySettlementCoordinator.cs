@@ -90,6 +90,18 @@ namespace FantasyMerchant.City
                 passiveIncome.TickIncome();
                 passiveIncome.TickBuildingDbDailyIncome(buildings);
             }
+            else
+            {
+                // This branch used to be empty, and that cost two playtest rounds: a destroyed
+                // PassiveIncomeSystem compares equal to null, so a scene change turned the income step
+                // off and the log looked exactly like a quiet day. Say which of the two reasons it was.
+                Debug.Log(
+                    "[BuildingIncome] skipped - "
+                    + (!result.realPlayDay
+                        ? "not a real play day (under the " + ActivePlayDayTracker.ActiveDayIncomeThreshold
+                          + " gold threshold)."
+                        : "no PassiveIncomeSystem is alive; it was destroyed by a scene load."));
+            }
 
             s_lastOrder.Add("Income");
 

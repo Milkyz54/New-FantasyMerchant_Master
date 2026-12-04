@@ -51,6 +51,17 @@ namespace FantasyMerchant.Core
             ReparentIfRootOrphan<BuildingSystem>(host);
             ReparentIfRootOrphan<AnimalFarmSystem>(host);
 
+            // V9 §9.2: the daily settlement reads PassiveIncomeSystem through GameBootstrapper's own
+            // field. Both systems are spawned as root orphans and neither is DontDestroyOnLoad, so the
+            // first door the player walked through destroyed them - and because a destroyed component
+            // compares equal to null, DailySettlementCoordinator's "passiveIncome != null" guard skipped
+            // the whole income step in silence. No log, no gold, no way to tell it apart from a day that
+            // simply earned nothing. Building income had therefore never been paid in a real session.
+            // CityBuildingSystem goes with it: it owns the city tier and delinquency factors that §9.2
+            // multiplies that income by, and nothing re-creates either one after bootstrap.
+            ReparentIfRootOrphan<PassiveIncomeSystem>(host);
+            ReparentIfRootOrphan<CityBuildingSystem>(host);
+
             // Boss fights happen in Dungeon and CityIndoor, never in Main, and GameBootstrapper lives
             // only in Main. Without this the manager it spawns died on the first scene load, so every
             // RaidBossEnemy lookup logged "BossHeartManager not found" and no heart could ever drop.
