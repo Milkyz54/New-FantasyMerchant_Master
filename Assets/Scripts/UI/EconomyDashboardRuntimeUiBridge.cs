@@ -129,7 +129,15 @@ namespace FantasyMerchant.UI
             Canvas canvas = canvasHost.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = short.MaxValue - 26;
-            canvasHost.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            // V9 §9.2-UI: the scaler used to be left on its defaults, which are a 800x600 reference and
+            // matchWidthOrHeight 0 - scale purely by width. In a Game view that is wide and short the
+            // 640-tall panel was blown up past the top and bottom of the screen, taking the title, the
+            // Balance row and "Income today" off-screen with it. Matching height instead keeps the whole
+            // panel inside any viewport, because 640 is well under the 1080 it scales against.
+            CanvasScaler scaler = canvasHost.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 1f;
             canvasHost.AddComponent<GraphicRaycaster>();
 
             GameObject backdrop = CreateUiObject("Backdrop", canvasHost.transform);
@@ -195,14 +203,17 @@ namespace FantasyMerchant.UI
             bindings.ClearStatusButton = clearGo.AddComponent<Button>();
             CreateLabel(clearGo.transform, "Label", "Clear History", Vector2.zero, 14, FontStyles.Bold);
 
+            // V9 §9.2-UI: four rows stacked bottom-up, each clear of the next. They used to sit at
+            // +118 / +90 / +108 / +44 with heights 32 / 32 / 56 / 64, so the City buffs block ran straight
+            // through both the loan line and the delinquency line and all three were unreadable at once.
             bindings.LoanStatusText = CreateLabel(panel.transform, "Loan", "Loan: none",
-                new Vector2(0f, panelBottom + 118f), 14, FontStyles.Normal);
+                new Vector2(0f, panelBottom + 140f), 14, FontStyles.Normal, 280f, 26f);
             bindings.DelinquencyStatusText = CreateLabel(panel.transform, "Delinquency", "Delinquency: 0 day(s)",
-                new Vector2(0f, panelBottom + 90f), 14, FontStyles.Normal);
+                new Vector2(0f, panelBottom + 110f), 14, FontStyles.Normal, 280f, 26f);
             bindings.CityBuffText = CreateLabel(panel.transform, "CityBuffs", "City buffs: —",
-                new Vector2(0f, panelBottom + 108f), 13, FontStyles.Bold, 640f, 56f);
+                new Vector2(0f, panelBottom + 70f), 13, FontStyles.Bold, 640f, 48f);
             bindings.AlertsText = CreateLabel(panel.transform, "Alerts", "OK: no economy alerts",
-                new Vector2(0f, panelBottom + 44f), 13, FontStyles.Italic, 640f, 64f);
+                new Vector2(0f, panelBottom + 22f), 13, FontStyles.Italic, 640f, 40f);
 
             canvasHost.SetActive(false);
             return bindings;

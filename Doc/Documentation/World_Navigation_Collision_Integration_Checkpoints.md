@@ -2971,3 +2971,48 @@ RS001+RS002+RS003 → (5+8+15)/3 + 5 = **14.3** → ต่ำกว่า 20 →
 `BuildingIncome_<id>` รายอาคาร (มีแต่ยอดรวม) · ช่อง "City buffs" คือ buff อาคาร Amusement **ไม่ใช่** tier multiplier
 
 ⚠️ `CityDashboardPanel.RefreshStats()` ถูกเรียกตอนเปิดครั้งเดียว — ต้องปิดเปิดใหม่ตัวเลขจึงอัปเดต
+
+### §9.2-PT1 · ผลเทสในเกมรอบ 1 (2026-12-04)
+
+| ข้อ | ผล | หลักฐาน |
+|---|---|---|
+| กด `C` → แผงขึ้น มี City Happiness | ✅ ผ่าน | `City Happiness: 11%` · `Net Carbon: 0` · `Balance: 1367 gold` · `Day: 1` |
+| กด `L` → แผงเศรษฐกิจขึ้น | ✅ ขึ้นจริง | เห็น Revenue trend · ไทล์ Consumption/Production/Happiness/Tourism · Taxes · Maintenance · History · `Loan: none` |
+| วาง SE003 → หาเงิน ≥150 → รายได้เข้า | ❌ **ยังไม่ได้เริ่ม** | ดูด้านล่าง |
+
+**ข้อ 3 ติด 3 อย่างพร้อมกัน**
+
+1. Console: `[DailySettlement] day=11 realPlayDay=False` และ `day=14 realPlayDay=False`
+   → ยังไม่ถึงเกณฑ์ 150 ทองจาก source ที่นับ (`Production 11367G` ที่เห็นบนแผงมาจากแหล่งที่ไม่นับ)
+2. `Happiness 11%` → แบนด์ **Riot** → `blockProduction` ตัดรายได้อาคารทั้งหมดอยู่แล้ว
+3. `Happiness` คงที่ 11% ตั้งแต่ day 1 ถึง day 14 → SE003 ยังไม่ได้วาง (ถ้าวางแล้วต้องเป็น ~20%)
+
+### §9.2-UI2 · บั๊กแผง `L` ที่เจอจากการเล่นจริง — ซ่อมแล้ว
+
+**ก. แผงล้นจอแนวตั้ง** `CanvasScaler` ตั้ง `ScaleWithScreenSize` แต่ไม่ได้ตั้ง `referenceResolution`
+→ Unity ใช้ default 800×600 และ `matchWidthOrHeight = 0` (match width)
+→ ใน Game view ที่กว้างแต่เตี้ย แผงสูง 640 ถูกขยายจนหัวข้อ · `Balance` · **`Income today`** · `Daily P&L` หลุดขอบบน
+**`Income today` คือเลขที่ใช้วัด §9.2 โดยตรง — เทสจึงวัดผลไม่ได้เลย**
+ซ่อม: `referenceResolution = 1920×1080` · `matchWidthOrHeight = 1` (match height)
+แผง `C` ไม่เป็นเพราะใช้ `ConstantPixelSize`
+
+**ข. ป้ายล่างทับกัน** `Loan` (+118 สูง 32) · `Delinquency` (+90 สูง 32) · `CityBuffs` (+108 สูง 56)
+ซ้อนกันอยู่ในช่วงเดียวกัน → ซ่อมเป็น +140 / +110 / +70 / +22 สูง 26/26/48/40
+
+เทสใหม่ `EconomyDashboardLayoutV9Tests` สร้างแผงจริงแล้ววัดสี่เหลี่ยม ไม่ใช่สแกน source
+เพราะการทับกันเป็นคุณสมบัติของพิกัด ไม่ใช่ของบรรทัดโค้ด
+
+### §9.2-BAL1 · คอกสัตว์หลังเดียวทำให้เมืองเข้า Riot — ⏸ พักไว้ (owner ตัดสิน 2026-12-04)
+
+sentiment ของเมือง = **ค่าเฉลี่ย** ของอาคารที่วาง + โบนัส EcoCity 5 (`CityScoreManager.ComputeAverageSentimentScore`)
+
+เซฟที่ใช้เทสมีอาคารที่นับแค่ **AF001 คอกสัตว์ตัวเดียว** (sentiment 6)
+→ 6 + 5 = **11** พอดีเป๊ะกับที่แผงโชว์ (log ยืนยัน `Placed_AF001_fb87bf56/PenWorldAnimal_3`)
+→ ต่ำกว่า 20 = แบนด์ Riot → `blockProduction: true` → **รายได้อาคารทั้งเมืองเป็นศูนย์**
+
+ผู้เล่นที่เริ่มจากทำฟาร์ม/เลี้ยงสัตว์ก่อน จะเจออันนี้ทุกคนโดยไม่มีอะไรเตือน
+(Power Station / Waste Center ไม่นับ เพราะอยู่คนละระบบ — ถ้านับด้วยจะยิ่งต่ำ)
+
+**owner ตัดสิน**: ข้ามไปก่อน เทส §9.2 ให้จบก่อน แล้วค่อยกลับมาคุยตอน §16.3 รวมรอบเดียว
+เป็นงาน CSV tuning (`sentiment` ของ AF001/FP001 ใน `BuildingDB.json` หรือขอบแบนด์ Riot ใน
+`BuildingRules.json`) ไม่ใช่ระบบใหม่ — แต่กระทบเลขบาลานซ์ทั้งเกม จึงไม่แก้เดี่ยว ๆ
