@@ -282,7 +282,7 @@
 
 | เรื่อง | ฐานที่ผ่านแล้ว | ที่ค้างคืออะไรจริง ๆ |
 |--------|----------------|----------------------|
-| **Hero City Defense effect** | `CityDefenseSystem` ✅ `CityDefenseSystemTests` (5) · ค่าป้องกันมาจาก **tier อาคารเมือง** ผ่าน `GetDefenseMultiplier()` | ธง `assignedToCityDefense` **มีครบ** — ตั้งค่าได้ เซฟได้ โชว์ใน `HeroSwapPanel` และมีเทส · แต่ `CityDefenseSystem:40` อ่านแต่ตัวคูณจากอาคาร **ไม่เคยอ่านรายชื่อฮีโร่** → มอบหมายฮีโร่แล้ว**ยังไม่ลด siege damage จริง** เป็น UI/Data เท่านั้น |
+| ~~**Hero City Defense effect**~~ **ยกเลิก 2026-12-04** | `CityDefenseSystem` ✅ ค่าป้องกันมาจาก **tier อาคารเมือง** อย่างเดียว — ถูกแล้ว | **ไม่ใช่งานค้าง แต่เป็นงานที่ owner ตัดสินไม่ทำ** — เกมเล่นฮีโร่ทีละตัว และฮีโร่นั้น**คือตัวละครที่เล่น** → "ฮีโร่ปกป้องเมือง" แปลว่า**ผู้เล่นไปตีบอสเอง** ไม่มีตัวเลขลดอัตโนมัติ · รายละเอียดที่ **C11** ใน `World_Navigation_Collision_Integration_Checkpoints.md` · ธง `assignedToCityDefense` **มีครบ** — ตั้งค่าได้ เซฟได้ โชว์ใน `HeroSwapPanel` และมีเทส · แต่ `CityDefenseSystem:40` อ่านแต่ตัวคูณจากอาคาร **ไม่เคยอ่านรายชื่อฮีโร่** → มอบหมายฮีโร่แล้ว**ยังไม่ลด siege damage จริง** เป็น UI/Data เท่านั้น |
 | **passive income base × multiplier** | `TickIncome()` ทำครบแล้ว — base จาก CSV × delinquency × `CityScoreManager` | `TickBuildingDbDailyIncome()` เป็น**เส้นทางที่สอง** (อาคารจาก BuildingDB) ที่ยัง**ไม่คูณตัวคูณ §9.2** (tier/happiness/service/delinquency) — มีคอมเมนต์ `VERIFY` คาอยู่ในโค้ด · ต้องตัดสินใจก่อนว่าจะรวม 2 เส้นทางเป็นหนึ่ง หรือให้ BuildingDB คูณด้วย |
 | **`saveRevision` + backup** | `SaveSystem` ✅ รวม tamper path · `SaveSystemTests` | **ไม่มีในโค้ดเลย** (grep ไม่เจอ) — เป็นงานกันเซฟพังข้ามเวอร์ชัน ยังไม่เริ่ม · `SaveSystem.cs` เป็นไฟล์ล็อก ต้องขออนุมัติก่อนแตะ |
 
