@@ -1,5 +1,6 @@
 using FantasyMerchant.Economy;
 using FantasyMerchant.UI;
+using FantasyMerchant.Utilities;
 using UnityEngine;
 
 namespace FantasyMerchant.City
@@ -50,9 +51,14 @@ namespace FantasyMerchant.City
         }
 
         /// <summary>
-        /// V9 J1 / K1 — daily BuildingDB income paid by DailySettlementCoordinator step 2 (real play days only):
-        /// BuildingDB <c>incomePerDay</c> once per undamaged placed instance (AM007 = 81). Returns gold paid.
-        /// Multipliers of §9.2 (tier/happiness/service/delinquency) are not applied yet — VERIFY.
+        /// V9 J1 / K1 / §9.2 — daily BuildingDB income paid by DailySettlementCoordinator step 2 (real
+        /// play days only): BuildingDB <c>incomePerDay</c> once per undamaged placed instance
+        /// (AM007 = 81), scaled by the §9.2 multipliers. Returns gold paid.
+        ///
+        /// <para>The multipliers were missing until 2026-12-04, so the city tier the player paid to
+        /// raise, and the mood of the townspeople, did nothing to what their own buildings earned.
+        /// Every factor below is read from the system that already owns it — none is invented here,
+        /// and the CSV passive path uses the same three of them.</para>
         /// </summary>
         public int TickBuildingDbDailyIncome(BuildingSystem buildings)
         {
@@ -65,6 +71,20 @@ namespace FantasyMerchant.City
             {
                 return 0;
             }
+
+            // V9 §9.2: read once per day, not per building - "แต่ละตัวคูณใช้ครั้งเดียว". Every one of
+            // these falls back to 1 when its system is absent, so an unwired scene pays exactly what
+            // it paid before this change rather than nothing.
+            float tierMultiplier = cityBuildingSystem != null
+                ? cityBuildingSystem.GetPassiveIncomeMultiplier()
+                : 1f;
+            float happinessMultiplier = CityScoreManager.Instance != null
+                ? CityScoreManager.Instance.GetPassiveIncomeMultiplier()
+                : 1f;
+            float residentialRevenue = UtilityUbServicesAccessBridge.GetResidentialRevenueMultiplier();
+            float delinquencyFactor = cityBuildingSystem != null
+                ? cityBuildingSystem.GetDelinquencyPenaltyMultiplier()
+                : 1f;
 
             BuildingDataCatalog.EnsureLoaded();
             int total = 0;
@@ -80,12 +100,26 @@ namespace FantasyMerchant.City
                     continue;
                 }
 
+                // V9 §9.2: the water service scales residential revenue only, same as the CSV path.
+                float serviceFactor = BuildingDbIncomeMultiplierRules.ResolveServiceFactor(
+                    def.category, residentialRevenue);
+                int paid = BuildingDbIncomeMultiplierRules.ApplyTo(
+                    def.incomePerDay,
+                    BuildingDbIncomeMultiplierRules.Combine(
+                        tierMultiplier, happinessMultiplier, serviceFactor, delinquencyFactor));
+
+                if (paid <= 0)
+                {
+                    // Ten days delinquent zeroes the factor. Recording a 0 would be ledger noise.
+                    continue;
+                }
+
                 bool isAm007 = string.Equals(def.id, Am007NightIncomeWindowRules.BuildingId, System.StringComparison.OrdinalIgnoreCase);
-                ledger.RecordIncome(isAm007 ? "Am007NightTheatre" : "BuildingIncome_" + def.id, def.incomePerDay);
-                total += def.incomePerDay;
+                ledger.RecordIncome(isAm007 ? "Am007NightTheatre" : "BuildingIncome_" + def.id, paid);
+                total += paid;
                 if (isAm007)
                 {
-                    am007 += def.incomePerDay;
+                    am007 += paid;
                 }
             }
 
