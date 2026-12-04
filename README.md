@@ -33,7 +33,14 @@ Quick run path:
 
 For full contributor workflow (setup, checks, PR/release gates), use [CONTRIBUTING.md](CONTRIBUTING.md).
 
+**Where the documentation starts: [Doc/README.md](Doc/README.md).**
+There are over 150 markdown files under `Doc/`; most are history. That index says which one to
+read, and which source wins when two documents disagree. The Master Plan is a design target, not a
+status report, and several of its sections have been retired — the index lists them.
+
 Quickstart docs:
+- [Documentation index — start here](Doc/README.md)
+- [Project systems status (the status source of truth)](Doc/Dev/Project_Systems_Status.md)
 - [Unity Quickstart (Illustrated)](Doc/Dev/Unity_Quickstart_For_Mew_Illustrated.md)
 - [5-Minute Play Mode Smoke Script](Doc/Dev/Unity_PlayMode_Smoke_5min.md)
 - [Asset Store Import SOP](Doc/Dev/Asset_Import_SOP.md)

@@ -82,7 +82,22 @@ namespace FantasyMerchant.Core
         public string heroId;
         public int heroGrade;
         public int level;
+
+        /// <summary>
+        /// RETIRED 2026-12-04 — kept only so old saves round-trip. Do not build on this.
+        ///
+        /// <para>Left over from the multi-hero design, where benched heroes could be posted to guard
+        /// the city. The game is played one hero at a time now and that hero is the player's own
+        /// character, so the owner's ruling is that defending the city means going and fighting the
+        /// raid boss yourself — there is no passive garrison and no automatic damage reduction.</para>
+        ///
+        /// <para>Nothing can set it while playing: no button, scene or prefab reaches
+        /// HeroManagementPanel.SetCityDefense, so it is always false outside tests. See C11 in
+        /// Doc/Documentation/World_Navigation_Collision_Integration_Checkpoints.md before touching
+        /// it — a whole feature was built against it once and had to be withdrawn.</para>
+        /// </summary>
         public bool assignedToCityDefense;
+
         public int specialization;
     }
 

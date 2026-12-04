@@ -103,14 +103,31 @@ namespace FantasyMerchant.UI
             }
         }
 
-        /// <summary>V9 R6 A1 — shown until city defense assignment affects raids.</summary>
-        public const string CityDefenseNotWiredNote = "no effect on raids yet";
+        /// <summary>
+        /// RETIRED 2026-12-04 — said "yet" for a year and that word is what caused the trouble.
+        /// Nothing is pending here: the owner ruled that defending the city means going and fighting
+        /// the raid boss, so there is no passive reduction to wire up. See C11.
+        /// </summary>
+        public const string CityDefenseNotWiredNote = "not used — fight the raid boss yourself";
 
+        /// <summary>
+        /// RETIRED 2026-12-04 — unreachable and meant to stay that way.
+        ///
+        /// <para>No button, scene or prefab calls this, so the flag it sets can only ever be true in
+        /// a test. It survives from the multi-hero design where benched heroes could be posted to
+        /// guard the city; the game is played one hero at a time now, and that hero is the player's
+        /// own character.</para>
+        ///
+        /// <para>Before wiring a button to this, read C11 in
+        /// Doc/Documentation/World_Navigation_Collision_Integration_Checkpoints.md. A full
+        /// implementation of the plan's §8.5 garrison was written against it once and withdrawn,
+        /// because that formula excludes the hero under the player's control and so returns 0% in a
+        /// one-hero game. RetiredCityDefenseFlagV9Tests fails if this becomes reachable.</para>
+        /// </summary>
         public void SetCityDefense(string heroId, bool assigned)
         {
             heroId = ResolveHeroId(heroId);
             bool ok = roster != null && roster.AssignHeroToCityDefense(heroId, assigned);
-            // V9 R6 A1: assignment is saved but no raid/defense system reads it yet (GetCityDefenseHeroes has no consumer).
             SetStatus(ok
                 ? $"City defense {(assigned ? "assigned" : "removed")}: {heroId} — {CityDefenseNotWiredNote}"
                 : $"Failed city assignment: {heroId}");
