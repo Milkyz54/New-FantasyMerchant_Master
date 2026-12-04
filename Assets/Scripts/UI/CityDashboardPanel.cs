@@ -1,6 +1,7 @@
 using FantasyMerchant.City;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Environment;
 using FantasyMerchant.House;
 using FantasyMerchant.Tools;
 using UnityEngine;
@@ -128,6 +129,13 @@ namespace FantasyMerchant.UI
             LedgerSystem ledger = LedgerSystem.Instance ??
                 Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
 
+            // The day the player sees everywhere else is DailyCycleSystem's: sleeping advances it, and
+            // the settlement is keyed to it. TimeSystem.CurrentDay only moves on AdvanceHour, so on a
+            // save loaded at day 10 this panel read 1 while the HUD beside it read 10. Resolve the two
+            // in the same order RuntimeEconomyHudStrip does, so both labels cannot disagree again.
+            DailyCycleSystem daily = DailyCycleSystem.Instance ??
+                Object.FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
+
             TimeSystem time = Object.FindFirstObjectByType<TimeSystem>(FindObjectsInactive.Include);
 
             int happinessPct = scores != null
@@ -145,7 +153,9 @@ namespace FantasyMerchant.UI
                 todayPnl = summary.GoldEarned - summary.GoldSpent;
             }
 
-            int day = time != null ? Mathf.Max(1, time.CurrentDay) : 1;
+            int day = daily != null
+                ? daily.TotalDaysElapsed + 1
+                : (time != null ? Mathf.Max(1, time.CurrentDay) : 1);
 
             if (happinessText != null)
             {

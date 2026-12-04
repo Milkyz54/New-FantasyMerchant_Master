@@ -88,6 +88,73 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreSame(bootstrapGo.transform, orphanGo.transform.parent);
         }
 
+        /// <summary>
+        /// CityFinanceSystem holds the active loan, the unpaid maintenance debt and the delinquent-day
+        /// count. Losing it on a scene load meant TickDailyFinance never ran, so a loan taken from the
+        /// Ape evaporated the next time the player walked through a door.
+        /// </summary>
+        [Test]
+        public void CityFinanceSystem_IsPulledUnderTheBootstrapThatSurvives()
+        {
+            orphanGo = new GameObject("CityFinanceSystem");
+            orphanGo.AddComponent<CityFinanceSystem>();
+
+            BootstrapOrphanSystemParentFix.ReparentSpawnedSystemsUnderBootstrap();
+
+            Assert.AreSame(bootstrapGo.transform, orphanGo.transform.parent);
+        }
+
+        /// <summary>
+        /// Every bridge that reads delinquency - the Ape warning panel, the sleep panel, the repay
+        /// bridge, the sabotage bridge - finds it with FindFirstObjectByType, so a dead one is not an
+        /// error anywhere, just silence.
+        /// </summary>
+        [Test]
+        public void DelinquencySystem_IsPulledUnderTheBootstrapThatSurvives()
+        {
+            orphanGo = new GameObject("DelinquencySystem");
+            orphanGo.AddComponent<DelinquencySystem>();
+
+            BootstrapOrphanSystemParentFix.ReparentSpawnedSystemsUnderBootstrap();
+
+            Assert.AreSame(bootstrapGo.transform, orphanGo.transform.parent);
+        }
+
+        /// <summary>
+        /// The whole daily settlement in one assertion. Settle() reads four systems, and each one that
+        /// dies takes its step down in silence rather than raising anything, so they are listed together
+        /// here: a future edit that keeps three of the four still fails.
+        /// </summary>
+        [Test]
+        public void EverySystemTheDailySettlementReads_SurvivesTheSceneLoad()
+        {
+            var hosts = new[]
+            {
+                NewOrphan<PassiveIncomeSystem>("PassiveIncomeSystem"),
+                NewOrphan<CityBuildingSystem>("CityBuildingSystem"),
+                NewOrphan<CityFinanceSystem>("CityFinanceSystem"),
+                NewOrphan<DelinquencySystem>("DelinquencySystem"),
+            };
+
+            BootstrapOrphanSystemParentFix.ReparentSpawnedSystemsUnderBootstrap();
+
+            foreach (GameObject go in hosts)
+            {
+                Assert.AreSame(
+                    bootstrapGo.transform,
+                    go.transform.parent,
+                    go.name + " is left at the root, so its settlement step goes quiet after one door.");
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        private static GameObject NewOrphan<T>(string name) where T : Component
+        {
+            var go = new GameObject(name);
+            go.AddComponent<T>();
+            return go;
+        }
+
         /// <summary>A system the scene already placed somewhere must not be torn out of its hierarchy.</summary>
         [Test]
         public void ASystemThatAlreadyHasAParent_IsLeftWhereItIs()
@@ -116,6 +183,22 @@ namespace FantasyMerchant.Tests.Editor
             LogAssert.Expect(LogType.Log, new Regex(@"\[BuildingIncome\] skipped - not a real play day"));
 
             DailySettlementCoordinator.Settle(1, null, null, null);
+        }
+
+        /// <summary>
+        /// The finance step has the same problem the income step had: on a save with no loan and
+        /// nothing unlocked, "nothing changed" is both the correct outcome and what a dead system
+        /// looks like. It has to name which one it was, or the playtest cannot fail.
+        /// </summary>
+        [Test]
+        public void TheSkippedFinanceStep_SaysWhy_InsteadOfGoingQuiet()
+        {
+            DailySettlementCoordinator.ResetForTests();
+            ActivePlayDayTracker.ResetForNewDay();
+
+            LogAssert.Expect(LogType.Log, new Regex(@"\[CityFinance\] skipped - no CityFinanceSystem"));
+
+            DailySettlementCoordinator.Settle(2, null, null, null);
         }
 
         private static void SetBootstrapInstance(GameBootstrapper value)

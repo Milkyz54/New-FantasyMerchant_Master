@@ -76,6 +76,13 @@ namespace FantasyMerchant.Core
                     s_worldPosition,
                     true,
                     s_mainReturn);
+
+                // A restore is spent once it has been applied. Without this the flag stayed set for the
+                // whole session, and WorldFarmTileSaveBridge calls back here every time Main reloads -
+                // which is the commerce-hub and forest warp path. So returning from the hub re-ran a
+                // save-time restore captured while the player was asleep in bed and dropped them back
+                // in the bedroom, however long ago they had walked out of the house.
+                ClearPending();
                 return true;
             }
 
@@ -95,6 +102,7 @@ namespace FantasyMerchant.Core
                     PlayerPositionMainLateApplyBridge.ScheduleApply(s_worldPosition);
                 }
 
+                ClearPending();
                 return true;
             }
 
@@ -103,6 +111,8 @@ namespace FantasyMerchant.Core
                 s_worldPosition,
                 false,
                 s_mainReturn);
+
+            ClearPending();
             return true;
         }
     }

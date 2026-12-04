@@ -126,7 +126,25 @@ namespace FantasyMerchant.City
             s_lastOrder.Add("Opex");
 
             // (4)+(5)+(6) maintenance CSV → installment → overdue days → Ape
-            finance?.TickDailyFinance();
+            if (finance != null)
+            {
+                finance.TickDailyFinance();
+
+                // Say the numbers out loud. Without this the step is unfalsifiable: on a save with no
+                // loan and nothing unlocked the correct outcome is that nothing changes, which reads
+                // exactly like the step not running at all - and it did not run, for every session
+                // after the first scene load, because CityFinanceSystem was destroyed with it.
+                Debug.Log(
+                    $"[CityFinance] day={dayIndex} overdue={finance.DelinquentDays} "
+                    + $"loanDebt={finance.OutstandingLoanDebt} installment={finance.ActiveLoanDailyInstallment} "
+                    + $"unpaidUpkeep={finance.UnpaidMaintenanceDebt}");
+            }
+            else
+            {
+                Debug.Log(
+                    "[CityFinance] skipped - no CityFinanceSystem is alive; it was destroyed by a "
+                    + "scene load, so upkeep, loan installments and overdue days all stood still.");
+            }
             s_lastOrder.Add("Installment");
             s_lastOrder.Add("OverdueDays");
             s_lastOrder.Add("ApeCheck");
