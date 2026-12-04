@@ -3363,3 +3363,130 @@ EditMode **1676/1676** ✅ · PlayMode **50/50** ✅ · error 0 ทั้งส�
 **ข้อ 2️⃣ ที่ยังไม่ได้ทำในรอบนี้** (ตามลำดับงานที่ตกลงไว้): ต่อสาย synergy — `BuildingSynergyRuntimeStore`
 เปิด `ActivePairCount` / `CritPercentBonus` / `PairedBuildingIncomeBonus` / `ResidentSpendingBonus`
 ไว้ครบ แต่**ยังไม่มีใครอ่านสักตัว** เริ่มจาก SY007 StaminaRegenFlat และ SY009 CritRate
+
+---
+
+### §15.2-SY · ต่อสาย synergy — SY007 StaminaRegen ต่อแล้ว · SY009 CritRate ⛔ ติด freeze (2026-12-04)
+
+ข้อ 2️⃣ ของลำดับงานหลังปิด §9.2 — "ต่อสาย synergy ที่คำนวณไว้แล้วแต่ไม่มีใครอ่าน"
+
+#### 🔴 SY009 CritRate — ทำไม่ได้ ต้องขออนุมัติ (owner สั่งข้ามไปก่อน)
+
+ตอนเสนอแผนผมคิดว่าเป็นงาน "ต่อสาย" ไล่โค้ดจริงแล้ว**ไม่ใช่** — **เกมนี้ไม่มีระบบคริติคอลเลย**
+
+| ที่เก็บค่า crit | โค้ดที่อ่าน |
+|---|---|
+| `BuildingSynergyRuntimeStore.CritPercentBonus` (SY009) | **0** |
+| `PlayerStats.CityAmusementCritBonusPercent` (AM003/AM006) | **0** |
+| `FoodBuffRuntimeBridge.GetCritPercentBonus()` | **0** |
+
+สูตรดาเมจจริง `PlayerCombat.cs:68-69` คือ `baseAttack * heroMultiplier` ไม่มีการสุ่มคริติคอล ·
+`Random` ในโฟลเดอร์ Combat ใช้กับการดรอปของอย่างเดียว · CSV ฮีโร่ไม่มีคอลัมน์ crit
+
+→ ต่อ SY009 = **สร้างกลไกใหม่** (สุ่ม + ตัวคูณดาเมจ + ตัวเลขเด้ง) ติด feature freeze ใน `AGENTS.md`
+**หยุดถาม owner ก่อน ไม่สร้างแล้วค่อยอธิบาย** · owner ตัดสิน: ข้ามไปทำ SY007 ก่อน
+ค่า crit ทั้ง 3 แหล่งยังเก็บไว้เหมือนเดิม ไม่ได้ลบ
+
+#### ✅ SY007 ผ่อนคลายริมทะเลสาบ — ต่อแล้ว
+
+`AM004 ชิงช้าสวรรค์ (600G)` + `SE001 อาบน้ำแร่ร้อน (300G)` ห่างกัน ≤ 5 ช่อง (Manhattan) → `StaminaRegenFlat +10`
+
+**ทำไมมันไม่เคยทำงาน:** `CityBuffManager.ApplyStaminaRegenHourly()` จ่ายสตามินาทุกชั่วโมงอยู่แล้ว
+แต่อ่านแค่โบนัสรายอาคารใน `BuildingCityBuffData.json` — ไม่เคยถามค่า synergy
+ทั้งที่ `BuildingSynergyBonusAggregateRules.SumBonusValue(active, "StaminaRegenFlat")` รวมค่าได้มาตลอด
+**ไม่มีใครเรียก** → วางคู่ที่ catalog บอกไว้แล้วได้ +10 จากชิงช้าสวรรค์อย่างเดียว การจับคู่ไม่ให้อะไรเลย
+
+**ที่แก้:**
+- ไฟล์ใหม่ `Assets/Scripts/City/BuildingSynergyStaminaRegenBridge.cs` — อ่าน `BuildingSynergySystem.ActiveEntries` รวมค่า `StaminaRegenFlat`
+- `CityBuffManager.ApplyStaminaRegenHourly()` แก้จุดเดียว: บวกค่า synergy เข้า `flat` ก้อนเดิมก่อน cap
+
+**ตัดสินใจเรื่อง cap — อยู่ใน cap เดิม ไม่ใช่บวกทับ**
+
+ไม่ได้คิดเอง แต่ยึดกฎที่โค้ดนี้ใช้อยู่แล้ว: `ComputeCritPercentBonus` ให้ synergy ทะลุ cap
+**เฉพาะเมื่อ `isRareSynergy = true`** และ **SY007 ไม่ใช่ rare** → รวมแล้วตัดที่ `caps.staminaRegenFlat` = 30
+
+| เมือง | ก่อน | หลัง |
+|---|---:|---:|
+| AM004 หลังเดียว | 10/ชม. | 10/ชม. (ไม่เปลี่ยน) |
+| AM004 + SE001 ติดกัน | 10/ชม. | **20/ชม.** |
+| AM004 ×3 + SE001 | 30/ชม. | 30/ชม. (ชน cap) |
+
+**ใส่ log ด้วย** `[SynergyStamina] +20 stamina this hour (buildings + synergy 10, cap 30)` — พิมพ์เฉพาะตอน
+synergy มีผลจริง เพราะแถบสตามินาขยับทั้งสองแบบ ถ้าไม่มี log ก็แยกไม่ออกว่านับ synergy แล้วหรือยัง
+(บทเรียนเดียวกับ §9.2-LIFE และ `5164941`)
+
+**เทสใหม่ 8 ตัว + พิสูจน์ว่าจับบั๊กได้จริง** (`SynergyStaminaRegenSY007V9Tests`)
+
+รันบนโค้ด**ก่อน**ต่อสาย:
+
+| เทส | ก่อนแก้ | หลังแก้ |
+|---|---|---|
+| `TheHourlyRegen_PaysTheSynergyOnTopOfTheBuilding` | 🔴 **Failed** (ได้ 10 ต้องการ 20) | ✅ |
+| `SY007_IsWorthTenAndActivates...` · `TooFarApart_PaysNothing` | ✅ | ✅ |
+| `AnUnrelatedSynergy_ContributesNoStamina` | ✅ | ✅ |
+| `TheBuildingAlone_StillPaysExactlyWhatItAlwaysPaid` | ✅ | ✅ |
+| `TheSynergy_CannotPushRegenPastTheCap` | ✅ | ✅ |
+| `WithNoSynergySystem_TheBridgeIsZero` · `WithNoHero_...DoesNotThrow` | ✅ | ✅ |
+
+ตัวที่ผ่านทั้งสองแบบคือตัวกันขอบเขต — มันไม่ได้ตรึงบั๊ก มันกันไม่ให้การแก้ไปพังของเดิม
+(จ่ายเกิน cap / นับ synergy ผิดประเภท / เมืองที่ไม่มีคู่ต้องได้เท่าเดิมเป๊ะ)
+
+#### ยังเหลือใน SynergyPairs.json — ยังไม่มีใครอ่านอีก 7 คู่
+
+| bonusType | สถานะ |
+|---|---|
+| `ResidentSpending` (SY001) · `PairedBuildingIncome` (SY002) · `CityPassiveIncome` (SY008) | เก็บค่าใน store แล้ว ยังไม่มีผู้อ่าน — ต่อได้ แต่กระทบบาลานซ์รายได้ |
+| `HappinessAndTrade` (SY003) · `CarbonOffsetBoost` (SY004) · `CrystalProductionRate` (SY005) · `HappinessAndCarbon` (SY010) | **ไม่มีโค้ดเลยแม้แต่การรวมค่า** |
+| `TourismMultiplier` (SY006) | ยังไม่ตรวจ |
+
+---
+
+### §15.2-SY-DONE — SY007 พิสูจน์ในเซสชันจริงแล้ว (รอบ 9, 2026-12-04)
+
+สองรอบแรกเทสไม่ได้ผลเพราะ**ของในร้าน ไม่ใช่เพราะโค้ด** — บันทึกไว้เพราะเสียไปสองรอบเต็ม:
+
+| รอบ | เกิดอะไร | เหตุ |
+|---|---|---|
+| 7 | ซื้อ **AM001 Carousel** แทน SE001 | ราคาเท่ากัน 300G · ขนาดเท่ากัน 3×3 · อยู่ห่างกัน 5 แถวในร้าน |
+| 8 | หา "อาบน้ำแร่ร้อน" ในร้านไม่เจอ | `NpcShopPanel.cs:214` แสดง `nameEn` เท่านั้น ร้านขึ้นคำว่า **"Hot Spring"** ไม่เคยใช้ `nameTh` |
+
+> บทเรียน: สั่งเทสโดยอ้างชื่อจาก DB โดยไม่เปิดไฟล์ UI ดูว่าแสดงฟิลด์ไหน = สั่งให้หาของที่ไม่มีอยู่บนจอ
+> ร้านอาคารเรียงตาม `nameEn` A→Z ไม่แยกหมวด — Hot Spring อยู่แถว 10, Ferris Wheel แถว 6
+
+#### หลักฐานรอบ 9 (Day 12, Summer)
+
+```
+[NpcShop] TryBuyFromNpc("SE001"): return true — paid 300G, hero bag +1 'SE001'.
+[BuildingPlacementMode] Confirm RMB world=(6.45, 2.16, 0.00) ... SE001
+[BuildingPlacementMode] Confirm RMB world=(7.19, 2.24, 0.00) ... buildingId="AM004"
+```
+
+ระยะ Manhattan = |7.19−6.45| + |2.24−2.16| = **0.82 ช่อง** (เพดาน 5) → คู่ติด
+
+```
+[SynergyStamina] +20 stamina this hour (buildings + synergy 10, cap 30)
+```
+
+| ตรวจ | คาด | จริง |
+|---|---:|---|
+| โบนัส synergy | 10 | **synergy 10** ✅ |
+| รวมต่อชั่วโมง (AM004 1 หลัง = 10, + synergy 10) | 20 | **+20** ✅ |
+| เพดาน | 30 | cap 30 ไม่ตัด ✅ |
+| แถบสตามินาขยับจริง 10:40 → 11:13 | 80 → 100 | **80 → 100 = +20** ✅ |
+| toast ตอนวาง | ขึ้น synergy | **"+10 Stamina Regen"** ✅ |
+
+Console `Errors 0` ตลอด รวมช่วงตีบอสบุกเมือง (Gold 354 → 424)
+
+**แถบสตามินาขยับ 20 จริง** คือจุดสำคัญ — ไม่ใช่แค่ log พิมพ์เลขสวย แต่ `RestoreStamina(flat)` จ่ายออกจริง
+
+#### แก้เพิ่มระหว่างทาง — log ต้องพิมพ์ตอน synergy 0 ด้วย (`92dad17`)
+
+เดิม log ขึ้นเฉพาะ `synergyFlat > 0` รอบ 8 จึงเงียบสนิท และ**แยกไม่ออกว่า "คู่ไม่ติด" หรือ "ขั้นตอนรายชั่วโมงไม่เคยทำงาน"**
+— อาการเงียบแบบเดียวกับที่ซ่อนรายได้อาคารไว้ทั้ง §9.2 ตอนนี้พิมพ์ทุกชั่วโมงที่จ่ายสตามินา พร้อมเลข synergy
+ไฟล์เดียว −6/+6 **ไม่แตะค่าสตามินาสักตัว**
+
+#### สถานะ
+
+- EditMode **1684/1684** ✅ · PlayMode **50/50** ✅ (รันซ้ำหลังแก้ log)
+- สาขา `feature/v9-synergy-sy007-stamina` — `be1498d` (ต่อสาย) + `92dad17` (log)
+- SY009 CritRate **ยังไม่ทำ** ตาม feature freeze — ต้องสร้างกลไกคริติคอลใหม่ รอ owner ตัดสิน ค่าทั้ง 3 แหล่งยังอยู่ครบ

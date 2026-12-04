@@ -126,10 +126,22 @@ namespace FantasyMerchant.City
                 flat += row.staminaRegenFlatPerCopy * c;
             }
 
-            flat = Mathf.Min(flat, buffRoot.caps.staminaRegenFlat);
+            // V9 §15.2: SY007 pays stamina regen too, and this was the only place that ever paid it.
+            // Inside the same cap - only a rare synergy escapes one, and SY007 is not rare.
+            int synergyFlat = BuildingSynergyStaminaRegenBridge.GetHourlyFlatBonus();
+            flat = Mathf.Min(flat + synergyFlat, buffRoot.caps.staminaRegenFlat);
             if (flat > 0)
             {
                 PlayerStats.Instance?.RestoreStamina(flat);
+
+                // Without this the pair is unfalsifiable in a real session: the stamina bar moves either
+                // way and nothing says whether the synergy was counted, capped away, or never read.
+                // It prints at synergy 0 too, on purpose - a playtest that shows no line at all cannot
+                // tell "the synergy paid nothing" apart from "this hourly step never ran", and the
+                // first round-8 session hit exactly that ambiguity.
+                Debug.Log(
+                    $"[SynergyStamina] +{flat} stamina this hour (buildings + synergy {synergyFlat}, "
+                    + $"cap {buffRoot.caps.staminaRegenFlat})");
             }
         }
 
