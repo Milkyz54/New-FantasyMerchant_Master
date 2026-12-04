@@ -84,6 +84,18 @@ Day: 4
 
 ## 3. ขั้นตอนเทส
 
+> # ✅ รอบ 4 (2026-12-04) — ผ่านครบ ปิดงาน §9.2
+>
+> ```
+> [BuildingIncome] factors tier=1.00 happy=0.90 water=1.00 debt=1.00
+> [BuildingIncome] SE003 base=100 x0.900 paid=90
+> [DailySettlement] day=9 realPlayDay=True opex=64
+> ```
+> Gold 305 → 331 = **+26** (รายได้ +90 − opex 64) · แผง `L` กระทบยอดตรงทุกช่อง
+> EditMode 1658/1658 ✅ · PlayMode 50/50 ✅ · รายละเอียดดู §9.2-DONE ใน integration checkpoints
+>
+> หัวข้อข้างล่างเก็บไว้เป็นบันทึกของรอบ 1-3 เท่านั้น
+
 > ## 🔴 รอบ 3 (2026-12-04) — เจอต้นเหตุจริง แก้แล้ว
 >
 > ทุกขั้นผ่าน — SE003 วางติด · Happiness 20% · `realPlayDay=True` · แผง `L` อ่านครบ

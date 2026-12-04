@@ -3056,8 +3056,13 @@ log ออกวันละชุด และเฉพาะวันที่
 
 ### §9.2-UI3 · จุดเล็กที่เจอระหว่างทาง (ยังไม่แก้)
 
-- **แผง `C` โชว์ `Day: 1` ทั้งที่ HUD เป็น Day 9** — ในซีน `CityIndoor` หา `TimeSystem` ไม่เจอ
-  เลย fallback เป็น 1 (`CityDashboardPanel.RefreshStats`) ในซีน `Main` ปกติ
+- **แผง `C` โชว์ `Day: 1` ตลอด** — แก้คำอธิบายแล้ว 2026-12-04 (รอบ 4)
+  เดิมเขียนไว้ว่า "เฉพาะซีน CityIndoor ที่หา TimeSystem ไม่เจอ" — **ผิด** รอบ 4 เห็นในซีน `Main`
+  ขณะ HUD เป็น `Day: 10` แปลว่าไม่เกี่ยวกับซีน
+  เหตุจริง: **อ่านนาฬิกาคนละเรือน** — `CityDashboardPanel.cs:148` อ่าน `TimeSystem.CurrentDay`
+  ซึ่งขยับจาก `TimeSystem.AdvanceHour()` เท่านั้น ส่วนการนอนขยับ `DailyCycleSystem.TotalDaysElapsed`
+  ซึ่งเป็นตัวที่ HUD กับ settlement ใช้ → สองค่านี้ไม่เคยตรงกัน
+  ⚙ **ยังไม่แก้ — อยู่นอกขอบเขต §9.2 รอ owner สั่ง** (แก้บรรทัดเดียว ในโฟลเดอร์ `UI/` ที่แก้ได้)
 - **`gridW` / `gridH` ไม่ใช่ขนาดพื้นที่** — ใช้เป็นแค่ขนาดรูป
   `sizeHint = (gridW + gridH) × 0.12` (`BuildingPlacementMode.cs:251`, `BuildingSystem.cs:520`)
   ไม่มีการจองช่องหรือเช็กที่ว่างตามตาราง — เอกสารเทสเคยเขียนว่า "ใช้ที่ 4×4" ซึ่งผิด แก้แล้ว
@@ -3099,3 +3104,51 @@ log ออกวันละชุด และเฉพาะวันที่
 → ขั้น (4) ของ settlement (ค่าซ่อม CSV · งวดหนี้ · วันค้างชำระ · Ape) ถูกข้ามเงียบ ๆ มาตลอด
 การปลุกขึ้นมาเท่ากับเปิดหนี้/ค่าซ่อมให้เดินจริง ซึ่งเปลี่ยนเศรษฐกิจที่ owner เทสผ่านมาแล้ว
 จึงยังไม่แตะ และน่าจะเหมาะกับ §16.3 ที่วัดเศรษฐกิจ 7/30/90 วันอยู่แล้ว
+
+---
+
+### §9.2-DONE · ✅ ปิดงาน §9.2 — ตัวคูณรายได้อาคาร ผ่าน runtime จริงแล้ว (2026-12-04 รอบ 4)
+
+**เทสอัตโนมัติ:** EditMode **1658/1658** ✅ · PlayMode **50/50** ✅ (0 fail · 0 skip)
+
+**เทสในเกมจริง — Console ซีน `Main` วันที่ 9:**
+```
+[BuildingIncome] factors tier=1.00 happy=0.90 water=1.00 debt=1.00
+[BuildingIncome] SE003 base=100 x0.900 paid=90
+[DailySettlement] day=9 realPlayDay=True opex=64
+```
+
+ตัวคูณทั้ง 4 ตัวถูกอ่านจากระบบที่เป็นเจ้าของจริงครบ:
+
+| ตัวคูณ | ค่าที่ได้ | ที่มา | ถูกเพราะ |
+|---|---|---|---|
+| tier | 1.00 | `CityBuildingSystem.GetPassiveIncomeMultiplier()` | เมืองยังไม่อัปเกรด tier (ระบบมีชีวิตแล้วหลัง §9.2-LIFE) |
+| happiness | 0.90 | `CityScoreManager.GetPassiveIncomeMultiplier()` | Happiness 20% = แบนด์ Unhappy |
+| service (น้ำ) | 1.00 | `UtilityUbServicesAccessBridge` | SE003 หมวด Recovery ไม่ใช่ Residential |
+| delinquency | 1.00 | `CityBuildingSystem.GetDelinquencyPenaltyMultiplier()` | ไม่มีหนี้ค้าง |
+
+**กระทบยอดเงินได้ทั้งก้อน (ไม่ใช่แค่ log):**
+
+| | ก่อนนอน | หลังนอน | ส่วนต่าง |
+|---|---|---|---|
+| Gold (HUD) | 305 | 331 | **+26** = รายได้อาคาร +90 − opex −64 |
+
+แผง `L` ตรงกันทุกช่อง — `Income today 1595G` = 1367 + 138 (ขายของ) + **90** ·
+`Expense today 1264G` = 1200 (ซื้อ SE003) + **64** · `Balance 331G` = 1595 − 1264
+
+ตัวเลข 3 ที่ (Console · HUD · แดชบอร์ด `L`) พูดตรงกันหมด → เงินเข้า `LedgerSystem` จริง
+
+**สรุป commit ของสาขา `feature/v9-building-income-multipliers`:**
+
+| commit | เรื่อง |
+|---|---|
+| `ce7aad1` | ให้เมืองที่อัปเกรดมีผลต่ออาคารที่วาง |
+| `5538ef1` | ต่อเมืองเข้ากับรายได้ที่มันควรคูณ (fallback resolver) |
+| `80a3e7c` | ทำแดชบอร์ดให้อ่านออกพอจะใช้วัดผลได้ |
+| `cbda398` | ให้แต่ละอาคารบอกว่าได้เงินเท่าไร และทำไมถึงไม่ได้ |
+| `f8d1024` | ทำให้ระบบรายได้รอดข้าม scene (§9.2-LIFE — ต้นเหตุจริง) |
+
+**งานที่ยังค้างไว้ รอ owner ตัดสิน:**
+- §9.2-BAL1 — คอกสัตว์หลังเดียวดึงเมืองเข้า Riot (owner สั่งพักไว้ไปรวมกับ §16.3)
+- §9.2-LIFE — `CityFinanceSystem` / `DelinquencySystem` ตกหลุมเดียวกัน ยังไม่ปลุก
+- §9.2-UI3 — แผง `C` โชว์ `Day: 1` เพราะอ่านคนละนาฬิกากับ HUD

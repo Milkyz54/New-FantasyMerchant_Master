@@ -24,14 +24,17 @@
 > **อัปเดต: 2026-12-04** · `main` = `14a27b5` — **merge + push แล้ว ผ่านเทสในเกมครบ**
 > **EditMode 1658/1658 ✅ · PlayMode 50/50 ✅**
 >
-> สาขา **`feature/v9-building-income-multipliers`** ยังไม่ merge — รอ owner เทสในเกม (งาน §9.2)
-> วิธีเทสละเอียด: **`Doc/Dev/Playtest_V9_92_Building_Income.md`**
+> สาขา **`feature/v9-building-income-multipliers`** — ✅ **owner เทสในเกมผ่านแล้ว (รอบ 4, 2026-12-04)** · ยังไม่ merge — รอ owner สั่ง
+> วิธีเทสละเอียด: **`Doc/Dev/Playtest_V9_92_Building_Income.md`** · ผลเทส: §9.2-DONE
 >
-> **§9.2 เจอบั๊กซ่อน**: `PassiveIncomeSystem.cityBuildingSystem` ไม่เคยถูกต่อใน `Main.unity`
-> (`passiveIncome: {fileID: 0}` · `city: {fileID: 0}`) ทำให้ตัวคูณ tier และค้างหนี้ค้างที่ 1 มาตลอด
-> และทาง CSV passive income ไม่จ่ายเลย — ซ่อมด้วย fallback lookup ใน `PassiveIncomeSystem.cs`
-> เทสเดิม 1,643 ตัวจับไม่ได้เพราะทุกตัว inject ฟิลด์ด้วย reflection ก่อน
-> ดู §9.2-WIRE ใน `Doc/Documentation/World_Navigation_Collision_Integration_Checkpoints.md`
+> **§9.2 เจอบั๊กซ้อน 2 ชั้น:**
+> 1. `PassiveIncomeSystem.cityBuildingSystem` ไม่เคยถูกต่อใน `Main.unity` — ซ่อมด้วย fallback lookup (§9.2-WIRE)
+> 2. **ต้นเหตุจริง:** `PassiveIncomeSystem` กับ `CityBuildingSystem` ถูกทำลายทุกครั้งที่เปลี่ยน scene
+>    (ไม่อยู่ในบัญชี `BootstrapOrphanSystemParentFix`) → ขั้นจ่ายรายได้ถูกข้ามเงียบ ๆ — **รายได้อาคารไม่เคยจ่ายใน session จริงเลย** (§9.2-LIFE)
+>
+> เทสเดิม 1,643 ตัวจับข้อ 1 ไม่ได้เพราะทุกตัว inject ฟิลด์ด้วย reflection ก่อน
+> และจับข้อ 2 ไม่ได้เพราะเทสไม่เคยเปลี่ยน scene — ดู §9.2-WIRE / §9.2-LIFE / §9.2-DONE ใน
+> `Doc/Documentation/World_Navigation_Collision_Integration_Checkpoints.md`
 >
 > รอบล่าสุดปิด **NC-DIAG-1 · PERF-1 · C06-PEN-1 · TOOL-1 (กลับมา owner เลือกเก็บไว้)** — เฟรมเรตมอน 30 ตัววัดแล้วจริง แย่สุด **32.4 FPS** (ผ่านเกณฑ์ ≥ 30 แต่เหลือเส้นแค่ 2.4 FPS)
 >
