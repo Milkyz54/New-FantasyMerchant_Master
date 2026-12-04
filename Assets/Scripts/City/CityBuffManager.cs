@@ -136,12 +136,12 @@ namespace FantasyMerchant.City
 
                 // Without this the pair is unfalsifiable in a real session: the stamina bar moves either
                 // way and nothing says whether the synergy was counted, capped away, or never read.
-                if (synergyFlat > 0)
-                {
-                    Debug.Log(
-                        $"[SynergyStamina] +{flat} stamina this hour (buildings + synergy {synergyFlat}, "
-                        + $"cap {buffRoot.caps.staminaRegenFlat})");
-                }
+                // It prints at synergy 0 too, on purpose - a playtest that shows no line at all cannot
+                // tell "the synergy paid nothing" apart from "this hourly step never ran", and the
+                // first round-8 session hit exactly that ambiguity.
+                Debug.Log(
+                    $"[SynergyStamina] +{flat} stamina this hour (buildings + synergy {synergyFlat}, "
+                    + $"cap {buffRoot.caps.staminaRegenFlat})");
             }
         }
 
