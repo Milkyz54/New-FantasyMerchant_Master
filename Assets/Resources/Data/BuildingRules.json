@@ -15,14 +15,14 @@
       "passiveIncomeMultiplier": 1.0
     },
     {
-      "minInclusive": 20,
+      "minInclusive": 10,
       "maxInclusive": 49,
       "label": "Unhappy",
       "passiveIncomeMultiplier": 0.9
     },
     {
       "minInclusive": 0,
-      "maxInclusive": 19,
+      "maxInclusive": 9,
       "label": "Riot",
       "passiveIncomeMultiplier": 0.9,
       "blockProduction": true
