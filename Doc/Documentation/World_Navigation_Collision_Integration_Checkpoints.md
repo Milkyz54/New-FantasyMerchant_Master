@@ -3670,3 +3670,40 @@ durability, hero/skill progression, house tier/decoration, Zincrae friendship, u
 `HeroInventorySaveBridge.ClearSaved()` มีอยู่แล้วแต่ **ไม่มีใครเรียก**
 
 → blast radius กว้างกว่าที่แก้รอบนี้มาก **รอ owner อนุมัติก่อน**
+
+---
+
+### §10.4-GOLD — ✅ VERIFIED RUNTIME (owner playtest 2026-12-05 10:25–10:33)
+
+เกมใหม่จริง ไม่ใช่เทส — ยืนยันครบทั้งลูป
+
+| ข้อ | คาดไว้ | ที่เกิดจริง |
+|---|---|---|
+| ทองเริ่มต้น | 5,000 | `Gold: 5,000 \| Day: 1` ✅ |
+| ซื้อชุดเปิด | 9 หลัง แล้วเงินหมดพอดี | `Gold: 0 \| Day: 2` หลังซื้อ 9 รายการ ✅ |
+| ข้อเสนอเงินกู้ | 10,000 · คืน 11,000 · 550/วัน · 20 วัน | ตรงทุกตัวเลขบนแผง Ape ✅ |
+| จ่ายเงินกู้ | gold 0 → 10,000 | `[LoanShark] Loan disbursed plan=STARTER_LOAN principal=10000 gold 0 -> 10000` ✅ |
+| หักงวดรายวัน | 550/วัน | debt 11,000 → **10,450** (d2) → **9,900** (d3) ✅ |
+| ค่าใช้จ่ายรายวัน | งวด 550 + opex | `Gold spent: -729` = 550 + opex 179 ✅ |
+| ผิดนัด | ไม่ควรมี | `overdue=0 · Delinquency: 0 day(s)` ✅ |
+| §25 วันเล่นจริง | ไม่เล่น = ไม่จ่าย passive | `[BuildingIncome] skipped — not a real play day (under the 150 gold threshold)` ✅ |
+
+**EditMode 1694/1694 ✅ · PlayMode 50/50 ✅** (ฝั่ง owner ใน editor)
+
+> สองเทส `SleepSaveOrderingTests` ที่ตกรอบ 10:17 กลับเขียวเมื่อรันใหม่ตอนหน้าต่าง Unity focus
+> → ยืนยันว่าเป็นเรื่อง editor player loop ไม่ tick ไม่ใช่โค้ด (ดูหลักฐานเวลา 0.28s/4000 รอบ)
+
+#### ⚠️ เจอใหม่ระหว่าง verify — Economy Dashboard นับสะสม ไม่ใช่รายวัน
+
+| วัน | Dashboard "Income today" | "Expense today" | Day Conclusion |
+|---|---|---|---|
+| d2 | 15,000 | 5,729 | −729 |
+| d3 | 15,000 | 6,458 | −729 |
+
+15,000 = SaveLoadSync 5,000 (เกมใหม่) + เงินกู้ 10,000 · expense เพิ่มวันละ 729 = **สะสมทั้ง session**
+
+ต้นเหตุ: `LedgerSystem.ResetTodaySummary()` มี caller เดียวคือ `SleepSequence.cs:106`
+แต่ผู้เล่นนอนผ่าน `SleepPanel.SleepSequenceRoutine` (`SleepPanel.cs:180`) ซึ่ง**ไม่เคยเรียกมัน**
+
+แผง Day Conclusion ถูกต้องเพราะมันคิดจาก balance delta (`SleepPanel.cs:451-452`) ไม่ได้ใช้ `todaySummary`
+→ แผงสองอันอ่านคนละแหล่ง เลยไม่ตรงกัน · **ยังไม่แตะ รอ owner อนุมัติ**
