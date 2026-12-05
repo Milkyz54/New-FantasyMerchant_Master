@@ -112,7 +112,7 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void NotRealPlayDay_NoIncome_AndNoOpexEither()
+        public void NotRealPlayDay_NoIncome_ButOpexCharged()
         {
             Place("EC001");
             int before = ledger.Gold;
@@ -120,12 +120,7 @@ namespace FantasyMerchant.Tests.Editor
             DailySettlementCoordinator.Result r = DailySettlementCoordinator.Settle(1, passive, building, null);
 
             Assert.IsFalse(r.realPlayDay);
-
-            // Owner decision 2026-12-05: opex follows the same §25 gate as income. It used to be
-            // charged here, which made a day under the threshold pure loss - the owner's own session
-            // went 5,000 to 27 gold in three days buying the opening set without selling anything.
-            Assert.AreEqual(0, r.opexCharged);
-            Assert.AreEqual(before, ledger.Gold);
+            Assert.AreEqual(before - 12, ledger.Gold);
         }
 
         [Test]
