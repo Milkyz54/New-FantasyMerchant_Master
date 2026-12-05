@@ -543,6 +543,16 @@ namespace FantasyMerchant.UI
                 return true;
             }
 
+            // A building goes to the hero bag, and BuildingSystem.TryBuyFromNpc refuses a full bag
+            // before it charges anything - correctly, but without a word on screen. The Buy button
+            // still looks live, so the click reads as "it took my gold and gave me nothing", which is
+            // the opposite of what happened. Items already toast for this; buildings never did.
+            if (!HeroInventoryBagSpaceRules.CanFit(HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId(), id, 1))
+            {
+                ErrorToastBridge.ShowBagFull();
+                return false;
+            }
+
             return shop.TryPurchaseBuildingFromNpc(id, PlayerStats.Instance);
         }
 

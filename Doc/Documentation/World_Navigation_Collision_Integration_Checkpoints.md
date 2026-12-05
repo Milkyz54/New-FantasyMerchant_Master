@@ -3605,3 +3605,68 @@ Console `Errors 0` ตลอด รวมช่วงตีบอสบุกเ
 > หมายเหตุ: ชุดเทสเดิมลบคีย์ `FantasyMerchant.SaveFile` ใน SetUp/TearDown อยู่แล้ว
 > (`SaveSystemTests`, `ErrorUxP1CTests`, `BuildingDamageSaveV9Tests`) → **รัน batch เสร็จคือไม่มีเซฟ**
 > ซึ่งพอดีกับที่ §10.4 ต้องเทสด้วยเซฟใหม่ — กด Play ได้เลย
+
+---
+
+### §SHOP-BAGFULL — กดซื้ออาคารแล้วเงียบ เพราะกระเป๋าฮีโร่เต็ม (owner แจ้งจาก playtest 2026-12-05)
+
+owner รายงานว่า "บางรายการกดซื้อแล้วไม่หักเงิน" — **ไม่ใช่บั๊กเงิน** เงินไม่ถูกหักเพราะการซื้อ
+ถูก**ปฏิเสธ**ตั้งแต่ก่อนจะคิดเงิน แต่ไม่มีอะไรบอกผู้เล่นเลย
+
+#### หลักฐานจาก console ของ owner
+
+```
+[NpcShop] TryBuyFromNpc("SE001"): return true — paid 300G, hero bag +1 'SE001'
+[NpcShop] TryBuyFromNpc("EC002"): return true — paid 800G, hero bag +1 'EC002'
+[NpcShop] TryBuyFromNpc("SE002"): return false — hero bag full for 'SE002'
+[NpcShop] TryBuyFromNpc("SV004"): return false — hero bag full for 'SV004'
+[NpcShop] TryBuyFromNpc("SE003"): return false — hero bag full for 'SE003'
+[NpcShop] TryBuyFromNpc("EC003"): return false — hero bag full for 'EC003'
+```
+
+`BuildingSystem.cs:385-389` เช็กที่ว่างในกระเป๋า**ก่อน** `TryRecordExpense` — ลำดับถูกต้องแล้ว
+เงินปลอดภัย แต่ `NpcShopPanel.TryPurchase` เอา bool กลับมาแล้ว**ทิ้ง**
+
+| สาขา | ซื้อไม่ได้แล้วทำอะไร |
+|---|---|
+| ไอเทม (`purchaseAsItem`) | `ErrorToastBridge.ShowBagFull()` ✅ มีมาตลอด |
+| **อาคาร** | `return shop.TryPurchaseBuildingFromNpc(...)` ❌ **ไม่บอกอะไรเลย** |
+
+ปุ่ม Buy ยัง interactable (เพราะ `purchaseGateOk` ดูแค่ dual gate) และเงินพอ → ผู้เล่นเห็นแค่
+"กดแล้วไม่เกิดอะไร" ซึ่งอ่านได้ว่า "ร้านกินเงินไปแล้วไม่ได้ของ" — ตรงข้ามกับที่เกิดจริง
+
+#### แก้จุดเดียว — `NpcShopPanel.cs:546` (`Assets/Scripts/UI/*` = โซนที่อนุญาต)
+
+เช็กที่ว่างก่อนเรียกซื้อ แล้ว toast แบบเดียวกับสาขาไอเทม · ไม่แตะ `BuildingSystem` ซึ่งทำถูกอยู่แล้ว
+
+#### เทส 3 ตัว + negative control (`NpcShopBuildingBagFullV9Tests`)
+
+| เทส | ก่อนแก้ | หลังแก้ |
+|---|---|---|
+| `TheShopPanel_SaysSomething_WhenTheBagIsFull` | 🔴 **Failed** | ✅ |
+| `AFullHeroBag_RefusesTheBuilding_WithoutTakingAnyGold` | ✅ | ✅ |
+| `AnEmptyHeroBag_HasRoom_ForTheSameBuilding` | ✅ | ✅ |
+
+สองตัวหลังเป็นคู่กัน — ตัวที่สองกันไม่ให้ตัวแรกผ่านด้วยเหตุผลอื่น (ถ้ากระเป๋าว่างแล้วยังใส่ไม่ได้
+แปลว่าที่ปฏิเสธไม่ใช่เพราะเต็ม) และตัวแรกยืนยันสิ่งที่ owner ถาม: **เงินไม่ขยับจริง**
+เติมกระเป๋าด้วย id ที่ไม่ซ้ำกัน 20 ช่อง เพราะ id ซ้ำจะ stack แล้วกระเป๋าจะไม่เต็มจริง
+
+**EditMode 1694/1694 ✅ · PlayMode 50/50 ✅**
+
+#### ⚠️ ยังไม่ได้แก้ — ทำไมกระเป๋าถึงเต็มตั้งแต่ Day 2 ของเกมใหม่
+
+จาก console ของ owner รอบเดียวกัน: `[MerchantExp] +25 from building_buy:EC002 (Lv.6, total=1095)`
+— **Merchant Lv.6 ในเกมที่เพิ่งเริ่มวันที่ 2** และร้านขึ้น "Need Hero Lv.7" แปลว่าประตู merchant ผ่านแล้ว
+
+`PrepareNewGame` สร้าง `GameSaveFile` ใหม่ แต่ระบบที่เก็บของตัวเองใน PlayerPrefs **ไม่ถูกล้าง**:
+`GameSaveHeroEquipmentWireBridge.WritePrefsIfPresent` ข้ามเมื่อ json ว่าง (= ไม่เขียนทับ)
+แล้ว `TryApplySaved()` ก็โหลดของเก่ากลับมา → **เกมใหม่ได้กระเป๋าฮีโร่ + EXP พ่อค้าของรอบก่อน**
+
+รากเดียวกับบั๊กทองใน §10.4-GOLD-NEWGAME เป๊ะ ๆ — ไฟล์เซฟใหม่ปล่อยฟิลด์ว่าง แล้วฝั่ง apply
+ตีความว่า "ไม่ต้องเปลี่ยน" แทนที่จะเป็น "ล้าง"
+
+มี `PlayerPrefsKey` แบบนี้ **15 ระบบ** (hero inventory, merchant progression, equipment upgrade/
+durability, hero/skill progression, house tier/decoration, Zincrae friendship, utility placement ฯลฯ)
+`HeroInventorySaveBridge.ClearSaved()` มีอยู่แล้วแต่ **ไม่มีใครเรียก**
+
+→ blast radius กว้างกว่าที่แก้รอบนี้มาก **รอ owner อนุมัติก่อน**
