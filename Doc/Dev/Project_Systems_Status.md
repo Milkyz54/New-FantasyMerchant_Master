@@ -361,6 +361,12 @@
 > owner เล่นเกมใหม่จริงครบลูป: เปิดเกม 5,000 → ซื้อชุดเปิด 9 หลังเงินหมดพอดี → กู้ STARTER_LOAN ได้
 > → งวด **550/วัน** หักจริง (หนี้ 11,000 → 10,450 → 9,900) → overdue 0 · ดู **§10.4-GOLD**
 > การจำลอง §16.3 ต้องใช้ 5,000 เป็นฐาน
+> 
+> ⚠️ **เกมใหม่เคยสืบทอด progress ของรอบก่อน — แก้แล้ว 2026-12-05** (option A, owner เคาะ)
+> owner เจอ: เกมใหม่วันที่ 1 ขึ้น `[MerchantExp] +15 from sleep_day:1 (Lv.6, total=945)` · กระเป๋าฮีโร่เต็ม · ร้านอาคารขึ้น "Need Hero Lv.7"
+> ต้นเหตุเดียวกับบั๊กทองเริ่มต้น: `PrepareNewGame` สร้าง save file ใหม่ แต่ **15 ระบบที่เก็บ PlayerPrefs เองอยู่นอกไฟล์นั้น**
+> → ล้าง merchant exp / กระเป๋าฮีโร่ / hero exp+unlock ตอน New Game · ดู **§NEWGAME-PROFILE**
+> ยังไม่ครอบ: skill progression (บริดจ์ไม่มี `ClearSaved`) และ equipment upgrade/durability — **รอ owner ตัดสิน**
 
 > ✅ **งานนี้เข้ากับ feature freeze พอดี** — เป็นการ**วัดและปรับบาลานซ์ล้วน** ไม่มีระบบใหม่
 

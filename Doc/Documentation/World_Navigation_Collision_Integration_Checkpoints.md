@@ -3768,3 +3768,76 @@ payback 22-28 วัน เทียบกับ 16-21 วันของอา�
 ถ้าจะใช้สูตรเดียวกันคือ WT002 → 1,400/วัน, WT003 → 3,500/วัน
 
 ---
+
+---
+
+## §NEWGAME-PROFILE — New Game ไม่สืบทอด progress ของรอบก่อน (option A, owner 2026-12-05)
+
+### อาการที่ owner เจอ
+
+เปิดเกมใหม่วันที่ 1 แต่ log ขึ้น `[MerchantExp] +15 from sleep_day:1 (Lv.6, total=945)`
+วันที่ 2 กระเป๋าฮีโร่เต็มตั้งแต่ต้น · ร้านอาคารขึ้น "Need Hero Lv.7"
+
+### ต้นเหตุ — error class เดียวกับบั๊กทองเริ่มต้น
+
+`PrepareNewGame` สร้าง `GameSaveFile` ใหม่ แต่ **ระบบที่เก็บ PlayerPrefs ของตัวเองอยู่นอกไฟล์นั้น**
+
+`GameSaveHeroEquipmentWireBridge.cs:52-54` เขียนแค่ 3 key และเขียน**เฉพาะเมื่อ json ไม่ว่าง**
+(`WritePrefsIfPresent`, บรรทัด 75-83) → ของเดิมรอดมาทั้งก้อน แล้ว `TryApplySaved()` โหลดกลับเข้าไป
+
+ทั้งโปรเจกต์มี **15 ระบบ** ที่มี `public const string PlayerPrefsKey` ของตัวเอง · ไม่มีอันไหนถูกล้างตอน New Game
+
+ลบ PlayerPrefs อย่างเดียวไม่พอ เพราะ host โหลดค่าเข้า **ระบบที่ยังมีชีวิต** ตอน startup
+ก่อนหน้าจอ title จะโผล่ด้วยซ้ำ:
+- `MerchantProgressionRuntimeBootstrap` — `[RuntimeInitializeOnLoadMethod(AfterSceneLoad)]` → `TryApplySaved()`
+- `HeroProgressionRuntimeHost.cs:55-57` — `if (unlock != null && !HeroProgressionSaveBridge.TryApplySaved()) unlock.ApplyDefaultNewGameState();`
+
+### การแก้ (option A — ไฟล์เดียว, ใช้ public API ที่มีอยู่แล้วทั้งหมด)
+
+`Assets/Scripts/UI/OnboardingEntrySaveSlotBridge.cs` (+30 บรรทัด, ไม่ลบอะไร)
+
+เพิ่ม `private static void ResetProfileScopedProgress()` และเรียกมันต่อจาก
+`OnboardingNewGameSessionResetBridge.ApplyForNewGame()` — **ก่อน** `save.ApplySaveFile(fresh)`
+(ลำดับสำคัญ: ApplySaveFile โหลดกระเป๋าฮีโร่กลับ ถ้าล้างทีหลังก็เท่าทุน)
+
+| ระบบ | ล้าง storage | ล้างระบบที่กำลังรัน |
+|---|---|---|
+| Merchant exp/level | `MerchantProgressionSaveBridge.ClearForTests()` | `SetTotalExp(0)` (sync PlayerStats level → 1 ด้วย) |
+| กระเป๋าฮีโร่ | `HeroInventorySaveBridge.ClearSaved()` | — (ApplySaveFile จะ seed ใหม่) |
+| Hero exp/level | `HeroProgressionSaveBridge.ClearSaved()` | `ApplyExpRows(null)` (clear dict ก่อนใส่ → wipe สะอาด) |
+| ฮีโร่ที่ปลดล็อก + active | ^ key เดียวกัน | `ApplyDefaultNewGameState()` → เหลือ HR000 |
+
+**ไม่เพิ่มเมธอดใหม่ในไฟล์ระบบใดเลย** — เรียกของที่ public อยู่แล้วทั้งหมด
+ใช้ชื่อ fully-qualified (`FantasyMerchant.Economy.*` ฯลฯ) เหมือนที่ไฟล์นี้ทำกับ `FarmDecorationPlacedEntry`
+เพื่อไม่ให้ `using FantasyMerchant.Core` ชนกับ type ชื่อซ้ำ
+
+**ทำไมไม่ใส่ใน `OnboardingNewGameSessionResetBridge`** (ซึ่งดูเป็นที่ที่ถูกกว่าตามสถาปัตยกรรม):
+เพราะจะกลายเป็นแตะ 2 ไฟล์แทน 1 และไฟล์นั้นทำงานดีอยู่แล้ว — ตามกฎ "แก้เฉพาะจุด"
+
+### Test — `NewGameProfileResetV9Tests.cs` (ใหม่, 5 เคส)
+
+เรียก `ResetProfileScopedProgress()` ผ่าน reflection ไม่เรียก `PrepareNewGame`
+(PrepareNewGame ลบเซฟจริงและเขียน PlayerPrefs จริง — เทสไม่ควรทำกับเครื่อง owner)
+SetUp/TearDown สำรองและคืน 3 key จริงใน registry ทุกครั้ง → ข้อมูลเล่นของ owner ไม่หาย
+
+| เคส | ยืนยันว่า |
+|---|---|
+| `AFreshProfile_DropsTheMerchantLevelCarriedOverFromTheLastRun` | exp 945 → 0, level → 1, key หาย |
+| `AFreshProfile_DropsTheHeroLevelsCarriedOverFromTheLastRun` | hero level → 1 (ประตู "Need Hero Lv.7" อ่านค่านี้) |
+| `AFreshProfile_ForgetsTheStoredHeroBag` | key กระเป๋าหาย |
+| `AFreshProfile_StartsWithTheMerchantAsTheOnlyHero` | active = HR000, HR001 ล็อกกลับ |
+| `NewGame_RunsTheReset_BeforeItAppliesTheFreshSaveFile` | pin ลำดับในซอร์ส |
+
+**Negative control** (2 แผล: ถอด call site + ล้างไส้เมธอด): **5/5 พัง** · คืนไฟล์แล้วยืนยัน diff เหลือ +30
+
+### ยังไม่ครอบ — ขอ owner ตัดสิน (รูปแบบเดียวกันทั้งหมด)
+
+| ระบบ | ทำไมยังไม่แก้ | ถ้าจะแก้ |
+|---|---|---|
+| **Skill progression** | `SkillProgressionSaveBridge` **ไม่มี `ClearSaved`** และ `SkillProgressionSystem` มีแค่ `ResetRuntimeForTests()` → ต้องเพิ่มเมธอดในไฟล์ระบบที่ stable | ต้องเพิ่ม `ClearSaved()` ในบริดจ์ |
+| **Equipment upgrade** | มี `ClearSaved()` พร้อมใช้ แต่ owner เคาะ option A ตามอาการที่เห็น (merchant + กระเป๋า) — อันนี้ยังไม่เคยเห็นอาการ | +1 บรรทัด |
+| **Equipment durability** | เหมือนกัน | +1 บรรทัด |
+| อีก 9 key (clock, position, house, zincrae, utility ฯลฯ) | ต้องดูทีละอันว่าเป็น progress หรือ world state | — |
+
+หมายเหตุ: equipment 2 ตัวนั้นอยู่ใน 3 key ที่ `WritePrefsIfPresent` เขียน แปลว่าเกมใหม่
+**สืบทอดอุปกรณ์ที่อัปเกรด/สึกหรอของรอบก่อน** ด้วยกลไกเดียวกันแน่นอน ไม่ใช่การเดา

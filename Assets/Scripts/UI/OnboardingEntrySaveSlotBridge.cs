@@ -94,6 +94,7 @@ namespace FantasyMerchant.UI
             SaveSystemSavePayloadParseRules.DeleteStoredSave();
             PlayerPrefs.Save();
             OnboardingNewGameSessionResetBridge.ApplyForNewGame();
+            ResetProfileScopedProgress();
 
             // ApplySaveFile below pushes this file's gold straight into the ledger, so leaving gold
             // unset handed the player 0 and silently undid the starting gold the bootstrap had just
@@ -118,6 +119,35 @@ namespace FantasyMerchant.UI
                 farmDecorationTabInventory = new InventoryItemSnapshot[0]
             };
             save.ApplySaveFile(fresh);
+        }
+
+        /// <summary>
+        /// A fresh profile must not inherit the last run's progress. ApplySaveFile writes only the
+        /// three keys the save file itself carries, and only when they are non-empty, so every system
+        /// that keeps its own PlayerPrefs came through New Game untouched: a brand new game opened on
+        /// Merchant Lv.6 with the previous run's hero bag already full.
+        ///
+        /// <para>Deleting the stored copy is not enough on its own. The merchant and hero hosts load
+        /// theirs at startup, before the title screen is ever shown, so the live systems are put back
+        /// to their defaults here as well.</para>
+        ///
+        /// <para>Not covered: skill progression. Its bridge has no clear of its own and its system
+        /// exposes only a test reset - adding either is a change to a stable file, so it waits for the
+        /// owner (noted in the checkpoint).</para>
+        /// </summary>
+        private static void ResetProfileScopedProgress()
+        {
+            // Fully qualified, like FarmDecorationPlacedEntry above: this file keeps a single using of
+            // FantasyMerchant.Core so the save types it names cannot go ambiguous.
+            // SetTotalExp(0) also rewrites the stored value, so the delete that follows is the tidy-up.
+            FantasyMerchant.Economy.MerchantProgressionSystem.Instance?.SetTotalExp(0);
+            FantasyMerchant.Economy.MerchantProgressionSaveBridge.ClearForTests();
+
+            FantasyMerchant.Inventory.HeroInventorySaveBridge.ClearSaved();
+
+            FantasyMerchant.Hero.HeroProgressionSaveBridge.ClearSaved();
+            FantasyMerchant.Hero.HeroProgressionSystem.Instance?.ApplyExpRows(null);
+            FantasyMerchant.Hero.HeroUnlockStateSystem.Instance?.ApplyDefaultNewGameState();
         }
 
         public static void SyncActiveSlotAfterSave()
