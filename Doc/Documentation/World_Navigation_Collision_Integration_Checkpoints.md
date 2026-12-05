@@ -3550,3 +3550,58 @@ Console `Errors 0` ตลอด รวมช่วงตีบอสบุกเ
 แผน §10.2 สั่งให้มี **coverage warning ก่อนกดกู้** (เตือนเมื่อ surplus ÷ งวด < 1.5) · ยังไม่มีในเกม
 ผู้เล่นกดกู้โดยไม่เห็นตัวเลขงวดเลย · และ `CityFinanceSystem.cs:305` `remainingDays` ลดเฉพาะวันที่จ่ายได้
 → **พลาดแล้วหนี้ไม่มีวันหมดอายุ** รวมกับ §21 อาแปะวันที่ 4 เป็นวงจรที่ออกยาก — ต้องดูใน §16.3
+
+---
+
+### §10.4-GOLD-NEWGAME — ปุ่ม New Game ล้างทองเริ่มต้นเป็น 0 (owner อนุมัติ 2026-12-05)
+
+เจอตอนไปไล่ว่า "จะเทส §10.4 ในเกมยังไง" — ไม่ใช่งานที่วางไว้ แต่มันทำให้ §10.4 วัดผลไม่ได้เลย
+
+#### เส้นทางของบั๊ก
+
+| # | ที่ไหน | เกิดอะไร |
+|---|---|---|
+| 1 | `GameBootstrapper.cs:132-135` | ไม่มีเซฟ → `SetStartingGold(5000)` → ทอง **5,000** ✅ |
+| 2 | `OnboardingTitleScreenModal.cs:153` | กด **New Game** → `PrepareNewGame(save)` |
+| 3 | `OnboardingEntrySaveSlotBridge.cs:98` | สร้าง `fresh = new GameSaveFile{...}` โดย**ไม่เซ็ต `gold`** → `gold = 0` |
+| 4 | `SaveSystem.cs:159` → `:359` | `ApplyGold(0)` หัก `SaveLoadSync` เท่ายอดทั้งหมด → **ทอง 0** |
+
+`SetStartingGold` ถูกเรียกแค่ที่เดียวในเกมทั้งเกม และไม่มี onboarding ไหนเติมทองให้
+**ค่า 15,000 เดิมก็ไม่เคยถึงผู้เล่นที่กด New Game เหมือนกัน** — ทุกคนเริ่มที่ 0 มาตลอด
+ไม่มีเทสจับได้เพราะไม่มีเทสไหนเรียก `PrepareNewGame` และเทสเรื่องทองทุกตัวเซ็ตยอดเองก่อน
+
+#### แก้ 2 บรรทัด (ทาง A ที่ owner เลือก)
+
+| ไฟล์ | แก้ |
+|---|---|
+| `GameBootstrapper.cs:89` 🔒 | `private const` → `internal const` (เปลี่ยน accessibility เท่านั้น ไม่แตะพฤติกรรม) |
+| `OnboardingEntrySaveSlotBridge.cs:104` | `+ gold = GameBootstrapper.DefaultPlayStartingGold,` |
+
+อ่านค่าคงที่ ไม่ก๊อปเลข 5,000 มาวางซ้ำ — ก๊อปไว้คือสาเหตุที่บั๊กนี้มองไม่เห็นตั้งแต่แรก
+`internal` ใช้ได้เพราะ Core กับ UI อยู่ใน `FantasyMerchant.Runtime.asmdef` เดียวกัน
+แต่ assembly เทสแยกและโปรเจกไม่มี `InternalsVisibleTo` → เทสยังต้องอ่านผ่าน reflection
+
+#### Blast radius ที่ตรวจก่อนแก้
+
+- `PrepareNewGame` มี caller เดียวในเกมทั้งเกม = ปุ่ม New Game
+- ไม่มีเทสไหนเรียกหรืออ้าง `PrepareNewGame` → ไม่มีเทสที่ตรึงพฤติกรรมเดิมไว้
+- `RecordIncome("SaveLoadSync", …)` ไม่นับเป็นวันเล่นจริง (`ActivePlayDayTracker` เขียนยกเว้นไว้ชัด) → ไม่ปลุก passive income ผิดวัน
+- `internal` ไม่ทำให้เทสเดิมพัง: reflection `BindingFlags.NonPublic` ครอบ `internal` อยู่แล้ว (ถ้าเปลี่ยนเป็น `public` จะพัง)
+
+#### เทส 3 ตัว + negative control (`NewGameStartingGoldV9Tests`)
+
+| เทส | ก่อนแก้ | หลังแก้ |
+|---|---|---|
+| `NewGame_BuildsItsFreshSaveFile_WithTheBootstrapsStartingGold` | 🔴 **Failed** | ✅ |
+| `ApplyingASaveFileWithNoGold_EmptiesTheLedger` | ✅ | ✅ |
+| `ApplyingTheFreshFileThatNewGameBuilds_LeavesTheStartingGoldAlone` | ✅ | ✅ |
+
+สองตัวหลังตรึง**กลไก** (ทองในไฟล์เซฟมีอำนาจสูงสุด รวมถึงตอนเป็น 0) ไม่ใช่ผลลัพธ์
+ใช้ `saveDataVersion = 0` เพื่อให้ `ApplySaveFile` เข้า branch สั้น ไม่ไปยุ่ง static ของอาคาร/ไร่/spawn
+และไม่เรียก `PrepareNewGame` ตรง ๆ เพราะมันเขียน PlayerPrefs จริงและรีเซ็ต `GamePhaseManager`
+
+**EditMode 1691/1691 ✅ · PlayMode 50/50 ✅**
+
+> หมายเหตุ: ชุดเทสเดิมลบคีย์ `FantasyMerchant.SaveFile` ใน SetUp/TearDown อยู่แล้ว
+> (`SaveSystemTests`, `ErrorUxP1CTests`, `BuildingDamageSaveV9Tests`) → **รัน batch เสร็จคือไม่มีเซฟ**
+> ซึ่งพอดีกับที่ §10.4 ต้องเทสด้วยเซฟใหม่ — กด Play ได้เลย

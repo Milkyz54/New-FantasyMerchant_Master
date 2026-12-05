@@ -95,9 +95,13 @@ namespace FantasyMerchant.UI
             PlayerPrefs.Save();
             OnboardingNewGameSessionResetBridge.ApplyForNewGame();
 
+            // ApplySaveFile below pushes this file's gold straight into the ledger, so leaving gold
+            // unset handed the player 0 and silently undid the starting gold the bootstrap had just
+            // set. Read the bootstrap's own constant, not a second copy of the number.
             var fresh = new GameSaveFile
             {
                 saveDataVersion = 1,
+                gold = GameBootstrapper.DefaultPlayStartingGold,
                 currentDay = 1,
                 totalGameDaysElapsed = 0,
                 isFirstSession = true,

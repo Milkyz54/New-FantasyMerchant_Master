@@ -86,7 +86,7 @@ namespace FantasyMerchant.Core
         /// real session, because nobody ever needed to borrow.
         /// Only applied on a fresh save (see the HasSaveFile guard below); existing saves keep their gold.
         /// </summary>
-        private const int DefaultPlayStartingGold = 5000;
+        internal const int DefaultPlayStartingGold = 5000;
 
         private void Awake()
         {
