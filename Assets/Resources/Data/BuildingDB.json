@@ -561,7 +561,7 @@
       "unlockLevel": 1,
       "opexGold": 6,
       "opexIntervalHours": 1,
-      "incomePerDay": 0,
+      "incomePerDay": 14,
       "opexPerDay": 6
     },
     {
@@ -584,7 +584,7 @@
       "unlockLevel": 1,
       "opexGold": 10,
       "opexIntervalHours": 1,
-      "incomePerDay": 0,
+      "incomePerDay": 27,
       "opexPerDay": 10
     },
     {
@@ -607,7 +607,7 @@
       "unlockLevel": 1,
       "opexGold": 20,
       "opexIntervalHours": 1,
-      "incomePerDay": 0,
+      "incomePerDay": 49,
       "opexPerDay": 20
     },
     {
@@ -699,7 +699,7 @@
       "unlockLevel": 1,
       "opexGold": 500,
       "opexIntervalHours": 24,
-      "incomePerDay": 0,
+      "incomePerDay": 33,
       "opexPerDay": 10
     },
     {

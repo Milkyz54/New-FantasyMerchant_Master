@@ -68,11 +68,17 @@ namespace FantasyMerchant.Tests.Editor
         [TestCase("AM007", 81, 32)]
         [TestCase("RS001", 200, 80)]
         [TestCase("RS003", 1800, 720)]
-        [TestCase("PR001", 0, 6)]
-        [TestCase("PR003", 0, 20)]
+        // V9 §9.4 said these earn nothing because their payoff is the material they make.
+        // Nothing makes it: PR001-003 and WT001 appear in no runtime code at all, so buying one
+        // was pure loss. Owner decision 2026-12-05 - give them 70% of the §9.3 rate, which lands
+        // payback at 22-28 days against 16-21 for a building that only earns.
+        [TestCase("PR001", 14, 6)]
+        [TestCase("PR002", 27, 10)]
+        [TestCase("PR003", 49, 20)]
+        // AF001 keeps 0: the pen is wired to AnimalFarmSystem and already pays in produce.
         [TestCase("AF001", 0, 24)]
         [TestCase("RD001", 0, 0)]
-        [TestCase("WT001", 0, 10)]    // Q17: floor(2% × 500)
+        [TestCase("WT001", 33, 10)]   // opex Q17: floor(2% × 500); income per the 2026-12-05 decision
         [TestCase("WT002", 0, 400)]   // Q17
         [TestCase("WT003", 0, 1000)]  // Q17
         [TestCase("UT001", 0, 0)]     // Q17: UT stays 0

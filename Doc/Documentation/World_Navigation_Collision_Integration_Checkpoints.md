@@ -3715,3 +3715,56 @@ durability, hero/skill progression, house tier/decoration, Zincrae friendship, u
 
 owner ยืนยันว่าไม่ได้กดเรียกบอสเอง และนาฬิกาในภาพคือ **Day 10:34 / 11:54** → ตรงเวลา raid พอดี
 `[CityDefense] CITY_MARKET_HALL took 10 siege damage` จึงเป็นพฤติกรรมตามตาราง ไม่ใช่ของเสีย
+
+---
+
+## §9.4-REV — อาคารผลิต/กำจัดของเสีย ให้รายได้ 70% (owner decision 2026-12-05)
+
+### ปัญหา
+
+V9 §9.4 ตั้งใจให้ PR001-003 / WT001 / AF001 `incomePerDay = 0` เพราะ "ผลตอบแทนคือวัตถุดิบที่มันผลิต"
+BuildingDB ยังเขียนไว้ครบ — "+Wood auto", "+Iron auto", "+Crystal", "Recycle plants" พร้อม capacity
+
+แต่ `grep -rn "PR001\|PR002\|PR003\|WT001" Assets/Scripts` = **ไม่มี runtime code อ้างถึงเลย**
+→ ระบบผลิตไม่เคยถูกสร้าง อาคารพวกนี้จึง **จ่าย opex ทุกวันโดยไม่คืนอะไรเลย**
+ผู้เล่นใหม่ที่มี 5,000 ซื้อ Sawmill + Livestock Pen = ติดลบ 1,600 แล้วจ่ายค่าดูแลไปเรื่อย ๆ
+
+`PassiveIncomeSystem.cs:136` ข้าม `def.incomePerDay <= 0` → ไม่มีทางได้เงินจากมันแม้แต่บาทเดียว
+
+### การแก้ (CSV tuning เท่านั้น — ไม่มีโค้ดใหม่)
+
+`Assets/Resources/Data/BuildingDB.json` แก้ 4 ค่า (`git diff --stat` = 4 insertions / 4 deletions)
+
+| id | ชื่อ | buy | income/day (เดิม 0) | opex/day | net | payback |
+|---|---|---|---|---|---|---|
+| PR001 | Sawmill | 200 | **14** | 6 | +8 | 25 วัน |
+| PR002 | Iron Foundry | 400 | **27** | 10 | +17 | 24 วัน |
+| WT001 | Organic Composter | 500 | **33** | 10 | +23 | 22 วัน |
+| PR003 | Research Laboratory | 800 | **49** | 20 | +29 | 28 วัน |
+| AF001 | Livestock Pen | 1400 | **0 (ไม่แก้)** | 24 | — | จ่ายเป็นผลผลิต |
+
+สูตร: 70% ของอัตรา §9.3 (k = 0.10 / 0.095 / 0.0875 ตามช่วงราคา) · opex ไม่แตะ
+**AF001 คงไว้ที่ 0** เพราะมันเป็นหลังเดียวใน 5 หลังที่ wiring จริง — `AnimalFarmSystem.LivestockPenBuildingId`
+ถ้าให้ gold ด้วยจะกลายเป็นจ่ายค่าอาคารเดียวกันสองรอบ
+
+payback 22-28 วัน เทียบกับ 16-21 วันของอาคารที่ "ทำเงินอย่างเดียว"
+→ ยังด้อยกว่า Tavern/Inn ชัดเจน แต่ไม่ใช่กับดักอีกต่อไป · และเหลือที่ให้ลดลงถ้าระบบผลิตมาจริงในอนาคต
+
+### Test
+
+- `BuildingDailyIncomeOpexV9Tests.cs` — แก้ TestCase 3 แถวที่ pin เจตนาเดิม (0) + เพิ่ม PR002
+  **แจ้งเพื่อความโปร่งใส:** เทสนี้เดิม pin §9.4 ว่า income = 0 ไว้ถูกต้องตามดีไซน์เก่า
+  การแก้ครั้งนี้คือเปลี่ยน **ดีไซน์** ตามที่ owner เคาะ ไม่ใช่แก้เทสให้ผ่าน (V9 §16.4)
+- `ProductionBuildingIncomeV9Tests.cs` (ใหม่, 9 เคส) — pin **กรอบ** ไม่ใช่ตัวเลข
+  `FastestAllowedPaybackDays = 22` / `SlowestAllowedPaybackDays = 30`
+  ถ้าใครปรับตัวเลขหลุดกรอบ (เร็วกว่าอาคารทำเงินล้วน หรือกลายเป็นกับดักอีก) เทสจะดัก
+
+**Negative control:** ย้อน income กลับเป็น 0 ทั้ง 4 → 12 เคสพัง · คืนค่าแล้วยืนยัน 4 บรรทัดกลับมาครบ
+
+### ยังค้าง — ขอ owner ตัดสิน
+
+`WT002` (buy 20,000 · opex 400/วัน) และ `WT003` (buy 50,000 · opex 1,000/วัน) ยัง income = 0 เหมือนกัน
+ผมไม่แก้เพราะอยู่นอกชุดที่ owner เคาะ (ภาพที่แคปคือ 5 หลังระดับ Lv.1) และราคาคนละสเกล
+ถ้าจะใช้สูตรเดียวกันคือ WT002 → 1,400/วัน, WT003 → 3,500/วัน
+
+---
