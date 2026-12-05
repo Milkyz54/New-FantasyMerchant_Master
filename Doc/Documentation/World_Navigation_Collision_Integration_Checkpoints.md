@@ -3841,3 +3841,77 @@ SetUp/TearDown สำรองและคืน 3 key จริงใน regist
 
 หมายเหตุ: equipment 2 ตัวนั้นอยู่ใน 3 key ที่ `WritePrefsIfPresent` เขียน แปลว่าเกมใหม่
 **สืบทอดอุปกรณ์ที่อัปเกรด/สึกหรอของรอบก่อน** ด้วยกลไกเดียวกันแน่นอน ไม่ใช่การเดา
+
+---
+
+## §25-OPEXGATE — opex เก็บเฉพาะ real play day เหมือนรายได้ (owner เคาะทาง B, 2026-12-05)
+
+### อาการที่ owner เจอใน playtest
+
+ซื้ออาคาร 9+ หลัง แต่ไม่ได้ขายของ → ทุกวันขึ้น
+
+```
+[BuildingIncome] skipped - not a real play day (under the 150 gold threshold)
+[DailySettlement] day=2 realPlayDay=False opex=6
+[DailySettlement] day=3 realPlayDay=False opex=167
+```
+
+ทอง 5,000 → 4,800 → 194 → **27** ใน 3 วัน · จ่าย opex อย่างเดียว ไม่ได้รายได้เลยสักวัน
+
+### ต้นเหตุ
+
+`DailySettlementCoordinator.Settle()` ขั้น (2) income มี gate §25 แต่ขั้น (3) opex ไม่มี
+คอมเมนต์เดิมเขียนไว้ตรง ๆ ว่า **"opex — always"** → เจตนาเดิมคือกัน AFK นอนรัวเก็บเงิน
+แต่ผลคือมันไปลงโทษผู้เล่นใหม่ที่ยังค้าขายไม่เป็นด้วย
+
+### การแก้ — 1 เงื่อนไข
+
+`Assets/Scripts/City/DailySettlementCoordinator.cs:115`
+
+```diff
+- if (buildings != null)
++ if (result.realPlayDay && buildings != null)
+```
+
+ตรวจแล้วว่า `ChargeDailyOpex` มี caller เดียวคือบรรทัดนี้ → ปิดครบจุดเดียว
+หนี้ opex ค้างจากเมื่อวานยังเก็บเหมือนเดิม ที่ขั้น DebtPaydown (1b) ซึ่งอยู่ก่อน gate
+
+### ⚠️ ไม่ได้ gate — คนละสายกัน
+
+`CityFinanceSystem.TickDailyFinance()` (ขั้น 4) ยังเก็บทุกวันเหมือนเดิม:
+**DailyMaintenance** (ค่าดูแลเมืองจาก CSV) และ **งวดเงินกู้** — owner สั่งแค่ opex ของอาคาร
+
+### Test — กระทบ 8 เคส ใน 4 ไฟล์ (owner อนุมัติทาง A)
+
+**กลุ่ม 1 — pin ดีไซน์เก่าตรง ๆ (3 เคส)** → พลิกความคาดหวังตามดีไซน์ใหม่
+
+| เทส | เดิม → ใหม่ |
+|---|---|
+| `BuildingDailyIncomeOpexV9Tests.NotRealPlayDay_NoIncome_ButOpexCharged` | เปลี่ยนชื่อเป็น `...AndNoOpexEither` · `gold == before` |
+| `DailySettlementLp8V9Tests.AfkDay_NoIncome_ButOpexCharged` | → `...AndNoOpexSinceTheGateCoversBoth` · `opexCharged == 0` |
+| `Am007DailyIncomeV9Tests.Settlement_PaysAm007OnlyOnRealPlayDay_AndOncePerDay` | บรรทัด AFK: `beforeAfk - 32` → `beforeAfk` |
+
+**กลุ่ม 2 — ฉากทดสอบไปไม่ถึงแล้ว (5 เคส)** — assertion ไม่ได้ผิด แต่ fixture สร้างสถานการณ์ไม่ได้อีก
+
+`DailySettlementLp8V9Tests.NotEnoughGoldForInstallment_...` → `UnpaidMaintenanceDebt` 6 → **0**
+(วัน AFK ไม่มี opex แล้ว · ที่ทำให้ overdue คืองวดเงินกู้ ไม่ใช่ opex)
+
+`OpexDebtV9Tests` 4 เคส — ไฟล์นี้เทสระบบ K2 "opex จ่ายไม่ไหวกลายเป็นหนี้"
+เดิมใช้**วัน AFK** เป็นตัวสร้าง opex ที่จ่ายไม่ไหว — พอ opex ไม่ถูกเก็บก็ไม่มีหนี้ให้เทส
+
+สำคัญ: บนวัน real play day **income จ่ายก่อน opex เสมอ** (ขั้น 2 ก่อน 3)
+→ EC001 (+30/-12) ไม่มีทางค้างอีกแล้ว ต้องใช้อาคารที่ **opex > income**
+
+เปลี่ยน fixture เป็น **WT002** (income 0 / opex 400) — เลือกตัวนี้เพราะ `grep` แล้ว**ไม่มี runtime code อ้างถึงเลย**
+(AF001 ก็ income 0 แต่พ่วงกับ AnimalFarmSystem / barn portal / animal proxy — เสี่ยงใน EditMode)
+
+เพิ่ม helper `OpenTheRealPlayDayGate()` — บันทึกขาย 150 แล้ว**หักออกเท่าเดิมทันที** เพราะ
+tracker นับเฉพาะรายรับ → เปิด gate ได้โดยยอดทองคงเดิม สมการณ์ "จ่ายไม่ไหว" ยังเกิดได้เหมือนเดิม
+
+ตัวเลขเลื่อนตาม opex ของ WT002: 12 → 400, 24 → 800 · **ไม่มี assertion ไหนหายไป**
+
+### ข้อสังเกตที่ควรรู้ — K2 แคบลงมาก
+
+ก่อนหน้านี้ "opex จ่ายไม่ไหว" เกิดกับทุกวันที่เงินไม่พอ
+ตอนนี้เกิดได้เฉพาะวันที่**ขายได้ ≥150 แล้วยังจ่าย opex ไม่ไหว** ซึ่งแปลว่าต้องมีอาคารที่ opex > income
+ระบบยังใช้ได้และยังมีเทสคุม แต่เป็น corner case มากขึ้น — **ถ้า owner จะยุบ K2 ทิ้ง สั่งได้**

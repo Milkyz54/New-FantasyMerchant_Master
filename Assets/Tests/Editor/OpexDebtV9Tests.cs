@@ -54,8 +54,34 @@ namespace FantasyMerchant.Tests.Editor
             typeof(PassiveIncomeSystem).GetField("cityBuildingSystem", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(passive, city);
             passive.Initialize(ledger);
 
-            inventory.AddItem("EC001", 1);
-            Assert.IsTrue(building.TryPlaceFromInventory("EC001", Vector3.zero)); // +30 / −12 per day
+            // WT002: +0 income / -400 opex per day.
+            //
+            // This file used to place EC001 (+30 / -12) and settle an AFK day, because opex was
+            // charged on every day while income was not. Since 2026-12-05 both sit behind the same
+            // §25 gate, so opex is only charged on a day the player sold 150 gold or more - and on
+            // such a day income is paid first, at step (2), before opex at step (3). EC001 earns
+            // more than its upkeep, so it can no longer leave anything unpaid, and K2 would never
+            // trigger here again.
+            //
+            // A building whose upkeep exceeds what it earns still can, which is what K2 is for.
+            // WT002 is the clean one to use: zero income, and no runtime code references it at all,
+            // so nothing else reacts to placing one.
+            inventory.AddItem("WT002", 1);
+            Assert.IsTrue(building.TryPlaceFromInventory("WT002", Vector3.zero));
+        }
+
+        /// <summary>
+        /// Opex is only charged on a real play day. Every test here is about the day the upkeep
+        /// cannot be paid, so open that gate without handing the ledger the proceeds: record the
+        /// sale, then spend exactly it. The tracker counts income only, so the spend does not close
+        /// the gate again. <see cref="DailySettlementCoordinator"/> resets the tally per settled day,
+        /// so call this once per day under test.
+        /// </summary>
+        private void OpenTheRealPlayDayGate()
+        {
+            int threshold = ActivePlayDayTracker.ActiveDayIncomeThreshold;
+            ledger.RecordIncome("MarketSell", threshold);
+            Assert.IsTrue(ledger.TryRecordExpense("GateSaleProceeds", threshold));
         }
 
         [TearDown]
@@ -76,25 +102,29 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void NotEnoughGold_OpexBecomesDebt_GoldNeverNegative()
         {
+            OpenTheRealPlayDayGate();
+
             DailySettlementCoordinator.Result r = DailySettlementCoordinator.Settle(1, passive, building, finance);
 
             Assert.AreEqual(0, ledger.Gold);
-            Assert.AreEqual(12, r.opexUnpaidRecordedAsDebt);
-            Assert.AreEqual(12, finance.UnpaidMaintenanceDebt);
+            Assert.AreEqual(400, r.opexUnpaidRecordedAsDebt);
+            Assert.AreEqual(400, finance.UnpaidMaintenanceDebt);
         }
 
         [Test]
         public void NextDayWithGold_PaysDebtFirst_ThenNormalDay()
         {
+            OpenTheRealPlayDayGate();
             DailySettlementCoordinator.Settle(1, passive, building, finance);
-            Assert.AreEqual(12, finance.UnpaidMaintenanceDebt);
+            Assert.AreEqual(400, finance.UnpaidMaintenanceDebt);
 
-            ledger.RecordIncome("seed", 100);
+            ledger.RecordIncome("seed", 1000);
+            OpenTheRealPlayDayGate();
             DailySettlementCoordinator.Result r = DailySettlementCoordinator.Settle(2, passive, building, finance);
 
             Assert.IsTrue(r.debtPaidBeforeIncome);
             Assert.AreEqual(0, finance.UnpaidMaintenanceDebt);
-            Assert.AreEqual(100 - 12 - 12, ledger.Gold, "yesterday's debt 12 + today's opex 12 (AFK day: no income)");
+            Assert.AreEqual(1000 - 400 - 400, ledger.Gold, "yesterday's debt 400 + today's opex 400 (WT002 earns nothing)");
             int debtIdx = IndexOf("DebtPaydown");
             Assert.Less(debtIdx, IndexOf("Income"), "debt is paid before new income");
         }
@@ -102,32 +132,35 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void NotEnoughForWholeDebt_NothingHalfPaid()
         {
+            OpenTheRealPlayDayGate();
             DailySettlementCoordinator.Settle(1, passive, building, finance);
+            OpenTheRealPlayDayGate();
             DailySettlementCoordinator.Settle(2, passive, building, finance);
-            Assert.AreEqual(24, finance.UnpaidMaintenanceDebt);
+            Assert.AreEqual(800, finance.UnpaidMaintenanceDebt);
 
-            ledger.RecordIncome("seed", 20); // < 24
+            ledger.RecordIncome("seed", 500); // < 800
             Assert.IsFalse(finance.TryPayUnpaidMaintenanceDebt());
-            Assert.AreEqual(20, ledger.Gold);
-            Assert.AreEqual(24, finance.UnpaidMaintenanceDebt);
+            Assert.AreEqual(500, ledger.Gold);
+            Assert.AreEqual(800, finance.UnpaidMaintenanceDebt);
         }
 
         [Test]
         public void Debt_SurvivesSaveLoad_AndIsNotChargedAgainOnReload()
         {
+            OpenTheRealPlayDayGate();
             DailySettlementCoordinator.Settle(1, passive, building, finance);
             var file = new GameSaveFile();
             finance.PopulateLoanFieldsForSave(file);
             EconomyV9SaveBridge.PopulateCaptureFields(file);
-            Assert.AreEqual(12, file.loanUnpaidMaintenanceDebt);
+            Assert.AreEqual(400, file.loanUnpaidMaintenanceDebt);
 
             finance.RecordUnpaidOpexDebt(999); // runtime drift after the save
             finance.ApplyLoanFieldsFromSave(file);
             EconomyV9SaveBridge.ApplyFromSaveFile(file);
-            Assert.AreEqual(12, finance.UnpaidMaintenanceDebt);
+            Assert.AreEqual(400, finance.UnpaidMaintenanceDebt);
 
             Assert.IsFalse(DailySettlementCoordinator.Settle(1, passive, building, finance).settled, "same day after reload");
-            Assert.AreEqual(12, finance.UnpaidMaintenanceDebt, "no second opex charge / debt for the reloaded day");
+            Assert.AreEqual(400, finance.UnpaidMaintenanceDebt, "no second opex charge / debt for the reloaded day");
         }
 
         private static int IndexOf(string step)

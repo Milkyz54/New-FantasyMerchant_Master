@@ -8,7 +8,8 @@ namespace FantasyMerchant.City
     /// V9 §3.4 / §24 LP8 / §25 (I1) — the ONE daily settlement point, run once per new day index on
     /// <c>DailyCycleSystem.OnDayAdvanced</c> (sleep or midnight). Fixed order:
     /// (1) real play day? → (2) building income (only on a real play day; damaged buildings excluded)
-    /// → (3) opex (always, damaged excluded) → (4) loan installment → (5) overdue days → (6) Ape (&gt; 3)
+    /// → (3) opex (only on a real play day too, since 2026-12-05; damaged excluded) → (4) loan
+    /// installment → (5) overdue days → (6) Ape (&gt; 3)
     /// → (7) reset daily tallies. Steps 4–6 (and the heart-building CSV maintenance that is part of 3) are
     /// <see cref="CityFinanceSystem.TickDailyFinance"/>, which keeps its internal order.
     /// Nothing is paid at 06:00 wake-up. Guard <see cref="LastSettledDayIndex"/> is saved, so a load mid-day
@@ -105,8 +106,13 @@ namespace FantasyMerchant.City
 
             s_lastOrder.Add("Income");
 
-            // (3) opex — always (damaged buildings excluded inside)
-            if (buildings != null)
+            // (3) opex — on a real play day only, the same gate as income above (owner decision
+            // 2026-12-05). It used to run on every day, so a day under the §25 threshold charged
+            // upkeep and paid nothing back: a player who bought the opening set and had not learned
+            // to trade yet went 5,000 -> 27 gold in three days, which is the trap §25 exists to
+            // punish AFK sleeping for, applied to someone who was not AFK.
+            // Yesterday's unpaid upkeep is still collected, at the DebtPaydown step above.
+            if (result.realPlayDay && buildings != null)
             {
                 result.opexCharged = buildings.ChargeDailyOpex(dayIndex, out int unpaid);
                 if (unpaid > 0)

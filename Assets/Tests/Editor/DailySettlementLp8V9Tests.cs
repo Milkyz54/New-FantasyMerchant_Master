@@ -124,11 +124,14 @@ namespace FantasyMerchant.Tests.Editor
 
             Assert.AreEqual(0, ledger.Gold);
             Assert.AreEqual(1, finance.DelinquentDays);
-            Assert.AreEqual(6, finance.UnpaidMaintenanceDebt, "K2: unpaid SV001 opex recorded as debt");
+            // No opex is charged on a day under the §25 threshold since 2026-12-05, so there is no
+            // SV001 upkeep to go unpaid here. The installment above is what makes the day overdue.
+            // K2's own debt path is covered in OpexDebtV9Tests.
+            Assert.AreEqual(0, finance.UnpaidMaintenanceDebt);
         }
 
         [Test]
-        public void AfkDay_NoIncome_ButOpexCharged()
+        public void AfkDay_NoIncome_AndNoOpexSinceTheGateCoversBoth()
         {
             ledger.RecordIncome("seed", 10000);
 
@@ -144,7 +147,12 @@ namespace FantasyMerchant.Tests.Editor
             int afkDelta = ledger.Gold - beforeAfk;
 
             Assert.IsFalse(afk.realPlayDay);
-            Assert.Greater(afk.opexCharged, 0, "AFK still pays opex");
+
+            // Owner decision 2026-12-05: opex is gated with income, so an AFK day costs nothing at
+            // all rather than charging upkeep against nothing earned.
+            // The loan installment and the city's CSV maintenance are a different stream and are
+            // still charged here, so the day is not free - only the building upkeep is gone.
+            Assert.AreEqual(0, afk.opexCharged, "AFK no longer pays opex");
             Assert.Greater(activeDelta, afkDelta, "active day received building income, AFK day did not");
         }
 

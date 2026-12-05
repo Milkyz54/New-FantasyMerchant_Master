@@ -115,7 +115,8 @@ namespace FantasyMerchant.Tests.Editor
 
             int beforeAfk = ledger.Gold;
             DailySettlementCoordinator.Settle(1, passive, building, null);
-            Assert.AreEqual(beforeAfk - opexPerDay, ledger.Gold, "AFK: no AM007 income, opex charged");
+            // Opex follows the same §25 gate as income since 2026-12-05, so an AFK day is a no-op.
+            Assert.AreEqual(beforeAfk, ledger.Gold, "AFK: no AM007 income and no opex either");
 
             ledger.RecordIncome("MarketSell", 150);
             int beforeActive = ledger.Gold;
