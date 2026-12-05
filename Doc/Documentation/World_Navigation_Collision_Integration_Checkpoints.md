@@ -3707,3 +3707,11 @@ durability, hero/skill progression, house tier/decoration, Zincrae friendship, u
 
 แผง Day Conclusion ถูกต้องเพราะมันคิดจาก balance delta (`SleepPanel.cs:451-452`) ไม่ได้ใช้ `todaySummary`
 → แผงสองอันอ่านคนละแหล่ง เลยไม่ตรงกัน · **ยังไม่แตะ รอ owner อนุมัติ**
+
+#### แก้ความเข้าใจผิดของผมเอง — raid วันที่ 2 ไม่ใช่บั๊ก
+
+ผมอ่าน `BossEventTable.csv` ว่า `wave_001,10` คือ **วันที่ 10** — ผิด คอลัมน์นั้นชื่อ `raid_hour`
+`BossRaidManager.cs:287` ใช้ `raidWaves.Find(w => w.raidHour == hour)` → **เป็นชั่วโมงในเกม ทุกวัน**
+
+owner ยืนยันว่าไม่ได้กดเรียกบอสเอง และนาฬิกาในภาพคือ **Day 10:34 / 11:54** → ตรงเวลา raid พอดี
+`[CityDefense] CITY_MARKET_HALL took 10 siege damage` จึงเป็นพฤติกรรมตามตาราง ไม่ใช่ของเสีย
