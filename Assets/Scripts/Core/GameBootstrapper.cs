@@ -78,8 +78,15 @@ namespace FantasyMerchant.Core
         private float hourTickTimer;
         private bool bootstrapBodyRan;
 
-        /// <summary>Starting gold when <see cref="LedgerSystem"/> initializes from bootstrap (play mode).</summary>
-        private const int DefaultPlayStartingGold = 15000;
+        /// <summary>
+        /// Starting gold when <see cref="LedgerSystem"/> initializes from bootstrap (play mode).
+        /// V9 §10.4 — 5,000, down from 15,000 (owner approved 2026-12-04). At 15,000 the player could
+        /// buy a city on day one, so the Ape's whole loan chain - borrowing, overdue days, the
+        /// building he smashes, the 40% repair - was built and tested but could never come up in a
+        /// real session, because nobody ever needed to borrow.
+        /// Only applied on a fresh save (see the HasSaveFile guard below); existing saves keep their gold.
+        /// </summary>
+        private const int DefaultPlayStartingGold = 5000;
 
         private void Awake()
         {
