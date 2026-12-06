@@ -20,7 +20,6 @@ namespace FantasyMerchant.UI
     {
         private const string DungeonSceneName = "Dungeon";
         private TextMeshProUGUI label;
-        private bool loggedHint;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureHost()
@@ -87,12 +86,10 @@ namespace FantasyMerchant.UI
                 }
             }
 
-            label.text = $"Gold: {gold:N0}  |  Day: {day}  |  Shift+P merchant EXP  Shift+9 reset shop Lv  Shift+L hero +1Lv  Shift+M mush  Shift+N night";
-            if (!loggedHint && ledger != null && gold < 100)
-            {
-                loggedHint = true;
-                Debug.Log("[RuntimeEconomyHudStrip] Shift+K RareWateringCan · Shift+B lake bait · Shift+L hero +1Lv · Shift+N night · Shift+] +1h · Shift+7 BossHeart · Shift+U HR001 · Shift+0 swap CD · Shift+M mushrooms · J swap · CityIndoor for Zincrae.");
-            }
+            // The Shift+ grant hotkeys this strip used to advertise went away with their host
+            // (EditorPlayShiftGrantHotkeyBridge). Listing dead keys on screen is worse than
+            // listing none, so the strip now shows economy state only.
+            label.text = $"Gold: {gold:N0}  |  Day: {day}";
         }
 
         private static bool IsDungeonScene()

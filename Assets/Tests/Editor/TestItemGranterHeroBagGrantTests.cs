@@ -6,8 +6,10 @@ using UnityEngine;
 namespace FantasyMerchant.Tests.Editor
 {
     /// <summary>
-    /// Guards the F8 TestItemGranter fix: editor test ingredients must route into the
-    /// active hero bag (HeroInventorySystem), and the corrected item ids must be accepted.
+    /// Guards HeroInventoryNpcShopGrantBridge: a grant must route into the active hero bag
+    /// (HeroInventorySystem), and only valid item ids may be accepted. Written for the old F8
+    /// TestItemGranter, which has since been deleted — the bridge it covers is shop code that
+    /// is still live, so these cases stay.
     /// </summary>
     public sealed class TestItemGranterHeroBagGrantTests
     {

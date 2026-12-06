@@ -3902,3 +3902,69 @@ K2 (Q15, commit `4200eee`) คือ implementation ของข้อนี้ 
 
 ก่อนเสนอเปลี่ยนพฤติกรรมของระบบ ต้องเปิดแผนหาหัวข้อที่เกี่ยวก่อน ไม่ใช่อ่านแค่คอมเมนต์ในโค้ด
 คอมเมนต์หนึ่งบรรทัดอาจเป็น**บทสรุปของกฎที่ออกแบบไว้ทั้งหน้า** — อย่าอ่านมันเป็นหลักฐานว่าเจตนาคืออะไร
+
+---
+
+## §DEBUG-HOTKEY-REMOVED — ถอด hotkey/grant ที่ตั้งไว้เพื่อเทส (owner 2026-12-06)
+
+อาการ: กด New Game แล้วกระเป๋าฮีโร่มีของเต็ม ทั้งที่ควรเริ่มจากศูนย์
+
+**แผนว่าไง:** ไล่ `Master_Plan_V9_rev76` · `Project_Systems_Status.md` · `Release_Readiness_Checklist.md`
+→ **ไม่มีบทไหนออกแบบ debug grant hotkey ไว้** ไม่ชนแผน — เป็นการตัดสินของ owner ล้วน ๆ
+
+### ต้นเหตุจริง — ไม่ใช่ hotkey
+
+`Hero/HeroInventoryDebugGrantHost.cs` เติมของให้**ทุกครั้งที่เข้าเกม โดยไม่ต้องกดอะไร**
+FriedEgg×2 · GrilledFish×2 · ChickenSalad×1 · Cucumber×3 แล้วเซ็ต Farming EXP=180 · Fishing EXP=7
+
+⚠️ ไฟล์นี้**ไม่มี `#if UNITY_EDITOR`** → ถ้า build เกมจริงออกไป ผู้เล่นจะได้ของแถม + สกิลฟรีด้วย — บั๊กจริง ไม่ใช่แค่ความรก
+
+### ที่ลบ (7 ไฟล์)
+
+| ไฟล์ | เคยทำอะไร |
+|---|---|
+| `Tools/EditorPlayShiftGrantHotkeyBridge.cs` | ตัวดักปุ่ม Shift+ **ทั้งหมด** — B W F C D M K U 0 7 L P 9 ] N 8 |
+| `Tools/TestItemGranter.cs` | F8 — 13 stack วัตถุดิบ |
+| `Tools/RuntimeTestGoldHotkey.cs` | F9 / Shift+G — ทอง |
+| `Tools/EditorPlayDungeonFloorSkipHotkey.cs` | Shift+ `.` `,` `/` — ข้ามชั้นดันเจี้ยน |
+| `Hero/HeroInventoryDebugGrantHost.cs` | — (อัตโนมัติ) |
+| `Hero/HeroSitRestDebugFoodGrantHost.cs` | legacy shim ของตัวข้างบน |
+| `Hero/HeroSitRestDebugFoodGrantBridge.cs` | legacy shim ชั้นถัดไป |
+
+ทั้ง 7 ตัวสร้างตัวเองด้วย `RuntimeInitializeOnLoadMethod` — เช็ก guid ใน `.unity`/`.prefab` แล้ว **ไม่มี scene ไหนอ้างถึง**
+
+### ที่ห้ามลบ — ใช้ร่วมกับโค้ดเกมจริง
+
+| ไฟล์ | ใครเรียก |
+|---|---|
+| `Tools/EditorPlayShiftHotkeyRules.cs` | `PlayerController.cs:53` · `PlayerStats.cs:141` · `CityDashboardPanel.cs:69,75` |
+| `Tools/EditorPlayGrantMovementSuppressBridge.cs` | `PlayerController.cs:52` |
+
+ตรวจแล้วว่าลบตัวดักปุ่มทิ้ง **ไม่ทำให้ 2 ตัวนี้ค้างสถานะ**:
+`CommitComboHeldStates()` เขียน cache ให้ `WasShiftComboPressedThisFrame` เท่านั้น ซึ่งตอนนี้ไม่มีใครเรียกแล้ว
+ส่วน `IsShiftComboHeld` ที่ PlayerController ใช้ **อ่านปุ่มสดทุกครั้ง ไม่พึ่ง cache**
+
+### ที่ไม่แตะ (นอกขอบเขต "hotkey")
+
+- **Editor เมนู** `FantasyMerchant/Debug/...` (P1-C grants, P3A craft kit, Season, Weather) — กดเองจากเมนูเท่านั้น ไม่เด้งขึ้นเองระหว่าง playtest
+- **`Economy/InventorySystem.cs`** `[ContextMenu]` GiveCucumber / GiveTestSeeds — ไฟล์**ล็อก** (AGENTS.md) และกดเองจาก Inspector เท่านั้น → รอ owner สั่ง
+- ไฟล์ `EditorPlay*Grant.cs` ที่เหลือ (~15) — เป็นแค่ static helper ไม่มี `Update()` ไม่มีใครเรียกก็ไม่ทำงาน · สองตัวยังถูกเมนู Editor เรียกอยู่ (`EditorPlayCraftTestKitGrant` ← P3A, `P1CManualTestGrantBridge` ← ErrorUx)
+
+### แก้เพิ่ม 2 ไฟล์ (เฉพาะจุด)
+
+- `UI/RuntimeEconomyHudStrip.cs` — ตัดข้อความบนจอที่โฆษณาปุ่มที่ไม่มีแล้ว + `Debug.Log` รายการปุ่ม + ฟิลด์ `loggedHint` ที่กลายเป็นขยะ → เหลือ `Gold | Day`
+- `Tests/Editor/TestItemGranterHeroBagGrantTests.cs` — **เก็บไว้** ชื่อหลอก แต่เนื้อในเทส `HeroInventoryNpcShopGrantBridge` ซึ่งเป็นโค้ดร้านค้าจริง — แก้แค่ doc comment
+
+### ผลเทส
+
+| | ก่อน | หลัง |
+|---|---|---|
+| EditMode | 1709/1709 | **1706/1706** (−3 = `EditorPlayDungeonFloorSkipHotkeyTests` ที่ลบพร้อมเครื่องมือ) |
+| PlayMode | 50/50 | **50/50** |
+
+### เทสในเกม (owner)
+
+1. กด New Game → เปิดกระเป๋าฮีโร่ (I) → **ควรว่าง** ไม่มีอาหาร debug
+2. กด Shift+W / Shift+F / Shift+G / F8 / F9 → **ต้องไม่เกิดอะไรขึ้นเลย**
+3. แถบ HUD บนสุด → เหลือแค่ `Gold: 5,000 | Day: 1`
+4. เดินชนกำแพง/ต้นไม้ปกติ → ตัวละครยังเดินได้ปกติ (`EditorPlayGrantMovementSuppressBridge` ยังอยู่)
