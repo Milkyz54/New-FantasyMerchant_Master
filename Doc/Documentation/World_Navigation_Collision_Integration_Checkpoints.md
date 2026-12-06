@@ -4013,3 +4013,67 @@ FriedEgg×2 · GrilledFish×2 · ChickenSalad×1 · Cucumber×3 แล้วเ�
 1. **New Game → เปิดกระเป๋าฮีโร่ (I) → ว่างทุกช่อง** ไม่มี Flower Feed
 2. **นอนจบวัน 1 → Day 1 Conclusion ต้องไม่มีบรรทัด Spouse gift** และ Console ต้องไม่มี `[Marriage] Spouse '…' gave a daily gift`
 3. หัวใจ NPC ยังเป็น 0 ทุกคน (เปิด Relationship Panel ดู)
+
+---
+
+## §HEROSWAP-ONE-KEY — เอา H ออก เหลือ J ปุ่มเดียว (owner 2026-12-06)
+
+อาการ: วันที่ 1 ของเกมใหม่ — กด **H แผงเปิด** · กด **J ขึ้น "Hero swap locked · Reach day 3, or hero level 2"**
+
+### แผนว่าไง
+
+| ที่มา | ข้อความ |
+|---|---|
+| `HeroSwapUnifiedOpenBridge.cs:3` | *"HS3 — **H and J share same panel**"* |
+| `HERO_System_Integration_Checkpoints.md:205` | *"`HeroActiveSwapPanel.cs` (UI กด `J` / `H` ผ่าน `HeroSwapUnifiedOpenBridge`)"* |
+| `UI_Polish_Implementation_Plan_v1_0.md:300` | *"HeroActiveSwapPanel **[J] | วันที่ 3 หรือ Lv.2 | ProgressCondition**"* |
+
+สองปุ่ม**เปิดแผงเดียวกันอยู่แล้ว** (`HeroActiveSwapPanel`) — ไม่ใช่สองแผง
+ปัญหาคือ**มันไม่ได้ผ่านประตูเดียวกัน**:
+
+| ปุ่ม | เส้นทาง | ด่าน วัน 3 / Lv.2 |
+|---|---|---|
+| J | `HeroActiveSwapPanel.Update` → `TryOpenOrShowLocked` → `SetPanelOpen` | ✅ เช็ก |
+| **H** | `HeroSwapPanel.Update:116` → `ToggleProgressionHeroPanel()` → `active.OpenPanel()` | ❌ **ไม่เช็ก** |
+| ปุ่มบนจอ "Swap Hero" | `HeroSwapPanel.cs:414` → `TryOpenProgressionHeroPanel()` | ❌ **ไม่เช็ก** |
+
+### ที่แก้ (2 ไฟล์)
+
+| ไฟล์ | แก้ |
+|---|---|
+| `UI/HeroSwapPanel.cs` | ลบบล็อกดักปุ่ม H ใน `Update()` + ฟิลด์ `toggleKey` + แก้ doc comment |
+| `UI/HeroSwapUnifiedOpenBridge.cs` | ใส่ด่าน `TryOpenOrShowLocked(HeroActiveSwapPanelKey)` ใน `TryOpenProgressionHeroPanel()` — **จุดเดียวที่ปุ่มบนจอกับ bridge วิ่งผ่าน** |
+
+ด่านไม่ขึ้นซ้ำ: J เช็กด่านเองแล้วเรียก `SetPanelOpen` ตรง ๆ **ไม่ได้วิ่งผ่าน bridge**
+การ**ปิด**แผงไม่ผ่านเงื่อนไขนี้ → ไม่มีทางโดนล็อกค้าง
+
+### ⚠️ ขัดแผน — owner เคาะทับ
+
+§HS3 ระบุไว้ว่า **"UI กด `J` / `H`"** คือต้องมีสองปุ่ม
+owner ได้เห็นบรรทัดนี้แล้วเลือก **"เอา H ออก"** (2026-12-06) — บันทึกไว้เป็น override ไม่ใช่การตีความเอง
+
+### ที่เจอระหว่างทาง — ยังไม่แตะ รอ owner
+
+- **แผง dungeon picker ของ `HeroSwapPanel` เอง ไม่มีใครเปิดได้อีกแล้ว** — `OpenPanel()`/`TogglePanel()` ไม่มี caller จากข้างนอกเลย มีแต่ bridge ที่เรียก `ClosePanel()`
+- `HeroSelectPanelOpenBridge.cs` — **ไม่มีใครเรียกเลยสักที่** (dead code)
+- `CraftingStationProximityRules.ShouldSuppressHeroPanelToggle()` — ถูกเรียกจากบล็อกที่ลบไปที่เดียว → ตอนนี้ไม่มีใครเรียก
+- H ยังเป็นปุ่ม interact ของ `CraftingStationUnifiedInteraction` และ `WeaponCraftingInteraction` — **ไม่แตะ ตอนนี้ H เหลืองานเดียวคือคราฟ**
+
+### เทส
+
+ไฟล์ใหม่ `HeroSwapHKeyRemovedV9Tests` 3 เคส · **negative control:** คืนโค้ดเก่า → ตก 2 ผ่าน 1 (ตัวที่ผ่านคือตัวกันไม่ให้ J หายไปด้วย ต้องผ่านทั้งสองขา)
+
+| | ก่อน | หลัง |
+|---|---|---|
+| EditMode | 1709/1709 | **1712/1712** ✅ |
+| PlayMode | 50/50 | **50/50** ✅ |
+
+รัน `HeroSwapPanelTests` · `HeroSwapSystemTests` · `ProgressiveUIGatekeeperRulesTests` แยกด้วย → 15/15 ผ่าน
+
+### เทสในเกม (owner)
+
+1. วันที่ 1 **กด H → ต้องไม่มีอะไรขึ้น**
+2. วันที่ 1 **กด J → ขึ้น "Hero swap locked"** เหมือนเดิม
+3. วันที่ 1 **กดปุ่ม "Swap Hero" มุมซ้ายล่าง → ต้องขึ้น "Hero swap locked" ด้วย** (เดิมเปิดได้เลย)
+4. พอถึงวันที่ 3 หรือ hero Lv.2 → **J เปิดแผงได้ปกติ**
+5. เข้าใกล้โต๊ะคราฟ **กด H → ต้องยังคราฟได้เหมือนเดิม**

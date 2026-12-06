@@ -10,7 +10,8 @@ using UnityEngine.UI;
 namespace FantasyMerchant.UI
 {
     /// <summary>
-    /// Runtime dungeon-hero picker: open via on-screen button or <see cref="KeyCode.H"/>.
+    /// Runtime dungeon-hero picker: open via the on-screen Swap Hero button. The H key was removed
+    /// on 2026-12-06; the progression hero panel is J only.
     /// Uses <see cref="HeroRosterSystem.SetActiveDungeonHero"/> (day cooldown + stamina) without modifying roster code.
     /// </summary>
     [DisallowMultipleComponent]
@@ -31,7 +32,6 @@ namespace FantasyMerchant.UI
         private static readonly Color ActionMuted = new Color(0.78f, 0.76f, 0.82f, 0.72f);
         private static readonly Color OpenButtonBg = new Color(0.55f, 0.72f, 0.95f, 1f);
 
-        [SerializeField] private KeyCode toggleKey = KeyCode.H;
 
         private Canvas rootCanvas;
         private Canvas openButtonCanvas;
@@ -97,23 +97,10 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            if (!Input.GetKeyDown(toggleKey))
-            {
-                return;
-            }
-
-            if (CraftingStationProximityRules.ShouldSuppressHeroPanelToggle())
-            {
-                return;
-            }
-
-            if (DecorationInventoryPanel.IsAnyVisible() ||
-                (HouseDecorationSystem.Instance != null && HouseDecorationSystem.Instance.IsDecorationModeActive))
-            {
-                return;
-            }
-
-            HeroSwapUnifiedOpenBridge.ToggleProgressionHeroPanel();
+            // H used to open the progression hero panel from here. Owner decision 2026-12-06:
+            // one key for one panel, and J keeps it. H also reached the panel without asking
+            // ProgressiveUIGatekeeper, so on day 1 it opened a panel J correctly refused.
+            // The gate now lives in HeroSwapUnifiedOpenBridge, which covers the Swap Hero button too.
         }
 
         public void TogglePanel()

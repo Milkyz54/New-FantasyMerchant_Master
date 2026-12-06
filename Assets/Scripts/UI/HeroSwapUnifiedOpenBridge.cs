@@ -16,6 +16,15 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
+            // The panel's day-3 / Lv.2 gate belongs to the panel, not to the key that opens it.
+            // HeroActiveSwapPanel checks it on J and then opens itself directly, so this call is the
+            // only one on this path - the locked message cannot appear twice for one keypress.
+            if (!ProgressiveUIGatekeeperPanelOpenBridge.TryOpenOrShowLocked(
+                    ProgressiveUIGatekeeperRules.HeroActiveSwapPanelKey))
+            {
+                return false;
+            }
+
             HeroSwapPanel legacy = HeroSwapPanel.Instance;
             if (legacy != null)
             {
