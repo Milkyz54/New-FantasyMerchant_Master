@@ -143,7 +143,15 @@ namespace FantasyMerchant.UI
             FantasyMerchant.Economy.MerchantProgressionSystem.Instance?.SetTotalExp(0);
             FantasyMerchant.Economy.MerchantProgressionSaveBridge.ClearForTests();
 
+            // Live instance first, key second. Clearing only the key left the running
+            // HeroInventorySystem holding the last run's slots, and the bag the player opens is the
+            // instance - a Flower Feed bought in the previous run survived New Game that way.
+            FantasyMerchant.Inventory.HeroInventorySystem.Instance?.ClearAllBags();
             FantasyMerchant.Inventory.HeroInventorySaveBridge.ClearSaved();
+
+            // Same shape: the key held married = true, so MarriageSystem re-resolved the old spouse
+            // and day 1 of a fresh profile reported a gift from them.
+            FantasyMerchant.NPC.NPCRelationshipSaveBridge.ClearSavedAndLiveState();
 
             FantasyMerchant.Hero.HeroProgressionSaveBridge.ClearSaved();
             FantasyMerchant.Hero.HeroProgressionSystem.Instance?.ApplyExpRows(null);

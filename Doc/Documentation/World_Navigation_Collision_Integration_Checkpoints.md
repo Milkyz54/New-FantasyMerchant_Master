@@ -3968,3 +3968,48 @@ FriedEgg×2 · GrilledFish×2 · ChickenSalad×1 · Cucumber×3 แล้วเ�
 2. กด Shift+W / Shift+F / Shift+G / F8 / F9 → **ต้องไม่เกิดอะไรขึ้นเลย**
 3. แถบ HUD บนสุด → เหลือแค่ `Gold: 5,000 | Day: 1`
 4. เดินชนกำแพง/ต้นไม้ปกติ → ตัวละครยังเดินได้ปกติ (`EditorPlayGrantMovementSuppressBridge` ยังอยู่)
+
+---
+
+## §NEWGAME-LIVE-STATE — ลบ key อย่างเดียวไม่พอ (playtest 2026-12-06)
+
+อาการ 2 ข้อ จากสาเหตุเดียว:
+
+| อาการที่ owner เจอ | ต้นเหตุ |
+|---|---|
+| New Game → กระเป๋าฮีโร่มี **Flower Feed** ค้าง 1 ชิ้น | `HeroInventorySaveBridge.ClearSaved()` ลบแค่ PlayerPrefs · **`HeroInventorySystem` ตัวเป็น ๆ ยังถือช่องของรอบก่อนไว้ในหน่วยความจำ** — กระเป๋าที่ผู้เล่นเปิดคือ instance ไม่ใช่ key |
+| Day 1 Conclusion ขึ้น **"Spouse gift: ChiliPepper x1"** ทั้งที่ยังไม่ได้แต่งงาน | `NPCRelationshipSaveBridge` เก็บ `married = true` ไว้ใน key ของมันเอง ซึ่ง New Game ไม่เคยล้าง → `MarriageSystem.GetMarriedNpcId()` resolve เมียเก่า (`puri`) ได้ |
+
+ทั้งสองเคสคือ**รูปเดียวกันกับบั๊ก Merchant Lv.6**: ลบที่เก็บแล้ว แต่ไม่ได้ล้างของที่รันอยู่
+คอมเมนต์ใน `NPCRelationshipSaveBridge` เตือนเรื่องนี้ไว้อยู่ก่อนแล้ว — *"Wiping only PlayerPrefs is insufficient…"*
+
+### ที่แก้ (3 ไฟล์ เพิ่มอย่างเดียว ไม่แก้ของเดิม)
+
+| ไฟล์ | เพิ่ม |
+|---|---|
+| `Inventory/HeroInventorySystem.cs` | `ClearAllBags()` — เมธอดใหม่ล้วน ๆ `_bags.Clear()` + `NotifyChanged()` |
+| `NPC/NPCRelationshipSaveBridge.cs` | ย้ายไส้ในของ `DebugClearSave()` ออกมาเป็น `ClearSavedAndLiveState()` **ลอจิกเดิมทุกบรรทัด** · ContextMenu เรียกตัวใหม่แทน |
+| `UI/OnboardingEntrySaveSlotBridge.cs` | `ResetProfileScopedProgress()` เรียกเพิ่ม 2 บรรทัด |
+
+**ไม่แตะ `MarriageSystem.cs`** ซึ่งอยู่ในรายการ Stabilized ของ AGENTS.md — ต้นเหตุไม่ได้อยู่ที่นั่น มันอ่านสถานะที่ไม่มีใครล้างเฉย ๆ
+
+### เทส
+
+เพิ่ม 3 เคสใน `NewGameProfileResetV9Tests` (5 → 8)
+
+- `AFreshProfile_EmptiesTheBagTheGameIsActuallyShowing`
+- `AFreshProfile_ForgetsTheMarriageFromTheLastRun`
+- `TheBackedUpMarriageKey_IsStillTheBridgesKey` — กัน fixture backup ผิด key แล้วลบ save จริงของ owner ทิ้ง
+
+**Negative control:** ปิด 2 บรรทัดที่เพิ่ม → 8 เคสเหลือผ่าน 6 **ตก 2 เคสใหม่พอดี** → คืนโค้ด → 8/8 ผ่าน
+
+| | ก่อน | หลัง |
+|---|---|---|
+| EditMode | 1706/1706 | **1709/1709** ✅ (+3 เคสใหม่) |
+| PlayMode | 50/50 | **50/50** ✅ |
+
+### เทสในเกม (owner)
+
+1. **New Game → เปิดกระเป๋าฮีโร่ (I) → ว่างทุกช่อง** ไม่มี Flower Feed
+2. **นอนจบวัน 1 → Day 1 Conclusion ต้องไม่มีบรรทัด Spouse gift** และ Console ต้องไม่มี `[Marriage] Spouse '…' gave a daily gift`
+3. หัวใจ NPC ยังเป็น 0 ทุกคน (เปิด Relationship Panel ดู)

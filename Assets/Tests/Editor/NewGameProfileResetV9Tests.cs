@@ -24,15 +24,24 @@ namespace FantasyMerchant.Tests.Editor
     {
         private const string BridgePath = "Assets/Scripts/UI/OnboardingEntrySaveSlotBridge.cs";
 
+        /// <summary>
+        /// NPCRelationshipSaveBridge keeps its key private, and this copy exists only so SetUp can
+        /// put the owner's real relationship save back. TheBackedUpMarriageKey_IsStillTheBridgesKey
+        /// pins the two together: if the bridge renames its key, that test fails rather than this
+        /// fixture quietly backing up the wrong one and leaving the real save deleted.
+        /// </summary>
+        private const string NpcRelationshipKey = "FantasyMerchant.NPCRelationshipSave.v1";
+
         private static readonly string[] ProfileKeys =
         {
             MerchantProgressionSaveBridge.PlayerPrefsKey,
             HeroInventorySaveBridge.PlayerPrefsKey,
-            HeroProgressionSaveBridge.PlayerPrefsKey
+            HeroProgressionSaveBridge.PlayerPrefsKey,
+            NpcRelationshipKey
         };
 
         private string[] backup;
-        private GameObject merchantGo, heroExpGo, heroUnlockGo;
+        private GameObject merchantGo, heroExpGo, heroUnlockGo, heroBagGo;
 
         [SetUp]
         public void SetUp()
@@ -67,7 +76,8 @@ namespace FantasyMerchant.Tests.Editor
             MerchantProgressionSystem.ClearInstanceForTests();
             HeroProgressionSystem.ClearInstanceForTests();
             HeroUnlockStateSystem.ClearInstanceForTests();
-            foreach (GameObject go in new[] { merchantGo, heroExpGo, heroUnlockGo })
+            HeroInventorySystem.ClearInstanceForTests();
+            foreach (GameObject go in new[] { merchantGo, heroExpGo, heroUnlockGo, heroBagGo })
             {
                 if (go != null)
                 {
@@ -128,6 +138,62 @@ namespace FantasyMerchant.Tests.Editor
                 + "new game starts with no room to buy a building.");
         }
 
+        /// <summary>
+        /// Playtest 2026-12-06: New Game, open the hero bag, and a Flower Feed bought in the
+        /// previous run was still in slot 1. Deleting the key is not enough — the bag the player
+        /// opens is the live HeroInventorySystem, which had never been told to let go.
+        /// </summary>
+        [Test]
+        public void AFreshProfile_EmptiesTheBagTheGameIsActuallyShowing()
+        {
+            BuildLiveSystems();
+            string heroId = HeroProgressionRules.MerchantHeroId;
+            Assert.IsTrue(
+                HeroInventorySystem.Instance.TryAddItem(heroId, "FlowerFeed", 1),
+                "Test setup failed to put the previous run's feed in the bag.");
+
+            ResetProfileScopedProgress();
+
+            Assert.AreEqual(
+                0,
+                HeroInventorySystem.Instance.CountItem(heroId, "FlowerFeed"),
+                "The last run's item is still in the bag the player opens on day 1.");
+        }
+
+        /// <summary>
+        /// Same playtest: the day 1 conclusion read "Spouse gift: ChiliPepper x1" on a profile that
+        /// had never married. married = true rode in on the relationship key, and MarriageSystem
+        /// resolves its spouse from exactly that.
+        /// </summary>
+        [Test]
+        public void AFreshProfile_ForgetsTheMarriageFromTheLastRun()
+        {
+            BuildLiveSystems();
+            PlayerPrefs.SetString(NpcRelationshipKey, "{\"version\":1,\"states\":[]}");
+            PlayerPrefs.Save();
+
+            ResetProfileScopedProgress();
+
+            Assert.IsFalse(
+                PlayerPrefs.HasKey(NpcRelationshipKey),
+                "The last run's relationships are still stored, so a fresh profile is still married "
+                + "and collects a daily gift from a spouse the player never met.");
+        }
+
+        [Test]
+        public void TheBackedUpMarriageKey_IsStillTheBridgesKey()
+        {
+            FieldInfo key = typeof(FantasyMerchant.NPC.NPCRelationshipSaveBridge).GetField(
+                "PlayerPrefsKey",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(key, "NPCRelationshipSaveBridge.PlayerPrefsKey is gone.");
+            Assert.AreEqual(
+                NpcRelationshipKey,
+                (string)key.GetValue(null),
+                "The bridge renamed its key. This fixture backs up and restores the owner's real "
+                + "relationship save by that name, so fix the copy above before the next run.");
+        }
+
         [Test]
         public void AFreshProfile_StartsWithTheMerchantAsTheOnlyHero()
         {
@@ -177,6 +243,10 @@ namespace FantasyMerchant.Tests.Editor
             MerchantProgressionSystem.ClearInstanceForTests();
             HeroProgressionSystem.ClearInstanceForTests();
             HeroUnlockStateSystem.ClearInstanceForTests();
+            HeroInventorySystem.ClearInstanceForTests();
+
+            heroBagGo = new GameObject("__ProfileResetTest_HeroBag");
+            heroBagGo.AddComponent<HeroInventorySystem>().RegisterInstanceForEditModeTests();
 
             merchantGo = new GameObject("__ProfileResetTest_Merchant");
             MerchantProgressionSystem merchant = merchantGo.AddComponent<MerchantProgressionSystem>();

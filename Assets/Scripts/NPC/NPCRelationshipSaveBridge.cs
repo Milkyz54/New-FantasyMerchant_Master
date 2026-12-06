@@ -246,6 +246,16 @@ namespace FantasyMerchant.NPC
         [ContextMenu("Clear NPC Relationship Save")]
         private void DebugClearSave()
         {
+            ClearSavedAndLiveState();
+        }
+
+        /// <summary>
+        /// The body above, callable by New Game. A fresh profile that keeps <c>married = true</c>
+        /// lets MarriageSystem.GetMarriedNpcId resolve the last run's spouse, and the day-1
+        /// conclusion then reports a daily gift from someone the player never met.
+        /// </summary>
+        public static void ClearSavedAndLiveState()
+        {
             PlayerPrefs.DeleteKey(PlayerPrefsKey);
             PlayerPrefs.Save();
 

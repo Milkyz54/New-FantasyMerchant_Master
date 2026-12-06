@@ -53,6 +53,17 @@ namespace FantasyMerchant.Inventory
             Instance = null;
         }
 
+        /// <summary>
+        /// Empties every hero's bag. New Game needs this: deleting the save key leaves this live
+        /// instance holding the last run's slots, and the player opens the bag against the instance,
+        /// not the key — a Flower Feed bought in the previous run was still sitting there.
+        /// </summary>
+        public void ClearAllBags()
+        {
+            _bags.Clear();
+            NotifyChanged();
+        }
+
         public IReadOnlyList<HeroItemSlot> GetBagReadOnly(string heroId)
         {
             return EnsureBag(heroId);
