@@ -24,7 +24,7 @@
 > **อัปเดต: 2026-12-04** · `main` = `5b603e6` — **§9.2 + followups + riot-band merge + push แล้ว ผ่านเทสในเกมครบ**
 > **EditMode 1709/1709 ✅ · PlayMode 50/50 ✅**
 >
-> สาขา **`feature/v9-synergy-sy007-stamina`** (`be1498d` + `92dad17`) — ✅ **owner เทสในเกมผ่านแล้ว (รอบ 9, 2026-12-04)** · **ยังไม่ merge — รอ owner สั่ง**
+> สาขา **`feature/v9-synergy-sy007-stamina`** (`be1498d` + `92dad17`) — ✅ **owner เทสในเกมผ่านแล้ว (รอบ 9, 2026-12-04)** · **merge เข้า `main` แล้ว**
 > ต่อสาย **SY007 StaminaRegenFlat**: `AM004` + `SE001` ห่าง ≤ 5 ช่อง → +10 สตามินา/ชม. เข้า cap เดิม 30
 > หลักฐานในเกม: `[SynergyStamina] +20 stamina this hour (buildings + synergy 10, cap 30)` · แถบสตามินา 80 → 100 — ดู **§15.2-SY-DONE**
 > ⛔ **SY009 CritRate ไม่ทำ** — ต้องสร้างกลไกคริติคอลใหม่ทั้งชุด (ไม่มีที่ไหนอ่านค่า crit เลยสักจุด) ติด feature freeze รอ owner ตัดสิน
@@ -376,7 +376,7 @@
 
 | branch | สถานะ |
 |--------|-------|
-| `main` | ✅ งานล่าสุดทั้งหมด @ `e2a7e1c` — เครื่องกับ GitHub ตรงกัน |
+| `main` | ✅ งานล่าสุดทั้งหมด @ `93d9ae4` — เครื่องกับ GitHub ตรงกัน (2026-12-06) |
 | `feature/v9-measure-collision-perf` | ตรงกับ `main` (merge แล้ว 2026-12-04) |
 | `feature/v9-targeted-fixes` | ตรงกับ `main` |
 | `backup/core-loop-rebalance-2026-11-28` | **ยังไม่ได้ merge** — มีส่วนขยาย 20 ชั้น (owner ไม่เอา) · 4 commit ที่ไม่เกี่ยวกับชั้นถูกยกมาแล้วใน **CORE-1** |
