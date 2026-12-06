@@ -14,8 +14,12 @@ namespace FantasyMerchant.UI
             }
 
             LedgerSystem.TodaySummary summary = ledger.GetTodaySummary();
-            int todayPnl = summary.GoldEarned - summary.GoldSpent;
-            if (todayPnl == 0 && summary.GoldEarned == 0 && summary.GoldSpent == 0)
+
+            // §14.2 — the loader's SaveLoadSync entry is not revenue, so a day whose only arrival
+            // was the saved balance has nothing to plot and must not push a point onto the line.
+            int todayIncome = LedgerOperatingIncomeTracker.OperatingIncomeToday;
+            int todayPnl = todayIncome - summary.GoldSpent;
+            if (todayPnl == 0 && todayIncome == 0 && summary.GoldSpent == 0)
             {
                 return written;
             }

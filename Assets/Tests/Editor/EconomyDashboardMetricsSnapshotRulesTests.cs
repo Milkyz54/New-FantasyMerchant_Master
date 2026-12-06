@@ -7,6 +7,17 @@ namespace FantasyMerchant.Tests.Editor
 {
     public sealed class EconomyDashboardMetricsSnapshotRulesTests
     {
+        /// <summary>
+        /// "Income today" now comes from LedgerOperatingIncomeTracker (§14.2), which is static and
+        /// carries whatever the tests before this one recorded. Only the starting point moves; the
+        /// assertions below are the ones that were already here.
+        /// </summary>
+        [SetUp]
+        public void ClearOperatingIncomeTally()
+        {
+            LedgerOperatingIncomeTracker.ResetForNewDay();
+        }
+
         [Test]
         public void BuildSnapshot_ComputesPnlFromLedgerToday()
         {

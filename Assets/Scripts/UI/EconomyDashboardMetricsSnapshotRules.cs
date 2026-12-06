@@ -54,7 +54,11 @@ namespace FantasyMerchant.UI
             if (ledger != null)
             {
                 LedgerSystem.TodaySummary summary = ledger.GetTodaySummary();
-                income = summary.GoldEarned;
+
+                // §14.2 — not summary.GoldEarned: that counts SaveLoadSync, refunds and loan
+                // disbursement, so loading a 5,000 gold save reported 5,000 of revenue and 500 of
+                // tax on a day nothing was sold. Expense is unchanged; §14.2 lists income only.
+                income = LedgerOperatingIncomeTracker.OperatingIncomeToday;
                 expense = summary.GoldSpent;
             }
 

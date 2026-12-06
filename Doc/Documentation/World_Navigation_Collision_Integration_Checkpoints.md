@@ -4204,3 +4204,104 @@ WT001 ก็อยู่หมวด Waste เหมือนกัน (carbonOf
 ### สิ่งที่เปลี่ยนใน commit นี้
 
 **ไม่มีไฟล์รันไทม์เลย** — `BuildingDB.json` ไม่ถูกแตะ เอกสารอย่างเดียว
+
+---
+
+## §DASH-INCOME-142 — "Income today" นับเงินโหลดเซฟเป็นรายได้ (2026-12-06)
+
+owner เห็นบน dashboard วันที่ 3: **Income today 5,274G · Daily P&L +4,643G · Taxes (est.) 527G**
+ทั้งที่เซฟเริ่มที่ 5,000 และของที่ขายจริงมีแค่ 260
+
+### 📗 แผนว่าไง
+
+`Fantasy_Merchant_Master_Plan_V9_rev76.md:744` — §14.2 หัวข้อ **"สถิติที่ต้องตัดออก"**:
+
+> "`SaveLoadSync`, Refund (คืนอาคาร/ซ่อม/อัปเกรด), `LoanDisbursement` จากรายได้
+> และให้ EXP เฉพาะการขายที่ commit แล้ว"
+
+§14.1 ข้อ 2 ยังระบุว่า P&L รายวันคือ "Operating revenue − Operating expense" อัปเดต **"ปลายวัน"**
+
+### 📙 โค้ดทำอะไรอยู่ — เจอ 2 ต้นเหตุ ไม่ใช่หนึ่ง
+
+**ต้นเหตุ A — §14.2 ไม่เคยถูกใช้**
+
+`SaveSystem.ApplyGold` (`:369`) เรียก `ledger.RecordIncome("SaveLoadSync", …)` → `LedgerSystem.RecordIncome` (`:67`)
+บวกเข้า `todaySummary.GoldEarned` → dashboard อ่านค่านั้นตรง ๆ
+เงินกู้กับเงินคืนก็เข้าทางเดียวกัน
+
+**ต้นเหตุ B — ตัวเลขรายวันไม่เคยรีเซ็ต ถ้านอนบนเตียง**
+
+`ledger.ResetTodaySummary()` ถูกเรียกที่เดียวคือ `SleepSequence.cs:106`
+แต่ `SleepSequence.Begin()` มีแค่ 2 caller: `StaminaDepletionHandler` กับ `HeroGlobalSleepinessBridge`
+— คือ **ทางหมดแรงล้ม** ไม่ใช่การนอนบนเตียง ซึ่งไปทาง `SleepPanel` และ **`SleepPanel` ไม่เรียกมันเลย**
+
+หลักฐาน: หน้าจอของ owner เป็นวันที่ 3 แต่ยอดรวมยังมีของวันที่ 1 กับ 2 → รีเซ็ตไม่เคยทำงาน
+
+### 📕 ขัดกันตรงไหน
+
+แผนสั่งตัด 3 อย่างนี้ออกจากรายได้ โค้ดนับมันทั้งสาม และแผนสั่งให้เป็น "รายวัน"
+โค้ดนับรวมทั้ง session → **เป็นบั๊กจริงทั้งสองข้อ**
+
+### ข้อจำกัด: ไฟล์ล็อกอยู่กลางทาง
+
+`LedgerSystem.cs` · `SaveSystem.cs` · `CityFinanceSystem.cs` อยู่ใน **Do Not Modify** ของ `AGENTS.md`
+และ `LedgerSystem` ไม่เก็บยอดแยกราย source ไว้เลย → แก้ที่ต้นทางไม่ได้
+
+สิ่งที่มีอยู่แล้ว: `LedgerSystem.RecordIncome` เรียก `ActivePlayDayTracker.NotifyIncome(source, amount)` ทุกครั้ง
+และไฟล์นั้น **ไม่ได้ล็อก** → ใช้เป็นทางผ่าน เพิ่มบรรทัดเดียว ไม่แตะตรรกะเดิม
+
+### ไฟล์ที่เปลี่ยน
+
+| ไฟล์ | แก้อะไร |
+|---|---|
+| **ใหม่** `Economy/LedgerOperatingIncomeTracker.cs` | รายชื่อ source ที่ §14.2 สั่งตัด + ยอดรายได้ดำเนินงานของวัน |
+| `Economy/ActivePlayDayTracker.cs` | **+1 บรรทัด** — ส่งต่อ (source, amount) ก่อน guard ของ §25 |
+| `City/DailySettlementCoordinator.cs` | step (7) — รีเซ็ต tracker และ `LedgerSystem.Instance?.ResetTodaySummary()` |
+| `UI/EconomyDashboardMetricsSnapshotRules.cs` | income อ่านจาก tracker แทน `GoldEarned` |
+| `UI/CityDashboardPanel.cs` | "Today P&L" — เลขเดียวกัน โชว์ผิดอยู่คนละหน้า |
+| `UI/EconomyDashboardHistoryRefreshBridge.cs` | "Today (live)" |
+| `UI/EconomyDashboardHistoryDisplayRules.cs` | จุดของวันนี้บน sparkline |
+
+**ไม่แก้:** `LedgerSystem` · `SaveSystem` · `CityFinanceSystem` · `SleepPanel` · `SleepSequence` · `BuildingDB.json`
+
+เหตุผลที่รีเซ็ตอยู่ที่ settlement ไม่ใช่ `SleepPanel`: settlement คือจุดเดียวที่ทุกทางการขึ้นวันวิ่งผ่าน
+(นอนเตียง · หมดแรง · เที่ยงคืน) · ทั้งสองหน้าสรุปอ่าน summary **ก่อน** `AdvanceDay()` → ไม่มีหน้าไหนเสียตัวเลข
+
+### เทส
+
+ไฟล์ใหม่ `EconomyDashboardOperatingIncomeV9Tests` 23 เคส
+
+| | ก่อน | หลัง |
+|---|---|---|
+| EditMode | 1712/1712 | **1735/1735** ✅ |
+| PlayMode | 50/50 | **50/50** ✅ |
+
+**negative control:** คืนโค้ดรันไทม์กลับ → ตก 3 เคสจาก 43
+(`LoadingASave_IsNotRevenue` 5000→0 · `ARefundOfABuilding` 200→100 · `TheSettlement_ClearsTheDayTallies` 400→0)
+เคสที่ผ่านทั้งสองขาคือตัวปักกฎ §14.2 กับตัวกัน §25 ไม่เพี้ยน — ถูกแล้ว มันเป็น guard ไม่ใช่พฤติกรรมใหม่
+
+แก้ `[SetUp]` ของเทสเดิม 2 ไฟล์ (`EconomyDashboardMetricsSnapshotRulesTests` · `EconomyDashboardHistoryDisplayRulesTests`)
+เพิ่ม `LedgerOperatingIncomeTracker.ResetForNewDay()` เพราะ tracker เป็น static — **assertion เดิมไม่ถูกแก้สักบรรทัด** (§16.4)
+
+### เทสในเกม — รอ owner
+
+1. **New Game → เปิด Economy Dashboard ทันที (วันที่ 1 ยังไม่ทำอะไร)**
+   → `Income today: 0G` · `Daily P&L: +0G` · `Taxes (est.) 0G` · **`Balance: 5,000G` ต้องเต็ม**
+   (เดิมจะขึ้น Income 5,000 / Taxes 500)
+2. **ขายของให้ได้สัก 100 ทอง → เปิด dashboard**
+   → `Income today` ขึ้นตามยอดขายจริง · `Taxes` = 10% ของยอดนั้น
+3. **ซื้ออาคาร แล้วขายคืนทันที**
+   → เงินคืน **ไม่เข้า Income today** (เป็น refund ตาม §14.2) · Balance ขึ้นตามปกติ
+4. **นอน → ตื่นมาเปิด dashboard**
+   → `Income today` กับ `Expense today` **กลับเป็น 0** (เดิมค้างข้ามวัน)
+5. **กด C เปิด City Dashboard**
+   → `Today P&L` ต้องตรงกับ Economy Dashboard ไม่ใช่เท่า Balance
+6. **กู้เงิน STARTER_LOAN**
+   → เงินกู้เข้า Balance แต่ **ไม่ขึ้น Income today** (`LoanDisbursement` ตาม §14.2)
+
+### รู้ไว้ — ยังไม่ได้ทำ รอ owner
+
+- **ฝั่งรายจ่ายยังรวม CapEx** — §14.1 ข้อ 2 ขอให้แยก CapEx / Financing / Refund ออกจาก operating expense
+  ตอนนี้ "Expense today" ยังรวมค่าซื้ออาคาร · **§14.2 พูดถึงรายได้อย่างเดียว จึงแก้แค่ขาเดียว**
+- **`EditorTestGold` / `P1CManualTestGold` ยังนับเป็นรายได้** — §14.2 ไม่ได้เอ่ยถึง และทั้งคู่เป็น editor-only
+- **tracker ไม่ถูก persist** — โหลดกลางวันแล้วยอดจะเริ่มที่ 0 — เหมือน `todaySummary` ที่ไม่ persist เหมือนกัน
