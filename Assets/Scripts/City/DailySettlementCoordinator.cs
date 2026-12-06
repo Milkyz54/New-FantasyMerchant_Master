@@ -151,6 +151,16 @@ namespace FantasyMerchant.City
 
             // (7) reset per-day tallies for the new day
             ActivePlayDayTracker.ResetForNewDay();
+            LedgerOperatingIncomeTracker.ResetForNewDay();
+
+            // The ledger's own day tally was only ever reset by SleepSequence, which runs when the
+            // hero collapses from exhaustion - not when the player sleeps in a bed, which goes
+            // through SleepPanel. So "Income today" and "Expense today" counted the whole session:
+            // on day 3 the dashboard still showed day 1's load and day 2's sales. Resetting here
+            // covers both sleep paths and midnight, because this is the one settlement point.
+            // Both panels read the summary before AdvanceDay, so neither loses its figures.
+            LedgerSystem.Instance?.ResetTodaySummary();
+
             MerchantExpSaleBridge.ResetForNewDay();
             MarketDemandState.ApplyDailyDecay(dayIndex);
             s_lastOrder.Add("ResetDailyTallies");

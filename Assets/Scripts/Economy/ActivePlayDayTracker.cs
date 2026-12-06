@@ -31,6 +31,12 @@ namespace FantasyMerchant.Economy
 
         public static void NotifyIncome(string source, int amount)
         {
+            // §14.2 needs the same (source, amount) pair this method already receives, and
+            // LedgerSystem is a locked file with no second hook to add one to. Passed on first and
+            // unconditionally: the §25 guard below drops everything that is not a sale or a clear,
+            // which is most of what the dashboard still has to count.
+            LedgerOperatingIncomeTracker.NotifyIncome(source, amount);
+
             if (amount <= 0 || !IsActiveSource(source))
             {
                 return;

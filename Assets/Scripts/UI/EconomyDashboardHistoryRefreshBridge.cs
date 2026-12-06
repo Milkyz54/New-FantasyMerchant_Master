@@ -47,7 +47,10 @@ namespace FantasyMerchant.UI
             }
 
             LedgerSystem.TodaySummary summary = ledger.GetTodaySummary();
-            int todayPnl = summary.GoldEarned - summary.GoldSpent;
+
+            // §14.2 — same correction as the metrics snapshot: the loader's SaveLoadSync entry is
+            // not revenue, so "Today (live)" must not open the day at the whole saved balance.
+            int todayPnl = LedgerOperatingIncomeTracker.OperatingIncomeToday - summary.GoldSpent;
             string sign = todayPnl >= 0 ? "+" : string.Empty;
             return $"Today (live): {sign}{todayPnl}G\nSleep to lock daily history.";
         }

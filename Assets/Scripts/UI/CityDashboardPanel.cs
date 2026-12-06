@@ -150,7 +150,10 @@ namespace FantasyMerchant.UI
             if (ledger != null)
             {
                 LedgerSystem.TodaySummary summary = ledger.GetTodaySummary();
-                todayPnl = summary.GoldEarned - summary.GoldSpent;
+
+                // §14.2 — this panel showed the same inflated "+4643" the economy dashboard did,
+                // because GoldEarned counts the loader's SaveLoadSync entry as money earned today.
+                todayPnl = LedgerOperatingIncomeTracker.OperatingIncomeToday - summary.GoldSpent;
             }
 
             int day = daily != null

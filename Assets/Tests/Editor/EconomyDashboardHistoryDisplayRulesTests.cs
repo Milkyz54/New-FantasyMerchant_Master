@@ -11,6 +11,10 @@ namespace FantasyMerchant.Tests.Editor
         public void SetUp()
         {
             EconomyDashboardHistoryRules.Clear();
+
+            // Today's figure now comes from LedgerOperatingIncomeTracker (§14.2), a static that
+            // carries whatever earlier tests recorded. The assertions below are unchanged.
+            LedgerOperatingIncomeTracker.ResetForNewDay();
         }
 
         [Test]
