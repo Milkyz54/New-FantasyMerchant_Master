@@ -43,6 +43,7 @@ namespace FantasyMerchant.UI
         private float staminaRestorePercent = 1f;
         private int dayStartBalance;
         private int dayStartDungeonClears;
+        private int dayStartSaveSyncTotal;
         private bool daySnapshotReady;
         private float panelShownAtTime;
         private bool pendingSleepAfterSummary;
@@ -447,7 +448,14 @@ namespace FantasyMerchant.UI
             int currentBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : dayStartBalance;
             int currentClears = dungeonSystem != null ? dungeonSystem.ClearCount : dayStartDungeonClears;
 
-            int balanceDelta = currentBalance - dayStartBalance;
+            // Awake runs before SaveSystem applies the saved balance, so on the first day of a
+            // loaded save the baseline is the gold the ledger had before the file arrived - zero.
+            // Without this the first "Day 1 Conclusion" of every loaded game reported the whole
+            // save as earnings. What the loader wrote is not a day's trading either way (V9 §14.2),
+            // so it comes back out of the delta rather than out of the baseline.
+            int syncedSinceDayStart = Mathf.Max(
+                0, LedgerOperatingIncomeTracker.SaveSyncTotalGold - dayStartSaveSyncTotal);
+            int balanceDelta = currentBalance - dayStartBalance - syncedSinceDayStart;
             int earned = Mathf.Max(0, balanceDelta);
             int spent = Mathf.Max(0, -balanceDelta);
             int net = balanceDelta;
@@ -529,10 +537,36 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            // This panel is rebuilt every time a scene loads, and Awake calls in here with
+            // force: true, so entering a shop used to throw away the morning's baseline and start
+            // the day again at the shop door. SleepDaySummaryBaselineStore is static and keyed by
+            // day, so the first capture of the day is the one the summary measures against; the
+            // wake-up capture on the next day has a new day index and still replaces it.
+            int dayIndex = ResolveCurrentDayIndexForSnapshot();
+            if (SleepDaySummaryBaselineStore.HasCaptureForDay(dayIndex))
+            {
+                dayStartBalance = SleepDaySummaryBaselineStore.Balance;
+                dayStartDungeonClears = SleepDaySummaryBaselineStore.DungeonClears;
+                dayStartSaveSyncTotal = SleepDaySummaryBaselineStore.SaveSyncTotalAtCapture;
+                daySnapshotReady = true;
+                return;
+            }
+
             dayStartBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : 0;
             DailySummaryHeroBagSnapshotBridge.CaptureDayStart();
             dayStartDungeonClears = dungeonSystem != null ? dungeonSystem.ClearCount : 0;
+            dayStartSaveSyncTotal = LedgerOperatingIncomeTracker.SaveSyncTotalGold;
+            SleepDaySummaryBaselineStore.Capture(
+                dayIndex, dayStartBalance, dayStartDungeonClears, dayStartSaveSyncTotal);
             daySnapshotReady = true;
+        }
+
+        private int ResolveCurrentDayIndexForSnapshot()
+        {
+            DailyCycleSystem cycle = dailyCycleSystem != null
+                ? dailyCycleSystem
+                : DailyCycleSystem.Instance;
+            return cycle != null ? cycle.TotalDaysElapsed : 0;
         }
 
         private void ResolveSystemsIfNeeded()

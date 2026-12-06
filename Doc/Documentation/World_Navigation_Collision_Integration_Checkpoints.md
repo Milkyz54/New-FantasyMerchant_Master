@@ -4305,3 +4305,71 @@ owner เห็นบน dashboard วันที่ 3: **Income today 5,274G �
   ตอนนี้ "Expense today" ยังรวมค่าซื้ออาคาร · **§14.2 พูดถึงรายได้อย่างเดียว จึงแก้แค่ขาเดียว**
 - **`EditorTestGold` / `P1CManualTestGold` ยังนับเป็นรายได้** — §14.2 ไม่ได้เอ่ยถึง และทั้งคู่เป็น editor-only
 - **tracker ไม่ถูก persist** — โหลดกลางวันแล้วยอดจะเริ่มที่ 0 — เหมือน `todaySummary` ที่ไม่ persist เหมือนกัน
+
+## §DASH-BASELINE-TIMING — baseline ถูกจับก่อนเซฟโหลด และจับใหม่ทุกครั้งที่เปลี่ยนฉาก (2026-12-06)
+
+ต่อจาก §DASH-INCOME-142. owner playtest รอบยืนยันของ §14.2 ผ่านแล้ว แต่ในภาพเดียวกันโผล่เลขสองจุดที่ไม่ตรง:
+
+| ที่เห็น | ควรเป็น |
+|---|---|
+| Economy Dashboard history `Day -1: +5000G` | `+0G` — วันนั้นแค่โหลดเซฟ |
+| Day 2 Conclusion `Gold earned: +0 / Gold spent: -0` | วันนั้นซื้ออาคาร 1,500 ขายคืน 750 |
+
+### 📗 แผนว่าไง
+
+`Fantasy_Merchant_Master_Plan_V9_rev76.md:729` — §14.2 "สถิติที่ต้องตัดออก":
+
+> "`SaveLoadSync`, Refund (คืนอาคาร/ซ่อม/อัปเกรด), `LoanDisbursement` จากรายได้"
+
+§14 หัวข้อ: "ทุกตัวเลขอ่านจาก Ledger"
+
+### 📙 โค้ดทำอะไรอยู่ — รากเดียว สองที่
+
+ทั้งสองที่**ไม่ได้อ่าน Ledger** แต่จำ baseline ของยอดเงินไว้เอง แล้วลบกันตอนสิ้นวัน
+
+**A — `EconomyDashboardHistoryDayAdvanceBridge.cs:13-18`**
+`Bootstrap()` เป็น `[RuntimeInitializeOnLoadMethod(AfterSceneLoad)]` ซึ่งรัน **ก่อน** `SaveSystem` ใส่เงิน
+→ `dayStartGold = 0` → นอนคืนแรกได้ `pnl = 5000 - 0`
+
+**B — `SleepPanel.cs:78`**
+`Awake()` เรียก `CaptureDayStartSnapshot(force: true)` และ SleepPanel **ไม่มี `DontDestroyOnLoad`**
+→ เข้าร้านทีนึงมันถูกทำลายแล้วสร้างใหม่ → baseline ขยับมาอยู่หน้าประตูร้าน
+
+ตรงกับ log ทั้ง 3 วัน: วัน 3 กู้ 10,000 ที่ `ShopInterior_ApeLoan` แล้วกลับ Main → สรุปวันเห็นแค่ −550 (ค่างวด)
+
+### 📕 ขัดกันตรงไหน
+
+แผนบอกว่าเงินโหลดเซฟไม่ใช่รายได้ โค้ดรายงานมันเป็นกำไร → **ขัด เป็นบั๊ก**
+สรุปวันควรสรุปทั้งวัน ไม่ใช่เฉพาะช่วงหลังเข้าร้านครั้งสุดท้าย → **ขัด เป็นบั๊ก**
+
+### สิ่งที่แก้
+
+| ไฟล์ | แก้อะไร |
+|---|---|
+| `LedgerOperatingIncomeTracker.cs` | เพิ่ม `SaveSyncTotalGold` — ยอดสะสมของ `SaveLoadSync` ทั้ง session (ไม่รีเซ็ตรายวัน) |
+| `SleepDaySummaryBaselineStore.cs` **(ไฟล์ใหม่)** | เก็บ baseline แบบ static key ด้วย day index → รอดการเปลี่ยนฉาก |
+| `SleepPanel.cs` | แก้เฉพาะ `CaptureDayStartSnapshot` + บรรทัด `balanceDelta` |
+| `EconomyDashboardHistoryDayAdvanceBridge.cs` | หักส่วนที่มาจาก `SaveLoadSync` ออกจาก pnl |
+
+ไม่แตะไฟล์ล็อก: `SaveSystem.cs:369` เป็นต้นทางของสัญญาณ แต่อ่านผ่าน `ActivePlayDayTracker.NotifyIncome` ที่มีอยู่แล้ว
+
+### ✅ Checklist
+
+- [x] EditMode **1744/1744** (1735 + 9 ใหม่)
+- [x] negative control — revert `EconomyDashboardHistoryDayAdvanceBridge.cs` แล้ว **3/9 fail**
+- [x] guid ใหม่ 2 ตัว ไม่ชน · ไม่มี class ชื่อซ้ำ
+- [ ] **runtime จริง — รอ owner**
+
+### วิธีเทสในเกม
+
+1. โหลดเซฟ → นอนเลยโดยไม่ทำอะไร → กด **L** → history ต้องเป็น `+0G` (เดิม `+5000G`)
+2. วันถัดมา ซื้ออาคาร → **เข้าออกร้าน/ช่วงฉากอย่างน้อย 1 ครั้ง** → นอน → Day Conclusion ต้องเห็นยอดที่ใช้ไปจริง (เดิมเป็น 0)
+3. กู้เงิน → นอน → history ของคืนนั้นต้องไม่มีเงินกู้อยู่
+
+### ยังค้าง — ไม่ได้แก้รอบนี้
+
+- §14.1 ข้อ 2 ขอ "แยก CapEx/Financing/Refund" ทั้งสองฝั่ง — ทำแล้วเฉพาะฝั่งรายได้
+  ผล: ซื้ออาคาร 1500 ขายคืน 750 → dashboard โชว์ −1500 แต่เงินหายจริง 750
+- history (balance delta) กับ live preview (operating income) ยังคนละสูตร — §14.1 ขอให้เป็นสูตรเดียว "ปลายวัน + พรีวิวระหว่างวัน"
+  เปลี่ยนได้ แต่มีความเสี่ยงเรื่องลำดับ event: `GameBootstrapper` สมัคร `OnDayAdvanced` ก่อน bridge นี้
+  → settlement รีเซ็ต tally ไปก่อน bridge จะอ่าน ถ้าเปลี่ยนสูตรตอนนี้จะได้ 0 ทุกวัน

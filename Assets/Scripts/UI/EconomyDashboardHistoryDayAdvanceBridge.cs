@@ -9,6 +9,7 @@ namespace FantasyMerchant.UI
     {
         private static bool subscribed;
         private static int dayStartGold;
+        private static int dayStartSaveSyncTotal;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -41,6 +42,7 @@ namespace FantasyMerchant.UI
             LedgerSystem ledger = LedgerSystem.Instance ??
                 Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
             dayStartGold = ledger != null ? ledger.Gold : 0;
+            dayStartSaveSyncTotal = LedgerOperatingIncomeTracker.SaveSyncTotalGold;
         }
 
         private static void HandleDayAdvanced(int _)
@@ -52,9 +54,17 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            int pnl = ledger.Gold - dayStartGold;
+            // Bootstrap runs at AfterSceneLoad, before SaveSystem has applied the saved balance,
+            // so dayStartGold is the ledger's pre-load gold - zero. Loading a 5,000 gold save and
+            // sleeping once locked "+5000G" into the 7-day history and the sparkline, on a day
+            // nothing had been sold. V9 §14.2 excludes what the loader writes from revenue, so it
+            // is taken back out here rather than guessing at a later moment to take the baseline.
+            int syncedSinceDayStart = Mathf.Max(
+                0, LedgerOperatingIncomeTracker.SaveSyncTotalGold - dayStartSaveSyncTotal);
+            int pnl = ledger.Gold - dayStartGold - syncedSinceDayStart;
             EconomyDashboardHistoryRules.RecordDayPnl(pnl);
             dayStartGold = ledger.Gold;
+            dayStartSaveSyncTotal = LedgerOperatingIncomeTracker.SaveSyncTotalGold;
             RefreshDashboardHistory();
         }
 
