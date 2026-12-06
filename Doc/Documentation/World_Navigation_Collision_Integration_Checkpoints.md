@@ -4080,3 +4080,65 @@ owner ได้เห็นบรรทัดนี้แล้วเลือ�
    ด่านอยู่ที่ bridge แล้ว ปุ่มจะขึ้นหรือไม่ขึ้นก็เปิดแผงก่อนวันที่ 3 ไม่ได้ → **ไม่ใช่ตัวบล็อก**
 4. พอถึงวันที่ 3 หรือ hero Lv.2 → **J เปิดแผงได้ปกติ**
 5. เข้าใกล้โต๊ะคราฟ **กด H → ต้องยังคราฟได้เหมือนเดิม**
+
+---
+
+## §BUILDINGINCOME-PROVEN — PR001 จ่ายจริงในเกม (verified runtime 2026-12-06)
+
+สิ่งที่ค้างมาตั้งแต่ commit `077723d` (สูตร 70%): ตัวเลข income ใหม่ใน `BuildingDB.json`
+ผ่าน test หมด แต่ **ไม่เคยเห็นมันจ่ายจริงในเกมสักครั้ง** — รอบนี้เห็นแล้ว
+
+### สิ่งที่ owner ทำ
+
+ซื้อ **PR001 Sawmill** (200G) จาก Roy ที่ Building Shop → วางบนแท่นขวาใน CityIndoor
+ซื้อเครื่องมือที่ Material Shop 425G → ขายคืนได้ 260G → ข้ามเกณฑ์ §25 (≥150) → นอน
+
+### Console ที่ได้ (วันที่ 2)
+
+```
+[BuildingIncome] factors tier=1.00 happy=1.00 water=1.00 debt=1.00
+[BuildingIncome] PR001 base=14 x1.000 paid=14
+[CityFinance] day=2 overdue=0 loanDebt=0 installment=0 unpaidUpkeep=0
+[DailySettlement] day=2 realPlayDay=True opex=6
+```
+
+### กระทบยอด — ทุกตัวเลขลงตัวพอดี
+
+| รายการ | คำนวณ | ค่าบนจอ |
+|---|---|---|
+| Expense today | 200 (Sawmill) + 425 (เครื่องมือ) + 6 (opex) | **631G** ✓ |
+| Income today | 5000 (SaveLoadSync) + 260 (ขายคืน) + 14 (PR001) | **5274G** ✓ |
+| Balance | 5000 − 631 + 274 | **4643G** ✓ |
+| Net Carbon | PR001 `carbonProduction` = 25 | **25 (Pollution 25%)** ✓ |
+| Day 2 Conclusion net | 14 − 6 | **+8** ✓ |
+
+### สองตัวเลขที่ดูเหมือนผิด — ตรวจแล้วไม่ใช่บั๊กของ branch นี้
+
+**1. Day 2 Conclusion ขึ้น "Gold spent: -0" ทั้งที่จ่าย opex 6 ไป**
+
+`SleepPanel.ShowDailySummaryBeforeSleep()` คิด earned/spent จาก `balanceDelta` ตัวเดียว
+(`SleepPanel.cs:450-452`) — มันแยกเลขเดียวออกเป็นสองช่อง ไม่ได้อ่าน gross เข้า/ออกจริง
+และ `dayStartBalance` ถูกจับใหม่ทุกครั้งที่ `Awake()` → เดินข้ามฉากก็รีเซ็ต
+เลข +8 จึงเหลือแค่ส่วน settlement — **บังเอิญมาก่อน branch นี้**
+
+**2. City Economy Dashboard ขึ้น "Income today: 5274G" / "Daily P&L: +4643G"**
+
+รวม entry `SaveLoadSync` 5,000 ของเงินตั้งต้นเข้ามาด้วย → P&L เท่า balance พอดี
+และ "Taxes (est.) 527G" = 10% ของ 5274 → พองตามต้นเหตุเดียวกัน
+**เป็นข้อที่รายงานค้างไว้แล้วก่อนหน้านี้ ยังรอ owner เคาะ** — ไม่ได้แก้ใน branch นี้
+
+**3. City Happiness 0% + คำเตือน utility 4 บรรทัด**
+
+ถูกต้อง — ยังไม่ได้สร้าง UT001-UT004 และยังไม่มีอาคาร Amusement
+`happy=1.00` ใน log ยืนยันว่า sentiment ยังไม่เข้า Riot band → ไม่บล็อกรายได้
+
+### เทส
+
+| | |
+|---|---|
+| EditMode | **1712/1712** ✅ |
+| PlayMode | **50/50** ✅ |
+
+### สถานะ
+
+§25 real play day · opex · BuildingIncome · carbon · CityFinance — **เชื่อมกันครบและพิสูจน์ใน runtime แล้ว**
