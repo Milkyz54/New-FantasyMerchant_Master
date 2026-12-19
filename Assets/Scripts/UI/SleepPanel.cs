@@ -50,6 +50,9 @@ namespace FantasyMerchant.UI
         private bool dayAdvancedForPendingSleep;
         private string[] pendingAnimalSummaryLines = System.Array.Empty<string>();
 
+        /// <summary>From pressing Sleep until waking: the summary is open or the screen is fading.</summary>
+        public bool IsEndingTheDay => isSleeping || pendingSleepAfterSummary;
+
         private DailyCycleSystem ResolveOrCreateDailyCycleForSleep()
         {
             // Always prefer the global singleton to avoid stale scene references.

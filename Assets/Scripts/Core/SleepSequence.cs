@@ -74,6 +74,11 @@ namespace FantasyMerchant.Core
             bool dismissed = false;
             if (summary != null)
             {
+                // Main keeps its panel switched off, so nothing has run its Awake yet - and Awake ends by
+                // switching itself off. Showing it straight away only triggered that, and the player sat
+                // in front of a black screen. Get it over with first.
+                summary.gameObject.SetActive(true);
+
                 // After the advance TotalDaysElapsed is the number of the day that just ended, which is
                 // also what SleepPanel passes. One more than that made tomorrow's summary look like a
                 // repeat of tonight's, and the month report and the pickup count skipped it.
@@ -128,10 +133,31 @@ namespace FantasyMerchant.Core
             SleepMainSaveInvoker.TrySaveAfterSleep(save);
 
             ledger?.ResetTodaySummary();
+            CaptureMorningBaseline(cycle, ledger);
             SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneBeforeWakeFadeOut);
             yield return Fade(1f, 0f, 1f);
             OnWakeFadeToClearComplete?.Invoke();
             SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneAfterWakeFadeOut);
+        }
+
+        /// <summary>
+        /// The figures tonight's bed summary measures the new day against. SleepPanel takes its own when it
+        /// wakes someone up, but it has not been woken itself until it is first opened, so after a forced
+        /// sleep nobody else takes them.
+        /// </summary>
+        private static void CaptureMorningBaseline(DailyCycleSystem cycle, LedgerSystem ledger)
+        {
+            if (cycle == null || ledger == null)
+            {
+                return;
+            }
+
+            DungeonSystem dungeon = ResolveSystem<DungeonSystem>();
+            SleepDaySummaryBaselineStore.Capture(
+                cycle.TotalDaysElapsed,
+                ledger.GetBalance(),
+                dungeon != null ? dungeon.ClearCount : 0,
+                LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold);
         }
 
         /// <summary>ClearCount runs for the whole session, so the morning's figure is taken off, as SleepPanel does.</summary>

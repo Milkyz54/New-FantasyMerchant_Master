@@ -17,11 +17,12 @@ using UnityEngine.TestTools;
 namespace FantasyMerchant.Tests.Editor
 {
     /// <summary>
-    /// The day's end when the hero gives out instead of going to bed.
+    /// The day's end when midnight finds the hero still up.
     ///
-    /// <para>Measured on the code before this fix, collapsing on day 4 after borrowing 10,000 and buying a
-    /// 1,500 gold building: out of stamina read "Day 5, earned +10000, spent -1500" with the 550
-    /// installment missing; midnight read "Day 6, +0, -0", woke on day 6 and paid two installments.</para>
+    /// <para>Measured on the code before this fix, on day 4 after borrowing 10,000 and buying a 1,500
+    /// gold building: the summary read "Day 6, +0, -0", the hero woke on day 6 and two installments
+    /// were paid. Running out of stamina used to end the day as well; the owner chose plan 22.4 instead
+    /// on 2026-12-19, so it no longer does.</para>
     ///
     /// <para>The whole chain is driven for real - clock tick, forced sleep, settlement, summary - and read
     /// back from the month tracker, which records exactly what the summary was given. There is no
@@ -128,25 +129,25 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [UnityTest]
-        public IEnumerator OutOfStamina_SumsUpTheDayThatWasPlayed()
+        public IEnumerator OutOfStamina_DoesNotEndTheDay()
         {
-            BorrowAndBuild();
-
             Call(handler, "HandleStaminaDepleted");
-            yield return WaitForWake();
+            for (int i = 0; i < 30; i++)
+            {
+                EditorApplication.QueuePlayerLoopUpdate();
+                yield return null;
+            }
 
-            AssertDayFourSummary();
-            Assert.AreEqual(1, daysAdvanced);
-            Assert.AreEqual(5, daily.TotalDaysElapsed + 1, "Day 4 ends, day 5 begins.");
+            Assert.AreEqual(0, daysAdvanced, "Plan 22.4: rest or eat, then carry on.");
+            Assert.AreEqual(0, MonthlySummaryTracker.Totals.DaysRecorded);
         }
 
         [UnityTest]
         public IEnumerator Midnight_EndsOneDay_AndSettlesItOnce()
         {
             BorrowAndBuild();
-            time.SetHourSilently(23);
 
-            Call(boot, "AdvanceTimeAndDayCycle"); // the clock reaches 00:00: day rolls, forced sleep starts
+            HitMidnight();
             yield return WaitForWake();
 
             Assert.AreEqual(1, daysAdvanced, "The clock closed the day; the sleep must not close another.");
@@ -156,25 +157,23 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [UnityTest]
-        public IEnumerator CollapsingJustBeforeMidnight_StillEndsOneDay()
+        public IEnumerator Midnight_LeavesAHeroWhoIsAlreadyInBedAlone()
         {
-            BorrowAndBuild();
-            time.SetHourSilently(23);
+            SleepPanel bed = Child<SleepPanel>();
+            SetField(bed, "pendingSleepAfterSummary", true); // the bed has ended the day; its summary is open
 
-            Call(handler, "HandleStaminaDepleted");
-            Call(boot, "AdvanceTimeAndDayCycle"); // midnight strikes while the message is on screen
-            yield return WaitForWake();
+            HitMidnight();
+            yield return null;
 
-            Assert.AreEqual(1, daysAdvanced);
-            AssertDayFourSummary();
+            Assert.IsFalse((bool)Field(handler, "transitioning").GetValue(handler),
+                "A second sleep would start on top of the one in progress.");
         }
 
         [UnityTest]
         public IEnumerator ReadingTheSummaryPastMidnight_DoesNotCostAnotherDay()
         {
             BorrowAndBuild();
-            time.SetHourSilently(23);
-            Call(handler, "HandleStaminaDepleted");
+            HitMidnight();
             yield return WaitForSummary();
 
             Call(boot, "AdvanceTimeAndDayCycle"); // an hour goes by with the summary still open
@@ -187,8 +186,7 @@ namespace FantasyMerchant.Tests.Editor
         [UnityTest]
         public IEnumerator TheClockIsAtMorning_AsSoonAsTheDayHasEnded()
         {
-            time.SetHourSilently(23);
-            Call(boot, "AdvanceTimeAndDayCycle");
+            HitMidnight();
             yield return WaitForSummary();
 
             Assert.AreEqual(6, time.CurrentHour,
@@ -204,7 +202,7 @@ namespace FantasyMerchant.Tests.Editor
             ledger.TryRecordExpense("NpcShop_TomatoSeed", 30);
             ledger.RecordTodayItemCollected(6);
 
-            Call(handler, "HandleStaminaDepleted");
+            HitMidnight();
             yield return WaitForWake();
 
             MonthlyTotals shown = MonthlySummaryTracker.Totals;
@@ -217,9 +215,7 @@ namespace FantasyMerchant.Tests.Editor
         public IEnumerator Midnight_KeepsTheDaysHarvest()
         {
             ledger.RecordTodayItemCollected(6);
-            time.SetHourSilently(23);
-
-            Call(boot, "AdvanceTimeAndDayCycle");
+            HitMidnight();
             yield return WaitForWake();
 
             Assert.AreEqual(6, MonthlySummaryTracker.Totals.FarmCropUnits,
@@ -229,7 +225,7 @@ namespace FantasyMerchant.Tests.Editor
         [UnityTest]
         public IEnumerator TheNextDay_IsNotMistakenForARepeat()
         {
-            Call(handler, "HandleStaminaDepleted");
+            HitMidnight();
             yield return WaitForWake();
 
             bool captured = MonthlySummaryTracker.CaptureDay(new MonthlyDayRecord { DayNumber = 5, GoldEarned = 100 });
@@ -245,7 +241,7 @@ namespace FantasyMerchant.Tests.Editor
             SetField(dungeon, "clearCount", 7);
             SleepDaySummaryBaselineStore.Capture(DayFour, 5000, 5, 0);
 
-            Call(handler, "HandleStaminaDepleted");
+            HitMidnight();
             yield return WaitForWake();
 
             Assert.AreEqual(2, MonthlySummaryTracker.Totals.DungeonsCleared, "Seven is the whole session.");
@@ -257,9 +253,7 @@ namespace FantasyMerchant.Tests.Editor
             DungeonSystem dungeon = Child<DungeonSystem>();
             SetField(dungeon, "clearCount", 7);
             SleepDaySummaryBaselineStore.Capture(DayFour, 5000, 5, 0);
-            time.SetHourSilently(23);
-
-            Call(boot, "AdvanceTimeAndDayCycle");
+            HitMidnight();
             // Loading Main after midnight rebuilds SleepPanel, which captures the new day straight away.
             SleepDaySummaryBaselineStore.Capture(DayFour + 1, 5000, 7, 0);
             yield return WaitForWake();
@@ -274,7 +268,7 @@ namespace FantasyMerchant.Tests.Editor
             Call(bed, "Awake");
             ledger.TryRecordExpense("NpcBuildingBuy", 1500);
 
-            Call(handler, "HandleStaminaDepleted");
+            HitMidnight();
             yield return WaitForWake();
 
             Assert.AreEqual(3500, ledger.Gold, "guard");
@@ -283,6 +277,13 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         // ---------- helpers ----------
+
+        /// <summary>The clock reaches 00:00: the day rolls over and the forced sleep starts.</summary>
+        private void HitMidnight()
+        {
+            time.SetHourSilently(23);
+            Call(boot, "AdvanceTimeAndDayCycle");
+        }
 
         private void BorrowAndBuild()
         {
@@ -353,6 +354,7 @@ namespace FantasyMerchant.Tests.Editor
             MonthlySummaryTracker.ResetMonth();
             SleepDaySummaryBaselineStore.Clear();
             SleepSaveOrdering.Reset();
+            SleepSaveOrderingGuard.ResetSleepCycle();
         }
 
         private static void DestroyAll<T>() where T : Component
