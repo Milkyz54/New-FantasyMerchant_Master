@@ -30,7 +30,7 @@ namespace FantasyMerchant.UI
 
         private static void AddBonuses(EquipmentSystem eq, string itemId, ref int atk, ref int def)
         {
-            if (eq == null || string.IsNullOrWhiteSpace(itemId))
+            if (eq == null || string.IsNullOrWhiteSpace(itemId) || EquipmentBrokenGearRules.IsBroken(itemId))
             {
                 return;
             }

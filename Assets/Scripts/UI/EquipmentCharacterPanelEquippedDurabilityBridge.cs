@@ -75,6 +75,12 @@ namespace FantasyMerchant.UI
             title.alignment = TextAnchor.MiddleLeft;
             title.color = new Color(0.85f, 0.9f, 0.95f, 1f);
             title.text = slotLabel + ": " + itemName;
+            if (EquipmentBrokenGearRules.IsBroken(itemId))
+            {
+                title.text += " — BROKEN, repair at the Crafting Station (H)";
+                title.color = new Color(1f, 0.45f, 0.4f, 1f);
+            }
+
             title.raycastTarget = false;
 
             GameObject barBgGo = new GameObject("BarBg", typeof(RectTransform));

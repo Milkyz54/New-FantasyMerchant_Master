@@ -54,7 +54,7 @@ namespace FantasyMerchant.Player
         public float MaxHp => maxHp;
         public float MaxStamina => maxStamina;
         public float Attack =>
-            attack *
+            Mathf.Max(0f, attack - EquipmentBrokenGearRules.GetAttackOfBrokenWornGear()) *
             bossHeartAttackMultiplier *
             _temporaryAttackMultiplier *
             (1f + _cityAmusementAtkPercent / 100f) *

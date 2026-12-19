@@ -88,7 +88,7 @@ namespace FantasyMerchant.Equipment
         private static int GetPieceDefense(string itemId)
         {
             if (string.IsNullOrWhiteSpace(itemId)
-                || EquipmentDurabilityStore.GetCurrent(itemId) <= 0
+                || EquipmentBrokenGearRules.IsBroken(itemId)
                 || !TryGetBonuses(itemId, out _, out int defense))
             {
                 return 0;
