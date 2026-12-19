@@ -28,7 +28,7 @@
 > ต่อสาย **SY007 StaminaRegenFlat**: `AM004` + `SE001` ห่าง ≤ 5 ช่อง → +10 สตามินา/ชม. เข้า cap เดิม 30
 > หลักฐานในเกม: `[SynergyStamina] +20 stamina this hour (buildings + synergy 10, cap 30)` · แถบสตามินา 80 → 100 — ดู **§15.2-SY-DONE**
 > ⛔ **SY009 CritRate ไม่ทำ** — ต้องสร้างกลไกคริติคอลใหม่ทั้งชุด (ไม่มีที่ไหนอ่านค่า crit เลยสักจุด) ติด feature freeze รอ owner ตัดสิน
-> 🔎 ฝากไว้ดูตอน §16.3: แผง Economy Dashboard ขึ้น `Income today` เท่ากับ**ยอดเงินตั้งต้นของวัน** ไม่ใช่รายได้จริง
+> 🔎 ฝากไว้ดูตอน §16.3: แผง Economy Dashboard ขึ้น `Income today` เท่ากับ**ยอดเงินตั้งต้นของวัน** ไม่ใช่รายได้จริง → ✅ **แก้แล้ว 2026-12-19** ดู **§DASH-INCOME-142** / **§DASH-BASELINE-TIMING**
 >
 > สาขา **`feature/v9-92-followups`** — ✅ **merge เข้า `main` แล้ว** (`d6b1e52`, owner เทสผ่านรอบ 5-6, 2026-12-04)
 > เก็บของค้าง 3 ข้อจาก §9.2-DONE ครบ (แผง `C` อ่านนาฬิกาเดียวกับ HUD · `CityFinanceSystem`/`DelinquencySystem` รอดข้าม scene · ขั้นการเงินรายงานเลขตัวเอง) — ดู **§9.2-FU**
@@ -412,7 +412,7 @@
 | ระบบรอดข้าม scene | `BootstrapOrphanSystemParentFix.cs` | ✅ `PassiveIncomeSystem` + `CityBuildingSystem` ถูกเพิ่มเข้าบัญชีแล้ว (§9.2-LIFE) |
 | โบนัส synergy | `BuildingSynergyStaminaRegenBridge.cs` | ✅ SY007 เท่านั้น · อีก 7 คู่ยังไม่มีใครอ่าน — ดู §15.2-SY-DONE |
 
-🔎 **ฝากไว้ดูตอน §16.3:** แผง Economy Dashboard ขึ้น `Income today` เท่ากับ**ยอดเงินตั้งต้นของวัน** ไม่ใช่รายได้จริง (เห็นในรอบ 7: Balance 354 / Income today 1254 / Expense 900) — ยังไม่ได้ตรวจ ไม่ใช่เรื่อง synergy
+🔎 **ฝากไว้ดูตอน §16.3:** แผง Economy Dashboard ขึ้น `Income today` เท่ากับ**ยอดเงินตั้งต้นของวัน** ไม่ใช่รายได้จริง (เห็นในรอบ 7: Balance 354 / Income today 1254 / Expense 900) — ยังไม่ได้ตรวจ ไม่ใช่เรื่อง synergy → ✅ **แก้แล้ว 2026-12-19** ดู **§DASH-INCOME-142** / **§DASH-BASELINE-TIMING**
 
 ---
 
