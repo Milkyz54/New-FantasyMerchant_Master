@@ -4305,3 +4305,106 @@ owner เห็นบน dashboard วันที่ 3: **Income today 5,274G �
   ตอนนี้ "Expense today" ยังรวมค่าซื้ออาคาร · **§14.2 พูดถึงรายได้อย่างเดียว จึงแก้แค่ขาเดียว**
 - **`EditorTestGold` / `P1CManualTestGold` ยังนับเป็นรายได้** — §14.2 ไม่ได้เอ่ยถึง และทั้งคู่เป็น editor-only
 - **tracker ไม่ถูก persist** — โหลดกลางวันแล้วยอดจะเริ่มที่ 0 — เหมือน `todaySummary` ที่ไม่ persist เหมือนกัน
+
+## §DASH-BASELINE-TIMING — baseline ถูกจับก่อนเซฟโหลด และจับใหม่ทุกครั้งที่เปลี่ยนฉาก (2026-12-06)
+
+ต่อจาก §DASH-INCOME-142. owner playtest รอบยืนยันของ §14.2 ผ่านแล้ว แต่ในภาพเดียวกันโผล่เลขสองจุดที่ไม่ตรง:
+
+| ที่เห็น | ควรเป็น |
+|---|---|
+| Economy Dashboard history `Day -1: +5000G` | `+0G` — วันนั้นแค่โหลดเซฟ |
+| Day 2 Conclusion `Gold earned: +0 / Gold spent: -0` | วันนั้นซื้ออาคาร 1,500 ขายคืน 750 |
+
+### 📗 แผนว่าไง
+
+`Fantasy_Merchant_Master_Plan_V9_rev76.md:729` — §14.2 "สถิติที่ต้องตัดออก":
+
+> "`SaveLoadSync`, Refund (คืนอาคาร/ซ่อม/อัปเกรด), `LoanDisbursement` จากรายได้"
+
+§14 หัวข้อ: "ทุกตัวเลขอ่านจาก Ledger"
+
+### 📙 โค้ดทำอะไรอยู่ — รากเดียว สองที่
+
+ทั้งสองที่**ไม่ได้อ่าน Ledger** แต่จำ baseline ของยอดเงินไว้เอง แล้วลบกันตอนสิ้นวัน
+
+**A — `EconomyDashboardHistoryDayAdvanceBridge.cs:13-18`**
+`Bootstrap()` เป็น `[RuntimeInitializeOnLoadMethod(AfterSceneLoad)]` ซึ่งรัน **ก่อน** `SaveSystem` ใส่เงิน
+→ `dayStartGold = 0` → นอนคืนแรกได้ `pnl = 5000 - 0`
+
+**B — `SleepPanel.cs:78`**
+`Awake()` เรียก `CaptureDayStartSnapshot(force: true)` และ SleepPanel **ไม่มี `DontDestroyOnLoad`**
+→ เข้าร้านทีนึงมันถูกทำลายแล้วสร้างใหม่ → baseline ขยับมาอยู่หน้าประตูร้าน
+
+ตรงกับ log ทั้ง 3 วัน: วัน 3 กู้ 10,000 ที่ `ShopInterior_ApeLoan` แล้วกลับ Main → สรุปวันเห็นแค่ −550 (ค่างวด)
+
+### 📕 ขัดกันตรงไหน
+
+แผนบอกว่าเงินโหลดเซฟไม่ใช่รายได้ โค้ดรายงานมันเป็นกำไร → **ขัด เป็นบั๊ก**
+สรุปวันควรสรุปทั้งวัน ไม่ใช่เฉพาะช่วงหลังเข้าร้านครั้งสุดท้าย → **ขัด เป็นบั๊ก**
+
+### สิ่งที่แก้
+
+| ไฟล์ | แก้อะไร |
+|---|---|
+| `LedgerOperatingIncomeTracker.cs` | เพิ่ม `SaveSyncTotalGold` — ยอดสะสมของ `SaveLoadSync` ทั้ง session (ไม่รีเซ็ตรายวัน) |
+| `SleepDaySummaryBaselineStore.cs` **(ไฟล์ใหม่)** | เก็บ baseline แบบ static key ด้วย day index → รอดการเปลี่ยนฉาก |
+| `SleepPanel.cs` | แก้เฉพาะ `CaptureDayStartSnapshot` + บรรทัด `balanceDelta` |
+| `EconomyDashboardHistoryDayAdvanceBridge.cs` | หักส่วนที่มาจาก `SaveLoadSync` ออกจาก pnl |
+
+ไม่แตะไฟล์ล็อก: `SaveSystem.cs:369` เป็นต้นทางของสัญญาณ แต่อ่านผ่าน `ActivePlayDayTracker.NotifyIncome` ที่มีอยู่แล้ว
+
+### ✅ Checklist
+
+- [x] EditMode **1744/1744** (1735 + 9 ใหม่)
+- [x] negative control — revert `EconomyDashboardHistoryDayAdvanceBridge.cs` แล้ว **3/9 fail**
+- [x] guid ใหม่ 2 ตัว ไม่ชน · ไม่มี class ชื่อซ้ำ
+- [ ] **runtime จริง — รอ owner**
+
+### วิธีเทสในเกม
+
+1. โหลดเซฟ → นอนเลยโดยไม่ทำอะไร → กด **L** → history ต้องเป็น `+0G` (เดิม `+5000G`)
+2. วันถัดมา ซื้ออาคาร → **เข้าออกร้าน/ช่วงฉากอย่างน้อย 1 ครั้ง** → นอน → Day Conclusion ต้องเห็นยอดที่ใช้ไปจริง (เดิมเป็น 0)
+3. กู้เงิน → นอน → history ของคืนนั้นต้องไม่มีเงินกู้อยู่
+
+### รอบ playtest 2026-12-19 — ข้อ ①② ผ่าน ข้อ ③ ไม่ผ่าน → แก้เพิ่ม
+
+| ข้อ | หลักฐาน | ผล |
+|---|---|---|
+| ① history ไม่นับเงินโหลดเซฟ | วัน 3 กด `L`: `Day -1: +0G` · `Today: +0G` | ✅ (เดิม `+5000G`) |
+| ② Day Conclusion ข้ามฉาก | ซื้อ EC003 1500 ที่ CityIndoor + opex 50 → `Gold spent: -1550` | ✅ (เดิม `-0`) |
+| ③ เงินกู้ | กู้ 10,000 → **`Gold earned: +9400`** | ❌ |
+
+วันที่ 4: `3450 + 10000 − 550 (ค่างวด) − 50 (opex) = 12850` → delta `+9400`
+ขณะที่ dashboard ข้าง ๆ อ่าน `Income today: 0G` ถูกแล้ว — **สองหน้าจอคนละสูตร**
+
+ราก: ตัวนับที่เพิ่มรอบก่อนนับเฉพาะ `SaveLoadSync` ทั้งที่ §14.2 ระบุไว้ 3 อย่าง
+(`SaveLoadSync` + `LoanDisbursement` + Refund) และ `CityFinanceSystem.cs:186` ใช้ `RecordIncome("LoanDisbursement", principal)`
+ซึ่ง**อยู่ใน exclusion list ของ tracker อยู่แล้ว** → แก้ด้วยกลไกเดิม ไม่ต้องเพิ่มระบบ
+
+`SaveSyncTotalGold` → `NonOperatingIncomeTotalGold` (นับทุก source ที่ `IsOperatingIncome()` ตอบ false)
+
+ผลหลังแก้:
+
+| กรณี | Day Conclusion / history |
+|---|---|
+| กู้ 10,000 · ค่างวด 550 · opex 50 | `−600` (เดิม `+9400`) |
+| ซื้ออาคาร 1500 · ขายคืน 750 | `−1500` (เดิม `−750`) — **ตรงกับ dashboard แล้ว** |
+
+⚠หมายความว่า Day Conclusion **จะไม่เท่ากับเงินในกระเป๋าอีกต่อไป** เพราะมันกลายเป็น P&L ตาม §14.2
+ไม่ใช่ส่วนต่างยอดเงิน — เป็นไปตามที่แผนขอ แต่เปลี่ยนความหมายของตัวเลข
+
+### ✅ Checklist รอบที่ 2
+
+- [x] EditMode **1746/1746** (เพิ่ม 2 เทส: เงินกู้ / ขายคืนอาคาร)
+- [x] negative control — ถอดการหักออก → **5/11 fail**
+- [ ] **runtime จริง — รอ owner (เทสข้อ ③ ซ้ำ)**
+
+### ยังค้าง — ไม่ได้แก้รอบนี้
+
+- §14.1 ข้อ 2 ขอ "แยก CapEx/Financing/Refund" — **ทำครบแล้วเฉพาะฝั่งรายได้** ฝั่งรายจ่ายยังไม่แยก
+  ผลที่เห็น: ซื้ออาคาร (CapEx) กับค่างวดเงินกู้ (Financing) ยังถูกนับเป็นรายจ่าย operating
+  เช่น กู้ 10,000 คืนงวด 550 → โชว์ `−600` ทั้งที่ operating จริงคือ `−50` (opex อย่างเดียว)
+- สองฝั่งใช้คนละกลไก: dashboard อ่าน `OperatingIncomeToday` ส่วน history/Day Conclusion ใช้ balance delta หักตัวที่ §14.2 ตัด
+  ตอนนี้ให้ผลเท่ากันแล้ว แต่ยังเป็นคนละทาง
+  รวมเป็นสูตรเดียวได้ แต่มีความเสี่ยงเรื่องลำดับ event: `GameBootstrapper` สมัคร `OnDayAdvanced` ก่อน bridge นี้
+  → settlement รีเซ็ต tally ไปก่อน bridge จะอ่าน ถ้าเปลี่ยนไปอ่าน tally ตอนนี้จะได้ 0 ทุกวัน

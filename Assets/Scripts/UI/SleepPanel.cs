@@ -43,6 +43,7 @@ namespace FantasyMerchant.UI
         private float staminaRestorePercent = 1f;
         private int dayStartBalance;
         private int dayStartDungeonClears;
+        private int dayStartNonOperatingIncome;
         private bool daySnapshotReady;
         private float panelShownAtTime;
         private bool pendingSleepAfterSummary;
@@ -447,7 +448,16 @@ namespace FantasyMerchant.UI
             int currentBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : dayStartBalance;
             int currentClears = dungeonSystem != null ? dungeonSystem.ClearCount : dayStartDungeonClears;
 
-            int balanceDelta = currentBalance - dayStartBalance;
+            // V9 §14.2 - the loader's sync, loan principal and refunds are not revenue. Two of
+            // them reached this figure: Awake runs before SaveSystem applies the saved balance, so
+            // the first night of a loaded game reported the whole save as earnings, and the night
+            // a 10,000 gold Ape loan was borrowed reported "Gold earned: +9400" while the
+            // dashboard beside it read "Income today: 0G". Taken back out of the delta here rather
+            // than out of the baseline, which cannot move without moving when the day starts.
+            int excludedSinceDayStart = Mathf.Max(
+                0,
+                LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold - dayStartNonOperatingIncome);
+            int balanceDelta = currentBalance - dayStartBalance - excludedSinceDayStart;
             int earned = Mathf.Max(0, balanceDelta);
             int spent = Mathf.Max(0, -balanceDelta);
             int net = balanceDelta;
@@ -529,10 +539,36 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            // This panel is rebuilt every time a scene loads, and Awake calls in here with
+            // force: true, so entering a shop used to throw away the morning's baseline and start
+            // the day again at the shop door. SleepDaySummaryBaselineStore is static and keyed by
+            // day, so the first capture of the day is the one the summary measures against; the
+            // wake-up capture on the next day has a new day index and still replaces it.
+            int dayIndex = ResolveCurrentDayIndexForSnapshot();
+            if (SleepDaySummaryBaselineStore.HasCaptureForDay(dayIndex))
+            {
+                dayStartBalance = SleepDaySummaryBaselineStore.Balance;
+                dayStartDungeonClears = SleepDaySummaryBaselineStore.DungeonClears;
+                dayStartNonOperatingIncome = SleepDaySummaryBaselineStore.NonOperatingIncomeAtCapture;
+                daySnapshotReady = true;
+                return;
+            }
+
             dayStartBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : 0;
             DailySummaryHeroBagSnapshotBridge.CaptureDayStart();
             dayStartDungeonClears = dungeonSystem != null ? dungeonSystem.ClearCount : 0;
+            dayStartNonOperatingIncome = LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold;
+            SleepDaySummaryBaselineStore.Capture(
+                dayIndex, dayStartBalance, dayStartDungeonClears, dayStartNonOperatingIncome);
             daySnapshotReady = true;
+        }
+
+        private int ResolveCurrentDayIndexForSnapshot()
+        {
+            DailyCycleSystem cycle = dailyCycleSystem != null
+                ? dailyCycleSystem
+                : DailyCycleSystem.Instance;
+            return cycle != null ? cycle.TotalDaysElapsed : 0;
         }
 
         private void ResolveSystemsIfNeeded()
