@@ -166,6 +166,24 @@ namespace FantasyMerchant.Combat
             buffCoroutine = StartCoroutine(RunBuffCountdown());
         }
 
+        /// <summary>The countdown outlives the scene, the hero it was given to does not.</summary>
+        public void ReapplyWhileRunning()
+        {
+            if (buffCoroutine == null)
+            {
+                return;
+            }
+
+            PlayerStats stats = PlayerStats.Instance;
+            if (stats != null)
+            {
+                stats.SetTemporaryAttackMultiplier(_buffMultiplier);
+            }
+
+            EnsureHudText();
+            if (hudText != null) hudText.gameObject.SetActive(true);
+        }
+
         private IEnumerator RunBuffCountdown()
         {
             float remaining = _buffDurationSeconds;
