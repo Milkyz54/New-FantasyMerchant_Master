@@ -15,6 +15,10 @@ namespace FantasyMerchant.UI
         public readonly int EstimatedTaxGold;
         public readonly int MaintenanceDebt;
         public readonly int TourismVisitors;
+        public readonly int CapitalExpenseToday;
+        public readonly int FinancingIncomeToday;
+        public readonly int FinancingExpenseToday;
+        public readonly int RefundIncomeToday;
 
         public EconomyDashboardMetricsSnapshot(
             int balance,
@@ -23,18 +27,27 @@ namespace FantasyMerchant.UI
             int happinessPercent,
             int estimatedTaxGold,
             int maintenanceDebt,
-            int tourismVisitors)
+            int tourismVisitors,
+            int? totalSpentToday = null,
+            int capitalExpenseToday = 0,
+            int financingIncomeToday = 0,
+            int financingExpenseToday = 0,
+            int refundIncomeToday = 0)
         {
             Balance = balance;
             IncomeToday = incomeToday;
             ExpenseToday = expenseToday;
             PnlToday = incomeToday - expenseToday;
-            ConsumptionGold = expenseToday;
+            ConsumptionGold = totalSpentToday ?? expenseToday;
             ProductionGold = incomeToday;
             HappinessPercent = happinessPercent;
             EstimatedTaxGold = estimatedTaxGold;
             MaintenanceDebt = maintenanceDebt;
             TourismVisitors = tourismVisitors;
+            CapitalExpenseToday = capitalExpenseToday;
+            FinancingIncomeToday = financingIncomeToday;
+            FinancingExpenseToday = financingExpenseToday;
+            RefundIncomeToday = refundIncomeToday;
         }
     }
 
@@ -51,15 +64,19 @@ namespace FantasyMerchant.UI
             int balance = ledger != null ? ledger.GetBalance() : 0;
             int income = 0;
             int expense = 0;
+            int totalSpent = 0;
             if (ledger != null)
             {
                 LedgerSystem.TodaySummary summary = ledger.GetTodaySummary();
 
                 // §14.2 — not summary.GoldEarned: that counts SaveLoadSync, refunds and loan
                 // disbursement, so loading a 5,000 gold save reported 5,000 of revenue and 500 of
-                // tax on a day nothing was sold. Expense is unchanged; §14.2 lists income only.
+                // tax on a day nothing was sold. §14.1 row 2 asks the same of the expense side:
+                // buying a building or paying a loan back is not a cost of the day. Consumption
+                // keeps the total, which is what that tile has always shown.
                 income = LedgerOperatingIncomeTracker.OperatingIncomeToday;
-                expense = summary.GoldSpent;
+                expense = LedgerOperatingIncomeTracker.OperatingExpenseToday;
+                totalSpent = summary.GoldSpent;
             }
 
             int happiness = 0;
@@ -82,7 +99,12 @@ namespace FantasyMerchant.UI
                 happiness,
                 tax,
                 maintenance,
-                visitors);
+                visitors,
+                totalSpent,
+                ledger != null ? LedgerOperatingIncomeTracker.CapitalExpenseToday : 0,
+                ledger != null ? LedgerOperatingIncomeTracker.FinancingIncomeToday : 0,
+                ledger != null ? LedgerOperatingIncomeTracker.FinancingExpenseToday : 0,
+                ledger != null ? LedgerOperatingIncomeTracker.RefundIncomeToday : 0);
         }
 
         private static int EstimateDayVisitors(int happinessPercent)

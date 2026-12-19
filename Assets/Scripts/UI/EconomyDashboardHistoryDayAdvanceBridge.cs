@@ -10,6 +10,7 @@ namespace FantasyMerchant.UI
         private static bool subscribed;
         private static int dayStartGold;
         private static int dayStartNonOperatingIncome;
+        private static int dayStartNonOperatingExpense;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -43,6 +44,7 @@ namespace FantasyMerchant.UI
                 Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
             dayStartGold = ledger != null ? ledger.Gold : 0;
             dayStartNonOperatingIncome = LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold;
+            dayStartNonOperatingExpense = LedgerOperatingIncomeTracker.NonOperatingExpenseTotalGold;
         }
 
         private static void HandleDayAdvanced(int _)
@@ -63,10 +65,17 @@ namespace FantasyMerchant.UI
             int excludedSinceDayStart = Mathf.Max(
                 0,
                 LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold - dayStartNonOperatingIncome);
-            int pnl = ledger.Gold - dayStartGold - excludedSinceDayStart;
+
+            // §14.1 row 2 - and the other way round: a building bought or a loan paid back lowered
+            // the balance without being a cost of the day, so it is put back.
+            int addedBackSinceDayStart = Mathf.Max(
+                0,
+                LedgerOperatingIncomeTracker.NonOperatingExpenseTotalGold - dayStartNonOperatingExpense);
+            int pnl = ledger.Gold - dayStartGold - excludedSinceDayStart + addedBackSinceDayStart;
             EconomyDashboardHistoryRules.RecordDayPnl(pnl);
             dayStartGold = ledger.Gold;
             dayStartNonOperatingIncome = LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold;
+            dayStartNonOperatingExpense = LedgerOperatingIncomeTracker.NonOperatingExpenseTotalGold;
             RefreshDashboardHistory();
         }
 
