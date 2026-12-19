@@ -37,6 +37,9 @@ namespace FantasyMerchant.Player
         [SerializeField, Min(0.1f)] private float floatingDamageLifetime = 0.6f;
         [SerializeField, Min(0.1f)] private float floatingDamageRiseSpeed = 1.4f;
         [SerializeField] private Vector3 floatingDamageOffset = new Vector3(0f, 0.9f, 0f);
+        // Above monsters (8), the hero (10) and their HP bars (200); at 0 it was drawn under the floor and never seen.
+        private const int FloatingDamageSortingOrder = 210;
+        private const int FloatingDamageSizeScale = 3;
         private Coroutine autoSleepRoutine;
         private Coroutine damageFlashRoutine;
         [SerializeField] private DailyCycleSystem dailyCycleSystem;
@@ -255,7 +258,12 @@ namespace FantasyMerchant.Player
                 return;
             }
 
-            PlayerStatsDurabilityWearBridge.NotifyPlayerDamaged();
+            // Monsters go on hitting a hero who lies dead; that wore a full set of armor out in seconds.
+            if (currentHp > 0f)
+            {
+                PlayerStatsDurabilityWearBridge.NotifyPlayerDamaged();
+            }
+
             currentHp -= safeAmount;
             currentHp = Mathf.Max(0f, currentHp);
             OnHpChanged?.Invoke(currentHp, maxHp);
@@ -453,10 +461,12 @@ namespace FantasyMerchant.Player
             TextMesh textMesh = textGo.AddComponent<TextMesh>();
             textMesh.text = "-" + damage;
             textMesh.characterSize = 0.1f;
-            textMesh.fontSize = floatingDamageFontSize;
+            textMesh.fontSize = floatingDamageFontSize * FloatingDamageSizeScale;
+            textMesh.fontStyle = FontStyle.Bold;
             textMesh.alignment = TextAlignment.Center;
             textMesh.anchor = TextAnchor.MiddleCenter;
             textMesh.color = floatingDamageColor;
+            textGo.GetComponent<MeshRenderer>().sortingOrder = FloatingDamageSortingOrder;
 
             StartCoroutine(FloatingDamageRoutine(textGo.transform, textMesh));
         }

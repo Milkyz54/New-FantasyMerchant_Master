@@ -151,6 +151,43 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(20f, DamageTaken(25, 1), 0.001f, "Repaired armor does not protect again.");
         }
 
+        /// <summary>The number was drawn at order 0, under the dungeon floor: nobody had ever seen it.</summary>
+        [Test]
+        public void TheRedNumber_SaysWhatWasTaken_AndIsDrawnAboveMonstersAndBars()
+        {
+            gear.ApplyPersistenceEquippedState(null, Shield);
+            hero.TakeDamage(25);
+
+            TextMesh number = null;
+            foreach (TextMesh text in Object.FindObjectsByType<TextMesh>(FindObjectsSortMode.None))
+            {
+                number = text.name == "PlayerDamageText" ? text : number;
+            }
+
+            Assert.IsNotNull(number, "No number appeared.");
+            Assert.AreEqual("-20", number.text);
+            Assert.Greater(number.GetComponent<MeshRenderer>().sortingOrder, 200, "Hidden behind the HP bars.");
+        }
+
+        /// <summary>Owner's playtest 2026-12-19: armor went from 100 to 6 in one visit, most of it after dying.</summary>
+        [Test]
+        public void ADeadHero_DoesNotWearOutHisArmor()
+        {
+            gear.ApplyPersistenceEquippedState(null, Shield);
+            HeroFiveSlotEquipmentStore.SetEquipped(heroId, EquipmentFiveSlotKind.Head, Helmet);
+            hero.TakeDamage(5000);
+            Assert.AreEqual(0, hero.CurrentHp, "Test setup failed to kill the hero.");
+            Assert.AreEqual(99, EquipmentDurabilityStore.GetCurrent(Shield), "The killing blow still counts.");
+
+            for (int i = 0; i < 30; i++)
+            {
+                hero.TakeDamage(5);
+            }
+
+            Assert.AreEqual(99, EquipmentDurabilityStore.GetCurrent(Shield));
+            Assert.AreEqual(99, EquipmentDurabilityStore.GetCurrent(Helmet));
+        }
+
         [Test]
         public void TheBestArmorFullyUpgraded_IsNotImmunity()
         {
