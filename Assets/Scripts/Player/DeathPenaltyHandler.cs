@@ -167,8 +167,11 @@ namespace FantasyMerchant.Player
             }
 
             ApplyGoldPenalty();
-            EnsureMainSceneAndWarpHome();
+
+            // Healed first: going home loads Main, and only what the hero has before that comes along.
+            // Afterwards it healed the body left behind, and a fresh hero woke at full, 100/100.
             RestorePartialHp();
+            EnsureMainSceneAndWarpHome();
             DeathPenaltyPanel.Ensure().Hide();
             UnfreezePlayer();
             deathFlowActive = false;
@@ -208,6 +211,7 @@ namespace FantasyMerchant.Player
                 && !string.Equals(SceneManager.GetActiveScene().name, mainSceneName, StringComparison.OrdinalIgnoreCase)
                 && Application.CanStreamedLevelBeLoaded(mainSceneName))
             {
+                PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
                 SceneManager.LoadScene(mainSceneName);
 
                 // LoadScene only completes at the end of the frame, so Main's House and the house
