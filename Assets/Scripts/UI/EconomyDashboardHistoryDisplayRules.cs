@@ -13,13 +13,11 @@ namespace FantasyMerchant.UI
                 return written;
             }
 
-            LedgerSystem.TodaySummary summary = ledger.GetTodaySummary();
-
-            // §14.2 — the loader's SaveLoadSync entry is not revenue, so a day whose only arrival
-            // was the saved balance has nothing to plot and must not push a point onto the line.
-            int todayIncome = LedgerOperatingIncomeTracker.OperatingIncomeToday;
-            int todayPnl = todayIncome - summary.GoldSpent;
-            if (todayPnl == 0 && todayIncome == 0 && summary.GoldSpent == 0)
+            // §14.1 row 2 / §14.2 — a day whose only movements were the saved balance arriving, a
+            // building bought or a loan paid has no operating result to plot.
+            int todayPnl = LedgerOperatingIncomeTracker.OperatingPnlToday;
+            if (LedgerOperatingIncomeTracker.OperatingIncomeToday == 0
+                && LedgerOperatingIncomeTracker.OperatingExpenseToday == 0)
             {
                 return written;
             }

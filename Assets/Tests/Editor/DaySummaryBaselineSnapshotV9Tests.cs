@@ -174,8 +174,10 @@ namespace FantasyMerchant.Tests.Editor
             ledger.TryRecordExpense("BuildingOpex", 50);
             AdvanceDay();
 
-            Assert.AreEqual(-600, ReadHistoryDay(0),
-                "What was borrowed is not earnings; what was paid out still is a cost.");
+            // -600 until 2026-12-19, when the owner settled the expense side of §14.1: paying a loan
+            // back is financing, the same as borrowing it, so only the opex is a cost of the day.
+            Assert.AreEqual(-50, ReadHistoryDay(0),
+                "Neither the loan nor its installment is trading; the opex is the day's only cost.");
         }
 
         [Test]
@@ -184,13 +186,14 @@ namespace FantasyMerchant.Tests.Editor
             StartLedgerAt(5000);
             EconomyDashboardHistoryDayAdvanceBridge.ResetDayStartGold();
 
-            ledger.TryRecordExpense("BuildingBuy", 1500);
+            // "BuildingBuy" until 2026-12-19, a name nothing in the game passes; BuildingSystem says
+            // "NpcBuildingBuy". The expected figure was -1500 while §14.1's expense side was undone.
+            ledger.TryRecordExpense("NpcBuildingBuy", 1500);
             ledger.RecordIncome("BuildingSellBack", 750);
             AdvanceDay();
 
-            Assert.AreEqual(-1500, ReadHistoryDay(0),
-                "The 750 came back rather than being earned, so the night cost 1,500 - the same "
-                + "figure the dashboard shows, which is the point of them sharing one rule.");
+            Assert.AreEqual(0, ReadHistoryDay(0),
+                "Buying is capital and selling back is a refund; neither is the night's profit or loss.");
         }
 
         // ---------- the baseline "Day N Conclusion" measures against ----------

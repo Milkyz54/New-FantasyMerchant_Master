@@ -4358,7 +4358,7 @@ owner เห็นบน dashboard วันที่ 3: **Income today 5,274G �
 - [x] EditMode **1744/1744** (1735 + 9 ใหม่)
 - [x] negative control — revert `EconomyDashboardHistoryDayAdvanceBridge.cs` แล้ว **3/9 fail**
 - [x] guid ใหม่ 2 ตัว ไม่ชน · ไม่มี class ชื่อซ้ำ
-- [ ] **runtime จริง — รอ owner**
+- [x] **runtime จริง** — owner เทส 2026-12-19 ข้อ ①② ผ่าน · ข้อ ③ แก้เพิ่มในรอบที่ 2
 
 ### วิธีเทสในเกม
 
@@ -4397,14 +4397,113 @@ owner เห็นบน dashboard วันที่ 3: **Income today 5,274G �
 
 - [x] EditMode **1746/1746** (เพิ่ม 2 เทส: เงินกู้ / ขายคืนอาคาร)
 - [x] negative control — ถอดการหักออก → **5/11 fail**
-- [ ] **runtime จริง — รอ owner (เทสข้อ ③ ซ้ำ)**
+- [x] **runtime จริง** — owner เทสข้อ ③ ซ้ำผ่าน 2026-12-19 (`Gold earned: +0` · `Gold spent: -550`) · merge `b83f571`
 
 ### ยังค้าง — ไม่ได้แก้รอบนี้
 
-- §14.1 ข้อ 2 ขอ "แยก CapEx/Financing/Refund" — **ทำครบแล้วเฉพาะฝั่งรายได้** ฝั่งรายจ่ายยังไม่แยก
+- ➡️ **ทำต่อแล้วใน §DASH-EXPENSE-141** · §14.1 ข้อ 2 ขอ "แยก CapEx/Financing/Refund" — **ทำครบแล้วเฉพาะฝั่งรายได้** ฝั่งรายจ่ายยังไม่แยก
   ผลที่เห็น: ซื้ออาคาร (CapEx) กับค่างวดเงินกู้ (Financing) ยังถูกนับเป็นรายจ่าย operating
   เช่น กู้ 10,000 คืนงวด 550 → โชว์ `−600` ทั้งที่ operating จริงคือ `−50` (opex อย่างเดียว)
 - สองฝั่งใช้คนละกลไก: dashboard อ่าน `OperatingIncomeToday` ส่วน history/Day Conclusion ใช้ balance delta หักตัวที่ §14.2 ตัด
   ตอนนี้ให้ผลเท่ากันแล้ว แต่ยังเป็นคนละทาง
   รวมเป็นสูตรเดียวได้ แต่มีความเสี่ยงเรื่องลำดับ event: `GameBootstrapper` สมัคร `OnDayAdvanced` ก่อน bridge นี้
   → settlement รีเซ็ต tally ไปก่อน bridge จะอ่าน ถ้าเปลี่ยนไปอ่าน tally ตอนนี้จะได้ 0 ทุกวัน
+
+## §DASH-EXPENSE-141 — ค่าซื้ออาคารกับค่างวดกู้ ไม่ใช่รายจ่ายของวัน (2026-12-19)
+
+ปิดครึ่งที่เหลือของ §DASH-INCOME-142 · สาขา `feature/v9-141-operating-expense`
+
+### 📗 แผนว่าไง
+
+`Fantasy_Merchant_Master_Plan_V9_rev76.md`
+
+> §14.1 แถว 2: "P&L รายวัน | Operating revenue − Operating expense (E05) แยก CapEx/Financing/Refund | ปลายวัน + พรีวิวระหว่างวัน"
+>
+> §3.1 E02: "แยกหมวด 5 ประเภทในรายงาน: Operating revenue, Operating expense, Capital expenditure, Financing, Refund"
+>
+> §3.2: "`SaveLoadSync` | Technical | ต้องตัดออกจากสถิติทุกอย่าง"
+
+**หาไม่เจอ:** ตารางจัดหมวดฝั่งรายจ่าย — §3.2 มีเฉพาะแหล่งรายได้ จึงถาม owner
+
+### 📙 โค้ดทำอะไรอยู่ (ก่อนแก้)
+
+ทุกที่ใช้ `GoldSpent` ก้อนเดียว และ `LedgerSystem.TryRecordExpense` รับชื่อรายจ่ายมาแต่ไม่ส่งต่อให้ใคร
+
+### 📕 ขัดกันตรงไหน
+
+ซื้ออาคาร 1,500 + opex 50 → dashboard ขึ้น `-1550` ทั้งที่ E05 คือ `-50` → **ขัด เป็นบั๊ก**
+
+### owner เคาะ 2026-12-19
+
+| เรื่อง | คำตอบ |
+|---|---|
+| แก้ `LedgerSystem.cs` (ไฟล์ล็อก) | อนุมัติ **1 บรรทัด** |
+| อะไรเป็นเงินลงทุน (CapEx) | **ของถาวรทั้งหมด** — ซื้อ/อัปเกรดอาคาร · อัปเกรดบ้าน · สาธารณูปโภค · อัปเกรดอุปกรณ์ · เฟอร์นิเจอร์และของแต่งร้าน Robin |
+| Financing | ค่างวดกู้ · จ่ายคืนเอง |
+| ที่เหลือ | รายจ่ายปกติ — opex · ค่าบำรุง · ค่าซ่อม · ของในร้าน · โทษตาย |
+| หน้า Day Conclusion | **คงเดิม** แสดงเงินที่จ่ายทั้งหมด — `SleepPanel.cs` ไม่ถูกแตะ |
+
+### อาการเดียวกันอยู่ที่ไหนบ้าง — แก้ครบทั้ง 5 จุด
+
+| จุด | ไฟล์ |
+|---|---|
+| Economy Dashboard `Expense today` / `Daily P&L` | `EconomyDashboardMetricsSnapshotRules.cs` |
+| City Dashboard `Today P&L` | `CityDashboardPanel.cs` |
+| history บรรทัด `Today (live)` | `EconomyDashboardHistoryRefreshBridge.cs` |
+| จุดของวันนี้บน sparkline | `EconomyDashboardHistoryDisplayRules.cs` |
+| history ที่ล็อกตอนนอน | `EconomyDashboardHistoryDayAdvanceBridge.cs` |
+
+ไฟล์อื่น: **ใหม่** `LedgerExpenseCategoryRules.cs` (กฎจัดหมวด) · `LedgerOperatingIncomeTracker.cs` (ยอดแต่ละหมวด)
+· `LedgerSystem.cs` **+1 บรรทัด** · `EconomyDashboardRuntimeUiBridge.cs` (บรรทัดที่สองใต้ Daily P&L)
+
+ช่อง `Consumption` ยังเป็นยอดจ่ายรวมเหมือนเดิม
+
+### เทส
+
+| | ก่อน | หลัง |
+|---|---|---|
+| EditMode | 1746/1746 | **1781/1781** ✅ |
+| PlayMode | 50/50 | **50/50** ✅ |
+
+negative control: ถอดบรรทัดใน `LedgerSystem` → ตก 11/51 · ถอดการบวกคืนใน history → ตก 4/51
+
+**แก้ค่าคาดหวังของเทสเดิม 2 ตัว** ใน `DaySummaryBaselineSnapshotV9Tests` เพราะ owner เปลี่ยนกฎ ไม่ใช่เพื่อให้ผ่าน
+- คืนที่กู้เงิน `-600` → `-50`
+- ซื้อแล้วขายคืน `-1500` → `0` · เทสเดิมใช้ชื่อ `"BuildingBuy"` ซึ่งเกมไม่เคยส่ง ของจริงคือ `"NpcBuildingBuy"`
+
+### ✅ Checklist
+
+- [x] EditMode · PlayMode · negative control 2 จุด
+- [x] guid ไม่ชน · ไม่มีชื่อคลาสซ้ำ
+- [x] **runtime จริง** — owner เทสผ่านครบ 2026-12-19
+
+### ผลเทสในเกม — ✅ ผ่าน (owner 2026-12-19)
+
+owner นอนเพิ่มหนึ่งคืน จึงเป็นวัน 4–5 แทนวัน 3–4 · ตัวเลขตรงทุกช่อง
+
+| จังหวะ | ที่เห็น |
+|---|---|
+| ซื้อ EC003 | Balance 3500 · Expense 0 · P&L +0 · CapEx 1500 · หน้า `C` P&L +0 |
+| กู้ 10,000 | Balance 13500 · Income 0 · P&L +0 · Financing +10000 / -0 |
+| นอน | Day 4 Conclusion `Gold spent: -2100` · `Gold earned: +0` |
+| เช้าวัน 5 | Balance 12900 · history `Today: -50G` · ทุกหมวดกลับเป็น 0 |
+| ซื้อแล้วขายคืน | Balance 12150 · CapEx 1500 · Refunds 750 · P&L +0 |
+
+### วิธีเทสที่ใช้
+
+เริ่ม New Game (5,000) แล้วนอน 2 คืนโดยไม่ทำอะไร เพราะปุ่ม `L` เปิดวันที่ 3
+
+1. **วัน 3 ซื้อ Bank (EC003) 1,500 แล้ววาง → กด `L`**
+   → `Expense today: 0G` · `Daily P&L: +0G` · บรรทัดใต้ `CapEx: 1500G` · `Balance: 3500G` · กด `C` → `Today P&L: +0 gold`
+2. **กู้ STARTER_LOAN → กด `L`**
+   → `Income today: 0G` · `Daily P&L: +0G` · `Financing: +10000G / -0G` · `Balance: 13500G`
+3. **นอน** → Day 3 Conclusion `Gold spent: -2100` (1,500 + opex 50 + งวด 550 · แบบเดิม)
+   → กด `L` วันถัดมา: history `Today: -50G` · CapEx/Financing กลับเป็น 0
+4. **วัน 4 ซื้อ Bank อีกหลังแล้วขายคืนที่ร้านทันที → กด `L`**
+   → `CapEx: 1500G` · `Refunds: 750G` · `Daily P&L: +0G`
+
+### เจอระหว่างทาง — ไม่ได้แก้ รอ owner
+
+**สรุปวันตอนหมดแรงล้ม** (`SleepSequence.cs:65-70`) เป็นคนละโค้ดกับการนอนเตียง และยังไม่เคยถูกแก้:
+- อ่าน `GoldEarned` ตรง ๆ → เงินกู้และเงินโหลดเซฟยังขึ้นเป็น Gold earned (ขัด §14.2)
+- ใช้ `TotalDaysElapsed + 1` หลัง `AdvanceDay()` แล้ว ส่วน `SleepPanel` ใช้ `TotalDaysElapsed` → เลขวันน่าจะเกินไป 1

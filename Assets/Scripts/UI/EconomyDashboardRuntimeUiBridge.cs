@@ -66,7 +66,10 @@ namespace FantasyMerchant.UI
             if (dashboard.PnlText != null)
             {
                 string sign = snapshot.PnlToday >= 0 ? "+" : string.Empty;
-                dashboard.PnlText.text = $"Daily P&L: {sign}{snapshot.PnlToday}G";
+                dashboard.PnlText.text = $"Daily P&L: {sign}{snapshot.PnlToday}G\n"
+                    + $"<size=75%>CapEx: {snapshot.CapitalExpenseToday}G   "
+                    + $"Financing: +{snapshot.FinancingIncomeToday}G / -{snapshot.FinancingExpenseToday}G   "
+                    + $"Refunds: {snapshot.RefundIncomeToday}G</size>";
             }
 
             if (dashboard.ConsumptionText != null)
@@ -170,7 +173,7 @@ namespace FantasyMerchant.UI
             bindings.ExpenseText = CreateLabel(panel.transform, "Expense", "Expense today: 0G",
                 new Vector2(200f, top), 16, FontStyles.Normal);
             bindings.PnlText = CreateLabel(panel.transform, "Pnl", "Daily P&L: 0G",
-                new Vector2(0f, top - 34f), 18, FontStyles.Bold);
+                new Vector2(0f, top - 46f), 18, FontStyles.Bold, 680f, 54f);
             float trendY = top - 100f;
             bindings.TrendHeaderText = CreateLabel(panel.transform, "TrendHeader",
                 EconomyDashboardSparklineRules.FormatTrendHeader(),

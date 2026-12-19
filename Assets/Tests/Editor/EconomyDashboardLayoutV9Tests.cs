@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FantasyMerchant.Economy;
 using FantasyMerchant.UI;
 using NUnit.Framework;
 using TMPro;
@@ -73,6 +74,57 @@ namespace FantasyMerchant.Tests.Editor
             RectTransform panel = FindChild("Panel");
             Assert.Less(panel.sizeDelta.y, scaler.referenceResolution.y,
                 "The panel must be shorter than the height it scales against, or it cannot ever fit.");
+        }
+
+        /// <summary>
+        /// Plan §14.1 row 2 — the P&L row gained a second line for CapEx, financing and refunds. It has to
+        /// carry the real figures and stay clear of the rows above and below it.
+        /// </summary>
+        [Test]
+        public void ThePnlRow_ShowsTheSeparatedFlows_AndOverlapsNothing()
+        {
+            LedgerOperatingIncomeTracker.ResetSessionForTests();
+            var ledgerGo = new GameObject("Ledger_LayoutTest");
+            try
+            {
+                LedgerSystem ledger = ledgerGo.AddComponent<LedgerSystem>();
+                ledger.SetStartingGold(5000);
+                ledger.Initialize();
+                ledger.RecordIncome("LoanDisbursement", 10000);
+                Assert.IsTrue(ledger.TryRecordExpense("NpcBuildingBuy", 1500));
+                ledger.RecordIncome("BuildingSellBack", 750);
+                Assert.IsTrue(ledger.TryRecordExpense("LoanInstallment", 550));
+                Assert.IsTrue(ledger.TryRecordExpense("DailyMaintenance", 50));
+
+                EconomyDashboardRuntimeUiBridge.RefreshPanel(dashboard, ledger, null, null, null);
+
+                RectTransform row = FindChild("Pnl");
+                var label = row.GetComponent<TextMeshProUGUI>();
+                StringAssert.Contains("Daily P&L: -50G", label.text);
+                StringAssert.Contains("CapEx: 1500G", label.text);
+                StringAssert.Contains("Financing: +10000G / -550G", label.text);
+                StringAssert.Contains("Refunds: 750G", label.text);
+                Assert.AreEqual("Balance: 13650G", FindChild("Balance").GetComponent<TextMeshProUGUI>().text);
+                Assert.AreEqual("Expense today: 50G", FindChild("Expense").GetComponent<TextMeshProUGUI>().text);
+
+                foreach (string other in new[] { "Balance", "Income", "Expense", "TrendHeader", "Sparkline" })
+                {
+                    RectTransform neighbour = FindChild(other);
+                    Assert.IsFalse(
+                        VerticallyOverlap(row, neighbour),
+                        "Pnl and " + other + " overlap: " + Describe(row) + " vs " + Describe(neighbour));
+                }
+
+                Assert.LessOrEqual(row.sizeDelta.x, FindChild("Panel").sizeDelta.x, "Wider than the panel.");
+                Vector2 needed = label.GetPreferredValues(label.text);
+                Assert.LessOrEqual(needed.x, row.sizeDelta.x, "The second line does not fit on one line.");
+                Assert.LessOrEqual(needed.y, row.sizeDelta.y, "Two lines do not fit in the row.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(ledgerGo);
+                LedgerOperatingIncomeTracker.ResetSessionForTests();
+            }
         }
 
         /// <summary>The four single-line rows along the bottom must not sit on top of one another.</summary>

@@ -81,6 +81,7 @@ namespace FantasyMerchant.Economy
             Gold = next < 0 ? 0 : (int)next;
             IsBalanceNegativeOrBlocked = Gold <= 0;
             todaySummary.GoldSpent += amount;
+            LedgerOperatingIncomeTracker.NotifyExpense(source, amount);
             OnBalanceChanged?.Invoke(Gold);
             return true;
         }

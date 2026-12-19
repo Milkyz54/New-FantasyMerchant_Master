@@ -24,7 +24,7 @@
         private static readonly string[] ExcludedSources =
         {
             SaveLoadSyncSource,          // SaveSystem.ApplyGold — a sync to the saved balance, not a sale
-            "LoanDisbursement",          // CityFinanceSystem — financing
+            LoanDisbursementSource,      // CityFinanceSystem — financing
             "BuildingSellBack",          // BuildingSystem — refund
             "BuildingSellBackInventory", // BuildingSystem — refund
             "BuildingRepairRefund",      // CityBuildingSystem — refund
@@ -35,10 +35,29 @@
         /// <summary>SaveSystem.ApplyGold's source name.</summary>
         public const string SaveLoadSyncSource = "SaveLoadSync";
 
+        private const string LoanDisbursementSource = "LoanDisbursement";
+
         /// <summary>WeddingShopNpc appends the item id, so this one is matched by prefix.</summary>
         private const string WeddingBuyRefundPrefix = "WeddingShop_BuyRefund_";
 
         public static int OperatingIncomeToday { get; private set; }
+
+        // Plan §14.1 row 2 wants the day's P&L to be operating revenue minus operating expense, with
+        // CapEx, financing and refunds shown apart from it. E02 names the same categories.
+        public static int OperatingExpenseToday { get; private set; }
+        public static int CapitalExpenseToday { get; private set; }
+        public static int FinancingIncomeToday { get; private set; }
+        public static int FinancingExpenseToday { get; private set; }
+        public static int RefundIncomeToday { get; private set; }
+
+        /// <summary>E05.</summary>
+        public static int OperatingPnlToday => OperatingIncomeToday - OperatingExpenseToday;
+
+        /// <summary>
+        /// The expense twin of <see cref="NonOperatingIncomeTotalGold"/>: every gold that left without
+        /// being an operating cost, over the whole session. Read only as a difference.
+        /// </summary>
+        public static int NonOperatingExpenseTotalGold { get; private set; }
 
         /// <summary>
         /// Running total of every gold §14.2 says is not revenue - what the loader wrote, loan
@@ -92,6 +111,18 @@
             {
                 long excluded = (long)NonOperatingIncomeTotalGold + amount;
                 NonOperatingIncomeTotalGold = excluded > int.MaxValue ? int.MaxValue : (int)excluded;
+
+                // §3.2 files SaveLoadSync as Technical: "ต้องตัดออกจากสถิติทุกอย่าง", so it is in no category.
+                string trimmed = source.Trim();
+                if (string.Equals(trimmed, LoanDisbursementSource, System.StringComparison.Ordinal))
+                {
+                    FinancingIncomeToday = AddCapped(FinancingIncomeToday, amount);
+                }
+                else if (!string.Equals(trimmed, SaveLoadSyncSource, System.StringComparison.Ordinal))
+                {
+                    RefundIncomeToday = AddCapped(RefundIncomeToday, amount);
+                }
+
                 return;
             }
 
@@ -99,9 +130,46 @@
             OperatingIncomeToday = next > int.MaxValue ? int.MaxValue : (int)next;
         }
 
+        /// <summary>Called by <see cref="LedgerSystem.TryRecordExpense"/> once the gold has actually left.</summary>
+        public static void NotifyExpense(string source, int amount)
+        {
+            if (amount <= 0)
+            {
+                return;
+            }
+
+            LedgerExpenseCategory category = LedgerExpenseCategoryRules.Classify(source);
+            if (category == LedgerExpenseCategory.Operating)
+            {
+                OperatingExpenseToday = AddCapped(OperatingExpenseToday, amount);
+                return;
+            }
+
+            NonOperatingExpenseTotalGold = AddCapped(NonOperatingExpenseTotalGold, amount);
+            if (category == LedgerExpenseCategory.Capital)
+            {
+                CapitalExpenseToday = AddCapped(CapitalExpenseToday, amount);
+            }
+            else if (category == LedgerExpenseCategory.Financing)
+            {
+                FinancingExpenseToday = AddCapped(FinancingExpenseToday, amount);
+            }
+        }
+
+        private static int AddCapped(int total, int amount)
+        {
+            long next = (long)total + amount;
+            return next > int.MaxValue ? int.MaxValue : (int)next;
+        }
+
         public static void ResetForNewDay()
         {
             OperatingIncomeToday = 0;
+            OperatingExpenseToday = 0;
+            CapitalExpenseToday = 0;
+            FinancingIncomeToday = 0;
+            FinancingExpenseToday = 0;
+            RefundIncomeToday = 0;
         }
 
         /// <summary>
@@ -111,8 +179,9 @@
         /// </summary>
         public static void ResetSessionForTests()
         {
-            OperatingIncomeToday = 0;
+            ResetForNewDay();
             NonOperatingIncomeTotalGold = 0;
+            NonOperatingExpenseTotalGold = 0;
         }
     }
 }
