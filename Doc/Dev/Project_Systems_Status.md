@@ -239,7 +239,7 @@
 | `BuildingSystem` · `BuildingPlacementSystem` | 🟡 |
 | `CraftingSystem` · `FoodCraftRecipeSystem` | 🟡 |
 | `EquipmentUpgradeSystem` · `DurabilityRepairSystem` | ✅ · ยืนยัน พ.ค.–ก.ย. |
-| `EquipmentSystem` | 🟡 · โบนัสที่สวมตามไปทุกฉากแล้ว 2026-12-19 ดู **§POWER-SCENE-PERSIST** (owner เทสผ่าน) · เกราะ/หมวกลดดาเมจจริงแล้ว ดู **§ARMOR-DEF** (รอ owner เทส) |
+| `EquipmentSystem` | 🟡 · โบนัสที่สวมตามไปทุกฉากแล้ว 2026-12-19 ดู **§POWER-SCENE-PERSIST** (owner เทสผ่าน) · เกราะ/หมวกลดดาเมจจริงแล้ว ดู **§ARMOR-DEF** · ของพังใช้ไม่ได้ ดู **§BROKEN-GEAR** (รอ owner เทส) |
 | `NpcShopSystem` + ร้าน 15 ร้าน (ซีนแยก) | 🟡 |
 | `MerchantProgressionSystem` | 🟡 |
 
