@@ -50,6 +50,9 @@ namespace FantasyMerchant.UI
         private bool dayAdvancedForPendingSleep;
         private string[] pendingAnimalSummaryLines = System.Array.Empty<string>();
 
+        /// <summary>From pressing Sleep until waking: the summary is open or the screen is fading.</summary>
+        public bool IsEndingTheDay => isSleeping || pendingSleepAfterSummary;
+
         private DailyCycleSystem ResolveOrCreateDailyCycleForSleep()
         {
             // Always prefer the global singleton to avoid stale scene references.
@@ -80,7 +83,22 @@ namespace FantasyMerchant.UI
             EnsureFadeOverlay();
             EnsurePanelCanvasGroup();
             BindButtons();
+            SleepSequence.OnWakeFadeToClearComplete += HandleForcedSleepWake;
             gameObject.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            SleepSequence.OnWakeFadeToClearComplete -= HandleForcedSleepWake;
+        }
+
+        /// <summary>
+        /// A forced sleep ends the day without going through this panel, so its morning baseline was
+        /// never renewed and the next night in bed summed up two days.
+        /// </summary>
+        private void HandleForcedSleepWake()
+        {
+            CaptureDayStartSnapshot(force: true);
         }
 
         private void Start()

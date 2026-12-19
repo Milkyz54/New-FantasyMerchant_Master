@@ -150,6 +150,7 @@ namespace FantasyMerchant.City
             s_lastOrder.Add("ApeCheck");
 
             // (7) reset per-day tallies for the new day
+            ClosedDayTotals.Capture(dayIndex);
             ActivePlayDayTracker.ResetForNewDay();
             LedgerOperatingIncomeTracker.ResetForNewDay();
 
@@ -158,7 +159,8 @@ namespace FantasyMerchant.City
             // through SleepPanel. So "Income today" and "Expense today" counted the whole session:
             // on day 3 the dashboard still showed day 1's load and day 2's sales. Resetting here
             // covers both sleep paths and midnight, because this is the one settlement point.
-            // Both panels read the summary before AdvanceDay, so neither loses its figures.
+            // The summary shown after a forced sleep reads ClosedDayTotals, captured above, because at
+            // midnight this has already run before that sleep begins.
             LedgerSystem.Instance?.ResetTodaySummary();
 
             MerchantExpSaleBridge.ResetForNewDay();

@@ -23,7 +23,12 @@ namespace FantasyMerchant.Core
         public static event Action OnSleepFadeToBlackComplete;
         public static event Action OnWakeFadeToClearComplete;
 
-        public static void Begin()
+        /// <param name="dayIndexAtCollapse">
+        /// <c>DailyCycleSystem.TotalDaysElapsed</c> when the hero gave out. The clock moves the day on by
+        /// itself at midnight, so a sleep that started on the other side of it must not move it again.
+        /// Negative when the caller does not know; the sleep then advances the day as it always did.
+        /// </param>
+        public static void Begin(int dayIndexAtCollapse = -1)
         {
             SleepSaveOrdering.Reset();
             SleepSaveOrderingGuard.ResetSleepCycle();
@@ -33,10 +38,10 @@ namespace FantasyMerchant.Core
                 _instance = go.AddComponent<SleepSequence>();
             }
 
-            _instance.StartCoroutine(_instance.RunSequence());
+            _instance.StartCoroutine(_instance.RunSequence(dayIndexAtCollapse));
         }
 
-        private IEnumerator RunSequence()
+        private IEnumerator RunSequence(int dayIndexAtCollapse)
         {
             EnsureFadeOverlay();
             yield return Fade(0f, 1f, 1f);
@@ -47,8 +52,21 @@ namespace FantasyMerchant.Core
                 UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>();
 
             LedgerSystem ledger = ResolveSystem<LedgerSystem>();
-            LedgerSystem.TodaySummary today = ledger != null ? ledger.GetTodaySummary() : default;
-            cycle?.AdvanceDay();
+
+            // Plan V9 §2: the day's income and costs are settled once. Reaching midnight advanced the
+            // day here and in GameBootstrapper, so day 4 woke as day 6 and paid two loan installments.
+            bool clockAlreadyClosedTheDay = cycle != null
+                && dayIndexAtCollapse >= 0
+                && cycle.TotalDaysElapsed > dayIndexAtCollapse;
+            if (!clockAlreadyClosedTheDay)
+            {
+                cycle?.AdvanceDay();
+            }
+
+            // The clock keeps running behind the summary. Put it at morning now rather than on waking,
+            // or reading past midnight ends another day and 02:00 starts a second forced sleep.
+            GameClockSleepBridge.ApplyWakeClockReset();
+
             SleepSaveOrderingGuard.NotifyDayAdvanced();
             SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneAfterAdvanceDay);
 
@@ -56,23 +74,34 @@ namespace FantasyMerchant.Core
             bool dismissed = false;
             if (summary != null)
             {
-                int dungeonsCleared = ResolveDungeonClears();
+                // Main keeps its panel switched off, so nothing has run its Awake yet - and Awake ends by
+                // switching itself off. Showing it straight away only triggered that, and the player sat
+                // in front of a black screen. Get it over with first.
+                summary.gameObject.SetActive(true);
+
+                // After the advance TotalDaysElapsed is the number of the day that just ended, which is
+                // also what SleepPanel passes. One more than that made tomorrow's summary look like a
+                // repeat of tonight's, and the month report and the pickup count skipped it.
+                int concludedDay = cycle != null ? cycle.TotalDaysElapsed : 1;
+                ClosedDayTotals.Resolve(
+                    concludedDay, out int goldEarned, out int goldSpent, out int harvestedUnits);
+                int dungeonsCleared = ResolveDungeonClears(concludedDay - 1);
                 int wildMushroomForSummary = WildMushroomDailySummaryTracker.CaptureForDailySummary();
                 int winterForestForSummary = WinterForestDailySummaryTracker.CaptureForDailySummary();
                 // Resolved by DailySummaryPanel from DailyItemPickupTracker; this argument is
-                // ignored. today.ItemsCollected is still passed below as the farm crop figure, which
-                // is what the ledger actually records.
+                // ignored. harvestedUnits is passed below as the farm crop figure, which is what the
+                // ledger actually records.
                 const int itemsCollected = 0;
                 summary.ShowSummary(
-                    cycle != null ? cycle.TotalDaysElapsed + 1 : 1,
-                    today.GoldEarned,
-                    today.GoldSpent,
-                    today.GoldEarned - today.GoldSpent,
+                    concludedDay,
+                    goldEarned,
+                    goldSpent,
+                    goldEarned - goldSpent,
                     itemsCollected,
                     dungeonsCleared,
                     null,
                     () => { dismissed = true; },
-                    today.ItemsCollected,
+                    harvestedUnits,
                     wildMushroomForSummary,
                     winterForestForSummary);
                 BossRaidDailyLootTracker.ResetDay();
@@ -82,12 +111,10 @@ namespace FantasyMerchant.Core
                 dismissed = true;
             }
 
+            // Closed with its own button, as in bed. Any key used to do, and midnight finds the hero on
+            // the move: the next step, or a click, took the summary away before it could be read.
             while (!dismissed)
             {
-                if (Input.anyKeyDown && summary != null)
-                {
-                    summary.Hide();
-                }
                 yield return null;
             }
 
@@ -97,23 +124,53 @@ namespace FantasyMerchant.Core
             PlayerStats stats = PlayerStats.Instance;
             if (stats != null)
             {
+                // Plan V9 §24.1, 24:00: "บังคับนอน, เซฟ, คืน HP/stamina".
                 stats.RestoreStamina(stats.MaxStamina);
+                stats.RestoreHpPercent(1f);
             }
 
             SaveSystem save = ResolveSystem<SaveSystem>();
             SleepMainSaveInvoker.TrySaveAfterSleep(save);
 
             ledger?.ResetTodaySummary();
+            CaptureMorningBaseline(cycle, ledger);
             SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneBeforeWakeFadeOut);
             yield return Fade(1f, 0f, 1f);
             OnWakeFadeToClearComplete?.Invoke();
             SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneAfterWakeFadeOut);
         }
 
-        private int ResolveDungeonClears()
+        /// <summary>
+        /// The figures tonight's bed summary measures the new day against. SleepPanel takes its own when it
+        /// wakes someone up, but it has not been woken itself until it is first opened, so after a forced
+        /// sleep nobody else takes them.
+        /// </summary>
+        private static void CaptureMorningBaseline(DailyCycleSystem cycle, LedgerSystem ledger)
+        {
+            if (cycle == null || ledger == null)
+            {
+                return;
+            }
+
+            DungeonSystem dungeon = ResolveSystem<DungeonSystem>();
+            SleepDaySummaryBaselineStore.Capture(
+                cycle.TotalDaysElapsed,
+                ledger.GetBalance(),
+                dungeon != null ? dungeon.ClearCount : 0,
+                LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold);
+        }
+
+        /// <summary>ClearCount runs for the whole session, so the morning's figure is taken off, as SleepPanel does.</summary>
+        private int ResolveDungeonClears(int dayIndex)
         {
             DungeonSystem dungeon = ResolveSystem<DungeonSystem>();
-            return dungeon != null ? dungeon.ClearCount : 0;
+            if (dungeon == null)
+            {
+                return 0;
+            }
+
+            SleepDaySummaryBaselineStore.TryGetDungeonClears(dayIndex, out int clearsAtDayStart);
+            return Mathf.Max(0, dungeon.ClearCount - clearsAtDayStart);
         }
 
         private void OnDestroy()

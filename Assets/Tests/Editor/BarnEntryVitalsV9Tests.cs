@@ -33,6 +33,19 @@ namespace FantasyMerchant.Tests.Editor
                 "Walking back to Main will refill the bars.");
         }
 
+        /// <summary>
+        /// Midnight takes the hero home by loading Main itself, like the barn doors. Owner playtest
+        /// 2026-12-19: 130/130 and 125/125 in the city, 100/100 and 100/100 on waking.
+        /// </summary>
+        [Test]
+        public void BeingSentHomeAtMidnight_SnapshotsVitalsFirst()
+        {
+            AssertCaptureComesBeforeLoad(
+                "Assets/Scripts/Player/StaminaDepletionHandler.cs",
+                "SceneManager.LoadScene(mainSceneName)",
+                "The hero wakes up with the old 100/100 bars.");
+        }
+
         /// <summary>The Escape key inside the barn must go through the exit portal, which snapshots;
         /// if it ever loads Main by itself it needs its own snapshot, like the two doors above.</summary>
         [Test]
