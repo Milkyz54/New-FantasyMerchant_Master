@@ -115,6 +115,7 @@ namespace FantasyMerchant.Core
             // the move: the next step, or a click, took the summary away before it could be read.
             while (!dismissed)
             {
+                GameClockSleepBridge.HoldAtWakeHour();
                 yield return null;
             }
 

@@ -6,6 +6,8 @@ namespace FantasyMerchant.Environment
     /// <summary>After sleep wake, reset in-game clock to 06:00.</summary>
     public sealed class GameClockSleepBridge : MonoBehaviour
     {
+        private const int WakeHour = 6;
+
         private static GameClockSleepBridge _instance;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -36,6 +38,19 @@ namespace FantasyMerchant.Environment
             ApplyWakeClockReset();
         }
 
+        /// <summary>
+        /// Call every frame while a day's summary waits to be closed. The clock does not stop for it: left
+        /// open, it reached raid hours, and then midnight, which ended another day and charged for it.
+        /// </summary>
+        public static void HoldAtWakeHour()
+        {
+            TimeSystem time = Object.FindFirstObjectByType<TimeSystem>(FindObjectsInactive.Include);
+            if (time != null && time.CurrentHour != WakeHour)
+            {
+                ApplyWakeClockReset();
+            }
+        }
+
         public static void ApplyWakeClockReset()
         {
             GameClock clock = Object.FindFirstObjectByType<GameClock>(FindObjectsInactive.Include);
@@ -44,14 +59,14 @@ namespace FantasyMerchant.Environment
                 return;
             }
 
-            clock.SetTime(6, 0, clock.Day, clock.Month, clock.Year);
+            clock.SetTime(WakeHour, 0, clock.Day, clock.Month, clock.Year);
 
             // V9 R8 Q29: TimeSystem is the source of the hour — wake it at 06:00 too (silently), otherwise the clock
             // follower would jump back to the pre-sleep hour on the next tick.
             TimeSystem time = Object.FindFirstObjectByType<TimeSystem>(FindObjectsInactive.Include);
             if (time != null)
             {
-                time.SetHourSilently(6);
+                time.SetHourSilently(WakeHour);
             }
 
             DayNightSystem dayNight = clock.GetComponent<DayNightSystem>();

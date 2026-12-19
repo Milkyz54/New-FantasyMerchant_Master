@@ -48,8 +48,12 @@ namespace FantasyMerchant.UI
         private bool dayAdvancedForPendingSleep;
         private string[] pendingAnimalSummaryLines = System.Array.Empty<string>();
 
-        /// <summary>From pressing Sleep until waking: the summary is open or the screen is fading.</summary>
-        public bool IsEndingTheDay => isSleeping || pendingSleepAfterSummary;
+        /// <summary>From pressing Sleep until waking: something is waiting to be closed, or the screen is fading.</summary>
+        public bool IsEndingTheDay => isSleeping || IsWaitingToBeClosed;
+
+        /// <summary>The day has ended and the player is reading: the summary, or the Ape's warning before it.</summary>
+        private bool IsWaitingToBeClosed => pendingSleepAfterSummary
+            || (dayAdvancedForPendingSleep && apeWarningPanel != null && apeWarningPanel.gameObject.activeInHierarchy);
 
         private DailyCycleSystem ResolveOrCreateDailyCycleForSleep()
         {
@@ -240,6 +244,11 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
+            if (IsWaitingToBeClosed)
+            {
+                GameClockSleepBridge.HoldAtWakeHour();
+            }
+
             if (!pendingSleepAfterSummary || isSleeping || dailySummaryPanelController == null)
             {
                 return;
@@ -455,6 +464,9 @@ namespace FantasyMerchant.UI
                 cycle?.AdvanceDay();
                 SleepSaveOrderingGuard.NotifyDayAdvanced();
                 dayAdvancedForPendingSleep = true;
+
+                // It is the next morning from here on, however long the summary stays open.
+                GameClockSleepBridge.ApplyWakeClockReset();
             }
 
             pendingAnimalSummaryLines = AnimalFarmDailySummaryCollectBridge.Collect(animalFarm);

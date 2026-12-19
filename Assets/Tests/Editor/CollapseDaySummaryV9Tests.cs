@@ -176,11 +176,71 @@ namespace FantasyMerchant.Tests.Editor
             HitMidnight();
             yield return WaitForSummary();
 
-            Call(boot, "AdvanceTimeAndDayCycle"); // an hour goes by with the summary still open
+            for (int hour = 0; hour < 30; hour++) // well past the next midnight
+            {
+                Call(boot, "AdvanceTimeAndDayCycle");
+                EditorApplication.QueuePlayerLoopUpdate();
+                yield return null;
+                yield return null;
+            }
+
             yield return WaitForWake();
 
             Assert.AreEqual(1, daysAdvanced, "The day had already ended; the clock ended it again.");
             Assert.AreEqual(10450, finance.OutstandingLoanDebt);
+        }
+
+        [Test]
+        public void ReadingTheSummaryInBed_DoesNotCostAnotherDay()
+        {
+            BorrowAndBuild();
+            SleepPanel bed = OpenBed();
+            time.SetHourSilently(23);
+
+            PressSleep(bed);
+            Assert.AreEqual(6, time.CurrentHour, "Gone to bed at 23:00, the next tick was midnight.");
+            for (int hour = 0; hour < 30; hour++)
+            {
+                Call(boot, "AdvanceTimeAndDayCycle");
+                Call(bed, "Update");
+            }
+
+            Assert.AreEqual(1, daysAdvanced);
+            Assert.AreEqual(10450, finance.OutstandingLoanDebt);
+            Assert.IsFalse((bool)Field(handler, "transitioning").GetValue(handler), "And nobody was sent home.");
+        }
+
+        [Test]
+        public void ReadingTheApesWarningInBed_DoesNotCostAnotherDayEither()
+        {
+            SleepPanel bed = OpenBed();
+            var warning = (ApeWarningPanel)Field(bed, "apeWarningPanel").GetValue(bed);
+            warning.gameObject.SetActive(true);
+            SetField(bed, "dayAdvancedForPendingSleep", true); // the day has ended; the summary comes after this
+
+            for (int hour = 0; hour < 30; hour++)
+            {
+                Call(boot, "AdvanceTimeAndDayCycle");
+                Call(bed, "Update");
+            }
+
+            Assert.AreEqual(0, daysAdvanced);
+            Assert.IsTrue(bed.IsEndingTheDay);
+        }
+
+        [Test]
+        public void TheClockRunsAgain_OnceNothingIsWaiting()
+        {
+            SleepPanel bed = OpenBed();
+
+            for (int hour = 0; hour < 3; hour++)
+            {
+                Call(boot, "AdvanceTimeAndDayCycle");
+                Call(bed, "Update");
+            }
+
+            Assert.AreEqual(9, time.CurrentHour, "Held only while a summary is open.");
+            Assert.IsFalse(bed.IsEndingTheDay);
         }
 
         [UnityTest]
