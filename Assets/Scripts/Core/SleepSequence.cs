@@ -63,6 +63,10 @@ namespace FantasyMerchant.Core
                 cycle?.AdvanceDay();
             }
 
+            // The clock keeps running behind the summary. Put it at morning now rather than on waking,
+            // or reading past midnight ends another day and 02:00 starts a second forced sleep.
+            GameClockSleepBridge.ApplyWakeClockReset();
+
             SleepSaveOrderingGuard.NotifyDayAdvanced();
             SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneAfterAdvanceDay);
 

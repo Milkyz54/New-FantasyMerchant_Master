@@ -76,6 +76,7 @@ namespace FantasyMerchant.Tests.Editor
 
             time = Child<TimeSystem>();
             time.Initialize();
+            Child<GameClock>();
 
             CityBuildingSystem city = Child<CityBuildingSystem>();
             city.Initialize(ledger, null);
@@ -166,6 +167,33 @@ namespace FantasyMerchant.Tests.Editor
 
             Assert.AreEqual(1, daysAdvanced);
             AssertDayFourSummary();
+        }
+
+        [UnityTest]
+        public IEnumerator ReadingTheSummaryPastMidnight_DoesNotCostAnotherDay()
+        {
+            BorrowAndBuild();
+            time.SetHourSilently(23);
+            Call(handler, "HandleStaminaDepleted");
+            yield return WaitForSummary();
+
+            Call(boot, "AdvanceTimeAndDayCycle"); // an hour goes by with the summary still open
+            yield return WaitForWake();
+
+            Assert.AreEqual(1, daysAdvanced, "The day had already ended; the clock ended it again.");
+            Assert.AreEqual(10450, finance.OutstandingLoanDebt);
+        }
+
+        [UnityTest]
+        public IEnumerator TheClockIsAtMorning_AsSoonAsTheDayHasEnded()
+        {
+            time.SetHourSilently(23);
+            Call(boot, "AdvanceTimeAndDayCycle");
+            yield return WaitForSummary();
+
+            Assert.AreEqual(6, time.CurrentHour,
+                "Left at 00:00 it reaches 02:00 behind the summary, where the other forced sleep is waiting.");
+            yield return WaitForWake();
         }
 
         [UnityTest]
@@ -269,6 +297,23 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(4, MonthlySummaryTracker.LastCapturedDayNumber, "It was day 4 that was played.");
             Assert.AreEqual(0, shown.GoldEarned, "A loan is not earnings (plan 14.2).");
             Assert.AreEqual(2050, shown.GoldSpent, "The building and the installment, the same as in bed.");
+        }
+
+        private static IEnumerator WaitForSummary()
+        {
+            for (int i = 0; i < 4000; i++)
+            {
+                if (SleepSaveOrdering.Steps.Contains(SleepSaveOrdering.MilestoneAfterAdvanceDay)
+                    && MonthlySummaryTracker.LastCapturedDayNumber > 0)
+                {
+                    yield break;
+                }
+
+                EditorApplication.QueuePlayerLoopUpdate();
+                yield return null;
+            }
+
+            Assert.Fail("The summary never opened: " + string.Join(",", SleepSaveOrdering.Steps));
         }
 
         private static IEnumerator WaitForWake()
