@@ -4706,3 +4706,11 @@ EditMode **1800/1800** · PlayMode **54/54** · ใช้โค้ดเดิ�
 
 - [x] EditMode · PlayMode · negative control · ฉากจริง
 - [ ] **runtime จริง — ข้อ 2 ผ่านแล้ว · รอ owner: ข้อ 1 (หลอดเขียว) · ข้อ 3**
+
+### ป้ายในช่องประวัติ dashboard: `Today` → `Yesterday` (owner สั่ง 2026-12-19)
+
+📙 `EconomyDashboardHistoryRules.FormatHistoryLines` — วันถูกบันทึกตอนจบวัน แถวล่างสุดจึงเป็นเมื่อวานเสมอ (เช้าวัน 3 ขึ้น `Today: -87G` ทั้งที่ยอดวันนี้ 0)
+แก้เฉพาะคำ · ตัวเลขและแถว `Day -N` คงเดิม · `Today (live)` คงเดิมเพราะเป็นยอดวันนี้จริง
+ฉากจริง 8 คืน: แถวล่างสุดขึ้น `Yesterday` · 7 แถวไม่ล้นกรอบ · EditMode **1800/1800** · PlayMode **54/54**
+
+- [ ] **runtime จริง — รอ owner** (เช้าวัน 3 กด `L`)

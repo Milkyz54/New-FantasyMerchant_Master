@@ -27,12 +27,13 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(80, buffer[6]);
         }
 
+        /// <summary>Owner decision 2026-12-19: the row read "Today: -87G" on a morning whose own P&amp;L was 0.</summary>
         [Test]
-        public void FormatHistoryLines_ShowsTodayLabel()
+        public void FormatHistoryLines_CallsTheLastDayThatEndedYesterday()
         {
             EconomyDashboardHistoryRules.RecordDayPnl(15);
             string text = EconomyDashboardHistoryRules.FormatHistoryLines();
-            Assert.IsTrue(text.Contains("Today: +15G"));
+            Assert.AreEqual("Yesterday: +15G", text);
         }
 
         [Test]
