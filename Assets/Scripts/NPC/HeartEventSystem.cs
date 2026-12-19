@@ -560,11 +560,17 @@ namespace FantasyMerchant.NPC
         [ContextMenu("Reset Heart Event Save")]
         private void DebugResetSave()
         {
+            ClearSavedAndLiveState();
+            Debug.Log("[HeartEventSystem] Reset all heart-event state. Restart Play Mode for fresh evaluation.");
+        }
+
+        /// <summary>The body above, callable by New Game: events seen in the last run would never play again.</summary>
+        public void ClearSavedAndLiveState()
+        {
             PlayerPrefs.DeleteKey(PlayerPrefsKey);
             PlayerPrefs.Save();
             triggeredByNpc.Clear();
             pendingByNpc.Clear();
-            Debug.Log("[HeartEventSystem] Reset all heart-event state. Restart Play Mode for fresh evaluation.");
         }
 
         /// <summary>
