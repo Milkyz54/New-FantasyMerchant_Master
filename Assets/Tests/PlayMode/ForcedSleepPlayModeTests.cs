@@ -7,6 +7,7 @@ using FantasyMerchant.Utilities;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace FantasyMerchant.Tests.PlayMode
 {
@@ -102,8 +103,16 @@ namespace FantasyMerchant.Tests.PlayMode
 
             Assert.IsTrue(panel.gameObject.activeInHierarchy,
                 "Its first Awake switched it off again and the player was left with a black screen.");
-            panel.Hide();
-            yield return null;
+
+            // Its own button is the only way out, so that button has to lead out.
+            panel.GetComponentInChildren<Button>().onClick.Invoke();
+            for (int i = 0; i < 120 && !SleepSaveOrdering.Steps.Contains(SleepSaveOrdering.MilestoneAfterWakeFadeOut); i++)
+            {
+                yield return null;
+            }
+
+            Assert.IsTrue(SleepSaveOrdering.Steps.Contains(SleepSaveOrdering.MilestoneAfterWakeFadeOut),
+                "Close was pressed and the hero never woke up.");
         }
     }
 }

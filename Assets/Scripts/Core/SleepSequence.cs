@@ -111,12 +111,10 @@ namespace FantasyMerchant.Core
                 dismissed = true;
             }
 
+            // Closed with its own button, as in bed. Any key used to do, and midnight finds the hero on
+            // the move: the next step, or a click, took the summary away before it could be read.
             while (!dismissed)
             {
-                if (Input.anyKeyDown && summary != null)
-                {
-                    summary.Hide();
-                }
                 yield return null;
             }
 
