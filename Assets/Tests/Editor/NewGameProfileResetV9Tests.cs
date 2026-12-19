@@ -1,9 +1,19 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using FantasyMerchant.City;
+using FantasyMerchant.Combat.BossHeart;
+using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Environment;
+using FantasyMerchant.Equipment;
 using FantasyMerchant.Hero;
+using FantasyMerchant.House;
 using FantasyMerchant.Inventory;
+using FantasyMerchant.NPC;
+using FantasyMerchant.Player;
 using FantasyMerchant.UI;
+using FantasyMerchant.Utilities;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -37,11 +47,36 @@ namespace FantasyMerchant.Tests.Editor
             MerchantProgressionSaveBridge.PlayerPrefsKey,
             HeroInventorySaveBridge.PlayerPrefsKey,
             HeroProgressionSaveBridge.PlayerPrefsKey,
-            NpcRelationshipKey
+            NpcRelationshipKey,
+            SkillProgressionSaveBridge.PlayerPrefsKey,
+            EquipmentUpgradeSaveBridge.PlayerPrefsKey,
+            EquipmentDurabilitySaveBridge.PlayerPrefsKey,
+            HouseTierSaveBridge.PlayerPrefsKey,
+            HouseDecorationSaveBridge.PlayerPrefsKey,
+            ZincraeFriendshipSaveBridge.PlayerPrefsKey,
+            ZincraeNightMarketVisitSaveBridge.PlayerPrefsKey,
+            HeroSwapCooldownBridge.PlayerPrefsKey,
+            GameClockSaveBridge.PlayerPrefsKey,
+            PlayerPositionSaveBridge.PlayerPrefsKey,
+            PlayerPositionBarnNavPersistBridge.PlayerPrefsKey,
+            UtilityPlacedBuildingSaveBridge.PlayerPrefsKey,
+            PrivateKey(typeof(HeartEventSystem), "PlayerPrefsKey"),
+            PrivateKey(typeof(MerchantExpMilestoneStore), "BuyKey"),
+            PrivateKey(typeof(MerchantExpMilestoneStore), "PlaceKey"),
+            PrivateKey(typeof(OnboardingEntrySaveSlotBridge), "MainSaveKey"),
+            PrivateKey(typeof(OnboardingEntrySaveSlotBridge), "OldSlotKey"),
+            PrivateKey(typeof(OnboardingEntrySaveSlotBridge), "ActiveSlotKey"),
+            PrivateKey(typeof(HeroFiveSlotEquipmentStore), "PrefsPrefix") + "HR000",
+            PrivateKey(typeof(HeroFiveSlotEquipmentStore), "PrefsPrefix") + "HR003"
         };
 
+        private static string PrivateKey(System.Type owner, string field)
+        {
+            return (string)owner.GetField(field, BindingFlags.Static | BindingFlags.NonPublic).GetRawConstantValue();
+        }
+
         private string[] backup;
-        private GameObject merchantGo, heroExpGo, heroUnlockGo, heroBagGo;
+        private GameObject merchantGo, heroExpGo, heroUnlockGo, heroBagGo, skillGo, gearGo;
 
         [SetUp]
         public void SetUp()
@@ -77,7 +112,14 @@ namespace FantasyMerchant.Tests.Editor
             HeroProgressionSystem.ClearInstanceForTests();
             HeroUnlockStateSystem.ClearInstanceForTests();
             HeroInventorySystem.ClearInstanceForTests();
-            foreach (GameObject go in new[] { merchantGo, heroExpGo, heroUnlockGo, heroBagGo })
+            SkillProgressionSystem.ClearInstanceForTests();
+            EquipmentUpgradeTierStore.ClearForTests();
+            EquipmentDurabilityStore.ClearForTests();
+            EquipmentUpgradeCombatBonusBridge.ResetForTests();
+            HeroFiveSlotEquipmentStore.ClearForTests();
+            HeroSwapCooldownBridge.LoadFromPrefs();
+            ZincraeFriendshipSystem.ClearInstanceForTests();
+            foreach (GameObject go in new[] { merchantGo, heroExpGo, heroUnlockGo, heroBagGo, skillGo, gearGo })
             {
                 if (go != null)
                 {
@@ -210,6 +252,222 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsFalse(
                 HeroUnlockStateSystem.Instance.IsUnlocked("HR001"),
                 "A new game still has the last run's heroes unlocked.");
+        }
+
+        [Test]
+        public void AFreshProfile_ForgetsFarmingAndFishingSkill()
+        {
+            BuildLiveSystems();
+            string heroId = HeroProgressionRules.MerchantHeroId;
+            skillGo = new GameObject("__ProfileResetTest_Skills");
+            SkillProgressionSystem skills = skillGo.AddComponent<SkillProgressionSystem>();
+            skills.RegisterInstanceForEditModeTests();
+            skills.AddFarmingExp(heroId, 5000);
+            skills.AddFishingExp(heroId, 5000);
+            SkillProgressionSaveBridge.CaptureAndSave();
+
+            ResetProfileScopedProgress();
+
+            Assert.AreEqual(0, skills.GetFarmingTotalExp(heroId), "Farming skill survived New Game.");
+            Assert.AreEqual(0, skills.GetFishingTotalExp(heroId), "Fishing skill survived New Game.");
+            Assert.IsFalse(PlayerPrefs.HasKey(SkillProgressionSaveBridge.PlayerPrefsKey),
+                "The stored skill is still there, so the next launch picks it up again.");
+        }
+
+        /// <summary>
+        /// The bonus of an upgraded weapon is added to the hero when the last run loads behind the title.
+        /// Forgetting the upgrade without taking that back leaves a day 1 hero hitting like the old one.
+        /// </summary>
+        [Test]
+        public void AFreshProfile_ForgetsUpgradesAndWear_AndTheAttackTheyGave()
+        {
+            const string Sword = "WP-MC04";
+            BuildLiveSystems();
+            gearGo = new GameObject("__ProfileResetTest_Gear");
+            PlayerStats player = gearGo.AddComponent<PlayerStats>();
+            Publish(typeof(PlayerStats), player);
+            EquipmentSystem gear = gearGo.AddComponent<EquipmentSystem>();
+            Publish(typeof(EquipmentSystem), gear);
+            try
+            {
+                float bareHands = player.Attack;
+                gear.ApplyPersistenceEquippedState(Sword, null);
+                float withoutUpgrade = player.Attack;
+                EquipmentUpgradeTierStore.SetTier(Sword, 3);
+                EquipmentUpgradeCombatBonusBridge.SyncEquippedTierBonuses();
+                Assert.Greater(player.Attack, withoutUpgrade, "Test setup failed to give the upgrade's bonus.");
+                EquipmentDurabilityStore.ApplyWear(Sword, 60);
+                EquipmentUpgradeSaveBridge.CaptureAndSave();
+                EquipmentDurabilitySaveBridge.CaptureAndSave();
+
+                ResetProfileScopedProgress();
+
+                Assert.AreEqual(0, EquipmentUpgradeTierStore.GetTier(Sword), "The upgrade survived New Game.");
+                Assert.IsTrue(string.IsNullOrEmpty(gear.EquippedWeaponId), "Day 1 begins with the old sword in hand.");
+                Assert.AreEqual(bareHands, player.Attack, 0.001f, "The sword and its upgrade are gone but their attack is not.");
+                Assert.AreEqual(
+                    EquipmentDurabilityRules.GetMaxDurability(Sword),
+                    EquipmentDurabilityStore.GetCurrent(Sword),
+                    "A new sword is already worn out.");
+                Assert.IsFalse(PlayerPrefs.HasKey(EquipmentUpgradeSaveBridge.PlayerPrefsKey));
+                Assert.IsFalse(PlayerPrefs.HasKey(EquipmentDurabilitySaveBridge.PlayerPrefsKey),
+                    "ApplySaveFile loads whatever is still stored straight back.");
+            }
+            finally
+            {
+                Publish(typeof(PlayerStats), null);
+                Publish(typeof(EquipmentSystem), null);
+            }
+        }
+
+        /// <summary>Owner decision 2026-12-19: New Game starts over completely, not only the hero.</summary>
+        [Test]
+        public void AFreshProfile_ForgetsTheHouse_ZincraeAndEverythingElseKeptOnItsOwn()
+        {
+            BuildLiveSystems();
+            gearGo = new GameObject("__ProfileResetTest_World");
+            HouseTierSystem house = gearGo.AddComponent<HouseTierSystem>();
+            HouseDecorationSystem furniture = gearGo.AddComponent<HouseDecorationSystem>();
+            ZincraeFriendshipSystem zincrae = gearGo.AddComponent<ZincraeFriendshipSystem>();
+            zincrae.RegisterInstanceForEditModeTests();
+            HeartEventSystem hearts = gearGo.AddComponent<HeartEventSystem>();
+            var seen = (Dictionary<string, HashSet<int>>)typeof(HeartEventSystem)
+                .GetField("triggeredByNpc", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(hearts);
+            GameClock clock = gearGo.AddComponent<GameClock>();
+            TimeSystem time = gearGo.AddComponent<TimeSystem>();
+
+            house.SetTierSilent(3);
+            furniture.AddToVirtualInventory("FLOOR_01", 2);
+            Assert.AreEqual(2, furniture.GetVirtualCount("FLOOR_01"), "Test setup failed to own furniture.");
+            zincrae.ApplySavedState(7, true, true);
+            seen["puri"] = new HashSet<int> { 2, 4 };
+            HeroFiveSlotEquipmentStore.SetEquipped("HR000", EquipmentFiveSlotKind.RingLeft, "RG-MC01");
+            HeroFiveSlotEquipmentStore.SetEquipped("HR003", EquipmentFiveSlotKind.Head, "HEAD");
+            MerchantExpMilestoneStore.TryMarkFirstBuy("EC003");
+            HeroSwapCooldownBridge.StartCooldown(3000);
+            clock.SetTime(16, 30, 9, 2, 1);
+            time.SetHourSilently(16);
+            foreach (string key in new[] { HouseTierSaveBridge.PlayerPrefsKey, HouseDecorationSaveBridge.PlayerPrefsKey, GameClockSaveBridge.PlayerPrefsKey, PlayerPositionSaveBridge.PlayerPrefsKey })
+            {
+                PlayerPrefs.SetString(key, "{}");
+            }
+
+            ResetProfileScopedProgress();
+
+            Assert.AreEqual(1, house.CurrentTier, "House");
+            Assert.AreEqual(0, furniture.GetVirtualCount("FLOOR_01"), "Furniture");
+            Assert.AreEqual(0, zincrae.CurrentHearts, "Zincrae");
+            Assert.IsFalse(zincrae.ZincraeFriendshipFull, "Zincrae's friendship");
+            Assert.AreEqual(0, seen.Count, "Heart events already seen would never play again.");
+            Assert.IsNull(HeroFiveSlotEquipmentStore.GetEquipped("HR000", EquipmentFiveSlotKind.RingLeft), "Ring");
+            Assert.IsNull(HeroFiveSlotEquipmentStore.GetEquipped("HR003", EquipmentFiveSlotKind.Head), "A hero not yet unlocked");
+            Assert.IsTrue(MerchantExpMilestoneStore.TryMarkFirstBuy("EC003"), "The first building bought gives no exp.");
+            Assert.IsFalse(HeroSwapCooldownBridge.IsCooldownActive(), "Swap timer");
+            Assert.AreEqual(6, clock.Hour, "The first morning starts in the afternoon.");
+            Assert.AreEqual(6, time.CurrentHour);
+            Assert.AreEqual(1, clock.Day);
+            foreach (string key in new[] { HouseTierSaveBridge.PlayerPrefsKey, HouseDecorationSaveBridge.PlayerPrefsKey, GameClockSaveBridge.PlayerPrefsKey, PlayerPositionSaveBridge.PlayerPrefsKey })
+            {
+                Assert.IsFalse(PlayerPrefs.HasKey(key), key + " is still stored, so the next launch picks it up again.");
+            }
+        }
+
+        /// <summary>
+        /// Several loaders read "nothing in the file" as "leave it alone", which is right for an old save
+        /// and wrong for New Game. Rather than name each one, this plays New Game before and after an
+        /// earlier run and expects the same save both times, so a field added later is covered as well.
+        /// </summary>
+        [Test]
+        public void NewGameAfterAnEarlierRun_SavesTheSameAsTheVeryFirstNewGame()
+        {
+            BuildLiveSystems();
+            gearGo = new GameObject("__ProfileResetTest_Save");
+            LedgerSystem ledger = gearGo.AddComponent<LedgerSystem>();
+            ledger.Initialize();
+            DailyCycleSystem daily = gearGo.AddComponent<DailyCycleSystem>();
+            daily.Initialize();
+            PlayerStats player = gearGo.AddComponent<PlayerStats>();
+            Publish(typeof(PlayerStats), player);
+            HeroRosterSystem roster = gearGo.AddComponent<HeroRosterSystem>();
+            roster.Initialize();
+            CityBuildingSystem city = gearGo.AddComponent<CityBuildingSystem>();
+            city.Initialize(ledger, null);
+            BossHeartManager hearts = gearGo.AddComponent<BossHeartManager>();
+            SaveSystem save = gearGo.AddComponent<SaveSystem>();
+            save.Initialize(ledger, roster, player);
+            try
+            {
+                OnboardingEntrySaveSlotBridge.PrepareNewGame(save);
+                string first = Snapshot(save);
+                float attack = player.Attack;
+
+                save.ApplySaveFile(new GameSaveFile
+                {
+                    saveDataVersion = 1,
+                    gold = 44444,
+                    totalGameDaysElapsed = 29,
+                    playerHeroId = "HERO_FALLBACK",
+                    heroRosterSnapshots = new[] { new HeroRosterSnapshot { heroId = "HERO_FALLBACK", heroGrade = 3, level = 20, specialization = 1 } },
+                    heroNextAllowedSwitchDay = 35,
+                    hasCityBuildingState = true,
+                    cityBuildingStates = new[] { new CityBuildingStateSnapshot { buildingId = "CB001", tier = 3 } },
+                    apeSabotageLastDayIndex = 28,
+                    hasBossHeartState = true,
+                    bossHeartPityBossIds = new[] { "BOSS_T1" },
+                    bossHeartPityCounts = new[] { 4 },
+                    bossHeartFirstGranted = true,
+                    bossHeartFirstBoostPercent = 30
+                });
+                Assert.AreNotEqual(first, Snapshot(save), "Test setup failed to play an earlier run.");
+                Assert.Greater(player.Attack, attack, "Test setup failed to give the first heart's boost.");
+
+                OnboardingEntrySaveSlotBridge.PrepareNewGame(save);
+
+                Assert.AreEqual(first, Snapshot(save));
+                Assert.AreEqual(attack, player.Attack, 0.001f, "The first heart's +30% attack came along.");
+            }
+            finally
+            {
+                Publish(typeof(PlayerStats), null);
+            }
+        }
+
+        private static string Snapshot(SaveSystem save)
+        {
+            GameSaveFile file = save.CaptureCurrentState();
+            file.savedAtUnixSeconds = 0;
+            file.currentWeather = 0; // rolled, not carried
+            return JsonUtility.ToJson(file, true);
+        }
+
+        /// <summary>
+        /// Utility buildings go back up from a key of their own on the next visit to the city, so a new game
+        /// had the last run's power station standing there, free - and its service already switched on.
+        /// </summary>
+        [Test]
+        public void AFreshProfile_HasNoPowerOrWaterFromTheLastRun()
+        {
+            BuildLiveSystems();
+            UtilitiesManager utilities = UtilitiesManager.GetOrCreateForTests();
+            try
+            {
+                utilities.GetServiceByBuildingCode("UT001").SetTierForTesting(2);
+                UtilityUbServicesRuntimeBridge.GetService("UT003").SetTierForTesting(1);
+                PlayerPrefs.SetString(UtilityPlacedBuildingSaveBridge.PlayerPrefsKey, "{}");
+
+                ResetProfileScopedProgress();
+
+                Assert.AreEqual(0, utilities.GetServiceByBuildingCode("UT001").Tier, "Power is on without a power station.");
+                Assert.AreEqual(0, UtilityUbServicesRuntimeBridge.GetService("UT003").Tier, "Water");
+                Assert.IsFalse(PlayerPrefs.HasKey(UtilityPlacedBuildingSaveBridge.PlayerPrefsKey),
+                    "The city puts the old power station back up.");
+            }
+            finally
+            {
+                // Left behind, it closes the night market and raises utility alerts in the tests that follow.
+                Object.DestroyImmediate(utilities.gameObject);
+                UtilityUbServicesRuntimeBridge.ResetForTests();
+            }
         }
 
         [Test]

@@ -96,6 +96,9 @@ namespace FantasyMerchant.UI
             OnboardingNewGameSessionResetBridge.ApplyForNewGame();
             ResetProfileScopedProgress();
 
+            // The last run may have loaded asleep in its house, or in another scene altogether.
+            FantasyMerchant.House.HouseInteriorManager.Instance?.ExitHouse();
+
             // ApplySaveFile below pushes this file's gold straight into the ledger, so leaving gold
             // unset handed the player 0 and silently undid the starting gold the bootstrap had just
             // set. Read the bootstrap's own constant, not a second copy of the number.
@@ -114,9 +117,19 @@ namespace FantasyMerchant.UI
                 worldFarmTiles = new WorldFarmTileSnapshot[0],
                 wildMushroomSpawns = new WildMushroomSpawnSnapshot[0],
                 winterSpawns = new WinterForestSpawnSnapshot[0],
-                animalFarmPens = new AnimalFarmPenSnapshot[0],
                 farmDecorations = new FantasyMerchant.Farm.FarmDecorationPlacedEntry[0],
-                farmDecorationTabInventory = new InventoryItemSnapshot[0]
+                farmDecorationTabInventory = new InventoryItemSnapshot[0],
+
+                // For these an empty file means "an old save that never knew about it", so it is left as it
+                // is. New Game has to say that it does know, and that there is nothing: no pens (one blank
+                // row, because no rows are skipped too), no heroes but the first, no city buildings, no
+                // boss hearts - and the hero at Main's own starting point, which is its origin.
+                animalFarmPens = new[] { new AnimalFarmPenSnapshot() },
+                heroRosterSnapshots = new HeroRosterSnapshot[0],
+                hasCityBuildingState = true,
+                cityBuildingStates = new CityBuildingStateSnapshot[0],
+                hasBossHeartState = true,
+                playerSceneName = FantasyMerchant.Map.CityNavContext.MainSceneName
             };
             save.ApplySaveFile(fresh);
         }
@@ -131,9 +144,8 @@ namespace FantasyMerchant.UI
         /// theirs at startup, before the title screen is ever shown, so the live systems are put back
         /// to their defaults here as well.</para>
         ///
-        /// <para>Not covered: skill progression. Its bridge has no clear of its own and its system
-        /// exposes only a test reset - adding either is a change to a stable file, so it waits for the
-        /// owner (noted in the checkpoint).</para>
+        /// <para>Skills, equipment upgrades and wear joined on 2026-12-19, the owner's choice, through
+        /// what their stores already offer: applying an empty snapshot is how each of them empties.</para>
         /// </summary>
         private static void ResetProfileScopedProgress()
         {
@@ -156,6 +168,79 @@ namespace FantasyMerchant.UI
             FantasyMerchant.Hero.HeroProgressionSaveBridge.ClearSaved();
             FantasyMerchant.Hero.HeroProgressionSystem.Instance?.ApplyExpRows(null);
             FantasyMerchant.Hero.HeroUnlockStateSystem.Instance?.ApplyDefaultNewGameState();
+
+            // Farming and fishing skill. Its host writes the live rows back on quit, so both copies go.
+            FantasyMerchant.Hero.SkillProgressionSystem.Instance?.ApplyFarmingRows(null);
+            FantasyMerchant.Hero.SkillProgressionSystem.Instance?.ApplyFishingRows(null);
+            PlayerPrefs.DeleteKey(FantasyMerchant.Hero.SkillProgressionSaveBridge.PlayerPrefsKey);
+
+            FantasyMerchant.Equipment.EquipmentUpgradeTierStore.ApplySnapshot(null, null);
+            FantasyMerchant.Equipment.EquipmentUpgradeSaveBridge.ClearSaved();
+            FantasyMerchant.Equipment.EquipmentDurabilityStore.ApplySnapshot(null, null);
+            FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge.ClearSaved();
+
+            // The last run loaded behind the title and gave the hero its upgrade bonus; take that back.
+            FantasyMerchant.Equipment.EquipmentUpgradeCombatBonusBridge.SyncEquippedTierBonuses();
+
+            ResetEverythingElseKeptOutsideTheSave();
+        }
+
+        /// <summary>
+        /// The rest of what keeps a copy of its own. Owner decision 2026-12-19: New Game starts over
+        /// completely. Live state first, key second, as above - several of these save when they change.
+        /// </summary>
+        private static void ResetEverythingElseKeptOutsideTheSave()
+        {
+            // What the hero wears. Heroes not unlocked yet too, or they would join already dressed.
+            FantasyMerchant.Economy.EquipmentSystem.Instance?.ReleaseEquippedSlot(FantasyMerchant.Economy.EquipmentSlot.Weapon);
+            FantasyMerchant.Economy.EquipmentSystem.Instance?.ReleaseEquippedSlot(FantasyMerchant.Economy.EquipmentSlot.Armor);
+            foreach (FantasyMerchant.Hero.HeroRosterEntryJson hero in FantasyMerchant.Hero.HeroProgressionDataCatalog.HeroRoster?.heroes
+                ?? new FantasyMerchant.Hero.HeroRosterEntryJson[0])
+            {
+                foreach (FantasyMerchant.Equipment.EquipmentFiveSlotKind slot in System.Enum.GetValues(typeof(FantasyMerchant.Equipment.EquipmentFiveSlotKind)))
+                {
+                    if (FantasyMerchant.Equipment.HeroFiveSlotEquipmentStore.GetEquipped(hero.id, slot) != null)
+                    {
+                        FantasyMerchant.Equipment.HeroFiveSlotEquipmentStore.ClearSlot(hero.id, slot);
+                    }
+                }
+            }
+
+            // The first boss heart's +30% sits on the hero, and the loader does nothing when there is none.
+            FantasyMerchant.Player.PlayerStats.Instance?.ApplyBossHeartPowerBoostPercent(0);
+
+            FantasyMerchant.House.HouseTierSystem.Instance?.ApplyTierFromSave(FantasyMerchant.House.HouseTierSystem.MinTier);
+            PlayerPrefs.DeleteKey(FantasyMerchant.House.HouseTierSaveBridge.PlayerPrefsKey);
+            FantasyMerchant.House.HouseDecorationSystem.Instance?.ReplaceVirtualInventoryFromSave(null);
+            FantasyMerchant.House.HouseDecorationSystem.Instance?.ReplacePlacementsFromSave(null);
+            PlayerPrefs.DeleteKey(FantasyMerchant.House.HouseDecorationSaveBridge.PlayerPrefsKey);
+
+            FantasyMerchant.NPC.ZincraeFriendshipSystem.Instance?.ApplySavedState(0, false, false);
+            FantasyMerchant.NPC.ZincraeFriendshipSaveBridge.ClearSaved();
+            FantasyMerchant.NPC.ZincraeNightMarketVisitSaveBridge.ClearForTests();
+            FantasyMerchant.NPC.HeartEventSystem.Instance?.ClearSavedAndLiveState();
+
+            // The city puts utility buildings back up from their own key, and their services stay on in memory.
+            FantasyMerchant.Utilities.UtilityPlacedBuildingSaveBridge.ClearForTests();
+            foreach (string code in new[] { "UT001", "UT002", "UT003", "UT004" })
+            {
+                FantasyMerchant.Utilities.UtilityService service =
+                    FantasyMerchant.Utilities.UtilitiesManager.Instance?.GetServiceByBuildingCode(code)
+                    ?? FantasyMerchant.Utilities.UtilityUbServicesRuntimeBridge.GetService(code);
+                service?.SetTierForTesting(0);
+            }
+
+            FantasyMerchant.Economy.MerchantExpMilestoneStore.ClearForTests();
+            FantasyMerchant.Hero.HeroSwapCooldownBridge.ClearCooldown();
+
+            // Day 1, 06:00. The reset that follows a night's sleep also brings TimeSystem along.
+            GameClockSaveBridge.ClearSaved();
+            Object.FindFirstObjectByType<FantasyMerchant.Environment.GameClock>(FindObjectsInactive.Include)?.ResetToStart();
+            FantasyMerchant.Environment.GameClockSleepBridge.ApplyWakeClockReset();
+
+            PlayerPrefs.DeleteKey(PlayerPositionSaveBridge.PlayerPrefsKey);
+            PlayerPositionBarnNavPersistBridge.ClearSaved();
+            PlayerPrefs.Save();
         }
 
         public static void SyncActiveSlotAfterSave()
