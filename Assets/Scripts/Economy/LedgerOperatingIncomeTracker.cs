@@ -156,10 +156,32 @@
             }
         }
 
+        private static int Positive(int saved)
+        {
+            return saved > 0 ? saved : 0;
+        }
+
         private static int AddCapped(int total, int amount)
         {
             long next = (long)total + amount;
             return next > int.MaxValue ? int.MaxValue : (int)next;
+        }
+
+        /// <summary>The part of today that was played before the save. The session totals are not part of it.</summary>
+        public static void RestoreTodayFromSave(
+            int operatingIncome,
+            int operatingExpense,
+            int capitalExpense,
+            int financingIncome,
+            int financingExpense,
+            int refundIncome)
+        {
+            OperatingIncomeToday = Positive(operatingIncome);
+            OperatingExpenseToday = Positive(operatingExpense);
+            CapitalExpenseToday = Positive(capitalExpense);
+            FinancingIncomeToday = Positive(financingIncome);
+            FinancingExpenseToday = Positive(financingExpense);
+            RefundIncomeToday = Positive(refundIncome);
         }
 
         public static void ResetForNewDay()

@@ -20,6 +20,13 @@ namespace FantasyMerchant.Core
             file.hasEconomyV9State = true;
             file.settlementLastDayIndex = DailySettlementCoordinator.LastSettledDayIndex;
             file.activeIncomeToday = ActivePlayDayTracker.ActiveIncomeToday;
+            file.operatingIncomeToday = LedgerOperatingIncomeTracker.OperatingIncomeToday;
+            file.operatingExpenseToday = LedgerOperatingIncomeTracker.OperatingExpenseToday;
+            file.capitalExpenseToday = LedgerOperatingIncomeTracker.CapitalExpenseToday;
+            file.financingIncomeToday = LedgerOperatingIncomeTracker.FinancingIncomeToday;
+            file.financingExpenseToday = LedgerOperatingIncomeTracker.FinancingExpenseToday;
+            file.refundIncomeToday = LedgerOperatingIncomeTracker.RefundIncomeToday;
+            ClosedDayTotals.CaptureForSave(out file.summaryShownEarned, out file.summaryShownSpent);
             MarketDemandState.Capture(out file.marketDemandItemIds, out file.marketDemandQ, out file.marketDemandLastDecayDay);
             file.merchantSaleGoldToday = MerchantExpSaleBridge.SaleGoldToday;
             file.transactionReplayOwners = TransactionReplayGuard.Capture();
@@ -46,6 +53,17 @@ namespace FantasyMerchant.Core
             bool has = file.hasEconomyV9State;
             DailySettlementCoordinator.RestoreLastSettledDayIndex(has ? file.settlementLastDayIndex : -1);
             ActivePlayDayTracker.RestoreFromSave(has ? file.activeIncomeToday : 0);
+
+            // Absent from older saves, where they read 0: the day starts counting at the load, as before.
+            LedgerOperatingIncomeTracker.RestoreTodayFromSave(
+                file.operatingIncomeToday,
+                file.operatingExpenseToday,
+                file.capitalExpenseToday,
+                file.financingIncomeToday,
+                file.financingExpenseToday,
+                file.refundIncomeToday);
+            ClosedDayTotals.RestoreFromSave(file.summaryShownEarned, file.summaryShownSpent);
+            FantasyMerchant.UI.EconomyDashboardHistoryDayAdvanceBridge.StartDayFromLoadedTallies();
             MarketDemandState.Restore(
                 has ? file.marketDemandItemIds : null,
                 has ? file.marketDemandQ : null,

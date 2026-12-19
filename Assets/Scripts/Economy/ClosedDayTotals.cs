@@ -63,6 +63,20 @@ namespace FantasyMerchant.Economy
             harvestedUnits = cropUnits;
         }
 
+        /// <summary>The running tallies are saved, so what has been shown of them has to be saved with them.</summary>
+        public static void CaptureForSave(out int shownEarned, out int shownSpent)
+        {
+            shownEarned = shownLastNightEarned;
+            shownSpent = shownLastNightSpent;
+        }
+
+        public static void RestoreFromSave(int shownEarned, int shownSpent)
+        {
+            Clear();
+            shownLastNightEarned = Mathf.Max(0, shownEarned);
+            shownLastNightSpent = Mathf.Max(0, shownSpent);
+        }
+
         public static void Clear()
         {
             closedDayNumber = NoDay;

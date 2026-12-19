@@ -47,6 +47,16 @@ namespace FantasyMerchant.UI
             dayStartNonOperatingExpense = LedgerOperatingIncomeTracker.NonOperatingExpenseTotalGold;
         }
 
+        /// <summary>
+        /// After a load the purse already holds what the day earned before the save, so measuring from here
+        /// alone left the morning out of the row this day becomes.
+        /// </summary>
+        public static void StartDayFromLoadedTallies()
+        {
+            ResetDayStartGold();
+            dayStartGold -= LedgerOperatingIncomeTracker.OperatingPnlToday;
+        }
+
         private static void HandleDayAdvanced(int _)
         {
             LedgerSystem ledger = LedgerSystem.Instance ??
