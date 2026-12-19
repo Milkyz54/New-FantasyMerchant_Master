@@ -1,5 +1,6 @@
 using System.Collections;
 using FantasyMerchant.Core;
+using FantasyMerchant.Environment;
 using FantasyMerchant.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -116,6 +117,10 @@ namespace FantasyMerchant.Player
         private IEnumerator HandleWarpAndSleep(string message)
         {
             transitioning = true;
+
+            // Read before the wait: at midnight the clock advances the day right after this returns.
+            DailyCycleSystem cycle = DailyCycleSystem.Instance ?? ResolveSystem<DailyCycleSystem>();
+            int dayIndexAtCollapse = cycle != null ? cycle.TotalDaysElapsed : -1;
             UIManager.Instance?.ShowPrompt(message);
             yield return new WaitForSeconds(messageDurationSeconds);
 
@@ -126,7 +131,7 @@ namespace FantasyMerchant.Player
             }
 
             WarpPlayerToHouseSpawn();
-            SleepSequence.Begin();
+            SleepSequence.Begin(dayIndexAtCollapse);
             transitioning = false;
         }
 

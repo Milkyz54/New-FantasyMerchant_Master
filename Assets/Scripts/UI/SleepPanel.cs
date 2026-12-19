@@ -80,7 +80,22 @@ namespace FantasyMerchant.UI
             EnsureFadeOverlay();
             EnsurePanelCanvasGroup();
             BindButtons();
+            SleepSequence.OnWakeFadeToClearComplete += HandleForcedSleepWake;
             gameObject.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            SleepSequence.OnWakeFadeToClearComplete -= HandleForcedSleepWake;
+        }
+
+        /// <summary>
+        /// A forced sleep ends the day without going through this panel, so its morning baseline was
+        /// never renewed and the next night in bed summed up two days.
+        /// </summary>
+        private void HandleForcedSleepWake()
+        {
+            CaptureDayStartSnapshot(force: true);
         }
 
         private void Start()

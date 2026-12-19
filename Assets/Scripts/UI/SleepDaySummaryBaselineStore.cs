@@ -19,6 +19,8 @@ namespace FantasyMerchant.UI
         private const int NoDay = int.MinValue;
 
         private static int capturedDayIndex = NoDay;
+        private static int previousDayIndex = NoDay;
+        private static int previousDungeonClears;
 
         public static int Balance { get; private set; }
 
@@ -32,8 +34,32 @@ namespace FantasyMerchant.UI
             return capturedDayIndex != NoDay && capturedDayIndex == dayIndex;
         }
 
+        /// <summary>
+        /// The clear count on the morning of <paramref name="dayIndex"/>, for today or the day before.
+        /// Midnight in a dungeon loads Main on the new day, and that load takes the new day's baseline
+        /// before the old day has been summed up.
+        /// </summary>
+        public static bool TryGetDungeonClears(int dayIndex, out int dungeonClears)
+        {
+            if (HasCaptureForDay(dayIndex))
+            {
+                dungeonClears = DungeonClears;
+                return true;
+            }
+
+            bool isPrevious = previousDayIndex != NoDay && previousDayIndex == dayIndex;
+            dungeonClears = isPrevious ? previousDungeonClears : 0;
+            return isPrevious;
+        }
+
         public static void Capture(int dayIndex, int balance, int dungeonClears, int nonOperatingIncome)
         {
+            if (capturedDayIndex != dayIndex)
+            {
+                previousDayIndex = capturedDayIndex;
+                previousDungeonClears = DungeonClears;
+            }
+
             capturedDayIndex = dayIndex;
             Balance = balance;
             DungeonClears = dungeonClears;
@@ -43,6 +69,8 @@ namespace FantasyMerchant.UI
         public static void Clear()
         {
             capturedDayIndex = NoDay;
+            previousDayIndex = NoDay;
+            previousDungeonClears = 0;
             Balance = 0;
             DungeonClears = 0;
             NonOperatingIncomeAtCapture = 0;
