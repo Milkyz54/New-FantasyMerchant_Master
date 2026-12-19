@@ -9,6 +9,7 @@ namespace FantasyMerchant.Equipment
     {
         private static int appliedAttackExtra;
         private static int appliedDefenseExtra;
+        private static PlayerStats appliedHero;
         private static bool subscribed;
 
         public static void EnsureSubscribed()
@@ -35,6 +36,14 @@ namespace FantasyMerchant.Equipment
             if (ps == null || equip == null)
             {
                 return;
+            }
+
+            // Each scene has its own hero: what was added to the last one is not on this one to take back.
+            if (!ReferenceEquals(appliedHero, ps))
+            {
+                appliedHero = ps;
+                appliedAttackExtra = 0;
+                appliedDefenseExtra = 0;
             }
 
             if (appliedAttackExtra != 0 || appliedDefenseExtra != 0)
@@ -84,6 +93,7 @@ namespace FantasyMerchant.Equipment
                 subscribed = false;
             }
 
+            appliedHero = null;
             appliedAttackExtra = 0;
             appliedDefenseExtra = 0;
         }
