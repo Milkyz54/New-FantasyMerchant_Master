@@ -21,6 +21,9 @@ namespace FantasyMerchant.Tests.PlayMode
         public void SetUp()
         {
             EquipmentDefenseDamageBridge.IgnoreWornGearForTests = true;
+
+            // The death tests leave a hold on the bed that waits for the next hero and pulls this one to it.
+            FantasyMerchant.Map.ZoneWarpReturnLateApplyBridge.ClearPending();
             hero = new GameObject("__TrapTest_Hero") { tag = "Player" };
             hero.transform.position = FarAway;
             body = hero.AddComponent<Rigidbody2D>();
