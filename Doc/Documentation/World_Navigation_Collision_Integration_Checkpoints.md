@@ -4475,9 +4475,21 @@ negative control: ถอดบรรทัดใน `LedgerSystem` → ตก 11
 
 - [x] EditMode · PlayMode · negative control 2 จุด
 - [x] guid ไม่ชน · ไม่มีชื่อคลาสซ้ำ
-- [ ] **runtime จริง — รอ owner**
+- [x] **runtime จริง** — owner เทสผ่านครบ 2026-12-19
 
-### เทสในเกม — รอ owner
+### ผลเทสในเกม — ✅ ผ่าน (owner 2026-12-19)
+
+owner นอนเพิ่มหนึ่งคืน จึงเป็นวัน 4–5 แทนวัน 3–4 · ตัวเลขตรงทุกช่อง
+
+| จังหวะ | ที่เห็น |
+|---|---|
+| ซื้อ EC003 | Balance 3500 · Expense 0 · P&L +0 · CapEx 1500 · หน้า `C` P&L +0 |
+| กู้ 10,000 | Balance 13500 · Income 0 · P&L +0 · Financing +10000 / -0 |
+| นอน | Day 4 Conclusion `Gold spent: -2100` · `Gold earned: +0` |
+| เช้าวัน 5 | Balance 12900 · history `Today: -50G` · ทุกหมวดกลับเป็น 0 |
+| ซื้อแล้วขายคืน | Balance 12150 · CapEx 1500 · Refunds 750 · P&L +0 |
+
+### วิธีเทสที่ใช้
 
 เริ่ม New Game (5,000) แล้วนอน 2 คืนโดยไม่ทำอะไร เพราะปุ่ม `L` เปิดวันที่ 3
 
