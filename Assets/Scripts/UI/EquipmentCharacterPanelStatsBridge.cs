@@ -15,7 +15,7 @@ namespace FantasyMerchant.UI
             }
 
             int atk = SumAttack(eq);
-            int def = SumDefense(eq);
+            int def = EquipmentDefenseDamageBridge.GetWornDefense();
             return $"ATK {atk}   DEF {def}";
         }
 
@@ -26,15 +26,6 @@ namespace FantasyMerchant.UI
             AddBonuses(eq, eq.EquippedWeaponId, ref atk, ref def);
             AddBonuses(eq, eq.EquippedArmorId, ref atk, ref def);
             return atk;
-        }
-
-        private static int SumDefense(EquipmentSystem eq)
-        {
-            int atk = 0;
-            int def = 0;
-            AddBonuses(eq, eq.EquippedWeaponId, ref atk, ref def);
-            AddBonuses(eq, eq.EquippedArmorId, ref atk, ref def);
-            return def;
         }
 
         private static void AddBonuses(EquipmentSystem eq, string itemId, ref int atk, ref int def)

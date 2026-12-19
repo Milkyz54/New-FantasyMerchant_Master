@@ -21,6 +21,7 @@ namespace FantasyMerchant.Tests.PlayMode
         public void SetUp()
         {
             DeathPenaltyHandler.BlockSceneLoadForTests = true;
+            FantasyMerchant.Equipment.EquipmentDefenseDamageBridge.IgnoreWornGearForTests = true;
             PlayerPositionRestoreBridge.SuppressRestoreForTests = true;
             FantasyMerchant.World.WorldMovementBlockingScenePolicyRules.SuppressForTests = true;
             DeathPenaltyHandler.ResetFlowForTests();
@@ -33,6 +34,7 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             DeathPenaltyHandler.ResetFlowForTests();
             DeathPenaltyHandler.BlockSceneLoadForTests = false;
+            FantasyMerchant.Equipment.EquipmentDefenseDamageBridge.IgnoreWornGearForTests = false;
             PlayerPositionRestoreBridge.SuppressRestoreForTests = false;
             FantasyMerchant.World.WorldMovementBlockingScenePolicyRules.SuppressForTests = false;
             for (int i = _created.Count - 1; i >= 0; i--)

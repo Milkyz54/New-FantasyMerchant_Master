@@ -14,8 +14,7 @@ namespace FantasyMerchant.UI
 
         public static string FormatStatPreview(string itemId, int tier)
         {
-            EquipmentSystem equip = EquipmentSystem.Instance;
-            if (equip == null || !equip.TryGetBonuses(itemId, out int baseAtk, out int baseDef))
+            if (!EquipmentDefenseDamageBridge.TryGetBonuses(itemId, out int baseAtk, out int baseDef))
             {
                 return string.Empty;
             }

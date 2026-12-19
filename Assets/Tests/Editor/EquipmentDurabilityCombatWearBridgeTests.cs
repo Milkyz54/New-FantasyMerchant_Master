@@ -8,11 +8,18 @@ namespace FantasyMerchant.Tests.Editor
 {
     public sealed class EquipmentDurabilityCombatWearBridgeTests
     {
+        private static readonly string HeadAndRingsKey = "fm.hero5slot." + HeroProgressionRules.MerchantHeroId;
+
         private GameObject _host;
+        private string _storedHeadAndRings;
+        private string _storedDurability;
 
         [SetUp]
         public void SetUp()
         {
+            // These tests wear a helmet and two rings on the player's real save; put back what was there.
+            _storedHeadAndRings = PlayerPrefs.GetString(HeadAndRingsKey, null);
+            _storedDurability = PlayerPrefs.GetString(EquipmentDurabilitySaveBridge.PlayerPrefsKey, null);
             HeroProgressionDataCatalog.EnsureLoaded();
             EquipmentDurabilityStore.ClearForTests();
             HeroFiveSlotEquipmentStore.ClearForTests();
@@ -28,6 +35,23 @@ namespace FantasyMerchant.Tests.Editor
         {
             EquipmentIntegrationTestHost.ResetEquipmentAndInventorySingletons();
             Object.DestroyImmediate(_host);
+            PutBack(HeadAndRingsKey, _storedHeadAndRings);
+            PutBack(EquipmentDurabilitySaveBridge.PlayerPrefsKey, _storedDurability);
+            PlayerPrefs.Save();
+            HeroFiveSlotEquipmentStore.ClearForTests();
+            EquipmentDurabilityStore.ClearForTests();
+        }
+
+        private static void PutBack(string key, string stored)
+        {
+            if (string.IsNullOrEmpty(stored))
+            {
+                PlayerPrefs.DeleteKey(key);
+            }
+            else
+            {
+                PlayerPrefs.SetString(key, stored);
+            }
         }
 
         [Test]

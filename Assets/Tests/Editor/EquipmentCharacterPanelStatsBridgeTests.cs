@@ -14,6 +14,7 @@ namespace FantasyMerchant.Tests.Editor
         public void SetUp()
         {
             EquipmentUpgradeTierStore.ClearForTests();
+            EquipmentDefenseDamageBridge.IgnoreWornGearForTests = true;
             EquipmentIntegrationTestHost.ResetEquipmentAndInventorySingletons();
             _host = new GameObject("CharPanelStatsHost");
             EquipmentIntegrationTestHost.AddEquipmentSystem(_host);
@@ -25,6 +26,7 @@ namespace FantasyMerchant.Tests.Editor
         [TearDown]
         public void TearDown()
         {
+            EquipmentDefenseDamageBridge.IgnoreWornGearForTests = false;
             EquipmentIntegrationTestHost.ResetEquipmentAndInventorySingletons();
             Object.DestroyImmediate(_host);
         }

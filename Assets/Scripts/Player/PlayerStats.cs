@@ -3,6 +3,7 @@ using UnityEngine;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Core;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Equipment;
 using FantasyMerchant.Hero;
 
 namespace FantasyMerchant.Player
@@ -248,6 +249,7 @@ namespace FantasyMerchant.Player
         {
             int safeAmount = Mathf.Max(0, amount);
             safeAmount = FoodBuffRuntimeBridge.ApplyDefReduction(safeAmount);
+            safeAmount = EquipmentDefenseDamageBridge.ApplyReduction(safeAmount);
             if (safeAmount <= 0)
             {
                 return;
