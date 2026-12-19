@@ -210,6 +210,53 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsFalse((bool)Field(handler, "transitioning").GetValue(handler), "And nobody was sent home.");
         }
 
+        /// <summary>
+        /// The clock catches up on every hour it is owed inside a single frame. Owner playtest
+        /// 2026-12-19: Seconds Per Hour went from 50 to 1 behind an open summary, dozens of hours ran
+        /// before the panel could look again, and day 2 became day 4.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ReadingTheSummaryInBed_HoldsEvenWhenManyHoursPassInOneFrame()
+        {
+            BorrowAndBuild();
+            SleepPanel bed = OpenBed();
+            PressSleep(bed);
+            Call(bed, "Update");
+
+            PassHoursInOneFrame(49);
+
+            Assert.AreEqual(1, daysAdvanced, "The clock ended a day nobody played.");
+            Assert.AreEqual(6, time.CurrentHour);
+            Assert.AreEqual(10450, finance.OutstandingLoanDebt);
+
+            // Closed: the clock must be let go again.
+            SetField(bed, "pendingSleepAfterSummary", false);
+            SetField(bed, "dayAdvancedForPendingSleep", false);
+            for (int i = 0; i < 4; i++)
+            {
+                EditorApplication.QueuePlayerLoopUpdate();
+                yield return null;
+            }
+
+            PassHoursInOneFrame(3);
+            Assert.AreEqual(9, time.CurrentHour, "The clock stayed stuck at morning after the summary closed.");
+        }
+
+        [UnityTest]
+        public IEnumerator ReadingTheSummaryAfterMidnight_HoldsEvenWhenManyHoursPassInOneFrame()
+        {
+            BorrowAndBuild();
+            HitMidnight();
+            yield return WaitForSummary();
+
+            PassHoursInOneFrame(49);
+            Assert.AreEqual(1, daysAdvanced, "The clock ended a day nobody played.");
+
+            yield return WaitForWake();
+            Assert.AreEqual(1, daysAdvanced);
+            Assert.AreEqual(10450, finance.OutstandingLoanDebt);
+        }
+
         [Test]
         public void ReadingTheApesWarningInBed_DoesNotCostAnotherDayEither()
         {
@@ -411,6 +458,14 @@ namespace FantasyMerchant.Tests.Editor
         {
             time.SetHourSilently(23);
             Call(boot, "AdvanceTimeAndDayCycle");
+        }
+
+        private void PassHoursInOneFrame(int hours)
+        {
+            for (int hour = 0; hour < hours; hour++)
+            {
+                Call(boot, "AdvanceTimeAndDayCycle");
+            }
         }
 
         private SleepPanel OpenBed()

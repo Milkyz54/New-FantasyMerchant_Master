@@ -9,6 +9,7 @@ namespace FantasyMerchant.Environment
         private const int WakeHour = 6;
 
         private static GameClockSleepBridge _instance;
+        private static int _heldUntilFrame = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureHost()
@@ -45,7 +46,27 @@ namespace FantasyMerchant.Environment
         public static void HoldAtWakeHour()
         {
             TimeSystem time = Object.FindFirstObjectByType<TimeSystem>(FindObjectsInactive.Include);
-            if (time != null && time.CurrentHour != WakeHour)
+            if (time == null)
+            {
+                return;
+            }
+
+            // The clock catches up on all the hours it is owed within one frame, and the next call here
+            // would come after midnight. So each hour is turned back as it strikes, until a frame passes
+            // without anyone asking. Subscribed afresh each time to run after everyone else, GameClock too.
+            time.OnHourChanged -= TurnBackWhileHeld;
+            time.OnHourChanged += TurnBackWhileHeld;
+            _heldUntilFrame = Time.frameCount + 1;
+
+            if (time.CurrentHour != WakeHour)
+            {
+                ApplyWakeClockReset();
+            }
+        }
+
+        private static void TurnBackWhileHeld(int hour)
+        {
+            if (Time.frameCount <= _heldUntilFrame)
             {
                 ApplyWakeClockReset();
             }
