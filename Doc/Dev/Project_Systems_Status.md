@@ -367,7 +367,7 @@
 > owner เจอ: เกมใหม่วันที่ 1 ขึ้น `[MerchantExp] +15 from sleep_day:1 (Lv.6, total=945)` · กระเป๋าฮีโร่เต็ม · ร้านอาคารขึ้น "Need Hero Lv.7"
 > ต้นเหตุเดียวกับบั๊กทองเริ่มต้น: `PrepareNewGame` สร้าง save file ใหม่ แต่ **15 ระบบที่เก็บ PlayerPrefs เองอยู่นอกไฟล์นั้น**
 > → ล้าง merchant exp / กระเป๋าฮีโร่ / hero exp+unlock ตอน New Game · ดู **§NEWGAME-PROFILE**
-> skill · equipment upgrade/durability และที่เหลือทั้งหมด — ทำแล้ว 2026-12-19 ดู **§NEWGAME-CLEARS-ALL** (รอ owner เทส)
+> skill · equipment upgrade/durability และที่เหลือทั้งหมด — ทำแล้ว 2026-12-19 ดู **§NEWGAME-CLEARS-ALL** (owner เทสผ่าน)
 
 > ✅ **งานนี้เข้ากับ feature freeze พอดี** — เป็นการ**วัดและปรับบาลานซ์ล้วน** ไม่มีระบบใหม่
 
