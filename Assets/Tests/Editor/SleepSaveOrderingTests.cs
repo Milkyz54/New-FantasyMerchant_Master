@@ -16,9 +16,18 @@ namespace FantasyMerchant.Tests.Editor
 {
     public class SleepSaveOrderingTests
     {
+        // These tests really save. Both slots are put back, so running them does not cost the player a run.
+        private static readonly string[] SaveKeys = { "FantasyMerchant.SaveFile", "FantasyMerchant.SaveFile.OldSlot" };
+        private readonly string[] savedSlots = new string[SaveKeys.Length];
+
         [SetUp]
         public void SetUp()
         {
+            for (int i = 0; i < SaveKeys.Length; i++)
+            {
+                savedSlots[i] = PlayerPrefs.HasKey(SaveKeys[i]) ? PlayerPrefs.GetString(SaveKeys[i]) : null;
+            }
+
             SleepEditModeTestIsolationRules.PurgeTransientSleepTestHosts();
             SleepSaveOrdering.Reset();
             SleepSaveOrderingGuard.ResetSleepCycle();
@@ -27,6 +36,19 @@ namespace FantasyMerchant.Tests.Editor
         [TearDown]
         public void TearDown()
         {
+            for (int i = 0; i < SaveKeys.Length; i++)
+            {
+                if (savedSlots[i] == null)
+                {
+                    PlayerPrefs.DeleteKey(SaveKeys[i]);
+                }
+                else
+                {
+                    PlayerPrefs.SetString(SaveKeys[i], savedSlots[i]);
+                }
+            }
+
+            PlayerPrefs.Save();
             SleepEditModeTestIsolationRules.PurgeTransientSleepTestHosts();
         }
 
@@ -309,6 +331,74 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(rosterGo);
             Object.DestroyImmediate(playerGo);
             Object.DestroyImmediate(saveGo);
+        }
+
+        /// <summary>
+        /// Main hands the bed no hero and no save system, and its Sleep button calls the panel twice. A
+        /// night in bed therefore healed nobody and saved nothing, and what midnight did save could not be
+        /// loaded: "Play The Old One" reads the second slot.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ANightInBed_HealsAndSaves_AndTheSaveIsTheOneTheTitleLoads()
+        {
+            var root = new GameObject("BedNight", typeof(Canvas));
+            var hero = ScriptableObject.CreateInstance<HeroData>();
+            try
+            {
+                DailyCycleSystem daily = Child<DailyCycleSystem>(root);
+                daily.Initialize();
+                LedgerSystem ledger = Child<LedgerSystem>(root);
+                ledger.Initialize();
+                ledger.RecordIncome("seed", 4321);
+                PlayerStats player = Child<PlayerStats>(root);
+                HeroRosterSystem roster = Child<HeroRosterSystem>(root);
+                SetFieldValue(hero, "heroId", "HERO_A");
+                SetFieldValue(hero, "grade", HeroGrade.C);
+                SetFieldValue(roster, "starterHeroes", new System.Collections.Generic.List<HeroData> { hero });
+                roster.Initialize();
+                player.SetPlayerHeroId("HERO_A");
+                player.ApplyRuntimeVitals(40f, 20f, 130f, 125f);
+                PlayerStats.SetRuntimeInstance(player); // Awake does this in the game, not in edit mode
+                Child<SaveSystem>(root).Initialize(ledger, roster, player);
+                PlayerPrefs.DeleteKey(SaveKeys[0]);
+                PlayerPrefs.SetString(SaveKeys[1], "an earlier run");
+
+                SleepPanel bed = Child<SleepPanel>(root);
+                SetFieldValue(bed, "panelShownAtTime", -10f);
+                SetFieldValue(bed, "fadeDurationSeconds", 0.02f);
+                SetFieldValue(bed, "fadeHoldSeconds", 0.02f);
+                bed.OnSleepButtonPressed();
+                bed.OnSleepButtonPressed();
+                typeof(SleepPanel).GetMethod("BeginSleepAfterSummary", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(bed, null);
+                for (int i = 0; i < 4000 && !SleepSaveOrdering.Steps.Contains(SleepSaveOrdering.PanelMilestoneAfterPanelClosed); i++)
+                {
+                    EditorApplication.QueuePlayerLoopUpdate();
+                    yield return null;
+                }
+
+                Assert.AreEqual(130, player.CurrentHp, "Slept, and still hurt.");
+                Assert.AreEqual(125f, player.CurrentStamina, 0.01f, "Slept, and still tired.");
+                Assert.IsTrue(PlayerPrefs.HasKey(SaveKeys[0]), "Plan 11.5: every night saves.");
+                Assert.IsTrue(SaveSystemSavePayloadParseRules.TryParseRaw(PlayerPrefs.GetString(SaveKeys[0]), out GameSaveFile file));
+                Assert.AreEqual(2, file.currentDay, "It is the morning after that is saved.");
+                Assert.AreEqual(ledger.Gold, file.gold);
+                Assert.AreEqual(PlayerPrefs.GetString(SaveKeys[0]), PlayerPrefs.GetString(SaveKeys[1]),
+                    "Play The Old One would load the earlier run, and overwrite this one with it.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(hero);
+                typeof(PlayerStats).GetProperty("Instance").GetSetMethod(true).Invoke(null, new object[] { null });
+            }
+        }
+
+        private static T Child<T>(GameObject root) where T : Component
+        {
+            var go = new GameObject(typeof(T).Name);
+            go.transform.SetParent(root.transform, false);
+            return go.AddComponent<T>();
         }
 
         private static void PurgeSleepSequenceInstances()

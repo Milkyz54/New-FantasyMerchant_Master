@@ -186,8 +186,15 @@ namespace FantasyMerchant.UI
             }
 
             ResolveSystemsIfNeeded();
-            SleepSaveOrdering.Reset();
-            SleepSaveOrderingGuard.ResetSleepCycle();
+
+            // The button is wired twice, in the scene and in BindButtons, so one click lands here twice.
+            // Starting over the second time forgot that the day had ended, and the save was then refused.
+            if (!dayAdvancedForPendingSleep)
+            {
+                SleepSaveOrdering.Reset();
+                SleepSaveOrderingGuard.ResetSleepCycle();
+            }
+
             EnsureDailySummaryPanel();
             if (dailySummaryPanelController == null)
             {
@@ -601,6 +608,17 @@ namespace FantasyMerchant.UI
             {
                 dailyCycleSystem = DailyCycleSystem.Instance ??
                     UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
+            }
+
+            // Main leaves both of these empty, so a night in bed neither healed nor saved.
+            if (playerStats == null)
+            {
+                playerStats = PlayerStats.Instance;
+            }
+
+            if (saveSystem == null)
+            {
+                saveSystem = UnityEngine.Object.FindFirstObjectByType<SaveSystem>(FindObjectsInactive.Include);
             }
 
             if (ledgerSystem == null)
