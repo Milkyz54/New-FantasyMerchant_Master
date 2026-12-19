@@ -36,6 +36,20 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual("Yesterday: +15G", text);
         }
 
+        /// <summary>Owner decision 2026-12-19: "Day -1" above "Yesterday" named the same day twice.</summary>
+        [Test]
+        public void FormatHistoryLines_CountsTheOlderDaysFromToday()
+        {
+            for (int i = 1; i <= 7; i++)
+            {
+                EconomyDashboardHistoryRules.RecordDayPnl(i * 10);
+            }
+
+            Assert.AreEqual(
+                "Day -7: +10G\nDay -6: +20G\nDay -5: +30G\nDay -4: +40G\nDay -3: +50G\nDay -2: +60G\nYesterday: +70G",
+                EconomyDashboardHistoryRules.FormatHistoryLines());
+        }
+
         [Test]
         public void Clear_ResetsCount()
         {

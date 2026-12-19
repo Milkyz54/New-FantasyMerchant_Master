@@ -47,7 +47,7 @@
 
 | # | Checkpoint | EditMode | Manual |
 |---|------------|----------|--------|
-| P3.2.1 | Keeps last 7 days | `RecordDayPnl_KeepsLastSevenDays` | Sleep several days → see `Day -2` / `Day -1` / `Yesterday` |
+| P3.2.1 | Keeps last 7 days | `RecordDayPnl_KeepsLastSevenDays` | Sleep several days → see `Day -3` / `Day -2` / `Yesterday` |
 | P3.2.2 | One ASCII char per day | `BuildFromPnlValues_ReturnsBarPerDay` · flat → `---` | Next to “Revenue trend (7 days)” see `._:-=+#` (**not** empty boxes) |
 | P3.2.3 | History lines Yesterday / Day -N | `FormatHistoryLines_CallsTheLastDayThatEndedYesterday` | Lines match ledger after Sleep |
 | P3.2.4 | Clear History resets trend | `Clear_ResetsCount` | Button clears history + sparkline |
