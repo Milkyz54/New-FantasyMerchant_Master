@@ -12,6 +12,7 @@ namespace FantasyMerchant.Combat.Dungeon
         [SerializeField] private string secondaryMonsterTypeId = string.Empty;
         [SerializeField, Min(1)] private int difficultyStars = 1;
         [SerializeField] private bool planAOnly;
+        [SerializeField, Min(0), Tooltip("HP lost on a trap spike. 0 = floor number x 3.")] private int trapDamage;
 
         public int FloorNumber => Mathf.Clamp(floorNumber, DungeonFloorAscendRules.MinFloor, DungeonFloorAscendRules.MaxFloor);
         public string FloorName => string.IsNullOrWhiteSpace(floorName) ? $"Floor {FloorNumber}" : floorName.Trim();
@@ -19,6 +20,7 @@ namespace FantasyMerchant.Combat.Dungeon
         public string SecondaryMonsterTypeId => secondaryMonsterTypeId ?? string.Empty;
         public int DifficultyStars => Mathf.Max(1, difficultyStars);
         public bool PlanAOnly => planAOnly;
+        public int TrapDamage => trapDamage > 0 ? trapDamage : FloorNumber * 3;
 
         public bool IsEnabledAtRuntime => DungeonPlanAScope.IsFloorLayoutEnabled(FloorNumber, PlanAOnly);
 

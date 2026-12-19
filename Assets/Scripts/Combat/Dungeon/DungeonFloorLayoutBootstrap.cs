@@ -128,7 +128,7 @@ namespace FantasyMerchant.Combat.Dungeon
             DungeonFloorAsciiLayoutRules.CollectCells(floor, DungeonFloorLayoutCell.Trap, CellScratch);
             for (int i = 0; i < CellScratch.Count; i++)
             {
-                CreateTrapSpike(markers, CellScratch[i], i);
+                CreateTrapSpike(markers, CellScratch[i], i, DungeonFloorDataCatalog.Load(floor).TrapDamage);
             }
 
             CellScratch.Clear();
@@ -225,7 +225,7 @@ namespace FantasyMerchant.Combat.Dungeon
             go.AddComponent<DungeonBossDoorGate>();
         }
 
-        private static void CreateTrapSpike(Transform parent, Vector3 world, int index)
+        private static void CreateTrapSpike(Transform parent, Vector3 world, int index, int damage)
         {
             GameObject go = new GameObject($"TrapSpike_{index:00}");
             go.transform.SetParent(parent, false);
@@ -234,6 +234,7 @@ namespace FantasyMerchant.Combat.Dungeon
             CircleCollider2D col = go.AddComponent<CircleCollider2D>();
             col.isTrigger = true;
             col.radius = 0.45f;
+            go.AddComponent<DungeonTrapSpike>().SetDamage(damage);
         }
 
         private static void CreateExitPortal(Transform parent, Vector3 world, int index, int floor)
