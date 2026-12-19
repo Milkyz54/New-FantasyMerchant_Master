@@ -29,6 +29,9 @@ namespace FantasyMerchant.UI
         /// <summary>Value of <c>LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold</c> when the baseline was taken.</summary>
         public static int NonOperatingIncomeAtCapture { get; private set; }
 
+        /// <summary>False until the first morning of the session has been recorded.</summary>
+        public static bool HasAnyCapture => capturedDayIndex != NoDay;
+
         public static bool HasCaptureForDay(int dayIndex)
         {
             return capturedDayIndex != NoDay && capturedDayIndex == dayIndex;

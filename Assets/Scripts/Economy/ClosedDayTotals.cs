@@ -8,8 +8,12 @@ namespace FantasyMerchant.Economy
     /// <para>The settlement clears every daily tally, and it is also where opex and the loan payment
     /// are charged. Reading the tallies before it misses those two; reading them after it finds
     /// nothing - and when the clock reaches midnight the settlement has already run by the time the
-    /// forced sleep starts, so "before" is not available at all. The totals are taken here, at the one
-    /// moment they are complete.</para>
+    /// forced sleep starts, so "before" is not available at all. The totals are taken here, between the
+    /// two.</para>
+    ///
+    /// <para>Utility upkeep is charged on the same day change but after the settlement, so it lands in
+    /// the new day's tallies. It belongs to the night it was paid: the summary adds it, and the next
+    /// day leaves out what has been shown already.</para>
     ///
     /// <para>Earned follows plan V9 §14.2 (no loan principal, refunds or loader sync). Spent is
     /// everything that left the purse, buildings and loan payments included: the owner's choice for
@@ -24,10 +28,18 @@ namespace FantasyMerchant.Economy
         private static int spent;
         private static int cropUnits;
 
-        /// <summary>Called by the settlement, after the last charge and before the tallies are cleared.</summary>
+        /// <summary>The part of the running tallies that last night's summary has already shown.</summary>
+        private static int shownLastNightEarned;
+        private static int shownLastNightSpent;
+
+        /// <summary>Called by the settlement, after its last charge and before the tallies are cleared.</summary>
         public static void Capture(int dayNumber)
         {
-            ReadLiveTallies(out earned, out spent, out cropUnits);
+            ReadLiveTallies(out int liveEarned, out int liveSpent, out cropUnits);
+            earned = Mathf.Max(0, liveEarned - shownLastNightEarned);
+            spent = Mathf.Max(0, liveSpent - shownLastNightSpent);
+            shownLastNightEarned = 0;
+            shownLastNightSpent = 0;
             closedDayNumber = dayNumber;
         }
 
@@ -37,14 +49,17 @@ namespace FantasyMerchant.Economy
         /// </summary>
         public static void Resolve(int dayNumber, out int goldEarned, out int goldSpent, out int harvestedUnits)
         {
+            ReadLiveTallies(out goldEarned, out goldSpent, out harvestedUnits);
             if (closedDayNumber != dayNumber)
             {
-                ReadLiveTallies(out goldEarned, out goldSpent, out harvestedUnits);
                 return;
             }
 
-            goldEarned = earned;
-            goldSpent = spent;
+            // Safe to ask twice: one press of Sleep builds the summary twice.
+            shownLastNightEarned = goldEarned;
+            shownLastNightSpent = goldSpent;
+            goldEarned += earned;
+            goldSpent += spent;
             harvestedUnits = cropUnits;
         }
 
@@ -54,6 +69,8 @@ namespace FantasyMerchant.Economy
             earned = 0;
             spent = 0;
             cropUnits = 0;
+            shownLastNightEarned = 0;
+            shownLastNightSpent = 0;
         }
 
         private static void ReadLiveTallies(out int goldEarned, out int goldSpent, out int harvestedUnits)
