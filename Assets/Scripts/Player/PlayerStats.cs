@@ -248,7 +248,8 @@ namespace FantasyMerchant.Player
             OnStaminaChanged?.Invoke(currentStamina, maxStamina);
         }
 
-        public void TakeDamage(int amount)
+        /// <param name="isAttack">Armor wears by one for each attack; a burning floor is not one.</param>
+        public void TakeDamage(int amount, bool isAttack = true)
         {
             int safeAmount = Mathf.Max(0, amount);
             safeAmount = FoodBuffRuntimeBridge.ApplyDefReduction(safeAmount);
@@ -259,7 +260,7 @@ namespace FantasyMerchant.Player
             }
 
             // Monsters go on hitting a hero who lies dead; that wore a full set of armor out in seconds.
-            if (currentHp > 0f)
+            if (currentHp > 0f && isAttack)
             {
                 PlayerStatsDurabilityWearBridge.NotifyPlayerDamaged();
             }
