@@ -239,7 +239,7 @@
 | `BuildingSystem` · `BuildingPlacementSystem` | 🟡 |
 | `CraftingSystem` · `FoodCraftRecipeSystem` | 🟡 |
 | `EquipmentUpgradeSystem` · `DurabilityRepairSystem` | ✅ · ยืนยัน พ.ค.–ก.ย. |
-| `EquipmentSystem` | 🟡 |
+| `EquipmentSystem` | 🟡 · โบนัสที่สวมตามไปทุกฉากแล้ว 2026-12-19 ดู **§POWER-SCENE-PERSIST** (รอ owner เทส) |
 | `NpcShopSystem` + ร้าน 15 ร้าน (ซีนแยก) | 🟡 |
 | `MerchantProgressionSystem` | 🟡 |
 
