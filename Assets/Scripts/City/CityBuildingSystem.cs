@@ -198,6 +198,12 @@ namespace FantasyMerchant.City
             return GetCombinedMultiplier(config => config.passiveIncomeMultiplier);
         }
 
+        /// <summary>
+        /// Plan V9 §9.1 item 3: base × multiplier. The multiplier itself (1.10, 1.20 …) used to be added up
+        /// as gold, so a Watch Tower, which earns nothing by design, paid 1 a day. The heart buildings have
+        /// no income of their own in BuildingDB; what they raise is the income of the placed buildings,
+        /// through <see cref="GetPassiveIncomeMultiplier"/>.
+        /// </summary>
         public float GetPassiveIncomePerDayFromCsv()
         {
             float total = 0f;
@@ -212,7 +218,7 @@ namespace FantasyMerchant.City
                 BuildingBonusConfig config = FindBonusConfigForTier(buildingId, tier);
                 if (config != null)
                 {
-                    total += Mathf.Max(0f, config.passiveIncomeMultiplier);
+                    total += GetBaseIncomePerDay(buildingId) * Mathf.Max(0f, config.passiveIncomeMultiplier);
                 }
             }
 
@@ -231,7 +237,17 @@ namespace FantasyMerchant.City
 
             int tier = Mathf.Max(1, GetBuildingTier(buildingId));
             BuildingBonusConfig config = FindBonusConfigForTier(buildingId, tier);
-            return config != null ? Mathf.Max(0f, config.passiveIncomeMultiplier) : 0f;
+            return config != null
+                ? GetBaseIncomePerDay(buildingId) * Mathf.Max(0f, config.passiveIncomeMultiplier)
+                : 0f;
+        }
+
+        private static float GetBaseIncomePerDay(string buildingId)
+        {
+            BuildingDataCatalog.EnsureLoaded();
+            return BuildingDataCatalog.TryGetBuilding(buildingId, out BuildingEntryJson entry) && entry != null
+                ? Mathf.Max(0, entry.incomePerDay)
+                : 0f;
         }
 
         /// <summary>Passive income base from unlocked Residential-category buildings only (§U4 water scale).</summary>
@@ -257,7 +273,7 @@ namespace FantasyMerchant.City
                 BuildingBonusConfig config = FindBonusConfigForTier(buildingId, tier);
                 if (config != null)
                 {
-                    total += Mathf.Max(0f, config.passiveIncomeMultiplier);
+                    total += GetBaseIncomePerDay(buildingId) * Mathf.Max(0f, config.passiveIncomeMultiplier);
                 }
             }
 

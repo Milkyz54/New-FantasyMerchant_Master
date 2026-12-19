@@ -8,7 +8,8 @@ namespace FantasyMerchant.Core
     public class DelinquencySystem : MonoBehaviour
     {
         [SerializeField, Min(1)] private int blockActionsThresholdDays = 3;
-        [SerializeField, Min(1)] private int severeSabotageThresholdDays = 3;
+        // Plan V9 §21.5: severe is day 4, the day the Ape comes; day 3 only blocks new dealings.
+        [SerializeField, Min(1)] private int severeSabotageThresholdDays = 4;
         [SerializeField] private CityBuildingSystem cityBuildingSystem;
         [SerializeField] private DailyCycleSystem dailyCycleSystem;
         [SerializeField] private bool paymentMadeToday;
