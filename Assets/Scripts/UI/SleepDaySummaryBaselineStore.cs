@@ -24,20 +24,20 @@ namespace FantasyMerchant.UI
 
         public static int DungeonClears { get; private set; }
 
-        /// <summary>Value of <c>LedgerOperatingIncomeTracker.SaveSyncTotalGold</c> when the baseline was taken.</summary>
-        public static int SaveSyncTotalAtCapture { get; private set; }
+        /// <summary>Value of <c>LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold</c> when the baseline was taken.</summary>
+        public static int NonOperatingIncomeAtCapture { get; private set; }
 
         public static bool HasCaptureForDay(int dayIndex)
         {
             return capturedDayIndex != NoDay && capturedDayIndex == dayIndex;
         }
 
-        public static void Capture(int dayIndex, int balance, int dungeonClears, int saveSyncTotal)
+        public static void Capture(int dayIndex, int balance, int dungeonClears, int nonOperatingIncome)
         {
             capturedDayIndex = dayIndex;
             Balance = balance;
             DungeonClears = dungeonClears;
-            SaveSyncTotalAtCapture = saveSyncTotal;
+            NonOperatingIncomeAtCapture = nonOperatingIncome;
         }
 
         public static void Clear()
@@ -45,7 +45,7 @@ namespace FantasyMerchant.UI
             capturedDayIndex = NoDay;
             Balance = 0;
             DungeonClears = 0;
-            SaveSyncTotalAtCapture = 0;
+            NonOperatingIncomeAtCapture = 0;
         }
     }
 }

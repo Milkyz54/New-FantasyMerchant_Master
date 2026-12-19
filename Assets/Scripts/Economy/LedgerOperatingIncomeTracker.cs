@@ -32,7 +32,7 @@
             "equipment_upgrade_refund"   // EquipmentUpgradeSlotBridge — refund
         };
 
-        /// <summary>SaveSystem.ApplyGold's source name; also the signal <see cref="SaveSyncTotalGold"/> counts.</summary>
+        /// <summary>SaveSystem.ApplyGold's source name.</summary>
         public const string SaveLoadSyncSource = "SaveLoadSync";
 
         /// <summary>WeddingShopNpc appends the item id, so this one is matched by prefix.</summary>
@@ -41,19 +41,26 @@
         public static int OperatingIncomeToday { get; private set; }
 
         /// <summary>
-        /// Running total of the gold the loader has written through <c>SaveLoadSync</c> this
-        /// session. Two day-start baselines are taken before <c>SaveSystem</c> has applied the
+        /// Running total of every gold §14.2 says is not revenue - what the loader wrote, loan
+        /// principal, and refunds - taken over the whole session. Two day-start baselines are taken before <c>SaveSystem</c> has applied the
         /// saved balance - <c>SleepPanel</c>'s in <c>Awake</c>, and
         /// <c>EconomyDashboardHistoryDayAdvanceBridge</c>'s at <c>AfterSceneLoad</c> - so the
         /// arriving balance read as a day's profit: the first night of a loaded 5,000 gold save
         /// was locked into the dashboard's 7-day history as "+5000G". Neither baseline can simply
         /// be taken later without moving when the day starts, and <see cref="LedgerSystem"/> is a
         /// locked file with no load event to subscribe to, so each one instead keeps the value
-        /// this had when it was taken and subtracts whatever arrived since. Cumulative on
-        /// purpose - it is only ever read as a difference, never as a daily figure, so
-        /// <see cref="ResetForNewDay"/> leaves it alone.
+        /// this had when it was taken and subtracts whatever arrived since.
+        ///
+        /// <para>Playtest 2026-12-19 found the same two figures reporting a 10,000 gold Ape loan as
+        /// "Gold earned: +9400" on the night it was borrowed, while the dashboard beside them read
+        /// "Income today: 0G". The dashboard was right; borrowing is financing, which §14.2 names
+        /// alongside the loader's sync. So this counts the whole excluded set rather than the sync
+        /// alone, and the two balance-delta figures obey the same rule the dashboard does.</para>
+        ///
+        /// <para>Cumulative on purpose - it is only ever read as a difference, never as a daily
+        /// figure, so <see cref="ResetForNewDay"/> leaves it alone.</para>
         /// </summary>
-        public static int SaveSyncTotalGold { get; private set; }
+        public static int NonOperatingIncomeTotalGold { get; private set; }
 
         public static bool IsOperatingIncome(string source)
         {
@@ -81,14 +88,10 @@
                 return;
             }
 
-            if (string.Equals(source?.Trim(), SaveLoadSyncSource, System.StringComparison.Ordinal))
-            {
-                long synced = (long)SaveSyncTotalGold + amount;
-                SaveSyncTotalGold = synced > int.MaxValue ? int.MaxValue : (int)synced;
-            }
-
             if (!IsOperatingIncome(source))
             {
+                long excluded = (long)NonOperatingIncomeTotalGold + amount;
+                NonOperatingIncomeTotalGold = excluded > int.MaxValue ? int.MaxValue : (int)excluded;
                 return;
             }
 
@@ -109,7 +112,7 @@
         public static void ResetSessionForTests()
         {
             OperatingIncomeToday = 0;
-            SaveSyncTotalGold = 0;
+            NonOperatingIncomeTotalGold = 0;
         }
     }
 }

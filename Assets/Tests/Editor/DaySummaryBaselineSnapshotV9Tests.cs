@@ -61,24 +61,32 @@ namespace FantasyMerchant.Tests.Editor
         // ---------- the signal both fixes read ----------
 
         [Test]
-        public void TheLoadersGold_IsCountedSeparatelyFromEverythingElse()
+        public void EverythingPlan142Excludes_IsCountedSeparatelyFromTrading()
         {
             StartLedgerAt(0);
 
             ledger.RecordIncome("MarketSell", 300);
-            Assert.AreEqual(0, LedgerOperatingIncomeTracker.SaveSyncTotalGold,
-                "A sale is not the loader writing the saved balance.");
+            Assert.AreEqual(0, LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold,
+                "A sale is revenue; it belongs in the day's figure.");
 
             ledger.RecordIncome("SaveLoadSync", 5000);
-            Assert.AreEqual(5000, LedgerOperatingIncomeTracker.SaveSyncTotalGold);
+            Assert.AreEqual(5000, LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold);
+
+            ledger.RecordIncome("LoanDisbursement", 10000);
+            Assert.AreEqual(15000, LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold,
+                "Borrowing is financing, which §14.2 names next to the loader's sync.");
+
+            ledger.RecordIncome("BuildingSellBack", 750);
+            Assert.AreEqual(15750, LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold,
+                "A refund is money coming back, not money made.");
 
             ledger.RecordIncome("SaveLoadSync", 120);
-            Assert.AreEqual(5120, LedgerOperatingIncomeTracker.SaveSyncTotalGold,
+            Assert.AreEqual(15870, LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold,
                 "A second load in the same session adds to the total; it does not replace it.");
         }
 
         [Test]
-        public void TheLoadersTotal_SurvivesTheNightlyReset()
+        public void TheExcludedTotal_SurvivesTheNightlyReset()
         {
             StartLedgerAt(0);
             ledger.RecordIncome("SaveLoadSync", 5000);
@@ -87,7 +95,7 @@ namespace FantasyMerchant.Tests.Editor
 
             Assert.AreEqual(0, LedgerOperatingIncomeTracker.OperatingIncomeToday,
                 "The day tally still clears.");
-            Assert.AreEqual(5000, LedgerOperatingIncomeTracker.SaveSyncTotalGold,
+            Assert.AreEqual(5000, LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold,
                 "The session total must not clear, or a baseline taken yesterday would read it as "
                 + "money that arrived today.");
         }
@@ -152,6 +160,39 @@ namespace FantasyMerchant.Tests.Editor
                 "Day two must measure against the loaded 5,000, not against zero.");
         }
 
+        [Test]
+        public void BorrowingTenThousand_IsNotTheNightsProfit()
+        {
+            // Owner playtest 2026-12-19, day 4: balance 3,450 -> Ape loan 10,000 -> 550 installment
+            // -> 50 opex = 12,850. The night was logged as "+9400" while the dashboard beside it
+            // read "Income today: 0G".
+            StartLedgerAt(3450);
+            EconomyDashboardHistoryDayAdvanceBridge.ResetDayStartGold();
+
+            ledger.RecordIncome("LoanDisbursement", 10000);
+            ledger.TryRecordExpense("LoanInstallment", 550);
+            ledger.TryRecordExpense("BuildingOpex", 50);
+            AdvanceDay();
+
+            Assert.AreEqual(-600, ReadHistoryDay(0),
+                "What was borrowed is not earnings; what was paid out still is a cost.");
+        }
+
+        [Test]
+        public void SellingABuildingBack_IsNotTheNightsProfit()
+        {
+            StartLedgerAt(5000);
+            EconomyDashboardHistoryDayAdvanceBridge.ResetDayStartGold();
+
+            ledger.TryRecordExpense("BuildingBuy", 1500);
+            ledger.RecordIncome("BuildingSellBack", 750);
+            AdvanceDay();
+
+            Assert.AreEqual(-1500, ReadHistoryDay(0),
+                "The 750 came back rather than being earned, so the night cost 1,500 - the same "
+                + "figure the dashboard shows, which is the point of them sharing one rule.");
+        }
+
         // ---------- the baseline "Day N Conclusion" measures against ----------
 
         [Test]
@@ -176,7 +217,7 @@ namespace FantasyMerchant.Tests.Editor
 
             SleepDaySummaryBaselineStore.Capture(3, 4250, 1, 5000);
             Assert.AreEqual(4250, SleepDaySummaryBaselineStore.Balance);
-            Assert.AreEqual(5000, SleepDaySummaryBaselineStore.SaveSyncTotalAtCapture);
+            Assert.AreEqual(5000, SleepDaySummaryBaselineStore.NonOperatingIncomeAtCapture);
             Assert.IsFalse(SleepDaySummaryBaselineStore.HasCaptureForDay(2));
         }
 

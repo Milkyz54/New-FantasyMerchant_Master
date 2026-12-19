@@ -43,7 +43,7 @@ namespace FantasyMerchant.UI
         private float staminaRestorePercent = 1f;
         private int dayStartBalance;
         private int dayStartDungeonClears;
-        private int dayStartSaveSyncTotal;
+        private int dayStartNonOperatingIncome;
         private bool daySnapshotReady;
         private float panelShownAtTime;
         private bool pendingSleepAfterSummary;
@@ -448,14 +448,16 @@ namespace FantasyMerchant.UI
             int currentBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : dayStartBalance;
             int currentClears = dungeonSystem != null ? dungeonSystem.ClearCount : dayStartDungeonClears;
 
-            // Awake runs before SaveSystem applies the saved balance, so on the first day of a
-            // loaded save the baseline is the gold the ledger had before the file arrived - zero.
-            // Without this the first "Day 1 Conclusion" of every loaded game reported the whole
-            // save as earnings. What the loader wrote is not a day's trading either way (V9 §14.2),
-            // so it comes back out of the delta rather than out of the baseline.
-            int syncedSinceDayStart = Mathf.Max(
-                0, LedgerOperatingIncomeTracker.SaveSyncTotalGold - dayStartSaveSyncTotal);
-            int balanceDelta = currentBalance - dayStartBalance - syncedSinceDayStart;
+            // V9 §14.2 - the loader's sync, loan principal and refunds are not revenue. Two of
+            // them reached this figure: Awake runs before SaveSystem applies the saved balance, so
+            // the first night of a loaded game reported the whole save as earnings, and the night
+            // a 10,000 gold Ape loan was borrowed reported "Gold earned: +9400" while the
+            // dashboard beside it read "Income today: 0G". Taken back out of the delta here rather
+            // than out of the baseline, which cannot move without moving when the day starts.
+            int excludedSinceDayStart = Mathf.Max(
+                0,
+                LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold - dayStartNonOperatingIncome);
+            int balanceDelta = currentBalance - dayStartBalance - excludedSinceDayStart;
             int earned = Mathf.Max(0, balanceDelta);
             int spent = Mathf.Max(0, -balanceDelta);
             int net = balanceDelta;
@@ -547,7 +549,7 @@ namespace FantasyMerchant.UI
             {
                 dayStartBalance = SleepDaySummaryBaselineStore.Balance;
                 dayStartDungeonClears = SleepDaySummaryBaselineStore.DungeonClears;
-                dayStartSaveSyncTotal = SleepDaySummaryBaselineStore.SaveSyncTotalAtCapture;
+                dayStartNonOperatingIncome = SleepDaySummaryBaselineStore.NonOperatingIncomeAtCapture;
                 daySnapshotReady = true;
                 return;
             }
@@ -555,9 +557,9 @@ namespace FantasyMerchant.UI
             dayStartBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : 0;
             DailySummaryHeroBagSnapshotBridge.CaptureDayStart();
             dayStartDungeonClears = dungeonSystem != null ? dungeonSystem.ClearCount : 0;
-            dayStartSaveSyncTotal = LedgerOperatingIncomeTracker.SaveSyncTotalGold;
+            dayStartNonOperatingIncome = LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold;
             SleepDaySummaryBaselineStore.Capture(
-                dayIndex, dayStartBalance, dayStartDungeonClears, dayStartSaveSyncTotal);
+                dayIndex, dayStartBalance, dayStartDungeonClears, dayStartNonOperatingIncome);
             daySnapshotReady = true;
         }
 
