@@ -26,6 +26,7 @@ namespace FantasyMerchant.NPC
         private bool _playerNearby;
         private bool _consumed;
         private Coroutine _dialogRoutine;
+        private GameObject _dialogPanel;
         private const KeyCode FallbackInteractKey = KeyCode.E;
         private const KeyCode SecondaryInteractKey = KeyCode.F;
 
@@ -45,6 +46,12 @@ namespace FantasyMerchant.NPC
         private void OnDisable()
         {
             InteractionManager.Instance?.UnregisterCandidate(this);
+
+            // The canvas may outlive the forest; what Kappa was saying must not.
+            if (_dialogPanel != null)
+            {
+                Destroy(_dialogPanel);
+            }
         }
 
         private void Update()
@@ -201,14 +208,9 @@ namespace FantasyMerchant.NPC
             Debug.Log("Kappa ShowDialog called: " + message);
             UIManager.Instance?.ShowPrompt(message);
 
-            GameObject canvas = GameObject.Find("Canvas");
-            if (canvas == null)
-            {
-                yield return new WaitForSeconds(dialogDurationSeconds);
-                yield break;
-            }
-
+            GameObject canvas = FantasyMerchant.UI.KappaHudCanvasBridge.Resolve();
             GameObject panel = new GameObject("KappaDialogPanel");
+            _dialogPanel = panel;
             panel.transform.SetParent(canvas.transform, false);
             RectTransform panelRect = panel.AddComponent<RectTransform>();
             panelRect.anchorMin = new Vector2(0.5f, 0.15f);
