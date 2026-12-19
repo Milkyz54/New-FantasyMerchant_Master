@@ -41,17 +41,19 @@ namespace FantasyMerchant.UI
         private bool isSleeping;
         private float hpRestorePercent = 1f;
         private float staminaRestorePercent = 1f;
-        private int dayStartBalance;
         private int dayStartDungeonClears;
-        private int dayStartNonOperatingIncome;
         private bool daySnapshotReady;
         private float panelShownAtTime;
         private bool pendingSleepAfterSummary;
         private bool dayAdvancedForPendingSleep;
         private string[] pendingAnimalSummaryLines = System.Array.Empty<string>();
 
-        /// <summary>From pressing Sleep until waking: the summary is open or the screen is fading.</summary>
-        public bool IsEndingTheDay => isSleeping || pendingSleepAfterSummary;
+        /// <summary>From pressing Sleep until waking: something is waiting to be closed, or the screen is fading.</summary>
+        public bool IsEndingTheDay => isSleeping || IsWaitingToBeClosed;
+
+        /// <summary>The day has ended and the player is reading: the summary, or the Ape's warning before it.</summary>
+        private bool IsWaitingToBeClosed => pendingSleepAfterSummary
+            || (dayAdvancedForPendingSleep && apeWarningPanel != null && apeWarningPanel.gameObject.activeInHierarchy);
 
         private DailyCycleSystem ResolveOrCreateDailyCycleForSleep()
         {
@@ -184,8 +186,15 @@ namespace FantasyMerchant.UI
             }
 
             ResolveSystemsIfNeeded();
-            SleepSaveOrdering.Reset();
-            SleepSaveOrderingGuard.ResetSleepCycle();
+
+            // The button is wired twice, in the scene and in BindButtons, so one click lands here twice.
+            // Starting over the second time forgot that the day had ended, and the save was then refused.
+            if (!dayAdvancedForPendingSleep)
+            {
+                SleepSaveOrdering.Reset();
+                SleepSaveOrderingGuard.ResetSleepCycle();
+            }
+
             EnsureDailySummaryPanel();
             if (dailySummaryPanelController == null)
             {
@@ -242,6 +251,11 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
+            if (IsWaitingToBeClosed)
+            {
+                GameClockSleepBridge.HoldAtWakeHour();
+            }
+
             if (!pendingSleepAfterSummary || isSleeping || dailySummaryPanelController == null)
             {
                 return;
@@ -439,7 +453,6 @@ namespace FantasyMerchant.UI
             SetPanelVisibleState(false);
             DailyCycleSystem cycle = ResolveOrCreateDailyCycleForSleep();
             ResolveSystemsIfNeeded();
-            int farmCropLedgerSnapshot = ledgerSystem != null ? ledgerSystem.GetTodaySummary().ItemsCollected : 0;
 
             AnimalFarmSystem animalFarm = AnimalFarmSystem.Instance ??
                 UnityEngine.Object.FindFirstObjectByType<AnimalFarmSystem>();
@@ -458,27 +471,23 @@ namespace FantasyMerchant.UI
                 cycle?.AdvanceDay();
                 SleepSaveOrderingGuard.NotifyDayAdvanced();
                 dayAdvancedForPendingSleep = true;
+
+                // It is the next morning from here on, however long the summary stays open.
+                GameClockSleepBridge.ApplyWakeClockReset();
             }
 
             pendingAnimalSummaryLines = AnimalFarmDailySummaryCollectBridge.Collect(animalFarm);
 
             int currentDay = cycle != null ? cycle.TotalDaysElapsed : 1;
-            int currentBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : dayStartBalance;
             int currentClears = dungeonSystem != null ? dungeonSystem.ClearCount : dayStartDungeonClears;
 
-            // V9 §14.2 - the loader's sync, loan principal and refunds are not revenue. Two of
-            // them reached this figure: Awake runs before SaveSystem applies the saved balance, so
-            // the first night of a loaded game reported the whole save as earnings, and the night
-            // a 10,000 gold Ape loan was borrowed reported "Gold earned: +9400" while the
-            // dashboard beside it read "Income today: 0G". Taken back out of the delta here rather
-            // than out of the baseline, which cannot move without moving when the day starts.
-            int excludedSinceDayStart = Mathf.Max(
-                0,
-                LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold - dayStartNonOperatingIncome);
-            int balanceDelta = currentBalance - dayStartBalance - excludedSinceDayStart;
-            int earned = Mathf.Max(0, balanceDelta);
-            int spent = Mathf.Max(0, -balanceDelta);
-            int net = balanceDelta;
+            // The same figures the summary after a forced sleep shows. This used to compare the purse
+            // with the morning's, but Main keeps this panel switched off until it is first opened, so on
+            // the first night of a session "morning" was bedtime and the day's shopping was missing.
+            // Earned and spent are listed apart, the owner's choice on 2026-12-19.
+            ClosedDayTotals.Resolve(
+                currentDay, out int earned, out int spent, out int farmCropLedgerSnapshot);
+            int net = earned - spent;
             // DailySummaryPanel resolves "Items collected" from DailyItemPickupTracker and ignores
             // what is passed here. The seven overlapping estimates that used to be combined into this
             // argument existed only to feed it, so they are gone rather than left running nightly for
@@ -565,19 +574,23 @@ namespace FantasyMerchant.UI
             int dayIndex = ResolveCurrentDayIndexForSnapshot();
             if (SleepDaySummaryBaselineStore.HasCaptureForDay(dayIndex))
             {
-                dayStartBalance = SleepDaySummaryBaselineStore.Balance;
                 dayStartDungeonClears = SleepDaySummaryBaselineStore.DungeonClears;
-                dayStartNonOperatingIncome = SleepDaySummaryBaselineStore.NonOperatingIncomeAtCapture;
                 daySnapshotReady = true;
                 return;
             }
 
-            dayStartBalance = ledgerSystem != null ? ledgerSystem.GetBalance() : 0;
             DailySummaryHeroBagSnapshotBridge.CaptureDayStart();
-            dayStartDungeonClears = dungeonSystem != null ? dungeonSystem.ClearCount : 0;
-            dayStartNonOperatingIncome = LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold;
+
+            // Nothing recorded yet means this is the session's first night, not a morning: the panel has
+            // only now been opened. ClearCount starts at zero with the session, so that is the morning's.
+            dayStartDungeonClears = SleepDaySummaryBaselineStore.HasAnyCapture && dungeonSystem != null
+                ? dungeonSystem.ClearCount
+                : 0;
             SleepDaySummaryBaselineStore.Capture(
-                dayIndex, dayStartBalance, dayStartDungeonClears, dayStartNonOperatingIncome);
+                dayIndex,
+                ledgerSystem != null ? ledgerSystem.GetBalance() : 0,
+                dayStartDungeonClears,
+                LedgerOperatingIncomeTracker.NonOperatingIncomeTotalGold);
             daySnapshotReady = true;
         }
 
@@ -595,6 +608,17 @@ namespace FantasyMerchant.UI
             {
                 dailyCycleSystem = DailyCycleSystem.Instance ??
                     UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
+            }
+
+            // Main leaves both of these empty, so a night in bed neither healed nor saved.
+            if (playerStats == null)
+            {
+                playerStats = PlayerStats.Instance;
+            }
+
+            if (saveSystem == null)
+            {
+                saveSystem = UnityEngine.Object.FindFirstObjectByType<SaveSystem>(FindObjectsInactive.Include);
             }
 
             if (ledgerSystem == null)

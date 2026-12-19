@@ -176,11 +176,118 @@ namespace FantasyMerchant.Tests.Editor
             HitMidnight();
             yield return WaitForSummary();
 
-            Call(boot, "AdvanceTimeAndDayCycle"); // an hour goes by with the summary still open
+            for (int hour = 0; hour < 30; hour++) // well past the next midnight
+            {
+                Call(boot, "AdvanceTimeAndDayCycle");
+                EditorApplication.QueuePlayerLoopUpdate();
+                yield return null;
+                yield return null;
+            }
+
             yield return WaitForWake();
 
             Assert.AreEqual(1, daysAdvanced, "The day had already ended; the clock ended it again.");
             Assert.AreEqual(10450, finance.OutstandingLoanDebt);
+        }
+
+        [Test]
+        public void ReadingTheSummaryInBed_DoesNotCostAnotherDay()
+        {
+            BorrowAndBuild();
+            SleepPanel bed = OpenBed();
+            time.SetHourSilently(23);
+
+            PressSleep(bed);
+            Assert.AreEqual(6, time.CurrentHour, "Gone to bed at 23:00, the next tick was midnight.");
+            for (int hour = 0; hour < 30; hour++)
+            {
+                Call(boot, "AdvanceTimeAndDayCycle");
+                Call(bed, "Update");
+            }
+
+            Assert.AreEqual(1, daysAdvanced);
+            Assert.AreEqual(10450, finance.OutstandingLoanDebt);
+            Assert.IsFalse((bool)Field(handler, "transitioning").GetValue(handler), "And nobody was sent home.");
+        }
+
+        /// <summary>
+        /// The clock catches up on every hour it is owed inside a single frame. Owner playtest
+        /// 2026-12-19: Seconds Per Hour went from 50 to 1 behind an open summary, dozens of hours ran
+        /// before the panel could look again, and day 2 became day 4.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ReadingTheSummaryInBed_HoldsEvenWhenManyHoursPassInOneFrame()
+        {
+            BorrowAndBuild();
+            SleepPanel bed = OpenBed();
+            PressSleep(bed);
+            Call(bed, "Update");
+
+            PassHoursInOneFrame(49);
+
+            Assert.AreEqual(1, daysAdvanced, "The clock ended a day nobody played.");
+            Assert.AreEqual(6, time.CurrentHour);
+            Assert.AreEqual(10450, finance.OutstandingLoanDebt);
+
+            // Closed: the clock must be let go again.
+            SetField(bed, "pendingSleepAfterSummary", false);
+            SetField(bed, "dayAdvancedForPendingSleep", false);
+            for (int i = 0; i < 4; i++)
+            {
+                EditorApplication.QueuePlayerLoopUpdate();
+                yield return null;
+            }
+
+            PassHoursInOneFrame(3);
+            Assert.AreEqual(9, time.CurrentHour, "The clock stayed stuck at morning after the summary closed.");
+        }
+
+        [UnityTest]
+        public IEnumerator ReadingTheSummaryAfterMidnight_HoldsEvenWhenManyHoursPassInOneFrame()
+        {
+            BorrowAndBuild();
+            HitMidnight();
+            yield return WaitForSummary();
+
+            PassHoursInOneFrame(49);
+            Assert.AreEqual(1, daysAdvanced, "The clock ended a day nobody played.");
+
+            yield return WaitForWake();
+            Assert.AreEqual(1, daysAdvanced);
+            Assert.AreEqual(10450, finance.OutstandingLoanDebt);
+        }
+
+        [Test]
+        public void ReadingTheApesWarningInBed_DoesNotCostAnotherDayEither()
+        {
+            SleepPanel bed = OpenBed();
+            var warning = (ApeWarningPanel)Field(bed, "apeWarningPanel").GetValue(bed);
+            warning.gameObject.SetActive(true);
+            SetField(bed, "dayAdvancedForPendingSleep", true); // the day has ended; the summary comes after this
+
+            for (int hour = 0; hour < 30; hour++)
+            {
+                Call(boot, "AdvanceTimeAndDayCycle");
+                Call(bed, "Update");
+            }
+
+            Assert.AreEqual(0, daysAdvanced);
+            Assert.IsTrue(bed.IsEndingTheDay);
+        }
+
+        [Test]
+        public void TheClockRunsAgain_OnceNothingIsWaiting()
+        {
+            SleepPanel bed = OpenBed();
+
+            for (int hour = 0; hour < 3; hour++)
+            {
+                Call(boot, "AdvanceTimeAndDayCycle");
+                Call(bed, "Update");
+            }
+
+            Assert.AreEqual(9, time.CurrentHour, "Held only while a summary is open.");
+            Assert.IsFalse(bed.IsEndingTheDay);
         }
 
         [UnityTest]
@@ -264,16 +371,84 @@ namespace FantasyMerchant.Tests.Editor
         [UnityTest]
         public IEnumerator TheNightAfterACollapse_InBed_SumsUpOneDay()
         {
-            SleepPanel bed = Child<SleepPanel>();
-            Call(bed, "Awake");
+            SleepPanel bed = OpenBed();
             ledger.TryRecordExpense("NpcBuildingBuy", 1500);
-
             HitMidnight();
             yield return WaitForWake();
+            MonthlySummaryTracker.ResetMonth();
 
-            Assert.AreEqual(3500, ledger.Gold, "guard");
-            Assert.AreEqual(3500, GetInt(bed, "dayStartBalance"),
-                "Still measuring from day 4's morning, the next night would report day 4's 1,500 again.");
+            ledger.TryRecordExpense("NpcShop_TomatoSeed", 30);
+            PressSleep(bed);
+
+            Assert.AreEqual(5, MonthlySummaryTracker.LastCapturedDayNumber);
+            Assert.AreEqual(30, MonthlySummaryTracker.Totals.GoldSpent,
+                "Day 4's 1,500 was reported at midnight; day 5 only bought seeds.");
+        }
+
+        // ---------- the same night, in bed ----------
+
+        /// <summary>
+        /// Measured in the real scenes before the fix: a first day that spent 2,050, sold 100, cleared two
+        /// dungeons and picked six crops was summed up as "+0, -550, dungeons 0, harvest 0".
+        /// </summary>
+        [Test]
+        public void TheFirstNightOfASession_InBed_SumsUpTheWholeDay()
+        {
+            SetField(Child<DungeonSystem>(), "clearCount", 2);
+            BorrowAndBuild();
+            ledger.RecordIncome("NpcShopSell", 100);
+            ledger.RecordTodayItemCollected(6);
+
+            PressSleep(OpenBed()); // Main keeps the bed's panel switched off until now
+
+            MonthlyTotals shown = MonthlySummaryTracker.Totals;
+            Assert.AreEqual(4, MonthlySummaryTracker.LastCapturedDayNumber);
+            Assert.AreEqual(100, shown.GoldEarned, "Listed apart from what was spent; the loan is neither.");
+            Assert.AreEqual(2050, shown.GoldSpent, "The building and the installment.");
+            Assert.AreEqual(2, shown.DungeonsCleared);
+            Assert.AreEqual(6, shown.FarmCropUnits);
+        }
+
+        [Test]
+        public void PressingSleep_BuildsTheSummaryTwice_AndBothAgree()
+        {
+            // The button is wired in Main.unity and again in BindButtons. The player reads the second one.
+            ledger.RecordTodayItemCollected(6);
+            ledger.TryRecordExpense("NpcShop_TomatoSeed", 30);
+            SleepPanel bed = OpenBed();
+            Call(SummaryOf(bed), "Awake"); // builds its text; does not run by itself in edit mode
+
+            PressSleep(bed);
+            PressSleep(bed);
+
+            Assert.AreEqual(1, daysAdvanced);
+            StringAssert.Contains("Gold spent: -30", ReadSummary(bed));
+            StringAssert.Contains("Farm harvest (crop items): 6", ReadSummary(bed),
+                "The settlement had cleared the harvest by the time the second one read it.");
+        }
+
+        [UnityTest]
+        public IEnumerator WhatIsChargedAfterTheSettlement_BelongsToThatNight_Once()
+        {
+            // Utility upkeep: UtilitiesManager subscribes to the day change after the bootstrapper does.
+            daily.OnDayAdvanced += _ => ledger.TryRecordExpense("UtilityMaintenance", 50);
+            SleepPanel bed = OpenBed();
+
+            PressSleep(bed);
+            Assert.AreEqual(50, MonthlySummaryTracker.Totals.GoldSpent, "Paid tonight.");
+
+            SetField(bed, "dayAdvancedForPendingSleep", false); // woke up
+            SetField(bed, "pendingSleepAfterSummary", false);
+            MonthlySummaryTracker.ResetMonth();
+            PressSleep(bed);
+            Assert.AreEqual(50, MonthlySummaryTracker.Totals.GoldSpent, "Last night's 50 was shown last night.");
+
+            SetField(bed, "dayAdvancedForPendingSleep", false);
+            SetField(bed, "pendingSleepAfterSummary", false);
+            MonthlySummaryTracker.ResetMonth();
+            HitMidnight();
+            yield return WaitForWake();
+            Assert.AreEqual(50, MonthlySummaryTracker.Totals.GoldSpent, "And the same when midnight ends the day.");
         }
 
         // ---------- helpers ----------
@@ -283,6 +458,37 @@ namespace FantasyMerchant.Tests.Editor
         {
             time.SetHourSilently(23);
             Call(boot, "AdvanceTimeAndDayCycle");
+        }
+
+        private void PassHoursInOneFrame(int hours)
+        {
+            for (int hour = 0; hour < hours; hour++)
+            {
+                Call(boot, "AdvanceTimeAndDayCycle");
+            }
+        }
+
+        private SleepPanel OpenBed()
+        {
+            SleepPanel bed = Child<SleepPanel>();
+            Call(bed, "Awake");
+            return bed;
+        }
+
+        private static void PressSleep(SleepPanel bed)
+        {
+            Call(bed, "ShowDailySummaryBeforeSleep");
+        }
+
+        private static object SummaryOf(SleepPanel bed)
+        {
+            return Field(bed, "dailySummaryPanelController").GetValue(bed);
+        }
+
+        private static string ReadSummary(SleepPanel bed)
+        {
+            object panel = SummaryOf(bed);
+            return ((UnityEngine.UI.Text)Field(panel, "summaryText").GetValue(panel)).text;
         }
 
         private void BorrowAndBuild()
@@ -393,11 +599,6 @@ namespace FantasyMerchant.Tests.Editor
         private static void SetField(object target, string name, object value)
         {
             Field(target, name).SetValue(target, value);
-        }
-
-        private static int GetInt(object target, string name)
-        {
-            return (int)Field(target, name).GetValue(target);
         }
 
         private static void Call(object target, string name)

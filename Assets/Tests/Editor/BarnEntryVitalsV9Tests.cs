@@ -46,6 +46,26 @@ namespace FantasyMerchant.Tests.Editor
                 "The hero wakes up with the old 100/100 bars.");
         }
 
+        /// <summary>
+        /// Dying away from home woke the hero at 100/100 and 100/100. Plan V9 §7.5 gives back 35% HP; the
+        /// owner chose on 2026-12-19 that stamina stays as it was.
+        /// </summary>
+        [Test]
+        public void GoingHomeAfterDeath_HealsThenSnapshots_ThenLoads()
+        {
+            const string path = "Assets/Scripts/Player/DeathPenaltyHandler.cs";
+            AssertCaptureComesBeforeLoad(
+                path,
+                "SceneManager.LoadScene(mainSceneName)",
+                "The hero wakes up with the old 100/100 bars.");
+
+            string src = File.ReadAllText(path);
+            int confirm = src.IndexOf("private void ConfirmReturnHome()", StringComparison.Ordinal);
+            int heal = src.IndexOf("RestorePartialHp();", confirm, StringComparison.Ordinal);
+            int goHome = src.IndexOf("EnsureMainSceneAndWarpHome();", confirm, StringComparison.Ordinal);
+            Assert.Less(heal, goHome, "Healed after the trip, the hero would arrive home with 0 HP.");
+        }
+
         /// <summary>The Escape key inside the barn must go through the exit portal, which snapshots;
         /// if it ever loads Main by itself it needs its own snapshot, like the two doors above.</summary>
         [Test]

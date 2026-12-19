@@ -65,6 +65,37 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return null;
         }
 
+        /// <summary>
+        /// "Return Home" is a left click, and a left click is also a swing. The hero lay dead beside a
+        /// slime, the click hit it, and the bar went home one point short: 76 became 75.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ClickingWhileDead_DoesNotSwing_AndHeCanSwingAgainAtHome()
+        {
+            PlayerStats player = CreatePlayer(hp: 20f, maxHp: 100f);
+            PlayerController controller = player.GetComponent<PlayerController>();
+            DeathTestTarget slime = CreateTarget(new Vector3(0.5f, 0f, 0f));
+            DeathPenaltyHandlerTestAccess.EnsureRuntimeForTests();
+            yield return new WaitForFixedUpdate();
+
+            float alive = player.CurrentStamina;
+            Click(controller);
+            Assert.AreEqual(1, slime.Hits, "The test itself is wrong: a living hero must reach the slime.");
+            Assert.AreEqual(alive - 1f, player.CurrentStamina, 0.001f);
+
+            player.TakeDamage(20);
+            yield return null;
+            float atDeath = player.CurrentStamina;
+            Click(controller);
+            Assert.AreEqual(1, slime.Hits, "A dead hero hit the slime.");
+            Assert.AreEqual(atDeath, player.CurrentStamina, 0.001f, "Clicking Return Home cost stamina.");
+
+            ClickDeathPanelConfirm();
+            yield return null;
+            Assert.IsTrue(controller.isActiveAndEnabled && controller.CanMove, "The hero woke up unable to move.");
+            Assert.AreEqual(atDeath, player.CurrentStamina, 0.001f);
+        }
+
         [UnityTest]
         public IEnumerator Confirm_AppliesPenalty_RestoresHp_AndWarpsHome()
         {
@@ -144,6 +175,27 @@ namespace FantasyMerchant.Tests.PlayMode
             return stats;
         }
 
+        private DeathTestTarget CreateTarget(Vector3 position)
+        {
+            GameObject target = new GameObject("DeathTest_Slime");
+            target.transform.position = position;
+            target.AddComponent<BoxCollider2D>().isTrigger = true;
+            Track(target);
+            return target.AddComponent<DeathTestTarget>();
+        }
+
+        /// <summary>The mouse cannot be pressed from a test. Unity reads it in Update, which it only runs
+        /// on an enabled component, so that is the condition here too.</summary>
+        private static void Click(PlayerController controller)
+        {
+            if (controller.isActiveAndEnabled)
+            {
+                typeof(PlayerController)
+                    .GetMethod("TryAttack", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(controller, null);
+            }
+        }
+
         private LedgerSystem CreateLedger(int gold)
         {
             GameObject ledgerGo = new GameObject("DeathTest_Ledger");
@@ -191,6 +243,16 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             PropertyInfo property = typeof(LedgerSystem).GetProperty("Instance", BindingFlags.Public | BindingFlags.Static);
             property?.GetSetMethod(true)?.Invoke(null, new object[] { null });
+        }
+    }
+
+    internal sealed class DeathTestTarget : MonoBehaviour, FantasyMerchant.Combat.Dungeon.IHittable
+    {
+        public int Hits { get; private set; }
+
+        public void TakeHit(float damage)
+        {
+            Hits++;
         }
     }
 

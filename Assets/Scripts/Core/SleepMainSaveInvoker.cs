@@ -30,6 +30,9 @@ namespace FantasyMerchant.Core
                 return false;
             }
 
+            // As Save & Quit does: the title's "Play The Old One" loads this slot and writes it over the
+            // main one, so a night saved only there was lost at the next launch.
+            FantasyMerchant.UI.OnboardingEntrySaveSlotBridge.SyncActiveSlotAfterSave();
             SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneAfterMainSaveGame);
             SleepSaveOrderingGuard.NotifyMainSaveCompleted();
             return true;

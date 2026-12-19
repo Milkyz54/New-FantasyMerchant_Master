@@ -54,6 +54,7 @@ namespace FantasyMerchant.Player
         private bool deathFlowActive;
         private PlayerStats activeStats;
         private PlayerController frozenController;
+        private bool frozenControllerWasEnabled = true;
         private PlayerCombat frozenCombat;
         private bool frozenCombatWasEnabled = true;
 
@@ -167,8 +168,11 @@ namespace FantasyMerchant.Player
             }
 
             ApplyGoldPenalty();
-            EnsureMainSceneAndWarpHome();
+
+            // Healed first: going home loads Main, and only what the hero has before that comes along.
+            // Afterwards it healed the body left behind, and a fresh hero woke at full, 100/100.
             RestorePartialHp();
+            EnsureMainSceneAndWarpHome();
             DeathPenaltyPanel.Ensure().Hide();
             UnfreezePlayer();
             deathFlowActive = false;
@@ -208,6 +212,7 @@ namespace FantasyMerchant.Player
                 && !string.Equals(SceneManager.GetActiveScene().name, mainSceneName, StringComparison.OrdinalIgnoreCase)
                 && Application.CanStreamedLevelBeLoaded(mainSceneName))
             {
+                PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
                 SceneManager.LoadScene(mainSceneName);
 
                 // LoadScene only completes at the end of the frame, so Main's House and the house
@@ -293,6 +298,11 @@ namespace FantasyMerchant.Player
             if (frozenController != null)
             {
                 frozenController.CanMove = false;
+
+                // CanMove only stops walking. The controller swings too, on the same left click that
+                // presses Return Home, so a dead hero hit whatever stood beside him and paid for it.
+                frozenControllerWasEnabled = frozenController.enabled;
+                frozenController.enabled = false;
             }
 
             if (frozenCombat != null)
@@ -307,6 +317,7 @@ namespace FantasyMerchant.Player
             if (frozenController != null)
             {
                 frozenController.CanMove = true;
+                frozenController.enabled = frozenControllerWasEnabled;
             }
 
             if (frozenCombat != null)

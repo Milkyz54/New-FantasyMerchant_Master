@@ -56,8 +56,9 @@ namespace FantasyMerchant.UI
             var builder = new StringBuilder(128);
             for (int i = 0; i < count; i++)
             {
-                int daysAgo = count - 1 - i;
-                string label = daysAgo == 0 ? "Today" : $"Day -{daysAgo}";
+                // A day is recorded when it ends, so the newest row is one day ago, never today.
+                int daysAgo = count - i;
+                string label = daysAgo == 1 ? "Yesterday" : $"Day -{daysAgo}";
                 int pnl = DailyPnl[i];
                 string sign = pnl >= 0 ? "+" : string.Empty;
                 builder.Append(label).Append(": ").Append(sign).Append(pnl).Append('G');
