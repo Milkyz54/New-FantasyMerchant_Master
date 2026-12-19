@@ -54,6 +54,7 @@ namespace FantasyMerchant.Player
         private bool deathFlowActive;
         private PlayerStats activeStats;
         private PlayerController frozenController;
+        private bool frozenControllerWasEnabled = true;
         private PlayerCombat frozenCombat;
         private bool frozenCombatWasEnabled = true;
 
@@ -297,6 +298,11 @@ namespace FantasyMerchant.Player
             if (frozenController != null)
             {
                 frozenController.CanMove = false;
+
+                // CanMove only stops walking. The controller swings too, on the same left click that
+                // presses Return Home, so a dead hero hit whatever stood beside him and paid for it.
+                frozenControllerWasEnabled = frozenController.enabled;
+                frozenController.enabled = false;
             }
 
             if (frozenCombat != null)
@@ -311,6 +317,7 @@ namespace FantasyMerchant.Player
             if (frozenController != null)
             {
                 frozenController.CanMove = true;
+                frozenController.enabled = frozenControllerWasEnabled;
             }
 
             if (frozenCombat != null)
