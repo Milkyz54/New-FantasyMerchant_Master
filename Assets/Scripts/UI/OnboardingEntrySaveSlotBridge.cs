@@ -131,9 +131,8 @@ namespace FantasyMerchant.UI
         /// theirs at startup, before the title screen is ever shown, so the live systems are put back
         /// to their defaults here as well.</para>
         ///
-        /// <para>Not covered: skill progression. Its bridge has no clear of its own and its system
-        /// exposes only a test reset - adding either is a change to a stable file, so it waits for the
-        /// owner (noted in the checkpoint).</para>
+        /// <para>Skills, equipment upgrades and wear joined on 2026-12-19, the owner's choice, through
+        /// what their stores already offer: applying an empty snapshot is how each of them empties.</para>
         /// </summary>
         private static void ResetProfileScopedProgress()
         {
@@ -156,6 +155,19 @@ namespace FantasyMerchant.UI
             FantasyMerchant.Hero.HeroProgressionSaveBridge.ClearSaved();
             FantasyMerchant.Hero.HeroProgressionSystem.Instance?.ApplyExpRows(null);
             FantasyMerchant.Hero.HeroUnlockStateSystem.Instance?.ApplyDefaultNewGameState();
+
+            // Farming and fishing skill. Its host writes the live rows back on quit, so both copies go.
+            FantasyMerchant.Hero.SkillProgressionSystem.Instance?.ApplyFarmingRows(null);
+            FantasyMerchant.Hero.SkillProgressionSystem.Instance?.ApplyFishingRows(null);
+            PlayerPrefs.DeleteKey(FantasyMerchant.Hero.SkillProgressionSaveBridge.PlayerPrefsKey);
+
+            FantasyMerchant.Equipment.EquipmentUpgradeTierStore.ApplySnapshot(null, null);
+            FantasyMerchant.Equipment.EquipmentUpgradeSaveBridge.ClearSaved();
+            FantasyMerchant.Equipment.EquipmentDurabilityStore.ApplySnapshot(null, null);
+            FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge.ClearSaved();
+
+            // The last run loaded behind the title and gave the hero its upgrade bonus; take that back.
+            FantasyMerchant.Equipment.EquipmentUpgradeCombatBonusBridge.SyncEquippedTierBonuses();
         }
 
         public static void SyncActiveSlotAfterSave()

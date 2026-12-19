@@ -1,8 +1,10 @@
 using System.IO;
 using System.Reflection;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Equipment;
 using FantasyMerchant.Hero;
 using FantasyMerchant.Inventory;
+using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -37,11 +39,14 @@ namespace FantasyMerchant.Tests.Editor
             MerchantProgressionSaveBridge.PlayerPrefsKey,
             HeroInventorySaveBridge.PlayerPrefsKey,
             HeroProgressionSaveBridge.PlayerPrefsKey,
-            NpcRelationshipKey
+            NpcRelationshipKey,
+            SkillProgressionSaveBridge.PlayerPrefsKey,
+            EquipmentUpgradeSaveBridge.PlayerPrefsKey,
+            EquipmentDurabilitySaveBridge.PlayerPrefsKey
         };
 
         private string[] backup;
-        private GameObject merchantGo, heroExpGo, heroUnlockGo, heroBagGo;
+        private GameObject merchantGo, heroExpGo, heroUnlockGo, heroBagGo, skillGo, gearGo;
 
         [SetUp]
         public void SetUp()
@@ -77,7 +82,11 @@ namespace FantasyMerchant.Tests.Editor
             HeroProgressionSystem.ClearInstanceForTests();
             HeroUnlockStateSystem.ClearInstanceForTests();
             HeroInventorySystem.ClearInstanceForTests();
-            foreach (GameObject go in new[] { merchantGo, heroExpGo, heroUnlockGo, heroBagGo })
+            SkillProgressionSystem.ClearInstanceForTests();
+            EquipmentUpgradeTierStore.ClearForTests();
+            EquipmentDurabilityStore.ClearForTests();
+            EquipmentUpgradeCombatBonusBridge.ResetForTests();
+            foreach (GameObject go in new[] { merchantGo, heroExpGo, heroUnlockGo, heroBagGo, skillGo, gearGo })
             {
                 if (go != null)
                 {
@@ -210,6 +219,70 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsFalse(
                 HeroUnlockStateSystem.Instance.IsUnlocked("HR001"),
                 "A new game still has the last run's heroes unlocked.");
+        }
+
+        [Test]
+        public void AFreshProfile_ForgetsFarmingAndFishingSkill()
+        {
+            BuildLiveSystems();
+            string heroId = HeroProgressionRules.MerchantHeroId;
+            skillGo = new GameObject("__ProfileResetTest_Skills");
+            SkillProgressionSystem skills = skillGo.AddComponent<SkillProgressionSystem>();
+            skills.RegisterInstanceForEditModeTests();
+            skills.AddFarmingExp(heroId, 5000);
+            skills.AddFishingExp(heroId, 5000);
+            SkillProgressionSaveBridge.CaptureAndSave();
+
+            ResetProfileScopedProgress();
+
+            Assert.AreEqual(0, skills.GetFarmingTotalExp(heroId), "Farming skill survived New Game.");
+            Assert.AreEqual(0, skills.GetFishingTotalExp(heroId), "Fishing skill survived New Game.");
+            Assert.IsFalse(PlayerPrefs.HasKey(SkillProgressionSaveBridge.PlayerPrefsKey),
+                "The stored skill is still there, so the next launch picks it up again.");
+        }
+
+        /// <summary>
+        /// The bonus of an upgraded weapon is added to the hero when the last run loads behind the title.
+        /// Forgetting the upgrade without taking that back leaves a day 1 hero hitting like the old one.
+        /// </summary>
+        [Test]
+        public void AFreshProfile_ForgetsUpgradesAndWear_AndTheAttackTheyGave()
+        {
+            const string Sword = "WP-MC04";
+            BuildLiveSystems();
+            gearGo = new GameObject("__ProfileResetTest_Gear");
+            PlayerStats player = gearGo.AddComponent<PlayerStats>();
+            Publish(typeof(PlayerStats), player);
+            EquipmentSystem gear = gearGo.AddComponent<EquipmentSystem>();
+            Publish(typeof(EquipmentSystem), gear);
+            try
+            {
+                gear.ApplyPersistenceEquippedState(Sword, null);
+                float withoutUpgrade = player.Attack;
+                EquipmentUpgradeTierStore.SetTier(Sword, 3);
+                EquipmentUpgradeCombatBonusBridge.SyncEquippedTierBonuses();
+                Assert.Greater(player.Attack, withoutUpgrade, "Test setup failed to give the upgrade's bonus.");
+                EquipmentDurabilityStore.ApplyWear(Sword, 60);
+                EquipmentUpgradeSaveBridge.CaptureAndSave();
+                EquipmentDurabilitySaveBridge.CaptureAndSave();
+
+                ResetProfileScopedProgress();
+
+                Assert.AreEqual(0, EquipmentUpgradeTierStore.GetTier(Sword), "The upgrade survived New Game.");
+                Assert.AreEqual(withoutUpgrade, player.Attack, 0.001f, "The upgrade is gone but its attack is not.");
+                Assert.AreEqual(
+                    EquipmentDurabilityRules.GetMaxDurability(Sword),
+                    EquipmentDurabilityStore.GetCurrent(Sword),
+                    "A new sword is already worn out.");
+                Assert.IsFalse(PlayerPrefs.HasKey(EquipmentUpgradeSaveBridge.PlayerPrefsKey));
+                Assert.IsFalse(PlayerPrefs.HasKey(EquipmentDurabilitySaveBridge.PlayerPrefsKey),
+                    "ApplySaveFile loads whatever is still stored straight back.");
+            }
+            finally
+            {
+                Publish(typeof(PlayerStats), null);
+                Publish(typeof(EquipmentSystem), null);
+            }
         }
 
         [Test]
