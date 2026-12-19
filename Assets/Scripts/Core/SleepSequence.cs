@@ -124,7 +124,9 @@ namespace FantasyMerchant.Core
             PlayerStats stats = PlayerStats.Instance;
             if (stats != null)
             {
+                // Plan V9 §24.1, 24:00: "บังคับนอน, เซฟ, คืน HP/stamina".
                 stats.RestoreStamina(stats.MaxStamina);
+                stats.RestoreHpPercent(1f);
             }
 
             SaveSystem save = ResolveSystem<SaveSystem>();

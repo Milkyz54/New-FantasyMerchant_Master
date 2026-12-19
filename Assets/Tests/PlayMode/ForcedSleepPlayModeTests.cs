@@ -20,6 +20,7 @@ namespace FantasyMerchant.Tests.PlayMode
     {
         private GameObject root;
         private GameObject cycleHost;
+        private GameObject heroHost;
         private string savedUtilityPlacements;
 
         [SetUp]
@@ -52,6 +53,11 @@ namespace FantasyMerchant.Tests.PlayMode
                 Object.DestroyImmediate(cycleHost);
             }
 
+            if (heroHost != null)
+            {
+                Object.DestroyImmediate(heroHost);
+            }
+
             DailySummaryPanelVisibilityBridge.SetOpen(false);
             SleepDaySummaryBaselineStore.Clear();
             if (savedUtilityPlacements == null)
@@ -76,6 +82,31 @@ namespace FantasyMerchant.Tests.PlayMode
                 "DontDestroyOnLoad",
                 StaminaDepletionHandler.Instance.gameObject.scene.name,
                 "It is created once, when the game starts. In an ordinary scene the first door destroys it.");
+        }
+
+        /// <summary>Plan V9 §24.1, 24:00 — "บังคับนอน, เซฟ, คืน HP/stamina". Only stamina used to come back.</summary>
+        [UnityTest]
+        public IEnumerator TheHeroWakesUp_WithBothBarsFull()
+        {
+            cycleHost = new GameObject("Cycle");
+            cycleHost.AddComponent<DailyCycleSystem>().Initialize();
+            heroHost = new GameObject("Hero");
+            PlayerStats hero = heroHost.AddComponent<PlayerStats>();
+            hero.ApplyRuntimeVitals(40f, 10f, 130f, 125f);
+
+            SleepSequence.Begin(); // no canvas, so no summary to close
+            for (int i = 0; i < 240 && !SleepSaveOrdering.Steps.Contains(SleepSaveOrdering.MilestoneAfterWakeFadeOut); i++)
+            {
+                foreach (DailySummaryPanel open in Object.FindObjectsByType<DailySummaryPanel>(FindObjectsSortMode.None))
+                {
+                    open.Hide();
+                }
+
+                yield return null;
+            }
+
+            Assert.AreEqual(130, hero.CurrentHp);
+            Assert.AreEqual(125f, hero.CurrentStamina, 0.01f);
         }
 
         [UnityTest]

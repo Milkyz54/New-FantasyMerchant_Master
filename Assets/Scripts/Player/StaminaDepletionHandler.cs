@@ -144,6 +144,8 @@ namespace FantasyMerchant.Player
             int framesToWaitForTheHouse = 0;
             if (!string.Equals(SceneManager.GetActiveScene().name, mainSceneName, System.StringComparison.OrdinalIgnoreCase))
             {
+                // Every door does this first. Without it Main's own hero answers, at the old 100/100.
+                PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
                 SceneManager.LoadScene(mainSceneName);
                 yield return null;
                 framesToWaitForTheHouse = DeathRespawnHouseBedRetryHost.RetryFrames;
