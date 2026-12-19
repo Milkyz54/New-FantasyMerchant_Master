@@ -32,6 +32,13 @@ namespace FantasyMerchant.Tests.PlayMode
                 : null;
             SleepSequence.FadeDurationScaleForTests = 0f;
             SleepSaveOrdering.Reset();
+
+            // The sequence uses whichever summary panel it finds, or makes one; a leftover would be it.
+            foreach (DailySummaryPanel stray in Object.FindObjectsByType<DailySummaryPanel>(
+                         FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Object.DestroyImmediate(stray.gameObject);
+            }
         }
 
         [TearDown]
@@ -94,7 +101,7 @@ namespace FantasyMerchant.Tests.PlayMode
             PlayerStats hero = heroHost.AddComponent<PlayerStats>();
             hero.ApplyRuntimeVitals(40f, 10f, 130f, 125f);
 
-            SleepSequence.Begin(); // no canvas, so no summary to close
+            SleepSequence.Begin();
             for (int i = 0; i < 240 && !SleepSaveOrdering.Steps.Contains(SleepSaveOrdering.MilestoneAfterWakeFadeOut); i++)
             {
                 foreach (DailySummaryPanel open in Object.FindObjectsByType<DailySummaryPanel>(FindObjectsSortMode.None))
