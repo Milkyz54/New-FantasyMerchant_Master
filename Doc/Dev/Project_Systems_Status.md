@@ -377,7 +377,7 @@
 
 | branch | สถานะ |
 |--------|-------|
-| `main` | ✅ งานล่าสุดทั้งหมด @ `c53e334` — เครื่องกับ GitHub ตรงกัน (2026-12-19) |
+| `main` | ✅ งานล่าสุดทั้งหมด @ `f1596f6` — เครื่องกับ GitHub ตรงกัน (2026-12-19) |
 | `feature/v9-measure-collision-perf` | ตรงกับ `main` (merge แล้ว 2026-12-04) |
 | `feature/v9-targeted-fixes` | ตรงกับ `main` |
 | `backup/core-loop-rebalance-2026-11-28` | **ยังไม่ได้ merge** — มีส่วนขยาย 20 ชั้น (owner ไม่เอา) · 4 commit ที่ไม่เกี่ยวกับชั้นถูกยกมาแล้วใน **CORE-1** |
