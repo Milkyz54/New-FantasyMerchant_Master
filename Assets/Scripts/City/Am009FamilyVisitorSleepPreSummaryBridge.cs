@@ -34,6 +34,13 @@ namespace FantasyMerchant.City
 
         private static void HandleSleepFadeComplete()
         {
+            // The settlement pays it, on every way a day can end. Asking again here, after midnight, would
+            // ask about the new day and clear the line the summary is about to show.
+            if (DailySettlementCoordinator.IsActive)
+            {
+                return;
+            }
+
             Am009FamilyVisitorDailyBridge.TryApplyForConcludingDay(
                 Am009FamilyVisitorDailyBridge.ResolveConcludingDayIndex());
         }

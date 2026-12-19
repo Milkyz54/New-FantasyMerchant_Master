@@ -103,6 +103,11 @@ namespace FantasyMerchant.City
                         : "no PassiveIncomeSystem is alive; it was destroyed by a scene load."));
             }
 
+            // The family bonus of AM009 belongs to the same day. Only the two sleep screens paid it, and at
+            // midnight they open after the day has changed and its tallies are gone, so the night that the
+            // clock ended earned 0 where the same night in bed earned 36. The bed still pays first; once a day.
+            Am009FamilyVisitorDailyBridge.TryApplyForConcludingDay(dayIndex - 1);
+
             s_lastOrder.Add("Income");
 
             // (3) opex — always (damaged buildings excluded inside)
