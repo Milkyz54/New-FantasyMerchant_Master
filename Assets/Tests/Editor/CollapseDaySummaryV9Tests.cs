@@ -7,6 +7,7 @@ using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
+using FantasyMerchant.Utilities;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -24,7 +25,8 @@ namespace FantasyMerchant.Tests.Editor
     ///
     /// <para>The whole chain is driven for real - clock tick, forced sleep, settlement, summary - and read
     /// back from the month tracker, which records exactly what the summary was given. There is no
-    /// SaveSystem in the fixture, so no save file is written.</para>
+    /// SaveSystem in the fixture, so no save file is written; the one PlayerPrefs key a sleep writes
+    /// (utility placements) is put back afterwards.</para>
     /// </summary>
     public sealed class CollapseDaySummaryV9Tests
     {
@@ -38,16 +40,21 @@ namespace FantasyMerchant.Tests.Editor
         private GameBootstrapper boot;
         private StaminaDepletionHandler handler;
         private int daysAdvanced;
+        private string savedUtilityPlacements;
 
         [SetUp]
         public void SetUp()
         {
+            savedUtilityPlacements = PlayerPrefs.HasKey(UtilityPlacedBuildingSaveBridge.PlayerPrefsKey)
+                ? PlayerPrefs.GetString(UtilityPlacedBuildingSaveBridge.PlayerPrefsKey)
+                : null;
             SleepEditModeTestIsolationRules.PurgeTransientSleepTestHosts();
-            foreach (LedgerSystem stray in Object.FindObjectsByType<LedgerSystem>(
-                         FindObjectsInactive.Include, FindObjectsSortMode.None))
-            {
-                Object.DestroyImmediate(stray.gameObject);
-            }
+
+            // The sequence takes the first one it finds of each of these, so one left behind by another
+            // test would answer instead of this fixture's - and a stray SaveSystem would really save.
+            DestroyAll<LedgerSystem>();
+            DestroyAll<DungeonSystem>();
+            DestroyAll<SaveSystem>();
 
             ResetStatics();
             SleepSequence.FadeDurationScaleForTests = 0f;
@@ -103,6 +110,20 @@ namespace FantasyMerchant.Tests.Editor
             SleepEditModeTestIsolationRules.PurgeTransientSleepTestHosts();
             SetLedgerInstance(null);
             ResetStatics();
+
+            // Every sleep snapshots the utility buildings, which brings this into being. Left
+            // behind, it closes the night market and raises utility alerts in the tests that follow.
+            DestroyAll<UtilitiesManager>();
+            if (savedUtilityPlacements == null)
+            {
+                PlayerPrefs.DeleteKey(UtilityPlacedBuildingSaveBridge.PlayerPrefsKey);
+            }
+            else
+            {
+                PlayerPrefs.SetString(UtilityPlacedBuildingSaveBridge.PlayerPrefsKey, savedUtilityPlacements);
+            }
+
+            PlayerPrefs.Save();
         }
 
         [UnityTest]
@@ -287,6 +308,17 @@ namespace FantasyMerchant.Tests.Editor
             MonthlySummaryTracker.ResetMonth();
             SleepDaySummaryBaselineStore.Clear();
             SleepSaveOrdering.Reset();
+        }
+
+        private static void DestroyAll<T>() where T : Component
+        {
+            foreach (T found in Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (found != null)
+                {
+                    Object.DestroyImmediate(found.gameObject);
+                }
+            }
         }
 
         private T Child<T>() where T : Component
