@@ -105,6 +105,7 @@ namespace FantasyMerchant.NPC
 
             Debug.Log("E pressed near Kappa");
             _consumed = true;
+            KappaSpawnSystem.Instance?.MarkMet();
             if (_dialogRoutine == null)
             {
                 _dialogRoutine = StartCoroutine(InteractRoutine());

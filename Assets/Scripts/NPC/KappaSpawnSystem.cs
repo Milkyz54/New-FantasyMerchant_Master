@@ -28,7 +28,17 @@ namespace FantasyMerchant.NPC
         private Vector3 _offsetFromWater;
 
         private float _kappaSpawnChance;
+        private int _spawnHour = DefaultSpawnHour;
         private bool _dataLoaded;
+
+        /// <summary>
+        /// Owner decision 2026-12-20: out from 20:00, gone at midnight. It used to appear at midnight, the
+        /// very moment the game takes the hero home to bed, so the two could never meet.
+        /// </summary>
+        private const int DefaultSpawnHour = 20;
+
+        /// <summary>Kappa waits by the pond tonight, whether or not the forest is loaded yet.</summary>
+        private bool _outTonight;
 
         private void Awake()
         {
@@ -92,6 +102,24 @@ namespace FantasyMerchant.NPC
         private void HandleSceneLoaded(Scene _, LoadSceneMode __)
         {
             BindSystems();
+            if (_outTonight && _time != null && _time.CurrentHour >= _spawnHour)
+            {
+                ShowIfForestIsLoaded();
+            }
+        }
+
+        private void ShowIfForestIsLoaded()
+        {
+            if (KappaSpawnForestResolveRules.CanForceSpawnInForest(waterObjectName, waterNameContains))
+            {
+                SpawnKappa();
+            }
+        }
+
+        /// <summary>Called once someone has talked to Kappa; it does not come back the same night.</summary>
+        public void MarkMet()
+        {
+            _outTonight = false;
         }
 
         private void RefreshPlaceholderNpc()
@@ -264,6 +292,11 @@ namespace FantasyMerchant.NPC
                     return;
                 }
 
+                if (cols.Length > 3 && int.TryParse(cols[3].Trim(), out int hour))
+                {
+                    _spawnHour = Mathf.Clamp(hour, 1, 23);
+                }
+
                 _dataLoaded = true;
                 break;
             }
@@ -271,19 +304,26 @@ namespace FantasyMerchant.NPC
 
         private void HandleHourChanged(int hour)
         {
-            // "Every night" interpreted as midnight tick.
-            if (hour != 0)
+            if (hour == 0)
             {
+                _outTonight = false;
+                if (_placeholderNpc != null)
+                {
+                    _placeholderNpc.gameObject.SetActive(false);
+                }
+
                 return;
             }
 
-            // Weather roll on day-advance may occur after OnHourChanged is fired.
-            // Wait one frame so we use the updated WeatherSystem.CurrentWeather.
-            StartCoroutine(CheckNightAndSpawn());
+            if (hour == _spawnHour)
+            {
+                StartCoroutine(CheckNightAndSpawn());
+            }
         }
 
         private IEnumerator CheckNightAndSpawn()
         {
+            _outTonight = false;
             yield return null;
 
             if (_weather == null)
@@ -295,10 +335,7 @@ namespace FantasyMerchant.NPC
                 }
             }
 
-            if (!KappaSpawnForestResolveRules.CanAttemptMidnightSpawn(
-                    _weather.CurrentWeather,
-                    waterObjectName,
-                    waterNameContains))
+            if (!KappaSpawnSceneGate.IsHeavyRainForKappaSpawn(_weather.CurrentWeather))
             {
                 yield break;
             }
@@ -318,7 +355,16 @@ namespace FantasyMerchant.NPC
                 yield break;
             }
 
-            SpawnKappa();
+            ComeOutTonight();
+        }
+
+        // TEST-ONLY as a menu entry: skips the weather and the roll, not the hour.
+        [ContextMenu("Come Out Tonight")]
+        public void ComeOutTonight()
+        {
+            _outTonight = true;
+            WorldEventNotificationKappaNotifyBridge.TryShow();
+            ShowIfForestIsLoaded();
         }
 
         private void SpawnKappa()
@@ -343,7 +389,7 @@ namespace FantasyMerchant.NPC
             if (water == null)
             {
                 Debug.LogWarning(
-                    "[KappaSpawnSystem] Midnight spawn skipped — ForestZone WaterZone not available.");
+                    "[KappaSpawnSystem] Spawn skipped — ForestZone WaterZone not available.");
                 return;
             }
 
@@ -351,7 +397,6 @@ namespace FantasyMerchant.NPC
             KappaNpcSpawnVisualRules.EnsureSpawnVisual(_placeholderNpc.gameObject);
 
             _placeholderNpc.gameObject.SetActive(true);
-            WorldEventNotificationKappaNotifyBridge.TryShow();
         }
 
         // TEST-ONLY: manual spawn helper for NPC interaction testing.
@@ -366,6 +411,7 @@ namespace FantasyMerchant.NPC
             }
 
             SpawnKappa();
+            WorldEventNotificationKappaNotifyBridge.TryShow();
         }
 
         private Transform FindWaterTransform()
