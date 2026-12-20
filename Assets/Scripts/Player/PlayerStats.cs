@@ -251,6 +251,11 @@ namespace FantasyMerchant.Player
         /// <param name="isAttack">Armor wears by one for each attack; a burning floor is not one.</param>
         public void TakeDamage(int amount, bool isAttack = true)
         {
+            if (DeathPenaltyHandler.IsBodyLeftBehind(this))
+            {
+                return;
+            }
+
             int safeAmount = Mathf.Max(0, amount);
             safeAmount = FoodBuffRuntimeBridge.ApplyDefReduction(safeAmount);
             safeAmount = EquipmentDefenseDamageBridge.ApplyReduction(safeAmount);

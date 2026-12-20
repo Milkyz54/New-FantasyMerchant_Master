@@ -136,6 +136,29 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return null;
         }
 
+        /// <summary>
+        /// The old scene lives on to the end of the frame that loads Main, with the healed hero still lying
+        /// among the monsters. Their last hit cost a point of armor, and a hard one opened a second death.
+        /// Loading Main from here would take the other tests down with it, so the mark is set by hand.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheBodyLeftBehind_TakesNoMoreHits_AndTheNextHeroDoes()
+        {
+            PlayerStats body = CreatePlayer(hp: 35f, maxHp: 100f);
+            DeathPenaltyHandlerTestAccess.EnsureRuntimeForTests();
+            yield return null;
+            typeof(DeathPenaltyHandler).GetField("bodyLeftBehind", BindingFlags.Static | BindingFlags.NonPublic)
+                .SetValue(null, body);
+
+            body.TakeDamage(60);
+            Assert.AreEqual(35, body.CurrentHp);
+            Assert.IsFalse(DeathPenaltyHandler.IsDeathFlowActive, "The hero died a second time on the way home.");
+
+            PlayerStats atHome = CreatePlayer(hp: 35f, maxHp: 100f);
+            atHome.TakeDamage(5);
+            Assert.AreEqual(30, atHome.CurrentHp, "The hero came home and nothing can hurt him.");
+        }
+
         [UnityTest]
         public IEnumerator HpZeroWhileActive_DoesNotReopenDuplicateFlow()
         {
