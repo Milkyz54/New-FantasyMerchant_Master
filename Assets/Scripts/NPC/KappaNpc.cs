@@ -10,8 +10,11 @@ using FantasyMerchant.Core;
 namespace FantasyMerchant.NPC
 {
     [RequireComponent(typeof(Collider2D))]
-    public class KappaNpc : MonoBehaviour
+    public class KappaNpc : MonoBehaviour, FantasyMerchant.UI.IInteractionHintNpcTitleProvider
     {
+        /// <summary>On the talk prompt. The object keeps its name, "KappaNpcPlaceholder": other systems find it by that.</summary>
+        public string HintNpcTitle => "Kappa";
+
         // TEST-ONLY DEBUG: temporary interaction tracing logs kept for troubleshooting.
         [Header("Interaction")]
         [SerializeField] private string playerTag = "Player";

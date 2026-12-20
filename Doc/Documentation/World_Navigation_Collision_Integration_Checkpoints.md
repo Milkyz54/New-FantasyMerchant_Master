@@ -4964,13 +4964,12 @@ owner 2026-12-19: เก็บผังชั้น 2 4 6 8 ไว้ และ�
 สุ่มตอน 20:00 ไม่ว่าฮีโร่อยู่ไหน (ฝนหนัก · 30%) แล้ว Kappa รอในป่า · คุยแล้วไม่กลับมาในคืนเดียวกัน · ปรับชั่วโมงได้ที่ `KappaData.csv` → `spawn_hour`
 
 ไฟล์ใหม่: `UI/KappaHudCanvasBridge.cs` · เมนูเทส `FantasyMerchant → Debug → KAPPA-1`
-เทสเพิ่ม: EditMode 7 · PlayMode 8 · ตกบนโค้ดเดิมทุกเรื่อง
-EditMode **1846/1846** · PlayMode **68/68** (สองรอบ)
+เทสเพิ่ม: EditMode 8 · PlayMode 8 · ตกบนโค้ดเดิมทุกเรื่อง
+EditMode **1847/1847** · PlayMode **68/68**
 
 ฉากจริง: AM009 เที่ยงคืน = เตียง +122 ทอง/คืนทั้งคู่ · Kappa พลัง 25 → 37.5 เข้าดันเจี้ยนแล้ว Slime ตายทีเดียว ตัวนับเดินต่อ
 
-### เจอเพิ่ม ยังไม่แก้ รอ owner
-- ป้ายชื่อตอนเข้าใกล้ Kappa ขึ้นว่า `KappaNpcPlaceholder`
+ป้ายตอนเข้าใกล้ขึ้นว่า `Kappa` แล้ว (owner สั่ง 2026-12-20) · วัตถุยังชื่อ `KappaNpcPlaceholder` เพราะหลายระบบค้นด้วยชื่อนี้
 
 - [x] EditMode · PlayMode · negative control · ฉากจริง
 - [ ] **runtime จริง — รอ owner**

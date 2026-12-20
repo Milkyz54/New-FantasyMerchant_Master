@@ -8,6 +8,22 @@ namespace FantasyMerchant.Tests.Editor
     public sealed class InteractionHintNpcNameRulesTests
     {
         [Test]
+        public void Kappa_IsCalledKappa_NotByItsObjectsName()
+        {
+            var go = new GameObject("KappaNpcPlaceholder", typeof(BoxCollider2D));
+            try
+            {
+                var kappa = go.AddComponent<FantasyMerchant.NPC.KappaNpc>();
+                Assert.IsTrue(InteractionHintNpcNameRules.TryResolveNpcTitle(kappa, out string title));
+                Assert.AreEqual("Kappa", title);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
         public void TryResolveNpcTitle_MerchantNpc_UsesObjectName()
         {
             var go = new GameObject("Tina");
