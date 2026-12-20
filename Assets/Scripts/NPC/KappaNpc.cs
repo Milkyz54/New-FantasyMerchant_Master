@@ -115,8 +115,9 @@ namespace FantasyMerchant.NPC
         {
             yield return ShowDialog("Greetings... I seek a cucumber... Cucumber");
 
-            InventorySystem inv = InventorySystem.Instance;
-            if (inv != null && inv.GetCount(cucumberItemId) >= 1 && inv.RemoveItem(cucumberItemId, 1))
+            // A harvested cucumber is in the hero's bag; looking only in the old store, Kappa turned away
+            // everyone who had grown one.
+            if (FantasyMerchant.Inventory.InventoryGateway.TryRemoveAnywhere(cucumberItemId, 1))
             {
                 KappaBuffSystem.Instance?.ApplyKappaAtkBuff();
                 yield return ShowDialog("Ah, a cucumber! You have my blessing, merchant.");

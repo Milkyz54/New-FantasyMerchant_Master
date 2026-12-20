@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Reflection;
 using FantasyMerchant.Combat;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.NPC;
 using NUnit.Framework;
 using UnityEngine;
@@ -60,6 +61,31 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return null;
             yield return null;
             Assert.IsNull(Shown("KappaDialogText"), "The words stayed on screen without Kappa.");
+        }
+
+        /// <summary>The harvest goes to the bag the player opens with I, and Kappa only looked in the old store.</summary>
+        [UnityTest]
+        public IEnumerator ACucumberInTheHerosBag_IsAccepted()
+        {
+            HeroInventorySystem bag = HeroInventorySystem.Instance;
+            Assert.IsNotNull(bag, "Test setup: no hero bag in this session.");
+            string hero = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+            Assert.IsTrue(bag.TryAddItem(hero, "Cucumber", 1), "Test setup: the bag is full.");
+            int before = bag.CountItem(hero, "Cucumber");
+            FieldInfo running = typeof(KappaBuffSystem).GetField("buffCoroutine", Priv);
+
+            forest = new GameObject("__KappaHudTest", typeof(BoxCollider2D));
+            KappaNpc kappa = forest.AddComponent<KappaNpc>();
+            typeof(KappaNpc).GetField("dialogDurationSeconds", Priv).SetValue(kappa, 0.1f);
+            kappa.StartCoroutine((IEnumerator)typeof(KappaNpc).GetMethod("InteractRoutine", Priv).Invoke(kappa, null));
+            yield return new WaitForSeconds(0.15f);
+
+            Assert.AreEqual(before - 1, bag.CountItem(hero, "Cucumber"), "Kappa did not take the cucumber.");
+            Assert.IsNotNull(running.GetValue(KappaBuffSystem.Instance), "Kappa gave no blessing for it.");
+
+            KappaBuffSystem.Instance.StopAllCoroutines();
+            running.SetValue(KappaBuffSystem.Instance, null);
+            Shown("KappaBuffTimerText")?.gameObject.SetActive(false);
         }
 
         private static Text Shown(string name)
