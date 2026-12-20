@@ -4987,3 +4987,26 @@ EditMode **1847/1847** · PlayMode **68/68**
 
 - [x] EditMode · PlayMode · negative control · ฉากจริง
 - [x] **runtime จริง** — owner เทสผ่าน 2026-12-20: Income today 10000G (หลังโหลดยืนยันจากเซฟของ owner) · Kappa ATK buff 155s ในดันเจี้ยน · Slime 6 ตัวตายทีเดียว
+
+---
+
+## §BALANCE-163 — แก้ 5 ข้อที่ตัวจำลอง §16.3 เจอ (2026-12-20)
+
+สาขา `feature/v9-163-balance-fixes` ต่อจาก `feature/v9-163-economy-simulation` · owner สั่ง "แก้ทุกอย่างเลย แล้วเทสทีเดียว" · แต่ละเรื่องเป็น commit ของตัวเอง · ไม่แตะไฟล์ล็อก · ตัวเลขก่อน/หลังอยู่ใน `Doc/Dev/Economy_Simulation_16_3.md`
+
+| # | 📗 แผน/เอกสาร | 📙 เดิม | ตอนนี้ |
+|---|---|---|---|
+| 1 | §6.2 TomatoSauce "Tomato×5" · Chili×5 · Apple×4 | จอคราฟต์ใช้ 2–3 ลูก ได้กำไร 2–3 เท่า | 5 / 5 / 4 ทั้งสองไฟล์สูตร → 1.2 เท่า |
+| 2 | แผนไม่มีเลข → owner เลือก 3 เท่า | 1.7–25 เท่า | 44 ชิ้น = 3 × วัตถุดิบ ทั้ง `ItemDB` และ `WeaponCraftByHeroData` |
+| 3 | `MonsterDropData` "เหล็ก: MS004, MS005" · `GameData` "ชั้น 1–10" | ดรอป Iron Bar ที่ไม่มีใครใช้ · 33 สูตรทำไม่ได้ | ดรอป Steel Bar |
+| 4 | §9.2-BAL2 "ไม่นับ Utility เข้าค่าเฉลี่ย" รอรวมกับ §16.3 | สาธารณูปโภค 4 + บ้าน 6 = Riot รายได้ 0 | 10% · ×0.9 · +600 ทอง/คืน |
+| 5 | §7.3 "Skeleton 200/20 … Elemental 400/30 คงเดิม" | prefab 50/8 และ 80/12 | 200/20 · 400/30 (แก้ `BasicEnemyPrefabFactory` ด้วย ไม่งั้นสร้างใหม่แล้วกลับเป็นค่าเดิม) |
+
+เทส: `EverySauceClearsTheTradeRule` เดิมเขียนจำนวน 5 ไว้ในเทสเองจึงไม่เคยเห็นของจริง → อ่านจากไฟล์สูตร · `ACityOfNothingButUtilities_StillRiots…` ที่จดช่องโหว่ไว้ → เปลี่ยนเป็นเทสว่าปิดแล้ว · ใหม่ `DungeonMatchesItsTablesV9Tests`
+ค่าเก่าทำให้ตก 11 ตัว · EditMode **1863/1863** (อีก 2 ตัวเป็นตัวจำลอง ต้องกดรันเอง) · PlayMode **70/70**
+เมนูเทส `FantasyMerchant → Debug → BAL-1 Balance`
+
+ฉากจริง: TomatoSauce ขาย 370 · Helm 01 = 22 · Armor 03 = 170 · Steel Sword = 392 · Magic Shield = 1,278 · Skeleton กัด 3000 → 2980 · ฆ่า 12 ตัวได้ Steel Bar 5
+
+- [x] EditMode · PlayMode · negative control · ฉากจริง
+- [ ] **runtime จริง — รอ owner**
