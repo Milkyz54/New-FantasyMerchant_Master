@@ -37,10 +37,10 @@ _Last reviewed: 2026-05-16 (audit doc sync)_
 ## Spawn condition
 
 - [x] อากาศ = **`WeatherType.HeavyRain` เท่านั้น** (`KappaSpawnSceneGate`) — ไม่ใช่ `IsRaining` / Drizzle ทั่วไป
-- [x] เวลา = **เที่ยงคืน** (`TimeSystem.OnHourChanged` → `hour == 0`)
+- [x] เวลา = ~~เที่ยงคืน~~ → **20:00 ถึงเที่ยงคืน** (owner 2026-12-20 · `KappaData.csv` → `spawn_hour`) เพราะเที่ยงคืนเกมพาฮีโร่กลับไปนอน — ดู **§SMALL-LEFTOVERS**
 - [x] สุ่มโอกาสจาก CSV (`KappaData.csv` → `kappa_spawn_chance` = 0.3)
 - [x] ครบทั้ง 3 เงื่อนไขถึงเรียก `SpawnKappa()` (รอ 1 frame หลัง hour change เพื่อให้ weather อัปเดต)
-- [x] Production: ต้อง **ForestZone โหลด** + มี **WaterZone** (ไม่ spawn บน Main อย่างเดียว)
+- [x] สุ่มได้ทุกฉาก แล้วรอใน **ForestZone** ข้าง **WaterZone** จนกว่าจะคุยหรือถึงเที่ยงคืน (2026-12-20)
 - [x] EditMode: `KappaSpawnSystemTests` — HeavyRain gate, Sunny/Rainy บล็อก, roll fail ไม่โผล่
 
 ---
@@ -56,7 +56,7 @@ _Last reviewed: 2026-05-16 (audit doc sync)_
 - [x] ATK buff **×1.5 (+50%)** นาน **180 วินาที** จาก CSV
 - [x] Buff timer HUD (`KappaBuffTimerText` บน Canvas)
 - [x] หลังคุย → `SetActive(false)` (despawn)
-- [x] Spawn ลองได้ **วันละครั้ง** (เช็กที่ hour 0); ไม่ซ้อนถ้า placeholder ยัง active
+- [x] Spawn ลองได้ **วันละครั้ง** (เช็กที่ 20:00); ไม่ซ้อนถ้า placeholder ยัง active
 - [x] EditMode: E flow → ให้แตงกวา → buff ×1.5 → despawn (`KappaNpcInteractionTests` — ขับ `InteractRoutine` โดยตรง)
 - [x] PlayMode: E → ให้แตงกวา → buff → despawn (ForestZone — Manual Play 2026-05-17)
 
