@@ -37,6 +37,8 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         private const string MerchantHero = "HR000";
         private const float BareAttack = 10f, MaxHp = 130f;
         private const int PadCells = 34 * 20;       // CityIndoorCommercialZoneLayoutRules.BuildingPadScale
+        private const string Ration = "GrilledFish";   // +30 HP from the commonest fish and a pinch of salt
+        private const int Rations = 6;
         private const float PadUse = .6f;           // the rest is the room to walk between them
         private const int SmallUtilities = 10300, SmallUtilityUpkeep = 170;   // UtilityServiceConfig, tier 1 of all four
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
@@ -92,6 +94,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         private readonly SeasonSystem season;
         private readonly WeatherSystem weather;
         private readonly MethodInfo recomputeScore;
+        private readonly int rationHeals;
 
         private readonly Dictionary<string, int> bag = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly List<Tile> tiles = new List<Tile>();
@@ -168,6 +171,8 @@ namespace FantasyMerchant.Tests.Editor.Simulation
 
             Add<FoodCraftRecipeSystem>().RegisterInstanceForEditModeTests();
             BuildingDataCatalog.EnsureLoaded();
+            ItemDatabase.TryGetItem(Ration, out ItemDbEntry ration);
+            rationHeals = ration.hpBonus;
             LoadRecipes();
             LoadCrops();
             LoadDungeon();
@@ -567,6 +572,17 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 {
                     Fight(floor, out float time, out float hurt, out int swings);
                     time += 6f + RestNeeded(swings);                            // picking up, and the walk to the stairs
+                    while (hurt > hp - 12f && Have(Ration) > 0)
+                    {
+                        bag[Ration]--;
+                        hp = Mathf.Min(MaxHp, hp + rationHeals);
+                        time += 1f;
+                        if (hp >= MaxHp)
+                        {
+                            break;
+                        }
+                    }
+
                     if (time > budget || hurt > hp - 12f)
                     {
                         break;
@@ -703,6 +719,11 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             {
                 helmet = "AR-MC01";
             }
+
+            while (Have(Ration) < Rations && Make(Ration))
+            {
+                Put(Ration, 1);
+            }
         }
 
         private void UpgradeWeapon()
@@ -733,12 +754,37 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             return true;
         }
 
-        private bool CanMake(Recipe r) => r.Inputs.All(i => Have(i.Key) >= i.Value);
+        /// <summary>Salt and the like are in the shop, so a recipe never waits for them.</summary>
+        private bool CanMake(Recipe r)
+        {
+            int toBuy = 0;
+            foreach (KeyValuePair<string, int> i in r.Inputs)
+            {
+                int missing = i.Value - Have(i.Key);
+                int price = ItemDatabase.GetNpcBuyPrice(i.Key);
+                if (missing > 0 && price <= 0)
+                {
+                    return false;
+                }
+
+                toBuy += Mathf.Max(0, missing) * price;
+            }
+
+            return toBuy <= Ledger.Gold && r.Inputs.Any(i => Have(i.Key) >= i.Value);
+        }
 
         private void Consume(Recipe r)
         {
             foreach (KeyValuePair<string, int> i in r.Inputs)
             {
+                int missing = Mathf.Max(0, i.Value - Have(i.Key));
+                if (missing > 0)
+                {
+                    Pay("NpcShop_" + i.Key, missing * ItemDatabase.GetNpcBuyPrice(i.Key));
+                    Put(i.Key, missing);
+                    seconds -= missing * pace.Click;
+                }
+
                 bag[i.Key] -= i.Value;
             }
 
@@ -762,7 +808,9 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                     }
 
                     double made = Quote(r.Output, r.Qty, MarketDemandState.GetQ(r.Output) + Have(r.Output));
-                    double raw = r.Inputs.Sum(i => Quote(i.Key, i.Value, MarketDemandState.GetQ(i.Key) + Math.Max(0, Have(i.Key) - i.Value)));
+                    double raw = r.Inputs.Sum(i => Have(i.Key) < i.Value
+                        ? i.Value * (double)ItemDatabase.GetNpcBuyPrice(i.Key)
+                        : Quote(i.Key, i.Value, MarketDemandState.GetQ(i.Key) + Math.Max(0, Have(i.Key) - i.Value)));
                     double gain = (made - raw) / (pace.CraftClick + sellClick * r.Qty);
                     if (made > raw * 1.05 && gain > top)
                     {
@@ -787,7 +835,8 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             bool gearing = who.Dungeon > 0f && (weapon != "WP-MC03" || armor != "AR-MC03" || helmet == "");
             foreach (string id in bag.Keys.OrderByDescending(BasePrice).ToList())
             {
-                int keep = gearing && (id == "WoodLog" || id == "IronOre" || id == "SilverOre" || id == "Crystal") ? 3 : 0;
+                int keep = gearing && (id == "WoodLog" || id == "IronOre" || id == "SilverOre" || id == "Crystal") ? 3
+                    : id == Ration && who.Dungeon > 0f ? Rations : 0;
                 while (Have(id) > keep && seconds > sellClick && SellOne(id))
                 {
                     seconds -= sellClick;
@@ -831,6 +880,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 investedToday += SmallUtilities;
                 purse -= SmallUtilities;
                 utilityUpkeep = SmallUtilityUpkeep;
+                new List<string> { "UT001", "UT002", "UT003", "UT004" }.ForEach(PlaceForFree);
             }
 
             for (int i = 0; i < 12 && Buildings.GetPlacedBuildings().Count < tuning.MostBuildings; i++)

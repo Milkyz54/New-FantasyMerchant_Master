@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using FantasyMerchant.Economy;
-using FantasyMerchant.Equipment;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -56,57 +55,13 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             }
         }
 
-        /// <summary>The game as it is, the game if nobody crafted for money, and what following plan §6.1 would do.</summary>
+        /// <summary>The game as it is, and the same game played by people with other habits.</summary>
         private static IEnumerable<Tuning> Variants()
         {
             yield return new Tuning();
             yield return new Tuning { Name = "No craft to sell", NoCraftToSell = true };
-
-            // §6.2 prices the sauces for 5 tomatoes, 5 chilies, 4 apples; the crafting screen asks for 2 or 3.
-            var sauces = new Tuning { Name = "Sauces by 6.2" };
-            AddSauces(sauces);
-            yield return sauces;
-
-            // §6.1: whatever is made to be sold sells for 1.15-1.50 times its ingredients. It sets no number for gear.
-            yield return Fixed("Sauces by 6.2 and gear x1.35", 1.35f);
-            yield return Fixed("Sauces by 6.2 and gear x3", 3f);
-            Tuning few = Fixed("Same and 20 buildings at most", 3f);
-            few.MostBuildings = 20;
-            yield return few;
+            yield return new Tuning { Name = "20 buildings at most", MostBuildings = 20 };
         }
-
-        private static Tuning Fixed(string name, float gearRatio)
-        {
-            var tuning = new Tuning { Name = name };
-            AddSauces(tuning);
-            ItemDatabase.EnsureLoaded();
-            foreach (string id in WeaponCraftByHeroCatalog.GetRecipeIds())
-            {
-                WeaponCraftByHeroCatalog.TryGetRecipe(id, out WeaponCraftByHeroRecipeJson r);
-                PriceByIngredients(tuning, r.outputItemId, r.inputs.Sum(i => Price(i.itemId) * i.qty), gearRatio);
-            }
-
-            PriceByIngredients(tuning, "MagicShield", Price("SilverOre") * 5 + Price("Crystal"), gearRatio);
-            PriceByIngredients(tuning, "SteelSword", Price("SteelBar") * 2 + Price("WoodLog"), gearRatio);
-            return tuning;
-        }
-
-        private static void AddSauces(Tuning tuning)
-        {
-            tuning.Recipe["TomatoSauce"] = new KeyValuePair<string, int>("Tomato", 5);
-            tuning.Recipe["ChiliSauce"] = new KeyValuePair<string, int>("Chili", 5);
-            tuning.Recipe["AppleVinegar"] = new KeyValuePair<string, int>("Apple", 4);
-        }
-
-        private static void PriceByIngredients(Tuning tuning, string output, int worth, float ratio)
-        {
-            if (Price(output) > 0)
-            {
-                tuning.Price[output.Trim()] = Mathf.Max(1, Mathf.RoundToInt(worth * ratio));
-            }
-        }
-
-        private static int Price(string id) => ItemDatabase.TryGetItem(id, out ItemDbEntry e) ? e.sellPrice : 0;
 
         private static string Play(int seed)
         {

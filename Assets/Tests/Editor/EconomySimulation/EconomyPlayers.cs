@@ -91,7 +91,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             new Persona { Name = "Farmer", Farm = .85f, Gather = .10f, CraftsToSell = true, InvestShare = .2f, Reserve = 600, KeepsAnimals = true, Crops = CropHabit.Best },
             new Persona { Name = "Merchant", Farm = .45f, Dungeon = .30f, Gather = .15f, CraftsToSell = true, InvestShare = .4f, Reserve = 800, Crops = CropHabit.Best },
             new Persona { Name = "Investor", Farm = .60f, Gather = .10f, CraftsToSell = true, InvestShare = .9f, Reserve = 400, Crops = CropHabit.Mixed, BuysUtilities = true },
-            new Persona { Name = "Adventurer", Farm = .10f, Dungeon = .80f, Gather = .05f, CraftsToSell = true, InvestShare = .1f, Reserve = 500, UpgradesGear = true, Crops = CropHabit.Mixed, TileFactor = .25f },
+            new Persona { Name = "Adventurer", Farm = .10f, Dungeon = .70f, Gather = .05f, Fish = .10f, CraftsToSell = true, InvestShare = .1f, Reserve = 500, UpgradesGear = true, Crops = CropHabit.Mixed, TileFactor = .25f },
             new Persona { Name = "Automation", Farm = .25f, Gather = .05f, CraftsToSell = true, InvestShare = .95f, Reserve = 300, KeepsAnimals = true, Crops = CropHabit.Mixed, TileFactor = .4f },
             new Persona { Name = "Balanced", Farm = .45f, Dungeon = .30f, Gather = .10f, Fish = .10f, CraftsToSell = true, InvestShare = .5f, Reserve = 800, UpgradesGear = true, KeepsAnimals = true, Crops = CropHabit.Mixed, TileFactor = .7f },
             new Persona { Name = "Poor Management", Farm = .35f, Dungeon = .20f, Gather = .05f, InvestShare = 1f, IdleDayChance = .3f, Crops = CropHabit.Random, BorrowsWhenBroke = true, SpendsBadly = true, TileFactor = .4f },
