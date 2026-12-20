@@ -218,8 +218,9 @@ namespace FantasyMerchant.NPC
             _dialogPanel = panel;
             panel.transform.SetParent(canvas.transform, false);
             RectTransform panelRect = panel.AddComponent<RectTransform>();
-            panelRect.anchorMin = new Vector2(0.5f, 0.15f);
-            panelRect.anchorMax = new Vector2(0.5f, 0.15f);
+            // Above the tutorial box, which fills the bottom of the screen until the lessons are done.
+            panelRect.anchorMin = new Vector2(0.5f, 0.36f);
+            panelRect.anchorMax = new Vector2(0.5f, 0.36f);
             panelRect.pivot = new Vector2(0.5f, 0.5f);
             panelRect.anchoredPosition = Vector2.zero;
             panelRect.sizeDelta = new Vector2(620f, 80f);

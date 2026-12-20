@@ -3,6 +3,7 @@ using System.Reflection;
 using FantasyMerchant.Combat;
 using FantasyMerchant.Inventory;
 using FantasyMerchant.NPC;
+using FantasyMerchant.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -61,6 +62,34 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return null;
             yield return null;
             Assert.IsNull(Shown("KappaDialogText"), "The words stayed on screen without Kappa.");
+        }
+
+        /// <summary>The owner met Kappa with the tutorial still running, and its box covered every word.</summary>
+        [UnityTest]
+        public IEnumerator WhatKappaSays_IsNotUnderTheTutorialBox()
+        {
+            forest = new GameObject("__KappaHudTest", typeof(BoxCollider2D));
+            HighlightOverlay tutorial = new GameObject("__Tutorial").AddComponent<HighlightOverlay>();
+            tutorial.transform.SetParent(forest.transform, false);
+            tutorial.EnsureBuilt(tutorial.transform);
+            tutorial.Present("With the Hoe equipped...", "Next", false, null, null, false);
+            KappaNpc kappa = forest.AddComponent<KappaNpc>();
+            kappa.StartCoroutine((IEnumerator)typeof(KappaNpc).GetMethod("ShowDialog", Priv)
+                .Invoke(kappa, new object[] { "Greetings" }));
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+
+            Rect words = OnScreen((RectTransform)Shown("KappaDialogText").transform.parent);
+            Rect box = OnScreen((RectTransform)Shown("Message").transform.parent);
+            Assert.Greater(box.height, 1f, "Test setup: no tutorial box on screen.");
+            Assert.IsFalse(words.Overlaps(box), "Kappa's words " + words + " are behind the tutorial box " + box);
+        }
+
+        private static Rect OnScreen(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            return new Rect(corners[0], corners[2] - corners[0]);
         }
 
         /// <summary>The harvest goes to the bag the player opens with I, and Kappa only looked in the old store.</summary>
