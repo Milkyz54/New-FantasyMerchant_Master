@@ -10,6 +10,10 @@ namespace FantasyMerchant.Combat.Dungeon
         [SerializeField, Min(0.1f)] private float damagePerSecond = 4f;
         [SerializeField] private string playerTag = "Player";
 
+        // Shared by all tiles: standing across four of them is still one hero on one hot floor.
+        private static float burnDue;
+        private static float lastBurnStep = -1f;
+
         private Collider2D col;
         private int playerOverlapCount;
 
@@ -50,10 +54,19 @@ namespace FantasyMerchant.Combat.Dungeon
                 return;
             }
 
-            int tick = Mathf.Max(1, Mathf.RoundToInt(damagePerSecond * Time.deltaTime));
+            // This runs fifty times a second, so the rate has to add up to a whole point before it hurts.
+            if (Mathf.Approximately(lastBurnStep, Time.fixedTime))
+            {
+                return;
+            }
+
+            lastBurnStep = Time.fixedTime;
+            burnDue += damagePerSecond * Time.deltaTime;
+            int tick = Mathf.FloorToInt(burnDue);
             if (tick > 0)
             {
-                stats.TakeDamage(tick);
+                burnDue -= tick;
+                stats.TakeDamage(tick, isAttack: false);
             }
         }
 

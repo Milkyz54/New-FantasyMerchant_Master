@@ -18,6 +18,15 @@ namespace FantasyMerchant.Player
 
         public static bool IsDeathFlowActive => Instance != null && Instance.deathFlowActive;
 
+        private static PlayerStats bodyLeftBehind;
+
+        /// <summary>
+        /// Going home heals the hero, then loads Main, and the old scene lives on to the end of that frame.
+        /// The monsters around the body got one more hit in: a point of armor, and deep down a second death.
+        /// Nothing to reset: the body goes away with its scene.
+        /// </summary>
+        public static bool IsBodyLeftBehind(PlayerStats stats) => stats != null && stats == bodyLeftBehind;
+
         /// <summary>PlayMode tests: skip <see cref="SceneManager.LoadScene"/> so harness objects are not destroyed.</summary>
         public static bool BlockSceneLoadForTests;
 
@@ -31,6 +40,7 @@ namespace FantasyMerchant.Player
 
             Instance.deathFlowActive = false;
             Instance.activeStats = null;
+            bodyLeftBehind = null;
             Instance.pendingPenalty = 0;
             Instance.UnfreezePlayer();
             DeathPenaltyPanel.Ensure().Hide();
@@ -213,6 +223,7 @@ namespace FantasyMerchant.Player
                 && Application.CanStreamedLevelBeLoaded(mainSceneName))
             {
                 PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
+                bodyLeftBehind = activeStats;
                 SceneManager.LoadScene(mainSceneName);
 
                 // LoadScene only completes at the end of the frame, so Main's House and the house

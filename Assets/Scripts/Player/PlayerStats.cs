@@ -3,6 +3,7 @@ using UnityEngine;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Core;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Equipment;
 using FantasyMerchant.Hero;
 
 namespace FantasyMerchant.Player
@@ -36,6 +37,9 @@ namespace FantasyMerchant.Player
         [SerializeField, Min(0.1f)] private float floatingDamageLifetime = 0.6f;
         [SerializeField, Min(0.1f)] private float floatingDamageRiseSpeed = 1.4f;
         [SerializeField] private Vector3 floatingDamageOffset = new Vector3(0f, 0.9f, 0f);
+        // Above monsters (8), the hero (10) and their HP bars (200); at 0 it was drawn under the floor and never seen.
+        private const int FloatingDamageSortingOrder = 210;
+        private const int FloatingDamageSizeScale = 3;
         private Coroutine autoSleepRoutine;
         private Coroutine damageFlashRoutine;
         [SerializeField] private DailyCycleSystem dailyCycleSystem;
@@ -50,7 +54,7 @@ namespace FantasyMerchant.Player
         public float MaxHp => maxHp;
         public float MaxStamina => maxStamina;
         public float Attack =>
-            attack *
+            Mathf.Max(0f, attack - EquipmentBrokenGearRules.GetAttackOfBrokenWornGear()) *
             bossHeartAttackMultiplier *
             _temporaryAttackMultiplier *
             (1f + _cityAmusementAtkPercent / 100f) *
@@ -244,16 +248,28 @@ namespace FantasyMerchant.Player
             OnStaminaChanged?.Invoke(currentStamina, maxStamina);
         }
 
-        public void TakeDamage(int amount)
+        /// <param name="isAttack">Armor wears by one for each attack; a burning floor is not one.</param>
+        public void TakeDamage(int amount, bool isAttack = true)
         {
+            if (DeathPenaltyHandler.IsBodyLeftBehind(this))
+            {
+                return;
+            }
+
             int safeAmount = Mathf.Max(0, amount);
             safeAmount = FoodBuffRuntimeBridge.ApplyDefReduction(safeAmount);
+            safeAmount = EquipmentDefenseDamageBridge.ApplyReduction(safeAmount);
             if (safeAmount <= 0)
             {
                 return;
             }
 
-            PlayerStatsDurabilityWearBridge.NotifyPlayerDamaged();
+            // Monsters go on hitting a hero who lies dead; that wore a full set of armor out in seconds.
+            if (currentHp > 0f && isAttack)
+            {
+                PlayerStatsDurabilityWearBridge.NotifyPlayerDamaged();
+            }
+
             currentHp -= safeAmount;
             currentHp = Mathf.Max(0f, currentHp);
             OnHpChanged?.Invoke(currentHp, maxHp);
@@ -451,10 +467,12 @@ namespace FantasyMerchant.Player
             TextMesh textMesh = textGo.AddComponent<TextMesh>();
             textMesh.text = "-" + damage;
             textMesh.characterSize = 0.1f;
-            textMesh.fontSize = floatingDamageFontSize;
+            textMesh.fontSize = floatingDamageFontSize * FloatingDamageSizeScale;
+            textMesh.fontStyle = FontStyle.Bold;
             textMesh.alignment = TextAlignment.Center;
             textMesh.anchor = TextAnchor.MiddleCenter;
             textMesh.color = floatingDamageColor;
+            textGo.GetComponent<MeshRenderer>().sortingOrder = FloatingDamageSortingOrder;
 
             StartCoroutine(FloatingDamageRoutine(textGo.transform, textMesh));
         }

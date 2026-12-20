@@ -10,8 +10,11 @@ using FantasyMerchant.Core;
 namespace FantasyMerchant.NPC
 {
     [RequireComponent(typeof(Collider2D))]
-    public class KappaNpc : MonoBehaviour
+    public class KappaNpc : MonoBehaviour, FantasyMerchant.UI.IInteractionHintNpcTitleProvider
     {
+        /// <summary>On the talk prompt. The object keeps its name, "KappaNpcPlaceholder": other systems find it by that.</summary>
+        public string HintNpcTitle => "Kappa";
+
         // TEST-ONLY DEBUG: temporary interaction tracing logs kept for troubleshooting.
         [Header("Interaction")]
         [SerializeField] private string playerTag = "Player";
@@ -26,6 +29,7 @@ namespace FantasyMerchant.NPC
         private bool _playerNearby;
         private bool _consumed;
         private Coroutine _dialogRoutine;
+        private GameObject _dialogPanel;
         private const KeyCode FallbackInteractKey = KeyCode.E;
         private const KeyCode SecondaryInteractKey = KeyCode.F;
 
@@ -45,6 +49,12 @@ namespace FantasyMerchant.NPC
         private void OnDisable()
         {
             InteractionManager.Instance?.UnregisterCandidate(this);
+
+            // The canvas may outlive the forest; what Kappa was saying must not.
+            if (_dialogPanel != null)
+            {
+                Destroy(_dialogPanel);
+            }
         }
 
         private void Update()
@@ -98,6 +108,7 @@ namespace FantasyMerchant.NPC
 
             Debug.Log("E pressed near Kappa");
             _consumed = true;
+            KappaSpawnSystem.Instance?.MarkMet();
             if (_dialogRoutine == null)
             {
                 _dialogRoutine = StartCoroutine(InteractRoutine());
@@ -108,8 +119,9 @@ namespace FantasyMerchant.NPC
         {
             yield return ShowDialog("Greetings... I seek a cucumber... Cucumber");
 
-            InventorySystem inv = InventorySystem.Instance;
-            if (inv != null && inv.GetCount(cucumberItemId) >= 1 && inv.RemoveItem(cucumberItemId, 1))
+            // A harvested cucumber is in the hero's bag; looking only in the old store, Kappa turned away
+            // everyone who had grown one.
+            if (FantasyMerchant.Inventory.InventoryGateway.TryRemoveAnywhere(cucumberItemId, 1))
             {
                 KappaBuffSystem.Instance?.ApplyKappaAtkBuff();
                 yield return ShowDialog("Ah, a cucumber! You have my blessing, merchant.");
@@ -201,18 +213,14 @@ namespace FantasyMerchant.NPC
             Debug.Log("Kappa ShowDialog called: " + message);
             UIManager.Instance?.ShowPrompt(message);
 
-            GameObject canvas = GameObject.Find("Canvas");
-            if (canvas == null)
-            {
-                yield return new WaitForSeconds(dialogDurationSeconds);
-                yield break;
-            }
-
+            GameObject canvas = FantasyMerchant.UI.KappaHudCanvasBridge.Resolve();
             GameObject panel = new GameObject("KappaDialogPanel");
+            _dialogPanel = panel;
             panel.transform.SetParent(canvas.transform, false);
             RectTransform panelRect = panel.AddComponent<RectTransform>();
-            panelRect.anchorMin = new Vector2(0.5f, 0.15f);
-            panelRect.anchorMax = new Vector2(0.5f, 0.15f);
+            // Above the tutorial box, which fills the bottom of the screen until the lessons are done.
+            panelRect.anchorMin = new Vector2(0.5f, 0.36f);
+            panelRect.anchorMax = new Vector2(0.5f, 0.36f);
             panelRect.pivot = new Vector2(0.5f, 0.5f);
             panelRect.anchoredPosition = Vector2.zero;
             panelRect.sizeDelta = new Vector2(620f, 80f);

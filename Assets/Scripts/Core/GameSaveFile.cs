@@ -302,6 +302,21 @@ namespace FantasyMerchant.Core
         /// <summary>V9 I2 — active income accumulated in the current (not yet settled) day.</summary>
         public int activeIncomeToday;
 
+        /// <summary>
+        /// Plan V9 §14.1 / §14.2 — the day's money so far, by category. Without these a save made at noon
+        /// came back with "Income today: 0G". The last two are what last night's summary has already shown
+        /// of them (utility upkeep is charged after the day closes); left out, it would be summed twice.
+        /// Legacy saves: 0.
+        /// </summary>
+        public int operatingIncomeToday;
+        public int operatingExpenseToday;
+        public int capitalExpenseToday;
+        public int financingIncomeToday;
+        public int financingExpenseToday;
+        public int refundIncomeToday;
+        public int summaryShownEarned;
+        public int summaryShownSpent;
+
         /// <summary>V9 J2 — market Q per item (parallel arrays) and the last day Q decayed (-1 = never). Legacy: none → Q 0.</summary>
         public string[] marketDemandItemIds;
         public float[] marketDemandQ;

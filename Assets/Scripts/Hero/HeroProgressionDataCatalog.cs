@@ -194,6 +194,7 @@ namespace FantasyMerchant.Hero
         public int[] upgradeCostGold;
         public float[] atkMultPerTier;
         public float[] defMultPerTier;
+        public int defenseHalfDamageAt;
         public float[] successRatePerTier;
         public string failPenalty;
         public bool tierRegressionOnFail;

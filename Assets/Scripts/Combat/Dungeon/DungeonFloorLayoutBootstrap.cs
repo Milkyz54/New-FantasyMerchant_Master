@@ -93,7 +93,7 @@ namespace FantasyMerchant.Combat.Dungeon
                             CreateHazardTile(hazardRoot, world, tileSize);
                             break;
                         case DungeonFloorLayoutCell.Tree:
-                            CreateTreeObstacle(root, world);
+                            CreateTreeObstacle(root, world, cell);
                             break;
                     }
                 }
@@ -128,7 +128,7 @@ namespace FantasyMerchant.Combat.Dungeon
             DungeonFloorAsciiLayoutRules.CollectCells(floor, DungeonFloorLayoutCell.Trap, CellScratch);
             for (int i = 0; i < CellScratch.Count; i++)
             {
-                CreateTrapSpike(markers, CellScratch[i], i);
+                CreateTrapSpike(markers, CellScratch[i], i, DungeonFloorDataCatalog.Load(floor).TrapDamage);
             }
 
             CellScratch.Clear();
@@ -192,14 +192,15 @@ namespace FantasyMerchant.Combat.Dungeon
             DungeonFloorLayoutPhysics.TrySetTag(go, DungeonFloorLayoutPhysics.HazardTag);
         }
 
-        private static void CreateTreeObstacle(Transform parent, Vector3 world)
+        /// <summary>One tree is one cell of the map; at a fixed 1.6 it filled three and walled the hero in on floor 8.</summary>
+        private static void CreateTreeObstacle(Transform parent, Vector3 world, float cell)
         {
             GameObject go = new GameObject("TreeObstacle");
             go.transform.SetParent(parent, false);
             go.transform.position = world;
-            ApplySprite(go, DungeonFloorLayoutObstacleVisualRules.TreeTileColor, DungeonFloorLayoutObstacleVisualRules.TreeSortOrder, new Vector2(1.6f, 1.6f));
+            ApplySprite(go, DungeonFloorLayoutObstacleVisualRules.TreeTileColor, DungeonFloorLayoutObstacleVisualRules.TreeSortOrder, new Vector2(cell, cell));
             CircleCollider2D col = go.AddComponent<CircleCollider2D>();
-            col.radius = 0.72f;
+            col.radius = 0.48f;
             col.isTrigger = false;
             DungeonFloorLayoutPhysics.ApplyGroundLayer(go);
         }
@@ -224,7 +225,7 @@ namespace FantasyMerchant.Combat.Dungeon
             go.AddComponent<DungeonBossDoorGate>();
         }
 
-        private static void CreateTrapSpike(Transform parent, Vector3 world, int index)
+        private static void CreateTrapSpike(Transform parent, Vector3 world, int index, int damage)
         {
             GameObject go = new GameObject($"TrapSpike_{index:00}");
             go.transform.SetParent(parent, false);
@@ -233,6 +234,7 @@ namespace FantasyMerchant.Combat.Dungeon
             CircleCollider2D col = go.AddComponent<CircleCollider2D>();
             col.isTrigger = true;
             col.radius = 0.45f;
+            go.AddComponent<DungeonTrapSpike>().SetDamage(damage);
         }
 
         private static void CreateExitPortal(Transform parent, Vector3 world, int index, int floor)
@@ -330,6 +332,10 @@ namespace FantasyMerchant.Combat.Dungeon
                 GameObject child = parent.GetChild(i).gameObject;
                 if (Application.isPlaying)
                 {
+                    // Destroy waits for the end of the frame. Left in place, the old "walls" and "tiles"
+                    // groups were found again by name, filled with the next floor, and taken down with it.
+                    child.SetActive(false);
+                    child.transform.SetParent(null, false);
                     Object.Destroy(child);
                 }
                 else

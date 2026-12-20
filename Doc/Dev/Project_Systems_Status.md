@@ -239,7 +239,7 @@
 | `BuildingSystem` · `BuildingPlacementSystem` | 🟡 |
 | `CraftingSystem` · `FoodCraftRecipeSystem` | 🟡 |
 | `EquipmentUpgradeSystem` · `DurabilityRepairSystem` | ✅ · ยืนยัน พ.ค.–ก.ย. |
-| `EquipmentSystem` | 🟡 · โบนัสที่สวมตามไปทุกฉากแล้ว 2026-12-19 ดู **§POWER-SCENE-PERSIST** (owner เทสผ่าน) |
+| `EquipmentSystem` | 🟡 · โบนัสที่สวมตามไปทุกฉากแล้ว 2026-12-19 ดู **§POWER-SCENE-PERSIST** (owner เทสผ่าน) · เกราะ/หมวกลดดาเมจจริงแล้ว ดู **§ARMOR-DEF** · ของพังใช้ไม่ได้ ดู **§BROKEN-GEAR** (รอ owner เทส) |
 | `NpcShopSystem` + ร้าน 15 ร้าน (ซีนแยก) | 🟡 |
 | `MerchantProgressionSystem` | 🟡 |
 
@@ -426,9 +426,9 @@
 | # | แผนสั่งว่า | ของจริงในโค้ด | น้ำหนัก |
 |---|---|---|---|
 | 1 | **§10.2 + §21.5 เงินกู้ `800 / 3,000 / 6,000`** ระยะ 7/10/14 วัน | `LoanPlans.csv` ยังเป็น **`10,000 / 50,000 / 200,000`** ระยะ 20/30/45 | 🟢 **ตัดสินแล้ว 2026-12-04: ไม่แตะ** — คำนวณจริงแล้วงวดคือ **550/วัน** ไม่ใช่ 1,571 ที่แผนกลัว (มีคนแก้ระยะเป็น 20 วันไปแล้ว) ตัวที่ขวางคือทองเริ่มต้น แก้ที่ข้อ 3 แทน — ดู **§10.4-GOLD** · *(บันทึกเดิม:* — แผนคำนวณเองว่างวด/วันเกินงบ D1–7 (200–500) ผู้เล่นผิดนัดแน่ · `Owner_Decisions_Round8` Q31 เขียนว่า *"revisited after playtest"* → **ยังเปิดค้าง ไม่ได้ยกเลิก** |
-| 2 | **§9.1 ข้อ 3 + §15.2** `GetPassiveIncomePerDayFromCsv` ต้องเป็น `base × multiplier` | `CityBuildingSystem.cs:215` ยัง **บวกตัวคูณเป็นทองตรง ๆ** (`total += passiveIncomeMultiplier`) | 🟡 บั๊กหน่วยที่แผนชี้ไว้ ยังอยู่ — แต่ยอดจริงเล็กมาก (AMUSEMENT_PARK T1 = **1.10 ทอง/วัน**) · พ่วง: `WATCH_TOWER` ที่ §9.5 เขียนว่า *"ไม่มีรายได้โดยเจตนา"* มี `PassiveIncomeMultiplier 1.00` → ได้ 1 ทอง/วัน |
+| 2 | ✅ **แก้แล้ว 2026-12-20** (§SMALL-LEFTOVERS · รอ owner เทส) — **§9.1 ข้อ 3 + §15.2** `GetPassiveIncomePerDayFromCsv` ต้องเป็น `base × multiplier` | `CityBuildingSystem.cs:215` ยัง **บวกตัวคูณเป็นทองตรง ๆ** (`total += passiveIncomeMultiplier`) | 🟡 บั๊กหน่วยที่แผนชี้ไว้ ยังอยู่ — แต่ยอดจริงเล็กมาก (AMUSEMENT_PARK T1 = **1.10 ทอง/วัน**) · พ่วง: `WATCH_TOWER` ที่ §9.5 เขียนว่า *"ไม่มีรายได้โดยเจตนา"* มี `PassiveIncomeMultiplier 1.00` → ได้ 1 ทอง/วัน |
 | 3 | §10.4 ทดลองทองเริ่มต้น 5,000 / 10,000 / 15,000 (แนะนำ 5,000) | ~~`15000`~~ → **`5000`** | ✅ **VERIFIED RUNTIME 2026-12-05** (owner เล่นจริง: 5,000 → ซื้อ 9 หลังเงินหมด → กู้ได้ → งวด 550/วันหักจริง) · สาขา `feature/v9-104-starting-gold` รอ merge — ดู **§10.4-GOLD** · ⚠️ พร้อมกันนี้เจอว่า**ปุ่ม New Game ล้างทองเป็น 0** มาตลอด (ที่ 15,000 ก็ไม่เคยถึงผู้เล่น) แก้แล้ว 2026-12-05 — ดู **§10.4-GOLD-NEWGAME** |
-| 4 | §21.5 `DelinquencySystem.severe = 4` | `severeSabotageThresholdDays = 3` | 🟢 เล็ก — แต่ทำให้ severe กับ block ยิงพร้อมกันที่วัน 3 |
+| 4 | ✅ **แก้แล้ว 2026-12-20** (ไม่มีใครอ่านค่านี้) — §21.5 `DelinquencySystem.severe = 4` | `severeSabotageThresholdDays = 3` | 🟢 เล็ก — แต่ทำให้ severe กับ block ยิงพร้อมกันที่วัน 3 |
 | 5 | §16.3 simulation 7/30/90 วัน | ยังไม่เคยรัน | 🟡 คืองานข้อถัดไปอยู่แล้ว |
 | 6 | §11.5 ไฟล์สำรอง `save.bak` | ไม่มี | ⛔ ระบบใหม่ + ไฟล์ล็อก → owner พักไว้ถึงใกล้ปล่อยเกม (บันทึกไว้แล้วข้างบน) |
 | 7 | §15.1 `BossEventTable.csv` เพิ่มรอบ 2–3 + คอลัมน์ `unlockStep` | มีแถวเดียว `wave_001` | 🟢 **ไม่ใช่ข้อผิด** — แผนเขียนเองว่ารอบ 2–3 *"ปิดไว้จนเจ้าของเกมอนุมัติ"* |

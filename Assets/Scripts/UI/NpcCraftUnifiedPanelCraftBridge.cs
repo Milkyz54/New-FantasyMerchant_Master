@@ -122,6 +122,7 @@ namespace FantasyMerchant.UI
             string display = ItemDatabase.GetItemDisplayName(outId);
             if (WardrobeRules.CanAccept(outId))
             {
+                FantasyMerchant.Equipment.EquipmentDurabilityStore.RestoreToMax(outId);
                 if (TryAddToHeroBag(outId, outQty))
                 {
                     message = $"Crafted {display} x{outQty} → hero bag (I). Press Q to equip.";

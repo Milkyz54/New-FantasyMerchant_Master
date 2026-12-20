@@ -22,8 +22,7 @@ namespace FantasyMerchant.UI
 
         public static string FormatBonusLine(string itemId)
         {
-            EquipmentSystem eq = EquipmentSystem.Instance;
-            if (eq == null || !eq.TryGetBonuses(itemId, out int baseAtk, out int baseDef))
+            if (!EquipmentDefenseDamageBridge.TryGetBonuses(itemId, out int baseAtk, out int baseDef))
             {
                 return "no bonus";
             }

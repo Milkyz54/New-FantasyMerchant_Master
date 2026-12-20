@@ -21,6 +21,7 @@ namespace FantasyMerchant.Tests.PlayMode
         public void SetUp()
         {
             DeathPenaltyHandler.BlockSceneLoadForTests = true;
+            FantasyMerchant.Equipment.EquipmentDefenseDamageBridge.IgnoreWornGearForTests = true;
             PlayerPositionRestoreBridge.SuppressRestoreForTests = true;
             FantasyMerchant.World.WorldMovementBlockingScenePolicyRules.SuppressForTests = true;
             DeathPenaltyHandler.ResetFlowForTests();
@@ -33,6 +34,7 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             DeathPenaltyHandler.ResetFlowForTests();
             DeathPenaltyHandler.BlockSceneLoadForTests = false;
+            FantasyMerchant.Equipment.EquipmentDefenseDamageBridge.IgnoreWornGearForTests = false;
             PlayerPositionRestoreBridge.SuppressRestoreForTests = false;
             FantasyMerchant.World.WorldMovementBlockingScenePolicyRules.SuppressForTests = false;
             for (int i = _created.Count - 1; i >= 0; i--)
@@ -132,6 +134,29 @@ namespace FantasyMerchant.Tests.PlayMode
                 0.25f,
                 "...and no longer standing at the house exterior on Main.");
             yield return null;
+        }
+
+        /// <summary>
+        /// The old scene lives on to the end of the frame that loads Main, with the healed hero still lying
+        /// among the monsters. Their last hit cost a point of armor, and a hard one opened a second death.
+        /// Loading Main from here would take the other tests down with it, so the mark is set by hand.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheBodyLeftBehind_TakesNoMoreHits_AndTheNextHeroDoes()
+        {
+            PlayerStats body = CreatePlayer(hp: 35f, maxHp: 100f);
+            DeathPenaltyHandlerTestAccess.EnsureRuntimeForTests();
+            yield return null;
+            typeof(DeathPenaltyHandler).GetField("bodyLeftBehind", BindingFlags.Static | BindingFlags.NonPublic)
+                .SetValue(null, body);
+
+            body.TakeDamage(60);
+            Assert.AreEqual(35, body.CurrentHp);
+            Assert.IsFalse(DeathPenaltyHandler.IsDeathFlowActive, "The hero died a second time on the way home.");
+
+            PlayerStats atHome = CreatePlayer(hp: 35f, maxHp: 100f);
+            atHome.TakeDamage(5);
+            Assert.AreEqual(30, atHome.CurrentHp, "The hero came home and nothing can hurt him.");
         }
 
         [UnityTest]

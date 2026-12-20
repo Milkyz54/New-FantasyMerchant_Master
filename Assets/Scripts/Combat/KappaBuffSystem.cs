@@ -12,9 +12,8 @@ namespace FantasyMerchant.Combat
         public static KappaBuffSystem Instance { get; private set; }
 
         [Header("HUD (auto-created if missing)")]
-        [SerializeField] private string hudRootName = "Canvas";
         [SerializeField] private string hudTextName = "KappaBuffTimerText";
-        [SerializeField] private Vector2 hudAnchoredPos = new Vector2(160f, -70f);
+        [SerializeField] private Vector2 hudAnchoredPos = new Vector2(16f, -90f);
 
         private float _buffMultiplier;
         private float _buffDurationSeconds;
@@ -57,12 +56,7 @@ namespace FantasyMerchant.Combat
                 return;
             }
 
-            GameObject canvasGo = GameObject.Find(hudRootName);
-            if (canvasGo == null)
-            {
-                return;
-            }
-
+            GameObject canvasGo = FantasyMerchant.UI.KappaHudCanvasBridge.Resolve();
             Transform existing = canvasGo.transform.Find(hudTextName);
             if (existing != null)
             {
@@ -82,7 +76,10 @@ namespace FantasyMerchant.Combat
 
             hudText = textGo.AddComponent<Text>();
             hudText.text = string.Empty;
-            hudText.color = Color.white;
+            hudText.color = new Color(0.55f, 1f, 0.6f, 1f);
+            hudText.fontSize = 18;
+            hudText.fontStyle = FontStyle.Bold;
+            hudText.raycastTarget = false;
             hudText.alignment = TextAnchor.UpperLeft;
 
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
