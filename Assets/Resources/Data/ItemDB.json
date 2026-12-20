@@ -758,7 +758,7 @@
       "nameEn": "Steel Sword",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 450,
+      "sellPrice": 318,
       "attackBonus": 15,
       "defenseBonus": 0
     },
@@ -769,7 +769,7 @@
       "nameEn": "Magic Shield",
       "category": "armor",
       "rarity": "Epic",
-      "sellPrice": 2500,
+      "sellPrice": 1035,
       "attackBonus": 0,
       "defenseBonus": 25
     },
@@ -1417,7 +1417,7 @@
       "nameEn": "Merchant Staff",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 120,
+      "sellPrice": 36,
       "craftAt": "npc_craft",
       "attackBonus": 8,
       "heroLock": [
@@ -1431,7 +1431,7 @@
       "nameEn": "Merchant Weapon 02",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 350,
+      "sellPrice": 138,
       "craftAt": "npc_craft",
       "attackBonus": 14,
       "heroLock": [
@@ -1445,7 +1445,7 @@
       "nameEn": "Merchant Weapon 03",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 900,
+      "sellPrice": 783,
       "craftAt": "npc_craft",
       "attackBonus": 20,
       "heroLock": [
@@ -1473,7 +1473,7 @@
       "nameEn": "Merchant Helm 01",
       "category": "head",
       "rarity": "Common",
-      "sellPrice": 80,
+      "sellPrice": 18,
       "craftAt": "npc_craft",
       "defenseBonus": 3,
       "equipSlot": "Head"
@@ -1485,7 +1485,7 @@
       "nameEn": "Merchant Armor 02",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 100,
+      "sellPrice": 36,
       "craftAt": "npc_craft",
       "defenseBonus": 5,
       "equipSlot": "Body"
@@ -1497,7 +1497,7 @@
       "nameEn": "Merchant Armor 03",
       "category": "armor",
       "rarity": "Rare",
-      "sellPrice": 400,
+      "sellPrice": 138,
       "craftAt": "npc_craft",
       "defenseBonus": 12,
       "equipSlot": "Body"
@@ -1509,7 +1509,7 @@
       "nameEn": "Merchant Ring 01",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 200,
+      "sellPrice": 360,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -1520,7 +1520,7 @@
       "nameEn": "Merchant Ring 02",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 600,
+      "sellPrice": 450,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -1531,7 +1531,7 @@
       "nameEn": "Steel Sword",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 450,
+      "sellPrice": 318,
       "craftAt": "npc_craft",
       "attackBonus": 15,
       "heroLock": [
@@ -1545,7 +1545,7 @@
       "nameEn": "Warrior Weapon 02",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 900,
+      "sellPrice": 570,
       "craftAt": "npc_craft",
       "attackBonus": 24,
       "heroLock": [
@@ -1587,7 +1587,7 @@
       "nameEn": "Warrior Helm 01",
       "category": "head",
       "rarity": "Common",
-      "sellPrice": 200,
+      "sellPrice": 150,
       "craftAt": "npc_craft",
       "defenseBonus": 8,
       "equipSlot": "Head"
@@ -1599,7 +1599,7 @@
       "nameEn": "Iron Armor",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 500,
+      "sellPrice": 318,
       "craftAt": "npc_craft",
       "defenseBonus": 15,
       "equipSlot": "Body"
@@ -1635,7 +1635,7 @@
       "nameEn": "Warrior Ring 01",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 180,
+      "sellPrice": 150,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -1646,7 +1646,7 @@
       "nameEn": "Warrior Ring 02",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 550,
+      "sellPrice": 435,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -1657,7 +1657,7 @@
       "nameEn": "Archer Weapon 01",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 280,
+      "sellPrice": 54,
       "craftAt": "npc_craft",
       "attackBonus": 14,
       "heroLock": [
@@ -1671,7 +1671,7 @@
       "nameEn": "Archer Weapon 02",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 700,
+      "sellPrice": 156,
       "craftAt": "npc_craft",
       "attackBonus": 22,
       "heroLock": [
@@ -1713,7 +1713,7 @@
       "nameEn": "AC Helm 01",
       "category": "head",
       "rarity": "Common",
-      "sellPrice": 120,
+      "sellPrice": 18,
       "craftAt": "npc_craft",
       "defenseBonus": 4,
       "equipSlot": "Head"
@@ -1725,7 +1725,7 @@
       "nameEn": "Leather Shirt",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 220,
+      "sellPrice": 36,
       "craftAt": "npc_craft",
       "defenseBonus": 7,
       "equipSlot": "Body"
@@ -1737,7 +1737,7 @@
       "nameEn": "AC Armor 03",
       "category": "armor",
       "rarity": "Rare",
-      "sellPrice": 600,
+      "sellPrice": 96,
       "craftAt": "npc_craft",
       "defenseBonus": 15,
       "equipSlot": "Body"
@@ -1749,7 +1749,7 @@
       "nameEn": "Archer Ring 01",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 220,
+      "sellPrice": 198,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -1760,7 +1760,7 @@
       "nameEn": "Archer Ring 02",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 700,
+      "sellPrice": 495,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -1771,7 +1771,7 @@
       "nameEn": "Mage Weapon 01",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 600,
+      "sellPrice": 396,
       "craftAt": "npc_craft",
       "attackBonus": 18,
       "heroLock": [
@@ -1827,7 +1827,7 @@
       "nameEn": "Mage Helm 01",
       "category": "head",
       "rarity": "Common",
-      "sellPrice": 250,
+      "sellPrice": 378,
       "craftAt": "npc_craft",
       "defenseBonus": 3,
       "equipSlot": "Head"
@@ -1839,7 +1839,7 @@
       "nameEn": "Mage Armor 02",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 300,
+      "sellPrice": 36,
       "craftAt": "npc_craft",
       "defenseBonus": 5,
       "equipSlot": "Body"
@@ -1875,7 +1875,7 @@
       "nameEn": "Mage Ring 01",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 350,
+      "sellPrice": 360,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -1897,7 +1897,7 @@
       "nameEn": "Paladin Weapon 01",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 480,
+      "sellPrice": 336,
       "craftAt": "npc_craft",
       "attackBonus": 12,
       "heroLock": [
@@ -1953,7 +1953,7 @@
       "nameEn": "Paladin Armor 01",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 180,
+      "sellPrice": 54,
       "craftAt": "npc_craft",
       "defenseBonus": 10,
       "equipSlot": "Body"
@@ -1965,7 +1965,7 @@
       "nameEn": "Paladin Armor 02",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 500,
+      "sellPrice": 300,
       "craftAt": "npc_craft",
       "defenseBonus": 20,
       "equipSlot": "Body"
@@ -2001,7 +2001,7 @@
       "nameEn": "Paladin Helm 05",
       "category": "head",
       "rarity": "Common",
-      "sellPrice": 300,
+      "sellPrice": 168,
       "craftAt": "npc_craft",
       "defenseBonus": 10,
       "equipSlot": "Head"
@@ -2013,7 +2013,7 @@
       "nameEn": "Paladin Helm 06",
       "category": "head",
       "rarity": "Rare",
-      "sellPrice": 900,
+      "sellPrice": 420,
       "craftAt": "npc_craft",
       "defenseBonus": 20,
       "equipSlot": "Head"
@@ -2025,7 +2025,7 @@
       "nameEn": "Paladin Ring 01",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 200,
+      "sellPrice": 210,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -2036,7 +2036,7 @@
       "nameEn": "Paladin Ring 02",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 800,
+      "sellPrice": 630,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -2047,7 +2047,7 @@
       "nameEn": "Assassin Weapon 01",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 400,
+      "sellPrice": 168,
       "craftAt": "npc_craft",
       "attackBonus": 18,
       "heroLock": [
@@ -2103,7 +2103,7 @@
       "nameEn": "Assassin Helm 01",
       "category": "head",
       "rarity": "Common",
-      "sellPrice": 150,
+      "sellPrice": 18,
       "craftAt": "npc_craft",
       "defenseBonus": 4,
       "equipSlot": "Head"
@@ -2115,7 +2115,7 @@
       "nameEn": "Assassin Armor 02",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 400,
+      "sellPrice": 216,
       "craftAt": "npc_craft",
       "defenseBonus": 8,
       "equipSlot": "Body"
@@ -2139,7 +2139,7 @@
       "nameEn": "Assassin Ring 01",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 600,
+      "sellPrice": 405,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -2161,7 +2161,7 @@
       "nameEn": "Dragon Knight Weapon 01",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 550,
+      "sellPrice": 336,
       "craftAt": "npc_craft",
       "attackBonus": 20,
       "heroLock": [
@@ -2217,7 +2217,7 @@
       "nameEn": "Dragon Knight Helm 01",
       "category": "head",
       "rarity": "Rare",
-      "sellPrice": 800,
+      "sellPrice": 660,
       "craftAt": "npc_craft",
       "defenseBonus": 15,
       "equipSlot": "Head"
@@ -2265,7 +2265,7 @@
       "nameEn": "Dragon Knight Ring 01",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 700,
+      "sellPrice": 240,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -2298,7 +2298,7 @@
       "nameEn": "Ring 02",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 200,
+      "sellPrice": 198,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -2309,7 +2309,7 @@
       "nameEn": "Ring 03",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 200,
+      "sellPrice": 198,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },

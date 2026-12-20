@@ -18,7 +18,7 @@
       "nameEn": "ไม้เท้าพ่อค้า",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 120,
+      "sellPrice": 36,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR000"
@@ -30,7 +30,7 @@
       "nameEn": "ไม้เท้าเหล็ก",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 350,
+      "sellPrice": 138,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR000"
@@ -42,7 +42,7 @@
       "nameEn": "ไม้เท้าเงิน",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 900,
+      "sellPrice": 783,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR000"
@@ -66,7 +66,7 @@
       "nameEn": "หมวกพ่อค้า",
       "category": "head",
       "rarity": "Common",
-      "sellPrice": 80,
+      "sellPrice": 18,
       "craftAt": "npc_craft",
       "defenseBonus": 3,
       "equipSlot": "Head"
@@ -76,7 +76,7 @@
       "nameEn": "เสื้อกาวน์ผ้า",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 100,
+      "sellPrice": 36,
       "craftAt": "npc_craft",
       "defenseBonus": 5,
       "equipSlot": "Body"
@@ -86,7 +86,7 @@
       "nameEn": "เสื้อกาวน์เหล็ก",
       "category": "armor",
       "rarity": "Rare",
-      "sellPrice": 400,
+      "sellPrice": 138,
       "craftAt": "npc_craft",
       "defenseBonus": 12,
       "equipSlot": "Body"
@@ -96,7 +96,7 @@
       "nameEn": "แหวนทองแดง",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 200,
+      "sellPrice": 360,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -105,7 +105,7 @@
       "nameEn": "แหวนเงินพ่อค้า",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 600,
+      "sellPrice": 450,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -114,7 +114,7 @@
       "nameEn": "ดาบเหล็กกล้า",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 450,
+      "sellPrice": 318,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR001"
@@ -126,7 +126,7 @@
       "nameEn": "ดาบสองมือ",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 900,
+      "sellPrice": 570,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR001"
@@ -162,7 +162,7 @@
       "nameEn": "หมวกเหล็ก",
       "category": "head",
       "rarity": "Common",
-      "sellPrice": 200,
+      "sellPrice": 150,
       "craftAt": "npc_craft",
       "defenseBonus": 8,
       "equipSlot": "Head"
@@ -172,7 +172,7 @@
       "nameEn": "เกราะเหล็ก",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 500,
+      "sellPrice": 318,
       "craftAt": "npc_craft",
       "defenseBonus": 15,
       "equipSlot": "Body"
@@ -202,7 +202,7 @@
       "nameEn": "แหวนเหล็ก",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 180,
+      "sellPrice": 150,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -211,7 +211,7 @@
       "nameEn": "แหวนป้องกัน",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 550,
+      "sellPrice": 435,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -220,7 +220,7 @@
       "nameEn": "ธนูไม้",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 280,
+      "sellPrice": 54,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR002"
@@ -232,7 +232,7 @@
       "nameEn": "ธนูเหล็ก",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 700,
+      "sellPrice": 156,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR002"
@@ -268,7 +268,7 @@
       "nameEn": "หมวกหนัง",
       "category": "head",
       "rarity": "Common",
-      "sellPrice": 120,
+      "sellPrice": 18,
       "craftAt": "npc_craft",
       "defenseBonus": 4,
       "equipSlot": "Head"
@@ -278,7 +278,7 @@
       "nameEn": "เสื้อหนัง",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 220,
+      "sellPrice": 36,
       "craftAt": "npc_craft",
       "defenseBonus": 7,
       "equipSlot": "Body"
@@ -288,7 +288,7 @@
       "nameEn": "เสื้อหนังเหล็ก",
       "category": "armor",
       "rarity": "Rare",
-      "sellPrice": 600,
+      "sellPrice": 96,
       "craftAt": "npc_craft",
       "defenseBonus": 15,
       "equipSlot": "Body"
@@ -298,7 +298,7 @@
       "nameEn": "แหวนนักธนู",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 220,
+      "sellPrice": 198,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -307,7 +307,7 @@
       "nameEn": "แหวนคริสตัล",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 700,
+      "sellPrice": 495,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -316,7 +316,7 @@
       "nameEn": "คทาไม้",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 600,
+      "sellPrice": 396,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR003"
@@ -364,7 +364,7 @@
       "nameEn": "หมวกนักเวท",
       "category": "head",
       "rarity": "Common",
-      "sellPrice": 250,
+      "sellPrice": 378,
       "craftAt": "npc_craft",
       "defenseBonus": 3,
       "equipSlot": "Head"
@@ -374,7 +374,7 @@
       "nameEn": "ชุดนักเวท",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 300,
+      "sellPrice": 36,
       "craftAt": "npc_craft",
       "defenseBonus": 5,
       "equipSlot": "Body"
@@ -404,7 +404,7 @@
       "nameEn": "แหวนคริสตัล",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 350,
+      "sellPrice": 360,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -422,7 +422,7 @@
       "nameEn": "ค้อนสงคราม",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 480,
+      "sellPrice": 336,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR004"
@@ -470,7 +470,7 @@
       "nameEn": "โล่ไม้",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 180,
+      "sellPrice": 54,
       "craftAt": "npc_craft",
       "defenseBonus": 10,
       "equipSlot": "Body"
@@ -480,7 +480,7 @@
       "nameEn": "โล่เหล็ก",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 500,
+      "sellPrice": 300,
       "craftAt": "npc_craft",
       "defenseBonus": 20,
       "equipSlot": "Body"
@@ -510,7 +510,7 @@
       "nameEn": "หมวกอัศวิน",
       "category": "head",
       "rarity": "Common",
-      "sellPrice": 300,
+      "sellPrice": 168,
       "craftAt": "npc_craft",
       "defenseBonus": 10,
       "equipSlot": "Head"
@@ -520,7 +520,7 @@
       "nameEn": "หมวกเงินศักดิ์สิทธิ์",
       "category": "head",
       "rarity": "Rare",
-      "sellPrice": 900,
+      "sellPrice": 420,
       "craftAt": "npc_craft",
       "defenseBonus": 20,
       "equipSlot": "Head"
@@ -530,7 +530,7 @@
       "nameEn": "แหวนพลังชีวิต",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 200,
+      "sellPrice": 210,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -539,7 +539,7 @@
       "nameEn": "แหวนศักดิ์สิทธิ์",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 800,
+      "sellPrice": 630,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -548,7 +548,7 @@
       "nameEn": "กริชเหล็ก",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 400,
+      "sellPrice": 168,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR005"
@@ -596,7 +596,7 @@
       "nameEn": "หมวกผ้าดำ",
       "category": "head",
       "rarity": "Common",
-      "sellPrice": 150,
+      "sellPrice": 18,
       "craftAt": "npc_craft",
       "defenseBonus": 4,
       "equipSlot": "Head"
@@ -606,7 +606,7 @@
       "nameEn": "ชุดนักลอบ",
       "category": "armor",
       "rarity": "Common",
-      "sellPrice": 400,
+      "sellPrice": 216,
       "craftAt": "npc_craft",
       "defenseBonus": 8,
       "equipSlot": "Body"
@@ -626,7 +626,7 @@
       "nameEn": "แหวนเงามืด",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 600,
+      "sellPrice": 405,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -644,7 +644,7 @@
       "nameEn": "หอกเหล็ก",
       "category": "weapon",
       "rarity": "Common",
-      "sellPrice": 550,
+      "sellPrice": 336,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR006"
@@ -692,7 +692,7 @@
       "nameEn": "หมวกเหล็กมังกร",
       "category": "head",
       "rarity": "Rare",
-      "sellPrice": 800,
+      "sellPrice": 660,
       "craftAt": "npc_craft",
       "defenseBonus": 15,
       "equipSlot": "Head"
@@ -732,7 +732,7 @@
       "nameEn": "แหวนมังกร",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 700,
+      "sellPrice": 240,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -759,7 +759,7 @@
       "nameEn": "แหวนนักฟาร์ม",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 200,
+      "sellPrice": 198,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -768,7 +768,7 @@
       "nameEn": "แหวนนักตกปลา",
       "category": "ring",
       "rarity": "Common",
-      "sellPrice": 200,
+      "sellPrice": 198,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },

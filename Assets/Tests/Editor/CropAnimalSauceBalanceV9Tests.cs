@@ -53,26 +53,92 @@ namespace FantasyMerchant.Tests.Editor
         {
             // §6.1: a TRADE craft sells for 1.15-1.50 times what its inputs are worth. Below 1.15 the
             // player is better off selling the raw crop; above 1.50 crafting outruns everything else.
-            var recipes = new Dictionary<string, (string input, int count)>
+            //
+            // The amounts used to be written here, 5 / 5 / 4, while the crafting screen asked for 2 or 3 and sold a
+            // sauce for three times its tomatoes. They come from the recipes now, every one of them.
+            int checkedRecipes = 0;
+            foreach (FoodCraftRecipeJson recipe in RecipesOnTheCraftingScreen())
             {
-                { "TomatoSauce", ("Tomato", 5) },
-                { "ChiliSauce", ("Chili", 5) },
-                { "AppleVinegar", ("Apple", 4) },
-            };
+                if (recipe.outputItemId != "TomatoSauce" && recipe.outputItemId != "ChiliSauce" && recipe.outputItemId != "AppleVinegar")
+                {
+                    continue;
+                }
 
-            foreach (KeyValuePair<string, (string input, int count)> pair in recipes)
-            {
-                int raw = SellPrice(pair.Value.input) * pair.Value.count;
-                int sold = SellPrice(pair.Key);
-                float ratio = sold / (float)raw;
+                int raw = 0;
+                foreach (FoodCraftInputJson input in recipe.inputs)
+                {
+                    raw += SellPrice(input.itemId) * input.qty;
+                }
 
-                Assert.GreaterOrEqual(
-                    ratio, 1.15f,
-                    $"{pair.Key}: {raw} of {pair.Value.input} into a {sold} sale is not worth the day it takes.");
-                Assert.LessOrEqual(
-                    ratio, 1.50f,
-                    $"{pair.Key}: {ratio:0.00}x would make crafting beat every other use of the crop.");
+                float ratio = SellPrice(recipe.outputItemId) / (float)raw;
+                Assert.GreaterOrEqual(ratio, 1.15f, $"{recipe.id}: {raw} of ingredients into a {recipe.outputItemId} is not worth the click.");
+                Assert.LessOrEqual(ratio, 1.50f, $"{recipe.id}: {ratio:0.00}x would make crafting beat every other use of the crop.");
+                checkedRecipes++;
             }
+
+            Assert.AreEqual(6, checkedRecipes, "Each sauce is on the screen twice, once from each recipe file.");
+        }
+
+        private static IEnumerable<FoodCraftRecipeJson> RecipesOnTheCraftingScreen()
+        {
+            foreach (string file in new[] { "Data/FoodCraftRecipes", "Data/FoodCraftRecipesBuff_v1" })
+            {
+                var list = UnityEngine.JsonUtility.FromJson<FoodCraftRecipeListJson>(
+                    UnityEngine.Resources.Load<UnityEngine.TextAsset>(file).text);
+                foreach (FoodCraftRecipeJson recipe in list.recipes)
+                {
+                    yield return recipe;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Owner decision 2026-12-20, after §16.3 was measured: gear sells for three times what goes into it. A helmet
+        /// made of one log went for 80, and most of an adventurer's income was hats.
+        /// </summary>
+        [Test]
+        public void GearSellsForThreeTimesItsIngredients()
+        {
+            int checkedRecipes = 0;
+            foreach (string id in FantasyMerchant.Equipment.WeaponCraftByHeroCatalog.GetRecipeIds())
+            {
+                FantasyMerchant.Equipment.WeaponCraftByHeroCatalog.TryGetRecipe(id, out FantasyMerchant.Equipment.WeaponCraftByHeroRecipeJson recipe);
+                int raw = 0;
+                foreach (FantasyMerchant.Equipment.WeaponCraftByHeroInputJson input in recipe.inputs)
+                {
+                    raw += SellPrice(input.itemId) * input.qty;
+                }
+
+                checkedRecipes += IsThreeTimes(recipe.outputItemId, raw) ? 1 : 0;
+            }
+
+            foreach (FoodCraftRecipeJson recipe in RecipesOnTheCraftingScreen())
+            {
+                if (recipe.outputItemId == "SteelSword" || recipe.outputItemId == "MagicShield")
+                {
+                    int raw = 0;
+                    foreach (FoodCraftInputJson input in recipe.inputs)
+                    {
+                        raw += SellPrice(input.itemId) * input.qty;
+                    }
+
+                    checkedRecipes += IsThreeTimes(recipe.outputItemId, raw) ? 1 : 0;
+                }
+            }
+
+            Assert.AreEqual(44, checkedRecipes);
+        }
+
+        private static bool IsThreeTimes(string gear, int raw)
+        {
+            int price = SellPrice(gear);
+            if (price == 0)
+            {
+                return false;                                                  // the best pieces cannot be sold at all
+            }
+
+            Assert.AreEqual(raw * 3, price, gear);
+            return true;
         }
 
         [Test]
