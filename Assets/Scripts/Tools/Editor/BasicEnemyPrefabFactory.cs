@@ -47,10 +47,10 @@ namespace FantasyMerchant.Tools.Editor
             GameObject f1 = BuildEnemyInstance("BasicEnemy_Floor1", squareSprite, 30f, 5, 2f, MonsterIdSlime);
             SavePrefabPair(f1, $"{DisplayFolder}/BasicEnemy_Floor1.prefab");
 
-            GameObject f2 = BuildEnemyInstance("BasicEnemy_Floor2", squareSprite, 50f, 8, 3f, MonsterIdSkeleton);
+            GameObject f2 = BuildEnemyInstance("BasicEnemy_Floor2", squareSprite, 200f, 20, 3f, MonsterIdSkeleton);
             SavePrefabPair(f2, $"{DisplayFolder}/BasicEnemy_Floor2.prefab");
 
-            GameObject f3 = BuildEnemyInstance("BasicEnemy_Floor3", squareSprite, 80f, 12, 4f, MonsterIdElemental);
+            GameObject f3 = BuildEnemyInstance("BasicEnemy_Floor3", squareSprite, 400f, 30, 4f, MonsterIdElemental);
             SavePrefabPair(f3, $"{DisplayFolder}/BasicEnemy_Floor3.prefab");
 
             GameObject goblin = BuildEnemyInstance("BasicEnemy_Goblin_MS002", squareSprite, 100f, 10, 2.5f, MonsterIdGoblin);

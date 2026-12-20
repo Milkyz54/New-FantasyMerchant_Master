@@ -182,8 +182,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: FantasyMerchant.Runtime::SimpleEnemy
   monsterTypeId: MS006
-  baseHp: 80
-  attackDamage: 12
+  baseHp: 400
+  attackDamage: 30
   attackCooldown: 2
   attackProximityMax: 0.6
   triggerColliderRadius: 0.5
