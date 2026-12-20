@@ -5008,5 +5008,8 @@ EditMode **1847/1847** · PlayMode **68/68**
 
 ฉากจริง: TomatoSauce ขาย 370 · Helm 01 = 22 · Armor 03 = 170 · Steel Sword = 392 · Magic Shield = 1,278 · Skeleton กัด 3000 → 2980 · ฆ่า 12 ตัวได้ Steel Bar 5
 
-- [x] EditMode · PlayMode · negative control · ฉากจริง
+**เทสซ้ำผ่านปุ่มจริง (2026-12-20 ค่ำ)** New Game → เตียง 2 คืน → `H` → แท็บ Sell → `L` → `Q` Equip → ชั้น 4 และ 6: ครบทั้ง 5 ข้อ ตัวเลขตรงหมด · ซอส 6 แถวขึ้น 5/5/4 · Steel Bar เก็บด้วย E ได้ · Elemental 400/30
+ระหว่างเทสเจอจุดไม่สมเหตุสมผลที่มีอยู่ก่อนแล้ว 15 จุด **ยังไม่แก้** และตัวจำลองของผมเองผิด 2 จุด (แก้แล้ว รายได้จริงสูงกว่าที่เคยรายงาน) → `Doc/Dev/Economy_Simulation_16_3.md` รอบ 3
+
+- [x] EditMode · PlayMode · negative control · ฉากจริง · ปุ่มจริง
 - [ ] **runtime จริง — รอ owner**

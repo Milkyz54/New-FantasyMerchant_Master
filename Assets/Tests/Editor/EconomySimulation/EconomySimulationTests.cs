@@ -154,6 +154,26 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 }
             }
 
+            // One trade and nothing else, the gold kept: what is a whole day of it worth? A fifth of the day is the shop.
+            foreach (Persona one in new[]
+            {
+                new Persona { Name = "Fishing, sold grilled", Fish = .8f, CraftsToSell = true },
+                new Persona { Name = "Fishing, sold raw", Fish = .8f },
+                new Persona { Name = "Gathering", Gather = .8f }
+            })
+            {
+                foreach (Pace pace in Pace.All)
+                {
+                    using (var sim = new EconomySimulator(one, pace, 1))
+                    {
+                        sim.Run(30);
+                        text.Append($"{one.Name} all day, {pace.Name}: earned less spent a day, days 2-7 ")
+                            .Append($"{sim.Rows.Where(r => r.Day > 1 && r.Day <= 7).Average(r => r.Earned - r.Spent):0}, days 8-30 ")
+                            .Append($"{sim.Rows.Where(r => r.Day > 7).Average(r => r.Earned - r.Spent):0}\n");
+                    }
+                }
+            }
+
             string[] utilities = { "UT001", "UT002", "UT003", "UT004" };
             foreach (string[] city in new[]
             {

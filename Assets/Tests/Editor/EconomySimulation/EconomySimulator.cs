@@ -104,7 +104,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         private readonly Dictionary<int, List<Drop>> drops = new Dictionary<int, List<Drop>>();
         private readonly List<Recipe> recipes = new List<Recipe>();
         private readonly List<CropDefinition> crops = new List<CropDefinition>();
-        private readonly int[] nodeReadyDay = new int[32];
+        private readonly int[] nodeReadyDay = new int[Nodes.Length];
 
         private float seconds, stamina, hp;
         private int merchantExp, heroExp, padUsed, investedToday, soldToday, utilityUpkeep, weaponTier;
@@ -491,23 +491,34 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 return;
             }
 
-            // FarmGatherRuntimeBootstrap: 14 nodes on Main and 18 in the forest, the four kinds in turn.
             Spend(ref budget, pace.Trip);
-            for (int i = 0; i < nodeReadyDay.Length; i++)
+            for (int i = 0; i < Nodes.Length; i++)
             {
-                FarmGatherKind kind = (FarmGatherKind)(i % 4);
+                FarmGatherKind kind = (FarmGatherKind)(Nodes[i] - '0');
                 FarmGatherSpec spec = FarmGatherRules.GetSpec(kind);
-                float cost = pace.FarmAction + 1.6f;
-                if (day < nodeReadyDay[i] || kind == FarmGatherKind.GrassBush || budget < cost || !UseTool(spec.RequiredToolId))
+                float cost = pace.FarmAction * PressesPerNode + 1.6f;
+                if (day < nodeReadyDay[i] || kind == FarmGatherKind.GrassBush || budget < cost)
                 {
                     continue;
                 }
 
+                int presses = 0;
+                while (presses < PressesPerNode && UseTool(spec.RequiredToolId))
+                {
+                    presses++;
+                }
+
                 Spend(ref budget, cost);
-                Put(spec.OutputItemId, spec.OutputQuantity);
+                Put(spec.OutputItemId, spec.OutputQuantity * presses);
                 nodeReadyDay[i] = day + spec.RespawnDays;
             }
         }
+
+        // Counted in the real scenes: 11 nodes find room on Main and 18 stand in the forest. 0 tree, 1 rock, 2 grass,
+        // 3 clay; FarmGatherRuntimeSpawner lets each of them give three times.
+        private const string Nodes = "01230123012" + "012301230123012301";
+        private const int PressesPerNode = 3;
+        private const string Bait = "NolandBaitBasic";
 
         private void GoFishing(float budget)
         {
@@ -517,14 +528,21 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             }
 
             Spend(ref budget, pace.Trip * 2f);
-            while (budget > pace.FishCycle && UseTool("FishingRod"))
+            int bait = ItemDatabase.GetNpcBuyPrice(Bait);
+            while (budget > pace.FishCycle && Ledger.Gold >= bait && UseTool("FishingRod") && Pay("NpcShop_" + Bait, bait))
             {
-                Spend(ref budget, pace.FishCycle);
-                if (dice.NextDouble() <= pace.FishSuccess)
+                // One bait, one cast. A miss costs time and not the bait: the line stays out until something is caught.
+                do
                 {
-                    double roll = dice.NextDouble();                           // FishingSystem.RollFishItemId: 80 / 18 / 2
-                    Put(roll < .80 ? "CatchFishCommon" : roll < .98 ? "CatchFishRare" : "CatchFishLegendary", 1);
+                    Spend(ref budget, pace.FishCycle);
                 }
+                while (dice.NextDouble() > pace.FishSuccess && budget > 0f);
+
+                // FishingRandomEvent first, then FishingSystem.RollFishItemId; night is 20:00-24:00 of the waking day.
+                double odd = dice.NextDouble(), roll = dice.NextDouble();
+                double legendary = .02 + (dice.NextDouble() < 4.0 / 18.0 ? 2.0 / 30.0 : 0.0);
+                Put(odd < .10 ? "shell" : odd < .15 ? "starfish"
+                    : roll < .18 ? "CatchFishRare" : roll < .18 + legendary ? "CatchFishLegendary" : "CatchFishCommon", 1);
             }
         }
 
