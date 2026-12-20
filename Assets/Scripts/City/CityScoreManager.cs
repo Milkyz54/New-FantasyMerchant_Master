@@ -76,7 +76,7 @@ namespace FantasyMerchant.City
                 return 1f;
             }
 
-            float score = lastSentimentScore;
+            int score = ToBandScore(lastSentimentScore);
             for (int i = 0; i < r.sentimentBands.Length; i++)
             {
                 SentimentBandJson b = r.sentimentBands[i];
@@ -92,6 +92,16 @@ namespace FantasyMerchant.City
             }
 
             return 1f;
+        }
+
+        /// <summary>
+        /// The bands are whole numbers and the score is an average, so 9.2 and 9.8 fell between Riot (0-9) and
+        /// Unhappy (10-49), matched nothing and were paid in full. Rounded the way every screen rounds it, the
+        /// number the player reads is the one that counts.
+        /// </summary>
+        private static int ToBandScore(float score)
+        {
+            return Mathf.Min(100, Mathf.RoundToInt(score));
         }
 
         public bool BlocksProduction()
@@ -156,6 +166,7 @@ namespace FantasyMerchant.City
             }
 
             int sum = 0;
+            int counted = list.Count;
             for (int i = 0; i < list.Count; i++)
             {
                 BuildingSystem.PlacedBuilding p = list[i];
@@ -166,6 +177,14 @@ namespace FantasyMerchant.City
 
                 if (!BuildingDataCatalog.TryGetBuilding(p.buildingId, out BuildingEntryJson def))
                 {
+                    continue;
+                }
+
+                // Power, waste, water and transport score 0 because nobody loves or hates them. Averaged in, the
+                // four of them pulled a town of six houses down to Riot, and its income to nothing.
+                if (string.Equals(def.category, "Utility", StringComparison.OrdinalIgnoreCase))
+                {
+                    counted--;
                     continue;
                 }
 
@@ -198,7 +217,12 @@ namespace FantasyMerchant.City
                 sum += s;
             }
 
-            float average = sum / (float)list.Count;
+            if (counted == 0)
+            {
+                return 50f;
+            }
+
+            float average = sum / (float)counted;
             average += BuildingCityBuffSentimentBridge.GetSentimentBonusPoints();
             return average;
         }
@@ -248,6 +272,7 @@ namespace FantasyMerchant.City
                 return false;
             }
 
+            int score = ToBandScore(sentimentScore);
             for (int i = 0; i < r.sentimentBands.Length; i++)
             {
                 SentimentBandJson b = r.sentimentBands[i];
@@ -256,7 +281,7 @@ namespace FantasyMerchant.City
                     continue;
                 }
 
-                if (sentimentScore >= b.minInclusive && sentimentScore <= b.maxInclusive)
+                if (score >= b.minInclusive && score <= b.maxInclusive)
                 {
                     return true;
                 }

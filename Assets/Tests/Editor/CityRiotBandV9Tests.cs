@@ -125,25 +125,54 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         /// <summary>
-        /// Not everything is fixed, and this test is here to say so rather than let it be rediscovered
-        /// in another playtest. The four utilities are prerequisites that score 0 each, so a city that
-        /// builds its infrastructure first still averages 5 and still riots. Changing that means
-        /// changing how the score is computed, not where the band sits - deferred to §16.3.
+        /// The gap this file used to record: the four utilities are prerequisites that score 0 each, so a city that
+        /// built its infrastructure first averaged 5 and rioted. Deferred to §16.3 and closed there on 2026-12-20:
+        /// they are not part of the average any more.
         /// </summary>
         [Test]
-        public void ACityOfNothingButUtilities_StillRiots_AndNowSaysWhy()
+        public void Utilities_NeitherCalmNorAngerACity()
         {
-            CityScoreManager city = BuildCity("UT001", "UT002", "UT003", "UT004");
+            string[] utilities = { "UT001", "UT002", "UT003", "UT004" };
+            Assert.AreEqual(50f, BuildCity(utilities).GetLastSentimentScore(), 0.01f, "Nothing to judge yet, like an empty city.");
+            TearDown();
+            SetUp();
 
-            Assert.AreEqual(5f, city.GetLastSentimentScore(), 0.01f);
-            Assert.IsTrue(city.BlocksProduction(), "Documented gap: utilities score 0 and drag the average down.");
+            CityScoreManager houses = BuildCity("RS001", "RS001", "RS001", "RS001", "RS001", "RS001",
+                "UT001", "UT002", "UT003", "UT004");
+            Assert.AreEqual(10f, houses.GetLastSentimentScore(), 0.01f, "Six houses score the same with power and water as without.");
+            Assert.IsFalse(houses.BlocksProduction(), "Plan §9.6 opens utilities at six buildings; they must not end the income of all six.");
+            Assert.AreEqual(0.9f, houses.GetPassiveIncomeMultiplier(), 0.001f);
+        }
+
+        /// <summary>An average is rarely a whole number, and 9.2 matched no band: paid in full, no riot, no warning.</summary>
+        [TestCase(9.2f, 0.9f, true)]
+        [TestCase(9.8f, 0.9f, false)]
+        [TestCase(49.4f, 0.9f, false)]
+        [TestCase(79.6f, 1.1f, false)]
+        [TestCase(104f, 1.1f, false)]
+        public void AScoreBetweenTwoBands_CountsAsTheNumberOnTheScreen(float score, float multiplier, bool riot)
+        {
+            CityScoreManager city = BuildCity("AF001");
+            typeof(CityScoreManager).GetField("lastSentimentScore", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(city, score);
+
+            Assert.AreEqual(multiplier, city.GetPassiveIncomeMultiplier(), 0.001f);
+            Assert.AreEqual(riot, (bool)typeof(CityScoreManager)
+                .GetMethod("EvaluateBlockProduction", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { score }));
+        }
+
+        [Test]
+        public void ACityInRiot_IsToldWhy()
+        {
+            // One house between two sawmills: (5 - 2 - 2) / 3, and the smoke costs the green bonus.
+            CityScoreManager city = BuildCity("RS001", "PR001", "PR001");
+            Assert.IsTrue(city.BlocksProduction());
 
             var alerts = new List<string>(4);
             EconomyDashboardSentimentAlertBridge.CollectSentimentAlerts(alerts);
 
             Assert.AreEqual(1, alerts.Count);
             StringAssert.Contains("Riot", alerts[0]);
-            StringAssert.Contains("5%", alerts[0], "The player needs the actual number, not just the word.");
+            StringAssert.Contains("0%", alerts[0], "The player needs the actual number, not just the word.");
             StringAssert.Contains("blocked", alerts[0]);
         }
 
