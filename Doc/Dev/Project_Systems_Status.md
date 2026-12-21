@@ -217,7 +217,7 @@ owner ตัดสินตอนรวม (2026-12-21): เหยื่อช�
 | จบวันด้วยเตียงหรือเที่ยงคืน | ✅ | **§COLLAPSE-DAY-SUMMARY · §DEATH-AND-BED-DAY-END** เปลี่ยนวันครั้งเดียว สรุปคงอยู่จนปิด ตื่น 06:00 ฟื้น HP และ stamina พร้อมเซฟ โหลดต่อได้ |
 | โบนัส AM009 ตอนจบวัน | ✅ | **§SMALL-LEFTOVERS** เตียงและเที่ยงคืนจ่ายเท่ากันครั้งเดียว ยอดเข้าสรุปวัน |
 | `TimeSystem` · `DayNightSystem` · `DailyCycleSystem` | 🟡 | ก่อนปล่อยยังต้องตรวจนาฬิกาในรอบเล่นต่อเนื่อง |
-| `SeasonSystem` · `WeatherSystem` | ✅ | ยืนยัน พ.ค.–ก.ย. · **ฤดูเป็นผลของวันล้วน ๆ บังคับไม่ได้**: วัน 1–40 Summer · 41–80 Rainy · 81–120 Winter · อยากดูฤดูอื่นใช้ `FantasyMerchant → Debug → SEASON-1 Season (preview)` (พรีวิวเฉย ๆ ไม่ขยับวัน ไม่เขียนเซฟ) |
+| `SeasonSystem` · `WeatherSystem` | ✅ | เมนูทดสอบใหม่ (owner 2026-12-21): `FantasyMerchant → Debug → SEASON-2 Jump The Calendar (saved at the next sleep)` → `Day 40 - sleep once for the rains (day 41)` · `Day 80 - sleep once for winter (day 81)` ย้ายวันจริง นอนหนึ่งคืนแล้วฤดูเปลี่ยนแบบเล่นจริง หนี้และค่าบำรุงนับตามคืนที่นอนจริงจึงไม่ค้าง · คืนนั้นเซฟวันใหม่ ใช้กับเกมที่เปิดไว้ทดสอบ · ยืนยัน พ.ค.–ก.ย. · **ฤดูเป็นผลของวันล้วน ๆ บังคับไม่ได้**: วัน 1–40 Summer · 41–80 Rainy · 81–120 Winter · อยากดูฤดูอื่นใช้ `FantasyMerchant → Debug → SEASON-1 Season (preview)` (พรีวิวเฉย ๆ ไม่ขยับวัน ไม่เขียนเซฟ) |
 | `NightEventSystem` · `TVNewsSystem` | 🟡 | |
 | **รายงานประจำวัน + สรุป 30 วัน** | ✅ | **RPT-1** · `DailyItemsCollectedMeaningTests` |
 | **อากาศมีผลต่อการเดิน + stamina กลางแจ้ง (§20.6)** | ✅ | **C07** · owner ยืนยัน log ครบ 5 เคส 2026-12-03 (Main กลางแจ้ง x0.85 · ในบ้าน · CityIndoor · Dungeon · ForestZone) · `WeatherOutdoorEffectV9Tests` (9) · บังคับอากาศได้ที่ `FantasyMerchant → Debug → C07 Weather` |

@@ -5093,6 +5093,8 @@ owner: "สร้าง Integration Branch แยกสำหรับรวม�
 | ตัวจำลอง Mac 120 รอบ | ผ่าน · Adventurer เคลียร์ชั้น 5 ต่อวันตั้งแต่วัน 61 (Far วันฝน 4) |
 | ตัวจำลองบ้าน 7/30/90 + Stress | ผ่าน · ดู `Doc/Dev/Economy_Simulation_16_3.md` รอบ 5 |
 
+| เมนู SEASON-2 กระโดดวัน (owner เลือกหลังสรุป) | `CalendarJumpManualTestEditorMenu.cs` (ใหม่ Editor เท่านั้น) · ฉากจริง: วัน 40 → นอน → วัน 41 "Rainy Day 1/40" ปุ๋ย 20 G เห็ด 4 ดอก ทองไม่ลด ไม่มีหนี้ค้าง · วัน 80 → นอน → วัน 81 ฤดูหนาว ไม่มีปุ๋ย ของหนาว 2 กวาง 1 · error 0 |
+
 ยังไม่ทำ: ปิดเปิดแอปแล้ว "Play The Old One" · build Windows · รายการ 19 หมวดที่ต้องเล่นด้วยมือ (ดู `Doc/Dev/Weather_Economy_Handoff_2026-12-21.md`)
 
 - [x] EditMode · PlayMode · ฉากจริง
