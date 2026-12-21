@@ -32,7 +32,7 @@ namespace FantasyMerchant.Fishing
                 return false;
             }
 
-            if (!FishingBaitUseBridge.TryConsumeBaitForCast(out _, out baitMessage))
+            if (!FishingBaitUseBridge.TryConsumeBaitForCast(out string baitIdUsed, out baitMessage))
             {
                 ErrorToastBridge.Show(
                     string.IsNullOrWhiteSpace(baitMessage)
@@ -44,6 +44,7 @@ namespace FantasyMerchant.Fishing
             FarmToolDurabilityWearBridge.ApplyWear(
                 equippedToolId,
                 FishingRodToolRules.CastDurabilityCost);
+            FishingCatchOddsBridge.BeginCast(baitIdUsed, equippedToolId);
             FishingLakePlaySession.TryBegin(spot);
             return true;
         }

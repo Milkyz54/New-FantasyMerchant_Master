@@ -518,6 +518,7 @@
       "nameTh": "เนื้อปลาแซลมอน",
       "nameEn": "Salmon Meat",
       "category": "material",
+      "rarity": "Rare",
       "sellPrice": 90
     },
     {
@@ -1338,8 +1339,8 @@
       "nameEn": "Basic Bait",
       "category": "fishing_supply",
       "rarity": "Common",
-      "sellPrice": 5,
-      "npcBuyPrice": 30,
+      "sellPrice": 2,
+      "npcBuyPrice": 5,
       "npcShopId": "NolandShop"
     },
     {
@@ -1349,8 +1350,8 @@
       "nameEn": "Silver Bait",
       "category": "fishing_supply",
       "rarity": "Rare",
-      "sellPrice": 20,
-      "npcBuyPrice": 120,
+      "sellPrice": 3,
+      "npcBuyPrice": 7,
       "npcShopId": "NolandShop"
     },
     {
@@ -1360,8 +1361,8 @@
       "nameEn": "Gold Bait",
       "category": "fishing_supply",
       "rarity": "Legendary",
-      "sellPrice": 50,
-      "npcBuyPrice": 350,
+      "sellPrice": 5,
+      "npcBuyPrice": 12,
       "npcShopId": "NolandShop"
     },
     {

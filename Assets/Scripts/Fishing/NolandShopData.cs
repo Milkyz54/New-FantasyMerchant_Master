@@ -20,9 +20,9 @@ namespace FantasyMerchant.Fishing
 
         public static readonly NolandShopLine[] Stock =
         {
-            new NolandShopLine("NolandBaitBasic", 30),
-            new NolandShopLine("NolandBaitSilver", 120),
-            new NolandShopLine("NolandBaitGold", 350),
+            new NolandShopLine("NolandBaitBasic", 5),
+            new NolandShopLine("NolandBaitSilver", 7),
+            new NolandShopLine("NolandBaitGold", 12),
             new NolandShopLine("NolandFishFoodCommon", 5),
             new NolandShopLine("NolandFishFoodSpecial", 25),
         };

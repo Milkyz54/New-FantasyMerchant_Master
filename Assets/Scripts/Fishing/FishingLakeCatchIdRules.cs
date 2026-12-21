@@ -20,10 +20,16 @@ namespace FantasyMerchant.Fishing
                 return FarmCatchFishItemRules.CommonFishId;
             }
 
-            if (string.Equals(id, "fish_gold", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(id, "fish_marlin", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(id, "fish_gold", StringComparison.OrdinalIgnoreCase))
             {
                 return FarmCatchFishItemRules.RareFishId;
+            }
+
+            // FoodCraft_BuffSystem_v1_0: "เนื้อปลาแซลมอน | ตกปลา (Fishing) | Rare". Nothing gave it, so four foods
+            // could never be made; the rarer of the two rare rolls (6% of catches) is the salmon.
+            if (string.Equals(id, "fish_marlin", StringComparison.OrdinalIgnoreCase))
+            {
+                return "SalmonMeat";
             }
 
             if (string.Equals(id, "fish_dragon", StringComparison.OrdinalIgnoreCase)

@@ -32,9 +32,9 @@ namespace FantasyMerchant.Fishing
         /// <summary>Roll one fish item id using Common 80% / Rare 18% / Legendary 2%+bonus, then split within tier per design.</summary>
         public string RollFishItemId()
         {
-            float legExtra = Mathf.Max(0f, GetLegendaryRateBonus());
+            float legExtra = Mathf.Max(0f, GetLegendaryRateBonus()) + FishingCatchOddsBridge.LegendaryBonusNow();
             float legTotal = 0.02f + legExtra;
-            float rareTotal = 0.18f;
+            float rareTotal = 0.18f + FishingCatchOddsBridge.RareBonusNow();
             float commonTotal = Mathf.Max(0f, 1f - rareTotal - legTotal);
 
             float u = Random.value;

@@ -542,7 +542,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 double odd = dice.NextDouble(), roll = dice.NextDouble();
                 double legendary = .02 + (dice.NextDouble() < 4.0 / 18.0 ? 2.0 / 30.0 : 0.0);
                 Put(odd < .10 ? "shell" : odd < .15 ? "starfish"
-                    : roll < .18 ? "CatchFishRare" : roll < .18 + legendary ? "CatchFishLegendary" : "CatchFishCommon", 1);
+                    : roll < .12 ? "CatchFishRare" : roll < .18 ? "SalmonMeat" : roll < .18 + legendary ? "CatchFishLegendary" : "CatchFishCommon", 1);
             }
         }
 

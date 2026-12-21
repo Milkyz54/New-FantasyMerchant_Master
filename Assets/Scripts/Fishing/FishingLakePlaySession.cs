@@ -81,7 +81,7 @@ namespace FantasyMerchant.Fishing
 
         private IEnumerator CoRunSession()
         {
-            yield return new WaitForSeconds(Random.Range(1f, 2f));
+            yield return new WaitForSeconds(Random.Range(1f, 2f) * FishingCatchOddsBridge.WaitScaleNow());
 
             while (sessionRunning)
             {
@@ -169,6 +169,7 @@ namespace FantasyMerchant.Fishing
             }
 
             string fishId = FishingLakeCatchIdRules.MapLakeRollToFarmCatchId(fishingSystem.RollFishItemId());
+            FishingCatchOddsBridge.EndCast();
             FishingCatchHeroBagBridge.TryGrantToActiveHero(fishId);
             FishingSkillExpBridge.NotifyFishCaught(fishId);
         }
