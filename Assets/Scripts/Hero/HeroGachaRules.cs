@@ -9,6 +9,13 @@ namespace FantasyMerchant.Hero
     {
         public static string RollLockedHeroId(System.Random rng, IReadOnlyList<HeroRosterEntryJson> roster, HashSet<string> unlockedIds)
         {
+            return RollLockedHeroId(rng, roster, unlockedIds, 1);
+        }
+
+        /// <param name="epicAndLegendaryWeight">RD002 Hero CRM: 2, otherwise 1.</param>
+        public static string RollLockedHeroId(System.Random rng, IReadOnlyList<HeroRosterEntryJson> roster, HashSet<string> unlockedIds,
+            int epicAndLegendaryWeight)
+        {
             if (rng == null || roster == null || roster.Count == 0)
             {
                 return null;
@@ -29,7 +36,7 @@ namespace FantasyMerchant.Hero
                     continue;
                 }
 
-                totalWeight += entry.gacha_weight;
+                totalWeight += Weight(entry, epicAndLegendaryWeight);
                 candidates.Add(entry);
             }
 
@@ -42,7 +49,7 @@ namespace FantasyMerchant.Hero
             int cumulative = 0;
             for (int i = 0; i < candidates.Count; i++)
             {
-                cumulative += candidates[i].gacha_weight;
+                cumulative += Weight(candidates[i], epicAndLegendaryWeight);
                 if (roll < cumulative)
                 {
                     return candidates[i].id;
@@ -50,6 +57,13 @@ namespace FantasyMerchant.Hero
             }
 
             return candidates[candidates.Count - 1].id;
+        }
+
+        private static int Weight(HeroRosterEntryJson entry, int epicAndLegendaryWeight)
+        {
+            bool rare = string.Equals(entry.grade, "Epic", System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(entry.grade, "Legendary", System.StringComparison.OrdinalIgnoreCase);
+            return entry.gacha_weight * (rare ? System.Math.Max(1, epicAndLegendaryWeight) : 1);
         }
 
         public static string GradeForHeroId(string heroId, IReadOnlyList<HeroRosterEntryJson> roster)

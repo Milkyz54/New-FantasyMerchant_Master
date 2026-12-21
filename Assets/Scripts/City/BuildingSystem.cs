@@ -57,6 +57,8 @@ namespace FantasyMerchant.City
             public bool isDamaged;
             /// <summary>V9 §21.4 — gold invested (purchase + upgrades); 0 = unknown (legacy), resolved on use.</summary>
             public int cumulativeInvestGold;
+            /// <summary>The day it was placed, for a building that lasts a number of days (RD001 "30d").</summary>
+            public int placedDay;
         }
 
         private void Awake()
@@ -445,7 +447,8 @@ namespace FantasyMerchant.City
                 instanceGuid = Guid.NewGuid().ToString("N"),
                 buildingId = def.id,
                 placementSceneName = BuildingPlacementVisualScope.CaptureActiveSceneName(),
-                cumulativeInvestGold = Mathf.Max(0, def.npcBuyPrice)
+                cumulativeInvestGold = Mathf.Max(0, def.npcBuyPrice),
+                placedDay = ResearchBuildingRules.Today()
             };
             if (worldSpawnPosition.HasValue)
             {
@@ -1018,7 +1021,8 @@ namespace FantasyMerchant.City
                     worldZ = p.worldZ,
                     placementSceneName = p.placementSceneName,
                     isDamaged = p.isDamaged,
-                    cumulativeInvestGold = Mathf.Max(0, p.cumulativeInvestGold)
+                    cumulativeInvestGold = Mathf.Max(0, p.cumulativeInvestGold),
+                    placedDay = p.placedDay
                 });
             }
 
@@ -1119,7 +1123,8 @@ namespace FantasyMerchant.City
                     worldZ = s.worldZ,
                     placementSceneName = s.placementSceneName,
                     isDamaged = s.isDamaged,
-                    cumulativeInvestGold = Mathf.Max(0, s.cumulativeInvestGold)
+                    cumulativeInvestGold = Mathf.Max(0, s.cumulativeInvestGold),
+                    placedDay = s.placedDay
                 };
                 placed.Add(pb);
                 AddCount(bid, 1);

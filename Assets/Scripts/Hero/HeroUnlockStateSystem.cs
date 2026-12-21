@@ -117,7 +117,8 @@ namespace FantasyMerchant.Hero
             }
 
             rng ??= new System.Random();
-            return HeroGachaRules.RollLockedHeroId(rng, roster.heroes, unlockedHeroIds);
+            return HeroGachaRules.RollLockedHeroId(rng, roster.heroes, unlockedHeroIds,
+                FantasyMerchant.City.ResearchBuildingRules.RareHeroWeightNow());
         }
 
         public void ApplyUnlockedHeroIds(IEnumerable<string> heroIds, string activeId)

@@ -48,7 +48,7 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            int yieldCount = tile.HarvestYieldCount;
+            int yieldCount = FarmGrowthAndHarvestBonusRules.ResolveYieldNow(tile.HarvestYieldCount);
             if (!FarmPlotHeroBagBridge.AddHarvest(harvestItemId, yieldCount))
             {
                 return false;

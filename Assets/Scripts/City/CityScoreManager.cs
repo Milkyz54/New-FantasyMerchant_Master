@@ -259,6 +259,12 @@ namespace FantasyMerchant.City
                 {
                     offset += Mathf.Max(0, def.carbonOffset);
                 }
+                else if (string.Equals(def.category, "RD", StringComparison.OrdinalIgnoreCase)
+                    && ResearchBuildingRules.IsActive(def, p.placedDay, ResearchBuildingRules.Today()))
+                {
+                    // BuildingData §8: RD001 -10, RD002 +1, RD003 -40 ("ลด Carbon โรงงานทั้งหมด"), read nowhere before.
+                    production += def.carbonProduction;
+                }
             }
 
             return production - offset;

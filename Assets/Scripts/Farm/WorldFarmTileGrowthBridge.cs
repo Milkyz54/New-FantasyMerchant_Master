@@ -93,7 +93,7 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            float growthAdd = Mathf.Max(0f, envGrowth);
+            float growthAdd = Mathf.Max(0f, envGrowth) * FarmGrowthAndHarvestBonusRules.GrowthSpeedNow();
             if (!string.IsNullOrWhiteSpace(data.cropId))
             {
                 growthAdd *= SeasonalCropGrowthRules.GetDailyGrowthSpeedMultiplier(data.cropId, season);

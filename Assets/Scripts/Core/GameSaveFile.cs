@@ -44,6 +44,8 @@ namespace FantasyMerchant.Core
         public bool isDamaged;
         /// <summary>V9 §21.4 — gold invested (purchase + upgrades) for repair pricing. Legacy saves: 0 (resolved from BuildingDB on use).</summary>
         public int cumulativeInvestGold;
+        /// <summary>Day the building was placed, for one that lasts a number of days (RD001). Legacy saves: 0.</summary>
+        public int placedDay;
     }
 
     /// <summary>V9 J3 — permanent replay high-water mark + last result for one transaction owner.</summary>
