@@ -30,9 +30,17 @@ namespace FantasyMerchant.Environment
 
         public void RollWeather(int currentDay, SeasonType season)
         {
-            Random.InitState(randomSeed + currentDay + (int)season * 997);
-            int roll = Random.Range(0, 100);
-            CurrentWeather = WeatherSeasonRollResolver.Resolve(season, roll);
+            // Keep the historical weather sequence without reseeding loot or other consumers.
+            var previous = Random.state;
+            try
+            {
+                Random.InitState(randomSeed + currentDay + (int)season * 997);
+                CurrentWeather = WeatherSeasonRollResolver.Resolve(season, Random.Range(0, 100));
+            }
+            finally
+            {
+                Random.state = previous;
+            }
         }
 
         public float GetGrowthMultiplier()

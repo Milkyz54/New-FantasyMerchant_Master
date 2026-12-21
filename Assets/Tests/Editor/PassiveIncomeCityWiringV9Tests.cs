@@ -1,6 +1,7 @@
 using System.IO;
 using System.Reflection;
 using FantasyMerchant.City;
+using FantasyMerchant.Environment;
 using FantasyMerchant.Economy;
 using NUnit.Framework;
 using UnityEngine;
@@ -197,6 +198,70 @@ namespace FantasyMerchant.Tests.Editor
             finally
             {
                 BuildingSynergyRuntimeStore.ClearForTests();
+            }
+        }
+
+        // Controlled fixed layouts, not an autonomous player or a full settlement simulation.
+        [TestCase("Farmer", "AM004 SE001", 87)]
+        [TestCase("Merchant", "AM001 EC001", 63)]
+        [TestCase("Investor", "EC003 EC002", 204)]
+        [TestCase("Adventurer", "AM003 AM006", 226)]
+        [TestCase("Automation", "PR003 SE003", 159)]
+        [TestCase("Balanced", "AM002 SV002 AM004 SE001", 195)]
+        [TestCase("PoorManagement", "PR002 WT002", 27)]
+        [TestCase("MinMax", "RS003 SV003 EC003 EC002", 2300)]
+        public void WeatherSynergy_NinetyDayFixedLayout(string profile, string ids, int expectedGross)
+        {
+            var synergy = buildingGo.AddComponent<BuildingSynergySystem>();
+            var weather = buildingGo.AddComponent<WeatherSystem>();
+            var season = buildingGo.AddComponent<SeasonSystem>();
+            var oldRandom = Random.state;
+            synergy.RegisterInstanceForEditModeTests();
+            try
+            {
+                int index = 0, expenses = 0;
+                var rows = new System.Collections.Generic.List<BuildingSynergyPlacementSnapshot>();
+                foreach (string id in ids.Split(' '))
+                {
+                    inventory.AddItem(id, 1);
+                    Assert.IsTrue(building.TryPlaceFromInventory(id, new Vector3(index * 4, 0, 0)));
+                    var p = building.GetPlacedBuildings()[index++];
+                    rows.Add(new BuildingSynergyPlacementSnapshot(p.instanceGuid, id, p.worldX, p.worldY));
+                    Assert.IsTrue(BuildingDataCatalog.TryGetBuilding(id, out var def));
+                    expenses += def.opexPerDay;
+                }
+                synergy.Rescan(rows);
+                int wetOrHarsh = 0;
+                for (int day = 1; day <= 90; day++)
+                {
+                    season.RefreshSeason(day);
+                    weather.RollWeather(day, season.CurrentSeason);
+                    var state = weather.CurrentWeather;
+                    float cost = WeatherOutdoorStaminaRules.ResolveStaminaMultiplier(state, true);
+                    if (cost > 1f) wetOrHarsh++;
+                    Assert.AreEqual(1f, WeatherOutdoorStaminaRules.ResolveStaminaMultiplier(state, false));
+                    Assert.AreEqual(ids.Contains("AM004") ? 10 : 0, BuildingSynergyStaminaRegenBridge.GetHourlyFlatBonus());
+                    if (day == 41 || day == 81)
+                    {
+                        var saved = weather.CurrentWeather;
+                        weather.RestoreSavedWeather(WeatherType.Sunny);
+                        weather.RestoreSavedWeather(saved);
+                        synergy.Rescan(rows);
+                        Assert.AreEqual(state, weather.CurrentWeather);
+                    }
+                    int gross = passive.TickBuildingDbDailyIncome(building);
+                    Assert.AreEqual(expectedGross, gross, profile + " day " + day);
+                    Assert.AreEqual(day * expectedGross, ledger.Gold);
+                    if (day == 7 || day == 30 || day == 90)
+                        Debug.Log($"[WeatherSynergy90] {profile} day={day} gross={ledger.Gold} estimatedNet={ledger.Gold - day * expenses} extraCostDays={wetOrHarsh}");
+                }
+                Assert.Greater(wetOrHarsh, 0);
+            }
+            finally
+            {
+                Random.state = oldRandom;
+                BuildingSynergyRuntimeStore.ClearForTests();
+                BuildingSynergySystem.ClearInstanceForTests();
             }
         }
 

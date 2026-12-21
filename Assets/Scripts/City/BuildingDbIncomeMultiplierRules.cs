@@ -63,6 +63,15 @@ namespace FantasyMerchant.City
             return IsResidential(category) ? Safe(residentialRevenueMultiplier) : 1f;
         }
 
+        /// <summary>Use decimal rates through the final rounding step. 70 × 1.05 must pay 74.</summary>
+        public static int ApplyWithSynergy(int incomePerDay, float factors, float bonus)
+        {
+            if (bonus <= 0f) return ApplyTo(incomePerDay, factors);
+            if (incomePerDay <= 0 || factors <= 0f) return 0;
+            decimal multiplier = Math.Min((decimal)MaxCombined, (decimal)factors * (1m + (decimal)bonus));
+            return (int)Math.Round(incomePerDay * multiplier, MidpointRounding.AwayFromZero);
+        }
+
         /// <summary>
         /// Gold actually paid for one building instance on one day.
         ///
