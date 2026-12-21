@@ -12,6 +12,9 @@ namespace FantasyMerchant.City
         public string buildingBID;
         public string bonusType;
         public float bonusValue;
+        public int secondaryValue;
+        public int maxPairs;
+        public int partnerCapacity;
         public bool isRareSynergy;
     }
 

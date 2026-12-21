@@ -175,6 +175,31 @@ namespace FantasyMerchant.Tests.Editor
                 "Exactly the two income paths must call the resolver (the -1 drops its own declaration).");
         }
 
+        [Test]
+        public void LabAndClinic_AddOnlyLabIncomeToLedger()
+        {
+            var synergy = buildingGo.AddComponent<BuildingSynergySystem>();
+            try
+            {
+                PlaceEarner(1);
+                inventory.AddItem("PR003", 1);
+                Assert.IsTrue(building.TryPlaceFromInventory("PR003", new Vector3(4f, 0f, 0f)));
+                var rows = new System.Collections.Generic.List<BuildingSynergyPlacementSnapshot>();
+                foreach (var p in building.GetPlacedBuildings())
+                    rows.Add(new BuildingSynergyPlacementSnapshot(p.instanceGuid, p.buildingId, p.worldX, p.worldY));
+                synergy.Rescan(rows);
+                Assert.AreEqual(159, passive.TickBuildingDbDailyIncome(building));
+                Assert.AreEqual(159, ledger.Gold);
+                synergy.Rescan(System.Array.Empty<BuildingSynergyPlacementSnapshot>());
+                Assert.AreEqual(149, passive.TickBuildingDbDailyIncome(building));
+                Assert.AreEqual(308, ledger.Gold);
+            }
+            finally
+            {
+                BuildingSynergyRuntimeStore.ClearForTests();
+            }
+        }
+
         private void PlaceEarner(int count)
         {
             for (int i = 0; i < count; i++)

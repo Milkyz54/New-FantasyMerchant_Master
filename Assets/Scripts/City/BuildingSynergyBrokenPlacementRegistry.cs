@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace FantasyMerchant.City
 {
-    /// <summary>Runtime broken placed-building guids excluded from synergy (until durability hook).</summary>
+    /// <summary>Snapshot of damaged buildings rebuilt on placement changes.</summary>
     public static class BuildingSynergyBrokenPlacementRegistry
     {
         private static readonly HashSet<string> BrokenGuids = new HashSet<string>();
@@ -30,7 +30,9 @@ namespace FantasyMerchant.City
             BrokenGuids.Remove(instanceGuid.Trim());
         }
 
-        public static void ClearForTests()
+        public static void ClearForTests() => Reset();
+
+        public static void Reset()
         {
             BrokenGuids.Clear();
         }

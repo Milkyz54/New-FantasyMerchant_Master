@@ -42,6 +42,7 @@ namespace FantasyMerchant.City
             string guid = instanceGuid?.Trim() ?? string.Empty;
             BuildingSynergyPairsCatalog.EnsureLoaded();
 
+            bool exact = FindPlacement(placements, guid).HasValue;
             var activeKeys = new HashSet<string>(StringComparer.Ordinal);
             var listedSynergyIds = new HashSet<string>(StringComparer.Ordinal);
             if (activeEntries != null)
@@ -54,6 +55,7 @@ namespace FantasyMerchant.City
                         continue;
                     }
 
+                    if (exact && entry.InstanceGuidA != guid && entry.InstanceGuidB != guid) continue;
                     string synergyId = entry.SynergyId ?? string.Empty;
                     if (!listedSynergyIds.Add(synergyId))
                     {
@@ -70,7 +72,7 @@ namespace FantasyMerchant.City
                             ResolveSynergyName(entry)),
                         PartnerBuildingId = partnerId,
                         DistanceTiles = distance,
-                        BonusSummary = BuildingInfoPanelSynergyTabEnglishCopyRules.FormatBonusSummary(entry.Pair)
+                        BonusSummary = Describe(entry, activeEntries)
                     });
                     activeKeys.Add(entry.SynergyId ?? string.Empty);
                 }
@@ -116,9 +118,22 @@ namespace FantasyMerchant.City
                         synergyId,
                         string.IsNullOrWhiteSpace(pair.synergyName) ? synergyId : pair.synergyName.Trim()),
                     RequiredPartnerBuildingId = partnerId,
-                    Hint = BuildInactiveHint(id, guid, partnerId, placements)
+                    Hint = BuildInactiveHint(id, guid, partnerId, placements, pair, activeEntries)
                 });
             }
+        }
+
+        private static string Describe(BuildingSynergyActiveEntry entry, IReadOnlyList<BuildingSynergyActiveEntry> entries)
+        {
+            string text = BuildingInfoPanelSynergyTabEnglishCopyRules.FormatBonusSummary(entry.Pair);
+            if (entry.Pair == null) return text;
+            bool cafe = entry.SynergyId == "SY001";
+            int cap = cafe ? entry.Pair.partnerCapacity : entry.Pair.maxPairs;
+            if (cap <= 0) return text;
+            int count = 0;
+            foreach (var e in entries)
+                if (e?.SynergyId == entry.SynergyId && (!cafe || e.InstanceGuidB == entry.InstanceGuidB)) count++;
+            return text + " (" + count + "/" + cap + (count >= cap ? ", limit reached)" : ")");
         }
 
         private static string GetPartnerBuildingId(BuildingSynergyActiveEntry entry, string buildingId)
@@ -176,61 +191,43 @@ namespace FantasyMerchant.City
             string buildingId,
             string instanceGuid,
             string partnerBuildingId,
-            IReadOnlyList<BuildingSynergyPlacementSnapshot> placements)
+            IReadOnlyList<BuildingSynergyPlacementSnapshot> placements,
+            BuildingSynergyPairJson pair,
+            IReadOnlyList<BuildingSynergyActiveEntry> active)
         {
             if (placements == null || placements.Count == 0)
             {
                 return BuildingInfoPanelSynergyTabEnglishCopyRules.FormatRequiresHint(partnerBuildingId);
             }
 
-            BuildingSynergyPlacementSnapshot? self = null;
-            BuildingSynergyPlacementSnapshot? partner = null;
-            for (int i = 0; i < placements.Count; i++)
-            {
-                BuildingSynergyPlacementSnapshot snap = placements[i];
-                if (!string.IsNullOrWhiteSpace(instanceGuid)
-                    && string.Equals(snap.InstanceGuid, instanceGuid.Trim(), StringComparison.Ordinal))
-                {
-                    self = snap;
-                }
-
-                if (string.Equals(snap.BuildingId, partnerBuildingId, StringComparison.OrdinalIgnoreCase))
-                {
-                    partner = snap;
-                }
-            }
-
-            if (!self.HasValue && !string.IsNullOrWhiteSpace(buildingId))
-            {
-                for (int i = 0; i < placements.Count; i++)
-                {
-                    if (string.Equals(placements[i].BuildingId, buildingId.Trim(), StringComparison.OrdinalIgnoreCase))
-                    {
-                        self = placements[i];
-                        break;
-                    }
-                }
-            }
-
+            var self = FindPlacement(placements, instanceGuid);
             if (!self.HasValue)
-            {
                 return BuildingInfoPanelSynergyTabEnglishCopyRules.FormatRequiresHint(partnerBuildingId);
-            }
 
-            if (!partner.HasValue)
+            var broken = BuildingSynergyBrokenPlacementRegistry.BrokenInstanceGuids;
+            if (System.Linq.Enumerable.Contains(broken, self.Value.InstanceGuid)) return "Broken";
+            int distance = int.MaxValue;
+            bool damaged = false;
+            foreach (var candidate in placements)
             {
-                return BuildingInfoPanelSynergyTabEnglishCopyRules.FormatRequiresHint(partnerBuildingId);
+                if (!string.Equals(self.Value.Scene, candidate.Scene, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!BuildingSynergyPairMatchRules.PairMatchesBuildingIds(pair, buildingId, candidate.BuildingId)) continue;
+                if (System.Linq.Enumerable.Contains(broken, candidate.InstanceGuid))
+                {
+                    damaged = true;
+                    continue;
+                }
+                distance = Math.Min(distance, BuildingSynergyRangeRules.ManhattanTileDistance(
+                    self.Value.WorldX, self.Value.WorldY, candidate.WorldX, candidate.WorldY));
             }
-
-            int distance = BuildingSynergyRangeRules.ManhattanTileDistance(
-                self.Value.WorldX, self.Value.WorldY,
-                partner.Value.WorldX, partner.Value.WorldY);
+            if (distance == int.MaxValue)
+                return damaged ? "Partner broken" : BuildingInfoPanelSynergyTabEnglishCopyRules.FormatRequiresHint(partnerBuildingId);
             if (distance > BuildingSynergyRangeRules.MaxManhattanTiles)
-            {
                 return "Too far (" + distance + " tiles, max " + BuildingSynergyRangeRules.MaxManhattanTiles + ")";
-            }
-
-            return BuildingInfoPanelSynergyTabEnglishCopyRules.FormatRequiresHint(partnerBuildingId);
+            int used = 0;
+            if (active != null)
+                foreach (var e in active) if (e?.SynergyId == pair.synergyID) used++;
+            return pair.maxPairs > 0 && used >= pair.maxPairs ? "Limit reached" : "Partner capacity full";
         }
 
         private static string ResolveSynergyName(BuildingSynergyActiveEntry entry)

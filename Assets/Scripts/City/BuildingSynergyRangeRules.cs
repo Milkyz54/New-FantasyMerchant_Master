@@ -17,7 +17,8 @@ namespace FantasyMerchant.City
 
         public static bool IsWithinSynergyRange(in BuildingSynergyPlacementSnapshot a, in BuildingSynergyPlacementSnapshot b)
         {
-            return ManhattanTileDistance(a.WorldX, a.WorldY, b.WorldX, b.WorldY) <= MaxManhattanTiles;
+            return string.Equals(a.Scene, b.Scene, System.StringComparison.OrdinalIgnoreCase)
+                && ManhattanTileDistance(a.WorldX, a.WorldY, b.WorldX, b.WorldY) <= MaxManhattanTiles;
         }
     }
 }

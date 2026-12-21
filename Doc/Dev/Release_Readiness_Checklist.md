@@ -1,5 +1,7 @@
 # Fantasy Merchant - Release Readiness Checklist
 
+> **21 ธ.ค. 2026 · feature/v9-synergy** ดู [กฎทั้ง 10 คู่และวิธีทดสอบต่อ](Synergy_V9_Handoff.md) สำหรับสาขานี้ เชื่อมโบนัสแล้ว รอยืนยันใน Unity ข้อมูล SY007 และ Crit ด้านล่างเป็นประวัติก่อนปรับ SY005 เป็นรายได้ห้องทดลอง และ SY009 เป็น ATK
+
 Use this checklist before tagging a production build.
 
 **See also:** [`Project_Systems_Status.md`](Project_Systems_Status.md) — สรุปสถานะระบบในโปรเจกต์แบบอ่านง่าย (สแนปช็อต; **ไม่แทนที่**รายการติ๊กด้านล่าง)

@@ -64,18 +64,56 @@ namespace FantasyMerchant.City
                             continue;
                         }
 
+                        bool forward = BuildingSynergyPairMatchRules.MatchesSideA(pair, a.BuildingId);
+                        var left = forward ? a : b;
+                        var right = forward ? b : a;
                         outActive.Add(new BuildingSynergyActiveEntry
                         {
                             SynergyId = pair.synergyID.Trim(),
-                            InstanceGuidA = a.InstanceGuid,
-                            InstanceGuidB = b.InstanceGuid,
-                            BuildingIdA = a.BuildingId,
-                            BuildingIdB = b.BuildingId,
+                            Distance = BuildingSynergyRangeRules.ManhattanTileDistance(a.WorldX, a.WorldY, b.WorldX, b.WorldY),
+                            InstanceGuidA = left.InstanceGuid,
+                            InstanceGuidB = right.InstanceGuid,
+                            BuildingIdA = left.BuildingId,
+                            BuildingIdB = right.BuildingId,
                             Pair = pair
                         });
                     }
                 }
             }
+            SelectEligiblePairs(outActive);
+        }
+
+        // Prefer the nearest available partner. Keep ties stable across save/load.
+        private static void SelectEligiblePairs(List<BuildingSynergyActiveEntry> entries)
+        {
+            entries.Sort((x, y) =>
+            {
+                int result = string.CompareOrdinal(x.SynergyId, y.SynergyId);
+                if (result == 0) result = x.Distance.CompareTo(y.Distance);
+                if (result == 0) result = string.CompareOrdinal(x.InstanceGuidA, y.InstanceGuidA);
+                return result == 0 ? string.CompareOrdinal(x.InstanceGuidB, y.InstanceGuidB) : result;
+            });
+            string current = null;
+            var served = new HashSet<string>();
+            var loads = new Dictionary<string, int>();
+            int count = 0;
+            entries.RemoveAll(e =>
+            {
+                if (current != e.SynergyId)
+                {
+                    served.Clear();
+                    loads.Clear();
+                    current = e.SynergyId;
+                    count = 0;
+                }
+                if (current == "SY007") return false; // Original hourly cap handles stacking.
+                if (e.Pair.maxPairs > 0 && count >= e.Pair.maxPairs) return true;
+                loads.TryGetValue(e.InstanceGuidB, out int load);
+                if (load >= Math.Max(1, e.Pair.partnerCapacity) || !served.Add(e.InstanceGuidA)) return true;
+                loads[e.InstanceGuidB] = load + 1;
+                count++;
+                return false;
+            });
         }
 
         private static bool IsEligible(

@@ -1,5 +1,7 @@
 # Fantasy Merchant — สถานะระบบ (เอกสารอ้างอิงหลัก)
 
+> **21 ธ.ค. 2026 · feature/v9-synergy** ดู [กฎทั้ง 10 คู่และวิธีทดสอบต่อ](Synergy_V9_Handoff.md) สำหรับสาขานี้ เชื่อมโบนัสแล้ว รอยืนยันใน Unity ข้อมูล SY007 และ Crit ด้านล่างเป็นประวัติก่อนปรับ SY005 เป็นรายได้ห้องทดลอง และ SY009 เป็น ATK
+
 > # อ่านไฟล์นี้ก่อนเสมอ
 >
 > **ถ้าเอกสารอื่นขัดกับไฟล์นี้ → ยึดไฟล์นี้เสมอ** แล้วไปแก้เอกสารนั้น
@@ -27,7 +29,7 @@
 > สาขา **`feature/v9-synergy-sy007-stamina`** (`be1498d` + `92dad17`) — ✅ **owner เทสในเกมผ่านแล้ว (รอบ 9, 2026-12-04)** · **merge เข้า `main` แล้ว**
 > ต่อสาย **SY007 StaminaRegenFlat**: `AM004` + `SE001` ห่าง ≤ 5 ช่อง → +10 สตามินา/ชม. เข้า cap เดิม 30
 > หลักฐานในเกม: `[SynergyStamina] +20 stamina this hour (buildings + synergy 10, cap 30)` · แถบสตามินา 80 → 100 — ดู **§15.2-SY-DONE**
-> ⛔ **SY009 CritRate ไม่ทำ** — ต้องสร้างกลไกคริติคอลใหม่ทั้งชุด (ไม่มีที่ไหนอ่านค่า crit เลยสักจุด) ติด feature freeze รอ owner ตัดสิน
+> **SY009** เปลี่ยนเป็น ATK +5% ต่อเมือง อยู่ในเพดาน 25% ดู [Synergy V9](Synergy_V9_Handoff.md)
 > 🔎 ฝากไว้ดูตอน §16.3: แผง Economy Dashboard ขึ้น `Income today` เท่ากับ**ยอดเงินตั้งต้นของวัน** ไม่ใช่รายได้จริง → ✅ **แก้แล้ว 2026-12-19** ดู **§DASH-INCOME-142** / **§DASH-BASELINE-TIMING**
 >
 > สาขา **`feature/v9-92-followups`** — ✅ **merge เข้า `main` แล้ว** (`d6b1e52`, owner เทสผ่านรอบ 5-6, 2026-12-04)
@@ -410,7 +412,7 @@
 | กฎ "วันที่เล่นจริง" (§25 / C13) | `ActivePlayDayTracker.cs` | ✅ เกณฑ์ **150** เป็น const ในโค้ด (**owner ตัดสิน Q9** — `Fixed_Economy_Balance.csv` ไม่มีโค้ดไหนอ่าน) · ไม่นับ `PassiveIncome` / `LoanDisbursement` / ขายคืน |
 | ตัวคูณความสุข | `CityScoreManager.cs` + `BuildingRules.json` | ✅ แถบใหม่ 0-9 / 10-49 / 50-79 / 80-100 ต่อกันครบ มีเทสกันช่องว่าง |
 | ระบบรอดข้าม scene | `BootstrapOrphanSystemParentFix.cs` | ✅ `PassiveIncomeSystem` + `CityBuildingSystem` ถูกเพิ่มเข้าบัญชีแล้ว (§9.2-LIFE) |
-| โบนัส synergy | `BuildingSynergyStaminaRegenBridge.cs` | ✅ SY007 เท่านั้น · อีก 7 คู่ยังไม่มีใครอ่าน — ดู §15.2-SY-DONE |
+| โบนัส synergy | `BuildingSynergySystem.cs` | ต่อครบ 10 คู่ใน feature/v9-synergy · รอผล Unity ดู [รายการทดสอบ](Synergy_V9_Handoff.md) |
 
 🔎 **ฝากไว้ดูตอน §16.3:** แผง Economy Dashboard ขึ้น `Income today` เท่ากับ**ยอดเงินตั้งต้นของวัน** ไม่ใช่รายได้จริง (เห็นในรอบ 7: Balance 354 / Income today 1254 / Expense 900) — ยังไม่ได้ตรวจ ไม่ใช่เรื่อง synergy → ✅ **แก้แล้ว 2026-12-19** ดู **§DASH-INCOME-142** / **§DASH-BASELINE-TIMING**
 

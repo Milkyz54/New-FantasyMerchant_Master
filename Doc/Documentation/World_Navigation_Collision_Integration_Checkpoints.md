@@ -1,5 +1,7 @@
 # World Navigation & Collision — Integration Checkpoints
 
+> **21 ธ.ค. 2026 · feature/v9-synergy** ดู [กฎทั้ง 10 คู่และวิธีทดสอบต่อ](../Dev/Synergy_V9_Handoff.md) สำหรับสาขานี้ เชื่อมโบนัสแล้ว รอยืนยันใน Unity ข้อมูล SY007 และ Crit ด้านล่างเป็นประวัติก่อนปรับ SY005 เป็นรายได้ห้องทดลอง และ SY009 เป็น ATK
+
 > ❗ **สรุปสถานะระบบรวม ให้ยึด** [`Doc/Dev/Project_Systems_Status.md`](../Dev/Project_Systems_Status.md) **(อัปเดท 2026-12-01)** — ไฟล์นี้คือ**เช็กพอยต์รายระบบพร้อมหลักฐาน**ของงานที่ปิดในรอบ 2026-11 (ยังใช้อ้างอิงได้)
 
 > **สถานะ 2026-06-24:** โค้ด NC-A/B/C/D ลงครบ · **เปิดระบบแล้ว** (re-run Phase NC) · EditMode **1142/1142** หลังเปิด · manual Play Mode รอ verify
