@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Farm;
 using NUnit.Framework;
 
 namespace FantasyMerchant.Tests.Editor
@@ -75,32 +76,24 @@ namespace FantasyMerchant.Tests.Editor
             }
         }
 
-        [Test]
-        public void SlowCropsStayBehindTheFastOnes()
+        private static float DailyMargin(string id)
         {
-            // §5.1 keeps the fast crops as the early-game answer. The slow ones are worth planting
-            // now, not better than planting Red Bean every morning.
-            int redBeanPerDay = (4 * SellPrice("RedBean") - 6) / 1;     // 1 day, yield 4, seed 6
-            int chiliPerDay = (3 * SellPrice("Chili") - 5) / 3;         // 3 days, yield 3, seed 5
-
-            Assert.Less(chiliPerDay, redBeanPerDay, "Chili must not overtake a one-day crop.");
-            Assert.Greater(chiliPerDay, 14, "The point of §5.1 was that slow crops are worth planting.");
+            Assert.IsTrue(CropCatalog.TryGetByCropId(id, out var crop));
+            int seed = ItemDatabase.GetNpcBuyPrice(crop.SeedItemId);
+            Assert.Greater(seed, 0);
+            return (crop.YieldCount * SellPrice(crop.HarvestItemId) - seed) / (float)crop.GrowDays;
         }
 
         [Test]
-        public void AppleStaysTheLongHaulCrop()
+        public void OrdinaryCropDailyMarginsStayInRange()
         {
-            // §5.1 asked for Apple to yield two and earn 23.8 a day. One apple per tree is the
-            // intended design (owner, 2026-11-30), so that figure was never reachable: a single
-            // 100-gold apple over eight days is 11.2 a day, and the owner accepted that.
-            //
-            // It is still the least profitable crop in the game and meant to be - eight days of
-            // waiting for one fruit. What changed is that it is no longer absurd: it was 3.1.
-            int applePerDay = (1 * SellPrice("Apple") - 10) / 8;        // 8 days, yield 1, seed 10
-            int lettucePerDay = (2 * SellPrice("Lettuce") - 8) / 6;     // 6 days, yield 2, seed 8
-
-            Assert.Greater(applePerDay, 10, "Apple was 3 gold a day; raising the price is the whole point.");
-            Assert.Less(applePerDay, lettucePerDay, "Apple is the long haul, below every other crop.");
+            foreach (string id in new[] { "Grass", "Cucumber", "Tomato", "RedBean", "Catnip",
+                                         "Grape", "Chili", "BellPepper", "Lettuce", "Apple" })
+                Assert.That(DailyMargin(id), Is.InRange(18f, 46f), id);
+            Assert.Less(DailyMargin("Chili"), DailyMargin("RedBean"));
+            Assert.Less(DailyMargin("Apple"), DailyMargin("Lettuce"));
+            Assert.IsTrue(CropCatalog.TryGetByCropId("Apple", out var apple));
+            Assert.AreEqual(1, apple.YieldCount);
         }
     }
 }

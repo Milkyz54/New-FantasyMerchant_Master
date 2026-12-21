@@ -97,8 +97,8 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void HouseUpgradeCostTable_ReturnsCosts_ForTier1And2()
         {
-            Assert.AreEqual(100000, HouseUpgradeCostTable.GetGoldCostToAdvanceFrom(1));
-            Assert.AreEqual(300000, HouseUpgradeCostTable.GetGoldCostToAdvanceFrom(2));
+            Assert.AreEqual(30000, HouseUpgradeCostTable.GetGoldCostToAdvanceFrom(1));
+            Assert.AreEqual(70000, HouseUpgradeCostTable.GetGoldCostToAdvanceFrom(2));
             Assert.AreEqual(-1, HouseUpgradeCostTable.GetGoldCostToAdvanceFrom(3));
         }
 
@@ -114,7 +114,7 @@ namespace FantasyMerchant.Tests.Editor
 
             GameObject ledgerGo = new GameObject("ledgerUp");
             LedgerSystem ledger = ledgerGo.AddComponent<LedgerSystem>();
-            ledger.SetStartingGold(450000);
+            ledger.SetStartingGold(150000);
             ledger.Initialize();
             AssignStaticSingleton(typeof(LedgerSystem), "Instance", ledger);
 
@@ -122,7 +122,7 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsTrue(HouseUpgradeService.TryPurchaseNextTier(out string msg1));
             Assert.IsNotEmpty(msg1);
             Assert.AreEqual(2, tierSys.CurrentTier);
-            Assert.AreEqual(350000, ledger.Gold);
+            Assert.AreEqual(120000, ledger.Gold);
 
             Assert.IsTrue(HouseUpgradeService.TryPurchaseNextTier(out string msg2));
             Assert.IsNotEmpty(msg2);
