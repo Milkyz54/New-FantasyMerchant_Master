@@ -104,7 +104,13 @@ namespace FantasyMerchant.UI
             }
 
             EquipmentDurabilityStore.SetCurrent(outId, EquipmentDurabilityRules.DefaultMaxDurability);
-            EquipmentUpgradeTierStore.SetTier(outId, 0);
+
+            // The upgrade level is kept by item name. The new copy goes to the bag as a +0 stack of its own; resetting
+            // the name as well took a +3 staff in the hand down to +0, and the 350 gold paid for it with it.
+            if (!IsWornByAnyHero(outId))
+            {
+                EquipmentUpgradeTierStore.SetTier(outId, 0);
+            }
 
             string display = ItemDatabase.GetItemDisplayName(outId);
             HeroInventorySystem hero = HeroInventorySystem.Instance;
@@ -125,5 +131,31 @@ namespace FantasyMerchant.UI
             message = "Crafted but storage is full.";
             return false;
         }
+
+        private static bool IsWornByAnyHero(string itemId)
+        {
+            EquipmentSystem gear = EquipmentSystem.Instance;
+            if (gear != null && (Same(gear.EquippedWeaponId, itemId) || Same(gear.EquippedArmorId, itemId)))
+            {
+                return true;
+            }
+
+            foreach (FantasyMerchant.Hero.HeroRosterEntryJson hero in FantasyMerchant.Hero.HeroProgressionDataCatalog.HeroRoster?.heroes
+                ?? new FantasyMerchant.Hero.HeroRosterEntryJson[0])
+            {
+                foreach (EquipmentFiveSlotKind slot in System.Enum.GetValues(typeof(EquipmentFiveSlotKind)))
+                {
+                    if (Same(HeroFiveSlotEquipmentStore.GetEquipped(hero.id, slot), itemId))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static bool Same(string a, string b) =>
+            !string.IsNullOrWhiteSpace(a) && string.Equals(a.Trim(), b, System.StringComparison.OrdinalIgnoreCase);
     }
 }
