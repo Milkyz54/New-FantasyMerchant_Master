@@ -5,15 +5,15 @@ namespace FantasyMerchant.Hero
 {
     /// <summary>
     /// Keeps the hero in the scene at the HP and attack of the active hero, its level and its rings
-    /// (<see cref="HeroStatsAndRingsRules"/>). It looks four times a second; max HP is only written when the total
-    /// changes or another scene's hero takes over, so a test or a menu that sets HP by hand is left alone.
+    /// (<see cref="HeroStatsAndRingsRules"/>). It looks four times a second. Max HP moves only by the change in what
+    /// the hero and the rings add, so HP set by hand (a test, the BAL-1 menu) is left alone, and the next scene's hero,
+    /// which PlayerVitalsScenePersistBridge brings over with the same max HP, is not given it twice.
     /// </summary>
     public sealed class HeroStatsAndRingsBridge : MonoBehaviour
     {
         private const float Interval = 0.25f;
         private static HeroStatsAndRingsBridge _instance;
-        private PlayerStats appliedTo;
-        private int appliedMaxHp = -1;
+        private int appliedHpExtra;
         private float nextCheck;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -48,12 +48,11 @@ namespace FantasyMerchant.Hero
             }
 
             HeroRingTotals rings = HeroStatsAndRingsRules.RingsNow();
-            int maxHp = Mathf.RoundToInt(HeroVitalsBalanceRules.RecommendedMaxHp) + HeroStatsAndRingsRules.HpExtraNow() + rings.Hp;
-            if (!ReferenceEquals(stats, appliedTo) || maxHp != appliedMaxHp)
+            int hpExtra = HeroStatsAndRingsRules.HpExtraNow() + rings.Hp;
+            if (hpExtra != appliedHpExtra)
             {
-                stats.ApplyHeroMaxHp(maxHp);
-                appliedTo = stats;
-                appliedMaxHp = maxHp;
+                stats.ApplyHeroMaxHp(stats.MaxHp + hpExtra - appliedHpExtra);
+                appliedHpExtra = hpExtra;
             }
 
             stats.SetHeroAttackBonuses(HeroStatsAndRingsRules.AttackExtraNow() + rings.Attack, rings.AttackPercent);
