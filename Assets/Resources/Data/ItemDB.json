@@ -1416,7 +1416,7 @@
       "category": "fishing_supply",
       "rarity": "Common",
       "sellPrice": 5,
-      "npcBuyPrice": 30,
+      "npcBuyPrice": 15,
       "npcShopId": "NolandShop"
     },
     {
@@ -1426,8 +1426,8 @@
       "nameEn": "Silver Bait",
       "category": "fishing_supply",
       "rarity": "Rare",
-      "sellPrice": 20,
-      "npcBuyPrice": 120,
+      "sellPrice": 10,
+      "npcBuyPrice": 23,
       "npcShopId": "NolandShop"
     },
     {
@@ -1437,8 +1437,8 @@
       "nameEn": "Gold Bait",
       "category": "fishing_supply",
       "rarity": "Legendary",
-      "sellPrice": 50,
-      "npcBuyPrice": 350,
+      "sellPrice": 15,
+      "npcBuyPrice": 34,
       "npcShopId": "NolandShop"
     },
     {

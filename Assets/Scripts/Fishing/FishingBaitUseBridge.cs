@@ -30,25 +30,22 @@ namespace FantasyMerchant.Fishing
             baitIdUsed = null;
             message = MissingBaitMessage;
 
-            if (FishingBaitHeroBagBridge.CountBait(GoldBaitId) > 0)
+            if (FishingBaitHeroBagBridge.CountBait(GoldBaitId) > 0 && FishingBaitHeroBagBridge.TryRemoveBait(GoldBaitId))
             {
-                FishingBaitHeroBagBridge.TryRemoveBait(GoldBaitId);
                 baitIdUsed = GoldBaitId;
                 message = "Used Gold Bait (+Legendary)";
                 return true;
             }
 
-            if (FishingBaitHeroBagBridge.CountBait(SilverBaitId) > 0)
+            if (FishingBaitHeroBagBridge.CountBait(SilverBaitId) > 0 && FishingBaitHeroBagBridge.TryRemoveBait(SilverBaitId))
             {
-                FishingBaitHeroBagBridge.TryRemoveBait(SilverBaitId);
                 baitIdUsed = SilverBaitId;
                 message = "Used Silver Bait (+Rare)";
                 return true;
             }
 
-            if (FishingBaitHeroBagBridge.CountBait(BasicBaitId) > 0)
+            if (FishingBaitHeroBagBridge.CountBait(BasicBaitId) > 0 && FishingBaitHeroBagBridge.TryRemoveBait(BasicBaitId))
             {
-                FishingBaitHeroBagBridge.TryRemoveBait(BasicBaitId);
                 baitIdUsed = BasicBaitId;
                 message = "Used Basic Bait";
                 return true;

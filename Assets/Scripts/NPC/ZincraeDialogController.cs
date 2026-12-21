@@ -62,7 +62,11 @@ namespace FantasyMerchant.NPC
             int hearts = sys != null ? sys.CurrentHearts : 0;
             bool full = sys != null && sys.CanOfferBossHeart;
             bool cutscene = sys != null && sys.FriendshipMaxCutscenePlayed;
-            string line = ZincraeDialogStateRules.ResolveGreeting(hearts, full, cutscene);
+            var stage = hearts >= 7 ? DialogueCatalog.Stage.CloseFriend :
+                hearts >= 3 ? DialogueCatalog.Stage.Friend : DialogueCatalog.Stage.Stranger;
+            string line = full ? ZincraeDialogStateRules.ResolveGreeting(hearts, true, cutscene)
+                : DialogueCatalog.Instance.GetLine("zincrae", stage);
+            if (string.IsNullOrWhiteSpace(line)) line = ZincraeDialogStateRules.ResolveGreeting(hearts, full, cutscene);
             if (sys != null)
             {
                 line += "  [" + hearts + "/" + ZincraeFriendshipRules.GetMaxHearts() + " ❤ · "

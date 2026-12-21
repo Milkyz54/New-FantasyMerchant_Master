@@ -232,6 +232,7 @@ namespace FantasyMerchant.UI
 
             FantasyMerchant.Economy.MerchantExpMilestoneStore.ClearForTests();
             FantasyMerchant.Hero.HeroSwapCooldownBridge.ClearCooldown();
+            FantasyMerchant.Farm.FarmGatherDepletionStore.ResetSession();
 
             // Day 1, 06:00. The reset that follows a night's sleep also brings TimeSystem along.
             GameClockSaveBridge.ClearSaved();

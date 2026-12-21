@@ -14,7 +14,6 @@ namespace FantasyMerchant.House
         private const string HostObjectName = "__PlacementCursor";
 
         private GameObject ghost;
-        private string selectedGuid;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureHost()
@@ -35,7 +34,6 @@ namespace FantasyMerchant.House
             if (sys == null || !sys.IsDecorationModeActive)
             {
                 DestroyGhost();
-                selectedGuid = null;
                 return;
             }
 
@@ -55,21 +53,26 @@ namespace FantasyMerchant.House
             if (sys.HasPendingPlacement)
             {
                 EnsureGhost();
-                ghost.transform.position = new Vector3(world.x, world.y, 0f);
+                ghost.transform.position = new Vector3(Mathf.Round(world.x), Mathf.Round(world.y), 0f);
+                ghost.GetComponent<SpriteRenderer>().color = sys.CanPlaceAt(world)
+                    ? new Color(0.4f, 1f, 0.55f, 0.65f) : new Color(1f, 0.3f, 0.25f, 0.65f);
+                string selectedGuid = sys.MovingGuid;
+                if ((Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace)) && !string.IsNullOrEmpty(selectedGuid))
+                {
+                    sys.CancelPlacement();
+                    sys.TryRemovePlaced(selectedGuid);
+                    return;
+                }
                 ghost.transform.rotation = Quaternion.Euler(0f, 0f, -sys.PendingPlacementRotationDegrees);
 
                 if (Input.GetMouseButtonDown(0) && !pointerOverUi)
                 {
-                    if (sys.TryPlaceAt(world))
-                    {
-                        selectedGuid = null;
-                    }
+                    sys.TryPlaceAt(world);
                 }
 
                 if (Input.GetMouseButtonDown(1) && !pointerOverUi)
                 {
                     sys.CancelPlacement();
-                    selectedGuid = null;
                 }
             }
             else
@@ -77,16 +80,14 @@ namespace FantasyMerchant.House
                 DestroyGhost();
                 if (Input.GetMouseButtonDown(0) && !pointerOverUi)
                 {
-                    // UX: LMB on placed piece = pick up (return to virtual inventory).
+                    // LMB previews a move. RMB cancels without touching the original.
                     FurniturePlacementObject hit = PickPlacedObject(world);
                     if (hit != null && !string.IsNullOrEmpty(hit.InstanceGuid))
                     {
-                        sys.TryRemovePlaced(hit.InstanceGuid);
-                        selectedGuid = null;
+                        sys.TryBeginMove(hit.InstanceGuid);
                         return;
                     }
 
-                    selectedGuid = null;
                 }
 
                 // Convenience: RMB on a placed piece removes it immediately (returns to virtual inventory).
@@ -96,17 +97,6 @@ namespace FantasyMerchant.House
                     if (hit != null && !string.IsNullOrEmpty(hit.InstanceGuid))
                     {
                         sys.TryRemovePlaced(hit.InstanceGuid);
-                        selectedGuid = null;
-                        return;
-                    }
-                }
-
-                bool removeKey = Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace);
-                if (!string.IsNullOrEmpty(selectedGuid) && removeKey)
-                {
-                    if (sys.TryRemovePlaced(selectedGuid))
-                    {
-                        selectedGuid = null;
                     }
                 }
             }

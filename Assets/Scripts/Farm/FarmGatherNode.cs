@@ -101,6 +101,7 @@ namespace FantasyMerchant.Farm
 
         public void Interact()
         {
+            if (depleted || remainingYield <= 0) return;
             FarmGatherSpec spec = FarmGatherRules.GetSpec(kind);
             if (!spec.IsValid)
             {
@@ -139,6 +140,7 @@ namespace FantasyMerchant.Farm
             UIManager.Instance?.ShowPrompt($"Gathered {spec.OutputQuantity} {materialName}");
 
             remainingYield--;
+            FarmGatherDepletionStore.RecordPartial(gameObject.scene.name, transform.position, remainingYield);
             if (remainingYield <= 0)
             {
                 Deplete();
@@ -171,6 +173,7 @@ namespace FantasyMerchant.Farm
         // does not refill it — it only refills once enough days have passed.
         private void RestoreDepletionState()
         {
+            remainingYield = FarmGatherDepletionStore.Remaining(gameObject.scene.name, transform.position, initialYield);
             if (!FarmGatherDepletionStore.TryGetDepletedDay(gameObject.scene.name, transform.position, out int day))
             {
                 return;

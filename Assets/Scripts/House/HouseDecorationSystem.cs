@@ -309,6 +309,7 @@ namespace FantasyMerchant.House
         public bool HasPendingPlacement => pickedUpItem != null && !string.IsNullOrWhiteSpace(pickedUpItem.itemId);
 
         public int PendingPlacementRotationDegrees => pendingRotationDegrees;
+        public string MovingGuid => pickedUpItem?.instanceGuid;
 
         public IReadOnlyList<FurnitureItem> GetPlacedItems()
         {
@@ -348,7 +349,7 @@ namespace FantasyMerchant.House
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(itemId) || !TryConsumeFromVirtualInventory(itemId.Trim(), 1))
+            if (string.IsNullOrWhiteSpace(itemId) || GetVirtualCount(itemId.Trim()) < 1)
             {
                 return;
             }
@@ -359,6 +360,36 @@ namespace FantasyMerchant.House
                 rotation = pendingRotationDegrees,
                 instanceGuid = null
             };
+        }
+
+        // Keep the committed object and inventory untouched until a valid click.
+        public bool TryBeginMove(string guid)
+        {
+            if (!inDecorationMode || HasPendingPlacement || string.IsNullOrWhiteSpace(guid)) return false;
+            var source = placed.Find(x => x.instanceGuid == guid);
+            if (source == null) return false;
+            pendingRotationDegrees = source.rotation;
+            pickedUpItem = new FurnitureItem { itemId = source.itemId, instanceGuid = guid, rotation = source.rotation };
+            return true;
+        }
+
+        public bool CanPlaceAt(Vector2 worldPos)
+        {
+            if (!inDecorationMode || !HasPendingPlacement) return false;
+            int tier = HouseTierSystem.Instance != null ? HouseTierSystem.Instance.CurrentTier : 1;
+            Vector2 pos = SnapWorldToGrid(worldPos);
+            if (!HouseLayoutResolver.GetPlacementBoundsWorld(tier).Contains(pos)) return false;
+            var layout = HouseLayoutResolver.GetLayoutEntry(tier);
+            Vector2 local = pos - new Vector2(0, HouseInteriorManager.WorldYOffset);
+            float spawnX = layout.exitLocalX + (layout.exitLocalX < 0f ? 1.5f : -1.5f);
+            if (Vector2.Distance(local, new Vector2(spawnX, layout.exitLocalY)) < 1f ||
+                Vector2.Distance(local, new Vector2(-layout.bedLocalX, layout.bedLocalY + 1.8f)) < 1f) return false;
+            if (Vector2.Distance(local, new Vector2(layout.exitLocalX, layout.exitLocalY)) < 1f ||
+                Vector2.Distance(local, new Vector2(layout.spawnLocalX, layout.spawnLocalY)) < 1f ||
+                Vector2.Distance(local, new Vector2(layout.bedLocalX, layout.bedLocalY)) < 1f) return false;
+            var cell = WorldToCell(pos);
+            return !occupiedCells.Contains(cell) || placed.Exists(x => x.instanceGuid == pickedUpItem.instanceGuid
+                && WorldToCell(new Vector2(x.posX, x.posY)) == cell);
         }
 
         public bool TryPlaceAt(Vector2 worldPos)
@@ -375,10 +406,23 @@ namespace FantasyMerchant.House
 
             Vector2 snapped = SnapWorldToGrid(worldPos);
             Vector2Int cell = WorldToCell(snapped);
-            if (occupiedCells.Contains(cell))
+            if (!CanPlaceAt(snapped)) return false;
+            if (!string.IsNullOrEmpty(pickedUpItem.instanceGuid))
             {
-                return false;
+                var source = placed.Find(x => x.instanceGuid == pickedUpItem.instanceGuid);
+                if (source == null) return false;
+                occupiedCells.Remove(WorldToCell(new Vector2(source.posX, source.posY)));
+                source.posX = snapped.x;
+                source.posY = snapped.y;
+                source.rotation = pendingRotationDegrees;
+                occupiedCells.Add(cell);
+                if (placementVisuals.TryGetValue(source.instanceGuid, out var visual) && visual != null)
+                    visual.transform.SetPositionAndRotation(snapped, Quaternion.Euler(0, 0, -source.rotation));
+                CancelPlacement();
+                OnPlacementsChanged?.Invoke();
+                return true;
             }
+            if (GetVirtualCount(pickedUpItem.itemId) < 1) return false;
 
             string guid = Guid.NewGuid().ToString("N");
             FurnitureItem placedItem = new FurnitureItem
@@ -392,12 +436,13 @@ namespace FantasyMerchant.House
 
             placed.Add(placedItem);
             occupiedCells.Add(cell);
+            CancelPlacement();
+            // Inventory listeners save immediately. Commit both halves before notifying them.
+            TryConsumeFromVirtualInventory(placedItem.itemId, 1);
             CreateOrUpdatePlacementVisual(placedItem, placementParent != null
                 ? placementParent
                 : HouseInteriorManager.Instance.GetInteriorRoot());
 
-            pickedUpItem = null;
-            pendingRotationDegrees = 0;
             OnPlacementsChanged?.Invoke();
             OnFurniturePlaced?.Invoke(placedItem);
             return true;
@@ -414,11 +459,6 @@ namespace FantasyMerchant.House
 
         public void CancelPlacement()
         {
-            if (pickedUpItem != null && !string.IsNullOrWhiteSpace(pickedUpItem.itemId))
-            {
-                AddToVirtualInventory(pickedUpItem.itemId, 1);
-            }
-
             pickedUpItem = null;
             pendingRotationDegrees = 0;
         }
@@ -492,6 +532,7 @@ namespace FantasyMerchant.House
 
         public void ReplacePlacementsFromSave(FurnitureItem[] items)
         {
+            CancelPlacement();
             placed.Clear();
             occupiedCells.Clear();
             ClearPlacementVisualsOnly();

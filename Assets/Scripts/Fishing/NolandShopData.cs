@@ -20,9 +20,9 @@ namespace FantasyMerchant.Fishing
 
         public static readonly NolandShopLine[] Stock =
         {
-            new NolandShopLine("NolandBaitBasic", 30),
-            new NolandShopLine("NolandBaitSilver", 120),
-            new NolandShopLine("NolandBaitGold", 350),
+            new NolandShopLine(FishingBaitUseBridge.BasicBaitId, FantasyMerchant.Economy.ItemDatabase.GetNpcBuyPrice(FishingBaitUseBridge.BasicBaitId)),
+            new NolandShopLine(FishingBaitUseBridge.SilverBaitId, FantasyMerchant.Economy.ItemDatabase.GetNpcBuyPrice(FishingBaitUseBridge.SilverBaitId)),
+            new NolandShopLine(FishingBaitUseBridge.GoldBaitId, FantasyMerchant.Economy.ItemDatabase.GetNpcBuyPrice(FishingBaitUseBridge.GoldBaitId)),
             new NolandShopLine("NolandFishFoodCommon", 5),
             new NolandShopLine("NolandFishFoodSpecial", 25),
         };

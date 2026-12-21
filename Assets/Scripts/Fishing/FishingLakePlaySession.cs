@@ -12,20 +12,20 @@ namespace FantasyMerchant.Fishing
 
         public static bool IsActive => s_host != null && s_host.IsSessionRunning;
 
-        public static void TryBegin(FishingSpot spot, bool skipBaitCheck = true)
+        public static void TryBegin(FishingSpot spot, bool skipBaitCheck = false, string baitId = null)
         {
             if (spot == null || IsActive)
             {
                 return;
             }
 
-            if (!skipBaitCheck && !FishingBaitUseBridge.TryConsumeBaitForCast(out _, out _))
+            if (!skipBaitCheck && !FishingBaitUseBridge.TryConsumeBaitForCast(out baitId, out _))
             {
                 return;
             }
 
             EnsureHost();
-            s_host.StartSession(spot);
+            s_host.StartSession(spot, baitId);
         }
 
         private static void EnsureHost()
@@ -68,8 +68,10 @@ namespace FantasyMerchant.Fishing
             }
         }
 
-        public void StartSession(FishingSpot spot)
+        private string castBait;
+        public void StartSession(FishingSpot spot, string baitId)
         {
+            castBait = baitId;
             activeSpot = spot;
             activeRarity = spot.ZoneRarity;
             sessionRunning = true;
@@ -130,6 +132,12 @@ namespace FantasyMerchant.Fishing
 
         private void Update()
         {
+            if (sessionRunning && (activeSpot == null || Input.GetKeyDown(KeyCode.Escape)))
+            {
+                StopAllCoroutines();
+                roundActive = sessionRunning = false;
+                return;
+            }
             if (!roundActive)
             {
                 return;
@@ -143,9 +151,9 @@ namespace FantasyMerchant.Fishing
             roundActive = false;
             if (miniGame.IsHit(indicatorPos, greenStart, greenWidth))
             {
-                ResolveCatch();
+                bool caught = ResolveCatch();
                 sessionRunning = false;
-                statusMessage = "Caught!";
+                FantasyMerchant.UI.UIManager.Instance?.ShowPrompt(caught ? "Caught!" : "Could not store catch. Check hero bag.");
             }
             else
             {
@@ -154,23 +162,12 @@ namespace FantasyMerchant.Fishing
             }
         }
 
-        private void ResolveCatch()
+        private bool ResolveCatch()
         {
-            if (fishingSystem == null)
-            {
-                return;
-            }
-
-            if (FishingRandomEvent.TryRollSpecialMaterial(out string specialId))
-            {
-                FishingCatchHeroBagBridge.TryGrantToActiveHero(specialId);
-                FishingSkillExpBridge.NotifyFishCaught(specialId);
-                return;
-            }
-
-            string fishId = FishingLakeCatchIdRules.MapLakeRollToFarmCatchId(fishingSystem.RollFishItemId());
-            FishingCatchHeroBagBridge.TryGrantToActiveHero(fishId);
-            FishingSkillExpBridge.NotifyFishCaught(fishId);
+            if (fishingSystem == null) return false;
+            string id = FishingRandomEvent.TryRollSpecialMaterial(out string special)
+                ? special : FishingLakeCatchIdRules.MapLakeRollToFarmCatchId(fishingSystem.RollFishWithBait(castBait));
+            return FishingCatchHeroBagBridge.TryStoreAndAwardExperience(id);
         }
 
         private void OnGUI()

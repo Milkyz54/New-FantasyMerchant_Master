@@ -22,6 +22,9 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
+            if (!farm.TryGetPen(penInstanceGuid, out var pen) || slotIndex < 0 || slotIndex >= pen.slots.Count
+                || !ItemDatabase.TryGetAnimalDefinition(pen.slots[slotIndex].animalDefId, out var animal)
+                || animal.feedItemId != feedId) return false;
             string heroId = FarmPlotHeroBagBridge.ResolveActiveHeroId();
             if (heroInv.CountItem(heroId, feedId) < 1)
             {

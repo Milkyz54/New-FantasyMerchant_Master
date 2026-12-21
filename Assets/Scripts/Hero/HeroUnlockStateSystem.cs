@@ -80,6 +80,8 @@ namespace FantasyMerchant.Hero
             }
 
             string id = heroId.Trim();
+            var roster = HeroProgressionDataCatalog.HeroRoster?.heroes;
+            if (roster == null || !Array.Exists(roster, h => h != null && h.id == id)) return false;
             if (activeHeroId == id)
             {
                 return true;
@@ -98,6 +100,8 @@ namespace FantasyMerchant.Hero
             }
 
             string id = heroId.Trim();
+            var roster = HeroProgressionDataCatalog.HeroRoster?.heroes;
+            if (roster == null || !Array.Exists(roster, h => h != null && h.id == id)) return false;
             if (unlockedHeroIds.Contains(id))
             {
                 return false;
@@ -134,13 +138,14 @@ namespace FantasyMerchant.Hero
                 }
             }
 
+            // A missing active id must not discard the rest of the saved roster.
+            unlockedHeroIds.Add(HeroProgressionRules.MerchantHeroId);
+            activeHeroId = HeroProgressionRules.MerchantHeroId;
             if (!string.IsNullOrWhiteSpace(activeId) && unlockedHeroIds.Contains(activeId.Trim()))
             {
-                activeHeroId = activeId.Trim();
-            }
-            else if (!unlockedHeroIds.Contains(activeHeroId))
-            {
-                ApplyDefaultNewGameState();
+                var roster = HeroProgressionDataCatalog.HeroRoster?.heroes;
+                if (roster != null && Array.Exists(roster, h => h != null && h.id == activeId.Trim()))
+                    activeHeroId = activeId.Trim();
             }
         }
 

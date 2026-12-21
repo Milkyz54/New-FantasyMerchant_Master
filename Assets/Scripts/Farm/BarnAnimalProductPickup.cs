@@ -104,7 +104,7 @@ namespace FantasyMerchant.Farm
             AnimalFarmSystem afs = AnimalFarmSystem.Instance;
             if (afs == null || !afs.TryCollectSlot(penInstanceGuid, slotIndex, out int qty))
             {
-                UIManager.Instance?.ShowPrompt("Nothing to collect.");
+                UIManager.Instance?.ShowPrompt("No product ready or hero bag full.");
                 return;
             }
 

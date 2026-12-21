@@ -1184,7 +1184,7 @@ namespace FantasyMerchant.Farm
                 AddMiniButton(row.transform, font, "Collect", () =>
                 {
                     bool ok = afs.TryCollectSlot(g, idx, out int qty);
-                    UIManager.Instance?.ShowPrompt(ok ? $"Collected product x{qty}." : "Nothing to collect.");
+                    UIManager.Instance?.ShowPrompt(ok ? $"Collected product x{qty}." : "No product ready or hero bag full.");
                     RefreshAnimalsListUi();
                 });
                 AddMiniButton(row.transform, font, "Remove", () =>

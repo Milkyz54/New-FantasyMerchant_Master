@@ -117,18 +117,20 @@ namespace FantasyMerchant.NPC
 
         private IEnumerator InteractRoutine()
         {
-            yield return ShowDialog("Greetings... I seek a cucumber... Cucumber");
+            yield return ShowDialog(DialogueCatalog.Instance.GetLine("kappa", DialogueCatalog.Stage.Stranger)
+                + " I seek a cucumber.");
 
             // A harvested cucumber is in the hero's bag; looking only in the old store, Kappa turned away
             // everyone who had grown one.
             if (FantasyMerchant.Inventory.InventoryGateway.TryRemoveAnywhere(cucumberItemId, 1))
             {
                 KappaBuffSystem.Instance?.ApplyKappaAtkBuff();
-                yield return ShowDialog("Ah, a cucumber! You have my blessing, merchant.");
+                yield return ShowDialog(DialogueCatalog.Instance.GetLine("kappa", DialogueCatalog.Stage.Friend)
+                    + " You have my blessing, merchant.");
             }
             else
             {
-                yield return ShowDialog("No cucumber? ...How disappointing.");
+                yield return ShowDialog("No cucumber? " + DialogueCatalog.Instance.GetLine("kappa", DialogueCatalog.Stage.CloseFriend));
             }
 
             // Disappear after interaction (spawn system will re-enable it later).

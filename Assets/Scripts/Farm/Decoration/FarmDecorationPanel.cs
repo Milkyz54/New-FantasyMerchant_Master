@@ -93,6 +93,8 @@ namespace FantasyMerchant.Farm
             }
 
             EnsureInstance();
+            if (FarmDecorationPanelHouseInteriorScopeRules.IsInsideHouseInterior())
+                FantasyMerchant.House.HouseDecorationSystem.Instance?.EnterDecorationMode();
             RobinTabPanelInventoryListenBridge.EnsureRegistered();
             EnsureCategoryStrip();
             if (panelRoot != null)

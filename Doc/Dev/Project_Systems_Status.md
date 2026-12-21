@@ -1,8 +1,6 @@
 # Fantasy Merchant — สถานะระบบ (เอกสารอ้างอิงหลัก)
 
-> **21 ธันวาคม 2026 เวลา 16:11 น. ไทย** [แก้ PlayerPrefs และผลเทสล่าสุด](PlayerPrefs_Test_Guard_2026-12-21.md) บน Mac ผ่าน EditMode 1,965/1,965 และ PlayMode 70/70 ฝั่ง Windows ผ่านการคอมไพล์ ยังรอรันบนเครื่องจริง ผล PlayerPrefs ด้านล่างเป็นประวัติก่อนแก้
-
-> **อัปเดต 21 ธ.ค. 2026 · 15:54 น. ไทย** [ผลล่าสุดและงานต่อที่บ้าน](Weather_Economy_Handoff_2026-12-21.md) · feature/v9-weather-synergy · จำลอง 96 รอบ ผ่าน WeatherEconomy 100/100, EditMode 1960/1961 และ PlayMode 70/70 ยังไม่ปิดบาลานซ์ ข้อมูลทดสอบด้านล่างเป็นรอบก่อน
+> **21 ธันวาคม 2026 เวลา 20:56 น. ไทย** [บันทึกงานและรายการตรวจหลังรวม 19 หมวด](Weather_Economy_Handoff_2026-12-21.md) · feature/v9-weather-synergy · Mac ผ่าน EditMode 2,005/2,005 และ PlayMode 71/71 จำลอง 96 × 120 วัน ยังรอตรวจ Windows และงานที่บ้าน ผลรอบก่อนด้านล่างเป็นประวัติ
 
 > **21 ธ.ค. 2026 · feature/v9-weather-synergy** [ผลตรวจอากาศและรายได้ 8 ผัง 90 วัน](Weather_Synergy_90d.md) · EditMode 1860/1861 · PlayMode 70/70 · ยังต้องเทียบงานอากาศที่บ้าน
 

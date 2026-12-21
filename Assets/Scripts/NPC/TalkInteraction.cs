@@ -122,7 +122,7 @@ namespace FantasyMerchant.NPC
             }
 
             // Heart event takes precedence over regular dialogue.
-            if (HeartEventSystem.Instance != null
+            if (DialoguePanel.Instance != null && HeartEventSystem.Instance != null
                 && HeartEventSystem.Instance.TryConsumePendingEvent(npcId, out HeartEventSystem.HeartEventInfo evt)
                 && evt != null)
             {
@@ -153,6 +153,9 @@ namespace FantasyMerchant.NPC
             }
 
             DialogueCatalog.Stage stage = DialogueCatalog.StageFromHearts(red, pink, married);
+            if (rel != null && rel.TryGetNPCData(npcId, out var data) && !data.dateable
+                && (stage == DialogueCatalog.Stage.Romantic || stage == DialogueCatalog.Stage.Married))
+                stage = DialogueCatalog.Stage.CloseFriend;
             string line = DialogueCatalog.Instance.GetLine(npcId, stage);
             if (string.IsNullOrWhiteSpace(line))
             {
