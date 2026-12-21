@@ -132,6 +132,161 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(expectedOverdue, finance.DelinquentDays);
         }
 
+        // ---- Dungeon dive model (2026-12-21, sim/dungeon-depth-by-day) ----
+        // Every dungeon entry starts on floor 1 (DungeonFloorAscendAuthority.PrepareDungeonEntry) and the
+        // stairs open only after every monster on the floor is dead, so a dive to floor N fights floors
+        // 1..N in order. The depth is capped by DiveFloorCapForDay and by the profile's dungeon time for
+        // the day; whatever was killed before the time ran out is carried home and sold.
+        // Not modelled: hero HP and food (a dive never fails, so the half-haul penalty never applies),
+        // crafting cost of the weapons, area hits (one target per swing), boss raids.
+        private const float DiveSwingSeconds = 0.5f;            // assumption: PlayerController has no attack cooldown, ~2 swings a second
+        private const float DiveApproachSecondsPerMonster = 3f; // assumption: walk to the monster and pick up its drop
+        private const float DiveStairsSeconds = 10f;            // assumption: walk to the stairs between two floors
+        private const float DiveSecondsPerEncounter = 30f;      // a profile's "encounters" x 30 s = its dungeon time a day (18 -> 540 s of the 900 s waking day)
+        private const float DiveBaseAttack = 10f;               // PlayerStats.attack default
+
+        private sealed class DiveMonster { public int floor; public string typeId; public int count; public float hp; }
+        private sealed class DiveDrop { public string itemId; public int min, max; public double chance; }
+        private struct DiveResult { public int floor, kills, hits; public float restSeconds, seconds; }
+
+        // Deepest floor a profile aims for that day: 2 in the first week, 3 -> 6 over days 8-30,
+        // 7 -> 10 over days 31-60, then the bottom of the dungeon.
+        private static int DiveFloorCapForDay(int day)
+        {
+            if (day <= 7) return 2;
+            if (day <= 30) return 3 + (day - 8) * 3 / 22;
+            if (day <= 60) return 7 + (day - 31) * 3 / 29;
+            return FantasyMerchant.Combat.Dungeon.DungeonFloorAscendRules.MaxFloor;
+        }
+
+        // The hero carries the merchant weapon line from WeaponCraftByHeroData.json: WP-MC01 Common in
+        // week one, WP-MC02 Rare from day 8, WP-MC03 Epic from day 31, WP-MC04 Legendary from day 61.
+        private static float DiveAttackForDay(int day, int[] weaponBonus)
+        {
+            int tier = day <= 7 ? 0 : day <= 30 ? 1 : day <= 60 ? 2 : 3;
+            return DiveBaseAttack + weaponBonus[tier];
+        }
+
+        private static int[] LoadMerchantWeaponBonuses()
+        {
+            string json = Resources.Load<TextAsset>("Data/WeaponCraftByHeroData").text;
+            var bonus = new int[4];
+            for (int i = 0; i < bonus.Length; i++)
+            {
+                var match = System.Text.RegularExpressions.Regex.Match(json,
+                    "\"id\"\\s*:\\s*\"WP-MC0" + (i + 1) + "\"[^}]*?\"attackBonus\"\\s*:\\s*(\\d+)");
+                Assert.IsTrue(match.Success, "WP-MC0" + (i + 1) + " attackBonus");
+                bonus[i] = int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+            }
+            return bonus;
+        }
+
+        // Monster mix and count per floor from DungeonFloors.csv; HP from the enemy prefab the row names,
+        // times DungeonFloorScaling.csv only on rows that do not skip floor scaling.
+        private static System.Collections.Generic.List<DiveMonster> LoadDiveMonsters()
+        {
+            var hpScale = new System.Collections.Generic.Dictionary<int, float>();
+            foreach (string raw in Resources.Load<TextAsset>("Data/DungeonFloorScaling").text.Split('\n'))
+            {
+                var p = raw.Trim().Split(',');
+                if (p.Length > 1 && int.TryParse(p[0], out int f))
+                    hpScale[f] = float.Parse(p[1], CultureInfo.InvariantCulture);
+            }
+            var hpField = typeof(SimpleEnemy).GetField("baseHp", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(hpField);
+            var list = new System.Collections.Generic.List<DiveMonster>();
+            foreach (string raw in Resources.Load<TextAsset>("Data/DungeonFloors").text.Split('\n'))
+            {
+                var p = raw.Trim().Split(',');
+                if (p.Length < 6 || !int.TryParse(p[0], out int floor)) continue;
+                var prefab = Resources.Load<GameObject>("Prefabs/Enemies/" + p[1]);
+                Assert.IsNotNull(prefab, p[1]);
+                var enemy = prefab.GetComponentInChildren<SimpleEnemy>(true);
+                Assert.IsNotNull(enemy, p[1]);
+                float hp = (float)hpField.GetValue(enemy);
+                if (p[4].Trim() != "1" && hpScale.TryGetValue(floor, out float scale)) hp *= scale;
+                list.Add(new DiveMonster { floor = floor, typeId = p[5].Trim(), count = int.Parse(p[2], CultureInfo.InvariantCulture), hp = hp });
+            }
+            Assert.IsNotEmpty(list);
+            return list;
+        }
+
+        private static System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<DiveDrop>> LoadDiveDrops()
+        {
+            var byKey = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<DiveDrop>>();
+            foreach (string raw in Resources.Load<TextAsset>("Data/DungeonItemDropTable").text.Split('\n'))
+            {
+                var p = raw.Trim().Split(',');
+                if (p.Length < 6 || !int.TryParse(p[0], out int floor)) continue;
+                string key = floor + "|" + p[5].Trim();
+                if (!byKey.TryGetValue(key, out var rows)) byKey[key] = rows = new System.Collections.Generic.List<DiveDrop>();
+                rows.Add(new DiveDrop
+                {
+                    itemId = p[1].Trim(),
+                    min = int.Parse(p[2], CultureInfo.InvariantCulture),
+                    max = int.Parse(p[3], CultureInfo.InvariantCulture),
+                    chance = double.Parse(p[4], CultureInfo.InvariantCulture)
+                });
+            }
+            return byKey;
+        }
+
+        // One dive from floor 1 down to the day's cap. Stamina is 1 per landed hit; when it runs short the
+        // hero sits and rests (HeroSitRestRules: stamina per tick, seconds per tick), which costs time.
+        private static DiveResult Dive(int day, float secondsAvailable, ref float stamina, float attack,
+            System.Collections.Generic.List<DiveMonster> monsters,
+            System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<DiveDrop>> drops,
+            System.Random rng, InventorySystem inventory, System.Collections.Generic.SortedSet<string> carried, ref int loot)
+        {
+            var result = new DiveResult();
+            if (secondsAvailable <= 0f) return result;
+            float perTick = FantasyMerchant.Hero.HeroSitRestRules.GetStaminaPerTick();
+            float tickSeconds = FantasyMerchant.Hero.HeroSitRestRules.GetTickIntervalSeconds();
+            int cap = DiveFloorCapForDay(day);
+            for (int floor = 1; floor <= cap; floor++)
+            {
+                if (floor > 1) result.seconds += DiveStairsSeconds;
+                bool cleared = true;
+                foreach (var monster in monsters)
+                {
+                    if (monster.floor != floor) continue;
+                    int hits = Mathf.Max(1, Mathf.CeilToInt(monster.hp / attack));
+                    drops.TryGetValue(floor + "|" + monster.typeId, out var rows);
+                    for (int i = 0; i < monster.count; i++)
+                    {
+                        int ticks = stamina >= hits ? 0 : Mathf.CeilToInt((hits - stamina) / perTick);
+                        float cost = DiveApproachSecondsPerMonster + hits * DiveSwingSeconds + ticks * tickSeconds;
+                        if (result.seconds + cost > secondsAvailable) { cleared = false; break; }
+                        stamina += ticks * perTick - hits;
+                        result.restSeconds += ticks * tickSeconds;
+                        result.seconds += cost;
+                        result.hits += hits;
+                        result.kills++;
+                        result.floor = floor;
+                        if (rows == null) continue;
+                        foreach (var drop in rows)
+                        {
+                            if (rng.NextDouble() >= drop.chance) continue;
+                            int amount = rng.Next(drop.min, drop.max + 1);
+                            inventory.AddItem(drop.itemId, amount);
+                            carried.Add(drop.itemId);
+                            loot += amount;
+                        }
+                    }
+                    if (!cleared) break;
+                }
+                if (!cleared) break;
+            }
+            return result;
+        }
+
+        private static int CountCarried(InventorySystem inventory, System.Collections.Generic.SortedSet<string> carried)
+        {
+            int total = 0;
+            foreach (string id in carried) total += inventory.GetCount(id);
+            return total;
+        }
+
         private static IEnumerable EconomyLayouts()
         {
             // Each scenario uses the same input schedule in all three comparisons.
@@ -209,10 +364,16 @@ namespace FantasyMerchant.Tests.Editor
                 int seed = ItemDatabase.GetNpcBuyPrice(def.SeedItemId);
                 Assert.Greater(seed, 0);
                 int next = 0, xp = 0, batch = 0;
-                int carry = inventory.GetCount("Cucumber") + inventory.GetCount("WoodLog") + inventory.GetCount("IronOre");
+                // Everything the run harvests or loots is tracked and sold; loot ids join as they first drop.
+                var carried = new System.Collections.Generic.SortedSet<string> { def.HarvestItemId };
+                int carry = CountCarried(inventory, carried);
                 string damaged = null;
-                // Sample the floor 2 / MS002 drop table. No floor-clear gold.
-                var drops = Resources.Load<TextAsset>("Data/DungeonItemDropTable").text.Split('\n');
+                // Dive from floor 1 each day, deeper as the days go (DiveFloorCapForDay). No floor-clear gold
+                // (DungeonFloorClearRewardPolicy): the income is the drops carried home.
+                var diveMonsters = LoadDiveMonsters();
+                var diveDrops = LoadDiveDrops();
+                int[] weaponBonus = LoadMerchantWeaponBonuses();
+                float diveSeconds = encounters * DiveSecondsPerEncounter;
                 for (int day = 1; day <= 120; day++)
                 {
                     cycle.ApplyLoadedTotalDaysElapsed(day - 1);
@@ -313,24 +474,12 @@ namespace FantasyMerchant.Tests.Editor
                             stamina -= batch * action;
                         }
                     }
-                    int kills = stamina >= 30 ? Mathf.Min(encounters, Mathf.FloorToInt(stamina - 30)) : 0;
                     int loot = 0;
-                    foreach (string line in drops)
-                    {
-                        if (!line.StartsWith("2,") || !line.Trim().EndsWith(",MS002")) continue;
-                        var parts = line.Trim().Split(',');
-                        double chance = double.Parse(parts[4], CultureInfo.InvariantCulture);
-                        for (int k = 0; k < kills; k++)
-                            if (rng.NextDouble() < chance)
-                            {
-                                int amount = rng.Next(int.Parse(parts[2]), int.Parse(parts[3]) + 1);
-                                inventory.AddItem(parts[1], amount);
-                                loot += amount;
-                            }
-                    }
+                    float attack = DiveAttackForDay(day, weaponBonus);
+                    var dive = Dive(day, diveSeconds, ref stamina, attack, diveMonsters, diveDrops, rng, inventory, carried, ref loot);
                     int sold = 0, sales = 0;
                     if (profile != "Merchant" || day % 3 == 0)
-                    foreach (string id in new[] { "Cucumber", "WoodLog", "IronOre" })
+                    foreach (string id in new System.Collections.Generic.List<string>(carried))
                     {
                         int count = inventory.GetCount(id);
                         if (count == 0) continue;
@@ -347,7 +496,7 @@ namespace FantasyMerchant.Tests.Editor
                         sales += paid;
                     }
                     carry += harvested + loot - sold;
-                    Assert.AreEqual(carry, inventory.GetCount("Cucumber") + inventory.GetCount("WoodLog") + inventory.GetCount("IronOre"));
+                    Assert.AreEqual(carry, CountCarried(inventory, carried));
                     xp += MerchantExpRules.SleepExpPerDay + MerchantExpRules.GetExpFromSaleGold(sales);
                     int beforeDebt = finance.OutstandingLoanDebt;
                     int due = finance.ActiveLoanDailyInstallment;
@@ -390,7 +539,7 @@ namespace FantasyMerchant.Tests.Editor
                         Assert.AreEqual(last, MarketDemandState.LastDecayDayIndex);
                         synergy.RescanFromBuildingSystem();
                     }
-                    report.AppendLine($"[V9SIM]{profile},{mode},{day},{season.CurrentSeason},{w},{balanceAfter},{sales},{passiveGold},{pnl},{debt},{finance.UnpaidMaintenanceDebt},{finance.DelinquentDays},{seedCost},{harvested},{loot},{sold},{level},{xp},{next},{synergy.ActiveEntries.Count},{regen},{capital},{repair},{loan},{installment},{result.opexCharged},{result.opexUnpaidRecordedAsDebt},{other},{clock.ElapsedMilliseconds},{carry},{score.GetLastNetCarbon()},{Mathf.RoundToInt(score.GetLastSentimentScore()*100f)},{building.GetDamagedPlacedGuids().Count},{weatherSeed}");
+                    report.AppendLine($"[V9SIM]{profile},{mode},{day},{season.CurrentSeason},{w},{balanceAfter},{sales},{passiveGold},{pnl},{debt},{finance.UnpaidMaintenanceDebt},{finance.DelinquentDays},{seedCost},{harvested},{loot},{sold},{level},{xp},{next},{synergy.ActiveEntries.Count},{regen},{capital},{repair},{loan},{installment},{result.opexCharged},{result.opexUnpaidRecordedAsDebt},{other},{clock.ElapsedMilliseconds},{carry},{score.GetLastNetCarbon()},{Mathf.RoundToInt(score.GetLastSentimentScore()*100f)},{building.GetDamagedPlacedGuids().Count},{weatherSeed},{dive.floor},{dive.kills},{dive.hits},{Mathf.RoundToInt(dive.restSeconds)},{Mathf.RoundToInt(dive.seconds)},{Mathf.RoundToInt(attack)}");
                 }
                 Debug.Log(report.ToString());
             }
