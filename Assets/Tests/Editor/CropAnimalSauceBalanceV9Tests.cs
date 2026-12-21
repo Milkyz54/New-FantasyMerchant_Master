@@ -126,16 +126,14 @@ namespace FantasyMerchant.Tests.Editor
                 }
             }
 
-            Assert.AreEqual(44, checkedRecipes);
+            Assert.AreEqual(75, checkedRecipes, "all 73 pieces of the hero gear table and the Steel Sword and Magic Shield");
         }
 
         private static bool IsThreeTimes(string gear, int raw)
         {
             int price = SellPrice(gear);
-            if (price == 0)
-            {
-                return false;                                                  // the best pieces cannot be sold at all
-            }
+            // Until 2026-12-21 the 31 strongest pieces had no price and could not be sold at all (owner: the same 3x).
+            Assert.Greater(price, 0, gear + " cannot be sold");
 
             Assert.AreEqual(raw * 3, price, gear);
             return true;

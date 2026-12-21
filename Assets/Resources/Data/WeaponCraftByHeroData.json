@@ -54,7 +54,7 @@
       "nameEn": "ไม้เท้าคริสตัล",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1440,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR000"
@@ -138,7 +138,7 @@
       "nameEn": "ดาบเงิน",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 885,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR001"
@@ -150,7 +150,7 @@
       "nameEn": "ดาบมังกร",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1665,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR001"
@@ -182,7 +182,7 @@
       "nameEn": "เกราะเหล็กกล้า",
       "category": "armor",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 570,
       "craftAt": "npc_craft",
       "defenseBonus": 25,
       "equipSlot": "Body"
@@ -192,7 +192,7 @@
       "nameEn": "เกราะเงิน",
       "category": "armor",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 705,
       "craftAt": "npc_craft",
       "defenseBonus": 40,
       "equipSlot": "Body"
@@ -244,7 +244,7 @@
       "nameEn": "ธนูเงิน",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 783,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR002"
@@ -256,7 +256,7 @@
       "nameEn": "ธนูผลึกดาว",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1386,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR002"
@@ -328,7 +328,7 @@
       "nameEn": "คทาเหล็ก",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 888,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR003"
@@ -340,7 +340,7 @@
       "nameEn": "คทาเงิน",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 1125,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR003"
@@ -352,7 +352,7 @@
       "nameEn": "คทาคริสตัลโบราณ",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1935,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR003"
@@ -384,7 +384,7 @@
       "nameEn": "ชุดผ้าเงิน",
       "category": "armor",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 288,
       "craftAt": "npc_craft",
       "defenseBonus": 10,
       "equipSlot": "Body"
@@ -394,7 +394,7 @@
       "nameEn": "ชุดคริสตัล",
       "category": "armor",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 990,
       "craftAt": "npc_craft",
       "defenseBonus": 18,
       "equipSlot": "Body"
@@ -413,7 +413,7 @@
       "nameEn": "แหวนเงินเวท",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 630,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -434,7 +434,7 @@
       "nameEn": "ค้อนเหล็กกล้า",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 570,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR004"
@@ -446,7 +446,7 @@
       "nameEn": "ค้อนเงินศักดิ์สิทธิ์",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 1065,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR004"
@@ -458,7 +458,7 @@
       "nameEn": "ค้อนแสงศักดิ์สิทธิ์",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1575,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR004"
@@ -490,7 +490,7 @@
       "nameEn": "โล่สะท้อนเวทย์",
       "category": "armor",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 1035,
       "craftAt": "npc_craft",
       "defenseBonus": 50,
       "equipSlot": "Body"
@@ -500,7 +500,7 @@
       "nameEn": "โล่ศักดิ์สิทธิ์",
       "category": "armor",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1920,
       "craftAt": "npc_craft",
       "defenseBonus": 70,
       "equipSlot": "Body"
@@ -560,7 +560,7 @@
       "nameEn": "กริชคู่เหล็กกล้า",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 540,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR005"
@@ -572,7 +572,7 @@
       "nameEn": "กริชเงิน",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 930,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR005"
@@ -584,7 +584,7 @@
       "nameEn": "กริชเงามืด",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1575,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR005"
@@ -616,7 +616,7 @@
       "nameEn": "ชุดเงามืด",
       "category": "armor",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 675,
       "craftAt": "npc_craft",
       "defenseBonus": 18,
       "equipSlot": "Body"
@@ -635,7 +635,7 @@
       "nameEn": "แหวนสังหาร",
       "category": "ring",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 630,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -656,7 +656,7 @@
       "nameEn": "หอกเงิน",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 570,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR006"
@@ -668,7 +668,7 @@
       "nameEn": "หอกมังกร",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 1380,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR006"
@@ -680,7 +680,7 @@
       "nameEn": "หอกลิ้นมังกร",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 2565,
       "craftAt": "npc_craft",
       "heroLockList": [
         "HR006"
@@ -702,7 +702,7 @@
       "nameEn": "เกราะมังกร",
       "category": "armor",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 585,
       "craftAt": "npc_craft",
       "defenseBonus": 30,
       "equipSlot": "Body"
@@ -712,7 +712,7 @@
       "nameEn": "เกราะมังกรโบราณ",
       "category": "armor",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 1290,
       "craftAt": "npc_craft",
       "defenseBonus": 48,
       "equipSlot": "Body"
@@ -722,7 +722,7 @@
       "nameEn": "เกราะลิ้นมังกร",
       "category": "armor",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1875,
       "craftAt": "npc_craft",
       "defenseBonus": 65,
       "equipSlot": "Body"
@@ -741,7 +741,7 @@
       "nameEn": "แหวนลิ้นมังกร",
       "category": "ring",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1080,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -777,7 +777,7 @@
       "nameEn": "แหวนคริสตัลโบราณ",
       "category": "ring",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 990,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     }

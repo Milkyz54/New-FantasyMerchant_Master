@@ -1483,7 +1483,7 @@
       "nameEn": "Merchant Weapon 04",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1440,
       "craftAt": "npc_craft",
       "attackBonus": 28,
       "heroLock": [
@@ -1583,7 +1583,7 @@
       "nameEn": "Warrior Weapon 03",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 885,
       "craftAt": "npc_craft",
       "attackBonus": 36,
       "heroLock": [
@@ -1597,7 +1597,7 @@
       "nameEn": "Warrior Weapon 04",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1665,
       "craftAt": "npc_craft",
       "attackBonus": 50,
       "heroLock": [
@@ -1635,7 +1635,7 @@
       "nameEn": "Warrior Armor 03",
       "category": "armor",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 570,
       "craftAt": "npc_craft",
       "defenseBonus": 25,
       "equipSlot": "Body"
@@ -1647,7 +1647,7 @@
       "nameEn": "Warrior Armor 04",
       "category": "armor",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 705,
       "craftAt": "npc_craft",
       "defenseBonus": 40,
       "equipSlot": "Body"
@@ -1709,7 +1709,7 @@
       "nameEn": "Archer Weapon 03",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 783,
       "craftAt": "npc_craft",
       "attackBonus": 34,
       "heroLock": [
@@ -1723,7 +1723,7 @@
       "nameEn": "Archer Weapon 04",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1386,
       "craftAt": "npc_craft",
       "attackBonus": 48,
       "heroLock": [
@@ -1809,7 +1809,7 @@
       "nameEn": "Mage Weapon 02",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 888,
       "craftAt": "npc_craft",
       "attackBonus": 28,
       "heroLock": [
@@ -1823,7 +1823,7 @@
       "nameEn": "Mage Weapon 03",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 1125,
       "craftAt": "npc_craft",
       "attackBonus": 42,
       "heroLock": [
@@ -1837,7 +1837,7 @@
       "nameEn": "Mage Weapon 04",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1935,
       "craftAt": "npc_craft",
       "attackBonus": 60,
       "heroLock": [
@@ -1875,7 +1875,7 @@
       "nameEn": "Mage Armor 03",
       "category": "armor",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 288,
       "craftAt": "npc_craft",
       "defenseBonus": 10,
       "equipSlot": "Body"
@@ -1887,7 +1887,7 @@
       "nameEn": "Mage Armor 04",
       "category": "armor",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 990,
       "craftAt": "npc_craft",
       "defenseBonus": 18,
       "equipSlot": "Body"
@@ -1910,7 +1910,7 @@
       "nameEn": "Mage Ring 02",
       "category": "ring",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 630,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -1935,7 +1935,7 @@
       "nameEn": "Paladin Weapon 02",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 570,
       "craftAt": "npc_craft",
       "attackBonus": 20,
       "heroLock": [
@@ -1949,7 +1949,7 @@
       "nameEn": "Paladin Weapon 03",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 1065,
       "craftAt": "npc_craft",
       "attackBonus": 30,
       "heroLock": [
@@ -1963,7 +1963,7 @@
       "nameEn": "Paladin Weapon 04",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1575,
       "craftAt": "npc_craft",
       "attackBonus": 44,
       "heroLock": [
@@ -2001,7 +2001,7 @@
       "nameEn": "Magic Shield",
       "category": "armor",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 1035,
       "craftAt": "npc_craft",
       "defenseBonus": 50,
       "equipSlot": "Body"
@@ -2013,7 +2013,7 @@
       "nameEn": "Paladin Armor 04",
       "category": "armor",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1920,
       "craftAt": "npc_craft",
       "defenseBonus": 70,
       "equipSlot": "Body"
@@ -2085,7 +2085,7 @@
       "nameEn": "Assassin Weapon 02",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 540,
       "craftAt": "npc_craft",
       "attackBonus": 28,
       "heroLock": [
@@ -2099,7 +2099,7 @@
       "nameEn": "Assassin Weapon 03",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 930,
       "craftAt": "npc_craft",
       "attackBonus": 42,
       "heroLock": [
@@ -2113,7 +2113,7 @@
       "nameEn": "Assassin Weapon 04",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1575,
       "craftAt": "npc_craft",
       "attackBonus": 60,
       "heroLock": [
@@ -2151,7 +2151,7 @@
       "nameEn": "Assassin Armor 03",
       "category": "armor",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 675,
       "craftAt": "npc_craft",
       "defenseBonus": 18,
       "equipSlot": "Body"
@@ -2174,7 +2174,7 @@
       "nameEn": "Assassin Ring 02",
       "category": "ring",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 630,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -2199,7 +2199,7 @@
       "nameEn": "Dragon Knight Weapon 02",
       "category": "weapon",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 570,
       "craftAt": "npc_craft",
       "attackBonus": 32,
       "heroLock": [
@@ -2213,7 +2213,7 @@
       "nameEn": "Dragon Knight Weapon 03",
       "category": "weapon",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 1380,
       "craftAt": "npc_craft",
       "attackBonus": 48,
       "heroLock": [
@@ -2227,7 +2227,7 @@
       "nameEn": "Dragon Knight Weapon 04",
       "category": "weapon",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 2565,
       "craftAt": "npc_craft",
       "attackBonus": 70,
       "heroLock": [
@@ -2253,7 +2253,7 @@
       "nameEn": "Dragon Knight Armor 02",
       "category": "armor",
       "rarity": "Rare",
-      "sellPrice": 0,
+      "sellPrice": 585,
       "craftAt": "npc_craft",
       "defenseBonus": 30,
       "equipSlot": "Body"
@@ -2265,7 +2265,7 @@
       "nameEn": "Dragon Knight Armor 03",
       "category": "armor",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 1290,
       "craftAt": "npc_craft",
       "defenseBonus": 48,
       "equipSlot": "Body"
@@ -2277,7 +2277,7 @@
       "nameEn": "Dragon Knight Armor 04",
       "category": "armor",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1875,
       "craftAt": "npc_craft",
       "defenseBonus": 65,
       "equipSlot": "Body"
@@ -2300,7 +2300,7 @@
       "nameEn": "Dragon Knight Ring 02",
       "category": "ring",
       "rarity": "Legendary",
-      "sellPrice": 0,
+      "sellPrice": 1080,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
@@ -2344,7 +2344,7 @@
       "nameEn": "Ring 04",
       "category": "ring",
       "rarity": "Epic",
-      "sellPrice": 0,
+      "sellPrice": 990,
       "craftAt": "npc_craft",
       "ringSlot": "both"
     },
