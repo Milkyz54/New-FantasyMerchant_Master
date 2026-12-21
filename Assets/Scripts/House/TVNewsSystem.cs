@@ -75,17 +75,21 @@ namespace FantasyMerchant.House
 
         public void RegenerateForDay(int gameDayIndex)
         {
-            WeatherSystem weather = UnityEngine.Object.FindFirstObjectByType<WeatherSystem>(
-                FindObjectsInactive.Include);
             DailyCycleSystem cycle = DailyCycleSystem.Instance;
-            float market = cycle != null ? cycle.GetMarketMultiplier() : 1f;
+            WeatherSystem weather = FantasyMerchant.Farm.DailyCycleEnvironmentResolver.ResolveWeatherSystem(cycle);
+            var season = Economy.SeasonalPriceRules.ResolveCurrentSeason(cycle);
+            string tip = "Check today's sell quote at the shop.";
+            if (season == SeasonType.Rainy && weather != null && weather.CurrentWeather == WeatherType.HeavyRain)
+                tip = "Heavy rain favors golden mushrooms in new forest spawns.";
+            if (season == SeasonType.Winter && weather != null && weather.CurrentWeather == WeatherType.Freezing)
+                tip = "Freezing weather favors ice fish in new forest spawns.";
             string weatherWord = weather != null ? weather.CurrentWeather.ToString() : "calm";
 
             todaysNews = new DailyNews
             {
                 gameDayIndex = gameDayIndex,
                 weatherLine = "Weather outlook: " + weatherWord + ".",
-                marketHighlightLine = "Town market mood: " + market.ToString("F2") + "x (season + weather).",
+                marketHighlightLine = tip,
                 upcomingEventLine = "Coming up: festival prep, dungeon notices, and merchant gossip."
             };
         }

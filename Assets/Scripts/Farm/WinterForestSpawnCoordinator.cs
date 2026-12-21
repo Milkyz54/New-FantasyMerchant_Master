@@ -107,7 +107,7 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            SpawnBatch(currentDay, dayIndex);
+            SpawnBatch(currentDay, dayIndex, dailyCycle);
             Debug.Log($"[WinterForest] Catch-up spawn {WinterForestWorldState.ActiveEntries.Count} entries (day {currentDay}).");
         }
 
@@ -139,11 +139,11 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            SpawnBatch(currentDay, dayIndex);
+            SpawnBatch(currentDay, dayIndex, dailyCycle);
             WinterForestVisualSync.SyncAllLoadedScenes();
         }
 
-        private static void SpawnBatch(int currentDay, int dayIndex)
+        private static void SpawnBatch(int currentDay, int dayIndex, DailyCycleSystem cycle)
         {
             if (!WinterForestPersistenceBridge.TryBeginSpawnBatch(currentDay))
             {
@@ -155,10 +155,12 @@ namespace FantasyMerchant.Farm
             int count = ForestDayNightSpawnMultiplier.ScaleSpawnCount(
                 WinterForestSpawnRules.RollSpawnCount((rollBase >> 8) % 100));
             var batch = new List<WinterForestSpawnEntry>(count);
+            var sky = DailyCycleEnvironmentResolver.ResolveWeatherSystem(cycle);
+            var weather = sky != null ? sky.CurrentWeather : WeatherType.Sunny;
             int slot = 0;
             for (int i = 0; i < count; i++)
             {
-                int typeRoll = (rollBase + i * 7919) % 100;
+                int typeRoll = ForestDayNightSpawnMultiplier.RollSlot(dayIndex, i, false, weather);
                 WinterForestSpawnKind kind = WinterForestSpawnRules.RollSpawnKind(typeRoll);
                 Vector2 pos = WinterForestSpawnRules.RollSpawnPosition(kind, slot++, dayIndex);
                 batch.Add(new WinterForestSpawnEntry
@@ -186,7 +188,7 @@ namespace FantasyMerchant.Farm
                 FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
             int dayIndex = cycle != null ? cycle.TotalDaysElapsed : 0;
             int currentDay = dayIndex + 1;
-            SpawnBatch(currentDay, dayIndex);
+            SpawnBatch(currentDay, dayIndex, cycle);
             WinterForestVisualSync.SyncAllLoadedScenes();
         }
     }

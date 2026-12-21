@@ -112,7 +112,7 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            SpawnBatch(currentDay, dayIndex);
+            SpawnBatch(currentDay, dayIndex, dailyCycle);
             Debug.Log($"[WildMushroom] Catch-up spawn (day {currentDay}, active={WildMushroomWorldState.ActiveEntries.Count}).");
         }
 
@@ -144,11 +144,11 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            SpawnBatch(currentDay, dayIndex);
+            SpawnBatch(currentDay, dayIndex, dailyCycle);
             WildMushroomVisualSync.SyncAllLoadedScenes();
         }
 
-        private static void SpawnBatch(int currentDay, int dayIndex)
+        private static void SpawnBatch(int currentDay, int dayIndex, DailyCycleSystem cycle)
         {
             if (!WildMushroomPersistenceBridge.TryBeginSpawnBatch(currentDay))
             {
@@ -160,10 +160,12 @@ namespace FantasyMerchant.Farm
             int count = ForestDayNightSpawnMultiplier.ScaleSpawnCount(
                 WildMushroomSpawnRules.RollSpawnCount((rollBase >> 8) % 100));
             var batch = new List<WildMushroomSpawnEntry>(count);
+            var sky = DailyCycleEnvironmentResolver.ResolveWeatherSystem(cycle);
+            var weather = sky != null ? sky.CurrentWeather : WeatherType.Sunny;
             int slot = 0;
             for (int i = 0; i < count; i++)
             {
-                int typeRoll = (rollBase + i * 7919) % 100;
+                int typeRoll = ForestDayNightSpawnMultiplier.RollSlot(dayIndex, i, true, weather);
                 string itemId = WildMushroomSpawnRules.RollMushroomItemId(typeRoll);
                 string sceneName = WildMushroomSpawnRules.ForestSceneName;
                 Vector2 pos = WildMushroomSpawnRules.RollSpawnPosition(sceneName, slot++, dayIndex);
@@ -191,7 +193,7 @@ namespace FantasyMerchant.Farm
                 FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
             int dayIndex = cycle != null ? cycle.TotalDaysElapsed : 0;
             int currentDay = dayIndex + 1;
-            SpawnBatch(currentDay, dayIndex);
+            SpawnBatch(currentDay, dayIndex, cycle);
             WildMushroomVisualSync.SyncAllLoadedScenes();
         }
     }

@@ -213,13 +213,19 @@ namespace FantasyMerchant.Tests.Editor
                 string damaged = null;
                 // Sample the floor 2 / MS002 drop table. No floor-clear gold.
                 var drops = Resources.Load<TextAsset>("Data/DungeonItemDropTable").text.Split('\n');
-                for (int day = 1; day <= 90; day++)
+                for (int day = 1; day <= 120; day++)
                 {
                     cycle.ApplyLoadedTotalDaysElapsed(day - 1);
                     weather.RollWeather(day, season.CurrentSeason);
                     if (mode.StartsWith("Sunny")) weather.RestoreSavedWeather(WeatherType.Sunny);
                     var w = weather.CurrentWeather;
-                    Assert.AreEqual(1.05f * season.GetMarketMultiplier(), pricing.GetMultiplier("Cucumber"), .0001f);
+                    float cucumberSeason = season.CurrentSeason == SeasonType.Rainy ? 0.90f : season.GetMarketMultiplier();
+                    Assert.AreEqual(1.05f * cucumberSeason, pricing.GetMultiplier("Cucumber"), .0001f);
+                    if (day == 81)
+                    {
+                        Assert.AreEqual(1.30f, pricing.GetMultiplier("FishMeat"), .0001f);
+                        Assert.AreEqual(1f, pricing.GetMultiplier("IceFish"), .0001f);
+                    }
                     if (day == 1)
                     {
                         int buy = ItemDatabase.GetNpcBuyPrice("CucumberSeed");
@@ -366,7 +372,7 @@ namespace FantasyMerchant.Tests.Editor
                     int installment = Mathf.Min(due, Mathf.Max(0, beforeDebt - debt));
                     int other = start + gross + loan - capital - repair - seedCost - result.opexCharged - installment - balanceAfter;
                     Assert.GreaterOrEqual(other, 0);
-                    if (day == 30 || day == 80)
+                    if (day == 30 || day == 80 || day == 120)
                     {
                         MarketDemandState.Capture(out var itemIds, out var q, out int last);
                         MarketDemandState.ResetForTests();

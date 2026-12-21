@@ -73,6 +73,14 @@ namespace FantasyMerchant.Economy
             float csvMultiplier = multiplierByItem.TryGetValue(itemId, out float value) ? value : defaultMultiplier;
             var cycle = dailyCycle != null ? dailyCycle : DailyCycleSystem.Instance;
             float seasonMultiplier = cycle != null ? cycle.GetSeasonMarketMultiplier() : 1f;
+            if (cycle != null)
+            {
+                // A product-specific shift replaces the town trend, never stacks with it.
+                float special = SeasonalPriceRules.GetMultiplier(itemId, SeasonalPriceRules.ResolveCurrentSeason(cycle));
+                if (special != 1f || string.Equals(itemId, "IceFish", System.StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(itemId, "MagicFruit", System.StringComparison.OrdinalIgnoreCase))
+                    seasonMultiplier = special;
+            }
             return Mathf.Max(0f, csvMultiplier * seasonMultiplier);
         }
     }

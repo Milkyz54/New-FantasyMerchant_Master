@@ -215,6 +215,72 @@
       "sellPrice": 30
     },
     {
+      "id": "SHR001",
+      "nameTh": "เห็ดสีน้ำตาล",
+      "nameEn": "Brown Mushroom",
+      "category": "forage",
+      "rarity": "Common",
+      "sellPrice": 20
+    },
+    {
+      "id": "SHR002",
+      "nameTh": "เห็ดแดง",
+      "nameEn": "Red Mushroom",
+      "category": "forage",
+      "rarity": "Uncommon",
+      "sellPrice": 40
+    },
+    {
+      "id": "SHR003",
+      "nameTh": "เห็ดพิษ",
+      "nameEn": "Poison Mushroom",
+      "category": "forage",
+      "rarity": "Common",
+      "sellPrice": 0
+    },
+    {
+      "id": "SHR004",
+      "nameTh": "เห็ดทอง",
+      "nameEn": "Golden Mushroom",
+      "category": "forage",
+      "rarity": "Rare",
+      "sellPrice": 120
+    },
+    {
+      "id": "WinterMushroom",
+      "nameTh": "เห็ดหนาว",
+      "nameEn": "Winter Mushroom",
+      "category": "forage",
+      "rarity": "Uncommon",
+      "sellPrice": 45
+    },
+    {
+      "id": "DeerMeat",
+      "nameTh": "เนื้อกวาง",
+      "nameEn": "Venison",
+      "category": "animal_product",
+      "rarity": "Uncommon",
+      "sellPrice": 100
+    },
+    {
+      "id": "IceFish",
+      "nameTh": "ปลาน้ำแข็ง",
+      "nameEn": "Ice Fish",
+      "category": "fish",
+      "rarity": "Rare",
+      "sellPrice": 140
+    },
+    {
+      "id": "TL002",
+      "nameTh": "ยารักษาเชื้อรา",
+      "nameEn": "Fungicide",
+      "category": "consumable",
+      "rarity": "Common",
+      "sellPrice": 5,
+      "npcBuyPrice": 20,
+      "npcShopId": "SeedShop"
+    },
+    {
       "id": "FishMeat",
       "nameTh": "เนื้อปลา",
       "nameEn": "Fish Meat",
@@ -382,6 +448,38 @@
       "category": "natural",
       "rarity": "Rare",
       "sellPrice": 80
+    },
+    {
+      "id": "WinterVenisonStew",
+      "docId": "FD-NEW01",
+      "nameTh": "สตูเนื้อกวางเห็ดหนาว",
+      "nameEn": "Winter Venison Stew",
+      "category": "food",
+      "sellPrice": 180
+    },
+    {
+      "id": "IceFishSoup",
+      "docId": "FD-NEW02",
+      "nameTh": "ซุปปลาน้ำแข็งเห็ดหนาว",
+      "nameEn": "Ice Fish Soup",
+      "category": "food",
+      "sellPrice": 230
+    },
+    {
+      "id": "ForestMushroomSoup",
+      "docId": "FD-NEW03",
+      "nameTh": "ซุปเห็ดป่า",
+      "nameEn": "Forest Mushroom Soup",
+      "category": "food",
+      "sellPrice": 75
+    },
+    {
+      "id": "GoldenMushroomSkewer",
+      "docId": "FD-NEW04",
+      "nameTh": "เห็ดทองเสียบไม้",
+      "nameEn": "Golden Mushroom Skewer",
+      "category": "food",
+      "sellPrice": 175
     },
     {
       "id": "FriedEgg",

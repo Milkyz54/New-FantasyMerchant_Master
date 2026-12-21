@@ -1,5 +1,4 @@
 using FantasyMerchant.Core;
-using FantasyMerchant.Economy;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -70,16 +69,7 @@ namespace FantasyMerchant.Farm
 
         public void Interact()
         {
-            InventorySystem inv = InventorySystem.Instance ??
-                FindFirstObjectByType<InventorySystem>(FindObjectsInactive.Include);
-            if (inv == null)
-            {
-                UIManager.Instance?.ShowPrompt("Inventory unavailable");
-                return;
-            }
-
-            inv.AddItem(WinterForestSpawnRules.DeerMeatId, 1);
-            WinterForestWorldState.TryRemove(entryId);
+            if (!WinterForestWorldState.TryCollect(entryId)) return;
             UIManager.Instance?.ShowPrompt("Collected Deer Meat");
             Destroy(gameObject);
         }

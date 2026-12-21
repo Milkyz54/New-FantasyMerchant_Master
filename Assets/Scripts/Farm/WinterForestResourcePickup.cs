@@ -1,6 +1,5 @@
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
-using FantasyMerchant.Inventory;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -75,12 +74,11 @@ namespace FantasyMerchant.Farm
         public void Interact()
         {
             // Into the hero bag, which is what [I] shows — the legacy InventorySystem is invisible there.
-            if (!WorldItemPickupHeroBagBridge.TryCollectToActiveHeroBag(itemId, 1))
+            if (!WinterForestWorldState.TryCollect(entryId))
             {
                 return;
             }
 
-            WinterForestWorldState.TryRemove(entryId);
             string name = ItemDatabase.GetItemDisplayName(itemId);
             UIManager.Instance?.ShowPrompt($"Picked {name}");
             Destroy(gameObject);
