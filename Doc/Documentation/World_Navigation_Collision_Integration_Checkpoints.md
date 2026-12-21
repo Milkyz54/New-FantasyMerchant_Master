@@ -5013,3 +5013,27 @@ EditMode **1847/1847** · PlayMode **68/68**
 
 - [x] EditMode · PlayMode · negative control · ฉากจริง · ปุ่มจริง
 - [ ] **runtime จริง — รอ owner**
+
+## §FIX-15 — แก้ 15 จุดที่ไม่สมเหตุสมผลจากการตรวจรอบ 3 (2026-12-21)
+
+สาขาเดียวกับ §BALANCE-163 · owner: "แก้ที่ หมดเลย เทสทีเดียว" และตอบ 4 ข้อก่อนลงมือ (ดู `Doc/Dev/Economy_Simulation_16_3.md` รอบ 4) · แต่ละระบบเป็น commit ของตัวเอง · ไม่แตะไฟล์ล็อก
+
+| ระบบ | เทสอัตโนมัติ | ฉากจริง (ปุ่ม/คำสั่งเดียวกับปุ่ม) |
+|---|---|---|
+| เครื่องมือ: ซ่อม · ซื้อใหม่ · ของหายาก | `FarmToolRepairAndRareToolV9Tests` | Repair tab มี 6 เครื่องมือ · ขวาน −20 → 100/100 · จอบซื้อ −95 → 100 · ขวานหายาก 199/200 |
+| อัปเกรดไม่หายตอนคราฟต์ซ้ำ | `CraftingACopyOfWornGearV9Tests` | — |
+| ของริมหาดวันละครั้ง | `LakeBeachOncePerDayV9Tests` | วันเดียวกันไม่กลับ · วันถัดไปกลับครบ |
+| เห็ดป่า / ของป่าฤดูหนาว | `WildAndWinterPickupsV9Tests` | วัน 41 ได้ Common Mushroom |
+| New Game ล้างตู้เสื้อผ้า | `NewGameProfileResetV9Tests.AFreshProfile_EmptiesTheHomeWardrobe` | ดาบ 3 เล่มหาย |
+| หินธรรมดา | `FarmGatherRulesTests` | Stone 4 จากพลั่วหายาก |
+| ตกปลา | `FishingOddsV9Tests` | Noland 5 / 7 / 12 |
+| อาหาร · เนื้อไก่ · น้ำ | `FoodSourcesAndPricesV9Tests` | ปลาย่าง 37 · เนื้อไก่ 43 · น้ำ 10 |
+| ราคาชุด 31 ชิ้น | `CropAnimalSauceBalanceV9Tests` (75 ชิ้น) | — |
+| ฮีโร่ + แหวน | `HeroStatsAndRingsV9Tests` | 130/10 → DK 220/37 → แหวน 250 / 42.55 · ประตูไม่ซ้อน |
+| เลเวลฟาร์ม + อาคารวิจัย | `FarmLevelsAndResearchBuildingsV9Tests` | — |
+
+PlayMode ตก 3 ตัวรอบแรก (เทสกับดักตั้งเลือด 1,000 แล้วโดนตัวปรับเลือดฮีโร่ทับ) → แก้ให้ปรับเฉพาะส่วนต่าง `dda9c91` → **70/70** · EditMode **1,904** ผ่าน (ไม่นับตัวจำลอง 2 ตัว)
+เมนูเทส: `FantasyMerchant → Debug → BAL-1 Balance → Break My Farm Tools` · `Give Me Rare Tools, Two Rings And Every Hero`
+
+- [x] EditMode · PlayMode · ฉากจริง
+- [ ] **runtime จริง — รอ owner**
