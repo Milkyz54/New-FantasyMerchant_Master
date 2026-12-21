@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using FantasyMerchant.City;
 using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Core;
+using FantasyMerchant.Equipment;
+using FantasyMerchant.Hero;
 using FantasyMerchant.Inventory;
 using FantasyMerchant.Map;
 using FantasyMerchant.Player;
@@ -97,6 +99,60 @@ namespace FantasyMerchant.Tools.Editor
             DungeonFloorWarpPlayerPlacementBridge.PlacePlayerAfterAscendingToFloor(SkeletonFloor);
             PlayerStats.Instance?.ApplyRuntimeVitals(TestHp, 1000f, TestHp, 1000f);
             Debug.Log("[BAL-1] Floor 4. Skeletons have 200 HP and bite for 20. The 3000 HP are gone after a restart.");
+        }
+
+        [MenuItem(Root + "Break My Farm Tools", false, 2502)]
+        private static void BreakFarmTools()
+        {
+            if (!RequirePlayMode() || HeroInventorySystem.Instance == null)
+            {
+                return;
+            }
+
+            string hero = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+            foreach (string tool in new[] { "Axe", "Shovel", "Sickle", "Hoe", "WateringCan", "FishingRod" })
+            {
+                if (HeroInventorySystem.Instance.CountItem(hero, tool) <= 0)
+                {
+                    HeroInventorySystem.Instance.TryAddItem(hero, tool, 1);
+                }
+
+                EquipmentDurabilityStore.SetCurrent(tool, 0);
+            }
+
+            EquipmentDurabilitySaveBridge.CaptureAndSave();
+            HeroInventorySaveBridge.CaptureAndSave();
+            Debug.Log("[BAL-1] Six broken tools are in the hero bag (I). H > Repair mends each for 20 gold.");
+        }
+
+        [MenuItem(Root + "Give Me Rare Tools, Two Rings And Every Hero", false, 2503)]
+        private static void GiveRareToolsRingsAndHeroes()
+        {
+            if (!RequirePlayMode() || HeroInventorySystem.Instance == null || HeroUnlockStateSystem.Instance == null)
+            {
+                return;
+            }
+
+            string hero = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+            foreach (string id in new[] { "RareAxe", "RareShovel", "RareSickle", "RareHoe", "RG-MC02" })
+            {
+                if (!HeroInventorySystem.Instance.TryAddItem(hero, id, 1))
+                {
+                    Debug.LogWarning("[BAL-1] No room in the hero bag for " + id + ".");
+                }
+            }
+
+            // Each hero has a bag of his own; the Dragon Knight finds his ring when he takes over.
+            HeroInventorySystem.Instance.TryAddItem("HR006", "RG-DK01", 1);
+
+            foreach (string id in new[] { "HR001", "HR002", "HR003", "HR004", "HR005", "HR006" })
+            {
+                HeroUnlockStateSystem.Instance.UnlockHero(id);
+            }
+
+            HeroInventorySaveBridge.CaptureAndSave();
+            HeroProgressionSaveBridge.CaptureAndSave();
+            Debug.Log("[BAL-1] Four rare tools and Merchant Ring 02 are in the bag, a ring waits in the Dragon Knight's; every hero is unlocked.");
         }
 
         private static bool RequirePlayMode()
