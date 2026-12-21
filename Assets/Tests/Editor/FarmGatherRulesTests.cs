@@ -15,7 +15,7 @@ namespace FantasyMerchant.Tests.Editor
 
             FarmGatherSpec rock = FarmGatherRules.GetSpec(FarmGatherKind.Rock);
             Assert.AreEqual("Shovel", rock.RequiredToolId);
-            Assert.AreEqual("StoneOre", rock.OutputItemId);
+            Assert.AreEqual("GatherStone", rock.OutputItemId, "FarmEnhancement TL-SH01: a rock gives plain stone (MT-ST01)");
 
             FarmGatherSpec grass = FarmGatherRules.GetSpec(FarmGatherKind.GrassBush);
             Assert.AreEqual("Sickle", grass.RequiredToolId);

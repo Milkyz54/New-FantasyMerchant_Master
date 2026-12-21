@@ -63,7 +63,8 @@ namespace FantasyMerchant.Farm
                 case FarmGatherKind.Tree:
                     return new FarmGatherSpec("Axe", "WoodLog", 2, DefaultDurabilityCost, "Chop", TreeRespawnDays);
                 case FarmGatherKind.Rock:
-                    return new FarmGatherSpec("Shovel", "StoneOre", 2, DefaultDurabilityCost, "Mine", RockRespawnDays);
+                    // TL-SH01 "LMB ที่หิน → ได้ หิน (MT-ST01)": plain stone, 8 gold. StoneOre (40) is a dungeon mineral.
+                    return new FarmGatherSpec("Shovel", "GatherStone", 2, DefaultDurabilityCost, "Mine", RockRespawnDays);
                 case FarmGatherKind.GrassBush:
                     return new FarmGatherSpec("Sickle", "WildGrass", 2, DefaultDurabilityCost, "Cut", GrassRespawnDays);
                 case FarmGatherKind.ClayDeposit:
