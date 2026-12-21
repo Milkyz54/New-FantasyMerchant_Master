@@ -270,6 +270,13 @@ namespace FantasyMerchant.Economy
             delinquencySystem?.RecordPayment();
         }
 
+        private void ExtendTermForUnpaidBalance()
+        {
+            if (activeLoan == null || activeLoan.outstandingDebt <= 0 || activeLoan.remainingDays > 0) return;
+            int installment = Mathf.Max(1, activeLoan.dailyInstallment);
+            activeLoan.remainingDays = 1 + (activeLoan.outstandingDebt - 1) / installment;
+        }
+
         public void TickDailyFinance()
         {
             if (ledger == null)
@@ -304,9 +311,14 @@ namespace FantasyMerchant.Economy
                     lastLoanInstallmentPaid = true;
                     activeLoan.outstandingDebt = Mathf.Max(0, activeLoan.outstandingDebt - dueLoan);
                     activeLoan.remainingDays = Mathf.Max(0, activeLoan.remainingDays - 1);
-                    if (activeLoan.outstandingDebt == 0 || activeLoan.remainingDays == 0)
+                    // The original term excludes late penalties. Only a zero balance closes a loan.
+                    ExtendTermForUnpaidBalance();
+                    if (activeLoan.outstandingDebt == 0)
                     {
                         activeLoan = null;
+                        // Match manual payoff. An overdue loan must not keep triggering
+                        // sabotage once both the loan and unpaid maintenance are settled.
+                        if (unpaidMaintenanceDebt == 0) delinquentDays = 0;
                         delinquencySystem?.RecordPayment();
                     }
                 }
@@ -498,6 +510,11 @@ namespace FantasyMerchant.Economy
                     outstandingDebt = Mathf.Max(0, file.activeLoanAmount),
                     missPenaltyRate = Mathf.Max(0f, file.loanInterestRate)
                 };
+                // Older saves can carry a positive balance and zero remaining days.
+                if (activeLoan.dailyInstallment <= 0 && activeLoan.remainingDays == 0
+                    && TryGetLoanPlanTerms(activeLoan.planId, out LoanPlanTerms original))
+                    activeLoan.dailyInstallment = original.dailyInstallment;
+                ExtendTermForUnpaidBalance();
                 if (activeLoan.remainingDays > 0 && activeLoan.dailyInstallment <= 0 && activeLoan.outstandingDebt > 0)
                 {
                     activeLoan.dailyInstallment = Mathf.Max(1, Mathf.CeilToInt(activeLoan.outstandingDebt / (float)activeLoan.remainingDays));

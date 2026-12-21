@@ -15,13 +15,19 @@ namespace FantasyMerchant.Economy
 
         private readonly Dictionary<string, float> multiplierByItem = new Dictionary<string, float>();
 
+        // Bootstrap creates the market and pricing component independently on a blank scene.
+        internal static PriceVolatilitySystem Active { get; private set; }
+
+        private void OnDestroy()
+        {
+            if (Active == this) Active = null;
+        }
+
         public void Initialize()
         {
+            Active = this;
+            // Load before the phase changes. GetMultiplier still enforces the phase gate.
             multiplierByItem.Clear();
-            if (GamePhaseManager.Current < GamePhase.Phase3)
-            {
-                return;
-            }
 
             TextAsset csv = volatilityCsv != null ? volatilityCsv : Resources.Load<TextAsset>(resourcesCsvPath);
             if (csv == null)
@@ -65,7 +71,8 @@ namespace FantasyMerchant.Economy
             }
 
             float csvMultiplier = multiplierByItem.TryGetValue(itemId, out float value) ? value : defaultMultiplier;
-            float seasonMultiplier = dailyCycle != null ? dailyCycle.GetSeasonMarketMultiplier() : 1f;
+            var cycle = dailyCycle != null ? dailyCycle : DailyCycleSystem.Instance;
+            float seasonMultiplier = cycle != null ? cycle.GetSeasonMarketMultiplier() : 1f;
             return Mathf.Max(0f, csvMultiplier * seasonMultiplier);
         }
     }

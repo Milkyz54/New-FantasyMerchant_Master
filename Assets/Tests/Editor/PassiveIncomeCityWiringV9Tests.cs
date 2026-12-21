@@ -22,7 +22,7 @@ namespace FantasyMerchant.Tests.Editor
     /// the way the running game does and leaves the reference empty, so it fails if the fallback is ever
     /// removed. A test that hands the code its dependency cannot discover that nobody else does.</para>
     /// </summary>
-    public class PassiveIncomeCityWiringV9Tests
+    public partial class PassiveIncomeCityWiringV9Tests
     {
         /// <summary>SE003 Recovery, incomePerDay 100 — not Residential, so the water service leaves it alone.</summary>
         private const string EarnerId = "SE003";
