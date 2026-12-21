@@ -49,7 +49,8 @@ namespace FantasyMerchant.Fishing
         }
 
         public static float RareBonusNow() =>
-            RareBonus(CastBaitId, CastRodId, SkillMilestoneBonusRules.FishingBonusNow(SkillMilestoneBonusRules.RareFishChance));
+            RareBonus(CastBaitId, CastRodId, SkillMilestoneBonusRules.FishingBonusNow(SkillMilestoneBonusRules.RareFishChance)
+                + HeroStatsAndRingsRules.RingsNow().RareFishPercent / 100f);
 
         public static float LegendaryBonusNow() =>
             LegendaryBonus(CastBaitId, CastRodId, SkillMilestoneBonusRules.FishingBonusNow(SkillMilestoneBonusRules.SpecialFishChance));

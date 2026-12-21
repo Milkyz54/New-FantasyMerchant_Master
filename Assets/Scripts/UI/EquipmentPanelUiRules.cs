@@ -22,6 +22,12 @@ namespace FantasyMerchant.UI
 
         public static string FormatBonusLine(string itemId)
         {
+            string ring = FantasyMerchant.Hero.HeroStatsAndRingsRules.DescribeRing(itemId);
+            if (!string.IsNullOrEmpty(ring))
+            {
+                return ring;
+            }
+
             if (!EquipmentDefenseDamageBridge.TryGetBonuses(itemId, out int baseAtk, out int baseDef))
             {
                 return "no bonus";

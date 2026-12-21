@@ -27,6 +27,7 @@ namespace FantasyMerchant.Hero
             int amount = isHarvest
                 ? FarmingSkillExpRules.ResolveHarvestExp(cropId, growDays, levelBefore)
                 : FarmingSkillExpRules.ResolvePlantExp(cropId, growDays, levelBefore);
+            amount = HeroStatsAndRingsRules.ScaleUp(amount, HeroStatsAndRingsRules.RingsNow().FarmExpPercent);
             if (amount > 0)
             {
                 skills.AddFarmingExp(heroId, amount);

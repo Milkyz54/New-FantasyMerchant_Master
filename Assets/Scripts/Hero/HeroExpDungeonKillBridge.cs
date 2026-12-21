@@ -72,7 +72,7 @@ namespace FantasyMerchant.Hero
             int killExp = HeroExpDungeonKillRules.ResolveKillExp(enemy.MonsterTypeId, IsNightForBonus());
             if (killExp > 0)
             {
-                progression.AddExp(heroId, killExp);
+                progression.AddExp(heroId, HeroStatsAndRingsRules.ScaleUp(killExp, HeroStatsAndRingsRules.RingsNow().HeroExpPercent));
             }
 
             TryGrantFloorClearBonus(progression, heroId);
@@ -102,7 +102,7 @@ namespace FantasyMerchant.Hero
             int bonus = HeroExpDungeonKillRules.GetFloorClearBonus(floor);
             if (bonus > 0)
             {
-                progression.AddExp(heroId, bonus);
+                progression.AddExp(heroId, HeroStatsAndRingsRules.ScaleUp(bonus, HeroStatsAndRingsRules.RingsNow().HeroExpPercent));
             }
         }
 

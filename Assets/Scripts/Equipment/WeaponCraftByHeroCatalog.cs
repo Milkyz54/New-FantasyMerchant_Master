@@ -20,6 +20,20 @@ namespace FantasyMerchant.Equipment
         public string craftAt;
         public string heroLock;
         public string[] heroLockList;
+
+        // What a worn ring gives (WeaponCraft_ByHero_v1_2). Effects with no mechanism in the game (crit, evasion, burn,
+        // lifesteal, attack speed, gold drop) are written as the same average gain (owner 2026-12-21). 0 on the rest.
+        public int ringHp;
+        public int ringAttack;
+        public int ringAttackPercent;
+        public int ringDamageTakenPercent;
+        public int ringDropPercent;
+        public int ringShopDiscountPercent;
+        public int ringFoodHealPercent;
+        public int ringHeroExpPercent;
+        public int ringFarmExpPercent;
+        public int ringFishExpPercent;
+        public int ringRareFishPercent;
     }
 
     [Serializable]

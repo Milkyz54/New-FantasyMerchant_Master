@@ -29,7 +29,7 @@ namespace FantasyMerchant.Economy
                 return false;
             }
 
-            int unit = ItemDatabase.GetNpcBuyPrice(id);
+            int unit = FantasyMerchant.Hero.HeroStatsAndRingsRules.ApplyShopDiscount(ItemDatabase.GetNpcBuyPrice(id));
             if (unit <= 0)
             {
                 return false;

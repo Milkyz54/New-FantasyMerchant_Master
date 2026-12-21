@@ -50,7 +50,7 @@ namespace FantasyMerchant.Hero
             PlayerStats stats = PlayerStats.Instance;
             if (stats != null && hasRecovery)
             {
-                int hp = HeroFoodRecoveryRules.ComputeAppliedHp(stats.CurrentHp, stats.MaxHp, entry.hpBonus);
+                int hp = HeroFoodRecoveryRules.ComputeAppliedHp(stats.CurrentHp, stats.MaxHp, HeroStatsAndRingsRules.ScaleFoodHeal(entry.hpBonus));
                 int st = HeroFoodRecoveryRules.ComputeAppliedStamina(stats.CurrentStamina, stats.MaxStamina,
                     entry.staminaBonus);
                 if (hp > 0)

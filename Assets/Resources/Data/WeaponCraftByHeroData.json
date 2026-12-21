@@ -98,7 +98,8 @@
       "rarity": "Common",
       "sellPrice": 360,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringDropPercent": 5
     },
     {
       "id": "RG-MC02",
@@ -107,7 +108,9 @@
       "rarity": "Rare",
       "sellPrice": 450,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringDropPercent": 10,
+      "ringShopDiscountPercent": 3
     },
     {
       "id": "WP-WR01",
@@ -204,7 +207,8 @@
       "rarity": "Common",
       "sellPrice": 150,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringHp": 15
     },
     {
       "id": "RG-WR02",
@@ -213,7 +217,9 @@
       "rarity": "Rare",
       "sellPrice": 435,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringHp": 20,
+      "ringDamageTakenPercent": 5
     },
     {
       "id": "WP-AR01",
@@ -300,7 +306,8 @@
       "rarity": "Common",
       "sellPrice": 198,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringAttackPercent": 5
     },
     {
       "id": "RG-AR02",
@@ -309,7 +316,9 @@
       "rarity": "Rare",
       "sellPrice": 495,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringAttack": 5,
+      "ringAttackPercent": 5
     },
     {
       "id": "WP-MG01",
@@ -406,7 +415,8 @@
       "rarity": "Common",
       "sellPrice": 360,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringAttackPercent": 5
     },
     {
       "id": "RG-MG02",
@@ -415,7 +425,8 @@
       "rarity": "Rare",
       "sellPrice": 630,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringAttackPercent": 15
     },
     {
       "id": "WP-PL01",
@@ -532,7 +543,8 @@
       "rarity": "Common",
       "sellPrice": 210,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringHp": 25
     },
     {
       "id": "RG-PL02",
@@ -541,7 +553,9 @@
       "rarity": "Rare",
       "sellPrice": 630,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringHp": 40,
+      "ringFoodHealPercent": 5
     },
     {
       "id": "WP-AS01",
@@ -628,7 +642,9 @@
       "rarity": "Rare",
       "sellPrice": 405,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringAttackPercent": 4,
+      "ringDamageTakenPercent": 5
     },
     {
       "id": "RG-AS02",
@@ -637,7 +653,8 @@
       "rarity": "Epic",
       "sellPrice": 630,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringAttackPercent": 10
     },
     {
       "id": "WP-DK01",
@@ -734,7 +751,9 @@
       "rarity": "Rare",
       "sellPrice": 240,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringHp": 30,
+      "ringAttackPercent": 15
     },
     {
       "id": "RG-DK02",
@@ -743,7 +762,10 @@
       "rarity": "Legendary",
       "sellPrice": 1080,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringHp": 50,
+      "ringAttackPercent": 30,
+      "ringDamageTakenPercent": 8
     },
     {
       "id": "RG-GL01",
@@ -752,7 +774,8 @@
       "rarity": "Common",
       "sellPrice": 150,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringHeroExpPercent": 5
     },
     {
       "id": "RG-GL02",
@@ -761,7 +784,8 @@
       "rarity": "Common",
       "sellPrice": 198,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringFarmExpPercent": 8
     },
     {
       "id": "RG-GL03",
@@ -770,7 +794,9 @@
       "rarity": "Common",
       "sellPrice": 198,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringFishExpPercent": 8,
+      "ringRareFishPercent": 3
     },
     {
       "id": "RG-GL04",
@@ -779,7 +805,10 @@
       "rarity": "Epic",
       "sellPrice": 990,
       "craftAt": "npc_craft",
-      "ringSlot": "both"
+      "ringSlot": "both",
+      "ringHeroExpPercent": 15,
+      "ringFarmExpPercent": 15,
+      "ringFishExpPercent": 15
     }
   ],
   "recipes": [

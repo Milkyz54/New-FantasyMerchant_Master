@@ -44,7 +44,7 @@ namespace FantasyMerchant.Hero
                 return false;
             }
 
-            int appliedHp = HeroFoodRecoveryRules.ComputeAppliedHp(stats.CurrentHp, stats.MaxHp, entry.hpBonus);
+            int appliedHp = HeroFoodRecoveryRules.ComputeAppliedHp(stats.CurrentHp, stats.MaxHp, HeroStatsAndRingsRules.ScaleFoodHeal(entry.hpBonus));
             int appliedSt = HeroFoodRecoveryRules.ComputeAppliedStamina(stats.CurrentStamina, stats.MaxStamina,
                 entry.staminaBonus);
             if (appliedHp > 0)

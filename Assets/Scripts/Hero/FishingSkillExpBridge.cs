@@ -14,6 +14,7 @@ namespace FantasyMerchant.Hero
             string heroId = HeroUnlockStateSystem.Instance?.ActiveHeroId ?? HeroProgressionRules.MerchantHeroId;
             int levelBefore = skills.GetFishingLevel(heroId);
             int amount = FishingSkillExpRules.ResolveCatchExp(fishItemId, levelBefore);
+            amount = HeroStatsAndRingsRules.ScaleUp(amount, HeroStatsAndRingsRules.RingsNow().FishExpPercent);
             if (amount > 0)
             {
                 skills.AddFishingExp(heroId, amount);

@@ -1,0 +1,133 @@
+using System.Linq;
+using FantasyMerchant.Equipment;
+using FantasyMerchant.Hero;
+using FantasyMerchant.Player;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace FantasyMerchant.Tests.Editor
+{
+    /// <summary>
+    /// Until 2026-12-21 nothing read a hero's base HP and attack or a ring's effect: the Dragon Knight fought exactly
+    /// like the Merchant, and a ring gave nothing. Owner: the Merchant stays at 130 / 10 and the others differ from him
+    /// as Hero_System_Design_v1_7 says; ring effects the game has no mechanism for become the same average gain.
+    /// </summary>
+    public sealed class HeroStatsAndRingsV9Tests
+    {
+        private const string FiveSlotKey = "fm.hero5slot.HR000";
+        private string backup;
+
+        [SetUp]
+        public void SetUp()
+        {
+            HeroProgressionDataCatalog.ResetForTests();
+            HeroProgressionDataCatalog.EnsureLoaded();
+            backup = PlayerPrefs.HasKey(FiveSlotKey) ? PlayerPrefs.GetString(FiveSlotKey) : null;
+            HeroFiveSlotEquipmentStore.ClearForTests();
+            HeroFiveSlotEquipmentStore.ClearSlot(HeroProgressionRules.MerchantHeroId, EquipmentFiveSlotKind.RingLeft);
+            HeroFiveSlotEquipmentStore.ClearSlot(HeroProgressionRules.MerchantHeroId, EquipmentFiveSlotKind.RingRight);
+            EquipmentDurabilityStore.ClearForTests();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (backup == null)
+            {
+                PlayerPrefs.DeleteKey(FiveSlotKey);
+            }
+            else
+            {
+                PlayerPrefs.SetString(FiveSlotKey, backup);
+            }
+
+            HeroFiveSlotEquipmentStore.ClearForTests();
+            EquipmentDurabilityStore.ClearForTests();
+        }
+
+        [TestCase("HR000", 130, 10)]
+        [TestCase("HR001", 160, 12)]
+        [TestCase("HR002", 120, 17)]
+        [TestCase("HR003", 110, 27)]
+        [TestCase("HR004", 180, 14)]
+        [TestCase("HR005", 130, 32)]
+        [TestCase("HR006", 220, 37)]
+        public void EachHero_HasItsOwnHpAndAttack_AtLevelOne(string heroId, int hp, int attack)
+        {
+            HeroRosterEntryJson hero = Hero(heroId), merchant = Hero("HR000");
+            Assert.AreEqual(hp, 130 + HeroStatsAndRingsRules.HpExtra(hero, merchant), heroId + " HP");
+            Assert.AreEqual(attack, 10 + HeroStatsAndRingsRules.AttackExtra(hero, merchant, 1), heroId + " ATK");
+        }
+
+        [Test]
+        public void Attack_GrowsWithLevel_ByThePlansFormula()
+        {
+            HeroRosterEntryJson merchant = Hero("HR000"), knight = Hero("HR006");
+            Assert.AreEqual(13, 10 + HeroStatsAndRingsRules.AttackExtra(merchant, merchant, 5), "8 x (1 + 0.08 x 4) = 10.56, rounds to 11");
+            Assert.AreEqual(170, 10 + HeroStatsAndRingsRules.AttackExtra(knight, merchant, 20), "35 x (1 + 0.2 x 19) = 168");
+        }
+
+        [Test]
+        public void EveryRing_DoesSomething()
+        {
+            foreach (string id in WeaponCraftByHeroCatalog.GetRecipeIds()
+                         .Select(r => { WeaponCraftByHeroCatalog.TryGetRecipe(r, out WeaponCraftByHeroRecipeJson x); return x.outputItemId; })
+                         .Where(i => i.StartsWith("RG-")))
+            {
+                Assert.IsFalse(string.IsNullOrEmpty(HeroStatsAndRingsRules.DescribeRing(id)), id + " gives nothing");
+            }
+
+            Assert.AreEqual("HP +20, damage taken -5%", HeroStatsAndRingsRules.DescribeRing("RG-WR02"));
+            Assert.AreEqual("hero EXP +15%, farming EXP +15%, fishing EXP +15%", HeroStatsAndRingsRules.DescribeRing("RG-GL04"));
+        }
+
+        [Test]
+        public void TwoRings_AddUp_AndABrokenOneGivesNothing()
+        {
+            string hero = HeroProgressionRules.MerchantHeroId;
+            HeroFiveSlotEquipmentStore.SetEquipped(hero, EquipmentFiveSlotKind.RingLeft, "RG-MC02");
+            HeroFiveSlotEquipmentStore.SetEquipped(hero, EquipmentFiveSlotKind.RingRight, "RG-MC01");
+            HeroRingTotals t = HeroStatsAndRingsRules.RingsNow();
+            Assert.AreEqual(15, t.DropPercent);
+            Assert.AreEqual(3, t.ShopDiscountPercent);
+            Assert.AreEqual(97, HeroStatsAndRingsRules.ApplyShopDiscount(100));
+            Assert.AreEqual(1.15f, HeroStatsAndRingsRules.DropChanceScale(), 1e-5f);
+
+            EquipmentDurabilityStore.SetCurrent("RG-MC02", 0);
+            Assert.AreEqual(5, HeroStatsAndRingsRules.RingsNow().DropPercent, "a broken ring is not worn for its effect");
+            Assert.AreEqual(100, HeroStatsAndRingsRules.ApplyShopDiscount(100));
+        }
+
+        [Test]
+        public void TheHero_TakesTheRingsHpAttackAndDamage()
+        {
+            var go = new GameObject("HeroStatsTestPlayer");
+            try
+            {
+                PlayerStats stats = go.AddComponent<PlayerStats>();
+                stats.ApplyBaseVitals(130f, 125f);
+                float bare = stats.Attack;
+                stats.SetHeroAttackBonuses(27f, 15);
+                Assert.AreEqual((bare + 27f) * 1.15f, stats.Attack, 0.01f);
+
+                stats.ApplyHeroMaxHp(220f);
+                Assert.AreEqual(220f, stats.MaxHp);
+                Assert.AreEqual(220, stats.CurrentHp, "a full bar stays full");
+                stats.TakeDamage(100, isAttack: false);
+                stats.ApplyHeroMaxHp(150f);
+                Assert.AreEqual(120, stats.CurrentHp, "the HP the hero has is kept");
+
+                HeroFiveSlotEquipmentStore.SetEquipped(HeroProgressionRules.MerchantHeroId, EquipmentFiveSlotKind.RingLeft, "RG-WR02");
+                Assert.AreEqual(19, HeroStatsAndRingsRules.ScaleDamageTaken(20), "-5%");
+                Assert.AreEqual(1, HeroStatsAndRingsRules.ScaleDamageTaken(1), "never down to nothing");
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        private static HeroRosterEntryJson Hero(string id) =>
+            HeroProgressionDataCatalog.HeroRoster.heroes.First(h => h.id == id);
+    }
+}

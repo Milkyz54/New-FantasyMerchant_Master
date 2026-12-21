@@ -49,12 +49,15 @@ namespace FantasyMerchant.Player
         private int _cityAmusementCritPercent;
         private int _cityAmusementAllStatsPercent;
         private int _equipmentDefenseBonus;
+        private float _heroAttackExtra;
+        private int _heroAttackPercent;
 
         public int Level => Mathf.Max(1, level);
         public float MaxHp => maxHp;
         public float MaxStamina => maxStamina;
         public float Attack =>
-            Mathf.Max(0f, attack - EquipmentBrokenGearRules.GetAttackOfBrokenWornGear()) *
+            Mathf.Max(0f, attack + _heroAttackExtra - EquipmentBrokenGearRules.GetAttackOfBrokenWornGear()) *
+            (1f + _heroAttackPercent / 100f) *
             bossHeartAttackMultiplier *
             _temporaryAttackMultiplier *
             (1f + _cityAmusementAtkPercent / 100f) *
@@ -187,6 +190,26 @@ namespace FantasyMerchant.Player
             bossHeartAttackMultiplier = Mathf.Max(1f, 1f + (clamped / 100f));
         }
 
+        /// <summary>The active hero's own attack and level, and the rings (HeroStatsAndRingsBridge).</summary>
+        public void SetHeroAttackBonuses(float flatExtra, int percent)
+        {
+            _heroAttackExtra = flatExtra;
+            _heroAttackPercent = Mathf.Max(0, percent);
+        }
+
+        /// <summary>
+        /// The active hero's own max HP with its rings (HeroStatsAndRingsBridge). A full bar stays full; otherwise the
+        /// HP the hero has is kept, as far as the new top allows.
+        /// </summary>
+        public void ApplyHeroMaxHp(float newMaxHp)
+        {
+            bool wasFull = currentHp >= maxHp - 0.5f;
+            maxHp = Mathf.Max(1f, newMaxHp);
+            currentHp = wasFull ? maxHp : Mathf.Min(currentHp, maxHp);
+            OnHpChanged?.Invoke(currentHp, maxHp);
+            UpdateHpBar();
+        }
+
         public void SetTemporaryAttackMultiplier(float multiplier)
         {
             _temporaryAttackMultiplier = Mathf.Max(0f, multiplier);
@@ -259,6 +282,7 @@ namespace FantasyMerchant.Player
             int safeAmount = Mathf.Max(0, amount);
             safeAmount = FoodBuffRuntimeBridge.ApplyDefReduction(safeAmount);
             safeAmount = EquipmentDefenseDamageBridge.ApplyReduction(safeAmount);
+            safeAmount = HeroStatsAndRingsRules.ScaleDamageTaken(safeAmount);
             if (safeAmount <= 0)
             {
                 return;

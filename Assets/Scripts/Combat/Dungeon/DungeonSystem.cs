@@ -506,7 +506,8 @@ namespace FantasyMerchant.Combat.Dungeon
                 }
 
                 float clampedRate = Mathf.Clamp01(row.dropRate)
-                    * DungeonDayNightCombatMultiplier.GetCombinedDropRateScale();
+                    * DungeonDayNightCombatMultiplier.GetCombinedDropRateScale()
+                    * FantasyMerchant.Hero.HeroStatsAndRingsRules.DropChanceScale();
                 if (Random.value > clampedRate)
                 {
                     continue;

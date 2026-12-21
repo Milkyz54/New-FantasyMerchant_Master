@@ -411,7 +411,8 @@ namespace FantasyMerchant.UI
                     continue;
                 }
 
-                AddPurchaseRow(e.id, ItemDatabase.GetItemDisplayName(e), e.npcBuyPrice, balance, e.id.Trim(), purchaseAsItem: true);
+                AddPurchaseRow(e.id, ItemDatabase.GetItemDisplayName(e),
+                    FantasyMerchant.Hero.HeroStatsAndRingsRules.ApplyShopDiscount(e.npcBuyPrice), balance, e.id.Trim(), purchaseAsItem: true);
             }
         }
 
