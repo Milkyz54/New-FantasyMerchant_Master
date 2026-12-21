@@ -1,6 +1,6 @@
 # Fantasy Merchant — สถานะระบบ (เอกสารอ้างอิงหลัก)
 
-> **21 ธ.ค. 2026 · feature/v9-synergy** ดู [กฎทั้ง 10 คู่และวิธีทดสอบต่อ](Synergy_V9_Handoff.md) สำหรับสาขานี้ เชื่อมโบนัสแล้ว รอยืนยันใน Unity ข้อมูล SY007 และ Crit ด้านล่างเป็นประวัติก่อนปรับ SY005 เป็นรายได้ห้องทดลอง และ SY009 เป็น ATK
+> **21 ธ.ค. 2026 · feature/v9-synergy** ดู [กฎทั้ง 10 คู่และวิธีทดสอบต่อ](Synergy_V9_Handoff.md) สำหรับสาขานี้ 75966b0 ผ่าน Synergy 39/39 และ PlayMode 70/70 · EditMode 1851/1852 ติดเคส PlayerPrefs บน Mac ที่ล้มเหลวบน main เดิมด้วย ข้อมูล SY007 และ Crit ด้านล่างเป็นประวัติก่อนปรับ SY005 เป็นรายได้ห้องทดลอง และ SY009 เป็น ATK
 
 > # อ่านไฟล์นี้ก่อนเสมอ
 >
@@ -412,7 +412,7 @@
 | กฎ "วันที่เล่นจริง" (§25 / C13) | `ActivePlayDayTracker.cs` | ✅ เกณฑ์ **150** เป็น const ในโค้ด (**owner ตัดสิน Q9** — `Fixed_Economy_Balance.csv` ไม่มีโค้ดไหนอ่าน) · ไม่นับ `PassiveIncome` / `LoanDisbursement` / ขายคืน |
 | ตัวคูณความสุข | `CityScoreManager.cs` + `BuildingRules.json` | ✅ แถบใหม่ 0-9 / 10-49 / 50-79 / 80-100 ต่อกันครบ มีเทสกันช่องว่าง |
 | ระบบรอดข้าม scene | `BootstrapOrphanSystemParentFix.cs` | ✅ `PassiveIncomeSystem` + `CityBuildingSystem` ถูกเพิ่มเข้าบัญชีแล้ว (§9.2-LIFE) |
-| โบนัส synergy | `BuildingSynergySystem.cs` | ต่อครบ 10 คู่ใน feature/v9-synergy · รอผล Unity ดู [รายการทดสอบ](Synergy_V9_Handoff.md) |
+| โบนัส synergy | `BuildingSynergySystem.cs` | ต่อครบ 10 คู่ใน feature/v9-synergy · ผ่านเทสชื่อ Synergy 39/39 รอเล่นจริง ดู [รายการทดสอบ](Synergy_V9_Handoff.md) |
 
 🔎 **ฝากไว้ดูตอน §16.3:** แผง Economy Dashboard ขึ้น `Income today` เท่ากับ**ยอดเงินตั้งต้นของวัน** ไม่ใช่รายได้จริง (เห็นในรอบ 7: Balance 354 / Income today 1254 / Expense 900) — ยังไม่ได้ตรวจ ไม่ใช่เรื่อง synergy → ✅ **แก้แล้ว 2026-12-19** ดู **§DASH-INCOME-142** / **§DASH-BASELINE-TIMING**
 

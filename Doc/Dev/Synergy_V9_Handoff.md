@@ -2,7 +2,19 @@
 
 สาขา `feature/v9-synergy` แยกจาก `main` ที่ `419bbf4` เฉพาะงานอาคาร ไม่มีการแก้ระบบอากาศ ซีน ไฟล์เซฟ หรือ ProjectSettings
 
-**สถานะ** เขียนโค้ดและเพิ่ม EditMode tests แล้ว รอยืนยันใน Unity 6000.3.12f1 และทดสอบเศรษฐกิจ 7/30/90 วัน ตัวเลขด้านล่างเป็นค่ารอบทดลอง ผลทดสอบเดิมบน main ใช้รับรองงานรอบนี้ไม่ได้
+**สถานะ** ทดสอบ commit `75966b0` ใน Unity 6000.3.12f1 บน macOS Apple Silicon แล้ว รอเล่นจริงและวัดเศรษฐกิจ 7/30/90 วัน ตัวเลขโบนัสยังเป็นค่ารอบทดลอง
+
+| ชุดทดสอบ | ผ่าน | ผล |
+|---|---:|---|
+| EditMode ทั้งชุด | 1,851/1,852 | ล้มเหลวเฉพาะ WhatTestsChangeAddOrDelete_IsPutBack |
+| EditMode ชื่อเต็มมี Synergy | 39/39 | รวมอยู่ใน EditMode ด้านบน |
+| LabAndClinic_AddOnlyLabIncomeToLedger | 1/1 | รวมอยู่ใน EditMode ตรวจจ่าย 159 แล้ว 149 เมื่อถอดโบนัส |
+| PlayMode ทั้งชุด | 70/70 | ใช้ companyName แยกในสำเนาทดสอบเท่านั้น |
+| เทียบ main 419bbf4 เฉพาะ PlayerSaveKeptDuringTestsTests | 1/2 | ล้มเหลวเคสเดียวกันและข้อความตรงกัน |
+
+**ข้อควรระวังบน Mac** ใน [PlayerSaveKeptDuringTests.cs](../../Assets/Editor/PlayerSaveKeptDuringTests.cs#L146-L168) การอ่านรายชื่อคีย์มีเฉพาะ UNITY_EDITOR_WIN จึงไม่ควรพึ่งการคืนค่า PlayerPrefs หลังเทสบน Mac รอบ EditMode แรกใช้โปรไฟล์ชื่อเดิมและยืนยันการคืนค่าเดิมไม่ได้ รอบ PlayMode และรอบเทียบใช้ชื่อแยก งานนี้ไม่ได้แก้ระบบเซฟ
+
+ผลชุดอัตโนมัติไม่ยืนยันการเล่นครบทุกคู่ในฉากจริง และยังไม่รวมงานสภาพอากาศที่ทำค้างอยู่ที่บ้าน
 
 ## กฎที่นำไปใช้
 
@@ -43,7 +55,8 @@ git worktree add --detach ../FantasyMerchant-Synergy FETCH_HEAD
 
 ## รายการยืนยันใน Unity
 
-- [ ] ตรวจ Console แล้วรัน EditMode (BuildingSynergySystemTests, BuildingSynergyPairsCatalogTests, PassiveIncomeCityWiringV9Tests, SynergyStaminaRegenSY007V9Tests) แล้วรัน EditMode/PlayMode ทั้งชุด เก็บ XML พร้อม commit
+- [x] รัน EditMode และ PlayMode ทั้งชุดแล้ว ผลด้านบน
+- [ ] หลังรวมสาขาให้รันซ้ำและแยกติดตามปัญหา PlayerPrefs บน Mac
 - [ ] ทุกคู่ทดสอบระยะ 5 และ 6 ขาย ย้าย พัง ซ่อม เปลี่ยนฉาก และโหลดซ้ำ ตรวจว่าเปิดแผงไม่จ่ายเงินเพิ่ม
 - [ ] บ้าน 4 หลังกับกาแฟ 1 ร้าน ได้สิทธิ์ 3 หลังเท่านั้น หลังที่ 4 แสดงเต็ม ทดสอบเพิ่มร้านที่สองและวางคฤหาสน์จริง
 - [ ] ตัวคูณอื่นเท่ากับ 1 วาง PR003 + SE003 ต้องได้ 59 + 100 = 159 ทองแทน 149 ทอง และ AM002 + SV002 ได้ 84 + 24 = 108 ทอง
