@@ -1,5 +1,7 @@
 # Fantasy Merchant - Release Readiness Checklist
 
+> **21 ธันวาคม 2026 เวลา 16:11 น. ไทย** [แก้ PlayerPrefs และผลเทสล่าสุด](PlayerPrefs_Test_Guard_2026-12-21.md) บน Mac ผ่าน EditMode 1,965/1,965 และ PlayMode 70/70 ฝั่ง Windows ผ่านการคอมไพล์ ยังรอรันบนเครื่องจริง ผล PlayerPrefs ด้านล่างเป็นประวัติก่อนแก้
+
 > **อัปเดต 21 ธ.ค. 2026 · 15:54 น. ไทย** [ผลล่าสุดและงานต่อที่บ้าน](Weather_Economy_Handoff_2026-12-21.md) · feature/v9-weather-synergy · จำลอง 96 รอบ ผ่าน WeatherEconomy 100/100, EditMode 1960/1961 และ PlayMode 70/70 ยังไม่ปิดบาลานซ์ ข้อมูลทดสอบด้านล่างเป็นรอบก่อน
 
 > **21 ธ.ค. 2026 · feature/v9-synergy** ดู [กฎทั้ง 10 คู่และวิธีทดสอบต่อ](Synergy_V9_Handoff.md) สำหรับสาขานี้ 75966b0 ผ่าน Synergy 39/39 และ PlayMode 70/70 · EditMode 1851/1852 ติดเคส PlayerPrefs บน Mac ที่ล้มเหลวบน main เดิมด้วย ข้อมูล SY007 และ Crit ด้านล่างเป็นประวัติก่อนปรับ SY005 เป็นรายได้ห้องทดลอง และ SY009 เป็น ATK
