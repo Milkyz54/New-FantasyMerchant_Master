@@ -62,6 +62,27 @@ namespace FantasyMerchant.Farm
 
         public static bool IsValidPickup(string itemId) => !IsPoisonous(itemId);
 
+        /// <summary>
+        /// What a wild mushroom is in the bag. SHR001-004 were never items, so the hero bag refused them ("Bag is
+        /// full" with the bag empty); they are the mushrooms ItemDB already sells and Zincrae already takes.
+        /// </summary>
+        public static string ResolveBagItemId(string spawnItemId)
+        {
+            switch (spawnItemId?.Trim())
+            {
+                case BrownMushroomId:
+                    return "CommonMushroom";
+                case RedMushroomId:
+                    return "ForestMushroom";
+                case PoisonMushroomId:
+                    return "PoisonousMushroom";
+                case GoldenMushroomId:
+                    return "GoldenMushroom";
+                default:
+                    return spawnItemId;
+            }
+        }
+
         public static Vector2 RollSpawnPosition(string sceneName, int slotIndex, int dayIndex)
         {
             int salt = unchecked(dayIndex * 1597334677 ^ slotIndex * 381201916 ^ sceneName.GetHashCode());

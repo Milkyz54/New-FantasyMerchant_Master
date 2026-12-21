@@ -222,6 +222,27 @@
       "sellPrice": 90
     },
     {
+      "id": "WinterMushroom",
+      "nameTh": "เห็ดหิมะ",
+      "nameEn": "Winter Mushroom",
+      "category": "natural",
+      "sellPrice": 30
+    },
+    {
+      "id": "IceFish",
+      "nameTh": "ปลาน้ำแข็ง",
+      "nameEn": "Ice Fish",
+      "category": "fish",
+      "sellPrice": 120
+    },
+    {
+      "id": "DeerMeat",
+      "nameTh": "เนื้อกวาง",
+      "nameEn": "Deer Meat",
+      "category": "meat",
+      "sellPrice": 100
+    },
+    {
       "id": "Milk",
       "docId": "AN-NEW01",
       "nameTh": "นม",

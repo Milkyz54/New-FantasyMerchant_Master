@@ -1,5 +1,6 @@
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -70,15 +71,12 @@ namespace FantasyMerchant.Farm
 
         public void Interact()
         {
-            InventorySystem inv = InventorySystem.Instance ??
-                FindFirstObjectByType<InventorySystem>(FindObjectsInactive.Include);
-            if (inv == null)
+            // Into the hero bag like the mushrooms and the fish: InventorySystem is a store [I] never shows.
+            if (!WorldItemPickupHeroBagBridge.TryCollectToActiveHeroBag(WinterForestSpawnRules.DeerMeatId, 1))
             {
-                UIManager.Instance?.ShowPrompt("Inventory unavailable");
                 return;
             }
 
-            inv.AddItem(WinterForestSpawnRules.DeerMeatId, 1);
             WinterForestWorldState.TryRemove(entryId);
             UIManager.Instance?.ShowPrompt("Collected Deer Meat");
             Destroy(gameObject);
