@@ -127,16 +127,24 @@ namespace FantasyMerchant.Farm
                     return;
             }
 
-            if (!FarmPlotHeroBagBridge.AddHarvest(spec.OutputItemId, spec.OutputQuantity))
+            string toolId = FarmToolSystem.ResolveEquippedToolId();
+            int quantity = FarmGatherRareDropRules.ResolveQuantity(toolId, spec.OutputQuantity, Random.value);
+            if (!FarmPlotHeroBagBridge.AddHarvest(spec.OutputItemId, quantity))
             {
                 UIManager.Instance?.ShowPrompt("Bag is full");
                 return;
             }
 
-            FarmToolDurabilityWearBridge.ApplyWear(spec.RequiredToolId, spec.DurabilityCost);
+            FarmToolDurabilityWearBridge.ApplyWear(toolId, spec.DurabilityCost);
 
-            string materialName = ItemDatabase.GetItemDisplayName(spec.OutputItemId);
-            UIManager.Instance?.ShowPrompt($"Gathered {spec.OutputQuantity} {materialName}");
+            string gathered = $"Gathered {quantity} {ItemDatabase.GetItemDisplayName(spec.OutputItemId)}";
+            if (FarmGatherRareDropRules.TryRollBonus(toolId, Random.value, out string bonusId) &&
+                FarmPlotHeroBagBridge.AddHarvest(bonusId, 1))
+            {
+                gathered += $" and 1 {ItemDatabase.GetItemDisplayName(bonusId)}";
+            }
+
+            UIManager.Instance?.ShowPrompt(gathered);
 
             remainingYield--;
             if (remainingYield <= 0)

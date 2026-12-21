@@ -26,6 +26,14 @@ namespace FantasyMerchant.Equipment
             return Mathf.Max(0, data.repairCostByUpgradeLevel[tier]);
         }
 
+        /// <summary>A farm tool has no upgrade level: ItemDB holds its flat price, 20 common and 60 rare (FarmEnhancement §1.3).</summary>
+        public static int GetRepairGoldCost(string itemId, int upgradeTier)
+        {
+            return EquipmentDurabilityRules.TryGetFarmTool(itemId, out FantasyMerchant.Economy.ItemDbEntry tool)
+                ? tool.repairCost
+                : GetRepairGoldCost(upgradeTier);
+        }
+
         public static bool IsGoldOnlyRepair()
         {
             DurabilityRepairRootJson data = HeroProgressionDataCatalog.DurabilityRepair;

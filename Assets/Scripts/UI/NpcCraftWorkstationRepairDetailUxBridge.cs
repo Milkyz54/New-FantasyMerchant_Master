@@ -21,14 +21,15 @@ namespace FantasyMerchant.UI
 
             if (DurabilityRepairV12Rules.UsesSchemaV2())
             {
-                int goldCost = DurabilityRepairV12Rules.GetRepairGoldCost(upgradeTier);
+                int goldCost = DurabilityRepairV12Rules.GetRepairGoldCost(itemId, upgradeTier);
                 if (goldCost <= 0)
                 {
                     return "No repair needed.";
                 }
 
+                bool isTool = EquipmentDurabilityRules.TryGetFarmTool(itemId, out _);
                 return "Repair cost: " + goldCost + " G (gold only)\n"
-                    + "Item upgrade level: +" + upgradeTier + "\n"
+                    + (isTool ? string.Empty : "Item upgrade level: +" + upgradeTier + "\n")
                     + "Wear: " + damagePct + "% · restores " + current + "/" + max
                     + " -> " + max + "/" + max;
             }

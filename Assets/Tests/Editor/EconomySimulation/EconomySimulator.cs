@@ -335,7 +335,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
 
             if (worn >= EquipmentDurabilityRules.GetMaxDurability(tool))
             {
-                if (!Pay("equipment_repair", RepairCost(0)))
+                if (!Pay("equipment_repair", DurabilityRepairV12Rules.GetRepairGoldCost(tool, 0)))
                 {
                     return false;
                 }

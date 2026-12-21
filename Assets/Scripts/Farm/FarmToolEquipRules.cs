@@ -31,15 +31,27 @@ namespace FantasyMerchant.Farm
 
             foreach (FarmGatherKind kind in System.Enum.GetValues(typeof(FarmGatherKind)))
             {
-                string required = FarmGatherRules.GetSpec(kind).RequiredToolId;
-                if (!string.IsNullOrWhiteSpace(required) &&
-                    string.Equals(required, trimmed, System.StringComparison.OrdinalIgnoreCase))
+                if (IsSameTool(trimmed, FarmGatherRules.GetSpec(kind).RequiredToolId))
                 {
                     return true;
                 }
             }
 
             return false;
+        }
+
+        /// <summary>A rare axe is an axe: the work asks for the common tool, and the subtype says what counts as one.</summary>
+        public static bool IsSameTool(string itemId, string requiredToolId)
+        {
+            if (string.IsNullOrWhiteSpace(itemId) || string.IsNullOrWhiteSpace(requiredToolId))
+            {
+                return false;
+            }
+
+            return ItemTypeRules.TryGetFarmToolSubType(itemId, out FarmToolSubType held)
+                && ItemTypeRules.TryGetFarmToolSubType(requiredToolId, out FarmToolSubType asked)
+                    ? held == asked
+                    : string.Equals(itemId.Trim(), requiredToolId.Trim(), System.StringComparison.OrdinalIgnoreCase);
         }
     }
 }

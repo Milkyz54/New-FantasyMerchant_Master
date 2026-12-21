@@ -12,9 +12,23 @@ namespace FantasyMerchant.Equipment
         public const string IronOreItemId = "IronOre";
         public const string StoneOreItemId = "StoneOre";
 
+        /// <summary>Everything worn lasts 100; a farm tool brings its own number (100 common, 200 rare).</summary>
         public static int GetMaxDurability(string itemId)
         {
-            return DefaultMaxDurability;
+            return TryGetFarmTool(itemId, out ItemDbEntry tool) ? tool.maxDurability : DefaultMaxDurability;
+        }
+
+        /// <summary>A hand tool of the farm or the lake. It is never worn, so the wardrobe knows nothing of it.</summary>
+        public static bool TryGetFarmTool(string itemId, out ItemDbEntry tool)
+        {
+            tool = null;
+            if (string.IsNullOrWhiteSpace(itemId))
+            {
+                return false;
+            }
+
+            ItemDatabase.EnsureLoaded();
+            return ItemDatabase.TryGetItem(itemId, out tool) && FarmToolItemDbRules.HasFarmToolMetadata(tool);
         }
 
         public static int ComputeDamagePercent(int current, int max)
@@ -70,7 +84,7 @@ namespace FantasyMerchant.Equipment
 
             if (!WardrobeRules.CanAccept(itemId))
             {
-                return false;
+                return TryGetFarmTool(itemId, out _);
             }
 
             DurabilityRepairRootJson data = HeroProgressionDataCatalog.DurabilityRepair;

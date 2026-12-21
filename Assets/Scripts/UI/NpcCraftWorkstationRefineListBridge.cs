@@ -13,6 +13,7 @@ namespace FantasyMerchant.UI
             return CollectGearStacks(refinableOnly: true);
         }
 
+        /// <summary>Repair tab: everything worn, and the farm tools in the hero bag.</summary>
         public static List<(string itemId, int tier, int qty)> CollectAllGearStacks()
         {
             return CollectGearStacks(refinableOnly: false);
@@ -21,7 +22,7 @@ namespace FantasyMerchant.UI
         private static List<(string itemId, int tier, int qty)> CollectGearStacks(bool refinableOnly)
         {
             var rows = new List<(string itemId, int tier, int qty)>();
-            MergeHeroBag(rows);
+            MergeHeroBag(rows, withFarmTools: !refinableOnly);
             MergeWardrobe(rows);
             if (refinableOnly)
             {
@@ -35,7 +36,7 @@ namespace FantasyMerchant.UI
             return rows;
         }
 
-        private static void MergeHeroBag(List<(string itemId, int tier, int qty)> rows)
+        private static void MergeHeroBag(List<(string itemId, int tier, int qty)> rows, bool withFarmTools)
         {
             HeroInventorySystem hero = HeroInventorySystem.Instance;
             if (hero == null)
@@ -47,7 +48,9 @@ namespace FantasyMerchant.UI
             var bag = hero.GetBagReadOnly(heroId);
             for (int i = 0; i < bag.Count; i++)
             {
-                if (bag[i].IsEmpty || !WardrobeRules.CanAccept(bag[i].itemId))
+                if (bag[i].IsEmpty
+                    || (!WardrobeRules.CanAccept(bag[i].itemId)
+                        && !(withFarmTools && EquipmentDurabilityRules.TryGetFarmTool(bag[i].itemId, out _))))
                 {
                     continue;
                 }

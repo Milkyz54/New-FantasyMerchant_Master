@@ -48,9 +48,7 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            string equipped = ResolveEquippedToolId();
-            return !string.IsNullOrWhiteSpace(equipped)
-                && string.Equals(equipped.Trim(), requiredToolId.Trim(), StringComparison.OrdinalIgnoreCase);
+            return FarmToolEquipRules.IsSameTool(ResolveEquippedToolId(), requiredToolId);
         }
 
         public static FarmGatherOutcome ResolveEquippedGatherOutcome(string requiredToolId)
@@ -59,7 +57,7 @@ namespace FantasyMerchant.Farm
             int owned = string.IsNullOrWhiteSpace(equipped) ? 0 : FarmPlotHeroBagBridge.CountItem(equipped);
             int durability = string.IsNullOrWhiteSpace(requiredToolId)
                 ? 0
-                : EquipmentDurabilityStore.GetCurrent(requiredToolId);
+                : EquipmentDurabilityStore.GetCurrent(equipped);
             return FarmGatherRules.ResolveEquippedOutcome(equipped, requiredToolId, owned, durability);
         }
     }

@@ -197,7 +197,7 @@ namespace FantasyMerchant.UI
             bool canRepair = damagePct > 0;
             if (canRepair && DurabilityRepairV12Rules.UsesSchemaV2())
             {
-                canRepair = DurabilityRepairV12Rules.GetRepairGoldCost(tier) > 0;
+                canRepair = DurabilityRepairV12Rules.GetRepairGoldCost(id, tier) > 0;
             }
             else if (canRepair && EquipmentDurabilityRules.TryGetRepairTier(damagePct, out DurabilityRepairTierJson costTier)
                 && costTier != null)

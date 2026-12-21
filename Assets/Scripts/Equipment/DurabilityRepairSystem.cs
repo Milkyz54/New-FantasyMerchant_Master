@@ -76,7 +76,7 @@ namespace FantasyMerchant.Equipment
             string id = itemId.Trim();
             if (!EquipmentDurabilityRules.IsRepairableEquipment(id))
             {
-                message = "Only weapons and armor can be repaired.";
+                message = "Only weapons, armor and farm tools can be repaired.";
                 return false;
             }
 
@@ -98,7 +98,7 @@ namespace FantasyMerchant.Equipment
             if (DurabilityRepairV12Rules.UsesSchemaV2() && DurabilityRepairV12Rules.IsGoldOnlyRepair())
             {
                 int upgradeTier = EquipmentUpgradeTierStore.GetTier(id);
-                int goldCost = DurabilityRepairV12Rules.GetRepairGoldCost(upgradeTier);
+                int goldCost = DurabilityRepairV12Rules.GetRepairGoldCost(id, upgradeTier);
                 if (goldCost <= 0)
                 {
                     message = "Repair cost unavailable.";

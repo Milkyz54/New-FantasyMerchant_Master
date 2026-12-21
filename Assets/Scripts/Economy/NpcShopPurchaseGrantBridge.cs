@@ -1,4 +1,5 @@
 using FantasyMerchant.Economy;
+using FantasyMerchant.Equipment;
 using FantasyMerchant.Inventory;
 using UnityEngine;
 
@@ -61,6 +62,13 @@ namespace FantasyMerchant.Economy
                 {
                     heroInv.TryRemoveItem(heroId, id, extra);
                 }
+            }
+
+            // Wear is kept by item name, so a new axe came out of the shop as broken as the one it replaces.
+            if (EquipmentDurabilityRules.TryGetFarmTool(id, out _))
+            {
+                EquipmentDurabilityStore.RestoreToMax(id);
+                EquipmentDurabilitySaveBridge.CaptureAndSave();
             }
 
             NpcShopLivestockMerchantSanitizeRules.ClearMerchantLivestockCopy(id);

@@ -101,8 +101,7 @@ namespace FantasyMerchant.Farm
                 return FarmGatherOutcome.NoTool;
             }
 
-            if (!string.Equals(equippedToolId.Trim(), requiredToolId?.Trim(),
-                    System.StringComparison.OrdinalIgnoreCase))
+            if (!FarmToolEquipRules.IsSameTool(equippedToolId, requiredToolId))
             {
                 return FarmGatherOutcome.WrongTool;
             }

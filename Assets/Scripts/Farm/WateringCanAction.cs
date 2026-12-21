@@ -28,6 +28,12 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
+            if (!FarmToolDurabilityRules.IsUsable(equippedToolId))
+            {
+                ErrorToastBridge.Show("Watering can is broken — repair it");
+                return false;
+            }
+
             List<WorldFarmTile> targets = ResolveWaterTargets(primaryTile, equippedToolId);
             if (targets.Count == 0)
             {

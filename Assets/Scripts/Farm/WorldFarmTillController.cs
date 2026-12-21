@@ -119,14 +119,24 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            SpawnTile(cellCenter);
-            tilledCells.Add(cell);
+            string hoeId = FarmToolSystem.ResolveEquippedToolId();
+            foreach (Vector2Int offset in HoeAreaRules.CellsPerSwing(hoeId))
+            {
+                Vector2Int next = cell + offset;
+                Vector3 nextCenter = new Vector3(next.x, next.y, 0f);
+                if (!tilledCells.Contains(next) && !IsBlocked(nextCenter))
+                {
+                    SpawnTile(nextCenter);
+                    tilledCells.Add(next);
+                }
+            }
 
-            FarmPlotHeroBagBridge.AddHarvest(WorldFarmTileRules.ClayItemId, WorldFarmTileRules.TillClayYield);
-            FarmToolDurabilityWearBridge.ApplyWear(WorldFarmTileRules.HoeToolId, WorldFarmTileRules.HoeDurabilityCost);
+            int clay = FarmGatherRareDropRules.ResolveQuantity(hoeId, WorldFarmTileRules.TillClayYield, 0f);
+            FarmPlotHeroBagBridge.AddHarvest(WorldFarmTileRules.ClayItemId, clay);
+            FarmToolDurabilityWearBridge.ApplyWear(hoeId, WorldFarmTileRules.HoeDurabilityCost);
 
             string clayName = ItemDatabase.GetItemDisplayName(WorldFarmTileRules.ClayItemId);
-            ErrorToastBridge.Show($"Tilled soil (+{WorldFarmTileRules.TillClayYield} {clayName}) — equip a seed to plant");
+            ErrorToastBridge.Show($"Tilled soil (+{clay} {clayName}) — equip a seed to plant");
             FantasyMerchant.UI.CoachMarkAdvanceBridge.NotifyWorldFarmTileTilled();
         }
 
