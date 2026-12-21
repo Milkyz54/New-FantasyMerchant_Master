@@ -84,6 +84,7 @@ namespace FantasyMerchant.Map
                 return;
             }
 
+            LakeBeachMaterialDailyRules.MarkTaken(gameObject.scene.name, transform.position);
             string name = ItemDatabase.GetItemDisplayName(itemId);
             UIManager.Instance?.ShowPrompt($"Picked up {name}");
             Destroy(gameObject);

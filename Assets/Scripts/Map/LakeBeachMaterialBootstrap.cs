@@ -27,6 +27,17 @@ namespace FantasyMerchant.Map
         private static void EnsurePickup(Transform parent, string objectName, Vector3 localPos, string itemId, Color color)
         {
             Transform existing = parent.Find(objectName);
+
+            // Taken today: it comes back tomorrow, not each time the lake is entered (3,400+ gold a day for nothing).
+            if (LakeBeachMaterialDailyRules.WasTakenToday(parent.gameObject.scene.name, parent.TransformPoint(localPos)))
+            {
+                if (existing != null)
+                {
+                    Object.Destroy(existing.gameObject);
+                }
+
+                return;
+            }
             GameObject go = existing != null ? existing.gameObject : new GameObject(objectName);
             if (existing == null)
             {
