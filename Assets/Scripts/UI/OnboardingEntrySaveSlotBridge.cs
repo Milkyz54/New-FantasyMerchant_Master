@@ -161,6 +161,11 @@ namespace FantasyMerchant.UI
             FantasyMerchant.Inventory.HeroInventorySystem.Instance?.ClearAllBags();
             FantasyMerchant.Inventory.HeroInventorySaveBridge.ClearSaved();
 
+            // The home wardrobe is saved with the bag but is a system of its own: three swords of the last run
+            // were still in it on day 1 (found 2026-12-20).
+            FantasyMerchant.Inventory.WardrobeSystem.Instance?.ApplySnapshot(
+                new FantasyMerchant.Inventory.HeroItemSlot[FantasyMerchant.Inventory.WardrobeRules.SlotCount]);
+
             // Same shape: the key held married = true, so MarriageSystem re-resolved the old spouse
             // and day 1 of a fresh profile reported a gift from them.
             FantasyMerchant.NPC.NPCRelationshipSaveBridge.ClearSavedAndLiveState();

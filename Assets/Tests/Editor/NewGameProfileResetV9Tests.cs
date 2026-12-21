@@ -185,6 +185,31 @@ namespace FantasyMerchant.Tests.Editor
         /// previous run was still in slot 1. Deleting the key is not enough — the bag the player
         /// opens is the live HeroInventorySystem, which had never been told to let go.
         /// </summary>
+        /// <summary>Found 2026-12-20: three Steel Swords of the last run were still in the home wardrobe on day 1.</summary>
+        [Test]
+        public void AFreshProfile_EmptiesTheHomeWardrobe()
+        {
+            BuildLiveSystems();
+            gearGo = new GameObject("__ProfileResetTest_Wardrobe");
+            WardrobeSystem wardrobe = gearGo.AddComponent<WardrobeSystem>();
+            wardrobe.RegisterInstanceForEditModeTests();
+            try
+            {
+                Assert.IsTrue(wardrobe.TryDeposit("SteelSword", 3), "Test setup failed to fill the wardrobe.");
+
+                ResetProfileScopedProgress();
+
+                foreach (HeroItemSlot slot in wardrobe.GetSlotsReadOnly())
+                {
+                    Assert.IsTrue(slot.IsEmpty, "The last run's " + slot.itemId + " is still in the wardrobe.");
+                }
+            }
+            finally
+            {
+                WardrobeSystem.ClearInstanceForTests();
+            }
+        }
+
         [Test]
         public void AFreshProfile_EmptiesTheBagTheGameIsActuallyShowing()
         {
