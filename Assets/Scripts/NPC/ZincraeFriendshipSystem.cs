@@ -12,13 +12,16 @@ namespace FantasyMerchant.NPC
         public static event Action OnFriendshipMaxed;
 
         [SerializeField] private int currentHearts;
-        [SerializeField] private bool hasGiftedThisVisit;
+        [SerializeField] private int lastGiftDay;
+        private bool consuming;
+        private static int Today => ZincraeNightMarketVisitSaveBridge.ResolveDayTick() + 1;
         [SerializeField] private bool zincraeFriendshipFull;
         [SerializeField] private bool friendshipMaxCutscenePlayed;
 
         public int CurrentHearts => currentHearts;
-        public bool HasGiftedThisVisit => hasGiftedThisVisit;
+        public bool HasGiftedThisVisit => lastGiftDay > 0 && lastGiftDay == Today;
         public bool ZincraeFriendshipFull => zincraeFriendshipFull;
+        public bool CanOfferBossHeart => currentHearts >= ZincraeFriendshipRules.GetMaxHearts();
         public bool FriendshipMaxCutscenePlayed => friendshipMaxCutscenePlayed;
 
         private void Awake()
@@ -60,31 +63,37 @@ namespace FantasyMerchant.NPC
             RegisterInstance();
         }
 
-        public void ApplySavedState(int hearts, bool friendshipFull, bool cutscenePlayed)
+        public void ApplySavedState(int hearts, bool friendshipFull, bool cutscenePlayed, int giftDay = 0)
         {
             currentHearts = ZincraeFriendshipRules.ClampHearts(hearts);
-            zincraeFriendshipFull = friendshipFull;
+            zincraeFriendshipFull = friendshipFull || currentHearts >= ZincraeFriendshipRules.GetMaxHearts();
             friendshipMaxCutscenePlayed = cutscenePlayed;
-            hasGiftedThisVisit = false;
+            lastGiftDay = Mathf.Max(0, giftDay);
         }
 
         public void ResetForTests()
         {
             currentHearts = 0;
-            hasGiftedThisVisit = false;
+            lastGiftDay = 0;
             zincraeFriendshipFull = false;
             friendshipMaxCutscenePlayed = false;
         }
 
         public void OnVisitEnd()
         {
-            hasGiftedThisVisit = false;
+            // Unloading the market scene must not grant another gift on the same night.
+            if (FantasyMerchant.Environment.DailyCycleSystem.Instance == null) lastGiftDay = 0;
         }
 
         public bool TryGiveMushroomGift(string itemId, out string message)
         {
             message = string.Empty;
-            if (hasGiftedThisVisit)
+            if (currentHearts >= ZincraeFriendshipRules.GetMaxHearts())
+            {
+                message = "Friendship is already at maximum.";
+                return false;
+            }
+            if (consuming || HasGiftedThisVisit)
             {
                 message = "You already gave a gift tonight.";
                 return false;
@@ -104,15 +113,20 @@ namespace FantasyMerchant.NPC
                 return false;
             }
 
-            if (!ZincraeMushroomItemBridge.TryConsumeOne(itemId))
+            consuming = true;
+            try
             {
-                message = "You don't have that mushroom in your hero bag (I).";
-                return false;
+                if (!ZincraeMushroomItemBridge.TryConsumeOne(itemId))
+                {
+                    message = "You don't have that mushroom.";
+                    return false;
+                }
             }
+            finally { consuming = false; }
 
             int before = currentHearts;
             currentHearts = ZincraeFriendshipRules.ClampHearts(currentHearts + hearts);
-            hasGiftedThisVisit = true;
+            lastGiftDay = Today;
 
             bool justMaxed = currentHearts >= ZincraeFriendshipRules.GetMaxHearts()
                 && !zincraeFriendshipFull;
@@ -125,7 +139,7 @@ namespace FantasyMerchant.NPC
             ZincraeFriendshipSaveBridge.CaptureAndSave(
                 currentHearts,
                 zincraeFriendshipFull,
-                friendshipMaxCutscenePlayed);
+                friendshipMaxCutscenePlayed, lastGiftDay);
 
             OnHeartsChanged?.Invoke(before, currentHearts);
             message = "Zincrae accepts the gift. Hearts " + before + " → " + currentHearts + ".";
@@ -143,7 +157,7 @@ namespace FantasyMerchant.NPC
             ZincraeFriendshipSaveBridge.CaptureAndSave(
                 currentHearts,
                 zincraeFriendshipFull,
-                friendshipMaxCutscenePlayed);
+                friendshipMaxCutscenePlayed, lastGiftDay);
         }
     }
 }

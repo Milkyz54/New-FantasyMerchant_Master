@@ -57,7 +57,7 @@ namespace FantasyMerchant.NPC
 
     /// <summary>
     /// Skeleton runtime relationship state per NPC (hearts, gift counter toward next heart,
-    /// daily gift flag, marriage flag). No persistence wired yet.
+    /// daily gift flag, marriage flag). Persisted by NPCRelationshipSaveBridge.
     /// </summary>
     [Serializable]
     public class NPCRelationshipState
@@ -69,5 +69,6 @@ namespace FantasyMerchant.NPC
         public bool giftGivenToday;
         public bool talkedToday;
         public bool married;
+        public int spouseGiftDay;
     }
 }

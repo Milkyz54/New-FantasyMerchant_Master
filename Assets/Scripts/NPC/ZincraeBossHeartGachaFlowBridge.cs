@@ -21,7 +21,7 @@ namespace FantasyMerchant.NPC
                 return false;
             }
 
-            if (!friendship.ZincraeFriendshipFull)
+            if (!friendship.CanOfferBossHeart)
             {
                 message = "Zincrae friendship must reach 10 hearts first.";
                 return false;

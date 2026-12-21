@@ -53,6 +53,7 @@ namespace FantasyMerchant.NPC
             public bool giftGivenToday;
             public bool talkedToday;
             public bool married;
+            public int spouseGiftDay;
         }
 
         private bool loaded;
@@ -90,7 +91,7 @@ namespace FantasyMerchant.NPC
             if (trackedSystem != null)
             {
                 trackedSystem.OnRelationshipChanged -= HandleRelationshipChanged;
-                trackedSystem.OnMarriageOccurred -= HandleRelationshipChanged;
+                trackedSystem.OnDailyStateChanged -= Save;
             }
 
             trackedSystem = null;
@@ -171,11 +172,13 @@ namespace FantasyMerchant.NPC
                 }
 
                 state.redHearts = Mathf.Clamp(r.redHearts, 0, 10);
-                state.pinkHearts = Mathf.Clamp(r.pinkHearts, 0, 10);
-                state.giftsTowardNextHeart = Mathf.Max(0, r.giftsTowardNextHeart);
+                bool dateable = rel.TryGetNPCData(r.npcId, out var data) && data.dateable;
+                state.pinkHearts = dateable ? Mathf.Clamp(r.pinkHearts, 0, 10) : 0;
+                state.giftsTowardNextHeart = Mathf.Clamp(r.giftsTowardNextHeart, 0, 9);
                 state.giftGivenToday = r.giftGivenToday;
                 state.talkedToday = r.talkedToday;
-                state.married = r.married;
+                state.married = dateable && r.married;
+                state.spouseGiftDay = Mathf.Max(0, r.spouseGiftDay);
                 applied++;
             }
 
@@ -191,7 +194,7 @@ namespace FantasyMerchant.NPC
             }
 
             rel.OnRelationshipChanged += HandleRelationshipChanged;
-            rel.OnMarriageOccurred += HandleRelationshipChanged;
+            rel.OnDailyStateChanged += Save;
             trackedSystem = rel;
             subscribed = true;
         }
@@ -203,6 +206,7 @@ namespace FantasyMerchant.NPC
 
         private void Save()
         {
+            if (!loaded) return; // Never overwrite a profile before the first load.
             NPCRelationshipSystem rel = NPCRelationshipSystem.Instance;
             if (rel == null)
             {
@@ -227,6 +231,7 @@ namespace FantasyMerchant.NPC
                     giftGivenToday = state.giftGivenToday,
                     talkedToday = state.talkedToday,
                     married = state.married,
+                    spouseGiftDay = state.spouseGiftDay,
                 });
             }
 
@@ -277,12 +282,13 @@ namespace FantasyMerchant.NPC
                     state.giftGivenToday = false;
                     state.talkedToday = false;
                     state.married = false;
+                    state.spouseGiftDay = 0;
                     reset++;
                 }
             }
 
             Debug.Log("[NPCRelationshipSaveBridge] Save key cleared + reset " + reset
-                + " NPC in-memory states. Restart Play Mode for full reset (MarriageSystem cache will re-resolve).");
+                + " NPC in-memory states. Spouse will be resolved from current relationship state.");
         }
 
         [ContextMenu("Force Save Now")]

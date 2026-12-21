@@ -19,7 +19,7 @@ namespace FantasyMerchant.NPC
             }
 
             ZincraeFriendshipSystem friendship = ZincraeFriendshipSystem.Instance;
-            if (friendship == null || !friendship.ZincraeFriendshipFull)
+            if (friendship == null || !friendship.CanOfferBossHeart)
             {
                 return;
             }

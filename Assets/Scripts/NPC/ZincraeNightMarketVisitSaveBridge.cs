@@ -27,7 +27,7 @@ namespace FantasyMerchant.NPC
 
         public static int ResolveDayTick()
         {
-            DailyCycleSystem cycle = UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
+            DailyCycleSystem cycle = DailyCycleSystem.Instance != null ? DailyCycleSystem.Instance : UnityEngine.Object.FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
             return cycle != null ? cycle.TotalDaysElapsed : 0;
         }
 

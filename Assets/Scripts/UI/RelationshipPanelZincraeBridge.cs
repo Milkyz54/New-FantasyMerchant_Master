@@ -23,7 +23,7 @@ namespace FantasyMerchant.UI
 
             hearts = sys.CurrentHearts;
             tierLabel = ZincraeFriendshipRules.ResolveTierLabel(hearts);
-            stageTag = sys.ZincraeFriendshipFull
+            stageTag = sys.CanOfferBossHeart
                 ? "[Trusted · Night Market]"
                 : "[" + tierLabel + " · Night Market]";
             return true;

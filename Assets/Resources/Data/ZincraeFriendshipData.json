@@ -3,6 +3,11 @@
   "maxHearts": 10,
   "giftsPerVisit": 1,
   "mushroomHearts": [
+    { "itemId": "SHR001", "hearts": 1 },
+    { "itemId": "SHR002", "hearts": 2 },
+    { "itemId": "SHR003", "hearts": -1 },
+    { "itemId": "SHR004", "hearts": 5 },
+    { "itemId": "WinterMushroom", "hearts": 2 },
     { "itemId": "CommonMushroom", "hearts": 1 },
     { "itemId": "ForestMushroom", "hearts": 2 },
     { "itemId": "GlowingMushroom", "hearts": 3 },

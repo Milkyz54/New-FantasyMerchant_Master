@@ -1,3 +1,4 @@
+using FantasyMerchant.Environment;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Hero;
 using FantasyMerchant.Inventory;
@@ -46,6 +47,58 @@ namespace FantasyMerchant.Tests.Editor
             {
                 Object.DestroyImmediate(_heroHost);
             }
+        }
+
+        [Test]
+        public void Social_BossHeartUnlockChecksActualHeartsEvenForInconsistentLegacyFlags()
+        {
+            _system.ApplySavedState(7, true, false);
+            Assert.IsFalse(_system.CanOfferBossHeart);
+            _system.ApplySavedState(10, false, false);
+            Assert.IsTrue(_system.CanOfferBossHeart);
+        }
+
+        [TestCase("SHR001", 1)]
+        [TestCase("SHR002", 2)]
+        [TestCase("SHR003", 0)]
+        [TestCase("SHR004", 5)]
+        [TestCase("WinterMushroom", 2)]
+        public void Social_RealForestGiftUsesOneItemOnlyWhenAccepted(string id, int hearts)
+        {
+            string hero = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+            Assert.IsTrue(_heroInv.TryAddItem(hero, id, 1));
+            var rows = new System.Collections.Generic.List<string>();
+            ZincraeGiftMushroomListBridge.CollectMushroomsInHeroBag(rows);
+            CollectionAssert.Contains(rows, id);
+            Assert.AreEqual(hearts > 0, _system.TryGiveMushroomGift(id, out _));
+            Assert.AreEqual(hearts, _system.CurrentHearts);
+            Assert.AreEqual(hearts > 0 ? 0 : 1, _heroInv.CountItem(hero, id));
+        }
+
+        [Test]
+        public void Social_GiftLimitSurvivesReloadAndMaxDoesNotConsume()
+        {
+            var prop = typeof(DailyCycleSystem).GetProperty("Instance");
+            var previous = DailyCycleSystem.Instance;
+            var cycle = _host.AddComponent<DailyCycleSystem>();
+            prop.SetValue(null, cycle);
+            try
+            {
+                string hero = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+                Assert.IsTrue(_heroInv.TryAddItem(hero, "SHR004", 3));
+                cycle.ApplyLoadedTotalDaysElapsed(40);
+                Assert.IsTrue(_system.TryGiveMushroomGift("SHR004", out _));
+                _system.ResetForTests();
+                Assert.IsTrue(ZincraeFriendshipSaveBridge.TryApplySaved(_system));
+                Assert.IsFalse(_system.TryGiveMushroomGift("SHR004", out _));
+                cycle.ApplyLoadedTotalDaysElapsed(41);
+                Assert.IsTrue(_system.TryGiveMushroomGift("SHR004", out _));
+                Assert.IsTrue(_system.ZincraeFriendshipFull);
+                cycle.ApplyLoadedTotalDaysElapsed(42);
+                Assert.IsFalse(_system.TryGiveMushroomGift("SHR004", out _));
+                Assert.AreEqual(1, _heroInv.CountItem(hero, "SHR004"));
+            }
+            finally { prop.SetValue(null, previous); }
         }
 
         [Test]

@@ -2,7 +2,6 @@ using System;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Inventory;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 namespace FantasyMerchant.NPC
 {
@@ -23,8 +22,8 @@ namespace FantasyMerchant.NPC
         // TryGrantDailyGiftFromSpouse() — bridge file decides when to fire.
         private static readonly string[] SpouseDailyGiftPool = new[]
         {
-            "Apple", "Bread", "ChickenEgg", "Milk",
-            "Tomato", "Cucumber", "ChiliPepper", "Fish"
+            "Apple", "RedBean", "ChickenEgg", "Milk",
+            "Tomato", "Cucumber", "Chili", "FishMeat"
         };
 
         // Discovery list (matches RelationshipPanel + NPCData.json). NPCRelationshipSystem
@@ -154,11 +153,8 @@ namespace FantasyMerchant.NPC
 
         public string GetMarriedNpcId()
         {
-            if (!string.IsNullOrWhiteSpace(marriedNpcId))
-            {
-                return marriedNpcId;
-            }
-
+            // A new game can reset relationship states without recreating this host.
+            marriedNpcId = null;
             EnsureMarriedNpcResolved();
             return marriedNpcId;
         }
@@ -171,14 +167,22 @@ namespace FantasyMerchant.NPC
                 return false;
             }
 
-            InventorySystem inv = InventorySystem.Instance;
-            if (inv == null || SpouseDailyGiftPool.Length == 0)
+            var rel = NPCRelationshipSystem.Instance;
+            var cycle = FantasyMerchant.Environment.DailyCycleSystem.Instance;
+            if (cycle == null || rel == null || !rel.TryGetRelationshipState(spouse, out var state)) return false;
+            int day = cycle.TotalDaysElapsed + 1;
+            if (state.spouseGiftDay == day) return false;
+
+            // Pick consistently on retries; avoid consuming the combat/loot RNG.
+            string giftId = SpouseDailyGiftPool[new System.Random(day).Next(SpouseDailyGiftPool.Length)];
+            int previous = state.spouseGiftDay;
+            state.spouseGiftDay = day;
+            if (!HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero(giftId, 1))
             {
+                state.spouseGiftDay = previous;
                 return false;
             }
-
-            string giftId = SpouseDailyGiftPool[Random.Range(0, SpouseDailyGiftPool.Length)];
-            inv.AddItem(giftId, 1);
+            rel.NotifyDailyStateChanged();
             OnDailyGiftFromSpouse?.Invoke(giftId);
             Debug.Log("[Marriage] Spouse '" + spouse + "' gave a daily gift: " + giftId + " x1.");
             return true;
