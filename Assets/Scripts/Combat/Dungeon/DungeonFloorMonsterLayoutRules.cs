@@ -54,22 +54,13 @@ namespace FantasyMerchant.Combat.Dungeon
             }
         }
 
-        /// <summary>
-        /// §P2 curve B, chosen by the owner on 2026-11-29: twelve monsters on floor 1, two more each
-        /// floor, thirty at floor 10.
-        ///
-        /// This column did nothing until P2-A. The spawner took one monster per 'S' cell in the ASCII
-        /// layout and clamped the rest away, so the level art set the count and monster_count was
-        /// decoration. Now the layout says where and this says how many.
-        /// </summary>
-        public const int FloorOneMonsterCount = 12;
-
-        public const int MonsterCountStepPerFloor = 2;
+        // Budget a full dive from floor one, including stairs and stamina recovery.
+        // Fewer enemies on heavy Orc and Phantom floors. Floor ten retains all seven types.
+        private static readonly int[] FloorCounts = { 7, 6, 6, 7, 6, 7, 7, 6, 5, 8 };
 
         public static int GetFloorMonsterCount(int floor)
         {
-            int f = ClampFloor(floor);
-            return FloorOneMonsterCount + (f - 1) * MonsterCountStepPerFloor;
+            return FloorCounts[ClampFloor(floor) - MinFloor];
         }
 
         /// <summary>

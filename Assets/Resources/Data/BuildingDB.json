@@ -720,10 +720,10 @@
       "sentiment": 90,
       "secondaryEffect": "factory pollution",
       "unlockLevel": 1,
-      "opexGold": 20000,
+      "opexGold": 100,
       "opexIntervalHours": 24,
       "incomePerDay": 0,
-      "opexPerDay": 400
+      "opexPerDay": 100
     },
     {
       "id": "WT003",

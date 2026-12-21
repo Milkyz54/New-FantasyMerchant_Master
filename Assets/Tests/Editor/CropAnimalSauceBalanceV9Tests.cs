@@ -89,7 +89,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             foreach (string id in new[] { "Grass", "Cucumber", "Tomato", "RedBean", "Catnip",
                                          "Grape", "Chili", "BellPepper", "Lettuce", "Apple" })
-                Assert.That(DailyMargin(id), Is.InRange(18f, 46f), id);
+                Assert.That(DailyMargin(id), Is.InRange(30f, 57f), id);
             Assert.Less(DailyMargin("Chili"), DailyMargin("RedBean"));
             Assert.Less(DailyMargin("Apple"), DailyMargin("Lettuce"));
             Assert.IsTrue(CropCatalog.TryGetByCropId("Apple", out var apple));

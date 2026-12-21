@@ -147,7 +147,7 @@ namespace FantasyMerchant.Tests.Editor
 
         private sealed class DiveMonster { public int floor; public string typeId; public int count; public float hp; }
         private sealed class DiveDrop { public string itemId; public int min, max; public double chance; }
-        private struct DiveResult { public int floor, kills, hits; public float restSeconds, seconds; }
+        private struct DiveResult { public int floor, clearedFloor, kills, hits; public float restSeconds, seconds; }
 
         // Deepest floor a profile aims for that day: 2 in the first week, 3 -> 6 over days 8-30,
         // 7 -> 10 over days 31-60, then the bottom of the dungeon.
@@ -245,7 +245,11 @@ namespace FantasyMerchant.Tests.Editor
             int cap = DiveFloorCapForDay(day);
             for (int floor = 1; floor <= cap; floor++)
             {
-                if (floor > 1) result.seconds += DiveStairsSeconds;
+                if (floor > 1)
+                {
+                    if (result.seconds + DiveStairsSeconds > secondsAvailable) break;
+                    result.seconds += DiveStairsSeconds;
+                }
                 bool cleared = true;
                 foreach (var monster in monsters)
                 {
@@ -276,6 +280,7 @@ namespace FantasyMerchant.Tests.Editor
                     if (!cleared) break;
                 }
                 if (!cleared) break;
+                result.clearedFloor = floor;
             }
             return result;
         }
@@ -479,6 +484,9 @@ namespace FantasyMerchant.Tests.Editor
                     int loot = 0;
                     float attack = DiveAttackForDay(day, weaponBonus);
                     var dive = Dive(day, diveSeconds, ref stamina, attack, diveMonsters, diveDrops, rng, inventory, carried, ref loot);
+                    Assert.LessOrEqual(dive.seconds, diveSeconds);
+                    if (profile == "Adventurer" && day >= 61)
+                        Assert.AreEqual(10, dive.clearedFloor, $"Day {day}: reached {dive.floor}, {dive.seconds}s");
                     int sold = 0, sales = 0;
                     if (profile != "Merchant" || day % 3 == 0)
                     foreach (string id in new System.Collections.Generic.List<string>(carried))
@@ -511,6 +519,19 @@ namespace FantasyMerchant.Tests.Editor
                     int passiveGold = gross - sales;
                     Assert.AreEqual(sales >= ActivePlayDayTracker.ActiveDayIncomeThreshold, result.realPlayDay);
                     Assert.GreaterOrEqual(balanceAfter, 0);
+                    if (day == 120 && mode == "Near")
+                    {
+                        // Reserve starting cash after covering both upgrades for full-time farmers,
+                        // or the first upgrade for the capital-intensive automation route.
+                        int available = balanceAfter - finance.OutstandingLoanDebt - finance.UnpaidMaintenanceDebt - 5000;
+                        if (profile.StartsWith("Farmer", System.StringComparison.Ordinal))
+                            Assert.GreaterOrEqual(available, 100000, profile);
+                        if (profile == "Automation")
+                        {
+                            Assert.AreEqual(queue.Length, next);
+                            Assert.GreaterOrEqual(available, 30000, profile);
+                        }
+                    }
                     Assert.GreaterOrEqual(passiveGold, 0);
                     if (!result.realPlayDay) Assert.AreEqual(0, passiveGold);
                     int pnl = gross - seedCost - repair - result.opexCharged - result.opexUnpaidRecordedAsDebt;
@@ -541,7 +562,7 @@ namespace FantasyMerchant.Tests.Editor
                         Assert.AreEqual(last, MarketDemandState.LastDecayDayIndex);
                         synergy.RescanFromBuildingSystem();
                     }
-                    report.AppendLine($"[V9SIM]{profile},{mode},{day},{season.CurrentSeason},{w},{balanceAfter},{sales},{passiveGold},{pnl},{debt},{finance.UnpaidMaintenanceDebt},{finance.DelinquentDays},{seedCost},{harvested},{loot},{sold},{level},{xp},{next},{synergy.ActiveEntries.Count},{regen},{capital},{repair},{loan},{installment},{result.opexCharged},{result.opexUnpaidRecordedAsDebt},{other},{clock.ElapsedMilliseconds},{carry},{score.GetLastNetCarbon()},{Mathf.RoundToInt(score.GetLastSentimentScore()*100f)},{building.GetDamagedPlacedGuids().Count},{weatherSeed},{dive.floor},{dive.kills},{dive.hits},{Mathf.RoundToInt(dive.restSeconds)},{Mathf.RoundToInt(dive.seconds)},{Mathf.RoundToInt(attack)}");
+                    report.AppendLine($"[V9SIM]{profile},{mode},{day},{season.CurrentSeason},{w},{balanceAfter},{sales},{passiveGold},{pnl},{debt},{finance.UnpaidMaintenanceDebt},{finance.DelinquentDays},{seedCost},{harvested},{loot},{sold},{level},{xp},{next},{synergy.ActiveEntries.Count},{regen},{capital},{repair},{loan},{installment},{result.opexCharged},{result.opexUnpaidRecordedAsDebt},{other},{clock.ElapsedMilliseconds},{carry},{score.GetLastNetCarbon()},{Mathf.RoundToInt(score.GetLastSentimentScore()*100f)},{building.GetDamagedPlacedGuids().Count},{weatherSeed},{dive.floor},{dive.kills},{dive.hits},{Mathf.RoundToInt(dive.restSeconds)},{Mathf.RoundToInt(dive.seconds)},{Mathf.RoundToInt(attack)},{dive.clearedFloor}");
                 }
                 Debug.Log(report.ToString());
             }

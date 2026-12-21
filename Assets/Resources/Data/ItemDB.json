@@ -168,7 +168,7 @@
       "id": "AppleSeed",
       "nameEn": "Apple Seed",
       "category": "seed",
-      "npcBuyPrice": 10,
+      "npcBuyPrice": 5,
       "npcShopId": "SeedShop"
     },
     {

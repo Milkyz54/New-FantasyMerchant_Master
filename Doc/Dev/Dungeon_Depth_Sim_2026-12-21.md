@@ -1,5 +1,8 @@
 # ตัวจำลองลงดันลึกตามวัน • 21 ธันวาคม 2026
 
+> ประวัติก่อนปรับจำนวนศัตรู ดู[ผลรอบล่าสุดและข้อจำกัด](Weather_Economy_Handoff_2026-12-21.md) ของวันที่ 21 ธันวาคม 2026
+
+
 สาขา `sim/dungeon-depth-by-day` ต่อจาก `feature/v9-weather-synergy` @ `f525ca1` · แก้ไฟล์เทสไฟล์เดียว
 `Assets/Tests/Editor/WeatherEconomyScenariosV9.cs` · ไม่แตะโค้ดเกม CSV หรือไฟล์ล็อก
 
