@@ -7,6 +7,35 @@ namespace FantasyMerchant.Tests.Editor
     public class WeatherSystemSeasonArgTests
     {
         [Test]
+        public void RollingWeather_PreservesGlobalRandomAndHistoricalWeatherForNinetyDays()
+        {
+            var previous = Random.state;
+            var go = new GameObject("weather-isolation");
+            try
+            {
+                var ws = go.AddComponent<WeatherSystem>();
+                var seasons = go.AddComponent<SeasonSystem>();
+                for (int day = 1; day <= 90; day++)
+                {
+                    seasons.RefreshSeason(day);
+                    var season = seasons.CurrentSeason;
+                    Random.InitState(1337 + day + (int)season * 997);
+                    var expected = WeatherSeasonRollResolver.Resolve(season, Random.Range(0, 100));
+                    Random.InitState(day * 777);
+                    var before = Random.state;
+                    ws.RollWeather(day, season);
+                    Assert.AreEqual(before, Random.state, "RNG changed on day " + day);
+                    Assert.AreEqual(expected, ws.CurrentWeather, "Weather changed on day " + day);
+                }
+            }
+            finally
+            {
+                Random.state = previous;
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
         public void Initialize_DefaultSeason_DoesNotThrow()
         {
             var go = new GameObject("weather");

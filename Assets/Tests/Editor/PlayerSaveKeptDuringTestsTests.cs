@@ -54,6 +54,44 @@ namespace FantasyMerchant.Tests.Editor
                 "The player's save was not copied before this run, so it will not be put back after it.");
         }
 
+        [Test]
+        public void PreservesTypesUnicodeAndZero_AfterRepeatedRestore()
+        {
+            const string thai = "fm.savekept.เงิน_🌿_h123";
+            try
+            {
+                PlayerPrefs.SetFloat(thai, 12.375f);
+                PlayerPrefs.SetString(Kept, "");
+                PlayerPrefs.SetInt(KeptNumber, 0);
+                string copy = (string)Hook().GetMethod("Copy", Hidden).Invoke(null, null);
+                PlayerPrefs.SetInt(Kept, 0);
+                PlayerPrefs.SetString(KeptNumber, "");
+                PlayerPrefs.DeleteKey(thai);
+                var restore = Hook().GetMethod("PutBack", Hidden);
+                Assert.AreEqual(3, restore.Invoke(null, new object[] { copy }));
+                Assert.AreEqual("", PlayerPrefs.GetString(Kept, "missing"));
+                Assert.AreEqual(0, PlayerPrefs.GetInt(KeptNumber, -1));
+                Assert.AreEqual(12.375f, PlayerPrefs.GetFloat(thai, -1));
+                Assert.AreEqual(0, restore.Invoke(null, new object[] { copy }));
+            }
+            finally
+            {
+                PlayerPrefs.DeleteKey(thai);
+            }
+        }
+
+        [TestCase("{}")]
+        [TestCase("{\"textNames\":[],\"texts\":[],\"numberNames\":[],\"numbers\":[]}")]
+        [TestCase("{\"profile\":\"another-editor\",\"textNames\":[],\"texts\":[],\"numberNames\":[],\"numbers\":[],\"floatNames\":[],\"floats\":[]}")]
+        public void InvalidOrUntrustedBackup_DoesNotDeleteCurrentSave(string json)
+        {
+            PlayerPrefs.SetString(Kept, "sentinel");
+            var error = Assert.Throws<TargetInvocationException>(() =>
+                Hook().GetMethod("PutBack", Hidden).Invoke(null, new object[] { json }));
+            Assert.IsInstanceOf<InvalidDataException>(error.InnerException);
+            Assert.AreEqual("sentinel", PlayerPrefs.GetString(Kept));
+        }
+
         private static Type Hook()
         {
             foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())

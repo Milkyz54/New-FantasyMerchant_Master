@@ -267,7 +267,7 @@ namespace FantasyMerchant.City
                 }
             }
 
-            return production - offset;
+            return production - offset - BuildingSynergyRuntimeStore.CarbonOffset;
         }
 
         private static bool EvaluateBlockProduction(float sentimentScore)

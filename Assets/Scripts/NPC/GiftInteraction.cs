@@ -201,7 +201,7 @@ namespace FantasyMerchant.NPC
             if (!string.IsNullOrWhiteSpace(data.lovedGiftId)
                 && string.Equals(data.lovedGiftId.Trim(), trimmed, StringComparison.OrdinalIgnoreCase))
             {
-                return display + ": Loved it! (+heart)";
+                return display + ": Loved it!";
             }
 
             if (data.dislikedGiftIds != null)

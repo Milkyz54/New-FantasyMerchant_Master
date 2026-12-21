@@ -61,7 +61,13 @@ namespace FantasyMerchant.House
 
             if (SeasonalFungusRules.IsRainySeasonFungusContext(season) && SeasonalFungusRules.WasHeavyRainDay(weather))
             {
-                parts.Add("Crops may catch fungus tomorrow: Fungicide is at the Material Shop.");
+                parts.Add("Crops may catch fungus tomorrow: Fungicide at the " + WorldFarmTileFungusRules.FungicideShopText() + ".");
+                parts.Add("Heavy rain favors golden mushrooms in new forest spawns.");          // Mac 2026-12-21 forest tip
+            }
+
+            if (season == SeasonType.Winter && weather == WeatherType.Freezing)
+            {
+                parts.Add("Freezing weather favors ice fish in new forest spawns.");           // Mac 2026-12-21 forest tip
             }
 
             return string.Join(" ", parts);

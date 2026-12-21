@@ -38,10 +38,8 @@ namespace FantasyMerchant.NPC
             // DailyCycleSystem.Instance may not exist yet at AfterSceneLoad on some
             // boot orders, so we lazily subscribe on the first Update where it
             // becomes available, then stop polling.
-            if (subscribed)
-            {
-                return;
-            }
+            if (subscribed && trackedCycle != null && trackedCycle == DailyCycleSystem.Instance) return;
+            if (subscribed) OnDisable();
 
             TrySubscribe();
         }

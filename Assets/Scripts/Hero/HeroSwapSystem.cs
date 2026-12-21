@@ -12,7 +12,8 @@ namespace FantasyMerchant.Hero
         NotUnlocked,
         InCombat,
         InDungeon,
-        OnCooldown
+        OnCooldown,
+        Fishing
     }
 
     public readonly struct HeroSwapResult
@@ -63,6 +64,9 @@ namespace FantasyMerchant.Hero
             {
                 return HeroSwapResult.Fail(HeroSwapFailReason.NotUnlocked, $"{id} is locked.");
             }
+
+            if (FantasyMerchant.Fishing.FishingLakePlaySession.IsActive)
+                return HeroSwapResult.Fail(HeroSwapFailReason.Fishing, "Finish the current cast before swapping.");
 
             if (HeroSwapContextRules.IsInCombat())
             {

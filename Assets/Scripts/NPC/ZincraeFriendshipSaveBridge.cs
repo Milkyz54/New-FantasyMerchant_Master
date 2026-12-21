@@ -15,13 +15,15 @@ namespace FantasyMerchant.NPC
             public int currentHearts;
             public bool zincraeFriendshipFull;
             public bool friendshipMaxCutscenePlayed;
+            public int lastGiftDay;
         }
 
-        public static void CaptureAndSave(int currentHearts, bool friendshipFull, bool cutscenePlayed)
+        public static void CaptureAndSave(int currentHearts, bool friendshipFull, bool cutscenePlayed, int giftDay = 0)
         {
             SaveRootV1 root = new SaveRootV1
             {
                 currentHearts = currentHearts,
+                lastGiftDay = giftDay,
                 zincraeFriendshipFull = friendshipFull,
                 friendshipMaxCutscenePlayed = cutscenePlayed
             };
@@ -39,7 +41,7 @@ namespace FantasyMerchant.NPC
             system.ApplySavedState(
                 ZincraeFriendshipRules.ClampHearts(root.currentHearts),
                 root.zincraeFriendshipFull,
-                root.friendshipMaxCutscenePlayed);
+                root.friendshipMaxCutscenePlayed, root.lastGiftDay);
             return true;
         }
 

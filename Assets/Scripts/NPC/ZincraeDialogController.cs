@@ -60,9 +60,13 @@ namespace FantasyMerchant.NPC
         {
             ZincraeFriendshipSystem sys = ZincraeFriendshipSystem.Instance;
             int hearts = sys != null ? sys.CurrentHearts : 0;
-            bool full = sys != null && sys.ZincraeFriendshipFull;
+            bool full = sys != null && sys.CanOfferBossHeart;
             bool cutscene = sys != null && sys.FriendshipMaxCutscenePlayed;
-            string line = ZincraeDialogStateRules.ResolveGreeting(hearts, full, cutscene);
+            var stage = hearts >= 7 ? DialogueCatalog.Stage.CloseFriend :
+                hearts >= 3 ? DialogueCatalog.Stage.Friend : DialogueCatalog.Stage.Stranger;
+            string line = full ? ZincraeDialogStateRules.ResolveGreeting(hearts, true, cutscene)
+                : DialogueCatalog.Instance.GetLine("zincrae", stage);
+            if (string.IsNullOrWhiteSpace(line)) line = ZincraeDialogStateRules.ResolveGreeting(hearts, full, cutscene);
             if (sys != null)
             {
                 line += "  [" + hearts + "/" + ZincraeFriendshipRules.GetMaxHearts() + " ❤ · "
@@ -72,10 +76,10 @@ namespace FantasyMerchant.NPC
             ShowLine(line);
         }
 
-        public static void ShowGiftSuccessFeedback(string itemId, int heartsAfter)
+        public static void ShowGiftSuccessFeedback(string itemId, int heartsAfter, int heartsBefore)
         {
-            ZincraeFriendshipRules.TryGetHeartsForMushroom(itemId, out int delta);
-            ShowLine("Zincrae accepts the " + itemId + ". +" + delta + " ❤ (now " + heartsAfter + ").");
+            int delta = heartsAfter - heartsBefore;
+            ShowLine("Zincrae accepts the " + FantasyMerchant.Economy.ItemDatabase.GetItemDisplayName(itemId) + ". +" + delta + " ❤ (now " + heartsAfter + ").");
         }
 
         public static void ShowGiftFailureFeedback(string itemId, string systemMessage)
@@ -131,7 +135,7 @@ namespace FantasyMerchant.NPC
         public static void PlayFriendshipMaxCutsceneOnce()
         {
             ZincraeFriendshipSystem sys = ZincraeFriendshipSystem.Instance;
-            if (sys == null || sys.FriendshipMaxCutscenePlayed)
+            if (sys == null || !sys.CanOfferBossHeart || sys.FriendshipMaxCutscenePlayed)
             {
                 return;
             }

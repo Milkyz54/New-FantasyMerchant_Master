@@ -10,7 +10,7 @@ namespace FantasyMerchant.City
             BuildingSystem bs = BuildingSystem.Instance;
             BuildingCityBuffRootJson buffRoot = BuildingDataCatalog.CityBuff;
             PlayerStats ps = PlayerStats.Instance;
-            if (bs == null || buffRoot == null || ps == null)
+            if (bs == null || buffRoot == null)
             {
                 return;
             }
@@ -23,8 +23,12 @@ namespace FantasyMerchant.City
                 return;
             }
 
+            var caps = buffRoot.caps;
+            totals.AtkPercent = UnityEngine.Mathf.Min(caps.atkPercent, totals.AtkPercent + BuildingSynergyRuntimeStore.Attack);
+            totals.HappinessFlat = UnityEngine.Mathf.Min(caps.happinessFlat, totals.HappinessFlat + BuildingSynergyRuntimeStore.Happiness);
+            totals.TourismPercent = UnityEngine.Mathf.Min(caps.tourismPercent, totals.TourismPercent + BuildingSynergyRuntimeStore.Tourism);
             BuildingCityBuffP2RuntimeStore.Set(totals);
-            ps.SetCityAmusementBuffs(
+            if (ps != null) ps.SetCityAmusementBuffs(
                 totals.AtkPercent,
                 totals.DefPercent,
                 totals.CritPercent,

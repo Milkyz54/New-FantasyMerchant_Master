@@ -132,6 +132,26 @@ namespace FantasyMerchant.Farm
             }
         }
 
+        private static bool collecting;
+
+        public static bool TryCollect(string entryId)
+        {
+            if (collecting || string.IsNullOrWhiteSpace(entryId)) return false;
+            var entry = Active.Find(e => e != null && e.entryId == entryId);
+            if (entry == null) return false;
+            string reward = entry.spawnKind == WinterForestSpawnKind.Deer
+                ? WinterForestSpawnRules.DeerMeatId : WinterForestSpawnRules.ResolveItemId(entry.spawnKind);
+            collecting = true;
+            try
+            {
+                if (!FantasyMerchant.Inventory.WorldItemPickupHeroBagBridge.TryCollectToActiveHeroBag(reward, 1))
+                    return false;
+                TryRemove(entryId);
+                return true;
+            }
+            finally { collecting = false; }
+        }
+
         public static bool TryRemove(string entryId)
         {
             if (string.IsNullOrWhiteSpace(entryId))

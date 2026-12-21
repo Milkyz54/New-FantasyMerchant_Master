@@ -38,6 +38,31 @@ namespace FantasyMerchant.Farm
             return FormatCollectedSummaryLine(def.byproductItemId.Trim(), 1);
         }
 
+        /// <summary>
+        /// The collect path. Since the Mac's 2026-12-21 fix the product goes to the hero bag, so the byproduct follows
+        /// it there; only a full bag sends it to the main store, which has no slot limit, so nothing is lost.
+        /// </summary>
+        public static string GrantByproductWithProduct(InventorySystem inventory, AnimalFarmDefJson def)
+        {
+            if (def == null || string.IsNullOrWhiteSpace(def.byproductItemId))
+            {
+                return null;
+            }
+
+            string id = def.byproductItemId.Trim();
+            if (!FarmPlotHeroBagBridge.AddHarvest(id, 1))
+            {
+                if (inventory == null)
+                {
+                    return null;
+                }
+
+                inventory.AddItem(id, 1);
+            }
+
+            return FormatCollectedSummaryLine(id, 1);
+        }
+
         public static int ResolveCollectQuantityWithRuntimeRolls(int affection)
         {
             return AnimalAffectionProductionRules.ResolveCollectQuantity(

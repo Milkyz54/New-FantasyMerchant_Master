@@ -27,6 +27,7 @@ namespace FantasyMerchant.Farm
             }
 
             sys.EnterDecorationMode();
+            sys.CancelPlacement();
             sys.PickUpFromInventory(furnitureId.Trim());
             if (!sys.HasPendingPlacement)
             {
@@ -34,7 +35,7 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            ErrorToastBridge.Show("Q/R rotate · LMB place · LMB on piece to pick up to Tab");
+            ErrorToastBridge.Show("Q/R rotate · LMB move/place · RMB cancel/store");
             RobinTabPanelRefreshBridge.RefreshIfOpen();
             return true;
         }

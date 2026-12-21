@@ -1,3 +1,4 @@
+using FantasyMerchant.Inventory;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -132,12 +133,49 @@ namespace FantasyMerchant.Economy
             return recipeById.TryGetValue(recipeId.Trim(), out recipe);
         }
 
+        // Forest pickups live in the active hero bag. Stage both consumption and output
+        // on value-type slots, so a full bag or missing ingredient never spends anything.
+        private static bool TryForestRecipe(FoodCraftRecipeJson recipe, bool commit)
+        {
+            var bag = HeroInventorySystem.Instance;
+            if (bag == null || recipe.inputs.Length == 0 || recipe.outputQty <= 0
+                || !ItemDatabase.TryGetItem(recipe.outputItemId, out _)) return false;
+            string hero = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+            var slots = bag.CaptureBagSnapshot(hero);
+            foreach (var input in recipe.inputs)
+            {
+                if (input == null || input.qty <= 0) return false;
+                int remaining = input.qty;
+                for (int i = 0; i < slots.Length && remaining > 0; i++)
+                {
+                    if (slots[i].IsEmpty || !string.Equals(slots[i].itemId, input.itemId, StringComparison.OrdinalIgnoreCase)) continue;
+                    int used = Math.Min(remaining, slots[i].quantity);
+                    slots[i].quantity -= used;
+                    remaining -= used;
+                    if (slots[i].IsEmpty) slots[i] = HeroItemSlot.Empty;
+                }
+                if (remaining != 0) return false;
+            }
+            int target = Array.FindIndex(slots, x => !x.IsEmpty &&
+                string.Equals(x.itemId, recipe.outputItemId, StringComparison.OrdinalIgnoreCase));
+            if (target < 0) target = Array.FindIndex(slots, x => x.IsEmpty);
+            if (target < 0) return false;
+            int current = slots[target].IsEmpty ? 0 : slots[target].quantity;
+            if (current > int.MaxValue - recipe.outputQty) return false;
+            slots[target] = new HeroItemSlot { itemId = recipe.outputItemId, quantity = current + recipe.outputQty };
+            if (commit) bag.ApplyBagSnapshot(hero, slots);
+            return true;
+        }
+
         public bool CanCraft(string recipeId, InventorySystem inventory)
         {
             if (inventory == null || !TryGetRecipe(recipeId, out FoodCraftRecipeJson r) || r.inputs == null)
             {
                 return false;
             }
+            if (r.id is "FD-NEW01" or "FD-NEW02" or "FD-NEW03" or "FD-NEW04")
+                return TryForestRecipe(r, false);
+
 
             for (int i = 0; i < r.inputs.Length; i++)
             {
@@ -166,6 +204,9 @@ namespace FantasyMerchant.Economy
             {
                 return false;
             }
+            if (r.id is "FD-NEW01" or "FD-NEW02" or "FD-NEW03" or "FD-NEW04")
+                return TryForestRecipe(r, true);
+
 
             if (!CanCraft(recipeId, inventory))
             {

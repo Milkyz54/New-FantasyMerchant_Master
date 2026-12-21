@@ -254,6 +254,9 @@ namespace FantasyMerchant.Economy
                 return 0;
             }
 
+            if (string.Equals(e.id, SeasonalNpcShopItemGate.FungicideItemId, StringComparison.OrdinalIgnoreCase)
+                && !SeasonalNpcShopItemGate.IsAvailableForPurchase(e.id, SeasonalPriceRules.ResolveCurrentSeason()))
+                return 0;
             return Mathf.Max(0, e.npcBuyPrice);
         }
 
@@ -369,6 +372,7 @@ namespace FantasyMerchant.Economy
                 dst.Add(e);
             }
 
+            SeasonalNpcShopItemGate.FilterMerchantInventory(dst);
             dst.Sort(MerchantInventoryDisplayOrder);
         }
 

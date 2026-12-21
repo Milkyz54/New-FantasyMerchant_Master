@@ -23,6 +23,13 @@ namespace FantasyMerchant.Farm
             }
 
             int slot = batch.Count - 1;
+            // Prefer a common fish over a rare catch when the batch needs a deer.
+            if (batch[slot]?.spawnKind == WinterForestSpawnKind.IceFish)
+            {
+                int common = batch.FindLastIndex(e => e != null && e.spawnKind == WinterForestSpawnKind.CommonFish);
+                int other = batch.FindLastIndex(e => e != null && e.spawnKind != WinterForestSpawnKind.IceFish);
+                if (other >= 0) slot = common >= 0 ? common : other;
+            }
             Vector2 pos = WinterForestSpawnRules.RollSpawnPosition(WinterForestSpawnKind.Deer, slot + 97, dayIndex);
             batch[slot] = new WinterForestSpawnEntry
             {

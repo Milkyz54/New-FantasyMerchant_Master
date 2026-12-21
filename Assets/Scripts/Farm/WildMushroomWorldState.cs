@@ -161,6 +161,26 @@ namespace FantasyMerchant.Farm
             RemoveExpired(currentDay);
         }
 
+        private static bool collecting;
+
+        public static bool TryCollect(string entryId)
+        {
+            if (collecting || string.IsNullOrWhiteSpace(entryId)) return false;
+            var entry = Active.Find(e => e != null && e.entryId == entryId);
+            if (entry == null) return false;
+            if (WildMushroomSpawnRules.IsPoisonous(entry.itemId)) return false;
+            string reward = WildMushroomSpawnRules.ResolveBagItemId(entry.itemId);   // owner 2026-12-21: the mushrooms ItemDB already has
+            collecting = true;
+            try
+            {
+                if (!FantasyMerchant.Inventory.WorldItemPickupHeroBagBridge.TryCollectToActiveHeroBag(reward, 1))
+                    return false;
+                TryRemove(entryId);
+                return true;
+            }
+            finally { collecting = false; }
+        }
+
         public static bool TryRemove(string entryId)
         {
             if (string.IsNullOrWhiteSpace(entryId))

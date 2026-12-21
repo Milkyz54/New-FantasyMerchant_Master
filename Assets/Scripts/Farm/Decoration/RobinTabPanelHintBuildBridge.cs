@@ -48,7 +48,7 @@ namespace FantasyMerchant.Farm
             if (category == RobinTabPanelCategoryRules.Category.HouseInterior)
             {
                 return FarmDecorationPanelHouseInteriorScopeRules.IsInsideHouseInterior()
-                    ? "Place → Q/R rotate · LMB place · LMB piece = pick up to Tab"
+                    ? "Q/R rotate · LMB move/place · RMB cancel/store"
                     : "Place (in house) · icon/name = detail · Tab toggles panel";
             }
 

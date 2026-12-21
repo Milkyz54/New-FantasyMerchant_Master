@@ -79,7 +79,7 @@ namespace FantasyMerchant.Tests.Editor
         [TestCase("AF001", 0, 24)]
         [TestCase("RD001", 0, 0)]
         [TestCase("WT001", 33, 10)]   // opex Q17: floor(2% × 500); income per the 2026-12-05 decision
-        [TestCase("WT002", 0, 400)]   // Q17
+        [TestCase("WT002", 0, 100)]   // Q17
         [TestCase("WT003", 0, 1000)]  // Q17
         [TestCase("UT001", 0, 0)]     // Q17: UT stays 0
         public void BuildingDb_HasPerDayColumns_FromSection93And94(string id, int income, int opex)

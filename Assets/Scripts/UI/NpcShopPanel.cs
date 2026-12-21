@@ -193,8 +193,7 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            ItemDatabase.CollectNpcMerchantShopInventory(activeMerchantKind, merchantInventory);
-            SeasonalNpcShopItemGate.FilterMerchantInventory(merchantInventory);   // fungicide in the rainy season only (season plan §13)
+            ItemDatabase.CollectNpcMerchantShopInventory(activeMerchantKind, merchantInventory);   // filters the fungicide by season itself (Mac 2026-12-21)
         }
 
         private static int CompareBuildingDisplayOrder(BuildingEntryJson a, BuildingEntryJson b)

@@ -6,7 +6,8 @@ namespace FantasyMerchant.Farm
         Tree = 0,
         Rock = 1,
         GrassBush = 2,
-        ClayDeposit = 3
+        ClayDeposit = 3,
+        IronDeposit = 4
     }
 
     /// <summary>Outcome of attempting to gather a node given the player's tool state.</summary>
@@ -67,6 +68,8 @@ namespace FantasyMerchant.Farm
                     return new FarmGatherSpec("Shovel", "GatherStone", 2, DefaultDurabilityCost, "Mine", RockRespawnDays);
                 case FarmGatherKind.GrassBush:
                     return new FarmGatherSpec("Sickle", "WildGrass", 2, DefaultDurabilityCost, "Cut", GrassRespawnDays);
+                case FarmGatherKind.IronDeposit:
+                    return new FarmGatherSpec("Shovel", "IronOre", 1, DefaultDurabilityCost, "Mine", 5);
                 case FarmGatherKind.ClayDeposit:
                     return new FarmGatherSpec("Hoe", "Clay", 2, DefaultDurabilityCost, "Dig", ClayRespawnDays);
                 default:

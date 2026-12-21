@@ -62,15 +62,15 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void Fungicide_IsSoldAtTheMaterialShop_ForTwentyFive_InTheRainySeasonOnly()
+        public void Fungicide_IsSoldAtTheSeedShop_ForTwenty_InTheRainySeasonOnly()
         {
+            // Owner 2026-12-21 at the home/Mac integration: the Mac's 20 G at the Seed Shop (the Mac's
+            // ForestSeasonSpawnIntegrationTests checks the shop price day by day through a real DailyCycleSystem).
             Assert.IsTrue(ItemDatabase.TryGetItem(SeasonalFungusRules.FungicideItemId, out ItemDbEntry fungicide), "TL002 is not in ItemDB");
             Assert.AreEqual(SeasonalFungusRules.FungicideItemId, SeasonalNpcShopItemGate.FungicideItemId);
-            Assert.AreEqual(25, fungicide.npcBuyPrice);
-
-            var shop = new List<ItemDbEntry>();
-            ItemDatabase.CollectNpcMerchantShopInventory(NpcMerchantShopKind.MaterialShop, shop);
-            Assert.IsTrue(shop.Any(e => e.id == "TL002"), "the Material Shop stocks it");
+            Assert.AreEqual(20, fungicide.npcBuyPrice);
+            Assert.AreEqual("SeedShop", fungicide.npcShopId);
+            Assert.AreEqual("Seed Shop, 20 G", WorldFarmTileFungusRules.FungicideShopText(), "the hints read the same row");
 
             Assert.IsTrue(SeasonalNpcShopItemGate.IsAvailableForPurchase("TL002", SeasonType.Rainy));
             Assert.IsFalse(SeasonalNpcShopItemGate.IsAvailableForPurchase("TL002", SeasonType.Summer));

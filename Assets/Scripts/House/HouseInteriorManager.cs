@@ -12,7 +12,7 @@ namespace FantasyMerchant.House
     public sealed class HouseInteriorManager : MonoBehaviour
     {
         private const string HostObjectName = "__HouseInteriorManager";
-        private const float WorldYOffset = 420f;
+        internal const float WorldYOffset = 420f;
 
         private static HouseInteriorManager _instance;
 

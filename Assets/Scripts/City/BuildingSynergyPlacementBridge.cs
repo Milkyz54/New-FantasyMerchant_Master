@@ -5,7 +5,7 @@ namespace FantasyMerchant.City
     /// <summary>Subscribes <see cref="BuildingSynergySystem"/> to <see cref="BuildingSystem.PlacementsChanged"/>.</summary>
     public static class BuildingSynergyPlacementBridge
     {
-        private static bool subscribed;
+        private static BuildingSystem source;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureSubscribed()
@@ -16,25 +16,33 @@ namespace FantasyMerchant.City
         public static void TrySubscribe()
         {
             BuildingSystem bs = BuildingPlacementRuntimeResolver.ResolveBuildingSystem();
-            if (bs == null || subscribed)
+            if (ReferenceEquals(source, bs))
             {
                 return;
             }
 
+            Unsubscribe();
+            source = bs;
+            if (bs == null)
+            {
+                BuildingSynergySystem.Instance?.RescanFromBuildingSystem();
+                return;
+            }
             bs.PlacementsChanged -= HandlePlacementsChanged;
             bs.PlacementsChanged += HandlePlacementsChanged;
-            subscribed = true;
             BuildingSynergySystem.Instance?.RescanFromBuildingSystem();
         }
 
-        public static void ResetForTests()
+        public static void ResetForTests() => Unsubscribe();
+
+        private static void Unsubscribe()
         {
-            if (subscribed && BuildingSystem.Instance != null)
+            if (source != null)
             {
-                BuildingSystem.Instance.PlacementsChanged -= HandlePlacementsChanged;
+                source.PlacementsChanged -= HandlePlacementsChanged;
             }
 
-            subscribed = false;
+            source = null;
         }
 
         private static void HandlePlacementsChanged()

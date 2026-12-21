@@ -168,7 +168,7 @@
       "id": "AppleSeed",
       "nameEn": "Apple Seed",
       "category": "seed",
-      "npcBuyPrice": 10,
+      "npcBuyPrice": 5,
       "npcShopId": "SeedShop"
     },
     {
@@ -215,6 +215,17 @@
       "sellPrice": 30
     },
     {
+      "id": "TL002",
+      "docId": "TL002",
+      "nameTh": "ปุ๋ยต้านเชื้อรา",
+      "nameEn": "Fungicide",
+      "category": "material",
+      "rarity": "Common",
+      "sellPrice": 5,
+      "npcBuyPrice": 20,
+      "npcShopId": "SeedShop"
+    },
+    {
       "id": "FishMeat",
       "nameTh": "เนื้อปลา",
       "nameEn": "Fish Meat",
@@ -223,23 +234,28 @@
     },
     {
       "id": "WinterMushroom",
-      "nameTh": "เห็ดหิมะ",
+      "docId": "MT-NEW02",
+      "nameTh": "เห็ดหนาว",
       "nameEn": "Winter Mushroom",
       "category": "natural",
-      "sellPrice": 30
+      "rarity": "Uncommon",
+      "sellPrice": 45
     },
     {
       "id": "IceFish",
       "nameTh": "ปลาน้ำแข็ง",
       "nameEn": "Ice Fish",
       "category": "fish",
-      "sellPrice": 120
+      "rarity": "Rare",
+      "sellPrice": 140
     },
     {
       "id": "DeerMeat",
+      "docId": "MT-NEW01",
       "nameTh": "เนื้อกวาง",
       "nameEn": "Deer Meat",
       "category": "meat",
+      "rarity": "Uncommon",
       "sellPrice": 100
     },
     {
@@ -248,7 +264,7 @@
       "nameTh": "ซุปเห็ด",
       "nameEn": "Mushroom Soup",
       "category": "food",
-      "sellPrice": 70,
+      "sellPrice": 105,
       "hpBonus": 20,
       "staminaBonus": 10
     },
@@ -258,17 +274,17 @@
       "nameTh": "ซุปเห็ดทอง",
       "nameEn": "Golden Mushroom Soup",
       "category": "food",
-      "sellPrice": 180,
+      "sellPrice": 155,
       "hpBonus": 50,
       "staminaBonus": 30
     },
     {
       "id": "WinterMushroomStew",
       "docId": "FD-NEW01",
-      "nameTh": "สตูว์เห็ดหิมะ",
+      "nameTh": "สตูว์เห็ดหนาว",
       "nameEn": "Winter Mushroom Stew",
       "category": "food_stamina",
-      "sellPrice": 160,
+      "sellPrice": 220,
       "staminaBonus": 35
     },
     {
@@ -277,7 +293,7 @@
       "nameTh": "ซุปกวาง",
       "nameEn": "Deer Meat Soup",
       "category": "food_hp",
-      "sellPrice": 110,
+      "sellPrice": 130,
       "hpBonus": 45
     },
     {
@@ -325,16 +341,6 @@
       "nameEn": "Salt",
       "category": "npc_only",
       "npcBuyPrice": 5,
-      "npcShopId": "MaterialShop"
-    },
-    {
-      "id": "TL002",
-      "docId": "TL002",
-      "nameTh": "ปุ๋ยต้านเชื้อรา",
-      "nameEn": "Fungicide",
-      "category": "material",
-      "sellPrice": 10,
-      "npcBuyPrice": 25,
       "npcShopId": "MaterialShop"
     },
     {
@@ -1389,8 +1395,8 @@
       "nameEn": "Basic Bait",
       "category": "fishing_supply",
       "rarity": "Common",
-      "sellPrice": 2,
-      "npcBuyPrice": 5,
+      "sellPrice": 5,
+      "npcBuyPrice": 15,
       "npcShopId": "NolandShop"
     },
     {
@@ -1400,8 +1406,8 @@
       "nameEn": "Silver Bait",
       "category": "fishing_supply",
       "rarity": "Rare",
-      "sellPrice": 3,
-      "npcBuyPrice": 7,
+      "sellPrice": 10,
+      "npcBuyPrice": 23,
       "npcShopId": "NolandShop"
     },
     {
@@ -1411,8 +1417,8 @@
       "nameEn": "Gold Bait",
       "category": "fishing_supply",
       "rarity": "Legendary",
-      "sellPrice": 5,
-      "npcBuyPrice": 12,
+      "sellPrice": 15,
+      "npcBuyPrice": 34,
       "npcShopId": "NolandShop"
     },
     {
@@ -1444,7 +1450,7 @@
       "nameEn": "Common Mushroom",
       "category": "mushroom_gift",
       "tier": "Common",
-      "sellPrice": 12
+      "sellPrice": 20
     },
     {
       "id": "ForestMushroom",
@@ -1453,7 +1459,7 @@
       "nameEn": "Forest Mushroom",
       "category": "mushroom_gift",
       "tier": "Uncommon",
-      "sellPrice": 28
+      "sellPrice": 40
     },
     {
       "id": "GlowingMushroom",

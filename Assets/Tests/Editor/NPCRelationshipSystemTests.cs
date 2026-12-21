@@ -1,3 +1,5 @@
+using FantasyMerchant.Environment;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.NPC;
 using NUnit.Framework;
 using System.Reflection;
@@ -35,6 +37,97 @@ namespace FantasyMerchant.Tests.Editor
 
             DestroyAllRootsWithComponent<NPCRelationshipSystem>();
             ResetStaticSingletonProperty(typeof(NPCRelationshipSystem), "Instance");
+        }
+
+        [Test]
+        public void Social_NonDateableStopsAtFriendshipAndCannotMarry()
+        {
+            Assert.IsFalse(sys.RegisterGiftGiven("niko", " "));
+            for (int day = 0; day < 70; day++)
+            {
+                Assert.IsTrue(sys.RegisterGiftGiven("niko", "Apple"));
+                Assert.IsTrue(sys.RegisterDailyTalk("niko"));
+                sys.ResetDailyFlags();
+            }
+            Assert.AreEqual(10, sys.GetRedHearts("niko"));
+            Assert.Zero(sys.GetPinkHearts("niko"));
+            Assert.AreEqual(NPCRelationshipStage.CloseFriend, sys.GetStage("niko"));
+            Assert.IsFalse(sys.MarkMarried("niko"));
+        }
+
+        [Test]
+        public void Social_ProposalDayGiftReloadAndNewGame()
+        {
+            var property = typeof(DailyCycleSystem).GetProperty("Instance");
+            var previous = DailyCycleSystem.Instance;
+            NPCRelationshipSaveBridge.ClearSavedAndLiveState();
+            var cycle = sysGo.AddComponent<DailyCycleSystem>();
+            property.SetValue(null, cycle);
+            var bridge = sysGo.AddComponent<NPCRelationshipSaveBridge>();
+            void Invoke(string name) => typeof(NPCRelationshipSaveBridge)
+                .GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(bridge, null);
+            try
+            {
+                Invoke("Update");
+                var marriage = sysGo.AddComponent<MarriageSystem>();
+                var bag = sysGo.AddComponent<HeroInventorySystem>();
+                bag.RegisterInstanceForEditModeTests();
+                string hero = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+                Assert.IsTrue(bag.TryAddItem(hero, "WeddingRing", 2));
+                for (int i = 0; i < 66; i++)
+                {
+                    sys.RegisterDailyTalk("puri");
+                    sys.RegisterGiftGiven("puri", "Apple");
+                    sys.ResetDailyFlags();
+                }
+                Assert.IsFalse(marriage.TryPropose("puri"));
+                Assert.AreEqual(2, bag.CountItem(hero, "WeddingRing"));
+                sys.RegisterGiftGiven("puri", "Apple");
+                Assert.IsTrue(marriage.TryPropose("puri"));
+                Assert.IsFalse(marriage.TryPropose("puri"));
+                Assert.IsFalse(sys.MarkMarried("marisa"));
+                Assert.AreEqual(1, bag.CountItem(hero, "WeddingRing"));
+                int gifts = 0;
+                marriage.OnDailyGiftFromSpouse += id =>
+                {
+                    Assert.IsTrue(FantasyMerchant.Economy.ItemDatabase.TryGetItem(id, out _));
+                    Assert.Greater(bag.CountItem(hero, id), 0);
+                    gifts++;
+                };
+                cycle.ApplyLoadedTotalDaysElapsed(67);
+                sys.ResetDailyFlags();
+                Assert.IsTrue(marriage.TryGrantDailyGiftFromSpouse());
+                Assert.IsTrue(sys.TryGetRelationshipState("puri", out var state));
+                state.married = false;
+                state.giftGivenToday = true;
+                state.spouseGiftDay = 0;
+                Invoke("TryLoad");
+                Assert.IsFalse(state.giftGivenToday);
+                Assert.AreEqual("puri", marriage.GetMarriedNpcId());
+                Assert.IsFalse(marriage.TryGrantDailyGiftFromSpouse());
+                cycle.ApplyLoadedTotalDaysElapsed(68);
+                var fill = FantasyMerchant.Economy.ItemDatabase.GetAllItemEntriesSnapshot()
+                    .FindAll(e => e.category == "seed" || e.category == "food");
+                var snapshot = bag.CaptureBagSnapshot(hero);
+                var full = bag.CaptureBagSnapshot(hero);
+                for (int i = 0; i < full.Length; i++)
+                    full[i] = new HeroItemSlot { itemId = fill[i % fill.Count].id, quantity = 1 };
+                bag.ApplyBagSnapshot(hero, full);
+                Assert.IsFalse(marriage.TryGrantDailyGiftFromSpouse());
+                Assert.AreEqual(1, gifts);
+                bag.ApplyBagSnapshot(hero, snapshot);
+                Assert.IsTrue(marriage.TryGrantDailyGiftFromSpouse());
+                Assert.AreEqual(2, gifts);
+                NPCRelationshipSaveBridge.ClearSavedAndLiveState();
+                Assert.IsTrue(string.IsNullOrEmpty(marriage.GetMarriedNpcId()));
+                Assert.IsFalse(marriage.TryGrantDailyGiftFromSpouse());
+            }
+            finally
+            {
+                property.SetValue(null, previous);
+                HeroInventorySystem.ClearInstanceForTests();
+                NPCRelationshipSaveBridge.ClearSavedAndLiveState();
+            }
         }
 
         [Test]

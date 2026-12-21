@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace FantasyMerchant.City
 {
-    /// <summary>Sums active synergy bonuses; SY009 rare Crit bypasses normal cap (§P4-B).</summary>
+    /// <summary>Sums active synergy bonuses; legacy rare Crit data can bypass the normal cap.</summary>
     public static class BuildingSynergyBonusAggregateRules
     {
         public const int DefaultCritPercentCap = 15;

@@ -83,6 +83,20 @@ namespace FantasyMerchant.Farm
                 && (state == WorldFarmTileState.Seeded || state == WorldFarmTileState.Growing);
         }
 
+        /// <summary>"Seed Shop, 20 G" — read from the fungicide's own ItemDB row, so the hints follow the data.</summary>
+        public static string FungicideShopText()
+        {
+            FantasyMerchant.Economy.ItemDatabase.EnsureLoaded();
+            if (!FantasyMerchant.Economy.ItemDatabase.TryGetItem(SeasonalFungusRules.FungicideItemId, out FantasyMerchant.Economy.ItemDbEntry e)
+                || e == null || string.IsNullOrWhiteSpace(e.npcShopId))
+            {
+                return "shop";
+            }
+
+            string shop = System.Text.RegularExpressions.Regex.Replace(e.npcShopId.Trim(), "(?<=[a-z])(?=[A-Z])", " ");
+            return e.npcBuyPrice > 0 ? shop + ", " + e.npcBuyPrice + " G" : shop;
+        }
+
         public static string DescribeMorning(int infected, int killed)
         {
             if (infected <= 0 && killed <= 0)
@@ -94,8 +108,8 @@ namespace FantasyMerchant.Farm
             if (infected > 0)
             {
                 text = infected == 1
-                    ? "Fungus on 1 crop after the heavy rain! Treat it with Fungicide (Material Shop, 25 G)."
-                    : $"Fungus on {infected} crops after the heavy rain! Treat them with Fungicide (Material Shop, 25 G).";
+                    ? "Fungus on 1 crop after the heavy rain! Treat it with Fungicide (" + FungicideShopText() + ")."
+                    : $"Fungus on {infected} crops after the heavy rain! Treat them with Fungicide ({FungicideShopText()}).";
             }
 
             if (killed > 0)

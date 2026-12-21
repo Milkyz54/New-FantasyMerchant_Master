@@ -12,8 +12,19 @@ namespace FantasyMerchant.Farm
     {
         private static readonly Dictionary<string, int> depletedDayByKey = new Dictionary<string, int>();
 
+        private static readonly Dictionary<string, int> partial = new Dictionary<string, int>();
+
+        public static void RecordPartial(string scene, Vector3 position, int remaining)
+        {
+            if (remaining > 0) partial[Key(scene, position)] = remaining;
+        }
+
+        public static int Remaining(string scene, Vector3 position, int initial) =>
+            partial.TryGetValue(Key(scene, position), out int left) ? Mathf.Min(initial, left) : initial;
+
         public static void MarkDepleted(string sceneName, Vector3 position, int day)
         {
+            partial.Remove(Key(sceneName, position));
             depletedDayByKey[Key(sceneName, position)] = day;
         }
 
@@ -27,8 +38,11 @@ namespace FantasyMerchant.Farm
             depletedDayByKey.Remove(Key(sceneName, position));
         }
 
-        public static void ResetForTests()
+        public static void ResetForTests() => ResetSession();
+
+        public static void ResetSession()
         {
+            partial.Clear();
             depletedDayByKey.Clear();
         }
 

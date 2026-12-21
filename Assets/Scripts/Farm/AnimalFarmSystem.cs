@@ -385,14 +385,13 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            string id = s.animalDefId;
+            if (!AnimalFarmRemoveToHeroBagBridge.TryReturnRemovedAnimal(s.animalDefId)) return false;
             s.animalDefId = string.Empty;
             s.phase = AnimalFarmSlotPhase.Empty;
             s.productionDaysAccumulated = 0;
             s.lastFedDayIndex = -1;
             s.affection = 0;
             s.consecutiveUnfedDays = 0;
-            AnimalFarmRemoveToHeroBagBridge.TryReturnRemovedAnimal(id);
             return true;
         }
 
@@ -517,21 +516,23 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            int collectedQty = AnimalAffectionProductionBridge.GrantCollectedProduct(
-                inventory,
-                def.productItemId,
-                s.affection);
-            if (collectedQty <= 0)
+            // Keep the ready slot intact if the active hero cannot take the product.
+            if (!FantasyMerchant.Inventory.WorldItemPickupHeroBagBridge.CanCollectToActiveHeroBag(def.productItemId, 1))
+                return false;
+            int collectedQty = AnimalAffectionProductionBridge.ResolveCollectQuantityWithRuntimeRolls(s.affection);
+            if (collectedQty <= 0) return false;
+            s.phase = AnimalFarmSlotPhase.IdleNeedsFeed;
+            if (!FarmPlotHeroBagBridge.AddHarvest(def.productItemId, collectedQty))
             {
+                s.phase = AnimalFarmSlotPhase.ReadyToCollect;
                 return false;
             }
-
             collectedQuantity = collectedQty;
             string collectedLine = AnimalAffectionProductionBridge.FormatCollectedSummaryLine(
                 def.productItemId,
                 collectedQty);
             SharedDailyAnimalCollectionLines.Add(collectedLine);
-            string byproductLine = AnimalAffectionProductionBridge.GrantByproduct(inventory, def);
+            string byproductLine = AnimalAffectionProductionBridge.GrantByproductWithProduct(inventory, def);
             if (byproductLine != null)
             {
                 SharedDailyAnimalCollectionLines.Add(byproductLine);

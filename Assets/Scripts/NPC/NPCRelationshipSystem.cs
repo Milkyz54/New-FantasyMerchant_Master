@@ -32,6 +32,8 @@ namespace FantasyMerchant.NPC
 
         public event Action<string> OnRelationshipChanged;
         public event Action<string> OnMarriageOccurred;
+        internal event Action OnDailyStateChanged;
+        internal void NotifyDailyStateChanged() => OnDailyStateChanged?.Invoke();
 
         private readonly Dictionary<string, NPCData> npcDataById =
             new Dictionary<string, NPCData>(StringComparer.OrdinalIgnoreCase);
@@ -227,34 +229,14 @@ namespace FantasyMerchant.NPC
                 return false;
             }
 
-            if (state.giftGivenToday)
+            if (state.giftGivenToday || string.IsNullOrWhiteSpace(itemId))
             {
                 return false;
             }
 
             state.giftGivenToday = true;
 
-            // giftsTowardNextHeart holds progress in tenths-of-a-heart (10 = +1 heart).
-            // Gift = +2 → 5 gifts × 2 = 10 = +1 heart (matches design "5 gifts = +1 heart").
-            state.giftsTowardNextHeart += 2;
-            while (state.giftsTowardNextHeart >= 10)
-            {
-                state.giftsTowardNextHeart -= 10;
-                if (state.redHearts < 10)
-                {
-                    state.redHearts++;
-                }
-                else if (state.pinkHearts < 10)
-                {
-                    state.pinkHearts++;
-                }
-                else
-                {
-                    state.giftsTowardNextHeart = 0;
-                    break;
-                }
-            }
-
+            AdvanceHearts(state, 2);
             OnRelationshipChanged?.Invoke(state.npcId);
             return true;
         }
@@ -273,29 +255,27 @@ namespace FantasyMerchant.NPC
 
             state.talkedToday = true;
 
-            // giftsTowardNextHeart holds progress in tenths-of-a-heart (10 = +1 heart).
-            // Talk = +1 → 0.1 heart per design (max once/day).
-            state.giftsTowardNextHeart += 1;
-            while (state.giftsTowardNextHeart >= 10)
-            {
-                state.giftsTowardNextHeart -= 10;
-                if (state.redHearts < 10)
-                {
-                    state.redHearts++;
-                }
-                else if (state.pinkHearts < 10)
-                {
-                    state.pinkHearts++;
-                }
-                else
-                {
-                    state.giftsTowardNextHeart = 0;
-                    break;
-                }
-            }
-
+            AdvanceHearts(state, 1);
             OnRelationshipChanged?.Invoke(state.npcId);
             return true;
+        }
+
+        // Tenths of a heart. Only romance candidates can progress past friendship.
+        private void AdvanceHearts(NPCRelationshipState state, int tenths)
+        {
+            bool romance = TryGetNPCData(state.npcId, out var data) && data.dateable;
+            bool Full() => state.redHearts >= 10 && (!romance || state.pinkHearts >= 10);
+            if (!Full())
+            {
+                state.giftsTowardNextHeart += tenths;
+                if (state.giftsTowardNextHeart >= 10)
+                {
+                    state.giftsTowardNextHeart -= 10;
+                    if (state.redHearts < 10) state.redHearts++;
+                    else state.pinkHearts++;
+                }
+            }
+            if (Full()) state.giftsTowardNextHeart = 0;
         }
 
         public bool MarkMarried(string npcId)
@@ -305,11 +285,9 @@ namespace FantasyMerchant.NPC
                 return false;
             }
 
-            if (state.married)
-            {
-                return false;
-            }
-
+            if (!TryGetNPCData(npcId, out var data) || !data.dateable) return false;
+            foreach (var other in stateByNpcId.Values)
+                if (other != null && other.married) return false;
             state.married = true;
             OnMarriageOccurred?.Invoke(state.npcId);
             OnRelationshipChanged?.Invoke(state.npcId);
@@ -329,6 +307,7 @@ namespace FantasyMerchant.NPC
                 state.giftGivenToday = false;
                 state.talkedToday = false;
             }
+            NotifyDailyStateChanged();
         }
     }
 }

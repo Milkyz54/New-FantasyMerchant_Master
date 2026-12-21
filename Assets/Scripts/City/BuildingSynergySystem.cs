@@ -44,6 +44,7 @@ namespace FantasyMerchant.City
             Instance = this;
             DontDestroyOnLoad(gameObject);
             BuildingSynergyPlacementBridge.TrySubscribe();
+            RescanFromBuildingSystem();
         }
 
         private void OnDestroy()
@@ -51,6 +52,7 @@ namespace FantasyMerchant.City
             if (Instance == this)
             {
                 Instance = null;
+                BuildingSynergyRuntimeStore.Reset();
             }
         }
 
@@ -67,6 +69,7 @@ namespace FantasyMerchant.City
 
         public void RescanFromBuildingSystem()
         {
+            BuildingSynergyBrokenPlacementRegistry.Reset();
             BuildingSystem bs = BuildingSystem.Instance;
             if (bs == null)
             {
@@ -84,11 +87,13 @@ namespace FantasyMerchant.City
                     continue;
                 }
 
+                if (p.isDamaged) BuildingSynergyBrokenPlacementRegistry.MarkBroken(p.instanceGuid);
                 scratchPlacements.Add(new BuildingSynergyPlacementSnapshot(
-                    p.instanceGuid, p.buildingId, p.worldX, p.worldY));
+                    p.instanceGuid, p.buildingId, p.worldX, p.worldY, p.placementSceneName));
             }
 
             Rescan(scratchPlacements);
+            BuildingCityBuffApplyBridge.ApplyFromPlacements();
         }
 
         public void Rescan(IReadOnlyList<BuildingSynergyPlacementSnapshot> placements)
@@ -137,6 +142,7 @@ namespace FantasyMerchant.City
                 activeByKey[kvp.Key] = kvp.Value;
             }
 
+            BuildingSynergyRuntimeStore.UpdateEffects(activeEntries);
             BuildingSynergyRuntimeStore.SetFromActive(
                 activeEntries.Count,
                 BuildingSynergyBonusAggregateRules.ComputeCritPercentBonus(activeEntries),
@@ -165,7 +171,16 @@ namespace FantasyMerchant.City
                 return BuildingSynergyDeactivateReason.BuildingSold;
             }
 
-            return BuildingSynergyDeactivateReason.OutOfRange;
+            // A closer replacement can displace a pair that is still within range.
+            BuildingSynergyPlacementSnapshot a = default, b = default;
+            foreach (var item in placements)
+            {
+                if (item.InstanceGuid == removed.InstanceGuidA) a = item;
+                if (item.InstanceGuid == removed.InstanceGuidB) b = item;
+            }
+            return BuildingSynergyRangeRules.IsWithinSynergyRange(a, b)
+                ? BuildingSynergyDeactivateReason.Rescan
+                : BuildingSynergyDeactivateReason.OutOfRange;
         }
 
         private static bool IsBroken(string guid)

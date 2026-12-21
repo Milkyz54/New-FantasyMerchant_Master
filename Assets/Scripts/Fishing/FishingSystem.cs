@@ -30,11 +30,15 @@ namespace FantasyMerchant.Fishing
         }
 
         /// <summary>Roll one fish item id using Common 80% / Rare 18% / Legendary 2%+bonus, then split within tier per design.</summary>
-        public string RollFishItemId()
+        public string RollFishItemId() => RollFishWithBait(FishingCatchOddsBridge.CastBaitId);
+
+        public string RollFishWithBait(string baitId)
         {
-            float legExtra = Mathf.Max(0f, GetLegendaryRateBonus()) + FishingCatchOddsBridge.LegendaryBonusNow();
-            float legTotal = 0.02f + legExtra;
-            float rareTotal = 0.18f + FishingCatchOddsBridge.RareBonusNow();
+            // Bait from the cast (Mac 2026-12-21: silver 38% rare, gold 12% legendary, owner's pick at integration);
+            // the rare rod, fishing levels and rings on top (home 2026-12-21), all through FishingCatchOddsBridge.
+            float legExtra = Mathf.Max(0f, GetLegendaryRateBonus()) + FishingCatchOddsBridge.LegendaryBonusFor(baitId);
+            float rareTotal = Mathf.Min(1f, FishingCatchOddsBridge.BaseRare + FishingCatchOddsBridge.RareBonusFor(baitId));
+            float legTotal = Mathf.Min(1f - rareTotal, FishingCatchOddsBridge.BaseLegendary + legExtra);
             float commonTotal = Mathf.Max(0f, 1f - rareTotal - legTotal);
 
             float u = Random.value;

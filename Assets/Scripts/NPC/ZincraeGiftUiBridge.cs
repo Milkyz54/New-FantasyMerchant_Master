@@ -164,9 +164,13 @@ namespace FantasyMerchant.NPC
 
             var ids = new List<string>();
             ZincraeGiftMushroomListBridge.CollectMushroomsInHeroBag(ids);
-            if (ids.Count == 0)
+            if (ZincraeFriendshipSystem.Instance != null && ZincraeFriendshipSystem.Instance.CanOfferBossHeart)
             {
-                ShowResult("No mushrooms in hero bag (I). Shift+M grants test mushrooms.");
+                ShowResult("Friendship is full. You can now offer a BossHeart.");
+            }
+            else if (ids.Count == 0)
+            {
+                ShowResult("No mushrooms in hero bag (I). Look in the forest in rainy season or winter.");
             }
             else
             {
@@ -176,7 +180,10 @@ namespace FantasyMerchant.NPC
                 {
                     string itemId = ids[i];
                     ZincraeFriendshipRules.TryGetHeartsForMushroom(itemId, out int hearts);
-                    string label = itemId + (hearts > 0 ? " (+" + hearts + " ❤)" : hearts < 0 ? " (rejected)" : "");
+                    var friendship = ZincraeFriendshipSystem.Instance;
+                    if (hearts > 0 && friendship != null)
+                        hearts = Mathf.Min(hearts, ZincraeFriendshipRules.GetMaxHearts() - friendship.CurrentHearts);
+                    string label = FantasyMerchant.Economy.ItemDatabase.GetItemDisplayName(itemId) + (hearts > 0 ? " (+" + hearts + " ❤)" : hearts < 0 ? " (rejected)" : "");
                     GameObject row = CreateButton(listContentRt, label, Vector2.zero, () => OnPickGift(itemId));
                     rows.Add(row);
                 }
@@ -194,6 +201,7 @@ namespace FantasyMerchant.NPC
                 return;
             }
 
+            int before = sys.CurrentHearts;
             if (!sys.TryGiveMushroomGift(itemId, out string message))
             {
                 ZincraeDialogController.ShowGiftFailureFeedback(itemId, message);
@@ -201,9 +209,10 @@ namespace FantasyMerchant.NPC
                 return;
             }
 
-            ZincraeDialogController.ShowGiftSuccessFeedback(itemId, sys.CurrentHearts);
-            ShowResult(message);
+            if (sys.CurrentHearts < ZincraeFriendshipRules.GetMaxHearts())
+                ZincraeDialogController.ShowGiftSuccessFeedback(itemId, sys.CurrentHearts, before);
             RebuildItemList();
+            ShowResult(message);
         }
 
         private static void ShowResult(string message)

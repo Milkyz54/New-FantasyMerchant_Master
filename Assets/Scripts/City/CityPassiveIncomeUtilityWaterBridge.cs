@@ -23,7 +23,7 @@ namespace FantasyMerchant.City
             float nonResidentialBase = Mathf.Max(0f, totalBase - residentialBase);
             float waterScale = UtilityUbServicesAccessBridge.GetResidentialRevenueMultiplier();
             float scaledTotal = nonResidentialBase + residentialBase * waterScale;
-            return Mathf.Max(0, Mathf.RoundToInt(scaledTotal * delinquencyPenalty * cityMultiplier));
+            return Mathf.Max(0, Mathf.RoundToInt(scaledTotal * delinquencyPenalty * cityMultiplier * (1f + BuildingSynergyRuntimeStore.CityIncome)));
         }
     }
 }

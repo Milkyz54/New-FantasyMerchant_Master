@@ -65,8 +65,8 @@ namespace FantasyMerchant.House
                 {
                     rows = new[]
                     {
-                        new HouseUpgradeCostRow { fromTier = 1, toTier = 2, goldCost = 100000 },
-                        new HouseUpgradeCostRow { fromTier = 2, toTier = 3, goldCost = 300000 }
+                        new HouseUpgradeCostRow { fromTier = 1, toTier = 2, goldCost = 30000 },
+                        new HouseUpgradeCostRow { fromTier = 2, toTier = 3, goldCost = 70000 }
                     }
                 };
 

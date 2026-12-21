@@ -53,6 +53,19 @@ namespace FantasyMerchant.City
 
             string type = FormatBonusTypeEnglish(pair.bonusType);
             float value = pair.bonusValue;
+            string percent = (value * 100f).ToString("0") + "%";
+            switch (pair.bonusType)
+            {
+                case "ResidentSpending" when pair.partnerCapacity > 0:
+                    return "+" + percent + " home income (up to " + pair.partnerCapacity + " homes per cafe)";
+                case "HappinessAndTrade": return "+" + pair.secondaryValue + " happiness, +" + percent + " market income";
+                case "LabIncome": return "+" + percent + " lab income";
+                case "TourismMultiplier": return "+" + percent + " tourism (city, once)";
+                case "StaminaRegenFlat": return "+" + value + " stamina/h (total cap 30/h)";
+                case "CityPassiveIncome": return "+" + percent + " city building income (once)";
+                case "AttackPercent": return "+" + percent + " ATK (city, once)";
+                case "HappinessAndCarbon": return "+" + value + " happiness, +" + pair.secondaryValue + " carbon offset";
+            }
             if (value > -1f && value < 1f && value != 0f)
             {
                 return "+" + (value * 100f).ToString("0") + "% " + type;

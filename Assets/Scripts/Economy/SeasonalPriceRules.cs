@@ -72,7 +72,7 @@ namespace FantasyMerchant.Economy
                 return SeasonType.Summer;
             }
 
-            SeasonSystem seasonSystem = dailyCycle.GetComponentInChildren<SeasonSystem>(true);
+            SeasonSystem seasonSystem = FantasyMerchant.Farm.DailyCycleEnvironmentResolver.ResolveSeasonSystem(dailyCycle);
             return seasonSystem != null ? seasonSystem.CurrentSeason : SeasonType.Summer;
         }
 

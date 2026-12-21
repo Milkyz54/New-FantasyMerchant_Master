@@ -1,5 +1,7 @@
 # World Navigation & Collision — Integration Checkpoints
 
+> **21 ธ.ค. 2026 · feature/v9-synergy** ดู [กฎทั้ง 10 คู่และวิธีทดสอบต่อ](../Dev/Synergy_V9_Handoff.md) สำหรับสาขานี้ 75966b0 ผ่าน Synergy 39/39 และ PlayMode 70/70 · EditMode 1851/1852 ติดเคส PlayerPrefs บน Mac ที่ล้มเหลวบน main เดิมด้วย ข้อมูล SY007 และ Crit ด้านล่างเป็นประวัติก่อนปรับ SY005 เป็นรายได้ห้องทดลอง และ SY009 เป็น ATK
+
 > ❗ **สรุปสถานะระบบรวม ให้ยึด** [`Doc/Dev/Project_Systems_Status.md`](../Dev/Project_Systems_Status.md) **(อัปเดท 2026-12-01)** — ไฟล์นี้คือ**เช็กพอยต์รายระบบพร้อมหลักฐาน**ของงานที่ปิดในรอบ 2026-11 (ยังใช้อ้างอิงได้)
 
 > **สถานะ 2026-06-24:** โค้ด NC-A/B/C/D ลงครบ · **เปิดระบบแล้ว** (re-run Phase NC) · EditMode **1142/1142** หลังเปิด · manual Play Mode รอ verify
@@ -4195,10 +4197,10 @@ Sentiment · ค่าดำเนินการ · หน้าที่ — *
 
 WT001 ก็อยู่หมวด Waste เหมือนกัน (carbonOffset 5 · sentiment 80) และตาราง ESG ก็ไม่มีช่องรายได้
 แต่ `077723d` ให้มัน 33/วัน — **ถ้าเหตุผลข้างบนถูก WT001 ก็ไม่ควรได้** เป็นข้อที่ owner เคหยอนอยู่แล้ว
-และ verify runtime ผ่านแล้ว
-
-**owner เลือกปล่อยไว้ (2026-12-06)** — ส่วนต่าง 33 ทอง/วัน จากอาคาร 500 เล็กเกินกว่าจะคุ้ม
-กับรอบเทสอีกหนึ่งรอบ · **§16.3 ออกแบบมาวัดเรื่องนี้พอดี** — ถ้า WT001 แรงเกินจริง ตัวจำลอง
+และ verify runtime ผ่านแล้ว
+
+**owner เลือกปล่อยไว้ (2026-12-06)** — ส่วนต่าง 33 ทอง/วัน จากอาคาร 500 เล็กเกินกว่าจะคุ้ม
+กับรอบเทสอีกหนึ่งรอบ · **§16.3 ออกแบบมาวัดเรื่องนี้พอดี** — ถ้า WT001 แรงเกินจริง ตัวจำลอง
 จะโชว์เป็นตัวเลข แล้วค่อยปรับพร้อมตัวอื่นในรอบเดียว → **ไม่แก้ตอนนี้ ปิดคำถาม**
 
 ### สิ่งที่เปลี่ยนใน commit นี้
@@ -5037,3 +5039,62 @@ PlayMode ตก 3 ตัวรอบแรก (เทสกับดักตั
 
 - [x] EditMode · PlayMode · ฉากจริง
 - [ ] **runtime จริง — รอ owner**
+
+## §WEATHER-AUDIT — อากาศกับฮีโร่ เมือง และของพิเศษ (2026-12-21)
+
+owner: "แล้วระบบสภาพภูมิอากาศที่มีผลต่อฮีโร่ เมือง รวมถึงไอเทมพิเศษต่างๆ ล่ะ คุณตรวจเช็คและแก้ไขให้ด้วยได้ไหม" · ตอบ 4 ข้อก่อนลงมือ · งานอยู่ในสาขา `feature/v9-home-weather-audit` แล้วรวมใน `integration/home-mac-2026-12-21`
+
+| ผลตรวจ (📗 แผน · 📙 โค้ด) | ข้อสรุป |
+|---|---|
+| ความเร็วเดินและ stamina กลางแจ้ง (แผน V9 §20.6, `WeatherOutdoorEffectBridge`) | ✅ ตรงแผน · Main/ForestZone/LakeZone · ในอาคาร ดันเจี้ยน และการตีไม่โดน |
+| ตกปลาและเก็บของ × stamina (§20.6, §22.2) | ✅ ไม่ใช่บั๊ก · สองงานนี้ไม่ใช้ stamina ตัวคูณจึงไม่มีอะไรให้คูณ |
+| ฝนรดน้ำ · วันร้อนจัดบัวรดน้ำใช้ 2 · ผลไม้เวทมนตร์ฤดูร้อนวันแดดจัด · กัปปะวันฝนหนัก | ✅ |
+| สุ่มอากาศฤดูฝน 90–99 เป็น Drizzle | ✅ ตาม checklist ฤดูกาลที่บันทึกไว้ |
+| เมนูฤดูกาล FD-NEW01–04 (แผนฤดูกาล §5.5 §13, checklist ติ๊ก ✅) | ❌ ไม่มีในข้อมูล main → ใส่คืน |
+| เชื้อราหลังฝนหนัก + ปุ๋ย TL002 (แผนฤดูกาล §9 §13) | ❌ ผูกกับแปลง FP001 ที่ถอดจากร้าน (FarmEnhancement v1.3) และไม่มีปุ๋ยใน ItemDB → owner: ต่อเข้าแปลงจอบ + ขายปุ๋ย |
+| ทีวี "market mood (season + weather)" (แผน V9 §4.1 ไม่มีตัวคูณอากาศ) | ❌ ตัวเลขไม่ถูกใช้ → owner: บอกผลอากาศจริง |
+| บทพูดฮีโร่วันฝนหนัก (UI design §19.2) | ❌ ไม่เคยถูกเรียก → owner: ต่อ วันละครั้ง |
+| หมอก/ฝนบังสายตา · ภัยพิบัติต่อเมือง | ไม่มีโค้ด · owner: ยังไม่ทำ (ระบบใหม่) |
+
+| ระบบ | ไฟล์ | เทสอัตโนมัติ | ฉากจริง |
+|---|---|---|---|
+| W1 เมนูฤดูกาล | `ItemDB.json` · `FoodCraftRecipes.json` | `SeasonalDishesAndFungicideV9Tests` · `FoodSourcesAndPricesV9Tests` | ซุปเห็ดคราฟต์ด้วยปุ่ม Craft จริง กิน HP +20 Stamina +10 · สตูว์ (ดูรอบสั้น) |
+| W2 เชื้อราแปลงจอบ | `WorldFarmTile.Fungus.cs` · `WorldFarmTileFungusRules.cs` (ใหม่) · แตะ `WorldFarmTile.cs` `GameSaveFile.cs` `ActiveHarvestSystem.cs` เฉพาะจุด | `WorldFarmTileFungusV9Tests` (8) | แปลงที่ทายไว้ติดเชื้อตรง 3/3 · ป้ายบนแปลงขึ้น · กด E ใช้ปุ๋ยแล้วหาย · เชื้อลามเก็บได้ 1 จาก 2 · วันที่ 5 พืชตาย |
+| W3 ทีวีบอกผลอากาศ | `TVWeatherNewsRules.cs` (ใหม่) · `TVNewsSystem.cs` | `WeatherNewsAndHeavyRainSpeechV9Tests` | ฝนหนัก: เดิน x0.92 · stamina x1.10 · ฝนรดน้ำ · กัปปะ · ปุ๋ยที่ Seed Shop 20 G · หนาวจัด: x0.90 / x1.15 |
+| W4 ฮีโร่พูดวันฝนหนัก | `HeroSpeechHeavyRainRules.cs` · `HeroSpeechBubbleHeavyRainBridge.cs` (ใหม่) | เทสเดียวกับ W3 | พูด "Everything's soaked. Keep moving." ครั้งเดียว ไม่พูดซ้ำวันเดียวกัน |
+
+- [x] EditMode · PlayMode · ฉากจริง
+- [ ] **runtime จริง — รอ owner**
+
+## §INTEGRATION-1221 — รวมงานบ้าน (Windows) กับ Mac (2026-12-21)
+
+owner: "สร้าง Integration Branch แยกสำหรับรวมงานจากทั้งสองเครื่อง ห้ามเขียนทับงานเดิมและห้าม Merge เข้า main จนกว่าจะตรวจสอบเสร็จ"
+
+- สำรองก่อนรวม: `Documents/FantasyMerchant_Backups/2026-12-21-home` (bundle ทุกสาขา · patch งานค้าง · เซฟ Registry)
+- สาขา: บ้าน `feature/v9-163-economy-simulation` → `feature/v9-163-balance-fixes` → `feature/v9-home-weather-audit` · Mac `origin/feature/v9-weather-synergy` (`87bb438`, มี `9c9ed5a` = dungeon sim "local 7111971")
+- ชน 11 ไฟล์ · Git รวมเอง 9 ไฟล์ที่สองฝั่งแก้ · ตรวจทุกไฟล์ด้วยมือ
+- owner ตัดสิน 5 ข้อ: เหยื่อชุด Mac 15/23/34 · FD-NEW ตามแผน §13 · เห็ดแบบบ้านราคา Mac · TL002 20 G Seed Shop · มอนดันเจี้ยนคง P2 12→30
+
+| จุดที่สองฝั่งต่อกันไม่สนิท — แก้แล้ว | ไฟล์ |
+|---|---|
+| เนื้อไก่ (บ้าน) เข้าคลังเก่า ขณะไข่ (Mac) เข้ากระเป๋า → ให้ตามไข่เข้ากระเป๋า เต็มจึงเข้าคลัง | `AnimalAffectionProductionBridge.cs` · `AnimalFarmSystem.cs` |
+| ตัวป้องกันเซฟของ Mac อ่านชื่อคีย์ไทยใน Registry ไม่ได้ (Windows code page 874) | `Assets/Editor/PlayerSaveKeptDuringTests.cs` |
+| เทสตกปลา Mac นับปลาหายากไม่รวมแซลมอน (บ้านให้ marlin เป็น SalmonMeat) | `LifeIntegrationTests.cs` |
+| เทสจำลอง Mac คาดชั้น 10 ซึ่งมากับมอน 65 ตัว → P2 ได้ชั้น 4–5 | `WeatherEconomyScenariosV9.cs` |
+| เทส Mac ที่ผูกสูตรชั่วคราว/รหัส SHR → ใช้สูตรตามแผนและรหัสเห็ดในกระเป๋า | `NpcShopHeroBagSellBridgeTests.cs` · `ZincraeFriendshipSystemTests.cs` |
+| คำเตือนเชื้อราตอนเช้าถูกข้อความทั่วไปบัง → ระดับ P2 · "รักษาแล้ว" ขึ้นแถบสถานะทันที | `WorldFarmTile.Fungus.cs` |
+
+| การตรวจ | ผล |
+|---|---|
+| EditMode ทั้งชุด | 2,106/2,108 (ข้าม 2 = ตัวจำลอง [Explicit] ที่รันแยกแล้วผ่าน) (รอบแรกหลังรวมตก 16 ข้อ ตามตารางบน แก้แล้ว) |
+| PlayMode ทั้งชุด | 71/71 |
+| ฉากจริงด้วยปุ่มเกม (สคริปต์ชั่วคราว ลบแล้ว) | 4 ฉาก + ร้านก่อสร้าง error 0 · Noland 15/23/34 · ร้านเมล็ดฤดูร้อนไม่มีปุ๋ย ฤดูฝน "Fungicide 20 gold" ซื้อได้ −20 · ฤดูหนาวไม่มี · เชื้อรา/ปุ๋ย/ผลผลิตครึ่ง/พืชตาย · ทีวี · ฮีโร่พูด · เห็ด 3 ดอก · ของหนาว · ซุปเห็ด สตูว์ · บ้าน 30,000 → ขั้น 2 · 70,000 → ขั้น 3 |
+| เซฟจริงของ owner | ตรงเดิม 27 คีย์ (รันเทสด้วย companyName QA แล้วคืนค่า) |
+| ตัวจำลอง Mac 120 รอบ | ผ่าน · Adventurer เคลียร์ชั้น 5 ต่อวันตั้งแต่วัน 61 (Far วันฝน 4) |
+| ตัวจำลองบ้าน 7/30/90 + Stress | ผ่าน · ดู `Doc/Dev/Economy_Simulation_16_3.md` รอบ 5 |
+
+ยังไม่ทำ: ปิดเปิดแอปแล้ว "Play The Old One" · build Windows · รายการ 19 หมวดที่ต้องเล่นด้วยมือ (ดู `Doc/Dev/Weather_Economy_Handoff_2026-12-21.md`)
+
+- [x] EditMode · PlayMode · ฉากจริง
+- [ ] **runtime จริง — รอ owner**
+- [ ] **merge `main` — รอ owner อนุมัติหลังสรุปผล**

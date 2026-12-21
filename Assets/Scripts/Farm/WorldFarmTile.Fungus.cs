@@ -111,7 +111,9 @@ namespace FantasyMerchant.Farm
             string message = WorldFarmTileFungusRules.DescribeMorning(infected, killed);
             if (message != null && Application.isPlaying)
             {
-                ErrorToastBridge.Show(message);
+                // Ahead of the everyday toasts (a morning of "Watered!" ones buried it in the real-scene walk, 2026-12-21).
+                ToastQueueManager.Enqueue(ToastQueuePriority.P2_Medium, message, ToastQueuePlacement.TopCenter,
+                    ToastQueueStyle.Failure, 4f);
             }
 
             return message;
@@ -134,7 +136,7 @@ namespace FantasyMerchant.Farm
             ClearFungusState();
             ApplyStateVisual();
             Register();
-            ErrorToastBridge.Show("Fungus treated. The crop is healthy again.");
+            UIManager.Instance?.ShowPrompt("Fungus treated. The crop is healthy again.");   // at once, as the FP001 plot did
             return true;
         }
 
@@ -147,7 +149,7 @@ namespace FantasyMerchant.Farm
 
             return fungusSeverity == FungusSeverity.Spreading
                 ? "Fungus spreading: half harvest, the crop dies soon! Press E with Fungicide to treat"
-                : "Fungus! Press E with Fungicide to treat (Material Shop, 25 G)";
+                : "Fungus! Press E with Fungicide to treat (" + WorldFarmTileFungusRules.FungicideShopText() + ")";
         }
 
         private string FungusVerbOrNull()

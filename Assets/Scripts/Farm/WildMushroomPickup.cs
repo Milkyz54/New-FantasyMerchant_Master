@@ -1,6 +1,5 @@
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
-using FantasyMerchant.Inventory;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -83,14 +82,12 @@ namespace FantasyMerchant.Farm
             }
 
             // Into the hero bag, which is what [I] shows — the legacy InventorySystem is invisible there.
-            string bagItemId = WildMushroomSpawnRules.ResolveBagItemId(itemId);
-            if (!WorldItemPickupHeroBagBridge.TryCollectToActiveHeroBag(bagItemId, 1))
+            if (!WildMushroomWorldState.TryCollect(entryId))
             {
                 return;
             }
 
-            WildMushroomWorldState.TryRemove(entryId);
-            string name = ItemDatabase.GetItemDisplayName(bagItemId);
+            string name = ItemDatabase.GetItemDisplayName(WildMushroomSpawnRules.ResolveBagItemId(itemId));
             UIManager.Instance?.ShowPrompt($"Picked {name}");
             Destroy(gameObject);
         }

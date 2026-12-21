@@ -94,6 +94,8 @@ _Last reviewed: 2026-05-16 (audit doc sync)_
 - [x] HeavyRain ซ้ำขณะมีเชื้อรา — โอกาส 50% (§9.4)
 - [x] Save/Load fungus state round-trip (FungusSaveRoundTripTests 3/3)
 
+> **2026-12-21 (ตรวจอากาศ · §WEATHER-AUDIT):** ทั้งหมดข้างบนผูกกับแปลง FP001 ซึ่ง FarmEnhancement v1.3 ถอดออกจากร้านแล้ว ("ต้องขุดด้วยจอบเท่านั้น") จึงไม่เคยเกิดในเกมใหม่ และ TL002 ไม่เคยมีใน `ItemDB.json` ของ main (ข้อมูลอยู่แค่สาขา `wip/uncommitted-2026-05-16`) · owner: ต่อเข้าแปลงจอบ — `WorldFarmTile.Fungus.cs` · `WorldFarmTileFungusRules.cs` · `WorldFarmTileFungusV9Tests` · TL002 ขาย 20 G ร้านเมล็ดเฉพาะฤดูฝน (ตามที่ owner เลือกตอนรวมกับ Mac)
+
 ---
 
 ## Phase 5.5 — Wild mushrooms (§5.5)
@@ -101,7 +103,7 @@ _Last reviewed: 2026-05-16 (audit doc sync)_
 - [x] Spawn ทุก 3 วันในฤดูฝน, จำนวนจุด 3–6, โซนป่า/ทุ่ง
 - [x] TTL 3 วัน, น้ำหนักชนิดเห็ด (§5.5)
 - [x] เห็ดมีพิษ — ไม่เก็บ + ข้อความ (§5.5)
-- [x] สูตรคราฟ FD-NEW03 / FD-NEW04 (§5.5) + ไอเทมที่เกี่ยว (§13)
+- [x] สูตรคราฟ FD-NEW03 / FD-NEW04 (§5.5) + ไอเทมที่เกี่ยว (§13) — **2026-12-21:** ข้อมูลไม่เคยเข้า main ใส่คืนตามแผน (ซุปเห็ด 105 · ซุปเห็ดทอง 155) · เห็ดที่เก็บได้เข้ากระเป๋าเป็น Common/Forest/Golden Mushroom
 - [x] Save/load snapshot — `WildMushroomSaveRoundTripTests` + manual ForestZone ✅ 2026-05-17
 - [x] Spawn ตามฤดูจริง (ไม่ใช้ Shift+M) — วัน 1/4/7 ของฤดูฝน; `DailyCycleEnvironmentResolver` ✅ 2026-05-18
 - [x] Persistence hardening — `WildMushroomPersistenceBridge` + `wildMushroomLastSpawnDay`; `WildMushroomPersistenceHardeningTests` (6) ✅ 2026-05-18
@@ -126,8 +128,8 @@ _Last reviewed: 2026-05-16 (audit doc sync)_
 ## Phase 8 — Winter spawn + new items (§6.4, §13)
 
 - [x] Spawn rate ปลา / ทรัพยากรฤดูหนาว
-- [x] กวาง / เนื้อกวาง / เห็ดหนาว และสูตร FD-NEW01 / FD-NEW02
-- [x] ไอเทมและ NPC ขายปุ๋ยต้านเชื้อราตาม §13 — `SeasonalNpcShopItemGate` (Rainy only)
+- [x] กวาง / เนื้อกวาง / เห็ดหนาว และสูตร FD-NEW01 / FD-NEW02 — **2026-12-21:** สูตรใส่คืนตามแผน (สตูว์เห็ดหนาว 220 +35 stamina · ซุปกวาง 130 +45 HP) คราฟต์จากกระเป๋าฮีโร่
+- [x] ไอเทมและ NPC ขายปุ๋ยต้านเชื้อราตาม §13 — `SeasonalNpcShopItemGate` (Rainy only) — **2026-12-21:** เพิ่งมีไอเทมจริง 20 G ร้านเมล็ด · ตัวกรองฤดูอยู่ใน `ItemDatabase.CollectNpcMerchantShopInventory` (Mac)
 - [x] ForestZone spawn ฤดูหนาว — `WinterForestSpawnCoordinator` + manual วัน 81 ✅ 2026-05-18
 - [x] Persistence hardening — `WinterForestPersistenceBridge` + `winterForestLastSpawnDay`; **same-day reroll prevention** (`TryBeginSpawnBatch`); `WinterForestPersistenceHardeningTests` (6) ✅ 2026-05-18
 - [x] Save continuity stable — เก็บบางชิ้น → Save & Quit → reload คงตำแหน่ง · ไม่ชุดใหม่ · sleep save ปกติ · commit `ce2fa12` — manual ผ่าน ✅ 2026-05-18

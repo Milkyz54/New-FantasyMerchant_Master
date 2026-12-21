@@ -24,7 +24,7 @@ namespace FantasyMerchant.UI
             string line = "Synergy Bonus unlocked! " + title + " — " + nameA + " + " + nameB;
             if (entry.Pair.isRareSynergy)
             {
-                line += " (Rare — exceeds normal cap!)";
+                line += " (Rare, standard ATK cap applies)";
             }
 
             string bonus = SynergyNotificationBonusFormatRules.FormatShortLine(entry.Pair);

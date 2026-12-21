@@ -47,7 +47,6 @@ namespace FantasyMerchant.Farm
             spawned = true;
 
             List<Vector3> candidates = BuildScatter();
-            FarmGatherKind[] kinds = (FarmGatherKind[])System.Enum.GetValues(typeof(FarmGatherKind));
             int placed = 0;
             for (int i = 0; i < candidates.Count && placed < TargetCount; i++)
             {
@@ -57,9 +56,16 @@ namespace FantasyMerchant.Farm
                     continue;
                 }
 
-                CreateNode(kinds[placed % kinds.Length], pos);
+                CreateNode(ResolveKind(gameObject.scene.name, placed), pos);
                 placed++;
             }
+        }
+
+        // Keep existing positions and node types except for every other forest rock.
+        public static FarmGatherKind ResolveKind(string scene, int index)
+        {
+            if (scene == "ForestZone" && index % 8 == 5) return FarmGatherKind.IronDeposit;
+            return (FarmGatherKind)(index % 4);
         }
 
         private List<Vector3> BuildScatter()
@@ -146,6 +152,8 @@ namespace FantasyMerchant.Farm
         {
             switch (kind)
             {
+                case FarmGatherKind.IronDeposit:
+                    return new Color(0.78f, 0.38f, 0.2f, 1f);
                 case FarmGatherKind.Tree:
                     return new Color(0.22f, 0.55f, 0.22f, 1f);
                 case FarmGatherKind.Rock:

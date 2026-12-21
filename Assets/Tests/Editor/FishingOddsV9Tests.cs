@@ -9,7 +9,8 @@ namespace FantasyMerchant.Tests.Editor
     /// <summary>
     /// PHASE1_LakeZone §3.1 "-5G bait, Net avg ~+20G": a cast cost 30 and paid about 2 gold back. The silver and gold
     /// baits were used up with their effect thrown away (20,000 rolls in the real scene: rare 17.6%, the same).
-    /// Owner 2026-12-21: bait 5, and food sells for no more than 1.5 times what goes into it.
+    /// Owner 2026-12-21: food sells for no more than 1.5 times what goes into it. At the home/Mac integration the same
+    /// day the owner took the Mac's baits: 15/23/34 G, silver 38% rare, gold 12% legendary (was 5/7/12 and +5%/+3%).
     /// </summary>
     public sealed class FishingOddsV9Tests
     {
@@ -29,11 +30,11 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void Baits_Cost5_7_12_AndNoneSellsBackForMore()
+        public void Baits_Cost15_23_34_AndNoneSellsBackForMore()
         {
-            Assert.AreEqual(5, ItemDatabase.GetNpcBuyPrice(FishingBaitUseBridge.BasicBaitId), "plan: -5G bait");
-            Assert.AreEqual(7, ItemDatabase.GetNpcBuyPrice(FishingBaitUseBridge.SilverBaitId));
-            Assert.AreEqual(12, ItemDatabase.GetNpcBuyPrice(FishingBaitUseBridge.GoldBaitId));
+            Assert.AreEqual(15, ItemDatabase.GetNpcBuyPrice(FishingBaitUseBridge.BasicBaitId));
+            Assert.AreEqual(23, ItemDatabase.GetNpcBuyPrice(FishingBaitUseBridge.SilverBaitId));
+            Assert.AreEqual(34, ItemDatabase.GetNpcBuyPrice(FishingBaitUseBridge.GoldBaitId));
             foreach (string id in new[] { FishingBaitUseBridge.BasicBaitId, FishingBaitUseBridge.SilverBaitId, FishingBaitUseBridge.GoldBaitId })
             {
                 Assert.IsTrue(ItemDatabase.TryGetItem(id, out ItemDbEntry e));
@@ -42,11 +43,11 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void SilverAndGold_RaiseTheOddsByWhatThePlanSays()
+        public void SilverAndGold_RaiseTheOddsToTheOwnersPick()
         {
             Assert.AreEqual(0f, FishingCatchOddsBridge.RareBonus(FishingBaitUseBridge.BasicBaitId, "FishingRod", 0f), 1e-6);
-            Assert.AreEqual(0.05f, FishingCatchOddsBridge.RareBonus(FishingBaitUseBridge.SilverBaitId, "FishingRod", 0f), 1e-6);
-            Assert.AreEqual(0.03f, FishingCatchOddsBridge.LegendaryBonus(FishingBaitUseBridge.GoldBaitId, "FishingRod", 0f), 1e-6);
+            Assert.AreEqual(0.38f, FishingCatchOddsBridge.BaseRare + FishingCatchOddsBridge.RareBonus(FishingBaitUseBridge.SilverBaitId, "FishingRod", 0f), 1e-6);
+            Assert.AreEqual(0.12f, FishingCatchOddsBridge.BaseLegendary + FishingCatchOddsBridge.LegendaryBonus(FishingBaitUseBridge.GoldBaitId, "FishingRod", 0f), 1e-6);
             Assert.AreEqual(0.30f, FishingCatchOddsBridge.BaseRare + FishingCatchOddsBridge.RareBonus(null, "RareFishingRod", 0f), 1e-6, "TL-FR02 30% rare");
             Assert.AreEqual(0.05f, FishingCatchOddsBridge.BaseLegendary + FishingCatchOddsBridge.LegendaryBonus(null, "RareFishingRod", 0f), 1e-6, "TL-FR02 5% legendary");
         }
@@ -62,7 +63,7 @@ namespace FantasyMerchant.Tests.Editor
                 FishingCatchOddsBridge.BeginCast(FishingBaitUseBridge.GoldBaitId, "FishingRod");
                 int withGold = Count(fishing, 20000);
                 Assert.AreEqual(0.02f, legendary / 20000f, 0.006f);
-                Assert.AreEqual(0.05f, withGold / 20000f, 0.008f);
+                Assert.AreEqual(0.12f, withGold / 20000f, 0.01f);
             }
             finally
             {

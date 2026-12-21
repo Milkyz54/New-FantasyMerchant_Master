@@ -29,7 +29,7 @@ namespace FantasyMerchant.City
                     }
 
                     placements.Add(new BuildingSynergyPlacementSnapshot(
-                        p.instanceGuid, p.buildingId, p.worldX, p.worldY));
+                        p.instanceGuid, p.buildingId, p.worldX, p.worldY, p.placementSceneName));
                 }
             }
 

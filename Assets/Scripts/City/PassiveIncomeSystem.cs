@@ -143,9 +143,10 @@ namespace FantasyMerchant.City
                     def.category, residentialRevenue);
                 float combined = BuildingDbIncomeMultiplierRules.Combine(
                     tierMultiplier, happinessMultiplier, serviceFactor, delinquencyFactor);
-                int paid = BuildingDbIncomeMultiplierRules.ApplyTo(def.incomePerDay, combined);
+                float bonus = BuildingSynergyRuntimeStore.IncomeBonus(p.instanceGuid);
+                int paid = BuildingDbIncomeMultiplierRules.ApplyWithSynergy(def.incomePerDay, combined, bonus);
                 Debug.Log(
-                    $"[BuildingIncome] {def.id} base={def.incomePerDay} x{combined:0.000} paid={paid}");
+                    $"[BuildingIncome] {def.id} base={def.incomePerDay} x{combined:0.000} synergy={bonus:0.000} paid={paid}");
 
                 if (paid <= 0)
                 {

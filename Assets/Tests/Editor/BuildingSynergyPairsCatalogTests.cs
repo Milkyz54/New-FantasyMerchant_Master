@@ -28,13 +28,13 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void Catalog_SY009_IsRareCritRatePair()
+        public void Catalog_SY009_IsRareAttackPair()
         {
             Assert.IsTrue(BuildingSynergyPairsCatalogRules.TryGetRareSynergyPair(out BuildingSynergyPairJson pair));
             Assert.AreEqual("AM003", pair.buildingAID);
             Assert.AreEqual("AM006", pair.buildingBID);
-            Assert.AreEqual("CritRate", pair.bonusType);
-            Assert.AreEqual(0.03f, pair.bonusValue, 0.0001f);
+            Assert.AreEqual("AttackPercent", pair.bonusType);
+            Assert.AreEqual(0.05f, pair.bonusValue, 0.0001f);
         }
 
         [Test]
@@ -48,7 +48,7 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual("RS003", pair.buildingAIDs[2]);
             Assert.AreEqual("SV003", pair.buildingBID);
             Assert.AreEqual("ResidentSpending", pair.bonusType);
-            Assert.AreEqual(0.20f, pair.bonusValue, 0.0001f);
+            Assert.AreEqual(0.10f, pair.bonusValue, 0.0001f);
         }
 
         [Test]
@@ -57,7 +57,7 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsTrue(BuildingSynergyPairsCatalog.TryGetPair("SY006", out BuildingSynergyPairJson pair));
             Assert.AreEqual("รีสอร์ทเมืองแฟนตาซี", pair.synergyName);
             Assert.AreEqual("TourismMultiplier", pair.bonusType);
-            Assert.AreEqual(2f, pair.bonusValue, 0.0001f);
+            Assert.AreEqual(0.15f, pair.bonusValue, 0.0001f);
         }
     }
 }

@@ -8,6 +8,7 @@ namespace FantasyMerchant.Economy
     /// <summary>Prevents double-click duplicate grants and clears legacy merchant livestock copies after hero-bag purchase.</summary>
     public static class NpcShopPurchaseGrantBridge
     {
+        private static bool granting;
         private static string lastItemId = string.Empty;
         private static int lastPurchaseFrame = -1;
 
@@ -24,7 +25,7 @@ namespace FantasyMerchant.Economy
             }
 
             string id = itemId.Trim();
-            if (IsDuplicateClick(id))
+            if (granting || IsDuplicateClick(id))
             {
                 return false;
             }
@@ -35,45 +36,41 @@ namespace FantasyMerchant.Economy
                 return false;
             }
 
-            int total = unit * quantity;
-            if (!ledger.TryRecordExpense("NpcShop_" + id, total))
-            {
-                return false;
-            }
-
+            long total = (long)unit * quantity;
             HeroInventorySystem heroInv = HeroInventorySystem.Instance;
-            if (heroInv == null)
-            {
-                return false;
-            }
+            if (heroInv == null || total > ledger.Gold) return false;
 
             string heroId = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
             int before = heroInv.CountItem(heroId, id);
-            if (!HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero(id, quantity))
-            {
-                return false;
-            }
+            if (quantity > int.MaxValue - before) return false;
 
-            int after = heroInv.CountItem(heroId, id);
-            if (after - before != quantity)
+            // Inventory and ledger notifications can call back into the shop synchronously.
+            granting = true;
+            try
             {
-                int extra = after - before - quantity;
-                if (extra > 0)
+                if (!HeroInventoryNpcShopGrantBridge.TryGrantToActiveHero(id, quantity)) return false;
+                int added = heroInv.CountItem(heroId, id) - before;
+                if (added != quantity || !ledger.TryRecordExpense("NpcShop_" + id, (int)total))
                 {
-                    heroInv.TryRemoveItem(heroId, id, extra);
+                    if (added > 0) heroInv.TryRemoveItem(heroId, id, added, 0);
+                    return false;
                 }
-            }
 
-            // Wear is kept by item name, so a new axe came out of the shop as broken as the one it replaces.
-            if (EquipmentDurabilityRules.TryGetFarmTool(id, out _))
+                // Wear is kept by item name, so a new axe came out of the shop as broken as the one it replaces.
+                if (EquipmentDurabilityRules.TryGetFarmTool(id, out _))
+                {
+                    EquipmentDurabilityStore.RestoreToMax(id);
+                    EquipmentDurabilitySaveBridge.CaptureAndSave();
+                }
+
+                NpcShopLivestockMerchantSanitizeRules.ClearMerchantLivestockCopy(id);
+                MarkPurchase(id);
+                return true;
+            }
+            finally
             {
-                EquipmentDurabilityStore.RestoreToMax(id);
-                EquipmentDurabilitySaveBridge.CaptureAndSave();
+                granting = false;
             }
-
-            NpcShopLivestockMerchantSanitizeRules.ClearMerchantLivestockCopy(id);
-            MarkPurchase(id);
-            return true;
         }
 
         private static bool IsDuplicateClick(string itemId)

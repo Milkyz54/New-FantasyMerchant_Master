@@ -15,13 +15,19 @@ namespace FantasyMerchant.Economy
 
         private readonly Dictionary<string, float> multiplierByItem = new Dictionary<string, float>();
 
+        // Bootstrap creates the market and pricing component independently on a blank scene.
+        internal static PriceVolatilitySystem Active { get; private set; }
+
+        private void OnDestroy()
+        {
+            if (Active == this) Active = null;
+        }
+
         public void Initialize()
         {
+            Active = this;
+            // Load before the phase changes. GetMultiplier still enforces the phase gate.
             multiplierByItem.Clear();
-            if (GamePhaseManager.Current < GamePhase.Phase3)
-            {
-                return;
-            }
 
             TextAsset csv = volatilityCsv != null ? volatilityCsv : Resources.Load<TextAsset>(resourcesCsvPath);
             if (csv == null)
@@ -65,7 +71,16 @@ namespace FantasyMerchant.Economy
             }
 
             float csvMultiplier = multiplierByItem.TryGetValue(itemId, out float value) ? value : defaultMultiplier;
-            float seasonMultiplier = dailyCycle != null ? dailyCycle.GetSeasonMarketMultiplier() : 1f;
+            var cycle = dailyCycle != null ? dailyCycle : DailyCycleSystem.Instance;
+            float seasonMultiplier = cycle != null ? cycle.GetSeasonMarketMultiplier() : 1f;
+            if (cycle != null)
+            {
+                // A product-specific shift replaces the town trend, never stacks with it.
+                float special = SeasonalPriceRules.GetMultiplier(itemId, SeasonalPriceRules.ResolveCurrentSeason(cycle));
+                if (special != 1f || string.Equals(itemId, "IceFish", System.StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(itemId, "MagicFruit", System.StringComparison.OrdinalIgnoreCase))
+                    seasonMultiplier = special;
+            }
             return Mathf.Max(0f, csvMultiplier * seasonMultiplier);
         }
     }

@@ -1,5 +1,13 @@
 # Fantasy Merchant — สถานะระบบ (เอกสารอ้างอิงหลัก)
 
+> **21 ธันวาคม 2026 เวลา 22:50 น. ไทย · เครื่องบ้าน (Windows)** รวมงานบ้านกับ Mac ที่สาขา `integration/home-mac-2026-12-21` · ยังไม่รวม `main` จนกว่า owner อนุมัติ · ดู "สถานะ ณ 2026-12-21" ด้านล่าง
+
+> **21 ธันวาคม 2026 เวลา 21:21 น. ไทย** [บันทึกงานและรายการตรวจหลังรวม 19 หมวด](Weather_Economy_Handoff_2026-12-21.md) · feature/v9-weather-synergy · Mac ผ่าน EditMode 2,028/2,028 และ PlayMode 71/71 ปรับชั้น 1–10, WT002 และฟาร์ม จำลอง 120 × 120 วัน ยังรอตรวจ Windows และงานที่บ้าน ผลรอบก่อนด้านล่างเป็นประวัติ
+
+> **21 ธ.ค. 2026 · feature/v9-weather-synergy** [ผลตรวจอากาศและรายได้ 8 ผัง 90 วัน](Weather_Synergy_90d.md) · EditMode 1860/1861 · PlayMode 70/70 · ยังต้องเทียบงานอากาศที่บ้าน
+
+> **21 ธ.ค. 2026 · feature/v9-synergy** ดู [กฎทั้ง 10 คู่และวิธีทดสอบต่อ](Synergy_V9_Handoff.md) สำหรับสาขานี้ 75966b0 ผ่าน Synergy 39/39 และ PlayMode 70/70 · EditMode 1851/1852 ติดเคส PlayerPrefs บน Mac ที่ล้มเหลวบน main เดิมด้วย ข้อมูล SY007 และ Crit ด้านล่างเป็นประวัติก่อนปรับ SY005 เป็นรายได้ห้องทดลอง และ SY009 เป็น ATK
+
 > # อ่านไฟล์นี้ก่อนเสมอ
 >
 > **ถ้าเอกสารอื่นขัดกับไฟล์นี้ → ยึดไฟล์นี้เสมอ** แล้วไปแก้เอกสารนั้น
@@ -20,6 +28,19 @@
 > | **ระบบใหม่ / กลไกใหม่ / หน้าจอใหม่** | ⛔ **ถาม owner ก่อนทุกครั้ง** |
 >
 > ถ้าการปรับบาลานซ์ดูเหมือนจะต้องมีระบบใหม่ **ให้บอกและถามก่อน อย่าสร้างแล้วค่อยอธิบายทีหลัง** · กฎเดียวกันอยู่ใน `AGENTS.md` แล้ว
+
+## สถานะ ณ 2026-12-21 · รวมงานสองเครื่อง (บ้าน Windows + Mac)
+
+| ชุดงาน | EditMode | PlayMode | ผลการเล่นจริง |
+|---|---:|---:|---|
+| `integration/home-mac-2026-12-21` · บ้าน (`feature/v9-163-*`, `feature/v9-home-weather-audit`) + Mac (`feature/v9-weather-synergy` `87bb438`) · **ยังไม่ merge main** | 2,106/2,108 (ข้าม 2 = ตัวจำลอง [Explicit] ที่รันแยกแล้วผ่าน) | 71/71 | 🟡 สคริปต์กดปุ่มจริงผ่านในฉากเกม รอ owner เล่นตามรายการ 19 หมวด |
+| `main` บน GitHub `419bbf4` | 1,847/1,847 | 70/70 | ✅ ถึง §SMALL-LEFTOVERS |
+
+owner ตัดสินตอนรวม (2026-12-21): เหยื่อชุด Mac 15/23/34 G (หายาก 38% · ตำนาน 12%) · เมนู FD-NEW01–04 ตามแผนฤดูกาล §13 · เห็ดป่าเข้ากระเป๋าเป็นเห็ดเดิมในเกม ราคาฝั่ง Mac (เห็ดธรรมดา 20 · เห็ดป่า 40 · เห็ดหนาว 45 · ปลาน้ำแข็ง 140) · ปุ๋ย TL002 20 G ร้านเมล็ด ฤดูฝนเท่านั้น · มอนดันเจี้ยนคง **P2** 12→30 (ไม่ใช้ 65 ตัวของ Mac)
+
+ไฟล์ล็อกที่ Mac แก้ตามคำขอ owner ในเครื่อง Mac: `CityFinanceSystem.cs` (ปิดหนี้เมื่อยอดเป็นศูนย์) · `MarketSystem.cs` (ใช้ PriceVolatilitySystem ที่ Initialize แล้ว) · `MarriageSystem.cs` (จำคู่หลังเริ่มเกมใหม่) — owner ตรวจซ้ำได้ที่ [บันทึกส่งต่อ Mac](Weather_Economy_Handoff_2026-12-21.md)
+
+รายละเอียดการรวมและจุดตรวจรายระบบ: [§WEATHER-AUDIT · §INTEGRATION-1221](../Documentation/World_Navigation_Collision_Integration_Checkpoints.md) · ผลจำลอง: [Economy_Simulation_16_3 รอบ 5](Economy_Simulation_16_3.md)
 
 ## สถานะ ณ 2026-12-20
 
@@ -45,7 +66,7 @@
 > สาขา **`feature/v9-synergy-sy007-stamina`** (`be1498d` + `92dad17`) — ✅ **owner เทสในเกมผ่านแล้ว (รอบ 9, 2026-12-04)** · **merge เข้า `main` แล้ว**
 > ต่อสาย **SY007 StaminaRegenFlat**: `AM004` + `SE001` ห่าง ≤ 5 ช่อง → +10 สตามินา/ชม. เข้า cap เดิม 30
 > หลักฐานในเกม: `[SynergyStamina] +20 stamina this hour (buildings + synergy 10, cap 30)` · แถบสตามินา 80 → 100 — ดู **§15.2-SY-DONE**
-> ⛔ **SY009 CritRate ไม่ทำ** — ต้องสร้างกลไกคริติคอลใหม่ทั้งชุด (ไม่มีที่ไหนอ่านค่า crit เลยสักจุด) ติด feature freeze รอ owner ตัดสิน
+> **SY009** เปลี่ยนเป็น ATK +5% ต่อเมือง อยู่ในเพดาน 25% (Mac 2026-12-21) ดู [Synergy V9](Synergy_V9_Handoff.md) · ก่อนหน้านี้ฝั่งบ้านพัก SY009 CritRate ไว้ตาม feature freeze เพราะไม่มีกลไกคริติคอลอ่านค่า
 > ยอดตั้งต้นเคยถูกนับใน `Income today` แก้แล้ว ดู **§DASH-INCOME-142** และ **§DASH-BASELINE-TIMING**
 >
 > สาขา **`feature/v9-92-followups`** — ✅ **merge เข้า `main` แล้ว** (`d6b1e52`, owner เทสผ่านรอบ 5-6, 2026-12-04)
@@ -200,6 +221,10 @@
 | `NightEventSystem` · `TVNewsSystem` | 🟡 | |
 | **รายงานประจำวัน + สรุป 30 วัน** | ✅ | **RPT-1** · `DailyItemsCollectedMeaningTests` |
 | **อากาศมีผลต่อการเดิน + stamina กลางแจ้ง (§20.6)** | ✅ | **C07** · owner ยืนยัน log ครบ 5 เคส 2026-12-03 (Main กลางแจ้ง x0.85 · ในบ้าน · CityIndoor · Dungeon · ForestZone) · `WeatherOutdoorEffectV9Tests` (9) · บังคับอากาศได้ที่ `FantasyMerchant → Debug → C07 Weather` |
+| **เชื้อราหลังฝนหนักบนแปลงจอบ + ปุ๋ย TL002** | 🟡 | **§WEATHER-AUDIT** 2026-12-21 · แผนฤดูกาล §9 เดิมผูกกับแปลง FP001 ที่ถอดจากร้านแล้วจึงไม่เคยเกิด · ติดเชื้อ 30% (50% ถ้ามีแปลงติดอยู่) เช้าหลังฝนหนักในฤดูฝน · วัน 3–4 ผลผลิตครึ่ง · วัน 5 พืชตาย · ปุ๋ย 20 G ร้านเมล็ดเฉพาะฤดูฝน · `WorldFarmTileFungusV9Tests` · ฉากจริงผ่าน รอ owner |
+| **ทีวีบอกผลอากาศจริง** | 🟡 | **§WEATHER-AUDIT** แทน "market mood (season + weather)" ที่ไม่มีราคาไหนใช้ (แผน §4.1) · รวมเคล็ดลับของป่าของ Mac · `WeatherNewsAndHeavyRainSpeechV9Tests` |
+| **ฮีโร่พูดวันฝนหนัก** | 🟡 | **§WEATHER-AUDIT** UI design §19.2 · วันละครั้งตอนอยู่กลางแจ้ง |
+| หมอก/ฝนบังสายตา · ภัยพิบัติต่อเมือง | ⛔ | owner 2026-12-21: ยังไม่ทำ (ระบบใหม่ ช่วง feature freeze) |
 | **ป้ายอากาศบน HUD** | ✅ | **WEATHER-HUD-1** 2026-12-03 — `Storm` กับ `Rainy` ขาดใน switch จึงขึ้น "-- Unknown" · ย้ายมา `WeatherHudLabelRules` · `WeatherHudLabelV9Tests` (4) ครอบทุกค่าใน enum |
 
 ## §4 · ฟาร์ม / พืช / สัตว์ / ตกปลา
@@ -213,7 +238,8 @@
 | `AnimalAffectionSystem` | ✅ | ยืนยัน พ.ค.–ก.ย. |
 | `FishingSystem` | ✅ | ยืนยัน พ.ค.–ก.ย. |
 | ปลูกพืช 11 ชนิด + กฎฤดูกาล | ✅ | `SeasonalPlantingPlayModeTests` · ยืนยัน พ.ค.–ก.ย.|
-| เห็ดป่า · ป่าฤดูหนาว | ✅ | PlayMode · ยืนยัน พ.ค.–ก.ย.|
+| เห็ดป่า · ป่าฤดูหนาว | ✅ | PlayMode · ยืนยัน พ.ค.–ก.ย. · 2026-12-21 เห็ดที่เก็บได้เข้ากระเป๋าเป็นเห็ดเดิมในเกม (เห็ดธรรมดา 20 · เห็ดป่า 40 · เห็ดทอง 120) ของหนาว เห็ดหนาว 45 · ปลาน้ำแข็ง 140 · เนื้อกวาง 100 |
+| **เมนูฤดูกาล FD-NEW01–04** | 🟡 | **§WEATHER-AUDIT** ตามแผนฤดูกาล §13 · สตูว์เห็ดหนาว 220 (+35 stamina) · ซุปกวาง 130 (+45 HP) · ซุปเห็ด 105 (+20 HP +10) · ซุปเห็ดทอง 155 (+50 HP +30) · ราคา 1.25 เท่าของวัตถุดิบ · คราฟต์จากกระเป๋าฮีโร่ (Mac) |
 | **ปลูกด้วยการเดินไปกด E ที่แปลง** | ✅ | ดีไซน์ที่ถูกต้อง — ยืนยันตอนถอด INV-6 |
 
 ## §5 · ดันเจี้ยน / การต่อสู้ / บอส
@@ -450,7 +476,7 @@
 | กฎ "วันที่เล่นจริง" (§25 / C13) | `ActivePlayDayTracker.cs` | ✅ เกณฑ์ **150** เป็น const ในโค้ด (**owner ตัดสิน Q9** — `Fixed_Economy_Balance.csv` ไม่มีโค้ดไหนอ่าน) · ไม่นับ `PassiveIncome` / `LoanDisbursement` / ขายคืน |
 | ตัวคูณความสุข | `CityScoreManager.cs` + `BuildingRules.json` | ✅ แถบใหม่ 0-9 / 10-49 / 50-79 / 80-100 ต่อกันครบ มีเทสกันช่องว่าง |
 | ระบบรอดข้าม scene | `BootstrapOrphanSystemParentFix.cs` | ✅ `PassiveIncomeSystem` + `CityBuildingSystem` ถูกเพิ่มเข้าบัญชีแล้ว (§9.2-LIFE) |
-| โบนัส synergy | `BuildingSynergyStaminaRegenBridge.cs` | ✅ ยืนยัน SY007 แล้ว ส่วน SY009 พักตาม feature freeze ดู §15.2-SY-DONE |
+| โบนัส synergy | `BuildingSynergySystem.cs` · `BuildingSynergyStaminaRegenBridge.cs` | 🟡 ต่อครบ 10 คู่บน Mac (`feature/v9-synergy` รวมใน `feature/v9-weather-synergy`) ผ่านเทสชื่อ Synergy 39/39 รอเล่นจริง ดู [รายการทดสอบ](Synergy_V9_Handoff.md) · SY007 owner ยืนยันแล้ว ดู §15.2-SY-DONE |
 | ฐานรายได้และตัวคูณ | `CityBuildingSystem.cs` | ✅ **§SMALL-LEFTOVERS** คำนวณฐาน × ตัวคูณ อาคารที่ไม่มีรายได้ฐานให้ 0 ทอง |
 | สาธารณูปโภคในคะแนนเมือง | `CityScoreManager.cs` | 🟡 เฉพาะสาขา **§BALANCE-163** ตัด Utility ออกจากค่าเฉลี่ยและปัดคะแนนให้ตรงกับที่แสดง ดู §16.3 |
 
