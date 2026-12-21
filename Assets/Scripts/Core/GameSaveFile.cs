@@ -168,6 +168,9 @@ namespace FantasyMerchant.Core
         public int consecutiveDryDays;
         public bool isWilted;
         public int lastGrowthDayIndex;
+        /// <summary><see cref="FantasyMerchant.Farm.FungusSeverity"/> name; empty = healthy (season plan §9, 2026-12-21).</summary>
+        public string fungusSeverity;
+        public int fungusDaysSinceInfection;
     }
 
     [Serializable]

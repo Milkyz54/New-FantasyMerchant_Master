@@ -194,6 +194,7 @@ namespace FantasyMerchant.UI
             }
 
             ItemDatabase.CollectNpcMerchantShopInventory(activeMerchantKind, merchantInventory);
+            SeasonalNpcShopItemGate.FilterMerchantInventory(merchantInventory);   // fungicide in the rainy season only (season plan §13)
         }
 
         private static int CompareBuildingDisplayOrder(BuildingEntryJson a, BuildingEntryJson b)

@@ -129,6 +129,11 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
+            if (TryTreatFungusOnInteract())     // season plan §9.3 — Fungicide in the bag cures a sick crop
+            {
+                return;
+            }
+
             if (ActiveWateringRules.CanWater(state))
             {
                 if (ActiveFarmStaminaBridge.CanAfford(ActiveFarmStaminaRules.Water)
@@ -162,6 +167,7 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
+            ClearFungusState();
             plantedSeedItemId = seedItemId.Trim();
             plantedCropId = crop.CropId;
             harvestItemId = string.IsNullOrWhiteSpace(crop.HarvestItemId) ? crop.CropId : crop.HarvestItemId;
@@ -180,6 +186,7 @@ namespace FantasyMerchant.Farm
         /// <summary>Called by <see cref="ActiveHarvestSystem"/> after harvest is added to the hero bag.</summary>
         public void ApplyHarvested()
         {
+            ClearFungusState();
             plantedSeedItemId = string.Empty;
             plantedCropId = string.Empty;
             harvestItemId = string.Empty;
@@ -213,7 +220,9 @@ namespace FantasyMerchant.Farm
                 wateredForGrowthToday = wateredForGrowthToday,
                 consecutiveDryDays = consecutiveDryDays,
                 isWilted = isWilted,
-                lastGrowthDayIndex = lastGrowthDayIndex
+                lastGrowthDayIndex = lastGrowthDayIndex,
+                fungusSeverity = FungusSeverityForSave(),
+                fungusDaysSinceInfection = fungusDaysSinceInfection
             };
         }
 
@@ -237,6 +246,7 @@ namespace FantasyMerchant.Farm
             plantedCropId = snap.plantedCropId ?? string.Empty;
             harvestItemId = snap.harvestItemId ?? string.Empty;
             harvestYieldCount = Mathf.Max(1, snap.harvestYieldCount);
+            RestoreFungusFromSnapshot(snap);
 
             if (!string.IsNullOrWhiteSpace(plantedCropId))
             {
@@ -270,6 +280,7 @@ namespace FantasyMerchant.Farm
             WorldFarmTileGrowthData data = GetGrowthData();
             WorldFarmTileGrowthBridge.AdvanceDay(ref data, dayIndex, dailyCycle);
             ApplyGrowthData(data);
+            HandleDayAdvancedFungus(dayIndex);  // season plan §9 — the morning after HeavyRain, once for every tile
         }
 
         private WorldFarmTileGrowthData GetGrowthData()
@@ -349,6 +360,7 @@ namespace FantasyMerchant.Farm
                 WorldFarmTileState.Ready => ReadyColor,
                 _ => TilledColor
             };
+            ApplyFungusVisual();
         }
 
         private void Register()
@@ -382,6 +394,12 @@ namespace FantasyMerchant.Farm
                 return "Plant";
             }
 
+            string fungusVerb = FungusVerbOrNull();
+            if (fungusVerb != null)
+            {
+                return fungusVerb;
+            }
+
             if (ActiveWateringRules.CanWater(state))
             {
                 return "Water";
@@ -397,6 +415,12 @@ namespace FantasyMerchant.Farm
 
         private string ApproachPrompt()
         {
+            string fungusPrompt = FungusPromptOrNull();
+            if (fungusPrompt != null)
+            {
+                return fungusPrompt;
+            }
+
             if (state == WorldFarmTileState.Untilled)
             {
                 return "Press E to till (needs Hoe equipped)";

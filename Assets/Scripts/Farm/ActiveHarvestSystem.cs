@@ -48,7 +48,9 @@ namespace FantasyMerchant.Farm
                 return false;
             }
 
-            int yieldCount = FarmGrowthAndHarvestBonusRules.ResolveYieldNow(tile.HarvestYieldCount);
+            int yieldCount = SeasonalFungusRules.ScaleYield(                                  // §9.2: a spreading fungus halves it
+                FarmGrowthAndHarvestBonusRules.ResolveYieldNow(tile.HarvestYieldCount),
+                tile.CurrentFungusSeverity);
             if (!FarmPlotHeroBagBridge.AddHarvest(harvestItemId, yieldCount))
             {
                 return false;

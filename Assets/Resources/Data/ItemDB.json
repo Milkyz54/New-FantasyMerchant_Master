@@ -243,6 +243,44 @@
       "sellPrice": 100
     },
     {
+      "id": "MushroomSoup",
+      "docId": "FD-NEW03",
+      "nameTh": "ซุปเห็ด",
+      "nameEn": "Mushroom Soup",
+      "category": "food",
+      "sellPrice": 70,
+      "hpBonus": 20,
+      "staminaBonus": 10
+    },
+    {
+      "id": "GoldenMushroomSoup",
+      "docId": "FD-NEW04",
+      "nameTh": "ซุปเห็ดทอง",
+      "nameEn": "Golden Mushroom Soup",
+      "category": "food",
+      "sellPrice": 180,
+      "hpBonus": 50,
+      "staminaBonus": 30
+    },
+    {
+      "id": "WinterMushroomStew",
+      "docId": "FD-NEW01",
+      "nameTh": "สตูว์เห็ดหิมะ",
+      "nameEn": "Winter Mushroom Stew",
+      "category": "food_stamina",
+      "sellPrice": 160,
+      "staminaBonus": 35
+    },
+    {
+      "id": "DeerMeatSoup",
+      "docId": "FD-NEW02",
+      "nameTh": "ซุปกวาง",
+      "nameEn": "Deer Meat Soup",
+      "category": "food_hp",
+      "sellPrice": 110,
+      "hpBonus": 45
+    },
+    {
       "id": "Milk",
       "docId": "AN-NEW01",
       "nameTh": "นม",
@@ -287,6 +325,16 @@
       "nameEn": "Salt",
       "category": "npc_only",
       "npcBuyPrice": 5,
+      "npcShopId": "MaterialShop"
+    },
+    {
+      "id": "TL002",
+      "docId": "TL002",
+      "nameTh": "ปุ๋ยต้านเชื้อรา",
+      "nameEn": "Fungicide",
+      "category": "material",
+      "sellPrice": 10,
+      "npcBuyPrice": 25,
       "npcShopId": "MaterialShop"
     },
     {

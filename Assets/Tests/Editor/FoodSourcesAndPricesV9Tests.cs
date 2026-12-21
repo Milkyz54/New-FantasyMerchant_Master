@@ -84,6 +84,26 @@ namespace FantasyMerchant.Tests.Editor
 
             have.UnionWith(new[] { FarmGatherRareDropRules.IronOreId, FarmGatherRareDropRules.RareWoodId, FarmGatherRareDropRules.SpecialFiberId });
 
+            for (int roll = 0; roll < 100; roll++)                       // rainy-season mushrooms, as they land in the bag
+            {
+                string spawn = WildMushroomSpawnRules.RollMushroomItemId(roll);
+                if (WildMushroomSpawnRules.IsValidPickup(spawn))
+                {
+                    have.Add(WildMushroomSpawnRules.ResolveBagItemId(spawn));
+                }
+            }
+
+            foreach (WinterForestSpawnKind kind in System.Enum.GetValues(typeof(WinterForestSpawnKind)))
+            {
+                string winterItem = WinterForestSpawnRules.ResolveItemId(kind);
+                if (!string.IsNullOrEmpty(winterItem))
+                {
+                    have.Add(winterItem);
+                }
+            }
+
+            have.Add(WinterForestSpawnRules.DeerMeatId);                 // WinterForestDeerInteract
+
             List<FoodCraftRecipeJson> left = Recipes().ToList();
             bool grew = true;
             while (grew)

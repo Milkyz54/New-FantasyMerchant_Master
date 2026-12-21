@@ -78,14 +78,15 @@ namespace FantasyMerchant.House
             WeatherSystem weather = UnityEngine.Object.FindFirstObjectByType<WeatherSystem>(
                 FindObjectsInactive.Include);
             DailyCycleSystem cycle = DailyCycleSystem.Instance;
-            float market = cycle != null ? cycle.GetMarketMultiplier() : 1f;
-            string weatherWord = weather != null ? weather.CurrentWeather.ToString() : "calm";
+            FantasyMerchant.Farm.DailyCycleEnvironmentSnapshot.GetForDailyCycle(cycle, out SeasonType season, out _);
+            WeatherType today = weather != null ? weather.CurrentWeather : WeatherType.Sunny;
 
+            // Owner 2026-12-21: the old "market mood (season + weather)" figure was never used by any price (plan §4.1).
             todaysNews = new DailyNews
             {
                 gameDayIndex = gameDayIndex,
-                weatherLine = "Weather outlook: " + weatherWord + ".",
-                marketHighlightLine = "Town market mood: " + market.ToString("F2") + "x (season + weather).",
+                weatherLine = weather != null ? TVWeatherNewsRules.WeatherLine(today) : "Weather outlook: calm.",
+                marketHighlightLine = weather != null ? TVWeatherNewsRules.EffectsLine(today, season) : string.Empty,
                 upcomingEventLine = "Coming up: festival prep, dungeon notices, and merchant gossip."
             };
         }
