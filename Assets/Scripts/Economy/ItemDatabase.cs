@@ -52,6 +52,8 @@ namespace FantasyMerchant.Economy
         /// <summary>In-game days of daily feeding required to complete a production cycle. If 0, derived from <see cref="cycleMinutes"/>.</summary>
         public int productionGameDays;
         public string feedItemId;
+        /// <summary>A second thing collected with the product, e.g. the chicken's meat with its egg (FoodCraft_BuffSystem).</summary>
+        public string byproductItemId;
     }
 
     [Serializable]

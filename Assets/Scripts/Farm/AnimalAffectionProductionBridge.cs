@@ -22,6 +22,22 @@ namespace FantasyMerchant.Farm
             return quantity;
         }
 
+        /// <summary>
+        /// FoodCraft_BuffSystem "เนื้อไก่ | Animal Farm (ไก่) | รอบเก็บ 1 วัน": the chicken's meat comes with its egg.
+        /// Nothing gave chicken meat, so five dishes and the four made from grilled chicken could never be cooked.
+        /// </summary>
+        /// <returns>The collection line for the day's summary, or null when the animal gives nothing more.</returns>
+        public static string GrantByproduct(InventorySystem inventory, AnimalFarmDefJson def)
+        {
+            if (inventory == null || def == null || string.IsNullOrWhiteSpace(def.byproductItemId))
+            {
+                return null;
+            }
+
+            inventory.AddItem(def.byproductItemId.Trim(), 1);
+            return FormatCollectedSummaryLine(def.byproductItemId.Trim(), 1);
+        }
+
         public static int ResolveCollectQuantityWithRuntimeRolls(int affection)
         {
             return AnimalAffectionProductionRules.ResolveCollectQuantity(

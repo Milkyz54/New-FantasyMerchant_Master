@@ -474,7 +474,7 @@
       "nameTh": "ปลาย่าง",
       "nameEn": "Grilled Fish",
       "category": "food_hp",
-      "sellPrice": 90,
+      "sellPrice": 30,
       "hpBonus": 30
     },
     {
@@ -483,7 +483,7 @@
       "nameTh": "ไก่ย่าง",
       "nameEn": "Grilled Chicken",
       "category": "food_hp",
-      "sellPrice": 90,
+      "sellPrice": 60,
       "hpBonus": 40
     },
     {
@@ -540,7 +540,9 @@
       "nameTh": "น้ำ",
       "nameEn": "Water",
       "category": "material",
-      "sellPrice": 5
+      "sellPrice": 5,
+      "npcBuyPrice": 10,
+      "npcShopId": "MaterialShop"
     },
     {
       "id": "SalmonSteak",
@@ -557,7 +559,7 @@
       "nameTh": "ซุปกระดูก",
       "nameEn": "Bone Soup",
       "category": "food_hp",
-      "sellPrice": 70,
+      "sellPrice": 50,
       "hpBonus": 45
     },
     {
@@ -601,7 +603,7 @@
       "nameTh": "เนื้อมังกรย่าง",
       "nameEn": "Dragon Grill Steak",
       "category": "food",
-      "sellPrice": 350
+      "sellPrice": 320
     },
     {
       "id": "MilkSoup",
@@ -689,7 +691,7 @@
       "nameTh": "อาหารนักรบ",
       "nameEn": "Warrior Meal",
       "category": "food",
-      "sellPrice": 300
+      "sellPrice": 275
     },
     {
       "id": "HunterMenu",
@@ -705,7 +707,7 @@
       "nameTh": "อาหารนักวิ่ง",
       "nameEn": "Runner Meal",
       "category": "food",
-      "sellPrice": 320
+      "sellPrice": 285
     },
     {
       "id": "ChefSpecialPlate",
@@ -713,7 +715,7 @@
       "nameTh": "จานพิเศษพ่อครัว",
       "nameEn": "Chef Special Plate",
       "category": "food",
-      "sellPrice": 700
+      "sellPrice": 510
     },
     {
       "id": "DragonFeast",
@@ -721,7 +723,7 @@
       "nameTh": "เลี้ยงฉลองมังกร",
       "nameEn": "Dragon Feast",
       "category": "food",
-      "sellPrice": 1500
+      "sellPrice": 960
     },
     {
       "id": "SaltedEggPlate",
@@ -2433,7 +2435,8 @@
       "productItemId": "ChickenEgg",
       "cycleMinutes": 15,
       "productionGameDays": 1,
-      "feedItemId": "StrawFeed"
+      "feedItemId": "StrawFeed",
+      "byproductItemId": "ChickenMeat"
     },
     {
       "id": "AN-NEW01",

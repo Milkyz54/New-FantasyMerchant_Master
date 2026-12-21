@@ -315,6 +315,7 @@ namespace FantasyMerchant.Farm
                         inventory,
                         def.productItemId,
                         s.affection);
+                    AnimalAffectionProductionBridge.GrantByproduct(inventory, def);
                 }
 
                 inventory.AddItem(def.id, 1);
@@ -530,6 +531,12 @@ namespace FantasyMerchant.Farm
                 def.productItemId,
                 collectedQty);
             SharedDailyAnimalCollectionLines.Add(collectedLine);
+            string byproductLine = AnimalAffectionProductionBridge.GrantByproduct(inventory, def);
+            if (byproductLine != null)
+            {
+                SharedDailyAnimalCollectionLines.Add(byproductLine);
+            }
+
             s.phase = AnimalFarmSlotPhase.IdleNeedsFeed;
             s.productionDaysAccumulated = 0;
             s.lastFedDayIndex = -1;
