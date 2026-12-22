@@ -107,6 +107,24 @@ namespace FantasyMerchant.World
                 return to;
             }
 
+            // A legacy spawn inside new scenery can step out, but never leap over a second obstacle.
+            bool forest = WorldMovementBlockingScenePolicyRules.IsForestScene();
+            if (forest && WorldMovementTagBlockingRules.OverlapsSolid(from, radius, ignoreCollider))
+            {
+                to = Vector2.MoveTowards(from, to, radius);
+                // At an edge, only let a trapped body retreat. A centre already inside
+                // a collider must still be able to reach its edge after loading an old save.
+                foreach (Collider2D hit in Physics2D.OverlapCircleAll(to, radius))
+                {
+                    if (hit.isTrigger || WorldMovementActorRootRules.SharesMovementBody(hit, ignoreCollider)
+                        || !WorldMovementTagBlockingRules.HasSolidTag(hit.transform)) continue;
+                    float before = (hit.ClosestPoint(from) - from).sqrMagnitude;
+                    if (before > .000001f && (hit.ClosestPoint(to) - to).sqrMagnitude <= before)
+                        return from;
+                }
+                return WorldMovementPlayAreaBoundsRules.IsOutsidePlayArea(to, radius) ? from : to;
+            }
+
             if (!WouldBlockPosition(to, radius, selfInstanceId, ignoreCollider)
                 && !WorldMovementTagBlockingRules.SegmentHitsSolid(
                     from, to, radius, ignoreCollider))
@@ -114,14 +132,17 @@ namespace FantasyMerchant.World
                 return to;
             }
 
+            // Sliding must not skip a narrow forest obstacle when the endpoint is clear.
             Vector2 slideX = new Vector2(to.x, from.y);
-            if (!WouldBlockPosition(slideX, radius, selfInstanceId, ignoreCollider))
+            if (!WouldBlockPosition(slideX, radius, selfInstanceId, ignoreCollider)
+                && (!forest || !WorldMovementTagBlockingRules.SegmentHitsSolid(from, slideX, radius, ignoreCollider)))
             {
                 return slideX;
             }
 
             Vector2 slideY = new Vector2(from.x, to.y);
-            if (!WouldBlockPosition(slideY, radius, selfInstanceId, ignoreCollider))
+            if (!WouldBlockPosition(slideY, radius, selfInstanceId, ignoreCollider)
+                && (!forest || !WorldMovementTagBlockingRules.SegmentHitsSolid(from, slideY, radius, ignoreCollider)))
             {
                 return slideY;
             }

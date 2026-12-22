@@ -1,9 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
+using FantasyMerchant.World;
 
 namespace FantasyMerchant.Map
 {
-    // Local visual layer only. No colliders, pickups, saved state or Unity gameplay RNG.
+    // Only the banks, falls and large rocks block movement. Wildlife is decorative.
     [DisallowMultipleComponent]
     public sealed class ForestScenery : MonoBehaviour
     {
@@ -75,6 +76,52 @@ namespace FantasyMerchant.Map
             }
         }
 
+        public static readonly Vector2 BridgeCenter = new Vector2(-2.25f, 6.2f);
+        public const float DeckWidth = 6.5f;
+        public const float DeckDepth = 1.6f;
+
+        public static bool KeepClear(Vector2 point)
+        {
+            Vector2 d = point - BridgeCenter;
+            if (Mathf.Abs(d.x) <= DeckWidth / 2 + 2f && Mathf.Abs(d.y) <= DeckDepth / 2 + 1f) return true;
+            // Leave the lake approach, east/west route and existing pool clear.
+            Vector3 pool = ForestZoneExpandedLayoutRules.WaterZoneLocalPosition;
+            Vector3 size = ForestZoneExpandedLayoutRules.WaterZoneScale;
+            return point.y <= -5f || (Mathf.Abs(point.x - pool.x) < size.x / 2 + .8f
+                && Mathf.Abs(point.y - pool.y) < size.y / 2 + .9f);
+        }
+
+        private static void Solid(SpriteRenderer sr)
+        {
+            sr.gameObject.tag = WorldMovementTagDefinitions.Solid;
+            var box = sr.gameObject.AddComponent<BoxCollider2D>();
+            box.size = sr.sprite.bounds.size;
+            box.isTrigger = false;
+        }
+
+        private void BuildBridge()
+        {
+            Sprite plank = PixelArt(new[] { "11111", "12221", "23332", "23432", "23442",
+                "23332", "24332", "23332", "12221", "11111" }, "573625 915632 c78448 e5a967", 1);
+            Sprite rail = PixelArt(new[] { "222", "111" }, "67412a e9b66e", 1);
+            const int boards = 16;
+            float pitch = DeckWidth / boards;
+            for (int i = 0; i < boards; i++)
+            {
+                var sr = Place("TimberDeck", plank, BridgeCenter + Vector2.right * ((i + .5f) * pitch - DeckWidth / 2),
+                    2, pitch / 5, DeckDepth / 10);
+                sr.gameObject.tag = WorldMovementTagDefinitions.Bridge;
+                sr.flipX = i % 2 == 0;
+            }
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector2 edge = BridgeCenter + Vector2.up * (side * DeckDepth / 2);
+                Solid(Place("TimberRail", rail, edge, 3, DeckWidth / 3, .065f));
+                for (int i = 0; i <= 4; i++)
+                    Place("TimberPost", rail, edge + Vector2.right * ((i - 2) * DeckWidth / 4), 4, .075f, .18f);
+            }
+        }
+
         private void BuildBrook()
         {
             Sprite rock = PixelArt(new[] { "00011111000","00122222100","01223332210","12233333331","13333444441","01444444410" }, "37494b a7b49a 70877a 485e5b", 9);
@@ -85,19 +132,22 @@ namespace FantasyMerchant.Map
             {
                 float t = i / 35f;
                 float x = -4.5f * Mathf.SmoothStep(0, 1, t) + .65f * Mathf.Sin(6.28f * t);
-                Place("Brook", current, new Vector2(x, 4.45f + t * 3.5f), 1, .22f + .06f * t, .12f);
+                var strip = Place("Brook", current, new Vector2(x, 4.45f + t * 3.5f), 1, .22f + .06f * t, .12f);
+                if (Mathf.Abs(strip.transform.localPosition.y - BridgeCenter.y) > DeckDepth / 2)
+                    Solid(strip);
             }
             for (int i = 0; i < 10; i++)
-                Place("MossRock", rock, new Vector2(-7.4f + i * .64f, 9.75f - (i % 2) * .45f), 1, 1.6f, 2.6f);
-            Place("Falls", current, new Vector2(-4.5f, 9.15f), 2, .33f, 2.9f);
+                Solid(Place("MossRock", rock, new Vector2(-7.4f + i * .64f, 9.75f - (i % 2) * .45f), 1, 1.6f, 2.6f));
+            Solid(Place("Falls", current, new Vector2(-4.5f, 9.15f), 2, .33f, 2.9f));
+            BuildBridge();
             for (int i = 0; i < 8; i++)
                 spray.Add(Place("Cascade", glint, new Vector2(-5.38f + .25f * i, 9), 3, .075f, .42f).transform);
             for (int i = 0; i < 13; i++)
                 Place("Foam", glint, new Vector2(-5.62f + .18f * i, 7.8f + .1f * Mathf.Sin(i)), 3, .23f, .14f);
-            foreach (Vector2 point in new Vector2[] { new(-6, 7.8f), new(-3, 8), new(-1.9f, 7.6f), new(-3.8f, 5.7f),
-                new(1.6f, 5), new(-25, 3), new(22, 8), new(30, 1), new(-17, -9), new(16, -9) })
+            foreach (Vector2 point in new Vector2[] { new(-6, 7.8f), new(-3, 8), new(-1.9f, 7.6f), new(-6.5f, 4),
+                new(4.8f, 3.8f), new(-25, 3), new(22, 8), new(31.5f, 1), new(-17, -9), new(16, -9) })
             {
-                Place("MossRock", rock, point, 2, 1.35f, 1.35f);
+                Solid(Place("MossRock", rock, point, 2, 1.35f, 1.35f));
                 Place("Pebble", rock, point + new Vector2(.88f, -.26f), 2, .6f, .6f);
             }
         }
