@@ -127,6 +127,8 @@ namespace FantasyMerchant.City
             BuildingDataCatalog.EnsureLoaded();
             int total = 0;
             int am007 = 0;
+            long gross = 0;
+            var payouts = new System.Collections.Generic.List<(string id, int gold)>();
             var copies = new System.Collections.Generic.Dictionary<string, int>(System.StringComparer.OrdinalIgnoreCase);
             foreach (var building in buildings.GetPlacedBuildings())
             {
@@ -152,17 +154,24 @@ namespace FantasyMerchant.City
                     tierMultiplier, happinessMultiplier, serviceFactor, delinquencyFactor);
                 float bonus = BuildingSynergyRuntimeStore.IncomeBonus(p.instanceGuid);
                 int paid = BuildingDbIncomeMultiplierRules.ApplyWithSynergy(def.incomePerDay, combined * LocalDemand(copies[p.buildingId]), bonus);
-                Debug.Log(
-                    $"[BuildingIncome] {def.id} base={def.incomePerDay} x{combined:0.000} synergy={bonus:0.000} paid={paid}");
+                if (paid <= 0) continue;
+                payouts.Add((def.id, paid));
+                gross += paid;
+            }
 
-                if (paid <= 0)
-                {
-                    // Ten days delinquent zeroes the factor. Recording a 0 would be ledger noise.
-                    continue;
-                }
-
-                bool isAm007 = string.Equals(def.id, Am007NightIncomeWindowRules.BuildingId, System.StringComparison.OrdinalIgnoreCase);
-                ledger.RecordIncome(isAm007 ? "Am007NightTheatre" : "BuildingIncome_" + def.id, paid);
+            // Apply the city-wide curve once, after local demand and Synergy. Each
+            // entry gets its proportional share, carrying the fractional gold forward.
+            long budget = DailyOutletRevenue(gross);
+            long carry = 0;
+            foreach (var row in payouts)
+            {
+                long scaled = row.gold * budget + carry;
+                int paid = (int)(scaled / gross);
+                carry = scaled % gross;
+                if (paid <= 0) continue;
+                Debug.Log($"[BuildingIncome] {row.id} beforeCityDemand={row.gold} paid={paid}");
+                bool isAm007 = string.Equals(row.id, Am007NightIncomeWindowRules.BuildingId, System.StringComparison.OrdinalIgnoreCase);
+                ledger.RecordIncome(isAm007 ? "Am007NightTheatre" : "BuildingIncome_" + row.id, paid);
                 total += paid;
                 if (isAm007)
                 {
@@ -177,6 +186,11 @@ namespace FantasyMerchant.City
 
             return total;
         }
+        // First 1,200 G (one mansion at base output) intact. Each further
+        // two gold bring one extra gold. Never take money away for building more.
+        public static long DailyOutletRevenue(long gross) =>
+            gross <= 1200 ? System.Math.Max(0L, gross) : 1200 + (gross - 1200) / 2;
+
         // First three outlets earn full revenue. Share the remaining local demand evenly
         // so placement order and save/load cannot move a synergy onto a preferred outlet.
         public static float LocalDemand(int count) => count <= 3 ? 1f : .55f + 1.35f / count;

@@ -1,3 +1,5 @@
+using FantasyMerchant.Equipment;
+using FantasyMerchant.Hero;
 using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Player;
 using NUnit.Framework;
@@ -159,6 +161,128 @@ namespace FantasyMerchant.Tests.PlayMode
             }
 
             yield return null;
+        }
+
+        [UnityTest, Explicit("Loads Dungeon in an isolated QA project. Run separately from fixture tests.")]
+        public IEnumerator DungeonScene_FloorsSevenThroughTen()
+        {
+            const string spear = "WP-DK04";
+            const string hero = "HR006";
+            var oldSpeed = Time.timeScale;
+            var wearKey = EquipmentDurabilitySaveBridge.PlayerPrefsKey;
+            var stored = PlayerPrefs.HasKey(wearKey) ? PlayerPrefs.GetString(wearKey) : null;
+            var oldTier = EquipmentUpgradeTierStore.GetTier(spear);
+            var oldWeapon = HeroFiveSlotEquipmentStore.GetEquipped(hero, EquipmentFiveSlotKind.Weapon);
+            try
+            {
+                yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Dungeon");
+                yield return null;
+                yield return null;
+                var dungeon = DungeonSystem.Instance;
+                Assert.IsNotNull(dungeon, "Dungeon system was not initialized");
+                var player = Object.FindFirstObjectByType<PlayerController>();
+                Assert.IsNotNull(player);
+                var stats = player.GetComponent<PlayerStats>();
+                var combat = player.GetComponent<PlayerCombat>();
+                Assert.IsNotNull(stats);
+                var actor = combat != null && combat.enabled ? (MonoBehaviour)combat : player;
+                var attack = actor.GetType().GetMethod("TryAttack", BindingFlags.NonPublic | BindingFlags.Instance);
+                Assert.IsNotNull(attack);
+                stats.ApplyRuntimeVitals(130, 150, 130, 150);
+                var roster = FantasyMerchant.Hero.HeroUnlockStateSystem.Instance;
+                if (roster == null) roster = player.gameObject.AddComponent<FantasyMerchant.Hero.HeroUnlockStateSystem>();
+                roster.ApplyUnlockedHeroIds(new[] { "HR006" }, "HR006");
+                var bridge = Object.FindFirstObjectByType<FantasyMerchant.Hero.HeroStatsAndRingsBridge>();
+                Assert.IsNotNull(bridge);
+                var exp = HeroProgressionSystem.Instance;
+                if (exp == null) exp = player.gameObject.AddComponent<HeroProgressionSystem>();
+                exp.SetTotalExp(hero, 36500);
+                Assert.AreEqual(20, exp.GetLevel(hero));
+                PlayerStats.SetRuntimeInstance(stats);
+                HeroFiveSlotEquipmentStore.SetEquipped(hero, EquipmentFiveSlotKind.Weapon, spear);
+                EquipmentUpgradeTierStore.SetTier(spear, 5);
+                EquipmentDurabilityStore.ApplySnapshot(null, null);
+                // A spread-out spawn can take 100+ swings. Supply an actual spare in
+                // the bag and account for BOTH copies, including the broken one.
+                var bag = FantasyMerchant.Inventory.HeroInventorySystem.Instance;
+                if (bag == null) bag = player.gameObject.AddComponent<FantasyMerchant.Inventory.HeroInventorySystem>();
+                Assert.IsTrue(bag.TryAddItem(hero, spear, 1, 5));
+                EquipmentDurabilityStore.RegisterFresh(spear, 2);
+                int RemainingWear()
+                {
+                    EquipmentDurabilityStore.CaptureSnapshot(out var ids, out var wear);
+                    int sum = 0, count = 0;
+                    for (int j = 0; j < ids.Length; j++)
+                        if (ids[j] == hero + "|" + spear) { sum += wear[j]; count++; }
+                    Assert.AreEqual(2, count);
+                    return sum;
+                }
+                Assert.AreEqual(200, RemainingWear());
+                var equipment = FantasyMerchant.Economy.EquipmentSystem.Instance;
+                Assert.IsNotNull(equipment);
+                equipment.ApplyPersistenceEquippedState(spear, null);
+                EquipmentUpgradeCombatBonusBridge.SyncEquippedTierBonuses();
+                bridge.Apply(stats);
+                Assert.AreEqual(306f, stats.Attack, .01f, "Level 20, legendary spear +5");
+                Assert.AreEqual(220, stats.CurrentHp);
+                dungeon.SetFloor(7);
+                dungeon.RefreshSpawnForCurrentFloor();
+                Time.timeScale = 4;
+                for (int floor = 7; floor <= 10; floor++)
+                {
+                    yield return null;
+                    yield return null;
+                    Assert.AreEqual(floor, dungeon.CurrentFloor);
+                    var enemies = Object.FindObjectsByType<SimpleEnemy>(FindObjectsSortMode.None);
+                    Assert.AreEqual(10 + 2 * floor, enemies.Length, "floor " + floor);
+                    int before = dungeon.ClearCount;
+                    int beforeWear = RemainingWear();
+                    int swings = 0;
+                    float start = Time.time;
+                    foreach (var enemy in enemies)
+                    {
+                        while (enemy != null && enemy.RemainingHp > 0)
+                        {
+                            Assert.Greater(stats.CurrentHp, 0);
+                            Assert.Less(swings++, 100, "stalled on floor " + floor);
+                            // Controlled positioning and equipped endgame spear, real physics, cooldown, damage and death events.
+                            player.transform.position = enemy.transform.position - (Vector3)player.FacingDir * .35f;
+                            Physics2D.SyncTransforms();
+                            Assert.AreEqual(306f, stats.Attack, .01f);
+                            attack.Invoke(actor, null);
+                            yield return new WaitForSeconds(.45f);
+                        }
+                    }
+                    Assert.AreEqual(before + 1, dungeon.ClearCount);
+                    int remaining = RemainingWear();
+                    Assert.Less(remaining, beforeWear);
+                    Assert.Greater(remaining, 0);
+                    Assert.AreEqual(swings, beforeWear - remaining, "wear once per successful attack");
+                    Debug.Log($"[DungeonSceneQA] floor={floor} remaining={remaining} enemies={enemies.Length} swings={swings} hp={stats.CurrentHp} stamina={stats.CurrentStamina} seconds={Time.time-start} actor={actor.GetType().Name}");
+                    if (floor < 10)
+                    {
+                        Assert.IsTrue(DungeonFloorAscendAuthority.StairsUnlocked);
+                        Assert.IsTrue(DungeonFloorAscendAuthority.TryAscendViaStairs(dungeon));
+                    }
+                }
+                for (int i = 0; i < 240 && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Dungeon"; i++)
+                    yield return null;
+                Assert.AreEqual("ForestZone", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+            }
+            finally
+            {
+                Time.timeScale = oldSpeed;
+                EquipmentUpgradeTierStore.SetTier(spear, oldTier);
+                HeroFiveSlotEquipmentStore.SetEquipped(hero, EquipmentFiveSlotKind.Weapon, oldWeapon);
+                EquipmentDurabilityStore.ClearForTests();
+                if (stored == null) PlayerPrefs.DeleteKey(wearKey);
+                else
+                {
+                    PlayerPrefs.SetString(wearKey, stored);
+                    EquipmentDurabilitySaveBridge.TryApplySaved();
+                }
+                PlayerPrefs.Save();
+            }
         }
 
         private GameObject CreatePlayer(float stamina, float hp)

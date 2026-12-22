@@ -24,7 +24,7 @@ namespace FantasyMerchant.Equipment
                 return false;
             }
 
-            if (!TryRemoveOneFromSources(id, tier))
+            if (!TryRemoveOneFromSources(id, tier, out bool fromWardrobe))
             {
                 message = "Keep the item in hero bag (I) or home wardrobe.";
                 return false;
@@ -35,14 +35,14 @@ namespace FantasyMerchant.Equipment
                 Object.FindAnyObjectByType<LedgerSystem>();
             if (ledger == null)
             {
-                TryRefundOneToSources(id, tier);
+                TryAddOneToSources(id, tier, fromWardrobe);
                 message = "Ledger unavailable.";
                 return false;
             }
 
             if (!ledger.TryRecordExpense("equipment_upgrade", cost))
             {
-                TryRefundOneToSources(id, tier);
+                TryAddOneToSources(id, tier, fromWardrobe);
                 message = "Not enough gold.";
                 return false;
             }
@@ -54,10 +54,10 @@ namespace FantasyMerchant.Equipment
                 newTier = EquipmentUpgradeDataV13Rules.GetTierAfterFailure(tier);
             }
 
-            if (!TryAddOneToSources(id, newTier))
+            if (!TryAddOneToSources(id, newTier, fromWardrobe))
             {
                 ledger.RecordIncome("equipment_upgrade_refund", cost);
-                TryRefundOneToSources(id, tier);
+                TryAddOneToSources(id, tier, fromWardrobe);
                 message = "Hero bag or wardrobe full.";
                 return false;
             }
@@ -86,8 +86,9 @@ namespace FantasyMerchant.Equipment
             return true;
         }
 
-        private static bool TryRemoveOneFromSources(string itemId, int tier)
+        private static bool TryRemoveOneFromSources(string itemId, int tier, out bool fromWardrobe)
         {
+            fromWardrobe = false;
             string heroId = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
             HeroInventorySystem hero = HeroInventorySystem.Instance;
             if (hero != null && hero.TryRemoveItem(heroId, itemId, 1, tier))
@@ -96,25 +97,23 @@ namespace FantasyMerchant.Equipment
             }
 
             WardrobeSystem wardrobe = WardrobeSystem.Instance;
+            fromWardrobe = true;
             return wardrobe != null && wardrobe.TryWithdraw(itemId, 1, tier);
         }
 
-        private static bool TryAddOneToSources(string itemId, int tier)
+        private static bool TryAddOneToSources(string itemId, int tier, bool fromWardrobe)
         {
             string heroId = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
             HeroInventorySystem hero = HeroInventorySystem.Instance;
-            if (hero != null && hero.TryAddItem(heroId, itemId, 1, tier))
-            {
-                return true;
-            }
-
             WardrobeSystem wardrobe = WardrobeSystem.Instance;
-            return wardrobe != null && wardrobe.TryDeposit(itemId, 1, tier);
-        }
-
-        private static void TryRefundOneToSources(string itemId, int tier)
-        {
-            TryAddOneToSources(itemId, tier);
+            // Retain the original container on upgrade or rollback. Only migrate wear
+            // when the new tier requires a slot in the other container.
+            bool IntoWardrobe() => wardrobe != null && wardrobe.TryDeposit(itemId, 1, tier);
+            bool IntoBag() => hero != null && hero.TryAddItem(heroId, itemId, 1, tier);
+            if (fromWardrobe ? IntoWardrobe() : IntoBag()) return true;
+            if (!(fromWardrobe ? IntoBag() : IntoWardrobe())) return false;
+            EquipmentDurabilityStore.TransferWardrobe(itemId, !fromWardrobe);
+            return true;
         }
     }
 }

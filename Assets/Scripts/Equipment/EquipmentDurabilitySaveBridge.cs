@@ -11,7 +11,7 @@ namespace FantasyMerchant.Equipment
         [Serializable]
         private sealed class SaveRootV1
         {
-            public int schemaVersion = 1;
+            public int schemaVersion = 2;
             public string[] itemIds;
             public int[] currents;
         }

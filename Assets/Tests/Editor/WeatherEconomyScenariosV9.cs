@@ -29,6 +29,37 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void CityDemand_NoCliffOrDoubleDiscount()
+        {
+            Assert.AreEqual(0, PassiveIncomeSystem.DailyOutletRevenue(0));
+            Assert.AreEqual(1200, PassiveIncomeSystem.DailyOutletRevenue(1200));
+            Assert.AreEqual(1200, PassiveIncomeSystem.DailyOutletRevenue(1201));
+            Assert.AreEqual(1201, PassiveIncomeSystem.DailyOutletRevenue(1202));
+            Assert.AreEqual(2100, PassiveIncomeSystem.DailyOutletRevenue(3000));
+        }
+
+        [Test]
+        public void StarterDebt_NoRunawayFees_NoWriteOffWhenLoading()
+        {
+            var finance = cityGo.AddComponent<CityFinanceSystem>();
+            finance.Initialize(ledger, city, null);
+            finance.SetLoansEnabled(true);
+            Assert.IsTrue(finance.TryTakeLoan("STARTER_LOAN"));
+            Assert.IsTrue(ledger.TryRecordExpense("StressOutflow", ledger.Gold));
+            for (int i = 0; i < 40; i++) finance.TickDailyFinance();
+            Assert.AreEqual(12000, finance.OutstandingLoanDebt);
+            var snapshot = new GameSaveFile();
+            finance.PopulateLoanFieldsForSave(snapshot);
+            snapshot.activeLoanAmount = 13615;
+            finance.ApplyLoanFieldsFromSave(snapshot);
+            finance.TickDailyFinance();
+            Assert.AreEqual(13615, finance.OutstandingLoanDebt);
+            ledger.RecordIncome("Trade", 550);
+            finance.TickDailyFinance();
+            Assert.AreEqual(13065, finance.OutstandingLoanDebt);
+        }
+
+        [Test]
         public void WeatherEconomy_MissedInstallmentPenaltySurvivesOriginalTermAndReload()
         {
             var finance = cityGo.AddComponent<CityFinanceSystem>();

@@ -325,6 +325,13 @@ namespace FantasyMerchant.Economy
                 else
                 {
                     int penalty = Mathf.CeilToInt(dueLoan * activeLoan.missPenaltyRate);
+                    // Bound the starter balance at the contractual repayment plus 10% of
+                    // principal. A legacy balance already above it must never be written down.
+                    if (activeLoan.planId == "STARTER_LOAN" && TryGetLoanPlanTerms(activeLoan.planId, out var terms))
+                    {
+                        int ceiling = terms.totalRepayment + Mathf.CeilToInt(terms.principal * .10f);
+                        penalty = Mathf.Min(penalty, Mathf.Max(0, ceiling - activeLoan.outstandingDebt));
+                    }
                     activeLoan.outstandingDebt += Mathf.Max(0, penalty);
                     delinquentDays++;
                 }

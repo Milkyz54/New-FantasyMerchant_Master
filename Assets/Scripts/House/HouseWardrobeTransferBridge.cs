@@ -40,6 +40,7 @@ namespace FantasyMerchant.House
             }
 
             message = "Deposited to home wardrobe.";
+            FantasyMerchant.Equipment.EquipmentDurabilityStore.TransferWardrobe(id, true, false);
             return true;
         }
 
@@ -77,6 +78,7 @@ namespace FantasyMerchant.House
             }
 
             message = "Moved to hero bag (I).";
+            FantasyMerchant.Equipment.EquipmentDurabilityStore.TransferWardrobe(id, false, false);
             return true;
         }
     }

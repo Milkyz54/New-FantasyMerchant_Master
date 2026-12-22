@@ -50,6 +50,7 @@ namespace FantasyMerchant.UI
 
             EquipmentUpgradeCombatBonusBridge.SyncEquippedTierBonuses();
             message = "Equipped " + EquipmentPanelUiRules.FormatItemWithTier(id) + ".";
+            FantasyMerchant.Equipment.EquipmentDurabilityStore.TransferWardrobe(id, false, true);
             return true;
         }
 
@@ -93,6 +94,7 @@ namespace FantasyMerchant.UI
 
             EquipmentUpgradeCombatBonusBridge.SyncEquippedTierBonuses();
             message = "Unequipped → shared wardrobe.";
+            FantasyMerchant.Equipment.EquipmentDurabilityStore.TransferWardrobe(id, true, true);
             return true;
         }
 

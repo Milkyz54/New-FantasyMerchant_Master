@@ -59,6 +59,8 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         public readonly Dictionary<string, int> Price = new Dictionary<string, int>();
         public readonly Dictionary<string, KeyValuePair<string, int>> Recipe = new Dictionary<string, KeyValuePair<string, int>>();
         public bool NoCraftToSell;
+        public bool Intensive;
+        public bool EmergencyTrading = true;
         public int MostBuildings = int.MaxValue;
     }
 

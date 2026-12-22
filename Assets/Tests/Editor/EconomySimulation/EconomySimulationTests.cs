@@ -77,6 +77,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         private static IEnumerable<Tuning> Variants()
         {
             yield return new Tuning();
+            yield return new Tuning { Name = "Intensive control", Intensive = true };
             yield return new Tuning { Name = "No craft to sell", NoCraftToSell = true };
             yield return new Tuning { Name = "20 buildings at most", MostBuildings = 20 };
         }
@@ -168,6 +169,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 foreach (Pace pace in new[] { Pace.Casual, Pace.Normal })
                 {
                     FromNothing(who, pace, text);
+                    LoanAllSpent(who, pace, text, emergency: false);
                     LoanAllSpent(who, pace, text);
                     LoanAllSpent(who, pace, text, sellBack: true);
                 }
@@ -239,11 +241,12 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             }
         }
 
-        private static void LoanAllSpent(Persona who, Pace pace, StringBuilder text, bool sellBack = false)
+        private static void LoanAllSpent(Persona who, Pace pace, StringBuilder text, bool sellBack = false, bool emergency = true)
         {
-            using (var sim = new EconomySimulator(who, pace, 1, new Tuning { NoCraftToSell = true }, 0))
+            using (var sim = new EconomySimulator(who, pace, 1, new Tuning { NoCraftToSell = true, EmergencyTrading = emergency, Intensive = true }, 0))
             {
-                sim.Finance.TryTakeLoan("STARTER_LOAN");
+                if (!emergency) text.Append("Control without recovery route: ");
+                Assert.IsTrue(sim.Finance.TryTakeLoan("STARTER_LOAN"));
                 new List<string> { "RS001", "EC003", "EC003", "SE003" }.ForEach(id => sim.BuyBuilding(id));
                 if (sellBack)
                 {

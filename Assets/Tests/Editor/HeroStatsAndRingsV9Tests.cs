@@ -47,6 +47,51 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void HeroWear_SaveReload_TradeThroughWardrobe_NoCrossRepair()
+        {
+            var go = new GameObject("HeroWearTest");
+            var previous = HeroUnlockStateSystem.Instance;
+            var roster = previous != null ? previous : go.AddComponent<HeroUnlockStateSystem>();
+            string[] saved = roster.CaptureUnlockedHeroIds();
+            string active = roster.ActiveHeroId;
+            string key = EquipmentDurabilitySaveBridge.PlayerPrefsKey;
+            var backupWear = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
+            try
+            {
+                roster.ResetRuntimeForTests();
+                roster.UnlockHero("HR001");
+                const string id = "AR-MC03";
+                EquipmentDurabilityStore.ApplySnapshot(new[] { id, id }, new[] { 16, 75 });
+                EquipmentDurabilityStore.TransferWardrobe(id, true);
+                Assert.IsTrue(roster.SetActiveHero("HR001"));
+                Assert.AreEqual(100, EquipmentDurabilityStore.GetCurrent(id));
+                EquipmentDurabilityStore.TransferWardrobe(id, false);
+                Assert.AreEqual(75, EquipmentDurabilityStore.GetCurrent(id));
+                EquipmentDurabilityStore.ApplyWear(id, 5);
+                EquipmentDurabilitySaveBridge.CaptureAndSave();
+                EquipmentDurabilityStore.ClearForTests();
+                Assert.IsTrue(roster.SetActiveHero("HR000"));
+                Assert.IsTrue(EquipmentDurabilitySaveBridge.TryApplySaved());
+                Assert.AreEqual(16, EquipmentDurabilityStore.GetCurrent(id));
+                EquipmentDurabilityStore.RepairOne(id);
+                Assert.AreEqual(100, EquipmentDurabilityStore.GetCurrent(id));
+                Assert.IsTrue(roster.SetActiveHero("HR001"));
+                Assert.AreEqual(70, EquipmentDurabilityStore.GetCurrent(id));
+                EquipmentDurabilityStore.RemoveSoldCopy(id);
+                Assert.AreEqual(100, EquipmentDurabilityStore.GetCurrent(id));
+            }
+            finally
+            {
+                roster.ApplyUnlockedHeroIds(saved, active);
+                if (backupWear == null) PlayerPrefs.DeleteKey(key);
+                else PlayerPrefs.SetString(key, backupWear);
+                PlayerPrefs.Save();
+                Object.DestroyImmediate(go);
+                if (previous == null) HeroUnlockStateSystem.ClearInstanceForTests();
+            }
+        }
+
+        [Test]
         public void OldAxe_NewAxe_Save_Break_RepairExactlyOne()
         {
             EquipmentDurabilityStore.ApplySnapshot(new[] { "Axe" }, new[] { 7 });

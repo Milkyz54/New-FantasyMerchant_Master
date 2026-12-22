@@ -206,7 +206,10 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             seconds = idle ? 0f : WakingSeconds * pace.PlayedShare;
             stamina = Mathf.Max(125f, HeroProgressionRules.GetMaxStaminaForTotalExp(heroExp));
             hp = MaxHp;
-            float whole = seconds;
+            // Leave time for exploration, dialogue and errands while learning the routes.
+            // The intensive control still devotes the full session to production.
+            bool emergency = tuning.EmergencyTrading && Finance.HasActiveLoan && !who.SpendsBadly;
+            float whole = seconds * (emergency || tuning.Intensive || Ledger.Gold < 500 ? 1f : day <= 7 ? .40f : day <= 30 ? .50f : 1f);
 
             if (!idle && day == 1)
             {
@@ -215,6 +218,22 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             }
             else if (!idle)
             {
+                if (emergency && who.Fish > 0f)
+                {
+                    // Keep tools and bait liquid before adding another building or crafting gear.
+                    BuyOnce("FishingRod");
+                    if (!toolWear.ContainsKey("FishingRod") || Ledger.Gold < ShopPrice(Bait) * 5)
+                    {
+                        RunDungeon(whole * .35f);
+                        SellEverything();
+                        BuyOnce("FishingRod");
+                    }
+                    GoFishing(Mathf.Min(whole * .78f, seconds - pace.Trip - 25));
+                    if (craftToSell && seconds > pace.Trip + 20) CraftToSell();
+                    SellEverything();
+                    CloseDay(day);
+                    return;
+                }
                 if (who.SpendsBadly && day % 4 == 0)
                 {
                     BuySomethingPretty();
@@ -235,7 +254,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 GoFishing(whole * who.Fish);
                 TendAnimals(day);
                 GearUp();
-                if (craftToSell)
+                if (craftToSell && (day > 7 || tuning.Intensive))
                 {
                     CraftToSell();
                 }
@@ -409,6 +428,12 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             }
 
             int target = Mathf.RoundToInt(Mathf.Min(pace.MaxTiles, pace.FirstTiles + pace.TilesPerDay * (day - 2)) * who.TileFactor);
+            if (!tuning.Intensive)
+            {
+                // A small livestock holding plants a starter block before expanding the pens.
+                if (who.KeepsAnimals) target = Mathf.Max(6, target);
+                target = Mathf.Min(target, day <= 7 ? 8 : day <= 30 ? 13 : 32);
+            }
             while (tiles.Count < target && UseTool("Hoe") && FarmStep(ref budget))
             {
                 tiles.Add(new Tile { Growth = new WorldFarmTileGrowthData { state = WorldFarmTileState.Tilled } });
@@ -897,6 +922,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
 
         private void SellEverything()
         {
+            if (seconds <= pace.Trip) return;
             seconds -= pace.Trip;
             bool gearing = who.Dungeon > 0f && (weapon != "WP-MC03" || armor != "AR-MC03" || helmet == "");
             foreach (string id in bag.Keys.OrderByDescending(BasePrice).ToList())
@@ -937,7 +963,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
 
         private void Invest(int day)
         {
-            if (day < 5)
+            if (day < 5 || (Finance.HasActiveLoan && !who.SpendsBadly) || (!tuning.Intensive && day >= 8 && day <= 30 && day % 2 == 0))
             {
                 return;                                                        // plan §24.5: the first building is day 5
             }
@@ -952,7 +978,8 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 new List<string> { "UT001", "UT002", "UT003", "UT004" }.ForEach(PlaceForFree);
             }
 
-            for (int i = 0; i < 12 && seconds >= pace.Trip + pace.Click + 8f && Buildings.GetPlacedBuildings().Count < tuning.MostBuildings; i++)
+            int placements = tuning.Intensive ? 12 : 1;
+            for (int i = 0; i < placements && seconds >= pace.Trip + pace.Click + 8f && Buildings.GetPlacedBuildings().Count < tuning.MostBuildings; i++)
             {
                 BuildingEntryJson best = null;
                 float top = 0f;

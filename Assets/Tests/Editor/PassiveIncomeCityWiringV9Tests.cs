@@ -209,7 +209,9 @@ namespace FantasyMerchant.Tests.Editor
         [TestCase("Automation", "PR003 SE003", 159)]
         [TestCase("Balanced", "AM002 SV002 AM004 SE001", 195)]
         [TestCase("PoorManagement", "PR002 WT002", 27)]
-        [TestCase("MinMax", "RS003 SV003 EC003 EC002", 1610)]
+        // This layout earns 1,610 before city demand. The first 1,200 plus
+        // half of 410 must reach the ledger every day, with no second reduction.
+        [TestCase("MinMax", "RS003 SV003 EC003 EC002", 1405)]
         public void WeatherSynergy_NinetyDayFixedLayout(string profile, string ids, int expectedGross)
         {
             var synergy = buildingGo.AddComponent<BuildingSynergySystem>();

@@ -125,7 +125,7 @@ namespace FantasyMerchant.UI
             WardrobeSystem wardrobe = WardrobeSystem.Instance;
             if (wardrobe != null && wardrobe.TryDeposit(outId, outQty))
             {
-                FantasyMerchant.Equipment.EquipmentDurabilityStore.RegisterFresh(outId, outQty);
+                FantasyMerchant.Equipment.EquipmentDurabilityStore.RegisterFresh(outId, outQty, wardrobe: true);
                 FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge.CaptureAndSave();
                 message = $"Crafted {display} x{outQty} → home wardrobe.";
                 return true;
