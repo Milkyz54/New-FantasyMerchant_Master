@@ -16,7 +16,7 @@ namespace FantasyMerchant.Tests.Editor
     public class BuildingDbIncomeMultiplierV9Tests
     {
         /// <summary>RS003, the largest earner in BuildingDB and the one a tuning error would show on first.</summary>
-        private const int Rs003 = 1800;
+        private const int Rs003 = 1200;
 
         [Test]
         public void WithNothingWired_EveryFactorIsOne_AndIncomeIsUnchanged()
@@ -41,7 +41,7 @@ namespace FantasyMerchant.Tests.Editor
 
             Assert.Less(combined, 2.3f, "A fully upgraded city should improve income, not multiply it beyond recognition.");
             Assert.Greater(combined, 2.1f);
-            Assert.AreEqual(3920, BuildingDbIncomeMultiplierRules.ApplyTo(Rs003, combined));
+            Assert.AreEqual(2614, BuildingDbIncomeMultiplierRules.ApplyTo(Rs003, combined));
         }
 
         [Test]
@@ -58,9 +58,9 @@ namespace FantasyMerchant.Tests.Editor
         /// §9.2's happiness bands come from BuildingRules.json. These are the values the plan prints,
         /// so a change to that file is a decision rather than a drift.
         /// </summary>
-        [TestCase(1.1f, 1980, TestName = "Happy town lifts RS003 to 1980")]
-        [TestCase(1.0f, 1800, TestName = "Neutral town leaves RS003 alone")]
-        [TestCase(0.9f, 1620, TestName = "Unhappy town drops RS003 to 1620")]
+        [TestCase(1.1f, 1320, TestName = "Happy town lifts RS003 to 1320")]
+        [TestCase(1.0f, 1200, TestName = "Neutral town leaves RS003 alone")]
+        [TestCase(0.9f, 1080, TestName = "Unhappy town drops RS003 to 1080")]
         public void TheHappinessBands_MoveIncomeByThePublishedAmounts(float happiness, int expected)
         {
             float combined = BuildingDbIncomeMultiplierRules.Combine(1f, happiness, 1f, 1f);
@@ -86,9 +86,9 @@ namespace FantasyMerchant.Tests.Editor
         public void PartialDelinquency_ScalesRatherThanCliffs()
         {
             // GetDelinquencyPenaltyMultiplier is 1 - days x 0.1
-            Assert.AreEqual(1620, BuildingDbIncomeMultiplierRules.ApplyTo(
+            Assert.AreEqual(1080, BuildingDbIncomeMultiplierRules.ApplyTo(
                 Rs003, BuildingDbIncomeMultiplierRules.Combine(1f, 1f, 1f, 0.9f)), "one day overdue");
-            Assert.AreEqual(900, BuildingDbIncomeMultiplierRules.ApplyTo(
+            Assert.AreEqual(600, BuildingDbIncomeMultiplierRules.ApplyTo(
                 Rs003, BuildingDbIncomeMultiplierRules.Combine(1f, 1f, 1f, 0.5f)), "five days overdue");
         }
 

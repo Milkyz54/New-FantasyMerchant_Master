@@ -57,7 +57,7 @@ namespace FantasyMerchant.Farm
                 CanInteract,
                 Interact,
                 interactionPriority);
-            string name = ItemDatabase.GetItemDisplayName(WildMushroomSpawnRules.ResolveBagItemId(itemId));
+            string name = ItemDatabase.GetItemDisplayName(WildMushroomWorldState.PickupLabelId(entryId, itemId));
             UIManager.Instance?.ShowPrompt($"Press E to pick {name}");
         }
 
@@ -82,12 +82,12 @@ namespace FantasyMerchant.Farm
             }
 
             // Into the hero bag, which is what [I] shows — the legacy InventorySystem is invisible there.
-            if (!WildMushroomWorldState.TryCollect(entryId))
+            if (!WildMushroomWorldState.TryCollect(entryId, out string reward))
             {
                 return;
             }
 
-            string name = ItemDatabase.GetItemDisplayName(WildMushroomSpawnRules.ResolveBagItemId(itemId));
+            string name = ItemDatabase.GetItemDisplayName(reward);
             UIManager.Instance?.ShowPrompt($"Picked {name}");
             Destroy(gameObject);
         }

@@ -68,8 +68,8 @@
       "unlockLevel": 6,
       "opexGold": 2500,
       "opexIntervalHours": 10,
-      "incomePerDay": 1800,
-      "opexPerDay": 720
+      "incomePerDay": 1200,
+      "opexPerDay": 480
     },
     {
       "id": "EC001",

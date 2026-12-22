@@ -32,6 +32,15 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             Debug.unityLogger.logEnabled = logs;
         }
 
+        [TestCase(9f, 1f, false, 0f)]
+        [TestCase(10f, 1f, true, 10f)]
+        [TestCase(25f, 0f, false, 20f)]
+        public void FishingOnlyPaysForACompletedCatch(float time, float chance, bool expected, float used)
+        {
+            Assert.AreEqual(expected, EconomySimulator.TryLandFish(new System.Random(1), time, 10f, chance, out float elapsed));
+            Assert.AreEqual(used, elapsed);
+        }
+
         [Test]
         public void TheSameSeed_PlaysTheSameGame()
         {

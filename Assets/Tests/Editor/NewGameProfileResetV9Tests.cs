@@ -66,6 +66,7 @@ namespace FantasyMerchant.Tests.Editor
             PrivateKey(typeof(OnboardingEntrySaveSlotBridge), "MainSaveKey"),
             PrivateKey(typeof(OnboardingEntrySaveSlotBridge), "OldSlotKey"),
             PrivateKey(typeof(OnboardingEntrySaveSlotBridge), "ActiveSlotKey"),
+            PrivateKey(typeof(OnboardingEntrySaveSlotBridge), "PendingProfileKey"),
             PrivateKey(typeof(HeroFiveSlotEquipmentStore), "PrefsPrefix") + "HR000",
             PrivateKey(typeof(HeroFiveSlotEquipmentStore), "PrefsPrefix") + "HR003"
         };
@@ -126,6 +127,32 @@ namespace FantasyMerchant.Tests.Editor
                     Object.DestroyImmediate(go);
                 }
             }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void InterruptedNewGame_OnlyRollsBackBeforeFirstSave(bool committed)
+        {
+            const string main = "FantasyMerchant.SaveFile";
+            const string old = main + ".OldSlot";
+            const string pending = "FantasyMerchant.PendingNewProfile.v1";
+            string[] keys = { HeroInventorySaveBridge.PlayerPrefsKey, MerchantProgressionSaveBridge.PlayerPrefsKey,
+                HeroProgressionSaveBridge.PlayerPrefsKey, SkillProgressionSaveBridge.PlayerPrefsKey, NpcRelationshipKey };
+            string prior = JsonUtility.ToJson(new GameSaveFile { gold = 711 });
+            PlayerPrefs.SetString(old, prior);
+            PlayerPrefs.DeleteKey(main);
+            foreach (var key in keys) PlayerPrefs.SetString(key, "ก่อนเริ่มเกม");
+            PlayerPrefs.DeleteKey(HouseTierSaveBridge.PlayerPrefsKey);
+            var flags = BindingFlags.NonPublic | BindingFlags.Static;
+            typeof(OnboardingEntrySaveSlotBridge).GetMethod("BackUpProfile", flags).Invoke(null, null);
+            foreach (var key in keys) PlayerPrefs.SetString(key, "new");
+            PlayerPrefs.SetString(HouseTierSaveBridge.PlayerPrefsKey, "new");
+            if (committed) PlayerPrefs.SetString(main, "committed");
+            typeof(OnboardingEntrySaveSlotBridge).GetMethod("RecoverInterruptedNewGame", flags).Invoke(null, null);
+            foreach (var key in keys) Assert.AreEqual(committed ? "new" : "ก่อนเริ่มเกม", PlayerPrefs.GetString(key));
+            Assert.AreEqual(committed, PlayerPrefs.HasKey(HouseTierSaveBridge.PlayerPrefsKey));
+            Assert.AreEqual(committed ? "committed" : prior, PlayerPrefs.GetString(main));
+            Assert.IsFalse(PlayerPrefs.HasKey(pending));
         }
 
         [Test]

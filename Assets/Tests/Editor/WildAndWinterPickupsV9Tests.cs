@@ -34,6 +34,43 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void NightPickup_ConsumesOneForestEntryAndGivesOneGlowingMushroom()
+        {
+            var clock = _host.AddComponent<FantasyMerchant.Environment.GameClock>();
+            clock.SetTime(21, 0);
+            var cycle = _host.AddComponent<FantasyMerchant.Environment.DayNightSystem>();
+            cycle.GetType().GetField("clock", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .SetValue(cycle, clock);
+            string id = new string('0', 31) + "1";
+            var entry = new WildMushroomSpawnEntry { entryId = id, sceneName = "ForestZone",
+                itemId = WildMushroomSpawnRules.BrownMushroomId, spawnedOnDay = 41, expiresOnDay = 44 };
+            WildMushroomWorldState.AddBatch(new[] { entry });
+            try
+            {
+                Assert.IsTrue(WildMushroomWorldState.TryCollect(id, out string reward));
+                Assert.AreEqual("GlowingMushroom", reward);
+                Assert.IsFalse(WildMushroomWorldState.TryCollect(id));
+                string hero = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+                Assert.AreEqual(1, HeroInventorySystem.Instance.CountItem(hero, reward));
+            }
+            finally { WildMushroomWorldState.TryRemove(id); }
+        }
+
+        [Test]
+        public void ForestBrownMushroom_NightRewardIsStableAndPoisonStaysPoison()
+        {
+            string id = new string('1', 32);
+            string brown = WildMushroomSpawnRules.BrownMushroomId;
+            Assert.AreEqual("GlowingMushroom", WildMushroomSpawnRules.ResolvePickup(brown, id, "ForestZone", true));
+            Assert.AreEqual("CommonMushroom", WildMushroomSpawnRules.ResolvePickup(brown, id, "ForestZone", false));
+            Assert.AreEqual("CommonMushroom", WildMushroomSpawnRules.ResolvePickup(brown, id, "Main", true));
+            Assert.AreEqual("CommonMushroom", WildMushroomSpawnRules.ResolvePickup(brown, new string('a', 32), "ForestZone", true));
+            Assert.AreEqual("PoisonousMushroom", WildMushroomSpawnRules.ResolvePickup(
+                WildMushroomSpawnRules.PoisonMushroomId, id, "ForestZone", true));
+            Assert.IsTrue(WorldItemPickupHeroBagBridge.TryCollectToActiveHeroBag("GlowingMushroom", 1));
+        }
+
+        [Test]
         public void EveryWildMushroom_IsAMushroomTheGameKnows()
         {
             Assert.AreEqual("CommonMushroom", WildMushroomSpawnRules.ResolveBagItemId(WildMushroomSpawnRules.BrownMushroomId));

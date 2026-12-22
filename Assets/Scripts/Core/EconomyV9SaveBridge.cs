@@ -17,6 +17,8 @@ namespace FantasyMerchant.Core
                 return;
             }
 
+            file.closedDayPnlHistory = new int[FantasyMerchant.UI.EconomyDashboardHistoryRules.Count];
+            FantasyMerchant.UI.EconomyDashboardHistoryRules.CopyPnlValues(file.closedDayPnlHistory, out _);
             file.hasEconomyV9State = true;
             file.settlementLastDayIndex = DailySettlementCoordinator.LastSettledDayIndex;
             file.activeIncomeToday = ActivePlayDayTracker.ActiveIncomeToday;
@@ -50,6 +52,10 @@ namespace FantasyMerchant.Core
                 return;
             }
 
+            FantasyMerchant.UI.EconomyDashboardHistoryRules.Clear();
+            if (file.closedDayPnlHistory != null)
+                foreach (int pnl in file.closedDayPnlHistory)
+                    FantasyMerchant.UI.EconomyDashboardHistoryRules.RecordDayPnl(pnl);
             bool has = file.hasEconomyV9State;
             DailySettlementCoordinator.RestoreLastSettledDayIndex(has ? file.settlementLastDayIndex : -1);
             ActivePlayDayTracker.RestoreFromSave(has ? file.activeIncomeToday : 0);

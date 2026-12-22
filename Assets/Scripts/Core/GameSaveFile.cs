@@ -299,6 +299,7 @@ namespace FantasyMerchant.Core
         public int apeSabotageLastDayIndex = -1;
 
         /// <summary>V9 round 3 — true when the economy fields below were written (legacy saves: false → safe defaults).</summary>
+        public int[] closedDayPnlHistory;
         public bool hasEconomyV9State;
 
         /// <summary>V9 I1 — last day index settled by DailySettlementCoordinator (-1 = none).</summary>

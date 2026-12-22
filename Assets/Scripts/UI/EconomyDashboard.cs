@@ -76,7 +76,7 @@ namespace FantasyMerchant.UI
             }
 
             EconomyDashboardHistoryDayAdvanceBridge.Subscribe();
-            EconomyDashboardHistoryDayAdvanceBridge.ResetDayStartGold();
+            // Reopening the dashboard must not reset the day already restored by the save.
             EconomyDashboardRuntimeUiBridge.EnsureRuntimeUi(this);
             WirePanelButtons();
             HandlePhaseChanged(GamePhaseManager.Current);

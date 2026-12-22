@@ -12,6 +12,24 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void SaveLoad_RestoresClosedDaysOnceAndLegacyStartsEmpty()
+        {
+            for (int i = -3; i <= 5; i++) EconomyDashboardHistoryRules.RecordDayPnl(i);
+            var file = new FantasyMerchant.Core.GameSaveFile();
+            FantasyMerchant.Core.EconomyV9SaveBridge.PopulateCaptureFields(file);
+            var copy = UnityEngine.JsonUtility.FromJson<FantasyMerchant.Core.GameSaveFile>(UnityEngine.JsonUtility.ToJson(file));
+            EconomyDashboardHistoryRules.Clear();
+            FantasyMerchant.Core.EconomyV9SaveBridge.ApplyFromSaveFile(copy);
+            FantasyMerchant.Core.EconomyV9SaveBridge.ApplyFromSaveFile(copy);
+            int[] buffer = new int[7];
+            EconomyDashboardHistoryRules.CopyPnlValues(buffer, out int written);
+            Assert.AreEqual(7, written);
+            CollectionAssert.AreEqual(new[] { -1, 0, 1, 2, 3, 4, 5 }, buffer);
+            FantasyMerchant.Core.EconomyV9SaveBridge.ApplyFromSaveFile(new FantasyMerchant.Core.GameSaveFile());
+            Assert.Zero(EconomyDashboardHistoryRules.Count);
+        }
+
+        [Test]
         public void RecordDayPnl_KeepsLastSevenDays()
         {
             for (int i = 1; i <= 8; i++)

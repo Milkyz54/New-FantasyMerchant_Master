@@ -67,7 +67,7 @@ namespace FantasyMerchant.Tests.Editor
         [TestCase("AM006", 160, 64)]
         [TestCase("AM007", 81, 32)]
         [TestCase("RS001", 200, 80)]
-        [TestCase("RS003", 1800, 720)]
+        [TestCase("RS003", 1200, 480)]
         // V9 §9.4 said these earn nothing because their payoff is the material they make.
         // Nothing makes it: PR001-003 and WT001 appear in no runtime code at all, so buying one
         // was pure loss. Owner decision 2026-12-05 - give them 70% of the §9.3 rate, which lands

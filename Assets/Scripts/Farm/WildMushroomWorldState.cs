@@ -163,13 +163,23 @@ namespace FantasyMerchant.Farm
 
         private static bool collecting;
 
-        public static bool TryCollect(string entryId)
+        public static string PickupLabelId(string entryId, string itemId)
         {
+            var entry = Active.Find(e => e != null && e.entryId == entryId);
+            var cycle = UnityEngine.Object.FindFirstObjectByType<DayNightSystem>();
+            return WildMushroomSpawnRules.ResolvePickup(itemId, entryId, entry?.sceneName, cycle != null && cycle.IsNight);
+        }
+
+        public static bool TryCollect(string entryId) => TryCollect(entryId, out _);
+
+        public static bool TryCollect(string entryId, out string reward)
+        {
+            reward = null;
             if (collecting || string.IsNullOrWhiteSpace(entryId)) return false;
             var entry = Active.Find(e => e != null && e.entryId == entryId);
             if (entry == null) return false;
             if (WildMushroomSpawnRules.IsPoisonous(entry.itemId)) return false;
-            string reward = WildMushroomSpawnRules.ResolveBagItemId(entry.itemId);   // owner 2026-12-21: the mushrooms ItemDB already has
+            reward = PickupLabelId(entryId, entry.itemId);   // owner 2026-12-21: the mushrooms ItemDB already has
             collecting = true;
             try
             {

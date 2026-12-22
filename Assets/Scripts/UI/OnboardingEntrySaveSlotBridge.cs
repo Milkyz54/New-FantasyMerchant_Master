@@ -12,6 +12,97 @@ namespace FantasyMerchant.UI
         private const string ActiveOld = "old";
         private const string ActiveNew = "new";
 
+        private const string PendingProfileKey = "FantasyMerchant.PendingNewProfile.v1";
+
+        [System.Serializable]
+        private sealed class PendingProfile
+        {
+            public string[] keys;
+            public string[] values;
+            public bool[] present;
+        }
+
+        // Only the per-profile string keys cleared by ResetProfileScopedProgress. Never
+        // snapshot unrelated PlayerPrefs (language, controls, display settings).
+        private static System.Collections.Generic.List<string> ProfileKeys()
+        {
+            var keys = new System.Collections.Generic.List<string>
+            {
+                FantasyMerchant.Economy.MerchantProgressionSaveBridge.PlayerPrefsKey,
+                FantasyMerchant.Inventory.HeroInventorySaveBridge.PlayerPrefsKey,
+                FantasyMerchant.Hero.HeroProgressionSaveBridge.PlayerPrefsKey,
+                FantasyMerchant.Hero.SkillProgressionSaveBridge.PlayerPrefsKey,
+                FantasyMerchant.Equipment.EquipmentUpgradeSaveBridge.PlayerPrefsKey,
+                FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge.PlayerPrefsKey,
+                FantasyMerchant.House.HouseTierSaveBridge.PlayerPrefsKey,
+                FantasyMerchant.House.HouseDecorationSaveBridge.PlayerPrefsKey,
+                FantasyMerchant.NPC.ZincraeFriendshipSaveBridge.PlayerPrefsKey,
+                FantasyMerchant.NPC.ZincraeNightMarketVisitSaveBridge.PlayerPrefsKey,
+                FantasyMerchant.Hero.HeroSwapCooldownBridge.PlayerPrefsKey,
+                FantasyMerchant.Utilities.UtilityPlacedBuildingSaveBridge.PlayerPrefsKey,
+                GameClockSaveBridge.PlayerPrefsKey, PlayerPositionSaveBridge.PlayerPrefsKey,
+                PlayerPositionBarnNavPersistBridge.PlayerPrefsKey,
+                "FantasyMerchant.NPCRelationshipSave.v1", "FantasyMerchant.HeartEventSave.v1",
+                "FantasyMerchant.MerchantExpMilestones.Buy.v1", "FantasyMerchant.MerchantExpMilestones.Place.v1"
+            };
+            foreach (var hero in FantasyMerchant.Hero.HeroProgressionDataCatalog.HeroRoster?.heroes
+                     ?? new FantasyMerchant.Hero.HeroRosterEntryJson[0])
+                keys.Add("fm.hero5slot." + hero.id);
+            return keys;
+        }
+
+        private static void BackUpProfile()
+        {
+            var keys = ProfileKeys();
+            var pending = new PendingProfile
+            {
+                keys = keys.ToArray(), values = new string[keys.Count], present = new bool[keys.Count]
+            };
+            for (int i = 0; i < keys.Count; i++)
+            {
+                pending.present[i] = PlayerPrefs.HasKey(keys[i]);
+                pending.values[i] = PlayerPrefs.GetString(keys[i], string.Empty);
+            }
+            PlayerPrefs.SetString(PendingProfileKey, JsonUtility.ToJson(pending));
+            PlayerPrefs.Save();
+        }
+
+        // Recover before any scene host reads its own key. A successfully written new
+        // main save wins even if the process stopped before the old-slot sync.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+        private static void RecoverInterruptedNewGame()
+        {
+            if (!PlayerPrefs.HasKey(PendingProfileKey)) return;
+            if (PlayerPrefs.HasKey(MainSaveKey))
+            {
+                PlayerPrefs.DeleteKey(PendingProfileKey);
+                PlayerPrefs.Save();
+                return;
+            }
+            string raw = PlayerPrefs.GetString(OldSlotKey, string.Empty);
+            PendingProfile pending;
+            try
+            {
+                if (!SaveSystemSavePayloadParseRules.TryParseRaw(raw, out GameSaveFile previous) || previous == null) return;
+                pending = JsonUtility.FromJson<PendingProfile>(PlayerPrefs.GetString(PendingProfileKey));
+            }
+            catch (System.ArgumentException) { return; }
+            if (pending?.keys == null || pending.values == null || pending.present == null ||
+                pending.keys.Length != pending.values.Length || pending.keys.Length != pending.present.Length) return;
+            var allowed = ProfileKeys();
+            for (int i = 0; i < pending.keys.Length; i++)
+            {
+                string key = pending.keys[i];
+                if (!allowed.Contains(key)) continue;
+                if (pending.present[i]) PlayerPrefs.SetString(key, pending.values[i]);
+                else PlayerPrefs.DeleteKey(key);
+            }
+            PlayerPrefs.SetString(MainSaveKey, raw);
+            PlayerPrefs.SetString(ActiveSlotKey, ActiveOld);
+            PlayerPrefs.DeleteKey(PendingProfileKey);
+            PlayerPrefs.Save();
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void RestoreActiveSlotIntoMainBeforeBootstrap()
         {
@@ -87,6 +178,7 @@ namespace FantasyMerchant.UI
                 if (!string.IsNullOrWhiteSpace(existing))
                 {
                     PlayerPrefs.SetString(OldSlotKey, existing);
+                    BackUpProfile();
                 }
             }
 
@@ -254,6 +346,7 @@ namespace FantasyMerchant.UI
             if (PlayerPrefs.HasKey(MainSaveKey))
             {
                 PlayerPrefs.SetString(OldSlotKey, PlayerPrefs.GetString(MainSaveKey, string.Empty));
+                PlayerPrefs.DeleteKey(PendingProfileKey);
                 PlayerPrefs.Save();
             }
         }

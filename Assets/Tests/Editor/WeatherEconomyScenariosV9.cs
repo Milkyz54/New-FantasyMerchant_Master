@@ -522,12 +522,17 @@ namespace FantasyMerchant.Tests.Editor
                     int passiveGold = gross - sales;
                     Assert.AreEqual(sales >= ActivePlayDayTracker.ActiveDayIncomeThreshold, result.realPlayDay);
                     Assert.GreaterOrEqual(balanceAfter, 0);
+                    // §24.3 on the standard Near route, after allowing for a 5k reserve.
+                    if (day == 90 && mode == "Near" && profile == "Balanced")
+                        Assert.Less(balanceAfter - finance.OutstandingLoanDebt - finance.UnpaidMaintenanceDebt, 105000);
                     if (day == 120 && mode == "Near")
                     {
                         // Reserve starting cash after covering both upgrades for full-time farmers,
                         // or the first upgrade for the capital-intensive automation route.
                         int available = balanceAfter - finance.OutstandingLoanDebt - finance.UnpaidMaintenanceDebt - 5000;
-                        if (profile.StartsWith("Farmer", System.StringComparison.Ordinal))
+                        if (profile == "Adventurer" || profile == "MinMax")
+                            Assert.That(balanceAfter, Is.InRange(150000, 300000), profile);
+                        if (profile == "Balanced" || profile.StartsWith("Farmer", System.StringComparison.Ordinal))
                             Assert.GreaterOrEqual(available, 100000, profile);
                         if (profile == "Automation")
                         {

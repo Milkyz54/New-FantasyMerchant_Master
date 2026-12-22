@@ -209,7 +209,7 @@ namespace FantasyMerchant.Tests.Editor
         [TestCase("Automation", "PR003 SE003", 159)]
         [TestCase("Balanced", "AM002 SV002 AM004 SE001", 195)]
         [TestCase("PoorManagement", "PR002 WT002", 27)]
-        [TestCase("MinMax", "RS003 SV003 EC003 EC002", 2300)]
+        [TestCase("MinMax", "RS003 SV003 EC003 EC002", 1610)]
         public void WeatherSynergy_NinetyDayFixedLayout(string profile, string ids, int expectedGross)
         {
             var synergy = buildingGo.AddComponent<BuildingSynergySystem>();

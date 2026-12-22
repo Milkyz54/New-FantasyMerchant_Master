@@ -7,7 +7,7 @@ namespace FantasyMerchant.UI
     /// <summary>Records daily P&amp;L when <see cref="DailyCycleSystem"/> advances (no scene wiring).</summary>
     public static class EconomyDashboardHistoryDayAdvanceBridge
     {
-        private static bool subscribed;
+        private static DailyCycleSystem subscribedCycle;
         private static int dayStartGold;
         private static int dayStartNonOperatingIncome;
         private static int dayStartNonOperatingExpense;
@@ -16,26 +16,17 @@ namespace FantasyMerchant.UI
         private static void Bootstrap()
         {
             Subscribe();
-            ResetDayStartGold();
         }
 
         public static void Subscribe()
         {
-            if (subscribed)
-            {
-                return;
-            }
-
             DailyCycleSystem cycle = ResolveDailyCycle();
-            if (cycle == null)
-            {
-                return;
-            }
-
+            if (cycle == null || subscribedCycle == cycle) return;
+            if (subscribedCycle != null) subscribedCycle.OnDayAdvanced -= HandleDayAdvanced;
             cycle.OnDayAdvanced -= HandleDayAdvanced;
             cycle.OnDayAdvanced += HandleDayAdvanced;
-            subscribed = true;
-            ResetDayStartGold();
+            subscribedCycle = cycle;
+            StartDayFromLoadedTallies();
         }
 
         public static void ResetDayStartGold()

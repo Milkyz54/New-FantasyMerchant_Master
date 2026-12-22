@@ -83,6 +83,16 @@ namespace FantasyMerchant.Farm
             }
         }
 
+        // Hero design v1.7: a rare night mushroom. Spawn GUIDs survive saving and re-entering
+        // the forest, so a failed pickup or a full bag cannot reroll the reward.
+        public static string ResolvePickup(string spawnId, string entryId, string scene, bool night)
+        {
+            if (night && scene == ForestSceneName && spawnId == BrownMushroomId &&
+                System.Guid.TryParseExact(entryId, "N", out _) && (entryId[0] == '0' || entryId[0] == '1'))
+                return "GlowingMushroom";
+            return ResolveBagItemId(spawnId);
+        }
+
         public static Vector2 RollSpawnPosition(string sceneName, int slotIndex, int dayIndex)
         {
             int salt = unchecked(dayIndex * 1597334677 ^ slotIndex * 381201916 ^ sceneName.GetHashCode());

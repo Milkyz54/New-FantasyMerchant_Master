@@ -184,11 +184,12 @@ namespace FantasyMerchant.UI
             PlayerPositionQuitPersistBridge.CaptureForSaveQuit();
             GameClockSaveBridge.CaptureAndSave();
             FantasyMerchant.Utilities.UtilityPlacedBuildingSaveBridge.CaptureAndSave();
-            if (saveSystem != null)
+            if (saveSystem == null || !SaveSystemErrorNotifyBridge.TrySaveGame(saveSystem))
             {
-                SaveSystemErrorNotifyBridge.TrySaveGame(saveSystem);
-                OnboardingEntrySaveSlotBridge.SyncActiveSlotAfterSave();
+                isQuitting = false;
+                yield break;
             }
+            OnboardingEntrySaveSlotBridge.SyncActiveSlotAfterSave();
             yield return new WaitForSecondsRealtime(Mathf.Max(0.01f, quitDelaySeconds));
             Application.Quit();
             isQuitting = false;

@@ -53,6 +53,8 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         {
             public WorldFarmTileGrowthData Growth;
             public CropDefinition Crop;
+            public FungusSeverity Fungus;
+            public int InfectionDays;
         }
 
         private sealed class Animal
@@ -104,7 +106,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         private readonly Dictionary<int, List<Drop>> drops = new Dictionary<int, List<Drop>>();
         private readonly List<Recipe> recipes = new List<Recipe>();
         private readonly List<CropDefinition> crops = new List<CropDefinition>();
-        private readonly int[] nodeReadyDay = new int[Nodes.Length];
+        private readonly int[] nodeReadyDay = new int[MainNodes + ForestNodes];
 
         private float seconds, stamina, hp;
         private int merchantExp, heroExp, padUsed, investedToday, soldToday, utilityUpkeep, weaponTier;
@@ -251,11 +253,24 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         private void CloseDay(int day)
         {
             int active = ActivePlayDayTracker.ActiveIncomeToday;
+            WeatherType previousWeather = weather.CurrentWeather;
             Daily.AdvanceDay();
             int index = Daily.TotalDaysElapsed;
             var grown = new Dictionary<WorldFarmTileGrowthData, WorldFarmTileGrowthData>();
-            foreach (Tile tile in tiles)
+            int chance = SeasonalFungusRules.GetInfectionChancePercent(tiles.Any(t => t.Fungus != FungusSeverity.None));
+            for (int slot = 0; slot < tiles.Count; slot++)
             {
+                Tile tile = tiles[slot];
+                // Synthetic plot coordinates remain stable across the whole seeded run.
+                bool planted = tile.Growth.state != WorldFarmTileState.Tilled &&
+                    tile.Growth.state != WorldFarmTileState.Untilled;
+                if (WorldFarmTileFungusRules.MorningTick(ref tile.Fungus, ref tile.InfectionDays, planted,
+                    season.CurrentSeason, previousWeather, chance, WorldFarmTileFungusRules.RollFor(index, slot % 10, slot / 10))
+                    == WorldFarmTileFungusOutcome.CropKilled)
+                {
+                    tile.Growth = new WorldFarmTileGrowthData { state = WorldFarmTileState.Tilled };
+                    continue;
+                }
                 // It searches the scene for every tile; tiles in the same state grow the same, so once is enough for all.
                 if (!grown.TryGetValue(tile.Growth, out WorldFarmTileGrowthData next))
                 {
@@ -372,7 +387,9 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             {
                 if (tile.Growth.state == WorldFarmTileState.Ready && FarmStep(ref budget))
                 {
-                    Put(tile.Crop.HarvestItemId, tile.Crop.YieldCount);
+                    Put(tile.Crop.HarvestItemId, SeasonalFungusRules.ScaleYield(tile.Crop.YieldCount, tile.Fungus));
+                    tile.Fungus = FungusSeverity.None;
+                    tile.InfectionDays = 0;
                     tile.Growth = new WorldFarmTileGrowthData { state = WorldFarmTileState.Tilled };
                 }
             }
@@ -492,9 +509,10 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             }
 
             Spend(ref budget, pace.Trip);
-            for (int i = 0; i < Nodes.Length; i++)
+            for (int i = 0; i < MainNodes + ForestNodes; i++)
             {
-                FarmGatherKind kind = (FarmGatherKind)(Nodes[i] - '0');
+                FarmGatherKind kind = i < MainNodes ? FarmGatherRuntimeSpawner.ResolveKind("Main", i)
+                    : FarmGatherRuntimeSpawner.ResolveKind("ForestZone", i - MainNodes);
                 FarmGatherSpec spec = FarmGatherRules.GetSpec(kind);
                 float cost = pace.FarmAction * PressesPerNode + 1.6f;
                 if (day < nodeReadyDay[i] || kind == FarmGatherKind.GrassBush || budget < cost)
@@ -514,11 +532,21 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             }
         }
 
-        // Counted in the real scenes: 11 nodes find room on Main and 18 stand in the forest. 0 tree, 1 rock, 2 grass,
-        // 3 clay; FarmGatherRuntimeSpawner lets each of them give three times.
-        private const string Nodes = "01230123012" + "012301230123012301";
+        private const int MainNodes = 11, ForestNodes = 18;
         private const int PressesPerNode = 3;
         private const string Bait = "NolandBaitBasic";
+
+        internal static bool TryLandFish(System.Random rng, float remaining, float cycle, float chance, out float elapsed)
+        {
+            elapsed = 0f;
+            if (cycle <= 0f) return false;
+            while (remaining - elapsed >= cycle)
+            {
+                elapsed += cycle;
+                if (rng.NextDouble() < chance) return true;
+            }
+            return false;
+        }
 
         private void GoFishing(float budget)
         {
@@ -529,14 +557,12 @@ namespace FantasyMerchant.Tests.Editor.Simulation
 
             Spend(ref budget, pace.Trip * 2f);
             int bait = ItemDatabase.GetNpcBuyPrice(Bait);
-            while (budget > pace.FishCycle && Ledger.Gold >= bait && UseTool("FishingRod") && Pay("NpcShop_" + Bait, bait))
+            while (budget >= pace.FishCycle && seconds >= pace.FishCycle && Ledger.Gold >= bait && UseTool("FishingRod") && Pay("NpcShop_" + Bait, bait))
             {
                 // One bait, one cast. A miss costs time and not the bait: the line stays out until something is caught.
-                do
-                {
-                    Spend(ref budget, pace.FishCycle);
-                }
-                while (dice.NextDouble() > pace.FishSuccess && budget > 0f);
+                bool caught = TryLandFish(dice, Mathf.Min(seconds, budget), pace.FishCycle, pace.FishSuccess, out float elapsed);
+                Spend(ref budget, elapsed);
+                if (!caught) break;
 
                 // FishingRandomEvent first, then FishingSystem.RollFishItemId; night is 20:00-24:00 of the waking day.
                 double odd = dice.NextDouble(), roll = dice.NextDouble();

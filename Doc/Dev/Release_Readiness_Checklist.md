@@ -1,5 +1,7 @@
 # Fantasy Merchant - Release Readiness Checklist
 
+> [ผลล่าสุด 22 ธันวาคม 2026 · เศรษฐกิจ 90/120 วัน เซฟและเห็ดกลางคืน](Weather_Economy_Handoff_2026-12-21.md) · integration/home-mac-2026-12-21 · Mac 2,187 กรณีรวม Explicit · ยังไม่รวม main · ผลก่อนหน้าเป็นประวัติ
+
 > **21 ธันวาคม 2026 เวลา 21:21 น. ไทย** [บันทึกงานและรายการตรวจหลังรวม 19 หมวด](Weather_Economy_Handoff_2026-12-21.md) · feature/v9-weather-synergy · Mac ผ่าน EditMode 2,028/2,028 และ PlayMode 71/71 ปรับชั้น 1–10, WT002 และฟาร์ม จำลอง 120 × 120 วัน ยังรอตรวจ Windows และงานที่บ้าน ผลรอบก่อนด้านล่างเป็นประวัติ
 
 > **21 ธ.ค. 2026 · feature/v9-synergy** ดู [กฎทั้ง 10 คู่และวิธีทดสอบต่อ](Synergy_V9_Handoff.md) สำหรับสาขานี้ 75966b0 ผ่าน Synergy 39/39 และ PlayMode 70/70 · EditMode 1851/1852 ติดเคส PlayerPrefs บน Mac ที่ล้มเหลวบน main เดิมด้วย ข้อมูล SY007 และ Crit ด้านล่างเป็นประวัติก่อนปรับ SY005 เป็นรายได้ห้องทดลอง และ SY009 เป็น ATK
