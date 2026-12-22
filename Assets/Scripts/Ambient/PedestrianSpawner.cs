@@ -80,15 +80,17 @@ namespace FantasyMerchant.Ambient
 
         public static void SpawnWalkIn(Scene scene, Transform parent, Bounds patrol, int index, float delaySeconds)
         {
-            Vector3 destination = RandomPointInBounds(patrol);
+            Bounds slot = CityIndoorSidewalkPathLayoutRules.GetPatrolSlot(patrol, index);
+            Vector3 destination = RandomPointInBounds(slot);
             Vector3 entry = PedestrianTransitionLayoutRules.GetEntryWorldPoint(patrol, index);
             GameObject go = new GameObject($"Pedestrian_{index:00}");
             SceneManager.MoveGameObjectToScene(go, scene);
-            go.transform.position = entry;
             go.transform.SetParent(parent, true);
             ApplyVisual(go, PedestrianColors[index % PedestrianColors.Length]);
             PedestrianWalkInTransition walkIn = go.AddComponent<PedestrianWalkInTransition>();
-            walkIn.Configure(destination, patrol, delaySeconds);
+            entry.y = destination.y;
+            go.transform.position = entry;
+            walkIn.Configure(destination, slot, delaySeconds);
         }
 
         public static void BeginWalkAway(Transform pedestrian, Bounds patrol, int slotIndex, float delaySeconds)
@@ -104,6 +106,7 @@ namespace FantasyMerchant.Ambient
             }
 
             Vector3 exit = PedestrianTransitionLayoutRules.GetExitWorldPoint(patrol, slotIndex);
+            exit.y = pedestrian.position.y;
             PedestrianWalkAwayTransition walkAway = pedestrian.gameObject.AddComponent<PedestrianWalkAwayTransition>();
             walkAway.Configure(exit, delaySeconds);
         }
@@ -129,7 +132,8 @@ namespace FantasyMerchant.Ambient
 
         private static void SpawnOne(Scene scene, Transform parent, Bounds patrol, int index)
         {
-            Vector3 pos = RandomPointInBounds(patrol);
+            Bounds slot = CityIndoorSidewalkPathLayoutRules.GetPatrolSlot(patrol, index);
+            Vector3 pos = RandomPointInBounds(slot);
             GameObject go = new GameObject($"Pedestrian_{index:00}");
             SceneManager.MoveGameObjectToScene(go, scene);
             go.transform.position = pos;
@@ -137,7 +141,7 @@ namespace FantasyMerchant.Ambient
 
             ApplyVisual(go, PedestrianColors[index % PedestrianColors.Length]);
             ShopNpcWander wander = go.AddComponent<ShopNpcWander>();
-            wander.Configure(patrol);
+            wander.Configure(slot);
         }
 
         private static Vector3 RandomPointInBounds(Bounds bounds)

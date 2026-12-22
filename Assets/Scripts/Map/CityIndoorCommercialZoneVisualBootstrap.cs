@@ -1,3 +1,4 @@
+using FantasyMerchant.Ambient;
 using FantasyMerchant.World;
 using UnityEngine;
 
@@ -51,6 +52,16 @@ namespace FantasyMerchant.Map
                 new Vector3(0.25f, CityIndoorCommercialZoneLayoutRules.ZoneScale.y, 1f),
                 DividerColor,
                 3);
+
+            var rows = CityIndoorSidewalkPathLayoutRules.GetMarketRowWaypointPaths();
+            for (int i = 0; i < rows.Count; i++)
+            {
+                Vector3 left = rows[i][0];
+                Vector3 right = rows[i][1];
+                EnsureSpriteChild(zone, $"MarketSidewalk_{i}", (left + right) * 0.5f - zone.localPosition,
+                    new Vector3(right.x - left.x, CityIndoorSidewalkPathLayoutRules.PavementWidth, 1f),
+                    new Color(0.86f, 0.79f, 0.63f, 0.42f), 3);
+            }
 
             return zone;
         }

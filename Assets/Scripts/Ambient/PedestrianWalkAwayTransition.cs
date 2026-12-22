@@ -13,11 +13,12 @@ namespace FantasyMerchant.Ambient
         private bool configured;
         private bool finished;
         private float walkingSince;
-        private const float MaxWalkSeconds = 12f;
+        private float maxWalkSeconds;
 
         public void Configure(Vector3 exit, float delaySeconds)
         {
             exitWorld = exit;
+            maxWalkSeconds = Vector3.Distance(transform.position, exit) / PedestrianTransitionLayoutRules.WalkSpeed + 2f;
             startAt = Time.time + Mathf.Max(0f, delaySeconds);
             spriteRenderer = GetComponent<SpriteRenderer>();
             if (spriteRenderer != null)
@@ -47,7 +48,7 @@ namespace FantasyMerchant.Ambient
                 walkingSince = Time.time;
             }
 
-            if (Time.time - walkingSince >= MaxWalkSeconds)
+            if (Time.time - walkingSince >= maxWalkSeconds)
             {
                 FinishAndDestroy();
                 return;
