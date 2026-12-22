@@ -97,17 +97,13 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
-            if (ItemDatabase.TryGetItem(outId, out ItemDbEntry entry))
-            {
-                int max = FarmToolItemDbRules.ResolveMaxDurability(entry);
-                EquipmentDurabilityStore.SetCurrent(outId, max);
-            }
-
             string display = ItemDatabase.GetItemDisplayName(outId);
             HeroInventorySystem hero = HeroInventorySystem.Instance;
             string heroId = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
             if (hero != null && hero.TryAddItem(heroId, outId, outQty, 0))
             {
+                FantasyMerchant.Equipment.EquipmentDurabilityStore.RegisterFresh(outId, outQty);
+                FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge.CaptureAndSave();
                 message = $"Crafted {display} x{outQty} → hero bag (I).";
                 return true;
             }

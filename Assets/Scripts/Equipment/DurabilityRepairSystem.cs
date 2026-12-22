@@ -56,7 +56,7 @@ namespace FantasyMerchant.Equipment
 
         public int GetCurrentDurability(string itemId)
         {
-            return EquipmentDurabilityStore.GetCurrent(itemId);
+            return EquipmentDurabilityStore.RepairTarget(itemId);
         }
 
         public int GetMaxDurability(string itemId)
@@ -139,7 +139,7 @@ namespace FantasyMerchant.Equipment
                 }
             }
 
-            EquipmentDurabilityStore.RestoreToMax(id);
+            EquipmentDurabilityStore.RepairOne(id);
             EquipmentDurabilitySaveBridge.CaptureAndSave();
             OnItemRepaired?.Invoke(id);
             message = "Repaired " + ItemDatabase.GetItemDisplayName(id) + " to " + max + "/" + max + ".";

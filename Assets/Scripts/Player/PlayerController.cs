@@ -108,6 +108,7 @@ namespace FantasyMerchant.Player
             return new Vector2(0f, Mathf.Sign(value.y));
         }
 
+        private float nextSwing;
         private void TryAttack()
         {
             if (localPlayerStats == null)
@@ -125,6 +126,9 @@ namespace FantasyMerchant.Player
             }
 
             Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, attackRange);
+            if (Time.time < nextSwing) return;
+            nextSwing = Time.time + HeroSwing.Interval(FantasyMerchant.Hero.HeroStatsAndRingsRules.ActiveId, .4f);
+            var swing = new HeroSwing(localPlayerStats != null ? localPlayerStats.Attack : attackDamage);
             bool hitMonster = false;
             for (int i = 0; i < hits.Length; i++)
             {
@@ -143,8 +147,7 @@ namespace FantasyMerchant.Player
                 IHittable hittable = hit.GetComponent<IHittable>();
                 if (hittable != null)
                 {
-                    float damage = localPlayerStats != null ? localPlayerStats.Attack : attackDamage;
-                    hittable.TakeHit(damage);
+                    swing.Hit(hittable);
                     hitMonster = true;
 
                     float hpRemaining = 0f;
@@ -158,6 +161,7 @@ namespace FantasyMerchant.Player
             // Spend stamina only when attack actually lands on a target.
             if (hitMonster)
             {
+                swing.Recover(localPlayerStats);
                 PlayerCombatDurabilityWearBridge.NotifyWeaponAttackConnected();
                 if (localPlayerStats != null)
                 {

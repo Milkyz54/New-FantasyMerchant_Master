@@ -177,6 +177,7 @@ namespace FantasyMerchant.UI
 
             if (TrySellHeroBagStack(heroId, id, unit, inv, led, out int goldPaid))
             {
+                FantasyMerchant.Equipment.EquipmentDurabilityStore.RemoveSoldCopy(id);
                 NotifySellResult(true, id, goldPaid); // V9 K3: show the gold actually paid
                 return true;
             }

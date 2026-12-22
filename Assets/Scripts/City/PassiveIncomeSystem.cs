@@ -127,6 +127,13 @@ namespace FantasyMerchant.City
             BuildingDataCatalog.EnsureLoaded();
             int total = 0;
             int am007 = 0;
+            var copies = new System.Collections.Generic.Dictionary<string, int>(System.StringComparer.OrdinalIgnoreCase);
+            foreach (var building in buildings.GetPlacedBuildings())
+            {
+                if (building == null || building.isDamaged || string.IsNullOrWhiteSpace(building.buildingId)) continue;
+                copies.TryGetValue(building.buildingId, out int count);
+                copies[building.buildingId] = count + 1;
+            }
             System.Collections.Generic.IReadOnlyList<BuildingSystem.PlacedBuilding> placed = buildings.GetPlacedBuildings();
             for (int i = 0; i < placed.Count; i++)
             {
@@ -144,7 +151,7 @@ namespace FantasyMerchant.City
                 float combined = BuildingDbIncomeMultiplierRules.Combine(
                     tierMultiplier, happinessMultiplier, serviceFactor, delinquencyFactor);
                 float bonus = BuildingSynergyRuntimeStore.IncomeBonus(p.instanceGuid);
-                int paid = BuildingDbIncomeMultiplierRules.ApplyWithSynergy(def.incomePerDay, combined, bonus);
+                int paid = BuildingDbIncomeMultiplierRules.ApplyWithSynergy(def.incomePerDay, combined * LocalDemand(copies[p.buildingId]), bonus);
                 Debug.Log(
                     $"[BuildingIncome] {def.id} base={def.incomePerDay} x{combined:0.000} synergy={bonus:0.000} paid={paid}");
 
@@ -170,5 +177,8 @@ namespace FantasyMerchant.City
 
             return total;
         }
+        // First three outlets earn full revenue. Share the remaining local demand evenly
+        // so placement order and save/load cannot move a synergy onto a preferred outlet.
+        public static float LocalDemand(int count) => count <= 3 ? 1f : .55f + 1.35f / count;
     }
 }

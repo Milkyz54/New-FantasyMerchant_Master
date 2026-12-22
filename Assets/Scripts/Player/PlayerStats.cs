@@ -272,6 +272,15 @@ namespace FantasyMerchant.Player
         }
 
         /// <param name="isAttack">Armor wears by one for each attack; a burning floor is not one.</param>
+        private float nextMonsterHit;
+        public const float MonsterHitInterval = 1.25f;
+        public void TakeMonsterHit(int damage)
+        {
+            if (CurrentHp <= 0 || Time.time < nextMonsterHit || damage <= 0) return;
+            nextMonsterHit = Time.time + MonsterHitInterval;
+            TakeDamage(damage);
+        }
+
         public void TakeDamage(int amount, bool isAttack = true)
         {
             if (DeathPenaltyHandler.IsBodyLeftBehind(this))
@@ -304,6 +313,14 @@ namespace FantasyMerchant.Player
             {
                 DeathPenaltyHandler.NotifyHpDepleted(this);
             }
+        }
+
+        private float nextPaladinHeal;
+        public void TryPaladinHeal()
+        {
+            if (Time.time < nextPaladinHeal || CurrentHp <= 0 || CurrentHp >= MaxHp) return;
+            nextPaladinHeal = Time.time + 8f;
+            Heal(Mathf.Max(1, Mathf.RoundToInt(MaxHp * .05f)));
         }
 
         public void Heal(int amount)

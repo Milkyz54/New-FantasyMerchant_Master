@@ -56,10 +56,10 @@ namespace FantasyMerchant.Economy
                     return false;
                 }
 
-                // Wear is kept by item name, so a new axe came out of the shop as broken as the one it replaces.
-                if (EquipmentDurabilityRules.TryGetFarmTool(id, out _))
+                // Only committed purchases add fresh durability.
+                if (EquipmentDurabilityRules.IsRepairableEquipment(id))
                 {
-                    EquipmentDurabilityStore.RestoreToMax(id);
+                    EquipmentDurabilityStore.RegisterFresh(id, quantity, before);
                     EquipmentDurabilitySaveBridge.CaptureAndSave();
                 }
 

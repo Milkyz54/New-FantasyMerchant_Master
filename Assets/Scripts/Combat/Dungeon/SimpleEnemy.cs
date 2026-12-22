@@ -92,6 +92,10 @@ public class SimpleEnemy : MonoBehaviour, IHittable
         }
     }
 
+    public const float WindUp = 1.2f;
+    public static float ContactDelay(int damage) => damage <= 10 ? .3f : WindUp;
+    private float inRangeSince = -1f;
+
     private void Update()
     {
         if (Time.time - _lastAttackTime < attackCooldown)
@@ -111,6 +115,7 @@ public class SimpleEnemy : MonoBehaviour, IHittable
         {
             ApplyAttack(targetStats);
         }
+        else inRangeSince = -1f;
     }
 
     private void OnTriggerStay2D(Collider2D other)
@@ -154,9 +159,12 @@ public class SimpleEnemy : MonoBehaviour, IHittable
             return;
         }
 
+        if (currentHp <= 0f) return;
+        if (inRangeSince < 0f) inRangeSince = Time.time;
+        if (Time.time - inRangeSince < ContactDelay(attackDamage)) return;
         _lastAttackTime = Time.time;
         PlayerStats.SetRuntimeInstance(targetStats);
-        targetStats.TakeDamage(attackDamage);
+        targetStats.TakeMonsterHit(attackDamage);
     }
 
     private static PlayerStats ResolvePlayerStats()
@@ -179,9 +187,27 @@ public class SimpleEnemy : MonoBehaviour, IHittable
         return UnityEngine.Object.FindFirstObjectByType<PlayerStats>();
     }
 
+    private Coroutine burn;
+    public void Ignite(float amount)
+    {
+        if (!isActiveAndEnabled || burn != null) return;
+        burn = StartCoroutine(Burn(amount));
+    }
+
+    private System.Collections.IEnumerator Burn(float amount)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            yield return new WaitForSeconds(1f);
+            if (!isActiveAndEnabled) break;
+            TakeHit(amount);
+        }
+        burn = null;
+    }
+
     public void TakeHit(float damage)
     {
-        if (damage <= 0f)
+        if (damage <= 0f || currentHp <= 0f)
         {
             return;
         }

@@ -35,6 +35,54 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator SwapHero_Warrior_Paladin_Dragon_BurnAndHealOnce()
+        {
+            var player = CreatePlayer(stamina: 100f, hp: 100f);
+            var stats = player.GetComponent<PlayerStats>();
+            var roster = FantasyMerchant.Hero.HeroUnlockStateSystem.Instance;
+            if (roster == null) roster = player.AddComponent<FantasyMerchant.Hero.HeroUnlockStateSystem>();
+            var saved = roster.CaptureUnlockedHeroIds();
+            var active = roster.ActiveHeroId;
+            try
+            {
+                string[] heroes = { "HR001", "HR004", "HR006" };
+                roster.ApplyUnlockedHeroIds(heroes, "HR001");
+                Assert.AreEqual(90, FantasyMerchant.Hero.HeroStatsAndRingsRules.ScaleDamageTaken(100));
+                stats.ApplyRuntimeVitals(40, 100, 100, 100);
+                var go = new GameObject("BurnTarget");
+                Track(go);
+                go.transform.position = Vector3.right * 30f;
+                var enemy = go.AddComponent<SimpleEnemy>();
+                enemy.ApplyHpMultiplier(20f);
+                roster.ApplyUnlockedHeroIds(heroes, "HR004");
+                for (int i = 0; i < 2; i++)
+                {
+                    var heal = new HeroSwing(1);
+                    heal.Hit(enemy);
+                    heal.Recover(stats);
+                }
+                Assert.AreEqual(45, stats.CurrentHp);
+                roster.ApplyUnlockedHeroIds(heroes, "HR006");
+                float before = enemy.RemainingHp;
+                var swing = new HeroSwing(20);
+                swing.Hit(enemy);
+                swing.Hit(enemy);
+                swing.Recover(stats);
+                Assert.AreEqual(46, stats.CurrentHp);
+                Assert.AreEqual(before - 20, enemy.RemainingHp);
+                yield return new WaitForSeconds(2.2f);
+                Assert.AreEqual(before - 24, enemy.RemainingHp);
+            }
+            finally
+            {
+                roster.ApplyUnlockedHeroIds(saved, active);
+                // Release the Dragon Knight's 90 bonus HP on this object, before the persistent
+                // bridge sees the next fixture's hero and subtracts it from that hero instead.
+                Object.FindFirstObjectByType<FantasyMerchant.Hero.HeroStatsAndRingsBridge>()?.Apply(stats);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator SimpleEnemy_Attack_ReducesPlayerHp()
         {
             GameObject player = CreatePlayer(stamina: 100f, hp: 50f);
@@ -53,7 +101,14 @@ namespace FantasyMerchant.Tests.PlayMode
                 "ApplyAttack",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(applyAttack);
+            SetField(enemy, "inRangeSince", -1f);
             applyAttack.Invoke(enemy, new object[] { stats });
+            Assert.AreEqual(hpBefore, stats.CurrentHp);
+            yield return new WaitForSeconds(SimpleEnemy.ContactDelay(5) + .1f);
+            applyAttack.Invoke(enemy, new object[] { stats });
+            int after = stats.CurrentHp;
+            stats.TakeMonsterHit(10);
+            Assert.AreEqual(after, stats.CurrentHp, "a second contact cannot stack immediately");
 
             Assert.That(stats.CurrentHp, Is.LessThan(hpBefore));
             yield return null;

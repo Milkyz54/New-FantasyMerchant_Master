@@ -100,6 +100,14 @@ namespace FantasyMerchant.Tests.PlayMode
             heroHost = new GameObject("Hero");
             PlayerStats hero = heroHost.AddComponent<PlayerStats>();
             hero.ApplyRuntimeVitals(40f, 10f, 130f, 125f);
+            // Own the summary for the whole sleep. A transient HUD from another test can
+            // otherwise disappear with the callback before the player wakes.
+            root = new GameObject("SleepTestCanvas", typeof(Canvas));
+            root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var panel = new GameObject("DailySummaryPanel", typeof(RectTransform));
+            panel.SetActive(false);
+            panel.transform.SetParent(root.transform, false);
+            panel.AddComponent<DailySummaryPanel>();
 
             SleepSequence.Begin();
             for (int i = 0; i < 240 && !SleepSaveOrdering.Steps.Contains(SleepSaveOrdering.MilestoneAfterWakeFadeOut); i++)
@@ -112,6 +120,8 @@ namespace FantasyMerchant.Tests.PlayMode
                 yield return null;
             }
 
+            Assert.IsTrue(SleepSaveOrdering.Steps.Contains(SleepSaveOrdering.MilestoneAfterWakeFadeOut));
+            Assert.AreSame(hero, PlayerStats.Instance);
             Assert.AreEqual(130, hero.CurrentHp);
             Assert.AreEqual(125f, hero.CurrentStamina, 0.01f);
         }

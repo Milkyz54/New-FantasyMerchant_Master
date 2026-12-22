@@ -40,6 +40,7 @@ namespace FantasyMerchant.Combat.BossRaid
         private CityDefenseSystem cachedDefense;
         [SerializeField, Min(1)] private int fallbackSiegeDamage = 10;
         private float currentHp;
+        public float RemainingHp => Mathf.Max(0, currentHp);
         private Color originalColor = Color.white;
         private Coroutine flashRoutine;
         private float attackTimer;
@@ -195,9 +196,27 @@ namespace FantasyMerchant.Combat.BossRaid
             }
         }
 
+        private Coroutine burn;
+        public void Ignite(float amount)
+        {
+            if (!isActiveAndEnabled || burn != null) return;
+            burn = StartCoroutine(Burn(amount));
+        }
+
+        private System.Collections.IEnumerator Burn(float amount)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                yield return new WaitForSeconds(1f);
+                if (!isActiveAndEnabled) break;
+                TakeHit(amount);
+            }
+            burn = null;
+        }
+
         public void TakeHit(float damage)
         {
-            if (damage <= 0f)
+            if (damage <= 0f || currentHp <= 0f)
             {
                 return;
             }

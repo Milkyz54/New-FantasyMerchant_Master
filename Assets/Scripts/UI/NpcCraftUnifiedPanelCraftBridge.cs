@@ -122,9 +122,10 @@ namespace FantasyMerchant.UI
             string display = ItemDatabase.GetItemDisplayName(outId);
             if (WardrobeRules.CanAccept(outId))
             {
-                FantasyMerchant.Equipment.EquipmentDurabilityStore.RestoreToMax(outId);
                 if (TryAddToHeroBag(outId, outQty))
                 {
+                    FantasyMerchant.Equipment.EquipmentDurabilityStore.RegisterFresh(outId, outQty);
+                    FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge.CaptureAndSave();
                     message = $"Crafted {display} x{outQty} → hero bag (I). Press Q to equip.";
                     return true;
                 }
@@ -132,6 +133,8 @@ namespace FantasyMerchant.UI
                 WardrobeSystem wardrobe = WardrobeSystem.Instance;
                 if (wardrobe != null && wardrobe.TryDeposit(outId, outQty))
                 {
+                    FantasyMerchant.Equipment.EquipmentDurabilityStore.RegisterFresh(outId, outQty);
+                    FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge.CaptureAndSave();
                     message = $"Crafted {display} x{outQty} → home wardrobe (bag full).";
                     return true;
                 }

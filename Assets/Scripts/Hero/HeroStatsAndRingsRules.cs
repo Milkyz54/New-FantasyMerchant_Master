@@ -100,7 +100,7 @@ namespace FantasyMerchant.Hero
 
         public static int ScaleDamageTaken(int amount)
         {
-            int percent = RingsNow().DamageTakenPercent;
+            int percent = RingsNow().DamageTakenPercent + (ActiveId == "HR001" ? 10 : 0);
             if (amount <= 0 || percent <= 0)
             {
                 return amount;
@@ -113,7 +113,15 @@ namespace FantasyMerchant.Hero
 
         public static int ApplyShopDiscount(int price)
         {
-            int percent = RingsNow().ShopDiscountPercent;
+            return ShopPrice(price, ActiveId, RingsNow().ShopDiscountPercent);
+        }
+
+        public static string ActiveId => HeroUnlockStateSystem.Instance != null
+            ? HeroUnlockStateSystem.Instance.ActiveHeroId : null;
+
+        public static int ShopPrice(int price, string hero, int ringPercent = 0)
+        {
+            int percent = Mathf.Clamp(ringPercent + (hero == "HR000" ? 5 : 0), 0, 10);
             return price <= 0 || percent <= 0 ? price : Mathf.Max(1, price - Mathf.FloorToInt(price * percent / 100f));
         }
 

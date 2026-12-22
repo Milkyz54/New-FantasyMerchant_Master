@@ -85,7 +85,8 @@ namespace FantasyMerchant.Economy
                 && e != null
                 && e.npcBuyPrice > 0)
             {
-                return (int)System.Math.Floor(e.npcBuyPrice * ShopBuyBackCapRatio + FloorEpsilon);
+                return System.Math.Min((int)System.Math.Floor(e.npcBuyPrice * ShopBuyBackCapRatio + FloorEpsilon),
+                    FantasyMerchant.Hero.HeroStatsAndRingsRules.ShopPrice(e.npcBuyPrice, "HR000", 5));
             }
 
             return int.MaxValue;

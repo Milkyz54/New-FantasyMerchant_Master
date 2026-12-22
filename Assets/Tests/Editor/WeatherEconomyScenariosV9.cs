@@ -1,3 +1,6 @@
+using FantasyMerchant.Hero;
+using FantasyMerchant.Equipment;
+using System.Linq;
 using System.Collections;
 using System.Globalization;
 using System.Reflection;
@@ -139,13 +142,13 @@ namespace FantasyMerchant.Tests.Editor
         // the day; whatever was killed before the time ran out is carried home and sold.
         // Not modelled: hero HP and food (a dive never fails, so the half-haul penalty never applies),
         // crafting cost of the weapons, area hits (one target per swing), boss raids.
-        private const float DiveSwingSeconds = 0.5f;            // assumption: PlayerController has no attack cooldown, ~2 swings a second
+        private const float DiveSwingSeconds = 0.5f;            // human input at 2 swings/s, below the 2.5/s ceiling
         private const float DiveApproachSecondsPerMonster = 3f; // assumption: walk to the monster and pick up its drop
         private const float DiveStairsSeconds = 10f;            // assumption: walk to the stairs between two floors
         private const float DiveSecondsPerEncounter = 30f;      // a profile's "encounters" x 30 s = its dungeon time a day (18 -> 540 s of the 900 s waking day)
         private const float DiveBaseAttack = 10f;               // PlayerStats.attack default
 
-        private sealed class DiveMonster { public int floor; public string typeId; public int count; public float hp; }
+        private sealed class DiveMonster { public int floor; public string typeId; public int count; public float hp; public int bite; }
         private sealed class DiveDrop { public string itemId; public int min, max; public double chance; }
         private struct DiveResult { public int floor, clearedFloor, kills, hits; public float restSeconds, seconds; }
 
@@ -205,7 +208,8 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.IsNotNull(enemy, p[1]);
                 float hp = (float)hpField.GetValue(enemy);
                 if (p[4].Trim() != "1" && hpScale.TryGetValue(floor, out float scale)) hp *= scale;
-                list.Add(new DiveMonster { floor = floor, typeId = p[5].Trim(), count = int.Parse(p[2], CultureInfo.InvariantCulture), hp = hp });
+                list.Add(new DiveMonster { floor = floor, typeId = p[5].Trim(), count = int.Parse(p[2], CultureInfo.InvariantCulture), hp = hp,
+                    bite = (int)typeof(SimpleEnemy).GetField("attackDamage", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(enemy) });
             }
             Assert.IsNotEmpty(list);
             return list;
@@ -292,6 +296,49 @@ namespace FantasyMerchant.Tests.Editor
             return total;
         }
 
+        [Test]
+        public void LateDragonKnight_GroupedDiveBudget_AllTenP2Floors()
+        {
+            // Feasibility envelope, separate from merchant earnings. Pull at most three
+            // identical monsters together; count only direct hits, no burn or healing.
+            var heroes = HeroProgressionDataCatalog.HeroRoster.heroes;
+            int attack = 10 + HeroStatsAndRingsRules.AttackExtra(heroes.First(h => h.id == "HR006"),
+                heroes.First(h => h.id == "HR000"), HeroProgressionDataCatalog.HeroProgression.maxLevel);
+            Assert.IsTrue(WeaponCraftByHeroCatalog.TryGetItem("WP-DK04", out var spear));
+            attack += EquipmentUpgradeRules.ComputeAttackBonus(spear.attackBonus, 5);
+            int kills = 0, swings = 0, groups = 0;
+            float seconds = 0;
+            var rows = LoadDiveMonsters();
+            for (int floor = 1; floor <= 10; floor++)
+            {
+                int start = kills;
+                if (floor > 1) seconds += DiveStairsSeconds;
+                foreach (var m in rows.Where(m => m.floor == floor))
+                {
+                    int hits = Mathf.CeilToInt(m.hp / attack);
+                    for (int i = 0; i < m.count; i += 3)
+                    {
+                        int targets = Mathf.Min(3, m.count - i);
+                        kills += targets;
+                        groups++;
+                        swings += hits;
+                        seconds += DiveApproachSecondsPerMonster + hits * DiveSwingSeconds;
+                        // First swing is immediate. Confirm each group dies before its first bite.
+                        Assert.Less((hits - 1) * DiveSwingSeconds,
+                            SimpleEnemy.ContactDelay(m.bite));
+                    }
+                }
+                Assert.AreEqual(10 + 2 * floor, kills - start);
+            }
+            int rest = Mathf.CeilToInt(Mathf.Max(0, swings - 100) / (float)HeroSitRestRules.GetStaminaPerTick());
+            seconds += rest * HeroSitRestRules.GetTickIntervalSeconds();
+            int wear = swings * EquipmentDurabilityCombatWearRules.GetWeaponAttackWear();
+            Assert.LessOrEqual(wear, EquipmentDurabilityRules.DefaultMaxDurability * 2);
+            Assert.AreEqual(210, kills);
+            Assert.LessOrEqual(seconds, 18 * DiveSecondsPerEncounter);
+            Debug.Log($"[P2Dive] attack={attack} groups={groups} kills={kills} swings={swings} wear={wear} seconds={seconds}");
+        }
+
         private static IEnumerable EconomyLayouts()
         {
             // Each scenario uses the same input schedule in all three comparisons.
@@ -299,8 +346,8 @@ namespace FantasyMerchant.Tests.Editor
                 "Farmer|12|0|AM004 SE001 RS001 SV003",
                 "FarmerApple|12|0|AM004 SE001 RS001 SV003|Apple",
                 "FarmerRedBean|12|0|AM004 SE001 RS001 SV003|RedBean",
-                "Merchant|8|4|AM001 EC001 EC002 EC003",
-                "Investor|6|4|EC003 EC002 RS001 SV003",
+                "Merchant|8|4|AM001 EC001 EC002 EC003 EC001",
+                "Investor|6|4|EC003 EC002 RS001 SV003 EC003 EC002 EC003 EC002",
                 "Adventurer|3|18|AM004 SE001 AM003 AM006",
                 "Automation|10|2|PR003 SE003 PR002 WT002",
                 "Balanced|8|6|AM004 SE001 AM002 SV002 EC003 EC002",
@@ -368,7 +415,7 @@ namespace FantasyMerchant.Tests.Editor
                 Wire(crop, "yieldCount", def.YieldCount);
                 Wire(crop, "growDays", def.GrowDays);
                 var tile = cityGo.AddComponent<FarmTile>();
-                int seed = ItemDatabase.GetNpcBuyPrice(def.SeedItemId);
+                int seed = FantasyMerchant.Hero.HeroStatsAndRingsRules.ShopPrice(ItemDatabase.GetNpcBuyPrice(def.SeedItemId), "HR000");
                 Assert.Greater(seed, 0);
                 int next = 0, xp = 0, batch = 0;
                 // Everything the run harvests or loots is tracked and sold; loot ids join as they first drop.
@@ -491,7 +538,7 @@ namespace FantasyMerchant.Tests.Editor
                     if (profile == "Adventurer" && day >= 61)
                         Assert.GreaterOrEqual(dive.clearedFloor, 4, $"Day {day}: reached {dive.floor}, {dive.seconds}s");
                     int sold = 0, sales = 0;
-                    if (profile != "Merchant" || day % 3 == 0)
+                    // Keep a daily stall open so the city receives qualifying trade on restock days too.
                     foreach (string id in new System.Collections.Generic.List<string>(carried))
                     {
                         int count = inventory.GetCount(id);
@@ -532,7 +579,7 @@ namespace FantasyMerchant.Tests.Editor
                         int available = balanceAfter - finance.OutstandingLoanDebt - finance.UnpaidMaintenanceDebt - 5000;
                         if (profile == "Adventurer" || profile == "MinMax")
                             Assert.That(balanceAfter, Is.InRange(150000, 300000), profile);
-                        if (profile == "Balanced" || profile.StartsWith("Farmer", System.StringComparison.Ordinal))
+                        if (profile == "Balanced" || profile == "Investor" || profile == "Merchant" || profile.StartsWith("Farmer", System.StringComparison.Ordinal))
                             Assert.GreaterOrEqual(available, 100000, profile);
                         if (profile == "Automation")
                         {

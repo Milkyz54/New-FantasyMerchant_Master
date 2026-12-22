@@ -67,6 +67,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         {
             public string Type;
             public int Count, Hp, Bite;
+            public float Cooldown;
         }
 
         private sealed class Drop
@@ -84,6 +85,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         }
 
         private readonly List<GameObject> hosts = new List<GameObject>();
+        private readonly int settlementSeed;
         private readonly System.Random dice;
         private readonly Persona who;
         private readonly Pace pace;
@@ -133,7 +135,8 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             tuning = whatIf ?? new Tuning();
             craftToSell = persona.CraftsToSell && !tuning.NoCraftToSell;
             sellClick = Mathf.Max(speed.Click, SellCommandIdCache.DoubleClickWindowSeconds);
-            dice = new System.Random(seed * 7919 + Array.IndexOf(Persona.All, persona) * 101 + Array.IndexOf(Pace.All, speed));
+            settlementSeed = seed * 7919 + Array.IndexOf(Persona.All, persona) * 101 + Array.IndexOf(Pace.All, speed);
+            dice = new System.Random(settlementSeed);
 
             ResetShared();
             GamePhaseManager.SetPhase(GamePhase.Phase1);
@@ -217,7 +220,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                     BuySomethingPretty();
                 }
 
-                bool noTools = who.Farm > 0f && !toolWear.ContainsKey("WateringCan") && Ledger.Gold < ItemDatabase.GetNpcBuyPrice("Hoe") + ItemDatabase.GetNpcBuyPrice("WateringCan") + 20;
+                bool noTools = who.Farm > 0f && !toolWear.ContainsKey("WateringCan") && Ledger.Gold < ShopPrice("Hoe") + ShopPrice("WateringCan") + 20;
                 if (Ledger.Gold < 60 || noTools)
                 {
                     // An empty purse buys no seeds and mends no axe. The dungeon asks for nothing, so that is where he goes.
@@ -288,7 +291,18 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             }
 
             recomputeScore.Invoke(Score, null);
-            DailySettlementCoordinator.Settle(index, Passive, Buildings, Finance);
+            // Loan sabotage draws from Unity's global RNG. Isolate it from other runs
+            // without consuming the persona's action stream or changing the live game.
+            var previousRandom = UnityEngine.Random.state;
+            try
+            {
+                UnityEngine.Random.InitState(settlementSeed * 397 ^ index);
+                DailySettlementCoordinator.Settle(index, Passive, Buildings, Finance);
+            }
+            finally
+            {
+                UnityEngine.Random.state = previousRandom;
+            }
             ClosedDayTotals.Resolve(index, out int earned, out int spent, out _);
             merchantExp += MerchantExpRules.SleepExpPerDay;
 
@@ -334,7 +348,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
 
         private void BuyOnce(string tool)
         {
-            if (!toolWear.ContainsKey(tool) && Pay("NpcShop_" + tool, ItemDatabase.GetNpcBuyPrice(tool)))
+            if (!toolWear.ContainsKey(tool) && Pay("NpcShop_" + tool, ShopPrice(tool)))
             {
                 toolWear[tool] = 0;
                 seconds -= pace.Click;
@@ -423,7 +437,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 }
 
                 if (budget < 2f * pace.FarmAction + refill + pace.Click || !ChooseCrop(planted, out CropDefinition crop)
-                    || !Pay("NpcShop_" + crop.SeedItemId, ItemDatabase.GetNpcBuyPrice(crop.SeedItemId))
+                    || !Pay("NpcShop_" + crop.SeedItemId, ShopPrice(crop.SeedItemId))
                     || !FarmStep(ref budget, pace.Click))
                 {
                     return;
@@ -464,7 +478,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                     && WorldFarmTileRules.HasCrop(t.Growth.state)) * crop.YieldCount;
                 double q = MarketDemandState.GetQ(crop.HarvestItemId) * Math.Pow(MarketPriceRules.DailyQDecay, crop.GrowDays)
                     + today + (growing - today) * .5;
-                double value = (Worth(crop.HarvestItemId, crop.YieldCount, q) - ItemDatabase.GetNpcBuyPrice(crop.SeedItemId))
+                double value = (Worth(crop.HarvestItemId, crop.YieldCount, q) - ShopPrice(crop.SeedItemId))
                     / (2.0 + crop.GrowDays);
                 if (who.Crops == CropHabit.Mixed)
                 {
@@ -556,7 +570,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             }
 
             Spend(ref budget, pace.Trip * 2f);
-            int bait = ItemDatabase.GetNpcBuyPrice(Bait);
+            int bait = ShopPrice(Bait);
             while (budget >= pace.FishCycle && seconds >= pace.FishCycle && Ledger.Gold >= bait && UseTool("FishingRod") && Pay("NpcShop_" + Bait, bait))
             {
                 // One bait, one cast. A miss costs time and not the bait: the line stays out until something is caught.
@@ -576,7 +590,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         {
             foreach (Animal a in animals)
             {
-                if (!Pay("NpcShop_" + a.Feed, ItemDatabase.GetNpcBuyPrice(a.Feed)))
+                if (!Pay("NpcShop_" + a.Feed, ShopPrice(a.Feed)))
                 {
                     a.Progress = 0;
                     continue;
@@ -595,9 +609,9 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             if (who.KeepsAnimals && day >= 10 && day % 10 == 0 && animals.Count < 8 && Ledger.Gold > 6500
                 && ItemDatabase.TryGetAnimalDefinition(bee, out AnimalFarmDefJson def) && BuyBuilding("AF001", false))
             {
-                for (int i = 0; i < 4 && Pay("NpcShop_" + bee, ItemDatabase.GetNpcBuyPrice(bee)); i++)
+                for (int i = 0; i < 4 && Pay("NpcShop_" + bee, ShopPrice(bee)); i++)
                 {
-                    investedToday += ItemDatabase.GetNpcBuyPrice(bee);
+                    investedToday += ShopPrice(bee);
                     animals.Add(new Animal { Product = def.productItemId, Feed = def.feedItemId, Days = ItemDatabase.GetAnimalProductionGameDays(def) });
                 }
             }
@@ -616,15 +630,18 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 {
                     Fight(floor, out float time, out float hurt, out int swings);
                     time += 6f + RestNeeded(swings);                            // picking up, and the walk to the stairs
-                    while (hurt > hp - 12f && Have(Ration) > 0)
+                    int wear = weapon == "" ? 0 : swings * EquipmentDurabilityCombatWearRules.GetWeaponAttackWear();
+                    toolWear.TryGetValue("weapon", out int worn);
+                    int bill = ((worn + wear) / EquipmentDurabilityRules.DefaultMaxDurability) * RepairCost(weaponTier);
+                    if (bill > Ledger.Gold) break;
+                    int meals = Mathf.Max(0, Mathf.CeilToInt((hurt * 1.2f + 12f - hp) / Mathf.Max(1, rationHeals)));
+                    if (time + meals > budget || meals > Have(Ration)) break;
+                    // Eat between groups, only once the floor fits the budget.
+                    while (meals-- > 0)
                     {
                         bag[Ration]--;
-                        hp = Mathf.Min(MaxHp, hp + rationHeals);
+                        hp += rationHeals;
                         time += 1f;
-                        if (hp >= MaxHp)
-                        {
-                            break;
-                        }
                     }
 
                     if (time > budget || hurt > hp - 12f)
@@ -635,7 +652,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                     fought = true;
                     Tire(swings);
                     Spend(ref budget, time);
-                    hp -= hurt * (float)(.75 + dice.NextDouble() * .6);         // the average fight, give or take
+                    hp = Mathf.Min(MaxHp, hp - hurt * (float)(.75 + dice.NextDouble() * .6));         // the average fight, give or take
                     if (hp <= 0f)
                     {
                         Deaths++;
@@ -649,7 +666,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                     }
 
                     DeepestFloor = Mathf.Max(DeepestFloor, floor);
-                    WearWeapon(swings);
+                    WearWeapon(wear);
                     Loot(floor, haul);
                 }
 
@@ -666,23 +683,27 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         }
 
         /// <summary>
-        /// One floor for the average fight. A monster bites when it arrives and every two seconds after that. The .5 + .5
-        /// is from the owner's own run on 2026-12-20: 130 HP down to 90 over ten slimes with ATK 25.
+        /// One floor, with the prefab cooldown and a shared contact window per group.
         /// </summary>
         private void Fight(int floor, out float time, out float hurt, out int swings)
         {
             time = 0f;
             hurt = 0f;
             swings = 0;
-            float attack = BareAttack + EquipmentUpgradeRules.ComputeAttackBonus(ItemAttack(weapon), weaponTier);
+            var merchant = HeroProgressionDataCatalog.HeroRoster.heroes.First(h => h.id == MerchantHero);
+            float attack = BareAttack + HeroStatsAndRingsRules.AttackExtra(merchant, merchant, HeroLevel())
+                + EquipmentUpgradeRules.ComputeAttackBonus(ItemAttack(weapon), weaponTier);
             float bitten = EquipmentDefenseDamageBridge.ReduceDamage(1f, ItemDefense(armor) + ItemDefense(helmet));
             foreach (Monster m in floors[floor])
             {
                 int hits = Mathf.CeilToInt(m.Hp / attack);
-                float each = hits / pace.SwingsPerSecond;
-                time += m.Count * (pace.Approach + each / pace.HitsPerSwing);
+                float each = hits / Mathf.Min(2.5f, pace.SwingsPerSecond);
+                time += m.Count * (pace.Approach + each) / pace.HitsPerSwing;
                 swings += Mathf.CeilToInt(m.Count * hits / pace.HitsPerSwing);
-                hurt += m.Count * m.Bite * bitten * pace.Bitten * (.5f + .5f * each);
+                // Simultaneous contacts share the player recovery window. A kill before wind-up prevents a bite.
+                float exposure = Mathf.Max(0f, each - SimpleEnemy.ContactDelay(m.Bite));
+                float attacks = Mathf.Ceil(exposure / Mathf.Max(FantasyMerchant.Player.PlayerStats.MonsterHitInterval, m.Cooldown));
+                hurt += Mathf.Ceil(m.Count / pace.HitsPerSwing) * m.Bite * bitten * Mathf.Min(1f, pace.Bitten) * attacks;
             }
         }
 
@@ -747,6 +768,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 if (ItemAttack(id) > ItemAttack(weapon) && Make(id))
                 {
                     weapon = id;
+                    toolWear["weapon"] = 0;
                     weaponTier = 0;
                 }
             }
@@ -805,7 +827,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             foreach (KeyValuePair<string, int> i in r.Inputs)
             {
                 int missing = i.Value - Have(i.Key);
-                int price = ItemDatabase.GetNpcBuyPrice(i.Key);
+                int price = ShopPrice(i.Key);
                 if (missing > 0 && price <= 0)
                 {
                     return false;
@@ -824,7 +846,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 int missing = Mathf.Max(0, i.Value - Have(i.Key));
                 if (missing > 0)
                 {
-                    Pay("NpcShop_" + i.Key, missing * ItemDatabase.GetNpcBuyPrice(i.Key));
+                    Pay("NpcShop_" + i.Key, missing * ShopPrice(i.Key));
                     Put(i.Key, missing);
                     seconds -= missing * pace.Click;
                 }
@@ -853,7 +875,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
 
                     double made = Quote(r.Output, r.Qty, MarketDemandState.GetQ(r.Output) + Have(r.Output));
                     double raw = r.Inputs.Sum(i => Have(i.Key) < i.Value
-                        ? i.Value * (double)ItemDatabase.GetNpcBuyPrice(i.Key)
+                        ? i.Value * (double)ShopPrice(i.Key)
                         : Quote(i.Key, i.Value, MarketDemandState.GetQ(i.Key) + Math.Max(0, Have(i.Key) - i.Value)));
                     double gain = (made - raw) / (pace.CraftClick + sellClick * r.Qty);
                     if (made > raw * 1.05 && gain > top)
@@ -910,6 +932,9 @@ namespace FantasyMerchant.Tests.Editor.Simulation
 
         // ------------------------------------------------------------------ city
 
+        private static int ShopPrice(string id) =>
+            FantasyMerchant.Hero.HeroStatsAndRingsRules.ShopPrice(ItemDatabase.GetNpcBuyPrice(id), "HR000");
+
         private void Invest(int day)
         {
             if (day < 5)
@@ -927,14 +952,20 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 new List<string> { "UT001", "UT002", "UT003", "UT004" }.ForEach(PlaceForFree);
             }
 
-            for (int i = 0; i < 12 && Buildings.GetPlacedBuildings().Count < tuning.MostBuildings; i++)
+            for (int i = 0; i < 12 && seconds >= pace.Trip + pace.Click + 8f && Buildings.GetPlacedBuildings().Count < tuning.MostBuildings; i++)
             {
                 BuildingEntryJson best = null;
                 float top = 0f;
                 float full = padUsed / (PadCells * PadUse);
                 foreach (BuildingEntryJson b in BuildingDataCatalog.Database.buildings)
                 {
-                    float net = b.incomePerDay * .9f - b.opexPerDay;
+                    // Before building another low-sentiment shop, keep room for waste services.
+                    bool restoreMood = !who.SpendsBadly && Score.GetLastSentimentScore() < 12f;
+                    if (restoreMood && b.sentiment < 20) continue;
+                    int copies = Buildings.GetCountForBuildingId(b.id);
+                    float marginal = (copies + 1) * FantasyMerchant.City.PassiveIncomeSystem.LocalDemand(copies + 1)
+                        - copies * FantasyMerchant.City.PassiveIncomeSystem.LocalDemand(copies);
+                    float net = b.incomePerDay * .9f * marginal - b.opexPerDay;
                     int area = Mathf.Max(1, b.gridW * b.gridH);
                     if (b.npcBuyPrice <= 0 || b.npcBuyPrice > purse || net <= 0f || padUsed + area > PadCells * PadUse
                         || !HeroBuildingUnlockBridge.MeetsDualGate(b, MerchantLevel(), HeroLevel()))
@@ -956,6 +987,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                     return;
                 }
 
+                seconds -= pace.Trip + pace.Click; // shop to build site, then place
                 purse -= best.npcBuyPrice;
             }
         }
@@ -1099,6 +1131,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                     Type = c[5],
                     Count = int.Parse(c[2]),
                     Hp = Mathf.RoundToInt((float)Field(typeof(SimpleEnemy), "baseHp").GetValue(enemy)),
+                    Cooldown = (float)Field(typeof(SimpleEnemy), "attackCooldown").GetValue(enemy),
                     Bite = (int)Field(typeof(SimpleEnemy), "attackDamage").GetValue(enemy)
                 });
             }

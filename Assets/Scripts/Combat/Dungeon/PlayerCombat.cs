@@ -59,7 +59,7 @@ namespace FantasyMerchant.Combat.Dungeon
                 return;
             }
 
-            cooldownTimer = attackCooldown;
+            cooldownTimer = HeroSwing.Interval(HeroStatsAndRingsRules.ActiveId, attackCooldown);
             Vector2 origin = (Vector2)transform.position + controller.FacingDir * 0.5f;
             Collider2D[] hits = enemyLayer.value != 0
                 ? Physics2D.OverlapCircleAll(origin, attackRange, enemyLayer)
@@ -67,6 +67,7 @@ namespace FantasyMerchant.Combat.Dungeon
             float heroMultiplier = heroRoster != null ? heroRoster.GetActiveHeroCombatMultiplier() : 1f;
             float baseAttack = localPlayerStats != null ? localPlayerStats.Attack : attackDamage;
             float finalDamage = baseAttack * heroMultiplier;
+            var swing = new HeroSwing(finalDamage);
             bool hitMonster = false;
             foreach (Collider2D hit in hits)
             {
@@ -77,7 +78,7 @@ namespace FantasyMerchant.Combat.Dungeon
 
                 if (hit.TryGetComponent(out IHittable target))
                 {
-                    target.TakeHit(finalDamage);
+                    swing.Hit(target);
                     hitMonster = true;
                 }
             }
@@ -97,7 +98,7 @@ namespace FantasyMerchant.Combat.Dungeon
                     float dist = Vector2.Distance(origin, enemy.transform.position);
                     if (dist <= attackRange)
                     {
-                        enemy.TakeHit(finalDamage);
+                        swing.Hit(enemy);
                         hitMonster = true;
                     }
                 }
@@ -117,7 +118,7 @@ namespace FantasyMerchant.Combat.Dungeon
                     float dist = Vector2.Distance(origin, boss.transform.position);
                     if (dist <= attackRange)
                     {
-                        boss.TakeHit(finalDamage);
+                        swing.Hit(boss);
                         hitMonster = true;
                     }
                 }
@@ -126,12 +127,53 @@ namespace FantasyMerchant.Combat.Dungeon
             // Spend stamina only when an attack actually connects with a monster.
             if (hitMonster)
             {
+                swing.Recover(localPlayerStats);
                 PlayerCombatDurabilityWearBridge.NotifyWeaponAttackConnected();
                 if (localPlayerStats != null)
                 {
                     localPlayerStats.SpendStamina(PlayerAttackStaminaRules.ResolveCost(hitMonster));
                 }
             }
+        }
+    }
+
+    // A swing can overlap several colliders. Roll and heal once, burn each distinct target.
+    public sealed class HeroSwing
+    {
+        private readonly System.Collections.Generic.HashSet<IHittable> targets = new System.Collections.Generic.HashSet<IHittable>();
+        private readonly string hero = HeroStatsAndRingsRules.ActiveId;
+
+        private readonly float damage;
+        private float dealt;
+        private bool recovered;
+        public HeroSwing(float attack)
+        {
+            damage = Damage(hero, attack, hero == "HR005" ? Random.value : 1f);
+        }
+
+        public static float Interval(string id, float seconds) => id == "HR002" ? seconds * .8f : seconds;
+        public static float Damage(string id, float attack, float roll) =>
+            attack * (id == "HR003" ? 1.15f : id == "HR005" && roll < .25f ? 1.5f : 1f);
+
+        public void Hit(IHittable target)
+        {
+            if (!targets.Add(target)) return;
+            float hp = target is SimpleEnemy foe ? foe.RemainingHp :
+                target is RaidBossEnemy raid ? raid.RemainingHp : 0f;
+            if (hp > 0f) dealt = Mathf.Max(dealt, Mathf.Min(hp, damage));
+            target.TakeHit(damage);
+            if (hero == "HR006" && target is SimpleEnemy enemy && enemy.RemainingHp > 0)
+                enemy.Ignite(damage * .1f);
+            else if (hero == "HR006" && target is RaidBossEnemy boss && boss.isActiveAndEnabled && boss.RemainingHp > 0)
+                boss.Ignite(damage * .1f);
+        }
+
+        public void Recover(PlayerStats stats)
+        {
+            if (stats == null || stats.CurrentHp <= 0 || dealt <= 0 || recovered) return;
+            recovered = true;
+            if (hero == "HR004") stats.TryPaladinHeal();
+            if (hero == "HR006") stats.Heal(Mathf.Max(1, Mathf.FloorToInt(dealt * .05f)));
         }
     }
 }

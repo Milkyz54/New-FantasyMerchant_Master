@@ -1,3 +1,4 @@
+using FantasyMerchant.Combat.Dungeon;
 using System.Linq;
 using FantasyMerchant.Equipment;
 using FantasyMerchant.Hero;
@@ -43,6 +44,46 @@ namespace FantasyMerchant.Tests.Editor
 
             HeroFiveSlotEquipmentStore.ClearForTests();
             EquipmentDurabilityStore.ClearForTests();
+        }
+
+        [Test]
+        public void OldAxe_NewAxe_Save_Break_RepairExactlyOne()
+        {
+            EquipmentDurabilityStore.ApplySnapshot(new[] { "Axe" }, new[] { 7 });
+            EquipmentDurabilityStore.RegisterFresh("Axe", 1);
+            Assert.AreEqual(7, EquipmentDurabilityStore.GetCurrent("Axe"));
+            EquipmentDurabilityStore.ApplyWear("Axe", 7);
+            EquipmentDurabilityStore.ApplyWear("Axe", 12);
+            EquipmentDurabilityStore.CaptureSnapshot(out var ids, out var values);
+            Assert.AreEqual(2, ids.Length);
+            EquipmentDurabilityStore.ApplySnapshot(ids, values);
+            Assert.AreEqual(88, EquipmentDurabilityStore.GetCurrent("Axe"));
+            Assert.AreEqual(0, EquipmentDurabilityStore.RepairTarget("Axe"));
+            EquipmentDurabilityStore.RepairOne("Axe");
+            Assert.AreEqual(88, EquipmentDurabilityStore.RepairTarget("Axe"));
+            EquipmentDurabilityStore.CaptureSnapshot(out _, out values);
+            CollectionAssert.AreEquivalent(new[] { 88, 100 }, values);
+        }
+
+        [Test]
+        public void Demand_RewardDiversification_KeepPositiveMarginalIncome()
+        {
+            Assert.AreEqual(1f, FantasyMerchant.City.PassiveIncomeSystem.LocalDemand(3));
+            for (int i = 4; i <= 100; i++)
+                Assert.AreEqual(.55f, i * FantasyMerchant.City.PassiveIncomeSystem.LocalDemand(i) -
+                    (i - 1) * FantasyMerchant.City.PassiveIncomeSystem.LocalDemand(i - 1), .0001f);
+        }
+
+        [Test]
+        public void ActiveHeroAbilities_BoundsAndCooldowns()
+        {
+            Assert.AreEqual(95, HeroStatsAndRingsRules.ShopPrice(100, "HR000"));
+            Assert.AreEqual(92, HeroStatsAndRingsRules.ShopPrice(100, "HR000", 3));
+            Assert.AreEqual(100, HeroStatsAndRingsRules.ShopPrice(100, "HR002"));
+            Assert.AreEqual(.32f, HeroSwing.Interval("HR002", .4f), .001f);
+            Assert.AreEqual(115, HeroSwing.Damage("HR003", 100, 1), .001f);
+            Assert.AreEqual(150, HeroSwing.Damage("HR005", 100, .249f));
+            Assert.AreEqual(100, HeroSwing.Damage("HR005", 100, .25f));
         }
 
         [TestCase("HR000", 130, 10)]

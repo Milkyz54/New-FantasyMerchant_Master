@@ -103,7 +103,6 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
-            EquipmentDurabilityStore.SetCurrent(outId, EquipmentDurabilityRules.DefaultMaxDurability);
 
             // The upgrade level is kept by item name. The new copy goes to the bag as a +0 stack of its own; resetting
             // the name as well took a +3 staff in the hand down to +0, and the 350 gold paid for it with it.
@@ -117,6 +116,8 @@ namespace FantasyMerchant.UI
             string heroId = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
             if (hero != null && hero.TryAddItem(heroId, outId, outQty, 0))
             {
+                FantasyMerchant.Equipment.EquipmentDurabilityStore.RegisterFresh(outId, outQty);
+                FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge.CaptureAndSave();
                 message = $"Crafted {display} x{outQty} → hero bag (I). Press Q to equip.";
                 return true;
             }
@@ -124,6 +125,8 @@ namespace FantasyMerchant.UI
             WardrobeSystem wardrobe = WardrobeSystem.Instance;
             if (wardrobe != null && wardrobe.TryDeposit(outId, outQty))
             {
+                FantasyMerchant.Equipment.EquipmentDurabilityStore.RegisterFresh(outId, outQty);
+                FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge.CaptureAndSave();
                 message = $"Crafted {display} x{outQty} → home wardrobe.";
                 return true;
             }

@@ -47,6 +47,15 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             string first = Play(1);
             Assert.AreEqual(first, Play(1));
             Assert.AreNotEqual(first, Play(2));
+            string DebtRun()
+            {
+                using (var sim = new EconomySimulator(Persona.All.Single(p => p.Name == "Poor Management"), Pace.Normal, 1))
+                {
+                    sim.Run(90);
+                    return string.Join(",", sim.Rows.Select(r => $"{r.Gold}/{r.Debt}"));
+                }
+            }
+            Assert.AreEqual(DebtRun(), DebtRun(), "Overdue loan damage must replay with the same seed.");
         }
 
         [Test]
@@ -160,6 +169,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 {
                     FromNothing(who, pace, text);
                     LoanAllSpent(who, pace, text);
+                    LoanAllSpent(who, pace, text, sellBack: true);
                 }
             }
 
@@ -208,10 +218,13 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 foreach (ItemDbEntry e in ItemDatabase.GetAllItemEntriesSnapshot().Where(e => e.npcBuyPrice > 0))
                 {
                     int basePrice = e.sellPrice > 0 ? e.sellPrice : e.npcBuyPrice;
-                    loops += sim.Market.QuoteSellTotal(e.id, 1, basePrice, MarketSellChannel.NpcShop) >= e.npcBuyPrice ? 1 : 0;
+                    int cheapest = FantasyMerchant.Hero.HeroStatsAndRingsRules.ShopPrice(e.npcBuyPrice, "HR000", 5);
+                    foreach (var channel in new[] { MarketSellChannel.NpcShop, MarketSellChannel.Market })
+                        if (sim.Market.QuoteSellTotal(e.id, 1, basePrice, channel) > cheapest) loops++;
                 }
 
-                text.Append($"Shop items that sell back for what they cost or more: {loops}\n");
+                Assert.Zero(loops);
+                text.Append($"Profitable discounted resale quotes across both channels: {loops}\n");
             }
 
             File.WriteAllText(Path.Combine(Folder(), "stress.txt"), text.ToString());
@@ -226,12 +239,19 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             }
         }
 
-        private static void LoanAllSpent(Persona who, Pace pace, StringBuilder text)
+        private static void LoanAllSpent(Persona who, Pace pace, StringBuilder text, bool sellBack = false)
         {
             using (var sim = new EconomySimulator(who, pace, 1, new Tuning { NoCraftToSell = true }, 0))
             {
                 sim.Finance.TryTakeLoan("STARTER_LOAN");
                 new List<string> { "RS001", "EC003", "EC003", "SE003" }.ForEach(id => sim.BuyBuilding(id));
+                if (sellBack)
+                {
+                    // Same liabilities, but recover some working capital using the actual sell-back command.
+                    var center = sim.Buildings.GetPlacedBuildings().Single(b => b.buildingId == "SE003");
+                    Assert.IsTrue(sim.Buildings.TrySellBackPlaced(center.instanceGuid));
+                    text.Append($"After selling SE003 (cash {sim.Ledger.Gold}) ");
+                }
                 sim.Run(40);
                 text.Append($"STARTER_LOAN all spent, {who.Name} {pace.Name}: worst {sim.Rows.Max(r => r.Overdue)} days late, ")
                     .Append($"damaged {sim.Buildings.GetPlacedBuildings().Count(b => b.isDamaged)}, debt day 10/20/30/40 ")
