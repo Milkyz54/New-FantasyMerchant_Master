@@ -132,27 +132,27 @@ owner ตัดสินตอนรวม (2026-12-21): เหยื่อช�
 
 ---
 
-## ขนาดโปรเจกต์ที่ `690e1a3` นับเฉพาะไฟล์ใน Git
+## ขนาดโปรเจกต์ที่ `ac15e04` (main 22 ธันวาคม 2026) นับเฉพาะไฟล์ใน Git
 
 | | จำนวน |
 |---|---|
-| สคริปต์ `.cs` ใน `Assets/Scripts` | **1,434** |
-| ไฟล์ `.cs` ใน `Assets/Tests` รวมไฟล์ช่วยทดสอบ | **454** |
+| สคริปต์ `.cs` ใน `Assets/Scripts` | **1,451** |
+| ไฟล์ `.cs` ใน `Assets/Tests` รวมไฟล์ช่วยทดสอบ | **470** |
 | ซีนเกมที่เปิดใช้ใน Build Settings | **21** — `Main` `CityIndoor` `Dungeon` `ForestZone` `LakeZone` `Barn` และ `ShopInterior_*` 15 ร้าน |
 | ไฟล์ข้อมูลใน `Assets/Resources/Data` ยกเว้น `.meta` | **71** |
 
-**สคริปต์แยกตามโฟลเดอร์** UI 386 · Farm 215 · City 104 · Combat 100 · Map 99 · Utilities 75 · Economy 63 · NPC 55 · World 48 · Core 40 · Hero 40 · House 39 · Tools 35 · Environment 28 · Equipment 28 · Fishing 24 · Inventory 21 · Ambient 17 · Player 17
+**สคริปต์แยกตามโฟลเดอร์** UI 388 · Farm 220 · City 105 · Map 101 · Combat 100 · Utilities 75 · Economy 63 · NPC 55 · World 48 · Hero 43 · Core 40 · House 40 · Tools 36 · Environment 28 · Equipment 28 · Fishing 25 · Inventory 21 · Ambient 18 · Player 17
 
 ---
 
 ## สถาปัตยกรรม — ระบบเชื่อมกันยังไง
 
-รูปแบบชื่อไฟล์ที่ใช้บ่อยใน `Assets/Scripts` ที่ `690e1a3`
+รูปแบบชื่อไฟล์ที่ใช้บ่อยใน `Assets/Scripts` ที่ `ac15e04` (main 22 ธันวาคม 2026)
 
 | ชนิด | จำนวน | หน้าที่ |
 |------|------|---------|
-| `*Rules.cs` | **358** | กฎคำนวณที่ทดสอบแยกจากฉากได้ |
-| `*Bridge.cs` | **492** | เชื่อมระบบเข้าด้วยกัน หลายตัวติดตั้งผ่าน `[RuntimeInitializeOnLoadMethod]` |
+| `*Rules.cs` | **368** | กฎคำนวณที่ทดสอบแยกจากฉากได้ |
+| `*Bridge.cs` | **495** | เชื่อมระบบเข้าด้วยกัน หลายตัวติดตั้งผ่าน `[RuntimeInitializeOnLoadMethod]` |
 | `*Host.cs` | **23** | MonoBehaviour ที่ทำงานใน Update หรือข้ามซีน |
 | `*System.cs` | **62** | ระบบหลักที่ถือ state |
 
