@@ -224,7 +224,8 @@ namespace FantasyMerchant.City
 
             float average = sum / (float)counted;
             average += BuildingCityBuffSentimentBridge.GetSentimentBonusPoints();
-            return average;
+            // Apply the floor after all buildings and bonuses, so negative scores enter Riot at 0%.
+            return Mathf.Max(0f, average);
         }
 
         private int ComputeNetCarbon()

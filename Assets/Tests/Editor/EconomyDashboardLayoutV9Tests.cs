@@ -48,6 +48,69 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void Alerts_FitRiotAlongsideUtilitiesAndFinancialWarnings()
+        {
+            RectTransform row = FindChild("Alerts");
+            var label = row.GetComponent<TextMeshProUGUI>();
+            string warnings = string.Join("\n", new[]
+            {
+                "Warning: no city power — build Power Station (UT001)",
+                "Warning: city sanitation offline — build Waste Center (UT002)",
+                "Warning: no water works — build Water Works (UT003)",
+                "Warning: no transport hub — build Transport Hub (UT004)",
+                "Warning: city in Riot (happiness 0%) — ALL building income blocked; raise happiness to restart it",
+                "Warning: loan delinquency 3 day(s)",
+                "Warning: unpaid maintenance 500G",
+                "Info: night economy — city traffic reduced",
+                "Warning: negative P&L today"
+            });
+            host.SetActive(true);
+            dashboard.PrepareAndToggle();
+            label.text = warnings;
+            label.ForceMeshUpdate();
+            Assert.GreaterOrEqual(label.textInfo.lineCount, 9);
+            Assert.IsFalse(label.isTextTruncated);
+            Assert.LessOrEqual(label.textBounds.size.y, row.rect.height, "All warnings must fit without clipping.");
+            Assert.GreaterOrEqual(Bottom(row), -FindChild("Panel").rect.height * 0.5f);
+            Assert.LessOrEqual(Top(row), Bottom(FindChild("CityBuffs")));
+        }
+
+        [Test]
+        public void WorldHint_HidesOnlyWhileDashboardIsVisible()
+        {
+            host.SetActive(true);
+            var player = new GameObject("HintPlayer") { tag = "Player" };
+            player.transform.SetParent(host.transform);
+            var camera = new GameObject("HintCamera", typeof(Camera)) { tag = "MainCamera" };
+            camera.transform.SetParent(host.transform);
+            camera.transform.position = new Vector3(0f, 0f, -10f);
+            var hints = player.AddComponent<InteractionHintUI>();
+            // EditMode does not dispatch MonoBehaviour messages for a runtime-only component.
+            const System.Reflection.BindingFlags flags =
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            typeof(InteractionHintUI).GetMethod("BuildUi", flags).Invoke(hints, null);
+            var update = typeof(InteractionHintUI).GetMethod("LateUpdate", flags);
+            Canvas canvas = hints.GetComponentInChildren<Canvas>(true);
+            InteractionHintRegistry.Register(hints, player.transform, null, 1, "E", "Interact");
+            try
+            {
+                update.Invoke(hints, null);
+                Assert.IsTrue(canvas.enabled, "The hint must be visible before opening L.");
+                dashboard.PrepareAndToggle();
+                Assert.IsTrue(FindChild("Panel").gameObject.activeInHierarchy);
+                update.Invoke(hints, null);
+                Assert.IsFalse(canvas.enabled, "The hint would cover the dashboard metrics.");
+                FindChild("CloseButton").GetComponent<Button>().onClick.Invoke();
+                update.Invoke(hints, null);
+                Assert.IsTrue(canvas.enabled, "The hint must return after X.");
+            }
+            finally
+            {
+                InteractionHintRegistry.Unregister(hints);
+            }
+        }
+
+        [Test]
         public void ThePanelIsBuiltAtAll()
         {
             Assert.IsTrue(dashboard.HasRuntimePanel, "EnsureRuntimeUi did not build the panel.");

@@ -15,6 +15,7 @@ namespace FantasyMerchant.UI
         private static InteractionHintUI instance;
 
         private Canvas rootCanvas;
+        private EconomyDashboard dashboard;
         private RectTransform panelRt;
         private Text hintText;
         private Font uiFont;
@@ -85,7 +86,13 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            if (!InteractionHintUiRules.ShouldShowHint(true, true, false))
+            if (dashboard == null)
+            {
+                dashboard = Object.FindFirstObjectByType<EconomyDashboard>(FindObjectsInactive.Include);
+            }
+
+            if ((dashboard != null && dashboard.IsPanelOpen)
+                || !InteractionHintUiRules.ShouldShowHint(true, true, false))
             {
                 Hide();
                 return;

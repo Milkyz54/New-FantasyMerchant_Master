@@ -43,6 +43,7 @@ namespace FantasyMerchant.UI
         private readonly List<string> statusHistory = new List<string>();
 
         public bool HasRuntimePanel => panelRoot != null && sparklineText != null;
+        internal bool IsPanelOpen => panelRoot != null && panelRoot.activeInHierarchy;
         internal TextMeshProUGUI TimeOfDayText => timeOfDayText;
         internal TextMeshProUGUI BalanceText => balanceText;
         internal TextMeshProUGUI IncomeText => incomeText;
