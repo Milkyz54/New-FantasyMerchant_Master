@@ -1,3 +1,4 @@
+using FantasyMerchant.Environment;
 using FantasyMerchant.Ambient;
 using FantasyMerchant.Map;
 using NUnit.Framework;
@@ -7,6 +8,28 @@ namespace FantasyMerchant.Tests.Editor
 {
     public sealed class CityIndoorSidewalkPathLayoutRulesTests
     {
+        [Test]
+        public void Chatter_AllSeasonsAndWeatherHaveVarietyAndNoNighttimeSun()
+        {
+            foreach (WeatherType sky in System.Enum.GetValues(typeof(WeatherType)))
+            foreach (SeasonType season in System.Enum.GetValues(typeof(SeasonType)))
+            foreach (bool night in new[] { false, true })
+            {
+                var options = new System.Collections.Generic.HashSet<string>();
+                for (int i = 0; i < 12; i++)
+                {
+                    string line = MarketChatter.Pick(sky, season, night, i);
+                    Assert.IsNotEmpty(line);
+                    if (night) StringAssert.DoesNotContain("แดด", line);
+                    options.Add(line);
+                }
+                Assert.GreaterOrEqual(options.Count, 3);
+            }
+            StringAssert.Contains("ผ้า", MarketChatter.Pick(WeatherType.Rainy, SeasonType.Summer, false, 0));
+            StringAssert.Contains("กองไฟ", MarketChatter.Pick(WeatherType.Freezing, SeasonType.Rainy, false, 1));
+            StringAssert.Contains("ร้อน", MarketChatter.Pick(WeatherType.Scorching, SeasonType.Winter, false, 0));
+        }
+
         [Test]
         public void MarketSlots_ClearDoorsAndStaySeparatedWithinVisibleStreets()
         {

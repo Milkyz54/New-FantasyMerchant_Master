@@ -1,7 +1,10 @@
 #if UNITY_EDITOR
+using FantasyMerchant.UI;
 using System.Collections;
 using FantasyMerchant.Ambient;
 using NUnit.Framework;
+using FantasyMerchant.Environment;
+using UnityEngine.UI;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -36,6 +39,56 @@ namespace FantasyMerchant.Tests.PlayMode
                 }
             }
             Assert.IsTrue(moved);
+        }
+
+        [UnityTest]
+        public IEnumerator VisibleResident_SpeaksThaiAndStopsWhenWeatherChanges()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/CityIndoor.unity",
+                new LoadSceneParameters(LoadSceneMode.Additive));
+            yield return null;
+            var crowd = GameObject.Find(PedestrianPopulationRules.PedestriansRootName).transform;
+            var host = new GameObject("MarketTest");
+            SceneManager.MoveGameObjectToScene(host, crowd.gameObject.scene);
+            var weather = FantasyMerchant.Farm.DailyCycleEnvironmentResolver.ResolveWeatherSystem(DailyCycleSystem.Instance)
+                ?? host.AddComponent<WeatherSystem>();
+            var oldSky = weather.CurrentWeather;
+            weather.RestoreSavedWeather(WeatherType.Freezing);
+            host.AddComponent<SeasonSystem>().Initialize(81);
+            var backdrop = Object.FindFirstObjectByType<OnboardingEntryWorldBackdropBridge>();
+            bool restoreBackdrop = backdrop && backdrop.enabled;
+            Camera cam = host.AddComponent<Camera>();
+            host.tag = "MainCamera";
+            var original = Camera.main;
+            bool restoreCamera = original && original != cam;
+            try
+            {
+                if (restoreBackdrop) backdrop.enabled = false;
+                if (restoreCamera) original.enabled = false;
+                cam.orthographic = true;
+                cam.orthographicSize = 8;
+                cam.transform.position = crowd.GetChild(0).position + Vector3.back * 10;
+                if (WelcomeModal.IsVisible) WelcomeModal.Hide();
+                if (OnboardingTitleScreenModal.IsVisible) OnboardingTitleScreenModal.Hide();
+                yield return new WaitForSeconds(4.5f);
+                var line = GameObject.Find("ResidentLine");
+                Assert.IsNotNull(line, $"camera={cam.transform.position}, first={crowd.GetChild(0).position}, blocked={FantasyMerchant.UI.InteractionHintSuppressRules.ShouldSuppressHintsRuntime()}, hero={FantasyMerchant.UI.HeroSpeechBubbleSingleActiveGuardRules.HasActiveBubble}, sky={weather.CurrentWeather}");
+                Text label = line.GetComponent<Text>();
+                Assert.IsTrue(label.font.HasCharacter('ก'), label.font.name);
+                Assert.IsFalse(label.raycastTarget);
+                Assert.IsTrue(label.cachedTextGenerator.vertexCount > 4);
+                StringAssert.IsMatch("หนาว|กองไฟ|เตาผิง|ซุป", label.text);
+                weather.RestoreSavedWeather(WeatherType.Scorching);
+                yield return null;
+                yield return null;
+                Assert.IsFalse(line.activeSelf);
+            }
+            finally
+            {
+                if (weather) weather.RestoreSavedWeather(oldSky);
+                if (restoreCamera && original) original.enabled = true;
+                if (restoreBackdrop && backdrop) backdrop.enabled = true;
+            }
         }
 
         [UnityTearDown]

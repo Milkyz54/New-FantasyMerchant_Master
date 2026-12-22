@@ -120,6 +120,7 @@ namespace FantasyMerchant.Ambient
             }
 
             GameObject root = new GameObject(PedestrianPopulationRules.PedestriansRootName);
+            root.AddComponent<MarketChatter>();
             SceneManager.MoveGameObjectToScene(root, scene);
             Transform shopLane = GameObject.Find(CityIndoorCommercialZoneLayoutRules.ShopLaneName)?.transform;
             if (shopLane != null)
