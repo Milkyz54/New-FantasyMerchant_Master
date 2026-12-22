@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 namespace FantasyMerchant.Ambient
 {
-    /// <summary>§Ac4 — keeps walking pedestrians toward desired count (one step per tick).</summary>
+    /// <summary>§Ac4 — keeps walking pedestrians toward desired count (one staggered group at a time).</summary>
     public static class PedestrianGradualPopulationFlush
     {
         private const float FlushIntervalSeconds = 0.4f;
@@ -38,41 +38,14 @@ namespace FantasyMerchant.Ambient
             s_nextFlushAt = Time.unscaledTime + FlushIntervalSeconds;
 
             s_desiredTarget = PedestrianDayNightRespawnRules.GetTargetPopulationCount();
-            int target = s_desiredTarget;
+            int target = Mathf.Clamp(s_desiredTarget, 0, CityIndoorSidewalkPathLayoutRules.Capacity);
             int current = PedestrianPopulationTransitionCoordinator.CountPopulation();
-            if (current == target)
+            if (current == target || PedestrianPopulationTransitionCoordinator.IsBusy)
             {
                 return;
             }
 
-            Bounds patrol = CityIndoorSidewalkPathLayoutRules.GetShopLaneWorldBounds();
-            Transform root = PedestrianSpawner.EnsurePopulationRoot(scene);
-
-            if (current > target)
-            {
-                TryWalkAwayOne(root, patrol);
-                return;
-            }
-
-            if (!PedestrianPopulationTransitionCoordinator.IsBusy)
-            {
-                PedestrianSpawner.SpawnWalkIn(scene, root, patrol, current, 0f);
-            }
-        }
-
-        private static void TryWalkAwayOne(Transform root, Bounds patrol)
-        {
-            for (int i = root.childCount - 1; i >= 0; i--)
-            {
-                Transform pedestrian = root.GetChild(i);
-                if (pedestrian.GetComponent<PedestrianWalkAwayTransition>() != null)
-                {
-                    continue;
-                }
-
-                PedestrianSpawner.BeginWalkAway(pedestrian, patrol, i, 0f);
-                return;
-            }
+            PedestrianPopulationTransitionCoordinator.ApplyTargetCount(scene, target);
         }
     }
 }

@@ -29,7 +29,7 @@ namespace FantasyMerchant.Ambient
 
         public static void ApplyTargetCount(Scene scene, int targetCount)
         {
-            if (!scene.IsValid()
+            if (IsBusy || !scene.IsValid()
                 || !string.Equals(scene.name, CityNavContext.CityIndoorSceneName, System.StringComparison.OrdinalIgnoreCase))
             {
                 return;
@@ -40,6 +40,7 @@ namespace FantasyMerchant.Ambient
                 return;
             }
 
+            targetCount = Mathf.Clamp(targetCount, 0, CityIndoorSidewalkPathLayoutRules.Capacity);
             Bounds patrol = CityIndoorSidewalkPathLayoutRules.GetShopLaneWorldBounds();
             Transform root = PedestrianSpawner.EnsurePopulationRoot(scene);
             int current = root.childCount;

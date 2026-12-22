@@ -31,6 +31,30 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void BrowsingSpots_AreInsideSlotsAndBesideEntrances()
+        {
+            var lane = CityIndoorSidewalkPathLayoutRules.GetShopLaneWorldBounds();
+            int count = 0;
+            for (int i = 0; i < 30; i++)
+            {
+                var slot = CityIndoorSidewalkPathLayoutRules.GetPatrolSlot(lane, i);
+                if (!CityIndoorSidewalkPathLayoutRules.TryShopStop(slot, out var point)) continue;
+                Assert.IsTrue(slot.Contains(point));
+                bool near = false;
+                foreach (var shop in ShopInteriorRegistry.Interiors)
+                {
+                    if (!CityIndoorCommercialZoneLayoutRules.TryGetShopDoorWorldPosition(shop.DoorName, out var door)) continue;
+                    Assert.Greater(Vector3.Distance(door, point), 1.5f);
+                    near |= Vector3.Distance(door, point) < 2.8f;
+                }
+                Assert.IsTrue(near);
+                count++;
+            }
+            Assert.GreaterOrEqual(count, 10);
+            Assert.Less(count, 30);
+        }
+
+        [Test]
         public void MarketSlots_ClearDoorsAndStaySeparatedWithinVisibleStreets()
         {
             Bounds lane = CityIndoorSidewalkPathLayoutRules.GetShopLaneWorldBounds();
@@ -47,7 +71,8 @@ namespace FantasyMerchant.Tests.Editor
                 foreach (float doorY in new[] { 3f, -2f, -4.2f, -7f })
                     Assert.Greater(Mathf.Abs(slot.center.y - doorY), slot.extents.y + 0.5f);
                 Vector3 entry = PedestrianTransitionLayoutRules.GetEntryWorldPoint(lane, i);
-                Assert.AreEqual(slot.center.y, entry.y);
+                Assert.AreEqual(row[0].y, entry.y);
+                Assert.Greater(Mathf.Abs(slot.center.y - entry.y), slot.extents.y + .5f);
                 Assert.GreaterOrEqual(entry.x - 0.5f, -36f);
                 for (int j = 0; j < i; j++)
                 {

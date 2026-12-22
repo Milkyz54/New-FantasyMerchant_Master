@@ -66,6 +66,7 @@ namespace FantasyMerchant.Ambient
 
             Bounds patrol = CityIndoorSidewalkPathLayoutRules.GetShopLaneWorldBounds();
             int count = PedestrianDayNightMultiplier.ScalePedestrianCount(PedestrianPopulationRules.BasePedestrianCount);
+            count = Mathf.Min(count, CityIndoorSidewalkPathLayoutRules.Capacity);
             Transform parent = GetOrCreateParent(scene);
             for (int i = 0; i < count; i++)
             {
@@ -88,7 +89,6 @@ namespace FantasyMerchant.Ambient
             go.transform.SetParent(parent, true);
             ApplyVisual(go, PedestrianColors[index % PedestrianColors.Length]);
             PedestrianWalkInTransition walkIn = go.AddComponent<PedestrianWalkInTransition>();
-            entry.y = destination.y;
             go.transform.position = entry;
             walkIn.Configure(destination, slot, delaySeconds);
         }
@@ -106,7 +106,7 @@ namespace FantasyMerchant.Ambient
             }
 
             Vector3 exit = PedestrianTransitionLayoutRules.GetExitWorldPoint(patrol, slotIndex);
-            exit.y = pedestrian.position.y;
+            exit.y = CityIndoorSidewalkPathLayoutRules.StreetCenter(pedestrian.position.y);
             PedestrianWalkAwayTransition walkAway = pedestrian.gameObject.AddComponent<PedestrianWalkAwayTransition>();
             walkAway.Configure(exit, delaySeconds);
         }
@@ -142,7 +142,7 @@ namespace FantasyMerchant.Ambient
 
             ApplyVisual(go, PedestrianColors[index % PedestrianColors.Length]);
             ShopNpcWander wander = go.AddComponent<ShopNpcWander>();
-            wander.Configure(slot);
+            wander.ConfigureMarket(slot);
         }
 
         private static Vector3 RandomPointInBounds(Bounds bounds)

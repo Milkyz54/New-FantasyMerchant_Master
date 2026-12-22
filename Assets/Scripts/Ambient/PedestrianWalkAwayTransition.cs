@@ -12,13 +12,11 @@ namespace FantasyMerchant.Ambient
         private Color baseColor;
         private bool configured;
         private bool finished;
-        private float walkingSince;
-        private float maxWalkSeconds;
+        public bool Started { get; private set; }
 
         public void Configure(Vector3 exit, float delaySeconds)
         {
             exitWorld = exit;
-            maxWalkSeconds = Vector3.Distance(transform.position, exit) / PedestrianTransitionLayoutRules.WalkSpeed + 2f;
             startAt = Time.time + Mathf.Max(0f, delaySeconds);
             spriteRenderer = GetComponent<SpriteRenderer>();
             if (spriteRenderer != null)
@@ -43,22 +41,13 @@ namespace FantasyMerchant.Ambient
                 return;
             }
 
-            if (walkingSince <= 0f)
-            {
-                walkingSince = Time.time;
-            }
-
-            if (Time.time - walkingSince >= maxWalkSeconds)
-            {
-                FinishAndDestroy();
-                return;
-            }
-
             Vector3 pos = transform.position;
-            Vector3 next = Vector3.MoveTowards(
-                pos,
-                exitWorld,
+            Vector3 corner = new Vector3(pos.x, exitWorld.y, 0f);
+            if (!Started && !PedestrianTransitionLayoutRules.HasRoom(transform, corner)) return;
+            Started = true;
+            Vector3 next = Vector3.MoveTowards(pos, Mathf.Abs(pos.y - exitWorld.y) < .001f ? exitWorld : corner,
                 PedestrianTransitionLayoutRules.WalkSpeed * Time.deltaTime);
+            if (!PedestrianTransitionLayoutRules.HasRoom(transform, new Vector3(next.x, exitWorld.y, 0f))) return;
             next.z = 0f;
             transform.position = next;
 

@@ -1,4 +1,5 @@
 using FantasyMerchant.UI;
+using FantasyMerchant.Ambient;
 using FantasyMerchant.World;
 using UnityEngine;
 
@@ -18,12 +19,26 @@ namespace FantasyMerchant.NPC
         private Vector3 target;
         private float waitUntil;
 
+        private bool market;
+        private bool approachingShop;
+        private Vector3 shopStop;
+        private int walksBeforeStop;
+        private static readonly System.Random BrowseRandom = new System.Random();
+        public bool Browsing { get; private set; }
+
+        public void ConfigureMarket(Bounds bounds)
+        {
+            market = true;
+            walksBeforeStop = BrowseRandom.Next(1, 6);
+            Configure(bounds);
+        }
+
         public void Configure(Bounds bounds)
         {
             patrolBounds = bounds;
             patrolBounds.extents = new Vector3(
                 Mathf.Max(0.25f, patrolBounds.extents.x),
-                Mathf.Max(0.25f, patrolBounds.extents.y),
+                market ? bounds.extents.y : Mathf.Max(0.25f, patrolBounds.extents.y),
                 0f);
             hasBounds = true;
             PickNextTarget();
@@ -42,20 +57,35 @@ namespace FantasyMerchant.NPC
                 return;
             }
 
+            Browsing = false;
             Vector3 pos = transform.position;
             Vector3 next = Vector3.MoveTowards(pos, target, moveSpeed * Time.deltaTime);
             next.z = 0f;
-            transform.position = NpcMovementBlockingBridge.ClampPosition(transform, pos, next);
+            Vector3 resolved = NpcMovementBlockingBridge.ClampPosition(transform, pos, next);
+            transform.position = market ? patrolBounds.ClosestPoint(resolved) : resolved;
 
-            if ((next - target).sqrMagnitude <= arriveDistance * arriveDistance)
+            if (((market ? transform.position : next) - target).sqrMagnitude <= arriveDistance * arriveDistance)
             {
-                waitUntil = Time.time + Random.Range(waitMinSeconds, waitMaxSeconds);
+                Browsing = approachingShop;
+                if (Browsing) transform.position = shopStop;
+                waitUntil = Time.time + (Browsing ? BrowseRandom.Next(3, 7) : Random.Range(waitMinSeconds, waitMaxSeconds));
                 PickNextTarget();
             }
         }
 
         private void PickNextTarget()
         {
+            approachingShop = false;
+            if (market && --walksBeforeStop <= 0)
+            {
+                walksBeforeStop = BrowseRandom.Next(4, 9);
+                if (CityIndoorSidewalkPathLayoutRules.TryShopStop(patrolBounds, out shopStop))
+                {
+                    approachingShop = true;
+                    target = shopStop;
+                    return;
+                }
+            }
             Vector3 min = patrolBounds.min;
             Vector3 max = patrolBounds.max;
             target = new Vector3(
