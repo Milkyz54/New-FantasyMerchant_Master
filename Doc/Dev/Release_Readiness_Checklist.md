@@ -1,6 +1,6 @@
 # Fantasy Merchant - Release Readiness Checklist
 
-> [22 ธันวาคม 2026 · เศรษฐกิจ หนี้ ความทนรายฮีโร่และฉาก Dungeon จริง](Weather_Economy_Handoff_2026-12-21.md) · integration/home-mac-2026-12-21 · Mac ผ่าน 2,196 กรณีรวม Explicit · ยังไม่รวม main · Windows รอเครื่องบ้าน · ตัวเลขเก่าเป็นประวัติ
+> [22 ธันวาคม 2026 · เศรษฐกิจ หนี้ ความทนรายฮีโร่และฉาก Dungeon จริง](Weather_Economy_Handoff_2026-12-21.md) · integration/home-mac-2026-12-21 · Mac ผ่าน 2,196 กรณีรวม Explicit · รวมเข้า `main` แล้วที่ `40e6d50` · Windows รอเครื่องบ้าน · ตัวเลขเก่าเป็นประวัติ
 
 > **21 ธันวาคม 2026 เวลา 21:21 น. ไทย** [บันทึกงานและรายการตรวจหลังรวม 19 หมวด](Weather_Economy_Handoff_2026-12-21.md) · feature/v9-weather-synergy · Mac ผ่าน EditMode 2,028/2,028 และ PlayMode 71/71 ปรับชั้น 1–10, WT002 และฟาร์ม จำลอง 120 × 120 วัน ยังรอตรวจ Windows และงานที่บ้าน ผลรอบก่อนด้านล่างเป็นประวัติ
 
