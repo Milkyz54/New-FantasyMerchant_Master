@@ -136,7 +136,7 @@ namespace FantasyMerchant.UI
             // matchWidthOrHeight 0 - scale purely by width. In a Game view that is wide and short the
             // 640-tall panel was blown up past the top and bottom of the screen, taking the title, the
             // Balance row and "Income today" off-screen with it. Matching height instead keeps the whole
-            // panel inside any viewport, because 640 is well under the 1080 it scales against.
+            // panel inside any viewport, including the full warning list at the bottom.
             CanvasScaler scaler = canvasHost.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -148,7 +148,9 @@ namespace FantasyMerchant.UI
             Image backdropImg = backdrop.AddComponent<Image>();
             backdropImg.color = new Color(0f, 0f, 0f, 0.5f);
 
-            Vector2 panelSize = new Vector2(720f, 640f);
+            // Utilities, Riot, debt, maintenance, night/tourism and P&L can all report together.
+            const float alertsHeight = 160f;
+            Vector2 panelSize = new Vector2(720f, 600f + alertsHeight);
             GameObject panel = CreateUiObject("Panel", canvasHost.transform);
             RectTransform panelRt = panel.GetComponent<RectTransform>();
             panelRt.sizeDelta = panelSize;
@@ -196,6 +198,7 @@ namespace FantasyMerchant.UI
                 new Vector2(200f, detailRowY));
 
             float panelBottom = -panelSize.y * 0.5f;
+            float alertsTop = panelBottom + 2f + alertsHeight;
 
             GameObject clearGo = CreateUiObject("ClearStatusButton", panel.transform);
             RectTransform clearRt = clearGo.GetComponent<RectTransform>();
@@ -210,13 +213,13 @@ namespace FantasyMerchant.UI
             // +118 / +90 / +108 / +44 with heights 32 / 32 / 56 / 64, so the City buffs block ran straight
             // through both the loan line and the delinquency line and all three were unreadable at once.
             bindings.LoanStatusText = CreateLabel(panel.transform, "Loan", "Loan: none",
-                new Vector2(0f, panelBottom + 140f), 14, FontStyles.Normal, 280f, 26f);
+                new Vector2(0f, alertsTop + 98f), 14, FontStyles.Normal, 280f, 26f);
             bindings.DelinquencyStatusText = CreateLabel(panel.transform, "Delinquency", "Delinquency: 0 day(s)",
-                new Vector2(0f, panelBottom + 110f), 14, FontStyles.Normal, 280f, 26f);
+                new Vector2(0f, alertsTop + 68f), 14, FontStyles.Normal, 280f, 26f);
             bindings.CityBuffText = CreateLabel(panel.transform, "CityBuffs", "City buffs: —",
-                new Vector2(0f, panelBottom + 70f), 13, FontStyles.Bold, 640f, 48f);
+                new Vector2(0f, alertsTop + 28f), 13, FontStyles.Bold, 640f, 48f);
             bindings.AlertsText = CreateLabel(panel.transform, "Alerts", "OK: no economy alerts",
-                new Vector2(0f, panelBottom + 22f), 13, FontStyles.Italic, 640f, 40f);
+                new Vector2(0f, panelBottom + 2f + alertsHeight * 0.5f), 13, FontStyles.Italic, 640f, alertsHeight);
 
             canvasHost.SetActive(false);
             return bindings;

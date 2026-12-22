@@ -38,6 +38,7 @@ namespace FantasyMerchant.UI
         [SerializeField, Min(0f)] private float sleepButtonDebounceSeconds = 0.25f;
         [SerializeField] private CanvasGroup panelCanvasGroup;
 
+        private bool openingFromShow;
         private bool isSleeping;
         private float hpRestorePercent = 1f;
         private float staminaRestorePercent = 1f;
@@ -86,7 +87,11 @@ namespace FantasyMerchant.UI
             EnsurePanelCanvasGroup();
             BindButtons();
             SleepSequence.OnWakeFadeToClearComplete += HandleForcedSleepWake;
-            gameObject.SetActive(false);
+            // Main starts inactive, so the first Show can be what invoked Awake.
+            if (!openingFromShow)
+            {
+                gameObject.SetActive(false);
+            }
         }
 
         private void OnDestroy()
@@ -151,7 +156,9 @@ namespace FantasyMerchant.UI
 
             SetPanelVisibleState(true);
             EnsureCloseButtonVisible();
+            openingFromShow = true;
             gameObject.SetActive(true);
+            openingFromShow = false;
             panelShownAtTime = Time.unscaledTime;
 
             // Prevent Submit/keyboard focus from auto-clicking Sleep immediately.

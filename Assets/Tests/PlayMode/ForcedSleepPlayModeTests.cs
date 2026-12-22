@@ -127,6 +127,35 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Bed_FirstShowOpensInactivePanel_AndCloseDoesNotEndTheDay()
+        {
+            root = new GameObject("Canvas", typeof(Canvas));
+            root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            if (UnityEngine.EventSystems.EventSystem.current == null)
+            {
+                root.AddComponent<UnityEngine.EventSystems.EventSystem>();
+            }
+
+            // Main starts with the bed panel inactive. The first Show triggers its Awake.
+            var panel = new GameObject("SleepPanel", typeof(RectTransform));
+            panel.SetActive(false);
+            panel.transform.SetParent(root.transform, false);
+            SleepPanel bed = panel.AddComponent<SleepPanel>();
+
+            bed.Show();
+            yield return null;
+            Assert.IsTrue(panel.activeInHierarchy, "One interaction at the bed should be enough.");
+            Assert.IsTrue(panel.transform.Find("SleepButton").GetComponent<Button>().IsInteractable());
+            panel.transform.Find("CloseButton").GetComponent<Button>().onClick.Invoke();
+            Assert.IsFalse(panel.activeSelf);
+            Assert.IsFalse(bed.IsEndingTheDay);
+
+            bed.Show();
+            yield return null;
+            Assert.IsTrue(panel.activeInHierarchy);
+        }
+
+        [UnityTest]
         public IEnumerator TheSummary_IsOnScreen_EvenWhenItsPanelWasNeverOpenedBefore()
         {
             cycleHost = new GameObject("Cycle");

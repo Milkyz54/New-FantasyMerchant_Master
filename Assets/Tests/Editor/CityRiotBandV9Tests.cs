@@ -144,6 +144,22 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(0.9f, houses.GetPassiveIncomeMultiplier(), 0.001f);
         }
 
+        [TestCase("PR001", "PR001")]
+        [TestCase("PR003", "PR002")]
+        public void NegativeCityAverage_UsesZeroForBothRiotAndDashboard(string first, string second)
+        {
+            CityScoreManager city = BuildCity(first, second);
+            Assert.AreEqual(0f, city.GetLastSentimentScore());
+            Assert.IsTrue(city.BlocksProduction());
+            Assert.AreEqual(0.9f, city.GetPassiveIncomeMultiplier(), 0.001f);
+
+            var alerts = new List<string>();
+            EconomyDashboardSentimentAlertBridge.CollectSentimentAlerts(alerts);
+            Assert.AreEqual(1, alerts.Count);
+            StringAssert.Contains("Riot", alerts[0]);
+            StringAssert.Contains("happiness 0%", alerts[0]);
+        }
+
         /// <summary>An average is rarely a whole number, and 9.2 matched no band: paid in full, no riot, no warning.</summary>
         [TestCase(9.2f, 0.9f, true)]
         [TestCase(9.8f, 0.9f, false)]
