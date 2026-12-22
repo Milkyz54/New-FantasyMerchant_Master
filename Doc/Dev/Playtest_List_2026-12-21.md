@@ -8,7 +8,7 @@ owner: "แก้ที่ หมดเลย เทสทีเดียว" ·
 
 | เรื่อง | รายละเอียด |
 |---|---|
-| สาขาที่ใช้เทส | `integration/home-mac-2026-12-21` บน GitHub · ทดสอบฐาน `40e6d50` พร้อมจุดแก้ Windows ในเครื่อง |
+| สาขาที่ใช้เทส | `main` ที่ `107d4d8` รวม `integration/home-mac-2026-12-21` ที่ `df7752f` เข้ากับงานตลาดและป่าที่ `6ebbf6f` |
 | งานที่รวมอยู่ในสาขานี้ | §16.3 ตัวจำลอง (`feature/v9-163-economy-simulation`) · §BALANCE-163 และ §FIX-15 (`feature/v9-163-balance-fixes`) · ระบบอากาศ (`feature/v9-home-weather-audit`) · งาน Mac (`feature/v9-weather-synergy` `87bb438` ซึ่งมี `feature/v9-synergy` และตัวจำลองดันเจี้ยน `9c9ed5a` = "local 7111971") |
 | `main` | ฐานก่อนรวม `6ebbf6f` มีงานตลาดและป่าต่อจาก `40e6d50` แล้ว · owner อนุมัติเมื่อ 22 ธ.ค. ให้ใช้ผล QA รอบนี้เป็นเกณฑ์รวมและ push · คง 53 ช่องไว้รอเล่นด้วยมือ |
 | เทสอัตโนมัติ (Windows, 2026-12-21) | EditMode 2,106/2,108 (2 ตัวที่ข้ามเป็นตัวจำลอง [Explicit] รันแยกแล้วผ่าน) · PlayMode 71/71 |
@@ -17,8 +17,8 @@ owner: "แก้ที่ หมดเลย เทสทีเดียว" ·
 | กฎ | `AGENTS.md` (feature freeze · ไฟล์ล็อก · ตอบ 📗📙📕 ก่อนเปลี่ยนพฤติกรรม) · `Doc/Dev/Project_Systems_Status.md` ชนะแผนเสมอ |
 | เซฟจริงของ owner | Registry `HKCU\Software\Unity\UnityEditor\MilkyzStudio\FantasyMerchant` (27 คีย์) · ก่อนรันเทสบน Windows ให้เปลี่ยน `companyName` ใน `ProjectSettings/ProjectSettings.asset` เป็นชื่อ QA ชั่วคราว แล้วคืนเป็น `MilkyzStudio` ก่อน commit · ห้าม commit ค่า QA |
 | สำรองก่อนรวม | `C:\Users\ADMin\Documents\FantasyMerchant_Backups\2026-12-21-home` (bundle ทุกสาขา · patch · เซฟ `.reg`) |
-| บันทึกรายละเอียด | `Doc/Documentation/World_Navigation_Collision_Integration_Checkpoints.md` (§BALANCE-163 · §FIX-15 · §WEATHER-AUDIT · §INTEGRATION-1221 · §WIN-1222 · §RIOT-1222 · §BED-1222 · §DUNGEON-1222 · §PLAYTEST-1222 · §DASHBOARD-1222) · `Doc/Dev/Weather_Economy_Handoff_2026-12-21.md` (19 หมวดของ Mac) · `Doc/Dev/Economy_Simulation_16_3.md` (รอบ 6) |
-| ขั้นตอนที่อนุมัติ 22 ธ.ค. | เมื่อ QA ผ่าน ให้ merge `--no-ff` เข้า `main` แล้วรัน EditMode, PlayMode และ Explicit อีกครั้งก่อน push |
+| บันทึกรายละเอียด | `Doc/Documentation/World_Navigation_Collision_Integration_Checkpoints.md` (§BALANCE-163 · §FIX-15 · §WEATHER-AUDIT · §INTEGRATION-1221 · §WIN-1222 · §RIOT-1222 · §BED-1222 · §DUNGEON-1222 · §PLAYTEST-1222 · §DASHBOARD-1222 · §MAIN-1222) · `Doc/Dev/Weather_Economy_Handoff_2026-12-21.md` (19 หมวดของ Mac) · `Doc/Dev/Economy_Simulation_16_3.md` (รอบ 6) |
+| ผลหลังรวม 22 ธ.ค. | merge `--no-ff` แล้ว · บน `main` รันซ้ำผ่านครบ 2,209 ชื่อเดียวกับก่อนรวม · บิลด์ Windows 64 บิตเปิดและปิดได้ |
 | ถ้า owner เจอปัญหา | ตรวจไฟล์ต้นเหตุก่อน · แก้เฉพาะจุด ไม่ rewrite ทั้งไฟล์ · เพิ่มเทส · รันซ้ำ · บันทึกใน checkpoint · ถามก่อนถ้าเป็นระบบใหม่หรือเปลี่ยนความหมายตัวเลข |
 
 ## ก่อนเริ่มเทส (owner)
