@@ -48,7 +48,7 @@ namespace FantasyMerchant.Fishing
             const int h = 72;
             Rect r = new Rect((Screen.width - w) * 0.5f, Screen.height - 132f, w, h);
             GUI.Box(r, GUIContent.none);
-            GUI.Label(new Rect(r.x + 8f, r.y + 6f, w - 16f, 22f), "Press F to fish (bait required in [I])");
+            GUI.Label(new Rect(r.x + 8f, r.y + 6f, w - 16f, 22f), $"[F] {spot.ZoneRarity} fishing (bait required in [I])");
             SeasonType season = FishingSpotWinterHintRules.ResolveCurrentSeason();
             if (FishingSpotWinterHintRules.IsSpotFrozen(spot, season))
             {

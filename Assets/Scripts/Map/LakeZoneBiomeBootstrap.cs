@@ -43,6 +43,7 @@ namespace FantasyMerchant.Map
             StyleGround(root, "ForestTrail", LakeZoneBiomeLayoutRules.DesertGroundScale,
                 LakeZoneBiomeLayoutRules.DesertGroundColor, 0);
             EnsureSeaZone(root);
+            if (!root.GetComponent<LakeShoreLife>()) root.gameObject.AddComponent<LakeShoreLife>();
             SetInactive("ForestExitPortal");
             SetInactive("DungeonGate");
             SetInactive("KappaNpcPlaceholder");

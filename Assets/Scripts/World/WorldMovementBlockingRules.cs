@@ -108,8 +108,9 @@ namespace FantasyMerchant.World
             }
 
             // A legacy spawn inside new scenery can step out, but never leap over a second obstacle.
-            bool forest = WorldMovementBlockingScenePolicyRules.IsForestScene();
-            if (forest && WorldMovementTagBlockingRules.OverlapsSolid(from, radius, ignoreCollider))
+            bool guardTerrain = WorldMovementBlockingScenePolicyRules.IsForestScene()
+                || WorldMovementBlockingScenePolicyRules.IsLakeBiomeScene();
+            if (guardTerrain && WorldMovementTagBlockingRules.OverlapsSolid(from, radius, ignoreCollider))
             {
                 to = Vector2.MoveTowards(from, to, radius);
                 // At an edge, only let a trapped body retreat. A centre already inside
@@ -132,17 +133,17 @@ namespace FantasyMerchant.World
                 return to;
             }
 
-            // Sliding must not skip a narrow forest obstacle when the endpoint is clear.
+            // Sliding must not skip a narrow forest or shore obstacle when the endpoint is clear.
             Vector2 slideX = new Vector2(to.x, from.y);
             if (!WouldBlockPosition(slideX, radius, selfInstanceId, ignoreCollider)
-                && (!forest || !WorldMovementTagBlockingRules.SegmentHitsSolid(from, slideX, radius, ignoreCollider)))
+                && (!guardTerrain || !WorldMovementTagBlockingRules.SegmentHitsSolid(from, slideX, radius, ignoreCollider)))
             {
                 return slideX;
             }
 
             Vector2 slideY = new Vector2(from.x, to.y);
             if (!WouldBlockPosition(slideY, radius, selfInstanceId, ignoreCollider)
-                && (!forest || !WorldMovementTagBlockingRules.SegmentHitsSolid(from, slideY, radius, ignoreCollider)))
+                && (!guardTerrain || !WorldMovementTagBlockingRules.SegmentHitsSolid(from, slideY, radius, ignoreCollider)))
             {
                 return slideY;
             }

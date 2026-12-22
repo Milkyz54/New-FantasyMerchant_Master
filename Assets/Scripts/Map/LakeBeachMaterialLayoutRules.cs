@@ -10,7 +10,7 @@ namespace FantasyMerchant.Map
         public static readonly Vector3 BeachPickupsRootLocalPosition = new Vector3(5f, -3.2f, 0f);
         public static readonly Vector3 ShellPickupLocal = new Vector3(-2.5f, 0.15f, 0f);
         public static readonly Vector3 StarfishPickupLocal = new Vector3(1.2f, -0.1f, 0f);
-        public static readonly Vector3 ShellPickupSecondLocal = new Vector3(3.8f, 0.05f, 0f);
+        public static readonly Vector3 ShellPickupSecondLocal = new Vector3(-.7f, .08f, 0f);
 
         public static readonly Vector3 PickupScale = new Vector3(1.1f, 1.1f, 1f);
         public static readonly Color ShellColor = new Color(0.92f, 0.88f, 0.78f, 1f);
