@@ -65,7 +65,7 @@ namespace FantasyMerchant.Ambient
             }
 
             Bounds patrol = CityIndoorSidewalkPathLayoutRules.GetShopLaneWorldBounds();
-            int count = PedestrianDayNightMultiplier.ScalePedestrianCount(PedestrianPopulationRules.BasePedestrianCount);
+            int count = PedestrianDayNightRespawnRules.GetTargetPopulationCount();
             count = Mathf.Min(count, CityIndoorSidewalkPathLayoutRules.Capacity);
             Transform parent = GetOrCreateParent(scene);
             for (int i = 0; i < count; i++)

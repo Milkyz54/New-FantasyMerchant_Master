@@ -8,6 +8,19 @@ namespace FantasyMerchant.Tests.Editor
     public sealed class PedestrianEveningDepartRulesTests
     {
         [Test]
+        public void DawnRampsUpAndDepartureNeverReverses()
+        {
+            int Count(int t) => PedestrianEveningDepartRules.ResolveTargetCount(12, t / 60, t % 60);
+            Assert.AreEqual(0, Count(300));
+            Assert.Greater(Count(360), 0);
+            Assert.Less(Count(360), Count(480));
+            for (int t = 301; t <= 480; t++) Assert.GreaterOrEqual(Count(t), Count(t - 1));
+            for (int t = 1020; t <= 1290; t++) Assert.LessOrEqual(Count(t), Count(t - 1));
+            Assert.AreEqual(0, Count(1290));
+            Assert.AreEqual(0, Count(60));
+        }
+
+        [Test]
         public void AtHour17_TargetIsBelowDayCount()
         {
             int target = PedestrianEveningDepartRules.ResolveTargetCount(

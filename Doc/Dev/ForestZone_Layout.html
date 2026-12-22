@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang=th><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>ForestZone • ผังป่าและลำธาร</title>
+<style>
+body{background:#f7f4e9;color:#193f35;font:17px system-ui;margin:4vw auto;width:94%;max-width:1240px}h1{font-size:clamp(25px,4vw,44px);margin:10px 0}small{color:#536755}svg{width:100%;display:block;min-width:840px}section{overflow:auto;border-radius:20px;background:#143d32;margin:20px 0}text{font:16px system-ui;fill:#fff6d8;text-anchor:middle;paint-order:stroke;stroke:#153b32;stroke-width:4;stroke-linejoin:round}button{border-radius:30px;border:1px solid #658477;background:#fffdf5;color:#194d3f;font:inherit;padding:6px 18px;margin:3px;cursor:pointer}button[aria-pressed=true]{background:#245d4d;color:white}footer{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:24px}b{color:#946426}p{margin:6px 0}article{border-top:2px solid #d9cfb2;padding-top:12px}
+</style>
+<small>FANTASY MERCHANT　/　FOREST ZONE　 ·　22 DEC 2026</small>
+<h1>น้ำตกเหนือป่าและลำธาร</h1>
+<p>ขอบป่า 72 × 22 หน่วย　·　X −36 ถึง 36　·　Y −11 ถึง 11</p>
+<div id=controls></div>
+<section><svg id=plan viewBox="0 0 1224 438" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" stroke="#e8f9c3" opacity=".1" fill="none"/></pattern></defs>
+<rect x="36" y="42" width="1152" height="352" rx="10" fill="#37694b"/><rect x="36" y="42" width="1152" height="352" fill="url(#grid)"/>
+<g transform="translate(612 218) scale(16 -16)">
+<g id="routes" fill="none" stroke="#eace83" stroke-width=".28" stroke-dasharray=".6 .5"><path d="M-32 -6H32 M0 -6V-9"/></g>
+<rect id="gather" x="-12" y="-7" width="24" height="14" fill="#c4e396" fill-opacity=".1" stroke="#d7eb93" stroke-width=".1" stroke-dasharray=".3 .3"/>
+<rect x="-3" y="1.5" width="6" height="3" fill="#42a8bd" rx=".6"/>
+<path d="M-4.5 9.8V8 C-6 6 -1 7.5 0 4" stroke="#7cddd7" fill="none" stroke-width="1.8"/>
+<path d="M-4.5 10.5V7.8" stroke="#c6fdfa" stroke-width="2.4"/>
+<g id="rocks"></g><g id="animals"></g>
+<g fill="#f8da8f" stroke="#845927" stroke-width=".25"><circle cx="-32" cy="-6" r=".8"/><circle cx="32" cy="-6" r=".8"/><circle cy="-9" r=".8"/></g>
+</g>
+<text x="536" y="29">น้ำตก</text><text x="645" y="120">ลำธาร</text><text x="612" y="177">แอ่งน้ำเดิม</text>
+<text x="100" y="351">กลับเมือง</text><text x="1124" y="351">ดันเจี้ยน</text><text x="612" y="422">ทะเลสาบ</text>
+<text x="612" y="272">พื้นที่สุ่มของป่าเดิม</text></svg></section>
+<footer><article><b>ทางเชื่อมเดิม</b><p>ซ้าย (−32, −6) กลับเมือง ขวา (32, −6) เข้าดันเจี้ยน ด้านล่าง (0, −9) ไปทะเลสาบ เส้นประสีทองเป็นแนวแนะนำ</p></article>
+<article><b>พื้นที่สัตว์</b><p>วงรีแสดงบริเวณเดินเล่นโดยประมาณ สุ่ม 3–6 ตัวต่อครั้ง อยู่ครบสามชนิด ไม่มีภารกิจหรือของดรอป</p></article>
+<article><b>ภูมิประเทศ</b><p>จุดสีเทาคือกลุ่มโขดหิน น้ำไหลจากทิศเหนือลงแอ่งเดิม พื้นตกแต่งเดินผ่านได้ ไม่เพิ่มจุดตกปลา</p></article></footer>
+<p><small>ผังอ้างอิงพิกัดในโค้ด ขยายสัญลักษณ์ให้อ่านง่าย ไม่ใช่ภาพหน้าจอจาก Unity</small></p>
+<script>
+for(const [x,y] of [[-6,7.8],[-3,8],[-1.9,7.6],[-3.8,5.7],[1.6,5],[-25,3],[22,8],[30,1],[-17,-9],[16,-9]])document.querySelector('#rocks').innerHTML+='<ellipse cx="'+x+'" cy="'+y+'" rx=".84" ry=".5" fill="#b4b9ab" stroke="#40515a" stroke-width=".18"/>'
+for(const [x,y,t,c] of [[-19,1,'กระต่าย','#fff4df'],[14,8,'นก','#a1ddff'],[26,3,'กระรอก','#ffb077'],[18,-2,'กระต่าย','#fff4df'],[-28,7,'นก','#a1ddff'],[-14,8,'กระรอก','#ffb077']])document.querySelector('#animals').innerHTML+='<ellipse cx="'+x+'" cy="'+y+'" rx="3.2" ry="1.7" fill="'+c+'" fill-opacity=".22" stroke="'+c+'" stroke-width=".09"/><text transform="translate('+x+' '+(y-.3)+') scale(.0625 -.0625)">'+t+'</text>'
+for(const [id,title] of [['animals','สัตว์ป่า'],['rocks','โขดหิน'],['routes','ทางเชื่อม'],['gather','ขอบเขตเก็บของ']]){let b=document.createElement('button'),el=document.getElementById(id);b.textContent=title;b.setAttribute('aria-pressed','true');b.onclick=()=>{el.style.display=el.style.display?'':'none';b.setAttribute('aria-pressed',!el.style.display)};document.querySelector('#controls').append(b)}
+</script></html>

@@ -40,6 +40,7 @@ namespace FantasyMerchant.Map
             }
 
             ApplyTrailScale(root);
+            if (!root.GetComponent<ForestScenery>()) root.gameObject.AddComponent<ForestScenery>();
             RepositionChild(root, "ForestExitPortal", ForestZoneExpandedLayoutRules.ForestExitLocalPosition);
             RepositionChild(root, "WaterZone", ForestZoneExpandedLayoutRules.WaterZoneLocalPosition,
                 ForestZoneExpandedLayoutRules.WaterZoneScale);

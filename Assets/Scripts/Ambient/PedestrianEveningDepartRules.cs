@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace FantasyMerchant.Ambient
 {
-    /// <summary>§Ac4 — gradual evening depart 17:00–19:00 (walk home before night count).</summary>
+    /// <summary>§Ac4 — gradual opening 05:00–08:00 and departure 17:00–21:30.</summary>
     public static class PedestrianEveningDepartRules
     {
         public const int DepartStartHour = 17;
@@ -19,8 +19,8 @@ namespace FantasyMerchant.Ambient
 
             hour = Mathf.Clamp(hour, 0, 23);
             minute = Mathf.Clamp(minute, 0, 59);
+            int dayCount = PedestrianDayNightMultiplier.ScalePedestrianCount(baseCount);
             int nightCount = Mathf.Max(1, Mathf.RoundToInt(baseCount * 0.2f));
-            int dayCount = Mathf.Max(1, Mathf.RoundToInt(baseCount * 1f));
             int totalMinutes = hour * 60 + minute;
             int clearByMinutes = ClearByHour * 60 + ClearByMinute;
 
@@ -29,28 +29,25 @@ namespace FantasyMerchant.Ambient
                 return 0;
             }
 
+            if (hour < 8)
+            {
+                float fraction = (totalMinutes - 300) / 180f;
+                return Mathf.RoundToInt(dayCount * fraction);
+            }
+
             if (hour >= DepartDoneHour)
             {
-                float elapsed = totalMinutes - DepartDoneHour * 60;
-                float window = clearByMinutes - DepartDoneHour * 60;
-                float progress = Mathf.Clamp01(elapsed / window);
-                return Mathf.Max(0, Mathf.RoundToInt(Mathf.Lerp(nightCount, 0, progress)));
+                float remaining = (clearByMinutes - totalMinutes) / (float)(clearByMinutes - DepartDoneHour * 60);
+                return Mathf.Max(1, Mathf.RoundToInt(nightCount * remaining));
             }
 
             if (hour >= DepartStartHour)
             {
-                float windowHours = DepartDoneHour - DepartStartHour;
-                float elapsed = (hour - DepartStartHour) + minute / 60f;
-                float progress = Mathf.Clamp01(elapsed / windowHours);
-                if (hour == DepartStartHour && minute == 0)
-                {
-                    progress = Mathf.Max(progress, 1f / 6f);
-                }
-
-                return Mathf.Max(nightCount, Mathf.RoundToInt(Mathf.Lerp(dayCount, nightCount, progress)));
+                float progress = (totalMinutes - DepartStartHour * 60) / 120f;
+                return Mathf.RoundToInt(Mathf.Lerp(Mathf.Max(nightCount, dayCount - 1), nightCount, progress));
             }
 
-            return PedestrianDayNightMultiplier.ScalePedestrianCount(baseCount);
+            return dayCount;
         }
     }
 }
