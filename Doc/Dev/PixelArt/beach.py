@@ -1,45 +1,59 @@
 """The lake shore: coconut palms, beach things, boats, the lighthouse and the animals."""
 from kit import *
 from clay import Clay, scales
+from leaves import LEAF, ramp, sprigs, boulder
 import kit, tudor
 
-FROND = ['0b2b28', '144636', '236b3c', '4a9440', '86bd4b', 'cfe573']
+PALM_BARK = ramp('24110f 45241a 6d4023 95602f ba8547 dcb272')
+NUT = ramp('2a1210 4d2616 7a4422 a86a34 d29a58')
 
 
-def frond(x, y, angle, length, droop, tone, sway=0):
-    """One feathered leaf: a bending rib with leaflets hanging from both sides of it."""
-    pts = []; a = angle; px, py = x, y; n = int(length / 2)
-    for i in range(n):
-        pts.append((px, py, a)); px += 2 * math.cos(a); py += 2 * math.sin(a)
-        a += droop * (.4 + i / n) * (1 if math.cos(angle) >= 0 else -1) + sway * i / n * .01
-    lo, mid, hi_ = FROND[tone], FROND[tone + 1], FROND[tone + 2]
-    for i, (px, py, a) in enumerate(pts):
-        t = i / n; w = (2.5 + 10.5 * math.sin(min(1, t * 1.25 + .12) * math.pi * .86)) * length / 52
-        for s, q in ((1, lo), (-1, mid)):
-            k = a + s * (1.15 - .45 * t); ex, ey = px + w * math.cos(k), py + w * math.sin(k) + w * .28
-            l([(px, py), (ex, ey)], q, 2 if t < .8 else 1)
-            if i % 2 == 0 and s < 0: l([(px, py), ((px + ex) / 2, (py + ey) / 2)], hi_)
-    l([(p, q) for p, q, _ in pts], hi_, 1)
+PALM_LEAF = (ramp('0c2822 164330 22643a 379048 66b550 a6d65c e2f286'), ramp('0b2a2a 14473a 1f6a46 2f9152 57b45a 93d066 d6ee8a'))
 
 
-def palm(name, W, H, lean, seed, size=1.0, frames=2):
+def frond(x, y, angle, length, tone, cols, wind=0.0, wide=1.0):
+    """One feathered leaf: a rib that rises, bends over and hangs, with a fringe of small leaves falling from both sides of it."""
+    ca, sa = math.cos(angle), math.sin(angle); n = int(length); pts = []; fall = length * (.40 + .34 * max(0, -sa))
+    for i in range(n + 1): t = i / n; pts.append((x + ca * length * t * (1.04 - .12 * t) + wind * t * t, y + sa * length * .86 * t + fall * t ** 2.5))
+    top = len(cols) - 1; ink_ = {}
+    def put(a, e, k): ink_[round(a), round(e)] = k
+    for under in (True, False):                                        # the hanging fringe first, then the one that catches the light
+        for i in range(2, n + 1):
+            t = i / n; px, py = pts[i]; qx, qy = pts[max(0, i - 2)]; dx, dy = px - qx, py - qy; m = math.hypot(dx, dy) or 1; dx, dy = dx / m, dy / m
+            w = wide * (2 + 11.5 * math.sin(math.pi * min(1, .07 + .90 * t)) ** .8) * length / 52
+            side = 1 if (dx >= 0) == under else -1; nx, ny = -dy * side, dx * side
+            if under: ux, uy = dx * .75 + nx * .75, dy * .75 + ny * .75 + .30; k0 = tone - .8
+            else: ux, uy = dx * .95 + nx * .55, dy * .95 + ny * .55 + .12 * t; w *= .78; k0 = tone + .8
+            m = math.hypot(ux, uy); ux, uy = ux / m, uy / m; band = (i // 2) % 3; w *= (1.12, .96, .66)[band] * random.uniform(.94, 1.06); lift = (.55, 0, -1.25)[band]
+            for s in range(int(w) + 1):
+                f = s / max(1, w); put(px + ux * s, py + uy * s + f * f * 2.0, k0 + lift - (1.0 * f if under else .2 * f))
+    for i, (px, py) in enumerate(pts): put(px, py, tone + 2.0 - 1.2 * i / n)
+    for (a, e) in ink_:                                                # the shade it throws on what hangs below it
+        if (a, e + 2) not in ink_ and 0 <= a < kit.im.width and 0 <= e + 2 < kit.im.height and kit.im.getpixel((a, e + 2))[3] > 200: b(a, e + 1, 1, 2, cols[0])
+    for (a, e), k in ink_.items(): b(a, e, 1, 1, cols[max(0, min(top, int(k + random.random() * .5)))])
+
+
+def palm(name, W, H, lean, seed, size=1.0, frames=4, tall=1.0, dry=False, nuts=4):
+    """A coconut palm in the manner of the other trees: small lit leaves over their own shade, a ringed trunk and no outline."""
+    cols = PALM_LEAF[seed % 2]; back = [mix(q, '0b2a34', .38) for q in cols]
     for f in range(frames):
-        random.seed(seed); begin(W, H); g = H - 5; bx = W / 2 - lean * .55; tx = W / 2 + lean * .45; ty = 40 * size; n = round(g - ty)
-        # trunk, ring by ring, bending more towards the top
-        for i in range(n):
-            t = i / n; x = bx + (tx - bx) * t ** 1.7 + f * .8 * t * t; w = 4.6 - 1.9 * t + (3 if i < 4 else 1.4 if i < 8 else 0) * (1 - i / 8); y = g - i
-            ring = i % 7; col = ['8a5632', 'a86f3f', 'c08a50', 'c99458', 'c08a50', 'b27a46', '6d4229'][ring]
-            b(x - w, y, w * 2, 1, col); b(x - w, y, 2, 1, light(col, .35)); b(x + w - 2.4, y, 2.4, 1, dark(col, .35))
-            if ring == 0: b(x + w - .5, y, 1.5, 1, '8a5632'); b(x - w - 1, y, 1, 1, '8a5632')
-        cx = tx + f * .8; cy = ty
-        sw = 1.5 * f
-        for a, ln, dr, tn in [(-2.75, 46, .075, 0), (-.4, 46, .075, 0), (-1.95, 38, .05, 0), (-1.2, 38, .05, 0)]: frond(cx, cy, a, ln * size, dr / size, tn, sw)
-        for x, y in ((-5, 4), (4, 5), (-1, 7), (7, 1)): o(cx + x, cy + y, 4, 4, ink); o(cx + x, cy + y, 3, 3, '8a5632'); b(cx + x - 2, cy + y - 2, 2, 2, 'c99458')
-        for a, ln, dr, tn in [(3.05, 50, .085, 1), (.1, 50, .085, 1), (2.55, 40, .1, 1), (.6, 40, .1, 1), (-2.45, 48, .07, 2), (-.7, 48, .07, 2), (-1.62, 32, .06, 2)]:
-            frond(cx, cy, a + random.random() * .16 - .08, ln * size, dr / size, tn, sw)
-        o(cx, cy, 3, 2, FROND[3]); outline('1b3a3a')
-        for i in range(9): x = bx - 12 + i * 3; l([(x, g + 2), (x + R(-2, 2), g - R(3, 8))], pick(['4f8f3f', '7fbf4a', 'b4d65c']))
-        shade(bx + 3, g + 1, 17, 4); keep(f'{name}-{f}', round(bx), g + 1)
+        random.seed(seed); begin(W, H); g = H - 6; bx = W / 2 - lean * .55; tx = W / 2 + lean * .45; ty = 46 * size; n = round((g - ty)); wind = 2.4 * math.sin(f * math.tau / frames); shade(bx + 5, g + 1, 20, 4)
+        for i in range(n):                                             # ring over ring, bending more towards the top
+            t = i / n; x = bx + (tx - bx) * t ** 1.8 + wind * .30 * t * t; y = g - i; w = (5.0 - 2.1 * t) * (1 + .12 * (i % 6 == 5)) + 3.4 * max(0, 1 - i / 7) ** 1.5; a, e = round(x - w), round(x + w)
+            for q in range(a, e + 1):
+                u = (q - a) / max(1, e - a); k = 4.9 - 4.6 * u ** .9 + (-1.5 if i % 6 == 0 else .55 if i % 6 == 5 else 0) + (random.random() - .5) * .8 - (1.7 if i > n - 10 else 0); b(q, y, 1, 1, PALM_BARK[max(0, min(5, int(k)))])
+        cx, cy = tx + wind * .30, ty; R0 = 57 * size
+        for a, q in ((-2.62, .90), (-.50, .90), (-2.05, .82), (-1.08, .84), (-1.56, .72)): frond(cx, cy + 1, a, R0 * q, 2.0, back, wind * .7, .9)
+        for a, q in ((2.70, .80), (.46, .80), (2.25, .62), (.92, .62)): frond(cx, cy + 2, a, R0 * q, 2.3, cols, wind * .5, .8)
+        spots = [(-5, 6), (5, 7), (0, 9), (8, 3), (-8, 3)][:nuts]
+        for a, e in spots:
+            for j in range(-4, 5):
+                for i in range(-4, 5):
+                    if i * i + j * j <= 14: b(cx + a + i, cy + e + j, 1, 1, NUT[max(0, min(4, int(2.4 - i * .42 - j * .5)))])
+        for a, q in ((-3.10, 1.0), (-.04, 1.0), (-2.68, 1.0), (-.46, 1.0), (-2.24, .84), (-.90, .86), (-1.82, .60), (-1.28, .56)):
+            use = LEAF['gold'] if dry and a == -.04 else cols; frond(cx, cy, a + random.uniform(-.07, .07), R0 * q, 3.7 - .6 * (math.cos(a) > 0), use, wind)
+        for i in range(6): b(cx - 3 + i, cy - 1 - (i % 2), 1, 2, cols[5])
+        sprigs(bx, g + 2, 13, 13); keep(f'{name}-{f}', round(bx), g + 1)
 
 
 def low_growth():
@@ -185,4 +199,5 @@ def noland():
 
 
 def make_beach():
-    palm('palm0', 118, 128, 16, 11); palm('palm1', 118, 116, -20, 12, .95); palm('palm2', 112, 142, 6, 13); low_growth(); beach_things(); at_sea(); shore_life(); noland()
+    palm('palm0', 136, 136, 20, 11); palm('palm1', 130, 122, -24, 12, .94, dry=True); palm('palm2', 128, 158, 6, 13, 1.0, nuts=5); palm('palm3', 104, 92, 12, 14, .74, nuts=2)
+    low_growth(); beach_things(); at_sea(); shore_life(); noland()

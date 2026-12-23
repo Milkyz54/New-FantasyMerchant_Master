@@ -14,7 +14,7 @@ using UnityEngine.UI;
 namespace FantasyMerchant.UI
 {
     /// <summary>
-    /// RO-lite equipment window: five equip slots (WeaponCraft v1.3), hero preview, ATK/DEF, hero-bag list.
+    /// Equipment window: five equip slots and the tool in hand around the hero, ATK/DEF, buffs, the gear in the bag and its wear.
     /// Press Q to toggle. Supersedes legacy <see cref="EquipmentPanel"/> when active.
     /// </summary>
     [DisallowMultipleComponent]
@@ -25,8 +25,6 @@ namespace FantasyMerchant.UI
         private const KeyCode ToggleKey = KeyCode.Q;
 
         private static EquipmentCharacterPanel instance;
-
-        [SerializeField] private Vector2 panelSize = EquipmentCharacterPanelLayoutRules.PanelSize;
 
         private Canvas canvas;
         private RectTransform panel;
@@ -63,11 +61,7 @@ namespace FantasyMerchant.UI
         private void Awake()
         {
             instance = this;
-            uiFont = Font.CreateDynamicFontFromOSFont("Arial", 18);
-            if (uiFont == null)
-            {
-                uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
+            uiFont = PixelUi.Font ? PixelUi.Font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             DisableLegacyPanelHost();
             BuildUi();
@@ -215,7 +209,7 @@ namespace FantasyMerchant.UI
             RebuildInventoryList();
             if (durabilityContent != null)
             {
-                EquipmentCharacterPanelEquippedDurabilityBridge.Rebuild(durabilityContent, uiFont);
+                EquipmentCharacterPanelEquippedDurabilityBridge.Rebuild(durabilityContent);
             }
 
             if (statsText != null)
@@ -231,114 +225,129 @@ namespace FantasyMerchant.UI
         {
             EnsureEventSystemExists();
 
-            GameObject host = new GameObject("EquipmentCharacterPanelUi");
-            host.transform.SetParent(transform, false);
-            canvas = host.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = EquipmentCharacterPanelLayoutRules.SortOrderWhenClosed;
-            host.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
-            host.AddComponent<GraphicRaycaster>();
+            canvas = PixelUi.Overlay(transform, "EquipmentCharacterPanelUi", EquipmentCharacterPanelLayoutRules.SortOrderWhenClosed);
+            Image sheet = PixelUi.Frame(canvas.transform, "Panel", PixelUi.Skin.Window);
+            panel = sheet.rectTransform;
+            panel.sizeDelta = EquipmentCharacterPanelLayoutRules.PanelSize;
+            PixelUiWindow.Hang(sheet);
 
-            GameObject panelGo = new GameObject("Panel");
-            panelGo.transform.SetParent(host.transform, false);
-            panel = panelGo.AddComponent<RectTransform>();
-            panel.sizeDelta = panelSize;
-            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0.5f, 0.5f);
-            panel.anchoredPosition = Vector2.zero;
-            var bg = panelGo.AddComponent<Image>();
-            bg.color = new Color(0.1f, 0.1f, 0.14f, 0.96f);
+            Image ribbon = PixelUi.Frame(panel, "Ribbon", PixelUi.Skin.Ribbon);
+            PixelUi.At(ribbon, 0f, 0f, panel.sizeDelta.x, EquipmentCharacterPanelLayoutRules.RibbonHeight);
+            Text title = PixelUi.Label(ribbon.transform, "Title", "Equipment", PixelUi.TitleText, PixelUi.Cream);
+            PixelUi.Stretch(title.rectTransform, 44f, 0f, 200f, 4f);
+            PixelUiInk.Shade(title);
+            Button close = PixelUi.Press(ribbon.transform, "CloseButton", "X", PixelUi.Skin.Red, PixelUi.HeadText);
+            PixelUi.At(close, panel.sizeDelta.x - 82f, 10f, 52f, 50f);
+            close.onClick.AddListener(() => SetPanelVisible(false));
 
-            CreateTitle(panel, "Equipped Items", new Vector2(0f, panelSize.y / 2f - 22f), 20, FontStyle.Bold);
-            CreateCloseButton(panel);
-            activeFarmToolText = EquipmentCharacterPanelToolSlotBridge.Build(panel, uiFont);
-
-            RectTransform equipZone = EquipmentCharacterPanelSectionLayoutBridge.CreateEquipZone(panel);
+            RectTransform stage = BuildStage();
             fiveSlotRefs = new EquipmentCharacterPanelFiveSlotRefs();
-            previewImage = EquipmentCharacterPanelHeroCenterUiBridge.BuildHeroPortraitAndSlots(
-                equipZone, uiFont, fiveSlotRefs, UnequipFiveSlot);
-            farmToolSlotRefs = EquipmentCharacterPanelToolSlotBridge.BuildEquipSlot(equipZone, uiFont, UnequipFarmTool);
+            EquipmentCharacterPanelFiveSlotBridge.BuildSlots(stage, fiveSlotRefs, UnequipFiveSlot);
+            farmToolSlotRefs = EquipmentCharacterPanelToolSlotBridge.BuildEquipSlot(stage, UnequipFarmTool);
 
-            bagListHeaderText = CreateLabel(panel, "Hero bag — equippable (0)", Vector2.zero, 15, FontStyle.Bold);
-            EquipmentCharacterPanelSectionLayoutBridge.PlaceBagHeader(bagListHeaderText);
+            Image numbers = Piece("Numbers", PixelUi.Skin.Card, EquipmentCharacterPanelLayoutRules.Numbers);
+            PixelUi.At(PixelUi.Icon(numbers.transform, "Sword", PixelUi.Picture("sword")), 18f, 7f, 44f, 46f);
+            PixelUi.At(PixelUi.Icon(numbers.transform, "Shield", PixelUi.Picture("shield")), numbers.rectTransform.sizeDelta.x - 62f, 7f, 44f, 46f);
+            statsText = PixelUi.Label(numbers.transform, "Stats", EquipmentCharacterPanelStatsBridge.BuildSummaryBlock(), PixelUi.HeadText, PixelUi.Ink, TextAnchor.MiddleCenter);
+            PixelUi.Stretch(statsText.rectTransform, 64f, 0f, 64f, 4f);
 
-            RectTransform bagScroll = BuildBagScroll(panel);
-            EquipmentCharacterPanelSectionLayoutBridge.PlaceBagScroll(bagScroll);
+            Image buffs = Piece("Buffs", PixelUi.Skin.Well, EquipmentCharacterPanelLayoutRules.Buffs);
+            activeFarmToolText = Line(buffs.transform, "ActiveFarmToolLine", 8f, 24f, PixelUi.InkSoft);
+            foodBuffText = Line(buffs.transform, "FoodBuffStatus", 34f, 44f, PixelUi.InkGreen);
+            cityBuffText = Line(buffs.transform, "CityBuffStatus", 80f, 42f, PixelUi.InkGold);
 
-            durabilityContent = CreateDurabilitySection(panel);
-            EquipmentCharacterPanelSectionLayoutBridge.PlaceDurabilitySection(durabilityContent);
+            bagListHeaderText = Heading("BagTitle", EquipmentCharacterPanelLayoutRules.BagTitle);
+            BuildBagScroll(Piece("BagScroll", PixelUi.Skin.Well, EquipmentCharacterPanelLayoutRules.Bag));
+            Heading("WearTitle", EquipmentCharacterPanelLayoutRules.WearTitle).text = "Wear";
+            Image wear = Piece("DurabilitySection", PixelUi.Skin.Well, EquipmentCharacterPanelLayoutRules.Wear);
+            durabilityContent = PixelUi.Node(wear.transform, "Rows");
+            PixelUi.Stretch(durabilityContent, 14f, 8f, 14f, 8f);
+            VerticalLayoutGroup rows = durabilityContent.gameObject.AddComponent<VerticalLayoutGroup>();
+            rows.spacing = 1f;
+            rows.childForceExpandHeight = false;
 
-            statsText = CreateLabel(panel, EquipmentCharacterPanelStatsBridge.BuildSummaryBlock(),
-                Vector2.zero, 14, FontStyle.Normal);
-            statsText.alignment = TextAnchor.MiddleCenter;
-            statsText.color = new Color(0.92f, 0.94f, 0.98f, 1f);
-            EquipmentCharacterPanelSectionLayoutBridge.PlaceStatsLabel(statsText);
-
-            foodBuffText = EquipmentCharacterPanelFoodBuffSectionBridge.Create(panel, uiFont);
-            cityBuffText = EquipmentCharacterPanelCityBuffSectionBridge.Create(panel, uiFont);
-
-            Text equipHint = CreateLabel(panel, "Equip · green button or right-click row.",
-                Vector2.zero, 12, FontStyle.Italic);
-            EquipmentCharacterPanelSectionLayoutBridge.PlaceEquipHintLabel(equipHint);
-
-            statusText = CreateLabel(panel, "Press Q to close.", Vector2.zero, 12, FontStyle.Italic);
-            EquipmentCharacterPanelSectionLayoutBridge.PlaceStatusLabel(statusText);
+            Rect at = EquipmentCharacterPanelLayoutRules.Status;
+            statusText = PixelUi.Label(panel, "Status", "Press Q to close.", PixelUi.SmallText, PixelUi.InkSoft, TextAnchor.MiddleCenter);
+            PixelUi.At(statusText, at.x, at.y, at.width, at.height);
         }
 
-        private RectTransform CreateDurabilitySection(RectTransform parent)
+        private Image Piece(string id, PixelUi.Skin skin, Rect at)
         {
-            GameObject sectionGo = new GameObject("DurabilitySection");
-            sectionGo.transform.SetParent(parent, false);
-            RectTransform sectionRt = sectionGo.AddComponent<RectTransform>();
-            sectionRt.anchorMin = sectionRt.anchorMax = sectionRt.pivot = new Vector2(0.5f, 0.5f);
-            sectionRt.sizeDelta = EquipmentCharacterPanelLayoutRules.DurabilitySize;
-            sectionRt.anchoredPosition = EquipmentCharacterPanelLayoutRules.DurabilityOffset;
-
-            GameObject vGo = new GameObject("Rows");
-            vGo.transform.SetParent(sectionGo.transform, false);
-            RectTransform content = vGo.AddComponent<RectTransform>();
-            Stretch(content);
-            VerticalLayoutGroup vlg = vGo.AddComponent<VerticalLayoutGroup>();
-            vlg.spacing = 4f;
-            vlg.childControlWidth = true;
-            vlg.childForceExpandWidth = true;
-            vlg.childControlHeight = true;
-            vlg.childForceExpandHeight = false;
-            return content;
+            Image piece = PixelUi.Frame(panel, id, skin);
+            PixelUi.At(piece, at.x, at.y, at.width, at.height);
+            return piece;
         }
 
-        private static void Stretch(RectTransform rt)
+        private Text Heading(string id, Rect at)
         {
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
+            Text words = PixelUi.Label(panel, id, string.Empty, PixelUi.HeadText, PixelUi.Ink);
+            PixelUi.At(words, at.x + 4f, at.y, at.width, at.height);
+            return words;
         }
 
-        private RectTransform BuildBagScroll(RectTransform parent)
+        private static Text Line(Transform parent, string id, float top, float height, Color ink)
         {
-            GameObject scrollGo = new GameObject("BagScroll");
-            scrollGo.transform.SetParent(parent, false);
-            var scrollRt = scrollGo.AddComponent<RectTransform>();
-            var scrollBg = scrollGo.AddComponent<Image>();
-            scrollBg.color = new Color(0f, 0f, 0f, 0.35f);
-            scrollGo.AddComponent<RectMask2D>();
+            Text words = PixelUi.Label(parent, id, string.Empty, PixelUi.SmallText, ink, TextAnchor.UpperCenter);
+            PixelUi.At(words, 10f, top, EquipmentCharacterPanelLayoutRules.Buffs.width - 20f, height);
+            words.verticalOverflow = VerticalWrapMode.Truncate;
+            return words;
+        }
 
-            GameObject contentGo = new GameObject("Content");
-            contentGo.transform.SetParent(scrollGo.transform, false);
-            inventoryScrollContent = contentGo.AddComponent<RectTransform>();
+        // The hero stands in front of the morning at home, between two rows of slots.
+        private RectTransform BuildStage()
+        {
+            Image stage = Piece("HeroStage", PixelUi.Skin.Slot, EquipmentCharacterPanelLayoutRules.Stage);
+            RectTransform view = PixelUi.Node(stage.transform, "View");
+            PixelUi.Stretch(view, 6f, 6f, 6f, 8f);
+            view.gameObject.AddComponent<RectMask2D>();
+            Scenery(view, "home_sky", 0f);
+            Scenery(view, "home_hills", 62f);
+            Scenery(view, "home_yard", 10f);
+            Image glow = PixelUi.Icon(view, "Glow", PixelUi.Picture("glow"));
+            PixelUi.At(glow, 34f, 60f, 400f, 400f);
+            Image shade = PixelUi.Icon(view, "Shade", PixelUi.Picture("glow"));
+            shade.color = new Color(.05f, .03f, .08f, .9f);
+            shade.preserveAspect = false;
+            PixelUi.At(shade, 154f, 366f, 160f, 34f);
+            previewImage = PixelUi.Icon(view, "HeroPortrait", null);
+            PixelUi.At(previewImage, 124f, 172f, 220f, 224f);
+            EquipmentCharacterPanelPreviewBridge.Refresh(previewImage, 128);
+            return stage.rectTransform;
+        }
+
+        // The backdrop is the last page of the story, seen close by the door; its layers keep the places they have there.
+        private static void Scenery(Transform view, string id, float top)
+        {
+            Texture2D[] art = IntroStoryStage.Load(id);
+            if (art.Length == 0) return;
+            RawImage image = PixelUi.Node(view, id).gameObject.AddComponent<RawImage>();
+            image.texture = art[0];
+            image.raycastTarget = false;
+            image.color = new Color(.74f, .72f, .82f);
+            PixelUi.At(image, -62f * 3f, (top - 90f) * 3f, art[0].width * 3f, art[0].height * 3f);
+        }
+
+        private void BuildBagScroll(Image well)
+        {
+            RectTransform view = PixelUi.Node(well.transform, "Viewport");
+            PixelUi.Stretch(view, 6f, 6f, 6f, 6f);
+            view.gameObject.AddComponent<RectMask2D>();
+            inventoryScrollContent = PixelUi.Node(view, "Content");
             inventoryScrollContent.anchorMin = new Vector2(0f, 1f);
             inventoryScrollContent.anchorMax = new Vector2(1f, 1f);
-            inventoryScrollContent.pivot = new Vector2(0.5f, 1f);
-            inventoryScrollContent.anchoredPosition = Vector2.zero;
-            inventoryScrollContent.sizeDelta = new Vector2(0f, 0f);
-            var vlg = contentGo.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(6, 6, 6, 6);
-            vlg.spacing = 4f;
-            vlg.childForceExpandHeight = false;
-            vlg.childForceExpandWidth = true;
-            var fitter = contentGo.AddComponent<ContentSizeFitter>();
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            return scrollRt;
+            inventoryScrollContent.pivot = new Vector2(.5f, 1f);
+            inventoryScrollContent.sizeDelta = Vector2.zero;
+            var rows = inventoryScrollContent.gameObject.AddComponent<VerticalLayoutGroup>();
+            rows.padding = new RectOffset(6, 6, 6, 6);
+            rows.spacing = 6f;
+            rows.childForceExpandHeight = false;
+            inventoryScrollContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var scroll = well.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 40f;
+            scroll.viewport = view;
+            scroll.content = inventoryScrollContent;
         }
 
         private void RefreshSlots()
@@ -407,7 +416,7 @@ namespace FantasyMerchant.UI
             List<EquipmentPanelHeroBagRow> rows = EquipmentPanelHeroBagListBridge.CollectEquippableRows();
             if (bagListHeaderText != null)
             {
-                bagListHeaderText.text = "Hero bag — equippable (" + rows.Count + ")";
+                bagListHeaderText.text = "In the bag (" + rows.Count + ")";
             }
 
             for (int i = 0; i < rows.Count; i++)
@@ -457,72 +466,6 @@ namespace FantasyMerchant.UI
             }
 
             inventoryRows.Clear();
-        }
-
-        private void CreateCloseButton(RectTransform parent)
-        {
-            GameObject go = new GameObject("CloseButton");
-            go.transform.SetParent(parent, false);
-            var rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = new Vector2(1f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(1f, 1f);
-            rt.sizeDelta = new Vector2(32f, 32f);
-            rt.anchoredPosition = new Vector2(-6f, -6f);
-            var img = go.AddComponent<Image>();
-            img.color = new Color(0.55f, 0.12f, 0.12f, 1f);
-            var btn = go.AddComponent<Button>();
-            btn.targetGraphic = img;
-            btn.onClick.AddListener(() => SetPanelVisible(false));
-
-            GameObject labelGo = new GameObject("Label");
-            labelGo.transform.SetParent(go.transform, false);
-            var lrt = labelGo.AddComponent<RectTransform>();
-            lrt.anchorMin = Vector2.zero;
-            lrt.anchorMax = Vector2.one;
-            lrt.offsetMin = Vector2.zero;
-            lrt.offsetMax = Vector2.zero;
-            var label = labelGo.AddComponent<Text>();
-            label.font = uiFont;
-            label.fontSize = 20;
-            label.fontStyle = FontStyle.Bold;
-            label.color = Color.white;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.text = "X";
-        }
-
-        private static void SetLabelSize(Text label, Vector2 size)
-        {
-            if (label == null)
-            {
-                return;
-            }
-
-            RectTransform rt = label.rectTransform;
-            rt.sizeDelta = size;
-        }
-
-        private Text CreateLabel(RectTransform parent, string text, Vector2 pos, int fontSize, FontStyle style)
-        {
-            GameObject go = new GameObject("Label");
-            go.transform.SetParent(parent, false);
-            var rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(panelSize.x - 32f, 72f);
-            rt.anchoredPosition = pos;
-            var t = go.AddComponent<Text>();
-            t.font = uiFont;
-            t.fontSize = fontSize;
-            t.fontStyle = style;
-            t.color = Color.white;
-            t.alignment = TextAnchor.MiddleCenter;
-            t.text = text;
-            return t;
-        }
-
-        private void CreateTitle(RectTransform parent, string text, Vector2 pos, int fontSize, FontStyle style)
-        {
-            CreateLabel(parent, text, pos, fontSize, style);
         }
 
         private static void EnsureEventSystemExists()

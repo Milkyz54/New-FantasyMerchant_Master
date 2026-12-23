@@ -54,6 +54,8 @@ namespace FantasyMerchant.Fishing
             return true;
         }
 
+        private const float ThrowReach = 2.5f;
+
         private static Vector3 ResolveSplashTarget(Vector3 nearPlayer)
         {
             Transform root = GameObject.Find("ForestRoot")?.transform;
@@ -70,7 +72,7 @@ namespace FantasyMerchant.Fishing
 
             Vector3 seaWorld = root.TransformPoint(sea.localPosition);
             seaWorld.z = 0f;
-            return new Vector3(nearPlayer.x, seaWorld.y, 0f);
+            return new Vector3(nearPlayer.x, Mathf.Clamp(seaWorld.y, nearPlayer.y - ThrowReach, nearPlayer.y + ThrowReach), 0f);
         }
     }
 }

@@ -16,6 +16,7 @@ namespace FantasyMerchant.Map
         private static readonly string[] Low = { "bush0", "bush1", "hydrangea0", "hydrangea1", "hydrangea2" };
         private static readonly string[] Floor = { "fern", "bed2", "bed3", "toadstools", "bed7", "fern", "bed0", "tallgrass", "bed5", "bed1", "flowers2", "bed6", "flowers3" };
 
+        private static readonly Vector2 TrailLand = new(72f, 22f);
         private const float GatheringHalfWidth = 13f;
         private const float GatheringTop = 3.4f;
         private const float GatheringBottom = -4.6f;
@@ -24,15 +25,16 @@ namespace FantasyMerchant.Map
 
         public static void Plant(Transform parent)
         {
-            Vector3 size = ForestZoneExpandedLayoutRules.ForestTrailScale;
-            var area = new Rect(size.x * -.5f, size.y * -.5f, size.x, size.y);
-            WorldScenery.Surround(parent, area, "t_forest", Around);
+            WorldScenery.Surround(parent, ForestHillLayoutRules.Area, "t_forest", Around);
+            var area = new Rect(TrailLand * -.5f, TrailLand); // the wider land has woods of its own: ForestHill
 
             var random = new System.Random(20261223);
             float Next(float min, float max) => Mathf.Lerp(min, max, (float)random.NextDouble());
             var used = new List<Vector2>();
             foreach (Transform child in parent)
                 if (child.TryGetComponent<Collider2D>(out _)) used.Add(child.position);
+            foreach (Transform child in parent.Find(ForestHill.RootName))
+                if (area.Contains(child.position) && child.TryGetComponent<Collider2D>(out _)) used.Add(child.position);
             for (int i = 0, n = 0; i < 7000 && n < Trees; i++)
             {
                 var spot = new Vector2(Next(area.xMin + .8f, area.xMax - .8f), Next(area.yMin + .4f, area.yMax - .4f));
@@ -67,7 +69,13 @@ namespace FantasyMerchant.Map
         // A crown over a path would hide whoever walks there.
         private static bool Hides(Vector2 foot, float height)
         {
-            for (float y = 0f; y <= height; y += .6f) if (ForestScenery.KeepClear(foot + Vector2.up * y, y > 1f ? 0f : .4f)) return true;
+            if (ForestScenery.KeepClear(foot, .4f)) return true;
+            for (float y = .6f; y <= height; y += .6f)
+            {
+                Vector2 leaf = foot + Vector2.up * y;
+                // Trees may stand before a terrace wall, but not before the water, a path or the steps.
+                if (ForestScenery.KeepClear(leaf, y > 1f ? 0f : .4f) && (!ForestHillLayoutRules.Land.OnWall(leaf, .7f) || ForestHillLayoutRules.OnWay(leaf))) return true;
+            }
             return false;
         }
     }

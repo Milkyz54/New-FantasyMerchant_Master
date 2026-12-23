@@ -18,10 +18,21 @@ namespace FantasyMerchant.World
                     WorldMovementLivestockPenBoundaryRules.EnsurePenFence(pen.transform);
                     LivestockPenBoundaryVisualRules.EnsurePenVisual(pen.transform);
                     LivestockPenInteriorFloorVisualRules.EnsureInteriorVisual(pen.transform);
+                    HideSquares(pen.transform);
                 }
             }
 
             LivestockBarnEntrancePortalRuntimeBridge.EnsureAllPenPortals();
+        }
+
+        // The pen has a picture of its own. Its plain squares are hidden here, before anyone sees them: the dresser only comes by every tenth of a second.
+        private static void HideSquares(Transform pen)
+        {
+            foreach (SpriteRenderer square in pen.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                string root = square.transform.parent ? square.transform.parent.name : string.Empty;
+                if (root is "PenMovementBoundary" or "PenInteriorVisual" or "PenInteriorBorder") WorldArt.Hide(square.gameObject);
+            }
         }
     }
 }

@@ -12,6 +12,27 @@ namespace FantasyMerchant.UI
         /// <summary>Shown when the weather is genuinely unreadable (no WeatherSystem in the scene).</summary>
         public const string UnknownLabel = "-- Unknown";
 
+        /// <summary>The sky of the day in words. A kind without a finer face of its own keeps its weather's label.</summary>
+        public static string Format(SkyKind sky)
+        {
+            return sky switch
+            {
+                SkyKind.Hot => Format(WeatherType.Scorching),
+                SkyKind.Cloudy => Format(WeatherType.Cloudy),
+                SkyKind.Drizzle => Format(WeatherType.Drizzle),
+                SkyKind.Rain => "Rain",
+                SkyKind.HeavyRain => Format(WeatherType.HeavyRain),
+                SkyKind.Storm => Format(WeatherType.Storm),
+                SkyKind.ThinFog => "Light Fog",
+                SkyKind.ThickFog => "Thick Fog",
+                SkyKind.Cool => "Cool Breeze",
+                SkyKind.Cold => "Cold",
+                SkyKind.LightSnow => "Light Snow",
+                SkyKind.HeavySnow => "Heavy Snow",
+                _ => Format(WeatherType.Sunny)
+            };
+        }
+
         public static string Format(WeatherType weather)
         {
             return weather switch

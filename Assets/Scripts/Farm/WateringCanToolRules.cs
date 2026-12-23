@@ -30,6 +30,14 @@ namespace FantasyMerchant.Farm
 
         public const int WaterDurabilityCost = 1;
 
+        /// <summary>The can the hero waters with: the one in hand, or else the better one in the bag.</summary>
+        public static string CanInUse()
+        {
+            string held = FarmToolSystem.ResolveEquippedToolId();
+            if (IsWateringCanItemId(held)) return held.Trim();
+            return FarmPlotHeroBagBridge.CountItem(FarmToolItemDbRules.WateringCanRareId) > 0 ? FarmToolItemDbRules.WateringCanRareId : FarmToolItemDbRules.WateringCanCommonId;
+        }
+
         public static bool HeroBagOwnsAnyWateringCan()
         {
             return FarmPlotHeroBagBridge.CountItem(FarmToolItemDbRules.WateringCanCommonId) > 0

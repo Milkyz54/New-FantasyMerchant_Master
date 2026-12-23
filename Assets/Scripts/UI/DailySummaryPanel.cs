@@ -295,7 +295,7 @@ namespace FantasyMerchant.UI
         {
             if (summaryText != null)
             {
-                summaryText.text = string.IsNullOrWhiteSpace(value) ? summaryMessage : value;
+                DailySummaryFullscreenOverlayBridge.Write(summaryText, string.IsNullOrWhiteSpace(value) ? summaryMessage : value);
             }
         }
 
@@ -441,6 +441,16 @@ namespace FantasyMerchant.UI
             child.transform.SetParent(parent, false);
             return child.GetComponent<RectTransform>();
         }
+
+        // The town scene still carries that button; it stood on the screen until the first evening.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void HideLeftoverFromTheStart()
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnAnyScene;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnAnyScene;
+        }
+
+        private static void OnAnyScene(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode) => SuppressLegacyClearStatusOverlay();
 
         /// <summary>Hides obsolete debug/runtime "Clear Status" button that can overlap the daily summary card.</summary>
         private static void SuppressLegacyClearStatusOverlay()

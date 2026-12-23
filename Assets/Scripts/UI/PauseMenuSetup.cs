@@ -16,13 +16,14 @@ namespace FantasyMerchant.UI
         [SerializeField] private Color quitButtonColor = new Color(1f, 0f, 0f, 0.78431374f);
         [SerializeField] private Color buttonTextColor = Color.black;
         [SerializeField] private Color statusTextColor = Color.white;
-        [SerializeField] private int fontSize = 24;
-        [SerializeField] private Vector2 buttonSize = new Vector2(220f, 50f);
+        [SerializeField] private int fontSize = 30;
+        [SerializeField] private Vector2 buttonSize = new Vector2(360f, 72f);
         [SerializeField] private float quitDelaySeconds = 0.35f;
         [SerializeField] private string saveSystemObjectName = nameof(SaveSystem);
 
         private Canvas menuCanvas;
         private Image overlayImage;
+        private Image sheet;
         private Button resumeButton;
         private Button saveQuitButton;
         private Text statusText;
@@ -103,11 +104,19 @@ namespace FantasyMerchant.UI
             }
 
             RectTransform panel = EnsureRect(root, "Panel");
-            Center(panel, Vector2.zero, new Vector2(420f, 260f));
+            Center(panel, Vector2.zero, new Vector2(560f, 400f));
+            sheet = PixelUi.Frame(panel, "Sheet", PixelUi.Skin.Window);
+            Stretch(sheet.rectTransform);
+            PixelUiWindow.Hang(sheet);
+            Image ribbon = PixelUi.Frame(sheet.transform, "Ribbon", PixelUi.Skin.Ribbon);
+            PixelUi.At(ribbon, 0f, 0f, 560f, 72f);
+            Text title = PixelUi.Label(ribbon.transform, "Title", "Paused", PixelUi.TitleText, PixelUi.Cream, TextAnchor.MiddleCenter);
+            PixelUi.Stretch(title.rectTransform, 0f, 0f, 0f, 4f);
+            PixelUiInk.Shade(title);
 
-            resumeButton = EnsureButton(panel, "ResumeButton", "Resume", new Vector2(0f, 40f), buttonSize, resumeButtonColor, arial);
-            saveQuitButton = EnsureButton(panel, "SaveQuitButton", "Save & Quit", new Vector2(0f, -30f), buttonSize, quitButtonColor, arial);
-            statusText = EnsureText(panel, "StatusText", string.Empty, new Vector2(0f, -98f), new Vector2(300f, 40f), arial, fontSize - 2, statusTextColor);
+            resumeButton = EnsureButton(panel, "ResumeButton", "Resume", new Vector2(0f, 46f), buttonSize, resumeButtonColor, arial);
+            saveQuitButton = EnsureButton(panel, "SaveQuitButton", "Save & Quit", new Vector2(0f, -46f), buttonSize, quitButtonColor, arial);
+            statusText = EnsureText(panel, "StatusText", string.Empty, new Vector2(0f, -140f), new Vector2(480f, 40f), arial, PixelUi.SmallText, statusTextColor);
 
             if (resumeButton != null)
             {
@@ -205,6 +214,11 @@ namespace FantasyMerchant.UI
             if (overlayImage != null)
             {
                 overlayImage.gameObject.SetActive(visible);
+            }
+
+            if (sheet != null)
+            {
+                sheet.gameObject.SetActive(visible);
             }
 
             if (resumeButton != null)

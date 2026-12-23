@@ -92,11 +92,11 @@ namespace FantasyMerchant.UI
             rt.anchorMin = new Vector2(0f, 1f);
             rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(0f, 1f);
-            rt.anchoredPosition = new Vector2(16f, -58f);
+            rt.anchoredPosition = new Vector2(20f, -90f);
             rt.sizeDelta = new Vector2(280f, 24f);
 
             statusLabel = go.GetComponent<TextMeshProUGUI>();
-            statusLabel.fontSize = 18f;
+            statusLabel.fontSize = 20f;
             statusLabel.fontStyle = FontStyles.Bold;
             statusLabel.alignment = TextAlignmentOptions.MidlineLeft;
             statusLabel.raycastTarget = false;

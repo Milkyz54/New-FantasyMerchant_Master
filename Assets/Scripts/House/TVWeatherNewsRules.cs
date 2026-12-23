@@ -18,6 +18,12 @@ namespace FantasyMerchant.House
             return "Weather today: " + WeatherHudLabelRules.Format(weather) + ".";
         }
 
+        /// <summary>The same words as the corner display uses for today's sky.</summary>
+        public static string WeatherLine(SkyKind sky)
+        {
+            return "Weather today: " + WeatherHudLabelRules.Format(sky) + ".";
+        }
+
         public static string EffectsLine(WeatherType weather, SeasonType season)
         {
             var parts = new List<string>();

@@ -2,10 +2,10 @@ using UnityEngine;
 
 namespace FantasyMerchant.Farm
 {
-    /// <summary>§C-4 pet feedback — floating heart popup above the petted animal.</summary>
+    /// <summary>§C-4 pet feedback — hearts rise from the petted animal once the hero's hand is on it.</summary>
     public static class AnimalPetHeartPopupBridge
     {
-        public static void PlayPetHeart(string penInstanceGuid, int slotIndex)
+        public static void PlayPetHeart(string penInstanceGuid, int slotIndex, float wait = 0f)
         {
             SpriteRenderer sr = AnimalPenSlotSpriteResolveBridge.ResolveSprite(penInstanceGuid, slotIndex);
             if (sr == null)
@@ -13,7 +13,7 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            AnimalPetHeartPopupRunner.EnsureHost().PlayHeart(sr.transform);
+            AnimalPetHeartPopupRunner.EnsureHost().PlayHeart(sr.transform, wait);
         }
     }
 }

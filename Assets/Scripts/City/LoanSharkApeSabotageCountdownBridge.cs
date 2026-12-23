@@ -20,6 +20,7 @@ namespace FantasyMerchant.City
             }
 
             CancelPending();
+            LoanSharkApeVisit.Expect();
             s_pendingRoutine = LoanSharkApeCommercialPadSabotageBridge.Host.StartCoroutine(
                 CountdownThenSabotageRoutine(countdownSeconds));
         }
@@ -33,6 +34,7 @@ namespace FantasyMerchant.City
             }
 
             s_pendingRoutine = null;
+            LoanSharkApeVisit.Over();
             DelinquencyLoanAlertPanel.ClearApeArrivalCountdown();
         }
 

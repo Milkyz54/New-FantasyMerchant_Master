@@ -64,6 +64,44 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void Story_IsToldOnceRightAfterTheCharacterIsMade()
+        {
+            Assert.IsFalse(OnboardingEntryFlowRules.WouldShowEntryStory);
+            OnboardingSaveBridge.MarkEntryTitleSeen();
+            OnboardingSaveBridge.MarkEntryHeroCreated();
+            Assert.IsFalse(OnboardingEntryFlowRules.WouldShowEntryStory);
+            OnboardingSaveBridge.MarkEntryCharacterCreated();
+            Assert.IsTrue(OnboardingEntryFlowRules.WouldShowEntryStory);
+            Assert.IsTrue(OnboardingEntryWorldBackdropRules.ShouldHideWorld);
+
+            OnboardingSaveBridge.MarkEntryStoryTold();
+            Assert.IsFalse(OnboardingEntryFlowRules.WouldShowEntryStory);
+            Assert.IsFalse(OnboardingEntryWorldBackdropRules.ShouldHideWorld);
+        }
+
+        [Test]
+        public void Story_PagesHavePicturesAndUseWhatThePlayerWrote()
+        {
+            Assert.AreEqual(6, IntroStoryRules.Pages.Length);
+            foreach (StoryPage page in IntroStoryRules.Pages)
+            {
+                foreach (StoryLayer layer in page.Layers)
+                {
+                    if (layer.Kind != StoryLayer.Move.Hero) Assert.IsNotEmpty(IntroStoryStage.Load(layer.Picture), $"{page.Id}: {layer.Picture}");
+                }
+
+                string told = IntroStoryRules.Tell(page, "Mali", "Sunny Farm", "tea");
+                Assert.IsFalse(told.Contains("{"), page.Id);
+                Assert.IsFalse(IntroStoryRules.Tell(page, "", null, " ").Contains("{"), page.Id);
+            }
+
+            StringAssert.Contains("Mali", IntroStoryRules.Tell(IntroStoryRules.Pages[3], "Mali", null, null));
+            StringAssert.Contains("Sunny Farm", IntroStoryRules.Tell(IntroStoryRules.Pages[5], null, "Sunny Farm", null));
+            Assert.AreEqual(0, IntroStoryRules.LettersAt("Hello", -1f));
+            Assert.AreEqual(5, IntroStoryRules.LettersAt("Hello", 60f));
+        }
+
+        [Test]
         public void ExistingProfile_CanForceTitleSelectionForSession()
         {
             OnboardingSaveBridge.MarkWelcomeSeen();

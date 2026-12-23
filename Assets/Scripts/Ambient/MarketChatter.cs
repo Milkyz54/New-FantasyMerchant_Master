@@ -45,6 +45,21 @@ namespace FantasyMerchant.Ambient
             return lines[choice % lines.Length];
         }
 
+        /// <summary>The same, with something to say about the finer kinds of sky.</summary>
+        public static string Pick(WeatherType weather, SkyKind sky, SeasonType month, bool night, int choice)
+        {
+            string[] lines = sky switch
+            {
+                SkyKind.Storm => new[] { "ลมแรงขนาดนี้ รีบเข้าร่มกันเถอะ", "ฟ้าแลบอีกแล้ว รีบกลับบ้านดีกว่า", "พายุซาแล้วค่อยซื้อของต่อดีกว่า" },
+                SkyKind.ThinFog => new[] { "หมอกบาง ๆ สวยเหมือนภาพวาดเลย", "เดี๋ยวสายหน่อยหมอกก็จางแล้ว", "หมอกแบบนี้เดินเล่นเพลินดีนะ" },
+                SkyKind.ThickFog => new[] { "หมอกลงจนเกือบเดินเลยร้าน", "ค่อย ๆ เดินนะ มองทางยากจัง", "หมอกหนาจนมองไม่เห็นปลายถนนเลย" },
+                SkyKind.LightSnow => new[] { "หิมะโปรยลงมาแล้ว สวยจัง", "เกล็ดหิมะตกใส่จมูกพอดีเลย", "หิมะเบา ๆ แบบนี้ ชวนเด็ก ๆ ปั้นตุ๊กตาดีกว่า" },
+                SkyKind.HeavySnow => new[] { "หิมะหนาจนรองเท้าจมหมดแล้ว", "ต้องกลับไปกวาดหิมะหน้าบ้านก่อนนะ", "หิมะตกหนักขนาดนี้ รีบหาอะไรอุ่น ๆ ดื่มกันเถอะ" },
+                _ => null
+            };
+            return lines == null ? Pick(weather, month, night, choice) : lines[choice % lines.Length];
+        }
+
         private static bool Night() => PedestrianGameTimeAuthority.TryGetTime(out int h, out _) && (h >= 20 || h < 5);
 
         private bool Visible(Transform person)
@@ -90,8 +105,9 @@ namespace FantasyMerchant.Ambient
             spokenNight = Night();
             spokenWeather = weather.CurrentWeather;
             int choice = random.Next(1200);
-            string line = Pick(spokenWeather, season.CurrentSeason, spokenNight, choice);
-            if (line == last) line = Pick(spokenWeather, season.CurrentSeason, spokenNight, choice + 1);
+            SkyKind sky = WeatherSkyRules.Today(weather);
+            string line = Pick(spokenWeather, sky, season.CurrentSeason, spokenNight, choice);
+            if (line == last) line = Pick(spokenWeather, sky, season.CurrentSeason, spokenNight, choice + 1);
             if (!caption) CreateCaption();
             caption.text = last = line;
             previous = speaker;

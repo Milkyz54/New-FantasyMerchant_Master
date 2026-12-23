@@ -22,7 +22,7 @@ namespace FantasyMerchant.UI
 
             string buffLine = FoodBuffRuntimeBridge.BuildStatusLineEnglish();
             bool hasBuff = !buffLine.StartsWith("Food buffs: none", System.StringComparison.Ordinal);
-            statusText.text = hasBuff ? "Food buff active · see green lines above durability" : "Press Q to close.";
+            statusText.text = hasBuff ? "Food buff active" : "Press Q to close.";
         }
     }
 }

@@ -487,6 +487,7 @@ namespace FantasyMerchant.UI
             crt2.anchorMin = new Vector2(0f, 1f);
             crt2.anchorMax = new Vector2(1f, 1f);
             crt2.pivot = new Vector2(0.5f, 1f);
+            crt2.sizeDelta = Vector2.zero;                                                       // as wide as the window; the default is 100 wider and cut both ends off
             VerticalLayoutGroup vlg = content.AddComponent<VerticalLayoutGroup>();
             vlg.spacing = 8f;
             vlg.padding = new RectOffset(6, 6, 6, 6);

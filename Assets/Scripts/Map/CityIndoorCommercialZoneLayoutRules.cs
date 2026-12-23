@@ -11,15 +11,18 @@ namespace FantasyMerchant.Map
         public const string BuildingPadName = "CommercialZone_BuildingPad";
         public const string DividerName = "CommercialZone_Divider";
 
-        public static readonly Vector3 ZoneCenter = new Vector3(0f, -2f, 0f);
-        /// <summary>Tall enough for three rows of whole shop buildings, each with its own street.</summary>
-        public static readonly Vector3 ZoneScale = new Vector3(72f, 28f, 1f);
+        /// <summary>
+        /// The town grew on every side, mostly up the hill (<see cref="MarketHillLayoutRules"/>): the shops, doors and streets keep
+        /// their places in the world, and so does every building already standing on the lots.
+        /// </summary>
+        public static readonly Vector3 ZoneCenter = new Vector3(2f, 7.5f, 0f);
+        public static readonly Vector3 ZoneScale = new Vector3(108f, 71f, 1f);
 
-        public static readonly Vector3 ShopLaneLocalOffset = new Vector3(-18f, 0f, 0f);
+        public static readonly Vector3 ShopLaneLocalOffset = new Vector3(-20f, -9.5f, 0f);
         public static readonly Vector3 ShopLaneScale = new Vector3(34f, 26f, 1f);
 
-        public static readonly Vector3 BuildingPadLocalOffset = new Vector3(18f, 0f, 0f);
-        public static readonly Vector3 BuildingPadScale = new Vector3(34f, 20f, 1f);
+        public static readonly Vector3 BuildingPadLocalOffset = new Vector3(22f, -9.5f, 0f);
+        public static readonly Vector3 BuildingPadScale = new Vector3(46f, 28f, 1f);
 
         public static readonly Vector3 RaidSpawnWorld = new Vector3(26f, -2f, 0f);
         public static readonly Vector3 MarketHallWorld = new Vector3(22f, -1f, 0f);

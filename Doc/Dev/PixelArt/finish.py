@@ -47,5 +47,5 @@ def finish(im, name=''):
 
 
 def all_of(parts):
-    plain = lambda n: n in KEEP or '_soul-' in n or n.startswith('hero_hair') or n.startswith(('hero_back', 't_dungeon_', 'd_lava_', 'w_'))      # hair is tinted in the game; the grounds are in their final colours
+    plain = lambda n: n in KEEP or '_soul-' in n or n.startswith('soul_') or n.startswith('hero_hair') or n.startswith(('hero_back', 't_dungeon_', 'd_lava_', 'w_'))      # hair is tinted in the game; the grounds are in their final colours
     return {n: (im if plain(n) else finish(im, n), *rest) for n, (im, *rest) in parts.items()}

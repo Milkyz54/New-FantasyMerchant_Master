@@ -48,6 +48,13 @@ namespace FantasyMerchant.Combat.BossRaid
         private Coroutine flashRoutine;
         private float attackTimer;
 
+        /// <summary>How long before a blow the boss is seen winding up, and how long the blow itself is seen.</summary>
+        private const float WindUpSeconds = .45f, BlowSeconds = .4f;
+        private float arriving;
+
+        /// <summary>Still stepping out of its rift: it can be hit, but does not walk or strike yet.</summary>
+        public bool IsArriving => arriving > 0f;
+
         private void Awake()
         {
             currentHp = Mathf.Max(1f, maxHp);
@@ -77,7 +84,8 @@ namespace FantasyMerchant.Combat.BossRaid
             {
                 hpBarUi.Bind(transform);
                 hpBarUi.SetBarSize(bossHpBarSize);
-                hpBarUi.SetLabel(bossLabel, bossLabelColor);
+                bool named = !string.IsNullOrWhiteSpace(bossLabel) && bossLabel != "BOSS";
+                hpBarUi.SetLabel(named ? bossLabel : WorldArtCatalog.RaidBossName(bossId), named ? bossLabelColor : new Color(1f, .87f, .55f));
                 hpBarUi.SetLabelFontSize(bossLabelFontSize);
                 hpBarUi.Initialize(maxHp);
                 hpBarUi.SetHp(currentHp, maxHp);
@@ -97,6 +105,8 @@ namespace FantasyMerchant.Combat.BossRaid
         {
             EnsureTargetsPopulated();
             EnsureVisibleBossSprite();
+            if (spriteRenderer) WorldArtDresser.Dress(spriteRenderer);
+            arriving = WorldEntrance.Begin(gameObject);
         }
 
         private void EnsureVisibleBossSprite()
@@ -126,6 +136,12 @@ namespace FantasyMerchant.Combat.BossRaid
 
         private void Update()
         {
+            if (arriving > 0f)
+            {
+                arriving -= Time.deltaTime;
+                return;
+            }
+
             EnsureTargetsPopulated();
             CityBuilding target = ResolveNearestTarget();
             if (target != null)
@@ -143,8 +159,14 @@ namespace FantasyMerchant.Combat.BossRaid
                 else
                 {
                     citySiegeTimer -= Time.deltaTime;
+                    if (citySiegeTimer > 0f && citySiegeTimer <= WindUpSeconds)
+                    {
+                        WorldArtSkin.Perform(gameObject, WorldAct.Ready, citySiegeTimer + .05f, target.transform.position.x);
+                    }
+
                     if (citySiegeTimer <= 0f)
                     {
+                        WorldArtSkin.Perform(gameObject, WorldAct.Strike, BlowSeconds, target.transform.position.x);
                         citySiegeTimer = Mathf.Max(0.1f, cityAttackInterval);
                         TrySiegeCityBuilding(target);
                     }
@@ -280,6 +302,12 @@ namespace FantasyMerchant.Combat.BossRaid
             attackTimer -= Time.deltaTime;
             if (attackTimer > 0f)
             {
+                if (attackTimer <= WindUpSeconds && GameObject.FindWithTag(playerTag) is { } near && near
+                    && Vector2.Distance(transform.position, near.transform.position) <= attackRange)
+                {
+                    WorldArtSkin.Perform(gameObject, WorldAct.Ready, attackTimer + .05f, near.transform.position.x);
+                }
+
                 return;
             }
 
@@ -297,6 +325,7 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             attackTimer = Mathf.Max(0.1f, attackCooldown);
+            WorldArtSkin.Perform(gameObject, WorldAct.Strike, BlowSeconds, playerObj.transform.position.x);
             PlayerStats targetStats = RaidCombatPlayerStatsAuthority.ResolveAuthoritative();
             if (targetStats != null)
             {

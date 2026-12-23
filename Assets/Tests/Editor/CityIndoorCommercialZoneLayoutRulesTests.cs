@@ -29,6 +29,18 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void GrowingTheZone_LeavesShopsAndLotsWhereTheyWere()
+        {
+            Vector2 centre = CityIndoorCommercialZoneLayoutRules.ZoneCenter, half = CityIndoorCommercialZoneLayoutRules.ZoneScale * .5f;
+            Vector2 lane = centre + (Vector2)CityIndoorCommercialZoneLayoutRules.ShopLaneLocalOffset;
+            Vector2 lots = centre + (Vector2)CityIndoorCommercialZoneLayoutRules.BuildingPadLocalOffset;
+            Assert.AreEqual(new Vector2(-18f, -2f), lane);
+            Assert.AreEqual(new Vector2(24f, -2f), lots, "buildings already standing must stay on their lots");
+            Assert.AreEqual(new Vector2(-6f, -9.9f), centre + (Vector2)LoanSharkShopLayoutRules.ShopLocalOnCommercial);
+            Assert.GreaterOrEqual(half.x * half.y * 4f, 84f * 36f * 2f, "the town is at least twice its former size");
+        }
+
+        [Test]
         public void ResolveCitySpawnFromMain_IsInFrontOfExitDoor()
         {
             var root = new GameObject("CityIndoorRoot");

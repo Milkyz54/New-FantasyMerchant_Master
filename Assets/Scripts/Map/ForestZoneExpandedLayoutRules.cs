@@ -5,7 +5,9 @@ namespace FantasyMerchant.Map
     /// <summary>§L8.2 — ขนาดป่าใหญ่ + ตำแหน่ง LakeZoneGate กลางล่าง (ไม่แก้ <c>ForestZoneSceneBootstrap</c>).</summary>
     public static class ForestZoneExpandedLayoutRules
     {
-        public static readonly Vector3 ForestTrailScale = new Vector3(72f, 22f, 1f);
+        /// <summary>The land the hero can walk, as large as the market; see <see cref="ForestHillLayoutRules"/>.</summary>
+        public static readonly Vector3 ForestTrailScale = new Vector3(ForestHillLayoutRules.ZoneScale.x, ForestHillLayoutRules.ZoneScale.y, 1f);
+        public static readonly Vector3 ForestTrailLocalPosition = ForestHillLayoutRules.ZoneCenter;
         public static readonly Vector3 LakeGateLocalPosition = new Vector3(0f, -9f, 0f);
         /// <summary>ฮีโร่โผล่หน้า LakeZoneGate เมื่อกลับจาก Lake (§L8.3).</summary>
         public static readonly Vector3 ForestSpawnInFrontOfLakeGate = new Vector3(0f, -6.5f, 0f);

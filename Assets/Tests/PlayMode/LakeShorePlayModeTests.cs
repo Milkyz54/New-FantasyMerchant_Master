@@ -30,7 +30,7 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsNull(GameObject.Find("KappaNpcPlaceholder"));
             var pier = root.Find("LakeFishingBridge/TimberPier").GetComponent<SpriteRenderer>();
             var store = root.Find("NolandShop/NolandShop_Building/PixelArt").GetComponent<SpriteRenderer>();
-            Assert.AreSame(Resources.Load<Texture2D>("CoastMarket"), pier.sprite.texture);
+            Assert.AreEqual("pier", pier.sprite.name);
             Assert.AreEqual("shop_Noland", store.sprite.name);
             foreach (Vector3 step in LakeZoneContentLayoutRules.BridgePlankLocalOffsets)
                 Assert.IsTrue(pier.bounds.Contains(root.TransformPoint(LakeZoneContentLayoutRules.BridgeRootLocalPosition + step)));
@@ -123,7 +123,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 for (int i = 0; i <= 144; i++)
                 {
                     float x = 6 + .1f * i;
-                    var p = new Vector2(x, -5 - Mathf.Min(1.6f, (x - 6) * .125f));
+                    var p = new Vector2(x, -5f);
                     Reach(p);
                     var active = spots.Where(s => s.OwnsCastAt(p) && s.GetComponent<Collider2D>().OverlapPoint(p)).ToArray();
                     Assert.AreEqual(1, active.Length, $"Cast at {p}");
@@ -134,9 +134,8 @@ namespace FantasyMerchant.Tests.PlayMode
             finally { SceneManager.SetActiveScene(original); }
 
             var gull = layer.Find("Gull");
-            var wave = layer.Find("Wave");
             var fish = layer.GetComponentsInChildren<SpriteRenderer>().Where(sr => sr.name == "Fish").ToArray();
-            Vector3 g = gull.localPosition, w = wave.localPosition;
+            Vector3 g = gull.localPosition;
             float old = Time.captureDeltaTime;
             bool jumped = false, splash = false;
             try
@@ -150,9 +149,27 @@ namespace FantasyMerchant.Tests.PlayMode
                 }
                 Assert.IsTrue(jumped && splash);
                 Assert.AreNotEqual(g, gull.localPosition);
-                Assert.AreNotEqual(w, wave.localPosition);
             }
             finally { Time.captureDeltaTime = old; }
+
+            // The moving water covers the whole sea, lies under the pier and leaves the beach alone.
+            var sea = root.Find("Sea_Lake").GetComponent<SpriteRenderer>();
+            Assert.AreEqual("FantasyMerchant/WorldSea", sea.sharedMaterial.shader.name);
+            Assert.Less(sea.sortingOrder, pier.sortingOrder);
+            Assert.IsNull(layer.Find("Wave"), "The still sea is only for machines without the moving one");
+            Vector3 corner = LakeZoneBiomeLayoutRules.SeaZoneLocalPosition, half = LakeZoneBiomeLayoutRules.SeaZoneScale * .5f;
+            foreach (var p in new[] { corner, corner - half * .98f, corner + half * .98f }) Assert.IsTrue(sea.bounds.Contains(new Vector3(p.x, p.y, sea.bounds.center.z)));
+
+            // Winter swaps what stands on the beach for something on the same footing, and spring brings it back.
+            var life = root.GetComponent<LakeShoreLife>();
+            Assert.IsFalse(layer.Find("snowman").gameObject.activeSelf);
+            int solid = layer.GetComponentsInChildren<BoxCollider2D>().Length;
+            life.Dress(true);
+            Assert.IsTrue(layer.Find("snowman").gameObject.activeSelf && layer.Find("campfire").gameObject.activeSelf && layer.Find("Floe").gameObject.activeSelf);
+            Assert.IsFalse(layer.Find("parasol0").gameObject.activeSelf || layer.Find("Crab").gameObject.activeSelf);
+            Assert.AreEqual(solid, layer.GetComponentsInChildren<BoxCollider2D>().Length, "Winter opens or closes a way");
+            life.Dress(false);
+            Assert.IsTrue(layer.Find("parasol0").gameObject.activeSelf);
         }
 
         [UnityTearDown]

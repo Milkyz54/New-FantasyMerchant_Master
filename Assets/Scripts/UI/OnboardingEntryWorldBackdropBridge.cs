@@ -71,9 +71,7 @@ namespace FantasyMerchant.UI
             {
                 RestoreWorldCameras();
                 SetHudRootActive<HeroSitRestStatusHudBridge>(true);
-#if UNITY_EDITOR
                 SetHudRootActive<RuntimeEconomyHudStrip>(true);
-#endif
                 SetHudRootActive<SeasonWeatherHUD>(true);
                 SetHudRootActive<InteractionHintUI>(true);
                 worldHidden = false;
@@ -186,9 +184,7 @@ namespace FantasyMerchant.UI
             SetHudRootActive<StaminaHUD>(false);
             SetHudRootActive<HeroExpBar>(false);
             SetHudRootActive<SeasonWeatherHUD>(false);
-#if UNITY_EDITOR
             SetHudRootActive<RuntimeEconomyHudStrip>(false);
-#endif
             SetHudRootActive<InteractionHintUI>(false);
             SetHudRootActive<HeroSitRestStatusHudBridge>(false);
         }

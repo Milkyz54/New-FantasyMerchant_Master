@@ -5,7 +5,6 @@ namespace FantasyMerchant.UI
     {
         public const string TitleGameName = "Fantasy Merchant";
         public const string TitleSubtitle = "A merchant's journey begins…";
-        public const string TitleAssetPlaceholder = "(Title background: Asset Store art TBD)";
         public const string TitleContinueLabel = "Continue";
         public const string TitleNewGameLabel = "New Game";
         public const string TitlePlayOldLabel = "Play The Old One";

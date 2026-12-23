@@ -6,7 +6,7 @@ namespace FantasyMerchant.UI
     /// <summary>Hero-bag equip rows for <see cref="EquipmentCharacterPanel"/> (icon + details + Equip).</summary>
     public static class EquipmentCharacterPanelBagRowBridge
     {
-        public const float RowPreferredHeight = 42f;
+        public const float RowPreferredHeight = 66f;
 
         public static GameObject Build(
             RectTransform parent,
@@ -23,45 +23,19 @@ namespace FantasyMerchant.UI
                 return null;
             }
 
-            GameObject rowGo = new GameObject("InventoryRow_" + itemId.Trim());
-            rowGo.transform.SetParent(parent, false);
-            RectTransform rt = rowGo.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(0f, RowPreferredHeight);
-
+            Image card = PixelUi.Frame(parent, "InventoryRow_" + itemId.Trim(), PixelUi.Skin.Card);
+            GameObject rowGo = card.gameObject;
             LayoutElement layout = rowGo.AddComponent<LayoutElement>();
             layout.preferredHeight = RowPreferredHeight;
             layout.minHeight = RowPreferredHeight;
 
-            Image rowBg = rowGo.AddComponent<Image>();
-            rowBg.color = new Color(0.15f, 0.15f, 0.2f, 0.92f);
+            Image slot = PixelUi.Frame(rowGo.transform, "Slot", PixelUi.Skin.Slot);
+            slot.raycastTarget = false;
+            PixelUi.At(slot, 8f, 6f, 52f, 52f);
+            PixelUi.Stretch(PixelUi.Icon(slot.transform, "Icon", ShopPlaceholderSprites.GetOrCreate(itemId.Trim(), 32)).rectTransform, 8f, 8f, 8f, 8f);
 
-            GameObject iconGo = new GameObject("Icon");
-            iconGo.transform.SetParent(rowGo.transform, false);
-            RectTransform iconRt = iconGo.AddComponent<RectTransform>();
-            iconRt.anchorMin = new Vector2(0f, 0.5f);
-            iconRt.anchorMax = new Vector2(0f, 0.5f);
-            iconRt.pivot = new Vector2(0f, 0.5f);
-            iconRt.sizeDelta = new Vector2(32f, 32f);
-            iconRt.anchoredPosition = new Vector2(8f, 0f);
-            Image icon = iconGo.AddComponent<Image>();
-            icon.sprite = ShopPlaceholderSprites.GetOrCreate(itemId.Trim(), 32);
-            icon.preserveAspect = true;
-            icon.raycastTarget = false;
-
-            GameObject labelGo = new GameObject("Label");
-            labelGo.transform.SetParent(rowGo.transform, false);
-            RectTransform lrt = labelGo.AddComponent<RectTransform>();
-            lrt.anchorMin = Vector2.zero;
-            lrt.anchorMax = Vector2.one;
-            lrt.offsetMin = new Vector2(46f, 4f);
-            lrt.offsetMax = new Vector2(-84f, -4f);
-            Text label = labelGo.AddComponent<Text>();
-            label.font = font;
-            label.fontSize = 14;
-            label.color = Color.white;
-            label.alignment = TextAnchor.MiddleLeft;
-            label.text = detailText;
-            label.raycastTarget = false;
+            Text label = PixelUi.Label(rowGo.transform, "Label", detailText, PixelUi.BodyText, PixelUi.Ink);
+            PixelUi.Stretch(label.rectTransform, 72f, 4f, 132f, 6f);
 
             EquipmentPanelRowInteractBridge.BindRow(rowGo, itemId, quantity, upgradeTier, refreshPanel, setStatus);
             EquipmentPanelRowEquipButtonBridge.Attach(rowGo, itemId, upgradeTier, font, refreshPanel, setStatus);

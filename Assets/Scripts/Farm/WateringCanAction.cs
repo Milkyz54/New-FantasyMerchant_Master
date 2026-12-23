@@ -55,6 +55,8 @@ namespace FantasyMerchant.Farm
                 targets[i].ApplyWatered();
             }
 
+            float wet = HeroWork.Water(equippedToolId, primaryTile.gameObject);
+            foreach (WorldFarmTile target in targets) World.WorldCrop.Wait(target.gameObject, wet);
             FarmToolDurabilityWearBridge.ApplyWear(equippedToolId, WateringCanToolRules.WaterDurabilityCost);
             ShowWateredToast(targets.Count, remaining);
             return true;

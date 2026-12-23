@@ -6,7 +6,6 @@ using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Inventory;
 using FantasyMerchant.Player;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,21 +17,15 @@ namespace FantasyMerchant.UI
     {
         public static NpcShopPanel Instance { get; private set; }
 
-        private static readonly Color PastelPanel = new Color(1f, 0.94f, 0.98f, 1f);
-        private static readonly Color PastelHeader = new Color(0.93f, 0.86f, 1f, 1f);
-        private static readonly Color OutlineBrown = new Color(0.32f, 0.22f, 0.18f, 1f);
-        private static readonly Color BuyPink = new Color(1f, 0.65f, 0.78f, 1f);
-        private static readonly Color SellTabGold = new Color(0.92f, 0.78f, 0.45f, 1f);
-        private static readonly Color TabInactiveDim = new Color(0.78f, 0.76f, 0.82f, 0.72f);
-        private static readonly Color HeaderAccent = new Color(1f, 0.85f, 0.92f, 1f);
+        private const float WindowWidth = 1120f, WindowHeight = 800f, RibbonHeight = 72f, RowHeight = 94f, ButtonWidth = 156f, TabWidth = 170f;
 
         /// <summary>Above CraftingSetup / dungeon overlay canvases (~32k−20, 31000); below Pause (~short.Max−10) and Sleep (short.Max).</summary>
         private const int OverlayCanvasSortingOrder = short.MaxValue - 15;
 
         private Canvas rootCanvas;
-        private TextMeshProUGUI headerGoldText;
+        private Text titleText;
+        private Text goldText;
         private Transform scrollContent;
-        private TMP_FontAsset fontAsset;
         private NpcMerchantShopKind activeMerchantKind = NpcMerchantShopKind.SeedShop;
 
         public NpcMerchantShopKind ActiveMerchantKind => activeMerchantKind;
@@ -52,7 +45,6 @@ namespace FantasyMerchant.UI
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            ResolveFont();
             BuildUi();
             gameObject.SetActive(false);
         }
@@ -87,11 +79,6 @@ namespace FantasyMerchant.UI
 
             GameObject host = new GameObject(nameof(NpcShopPanel));
             host.AddComponent<NpcShopPanel>();
-        }
-
-        private void ResolveFont()
-        {
-            fontAsset = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
         }
 
         /// <inheritdoc cref="Open"/>
@@ -160,13 +147,13 @@ namespace FantasyMerchant.UI
 
         private void RefreshHeaderTexts()
         {
-            if (headerGoldText == null)
+            if (!titleText || !goldText)
             {
                 return;
             }
 
-            int g = GetLedgerGoldForUi();
-            headerGoldText.text = $"{MerchantTitleTh(activeMerchantKind)}\nGold: {g:N0}";
+            titleText.text = MerchantTitleTh(activeMerchantKind);
+            goldText.text = $"{GetLedgerGoldForUi():N0}";
         }
 
         private void RefreshMerchantInventory()
@@ -221,9 +208,9 @@ namespace FantasyMerchant.UI
                 case NpcMerchantShopKind.BuildingShop:
                     return "Building Shop";
                 case NpcMerchantShopKind.NolandFishingShop:
-                    return "Noland Shop — Fishing Supplies";
+                    return "Noland's Fishing Supplies";
                 case NpcMerchantShopKind.RobinFarmDecorationShop:
-                    return "Robin — Farm Decoration";
+                    return "Robin's Farm Decoration";
                 default:
                     return "Shop";
             }
@@ -246,39 +233,23 @@ namespace FantasyMerchant.UI
             Image dimImg = dim.AddComponent<Image>();
             dimImg.color = new Color(0.15f, 0.12f, 0.18f, 0.45f);
 
-            GameObject panel = CreateChild(gameObject, "Panel", true);
-            RectTransform prt = panel.GetComponent<RectTransform>();
-            prt.anchorMin = new Vector2(0.5f, 0.5f);
-            prt.anchorMax = new Vector2(0.5f, 0.5f);
-            prt.pivot = new Vector2(0.5f, 0.5f);
-            prt.sizeDelta = new Vector2(920f, 640f);
-            prt.anchoredPosition = Vector2.zero;
-            Image panelBg = panel.AddComponent<Image>();
-            panelBg.color = PastelPanel;
-            panelBg.raycastTarget = false;
-            Outline panelOutline = panel.AddComponent<Outline>();
-            panelOutline.effectColor = OutlineBrown;
-            panelOutline.effectDistance = new Vector2(5f, -5f);
+            Image sheet = PixelUi.Frame(transform, "Panel", PixelUi.Skin.Window);
+            sheet.rectTransform.sizeDelta = new Vector2(WindowWidth, WindowHeight);
+            PixelUiWindow.Hang(sheet);
+            GameObject panel = sheet.gameObject;
 
-            GameObject scrollGo = CreateChild(panel, "Scroll", true);
-            RectTransform srt = scrollGo.GetComponent<RectTransform>();
-            srt.anchorMin = new Vector2(0f, 0f);
-            srt.anchorMax = new Vector2(1f, 1f);
-            srt.offsetMin = new Vector2(24f, 24f);
-            srt.offsetMax = new Vector2(-24f, -100f);
+            Image well = PixelUi.Frame(panel.transform, "Scroll", PixelUi.Skin.Well);
+            PixelUi.Stretch(well.rectTransform, 24f, RibbonHeight + 66f, 24f, 24f);
+            GameObject scrollGo = well.gameObject;
             ScrollRect sr = scrollGo.AddComponent<ScrollRect>();
             sr.horizontal = false;
             sr.vertical = true;
             sr.movementType = ScrollRect.MovementType.Clamped;
-            Image scrollBg = scrollGo.AddComponent<Image>();
-            scrollBg.color = new Color(1f, 1f, 1f, 0.35f);
 
             GameObject viewport = CreateChild(scrollGo, "Viewport", true);
             RectTransform vrt = viewport.GetComponent<RectTransform>();
-            StretchFull(vrt);
+            PixelUi.Stretch(vrt, 6f, 6f, 6f, 6f);
             viewport.AddComponent<RectMask2D>();
-            Image vimg = viewport.AddComponent<Image>();
-            vimg.color = Color.white;
             sr.viewport = vrt;
 
             GameObject content = CreateChild(viewport, "Content", true);
@@ -288,8 +259,9 @@ namespace FantasyMerchant.UI
             crt2.pivot = new Vector2(0.5f, 1f);
             crt2.sizeDelta = new Vector2(0f, 0f);
             VerticalLayoutGroup vlg = content.AddComponent<VerticalLayoutGroup>();
-            vlg.spacing = 10f;
-            vlg.padding = new RectOffset(10, 10, 10, 10);
+            vlg.spacing = 8f;
+            vlg.padding = new RectOffset(8, 8, 8, 8);
+            vlg.childForceExpandHeight = false;
             vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlHeight = true;
             vlg.childControlWidth = true;
@@ -300,63 +272,33 @@ namespace FantasyMerchant.UI
             NpcShopPanelScrollBridge.Configure(sr, scrollGo.transform);
             scrollContent = content.transform;
 
-            GameObject header = CreateChild(panel, "Header", true);
-            RectTransform hr = header.GetComponent<RectTransform>();
-            hr.anchorMin = new Vector2(0f, 1f);
-            hr.anchorMax = new Vector2(1f, 1f);
-            hr.pivot = new Vector2(0.5f, 1f);
-            hr.sizeDelta = new Vector2(0f, 88f);
-            hr.anchoredPosition = new Vector2(0f, 0f);
-            Image hBg = header.AddComponent<Image>();
-            hBg.color = PastelHeader;
-            // Block rays for the whole header bar so Scroll/viewport under the panel does not steal clicks (e.g. close X).
-            hBg.raycastTarget = true;
-            LayoutElement hLe = header.AddComponent<LayoutElement>();
-            hLe.minHeight = 88f;
+            Image ribbon = PixelUi.Frame(panel.transform, "Header", PixelUi.Skin.Ribbon);
+            PixelUi.At(ribbon, 0f, 0f, WindowWidth, RibbonHeight);
+            titleText = PixelUi.Label(ribbon.transform, "Title", "Shop", PixelUi.TitleText, PixelUi.Cream);
+            PixelUi.At(titleText, 44f, 0f, 620f, RibbonHeight - 4f);
+            PixelUiInk.Shade(titleText);
+            Button close = PixelUi.Press(ribbon.transform, "CloseBtn", "X", PixelUi.Skin.Red, PixelUi.HeadText);
+            PixelUi.At(close, WindowWidth - 82f, 10f, 52f, 50f);
+            close.onClick.AddListener(Close);
 
-            headerGoldText = CreateTmp(header.transform, "HeaderInfo", "Shop\nGold: 0", 30, TextAlignmentOptions.MidlineLeft);
-            headerGoldText.lineSpacing = -4f;
-            RectTransform grt = headerGoldText.rectTransform;
-            grt.anchorMin = new Vector2(0f, 0f);
-            grt.anchorMax = new Vector2(0.48f, 1f);
-            grt.offsetMin = new Vector2(24f, 8f);
-            grt.offsetMax = new Vector2(-8f, -8f);
+            // The purse hangs beside the close button, where it is seen while buying.
+            Image purse = PixelUi.Frame(ribbon.transform, "Purse", PixelUi.Skin.Plaque);
+            purse.raycastTarget = false;
+            PixelUi.At(purse, WindowWidth - 312f, 11f, 216f, 48f);
+            PixelUi.At(PixelUi.Icon(purse.transform, "Coin", PixelUi.Picture("coin")), 14f, 10f, 28f, 28f);
+            goldText = PixelUi.Label(purse.transform, "Gold", "0", PixelUi.HeadText, PixelUi.Cream, TextAnchor.MiddleRight);
+            PixelUi.Stretch(goldText.rectTransform, 48f, 0f, 16f, 2f);
+            PixelUiInk.Shade(goldText);
 
-            GameObject tabHost = CreateChild(header, "ModeTabs", true);
-            RectTransform tabRt = tabHost.GetComponent<RectTransform>();
-            tabRt.anchorMin = new Vector2(0.48f, 0f);
-            tabRt.anchorMax = new Vector2(1f, 1f);
-            tabRt.offsetMin = new Vector2(4f, 10f);
-            tabRt.offsetMax = new Vector2(-76f, -10f);
-            HorizontalLayoutGroup tabH = tabHost.AddComponent<HorizontalLayoutGroup>();
-            tabH.padding = new RectOffset(8, 0, 0, 0);
-            tabH.spacing = 10f;
-            tabH.childAlignment = TextAnchor.MiddleRight;
-            tabH.childControlHeight = true;
-            tabH.childControlWidth = false;
-            tabH.childForceExpandHeight = false;
-            tabH.childForceExpandWidth = false;
-
-            modeBuyButton = CreateButton(tabHost.transform, "TabBuy", "Buy", 22, BuyPink, () => SetBuySellMode(true));
-            LayoutElement buyTabLe = modeBuyButton.gameObject.AddComponent<LayoutElement>();
-            buyTabLe.preferredWidth = 96f;
-            buyTabLe.preferredHeight = 50f;
-
-            modeSellButton = CreateButton(tabHost.transform, "TabSell", "Sell", 22, SellTabGold, () => SetBuySellMode(false));
-            LayoutElement sellTabLe = modeSellButton.gameObject.AddComponent<LayoutElement>();
-            sellTabLe.preferredWidth = 96f;
-            sellTabLe.preferredHeight = 50f;
-
+            modeBuyButton = PixelUi.Press(panel.transform, "TabBuy", "Buy", PixelUi.Skin.Green, PixelUi.HeadText);
+            PixelUi.At(modeBuyButton, 28f, RibbonHeight + 12f, TabWidth, 48f);
+            modeBuyButton.onClick.AddListener(() => SetBuySellMode(true));
+            modeSellButton = PixelUi.Press(panel.transform, "TabSell", "Sell", PixelUi.Skin.Wood, PixelUi.HeadText);
+            PixelUi.At(modeSellButton, 28f + TabWidth + 10f, RibbonHeight + 12f, TabWidth, 48f);
+            modeSellButton.onClick.AddListener(() => SetBuySellMode(false));
+            Text hint = PixelUi.Label(panel.transform, "Hint", "Right-click a picture for details", PixelUi.SmallText, PixelUi.InkSoft, TextAnchor.MiddleRight);
+            PixelUi.At(hint, WindowWidth - 548f, RibbonHeight + 14f, 516f, 44f);
             ApplyModeTabColors();
-
-            Button closeBtn = CreateButton(header.transform, "CloseBtn", "X", 32, HeaderAccent, Close);
-            closeBtn.transform.SetAsLastSibling();
-            RectTransform crt = closeBtn.GetComponent<RectTransform>();
-            crt.anchorMin = new Vector2(1f, 0.5f);
-            crt.anchorMax = new Vector2(1f, 0.5f);
-            crt.pivot = new Vector2(1f, 0.5f);
-            crt.sizeDelta = new Vector2(64f, 56f);
-            crt.anchoredPosition = new Vector2(-16f, 0f);
         }
 
         private void RebuildRows()
@@ -426,52 +368,12 @@ namespace FantasyMerchant.UI
             bool purchaseGateOk = true,
             string purchaseGateHint = null)
         {
-            GameObject row = CreateChild(scrollContent.gameObject, "Row_" + rowId, true);
-            RectTransform rr = row.GetComponent<RectTransform>();
-            rr.sizeDelta = new Vector2(0f, 96f);
-            HorizontalLayoutGroup h = row.AddComponent<HorizontalLayoutGroup>();
-            h.padding = new RectOffset(12, 12, 8, 8);
-            h.spacing = 16f;
-            h.childAlignment = TextAnchor.MiddleLeft;
-            h.childForceExpandHeight = true;
-            h.childForceExpandWidth = false;
-
-            GameObject iconGo = CreateChild(row, "Icon", true);
-            RectTransform ir = iconGo.GetComponent<RectTransform>();
-            ir.sizeDelta = new Vector2(80f, 80f);
-            LayoutElement ile = iconGo.AddComponent<LayoutElement>();
-            ile.preferredWidth = 80f;
-            ile.preferredHeight = 80f;
-            Image iconImg = iconGo.AddComponent<Image>();
-            iconImg.sprite = ShopPlaceholderSprites.GetOrCreate(rowId, 80);
-            iconImg.preserveAspect = true;
-            Outline io = iconGo.AddComponent<Outline>();
-            io.effectColor = OutlineBrown;
-            io.effectDistance = new Vector2(3f, -3f);
-
-            GameObject textCol = CreateChild(row, "Texts", true);
-            LayoutElement tle = textCol.AddComponent<LayoutElement>();
-            tle.flexibleWidth = 1f;
-            VerticalLayoutGroup v = textCol.AddComponent<VerticalLayoutGroup>();
-            v.childAlignment = TextAnchor.MiddleLeft;
-            v.spacing = 4f;
-            TextMeshProUGUI nameTmp = CreateTmp(textCol.transform, "Name", titleTh, 28, TextAlignmentOptions.MidlineLeft);
-            LayoutElement nle = nameTmp.gameObject.AddComponent<LayoutElement>();
-            nle.preferredHeight = 36f;
-            TextMeshProUGUI priceTmp = CreateTmp(textCol.transform, "Price", $"{price:N0} gold", 24, TextAlignmentOptions.MidlineLeft);
-            priceTmp.color = new Color(0.35f, 0.3f, 0.28f, 1f);
-            LayoutElement ple = priceTmp.gameObject.AddComponent<LayoutElement>();
-            ple.preferredHeight = 30f;
-
-            GameObject btnCol = CreateChild(row, "BuyCol", true);
-            LayoutElement ble = btnCol.AddComponent<LayoutElement>();
-            ble.preferredWidth = 200f;
-            VerticalLayoutGroup bv = btnCol.AddComponent<VerticalLayoutGroup>();
-            bv.childAlignment = TextAnchor.MiddleCenter;
-            bv.spacing = 4f;
-
             bool canAfford = balance >= price;
-            Button buy = CreateButton(btnCol.transform, "Buy", "Buy", 26, BuyPink, () =>
+            string warnText = !canAfford
+                ? ErrorInlineFeedbackRules.FormatBuyBlockedInsufficientGold(price, balance)
+                : ErrorInlineFeedbackRules.FormatBuyBlockedGate(!purchaseGateOk ? purchaseGateHint : string.Empty);
+            Button buy = AddRow("Row_" + rowId, rowId, titleTh, $"{price:N0}", canAfford ? PixelUi.InkGold : PixelUi.InkRed, warnText, "Buy", canAfford ? PixelUi.Skin.Green : PixelUi.Skin.Grey, purchaseId);
+            buy.onClick.AddListener(() =>
             {
                 Debug.Log($"Buy button clicked: {purchaseId}");
                 if (!canAfford)
@@ -488,28 +390,54 @@ namespace FantasyMerchant.UI
                 RefreshHeaderTexts();
                 RebuildRows();
             });
-            LayoutElement buyLe = buy.gameObject.AddComponent<LayoutElement>();
-            buyLe.preferredHeight = 48f;
             buy.interactable = purchaseGateOk;
-            Image buyImg = buy.GetComponent<Image>();
-            if (buyImg != null)
+        }
+
+        /// <summary>One thing on a card: its picture in a slot, its name, its price with a coin, and a button that is as wide in every row.</summary>
+        private Button AddRow(string id, string pictureId, string title, string price, Color priceInk, string note, string action, PixelUi.Skin skin, string detailId)
+        {
+            Image card = PixelUi.Frame(scrollContent, id, PixelUi.Skin.Card);
+            var size = card.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = size.preferredHeight = RowHeight;
+
+            Image slot = PixelUi.Frame(card.transform, "Icon", PixelUi.Skin.Slot);
+            PixelUi.At(slot, 10f, 8f, 76f, 76f);
+            PixelUi.Stretch(PixelUi.Icon(slot.transform, "Picture", ShopPlaceholderSprites.GetOrCreate(pictureId, 80)).rectTransform, 8f, 8f, 8f, 8f);
+
+            RectTransform texts = PixelUi.Node(card.transform, "Texts");
+            PixelUi.Stretch(texts, 104f, 6f, ButtonWidth + 34f, 8f);
+            Text name = PixelUi.Label(texts, "Name", title, PixelUi.HeadText, PixelUi.Ink);
+            PixelUi.Stretch(name.rectTransform, 0f, 0f, 0f, 38f);
+            name.resizeTextForBestFit = true;                                                  // a long name gets smaller letters instead of a second line
+            name.resizeTextMinSize = PixelUi.SmallText;
+            name.resizeTextMaxSize = PixelUi.HeadText;
+            name.verticalOverflow = VerticalWrapMode.Truncate;
+            RectTransform foot = PixelUi.Node(texts, "Foot");
+            foot.anchorMin = Vector2.zero;
+            foot.anchorMax = new Vector2(1f, 0f);
+            foot.pivot = Vector2.zero;
+            foot.sizeDelta = new Vector2(0f, 34f);
+            var line = foot.gameObject.AddComponent<HorizontalLayoutGroup>();
+            line.spacing = 8f;
+            line.childAlignment = TextAnchor.MiddleLeft;
+            line.childForceExpandWidth = line.childForceExpandHeight = false;
+            var coin = PixelUi.Icon(foot, "Coin", PixelUi.Picture("coin")).gameObject.AddComponent<LayoutElement>();
+            coin.minWidth = coin.preferredWidth = coin.minHeight = coin.preferredHeight = 28f;
+            Text cost = PixelUi.Label(foot, "Price", price, PixelUi.HeadText, priceInk);
+            cost.horizontalOverflow = HorizontalWrapMode.Overflow;
+            if (!string.IsNullOrWhiteSpace(note))
             {
-                buyImg.color = canAfford ? BuyPink : new Color(0.75f, 0.75f, 0.78f, 0.6f);
+                Text why = PixelUi.Label(foot, "Warn", "  " + note, PixelUi.SmallText, PixelUi.InkSoft);
+                why.horizontalOverflow = HorizontalWrapMode.Overflow;
             }
 
-            ColorBlock cb = buy.colors;
-            cb.disabledColor = new Color(0.75f, 0.75f, 0.78f, 0.6f);
-            buy.colors = cb;
-
-            string warnText = !canAfford
-                ? ErrorInlineFeedbackRules.FormatBuyBlockedInsufficientGold(price, balance)
-                : ErrorInlineFeedbackRules.FormatBuyBlockedGate(!purchaseGateOk ? purchaseGateHint : string.Empty);
-            TextMeshProUGUI warn = CreateTmp(btnCol.transform, "Warn", warnText ?? string.Empty, 20, TextAlignmentOptions.Midline);
-            warn.color = new Color(0.85f, 0.35f, 0.35f, 1f);
-            LayoutElement wle = warn.gameObject.AddComponent<LayoutElement>();
-            wle.preferredHeight = 22f;
-
-            NpcShopRowRightClickDetailBridge.AttachDetailTargets(iconGo, textCol, purchaseId);
+            Button button = PixelUi.Press(card.transform, action, action, skin, PixelUi.HeadText);
+            var at = (RectTransform)button.transform;
+            at.anchorMin = at.anchorMax = at.pivot = new Vector2(1f, .5f);
+            at.anchoredPosition = new Vector2(-14f, 0f);
+            at.sizeDelta = new Vector2(ButtonWidth, 56f);
+            NpcShopRowRightClickDetailBridge.AttachDetailTargets(slot.gameObject, texts.gameObject, detailId);
+            return button;
         }
 
         private static bool TryPurchase(string id, int price, bool purchaseAsItem)
@@ -571,23 +499,8 @@ namespace FantasyMerchant.UI
 
         private void ApplyModeTabColors()
         {
-            if (modeBuyButton != null)
-            {
-                Image img = modeBuyButton.GetComponent<Image>();
-                if (img != null)
-                {
-                    img.color = buyMode ? BuyPink : TabInactiveDim;
-                }
-            }
-
-            if (modeSellButton != null)
-            {
-                Image img = modeSellButton.GetComponent<Image>();
-                if (img != null)
-                {
-                    img.color = buyMode ? TabInactiveDim : SellTabGold;
-                }
-            }
+            if (modeBuyButton) modeBuyButton.GetComponent<PixelUiLook>().Skin = buyMode ? PixelUi.Skin.Green : PixelUi.Skin.Wood;
+            if (modeSellButton) modeSellButton.GetComponent<PixelUiLook>().Skin = buyMode ? PixelUi.Skin.Wood : PixelUi.Skin.Gold;
         }
 
         private static string ResolveSellRowSortKey(string itemId)
@@ -631,76 +544,16 @@ namespace FantasyMerchant.UI
 
         private void AddSellPlaceholderRow(string message)
         {
-            GameObject row = CreateChild(scrollContent.gameObject, "SellPlaceholder", true);
-            LayoutElement le = row.AddComponent<LayoutElement>();
-            le.minHeight = 56f;
-            le.preferredHeight = 56f;
-            TextMeshProUGUI tmp = CreateTmp(row.transform, "Msg", message, 26, TextAlignmentOptions.MidlineLeft);
-            tmp.raycastTarget = false;
-            tmp.enableWordWrapping = true;
-            RectTransform trt = tmp.rectTransform;
-            trt.anchorMin = Vector2.zero;
-            trt.anchorMax = Vector2.one;
-            trt.offsetMin = new Vector2(16f, 8f);
-            trt.offsetMax = new Vector2(-16f, -8f);
+            Text words = PixelUi.Label(scrollContent, "SellPlaceholder", message, PixelUi.HeadText, PixelUi.InkSoft, TextAnchor.MiddleCenter);
+            words.gameObject.AddComponent<LayoutElement>().minHeight = 120f;
         }
 
         private void AddSellRow(string itemId, int quantity)
         {
             int unit = NpcShopHeroBagSellBridge.GetQuotedSellUnitPrice(itemId); // V9 R6 A1: = gold paid (quote)
             string title = ResolveSellRowSortKey(itemId);
-            string rowId = itemId;
-
-            GameObject row = CreateChild(scrollContent.gameObject, "SellRow_" + rowId, true);
-            RectTransform rr = row.GetComponent<RectTransform>();
-            rr.sizeDelta = new Vector2(0f, 96f);
-            HorizontalLayoutGroup h = row.AddComponent<HorizontalLayoutGroup>();
-            h.padding = new RectOffset(12, 12, 8, 8);
-            h.spacing = 16f;
-            h.childAlignment = TextAnchor.MiddleLeft;
-            h.childForceExpandHeight = true;
-            h.childForceExpandWidth = false;
-
-            GameObject iconGo = CreateChild(row, "Icon", true);
-            RectTransform ir = iconGo.GetComponent<RectTransform>();
-            ir.sizeDelta = new Vector2(80f, 80f);
-            LayoutElement ile = iconGo.AddComponent<LayoutElement>();
-            ile.preferredWidth = 80f;
-            ile.preferredHeight = 80f;
-            Image iconImg = iconGo.AddComponent<Image>();
-            iconImg.sprite = ShopPlaceholderSprites.GetOrCreate(rowId, 80);
-            iconImg.preserveAspect = true;
-            Outline io = iconGo.AddComponent<Outline>();
-            io.effectColor = OutlineBrown;
-            io.effectDistance = new Vector2(3f, -3f);
-
-            GameObject textCol = CreateChild(row, "Texts", true);
-            LayoutElement tle = textCol.AddComponent<LayoutElement>();
-            tle.flexibleWidth = 1f;
-            VerticalLayoutGroup v = textCol.AddComponent<VerticalLayoutGroup>();
-            v.childAlignment = TextAnchor.MiddleLeft;
-            v.spacing = 4f;
-            TextMeshProUGUI nameTmp = CreateTmp(textCol.transform, "Name", $"{title}  (x{quantity} in bag)", 28, TextAlignmentOptions.MidlineLeft);
-            LayoutElement nle = nameTmp.gameObject.AddComponent<LayoutElement>();
-            nle.preferredHeight = 36f;
-            TextMeshProUGUI priceTmp = CreateTmp(textCol.transform, "Price", $"{unit:N0} gold each (sell x1)", 24, TextAlignmentOptions.MidlineLeft);
-            priceTmp.color = new Color(0.35f, 0.3f, 0.28f, 1f);
-            LayoutElement ple = priceTmp.gameObject.AddComponent<LayoutElement>();
-            ple.preferredHeight = 30f;
-
-            GameObject btnCol = CreateChild(row, "SellCol", true);
-            LayoutElement ble = btnCol.AddComponent<LayoutElement>();
-            ble.preferredWidth = 200f;
-            VerticalLayoutGroup bv = btnCol.AddComponent<VerticalLayoutGroup>();
-            bv.childAlignment = TextAnchor.MiddleCenter;
-            bv.spacing = 4f;
-
-            string idCaptured = itemId;
-            Button sellBtn = CreateButton(btnCol.transform, "Sell", "Sell", 26, SellTabGold, () => OnSellStackClicked(idCaptured));
-            LayoutElement sellLe = sellBtn.gameObject.AddComponent<LayoutElement>();
-            sellLe.preferredHeight = 48f;
-
-            NpcShopRowRightClickDetailBridge.AttachDetailTargets(iconGo, textCol, itemId);
+            AddRow("SellRow_" + itemId, itemId, title, $"{unit:N0}", PixelUi.InkGold, $"each · {quantity} in the bag", "Sell", PixelUi.Skin.Gold, itemId)
+                .onClick.AddListener(() => OnSellStackClicked(itemId));
         }
 
         private void OnSellStackClicked(string itemId)
@@ -743,64 +596,6 @@ namespace FantasyMerchant.UI
             rt.anchorMax = Vector2.one;
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
-        }
-
-        private TextMeshProUGUI CreateTmp(Transform parent, string name, string text, float fontSize, TextAlignmentOptions align)
-        {
-            GameObject go = CreateChild(parent.gameObject, name, true);
-            RectTransform rt = go.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(100f, 40f);
-            TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
-            tmp.text = text;
-            tmp.fontSize = fontSize;
-            tmp.alignment = align;
-            tmp.fontStyle = FontStyles.Bold;
-            tmp.enableAutoSizing = false;
-            if (fontAsset != null)
-            {
-                tmp.font = fontAsset;
-            }
-
-            tmp.color = new Color(0.25f, 0.2f, 0.22f, 1f);
-            tmp.raycastTarget = false;
-            Material matInstance = new Material(tmp.fontSharedMaterial);
-            tmp.fontSharedMaterial = matInstance;
-            matInstance.SetFloat(TMPro.ShaderUtilities.ID_OutlineWidth, 0.22f);
-            matInstance.SetColor(TMPro.ShaderUtilities.ID_OutlineColor, OutlineBrown);
-            return tmp;
-        }
-
-        private Button CreateButton(Transform parent, string name, string label, float fontSize, Color bg, Action onClick)
-        {
-            GameObject go = CreateChild(parent.gameObject, name, true);
-            Image img = go.AddComponent<Image>();
-            img.color = bg;
-            img.raycastTarget = true;
-            Outline o = go.AddComponent<Outline>();
-            o.effectColor = OutlineBrown;
-            o.effectDistance = new Vector2(3f, -3f);
-            Button btn = go.AddComponent<Button>();
-            btn.onClick.AddListener(() => onClick?.Invoke());
-            GameObject txtGo = CreateChild(go, "Label", true);
-            RectTransform tr = txtGo.GetComponent<RectTransform>();
-            StretchFull(tr);
-            TextMeshProUGUI tmp = txtGo.AddComponent<TextMeshProUGUI>();
-            tmp.text = label;
-            tmp.fontSize = fontSize;
-            tmp.alignment = TextAlignmentOptions.Midline;
-            tmp.fontStyle = FontStyles.Bold;
-            if (fontAsset != null)
-            {
-                tmp.font = fontAsset;
-            }
-
-            tmp.color = OutlineBrown;
-            tmp.raycastTarget = false;
-            Material matInstance = new Material(tmp.fontSharedMaterial);
-            tmp.fontSharedMaterial = matInstance;
-            matInstance.SetFloat(TMPro.ShaderUtilities.ID_OutlineWidth, 0.18f);
-            matInstance.SetColor(TMPro.ShaderUtilities.ID_OutlineColor, Color.white);
-            return btn;
         }
     }
 }

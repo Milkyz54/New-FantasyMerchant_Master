@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using FantasyMerchant.Economy;
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.Farm
@@ -294,12 +295,36 @@ namespace FantasyMerchant.Farm
                         this);
                 }
 
+                Announce(animalGo.transform, s);
+
                 // Overworld pen only shows animal proxies. Product drops spawn inside Barn scene only.
                 DestroySlotPickup(i);
             }
 
             RemoveStaleSlots(slotsSeen);
         }
+
+        /// <summary>A bubble with the product over an animal that has something ready in the barn. It is a picture only.</summary>
+        private static void Announce(Transform animal, AnimalFarmSlotState slot)
+        {
+            Transform bubble = animal.Find(ReadyName);
+            string icon = slot.phase == AnimalFarmSlotPhase.ReadyToCollect
+                && ItemDatabase.TryGetAnimalDefinition(slot.animalDefId, out AnimalFarmDefJson def) ? WorldArtCatalog.Item(def?.productItemId) : null;
+            if (icon == null || !WorldArt.Has("p_ready"))
+            {
+                if (bubble) Destroy(bubble.gameObject);
+                return;
+            }
+
+            WorldArtSkin body = WorldArtSkin.Of(animal.gameObject);
+            Vector2 over = (Vector2)animal.position + Vector2.up * ((body ? body.Height : .8f) + .1f);
+            SpriteRenderer paper = WorldArt.Place(animal, ReadyName, "p_ready", over, ReadyOrder);
+            if (WorldArt.Place(paper.transform, "Product", icon, over + Vector2.up * .95f, ReadyOrder + 1) is { } product)
+                product.transform.position += Vector3.down * (product.sprite.bounds.center.y);
+        }
+
+        private const string ReadyName = "ReadyBubble";
+        private const int ReadyOrder = 400;
 
         private void LogPenLayoutDebug(Rect penRect, float pad)
         {

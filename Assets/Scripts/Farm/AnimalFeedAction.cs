@@ -46,6 +46,11 @@ namespace FantasyMerchant.Farm
 
             HeroActiveInventoryPanel.Instance?.RefreshIfOpen();
 
+            if (AnimalPenSlotSpriteResolveBridge.ResolveSprite(penInstanceGuid, slotIndex) is { } animal && animal)
+            {
+                HeroWork.Feed(animal.gameObject, heldFeedId);
+            }
+
             AnimalFeedHitVisualBridge.PlayFeedHit(penInstanceGuid, slotIndex);
 
             string name = ItemDatabase.GetAnimalDisplayNameById(animalDefId);

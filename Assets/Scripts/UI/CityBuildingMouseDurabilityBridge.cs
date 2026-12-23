@@ -57,8 +57,39 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            UIManager.Instance?.ShowGlobalStatus(Clicked(citySystem, buildingId, label, Time.unscaledTime));
+        }
+
+        private const float ConfirmSeconds = 6f;
+        private static string askedFor;
+        private static float askedAt = -ConfirmSeconds;
+
+        /// <summary>One click tells how the building is and what a repair costs; a second click soon after pays for it.</summary>
+        public static string Clicked(CityBuildingSystem citySystem, string buildingId, string label, float now)
+        {
             int cur = citySystem.GetRaidDurability(buildingId, out int max);
-            UIManager.Instance?.ShowGlobalStatus($"{label} durability: {cur}/{max}");
+            bool confirmed = askedFor == buildingId && now - askedAt <= ConfirmSeconds;
+            askedFor = null;
+            if (!citySystem.TryGetTownRepairCost(buildingId, out int cost))
+            {
+                return $"{label} durability: {cur}/{max}";
+            }
+
+            if (Object.FindFirstObjectByType<Combat.BossRaid.RaidBossEnemy>() != null)
+            {
+                return $"{label} durability: {cur}/{max}. Drive the boss off before you repair it.";
+            }
+
+            if (!confirmed)
+            {
+                askedFor = buildingId;
+                askedAt = now;
+                return $"{label} is damaged ({cur}/{max}). Click again to repair it for {cost}G.";
+            }
+
+            return citySystem.TryRepairInTown(buildingId)
+                ? $"{label} repaired for {cost}G."
+                : $"Not enough gold: the repair costs {cost}G.";
         }
 
         private static bool TryResolveBuildingAt(Vector2 world, out string buildingId, out string label)

@@ -6,8 +6,8 @@ namespace FantasyMerchant.Map
 {
     /// <summary>
     /// Where things stand in the home zone. The house has the middle of a wide lawn; one long road runs from the forest
-    /// gate (far left) to the market gate (far right) and lanes lead off it to everything the hero uses. Two signed
-    /// clearings on the right show where farm plots and animal pens fit; buildings can still be placed anywhere.
+    /// gate (far left) to the market gate (far right) and lanes lead off it to everything the hero uses. Four fields and
+    /// four paddocks on the right show where farm plots and animal pens fit; buildings can still be placed anywhere.
     /// </summary>
     public static class HomeYardLayoutRules
     {
@@ -53,9 +53,19 @@ namespace FantasyMerchant.Map
         /// <summary>The four starting beds in front of the store shed, with a path up the middle.</summary>
         public static readonly Vector2[] GardenBeds = { new(7.1f, 5f), new(10.9f, 5f), new(7.1f, 3.9f), new(10.9f, 3.9f) };
 
-        /// <summary>Room for twelve farm plots of two by two, and for two pens of three and a half.</summary>
-        public static readonly Rect PlotClearing = Rect.MinMaxRect(13f, -11.8f, 21f, -5.4f);
-        public static readonly Rect AnimalClearing = Rect.MinMaxRect(14f, 3.8f, 22f, 9.2f);
+        /// <summary>Four fields with room for twelve farm plots of two by two each. The first one is where it always was.</summary>
+        public static readonly Rect[] PlotClearings =
+        {
+            Rect.MinMaxRect(13f, -11.8f, 21f, -5.4f), Rect.MinMaxRect(23.4f, -11.8f, 31.4f, -5.4f),
+            Rect.MinMaxRect(13f, -20.6f, 21f, -14.2f), Rect.MinMaxRect(23.4f, -20.6f, 31.4f, -14.2f),
+        };
+
+        /// <summary>Four paddocks with room for two pens of three and a half each.</summary>
+        public static readonly Rect[] AnimalClearings =
+        {
+            Rect.MinMaxRect(14f, 3.8f, 22f, 9.2f), Rect.MinMaxRect(25f, 4.6f, 33f, 10f),
+            Rect.MinMaxRect(14f, 12.4f, 22f, 17.8f), Rect.MinMaxRect(25f, 12.4f, 33f, 17.8f),
+        };
 
         /// <summary>Lower edge and size of the garden pond's solid part.</summary>
         public static readonly Vector2 PondFoot = new(5.4f, -9.6f);
@@ -74,13 +84,21 @@ namespace FantasyMerchant.Map
             new(false, new(-6.6f, -7.8f), new(-3f, -8.6f), new(.6f, -9.6f), new(3.4f, -10.9f), new(7.4f, -10.9f), new(9.6f, -9f), new(9.2f, -5.8f), new(10.6f, -3f), new(12.6f, -.5f)),
             new(true, new(17f, .4f), new(17.5f, -2.4f), new(17f, -5.4f)),
             new(true, new(18.6f, .7f), new(18.3f, 2.2f), new(18f, 3.8f)),
+            new(false, new(22.2f, .3f), new(22.3f, -4f), new(22.2f, -9f), new(22.2f, -13f), new(22.2f, -20.4f)),
+            new(false, new(12.4f, -13f), new(17f, -13.1f), new(22.2f, -13f), new(27f, -12.9f), new(31.6f, -13f)),
+            new(false, new(22.8f, .2f), new(23.4f, 3.4f), new(23.5f, 7f), new(23.5f, 11f), new(23.5f, 17.6f)),
+            new(false, new(14.4f, 11f), new(18f, 10.8f), new(23.5f, 11f), new(28f, 11.2f), new(32.6f, 11f)),
         };
 
         /// <summary>True where trees and stones, wild or planted, must not grow.</summary>
-        public static bool KeepClear(Vector2 point)
+        public static bool KeepClear(Vector2 point) => InUse(point) || HomeHillLayoutRules.KeepClear(point, .2f);
+
+        // The yard itself: what has to stay in view as well as free.
+        private static bool InUse(Vector2 point)
         {
             foreach (WorldPath path in Paths) if (path.Near(point, .4f)) return true;
-            if (PlotClearing.Contains(point) || AnimalClearing.Contains(point)) return true;
+            foreach (Rect field in PlotClearings) if (field.Contains(point)) return true;
+            foreach (Rect paddock in AnimalClearings) if (paddock.Contains(point)) return true;
             foreach (Spot spot in Spots.Values)
             {
                 Rect front = spot.Solid == Vector2.zero
@@ -96,7 +114,9 @@ namespace FantasyMerchant.Map
         /// <summary>True when a tree of this height, rooted here, would stand on or hang over something that must stay in view.</summary>
         public static bool Hides(Vector2 foot, float height)
         {
-            for (float y = 0f; y <= height; y += .7f) if (KeepClear(foot + Vector2.up * y)) return true;
+            if (HomeHillLayoutRules.KeepClear(foot, .2f)) return true;
+            for (float y = 0f; y <= height; y += .7f)
+                if (InUse(foot + Vector2.up * y) || HomeHillLayoutRules.OnWay(foot + Vector2.up * y)) return true;
             return false;
         }
     }

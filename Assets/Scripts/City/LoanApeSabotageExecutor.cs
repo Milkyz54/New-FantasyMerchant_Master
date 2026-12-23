@@ -27,6 +27,12 @@ namespace FantasyMerchant.City
             public bool HasEffect => NewlyDamagedTotal > 0;
         }
 
+        /// <summary>What the last run broke, so that the walk-in goes to that very building. Not saved.</summary>
+        public static Result Latest { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Forget() => Latest = default;
+
         public static bool ShouldSabotage(int overdueDays)
         {
             return overdueDays > LoanDelinquencyActionRules.SabotageThresholdDays;
@@ -68,6 +74,7 @@ namespace FantasyMerchant.City
             }
 
             result.ran = true;
+            Latest = result;
             city?.MarkApeSabotageDay(dayIndex);
 
             List<string> placedCandidates = CollectPlacedCandidates(buildings);
@@ -94,6 +101,7 @@ namespace FantasyMerchant.City
                 result.damagedCityBuildingId = id ?? string.Empty;
             }
 
+            Latest = result;
             Debug.Log(
                 $"[LoanSharkApe] overdue={overdueDays} day={dayIndex} damagedPlaced='{result.damagedPlacedGuid}' " +
                 $"damagedCity='{result.damagedCityBuildingId}' candidates={total}");

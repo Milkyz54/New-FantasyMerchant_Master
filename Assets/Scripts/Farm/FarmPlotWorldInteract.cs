@@ -326,6 +326,7 @@ namespace FantasyMerchant.Farm
 
             string seedName = ItemDatabase.GetItemDisplayName(chosenSeed);
             UIManager.Instance?.ShowPrompt($"Seeded: {seedName}. Press E to water.");
+            HeroWork.Sow(gameObject);
             FarmingSkillExpBridge.NotifyPlanted(chosen.CropId, requiredGrowthDays);
             FantasyMerchant.UI.CoachMarkAdvanceBridge.NotifyFarmPlotPlanted();
         }
@@ -366,6 +367,7 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
+            HeroWork.Harvest(gameObject, itemId);
             FarmingSkillExpBridge.NotifyHarvested(cropIdForExp, growDaysForExp);
             LedgerSystem ledger = LedgerSystem.Instance ??
                 UnityEngine.Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);

@@ -15,7 +15,16 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            image.sprite = GetWhiteSprite();
+            if (!PixelUi.Sheet)
+            {
+                image.sprite = GetWhiteSprite();
+            }
+            else if (!image.TryGetComponent(out PixelUiLook _))
+            {
+                image.sprite = null;
+                PixelUiLook.Put(image, PixelUi.Skin.Fill);
+            }
+
             image.type = Image.Type.Filled;
             image.fillMethod = Image.FillMethod.Horizontal;
             image.fillOrigin = (int)Image.OriginHorizontal.Left;
@@ -38,9 +47,9 @@ namespace FantasyMerchant.UI
             image.fillAmount = clamped;
 
             RectTransform rt = image.rectTransform;
-            if (rt == null)
+            if (rt == null || rt.anchorMin.x < rt.anchorMax.x)
             {
-                return;
+                return;                                                                          // stretched over its track already
             }
 
             if (baseWidth <= 1f)
@@ -57,7 +66,8 @@ namespace FantasyMerchant.UI
                 }
             }
 
-            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, baseWidth * clamped);
+            // The fill alone says how full the bar is. Narrowing the rectangle as well showed half a bar as a quarter.
+            rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, baseWidth);
         }
 
         private static Sprite GetWhiteSprite()

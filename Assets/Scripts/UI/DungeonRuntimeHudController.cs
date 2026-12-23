@@ -13,6 +13,8 @@ namespace FantasyMerchant.UI
         {
             hpFill = hpFillImage;
             staminaFill = staminaFillImage;
+            RuntimeHudFillVisual.ConfigureFillImage(hpFill);
+            RuntimeHudFillVisual.ConfigureFillImage(staminaFill);
             UpdateBars();
         }
 
@@ -33,28 +35,12 @@ namespace FantasyMerchant.UI
             {
                 float hpRatio = stats.MaxHp > 0f ? Mathf.Clamp01(stats.CurrentHp / stats.MaxHp) : 0f;
                 hpFill.fillAmount = hpRatio;
-                RectTransform hpRect = hpFill.rectTransform;
-                if (hpRect != null)
-                {
-                    hpRect.anchorMin = new Vector2(0f, 0f);
-                    hpRect.anchorMax = new Vector2(hpRatio, 1f);
-                    hpRect.offsetMin = Vector2.zero;
-                    hpRect.offsetMax = Vector2.zero;
-                }
             }
 
             if (staminaFill != null)
             {
                 float stRatio = stats.MaxStamina > 0f ? Mathf.Clamp01(stats.CurrentStamina / stats.MaxStamina) : 0f;
                 staminaFill.fillAmount = stRatio;
-                RectTransform stRect = staminaFill.rectTransform;
-                if (stRect != null)
-                {
-                    stRect.anchorMin = new Vector2(0f, 0f);
-                    stRect.anchorMax = new Vector2(stRatio, 1f);
-                    stRect.offsetMin = Vector2.zero;
-                    stRect.offsetMax = Vector2.zero;
-                }
             }
         }
 

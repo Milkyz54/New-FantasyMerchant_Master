@@ -37,7 +37,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         public const int WakingSeconds = 18 * 50;   // 06:00-24:00 at GameBootstrapper.secondsPerHour
         private const string MerchantHero = "HR000";
         private const float BareAttack = 10f, MaxHp = 130f;
-        private const int PadCells = 34 * 20;       // CityIndoorCommercialZoneLayoutRules.BuildingPadScale
+        private const int PadCells = 46 * 28;       // CityIndoorCommercialZoneLayoutRules.BuildingPadScale
         private const string Ration = "GrilledFish";   // +30 HP from the commonest fish and a pinch of salt
         private const int Rations = 6;
         private const float PadUse = .6f;           // the rest is the room to walk between them

@@ -22,8 +22,13 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(FilterMode.Point, WorldArt.Atlas.filterMode);
             var seen = new HashSet<string>();
             string[] lines = Resources.Load<TextAsset>("PixelArt/World").text.Split('\n').Where(l => l.Length > 0).ToArray();
-            // Lines that start with @ are the lights in a picture, not pictures.
-            foreach (string light in lines.Where(l => l[0] == '@')) Assert.IsTrue(WorldArt.Has(light.Split(' ')[1]), light);
+            // Lines that start with @ are the lights in a picture, not pictures; "_vents" names where a broken house smokes.
+            foreach (string light in lines.Where(l => l[0] == '@'))
+            {
+                string picture = light.Split(' ')[1];
+                if (picture.EndsWith("_vents")) picture = picture.Substring(0, picture.Length - "_vents".Length);
+                Assert.IsTrue(WorldArt.Has(picture), light);
+            }
             foreach (string line in lines.Where(l => l[0] != '@'))
             {
                 string id = line.Split(' ')[0];
@@ -179,8 +184,8 @@ namespace FantasyMerchant.Tests.Editor
                 var walls = new Rect(spot.Foot - Vector2.right * spot.Solid.x * .5f, spot.Solid);
                 if (entry.Key == "House") Assert.IsFalse(walls.Contains(spot.Use), "The hero wakes and leaves on the doorstep");
                 Assert.IsTrue(HomeYardLayoutRules.KeepClear(spot.Solid == Vector2.zero ? spot.Use : spot.Foot + Vector2.down * .8f), entry.Key + " has no kept-clear approach");
-                Assert.IsFalse(HomeYardLayoutRules.PlotClearing.Overlaps(walls), entry.Key);
-                Assert.IsFalse(HomeYardLayoutRules.AnimalClearing.Overlaps(walls), entry.Key);
+                foreach (Rect field in HomeYardLayoutRules.PlotClearings) Assert.IsFalse(field.Overlaps(walls), entry.Key);
+                foreach (Rect paddock in HomeYardLayoutRules.AnimalClearings) Assert.IsFalse(paddock.Overlaps(walls), entry.Key);
             }
             // The two gates face each other along the road.
             Assert.AreEqual(HomeYardLayoutRules.Spots["ForestZoneGate"].Use.y, HomeYardLayoutRules.Spots["CommerceHubGate"].Use.y);
@@ -218,9 +223,55 @@ namespace FantasyMerchant.Tests.Editor
             foreach (string id in ids)
             {
                 foreach (string pose in new[] { "_hurt", "_down", "_soul" }) Assert.IsTrue(WorldArt.Has(id + pose), id + pose);
+                if (id.StartsWith("boss_")) foreach (string pose in new[] { "_roar", "_ready", "_strike" }) Assert.IsTrue(WorldArt.Has(id + pose), id + pose);
                 Assert.AreEqual(2, WorldArt.Frames(id + "_soul").Length, id + " has no floating soul");
             }
             for (int i = 1; i < 8; i++) Assert.AreEqual(4, WorldArt.Frames("mob_MS00" + i).Length, "MS00" + i + " breathes and steps");
+        }
+
+        [Test]
+        public void EveryHero_HasArmsToWorkWith()
+        {
+            MerchantChoice before = MerchantLook.Current;
+            try
+            {
+                foreach (bool lady in new[] { false, true })
+                {
+                    Assert.IsTrue(MerchantLook.Wear(new MerchantChoice(2, 6, 1, 3, 2, 0, lady)));
+                    foreach (string id in new[] { "hero" }.Concat(Enumerable.Range(0, 7).Select(i => "hero_HR00" + i)))
+                    {
+                        Sprite[] work = WorldArt.Frames(id + WorldArms.Suffix);
+                        Assert.AreEqual(WorldArms.Poses, work.Length, id);
+                        Sprite stands = WorldArt.Get(id);
+                        foreach (Sprite pose in work)
+                        {
+                            Assert.AreEqual(stands.rect.size, pose.rect.size, pose.name);
+                            Assert.AreEqual(stands.pivot, pose.pivot, pose.name + " stands elsewhere");
+                            Assert.Greater(Differ(stands, pose), 40, pose.name + " looks like standing still");
+                        }
+                        for (int i = 1; i < WorldArms.Poses; i++) Assert.Greater(Differ(work[i - 1], work[i]), 20, work[i].name + " looks like the one before");
+                    }
+                }
+            }
+            finally { MerchantLook.Wear(before); }
+        }
+
+        // The big sheet itself stays on the graphics card; the test reads its file.
+        private static Texture2D sheet;
+
+        private static Texture2D Sheet()
+        {
+            if (sheet) return sheet;
+            sheet = new Texture2D(2, 2) { hideFlags = HideFlags.DontSave };
+            Assert.IsTrue(sheet.LoadImage(System.IO.File.ReadAllBytes("Assets/Resources/" + WorldArt.AtlasPath + ".png")));
+            return sheet;
+        }
+
+        private static int Differ(Sprite one, Sprite other)
+        {
+            Color[] a = Pixels(one), b = Pixels(other);
+            return a.Where((p, i) => p != b[i]).Count();
+            static Color[] Pixels(Sprite s) => (s.texture.isReadable ? s.texture : Sheet()).GetPixels((int)s.rect.x, (int)s.rect.y, (int)s.rect.width, (int)s.rect.height);
         }
 
         [Test]
@@ -267,17 +318,22 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void EveryWeather_LooksLikeItself()
         {
-            foreach (WeatherType weather in System.Enum.GetValues(typeof(WeatherType)))
+            foreach (SkyKind sky in System.Enum.GetValues(typeof(SkyKind)))
             {
-                WorldWeather.Look look = WorldWeather.Of(weather);
-                bool wet = weather is WeatherType.Drizzle or WeatherType.Rainy or WeatherType.SteadyRain or WeatherType.HeavyRain or WeatherType.Storm;
-                Assert.AreEqual(wet, look.rain > 0f, weather + " rain");
-                Assert.AreEqual(wet, look.wet > 0f, weather + " wet ground");
-                Assert.AreEqual(weather == WeatherType.Freezing, look.snow > 0f && look.white > 0f, weather + " snow");
-                Assert.AreEqual(weather == WeatherType.Scorching, look.heat > 0f, weather + " heat");
-                Assert.AreEqual(weather == WeatherType.Storm, look.storm > 0f, weather + " lightning");
-                Assert.Greater(look.tint.grayscale, .4f, weather + " hides the map");
+                WorldWeather.Look look = WorldWeather.Of(sky);
+                bool wet = sky is SkyKind.Drizzle or SkyKind.Rain or SkyKind.HeavyRain or SkyKind.Storm;
+                bool snows = sky is SkyKind.Cold or SkyKind.LightSnow or SkyKind.HeavySnow;
+                Assert.AreEqual(wet, look.rain > 0f, sky + " rain");
+                Assert.AreEqual(wet, look.wet > 0f, sky + " wet ground");
+                Assert.AreEqual(snows, look.snow > 0f && look.white > 0f, sky + " snow");
+                Assert.AreEqual(sky == SkyKind.Hot, look.heat > 0f, sky + " heat");
+                Assert.AreEqual(sky == SkyKind.Storm, look.storm > 0f, sky + " lightning");
+                Assert.Greater(look.tint.grayscale, .4f, sky + " hides the map");
             }
+            Assert.Greater(WorldWeather.Of(SkyKind.HeavyRain).rain, WorldWeather.Of(SkyKind.Rain).rain);
+            Assert.Greater(WorldWeather.Of(SkyKind.ThickFog).fog, WorldWeather.Of(SkyKind.ThinFog).fog * 2f);
+            Assert.Greater(WorldWeather.Of(SkyKind.HeavySnow).snow, WorldWeather.Of(SkyKind.LightSnow).snow * 2f);
+            Assert.Greater(WorldWeather.Of(SkyKind.LightSnow).snow, WorldWeather.Of(SkyKind.Cold).snow * 2f);
             foreach (string id in new[] { "w_rain", "w_rainslant", "w_rainblown", "w_splash", "w_flake0", "w_flake1", "w_flake2", "w_leaf0", "w_leaf1", "w_leaf2" }) Assert.IsTrue(WorldArt.Has(id), id);
             foreach (string sheet in new[] { "Fog", "Clouds", "Rays", "Ground_Main", "Ground_Forest", "Ground_Lake", "Ground_City" }) Assert.IsNotNull(Resources.Load<Texture2D>("PixelArt/" + sheet), sheet);
             // Unity rounds sizes to a power of two unless told not to, and the painted paths then miss the real ones.

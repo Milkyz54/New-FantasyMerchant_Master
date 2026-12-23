@@ -72,6 +72,7 @@ namespace FantasyMerchant.Farm
             // Into the hero bag like the mushrooms and the fish (WinterForestWorldState.TryCollect).
             if (!WinterForestWorldState.TryCollect(entryId)) return;
             UIManager.Instance?.ShowPrompt("Collected Deer Meat");
+            HeroWork.ByHand(transform.position);
             Destroy(gameObject);
         }
 

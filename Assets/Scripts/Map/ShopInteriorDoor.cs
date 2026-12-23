@@ -37,6 +37,8 @@ namespace FantasyMerchant.Map
             }
         }
 
+        private void Start() => ShopHoursBoard.Hang(gameObject);
+
         private void OnDisable()
         {
             InteractionManager.Instance?.UnregisterCandidate(this);
@@ -71,7 +73,7 @@ namespace FantasyMerchant.Map
 
         private void EnterShop()
         {
-            if (!playerNearby || string.IsNullOrWhiteSpace(targetSceneName))
+            if (!playerNearby || string.IsNullOrWhiteSpace(targetSceneName) || !ShopHoursBoard.Admits(gameObject))
             {
                 return;
             }

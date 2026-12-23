@@ -19,6 +19,8 @@ namespace FantasyMerchant.UI
         private Button newGameButton;
         private Button playOldButton;
         private Text hintText;
+        private GameObject hintPlate;
+        private IntroStoryStage scenery;
 
         public static bool IsVisible =>
             s_instance != null && s_instance.rootRt != null && s_instance.rootRt.gameObject.activeSelf;
@@ -95,15 +97,22 @@ namespace FantasyMerchant.UI
             rootRt.offsetMin = Vector2.zero;
             rootRt.offsetMax = Vector2.zero;
             Image bgImg = bgGo.AddComponent<Image>();
-            bgImg.color = Color.black;
             bgImg.raycastTarget = true;
 
-            CreateLabel(bgGo.transform, uiFont, new Vector2(0f, 120f), new Vector2(900f, 72f), 48, FontStyle.Bold,
-                OnboardingEntryCopyRules.TitleGameName);
-            CreateLabel(bgGo.transform, uiFont, new Vector2(0f, 40f), new Vector2(700f, 36f), 22, FontStyle.Italic,
+            // The valley of the opening story moves behind the buttons, with the name of the game painted over it.
+            scenery = IntroStoryStage.Create(transform, OverlaySortingOrder - 1);
+            scenery.Show(IntroStoryRules.Title);
+            bool painted = IntroStoryStage.Load("logo").Length > 0;
+            bgImg.color = painted ? Color.clear : Color.black;
+            if (!painted)
+            {
+                CreateLabel(bgGo.transform, uiFont, new Vector2(0f, 120f), new Vector2(900f, 72f), 48, FontStyle.Bold,
+                    OnboardingEntryCopyRules.TitleGameName);
+            }
+
+            if (painted) Plate(bgGo.transform, new Vector2(0f, 92f), new Vector2(430f, 46f));
+            CreateLabel(bgGo.transform, uiFont, new Vector2(0f, painted ? 92f : 40f), new Vector2(900f, 40f), 30, FontStyle.Italic,
                 OnboardingEntryCopyRules.TitleSubtitle);
-            CreateLabel(bgGo.transform, uiFont, new Vector2(0f, -80f), new Vector2(600f, 28f), 14, FontStyle.Normal,
-                OnboardingEntryCopyRules.TitleAssetPlaceholder);
 
             continueButton = CreateButton(bgGo.transform, uiFont, new Vector2(0f, -200f));
             Text continueLabel = continueButton.GetComponentInChildren<Text>();
@@ -115,12 +124,25 @@ namespace FantasyMerchant.UI
             newLabel.text = OnboardingEntryCopyRules.TitleNewGameLabel;
             newGameButton.onClick.AddListener(OnNewGameClicked);
 
-            playOldButton = CreateButton(bgGo.transform, uiFont, new Vector2(0f, -268f));
+            playOldButton = CreateButton(bgGo.transform, uiFont, new Vector2(0f, -276f));
             Text oldLabel = playOldButton.GetComponentInChildren<Text>();
             oldLabel.text = OnboardingEntryCopyRules.TitlePlayOldLabel;
             playOldButton.onClick.AddListener(OnPlayOldClicked);
 
-            hintText = CreateLabel(bgGo.transform, uiFont, new Vector2(0f, -340f), new Vector2(760f, 26f), 14, FontStyle.Normal, string.Empty);
+            if (painted) hintPlate = Plate(bgGo.transform, new Vector2(0f, -346f), new Vector2(270f, 34f));
+            hintText = CreateLabel(bgGo.transform, uiFont, new Vector2(0f, -346f), new Vector2(900f, 30f), 20, FontStyle.Normal, string.Empty);
+        }
+
+        /// <summary>A dark board behind a line of small words, so they can be read on the painted valley.</summary>
+        private static GameObject Plate(Transform parent, Vector2 at, Vector2 size)
+        {
+            Image plate = PixelUi.Frame(parent, "Plate", PixelUi.Skin.Night);
+            plate.raycastTarget = false;
+            RectTransform rt = plate.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = at;
+            rt.sizeDelta = size;
+            return plate.gameObject;
         }
 
         private void Present()
@@ -133,8 +155,10 @@ namespace FantasyMerchant.UI
             playOldButton.gameObject.SetActive(true);
             playOldButton.interactable = hasOld;
             hintText.text = hasOld ? string.Empty : OnboardingEntryCopyRules.TitlePlayOldMissingHint;
+            if (hintPlate) hintPlate.SetActive(!hasOld);
             rootRt.gameObject.SetActive(true);
             rootCanvas.enabled = true;
+            scenery.gameObject.SetActive(true);
         }
 
         private void OnContinueClicked()
@@ -185,6 +209,11 @@ namespace FantasyMerchant.UI
             {
                 rootCanvas.enabled = false;
             }
+
+            if (scenery != null)
+            {
+                scenery.gameObject.SetActive(false);
+            }
         }
 
         private static Text CreateLabel(
@@ -221,7 +250,7 @@ namespace FantasyMerchant.UI
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(260f, 52f);
+            rt.sizeDelta = new Vector2(320f, 60f);
             Image img = go.AddComponent<Image>();
             img.color = new Color(0.85f, 0.72f, 0.35f, 1f);
             Button button = go.AddComponent<Button>();
@@ -236,7 +265,7 @@ namespace FantasyMerchant.UI
             labelRt.offsetMax = Vector2.zero;
             Text label = labelGo.AddComponent<Text>();
             label.font = font;
-            label.fontSize = 22;
+            label.fontSize = 30;
             label.alignment = TextAnchor.MiddleCenter;
             label.color = new Color(0.15f, 0.12f, 0.08f, 1f);
             return button;

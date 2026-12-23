@@ -2,6 +2,9 @@ using UnityEngine;
 
 namespace FantasyMerchant.World
 {
+    /// <summary>What a boss can be seen doing besides walking.</summary>
+    public enum WorldAct { None, Roar, Ready, Strike }
+
     /// <summary>Keeps a picture in step with the object it stands for: hidden, turned, tinted and walking when that is.</summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(SpriteRenderer))]
@@ -24,7 +27,11 @@ namespace FantasyMerchant.World
         private float standingFor;
         private Vector3 last;
         private float hurtUntil;
-        private Sprite hurt, down;
+        private Sprite hurt, down, roar, ready, strike;
+        private WorldAct act;
+        private float actUntil;
+        private float lovedFrom, lovedUntil;
+        private bool eats, bent;
 
         public SpriteRenderer Picture { get; private set; }
         public string Id { get; private set; }
@@ -41,6 +48,19 @@ namespace FantasyMerchant.World
 
         public bool Hurting => Time.time < hurtUntil;
 
+        /// <summary>The arms of a hero who has worked with them.</summary>
+        internal WorldArms Arms { private get; set; }
+
+        /// <summary>What it is seen doing now; None while it only walks, breathes or has no such picture.</summary>
+        public WorldAct Acting => Time.time < actUntil ? act : WorldAct.None;
+
+        /// <summary>How far the standing picture reaches above the object, in world units.</summary>
+        public float Height => frames.Length == 0 || !Picture ? 0f
+            : Picture.transform.position.y - transform.parent.position.y + frames[0].bounds.max.y * Mathf.Abs(Picture.transform.lossyScale.y);
+
+        /// <summary>How much of it has come out of the dark: 0 unseen, 1 plain to see.</summary>
+        public float Emerged { get; set; } = 1f;
+
         /// <summary>The picture an object wears, if it wears one.</summary>
         public static WorldArtSkin Of(GameObject host)
         {
@@ -48,11 +68,40 @@ namespace FantasyMerchant.World
             return art && art.TryGetComponent<WorldArtSkin>(out var skin) ? skin : null;
         }
 
+        /// <summary>How far the picture reaches forward from where it stands, in world units, without the empty edge around it.</summary>
+        public float Front => frames.Length == 0 ? 0f : frames[0].bounds.max.x - 3f / WorldArt.PixelsPerUnit;
+
+        /// <summary>An animal turns to somebody kind; it nestles up to each stroke or bends down for each bite.</summary>
+        public static void Enjoy(GameObject host, float towards, float wait, float seconds, bool eats)
+        {
+            if (Of(host) is not { } skin) return;
+            skin.Picture.flipX = towards < host.transform.position.x;
+            skin.lovedFrom = Time.time + wait;
+            skin.lovedUntil = skin.lovedFrom + seconds;
+            skin.eats = eats;
+        }
+
+        /// <summary>It stands still for somebody kind.</summary>
+        public bool Loved => Time.time < lovedUntil;
+
         /// <summary>Shows for a moment that the object was struck: it reels back with its own face of pain.</summary>
         public static void Strike(GameObject host)
         {
             if (Of(host) is { hurt: not null } skin) skin.hurtUntil = Time.time + HurtSeconds;
         }
+
+        /// <summary>Shows the object roaring, winding up or striking for a while, facing where the blow goes.</summary>
+        public static void Perform(GameObject host, WorldAct what, float seconds, float? towards = null)
+        {
+            if (Of(host) is not { } skin || !skin.PictureOf(what)) return;
+            if (towards is { } x && Mathf.Abs(x - host.transform.position.x) > .05f) skin.Picture.flipX = x < host.transform.position.x;
+            if (skin.Acting != what) WorldGlow.On(skin.Picture, skin.Id + "_" + what.ToString().ToLowerInvariant());
+            skin.act = what;
+            skin.actUntil = Time.time + seconds;
+        }
+
+        private Sprite PictureOf(WorldAct what) =>
+            what switch { WorldAct.Roar => roar, WorldAct.Ready => ready, WorldAct.Strike => strike, _ => null };
 
         public void Wear(SpriteRenderer owner, string id, int order, float opacity)
         {
@@ -72,7 +121,11 @@ namespace FantasyMerchant.World
                 Turns = frames.Length > 1;
                 hurt = WorldArt.Get(id + "_hurt");
                 down = WorldArt.Get(id + "_down");
-                hurtUntil = 0f;
+                roar = WorldArt.Get(id + "_roar");
+                ready = WorldArt.Get(id + "_ready");
+                strike = WorldArt.Get(id + "_strike");
+                hurtUntil = actUntil = 0f;
+                act = WorldAct.None;
             }
             bool moved = Picture.sortingOrder != order;
             Picture.sortingOrder = order;
@@ -92,6 +145,12 @@ namespace FantasyMerchant.World
             Match();
         }
 
+        /// <summary>Puts another picture of the same thing in its place, such as the building with a hole in its roof.</summary>
+        public void Change(string id)
+        {
+            if (Id != id && WorldArt.Has(id)) Wear(host, id, Picture.sortingOrder, alpha);
+        }
+
         /// <summary>Takes the object's present colour as its normal one, so it is not shown as a tint.</summary>
         public void Settle()
         {
@@ -105,12 +164,25 @@ namespace FantasyMerchant.World
             if (frames.Length < 2 || Time.deltaTime <= 0f) return;
             Vector3 delta = transform.position - last;
             last = transform.position;
+            bool working = Arms && Arms.Busy && !Hurting && !(Fallen && down) && Acting == WorldAct.None;
+            if (Arms) Arms.Show(working);
+            if (working) return;
             if (Fallen && down)
             {
                 Picture.sprite = down;
                 return;
             }
-            if (Turns && Mathf.Abs(delta.x) > .0005f) Picture.flipX = delta.x < 0f;
+            if (Acting != WorldAct.None)
+            {
+                Picture.sprite = PictureOf(act); // a blow is seen through, even when the boss is struck in the middle of it
+                return;
+            }
+            if (act != WorldAct.None)
+            {
+                act = WorldAct.None;
+                WorldGlow.On(Picture, Id);
+            }
+            if (Turns && !Loved && Mathf.Abs(delta.x) > .0005f) Picture.flipX = delta.x < 0f;
             if (Hurting && hurt)
             {
                 Picture.sprite = hurt;
@@ -147,8 +219,27 @@ namespace FantasyMerchant.World
             // Residents fade in and out at the edge of town through their own colour's alpha.
             tint.a = alpha * (host && rest.a > .01f ? Mathf.Clamp01(host.color.a / rest.a) : 1f);
             if (Hurting && hurt) tint *= Color.Lerp(new Color(1f, .5f, .46f), Color.white, 1f - (hurtUntil - Time.time) / HurtSeconds);
+            if (Emerged < 1f)
+            {
+                tint *= Color.Lerp(new Color(.18f, .06f, .32f), Color.white, Emerged * 2f - 1f);
+                tint.a *= Mathf.Clamp01(Emerged * 2f);
+            }
             Picture.color = tint;
+            Bend();
             if (shade) shade.enabled = Picture.enabled && tint.a > .5f && !Fallen;
+        }
+
+        // Down to the food three times, or up and down under the hand. The feet stay where they are.
+        private void Bend()
+        {
+            if (!Loved && !bent) return;
+            float age = Time.time - lovedFrom, tall = 1f;
+            bent = Loved;
+            if (bent && age >= 0f) tall = eats ? Mathf.Repeat(age, .32f) < .2f ? .86f : .95f : Mathf.Repeat(age, .34f) < .17f ? .94f : 1.02f;
+            Vector3 size = transform.parent.lossyScale;
+            transform.localScale = new Vector3(One(size.x) * (1f + (1f - tall) * .5f), One(size.y) * tall, 1f);
+
+            static float One(float scale) => Mathf.Abs(scale) < 1e-4f ? 1f : 1f / scale;
         }
 
         private static bool Same(Color a, Color b) =>

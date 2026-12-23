@@ -74,14 +74,7 @@ namespace FantasyMerchant.UI
             }
 
             float ratio = max > 0f ? Mathf.Clamp01(current / max) : 0f;
-            fillImage.fillAmount = ratio;
-
-            // Safety fallback: force visible width change even if Image.Filled is broken/misconfigured.
-            if (fillRect != null)
-            {
-                float baseWidth = fillBaseWidth > 0f ? fillBaseWidth : Mathf.Max(1f, Mathf.Abs(fillRect.rect.width));
-                fillRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, baseWidth * ratio);
-            }
+            RuntimeHudFillVisual.ApplyRatio(fillImage, ref fillBaseWidth, ratio);
         }
 
         private PlayerStats ResolveObservedPlayer()

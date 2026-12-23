@@ -22,6 +22,7 @@ namespace FantasyMerchant.UI
             int size = spriteSize > 0 ? spriteSize : 128;
             previewImage.sprite = HeroSwapPortraitSprites.GetPortrait(heroId, size);
             previewImage.preserveAspect = true;
+            previewImage.enabled = previewImage.sprite;
         }
     }
 }

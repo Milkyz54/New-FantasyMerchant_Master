@@ -50,6 +50,7 @@ Shader "FantasyMerchant/WorldWeather"
             float _WorldSnow;
             float _WorldWet;
             float _WorldHeat;
+            float _WorldWinter;
 
             Varyings Vertex(Attributes input)
             {
@@ -109,6 +110,9 @@ Shader "FantasyMerchant/WorldWeather"
                 else
                 {
                     half land = Dry(c.rgb);
+                    // Walls and risers painted into the ground are marked by an alpha just short of full. Snow only dusts them.
+                    half upright = c.a > .5 && c.a < .99 ? 1 : 0;
+                    if (upright > .5) c.a = 1;
                     // Fish and lily pads painted on the water belong to the water.
                     if (land > .5 && _Shimmer > .5 && _WorldSnow + _WorldWet > .01
                         && DryAt(uv + float2(14, 0) * _Texel.xy) + DryAt(uv - float2(14, 0) * _Texel.xy) + DryAt(uv + float2(0, 12) * _Texel.xy) + DryAt(uv - float2(0, 12) * _Texel.xy) < 1.5) land = 0;
@@ -116,15 +120,18 @@ Shader "FantasyMerchant/WorldWeather"
                     if (_WorldWet > .01 && land > .5)
                     {
                         c.rgb *= lerp(half3(1, 1, 1), half3(.70, .77, .88), _WorldWet);
-                        float pool = step(1.02 - .25 * _WorldWet, drift + .06);
-                        float edge = step(.985 - .25 * _WorldWet, drift + .06) - pool;
+                        float pool = step(1.02 - .25 * _WorldWet, drift + .06) * (1 - upright);
+                        float edge = (step(.985 - .25 * _WorldWet, drift + .06) - pool) * (1 - upright);
                         float glint = step(.93, Smooth(float2(px.x * .09 + _Time.y * .5, px.y * .5)));
                         c.rgb = lerp(c.rgb, half3(.16, .27, .36) + light * .35 + glint * .22, pool * .60);
                         c.rgb *= 1 - edge * .22;
                     }
+                    // Grass and sand that show through the snow are pale with frost.
+                    if (_WorldWinter > .01 && land > .5) c.rgb = lerp(c.rgb, light * half3(.86, .98, 1.10) + half3(.02, .035, .055), .58 * _WorldWinter);
                     if (_WorldSnow > .01 && land > .5)
                     {
                         float lies = step(.86 - .53 * _WorldSnow, drift + light * .10);
+                        if (upright > .5) lies = step(1 - .30 * _WorldSnow * saturate(light * 1.7 - .25), Hash(px));
                         half3 white = lerp(half3(.60, .71, .87), half3(.96, .985, 1), saturate(light * 1.15 + drift * .55 - .06));
                         c.rgb = lerp(c.rgb, white, lies * .90);
                     }

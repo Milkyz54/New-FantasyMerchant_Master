@@ -19,7 +19,7 @@ namespace FantasyMerchant.Map
             }
 
             s_hooked = true;
-            SceneManager.sceneLoaded += (_, __) => TryTag(SceneManager.GetActiveScene());
+            SceneManager.sceneLoaded += (loaded, _) => TryTag(loaded);
             TryTag(SceneManager.GetActiveScene());
         }
 

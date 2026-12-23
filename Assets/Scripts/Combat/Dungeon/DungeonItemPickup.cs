@@ -95,6 +95,7 @@ namespace FantasyMerchant.Combat.Dungeon
             int collectedAmount = Mathf.Max(1, amount);
             TotalCollectedCount += collectedAmount;
             DailyCollectedCount += collectedAmount;
+            Farm.HeroWork.ByHand(transform.position);
             InteractionManager.Instance?.UnregisterCandidate(this);
             Destroy(gameObject);
         }

@@ -115,13 +115,13 @@ namespace FantasyMerchant.UI
             PlayerHpHUD hpHud = FindFirstObjectByType<PlayerHpHUD>();
             if (hpHud != null && hpLabel == null)
             {
-                hpLabel = EnsureLabelOnBar(hpHud.transform, new Vector2(250f, 0f));
+                hpLabel = EnsureLabelOnBar(hpHud.transform, 0);
             }
 
             StaminaHUD stHud = FindFirstObjectByType<StaminaHUD>();
             if (stHud != null && staminaLabel == null)
             {
-                staminaLabel = EnsureLabelOnBar(stHud.transform, new Vector2(250f, 0f));
+                staminaLabel = EnsureLabelOnBar(stHud.transform, 1);
             }
         }
 
@@ -138,7 +138,7 @@ namespace FantasyMerchant.UI
                 Transform hpBar = canvas.transform.Find("GlobalHpBar");
                 if (hpBar != null)
                 {
-                    hpLabel = EnsureLabelOnBar(hpBar, new Vector2(248f, 0f));
+                    hpLabel = EnsureLabelOnBar(hpBar, 0);
                 }
             }
 
@@ -147,7 +147,7 @@ namespace FantasyMerchant.UI
                 Transform stBar = canvas.transform.Find("GlobalStaminaBar");
                 if (stBar != null)
                 {
-                    staminaLabel = EnsureLabelOnBar(stBar, new Vector2(248f, 0f));
+                    staminaLabel = EnsureLabelOnBar(stBar, 1);
                 }
             }
         }
@@ -165,7 +165,7 @@ namespace FantasyMerchant.UI
                 Transform hpBar = canvas.transform.Find(HpBarName);
                 if (hpBar != null)
                 {
-                    hpLabel = EnsureLabelOnBar(hpBar, new Vector2(248f, 0f));
+                    hpLabel = EnsureLabelOnBar(hpBar, 0);
                 }
             }
 
@@ -174,12 +174,12 @@ namespace FantasyMerchant.UI
                 Transform stBar = canvas.transform.Find(StaminaBarName);
                 if (stBar != null)
                 {
-                    staminaLabel = EnsureLabelOnBar(stBar, new Vector2(248f, 0f));
+                    staminaLabel = EnsureLabelOnBar(stBar, 1);
                 }
             }
         }
 
-        private TextMeshProUGUI EnsureLabelOnBar(Transform barRoot, Vector2 anchoredPos)
+        private TextMeshProUGUI EnsureLabelOnBar(Transform barRoot, int row)
         {
             if (barRoot == null)
             {
@@ -192,18 +192,15 @@ namespace FantasyMerchant.UI
                 return existing.GetComponent<TextMeshProUGUI>();
             }
 
+            Arrange(barRoot, row);
             GameObject go = new GameObject(ValueLabelName, typeof(RectTransform), typeof(TextMeshProUGUI));
             go.transform.SetParent(barRoot, false);
             RectTransform rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 0.5f);
-            rt.anchorMax = new Vector2(0f, 0.5f);
-            rt.pivot = new Vector2(0f, 0.5f);
-            rt.anchoredPosition = anchoredPos;
-            rt.sizeDelta = new Vector2(120f, 22f);
+            PixelUi.Stretch(rt, 0f, 0f, 0f, 1f);
 
             TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
-            tmp.fontSize = 16f;
-            tmp.alignment = TextAlignmentOptions.MidlineLeft;
+            tmp.fontSize = PixelUi.SmallText;
+            tmp.alignment = TextAlignmentOptions.Center;
             tmp.color = new Color(0.95f, 0.95f, 0.95f, 1f);
             tmp.raycastTarget = false;
             if (fontAsset != null)
@@ -212,6 +209,41 @@ namespace FantasyMerchant.UI
             }
 
             return tmp;
+        }
+
+        /// <summary>The bars were built in three places with three sizes; here they become the same pair, heart above bolt, in the upper left corner.</summary>
+        private static void Arrange(Transform bar, int row)
+        {
+            if (!PixelUi.Sheet || bar is not RectTransform rt)
+            {
+                return;
+            }
+
+            foreach (Image old in bar.GetComponentsInChildren<Image>(true))
+            {
+                if (old.type != Image.Type.Filled) old.enabled = false;
+                else if (old.transform != bar) PixelUi.Stretch(old.rectTransform, 4f, 4f, 4f, 4f);
+            }
+
+            // In the first town the bars share a canvas with several windows, which may be shown larger; the bars stay as they are.
+            if (bar.GetComponent<PlayerHpHUD>() || bar.GetComponent<StaminaHUD>())
+            {
+                Canvas own = GameObject.Find("VitalsCanvas") is { } made ? made.GetComponent<Canvas>() : null;
+                if (!own)
+                {
+                    own = PixelUi.Overlay(null, "VitalsCanvas", bar.GetComponentInParent<Canvas>(true) is { } old ? old.rootCanvas.sortingOrder : 0);
+                    SceneManager.MoveGameObjectToScene(own.gameObject, bar.gameObject.scene);
+                }
+
+                bar.SetParent(own.transform, false);
+            }
+
+            PixelUi.At(rt, 62f, 18f + row * 36f, 300f, 30f);
+            Image groove = PixelUi.Frame(bar, "Groove", PixelUi.Skin.Groove);
+            groove.raycastTarget = false;
+            PixelUi.Stretch(groove.rectTransform);
+            groove.transform.SetAsFirstSibling();
+            PixelUi.At(PixelUi.Icon(bar, "Sign", PixelUi.Picture(row == 0 ? "heart" : "bolt")), -42f, 0f, 32f, 30f);
         }
 
         private static PlayerStats ResolvePlayerStats()

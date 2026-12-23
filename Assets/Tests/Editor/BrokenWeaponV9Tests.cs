@@ -128,7 +128,7 @@ namespace FantasyMerchant.Tests.Editor
             rows.SetParent(host.transform, false);
             EquipmentDurabilityStore.SetCurrent(Sword, 0);
 
-            EquipmentCharacterPanelEquippedDurabilityBridge.Rebuild(rows, null);
+            EquipmentCharacterPanelEquippedDurabilityBridge.Rebuild(rows);
 
             string title = rows.Find("DurabilityRow_Weapon/Title").GetComponent<Text>().text;
             Assert.That(title, Does.Contain("BROKEN"));

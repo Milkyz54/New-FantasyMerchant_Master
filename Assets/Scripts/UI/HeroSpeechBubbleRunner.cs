@@ -1,5 +1,7 @@
 using System.Collections;
+using FantasyMerchant.World;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
 {
@@ -8,7 +10,6 @@ namespace FantasyMerchant.UI
     public sealed class HeroSpeechBubbleRunner : MonoBehaviour
     {
         private const string HostName = "__HeroSpeechBubbleRunner";
-        private static Texture2D bubbleTexture;
 
         public static HeroSpeechBubbleRunner EnsureHost()
         {
@@ -37,37 +38,10 @@ namespace FantasyMerchant.UI
         private static IEnumerator BubbleRoutine(Transform followTarget, string message, float durationSeconds)
         {
             float duration = Mathf.Max(0.5f, durationSeconds);
-            GameObject root = new GameObject("HeroSpeechBubble");
+            GameObject root = Build(message, out CanvasGroup look);
             HeroSpeechBubbleSingleActiveGuardRules.Register(root);
-            Vector3 offset = new Vector3(0f, HeroSpeechBubbleVisualRules.HeadOffsetY, 0f);
-
-            GameObject bg = new GameObject("BubbleBg");
-            bg.transform.SetParent(root.transform, false);
-            SpriteRenderer bgSr = bg.AddComponent<SpriteRenderer>();
-            bgSr.sprite = GetBubbleSprite();
-            bgSr.color = new Color(1f, 1f, 1f, 0.94f);
-            bgSr.sortingOrder = 520;
-
-            GameObject textGo = new GameObject("BubbleText");
-            textGo.transform.SetParent(root.transform, false);
-            textGo.transform.localPosition = new Vector3(0f, 0.02f, -0.01f);
-            TextMesh textMesh = textGo.AddComponent<TextMesh>();
-            textMesh.text = message;
-            textMesh.characterSize = 0.07f;
-            textMesh.fontSize = 48;
-            textMesh.anchor = TextAnchor.MiddleCenter;
-            textMesh.alignment = TextAlignment.Center;
-            textMesh.color = new Color(0.12f, 0.12f, 0.14f, 1f);
-            textMesh.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
-            float textWidth = message.Length * 0.11f + 0.35f;
-            bg.transform.localScale = new Vector3(Mathf.Clamp(textWidth, 1.2f, 4.5f), 0.55f, 1f);
-
-            MeshRenderer textRenderer = textGo.GetComponent<MeshRenderer>();
-            if (textRenderer != null)
-            {
-                textRenderer.sortingOrder = 521;
-            }
+            var art = followTarget.GetComponentInChildren<WorldArtSkin>();
+            Vector3 offset = new Vector3(0f, Mathf.Max(HeroSpeechBubbleVisualRules.HeadOffsetY, art ? art.Height + .1f : 0f), 0f);
 
             float elapsed = 0f;
             while (elapsed < duration)
@@ -82,26 +56,7 @@ namespace FantasyMerchant.UI
                 root.transform.position = followTarget.position + offset
                     + Vector3.up * (elapsed * HeroSpeechBubbleVisualRules.RiseSpeed);
 
-                float fadeStart = duration * 0.75f;
-                if (elapsed > fadeStart)
-                {
-                    float t = Mathf.InverseLerp(fadeStart, duration, elapsed);
-                    float alpha = 1f - t;
-                    if (bgSr != null)
-                    {
-                        Color c = bgSr.color;
-                        c.a = 0.94f * alpha;
-                        bgSr.color = c;
-                    }
-
-                    if (textMesh != null)
-                    {
-                        Color c = textMesh.color;
-                        c.a = alpha;
-                        textMesh.color = c;
-                    }
-                }
-
+                look.alpha = 1f - Mathf.InverseLerp(duration * 0.75f, duration, elapsed);
                 yield return null;
             }
 
@@ -112,25 +67,28 @@ namespace FantasyMerchant.UI
             }
         }
 
-        private static Sprite GetBubbleSprite()
+        /// <summary>A slip of paper with the words on it, as wide as they need and never wider than a few tiles.</summary>
+        private static GameObject Build(string message, out CanvasGroup look)
         {
-            if (bubbleTexture == null)
-            {
-                bubbleTexture = new Texture2D(8, 8, TextureFormat.RGBA32, false);
-                bubbleTexture.filterMode = FilterMode.Bilinear;
-                Color32 fill = new Color32(255, 255, 255, 255);
-                for (int y = 0; y < 8; y++)
-                {
-                    for (int x = 0; x < 8; x++)
-                    {
-                        bubbleTexture.SetPixel(x, y, fill);
-                    }
-                }
+            const float Widest = 300f, Side = 14f, Top = 9f;
+            var root = new GameObject("HeroSpeechBubble", typeof(RectTransform));
+            root.transform.localScale = Vector3.one / 48f;
+            var canvas = root.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.sortingOrder = 520;
+            look = root.AddComponent<CanvasGroup>();
+            look.blocksRaycasts = false;
 
-                bubbleTexture.Apply(false, false);
-            }
-
-            return Sprite.Create(bubbleTexture, new Rect(0f, 0f, 8f, 8f), new Vector2(0.5f, 0.5f), 8f);
+            Image paper = PixelUi.Frame(root.transform, "Paper", PixelUi.Skin.Card);
+            paper.raycastTarget = false;
+            Text words = PixelUi.Label(paper.transform, "BubbleText", message, PixelUi.SmallText, PixelUi.Ink, TextAnchor.MiddleCenter);
+            float width = Mathf.Min(Widest, words.preferredWidth + 2f);
+            words.rectTransform.sizeDelta = new Vector2(width, 20f);
+            float height = words.preferredHeight;
+            words.rectTransform.sizeDelta = new Vector2(width, height);
+            paper.rectTransform.pivot = new Vector2(.5f, 0f);
+            paper.rectTransform.sizeDelta = new Vector2(width + 2f * Side, height + 2f * Top);
+            return root;
         }
     }
 }

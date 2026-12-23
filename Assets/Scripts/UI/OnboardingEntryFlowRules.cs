@@ -1,6 +1,6 @@
 namespace FantasyMerchant.UI
 {
-    /// <summary>§P2-A-ENTRY — Title → Hero create → Main (before Welcome / CoachMark).</summary>
+    /// <summary>§P2-A-ENTRY — Title → Hero create → Character create → Story → Main (before Welcome / CoachMark).</summary>
     public static class OnboardingEntryFlowRules
     {
         /// <summary>Pure state gate (EditMode-safe). Runtime UI adds <c>Application.isPlaying</c>.</summary>
@@ -20,6 +20,10 @@ namespace FantasyMerchant.UI
             && OnboardingSaveBridge.IsStepCompleted(OnboardingSaveBridge.EntryTitleStepId)
             && OnboardingSaveBridge.IsStepCompleted(OnboardingSaveBridge.EntryHeroCreateStepId)
             && !OnboardingSaveBridge.IsStepCompleted(OnboardingSaveBridge.EntryCharacterCreateStepId);
+
+        /// <summary>The opening story, once, right after the character was made.</summary>
+        public static bool WouldShowEntryStory =>
+            OnboardingSaveBridge.IsEntryStoryPending && OnboardingSaveBridge.IsEntryFlowComplete();
 
         public static bool WouldShowWelcomeAfterEntry =>
             OnboardingSaveBridge.IsFirstSession

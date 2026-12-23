@@ -68,7 +68,8 @@ namespace FantasyMerchant.World
             ["MikChang_NPC"] = new("npc_mikchang"),
             ["WeddingShopNpc_World"] = new("npc_wedding"),
             ["ConstructionShopNpc_World"] = new("npc_robin"),
-            ["LoanSharkApe_CommercialSabotage"] = new("npc_ape"),
+            ["LoanSharkApe_CommercialSabotage"] = new("ape_wreck"),
+            ["LoanSharkApe_Sabotage"] = new("ape_wreck"),
             ["Zincrae_NPC_HS10"] = new("npc_zincrae"),
             ["Zincrae_NPC_HS11"] = new("npc_zincrae"),
             ["ZincraeNoteProp_HS11"] = new("p_note"),
@@ -214,6 +215,11 @@ namespace FantasyMerchant.World
             if (WorldArt.Has("mob_" + id)) return "mob_" + id;
             return WorldArt.Has("boss_" + id) ? "boss_" + id : "mob_MS001";
         }
+
+        private static readonly string[] BossNames = { "Goblin King", "Ogre Lord", "Fire Dragon", "Shadow Demon", "Ancient Titan" };
+
+        /// <summary>What a raid boss is called over its head, as in Fixed_Boss_Types.csv.</summary>
+        public static string RaidBossName(string bossId) => BossNames[RaidBoss(bossId)[^1] - '1'];
 
         /// <summary>Raid bosses are numbered by tier; the last picture serves any tier beyond the drawn ones.</summary>
         public static string RaidBoss(string bossId)

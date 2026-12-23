@@ -12,7 +12,7 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void FirstSession_HidesWorldUntilCharacterCreateDone()
+        public void FirstSession_HidesWorldUntilTheStoryIsTold()
         {
             Assert.IsTrue(OnboardingEntryWorldBackdropRules.ShouldHideWorld);
 
@@ -23,6 +23,9 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsTrue(OnboardingEntryWorldBackdropRules.ShouldHideWorld);
 
             OnboardingSaveBridge.MarkEntryCharacterCreated();
+            Assert.IsTrue(OnboardingEntryWorldBackdropRules.ShouldHideWorld, "the opening story comes first");
+
+            OnboardingSaveBridge.MarkEntryStoryTold();
             Assert.IsFalse(OnboardingEntryWorldBackdropRules.ShouldHideWorld);
         }
 

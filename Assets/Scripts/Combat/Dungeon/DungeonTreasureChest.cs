@@ -54,6 +54,7 @@ namespace FantasyMerchant.Combat.Dungeon
             IsOpen = true;
             DungeonChestSaveBridge.MarkOpened(DungeonChestSaveBridge.Today, floor, index);
             InteractionManager.Instance?.UnregisterCandidate(this);
+            Farm.HeroWork.ByHand(transform.position);
             return true;
         }
     }

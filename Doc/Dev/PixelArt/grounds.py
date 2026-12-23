@@ -18,6 +18,8 @@ MEADOW = ramp('0f262a 18382f 254c2d 356230 4a7932 638d36 82a23d a5b54a cccf6a') 
 GROVE = ramp('0a1c22 0f2a2a 173c2b 214f2d 306431 457835 608d3b 83a347 adba5e')
 DIRT = ramp('3a2216 5a3820 7c5029 9c6a34 b98442 cf9c55 e2b76e f0cf8c')
 COBBLE = ramp('2a211f 46382f 66543f 82704f 9a865f b09b70 c6b184 dcca9e')
+MOSSY = ramp('1c211c 2e3a2c 44513a 5c6a4a 77805c 929674 aeac8c c8c4a4')
+SHELL = ramp('3a2c26 5e4a3a 87705a a68e72 c0aa8a d2be9e e4d4b8 f4e8d0')
 SAND = ramp('6e4626 936236 b4804a ce9d60 e0b678 ecca90 f5dcaa fcecc6')
 ROCK = ramp('0e0b12 1d151b 2f2226 453331 5d483f 786051 94796a b5998a')
 WATER = ramp('00131f 011c2a 012737 013346 014154 035262 076a76 0f8a92 2cb9c4 6fe6ea c8fbf6')
@@ -46,16 +48,17 @@ def curve(pts, step=.12):
 
 
 class Ground:
-    def __init__(self, name, w, h, seed):
-        self.name, self.W, self.H = name, w * PPU, h * PPU; random.seed(seed); self.halves = (self.W // 2, self.H // 2)
+    def __init__(self, name, w, h, seed, cx=0, cy=0):
+        self.cx, self.cy = cx, cy; self.name, self.W, self.H = name, w * PPU, h * PPU; random.seed(seed); self.halves = (self.W // 2, self.H // 2)
         self.big, self.mid, self.fine = self.noise(150, 1), self.noise(46, 2), self.noise(13, 3)
         self.hash = [random.random() for _ in range(8192)]
+        self.upright = bytearray(self.W * self.H)
 
     def noise(self, size, seed):
         r = random.Random(seed * 97 + 5); w, h = self.W // size + 3, self.H // size + 3; im = Image.new('F', (w, h)); im.putdata([r.uniform(-1, 1) for _ in range(w * h)])
         return list(im.resize((self.W, self.H), Image.BICUBIC, box=(.5, .5, w - 1.5, h - 1.5)).getdata())
 
-    def at(self, x, y): return (x * PPU + self.W / 2, self.H / 2 - y * PPU)
+    def at(self, x, y): return ((x - self.cx) * PPU + self.W / 2, self.H / 2 - (y - self.cy) * PPU)
 
     def mask(self, draw):
         im = Image.new('L', self.halves); draw(ImageDraw.Draw(im), lambda x, y: tuple(q / 2 for q in self.at(x, y))); return self.distance(im)
@@ -208,8 +211,9 @@ class Ground:
             w = random.randint(1, 3); d.ellipse((i - w, j - 1, i + w, j + 2), fill='#2a211f'); d.ellipse((i - w, j - 2, i + w, j + 1), fill='#94796a'); d.line((i - w + 1, j - 2, i, j - 2), fill='#dcca9e')
 
     def save(self, im, fade=0):
+        """Alpha 250 instead of 255 marks what stands upright: snow slides off it (see WorldWeather.shader)."""
         if fade:                                                                      # the border melts into the plain tile beyond
-            px = im.convert('RGBA'); a = Image.new('L', im.size, 255); q = a.load()
+            px = im.convert('RGBA'); a = Image.frombytes('L', im.size, bytes(self.upright)).point(lambda v: 250 if v else 255); q = a.load()
             for j in range(self.H):
                 for i in range(self.W):
                     e = min(i, j, self.W - 1 - i, self.H - 1 - j)
@@ -254,7 +258,7 @@ def tussock(dice):
 def pick_leaf(i, j): return ((214, 128, 48), (232, 178, 72), (150, 190, 80), (240, 236, 220))[(i * 7 + j * 3) & 3]
 
 
-def paint(g, water=None, high=0, ways=None, kind='dirt', lanes=None, field=None, rows=GRASS, sand=None, south_lip=True, shallow=30.0, plaza=None):
+def paint(g, water=None, high=0, ways=None, kind='dirt', lanes=None, field=None, rows=GRASS, sand=None, south_lip=True, shallow=30.0, plaza=None, square=None, low='dirt', stones=COBBLE):
     """Puts the materials together. water, ways, lanes and field are signed distances; sand is a function of the pixel index."""
     W, H = g.W, g.H; im = Image.new('RGB', (W, H)); g.open = bytearray(W * H); out = [None] * (W * H); drop = [0] * W; land = [True] * W; f, m = g.fine, g.mid
     for j in range(H):
@@ -262,24 +266,24 @@ def paint(g, water=None, high=0, ways=None, kind='dirt', lanes=None, field=None,
         for i in range(W):
             k = o + i; wet = water[k] + f[k] * 2.2 if water else -99
             if wet > 0:
-                drop[i] = 1 if land[i] and j else drop[i] + 1 if drop[i] else 0; land[i] = False; t = drop[i]; face = high * (1 + .16 * m[k]) if t else 0
+                drop[i] = 1 if land[i] and j else drop[i] + 1 if drop[i] else 0; land[i] = False; t = drop[i]; face = (high(j) if callable(high) else high) * (1 + .16 * m[k]) if t else 0
                 if t and t <= face:
                     out[k] = rows[6 + (i * 7 + t) % 3 % 2] if t <= 2 + (g.hash[(i * 13) & 8191] * 4) and south_lip else g.rock(i, j, k, t, face)
                 else: out[k] = g.water(i, j, k, min(wet, t - face) if t and face else wet, shallow, t - face if t and face else 99)
                 continue
             land[i] = True; drop[i] = 0; best = None; near = 99.0
-            for s, how in ((ways, kind), (lanes, 'dirt')):
+            for s, how in ((ways, kind), (lanes, low)):
                 if s is None: continue
                 e = s[k] + f[k] * 3.0 + m[k] * 1.5
                 if e > 0:
                     up = e - (s[k - W * 5] + f[k] * 3.0 + m[k] * 1.5) if j > 5 else 0
-                    c = g.cobble(i, j, k, e, up=up) if how == 'cobble' else g.dirt(i, j, k, e, SAND if how == 'sand' else DIRT, up)
+                    c = g.cobble(i, j, k, e, stones, up) if how == 'cobble' else g.dirt(i, j, k, e, SAND if how == 'sand' else DIRT, up)
                     if c is not None: best = c; break
                     near = min(near, 4)
                 else: near = min(near, -e)
             if best is None and plaza is not None:
                 e = plaza[k] + f[k] * 2.0
-                if e > 0: best = g.cobble(i, j, k, e, FLAG, rh=12)
+                if e > 0: best = square(i, j, k, e) if square else g.cobble(i, j, k, e, FLAG, rh=12)
                 near = min(near, abs(e))
             if best is None and field is not None:
                 e = field[k] + f[k] * 3.0
@@ -298,29 +302,48 @@ def paint(g, water=None, high=0, ways=None, kind='dirt', lanes=None, field=None,
 
 
 def home():
-    g = Ground('Main', 96, 60, 11); every = paths('HomeYardLayoutRules.cs'); src = open(os.path.join(SCRIPTS, 'HomeYardLayoutRules.cs')).read()
-    num = lambda name: [float(q) for q in re.findall(r'-?[\d.]+(?=f)', src[src.index(name + ' ='):src.index(';', src.index(name + ' ='))])]
-    px, py = num('PondFoot'); pw, ph = num('PondSize'); x0, y0, x1, y1 = num('PlotClearing')
-    pond = g.mask(lambda d, at: d.ellipse((*at(px - pw / 2 - .1, py + ph + .35), *at(px + pw / 2 + .1, py - .1)), fill=255))
-    field = g.mask(lambda d, at: d.rounded_rectangle((*at(x0, y1), *at(x1, y0)), 7, fill=255))
-    ways, lanes = g.lines([w for w in every if w[0]]), g.lines([w for w in every if not w[0]])
-    im = paint(g, water=pond, high=11, ways=ways, kind='cobble', lanes=lanes, field=field, shallow=16, rows=MEADOW); g.lawn(im, g.open, MEADOW)
-    free = lambda gap: lambda k: ways[k] < -gap and lanes[k] < -gap and pond[k] < -gap and field[k] < -gap
-    g.tufts(im, 900, free(7), MEADOW); g.blossoms(im, 700, free(14)); g.daisies(im, 2600, free(6)); g.pebbles(im, 260, lambda k: free(6)(k) or lanes[k] > 6); g.save(im, 40)
+    yard, hill = read('HomeYardLayoutRules.cs'), read('HomeHillLayoutRules.cs'); (zx, zy), (zw, zh) = nums(part(hill, 'ZoneCenter')), nums(part(hill, 'ZoneScale')); every = paths('HomeYardLayoutRules.cs')
+    g = Ground('Main', round(zw) + 8, round(zh) + 9, 11, zx, zy); land = Terraces(g, 'HomeHillLayoutRules.cs'); boxes = lambda src, name: (lambda q: [q[i:i + 4] for i in range(0, len(q), 4)])(nums(part(src, name)))
+    px, py = nums(part(yard, 'PondFoot')); pw, ph = nums(part(yard, 'PondSize')); mx, my = nums(part(hill, 'PondMiddle')); mw, mh = nums(part(hill, 'PondSize')); fields = boxes(yard, 'PlotClearings') + boxes(hill, 'Fields')
+    def wet(d, at): d.ellipse((*at(px - pw / 2 - .1, py + ph + .35), *at(px + pw / 2 + .1, py - .1)), fill=255); blob(d, at, mx, my, mw, mh)
+    pond = g.mask(wet); field = g.mask(lambda d, at: [d.rounded_rectangle((*at(x0, y1), *at(x1, y0)), 7, fill=255) for x0, y0, x1, y1 in fields])
+    def roads(d, at):
+        land.roads(d, at)
+        for wide, pts in every:
+            if wide: [d.ellipse((i - 12.6, j - 11.8, i + 12.6, j + 11.8), fill=255) for i, j in (at(*p) for p in curve(pts))]
+    ways, lanes = g.mask(roads), g.lines([w for w in every if not w[0]])
+    im = paint(g, water=pond, high=11, ways=ways, kind='cobble', lanes=lanes, field=field, shallow=20, rows=MEADOW); land.build(g, im, MEADOW)
+    free = lambda gap: lambda k: ways[k] < -gap and lanes[k] < -gap and pond[k] < -gap and field[k] < -gap and land.free(g, k, gap)
+    g.tufts(im, 1700, free(7), MEADOW); g.blossoms(im, 1250, free(14)); g.daisies(im, 4600, free(6)); g.pebbles(im, 420, lambda k: free(6)(k) or lanes[k] > 6)
+    pads(g, im, [(mx + a, my + e, r, fl) for a, e, r, fl in ((-5.6, .9, 9, 'ff9db0'), (-4.9, .1, 7, None), (-5.4, -.9, 8, 'ffffff'), (5.2, -.8, 9, 'f07ab0'), (4.4, -1.5, 7, None), (5.9, .1, 7, None), (2.9, -1.9, 8, 'ffffff'))]); g.save(im, 40)
+
+
+def blob(d, at, x, y, w, h):
+    """A pond with a wandering bank, a little inside and outside of its oval."""
+    d.polygon([at(x + math.cos(t) * w / 2 * k, y + math.sin(t) * h / 2 * k) for t, k in ((q * math.tau / 90, 1 + .055 * math.sin(3 * q * math.tau / 90 + x) + .04 * math.sin(5 * q * math.tau / 90 + y)) for q in range(90))], fill=255)
+
+
+def pads(g, im, leaves):
+    """Lily pads with their flowers: (x, y, radius, flower colour or None)."""
+    kit.begin(g.W, g.H); from wilds import lilypad
+    for x, y, r, fl in leaves: lilypad(*g.at(x, y), r, fl)
+    im.paste(kit.im, (0, 0), kit.im)
 
 
 def forest():
-    g = Ground('Forest', 104, 44, 23); every = paths('ForestScenery.cs'); brook = paths('ForestScenery.cs', 'Brook'); src = open(os.path.join(SCRIPTS, 'ForestZoneExpandedLayoutRules.cs')).read()
-    num = lambda name: [float(q) for q in re.findall(r'-?[\d.]+(?=f)', src[src.index(name + ' ='):src.index(';', src.index(name + ' ='))])]
-    x, y, _ = num('WaterZoneLocalPosition'); w, h, _ = num('WaterZoneScale')
+    hill = read('ForestHillLayoutRules.cs'); (zx, zy), (zw, zh) = nums(part(hill, 'ZoneCenter')), nums(part(hill, 'ZoneScale')); g = Ground('Forest', round(zw) + 8, round(zh) + 9, 23, zx, zy); land = Terraces(g, 'ForestHillLayoutRules.cs')
+    trails = paths('ForestScenery.cs'); streams = paths('ForestScenery.cs', 'Brook') + paths('ForestHillLayoutRules.cs', 'Streams'); src = read('ForestZoneExpandedLayoutRules.cs'); x, y, _ = nums(part(src, 'WaterZoneLocalPosition')); w, h, _ = nums(part(src, 'WaterZoneScale'))
+    (tx, ty), (tw, th), (lx, ly), (lw, lh) = (nums(part(hill, n)) for n in ('TarnMiddle', 'TarnSize', 'LakeMiddle', 'LakeSize'))
     def wet(d, at):
-        a, e = at(x - w / 2 - 2, y + h / 2 + 1.0), at(x + w / 2 + 2, y - h / 2 - .25); d.rounded_rectangle((*a, *e), (e[1] - a[1]) * .48, fill=255)
-        for px, py in curve(brook[0][1]): i, j = at(px, py); r = .8 * PPU / 2; d.ellipse((i - r, j - r, i + r, j + r), fill=255)
-    pool = g.mask(wet); ways = g.lines(every)
-    im = paint(g, water=pool, high=17, ways=ways, rows=GROVE, shallow=34); g.lawn(im, g.open, GROVE)
-    free = lambda gap: lambda k: ways[k] < -gap and pool[k] < -gap
-    g.tufts(im, 1300, free(6), GROVE); g.blossoms(im, 760, free(12)); g.daisies(im, 1900, free(6)); g.pebbles(im, 420, lambda k: free(6)(k) or ways[k] > 6)
-    lay(g, im, x, y); g.save(im)
+        a, e = at(x - w / 2 - 2, y + h / 2 + 1.0), at(x + w / 2 + 2, y - h / 2 - .25); d.rounded_rectangle((*a, *e), (e[1] - a[1]) * .48, fill=255); blob(d, at, tx, ty, tw, th); blob(d, at, lx, ly, lw, lh)
+        d.rectangle((*at(-3.2, ty), *at(3.2, 14.6)), fill=255)                         # the lip of the great falls, behind the cliff
+        for _, pts in streams:
+            for px, py in curve(pts): i, j = at(px, py); r = .8 * PPU / 2; d.ellipse((i - r, j - r, i + r, j + r), fill=255)
+    pool, lanes, ways = g.mask(wet), g.lines(trails), g.mask(land.roads)
+    im = paint(g, water=pool, high=17, ways=ways, kind='cobble', stones=MOSSY, lanes=lanes, rows=GROVE, shallow=34); land.build(g, im, GROVE)
+    free = lambda gap: lambda k: ways[k] < -gap and lanes[k] < -gap and pool[k] < -gap and land.free(g, k, gap)
+    g.tufts(im, 2700, free(6), GROVE); g.blossoms(im, 1500, free(12)); g.daisies(im, 4000, free(6)); g.pebbles(im, 860, lambda k: free(6)(k) or lanes[k] > 6)
+    lay(g, im, x, y); pads(g, im, [(lx + a, ly + e, r, fl) for a, e, r, fl in ((-7.6, .8, 10, 'ff9db0'), (-6.8, 0, 8, None), (-7.4, -.9, 9, 'ffffff'), (-5.8, -1.6, 8, None), (7.2, -.9, 10, 'f07ab0'), (6.4, -1.7, 8, None), (7.9, .2, 8, 'ffffff'), (2.2, -2.1, 9, 'ff9db0'), (3.1, -1.6, 7, None))] + [(tx + a, ty + e, r, fl) for a, e, r, fl in ((-4.9, .7, 9, 'ffffff'), (-4.3, 0, 7, None), (5, .5, 9, 'ff9db0'), (4.4, -.4, 7, None))]); g.save(im, 40)
 
 
 def lay(g, im, x, y):
@@ -334,48 +357,209 @@ def lay(g, im, x, y):
 
 
 def lake():
-    g = Ground('Lake', 100, 44, 37); every = paths('LakeShoreLife.cs'); WEST, NORTH = 7.0, -1.0
+    hill = read('LakeHillLayoutRules.cs'); (zx, zy), (zw, zh) = nums(part(hill, 'ZoneCenter')), nums(part(hill, 'ZoneScale')); g = Ground('Lake', round(zw) + 30, round(zh) + 17, 37, zx, zy); land = Terraces(g, 'LakeHillLayoutRules.cs')
+    every = paths('LakeShoreLife.cs'); streams = paths('LakeHillLayoutRules.cs', 'Streams'); q = nums(part(hill, 'Pools')); pools = [q[i:i + 4] for i in range(0, len(q), 4)]; coast = curve(paths('LakeHillLayoutRules.cs', 'Coast')[0][1]); WEST, NORTH = 7.0, -1.0
     def wet(d, at):
-        pts = [(60, NORTH + .1)] + [(q, NORTH + .22 * math.sin(q * .55 + 1) + .13 * math.sin(q * 1.35)) for q in range(56, 9, -1)]
-        pts += [(WEST + 2 - 2 * math.sin(t * .157), NORTH - 2 + 2 * math.cos(t * .157)) for t in range(0, 11)] + [(WEST + .2 * math.sin(q * .8), -q) for q in range(4, 13)]
-        pts += [(6, -13.2), (2, -14.2), (-5, -15), (-14, -16), (-26, -17.4), (-38, -19.2), (-52, -22), (-52, -30), (60, -30)]; d.polygon([at(*p) for p in pts], fill=255)
-    sea = g.mask(wet)
+        pts = [(80, NORTH + .1)] + [(q, NORTH + .22 * math.sin(q * .55 + 1) + .13 * math.sin(q * 1.35)) for q in range(76, 9, -1)]
+        pts += [(WEST + 2 - 2 * math.sin(t * .157), NORTH - 2 + 2 * math.cos(t * .157)) for t in range(0, 11)] + [(WEST + .2 * math.sin(q * .8), -q) for q in range(4, 11)]
+        pts += [(x + .16 * math.sin(y * 1.3), y + .3 * math.sin(x * .5) + .16 * math.sin(x * 1.2)) for x, y in coast] + [(-80, -50), (80, -50)]; d.polygon([at(*p) for p in pts], fill=255)
+    def fresh(d, at):
+        for p in pools: blob(d, at, *p)
+        for _, pts in streams:
+            for px, py in curve(pts): i, j = at(px, py); r = .8 * PPU / 2; d.ellipse((i - r, j - r, i + r, j + r), fill=255)
+    sea, pool = g.mask(wet), g.mask(fresh); split = g.at(0, 8)[1]
     def jungle(d, at):
         wob = lambda x: .55 * math.sin(x * .42) + .35 * math.sin(x * .97 + 2) + .15 * math.sin(x * 2.3)
-        d.polygon([at(-60, 30)] + [at(x, 7.7 + wob(x)) for x in range(-60, 61)] + [at(60, 30)], fill=255)
-        d.polygon([at(-60, 30)] + [at(-35 + .7 * math.sin(y * .6 + 1), y) for y in range(20, -24, -1)] + [at(-60, -30)], fill=255)
-        d.polygon([at(-60, -9.4)] + [at(x, -9.5 + wob(x) * .7) for x in range(-60, 2)] + [at(3.4, -10.4), at(3.6, -11.6), at(2, -12.8)] + [at(x, -13.2 - .06 * (2 - x) + .3 * math.sin(x)) for x in range(1, -60, -1)], fill=255)
-    green = g.mask(jungle); ways = g.lines(every)
+        d.polygon([at(-80, 70)] + [at(x, 7.7 + wob(x)) for x in range(-80, 81)] + [at(80, 70)], fill=255)
+        d.polygon([at(-80, 30)] + [at(-35 + .7 * math.sin(y * .6 + 1), y) for y in range(20, -13, -1)] + [at(-80, -13)], fill=255)
+        d.polygon([at(-80, -9.4)] + [at(x, -9.5 + wob(x) * .7) for x in range(-80, 2)] + [at(3.4, -10.4), at(3.6, -11.6), at(2, -12.8)] + [at(x, -13.2 - .06 * (2 - x) + .3 * math.sin(x)) for x in range(1, -80, -1)], fill=255)
+    green = g.mask(jungle); sandy = g.lines(every); ways = g.mask(land.roads)
     def sand(i, j, k, dry):
         e = green[k] + g.fine[k] * 5 + g.mid[k] * 4
         if e > 0: return float(e)
         h = g.hash; v = 4.6 + g.mid[k] * .9 + g.big[k] * .5 + (h[(i * 131 + j * 71) & 8191] - .5) * .7 + BAYER[j & 3][i & 3] * .6
         if math.sin(j * .42 + g.mid[k] * 4 + i * .02) > .86 and h[((i // 4) * 57 + j * 211) & 8191] > .35: v -= .9
         if e > -4: v = 2.2
-        if dry < 40: v -= 2.4 * (1 - dry / 40) + (.6 if dry < 12 else 0)
-        return SAND[max(1, min(7, int(v)))]
-    im = paint(g, water=sea, high=0, ways=ways, kind='sand', sand=sand, shallow=70, rows=MEADOW); g.lawn(im, g.open, MEADOW)
-    grassy = lambda k: green[k] > 4 and ways[k] < -7 and sea[k] < -8
-    g.tufts(im, 700, grassy, MEADOW); g.blossoms(im, 540, grassy); g.daisies(im, 1500, grassy); g.pebbles(im, 320, lambda k: green[k] < -8 and sea[k] < -14 and ways[k] < -4); g.save(im)
+        dry = -sea[k]                                                                 # the sand goes on below the waterline, where the surf runs over it
+        if dry < 40: v -= 2.4 * (1 - max(0, dry) / 40) + (.6 if dry < 12 else 0)
+        return SAND[max(0, min(7, int(v)))]
+    im = paint(g, water=[max(v - 26, w) for v, w in zip(sea, pool)], high=lambda j: 15 if j < split else 0, ways=ways, kind='cobble', stones=SHELL, lanes=sandy, low='sand', sand=sand, shallow=70, rows=MEADOW); hot = g.mask(lambda d, at: blob(d, at, *pools[3])); px = im.load()                   # the hot spring is milky and pale
+    for k, v in enumerate(hot):
+        if v > 0:
+            i, j = k % g.W, k // g.W; c = px[i, j]
+            if c[2] > c[0] + 14: u = min(1, v / 26); t = .34 + .30 * u; px[i, j] = tuple(round(a * (1 - t) + b * t) for a, b in zip(c, (126, 214, 206)))
+    land.build(g, im, MEADOW)
+    free = lambda gap: lambda k: green[k] > 4 and ways[k] < -gap and sandy[k] < -gap and sea[k] < -8 and pool[k] < -gap and land.free(g, k, gap)
+    g.tufts(im, 2300, free(7), MEADOW); g.blossoms(im, 1500, free(12)); g.daisies(im, 4000, free(6)); g.pebbles(im, 620, lambda k: green[k] < -8 and sea[k] < -14 and sandy[k] < -4 and ways[k] < -4)
+    pads(g, im, [(x + a, y + e, r, fl) for (x, y, w, h), many in zip(pools[:3], (4, 3, 4)) for a, e, r, fl in ((-w * .36, .3, 9, 'ff9db0'), (w * .33, -h * .22, 9, 'ffffff'), (-w * .3, -.4, 7, None), (w * .38, .1, 7, None))[:many]]); g.save(im, 40)
+    # How far every point of the sea is from the beach, for WorldSea.shader: 40 is the waterline, one step a pixel, at half size.
+    far = Image.new('F', (g.W, g.H)); far.putdata(sea); far = far.resize((g.W // 2, g.H // 2), Image.BILINEAR); out = Image.new('L', far.size); out.putdata([max(0, min(255, round(v + 40))) for v in far.getdata()]); out.save(os.path.join(OUT, 'Sea_Lake.png'), optimize=True)
 
 
-FLAG = ramp('1c191f 332d35 4e4650 696069 857b7e 9f9591 b8aea4 d2c9b8')
+read = lambda file: open(os.path.join(SCRIPTS, file), encoding='utf-8').read()
+part = lambda src, name: src[src.index(' ' + name + ' ='):src.index(';', src.index(' ' + name + ' ='))]
+nums = lambda s: [float(q) for q in re.findall(r'-?[\d.]+(?=f)', s)]
+
+
+class Terraces:
+    """The walls, steps and lanes of a layout file, in the pixels of a ground. A wall that ends inside the land has None beyond it."""
+    def __init__(self, g, file, high=round(2.4 * PPU)):
+        src = read(file); self.high = high; self.half = float(re.search(r'LaneHalfWidth = ([\d.]+)f', src).group(1)) * PPU / 2; self.lanes = paths(file, 'Lanes'); self.rims = []
+        for _, pts in paths(file, 'Rims'):
+            line = [g.at(*p) for p in curve(pts, .25)]; rim, k = [], 0
+            for i in range(g.W):
+                if i < line[0][0] or i > line[-1][0]: rim.append(None); continue
+                while k + 2 < len(line) and line[k + 1][0] < i: k += 1
+                (x0, y0), (x1, y1) = line[k], line[k + 1]; rim.append(round(y0 + (y1 - y0) * max(0, min(1, (i - x0) / (x1 - x0)))))
+            self.rims.append(rim)
+        q = nums(part(src, 'Flights')); self.flights = [((q[i] - g.cx) * PPU + g.W / 2, int(q[i + 1]), q[i + 2] * PPU) for i in range(0, len(q), 3)]
+
+    def roads(self, d, at):
+        for _, pts in self.lanes:
+            for x, y in curve(pts): i, j = at(x, y); d.ellipse((i - self.half, j - self.half * .94, i + self.half, j + self.half * .94), fill=255)
+
+    def build(self, g, im, rows):
+        """Walls, then the lawn over them, then the steps and what hangs over the edge."""
+        bluff(g, im, self.rims, self.high, self.flights, rows); g.lawn(im, g.open, rows)
+        for x, wall, w in self.flights: steps(g, im, round(x - w / 2), round(x + w / 2), self.rims[wall][round(x)], self.high)
+        overhang(g, im, self.rims, self.high, self.flights, rows)
+
+    def free(self, g, k, gap):
+        i, j = k % g.W, k // g.W; return all(rim[i] is None or not rim[i] - gap < j < rim[i] + self.high + gap for rim in self.rims)
+
+
+FLAG = ramp('241f28 3d3640 5c5460 78707a 928a8e aaa29e c2bab0 dcd4c4')
+WALL = ramp('17131a 2a242c 443c44 615862 7d7478 9a9088 b8ae9c d6ccb4')
+
+
+def bluff(g, im, rims, high, flights, rows):
+    """Terrace walls of fieldstone with steps through them. rims holds the y of the upper edge for every column, one list a wall."""
+    px, h, W, H = im.load(), g.hash, g.W, g.H; dice = random.Random(77); tall = [0]; up = g.upright
+    while tall[-1] < high: tall.append(min(high, tall[-1] + dice.choice((8, 9, 10, 11, 12))))
+    if tall[-1] - tall[-2] < 6: tall.pop(-2)
+    for n, rim in enumerate(rims):
+        gaps = [(x - w / 2, x + w / 2) for x, wall, w in flights if wall == n]; joints = []
+        for _ in tall:                                                                # the stones of each course, left to right
+            cuts, x = [], -dice.randint(0, 12)
+            while x < W: cuts.append(x); x += dice.choice((9, 11, 13, 15, 18, 22))
+            joints.append(cuts + [W + 30])
+        at = [0] * len(tall)
+        for i in range(W):
+            if any(a <= i < z for a, z in gaps): continue
+            if rim[i] is None: continue
+            top = rim[i]; side = min([99] + [min(abs(i - a), abs(i - z)) for a, z in gaps])
+            for t in range(high + 1):
+                j = top + t
+                if not 0 <= j < H: continue
+                q = t + round(g.fine[j * W + i] * 1.3); c = 0
+                while c + 1 < len(tall) - 1 and q >= tall[c + 1]: c += 1
+                cuts = joints[c]
+                while cuts[at[c] + 1] <= i: at[c] += 1
+                x, w = i - cuts[at[c]], cuts[at[c] + 1] - cuts[at[c]]; y, d = q - tall[c], tall[c + 1] - tall[c]; tone = h[(at[c] * 37 + c * 911 + n * 53) & 8191]; k = j * W + i
+                if x == 0 or y >= d - 1 or (x in (1, w - 1) and y in (0, d - 2)): v = .5 + h[(i * 7 + j * 131) & 8191]
+                else:
+                    v = 4.6 + (tone - .5) * 2.6 + (h[(i * 131 + j * 71) & 8191] - .5) * .9 - 1.5 * t / high
+                    if y <= 1: v += 1.2
+                    if x == 1: v += .6
+                    if y >= d - 3 or x == w - 1: v -= 1.3
+                col = WALL[max(0, min(7, int(v)))]
+                damp = g.mid[k] + g.fine[k] * .5 + (.9 if t < 5 else 0) - t / high * .3
+                if damp > .62 and h[(i * 57 + j * 23) & 8191] < .75: col = mixed(col, rows[max(1, min(7, int(v)))], .72)     # moss
+                elif tone > .8: col = mixed(col, (196, 150, 104), .16)
+                px[i, j] = col; g.open[k] = 2 if t > high - 6 else 0; up[k] = 1
+            for t in range(1, 9):                                                    # the foot of the wall lies in its own shade
+                j = top + high + t
+                if 0 <= j < H: px[i, j] = tuple(round(c * (.55 + .05 * t)) for c in px[i, j])
+        for a, z in gaps: steps(g, im, round(a), round(z), rim[round((a + z) / 2)], high)
+
+
+def steps(g, im, a, z, top, high):
+    """A flight of stone steps between two low walls, each with a post at its head and foot."""
+    px, h, W = im.load(), g.hash, g.W; foot = top + high + 8; edge = 7
+    for j in range(top - 5, foot):
+        s, y = divmod(j - top + 5, 6)
+        for i in range(a, z):
+            inner = min(i - a, z - 1 - i); run = (i + s * 17) % 26; tone = h[(s * 71 + (i + s * 17) // 26 * 13) & 8191]
+            if y < 4: v = 5.0 + (tone - .5) * 1.6 + (1.2 if y == 0 else 0) + (h[(i * 131 + j * 71) & 8191] - .5) * .8 - (1.4 if run == 0 else 0)
+            else: v = 1.7 + (4 - y) * .5 + (h[(i * 31 + j * 71) & 8191] - .5) * .6
+            if i - a < edge + 5: v -= 1.5                                             # shade of the wall on the sunny side
+            px[i, j] = COBBLE[max(0, min(7, int(v)))]; g.open[j * W + i] = 0; g.upright[j * W + i] = 1 if y >= 3 or inner < edge else 0
+            if inner < edge:
+                rail = 7 if inner in (0, edge - 1) else 0; v = 5.2 + (h[(((j + inner) // 9) * 29) & 8191] - .5) * 1.6 + (1.1 if (i - a if i - a < edge else i - z + edge) <= 1 else 0) - (1.6 if (j + (i // 40)) % 9 == 0 else 0)
+                px[i, j] = WALL[0] if rail else WALL[max(1, min(7, int(v)))]
+    d = ImageDraw.Draw(im)
+    for x in (a + 3, z - 4):
+        for y in (top - 2, foot + 2):
+            d.rectangle((x - 6, y - 14, x + 6, y), fill=WALL[0]); d.rectangle((x - 5, y - 13, x + 5, y - 1), fill=WALL[4]); d.rectangle((x - 5, y - 13, x - 3, y - 1), fill=WALL[6]); d.rectangle((x + 4, y - 13, x + 5, y - 1), fill=WALL[2]); d.line((x - 5, y - 7, x + 5, y - 7), fill=WALL[2])
+            d.rectangle((x - 7, y - 17, x + 7, y - 14), fill=WALL[0]); d.rectangle((x - 6, y - 16, x + 6, y - 15), fill=WALL[7]); d.ellipse((x - 4, y - 24, x + 4, y - 16), fill=WALL[0]); d.ellipse((x - 3, y - 23, x + 3, y - 17), fill=WALL[5]); d.ellipse((x - 3, y - 23, x, y - 20), fill=WALL[7])
+
+
+def overhang(g, im, rims, high, flights, rows):
+    """Grass that hangs over the walls, ivy, and flowers in the joints; drawn when the lawn is finished."""
+    px, d, dice, W, H = im.load(), ImageDraw.Draw(im), random.Random(5), g.W, g.H
+    for n, rim in enumerate(rims):
+        clear = lambda i, m: all(not a - m < i < z + m for a, z in [(x - w / 2, x + w / 2) for x, wall, w in flights if wall == n]); i = 0
+        while i < W:
+            w, long = dice.randint(3, 6), dice.randint(3, 9)
+            for a in range(i, min(W, i + w)):
+                if rim[a] is None or not clear(a, 1): continue
+                e = long - round(abs(a - i - w / 2) * 2.2)
+                for t in range(-2, e): j = max(0, min(H - 1, rim[a] + t)); px[a, j] = rows[max(2, min(8, 7 - t // 2 + (a - i < 2)))]; g.upright[j * W + a] = 0
+                if e > 0: px[a, min(H - 1, rim[a] + e)] = rows[1]
+            i += w - 1
+        i = dice.randint(10, 60)
+        while i < W - 10:
+            if rim[i] is not None and clear(i, 14):                                                          # ivy
+                for _ in range(dice.randint(2, 5)):
+                    x, y, end = i + dice.randint(-12, 12), rim[i] - 1, dice.randint(14, high - 4)
+                    for t in range(0, end, 2):
+                        x += dice.choice((-1, 0, 0, 1)); c = rows[dice.choice((3, 4, 5, 6)) if t < end * .7 else 5]; d.rectangle((x, y + t, x + 2, y + t + 1), fill=c); d.point((x + dice.choice((-1, 3)), y + t + 1), fill=rows[2]); d.point((x, y + t), fill=rows[7])
+                        if dice.random() < .10: d.rectangle((x, y + t, x + 1, y + t + 1), fill=dice.choice(('#ffffff', '#ffb4c4', '#d2a8f0')))
+            i += dice.randint(34, 110)
+        for _ in range(W // 26):
+            x, t = dice.randrange(8, W - 8), dice.randint(16, high - 6)
+            if rim[x] is not None and clear(x, 8): y = rim[x] + t; d.line((x - 3, y, x + 3, y), fill=rows[3]); d.line((x - 1, y - 1, x + 2, y - 1), fill=rows[6]); d.point((x + dice.randint(-2, 2), y - 2), fill=dice.choice(('#ffd64f', '#ffffff', '#f27c9c')))
 
 
 def city():
-    """The market: cobbled streets in front of the shops, a paved avenue, and a flagstone square for the building lots."""
-    g = Ground('City', 80, 40, 51); src = open(os.path.join(SCRIPTS, 'CityIndoorCommercialZoneLayoutRules.cs')).read(); walk = open(os.path.join(SCRIPTS, '../Ambient/CityIndoorSidewalkPathLayoutRules.cs')).read()
+    """The market town: cobbled streets in front of the shops, a paved avenue, a flagstone square for the building lots, and
+    the lanes, terraces and steps of the hill where the townsfolk live."""
+    src = open(os.path.join(SCRIPTS, 'CityIndoorCommercialZoneLayoutRules.cs')).read(); walk = open(os.path.join(SCRIPTS, '../Ambient/CityIndoorSidewalkPathLayoutRules.cs')).read(); hill = read('MarketHillLayoutRules.cs')
     one = lambda s, name: float(re.search(name + r' = (-?[\d.]+)f', s).group(1)); vec = lambda name: [float(q) for q in re.findall(r'-?[\d.]+(?=f)', re.search(name + r' = new Vector3\(([^)]*)\)', src).group(1))]
-    zx, zy, _ = vec('ZoneCenter'); lx, ly, _ = vec('ShopLaneLocalOffset'); lw, lh, _ = vec('ShopLaneScale'); px, py, _ = vec('BuildingPadLocalOffset'); pw, ph, _ = vec('BuildingPadScale'); _, th, _ = vec('ZoneScale')
+    zx, zy, _ = vec('ZoneCenter'); zw, th, _ = vec('ZoneScale'); lx, ly, _ = vec('ShopLaneLocalOffset'); lw, lh, _ = vec('ShopLaneScale'); px, py, _ = vec('BuildingPadLocalOffset'); pw, ph, _ = vec('BuildingPadScale')
+    g = Ground('City', round(zw) + 8, round(th) + 9, 51, zx, zy); land = Terraces(g, 'MarketHillLayoutRules.cs', round(one(hill, 'WallHeight') * PPU)); lanes = land.lanes
     first, pitch, below, wide = one(src, 'FirstShopFrontY'), one(src, 'ShopRowPitch'), one(walk, 'StreetBelowShopFront'), one(walk, 'PavementWidth'); left, right = zx + lx - lw / 2, zx + lx + lw / 2
     box = lambda d, at, x0, y0, x1, y1: d.rounded_rectangle((*at(x0, y1), *at(x1, y0)), 5, fill=255)
+    homes = [(float(x), float(y)) for x, y in re.findall(r'new\(\d+, (-?[\d.]+)f, (-?[\d.]+)f\)', part(hill, 'Homes'))]
+    line = [p for _, pts in lanes for p in curve(pts)]
     def roads(d, at):
-        for row in range(3): y = first - row * pitch - below; box(d, at, left - 4.5, y - wide / 2, right + 1, y + wide / 2)
-        box(d, at, right - 2.2, zy - th / 2 - 5, right + 1.6, zy + th / 2 + 5)
-    streets = g.mask(roads); pad = g.mask(lambda d, at: box(d, at, zx + px - pw / 2 - .6, zy + py - ph / 2 - .5, zx + px + pw / 2 + 1, zy + py + ph / 2 + .5))
-    im = paint(g, ways=streets, kind='cobble', field=None, plaza=pad)
-    free = lambda gap: lambda k: streets[k] < -gap and pad[k] < -gap
-    g.tufts(im, 1900, free(7), GRASS); g.blossoms(im, 330, free(12)); g.pebbles(im, 90, free(6)); g.save(im)
+        for row in range(3): y = first - row * pitch - below; box(d, at, -49.6, y - wide / 2, right + 1, y + wide / 2)
+        box(d, at, right - 2.2, -24.4, right + 1.6, 18.4)
+        land.roads(d, at)
+        garden(d, at)
+    pad = g.mask(lambda d, at: box(d, at, zx + px - pw / 2 - .6, zy + py - ph / 2 - .5, zx + px + pw / 2 + 1, zy + py + ph / 2 + .5))
+    def garden(d, at):
+        for x, y in homes:
+            gate = max([v for u, v in line if abs(u - x) < .3 and .5 < y - v < 4] + [y - 1.2]); n = max(2, round((y - gate) / .15))
+            for s in range(n + 1): t = s / n; i, j = at(x + .14 * math.sin(t * 3.1 + x), y + .1 + (gate - y) * t); d.ellipse((i - 6.5, j - 6, i + 6.5, j + 6), fill=255)
+    streets = g.mask(roads); mx, my = nums(part(hill, 'PondMiddle')); w, h = nums(part(hill, 'PondSize')); pond = g.mask(lambda d, at: d.ellipse((*at(mx - w / 2, my + h / 2), *at(mx + w / 2, my - h / 2)), fill=255))
+    X0, X1, Y0, Y1 = zx + px - pw / 2, zx + px + pw / 2, zy + py - ph / 2, zy + py + ph / 2
+    def square(i, j, k, e):
+        """Big flagstones laid out in fifteen fields, with borders of small warm stones and a rosette where they cross."""
+        u, v = (i - g.W / 2) / PPU + zx, (g.H / 2 - j) / PPU + zy; a = (u - X0) / (X1 - X0) * 5; b_ = (v - Y0) / (Y1 - Y0) * 3; du = abs(a - round(a)) * (X1 - X0) / 5; dv = abs(b_ - round(b_)) * (Y1 - Y0) / 3; r = math.hypot(du, dv)
+        if r < 1.25:
+            if r < .16 or 1.12 < r or .62 < r < .70: return FLAG[1]
+            turn = int((math.atan2(dv, du) / (math.pi / 2) * 4 + (.5 if r > .7 else 0))); c = (COBBLE if turn % 2 else FLAG)[5 if r < .62 else 4]
+            return mixed(c, (20, 14, 18), .18 * g.hash[(i * 131 + j * 71) & 8191])
+        if du < .34 or dv < .34:
+            if .28 < min(du, dv): return FLAG[1]
+            return g.cobble(i, j, k, 99, COBBLE, rh=8)
+        c = g.cobble(i, j, k, e, FLAG, rh=12)
+        if c in FLAG[:2] and g.big[k] + g.mid[k] * .7 + g.fine[k] * .4 > (.62 if e > 26 else -.1): return MEADOW[2 + int(g.hash[(i * 7 + j * 131) & 8191] * 4)]      # grass in the joints
+        return c
+    im = paint(g, water=pond, high=11, ways=streets, kind='cobble', plaza=pad, square=square, rows=MEADOW, shallow=16)
+    land.build(g, im, MEADOW); green = lambda gap: lambda k: streets[k] < -gap and pad[k] < -gap and pond[k] < -gap and land.free(g, k, gap)
+    g.tufts(im, 1700, green(7), MEADOW); g.blossoms(im, 1250, green(12)); g.daisies(im, 4600, green(6)); g.pebbles(im, 380, green(6)); g.save(im, 40)
 
 
 if __name__ == '__main__':

@@ -6,6 +6,7 @@ namespace FantasyMerchant.UI
         public static bool ShouldHideWorld =>
             OnboardingSaveBridge.IsTitleSelectionPending
             || OnboardingEntryFlowRules.WouldShowEntryHeroCreate
-            || OnboardingEntryFlowRules.WouldShowEntryCharacterCreate;
+            || OnboardingEntryFlowRules.WouldShowEntryCharacterCreate
+            || OnboardingEntryFlowRules.WouldShowEntryStory;
     }
 }

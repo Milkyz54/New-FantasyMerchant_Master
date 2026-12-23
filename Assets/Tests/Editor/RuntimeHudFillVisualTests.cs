@@ -8,7 +8,7 @@ namespace FantasyMerchant.Tests.Editor
     public sealed class RuntimeHudFillVisualTests
     {
         [Test]
-        public void ApplyRatio_SetsFillAmountAndWidth()
+        public void ApplyRatio_SetsFillAmountAndKeepsTheWidth()
         {
             GameObject row = new GameObject("Row", typeof(RectTransform));
             RectTransform rowRect = row.GetComponent<RectTransform>();
@@ -21,11 +21,11 @@ namespace FantasyMerchant.Tests.Editor
 
             RuntimeHudFillVisual.ApplyRatio(fill, ref baseWidth, 0.35f);
 
-            Assert.IsNotNull(fill.sprite);
+            Assert.IsNotNull(fill.overrideSprite);
             Assert.AreEqual(Image.Type.Filled, fill.type);
             Assert.That(fill.fillAmount, Is.EqualTo(0.35f).Within(0.001f));
             Assert.That(baseWidth, Is.GreaterThan(1f));
-            Assert.That(fill.rectTransform.sizeDelta.x, Is.EqualTo(baseWidth * 0.35f).Within(1f));
+            Assert.That(fill.rectTransform.sizeDelta.x, Is.EqualTo(baseWidth).Within(1f), "The fill already shows 35%; a narrower rectangle would show 12%.");
 
             Object.DestroyImmediate(row);
         }

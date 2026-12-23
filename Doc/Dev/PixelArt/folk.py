@@ -147,6 +147,9 @@ def face(skin, eyes, dy, brow, beard=None, bare=False, mood=None, lady=False):
         for a, e in ((13, 0), (14, 1), (15, 2), (14, 3), (13, 4), (22, 0), (21, 1), (20, 2), (21, 3), (22, 4)): dot(a, y + e - 1, lash)
         dot(12, y - 3, lash, 3, 1); dot(15, y - 2, lash); dot(22, y - 3, lash, 2, 1); dot(20, y - 2, lash); dot(17, y + 5, '5a1420', 4, 3); dot(18, y + 7, 'e8707a', 2, 1); dot(17, y + 5, 'fff6ea', 4, 1); dot(24, y + 2, '9ae4ff', 1, 3); dot(24, y + 1, 'e8fbff')
     elif mood == 'calm': dot(13, y + 2, lash, 4, 1); dot(13, y + 1, lash); dot(16, y + 1, lash); dot(20, y + 2, lash, 3, 1); dot(20, y + 1, lash); dot(22, y + 1, lash)
+    elif mood == 'glad':                                   # laughing eyes
+        dot(13, y + 3, lash); dot(14, y + 2, lash); dot(15, y + 1, lash, 2, 1); dot(17, y + 2, lash); dot(20, y + 2, lash); dot(21, y + 1, lash, 2, 1); dot(23, y + 2, lash)
+        dot(18, y + 5, mix(s[1], '9a3a30', .6)); dot(21, y + 5, mix(s[1], '9a3a30', .6))
     else:
         dot(14, y, lash, 4, 1); dot(13, y + 1, lash); dot(14, y + 1, 'f6f2ec', 1, 3); dot(15, y + 1, t[1], 2, 1); dot(15, y + 2, t[3], 2, 1); dot(15, y + 3, t[4], 2, 1); dot(17, y + 1, lash, 1, 2); dot(15, y + 1, 'ffffff')
         dot(21, y, lash, 3, 1); dot(21, y + 1, 'f6f2ec', 1, 2); dot(22, y + 1, t[1]); dot(22, y + 2, t[3]); dot(22, y + 3, t[4]); dot(23, y + 1, lash, 1, 2)
@@ -176,22 +179,41 @@ def item(kind, dy, back, sway=0):
         if kind == 'flower': l([(8, 35 + dy), (8, 29 + dy)], '35703a'); part(m(E(8, 27, 3, 3)), 'e8607c', 3.6)
 
 
+# Working with a tool: where the hands are when it is drawn back over the shoulder, in front, down on the ground, and pulled in to the feet.
+# At work: where the hands are (World/WorldArms.cs puts the tool there), how far the body sinks, whether it kneels, and the face.
+#        stretched       held out        low             drawn in        pressed to the ground   above the ground
+WORK = ((29, 20), (28, 28), (28, 37), (19, 39), (27, 40), (28, 34), (31, 25), (28, 30), (28, 35), (4, 13))
+#                                                 stroking, there and back again   held out to eat   held up high
+FAR = ((30, 19), (29, 27), (29, 36), None, (31, 40), (25, 38), None, None, (31, 34), (31, 13))
+SINKS, KNEELS, GLAD = (-1, 0, 1, 1, 3, 3, 0, 1, 3, -1), (4, 5, 8), (6, 7, 9)
+
+
+def arm(shoulder, hand, sleeve, skin, wide, high):
+    (x, y), (u, v) = shoulder, hand; m = math.hypot(u - x, v - y); a, b = (y - v) / m, (u - x) / m; e = 2.2 / m; u_, v_ = u - (u - x) * e, v - (v - y) * e
+    part(P((x + a * wide, y + b * wide), (x - a * wide, y - b * wide), (u_ - a * wide * .85, v_ - b * wide * .85), (u_ + a * wide * .85, v_ + b * wide * .85)), sleeve, high, 1.1, .8); part(E(u, v, 2.3, 2.3), skin, high + .1)
+
+
 def figure(name, skin=0, hair='623436', style='short', eyes='3f8f5a', top='3d6b9c', legs='4a4c6a', boots='5c3422', kind='tunic', trim='e8b040', cape=None, scarf=None, hat=None, hatc='be5046',
            apron=None, beard=None, gloves=None, carry=None, back=None, shirt=None, lady=False, only=None):
     s = skin if isinstance(skin, list) else SKIN[skin]
-    for pose in only or (0, 1, 2) + ((3, 4, 5) if name.startswith('hero') else ()):         # 3 struck, 4 at rest for the soul, 5 fallen
-        f = pose if pose < 3 else 0; hurt, down = pose == 3, pose == 5; mood = (None, None, None, 'hurt', 'calm', 'calm')[pose]; begin(W, H); dy = -int(f > 0); near, far = (-2, 3) if hurt else ((0, 0), (2, -2), (-2, 2))[f]; sw = (0, 1, -1)[f]; m = lambda q: move(q, 0, dy); shade(MID, FOOT, 10, 2)
+    for pose in only or (0, 1, 2) + (tuple(range(3, 6 + len(WORK))) if name.startswith('hero') else ()):   # 3 struck, 4 at rest for the soul, 5 fallen, from 6 on at work
+        f = pose if pose < 3 else 0; hurt, down = pose == 3, pose == 5; work = pose - 6 if pose > 5 else None; mood = {3: 'hurt', 4: 'calm', 5: 'calm'}.get(pose, 'glad' if work in GLAD else None); begin(W, H); dy = -int(f > 0) if work is None else SINKS[work]; kneel = work in KNEELS; near, far = (-2, 3) if hurt or work is not None else ((0, 0), (2, -2), (-2, 2))[f]; sw = (0, 1, -1)[f]; m = lambda q: move(q, 0, dy); shade(MID, FOOT, 10, 2)
         if cape: part(m(P((10, 28), (24, 28), (28 - sw, 40), (21, 42 - dy), (14, 41), (5 - sw * 2, 42), (8, 33))), cape, 2.5, 1.0, .6, lambda x, y: .9 * math.sin(x * 1.1 + y * .1))
         if back: item(back, dy, True, sw)
         back_hair(style, hair, dy, sw)
         long = kind in ('robe', 'dress'); jacket = kind == 'jacket'                    # a short coat over trousers that show
         for x, dx in ((19, far), (13, near)):                                     # legs and boots, the far one first
+            if kneel:                                                             # the far knee up, the near one on the ground with the boot behind it
+                if x > 15: part(P((17, 37), (24, 36), (26, 39), (25, FOOT - 2), (21, FOOT - 2), (21, 41), (17, 41)), legs, 2.6, .9, .5); part(P((21, FOOT - 3), (25, FOOT - 3), (28, FOOT - 1), (28, FOOT), (21, FOOT)), boots, 2.7, 1.0, .8)
+                else: part(P((4, FOOT - 4), (9, FOOT - 3), (11, FOOT), (4, FOOT)), boots, 3.1, 1.0, .8); part(P((11, 38), (17, 38), (17, FOOT), (9, FOOT)), legs, 3.2, .9, .5)
+                continue
             lift = int(dx < 0); y = FOOT - lift
             if not long: part(Q(x + dx // 2, 35, 4, 6 - lift), legs, 2.6 if x > 15 else 3.2, .9, .5)
             b = 3 if jacket else 5; part(P((x + dx - 1, y - b), (x + dx + 3, y - b), (x + dx + 5, y - 1), (x + dx + 5, y), (x + dx - 1, y)), boots, 2.7 if x > 15 else 3.3, 1.0, .8)
         sleeve = top if kind != 'armor' else STEEL
         if hurt: part(P((21, 28), (24, 31), (31, 25), (29, 22)), sleeve, 2.6); part(E(31, 22.5, 2.2, 2.2), gloves or s, 2.8)
         elif down: part(P((21, 30), (25, 31), (30, 20), (27, 18)), sleeve, 2.6); part(E(29.4, 17, 2.2, 2.4), gloves or s, 2.8)
+        elif work is not None and FAR[work]: arm((22.5, 30 + dy), FAR[work], sleeve, gloves or s, 1.7, 2.6)
         else: part(m(P((22, 29), (25, 30), (26 - sw, 36), (23 - sw, 36))), sleeve, 2.4); part(m(E(24.5 - sw, 36.5, 2, 2)), gloves or s, 2.6)   # far arm
         fold = lambda x, y: .7 * math.sin(x * 1.45 + 1)
         if long:
@@ -212,9 +234,10 @@ def figure(name, skin=0, hair='623436', style='short', eyes='3f8f5a', top='3d6b9
         if apron: part(m(P((13, 30), (21, 30), (22, 39), (12, 39))), apron, 3.5, 1.0, .8, fold); dot(15, 34 + dy, tones(apron)[2], 4, 1)
         if not (apron or long): dot(11, 35 + dy, tones(boots)[1], 12, 2); dot(12, 35 + dy, tones(boots)[3], 9, 1); dot(16, 35 + dy, 'f9d56c', 2, 2)
         elif long: dot(12, 33 + dy, tones(trim)[2], 11, 1); dot(12, 32 + dy, tones(trim)[4], 8, 1)
-        if carry and not down: item(carry, dy, False, sw)
+        if carry and not down and (work is None or carry == 'purse'): item(carry, dy, False, sw)
         if hurt: part(P((9, 28), (13, 31), (5, 35), (3, 32)), sleeve, 3.4, 1.1, .8); part(E(3.4, 34, 2.4, 2.2), gloves or s, 3.4)
         elif down: part(P((8, 30), (12, 32), (7, 22), (4, 23)), sleeve, 3.4, 1.1, .8); part(E(5, 21, 2.4, 2.4), gloves or s, 3.4)
+        elif work is not None: arm((11 if work == 9 else 13, 31 + dy), WORK[work], sleeve, gloves or s, 2.1, 3.5)
         else: part(m(P((9, 29), (13, 29), (12 + sw, 36), (8 + sw, 36))), sleeve, 3.4, 1.1, .8); part(m(E(10 + sw, 36.5, 2.4, 2.2)), gloves or s, 3.4)       # near arm
         if kind == 'armor': part(m(E(10.5, 30, 3.8, 3)), STEEL, 3.8); part(m(E(23.5, 30, 3, 2.6)), STEEL, 2.8); dot(9, 32 + dy, GOLD[3], 4, 1)
         if scarf: part(m(P((11, 27), (23, 27), (24, 30), (18, 32), (10, 30))), scarf, 3.2, 1.2, .8); part(m(P((11, 29), (7 - sw, 36), (10 - sw, 37), (14, 31))), scarf, 3.0)
@@ -224,9 +247,11 @@ def figure(name, skin=0, hair='623436', style='short', eyes='3f8f5a', top='3d6b9
         if only: continue
         front_hair(style, hair, dy)
         if hat: headgear(hat, hatc, dy, trim)
+        if work == 9: arm((9, 30 + dy), WORK[work], sleeve, gloves or s, 2.1, 3.5)       # raised in front of the hair
         if pose < 3: keep(f'{name}-{f}', MID, FOOT + 1)
         elif hurt: reel(kit.im); keep(f'{name}_hurt', MID + 6, FOOT + 1)
         elif down: fall(kit.im); keep(f'{name}_down', 24, 33)
+        elif work is not None: keep(f'{name}_work-{work}', MID, FOOT + 1)
         else: spirit(kit.im, name, FOOT + 1)
 
 

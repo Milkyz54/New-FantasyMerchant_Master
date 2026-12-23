@@ -45,7 +45,7 @@ namespace FantasyMerchant.World
 
         private const int W = 34, H = 46, Foot = 44, Middle = 17;                 // rows count from the top, like the drawings
         private const int BentW = 46, LyingW = 50, LyingH = 36, SoulH = 50;
-        private const int SheetW = 266, SheetH = 52;
+        private const int WorkPoses = WorldArms.Poses, WorkFrom = 266, SheetW = WorkFrom + WorkPoses * W, SheetH = 52;
         private static readonly Color32[] Pale = { new(95, 139, 224, 255), new(156, 194, 250, 255), new(212, 232, 255, 255), new(242, 249, 255, 255), new(255, 255, 255, 255) };
 
         private static Dictionary<string, Vector2Int> cells;
@@ -79,6 +79,7 @@ namespace FantasyMerchant.World
             Color32[] calm = Figure(choice, 4);
             for (int f = 0; f < 2; f++) Put(Soul(calm, f), W, SoulH, 3 * W + BentW + f * W);
             Put(Fall(Figure(choice, 5)), LyingW, LyingH, 5 * W + BentW);
+            for (int work = 0; work < WorkPoses; work++) Put(Figure(choice, 6 + work), W, H, WorkFrom + work * W);
             sheet.SetPixels32(page);
             sheet.Apply(false, false);
             if (!first) return true;
@@ -86,6 +87,7 @@ namespace FantasyMerchant.World
             Name(Id + "_hurt", 3 * W, BentW, H, Middle + 6, Foot);
             for (int f = 0; f < 2; f++) Name($"{Id}_soul-{f}", 3 * W + BentW + f * W, W, SoulH, Middle, Foot);
             Name(Id + "_down", 5 * W + BentW, LyingW, LyingH, 24, 33);
+            for (int work = 0; work < WorkPoses; work++) Name($"{Id}{WorldArms.Suffix}-{work}", WorkFrom + work * W, W, H, Middle, Foot);
             return true;
         }
 
@@ -102,16 +104,37 @@ namespace FantasyMerchant.World
             for (int y = 0; y < h; y++) Array.Copy(picture, y * w, page, (SheetH - 1 - y) * SheetW + x, w);
         }
 
-        // Poses: 0 stands, 1 and 2 step, 3 is struck, 4 has closed eyes, 5 has fallen.
+        // Poses: 0 stands, 1 and 2 step, 3 is struck, 4 has closed eyes, 5 has fallen, from 6 on at work (folk.py: WORK).
+        private static readonly int[] Sinks = { -1, 0, 1, 1, 3, 3, 0, 1, 3, -1 };
+
         private static Color32[] Figure(MerchantChoice look, int pose)
         {
             var picture = new Color32[W * H];
-            int step = pose is 1 or 2 ? pose : 0, up = step > 0 ? -1 : 0;
-            Layer(picture, $"back{look.Hair}-{step}", 0, look);
+            int step = pose is 1 or 2 ? pose : 0, up = step > 0 ? -1 : pose >= 6 ? Sinks[pose - 6] : 0;
+            Layer(picture, $"back{look.Hair}-{step}", step > 0 ? 0 : up, look);
             Layer(picture, $"body{(look.Lady ? 1 : 0)}-{pose}", 0, look);
             Layer(picture, "hair" + look.Hair, up, look);
             Layer(picture, "extra" + look.Extra, up, look);
             return picture;
+        }
+
+        /// <summary>The merchant in wedding clothes for the walk down the carpet: 0 stands, 1 and 2 step. The caller owns the picture.</summary>
+        public static Texture2D WeddingWalk(MerchantChoice look, int step)
+        {
+            if (!Load()) return null;
+            var picture = new Color32[W * H];
+            int up = step > 0 ? -1 : 0;
+            if (look.Lady) Layer(picture, "wedveil-" + step, 0, look);
+            Layer(picture, $"back{look.Hair}-{step}", 0, look);
+            Layer(picture, $"wed{(look.Lady ? 1 : 0)}-{step}", 0, look);
+            Layer(picture, "hair" + look.Hair, up, look);
+            if (look.Lady) Layer(picture, "wedtop", up, look);
+            var to = new Texture2D(W, H, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "MerchantWedding", hideFlags = HideFlags.DontSave };
+            var rows = new Color32[W * H];
+            for (int y = 0; y < H; y++) Array.Copy(picture, y * W, rows, (H - 1 - y) * W, W);
+            to.SetPixels32(rows);
+            to.Apply(false, false);
+            return to;
         }
 
         private static void Layer(Color32[] picture, string cell, int up, MerchantChoice look)

@@ -48,7 +48,7 @@ namespace FantasyMerchant.Map
             EnsureSpriteChild(
                 zone,
                 CityIndoorCommercialZoneLayoutRules.DividerName,
-                Vector3.zero,
+                Vector3.left * CityIndoorCommercialZoneLayoutRules.ZoneCenter.x,
                 new Vector3(0.25f, CityIndoorCommercialZoneLayoutRules.ZoneScale.y, 1f),
                 DividerColor,
                 3);

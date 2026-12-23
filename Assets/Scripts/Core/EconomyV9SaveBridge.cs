@@ -35,6 +35,9 @@ namespace FantasyMerchant.Core
             file.magicFruitPlantDayIndex = FantasyMerchant.Farm.MagicFruitDailyPlantLimit.DayIndex;
             file.magicFruitPlantedToday = FantasyMerchant.Farm.MagicFruitDailyPlantLimit.PlantedToday;
 
+            FantasyMerchant.Farm.FarmGatherDepletionStore.Capture(file.totalGameDaysElapsed,
+                out file.gatheredSpots, out file.gatheredDays, out file.gatherBegunSpots, out file.gatherBegunLeft);
+
             // V9 §26 H4 — Boss Heart pity / first heart / boost
             FantasyMerchant.Combat.BossHeart.BossHeartManager hearts =
                 UnityEngine.Object.FindFirstObjectByType<FantasyMerchant.Combat.BossHeart.BossHeartManager>(UnityEngine.FindObjectsInactive.Include);
@@ -79,6 +82,8 @@ namespace FantasyMerchant.Core
             FantasyMerchant.Farm.MagicFruitDailyPlantLimit.RestoreFromSave(
                 has ? file.magicFruitPlantDayIndex : -1,
                 has ? file.magicFruitPlantedToday : 0);
+
+            FantasyMerchant.Farm.FarmGatherDepletionStore.Restore(file.gatheredSpots, file.gatheredDays, file.gatherBegunSpots, file.gatherBegunLeft);
 
             // V9 §26 H4 — legacy saves (no Boss Heart state) leave the manager as it is.
             if (file.hasBossHeartState)

@@ -8,6 +8,7 @@ namespace FantasyMerchant.UI
     {
         private const string BlackBackdropName = "BlackBackdrop";
         private const string ParchmentName = "ParchmentCard";
+        private const string TitleName = "SummaryTitle";
         private static readonly Color BackdropBlack = new Color(0f, 0f, 0f, 0.96f);
         private static readonly Color ParchmentTan = new Color(0.91f, 0.84f, 0.72f, 0.98f);
         private static readonly Color ParchmentText = new Color(0.22f, 0.16f, 0.1f, 1f);
@@ -23,10 +24,35 @@ namespace FantasyMerchant.UI
             EnsureOverlayCanvas(root);
             EnsureBlackBackdrop(root);
             RectTransform parchment = EnsureParchmentCard(root);
+            EnsureTitle(parchment);
             EnsureScrollOnParchment(parchment, summaryText);
             StyleSummaryText(summaryText);
             EnsureCloseButton(closeButton, parchment);
             DailySummaryPanelLayoutBridge.ResetScrollToTop(summaryText);
+        }
+
+        /// <summary>The first line goes over the sheet as its heading when a ruled line follows it; the rest is the report.</summary>
+        public static void Write(Text summaryText, string words)
+        {
+            Transform card = summaryText.transform;
+            while (card != null && card.name != ParchmentName) card = card.parent;
+            Text title = card != null && card.Find(TitleName) is { } found && found ? found.GetComponent<Text>() : null;
+            string[] parts = words.Split(new[] { '\n' }, 3);
+            bool split = title != null && parts.Length == 3 && parts[1].StartsWith("──");
+            if (title != null) title.text = split ? parts[0] : string.Empty;
+            summaryText.text = split ? parts[2] : words;
+        }
+
+        private static void EnsureTitle(RectTransform parchment)
+        {
+            if (parchment.Find(TitleName) != null) return;
+            Text title = PixelUi.Label(parchment, TitleName, string.Empty, PixelUi.TitleText, PixelUi.Ink, TextAnchor.MiddleCenter);
+            RectTransform rt = title.rectTransform;
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = Vector2.one;
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -18f);
+            rt.sizeDelta = new Vector2(-56f, 52f);
         }
 
         private static void StretchFullScreen(RectTransform root)
@@ -133,7 +159,7 @@ namespace FantasyMerchant.UI
             scrollRt.anchorMin = Vector2.zero;
             scrollRt.anchorMax = Vector2.one;
             scrollRt.offsetMin = new Vector2(28f, 72f);
-            scrollRt.offsetMax = new Vector2(-28f, -28f);
+            scrollRt.offsetMax = new Vector2(-28f, -84f);
 
             Image scrollBg = scrollGo.GetComponent<Image>();
             if (scrollBg == null)
@@ -162,6 +188,8 @@ namespace FantasyMerchant.UI
             viewportGo.transform.SetParent(scrollGo.transform, false);
             RectTransform vrt = viewportGo.GetComponent<RectTransform>();
             StretchFull(vrt);
+            vrt.offsetMin = new Vector2(24f, 14f);
+            vrt.offsetMax = new Vector2(-24f, -18f);
 
             RectMask2D mask = viewportGo.GetComponent<RectMask2D>();
             if (mask == null)
@@ -201,8 +229,8 @@ namespace FantasyMerchant.UI
             }
 
             summaryText.color = ParchmentText;
-            summaryText.fontSize = 20;
-            summaryText.lineSpacing = 1.12f;
+            summaryText.fontSize = PixelUi.HeadText;
+            summaryText.lineSpacing = 1.2f;
             summaryText.alignment = TextAnchor.UpperLeft;
             summaryText.horizontalOverflow = HorizontalWrapMode.Wrap;
             summaryText.verticalOverflow = VerticalWrapMode.Overflow;

@@ -1,5 +1,6 @@
 using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Combat.Dungeon;
+using FantasyMerchant.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,7 +15,8 @@ namespace FantasyMerchant.UI
         [SerializeField] private Image backgroundImage;
         [SerializeField] private Vector2 barSize = new Vector2(120f, 20f);
         [SerializeField] private Color fillColor = new Color(0.9f, 0.15f, 0.15f, 1f);
-        [SerializeField] private Color backgroundColor = new Color(0.1f, 0.1f, 0.1f, 0.7f);
+        [SerializeField] private Color backgroundColor = new Color(0.16f, 0.08f, 0.06f, 1f);
+        private static readonly Vector2 Rim = new Vector2(3f, 3f);
         [SerializeField, Min(0.01f)] private float smoothSpeed = 8f;
         [SerializeField] private bool hideWhenDepleted = true;
         [SerializeField] private int sortingOrder = 200;
@@ -27,6 +29,8 @@ namespace FantasyMerchant.UI
         private float targetNormalized = 1f;
         private float displayedNormalized = 1f;
         private static Sprite whiteSprite;
+        private WorldArtSkin skin;
+        private float nextLook;
 
         private void Awake()
         {
@@ -61,7 +65,8 @@ namespace FantasyMerchant.UI
             EnsureFollowTarget();
             if (followTarget != null && worldCanvas != null)
             {
-                worldCanvas.transform.position = followTarget.position + worldOffset;
+                worldCanvas.transform.position = followTarget.position + Offset(out bool seen);
+                worldCanvas.enabled = seen;
             }
 
             displayedNormalized = Mathf.Lerp(displayedNormalized, targetNormalized, smoothSpeed * Time.deltaTime);
@@ -77,8 +82,22 @@ namespace FantasyMerchant.UI
         {
             if (followTarget != null)
             {
-                transform.position = followTarget.position + worldOffset;
+                transform.position = followTarget.position + Offset(out _);
             }
+        }
+
+        /// <summary>Over the head of whatever picture the target wears; hidden while a boss is still coming out of the dark.</summary>
+        private Vector3 Offset(out bool seen)
+        {
+            if (!skin && Time.time >= nextLook)
+            {
+                nextLook = Time.time + .25f;
+                skin = WorldArtSkin.Of(followTarget.gameObject);
+            }
+
+            seen = !skin || skin.Emerged >= 1f;
+            float top = skin ? skin.Height + .12f + barSize.y * .5f * worldCanvas.transform.lossyScale.y : 0f;
+            return new Vector3(worldOffset.x, Mathf.Max(worldOffset.y, top), worldOffset.z);
         }
 
         public void Bind(Transform targetTransform)
@@ -156,8 +175,11 @@ namespace FantasyMerchant.UI
                 RectTransform bgRect = backgroundImage.rectTransform;
                 bgRect.anchorMin = Vector2.zero;
                 bgRect.anchorMax = Vector2.one;
-                bgRect.offsetMin = Vector2.zero;
-                bgRect.offsetMax = Vector2.zero;
+                bgRect.offsetMin = -Rim;
+                bgRect.offsetMax = Rim;
+                Outline edge = bgObject.AddComponent<Outline>();
+                edge.effectColor = new Color(.80f, .56f, .20f);
+                edge.effectDistance = new Vector2(2f, -2f);
             }
 
             backgroundImage.sprite = GetWhiteSprite();
@@ -172,8 +194,8 @@ namespace FantasyMerchant.UI
                 RectTransform fillRect = fillImage.rectTransform;
                 fillRect.anchorMin = Vector2.zero;
                 fillRect.anchorMax = Vector2.one;
-                fillRect.offsetMin = Vector2.zero;
-                fillRect.offsetMax = Vector2.zero;
+                fillRect.offsetMin = Rim;
+                fillRect.offsetMax = -Rim;
             }
 
             fillImage.sprite = GetWhiteSprite();
@@ -304,13 +326,10 @@ namespace FantasyMerchant.UI
             labelRect.anchoredPosition = new Vector2(0f, 4f);
             labelRect.sizeDelta = new Vector2(Mathf.Max(80f, barSize.x + 40f), 28f);
 
-            Font arial = Font.CreateDynamicFontFromOSFont("Arial", nameLabelFontSize);
-            if (arial == null)
-            {
-                arial = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-
-            nameLabel.font = arial;
+            nameLabel.font = PixelUi.Font ? PixelUi.Font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            nameLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
+            if (!nameLabel.TryGetComponent<Outline>(out Outline shadow)) shadow = nameLabel.gameObject.AddComponent<Outline>();
+            shadow.effectColor = new Color(.10f, .05f, .05f, .9f);
             nameLabel.fontSize = nameLabelFontSize;
             nameLabel.alignment = TextAnchor.MiddleCenter;
             nameLabel.raycastTarget = false;

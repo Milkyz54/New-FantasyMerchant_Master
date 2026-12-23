@@ -40,7 +40,7 @@ namespace FantasyMerchant.Map
                 return;
             }
 
-            StyleGround(root, "ForestTrail", LakeZoneBiomeLayoutRules.DesertGroundScale,
+            StyleGround(root, "ForestTrail", LakeZoneBiomeLayoutRules.DesertGroundLocalPosition, LakeZoneBiomeLayoutRules.DesertGroundScale,
                 LakeZoneBiomeLayoutRules.DesertGroundColor, 0);
             EnsureSeaZone(root);
             if (!root.GetComponent<LakeShoreLife>()) root.gameObject.AddComponent<LakeShoreLife>();
@@ -70,7 +70,7 @@ namespace FantasyMerchant.Map
             SetInactive("WaterZone");
         }
 
-        private static void StyleGround(Transform root, string trailName, Vector3 scale, Color color, int sortOrder)
+        private static void StyleGround(Transform root, string trailName, Vector3 middle, Vector3 scale, Color color, int sortOrder)
         {
             Transform trail = root.Find(trailName);
             if (trail == null)
@@ -78,6 +78,7 @@ namespace FantasyMerchant.Map
                 return;
             }
 
+            trail.localPosition = middle;
             trail.localScale = scale;
             StyleRenderer(trail.gameObject, color, sortOrder);
         }

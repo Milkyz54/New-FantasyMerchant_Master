@@ -45,6 +45,7 @@ namespace FantasyMerchant.Fishing
                 equippedToolId,
                 FishingRodToolRules.CastDurabilityCost);
             FishingCatchOddsBridge.BeginCast(baitId, equippedToolId);   // the rod for the odds; the bait also rides with the session
+            HeroWork.With(equippedToolId, spot.transform.position);
             FishingLakePlaySession.TryBegin(spot, true, baitId);
             return true;
         }

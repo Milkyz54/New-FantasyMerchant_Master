@@ -91,6 +91,7 @@ namespace FantasyMerchant.Farm
 
             string name = ItemDatabase.GetItemDisplayName(reward);
             UIManager.Instance?.ShowPrompt($"Picked {name}");
+            HeroWork.ByHand(transform.position);
             Destroy(gameObject);
         }
 

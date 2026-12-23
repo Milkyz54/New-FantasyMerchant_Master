@@ -1,9 +1,37 @@
+@ b_AM001_dmg2_vents -17 28 0 s
+@ b_AM001_dmg2_vents 14 62 0 s
+@ b_AM001_ruin_vents -14 53 0 s
+@ b_AM001_ruin_vents 14 27 0 s
+@ b_AM001_ruin_vents 17 47 0 s
+@ b_AM002_dmg2_vents -22 106 0 s
+@ b_AM002_dmg2_vents 27 52 0 s
+@ b_AM002_ruin_vents -22 49 0 s
+@ b_AM002_ruin_vents -28 82 0 s
+@ b_AM002_ruin_vents 22 93 0 s
 @ b_AM003 -20 68 25 l
 @ b_AM003 -22 33 40 l
 @ b_AM003 -28 4 16 l
 @ b_AM003 -8 98 25 l
 @ b_AM003 30 4 16 l
 @ b_AM003 6 68 25 l
+@ b_AM003_dmg1 -28 4 16 l
+@ b_AM003_dmg1 -8 98 25 l
+@ b_AM003_dmg1 6 68 25 l
+@ b_AM003_dmg2_vents -22 52 0 s
+@ b_AM003_dmg2_vents 17 108 0 s
+@ b_AM003_ruin_vents -18 94 0 s
+@ b_AM003_ruin_vents 17 49 0 s
+@ b_AM003_ruin_vents 22 83 0 s
+@ b_AM004_dmg2_vents -24 112 0 s
+@ b_AM004_dmg2_vents 29 55 0 s
+@ b_AM004_ruin_vents -24 52 0 s
+@ b_AM004_ruin_vents -31 87 0 s
+@ b_AM004_ruin_vents 24 98 0 s
+@ b_AM005_dmg2_vents -28 35 0 s
+@ b_AM005_dmg2_vents 23 72 0 s
+@ b_AM005_ruin_vents -23 63 0 s
+@ b_AM005_ruin_vents 23 33 0 s
+@ b_AM005_ruin_vents 30 55 0 s
 @ b_AM006 -28 27 40 l
 @ b_AM006 -28 78 23 l
 @ b_AM006 -54 30 23 l
@@ -12,6 +40,15 @@
 @ b_AM006 29 27 40 l
 @ b_AM006 54 30 23 l
 @ b_AM006 54 56 23 l
+@ b_AM006_dmg1 -28 27 40 l
+@ b_AM006_dmg1 -28 78 23 l
+@ b_AM006_dmg1 -54 56 23 l
+@ b_AM006_dmg1 54 56 23 l
+@ b_AM006_dmg2_vents -29 112 0 s
+@ b_AM006_dmg2_vents 34 54 0 s
+@ b_AM006_ruin_vents -29 51 0 s
+@ b_AM006_ruin_vents -37 86 0 s
+@ b_AM006_ruin_vents 28 97 0 s
 @ b_AM007 -19 44 8 l
 @ b_AM007 -28 28 27 l
 @ b_AM007 -32 68 25 l
@@ -19,6 +56,25 @@
 @ b_AM007 -8 96 25 l
 @ b_AM007 14 68 25 l
 @ b_AM007 34 36 20 l
+@ b_AM007_dmg1 -19 44 8 l
+@ b_AM007_dmg1 -8 128 25 l
+@ b_AM007_dmg1 14 68 25 l
+@ b_AM007_dmg1 34 36 20 l
+@ b_AM007_dmg2_vents -21 130 0 s
+@ b_AM007_dmg2_vents 25 63 0 s
+@ b_AM007_ruin_vents -21 60 0 s
+@ b_AM007_ruin_vents -26 100 0 s
+@ b_AM007_ruin_vents 21 113 0 s
+@ b_AM008_dmg2_vents -28 27 0 s
+@ b_AM008_dmg2_vents 23 60 0 s
+@ b_AM008_ruin_vents -23 52 0 s
+@ b_AM008_ruin_vents 23 26 0 s
+@ b_AM008_ruin_vents 30 45 0 s
+@ b_AM009_dmg2_vents -28 82 0 s
+@ b_AM009_dmg2_vents 35 41 0 s
+@ b_AM009_ruin_vents -28 39 0 s
+@ b_AM009_ruin_vents -36 64 0 s
+@ b_AM009_ruin_vents 29 72 0 s
 @ b_AM010 -14 68 25 l
 @ b_AM010 -27 44 8 l
 @ b_AM010 -3 44 8 l
@@ -26,7 +82,27 @@
 @ b_AM010 12 68 25 l
 @ b_AM010 21 44 8 l
 @ b_AM010 32 36 20 l
+@ b_AM010_dmg1 -27 44 8 l
+@ b_AM010_dmg1 -4 102 21 l
+@ b_AM010_dmg1 12 68 25 l
+@ b_AM010_dmg1 21 44 8 l
+@ b_AM010_dmg2_vents -25 56 0 s
+@ b_AM010_dmg2_vents 19 114 0 s
+@ b_AM010_ruin_vents -21 100 0 s
+@ b_AM010_ruin_vents 19 54 0 s
+@ b_AM010_ruin_vents 24 88 0 s
+@ b_AMUSEMENT_PARK_dmg2_vents -35 54 0 s
+@ b_AMUSEMENT_PARK_dmg2_vents 28 112 0 s
+@ b_AMUSEMENT_PARK_ruin_vents -29 97 0 s
+@ b_AMUSEMENT_PARK_ruin_vents 28 51 0 s
+@ b_AMUSEMENT_PARK_ruin_vents 36 86 0 s
 @ b_EC001 -32 27 40 l
+@ b_EC001_dmg1 -32 27 40 l
+@ b_EC001_dmg2_vents -20 23 0 s
+@ b_EC001_dmg2_vents 16 51 0 s
+@ b_EC001_ruin_vents -16 44 0 s
+@ b_EC001_ruin_vents 16 22 0 s
+@ b_EC001_ruin_vents 20 39 0 s
 @ b_EC002 -14 68 25 l
 @ b_EC002 -14 98 25 l
 @ b_EC002 28 28 27 l
@@ -35,6 +111,15 @@
 @ b_EC002 8 126 25 l
 @ b_EC002 8 68 25 l
 @ b_EC002 8 98 25 l
+@ b_EC002_dmg1 -14 98 25 l
+@ b_EC002_dmg1 32 98 25 l
+@ b_EC002_dmg1 8 126 25 l
+@ b_EC002_dmg1 8 68 25 l
+@ b_EC002_dmg2_vents -24 68 0 s
+@ b_EC002_dmg2_vents 20 138 0 s
+@ b_EC002_ruin_vents -20 121 0 s
+@ b_EC002_ruin_vents 20 65 0 s
+@ b_EC002_ruin_vents 25 107 0 s
 @ b_EC003 -14 70 25 l
 @ b_EC003 -20 30 29 l
 @ b_EC003 -37 40 23 l
@@ -43,6 +128,15 @@
 @ b_EC003 21 70 25 l
 @ b_EC003 28 30 29 l
 @ b_EC003 3 70 25 l
+@ b_EC003_dmg1 -14 70 25 l
+@ b_EC003_dmg1 -37 40 23 l
+@ b_EC003_dmg1 21 70 25 l
+@ b_EC003_dmg1 28 30 29 l
+@ b_EC003_dmg2_vents -25 51 0 s
+@ b_EC003_dmg2_vents 20 103 0 s
+@ b_EC003_ruin_vents -21 90 0 s
+@ b_EC003_ruin_vents 20 48 0 s
+@ b_EC003_ruin_vents 26 80 0 s
 @ b_MARKET_HALL -23 34 40 l
 @ b_MARKET_HALL -36 30 34 l
 @ b_MARKET_HALL -46 70 25 l
@@ -51,7 +145,27 @@
 @ b_MARKET_HALL 0 103 26 l
 @ b_MARKET_HALL 36 30 34 l
 @ b_MARKET_HALL 6 70 25 l
+@ b_MARKET_HALL_dmg1 -46 70 25 l
+@ b_MARKET_HALL_dmg1 -62 108 21 l
+@ b_MARKET_HALL_dmg1 -64 30 34 l
+@ b_MARKET_HALL_dmg1 36 30 34 l
+@ b_MARKET_HALL_dmg2_vents -36 143 0 s
+@ b_MARKET_HALL_dmg2_vents 47 70 0 s
+@ b_MARKET_HALL_ruin_vents -36 66 0 s
+@ b_MARKET_HALL_ruin_vents -47 110 0 s
+@ b_MARKET_HALL_ruin_vents 40 124 0 s
+@ b_PR001_dmg2_vents -15 73 0 s
+@ b_PR001_dmg2_vents 18 35 0 s
+@ b_PR001_ruin_vents -15 33 0 s
+@ b_PR001_ruin_vents -20 56 0 s
+@ b_PR001_ruin_vents 15 63 0 s
 @ b_PR002 6 18 46 f
+@ b_PR002_dmg1 6 18 46 f
+@ b_PR002_dmg2_vents -15 97 0 s
+@ b_PR002_dmg2_vents 18 47 0 s
+@ b_PR002_ruin_vents -15 45 0 s
+@ b_PR002_ruin_vents -20 75 0 s
+@ b_PR002_ruin_vents 15 85 0 s
 @ b_PR003 -14 66 25 l
 @ b_PR003 -6 98 21 l
 @ b_PR003 12 66 25 l
@@ -59,8 +173,23 @@
 @ b_PR003 26 52 23 l
 @ b_PR003 26 80 23 l
 @ b_PR003 32 35 20 l
+@ b_PR003_dmg1 -6 98 21 l
+@ b_PR003_dmg1 12 66 25 l
+@ b_PR003_dmg1 26 26 23 l
+@ b_PR003_dmg1 26 80 23 l
+@ b_PR003_dmg2_vents -24 48 0 s
+@ b_PR003_dmg2_vents 20 97 0 s
+@ b_PR003_ruin_vents -20 85 0 s
+@ b_PR003_ruin_vents 20 46 0 s
+@ b_PR003_ruin_vents 25 75 0 s
 @ b_RS001 12 72 21 l
 @ b_RS001 24 28 27 l
+@ b_RS001_dmg1 12 72 21 l
+@ b_RS001_dmg2_vents -19 91 0 s
+@ b_RS001_dmg2_vents 22 45 0 s
+@ b_RS001_ruin_vents -19 43 0 s
+@ b_RS001_ruin_vents -24 71 0 s
+@ b_RS001_ruin_vents 18 80 0 s
 @ b_RS002 -12 68 25 l
 @ b_RS002 -36 104 21 l
 @ b_RS002 -36 29 28 l
@@ -69,38 +198,145 @@
 @ b_RS002 22 68 25 l
 @ b_RS002 24 28 27 l
 @ b_RS002 51 37 20 l
+@ b_RS002_dmg1 -36 104 21 l
+@ b_RS002_dmg1 -36 29 28 l
+@ b_RS002_dmg1 -46 68 25 l
+@ b_RS002_dmg1 22 68 25 l
+@ b_RS002_dmg2_vents -36 56 0 s
+@ b_RS002_dmg2_vents 29 117 0 s
+@ b_RS002_ruin_vents -30 102 0 s
+@ b_RS002_ruin_vents 29 53 0 s
+@ b_RS002_ruin_vents 37 90 0 s
 @ b_RS003 -62 144 24 l
 @ b_RS003 -72 176 21 l
 @ b_RS003 0 190 25 l
 @ b_RS003 21 119 40 l
 @ b_RS003 36 156 26 l
 @ b_RS003 55 144 24 l
+@ b_RS003_dmg1 -72 176 21 l
+@ b_RS003_dmg1 36 156 26 l
+@ b_RS003_dmg1 55 144 24 l
+@ b_RS003_dmg2_vents -48 195 0 s
+@ b_RS003_dmg2_vents 59 96 0 s
+@ b_RS003_ruin_vents -48 91 0 s
+@ b_RS003_ruin_vents -62 151 0 s
+@ b_RS003_ruin_vents 49 170 0 s
 @ b_SE001 -15 48 22 l
 @ b_SE001 15 48 22 l
+@ b_SE001_dmg1 -15 48 22 l
+@ b_SE001_dmg2_vents -20 29 0 s
+@ b_SE001_dmg2_vents 16 60 0 s
+@ b_SE001_ruin_vents -16 53 0 s
+@ b_SE001_ruin_vents 16 27 0 s
+@ b_SE001_ruin_vents 20 46 0 s
 @ b_SE002 -10 66 25 l
 @ b_SE002 -32 36 20 l
 @ b_SE002 0 100 21 l
 @ b_SE002 16 66 25 l
+@ b_SE002_dmg1 0 100 21 l
+@ b_SE002_dmg1 16 66 25 l
+@ b_SE002_dmg2_vents -20 112 0 s
+@ b_SE002_dmg2_vents 24 55 0 s
+@ b_SE002_ruin_vents -20 52 0 s
+@ b_SE002_ruin_vents -25 87 0 s
+@ b_SE002_ruin_vents 20 98 0 s
 @ b_SE003 -14 68 25 l
 @ b_SE003 -2 96 25 l
 @ b_SE003 10 68 25 l
 @ b_SE003 32 36 20 l
+@ b_SE003_dmg1 -2 96 25 l
+@ b_SE003_dmg1 10 68 25 l
+@ b_SE003_dmg2_vents -24 58 0 s
+@ b_SE003_dmg2_vents 20 117 0 s
+@ b_SE003_ruin_vents -20 102 0 s
+@ b_SE003_ruin_vents 20 55 0 s
+@ b_SE003_ruin_vents 25 91 0 s
 @ b_SV001 -12 66 25 l
 @ b_SV001 10 66 25 l
 @ b_SV001 2 98 21 l
 @ b_SV001 28 35 20 l
+@ b_SV001_dmg1 10 66 25 l
+@ b_SV001_dmg1 2 98 21 l
+@ b_SV001_dmg2_vents -23 54 0 s
+@ b_SV001_dmg2_vents 17 110 0 s
+@ b_SV001_ruin_vents -19 96 0 s
+@ b_SV001_ruin_vents 17 51 0 s
+@ b_SV001_ruin_vents 22 86 0 s
 @ b_SV002 10 72 21 l
 @ b_SV002 23 33 40 l
+@ b_SV002_dmg1 10 72 21 l
+@ b_SV002_dmg2_vents -21 43 0 s
+@ b_SV002_dmg2_vents 18 90 0 s
+@ b_SV002_ruin_vents -18 78 0 s
+@ b_SV002_ruin_vents 18 41 0 s
+@ b_SV002_ruin_vents 23 69 0 s
 @ b_SV003 -6 64 25 l
+@ b_SV003_dmg1 -6 64 25 l
+@ b_SV003_dmg2_vents -13 73 0 s
+@ b_SV003_dmg2_vents 16 35 0 s
+@ b_SV003_ruin_vents -13 33 0 s
+@ b_SV003_ruin_vents -17 56 0 s
+@ b_SV003_ruin_vents 13 64 0 s
 @ b_SV004 -14 162 21 l
 @ b_SV004 -16 126 25 l
 @ b_SV004 -16 68 25 l
 @ b_SV004 -16 96 25 l
 @ b_SV004 32 36 20 l
 @ b_SV004 32 96 20 l
+@ b_SV004_dmg1 -14 162 21 l
+@ b_SV004_dmg1 -16 96 25 l
+@ b_SV004_dmg1 32 36 20 l
+@ b_SV004_dmg2_vents -25 81 0 s
+@ b_SV004_dmg2_vents 19 164 0 s
+@ b_SV004_ruin_vents -21 143 0 s
+@ b_SV004_ruin_vents 19 77 0 s
+@ b_SV004_ruin_vents 25 127 0 s
+@ b_UT001_dmg2_vents -18 50 0 s
+@ b_UT001_dmg2_vents 15 100 0 s
+@ b_UT001_ruin_vents -15 88 0 s
+@ b_UT001_ruin_vents 15 47 0 s
+@ b_UT001_ruin_vents 20 78 0 s
+@ b_UT002_dmg2_vents -15 70 0 s
+@ b_UT002_dmg2_vents 18 34 0 s
+@ b_UT002_ruin_vents -15 32 0 s
+@ b_UT002_ruin_vents -19 54 0 s
+@ b_UT002_ruin_vents 15 61 0 s
+@ b_UT003_dmg2_vents -15 107 0 s
+@ b_UT003_dmg2_vents 17 53 0 s
+@ b_UT003_ruin_vents -15 51 0 s
+@ b_UT003_ruin_vents -19 83 0 s
+@ b_UT003_ruin_vents 14 94 0 s
 @ b_UT004 -8 66 25 l
+@ b_UT004_dmg1 -8 66 25 l
+@ b_UT004_dmg2_vents -15 80 0 s
+@ b_UT004_dmg2_vents 18 39 0 s
+@ b_UT004_ruin_vents -15 37 0 s
+@ b_UT004_ruin_vents -20 62 0 s
+@ b_UT004_ruin_vents 15 70 0 s
 @ b_WATCH_TOWER 0 75 40 l
+@ b_WATCH_TOWER_dmg1 0 75 40 l
+@ b_WATCH_TOWER_dmg2_vents -13 87 0 s
+@ b_WATCH_TOWER_dmg2_vents 13 42 0 s
+@ b_WATCH_TOWER_ruin_vents -13 39 0 s
+@ b_WATCH_TOWER_ruin_vents -16 67 0 s
+@ b_WATCH_TOWER_ruin_vents 11 76 0 s
+@ b_WT001_dmg2_vents -13 34 0 s
+@ b_WT001_dmg2_vents 16 17 0 s
+@ b_WT001_ruin_vents -13 16 0 s
+@ b_WT001_ruin_vents -17 26 0 s
+@ b_WT001_ruin_vents 13 30 0 s
 @ b_WT002 -4 56 22 l
+@ b_WT002_dmg1 -4 56 22 l
+@ b_WT002_dmg2_vents -23 33 0 s
+@ b_WT002_dmg2_vents 19 70 0 s
+@ b_WT002_ruin_vents -19 61 0 s
+@ b_WT002_ruin_vents 19 31 0 s
+@ b_WT002_ruin_vents 25 53 0 s
+@ b_WT003_dmg2_vents -28 26 0 s
+@ b_WT003_dmg2_vents 23 56 0 s
+@ b_WT003_ruin_vents -23 49 0 s
+@ b_WT003_ruin_vents 23 24 0 s
+@ b_WT003_ruin_vents 30 43 0 s
 @ boss_BS001_soul-0 0 44 76 w
 @ boss_BS001_soul-1 0 44 76 w
 @ boss_BS002_soul-0 0 46 81 w
@@ -111,8 +347,13 @@
 @ boss_BS003-2 50 67 44 f
 @ boss_BS003-3 50 66 44 f
 @ boss_BS003_hurt 38 69 44 f
+@ boss_BS003_ready 40 68 44 f
+@ boss_BS003_ready 40 68 70 f
+@ boss_BS003_roar 49 73 44 f
 @ boss_BS003_soul-0 0 50 87 w
 @ boss_BS003_soul-1 0 50 87 w
+@ boss_BS003_strike 62 51 44 f
+@ boss_BS003_strike 88 45 110 f
 @ boss_BS004-0 1 44 60 v
 @ boss_BS004-0 2 70 40 v
 @ boss_BS004-1 1 42 60 v
@@ -123,8 +364,17 @@
 @ boss_BS004-3 2 69 40 v
 @ boss_BS004_hurt 1 44 60 v
 @ boss_BS004_hurt 2 70 40 v
+@ boss_BS004_ready -24 75 40 v
+@ boss_BS004_ready 1 44 60 v
+@ boss_BS004_ready 2 70 40 v
+@ boss_BS004_ready 24 75 40 v
+@ boss_BS004_roar 1 44 60 v
+@ boss_BS004_roar 2 70 40 v
 @ boss_BS004_soul-0 0 50 87 w
 @ boss_BS004_soul-1 0 50 87 w
+@ boss_BS004_strike 1 44 60 v
+@ boss_BS004_strike 2 70 40 v
+@ boss_BS004_strike 74 39 70 v
 @ boss_BS005-0 1 53 70 c
 @ boss_BS005-0 1 80 36 c
 @ boss_BS005-1 1 52 70 c
@@ -135,8 +385,23 @@
 @ boss_BS005-3 1 79 36 c
 @ boss_BS005_hurt 1 53 70 c
 @ boss_BS005_hurt 1 80 36 c
+@ boss_BS005_ready 1 53 110 c
+@ boss_BS005_ready 1 80 36 c
+@ boss_BS005_roar 1 53 110 c
+@ boss_BS005_roar 1 80 36 c
 @ boss_BS005_soul-0 0 46 82 w
 @ boss_BS005_soul-1 0 46 82 w
+@ boss_BS005_strike 1 53 110 c
+@ boss_BS005_strike 1 80 36 c
+@ boss_BS005_strike 66 11 110 c
+@ boss_rift-0 0 0 90 v
+@ boss_rift-1 0 0 90 v
+@ boss_rift-2 0 0 90 v
+@ boss_rift-3 0 0 90 v
+@ campfire-0 0 15 34 f
+@ campfire-1 0 15 34 f
+@ campfire-2 0 15 34 f
+@ campfire-3 0 15 34 f
 @ crop_MagicFruit_0a 0 11 18 v
 @ crop_MagicFruit_0b 0 11 26 v
 @ crop_MagicFruit_1a 0 11 18 v
@@ -216,6 +481,12 @@
 @ d_stairs_up 0 8 60 l
 @ d_tree 0 16 26 v
 @ d_tree_8 0 16 26 v
+@ eldertree -32 55 30 l
+@ eldertree -60 64 30 l
+@ eldertree 2 24 40 l
+@ eldertree 22 58 30 l
+@ eldertree 54 62 30 l
+@ eldertree 74 71 30 l
 @ gate_forest -30 34 40 l
 @ gate_forest 29 34 40 l
 @ gate_home -30 34 40 l
@@ -224,6 +495,8 @@
 @ gate_lake 29 34 40 l
 @ gate_market -30 34 40 l
 @ gate_market 29 34 40 l
+@ gazebo 0 48 46 l
+@ gazebo 0 50 40 l
 @ hero_HR000_soul-0 0 20 35 w
 @ hero_HR000_soul-1 0 20 35 w
 @ hero_HR001_soul-0 0 22 37 w
@@ -241,12 +514,62 @@
 @ hero_HR005_soul-1 0 18 32 w
 @ hero_HR006_soul-0 0 22 38 w
 @ hero_HR006_soul-1 0 22 38 w
+@ home0 -2 74 21 l
+@ home0 26 29 28 l
+@ home1 -28 29 28 l
+@ home1 -28 66 25 l
+@ home1 -6 100 21 l
+@ home1 10 66 25 l
+@ home1 37 36 20 l
+@ home2 -10 68 25 l
+@ home2 -26 29 28 l
+@ home3 -16 66 25 l
+@ home3 -20 100 21 l
+@ home3 -20 33 40 l
+@ home3 -39 36 20 l
+@ home3 10 66 25 l
+@ home3 30 29 28 l
+@ home3 30 92 25 l
+@ home3 36 66 25 l
+@ home4 -2 74 21 l
+@ home4 -26 29 28 l
+@ home5 -10 94 25 l
+@ home5 -28 29 28 l
+@ home5 -28 66 25 l
+@ home5 36 36 20 l
+@ home5 8 66 25 l
+@ home6 -6 64 25 l
+@ home6 28 29 28 l
+@ home7 -12 102 21 l
+@ home7 -14 66 25 l
+@ home7 -38 36 20 l
+@ home7 10 66 25 l
+@ home7 24 102 21 l
+@ home7 30 29 28 l
+@ home7 36 66 25 l
+@ home8 -16 74 21 l
+@ home8 -26 29 28 l
+@ home9 -10 66 25 l
+@ home9 -28 94 25 l
+@ home9 -30 29 28 l
+@ home9 -36 66 25 l
+@ home9 16 102 21 l
+@ home9 16 66 25 l
+@ home9 39 36 20 l
 @ house -20 34 40 l
 @ house -31 30 29 l
 @ house -34 65 24 l
 @ house -9 65 24 l
 @ house 44 104 21 l
 @ house 70 20 25 l
+@ hut0 -19 34 25 l
+@ hut0 0 42 40 l
+@ hut0 0 48 40 l
+@ hut0 19 34 25 l
+@ hut1 -19 34 25 l
+@ hut1 0 42 40 l
+@ hut1 0 48 40 l
+@ hut1 19 34 25 l
 @ i_AR-DK04 0 9 20 l
 @ i_AR-MG04 0 9 20 c
 @ i_AR-PL04 0 9 20 l
@@ -263,6 +586,8 @@
 @ i_WP-PL04 0 9 20 l
 @ i_WP-WR04 0 9 20 l
 @ lamp 0 37 92 l
+@ lookout 0 108 46 l
+@ lookout 0 114 40 l
 @ markethall -23 34 40 l
 @ markethall -36 30 34 l
 @ markethall -46 70 25 l
@@ -305,6 +630,14 @@
 @ npc_zincrae-0 -10 36 30 c
 @ npc_zincrae-1 -10 37 30 c
 @ npc_zincrae-2 -10 37 30 c
+@ pier 222 47 44 l
+@ pier 311 76 44 l
+@ pier 408 76 44 l
+@ pier 92 47 44 l
+@ ruin_fire-0 0 11 26 f
+@ ruin_fire-1 0 11 26 f
+@ ruin_fire-2 0 11 26 f
+@ ruin_fire-3 0 11 26 f
 @ shop_ApeLoan -10 68 25 l
 @ shop_ApeLoan -10 98 25 l
 @ shop_ApeLoan -28 29 32 l
@@ -396,1375 +729,1694 @@
 @ shop_Wedding 18 68 25 l
 @ shop_Wedding 20 33 40 l
 @ shop_Wedding 44 38 20 l
+@ tent -15 34 34 l
+@ tent -15 40 40 l
 @ toro 0 27 64 l
+@ windmill 0 52 25 l
+@ windmill 0 80 23 l
 @ workshop 31 15 60 f
-animal_bee-0 1168 2176 30 30 13 28
-animal_bee-1 1202 2176 30 30 13 28
-animal_bee-2 1236 2176 30 30 13 28
-animal_bee-3 1270 2176 30 30 13 28
-animal_buffalo-0 977 1691 60 46 27 44
-animal_buffalo-1 1041 1691 60 46 27 44
-animal_buffalo-2 1105 1691 60 46 27 44
-animal_buffalo-3 1169 1691 60 46 27 44
-animal_cat-0 1652 1890 42 42 18 40
-animal_cat-1 203 1891 42 42 18 40
-animal_cat-2 249 1891 42 42 18 40
-animal_cat-3 447 1891 42 42 18 40
-animal_chicken-0 1966 1935 34 38 15 36
-animal_chicken-1 2004 1935 34 38 15 36
-animal_chicken-2 2 1936 34 38 15 36
-animal_chicken-3 40 1936 34 38 15 36
-animal_cow-0 1233 1691 58 46 27 44
-animal_cow-1 1295 1691 58 46 27 44
-animal_cow-2 1357 1691 58 46 27 44
-animal_cow-3 1419 1691 58 46 27 44
-animal_dog-0 656 1891 50 40 22 38
-animal_dog-1 822 1891 50 40 22 38
-animal_dog-2 876 1891 50 40 22 38
-animal_dog-3 493 1935 50 40 22 38
-animal_goat-0 1745 1638 46 48 20 46
-animal_goat-1 1193 1639 46 48 20 46
-animal_goat-2 1940 1639 46 48 20 46
-animal_goat-3 1990 1639 46 48 20 46
-animal_horse-0 501 1460 64 58 26 56
-animal_horse-1 569 1460 64 58 26 56
-animal_horse-2 67 1464 64 58 26 56
-animal_horse-3 825 1465 64 58 26 56
-animal_pig-0 636 2061 46 36 20 34
-animal_pig-1 686 2061 46 36 20 34
-animal_pig-2 805 2061 46 36 20 34
-animal_pig-3 1658 2061 46 36 20 34
-animal_rabbit-0 656 1935 32 40 14 38
-animal_rabbit-1 692 1935 32 40 14 38
-animal_rabbit-2 822 1935 32 40 14 38
-animal_rabbit-3 858 1935 32 40 14 38
-animal_sheep-0 606 1890 46 42 20 40
-animal_sheep-1 1502 1890 46 42 20 40
-animal_sheep-2 1552 1890 46 42 20 40
-animal_sheep-3 1602 1890 46 42 20 40
-b_AM001 358 1240 72 84 36 79
-b_AM002 720 541 112 142 56 135
-b_AM003 628 541 88 146 44 139
-b_AM004 500 382 124 156 62 149
-b_AM005 258 1040 120 96 60 91
-b_AM006 2 433 144 150 72 142
-b_AM007 1442 202 104 173 52 166
-b_AM008 1824 1038 120 100 60 95
-b_AM009 1706 693 144 124 72 117
-b_AM010 1226 384 100 154 50 147
-b_AMUSEMENT_PARK 1330 540 144 150 72 142
-b_EC001 434 1241 80 80 40 75
-b_EC002 1120 202 102 185 51 178
-b_EC003 1152 542 104 140 52 133
-b_MARKET_HALL 1812 198 196 190 98 181
-b_PR001 1958 930 78 104 39 97
-b_PR002 1054 553 80 138 40 131
-b_PR003 152 431 100 151 50 144
-b_RS001 538 691 94 126 47 119
-b_RS002 2 268 146 161 73 154
+animal_bee-0 736 3853 30 30 13 28
+animal_bee-1 770 3853 30 30 13 28
+animal_bee-2 804 3853 30 30 13 28
+animal_bee-3 838 3853 30 30 13 28
+animal_buffalo-0 1518 3279 60 46 27 44
+animal_buffalo-1 1734 3279 60 46 27 44
+animal_buffalo-2 1798 3279 60 46 27 44
+animal_buffalo-3 1862 3279 60 46 27 44
+animal_cat-0 219 3529 42 42 18 40
+animal_cat-1 1667 3529 42 42 18 40
+animal_cat-2 1713 3529 42 42 18 40
+animal_cat-3 1759 3529 42 42 18 40
+animal_chicken-0 805 3575 34 38 15 36
+animal_chicken-1 843 3575 34 38 15 36
+animal_chicken-2 881 3575 34 38 15 36
+animal_chicken-3 919 3575 34 38 15 36
+animal_cow-0 296 3280 58 46 27 44
+animal_cow-1 358 3280 58 46 27 44
+animal_cow-2 420 3280 58 46 27 44
+animal_cow-3 482 3280 58 46 27 44
+animal_dog-0 1805 3529 50 40 22 38
+animal_dog-1 1805 3573 50 40 22 38
+animal_dog-2 1607 3574 50 40 22 38
+animal_dog-3 1995 3574 50 40 22 38
+animal_goat-0 1306 3228 46 48 20 46
+animal_goat-1 1356 3228 46 48 20 46
+animal_goat-2 1406 3228 46 48 20 46
+animal_goat-3 1620 3228 46 48 20 46
+animal_horse-0 462 2994 64 58 26 56
+animal_horse-1 530 2994 64 58 26 56
+animal_horse-2 598 2994 64 58 26 56
+animal_horse-3 666 2994 64 58 26 56
+animal_pig-0 1726 3701 46 36 20 34
+animal_pig-1 1776 3701 46 36 20 34
+animal_pig-2 212 3702 46 36 20 34
+animal_pig-3 262 3702 46 36 20 34
+animal_rabbit-0 1520 3529 32 40 14 38
+animal_rabbit-1 1520 3573 32 40 14 38
+animal_rabbit-2 166 3575 32 40 14 38
+animal_rabbit-3 202 3575 32 40 14 38
+animal_sheep-0 169 3529 46 42 20 40
+animal_sheep-1 506 3529 46 42 20 40
+animal_sheep-2 1420 3529 46 42 20 40
+animal_sheep-3 1470 3529 46 42 20 40
+ape_bill 56 3855 20 26 9 38
+ape_wreck-0 836 2780 100 78 46 76
+ape_wreck-1 1620 2780 100 78 46 76
+ape_wreck-2 1724 2780 100 78 46 76
+ape_wreck-3 1828 2780 100 78 46 76
+ape_wreck_ready 1182 2284 100 102 46 100
+ape_wreck_roar 1286 2284 100 102 46 100
+ape_wreck_strike 284 2284 134 102 46 100
+appletree 1958 2688 76 86 38 81
+b_AM001 610 2693 72 84 36 79
+b_AM001_dmg1 980 2693 72 84 36 79
+b_AM001_dmg2 1056 2693 72 84 36 79
+b_AM001_ruin 1132 2693 72 84 36 79
+b_AM002 1776 1262 112 142 56 135
+b_AM002_dmg1 1892 1262 112 142 56 135
+b_AM002_dmg2 954 1263 112 142 56 135
+b_AM002_ruin 1070 1263 112 142 56 135
+b_AM003 662 1262 88 146 44 139
+b_AM003_dmg1 1310 1262 88 146 44 139
+b_AM003_dmg2 1402 1262 88 146 44 139
+b_AM003_ruin 1684 1262 88 146 44 139
+b_AM004 806 790 124 156 62 149
+b_AM004_dmg1 466 807 124 156 62 149
+b_AM004_dmg2 934 946 124 156 62 149
+b_AM004_ruin 1902 948 124 156 62 149
+b_AM005 1562 2391 120 96 60 91
+b_AM005_dmg1 1562 2491 120 96 60 91
+b_AM005_dmg2 1686 2492 120 96 60 91
+b_AM005_ruin 1810 2492 120 96 60 91
+b_AM006 1772 1108 144 150 72 142
+b_AM006_dmg1 1014 1109 144 150 72 142
+b_AM006_dmg2 1162 1109 144 150 72 142
+b_AM006_ruin 418 1124 144 150 72 142
+b_AM007 626 462 104 173 52 166
+b_AM007_dmg1 2 464 104 173 52 166
+b_AM007_dmg2 734 613 104 173 52 166
+b_AM007_ruin 842 613 104 173 52 166
+b_AM008 1722 2388 120 100 60 95
+b_AM008_dmg1 1846 2388 120 100 60 95
+b_AM008_dmg2 628 2389 120 100 60 95
+b_AM008_ruin 752 2389 120 100 60 95
+b_AM009 482 1696 144 124 72 117
+b_AM009_dmg1 140 1699 144 124 72 117
+b_AM009_dmg2 288 1699 144 124 72 117
+b_AM009_ruin 1320 1818 144 124 72 117
+b_AM010 1694 788 100 154 50 147
+b_AM010_dmg1 1694 946 100 154 50 147
+b_AM010_dmg2 1798 949 100 154 50 147
+b_AM010_ruin 806 950 100 154 50 147
+b_AMUSEMENT_PARK 2 1129 144 150 72 142
+b_AMUSEMENT_PARK_dmg1 150 1129 144 150 72 142
+b_AMUSEMENT_PARK_dmg2 1536 1259 144 150 72 142
+b_AMUSEMENT_PARK_ruin 806 1261 144 150 72 142
+b_EC001 1944 2778 80 80 40 75
+b_EC001_dmg1 410 2779 80 80 40 75
+b_EC001_dmg2 1382 2779 80 80 40 75
+b_EC001_ruin 1466 2779 80 80 40 75
+b_EC002 1826 428 102 185 51 178
+b_EC002_dmg1 1932 428 102 185 51 178
+b_EC002_dmg2 198 462 102 185 51 178
+b_EC002_ruin 304 462 102 185 51 178
+b_EC003 86 1283 104 140 52 133
+b_EC003_dmg1 194 1283 104 140 52 133
+b_EC003_dmg2 1776 1408 104 140 52 133
+b_EC003_ruin 1884 1408 104 140 52 133
+b_MARKET_HALL 626 268 196 190 98 181
+b_MARKET_HALL_dmg1 826 419 196 190 98 181
+b_MARKET_HALL_dmg2 1026 419 196 190 98 181
+b_MARKET_HALL_ruin 1226 428 196 190 98 181
+b_PR001 546 2283 78 104 39 97
+b_PR001_dmg1 936 2283 78 104 39 97
+b_PR001_dmg2 1018 2283 78 104 39 97
+b_PR001_ruin 1100 2283 78 104 39 97
+b_PR002 1194 1409 80 138 40 131
+b_PR002_dmg1 1278 1412 80 138 40 131
+b_PR002_dmg2 1362 1412 80 138 40 131
+b_PR002_ruin 1446 1412 80 138 40 131
+b_PR003 1668 1104 100 151 50 144
+b_PR003_dmg1 910 1106 100 151 50 144
+b_PR003_dmg2 702 1107 100 151 50 144
+b_PR003_ruin 1432 1107 100 151 50 144
+b_RS001 1950 1688 94 126 47 119
+b_RS001_dmg1 894 1689 94 126 47 119
+b_RS001_dmg2 992 1689 94 126 47 119
+b_RS001_ruin 1090 1689 94 126 47 119
+b_RS002 1094 622 146 161 73 154
+b_RS002_dmg1 1244 622 146 161 73 154
+b_RS002_dmg2 1394 622 146 161 73 154
+b_RS002_ruin 2 641 146 161 73 154
 b_RS003 2 2 244 262 122 253
-b_SE001 1172 1240 80 82 40 77
-b_SE002 1330 384 100 152 50 145
-b_SE003 810 212 100 158 50 151
-b_SV001 1478 540 92 150 46 143
-b_SV002 1276 694 90 124 45 117
-b_SV003 458 932 68 104 34 97
-b_SV004 250 2 102 217 51 210
-b_UT001 488 542 80 142 40 135
-b_UT002 530 1037 78 100 39 93
-b_UT003 836 541 76 140 38 135
-b_UT004 636 691 78 112 39 105
-b_WATCH_TOWER 1984 690 60 118 30 111
-b_WT001 1172 1326 72 62 36 57
-b_WT002 382 1040 100 96 50 89
-b_WT003 2 1039 120 100 60 93
-beachball 680 2350 26 22 13 20
-bed 682 1328 44 62 22 59
-bed0 86 2140 58 32 29 30
-bed1 254 2140 58 32 29 30
-bed2 316 2140 58 32 29 30
-bed3 524 2140 58 32 29 30
-bed4 692 2140 58 32 29 30
-bed5 882 2140 58 32 29 30
-bed6 944 2140 58 32 29 30
-bed7 1006 2140 58 32 29 30
-bench 1356 2176 44 28 22 26
-birch 818 1240 52 84 26 80
-boss_BS001-0 1614 1142 128 95 59 93
-boss_BS001-1 1746 1142 128 95 59 93
-boss_BS001-2 1878 1238 128 95 59 93
-boss_BS001-3 226 1240 128 95 59 93
-boss_BS001_down 1256 1240 114 80 57 78
-boss_BS001_hurt 1574 693 128 125 59 123
-boss_BS001_soul-0 126 1039 128 99 60 93
-boss_BS001_soul-1 1604 1039 128 99 60 93
-boss_BS002-0 818 1036 144 100 66 98
-boss_BS002-1 1308 1036 144 100 66 98
-boss_BS002-2 966 1038 144 100 66 98
-boss_BS002-3 1456 1038 144 100 66 98
-boss_BS002_down 558 1240 120 86 60 84
-boss_BS002_hurt 1862 554 144 132 66 130
-boss_BS002_soul-0 1502 822 144 104 67 98
-boss_BS002_soul-1 1838 822 144 104 67 98
-boss_BS003-0 2 836 118 104 50 101
-boss_BS003-1 848 928 118 104 50 101
-boss_BS003-2 970 928 118 104 50 101
-boss_BS003-3 1368 928 118 104 50 101
-boss_BS003_down 1606 1325 122 62 50 59
-boss_BS003_hurt 1092 930 118 104 50 101
-boss_BS003_soul-0 860 816 118 108 54 101
-boss_BS003_soul-1 982 816 118 108 54 101
-boss_BS004-0 1490 930 116 104 56 101
-boss_BS004-1 1838 930 116 104 56 101
-boss_BS004-2 124 931 116 104 56 101
-boss_BS004-3 244 931 116 104 56 101
-boss_BS004_down 379 1460 118 58 56 55
-boss_BS004_hurt 1610 931 116 104 56 101
-boss_BS004_soul-0 416 820 116 108 56 101
-boss_BS004_soul-1 636 820 116 108 56 101
-boss_BS005-0 1104 820 128 106 62 103
-boss_BS005-1 134 821 128 106 62 103
-boss_BS005-2 266 821 128 106 62 103
-boss_BS005-3 1706 821 128 106 62 103
-boss_BS005_down 1895 1467 118 56 56 53
-boss_BS005_hurt 1236 822 128 106 62 103
-boss_BS005_soul-0 2 722 128 110 62 103
-boss_BS005_soul-1 1370 814 128 110 62 103
-boulder0 490 2021 52 36 26 32
-boulder1 530 2061 38 36 19 32
-boulder2 422 2021 64 36 32 32
-bridge 990 1324 116 66 58 34
-bridge_rail 1708 2176 116 26 58 24
-buoy-0 1304 2176 22 30 11 25
-buoy-1 1330 2176 22 30 11 25
-bush0 1544 2236 30 24 15 22
-bush1 1782 2206 30 26 15 24
-butterfly-0 288 2372 16 14 8 12
-butterfly-1 308 2372 16 14 8 12
-cliff 356 2 560 206 280 202
-coral0 1404 2176 34 28 17 25
-coral1 1442 2176 34 28 17 25
-coral2 1480 2176 34 28 17 25
-counter 493 1891 108 40 54 37
-crab-0 2 2177 34 26 17 24
-crab-1 40 2177 34 26 17 24
-crop_Apple_0 930 1891 26 38 13 34
-crop_Apple_0a 930 1933 26 38 13 34
-crop_Apple_0b 728 1935 26 38 13 34
-crop_Apple_1 758 1936 26 38 13 34
-crop_Apple_1a 788 1936 26 38 13 34
-crop_Apple_1b 960 1936 26 38 13 34
-crop_Apple_2 990 1936 26 38 13 34
-crop_Apple_2a 1020 1936 26 38 13 34
-crop_Apple_2b 1050 1936 26 38 13 34
-crop_Apple_3 1080 1936 26 38 13 34
-crop_Apple_3a 1110 1936 26 38 13 34
-crop_Apple_3b 1140 1936 26 38 13 34
-crop_Apple_dry 1170 1936 26 38 13 34
-crop_BellPepper_0 1200 1936 26 38 13 34
-crop_BellPepper_0a 1230 1936 26 38 13 34
-crop_BellPepper_0b 1260 1936 26 38 13 34
-crop_BellPepper_1 1290 1936 26 38 13 34
-crop_BellPepper_1a 1320 1936 26 38 13 34
-crop_BellPepper_1b 1350 1936 26 38 13 34
-crop_BellPepper_2 1380 1936 26 38 13 34
-crop_BellPepper_2a 1410 1936 26 38 13 34
-crop_BellPepper_2b 1440 1936 26 38 13 34
-crop_BellPepper_3 1470 1936 26 38 13 34
-crop_BellPepper_3a 1500 1936 26 38 13 34
-crop_BellPepper_3b 1530 1936 26 38 13 34
-crop_BellPepper_dry 1560 1936 26 38 13 34
-crop_Catnip_0 1590 1936 26 38 13 34
-crop_Catnip_0a 1620 1936 26 38 13 34
-crop_Catnip_0b 1650 1936 26 38 13 34
-crop_Catnip_1 186 1937 26 38 13 34
-crop_Catnip_1a 216 1937 26 38 13 34
-crop_Catnip_1b 246 1937 26 38 13 34
-crop_Catnip_2 439 1937 26 38 13 34
-crop_Catnip_2a 930 1975 26 38 13 34
-crop_Catnip_2b 728 1977 26 38 13 34
-crop_Catnip_3 1806 1977 26 38 13 34
-crop_Catnip_3a 1836 1977 26 38 13 34
-crop_Catnip_3b 1866 1977 26 38 13 34
-crop_Catnip_dry 1896 1977 26 38 13 34
-crop_Chili_0 1926 1977 26 38 13 34
-crop_Chili_0a 1956 1977 26 38 13 34
-crop_Chili_0b 1986 1977 26 38 13 34
-crop_Chili_1 2016 1977 26 38 13 34
-crop_Chili_1a 2 1978 26 38 13 34
-crop_Chili_1b 32 1978 26 38 13 34
-crop_Chili_2 62 1978 26 38 13 34
-crop_Chili_2a 92 1978 26 38 13 34
-crop_Chili_2b 122 1978 26 38 13 34
-crop_Chili_3 152 1978 26 38 13 34
-crop_Chili_3a 276 1978 26 38 13 34
-crop_Chili_3b 306 1978 26 38 13 34
-crop_Chili_dry 336 1978 26 38 13 34
-crop_Cucumber_0 366 1978 26 38 13 34
-crop_Cucumber_0a 396 1978 26 38 13 34
-crop_Cucumber_0b 595 1978 26 38 13 34
-crop_Cucumber_1 625 1978 26 38 13 34
-crop_Cucumber_1a 758 1978 26 38 13 34
-crop_Cucumber_1b 788 1978 26 38 13 34
-crop_Cucumber_2 960 1978 26 38 13 34
-crop_Cucumber_2a 990 1978 26 38 13 34
-crop_Cucumber_2b 1020 1978 26 38 13 34
-crop_Cucumber_3 1050 1978 26 38 13 34
-crop_Cucumber_3a 1080 1978 26 38 13 34
-crop_Cucumber_3b 1110 1978 26 38 13 34
-crop_Cucumber_dry 1140 1978 26 38 13 34
-crop_Grape_0 1170 1978 26 38 13 34
-crop_Grape_0a 1200 1978 26 38 13 34
-crop_Grape_0b 1230 1978 26 38 13 34
-crop_Grape_1 1260 1978 26 38 13 34
-crop_Grape_1a 1290 1978 26 38 13 34
-crop_Grape_1b 1320 1978 26 38 13 34
-crop_Grape_2 1350 1978 26 38 13 34
-crop_Grape_2a 1380 1978 26 38 13 34
-crop_Grape_2b 1410 1978 26 38 13 34
-crop_Grape_3 1440 1978 26 38 13 34
-crop_Grape_3a 1470 1978 26 38 13 34
-crop_Grape_3b 1500 1978 26 38 13 34
-crop_Grape_dry 1530 1978 26 38 13 34
-crop_Grass_0 1560 1978 26 38 13 34
-crop_Grass_0a 1590 1978 26 38 13 34
-crop_Grass_0b 1620 1978 26 38 13 34
-crop_Grass_1 1650 1978 26 38 13 34
-crop_Grass_1a 182 1979 26 38 13 34
-crop_Grass_1b 212 1979 26 38 13 34
-crop_Grass_2 242 1979 26 38 13 34
-crop_Grass_2a 426 1979 26 38 13 34
-crop_Grass_2b 456 1979 26 38 13 34
-crop_Grass_3 486 1979 26 38 13 34
-crop_Grass_3a 516 1979 26 38 13 34
-crop_Grass_3b 546 1979 26 38 13 34
-crop_Grass_dry 655 1979 26 38 13 34
-crop_Lettuce_0 685 1979 26 38 13 34
-crop_Lettuce_0a 818 1979 26 38 13 34
-crop_Lettuce_0b 848 1979 26 38 13 34
-crop_Lettuce_1 878 1979 26 38 13 34
-crop_Lettuce_1a 1680 1979 26 38 13 34
-crop_Lettuce_1b 1710 1979 26 38 13 34
-crop_Lettuce_2 1740 1979 26 38 13 34
-crop_Lettuce_2a 1770 1979 26 38 13 34
-crop_Lettuce_2b 908 2017 26 38 13 34
-crop_Lettuce_3 715 2019 26 38 13 34
-crop_Lettuce_3a 1800 2019 26 38 13 34
-crop_Lettuce_3b 1830 2019 26 38 13 34
-crop_Lettuce_dry 1860 2019 26 38 13 34
-crop_MagicFruit_0 1890 2019 26 38 13 34
-crop_MagicFruit_0a 1920 2019 26 38 13 34
-crop_MagicFruit_0b 1950 2019 26 38 13 34
-crop_MagicFruit_1 1980 2019 26 38 13 34
-crop_MagicFruit_1a 2010 2019 26 38 13 34
-crop_MagicFruit_1b 2 2020 26 38 13 34
-crop_MagicFruit_2 32 2020 26 38 13 34
-crop_MagicFruit_2a 62 2020 26 38 13 34
-crop_MagicFruit_2b 92 2020 26 38 13 34
-crop_MagicFruit_3 122 2020 26 38 13 34
-crop_MagicFruit_3a 152 2020 26 38 13 34
-crop_MagicFruit_3b 272 2020 26 38 13 34
-crop_MagicFruit_dry 302 2020 26 38 13 34
-crop_RedBean_0 332 2020 26 38 13 34
-crop_RedBean_0a 362 2020 26 38 13 34
-crop_RedBean_0b 392 2020 26 38 13 34
-crop_RedBean_1 576 2020 26 38 13 34
-crop_RedBean_1a 606 2020 26 38 13 34
-crop_RedBean_1b 745 2020 26 38 13 34
-crop_RedBean_2 775 2020 26 38 13 34
-crop_RedBean_2a 938 2020 26 38 13 34
-crop_RedBean_2b 968 2020 26 38 13 34
-crop_RedBean_3 998 2020 26 38 13 34
-crop_RedBean_3a 1028 2020 26 38 13 34
-crop_RedBean_3b 1058 2020 26 38 13 34
-crop_RedBean_dry 1088 2020 26 38 13 34
-crop_Tomato_0 1118 2020 26 38 13 34
-crop_Tomato_0a 1148 2020 26 38 13 34
-crop_Tomato_0b 1178 2020 26 38 13 34
-crop_Tomato_1 1208 2020 26 38 13 34
-crop_Tomato_1a 1238 2020 26 38 13 34
-crop_Tomato_1b 1268 2020 26 38 13 34
-crop_Tomato_2 1298 2020 26 38 13 34
-crop_Tomato_2a 1328 2020 26 38 13 34
-crop_Tomato_2b 1358 2020 26 38 13 34
-crop_Tomato_3 1388 2020 26 38 13 34
-crop_Tomato_3a 1418 2020 26 38 13 34
-crop_Tomato_3b 1448 2020 26 38 13 34
-crop_Tomato_dry 1478 2020 26 38 13 34
-d_bossdoor 1885 1585 58 50 29 48
-d_chest 1816 2206 28 26 14 24
-d_chest_open 1848 2206 28 26 14 24
-d_lava_1-0 1612 2236 24 24 12 12
-d_lava_1-1 1640 2236 24 24 12 12
-d_lava_10-0 1668 2236 24 24 12 12
-d_lava_10-1 1696 2236 24 24 12 12
-d_lava_2-0 1724 2236 24 24 12 12
-d_lava_2-1 1752 2236 24 24 12 12
-d_lava_3-0 1780 2236 24 24 12 12
-d_lava_3-1 1808 2236 24 24 12 12
-d_lava_4-0 1836 2236 24 24 12 12
-d_lava_4-1 1864 2236 24 24 12 12
-d_lava_5-0 1892 2236 24 24 12 12
-d_lava_5-1 1920 2236 24 24 12 12
-d_lava_6-0 1948 2236 24 24 12 12
-d_lava_6-1 1976 2236 24 24 12 12
-d_lava_7-0 2004 2236 24 24 12 12
-d_lava_7-1 2 2237 24 24 12 12
-d_lava_8-0 30 2237 24 24 12 12
-d_lava_8-1 702 2238 24 24 12 12
-d_lava_9-0 730 2238 24 24 12 12
-d_lava_9-1 758 2238 24 24 12 12
-d_light_1-0 606 2062 22 36 11 22
-d_light_1-1 770 2062 22 36 11 22
-d_light_1-2 913 2062 22 36 11 22
-d_light_10-0 939 2062 22 36 11 22
-d_light_10-1 965 2062 22 36 11 22
-d_light_10-2 991 2062 22 36 11 22
-d_light_2-0 1017 2062 22 36 11 22
-d_light_2-1 1043 2062 22 36 11 22
-d_light_2-2 1069 2062 22 36 11 22
-d_light_3-0 1095 2062 22 36 11 22
-d_light_3-1 1121 2062 22 36 11 22
-d_light_3-2 1147 2062 22 36 11 22
-d_light_4-0 1173 2062 22 36 11 22
-d_light_4-1 1199 2062 22 36 11 22
-d_light_4-2 1225 2062 22 36 11 22
-d_light_5-0 1251 2062 22 36 11 22
-d_light_5-1 1277 2062 22 36 11 22
-d_light_5-2 1303 2062 22 36 11 22
-d_light_6-0 1329 2062 22 36 11 22
-d_light_6-1 1355 2062 22 36 11 22
-d_light_6-2 1381 2062 22 36 11 22
-d_light_7-0 1407 2062 22 36 11 22
-d_light_7-1 1433 2062 22 36 11 22
-d_light_7-2 1459 2062 22 36 11 22
-d_light_8-0 1485 2062 22 36 11 22
-d_light_8-1 1511 2062 22 36 11 22
-d_light_8-2 1537 2062 22 36 11 22
-d_light_9-0 1563 2062 22 36 11 22
-d_light_9-1 1589 2062 22 36 11 22
-d_light_9-2 1615 2062 22 36 11 22
-d_litter_10_0 1576 2208 34 24 17 12
-d_litter_10_1 1614 2208 34 24 17 12
-d_litter_10_2 1652 2208 34 24 17 12
-d_litter_10_3 708 2210 34 24 17 12
-d_litter_1_0 746 2210 34 24 17 12
-d_litter_1_1 784 2210 34 24 17 12
-d_litter_1_2 822 2210 34 24 17 12
-d_litter_1_3 860 2210 34 24 17 12
-d_litter_2_0 898 2210 34 24 17 12
-d_litter_2_1 936 2210 34 24 17 12
-d_litter_2_2 974 2210 34 24 17 12
-d_litter_2_3 1012 2210 34 24 17 12
-d_litter_3_0 1050 2210 34 24 17 12
-d_litter_3_1 1088 2210 34 24 17 12
-d_litter_3_2 1126 2210 34 24 17 12
-d_litter_3_3 1164 2210 34 24 17 12
-d_litter_4_0 1202 2210 34 24 17 12
-d_litter_4_1 1240 2210 34 24 17 12
-d_litter_4_2 1278 2210 34 24 17 12
-d_litter_4_3 1316 2210 34 24 17 12
-d_litter_5_0 74 2212 34 24 17 12
-d_litter_5_1 214 2212 34 24 17 12
-d_litter_5_2 252 2212 34 24 17 12
-d_litter_5_3 290 2212 34 24 17 12
-d_litter_6_0 328 2212 34 24 17 12
-d_litter_6_1 506 2212 34 24 17 12
-d_litter_6_2 544 2212 34 24 17 12
-d_litter_6_3 582 2212 34 24 17 12
-d_litter_7_0 664 2212 34 24 17 12
-d_litter_7_1 112 2235 34 24 17 12
-d_litter_7_2 150 2235 34 24 17 12
-d_litter_7_3 366 2235 34 24 17 12
-d_litter_8_0 404 2235 34 24 17 12
-d_litter_8_1 442 2235 34 24 17 12
-d_litter_8_2 620 2235 34 24 17 12
-d_litter_8_3 1354 2236 34 24 17 12
-d_litter_9_0 1392 2236 34 24 17 12
-d_litter_9_1 1430 2236 34 24 17 12
-d_litter_9_2 1468 2236 34 24 17 12
-d_litter_9_3 1506 2236 34 24 17 12
-d_portal_off 2 1692 38 46 19 43
-d_portal_on-0 44 1692 38 46 19 43
-d_portal_on-1 86 1692 38 46 19 43
-d_spikes 786 2238 24 24 12 12
-d_stairs 148 2141 30 32 15 16
-d_stairs_up 182 2141 30 32 15 16
-d_tree 973 1523 44 56 22 53
-d_tree_8 1259 1523 44 56 22 53
-d_wall_1 664 2139 24 33 12 12
-d_wall_10 854 2139 24 33 12 12
-d_wall_2 1623 2139 24 33 12 12
-d_wall_3 1651 2139 24 33 12 12
-d_wall_4 1679 2139 24 33 12 12
-d_wall_5 1707 2139 24 33 12 12
-d_wall_6 1735 2139 24 33 12 12
-d_wall_7 1763 2139 24 33 12 12
-d_wall_8 1791 2139 24 33 12 12
-d_wall_9 1819 2139 24 33 12 12
-d_wallb_1 1847 2139 24 33 12 12
-d_wallb_10 1875 2139 24 33 12 12
-d_wallb_2 1903 2139 24 33 12 12
-d_wallb_3 1931 2139 24 33 12 12
-d_wallb_4 1959 2139 24 33 12 12
-d_wallb_5 1987 2139 24 33 12 12
-d_wallb_6 2015 2139 24 33 12 12
-d_wallb_7 2 2140 24 33 12 12
-d_wallb_8 30 2140 24 33 12 12
-d_wallb_9 58 2140 24 33 12 12
-d_walltop_1 814 2238 24 24 12 12
-d_walltop_10 842 2238 24 24 12 12
-d_walltop_2 870 2238 24 24 12 12
-d_walltop_3 898 2238 24 24 12 12
-d_walltop_4 926 2238 24 24 12 12
-d_walltop_5 954 2238 24 24 12 12
-d_walltop_6 982 2238 24 24 12 12
-d_walltop_7 1010 2238 24 24 12 12
-d_walltop_8 1038 2238 24 24 12 12
-d_walltop_9 1066 2238 24 24 12 12
-deco_sp 1094 2238 24 24 12 23
-deco_wall 1880 2206 24 26 12 25
-deco_wf 1122 2238 24 24 12 23
-deco_wp 1150 2238 24 24 12 23
-deer-0 1256 1324 56 66 24 64
-deer-1 1316 1324 56 66 24 64
-deer-2 1376 1324 56 66 24 64
-deer-3 1436 1324 56 66 24 64
-driftwood 142 2207 68 24 34 20
-dunegrass0 460 2177 34 26 17 23
-dunegrass1 624 2177 34 26 17 23
-dunegrass2 1708 2206 34 26 17 23
-exit_mat 632 2101 60 34 30 17
-falls-0 920 2 170 196 85 188
-falls-1 1094 2 170 196 85 188
-falls-2 1268 2 170 196 85 188
-falls-3 1442 2 170 196 85 188
-fence 1784 2348 48 22 24 21
-fence_side 2019 2101 8 34 4 33
-fern 624 2207 36 24 18 22
-fir0 1112 1238 56 92 28 87
-fir1 2 1239 56 92 28 87
-fir_snow 62 1239 56 92 28 87
-fishnets 195 1469 58 56 29 51
-floor_lamp 1709 1641 26 48 13 46
-flowers0 268 2352 34 16 17 15
-flowers1 450 2352 34 16 17 15
-flowers2 488 2352 34 16 17 15
-flowers3 526 2352 34 16 17 15
-furn_BED_01 572 1841 30 46 15 44
-furn_BED_02 660 1841 30 46 15 44
-furn_BED_03 694 1841 30 46 15 44
-furn_BED_04 728 1841 30 46 15 44
-furn_BED_05 828 1841 30 46 15 44
-furn_BED_06 862 1841 30 46 15 44
-furn_BED_07 896 1841 30 46 15 44
-furn_BED_08 930 1841 30 46 15 44
-furn_CLAMP_01 374 2102 28 34 14 32
-furn_CLAMP_02 1591 2102 28 34 14 32
-furn_CLAMP_03 158 2103 28 34 14 32
-furn_CLAMP_04 190 2103 28 34 14 32
-furn_CLAMP_05 222 2103 28 34 14 32
-furn_CLAMP_06 460 2139 28 34 14 32
-furn_CLAMP_07 492 2139 28 34 14 32
-furn_CLAMP_08 632 2139 28 34 14 32
-furn_DCHAIR_01 166 2063 22 36 11 34
-furn_DCHAIR_02 192 2063 22 36 11 34
-furn_DCHAIR_03 218 2063 22 36 11 34
-furn_DCHAIR_04 244 2063 22 36 11 34
-furn_DCHAIR_05 855 2099 22 36 11 34
-furn_DCHAIR_06 881 2099 22 36 11 34
-furn_DCHAIR_07 408 2101 22 36 11 34
-furn_DCHAIR_08 434 2101 22 36 11 34
-furn_DLAMP_01 1908 2206 20 26 10 24
-furn_DLAMP_02 1932 2206 20 26 10 24
-furn_DLAMP_03 1956 2206 20 26 10 24
-furn_DLAMP_04 1980 2206 20 26 10 24
-furn_DLAMP_05 2004 2206 20 26 10 24
-furn_DLAMP_06 2 2207 20 26 10 24
-furn_DLAMP_07 26 2207 20 26 10 24
-furn_DLAMP_08 50 2207 20 26 10 24
-furn_DTABLE_01 1759 2101 48 34 24 32
-furn_DTABLE_02 1811 2101 48 34 24 32
-furn_DTABLE_03 1863 2101 48 34 24 32
-furn_DTABLE_04 1915 2101 48 34 24 32
-furn_DTABLE_05 1967 2101 48 34 24 32
-furn_DTABLE_06 2 2102 48 34 24 32
-furn_DTABLE_07 54 2102 48 34 24 32
-furn_DTABLE_08 106 2102 48 34 24 32
-furn_FEST_01 864 2350 48 20 24 18
-furn_FEST_02 916 2350 48 20 24 18
-furn_FEST_03 968 2350 48 20 24 18
-furn_FEST_04 1020 2350 48 20 24 18
-furn_FEST_05 1072 2350 48 20 24 18
-furn_FEST_06 1124 2350 48 20 24 18
-furn_FEST_07 1176 2350 48 20 24 18
-furn_FEST_08 1228 2350 48 20 24 18
-furn_FLAMP_01 80 1638 26 50 13 48
-furn_FLAMP_02 110 1638 26 50 13 48
-furn_FLAMP_03 140 1638 26 50 13 48
-furn_FLAMP_04 352 1638 26 50 13 48
-furn_FLAMP_05 382 1638 26 50 13 48
-furn_FLAMP_06 412 1638 26 50 13 48
-furn_FLAMP_07 442 1638 26 50 13 48
-furn_FLAMP_08 472 1638 26 50 13 48
-furn_FLOOR_01 1178 2238 24 24 12 12
-furn_FLOOR_02 1206 2238 24 24 12 12
-furn_FLOOR_03 1234 2238 24 24 12 12
-furn_FLOOR_04 1262 2238 24 24 12 12
-furn_FLOOR_05 1290 2238 24 24 12 12
-furn_FLOOR_06 1318 2238 24 24 12 12
-furn_FLOOR_07 58 2240 24 24 12 12
-furn_FLOOR_08 188 2240 24 24 12 12
-furn_FRIDGE_01 2 1639 28 48 14 46
-furn_FRIDGE_02 809 1639 28 48 14 46
-furn_FRIDGE_03 1795 1640 28 48 14 46
-furn_FRIDGE_04 1827 1640 28 48 14 46
-furn_FRIDGE_05 170 1641 28 48 14 46
-furn_FRIDGE_06 202 1641 28 48 14 46
-furn_FRIDGE_07 234 1641 28 48 14 46
-furn_FRIDGE_08 1645 1641 28 48 14 46
-furn_KITCHEN_01 270 2102 48 34 24 32
-furn_KITCHEN_02 322 2102 48 34 24 32
-furn_KITCHEN_03 528 2102 48 34 24 32
-furn_KITCHEN_04 580 2102 48 34 24 32
-furn_KITCHEN_05 696 2102 48 34 24 32
-furn_KITCHEN_06 907 2102 48 34 24 32
-furn_KITCHEN_07 959 2102 48 34 24 32
-furn_KITCHEN_08 1011 2102 48 34 24 32
-furn_OVEN_01 78 1936 32 38 16 36
-furn_OVEN_02 114 1936 32 38 16 36
-furn_OVEN_03 150 1936 32 38 16 36
-furn_OVEN_04 295 1936 32 38 16 36
-furn_OVEN_05 331 1936 32 38 16 36
-furn_OVEN_06 367 1936 32 38 16 36
-furn_OVEN_07 403 1936 32 38 16 36
-furn_OVEN_08 595 1936 32 38 16 36
-furn_PLANT_01 1508 2020 26 38 13 36
-furn_PLANT_02 1538 2020 26 38 13 36
-furn_PLANT_03 1568 2020 26 38 13 36
-furn_PLANT_04 1598 2020 26 38 13 36
-furn_PLANT_05 1628 2020 26 38 13 36
-furn_PLANT_06 182 2021 26 38 13 36
-furn_PLANT_07 212 2021 26 38 13 36
-furn_PLANT_08 242 2021 26 38 13 36
-furn_SHELF_01 1763 1530 36 50 18 48
-furn_SHELF_02 1249 1583 36 50 18 48
-furn_SHELF_03 136 1584 36 50 18 48
-furn_SHELF_04 1763 1584 36 50 18 48
-furn_SHELF_05 2 1585 36 50 18 48
-furn_SHELF_06 1947 1585 36 50 18 48
-furn_SHELF_07 1987 1585 36 50 18 48
-furn_SHELF_08 1803 1586 36 50 18 48
-furn_SOFA_01 1180 2140 48 32 24 30
-furn_SOFA_02 1232 2140 48 32 24 30
-furn_SOFA_03 1284 2140 48 32 24 30
-furn_SOFA_04 1336 2140 48 32 24 30
-furn_SOFA_05 1388 2140 48 32 24 30
-furn_SOFA_06 1440 2140 48 32 24 30
-furn_SOFA_07 1492 2140 48 32 24 30
-furn_SOFA_08 1544 2140 48 32 24 30
-furn_STAT_01 1306 1841 26 44 13 42
-furn_STAT_02 1336 1841 26 44 13 42
-furn_STAT_03 1366 1841 26 44 13 42
-furn_STAT_04 1396 1841 26 44 13 42
-furn_STAT_05 1426 1841 26 44 13 42
-furn_STAT_06 1456 1841 26 44 13 42
-furn_STAT_07 1486 1841 26 44 13 42
-furn_STAT_08 1771 1841 26 44 13 42
-furn_TVTABLE_01 374 2207 40 24 20 22
-furn_TVTABLE_02 418 2207 40 24 20 22
-furn_TVTABLE_03 462 2207 40 24 20 22
-furn_TVTABLE_04 1356 2208 40 24 20 22
-furn_TVTABLE_05 1400 2208 40 24 20 22
-furn_TVTABLE_06 1444 2208 40 24 20 22
-furn_TVTABLE_07 1488 2208 40 24 20 22
-furn_TVTABLE_08 1532 2208 40 24 20 22
-furn_TV_01 808 2176 36 30 18 29
-furn_TV_02 848 2176 36 30 18 29
-furn_TV_03 888 2176 36 30 18 29
-furn_TV_04 928 2176 36 30 18 29
-furn_TV_05 968 2176 36 30 18 29
-furn_TV_06 1008 2176 36 30 18 29
-furn_TV_07 1048 2176 36 30 18 29
-furn_TV_08 1088 2176 36 30 18 29
-furn_VASE_01 1596 2140 18 32 9 30
-furn_VASE_02 120 2176 18 32 9 30
-furn_VASE_03 352 2176 18 32 9 30
-furn_VASE_04 558 2176 18 32 9 30
-furn_VASE_05 580 2176 18 32 9 30
-furn_VASE_06 602 2176 18 32 9 30
-furn_VASE_07 664 2176 18 32 9 30
-furn_VASE_08 686 2176 18 32 9 30
-furn_WALL_01 216 2240 24 24 12 12
-furn_WALL_02 244 2240 24 24 12 12
-furn_WALL_03 272 2240 24 24 12 12
-furn_WALL_04 300 2240 24 24 12 12
-furn_WALL_05 328 2240 24 24 12 12
-furn_WALL_06 480 2240 24 24 12 12
-furn_WALL_07 508 2240 24 24 12 12
-furn_WALL_08 536 2240 24 24 12 12
-furn_WARD_01 1843 1586 34 50 17 48
-furn_WARD_02 176 1587 34 50 17 48
-furn_WARD_03 214 1587 34 50 17 48
-furn_WARD_04 252 1587 34 50 17 48
-furn_WARD_05 1669 1587 34 50 17 48
-furn_WARD_06 1707 1587 34 50 17 48
-furn_WARD_07 1607 1636 34 50 17 48
-furn_WARD_08 1003 1637 34 50 17 48
-furn_WASH_01 98 2062 30 36 15 34
-furn_WASH_02 132 2062 30 36 15 34
-furn_WASH_03 272 2062 30 36 15 34
-furn_WASH_04 306 2062 30 36 15 34
-furn_WASH_05 340 2062 30 36 15 34
-furn_WASH_06 374 2062 30 36 15 34
-furn_WASH_07 572 2062 30 36 15 34
-furn_WASH_08 736 2062 30 36 15 34
-furn_WIN_01 216 2141 30 32 15 31
-furn_WIN_02 378 2141 30 32 15 31
-furn_WIN_03 412 2141 30 32 15 31
-furn_WIN_04 86 2176 30 32 15 31
-furn_WIN_05 250 2176 30 32 15 31
-furn_WIN_06 284 2176 30 32 15 31
-furn_WIN_07 318 2176 30 32 15 31
-furn_WIN_08 524 2176 30 32 15 31
-furn_XMAS_01 1895 1527 36 54 18 52
-furn_XMAS_02 1935 1527 36 54 18 52
-furn_XMAS_03 1975 1527 36 54 18 52
-furn_XMAS_04 1805 1528 36 54 18 52
-furn_XMAS_05 1845 1528 36 54 18 52
-furn_XMAS_06 182 1529 36 54 18 52
-furn_XMAS_07 222 1529 36 54 18 52
-furn_XMAS_08 262 1529 36 54 18 52
-furniture 1268 1841 34 44 17 41
-g_ClayDeposit 1518 2176 34 28 17 25
-g_GrassBush 1746 2206 32 26 16 24
-g_IronDeposit 1556 2176 34 28 17 25
-g_Rock 1594 2176 34 28 17 25
-g_Tree 1631 1456 48 60 24 56
-gate_dungeon 2 1143 96 92 48 84
-gate_forest 1754 1241 84 78 42 72
-gate_home 122 1242 84 78 42 72
-gate_lake 874 1242 84 78 42 72
-gate_market 962 1242 84 78 42 72
-grand0 536 821 90 104 44 99
-grand1 536 929 90 104 44 99
-grand2 1730 931 90 104 44 99
-grand3 364 932 90 104 44 99
-grand4 630 932 90 104 44 99
-grand5 724 932 90 104 44 99
-gull-0 1068 2140 52 32 23 26
-gull-1 1124 2140 52 32 23 26
-gullstand-0 586 2140 34 32 15 30
-gullstand-1 754 2140 34 32 15 30
-hay 1128 2176 36 30 18 28
-hero_HR000-0 802 1691 34 46 17 44
-hero_HR000-1 2009 1691 34 46 17 44
-hero_HR000-2 128 1692 34 46 17 44
-hero_HR000_down 636 2021 50 36 24 33
-hero_HR000_hurt 1591 1690 46 46 23 44
-hero_HR000_soul-0 1041 1637 34 50 14 44
-hero_HR000_soul-1 1079 1637 34 50 14 44
-hero_HR001-0 334 1692 34 46 17 44
-hero_HR001-1 372 1692 34 46 17 44
-hero_HR001-2 410 1692 34 46 17 44
-hero_HR001_down 805 2021 50 36 24 33
-hero_HR001_hurt 1739 1690 46 46 23 44
-hero_HR001_soul-0 1117 1637 34 50 16 44
-hero_HR001_soul-1 1155 1637 34 50 16 44
-hero_HR002-0 448 1692 34 46 17 44
-hero_HR002-1 1789 1692 34 46 17 44
-hero_HR002-2 166 1693 34 46 17 44
-hero_HR002_down 1658 2021 50 36 24 33
-hero_HR002_hurt 1481 1691 46 46 23 44
-hero_HR002_soul-0 1249 1637 34 50 16 44
-hero_HR002_soul-1 1287 1637 34 50 16 44
-hero_HR003-0 204 1693 34 46 17 44
-hero_HR003-1 1641 1693 34 46 17 44
-hero_HR003-2 1679 1693 34 46 17 44
-hero_HR003_down 1712 2021 50 36 24 33
-hero_HR003_hurt 1531 1691 46 46 23 44
-hero_HR003_soul-0 1325 1637 34 50 16 44
-hero_HR003_soul-1 1363 1637 34 50 16 44
-hero_HR004-0 666 1740 34 46 17 44
-hero_HR004-1 840 1740 34 46 17 44
-hero_HR004-2 1581 1740 34 46 17 44
-hero_HR004_down 859 2059 50 36 24 33
-hero_HR004_hurt 1859 1691 46 46 23 44
-hero_HR004_soul-0 1401 1637 34 50 15 44
-hero_HR004_soul-1 1439 1637 34 50 15 44
-hero_HR005-0 1717 1740 34 46 17 44
-hero_HR005-1 242 1741 34 46 17 44
-hero_HR005-2 280 1741 34 46 17 44
-hero_HR005_down 422 2061 50 36 24 33
-hero_HR005_hurt 1909 1691 46 46 23 44
-hero_HR005_soul-0 1477 1637 34 50 16 44
-hero_HR005_soul-1 1515 1637 34 50 16 44
-hero_HR006-0 486 1741 34 46 17 44
-hero_HR006-1 524 1741 34 46 17 44
-hero_HR006-2 562 1741 34 46 17 44
-hero_HR006_down 476 2061 50 36 24 33
-hero_HR006_hurt 1959 1691 46 46 23 44
-hero_HR006_soul-0 1553 1637 34 50 16 44
-hero_HR006_soul-1 42 1638 34 50 16 44
-hibiscus0 1708 2061 46 36 23 32
-hibiscus1 1758 2061 46 36 23 32
-hibiscus2 1808 2061 46 36 23 32
-house 638 212 168 164 84 156
-hydrangea0 1459 2102 40 34 20 31
-hydrangea1 1503 2102 40 34 20 31
-hydrangea2 1547 2102 40 34 20 31
-i_AN-NEW01 564 2240 24 24 12 21
-i_AN-NEW02 592 2240 24 24 12 21
-i_AN001 658 2240 24 24 12 21
-i_AN002 86 2263 24 24 12 21
-i_AR-AC01 114 2263 24 24 12 21
-i_AR-AC02 142 2263 24 24 12 21
-i_AR-AC03 356 2263 24 24 12 21
-i_AR-AS01 384 2263 24 24 12 21
-i_AR-AS02 412 2263 24 24 12 21
-i_AR-AS03 440 2263 24 24 12 21
-i_AR-DK01 620 2263 24 24 12 21
-i_AR-DK02 1346 2264 24 24 12 21
-i_AR-DK03 1374 2264 24 24 12 21
-i_AR-DK04 1402 2264 24 24 12 21
-i_AR-MC01 1430 2264 24 24 12 21
-i_AR-MC02 1458 2264 24 24 12 21
-i_AR-MC03 1486 2264 24 24 12 21
-i_AR-MG01 1514 2264 24 24 12 21
-i_AR-MG02 1542 2264 24 24 12 21
-i_AR-MG03 1570 2264 24 24 12 21
-i_AR-MG04 1598 2264 24 24 12 21
-i_AR-PL01 1626 2264 24 24 12 21
-i_AR-PL02 1654 2264 24 24 12 21
-i_AR-PL03 1682 2264 24 24 12 21
-i_AR-PL04 1710 2264 24 24 12 21
-i_AR-PL05 1738 2264 24 24 12 21
-i_AR-PL06 1766 2264 24 24 12 21
-i_AR-WR01 1794 2264 24 24 12 21
-i_AR-WR02 1822 2264 24 24 12 21
-i_AR-WR03 1850 2264 24 24 12 21
-i_AR-WR04 1878 2264 24 24 12 21
-i_AnimalFur 1906 2264 24 24 12 21
-i_Apple 1934 2264 24 24 12 21
-i_AppleSeed 1962 2264 24 24 12 21
-i_AppleVinegar 1990 2264 24 24 12 21
-i_AutoWateringCan 2018 2264 24 24 12 21
-i_Axe 2 2265 24 24 12 21
-i_BellPepper 30 2265 24 24 12 21
-i_BellPepperSeed 686 2266 24 24 12 21
-i_BoneSoup 714 2266 24 24 12 21
-i_BossHeart 742 2266 24 24 12 21
-i_BrassGear 770 2266 24 24 12 21
-i_BridalDress 798 2266 24 24 12 21
-i_CatchFishCommon 826 2266 24 24 12 21
-i_CatchFishLegendary 854 2266 24 24 12 21
-i_CatchFishRare 882 2266 24 24 12 21
-i_Catnip 910 2266 24 24 12 21
-i_CatnipHoneyTea 938 2266 24 24 12 21
-i_CatnipSeed 966 2266 24 24 12 21
-i_CatnipTea 994 2266 24 24 12 21
-i_ChefSpecialPlate 1022 2266 24 24 12 21
-i_ChickenEgg 1050 2266 24 24 12 21
-i_ChickenMeat 1078 2266 24 24 12 21
-i_ChickenPorridge 1106 2266 24 24 12 21
-i_ChickenSalad 1134 2266 24 24 12 21
-i_ChickenStirFry 1162 2266 24 24 12 21
-i_Chili 1190 2266 24 24 12 21
-i_ChiliSauce 1218 2266 24 24 12 21
-i_ChiliSeed 1246 2266 24 24 12 21
-i_Clay 1274 2266 24 24 12 21
-i_Coal 1302 2266 24 24 12 21
-i_CommonMushroom 58 2268 24 24 12 21
-i_Crystal 170 2268 24 24 12 21
-i_Cucumber 198 2268 24 24 12 21
-i_CucumberSeed 226 2268 24 24 12 21
-i_DeerMeat 254 2268 24 24 12 21
-i_DeerMeatSoup 282 2268 24 24 12 21
-i_DragonFeast 310 2268 24 24 12 21
-i_DragonGrillSteak 468 2268 24 24 12 21
-i_EggFriedRice 496 2268 24 24 12 21
-i_FarmDecoBw01 524 2268 24 24 12 21
-i_FarmDecoBw02 552 2268 24 24 12 21
-i_FarmDecoBw03 580 2268 24 24 12 21
-i_FarmDecoCw01 648 2268 24 24 12 21
-i_FarmDecoCw02 86 2291 24 24 12 21
-i_FarmDecoCw03 114 2291 24 24 12 21
-i_FarmDecoLt01 142 2291 24 24 12 21
-i_FarmDecoLt02 338 2291 24 24 12 21
-i_FarmDecoLt03 366 2291 24 24 12 21
-i_FarmDecoSf01 394 2291 24 24 12 21
-i_FarmDecoSf02 422 2291 24 24 12 21
-i_FarmDecoSf03 608 2291 24 24 12 21
-i_FarmDecoSp01 1330 2292 24 24 12 21
-i_FarmDecoSp02 1358 2292 24 24 12 21
-i_FarmDecoSp03 1386 2292 24 24 12 21
-i_FarmDecoWf01 1414 2292 24 24 12 21
-i_FarmDecoWf02 1442 2292 24 24 12 21
-i_FarmDecoWf03 1470 2292 24 24 12 21
-i_FarmDecoWp01 1498 2292 24 24 12 21
-i_FarmDecoWp02 1526 2292 24 24 12 21
-i_FarmDecoWp03 1554 2292 24 24 12 21
-i_FishMeat 1582 2292 24 24 12 21
-i_FishSalad 1610 2292 24 24 12 21
-i_FishingRod 1638 2292 24 24 12 21
-i_FlowerFeed 1666 2292 24 24 12 21
-i_Flowers 1694 2292 24 24 12 21
-i_ForestMushroom 1722 2292 24 24 12 21
-i_FriedEgg 1750 2292 24 24 12 21
-i_FruitSmoothie 1778 2292 24 24 12 21
-i_GardenSalad 1806 2292 24 24 12 21
-i_GatherStone 1834 2292 24 24 12 21
-i_GlowingMushroom 1862 2292 24 24 12 21
-i_GoldenMushroom 1890 2292 24 24 12 21
-i_GoldenMushroomSoup 1918 2292 24 24 12 21
-i_GoldenScissors 1946 2292 24 24 12 21
-i_GranolaBowl 1974 2292 24 24 12 21
-i_Grape 2002 2292 24 24 12 21
-i_GrapeJuice 2 2293 24 24 12 21
-i_GrapeSeed 30 2293 24 24 12 21
-i_Grass 676 2294 24 24 12 21
-i_GrassSeed 704 2294 24 24 12 21
-i_GrilledChicken 732 2294 24 24 12 21
-i_GrilledFish 760 2294 24 24 12 21
-i_GrilledPork 788 2294 24 24 12 21
-i_GroomSuit 816 2294 24 24 12 21
-i_HEART_T1 844 2294 24 24 12 21
-i_HEART_T2 872 2294 24 24 12 21
-i_HEART_T3 900 2294 24 24 12 21
-i_Hoe 928 2294 24 24 12 21
-i_Honey 956 2294 24 24 12 21
-i_HoneyBread 984 2294 24 24 12 21
-i_HoneyLemonDrink 1012 2294 24 24 12 21
-i_HunterMenu 1040 2294 24 24 12 21
-i_HunterSecretSauce 1068 2294 24 24 12 21
-i_IceFish 1096 2294 24 24 12 21
-i_IronBar 1124 2294 24 24 12 21
-i_IronOre 1152 2294 24 24 12 21
-i_Lettuce 1180 2294 24 24 12 21
-i_LettuceSeed 1208 2294 24 24 12 21
-i_MT009 1236 2294 24 24 12 21
-i_MagicFruit 1264 2294 24 24 12 21
-i_MagicShield 1292 2294 24 24 12 21
-i_MeatStew 58 2296 24 24 12 21
-i_Milk 170 2296 24 24 12 21
-i_MilkSoup 198 2296 24 24 12 21
-i_MixedFruitJuice 226 2296 24 24 12 21
-i_MushroomSoup 254 2296 24 24 12 21
-i_NolandBaitBasic 282 2296 24 24 12 21
-i_NolandBaitGold 310 2296 24 24 12 21
-i_NolandBaitSilver 450 2296 24 24 12 21
-i_NolandFishFoodCommon 478 2296 24 24 12 21
-i_NolandFishFoodSpecial 506 2296 24 24 12 21
-i_Omelette 534 2296 24 24 12 21
-i_PoisonousMushroom 562 2296 24 24 12 21
-i_Pork 636 2296 24 24 12 21
-i_PorkChiliSteak 86 2319 24 24 12 21
-i_PorkChiliStirFry 114 2319 24 24 12 21
-i_RG-AR01 142 2319 24 24 12 21
-i_RG-AR02 338 2319 24 24 12 21
-i_RG-AS01 366 2319 24 24 12 21
-i_RG-AS02 394 2319 24 24 12 21
-i_RG-DK01 422 2319 24 24 12 21
-i_RG-DK02 590 2319 24 24 12 21
-i_RG-GL01 1320 2320 24 24 12 21
-i_RG-GL02 1348 2320 24 24 12 21
-i_RG-GL03 1376 2320 24 24 12 21
-i_RG-GL04 1404 2320 24 24 12 21
-i_RG-MC01 1432 2320 24 24 12 21
-i_RG-MC02 1460 2320 24 24 12 21
-i_RG-MG01 1488 2320 24 24 12 21
-i_RG-MG02 1516 2320 24 24 12 21
-i_RG-PL01 1544 2320 24 24 12 21
-i_RG-PL02 1572 2320 24 24 12 21
-i_RG-WR01 1600 2320 24 24 12 21
-i_RG-WR02 1628 2320 24 24 12 21
-i_RareAxe 1656 2320 24 24 12 21
-i_RareFishingRod 1684 2320 24 24 12 21
-i_RareHoe 1712 2320 24 24 12 21
-i_RareShovel 1740 2320 24 24 12 21
-i_RareSickle 1768 2320 24 24 12 21
-i_RareWateringCan 1796 2320 24 24 12 21
-i_RareWood 1824 2320 24 24 12 21
-i_RedBean 1852 2320 24 24 12 21
-i_RedBeanSeed 1880 2320 24 24 12 21
-i_RunnerMeal 1908 2320 24 24 12 21
-i_SalmonMeat 1936 2320 24 24 12 21
-i_SalmonSteak 1964 2320 24 24 12 21
-i_Salt 1992 2320 24 24 12 21
-i_SaltedEggPlate 2020 2320 24 24 12 21
-i_Shovel 2 2321 24 24 12 21
-i_Sickle 30 2321 24 24 12 21
-i_SilverOre 664 2322 24 24 12 21
-i_SpecialFiber 692 2322 24 24 12 21
-i_SpicyFruitSalad 720 2322 24 24 12 21
-i_SteelBar 748 2322 24 24 12 21
-i_SteelSword 776 2322 24 24 12 21
-i_StoneOre 804 2322 24 24 12 21
-i_StrawFeed 832 2322 24 24 12 21
-i_TL002 860 2322 24 24 12 21
-i_Tomato 888 2322 24 24 12 21
-i_TomatoPasta 916 2322 24 24 12 21
-i_TomatoSauce 944 2322 24 24 12 21
-i_TomatoSeed 972 2322 24 24 12 21
-i_VegStew 1000 2322 24 24 12 21
-i_WP-AR01 1028 2322 24 24 12 21
-i_WP-AR02 1056 2322 24 24 12 21
-i_WP-AR03 1084 2322 24 24 12 21
-i_WP-AR04 1112 2322 24 24 12 21
-i_WP-AS01 1140 2322 24 24 12 21
-i_WP-AS02 1168 2322 24 24 12 21
-i_WP-AS03 1196 2322 24 24 12 21
-i_WP-AS04 1224 2322 24 24 12 21
-i_WP-DK01 1252 2322 24 24 12 21
-i_WP-DK02 1280 2322 24 24 12 21
-i_WP-DK03 58 2324 24 24 12 21
-i_WP-DK04 170 2324 24 24 12 21
-i_WP-MC01 198 2324 24 24 12 21
-i_WP-MC02 226 2324 24 24 12 21
-i_WP-MC03 254 2324 24 24 12 21
-i_WP-MC04 282 2324 24 24 12 21
-i_WP-MG01 310 2324 24 24 12 21
-i_WP-MG02 450 2324 24 24 12 21
-i_WP-MG03 478 2324 24 24 12 21
-i_WP-MG04 506 2324 24 24 12 21
-i_WP-PL01 534 2324 24 24 12 21
-i_WP-PL02 562 2324 24 24 12 21
-i_WP-PL03 618 2324 24 24 12 21
-i_WP-PL04 86 2347 24 24 12 21
-i_WP-WR01 114 2347 24 24 12 21
-i_WP-WR02 142 2347 24 24 12 21
-i_WP-WR03 338 2347 24 24 12 21
-i_WP-WR04 366 2347 24 24 12 21
-i_WarriorMeal 394 2347 24 24 12 21
-i_Water 422 2347 24 24 12 21
-i_WateringCan 590 2347 24 24 12 21
-i_WeddingRing 1308 2348 24 24 12 21
-i_WildGrass 1336 2348 24 24 12 21
-i_WildHoneyDrink 1364 2348 24 24 12 21
-i_WinterMushroom 1392 2348 24 24 12 21
-i_WinterMushroomStew 1420 2348 24 24 12 21
-i_WoodLog 1448 2348 24 24 12 21
-i_fish_carp 1476 2348 24 24 12 21
-i_fish_dragon 1504 2348 24 24 12 21
-i_fish_gold 1532 2348 24 24 12 21
-i_fish_marlin 1560 2348 24 24 12 21
-i_fish_red 1588 2348 24 24 12 21
-i_fish_sword 1616 2348 24 24 12 21
-i_shell 1644 2348 24 24 12 21
-i_starfish 1672 2348 24 24 12 21
-islet 1055 1457 120 60 60 32
-kappa_pool 1586 394 460 156 230 78
-kerb 1197 2374 48 6 24 3
-lamp 642 1639 20 48 10 46
-lane_brook00 1801 1841 43 43 21 21
-lane_brook01 1848 1841 43 43 21 21
-lane_brook02 1895 1841 43 43 21 21
-lane_brook10 1942 1841 43 43 21 21
-lane_brook11 1989 1841 43 43 21 21
-lane_brook12 2 1842 43 43 21 21
-lane_brook20 49 1842 43 43 21 21
-lane_brook21 96 1842 43 43 21 21
-lane_brook22 306 1842 43 43 21 21
-lane_home00 353 1842 43 43 21 21
-lane_home01 400 1842 43 43 21 21
-lane_home02 1714 1842 43 43 21 21
-lane_home10 143 1843 43 43 21 21
-lane_home11 1578 1843 43 43 21 21
-lane_home12 1625 1843 43 43 21 21
-lane_home20 1801 1888 43 43 21 21
-lane_home21 1848 1888 43 43 21 21
-lane_home22 1895 1888 43 43 21 21
-lane_sand00 1942 1888 43 43 21 21
-lane_sand01 1989 1888 43 43 21 21
-lane_sand02 2 1889 43 43 21 21
-lane_sand10 49 1889 43 43 21 21
-lane_sand11 96 1889 43 43 21 21
-lane_sand12 306 1889 43 43 21 21
-lane_sand20 353 1889 43 43 21 21
-lane_sand21 400 1889 43 43 21 21
-lane_sand22 1032 1889 43 43 21 21
-lane_wood00 1079 1889 43 43 21 21
-lane_wood01 1126 1889 43 43 21 21
-lane_wood02 1173 1889 43 43 21 21
-lane_wood10 1220 1889 43 43 21 21
-lane_wood11 1267 1889 43 43 21 21
-lane_wood12 1314 1889 43 43 21 21
-lane_wood20 1361 1889 43 43 21 21
-lane_wood21 1408 1889 43 43 21 21
-lane_wood22 1455 1889 43 43 21 21
-leapfish 170 2352 30 18 14 9
-lighthouse-0 1226 202 104 178 52 168
-lighthouse-1 1334 202 104 178 52 168
-markethall 920 202 196 190 98 181
-mob_MS001-0 1858 2061 44 36 21 34
-mob_MS001-1 1906 2061 44 36 21 34
-mob_MS001-2 1954 2061 44 36 21 34
-mob_MS001-3 2002 2061 44 36 21 34
-mob_MS001_down 2 2062 44 36 21 34
-mob_MS001_hurt 50 2062 44 36 21 34
-mob_MS001_soul-0 710 1891 44 40 21 34
-mob_MS001_soul-1 547 1935 44 40 21 34
-mob_MS002-0 1032 1841 55 44 25 42
-mob_MS002-1 1091 1841 55 44 25 42
-mob_MS002-2 1150 1841 55 44 25 42
-mob_MS002-3 1209 1841 55 44 25 42
-mob_MS002_down 796 2139 54 33 27 31
-mob_MS002_hurt 1756 1405 55 60 25 58
-mob_MS002_soul-0 290 1639 55 48 26 42
-mob_MS002_soul-1 1881 1639 55 48 26 42
-mob_MS003-0 666 1690 64 46 27 44
-mob_MS003-1 841 1690 64 46 27 44
-mob_MS003-2 266 1691 64 46 27 44
-mob_MS003-3 598 1691 64 46 27 44
-mob_MS003_down 734 1691 64 46 27 44
-mob_MS003_hurt 909 1691 64 46 27 44
-mob_MS003_soul-0 883 1584 64 50 26 44
-mob_MS003_soul-1 787 1585 64 50 26 44
-mob_MS004-0 1145 1581 50 52 24 50
-mob_MS004-1 1307 1581 50 52 24 50
-mob_MS004-2 565 1582 50 52 24 50
-mob_MS004-3 679 1582 50 52 24 50
-mob_MS004_down 1641 2101 60 34 30 32
-mob_MS004_hurt 733 1582 50 52 24 50
-mob_MS004_soul-0 769 1522 50 56 24 50
-mob_MS004_soul-1 1205 1523 50 56 24 50
-mob_MS005-0 1683 1530 76 53 35 51
-mob_MS005-1 1367 1580 76 53 35 51
-mob_MS005-2 1447 1580 76 53 35 51
-mob_MS005-3 1527 1580 76 53 35 51
-mob_MS005_down 964 1841 64 45 32 43
-mob_MS005_hurt 122 1324 76 71 35 69
-mob_MS005_soul-0 893 1465 76 57 35 51
-mob_MS005_soul-1 1815 1467 76 57 35 51
-mob_MS006-0 1607 1580 58 52 29 50
-mob_MS006-1 1021 1581 58 52 29 50
-mob_MS006-2 1083 1581 58 52 29 50
-mob_MS006-3 379 1582 58 52 29 50
-mob_MS006_down 441 1582 58 52 29 50
-mob_MS006_hurt 503 1582 58 52 29 50
-mob_MS006_soul-0 257 1469 58 56 29 50
-mob_MS006_soul-1 1683 1470 58 56 29 50
-mob_MS007-0 1307 1523 56 54 25 52
-mob_MS007-1 62 1526 56 54 25 52
-mob_MS007-2 122 1526 56 54 25 52
-mob_MS007-3 893 1526 56 54 25 52
-mob_MS007_down 2 1527 56 54 25 52
-mob_MS007_hurt 823 1527 56 54 25 52
-mob_MS007_soul-0 135 1464 56 58 26 52
-mob_MS007_soul-1 2 1465 56 58 26 52
-night_stall 1538 1320 64 66 32 63
-npc_ape-0 600 1741 34 46 17 44
-npc_ape-1 704 1741 34 46 17 44
-npc_ape-2 742 1741 34 46 17 44
-npc_astra-0 780 1741 34 46 17 44
-npc_astra-1 878 1741 34 46 17 44
-npc_astra-2 916 1741 34 46 17 44
-npc_ayumi-0 954 1741 34 46 17 44
-npc_ayumi-1 992 1741 34 46 17 44
-npc_ayumi-2 1030 1741 34 46 17 44
-npc_kappa-0 302 1583 46 52 21 50
-npc_kappa-1 619 1583 46 52 21 50
-npc_kappa-2 953 1583 46 52 21 50
-npc_kappa-3 1199 1583 46 52 21 50
-npc_marin-0 1068 1741 34 46 17 44
-npc_marin-1 1106 1741 34 46 17 44
-npc_marin-2 1144 1741 34 46 17 44
-npc_marisa-0 1182 1741 34 46 17 44
-npc_marisa-1 1220 1741 34 46 17 44
-npc_marisa-2 1258 1741 34 46 17 44
-npc_mawinie-0 1296 1741 34 46 17 44
-npc_mawinie-1 1334 1741 34 46 17 44
-npc_mawinie-2 1372 1741 34 46 17 44
-npc_mikchang-0 1410 1741 34 46 17 44
-npc_mikchang-1 1448 1741 34 46 17 44
-npc_mikchang-2 1486 1741 34 46 17 44
-npc_millie-0 1524 1741 34 46 17 44
-npc_millie-1 1827 1741 34 46 17 44
-npc_millie-2 1865 1741 34 46 17 44
-npc_namisa-0 1903 1741 34 46 17 44
-npc_namisa-1 1941 1741 34 46 17 44
-npc_namisa-2 1979 1741 34 46 17 44
-npc_niko-0 2 1742 34 46 17 44
-npc_niko-1 40 1742 34 46 17 44
-npc_niko-2 78 1742 34 46 17 44
-npc_noland-0 116 1742 34 46 17 44
-npc_noland-1 318 1742 34 46 17 44
-npc_noland-2 356 1742 34 46 17 44
-npc_puri-0 394 1742 34 46 17 44
-npc_puri-1 432 1742 34 46 17 44
-npc_puri-2 1755 1742 34 46 17 44
-npc_rawin-0 154 1743 34 46 17 44
-npc_rawin-1 192 1743 34 46 17 44
-npc_rawin-2 1619 1743 34 46 17 44
-npc_robin-0 1657 1743 34 46 17 44
-npc_robin-1 638 1790 34 46 17 44
-npc_robin-2 818 1790 34 46 17 44
-npc_roy-0 1562 1790 34 46 17 44
-npc_roy-1 1695 1790 34 46 17 44
-npc_roy-2 230 1791 34 46 17 44
-npc_set-0 268 1791 34 46 17 44
-npc_set-1 470 1791 34 46 17 44
-npc_set-2 508 1791 34 46 17 44
-npc_smith-0 546 1791 34 46 17 44
-npc_smith-1 584 1791 34 46 17 44
-npc_smith-2 676 1791 34 46 17 44
-npc_tina-0 714 1791 34 46 17 44
-npc_tina-1 752 1791 34 46 17 44
-npc_tina-2 856 1791 34 46 17 44
-npc_vitra-0 894 1791 34 46 17 44
-npc_vitra-1 932 1791 34 46 17 44
-npc_vitra-2 970 1791 34 46 17 44
-npc_wedding-0 1008 1791 34 46 17 44
-npc_wedding-1 1046 1791 34 46 17 44
-npc_wedding-2 1084 1791 34 46 17 44
-npc_zincrae-0 1122 1791 34 46 17 44
-npc_zincrae-1 1160 1791 34 46 17 44
-npc_zincrae-2 1198 1791 34 46 17 44
-p_basket 710 2350 24 22 12 20
-p_crystal 498 2177 22 26 11 24
-p_fish 204 2352 28 18 14 15
-p_fish_ice 236 2352 28 18 14 15
-p_loot 1700 2348 24 24 12 21
-p_mush_brown 738 2350 20 22 10 20
-p_mush_gold 762 2350 20 22 10 20
-p_mush_poison 786 2350 20 22 10 20
-p_mush_red 810 2350 20 22 10 20
-p_note 1578 2236 30 24 15 22
-p_shell 1280 2350 22 20 11 18
-p_starfish 1728 2348 24 24 12 22
-palm0-0 416 688 118 128 50 124
-palm0-1 1862 690 118 128 50 124
-palm1-0 860 696 118 116 70 112
-palm1-1 982 696 118 116 70 112
-palm2-0 256 542 112 142 53 138
-palm2-1 372 542 112 142 53 138
-parasol0 1374 1242 78 78 40 70
-parasol1 1456 1242 78 78 40 70
-parasol2 1754 1323 78 78 40 70
-pen 756 820 88 108 44 104
-perch 460 2101 64 34 32 24
-person0-0 1236 1791 34 46 17 44
-person0-1 1274 1791 34 46 17 44
-person0-2 1312 1791 34 46 17 44
-person1-0 1350 1791 34 46 17 44
-person1-1 1388 1791 34 46 17 44
-person1-2 1426 1791 34 46 17 44
-person10-0 1464 1791 34 46 17 44
-person10-1 1502 1791 34 46 17 44
-person10-2 1793 1791 34 46 17 44
-person11-0 1831 1791 34 46 17 44
-person11-1 1869 1791 34 46 17 44
-person11-2 1907 1791 34 46 17 44
-person2-0 1945 1791 34 46 17 44
-person2-1 1983 1791 34 46 17 44
-person2-2 2 1792 34 46 17 44
-person3-0 40 1792 34 46 17 44
-person3-1 78 1792 34 46 17 44
-person3-2 116 1792 34 46 17 44
-person4-0 306 1792 34 46 17 44
-person4-1 344 1792 34 46 17 44
-person4-2 382 1792 34 46 17 44
-person5-0 420 1792 34 46 17 44
-person5-1 1733 1792 34 46 17 44
-person5-2 154 1793 34 46 17 44
-person6-0 192 1793 34 46 17 44
-person6-1 1600 1793 34 46 17 44
-person6-2 1638 1793 34 46 17 44
-person7-0 622 1840 34 46 17 44
-person7-1 790 1840 34 46 17 44
-person7-2 1540 1840 34 46 17 44
-person8-0 1676 1840 34 46 17 44
-person8-1 230 1841 34 46 17 44
-person8-2 268 1841 34 46 17 44
-person9-0 458 1841 34 46 17 44
-person9-1 496 1841 34 46 17 44
-person9-2 534 1841 34 46 17 44
-pine0 434 1325 44 66 22 60
-pine1 482 1325 44 66 22 60
-plot_Empty 1627 1520 52 56 26 54
-pond 682 1240 132 84 66 78
-ripple-0 40 2374 34 12 17 6
-ripple-1 934 2374 34 12 17 6
-ripple-2 972 2374 34 12 17 6
-ripple-3 1010 2374 34 12 17 6
-rock0 2 2349 34 22 17 20
-rock1 306 2352 24 16 12 14
-rock2 748 2102 44 34 22 32
-roller-0 450 2372 66 12 33 7
-roller-1 520 2372 66 12 33 7
-roller-2 170 2374 66 12 33 7
-roller-3 864 2374 66 12 33 7
-rowboat 502 1691 92 46 48 40
-rug 725 1458 96 60 48 30
-sailboat-0 1614 1241 66 80 33 72
-sailboat-1 1684 1241 66 80 33 72
-sandcastle 1063 2102 46 34 23 30
-seal-0 502 1638 66 48 30 46
-seal-1 669 1638 66 48 30 46
-seal-2 855 1638 66 48 30 46
-seal-3 572 1639 66 48 30 46
-seal-4 739 1639 66 48 30 46
-seal-5 925 1639 66 48 30 46
-sealpup-0 1113 2102 46 34 21 32
-sealpup-1 1163 2102 46 34 21 32
-sealpup-2 1213 2102 46 34 21 32
-sealpup-3 1263 2102 46 34 21 32
-sealpup-4 1313 2102 46 34 21 32
-sealpup-5 1363 2102 46 34 21 32
-searock0 708 2176 46 30 23 24
-searock1 758 2176 46 30 23 24
-shelf_beer 1745 1470 56 56 28 53
-shelf_cake 1387 1520 56 56 28 53
-shelf_coin 1447 1520 56 56 28 53
-shelf_cow 1507 1520 56 56 28 53
-shelf_fish 1567 1520 56 56 28 53
-shelf_hammer 1025 1521 56 56 28 53
-shelf_heart 1085 1521 56 56 28 53
-shelf_koi 1145 1521 56 56 28 53
-shelf_log 379 1522 56 56 28 53
-shelf_orange 439 1522 56 56 28 53
-shelf_orb 499 1522 56 56 28 53
-shelf_paw 559 1522 56 56 28 53
-shelf_potion 709 1522 56 56 28 53
-shelf_seed 319 1523 56 56 28 53
-shelf_sofa 619 1523 56 56 28 53
-shells0 618 2372 18 12 9 9
-shells1 240 2374 18 12 9 9
-shop_ApeLoan 356 212 140 167 70 160
-shop_Brewery 1442 379 140 157 70 150
-shop_Building 778 380 134 157 67 150
-shop_Cake 1138 686 134 130 67 123
-shop_Construction 638 380 136 157 68 150
-shop_FishFarm 288 383 134 155 67 148
-shop_Fishing 720 687 136 129 68 122
-shop_Fortune 916 553 134 139 67 132
-shop_Livestock 1720 554 138 135 69 128
-shop_Material 1574 554 142 135 71 128
-shop_Noland 916 396 232 153 116 146
-shop_OrangeFarm 140 688 134 129 67 122
-shop_Pet 278 688 134 129 67 122
-shop_Pharmacy 152 268 132 159 66 152
-shop_Seed 2 587 134 131 67 124
-shop_Wedding 500 212 134 166 67 159
-sign_animals 1413 2102 42 34 21 32
-sign_kappa 1705 2101 50 34 25 32
-sign_plots 796 2101 52 34 26 32
-soil_bare 564 2352 16 16 8 16
-soil_dry 618 2352 16 16 8 16
-soil_wet 268 2372 16 16 8 16
-splash-0 1880 2348 36 22 18 15
-splash-1 1920 2348 36 22 18 15
-splash-2 1960 2348 36 22 18 15
-splash-3 2000 2348 36 22 18 15
-stump 55 2352 26 18 13 16
-surf-0 1828 2176 82 26 41 13
-surf-1 1914 2176 82 26 41 13
-surf-2 142 2177 82 26 41 13
-surf-3 374 2177 82 26 41 13
-surfboards 358 1328 48 62 24 57
-t_avenue 1114 1038 96 96 48 48
-t_beam 1756 2348 24 24 12 12
-t_darkwood 1948 1038 96 96 48 48
-t_dirt 612 1040 96 96 48 48
-t_dungeon 712 1040 96 96 48 48
-t_dungeon_1 1114 1138 96 96 48 48
-t_dungeon_10 1948 1138 96 96 48 48
-t_dungeon_2 258 1140 96 96 48 48
-t_dungeon_3 358 1140 96 96 48 48
-t_dungeon_4 612 1140 96 96 48 48
-t_dungeon_5 712 1140 96 96 48 48
-t_dungeon_6 812 1140 96 96 48 48
-t_dungeon_7 1214 1140 96 96 48 48
-t_dungeon_8 1314 1140 96 96 48 48
-t_dungeon_9 458 1141 96 96 48 48
-t_forest 1616 2 192 192 96 96
-t_grass 1812 2 192 192 96 96
-t_meadow 1616 198 192 192 96 96
-t_plaza 126 1142 96 96 48 48
-t_straw 912 1142 96 96 48 48
-t_street 1012 1142 96 96 48 48
-t_wood 1414 1142 96 96 48 48
-tallgrass 2000 2176 40 26 20 24
-tidepool 1836 2348 40 22 20 18
-toadstools 646 2350 30 22 15 21
-toro 1677 1641 28 48 14 45
-trail 1435 1456 192 60 96 30
-trail_brook00 778 1328 61 61 30 30
-trail_brook01 530 1330 61 61 30 30
-trail_brook02 595 1330 61 61 30 30
-trail_brook10 2 1335 61 61 30 30
-trail_brook11 1836 1337 61 61 30 30
-trail_brook12 1901 1337 61 61 30 30
-trail_brook20 1966 1337 61 61 30 30
-trail_brook21 202 1339 61 61 30 30
-trail_brook22 267 1339 61 61 30 30
-trail_home00 1496 1390 61 61 30 30
-trail_home01 1561 1391 61 61 30 30
-trail_home02 1626 1391 61 61 30 30
-trail_home10 1110 1392 61 61 30 30
-trail_home11 1175 1392 61 61 30 30
-trail_home12 778 1393 61 61 30 30
-trail_home20 332 1394 61 61 30 30
-trail_home21 660 1394 61 61 30 30
-trail_home22 990 1394 61 61 30 30
-trail_sand00 1240 1394 61 61 30 30
-trail_sand01 1305 1394 61 61 30 30
-trail_sand02 1370 1394 61 61 30 30
-trail_sand10 397 1395 61 61 30 30
-trail_sand11 462 1395 61 61 30 30
-trail_sand12 527 1395 61 61 30 30
-trail_sand20 592 1395 61 61 30 30
-trail_sand21 67 1399 61 61 30 30
-trail_sand22 132 1399 61 61 30 30
-trail_wood00 2 1400 61 61 30 30
-trail_wood01 843 1400 61 61 30 30
-trail_wood02 908 1400 61 61 30 30
-trail_wood10 1836 1402 61 61 30 30
-trail_wood11 1901 1402 61 61 30 30
-trail_wood12 1966 1402 61 61 30 30
-trail_wood20 197 1404 61 61 30 30
-trail_wood21 262 1404 61 61 30 30
-trail_wood22 1691 1405 61 61 30 30
-trash 62 1584 70 50 34 47
-tree0 1179 1457 48 60 24 56
-tree1 327 1459 48 60 24 56
-tree2 657 1459 48 60 24 56
-tree3 973 1459 48 60 24 56
-w_flake0 2040 2357 3 3 1 1
-w_flake1 2040 2348 5 5 2 2
-w_flake2 1186 2374 7 7 3 3
-w_leaf0-0 1108 2374 9 9 4 4
-w_leaf0-1 1121 2374 9 9 4 4
-w_leaf1-0 1134 2374 9 9 4 4
-w_leaf1-1 1147 2374 9 9 4 4
-w_leaf2-0 1160 2374 9 9 4 4
-w_leaf2-1 1173 2374 9 9 4 4
-w_rain 40 2349 11 21 1 20
-w_rainblown 834 2350 11 21 8 20
-w_rainslant 849 2350 11 21 4 20
-w_splash-0 1048 2374 16 10 8 7
-w_splash-1 1068 2374 16 10 8 7
-w_splash-2 1088 2374 16 10 8 7
-wall_barn 1231 1459 48 60 24 30
-wall_home 1283 1459 48 60 24 30
-wall_shop 1335 1459 48 60 24 30
-wardrobe 730 1328 44 62 22 59
-warehouse 1214 932 90 104 45 96
-well 1538 1242 60 74 30 69
-well_ring 874 1324 112 72 56 36
-wild_bird-0 1632 2176 34 28 14 23
-wild_bird-1 1670 2176 34 28 14 23
-wild_fox-0 1714 1889 56 42 29 40
-wild_fox-1 143 1890 56 42 29 40
-wild_fox-2 762 1890 56 42 29 40
-wild_fox-3 964 1890 56 42 29 40
-wild_rabbit-0 894 1935 32 40 14 38
-wild_rabbit-1 1698 1935 32 40 14 38
-wild_rabbit-2 1734 1935 32 40 14 38
-wild_rabbit-3 1770 1935 32 40 14 38
-wild_squirrel-0 1806 1935 36 38 17 36
-wild_squirrel-1 1846 1935 36 38 17 36
-wild_squirrel-2 1886 1935 36 38 17 36
-wild_squirrel-3 1926 1935 36 38 17 36
-willow 1514 1142 96 96 48 91
-workshop 1370 694 124 116 62 108
+b_RS003_dmg1 250 2 244 262 122 253
+b_RS003_dmg2 498 2 244 262 122 253
+b_RS003_ruin 746 2 244 262 122 253
+b_SE001 1264 2693 80 82 40 77
+b_SE001_dmg1 1348 2693 80 82 40 77
+b_SE001_dmg2 190 2694 80 82 40 77
+b_SE001_ruin 836 2694 80 82 40 77
+b_SE002 702 951 100 152 50 145
+b_SE002_dmg1 2 973 100 152 50 145
+b_SE002_dmg2 106 973 100 152 50 145
+b_SE002_ruin 210 973 100 152 50 145
+b_SE003 284 651 100 158 50 151
+b_SE003_dmg1 1346 787 100 158 50 151
+b_SE003_dmg2 1450 787 100 158 50 151
+b_SE003_ruin 1798 787 100 158 50 151
+b_SV001 1310 1108 92 150 46 143
+b_SV001_dmg1 1920 1108 92 150 46 143
+b_SV001_dmg2 566 1124 92 150 46 143
+b_SV001_ruin 298 1129 92 150 46 143
+b_SV002 2 1700 90 124 45 117
+b_SV002_dmg1 1950 1818 90 124 45 117
+b_SV002_dmg2 630 1819 90 124 45 117
+b_SV002_ruin 724 1819 90 124 45 117
+b_SV003 1434 2176 68 104 34 97
+b_SV003_dmg1 1506 2283 68 104 34 97
+b_SV003_dmg2 1578 2283 68 104 34 97
+b_SV003_ruin 1650 2283 68 104 34 97
+b_SV004 994 2 102 217 51 210
+b_SV004_dmg1 1100 2 102 217 51 210
+b_SV004_dmg2 1206 2 102 217 51 210
+b_SV004_ruin 1312 2 102 217 51 210
+b_UT001 394 1278 80 142 40 135
+b_UT001_dmg1 478 1278 80 142 40 135
+b_UT001_dmg2 562 1278 80 142 40 135
+b_UT001_ruin 2 1283 80 142 40 135
+b_UT002 126 2391 78 100 39 93
+b_UT002_dmg1 408 2391 78 100 39 93
+b_UT002_dmg2 490 2391 78 100 39 93
+b_UT002_ruin 876 2391 78 100 39 93
+b_UT003 302 1283 76 140 38 135
+b_UT003_dmg1 954 1409 76 140 38 135
+b_UT003_dmg2 1034 1409 76 140 38 135
+b_UT003_ruin 1114 1409 76 140 38 135
+b_UT004 2 1828 78 112 39 105
+b_UT004_dmg1 2 1944 78 112 39 105
+b_UT004_dmg2 532 1946 78 112 39 105
+b_UT004_ruin 1520 1946 78 112 39 105
+b_WATCH_TOWER 1220 1819 60 118 30 111
+b_WATCH_TOWER_dmg1 1858 1821 60 118 30 111
+b_WATCH_TOWER_dmg2 560 1824 60 118 30 111
+b_WATCH_TOWER_ruin 220 1827 60 118 30 111
+b_WT001 1956 2862 72 62 36 57
+b_WT001_dmg1 386 2863 72 62 36 57
+b_WT001_dmg2 462 2863 72 62 36 57
+b_WT001_ruin 538 2863 72 62 36 57
+b_WT002 1934 2492 100 96 50 89
+b_WT002_dmg1 572 2493 100 96 50 89
+b_WT002_dmg2 676 2493 100 96 50 89
+b_WT002_ruin 208 2494 100 96 50 89
+b_WT003 284 2390 120 100 60 93
+b_WT003_dmg1 1182 2390 120 100 60 93
+b_WT003_dmg2 1306 2390 120 100 60 93
+b_WT003_ruin 2 2391 120 100 60 93
+beachball 1540 4024 26 22 13 20
+bed 914 2863 44 62 22 59
+bed0 202 3782 58 32 29 30
+bed1 202 3818 58 32 29 30
+bed2 264 3818 58 32 29 30
+bed3 326 3818 58 32 29 30
+bed4 1092 3818 58 32 29 30
+bed5 1154 3818 58 32 29 30
+bed6 1216 3818 58 32 29 30
+bed7 1278 3818 58 32 29 30
+bench 944 3853 44 28 22 26
+birch 1208 2693 52 84 26 80
+boss_BS001-0 980 2594 128 95 59 93
+boss_BS001-1 1112 2594 128 95 59 93
+boss_BS001-2 1244 2594 128 95 59 93
+boss_BS001-3 1376 2594 128 95 59 93
+boss_BS001_down 1264 2779 114 80 57 78
+boss_BS001_hurt 1188 1690 128 125 59 123
+boss_BS001_ready 1542 1691 128 125 59 123
+boss_BS001_roar 1674 1691 128 125 59 123
+boss_BS001_soul-0 958 2391 128 99 60 93
+boss_BS001_soul-1 1430 2391 128 99 60 93
+boss_BS001_strike 1368 1689 170 125 59 123
+boss_BS002-0 1722 2284 144 100 66 98
+boss_BS002-1 1870 2284 144 100 66 98
+boss_BS002-2 628 2285 144 100 66 98
+boss_BS002-3 776 2285 144 100 66 98
+boss_BS002_down 712 2691 120 86 60 84
+boss_BS002_hurt 924 1553 144 132 66 130
+boss_BS002_ready 1072 1553 144 132 66 130
+boss_BS002_roar 1220 1554 144 132 66 130
+boss_BS002_soul-0 246 2067 144 104 67 98
+boss_BS002_soul-1 184 2175 144 104 67 98
+boss_BS002_strike 1812 1552 188 132 66 130
+boss_BS003-0 532 2175 118 104 50 101
+boss_BS003-1 950 2175 118 104 50 101
+boss_BS003-2 1072 2175 118 104 50 101
+boss_BS003-3 1514 2175 118 104 50 101
+boss_BS003_down 260 2863 122 62 50 59
+boss_BS003_hurt 1636 2175 118 104 50 101
+boss_BS003_ready 1602 1820 124 118 50 115
+boss_BS003_roar 1730 1821 124 118 50 115
+boss_BS003_soul-0 2 2063 118 108 54 101
+boss_BS003_soul-1 124 2063 118 108 54 101
+boss_BS003_strike 2 2175 178 104 50 101
+boss_BS004-0 332 2176 116 104 56 101
+boss_BS004-1 1194 2176 116 104 56 101
+boss_BS004-2 1314 2176 116 104 56 101
+boss_BS004-3 1758 2176 116 104 56 101
+boss_BS004_down 340 2994 118 58 56 55
+boss_BS004_hurt 1878 2176 116 104 56 101
+boss_BS004_ready 436 1824 120 118 56 115
+boss_BS004_roar 96 1827 120 118 56 115
+boss_BS004_soul-0 1520 2063 116 108 56 101
+boss_BS004_soul-1 1640 2063 116 108 56 101
+boss_BS004_strike 614 1947 150 110 56 107
+boss_BS005-0 1118 2065 128 106 62 103
+boss_BS005-1 400 2066 128 106 62 103
+boss_BS005-2 1250 2066 128 106 62 103
+boss_BS005-3 1382 2066 128 106 62 103
+boss_BS005_down 2 3001 118 56 56 53
+boss_BS005_hurt 1872 2066 128 106 62 103
+boss_BS005_ready 630 1689 128 126 62 123
+boss_BS005_roar 762 1689 128 126 62 123
+boss_BS005_soul-0 84 1949 128 110 62 103
+boss_BS005_soul-1 614 2061 128 110 62 103
+boss_BS005_strike 950 2065 164 106 62 103
+boss_burst-0 1602 1943 150 116 75 110
+boss_burst-1 1756 1943 150 116 75 110
+boss_burst-2 818 1945 150 116 75 110
+boss_burst-3 972 1945 150 116 75 110
+boss_burst-4 1126 1945 150 116 75 110
+boss_dust-0 340 3056 150 56 75 34
+boss_dust-1 494 3056 150 56 75 34
+boss_dust-2 648 3056 150 56 75 34
+boss_dust-3 802 3056 150 56 75 34
+boss_rift-0 377 3530 84 40 42 21
+boss_rift-1 265 3574 84 40 42 21
+boss_rift-2 353 3574 84 40 42 21
+boss_rift-3 1907 3574 84 40 42 21
+boulder0 1248 3701 52 36 26 32
+boulder1 1574 3702 38 36 19 32
+boulder2 998 3701 64 36 32 32
+bridge 1620 2862 116 66 58 34
+bridge_rail 1106 3854 116 26 58 24
+buoy-0 872 3853 22 30 11 25
+buoy-1 898 3853 22 30 11 25
+bush0 848 3887 30 24 15 22
+bush1 1930 3854 30 26 15 24
+butterfly-0 268 4026 16 14 8 12
+butterfly-1 288 4026 16 14 8 12
+campfire-0 456 3174 62 50 31 44
+campfire-1 522 3174 62 50 31 44
+campfire-2 588 3174 62 50 31 44
+campfire-3 654 3174 62 50 31 44
+cascade 110 2781 60 76 30 68
+cliff 1418 218 560 206 280 202
+coral0 992 3853 34 28 17 25
+coral1 1030 3853 34 28 17 25
+coral2 194 3854 34 28 17 25
+counter 265 3530 108 40 54 37
+crab-0 1666 3854 34 26 17 24
+crab-1 1704 3854 34 26 17 24
+crop_Apple_0 1321 3575 26 38 13 34
+crop_Apple_0a 1351 3575 26 38 13 34
+crop_Apple_0b 1381 3575 26 38 13 34
+crop_Apple_1 1411 3575 26 38 13 34
+crop_Apple_1a 1441 3575 26 38 13 34
+crop_Apple_1b 1471 3575 26 38 13 34
+crop_Apple_2 1556 3575 26 38 13 34
+crop_Apple_2a 1661 3575 26 38 13 34
+crop_Apple_2b 1691 3575 26 38 13 34
+crop_Apple_3 1721 3575 26 38 13 34
+crop_Apple_3a 1751 3575 26 38 13 34
+crop_Apple_3b 1859 3575 26 38 13 34
+crop_Apple_dry 645 3617 26 38 13 34
+crop_BellPepper_0 675 3617 26 38 13 34
+crop_BellPepper_0a 705 3617 26 38 13 34
+crop_BellPepper_0b 735 3617 26 38 13 34
+crop_BellPepper_1 765 3617 26 38 13 34
+crop_BellPepper_1a 795 3617 26 38 13 34
+crop_BellPepper_1b 825 3617 26 38 13 34
+crop_BellPepper_2 855 3617 26 38 13 34
+crop_BellPepper_2a 885 3617 26 38 13 34
+crop_BellPepper_2b 915 3617 26 38 13 34
+crop_BellPepper_3 945 3617 26 38 13 34
+crop_BellPepper_3a 975 3617 26 38 13 34
+crop_BellPepper_3b 1005 3617 26 38 13 34
+crop_BellPepper_dry 1035 3617 26 38 13 34
+crop_Catnip_0 1065 3617 26 38 13 34
+crop_Catnip_0a 1095 3617 26 38 13 34
+crop_Catnip_0b 1125 3617 26 38 13 34
+crop_Catnip_1 1155 3617 26 38 13 34
+crop_Catnip_1a 1185 3617 26 38 13 34
+crop_Catnip_1b 1215 3617 26 38 13 34
+crop_Catnip_2 1245 3617 26 38 13 34
+crop_Catnip_2a 1275 3617 26 38 13 34
+crop_Catnip_2b 1305 3617 26 38 13 34
+crop_Catnip_3 1335 3617 26 38 13 34
+crop_Catnip_3a 1365 3617 26 38 13 34
+crop_Catnip_3b 1395 3617 26 38 13 34
+crop_Catnip_dry 1425 3617 26 38 13 34
+crop_Chili_0 1455 3617 26 38 13 34
+crop_Chili_0a 1485 3617 26 38 13 34
+crop_Chili_0b 1515 3617 26 38 13 34
+crop_Chili_1 1545 3617 26 38 13 34
+crop_Chili_1a 1575 3617 26 38 13 34
+crop_Chili_1b 1661 3617 26 38 13 34
+crop_Chili_2 1691 3617 26 38 13 34
+crop_Chili_2a 1721 3617 26 38 13 34
+crop_Chili_2b 1751 3617 26 38 13 34
+crop_Chili_3 1781 3617 26 38 13 34
+crop_Chili_3a 1811 3617 26 38 13 34
+crop_Chili_3b 1841 3617 26 38 13 34
+crop_Chili_dry 1871 3617 26 38 13 34
+crop_Cucumber_0 238 3618 26 38 13 34
+crop_Cucumber_0a 268 3618 26 38 13 34
+crop_Cucumber_0b 298 3618 26 38 13 34
+crop_Cucumber_1 328 3618 26 38 13 34
+crop_Cucumber_1a 358 3618 26 38 13 34
+crop_Cucumber_1b 388 3618 26 38 13 34
+crop_Cucumber_2 418 3618 26 38 13 34
+crop_Cucumber_2a 448 3618 26 38 13 34
+crop_Cucumber_2b 1605 3618 26 38 13 34
+crop_Cucumber_3 1901 3618 26 38 13 34
+crop_Cucumber_3a 1931 3618 26 38 13 34
+crop_Cucumber_3b 1961 3618 26 38 13 34
+crop_Cucumber_dry 1991 3618 26 38 13 34
+crop_Grape_0 2 3619 26 38 13 34
+crop_Grape_0a 32 3619 26 38 13 34
+crop_Grape_0b 62 3619 26 38 13 34
+crop_Grape_1 92 3619 26 38 13 34
+crop_Grape_1a 122 3619 26 38 13 34
+crop_Grape_1b 152 3619 26 38 13 34
+crop_Grape_2 182 3619 26 38 13 34
+crop_Grape_2a 478 3619 26 38 13 34
+crop_Grape_2b 508 3619 26 38 13 34
+crop_Grape_3 538 3619 26 38 13 34
+crop_Grape_3a 568 3619 26 38 13 34
+crop_Grape_3b 598 3619 26 38 13 34
+crop_Grape_dry 628 3659 26 38 13 34
+crop_Grass_0 658 3659 26 38 13 34
+crop_Grass_0a 688 3659 26 38 13 34
+crop_Grass_0b 718 3659 26 38 13 34
+crop_Grass_1 748 3659 26 38 13 34
+crop_Grass_1a 778 3659 26 38 13 34
+crop_Grass_1b 808 3659 26 38 13 34
+crop_Grass_2 838 3659 26 38 13 34
+crop_Grass_2a 868 3659 26 38 13 34
+crop_Grass_2b 898 3659 26 38 13 34
+crop_Grass_3 928 3659 26 38 13 34
+crop_Grass_3a 958 3659 26 38 13 34
+crop_Grass_3b 988 3659 26 38 13 34
+crop_Grass_dry 1018 3659 26 38 13 34
+crop_Lettuce_0 1048 3659 26 38 13 34
+crop_Lettuce_0a 1078 3659 26 38 13 34
+crop_Lettuce_0b 1108 3659 26 38 13 34
+crop_Lettuce_1 1138 3659 26 38 13 34
+crop_Lettuce_1a 1168 3659 26 38 13 34
+crop_Lettuce_1b 1198 3659 26 38 13 34
+crop_Lettuce_2 1228 3659 26 38 13 34
+crop_Lettuce_2a 1258 3659 26 38 13 34
+crop_Lettuce_2b 1288 3659 26 38 13 34
+crop_Lettuce_3 1318 3659 26 38 13 34
+crop_Lettuce_3a 1348 3659 26 38 13 34
+crop_Lettuce_3b 1378 3659 26 38 13 34
+crop_Lettuce_dry 1408 3659 26 38 13 34
+crop_MagicFruit_0 1438 3659 26 38 13 34
+crop_MagicFruit_0a 1468 3659 26 38 13 34
+crop_MagicFruit_0b 1498 3659 26 38 13 34
+crop_MagicFruit_1 1528 3659 26 38 13 34
+crop_MagicFruit_1a 1558 3659 26 38 13 34
+crop_MagicFruit_1b 1635 3659 26 38 13 34
+crop_MagicFruit_2 1665 3659 26 38 13 34
+crop_MagicFruit_2a 1695 3659 26 38 13 34
+crop_MagicFruit_2b 1725 3659 26 38 13 34
+crop_MagicFruit_3 1755 3659 26 38 13 34
+crop_MagicFruit_3a 1785 3659 26 38 13 34
+crop_MagicFruit_3b 1815 3659 26 38 13 34
+crop_MagicFruit_dry 1845 3659 26 38 13 34
+crop_RedBean_0 212 3660 26 38 13 34
+crop_RedBean_0a 242 3660 26 38 13 34
+crop_RedBean_0b 272 3660 26 38 13 34
+crop_RedBean_1 302 3660 26 38 13 34
+crop_RedBean_1a 332 3660 26 38 13 34
+crop_RedBean_1b 362 3660 26 38 13 34
+crop_RedBean_2 392 3660 26 38 13 34
+crop_RedBean_2a 422 3660 26 38 13 34
+crop_RedBean_2b 1588 3660 26 38 13 34
+crop_RedBean_3 1875 3660 26 38 13 34
+crop_RedBean_3a 1905 3660 26 38 13 34
+crop_RedBean_3b 1935 3660 26 38 13 34
+crop_RedBean_dry 1965 3660 26 38 13 34
+crop_Tomato_0 1995 3660 26 38 13 34
+crop_Tomato_0a 2 3661 26 38 13 34
+crop_Tomato_0b 32 3661 26 38 13 34
+crop_Tomato_1 62 3661 26 38 13 34
+crop_Tomato_1a 92 3661 26 38 13 34
+crop_Tomato_1b 122 3661 26 38 13 34
+crop_Tomato_2 152 3661 26 38 13 34
+crop_Tomato_2a 182 3661 26 38 13 34
+crop_Tomato_2b 452 3661 26 38 13 34
+crop_Tomato_3 482 3661 26 38 13 34
+crop_Tomato_3a 512 3661 26 38 13 34
+crop_Tomato_3b 542 3661 26 38 13 34
+crop_Tomato_dry 572 3661 26 38 13 34
+d_bossdoor 786 3174 58 50 29 48
+d_chest 1964 3854 28 26 14 24
+d_chest_open 1996 3854 28 26 14 24
+d_lava_1-0 916 3887 24 24 12 12
+d_lava_1-1 574 3911 24 24 12 12
+d_lava_10-0 1096 3912 24 24 12 12
+d_lava_10-1 1124 3912 24 24 12 12
+d_lava_2-0 1152 3912 24 24 12 12
+d_lava_2-1 1180 3912 24 24 12 12
+d_lava_3-0 1208 3912 24 24 12 12
+d_lava_3-1 1236 3912 24 24 12 12
+d_lava_4-0 1264 3912 24 24 12 12
+d_lava_4-1 1292 3912 24 24 12 12
+d_lava_5-0 1320 3912 24 24 12 12
+d_lava_5-1 1348 3912 24 24 12 12
+d_lava_6-0 1376 3912 24 24 12 12
+d_lava_6-1 1404 3912 24 24 12 12
+d_lava_7-0 1432 3912 24 24 12 12
+d_lava_7-1 1460 3912 24 24 12 12
+d_lava_8-0 1488 3912 24 24 12 12
+d_lava_8-1 1516 3912 24 24 12 12
+d_lava_9-0 1544 3912 24 24 12 12
+d_lava_9-1 1572 3912 24 24 12 12
+d_light_1-0 2020 3702 22 36 11 22
+d_light_1-1 180 3703 22 36 11 22
+d_light_1-2 910 3741 22 36 11 22
+d_light_10-0 936 3741 22 36 11 22
+d_light_10-1 962 3741 22 36 11 22
+d_light_10-2 988 3741 22 36 11 22
+d_light_2-0 1014 3741 22 36 11 22
+d_light_2-1 1040 3741 22 36 11 22
+d_light_2-2 1066 3741 22 36 11 22
+d_light_3-0 1092 3741 22 36 11 22
+d_light_3-1 1118 3741 22 36 11 22
+d_light_3-2 1144 3741 22 36 11 22
+d_light_4-0 1170 3741 22 36 11 22
+d_light_4-1 1196 3741 22 36 11 22
+d_light_4-2 1222 3741 22 36 11 22
+d_light_5-0 1248 3741 22 36 11 22
+d_light_5-1 1274 3741 22 36 11 22
+d_light_5-2 1300 3741 22 36 11 22
+d_light_6-0 1326 3741 22 36 11 22
+d_light_6-1 1352 3741 22 36 11 22
+d_light_6-2 1378 3741 22 36 11 22
+d_light_7-0 1404 3741 22 36 11 22
+d_light_7-1 1430 3741 22 36 11 22
+d_light_7-2 1456 3741 22 36 11 22
+d_light_8-0 1482 3741 22 36 11 22
+d_light_8-1 1508 3741 22 36 11 22
+d_light_8-2 1534 3741 22 36 11 22
+d_light_9-0 1616 3741 22 36 11 22
+d_light_9-1 1642 3741 22 36 11 22
+d_light_9-2 1668 3741 22 36 11 22
+d_litter_10_0 1454 3884 34 24 17 12
+d_litter_10_1 1492 3884 34 24 17 12
+d_litter_10_2 1530 3884 34 24 17 12
+d_litter_10_3 1568 3884 34 24 17 12
+d_litter_1_0 1606 3884 34 24 17 12
+d_litter_1_1 1644 3884 34 24 17 12
+d_litter_1_2 1682 3884 34 24 17 12
+d_litter_1_3 1720 3884 34 24 17 12
+d_litter_2_0 1758 3884 34 24 17 12
+d_litter_2_1 1796 3884 34 24 17 12
+d_litter_2_2 1834 3884 34 24 17 12
+d_litter_2_3 1872 3884 34 24 17 12
+d_litter_3_0 1910 3884 34 24 17 12
+d_litter_3_1 1948 3884 34 24 17 12
+d_litter_3_2 1986 3884 34 24 17 12
+d_litter_3_3 2 3885 34 24 17 12
+d_litter_4_0 40 3885 34 24 17 12
+d_litter_4_1 78 3885 34 24 17 12
+d_litter_4_2 116 3885 34 24 17 12
+d_litter_4_3 154 3885 34 24 17 12
+d_litter_5_0 384 3885 34 24 17 12
+d_litter_5_1 422 3885 34 24 17 12
+d_litter_5_2 460 3885 34 24 17 12
+d_litter_5_3 498 3885 34 24 17 12
+d_litter_6_0 536 3885 34 24 17 12
+d_litter_6_1 944 3885 34 24 17 12
+d_litter_6_2 982 3885 34 24 17 12
+d_litter_6_3 1020 3885 34 24 17 12
+d_litter_7_0 192 3886 34 24 17 12
+d_litter_7_1 230 3886 34 24 17 12
+d_litter_7_2 268 3886 34 24 17 12
+d_litter_7_3 306 3886 34 24 17 12
+d_litter_8_0 344 3886 34 24 17 12
+d_litter_8_1 1058 3886 34 24 17 12
+d_litter_8_2 620 3887 34 24 17 12
+d_litter_8_3 658 3887 34 24 17 12
+d_litter_9_0 696 3887 34 24 17 12
+d_litter_9_1 734 3887 34 24 17 12
+d_litter_9_2 772 3887 34 24 17 12
+d_litter_9_3 810 3887 34 24 17 12
+d_portal_off 1094 3280 38 46 19 43
+d_portal_on-0 1136 3280 38 46 19 43
+d_portal_on-1 1178 3280 38 46 19 43
+d_spikes 1600 3912 24 24 12 12
+d_stairs 1986 3818 30 32 15 16
+d_stairs_up 2 3819 30 32 15 16
+d_tree 2 3061 44 56 22 53
+d_tree_8 50 3061 44 56 22 53
+d_wall_1 1150 3781 24 33 12 12
+d_wall_10 1178 3781 24 33 12 12
+d_wall_2 1206 3781 24 33 12 12
+d_wall_3 1234 3781 24 33 12 12
+d_wall_4 1262 3781 24 33 12 12
+d_wall_5 1290 3781 24 33 12 12
+d_wall_6 1318 3781 24 33 12 12
+d_wall_7 1346 3781 24 33 12 12
+d_wall_8 1374 3781 24 33 12 12
+d_wall_9 1402 3781 24 33 12 12
+d_wallb_1 1430 3781 24 33 12 12
+d_wallb_10 1458 3781 24 33 12 12
+d_wallb_2 1486 3781 24 33 12 12
+d_wallb_3 1514 3781 24 33 12 12
+d_wallb_4 1612 3781 24 33 12 12
+d_wallb_5 1640 3781 24 33 12 12
+d_wallb_6 1668 3781 24 33 12 12
+d_wallb_7 1696 3781 24 33 12 12
+d_wallb_8 1724 3781 24 33 12 12
+d_wallb_9 1752 3781 24 33 12 12
+d_walltop_1 1628 3912 24 24 12 12
+d_walltop_10 1656 3912 24 24 12 12
+d_walltop_2 1684 3912 24 24 12 12
+d_walltop_3 1712 3912 24 24 12 12
+d_walltop_4 1740 3912 24 24 12 12
+d_walltop_5 1768 3912 24 24 12 12
+d_walltop_6 1796 3912 24 24 12 12
+d_walltop_7 1824 3912 24 24 12 12
+d_walltop_8 1852 3912 24 24 12 12
+d_walltop_9 1880 3912 24 24 12 12
+deco_sp 1908 3912 24 24 12 23
+deco_wall 2 3855 24 26 12 25
+deco_wf 1936 3912 24 24 12 23
+deco_wp 1964 3912 24 24 12 23
+deer-0 1192 2851 56 66 24 64
+deer-1 854 2862 56 66 24 64
+deer-2 1740 2862 56 66 24 64
+deer-3 1800 2862 56 66 24 64
+driftwood 576 3855 68 24 34 20
+duck-0 140 4025 26 18 13 15
+duck-1 430 4025 26 18 13 15
+dunegrass0 1742 3854 34 26 17 23
+dunegrass1 1780 3854 34 26 17 23
+dunegrass2 1818 3854 34 26 17 23
+eldertree 1626 428 196 188 98 180
+exit_mat 1890 3742 60 34 30 17
+falls 1418 2 170 212 85 188
+fence 1178 4024 48 22 24 21
+fence_side 2030 3742 8 34 4 33
+fern 1414 3884 36 24 18 22
+fir0 1958 2592 56 92 28 87
+fir1 114 2595 56 92 28 87
+fir_snow 820 2595 56 92 28 87
+fishnets 1814 2997 58 56 29 51
+fishrack 96 3174 68 50 34 45
+floe-0 842 3701 74 36 37 16
+floe-1 920 3701 74 36 37 16
+floor_lamp 1488 3229 26 48 13 46
+flowers0 490 4025 34 16 17 15
+flowers1 898 4025 34 16 17 15
+flowers2 936 4025 34 16 17 15
+flowers3 170 4026 34 16 17 15
+furn_BED_01 1826 3479 30 46 15 44
+furn_BED_02 268 3480 30 46 15 44
+furn_BED_03 302 3480 30 46 15 44
+furn_BED_04 336 3480 30 46 15 44
+furn_BED_05 370 3480 30 46 15 44
+furn_BED_06 404 3480 30 46 15 44
+furn_BED_07 438 3480 30 46 15 44
+furn_BED_08 472 3480 30 46 15 44
+furn_CLAMP_01 836 3781 28 34 14 32
+furn_CLAMP_02 868 3781 28 34 14 32
+furn_CLAMP_03 900 3781 28 34 14 32
+furn_CLAMP_04 932 3781 28 34 14 32
+furn_CLAMP_05 964 3781 28 34 14 32
+furn_CLAMP_06 996 3781 28 34 14 32
+furn_CLAMP_07 1028 3781 28 34 14 32
+furn_CLAMP_08 1060 3781 28 34 14 32
+furn_DCHAIR_01 1694 3741 22 36 11 34
+furn_DCHAIR_02 1720 3741 22 36 11 34
+furn_DCHAIR_03 1746 3741 22 36 11 34
+furn_DCHAIR_04 1772 3741 22 36 11 34
+furn_DCHAIR_05 1798 3741 22 36 11 34
+furn_DCHAIR_06 206 3742 22 36 11 34
+furn_DCHAIR_07 232 3742 22 36 11 34
+furn_DCHAIR_08 258 3742 22 36 11 34
+furn_DLAMP_01 80 3855 20 26 10 24
+furn_DLAMP_02 104 3855 20 26 10 24
+furn_DLAMP_03 128 3855 20 26 10 24
+furn_DLAMP_04 152 3855 20 26 10 24
+furn_DLAMP_05 384 3855 20 26 10 24
+furn_DLAMP_06 408 3855 20 26 10 24
+furn_DLAMP_07 432 3855 20 26 10 24
+furn_DLAMP_08 456 3855 20 26 10 24
+furn_DTABLE_01 56 3743 48 34 24 32
+furn_DTABLE_02 108 3743 48 34 24 32
+furn_DTABLE_03 418 3743 48 34 24 32
+furn_DTABLE_04 470 3743 48 34 24 32
+furn_DTABLE_05 522 3743 48 34 24 32
+furn_DTABLE_06 574 3743 48 34 24 32
+furn_DTABLE_07 626 3743 48 34 24 32
+furn_DTABLE_08 678 3743 48 34 24 32
+furn_FEST_01 1694 4024 48 20 24 18
+furn_FEST_02 1746 4024 48 20 24 18
+furn_FEST_03 1798 4024 48 20 24 18
+furn_FEST_04 1850 4024 48 20 24 18
+furn_FEST_05 1902 4024 48 20 24 18
+furn_FEST_06 1954 4024 48 20 24 18
+furn_FEST_07 2 4025 48 20 24 18
+furn_FEST_08 54 4025 48 20 24 18
+furn_FLAMP_01 2018 3173 26 50 13 48
+furn_FLAMP_02 2018 3227 26 50 13 48
+furn_FLAMP_03 116 3228 26 50 13 48
+furn_FLAMP_04 146 3228 26 50 13 48
+furn_FLAMP_05 176 3228 26 50 13 48
+furn_FLAMP_06 206 3228 26 50 13 48
+furn_FLAMP_07 236 3228 26 50 13 48
+furn_FLAMP_08 266 3228 26 50 13 48
+furn_FLOOR_01 1992 3912 24 24 12 12
+furn_FLOOR_02 2020 3912 24 24 12 12
+furn_FLOOR_03 2 3913 24 24 12 12
+furn_FLOOR_04 30 3913 24 24 12 12
+furn_FLOOR_05 58 3913 24 24 12 12
+furn_FLOOR_06 86 3913 24 24 12 12
+furn_FLOOR_07 114 3913 24 24 12 12
+furn_FLOOR_08 142 3913 24 24 12 12
+furn_FRIDGE_01 1670 3228 28 48 14 46
+furn_FRIDGE_02 1702 3228 28 48 14 46
+furn_FRIDGE_03 902 3229 28 48 14 46
+furn_FRIDGE_04 934 3229 28 48 14 46
+furn_FRIDGE_05 966 3229 28 48 14 46
+furn_FRIDGE_06 998 3229 28 48 14 46
+furn_FRIDGE_07 1030 3229 28 48 14 46
+furn_FRIDGE_08 1062 3229 28 48 14 46
+furn_KITCHEN_01 730 3743 48 34 24 32
+furn_KITCHEN_02 782 3743 48 34 24 32
+furn_KITCHEN_03 284 3780 48 34 24 32
+furn_KITCHEN_04 336 3780 48 34 24 32
+furn_KITCHEN_05 1560 3780 48 34 24 32
+furn_KITCHEN_06 1824 3780 48 34 24 32
+furn_KITCHEN_07 1876 3780 48 34 24 32
+furn_KITCHEN_08 1928 3780 48 34 24 32
+furn_OVEN_01 1033 3575 32 38 16 36
+furn_OVEN_02 1069 3575 32 38 16 36
+furn_OVEN_03 1105 3575 32 38 16 36
+furn_OVEN_04 1141 3575 32 38 16 36
+furn_OVEN_05 1177 3575 32 38 16 36
+furn_OVEN_06 1213 3575 32 38 16 36
+furn_OVEN_07 1249 3575 32 38 16 36
+furn_OVEN_08 1285 3575 32 38 16 36
+furn_PLANT_01 602 3701 26 38 13 36
+furn_PLANT_02 632 3701 26 38 13 36
+furn_PLANT_03 662 3701 26 38 13 36
+furn_PLANT_04 692 3701 26 38 13 36
+furn_PLANT_05 722 3701 26 38 13 36
+furn_PLANT_06 752 3701 26 38 13 36
+furn_PLANT_07 782 3701 26 38 13 36
+furn_PLANT_08 812 3701 26 38 13 36
+furn_SHELF_01 848 3174 36 50 18 48
+furn_SHELF_02 888 3174 36 50 18 48
+furn_SHELF_03 1136 3174 36 50 18 48
+furn_SHELF_04 1176 3174 36 50 18 48
+furn_SHELF_05 1216 3174 36 50 18 48
+furn_SHELF_06 1256 3174 36 50 18 48
+furn_SHELF_07 1296 3174 36 50 18 48
+furn_SHELF_08 1336 3174 36 50 18 48
+furn_SOFA_01 1452 3818 48 32 24 30
+furn_SOFA_02 1504 3818 48 32 24 30
+furn_SOFA_03 1556 3818 48 32 24 30
+furn_SOFA_04 1608 3818 48 32 24 30
+furn_SOFA_05 1660 3818 48 32 24 30
+furn_SOFA_06 1712 3818 48 32 24 30
+furn_SOFA_07 1764 3818 48 32 24 30
+furn_SOFA_08 1816 3818 48 32 24 30
+furn_STAT_01 1222 3480 26 44 13 42
+furn_STAT_02 1252 3480 26 44 13 42
+furn_STAT_03 1282 3480 26 44 13 42
+furn_STAT_04 1312 3480 26 44 13 42
+furn_STAT_05 1342 3480 26 44 13 42
+furn_STAT_06 1372 3480 26 44 13 42
+furn_STAT_07 1560 3480 26 44 13 42
+furn_STAT_08 1590 3480 26 44 13 42
+furn_TVTABLE_01 576 3883 40 24 20 22
+furn_TVTABLE_02 1106 3884 40 24 20 22
+furn_TVTABLE_03 1150 3884 40 24 20 22
+furn_TVTABLE_04 1194 3884 40 24 20 22
+furn_TVTABLE_05 1238 3884 40 24 20 22
+furn_TVTABLE_06 1282 3884 40 24 20 22
+furn_TVTABLE_07 1326 3884 40 24 20 22
+furn_TVTABLE_08 1370 3884 40 24 20 22
+furn_TV_01 798 3819 36 30 18 29
+furn_TV_02 838 3819 36 30 18 29
+furn_TV_03 878 3819 36 30 18 29
+furn_TV_04 918 3819 36 30 18 29
+furn_TV_05 958 3819 36 30 18 29
+furn_TV_06 998 3819 36 30 18 29
+furn_TV_07 1038 3819 36 30 18 29
+furn_TV_08 656 3853 36 30 18 29
+furn_VASE_01 2020 3818 18 32 9 30
+furn_VASE_02 172 3819 18 32 9 30
+furn_VASE_03 524 3819 18 32 9 30
+furn_VASE_04 546 3819 18 32 9 30
+furn_VASE_05 568 3819 18 32 9 30
+furn_VASE_06 590 3819 18 32 9 30
+furn_VASE_07 612 3819 18 32 9 30
+furn_VASE_08 634 3819 18 32 9 30
+furn_WALL_01 382 3913 24 24 12 12
+furn_WALL_02 410 3913 24 24 12 12
+furn_WALL_03 438 3913 24 24 12 12
+furn_WALL_04 466 3913 24 24 12 12
+furn_WALL_05 494 3913 24 24 12 12
+furn_WALL_06 522 3913 24 24 12 12
+furn_WALL_07 944 3913 24 24 12 12
+furn_WALL_08 972 3913 24 24 12 12
+furn_WARD_01 1376 3174 34 50 17 48
+furn_WARD_02 1414 3174 34 50 17 48
+furn_WARD_03 1622 3174 34 50 17 48
+furn_WARD_04 1660 3174 34 50 17 48
+furn_WARD_05 1698 3174 34 50 17 48
+furn_WARD_06 928 3175 34 50 17 48
+furn_WARD_07 966 3175 34 50 17 48
+furn_WARD_08 1004 3175 34 50 17 48
+furn_WASH_01 412 3702 30 36 15 34
+furn_WASH_02 146 3703 30 36 15 34
+furn_WASH_03 446 3703 30 36 15 34
+furn_WASH_04 480 3703 30 36 15 34
+furn_WASH_05 514 3703 30 36 15 34
+furn_WASH_06 548 3703 30 36 15 34
+furn_WASH_07 842 3741 30 36 15 34
+furn_WASH_08 876 3741 30 36 15 34
+furn_WIN_01 36 3819 30 32 15 31
+furn_WIN_02 70 3819 30 32 15 31
+furn_WIN_03 104 3819 30 32 15 31
+furn_WIN_04 138 3819 30 32 15 31
+furn_WIN_05 388 3819 30 32 15 31
+furn_WIN_06 422 3819 30 32 15 31
+furn_WIN_07 456 3819 30 32 15 31
+furn_WIN_08 490 3819 30 32 15 31
+furn_XMAS_01 816 3116 36 54 18 52
+furn_XMAS_02 856 3116 36 54 18 52
+furn_XMAS_03 896 3116 36 54 18 52
+furn_XMAS_04 936 3117 36 54 18 52
+furn_XMAS_05 976 3117 36 54 18 52
+furn_XMAS_06 1016 3117 36 54 18 52
+furn_XMAS_07 1056 3117 36 54 18 52
+furn_XMAS_08 1096 3117 36 54 18 52
+furniture 1184 3480 34 44 17 41
+g_ClayDeposit 232 3854 34 28 17 25
+g_GrassBush 1894 3854 32 26 16 24
+g_IronDeposit 270 3854 34 28 17 25
+g_Rock 308 3854 34 28 17 25
+g_Tree 1442 2993 48 60 24 56
+gate_dungeon 410 2595 96 92 48 84
+gate_forest 494 2781 84 78 42 72
+gate_home 582 2781 84 78 42 72
+gate_lake 670 2781 84 78 42 72
+gate_market 940 2781 84 78 42 72
+gazebo 284 1947 112 116 56 108
+grand0 654 2177 90 104 44 99
+grand1 748 2177 90 104 44 99
+grand2 842 2177 90 104 44 99
+grand3 2 2283 90 104 44 99
+grand4 96 2283 90 104 44 99
+grand5 190 2283 90 104 44 99
+gull-0 1340 3818 52 32 23 26
+gull-1 1396 3818 52 32 23 26
+gullstand-0 1910 3818 34 32 15 30
+gullstand-1 1948 3818 34 32 15 30
+hammock 1175 2993 104 60 52 55
+hand_FlowerFeed-0 880 4027 13 9 6 8
+hand_FlowerFeed-1 724 4043 13 7 6 6
+hand_FlowerFeed-2 848 4043 13 4 6 3
+hand_StrawFeed-0 880 4040 13 9 6 8
+hand_StrawFeed-1 741 4043 13 7 6 6
+hand_StrawFeed-2 2032 4043 13 4 6 3
+handcart 441 3574 56 40 28 36
+hay 696 3853 36 30 18 28
+hero_HR000-0 1582 3279 34 46 17 44
+hero_HR000-1 1220 3280 34 46 17 44
+hero_HR000-2 1258 3280 34 46 17 44
+hero_HR000_down 1304 3701 50 36 24 33
+hero_HR000_hurt 544 3280 46 46 23 44
+hero_HR000_soul-0 1042 3175 34 50 14 44
+hero_HR000_soul-1 1080 3175 34 50 14 44
+hero_HR000_work-0 1296 3280 34 46 17 44
+hero_HR000_work-1 1334 3280 34 46 17 44
+hero_HR000_work-2 1372 3280 34 46 17 44
+hero_HR000_work-3 1410 3280 34 46 17 44
+hero_HR000_work-4 1620 3280 34 46 17 44
+hero_HR000_work-5 1658 3280 34 46 17 44
+hero_HR000_work-6 1696 3280 34 46 17 44
+hero_HR000_work-7 2 3281 34 46 17 44
+hero_HR000_work-8 40 3281 34 46 17 44
+hero_HR000_work-9 894 3281 34 46 17 44
+hero_HR001-0 932 3281 34 46 17 44
+hero_HR001-1 970 3281 34 46 17 44
+hero_HR001-2 1008 3281 34 46 17 44
+hero_HR001_down 1358 3701 50 36 24 33
+hero_HR001_hurt 594 3280 46 46 23 44
+hero_HR001_soul-0 1506 3175 34 50 16 44
+hero_HR001_soul-1 1544 3175 34 50 16 44
+hero_HR001_work-0 1046 3281 34 46 17 44
+hero_HR001_work-1 1448 3281 34 46 17 44
+hero_HR001_work-2 1926 3281 34 46 17 44
+hero_HR001_work-3 1964 3281 34 46 17 44
+hero_HR001_work-4 2002 3281 34 46 17 44
+hero_HR001_work-5 78 3282 34 46 17 44
+hero_HR001_work-6 116 3282 34 46 17 44
+hero_HR001_work-7 154 3282 34 46 17 44
+hero_HR001_work-8 192 3282 34 46 17 44
+hero_HR001_work-9 230 3282 34 46 17 44
+hero_HR002-0 1486 3329 34 46 17 44
+hero_HR002-1 1524 3329 34 46 17 44
+hero_HR002-2 1562 3329 34 46 17 44
+hero_HR002_down 1412 3701 50 36 24 33
+hero_HR002_hurt 644 3280 46 46 23 44
+hero_HR002_soul-0 1582 3175 34 50 16 44
+hero_HR002_soul-1 304 3176 34 50 16 44
+hero_HR002_work-0 1734 3329 34 46 17 44
+hero_HR002_work-1 1772 3329 34 46 17 44
+hero_HR002_work-2 1810 3329 34 46 17 44
+hero_HR002_work-3 1848 3329 34 46 17 44
+hero_HR002_work-4 1886 3329 34 46 17 44
+hero_HR002_work-5 268 3330 34 46 17 44
+hero_HR002_work-6 306 3330 34 46 17 44
+hero_HR002_work-7 344 3330 34 46 17 44
+hero_HR002_work-8 382 3330 34 46 17 44
+hero_HR002_work-9 420 3330 34 46 17 44
+hero_HR003-0 458 3330 34 46 17 44
+hero_HR003-1 496 3330 34 46 17 44
+hero_HR003-2 534 3330 34 46 17 44
+hero_HR003_down 1466 3701 50 36 24 33
+hero_HR003_hurt 694 3280 46 46 23 44
+hero_HR003_soul-0 342 3176 34 50 16 44
+hero_HR003_soul-1 380 3176 34 50 16 44
+hero_HR003_work-0 572 3330 34 46 17 44
+hero_HR003_work-1 610 3330 34 46 17 44
+hero_HR003_work-2 648 3330 34 46 17 44
+hero_HR003_work-3 686 3330 34 46 17 44
+hero_HR003_work-4 724 3330 34 46 17 44
+hero_HR003_work-5 762 3330 34 46 17 44
+hero_HR003_work-6 800 3330 34 46 17 44
+hero_HR003_work-7 838 3330 34 46 17 44
+hero_HR003_work-8 1084 3330 34 46 17 44
+hero_HR003_work-9 1122 3330 34 46 17 44
+hero_HR004-0 1160 3330 34 46 17 44
+hero_HR004-1 1198 3330 34 46 17 44
+hero_HR004-2 1236 3330 34 46 17 44
+hero_HR004_down 1520 3701 50 36 24 33
+hero_HR004_hurt 744 3280 46 46 23 44
+hero_HR004_soul-0 418 3176 34 50 15 44
+hero_HR004_soul-1 2 3177 34 50 15 44
+hero_HR004_work-0 1274 3330 34 46 17 44
+hero_HR004_work-1 1312 3330 34 46 17 44
+hero_HR004_work-2 1350 3330 34 46 17 44
+hero_HR004_work-3 1388 3330 34 46 17 44
+hero_HR004_work-4 1600 3330 34 46 17 44
+hero_HR004_work-5 1638 3330 34 46 17 44
+hero_HR004_work-6 1676 3330 34 46 17 44
+hero_HR004_work-7 2 3331 34 46 17 44
+hero_HR004_work-8 40 3331 34 46 17 44
+hero_HR004_work-9 876 3331 34 46 17 44
+hero_HR005-0 914 3331 34 46 17 44
+hero_HR005-1 952 3331 34 46 17 44
+hero_HR005-2 990 3331 34 46 17 44
+hero_HR005_down 1618 3701 50 36 24 33
+hero_HR005_hurt 794 3280 46 46 23 44
+hero_HR005_soul-0 40 3177 34 50 16 44
+hero_HR005_soul-1 1942 3227 34 50 16 44
+hero_HR005_work-0 1028 3331 34 46 17 44
+hero_HR005_work-1 1426 3331 34 46 17 44
+hero_HR005_work-2 1924 3331 34 46 17 44
+hero_HR005_work-3 1962 3331 34 46 17 44
+hero_HR005_work-4 2000 3331 34 46 17 44
+hero_HR005_work-5 78 3332 34 46 17 44
+hero_HR005_work-6 116 3332 34 46 17 44
+hero_HR005_work-7 154 3332 34 46 17 44
+hero_HR005_work-8 192 3332 34 46 17 44
+hero_HR005_work-9 230 3332 34 46 17 44
+hero_HR006-0 1464 3379 34 46 17 44
+hero_HR006-1 1502 3379 34 46 17 44
+hero_HR006-2 1540 3379 34 46 17 44
+hero_HR006_down 1672 3701 50 36 24 33
+hero_HR006_hurt 844 3280 46 46 23 44
+hero_HR006_soul-0 1980 3227 34 50 16 44
+hero_HR006_soul-1 78 3228 34 50 16 44
+hero_HR006_work-0 1714 3379 34 46 17 44
+hero_HR006_work-1 1752 3379 34 46 17 44
+hero_HR006_work-2 1790 3379 34 46 17 44
+hero_HR006_work-3 1828 3379 34 46 17 44
+hero_HR006_work-4 1866 3379 34 46 17 44
+hero_HR006_work-5 268 3380 34 46 17 44
+hero_HR006_work-6 306 3380 34 46 17 44
+hero_HR006_work-7 344 3380 34 46 17 44
+hero_HR006_work-8 382 3380 34 46 17 44
+hero_HR006_work-9 420 3380 34 46 17 44
+hibiscus0 312 3702 46 36 23 32
+hibiscus1 362 3702 46 36 23 32
+hibiscus2 1826 3702 46 36 23 32
+hive 957 3575 34 38 17 34
+hollowlog 456 3228 92 48 46 43
+home0 522 1562 104 130 52 123
+home1 1552 949 112 154 56 147
+home2 522 1424 104 134 52 127
+home3 1432 949 116 154 58 147
+home4 372 1564 106 130 53 123
+home5 1180 949 110 156 55 149
+home6 768 1555 108 130 54 123
+home7 1062 949 114 156 57 149
+home8 1530 1553 104 132 52 125
+home9 546 644 118 159 59 152
+hours_closed 582 3781 40 34 20 31
+hours_open 798 3781 34 34 17 31
+house 1626 620 168 164 84 156
+hut0 1760 2063 108 108 54 102
+hut1 746 2065 108 108 54 102
+hydrangea0 626 3781 40 34 20 31
+hydrangea1 670 3781 40 34 20 31
+hydrangea2 714 3781 40 34 20 31
+i_AN-NEW01 1000 3913 24 24 12 21
+i_AN-NEW02 1028 3913 24 24 12 21
+i_AN001 170 3914 24 24 12 21
+i_AN002 198 3914 24 24 12 21
+i_AR-AC01 226 3914 24 24 12 21
+i_AR-AC02 254 3914 24 24 12 21
+i_AR-AC03 282 3914 24 24 12 21
+i_AR-AS01 310 3914 24 24 12 21
+i_AR-AS02 338 3914 24 24 12 21
+i_AR-AS03 1056 3914 24 24 12 21
+i_AR-DK01 602 3915 24 24 12 21
+i_AR-DK02 630 3915 24 24 12 21
+i_AR-DK03 658 3915 24 24 12 21
+i_AR-DK04 686 3915 24 24 12 21
+i_AR-MC01 714 3915 24 24 12 21
+i_AR-MC02 742 3915 24 24 12 21
+i_AR-MC03 770 3915 24 24 12 21
+i_AR-MG01 798 3915 24 24 12 21
+i_AR-MG02 826 3915 24 24 12 21
+i_AR-MG03 854 3915 24 24 12 21
+i_AR-MG04 882 3915 24 24 12 21
+i_AR-PL01 910 3915 24 24 12 21
+i_AR-PL02 550 3939 24 24 12 21
+i_AR-PL03 1084 3940 24 24 12 21
+i_AR-PL04 1112 3940 24 24 12 21
+i_AR-PL05 1140 3940 24 24 12 21
+i_AR-PL06 1168 3940 24 24 12 21
+i_AR-WR01 1196 3940 24 24 12 21
+i_AR-WR02 1224 3940 24 24 12 21
+i_AR-WR03 1252 3940 24 24 12 21
+i_AR-WR04 1280 3940 24 24 12 21
+i_AnimalFur 1308 3940 24 24 12 21
+i_Apple 1336 3940 24 24 12 21
+i_AppleSeed 1364 3940 24 24 12 21
+i_AppleVinegar 1392 3940 24 24 12 21
+i_AutoWateringCan 1420 3940 24 24 12 21
+i_Axe 1448 3940 24 24 12 21
+i_BellPepper 1476 3940 24 24 12 21
+i_BellPepperSeed 1504 3940 24 24 12 21
+i_BoneSoup 1532 3940 24 24 12 21
+i_BossHeart 1560 3940 24 24 12 21
+i_BrassGear 1588 3940 24 24 12 21
+i_BridalDress 1616 3940 24 24 12 21
+i_CatchFishCommon 1644 3940 24 24 12 21
+i_CatchFishLegendary 1672 3940 24 24 12 21
+i_CatchFishRare 1700 3940 24 24 12 21
+i_Catnip 1728 3940 24 24 12 21
+i_CatnipHoneyTea 1756 3940 24 24 12 21
+i_CatnipSeed 1784 3940 24 24 12 21
+i_CatnipTea 1812 3940 24 24 12 21
+i_ChefSpecialPlate 1840 3940 24 24 12 21
+i_ChickenEgg 1868 3940 24 24 12 21
+i_ChickenMeat 1896 3940 24 24 12 21
+i_ChickenPorridge 1924 3940 24 24 12 21
+i_ChickenSalad 1952 3940 24 24 12 21
+i_ChickenStirFry 1980 3940 24 24 12 21
+i_Chili 2008 3940 24 24 12 21
+i_ChiliSauce 2 3941 24 24 12 21
+i_ChiliSeed 30 3941 24 24 12 21
+i_Clay 58 3941 24 24 12 21
+i_Coal 86 3941 24 24 12 21
+i_CommonMushroom 114 3941 24 24 12 21
+i_Crystal 142 3941 24 24 12 21
+i_Cucumber 366 3941 24 24 12 21
+i_CucumberSeed 394 3941 24 24 12 21
+i_DeerMeat 422 3941 24 24 12 21
+i_DeerMeatSoup 450 3941 24 24 12 21
+i_DragonFeast 478 3941 24 24 12 21
+i_DragonGrillSteak 506 3941 24 24 12 21
+i_EggFriedRice 938 3941 24 24 12 21
+i_FarmDecoBw01 966 3941 24 24 12 21
+i_FarmDecoBw02 994 3941 24 24 12 21
+i_FarmDecoBw03 1022 3941 24 24 12 21
+i_FarmDecoCw01 170 3942 24 24 12 21
+i_FarmDecoCw02 198 3942 24 24 12 21
+i_FarmDecoCw03 226 3942 24 24 12 21
+i_FarmDecoLt01 254 3942 24 24 12 21
+i_FarmDecoLt02 282 3942 24 24 12 21
+i_FarmDecoLt03 310 3942 24 24 12 21
+i_FarmDecoSf01 338 3942 24 24 12 21
+i_FarmDecoSf02 1050 3942 24 24 12 21
+i_FarmDecoSf03 578 3943 24 24 12 21
+i_FarmDecoSp01 606 3943 24 24 12 21
+i_FarmDecoSp02 634 3943 24 24 12 21
+i_FarmDecoSp03 662 3943 24 24 12 21
+i_FarmDecoWf01 690 3943 24 24 12 21
+i_FarmDecoWf02 718 3943 24 24 12 21
+i_FarmDecoWf03 746 3943 24 24 12 21
+i_FarmDecoWp01 774 3943 24 24 12 21
+i_FarmDecoWp02 802 3943 24 24 12 21
+i_FarmDecoWp03 830 3943 24 24 12 21
+i_FishMeat 858 3943 24 24 12 21
+i_FishSalad 886 3943 24 24 12 21
+i_FishingRod 534 3967 24 24 12 21
+i_FlowerFeed 1078 3968 24 24 12 21
+i_Flowers 1106 3968 24 24 12 21
+i_ForestMushroom 1134 3968 24 24 12 21
+i_FriedEgg 1162 3968 24 24 12 21
+i_FruitSmoothie 1190 3968 24 24 12 21
+i_GardenSalad 1218 3968 24 24 12 21
+i_GatherStone 1246 3968 24 24 12 21
+i_GlowingMushroom 1274 3968 24 24 12 21
+i_GoldenMushroom 1302 3968 24 24 12 21
+i_GoldenMushroomSoup 1330 3968 24 24 12 21
+i_GoldenScissors 1358 3968 24 24 12 21
+i_GranolaBowl 1386 3968 24 24 12 21
+i_Grape 1414 3968 24 24 12 21
+i_GrapeJuice 1442 3968 24 24 12 21
+i_GrapeSeed 1470 3968 24 24 12 21
+i_Grass 1498 3968 24 24 12 21
+i_GrassSeed 1526 3968 24 24 12 21
+i_GrilledChicken 1554 3968 24 24 12 21
+i_GrilledFish 1582 3968 24 24 12 21
+i_GrilledPork 1610 3968 24 24 12 21
+i_GroomSuit 1638 3968 24 24 12 21
+i_HEART_T1 1666 3968 24 24 12 21
+i_HEART_T2 1694 3968 24 24 12 21
+i_HEART_T3 1722 3968 24 24 12 21
+i_Hoe 1750 3968 24 24 12 21
+i_Honey 1778 3968 24 24 12 21
+i_HoneyBread 1806 3968 24 24 12 21
+i_HoneyLemonDrink 1834 3968 24 24 12 21
+i_HunterMenu 1862 3968 24 24 12 21
+i_HunterSecretSauce 1890 3968 24 24 12 21
+i_IceFish 1918 3968 24 24 12 21
+i_IronBar 1946 3968 24 24 12 21
+i_IronOre 1974 3968 24 24 12 21
+i_Lettuce 2002 3968 24 24 12 21
+i_LettuceSeed 2 3969 24 24 12 21
+i_MT009 30 3969 24 24 12 21
+i_MagicFruit 58 3969 24 24 12 21
+i_MagicShield 86 3969 24 24 12 21
+i_MeatStew 114 3969 24 24 12 21
+i_Milk 142 3969 24 24 12 21
+i_MilkSoup 366 3969 24 24 12 21
+i_MixedFruitJuice 394 3969 24 24 12 21
+i_MushroomSoup 422 3969 24 24 12 21
+i_NolandBaitBasic 450 3969 24 24 12 21
+i_NolandBaitGold 478 3969 24 24 12 21
+i_NolandBaitSilver 506 3969 24 24 12 21
+i_NolandFishFoodCommon 914 3969 24 24 12 21
+i_NolandFishFoodSpecial 942 3969 24 24 12 21
+i_Omelette 970 3969 24 24 12 21
+i_PoisonousMushroom 998 3969 24 24 12 21
+i_Pork 170 3970 24 24 12 21
+i_PorkChiliSteak 198 3970 24 24 12 21
+i_PorkChiliStirFry 226 3970 24 24 12 21
+i_RG-AR01 254 3970 24 24 12 21
+i_RG-AR02 282 3970 24 24 12 21
+i_RG-AS01 310 3970 24 24 12 21
+i_RG-AS02 338 3970 24 24 12 21
+i_RG-DK01 1026 3970 24 24 12 21
+i_RG-DK02 562 3971 24 24 12 21
+i_RG-GL01 590 3971 24 24 12 21
+i_RG-GL02 618 3971 24 24 12 21
+i_RG-GL03 646 3971 24 24 12 21
+i_RG-GL04 674 3971 24 24 12 21
+i_RG-MC01 702 3971 24 24 12 21
+i_RG-MC02 730 3971 24 24 12 21
+i_RG-MG01 758 3971 24 24 12 21
+i_RG-MG02 786 3971 24 24 12 21
+i_RG-PL01 814 3971 24 24 12 21
+i_RG-PL02 842 3971 24 24 12 21
+i_RG-WR01 870 3971 24 24 12 21
+i_RG-WR02 534 3995 24 24 12 21
+i_RareAxe 1054 3996 24 24 12 21
+i_RareFishingRod 1082 3996 24 24 12 21
+i_RareHoe 1110 3996 24 24 12 21
+i_RareShovel 1138 3996 24 24 12 21
+i_RareSickle 1166 3996 24 24 12 21
+i_RareWateringCan 1194 3996 24 24 12 21
+i_RareWood 1222 3996 24 24 12 21
+i_RedBean 1250 3996 24 24 12 21
+i_RedBeanSeed 1278 3996 24 24 12 21
+i_RunnerMeal 1306 3996 24 24 12 21
+i_SalmonMeat 1334 3996 24 24 12 21
+i_SalmonSteak 1362 3996 24 24 12 21
+i_Salt 1390 3996 24 24 12 21
+i_SaltedEggPlate 1418 3996 24 24 12 21
+i_Shovel 1446 3996 24 24 12 21
+i_Sickle 1474 3996 24 24 12 21
+i_SilverOre 1502 3996 24 24 12 21
+i_SpecialFiber 1530 3996 24 24 12 21
+i_SpicyFruitSalad 1558 3996 24 24 12 21
+i_SteelBar 1586 3996 24 24 12 21
+i_SteelSword 1614 3996 24 24 12 21
+i_StoneOre 1642 3996 24 24 12 21
+i_StrawFeed 1670 3996 24 24 12 21
+i_TL002 1698 3996 24 24 12 21
+i_Tomato 1726 3996 24 24 12 21
+i_TomatoPasta 1754 3996 24 24 12 21
+i_TomatoSauce 1782 3996 24 24 12 21
+i_TomatoSeed 1810 3996 24 24 12 21
+i_VegStew 1838 3996 24 24 12 21
+i_WP-AR01 1866 3996 24 24 12 21
+i_WP-AR02 1894 3996 24 24 12 21
+i_WP-AR03 1922 3996 24 24 12 21
+i_WP-AR04 1950 3996 24 24 12 21
+i_WP-AS01 1978 3996 24 24 12 21
+i_WP-AS02 2006 3996 24 24 12 21
+i_WP-AS03 2 3997 24 24 12 21
+i_WP-AS04 30 3997 24 24 12 21
+i_WP-DK01 58 3997 24 24 12 21
+i_WP-DK02 86 3997 24 24 12 21
+i_WP-DK03 114 3997 24 24 12 21
+i_WP-DK04 142 3997 24 24 12 21
+i_WP-MC01 366 3997 24 24 12 21
+i_WP-MC02 394 3997 24 24 12 21
+i_WP-MC03 422 3997 24 24 12 21
+i_WP-MC04 450 3997 24 24 12 21
+i_WP-MG01 478 3997 24 24 12 21
+i_WP-MG02 506 3997 24 24 12 21
+i_WP-MG03 898 3997 24 24 12 21
+i_WP-MG04 926 3997 24 24 12 21
+i_WP-PL01 954 3997 24 24 12 21
+i_WP-PL02 982 3997 24 24 12 21
+i_WP-PL03 170 3998 24 24 12 21
+i_WP-PL04 198 3998 24 24 12 21
+i_WP-WR01 226 3998 24 24 12 21
+i_WP-WR02 254 3998 24 24 12 21
+i_WP-WR03 282 3998 24 24 12 21
+i_WP-WR04 310 3998 24 24 12 21
+i_WarriorMeal 338 3998 24 24 12 21
+i_Water 1010 3998 24 24 12 21
+i_WateringCan 562 3999 24 24 12 21
+i_WeddingRing 590 3999 24 24 12 21
+i_WildGrass 618 3999 24 24 12 21
+i_WildHoneyDrink 646 3999 24 24 12 21
+i_WinterMushroom 674 3999 24 24 12 21
+i_WinterMushroomStew 702 3999 24 24 12 21
+i_WoodLog 730 3999 24 24 12 21
+i_fish_carp 758 3999 24 24 12 21
+i_fish_dragon 786 3999 24 24 12 21
+i_fish_gold 814 3999 24 24 12 21
+i_fish_marlin 842 3999 24 24 12 21
+i_fish_red 870 3999 24 24 12 21
+i_fish_sword 534 4023 24 24 12 21
+i_shell 1038 4024 24 24 12 21
+i_starfish 1066 4024 24 24 12 21
+icehole 1472 4024 30 22 15 14
+islet 749 2936 120 60 60 32
+kappa_pool 2 813 460 156 230 78
+kerb 780 4043 48 6 24 3
+lamp 1736 3174 20 48 10 46
+lane_brook00 1620 3480 43 43 21 21
+lane_brook01 2 3481 43 43 21 21
+lane_brook02 848 3481 43 43 21 21
+lane_brook10 895 3481 43 43 21 21
+lane_brook11 942 3481 43 43 21 21
+lane_brook12 989 3481 43 43 21 21
+lane_brook20 1860 3481 43 43 21 21
+lane_brook21 1907 3481 43 43 21 21
+lane_brook22 1954 3481 43 43 21 21
+lane_home00 2001 3481 43 43 21 21
+lane_home01 49 3482 43 43 21 21
+lane_home02 96 3482 43 43 21 21
+lane_home10 143 3482 43 43 21 21
+lane_home11 190 3482 43 43 21 21
+lane_home12 1620 3527 43 43 21 21
+lane_home20 2 3528 43 43 21 21
+lane_home21 574 3528 43 43 21 21
+lane_home22 621 3528 43 43 21 21
+lane_sand00 668 3528 43 43 21 21
+lane_sand01 715 3528 43 43 21 21
+lane_sand02 762 3528 43 43 21 21
+lane_sand10 809 3528 43 43 21 21
+lane_sand11 856 3528 43 43 21 21
+lane_sand12 903 3528 43 43 21 21
+lane_sand20 950 3528 43 43 21 21
+lane_sand21 997 3528 43 43 21 21
+lane_sand22 1044 3528 43 43 21 21
+lane_wood00 1091 3528 43 43 21 21
+lane_wood01 1138 3528 43 43 21 21
+lane_wood02 1185 3528 43 43 21 21
+lane_wood10 1232 3528 43 43 21 21
+lane_wood11 1279 3528 43 43 21 21
+lane_wood12 1326 3528 43 43 21 21
+lane_wood20 1373 3528 43 43 21 21
+lane_wood21 1560 3528 43 43 21 21
+lane_wood22 1860 3528 43 43 21 21
+laundry0 574 3480 74 44 37 41
+laundry1 652 3480 74 44 37 41
+leapfish 106 4025 30 18 14 9
+lighthouse-0 410 462 104 178 52 168
+lighthouse-1 518 462 104 178 52 168
+logpile 2 3575 64 40 32 36
+lookout 1186 1263 82 142 41 136
+mailbox 924 3853 16 30 8 27
+markethall 1426 428 196 190 98 181
+mob_MS001-0 1876 3702 44 36 21 34
+mob_MS001-1 1924 3702 44 36 21 34
+mob_MS001-2 1972 3702 44 36 21 34
+mob_MS001-3 2 3703 44 36 21 34
+mob_MS001_down 50 3703 44 36 21 34
+mob_MS001_hurt 98 3703 44 36 21 34
+mob_MS001_soul-0 70 3575 44 40 21 34
+mob_MS001_soul-1 118 3575 44 40 21 34
+mob_MS002-0 730 3480 55 44 25 42
+mob_MS002-1 789 3480 55 44 25 42
+mob_MS002-2 1066 3480 55 44 25 42
+mob_MS002-3 1125 3480 55 44 25 42
+mob_MS002_down 1092 3781 54 33 27 31
+mob_MS002_hurt 1383 2993 55 60 25 58
+mob_MS002_soul-0 1188 3228 55 48 26 42
+mob_MS002_soul-1 1247 3228 55 48 26 42
+mob_MS003-0 1734 3229 64 46 27 44
+mob_MS003-1 1802 3229 64 46 27 44
+mob_MS003-2 1870 3229 64 46 27 44
+mob_MS003-3 296 3230 64 46 27 44
+mob_MS003_down 364 3230 64 46 27 44
+mob_MS003_hurt 2 3231 64 46 27 44
+mob_MS003_soul-0 168 3174 64 50 26 44
+mob_MS003_soul-1 236 3174 64 50 26 44
+mob_MS004-0 1992 3117 50 52 24 50
+mob_MS004-1 222 3118 50 52 24 50
+mob_MS004-2 1652 3118 50 52 24 50
+mob_MS004-3 1706 3118 50 52 24 50
+mob_MS004_down 1954 3742 60 34 30 32
+mob_MS004_hurt 1518 3119 50 52 24 50
+mob_MS004_soul-0 1714 3058 50 56 24 50
+mob_MS004_soul-1 1560 3059 50 56 24 50
+mob_MS005-0 1136 3117 76 53 35 51
+mob_MS005-1 1216 3117 76 53 35 51
+mob_MS005-2 1296 3117 76 53 35 51
+mob_MS005-3 1376 3117 76 53 35 51
+mob_MS005_down 506 3480 64 45 32 43
+mob_MS005_hurt 84 2861 76 71 35 69
+mob_MS005_soul-0 1654 2997 76 57 35 51
+mob_MS005_soul-1 1734 2997 76 57 35 51
+mob_MS006-0 1456 3117 58 52 29 50
+mob_MS006-1 1806 3117 58 52 29 50
+mob_MS006-2 1868 3117 58 52 29 50
+mob_MS006-3 1930 3117 58 52 29 50
+mob_MS006_down 98 3118 58 52 29 50
+mob_MS006_hurt 160 3118 58 52 29 50
+mob_MS006_soul-0 956 3057 58 56 29 50
+mob_MS006_soul-1 1018 3057 58 56 29 50
+mob_MS007-0 456 3116 56 54 25 52
+mob_MS007-1 516 3116 56 54 25 52
+mob_MS007-2 576 3116 56 54 25 52
+mob_MS007-3 636 3116 56 54 25 52
+mob_MS007_down 696 3116 56 54 25 52
+mob_MS007_hurt 756 3116 56 54 25 52
+mob_MS007_soul-0 873 2994 56 58 26 52
+mob_MS007_soul-1 1594 2997 56 58 26 52
+night_stall 1192 2781 64 66 32 63
+npc_ape-0 458 3380 34 46 17 44
+npc_ape-1 496 3380 34 46 17 44
+npc_ape-2 534 3380 34 46 17 44
+npc_astra-0 572 3380 34 46 17 44
+npc_astra-1 610 3380 34 46 17 44
+npc_astra-2 648 3380 34 46 17 44
+npc_ayumi-0 686 3380 34 46 17 44
+npc_ayumi-1 724 3380 34 46 17 44
+npc_ayumi-2 762 3380 34 46 17 44
+npc_kappa-0 1572 3119 46 52 21 50
+npc_kappa-1 2 3121 46 52 21 50
+npc_kappa-2 1456 3173 46 52 21 50
+npc_kappa-3 1760 3173 46 52 21 50
+npc_marin-0 800 3380 34 46 17 44
+npc_marin-1 838 3380 34 46 17 44
+npc_marin-2 1066 3380 34 46 17 44
+npc_marisa-0 1104 3380 34 46 17 44
+npc_marisa-1 1142 3380 34 46 17 44
+npc_marisa-2 1180 3380 34 46 17 44
+npc_mawinie-0 1218 3380 34 46 17 44
+npc_mawinie-1 1256 3380 34 46 17 44
+npc_mawinie-2 1294 3380 34 46 17 44
+npc_mikchang-0 1332 3380 34 46 17 44
+npc_mikchang-1 1370 3380 34 46 17 44
+npc_mikchang-2 1578 3380 34 46 17 44
+npc_millie-0 1616 3380 34 46 17 44
+npc_millie-1 1654 3380 34 46 17 44
+npc_millie-2 2 3381 34 46 17 44
+npc_namisa-0 40 3381 34 46 17 44
+npc_namisa-1 876 3381 34 46 17 44
+npc_namisa-2 914 3381 34 46 17 44
+npc_niko-0 952 3381 34 46 17 44
+npc_niko-1 990 3381 34 46 17 44
+npc_niko-2 1028 3381 34 46 17 44
+npc_noland-0 1408 3381 34 46 17 44
+npc_noland-1 1904 3381 34 46 17 44
+npc_noland-2 1942 3381 34 46 17 44
+npc_puri-0 1980 3381 34 46 17 44
+npc_puri-1 78 3382 34 46 17 44
+npc_puri-2 116 3382 34 46 17 44
+npc_rawin-0 154 3382 34 46 17 44
+npc_rawin-1 192 3382 34 46 17 44
+npc_rawin-2 230 3382 34 46 17 44
+npc_robin-0 1446 3429 34 46 17 44
+npc_robin-1 1484 3429 34 46 17 44
+npc_robin-2 1522 3429 34 46 17 44
+npc_roy-0 1692 3429 34 46 17 44
+npc_roy-1 1730 3429 34 46 17 44
+npc_roy-2 1768 3429 34 46 17 44
+npc_set-0 1806 3429 34 46 17 44
+npc_set-1 1844 3429 34 46 17 44
+npc_set-2 268 3430 34 46 17 44
+npc_smith-0 306 3430 34 46 17 44
+npc_smith-1 344 3430 34 46 17 44
+npc_smith-2 382 3430 34 46 17 44
+npc_tina-0 420 3430 34 46 17 44
+npc_tina-1 458 3430 34 46 17 44
+npc_tina-2 496 3430 34 46 17 44
+npc_vitra-0 534 3430 34 46 17 44
+npc_vitra-1 572 3430 34 46 17 44
+npc_vitra-2 610 3430 34 46 17 44
+npc_wedding-0 648 3430 34 46 17 44
+npc_wedding-1 686 3430 34 46 17 44
+npc_wedding-2 724 3430 34 46 17 44
+npc_zincrae-0 762 3430 34 46 17 44
+npc_zincrae-1 800 3430 34 46 17 44
+npc_zincrae-2 838 3430 34 46 17 44
+orangetree 110 2691 76 86 38 81
+p_ChickenEgg 1856 3854 34 26 17 22
+p_Honey 1868 3818 38 32 19 28
+p_Milk 758 3781 36 34 18 30
+p_Pork 756 3819 38 30 19 26
+p_basket 1570 4024 24 22 12 20
+p_crystal 30 3855 22 26 11 24
+p_fish 366 4025 28 18 14 15
+p_fish_ice 398 4025 28 18 14 15
+p_loot 1094 4024 24 24 12 21
+p_mush_brown 1598 4024 20 22 10 20
+p_mush_gold 1622 4024 20 22 10 20
+p_mush_poison 1646 4024 20 22 10 20
+p_mush_red 1670 4024 20 22 10 20
+p_note 882 3887 30 24 15 22
+p_ready 995 3575 34 38 17 37
+p_shell 2006 4024 22 20 11 18
+p_starfish 1122 4024 24 24 12 22
+palm0-0 1530 1413 136 136 57 131
+palm0-1 784 1415 136 136 57 131
+palm0-2 382 1424 136 136 57 131
+palm0-3 86 1427 136 136 57 131
+palm1-0 818 1819 130 122 78 117
+palm1-1 952 1819 130 122 78 117
+palm1-2 1086 1819 130 122 78 117
+palm1-3 1468 1820 130 122 78 117
+palm2-0 152 651 128 158 61 153
+palm2-1 950 784 128 158 61 153
+palm2-2 1082 787 128 158 61 153
+palm2-3 1214 787 128 158 61 153
+palm3-0 302 2595 104 92 45 87
+palm3-1 712 2595 104 92 45 87
+palm3-2 2 2691 104 92 45 87
+palm3-3 302 2691 104 92 45 87
+parasol0 1028 2781 78 78 40 70
+parasol1 1110 2781 78 78 40 70
+parasol2 2 2787 78 78 40 70
+pen 858 2065 88 108 44 104
+perch 284 3742 64 34 32 24
+person0-0 1066 3430 34 46 17 44
+person0-1 1104 3430 34 46 17 44
+person0-2 1142 3430 34 46 17 44
+person1-0 1180 3430 34 46 17 44
+person1-1 1218 3430 34 46 17 44
+person1-2 1256 3430 34 46 17 44
+person10-0 1294 3430 34 46 17 44
+person10-1 1332 3430 34 46 17 44
+person10-2 1370 3430 34 46 17 44
+person11-0 1560 3430 34 46 17 44
+person11-1 1598 3430 34 46 17 44
+person11-2 1636 3430 34 46 17 44
+person2-0 2 3431 34 46 17 44
+person2-1 40 3431 34 46 17 44
+person2-2 876 3431 34 46 17 44
+person3-0 914 3431 34 46 17 44
+person3-1 952 3431 34 46 17 44
+person3-2 990 3431 34 46 17 44
+person4-0 1028 3431 34 46 17 44
+person4-1 1408 3431 34 46 17 44
+person4-2 1882 3431 34 46 17 44
+person5-0 1920 3431 34 46 17 44
+person5-1 1958 3431 34 46 17 44
+person5-2 1996 3431 34 46 17 44
+person6-0 78 3432 34 46 17 44
+person6-1 116 3432 34 46 17 44
+person6-2 154 3432 34 46 17 44
+person7-0 192 3432 34 46 17 44
+person7-1 230 3432 34 46 17 44
+person7-2 1446 3479 34 46 17 44
+person8-0 1484 3479 34 46 17 44
+person8-1 1522 3479 34 46 17 44
+person8-2 1674 3479 34 46 17 44
+person9-0 1712 3479 34 46 17 44
+person9-1 1750 3479 34 46 17 44
+person9-2 1788 3479 34 46 17 44
+picket 1570 3854 48 26 24 23
+pier 198 268 424 190 2 94
+pine0 1860 2862 44 66 22 60
+pine1 1908 2862 44 66 22 60
+plot_Empty 1994 3057 52 56 26 54
+pond 1508 2691 132 84 66 78
+ripple-0 308 4026 34 12 17 6
+ripple-1 842 4027 34 12 17 6
+ripple-2 308 4042 34 12 17 6
+ripple-3 562 4043 34 12 17 6
+rock0 1434 4024 34 22 17 20
+rock1 974 4025 24 16 12 14
+rock2 488 3781 44 34 22 32
+roller-0 562 4027 66 12 33 7
+roller-1 632 4027 66 12 33 7
+roller-2 702 4027 66 12 33 7
+roller-3 772 4027 66 12 33 7
+rowboat 1518 3229 92 46 48 40
+rug 1283 2993 96 60 48 30
+ruin_bits-0 410 2691 96 84 48 80
+ruin_bits-1 1644 2692 96 84 48 80
+ruin_bits-2 1744 2692 96 84 48 80
+ruin_bits-3 1844 2692 96 84 48 80
+ruin_bits-4 510 2693 96 84 48 80
+ruin_fire-0 480 3855 20 26 10 25
+ruin_fire-1 504 3855 20 26 10 25
+ruin_fire-2 528 3855 20 26 10 25
+ruin_fire-3 552 3855 20 26 10 25
+ruin_smoke-0 1768 3058 34 56 17 54
+ruin_smoke-1 1614 3059 34 56 17 54
+ruin_smoke-2 304 3116 34 56 17 54
+ruin_smoke-3 342 3116 34 56 17 54
+ruin_smoke-4 380 3116 34 56 17 54
+ruin_smoke-5 418 3116 34 56 17 54
+sailboat-0 1550 2779 66 80 33 72
+sailboat-1 190 2780 66 80 33 72
+sails-0 412 1946 116 116 58 58
+sails-1 1280 1946 116 116 58 58
+sails-2 1400 1946 116 116 58 58
+sails-3 1910 1946 116 116 58 58
+sandcastle 1980 3780 46 34 23 30
+scarecrow 614 2863 50 62 25 57
+seal-0 552 3228 66 48 30 46
+seal-1 622 3228 66 48 30 46
+seal-2 692 3228 66 48 30 46
+seal-3 762 3228 66 48 30 46
+seal-4 832 3228 66 48 30 46
+seal-5 1118 3228 66 48 30 46
+sealpup-0 2 3781 46 34 21 32
+sealpup-1 52 3781 46 34 21 32
+sealpup-2 102 3781 46 34 21 32
+sealpup-3 152 3781 46 34 21 32
+sealpup-4 388 3781 46 34 21 32
+sealpup-5 438 3781 46 34 21 32
+searock0 656 3819 46 30 23 24
+searock1 706 3819 46 30 23 24
+shelf_beer 1080 3057 56 56 28 53
+shelf_cake 1140 3057 56 56 28 53
+shelf_coin 1200 3057 56 56 28 53
+shelf_cow 1260 3057 56 56 28 53
+shelf_fish 1320 3057 56 56 28 53
+shelf_hammer 1380 3057 56 56 28 53
+shelf_heart 1440 3057 56 56 28 53
+shelf_koi 1500 3057 56 56 28 53
+shelf_log 1814 3057 56 56 28 53
+shelf_orange 1874 3057 56 56 28 53
+shelf_orb 1934 3057 56 56 28 53
+shelf_paw 124 3058 56 56 28 53
+shelf_potion 184 3058 56 56 28 53
+shelf_seed 244 3058 56 56 28 53
+shelf_sofa 1654 3058 56 56 28 53
+shells0 1002 4026 18 12 9 9
+shells1 1002 4042 18 12 9 9
+shop_ApeLoan 950 613 140 167 70 160
+shop_Brewery 1902 787 140 157 70 150
+shop_Building 668 790 134 157 67 150
+shop_Cake 630 1555 134 130 67 123
+shop_Construction 1554 788 136 157 68 150
+shop_FishFarm 1294 949 134 155 67 148
+shop_Fishing 226 1566 136 129 68 122
+shop_Fortune 646 1412 134 139 67 132
+shop_Livestock 1670 1552 138 135 69 128
+shop_Material 226 1427 142 135 71 128
+shop_Noland 466 967 232 153 116 146
+shop_OrangeFarm 2 1567 134 129 67 122
+shop_Pet 1812 1688 134 129 67 122
+shop_Pharmacy 410 644 132 159 66 152
+shop_Seed 1368 1554 134 131 67 124
+shop_Wedding 1826 617 134 166 67 159
+sign_animals 536 3781 42 34 21 32
+sign_kappa 2 3743 50 34 25 32
+sign_plots 1560 3742 52 34 26 32
+sledge 1066 3701 58 36 29 31
+snowman 1546 2993 44 60 22 55
+soil_bare 208 4026 16 16 8 16
+soil_dry 228 4026 16 16 8 16
+soil_wet 248 4026 16 16 8 16
+soul_mote-0 1024 4026 9 9 4 4
+soul_mote-1 1024 4039 9 9 4 4
+soul_mote-2 620 4043 9 9 4 4
+splash-0 1274 4024 36 22 18 15
+splash-1 1314 4024 36 22 18 15
+splash-2 1354 4024 36 22 18 15
+splash-3 1394 4024 36 22 18 15
+steam-0 52 3121 40 52 20 46
+steam-1 1810 3173 40 52 20 46
+steam-2 1854 3173 40 52 20 46
+steam-3 1898 3173 40 52 20 46
+stump 460 4025 26 18 13 16
+sunflowers 720 3174 62 50 31 46
+surf-0 1226 3854 82 26 41 13
+surf-1 1312 3854 82 26 41 13
+surf-2 1398 3854 82 26 41 13
+surf-3 1484 3854 82 26 41 13
+surfboards 668 2863 48 62 24 57
+t_avenue 958 2494 96 96 48 48
+t_beam 1150 4024 24 24 12 12
+t_darkwood 1058 2494 96 96 48 48
+t_dirt 1158 2494 96 96 48 48
+t_dungeon 1258 2494 96 96 48 48
+t_dungeon_1 1358 2494 96 96 48 48
+t_dungeon_10 1458 2494 96 96 48 48
+t_dungeon_2 2 2495 96 96 48 48
+t_dungeon_3 102 2495 96 96 48 48
+t_dungeon_4 312 2495 96 96 48 48
+t_dungeon_5 412 2495 96 96 48 48
+t_dungeon_6 780 2495 96 96 48 48
+t_dungeon_7 1558 2591 96 96 48 48
+t_dungeon_8 1658 2592 96 96 48 48
+t_dungeon_9 1758 2592 96 96 48 48
+t_forest 994 223 192 192 96 96
+t_grass 1190 223 192 192 96 96
+t_meadow 2 268 192 192 96 96
+t_plaza 1858 2592 96 96 48 48
+t_straw 512 2593 96 96 48 48
+t_street 612 2593 96 96 48 48
+t_wood 202 2594 96 96 48 48
+tallgrass 1622 3854 40 26 20 24
+tent 758 2862 92 70 46 64
+tidepool 1230 4024 40 22 20 18
+toadstools 1506 4024 30 22 15 21
+torii 2 2595 108 92 54 86
+toro 1456 3229 28 48 14 45
+trail 979 2993 192 60 96 30
+trail_brook00 1010 2863 61 61 30 30
+trail_brook01 1075 2863 61 61 30 30
+trail_brook02 1252 2863 61 61 30 30
+trail_brook10 1317 2863 61 61 30 30
+trail_brook11 1382 2863 61 61 30 30
+trail_brook12 1447 2863 61 61 30 30
+trail_brook20 1512 2863 61 61 30 30
+trail_brook21 164 2864 61 61 30 30
+trail_brook22 2 2869 61 61 30 30
+trail_home00 1140 2921 61 61 30 30
+trail_home01 1010 2928 61 61 30 30
+trail_home02 1075 2928 61 61 30 30
+trail_home10 1205 2928 61 61 30 30
+trail_home11 1270 2928 61 61 30 30
+trail_home12 1335 2928 61 61 30 30
+trail_home20 1400 2928 61 61 30 30
+trail_home21 1465 2928 61 61 30 30
+trail_home22 1530 2928 61 61 30 30
+trail_sand00 1956 2928 61 61 30 30
+trail_sand01 164 2929 61 61 30 30
+trail_sand02 229 2929 61 61 30 30
+trail_sand10 294 2929 61 61 30 30
+trail_sand11 359 2929 61 61 30 30
+trail_sand12 424 2929 61 61 30 30
+trail_sand20 489 2929 61 61 30 30
+trail_sand21 554 2929 61 61 30 30
+trail_sand22 619 2929 61 61 30 30
+trail_wood00 684 2929 61 61 30 30
+trail_wood01 914 2929 61 61 30 30
+trail_wood02 1595 2932 61 61 30 30
+trail_wood10 1660 2932 61 61 30 30
+trail_wood11 1725 2932 61 61 30 30
+trail_wood12 1790 2932 61 61 30 30
+trail_wood20 1855 2932 61 61 30 30
+trail_wood21 2 2934 61 61 30 30
+trail_wood22 67 2936 61 61 30 30
+trash 1942 3173 70 50 34 47
+tree0 1494 2993 48 60 24 56
+tree1 1920 2993 48 60 24 56
+tree2 1972 2993 48 60 24 56
+tree3 132 2994 48 60 24 56
+vegbed0 1128 3701 56 36 28 33
+vegbed1 1188 3701 56 36 28 33
+w_crumb 528 4025 2 2 1 1
+w_drop 841 4043 3 5 1 3
+w_flake0 873 4043 3 3 1 1
+w_flake1 832 4043 5 5 2 2
+w_flake2 758 4043 7 7 3 3
+w_heart-0 633 4043 9 9 4 5
+w_heart-1 769 4043 7 7 3 4
+w_leaf0-0 646 4043 9 9 4 4
+w_leaf0-1 659 4043 9 9 4 4
+w_leaf1-0 672 4043 9 9 4 4
+w_leaf1-1 685 4043 9 9 4 4
+w_leaf2-0 698 4043 9 9 4 4
+w_leaf2-1 711 4043 9 9 4 4
+w_rain 2034 3968 11 21 1 20
+w_rainblown 2034 3993 11 21 8 20
+w_rainslant 2034 4018 11 21 4 20
+w_seed 865 4043 4 4 2 2
+w_soil 268 4044 3 3 1 1
+w_splash-0 346 4026 16 10 8 7
+w_splash-1 346 4040 16 10 8 7
+w_splash-2 600 4043 16 10 8 7
+wall_barn 184 2994 48 60 24 30
+wall_home 236 2994 48 60 24 30
+wall_shop 288 2994 48 60 24 30
+wardrobe 962 2863 44 62 22 59
+warehouse 452 2283 90 104 45 96
+well 758 2781 60 74 30 69
+well_ring 260 2787 112 72 56 36
+wheat0 352 3742 62 34 31 31
+wheat1 1824 3742 62 34 31 31
+wild_bird-0 346 3854 34 28 14 23
+wild_bird-1 1068 3854 34 28 14 23
+wild_fox-0 1907 3528 56 42 29 40
+wild_fox-1 1967 3528 56 42 29 40
+wild_fox-2 49 3529 56 42 29 40
+wild_fox-3 109 3529 56 42 29 40
+wild_rabbit-0 501 3575 32 40 14 38
+wild_rabbit-1 537 3575 32 40 14 38
+wild_rabbit-2 573 3575 32 40 14 38
+wild_rabbit-3 609 3575 32 40 14 38
+wild_squirrel-0 645 3575 36 38 17 36
+wild_squirrel-1 685 3575 36 38 17 36
+wild_squirrel-2 725 3575 36 38 17 36
+wild_squirrel-3 765 3575 36 38 17 36
+willow 880 2594 96 96 48 91
+windmill 314 973 100 152 50 146
+workshop 284 1827 124 116 62 108

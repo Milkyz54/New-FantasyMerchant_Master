@@ -17,6 +17,9 @@ namespace FantasyMerchant.Farm
         private int slotIndex;
         private string productItemId = string.Empty;
         private bool playerNearby;
+
+        public string ProductItemId => productItemId;
+
         private float nextPromptTime;
 
         public void Configure(string penGuid, int slot, string productId)
@@ -109,6 +112,7 @@ namespace FantasyMerchant.Farm
             }
 
             UIManager.Instance?.ShowPrompt($"Collected {ItemDatabase.GetItemDisplayName(productItemId)} x{qty}.");
+            HeroWork.Collect(productItemId, transform.position);
             Destroy(gameObject);
         }
     }

@@ -122,6 +122,13 @@ def paths():
 # ---- the kappa's waterfall ----------------------------------------------------------------
 CLIFF_W, CLIFF_H = 560, 206
 FALL_W = 150
+FLOW = ['0a4f63', '10778a', '2fa9b8', '8adfe4', 'eafcfc']
+
+
+def still(x, y, bright):
+    """A place where water falls, 0 dark to 4 white. The shader reads the alpha; the colour is what shows without it."""
+    k = max(0, min(4, round(bright))); kit.im.putpixel((x, y), rgb(FLOW[k])[:3] + (246 + k,))
+
 
 
 def crags(W, H, top, darkest='4b4a63', cw=27, ch=21):
@@ -180,32 +187,20 @@ def cliff():
             if R(0, 2): o(x + 1, y - 1, r * .7, 2.4, '4b8b3b'); o(x, y - 2, r * .5, 1.4, '7fc04d')
             y += r
     keep('cliff', W // 2, H - 4)
-    # falling water: streaks 48 pixels long that move down 12 a frame, so four frames join up
-    H2 = H - 26; P = 48; tone = ['0a4f63', '10778a', '2fa9b8', '8adfe4', 'eafcfc']
-    lines = []
+    # The water between the rocks: only how bright each place is, 246 to 250 in the alpha. It is set in motion in the game (WorldFlow.shader).
+    H2 = H - 26; begin(FALL_W + 20, H2 + 32); stones = [(52, 74, 13), (112, 112, 15), (84, 138, 9)]
     for x in range(FALL_W):
-        base = 1 + (x // 5 % 3 == 0) - (x % 11 == 0); row = [base] * P
-        for _ in range(3):
-            at = R(0, P - 1); n = R(7, 20); k = min(4, base + R(1, 2))
-            for q in range(n): row[(at + q) % P] = k
-        lines.append(row)
-    for x in range(1, FALL_W, 2): lines[x] = lines[x - 1]
-    for f in range(4):
-        begin(FALL_W + 20, H2 + 16)
-        for x in range(FALL_W):
-            edge = min(x, FALL_W - 1 - x); start = 6 + round(3 * math.sin(x * .13))
-            for y in range(start, H2):
-                k = lines[x][(y - f * 12) % P]
-                if edge < 5: k = max(0, k - 1)
-                kit.im.putpixel((x + 10, y), rgb(tone[k]))
-            b(x + 10, start, 1, 3, 'd9f6fa')
-        # two rocks part the water and throw foam
-        for x, y, r in [(52, 74, 13), (112, 112, 15), (84, 138, 9)]:
-            o(x, y + 3, r + 4, r * .7 + 3, 'eefcff'); o(x, y, r + 1, r * .8 + 1, ink); o(x, y, r, r * .8, '756a75'); o(x - 2, y - 2, r - 3, r * .5, 'a5a4a0'); o(x - 3, y - 4, r - 6, r * .25, '6cb04a')
-            for q in range(7): o(x - r + q * r / 3, y + r * .7 + (q + f) % 2 * 2, 3, 2, pick(['ffffff', 'dff7fb']))
-        for q in range(26):
-            x = 12 + q * (FALL_W - 2) / 25; o(x, H2 + 2 + ((q * 7 + f * 5) % 6), 6 + (q + f) % 3, 5 + (q * 3 + f) % 3, 'cdeff5' if (q + f) % 3 else 'ffffff')
-        keep(f'falls-{f}', FALL_W // 2 + 10, H2 + 8)
+        edge = min(x, FALL_W - 1 - x); start = 6 + round(3 * math.sin(x * .13)); foot = H2 + 24 + round(3 * math.sin(x * .13) + 2 * math.sin(x * .31) - 9 * (abs(x / FALL_W - .5) * 2) ** 4)
+        for y in range(start, foot):
+            v = 1.1 + .7 * math.sin(x * .085 + .8) + .5 * math.sin(x * .23) - max(0, 6 - edge) * .3
+            for sx, sy, r in stones:                                                   # dark right under a rock, white where the water closes again
+                if y > sy and abs(x - sx) < r + 3 and y < sy + r * 4: v += -1.1 if abs(x - sx) < r * (1 - (y - sy) / (r * 4)) * .8 else 1.3 * (1 - (y - sy) / (r * 4))
+                if y < sy + 3 and 1 < math.hypot((x - sx) / (r + 1), (y - sy) / (r * .8 + 1)) < 1.16 + .12 * math.sin(x * 1.7 + r): v = 4
+            if y < start + 3: v = 4
+            still(x + 10, y, v)
+    for x, y, r in stones:
+        o(x + 10, y, r + 1, r * .8 + 1, ink); o(x + 10, y, r, r * .8, '756a75'); o(x + 8, y - 2, r - 3, r * .5, 'a5a4a0'); o(x + 7, y - 4, r - 6, r * .25, '6cb04a'); o(x + 10, y + r * .6, r - 4, 1.4, '4a4350')
+    keep('falls', FALL_W // 2 + 10, H2 + 8)
 
 
 POOL_W, POOL_H = 460, 156

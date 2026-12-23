@@ -3,7 +3,9 @@ using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Map;
+using FantasyMerchant.Player;
 using FantasyMerchant.UI;
+using FantasyMerchant.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -42,7 +44,14 @@ namespace FantasyMerchant.City
                 return;
             }
 
-            Host.StartCoroutine(Host.RunDataAndWalkInRoutine());
+            Host.StartCoroutine(Host.VisitRoutine());
+        }
+
+        private IEnumerator VisitRoutine()
+        {
+            LoanSharkApeVisit.Expect();
+            yield return RunDataAndWalkInRoutine();
+            LoanSharkApeVisit.Over();
         }
 
         private IEnumerator RunDataAndWalkInRoutine()
@@ -98,61 +107,73 @@ namespace FantasyMerchant.City
 
             Scene cityIndoor = SceneManager.GetActiveScene();
             CityBuildingSystem city = Object.FindFirstObjectByType<CityBuildingSystem>(FindObjectsInactive.Include);
-            GameObject target = CommercialPadApeSabotageCityIndoorScopeBridge.ResolveVisualTargetGameObject(city);
-            Vector3 destination = ResolveWalkDestination(target);
-            LoanSharkApeCommercialPadWalkPathBridge.TryResolvePadEntryExit(
-                cityIndoor,
-                out Vector3 spawn,
-                out Vector3 exitCorner);
+            BuildingSystem lots = BuildingSystem.Instance
+                ?? Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
 
-            GameObject ape = new GameObject("LoanSharkApe_CommercialSabotage");
-            SceneManager.MoveGameObjectToScene(ape, cityIndoor);
-            ape.transform.position = new Vector3(spawn.x, destination.y, 0f);
-            ape.transform.localScale = new Vector3(3.5f, 3.5f, 1f);
-            SpriteRenderer renderer = ape.AddComponent<SpriteRenderer>();
-            renderer.color = new Color(0.45f, 0.22f, 0.05f, 1f);
-            renderer.sprite = CreatePlaceholderSprite();
-            renderer.sortingOrder = 8000;
-            Debug.Log($"[LoanSharkApe] Walk-in started in scene={SceneManager.GetActiveScene().name} target={destination}");
+            // He goes to the building that was really broken today. When that one has no place in the market he only
+            // makes a scene in front of another, and nothing there is harmed.
+            GameObject real = LoanSharkApeVisit.FindTarget(cityIndoor, lots, city);
+            GameObject target = real != null
+                ? real
+                : CommercialPadApeSabotageCityIndoorScopeBridge.ResolveVisualTargetGameObject(city);
+            string brokenName = LoanSharkApeVisit.BrokenName(lots);
 
-            const float walkSpeed = 3f;
-            const float maxSeconds = 8f;
-            float elapsed = 0f;
-            while (ape != null &&
-                   Vector3.Distance(ape.transform.position, destination) >= 0.3f &&
-                   elapsed < maxSeconds)
+            Vector3 front = ResolveFront(target, out float half);
+            Vector3 stand = front + new Vector3(-(half * 0.4f + HammerReach), -0.3f, 0f);
+            Vector3 entry = stand + Vector3.left * WalkUnits;
+            GameObject ape = BuildApe(cityIndoor, entry);
+            SpriteRenderer body = ape.GetComponent<SpriteRenderer>();
+            CameraFollow2D.LookAt(ape.transform, WatchSeconds);
+            Debug.Log($"[LoanSharkApe] Walk-in started in scene={cityIndoor.name} target={(target != null ? target.name : "none")} real={real != null}");
+
+            yield return Walk(ape, body, stand, fadeIn: true);
+            if (ape == null)
             {
-                ape.transform.position = Vector3.MoveTowards(
-                    ape.transform.position,
-                    destination,
-                    walkSpeed * Time.deltaTime);
-                elapsed += Time.deltaTime;
-                yield return null;
+                yield break;
             }
 
-            if (target != null)
+            WorldArtSkin.Perform(ape, WorldAct.Roar, 1.3f, front.x);
+            Say(ape, real != null ? "Time is up! A debt is a debt!" : "Where is my gold?");
+            yield return new WaitForSeconds(1.4f);
+
+            int blows = real != null ? LoanSharkApeVisit.BlowsNeeded : 1;
+            WorldDamage walls = WorldDamage.Of(real);
+            for (int i = 0; i < blows && ape != null; i++)
             {
-                yield return FlashTarget(target);
-                CommercialPadApeSabotageRuinedVisualBridge.ApplyRuinedVisual(target);
+                WorldArtSkin.Perform(ape, WorldAct.Ready, WindUpSeconds + 0.05f, front.x);
+                yield return new WaitForSeconds(WindUpSeconds);
+                WorldArtSkin.Perform(ape, WorldAct.Strike, BlowSeconds, front.x);
+                LoanSharkApeVisit.Land();
+                if (walls != null)
+                {
+                    walls.Look();
+                }
+                else if (real != null)
+                {
+                    yield return FlashTarget(real);
+                    CommercialPadApeSabotageRuinedVisualBridge.ApplyRuinedVisual(real);
+                }
+
+                yield return new WaitForSeconds(BlowSeconds + 0.25f);
             }
 
-            yield return new WaitForSeconds(0.8f);
-
-            Vector3 exit = new Vector3(
-                exitCorner.x,
-                ape != null ? ape.transform.position.y : destination.y,
-                0f);
-            elapsed = 0f;
-            while (ape != null &&
-                   Vector3.Distance(ape.transform.position, exit) >= 0.3f &&
-                   elapsed < maxSeconds)
+            if (ape != null)
             {
-                ape.transform.position = Vector3.MoveTowards(
-                    ape.transform.position,
-                    exit,
-                    walkSpeed * Time.deltaTime);
-                elapsed += Time.deltaTime;
-                yield return null;
+                WorldArtSkin.Perform(ape, WorldAct.Roar, 1.4f, front.x);
+                Say(ape, real != null || brokenName == null
+                    ? "Pay up, or I will be back tomorrow!"
+                    : $"I broke your {brokenName}. Pay up!");
+            }
+
+            if (brokenName != null)
+            {
+                UIManager.Instance?.ShowGlobalStatus($"Ape broke your {brokenName}. Repair it, and pay the loan before the next visit.");
+            }
+
+            yield return new WaitForSeconds(1.6f);
+            if (ape != null)
+            {
+                yield return Walk(ape, body, entry, fadeIn: false);
             }
 
             if (ape != null)
@@ -161,15 +182,65 @@ namespace FantasyMerchant.City
             }
         }
 
-        private static Vector3 ResolveWalkDestination(GameObject target)
+        private const float WalkSpeed = 3.4f;
+        private const float WalkUnits = 7f;
+        private const float HammerReach = 1.7f;
+        private const float WindUpSeconds = 0.5f;
+        private const float BlowSeconds = 0.35f;
+        private const float WatchSeconds = 8.5f;
+
+        private static GameObject BuildApe(Scene scene, Vector3 at)
         {
-            if (target != null)
+            GameObject ape = new GameObject("LoanSharkApe_CommercialSabotage");
+            SceneManager.MoveGameObjectToScene(ape, scene);
+            ape.transform.position = at;
+            SpriteRenderer renderer = ape.AddComponent<SpriteRenderer>();
+            renderer.color = new Color(0.45f, 0.22f, 0.05f, 1f);
+            renderer.sprite = CreatePlaceholderSprite();
+            renderer.sortingOrder = 8000;
+            WorldArt.StandAt(ape, "ape_wreck", at);
+            return ape;
+        }
+
+        /// <summary>Comes out of the crowd and goes back into it: the first and last steps are faint.</summary>
+        private static IEnumerator Walk(GameObject ape, SpriteRenderer body, Vector3 to, bool fadeIn)
+        {
+            const float faintUnits = 1.6f;
+            Vector3 from = ape.transform.position;
+            while (ape != null && Vector3.Distance(ape.transform.position, to) > 0.02f)
+            {
+                ape.transform.position = Vector3.MoveTowards(ape.transform.position, to, WalkSpeed * Time.deltaTime);
+                float gone = Vector3.Distance(ape.transform.position, fadeIn ? from : to);
+                Color tone = body.color;
+                tone.a = Mathf.Clamp01(0.05f + gone / faintUnits);
+                body.color = tone;
+                yield return null;
+            }
+        }
+
+        private static void Say(GameObject ape, string words)
+        {
+            HeroSpeechBubbleVisualRules.Spawn(ape.transform, words, 2.2f);
+        }
+
+        /// <summary>The middle of the building's front wall, on the ground.</summary>
+        private static Vector3 ResolveFront(GameObject target, out float halfWidth)
+        {
+            halfWidth = 1f;
+            if (target == null)
+            {
+                return CityIndoorCommercialZoneLayoutRules.ZoneCenter
+                    + CityIndoorCommercialZoneLayoutRules.BuildingPadLocalOffset;
+            }
+
+            WorldArtSkin skin = WorldArtSkin.Of(target);
+            if (skin == null)
             {
                 return target.transform.position;
             }
 
-            return CityIndoorCommercialZoneLayoutRules.ZoneCenter
-                + CityIndoorCommercialZoneLayoutRules.BuildingPadLocalOffset;
+            halfWidth = skin.Picture.bounds.extents.x;
+            return new Vector3(skin.transform.position.x, skin.transform.position.y, 0f);
         }
 
         private static IEnumerator FlashTarget(GameObject target)

@@ -18,6 +18,7 @@ namespace FantasyMerchant.UI
     [DisallowMultipleComponent]
     public sealed class DecorationShopPanel : MonoBehaviour
     {
+        private const float SideButtons = 212f;                                                   // "Decorate House" and "Tab Inventory" stand left of the words
         private const float PanelWidth = 720f;
         private const float PanelHeight = 700f;
 
@@ -884,22 +885,22 @@ namespace FantasyMerchant.UI
         private void CreateHouseExpansionSection(Transform parent)
         {
             houseExpansionTitleText = CreateLabel(parent, "Hero home — size",
-                new Vector2(0f, PanelHeight / 2f - 100f), 15, FontStyle.Bold,
+                new Vector2(SideButtons / 2f, PanelHeight / 2f - 92f), 15, FontStyle.Bold,
                 new Color(0.96f, 0.94f, 1f, 1f));
             RectTransform titleRt = houseExpansionTitleText.GetComponent<RectTransform>();
             if (titleRt != null)
             {
-                titleRt.sizeDelta = new Vector2(PanelWidth - 40f, 30f);
+                titleRt.sizeDelta = new Vector2(PanelWidth - 40f - SideButtons, 30f);
             }
 
             houseExpansionTitleText.alignment = TextAnchor.MiddleCenter;
             houseExpansionBodyText = CreateLabel(parent, "Loading…",
-                new Vector2(0f, PanelHeight / 2f - 140f), 13, FontStyle.Normal,
+                new Vector2(SideButtons / 2f, PanelHeight / 2f - 146f), 13, FontStyle.Normal,
                 new Color(0.86f, 0.91f, 0.97f, 1f));
             RectTransform bodyRt = houseExpansionBodyText.GetComponent<RectTransform>();
             if (bodyRt != null)
             {
-                bodyRt.sizeDelta = new Vector2(PanelWidth - 48f, 72f);
+                bodyRt.sizeDelta = new Vector2(PanelWidth - 48f - SideButtons, 78f);
             }
 
             houseExpansionBodyText.horizontalOverflow = HorizontalWrapMode.Wrap;

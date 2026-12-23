@@ -82,7 +82,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 Assert.IsTrue(label.font.HasCharacter('ก'), label.font.name);
                 Assert.IsFalse(label.raycastTarget);
                 Assert.IsTrue(label.cachedTextGenerator.vertexCount > 4);
-                StringAssert.IsMatch("หนาว|กองไฟ|เตาผิง|ซุป", label.text);
+                StringAssert.IsMatch("หนาว|กองไฟ|เตาผิง|ซุป|หิมะ", label.text);
                 weather.RestoreSavedWeather(WeatherType.Scorching);
                 yield return null;
                 yield return null;
@@ -158,8 +158,8 @@ namespace FantasyMerchant.Tests.PlayMode
             for (int i = 0; i < 6; i++) yield return null;
             var garden = GameObject.Find("StreetGardens").transform;
             var blocks = garden.GetComponentsInChildren<BoxCollider2D>();
-            // 18 gaps between shops with a tree, a bush and a stone, 15 lamps, and 18 trees and benches by the lots.
-            Assert.AreEqual(87, blocks.Length);
+            // 18 gaps between shops with a tree, a bush and a stone, and 15 lamps.
+            Assert.AreEqual(69, blocks.Length);
             Physics2D.SyncTransforms();
             foreach (var hit in blocks)
             {
@@ -167,7 +167,6 @@ namespace FantasyMerchant.Tests.PlayMode
                 Assert.IsFalse(hit.isTrigger);
                 Assert.IsTrue(WorldMovementTagBlockingRules.OverlapsSolid(hit.bounds.center, .1f, null));
                 Assert.IsFalse(CityIndoorCommercialZoneLayoutRules.IsWorldPositionInBuildingPad(hit.bounds.center), hit.name + " takes up a building lot");
-                if (hit.name.StartsWith("Park")) continue;
                 Assert.Less(hit.bounds.max.x, -1);
                 foreach (var row in CityIndoorSidewalkPathLayoutRules.GetMarketRowWaypointPaths())
                     Assert.Greater(Mathf.Abs(row[0].y - hit.bounds.center.y), 1.8f + hit.bounds.extents.y);

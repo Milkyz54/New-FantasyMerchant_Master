@@ -38,7 +38,7 @@ def grab(draw, name, kinds=KINDS):
 
 
 def body(lady):
-    for p in range(6):
+    for p in range(6 + len(folk.WORK)):
         def draw(skin, hair, shirt, trousers):
             figure('merchant', skin, hair, 'bald', '4a7ac0' if lady else '3f9a5e', shirt, trousers, '5c3422', 'jacket', 'e8b040', scarf='c8463c', carry='purse', back='pack', shirt='fbe6d6' if lady else 'efe2c4', lady=lady, only=(p,))
         grab(draw, f'body{int(lady)}-{p}')
@@ -58,6 +58,11 @@ def make_merchant():
         for f, sw in enumerate((0, 1, -1)): grab(lambda skin, hair, shirt, trousers: folk.back_hair(cut, hair, -int(f > 0), sw), f'back{n}-{f}', ('hair',))
         grab(lambda skin, hair, shirt, trousers: folk.front_hair(cut, hair, 0), f'hair{n}', ('hair',))
     for n, kind in enumerate(EXTRAS): grab(lambda *_: extra(kind), f'extra{n}', ())
+    import wedding                                                       # the same merchant in wedding clothes, for the walk down the carpet
+    for lady in (0, 1):
+        for f in range(3): grab(lambda skin, hair, shirt, trousers: wedding.dressed(skin, hair, 'bald', '4a7ac0' if lady else '3f9a5e', shirt, lady, f, False), f'wed{lady}-{f}')
+    for f in range(3): grab(lambda *_: wedding.train(f), f'wedveil-{f}', ())
+    grab(lambda *_: wedding.wreath(0), 'wedtop', ())
     names = sorted(cells); per = 1024 // W; sheet = Image.new('RGBA', (1024, 256)); lines = []
     for i, n in enumerate(names): x, y = i % per * W, i // per * H; sheet.paste(cells[n], (x, y)); lines.append(f'{n} {x} {y}')
     assert len(names) <= per * (256 // H), len(names)

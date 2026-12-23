@@ -46,6 +46,7 @@ namespace FantasyMerchant.Farm
 
             RefreshVisual();
             TrackRuntimeSnapshot();
+            HeroWork.Water(WateringCanToolRules.CanInUse(), gameObject);
             UIManager.Instance?.ShowPrompt($"Watered! (charge {remaining}/{WateringCanChargeRuntime.MaxCharge} remaining)");
         }
 

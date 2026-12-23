@@ -44,7 +44,7 @@ namespace FantasyMerchant.Map
             Bounds land = WorldMovementMainPlayAreaLayoutRules.DefaultPlayBounds;
             var area = new Rect(land.min, land.size);
             WorldScenery.Surround(transform, area, "t_meadow");
-            painted = WorldArt.LayGround(transform, "Main");
+            painted = WorldArt.LayGround(transform, "Main", HomeHillLayoutRules.ZoneCenter);
             if (!painted) WorldArt.PlaceArea(transform, "Lawn", "t_meadow", area, WorldArt.Ground);
             for (int i = HomeYardLayoutRules.Paths.Length - 1; i >= 0 && !painted; i--) HomeYardLayoutRules.Paths[i].Lay(transform, "Path" + i, "home");
 
@@ -52,7 +52,9 @@ namespace FantasyMerchant.Map
             Garden();
             Roadside();
             Grove();
+            planted.AddRange(HomeHill.Dress(transform));
             Meadow();
+            FantasyMerchant.Farm.SceneryGather.Tend(transform, area);
         }
 
         private void Update()
@@ -92,22 +94,28 @@ namespace FantasyMerchant.Map
 
         private void Clearings()
         {
-            Rect plots = HomeYardLayoutRules.PlotClearing, animals = HomeYardLayoutRules.AnimalClearing;
-            if (!painted) WorldArt.PlaceArea(transform, "PlotField", "t_dirt", plots, WorldArt.Path);
-            Plant("sign_plots", plots.xMin + 1.1f, plots.yMax + .15f, new Vector2(1.9f, .2f));
-            Plant("sign_animals", animals.xMin + 1f, animals.yMin - .1f, new Vector2(1.5f, .2f));
-            for (int i = 0; i < 4; i++)
+            for (int k = 0; k < HomeYardLayoutRules.PlotClearings.Length; k++)
             {
-                Plant("fence", plots.xMin + 1f + i * 2f, plots.yMin - .1f, new Vector2(2f, .25f));
-                Plant("fence", animals.xMin + 1f + i * 2f, animals.yMax - .1f, new Vector2(2f, .25f));
+                Rect plots = HomeYardLayoutRules.PlotClearings[k];
+                if (!painted) WorldArt.PlaceArea(transform, "PlotField" + k, "t_dirt", plots, WorldArt.Path);
+                if (k == 0) Plant("sign_plots", plots.xMin + 1.1f, plots.yMax + .15f, new Vector2(1.9f, .2f));
+                for (int i = 0; i < 4; i++) Plant("fence", plots.xMin + 1f + i * 2f, plots.yMin - .1f, new Vector2(2f, .25f));
             }
-            for (int i = 0; i < 4; i++)
+
+            for (int k = 0; k < HomeYardLayoutRules.AnimalClearings.Length; k++)
             {
-                float y = animals.yMin + .1f + i * 1.3f;
-                Plant("fence_side", animals.xMin - .1f, y, new Vector2(.25f, 1.3f));
-                Plant("fence_side", animals.xMax + .1f, y, new Vector2(.25f, 1.3f));
+                Rect animals = HomeYardLayoutRules.AnimalClearings[k];
+                if (k == 0) Plant("sign_animals", animals.xMin + 1f, animals.yMin - .1f, new Vector2(1.5f, .2f));
+                for (int i = 0; i < 4; i++)
+                {
+                    float y = animals.yMin + .1f + i * 1.3f;
+                    Plant("fence", animals.xMin + 1f + i * 2f, animals.yMax - .1f, new Vector2(2f, .25f));
+                    Plant("fence_side", animals.xMin - .1f, y, new Vector2(.25f, 1.3f));
+                    Plant("fence_side", animals.xMax + .1f, y, new Vector2(.25f, 1.3f));
+                }
+
+                Plant("hay", animals.xMax - 1f, animals.yMax - .9f, new Vector2(1.3f, .5f));
             }
-            Plant("hay", animals.xMax - 1f, animals.yMax - .9f, new Vector2(1.3f, .5f));
         }
 
         private void Garden()
@@ -200,11 +208,12 @@ namespace FantasyMerchant.Map
         private void Meadow()
         {
             var random = new System.Random(20261223);
-            for (int i = 0; i < 420; i++)
+            Rect laidOut = HomeHillLayoutRules.Area;
+            for (int i = 0; i < 520; i++)
             {
-                float x = (float)random.NextDouble() * 160f - 80f, y = (float)random.NextDouble() * 100f - 50f;
+                float x = (float)random.NextDouble() * 184f - 92f, y = (float)random.NextDouble() * 136f - 63f;
                 int kind = random.Next(10);
-                if (Mathf.Abs(x) < 39f && Mathf.Abs(y) < 22f) continue;
+                if (laidOut.Contains(new Vector2(x, y))) continue;
                 if (kind < 3) WorldArt.Place(transform, "Meadow" + i, "bed" + random.Next(8), new Vector2(x, y), WorldArt.Flat);
                 else if (kind < 6) Tree(x, y);
                 else if (kind < 8) Plant(Tall[random.Next(Tall.Length)], x, y, TreeFoot);

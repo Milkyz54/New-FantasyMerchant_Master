@@ -142,7 +142,7 @@ namespace FantasyMerchant.World
         }
 
         /// <summary>Lays a zone's painted ground, centred on its parent. Null when that zone has no painting, so callers can fall back to tiles.</summary>
-        public static SpriteRenderer LayGround(Transform parent, string zone)
+        public static SpriteRenderer LayGround(Transform parent, string zone, Vector2 middle = default)
         {
             string name = "Ground_" + zone;
             if (parent.Find(name) is { } known) return known.GetComponent<SpriteRenderer>();
@@ -150,6 +150,7 @@ namespace FantasyMerchant.World
             if (!picture) return null;
             var ground = new GameObject(name).AddComponent<SpriteRenderer>();
             ground.transform.SetParent(parent, false);
+            ground.transform.localPosition = middle;
             ground.sprite = Sprite.Create(picture, new Rect(0, 0, picture.width, picture.height), Vector2.one * .5f, PixelsPerUnit, 0, SpriteMeshType.FullRect);
             ground.sortingOrder = Ground;
             WorldWeather.TouchGround(ground);

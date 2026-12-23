@@ -169,7 +169,7 @@ namespace FantasyMerchant.World
                 case ArtFit.Hide: WorldArt.Hide(host); break;
                 case ArtFit.Cover: WorldArt.Cover(host, look.Id, order); break;
                 case ArtFit.Lay: WorldArt.Lay(host, look.Id, order); break;
-                default: WorldArt.Stand(host, look.Id, order: order); break;
+                default: WorldDamage.Watch(host, WorldArt.Stand(host, look.Id, order: order)); break;
             }
             return false;
         }
@@ -208,7 +208,7 @@ namespace FantasyMerchant.World
             if (sr.TryGetComponent<LakeBeachMaterialPickup>(out var beach))
                 return beach.ItemId == Fishing.FishingRandomEvent.StarfishId ? "p_starfish" : "p_shell";
             if (sr.TryGetComponent<DungeonItemPickup>(out var drop)) return WorldArtCatalog.Item(drop.ItemId) ?? "p_loot";
-            if (sr.TryGetComponent<BarnAnimalProductPickup>(out _)) return "p_basket";
+            if (sr.TryGetComponent<BarnAnimalProductPickup>(out var produce)) return WorldArt.Has("p_" + produce.ProductItemId) ? "p_" + produce.ProductItemId : "p_basket";
             return null;
         }
 
@@ -228,7 +228,8 @@ namespace FantasyMerchant.World
                 : BuildingDataCatalog.TryGetBuilding(id, out var def) && def != null ? def.gridH * .5f : 1f;
             // Animals walk about inside the pen, so it lies under them like the ground does.
             if (pen && order == WorldArt.Standing) order = WorldArt.Flat;
-            WorldArt.StandAt(host, art, (Vector2)host.transform.position + Vector2.down * front, order, alpha);
+            WorldArtSkin skin = WorldArt.StandAt(host, art, (Vector2)host.transform.position + Vector2.down * front, order, alpha);
+            if (alpha >= 1f) WorldDamage.Watch(host, skin);
         }
 
         private static void Furniture(GameObject host, string id)

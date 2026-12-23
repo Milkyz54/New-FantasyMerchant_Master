@@ -24,7 +24,6 @@ namespace FantasyMerchant.UI
     {
         public static void BuildSlots(
             RectTransform panel,
-            Font uiFont,
             EquipmentCharacterPanelFiveSlotRefs refs,
             System.Action<EquipmentFiveSlotKind> onUnequip)
         {
@@ -33,16 +32,11 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            CreateSlot(panel, uiFont, EquipmentCharacterPanelFiveSlotLayoutRules.HeadOffset, "Head",
-                EquipmentFiveSlotKind.Head, onUnequip, out refs.headIcon, out refs.headLabel);
-            CreateSlot(panel, uiFont, EquipmentCharacterPanelFiveSlotLayoutRules.WeaponOffset, "Weapon",
-                EquipmentFiveSlotKind.Weapon, onUnequip, out refs.weaponIcon, out refs.weaponLabel);
-            CreateSlot(panel, uiFont, EquipmentCharacterPanelFiveSlotLayoutRules.BodyOffset, "Body",
-                EquipmentFiveSlotKind.Body, onUnequip, out refs.bodyIcon, out refs.bodyLabel);
-            CreateSlot(panel, uiFont, EquipmentCharacterPanelFiveSlotLayoutRules.RingLeftOffset, "Ring L",
-                EquipmentFiveSlotKind.RingLeft, onUnequip, out refs.ringLeftIcon, out refs.ringLeftLabel);
-            CreateSlot(panel, uiFont, EquipmentCharacterPanelFiveSlotLayoutRules.RingRightOffset, "Ring R",
-                EquipmentFiveSlotKind.RingRight, onUnequip, out refs.ringRightIcon, out refs.ringRightLabel);
+            CreateSlot(panel, false, 0, "Head", EquipmentFiveSlotKind.Head, onUnequip, out refs.headIcon, out refs.headLabel);
+            CreateSlot(panel, false, 1, "Weapon", EquipmentFiveSlotKind.Weapon, onUnequip, out refs.weaponIcon, out refs.weaponLabel);
+            CreateSlot(panel, false, 2, "Ring L", EquipmentFiveSlotKind.RingLeft, onUnequip, out refs.ringLeftIcon, out refs.ringLeftLabel);
+            CreateSlot(panel, true, 0, "Body", EquipmentFiveSlotKind.Body, onUnequip, out refs.bodyIcon, out refs.bodyLabel);
+            CreateSlot(panel, true, 1, "Ring R", EquipmentFiveSlotKind.RingRight, onUnequip, out refs.ringRightIcon, out refs.ringRightLabel);
         }
 
         public static void Refresh(EquipmentCharacterPanelFiveSlotRefs refs)
@@ -66,80 +60,52 @@ namespace FantasyMerchant.UI
                 HeroFiveSlotEquipmentStore.GetEquipped(heroId, EquipmentFiveSlotKind.RingRight));
         }
 
-        private static void CreateSlot(
-            RectTransform parent,
-            Font uiFont,
-            Vector2 pos,
-            string title,
-            EquipmentFiveSlotKind slot,
-            System.Action<EquipmentFiveSlotKind> onUnequip,
-            out Image icon,
-            out Text label)
+        private static void CreateSlot(RectTransform stage, bool right, int row, string title, EquipmentFiveSlotKind slot,
+            System.Action<EquipmentFiveSlotKind> onUnequip, out Image icon, out Text label)
         {
-            GameObject go = new GameObject(title + "Slot");
-            go.transform.SetParent(parent, false);
-            var rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.sizeDelta = EquipmentCharacterPanelHeroCenterLayoutRules.SlotSize;
-            rt.anchoredPosition = pos;
-            var img = go.AddComponent<Image>();
-            img.color = new Color(0.22f, 0.22f, 0.3f, 1f);
-            var btn = go.AddComponent<Button>();
-            btn.targetGraphic = img;
-            EquipmentFiveSlotKind captured = slot;
-            btn.onClick.AddListener(() => onUnequip?.Invoke(captured));
-
-            GameObject iconGo = new GameObject("Icon");
-            iconGo.transform.SetParent(go.transform, false);
-            var iconRt = iconGo.AddComponent<RectTransform>();
-            iconRt.anchorMin = new Vector2(0.5f, 1f);
-            iconRt.anchorMax = new Vector2(0.5f, 1f);
-            iconRt.pivot = new Vector2(0.5f, 1f);
-            Vector2 iconSize = EquipmentCharacterPanelHeroCenterLayoutRules.SlotIconSize;
-            iconRt.sizeDelta = iconSize;
-            iconRt.anchoredPosition = new Vector2(0f, -4f);
-            icon = iconGo.AddComponent<Image>();
-            icon.color = new Color(0.35f, 0.35f, 0.42f, 1f);
-
-            GameObject labelGo = new GameObject("Label");
-            labelGo.transform.SetParent(go.transform, false);
-            var lrt = labelGo.AddComponent<RectTransform>();
-            lrt.anchorMin = Vector2.zero;
-            lrt.anchorMax = Vector2.one;
-            lrt.offsetMin = new Vector2(4f, 4f);
-            lrt.offsetMax = new Vector2(-2f, -50f);
-            label = labelGo.AddComponent<Text>();
-            label.font = uiFont;
-            label.fontSize = 10;
-            label.color = new Color(0.9f, 0.9f, 0.95f, 1f);
-            label.alignment = TextAnchor.LowerCenter;
-            label.text = title + "\n(empty)";
+            Button button = MakeSlot(stage, title + "Slot", EquipmentCharacterPanelLayoutRules.SlotAt(right, row), out icon, out label);
+            button.onClick.AddListener(() => onUnequip?.Invoke(slot));
+            Show(label, icon, title, GhostOf(title), null);
         }
 
-        private static void ApplySlotVisual(Text label, Image icon, string slotName, string itemId)
+        /// <summary>A dark well with room for one thing and its name on a little board below.</summary>
+        public static Button MakeSlot(RectTransform stage, string id, Vector2 at, out Image icon, out Text label)
         {
-            if (label != null)
+            const float Side = EquipmentCharacterPanelLayoutRules.SlotSide, Inner = EquipmentCharacterPanelLayoutRules.SlotIcon, Board = EquipmentCharacterPanelLayoutRules.SlotName;
+            Image face = PixelUi.Frame(stage, id, PixelUi.Skin.Slot);
+            PixelUi.At(face, at.x, at.y, Side, Side);
+            var button = face.gameObject.AddComponent<Button>();
+            button.targetGraphic = face;
+            PixelUi.Relax(button);
+            icon = PixelUi.Icon(face.transform, "Icon", null);
+            PixelUi.At(icon, (Side - Inner) / 2f, (Side - Inner) / 2f, Inner, Inner);
+            Image board = PixelUi.Frame(face.transform, "Board", PixelUi.Skin.Plaque);
+            board.raycastTarget = false;
+            PixelUi.At(board, -6f, Side - 2f, Side + 12f, Board + 2f);
+            label = PixelUi.Label(board.transform, "Label", string.Empty, PixelUi.SmallText, PixelUi.Cream, TextAnchor.MiddleCenter);
+            PixelUi.Stretch(label.rectTransform, 0f, 0f, 0f, 2f);
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return button;
+        }
+
+        private static void ApplySlotVisual(Text label, Image icon, string slotName, string itemId) => Show(label, icon, slotName, GhostOf(slotName), itemId);
+
+        private static string GhostOf(string slotName) => slotName switch { "Head" => "ghost_head", "Weapon" => "ghost_weapon", "Body" => "ghost_body", _ => "ghost_ring" };
+
+        /// <summary>Puts the thing in the slot, or the pale shape of what belongs there.</summary>
+        public static void Show(Text label, Image icon, string slotName, string ghost, string itemId)
+        {
+            bool empty = string.IsNullOrWhiteSpace(itemId);
+            if (label)
             {
-                label.text = string.IsNullOrWhiteSpace(itemId)
-                    ? slotName + "\n(empty)"
-                    : slotName + "\n" + EquipmentCharacterPanelEnglishBridge.FormatItemWithTier(itemId);
+                label.text = slotName;
+                label.color = empty ? PixelUi.CreamSoft : PixelUi.Cream;
             }
 
-            if (icon == null)
-            {
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(itemId))
-            {
-                icon.sprite = null;
-                icon.color = new Color(0.35f, 0.35f, 0.42f, 1f);
-                return;
-            }
-
-            icon.sprite = ShopPlaceholderSprites.GetOrCreate(itemId, 52);
-            icon.color = Color.white;
+            if (!icon) return;
+            icon.sprite = empty ? PixelUi.Picture(ghost) : ShopPlaceholderSprites.GetOrCreate(itemId, 52);
+            icon.enabled = icon.sprite;
+            if (icon.transform.parent.TryGetComponent(out PixelUiLook look)) look.Skin = empty ? PixelUi.Skin.Slot : PixelUi.Skin.SlotOn;
         }
     }
 }

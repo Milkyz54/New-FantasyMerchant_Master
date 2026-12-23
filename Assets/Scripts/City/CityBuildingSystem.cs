@@ -533,6 +533,47 @@ namespace FantasyMerchant.City
             return RepairDamagedBuilding(buildingId);
         }
 
+        /// <summary>
+        /// Gold to mend what raids and the lender did to a building that stands in town: the full repair price for a ruin,
+        /// its share for one that is only battered. False when it is whole.
+        /// </summary>
+        public bool TryGetTownRepairCost(string buildingId, out int goldCost)
+        {
+            goldCost = 0;
+            if (string.IsNullOrWhiteSpace(buildingId))
+            {
+                return false;
+            }
+
+            string dataId = CommercialPadApeSabotageBuildingIdBridge.ToDataBuildingId(buildingId);
+            int left = GetRaidDurability(buildingId, out int max);
+            bool ruined = damagedBuildingIds.Contains(buildingId) || damagedBuildingIds.Contains(dataId);
+            if (!ruined && left >= max)
+            {
+                return false;
+            }
+
+            BuildingRepairCostConfig price = FindRepairCost(dataId, Mathf.Max(1, GetBuildingTier(dataId)));
+            float share = ruined ? 1f : 1f - (float)left / max;
+            goldCost = price == null ? 0 : Mathf.CeilToInt(Mathf.Max(0, price.goldCost) * share);
+            return true;
+        }
+
+        /// <summary>Pays for and does that repair. Never charges for a building that is whole.</summary>
+        public bool TryRepairInTown(string buildingId)
+        {
+            if (ledger == null || !TryGetTownRepairCost(buildingId, out int goldCost)
+                || (goldCost > 0 && !ledger.TryRecordExpense("BuildingRepair", goldCost)))
+            {
+                return false;
+            }
+
+            damagedBuildingIds.Remove(buildingId);
+            damagedBuildingIds.Remove(CommercialPadApeSabotageBuildingIdBridge.ToDataBuildingId(buildingId));
+            ResetRaidDurability(buildingId);
+            return true;
+        }
+
         public bool TryGetRepairCost(string buildingId, out int goldCost, out string heartId, out int heartAmount)
         {
             goldCost = 0;

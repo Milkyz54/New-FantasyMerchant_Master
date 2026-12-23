@@ -124,6 +124,7 @@ namespace FantasyMerchant.Farm
                     && ActivePlantingSystem.TryPlantOnTile(this))
                 {
                     ActiveFarmStaminaBridge.SpendAfterSuccess(ActiveFarmStaminaRules.Plant);
+                    HeroWork.Sow(gameObject);
                 }
 
                 return;
@@ -147,10 +148,12 @@ namespace FantasyMerchant.Farm
 
             if (state == WorldFarmTileState.Ready)
             {
+                string fruit = harvestItemId;
                 if (ActiveFarmStaminaBridge.CanAfford(ActiveFarmStaminaRules.Harvest)
                     && ActiveHarvestSystem.TryHarvestOnTile(this))
                 {
                     ActiveFarmStaminaBridge.SpendAfterSuccess(ActiveFarmStaminaRules.Harvest);
+                    HeroWork.Harvest(gameObject, fruit);
                 }
 
                 return;

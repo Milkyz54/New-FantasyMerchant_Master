@@ -85,7 +85,7 @@ namespace FantasyMerchant.House
             todaysNews = new DailyNews
             {
                 gameDayIndex = gameDayIndex,
-                weatherLine = weather != null ? TVWeatherNewsRules.WeatherLine(today) : "Weather outlook: calm.",
+                weatherLine = weather != null ? TVWeatherNewsRules.WeatherLine(WeatherSkyRules.Today(weather)) : "Weather outlook: calm.",
                 marketHighlightLine = weather != null ? TVWeatherNewsRules.EffectsLine(today, season) : "Check today's sell quote at the shop.",
                 upcomingEventLine = "Coming up: festival prep, dungeon notices, and merchant gossip."
             };

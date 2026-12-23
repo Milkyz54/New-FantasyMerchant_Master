@@ -162,8 +162,15 @@ public class SimpleEnemy : MonoBehaviour, IHittable
 
         if (currentHp <= 0f) return;
         if (inRangeSince < 0f) inRangeSince = Time.time;
-        if (Time.time - inRangeSince < ContactDelay(attackDamage)) return;
+        float left = ContactDelay(attackDamage) - (Time.time - inRangeSince);
+        if (left > 0f)
+        {
+            // Only bosses have pictures of winding up and striking.
+            FantasyMerchant.World.WorldArtSkin.Perform(gameObject, FantasyMerchant.World.WorldAct.Ready, left + .05f, targetStats.transform.position.x);
+            return;
+        }
         _lastAttackTime = Time.time;
+        FantasyMerchant.World.WorldArtSkin.Perform(gameObject, FantasyMerchant.World.WorldAct.Strike, .4f, targetStats.transform.position.x);
         PlayerStats.SetRuntimeInstance(targetStats);
         targetStats.TakeMonsterHit(attackDamage);
     }

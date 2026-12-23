@@ -29,10 +29,17 @@ namespace FantasyMerchant.Farm
 
         public void Configure(string penGuid, int slot, string defId)
         {
-            penInstanceGuid = string.IsNullOrWhiteSpace(penGuid) ? string.Empty : penGuid.Trim();
+            string pen = string.IsNullOrWhiteSpace(penGuid) ? string.Empty : penGuid.Trim();
+            string animal = string.IsNullOrWhiteSpace(defId) ? string.Empty : defId.Trim();
+            // The pen comes by several times a second; only another animal starts again with being stroked.
+            if (pen != penInstanceGuid || slot != slotIndex || animal != animalDefId)
+            {
+                nextInteractIsFeed = false;
+            }
+
+            penInstanceGuid = pen;
             slotIndex = slot;
-            animalDefId = string.IsNullOrWhiteSpace(defId) ? string.Empty : defId.Trim();
-            nextInteractIsFeed = false;
+            animalDefId = animal;
 
             SpriteRenderer sr = GetComponent<SpriteRenderer>();
             if (sr != null)
@@ -134,7 +141,7 @@ namespace FantasyMerchant.Farm
             {
                 if (afs.TryPetSlot(penInstanceGuid, slotIndex))
                 {
-                    AnimalPetHeartPopupBridge.PlayPetHeart(penInstanceGuid, slotIndex);
+                    AnimalPetHeartPopupBridge.PlayPetHeart(penInstanceGuid, slotIndex, HeroWork.Stroke(gameObject));
                     string name = ItemDatabase.GetAnimalDisplayNameById(animalDefId);
                     if (afs.TryGetPen(penInstanceGuid, out AnimalPenState pen) &&
                         slotIndex >= 0 &&

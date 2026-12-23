@@ -46,6 +46,12 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            if (OnboardingSaveBridge.ShouldShowEntryStory())
+            {
+                IntroStoryModal.Show();
+                return;
+            }
+
             if (OnboardingSaveBridge.ShouldShowWelcomeModal())
             {
                 OnboardingWelcomeRuntimeBridge.ScheduleShowIfNeeded();

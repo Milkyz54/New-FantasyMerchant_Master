@@ -1,9 +1,6 @@
-#if UNITY_EDITOR
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
-using FantasyMerchant.Tools;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -11,7 +8,8 @@ using UnityEngine.UI;
 namespace FantasyMerchant.UI
 {
     /// <summary>
-    /// Editor Play Mode: always-on gold/day strip (legacy <see cref="GameHUD"/> root stays disabled).
+    /// The purse and the day in the upper right corner (legacy <see cref="GameHUD"/> root stays disabled). It used to be compiled for the
+    /// editor only, which left players without any sight of their gold outside the shops.
     /// Does not modify frozen economy systems.
     /// </summary>
     [DisallowMultipleComponent]
@@ -19,7 +17,9 @@ namespace FantasyMerchant.UI
     internal sealed class RuntimeEconomyHudStrip : MonoBehaviour
     {
         private const string DungeonSceneName = "Dungeon";
-        private TextMeshProUGUI label;
+        private Text label;
+        private Text dayLabel;
+        private GameObject board;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureHost()
@@ -43,17 +43,17 @@ namespace FantasyMerchant.UI
         {
             if (IsDungeonScene())
             {
-                if (label != null)
+                if (board != null)
                 {
-                    label.gameObject.SetActive(false);
+                    board.SetActive(false);
                 }
 
                 return;
             }
 
-            if (label != null)
+            if (board != null)
             {
-                label.gameObject.SetActive(true);
+                board.SetActive(true);
             }
 
             Refresh();
@@ -89,7 +89,8 @@ namespace FantasyMerchant.UI
             // The Shift+ grant hotkeys this strip used to advertise went away with their host
             // (EditorPlayShiftGrantHotkeyBridge). Listing dead keys on screen is worse than
             // listing none, so the strip now shows economy state only.
-            label.text = $"Gold: {gold:N0}  |  Day: {day}";
+            label.text = gold.ToString("N0");
+            dayLabel.text = "Day " + day;
         }
 
         private static bool IsDungeonScene()
@@ -101,28 +102,21 @@ namespace FantasyMerchant.UI
 
         private void BuildUi()
         {
-            GameObject canvasGo = new GameObject("EconomyHudCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-            canvasGo.transform.SetParent(transform, false);
-            Canvas canvas = canvasGo.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 30500;
-
-            GameObject textGo = new GameObject("GoldDayLabel", typeof(RectTransform), typeof(TextMeshProUGUI));
-            textGo.transform.SetParent(canvasGo.transform, false);
-            RectTransform rect = textGo.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(1f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(-12f, -8f);
-            rect.sizeDelta = new Vector2(520f, 32f);
-
-            label = textGo.GetComponent<TextMeshProUGUI>();
-            label.fontSize = 22f;
-            label.alignment = TextAlignmentOptions.TopRight;
-            label.color = new Color(1f, 0.92f, 0.55f, 1f);
-            label.raycastTarget = false;
-            label.text = "Gold: —";
+            Canvas canvas = PixelUi.Overlay(transform, "EconomyHudCanvas", 30500);
+            Image wood = PixelUi.Frame(canvas.transform, "GoldDayBoard", PixelUi.Skin.Plaque);
+            wood.raycastTarget = false;
+            board = wood.gameObject;
+            RectTransform at = wood.rectTransform;
+            at.anchorMin = at.anchorMax = at.pivot = Vector2.one;
+            at.anchoredPosition = new Vector2(-16f, -14f);
+            at.sizeDelta = new Vector2(348f, 56f);
+            PixelUi.At(PixelUi.Icon(at, "Coin", PixelUi.Picture("coin")), 18f, 14f, 28f, 28f);
+            label = PixelUi.Label(at, "GoldDayLabel", "0", PixelUi.HeadText, PixelUi.Cream);
+            PixelUi.Stretch(label.rectTransform, 56f, 0f, 120f, 2f);
+            PixelUiInk.Shade(label);
+            dayLabel = PixelUi.Label(at, "Day", "Day 1", PixelUi.SmallText, PixelUi.CreamSoft, TextAnchor.MiddleRight);
+            PixelUi.Stretch(dayLabel.rectTransform, 200f, 0f, 22f, 2f);
+            PixelUiInk.Shade(dayLabel);
         }
     }
 }
-#endif

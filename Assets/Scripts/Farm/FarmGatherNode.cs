@@ -146,6 +146,9 @@ namespace FantasyMerchant.Farm
             }
 
             UIManager.Instance?.ShowPrompt(gathered);
+            float heroX = Player.PlayerStats.Instance ? Player.PlayerStats.Instance.transform.position.x : transform.position.x - 1f;
+            float blow = HeroWork.With(toolId, transform.position);
+            SceneryGatherEffect.Haul(gameObject, spec.OutputItemId, transform.position, transform.position.x >= heroX ? 1f : -1f, quantity, blow);
 
             remainingYield--;
             FarmGatherDepletionStore.RecordPartial(gameObject.scene.name, transform.position, remainingYield);

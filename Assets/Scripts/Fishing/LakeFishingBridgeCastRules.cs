@@ -7,8 +7,8 @@ namespace FantasyMerchant.Fishing
     {
         public const string BridgeCastSpotName = "FishingSpot_BridgeEnd";
 
-        public static readonly Vector3 ZoneLocalPosition = new Vector3(6.4f, -0.85f, 0f);
-        public static readonly Vector2 ZoneColliderSize = new Vector2(14f, 3.8f);
+        public static readonly Vector3 ZoneLocalPosition = new Vector3(6.4f, 0f, 0f);
+        public static readonly Vector2 ZoneColliderSize = new Vector2(17f, 4.6f);
         public static readonly Vector3 ZoneScale = new Vector3(1f, 1f, 1f);
     }
 }

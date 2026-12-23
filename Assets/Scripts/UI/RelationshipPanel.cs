@@ -277,21 +277,40 @@ namespace FantasyMerchant.UI
                 new Vector2(-150f, -30f), new Vector2(-12f, -4f),
                 TextAnchor.MiddleRight);
             stageTxt.color = StageColor(stage);
+            if (stage == NPCRelationshipStage.Married) ShowBond(cardGo.transform, stageTxt, data);
 
             BuildHeartRow(cardGo.transform, "Red", red, MaxRedHearts,
                 new Color(0.90f, 0.20f, 0.25f, 1f),
-                new Color(0.25f, 0.25f, 0.28f, 1f),
+                new Color(0.82f, 0.71f, 0.56f, 1f),
                 new Vector2(12f, -56f), new Vector2(-12f, -34f));
 
             if (showPink)
             {
                 BuildHeartRow(cardGo.transform, "Pink", pink, MaxPinkHearts,
                     new Color(1f, 0.55f, 0.78f, 1f),
-                    new Color(0.32f, 0.25f, 0.28f, 1f),
+                    new Color(0.82f, 0.71f, 0.56f, 1f),
                     new Vector2(12f, -84f), new Vector2(-12f, -62f));
             }
 
             cards.Add(cardGo);
+        }
+
+        /// <summary>The one the hero married: a wedding ring and "Husband" or "Wife" instead of the stage.</summary>
+        private static void ShowBond(Transform card, Text stageText, NPCData data)
+        {
+            stageText.text = WeddingRules.BondWord(data.gender);
+            stageText.fontStyle = FontStyle.Bold;
+            Sprite ring = World.WorldArt.Get("i_WeddingRing");
+            if (!ring) return;
+            var icon = new GameObject("WeddingRing").AddComponent<Image>();
+            icon.transform.SetParent(card, false);
+            icon.sprite = ring;
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            RectTransform rt = icon.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.one;
+            rt.sizeDelta = new Vector2(28f, 28f);
+            rt.anchoredPosition = new Vector2(stageText.text.Length > 5 ? -88f : -58f, -3f);
         }
 
         private void BuildHeartRow(Transform parent, string label, int filled, int max,

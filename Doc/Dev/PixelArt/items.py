@@ -314,7 +314,18 @@ def _(c): c.lump(tex=lambda x, y: 1 if int(x + y * .5) % 4 == 0 else -.1).slab(t
 @item('FishMeat')
 def _(c): c.lump(tex=lambda x, y: .8 if int(x + y * .5) % 4 == 0 else -.1).slab(tones('f4b4a0'), [(3, 14), (8, 6), (17, 4), (21, 9), (19, 16), (10, 20)], rise=3); c.line([(3, 15), (10, 21), (19, 17)], '52b8cc')
 def steak(c, ramp): c.lump(tex=fur(.5, 30, 5, 2)).ball(ramp, 12, 13, 9.4, 7); c.lump(z=5, tex=fur(.5, 20, 4, 1.6, 3)).ball(ramp, 12.6, 11.6, 6.6, 4.4, rz=1.4); c.lump(z=8).ball(BONE, 8.6, 12, 2.2); c.line([(12, 8), (17, 10), (15, 14)], CREAMY[4]); c.line([(4, 10), (3, 14), (6, 18), (12, 19)], CREAMY[4])
-made['Pork'] = lambda c: steak(c, tones('f09a98')); made['DeerMeat'] = lambda c: steak(c, MEAT)
+PORK, FATTY = tones('f0868c'), tones('ffe4d0')
+def bacon(c):
+    """A side of bacon: rind on top, lean and fat in wavy layers."""
+    c.lump(z=-1).slab(tones('b4583c'), [(2.6, 9), (16, 3.4), (21.6, 6.6), (21.6, 9), (8, 14), (2.6, 12)], rise=1.6)
+    c.lump(gloss=.7, tex=fur(.3, 20, 5, 2), paint=lambda u, v: FATTY if (v - (u - 12) * -.34 + math.sin(u * .7) * .9) % 5.2 < 1.9 else None).slab(PORK, [(3, 11), (8, 13.4), (21.4, 8.6), (21.4, 16), (8.4, 21.4), (3, 18.6)], rise=2)
+made['Pork'] = bacon
+def venison(c):
+    """A dark haunch on its bone, tied with string."""
+    c.lump().limb(BONE, (15, 9, 1.5), (20, 4.4, 1.5)); c.lump().ball(BONE, 20.8, 5.4, 1.8); c.lump().ball(BONE, 19, 3.2, 1.8)
+    c.lump(z=2, gloss=.6, tex=fur(.6, 35, 5, 2)).limb(tones('8c2c34'), (15.4, 9.4, 3), (9.4, 14.8, 7)); c.lump(z=6).ball(tones('e8b8a0'), 6.6, 17.4, 3.4, 3, rz=1); c.lump(z=8).ball(BONE, 6.4, 17.6, 1.5, 1.3, rz=.8)
+    c.line([(9, 7.6), (13, 12), (15.4, 17)], CREAMY[4]); c.line([(12.6, 6), (16, 9.6), (18, 13)], CREAMY[4])
+made['DeerMeat'] = venison
 def drumstick(c, ramp): c.lump().limb(BONE, (15, 9, 1.4), (20, 4, 1.5)); c.lump().ball(BONE, 20.4, 5.4, 1.9); c.lump().ball(BONE, 18.6, 3.4, 1.9); c.lump(z=3, gloss=.8, tex=fur(.5, 40)).limb(ramp, (15, 9.6, 2.6), (9.4, 14.6, 6))
 made['ChickenMeat'] = lambda c: drumstick(c, tones('f4b8a0'))
 made['ChickenEgg'] = lambda c: c.lump(gloss=1).ball(['8a5a44', 'c09070', 'e4c09c', 'fae4c8', 'fff6e6', 'ffffff'], 12, 13, 7.4, 9)

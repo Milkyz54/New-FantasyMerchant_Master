@@ -21,17 +21,23 @@ namespace FantasyMerchant.Map
         public static readonly Vector3 BridgePlankScale = new Vector3(3.5f, 1.2f, 1f);
         public static readonly Color BridgePlankColor = new Color(0.45f, 0.32f, 0.18f, 1f);
 
+        /// <summary>A straight walk out from the beach, and a deck three planks deep at its end. The picture is Doc/Dev/PixelArt/pier.py.</summary>
         public static readonly Vector3[] BridgePlankLocalOffsets =
         {
             new Vector3(0f, 0f, 0f),
-            new Vector3(3.2f, -0.4f, 0f),
-            new Vector3(6.4f, -0.9f, 0f),
-            new Vector3(9.6f, -1.3f, 0f),
-            new Vector3(12.8f, -1.6f, 0f),
+            new Vector3(3.2f, 0f, 0f),
+            new Vector3(6.4f, 0f, 0f),
+            new Vector3(9.6f, 0f, 0f),
+            new Vector3(12.8f, 1.2f, 0f),
+            new Vector3(12.8f, 0f, 0f),
+            new Vector3(12.8f, -1.2f, 0f),
         };
 
+        /// <summary>Where the pier's picture begins, on the middle line of the walk.</summary>
+        public static readonly Vector2 PierPictureLocal = new Vector2(-2.25f, 0f);
+
         /// <summary>จุดตกปลาบนปลายสะพาน (local ใต้ LakeFishingBridge).</summary>
-        public static readonly Vector3 FishingSpotsRootLocalPosition = new Vector3(9.5f, -1.1f, 0f);
+        public static readonly Vector3 FishingSpotsRootLocalPosition = new Vector3(9.5f, -0.2f, 0f);
         public static readonly Vector3 FishingSpotCommonLocal = new Vector3(0.5f, 0.35f, 0f);
         public static readonly Vector3 FishingSpotRareLocal = new Vector3(2.8f, 0.1f, 0f);
         public static readonly Vector3 FishingSpotLegendaryLocal = new Vector3(5.2f, -0.15f, 0f);

@@ -20,7 +20,7 @@ namespace FantasyMerchant.World
         {
             "falls", "cliff", "roller", "gull-", "d_wall", "d_boss", "d_stairs", "d_portal", "d_lava", "d_spikes", "searock", "lighthouse", "sailboat", "buoy", "kerb",
             "wall_", "deco_", "furn_WALL", "furn_WIN", "furn_FLOOR", "bridge", "plot_", "soil_", "crop_", "i_", "leapfish", "wild_bird", "butterfly", "animal_bee", "rug", "exit_mat", "p_", "surf", "splash",
-            "tallgrass", "dunegrass", "flowers", "fern", "bed", "toadstools", "islet", "perch", "tidepool",
+            "steam", "cascade", "tallgrass", "dunegrass", "flowers", "fern", "bed", "toadstools", "islet", "perch", "tidepool",
         };
 
         private static Material material;

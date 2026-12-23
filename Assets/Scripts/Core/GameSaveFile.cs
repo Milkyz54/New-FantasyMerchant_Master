@@ -338,6 +338,12 @@ namespace FantasyMerchant.Core
         public int magicFruitPlantDayIndex = -1;
         public int magicFruitPlantedToday;
 
+        /// <summary>What has been felled, dug up, cut or picked, on which day, and what is half done (parallel arrays). Legacy: none → everything stands.</summary>
+        public string[] gatheredSpots;
+        public int[] gatheredDays;
+        public string[] gatherBegunSpots;
+        public int[] gatherBegunLeft;
+
         /// <summary>V9 §26 H4 — Boss Heart pity per boss (parallel arrays), first-heart flag and applied first-heart boost %.</summary>
         public bool hasBossHeartState;
         public string[] bossHeartPityBossIds;

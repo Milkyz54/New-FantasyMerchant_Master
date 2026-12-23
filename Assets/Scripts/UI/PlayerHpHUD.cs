@@ -73,13 +73,7 @@ namespace FantasyMerchant.UI
             }
 
             float ratio = maxHp > 0f ? Mathf.Clamp01(currentHp / maxHp) : 0f;
-            hpFillImage.fillAmount = ratio;
-
-            if (hpFillRect != null)
-            {
-                float baseWidth = hpBaseWidth > 0f ? hpBaseWidth : Mathf.Max(1f, Mathf.Abs(hpFillRect.rect.width));
-                hpFillRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, baseWidth * ratio);
-            }
+            RuntimeHudFillVisual.ApplyRatio(hpFillImage, ref hpBaseWidth, ratio);
         }
 
         private PlayerStats ResolveObservedPlayer()

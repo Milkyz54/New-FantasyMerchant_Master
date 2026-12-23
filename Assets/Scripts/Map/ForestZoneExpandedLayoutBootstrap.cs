@@ -55,7 +55,7 @@ namespace FantasyMerchant.Map
                 return;
             }
 
-            trail.localPosition = Vector3.zero;
+            trail.localPosition = ForestZoneExpandedLayoutRules.ForestTrailLocalPosition;
             trail.localScale = ForestZoneExpandedLayoutRules.ForestTrailScale;
         }
 

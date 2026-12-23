@@ -22,6 +22,7 @@ namespace FantasyMerchant.Farm
         private Vector2 target;
         private float nextPickTime;
         private bool playerNearby;
+        private float stillUntil;
         private SpriteRenderer spriteRenderer;
 
         /// <summary>When true, next E opens Feed/Collect panel; when false, next E pets (and closes panel if open).</summary>
@@ -68,7 +69,7 @@ namespace FantasyMerchant.Farm
 
         private void Update()
         {
-            if (walkBounds.width <= 0.01f || walkBounds.height <= 0.01f)
+            if (Time.time < stillUntil || walkBounds.width <= 0.01f || walkBounds.height <= 0.01f)
             {
                 return;
             }
@@ -81,6 +82,9 @@ namespace FantasyMerchant.Farm
                 PickNewTarget();
             }
         }
+
+        /// <summary>Does not wander off while it is stroked or fed.</summary>
+        public void StandStill(float seconds) => stillUntil = Time.time + seconds;
 
         private void PickNewTarget()
         {
@@ -157,7 +161,7 @@ namespace FantasyMerchant.Farm
             AnimalFarmSystem afs = AnimalFarmSystem.Instance;
             if (afs != null && afs.TryPetSlot(penInstanceGuid, slotIndex))
             {
-                AnimalPetHeartPopupBridge.PlayPetHeart(penInstanceGuid, slotIndex);
+                AnimalPetHeartPopupBridge.PlayPetHeart(penInstanceGuid, slotIndex, HeroWork.Stroke(gameObject));
                 string name = ItemDatabase.GetAnimalDisplayNameById(animalDefId);
                 if (afs.TryGetPen(penInstanceGuid, out AnimalPenState pen) &&
                     slotIndex >= 0 &&

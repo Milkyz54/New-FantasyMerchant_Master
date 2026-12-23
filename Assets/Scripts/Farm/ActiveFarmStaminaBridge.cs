@@ -27,9 +27,13 @@ namespace FantasyMerchant.Farm
         }
 
         /// <summary>True when the action may go ahead. Shows the depleted toast when it may not.</summary>
-        public static bool CanAfford(string action)
+        public static bool CanAfford(string action) => HasFor(ResolveCost(action));
+
+        /// <summary>The same for a cost that comes from another table; hero and weather change it in the same way.</summary>
+        public static bool CanAfford(float tableCost) => HasFor(tableCost > 0f ? Scale(tableCost) : 0f);
+
+        private static bool HasFor(float cost)
         {
-            float cost = ResolveCost(action);
             if (cost <= 0f)
             {
                 return true;
@@ -55,9 +59,12 @@ namespace FantasyMerchant.Farm
         }
 
         /// <summary>Called only after the action actually succeeded, so a refused plant is free.</summary>
-        public static void SpendAfterSuccess(string action)
+        public static void SpendAfterSuccess(string action) => Take(ResolveCost(action));
+
+        public static void Spend(float tableCost) => Take(tableCost > 0f ? Scale(tableCost) : 0f);
+
+        private static void Take(float cost)
         {
-            float cost = ResolveCost(action);
             if (cost <= 0f)
             {
                 return;
@@ -73,7 +80,11 @@ namespace FantasyMerchant.Farm
         public static float ResolveCost(string action)
         {
             StaminaCostTable table = ResolveTable();
-            float tableCost = table != null ? table.GetCost(action) : 0f;
+            return Scale(table != null ? table.GetCost(action) : 0f);
+        }
+
+        private static float Scale(float tableCost)
+        {
             HeroRosterSystem roster = ResolveRoster();
             float heroMultiplier = roster != null ? roster.GetActiveHeroResourceCostMultiplier() : 1f;
             return ActiveFarmStaminaRules.ResolveCost(

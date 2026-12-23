@@ -734,6 +734,30 @@ namespace FantasyMerchant.Farm
 
             Transform root = panelRoot != null ? panelRoot.transform : transform;
             Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (root is RectTransform sheet && sheet.anchorMin == sheet.anchorMax)
+            {
+                sheet.sizeDelta = Vector2.Max(sheet.sizeDelta, new Vector2(760f, 560f));
+            }
+
+            if (titleText != null)
+            {
+                RectTransform tr = titleText.rectTransform;
+                tr.anchorMin = new Vector2(0f, 1f);
+                tr.anchorMax = Vector2.one;
+                tr.pivot = new Vector2(0.5f, 1f);
+                tr.anchoredPosition = new Vector2(0f, -10f);
+                tr.sizeDelta = new Vector2(-40f, 40f);
+                titleText.fontSize = 30f;
+                titleText.alignment = TextAlignmentOptions.Center;
+            }
+
+            if (closeButton != null)
+            {
+                var cr = (RectTransform)closeButton.transform;
+                cr.anchorMin = cr.anchorMax = cr.pivot = new Vector2(0.5f, 0f);
+                cr.anchoredPosition = new Vector2(0f, 14f);
+                cr.sizeDelta = new Vector2(200f, 46f);
+            }
 
             farmTabBarRoot = new GameObject("FarmTabBar");
             farmTabBarRoot.transform.SetParent(root, false);
@@ -742,7 +766,7 @@ namespace FantasyMerchant.Farm
             barRt.anchorMax = new Vector2(1f, 1f);
             barRt.pivot = new Vector2(0.5f, 1f);
             barRt.sizeDelta = new Vector2(0f, 42f);
-            barRt.anchoredPosition = new Vector2(0f, -2f);
+            barRt.anchoredPosition = new Vector2(0f, -56f);
 
             HorizontalLayoutGroup h = farmTabBarRoot.AddComponent<HorizontalLayoutGroup>();
             h.childAlignment = TextAnchor.MiddleCenter;
@@ -786,8 +810,8 @@ namespace FantasyMerchant.Farm
             RectTransform atr = animalsTabRoot.AddComponent<RectTransform>();
             atr.anchorMin = new Vector2(0f, 0f);
             atr.anchorMax = new Vector2(1f, 1f);
-            atr.offsetMin = new Vector2(12f, 10f);
-            atr.offsetMax = new Vector2(-12f, -48f);
+            atr.offsetMin = new Vector2(16f, 72f);
+            atr.offsetMax = new Vector2(-16f, -106f);
 
             animalsListContent = FarmAnimalsTabScrollBridge.CreateScrollListContent(atr);
 
@@ -796,8 +820,8 @@ namespace FantasyMerchant.Farm
             RectTransform str = storageTabRoot.AddComponent<RectTransform>();
             str.anchorMin = new Vector2(0f, 0f);
             str.anchorMax = new Vector2(1f, 1f);
-            str.offsetMin = new Vector2(12f, 10f);
-            str.offsetMax = new Vector2(-12f, -48f);
+            str.offsetMin = new Vector2(16f, 72f);
+            str.offsetMax = new Vector2(-16f, -106f);
 
             GameObject storageInner = new GameObject("StorageList");
             storageInner.transform.SetParent(str, false);

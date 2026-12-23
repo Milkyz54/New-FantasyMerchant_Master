@@ -134,6 +134,7 @@ namespace FantasyMerchant.Farm
             int clay = FarmGatherRareDropRules.ResolveQuantity(hoeId, WorldFarmTileRules.TillClayYield, 0f);
             FarmPlotHeroBagBridge.AddHarvest(WorldFarmTileRules.ClayItemId, clay);
             FarmToolDurabilityWearBridge.ApplyWear(hoeId, WorldFarmTileRules.HoeDurabilityCost);
+            HeroWork.With(hoeId, cellCenter);
 
             string clayName = ItemDatabase.GetItemDisplayName(WorldFarmTileRules.ClayItemId);
             ErrorToastBridge.Show($"Tilled soil (+{clay} {clayName}) — equip a seed to plant");

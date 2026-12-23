@@ -163,6 +163,7 @@ namespace FantasyMerchant.Farm
 
             int added = WateringCanChargeRuntime.RefillMissingToMax();
             int after = WateringCanChargeRuntime.CurrentCharge;
+            HeroWork.ByHand(transform.position);
             UIManager.Instance?.ShowPrompt(
                 added <= 0
                     ? $"Watering can already full ({after}/{WateringCanChargeRuntime.MaxCharge})"

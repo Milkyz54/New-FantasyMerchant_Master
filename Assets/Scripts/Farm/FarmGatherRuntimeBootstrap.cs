@@ -40,7 +40,7 @@ namespace FantasyMerchant.Farm
                 // The dry sand lies mostly west of the pier.
                 ["LakeZone"] = new SceneSpawnConfig(new Bounds(new Vector3(-5.25f, 0f, 0f), new Vector3(36f, 14f, 0.1f)), 16, 2.4f),
                 // On the lawn below the building lots; the streets belong to the shops.
-                ["CityIndoor"] = new SceneSpawnConfig(new Bounds(new Vector3(18f, -14.4f, 0f), new Vector3(32f, 4.4f, 0.1f)), 4, 2.2f),
+                ["CityIndoor"] = new SceneSpawnConfig(new Bounds(new Vector3(24f, -18f, 0f), new Vector3(42f, 3.2f, 0.1f)), 4, 2.2f),
             };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

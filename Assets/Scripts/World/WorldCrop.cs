@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FantasyMerchant.Core;
 using FantasyMerchant.Farm;
 using UnityEngine;
@@ -24,22 +25,56 @@ namespace FantasyMerchant.World
             return crop + "_" + (parched && stage > 0 ? "dry" : stage.ToString());
         }
 
+        // Until when a plot is still shown as it was: the hero's hands have not got there yet.
+        private static readonly Dictionary<GameObject, float> waits = new();
+
+        /// <summary>Goes on showing the plot as it was for a while, so a change is seen when the hero's hands make it.</summary>
+        public static void Wait(GameObject plot, float seconds)
+        {
+            if (plot && seconds > 0f) waits[plot] = Time.time + seconds;
+        }
+
+        public static bool Waiting(GameObject plot)
+        {
+            if (waits.Count == 0 || !waits.TryGetValue(plot, out float until)) return false;
+            if (Time.time < until) return true;
+            waits.Remove(plot);
+            return false;
+        }
+
+        /// <summary>Where the nearest plant of a plot stands, or would stand.</summary>
+        public static Vector2 FootNear(GameObject plot, Vector2 to)
+        {
+            if (!plot.TryGetComponent<SpriteRenderer>(out var soil)) return plot.transform.position;
+            Bounds bed = soil.bounds;
+            Vector2 corner = new(bed.center.x, bed.min.y), best = corner + OneRow[0];
+            if (!plot.TryGetComponent<FarmPlotWorldInteract>(out _)) return best;
+            best = corner + BedRows[0];
+            foreach (Vector2 foot in BedRows)
+                if ((corner + foot - to).sqrMagnitude < (best - to).sqrMagnitude) best = corner + foot;
+            return best;
+        }
+
         public static string Soil(WorldFarmTileState state, bool wet) => state == WorldFarmTileState.Untilled ? "soil_bare" : wet ? "soil_wet" : "soil_dry";
 
         /// <summary>Shows a plot as it is now.</summary>
         public static WorldArtSkin Dress(WorldFarmTile tile)
         {
+            bool waiting = Waiting(tile.gameObject);
+            if (waiting && WorldArtSkin.Of(tile.gameObject) is { } before) return before;
             float grown = Mathf.Max(tile.PlotGrowthProgress, (float)tile.ElapsedGrowthDays / Mathf.Max(1, tile.RequiredGrowthDays));
-            Plant(tile.gameObject, Picture(tile.PlantedCropId, tile.State, grown, tile.IsCropWilted, tile.CurrentFungusSeverity));
+            if (!waiting) Plant(tile.gameObject, Picture(tile.PlantedCropId, tile.State, grown, tile.IsCropWilted, tile.CurrentFungusSeverity));
             return WorldArt.Stand(tile.gameObject, Soil(tile.State, tile.IsWateredToday), order: WorldArt.Flat);
         }
 
         /// <summary>Shows a farm plot that was put up from the building menu: one bed with room for four plants.</summary>
         public static WorldArtSkin Dress(FarmPlotWorldInteract plot)
         {
+            bool waiting = Waiting(plot.gameObject);
+            if (waiting && WorldArtSkin.Of(plot.gameObject) is { } before) return before;
             var state = (WorldFarmTileState)((int)plot.CurrentState + 1); // the same steps, without the untilled one in front
             string crop = CropCatalog.TryGetBySeedItemId(plot.PlantedSeedItemId, out CropDefinition known) ? known.CropId : plot.PlantedSeedItemId;
-            Plant(plot.gameObject, Picture(crop, state, plot.GrownShare, false, plot.CurrentFungusSeverity), BedRows);
+            if (!waiting) Plant(plot.gameObject, Picture(crop, state, plot.GrownShare, false, plot.CurrentFungusSeverity), BedRows);
             return WorldArt.Stand(plot.gameObject, "plot_Empty", order: WorldArt.Flat);
         }
 

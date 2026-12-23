@@ -138,7 +138,7 @@ namespace FantasyMerchant.UI
             panelBg.color = new Color(0.18f, 0.18f, 0.2f, 0.98f);
 
             CreateText(panel.transform, "Title", "Trash Can", 34, new Vector2(0f, 246f), new Vector2(780f, 48f), TextAlignmentOptions.Center);
-            selectedLabel = CreateText(panel.transform, "Selected", "Selected: none", 22, new Vector2(0f, -208f), new Vector2(780f, 36f), TextAlignmentOptions.MidlineLeft);
+            selectedLabel = CreateText(panel.transform, "Selected", "Selected: none", 22, new Vector2(0f, -200f), new Vector2(780f, 36f), TextAlignmentOptions.MidlineLeft);
             quantityLabel = CreateText(panel.transform, "QuantityLabel", "Qty: -", 20, new Vector2(0f, -238f), new Vector2(220f, 30f), TextAlignmentOptions.Center);
             quantityMinusButton = CreateButton(panel.transform, "QtyMinusButton", "-", new Vector2(-140f, -238f), new Vector2(56f, 32f), DecreaseSelectedQuantity);
             quantityPlusButton = CreateButton(panel.transform, "QtyPlusButton", "+", new Vector2(140f, -238f), new Vector2(56f, 32f), IncreaseSelectedQuantity);
@@ -151,7 +151,7 @@ namespace FantasyMerchant.UI
             RectTransform srt = scroll.GetComponent<RectTransform>();
             srt.anchorMin = new Vector2(0f, 0f);
             srt.anchorMax = new Vector2(1f, 1f);
-            srt.offsetMin = new Vector2(30f, 70f);
+            srt.offsetMin = new Vector2(30f, 108f);
             srt.offsetMax = new Vector2(-30f, -80f);
             Image scrollBg = scroll.AddComponent<Image>();
             scrollBg.color = new Color(1f, 1f, 1f, 0.06f);
@@ -301,7 +301,7 @@ namespace FantasyMerchant.UI
             GameObject hintGo = CreateUiObject(row.transform, "Hint");
             LayoutElement hintLe = hintGo.AddComponent<LayoutElement>();
             hintLe.preferredWidth = 120f;
-            CreateText(hintGo.transform, "HintText", "Tap row", 18, Vector2.zero, new Vector2(120f, 30f), TextAlignmentOptions.Center);
+            CreateText(hintGo.transform, "HintText", "Choose", 18, new Vector2(-14f, 0f), new Vector2(110f, 30f), TextAlignmentOptions.Center);
         }
 
         private void UpdateSelectionUi()

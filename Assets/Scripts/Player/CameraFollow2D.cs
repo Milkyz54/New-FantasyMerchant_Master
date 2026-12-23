@@ -15,6 +15,16 @@ namespace FantasyMerchant.Player
         [SerializeField, Min(0.01f)] private float followSpeed = 28f;
         private Vector3 smoothVelocity;
         private bool initialSnapComplete;
+        private static Transform guest;
+        private static float guestUntil;
+        private bool gliding;
+
+        /// <summary>Looks at something else for a while, then glides back to the player.</summary>
+        public static void LookAt(Transform what, float seconds)
+        {
+            guest = what;
+            guestUntil = Time.time + seconds;
+        }
 
         private void Awake()
         {
@@ -92,6 +102,21 @@ namespace FantasyMerchant.Player
             float dt = Mathf.Max(Time.deltaTime, Time.unscaledDeltaTime, 1e-5f);
 
             float smoothTime = Mathf.Max(0.01f, 1f / followSpeed);
+            bool away = guest != null && Time.time < guestUntil && guest.gameObject.scene == gameObject.scene;
+            if (away)
+            {
+                desired = guest.position + offset;
+                gliding = true;
+            }
+            else if (gliding && ((Vector2)(transform.position - desired)).sqrMagnitude < .04f)
+            {
+                gliding = false;
+            }
+
+            if (gliding)
+            {
+                smoothTime = .32f;
+            }
             transform.position = Vector3.SmoothDamp(
                 transform.position,
                 desired,

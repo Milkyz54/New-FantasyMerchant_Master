@@ -4,19 +4,28 @@ pixels from the top left, and @ name x y radius kind for each light, pixels from
 Run from this folder with Pillow installed:  python3 pack.py
 """
 import os, random
+from multiprocessing import Pool
 from PIL import Image
-import dungeon, finish, kit, sky, town, streets, folk, merchant, creatures, monsters, nature, crops, indoors, items, furniture, wilds, beach
+import chores, dungeon, finish, kit, sky, town, streets, folk, merchant, creatures, monsters, collector, ruin, nature, crops, indoors, items, furniture, wilds, beach, pier, homes, hills
 
 OUT = kit.OUT
 SIZE = 2048
 PAD = 2
 
 
+MAKES = (town.make_town, streets.make_streets, folk.make_people, creatures.make_creatures, monsters.make_monsters, nature.make_nature, crops.make_crops, indoors.make_indoors, items.make_items, furniture.make_furniture, wilds.make_wilds, beach.make_beach, pier.make_pier, pier.make_winter, dungeon.make_dungeon, sky.make_weather, homes.make_homes, collector.make_collector, ruin.make_after, hills.make_hills, chores.make_chores)
+
+
+def one(n):
+    """One painter's pictures. Every painter starts from the same seed, so they can work side by side."""
+    kit.parts.clear(); kit.lamps.clear(); random.seed(20261223); MAKES[n](); own = finish.all_of(kit.parts); own.update(ruin.wrecks(own, kit.lamps)); return own, dict(kit.lamps)
+
+
 def draw():
-    for make in (town.make_town, streets.make_streets, folk.make_people, creatures.make_creatures, monsters.make_monsters, nature.make_nature, crops.make_crops, indoors.make_indoors, items.make_items, furniture.make_furniture, wilds.make_wilds, beach.make_beach, dungeon.make_dungeon, sky.make_weather):
-        random.seed(20261223)
-        make()
-    return finish.all_of(kit.parts)
+    parts, lamps = {}, {}
+    with Pool(4) as pool:
+        for own, lit in pool.map(one, range(len(MAKES)), chunksize=1): parts.update(own); lamps.update(lit)
+    kit.lamps.update(lamps); return parts
 
 
 def pack(parts):
@@ -47,7 +56,7 @@ def pack(parts):
         atlas.paste(img, (x, t))
         if tile: px, py = img.width / 2, img.height / 2
         lines.append(f'{name} {x} {t} {img.width} {img.height} {round(px)} {round(py)}')
-        lines += [f'@ {name} {a} {e} {r} {k}' for a, e, r, k in kit.lamps.get(name, ())]
+        lines += [f'@ {own} {a} {e} {r} {k}' for own in (name, name + '_vents') for a, e, r, k in kit.lamps.get(own, ())]
     return atlas, sorted(lines), used
 
 

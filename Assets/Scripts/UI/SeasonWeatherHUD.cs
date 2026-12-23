@@ -18,6 +18,7 @@ namespace FantasyMerchant.UI
 
         private Canvas rootCanvas;
         private GameObject panelRoot;
+        private Image sky;
         private TextMeshProUGUI bodyText;
         private TMP_FontAsset fontAsset;
 
@@ -196,6 +197,33 @@ namespace FantasyMerchant.UI
             return field?.GetValue(cycle) as T;
         }
 
+        /// <summary>The little picture beside the weather's name.</summary>
+        public static string PictureOf(SkyKind kind) => kind switch
+        {
+            SkyKind.Hot => "sky-hot",
+            SkyKind.Cloudy => "sky-cloud",
+            SkyKind.Drizzle => "sky-drizzle",
+            SkyKind.Rain => "sky-rain",
+            SkyKind.HeavyRain => "sky-pour",
+            SkyKind.Storm => "sky-storm",
+            SkyKind.ThinFog => "sky-mist",
+            SkyKind.ThickFog => "sky-fog",
+            SkyKind.Cool => "sky-wind",
+            SkyKind.Cold => "sky-cold",
+            SkyKind.LightSnow => "sky-flurry",
+            SkyKind.HeavySnow => "sky-snow",
+            _ => "sky-sun"
+        };
+
+        private void ShowSky(WeatherSystem weather)
+        {
+            if (sky == null) return;
+            string picture = weather == null ? "sky-sun" : PictureOf(WeatherSkyRules.Today(weather));
+            if (picture is "sky-sun" or "sky-hot" && dayNightSystem != null && dayNightSystem.IsNight) picture = "sky-moon";
+            sky.sprite = PixelUi.Picture(picture);
+            sky.enabled = sky.sprite && !IsDungeonScene();
+        }
+
         private void RefreshDisplay()
         {
             if (bodyText == null)
@@ -207,6 +235,7 @@ namespace FantasyMerchant.UI
                 FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
             SeasonSystem season = ResolveSeasonSystem(cycle);
             WeatherSystem weather = ResolveWeatherSystem(cycle);
+            ShowSky(weather);
 
             if (IsDungeonScene())
             {
@@ -285,7 +314,7 @@ namespace FantasyMerchant.UI
                 return WeatherHudLabelRules.UnknownLabel;
             }
 
-            return WeatherHudLabelRules.Format(weather.CurrentWeather);
+            return WeatherHudLabelRules.Format(WeatherSkyRules.Today(weather));
         }
 
         private static bool IsDungeonScene()
@@ -326,19 +355,22 @@ namespace FantasyMerchant.UI
             panelRt.anchorMin = new Vector2(1f, 0f);
             panelRt.anchorMax = new Vector2(1f, 0f);
             panelRt.pivot = new Vector2(1f, 0f);
-            panelRt.sizeDelta = new Vector2(220f, 112f);
+            panelRt.sizeDelta = new Vector2(280f, 156f);
             panelRt.anchoredPosition = new Vector2(-16f, 120f);
 
             Image panelBg = panelRoot.AddComponent<Image>();
             panelBg.color = new Color(0f, 0f, 0f, 0.6f);
+
+            sky = PixelUi.Icon(panelRoot.transform, "Sky", PixelUi.Picture("sky-sun"));
+            PixelUi.At(sky, 188f, 46f, 64f, 64f);
 
             GameObject textGo = new GameObject("Text");
             textGo.transform.SetParent(panelRoot.transform, false);
             RectTransform textRt = textGo.AddComponent<RectTransform>();
             textRt.anchorMin = Vector2.zero;
             textRt.anchorMax = Vector2.one;
-            textRt.offsetMin = new Vector2(8f, 6f);
-            textRt.offsetMax = new Vector2(-8f, -6f);
+            textRt.offsetMin = new Vector2(24f, 16f);
+            textRt.offsetMax = new Vector2(-96f, -16f);
 
             bodyText = textGo.AddComponent<TextMeshProUGUI>();
             bodyText.fontSize = 20f;

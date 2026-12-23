@@ -4,8 +4,7 @@ using UnityEngine;
 
 namespace FantasyMerchant.Map
 {
-    // The atlas is authored in top-left pixel coordinates. All visual children are
-    // independent of the scale, trigger size and interaction point of their parents.
+    /// <summary>The lake's beach, shop, gate and pier, and the older sheet that the market's cats and children still come from.</summary>
     public static class CoastMarketArt
     {
         private static readonly Dictionary<RectInt, Sprite> sprites = new();
@@ -23,35 +22,10 @@ namespace FantasyMerchant.Map
             return sprite;
         }
 
-        public static SpriteRenderer Place(Transform parent, string id, Sprite sprite, Vector2 local,
-            float w, float h, int order)
-        {
-            var node = parent.Find(id);
-            if (!node)
-            {
-                node = new GameObject(id, typeof(SpriteRenderer)).transform;
-                node.SetParent(parent, false);
-            }
-            node.localPosition = local;
-            Vector3 scale = parent.lossyScale;
-            node.localScale = new Vector3(w / sprite.bounds.size.x / scale.x, h / sprite.bounds.size.y / scale.y, 1);
-            var sr = node.GetComponent<SpriteRenderer>();
-            sr.sprite = sprite;
-            sr.sortingOrder = order;
-            return sr;
-        }
-
-        public static void Cover(Transform host, Sprite sprite, float w, float h, int order, Vector2 offset = default)
-        {
-            if (!host) return;
-            if (host.TryGetComponent<SpriteRenderer>(out var sr)) sr.color = Color.clear;
-            Place(host, "PixelArt", sprite, offset, w, h, order);
-        }
-
         /// <summary>The painted beach and sea, one picture for the whole zone and what can be seen beyond it.</summary>
         private static void LayShore(Transform root)
         {
-            if (!WorldArt.LayGround(root, "Lake")) return;
+            if (!WorldArt.LayGround(root, "Lake", LakeHillLayoutRules.ZoneCenter)) return;
             foreach (string square in new[] { "ForestTrail", "SeaZone" })
                 if (root.Find(square) is { } host) WorldArt.Hide(host.gameObject);
         }
@@ -104,7 +78,7 @@ namespace FantasyMerchant.Map
                 var plank = pier.Find("Bridge_Plank_" + i);
                 if (plank) plank.GetComponent<SpriteRenderer>().color = Color.clear;
             }
-            Place(pier, "TimberPier", Cut(236,800,410,112), new Vector2(6.4f,-.56f),16.4f,4.48f,4);
+            WorldArt.Place(pier, "TimberPier", "pier", pier.TransformPoint(LakeZoneContentLayoutRules.PierPictureLocal), WorldArt.Flat);
         }
     }
 }

@@ -18,6 +18,7 @@ namespace FantasyMerchant.UI
         private static bool s_isFirstSession = true;
         private static bool s_titleSelectionPending = true;
         private static bool s_forceHeroSelectionForSession;
+        private static bool s_storyPending;
         private static string[] s_completedSteps = Array.Empty<string>();
         private static string[] s_unlockedPanels = Array.Empty<string>();
 
@@ -32,6 +33,7 @@ namespace FantasyMerchant.UI
             s_isFirstSession = true;
             s_titleSelectionPending = true;
             s_forceHeroSelectionForSession = false;
+            s_storyPending = false;
             s_completedSteps = Array.Empty<string>();
             s_unlockedPanels = Array.Empty<string>();
         }
@@ -158,6 +160,20 @@ namespace FantasyMerchant.UI
         {
             CompleteStep(EntryCharacterCreateStepId);
             MarkWelcomeSeen();
+            s_storyPending = true;
+        }
+
+        /// <summary>The opening story waits to be told: only in the session in which the character was made, so old saves never see it.</summary>
+        public static bool IsEntryStoryPending => s_storyPending;
+
+        public static void MarkEntryStoryTold()
+        {
+            s_storyPending = false;
+        }
+
+        public static bool ShouldShowEntryStory()
+        {
+            return Application.isPlaying && OnboardingEntryFlowRules.WouldShowEntryStory;
         }
 
         public static void MarkWelcomeSeen()

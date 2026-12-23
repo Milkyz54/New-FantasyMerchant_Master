@@ -511,6 +511,12 @@ namespace FantasyMerchant.Player
             textMesh.characterSize = 0.1f;
             textMesh.fontSize = floatingDamageFontSize * FloatingDamageSizeScale;
             textMesh.fontStyle = FontStyle.Bold;
+            if (FantasyMerchant.UI.PixelUi.Font is { } font && font)
+            {
+                textMesh.font = font;
+                textMesh.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            }
+
             textMesh.alignment = TextAlignment.Center;
             textMesh.anchor = TextAnchor.MiddleCenter;
             textMesh.color = floatingDamageColor;

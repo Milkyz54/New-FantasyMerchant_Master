@@ -23,6 +23,7 @@ namespace FantasyMerchant.UI
         public static readonly string[] ExtraNames = { "None", "Glasses", "Straw Hat", "Headband", "Flower", "Feather", "Eye Patch", "Beret", "Circlet", "Witch Hat" };
         public static readonly string[] BodyNames = { "Male", "Female" };
 
+        private static Sprite plain;
         private static readonly Color Night = new(.055f, .035f, .04f, 1f), Board = new(.13f, .085f, .07f, 1f), Well = new(.075f, .048f, .045f, 1f);
         private static readonly Color Oak = new(.43f, .27f, .15f, 1f), Lamp = new(1f, .82f, .47f, 1f), Paper = new(.96f, .9f, .78f, 1f), Faded = new(.72f, .61f, .48f, 1f);
 
@@ -106,7 +107,7 @@ namespace FantasyMerchant.UI
 
         private void BuildUi()
         {
-            font = Font.CreateDynamicFontFromOSFont("Arial", 20) ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = PixelUi.Font ? PixelUi.Font : Font.CreateDynamicFontFromOSFont("Arial", 20) ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             GameObject canvasGo = new GameObject("CharacterCreateCanvas");
             canvasGo.transform.SetParent(transform, false);
@@ -188,7 +189,7 @@ namespace FantasyMerchant.UI
                 Vector2 at = new(RowX - 98f + i * 192f, y);
                 Image frame = Box(panel, "Frame", at, new Vector2(184f, 50f), Oak);
                 Press(panel, $"Body_{i}", at, new Vector2(176f, 42f), BodyNames[i], 20, Well, Paper).onClick.AddListener(() => Choose(Part.Body, value));
-                marks.Add((Part.Body, i, frame));
+                marks.Add((Part.Body, i, Plain(frame)));
             }
         }
 
@@ -200,9 +201,25 @@ namespace FantasyMerchant.UI
                 int value = i;
                 Vector2 at = new(RowX - 168f + i * 54f, y);
                 Image frame = Box(panel, "Frame", at, new Vector2(48f, 48f), Oak);
-                Press(panel, $"{part}_{i}", at, new Vector2(38f, 38f), string.Empty, 12, MerchantLook.Swatch(kind, i), Paper).onClick.AddListener(() => Choose(part, value));
-                marks.Add((part, i, frame));
+                Button dye = Press(panel, $"{part}_{i}", at, new Vector2(38f, 38f), string.Empty, 12, MerchantLook.Swatch(kind, i), Paper);
+                dye.onClick.AddListener(() => Choose(part, value));
+                Plain(dye.image);
+                marks.Add((part, i, Plain(frame)));
             }
+        }
+
+        /// <summary>A sample of a colour, or the ring round the chosen one: the window kit must leave its colour alone.</summary>
+        private static Image Plain(Image image)
+        {
+            if (!plain)
+            {
+                Texture2D white = Texture2D.whiteTexture;
+                plain = Sprite.Create(white, new Rect(0f, 0f, white.width, white.height), Vector2.one * .5f);
+                plain.name = "Colour";
+            }
+
+            image.sprite = plain;
+            return image;
         }
 
         private void Names(Transform panel, string caption, Part part, float y)
