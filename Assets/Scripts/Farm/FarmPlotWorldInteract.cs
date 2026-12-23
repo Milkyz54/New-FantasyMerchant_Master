@@ -27,6 +27,11 @@ namespace FantasyMerchant.Farm
         [SerializeField] private int interactionPriority = 7;
 
         private PlotState state = PlotState.Empty;
+
+        public PlotState CurrentState => state;
+        public string PlantedSeedItemId => selectedSeedItemId;
+        /// <summary>How far the plant has come, 0 to 1.</summary>
+        public float GrownShare => requiredGrowthDays <= 0 ? 0f : Mathf.Clamp01(elapsedGrowthDays / (float)requiredGrowthDays);
         private string selectedSeedItemId = string.Empty;
         private string harvestItemId = string.Empty;
         private int requiredGrowthDays = 1;

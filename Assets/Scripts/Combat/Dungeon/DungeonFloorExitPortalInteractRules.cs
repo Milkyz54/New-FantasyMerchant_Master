@@ -4,5 +4,6 @@ namespace FantasyMerchant.Combat.Dungeon
     public static class DungeonFloorExitPortalInteractRules
     {
         public const string ExitPrompt = "Press E — exit dungeon";
+        public const string LastFloorClearedPrompt = "Last floor cleared! Take your loot, then leave by the exit portal.";
     }
 }

@@ -171,6 +171,9 @@ namespace FantasyMerchant.Tests.PlayMode
             var oldSpeed = Time.timeScale;
             var wearKey = EquipmentDurabilitySaveBridge.PlayerPrefsKey;
             var stored = PlayerPrefs.HasKey(wearKey) ? PlayerPrefs.GetString(wearKey) : null;
+            var chestKey = DungeonChestSaveBridge.PlayerPrefsKey;
+            var openedChests = PlayerPrefs.HasKey(chestKey) ? PlayerPrefs.GetString(chestKey) : null;
+            DungeonChestSaveBridge.ClearSaved();
             var oldTier = EquipmentUpgradeTierStore.GetTier(spear);
             var oldWeapon = HeroFiveSlotEquipmentStore.GetEquipped(hero, EquipmentFiveSlotKind.Weapon);
             try
@@ -265,6 +268,23 @@ namespace FantasyMerchant.Tests.PlayMode
                         Assert.IsTrue(DungeonFloorAscendAuthority.TryAscendViaStairs(dungeon));
                     }
                 }
+
+                // Clearing the last floor leaves the player there: loot stays, both chests open, and E at the portal goes home.
+                yield return new WaitForSeconds(12f);
+                Assert.AreEqual("Dungeon", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name, "Sent home before the loot was picked up");
+                Assert.IsTrue(DungeonFloorAscendAuthority.StairsUnlocked);
+                Assert.IsNotEmpty(Object.FindObjectsByType<DungeonItemPickup>(FindObjectsSortMode.None), "The loot is gone");
+                var chests = Object.FindObjectsByType<DungeonTreasureChest>(FindObjectsSortMode.None);
+                Assert.AreEqual(2, chests.Length);
+                foreach (var chest in chests) Assert.IsTrue(chest.TryOpen());
+                DungeonItemPickupFloorChangeCleanupBridge.ClearPickupsOnFloorTransition();
+                player.transform.position = GameObject.Find("ExitPortal_00").transform.position;
+                Physics2D.SyncTransforms();
+                yield return new WaitForSeconds(.5f);
+                var manager = FantasyMerchant.Core.InteractionManager.Instance;
+                var target = manager.GetType().GetMethod("PickClosest", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(manager, new object[] { player.transform.position });
+                Assert.IsNotNull(target, "E does nothing at the exit portal");
+                ((System.Action)target.GetType().GetField("onInteract").GetValue(target))();
                 for (int i = 0; i < 240 && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Dungeon"; i++)
                     yield return null;
                 Assert.AreEqual("ForestZone", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
@@ -275,6 +295,8 @@ namespace FantasyMerchant.Tests.PlayMode
                 EquipmentUpgradeTierStore.SetTier(spear, oldTier);
                 HeroFiveSlotEquipmentStore.SetEquipped(hero, EquipmentFiveSlotKind.Weapon, oldWeapon);
                 EquipmentDurabilityStore.ClearForTests();
+                if (openedChests == null) PlayerPrefs.DeleteKey(chestKey);
+                else PlayerPrefs.SetString(chestKey, openedChests);
                 if (stored == null) PlayerPrefs.DeleteKey(wearKey);
                 else
                 {

@@ -17,4 +17,4 @@ MonoBehaviour:
   primaryMonsterTypeId: MS007
   secondaryMonsterTypeId: MS006
   difficultyStars: 5
-  planAOnly: 1
+  planAOnly: 0

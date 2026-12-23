@@ -84,7 +84,8 @@ namespace FantasyMerchant.World
 
             // Measure the NPC rather than assume a size: the two merchant bootstraps build different
             // ones (2.2 x 2.2 and 2.5 x 2.0), and real art will differ again.
-            SpriteRenderer sr = npc.GetComponentInChildren<SpriteRenderer>();
+            Transform art = npc.transform.Find(WorldArt.ChildName);
+            SpriteRenderer sr = art != null ? art.GetComponent<SpriteRenderer>() : npc.GetComponentInChildren<SpriteRenderer>();
             Vector2 visibleWorldSize = sr != null ? (Vector2)sr.bounds.size : Vector2.zero;
             circle.radius = WorldMovementCoverageSolidRules.ResolveShopNpcLocalRadius(
                 npc.transform.lossyScale, visibleWorldSize);

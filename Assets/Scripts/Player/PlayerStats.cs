@@ -307,6 +307,7 @@ namespace FantasyMerchant.Player
             currentHp = Mathf.Max(0f, currentHp);
             OnHpChanged?.Invoke(currentHp, maxHp);
             TriggerDamageFlash();
+            if (isAttack) World.WorldArtSkin.Strike(gameObject);
             SpawnFloatingDamageText(safeAmount);
             UpdateHpBar();
             if (currentHp <= 0f)

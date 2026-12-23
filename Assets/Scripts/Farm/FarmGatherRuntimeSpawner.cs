@@ -49,16 +49,14 @@ namespace FantasyMerchant.Farm
 
             bool forest = gameObject.scene.name == ForestNavContext.ForestSceneName;
             bool lake = gameObject.scene.name == LakeNavContext.LakeSceneName;
-            if (forest || lake) Physics2D.SyncTransforms();
+            bool home = gameObject.scene.name == CityNavContext.MainSceneName;
+            Physics2D.SyncTransforms();
             List<Vector3> candidates = BuildScatter();
             int placed = 0;
             for (int i = 0; i < candidates.Count && placed < TargetCount; i++)
             {
                 Vector3 pos = candidates[i];
-                if (lake && (pos.x > 5.8f && pos.y < .1f || pos.x > 1 && pos.y < -1.8f
-                    || Mathf.Abs(pos.y - 1.5f) < 1.15f
-                    || pos.x < -8.3f && Mathf.Abs(pos.y - 1.7f) < 3.7f)) continue; // Noland's shopfront
-                if ((forest && ForestScenery.KeepClear(pos)) || IsBlocked(pos))
+                if ((lake && LakeShoreLife.KeepClear(pos)) || (forest && ForestScenery.KeepClear(pos)) || (home && HomeYardLayoutRules.KeepClear(pos)) || IsBlocked(pos))
                 {
                     continue;
                 }

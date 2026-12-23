@@ -8,11 +8,13 @@ namespace FantasyMerchant.Map
         public static readonly Vector3 PlayerSpawnPosition = new Vector3(0f, 2f, 0f);
         public static readonly Vector3 DesertGroundScale = new Vector3(64f, 20f, 1f);
         public static readonly Color DesertGroundColor = new Color(0.86f, 0.74f, 0.48f, 1f);
-        public static readonly Vector3 SeaZoneLocalPosition = new Vector3(18f, -6f, 0f);
-        public static readonly Vector3 SeaZoneScale = new Vector3(22f, 10f, 1f);
+        /// <summary>The water, open to the east and south. Its picture is painted by Doc/Dev/PixelArt/grounds.py from the same edges.</summary>
+        public static readonly Vector3 SeaZoneLocalPosition = new Vector3(21f, -6f, 0f);
+        public static readonly Vector3 SeaZoneScale = new Vector3(28f, 10f, 1f);
         public static readonly Color SeaZoneColor = new Color(0.12f, 0.55f, 0.82f, 1f);
 
-        public static readonly Vector3 ForestExitGateLocalPosition = new Vector3(-10f, 1f, 0f);
+        /// <summary>At the jungle's edge, so it no longer stands in front of Noland's shop.</summary>
+        public static readonly Vector3 ForestExitGateLocalPosition = new Vector3(0f, 6.6f, 0f);
         public static readonly Vector3 ForestExitGateScale = new Vector3(2.5f, 2.5f, 1f);
         public static readonly Color ForestExitGateColor = new Color(0.35f, 0.65f, 0.35f, 1f);
 

@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace FantasyMerchant.Farm
 {
     /// <summary>Lifecycle of a world farm tile created by tilling bare ground with a Hoe (FT-3).</summary>
@@ -23,6 +25,16 @@ namespace FantasyMerchant.Farm
         // Tilling bare ground yields clay (GameData: ดินเหนียว MT-CL01 จากการขุดพื้นสร้างแปลง).
         public const int TillClayYield = 1;
         public const int HoeDurabilityCost = 1;
+
+        /// <summary>
+        /// One hole of the hoe, in world units. It was a whole unit, as wide as the hero; a real one is about a third of
+        /// the digger's height (owner 2026-12-23). Tiles, saves, watering and the hoe's reach all count in these cells.
+        /// </summary>
+        public const float CellSize = 2f / 3f;
+
+        public static Vector2Int CellOf(Vector3 world) => new Vector2Int(Mathf.RoundToInt(world.x / CellSize), Mathf.RoundToInt(world.y / CellSize));
+
+        public static Vector3 CentreOf(Vector2Int cell) => new Vector3(cell.x * CellSize, cell.y * CellSize, 0f);
 
         public static bool CanTill(WorldFarmTileState state) => state == WorldFarmTileState.Untilled;
 

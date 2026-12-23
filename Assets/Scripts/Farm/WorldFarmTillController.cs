@@ -20,7 +20,7 @@ namespace FantasyMerchant.Farm
     {
         // Below every real interactable so this is only chosen as a fallback on open ground.
         private const int TillCandidatePriority = -50;
-        private const float ObstacleCheckRadius = 0.35f;
+        private const float ObstacleCheckRadius = WorldFarmTileRules.CellSize * 0.35f;
 
         private readonly HashSet<Vector2Int> tilledCells = new HashSet<Vector2Int>();
         private Transform hero;
@@ -112,7 +112,7 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            Vector3 cellCenter = new Vector3(cell.x, cell.y, 0f);
+            Vector3 cellCenter = WorldFarmTileRules.CentreOf(cell);
             if (IsBlocked(cellCenter))
             {
                 ErrorToastBridge.Show("Can't till here");
@@ -123,7 +123,7 @@ namespace FantasyMerchant.Farm
             foreach (Vector2Int offset in HoeAreaRules.CellsPerSwing(hoeId))
             {
                 Vector2Int next = cell + offset;
-                Vector3 nextCenter = new Vector3(next.x, next.y, 0f);
+                Vector3 nextCenter = WorldFarmTileRules.CentreOf(next);
                 if (!tilledCells.Contains(next) && !IsBlocked(nextCenter))
                 {
                     SpawnTile(nextCenter);
@@ -146,7 +146,7 @@ namespace FantasyMerchant.Farm
             go.transform.SetParent(transform, false);
             go.transform.position = worldPos;
             WorldFarmTile tile = go.AddComponent<WorldFarmTile>();
-            tile.Configure(new Vector3(1f, 1f, 1f), WorldFarmTileState.Tilled);
+            tile.Configure(Vector3.one * WorldFarmTileRules.CellSize, WorldFarmTileState.Tilled);
         }
 
         /// <summary>§WorldFarmTile save — clear runtime till tracking before restore.</summary>
@@ -185,8 +185,7 @@ namespace FantasyMerchant.Farm
             return false;
         }
 
-        private static Vector2Int CellOf(Vector3 pos) =>
-            new Vector2Int(Mathf.RoundToInt(pos.x), Mathf.RoundToInt(pos.y));
+        private static Vector2Int CellOf(Vector3 pos) => WorldFarmTileRules.CellOf(pos);
 
         private static Transform ResolveHero()
         {

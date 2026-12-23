@@ -10,7 +10,11 @@ namespace FantasyMerchant.Combat.Dungeon
             Vector3 ascend = DungeonFloorAsciiLayoutRules.GetFirstCellWorld(
                 floor,
                 DungeonFloorLayoutCell.StairDown,
-                DungeonFloorWarpPlacementRules.GetAscendWorldPosition(floor));
+                // Floor 10 has no stairs: the way on is the exit itself.
+                DungeonFloorAsciiLayoutRules.GetFirstCellWorld(
+                    floor,
+                    DungeonFloorLayoutCell.ExitPortal,
+                    DungeonFloorWarpPlacementRules.GetAscendWorldPosition(floor)));
             Vector3 descend = DungeonFloorAsciiLayoutRules.GetFirstCellWorld(
                 floor,
                 DungeonFloorLayoutCell.EscapeExit,

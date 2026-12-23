@@ -12,6 +12,8 @@ namespace FantasyMerchant.Farm
         [SerializeField] private int interactionPriority = 11;
         private string entryId = string.Empty;
         private string itemId = string.Empty;
+
+        public string ItemId => itemId;
         private bool playerNearby;
 
         public void Configure(WinterForestSpawnEntry entry)

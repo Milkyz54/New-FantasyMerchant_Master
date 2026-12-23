@@ -17,12 +17,6 @@ namespace FantasyMerchant.Combat.Dungeon
             return Clamp(floor) >= MaxFloor;
         }
 
-        /// <summary>After clearing all monsters: stay in dungeon on floors 1–9; exit only on floor 10.</summary>
-        public static bool ShouldExitDungeonAfterClear(int floor)
-        {
-            return IsMaxFloor(floor);
-        }
-
         /// <summary>Floors 1–9: always may use stairs (no full clear required).</summary>
         public static bool CanAscendViaStairs(int currentFloor)
         {

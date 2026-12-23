@@ -95,7 +95,7 @@ namespace FantasyMerchant.UI
             dimRt.offsetMin = Vector2.zero;
             dimRt.offsetMax = Vector2.zero;
             Image dimImg = dimGo.AddComponent<Image>();
-            dimImg.color = Color.black;
+            dimImg.color = new Color(0.055f, 0.035f, 0.04f, 1f);
             dimImg.raycastTarget = true;
 
             GameObject panelGo = new GameObject("Panel");
@@ -105,7 +105,7 @@ namespace FantasyMerchant.UI
             panelRt.pivot = new Vector2(0.5f, 0.5f);
             panelRt.sizeDelta = new Vector2(640f, 480f);
             Image panelBg = panelGo.AddComponent<Image>();
-            panelBg.color = new Color(0.1f, 0.14f, 0.2f, 0.98f);
+            panelBg.color = new Color(0.13f, 0.085f, 0.07f, 1f);
 
             CreateStaticLabel(panelGo.transform, uiFont, new Vector2(0f, 190f), new Vector2(580f, 44f), 28, FontStyle.Bold,
                 OnboardingEntryCopyRules.HeroCreateTitle);
@@ -190,15 +190,15 @@ namespace FantasyMerchant.UI
             rt.sizeDelta = new Vector2(520f, 48f);
             Image bg = rowGo.AddComponent<Image>();
             bg.color = isSelected
-                ? new Color(0.3f, 0.55f, 0.4f, 1f)
-                : new Color(0.2f, 0.24f, 0.3f, 1f);
+                ? new Color(0.62f, 0.37f, 0.14f, 1f)
+                : new Color(0.2f, 0.13f, 0.1f, 1f);
 
             GameObject labelGo = new GameObject("Label");
             labelGo.transform.SetParent(rowGo.transform, false);
             RectTransform labelRt = labelGo.AddComponent<RectTransform>();
             labelRt.anchorMin = Vector2.zero;
             labelRt.anchorMax = Vector2.one;
-            labelRt.offsetMin = new Vector2(12f, 0f);
+            labelRt.offsetMin = new Vector2(64f, 0f);
             labelRt.offsetMax = new Vector2(-12f, 0f);
             Text label = labelGo.AddComponent<Text>();
             label.font = font;
@@ -208,6 +208,18 @@ namespace FantasyMerchant.UI
             label.text = HeroActiveSwapUiRules.FormatHeroNameLine(entry, true)
                 + "  —  "
                 + HeroActiveSwapUiRules.FormatHeroSubLine(entry);
+
+            GameObject portraitGo = new GameObject("Portrait");
+            portraitGo.transform.SetParent(rowGo.transform, false);
+            RectTransform portraitRt = portraitGo.AddComponent<RectTransform>();
+            portraitRt.anchorMin = portraitRt.anchorMax = new Vector2(0f, 0.5f);
+            portraitRt.pivot = new Vector2(0.5f, 0.5f);
+            portraitRt.anchoredPosition = new Vector2(34f, 0f);
+            portraitRt.sizeDelta = new Vector2(44f, 46f);
+            Image portrait = portraitGo.AddComponent<Image>();
+            portrait.sprite = HeroSwapPortraitSprites.GetPortrait(heroId);
+            portrait.preserveAspect = true;
+            portrait.raycastTarget = false;
 
             Button button = rowGo.AddComponent<Button>();
             button.targetGraphic = bg;
@@ -282,7 +294,7 @@ namespace FantasyMerchant.UI
             rt.anchoredPosition = pos;
             rt.sizeDelta = new Vector2(260f, 48f);
             Image img = go.AddComponent<Image>();
-            img.color = new Color(0.25f, 0.55f, 0.35f, 1f);
+            img.color = new Color(0.74f, 0.42f, 0.13f, 1f);
             Button button = go.AddComponent<Button>();
             button.targetGraphic = img;
 

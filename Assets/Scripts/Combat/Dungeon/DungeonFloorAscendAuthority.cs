@@ -22,18 +22,16 @@ namespace FantasyMerchant.Combat.Dungeon
             }
         }
 
-        /// <summary>Returns true when floor clear is handled in-place (caller must not exit dungeon).</summary>
-        public static bool TryCompleteFloorClear(int currentFloor)
+        /// <summary>
+        /// The last monster of a floor fell. The player always leaves on their own (owner 2026-12-23): floor 10 used to load the
+        /// forest at once and took the loot on the ground and the unopened chests with it.
+        /// </summary>
+        public static void CompleteFloorClear(int currentFloor)
         {
-            if (DungeonFloorAscendRules.ShouldExitDungeonAfterClear(currentFloor))
-            {
-                StairsUnlocked = false;
-                return false;
-            }
-
             StairsUnlocked = true;
-            UIManager.Instance?.ShowPrompt(DungeonFloorStairsLayoutRules.GetPrompt(currentFloor));
-            return true;
+            UIManager.Instance?.ShowPrompt(DungeonFloorAscendRules.IsMaxFloor(currentFloor)
+                ? DungeonFloorExitPortalInteractRules.LastFloorClearedPrompt
+                : DungeonFloorStairsLayoutRules.GetPrompt(currentFloor));
         }
 
         public static bool TryAscendViaStairs(DungeonSystem dungeon)

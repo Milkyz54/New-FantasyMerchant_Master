@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using FantasyMerchant.City;
+using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
@@ -87,6 +88,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
         private readonly List<GameObject> hosts = new List<GameObject>();
         private readonly int settlementSeed;
         private readonly System.Random dice;
+        private readonly HashSet<int> chestsOpened = new HashSet<int>();             // floors whose chests are empty until tomorrow
         private readonly Persona who;
         private readonly Pace pace;
         private readonly Tuning tuning;
@@ -274,6 +276,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
 
         private void CloseDay(int day)
         {
+            chestsOpened.Clear();
             int active = ActivePlayDayTracker.ActiveIncomeToday;
             WeatherType previousWeather = weather.CurrentWeather;
             Daily.AdvanceDay();
@@ -763,6 +766,19 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             }
 
             heroExp += HeroExpDungeonKillRules.GetFloorClearBonus(floor);
+            if (!chestsOpened.Add(floor))
+            {
+                return;
+            }
+
+            List<float> weights = drops[floor].ConvertAll(d => d.Rate);
+            int finds = DungeonFloorAsciiLayoutRules.CountCells(floor, DungeonFloorLayoutCell.TreasureChest) * DungeonFloorDataCatalog.Load(floor).ChestRolls;
+            for (int i = 0; i < finds; i++)
+            {
+                Drop d = drops[floor][DungeonChestRules.Pick(weights, (float)dice.NextDouble())];
+                haul.TryGetValue(d.Item, out int had);
+                haul[d.Item] = had + dice.Next(d.Min, d.Max + 1);
+            }
         }
 
         private void WearWeapon(int swings)

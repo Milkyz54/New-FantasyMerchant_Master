@@ -180,8 +180,9 @@ namespace FantasyMerchant.Farm
             }
 
             float u = slotIndex / (float)(slotCount - 1);
-            float x = penRect.xMin + pad + u * innerW;
-            return ClampIntoPen(penRect, x, yAnimal, pad);
+            float x = penRect.center.x + (u - .5f) * innerW * .76f; // clear of the side rails
+            // Two loose rows, so the bigger animals do not stand inside one another.
+            return ClampIntoPen(penRect, x, yAnimal + innerH * (slotIndex % 2 == 0 ? -.16f : .16f), pad);
         }
 
         private static Vector2 ProductDropPosition(Rect penRect, Vector2 animalPos, float pad)

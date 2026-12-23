@@ -4,6 +4,7 @@ using FantasyMerchant.Player;
 using FantasyMerchant.City;
 using FantasyMerchant.Economy;
 using FantasyMerchant.UI;
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.Combat.BossRaid
@@ -27,6 +28,8 @@ namespace FantasyMerchant.Combat.BossRaid
         [SerializeField] private Vector2 bossHpBarSize = new Vector2(120f, 30f);
         [SerializeField, Min(8)] private int bossLabelFontSize = 20;
         [SerializeField] private string bossId = "BOSS_T1";
+
+        public string BossId => bossId;
         [SerializeField] private string bossDropItemId = "BossHeart";
         [SerializeField] private string bossGoldTableResourcePath = "Data/BossHeartDropTable";
         [Tooltip("Legacy flat chance — IGNORED since V9 §26 H2 (raid boss hearts use BossHeartManager's table: 10/8/6%, pity, first drop).")]
@@ -224,6 +227,7 @@ namespace FantasyMerchant.Combat.BossRaid
             currentHp -= damage;
             hpBarUi?.SetHp(currentHp, maxHp);
             TriggerHitFlash();
+            WorldArtSkin.Strike(gameObject);
             if (currentHp <= 0f)
             {
                 Defeat();
@@ -238,6 +242,7 @@ namespace FantasyMerchant.Combat.BossRaid
         public void Defeat()
         {
             hpBarUi?.HandleDefeated();
+            WorldSoul.Leave(gameObject);
             HandleBossDrops();
             OnDefeated?.Invoke();
             Destroy(gameObject);

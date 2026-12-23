@@ -1,3 +1,4 @@
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.UI
@@ -9,8 +10,11 @@ namespace FantasyMerchant.UI
             0xFFB7C5, 0xB5EAEA, 0xFFDAC1, 0xC7CEEA, 0xE2F0CB, 0xFFD1DC, 0xB4E7CE, 0xF6EAC2
         };
 
+        /// <summary>The drawn picture of an item, building or piece of furniture; a plain blob only for what has not been drawn.</summary>
         public static Sprite GetOrCreate(string itemId, int sizePixels = 72)
         {
+            if (WorldArtCatalog.Icon(itemId) is { } picture && WorldArt.Get(picture) is { } drawn) return drawn;
+
             int seed = string.IsNullOrEmpty(itemId) ? 0 : itemId.GetHashCode();
             Color fill = PastelFill(seed);
             Color outline = new Color(0.36f, 0.25f, 0.20f, 1f);

@@ -158,20 +158,23 @@ namespace FantasyMerchant.Tests.PlayMode
             for (int i = 0; i < 6; i++) yield return null;
             var garden = GameObject.Find("StreetGardens").transform;
             var blocks = garden.GetComponentsInChildren<BoxCollider2D>();
-            Assert.AreEqual(54, blocks.Length);
+            // 18 gaps between shops with a tree, a bush and a stone, 15 lamps, and 18 trees and benches by the lots.
+            Assert.AreEqual(87, blocks.Length);
             Physics2D.SyncTransforms();
             foreach (var hit in blocks)
             {
                 Assert.IsTrue(hit.CompareTag("Solid"));
                 Assert.IsFalse(hit.isTrigger);
-                Assert.Less(hit.bounds.max.x, -1);
                 Assert.IsTrue(WorldMovementTagBlockingRules.OverlapsSolid(hit.bounds.center, .1f, null));
+                Assert.IsFalse(CityIndoorCommercialZoneLayoutRules.IsWorldPositionInBuildingPad(hit.bounds.center), hit.name + " takes up a building lot");
+                if (hit.name.StartsWith("Park")) continue;
+                Assert.Less(hit.bounds.max.x, -1);
                 foreach (var row in CityIndoorSidewalkPathLayoutRules.GetMarketRowWaypointPaths())
                     Assert.Greater(Mathf.Abs(row[0].y - hit.bounds.center.y), 1.8f + hit.bounds.extents.y);
             }
-            var atlas = Resources.Load<Texture2D>("CoastMarket");
+            var atlas = WorldArt.Atlas;
             Assert.AreEqual(FilterMode.Point, atlas.filterMode);
-            Assert.AreEqual(1024, atlas.width);
+            Assert.AreEqual(2048, atlas.width);
             var original = SceneManager.GetActiveScene();
             SceneManager.SetActiveScene(garden.gameObject.scene);
             try
@@ -190,7 +193,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     foreach (var delta in directions)
                     {
                         var q = p + delta;
-                        if (q.x < -70 || q.x > 1 || q.y < -24 || q.y > 16 || visited.Contains(q)) continue;
+                        if (q.x < -70 || q.x > 2 || q.y < -32 || q.y > 24 || visited.Contains(q)) continue;
                         Vector2 to = (Vector2)q * .5f;
                         if (WorldMovementBlockingRules.ResolveMovement((Vector2)p * .5f, to, radius,
                             player.GetInstanceID(), col) == to) cells.Enqueue(q);
@@ -201,8 +204,10 @@ namespace FantasyMerchant.Tests.PlayMode
                 {
                     var door = GameObject.Find(shop.DoorName).transform;
                     Assert.AreSame(atlas, door.Find("PixelArt").GetComponent<SpriteRenderer>().sprite.texture);
-                    Assert.AreEqual(0f, door.GetComponent<SpriteRenderer>().color.a, shop.DoorName + " square covers its art");
-                    Assert.IsTrue(visited.Contains(Vector2Int.RoundToInt((Vector2)door.position * 2)), shop.DoorName);
+                    Assert.IsTrue(door.GetComponent<SpriteRenderer>().forceRenderingOff, shop.DoorName + " square covers its art");
+                    Bounds entry = door.GetComponent<Collider2D>().bounds;
+                    Assert.IsTrue(HomeYardPlayModeTests.Touches(visited, entry, radius, player.GetComponent<Rigidbody2D>(), col),
+                        $"{shop.DoorName} cannot be used at {entry}");
                     doors++;
                 }
                 Assert.AreEqual(15, doors);
@@ -216,11 +221,11 @@ namespace FantasyMerchant.Tests.PlayMode
             {
                 Assert.AreNotEqual(starts[i].x, cats[i].transform.position.x);
                 Assert.AreEqual(starts[i].y, cats[i].transform.position.y);
-                Assert.AreSame(atlas, cats[i].GetComponent<SpriteRenderer>().sprite.texture);
+                Assert.AreSame(Resources.Load<Texture2D>("CoastMarket"), cats[i].GetComponent<SpriteRenderer>().sprite.texture);
             }
             var crowd = GameObject.Find(PedestrianPopulationRules.PedestriansRootName).transform;
             foreach (Transform person in crowd)
-                Assert.AreSame(atlas, person.GetComponent<SpriteRenderer>().sprite.texture);
+                Assert.AreSame(atlas, person.Find("PixelArt").GetComponent<SpriteRenderer>().sprite.texture);
         }
 
         [UnityTearDown]

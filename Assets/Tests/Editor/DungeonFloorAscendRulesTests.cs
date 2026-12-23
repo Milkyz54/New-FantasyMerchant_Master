@@ -18,13 +18,6 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void ShouldExitDungeonAfterClear_Floor9_False_Floor10_True()
-        {
-            Assert.IsFalse(DungeonFloorAscendRules.ShouldExitDungeonAfterClear(9));
-            Assert.IsTrue(DungeonFloorAscendRules.ShouldExitDungeonAfterClear(10));
-        }
-
-        [Test]
         public void CanAscendViaStairs_NoClearRequired_Floors1Through9()
         {
             Assert.IsTrue(DungeonFloorAscendRules.CanAscendViaStairs(1));
@@ -34,15 +27,12 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void TryCompleteFloorClear_Floor9_UnlocksStairs_Floor10_DoesNot()
+        public void ClearingAFloor_OpensTheWayOn_OnTheLastFloorToo([Values(1, 9, 10)] int floor)
         {
             DungeonFloorAscendAuthority.ResetForNewRun();
-            Assert.IsTrue(DungeonFloorAscendAuthority.TryCompleteFloorClear(9));
+            DungeonFloorAscendAuthority.CompleteFloorClear(floor);
             Assert.IsTrue(DungeonFloorAscendAuthority.StairsUnlocked);
-
             DungeonFloorAscendAuthority.ResetForNewRun();
-            Assert.IsFalse(DungeonFloorAscendAuthority.TryCompleteFloorClear(10));
-            Assert.IsFalse(DungeonFloorAscendAuthority.StairsUnlocked);
         }
 
         [Test]

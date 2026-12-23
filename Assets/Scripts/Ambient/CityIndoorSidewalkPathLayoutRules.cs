@@ -16,10 +16,23 @@ namespace FantasyMerchant.Ambient
             return new Bounds(center, CityIndoorCommercialZoneLayoutRules.ShopLaneScale);
         }
 
-        private static readonly float[] RowOffset = { 7.5f, 2.5f, -7.5f };
         private const int Columns = 5;
-        public static int Capacity => RowOffset.Length * Columns * 2;
         public const float PavementWidth = 3.8f;
+
+        /// <summary>The middle of each street, just below the row of shops it serves.</summary>
+        private const float StreetBelowShopFront = 2.2f;
+        private static readonly float[] RowOffset = BuildRowOffsets();
+        public static int Capacity => RowOffset.Length * Columns * 2;
+
+        private static float[] BuildRowOffsets()
+        {
+            var offsets = new float[CityIndoorCommercialZoneLayoutRules.ShopRows];
+            for (int i = 0; i < offsets.Length; i++)
+                offsets[i] = CityIndoorCommercialZoneLayoutRules.ShopFrontY(i) - StreetBelowShopFront
+                    - CityIndoorCommercialZoneLayoutRules.ZoneCenter.y
+                    - CityIndoorCommercialZoneLayoutRules.ShopLaneLocalOffset.y;
+            return offsets;
+        }
 
         private static Vector3[] Row(Bounds lane, int row)
         {
@@ -34,13 +47,14 @@ namespace FantasyMerchant.Ambient
         }
 
         // Fill all streets before adding a second parallel file. Keep a gap for 1-unit sprites.
+        // The first file walks along the shop windows, the second along the far kerb.
         public static Bounds GetPatrolSlot(Bounds lane, int index)
         {
             Vector3[] row = Row(lane, index % RowOffset.Length);
             int group = index / RowOffset.Length;
             float width = (row[1].x - row[0].x) / Columns;
             float x = row[0].x + (group % Columns + 0.5f) * width;
-            float y = row[0].y + ((group / Columns) % 2 == 0 ? -1.2f : 1.2f);
+            float y = row[0].y + ((group / Columns) % 2 == 0 ? 1.2f : -1.2f);
             return new Bounds(new Vector3(x, y), new Vector3(width - 1.5f, 0.2f, 0f));
         }
 
@@ -61,7 +75,7 @@ namespace FantasyMerchant.Ambient
             {
                 if (!CityIndoorCommercialZoneLayoutRules.TryGetShopDoorWorldPosition(shop.DoorName, out var door)) continue;
                 float dy = door.y - slot.center.y;
-                if (Mathf.Abs(dy) > 1.6f) continue;
+                if (Mathf.Abs(dy) > 2.1f) continue;
                 // Stand beside the entrance, never on its interaction point.
                 float x = Mathf.Clamp(door.x + (slot.center.x < door.x ? -1.4f : 1.4f), slot.min.x, slot.max.x);
                 float gap = Mathf.Abs(x - door.x);

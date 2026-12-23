@@ -50,7 +50,7 @@ namespace FantasyMerchant.Tests.PlayMode
         [UnityTest]
         public IEnumerator EveryFloorsSpikes_HurtByThreeTimesTheFloor()
         {
-            for (int floor = 2; floor <= 8; floor++)
+            for (int floor = 2; floor <= 10; floor++)
             {
                 DungeonFloorLayoutBootstrap.EnsureFloorLayout(floor);
                 yield return null;

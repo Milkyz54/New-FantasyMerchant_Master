@@ -22,6 +22,7 @@ namespace FantasyMerchant.Combat.Dungeon
             ClearChildren(root);
             bool enabled = data == null || data.IsEnabledAtRuntime;
             root.gameObject.SetActive(enabled);
+            DungeonFloorScenery.Dress(f, enabled ? rows : null);
             if (!enabled)
             {
                 return;
@@ -114,7 +115,7 @@ namespace FantasyMerchant.Combat.Dungeon
             DungeonFloorAsciiLayoutRules.CollectCells(floor, DungeonFloorLayoutCell.TreasureChest, CellScratch);
             for (int i = 0; i < CellScratch.Count; i++)
             {
-                CreateTreasureChest(markers, CellScratch[i], chestIndex++);
+                CreateTreasureChest(markers, CellScratch[i], chestIndex++, floor);
             }
 
             CellScratch.Clear();
@@ -205,7 +206,7 @@ namespace FantasyMerchant.Combat.Dungeon
             DungeonFloorLayoutPhysics.ApplyGroundLayer(go);
         }
 
-        private static void CreateTreasureChest(Transform parent, Vector3 world, int index)
+        private static void CreateTreasureChest(Transform parent, Vector3 world, int index, int floor)
         {
             GameObject go = new GameObject($"TreasureChest_{index:00}");
             go.transform.SetParent(parent, false);
@@ -213,7 +214,8 @@ namespace FantasyMerchant.Combat.Dungeon
             ApplySprite(go, new Color32(0xCC, 0x99, 0x33, 0xFF), 8, new Vector2(1.1f, 1.1f));
             BoxCollider2D col = go.AddComponent<BoxCollider2D>();
             col.isTrigger = true;
-            col.size = Vector2.one;
+            col.size = Vector2.one * 1.3f; // within reach from every side
+            go.AddComponent<DungeonTreasureChest>().Place(floor, index);
         }
 
         private static void CreateBossDoor(Transform parent, Vector3 world, int index)

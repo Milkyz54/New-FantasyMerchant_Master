@@ -53,6 +53,8 @@ namespace FantasyMerchant.City
         private Action<bool> onFinished;
         private GameObject ghost;
         private BuildingEntryJson ghostDef;
+
+        public string GhostBuildingId => ghostDef?.id;
         private Camera mainCam;
         private int suppressInputFrames = 2;
 

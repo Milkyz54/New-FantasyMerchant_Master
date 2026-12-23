@@ -39,6 +39,7 @@ namespace FantasyMerchant.UI
                 FantasyMerchant.NPC.ZincraeFriendshipSaveBridge.PlayerPrefsKey,
                 FantasyMerchant.NPC.ZincraeNightMarketVisitSaveBridge.PlayerPrefsKey,
                 FantasyMerchant.Hero.HeroSwapCooldownBridge.PlayerPrefsKey,
+                FantasyMerchant.Combat.Dungeon.DungeonChestSaveBridge.PlayerPrefsKey,
                 FantasyMerchant.Utilities.UtilityPlacedBuildingSaveBridge.PlayerPrefsKey,
                 GameClockSaveBridge.PlayerPrefsKey, PlayerPositionSaveBridge.PlayerPrefsKey,
                 PlayerPositionBarnNavPersistBridge.PlayerPrefsKey,
@@ -330,6 +331,7 @@ namespace FantasyMerchant.UI
             FantasyMerchant.Economy.MerchantExpMilestoneStore.ClearForTests();
             FantasyMerchant.Hero.HeroSwapCooldownBridge.ClearCooldown();
             FantasyMerchant.Farm.FarmGatherDepletionStore.ResetSession();
+            FantasyMerchant.Combat.Dungeon.DungeonChestSaveBridge.ClearSaved();
 
             // Day 1, 06:00. The reset that follows a night's sleep also brings TimeSystem along.
             GameClockSaveBridge.ClearSaved();

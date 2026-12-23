@@ -15,6 +15,8 @@ namespace FantasyMerchant.Combat.Dungeon
         [SerializeField] private string playerTag = "Player";
         [SerializeField, Min(0.1f)] private float promptIntervalSeconds = 0.75f;
 
+        public string ItemId => itemId;
+
         private bool playerNearby;
         private float nextPromptTime;
 

@@ -1,3 +1,4 @@
+using FantasyMerchant.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -32,9 +33,29 @@ namespace FantasyMerchant.Map
                 pos.z = 0f;
                 door.transform.position = pos;
                 if (Application.isPlaying)
-                    CoastMarketArt.Cover(door.transform, CoastMarketArt.Cut(680 + i % 5 * 62,220 + i / 5 * 42,60,40), 2.58f,1.72f,5);
+                    RaiseShop(door);
             }
         }
+
+        /// <summary>Puts the whole building, sign included, behind its door and makes the walls solid.</summary>
+        private static void RaiseShop(GameObject door)
+        {
+            WorldArtSkin shop = WorldArt.Stand(door, "shop_" + door.name.Substring("Door_".Length));
+            if (shop != null)
+            {
+                // Shops differ in width: a barn or a store is wider than a bakery.
+                float width = shop.Picture.sprite.bounds.size.x - Eaves;
+                WorldArt.Block(shop.gameObject, new Vector2(width, WallDepth), new Vector2(0f, Doorstep + WallDepth * .5f));
+            }
+        }
+
+        private const float WallDepth = 3.2f;
+
+        // How far roof and ground shadow reach past the walls, both sides together.
+        private const float Eaves = .5f;
+
+        // The walls start behind the step, so the hero can stand on it and touch the door.
+        private const float Doorstep = .4f;
 
         private static GameObject FindDoorInScene(Scene scene, string doorName)
         {

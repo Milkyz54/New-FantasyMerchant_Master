@@ -233,6 +233,6 @@ namespace FantasyMerchant.Farm
         }
 
         private static Vector2Int CellOf(float worldX, float worldY) =>
-            new Vector2Int(Mathf.RoundToInt(worldX), Mathf.RoundToInt(worldY));
+            WorldFarmTileRules.CellOf(new Vector3(worldX, worldY, 0f));
     }
 }

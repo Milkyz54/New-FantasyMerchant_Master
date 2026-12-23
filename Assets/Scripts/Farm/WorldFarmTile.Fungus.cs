@@ -84,8 +84,8 @@ namespace FantasyMerchant.Farm
                     continue;
                 }
 
-                Vector3 p = tile.transform.position;
-                int roll = WorldFarmTileFungusRules.RollFor(dayIndex, Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.y));
+                Vector2Int cell = WorldFarmTileRules.CellOf(tile.transform.position);
+                int roll = WorldFarmTileFungusRules.RollFor(dayIndex, cell.x, cell.y);
                 WorldFarmTileFungusOutcome outcome = WorldFarmTileFungusRules.MorningTick(
                     ref tile.fungusSeverity,
                     ref tile.fungusDaysSinceInfection,

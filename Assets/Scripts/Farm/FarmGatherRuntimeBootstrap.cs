@@ -34,10 +34,13 @@ namespace FantasyMerchant.Farm
         private static readonly Dictionary<string, SceneSpawnConfig> ConfigByScene =
             new Dictionary<string, SceneSpawnConfig>(System.StringComparer.OrdinalIgnoreCase)
             {
-                ["Main"] = new SceneSpawnConfig(new Bounds(Vector3.zero, new Vector3(22f, 11f, 0.1f)), 14, 2.4f),
+                // 11 is how many ever fitted on the old, smaller yard; the wider one must not hand out more.
+                ["Main"] = new SceneSpawnConfig(new Bounds(Vector3.zero, new Vector3(48f, 24f, 0.1f)), 11, 2.4f),
                 ["ForestZone"] = new SceneSpawnConfig(new Bounds(Vector3.zero, new Vector3(24f, 14f, 0.1f)), 18, 2.4f),
-                ["LakeZone"] = new SceneSpawnConfig(new Bounds(Vector3.zero, new Vector3(24f, 14f, 0.1f)), 16, 2.4f),
-                ["CityIndoor"] = new SceneSpawnConfig(new Bounds(Vector3.zero, new Vector3(10f, 6f, 0.1f)), 4, 2.2f),
+                // The dry sand lies mostly west of the pier.
+                ["LakeZone"] = new SceneSpawnConfig(new Bounds(new Vector3(-5.25f, 0f, 0f), new Vector3(36f, 14f, 0.1f)), 16, 2.4f),
+                // On the lawn below the building lots; the streets belong to the shops.
+                ["CityIndoor"] = new SceneSpawnConfig(new Bounds(new Vector3(18f, -14.4f, 0f), new Vector3(32f, 4.4f, 0.1f)), 4, 2.2f),
             };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

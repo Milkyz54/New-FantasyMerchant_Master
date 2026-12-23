@@ -1,5 +1,6 @@
 using FantasyMerchant.Map;
 using FantasyMerchant.NPC;
+using FantasyMerchant.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -140,7 +141,6 @@ namespace FantasyMerchant.Ambient
         private static void ApplyVisual(GameObject go, int index)
         {
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-            go.AddComponent<MarketWalkerArt>().Setup(sr, index);
             // Match Player (1×1 sprite @ PPU 1) in world space — shop-lane parent is scaled 34×20.
             Vector3 worldSize = Vector3.one;
             Transform parent = go.transform.parent;
@@ -156,6 +156,15 @@ namespace FantasyMerchant.Ambient
             {
                 go.transform.localScale = worldSize;
             }
+
+            // The person stands 1.4 units tall on the same 1x1 body, so shop doors fit them.
+            sr.sprite = UnitWhiteSpriteRules.CreateUnitSprite(Texture2D.whiteTexture);
+            if (WorldArt.Stand(go, "person" + index % PeopleLooks) == null)
+            {
+                go.AddComponent<MarketWalkerArt>().Setup(sr, index);
+            }
         }
+
+        private const int PeopleLooks = 12;
     }
 }

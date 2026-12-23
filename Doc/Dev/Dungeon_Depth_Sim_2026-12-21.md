@@ -19,7 +19,7 @@
 | เรื่อง | ที่มา |
 |---|---|
 | เข้าดันทุกครั้งเริ่มชั้น 1 | `DungeonFloorAscendAuthority.PrepareDungeonEntry` |
-| ขึ้นบันไดได้เมื่อฆ่ามอนครบทั้งชั้น | `DungeonFloorAscendAuthority.TryCompleteFloorClear` |
+| ขึ้นบันไดได้เมื่อฆ่ามอนครบทั้งชั้น | `DungeonFloorAscendAuthority.CompleteFloorClear` |
 | ชนิดและจำนวนมอนต่อชั้น | `DungeonFloors.csv` |
 | HP มอน = `baseHp` ของ prefab (ทุกแถวข้าม floor scaling) | `Resources/Prefabs/Enemies/*` · ถ้าแถวไหนไม่ข้าม จะคูณ `DungeonFloorScaling.csv` |
 | ของดรอปต่อตัว ตามชั้นและชนิดมอน | `DungeonItemDropTable.csv` |

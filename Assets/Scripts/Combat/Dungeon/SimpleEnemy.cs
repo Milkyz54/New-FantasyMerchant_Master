@@ -5,6 +5,7 @@ using UnityEngine;
 using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
+using FantasyMerchant.World;
 
 public class SimpleEnemy : MonoBehaviour, IHittable
 {
@@ -216,8 +217,10 @@ public class SimpleEnemy : MonoBehaviour, IHittable
         currentHp = Mathf.Max(0f, currentHp);
         UpdateHPBar();
         StartCoroutine(HitFlash());
+        WorldArtSkin.Strike(gameObject);
         if (currentHp <= 0f)
         {
+            WorldSoul.Leave(gameObject);
             hpBarUi?.HandleDefeated();
             OnDefeated?.Invoke(this);
             OnAnyDefeated?.Invoke(this);

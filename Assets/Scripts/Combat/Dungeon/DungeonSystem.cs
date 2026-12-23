@@ -447,12 +447,7 @@ namespace FantasyMerchant.Combat.Dungeon
                     ? runtimeClearRewardGold
                     : 0
             });
-            if (DungeonFloorAscendAuthority.TryCompleteFloorClear(currentFloor))
-            {
-                return;
-            }
-
-            LoadReturnFromDungeon();
+            DungeonFloorAscendAuthority.CompleteFloorClear(currentFloor);
         }
 
         private void HandleAnyMonsterDefeated(SimpleEnemy enemy)
@@ -531,6 +526,47 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             return droppedAny;
+        }
+
+        /// <summary>
+        /// Drops what a chest holds beside it: a few picks from this floor's own monster loot, a common drop more often than a
+        /// rare one. The night and the hero's rings do not count here; they reward fighting.
+        /// </summary>
+        public bool TryDropChestLoot(int floor, Vector3 chest)
+        {
+            List<DungeonItemDropRow> rows = dropRows?.FindAll(r => r != null && r.floor == floor && !string.IsNullOrWhiteSpace(r.itemId));
+            int rolls = DungeonFloorDataCatalog.Load(floor)?.ChestRolls ?? 0;
+            if (rows == null || rows.Count == 0 || rolls <= 0)
+            {
+                return false;
+            }
+
+            List<float> weights = rows.ConvertAll(r => Mathf.Clamp01(r.dropRate));
+            var found = new SortedDictionary<string, int>(System.StringComparer.Ordinal);
+            for (int i = 0; i < rolls; i++)
+            {
+                int pick = DungeonChestRules.Pick(weights, Random.value);
+                if (pick < 0)
+                {
+                    return false;
+                }
+
+                DungeonItemDropRow row = rows[pick];
+                int least = Mathf.Max(1, row.minAmount);
+                found.TryGetValue(row.itemId, out int already);
+                found[row.itemId] = already + Random.Range(least, Mathf.Max(least, row.maxAmount) + 1);
+            }
+
+            StringBuilder summary = new StringBuilder();
+            int pile = 0;
+            foreach (KeyValuePair<string, int> item in found)
+            {
+                SpawnPickup(item.Key, item.Value, chest + DungeonChestRules.LootOffset(pile++), 0f);
+                AppendLootSummary(summary, item.Key, item.Value);
+            }
+
+            UIManager.Instance?.ShowPrompt($"Chest: {summary}");
+            return true;
         }
 
         // TEST-ONLY compatibility: kept for existing editor tests/tools.
@@ -854,10 +890,12 @@ namespace FantasyMerchant.Combat.Dungeon
             summary.Append(amount);
         }
 
-        private void SpawnPickup(string itemId, int amount, Vector3 origin)
+        private void SpawnPickup(string itemId, int amount, Vector3 origin) => SpawnPickup(itemId, amount, origin, dropScatterRadius);
+
+        private void SpawnPickup(string itemId, int amount, Vector3 origin, float scatterRadius)
         {
             GameObject pickupObject = new GameObject($"Drop_{itemId}");
-            Vector2 scatter = UnityEngine.Random.insideUnitCircle * Mathf.Max(0f, dropScatterRadius);
+            Vector2 scatter = UnityEngine.Random.insideUnitCircle * Mathf.Max(0f, scatterRadius);
             pickupObject.transform.position = origin + new Vector3(scatter.x, scatter.y, 0f);
             DungeonItemPickup pickup = pickupObject.AddComponent<DungeonItemPickup>();
             if (pickup == null)

@@ -393,7 +393,11 @@ namespace FantasyMerchant.NPC
                 return;
             }
 
-            _placeholderNpc.transform.position = water.position + _offsetFromWater + spawnOffset;
+            // The forest's pool is wide, so the kappa comes up on the stone by the near bank, within reach.
+            Transform perch = water.parent != null ? water.parent.Find("ForestScenery/" + FantasyMerchant.Map.ForestScenery.PerchName) : null;
+            _placeholderNpc.transform.position = perch != null
+                ? perch.position + new Vector3(0f, .55f, 0f)
+                : water.position + _offsetFromWater + spawnOffset;
             KappaNpcSpawnVisualRules.EnsureSpawnVisual(_placeholderNpc.gameObject);
 
             _placeholderNpc.gameObject.SetActive(true);

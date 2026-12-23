@@ -1,9 +1,9 @@
 namespace FantasyMerchant.Combat.Dungeon
 {
-    /// <summary>Floors 9–10 (Phantom Hall, Abyss) — gated unless PLAN_A is defined at compile time.</summary>
+    /// <summary>Holds back floors that wait for PLAN_A. Floors 9–10 (Phantom Hall, Abyss) were, until the owner opened them on 2026-12-23; none are left.</summary>
     public static class DungeonPlanAScope
     {
-        public const int PlanAFloorStart = 9;
+        public const int PlanAFloorStart = DungeonFloorAscendRules.MaxFloor + 1;
 
         public static bool IsCompileTimePlanAActive
         {

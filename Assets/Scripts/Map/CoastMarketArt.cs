@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.Map
@@ -7,12 +8,12 @@ namespace FantasyMerchant.Map
     // independent of the scale, trigger size and interaction point of their parents.
     public static class CoastMarketArt
     {
-        private static readonly Dictionary<Vector2Int, Sprite> sprites = new();
+        private static readonly Dictionary<RectInt, Sprite> sprites = new();
         private static Texture2D atlas;
 
         public static Sprite Cut(int x, int y, int width, int height)
         {
-            var key = new Vector2Int(x, y);
+            var key = new RectInt(x, y, width, height);
             if (sprites.TryGetValue(key, out var existing) && existing) return existing;
             if (!atlas) atlas = Resources.Load<Texture2D>("CoastMarket");
             var sprite = Sprite.Create(atlas, new Rect(x, atlas.height - y - height, width, height),
@@ -47,15 +48,56 @@ namespace FantasyMerchant.Map
             Place(host, "PixelArt", sprite, offset, w, h, order);
         }
 
+        /// <summary>The painted beach and sea, one picture for the whole zone and what can be seen beyond it.</summary>
+        private static void LayShore(Transform root)
+        {
+            if (!WorldArt.LayGround(root, "Lake")) return;
+            foreach (string square in new[] { "ForestTrail", "SeaZone" })
+                if (root.Find(square) is { } host) WorldArt.Hide(host.gameObject);
+        }
+
+        /// <summary>The shop front beside the door, from the porch back to the solid walls.</summary>
+        private static void Wing(Transform walls, float left, float right)
+        {
+            var wing = new GameObject("Wing").transform;
+            wing.SetParent(walls, false);
+            WorldArt.Block(wing.gameObject, new Vector2(right - left, 2.2f), new Vector2((left + right) * .5f, -.5f));
+        }
+
+        /// <summary>The scene file still starts the hero where the shop front now stands; put them before the door instead.</summary>
+        private static void StepOutside(Transform shop, Transform walls)
+        {
+            Physics2D.SyncTransforms();
+            foreach (GameObject hero in GameObject.FindGameObjectsWithTag("Player"))
+            {
+                foreach (Collider2D wall in walls.GetComponentsInChildren<Collider2D>())
+                {
+                    if (!wall.OverlapPoint(hero.transform.position)) continue;
+                    ZoneSceneTeleport.ApplyToPlayer(hero, shop.position + new Vector3(0f, -2.4f, 0f));
+                    break;
+                }
+            }
+        }
+
         public static void DecorateLake(Transform root)
         {
-            Cover(root.Find("ForestTrail"), Cut(0,480,1024,320), 64,20,0);
-            Cover(root.Find("SeaZone"), Cut(680,0,344,160), 22,10,1);
+            LayShore(root);
             var shop = root.Find(LakeZoneContentLayoutRules.ShopRootName);
-            Cover(shop.Find("NolandShop_Building"), Cut(0,800,232,144), 10.4f,6.45f,3, new Vector2(0,.13f));
+            WorldArt.Stand(shop.Find("NolandShop_Building").gameObject, "shop_Noland", new Vector2(0f, .9f), 3);
+            var walls = shop.Find("NolandShop_Walls");
+            if (!walls)
+            {
+                walls = new GameObject("NolandShop_Walls").transform;
+                walls.SetParent(shop, false);
+                // Open in front of the door, so it can still be walked up to.
+                WorldArt.Block(walls.gameObject, new Vector2(9.4f, 3.3f), new Vector2(0f, 2.25f));
+                Wing(walls, -4.7f, -1.2f);
+                Wing(walls, 1.2f, 4.4f);
+                StepOutside(shop, walls);
+            }
             var door = shop.Find("NolandShop_EntryDoor");
             if (door && door.TryGetComponent<SpriteRenderer>(out var entry)) entry.color = Color.clear;
-            Cover(root.Find("LakeForestExitGate"), Cut(920,163,46,42), 1.9f,1.74f,7);
+            if (root.Find("LakeForestExitGate") is { } gate) WorldArt.Stand(gate.gameObject, "gate_forest");
             var pier = root.Find(LakeZoneContentLayoutRules.BridgeRootName);
             for (int i = 0; i < LakeZoneContentLayoutRules.BridgePlankLocalOffsets.Length; i++)
             {

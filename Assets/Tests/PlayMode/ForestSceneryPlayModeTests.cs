@@ -27,6 +27,8 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsNotNull(layer.Find("Brook"));
             Assert.IsNotNull(layer.Find("MossRock"));
             Assert.IsNotNull(layer.Find("TimberDeck"));
+            Assert.IsNotNull(layer.Find("Cliff"));
+            Assert.IsNotNull(layer.Find(ForestScenery.PerchName));
             yield return null;
             yield return null;
             yield return null;
@@ -95,18 +97,34 @@ namespace FantasyMerchant.Tests.PlayMode
             Walk(right, left);
             Walk(new Vector2(-29.5f, -6), new Vector2(30, -6));
             Walk(new Vector2(0, -6), new Vector2(0, -8));
-            Assert.IsFalse(WorldMovementTagBlockingRules.OverlapsSolid(new Vector2(-3, 4.7f), radius, col));
-            Assert.AreNotEqual(new Vector2(2, 4.7f), Resolve(new Vector2(-3, 4.7f), new Vector2(2, 4.7f)));
-            Assert.AreNotEqual(new Vector2(2, 5), Resolve(new Vector2(-3, 5), new Vector2(2, 5)));
-            Assert.AreNotEqual(new Vector2(-23, 3), Resolve(new Vector2(-27, 3), new Vector2(-23, 3)));
-            Vector2 edge = new Vector2(-25f - .825f - radius * .75f, 3);
+
+            // The footbridge carries the hero over the brook; beside it the brook cannot be waded.
+            Vector2 foot = ForestScenery.FootbridgeCenter;
+            Walk(foot + Vector2.left * 3f, foot + Vector2.right * 3f);
+            Walk(foot + Vector2.right * 3f, foot + Vector2.left * 3f);
+            foreach (WorldPath path in ForestScenery.Paths)
+                for (int i = 0; i + 1 < path.Line.Count; i++)
+                    if (Mathf.Abs(path.Line[i].x) < 30f && path.Line[i].y > -7.6f && Mathf.Abs(path.Line[i + 1].x) < 30f && path.Line[i + 1].y > -7.6f)
+                        Walk(path.Line[i], path.Line[i + 1]);
+
+            // The kappa's stone is reachable; the pool, the falls behind it and the cliff are not.
+            Vector2 pool = ForestZoneExpandedLayoutRules.WaterZoneLocalPosition;
+            Vector2 bank = ForestScenery.Perch + Vector2.down * .9f;
+            Assert.IsFalse(WorldMovementTagBlockingRules.OverlapsSolid(bank, radius, col));
+            foreach (float x in new[] { -8f, -4f, 0f, 4f, 8f })
+                Assert.AreNotEqual(new Vector2(x, pool.y), Resolve(new Vector2(x, bank.y), new Vector2(x, pool.y)), $"Waded in at {x}");
+            Assert.IsTrue(WorldMovementTagBlockingRules.OverlapsSolid(ForestScenery.CliffFoot + Vector2.up, radius, col));
+
+            // A hero saved where a rock now stands can walk out of it, but not further in.
+            Transform rock = layer.Find("MossRock");
+            Bounds stone = rock.GetComponent<Collider2D>().bounds;
+            var edge = new Vector2(stone.min.x - radius * .75f, stone.center.y);
             Assert.IsTrue(WorldMovementTagBlockingRules.OverlapsSolid(edge, radius, col));
             Assert.AreEqual(edge, Resolve(edge, edge + Vector2.right * .1f));
             Assert.Less(Resolve(edge, edge + Vector2.left * .1f).x, edge.x);
             foreach (Transform obj in layer)
             {
-                if (obj.name == "MossRock" || obj.name == "Falls" ||
-                    (obj.name == "Brook" && Mathf.Abs(obj.localPosition.y - ForestScenery.BridgeCenter.y) > .8f))
+                if (obj.name == "MossRock" || obj.name == "Cliff" || obj.name == "Brook")
                     Assert.IsTrue(WorldMovementTagBlockingRules.OverlapsSolid(obj.position, .1f, col), obj.name);
             }
 
@@ -130,8 +148,13 @@ namespace FantasyMerchant.Tests.PlayMode
                     queue.Enqueue(n);
                 }
             }
-            Assert.IsTrue(reached.Contains(new Vector2Int(-13, 12)));
-            Assert.IsTrue(reached.Contains(new Vector2Int(4, 12)));
+            // Both sides of the pool, the kappa's bank and the far gate can all be walked to.
+            foreach (Vector2 place in new[] { new Vector2(-12.5f, 7f), new Vector2(13.5f, 7f), bank, new Vector2(30f, -6f), new Vector2(-22f, 4f), new Vector2(24f, 2f) })
+            {
+                bool near = false;
+                foreach (var cell in reached) if (Vector2.Distance((Vector2)cell * .5f, place) < 1.1f) { near = true; break; }
+                Assert.IsTrue(near, $"No way to {place}");
+            }
             int total = 0, iron = 0;
             foreach (var node in Object.FindObjectsByType<FarmGatherNode>(FindObjectsSortMode.None))
             {

@@ -31,10 +31,19 @@ namespace FantasyMerchant.Tests.PlayMode
             var pier = root.Find("LakeFishingBridge/TimberPier").GetComponent<SpriteRenderer>();
             var store = root.Find("NolandShop/NolandShop_Building/PixelArt").GetComponent<SpriteRenderer>();
             Assert.AreSame(Resources.Load<Texture2D>("CoastMarket"), pier.sprite.texture);
-            Assert.AreSame(pier.sprite.texture, store.sprite.texture);
+            Assert.AreEqual("shop_Noland", store.sprite.name);
             foreach (Vector3 step in LakeZoneContentLayoutRules.BridgePlankLocalOffsets)
                 Assert.IsTrue(pier.bounds.Contains(root.TransformPoint(LakeZoneContentLayoutRules.BridgeRootLocalPosition + step)));
             Assert.IsTrue(store.bounds.Contains(GameObject.Find("NolandShop_EntryDoor").transform.position));
+            Vector2 heroStart = GameObject.Find("Player").transform.position;
+            Assert.IsFalse(root.Find("NolandShop/NolandShop_Walls").GetComponentsInChildren<Collider2D>().Any(c => c.OverlapPoint(heroStart)), "The hero starts inside the shop");
+            var seals = Object.FindFirstObjectByType<LakeSeals>();
+            Assert.IsNotNull(seals, "No seals live in the lake");
+            seals.CallAshore();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(3, seals.Ashore);
+            Assert.Zero(layer.GetComponentsInChildren<Collider2D>().Count(c => c.name.StartsWith("Seal")), "A seal blocks the way");
             var spots = root.GetComponentsInChildren<FishingSpot>();
             Assert.AreEqual(4, spots.Length);
             var pc = GameObject.Find("Player").GetComponent<Rigidbody2D>();
@@ -47,14 +56,24 @@ namespace FantasyMerchant.Tests.PlayMode
             {
                 Physics2D.SyncTransforms();
                 var obstacles = layer.GetComponentsInChildren<BoxCollider2D>();
-                Assert.AreEqual(80, obstacles.Length);
+                var palms = layer.Cast<Transform>().Where(t => t.name == "CoconutPalm").ToArray();
+                Assert.Greater(palms.Length, 24);
+                // Every palm is well over the hero's head: over twice its whole picture, hat room included.
+                float heroHeight = GameObject.Find("Player").transform.Find(WorldArt.ChildName).GetComponent<SpriteRenderer>().bounds.size.y;
+                foreach (var palm in palms) Assert.Greater(palm.GetComponent<SpriteRenderer>().bounds.size.y, heroHeight * 2.4f);
                 foreach (var o in obstacles)
                 {
                     Assert.IsTrue(WorldMovementTagBlockingRules.OverlapsSolid(o.bounds.center, .1f, col));
                     Assert.IsFalse(o.isTrigger);
                 }
-                Assert.AreNotEqual(new Vector2(-25, 1.5f), Move(new Vector2(-30, 1.5f), new Vector2(-25, 1.5f)));
-                Assert.AreNotEqual(new Vector2(-26, -1), Move(new Vector2(-31, -1), new Vector2(-26, -1)));
+                foreach (var palm in palms)
+                {
+                    Vector2 trunk = palm.GetComponent<Collider2D>().bounds.center;
+                    Assert.AreNotEqual(trunk, Move(trunk + Vector2.left * Mathf.Sign(trunk.x) * 1.5f, trunk), "Walked into a palm");
+                }
+                foreach (var path in LakeShoreLife.Paths)
+                    foreach (var p in path.Line)
+                        if (Mathf.Abs(p.x) < 31f && p.y < 9f) Assert.IsFalse(WorldMovementTagBlockingRules.OverlapsSolid(p, radius, col), $"Path blocked at {p}");
                 Vector2 start = LakeZoneBiomeLayoutRules.PlayerSpawnPosition;
                 var reached = new System.Collections.Generic.HashSet<Vector2Int>();
                 var cells = new System.Collections.Generic.Queue<Vector2Int>();
@@ -71,9 +90,19 @@ namespace FantasyMerchant.Tests.PlayMode
                         if (Move((Vector2)a * .5f, dest) == dest) cells.Enqueue(b);
                     }
                 }
-                void Reach(Vector2 p) => Assert.IsTrue(reached.Any(c => Vector2.Distance((Vector2)c * .5f, p) < .9f), $"Unreachable {p}");
+                void Reach(Vector2 p, float arm = .9f)
+                {
+                    float nearest = reached.Min(c => Vector2.Distance((Vector2)c * .5f, p));
+                    Assert.Less(nearest, arm, $"Unreachable {p}");
+                }
                 Reach(GameObject.Find("NolandShop_EntryDoor").transform.position);
                 Reach(GameObject.Find("LakeForestExitGate").transform.position);
+                Vector2 arrival = ZoneWarpSpawnPositionResolver.Resolve(ZoneWarpSpawnKind.LakeFromForest);
+                Reach(arrival);
+                Assert.IsFalse(WorldMovementTagBlockingRules.OverlapsSolid(arrival, radius, col));
+                Assert.IsFalse(store.bounds.Intersects(GameObject.Find("LakeForestExitGate/PixelArt").GetComponent<SpriteRenderer>().bounds), "The gate stands on the shop");
+                Assert.IsTrue(WorldMovementTagBlockingRules.OverlapsSolid(new Vector2(store.bounds.center.x, store.bounds.max.y - 1.5f), radius, col), "Nobody walks on the roof");
+                Assert.IsTrue(WorldMovementTagBlockingRules.OverlapsSolid(new Vector2(-12f, 0f), radius, col), "Nobody stands on the shop window");
                 var pickups = root.GetComponentsInChildren<LakeBeachMaterialPickup>();
                 Assert.AreEqual(3, pickups.Length);
                 foreach (var shell in pickups)
@@ -88,7 +117,8 @@ namespace FantasyMerchant.Tests.PlayMode
                 foreach (var n in nodes)
                 {
                     Assert.IsFalse(LakeBridgeWalkableRules.BlocksHeroMovement(n.transform.position));
-                    Reach(n.transform.position);
+                    // Trees and rocks turn solid a moment after loading, so the hero gathers from beside them.
+                    Reach(n.transform.position, 1.2f);
                 }
                 for (int i = 0; i <= 144; i++)
                 {

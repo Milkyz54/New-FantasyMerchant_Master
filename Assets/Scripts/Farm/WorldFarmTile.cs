@@ -234,8 +234,9 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            transform.position = new Vector3(snap.worldX, snap.worldY, 0f);
-            transform.localScale = Vector3.one;
+            // Saves from before the plots became smaller hold whole-unit places; each moves to the nearest cell, no two to the same one.
+            transform.position = WorldFarmTileRules.CentreOf(WorldFarmTileRules.CellOf(new Vector3(snap.worldX, snap.worldY, 0f)));
+            transform.localScale = Vector3.one * WorldFarmTileRules.CellSize;
 
             if (!Enum.TryParse(snap.state, out WorldFarmTileState loadedState))
             {

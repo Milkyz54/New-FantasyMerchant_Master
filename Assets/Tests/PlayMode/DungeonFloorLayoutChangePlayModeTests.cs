@@ -26,7 +26,7 @@ namespace FantasyMerchant.Tests.PlayMode
         [UnityTest]
         public IEnumerator EveryFloorReachedByTheStairs_KeepsItsLayout()
         {
-            for (int floor = 1; floor <= 8; floor++)
+            for (int floor = 1; floor <= DungeonFloorAscendRules.MaxFloor; floor++)
             {
                 DungeonFloorLayoutBootstrap.EnsureFloorLayout(floor);
                 yield return null;
@@ -40,7 +40,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     DungeonFloorAsciiLayoutRules.CountCells(floor, DungeonFloorLayoutCell.Hazard),
                     Count("HazardTile"),
                     "Burning tiles on floor " + floor);
-                Assert.AreEqual(1, Object.FindObjectsByType<DungeonBossDoorGate>(FindObjectsSortMode.None).Length,
+                Assert.AreEqual(DungeonFloorAsciiLayoutRules.CountCells(floor, DungeonFloorLayoutCell.BossDoor), Object.FindObjectsByType<DungeonBossDoorGate>(FindObjectsSortMode.None).Length,
                     "Boss doors on floor " + floor);
             }
         }

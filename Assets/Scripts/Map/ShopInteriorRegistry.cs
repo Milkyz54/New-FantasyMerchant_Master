@@ -297,7 +297,7 @@ namespace FantasyMerchant.Map
                 new ShopInteriorDef(
                     "ShopInterior_ApeLoan",
                     "Door_ApeLoan",
-                    new Vector3(-14f, -4.2f, 0f),
+                    new Vector3(-6f, -9.9f, 0f),
                     spawn,
                     exit,
                     patrol,

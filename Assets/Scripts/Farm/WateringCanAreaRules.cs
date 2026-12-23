@@ -12,8 +12,7 @@ namespace FantasyMerchant.Farm
         public static bool UsesAreaWatering(string equippedToolId) =>
             WateringCanToolRules.IsRareWateringCanItemId(equippedToolId);
 
-        public static Vector2Int CellOf(Vector3 worldPos) =>
-            new Vector2Int(Mathf.RoundToInt(worldPos.x), Mathf.RoundToInt(worldPos.y));
+        public static Vector2Int CellOf(Vector3 worldPos) => WorldFarmTileRules.CellOf(worldPos);
 
         public static List<Vector2Int> ResolveLineCells(Vector2Int center, Func<Vector2Int, bool> isWaterableCell)
         {

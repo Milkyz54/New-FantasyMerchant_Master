@@ -13,7 +13,7 @@ namespace FantasyMerchant.Map
                     return ResolveInFrontOfGate(
                         "LakeForestExitGate",
                         LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition,
-                        new Vector3(2.5f, 0f, 0f));
+                        new Vector3(0f, -2.6f, 0f));
 
                 case ZoneWarpSpawnKind.ForestFromLake:
                     return ForestZoneExpandedLayoutRules.ResolveForestSpawnWorld();

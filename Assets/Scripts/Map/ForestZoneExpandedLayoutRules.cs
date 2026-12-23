@@ -15,8 +15,9 @@ namespace FantasyMerchant.Map
         public static readonly Vector3 ForestExitLocalPosition = new Vector3(-32f, -6f, 0f);
         /// <summary>ฮีโร่โผล่หน้า ForestExitPortal เมื่อเข้าจาก Main (§L8).</summary>
         public static readonly Vector3 ForestSpawnInFrontOfMainExit = new Vector3(-29.5f, -6f, 0f);
-        public static readonly Vector3 WaterZoneLocalPosition = new Vector3(0f, 3f, 0f);
-        public static readonly Vector3 WaterZoneScale = new Vector3(6f, 3f, 1f);
+        /// <summary>The kappa's pool, below the great falls. The picture is wider; this is the deep middle.</summary>
+        public static readonly Vector3 WaterZoneLocalPosition = new Vector3(0f, 6.1f, 0f);
+        public static readonly Vector3 WaterZoneScale = new Vector3(14.6f, 4.6f, 1f);
         public static readonly Vector3 DungeonGateLocalPosition = new Vector3(32f, -6f, 0f);
 
         public static Vector3 ResolveForestSpawnWorld()

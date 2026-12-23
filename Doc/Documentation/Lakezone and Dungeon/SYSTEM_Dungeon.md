@@ -200,7 +200,7 @@ DungeonScene
   ├── Floor_01 to Floor_10
   │     ├── SpawnZones[]
   │     ├── BossRoom
-  │     ├── TreasureChest (1 per floor, daily reset)
+  │     ├── TreasureChest (1 per floor, 2 on floor 10, daily reset · E · 2 picks from this floor's drop table)
   │     └── ExitPortal → FloorSelector or Surface
   └── DungeonAmbientLight (fixed dark — ignores global light)
 ```

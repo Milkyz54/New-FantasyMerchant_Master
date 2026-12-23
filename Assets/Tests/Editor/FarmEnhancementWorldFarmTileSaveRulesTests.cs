@@ -108,7 +108,7 @@ namespace FantasyMerchant.Tests.Editor
                 FindObjectsSortMode.None);
             Assert.AreEqual(1, restored.Length);
             Assert.AreEqual(WorldFarmTileState.Tilled, restored[0].State);
-            Assert.AreEqual(1, restored[0].transform.position.x, 0.001f);
+            Assert.AreEqual(1, restored[0].transform.position.x, WorldFarmTileRules.CellSize * .51f);
             Assert.AreEqual(2, restored[0].transform.position.y, 0.001f);
         }
 
@@ -133,7 +133,7 @@ namespace FantasyMerchant.Tests.Editor
                 FindObjectsSortMode.None);
             Assert.AreEqual(1, restored.Length);
             Assert.AreEqual(WorldFarmTileState.Tilled, restored[0].State);
-            Assert.AreEqual(3f, restored[0].transform.position.x, 0.001f);
+            Assert.AreEqual(3f, restored[0].transform.position.x, WorldFarmTileRules.CellSize * .51f);
         }
 
         [Test]

@@ -225,7 +225,8 @@ namespace FantasyMerchant.Map
                 door.AddComponent<LoanSharkFacadeBorrowBridge>();
             }
 
-            if (door.transform.Find("ApeLoanDoorLabel") == null)
+            // The building carries its own APE LOAN sign; this text is only for the plain square.
+            if (door.transform.Find("PixelArt") == null && door.transform.Find("ApeLoanDoorLabel") == null)
             {
                 GameObject labelGo = new GameObject("ApeLoanDoorLabel");
                 labelGo.transform.SetParent(door.transform, false);

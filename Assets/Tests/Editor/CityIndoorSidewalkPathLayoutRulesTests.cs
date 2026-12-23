@@ -68,7 +68,7 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.LessOrEqual(slot.max.x, row[1].x);
                 Assert.LessOrEqual(Mathf.Abs(slot.center.y - row[0].y) + slot.extents.y,
                     CityIndoorSidewalkPathLayoutRules.PavementWidth / 2);
-                foreach (float doorY in new[] { 3f, -2f, -4.2f, -7f })
+                foreach (float doorY in new[] { 7.3f, -1.3f, -9.9f })
                     Assert.Greater(Mathf.Abs(slot.center.y - doorY), slot.extents.y + 0.5f);
                 Vector3 entry = PedestrianTransitionLayoutRules.GetEntryWorldPoint(lane, i);
                 Assert.AreEqual(row[0].y, entry.y);

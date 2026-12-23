@@ -95,18 +95,18 @@
 
 ## §Dg2 — Stairs ascend (in-dungeon floor warp)
 
-**Scope:** เข้า Dungeon ที่ชั้น 1 · กวาดมอนหมด → บันได **E** ขึ้นชั้นถัดไป · ชั้น 10 กวาดหมดแล้วออกดันเจียน · **ไม่**มี UI เลือกชั้นก่อนเข้า
+**Scope:** เข้า Dungeon ที่ชั้น 1 · กวาดมอนหมด → บันได **E** ขึ้นชั้นถัดไป · ชั้น 10 กวาดหมดแล้วผู้เล่นออกเองที่ประตู (owner 2026-12-23 · เดิมออกอัตโนมัติ) · **ไม่**มี UI เลือกชั้นก่อนเข้า
 
 **ไฟล์ใหม่:** `DungeonFloorAscendRules` · `DungeonFloorAscendAuthority` · `DungeonFloorStairsInteractable` · `DungeonFloorStairsBootstrap` · `DungeonFloorStairsLayoutRules` · tests
 
-**แตะเฉพาะจุด:** `DungeonSystem` — `PrepareDungeonEntry` · `TryCompleteFloorClear` · `RefreshSpawnForCurrentFloor`
+**แตะเฉพาะจุด:** `DungeonSystem` — `PrepareDungeonEntry` · `CompleteFloorClear` · `RefreshSpawnForCurrentFloor`
 
 | # | Checkpoint | EditMode | Manual |
 |---|------------|----------|--------|
 | Dg2.1 | ชั้นถัดไป = current+1 · ชั้น 10 = max | `DungeonFloorAscendRulesTests` | — |
 | Dg2.2 | **E** บันไดได้โดยไม่ต้องกวาดมอนหมด (ชั้น 1–9) | `DungeonFloorAscendRulesTests` | ไปบันไดปลายทาง → **E** ทันที |
 | Dg2.3 | **E** บันได → ชั้น 2 · มอนใหม่ · ทางซิกแซกต่างชั้น | `DungeonFloorPathLayoutRulesTests` | มอนต่างชั้น · ทางเดินต่าง |
-| Dg2.4 | วนขึ้นจนชั้น 10 กวาดหมด → ออกดันเจียน | — | กลับ Forest/Main |
+| Dg2.4 | วนขึ้นจนชั้น 10 กวาดหมด → **E** ที่ประตูออก | — | กลับ Forest/Main |
 | Dg2.5 | แมปเปิด · มอนกระจายทั่วแผนที่ | `DungeonArenaOpenLayoutRulesTests` | มอนไม่กองกลาง · เดินทั่วพื้นได้ |
 | Dg2.6 | วาร์ปน้ำตาล/น้ำเงิน **คนละจุดทุกชั้น** (หาเอง) | `DungeonFloorWarpPlacementRulesTests` | ชั้น 2≠1 · ลงชั้น≠เดิม |
 | Dg2.7 | Popup **Dungeon Floor X / 10** | — | มุมบนกลางจอ |
@@ -201,12 +201,12 @@
 
 ## §Dg6 — Exit dungeon → Forest/Main
 
-**Scope:** ปุ่ม Exit · ชั้น 10 เคลียร์ → โหลดกลับ Forest ตำแหน่งเดิม (`DungeonNavContext`)
+**Scope:** ปุ่ม Exit · ชั้น 10 เคลียร์แล้วกด **E** ที่ประตู → โหลดกลับ Forest ตำแหน่งเดิม (`DungeonNavContext`)
 
 | # | Checkpoint | EditMode | Manual |
 |---|------------|----------|--------|
 | Dg6.1 | ปุ่ม **Exit Dungeon** มุมขวาบน | — | กลับ Forest ทันที |
-| Dg6.2 | ชั้น 10 เคลียร์มอนหมด → ออกอัตโนมัติ | `ShouldExitDungeonAfterClear(10)` | ทับ Dg3.5 |
+| Dg6.2 | ชั้น 10 เคลียร์มอนหมด → อยู่ต่อเพื่อเก็บของและเปิดหีบ แล้วออกเองที่ประตู (owner 2026-12-23 เปลี่ยนจากออกอัตโนมัติ) | `ClearingAFloor_OpensTheWayOn_OnTheLastFloorToo` · PlayMode `DungeonScene_FloorsSevenThroughTen` | ทับ Dg3.5 |
 | Dg6.3 | ตำแหน่งกลับ = จุดก่อนเข้า | — | ไม่หลุดแมป |
 
 **STOP §Dg6 — OFFICIAL CLOSE (มิ้ว 2026-05-21):** Dg6.1–Dg6.3 ผ่าน
@@ -215,7 +215,7 @@
 
 ## §Dg8 — Floor layouts (FloorData + ASCII grids)
 
-**Scope:** `FloorData_01–10` · ผัง `DUNGEON_FloorLayouts.md` · PlanA ชั้น 9–10 ปิดเมื่อไม่มี `PLAN_A`
+**Scope:** `FloorData_01–10` · ผัง `DUNGEON_FloorLayouts.md` · ชั้น 9–10 เปิดใช้ผังแล้วตั้งแต่ 2026-12-23 (เดิมปิดเมื่อไม่มี `PLAN_A`)
 
 **ไฟล์ใหม่:** `FloorData` · `DungeonFloorAsciiLayoutRules` · `DungeonFloorLayoutBootstrap` · `DungeonFloorLayoutRulesTests`
 

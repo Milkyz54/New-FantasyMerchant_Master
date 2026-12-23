@@ -39,7 +39,7 @@ namespace FantasyMerchant.Environment
             }
 
             GameObject root = EnsureRuntimeRoot(scene);
-            GameObject lamps = EnsureChildRoot(root.transform, StreetLampsName, new Vector3(2f, 1f, 0f));
+            GameObject lamps = EnsureChildRoot(root.transform, StreetLampsName, new Vector3(5f, 1f, 0f));
             GameObject market = EnsureChildRoot(root.transform, NightMarketName, new Vector3(5f, -2f, 0f));
             EnsureLampVisuals(lamps.transform);
             EnsureMarketVisual(market.transform);

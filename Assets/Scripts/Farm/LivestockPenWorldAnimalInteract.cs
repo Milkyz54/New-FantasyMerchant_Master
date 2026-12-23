@@ -15,6 +15,8 @@ namespace FantasyMerchant.Farm
         [SerializeField] private string penInstanceGuid = string.Empty;
         [SerializeField] private int slotIndex;
         [SerializeField] private string animalDefId = string.Empty;
+
+        public string AnimalDefId => animalDefId;
         [SerializeField] private int interactPriority = 12;
 
         public string PenInstanceGuid => penInstanceGuid;

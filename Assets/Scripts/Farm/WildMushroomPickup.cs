@@ -13,6 +13,8 @@ namespace FantasyMerchant.Farm
         [SerializeField] private string entryId = string.Empty;
         [SerializeField] private string itemId = string.Empty;
 
+        public string ItemId => itemId;
+
         private bool playerNearby;
 
         public void Configure(WildMushroomSpawnEntry entry)

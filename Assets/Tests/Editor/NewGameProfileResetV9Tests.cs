@@ -56,6 +56,7 @@ namespace FantasyMerchant.Tests.Editor
             ZincraeFriendshipSaveBridge.PlayerPrefsKey,
             ZincraeNightMarketVisitSaveBridge.PlayerPrefsKey,
             HeroSwapCooldownBridge.PlayerPrefsKey,
+            FantasyMerchant.Combat.Dungeon.DungeonChestSaveBridge.PlayerPrefsKey,
             GameClockSaveBridge.PlayerPrefsKey,
             PlayerPositionSaveBridge.PlayerPrefsKey,
             PlayerPositionBarnNavPersistBridge.PlayerPrefsKey,
@@ -304,6 +305,17 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsFalse(
                 HeroUnlockStateSystem.Instance.IsUnlocked("HR001"),
                 "A new game still has the last run's heroes unlocked.");
+        }
+
+        [Test]
+        public void AFreshProfile_FindsEveryDungeonChestClosed()
+        {
+            FantasyMerchant.Combat.Dungeon.DungeonChestSaveBridge.MarkOpened(0, 3, 0);
+
+            ResetProfileScopedProgress();
+
+            Assert.IsFalse(FantasyMerchant.Combat.Dungeon.DungeonChestSaveBridge.IsOpened(0, 3, 0),
+                "The last run emptied this chest on the same day of its own calendar.");
         }
 
         [Test]

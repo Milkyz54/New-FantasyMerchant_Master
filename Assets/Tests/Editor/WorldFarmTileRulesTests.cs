@@ -1,5 +1,6 @@
 using FantasyMerchant.Farm;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace FantasyMerchant.Tests.Editor
 {
@@ -47,6 +48,19 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual("Clay", WorldFarmTileRules.ClayItemId);
             Assert.Greater(WorldFarmTileRules.TillClayYield, 0);
             Assert.Greater(WorldFarmTileRules.HoeDurabilityCost, 0);
+        }
+
+        [Test]
+        public void PlotsFromBeforeTheSmallerCells_KeepACellOfTheirOwnCloseBy()
+        {
+            // Saves made when a cell was a whole unit hold whole-number positions.
+            var taken = new System.Collections.Generic.HashSet<int>();
+            for (int old = -40; old <= 40; old++)
+            {
+                Vector2Int cell = WorldFarmTileRules.CellOf(new Vector3(old, 0f, 0f));
+                Assert.IsTrue(taken.Add(cell.x), "two old plots share a cell at " + old);
+                Assert.AreEqual(old, WorldFarmTileRules.CentreOf(cell).x, WorldFarmTileRules.CellSize * .5f + .001f);
+            }
         }
     }
 }

@@ -242,7 +242,8 @@ B   = Boss Door (เปิดเมื่อ clear mob ทั้งหมด)
 
 ---
 
-## Floor 9 — Phantom Hall *(PlanA)*
+## Floor 9 — Phantom Hall
+> เปิดใช้ผังนี้ในเกมแล้วตั้งแต่ 2026-12-23
 ### Layout: **Gauntlet** (ทางแคบยาว มี Chokepoint บังคับผ่าน)
 > ไม่มีทางอ้อม — ต้องฝ่าทุก Chokepoint ตามลำดับ
 
@@ -269,7 +270,8 @@ B   = Boss Door (เปิดเมื่อ clear mob ทั้งหมด)
 
 ---
 
-## Floor 10 — Abyss *(PlanA)*
+## Floor 10 — Abyss
+> เปิดใช้ผังนี้ในเกมแล้วตั้งแต่ 2026-12-23
 ### Layout: **Radial Boss Arena** (ห้องใหญ่กลาง Boss อยู่ศูนย์กลาง)
 > เข้าได้จากทุกทิศ — Boss อยู่กลาง spawn รอบข้าง ไม่มีที่ซ่อน
 

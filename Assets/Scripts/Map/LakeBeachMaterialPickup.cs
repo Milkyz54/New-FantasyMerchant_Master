@@ -12,6 +12,8 @@ namespace FantasyMerchant.Map
     public sealed class LakeBeachMaterialPickup : MonoBehaviour
     {
         [SerializeField] private string itemId = "shell";
+
+        public string ItemId => itemId;
         [SerializeField] private int interactPriority = 48;
 
         private bool playerNearby;

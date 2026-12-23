@@ -4,5 +4,7 @@ namespace FantasyMerchant.Farm
     {
         public float PlotGrowthProgress => plotGrowthProgress;
         public bool IsCropWilted => isWilted;
+        public int ElapsedGrowthDays => elapsedGrowthDays;
+        public bool IsWateredToday => wateredForGrowthToday;
     }
 }

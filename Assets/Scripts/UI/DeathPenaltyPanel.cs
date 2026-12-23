@@ -77,7 +77,7 @@ namespace FantasyMerchant.UI
             GameObject overlayGo = new GameObject("Overlay");
             overlayGo.transform.SetParent(transform, false);
             Image overlay = overlayGo.AddComponent<Image>();
-            overlay.color = new Color(0f, 0f, 0f, 0.72f);
+            overlay.color = new Color(0f, 0f, 0f, 0.38f); // the fallen hero and the soul above them stay in sight
             RectTransform overlayRect = overlay.GetComponent<RectTransform>();
             overlayRect.anchorMin = Vector2.zero;
             overlayRect.anchorMax = Vector2.one;
@@ -89,8 +89,10 @@ namespace FantasyMerchant.UI
             Image panelBg = panelGo.AddComponent<Image>();
             panelBg.color = new Color(0.12f, 0.1f, 0.14f, 0.95f);
             RectTransform panelRect = panelGo.GetComponent<RectTransform>();
-            panelRect.anchorMin = new Vector2(0.5f, 0.5f);
-            panelRect.anchorMax = new Vector2(0.5f, 0.5f);
+            panelRect.anchorMin = new Vector2(0.5f, 0f);
+            panelRect.anchorMax = new Vector2(0.5f, 0f);
+            panelRect.pivot = new Vector2(0.5f, 0f);
+            panelRect.anchoredPosition = new Vector2(0f, 36f);
             panelRect.sizeDelta = new Vector2(520f, 220f);
 
             GameObject textGo = new GameObject("Message");

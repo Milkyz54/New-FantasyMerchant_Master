@@ -92,8 +92,9 @@ namespace FantasyMerchant.Tests.Editor
             gate.transform.localPosition = LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition;
 
             Vector3 world = ZoneWarpSpawnPositionResolver.Resolve(ZoneWarpSpawnKind.LakeFromForest);
-            Assert.AreEqual(-7.5f, world.x, 0.001f);
-            Assert.AreEqual(1f, world.y, 0.001f);
+            // The gate stands at the jungle's edge now, north of the beach: the hero arrives on the path just below it.
+            Assert.AreEqual(LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition.x, world.x, 0.001f);
+            Assert.AreEqual(LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition.y - 2.6f, world.y, 0.001f);
         }
 
         [Test]

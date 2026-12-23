@@ -62,14 +62,66 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void Floor9_And_10_PlanA_DisabledByDefault_WithoutCompileSymbol()
+        public void EveryFloor_UsesItsMap()
         {
-            Assume.That(DungeonPlanAScope.IsCompileTimePlanAActive, Is.False);
-            FloorData f9 = FloorData.CreateRuntimeStub(9, "Phantom Hall", "MS007", planAOnly: true);
-            FloorData f10 = FloorData.CreateRuntimeStub(10, "Abyss", "MS007", planAOnly: true);
-            Assert.IsFalse(f9.IsEnabledAtRuntime);
-            Assert.IsFalse(f10.IsEnabledAtRuntime);
-            Assert.IsTrue(FloorData.CreateRuntimeStub(8, "Cursed Forest", "MS003", false).IsEnabledAtRuntime);
+            for (int floor = 1; floor <= DungeonFloorAscendRules.MaxFloor; floor++)
+            {
+                Assert.IsTrue(DungeonFloorDataCatalog.Load(floor).IsEnabledAtRuntime, $"Floor {floor} is an empty hall");
+            }
+        }
+
+        [Test]
+        public void EveryFloor_HoldsOnlyWhatItsMapMeans()
+        {
+            // Words written on a map were once read letter by letter: "CENTER" put two exits, a chest and a tree on floor 5.
+            for (int floor = 1; floor <= DungeonFloorAscendRules.MaxFloor; floor++)
+            {
+                Assert.IsTrue(DungeonFloorAsciiLayoutRules.TryGetGrid(floor, out string[] rows));
+                Assert.Zero(DungeonFloorAsciiLayoutRules.CountCells(floor, DungeonFloorLayoutCell.Empty), $"Floor {floor} has letters that mean nothing");
+                StringAssert.DoesNotMatch("[A-Z]{3}", string.Join("\n", rows), $"Floor {floor} has a word on it");
+                Assert.AreEqual(1, DungeonFloorAsciiLayoutRules.CountCells(floor, DungeonFloorLayoutCell.PlayerStart), $"Floor {floor} starts");
+                Assert.AreEqual(1, DungeonFloorAsciiLayoutRules.CountCells(floor, DungeonFloorLayoutCell.EscapeExit), $"Floor {floor} way back");
+                Assert.AreEqual(1, DungeonFloorAsciiLayoutRules.CountCells(floor, DungeonFloorLayoutCell.BossSpawn), $"Floor {floor} bosses");
+                Assert.AreEqual(1, DungeonFloorAsciiLayoutRules.CountCells(floor, DungeonFloorLayoutCell.ExitPortal), $"Floor {floor} exits");
+                Assert.AreEqual(floor == 10 ? 2 : 1, DungeonFloorAsciiLayoutRules.CountCells(floor, DungeonFloorLayoutCell.TreasureChest), $"Floor {floor} chests");
+                if (floor != 8) Assert.Zero(DungeonFloorAsciiLayoutRules.CountCells(floor, DungeonFloorLayoutCell.Tree), $"Trees grow on floor {floor}");
+            }
+        }
+
+        [Test]
+        public void Floor9_CanOnlyBePassedThroughItsTwoChokes()
+        {
+            Assert.IsTrue(DungeonFloorAsciiLayoutRules.TryGetGrid(9, out string[] rows));
+            float cell = DungeonFloorAsciiLayoutRules.ResolveCellSize(rows);
+            int chokes = 0;
+            int bossDoor = System.Array.FindIndex(rows, r => r.Contains("B"));
+            for (int row = 1; row < bossDoor; row++)
+            {
+                string open = rows[row].Trim('#');
+                if (rows[row].Length - open.Length < 30 || open.Contains("#")) continue;
+                chokes++;
+                Assert.Greater(open.Length * cell, 2f, "the hero is a unit wide");
+                Assert.Less(open.Length * cell, 4f, "row " + row + " is not narrow");
+            }
+
+            Assert.AreEqual(4, chokes, "two walls, two cells thick");
+        }
+
+        [Test]
+        public void Floor10_BossRoomOpensToEverySide_AndOnlyLeadsOut()
+        {
+            Assert.IsTrue(DungeonFloorAsciiLayoutRules.TryGetGrid(10, out string[] rows));
+            int bossRow = System.Array.FindIndex(rows, r => r.Contains("K"));
+            int bossCol = rows[bossRow].IndexOf('K');
+            Assert.AreEqual(rows[0].Length / 2f, bossCol, 1.5f);
+            StringAssert.DoesNotContain("#", rows[bossRow].Trim('#'), "closed to the left or right");
+            for (int row = 1; row < rows.Length - 1; row++)
+            {
+                Assert.AreNotEqual('#', rows[row][bossCol], "closed in row " + row);
+            }
+
+            Assert.Zero(DungeonFloorAsciiLayoutRules.CountCells(10, DungeonFloorLayoutCell.StairDown));
+            Assert.AreEqual(1, DungeonFloorAsciiLayoutRules.CountCells(10, DungeonFloorLayoutCell.ExitPortal));
         }
 
         [Test]
@@ -83,7 +135,7 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void PlayerSpawn_UsesLayoutMarker_NotArenaCenter()
         {
-            for (int floor = 1; floor <= 8; floor++)
+            for (int floor = 1; floor <= DungeonFloorAscendRules.MaxFloor; floor++)
             {
                 Vector3 spawn = DungeonFloorLayoutBootstrap.GetPlayerSpawnWorld(floor);
                 Vector3 marker = DungeonFloorAsciiLayoutRules.GetFirstCellWorld(

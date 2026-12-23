@@ -41,6 +41,11 @@ namespace FantasyMerchant.UI
                 return "Open shop";
             }
 
+            if (name.IndexOf("TreasureChest", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return "Open chest";
+            }
+
             if (name.IndexOf("Pickup", StringComparison.OrdinalIgnoreCase) >= 0
                 || name.IndexOf("Collect", StringComparison.OrdinalIgnoreCase) >= 0)
             {

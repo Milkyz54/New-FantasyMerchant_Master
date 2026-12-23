@@ -1,39 +1,54 @@
+using System;
+using System.Collections.Generic;
+using FantasyMerchant.World;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
 {
-    /// <summary>§P2-A-ENTRY — Stardew-like character create step (placeholder, UI only).</summary>
+    /// <summary>
+    /// §P2-A-ENTRY — the New Game screen where the merchant gets a name and a look. The figure shown is the one that walks the
+    /// world afterwards: every choice goes through <see cref="MerchantLook"/>, and the save keeps the same numbers (0–9) as before.
+    /// </summary>
     [DisallowMultipleComponent]
     public sealed class OnboardingCharacterCreateModal : MonoBehaviour
     {
         private const string HostObjectName = "__OnboardingCharacterCreateModalHost";
         private const int OverlaySortingOrder = short.MaxValue - 1;
+        private const float Pixel = 6f;                    // one drawn pixel in the picture on the left
+        private const float RowX = 335f, RowWidth = 740f;
+
+        /// <summary>What the choices are called on screen, in the order of Doc/Dev/PixelArt/merchant.py.</summary>
+        public static readonly string[] HairNames = { "Short", "Spiky", "Swept Back", "Side Part", "Mohawk", "Bob", "Long", "Twin Tails", "Bun", "Wavy" };
+        public static readonly string[] ExtraNames = { "None", "Glasses", "Straw Hat", "Headband", "Flower", "Feather", "Eye Patch", "Beret", "Circlet", "Witch Hat" };
+        public static readonly string[] BodyNames = { "Male", "Female" };
+
+        private static readonly Color Night = new(.055f, .035f, .04f, 1f), Board = new(.13f, .085f, .07f, 1f), Well = new(.075f, .048f, .045f, 1f);
+        private static readonly Color Oak = new(.43f, .27f, .15f, 1f), Lamp = new(1f, .82f, .47f, 1f), Paper = new(.96f, .9f, .78f, 1f), Faded = new(.72f, .61f, .48f, 1f);
 
         private static OnboardingCharacterCreateModal s_instance;
 
+        private enum Part { Body, Skin, Hair, HairColour, Shirt, Trousers, Extra }
+
+        private readonly int[] chosen = new int[7];
+        private readonly List<(Part part, int value, Image frame)> marks = new();
+        private readonly Dictionary<Part, Text> words = new();
+        private Font font;
         private Canvas rootCanvas;
         private RectTransform panelRt;
-        private InputField nameInput;
-        private InputField surnameInput;
-        private InputField farmNameInput;
-        private InputField favoriteThingInput;
-        private Slider skinSlider;
-        private Slider hairSlider;
-        private Slider hairColorSlider;
-        private Slider shirtSlider;
-        private Slider pantsSlider;
-        private Slider accessorySlider;
-        private Text genderValueText;
-        private Image previewBodyImage;
-        private Image previewHairImage;
-        private Image previewAccentImage;
-        private Text summaryText;
-        private Button confirmButton;
+        private InputField nameInput, surnameInput, farmNameInput, favoriteThingInput;
+        private Image figure;
+        private Text nameplate;
         private bool restorePlayerCanMove = true;
 
         public static bool IsVisible =>
             s_instance != null && s_instance.panelRt != null && s_instance.panelRt.gameObject.activeSelf;
+
+        /// <summary>The look being tried on while the screen is open; nothing once it is confirmed.</summary>
+        public static MerchantChoice? Draft => IsVisible ? s_instance.Choice : null;
+
+        private MerchantChoice Choice => new(chosen[(int)Part.Skin], chosen[(int)Part.Hair], chosen[(int)Part.HairColour],
+            chosen[(int)Part.Shirt], chosen[(int)Part.Trousers], chosen[(int)Part.Extra], chosen[(int)Part.Body] == 1);
 
         public static void Show()
         {
@@ -79,10 +94,19 @@ namespace FantasyMerchant.UI
             }
         }
 
+        private void Update()
+        {
+            if (!IsVisible || figure == null) return;
+            int beat = (int)(Time.unscaledTime / .22f) % 4;                              // strolls on the spot
+            Sprite frame = WorldArt.Get($"{MerchantLook.Id}-{(beat == 1 ? 1 : beat == 3 ? 2 : 0)}");
+            if (frame == null) return;
+            figure.sprite = frame;
+            figure.rectTransform.sizeDelta = frame.rect.size * Pixel;
+        }
+
         private void BuildUi()
         {
-            Font uiFont = Font.CreateDynamicFontFromOSFont("Arial", 20)
-                ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = Font.CreateDynamicFontFromOSFont("Arial", 20) ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             GameObject canvasGo = new GameObject("CharacterCreateCanvas");
             canvasGo.transform.SetParent(transform, false);
@@ -92,67 +116,114 @@ namespace FantasyMerchant.UI
             CanvasScaler scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = .5f;
             canvasGo.AddComponent<GraphicRaycaster>();
 
-            GameObject dimGo = new GameObject("Dimmer");
-            dimGo.transform.SetParent(canvasGo.transform, false);
-            RectTransform dimRt = dimGo.AddComponent<RectTransform>();
-            dimRt.anchorMin = Vector2.zero;
-            dimRt.anchorMax = Vector2.one;
-            dimRt.offsetMin = Vector2.zero;
-            dimRt.offsetMax = Vector2.zero;
-            Image dimImg = dimGo.AddComponent<Image>();
-            dimImg.color = Color.black;
-            dimImg.raycastTarget = true;
+            Image dim = Box(canvasGo.transform, "Dimmer", Vector2.zero, Vector2.zero, Night);
+            dim.rectTransform.anchorMin = Vector2.zero;
+            dim.rectTransform.anchorMax = Vector2.one;
 
-            GameObject panelGo = new GameObject("Panel");
-            panelGo.transform.SetParent(canvasGo.transform, false);
-            panelRt = panelGo.AddComponent<RectTransform>();
-            panelRt.anchorMin = panelRt.anchorMax = new Vector2(0.5f, 0.5f);
-            panelRt.pivot = new Vector2(0.5f, 0.5f);
-            panelRt.sizeDelta = new Vector2(1060f, 800f);
-            Image panelBg = panelGo.AddComponent<Image>();
-            panelBg.color = new Color(0.1f, 0.14f, 0.2f, 0.98f);
+            Image edge = Box(canvasGo.transform, "Panel", Vector2.zero, new Vector2(1520f, 940f), Oak);
+            panelRt = edge.rectTransform;
+            Transform panel = Box(panelRt, "Board", Vector2.zero, new Vector2(1508f, 928f), Board).transform;
 
-            CreateLabel(panelGo.transform, uiFont, new Vector2(0f, 368f), new Vector2(940f, 48f), 30, FontStyle.Bold,
-                OnboardingEntryCopyRules.CharacterCreateTitle);
-            CreateLabel(panelGo.transform, uiFont, new Vector2(0f, 334f), new Vector2(940f, 28f), 14, FontStyle.Italic,
-                OnboardingEntryCopyRules.CharacterCreateBody);
+            Label(panel, new Vector2(0f, 408f), new Vector2(1400f, 56f), 40, FontStyle.Bold, Lamp, OnboardingEntryCopyRules.CharacterCreateTitle);
+            Label(panel, new Vector2(0f, 366f), new Vector2(1400f, 28f), 18, FontStyle.Italic, Faded, OnboardingEntryCopyRules.CharacterCreateBody);
 
-            nameInput = CreateLabeledInput(panelGo.transform, uiFont, "Name", new Vector2(-290f, 218f));
-            surnameInput = CreateLabeledInput(panelGo.transform, uiFont, "Surname", new Vector2(-290f, 138f));
-            farmNameInput = CreateLabeledInput(panelGo.transform, uiFont, "Farm Name", new Vector2(-290f, 58f));
-            favoriteThingInput = CreateLabeledInput(panelGo.transform, uiFont, "Favorite Thing", new Vector2(-290f, -22f));
+            BuildPicture(panel, new Vector2(-430f, -28f));
 
-            CreateGenderRow(panelGo.transform, uiFont, new Vector2(290f, 218f));
-            skinSlider = CreateLabeledSlider(panelGo.transform, uiFont, "Skin", new Vector2(290f, 164f));
-            hairSlider = CreateLabeledSlider(panelGo.transform, uiFont, "Hair", new Vector2(290f, 116f));
-            hairColorSlider = CreateLabeledSlider(panelGo.transform, uiFont, "Hair Color", new Vector2(290f, 68f));
-            shirtSlider = CreateLabeledSlider(panelGo.transform, uiFont, "Shirt", new Vector2(290f, 20f));
-            pantsSlider = CreateLabeledSlider(panelGo.transform, uiFont, "Pants", new Vector2(290f, -28f));
-            accessorySlider = CreateLabeledSlider(panelGo.transform, uiFont, "Acc.", new Vector2(290f, -76f));
+            nameInput = Input(panel, "Name", new Vector2(RowX - 190f, 268f));
+            surnameInput = Input(panel, "Surname", new Vector2(RowX + 190f, 268f));
+            farmNameInput = Input(panel, "Farm Name", new Vector2(RowX - 190f, 184f));
+            favoriteThingInput = Input(panel, "Favorite Thing", new Vector2(RowX + 190f, 184f));
+            nameInput.onValueChanged.AddListener(_ => Refresh());
+            surnameInput.onValueChanged.AddListener(_ => Refresh());
 
-            CreatePreview(panelGo.transform, new Vector2(-400f, -258f));
+            float y = 104f;
+            Bodies(panel, y);
+            Dyes(panel, "Skin", Part.Skin, MerchantLook.Dye.Skin, y -= 66f);
+            Names(panel, "Hair", Part.Hair, y -= 66f);
+            Dyes(panel, "Hair Color", Part.HairColour, MerchantLook.Dye.Hair, y -= 66f);
+            Dyes(panel, "Shirt", Part.Shirt, MerchantLook.Dye.Shirt, y -= 66f);
+            Dyes(panel, "Pants", Part.Trousers, MerchantLook.Dye.Trousers, y -= 66f);
+            Names(panel, "Accessory", Part.Extra, y -= 66f);
 
-            summaryText = CreateLabel(panelGo.transform, uiFont, new Vector2(145f, -270f), new Vector2(760f, 160f), 16, FontStyle.Normal,
-                string.Empty);
-            summaryText.alignment = TextAnchor.UpperLeft;
+            Button confirm = Press(panel, "Confirm", new Vector2(RowX, -398f), new Vector2(360f, 62f), OnboardingEntryCopyRules.CharacterCreateConfirmLabel, 26,
+                new Color(.74f, .42f, .13f, 1f), Paper);
+            confirm.onClick.AddListener(OnConfirmClicked);
+        }
 
-            confirmButton = CreateButton(panelGo.transform, uiFont, new Vector2(0f, -372f));
-            Text confirmLabel = confirmButton.GetComponentInChildren<Text>();
-            confirmLabel.text = OnboardingEntryCopyRules.CharacterCreateConfirmLabel;
-            confirmButton.onClick.AddListener(OnConfirmClicked);
+        // The merchant in front of their own door, drawn with the same pictures as the farm.
+        private void BuildPicture(Transform panel, Vector2 at)
+        {
+            Box(panel, "PictureEdge", at, new Vector2(580f, 712f), Oak);
+            Image view = Box(panel, "Picture", at, new Vector2(568f, 700f), new Color(.16f, .24f, .14f, 1f));
+            view.gameObject.AddComponent<RectMask2D>();
+            Drawn(view.transform, "Lawn", "t_meadow", new Vector2(-300f, -360f), Vector2.zero);
+            Drawn(view.transform, "Home", "house", new Vector2(-60f, -150f), null);
+            Image shade = Box(view.transform, "Shade", new Vector2(70f, -262f), new Vector2(150f, 22f), new Color(.05f, .05f, .09f, .38f));
+            shade.raycastTarget = false;
+            figure = Drawn(view.transform, "Figure", MerchantLook.Id, new Vector2(70f, -266f), new Vector2(.5f, 2f / 46f));
+            Box(view.transform, "Nameplate", new Vector2(0f, -318f), new Vector2(568f, 64f), new Color(.07f, .045f, .04f, .88f));
+            nameplate = Label(view.transform, new Vector2(0f, -318f), new Vector2(540f, 56f), 26, FontStyle.Bold, Lamp, string.Empty);
+        }
 
-            nameInput.onValueChanged.AddListener(_ => RefreshSummary());
-            surnameInput.onValueChanged.AddListener(_ => RefreshSummary());
-            farmNameInput.onValueChanged.AddListener(_ => RefreshSummary());
-            favoriteThingInput.onValueChanged.AddListener(_ => RefreshSummary());
-            skinSlider.onValueChanged.AddListener(_ => RefreshSummary());
-            hairSlider.onValueChanged.AddListener(_ => RefreshSummary());
-            hairColorSlider.onValueChanged.AddListener(_ => RefreshSummary());
-            shirtSlider.onValueChanged.AddListener(_ => RefreshSummary());
-            pantsSlider.onValueChanged.AddListener(_ => RefreshSummary());
-            accessorySlider.onValueChanged.AddListener(_ => RefreshSummary());
+        private static Image Drawn(Transform parent, string objectName, string id, Vector2 foot, Vector2? pivot)
+        {
+            Sprite sprite = WorldArt.Get(id);
+            Image image = Box(parent, objectName, foot, sprite != null ? sprite.rect.size * Pixel : Vector2.zero, sprite != null ? Color.white : Color.clear);
+            image.sprite = sprite;
+            image.raycastTarget = false;
+            image.rectTransform.pivot = pivot ?? (sprite != null ? sprite.pivot / sprite.rect.size : Vector2.zero);
+            image.rectTransform.anchoredPosition = foot;
+            return image;
+        }
+
+        private void Bodies(Transform panel, float y)
+        {
+            Caption(panel, "Gender", y);
+            for (int i = 0; i < BodyNames.Length; i++)
+            {
+                int value = i;
+                Vector2 at = new(RowX - 98f + i * 192f, y);
+                Image frame = Box(panel, "Frame", at, new Vector2(184f, 50f), Oak);
+                Press(panel, $"Body_{i}", at, new Vector2(176f, 42f), BodyNames[i], 20, Well, Paper).onClick.AddListener(() => Choose(Part.Body, value));
+                marks.Add((Part.Body, i, frame));
+            }
+        }
+
+        private void Dyes(Transform panel, string caption, Part part, MerchantLook.Dye kind, float y)
+        {
+            Caption(panel, caption, y);
+            for (int i = 0; i < MerchantLook.Choices; i++)
+            {
+                int value = i;
+                Vector2 at = new(RowX - 168f + i * 54f, y);
+                Image frame = Box(panel, "Frame", at, new Vector2(48f, 48f), Oak);
+                Press(panel, $"{part}_{i}", at, new Vector2(38f, 38f), string.Empty, 12, MerchantLook.Swatch(kind, i), Paper).onClick.AddListener(() => Choose(part, value));
+                marks.Add((part, i, frame));
+            }
+        }
+
+        private void Names(Transform panel, string caption, Part part, float y)
+        {
+            Caption(panel, caption, y);
+            Vector2 at = new(RowX + 75f, y);
+            Box(panel, "Frame", at, new Vector2(534f, 48f), Oak);
+            Box(panel, "Well", at, new Vector2(526f, 40f), Well);
+            Press(panel, part + "_Previous", at + new Vector2(-240f, 0f), new Vector2(46f, 40f), "<", 24, Oak, Lamp).onClick.AddListener(() => Choose(part, chosen[(int)part] - 1));
+            Press(panel, part + "_Next", at + new Vector2(240f, 0f), new Vector2(46f, 40f), ">", 24, Oak, Lamp).onClick.AddListener(() => Choose(part, chosen[(int)part] + 1));
+            words[part] = Label(panel, at, new Vector2(420f, 40f), 20, FontStyle.Bold, Paper, string.Empty);
+        }
+
+        private void Caption(Transform panel, string text, float y) =>
+            Label(panel, new Vector2(RowX - RowWidth * .5f + 75f, y), new Vector2(150f, 40f), 18, FontStyle.Bold, Faded, text).alignment = TextAnchor.MiddleLeft;
+
+        private void Choose(Part part, int value)
+        {
+            int count = part == Part.Body ? BodyNames.Length : MerchantLook.Choices;
+            chosen[(int)part] = (value % count + count) % count;
+            Refresh();
         }
 
         private void Present()
@@ -163,36 +234,29 @@ namespace FantasyMerchant.UI
             farmNameInput.text = OnboardingCharacterCreateSaveBridge.FarmName ?? "Farm";
             favoriteThingInput.text = OnboardingCharacterCreateSaveBridge.FavoriteThing ?? string.Empty;
 
-            skinSlider.value = OnboardingCharacterCreateSaveBridge.SkinIndex;
-            hairSlider.value = OnboardingCharacterCreateSaveBridge.HairIndex;
-            hairColorSlider.value = OnboardingCharacterCreateSaveBridge.HairColorIndex;
-            shirtSlider.value = OnboardingCharacterCreateSaveBridge.ShirtIndex;
-            pantsSlider.value = OnboardingCharacterCreateSaveBridge.PantsIndex;
-            accessorySlider.value = OnboardingCharacterCreateSaveBridge.AccessoryIndex;
-            SetGender(OnboardingCharacterCreateSaveBridge.GenderIndex);
+            chosen[(int)Part.Body] = OnboardingCharacterCreateSaveBridge.GenderIndex;
+            chosen[(int)Part.Skin] = Known(OnboardingCharacterCreateSaveBridge.SkinIndex);
+            chosen[(int)Part.Hair] = Known(OnboardingCharacterCreateSaveBridge.HairIndex);
+            chosen[(int)Part.HairColour] = Known(OnboardingCharacterCreateSaveBridge.HairColorIndex);
+            chosen[(int)Part.Shirt] = Known(OnboardingCharacterCreateSaveBridge.ShirtIndex);
+            chosen[(int)Part.Trousers] = Known(OnboardingCharacterCreateSaveBridge.PantsIndex);
+            chosen[(int)Part.Extra] = Known(OnboardingCharacterCreateSaveBridge.AccessoryIndex);
 
-            RefreshSummary();
             panelRt.gameObject.SetActive(true);
             rootCanvas.enabled = true;
+            Refresh();
         }
 
-        private void RefreshSummary()
-        {
-            summaryText.text =
-                $"Name: {Safe(nameInput.text)}\n" +
-                $"Surname: {Safe(surnameInput.text)}\n" +
-                $"Farm: {Safe(farmNameInput.text)}\n" +
-                $"Favorite: {Safe(favoriteThingInput.text)}\n" +
-                $"Gender: {genderValueText.text}\n\n" +
-                $"Skin {Mathf.RoundToInt(skinSlider.value)} · Hair {Mathf.RoundToInt(hairSlider.value)} · Hair Color {Mathf.RoundToInt(hairColorSlider.value)} · " +
-                $"Shirt {Mathf.RoundToInt(shirtSlider.value)} · Pants {Mathf.RoundToInt(pantsSlider.value)} · " +
-                $"Acc {Mathf.RoundToInt(accessorySlider.value)}";
-            RefreshPreview();
-        }
+        private static int Known(int saved) => Mathf.Clamp(saved, 0, MerchantLook.Choices - 1);
 
-        private static string Safe(string value)
+        private void Refresh()
         {
-            return string.IsNullOrWhiteSpace(value) ? "—" : value.Trim();
+            foreach ((Part part, int value, Image frame) in marks) frame.color = chosen[(int)part] == value ? Lamp : new Color(.25f, .16f, .11f, 1f);
+            if (words.TryGetValue(Part.Hair, out Text hair)) hair.text = $"{HairNames[chosen[(int)Part.Hair]]}   {chosen[(int)Part.Hair] + 1}/{MerchantLook.Choices}";
+            if (words.TryGetValue(Part.Extra, out Text extra)) extra.text = $"{ExtraNames[chosen[(int)Part.Extra]]}   {chosen[(int)Part.Extra] + 1}/{MerchantLook.Choices}";
+            string full = $"{nameInput.text} {surnameInput.text}".Trim();
+            nameplate.text = full.Length > 0 ? full : "Merchant";
+            if (IsVisible) MerchantLook.Wear(Choice);
         }
 
         private void OnConfirmClicked()
@@ -202,13 +266,13 @@ namespace FantasyMerchant.UI
                 surnameInput.text,
                 farmNameInput.text,
                 favoriteThingInput.text,
-                Mathf.RoundToInt(skinSlider.value),
-                Mathf.RoundToInt(hairSlider.value),
-                Mathf.RoundToInt(hairColorSlider.value),
-                Mathf.RoundToInt(shirtSlider.value),
-                Mathf.RoundToInt(pantsSlider.value),
-                Mathf.RoundToInt(accessorySlider.value),
-                ParseGenderIndex(genderValueText.text));
+                chosen[(int)Part.Skin],
+                chosen[(int)Part.Hair],
+                chosen[(int)Part.HairColour],
+                chosen[(int)Part.Shirt],
+                chosen[(int)Part.Trousers],
+                chosen[(int)Part.Extra],
+                chosen[(int)Part.Body]);
 
             OnboardingSaveBridge.MarkEntryCharacterCreated();
             HideImmediate();
@@ -252,228 +316,63 @@ namespace FantasyMerchant.UI
             controller.CanMove = restorePlayerCanMove;
         }
 
-        private static Text CreateLabel(
-            Transform parent,
-            Font font,
-            Vector2 pos,
-            Vector2 size,
-            int fontSize,
-            FontStyle style,
-            string text)
+        // ---- plain pieces ------------------------------------------------------------------------------------------
+        private static Image Box(Transform parent, string objectName, Vector2 at, Vector2 size, Color colour)
         {
-            GameObject go = new GameObject("Label");
+            var go = new GameObject(objectName, typeof(RectTransform));
             go.transform.SetParent(parent, false);
-            RectTransform rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = pos;
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, .5f);
+            rt.anchoredPosition = at;
+            rt.sizeDelta = size;
+            Image image = go.AddComponent<Image>();
+            image.color = colour;
+            return image;
+        }
+
+        private Text Label(Transform parent, Vector2 at, Vector2 size, int fontSize, FontStyle style, Color colour, string text)
+        {
+            var go = new GameObject("Label", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, .5f);
+            rt.anchoredPosition = at;
             rt.sizeDelta = size;
             Text label = go.AddComponent<Text>();
             label.font = font;
             label.fontSize = fontSize;
             label.fontStyle = style;
-            label.color = Color.white;
+            label.color = colour;
             label.alignment = TextAnchor.MiddleCenter;
+            label.raycastTarget = false;
             label.text = text;
             return label;
         }
 
-        private static InputField CreateLabeledInput(Transform parent, Font font, string label, Vector2 pos)
+        private Button Press(Transform parent, string objectName, Vector2 at, Vector2 size, string text, int fontSize, Color colour, Color ink)
         {
-            CreateLabel(parent, font, pos + new Vector2(0f, 26f), new Vector2(360f, 22f), 14, FontStyle.Bold, label)
-                .alignment = TextAnchor.MiddleLeft;
+            Image image = Box(parent, objectName, at, size, colour);
+            Button button = image.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            if (text.Length > 0) Label(image.transform, Vector2.zero, size, fontSize, FontStyle.Bold, ink, text);
+            return button;
+        }
 
-            GameObject go = new GameObject(label + "_Input");
-            go.transform.SetParent(parent, false);
-            RectTransform rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(360f, 30f);
-            Image bg = go.AddComponent<Image>();
-            bg.color = new Color(0.2f, 0.24f, 0.3f, 1f);
-
-            GameObject textGo = new GameObject("Text");
-            textGo.transform.SetParent(go.transform, false);
-            RectTransform textRt = textGo.AddComponent<RectTransform>();
-            textRt.anchorMin = Vector2.zero;
-            textRt.anchorMax = Vector2.one;
-            textRt.offsetMin = new Vector2(10f, 6f);
-            textRt.offsetMax = new Vector2(-10f, -6f);
-            Text text = textGo.AddComponent<Text>();
-            text.font = font;
-            text.fontSize = 18;
-            text.color = Color.white;
+        private InputField Input(Transform panel, string caption, Vector2 at)
+        {
+            Label(panel, at + new Vector2(0f, 34f), new Vector2(360f, 24f), 16, FontStyle.Bold, Faded, caption).alignment = TextAnchor.MiddleLeft;
+            Box(panel, "Frame", at, new Vector2(368f, 44f), Oak);
+            Image back = Box(panel, caption + "_Input", at, new Vector2(360f, 36f), Well);
+            Text text = Label(back.transform, Vector2.zero, new Vector2(336f, 30f), 20, FontStyle.Normal, Paper, string.Empty);
             text.alignment = TextAnchor.MiddleLeft;
-
-            var input = go.AddComponent<InputField>();
+            text.supportRichText = false;
+            InputField input = back.gameObject.AddComponent<InputField>();
             input.textComponent = text;
             input.lineType = InputField.LineType.SingleLine;
             input.characterLimit = 18;
+            input.customCaretColor = true;
+            input.caretColor = Lamp;
             return input;
-        }
-
-        private void CreateGenderRow(Transform parent, Font font, Vector2 pos)
-        {
-            CreateLabel(parent, font, pos + new Vector2(-150f, 0f), new Vector2(140f, 20f), 14, FontStyle.Bold, "Gender")
-                .alignment = TextAnchor.MiddleLeft;
-
-            Button prev = CreateSmallButton(parent, font, "<", pos + new Vector2(-40f, 0f));
-            prev.onClick.AddListener(() => SetGender(0));
-
-            genderValueText = CreateLabel(parent, font, pos + new Vector2(35f, 0f), new Vector2(120f, 26f), 16, FontStyle.Bold, "Male");
-            genderValueText.alignment = TextAnchor.MiddleCenter;
-
-            Button next = CreateSmallButton(parent, font, ">", pos + new Vector2(110f, 0f));
-            next.onClick.AddListener(() => SetGender(1));
-        }
-
-        private void CreatePreview(Transform parent, Vector2 pos)
-        {
-            GameObject frameGo = new GameObject("PreviewFrame");
-            frameGo.transform.SetParent(parent, false);
-            RectTransform frameRt = frameGo.AddComponent<RectTransform>();
-            frameRt.anchorMin = frameRt.anchorMax = new Vector2(0.5f, 0.5f);
-            frameRt.pivot = new Vector2(0.5f, 0.5f);
-            frameRt.anchoredPosition = pos;
-            frameRt.sizeDelta = new Vector2(190f, 230f);
-            Image frameBg = frameGo.AddComponent<Image>();
-            frameBg.color = new Color(0.17f, 0.2f, 0.28f, 1f);
-
-            GameObject bodyGo = new GameObject("PreviewBody");
-            bodyGo.transform.SetParent(frameGo.transform, false);
-            RectTransform bodyRt = bodyGo.AddComponent<RectTransform>();
-            bodyRt.anchorMin = bodyRt.anchorMax = new Vector2(0.5f, 0.5f);
-            bodyRt.pivot = new Vector2(0.5f, 0.5f);
-            bodyRt.anchoredPosition = new Vector2(0f, -8f);
-            bodyRt.sizeDelta = new Vector2(84f, 128f);
-            previewBodyImage = bodyGo.AddComponent<Image>();
-
-            GameObject hairGo = new GameObject("PreviewHair");
-            hairGo.transform.SetParent(frameGo.transform, false);
-            RectTransform hairRt = hairGo.AddComponent<RectTransform>();
-            hairRt.anchorMin = hairRt.anchorMax = new Vector2(0.5f, 0.5f);
-            hairRt.pivot = new Vector2(0.5f, 0.5f);
-            hairRt.anchoredPosition = new Vector2(0f, 58f);
-            hairRt.sizeDelta = new Vector2(92f, 38f);
-            previewHairImage = hairGo.AddComponent<Image>();
-
-            GameObject accGo = new GameObject("PreviewAccent");
-            accGo.transform.SetParent(frameGo.transform, false);
-            RectTransform accRt = accGo.AddComponent<RectTransform>();
-            accRt.anchorMin = accRt.anchorMax = new Vector2(0.5f, 0.5f);
-            accRt.pivot = new Vector2(0.5f, 0.5f);
-            accRt.anchoredPosition = new Vector2(0f, -88f);
-            accRt.sizeDelta = new Vector2(92f, 14f);
-            previewAccentImage = accGo.AddComponent<Image>();
-        }
-
-        private void SetGender(int genderIndex)
-        {
-            genderValueText.text = genderIndex <= 0 ? "Male" : "Female";
-            RefreshSummary();
-        }
-
-        private void RefreshPreview()
-        {
-            int skin = Mathf.RoundToInt(skinSlider.value);
-            int hair = Mathf.RoundToInt(hairSlider.value);
-            int hairColor = Mathf.RoundToInt(hairColorSlider.value);
-            int shirt = Mathf.RoundToInt(shirtSlider.value);
-            int pants = Mathf.RoundToInt(pantsSlider.value);
-            int acc = Mathf.RoundToInt(accessorySlider.value);
-            int gender = ParseGenderIndex(genderValueText.text);
-
-            previewBodyImage.color = Color.Lerp(new Color(0.95f, 0.82f, 0.67f), new Color(0.45f, 0.3f, 0.18f), skin / 9f);
-            RectTransform hairRt = previewHairImage != null ? previewHairImage.rectTransform : null;
-            if (hairRt != null)
-            {
-                hairRt.sizeDelta = new Vector2(72f + hair * 2f, 26f + hair * 1.2f);
-            }
-
-            previewHairImage.color = Color.HSVToRGB((hairColor * 0.08f + (gender == 1 ? 0.45f : 0f)) % 1f, 0.55f, 0.9f);
-            previewAccentImage.color = Color.HSVToRGB((shirt * 0.07f + pants * 0.03f + acc * 0.1f) % 1f, 0.65f, 0.95f);
-        }
-
-        private static int ParseGenderIndex(string value)
-        {
-            return string.Equals(value, "Female", System.StringComparison.OrdinalIgnoreCase) ? 1 : 0;
-        }
-
-        private static Slider CreateLabeledSlider(Transform parent, Font font, string label, Vector2 pos)
-        {
-            CreateLabel(parent, font, pos + new Vector2(-150f, 0f), new Vector2(140f, 20f), 14, FontStyle.Bold, label)
-                .alignment = TextAnchor.MiddleLeft;
-
-            GameObject go = new GameObject(label + "_Slider");
-            go.transform.SetParent(parent, false);
-            RectTransform rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(260f, 20f);
-
-            Image bg = go.AddComponent<Image>();
-            bg.color = new Color(0.2f, 0.24f, 0.3f, 1f);
-
-            GameObject fillGo = new GameObject("Fill");
-            fillGo.transform.SetParent(go.transform, false);
-            RectTransform fillRt = fillGo.AddComponent<RectTransform>();
-            fillRt.anchorMin = new Vector2(0f, 0f);
-            fillRt.anchorMax = new Vector2(1f, 1f);
-            fillRt.offsetMin = new Vector2(2f, 2f);
-            fillRt.offsetMax = new Vector2(-2f, -2f);
-            Image fillImg = fillGo.AddComponent<Image>();
-            fillImg.color = new Color(0.3f, 0.55f, 0.4f, 1f);
-
-            var slider = go.AddComponent<Slider>();
-            slider.minValue = 0f;
-            slider.maxValue = 9f;
-            slider.wholeNumbers = true;
-            slider.targetGraphic = bg;
-            slider.fillRect = fillRt;
-            return slider;
-        }
-
-        private static Button CreateButton(Transform parent, Font font, Vector2 pos)
-        {
-            GameObject go = new GameObject("ConfirmButton");
-            go.transform.SetParent(parent, false);
-            RectTransform rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(260f, 48f);
-            Image img = go.AddComponent<Image>();
-            img.color = new Color(0.25f, 0.55f, 0.35f, 1f);
-            Button button = go.AddComponent<Button>();
-            button.targetGraphic = img;
-
-            GameObject labelGo = new GameObject("Label");
-            labelGo.transform.SetParent(go.transform, false);
-            RectTransform labelRt = labelGo.AddComponent<RectTransform>();
-            labelRt.anchorMin = Vector2.zero;
-            labelRt.anchorMax = Vector2.one;
-            labelRt.offsetMin = Vector2.zero;
-            labelRt.offsetMax = Vector2.zero;
-            Text label = labelGo.AddComponent<Text>();
-            label.font = font;
-            label.fontSize = 20;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.color = Color.white;
-            return button;
-        }
-
-        private static Button CreateSmallButton(Transform parent, Font font, string text, Vector2 pos)
-        {
-            Button button = CreateButton(parent, font, pos);
-            RectTransform rt = button.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(44f, 32f);
-            Text label = button.GetComponentInChildren<Text>();
-            label.fontSize = 18;
-            label.text = text;
-            return button;
         }
     }
 }
-
