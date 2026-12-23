@@ -5169,3 +5169,14 @@ owner: "สร้าง Integration Branch แยกสำหรับรวม�
 - [x] สองรอบผ่านชุดเดียวกัน EditMode 2,129 + 2 และ PlayMode 77 + 1 รวม 2,209 ชื่อไม่ซ้ำ · ไม่มีข้อข้ามค้าง · ผล daily.csv, items.csv, runs.csv และ stress.txt ตรงกับรอบ 6
 - [x] Windows 64 บิตจาก main เปิดเกมและปิดได้โดยไม่มีสคริปต์ทดลอง เก็บหลักฐานแยกใน Builds · คืน companyName แล้ว ไม่เปลี่ยนฉากหรือไฟล์ล็อก
 - [ ] คง 53 ช่องสำหรับการเล่นด้วยมือใน Playtest_List โดยไม่ได้ใช้เป็นเกณฑ์รวมรอบนี้
+
+## §HILLFOLK-1224 · error ใน Console และเทสเวลาเปิดร้าน · Windows 24 ธันวาคม 2026
+
+- [x] ดึง `main` ที่ `816c55c` (งาน Mac 23 ธ.ค.) ลงเครื่องบ้านแบบ fast-forward · ไม่แตะ stash และสาขา wip สองสาขาที่มีเฉพาะในเครื่อง · สำรองเซฟจริง 27 คีย์ก่อนเปิด Unity
+- [x] 📙 เปิดใน Unity 6000.3.12f1 พบ Console แดง 2 บรรทัด `Script error (MarketHillFolk): Awake() can not take parameters.` · `MarketHillFolk.cs` มีเมธอดช่วยชื่อ `Awake(int)` ซึ่ง Unity สงวนชื่อไว้ Unity ไม่เคยเรียกเมธอดนี้ ชาวเมืองจึงเดินปกติ
+- [x] `2f57e75` เปลี่ยนชื่อเป็น `IsAwake` ที่นิยาม 1 จุดและที่เรียก 2 จุดในไฟล์เดียว · ค้นทั้ง `Assets/Scripts` ไม่พบเมธอดชื่อเดียวกับของ Unity ที่รับพารามิเตอร์อีก · Console ใน Unity ของ owner เหลือ error 0
+- [x] PlayMode ทั้งชุดในสำเนา QA พบ `MarketHillPlayModeTests.ShopDoors_AreLockedAtNight_AndOpenAgainAtNine` ตก 2 รอบ แต่ผ่านเมื่อรันเดี่ยว · ใส่ข้อความตรวจชั่วคราวเฉพาะสำเนา QA พบนาฬิกาตัวเดียวใน DontDestroyOnLoad ถูกตั้งเป็น 18:02 ขณะที่ `TimeSystem` ซึ่งนาฬิกาเดินตามยังอยู่ 7 โมง · เมื่อ `TimeSystem` ขึ้นชั่วโมงใหม่ นาฬิกาถูกดึงตาม (`GameClock.SyncToSourceHour`) ป้ายจึงขึ้น "We open at 9:00." แทน "Please come back tomorrow!"
+- [x] `ee960ca` แก้เฉพาะไฟล์เทส: ตัวช่วย `SetClock` ตั้งนาฬิกาและ `TimeSystem.SetHourSilently` พร้อมกันแบบ `IntroStoryModal.WakeAtSix` · ข้อ Residents ที่ตั้งเวลาทุกเฟรมคงเดิม · ไม่แก้โค้ดเกม
+- [x] สำเนา QA `C:\FantasyMerchant_QA` (companyName `MilkyzStudioQA`) บน `ee960ca`: EditMode 2,218 + Explicit 2 · PlayMode 124 + Explicit 1 (Dungeon ชั้น 7–10) ผ่านครบ 2,345 ข้อ · ชุด MarketHill ผ่าน 4/4 ทั้ง EditMode และ PlayMode · ตัวป้องกันเซฟคืนค่าทุกรอบ
+- [ ] เทสที่ owner กดในโปรเจกต์หลัก (ใช้เซฟจริง): รอบแรก EditMode ตก `PlayerSaveKeptDuringTestsTests.ThisVeryRun_IsProtected` ตัวป้องกันไม่ได้สำเนาเซฟก่อนรัน เซฟจริงเปลี่ยนจาก 27 เหลือ 23 คีย์ · log ไม่มี error และไม่พบโค้ดที่ลบไฟล์สำเนา ยังหาสาเหตุไม่ได้ · ใน QA ผ่านทุกรอบ · ไฟล์สำรอง `2026-12-24-before-unity-open` รอคืนหลัง owner ปิด Unity
+- [ ] PlayMode ในโปรเจกต์หลักตก 5 ข้อซึ่งผ่านใน QA: Kappa ข้อความใต้กล่องสอนเล่น · ชาวเมืองบนเนินกลับบ้านตอนกลางคืน · เดินถึงประตู Door_Seed · ชาวเมืองพูดไทย · ฝนนอกอาคาร · คาดว่าเกิดจากเซฟจริงที่เปลี่ยนไปและหน้าต่าง Editor ยังไม่ได้ยืนยัน จึงยังไม่แก้

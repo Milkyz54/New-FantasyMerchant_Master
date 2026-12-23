@@ -61,7 +61,7 @@ namespace FantasyMerchant.Map
                 one.Feet = MarketHillLayoutRules.Homes[one.Home].Door;
                 one.Until = Time.time + Range(0f, 25f);
                 // Whoever comes to town by day finds most of them already out.
-                if (Awake(i) && i % 5 != 0 && FreeSpot() is var spot and >= 0)
+                if (IsAwake(i) && i % 5 != 0 && FreeSpot() is var spot and >= 0)
                 {
                     one.Spot = spot;
                     one.Feet = spots[spot];
@@ -82,7 +82,7 @@ namespace FantasyMerchant.Map
 
         private void Live(Person one, int index)
         {
-            bool out_ = Awake(index);
+            bool out_ = IsAwake(index);
             if (one.Now == Doing.Walking) Walk(one);
             else if (one.Now == Doing.Inside)
             {
@@ -198,7 +198,8 @@ namespace FantasyMerchant.Map
         }
 
         // Not all at once: each has a time of their own within the hour.
-        private bool Awake(int index) => IsOut(minutes, index);
+        // Not named Awake: Unity reserves that name and logs "Awake() can not take parameters".
+        private bool IsAwake(int index) => IsOut(minutes, index);
 
         public static bool IsOut(int minuteOfDay, int index)
         {
