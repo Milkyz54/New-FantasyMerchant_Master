@@ -8,22 +8,6 @@ namespace FantasyMerchant.Ambient
     /// <summary>§Ac3 — spawns wandering pedestrians in CityIndoor shop lane.</summary>
     public static class PedestrianSpawner
     {
-        private static readonly Color[] PedestrianColors =
-        {
-            new Color(0.55f, 0.75f, 0.95f),
-            new Color(0.95f, 0.72f, 0.55f),
-            new Color(0.72f, 0.9f, 0.65f),
-            new Color(0.88f, 0.65f, 0.82f),
-            new Color(0.65f, 0.82f, 0.88f),
-            new Color(0.9f, 0.85f, 0.55f),
-            new Color(0.78f, 0.58f, 0.42f),
-            new Color(0.58f, 0.78f, 0.52f),
-            new Color(0.82f, 0.58f, 0.68f),
-            new Color(0.52f, 0.68f, 0.92f),
-            new Color(0.92f, 0.62f, 0.48f),
-            new Color(0.68f, 0.52f, 0.86f)
-        };
-
         public static void ClearPopulation()
         {
             GameObject root = GameObject.Find(PedestrianPopulationRules.PedestriansRootName);
@@ -87,7 +71,7 @@ namespace FantasyMerchant.Ambient
             GameObject go = new GameObject($"Pedestrian_{index:00}");
             SceneManager.MoveGameObjectToScene(go, scene);
             go.transform.SetParent(parent, true);
-            ApplyVisual(go, PedestrianColors[index % PedestrianColors.Length]);
+            ApplyVisual(go, index);
             PedestrianWalkInTransition walkIn = go.AddComponent<PedestrianWalkInTransition>();
             go.transform.position = entry;
             walkIn.Configure(destination, slot, delaySeconds);
@@ -140,7 +124,7 @@ namespace FantasyMerchant.Ambient
             go.transform.position = pos;
             go.transform.SetParent(parent, true);
 
-            ApplyVisual(go, PedestrianColors[index % PedestrianColors.Length]);
+            ApplyVisual(go, index);
             ShopNpcWander wander = go.AddComponent<ShopNpcWander>();
             wander.ConfigureMarket(slot);
         }
@@ -153,12 +137,10 @@ namespace FantasyMerchant.Ambient
                 0f);
         }
 
-        private static void ApplyVisual(GameObject go, Color color)
+        private static void ApplyVisual(GameObject go, int index)
         {
             SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = CreateWhiteSprite();
-            sr.color = color;
-            sr.sortingOrder = 4;
+            go.AddComponent<MarketWalkerArt>().Setup(sr, index);
             // Match Player (1×1 sprite @ PPU 1) in world space — shop-lane parent is scaled 34×20.
             Vector3 worldSize = Vector3.one;
             Transform parent = go.transform.parent;
@@ -174,14 +156,6 @@ namespace FantasyMerchant.Ambient
             {
                 go.transform.localScale = worldSize;
             }
-        }
-
-        private static Sprite CreateWhiteSprite()
-        {
-            Texture2D tex = new Texture2D(1, 1);
-            tex.SetPixel(0, 0, Color.white);
-            tex.Apply();
-            return Sprite.Create(tex, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
         }
     }
 }

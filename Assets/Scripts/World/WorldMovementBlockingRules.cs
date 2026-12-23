@@ -109,7 +109,8 @@ namespace FantasyMerchant.World
 
             // A legacy spawn inside new scenery can step out, but never leap over a second obstacle.
             bool guardTerrain = WorldMovementBlockingScenePolicyRules.IsForestScene()
-                || WorldMovementBlockingScenePolicyRules.IsLakeBiomeScene();
+                || WorldMovementBlockingScenePolicyRules.IsLakeBiomeScene()
+                || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == FantasyMerchant.Map.CityNavContext.CityIndoorSceneName;
             if (guardTerrain && WorldMovementTagBlockingRules.OverlapsSolid(from, radius, ignoreCollider))
             {
                 to = Vector2.MoveTowards(from, to, radius);

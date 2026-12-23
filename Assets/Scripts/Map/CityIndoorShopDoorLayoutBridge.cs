@@ -31,6 +31,8 @@ namespace FantasyMerchant.Map
 
                 pos.z = 0f;
                 door.transform.position = pos;
+                if (Application.isPlaying)
+                    CoastMarketArt.Cover(door.transform, CoastMarketArt.Cut(680 + i % 5 * 62,220 + i / 5 * 42,60,40), 2.58f,1.72f,5);
             }
         }
 

@@ -46,6 +46,7 @@ namespace FantasyMerchant.Map
             EnsureNolandShop(root);
             EnsureFishingBridgeAndSpots(root);
             LakeBeachMaterialBootstrap.EnsureBeachPickups(root);
+            if (Application.isPlaying) CoastMarketArt.DecorateLake(root);
         }
 
         private static void EnsureInteractionManager()

@@ -211,8 +211,10 @@ namespace FantasyMerchant.Map
                 return;
             }
 
+            // The market art draws the shopfront as a child and leaves the door's own square clear;
+            // painting that square orange again would cover the shop.
             SpriteRenderer sr = door.GetComponent<SpriteRenderer>();
-            if (sr != null)
+            if (sr != null && door.transform.Find("PixelArt") == null)
             {
                 sr.color = new Color(1f, 0.42f, 0.08f, 1f);
                 sr.sortingOrder = 8;

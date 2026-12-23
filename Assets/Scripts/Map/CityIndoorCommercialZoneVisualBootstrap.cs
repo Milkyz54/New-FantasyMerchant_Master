@@ -63,6 +63,7 @@ namespace FantasyMerchant.Map
                     new Color(0.86f, 0.79f, 0.63f, 0.42f), 3);
             }
 
+            if (Application.isPlaying) MarketGardens.Dress(zone);
             return zone;
         }
 

@@ -28,6 +28,13 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsNotNull(layer);
             Assert.IsFalse(KappaSpawnSceneGate.IsForestScene(lake));
             Assert.IsNull(GameObject.Find("KappaNpcPlaceholder"));
+            var pier = root.Find("LakeFishingBridge/TimberPier").GetComponent<SpriteRenderer>();
+            var store = root.Find("NolandShop/NolandShop_Building/PixelArt").GetComponent<SpriteRenderer>();
+            Assert.AreSame(Resources.Load<Texture2D>("CoastMarket"), pier.sprite.texture);
+            Assert.AreSame(pier.sprite.texture, store.sprite.texture);
+            foreach (Vector3 step in LakeZoneContentLayoutRules.BridgePlankLocalOffsets)
+                Assert.IsTrue(pier.bounds.Contains(root.TransformPoint(LakeZoneContentLayoutRules.BridgeRootLocalPosition + step)));
+            Assert.IsTrue(store.bounds.Contains(GameObject.Find("NolandShop_EntryDoor").transform.position));
             var spots = root.GetComponentsInChildren<FishingSpot>();
             Assert.AreEqual(4, spots.Length);
             var pc = GameObject.Find("Player").GetComponent<Rigidbody2D>();
@@ -76,6 +83,8 @@ namespace FantasyMerchant.Tests.PlayMode
                 }
                 var nodes = Object.FindObjectsByType<FarmGatherNode>(FindObjectsSortMode.None).Where(n => n.gameObject.scene == lake).ToArray();
                 Assert.AreEqual(16, nodes.Length);
+                foreach (var node in nodes)
+                    Assert.IsFalse(store.bounds.Contains(node.transform.position), node.name + " sits on Noland's shop");
                 foreach (var n in nodes)
                 {
                     Assert.IsFalse(LakeBridgeWalkableRules.BlocksHeroMovement(n.transform.position));

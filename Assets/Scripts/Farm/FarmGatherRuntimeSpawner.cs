@@ -56,7 +56,8 @@ namespace FantasyMerchant.Farm
             {
                 Vector3 pos = candidates[i];
                 if (lake && (pos.x > 5.8f && pos.y < .1f || pos.x > 1 && pos.y < -1.8f
-                    || Mathf.Abs(pos.y - 1.5f) < 1.15f)) continue;
+                    || Mathf.Abs(pos.y - 1.5f) < 1.15f
+                    || pos.x < -8.3f && Mathf.Abs(pos.y - 1.7f) < 3.7f)) continue; // Noland's shopfront
                 if ((forest && ForestScenery.KeepClear(pos)) || IsBlocked(pos))
                 {
                     continue;

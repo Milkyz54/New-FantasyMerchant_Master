@@ -1,4 +1,6 @@
 #if UNITY_EDITOR
+using FantasyMerchant.Map;
+using FantasyMerchant.World;
 using FantasyMerchant.UI;
 using System.Collections;
 using FantasyMerchant.Ambient;
@@ -146,6 +148,79 @@ namespace FantasyMerchant.Tests.PlayMode
                 Assert.IsTrue(stopped && resumed);
             }
             finally { Time.captureDeltaTime = original; }
+        }
+
+        [UnityTest]
+        public IEnumerator MarketGardens_DoNotBlockStoresOrResidents()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/CityIndoor.unity",
+                new LoadSceneParameters(LoadSceneMode.Additive));
+            for (int i = 0; i < 6; i++) yield return null;
+            var garden = GameObject.Find("StreetGardens").transform;
+            var blocks = garden.GetComponentsInChildren<BoxCollider2D>();
+            Assert.AreEqual(54, blocks.Length);
+            Physics2D.SyncTransforms();
+            foreach (var hit in blocks)
+            {
+                Assert.IsTrue(hit.CompareTag("Solid"));
+                Assert.IsFalse(hit.isTrigger);
+                Assert.Less(hit.bounds.max.x, -1);
+                Assert.IsTrue(WorldMovementTagBlockingRules.OverlapsSolid(hit.bounds.center, .1f, null));
+                foreach (var row in CityIndoorSidewalkPathLayoutRules.GetMarketRowWaypointPaths())
+                    Assert.Greater(Mathf.Abs(row[0].y - hit.bounds.center.y), 1.8f + hit.bounds.extents.y);
+            }
+            var atlas = Resources.Load<Texture2D>("CoastMarket");
+            Assert.AreEqual(FilterMode.Point, atlas.filterMode);
+            Assert.AreEqual(1024, atlas.width);
+            var original = SceneManager.GetActiveScene();
+            SceneManager.SetActiveScene(garden.gameObject.scene);
+            try
+            {
+                var player = GameObject.Find("Player");
+                var col = player.GetComponent<Collider2D>();
+                float radius = WorldMovementBlockingRules.ResolveBodyRadius(player.GetComponent<Rigidbody2D>(), col);
+                var cells = new System.Collections.Generic.Queue<Vector2Int>();
+                var visited = new System.Collections.Generic.HashSet<Vector2Int>();
+                cells.Enqueue(Vector2Int.RoundToInt((Vector2)CityIndoorCommercialZoneLayoutRules.CitySpawnInFrontOfMainExit * 2));
+                Vector2Int[] directions = {Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down};
+                while (cells.Count > 0)
+                {
+                    var p = cells.Dequeue();
+                    if (!visited.Add(p)) continue;
+                    foreach (var delta in directions)
+                    {
+                        var q = p + delta;
+                        if (q.x < -70 || q.x > 1 || q.y < -24 || q.y > 16 || visited.Contains(q)) continue;
+                        Vector2 to = (Vector2)q * .5f;
+                        if (WorldMovementBlockingRules.ResolveMovement((Vector2)p * .5f, to, radius,
+                            player.GetInstanceID(), col) == to) cells.Enqueue(q);
+                    }
+                }
+                int doors = 0;
+                foreach (var shop in ShopInteriorRegistry.Interiors)
+                {
+                    var door = GameObject.Find(shop.DoorName).transform;
+                    Assert.AreSame(atlas, door.Find("PixelArt").GetComponent<SpriteRenderer>().sprite.texture);
+                    Assert.AreEqual(0f, door.GetComponent<SpriteRenderer>().color.a, shop.DoorName + " square covers its art");
+                    Assert.IsTrue(visited.Contains(Vector2Int.RoundToInt((Vector2)door.position * 2)), shop.DoorName);
+                    doors++;
+                }
+                Assert.AreEqual(15, doors);
+            }
+            finally { SceneManager.SetActiveScene(original); }
+            var cats = garden.GetComponentsInChildren<MarketWalkerArt>();
+            Assert.AreEqual(3, cats.Length);
+            var starts = System.Array.ConvertAll(cats, cat => cat.transform.position);
+            yield return new WaitForSeconds(.35f);
+            for (int i = 0; i < cats.Length; i++)
+            {
+                Assert.AreNotEqual(starts[i].x, cats[i].transform.position.x);
+                Assert.AreEqual(starts[i].y, cats[i].transform.position.y);
+                Assert.AreSame(atlas, cats[i].GetComponent<SpriteRenderer>().sprite.texture);
+            }
+            var crowd = GameObject.Find(PedestrianPopulationRules.PedestriansRootName).transform;
+            foreach (Transform person in crowd)
+                Assert.AreSame(atlas, person.GetComponent<SpriteRenderer>().sprite.texture);
         }
 
         [UnityTearDown]
