@@ -38,8 +38,17 @@ namespace FantasyMerchant.Tests.PlayMode
                 made.Add(new GameObject("TestClock"));
                 clock = made[0].AddComponent<GameClock>();
             }
-            clock.SetTime(hour, 0);
+            SetClock(hour, 0);
             for (int i = 0; i < 8; i++) yield return null;
+        }
+
+        // The clock follows TimeSystem's hour (GameClockTimeSystemFollowHost). Setting only the clock let the next
+        // hour tick pull it back to a TimeSystem left behind by an earlier test, so set both, as IntroStoryModal does.
+        private void SetClock(int hour, int minute)
+        {
+            clock.SetTime(hour, minute);
+            foreach (TimeSystem hours in Object.FindObjectsByType<TimeSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                hours.SetHourSilently(hour);
         }
 
         [UnityTearDown]
@@ -139,7 +148,7 @@ namespace FantasyMerchant.Tests.PlayMode
             }
             Assert.IsFalse(HeroSpeechBubbleSingleActiveGuardRules.HasActiveBubble);
 
-            clock.SetTime(19, 0);
+            SetClock(19, 0);
             yield return new WaitForSecondsRealtime(.7f);
             foreach (ShopInteriorDoor door in doors)
             {
@@ -152,7 +161,7 @@ namespace FantasyMerchant.Tests.PlayMode
             Text words = GameObject.Find("HeroSpeechBubble").GetComponentInChildren<Text>();
             Assert.AreEqual(ShopHoursRules.Notice(19), words.text);
 
-            clock.SetTime(9, 0);
+            SetClock(9, 0);
             yield return new WaitForSecondsRealtime(.7f);
             foreach (ShopInteriorDoor door in doors)
             {
