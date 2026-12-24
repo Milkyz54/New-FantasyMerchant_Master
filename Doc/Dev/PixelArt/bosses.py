@@ -6,7 +6,7 @@ import math, os, sys
 from multiprocessing import Pool
 from PIL import Image, ImageDraw
 import clay, finish, kit, monsters
-from clay import Clay, Turn, fur, noise, _hash
+from clay import Clay, STEPS, Turn, dip, frame, fur, hover, noise, tread, wave_at, _hash
 from creatures import CHESTNUT, COAL, CREAM, HORN, INK, PINK, RED, SNOW
 from kit import lamp, mix, shade
 from monsters import ACTS, BONE, E_top, FLASH, GOLD, LEATHER, STEEL, VIOLET, WOOD, alive, arc, dust, ears, stars
@@ -84,9 +84,10 @@ def flame(c, x, y, r, ramp, z=30, lean=0.0, seed=0):
 # ---- 1 the Slime King: a hill of jelly under a crown, with everything it swallowed still inside ------------------------------------
 def slime_king():
     JELLY = ['0a3e3c', '14704a', '2cae4e', '62d858', 'b4f67c', 'f4ffd2']; DEEP = ['0a3e3c', '105a42', '1c8a48', '34ac50', '58c858', '84e068']; inner = lambda ramp: [mix(a, b_, .52) for a, b_ in zip(ramp, ['105a42', '1c8a48', '2cae4e', '48c052', '6cd45c', '9cec74'])]
+    LEAP = dict(zip(STEPS, ((24, 38.4, 0), (28, 34, 0), (31, 31.4, 2), (30, 32, 5), (28, 33.6, 6), (28.6, 33, 3), (26, 36, 0), (24.4, 38, 0))))
     def draw(pose):
-        f = int(pose) if pose.isdigit() else 0; down = pose == 'down'; w, h = (124, 60) if down else (160, 100) if pose == 'strike' else (116, 104) if pose in ACTS else (108, 88)
-        c = Clay(w, h); g = h - 4; m = 58 if down else 54; ry, rx = {'0': (27, 35), '1': (25, 37), '2': (30, 32), '3': (24.4, 38), 'hurt': (28, 32), 'down': (9, 50), 'soul': (27, 34), 'roar': (34, 31), 'ready': (21, 41), 'strike': (24, 37)}[pose]; hop = {'2': 4}.get(pose, 0); shade(m, g, rx + 2 - hop, 4); lean = {'hurt': -5, 'strike': 12, 'ready': -4}.get(pose, 0); foot = g + 1 - hop; top = foot - ry * 2
+        f = frame(pose); down = pose == 'down'; w, h = (124, 60) if down else (160, 100) if pose == 'strike' else (116, 104) if pose in ACTS else (108, 94) if pose in LEAP else (108, 88)
+        c = Clay(w, h); g = h - 4; m = 58 if down else 54; ry, rx = {'0': (27, 35), '1': (25, 37), '2': (30, 32), '3': (24.4, 38), 'hurt': (28, 32), 'down': (9, 50), 'soul': (27, 34), 'roar': (34, 31), 'ready': (21, 41), 'strike': (24, 37), **LEAP}[pose][:2]; hop = 4 if pose == '2' else LEAP[pose][2] if pose in LEAP else 0; shade(m, g, rx + 2 - hop, 4); lean = {'hurt': -5, 'strike': 12, 'ready': -4}.get(pose, 0); foot = g + 1 - hop; top = foot - ry * 2
         wob = lambda x, v: .5 * math.sin(v * .5 + x * .12) + (.8 if v > g - 9 - hop else 0)
         b_ = c.lump(gloss=1.7, tex=wob); b_.ball(JELLY, m + lean, foot - ry, rx * .94, ry, rz=26); b_.ball(JELLY, m, foot - 8.6, rx * 1.05, 8.8, rz=20); b_.ball(JELLY, m + lean * .4, foot - ry * .7, rx, ry * .72, rz=24)
         for i, (a, r) in enumerate(((-1.02, 6), (-.7, 5), (.72, 5.4), (1.03, 6.4), (.3, 4))): b_.ball(JELLY, m + a * rx, foot - r * .72, r, r * .74, rz=9)
@@ -102,7 +103,7 @@ def slime_king():
             if pose in ('roar', 'strike', 'ready') or c.k > 1: tall = 12 if pose in ('roar', 'strike') else 4; p, q = c.turn(ex - 10, ey + 7), c.turn(ex + 11, ey + 7); (jaw(c, p, q, (0, tall), tall > 6, 6, 'e86078') if c.k > 1 else [c.mark(round(ex - 9), round(ey + 7), '0a2e2c', 20, tall), c.mark(round(ex - 5), round(ey + 7 + tall * .62), 'e86078', 12, max(1, round(tall * .3)))] + [c.mark(round(ex - 8 + i * 4), round(ey + 7), 'fff6dc', 2, 3) for i in range(5)])
             elif pose == 'hurt': c.mark(round(ex - 3), round(ey + 7), '0a2e2c', 7, 7); c.mark(round(ex - 2), round(ey + 11), 'e86078', 5, 2)
             else: c.mark(round(ex - 8), round(ey + 7), '0a2e2c', 18, 2); [c.mark(round(ex + a), round(ey + 8), 'fff6dc', 2, 2) for a in (-6, 7)]
-        cx, cy, tilt = (m + 40, g - 8, 78) if down else (m + lean + (2 if pose != 'hurt' else -6), top + 6, {'hurt': -20, 'ready': -8, 'strike': 14, '2': 4, '3': -3}.get(pose, 0)); old, (cx, cy) = turned(c, cx, cy, tilt)
+        cx, cy, tilt = (m + 40, g - 8, 78) if down else (m + lean + (2 if pose != 'hurt' else -6), top + 6, {'hurt': -20, 'ready': -8, 'strike': 14, '2': 4, '3': -3, STEPS[2]: 3, STEPS[3]: 4, STEPS[4]: 1, STEPS[5]: -2, STEPS[6]: -3, STEPS[7]: -2}.get(pose, 0)); old, (cx, cy) = turned(c, cx, cy, tilt)
         q = c.lump(z=28, tex=lambda x, v: .5 * math.sin(x * .9)); q.ball(RED, cx, cy - 4, 12, 8, rz=6); q = c.lump(z=33, tex=lambda x, v: .4 * math.sin(x)); q.slab(GOLD, [(cx - 14, cy + 2), (cx - 18, cy - 14), (cx - 10, cy - 7), (cx - 6, cy - 18), (cx, cy - 8), (cx + 6, cy - 18), (cx + 10, cy - 7), (cx + 18, cy - 14), (cx + 14, cy + 2)], rise=2.6); q.limb(GOLD, (cx - 14, cy + 1, 2.2), (cx, cy + 3, 2.2), (cx + 14, cy + 1, 2.2), z=2.4)
         [c.lump(z=39, gloss=1.4).ball(r, cx + a, cy + e, 2.2, 2.2) for a, e, r in ((-8.6, 1.6, BLUE), (0, 2.6, RED), (8.6, 1.6, BLUE))]; [c.lump(z=38).ball(GOLD, cx + a, cy + e, 1.9, 1.9) for a, e in ((-18, -14.6), (-6, -18.6), (6, -18.6), (18, -14.6))]; c.turn = old
         if pose == 'hurt': stars(c, m + 38, 16, 2); [c.dots.append((x, v, '62d858', 3, 3)) for x, v in ((8, 30), (14, 18), (4, 52), (100, 50))]
@@ -138,15 +139,15 @@ def chief():
 def beast(name, PELT, PALE, eye, cursed=False):
     up_ = 12 if cursed else 0
     def draw(pose):
-        down, hurt = pose == 'down', pose == 'hurt'; f = int(pose) if pose.isdigit() else 0; w, h = (132, 62) if down else (170, 100 + up_) if pose == 'strike' else (132, 112 + up_) if pose in ACTS else (126, 98 + up_); c = Clay(w, h); g = h - 4; m = 52; low = {'ready': 7, 'down': 24}.get(pose, 0) + f % 2 * 1; Y = lambda v: g - 88 + v + low; shade(m, g, 38, 4)
-        far = [mix(a, NIGHT[1], .34) for a in PELT]; stride = {2: 6, 3: -6}.get(f, 0); coat = lambda amp=.75, a=16, n=8, t=2.4, sd=0: fur(amp, a, n, t, sd)
+        down, hurt = pose == 'down', pose == 'hurt'; f = frame(pose); w, h = (132, 62) if down else (170, 100 + up_) if pose == 'strike' else (132, 112 + up_) if pose in ACTS else (126, 98 + up_); c = Clay(w, h); g = h - 4; m = 52; low = {'ready': 7, 'down': 24}.get(pose, 0) + dip(f); Y = lambda v: g - 88 + v + low; shade(m, g, 38, 4)
+        far = [mix(a, NIGHT[1], .34) for a in PELT]; coat = lambda amp=.75, a=16, n=8, t=2.4, sd=0: fur(amp, a, n, t, sd)
         def leg(x, top, near, back, foot=None):
-            r = PELT if near else far; z = 8 if near else -10; d = stride * (1 if near else -1) * (1 if back else -1); fx, fy = foot or (x + (2 if back else 1) + d, g - (3.4 if d > 0 else 1.4)); kx, ky = ((x + fx) / 2 + (-4.6 if back else 2.6), (top + fy) / 2 + (2 if back else -1)); q = c.lump(z=z, tex=coat(.5, 84, 7, 2.2)); q.limb(r, (x, top, 8.6 if back else 7), (kx, ky, 4.6), (fx - 1, fy - 5, 3.3), (fx + 1, fy - 1.6, 3.6)); p_ = c.lump(z=z + 2); p_.ball(r, fx + 3, fy - 1.6, 5.4, 2.8); [p_.limb(BONE if not cursed else HORN, (fx + 5 + i * 2, fy - .8, 1), (fx + 7.4 + i * 2, fy + .8, .4)) for i in (-1, 0, 1)]
+            r = PELT if near else far; z = 8 if near else -10; d, lift = tread(f, near == back, 6, 2 if f < 10 else 5); fx, fy = foot or (x + (2 if back else 1) + d, g - 1.4 - lift); kx, ky = ((x + fx) / 2 + (-4.6 if back else 2.6), (top + fy) / 2 + (2 if back else -1)); q = c.lump(z=z, tex=coat(.5, 84, 7, 2.2)); q.limb(r, (x, top, 8.6 if back else 7), (kx, ky, 4.6), (fx - 1, fy - 5, 3.3), (fx + 1, fy - 1.6, 3.6)); p_ = c.lump(z=z + 2); p_.ball(r, fx + 3, fy - 1.6, 5.4, 2.8); [p_.limb(BONE if not cursed else HORN, (fx + 5 + i * 2, fy - .8, 1), (fx + 7.4 + i * 2, fy + .8, .4)) for i in (-1, 0, 1)]
         if down: [c.lump(z=zz, tex=coat(.5, 10)).limb(r, (x, g - 14, 7), (x + d, g - 6, 4.4), (x + d * 1.9, g - 3, 3.4)) for x, d, zz, r in ((30, -10, 9, PELT), (40, -8, -4, far), (70, 12, 9, PELT), (80, 13, -4, far))]
         elif pose == 'strike': c.pose(-9, 34, g, 3, -2); leg(38, Y(56), 0, True, (28, g)); leg(30, Y(56), 1, True, (20, g + 2)); leg(76, Y(52), 0, False, (104, Y(52))); leg(70, Y(54), 1, False, (102, Y(64)))
         elif hurt: c.pose(-10, 34, g, -2, 0); leg(38, Y(56), 0, True); leg(30, Y(56), 1, True); leg(74, Y(52), 0, False, (88, Y(76))); leg(68, Y(54), 1, False, (82, Y(82)))
         else: leg(40, Y(56), 0, True); leg(76, Y(54), 0, False); leg(30, Y(56), 1, True); leg(68, Y(56), 1, False)
-        wag = {'roar': -5, 'ready': 5}.get(pose, f % 2 * 2); t = c.lump(z=-3, tex=coat(1.1, -120, 9, 2.2)); tip = [(24, Y(48), 5), (13, Y(47), 7.4), (6, Y(38) + wag * .5, 8), (3, Y(26) + wag, 5.6), (7, Y(16) + wag, 1)] if not down else [(24, g - 14, 5), (13, g - 9, 6), (4, g - 5, 4), (-3, g - 3, 1)]; t.limb(PELT, *tip)
+        wag = {'roar': -5, 'ready': 5}.get(pose, dip(f) * 2); t = c.lump(z=-3, tex=coat(1.1, -120, 9, 2.2)); tip = [(24, Y(48), 5), (13, Y(47), 7.4), (6, Y(38) + wag * .5, 8), (3, Y(26) + wag, 5.6), (7, Y(16) + wag, 1)] if not down else [(24, g - 14, 5), (13, g - 9, 6), (4, g - 5, 4), (-3, g - 3, 1)]; t.limb(PELT, *tip)
         if not down: c.lump(z=0, tex=coat(.8, -110, 7, 2)).limb(PALE, (5, Y(28) + wag, 3.6), (6, Y(19) + wag, 1))
         b_ = c.lump(tex=coat(.95, 14, 10, 2.6), paint=lambda x, e: PALE if e > Y(61) + 2 * math.sin(x * .7) else None); b_.ball(PELT, 32, Y(50), 14.6, 13); b_.ball(PELT, 47, Y(51), 17, 11.4); b_.ball(PELT, 65, Y(47), 15.6, 16)
         hx, hy = {'roar': (87, Y(20)), 'ready': (92, Y(42)), 'strike': (94, Y(34)), 'hurt': (84, Y(26)), 'down': (96, g - 13)}.get(pose, (90, Y(28)))
@@ -224,7 +225,7 @@ def elder():
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a)); R_ = lambda u, v: (x + u * ca - v * sa, y + u * sa + v * ca); q = [R_(0, -h), R_(w, -h * .4), R_(w * .82, h * .5), R_(0, h), R_(-w * .82, h * .5), R_(-w, -h * .4)]; mid = R_(-w * .12, -h * .26)
         for i in range(6): c.lump(z=z, tex=(lambda t: lambda u, v: t + (noise(u / 3, v / 5, 2) - .5) * .7)((.9, -.9, -1.5, -.7, .5, 1.5)[i])).slab(ramp, [q[i], q[(i + 1) % 6], mid], rise=.8)
     def draw(pose):
-        down, hurt, soul = pose == 'down', pose == 'hurt', pose == 'soul'; f = int(pose) if pose.isdigit() else 0; w, h = (128, 62) if down else (166, 118) if pose == 'strike' else (136, 124) if pose in ACTS else (124, 112); c = Clay(w, h); g = h - 4; m = 62; k = (0, 1.6, 2.6, .8)[f]; Y = lambda v: g - 106 + v + k; shade(m, g, 26 if not down else 46, 4)
+        down, hurt, soul = pose == 'down', pose == 'hurt', pose == 'soul'; f = frame(pose); w, h = (128, 62) if down else (166, 118) if pose == 'strike' else (136, 124) if pose in ACTS else (124, 112); c = Clay(w, h); g = h - 4; m = 62; k = hover(f, (0, 1.6, 2.6, .8)); Y = lambda v: g - 106 + v + k; shade(m, g, 26 if not down else 46, 4)
         if down:
             for i, (x, y, a, b_, t) in enumerate(((16, 44, 7, 14, 74), (30, 40, 9, 16, -58), (52, 40, 11, 19, 32), (76, 42, 10, 16, 64), (96, 45, 8, 13, -78), (112, 49, 5, 8, 86), (40, 50, 5, 9, 88), (66, 50, 6, 10, -84), (6, 52, 3, 6, 40))): gem(c, x, g - 58 + y, a, b_, i % 4 * 3, t, DEEP if i % 3 == 0 else ICE)
             _look(c, 46, g - 24, pose, 2); _look(c, 57, g - 23, pose, 2, far=True); c.fire(); return m, g + 1
@@ -233,7 +234,7 @@ def elder():
         for x, y, a, b_, t, rm in ((-17, 76, 6, 14, 14, DEEP), (17, 76, 6, 14, -14, DEEP), (0, 82, 8, 19, 0, ICE), (-9, 82, 5, 13, 8, ICE), (9, 82, 5, 13, -8, ICE)): gem(c, m + x, Y(y), a, b_, -2 + (x == 0) * 4, t, rm)
         gem(c, m, Y(52), 25, 31, 0, 0); gem(c, m - 17, Y(57), 9, 17, 9, 14, DEEP); gem(c, m + 18, Y(57), 8.6, 16, 9, -14, DEEP); gem(c, m, Y(68), 11, 15, 12)
         for d, z in ((1, -4), (-1, 15)):                               # shoulders and loose hands
-            gem(c, m + d * 29, Y(44), 9, 13, z + 2, d * 24, DEEP); hx, hy = {'roar': (d * 48, 24), 'ready': (d * 40, 16), 'strike': (62 if d > 0 else 50, 60 if d > 0 else 76), 'hurt': (d * 50, 38)}.get(pose, (d * (43 + f % 2), 68 + d * (f % 2) * 2)); hx += m; hy = Y(hy); [gem(c, hx + a * d, hy + e, a2, e2, z + 8 + i, t * d, ICE if i else DEEP) for i, (a, e, a2, e2, t) in enumerate(((0, 0, 7.6, 9, 10), (5.4, 7, 2.8, 6.6, -20), (0, 10, 2.8, 7, 0), (-5.4, 7, 2.6, 6, 20)))]
+            gem(c, m + d * 29, Y(44), 9, 13, z + 2, d * 24, DEEP); hx, hy = {'roar': (d * 48, 24), 'ready': (d * 40, 16), 'strike': (62 if d > 0 else 50, 60 if d > 0 else 76), 'hurt': (d * 50, 38)}.get(pose, (d * (43 + dip(f)), 68 + d * dip(f) * 2)); hx += m; hy = Y(hy); [gem(c, hx + a * d, hy + e, a2, e2, z + 8 + i, t * d, ICE if i else DEEP) for i, (a, e, a2, e2, t) in enumerate(((0, 0, 7.6, 9, 10), (5.4, 7, 2.8, 6.6, -20), (0, 10, 2.8, 7, 0), (-5.4, 7, 2.6, 6, 20)))]
         ht = c.lump(z=31, gloss=1.6); ht.ball(EMBER, m, Y(70), 4.8, 5.8); lamp(m, Y(68), 60, 'f')
         fx, fy = m, Y(45); fc = c.lump(z=17); fc.slab(['0e2050', '16306c', '1e4488', '2c5ca8', '3c74c0', '4c8cd4'], [(fx - 16, fy - 7), (fx, fy - 11), (fx + 16, fy - 7), (fx + 13, fy + 8), (fx, fy + 15), (fx - 13, fy + 8)], rise=2)
         if alive(pose): look(c, fx - 10, fy - 4, pose, 2.4, 'fff0a0', brow='0e2050'); look(c, fx + 5, fy - 4, pose, 2.4, 'fff0a0', True, brow='0e2050')
@@ -242,7 +243,7 @@ def elder():
         if pose in ('roar', 'strike'): p, q = c.turn(fx - 7, fy + 7), c.turn(fx + 7, fy + 7); (jaw(c, p, q, (0, 7), True, 4, '66c6f8') if c.k > 1 else c.mark(round(fx - 6), round(fy + 6), '0a1434', 12, 5))
         c.turn = Turn()
         if not soul:
-            for i, rm in enumerate((EMBER, LEAF, ['5a7ae0', '86a8f8', 'b0d0ff', 'd4eaff', 'f0faff', 'ffffff'])): t = math.radians(i * 120 + {'1': 14, '2': 28, '3': 42, 'roar': 60, 'ready': 80, 'strike': 100}.get(pose, 0) - 60); x, y = m + math.cos(t) * 52, Y(50) + math.sin(t) * 17; z = 40 if math.sin(t) > 0 else -14; q = c.lump(z=z, gloss=1.4); q.ball(rm, x, y, 4.6, 4.6); [q.ball(rm, m + math.cos(t - j * .13) * 52, Y(50) + math.sin(t - j * .13) * 17, 3.6 - j * .7, 3.2 - j * .7) for j in range(1, 5)]; lamp(x, y, 34, 'fgc'[i])
+            for i, rm in enumerate((EMBER, LEAF, ['5a7ae0', '86a8f8', 'b0d0ff', 'd4eaff', 'f0faff', 'ffffff'])): t = math.radians(i * 120 + {'1': 14, '2': 28, '3': 42, 'roar': 60, 'ready': 80, 'strike': 100, **{p: 26 * math.sin(i * math.pi / 4) for i, p in enumerate(STEPS)}}.get(pose, 0) - 60); x, y = m + math.cos(t) * 52, Y(50) + math.sin(t) * 17; z = 40 if math.sin(t) > 0 else -14; q = c.lump(z=z, gloss=1.4); q.ball(rm, x, y, 4.6, 4.6); [q.ball(rm, m + math.cos(t - j * .13) * 52, Y(50) + math.sin(t - j * .13) * 17, 3.6 - j * .7, 3.2 - j * .7) for j in range(1, 5)]; lamp(x, y, 34, 'fgc'[i])
         if hurt: stars(c, 108, 14, 2); [gem(c, x, y, 2.4, 4, 30, t) for x, y, t in ((10, 20, 30), (18, 8, 70), (112, 40, 20))]
         if pose == 'strike': hit = m + 80; dust(c, hit, g - 3, 20, 1.6); [gem(c, hit + a, g - n * .7, n * .24, n, 44 + i, t, ICE if i % 2 else DEEP) for i, (a, n, t) in enumerate(((-20, 12, -20), (-9, 22, -9), (3, 28, 2), (14, 20, 12), (23, 11, 24)))]; lamp(hit, g - 14, 110, 'c')
         c.fire(); lamp(m, Y(44), 80, 'c'); return m, g + 1
@@ -253,13 +254,13 @@ def elder():
 def lich():
     ROBE = ['0e1030', '1c2256', '303a84', '4c5cae', '7c90d4', 'c0d0f4']; TRIM = GOLD
     def draw(pose):
-        down, hurt, soul = pose == 'down', pose == 'hurt', pose == 'soul'; f = int(pose) if pose.isdigit() else 0; w, h = (128, 60) if down else (166, 126) if pose == 'strike' else (124, 132) if pose in ACTS else (112, 116); c = Clay(w, h); g = h - 4; m = 50 if not down else 60; k = (0, 1.6, 2.4, .6)[f]; Y = lambda v: g - 106 + v + k; shade(m, g, 24 if not down else 46, 4); fold = lambda x, v: 1.1 * math.sin((x - m) * .46 + v * .03)
+        down, hurt, soul = pose == 'down', pose == 'hurt', pose == 'soul'; f = frame(pose); w, h = (128, 60) if down else (166, 126) if pose == 'strike' else (124, 132) if pose in ACTS else (112, 116); c = Clay(w, h); g = h - 4; m = 50 if not down else 60; k = hover(f, (0, 1.6, 2.4, .6)); Y = lambda v: g - 106 + v + k; shade(m, g, 24 if not down else 46, 4); fold = lambda x, v: 1.1 * math.sin((x - m) * .46 + v * .03)
         if down:
             b_ = c.lump(tex=lambda x, v: math.sin(x * .3)); b_.ball(ROBE, 48, g - 8, 38, 9); b_.ball(ROBE, 70, g - 11, 22, 11); b_.ball(ROBE, 20, g - 6, 15, 6); c.lump(z=6).limb(TRIM, (12, g - 3, 1.2), (56, g - 2, 1.2), (88, g - 5, 1.2)); q = c.lump(z=16); q.ball(BONE, 94, g - 10, 10, 9); q.ball(BONE, 102, g - 5, 6, 4.4); _look(c, 89, g - 13, pose, 2); _look(c, 98, g - 12, pose, 2, far=True); cr = c.lump(z=18); cr.slab(TRIM, [(108, g - 2), (112, g - 16), (117, g - 9), (122, g - 15), (122, g - 2)], rise=2); c.lump(z=20).limb(WOOD, (6, g - 2, 1.6), (60, g - 4, 1.6)); c.fire(); return m, g + 1
         lean = {'hurt': -11, 'ready': -6, 'strike': 10, 'roar': -3}.get(pose, 0); c.pose(lean, m, Y(94))
-        hem = [(m + 27 - i * 5.4, g - (6 if (i + f) % 2 else 0) - k * .4) for i in range(11)]; back = c.lump(z=-10, tex=fold); back.slab(NIGHT, [(m - 14, Y(36)), (m + 14, Y(36)), (m + 27, Y(76)), (m + 31, g - 3), (m + 18, g - 7), (m, g - 2), (m - 18, g - 7), (m - 32, g - 3), (m - 28, Y(76))], rise=5)
+        hem = [(m + 27 - i * 5.4, g - (3 + 3 * wave_at(f, i * 2.2, (i + f) % 2 * 2 - 1)) - k * .4) for i in range(11)]; back = c.lump(z=-10, tex=fold); back.slab(NIGHT, [(m - 14, Y(36)), (m + 14, Y(36)), (m + 27, Y(76)), (m + 31, g - 3), (m + 18, g - 7), (m, g - 2), (m - 18, g - 7), (m - 32, g - 3), (m - 28, Y(76))], rise=5)
         t = c.lump(tex=fold); t.slab(ROBE, [(m - 12, Y(40)), (m + 13, Y(40)), (m + 16, Y(66)), (m + 27, g - 5), *hem, (m - 27, g - 5), (m - 16, Y(66))], rise=9); t.ball(ROBE, m, Y(48), 14, 11); t.ball(ROBE, m, Y(92), 20, 12); st = c.lump(z=13, tex=fold); st.slab(CRIMSON, [(m - 4, Y(46)), (m + 7, Y(46)), (m + 8.6, g - 8), (m + 2, g - 3), (m - 6, g - 8)], rise=2.4); [c.lump(z=15).limb(TRIM, (m + a, Y(46), .9), (m + b_, g - 8, .9)) for a, b_ in ((-4.4, -6.4), (7.4, 9))]; [c.lump(z=17, gloss=1).ball(SOUL, m + 1.6, Y(v), 1.8, 2) for v in (62, 74, 86)]; belt = c.lump(z=17); belt.limb(TRIM, (m - 14, Y(57), 1.7), (m + 1, Y(59.6), 1.9), (m + 15, Y(57), 1.7)); c.lump(z=20).ball(BONE, m + 1.4, Y(59.4), 3.2, 3)
-        near = {'roar': (-33, 34), 'ready': (-25, 42), 'strike': (-22, 66), 'hurt': (-31, 40)}.get(pose, (-25 - f % 2, 66)); fr = {'roar': (33, 40), 'ready': (26, 30), 'strike': (40, 50), 'hurt': (32, 48)}.get(pose, (29, 58))
+        near = {'roar': (-33, 34), 'ready': (-25, 42), 'strike': (-22, 66), 'hurt': (-31, 40)}.get(pose, (-25 - dip(f), 66)); fr = {'roar': (33, 40), 'ready': (26, 30), 'strike': (40, 50), 'hurt': (32, 48)}.get(pose, (29, 58))
         def sleeve(z, d, end): x, y = m + end[0], Y(end[1]); q = c.lump(z=z, tex=fold); q.limb(ROBE, (m + d * 12, Y(45), 6.4), ((m + d * 12 + x) / 2 + d * 3, (Y(45) + y) / 2 + 3, 6.6), (x - d * 3, y, 7.6)); q.limb(TRIM, (x - d * 1 - 3, y - 7, 1.1), (x + d * 1 + 1, y + 7.4, 1.1), z=5); n = c.lump(z=z + 6); n.ball(BONE, x + d * 3, y, 3.6, 3.2); [n.limb(BONE, (x + d * 4, y - 2 + i * 2, 1.1), (x + d * 9, y - 3.4 + i * 3.2, .6)) for i in range(3)]; return x + d * 3, y
         sx, sy = sleeve(-3, 1, fr)
         if not soul:                                                    # the staff stands on the ground, or points at you
@@ -273,7 +274,7 @@ def lich():
         c.lump(z=31).ball([INK] * 6, hx + 1.6, hy + 6, 1.3, 1.8, rz=.4); [c.mark(round(hx - 4 + i * 2.6), round(hy + 9 + gape * .3), '5c4650', 1, round(3 + gape)) for i in range(6)]; bd = c.lump(z=15, tex=fur(1, 86, 7, 1.6)); [bd.tuft(SNOW, hx + a, hy + 11 + gape, 13 - abs(a) * .9, 92 - a * 2, 2.2) for a in (-5, -2, 1, 4, 7)]
         q = c.lump(z=27, tex=lambda x, v: .4 * math.sin(x)); q.slab(TRIM, [(hx - 11, hy - 4), (hx - 14, hy - 17), (hx - 7, hy - 11), (hx - 4, hy - 22), (hx + 1, hy - 12), (hx + 6, hy - 22), (hx + 8, hy - 11), (hx + 15, hy - 17), (hx + 11, hy - 4)], rise=2.2); q.limb(TRIM, (hx - 11, hy - 5, 1.8), (hx, hy - 3.6, 1.8), (hx + 11, hy - 5, 1.8), z=2); [c.lump(z=33, gloss=1.4).ball(SOUL, hx + a, hy - 5 + (a == 0), 1.8, 1.8) for a in (-6.4, 0, 6.4)]
         c.turn = Turn()
-        if not soul and not hurt: bx, by = m - 38, Y(74 + math.sin(f * 1.6) * 2) if pose not in ('roar', 'ready') else Y(58); bk = c.lump(z=22); bk.slab(CRIMSON, [(bx - 13, by - 3), (bx, by), (bx + 13, by - 3), (bx + 13, by + 7), (bx, by + 10), (bx - 13, by + 7)], rise=1.6); [c.lump(z=24).slab(['8a7a5a', 'b8a880', 'dccca0', 'f4e8c4', 'fffbe6', 'ffffff'], [(bx, by - 1), (bx + d * 6, by - 5), (bx + d * 12, by - 4), (bx + d * 12, by + 4), (bx + d * 6, by + 3), (bx, by + 7)], rise=1) for d in (-1, 1)]; [c.dots.append((round(bx + a), round(by + e), '5a5a90', 5, 1)) for a in (-9, 3) for e in (-1, 1, 3)]; flame(c, bx, by - 14, 3.4, SOUL, 26); lamp(bx, by - 14, 44, 'g')        # an open book hangs beside him
+        if not soul and not hurt: bx, by = m - 38, Y(74 + wave_at(f, 0, math.sin(f * 1.6)) * 2) if pose not in ('roar', 'ready') else Y(58); bk = c.lump(z=22); bk.slab(CRIMSON, [(bx - 13, by - 3), (bx, by), (bx + 13, by - 3), (bx + 13, by + 7), (bx, by + 10), (bx - 13, by + 7)], rise=1.6); [c.lump(z=24).slab(['8a7a5a', 'b8a880', 'dccca0', 'f4e8c4', 'fffbe6', 'ffffff'], [(bx, by - 1), (bx + d * 6, by - 5), (bx + d * 12, by - 4), (bx + d * 12, by + 4), (bx + d * 6, by + 3), (bx, by + 7)], rise=1) for d in (-1, 1)]; [c.dots.append((round(bx + a), round(by + e), '5a5a90', 5, 1)) for a in (-9, 3) for e in (-1, 1, 3)]; flame(c, bx, by - 14, 3.4, SOUL, 26); lamp(bx, by - 14, 44, 'g')        # an open book hangs beside him
         if hurt: stars(c, 98, 14, 2)
         if pose == 'roar': [flame(c, m + a, Y(e), 3.4, SOUL, 34, seed=a) for a, e in ((-46, 26), (52, 22), (-40, 6), (44, 2))]
         if pose == 'strike': x, y = m + 78, Y(70); [flame(c, x + a, y + e, r, SOUL, 44 + a * .1, .5) for a, e, r in ((0, 0, 11), (16, 6, 7), (-14, 6, 6), (22, -10, 4))]; lamp(x, y, 120, 'g')
@@ -306,7 +307,7 @@ def phantom_knight():
 def abyss_lord():
     SHELL = ['0c0814', '1c1226', '34203c', '563454', '86546e', 'c88c94']; FLESH = ['1a0a24', '361444', '5a2468', '863c88', 'b868ac', 'e8a8cc']; RIM = ['6a0c1c', 'b41c24', 'f0482a', 'ff8a3c', 'ffcc6a', 'fff4c0']
     def draw(pose):
-        down, hurt, soul = pose == 'down', pose == 'hurt', pose == 'soul'; f = int(pose) if pose.isdigit() else 0; w, h = (158, 70) if down else (200, 138) if pose == 'strike' else (168, 156) if pose in ACTS else (152, 142); c = Clay(w, h); g = h - 4; m = 76; k = (0, 1.4, 2.4, .8)[f]; Y = lambda v: g - 124 + v + k; shade(m, g, 44 if not down else 64, 5); fold = lambda x, v: 1.1 * math.sin((x - m) * .34 + v * .04)
+        down, hurt, soul = pose == 'down', pose == 'hurt', pose == 'soul'; f = frame(pose); w, h = (158, 70) if down else (200, 138) if pose == 'strike' else (168, 156) if pose in ACTS else (152, 142); c = Clay(w, h); g = h - 4; m = 76; k = hover(f, (0, 1.4, 2.4, .8)); Y = lambda v: g - 124 + v + k; shade(m, g, 44 if not down else 64, 5); fold = lambda x, v: 1.1 * math.sin((x - m) * .34 + v * .04)
         def arm(z, *pts, ramp=FLESH): c.lump(z=z, tex=fur(.7, 20, 6, 3), paint=lambda x, v: SHELL if noise(x / 6, v / 5, 7) > .66 else None).limb(ramp, *pts)
         if down:
             for i in range(7): x = 14 + i * 21; arm(-2 + i % 3 * 5, (m, g - 14, 7), ((m + x) / 2, g - 18 + i % 3 * 6, 5), (x, g - 5, 3.4), (x + (8 if x > m else -8), g - 9, .8))
@@ -314,15 +315,15 @@ def abyss_lord():
         else:
             if not soul:                                                # the eclipse behind its head
                 r = 40 if pose != 'roar' else 44; cx, cy = m + 2, Y(40); q = c.lump(z=-40, tex=fur(.5, 30, 6, 4)); [q.limb(RIM, (cx + math.cos(a) * r, cy + math.sin(a) * r, 2.3 + .9 * math.sin(a * 5 + f)), (cx + math.cos(a + .14) * r, cy + math.sin(a + .14) * r, 2.3 + .9 * math.sin(a * 5 + .7 + f))) for a in (i * .1257 for i in range(50))]
-                for i in range(12): a = i * math.pi / 6 + f * .13 + .2; n = 8 + 5 * (i % 2) + (4 if pose == 'roar' else 0); c.lump(z=-41).limb(RIM, (cx + math.cos(a) * (r + 1), cy + math.sin(a) * (r + 1), 2.2), (cx + math.cos(a + .1) * (r + n), cy + math.sin(a + .1) * (r + n), .3))
+                for i in range(12): a = i * math.pi / 6 + (f * .13 if f < 10 else (f - 10) * math.pi / 24) + .2; n = 8 + 5 * (i % 2) + (4 if pose == 'roar' else 0); c.lump(z=-41).limb(RIM, (cx + math.cos(a) * (r + 1), cy + math.sin(a) * (r + 1), 2.2), (cx + math.cos(a + .1) * (r + n), cy + math.sin(a + .1) * (r + n), .3))
                 lamp(cx, cy, 80, 'f')
             for i in range(8):                                          # it stands on a knot of arms
-                d = -1 if i % 2 else 1; n = i // 2; wv = math.sin(f * 1.6 + i * 1.3) * 2.4; x0, r0 = m + d * (4 + n * 5), 8.6 - n * .7; x1 = m + d * (13 + n * 12.5); low = g - 5 - (3 - n) * .6; z = 16 - n * 7 + (d < 0) * 2
+                d = -1 if i % 2 else 1; n = i // 2; wv = wave_at(f, i * 1.3, math.sin(f * 1.6 + i * 1.3)) * 2.4; x0, r0 = m + d * (4 + n * 5), 8.6 - n * .7; x1 = m + d * (13 + n * 12.5); low = g - 5 - (3 - n) * .6; z = 16 - n * 7 + (d < 0) * 2
                 pts = [(x0, Y(90), r0), (m + d * (10 + n * 10), Y(103), r0 * .86), (x1, low, r0 * .66), (x1 + d * 8, low + 1, r0 * .48), (x1 + d * 13, low - 5 + wv, r0 * .36), (x1 + d * 10, low - 11 + wv, r0 * .26), (x1 + d * 6, low - 8 + wv, .7)]; arm(z, *pts)
                 [c.lump(z=z + r0 * .8, soft=.3).ball(['b868ac', 'e8a8cc', 'e8a8cc', 'fcd8e8', 'ffffff', 'ffffff'], x0 + (x1 - x0) * t + d * 1.4, Y(90) + (low - Y(90)) * t ** 1.3 + 2, 1.6 - t * .5, 1.3 - t * .4) for t in (.34, .52, .7, .86)]
             lean = {'hurt': -8, 'ready': -6, 'strike': 9}.get(pose, 0); c.pose(lean, m, Y(100)); base = c.turn
             r_ = c.lump(z=0, tex=fold); r_.slab(NIGHT, [(m - 15, Y(62)), (m + 16, Y(62)), (m + 27, Y(92)), (m + 33, Y(112)), (m + 20, Y(107)), (m + 10, Y(116)), (m, Y(108)), (m - 11, Y(116)), (m - 20, Y(107)), (m - 34, Y(112)), (m - 28, Y(92))], rise=9); [c.lump(z=11).slab(SHELL, [(m + a - 6, Y(74)), (m + a + 6, Y(74)), (m + a * 1.3 + 5, Y(92)), (m + a * 1.4, Y(98)), (m + a * 1.3 - 5, Y(92))], rise=2.6) for a in (-13, 1, 15)]
-            hands = {'roar': ((52, 28), (-50, 26)), 'ready': ((40, 12), (-44, 40)), 'strike': ((66, 82), (-34, 88)), 'hurt': ((54, 56), (-52, 50))}.get(pose, ((44, 84 + f % 2 * 2), (-43, 84 - f % 2 * 2)))
+            hands = {'roar': ((52, 28), (-50, 26)), 'ready': ((40, 12), (-44, 40)), 'strike': ((66, 82), (-34, 88)), 'hurt': ((54, 56), (-52, 50))}.get(pose, ((44, 84 + dip(f) * 2), (-43, 84 - dip(f) * 2)))
             for (hx, hy), d, z in ((hands[0], 1, -8), (hands[1], -1, 18)):
                 ex, ey = d * 38, (46 if hy < 60 else 66); arm(z, (m + d * 21, Y(52), 9), (m + ex, Y(ey), 7), (m + hx, Y(hy), 6)); q = c.lump(z=z + 3); q.limb(SHELL, (m + (ex + hx) / 2 - d, Y((ey + hy) / 2), 8), (m + hx, Y(hy), 7.4)); [c.lump(z=z + 2).limb(HORN, (m + (ex + hx) / 2 + d * 4, Y((ey + hy) / 2 + i * 6 - 3), 1.8), (m + (ex + hx) / 2 + d * 13, Y((ey + hy) / 2 + i * 6 - 9), .4)) for i in (0, 1)]
                 n = c.lump(z=z + 8); n.ball(SHELL, m + hx, Y(hy) + 4, 7.6, 6.6); up = -1 if hy < 50 else 1; [n.limb(SHELL, (m + hx + a, Y(hy) + 4 + up * 4, 2.6), (m + hx + a * 1.7 + d, Y(hy) + 4 + up * 11, 1.9)) or c.lump(z=z + 10).limb(BONE, (m + hx + a * 1.7 + d, Y(hy) + 4 + up * 11, 1.7), (m + hx + a * 1.6 + d * 2, Y(hy) + 4 + up * 18, .4)) for a in (-5, 0, 5)]
@@ -345,7 +346,7 @@ def abyss_lord():
 
 def gather():
     """Fills DRAW with the raid bosses and the floor bosses; nothing is drawn yet."""
-    monsters.cast, monsters.look, monsters.mouth = DRAW.__setitem__, look, mouth
+    monsters.cast, monsters.look, monsters.mouth = lambda name, draw, walks=False: DRAW.update({name: draw}), look, mouth
     monsters.bosses(); slime_king(); chief(); skeleton_lord(); warlord(); elder(); lich(); phantom_knight(); abyss_lord()
     beast('boss_ALPHA_WOLF', ['1c2040', '38406a', '5e6c98', '8c9cc0', 'c0d0e6', 'f4faff'], ['5a6488', '8c98b4', 'bcc8d8', 'dfe8f0', 'f6fbff', 'ffffff'], '58d8ff'); beast('boss_CURSED_ALPHA', ['140e28', '2a1f4e', '463678', '66509e', '8f76c8', 'c0a6ee'], ['140c22', '2a1840', '46285e', '683c80', '9058a4', 'c088cc'], 'ff4a5a', True)
 
@@ -354,7 +355,7 @@ gather()
 
 def small(name):
     """One floor boss as it walks about, in every pose, with its lamps."""
-    clay.SCALE = 1; kit.parts.clear(); kit.lamps.clear(); cast_at_home(name, DRAW[name]); return finish.all_of(kit.parts), dict(kit.lamps)
+    clay.SCALE = 1; kit.parts.clear(); kit.lamps.clear(); cast_at_home(name, DRAW[name], True); return finish.all_of(kit.parts), dict(kit.lamps)
 
 
 def wave():

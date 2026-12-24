@@ -128,6 +128,34 @@ class Clay:
         for paint in s.after: paint(kit.d, K)
 
 
+# One leg's round while it walks: how far ahead of the body the foot is and how high off the ground. The other leg is half a round behind.
+GAIT = ((1, 0), (.6, 0), (0, 0), (-.6, 0), (-1, .3), (-.8, .7), (0, 1), (.8, .7)); STEPS = tuple(str(10 + i) for i in range(len(GAIT)))
+
+
+def frame(pose): return int(pose) if pose.isdigit() else 0
+
+
+def tread(f, leads, far, high):
+    """Where a foot is, and its lift. leads: it belongs to the leg, or the pair of legs, that goes first."""
+    if f < 10: d = {2: far, 3: -far}.get(f, 0) * (1 if leads else -1); return d, high if d > 0 else 0
+    d, e = GAIT[(f - 10 + (0 if leads else 4)) % 8]; return d * far, e * high
+
+
+def dip(f):
+    """0 to 1: how far the body has sunk with its breath, or between two steps."""
+    return f % 2 if f < 10 else (1 + math.cos(math.pi * (f - 10) / 2)) / 2
+
+
+def hover(f, four):
+    """How low something in the air hangs: one of four, or a whole smooth sway while it moves."""
+    return four[f] if f < 10 else max(four) * (1 - math.cos(math.pi * (f - 10) / 4)) / 2
+
+
+def wave_at(f, late, still):
+    """-1 to 1: cloth or a tail that waves once in every whole walk; still is what it does standing."""
+    return still if f < 10 else math.sin((f - 10) * math.pi / 4 + late)
+
+
 def spirit(im, name, foot):
     """The white soul of a figure: the same shape in pale light, thinning to a wisp below."""
     src = im.convert('RGBA'); w, h = src.size; p = src.load(); box = [(x, y) for y in range(h) for x in range(w) if p[x, y][3] > 200]

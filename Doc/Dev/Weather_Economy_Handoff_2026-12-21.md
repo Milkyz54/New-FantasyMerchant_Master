@@ -1,4 +1,24 @@
-# บันทึกส่งต่องาน Fantasy Merchant · 21–24 ธันวาคม 2026
+# บันทึกส่งต่องาน Fantasy Merchant · 21–25 ธันวาคม 2026
+
+## 25 ธันวาคม 2026 · แก้จากที่ owner ลองเล่นสองรอบ (สาขา `fix/playtest-2026-12-25`)
+
+- **กล่องสอนเล่น**: `HighlightOverlay` วาดใหม่ด้วย `PixelUi` · เวลาอยู่ใน `CoachMarkHintRules` · กล่องหายไม่ได้ทำให้ผ่านข้อ ข้อยังรอการกระทำ (ข้อ 10 จบเมื่ออ่าน) · `Skip tutorial` บันทึก `coach_hints_off`
+- **ห้ามหยุดลำดับข้อเมื่อกด Skip**: ร้านวันแรกเปิดได้เพราะข้อ 2 กำลังทำงาน (`ProgressiveUIGatekeeperOnboardingBypassRules`)
+- **ข้อสังเกตที่ยังไม่แก้ (อ่านจากโค้ด)**: วันที่ 1 เปิดร้านแรกแล้วข้อ 2 จบทันที ร้านที่สองจึงล็อกจนวันที่ 2 แม้ข้อความข้อ 2 พูดถึงทั้ง Seed และ Materials เป็นพฤติกรรมเดิม
+- **ท่าเดิน**: ภาพชื่อ `{ฮีโร่}_walk-0..7` จาก `folk.py` (`GAIT`, `RISE`, `SWING`, `TRAIL`) · ฮีโร่อยู่ใน `Extras.png` พ่อค้าเป็นชั้นภาพ `body{0,1}-w0..7` ใน `Merchant.png` แล้ว `MerchantLook` ประกอบในเกม · `Rise` และ `Trail` ใน `MerchantLook` ต้องตรงกับ `folk.py` · ภาพเดิมทุกภาพไม่เปลี่ยนแม้แต่จุดเดียว
+- **จังหวะก้าว**: `WorldArtSkin.Walk` นับตามเวลา ความถี่ตามรากที่สองของความเร็ว ตัวละครที่ไม่มี `_walk` ยังใช้ 2 ภาพเดิม
+- **ความนิ่งกลางจอ**: `PlayerController` เปิด interpolation ทุกฉาก · `CameraFollow2D` ตาม `transform` แทน `Rigidbody2D.position` ยกเว้นตอนเพิ่งถูกย้ายที่
+- **หลอดเลือดและสตามินา**: คู่เดียวใน `PlayerVitalsGlobalHudBridge` สร้างครั้งเดียว ลำดับชั้น −1 จึงอยู่ใต้หน้าต่างทุกบาน · หลอดที่ฝังในฉาก Main ยังอยู่แต่ถูกปิด · ระหว่างข้ามฉากหลอดค้างค่าเดิมจนกว่า `PlayerVitalsScenePersistBridge` จะส่งค่าให้ฮีโร่ของฉากใหม่
+- **ลบไฟล์**: `PlayerHudRuntimeBootstrap` · `PlayerHudCombatAuthority` · `PlayerVitalsNumericHudBridge` · `PlayerVitalsSceneHudVisibilityBridge` · `PlayerVitalsGlobalHudRules` พร้อมเทสของมัน เพราะทำหน้าที่สลับหลอด 3 ชุดซึ่งไม่มีแล้ว
+- **หน้าต่างปิดเอง**: ใครเปิดหน้าต่างจากสิ่งในโลกให้เรียก `WindowReach.Keep(สิ่งนั้น, เปิดอยู่ไหม, ปิด)` · ระยะคือมากกว่าระหว่าง 2.5 หน่วยกับระยะตอนเปิดบวก 1.25 หรือยังอยู่ในวงของสิ่งนั้น
+- **หันหลัง (รอบสอง)**: ภาพชื่อ `{ฮีโร่}_back-0` ยืน และ `_back-1..8` เดิน จาก `folk.py` (`AWAY`, `behind`, `crown`) · ชั้นภาพพ่อค้าคือ `body{0,1}-a0..8` `crown{ทรง}-0..2` `extra{n}-a` · `WorldArtSkin.Faces` ตัดสินจาก `PlayerController.FacingDir` ขึ้นตรงเท่านั้นที่หันหลัง และไม่เปลี่ยนขณะ `CanMove` เป็น false · ไฟหัวไม้เท้าของ HR003 ย้ายข้างตาม (`Light`)
+- **ชาย/หญิง**: `figure(..., build='him'|'her')` และ `face(..., build=...)` ใน `folk.py` ใช้กับพ่อค้าเท่านั้น · ทรงเริ่มต้นชาย 0 หญิง 6 ใน `OnboardingCharacterCreateModal.UsualHair`
+- **มอนสเตอร์**: ภาพ `mob_MS00x_walk-0..7` อยู่ใน `World.png` และ `boss_{บอสประจำชั้น}_walk-0..7` อยู่ใน `Bosses.png` ซึ่งโตจาก 1024 เป็น 2048 แถว · `EnemyChaseAI.Pace` = 50/60 เพราะของเดิมเร็วตามเฟรมเรต ค่านี้รักษาความเร็วเดิมที่ 60 fps · `DungeonEnemyWallCollisionClamp.Around` หาทางเลียบกำแพง
+- **ของดรอป**: ย่อเฉพาะภาพ ระยะเก็บของ `DungeonItemPickup` ไม่เปลี่ยน
+- **ภาพเดิม**: เทียบทีละจุดกับ `9022d0e` แล้ว `World` และ `Bosses` ไม่เปลี่ยนเลย ส่วน `Extras` เปลี่ยนเฉพาะภาพ `_walk` ของ HR000 003 004 005 006 เพราะของในมือแกว่งตามแขน · `World.png` ใช้ไป 3,943 จาก 4,096 แถว เกือบเต็มแล้ว ภาพใหม่ควรลง `Extras`
+- **เทสที่เคยพึ่งลำดับ**: เทสดันเจี้ยนใน `EnemyCombatPlayModeTests` ทิ้งฉาก ฮีโร่ และค่าเลือดไว้ให้คลาสถัดไป ทำให้ ForcedSleep ForestScenery และ KappaBlessing ไม่ผ่านเมื่อรันต่อกัน (เกิดบน `9022d0e` ด้วย) ตอนนี้เก็บกวาดเองแล้ว
+- เทสใหม่: `CoachMarkHintRulesTests` · `CoachMarkHintPlayModeTests` · `WindowReachPlayModeTests` · `WarpHudPlayModeTests` · `WalkingLookPlayModeTests` · `WorldArtTests` เพิ่ม 4 ข้อ (เดิน 8 ภาพ ด้านหลัง มอนสเตอร์ ชาย/หญิง)
+- ผล: Mac 25 ธ.ค. 2026: EditMode 2,277 ผ่าน 0 ไม่ผ่าน 2 ข้าม (ตัวจำลองยาว) · PlayMode 166 ผ่านครบ (2 เทสเดินของมอนผ่านหลังแก้ให้ตัวเทสไม่เจอฮีโร่ค้างจากเทสก่อนหน้า)
 
 ## 24 ธันวาคม 2026 · ประตูสุดขอบแมพ มินิแมพ หมาคอร์กี้ ท่าโจมตี ภายในบ้านกับร้าน และภาษาอังกฤษทั้งเกม (Mac)
 

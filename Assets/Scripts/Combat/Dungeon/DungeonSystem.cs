@@ -58,7 +58,7 @@ namespace FantasyMerchant.Combat.Dungeon
         [SerializeField] private int clearRewardGold = 100;
         [SerializeField] private string returnSceneName = "Main";
         [SerializeField] private string exitButtonLabel = "Exit Dungeon";
-        [SerializeField] private Vector2 exitButtonAnchoredPosition = new Vector2(-110f, -45f);
+        [SerializeField] private Vector2 exitButtonAnchoredPosition = new Vector2(-380f, -16f);     // beside the minimap, not on it
         [SerializeField] private Vector2 exitButtonSize = new Vector2(180f, 42f);
         [SerializeField] private TextAsset dungeonItemDropCsv;
         [SerializeField] private string dungeonItemDropCsvPath = "Data/DungeonItemDropTable";
@@ -217,12 +217,7 @@ namespace FantasyMerchant.Combat.Dungeon
 
             if (exitButtonCanvasObject == null)
             {
-                exitButtonCanvasObject = new GameObject("DungeonExitCanvas");
-                Canvas canvas = exitButtonCanvasObject.AddComponent<Canvas>();
-                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                canvas.sortingOrder = 32000;
-                exitButtonCanvasObject.AddComponent<CanvasScaler>();
-                exitButtonCanvasObject.AddComponent<GraphicRaycaster>();
+                exitButtonCanvasObject = UI.PixelUi.Overlay(null, "DungeonExitCanvas", 32000).gameObject;
             }
 
             if (exitDungeonButton == null)

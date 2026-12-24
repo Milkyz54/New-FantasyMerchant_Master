@@ -23,6 +23,10 @@ namespace FantasyMerchant.UI
         public static readonly string[] ExtraNames = { "None", "Glasses", "Straw Hat", "Headband", "Flower", "Feather", "Eye Patch", "Beret", "Circlet", "Witch Hat" };
         public static readonly string[] BodyNames = { "Male", "Female" };
 
+        /// <summary>The cut each of them wears until the player picks one: short for him, long for her.</summary>
+        private static readonly int[] UsualHair = { 0, 6 };
+        private const string PantsCaption = "Pants", SkirtCaption = "Skirt";
+
         private static Sprite plain;
         private static readonly Color Night = new(.055f, .035f, .04f, 1f), Board = new(.13f, .085f, .07f, 1f), Well = new(.075f, .048f, .045f, 1f);
         private static readonly Color Oak = new(.43f, .27f, .15f, 1f), Lamp = new(1f, .82f, .47f, 1f), Paper = new(.96f, .9f, .78f, 1f), Faded = new(.72f, .61f, .48f, 1f);
@@ -34,6 +38,8 @@ namespace FantasyMerchant.UI
         private readonly int[] chosen = new int[7];
         private readonly List<(Part part, int value, Image frame)> marks = new();
         private readonly Dictionary<Part, Text> words = new();
+        private Text legsCaption;
+        private bool ownHair;
         private Font font;
         private Canvas rootCanvas;
         private RectTransform panelRt;
@@ -98,8 +104,8 @@ namespace FantasyMerchant.UI
         private void Update()
         {
             if (!IsVisible || figure == null) return;
-            int beat = (int)(Time.unscaledTime / .22f) % 4;                              // strolls on the spot
-            Sprite frame = WorldArt.Get($"{MerchantLook.Id}-{(beat == 1 ? 1 : beat == 3 ? 2 : 0)}");
+            Sprite[] stroll = WorldArt.Frames(MerchantLook.Id + WorldArtSkin.WalkSuffix);   // on the spot
+            Sprite frame = stroll.Length > 0 ? stroll[(int)(Time.unscaledTime / .11f) % stroll.Length] : WorldArt.Get(MerchantLook.Id + "-0");
             if (frame == null) return;
             figure.sprite = frame;
             figure.rectTransform.sizeDelta = frame.rect.size * Pixel;
@@ -146,7 +152,7 @@ namespace FantasyMerchant.UI
             Names(panel, "Hair", Part.Hair, y -= 66f);
             Dyes(panel, "Hair Color", Part.HairColour, MerchantLook.Dye.Hair, y -= 66f);
             Dyes(panel, "Shirt", Part.Shirt, MerchantLook.Dye.Shirt, y -= 66f);
-            Dyes(panel, "Pants", Part.Trousers, MerchantLook.Dye.Trousers, y -= 66f);
+            legsCaption = Dyes(panel, PantsCaption, Part.Trousers, MerchantLook.Dye.Trousers, y -= 66f);
             Names(panel, "Accessory", Part.Extra, y -= 66f);
 
             Button confirm = Press(panel, "Confirm", new Vector2(RowX, -398f), new Vector2(360f, 62f), OnboardingEntryCopyRules.CharacterCreateConfirmLabel, 26,
@@ -193,9 +199,9 @@ namespace FantasyMerchant.UI
             }
         }
 
-        private void Dyes(Transform panel, string caption, Part part, MerchantLook.Dye kind, float y)
+        private Text Dyes(Transform panel, string caption, Part part, MerchantLook.Dye kind, float y)
         {
-            Caption(panel, caption, y);
+            Text title = Caption(panel, caption, y);
             for (int i = 0; i < MerchantLook.Choices; i++)
             {
                 int value = i;
@@ -206,6 +212,7 @@ namespace FantasyMerchant.UI
                 Plain(dye.image);
                 marks.Add((part, i, Plain(frame)));
             }
+            return title;
         }
 
         /// <summary>A sample of a colour, or the ring round the chosen one: the window kit must leave its colour alone.</summary>
@@ -233,13 +240,19 @@ namespace FantasyMerchant.UI
             words[part] = Label(panel, at, new Vector2(420f, 40f), 20, FontStyle.Bold, Paper, string.Empty);
         }
 
-        private void Caption(Transform panel, string text, float y) =>
-            Label(panel, new Vector2(RowX - RowWidth * .5f + 75f, y), new Vector2(150f, 40f), 18, FontStyle.Bold, Faded, text).alignment = TextAnchor.MiddleLeft;
+        private Text Caption(Transform panel, string text, float y)
+        {
+            Text title = Label(panel, new Vector2(RowX - RowWidth * .5f + 75f, y), new Vector2(150f, 40f), 18, FontStyle.Bold, Faded, text);
+            title.alignment = TextAnchor.MiddleLeft;
+            return title;
+        }
 
         private void Choose(Part part, int value)
         {
             int count = part == Part.Body ? BodyNames.Length : MerchantLook.Choices;
             chosen[(int)part] = (value % count + count) % count;
+            if (part == Part.Hair) ownHair = true;
+            if (part == Part.Body && !ownHair) chosen[(int)Part.Hair] = UsualHair[chosen[(int)Part.Body]];
             Refresh();
         }
 
@@ -258,6 +271,7 @@ namespace FantasyMerchant.UI
             chosen[(int)Part.Shirt] = Known(OnboardingCharacterCreateSaveBridge.ShirtIndex);
             chosen[(int)Part.Trousers] = Known(OnboardingCharacterCreateSaveBridge.PantsIndex);
             chosen[(int)Part.Extra] = Known(OnboardingCharacterCreateSaveBridge.AccessoryIndex);
+            ownHair = chosen[(int)Part.Hair] != UsualHair[0];                             // a cut chosen before stays
 
             panelRt.gameObject.SetActive(true);
             rootCanvas.enabled = true;
@@ -271,6 +285,7 @@ namespace FantasyMerchant.UI
             foreach ((Part part, int value, Image frame) in marks) frame.color = chosen[(int)part] == value ? Lamp : new Color(.25f, .16f, .11f, 1f);
             if (words.TryGetValue(Part.Hair, out Text hair)) hair.text = $"{HairNames[chosen[(int)Part.Hair]]}   {chosen[(int)Part.Hair] + 1}/{MerchantLook.Choices}";
             if (words.TryGetValue(Part.Extra, out Text extra)) extra.text = $"{ExtraNames[chosen[(int)Part.Extra]]}   {chosen[(int)Part.Extra] + 1}/{MerchantLook.Choices}";
+            if (legsCaption) legsCaption.text = chosen[(int)Part.Body] == 1 ? SkirtCaption : PantsCaption;
             string full = $"{nameInput.text} {surnameInput.text}".Trim();
             nameplate.text = full.Length > 0 ? full : "Merchant";
             if (IsVisible) MerchantLook.Wear(Choice);

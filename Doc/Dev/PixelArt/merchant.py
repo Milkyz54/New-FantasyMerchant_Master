@@ -16,7 +16,9 @@ SHIRTS = ['2f5f8f', 'a8382e', '3f7a42', 'c9822e', '6a4a92', '2f7f82', 'b0527a', 
 TROUSERS = ['6b4a34', '3f4a5a', '2f4a6a', '4f6a38', '7a3a34', '5a4a6a', '8a7a5a', '2c2836', '9a8a78', '2f5a58']
 CUTS = ('short', 'spiky', 'swept', 'part', 'mohawk', 'bob', 'long', 'twin', 'bun', 'wavy')
 EXTRAS = ('none', 'glasses', 'straw', 'band', 'flower', 'feather', 'patch', 'beret', 'circlet', 'witch')
+HIGH = 512
 KINDS = ('skin', 'hair', 'shirt', 'trousers'); COLOURS = (SKINS, HAIRS, SHIRTS, TROUSERS)
+HATS = {'straw': 'c8463c', 'band': 'c8463c', 'feather': '3f7a42', 'beret': '7a3a6a', 'witch': '4a3a9a'}
 cells, slots = {}, {k: {} for k in KINDS}
 
 
@@ -38,18 +40,22 @@ def grab(draw, name, kinds=KINDS):
 
 
 def body(lady):
-    for p in range(6 + len(folk.WORK)):
+    for p in [*range(6 + len(folk.WORK)), *range(folk.WALK, folk.WALK + len(folk.GAIT)), *range(folk.AWAY, folk.AWAY + 1 + len(folk.GAIT))]:
         def draw(skin, hair, shirt, trousers):
-            figure('merchant', skin, hair, 'bald', '4a7ac0' if lady else '3f9a5e', shirt, trousers, '5c3422', 'jacket', 'e8b040', scarf='c8463c', carry='purse', back='pack', shirt='fbe6d6' if lady else 'efe2c4', lady=lady, only=(p,))
-        grab(draw, f'body{int(lady)}-{p}')
+            if lady: figure('merchant', skin, hair, 'bald', '4a7ac0', shirt, ('ece0d0', trousers), '6a3a2a', 'skirt', 'e8b040', carry='purse', back='pack', shirt='fbf0e6', lady=True, only=(p,), build='her')
+            else: figure('merchant', skin, hair, 'bald', '3f9a5e', shirt, trousers, '5c3422', 'jacket', 'e8b040', scarf='c8463c', carry='purse', back='pack', shirt='efe2c4', only=(p,), build='him')
+        grab(draw, f'body{int(lady)}-' + (f'a{p - folk.AWAY}' if p >= folk.AWAY else f'w{p - folk.WALK}' if p >= folk.WALK else str(p)))
 
 
-def extra(kind):
+def extra(kind, away=False):
+    if away:
+        if kind != 'none': folk.headgear_behind(kind, HATS.get(kind, 'e8b040'), 0)
+        return
     if kind == 'glasses':
         for x, w in ((12, 6), (19, 5)): dot(x, 21, '2a1a24', w, 1); dot(x, 25, '2a1a24', w, 1); dot(x, 21, '2a1a24', 1, 5); dot(x + w - 1, 21, '2a1a24', 1, 5)
         dot(18, 22, '2a1a24', 1, 1); dot(8, 22, '2a1a24', 4, 1)
     elif kind == 'patch': shape(E(21.5, 23, 2.8, 2.8), '2c2430', 2.6); dot(5, 17, '2c2430', 6, 1); dot(11, 18, '2c2430', 6, 1); dot(17, 19, '2c2430', 4, 2)
-    elif kind != 'none': folk.headgear(kind, {'straw': 'c8463c', 'band': 'c8463c', 'feather': '3f7a42', 'beret': '7a3a6a', 'witch': '4a3a9a'}.get(kind, 'e8b040'), 0)
+    elif kind != 'none': folk.headgear(kind, HATS.get(kind, 'e8b040'), 0)
 
 
 def make_merchant():
@@ -57,15 +63,16 @@ def make_merchant():
     for n, cut in enumerate(CUTS):
         for f, sw in enumerate((0, 1, -1)): grab(lambda skin, hair, shirt, trousers: folk.back_hair(cut, hair, -int(f > 0), sw), f'back{n}-{f}', ('hair',))
         grab(lambda skin, hair, shirt, trousers: folk.front_hair(cut, hair, 0), f'hair{n}', ('hair',))
-    for n, kind in enumerate(EXTRAS): grab(lambda *_: extra(kind), f'extra{n}', ())
+        for f, sw in enumerate((0, 1, -1)): grab(lambda skin, hair, shirt, trousers: folk.crown(cut, hair, 0, sw), f'crown{n}-{f}', ('hair',))      # from behind
+    for n, kind in enumerate(EXTRAS): grab(lambda *_: extra(kind), f'extra{n}', ()); grab(lambda *_: extra(kind, True), f'extra{n}-a', ())
     import wedding                                                       # the same merchant in wedding clothes, for the walk down the carpet
     for lady in (0, 1):
         for f in range(3): grab(lambda skin, hair, shirt, trousers: wedding.dressed(skin, hair, 'bald', '4a7ac0' if lady else '3f9a5e', shirt, lady, f, False), f'wed{lady}-{f}')
     for f in range(3): grab(lambda *_: wedding.train(f), f'wedveil-{f}', ())
     grab(lambda *_: wedding.wreath(0), 'wedtop', ())
-    names = sorted(cells); per = 1024 // W; sheet = Image.new('RGBA', (1024, 256)); lines = []
+    names = sorted(cells); per = 1024 // W; sheet = Image.new('RGBA', (1024, HIGH)); lines = []
     for i, n in enumerate(names): x, y = i % per * W, i // per * H; sheet.paste(cells[n], (x, y)); lines.append(f'{n} {x} {y}')
-    assert len(names) <= per * (256 // H), len(names)
+    assert len(names) <= per * (HIGH // H), len(names)
     for kind in KINDS:
         for v, k in sorted(slots[kind].items(), key=lambda q: q[1]): lines.append(f'{kind} {k} ' + ' '.join('%02x%02x%02x' % p[:3] for p in v))
     for kind, q in zip(KINDS, COLOURS): lines.append(f'swatch {kind} ' + ' '.join('%02x%02x%02x' % finish.grade(tuple(bytes.fromhex(tones(a)[3]))) for a in q))

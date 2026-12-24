@@ -11,7 +11,10 @@ namespace FantasyMerchant.Combat.Dungeon
     {
         private const string DungeonSceneName = "Dungeon";
 
+        private static readonly float[] Bends = { 25f, 50f, 75f, 95f };
+
         private Rigidbody2D body;
+        private int side = 1;
         private Vector2 lastSafePosition;
         private float bodyRadius = DungeonEnemyWallCollisionRules.DefaultBodyRadius;
 
@@ -21,6 +24,24 @@ namespace FantasyMerchant.Combat.Dungeon
             bodyRadius = ResolveBodyRadius();
             lastSafePosition = body.position;
         }
+
+        /// <summary>
+        /// Where a step from here to there ends up beside a wall or a tree: along it instead of into it, so nothing has to be put
+        /// back afterwards. It keeps to one side until that side is shut.
+        /// </summary>
+        public Vector2 Around(Vector2 from, Vector2 to)
+        {
+            if (from == to || !Blocked(to) || Blocked(from)) return to;
+            for (int turn = 0; turn < 2; turn++, side = -side)
+                foreach (float angle in Bends)
+                {
+                    Vector2 step = from + (Vector2)(Quaternion.Euler(0f, 0f, angle * side) * (to - from));
+                    if (!Blocked(step)) return step;
+                }
+            return from;
+        }
+
+        private bool Blocked(Vector2 at) => DungeonEnemyWallCollisionRules.OverlapsBlockingTerrain(at, bodyRadius);
 
         private void LateUpdate()
         {

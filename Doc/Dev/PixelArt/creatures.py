@@ -23,10 +23,9 @@ def eye(c, x, y, big=False, iris=None, shut=False, col=INK):
 
 def legs4(c, g, hip, chest, belly, r, foot, coat, hoof, f, near, far, sock=None, spread=3):
     """Two legs a side, stepping crosswise. near and far are the x of (hind, front)."""
-    step = {0: (0, 0), 1: (0, 0), 2: (spread, -spread), 3: (-spread, spread)}[f]
     for side, xs, d, z in (('far', far, -1, -6), ('near', near, 1, 5)):
         for i, x in enumerate(xs):
-            s = step[i] * d; lift = 1.6 if (f in WALK and s > 0) else 0; k = c.lump(z=z); knee = -.8 if i == 0 else .5; top = (hip if i == 0 else chest)
+            s, lift = tread(f, (i == 0) == (d > 0), spread, 1.6); k = c.lump(z=z); knee = -.8 if i == 0 else .5; top = (hip if i == 0 else chest)
             k.limb(coat, (x, g - top, r * (1.25 if i == 0 else 1.1)), (x + s * .45 + knee, g - top * .5 - lift * .5, r * .82), (x + s, g - 2.6 - lift, foot)); k.ball(sock or coat, x + s + .2, g - 2.8 - lift, foot + .15, 2.4); h = c.lump(z=z + .6); h.ball(hoof, x + s + .5, g - 1 - lift, foot + .5, 1.5)
 
 

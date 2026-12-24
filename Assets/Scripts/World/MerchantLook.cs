@@ -45,7 +45,7 @@ namespace FantasyMerchant.World
 
         private const int W = 34, H = 46, Foot = 44, Middle = 17;                 // rows count from the top, like the drawings
         private const int BentW = 46, LyingW = 50, LyingH = 36, SoulH = 50;
-        private const int WorkPoses = WorldArms.Poses, WorkFrom = 266, WalkFrom = WorkFrom + WorkPoses * W, SheetW = WalkFrom + WalkSteps * W, SheetH = 52;
+        private const int WorkPoses = WorldArms.Poses, WorkFrom = 266, WalkFrom = WorkFrom + WorkPoses * W, BackFrom = WalkFrom + WalkSteps * W, SheetW = BackFrom + (1 + WalkSteps) * W, SheetH = 52;
         private const int WalkSteps = 8;
         private static readonly Color32[] Pale = { new(95, 139, 224, 255), new(156, 194, 250, 255), new(212, 232, 255, 255), new(242, 249, 255, 255), new(255, 255, 255, 255) };
 
@@ -82,6 +82,7 @@ namespace FantasyMerchant.World
             Put(Fall(Figure(choice, 5)), LyingW, LyingH, 5 * W + BentW);
             for (int work = 0; work < WorkPoses; work++) Put(Figure(choice, 6 + work), W, H, WorkFrom + work * W);
             for (int step = 0; step < WalkSteps; step++) Put(Walking(choice, step), W, H, WalkFrom + step * W);
+            for (int step = 0; step <= WalkSteps; step++) Put(Behind(choice, step), W, H, BackFrom + step * W);
             sheet.SetPixels32(page);
             sheet.Apply(false, false);
             if (!first) return true;
@@ -91,6 +92,7 @@ namespace FantasyMerchant.World
             Name(Id + "_down", 5 * W + BentW, LyingW, LyingH, 24, 33);
             for (int work = 0; work < WorkPoses; work++) Name($"{Id}{WorldArms.Suffix}-{work}", WorkFrom + work * W, W, H, Middle, Foot);
             for (int step = 0; step < WalkSteps; step++) Name($"{Id}{WorldArtSkin.WalkSuffix}-{step}", WalkFrom + step * W, W, H, Middle, Foot);
+            for (int step = 0; step <= WalkSteps; step++) Name($"{Id}{WorldArtSkin.BackSuffix}-{step}", BackFrom + step * W, W, H, Middle, Foot);
             return true;
         }
 
@@ -132,6 +134,17 @@ namespace FantasyMerchant.World
             Layer(picture, $"body{(look.Lady ? 1 : 0)}-w{step}", 0, look);
             Layer(picture, "hair" + look.Hair, Rise[step], look);
             Layer(picture, "extra" + look.Extra, Rise[step], look);
+            return picture;
+        }
+
+        /// <summary>Seen from behind: 0 stands, from 1 on walks away from us (folk.py: behind, crown).</summary>
+        private static Color32[] Behind(MerchantChoice look, int step)
+        {
+            var picture = new Color32[W * H];
+            int up = step > 0 ? Rise[step - 1] : 0, sway = step > 0 ? Trail[step - 1] switch { 1 => 1, -1 => 2, _ => 0 } : 0;
+            Layer(picture, $"body{(look.Lady ? 1 : 0)}-a{step}", 0, look);
+            Layer(picture, $"crown{look.Hair}-{sway}", up, look);
+            Layer(picture, $"extra{look.Extra}-a", up, look);
             return picture;
         }
 

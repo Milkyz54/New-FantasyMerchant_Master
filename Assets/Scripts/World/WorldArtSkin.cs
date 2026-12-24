@@ -14,8 +14,10 @@ namespace FantasyMerchant.World
         private const int CreatureFrames = 4;  // animals and monsters: breathe, breathe, step, step
         private const float HurtSeconds = .32f;
         private const float StepsPerUnit = 4f;
-        /// <summary>What a hero's whole walk is called after the hero (Doc/Dev/PixelArt/folk.py: GAIT): one step with each leg in eight pictures.</summary>
+        /// <summary>What a whole walk is called after whoever walks (Doc/Dev/PixelArt/folk.py and clay.py: GAIT): one step with each leg in eight pictures.</summary>
         public const string WalkSuffix = "_walk";
+        /// <summary>The same walk seen from behind, for a hero on the way up the screen; its first picture stands (folk.py: AWAY).</summary>
+        public const string BackSuffix = "_back";
         private const float Rounds = 1.1f;     // of that walk in a second, at one unit a second; twice as many at four, as people do
         private const float TopSpeed = 9f;     // anything faster is a warp
         private const int StepsOut = 2;        // the picture with one foot passing the other comes first after standing
@@ -26,6 +28,8 @@ namespace FantasyMerchant.World
         private SpriteRenderer shade;
         private Sprite[] frames = System.Array.Empty<Sprite>();
         private Sprite[] walk = System.Array.Empty<Sprite>();
+        private Sprite[] back = System.Array.Empty<Sprite>();
+        private Player.PlayerController walker;
         private float speed;
         private Color rest;
         private float alpha = 1f;
@@ -54,6 +58,9 @@ namespace FantasyMerchant.World
         public bool Fallen { get; set; }
 
         public bool Hurting => Time.time < hurtUntil;
+
+        /// <summary>Turned away from us: the hero went up last, or tried to.</summary>
+        public bool Away { get; private set; }
 
         /// <summary>The arms of a hero who has worked with them.</summary>
         internal WorldArms Arms { private get; set; }
@@ -149,6 +156,9 @@ namespace FantasyMerchant.World
             {
                 frames = WorldArt.Frames(id);
                 walk = WorldArt.Has(id + WalkSuffix) ? WorldArt.Frames(id + WalkSuffix) : System.Array.Empty<Sprite>();
+                back = WorldArt.Has(id + BackSuffix) ? WorldArt.Frames(id + BackSuffix) : System.Array.Empty<Sprite>();
+                walker = back.Length > 0 && owner ? owner.GetComponent<Player.PlayerController>() : null;
+                Away = back.Length > 0 && Faces();                          // changing heroes on the way up does not turn anybody round
                 speed = 0f;
                 Frame = 0;
                 Picture.drawMode = SpriteDrawMode.Simple;
@@ -176,7 +186,7 @@ namespace FantasyMerchant.World
             if (changed || moved)
             {
                 shade = WorldShade.Under(Picture, id);
-                WorldGlow.On(Picture, id);
+                Light();
                 WorldWeather.Touch(Picture, id);
                 WorldBody.On(gameObject, id, Picture.sprite ? Picture.sprite.bounds.size.x : 0f, this);
             }
@@ -218,9 +228,11 @@ namespace FantasyMerchant.World
             if (act != WorldAct.None)
             {
                 act = WorldAct.None;
-                WorldGlow.On(Picture, Id);
+                Light();
             }
-            if (Turns && !Loved && Mathf.Abs(delta.x) > .0005f) Picture.flipX = delta.x < 0f;
+            // Somebody who comes almost straight up or down does not turn left and right all the time.
+            if (Turns && !Loved && Mathf.Abs(delta.x) > .0005f && Mathf.Abs(delta.x) > .15f * Mathf.Abs(delta.y)) Picture.flipX = delta.x < 0f;
+            Turn(back.Length > 0 && Faces());
             if (Hurting && hurt)
             {
                 Picture.sprite = hurt;
@@ -232,10 +244,15 @@ namespace FantasyMerchant.World
                 // Physics moves the hero on some frames only; do not drop back to standing between them.
                 standingFor = delta.sqrMagnitude > 1e-8f ? 0f : standingFor + Time.deltaTime;
                 bool standing = standingFor > .08f;
-                if (person && walk.Length > 0)
+                if (walk.Length > 0 && (person || !standing))
                 {
                     Walk(delta.magnitude / Time.deltaTime, standing);
                     return;
+                }
+                if (walk.Length > 0)
+                {
+                    speed = 0f;
+                    stride = StepsOut;
                 }
                 stride += delta.magnitude * StepsPerUnit;
                 if (person) Frame = standing ? 0 : 1 + (int)stride % 2;
@@ -248,6 +265,19 @@ namespace FantasyMerchant.World
             Picture.sprite = frames[Frame];
         }
 
+        // Straight up is away from us. Up and to a side at once still shows the side, where the face is.
+        private bool Faces() => walker && walker.CanMove ? walker.FacingDir.y > Mathf.Abs(walker.FacingDir.x) + .1f : Away;
+
+        private void Turn(bool away)
+        {
+            if (Away == away) return;
+            Away = away;
+            Light();
+        }
+
+        // Seen from behind, a staff is on the other side, and so is its light.
+        private void Light() => WorldGlow.On(Picture, Away ? Id + BackSuffix + "-0" : Id);
+
         // The legs keep their own even time, so a frame in which physics moved the hero less does not make them stumble.
         private void Walk(float now, bool standing)
         {
@@ -256,14 +286,14 @@ namespace FantasyMerchant.World
                 Frame = 0;
                 stride = StepsOut;
                 speed = 0f;
-                Picture.sprite = frames[0];
+                Picture.sprite = Away ? back[0] : frames[0];
                 return;
             }
             now = Mathf.Min(now, TopSpeed);
             speed = speed <= 0f ? now : Mathf.Lerp(speed, now, 1f - Mathf.Exp(-12f * Time.deltaTime));
             stride = Mathf.Repeat(stride + walk.Length * Rounds * Mathf.Sqrt(speed) * Time.deltaTime, walk.Length);
             Frame = 1 + Mathf.Min((int)stride, walk.Length - 1);
-            Picture.sprite = walk[Frame - 1];
+            Picture.sprite = Away ? back[Frame] : walk[Frame - 1];
         }
 
         /// <summary>A step on the way to work, by the clock.</summary>

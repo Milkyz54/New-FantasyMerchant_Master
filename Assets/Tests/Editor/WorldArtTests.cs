@@ -277,6 +277,72 @@ namespace FantasyMerchant.Tests.Editor
             }
         }
 
+        /// <summary>Owner, 2026-12-25: W shows the hero's back, standing and walking.</summary>
+        [Test]
+        public void EveryHero_CanBeSeenFromBehind()
+        {
+            MerchantChoice before = MerchantLook.Current;
+            try
+            {
+                foreach (bool lady in new[] { false, true })
+                {
+                    Assert.IsTrue(MerchantLook.Wear(new MerchantChoice(2, 6, 1, 3, 2, 0, lady)));
+                    foreach (string id in new[] { "hero" }.Concat(Enumerable.Range(0, 7).Select(i => "hero_HR00" + i)))
+                    {
+                        Sprite stands = WorldArt.Get(id);
+                        Sprite[] back = WorldArt.Frames(id + WorldArtSkin.BackSuffix);
+                        Assert.AreEqual(9, back.Length, id + " stands and takes eight steps");
+                        Assert.AreEqual(9, back.Select(s => s.rect).Distinct().Count(), id + " shows a picture twice");
+                        foreach (Sprite picture in back)
+                        {
+                            Assert.AreEqual(stands.rect.size, picture.rect.size, picture.name);
+                            Assert.AreEqual(stands.pivot, picture.pivot, picture.name + " stands somewhere else");
+                        }
+                    }
+                    Assert.Greater(Differ(WorldArt.Get("hero"), WorldArt.Get("hero" + WorldArtSkin.BackSuffix + "-0")), 300, "The merchant's back looks like the front");
+                }
+            }
+            finally { MerchantLook.Wear(before); }
+        }
+
+        /// <summary>Owner, 2026-12-25: the monsters of the dungeon walk smoothly, the boss of every floor too.</summary>
+        [Test]
+        public void EveryDungeonMonster_WalksInEightPicturesOfItsOwn()
+        {
+            var ids = Enumerable.Range(1, 7).Select(i => "mob_MS00" + i).Concat(Enumerable.Range(1, 10).Select(f => "boss_" + DungeonFloorBosses.For(f).Id));
+            foreach (string id in ids)
+            {
+                Sprite[] walk = WorldArt.Frames(id + WorldArtSkin.WalkSuffix);
+                Assert.AreEqual(8, walk.Length, id);
+                Assert.AreEqual(8, walk.Select(s => s.rect).Distinct().Count(), id + " shows a picture twice");
+            }
+        }
+
+        /// <summary>Owner, 2026-12-25: him and her can be told apart at a glance, whatever else they wear.</summary>
+        [Test]
+        public void HimAndHer_LookClearlyDifferent_WithTheSameHairAndColours()
+        {
+            MerchantChoice before = MerchantLook.Current;
+            try
+            {
+                for (int hair = 0; hair < MerchantLook.Choices; hair++)
+                {
+                    Assert.IsTrue(MerchantLook.Wear(new MerchantChoice(0, hair, 0, 0, 0, 0, false)));
+                    Color[] him = Look();
+                    MerchantLook.Wear(new MerchantChoice(0, hair, 0, 0, 0, 0, true));
+                    Color[] her = Look();
+                    Assert.Greater(him.Where((p, i) => p != her[i]).Count(), 150, "Hair " + hair);
+                }
+            }
+            finally { MerchantLook.Wear(before); }
+
+            static Color[] Look()
+            {
+                Sprite s = WorldArt.Get("hero-0");
+                return s.texture.GetPixels((int)s.rect.x, (int)s.rect.y, (int)s.rect.width, (int)s.rect.height);
+            }
+        }
+
         [Test]
         public void EveryFighter_CanBeStruckFallAndLeaveASoul()
         {

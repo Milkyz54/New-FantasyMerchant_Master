@@ -36,6 +36,22 @@ namespace FantasyMerchant.Tests.PlayMode
             ResetPlayerStatsInstance();
         }
 
+        /// <summary>Leaves the scene the fights ended in; its own hero would take the place of the one the next test brings.</summary>
+        [UnityTearDown]
+        public IEnumerator LeaveTheScene()
+        {
+            var last = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if (!last.path.StartsWith("Assets/Scenes/")) yield break;
+            UnityEngine.SceneManagement.SceneManager.SetActiveScene(UnityEngine.SceneManagement.SceneManager.CreateScene("AfterTheFights"));
+            yield return UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(last);
+            // The bridge gives the next hero it meets what the last one had more; let it do so with nobody.
+            var nobody = new GameObject("__Nobody");
+            Object.FindFirstObjectByType<FantasyMerchant.Hero.HeroStatsAndRingsBridge>()?.Apply(nobody.AddComponent<PlayerStats>());
+            Object.DestroyImmediate(nobody);
+            ResetPlayerStatsInstance();
+            FantasyMerchant.Player.PlayerVitalsScenePersistBridge.ClearSnapshotForTests();      // nor is the next hero the one who walked out of the dungeon
+        }
+
         [UnityTest]
         public IEnumerator SwapHero_Warrior_Paladin_Dragon_BurnAndHealOnce()
         {
@@ -180,6 +196,9 @@ namespace FantasyMerchant.Tests.PlayMode
             DungeonChestSaveBridge.ClearSaved();
             var oldTier = EquipmentUpgradeTierStore.GetTier(spear);
             var oldWeapon = HeroFiveSlotEquipmentStore.GetEquipped(hero, EquipmentFiveSlotKind.Weapon);
+            string[] oldHeroes = null;
+            string oldActive = null;
+            int oldExp = 0;
             try
             {
                 yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Dungeon");
@@ -198,11 +217,14 @@ namespace FantasyMerchant.Tests.PlayMode
                 stats.ApplyRuntimeVitals(130, 150, 130, 150);
                 var roster = FantasyMerchant.Hero.HeroUnlockStateSystem.Instance;
                 if (roster == null) roster = player.gameObject.AddComponent<FantasyMerchant.Hero.HeroUnlockStateSystem>();
+                oldHeroes = roster.CaptureUnlockedHeroIds();
+                oldActive = roster.ActiveHeroId;
                 roster.ApplyUnlockedHeroIds(new[] { "HR006" }, "HR006");
                 var bridge = Object.FindFirstObjectByType<FantasyMerchant.Hero.HeroStatsAndRingsBridge>();
                 Assert.IsNotNull(bridge);
                 var exp = HeroProgressionSystem.Instance;
                 if (exp == null) exp = player.gameObject.AddComponent<HeroProgressionSystem>();
+                oldExp = exp.GetTotalExp(hero);
                 exp.SetTotalExp(hero, 36500);
                 Assert.AreEqual(20, exp.GetLevel(hero));
                 PlayerStats.SetRuntimeInstance(stats);
@@ -306,6 +328,10 @@ namespace FantasyMerchant.Tests.PlayMode
                 Time.timeScale = oldSpeed;
                 EquipmentUpgradeTierStore.SetTier(spear, oldTier);
                 HeroFiveSlotEquipmentStore.SetEquipped(hero, EquipmentFiveSlotKind.Weapon, oldWeapon);
+                FantasyMerchant.Economy.EquipmentSystem.Instance?.ApplyPersistenceEquippedState(null, null);
+                if (HeroProgressionSystem.Instance) HeroProgressionSystem.Instance.SetTotalExp(hero, oldExp);
+                if (oldHeroes != null && FantasyMerchant.Hero.HeroUnlockStateSystem.Instance)
+                    FantasyMerchant.Hero.HeroUnlockStateSystem.Instance.ApplyUnlockedHeroIds(oldHeroes, oldActive);
                 EquipmentDurabilityStore.ClearForTests();
                 if (openedChests == null) PlayerPrefs.DeleteKey(chestKey);
                 else PlayerPrefs.SetString(chestKey, openedChests);

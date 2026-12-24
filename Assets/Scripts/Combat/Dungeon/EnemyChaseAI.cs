@@ -6,6 +6,7 @@ namespace FantasyMerchant.Combat.Dungeon
 {
     /// <summary>
     /// Standalone movement-only chase AI. Does not perform combat; pair with e.g. SimpleEnemy for attacks.
+    /// It walks in step with physics, so it is equally fast at every frame rate, and the frames between two steps are filled in.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class EnemyChaseAI : MonoBehaviour
@@ -17,12 +18,20 @@ namespace FantasyMerchant.Combat.Dungeon
 
         [SerializeField, Min(0.01f)] private float arriveThreshold = 0.08f;
 
+        /// <summary>
+        /// What a picture rate of 60 made of every monster's speed while it still walked once a picture: 1/60 s of way for each
+        /// 1/50 s of physics. Fights were tuned at that pace, so it stays.
+        /// </summary>
+        public const float Pace = 50f / 60f;
+
         private Rigidbody2D rb;
         private Vector2 startPosition;
+        private DungeonEnemyWallCollisionClamp walls;
 
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
             CaptureStartPosition();
         }
 
@@ -50,7 +59,7 @@ namespace FantasyMerchant.Combat.Dungeon
         /// <summary>Units a second, for a monster that is quicker or slower than its prefab.</summary>
         public void SetMoveSpeed(float speed) => moveSpeed = Mathf.Max(0f, speed);
 
-        private void Update()
+        private void FixedUpdate()
         {
             GameObject playerGo = ResolvePlayerGameObject();
             Vector2 pos = rb.position;
@@ -59,7 +68,7 @@ namespace FantasyMerchant.Combat.Dungeon
             {
                 // RETURN / IDLE: no tagged player — walk home if away from spawn.
                 MoveTowardsPoint(startPosition, ref pos);
-                rb.MovePosition(EnemyMovementBlockingBridge.ClampPosition(rb, pos));
+                Go(pos);
                 return;
             }
 
@@ -76,14 +85,22 @@ namespace FantasyMerchant.Combat.Dungeon
             {
                 // CHASE
                 Vector2 dir = (playerPos - pos).normalized;
-                pos += dir * (moveSpeed * Time.deltaTime);
-                rb.MovePosition(EnemyMovementBlockingBridge.ClampPosition(rb, pos));
+                pos += dir * Mathf.Min(Step, dist);
+                Go(pos);
                 return;
             }
 
             // RETURN: player left detection radius
             MoveTowardsPoint(startPosition, ref pos);
-            rb.MovePosition(EnemyMovementBlockingBridge.ClampPosition(rb, pos));
+            Go(pos);
+        }
+
+        private float Step => moveSpeed * Pace * Time.fixedDeltaTime;
+
+        private void Go(Vector2 to)
+        {
+            if (walls || TryGetComponent(out walls)) to = walls.Around(rb.position, to);
+            rb.MovePosition(EnemyMovementBlockingBridge.ClampPosition(rb, to));
         }
 
         private GameObject ResolvePlayerGameObject()
@@ -109,8 +126,7 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             Vector2 dir = (target - current).normalized;
-            float step = moveSpeed * Time.deltaTime;
-            current += dir * Mathf.Min(step, dist);
+            current += dir * Mathf.Min(Step, dist);
             return true;
         }
     }

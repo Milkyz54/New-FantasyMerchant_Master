@@ -38,6 +38,13 @@ namespace FantasyMerchant.Tests.PlayMode
                 Assert.IsNotNull(map, scene);
                 Assert.AreEqual(marks.Length > 0, map.Shown, scene);
                 foreach (string mark in marks) Assert.IsTrue(map.Marks.Contains(mark), $"{scene}: no {mark} among {string.Join(", ", map.Marks.Distinct())}");
+                if (scene == "Dungeon")
+                {
+                    Canvas.ForceUpdateCanvases();
+                    Rect board = OnScreen(GameObject.Find("MapBoard")), exit = OnScreen(GameObject.Find("ExitDungeonButton"));
+                    Assert.IsFalse(board.Overlaps(exit), $"The exit button {exit} lies on the map {board}");
+                }
+
                 if (scene != "ForestZone") continue;
 
                 Rigidbody2D hero = GameObject.FindGameObjectsWithTag("Player").Select(o => o.GetComponent<Rigidbody2D>()).First(b => b);
@@ -49,6 +56,13 @@ namespace FantasyMerchant.Tests.PlayMode
                 Assert.AreEqual(before.x + .25f, map.HeroOnMap.x, .02f, "a quarter of the land is a quarter of the map");
                 Assert.AreEqual(before.y, map.HeroOnMap.y, .02f);
             }
+        }
+
+        private static Rect OnScreen(GameObject thing)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)thing.transform).GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
         }
     }
 }

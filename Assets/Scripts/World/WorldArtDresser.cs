@@ -23,6 +23,8 @@ namespace FantasyMerchant.World
     {
         private const float RescanSeconds = .1f;
         private const float GhostAlpha = .6f;
+        /// <summary>How large loot lies on the dungeon floor beside the same thing in the bag.</summary>
+        public const float DropSize = .7f;
         private const string LegacyLoanRoom = "ApeLoanShopInterior_Runtime";
 
         private static WorldArtDresser instance;
@@ -120,7 +122,8 @@ namespace FantasyMerchant.World
             }
             if (Pickup(sr) is { } found)
             {
-                WorldArt.Stand(host, found);
+                WorldArtSkin lying = WorldArt.Stand(host, found);
+                if (lying && sr.TryGetComponent<DungeonItemPickup>(out _)) lying.transform.localScale *= DropSize;
                 return false;
             }
 

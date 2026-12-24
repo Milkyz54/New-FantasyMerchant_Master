@@ -51,6 +51,14 @@ Persistence: `coach_step_1` … `coach_step_10` + `coach_mark_complete`
 
 **Fix auto-dismiss (2026-06-03):** `CoachMarkTradeZoneAdvanceRules` · `CoachMarkDismissStepAdvanceRules` · `CoachMarkDismissStepAdvanceBridge` · `CoachMarkMapZoneEnterAdvanceBridge` · `NotifyFarmToolEquipped` · step 8 @ `DungeonEntrance`
 
+### 2026-12-25 · กล่องหายเองและปุ่ม Skip (คำสั่ง owner หลังลองเล่น)
+
+- กล่องแต่ละข้ออยู่ 5 วินาที ข้อความยาวอยู่ได้ถึง 8 วินาที (`CoachMarkHintRules.Seconds`) นับด้วยเวลาในเกม หยุดเกมแล้วเวลาไม่เดิน
+- กล่องหาย **ไม่ได้** แปลว่าผ่านข้อนั้น ข้อยังรอการกระทำตามตารางด้านบน ยกเว้นข้อ 10 ซึ่งจบเมื่ออ่าน
+- `Skip tutorial` ปิดกล่องทั้งหมดและจำไว้ในเซฟด้วย `coach_hints_off` ลำดับข้อเดินต่อเบื้องหลัง เพราะร้านวันแรกเปิดได้ด้วยข้อ 2 (`ProgressiveUIGatekeeperOnboardingBypassRules`)
+- กล่องวาดใหม่ด้วยชุด `PixelUi` สูงพอดีข้อความ
+- เทส: `CoachMarkHintRulesTests` · `CoachMarkHintPlayModeTests`
+
 ---
 
 ## Manual

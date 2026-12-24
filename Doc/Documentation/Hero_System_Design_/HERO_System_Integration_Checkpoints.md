@@ -842,6 +842,8 @@
 
 **ไฟล์ใหม่:** `PlayerVitalsGlobalHudBridge.cs` · `PlayerVitalsGlobalHudRules.cs`
 
+> 2026-12-25: เหลือหลอดเลือดและสตามินาคู่เดียวทั้งเกมใน `PlayerVitalsGlobalHudBridge` · ถอด `PlayerVitalsGlobalHudRules` `PlayerVitalsNumericHudBridge` `PlayerVitalsSceneHudVisibilityBridge` `PlayerHudRuntimeBootstrap` `PlayerHudCombatAuthority` ออก
+
 **Touch surgical:**
 - `HeroInventoryPanelOpenBridge.cs` — I เปิด merchant + hero bag คู่กัน
 - `InventoryPanel.cs` — `Open()` / `IsPanelOpen` · panel ซ้าย

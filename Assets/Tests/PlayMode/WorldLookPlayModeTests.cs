@@ -275,9 +275,15 @@ namespace FantasyMerchant.Tests.PlayMode
             {
                 type.GetMethod("Present", Hidden).Invoke(screen, null);
                 void Press(string button) => screen.GetComponentsInChildren<UnityEngine.UI.Button>(true).Single(b => b.name == button).onClick.Invoke();
-                Press("Body_1");
+                foreach (string gender in new[] { "Body_1", "Body_0", "Body_1" }) Press(gender);
+                Assert.IsTrue(MerchantLook.Current.Lady);
+                if (OnboardingCharacterCreateSaveBridge.HairIndex == 0) Assert.AreEqual(6, MerchantLook.Current.Hair, "She starts with long hair");
+                int cut = MerchantLook.Current.Hair;
                 Press("Skin_6");
                 Press("Hair_Next");
+                Press("Body_0");
+                Assert.AreEqual((cut + 1) % 10, MerchantLook.Current.Hair, "The hair picked by hand was taken away");
+                Press("Body_1");
                 Press("HairColour_3");
                 Press("Shirt_8");
                 Press("Trousers_5");
@@ -285,7 +291,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 screen.GetComponentsInChildren<UnityEngine.UI.InputField>(true)[0].text = "Rosa";
                 yield return null;
                 yield return null;
-                var chosen = new MerchantChoice(6, (OnboardingCharacterCreateSaveBridge.HairIndex + 1) % 10, 3, 8, 5, (OnboardingCharacterCreateSaveBridge.AccessoryIndex + 9) % 10, true);
+                var chosen = new MerchantChoice(6, (cut + 1) % 10, 3, 8, 5, (OnboardingCharacterCreateSaveBridge.AccessoryIndex + 9) % 10, true);
                 Assert.IsTrue(chosen.Equals(MerchantLook.Current), "The figure does not wear what is picked");
                 Press("Confirm");
                 yield return null;
