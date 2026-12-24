@@ -1,5 +1,17 @@
 # รายการเทสรวม · 21 ธันวาคม 2026 · เทสทีเดียวหลังแก้จบ
 
+> **24 ธันวาคม 2026 · รอบ Pixel Art และอากาศ** ใช้ `main` หลังรวม §PIXEL-1224 ดู [ผลล่าสุด](Project_Systems_Status.md) และ [บันทึกการตรวจ](Weather_Economy_Handoff_2026-12-21.md) ตัวเลขและสาขาที่ระบุวันที่ก่อนหน้าเป็นประวัติ คง 53 ช่องให้เจ้าของเล่นเอง
+
+### จุดที่ลองได้ในรอบเดียว
+
+ใช้บิลด์ QA แยกจากเซฟจริง เลือก **New Game** เฉพาะเมื่อต้องการเริ่มใหม่ เพราะจะเขียนทับเกมในโปรไฟล์นั้น
+
+1. กด **New Game** → **Next** → กรอก **Name**, **Surname**, **Farm Name**, **Favorite Thing** → **Start Adventure**
+2. ที่ฉากเปิดเรื่อง กด **Skip (Esc)** → กด **Got it** ทีละหน้าจนครบ 3 ครั้ง
+3. ที่ลานบ้านดูแถบ **100/100** สองแถบ ทอง **5,000** และ **Day 1** ตอนตรวจรอบนี้มุมล่างขวาขึ้น **Summer**, **Day 1/40**, **Sunny** ชื่ออากาศเป็นค่าของวันนั้น ร้านขายของได้ตั้งแต่วันที่ 2
+
+ในการตรวจอัตโนมัติ ตัวช่วยตั้งวันและแหล่งอากาศในสำเนาทดสอบแยก ไม่มีปุ่มบังคับอากาศเพิ่มในเกม ถ้าเห็นฝน หิมะ หรือไอคอนไม่ตรงกับชื่อ ให้ส่งเลขวันกับภาพทั้งหน้าจอพร้อมชื่อโซน
+
 > [22 ธันวาคม 2026 · ผล Windows QA](Weather_Economy_Handoff_2026-12-21.md) · งาน Mac 2,196 กรณีรวมเข้า `main` แล้วที่ `40e6d50` · ทดสอบจุดแก้ Windows ร่วมกับตลาดและป่าถึง `6ebbf6f` ผ่าน 2,209 กรณีรวม Explicit
 
 owner: "แก้ที่ หมดเลย เทสทีเดียว" · "ถ้าทุกอย่างครบหมดแล้ว จะได้เทสทีเดียวเลย"
@@ -8,14 +20,14 @@ owner: "แก้ที่ หมดเลย เทสทีเดียว" ·
 
 | เรื่อง | รายละเอียด |
 |---|---|
-| สาขาที่ใช้เทส | `main` ที่ `107d4d8` รวม `integration/home-mac-2026-12-21` ที่ `df7752f` เข้ากับงานตลาดและป่าที่ `6ebbf6f` |
+| สาขาที่ใช้เทส | `main` หลัง §PIXEL-1224 ฐานเดิม `1fa767d` รวมงานบ้าน Mac และ Pixel Art ไว้แล้ว |
 | งานที่รวมอยู่ในสาขานี้ | §16.3 ตัวจำลอง (`feature/v9-163-economy-simulation`) · §BALANCE-163 และ §FIX-15 (`feature/v9-163-balance-fixes`) · ระบบอากาศ (`feature/v9-home-weather-audit`) · งาน Mac (`feature/v9-weather-synergy` `87bb438` ซึ่งมี `feature/v9-synergy` และตัวจำลองดันเจี้ยน `9c9ed5a` = "local 7111971") |
 | `main` | ฐานก่อนรวม `6ebbf6f` มีงานตลาดและป่าต่อจาก `40e6d50` แล้ว · owner อนุมัติเมื่อ 22 ธ.ค. ให้ใช้ผล QA รอบนี้เป็นเกณฑ์รวมและ push · คง 53 ช่องไว้รอเล่นด้วยมือ |
 | เทสอัตโนมัติ (Windows, 2026-12-21) | EditMode 2,106/2,108 (2 ตัวที่ข้ามเป็นตัวจำลอง [Explicit] รันแยกแล้วผ่าน) · PlayMode 71/71 |
 | Windows QA บน 40e6d50 | EditMode 2,123 + Explicit 2 · PlayMode 73 + Explicit 1 · ครบ 2,199 ผ่านทุกข้อ · มีเทสใหม่เรื่อง Riot 2 ข้อและเตียง 1 ข้อ |
 | Windows QA รวมโค้ดฐาน 6ebbf6f | EditMode 2,129 + Explicit 2 · PlayMode 77 + Explicit 1 · ผ่าน 2,209 ข้อ · ตรวจหน้า L ข้างเตียงและคำเตือน Riot ที่ 1280×720 และ 1600×900 |
 | กฎ | `AGENTS.md` (feature freeze · ไฟล์ล็อก · ตอบ 📗📙📕 ก่อนเปลี่ยนพฤติกรรม) · `Doc/Dev/Project_Systems_Status.md` ชนะแผนเสมอ |
-| เซฟจริงของ owner | Registry `HKCU\Software\Unity\UnityEditor\MilkyzStudio\FantasyMerchant` (27 คีย์) · ก่อนรันเทสบน Windows ให้เปลี่ยน `companyName` ใน `ProjectSettings/ProjectSettings.asset` เป็นชื่อ QA ชั่วคราว แล้วคืนเป็น `MilkyzStudio` ก่อน commit · ห้าม commit ค่า QA |
+| เซฟจริงของ owner | Registry `HKCU\Software\Unity\UnityEditor\MilkyzStudio\FantasyMerchant` ไม่ยึดจำนวนคีย์ตายตัว ใช้สำเนาแยก `companyName` เมื่อรัน Unity บน Windows ตรวจเซฟก่อนและหลัง คืนชื่อ `MilkyzStudio` ก่อน commit |
 | สำรองก่อนรวม | `C:\Users\ADMin\Documents\FantasyMerchant_Backups\2026-12-21-home` (bundle ทุกสาขา · patch · เซฟ `.reg`) |
 | บันทึกรายละเอียด | `Doc/Documentation/World_Navigation_Collision_Integration_Checkpoints.md` (§BALANCE-163 · §FIX-15 · §WEATHER-AUDIT · §INTEGRATION-1221 · §WIN-1222 · §RIOT-1222 · §BED-1222 · §DUNGEON-1222 · §PLAYTEST-1222 · §DASHBOARD-1222 · §MAIN-1222) · `Doc/Dev/Weather_Economy_Handoff_2026-12-21.md` (19 หมวดของ Mac) · `Doc/Dev/Economy_Simulation_16_3.md` (รอบ 6) |
 | ผลหลังรวม 22 ธ.ค. | merge `--no-ff` แล้ว · บน `main` รันซ้ำผ่านครบ 2,209 ชื่อเดียวกับก่อนรวม · บิลด์ Windows 64 บิตเปิดและปิดได้ |
@@ -58,9 +70,9 @@ owner: "แก้ที่ หมดเลย เทสทีเดียว" ·
 
 ### สำหรับข้อที่ใช้ Unity Editor
 
-- เปิดโปรเจกต์ที่สาขา `integration/home-mac-2026-12-21`
-- กด **New Game** จะเขียนทับเซฟเดิม ถ้าอยากได้เซฟเดิมคืน ดับเบิลคลิกไฟล์ `editor-save-playerprefs.reg` ในโฟลเดอร์สำรองด้านบน
-- ร้านเปิดขายตั้งแต่วันที่ 2 ให้นอน 1 คืนก่อนเริ่ม: หน้าแรกกด **New Game** → **Next** → ใส่ชื่อ → **Start Adventure** → เข้าบ้าน → เตียง → **Sleep** → **Close**
+- เปิดโปรเจกต์จากสาขา `main` โดยใช้สำเนา QA แยกเซฟก่อนรัน Test Runner
+- สำรองเซฟปัจจุบันก่อนเล่น การนำเข้าไฟล์สำรองจากรอบเก่าอาจทับความคืบหน้าที่ใหม่กว่า
+- ร้านเปิดขายตั้งแต่วันที่ 2 หลังเริ่มเกมตามขั้นตอนด้านบน ให้เข้าบ้าน → เตียง → **Sleep** → **Close** เพื่อนอนหนึ่งคืนก่อนทดสอบร้าน
 - เมนูช่วยเทสอยู่ใน `FantasyMerchant → Debug →`
   - **BAL-1 Balance**: Give Me Ingredients · Give Me Six Houses And Four Utilities · Go To Dungeon Floor 4 With 3000 HP · Break My Farm Tools · Give Me Rare Tools, Two Rings And Every Hero
   - **SEASON-2 Jump The Calendar (saved at the next sleep)**: Day 40 (นอนแล้วเป็นวัน 41 ฤดูฝน) · Day 80 (นอนแล้วเป็นวัน 81 ฤดูหนาว)

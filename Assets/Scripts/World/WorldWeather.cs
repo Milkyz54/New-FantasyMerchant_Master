@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Farm;
 using UnityEngine;
 
 namespace FantasyMerchant.World
@@ -36,6 +37,7 @@ namespace FantasyMerchant.World
         private readonly System.Random dice = new(11);
         private Look now;
         private bool begun;
+        private DailyCycleSystem calendar;
         private WeatherSystem source;
         private SeasonSystem seasons;
         private float nextLook, nextFlash = 5f, flash, light = 1f;
@@ -128,10 +130,13 @@ namespace FantasyMerchant.World
         /// <summary>Draws the weather over what the camera sees. <paramref name="daylight"/> runs from 0 at night to 1.</summary>
         public void Step(Rect view, bool outdoors, float daylight, bool atOnce = false)
         {
-            if (!source && Time.unscaledTime >= nextLook)
+            // A previous zone can keep a live weather source. Follow the same calendar as the HUD and TV.
+            var daily = DailyCycleSystem.Instance;
+            if (calendar != daily || Time.unscaledTime >= nextLook)
             {
-                source = FindFirstObjectByType<WeatherSystem>();
-                seasons = FindFirstObjectByType<SeasonSystem>();
+                calendar = daily;
+                source = DailyCycleEnvironmentResolver.ResolveWeatherSystem(daily);
+                seasons = DailyCycleEnvironmentResolver.ResolveSeasonSystem(daily);
                 nextLook = Time.unscaledTime + 1f;
             }
             Look goal = outdoors ? Of(WeatherSkyRules.Today(source), seasons ? seasons.CurrentSeason : SeasonType.Summer) : new Look { tint = Color.white };

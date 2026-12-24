@@ -23,6 +23,9 @@ namespace FantasyMerchant.Tests.PlayMode
             Time.captureDeltaTime = 1f / 30f;
             try
             {
+                // A scheduled raid warning can outlive the previous Main test and spawn a second boss here.
+                foreach (var raid in Object.FindObjectsByType<BossRaidManager>(FindObjectsSortMode.None))
+                    if (raid.State == BossRaidManager.RaidState.Warning) raid.AbortRaidStateForPersistence();
                 yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/CityIndoor.unity", new LoadSceneParameters(LoadSceneMode.Single));
                 for (int i = 0; i < 20; i++) yield return null;
 
@@ -36,6 +39,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 Assert.IsNotNull(skin);
                 Assert.AreEqual("boss_BS001", skin.Id);
                 Assert.IsTrue(boss.IsArriving);
+                Assert.AreEqual(1, Object.FindObjectsByType<WorldEntrance>(FindObjectsSortMode.None).Length, "one boss opens one rift");
                 Assert.Less(skin.Emerged, .1f, "it starts in the dark");
 
                 bool roared = false;

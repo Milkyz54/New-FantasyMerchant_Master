@@ -1,4 +1,16 @@
-# บันทึกส่งต่องาน Fantasy Merchant · 21–23 ธันวาคม 2026
+# บันทึกส่งต่องาน Fantasy Merchant · 21–24 ธันวาคม 2026
+
+## 24 ธันวาคม 2026 · ภาพและอากาศบน Windows
+
+| แหล่งข้อมูล | ผลที่เกมใช้จริง |
+|---|---|
+| อากาศที่สุ่มได้ 9 ชนิด | ให้ภาพและชื่อ 13 แบบ ได้แก่ Sunny, Scorching, Cloudy, Drizzle, Rain, Heavy Rain, Storm, Light Fog, Thick Fog, Cool Breeze, Cold, Light Snow และ Heavy Snow |
+| วันและฤดูกาล | วันเดิมและอากาศหลักเดิมให้ภาพเดิม แดดกับร้อนจัดแสดงเป็น Sunny กับ Scorching คงขั้นอุณหภูมิ โอกาสสุ่ม และรูปแบบเซฟเดิม |
+| ภาพกับผลการเล่น | ภาพ Storm จาก HeavyRain ยังคงผลของ HeavyRain ทั้งสามภาพของ Freezing ใช้ผลหนาวเดิม การเดินและสตามินาในตลาด CityIndoor ยังเป็นกลางแม้เห็นฝน ตามขอบเขตเดิม |
+| การเชื่อมภาพ | ภาพโลกและ UI มาจาก PixelArt โดยตรง ทดสอบโหลด PNG ครบ 185 ไฟล์ ซ่อมสคริปต์ของโปรไฟล์เก่าแล้ว ช่องสไปรต์เดี่ยวของ Asset Store ยังเป็นค่าเริ่มต้น |
+| ควรสังเกตต่อ | มีคำเตือน DontDestroyOnLoad ของ UI ลูกและ ComputeBuffer ตอนปิดบิลด์ตรวจภาพ รวมถึงรายการ debug ของ URP ที่ไม่มี GUID ตรงกัน 6 ตัว ไม่พบ exception ในรอบตรวจภาพ |
+
+ดู [ผลล่าสุด](Project_Systems_Status.md) และ [รายละเอียด §PIXEL-1224](../Documentation/World_Navigation_Collision_Integration_Checkpoints.md) กับ [รายการทดสอบด้วยมือ](Playtest_List_2026-12-21.md) ประวัติด้านล่างใช้เลขเทสจากแต่ละวันที่รัน
 
 ## 23 ธันวาคม 2026 · ฉากเปิดเรื่อง ทะเลสาบใหม่ หน้าต่างทุกบาน โซนที่กว้างขึ้น และท่าบอสบุกเมือง · art/market-lake-pixel-art
 

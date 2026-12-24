@@ -4,8 +4,10 @@ using System.Linq;
 using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Core;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Farm;
 using FantasyMerchant.Hero;
 using FantasyMerchant.House;
+using FantasyMerchant.Map;
 using FantasyMerchant.UI;
 using FantasyMerchant.World;
 using NUnit.Framework;
@@ -22,45 +24,162 @@ namespace FantasyMerchant.Tests.PlayMode
         private Scene before;
 
         [UnityTest]
+        public IEnumerator Weather_LeavingAResumedHouseStaysOutdoorsAfterLateRestore()
+        {
+            yield return Open("Main");
+            var house = HouseInteriorManager.Instance;
+            Assert.IsNotNull(house);
+            if (house.IsInsideHouse) house.ExitHouse();
+            Vector3 door = HomeYardLayoutRules.Spots["House"].Use;
+            Assert.IsTrue(house.TryEnterHouseFromDoor(door));
+            Assert.IsTrue(house.TryGetInteriorSpawnWorldPosition(out var room));
+            house.ExitHouse();
+            yield return null;
+            PlayerPositionGameSaveWireBridge.ApplyFromSaveFile(new GameSaveFile
+            {
+                playerSceneName = "Main", playerInsideProceduralHouse = true,
+                playerWorldX = room.x, playerWorldY = room.y,
+                playerMainReturnX = door.x, playerMainReturnY = door.y
+            });
+            Assert.IsTrue(house.IsInsideHouse, "The indoor save was not restored.");
+            house.ExitHouse();
+            Assert.IsFalse(house.IsInsideHouse);
+            // The deferred position restore runs 45 frames after loading.
+            for (int i = 0; i < 60; i++) yield return null;
+            Assert.IsFalse(house.IsInsideHouse, "Leaving before the deferred restore sent the player back inside.");
+            Assert.IsTrue(HouseInteriorStaleStateRules.IsOnMainWorldPlane(HouseInteriorActivePlayerResolver.Resolve().transform.position));
+        }
+
+        [UnityTest]
+        public IEnumerator Weather_ArtFollowsTheCalendarWhenTwoWeatherSourcesRemainAlive()
+        {
+            yield return Open("Main");
+            var cycle = DailyCycleSystem.Instance;
+            var house = HouseInteriorManager.Instance;
+            if (house.IsInsideHouse) house.ExitHouse();
+            var source = typeof(DailyCycleSystem).GetField("weatherSystem",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.IsNotNull(source);
+            var original = (WeatherSystem)source.GetValue(cycle);
+            Assert.IsNotNull(original);
+            var old = original.CurrentWeather;
+            int oldDay = cycle.TotalDaysElapsed;
+            float oldScale = Time.timeScale;
+            var test = new GameObject("WeatherSourceTest");
+            var view = new Rect(-4f, -3f, 8f, 6f);
+            var art = test.AddComponent<WorldWeather>();
+            try
+            {
+                Time.timeScale = 1f;
+                cycle.ApplyLoadedTotalDaysElapsed(HeroSpeechBubbleHeavyRainBridge.LastSpokenDayIndex == 40 ? 41 : 40);
+                original.RestoreSavedWeather(WeatherType.Sunny);
+                if (!Object.FindFirstObjectByType<HeroSpeechBubbleHeavyRainBridge>())
+                    test.AddComponent<HeroSpeechBubbleHeavyRainBridge>();
+                art.Step(view, true, 1f, true);
+                yield return new WaitForSeconds(.6f);
+                Assert.Zero(art.Now.rain);
+                Assert.AreEqual(1f, WeatherOutdoorEffectBridge.GetSpeedMultiplier());
+                // Switch only the calendar. The previous scene's sunny source is still alive.
+                var active = test.AddComponent<WeatherSystem>();
+                active.RestoreSavedWeather(WeatherType.SteadyRain);
+                source.SetValue(cycle, active);
+                Assert.AreSame(active, DailyCycleEnvironmentResolver.ResolveWeatherSystem(cycle));
+                yield return new WaitForSecondsRealtime(1.1f);
+                art.Step(view, true, 1f, true);
+                Assert.AreEqual(WorldWeather.Of(SkyKind.Rain).rain, art.Now.rain, .001f);
+                float rainSpeed = WeatherOutdoorEffectBridge.GetSpeedMultiplier();
+                active.RestoreSavedWeather(WeatherType.HeavyRain);
+                yield return new WaitForSeconds(HeroSpeechHeavyRainRules.SettleSeconds + 1f);
+                Assert.AreEqual(cycle.TotalDaysElapsed, HeroSpeechBubbleHeavyRainBridge.LastSpokenDayIndex,
+                    $"Heavy rain went unnoticed. Before it, steady rain gave speed {rainSpeed}.");
+                Assert.AreEqual(.97f, rainSpeed, .001f);
+                Assert.AreEqual(.92f, WeatherOutdoorEffectBridge.GetSpeedMultiplier(), .001f);
+                Assert.AreEqual(1.10f, WeatherOutdoorEffectBridge.GetStaminaMultiplier(), .001f);
+            }
+            finally
+            {
+                Time.timeScale = oldScale;
+                source.SetValue(cycle, original);
+                cycle.ApplyLoadedTotalDaysElapsed(oldDay);
+                original.RestoreSavedWeather(old);
+                art.Step(view, false, 1f, true);
+                Object.Destroy(test);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Weather_ShowsOutdoorsAndStopsAtTheDoor()
         {
             yield return Open("Main");
+            var house = HouseInteriorManager.Instance;
+            Assert.IsNotNull(house);
+            // Allow the deferred save restore to finish before choosing the outdoor test location.
+            for (int i = 0; i < 50; i++) yield return null;
+            if (house.IsInsideHouse) house.ExitHouse();
+            Assert.IsFalse(house.IsInsideHouse);
             var camera = new GameObject("LookCamera").AddComponent<Camera>();
             camera.enabled = false;
             camera.orthographic = true;
             camera.orthographicSize = 8f;
             camera.transform.position = new Vector3(0f, 0f, -50f);
             SceneManager.MoveGameObjectToScene(camera.gameObject, SceneManager.GetActiveScene());
-            var sky = Object.FindFirstObjectByType<WeatherSystem>();
+            var cycle = DailyCycleSystem.Instance;
+            Assert.IsNotNull(cycle);
+            int oldDay = cycle.TotalDaysElapsed;
+            var sky = DailyCycleEnvironmentResolver.ResolveWeatherSystem(cycle);
             Assert.IsNotNull(sky);
             WeatherType old = sky.CurrentWeather;
             try
             {
                 yield return new WaitForSecondsRealtime(1.1f);
+                Assert.IsFalse(house.IsInsideHouse);
                 int Falling(string start) => Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Count(r => r.name == "Drop" && r.enabled && r.sprite && r.sprite.name.StartsWith(start));
-                void See(WeatherType weather) { WeatherSystem.DebugForceWeatherGlobally(weather); WorldMood.FrameFor(camera); }
+                // Drive only the same weather the HUD and TV read. A second WeatherSystem may exist.
+                void See(int elapsed, WeatherType weather, SkyKind expected)
+                {
+                    cycle.ApplyLoadedTotalDaysElapsed(elapsed);
+                    sky.RestoreSavedWeather(weather);
+                    Assert.AreEqual(expected, WeatherSkyRules.Today(sky));
+                    WorldMood.FrameFor(camera);
+                }
 
-                See(WeatherType.HeavyRain);
+                See(40, WeatherType.HeavyRain, SkyKind.HeavyRain);
                 Assert.Greater(Falling("w_rain") + Falling("w_splash"), 100);
                 Assert.Greater(Shader.GetGlobalFloat("_WorldWet"), .9f);
-                See(WeatherType.Freezing);
+                See(43, WeatherType.HeavyRain, SkyKind.Storm);
+                Assert.AreEqual(210, Falling("w_rain") + Falling("w_splash"));
+                Assert.Greater(Shader.GetGlobalFloat("_WorldWind"), .6f);
+                // Cold, light snow and heavy snow are different days of the same weather family.
+                See(80, WeatherType.Freezing, SkyKind.Cold);
+                Assert.AreEqual(25, Falling("w_flake"));
+                Assert.AreEqual(.88f, Shader.GetGlobalFloat("_WorldSnow"), .001f);
+                See(83, WeatherType.Freezing, SkyKind.LightSnow);
+                Assert.AreEqual(115, Falling("w_flake"));
+                Assert.AreEqual(.94f, Shader.GetGlobalFloat("_WorldSnow"), .001f);
+                See(82, WeatherType.Freezing, SkyKind.HeavySnow);
+                Assert.AreEqual(360, Falling("w_flake"));
                 Assert.Greater(Falling("w_flake"), 80);
                 Assert.Zero(Falling("w_rain"));
                 Assert.Greater(Shader.GetGlobalFloat("_WorldSnow"), .9f);
                 Assert.Zero(Shader.GetGlobalFloat("_WorldWet"));
-                See(WeatherType.Scorching);
+                See(0, WeatherType.Scorching, SkyKind.Hot);
                 Assert.Zero(Falling("w_"));
                 Assert.Greater(Shader.GetGlobalFloat("_WorldHeat"), .9f);
 
                 // The rooms of the house are built inside this same scene.
-                See(WeatherType.HeavyRain);
+                See(40, WeatherType.HeavyRain, SkyKind.HeavyRain);
                 Assert.IsTrue(HouseInteriorManager.Instance.TryEnterHouseFromDoor(new Vector3(0f, 4.4f, 0f)));
                 yield return null;
                 WorldMood.FrameFor(camera);
                 Assert.Zero(Falling("w_"), "It rains in the bedroom");
                 Assert.Zero(Shader.GetGlobalFloat("_WorldWet"));
             }
-            finally { WeatherSystem.DebugForceWeatherGlobally(old); }
+            finally
+            {
+                if (house && house.IsInsideHouse) house.ExitHouse();
+                cycle.ApplyLoadedTotalDaysElapsed(oldDay);
+                sky.RestoreSavedWeather(old);
+            }
         }
 
         [UnityTest]

@@ -1,4 +1,5 @@
 using FantasyMerchant.Environment;
+using FantasyMerchant.Farm;
 using FantasyMerchant.House;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -18,7 +19,6 @@ namespace FantasyMerchant.UI
 
         private static int lastSpokenDayIndex = -1;
 
-        private WeatherSystem cachedWeather;
         private float nextPollTime;
         private float outdoorSince = -1f;
 
@@ -51,8 +51,8 @@ namespace FantasyMerchant.UI
             }
 
             nextPollTime = Time.time + PollSeconds;
-            WeatherSystem weather = ResolveWeather();
             DailyCycleSystem cycle = DailyCycleSystem.Instance;
+            WeatherSystem weather = DailyCycleEnvironmentResolver.ResolveWeatherSystem(cycle);
             HouseInteriorManager house = HouseInteriorManager.Instance;
             Scene active = SceneManager.GetActiveScene();
             bool outdoor = WeatherOutdoorScopeRules.IsOutdoor(
@@ -81,16 +81,6 @@ namespace FantasyMerchant.UI
 
             lastSpokenDayIndex = cycle.TotalDaysElapsed;
             HeroSpeechBubble.ShowTrigger(HeroSpeechHeavyRainRules.TriggerId);
-        }
-
-        private WeatherSystem ResolveWeather()
-        {
-            if (cachedWeather == null)
-            {
-                cachedWeather = FindFirstObjectByType<WeatherSystem>(FindObjectsInactive.Include);
-            }
-
-            return cachedWeather;
         }
     }
 }

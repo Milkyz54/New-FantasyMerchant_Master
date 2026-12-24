@@ -1,3 +1,4 @@
+using FantasyMerchant.Farm;
 using FantasyMerchant.House;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -7,9 +8,8 @@ namespace FantasyMerchant.Environment
     /// <summary>
     /// V9 C07 / §20.6 — Unity glue between WeatherSystem and the two places weather is felt:
     /// the walking-speed chain in PlayerController and the farm stamina cost in FarmSystem.
-    /// WeatherSystem has no static Instance, so reaching it means FindFirstObjectByType, and
-    /// PlayerController asks for the speed multiplier fifty times a second. Both answers are
-    /// therefore resolved at most once per frame and the WeatherSystem reference is kept.
+    /// Resolve the calendar's weather periodically, since an earlier scene's weather can still exist.
+    /// PlayerController asks for speed up to fifty times a second, so cache both answers per frame.
     /// </summary>
     public static class WeatherOutdoorEffectBridge
     {
@@ -18,6 +18,7 @@ namespace FantasyMerchant.Environment
         private const int MissRetryFrames = 30;
 
         private static WeatherSystem cachedWeather;
+        private static float nextWeatherCheck;
         private static int resolvedFrame = int.MinValue;
         private static int missFrame = int.MinValue;
         private static float speedMultiplier = WeatherMovementSpeedRules.Neutral;
@@ -33,6 +34,7 @@ namespace FantasyMerchant.Environment
         private static void ResetStatics()
         {
             cachedWeather = null;
+            nextWeatherCheck = 0f;
             resolvedFrame = int.MinValue;
             missFrame = int.MinValue;
             speedMultiplier = WeatherMovementSpeedRules.Neutral;
@@ -105,7 +107,7 @@ namespace FantasyMerchant.Environment
 
         private static WeatherSystem ResolveWeather(int frame)
         {
-            if (cachedWeather != null)
+            if (cachedWeather != null && Time.unscaledTime < nextWeatherCheck)
             {
                 return cachedWeather;
             }
@@ -115,7 +117,8 @@ namespace FantasyMerchant.Environment
                 return null;
             }
 
-            cachedWeather = Object.FindFirstObjectByType<WeatherSystem>(FindObjectsInactive.Include);
+            cachedWeather = DailyCycleEnvironmentResolver.ResolveWeatherSystem(DailyCycleSystem.Instance);
+            nextWeatherCheck = Time.unscaledTime + 1f;
             if (cachedWeather == null)
             {
                 missFrame = frame;
