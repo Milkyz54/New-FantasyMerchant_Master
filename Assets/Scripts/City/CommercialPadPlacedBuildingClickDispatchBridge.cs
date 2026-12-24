@@ -22,6 +22,7 @@ namespace FantasyMerchant.City
             }
 
             CommercialPadPlacedBuildingPanel.EnsureInstance().Open(pick);
+            CommercialPadPlacedBuildingPanel.KeepNear(pick.MarkerRoot != null ? pick.MarkerRoot.transform : null);
             return true;
         }
     }

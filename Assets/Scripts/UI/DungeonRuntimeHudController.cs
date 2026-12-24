@@ -1,64 +1,72 @@
 using FantasyMerchant.Player;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
 {
+    /// <summary>Keeps the HP and stamina bars at what the hero has, last in the frame so that a blow shows at once.</summary>
+    [DefaultExecutionOrder(1100)]
     public class DungeonRuntimeHudController : MonoBehaviour
     {
         private Image hpFill;
         private Image staminaFill;
+        private TMP_Text hpText;
+        private TMP_Text staminaText;
 
-        public void Bind(Image hpFillImage, Image staminaFillImage)
+        public void Bind(Image hpFillImage, Image staminaFillImage, TMP_Text hpWords = null, TMP_Text staminaWords = null)
         {
             hpFill = hpFillImage;
             staminaFill = staminaFillImage;
+            hpText = hpWords;
+            staminaText = staminaWords;
             RuntimeHudFillVisual.ConfigureFillImage(hpFill);
             RuntimeHudFillVisual.ConfigureFillImage(staminaFill);
             UpdateBars();
         }
 
-        private void Update()
+        private void LateUpdate()
         {
             UpdateBars();
         }
 
         private void UpdateBars()
         {
-            PlayerStats stats = ResolvePlayerStats();
+            // Between two scenes there is no hero, and a new scene's hero is full of life until the values are carried over: the bars wait.
+            PlayerStats stats = PlayerVitalsScenePersistBridge.IsCarryingOver ? null : ResolvePlayerStats();
             if (stats == null)
             {
                 return;
             }
 
-            if (hpFill != null)
+            Show(hpFill, hpText, stats.CurrentHp, stats.MaxHp);
+            Show(staminaFill, staminaText, stats.CurrentStamina, stats.MaxStamina);
+        }
+
+        private static void Show(Image fill, TMP_Text words, float current, float max)
+        {
+            if (fill != null)
             {
-                float hpRatio = stats.MaxHp > 0f ? Mathf.Clamp01(stats.CurrentHp / stats.MaxHp) : 0f;
-                hpFill.fillAmount = hpRatio;
+                fill.fillAmount = max > 0f ? Mathf.Clamp01(current / max) : 0f;
             }
 
-            if (staminaFill != null)
+            if (words != null)
             {
-                float stRatio = stats.MaxStamina > 0f ? Mathf.Clamp01(stats.CurrentStamina / stats.MaxStamina) : 0f;
-                staminaFill.fillAmount = stRatio;
+                words.text = PlayerVitalsNumericHudRules.Format(current, max);
             }
         }
 
         private static PlayerStats ResolvePlayerStats()
         {
-            GameObject tagged = GameObject.FindWithTag("Player");
-            if (tagged != null)
-            {
-                PlayerStats taggedStats = tagged.GetComponent<PlayerStats>();
-                if (taggedStats != null)
-                {
-                    return taggedStats;
-                }
-            }
-
             if (PlayerStats.Instance != null)
             {
                 return PlayerStats.Instance;
+            }
+
+            GameObject tagged = GameObject.FindWithTag("Player");
+            if (tagged != null && tagged.TryGetComponent(out PlayerStats taggedStats))
+            {
+                return taggedStats;
             }
 
             return Object.FindFirstObjectByType<PlayerStats>();

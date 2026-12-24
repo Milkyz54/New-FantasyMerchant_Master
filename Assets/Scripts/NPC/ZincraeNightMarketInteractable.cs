@@ -80,6 +80,7 @@ namespace FantasyMerchant.NPC
         {
             ZincraeDialogController.ShowGreeting();
             ZincraeGiftUiBridge.OpenGiftMenu();
+            WindowReach.Keep(this, () => ZincraeGiftUiBridge.IsMenuOpen, ZincraeGiftUiBridge.CloseGiftMenu);
         }
 
         private static Transform ResolvePlayerTransform()

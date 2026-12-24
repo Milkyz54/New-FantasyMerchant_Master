@@ -34,6 +34,7 @@ namespace FantasyMerchant.Player
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate; // physics moves 50 times a second, the picture on every frame, in rooms and the dungeon too
             playerCombat = GetComponent<PlayerCombat>();
             localPlayerStats = GetComponent<PlayerStats>();
             if (!string.IsNullOrWhiteSpace(playerTag))

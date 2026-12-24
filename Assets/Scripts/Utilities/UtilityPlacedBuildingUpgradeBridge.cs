@@ -32,6 +32,7 @@ namespace FantasyMerchant.Utilities
             }
 
             UtilityServicePanel.EnsureInstance().OpenPlacedBuilding(service, code, markerRoot);
+            UtilityServicePanel.KeepNear(markerRoot != null ? markerRoot.transform : null);
             return true;
         }
     }

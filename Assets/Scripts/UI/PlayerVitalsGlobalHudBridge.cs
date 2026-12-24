@@ -1,19 +1,24 @@
+using FantasyMerchant.Player;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
 {
-    /// <summary>HP/STA bars in scenes without scene <see cref="PlayerHpHUD"/> (not Main/Dungeon).</summary>
+    /// <summary>
+    /// The one pair of HP and stamina bars, for every zone, room and dungeon floor. It is made once and stays through every scene change, so
+    /// nothing is taken down and put up again on the way through a warp (owner, 2026-12-25: the bars must not flicker). The bars that Main
+    /// was once built with stay switched off.
+    /// </summary>
+    [DefaultExecutionOrder(1100)]
     [DisallowMultipleComponent]
     public sealed class PlayerVitalsGlobalHudBridge : MonoBehaviour
     {
-        private const string DungeonSceneName = "Dungeon";
         private const string HostObjectName = "__PlayerVitalsGlobalHudBridgeHost";
+        private const string ValueLabelName = "VitalsValueText";
+        private const int UnderEveryWindow = -1;
 
-        private GameObject canvasRoot;
-        private Image hpFill;
-        private Image staminaFill;
         private DungeonRuntimeHudController hudController;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -33,7 +38,7 @@ namespace FantasyMerchant.UI
             DontDestroyOnLoad(gameObject);
             BuildOverlay();
             SceneManager.sceneLoaded += HandleSceneLoaded;
-            RefreshForScene(SceneManager.GetActiveScene());
+            HideSceneBars();
         }
 
         private void OnDestroy()
@@ -41,91 +46,63 @@ namespace FantasyMerchant.UI
             SceneManager.sceneLoaded -= HandleSceneLoaded;
         }
 
-        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        // Comes before the first picture of the new scene.
+        private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            RefreshForScene(scene);
+            HideSceneBars();
         }
 
-        private void RefreshForScene(Scene scene)
+        private static void HideSceneBars()
         {
-            if (canvasRoot == null)
+            foreach (PlayerHpHUD bar in FindObjectsByType<PlayerHpHUD>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                return;
+                bar.gameObject.SetActive(false);
             }
 
-            bool isDungeon = scene.IsValid()
-                && string.Equals(scene.name, DungeonSceneName, System.StringComparison.OrdinalIgnoreCase);
-            bool hasSceneHud = FindFirstObjectByType<PlayerHpHUD>(FindObjectsInactive.Include) != null;
-            bool show = PlayerVitalsGlobalHudRules.ShouldShowOverlay(isDungeon, hasSceneHud);
-            canvasRoot.SetActive(show);
-            if (show && hudController != null)
+            foreach (StaminaHUD bar in FindObjectsByType<StaminaHUD>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                hudController.Bind(hpFill, staminaFill);
+                bar.gameObject.SetActive(false);
             }
         }
 
         private void BuildOverlay()
         {
-            canvasRoot = new GameObject(
-                "GlobalVitalsHudCanvas",
-                typeof(RectTransform),
-                typeof(Canvas),
-                typeof(CanvasScaler),
-                typeof(GraphicRaycaster),
-                typeof(DungeonRuntimeHudController));
-            canvasRoot.transform.SetParent(transform, false);
-
-            Canvas canvas = canvasRoot.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 30990;
-
-            CanvasScaler scaler = canvasRoot.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-
-            hpFill = CreateBar(canvasRoot.transform, "GlobalHpBar", new Vector2(160f, -5f), new Color(0.95f, 0.2f, 0.2f, 1f));
-            staminaFill = CreateBar(canvasRoot.transform, "GlobalStaminaBar", new Vector2(160f, -30f), new Color(0.2f, 0.85f, 0.2f, 1f));
-            hudController = canvasRoot.GetComponent<DungeonRuntimeHudController>();
-            hudController.Bind(hpFill, staminaFill);
+            Canvas canvas = PixelUi.Overlay(transform, PlayerVitalsHudPresenceRules.GlobalVitalsCanvasName, UnderEveryWindow);
+            TMP_FontAsset font = Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
+            (Image hp, TMP_Text hpText) = CreateBar(canvas.transform, "GlobalHpBar", 0, "heart", new Color(0.95f, 0.2f, 0.2f, 1f), font);
+            (Image stamina, TMP_Text staminaText) = CreateBar(canvas.transform, "GlobalStaminaBar", 1, "bolt", new Color(0.2f, 0.85f, 0.2f, 1f), font);
+            hudController = canvas.gameObject.AddComponent<DungeonRuntimeHudController>();
+            hudController.Bind(hp, stamina, hpText, staminaText);
         }
 
-        private static Image CreateBar(Transform parent, string name, Vector2 anchoredPos, Color fillColor)
+        /// <summary>Heart above bolt, in the upper left corner.</summary>
+        private static (Image fill, TMP_Text words) CreateBar(Transform parent, string name, int row, string sign, Color fillColor, TMP_FontAsset font)
         {
-            GameObject barRoot = new GameObject(name, typeof(RectTransform));
-            barRoot.transform.SetParent(parent, false);
-            RectTransform barRect = barRoot.GetComponent<RectTransform>();
-            barRect.anchorMin = new Vector2(0f, 1f);
-            barRect.anchorMax = new Vector2(0f, 1f);
-            barRect.pivot = new Vector2(0f, 1f);
-            barRect.anchoredPosition = anchoredPos;
-            barRect.sizeDelta = new Vector2(300f, 20f);
+            RectTransform bar = PixelUi.Node(parent, name);
+            PixelUi.At(bar, 62f, 18f + row * 36f, 300f, 30f);
 
-            GameObject bgGo = new GameObject("BG", typeof(RectTransform), typeof(Image));
-            bgGo.transform.SetParent(barRoot.transform, false);
-            RectTransform bgRect = bgGo.GetComponent<RectTransform>();
-            bgRect.anchorMin = Vector2.zero;
-            bgRect.anchorMax = Vector2.one;
-            bgRect.offsetMin = Vector2.zero;
-            bgRect.offsetMax = Vector2.zero;
-            Image bg = bgGo.GetComponent<Image>();
-            bg.color = new Color(0.2f, 0.2f, 0.2f, 0.85f);
-            bg.raycastTarget = false;
+            Image groove = PixelUi.Frame(bar, "Groove", PixelUi.Skin.Groove);
+            groove.raycastTarget = false;
+            PixelUi.Stretch(groove.rectTransform);
 
-            GameObject fillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
-            fillGo.transform.SetParent(barRoot.transform, false);
-            RectTransform fillRect = fillGo.GetComponent<RectTransform>();
-            fillRect.anchorMin = Vector2.zero;
-            fillRect.anchorMax = Vector2.one;
-            fillRect.offsetMin = Vector2.zero;
-            fillRect.offsetMax = Vector2.zero;
-            Image fill = fillGo.GetComponent<Image>();
-            fill.color = fillColor;
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.fillOrigin = 0;
-            fill.fillAmount = 1f;
+            Image fill = PixelUi.Box(bar, "Fill", fillColor);
             fill.raycastTarget = false;
-            return fill;
+            PixelUi.Stretch(fill.rectTransform, 4f, 4f, 4f, 4f);
+
+            PixelUi.At(PixelUi.Icon(bar, "Sign", PixelUi.Picture(sign)), -42f, 0f, 32f, 30f);
+
+            var words = PixelUi.Node(bar, ValueLabelName).gameObject.AddComponent<TextMeshProUGUI>();
+            PixelUi.Stretch(words.rectTransform, 0f, 0f, 0f, 1f);
+            words.fontSize = PixelUi.SmallText;
+            words.alignment = TextAlignmentOptions.Center;
+            words.color = new Color(0.95f, 0.95f, 0.95f, 1f);
+            words.raycastTarget = false;
+            if (font != null)
+            {
+                words.font = font;
+            }
+
+            return (fill, words);
         }
     }
 }

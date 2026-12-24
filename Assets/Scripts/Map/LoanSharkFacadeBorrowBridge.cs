@@ -31,7 +31,7 @@ namespace FantasyMerchant.Map
                 return;
             }
 
-            LoanSharkApeInteractFlowBridge.HandleApeInteract();
+            LoanSharkApeInteractFlowBridge.HandleApeInteract(this);
         }
 
         private static Transform ResolvePlayerTransform()

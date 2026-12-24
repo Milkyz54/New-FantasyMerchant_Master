@@ -1,6 +1,7 @@
 using FantasyMerchant.Player;
 using FantasyMerchant.Utilities;
 using TMPro;
+using FantasyMerchant.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -61,6 +62,18 @@ namespace FantasyMerchant.City
 
             UtilityPopupManager.NotifyUpgradePanelOpening();
             Refresh();
+        }
+
+        /// <summary>The panel closes when the hero walks away from the building, with its question whether to store it.</summary>
+        public static void KeepNear(Component building)
+        {
+            WindowReach.Keep(building, () => IsPanelOpen, LeaveBuilding);
+        }
+
+        private static void LeaveBuilding()
+        {
+            PlacedBuildingStoreConfirmPanel.Hide();
+            instance.Close();
         }
 
         public void Close()

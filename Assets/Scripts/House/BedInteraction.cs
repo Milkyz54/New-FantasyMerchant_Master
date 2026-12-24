@@ -74,6 +74,8 @@ namespace FantasyMerchant.House
 
             HouseInteriorRuntimeState.SetPendingWakeWorldPosition(transform.position);
             sleepPanel.Show();
+            SleepPanel shown = sleepPanel;
+            WindowReach.Keep(this, () => shown != null && shown.gameObject.activeInHierarchy, shown.Hide);
         }
 
         private void ResolveSleepPanel()

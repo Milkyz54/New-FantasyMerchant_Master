@@ -70,6 +70,7 @@ namespace FantasyMerchant.NPC
 
             NpcShopWanderPauseBridge.PendingMerchantAnchor = transform;
             NpcShopPanel.Instance.Open(merchantShopKind);
+            NpcShopPanel.Instance.KeepNear(this);
         }
 
         private bool IsPlayerCollider(Collider2D other)

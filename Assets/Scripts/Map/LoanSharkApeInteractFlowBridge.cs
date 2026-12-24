@@ -10,7 +10,7 @@ namespace FantasyMerchant.Map
     {
         private const string DefaultPlanId = "STARTER_LOAN";
 
-        public static void HandleApeInteract()
+        public static void HandleApeInteract(Component ape = null)
         {
             if (!LoanSharkApeInteractFlowGateBridge.TryEnterInteract())
             {
@@ -28,6 +28,7 @@ namespace FantasyMerchant.Map
             if (LoanSharkBorrowerDebtGateBridge.RequiresRepayBeforeNewBorrow(finance))
             {
                 LoanSharkApeDebtRepayPanel.Show(finance.OutstandingLoanDebt);
+                WindowReach.Keep(ape, () => LoanSharkApeDebtRepayPanel.IsShown, LoanSharkApeDebtRepayPanel.HidePanel);
                 return;
             }
 
@@ -49,6 +50,7 @@ namespace FantasyMerchant.Map
 
             int principal = LoanSharkLoanPlanReadBridge.TryGetPrincipal(finance, DefaultPlanId);
             LoanSharkApeBorrowOfferPanel.Show(principal);
+            WindowReach.Keep(ape, () => LoanSharkApeBorrowOfferPanel.IsShown, LoanSharkApeBorrowOfferPanel.HidePanel);
         }
     }
 }

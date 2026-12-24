@@ -56,6 +56,7 @@ namespace FantasyMerchant.Farm
             }
 
             FarmCropDetailPopupController.Show(snap);
+            WindowReach.Keep(worldTile != null ? (Component)worldTile : legacyPlot, () => FarmCropDetailPopupController.IsVisible, FarmCropDetailPopupController.Hide);
         }
     }
 }

@@ -92,7 +92,9 @@ namespace FantasyMerchant.Utilities
 
         public void Interact()
         {
-            MikChangShopPanel.EnsureInstance().Open(shop);
+            MikChangShopPanel panel = MikChangShopPanel.EnsureInstance();
+            panel.Open(shop);
+            WindowReach.Keep(this, () => MikChangShopPanel.IsShopOpen, panel.Close);
         }
 
         private static bool IsPlayer(Collider2D other)

@@ -255,7 +255,6 @@ namespace FantasyMerchant.World
             if (coming || leaving)
             {
                 bool there = Step(coming ? goal : Vector2.zero, Pace);
-                Sprite[] walk = WorldArt.Frames(skin.Id);
                 if (!there)
                 {
                     if (how == WorldToil.Pour)                                 // nobody puts the can away for one step
@@ -264,7 +263,7 @@ namespace FantasyMerchant.World
                         return;
                     }
                     tool.enabled = false;
-                    skin.Picture.sprite = walk[Mathf.Min(walk.Length - 1, 1 + (int)(Time.time / StepSeconds) % 2)];
+                    skin.Picture.sprite = skin.Stepping(Time.time, StepSeconds);
                     return;
                 }
                 if (leaving)
@@ -272,7 +271,7 @@ namespace FantasyMerchant.World
                     leaving = false;
                     beats = null;
                     tool.enabled = false;
-                    skin.Picture.sprite = walk[0];
+                    skin.Picture.sprite = WorldArt.Get(skin.Id);
                     return;
                 }
                 coming = false;

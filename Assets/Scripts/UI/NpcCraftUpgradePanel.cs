@@ -86,6 +86,8 @@ namespace FantasyMerchant.UI
             }
         }
 
+        public bool IsVisible => visible;
+
         public void SetVisible(bool show)
         {
             visible = show;

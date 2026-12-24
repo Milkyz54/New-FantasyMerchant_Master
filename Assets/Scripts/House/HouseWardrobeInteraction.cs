@@ -69,6 +69,7 @@ namespace FantasyMerchant.House
             _ = wardrobeItemId;
             HouseWardrobePanel.EnsureHost();
             HouseWardrobePanel.Instance?.Open();
+            WindowReach.Keep(this, () => HouseWardrobePanel.IsOpen, HouseWardrobePanel.CloseIfOpen);
         }
 
         private bool IsPlayerInRange()

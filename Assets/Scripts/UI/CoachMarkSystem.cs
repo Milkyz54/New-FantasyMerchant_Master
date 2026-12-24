@@ -104,6 +104,17 @@ namespace FantasyMerchant.UI
 
         private void PresentActiveStep()
         {
+            if (!CoachMarkHintRules.HintsWanted)
+            {
+                highlightOverlay.HideImmediate();
+                if (CoachMarkHintRules.DoneOnceRead(activeStep))
+                {
+                    CompleteStepAndContinue();
+                }
+
+                return;
+            }
+
             string message = OnboardingCoachMarkCopyRules.GetMessage(activeStep);
             string label = OnboardingCoachMarkCopyRules.GetDismissLabel(activeStep);
             bool showSpotlight = OnboardingCoachMarkStepRules.ShouldShowSpotlight(activeStep);
@@ -121,7 +132,25 @@ namespace FantasyMerchant.UI
                 showSpotlight,
                 screenPoint,
                 dismissOnly ? OnDismissClicked : null,
-                dismissOnly);
+                dismissOnly,
+                OnSkipClicked,
+                CoachMarkHintRules.Seconds(message),
+                OnHintRead);
+        }
+
+        /// <summary>The time of the hint is over: the box is gone, the step still waits for what the player does.</summary>
+        private void OnHintRead()
+        {
+            if (CoachMarkHintRules.DoneOnceRead(activeStep))
+            {
+                CompleteStepAndContinue();
+            }
+        }
+
+        private void OnSkipClicked()
+        {
+            CoachMarkHintRules.TurnOff();
+            PresentActiveStep();
         }
 
         private void OnDismissClicked()

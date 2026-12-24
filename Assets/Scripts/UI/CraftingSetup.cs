@@ -99,6 +99,13 @@ namespace FantasyMerchant.UI
             }
         }
 
+        public void KeepNear(Component bench)
+        {
+            WindowReach.Keep(bench, () => this && panelVisible, LeaveBench);
+        }
+
+        private void LeaveBench() => SetPanelVisible(false);
+
         private void BuildUi()
         {
             Font arial = Font.CreateDynamicFontFromOSFont("Arial", fontSize);

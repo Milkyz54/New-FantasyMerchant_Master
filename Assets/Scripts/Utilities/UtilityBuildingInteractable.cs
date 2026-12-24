@@ -67,6 +67,7 @@ namespace FantasyMerchant.Utilities
             UtilitiesManager.GetOrCreateForTests();
             UtilityService service = UtilitiesManager.Instance?.GetUaService(serviceId);
             UtilityServicePanel.EnsureInstance().Open(service);
+            UtilityServicePanel.KeepNear(this);
         }
 
         private bool CanInteract()

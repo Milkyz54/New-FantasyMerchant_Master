@@ -14,12 +14,19 @@ namespace FantasyMerchant.World
         private const int CreatureFrames = 4;  // animals and monsters: breathe, breathe, step, step
         private const float HurtSeconds = .32f;
         private const float StepsPerUnit = 4f;
+        /// <summary>What a hero's whole walk is called after the hero (Doc/Dev/PixelArt/folk.py: GAIT): one step with each leg in eight pictures.</summary>
+        public const string WalkSuffix = "_walk";
+        private const float Rounds = 1.1f;     // of that walk in a second, at one unit a second; twice as many at four, as people do
+        private const float TopSpeed = 9f;     // anything faster is a warp
+        private const int StepsOut = 2;        // the picture with one foot passing the other comes first after standing
         private const float IdleFps = 2.5f;
         private const float BreathFps = 1.5f;
 
         private SpriteRenderer host;
         private SpriteRenderer shade;
         private Sprite[] frames = System.Array.Empty<Sprite>();
+        private Sprite[] walk = System.Array.Empty<Sprite>();
+        private float speed;
         private Color rest;
         private float alpha = 1f;
         private float phase;
@@ -141,6 +148,8 @@ namespace FantasyMerchant.World
             if (changed)
             {
                 frames = WorldArt.Frames(id);
+                walk = WorldArt.Has(id + WalkSuffix) ? WorldArt.Frames(id + WalkSuffix) : System.Array.Empty<Sprite>();
+                speed = 0f;
                 Frame = 0;
                 Picture.drawMode = SpriteDrawMode.Simple;
                 Picture.sprite = frames.Length > 0 ? frames[0] : WorldArt.Get(id);
@@ -222,8 +231,13 @@ namespace FantasyMerchant.World
                 bool person = frames.Length == WalkFrames;
                 // Physics moves the hero on some frames only; do not drop back to standing between them.
                 standingFor = delta.sqrMagnitude > 1e-8f ? 0f : standingFor + Time.deltaTime;
-                stride += delta.magnitude * StepsPerUnit;
                 bool standing = standingFor > .08f;
+                if (person && walk.Length > 0)
+                {
+                    Walk(delta.magnitude / Time.deltaTime, standing);
+                    return;
+                }
+                stride += delta.magnitude * StepsPerUnit;
                 if (person) Frame = standing ? 0 : 1 + (int)stride % 2;
                 else Frame = standing ? (int)(Time.time * BreathFps + phase * 2f) % 2 : 2 + (int)(stride * .8f) % 2;
             }
@@ -233,6 +247,29 @@ namespace FantasyMerchant.World
             }
             Picture.sprite = frames[Frame];
         }
+
+        // The legs keep their own even time, so a frame in which physics moved the hero less does not make them stumble.
+        private void Walk(float now, bool standing)
+        {
+            if (standing)
+            {
+                Frame = 0;
+                stride = StepsOut;
+                speed = 0f;
+                Picture.sprite = frames[0];
+                return;
+            }
+            now = Mathf.Min(now, TopSpeed);
+            speed = speed <= 0f ? now : Mathf.Lerp(speed, now, 1f - Mathf.Exp(-12f * Time.deltaTime));
+            stride = Mathf.Repeat(stride + walk.Length * Rounds * Mathf.Sqrt(speed) * Time.deltaTime, walk.Length);
+            Frame = 1 + Mathf.Min((int)stride, walk.Length - 1);
+            Picture.sprite = walk[Frame - 1];
+        }
+
+        /// <summary>A step on the way to work, by the clock.</summary>
+        internal Sprite Stepping(float seconds, float stepSeconds) =>
+            walk.Length > 0 ? walk[(int)(seconds / stepSeconds * walk.Length * .5f) % walk.Length]
+            : frames[Mathf.Min(frames.Length - 1, 1 + (int)(seconds / stepSeconds) % 2)];
 
         private void Match()
         {

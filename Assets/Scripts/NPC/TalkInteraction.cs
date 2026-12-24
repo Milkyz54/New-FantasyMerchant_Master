@@ -131,6 +131,7 @@ namespace FantasyMerchant.NPC
                 if (panel != null)
                 {
                     panel.ShowHeartEvent(displayName, evt.Lines, evt.Milestone);
+                    KeepNear(panel, npcId);
                 }
                 Debug.Log("[TalkInteraction] Heart event fired for " + displayName + " (milestone " + evt.Milestone + ").");
                 return;
@@ -167,6 +168,15 @@ namespace FantasyMerchant.NPC
             if (panel != null)
             {
                 panel.ShowDialogue(displayName, line);
+                KeepNear(panel, npcId);
+            }
+        }
+
+        private void KeepNear(DialoguePanel panel, string npcId)
+        {
+            if (npcTransformCache.TryGetValue(npcId.Trim(), out Transform npc))
+            {
+                WindowReach.Keep(npc, () => panel != null && panel.IsOpen, panel.Close);
             }
         }
 

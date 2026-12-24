@@ -89,7 +89,7 @@ namespace FantasyMerchant.Map
 
             boundNpc?.SetInteractionEnabled(true);
 
-            LoanSharkApeInteractFlowBridge.HandleApeInteract();
+            LoanSharkApeInteractFlowBridge.HandleApeInteract(this);
         }
 
         private static Transform ResolvePlayerTransform()

@@ -196,6 +196,8 @@ namespace FantasyMerchant.UI
             return heroId;
         }
 
+        public static bool IsShown => instance != null && instance.panelRoot != null && instance.panelRoot.activeInHierarchy;
+
         public static void DismissIfVisible()
         {
             instance?.Hide();

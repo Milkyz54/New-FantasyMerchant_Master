@@ -9,6 +9,16 @@ namespace FantasyMerchant.UI
         public const string StationObjectName = "CraftingStation";
         private const string PlayerTag = "Player";
 
+        /// <summary>The bench itself, or null where there is none.</summary>
+        public static Transform Station
+        {
+            get
+            {
+                GameObject station = GameObject.Find(StationObjectName);
+                return station != null ? station.transform : null;
+            }
+        }
+
         public static bool IsPlayerNearCraftingStation()
         {
             GameObject station = GameObject.Find(StationObjectName);

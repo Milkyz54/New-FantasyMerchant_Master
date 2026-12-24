@@ -11,6 +11,13 @@ namespace FantasyMerchant.Player
         private static PlayerVitalsPersistSnapshot _snapshot;
         private static bool _pendingRestore;
         private const int RestoreFrames = 4;
+        private const float LongestCarry = 5f;
+        private static bool _restored;
+        private static float _carriedSince;
+
+        /// <summary>From just before a scene change until the new scene's hero has the old one's HP and stamina.</summary>
+        public static bool IsCarryingOver =>
+            _instance != null && _pendingRestore && !_restored && Time.unscaledTime < _carriedSince + LongestCarry;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntime()
@@ -58,6 +65,8 @@ namespace FantasyMerchant.Player
 
             _snapshot = PlayerVitalsScenePersistRules.Capture(stats);
             _pendingRestore = PlayerVitalsScenePersistRules.HasRestorableSnapshot(_snapshot);
+            _restored = false;
+            _carriedSince = Time.unscaledTime;
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -99,6 +108,7 @@ namespace FantasyMerchant.Player
                 _snapshot.currentStamina,
                 _snapshot.maxHp,
                 _snapshot.maxStamina);
+            _restored = true;
         }
 
         private static PlayerStats ResolveActivePlayerStats()

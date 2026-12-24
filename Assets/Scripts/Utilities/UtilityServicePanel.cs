@@ -60,6 +60,18 @@ namespace FantasyMerchant.Utilities
             Refresh();
         }
 
+        /// <summary>The panel closes when the hero walks away from the building, with its question whether to store it.</summary>
+        public static void KeepNear(Component building)
+        {
+            WindowReach.Keep(building, () => IsPanelOpen, LeaveBuilding);
+        }
+
+        private static void LeaveBuilding()
+        {
+            PlacedBuildingStoreConfirmPanel.Hide();
+            instance.Close();
+        }
+
         public void Close()
         {
             if (panelRoot != null)

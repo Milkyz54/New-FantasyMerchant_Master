@@ -147,6 +147,8 @@ namespace FantasyMerchant.Farm
             return playerNearby;
         }
 
+        private static void LeaveAnimal() => AnimalBarnInteractPanel.Instance?.Hide();
+
         private void Interact()
         {
             if (nextInteractOpensManagementPanel)
@@ -159,6 +161,7 @@ namespace FantasyMerchant.Farm
 
                 AnimalBarnInteractPanel.EnsureWorldInstance();
                 AnimalBarnInteractPanel.Instance?.Open(penInstanceGuid, slotIndex, animalDefId);
+                WindowReach.Keep(this, () => AnimalBarnInteractPanel.Instance != null && AnimalBarnInteractPanel.Instance.IsBlockingInteraction, LeaveAnimal);
                 nextInteractOpensManagementPanel = false;
                 return;
             }

@@ -200,12 +200,15 @@ namespace FantasyMerchant.UI
             }
         }
 
+        private void LeaveBench() => SetPanelVisible(false);
+
         private void TogglePanel()
         {
             SetPanelVisible(!panelVisible);
             if (panelVisible)
             {
                 RebuildRecipeList();
+                WindowReach.Keep(this, () => panelVisible, LeaveBench);
             }
         }
 

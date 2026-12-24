@@ -47,6 +47,7 @@ namespace FantasyMerchant.City
             }
 
             buildingInfoPanel.Show(buildingId, requiredHeartId);
+            WindowReach.Keep(this, buildingInfoPanel.gameObject);
         }
     }
 }

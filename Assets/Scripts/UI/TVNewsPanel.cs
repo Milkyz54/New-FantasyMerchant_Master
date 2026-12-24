@@ -39,6 +39,13 @@ namespace FantasyMerchant.UI
             _instance?.ShowInternal();
         }
 
+        public static bool IsShown => _instance != null && _instance.visible;
+
+        public static void HideNews()
+        {
+            _instance?.SetVisible(false);
+        }
+
         private void Awake()
         {
             EnsureGlobalEventSystem();

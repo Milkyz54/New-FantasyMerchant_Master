@@ -34,7 +34,14 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            NpcCraftWorkstationPanel.EnsureInstance()?.Toggle();
+            NpcCraftWorkstationPanel panel = NpcCraftWorkstationPanel.EnsureInstance();
+            if (panel == null)
+            {
+                return;
+            }
+
+            panel.Toggle();
+            WindowReach.Keep(CraftingStationProximityRules.Station, () => panel != null && panel.IsVisible, () => panel.SetVisible(false));
         }
 
         private void OnTriggerEnter2D(Collider2D other)

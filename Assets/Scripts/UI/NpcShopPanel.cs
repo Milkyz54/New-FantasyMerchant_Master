@@ -108,6 +108,18 @@ namespace FantasyMerchant.UI
             gameObject.SetActive(false);
         }
 
+        /// <summary>The shop closes when the hero walks away from the merchant, together with a detail card opened from one of its rows.</summary>
+        public void KeepNear(Component merchant)
+        {
+            WindowReach.Keep(merchant, () => this && gameObject.activeInHierarchy, LeaveShop);
+        }
+
+        private void LeaveShop()
+        {
+            Close();
+            ItemDetailPanel.Instance?.Close();
+        }
+
         private void HandleGoldChanged(int _)
         {
             RefreshHeaderTexts();

@@ -45,7 +45,8 @@ namespace FantasyMerchant.World
 
         private const int W = 34, H = 46, Foot = 44, Middle = 17;                 // rows count from the top, like the drawings
         private const int BentW = 46, LyingW = 50, LyingH = 36, SoulH = 50;
-        private const int WorkPoses = WorldArms.Poses, WorkFrom = 266, SheetW = WorkFrom + WorkPoses * W, SheetH = 52;
+        private const int WorkPoses = WorldArms.Poses, WorkFrom = 266, WalkFrom = WorkFrom + WorkPoses * W, SheetW = WalkFrom + WalkSteps * W, SheetH = 52;
+        private const int WalkSteps = 8;
         private static readonly Color32[] Pale = { new(95, 139, 224, 255), new(156, 194, 250, 255), new(212, 232, 255, 255), new(242, 249, 255, 255), new(255, 255, 255, 255) };
 
         private static Dictionary<string, Vector2Int> cells;
@@ -80,6 +81,7 @@ namespace FantasyMerchant.World
             for (int f = 0; f < 2; f++) Put(Soul(calm, f), W, SoulH, 3 * W + BentW + f * W);
             Put(Fall(Figure(choice, 5)), LyingW, LyingH, 5 * W + BentW);
             for (int work = 0; work < WorkPoses; work++) Put(Figure(choice, 6 + work), W, H, WorkFrom + work * W);
+            for (int step = 0; step < WalkSteps; step++) Put(Walking(choice, step), W, H, WalkFrom + step * W);
             sheet.SetPixels32(page);
             sheet.Apply(false, false);
             if (!first) return true;
@@ -88,6 +90,7 @@ namespace FantasyMerchant.World
             for (int f = 0; f < 2; f++) Name($"{Id}_soul-{f}", 3 * W + BentW + f * W, W, SoulH, Middle, Foot);
             Name(Id + "_down", 5 * W + BentW, LyingW, LyingH, 24, 33);
             for (int work = 0; work < WorkPoses; work++) Name($"{Id}{WorldArms.Suffix}-{work}", WorkFrom + work * W, W, H, Middle, Foot);
+            for (int step = 0; step < WalkSteps; step++) Name($"{Id}{WorldArtSkin.WalkSuffix}-{step}", WalkFrom + step * W, W, H, Middle, Foot);
             return true;
         }
 
@@ -115,6 +118,20 @@ namespace FantasyMerchant.World
             Layer(picture, $"body{(look.Lady ? 1 : 0)}-{pose}", 0, look);
             Layer(picture, "hair" + look.Hair, up, look);
             Layer(picture, "extra" + look.Extra, up, look);
+            return picture;
+        }
+
+        // How high the head is and which way the hair swings in each picture of the walk (folk.py: RISE, TRAIL).
+        private static readonly int[] Rise = { 0, 0, -1, -1, 0, 0, -1, -1 }, Trail = { 0, 1, 1, 1, 0, -1, -1, -1 };
+
+        private static Color32[] Walking(MerchantChoice look, int step)
+        {
+            var picture = new Color32[W * H];
+            int hair = Trail[step] switch { 1 => 1, -1 => 2, _ => 0 };        // the two swinging ones are drawn one row up already
+            Layer(picture, $"back{look.Hair}-{hair}", Rise[step] + (hair > 0 ? 1 : 0), look);
+            Layer(picture, $"body{(look.Lady ? 1 : 0)}-w{step}", 0, look);
+            Layer(picture, "hair" + look.Hair, Rise[step], look);
+            Layer(picture, "extra" + look.Extra, Rise[step], look);
             return picture;
         }
 

@@ -39,6 +39,7 @@ namespace FantasyMerchant.UI
 
             craftingSetup ??= CraftingSetup.Instance;
             craftingSetup?.ToggleCraftPanel();
+            craftingSetup?.KeepNear(this);
         }
 
         private void OnTriggerEnter2D(Collider2D other)

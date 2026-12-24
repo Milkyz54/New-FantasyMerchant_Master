@@ -6,7 +6,6 @@ namespace FantasyMerchant.UI
     public static class PlayerVitalsHudPresenceRules
     {
         public const string GlobalVitalsCanvasName = "GlobalVitalsHudCanvas";
-        public const string DungeonRuntimeCanvasName = "DungeonRuntimeHUDCanvas";
 
         public static bool HasActiveVitalsHud()
         {
@@ -15,7 +14,7 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
-            return HasActiveSceneHpHud() || HasActiveNamedOverlay(GlobalVitalsCanvasName) || HasActiveNamedOverlay(DungeonRuntimeCanvasName);
+            return HasActiveSceneHpHud() || HasActiveNamedOverlay(GlobalVitalsCanvasName);
         }
 
         public static bool HasActiveSceneHpHud()

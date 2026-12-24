@@ -63,7 +63,7 @@ namespace FantasyMerchant.Fishing
             }
 
             NpcShopWanderPauseBridge.PendingMerchantAnchor = transform;
-            LakeNolandShopOpenGuard.OpenNolandShop();
+            LakeNolandShopOpenGuard.OpenNolandShop(this);
         }
 
         private bool IsPlayer(Collider2D other)

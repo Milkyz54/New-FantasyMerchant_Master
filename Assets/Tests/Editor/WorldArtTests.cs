@@ -256,6 +256,27 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual("hero", WorldArtCatalog.Hero("nobody"));
         }
 
+        /// <summary>Owner, 2026-12-25: the legs must move smoothly. Townsfolk keep their two steps.</summary>
+        [Test]
+        public void EveryHero_WalksInEightPicturesOfTheirOwn()
+        {
+            Assert.IsTrue(MerchantLook.Wear(new MerchantChoice(1, 2, 3, 4, 5, 6, true)));
+            var ids = new List<string> { "hero" };
+            for (int i = 0; i < 7; i++) ids.Add("hero_HR00" + i);
+            foreach (string id in ids)
+            {
+                Sprite stands = WorldArt.Get(id);
+                Sprite[] walk = WorldArt.Frames(id + WorldArtSkin.WalkSuffix);
+                Assert.AreEqual(8, walk.Length, id);
+                Assert.AreEqual(8, new HashSet<Rect>(System.Linq.Enumerable.Select(walk, s => s.rect)).Count, id + " shows a picture twice");
+                foreach (Sprite step in walk)
+                {
+                    Assert.AreEqual(stands.rect.size, step.rect.size, step.name + " is not as large as the standing hero");
+                    Assert.AreEqual(stands.pivot, step.pivot, step.name + " stands somewhere else");
+                }
+            }
+        }
+
         [Test]
         public void EveryFighter_CanBeStruckFallAndLeaveASoul()
         {

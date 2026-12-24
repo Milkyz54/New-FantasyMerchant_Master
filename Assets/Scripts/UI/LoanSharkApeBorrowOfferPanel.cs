@@ -31,6 +31,8 @@ namespace FantasyMerchant.UI
             panel.Present(principalGold);
         }
 
+        public static bool IsShown => s_instance != null && s_instance.gameObject.activeInHierarchy;
+
         public static void HidePanel()
         {
             if (s_instance != null)

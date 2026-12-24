@@ -71,6 +71,7 @@ namespace FantasyMerchant.Farm
             {
                 farmPanel.gameObject.SetActive(true);
                 farmPanel.OpenPanel();
+                WindowReach.Keep(this, farmPanel.gameObject);
                 return;
             }
 

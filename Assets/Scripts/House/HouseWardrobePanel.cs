@@ -99,6 +99,14 @@ namespace FantasyMerchant.House
             RebuildLists();
         }
 
+        public static void CloseIfOpen()
+        {
+            if (IsOpen)
+            {
+                Instance.SetOpen(false);
+            }
+        }
+
         public void RefreshIfOpen()
         {
             if (canvas != null && canvas.gameObject.activeSelf)

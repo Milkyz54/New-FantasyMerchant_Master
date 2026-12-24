@@ -118,7 +118,7 @@ namespace FantasyMerchant.Map
                 return;
             }
 
-            LoanSharkApeInteractFlowBridge.HandleApeInteract();
+            LoanSharkApeInteractFlowBridge.HandleApeInteract(boundNpc);
             boundNpc?.SetInteractionEnabled(true);
         }
 

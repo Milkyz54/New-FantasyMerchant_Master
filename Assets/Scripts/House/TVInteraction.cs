@@ -77,6 +77,7 @@ namespace FantasyMerchant.House
 
             sys.EnsureNewsForCurrentDay();
             TVNewsPanel.ShowNews();
+            WindowReach.Keep(this, () => TVNewsPanel.IsShown, TVNewsPanel.HideNews);
         }
 
         private bool IsPlayerInRange()

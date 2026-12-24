@@ -7,7 +7,7 @@ namespace FantasyMerchant.Fishing
     /// <summary>§L10.1 — เปิดร้าน Noland ให้มี EventSystem, panel, ItemDB ก่อนโชว์ UI.</summary>
     public static class LakeNolandShopOpenGuard
     {
-        public static void OpenNolandShop()
+        public static void OpenNolandShop(Component merchant = null)
         {
             UiEventSystemEnsure.EnsureExists();
             ItemDatabase.EnsureLoaded();
@@ -19,6 +19,7 @@ namespace FantasyMerchant.Fishing
             }
 
             NpcShopPanel.Instance.Open(NpcMerchantShopKind.NolandFishingShop);
+            NpcShopPanel.Instance.KeepNear(merchant);
         }
 
         private static void EnsureNpcShopPanel()

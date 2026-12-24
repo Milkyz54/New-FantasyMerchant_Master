@@ -115,6 +115,8 @@ namespace FantasyMerchant.Map
             UIManager.Instance?.ShowPrompt(string.Empty);
         }
 
+        private static void LeaveCan() => TrashPanel.Instance?.Close();
+
         public void Interact()
         {
             if (TrashPanel.Instance == null)
@@ -123,6 +125,7 @@ namespace FantasyMerchant.Map
             }
 
             TrashPanel.Instance?.Open();
+            WindowReach.Keep(this, () => TrashPanel.Instance != null && TrashPanel.Instance.IsPanelOpen, LeaveCan);
         }
 
         private bool CanInteract()

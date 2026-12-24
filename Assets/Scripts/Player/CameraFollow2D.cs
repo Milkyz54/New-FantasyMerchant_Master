@@ -4,8 +4,8 @@ using UnityEngine.SceneManagement;
 namespace FantasyMerchant.Player
 {
     /// <summary>
-    /// Follows the active player. Uses <see cref="Rigidbody2D.position"/> when present so the view matches
-    /// physics motion (transform can lag behind RB interpolation until after <see cref="LateUpdate"/> in some setups).
+    /// Follows the active player where the player is seen: the transform moves evenly between two steps of physics,
+    /// <see cref="Rigidbody2D.position"/> jumps from step to step and would make the hero tremble in the view.
     /// </summary>
     [DefaultExecutionOrder(500)]
     public class CameraFollow2D : MonoBehaviour
@@ -235,7 +235,9 @@ namespace FantasyMerchant.Player
             if (near <= 0f || Mathf.Abs(view.orthographicSize - given) > .001f) near = view.orthographicSize;
         }
 
-        /// <summary>World point to track: RB position if available (matches movement), else transform.</summary>
+        private const float Warped = 1f;
+
+        /// <summary>World point to track: the transform, or the RB position where that has just been put somewhere else.</summary>
         private Vector3 GetFollowWorldPosition()
         {
             if (target == null)
@@ -246,7 +248,8 @@ namespace FantasyMerchant.Player
             Rigidbody2D rb = target.GetComponent<Rigidbody2D>();
             if (rb != null)
             {
-                Vector2 p = rb.position;
+                Vector2 p = target.position;
+                if ((rb.position - p).sqrMagnitude > Warped * Warped) p = rb.position;
                 return new Vector3(p.x, p.y, target.position.z);
             }
 

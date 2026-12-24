@@ -62,7 +62,14 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            NpcCraftUpgradePanel.EnsureInstance()?.Toggle();
+            NpcCraftUpgradePanel panel = NpcCraftUpgradePanel.EnsureInstance();
+            if (panel == null)
+            {
+                return;
+            }
+
+            panel.Toggle();
+            WindowReach.Keep(CraftingStationProximityRules.Station, () => panel != null && panel.IsVisible, () => panel.SetVisible(false));
         }
 
         private static bool IsPlayerNearCraftingStation()

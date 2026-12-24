@@ -80,6 +80,7 @@ namespace FantasyMerchant.NPC
         private void Interact()
         {
             ZincraeNoteBusyPopupBridge.ShowBusyTonight(NoteDialog);
+            WindowReach.Keep(this, () => ZincraeBossHeartGachaResultPanel.IsShown, ZincraeBossHeartGachaResultPanel.DismissIfVisible);
             UIManager.Instance?.ShowPrompt(NoteDialog);
         }
 
