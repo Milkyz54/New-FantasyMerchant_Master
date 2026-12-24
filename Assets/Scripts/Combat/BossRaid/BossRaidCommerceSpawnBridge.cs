@@ -106,6 +106,13 @@ namespace FantasyMerchant.Combat.BossRaid
             }
         }
 
+        /// <summary>The raid is over before the hero reached the market: its boss no longer waits for them there.</summary>
+        public static void ForgetPendingSpawn()
+        {
+            s_pendingPrefab = null;
+            s_pendingManager = null;
+        }
+
         public static bool HasPendingSpawn()
         {
             return s_pendingPrefab != null;

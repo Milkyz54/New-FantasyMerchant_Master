@@ -1,8 +1,10 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.Linq;
+using System.Reflection;
 using FantasyMerchant.City;
 using FantasyMerchant.Combat.BossRaid;
+using FantasyMerchant.UI;
 using FantasyMerchant.World;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -15,6 +17,33 @@ namespace FantasyMerchant.Tests.PlayMode
     /// <summary>The raid boss is seen arriving, winding up, striking, hurting and dying in the market.</summary>
     public class RaidBossActsPlayModeTests
     {
+        /// <summary>The raid lasts its time and then the boss is gone, also for a hero who was somewhere else.</summary>
+        [UnityTest]
+        public IEnumerator RaidThatRanOut_LeavesNoBossInTheMarket()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            float normal = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 30f;
+            try
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+                for (int i = 0; i < 10; i++) yield return null;
+                BossRaidManager raid = Object.FindFirstObjectByType<BossRaidManager>();
+                raid.AbortRaidStateForPersistence();
+                raid.ForceStartRaid();
+                for (int i = 0; i < 600 && raid.State != BossRaidManager.RaidState.Active; i++) yield return null;
+                Assert.AreEqual(BossRaidManager.RaidState.Active, raid.State);
+                Assert.IsTrue(BossRaidCommerceSpawnBridge.HasPendingSpawn(), "the boss waits for the hero in the market");
+                typeof(BossRaidManager).GetMethod("TickRaidCountdown", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(raid, new object[] { BossRaidManager.RaidActiveDurationSeconds });
+                Assert.AreEqual(BossRaidManager.RaidState.Idle, raid.State);
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/CityIndoor.unity", new LoadSceneParameters(LoadSceneMode.Single));
+                for (int i = 0; i < 90; i++) yield return null;
+                Assert.IsEmpty(Object.FindObjectsByType<RaidBossEnemy>(FindObjectsSortMode.None), "a boss without a raid");
+            }
+            finally { Time.captureDeltaTime = normal; }
+        }
+
         [UnityTest]
         public IEnumerator RaidBoss_ArrivesRoarsStrikesAndFalls()
         {
@@ -23,9 +52,9 @@ namespace FantasyMerchant.Tests.PlayMode
             Time.captureDeltaTime = 1f / 30f;
             try
             {
-                // A scheduled raid warning can outlive the previous Main test and spawn a second boss here.
+                // A scheduled raid can outlive the previous Main test, announced or already begun, and bring a second boss here.
                 foreach (var raid in Object.FindObjectsByType<BossRaidManager>(FindObjectsSortMode.None))
-                    if (raid.State == BossRaidManager.RaidState.Warning) raid.AbortRaidStateForPersistence();
+                    if (raid.State is BossRaidManager.RaidState.Warning or BossRaidManager.RaidState.Active) raid.AbortRaidStateForPersistence();
                 yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/CityIndoor.unity", new LoadSceneParameters(LoadSceneMode.Single));
                 for (int i = 0; i < 20; i++) yield return null;
 
@@ -51,6 +80,16 @@ namespace FantasyMerchant.Tests.PlayMode
                 }
                 Assert.IsTrue(roared && !boss.IsArriving);
                 Assert.AreEqual(1f, skin.Emerged);
+
+                // The hero walks up to it: its scene opens, and the fight goes on where it stood.
+                if (OnboardingTitleScreenModal.IsVisible) OnboardingTitleScreenModal.Hide();
+                hero.transform.position = boss.transform.position + Vector3.left * 2f;
+                for (int i = 0; i < 3 && !BossIntroScene.IsVisible; i++) yield return null;
+                Assert.AreEqual("BS001", BossIntroScene.BossId, "no scene for the raid boss");
+                Object.FindFirstObjectByType<BossIntroScene>().Skip();
+                for (int i = 0; i < 240 && BossIntroScene.IsVisible; i++) yield return null;
+                Assert.IsFalse(BossIntroScene.IsVisible);
+                Assert.AreEqual(1f, Time.timeScale);
 
                 bool ready = false, struck = false;
                 for (int i = 0; i < 240 && !(ready && struck); i++)

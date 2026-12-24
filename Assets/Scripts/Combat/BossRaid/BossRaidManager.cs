@@ -245,6 +245,7 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             CleanupActiveBoss(destroyBossIfStillPresent: true);
+            BossRaidCommerceSpawnBridge.ForgetPendingSpawn();
             activeWave = null;
             State = RaidState.Idle;
             forceRaidBypassSoftIntro = false;
