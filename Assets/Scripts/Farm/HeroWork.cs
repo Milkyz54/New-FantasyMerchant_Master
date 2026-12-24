@@ -40,6 +40,9 @@ namespace FantasyMerchant.Farm
         /// <summary>The animal eats out of the hero's hands.</summary>
         public static float Feed(GameObject animal, string feedId) => Kind(animal, WorldToil.Feed, feedId, 1.2f);
 
+        /// <summary>The hero kneels down and strokes the head of a small pet at this spot. Tells after how many seconds the hand is on it.</summary>
+        public static float Pat(Vector2 at) => Do(WorldToil.Pat, null, at);
+
         private static float Kind(GameObject animal, WorldToil how, string thing, float lasts)
         {
             if (WorldArtSkin.Of(animal) is not { } skin) return 0f;

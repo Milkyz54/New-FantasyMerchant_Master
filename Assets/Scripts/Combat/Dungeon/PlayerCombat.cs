@@ -125,6 +125,8 @@ namespace FantasyMerchant.Combat.Dungeon
                 }
             }
 
+            FantasyMerchant.World.WorldStrike.Show(gameObject, controller.FacingDir, swing.Struck, .5f + attackRange, Input.GetKeyDown(KeyCode.Space));
+
             // Spend stamina only when an attack actually connects with a monster.
             if (hitMonster)
             {
@@ -143,6 +145,9 @@ namespace FantasyMerchant.Combat.Dungeon
     {
         private readonly System.Collections.Generic.HashSet<IHittable> targets = new System.Collections.Generic.HashSet<IHittable>();
         private readonly string hero = HeroStatsAndRingsRules.ActiveId;
+
+        /// <summary>Everyone this swing has struck so far.</summary>
+        public System.Collections.Generic.IEnumerable<IHittable> Struck => targets;
 
         private readonly float damage;
         private float dealt;

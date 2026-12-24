@@ -31,8 +31,9 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void ForestExpandedLayoutRules_LakeGate_IsCenterBottom()
         {
-            Assert.AreEqual(0f, ForestZoneExpandedLayoutRules.LakeGateLocalPosition.x, 0.001f);
-            Assert.Less(ForestZoneExpandedLayoutRules.LakeGateLocalPosition.y, -5f);
+            // At the southern edge, past the glade.
+            Assert.Less(Mathf.Abs(ForestZoneExpandedLayoutRules.LakeGateLocalPosition.x), 10f);
+            Assert.Less(ForestZoneExpandedLayoutRules.LakeGateLocalPosition.y, ForestHillLayoutRules.Area.yMin + 6f);
             Assert.Greater(ForestZoneExpandedLayoutRules.ForestTrailScale.x, 50f);
         }
 
@@ -63,11 +64,11 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void ForestSpawnInFrontOfLakeGate_IsAboveLakeGate()
+        public void ForestSpawnInFrontOfLakeGate_StandsOnTheLaneClearOfTheGate()
         {
-            Assert.Greater(
-                ForestZoneExpandedLayoutRules.ForestSpawnInFrontOfLakeGate.y,
-                ForestZoneExpandedLayoutRules.LakeGateLocalPosition.y);
+            Vector3 spawn = ForestZoneExpandedLayoutRules.ForestSpawnInFrontOfLakeGate, gate = ForestZoneExpandedLayoutRules.LakeGateLocalPosition;
+            Assert.IsTrue(ForestHillLayoutRules.Land.OnLane(spawn), "beside the lane");
+            Assert.IsTrue(ZoneReturnAnchorRules.ClearsGateTrigger(gate, spawn, ForestZoneExpandedLayoutRules.LakeGateScale, .5f), "back into the lake at once");
         }
 
         [Test]
@@ -79,8 +80,8 @@ namespace FantasyMerchant.Tests.Editor
             gate.transform.localPosition = ForestZoneExpandedLayoutRules.LakeGateLocalPosition;
 
             Vector3 world = ZoneWarpSpawnPositionResolver.Resolve(ZoneWarpSpawnKind.ForestFromLake);
-            Assert.AreEqual(0f, world.x, 0.001f);
-            Assert.AreEqual(-6.5f, world.y, 0.001f);
+            Assert.AreEqual(ForestZoneExpandedLayoutRules.ForestSpawnInFrontOfLakeGate.x, world.x, 0.001f);
+            Assert.AreEqual(ForestZoneExpandedLayoutRules.ForestSpawnInFrontOfLakeGate.y, world.y, 0.001f);
         }
 
         [Test]
@@ -92,9 +93,9 @@ namespace FantasyMerchant.Tests.Editor
             gate.transform.localPosition = LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition;
 
             Vector3 world = ZoneWarpSpawnPositionResolver.Resolve(ZoneWarpSpawnKind.LakeFromForest);
-            // The gate stands at the jungle's edge now, north of the beach: the hero arrives on the path just below it.
+            // The gate stands on the upper terrace at the northern edge: the hero arrives straight before it.
             Assert.AreEqual(LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition.x, world.x, 0.001f);
-            Assert.AreEqual(LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition.y - 2.6f, world.y, 0.001f);
+            Assert.AreEqual(LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition.y - ZoneReturnAnchorRules.GateClearance, world.y, 0.001f);
         }
 
         [Test]
@@ -106,8 +107,8 @@ namespace FantasyMerchant.Tests.Editor
             portal.transform.localPosition = ForestZoneExpandedLayoutRules.ForestExitLocalPosition;
 
             Vector3 world = ZoneWarpSpawnPositionResolver.Resolve(ZoneWarpSpawnKind.ForestFromMain);
-            Assert.AreEqual(-29.5f, world.x, 0.05f);
-            Assert.AreEqual(-6f, world.y, 0.05f);
+            Assert.AreEqual(ForestZoneExpandedLayoutRules.ForestExitLocalPosition.x, world.x, 0.05f);
+            Assert.AreEqual(ForestZoneExpandedLayoutRules.ForestExitLocalPosition.y - ZoneReturnAnchorRules.GateClearance, world.y, 0.05f);
         }
 
         [Test]

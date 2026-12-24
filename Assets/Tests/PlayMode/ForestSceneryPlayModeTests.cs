@@ -96,7 +96,7 @@ namespace FantasyMerchant.Tests.PlayMode
             Walk(left, right);
             Walk(right, left);
             Walk(new Vector2(-29.5f, -6), new Vector2(30, -6));
-            Walk(new Vector2(0, -6), new Vector2(0, -8));
+            Walk(new Vector2(7, -17.6f), new Vector2(0, -17.9f));                                          // along the glade's lane to the lake's temple
 
             // The footbridge carries the hero over the brook; beside it the brook cannot be waded.
             Vector2 foot = ForestScenery.FootbridgeCenter;

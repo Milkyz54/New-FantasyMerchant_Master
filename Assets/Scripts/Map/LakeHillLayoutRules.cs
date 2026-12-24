@@ -61,6 +61,9 @@ namespace FantasyMerchant.Map
         /// <summary>The water's edge along the cove, from the pier's beach to the west; the sea lies below it.</summary>
         public static readonly WorldPath Coast = new(true, new(7.2f, -11.4f), new(5.8f, -13.6f), new(1f, -15.9f), new(-8f, -17.6f), new(-20f, -19.2f), new(-34f, -20.5f), new(-46f, -21.8f), new(-60f, -22.6f), new(-74f, -23.4f));
 
+        /// <summary>The lane over the upper terrace, where the gate to the forest stands, and the steps down from it.</summary>
+        public static readonly WorldPath[] ForestWay = { Lanes[2], Lanes[11] };
+
         public static readonly WorldTerraces Land = new(Rims, Flights, Lanes, LaneHalfWidth);
 
         /// <summary>Where the palms' green floor lies; the rest of the shore is sand.</summary>
@@ -73,6 +76,8 @@ namespace FantasyMerchant.Map
             foreach (WorldPath stream in Streams) if (stream.Near(point, margin + .4f)) return true;
             if (WorldStream.OnDeck(point, .8f + margin, Bridges)) return true;
             foreach (Rect pool in Pools) if (WorldTerraces.InPond(point, pool.center, pool.size, .5f + margin)) return true;
+            Vector2 gate = LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition;
+            if (ZoneGate.Covers("gate_forest", gate, point) || GateWalk.Beside(gate, ForestWay, point)) return true;
             return point.y < -10f && point.y < CoastAt(point.x) + 1.2f + margin;
         }
 

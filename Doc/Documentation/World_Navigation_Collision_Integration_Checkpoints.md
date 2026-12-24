@@ -5194,6 +5194,21 @@ owner: "สร้าง Integration Branch แยกสำหรับรวม�
 | คิวเกิดของบอสบุกเมือง | เทส `RaidThatRanOut_LeavesNoBossInTheMarket` ตกกับโค้ดเดิม ผ่านหลังแก้ |
 | เทสที่ขึ้นกับลำดับการรัน | `SimpleEnemy_Attack_ReducesPlayerHp` และ `RaidBoss_ArrivesRoarsStrikesAndFalls` รับผลค้างจากเทสก่อนหน้า ปรับขั้นจัดฉากให้แยกขาด คงเงื่อนไขที่ตรวจเดิม |
 
+## §GATES-1224 · 24 ธันวาคม 2026 (ค่ำ) · Mac · จาก main 178d545
+
+- ประตูทุกโซนย้ายไปสุดขอบแมพ ตำแหน่งอยู่ใน `HomeYardLayoutRules`, `ForestZoneExpandedLayoutRules`, `LakeZoneBiomeLayoutRules`, `CityIndoorCommercialZoneLayoutRules` ตารางล่าสุดอยู่ใน `MultiSceneZoneLayout.md`
+- กฎจุดมาถึงเหลือข้อเดียว: ยืนตรงหน้าประตูที่เดินเข้า ลงมา `ZoneReturnAnchorRules.GateClearance` = 2.2 หน่วย พ้นแถบทริกเกอร์ของทุกประตู `DungeonSystem.LoadReturnFromDungeon` ใช้กฎเดียวกันผ่าน `ZoneWarpReturnLateApplyBridge`
+- `GateArrivalPlayModeTests` เดินผ่านทุกประตูไปและกลับ ตรวจว่าตรงหน้าประตู ไม่ชนของ และไม่ถูกส่งกลับทันที · `WiderZonesPlayModeTests` และ `HomeYardPlayModeTests` ตรวจว่าเดินถึงประตู ม้านั่ง ทาง และบันไดทุกจุด
+- `WorldMovementColliderBootstrap` เดิมถ้าตั้งขอบแมพสองครั้งในเฟรมเดียว กำแพงล่องหนชุดแรกจะค้าง ตอนนี้ปิดชุดเก่าทันทีก่อนลบ
+- `WorldBodies` เป็นที่เดียวที่ตอบว่าฮีโร่เดินเข้าไปในตัวใครไหม ใช้ใน `PlayerMovementBlockingBridge` ทุกฉากรวมดันเจี้ยน ส่วน `EnemyMovementBlockingBridge`, `NpcMovementBlockingBridge`, `AnimalNpc` และ `HouseCorgi` หยุดก่อนถึงฮีโร่ · ใครที่เดินมาทับฮีโร่ ฮีโร่เดินออกได้ทุกทางที่พาออกห่าง
+- `WalkThroughPlayModeTests` เปิดสี่โซนและร้านทุกร้าน ตรวจโคนของต้นไม้ หิน บ้าน ร้าน ประตู และผลักฮีโร่ชนทุกตัวจากแปดทิศ
+- `DoorReachPlayModeTests` ใช้ขนาดตัวจริงของฮีโร่เดินไปทุกประตูและตรวจว่า `InteractionManager.PickClosest` ได้สิ่งนั้น · ร้าน Noland ใช้ผนังตามแนวตัวบ้าน ไม่ยื่นออกมาหน้าบันไดอีก
+- อาคารตลาดกลางเดิมไม่มีพื้นที่ชน เพราะคิดจากภาพเดิมที่เล็กเท่าจุด ตอนนี้ใช้ `CityIndoorCommercialZoneBootstrap.MarketHallWalls`
+- `BuiltGround.Occupied` ปฏิเสธการวางบนน้ำ กำแพง บันได และหน้าประตู เพราะสิ่งปลูกสร้างเคยลบพื้นที่ชนของสิ่งที่อยู่ใต้มัน
+- `MiniMap` สร้างตัวเองตอนเริ่มเกมแบบเดียวกับ `RuntimeEconomyHudStrip` ไม่ต้องวางในฉาก ลำดับวาด 30480 อยู่ใต้ทุกหน้าต่าง
+
+ผลตรวจบน Mac (Unity 6000.3.12f1): EditMode 2,272 ผ่าน 0 ไม่ผ่าน ข้าม 2 · PlayMode 154 ผ่าน 0 ไม่ผ่าน · ยังไม่ได้รันบน Windows
+
 ## §PIXEL-1224 · 24 ธันวาคม 2026 · Windows · จาก main 1fa767d
 
 ใช้ Unity 6000.3.12f1 ในโปรเจกต์สำเนาแยกชื่อบริษัท ทดสอบก่อนแก้ด้วยสำเนาเซฟที่อยู่ในบ้านและมีโบนัสโจมตีติดตัว PlayMode ผ่าน 119 ตก 5 เว้น Explicit 1 ตรงกับภาพจากเครื่องบ้าน กลุ่มนี้ต่างจากรายการท้าย §HILLFOLK-1224

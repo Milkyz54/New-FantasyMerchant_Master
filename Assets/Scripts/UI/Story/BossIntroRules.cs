@@ -16,6 +16,7 @@ namespace FantasyMerchant.UI
         public const float Seconds = 4.6f, Fade = .3f, SkipAfter = .8f;
         public const float LightFrom = .45f, LightBy = 1.05f, WindUpAt = 1.2f, RoarAt = 1.62f, RoarEnds = 2.85f, NameAt = 1.75f, TitleAt = 2.45f;
         public const float NameLettersPerSecond = 22f;
+        private const float BreathsPerSecond = 5.5f, GatherSeconds = .1f, LooseSeconds = .07f, TremblesPerSecond = 15f;
         /// <summary>Where its feet stand on the 480 by 270 stage.</summary>
         public const float FootX = 240f, FootY = 227f;
         private const float DefaultNear = 5f, DefaultLeave = 9f;
@@ -55,8 +56,14 @@ namespace FantasyMerchant.UI
         /// <summary>How far to the side it still is as it steps in, in drawn pixels.</summary>
         public static float Aside(float age) => 54f * (1f - Soft(0f, LightBy, age));
 
-        public static int Frame(float age) =>
-            age >= WindUpAt && age < RoarAt ? BossLook.Ready : age >= RoarAt && age < RoarEnds ? BossLook.Roar : (int)(age * 2.6f) % 2;
+        /// <summary>It breathes, gathers itself in three steps, breaks loose, trembles in the roar and sinks back.</summary>
+        public static int Frame(float age)
+        {
+            const int gather = BossLook.Loose - BossLook.Ready;
+            if (age >= WindUpAt && age < RoarAt) return BossLook.Ready + Mathf.Min(gather - 1, (int)((age - WindUpAt) / GatherSeconds));
+            if (age < RoarAt || age >= RoarEnds) return (int)(age * BreathsPerSecond) % BossLook.Breaths;
+            return age < RoarAt + LooseSeconds || age >= RoarEnds - LooseSeconds ? BossLook.Loose : BossLook.Roar + (int)((age - RoarAt - LooseSeconds) * TremblesPerSecond) % 2;
+        }
 
         /// <summary>Its width and height against the picture: it breathes, gathers itself, shoots up with the roar and settles.</summary>
         public static Vector2 Shape(float age)

@@ -1,5 +1,5 @@
 """Everyone who walks. Big-headed figures seen a little from the side, facing right: shaded hair, large eyes, layered
-clothes, and an outline in the darkest tone of whatever it surrounds. Three frames: stand, step, step.
+clothes, and no outline: a shape ends in its own shade. Three frames: stand, step, step.
 
 34 x 46 pixels with the feet on row 43, so a grown person is as tall as a shop door."""
 from kit import *
@@ -36,15 +36,22 @@ Q = lambda x, y, w, h: {(i, j) for j in range(y, y + h) for i in range(x, x + w)
 move = lambda s, dx, dy: {(x + dx, y + dy) for x, y in s}
 
 
-def part(pix, ramp, base=3.0, du=1.2, dv=1.1, more=None, rim=True):
+def part(pix, ramp, base=3.0, du=1.2, dv=1.1, more=None, rim=True, line=True):
     """Paints a shape in one ramp: outline, then tones from the light at the top left."""
     pix = {(x, y) for x, y in pix if 0 <= x < kit.im.width and 0 <= y < kit.im.height}
     if not pix: return
     ramp = tones(ramp); xs, ys = [p[0] for p in pix], [p[1] for p in pix]; cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2; rx, ry = max(1, (max(xs) - min(xs)) / 2), max(1, (max(ys) - min(ys)) / 2); px = kit.im.load()
     for x, y in pix:
-        if rim and any((x + a, y + e) not in pix for a, e in ((1, 0), (-1, 0), (0, 1), (0, -1))): k = 0 if (x + 1, y) not in pix or (x, y + 1) not in pix or len(pix) < 40 else 1
+        edge = rim and any((x + a, y + e) not in pix for a, e in ((1, 0), (-1, 0), (0, 1), (0, -1))); away = edge and ((x + 1, y) not in pix or (x, y + 1) not in pix)
+        if edge and line: k = 0 if away or len(pix) < 40 else 1
         else: k = max(1, min(5, round(base - du * (x - cx) / rx - dv * (y - cy) / ry + (more(x, y) if more else 0))))
+        if away and not line: k = max(1, min(k, 3) - 1)
         px[x, y] = tuple(bytes.fromhex(ramp[k])) + (255,)
+
+
+def shape(pix, ramp, *a, **k):
+    """The same for people, who have no line around them (owner 2026-12-24): only the side away from the light darkens."""
+    part(pix, ramp, *a, line=False, **k)
 
 
 def dot(x, y, col, w=1, h=1): b(x, y, w, h, col)
@@ -71,21 +78,21 @@ def back_hair(style, hair, dy, sway=0):
     if style in ('long', 'wavy', 'half'):
         body = E(14, 19, 10.5, 10) | P((4, 18), (24, 18), (24, 33), (21, 36), (17, 34), (13, 37), (9, 35 + sway), (5, 36), (3, 28))
         if style == 'wavy': body = {(x + round(1.2 * math.sin(y * .9)) if y > 22 else x, y) for x, y in body}
-        part(m(body), hair, 2.0, .8, .9, lambda x, y: .8 * math.sin(x * 1.5 + y * .12))
+        shape(m(body), hair, 2.0, .8, .9, lambda x, y: .8 * math.sin(x * 1.5 + y * .12))
     if style == 'pony':
-        part(m(E(4 - sway * .5, 21, 4, 8) | P((2, 24), (6, 24), (5 - sway, 34), (2 - sway, 32))), hair, 2.8, .7, 1.0, lambda x, y: .7 * math.sin(x * 1.9))
+        shape(m(E(4 - sway * .5, 21, 4, 8) | P((2, 24), (6, 24), (5 - sway, 34), (2 - sway, 32))), hair, 2.8, .7, 1.0, lambda x, y: .7 * math.sin(x * 1.9))
     if style == 'braid':
-        for i in range(5): part(m(E(6 - (i % 2) - sway * i // 5, 25 + i * 3, 2.9, 2.4)), hair, 3.2)
+        for i in range(5): shape(m(E(6 - (i % 2) - sway * i // 5, 25 + i * 3, 2.9, 2.4)), hair, 3.2)
         dot(4, 38 + dy, 'd9534a', 4, 1)
-    if style == 'bun': part(m(E(6, 10, 5, 4.6)), hair, 3.1, 1.2, 1.2, strand(6, 8, 5, 3))
+    if style == 'bun': shape(m(E(6, 10, 5, 4.6)), hair, 3.1, 1.2, 1.2, strand(6, 8, 5, 3))
 
 
 def front_hair(style, hair, dy):
     m = lambda q: move(q, 0, dy); look = 'bob' if style in ('twin', 'bun', 'pony') else 'long' if style in ('half', 'wavy', 'braid') else style; cut = FRINGE.get(look, FRINGE['short']); glow = strand(15, 7, 9, 7.5)
     if style == 'bald':
-        part(m(E(7, 22, 2.6, 3.2)), hair, 2.6); return
+        shape(m(E(7, 22, 2.6, 3.2)), hair, 2.6); return
     if style == 'mohawk':
-        part(m(P((8, 14), (9, 5), (13, 8), (14, 2), (18, 7), (21, 3), (23, 9), (24, 15), (18, 13), (12, 14))), hair, 3.1, 1.0, 1.4, lambda x, y: math.sin(x * 1.6)); return
+        shape(m(P((8, 14), (9, 5), (13, 8), (14, 2), (18, 7), (21, 3), (23, 9), (24, 15), (18, 13), (12, 14))), hair, 3.1, 1.0, 1.4, lambda x, y: math.sin(x * 1.6)); return
     cap = E(15, 17.5, 10.8, 10.2); front = {(x, y) for x, y in cap if (x < 11 and y < (27 if look in ('bob', 'long', 'swept', 'part') else 23)) or (x >= 11 and y <= cut[min(15, x - 11)] + 1)}
     if look == 'bob': front |= P((4, 17), (10, 17), (10, 26), (8, 29), (4, 27)) | P((24, 17), (26, 18), (26, 26), (25, 27))
     if look == 'long': front |= P((4, 17), (11, 17), (10, 28), (8, 34), (5, 32), (4, 26)) | P((24, 17), (26, 18), (27, 28), (25, 31))
@@ -96,9 +103,9 @@ def front_hair(style, hair, dy):
         for x, y in ((5, 13), (7, 9), (11, 7), (16, 6), (21, 8), (24, 12), (4, 18), (5, 23), (25, 17)): front |= E(x, y, 3.4, 3.2)
         glow = lambda x, y: 1.1 * math.sin(x * 1.25) * math.cos(y * 1.35) + (.5 if y < 12 else 0)
     if look == 'bun' or style == 'bun': pass
-    part(m(front), hair, 3.2, 1.0, .9, glow)
+    shape(m(front), hair, 3.2, 1.0, .9, glow)
     if style == 'twin':
-        for x, d in ((3, -1), (27, 1)): part(m(E(x, 25, 3.6, 6.4) | P((x - 2, 27), (x + 2, 27), (x + d, 35))), hair, 3.0, 1.0, 1.0, lambda a, y: .7 * math.sin(a * 2.0)); dot(x - 1, 18 + dy, 'e2574c', 4, 2); dot(x - 1, 18 + dy, 'ff9a80', 2, 1)
+        for x, d in ((3, -1), (27, 1)): shape(m(E(x, 25, 3.6, 6.4) | P((x - 2, 27), (x + 2, 27), (x + d, 35))), hair, 3.0, 1.0, 1.0, lambda a, y: .7 * math.sin(a * 2.0)); dot(x - 1, 18 + dy, 'e2574c', 4, 2); dot(x - 1, 18 + dy, 'ff9a80', 2, 1)
     if style == 'pony': dot(5, 16 + dy, 'e8b040', 2, 3)
 
 
@@ -106,42 +113,42 @@ def front_hair(style, hair, dy):
 def headgear(kind, col, dy, trim='e8b040'):
     m = lambda q: move(q, 0, dy)
     if kind == 'straw':
-        part(m(E(16, 13, 15.5, 4.2)), 'e0ac48', 3.2, 1.3, .8, lambda x, y: .6 * ((x + y) % 2)); part(m(E(15, 9, 8.6, 6) - Q(0, 13, W, 9)), 'e0ac48', 3.4, 1.4, .8, lambda x, y: .6 * ((x + y) % 2)); part(m(Q(7, 11, 17, 3)), col, 3.2, 1.2, 0, None, False)
+        shape(m(E(16, 13, 15.5, 4.2)), 'e0ac48', 3.2, 1.3, .8, lambda x, y: .6 * ((x + y) % 2)); shape(m(E(15, 9, 8.6, 6) - Q(0, 13, W, 9)), 'e0ac48', 3.4, 1.4, .8, lambda x, y: .6 * ((x + y) % 2)); shape(m(Q(7, 11, 17, 3)), col, 3.2, 1.2, 0, None, False)
     elif kind in ('cap', 'fish'):
-        part(m(E(15, 12, 10.6, 7.2) - Q(0, 15, W, 9)), col, 3.2, 1.4, 1.2); part(m(P((18, 13), (29, 13), (30, 15), (18, 16))), col, 2.6, 1, 1); dot(12, 8 + dy, tones(col)[5], 3, 1)
+        shape(m(E(15, 12, 10.6, 7.2) - Q(0, 15, W, 9)), col, 3.2, 1.4, 1.2); shape(m(P((18, 13), (29, 13), (30, 15), (18, 16))), col, 2.6, 1, 1); dot(12, 8 + dy, tones(col)[5], 3, 1)
         if kind == 'fish': dot(14, 10 + dy, 'fff0b8', 5, 2); dot(19, 9 + dy, 'fff0b8', 2, 4); dot(15, 10 + dy, '3a2030')
     elif kind == 'chef':
-        part(m(E(9, 7, 5, 4.6) | E(16, 5.4, 6, 5) | E(22, 8, 4.6, 4)), 'ece4da', 3.6, 1.2, 1.2); part(m(Q(7, 9, 17, 6)), 'ece4da', 3.4, 1.4, .4)
+        shape(m(E(9, 7, 5, 4.6) | E(16, 5.4, 6, 5) | E(22, 8, 4.6, 4)), 'ece4da', 3.6, 1.2, 1.2); shape(m(Q(7, 9, 17, 6)), 'ece4da', 3.4, 1.4, .4)
     elif kind == 'witch':
-        part(m(P((9, 13), (12, 5), (9, 0), (4, 2), (11, -3), (18, 1), (23, 13))), col, 3.0, 1.5, .7, lambda x, y: .5 * math.sin(y * 1.3)); part(m(E(16, 13.5, 16, 3.6)), col, 3.1, 1.5, .8); part(m(Q(9, 10, 14, 3)), trim, 3.2, 1.3, 0, None, False)
+        shape(m(P((9, 13), (12, 5), (9, 0), (4, 2), (11, -3), (18, 1), (23, 13))), col, 3.0, 1.5, .7, lambda x, y: .5 * math.sin(y * 1.3)); shape(m(E(16, 13.5, 16, 3.6)), col, 3.1, 1.5, .8); shape(m(Q(9, 10, 14, 3)), trim, 3.2, 1.3, 0, None, False)
     elif kind == 'elder':
-        part(m(E(15, 10, 9, 6) - Q(0, 14, W, 9)), col, 3.0, 1.4, 1.1); part(m(Q(6, 12, 19, 3)), GOLD, 3.4, 1.4, 0, None, False); part(m(E(15, 4, 2.4, 2)), GOLD, 3.6)
+        shape(m(E(15, 10, 9, 6) - Q(0, 14, W, 9)), col, 3.0, 1.4, 1.1); shape(m(Q(6, 12, 19, 3)), GOLD, 3.4, 1.4, 0, None, False); shape(m(E(15, 4, 2.4, 2)), GOLD, 3.6)
     elif kind == 'hard':
-        part(m(E(15, 13, 10.8, 8) - Q(0, 15, W, 9)), 'f0b32e', 3.4, 1.5, 1.2); part(m(Q(4, 13, 25, 3)), 'f0b32e', 3.2, 1.4, 0); dot(13, 6 + dy, 'fff0b0', 3, 7)
+        shape(m(E(15, 13, 10.8, 8) - Q(0, 15, W, 9)), 'f0b32e', 3.4, 1.5, 1.2); shape(m(Q(4, 13, 25, 3)), 'f0b32e', 3.2, 1.4, 0); dot(13, 6 + dy, 'fff0b0', 3, 7)
     elif kind == 'band':
-        part(m(Q(5, 13, 21, 3)), col, 3.2, 1.4, 0, None, False); part(m(P((5, 14), (0, 19), (3, 20), (6, 16))), col, 2.8)
+        shape(m(Q(5, 13, 21, 3)), col, 3.2, 1.4, 0, None, False); shape(m(P((5, 14), (0, 19), (3, 20), (6, 16))), col, 2.8)
     elif kind == 'flower':
         for x, cl in ((8, 'f2a0b8'), (12, 'fff2cf'), (16, 'e8607c'), (20, 'fff2cf'), (24, 'f2a0b8')): dot(x - 1, 10 + dy + abs(x - 16) // 4, tones(cl)[2], 4, 3); dot(x - 1, 10 + dy + abs(x - 16) // 4, cl, 3, 2); dot(x, 10 + dy + abs(x - 16) // 4, 'f8d25a')
     elif kind == 'beret':
-        part(m(E(13, 9, 11, 5) | E(18, 11, 9, 4)), col, 3.1, 1.4, 1.2, lambda x, y: .4 * math.sin(x * .9)); dot(12, 3 + dy, tones(col)[2], 2, 2); part(m(P((21, 9), (30, 3), (31, 7), (24, 12))), trim, 3.4)
+        shape(m(E(13, 9, 11, 5) | E(18, 11, 9, 4)), col, 3.1, 1.4, 1.2, lambda x, y: .4 * math.sin(x * .9)); dot(12, 3 + dy, tones(col)[2], 2, 2); shape(m(P((21, 9), (30, 3), (31, 7), (24, 12))), trim, 3.4)
     elif kind == 'hood':
-        part(m((E(14.5, 17, 12.4, 12) | P((3, 20), (10, 28), (6, 31), (2, 27))) - E(18, 22.5, 8.4, 7.5)), col, 2.9, 1.2, 1.1, lambda x, y: .6 * math.sin((x - y) * .7))
+        shape(m((E(14.5, 17, 12.4, 12) | P((3, 20), (10, 28), (6, 31), (2, 27))) - E(18, 22.5, 8.4, 7.5)), col, 2.9, 1.2, 1.1, lambda x, y: .6 * math.sin((x - y) * .7))
     elif kind == 'feather':
-        part(m(P((4, 14), (12, 6), (22, 8), (31, 14), (20, 15))), col, 3.1, 1.4, 1.0); part(m(P((8, 11), (2, 3), (1, 8), (6, 14))), trim, 3.4, .8, .8, lambda x, y: (x + y) % 2 * .8)
+        shape(m(P((4, 14), (12, 6), (22, 8), (31, 14), (20, 15))), col, 3.1, 1.4, 1.0); shape(m(P((8, 11), (2, 3), (1, 8), (6, 14))), trim, 3.4, .8, .8, lambda x, y: (x + y) % 2 * .8)
     elif kind == 'crown':
-        part(m(Q(8, 10, 16, 4) | P((8, 10), (8, 6), (11, 9)) | P((13, 9), (16, 4), (19, 9)) | P((21, 9), (24, 6), (24, 10))), GOLD, 3.4, 1.2, .8); dot(15, 9 + dy, 'e04a5a', 2, 2)
+        shape(m(Q(8, 10, 16, 4) | P((8, 10), (8, 6), (11, 9)) | P((13, 9), (16, 4), (19, 9)) | P((21, 9), (24, 6), (24, 10))), GOLD, 3.4, 1.2, .8); dot(15, 9 + dy, 'e04a5a', 2, 2)
     elif kind == 'horns':
-        part(m(E(15, 13, 11.6, 8.6) - Q(0, 17, W, 9)), col, 3.0, 1.5, 1.2, lambda x, y: .9 if x == 15 else 0); part(m(P((6, 13), (0, 10), (-1, 2), (4, 7), (9, 9))), 'eadfc6', 3.4); part(m(P((23, 11), (29, 9), (32, 1), (33, 9), (27, 14))), 'eadfc6', 2.9); part(m(Q(5, 14, 21, 3)), GOLD, 3.2, 1.4, 0, None, False)
+        shape(m(E(15, 13, 11.6, 8.6) - Q(0, 17, W, 9)), col, 3.0, 1.5, 1.2, lambda x, y: .9 if x == 15 else 0); shape(m(P((6, 13), (0, 10), (-1, 2), (4, 7), (9, 9))), 'eadfc6', 3.4); shape(m(P((23, 11), (29, 9), (32, 1), (33, 9), (27, 14))), 'eadfc6', 2.9); shape(m(Q(5, 14, 21, 3)), GOLD, 3.2, 1.4, 0, None, False)
     elif kind == 'helm':
-        part(m(E(15, 14, 11.6, 9.6) - E(19, 23, 9, 7)), STEEL, 3.2, 1.6, 1.2, lambda x, y: 1.2 if x in (14, 15) else 0); part(m(P((12, 6), (8, 0), (2, 1), (4, 6), (0, 9), (8, 9), (13, 8))), col, 3.2, .8, .9, lambda x, y: .8 * math.sin(x + y)); part(m(Q(7, 15, 19, 2)), GOLD, 3.4, 1.4, 0, None, False)
+        shape(m(E(15, 14, 11.6, 9.6) - E(19, 23, 9, 7)), STEEL, 3.2, 1.6, 1.2, lambda x, y: 1.2 if x in (14, 15) else 0); shape(m(P((12, 6), (8, 0), (2, 1), (4, 6), (0, 9), (8, 9), (13, 8))), col, 3.2, .8, .9, lambda x, y: .8 * math.sin(x + y)); shape(m(Q(7, 15, 19, 2)), GOLD, 3.4, 1.4, 0, None, False)
     elif kind == 'circlet':
-        part(m(Q(6, 15, 20, 2)), GOLD, 3.6, 1.4, 0, None, False); dot(18, 14 + dy, '4fd0e8', 2, 3); dot(18, 14 + dy, 'd8fbff')
+        shape(m(Q(6, 15, 20, 2)), GOLD, 3.6, 1.4, 0, None, False); dot(18, 14 + dy, '4fd0e8', 2, 3); dot(18, 14 + dy, 'd8fbff')
 
 
 # ---- the figure -----------------------------------------------------------------------------------------------
 def face(skin, eyes, dy, brow, beard=None, bare=False, mood=None, lady=False):
     m = lambda q: move(q, 0, dy); s = skin if isinstance(skin, list) else SKIN[skin]
-    part(m(E(18, 22.5, 8.6, 7.4) | (E(16, 18, 9.6, 8.8) if bare else set())), s, 3.7, .7, .9); part(m(E(9.5, 23.5, 2.4, 2.8)), s, 3.0); dot(9, 23 + dy, s[1], 1, 2)
+    shape(m(E(18, 22.5, 8.6, 7.4) | (E(16, 18, 9.6, 8.8) if bare else set())), s, 3.7, .7, .9); shape(m(E(9.5, 23.5, 2.4, 2.8)), s, 3.0); dot(9, 23 + dy, s[1], 1, 2)
     lash = mix(brow, '1c0c14', .7); t = tones(eyes); y = 21 + dy
     if mood == 'hurt':                                     # squeezed eyes, a cry, a tear
         for a, e in ((13, 0), (14, 1), (15, 2), (14, 3), (13, 4), (22, 0), (21, 1), (20, 2), (21, 3), (22, 4)): dot(a, y + e - 1, lash)
@@ -156,98 +163,104 @@ def face(skin, eyes, dy, brow, beard=None, bare=False, mood=None, lady=False):
         if lady: dot(12, y - 1, lash); dot(12, y, lash, 2, 1); dot(24, y, lash); dot(24, y - 1, lash)
     dot(12, y + 5, mix(s[3], 'f08070', .5), 2, 1); dot(23, y + 4, mix(s[3], 'f08070', .4), 1, 1); dot(20, y + 4, s[2])
     if mood != 'hurt': dot(19, y + 6, mix(s[1], 'd8405a' if lady else '9a3a30', .5), 2, 1)
-    if beard: part(m((E(17, 28.5, 7.4, 5.4) | P((12, 29), (23, 29), (18, 37))) - Q(0, 16, W, 10)), beard, 3.2, 1.1, .9, lambda x, y: .7 * math.sin(x * 1.7)); dot(17, y + 5, tones(beard)[1], 5, 1); dot(18, y + 6, 'a85a48', 2, 1)
+    if beard: shape(m((E(17, 28.5, 7.4, 5.4) | P((12, 29), (23, 29), (18, 37))) - Q(0, 16, W, 10)), beard, 3.2, 1.1, .9, lambda x, y: .7 * math.sin(x * 1.7)); dot(17, y + 5, tones(beard)[1], 5, 1); dot(18, y + 6, 'a85a48', 2, 1)
 
 
 def item(kind, dy, back, sway=0):
     """Things carried on the back (behind the body) or in the hand (in front of it)."""
     m = lambda q: move(q, 0, dy)
     if back:
-        if kind == 'greatsword': part(m(P((3, 41), (0, 38), (24, 9), (27, 11))), STEEL, 3.2, 1.0, 1.0); part(m(P((22, 13), (27, 17), (29, 15), (24, 10))), GOLD, 3.2); part(m(P((26, 11), (31, 5), (33, 7), (28, 13))), '7a4326', 3.0)
-        if kind == 'bow': l([(6, 14 + dy), (1, 22 + dy), (1, 30 + dy), (7, 39 + dy)], '3a1c12', 4); l([(6, 15 + dy), (2, 22 + dy), (2, 30 + dy), (7, 38 + dy)], 'b0703a', 2); l([(6, 14 + dy), (7, 39 + dy)], 'efe6d2'); part(m(P((22, 14), (28, 12), (30, 26), (25, 28))), '7a4326', 3.0); [dot(23 + i * 2, 9 + dy + i % 2, ('e8e0d0', 'd9534a')[i % 2], 1, 4) for i in range(4)]
-        if kind == 'pack': part(m(E(7, 30, 6.4, 7.4)), 'a5683a', 3.1, 1.2, 1.2, lambda x, y: -1.2 if y == 29 + dy else 0); part(m(E(7, 21, 5.4, 2.6)), 'c9b48a', 3.2); dot(5, 30 + dy, 'e8b040', 2, 2)
+        if kind == 'greatsword': shape(m(P((3, 41), (0, 38), (24, 9), (27, 11))), STEEL, 3.2, 1.0, 1.0); shape(m(P((22, 13), (27, 17), (29, 15), (24, 10))), GOLD, 3.2); shape(m(P((26, 11), (31, 5), (33, 7), (28, 13))), '7a4326', 3.0)
+        if kind == 'bow': l([(6, 14 + dy), (1, 22 + dy), (1, 30 + dy), (7, 39 + dy)], '3a1c12', 4); l([(6, 15 + dy), (2, 22 + dy), (2, 30 + dy), (7, 38 + dy)], 'b0703a', 2); l([(6, 14 + dy), (7, 39 + dy)], 'efe6d2'); shape(m(P((22, 14), (28, 12), (30, 26), (25, 28))), '7a4326', 3.0); [dot(23 + i * 2, 9 + dy + i % 2, ('e8e0d0', 'd9534a')[i % 2], 1, 4) for i in range(4)]
+        if kind == 'pack': shape(m(E(7, 30, 6.4, 7.4)), 'a5683a', 3.1, 1.2, 1.2, lambda x, y: -1.2 if y == 29 + dy else 0); shape(m(E(7, 21, 5.4, 2.6)), 'c9b48a', 3.2); dot(5, 30 + dy, 'e8b040', 2, 2)
     else:
-        if kind == 'staff': l([(7, 12 + dy), (7, 43)], '3a1c12', 3); l([(7, 13 + dy), (7, 42)], 'a5683a'); part(m(E(7, 8, 4.4, 4.4)), '3aa6d8', 3.6); dot(5, 5 + dy, 'eafcff', 2, 2); part(m(P((2, 12), (12, 12), (9, 15), (5, 15))), GOLD, 3.2); lamp(7, 8 + dy, 30, 'c')
-        if kind == 'shield': part(m(P((2, 27), (13, 27), (13, 35), (8, 41), (2, 35))), STEEL, 3.4, 1.2, .8); part(m(P((4, 29), (11, 29), (11, 34), (8, 38), (4, 34))), '3a63ae', 3.2); dot(7, 29 + dy, 'f9d56c', 2, 9); dot(4, 32 + dy, 'f9d56c', 8, 2)
-        if kind == 'sword': part(m(P((5, 33), (8, 33), (7, 16), (5, 13), (4, 16))), STEEL, 3.8, 1.4, .3); part(m(Q(2, 33, 9, 2)), GOLD, 3.2); dot(5, 35 + dy, '5c2c1e', 2, 3)
-        if kind == 'daggers': [part(m(P((x, 36), (x + 3, 36), (x + 2 - (x > 16) * 2, 44))), STEEL, 3.6) or dot(x - 1, 35 + dy, 'e8b040', 5, 1) for x in (7, 25)]
-        if kind == 'spear': l([(6, 10 + dy), (6, 43)], '2a120e', 3); l([(6, 11 + dy), (6, 42)], '8c4a2a'); part(m(P((3, 11), (6, 1), (10, 11), (6, 14))), 'e0604a', 3.6)
-        if kind == 'purse': part(m(E(8, 38, 3.6, 3.6)), 'd8a03a', 3.4); dot(7, 34 + dy, '7a4326', 3, 1); dot(7, 38 + dy, 'fff3b0', 2, 1)
-        if kind == 'hammer': l([(7, 24 + dy), (7, 38 + dy)], '3a1c12', 3); l([(7, 25 + dy), (7, 37 + dy)], 'b0703a'); part(m(Q(2, 21, 11, 5)), STEEL, 3.2)
-        if kind == 'book': part(m(Q(5, 31, 8, 7)), '8a3a78', 3.2); dot(7, 33 + dy, 'e8b040', 4, 2)
-        if kind == 'basket': part(m(P((3, 34), (13, 34), (12, 40), (4, 40))), 'b8803a', 3.2, 1.2, .8, lambda x, y: (x + y) % 2 * .9); [dot(4 + i * 3, 32 + dy, c_, 2, 2) for i, c_ in enumerate(('e2574c', 'f4bf4c', '6fae4a'))]
-        if kind == 'flower': l([(8, 35 + dy), (8, 29 + dy)], '35703a'); part(m(E(8, 27, 3, 3)), 'e8607c', 3.6)
+        if kind == 'staff': l([(7, 12 + dy), (7, 43)], '3a1c12', 3); l([(7, 13 + dy), (7, 42)], 'a5683a'); shape(m(E(7, 8, 4.4, 4.4)), '3aa6d8', 3.6); dot(5, 5 + dy, 'eafcff', 2, 2); shape(m(P((2, 12), (12, 12), (9, 15), (5, 15))), GOLD, 3.2); lamp(7, 8 + dy, 30, 'c')
+        if kind == 'shield': shape(m(P((2, 27), (13, 27), (13, 35), (8, 41), (2, 35))), STEEL, 3.4, 1.2, .8); shape(m(P((4, 29), (11, 29), (11, 34), (8, 38), (4, 34))), '3a63ae', 3.2); dot(7, 29 + dy, 'f9d56c', 2, 9); dot(4, 32 + dy, 'f9d56c', 8, 2)
+        if kind == 'sword': shape(m(P((5, 33), (8, 33), (7, 16), (5, 13), (4, 16))), STEEL, 3.8, 1.4, .3); shape(m(Q(2, 33, 9, 2)), GOLD, 3.2); dot(5, 35 + dy, '5c2c1e', 2, 3)
+        if kind == 'daggers': [shape(m(P((x, 36), (x + 3, 36), (x + 2 - (x > 16) * 2, 44))), STEEL, 3.6) or dot(x - 1, 35 + dy, 'e8b040', 5, 1) for x in (7, 25)]
+        if kind == 'spear': l([(6, 10 + dy), (6, 43)], '2a120e', 3); l([(6, 11 + dy), (6, 42)], '8c4a2a'); shape(m(P((3, 11), (6, 1), (10, 11), (6, 14))), 'e0604a', 3.6)
+        if kind == 'purse': shape(m(E(8, 38, 3.6, 3.6)), 'd8a03a', 3.4); dot(7, 34 + dy, '7a4326', 3, 1); dot(7, 38 + dy, 'fff3b0', 2, 1)
+        if kind == 'hammer': l([(7, 24 + dy), (7, 38 + dy)], '3a1c12', 3); l([(7, 25 + dy), (7, 37 + dy)], 'b0703a'); shape(m(Q(2, 21, 11, 5)), STEEL, 3.2)
+        if kind == 'book': shape(m(Q(5, 31, 8, 7)), '8a3a78', 3.2); dot(7, 33 + dy, 'e8b040', 4, 2)
+        if kind == 'basket': shape(m(P((3, 34), (13, 34), (12, 40), (4, 40))), 'b8803a', 3.2, 1.2, .8, lambda x, y: (x + y) % 2 * .9); [dot(4 + i * 3, 32 + dy, c_, 2, 2) for i, c_ in enumerate(('e2574c', 'f4bf4c', '6fae4a'))]
+        if kind == 'flower': l([(8, 35 + dy), (8, 29 + dy)], '35703a'); shape(m(E(8, 27, 3, 3)), 'e8607c', 3.6)
 
 
 # Working with a tool: where the hands are when it is drawn back over the shoulder, in front, down on the ground, and pulled in to the feet.
 # At work: where the hands are (World/WorldArms.cs puts the tool there), how far the body sinks, whether it kneels, and the face.
 #        stretched       held out        low             drawn in        pressed to the ground   above the ground
-WORK = ((29, 20), (28, 28), (28, 37), (19, 39), (27, 40), (28, 34), (31, 25), (28, 30), (28, 35), (4, 13))
+WORK = ((29, 20), (28, 28), (28, 37), (19, 39), (27, 40), (28, 34), (31, 25), (28, 30), (28, 35), (4, 13),
+        (28, 33), (29, 32), (4, 15), (31, 29), (27, 40), (28, 14), (18, 28))
+# a pet's chin, twice; from here on fighting: wound up behind the head, struck out, followed through, held up high in both hands, a bow drawn to the cheek
 #                                                 stroking, there and back again   held out to eat   held up high
-FAR = ((30, 19), (29, 27), (29, 36), None, (31, 40), (25, 38), None, None, (31, 34), (31, 13))
-SINKS, KNEELS, GLAD = (-1, 0, 1, 1, 3, 3, 0, 1, 3, -1), (4, 5, 8), (6, 7, 9)
+FAR = ((30, 19), (29, 27), (29, 36), None, (31, 40), (25, 38), None, None, (31, 34), (31, 13),
+       (30, 21), (32, 18), (27, 27), (30, 31), (26, 38), (30, 17), (32, 27))
+SINKS, KNEELS, GLAD = (-1, 0, 1, 1, 3, 3, 0, 1, 3, -1, 3, 3, 0, 1, 2, -1, 0), (4, 5, 8, 10, 11), (6, 7, 9, 10, 11)
+BEHIND, FIRST = (9, 12), 10                                 # arms lifted in front of the hair; the poses from here on are in the third sheet (extras.py)
+LUNGE = {12: (-4, 3), 13: (-5, 6), 14: (-5, 6), 16: (-3, 4)}
+LATER = False
 
 
 def arm(shoulder, hand, sleeve, skin, wide, high):
     (x, y), (u, v) = shoulder, hand; m = math.hypot(u - x, v - y); a, b = (y - v) / m, (u - x) / m; e = 2.2 / m; u_, v_ = u - (u - x) * e, v - (v - y) * e
-    part(P((x + a * wide, y + b * wide), (x - a * wide, y - b * wide), (u_ - a * wide * .85, v_ - b * wide * .85), (u_ + a * wide * .85, v_ + b * wide * .85)), sleeve, high, 1.1, .8); part(E(u, v, 2.3, 2.3), skin, high + .1)
+    shape(P((x + a * wide, y + b * wide), (x - a * wide, y - b * wide), (u_ - a * wide * .85, v_ - b * wide * .85), (u_ + a * wide * .85, v_ + b * wide * .85)), sleeve, high, 1.1, .8); shape(E(u, v, 2.3, 2.3), skin, high + .1)
 
 
 def figure(name, skin=0, hair='623436', style='short', eyes='3f8f5a', top='3d6b9c', legs='4a4c6a', boots='5c3422', kind='tunic', trim='e8b040', cape=None, scarf=None, hat=None, hatc='be5046',
            apron=None, beard=None, gloves=None, carry=None, back=None, shirt=None, lady=False, only=None):
     s = skin if isinstance(skin, list) else SKIN[skin]
-    for pose in only or (0, 1, 2) + (tuple(range(3, 6 + len(WORK))) if name.startswith('hero') else ()):   # 3 struck, 4 at rest for the soul, 5 fallen, from 6 on at work
-        f = pose if pose < 3 else 0; hurt, down = pose == 3, pose == 5; work = pose - 6 if pose > 5 else None; mood = {3: 'hurt', 4: 'calm', 5: 'calm'}.get(pose, 'glad' if work in GLAD else None); begin(W, H); dy = -int(f > 0) if work is None else SINKS[work]; kneel = work in KNEELS; near, far = (-2, 3) if hurt or work is not None else ((0, 0), (2, -2), (-2, 2))[f]; sw = (0, 1, -1)[f]; m = lambda q: move(q, 0, dy); shade(MID, FOOT, 10, 2)
-        if cape: part(m(P((10, 28), (24, 28), (28 - sw, 40), (21, 42 - dy), (14, 41), (5 - sw * 2, 42), (8, 33))), cape, 2.5, 1.0, .6, lambda x, y: .9 * math.sin(x * 1.1 + y * .1))
-        if back: item(back, dy, True, sw)
+    for pose in only or (() if LATER else (0, 1, 2)) + (() if not name.startswith('hero') else tuple(range(6 + FIRST, 6 + len(WORK))) if LATER else tuple(range(3, 6 + FIRST))):   # 3 struck, 4 at rest for the soul, 5 fallen, from 6 on at work
+        f = pose if pose < 3 else 0; hurt, down = pose == 3, pose == 5; work = pose - 6 if pose > 5 else None; mood = {3: 'hurt', 4: 'calm', 5: 'calm'}.get(pose, 'glad' if work in GLAD else None); begin(W, H); dy = -int(f > 0) if work is None else SINKS[work]; kneel = work in KNEELS; near, far = LUNGE.get(work, (-2, 3)) if hurt or work is not None else ((0, 0), (2, -2), (-2, 2))[f]; sw = (0, 1, -1)[f]; m = lambda q: move(q, 0, dy); shade(MID, FOOT, 10, 2)
+        if cape: shape(m(P((10, 28), (24, 28), (28 - sw, 40), (21, 42 - dy), (14, 41), (5 - sw * 2, 42), (8, 33))), cape, 2.5, 1.0, .6, lambda x, y: .9 * math.sin(x * 1.1 + y * .1))
+        if back and not (work is not None and work >= 12 and back in ('greatsword', 'bow')): item(back, dy, True, sw)          # that one is in the hands
         back_hair(style, hair, dy, sw)
         long = kind in ('robe', 'dress'); jacket = kind == 'jacket'                    # a short coat over trousers that show
         for x, dx in ((19, far), (13, near)):                                     # legs and boots, the far one first
             if kneel:                                                             # the far knee up, the near one on the ground with the boot behind it
-                if x > 15: part(P((17, 37), (24, 36), (26, 39), (25, FOOT - 2), (21, FOOT - 2), (21, 41), (17, 41)), legs, 2.6, .9, .5); part(P((21, FOOT - 3), (25, FOOT - 3), (28, FOOT - 1), (28, FOOT), (21, FOOT)), boots, 2.7, 1.0, .8)
-                else: part(P((4, FOOT - 4), (9, FOOT - 3), (11, FOOT), (4, FOOT)), boots, 3.1, 1.0, .8); part(P((11, 38), (17, 38), (17, FOOT), (9, FOOT)), legs, 3.2, .9, .5)
+                if x > 15: shape(P((17, 37), (24, 36), (26, 39), (25, FOOT - 2), (21, FOOT - 2), (21, 41), (17, 41)), legs, 2.6, .9, .5); shape(P((21, FOOT - 3), (25, FOOT - 3), (28, FOOT - 1), (28, FOOT), (21, FOOT)), boots, 2.7, 1.0, .8)
+                else: shape(P((4, FOOT - 4), (9, FOOT - 3), (11, FOOT), (4, FOOT)), boots, 3.1, 1.0, .8); shape(P((11, 38), (17, 38), (17, FOOT), (9, FOOT)), legs, 3.2, .9, .5)
                 continue
             lift = int(dx < 0); y = FOOT - lift
-            if not long: part(Q(x + dx // 2, 35, 4, 6 - lift), legs, 2.6 if x > 15 else 3.2, .9, .5)
-            b = 3 if jacket else 5; part(P((x + dx - 1, y - b), (x + dx + 3, y - b), (x + dx + 5, y - 1), (x + dx + 5, y), (x + dx - 1, y)), boots, 2.7 if x > 15 else 3.3, 1.0, .8)
+            if not long: shape(Q(x + dx // 2, 35, 4, 6 - lift), legs, 2.6 if x > 15 else 3.2, .9, .5)
+            b = 3 if jacket else 5; shape(P((x + dx - 1, y - b), (x + dx + 3, y - b), (x + dx + 5, y - 1), (x + dx + 5, y), (x + dx - 1, y)), boots, 2.7 if x > 15 else 3.3, 1.0, .8)
         sleeve = top if kind != 'armor' else STEEL
-        if hurt: part(P((21, 28), (24, 31), (31, 25), (29, 22)), sleeve, 2.6); part(E(31, 22.5, 2.2, 2.2), gloves or s, 2.8)
-        elif down: part(P((21, 30), (25, 31), (30, 20), (27, 18)), sleeve, 2.6); part(E(29.4, 17, 2.2, 2.4), gloves or s, 2.8)
+        if hurt: shape(P((21, 28), (24, 31), (31, 25), (29, 22)), sleeve, 2.6); shape(E(31, 22.5, 2.2, 2.2), gloves or s, 2.8)
+        elif down: shape(P((21, 30), (25, 31), (30, 20), (27, 18)), sleeve, 2.6); shape(E(29.4, 17, 2.2, 2.4), gloves or s, 2.8)
         elif work is not None and FAR[work]: arm((22.5, 30 + dy), FAR[work], sleeve, gloves or s, 1.7, 2.6)
-        else: part(m(P((22, 29), (25, 30), (26 - sw, 36), (23 - sw, 36))), sleeve, 2.4); part(m(E(24.5 - sw, 36.5, 2, 2)), gloves or s, 2.6)   # far arm
+        else: shape(m(P((22, 29), (25, 30), (26 - sw, 36), (23 - sw, 36))), sleeve, 2.4); shape(m(E(24.5 - sw, 36.5, 2, 2)), gloves or s, 2.6)   # far arm
         fold = lambda x, y: .7 * math.sin(x * 1.45 + 1)
         if long:
-            part(m(P((12, 28), (22, 28), (24, 33), (27 + sw, 41), (7 + sw, 41), (11, 33))), top, 3.0, 1.2, .8, fold); lo = 39 + dy
+            shape(m(P((12, 28), (22, 28), (24, 33), (27 + sw, 41), (7 + sw, 41), (11, 33))), top, 3.0, 1.2, .8, fold); lo = 39 + dy
             for x in range(8 + sw, 27 + sw): dot(x, lo + 1, tones(trim)[3 if x < 17 else 2])
             if kind == 'robe': dot(17, 30 + dy, tones(trim)[3], 2, 9); dot(17, 30 + dy, tones(trim)[4], 1, 9)
-        elif jacket: part(m(P((11, 34), (23, 34), (23, 39), (18, 40), (17, 38), (16, 40), (11, 39))), legs, 3.1, 1.2, .8); part(m(P((12, 28), (22, 28), (23, 35), (11, 35))), top, 3.1, 1.2, .8, fold)
-        else: part(m(P((12, 28), (22, 28), (23, 37), (11, 37))), top if kind != 'armor' else STEEL, 3.1, 1.2, .8, fold if kind != 'armor' else None)
+        elif jacket: shape(m(P((11, 34), (23, 34), (23, 39), (18, 40), (17, 38), (16, 40), (11, 39))), legs, 3.1, 1.2, .8); shape(m(P((12, 28), (22, 28), (23, 35), (11, 35))), top, 3.1, 1.2, .8, fold)
+        else: shape(m(P((12, 28), (22, 28), (23, 37), (11, 37))), top if kind != 'armor' else STEEL, 3.1, 1.2, .8, fold if kind != 'armor' else None)
         if kind == 'coat':
-            part(m(P((11, 29), (15, 29), (14, 40), (8 + sw, 41), (10, 34))), top, 3.2, 1.1, .6, fold); part(m(P((20, 29), (23, 29), (26 + sw, 41), (21, 40))), top, 2.5, 1.1, .6, fold); part(m(P((14, 28), (20, 28), (20, 37), (14, 37))), shirt or 'ece4da', 3.6, 1.0, .8, None, False)
+            shape(m(P((11, 29), (15, 29), (14, 40), (8 + sw, 41), (10, 34))), top, 3.2, 1.1, .6, fold); shape(m(P((20, 29), (23, 29), (26 + sw, 41), (21, 40))), top, 2.5, 1.1, .6, fold); shape(m(P((14, 28), (20, 28), (20, 37), (14, 37))), shirt or 'ece4da', 3.6, 1.0, .8, None, False)
             for y in (30, 33, 36): dot(14, y + dy, tones(trim)[4]); dot(20, y + dy, tones(trim)[3])
         if jacket:
-            part(m(P((11, 29), (15, 29), (14, 36), (9 + sw, 36), (10, 32))), top, 3.2, 1.1, .6, fold); part(m(P((20, 29), (23, 29), (25 + sw, 36), (21, 36))), top, 2.5, 1.1, .6, fold); part(m(P((14, 28), (20, 28), (20, 34), (14, 34))), shirt or 'ece4da', 3.6, 1.0, .8, None, False)
+            shape(m(P((11, 29), (15, 29), (14, 36), (9 + sw, 36), (10, 32))), top, 3.2, 1.1, .6, fold); shape(m(P((20, 29), (23, 29), (25 + sw, 36), (21, 36))), top, 2.5, 1.1, .6, fold); shape(m(P((14, 28), (20, 28), (20, 34), (14, 34))), shirt or 'ece4da', 3.6, 1.0, .8, None, False)
             for y in (30, 33): dot(14, y + dy, tones(trim)[4]); dot(20, y + dy, tones(trim)[3])
         if kind == 'armor':
-            dot(15, 31 + dy, STEEL[5], 3, 1); part(m(P((12, 36), (22, 36), (24, 40), (10, 40))), top, 3.0, 1.1, .6, fold); part(m(Q(16, 29, 3, 8)), GOLD, 3.4, 1.0, .3, None, False)
-        if kind == 'vest': part(m(P((15, 28), (20, 28), (19, 36), (16, 36))), shirt or 'ece4da', 3.7, 1.0, .8, None, False)
-        if apron: part(m(P((13, 30), (21, 30), (22, 39), (12, 39))), apron, 3.5, 1.0, .8, fold); dot(15, 34 + dy, tones(apron)[2], 4, 1)
+            dot(15, 31 + dy, STEEL[5], 3, 1); shape(m(P((12, 36), (22, 36), (24, 40), (10, 40))), top, 3.0, 1.1, .6, fold); shape(m(Q(16, 29, 3, 8)), GOLD, 3.4, 1.0, .3, None, False)
+        if kind == 'vest': shape(m(P((15, 28), (20, 28), (19, 36), (16, 36))), shirt or 'ece4da', 3.7, 1.0, .8, None, False)
+        if apron: shape(m(P((13, 30), (21, 30), (22, 39), (12, 39))), apron, 3.5, 1.0, .8, fold); dot(15, 34 + dy, tones(apron)[2], 4, 1)
         if not (apron or long): dot(11, 35 + dy, tones(boots)[1], 12, 2); dot(12, 35 + dy, tones(boots)[3], 9, 1); dot(16, 35 + dy, 'f9d56c', 2, 2)
         elif long: dot(12, 33 + dy, tones(trim)[2], 11, 1); dot(12, 32 + dy, tones(trim)[4], 8, 1)
         if carry and not down and (work is None or carry == 'purse'): item(carry, dy, False, sw)
-        if hurt: part(P((9, 28), (13, 31), (5, 35), (3, 32)), sleeve, 3.4, 1.1, .8); part(E(3.4, 34, 2.4, 2.2), gloves or s, 3.4)
-        elif down: part(P((8, 30), (12, 32), (7, 22), (4, 23)), sleeve, 3.4, 1.1, .8); part(E(5, 21, 2.4, 2.4), gloves or s, 3.4)
-        elif work is not None: arm((11 if work == 9 else 13, 31 + dy), WORK[work], sleeve, gloves or s, 2.1, 3.5)
-        else: part(m(P((9, 29), (13, 29), (12 + sw, 36), (8 + sw, 36))), sleeve, 3.4, 1.1, .8); part(m(E(10 + sw, 36.5, 2.4, 2.2)), gloves or s, 3.4)       # near arm
-        if kind == 'armor': part(m(E(10.5, 30, 3.8, 3)), STEEL, 3.8); part(m(E(23.5, 30, 3, 2.6)), STEEL, 2.8); dot(9, 32 + dy, GOLD[3], 4, 1)
-        if scarf: part(m(P((11, 27), (23, 27), (24, 30), (18, 32), (10, 30))), scarf, 3.2, 1.2, .8); part(m(P((11, 29), (7 - sw, 36), (10 - sw, 37), (14, 31))), scarf, 3.0)
+        if hurt: shape(P((9, 28), (13, 31), (5, 35), (3, 32)), sleeve, 3.4, 1.1, .8); shape(E(3.4, 34, 2.4, 2.2), gloves or s, 3.4)
+        elif down: shape(P((8, 30), (12, 32), (7, 22), (4, 23)), sleeve, 3.4, 1.1, .8); shape(E(5, 21, 2.4, 2.4), gloves or s, 3.4)
+        elif work is not None: arm((11 if work in BEHIND else 13, 31 + dy), WORK[work], sleeve, gloves or s, 2.1, 3.5)
+        else: shape(m(P((9, 29), (13, 29), (12 + sw, 36), (8 + sw, 36))), sleeve, 3.4, 1.1, .8); shape(m(E(10 + sw, 36.5, 2.4, 2.2)), gloves or s, 3.4)       # near arm
+        if kind == 'armor': shape(m(E(10.5, 30, 3.8, 3)), STEEL, 3.8); shape(m(E(23.5, 30, 3, 2.6)), STEEL, 2.8); dot(9, 32 + dy, GOLD[3], 4, 1)
+        if scarf: shape(m(P((11, 27), (23, 27), (24, 30), (18, 32), (10, 30))), scarf, 3.2, 1.2, .8); shape(m(P((11, 29), (7 - sw, 36), (10 - sw, 37), (14, 31))), scarf, 3.0)
         elif kind not in ('robe', 'armor'): dot(14, 28 + dy, 'f3ead8', 7, 1); dot(14, 29 + dy, 'c9b8a4', 2, 1); dot(19, 29 + dy, 'c9b8a4', 2, 1)
-        if hat == 'hood': part(m(E(14, 17, 11.6, 11)), hatc, 1.6)
+        if hat == 'hood': shape(m(E(14, 17, 11.6, 11)), hatc, 1.6)
         face(s, eyes, dy, hair if isinstance(hair, str) else '402020', beard, style == 'bald', mood, lady)
         if only: continue
         front_hair(style, hair, dy)
         if hat: headgear(hat, hatc, dy, trim)
-        if work == 9: arm((9, 30 + dy), WORK[work], sleeve, gloves or s, 2.1, 3.5)       # raised in front of the hair
+        if work in BEHIND: arm((9, 30 + dy), WORK[work], sleeve, gloves or s, 2.1, 3.5)       # raised in front of the hair
         if pose < 3: keep(f'{name}-{f}', MID, FOOT + 1)
         elif hurt: reel(kit.im); keep(f'{name}_hurt', MID + 6, FOOT + 1)
         elif down: fall(kit.im); keep(f'{name}_down', 24, 33)
@@ -322,3 +335,9 @@ def townsfolk():
 
 def make_people():
     heroes(); townsfolk()
+
+
+def make_later():
+    """The heroes' poses that came after the first sheet was full."""
+    global LATER
+    LATER = True; heroes(); LATER = False

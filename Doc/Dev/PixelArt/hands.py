@@ -1,12 +1,14 @@
 """The two hands of the ring shot. A hand is bones with joints (lengths and bends of a real one) under one smooth skin, looked at from
 above the near shoulder; so every frame of the movement is the same hand in another pose. couple.py gives them their colours.
 
-render(kind, lady, frame) -> {(x, y): (material, tone)}; tones of skin run 0..10, of everything else 0..5."""
-import math
+render(kind, lady, frame, density) -> one byte for each drawn pixel: 0 for nothing, else material * 12 + tone + 1."""
+import ctypes, math
+import forge
 
 FRAMES = 18                                                               # of each movement
 BOX = {'take': (150, 30, 330, 190), 'give': (-110, 14, 390, 222)}         # left, top, width, height on the stage
 LIGHT = (-.42, -.66, .62); PITCH = 38                                     # the eye looks down on the hands by this much
+MATERIALS = ('skin', 'nail', 'pearl', 'cuff', 'gold', 'stone', 'lace', 'dress', 'coat', 'ribbon')      # in the order of forge.c
 RING = (12.6, 1.75)                                                       # its girth and the girth of the wire
 
 # where a finger begins (along, towards the thumb, towards the back of the hand), its three bones, its girth at the four joints
@@ -44,7 +46,7 @@ class Hand:
         s.chain('thumb', joints, girth, d, up)
         w = s.slim ** .5
         s.palm = [s.bone(row(a), row(b), r * w, q * w) for a, b, r, q in (((6, 13, -3), (88, 24, -3), 14, 11), ((4, 4, -2), (90, 6, -1), 14, 11.6), ((4, -5, -3), (84, -12, -3), 13.6, 11), ((6, -12, -5), (75, -27, -7), 13, 9.6), ((24, 14, -9), (70, 22, -9), 13, 10.5), ((20, -14, -9), (62, -26, -11), 12, 9.6))]
-        s.palm += [s.bone(add(row(q[1]), (-2, 0, 2.8)), add(row(q[1]), (2, 0, 2.2)), 8.6 * w, 8.2 * w) for q in FINGERS]
+        s.palm += [s.bone(add(row(q[1]), (-5, 0, 1.6)), add(row(q[1]), (3, 0, 1.6)), 9.0 * w, 8.6 * w) for q in FINGERS]
         wx, wz = wrist; bend = unit((-math.cos(math.radians(wx)), math.sin(math.radians(wz)), math.sin(math.radians(wx)))); s.elbow = add((0, 0, -2), bend, 190); s.axis = unit(times_all(s, bend))
         s.palm += [s.bone(add((8, 0, -2), (0, 1, 0), q * 8), add(add((8, 0, -2), bend, 180), (0, 1, 0), q * 9), 12.6 * w, 16) for q in (-1, 1)]; s.wrist = s.place((0, 0, -2))
 
@@ -64,98 +66,37 @@ def times_all(s, v):
 def prim(a, b, r, q): d = add(b, a, -1); return a + d + (1 / (dot(d, d) or 1e-9), r, q - r)
 
 
-def far(p, x, y, z):
-    ax, ay, az, dx, dy, dz, inv, r, g = p; x -= ax; y -= ay; z -= az; t = (x * dx + y * dy + z * dz) * inv; t = 0 if t < 0 else 1 if t > 1 else t; x -= dx * t; y -= dy * t; z -= dz * t; return math.sqrt(x * x + y * y + z * z) - r - g * t
-
-
-def blend(a, b, k): h = k - abs(a - b); m = a if a < b else b; return m - h * h / (4 * k) if h > 0 else m
-
-
 class Sleeve:
     """Cloth round the arm: it begins `start` from the wrist and widens; edge, folds and frill shape it."""
     def __init__(s, hand, material, start, end, r, q, scallop=0, frill=0, folds=0, thick=3):
         s.a, s.d = add(hand.wrist, hand.axis, start), hand.axis; s.len, s.r, s.g, s.material, s.scallop, s.frill, s.folds, s.thick = end - start, r, (q - r) / (end - start), material, scallop, frill, folds, thick; s.u = unit(cross(s.d, (0, 0, 1))); s.v = cross(s.d, s.u)
 
-    def at(s, x, y, z): p = (x - s.a[0], y - s.a[1], z - s.a[2]); t = dot(p, s.d); u, v = dot(p, s.u), dot(p, s.v); return t, math.atan2(v, u), math.hypot(u, v)
-
-    def far(s, x, y, z):
-        t, a, m = s.at(x, y, z)
-        if m - s.r - s.g * t > 14 or t < -18: return max(m - s.r - s.g * t - 5, -t - 6)
-        r = s.r + s.g * t
-        if s.frill: r += s.frill * math.sin(a * 13 + .8 * math.sin(t * .4)) * max(0, 1 - t / 16)
-        if s.folds: r += s.folds * math.sin(t * .115 + 1.3 * math.sin(a * 2 + t * .02)) * min(1, t / 20)
-        edge = -t - s.scallop * abs(math.sin(a * 6.5)); wall = m - r; k = 3.0; h = k - abs(wall - edge); d = max(wall, edge) + (h * h / (4 * k) if h > 0 else 0)
-        return max(d, r - s.thick - m, t - s.len) * .8
-
 
 class Scene:
     def __init__(s, hand, cloth=(), beads=(), rings=()): s.hand, s.cloth, s.beads, s.rings = hand, cloth, beads, rings
 
-    def near(s, x, y, reach):
-        """Only what can matter round this spot."""
-        def close(p): ax, ay, _, dx, dy, _, _, r, g = p; m = dx * dx + dy * dy; t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / m)) if m else 0; return math.hypot(x - ax - dx * t, y - ay - dy * t) < max(r, r + g) + reach
-        h = s.hand; return [p for p in h.palm if close(p)], [(n, [p for p in c if close(p)]) for n, c in h.chains.items() if any(close(p) for p in c)], [c for c in s.cloth if (t := (x - c.a[0]) * c.d[0] + (y - c.a[1]) * c.d[1]) > -reach - 12], [q for q in s.beads if math.hypot(x - q[1][0], y - q[1][1]) < q[2] + reach], [q for q in s.rings if math.hypot(x - q.at[0], y - q.at[1]) < 26 + reach]
 
-    @staticmethod
-    def far(some, x, y, z):
-        palm, chains, cloth, beads, rings = some; d = 99.0
-        for p in palm: d = blend(d, far(p, x, y, z), 11)
-        out, what = d, 'skin'
-        for n, c in chains:
-            e = 99.0
-            for p in c: e = blend(e, far(p, x, y, z), 2.2)
-            e = blend(d, e, 15 if n == 'thumb' else 8)
-            if e < out: out = e
-        for c in cloth:
-            e = c.far(x, y, z)
-            if e < out: out, what = e, c.material
-        for m, (a, b, c_), r in beads:
-            e = math.sqrt((x - a) ** 2 + (y - b) ** 2 + (z - c_) ** 2) - r
-            if e < out: out, what = e, m
-        for b in rings:
-            e, m = b.far(x, y, z)
-            if e < out: out, what = e, m
-        return out, what
-
-    def look(s, x, y, some, below=None):
-        """What is seen at a spot of the stage: (material, tone) or None."""
-        z, f = 170.0 if below is None else below, s.far
-        for _ in range(70):
-            d, what = f(some, x, y, z)
-            if d < .06: break
-            z -= max(.25, d * .92)
-            if z < -170: return None
-        else: return None
-        e = .7; q = [f(some, x + e * a, y + e * b, z + e * c)[0] for a, b, c in ((1, -1, -1), (-1, -1, 1), (-1, 1, -1), (1, 1, 1))]; n = unit((q[0] - q[1] - q[2] + q[3], -q[0] - q[1] + q[2] + q[3], -q[0] + q[1] - q[2] + q[3]))
-        open_ = 0
-        for k, w in ((3, .5), (7, .3), (13, .2)): open_ += w * max(0, min(1, f(some, x + n[0] * k, y + n[1] * k, z + n[2] * k)[0] / k))
-        shade, t = 1.0, 3.5
-        while t < 34:
-            d = f(some, x + LIGHT[0] * t + n[0], y + LIGHT[1] * t + n[1], z + LIGHT[2] * t + n[2])[0]; shade = min(shade, .5 + 5 * d / t)
-            if shade < .05: shade = 0; break
-            t += max(2.2, d)
-        key = max(0, dot(n, LIGHT)); glow = max(0, 1 - n[2]) ** 2.2 * max(0, .55 - n[1] * .6)
-        v = (.17 + .20 * (.5 - n[1] * .5)) * (.35 + .65 * open_) + .66 * key * max(0, min(1, shade)) + .22 * glow
-        return what, v, (x, y, z), n
+# ---- the drawing itself is done by forge.c -----------------------------------------------------------------------------------------
+F, I = ctypes.c_float, ctypes.c_int; V = F * 3
+class _Bone(ctypes.Structure): _fields_ = [('a', V), ('d', V), ('inv', F), ('r', F), ('g', F), ('chain', I)]
+class _Cloth(ctypes.Structure): _fields_ = [(n, V) for n in 'aduv'] + [(n, F) for n in ('len', 'r', 'g', 'scallop', 'frill', 'folds', 'thick')] + [('mat', I)]
+class _Bead(ctypes.Structure): _fields_ = [('at', V), ('r', F), ('mat', I)]
+class _Band(ctypes.Structure): _fields_ = [(n, V) for n in ('at', 'd', 'up', 'side', 'stone')]
+class _Nail(ctypes.Structure): _fields_ = [(n, V) for n in ('a', 'd', 'up', 'side')] + [('len', F), ('r', F)]
+class _Knuckle(ctypes.Structure): _fields_ = [('at', V), ('d', V)]
+class _Hand(ctypes.Structure): _fields_ = [('bones', ctypes.POINTER(_Bone)), ('cloth', ctypes.POINTER(_Cloth)), ('beads', ctypes.POINTER(_Bead)), ('bands', ctypes.POINTER(_Band)), ('nails', ctypes.POINTER(_Nail)), ('knuckles', ctypes.POINTER(_Knuckle))] + [(n, I) for n in ('nb', 'nc', 'nd', 'nr', 'nn', 'nk')] + [('light', V), ('girth', F), ('wire', F)]
 
 
-def nail_at(hand, p, n):
-    """0 none, 1 the plate, 2 its shine, 3 the free edge, 4 the skin round it."""
-    for a, d, up, length, r in hand.nails:
-        q = add(p, a, -1); t, h = dot(q, d), dot(q, up); side = dot(q, cross(d, up))
-        if h < r * .1 or dot(n, up) < .05: continue
-        u, w = (t - length - r * .02) / (r * 1.12), side / (r * .80); m = abs(u) ** 2.6 + abs(w) ** 2.6
-        if m <= 1: return 3 if u > .66 else 2 if -.55 < u < .35 and -.55 < w < -.1 else 1
-        if m <= 1.5 and u < .5: return 4
-    return 0
-
-
-def crease_at(hand, p, n):
-    """The fine folds over the middle joints."""
-    for name, *_ in FINGERS:
-        j = getattr(hand, name); d = unit(add(j[2], j[1], -1)); q = add(p, j[2], -1); t = dot(q, d)
-        if abs(t) < 4 and math.dist(p, j[2]) < 13 and n[2] > .25 and (abs(t - 1.6) < .55 or abs(t + 1.8) < .5) and abs(q[1] + q[0] * -d[1]) < 4.4: return True
-    return False
+def drawn(model, box, density, half=0):
+    """{material * TONES + tone + 1 for every drawn pixel, 0 where there is nothing}, as bytes."""
+    h = model.hand; bones, nails, knuckles = [], [], []; v = lambda p: V(*p)
+    if h:
+        for n, some in enumerate((h.palm, *(h.chains[k] for k in ('index', 'middle', 'ring', 'pinky', 'thumb')))): bones += [_Bone(v(p[:3]), v(p[3:6]), *p[6:9], n) for p in some]
+        nails = [_Nail(v(a), v(d), v(up), v(cross(d, up)), length, r) for a, d, up, length, r in h.nails]; knuckles = [_Knuckle(v(j[2]), v(unit(add(j[2], j[1], -1)))) for j in (getattr(h, n) for n, *_ in FINGERS)] + [_Knuckle(v(j[3 - 1]), v(unit(add(j[2], j[1], -1)))) for j in (h.thumb,)]
+    cloth = [_Cloth(v(c.a), v(c.d), v(c.u), v(c.v), c.len, c.r, c.g, c.scallop, c.frill, c.folds, c.thick, MATERIALS.index(c.material)) for c in model.cloth]; beads = [_Bead(v(at), r, MATERIALS.index(m)) for m, at, r in model.beads]; bands = [_Band(v(b.at), v(b.d), v(b.up), v(b.side), v(b.stone)) for b in model.rings]
+    made = lambda kind, some: (kind * max(1, len(some)))(*some); W, H = box[2] * density, box[3] * density; mat, tone = (I * (W * H))(), (I * (W * H))()
+    S = _Hand(made(_Bone, bones), made(_Cloth, cloth), made(_Bead, beads), made(_Band, bands), made(_Nail, nails), made(_Knuckle, knuckles), len(bones), len(cloth), len(beads), len(bands), len(nails), len(knuckles), v(unit(LIGHT)), *RING)
+    forge.C.hands(ctypes.byref(S), W, H, F(box[0]), F(box[1]), F(density), half, forge.TONES, mat, tone); return bytes(0 if m < 0 else m * forge.TONES + t + 1 for m, t in zip(mat, tone))
 
 
 def ease(k): k = max(0, min(1, k)); return k * k * (3 - 2 * k)
@@ -208,11 +149,6 @@ class Band:
     """The ring round a finger, with its stone uppermost."""
     def __init__(s, at, along): s.at, s.d = at, unit(along); s.up = unit(add((0, -math.cos(math.radians(PITCH)), math.sin(math.radians(PITCH))), s.d, -dot((0, -math.cos(math.radians(PITCH)), math.sin(math.radians(PITCH))), s.d))); s.side = cross(s.d, s.up); s.stone = add(at, s.up, RING[0] + 3.4)
 
-    def far(s, x, y, z):
-        p = (x - s.at[0], y - s.at[1], z - s.at[2]); t = dot(p, s.d); m = math.hypot(dot(p, s.up), dot(p, s.side)); a, b = m - RING[0], t; d = math.hypot(a / 1.0, b / 1.25) - RING[1]
-        q = add((x, y, z), s.stone, -1); u, v, w = abs(dot(q, s.d)), dot(q, s.up), abs(dot(q, s.side)); r = 5.4; e = max((u * .92 + w * .38) - r, (w * .92 + u * .38) - r, (u + w) * .707 - r, v - 2.2, (max(u, w) + max(0, -v) * 1.25) * .72 - r * .78); claw = min(math.dist((u, v, w), (4.0, .4, 3.0)), math.dist((u, v, w), (2.4, -3.0, 1.8))) - 1.15
-        return min((d, 'gold'), (claw, 'gold'), (e, 'stone'))
-
 
 def band_of(hand):
     a, b = hand.ring[0], hand.ring[1]; d = add(b, a, -1); return Band(add(a, d, .56), d)
@@ -221,7 +157,7 @@ def band_of(hand):
 def scene(kind, lady, frame):
     k = ease(frame / (FRAMES - 1)); hand = giving(lady, k) if kind == 'give' else taking(lady, k, kind == 'worn'); worn = [band_of(hand)] if kind == 'worn' else []; n = size_of(lady)[0]
     if lady:
-        cloth = [Sleeve(hand, 'lace', 24 * n, 74 * n, 25 * n, 29 * n, scallop=5, frill=2.0), Sleeve(hand, 'ribbon', 40 * n, 47 * n, 28.6 * n, 29.4 * n, thick=6), Sleeve(hand, 'dress', 44 * n, 360, 28 * n, 66, folds=2.4, thick=5)]; beads = []
+        cloth = [Sleeve(hand, 'lace', 24 * n, 48 * n, 25 * n, 26.9 * n, scallop=5, frill=2.0), Sleeve(hand, 'ribbon', 40 * n, 47 * n, 28.6 * n, 29.4 * n, thick=6), Sleeve(hand, 'dress', 44 * n, 360, 28 * n, 66, folds=2.4, thick=5)]; beads = []
         if kind != 'give': u, v = times_all(hand, (0, 1, 0)), times_all(hand, (0, 0, 1)); m = add(hand.wrist, hand.axis, 7); beads = [('pearl', add(add(m, u, 22.4 * n * math.cos(a)), v, 15.4 * n * math.sin(a)), 3.0) for a in (i * math.tau / 28 for i in range(28))]
         return Scene(hand, cloth, beads, worn)
     c = Sleeve(hand, 'cuff', 22 * n, 80 * n, 24 * n, 25.4 * n, thick=4); s = Sleeve(hand, 'coat', 38 * n, 360, 28 * n, 56, folds=1.8, thick=5); up = unit((-.15, .30, 1))
@@ -229,41 +165,9 @@ def scene(kind, lady, frame):
     return Scene(hand, [c, s], [('gold', on(c, 9, .4), 3.6), ('gold', on(s, 12, .6), 3.8), ('gold', on(s, 25, .6), 3.8)], worn)
 
 
-GAIN = {'skin': (-.7, 10.4), 'stone': (.6, 5.6), 'pearl': (.8, 5.6), 'gold': (.4, 6.0), 'cuff': (.6, 4.5), 'lace': (.7, 4.3), 'dress': (.3, 4.6), 'coat': (-.2, 4.6), 'ribbon': (.2, 5.0)}
+def render(kind, lady, frame, density): return drawn(scene(kind, lady, frame), BOX['give' if kind == 'give' else 'take'], density)
 
 
-def render(kind, lady, frame):
-    model = scene(kind, lady, frame); left, top, w, h = BOX['give' if kind == 'give' else 'take']; tile, value, out = 10, {}, {}
-    for ty in range(top, top + h, tile):
-        for tx in range(left, left + w, tile):
-            some = model.near(tx + tile / 2, ty + tile / 2, 26)
-            if not any(some): continue
-            for y in range(ty, min(top + h, ty + tile)):
-                for x in range(tx, min(left + w, tx + tile)):
-                    seen = model.look(x + .5, y + .5, some)
-                    if seen: value[x, y] = seen
-    for (x, y), (what, v, p, n) in value.items():
-        lo, gain = GAIN[what]; t = lo + gain * v; top_tone = 10 if what == 'skin' else 5
-        if what == 'skin':
-            k = nail_at(model.hand, p, n)
-            if k in (1, 2, 3): out[x, y] = 'nail', {1: 1 if v < .5 else 2, 2: 3, 3: 4}[k]; continue
-            if k == 4: t -= 1.1
-            elif crease_at(model.hand, p, n): t -= 1.2
-        elif what in ('pearl', 'gold') and v > .74: t = 5
-        elif what == 'lace' and (x * 2 + y) % 7 == 0 and (x - y) % 3 == 0: t -= 1
-        out[x, y] = what, max(0, min(top_tone, round(t)))
-    for _ in range(2):                                                    # no lone specks: colours stay in clusters
-        for (x, y), (m, t) in list(out.items()):
-            near = [out[q][1] for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if q in out and out[q][0] == m]
-            if len(near) >= 3 and t not in near and m != 'nail': out[x, y] = m, max(set(near), key=near.count)
-    return {(x - left, y - top): q for (x, y), q in out.items()}
-
-
-def render_ring(front):
+def render_ring(front, density):
     """The ring by itself while it is carried: the half before the finger or the one behind it. 60 by 60, its middle in the middle."""
-    ring = band_of(taking(True, 1)); ring = Band((0, 0, 0), ring.d); some = ([], [], [], [], [ring]); model = Scene(None, rings=[ring]); out = {}
-    for y in range(-30, 30):
-        for x in range(-30, 30):
-            seen = model.look(x + .5, y + .5, some, None if front else 0.0)
-            if seen and (seen[2][2] >= 0) == front: what, v, p, n = seen; lo, gain = GAIN[what]; out[x + 30, y + 30] = what, 5 if v > .74 else max(0, min(5, round(lo + gain * v - (0 if front else 1))))
-    return out
+    return drawn(Scene(None, rings=[Band((0, 0, 0), band_of(taking(True, 1)).d)]), (-30, -30, 60, 60), density, 1 if front else 2)

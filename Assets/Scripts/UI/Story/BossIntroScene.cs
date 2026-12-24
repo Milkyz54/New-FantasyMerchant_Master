@@ -177,8 +177,7 @@ namespace FantasyMerchant.UI
 
         private void Boss(RawImage raw, Vector2 foot)
         {
-            const float one = 1f / BossLook.Frames;
-            Put(raw, figure, new Rect(BossIntroRules.Frame(age) * one, 0f, one, 1f), cell.Size, foot, new Vector2((float)cell.Foot.x / cell.Size.x, 1f - (float)cell.Foot.y / cell.Size.y));
+            Put(raw, figure, BossLook.Cut(BossIntroRules.Frame(age)), cell.Size, foot, new Vector2((float)cell.Foot.x / cell.Size.x, 1f - (float)cell.Foot.y / cell.Size.y));
             raw.rectTransform.localScale = BossIntroRules.Shape(age);
             raw.color = Color.Lerp(new Color(.05f, .03f, .11f), Color.white, BossIntroRules.Light(age));
         }

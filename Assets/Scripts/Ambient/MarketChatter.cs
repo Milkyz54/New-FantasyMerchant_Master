@@ -20,7 +20,6 @@ namespace FantasyMerchant.Ambient
         private float next, until, check;
         private WeatherType spokenWeather;
         private bool spokenNight;
-        private static Font thai;
 
         private void Start() => next = Time.time + 4f;
 
@@ -28,19 +27,19 @@ namespace FantasyMerchant.Ambient
         {
             string[] lines = sky switch
             {
-                WeatherType.Scorching => new[] { "ร้อนจนพัดแทบหักแล้วเนี่ย", "ขอหลบใต้กันสาดหน่อยนะ", "อยากได้น้ำมะนาวเย็น ๆ สักแก้ว", "หินปูถนนยังอุ่นอยู่เลย" },
-                WeatherType.Freezing => new[] { "หนาวจนติดกระดุมไม่ไหวแล้ว", "ถ้ามีกองไฟตรงลานก็ดีสิ", "คิดถึงเตาผิงที่บ้านจัง", "เอามืออังถ้วยซุปแล้วค่อยยังชั่ว" },
-                WeatherType.Brisk => new[] { "ลมเย็นจนต้องกระชับผ้าพันคอ", "เดินเร็วหน่อย เดี๋ยวก็อุ่น", "ลมแบบนี้เดินตลาดเพลินดีนะ" },
-                WeatherType.Drizzle => new[] { "ฝนแค่นี้ กางร่มดีไหมนะ", "ละอองฝนเกาะขนตาหมดเลย", "หอมกลิ่นดินจัง" },
-                WeatherType.Rainy or WeatherType.SteadyRain => new[] { "ผ้าที่ตากไว้จะแห้งไหมเนี่ย", "ลืมร่มไว้ร้านไหนอีกล่ะทีนี้", "เสียงฝนบนหลังคาฟังเพลินดี", "กลับถึงบ้านต้องผึ่งรองเท้าแล้ว" },
-                WeatherType.HeavyRain => new[] { "ฝนดังจนไม่ได้ยินแม่ค้าเลย", "ชายกางเกงเปียกหมดแล้ว", "หวังว่าที่บ้านจะเก็บผ้าทันนะ" },
-                WeatherType.Storm => new[] { "ลมแรงขนาดนี้ รีบเข้าร่มกันเถอะ", "ต้องกลับไปปิดบานหน้าต่างแล้ว", "พายุซาแล้วค่อยซื้อของต่อดีกว่า" },
-                WeatherType.Foggy => new[] { "หมอกลงจนเกือบเดินเลยร้าน", "หมอกบาง ๆ สวยเหมือนภาพวาดเลย", "ค่อย ๆ เดินนะ มองทางยากจัง" },
-                WeatherType.Cloudy when !night => new[] { "เมฆบังแดดพอดี เดินสบายเลย", "เมฆก้อนนั้นเหมือนขนมปังเลยแฮะ", "ครึ้มแบบนี้ พกร่มมาด้วยก็ดี" },
-                _ when night => new[] { "เดินตลาดตอนค่ำก็สงบดีนะ", "ซื้อขนมไปฝากคนที่บ้านดีกว่า", "ดึกแล้ว พรุ่งนี้ค่อยมาใหม่" },
-                _ when month == SeasonType.Rainy => new[] { "แดดมาแล้ว รีบเอาผ้าออกตากดีกว่า", "ฟ้าเปิดแบบนี้ค่อยน่าออกมาเดินหน่อย", "วันนี้ได้พักร่มสักที" },
-                _ when month == SeasonType.Winter => new[] { "แดดอุ่น ๆ แบบนี้กำลังดีเลย", "ขอยืนรับแดดอีกนิดนะ", "ชอบฟ้าใส ๆ หน้าหนาวจัง" },
-                _ => new[] { "วันนี้อากาศดีจัง เดินอีกสักรอบไหม", "ฟ้าใสแบบนี้น่าไปตกปลาจัง", "แดดดีอย่างนี้ ผ้าห่มคงแห้งไว", "วันนี้ผลไม้ในตลาดสีสวยจัง" }
+                WeatherType.Scorching => new[] { "My fan is about to give up in this heat.", "Let me hide under that awning for a bit.", "I'd trade my hat for a cold lemonade.", "The cobbles are still warm. I checked. Barefoot." },
+                WeatherType.Freezing => new[] { "My fingers are too cold for buttons.", "A bonfire in the square would be lovely.", "I miss my fireplace. We were so close.", "A bowl of hot soup fixes almost anything." },
+                WeatherType.Brisk => new[] { "This breeze calls for a scarf.", "Walk faster, you'll warm up. Probably.", "Perfect weather for a stroll round the stalls." },
+                WeatherType.Drizzle => new[] { "Is this umbrella weather? I never know.", "The drizzle keeps landing on my eyelashes.", "I love the smell of wet earth." },
+                WeatherType.Rainy or WeatherType.SteadyRain => new[] { "My washing will never dry at this rate.", "Which shop has my umbrella this time?", "Rain on the roof is the best kind of music.", "These shoes will need a day by the fire." },
+                WeatherType.HeavyRain => new[] { "I can't hear the shopkeeper over this rain!", "My trousers are soaked up to the knees.", "I hope someone brought the washing in." },
+                WeatherType.Storm => new[] { "That wind means business. Get inside!", "I left the shutters open. Oh no.", "Shopping can wait until the storm is over." },
+                WeatherType.Foggy => new[] { "I nearly walked straight past the shop in this fog.", "The mist makes everything look like a painting.", "Slowly now. I can't see my own feet." },
+                WeatherType.Cloudy when !night => new[] { "Nice of that cloud to give us some shade.", "That cloud looks exactly like a loaf of bread.", "Grey skies. Good thing I packed an umbrella." },
+                _ when night => new[] { "The market is so peaceful in the evening.", "I should take something sweet home.", "It's late. I'll come back tomorrow." },
+                _ when month == SeasonType.Rainy => new[] { "Sunshine! Quick, hang the washing out!", "Clear skies at last. Hello, world.", "My umbrella finally gets a day off." },
+                _ when month == SeasonType.Winter => new[] { "This winter sun is just right.", "Let me stand in the sun a little longer.", "I do love a clear winter sky." },
+                _ => new[] { "What a day! One more lap of the market?", "Skies like this were made for fishing.", "The blankets will dry in no time today.", "The fruit looks wonderful today." }
             };
             return lines[choice % lines.Length];
         }
@@ -50,11 +49,11 @@ namespace FantasyMerchant.Ambient
         {
             string[] lines = sky switch
             {
-                SkyKind.Storm => new[] { "ลมแรงขนาดนี้ รีบเข้าร่มกันเถอะ", "ฟ้าแลบอีกแล้ว รีบกลับบ้านดีกว่า", "พายุซาแล้วค่อยซื้อของต่อดีกว่า" },
-                SkyKind.ThinFog => new[] { "หมอกบาง ๆ สวยเหมือนภาพวาดเลย", "เดี๋ยวสายหน่อยหมอกก็จางแล้ว", "หมอกแบบนี้เดินเล่นเพลินดีนะ" },
-                SkyKind.ThickFog => new[] { "หมอกลงจนเกือบเดินเลยร้าน", "ค่อย ๆ เดินนะ มองทางยากจัง", "หมอกหนาจนมองไม่เห็นปลายถนนเลย" },
-                SkyKind.LightSnow => new[] { "หิมะโปรยลงมาแล้ว สวยจัง", "เกล็ดหิมะตกใส่จมูกพอดีเลย", "หิมะเบา ๆ แบบนี้ ชวนเด็ก ๆ ปั้นตุ๊กตาดีกว่า" },
-                SkyKind.HeavySnow => new[] { "หิมะหนาจนรองเท้าจมหมดแล้ว", "ต้องกลับไปกวาดหิมะหน้าบ้านก่อนนะ", "หิมะตกหนักขนาดนี้ รีบหาอะไรอุ่น ๆ ดื่มกันเถอะ" },
+                SkyKind.Storm => new[] { "That wind means business. Get inside!", "Lightning again! I'm going home.", "Shopping can wait until the storm is over." },
+                SkyKind.ThinFog => new[] { "The mist makes everything look like a painting.", "It'll clear up by late morning, you'll see.", "A lovely sort of mist to wander about in." },
+                SkyKind.ThickFog => new[] { "I nearly walked straight past the shop in this fog.", "Slowly now. I can't see my own feet.", "I can't even see the end of the street!" },
+                SkyKind.LightSnow => new[] { "It's snowing! How pretty.", "A snowflake landed right on my nose!", "Just enough snow to build a very small snowman." },
+                SkyKind.HeavySnow => new[] { "The snow is over the top of my boots!", "I have to go and sweep my doorstep. Again.", "Snow like this calls for something hot to drink." },
                 _ => null
             };
             return lines == null ? Pick(weather, month, night, choice) : lines[choice % lines.Length];
@@ -126,8 +125,7 @@ namespace FantasyMerchant.Ambient
             canvas.sortingOrder = 1;
             caption = new GameObject("ResidentLine", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             caption.transform.SetParent(canvas.transform, false);
-            if (!thai) thai = Font.CreateDynamicFontFromOSFont(new[] { "Thonburi", "Thonburi UI", "Sukhumvit Set", "Tahoma", "Leelawadee UI", "Noto Sans Thai" }, 24);
-            caption.font = thai;
+            caption.font = PixelUi.Font ? PixelUi.Font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             caption.alignment = TextAnchor.MiddleCenter;
             caption.horizontalOverflow = HorizontalWrapMode.Overflow;
             caption.verticalOverflow = VerticalWrapMode.Overflow;

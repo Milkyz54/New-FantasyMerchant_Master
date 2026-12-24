@@ -134,7 +134,7 @@ namespace FantasyMerchant.Utilities
                 "Tier 2: +5 Hap · Farm x1.1 · 7,000G\n" +
                 "Tier 3: +12 Hap · Farm x1.2 · Legendary fish +2% · 14,000G + SilverOre x2\n\n" +
                 $"Blueprint: {blueprint}G · Build: {build}G · Total: {blueprint + build}G\n" +
-                "Requires §U-A complete (UT001 + UT002 built).";
+                "Build the Power Station and the Waste Center first.";
         }
 
         private static string BuildUt004Body()
@@ -157,7 +157,7 @@ namespace FantasyMerchant.Utilities
                 "Tier 2: +5 Hap · Tourism x1.2 · Trade Harbor x1.1 · 7,500G\n" +
                 "Tier 3: +12 Hap · Tourism x1.5 · 16,000G + BrassGear x4\n\n" +
                 $"Blueprint: {blueprint}G · Build: {build}G · Total: {blueprint + build}G\n" +
-                "Requires §U-A complete (UT001 + UT002 built).";
+                "Build the Power Station and the Waste Center first.";
         }
 
         private static UtilityBlueprintEntry ResolveBlueprintEntry(string buildingCode)

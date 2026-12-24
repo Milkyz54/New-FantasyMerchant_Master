@@ -36,6 +36,7 @@ namespace FantasyMerchant.UI
                 FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge.PlayerPrefsKey,
                 FantasyMerchant.House.HouseTierSaveBridge.PlayerPrefsKey,
                 FantasyMerchant.House.HouseDecorationSaveBridge.PlayerPrefsKey,
+                FantasyMerchant.House.HouseCorgiRules.PlayerPrefsKey,
                 FantasyMerchant.NPC.ZincraeFriendshipSaveBridge.PlayerPrefsKey,
                 FantasyMerchant.NPC.ZincraeNightMarketVisitSaveBridge.PlayerPrefsKey,
                 FantasyMerchant.Hero.HeroSwapCooldownBridge.PlayerPrefsKey,
@@ -312,6 +313,7 @@ namespace FantasyMerchant.UI
             FantasyMerchant.House.HouseDecorationSystem.Instance?.ReplaceVirtualInventoryFromSave(null);
             FantasyMerchant.House.HouseDecorationSystem.Instance?.ReplacePlacementsFromSave(null);
             PlayerPrefs.DeleteKey(FantasyMerchant.House.HouseDecorationSaveBridge.PlayerPrefsKey);
+            PlayerPrefs.DeleteKey(FantasyMerchant.House.HouseCorgiRules.PlayerPrefsKey);
 
             FantasyMerchant.NPC.ZincraeFriendshipSystem.Instance?.ApplySavedState(0, false, false);
             FantasyMerchant.NPC.ZincraeFriendshipSaveBridge.ClearSaved();

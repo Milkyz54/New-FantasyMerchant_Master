@@ -14,23 +14,33 @@ namespace FantasyMerchant.Map
         private static readonly string[] Below = { "fern", "bed2", "bed3", "fern", "bed7", "bed5", "tallgrass" };
         private static readonly string[] Above = { "flowers0", "fern", "flowers2", "flowers3", "tallgrass" };
 
-        public static readonly Vector2[] Benches = { new(-9.6f, 24.9f), new(9.4f, 24.9f), new(-24f, 32.8f), new(26f, 32.8f), new(-22.6f, 18.6f), new(33f, 17.8f), new(4.4f, -26.1f), new(23f, -25.6f), new(-12f, -16.6f), new(-4f, -21.6f) };
+        public static readonly Vector2[] Benches = { new(-9.6f, 24.9f), new(9.4f, 24.9f), new(-24f, 32.8f), new(26f, 32.8f), new(-22.6f, 18.6f), new(33f, 17.8f), new(4.4f, -26.1f), new(23f, -25.6f), new(-12f, -16.6f), new(-13.4f, -21.2f) };
 
         public static void Dress(Transform layer)
         {
             Transform root = new GameObject(RootName).transform;
             root.SetParent(layer, false);
             WorldTerraces land = ForestHillLayoutRules.Land;
-            var side = new WorldHillside(root, land, Busy, 20261225);
+            var side = new WorldHillside(root, land, Busy, 20261225) { Turn = (plant, spot) => GateWalk.Withered(ForestZoneExpandedLayoutRules.DungeonGateLocalPosition, plant, spot) };
             land.Build(root);
 
             Water(root, side);
             Places(root, side);
             foreach (Vector2 bench in Benches) side.Put("bench", bench, new Vector2(1.7f, .35f), 1f);
             side.Lamps(21);
-
+            // The open ground before the gates: no crown may stand in front of it.
+            Vector2 castle = ForestZoneExpandedLayoutRules.DungeonGateLocalPosition, temple = ForestZoneExpandedLayoutRules.LakeGateLocalPosition, home = ForestZoneExpandedLayoutRules.ForestExitLocalPosition;
             Rect area = ForestHillLayoutRules.Area;
-            side.Trees(area, 560, 2.15f, Tall, Low, spot => OnTrail(spot) ? 0f : Mathf.Max(WorldHillside.Rim(area, spot), Mathf.InverseLerp(.22f, .5f, WorldHillside.Patches(spot, 11f))));
+            side.Show(Rect.MinMaxRect(34f, castle.y - 2.6f, area.xMax, castle.y));
+            side.Show(Rect.MinMaxRect(area.xMin, home.y - 2.6f, -34f, home.y));
+            side.Show(new Rect(temple.x - 6f, temple.y - 2.6f, 12f, 3f));
+            SpriteRenderer Line(string id, Vector2 at, Vector2 foot) =>
+                ForestHillLayoutRules.KeepClear(at, .1f) || ForestScenery.Brook.Near(at, .6f) ? null : side.Put(id, at, foot, foot.x * .5f + .2f);
+            GateWalk.Lay(root, "gate_dungeon", castle, ForestScenery.Trail, ForestScenery.Trail[0].HalfWidth, Line);
+            GateWalk.Lay(root, "gate_home", home, ForestScenery.Trail, ForestScenery.Trail[0].HalfWidth, Line);
+            GateWalk.Lay(root, "gate_lake", temple, ForestHillLayoutRules.LakeWay, ForestHillLayoutRules.LaneHalfWidth, Line);
+
+            side.Trees(area, 560, 2.15f, Tall, Low, spot => OnTrail(spot) ? 0f : Mathf.Max(GateWalk.Closing(castle, spot), GateWalk.Closing(temple, spot), WorldHillside.Rim(area, spot), Mathf.InverseLerp(.22f, .5f, WorldHillside.Patches(spot, 11f))));
             side.Borders(area, Below, Above);
             side.Blooms(area, 620, Floor);
         }
@@ -38,7 +48,9 @@ namespace FantasyMerchant.Map
         // The old trail has woods and flowers of its own; see ForestWoods.
         private static bool OnTrail(Vector2 spot) => Mathf.Abs(spot.x) < 35f && spot.y > -11f && spot.y < 9f;
 
-        private static bool Busy(Vector2 spot, float margin) => ForestScenery.KeepClear(spot, margin);
+        // Whoever wants to sit down must get to the bench.
+        private static bool Busy(Vector2 spot, float margin) =>
+            ForestScenery.KeepClear(spot, margin) || System.Array.Exists(Benches, bench => (bench + Vector2.down * .8f - spot).sqrMagnitude < (1.1f + margin) * (1.1f + margin));
 
         private static void Water(Transform root, WorldHillside side)
         {
@@ -64,7 +76,7 @@ namespace FantasyMerchant.Map
             WorldLeaps.Settle(root, lake, lakeSize * .7f, 2);
             side.Show(new Rect(lake - lakeSize * .5f, lakeSize));
             side.Show(new Rect(tarn - tarnSize * .5f, tarnSize));
-            side.Put("willow", lake + new Vector2(-11.4f, 1.4f), WorldHillside.TreeFoot, 1.7f);
+            side.Put("willow", lake + new Vector2(-12.6f, -1.7f), WorldHillside.TreeFoot, 1.7f);
             side.Put("willow", lake + new Vector2(11.5f, 1.9f), WorldHillside.TreeFoot, 1.7f);
             side.Put("willow", tarn + new Vector2(-8.6f, .2f), WorldHillside.TreeFoot, 1.7f);
             side.Put("willow", tarn + new Vector2(8.6f, .2f), WorldHillside.TreeFoot, 1.7f);

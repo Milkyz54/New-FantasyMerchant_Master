@@ -1,0 +1,655 @@
+@ furn_CLAMP_01 0 4 78 l
+@ furn_CLAMP_02 -14 23 26 l
+@ furn_CLAMP_02 -7 23 26 l
+@ furn_CLAMP_02 0 14 100 l
+@ furn_CLAMP_02 0 23 26 l
+@ furn_CLAMP_02 14 23 26 l
+@ furn_CLAMP_02 7 23 26 l
+@ furn_CLAMP_03 0 12 90 l
+@ furn_CLAMP_04 0 4 84 l
+@ furn_CLAMP_05 -11 25 26 l
+@ furn_CLAMP_05 -17 25 26 l
+@ furn_CLAMP_05 -6 25 26 l
+@ furn_CLAMP_05 0 16 100 l
+@ furn_CLAMP_05 0 25 26 l
+@ furn_CLAMP_05 11 25 26 l
+@ furn_CLAMP_05 17 25 26 l
+@ furn_CLAMP_05 6 25 26 l
+@ furn_CLAMP_06 0 3 100 l
+@ furn_CLAMP_07 -8 4 40 l
+@ furn_CLAMP_07 0 4 40 l
+@ furn_CLAMP_07 8 4 40 l
+@ furn_CLAMP_08 -13 11 12 l
+@ furn_CLAMP_08 -25 20 12 l
+@ furn_CLAMP_08 -6 12 12 l
+@ furn_CLAMP_08 0 14 12 l
+@ furn_CLAMP_08 13 11 12 l
+@ furn_CLAMP_08 19 16 12 l
+@ furn_CLAMP_08 25 20 12 l
+@ furn_DLAMP_01 0 13 54 l
+@ furn_DLAMP_02 1 8 50 l
+@ furn_DLAMP_03 0 8 54 l
+@ furn_DLAMP_04 0 8 50 l
+@ furn_DLAMP_05 2 13 50 l
+@ furn_DLAMP_06 0 9 60 l
+@ furn_DLAMP_07 0 12 46 f
+@ furn_DLAMP_08 0 7 50 l
+@ furn_FEST_01 -12 12 16 l
+@ furn_FEST_01 -12 5 16 l
+@ furn_FEST_01 -27 16 16 l
+@ furn_FEST_01 -27 9 16 l
+@ furn_FEST_01 19 14 16 l
+@ furn_FEST_01 19 7 16 l
+@ furn_FEST_01 4 11 16 l
+@ furn_FEST_01 4 4 16 l
+@ furn_FEST_02 -12 8 30 l
+@ furn_FEST_02 -27 15 30 l
+@ furn_FEST_02 19 10 30 l
+@ furn_FEST_02 4 9 30 l
+@ furn_FEST_03 -13 11 20 l
+@ furn_FEST_03 -22 15 20 l
+@ furn_FEST_03 -4 10 20 l
+@ furn_FEST_03 13 11 20 l
+@ furn_FEST_03 22 15 20 l
+@ furn_FEST_03 4 10 20 l
+@ furn_FEST_04 0 13 56 c
+@ furn_FEST_05 -12 3 24 l
+@ furn_FEST_05 -26 3 24 l
+@ furn_FEST_05 16 3 24 l
+@ furn_FEST_05 2 3 24 l
+@ furn_FEST_06 -12 11 16 l
+@ furn_FEST_06 -19 13 16 l
+@ furn_FEST_06 -27 15 16 l
+@ furn_FEST_06 -4 10 16 l
+@ furn_FEST_06 12 11 16 l
+@ furn_FEST_06 19 13 16 l
+@ furn_FEST_06 27 15 16 l
+@ furn_FEST_06 4 10 16 l
+@ furn_FEST_07 -24 18 30 l
+@ furn_FEST_07 -8 8 30 l
+@ furn_FEST_07 24 16 30 l
+@ furn_FEST_07 8 11 30 l
+@ furn_FEST_08 -1 20 14 l
+@ furn_FEST_08 -11 21 14 l
+@ furn_FEST_08 -19 21 14 l
+@ furn_FEST_08 0 12 40 l
+@ furn_FEST_08 10 22 14 l
+@ furn_FEST_08 17 11 14 l
+@ furn_FEST_08 5 23 14 l
+@ furn_FEST_08 5 9 14 l
+@ furn_FEST_08 9 5 14 l
+@ furn_FLAMP_01 0 48 84 l
+@ furn_FLAMP_02 14 31 80 l
+@ furn_FLAMP_03 0 32 80 l
+@ furn_FLAMP_04 0 23 84 l
+@ furn_FLAMP_05 0 40 80 l
+@ furn_FLAMP_06 0 36 80 l
+@ furn_FLAMP_07 0 38 86 l
+@ furn_FLAMP_08 -10 40 26 l
+@ furn_FLAMP_08 -5 40 26 l
+@ furn_FLAMP_08 0 39 80 l
+@ furn_FLAMP_08 0 42 26 l
+@ furn_FLAMP_08 10 40 26 l
+@ furn_FLAMP_08 5 40 26 l
+@ furn_FRIDGE_07 -2 24 30 c
+@ furn_FRIDGE_08 -7 31 20 c
+@ furn_OVEN_01 0 6 44 f
+@ furn_OVEN_02 0 6 44 f
+@ furn_OVEN_03 0 19 84 f
+@ furn_OVEN_04 -2 7 37 f
+@ furn_OVEN_05 0 7 47 f
+@ furn_OVEN_06 -2 6 35 f
+@ furn_OVEN_07 0 18 45 f
+@ furn_OVEN_07 0 7 45 f
+@ furn_OVEN_08 -5 10 46 f
+@ furn_STAT_03 0 26 26 l
+@ furn_STAT_06 0 46 26 l
+@ furn_TV_01 -2 12 26 c
+@ furn_TV_02 0 11 41 c
+@ furn_TV_03 0 16 46 c
+@ furn_TV_04 -2 18 26 c
+@ furn_WARD_05 -25 52 34 l
+@ furn_WARD_05 0 52 34 l
+@ furn_WARD_05 25 52 34 l
+@ furn_WASH_05 4 17 16 c
+@ furn_WIN_01 0 19 40 l
+@ furn_WIN_02 0 24 40 l
+@ furn_WIN_03 0 22 57 l
+@ furn_WIN_04 0 25 42 l
+@ furn_WIN_05 0 25 52 l
+@ furn_WIN_06 0 20 43 l
+@ furn_WIN_07 0 28 42 l
+@ furn_WIN_08 0 24 70 l
+@ furn_XMAS_01 0 15 52 l
+@ furn_XMAS_01 0 30 26 l
+@ furn_XMAS_02 0 26 58 l
+@ furn_XMAS_02 0 53 26 l
+@ furn_XMAS_03 0 27 60 l
+@ furn_XMAS_03 0 56 26 l
+@ furn_XMAS_04 0 25 58 l
+@ furn_XMAS_04 0 51 26 l
+@ furn_XMAS_05 0 26 58 l
+@ furn_XMAS_05 0 53 26 l
+@ furn_XMAS_06 0 26 58 l
+@ furn_XMAS_06 0 53 26 l
+@ furn_XMAS_07 0 24 57 l
+@ furn_XMAS_07 0 48 26 l
+@ furn_XMAS_08 0 45 71 l
+@ furn_XMAS_08 0 90 26 l
+@ r_alembic -12 35 34 g
+@ r_aquarium 0 35 60 c
+@ r_bar_ApeLoan 18 44 40 l
+@ r_bar_Brewery 18 44 40 l
+@ r_bar_Building 18 44 40 l
+@ r_bar_Cake 18 44 40 l
+@ r_bar_Construction 18 44 40 l
+@ r_bar_FishFarm 18 44 40 l
+@ r_bar_Fishing 18 44 40 l
+@ r_bar_Fortune -15 41 16 l
+@ r_bar_Fortune 18 44 40 l
+@ r_bar_Livestock 18 44 40 l
+@ r_bar_Material 18 44 40 l
+@ r_bar_OrangeFarm 18 44 40 l
+@ r_bar_Pet 18 44 40 l
+@ r_bar_Pharmacy 18 44 40 l
+@ r_bar_Seed 18 44 40 l
+@ r_bar_Wedding 18 44 40 l
+@ r_case_Fortune_a -1 43 16 l
+@ r_case_Fortune_a -22 41 16 l
+@ r_cauldron 0 25 48 g
+@ r_desk 22 39 40 l
+@ r_koipond 0 16 50 c
+@ r_oven 0 29 74 f
+@ r_seer -20 36 16 l
+@ r_seer 0 39 70 v
+@ r_seer 18 34 16 l
+@ r_standlamp 0 49 84 l
+@ r_still 0 9 44 f
+@ room_ApeLoan_wall -60 52 70 l
+@ room_ApeLoan_wall 60 52 70 l
+@ room_Barn_wall -122 33 52 l
+@ room_Barn_wall -163 53 66 l
+@ room_Barn_wall -81 53 66 l
+@ room_Barn_wall 0 43 72 l
+@ room_Barn_wall 122 33 52 l
+@ room_Barn_wall 163 53 66 l
+@ room_Barn_wall 81 53 66 l
+@ room_Brewery_wall -72 54 57 l
+@ room_Brewery_wall 0 54 57 l
+@ room_Brewery_wall 72 54 57 l
+@ room_Building_wall -66 54 55 l
+@ room_Building_wall -93 46 58 l
+@ room_Building_wall 66 54 55 l
+@ room_Building_wall 93 46 58 l
+@ room_Cake_wall -42 46 62 l
+@ room_Cake_wall -70 54 55 l
+@ room_Cake_wall 42 46 62 l
+@ room_Cake_wall 70 54 55 l
+@ room_Construction_wall -44 47 62 l
+@ room_Construction_wall -74 53 66 l
+@ room_Construction_wall 44 47 62 l
+@ room_Construction_wall 74 53 66 l
+@ room_FishFarm_wall -48 54 55 l
+@ room_FishFarm_wall -87 48 58 c
+@ room_FishFarm_wall 0 48 58 c
+@ room_FishFarm_wall 48 54 55 l
+@ room_FishFarm_wall 87 48 58 c
+@ room_Fishing_wall -45 47 60 l
+@ room_Fishing_wall -74 54 55 l
+@ room_Fishing_wall 45 47 60 l
+@ room_Fishing_wall 74 54 55 l
+@ room_Fortune_wall -60 54 55 v
+@ room_Fortune_wall 60 54 55 v
+@ room_Home1_wall -51 54 55 l
+@ room_Home1_wall -96 45 64 l
+@ room_Home1_wall 0 12 60 f
+@ room_Home1_wall 0 12 96 f
+@ room_Home1_wall 51 54 55 l
+@ room_Home1_wall 95 45 64 l
+@ room_Home2_wall -107 46 66 l
+@ room_Home2_wall -153 54 55 l
+@ room_Home2_wall -228 46 66 l
+@ room_Home2_wall 0 12 96 f
+@ room_Home2_wall 61 54 55 l
+@ room_Home3_wall -183 52 70 l
+@ room_Home3_wall -205 74 16 l
+@ room_Home3_wall -229 12 60 f
+@ room_Home3_wall 129 46 72 l
+@ room_Home3_wall 229 12 60 f
+@ room_Home3_wall 275 52 70 l
+@ room_Home3_wall 319 46 72 l
+@ room_Home3_wall 75 52 70 l
+@ room_Livestock_wall -41 45 56 l
+@ room_Livestock_wall -82 54 55 l
+@ room_Livestock_wall 41 45 56 l
+@ room_Livestock_wall 82 54 55 l
+@ room_Material_wall -58 54 55 l
+@ room_Material_wall 0 45 60 l
+@ room_Material_wall 58 54 55 l
+@ room_OrangeFarm_wall -47 46 62 l
+@ room_OrangeFarm_wall -74 54 55 l
+@ room_OrangeFarm_wall 47 46 62 l
+@ room_OrangeFarm_wall 74 54 55 l
+@ room_Pet_wall -70 54 55 l
+@ room_Pet_wall 0 46 62 l
+@ room_Pet_wall 70 54 55 l
+@ room_Pharmacy_wall -80 54 55 l
+@ room_Pharmacy_wall 0 46 62 l
+@ room_Pharmacy_wall 80 54 55 l
+@ room_Seed_wall -39 44 62 l
+@ room_Seed_wall -74 54 55 l
+@ room_Seed_wall 41 44 62 l
+@ room_Seed_wall 74 54 55 l
+@ room_Wedding_wall -59 47 64 l
+@ room_Wedding_wall -78 54 62 l
+@ room_Wedding_wall 59 47 64 l
+@ room_Wedding_wall 78 54 62 l
+bed 116 1573 44 62 22 59
+exit_mat 1041 1833 60 34 30 17
+furn_BED_01 335 1640 33 59 16 56
+furn_BED_02 66 1504 46 66 23 63
+furn_BED_03 792 1034 53 93 26 90
+furn_BED_04 871 1640 40 54 20 51
+furn_BED_05 2 1640 51 60 26 57
+furn_BED_06 1715 1564 46 63 23 60
+furn_BED_07 1575 1490 38 74 19 72
+furn_BED_08 1392 1490 59 80 30 77
+furn_CLAMP_01 1439 1871 15 28 8 26
+furn_CLAMP_02 1454 1750 37 38 18 36
+furn_CLAMP_03 1656 1835 24 33 12 31
+furn_CLAMP_04 1684 1835 22 33 11 31
+furn_CLAMP_05 94 1703 42 43 21 41
+furn_CLAMP_06 1600 1872 40 23 20 21
+furn_CLAMP_07 1710 1871 48 30 24 28
+furn_CLAMP_08 1021 1871 63 30 32 28
+furn_DCHAIR_01 1879 1834 20 34 10 31
+furn_DCHAIR_02 566 1796 22 36 11 33
+furn_DCHAIR_03 536 1836 20 32 10 29
+furn_DCHAIR_04 1575 1833 25 34 12 31
+furn_DCHAIR_05 1644 1898 46 21 23 18
+furn_DCHAIR_06 768 1750 22 37 11 34
+furn_DCHAIR_07 1577 1792 25 37 12 34
+furn_DCHAIR_08 999 1872 16 23 8 20
+furn_DLAMP_01 1523 1898 16 22 8 19
+furn_DLAMP_02 999 1899 18 20 9 17
+furn_DLAMP_03 586 1900 18 19 9 16
+furn_DLAMP_04 1500 1899 16 20 8 17
+furn_DLAMP_05 522 1872 24 25 12 22
+furn_DLAMP_06 671 1900 15 18 8 15
+furn_DLAMP_07 1223 1872 14 23 7 20
+furn_DLAMP_08 652 1900 15 19 8 16
+furn_DTABLE_01 2 1749 40 40 20 37
+furn_DTABLE_02 921 1792 56 38 28 35
+furn_DTABLE_03 1577 1750 51 38 26 35
+furn_DTABLE_04 1976 1748 66 40 33 37
+furn_DTABLE_05 794 1749 61 40 30 37
+furn_DTABLE_06 1927 1834 33 33 16 30
+furn_DTABLE_07 686 1700 56 46 28 43
+furn_DTABLE_08 1054 1749 77 40 38 37
+furn_FEST_01 1927 1871 68 28 34 24
+furn_FEST_02 592 1835 68 33 34 29
+furn_FEST_03 1377 1871 58 30 29 26
+furn_FEST_04 1762 1871 45 30 22 26
+furn_FEST_05 708 1900 63 15 32 11
+furn_FEST_06 214 1872 68 28 34 24
+furn_FEST_07 592 1796 63 35 32 31
+furn_FEST_08 1604 1835 48 33 24 29
+furn_FLAMP_01 1151 1644 22 52 11 49
+furn_FLAMP_02 512 1640 45 57 22 54
+furn_FLAMP_03 871 1698 27 48 14 45
+furn_FLAMP_04 931 1698 19 45 10 42
+furn_FLAMP_05 1028 1696 22 50 11 47
+furn_FLAMP_06 1607 1698 22 48 11 45
+furn_FLAMP_07 1060 1644 27 52 14 49
+furn_FLAMP_08 1673 1695 29 50 14 47
+furn_FLOOR_01 663 1872 24 24 12 12
+furn_FLOOR_02 691 1872 24 24 12 12
+furn_FLOOR_03 719 1872 24 24 12 12
+furn_FLOOR_04 747 1872 24 24 12 12
+furn_FLOOR_05 775 1872 24 24 12 12
+furn_FLOOR_06 803 1872 24 24 12 12
+furn_FLOOR_07 831 1872 24 24 12 12
+furn_FLOOR_08 859 1872 24 24 12 12
+furn_FRIDGE_01 453 1872 20 26 10 23
+furn_FRIDGE_02 1336 1696 24 49 12 46
+furn_FRIDGE_03 1877 1694 25 51 12 48
+furn_FRIDGE_04 1237 1699 24 45 12 42
+furn_FRIDGE_05 2005 1691 34 51 17 48
+furn_FRIDGE_06 1022 1640 34 52 17 49
+furn_FRIDGE_07 1122 1644 25 52 12 49
+furn_FRIDGE_08 1400 1640 34 52 17 49
+furn_KITCHEN_01 1722 1795 51 36 26 33
+furn_KITCHEN_02 1334 1792 61 37 30 34
+furn_KITCHEN_03 1606 1795 56 36 28 33
+furn_KITCHEN_04 1504 1748 69 42 34 39
+furn_KITCHEN_05 1777 1795 51 36 26 33
+furn_KITCHEN_06 1264 1792 66 37 33 34
+furn_KITCHEN_07 981 1792 56 38 28 35
+furn_KITCHEN_08 1336 1749 46 39 23 36
+furn_OVEN_01 696 1796 24 35 12 32
+furn_OVEN_02 724 1796 24 35 12 32
+furn_OVEN_03 460 1640 48 58 24 55
+furn_OVEN_04 1223 1899 20 20 10 17
+furn_OVEN_05 1544 1794 27 36 14 33
+furn_OVEN_06 608 1900 18 19 9 16
+furn_OVEN_07 902 1698 25 48 12 45
+furn_OVEN_08 229 1702 35 44 18 41
+furn_PLANT_01 690 1900 14 17 7 14
+furn_PLANT_02 140 1703 37 43 18 40
+furn_PLANT_03 1564 1871 32 30 16 27
+furn_PLANT_04 1879 1795 19 35 10 32
+furn_PLANT_05 1285 1576 29 57 14 54
+furn_PLANT_06 721 1835 27 33 14 30
+furn_PLANT_07 286 1872 27 27 14 24
+furn_PLANT_08 831 1700 24 45 12 42
+furn_SHELF_01 57 1703 33 44 16 41
+furn_SHELF_02 977 1834 40 34 20 31
+furn_SHELF_03 1091 1644 27 52 14 49
+furn_SHELF_04 164 1638 61 61 30 58
+furn_SHELF_05 1224 1644 40 51 20 48
+furn_SHELF_06 1364 1696 22 49 11 46
+furn_SHELF_07 1833 1562 56 64 28 61
+furn_SHELF_08 1454 1702 46 44 23 41
+furn_SOFA_01 418 1836 56 32 28 30
+furn_SOFA_02 605 1700 77 46 38 44
+furn_SOFA_03 1967 1833 43 34 22 32
+furn_SOFA_04 1811 1871 30 29 15 27
+furn_STAT_01 1543 1898 16 22 8 19
+furn_STAT_02 46 1751 35 38 18 35
+furn_STAT_03 1195 1792 32 38 16 35
+furn_STAT_04 2 1704 35 41 18 38
+furn_STAT_05 1285 1637 27 55 14 52
+furn_STAT_06 114 1639 45 60 22 57
+furn_STAT_07 630 1900 18 19 9 16
+furn_STAT_08 1706 1697 32 48 16 45
+furn_TVTABLE_01 1867 1898 40 21 20 18
+furn_TVTABLE_02 1644 1872 53 22 26 19
+furn_TVTABLE_03 775 1900 43 13 22 10
+furn_TVTABLE_04 1600 1899 35 21 18 18
+furn_TVTABLE_05 1458 1872 61 23 30 20
+furn_TVTABLE_06 626 1872 33 24 16 21
+furn_TVTABLE_07 1867 1872 43 22 22 19
+furn_TVTABLE_08 1458 1899 38 21 19 18
+furn_TV_01 2025 1871 21 26 10 29
+furn_TV_02 586 1872 36 24 18 21
+furn_TV_03 664 1835 53 33 26 30
+furn_TV_04 532 1796 30 36 15 35
+furn_VASE_01 1523 1872 18 22 9 19
+furn_VASE_02 477 1872 20 26 10 23
+furn_VASE_03 1200 1872 19 24 10 21
+furn_VASE_04 317 1872 22 27 11 24
+furn_VASE_05 560 1870 22 29 11 26
+furn_VASE_06 510 1836 22 32 11 29
+furn_VASE_07 1903 1834 20 34 10 31
+furn_VASE_08 1999 1871 22 28 11 25
+furn_WALL_01 887 1872 24 24 12 12
+furn_WALL_02 915 1872 24 24 12 12
+furn_WALL_03 943 1872 24 24 12 12
+furn_WALL_04 971 1872 24 24 12 12
+furn_WALL_05 1088 1872 24 24 12 12
+furn_WALL_06 1116 1872 24 24 12 12
+furn_WALL_07 1144 1872 24 24 12 12
+furn_WALL_08 1172 1872 24 24 12 12
+furn_WARD_01 2005 1628 35 59 18 55
+furn_WARD_02 275 1640 56 59 28 56
+furn_WARD_03 1177 1644 43 51 22 48
+furn_WARD_04 1671 1564 40 64 20 60
+furn_WARD_05 165 1504 82 64 41 61
+furn_WARD_06 1441 1792 35 37 18 34
+furn_WARD_07 1673 1632 35 59 18 55
+furn_WARD_08 57 1640 46 59 23 56
+furn_WASH_01 2005 1792 24 37 12 34
+furn_WASH_02 1536 1834 24 34 12 31
+furn_WASH_03 1832 1795 43 36 22 33
+furn_WASH_04 1845 1871 18 29 9 26
+furn_WASH_05 1976 1792 25 37 12 34
+furn_WASH_06 2014 1833 30 34 15 31
+furn_WASH_07 501 1872 17 26 8 23
+furn_WASH_08 1105 1793 24 36 12 33
+furn_WIN_01 659 1796 33 35 16 34
+furn_WIN_02 794 1700 33 45 16 44
+furn_WIN_03 1906 1748 66 42 33 41
+furn_WIN_04 1633 1698 35 47 18 46
+furn_WIN_05 1177 1699 56 47 28 46
+furn_WIN_06 1399 1792 38 37 19 36
+furn_WIN_07 915 1640 35 54 18 53
+furn_WIN_08 1054 1700 92 45 46 44
+furn_XMAS_01 1231 1792 29 38 14 34
+furn_XMAS_02 1627 1632 42 62 21 58
+furn_XMAS_03 116 1504 45 65 22 61
+furn_XMAS_04 229 1638 42 60 21 56
+furn_XMAS_05 1515 1634 42 62 21 58
+furn_XMAS_06 1561 1634 42 62 21 58
+furn_XMAS_07 561 1640 40 57 20 53
+furn_XMAS_08 720 1034 68 103 34 99
+r_alehouse 768 1793 70 36 35 34
+r_alembic 2 1504 60 66 30 64
+r_anvil 746 1700 44 46 22 44
+r_aquarium 681 1640 66 56 33 54
+r_archway 1244 1490 72 82 36 80
+r_bar_ApeLoan 1515 1568 108 62 54 59
+r_bar_Brewery 165 1572 108 62 54 59
+r_bar_Building 2 1574 108 62 54 59
+r_bar_Cake 277 1574 108 62 54 59
+r_bar_Construction 389 1574 108 62 54 59
+r_bar_FishFarm 501 1574 108 62 54 59
+r_bar_Fishing 613 1574 108 62 54 59
+r_bar_Fortune 725 1574 108 62 54 59
+r_bar_Livestock 837 1574 108 62 54 59
+r_bar_Material 949 1574 108 62 54 59
+r_bar_OrangeFarm 1320 1574 108 62 54 59
+r_bar_Pet 1061 1578 108 62 54 59
+r_bar_Pharmacy 1173 1578 108 62 54 59
+r_bar_Seed 1893 1628 108 62 54 59
+r_bar_Wedding 1765 1630 108 62 54 59
+r_barrels 1666 1795 52 36 26 34
+r_barrow 1390 1748 60 40 30 38
+r_boatprow 954 1640 64 52 32 50
+r_brickpile 1201 1750 60 38 30 36
+r_carpets 1763 1696 56 48 28 46
+r_case_ApeLoan_a 849 1034 64 86 32 83
+r_case_ApeLoan_b 917 1034 64 86 32 83
+r_case_Brewery_a 1892 1046 64 86 32 83
+r_case_Brewery_b 1960 1046 64 86 32 83
+r_case_Building_a 1329 1060 64 86 32 83
+r_case_Building_b 1397 1060 64 86 32 83
+r_case_Cake_a 1465 1060 64 86 32 83
+r_case_Cake_b 1533 1060 64 86 32 83
+r_case_Construction_a 1601 1060 64 86 32 83
+r_case_Construction_b 1669 1060 64 86 32 83
+r_case_FishFarm_a 1737 1060 64 86 32 83
+r_case_FishFarm_b 1805 1060 64 86 32 83
+r_case_Fishing_a 2 1078 64 86 32 83
+r_case_Fishing_b 70 1078 64 86 32 83
+r_case_Fortune_a 138 1078 64 86 32 83
+r_case_Fortune_b 206 1078 64 86 32 83
+r_case_Livestock_a 274 1078 64 86 32 83
+r_case_Livestock_b 342 1078 64 86 32 83
+r_case_Material_a 849 1124 64 86 32 83
+r_case_Material_b 917 1124 64 86 32 83
+r_case_OrangeFarm_a 985 1132 64 86 32 83
+r_case_OrangeFarm_b 1053 1132 64 86 32 83
+r_case_Pet_a 1121 1132 64 86 32 83
+r_case_Pet_b 1189 1132 64 86 32 83
+r_case_Pharmacy_a 1257 1132 64 86 32 83
+r_case_Pharmacy_b 1873 1136 64 86 32 83
+r_case_Seed_a 1941 1136 64 86 32 83
+r_case_Seed_b 720 1141 64 86 32 83
+r_case_Wedding_a 410 1150 64 86 32 83
+r_case_Wedding_b 478 1150 64 86 32 83
+r_cattower 1455 1490 56 78 28 76
+r_cauldron 1823 1696 42 48 21 46
+r_chest 1412 1833 44 34 22 32
+r_churns 1135 1792 56 38 28 36
+r_crates_orange 372 1702 62 44 31 42
+r_desk 954 1696 70 50 35 48
+r_drafting 1268 1696 64 50 32 48
+r_drawers 1170 1490 70 84 35 82
+r_fern 1454 1638 56 60 28 58
+r_flames-0 1105 1834 34 34 17 32
+r_flames-1 1143 1834 34 34 17 32
+r_flames-2 1181 1834 34 34 17 32
+r_flames-3 1219 1834 34 34 17 32
+r_flames-4 1460 1834 34 34 17 32
+r_flames-5 1498 1834 34 34 17 32
+r_gownform 1993 1560 42 64 21 62
+r_hay 1041 1793 60 36 30 34
+r_haycart 1906 1694 92 50 46 48
+r_haystack 1921 1490 72 66 36 64
+r_hoard 859 1792 58 38 29 36
+r_icefish 929 1750 64 38 32 36
+r_kennel 1390 1696 60 48 30 46
+r_koipond 605 1640 72 56 36 54
+r_logs 1265 1750 60 38 30 36
+r_milking 1514 1700 76 44 38 42
+r_model 1455 1572 56 62 28 60
+r_nest 488 1796 40 36 20 34
+r_nestbox 372 1640 84 58 42 56
+r_orangetree 1617 1490 50 72 25 70
+r_orecart 438 1702 58 44 29 42
+r_oven 1320 1490 68 80 34 78
+r_press 1833 1490 50 68 25 66
+r_rods 1515 1490 56 74 28 72
+r_sacks_feed 1480 1794 60 36 30 34
+r_sacks_seed 1903 1794 60 36 30 34
+r_safe 1997 1490 48 66 24 64
+r_seedbed 1135 1750 62 38 31 36
+r_seer 751 1640 62 56 31 54
+r_showroom 512 1701 76 44 38 42
+r_shrub_gold 1316 1640 38 52 19 50
+r_shrub_rose 1358 1640 38 52 19 50
+r_stall 1432 1574 18 62 9 60
+r_standlamp 1795 1490 34 70 17 68
+r_still 1671 1490 66 70 33 68
+r_suitform 1887 1490 30 68 15 66
+r_telescope 817 1640 50 56 25 54
+r_tiercake 1741 1490 50 70 25 68
+r_trough 859 1750 66 38 33 36
+r_tuns 1921 1560 68 64 34 62
+r_watertrough 348 1836 66 32 33 30
+room_ApeLoan_floor 750 368 266 170 133 1
+room_ApeLoan_left 1892 2 12 170 144 1
+room_ApeLoan_right 1908 2 12 170 -132 1
+room_ApeLoan_sill 286 1903 288 12 144 -168
+room_ApeLoan_wall 854 1310 288 84 144 84
+room_Barn_floor 750 2 482 362 241 1
+room_Barn_left 1236 2 9 362 249 1
+room_Barn_night 1633 1749 266 42 133 64
+room_Barn_right 1249 2 9 362 -240 1
+room_Barn_sill 586 1955 498 9 249 -360
+room_Barn_sun 1556 344 290 190 133 0
+room_Barn_wall 1526 1226 498 84 249 84
+room_Brewery_floor 1556 538 266 170 133 1
+room_Brewery_left 1924 2 12 170 144 1
+room_Brewery_right 1940 2 12 170 -132 1
+room_Brewery_sill 2 1919 288 12 144 -168
+room_Brewery_wall 1146 1310 288 84 144 84
+room_Building_floor 701 542 266 170 133 1
+room_Building_left 1956 2 12 170 144 1
+room_Building_night 2 1872 208 28 104 60
+room_Building_right 1972 2 12 170 -132 1
+room_Building_sill 294 1919 288 12 144 -168
+room_Building_sun 2 962 234 112 104 0
+room_Building_wall 1438 1314 288 84 144 84
+room_Cake_floor 971 542 266 170 133 1
+room_Cake_left 1988 2 12 170 144 1
+room_Cake_night 122 1836 112 32 56 62
+room_Cake_right 2004 2 12 170 -132 1
+room_Cake_sill 690 1921 288 12 144 -168
+room_Cake_sun 1051 1016 138 112 56 0
+room_Cake_wall 1730 1314 288 84 144 84
+room_Construction_floor 1241 542 266 170 133 1
+room_Construction_left 2020 2 12 170 144 1
+room_Construction_night 2 1836 116 32 58 63
+room_Construction_right 1892 176 12 170 -132 1
+room_Construction_sill 982 1923 288 12 144 -168
+room_Construction_sun 1892 814 142 112 58 0
+room_Construction_wall 2 1328 288 84 144 84
+room_FishFarm_floor 2 614 266 170 133 1
+room_FishFarm_left 1908 176 12 170 144 1
+room_FishFarm_right 1924 176 12 170 -132 1
+room_FishFarm_sill 1639 1923 288 12 144 -168
+room_FishFarm_wall 294 1398 288 84 144 84
+room_Fishing_floor 272 614 266 170 133 1
+room_Fishing_left 1940 176 12 170 144 1
+room_Fishing_night 1257 1871 116 30 58 62
+room_Fishing_right 1956 176 12 170 -132 1
+room_Fishing_sill 1274 1924 288 12 144 -168
+room_Fishing_sun 1892 930 142 112 58 0
+room_Fishing_wall 586 1398 288 84 144 84
+room_Fortune_floor 1511 712 266 170 133 1
+room_Fortune_left 1972 176 12 170 144 1
+room_Fortune_right 1988 176 12 170 -132 1
+room_Fortune_sill 2 1935 288 12 144 -168
+room_Fortune_wall 878 1398 288 84 144 84
+room_Home1_floor 1262 344 290 194 145 1
+room_Home1_left 1818 2 7 194 151 1
+room_Home1_night 752 1834 221 34 111 62
+room_Home1_right 1829 2 7 194 -144 1
+room_Home1_sill 1088 1967 302 7 151 -192
+room_Home1_sun 1051 890 247 122 111 0
+room_Home1_wall 548 1310 302 84 151 84
+room_Home2_floor 1262 2 530 338 265 1
+room_Home2_left 1796 2 7 338 271 1
+room_Home2_night 2 1796 482 36 241 64
+room_Home2_right 1807 2 7 338 -264 1
+room_Home2_sill 2 1967 542 7 271 -336
+room_Home2_sun 542 890 505 140 241 0
+room_Home2_wall 2 1240 542 84 271 84
+room_Home3_floor 2 2 722 434 361 1
+room_Home3_left 728 2 7 434 367 1
+room_Home3_night 94 1750 670 42 335 67
+room_Home3_right 739 2 7 434 -360 1
+room_Home3_sill 1088 1956 734 7 367 -432
+room_Home3_sun 2 440 695 170 335 0
+room_Home3_wall 788 1222 734 84 367 84
+room_Livestock_floor 542 716 266 170 133 1
+room_Livestock_left 2004 176 12 170 144 1
+room_Livestock_night 343 1872 106 26 53 58
+room_Livestock_right 2020 176 12 170 -132 1
+room_Livestock_sill 294 1935 288 12 144 -168
+room_Livestock_sun 1193 1016 132 112 53 0
+room_Livestock_wall 1170 1402 288 84 144 84
+room_Material_floor 812 716 266 170 133 1
+room_Material_left 1892 350 12 170 144 1
+room_Material_night 560 1836 24 30 12 60
+room_Material_right 1908 350 12 170 -132 1
+room_Material_sill 586 1937 288 12 144 -168
+room_Material_sun 666 1034 50 112 12 0
+room_Material_wall 1462 1402 288 84 144 84
+room_OrangeFarm_floor 1082 716 266 170 133 1
+room_OrangeFarm_left 1924 350 12 170 144 1
+room_OrangeFarm_night 1710 1835 120 32 60 62
+room_OrangeFarm_right 1940 350 12 170 -132 1
+room_OrangeFarm_sill 878 1939 288 12 144 -168
+room_OrangeFarm_sun 1892 698 146 112 60 0
+room_OrangeFarm_wall 1754 1402 288 84 144 84
+room_Pet_floor 2 788 266 170 133 1
+room_Pet_left 1956 350 12 170 144 1
+room_Pet_night 1834 1835 28 32 14 62
+room_Pet_right 1972 350 12 170 -132 1
+room_Pet_sill 1566 1939 288 12 144 -168
+room_Pet_sun 550 1034 54 112 14 0
+room_Pet_wall 2 1416 288 84 144 84
+room_Pharmacy_floor 272 788 266 170 133 1
+room_Pharmacy_left 1988 350 12 170 144 1
+room_Pharmacy_night 478 1836 28 32 14 62
+room_Pharmacy_right 2004 350 12 170 -132 1
+room_Pharmacy_sill 1170 1940 288 12 144 -168
+room_Pharmacy_sun 608 1034 54 112 14 0
+room_Pharmacy_wall 294 1486 288 84 144 84
+room_Seed_floor 1352 886 266 170 133 1
+room_Seed_left 2020 350 12 170 144 1
+room_Seed_night 238 1836 106 32 52 60
+room_Seed_right 1892 524 12 170 -132 1
+room_Seed_sill 2 1951 288 12 144 -168
+room_Seed_sun 414 1034 132 112 52 0
+room_Seed_wall 586 1486 288 84 144 84
+room_Wedding_floor 1622 886 266 170 133 1
+room_Wedding_left 1908 524 12 170 144 1
+room_Wedding_night 1264 1833 144 34 72 64
+room_Wedding_right 1924 524 12 170 -132 1
+room_Wedding_sill 294 1951 288 12 144 -168
+room_Wedding_sun 240 962 170 112 72 0
+room_Wedding_wall 878 1486 288 84 144 84
+wardrobe 1715 1631 44 62 22 59

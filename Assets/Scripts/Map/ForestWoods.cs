@@ -45,6 +45,7 @@ namespace FantasyMerchant.Map
                 if (id == null) continue;
                 used.Add(spot);
                 bool low = System.Array.IndexOf(Low, id) >= 0;
+                id = GateWalk.Withered(ForestZoneExpandedLayoutRules.DungeonGateLocalPosition, id, spot);
                 WorldScenery.Plant(parent, (low ? "Thicket" : "Wood") + n++, id, spot, low ? new Vector2(1f, .45f) : new Vector2(.64f, .5f));
             }
 
@@ -62,7 +63,8 @@ namespace FantasyMerchant.Map
             void Bloom(Vector2 spot)
             {
                 if (random.Next(6) == 0 || ForestScenery.KeepClear(spot, .15f) || ForestScenery.KeepClear(spot + Vector2.up * .9f, .1f)) return;
-                WorldArt.Place(parent, "Bloom" + bloom, Floor[(bloom++ / 2 + random.Next(4)) % Floor.Length], spot, WorldArt.Flat);
+                string plant = Floor[(bloom / 2 + random.Next(4)) % Floor.Length];
+                WorldArt.Place(parent, "Bloom" + bloom++, GateWalk.Withered(ForestZoneExpandedLayoutRules.DungeonGateLocalPosition, plant, spot), spot, WorldArt.Flat);
             }
         }
 

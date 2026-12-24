@@ -39,8 +39,8 @@ namespace FantasyMerchant.Map
             new(true, new(20f, 29.7f), new(20f, 26.4f)), new(true, new(20f, 24f), new(20f, 16.6f)),
             new(true, new(-20f, -6.3f), new(-20.6f, -9.4f), new(-20f, -12.6f)), new(true, new(-20f, -15f), new(-20f, -18.2f)),
             new(true, new(24f, -6f), new(23.4f, -9.4f), new(24f, -12.6f)), new(true, new(24f, -15f), new(24f, -18f)),
-            new(true, new(-50f, -20.4f), new(-38f, -18.4f), new(-28f, -19.6f), new(-20f, -18.2f), new(-9f, -19f), new(2f, -17.8f), new(9f, -17.5f), new(14.9f, -17.6f), new(24f, -18f), new(33f, -19.6f), new(42f, -18f), new(50f, -19.4f)),
-            new(true, new(-20f, -18.2f), new(-17.6f, -22.6f), new(-10f, -26f), new(1f, -28f), new(14f, -28.3f), new(27f, -27f), new(32.6f, -23.6f), new(33f, -19.6f)),
+            new(true, new(-50f, -20.4f), new(-38f, -18.4f), new(-28f, -19.6f), new(-20f, -18.2f), new(-9f, -18.1f), new(2f, -17.8f), new(9f, -17.5f), new(14.9f, -17.6f), new(24f, -18f), new(33f, -19.6f), new(42f, -18f), new(50f, -19.4f)),
+            new(true, new(-20f, -18.2f), new(-19.4f, -22.4f), new(-16.4f, -26.6f), new(-11f, -28.3f), new(-6f, -28.4f), new(0f, -28.2f), new(7f, -28.5f), new(14f, -28.3f), new(27f, -27f), new(32.6f, -23.6f), new(33f, -19.6f)),
             new(true, new(-32f, 30.4f), new(-32.4f, 32.4f), new(-32f, 34.6f)), new(true, new(33.4f, 30.6f), new(33.4f, 32.4f)),
             new(true, new(-41f, 15.5f), new(-41f, 17.6f)),
         };
@@ -69,6 +69,9 @@ namespace FantasyMerchant.Map
         public static readonly Vector2 Lookout = new(33.4f, 34f);
         public static readonly Vector2 Cabin = new(-41f, 18.9f);
         public static readonly Vector2 Camp = new(39.6f, 19.4f);
+
+        /// <summary>The lane round the glade, which passes the temple at the forest's southern edge.</summary>
+        public static readonly WorldPath[] LakeWay = { System.Array.Find(Lanes, lane => lane.Near(new Vector2(-6f, -28.4f), 0f)) };
 
         public static readonly WorldTerraces Land = new(Rims, Flights, Lanes, LaneHalfWidth);
 

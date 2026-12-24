@@ -23,6 +23,9 @@ namespace FantasyMerchant.World
         private readonly Dictionary<Vector2Int, List<Vector2>> trunks = new();
         private int count;
 
+        /// <summary>Changes what grows at a place, for ground where the usual plants would look wrong.</summary>
+        public Func<string, Vector2, string> Turn;
+
         /// <summary>Everything solid, for whoever has to take it away again: the object, the middle of its foot and its size.</summary>
         public readonly List<(GameObject Node, Vector2 Centre, Vector2 Size)> Planted = new();
 
@@ -110,7 +113,8 @@ namespace FantasyMerchant.World
                 if (random.NextDouble() > thick(spot) || Crowded(spot, spacing)) continue;
                 bool big = !Hides(spot, height, half);
                 if (!big && Hides(spot, 1.1f, .6f)) continue;
-                if (!Put(Pick(big ? tall : low), spot, big ? TreeFoot : BushFoot)) continue;
+                string kind = Pick(big ? tall : low);
+                if (!Put(Turn?.Invoke(kind, spot) ?? kind, spot, big ? TreeFoot : BushFoot)) continue;
                 Cell(spot).Add(spot);
                 n++;
             }
@@ -126,7 +130,7 @@ namespace FantasyMerchant.World
             if (land.OnWall(spot + Vector2.up * .1f) || land.OnFlight(spot, .8f) || land.OnLane(spot, margin) || land.OnLane(spot + Vector2.up * .7f, margin)
                 || margin > .05f && (keepClear(spot, margin) || keepClear(spot + Vector2.up * .8f, 0f))) return;
             foreach (Rect other in taken) if (other.Contains(spot)) return;
-            WorldArt.Place(root, "Bloom" + count++, id, spot, WorldArt.Flat);
+            WorldArt.Place(root, "Bloom" + count++, Turn?.Invoke(id, spot) ?? id, spot, WorldArt.Flat);
         }
 
         /// <summary>Rows of the same plant over a field, to walk through.</summary>

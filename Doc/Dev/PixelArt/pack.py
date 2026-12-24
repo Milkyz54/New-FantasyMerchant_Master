@@ -6,14 +6,14 @@ Run from this folder with Pillow installed:  python3 pack.py
 import os, random
 from multiprocessing import Pool
 from PIL import Image
-import chores, dungeon, finish, kit, sky, town, streets, folk, merchant, creatures, monsters, collector, ruin, nature, crops, indoors, items, furniture, wilds, beach, pier, homes, hills
+import barnyard, chores, dungeon, finish, kit, sky, town, streets, folk, merchant, creatures, monsters, collector, ruin, nature, crops, indoors, items, wilds, beach, pier, homes, hills
 
 OUT = kit.OUT
 SIZE = 2048
 PAD = 2
 
 
-MAKES = (town.make_town, streets.make_streets, folk.make_people, creatures.make_creatures, monsters.make_monsters, nature.make_nature, crops.make_crops, indoors.make_indoors, items.make_items, furniture.make_furniture, wilds.make_wilds, beach.make_beach, pier.make_pier, pier.make_winter, dungeon.make_dungeon, sky.make_weather, homes.make_homes, collector.make_collector, ruin.make_after, hills.make_hills, chores.make_chores)
+MAKES = (town.make_town, streets.make_streets, folk.make_people, creatures.make_creatures, monsters.make_monsters, nature.make_nature, crops.make_crops, indoors.make_indoors, items.make_items, wilds.make_wilds, beach.make_beach, pier.make_pier, pier.make_winter, dungeon.make_dungeon, sky.make_weather, homes.make_homes, collector.make_collector, ruin.make_after, hills.make_hills, chores.make_chores, barnyard.make_pen)
 
 
 def one(n):

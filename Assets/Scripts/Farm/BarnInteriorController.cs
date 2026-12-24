@@ -1,5 +1,6 @@
 using FantasyMerchant.Economy;
 using FantasyMerchant.Player;
+using FantasyMerchant.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -64,53 +65,13 @@ namespace FantasyMerchant.Farm
         private void BuildExitBarnScreenButton()
         {
             EnsureEventSystemForUi();
-            GameObject canvasGo = new GameObject(
-                "BarnExitScreenCanvas",
-                typeof(RectTransform),
-                typeof(Canvas),
-                typeof(CanvasScaler),
-                typeof(GraphicRaycaster));
-            canvasGo.transform.SetParent(transform, false);
-            Canvas c = canvasGo.GetComponent<Canvas>();
-            c.renderMode = RenderMode.ScreenSpaceOverlay;
-            c.sortingOrder = 32600;
-            CanvasScaler scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(800f, 600f);
-
-            GameObject btnGo = new GameObject("ExitBarnButton", typeof(RectTransform), typeof(Image), typeof(Button));
-            btnGo.transform.SetParent(canvasGo.transform, false);
-            RectTransform brt = btnGo.GetComponent<RectTransform>();
-            brt.anchorMin = new Vector2(1f, 1f);
-            brt.anchorMax = new Vector2(1f, 1f);
-            brt.pivot = new Vector2(1f, 1f);
-            brt.anchoredPosition = new Vector2(-12f, -12f);
-            brt.sizeDelta = new Vector2(140f, 36f);
-            Image img = btnGo.GetComponent<Image>();
-            img.color = new Color(0.22f, 0.28f, 0.36f, 0.95f);
-            Button b = btnGo.GetComponent<Button>();
-            b.onClick.AddListener(() => BarnExitPortal.ExitBarnToMain());
-
-            GameObject txtGo = new GameObject("Text", typeof(RectTransform), typeof(Text));
-            txtGo.transform.SetParent(btnGo.transform, false);
-            RectTransform trt = txtGo.GetComponent<RectTransform>();
-            trt.anchorMin = Vector2.zero;
-            trt.anchorMax = Vector2.one;
-            trt.offsetMin = Vector2.zero;
-            trt.offsetMax = Vector2.zero;
-            Text t = txtGo.GetComponent<Text>();
-            t.text = "Exit Barn";
-            t.alignment = TextAnchor.MiddleCenter;
-            t.color = Color.white;
-            t.fontSize = 15;
-            t.raycastTarget = false;
-            Font font = Font.CreateDynamicFontFromOSFont("Arial", 15);
-            if (font == null)
-            {
-                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-
-            t.font = font;
+            Canvas canvas = PixelUi.Overlay(transform, "BarnExitScreenCanvas", 32600);
+            Button leave = PixelUi.Press(canvas.transform, "ExitBarnButton", "Exit Barn", PixelUi.Skin.Wood, PixelUi.HeadText);
+            var at = (RectTransform)leave.transform;
+            at.anchorMin = at.anchorMax = at.pivot = Vector2.one;
+            at.anchoredPosition = new Vector2(-24f, -24f);
+            at.sizeDelta = new Vector2(264f, 72f);
+            leave.onClick.AddListener(() => BarnExitPortal.ExitBarnToMain());
         }
 
         private static void EnsureEventSystemForUi()
@@ -157,7 +118,8 @@ namespace FantasyMerchant.Farm
 
             activePenGuid = penGuid;
             penBounds = new Rect(-penHalfWidth, -penHalfHeight, penHalfWidth * 2f, penHalfHeight * 2f);
-            Rect bounds = penBounds;
+            // The animals keep to the open floor, away from the mangers and what stands along the walls.
+            Rect bounds = Rect.MinMaxRect(-penHalfWidth * .6f, -penHalfHeight * .86f, penHalfWidth * .6f, penHalfHeight * .56f);
             BarnInteriorPenVisualRules.EnsurePenVisual(transform, penHalfWidth, penHalfHeight);
 
             float animalSize = LivestockPenAnimalProxyLayoutRules.ResolveAnimalVisualWorldUnits();

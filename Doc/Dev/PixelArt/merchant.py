@@ -7,7 +7,7 @@ red and green then hold the number."""
 import os
 from PIL import Image
 import finish, folk, kit
-from folk import W, H, figure, part, dot, move, tones, E
+from folk import W, H, figure, shape, dot, move, tones, E
 
 SKINS = [folk.SKIN[2], folk.SKIN[0], ['74402c', 'c48058', 'ecb282', 'fbd4a4', 'ffe8c2', 'fff6de'], folk.SKIN[1], ['54281c', '94563a', 'c2845a', 'e0a878', 'f4c89c', 'ffe2bc'],
          ['4a2018', '844a30', 'b0724a', 'd0946a', 'e8b48a', 'f8d2ac'], folk.SKIN[3], ['301410', '5e3020', '864a30', 'a86a44', 'c48a60', 'dcaa80'], ['24100e', '4a241c', '6c3a28', '8a5238', 'a87050', 'c49070'], ['1c0c0e', '381a18', '522a22', '6e3e30', '8a5644', 'a8745e']]
@@ -48,7 +48,7 @@ def extra(kind):
     if kind == 'glasses':
         for x, w in ((12, 6), (19, 5)): dot(x, 21, '2a1a24', w, 1); dot(x, 25, '2a1a24', w, 1); dot(x, 21, '2a1a24', 1, 5); dot(x + w - 1, 21, '2a1a24', 1, 5)
         dot(18, 22, '2a1a24', 1, 1); dot(8, 22, '2a1a24', 4, 1)
-    elif kind == 'patch': part(E(21.5, 23, 2.8, 2.8), '2c2430', 2.6); dot(5, 17, '2c2430', 6, 1); dot(11, 18, '2c2430', 6, 1); dot(17, 19, '2c2430', 4, 2)
+    elif kind == 'patch': shape(E(21.5, 23, 2.8, 2.8), '2c2430', 2.6); dot(5, 17, '2c2430', 6, 1); dot(11, 18, '2c2430', 6, 1); dot(17, 19, '2c2430', 4, 2)
     elif kind != 'none': folk.headgear(kind, {'straw': 'c8463c', 'band': 'c8463c', 'feather': '3f7a42', 'beret': '7a3a6a', 'witch': '4a3a9a'}.get(kind, 'e8b040'), 0)
 
 

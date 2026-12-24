@@ -91,7 +91,7 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(12f, e.floorScaleX, 0.001f);
             Assert.AreEqual(8f, e.floorScaleY, 0.001f);
             Assert.AreEqual(3f, e.bedLocalX, 0.001f);
-            Assert.AreEqual(-4.5f, e.exitLocalX, 0.001f);
+            Assert.AreEqual(0f, e.exitLocalX, 0.001f);
         }
 
         [Test]

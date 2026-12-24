@@ -85,14 +85,17 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.AreEqual(new Vector2Int(IntroStoryRules.StageWidth, IntroStoryRules.StageHeight), new Vector2Int(back.width, back.height), id);
                 Assert.AreEqual(FilterMode.Point, back.filterMode, id);
                 BossLook.Cell cell = BossLook.CellOf(id);
-                Assert.AreEqual(new Vector2Int(cell.Size.x * BossLook.Frames, cell.Size.y), new Vector2Int(figure.width, figure.height), id);
-                Assert.Less(cell.Size.y, 226, id + " does not fit under the bar");
+                Vector2Int one = cell.Size;
+                Assert.AreEqual(new Vector2Int(one.x * BossLook.Columns, one.y * BossLook.Rows), new Vector2Int(figure.width, figure.height), id);
                 Color32[] all = figure.GetPixels32();
                 for (int f = 0; f < BossLook.Frames; f++)
                 {
-                    int seen = 0;
-                    for (int y = 0; y < cell.Size.y; y++) for (int x = 0; x < cell.Size.x; x++) if (all[y * figure.width + f * cell.Size.x + x].a > 200) seen++;
+                    Rect cut = BossLook.Cut(f);
+                    int left = Mathf.RoundToInt(cut.x * figure.width), low = Mathf.RoundToInt(cut.y * figure.height), seen = 0, top = 0;
+                    for (int y = 0; y < one.y; y++) for (int x = 0; x < one.x; x++) if (all[(low + y) * figure.width + left + x].a > 200) { seen++; top = y; }
                     Assert.Greater(seen, 6000, id + " frame " + f);
+                    Assert.AreEqual(0, all[(low + one.y - 1) * figure.width + left].a, id + " stands in a box, not in its place");
+                    if (f < BossLook.Breaths) Assert.Less(top - (cell.Size.y - cell.Foot.y), 206, id + " does not fit under the bar");
                 }
 
                 Object.DestroyImmediate(figure);
@@ -127,8 +130,11 @@ namespace FantasyMerchant.Tests.Editor
 
             int windUp = frames.IndexOf(BossLook.Ready);
             Assert.Greater(windUp, 0);
-            Assert.AreEqual(BossLook.Roar, frames[windUp + 1], "it roars right after it has wound up");
-            Assert.AreEqual(1, frames.Count(f => f == BossLook.Roar));
+            int[] act = frames.Skip(windUp).ToArray();
+            CollectionAssert.AreEqual(new[] { BossLook.Ready, BossLook.Ready + 1, BossLook.Ready + 2, BossLook.Loose, BossLook.Roar, BossLook.Roar + 1 }, act.Take(6), "it roars right after it has wound up");
+            int calm = System.Array.FindLastIndex(act, f => f >= BossLook.Ready);
+            Assert.AreEqual(BossLook.Loose, act[calm], "it does not sink back");
+            Assert.IsTrue(act.Take(calm + 1).All(f => f >= BossLook.Ready) && act.Skip(calm + 1).Any(), "it roars once");
             Assert.AreEqual(1f, BossIntroRules.Light(BossIntroRules.WindUpAt), .001f, "it winds up in the dark");
             foreach (DungeonFloorBoss boss in DungeonFloorBosses.All)
                 Assert.Less(BossIntroRules.NameAt + boss.Name.Length / BossIntroRules.NameLettersPerSecond + 1f, BossIntroRules.Seconds, "no time to read " + boss.Name);

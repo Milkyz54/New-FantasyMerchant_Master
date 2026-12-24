@@ -20,12 +20,12 @@ namespace FantasyMerchant.World
         {
             "falls", "cliff", "roller", "gull-", "d_wall", "d_boss", "d_stairs", "d_portal", "d_lava", "d_spikes", "searock", "lighthouse", "sailboat", "buoy", "kerb",
             "wall_", "deco_", "furn_WALL", "furn_WIN", "furn_FLOOR", "bridge", "plot_", "soil_", "crop_", "i_", "leapfish", "wild_bird", "butterfly", "animal_bee", "rug", "exit_mat", "p_", "surf", "splash",
-            "steam", "cascade", "tallgrass", "dunegrass", "flowers", "fern", "bed", "toadstools", "islet", "perch", "tidepool",
+            "room_", "r_", "part_", "mist", "wisp", "corgi_b", "corgi_z", "fx_", "steam", "cascade", "tallgrass", "dunegrass", "flowers", "fern", "bed", "toadstools", "islet", "perch", "tidepool",
         };
 
         private static Material material;
 
-        public static bool Casts(string id) => !string.IsNullOrEmpty(id) && !Array.Exists(None, start => id.StartsWith(start, StringComparison.Ordinal));
+        public static bool Casts(string id) => !string.IsNullOrEmpty(id) && id.IndexOf('^') < 0 && !Array.Exists(None, start => id.StartsWith(start, StringComparison.Ordinal));
 
         /// <summary>Adds, renews or removes the shadow under a picture.</summary>
         public static SpriteRenderer Under(SpriteRenderer picture, string id)

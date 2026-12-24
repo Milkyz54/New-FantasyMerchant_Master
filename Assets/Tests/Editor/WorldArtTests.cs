@@ -5,6 +5,7 @@ using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Farm;
+using FantasyMerchant.House;
 using FantasyMerchant.Map;
 using FantasyMerchant.UI;
 using FantasyMerchant.World;
@@ -55,12 +56,47 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void EveryShop_HasItsBuildingAndShelves()
+        public void EveryShop_HasItsBuildingAndARoomOfItsOwn()
         {
             foreach (ShopInteriorDef shop in ShopInteriorRegistry.Interiors)
             {
                 Assert.IsTrue(WorldArt.Has("shop_" + shop.DoorName.Substring("Door_".Length)), shop.DoorName);
-                Assert.IsTrue(WorldArt.Has(InteriorScenery.ShelfFor(shop.SceneName)), shop.SceneName);
+                string room = InteriorScenery.RoomOf(shop.SceneName);
+                Assert.AreEqual(shop.SceneName, "ShopInterior_" + room);
+                Furnished(room, 264, 168);
+                Assert.IsTrue(InteriorScenery.FittingsOf(room).Any(f => f.Name == "Till" && f.Picture == "r_bar_" + room), room);
+                Assert.GreaterOrEqual(InteriorScenery.FittingsOf(room).Count, 5, room);
+            }
+        }
+
+        [Test]
+        public void EveryHouseTier_HasARoomOfItsSizeAndADoorInItsSouthWall()
+        {
+            for (int tier = 1; tier <= 3; tier++)
+            {
+                HouseInteriorLayoutEntry e = HouseLayoutResolver.GetLayoutEntry(tier);
+                string room = InteriorScenery.HomeFor(e.floorScaleX);
+                Assert.AreEqual("Home" + tier, room);
+                Furnished(room, (int)(e.floorScaleX * 24), (int)(e.floorScaleY * 24));
+                Assert.IsTrue(InteriorScenery.FittingsOf(room).Any(f => f.Picture == "r_flames"), room + " has no fire");
+                Assert.AreEqual(0f, e.exitLocalX);
+                Assert.Less(Mathf.Abs(e.exitLocalY + e.floorScaleY * .5f), .5f);
+                Assert.Greater(e.ArrivalLocal.y, e.exitLocalY + 1f);
+                // Nothing the hero puts down can stand on the door.
+                Assert.Less(e.exitLocalY + .5f, e.placementMinWorldY - 420f);
+            }
+        }
+
+        private static void Furnished(string room, int width, int depth)
+        {
+            foreach (string part in new[] { "wall", "floor", "left", "right", "sill" }) Assert.IsTrue(WorldArt.Has("room_" + room + "_" + part), room + " " + part);
+            Assert.AreEqual(new Vector2(width + 2, depth + 2), WorldArt.Get("room_" + room + "_floor").rect.size, room);      // a pixel under every wall
+            Assert.Greater(WorldArt.Lamps("room_" + room + "_wall").Count, 1, room + " is unlit");
+            foreach (InteriorScenery.Fitting f in InteriorScenery.FittingsOf(room))
+            {
+                Assert.IsTrue(WorldArt.Has(f.Picture), room + " " + f.Picture);
+                Assert.LessOrEqual(Mathf.Abs(f.At.x) + f.Foot.x * .5f, width / 48f + .01f, room + " " + f.Name);
+                Assert.That(-f.At.y, Is.InRange(0f, depth / 24f), room + " " + f.Name);
             }
         }
 
@@ -202,7 +238,7 @@ namespace FantasyMerchant.Tests.Editor
             foreach (string gate in new[] { "ForestZoneGate", "CommerceHubGate" })
             {
                 Vector2 at = HomeYardLayoutRules.Spots[gate].Use;
-                Assert.Greater(Vector2.Distance(at, HomeYardLayoutRules.Spots["House"].Use), 20f, gate);
+                Assert.Greater(Vector2.Distance(at, HomeYardLayoutRules.Spots["House"].Use), 40f, gate);
                 Assert.IsTrue(HomeYardLayoutRules.Paths[0].Near(at, 0f), gate + " has no road to it");
             }
         }

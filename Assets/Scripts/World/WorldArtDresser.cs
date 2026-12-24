@@ -154,7 +154,8 @@ namespace FantasyMerchant.World
             if (sr.forceRenderingOff) return false; // hidden by whoever laid out this place
             if (WorldArtCatalog.PlacedId(name) is { } placed)
             {
-                if (WorldArt.Has("furn_" + placed)) Furniture(host, placed);
+                if (WorldArt.Has("furn_" + placed))
+                    Furnish(host, placed, host.TryGetComponent<House.FurniturePlacementObject>(out var piece) ? piece.Lift : House.HouseFurnitureSizes.HangsAt(placed));
                 else Building(host, placed, WorldArt.Standing, 1f);
                 return false;
             }
@@ -169,6 +170,7 @@ namespace FantasyMerchant.World
                 case ArtFit.Hide: WorldArt.Hide(host); break;
                 case ArtFit.Cover: WorldArt.Cover(host, look.Id, order); break;
                 case ArtFit.Lay: WorldArt.Lay(host, look.Id, order); break;
+                case ArtFit.Gate: ZoneGate.Raise(host, look.Id); break;
                 default: WorldDamage.Watch(host, WorldArt.Stand(host, look.Id, order: order)); break;
             }
             return false;
@@ -232,13 +234,15 @@ namespace FantasyMerchant.World
             if (alpha >= 1f) WorldDamage.Watch(host, skin);
         }
 
-        private static void Furniture(GameObject host, string id)
+        /// <summary>Stands a piece of furniture at its marker, this much above the floor.</summary>
+        internal static WorldArtSkin Furnish(GameObject host, string id, float lift, float alpha = 1f)
         {
             float turn = Mathf.Repeat(host.transform.eulerAngles.z, 360f);
-            bool flat = id.StartsWith("FLOOR_", System.StringComparison.Ordinal) || id.StartsWith("WALL_", System.StringComparison.Ordinal);
-            WorldArtSkin skin = WorldArt.StandAt(host, "furn_" + id,
-                (Vector2)host.transform.position + (flat ? Vector2.zero : Vector2.down * .5f), flat ? WorldArt.Path : WorldArt.Standing);
+            bool flat = House.HouseFurnitureSizes.IsSurface(id);
+            WorldArtSkin skin = WorldArt.StandAt(host, WorldArt.Raised("furn_" + id, lift),
+                (Vector2)host.transform.position + (flat ? Vector2.zero : Vector2.down * .5f), flat ? WorldArt.Path : WorldArt.Standing, alpha);
             if (skin) skin.Picture.flipX = turn > 135f && turn < 315f;
+            return skin;
         }
 
         // A wall with open floor below it shows its front face; one with more wall below shows its top.

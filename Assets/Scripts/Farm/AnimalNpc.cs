@@ -76,6 +76,12 @@ namespace FantasyMerchant.Farm
 
             Vector2 p = transform.position;
             p = Vector2.MoveTowards(p, target, wanderSpeed * Time.deltaTime);
+            if (FantasyMerchant.World.WorldBodies.WalksIntoHero(gameObject, transform.position, p))
+            {
+                PickNewTarget(); // round the hero, not through them
+                return;
+            }
+
             transform.position = new Vector3(p.x, p.y, transform.position.z);
             if (Vector2.Distance(p, target) < 0.08f || Time.time >= nextPickTime)
             {

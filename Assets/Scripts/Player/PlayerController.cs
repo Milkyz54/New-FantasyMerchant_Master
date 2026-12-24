@@ -158,6 +158,8 @@ namespace FantasyMerchant.Player
                 }
             }
 
+            FantasyMerchant.World.WorldStrike.Show(gameObject, lastDir, swing.Struck, attackRange, Input.GetKeyDown(attackKeyPrimary));
+
             // Spend stamina only when attack actually lands on a target.
             if (hitMonster)
             {

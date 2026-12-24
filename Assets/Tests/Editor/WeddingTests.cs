@@ -78,9 +78,9 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.AreEqual(new Vector2Int(WeddingLook.KissWidth, WeddingLook.KissHeight), new Vector2Int(picture.width, picture.height));
                 Color32[] now = picture.GetPixels32();
                 Assert.Greater(now.Count(p => p.a == 255), 9000, who + " kiss " + f);
-                Assert.IsFalse(now.Any(p => p.a == 254), who + ": a number was left in kiss " + f);
+                Assert.IsFalse(now.Any(p => p.a is 253 or 254), who + ": a number was left in kiss " + f);
                 if (f >= WeddingLook.KissTouch && f <= WeddingLook.KissStays)
-                    Assert.IsTrue(Enumerable.Range(40, WeddingLook.KissHeight - 80).Any(y => now[y * WeddingLook.KissWidth + WeddingLook.LipsColumn - 2].a == 255), who + " does not reach the other's lips in " + f);
+                    Assert.IsTrue(Enumerable.Range(80, picture.height - 160).Any(y => now[y * picture.width + (WeddingLook.LipsColumn - 2)].a == 255), who + " does not reach the other's lips in " + f);
                 if (before != null && f != WeddingLook.KissFrames - 1) Assert.IsFalse(now.SequenceEqual(before), who + " stands still in kiss " + f);
                 before = now;
             }
@@ -112,7 +112,7 @@ namespace FantasyMerchant.Tests.Editor
                     Texture2D light = Keep(WeddingLook.GivingHand(new MerchantChoice(0, 0, 0, 0, 0, 0, lady), frame), "hand"), dark = Keep(WeddingLook.GivingHand(new MerchantChoice(9, 0, 0, 9, 0, 0, lady), frame), "hand");
                     Assert.AreEqual(WeddingLook.Giving.size, new Vector2Int(light.width, light.height));
                     Color32[] a = light.GetPixels32(), b = dark.GetPixels32();
-                    Assert.IsFalse(a.Any(p => p.a == 254), "a number was left in the hand");
+                    Assert.IsFalse(a.Any(p => p.a is 253 or 254), "a number was left in the hand");
                     Assert.Greater(a.Where((p, i) => !p.Equals(b[i])).Count(), 4000, "the skin does not show");
                 }
             WeddingLook.Forget();

@@ -20,14 +20,14 @@ namespace FantasyMerchant.Tests.Editor
                 {
                     string line = MarketChatter.Pick(sky, season, night, i);
                     Assert.IsNotEmpty(line);
-                    if (night) StringAssert.DoesNotContain("แดด", line);
+                    if (night) StringAssert.DoesNotMatch("(?i)\\bsun", line);
                     options.Add(line);
                 }
                 Assert.GreaterOrEqual(options.Count, 3);
             }
-            StringAssert.Contains("ผ้า", MarketChatter.Pick(WeatherType.Rainy, SeasonType.Summer, false, 0));
-            StringAssert.Contains("กองไฟ", MarketChatter.Pick(WeatherType.Freezing, SeasonType.Rainy, false, 1));
-            StringAssert.Contains("ร้อน", MarketChatter.Pick(WeatherType.Scorching, SeasonType.Winter, false, 0));
+            StringAssert.Contains("washing", MarketChatter.Pick(WeatherType.Rainy, SeasonType.Summer, false, 0));
+            StringAssert.Contains("bonfire", MarketChatter.Pick(WeatherType.Freezing, SeasonType.Rainy, false, 1));
+            StringAssert.Contains("heat", MarketChatter.Pick(WeatherType.Scorching, SeasonType.Winter, false, 0));
         }
 
         [Test]

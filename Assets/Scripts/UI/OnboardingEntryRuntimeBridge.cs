@@ -12,6 +12,7 @@ namespace FantasyMerchant.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoScheduleOnBoot()
         {
+            StudioLogoScene.PlayAtLaunch();
             ScheduleShowIfNeeded();
         }
 
@@ -77,6 +78,8 @@ namespace FantasyMerchant.UI
         {
             yield return null;
             yield return null;
+            // The studio's logo comes first; the title is made ready when its light fills the screen.
+            while (StudioLogoScene.Covers) yield return null;
 
             if (OnboardingSaveBridge.ShouldShowEntryTitle())
             {

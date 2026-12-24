@@ -19,6 +19,11 @@ namespace FantasyMerchant.World
         public const string AtlasPath = "PixelArt/World";
         /// <summary>The bosses of the dungeon floors have a sheet of their own (Doc/Dev/PixelArt/bosses.py); the first one is full.</summary>
         public const string BossAtlasPath = "PixelArt/Bosses";
+        /// <summary>The great gates, the house corgi and the heroes' blows (Doc/Dev/PixelArt/extras.py).</summary>
+        public const string ExtraAtlasPath = "PixelArt/Extras";
+        /// <summary>Every room from inside, what stands in it and the furniture of the house (Doc/Dev/PixelArt/rooms.py).</summary>
+        public const string RoomAtlasPath = "PixelArt/Rooms";
+        private static readonly string[] SheetPaths = { AtlasPath, BossAtlasPath, ExtraAtlasPath, RoomAtlasPath };
         public const float PixelsPerUnit = 24f;
 
         /// <summary>Everything that stands up shares one order; the renderer then sorts by where the feet are.</summary>
@@ -32,9 +37,9 @@ namespace FantasyMerchant.World
         private static readonly Dictionary<string, Sprite[]> frames = new(StringComparer.Ordinal);
         private static readonly Dictionary<string, List<WorldGlow.Lamp>> lamps = new(StringComparer.Ordinal);
         private static Dictionary<string, int[]> places;
-        private static Texture2D atlas, bosses;
+        private static readonly Texture2D[] sheets = new Texture2D[SheetPaths.Length];
 
-        public static Texture2D Atlas => Load() ? atlas : null;
+        public static Texture2D Atlas => Load() ? sheets[0] : null;
 
         public static bool Has(string id) => Load() && !string.IsNullOrEmpty(id) && (Known(id) || Known(id + "-0"));
 
@@ -48,6 +53,26 @@ namespace FantasyMerchant.World
             frames.Remove(dash > 0 ? id.Substring(0, dash) : id);
         }
 
+        /// <summary>
+        /// The same picture drawn this much above the point it stands on, for what is on a table or hangs. It still sorts by the
+        /// ground below it, and it throws no shadow there.
+        /// </summary>
+        public static string Raised(string id, float units)
+        {
+            int up = Mathf.RoundToInt(units * PixelsPerUnit);
+            if (up <= 0 || Get(id) is not { } flat) return id;
+            string own = id + "^" + up;
+            if (Known(own)) return own;
+            Rect part = flat.rect;
+            var high = Sprite.Create(flat.texture, part, new Vector2(flat.pivot.x / part.width, (flat.pivot.y - up) / part.height), PixelsPerUnit, 0, SpriteMeshType.FullRect);
+            high.name = own;
+            Put(own, high);
+            var lit = new List<WorldGlow.Lamp>();
+            foreach (WorldGlow.Lamp lamp in Lamps(id)) lit.Add(new WorldGlow.Lamp(lamp.At + Vector2.up * (up / PixelsPerUnit), lamp.Radius, lamp.Kind));
+            if (lit.Count > 0) lamps[own] = lit;
+            return own;
+        }
+
         /// <summary>The picture itself, or its first frame.</summary>
         public static Sprite Get(string id)
         {
@@ -57,7 +82,7 @@ namespace FantasyMerchant.World
             if (!places.TryGetValue(id, out int[] p)) return null;
             if (sprites.TryGetValue(id, out Sprite known) && known) return known;
             // The list counts pixels from the top left, Unity from the bottom left.
-            Texture2D sheet = p[6] == 0 ? atlas : bosses;
+            Texture2D sheet = sheets[p[6]];
             var sprite = Sprite.Create(sheet, new Rect(p[0], sheet.height - p[1] - p[3], p[2], p[3]),
                 new Vector2((float)p[4] / p[2], 1f - (float)p[5] / p[3]), PixelsPerUnit, 0, SpriteMeshType.FullRect);
             sprite.name = id;
@@ -144,6 +169,9 @@ namespace FantasyMerchant.World
             WorldWeather.Touch(sr, id);
         }
 
+        /// <summary>The painted ground that was laid last: beyond it there is nothing to see.</summary>
+        public static SpriteRenderer Country { get; private set; }
+
         /// <summary>Lays a zone's painted ground, centred on its parent. Null when that zone has no painting, so callers can fall back to tiles.</summary>
         public static SpriteRenderer LayGround(Transform parent, string zone, Vector2 middle = default)
         {
@@ -157,6 +185,7 @@ namespace FantasyMerchant.World
             ground.sprite = Sprite.Create(picture, new Rect(0, 0, picture.width, picture.height), Vector2.one * .5f, PixelsPerUnit, 0, SpriteMeshType.FullRect);
             ground.sortingOrder = Ground;
             WorldWeather.TouchGround(ground);
+            Country = ground;
             return ground;
         }
 
@@ -238,17 +267,18 @@ namespace FantasyMerchant.World
 
         private static bool Load()
         {
-            if (atlas && places != null) return true;
-            atlas = Resources.Load<Texture2D>(AtlasPath);
-            var list = Resources.Load<TextAsset>(AtlasPath);
-            if (!atlas || !list) return false;
+            if (sheets[0] && places != null) return true;
+            sheets[0] = Resources.Load<Texture2D>(AtlasPath);
+            if (!sheets[0] || !Resources.Load<TextAsset>(AtlasPath)) return false;
             places = new Dictionary<string, int[]>(StringComparer.Ordinal);
             sprites.Clear();
             frames.Clear();
             lamps.Clear();
-            Read(list.text, 0);
-            bosses = Resources.Load<Texture2D>(BossAtlasPath);
-            if (bosses && Resources.Load<TextAsset>(BossAtlasPath) is { } more) Read(more.text, 1);
+            for (int i = 0; i < SheetPaths.Length; i++)
+            {
+                sheets[i] = Resources.Load<Texture2D>(SheetPaths[i]);
+                if (sheets[i] && Resources.Load<TextAsset>(SheetPaths[i]) is { } list) Read(list.text, i);
+            }
             MerchantLook.Wear(MerchantLook.Current);
             return true;
         }

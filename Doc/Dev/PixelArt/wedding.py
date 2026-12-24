@@ -1,5 +1,6 @@
-"""The wedding, in four pictures: the market square at sunset, the vows under the arch, the ring and the kiss. The couple is
-painted by couple.py, the guests come from the finished sheet; UI/Story/WeddingScene moves them. Run after pack.py:
+"""The wedding, in four pictures: the market square at sunset, the vows under the arch, the ring and the kiss, painted with the
+brushes of the opening story (story.py, vista.py) in the same pixels. The couple is painted by couple.py, hands.py and kiss.py, the
+guests come from the finished sheet; UI/Story/WeddingScene moves them. Run after pack.py:
     python3 wedding.py [square vows ring kiss small couple]"""
 import math, random, sys
 import couple, finish, folk
@@ -11,13 +12,24 @@ CREAM = 'a08a90 c8b4b0 e6d6cc f6ece0 fffaf0'.split()
 
 
 def rosette(x, y, r, ramp, seed=0):
-    """A rose of a few pixels: light on the upper left, petals wound round the heart."""
-    px, w, h = v.pen(); cols = [hx(q) for q in ramp]
+    """A rose: rings of petals, each petal light on its rolled edge and dark where the next one covers it."""
+    px, w, h = v.pen(); cols = [hx(q) for q in ramp]; turn = seed * 1.7
     for j in range(math.ceil(-r), math.ceil(r) + 1):
         for i in range(math.ceil(-r), math.ceil(r) + 1):
-            m = math.hypot(i, j)
-            if m > r + .2 or not (0 <= x + i < w and 0 <= y + j < h): continue
-            t = 3.0 - (i * .8 + j) / r * 1.15 + (.95 * math.sin(m * 2.2 + math.atan2(j, i) * 2 + seed) if r > 2 else 0); px[int(x + i), int(y + j)] = cols[int(clip(round(t), 0, 5))] + (255,)
+            m = math.hypot(i, j) / r; a = math.atan2(j, i) + turn
+            if m > 1.02 + .07 * math.cos(a * 5) or not (0 <= x + i < w and 0 <= y + j < h): continue
+            light_ = -(i * .55 + j * .84) / r
+            if r < 3: t = 3.1 + light_ * 1.7 - (1.2 if m < .3 else 0)
+            else:                                                             # three rings of five, four and three petals; the heart is deep
+                ring_, n, lo, hi = (0, 5, .64, 1.08) if m > .64 else (1, 4, .34, .64) if m > .34 else (2, 2, 0, .34); p = (a + ring_ * .9) * n / math.tau % 1; k = (m - lo) / (hi - lo); seam = min(p, 1 - p) * (m + .15) * r; t = 2.7 + light_ * 1.35 + 1.25 * (k - .55) + (.5 if ring_ == 1 else 0) - (1.5 if seam < .42 else 0) - (.9 if ring_ == 2 else 0)
+            px[int(x + i), int(y + j)] = cols[int(clip(round(t), 0, 5))] + (255,)
+
+
+def bud(x, y, seed):
+    """Small white and yellow flowers between the roses."""
+    a, c = (('fffaf0', 'f0b848'), ('fff0f4', 'f8d070'), ('d8c8f0', 'fff0c0'))[seed % 3]
+    for i, j in ((-1, 0), (1, 0), (0, -1), (0, 1)): b(x + i, y + j, 1, 1, a)
+    b(x, y, 1, 1, c)
 
 
 def flowers(line, r, seed, thick=6, leaf=9, tones='12362f 1c4a36 2f6640 4f8a45 86b450 b4d46a', every=1.0):
@@ -25,6 +37,7 @@ def flowers(line, r, seed, thick=6, leaf=9, tones='12362f 1c4a36 2f6640 4f8a45 8
     dice = random.Random(seed); random.seed(seed); canopy([(x + dice.uniform(-thick, thick) * .7, y + dice.uniform(-thick, thick) * .6, leaf * dice.uniform(.6, 1)) for x, y in line], tones.split(), None, .85)
     for n, (x, y) in enumerate(line):
         if dice.random() < every: rosette(round(x + dice.uniform(-thick, thick)), round(y + dice.uniform(-thick, thick) * .8), r * dice.uniform(.7, 1.15), ROSES[dice.choice((0, 0, 1, 1, 2))], n)
+        if dice.random() < every * .8: bud(round(x + dice.uniform(-1, 1) * (thick + r)), round(y + dice.uniform(-1, 1) * (thick + r) * .8), n)
 
 
 def arc(x0, x1, foot, top, step):
@@ -83,6 +96,7 @@ def square():
     for y in range(186, 204):
         e = 13 + (y - 186) * .5
         for x in range(round(240 - e), round(240 + e) + 1): fold = y in (191, 195, 199); kit.im.putpixel((x, y), hx('f8d480') + (255,) if abs(x - 240) > e - 2 else red[2 if fold else 4 if (y % 4 == 0) else 3] + (255,))
+    dice = random.Random(9); [b(dice.uniform(4, 284), dice.uniform(205, 218), dice.choice((1, 2)), 1, dice.choice(('ffd0d8', 'fff0e8', 'f8a0b0', 'ffe0b0'))) for _ in range(90)]; [b(240 + dice.uniform(-9, 9), dice.uniform(188, 202), 1, 1, dice.choice(('ffd0d8', 'fff0e8'))) for _ in range(16)]
     for x0 in (196, 284): v.beam(x0 - 2, 116, x0 + 3, 192, '6a4a5a a07c7c d8b8a0 fae8cc fffaf0', x0)
     flowers(arc(196, 284, 190, 72, 5), 3.6, 12, 4, 7); flowers([(196 + 88 * i / 16, 116 - 44 * math.sin(math.pi * i / 16)) for i in range(17)], 4.2, 13, 4, 5); [flowers([(x, 190), (x + 5, 187), (x - 5, 188), (x + 2, 183)], 3.6, x, 4, 7) for x in (194, 286)]
     for i in range(9): x = 240 + (i - 4) * 9; l([(x, 74 + abs(i - 4) * 3), (x, 86 + abs(i - 4) * 5 + i % 2 * 5)], 'f6d8c0'); rosette(x, 87 + abs(i - 4) * 5 + i % 2 * 5, 2, ROSES[i % 3])
@@ -91,7 +105,7 @@ def square():
     for x, k in ((142, 1), (170, 2), (312, 3), (340, 4)):                                          # stands of flowers beside the steps
         poly([(x - 3, 184), (x + 4, 184), (x + 2, 203), (x - 1, 203)], 'd8b8a0'); l([(x - 3, 184), (x - 1, 203)], 'fff4dc'); l([(x + 3, 185), (x + 2, 203)], 'a07c7c'); b(x - 4, 202, 9, 2, 'c8a094'); flowers([(x, 181), (x - 5, 179), (x + 5, 179), (x, 174), (x - 3, 176), (x + 4, 175)], 3.4, k, 3, 6)
     keep('wed_square')
-    begin(W, 100, 9); [flowers([(x + i * 7, 88 - 26 * math.exp(-((x + i * 7 - a) / 52) ** 2) + j * 9) for i in range(20) for j in range(4)], 5.5, x + 7, 6, 11, every=.7) for x, a in ((-16, -6), (356, 486))]; keep('wed_square_front')
+    begin(W, 100, 9); [flowers([(x + i * 7, 88 - 26 * math.exp(-((x + i * 7 - a) / 52) ** 2) + j * 9) for i in range(20) for j in range(4)], 5, x + 7, 6, 11, every=.8) for x, a in ((-16, -6), (356, 486))]; keep('wed_square_front')
 
 
 def vows():
@@ -101,8 +115,8 @@ def vows():
     for i in range(33): x = 7 + i * 15; [kit.im.paste(hx(c) + (255,), (x + a, rail + j, x + a + 1, rail + j + 1)) for j in range(20) for a, c in zip(range(-round(2 + 2.4 * math.sin(j / 19 * math.pi)), round(3 + 2.4 * math.sin(j / 19 * math.pi))), ('6a4e6c', 'fce4c0', 'ecc8a4', 'ecc8a4', 'c8a094', 'a8808c', '8a6478', '6a4e6c', '6a4e6c'))]
     for x0 in (16, 446): v.beam(x0, 0, x0 + 18, 236, '5a3c50 8a6470 bc9890 e8ccb0 fff0d8 fffaf0', x0)
     dice = random.Random(3)
-    for x0, s in ((25, 1), (455, -1)): flowers([(x0 + 9 * math.sin(i * .5) * s, 8 + i * 8) for i in range(28)], 7.5, x0, 7, 13); flowers([(x0 + s * 6, 226), (x0 - 10, 222), (x0 + 12, 230), (x0, 214)], 9, x0 + 1, 9, 16)
-    flowers([(i * 9, 8 + 15 * abs(math.cos(i * 9 / 480 * math.pi)) + 5 * math.sin(i * .7)) for i in range(55)], 8, 21, 8, 15); flowers([(i * 11, 4 + 12 * abs(math.cos(i * 11 / 480 * math.pi))) for i in range(45)], 9.5, 22, 7, 12)
+    for x0, s in ((25, 1), (455, -1)): flowers([(x0 + 9 * math.sin(i * .36) * s, 8 + i * 5.6) for i in range(40)], 5.6, x0, 8, 11); flowers([(x0 + q * 8, 226 + (abs(q) * 3) % 7 - 5 * (q == 0)) for q in range(-3, 4)] + [(x0 - 8, 212), (x0 + 8, 213), (x0, 206)], 6.6, x0 + 1, 7, 14)
+    flowers([(i * 6.5, 8 + 15 * abs(math.cos(i * 6.5 / 480 * math.pi)) + 5 * math.sin(i * .5)) for i in range(76)], 5.4, 21, 9, 13); flowers([(i * 9, 4 + 12 * abs(math.cos(i * 9 / 480 * math.pi))) for i in range(55)], 6.6, 22, 7, 10)
     for i in range(13):
         x = 60 + i * 30; n = 22 + 15 * abs(math.cos(x / 480 * math.pi)) + i % 3 * 9; l([(x, 14), (x, n)], '5a8a4a')
         for j in range(16, int(n), 6): rosette(x + (j // 6 % 2) * 2 - 1, j, 2, LEAFY)
@@ -110,16 +124,11 @@ def vows():
     keep('wed_vows'); begin(W, 60, 9); lights([(0, 2), (160, 20), (320, 20), (480, 2)], 3, 12, 5); keep('wed_vows_lights')
 
 
-def bokeh(n, seed, area, sizes, cols):
-    """Lights out of focus: soft flat discs with a brighter rim."""
-    dice = random.Random(seed); over = Image.new('RGBA', kit.im.size); d = kit.ImageDraw.Draw(over)
-    for _ in range(n): x, y, r, c = dice.uniform(*area[:2]), dice.uniform(*area[2:]), dice.uniform(*sizes), hx(dice.choice(cols)); one = Image.new('RGBA', kit.im.size); e = kit.ImageDraw.Draw(one); e.ellipse((x - r, y - r, x + r, y + r), fill=c + (54,), outline=c + (104,)); over = Image.alpha_composite(over, one)
-    kit.im.alpha_composite(over)
-
-
 def ring():
-    """The world falls away: only lights, out of focus."""
-    begin(W, H); v.heaven('40285c 643670 90487c bc6080 e08080 f4a888 fcd0a0', 95, 250); v.orb(240, 120, 60, 'ffe8c0', 'ffc898', 5, 2.1); bokeh(46, 5, (0, W, 0, 226), (8, 26), ('ffd890', 'ffb0a0', 'fff0c8', 'f890a8', 'ffc070')); bokeh(26, 6, (0, W, 150, 250), (16, 38), ('d84c68', 'f07a90', 'ffc0b8', '6a9a58', 'fff0e0')); keep('wed_ring_back')
+    """Only the evening sky behind the two hands: the low sun, clouds at its feet, lanterns above and roses below."""
+    begin(W, H); v.heaven('3a2468 5c3480 8a4890 bc6090 e0808c f4a888 fcd0a0 fee4b8', 95, 256); stars_ = random.Random(4); [b(stars_.randrange(W), stars_.randrange(60), 1, 1, stars_.choice(('c8b0e8', 'fff0ff', '9a84cc'))) for _ in range(60)]; v.orb(240, 122, 62, 'fff4d0', 'ffcf94', 5, 1.8); v.wisps(16, 'ffe0b8 fcbc9c f09c94', 97, 24, 190, (60, 170), False)
+    v.cumulus([(60, 226, 230, 74), (420, 226, 230, 80), (240, 236, 240, 40), (400, 84, 110, 24), (74, 70, 120, 26)], BLUSH, 98, 'fcb090', False, (0, -.5)); lights([(-6, 6), (120, 24), (240, 12)], 3, 14, 5); lights([(240, 12), (360, 24), (486, 6)], 4, 14, 5)
+    [flowers([(x + i * 6.4, 262 - 26 * math.exp(-((x + i * 6.4 - a) / 60) ** 2) + j * 9) for i in range(18) for j in range(4)], 6.4, x + 9, 6, 12, every=.8) for x, a in ((-12, 0), (376, 480))]; keep('wed_ring_back')
     for f in range(4):                                                    # the flash of the stone
         begin(96, 96, f); px = kit.im.load(); n = (10, 26, 40, 22)[f]
         for y in range(96):
@@ -134,7 +143,7 @@ def kiss():
     begin(W, H); v.heaven('5a3a86 8a4c98 bc629c e8808c fba078 fec488 fee2ac', 96, 236); v.orb(240, 116, 84, 'fff6d8', 'ffe0a4', 5, 1.7); keep('wed_kiss_sky')
     begin(WIDE, 236); v.wisps(18, 'ffe0b8 fcbc9c f09c94', 97, 20, 200, (60, 180)); v.cumulus([(60, 206, 260, 70), (300, 232, 240, 60), (560, 214, 260, 76), (820, 230, 280, 66), (420, 110, 120, 26), (900, 96, 140, 30)], BLUSH, 98, 'fcb090', True, (0, -.5)); keep('wed_kiss_clouds')
     v.shafts(W, 236, [(70, 30, .5), (150, 44, .25), (236, 36, 0), (330, 44, -.25), (410, 30, -.5)], 'fff0c0', 46, 7); keep('wed_kiss_rays')
-    begin(W, 90, 9); [flowers([(x + i * 8, 78 - 34 * math.exp(-((x + i * 8 - a) / 70) ** 2) + j * 11) for i in range(17) for j in range(4)], 9, x + 9, 7, 15, every=.75) for x, a in ((-12, 0), (360, 480))]; keep('wed_kiss_front')
+    begin(W, 90, 9); [flowers([(x + i * 6.4, 76 - 34 * math.exp(-((x + i * 6.4 - a) / 70) ** 2) + j * 9) for i in range(21) for j in range(5)], 6.4, x + 9, 6, 12, every=.8) for x, a in ((-12, 0), (360, 480))]; keep('wed_kiss_front')
     for f in range(2):                                                    # a white dove, flying to the right
         begin(32, 26, f); up = 1 - 2 * f; wing = lambda x, col: poly([(x, 13), (x - 3, 13 - 5 * up), (x - 8, 13 - 11 * up), (x - 4, 13 - 11 * up), (x + 2, 13 - 9 * up), (x + 6, 13 - 4 * up), (x + 6, 13)], col)
         wing(16, 'c8b4cc'); poly([(8, 13), (0, 11), (2, 13), (0, 15), (3, 16), (9, 16)], 'e4d8e4'); poly([(6, 13), (12, 11), (20, 11), (24, 13), (20, 17), (12, 17)], 'fffaf4'); poly([(20, 10), (23, 8), (26, 9), (27, 12), (24, 15), (19, 14)], 'ffffff'); l([(9, 16), (19, 17)], 'd8c8dc'); b(27, 11, 3, 1, 'f0a050'); b(25, 10, 1, 1, '3a2030'); wing(13, 'ffffff'); l([(9, 13 - 8 * up), (13, 13 - 2 * up)], 'e4d8e4'); keep(f'wed_dove-{f}')
@@ -156,7 +165,7 @@ def folk_in_white():
             finish.finish(kit.im, 'hero').save(os.path.join(OUT, 'Wedding', f'walk_{name}-{f}.png'), optimize=True)
 
 
-def train(f): sw = (0, 1, -1)[f]; dy = -int(f > 0); folk.part(folk.move(folk.P((10, 28), (24, 28), (28 - sw, 40), (21, 42 - dy), (14, 41), (5 - sw * 2, 42), (8, 33)), 0, dy), 'f6eef6', 2.5, 1.0, .6, lambda x, y: .9 * math.sin(x * 1.1 + y * .1))
+def train(f): sw = (0, 1, -1)[f]; dy = -int(f > 0); folk.shape(folk.move(folk.P((10, 28), (24, 28), (28 - sw, 40), (21, 42 - dy), (14, 41), (5 - sw * 2, 42), (8, 33)), 0, dy), 'f6eef6', 2.5, 1.0, .6, lambda x, y: .9 * math.sin(x * 1.1 + y * .1))
 
 
 def dressed(skin, hair, style, eyes, accent, lady, f, veiled=True):

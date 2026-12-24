@@ -73,7 +73,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 }
                 foreach (var path in LakeShoreLife.Paths)
                     foreach (var p in path.Line)
-                        if (Mathf.Abs(p.x) < 31f && p.y < 9f) Assert.IsFalse(WorldMovementTagBlockingRules.OverlapsSolid(p, radius, col), $"Path blocked at {p}");
+                        if (Mathf.Abs(p.x) < 31f && p.y < 9f) Assert.IsFalse(WorldMovementTagBlockingRules.OverlapsSolid(p, radius, col), $"Path blocked at {p} by {string.Join(", ", Physics2D.OverlapCircleAll(p, radius).Select(c => c.name + " " + c.bounds))}");
                 Vector2 start = LakeZoneBiomeLayoutRules.PlayerSpawnPosition;
                 var reached = new System.Collections.Generic.HashSet<Vector2Int>();
                 var cells = new System.Collections.Generic.Queue<Vector2Int>();
@@ -85,7 +85,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     foreach (var step in new[] {Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right})
                     {
                         var b = a + step;
-                        if (Mathf.Abs(b.x) >= 64 || Mathf.Abs(b.y) >= 20 || reached.Contains(b)) continue;
+                        if (Mathf.Abs(b.x) >= 64 || b.y <= -20 || b.y >= 76 || reached.Contains(b)) continue;
                         Vector2 dest = (Vector2)b * .5f;
                         if (Move((Vector2)a * .5f, dest) == dest) cells.Enqueue(b);
                     }
@@ -100,7 +100,8 @@ namespace FantasyMerchant.Tests.PlayMode
                 Vector2 arrival = ZoneWarpSpawnPositionResolver.Resolve(ZoneWarpSpawnKind.LakeFromForest);
                 Reach(arrival);
                 Assert.IsFalse(WorldMovementTagBlockingRules.OverlapsSolid(arrival, radius, col));
-                Assert.IsFalse(store.bounds.Intersects(GameObject.Find("LakeForestExitGate/PixelArt").GetComponent<SpriteRenderer>().bounds), "The gate stands on the shop");
+                Bounds gate = GameObject.Find("LakeForestExitGate/PixelArt").GetComponent<SpriteRenderer>().bounds;                       // its lowest pixels are grass and air
+                Assert.Less(Mathf.Min(store.bounds.max.x - gate.min.x, store.bounds.max.y - gate.min.y), .6f, $"The gate stands on the shop: {gate} {store.bounds}");
                 Assert.IsTrue(WorldMovementTagBlockingRules.OverlapsSolid(new Vector2(store.bounds.center.x, store.bounds.max.y - 1.5f), radius, col), "Nobody walks on the roof");
                 Assert.IsTrue(WorldMovementTagBlockingRules.OverlapsSolid(new Vector2(-12f, 0f), radius, col), "Nobody stands on the shop window");
                 var pickups = root.GetComponentsInChildren<LakeBeachMaterialPickup>();

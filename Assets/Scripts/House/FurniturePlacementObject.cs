@@ -12,6 +12,9 @@ namespace FantasyMerchant.House
 
         public string InstanceGuid => _instanceGuid;
 
+        /// <summary>How high above the floor it is drawn: on a table, on the wall or from the ceiling.</summary>
+        public float Lift { get; internal set; }
+
         public void Configure(string instanceGuid)
         {
             _instanceGuid = instanceGuid;

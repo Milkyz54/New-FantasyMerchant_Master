@@ -13,12 +13,17 @@ namespace FantasyMerchant.House
         public float spawnLocalY = 1f;
         public float bedLocalX = 3f;
         public float bedLocalY = 0.5f;
-        public float exitLocalX = -4.5f;
-        public float exitLocalY = 0.5f;
+        public float exitLocalX;
+        public float exitLocalY = -3.7f;
         public float placementMinWorldX = -6f;
         public float placementMaxWorldX = 6f;
         public float placementMinWorldY = 418f;
         public float placementMaxWorldY = 424.5f;
+
+        /// <summary>Where the hero stands after coming in: just inside a door in the south wall, else beside it.</summary>
+        public Vector2 ArrivalLocal => exitLocalY < -floorScaleY * .25f
+            ? new Vector2(exitLocalX, exitLocalY + 1.3f)
+            : new Vector2(exitLocalX + (exitLocalX < 0f ? 1.5f : -1.5f), exitLocalY);
     }
 
     [Serializable]

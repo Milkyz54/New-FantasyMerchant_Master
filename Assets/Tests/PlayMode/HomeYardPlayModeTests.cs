@@ -24,7 +24,7 @@ namespace FantasyMerchant.Tests.PlayMode
             Scene main = SceneManager.GetSceneByName("Main");
             GameObject Root(string name) => main.GetRootGameObjects().FirstOrDefault(o => o.name == name);
             Assert.IsNotNull(Root(HomeYardScenery.RootName));
-            HashSet<Vector2Int> reached = Walk(main, Vector2.zero, new RectInt(-54, -30, 108, 56));
+            HashSet<Vector2Int> reached = Walk(main, Vector2.zero, new RectInt(-104, -30, 208, 56));
 
             foreach (var entry in HomeYardLayoutRules.Spots)
             {
@@ -77,22 +77,29 @@ namespace FantasyMerchant.Tests.PlayMode
         [UnityTest]
         public IEnumerator ShopRoom_FittingsLeaveKeeperAndDoorReachable()
         {
-            foreach (string id in new[] { "ShopInterior_ApeLoan", "ShopInterior_Fishing" })
+            var wrong = new List<string>();
+            foreach (string id in ShopInteriorRegistry.Interiors.Select(s => s.SceneName))
             {
                 yield return Load(id);
                 yield return new WaitForSecondsRealtime(.4f);
                 Scene shop = SceneManager.GetSceneByName(id);
                 var all = shop.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true)).ToArray();
                 Transform fittings = all.First(t => t.name == InteriorScenery.FittingsName);
-                Assert.AreEqual(4, fittings.Cast<Transform>().Count(t => t.name.StartsWith("Shelf")));
+                bool noland = all.Any(t => t.name == "NolandShop_Counter");
+                foreach (InteriorScenery.Fitting f in InteriorScenery.FittingsOf(InteriorScenery.RoomOf(id)))
+                    Assert.AreEqual(!(noland && f.Name == "Till"), (bool)fittings.Find(f.Name), id + " " + f.Name);
                 ShopInteriorDef def = ShopInteriorRegistry.Interiors.First(s => s.SceneName == id);
+                // Whoever strolls through the aisle at this moment walks on; the room itself has to leave the way free.
+                foreach (Transform who in all.Where(t => def.Npcs.Any(n => n.ObjectName == t.name)))
+                    foreach (Collider2D body in who.GetComponentsInChildren<Collider2D>()) body.enabled = false;
                 HashSet<Vector2Int> reached = Walk(shop, def.PlayerSpawn, new RectInt(-14, -12, 28, 24));
                 Bounds exit = all.First(t => t.name == "Exit_Door").GetComponent<Collider2D>().bounds;
-                Assert.IsTrue(CanTouch(shop, reached, exit), id + " exit");
+                if (!CanTouch(shop, reached, exit)) wrong.Add(id + " exit");
                 foreach (ShopNpcSpawnDef npc in def.Npcs)
-                    Assert.IsTrue(reached.Any(c => Vector2.Distance((Vector2)c * .5f, npc.LocalPosition) < 1.3f), id + " " + npc.ObjectName);
+                    if (!reached.Any(c => Vector2.Distance((Vector2)c * .5f, npc.LocalPosition) < 1.3f)) wrong.Add(id + " " + npc.ObjectName);
                 yield return SceneManager.UnloadSceneAsync(shop);
             }
+            Assert.IsEmpty(wrong, string.Join(", ", wrong));
         }
 
         private static bool CanTouch(Scene scene, HashSet<Vector2Int> reached, Bounds use)

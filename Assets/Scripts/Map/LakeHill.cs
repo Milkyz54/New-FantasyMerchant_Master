@@ -17,7 +17,7 @@ namespace FantasyMerchant.Map
         private static readonly string[] Below = { "fern", "bed0", "bed3", "bed6", "fern", "bed1", "bed7", "bed5" };
         private static readonly string[] Above = { "flowers0", "flowers1", "flowers2", "flowers3", "fern" };
 
-        public static readonly Vector2[] Benches = { new(-15f, 17f), new(3f, 17f), new(28.6f, 17f), new(-19f, 25.2f), new(13.4f, 25.6f), new(26.6f, 25.2f), new(-14.8f, 37.4f), new(5.6f, 37.2f), new(13.2f, 38f), new(42f, 36.8f) };
+        public static readonly Vector2[] Benches = { new(-15f, 17f), new(3f, 17f), new(28.6f, 17f), new(-19f, 25.2f), new(13.4f, 25.6f), new(26.6f, 25.2f), new(-14.8f, 37.4f), new(2.4f, 36.9f), new(13.2f, 36.9f), new(42f, 36.8f) };
 
         /// <summary>Two huts to the west where the fishers live, three to the east for guests.</summary>
         public static readonly (string Id, Vector2 At)[] Huts = { ("hut1", new(-48f, 6.2f)), ("hut0", new(-39.4f, 6.4f)), ("hut0", new(41.2f, 6f)), ("hut1", new(46f, 6.3f)), ("hut0", new(51.7f, 5.9f)) };
@@ -37,6 +37,15 @@ namespace FantasyMerchant.Map
 
             Water(root, side);
             Places(side);
+            Vector2 gate = LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition;
+            side.Show(new Rect(gate.x - 6.5f, gate.y - 2.6f, 13f, 3f));
+            SpriteRenderer Line(string id, Vector2 at, Vector2 foot)
+            {
+                foreach (WorldPath stream in LakeHillLayoutRules.Streams) if (stream.Near(at, 1f)) return null;
+                foreach (Rect pool in LakeHillLayoutRules.Pools) if (WorldTerraces.InPond(at, pool.center, pool.size, 1f)) return null;
+                return side.Put(id, at, foot, foot.x * .5f + .2f);
+            }
+            GateWalk.Lay(root, "gate_forest", gate, LakeHillLayoutRules.ForestWay, LakeHillLayoutRules.LaneHalfWidth, Line);
             foreach (Vector2 bench in Benches) side.Put("bench", bench, new Vector2(1.7f, .35f), 1f);
             side.Lamps(20);
 
@@ -115,9 +124,9 @@ namespace FantasyMerchant.Map
             side.Put("well", new Vector2(-9.6f, 25f), new Vector2(1.7f, .7f), 1.2f);
 
             // The upper terrace looks out over the water.
-            side.Put("gazebo", new Vector2(-1f, 38.4f), new Vector2(3.7f, 1.2f), 2.6f, "Arbour");
+            side.Put("gazebo", new Vector2(8f, 38.8f), new Vector2(3.7f, 1.2f), 2.6f, "Arbour");
             for (int s = -1; s <= 1; s += 2)
-                for (int i = 0; i < 2; i++) side.Put("hibiscus" + (i + 1), new Vector2(-1f + s * (3.4f + i * 1.7f), 38.8f), new Vector2(1.4f, .45f), .7f);
+                for (int i = 0; i < 2; i++) side.Put("hibiscus" + (i + 1), new Vector2(8f + s * (2.9f + i * 1.5f), 39.2f), new Vector2(1.4f, .45f), .7f);
             side.Put("lookout", new Vector2(37.6f, 37.4f), new Vector2(2.7f, .9f), 2f, "Lookout");
             side.Put("tent", new Vector2(46.4f, 38.4f), new Vector2(3.2f, 1.2f), 2.2f);
             if (side.Put("campfire", new Vector2(43.2f, 37.8f), new Vector2(1.4f, .5f), 1.2f) is { } fire) WorldArtLoop.Play(fire, "campfire", 7f);

@@ -31,15 +31,17 @@ namespace FantasyMerchant.Map
         /// <summary>The trail between the gates, the way down to the lake, and the walks past the pool and through both wings.</summary>
         public static readonly WorldPath[] Paths =
         {
-            new(true, new(-39f, -6.4f), new(-32f, -6f), new(-26f, -5.7f), new(-20f, -6.3f), new(-12f, -6.2f), new(-5f, -5.8f), new(3f, -6.2f),
-                new(10f, -5.8f), new(15f, -6f), new(21f, -6.3f), new(27f, -5.7f), new(32f, -6f), new(39f, -6.3f)),
-            new(true, new(0f, -6f), new(.3f, -8f), new(0f, -10.4f)),
+            new(true, new(-51f, -6.8f), new(-47f, -6.8f), new(-42.6f, -6.2f), new(-38f, -6.9f), new(-32f, -6f), new(-26f, -5.7f), new(-20f, -6.3f), new(-12f, -6.2f), new(-5f, -5.8f), new(3f, -6.2f),
+                new(10f, -5.8f), new(15f, -6f), new(21f, -6.3f), new(27f, -5.7f), new(33f, -6.3f), new(38f, -5.8f), new(42.6f, -6.8f), new(46.4f, -6.8f), new(51.4f, -6.8f)),
             new(false, new(-8f, -6f), new(-9.4f, -2.8f), new(-7.2f, .8f), new(-3f, 2.3f), new(1f, 2.5f), new(6f, 2.3f), new(10f, 1f),
                 new(14.3f, -.2f), new(17.4f, .3f), new(21f, 2.4f), new(25.5f, 2f), new(27.2f, -2f), new(26f, -5.8f)),
             new(false, new(-9.4f, -2.8f), new(-13.5f, -1.2f), new(-17f, 2.4f), new(-22f, 4.6f), new(-27f, 3.2f), new(-28.6f, -1f), new(-27f, -5.8f)),
             new(false, new(-17f, 2.4f), new(-14.4f, 5f), new(-12.6f, 7.4f)),
             new(false, new(17.4f, .3f), new(16.8f, 4f), new(13.8f, 7.6f)),
         };
+
+        /// <summary>The trail from the gate home to the dungeon.</summary>
+        public static readonly WorldPath[] Trail = { Paths[0] };
 
         private readonly System.Random dice = new System.Random();
         private readonly List<Visitor> visitors = new List<Visitor>();
@@ -66,9 +68,10 @@ namespace FantasyMerchant.Map
             Vector2 pool = point - (Vector2)ForestZoneExpandedLayoutRules.WaterZoneLocalPosition;
             if (Mathf.Abs(pool.x) < 10.6f && pool.y > -3.6f && point.y < CliffTop) return true;
             if (Mathf.Abs(point.x) < CliffSize.x * .5f + .6f && point.y > CliffFoot.y - .8f && point.y < CliffTop) return true;
-            foreach (Vector2 gate in new Vector2[] { ForestZoneExpandedLayoutRules.LakeGateLocalPosition,
-                ForestZoneExpandedLayoutRules.ForestExitLocalPosition, ForestZoneExpandedLayoutRules.DungeonGateLocalPosition })
-                if (Mathf.Abs(point.x - gate.x) < 3f && point.y > gate.y - 2.2f && point.y < gate.y + 3f) return true;
+            if (ZoneGate.Covers("gate_lake", ForestZoneExpandedLayoutRules.LakeGateLocalPosition, point) || ZoneGate.Covers("gate_home", ForestZoneExpandedLayoutRules.ForestExitLocalPosition, point)
+                || ZoneGate.Covers("gate_dungeon", ForestZoneExpandedLayoutRules.DungeonGateLocalPosition, point)
+                || GateWalk.Beside(ForestZoneExpandedLayoutRules.ForestExitLocalPosition, Trail, point) || GateWalk.Beside(ForestZoneExpandedLayoutRules.DungeonGateLocalPosition, Trail, point)
+                || GateWalk.Beside(ForestZoneExpandedLayoutRules.LakeGateLocalPosition, ForestHillLayoutRules.LakeWay, point)) return true;
             return ForestHillLayoutRules.KeepClear(point, margin);
         }
 
@@ -130,6 +133,9 @@ namespace FantasyMerchant.Map
             WorldScenery.Plant(layer, "Toro0", "toro", new Vector2(-1.9f, 3.05f), new Vector2(.7f, .3f));
             WorldScenery.Plant(layer, "Toro1", "toro", new Vector2(4.1f, 3.05f), new Vector2(.7f, .3f));
             WorldScenery.Plant(layer, "PoolSign", "sign_kappa", new Vector2(-4.4f, 3.05f), new Vector2(1.9f, .25f));
+            // The two great gates are out of sight from the trail's middle, so its forks say where they are.
+            WorldScenery.Plant(layer, "WayToLake", "sign_way_lake", new Vector2(-17.6f, -7.9f), new Vector2(.4f, .25f));
+            WorldScenery.Plant(layer, "WayToDungeon", "sign_way_dungeon", new Vector2(-14.6f, -4.3f), new Vector2(.4f, .25f));
             WorldScenery.Plant(layer, "Willow0", "willow", new Vector2(-10.9f, 4.4f), new Vector2(.7f, .5f));
             WorldScenery.Plant(layer, "Willow1", "willow", new Vector2(10.6f, 7.4f), new Vector2(.7f, .5f));
             WorldScenery.Plant(layer, "Bench0", "bench", new Vector2(-12.6f, 8.6f), new Vector2(1.7f, .35f));

@@ -6,16 +6,16 @@ using UnityEngine;
 namespace FantasyMerchant.World
 {
     /// <summary>
-    /// The close-ups of the bosses and the places behind them, from Resources/PixelArt/Boss (drawn by Doc/Dev/PixelArt/bosses.py).
+    /// The close-ups of the bosses and the places behind them, from Resources/PixelArt/Boss (drawn by Doc/Dev/PixelArt/foes.py and lairs.py).
     /// The caller destroys the figures it asked for.
     /// </summary>
     public static class BossLook
     {
-        /// <summary>The frames of a close-up, side by side: four breaths, the wind-up and the roar.</summary>
-        public const int Frames = 6, Ready = 4, Roar = 5;
+        /// <summary>The frames of a close-up, in rows of four: six of one breath, three of winding up, one breaking loose and two of the roar.</summary>
+        public const int Frames = 12, Breaths = 6, Ready = 6, Loose = 9, Roar = 10, Columns = 4, Rows = Frames / Columns;
         private const string Folder = "PixelArt/Boss/";
 
-        /// <summary>Size of one frame, and where the feet are in it from its top left.</summary>
+        /// <summary>Size of one frame on the stage, and where the feet are in it from its top left.</summary>
         public readonly struct Cell
         {
             public readonly Vector2Int Size, Foot;
@@ -29,6 +29,9 @@ namespace FantasyMerchant.World
         public static bool Knows(string id) => id != null && Cells.ContainsKey(id);
 
         public static Cell CellOf(string id) => Cells[id];
+
+        /// <summary>The part of the whole picture that shows one frame.</summary>
+        public static Rect Cut(int frame) => new((frame % Columns) / (float)Columns, 1f - (frame / Columns + 1f) / Rows, 1f / Columns, 1f / Rows);
 
         public static Texture2D Back(string id) => Resources.Load<Texture2D>(Folder + "back_" + id);
 

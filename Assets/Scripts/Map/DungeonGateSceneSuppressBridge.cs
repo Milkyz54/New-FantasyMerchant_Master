@@ -24,6 +24,9 @@ namespace FantasyMerchant.Map
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             Apply(scene);
+
+            // GameBootstrapper lays its zones on the same signal; when it hears it later than this, its gate would stay.
+            SceneDeferredInvoke.NextFrame(() => Apply(SceneManager.GetActiveScene()));
         }
 
         private static void Apply(Scene scene)

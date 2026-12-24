@@ -17,7 +17,10 @@ namespace FantasyMerchant.World
         Cover,
 
         /// <summary>The object is part of a bigger picture and draws nothing itself.</summary>
-        Hide
+        Hide,
+
+        /// <summary>A great gate that stands behind the spot it is used from.</summary>
+        Gate
     }
 
     /// <summary>Which picture an object wears and how.</summary>
@@ -49,19 +52,19 @@ namespace FantasyMerchant.World
             ["Well"] = new("well"),
             ["TrashCan"] = new("trash"),
             ["CraftingStation"] = new("workshop"),
-            ["ForestZoneGate"] = new("gate_forest"),
-            ["CommerceHubGate"] = new("gate_market"),
+            ["ForestZoneGate"] = new("gate_forest", ArtFit.Gate),
+            ["CommerceHubGate"] = new("gate_market", ArtFit.Gate),
 
             // Forest
-            ["ForestExitPortal"] = new("gate_home"),
-            ["LakeZoneGate"] = new("gate_lake"),
-            ["DungeonGate"] = new("gate_dungeon"),
+            ["ForestExitPortal"] = new("gate_home", ArtFit.Gate),
+            ["LakeZoneGate"] = new("gate_lake", ArtFit.Gate),
+            ["DungeonGate"] = new("gate_dungeon", ArtFit.Gate),
             ["ForestTrail"] = new("t_forest", ArtFit.Cover, WorldArt.Ground),
             ["WaterZone"] = new("kappa_pool", ArtFit.Lay, WorldArt.Path + 1),
             ["KappaNpcPlaceholder"] = new("npc_kappa"),
 
             // Market
-            ["CityExitDoor"] = new("gate_home"),
+            ["CityExitDoor"] = new("gate_home", ArtFit.Gate),
             ["CityMarketHall"] = new("b_MARKET_HALL"),
             ["CityFloor"] = new(null, ArtFit.Hide),
             ["Stall"] = new("night_stall"),
@@ -82,14 +85,14 @@ namespace FantasyMerchant.World
             ["Wall_East"] = new("t_beam", ArtFit.Cover, WorldArt.Flat),
             ["Wall_West"] = new("t_beam", ArtFit.Cover, WorldArt.Flat),
             ["Exit_Door"] = new("exit_mat", ArtFit.Lay, WorldArt.Flat + 1),
-            ["Counter"] = new("counter"),
-            ["NolandShop_Counter"] = new("counter"),
+            ["Counter"] = new("r_bar_ApeLoan"),
+            ["NolandShop_Counter"] = new("r_bar_Fishing"),
             ["NolandNpc"] = new("npc_noland"),
             ["WeddingShopNpc"] = new("npc_wedding"),
             ["LoanSharkApeNpc"] = new("npc_ape"),
 
             // Inside the hero's house
-            ["Floor"] = new("t_wood", ArtFit.Cover, WorldArt.Ground),
+            ["Floor"] = new("t_wood", ArtFit.Cover, WorldArt.Ground - 1),
             ["RoomBounds_N"] = new("t_beam", ArtFit.Cover, WorldArt.Flat),
             ["RoomBounds_S"] = new("t_beam", ArtFit.Cover, WorldArt.Flat),
             ["RoomBounds_E"] = new("t_beam", ArtFit.Cover, WorldArt.Flat),

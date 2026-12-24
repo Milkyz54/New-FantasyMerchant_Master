@@ -117,14 +117,8 @@ namespace FantasyMerchant.Map
 
             Debug.Log("DungeonGate E pressed");
             string activeScene = SceneManager.GetActiveScene().name;
-            Vector3 returnPos = transform.position;
-            GameObject playerGo = GameObject.FindGameObjectWithTag(playerTag);
-            if (playerGo != null)
-            {
-                returnPos = playerGo.transform.position;
-            }
-
-            returnPos.z = 0f;
+            // Whoever comes back up stands straight before the castle, wherever they pressed E from.
+            Vector3 returnPos = ZoneReturnAnchorRules.ResolveInFrontOfGate(transform.position);
             if (string.Equals(activeScene, ForestNavContext.ForestSceneName, System.StringComparison.OrdinalIgnoreCase))
             {
                 DungeonNavContext.SetReturn(ForestNavContext.ForestSceneName, returnPos);

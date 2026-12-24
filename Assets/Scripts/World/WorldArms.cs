@@ -3,10 +3,10 @@ using UnityEngine;
 namespace FantasyMerchant.World
 {
     /// <summary>What a hero's arms can be seen doing.</summary>
-    public enum WorldToil { Chop, Reap, Pour, Cast, Reach, Sow, Pick, Stroke, Feed }
+    public enum WorldToil { Chop, Reap, Pour, Cast, Reach, Sow, Pick, Stroke, Feed, Pat, Strike }
 
     /// <summary>
-    /// Moves a hero's arms and what is in their hands. The figure is drawn in ten pictures (folk.py: WORK); a tool is its bag picture,
+    /// Moves a hero's arms and what is in their hands. The figure is drawn in seventeen pictures (folk.py: WORK); a tool is its bag picture,
     /// held by the handle and turned with each of them. For work on a plot or an animal the figure steps up to it and back again; the
     /// hero stays where they are. Only to be seen: whatever the work brings has already happened.
     /// </summary>
@@ -14,17 +14,18 @@ namespace FantasyMerchant.World
     public sealed class WorldArms : MonoBehaviour
     {
         public const string ToolName = "HandTool", Suffix = "_work";
-        public const int Poses = 10;
-        private const int Back = 0, Front = 1, Low = 2, Near = 3, Press = 4, Over = 5, There = 6, Here = 7, Offer = 8, Up = 9;
+        public const int Poses = 17;
+        private const int Back = 0, Front = 1, Low = 2, Near = 3, Press = 4, Over = 5, There = 6, Here = 7, Offer = 8, Up = 9, PatNear = 10, PatFar = 11, Wind = 12, Out = 13, Through = 14, High = 15, Drawn = 16;
         private const float Pace = 5.5f, Hurry = 9f, WalkedOff = .12f, StepSeconds = .08f;
 
         // Both counted in pixels of the drawing: the hand in the hero's picture, and the spot of the tool's picture that lies in it.
         private static readonly Vector2 Foot = new(17f, 44f), ToolFoot = new(12f, 21f);
         private static readonly Vector2[] Hands =
         {
-            new(29f, 20f), new(28f, 28f), new(28f, 37f), new(19f, 39f), new(29f, 40f), new(28f, 35f), new(31f, 25f), new(28f, 30f), new(30f, 34f), new(17f, 5f)
+            new(29f, 20f), new(28f, 28f), new(28f, 37f), new(19f, 39f), new(29f, 40f), new(28f, 35f), new(31f, 25f), new(28f, 30f), new(30f, 34f), new(17f, 5f),
+            new(30f, 21f), new(32f, 18f), new(4f, 15f), new(31f, 29f), new(27f, 40f), new(29f, 14f), new(32f, 27f)
         };
-        private static readonly Vector2 Handle = new(5f, 18f), Bail = new(8f, 4f), Spout = new(22f, 9f);
+        private static readonly Vector2 Handle = new(5f, 18f), Bail = new(8f, 4f), Spout = new(22f, 9f), Riser = new(13.5f, 10f), Shaft = new(8f, 15f);
 
         private enum Fall { Nothing, Soil, Seed, Water, Leaves, Bite }
 
@@ -57,9 +58,49 @@ namespace FantasyMerchant.World
         // Down on one knee, a good pull, and up with it over the head before it goes into the bag.
         private static readonly Beat[] Pick = { new(.09f, Low), new(.3f, Press), new(.4f, Over, 0f, Fall.Leaves), new(1.05f, Up), new(1.22f, Front) };
         private static readonly Beat[] Stroke = { new(.12f, Here), new(.3f, There), new(.46f, Here), new(.64f, There), new(.8f, Here), new(.98f, There), new(1.14f, Here), new(1.32f, There), new(1.46f, Here) };
+        // Down beside a small pet: one hand under its chin, the other over its head from the brow to the neck, again and again.
+        private static readonly Beat[] Pat =
+        {
+            new(.12f, Low), new(.36f, PatNear), new(.62f, PatFar), new(.86f, PatNear), new(1.12f, PatFar), new(1.36f, PatNear), new(1.62f, PatFar), new(1.86f, PatNear), new(2.12f, PatFar), new(2.3f, PatNear), new(2.42f, Low)
+        };
         private static readonly Beat[] Feed = { new(.1f, Low), new(.42f, Offer), new(.74f, Offer, 0f, Fall.Bite), new(1.06f, Offer, 0f, Fall.Bite), new(1.3f, Offer, 0f, Fall.Bite), new(1.62f, Here) };
 
+        // The blows: a long swing, a hammer from high above, a bow, a staff held up, two quick cuts, a thrust.
+        private static readonly Beat[] Swing = { new(.05f, Wind, 58f), new(.08f, High, 18f), new(.17f, Out, -45f), new(.3f, Through, -104f) };
+        private static readonly Beat[] Smite = { new(.04f, Wind, 50f), new(.11f, High, 34f), new(.15f, Out, -30f), new(.34f, Through, -88f) };
+        private static readonly Beat[] Loose = { new(.12f, Drawn, -45f), new(.3f, Drawn, -41f) };
+        private static readonly Beat[] Call = { new(.05f, Front, 10f), new(.32f, High, 40f), new(.38f, Front, 10f) };
+        private static readonly Beat[] Cuts = { new(.06f, Out, -45f), new(.11f, Wind, 40f), new(.17f, Out, -40f), new(.28f, Through, -96f) };
+        private static readonly Beat[] Thrust = { new(.05f, Wind, -45f), new(.26f, Out, -45f), new(.34f, Front, -30f) };
+
+        // Every second blow comes back the other way, so two of them read as one movement.
+        private static readonly Beat[] SwingBack = { new(.05f, Low, -96f), new(.1f, Out, -45f), new(.18f, High, 24f), new(.3f, Wind, 62f) };
+        private static readonly Beat[] SmiteBack = { new(.05f, Wind, 74f), new(.1f, Drawn, -10f), new(.18f, Out, -62f), new(.34f, Low, -96f) };
+        private static readonly Beat[] LooseAgain = { new(.04f, Front, -20f), new(.11f, Drawn, -45f), new(.3f, Drawn, -38f) };
+        private static readonly Beat[] CallAhead = { new(.05f, Wind, 40f), new(.12f, High, 30f), new(.32f, Out, -34f), new(.38f, Front, 4f) };
+        private static readonly Beat[] CutsBack = { new(.05f, Low, -80f), new(.1f, High, 30f), new(.16f, Through, -92f), new(.28f, Out, -45f) };
+        private static readonly Beat[] ThrustUp = { new(.05f, Low, -70f), new(.1f, Out, -45f), new(.26f, High, -12f), new(.34f, Front, -30f) };
+
+        /// <summary>A blow kept for bosses: the arms, how high and how far the figure leaps, and when it is down again.</summary>
+        private readonly struct Feat
+        {
+            public readonly Beat[] Beats;
+            public readonly float High, Ahead, Lands;
+
+            public Feat(float high, float ahead, float lands, params Beat[] beats) => (High, Ahead, Lands, Beats) = (high, ahead, lands, beats);
+        }
+
+        private static readonly Feat Merchant = new(.35f, .1f, .2f, new(.06f, Low, -30f), new(.18f, Up, 45f), new(.24f, Out, -40f), new(.38f, Through, -100f));
+        private static readonly Feat Warrior = new(.8f, .5f, .2f, new(.05f, Low, 30f), new(.15f, High, 52f), new(.19f, Out, -30f), new(.38f, Through, -104f));
+        private static readonly Feat Archer = new(.3f, -.55f, .2f, new(.05f, Front, -20f), new(.31f, Drawn, -45f));
+        private static readonly Feat Mage = new(.45f, 0f, .36f, new(.05f, Front, 10f), new(.3f, Up, 45f), new(.38f, Out, -30f));
+        private static readonly Feat Paladin = new(.6f, .25f, .22f, new(.06f, Wind, 60f), new(.17f, High, 40f), new(.21f, Out, -30f), new(.38f, Through, -90f));
+        private static readonly Feat Assassin = new(.12f, 1.1f, .34f, new(.05f, Out, -45f), new(.1f, Wind, 44f), new(.15f, Through, -96f), new(.2f, High, 30f), new(.26f, Out, -45f), new(.36f, Through, -100f));
+        private static readonly Feat Dragon = new(.95f, .45f, .24f, new(.05f, Low, -45f), new(.14f, High, 0f), new(.32f, Out, -58f), new(.38f, Front, -40f));
+
         private WorldArtSkin skin;
+        private Feat feat;
+        private Vector2 leap;
         private SpriteRenderer tool;
         private WorldToil how;
         private Beat[] beats;
@@ -73,6 +114,9 @@ namespace FantasyMerchant.World
         /// <summary>Until the work is done and the figure is back where the hero is. Walking off ends the unhurried kinds at once.</summary>
         public bool Busy => beats != null && !(Unhurried(how) && WalkedAway) && (coming || leaving || shift != Vector2.zero || Time.time - started < beats[^1].Until);
 
+        /// <summary>In the middle of a great blow, which is seen through even when the hero is struck during it.</summary>
+        public bool Daring => feat.Beats != null && beats == feat.Beats;
+
         /// <summary>1 while the work lies to the right, -1 to the left.</summary>
         public float Side => side;
 
@@ -81,18 +125,18 @@ namespace FantasyMerchant.World
 
         private bool WalkedAway => ((Vector2)transform.parent.position - stood).sqrMagnitude > WalkedOff * WalkedOff;
 
-        private static bool Unhurried(WorldToil how) => how is WorldToil.Pour or WorldToil.Sow or WorldToil.Pick or WorldToil.Stroke or WorldToil.Feed;
+        private static bool Unhurried(WorldToil how) => how is WorldToil.Pour or WorldToil.Sow or WorldToil.Pick or WorldToil.Stroke or WorldToil.Feed or WorldToil.Pat;
 
         // Seconds until the tool meets what it is meant for, or the hands have done what shows.
         private static float BlowAfter(WorldToil how) => how switch
         {
-            WorldToil.Chop => .19f, WorldToil.Reap => .14f, WorldToil.Pour => .3f, WorldToil.Sow => .66f, WorldToil.Pick => .3f, WorldToil.Stroke => .12f, WorldToil.Feed => .42f, _ => 0f
+            WorldToil.Chop => .19f, WorldToil.Reap => .14f, WorldToil.Pour => .3f, WorldToil.Sow => .66f, WorldToil.Pick => .3f, WorldToil.Stroke or WorldToil.Pat => .12f, WorldToil.Feed => .42f, _ => 0f
         };
 
         private static Beat[] BeatsOf(WorldToil how) => how switch
         {
             WorldToil.Reap => Reap, WorldToil.Pour => Pour, WorldToil.Cast => Cast, WorldToil.Reach => Reach, WorldToil.Sow => Sow,
-            WorldToil.Pick => Pick, WorldToil.Stroke => Stroke, WorldToil.Feed => Feed, _ => Chop
+            WorldToil.Pick => Pick, WorldToil.Stroke => Stroke, WorldToil.Pat => Pat, WorldToil.Feed => Feed, WorldToil.Strike => Swing, _ => Chop
         };
 
         /// <summary>
@@ -107,9 +151,45 @@ namespace FantasyMerchant.World
             return arms.Begin(how, thing, at, front) + BlowAfter(how);
         }
 
+        /// <summary>
+        /// The hero strikes with the weapon of their craft: there, back, there again, and against a boss with a <paramref name="great"/>
+        /// blow now and then. Work that is under way is not put down for it.
+        /// </summary>
+        public static void Strike(GameObject host, string hero, string weapon, Vector2 at, bool back = false, bool great = false)
+        {
+            if (WorldArtSkin.Of(host) is { } skin && skin.TryGetComponent<WorldArms>(out var arms) && arms.Busy && arms.how != WorldToil.Strike) return;
+            Work(host, WorldToil.Strike, "i_" + weapon, at);
+            if (WorldArtSkin.Of(host) is not { } figure || !figure.TryGetComponent(out arms) || arms.how != WorldToil.Strike || arms.beats == null) return;
+            arms.beats = back
+                ? hero switch { "HR002" => LooseAgain, "HR003" => CallAhead, "HR004" => SmiteBack, "HR005" => CutsBack, "HR006" => ThrustUp, _ => SwingBack }
+                : hero switch { "HR002" => Loose, "HR003" => Call, "HR004" => Smite, "HR005" => Cuts, "HR006" => Thrust, _ => Swing };
+            if (great)
+            {
+                arms.feat = hero switch { "HR001" => Warrior, "HR002" => Archer, "HR003" => Mage, "HR004" => Paladin, "HR005" => Assassin, "HR006" => Dragon, _ => Merchant };
+                arms.beats = arms.feat.Beats;
+            }
+            arms.grip = hero switch { "HR002" => Riser, "HR003" or "HR006" => Shaft, _ => Handle };
+        }
+
+        /// <summary>Puts a figure that is in the middle of a leap back where the hero stands.</summary>
+        public static void Land(GameObject host)
+        {
+            if (WorldArtSkin.Of(host) is { } figure && figure.TryGetComponent<WorldArms>(out var arms)) arms.Leap(Vector2.zero);
+        }
+
+        // Up and forward, and back to where the hero is before the next blow can come.
+        private void Leap(Vector2 to)
+        {
+            if (to == leap) return;
+            transform.localPosition += transform.parent.InverseTransformVector(to - leap);
+            leap = to;
+        }
+
         // Returns the seconds the figure needs to step up to the work.
         private float Begin(WorldToil toil, string thing, Vector2 at, float front)
         {
+            Leap(Vector2.zero);
+            feat = default;
             how = toil;
             beats = BeatsOf(how);
             held = thing;
@@ -139,6 +219,7 @@ namespace FantasyMerchant.World
                 WorldToil.Pour => (24f, 1f, .7f),
                 WorldToil.Sow or WorldToil.Pick => (12f, 3f, .8f),
                 WorldToil.Stroke => (8f + front * WorldArt.PixelsPerUnit, 2f, 1.3f),
+                WorldToil.Pat => (23f, 2f, 1.6f),
                 WorldToil.Feed => (12f + front * WorldArt.PixelsPerUnit, 2f, 1.3f),
                 _ => (0f, 0f, 0f)
             };
@@ -162,6 +243,7 @@ namespace FantasyMerchant.World
             if (!working)
             {
                 if (tool) tool.enabled = false;
+                Leap(Vector2.zero);
                 beats = null;
                 coming = leaving = false;
                 if (shift != Vector2.zero) Step(Vector2.zero, Hurry);
@@ -197,6 +279,11 @@ namespace FantasyMerchant.World
                 started = Time.time;
             }
             float age = Time.time - started;
+            if (feat.Beats != null)
+            {
+                float up = Mathf.Clamp01(age / feat.Lands), away = Mathf.Clamp01(age / feat.Lands) * (1f - Mathf.InverseLerp(feat.Lands, beats[^1].Until, age));
+                Leap(new Vector2(Mathf.Round(side * feat.Ahead * away * WorldArt.PixelsPerUnit), Mathf.Round(feat.High * 4f * up * (1f - up) * WorldArt.PixelsPerUnit)) / WorldArt.PixelsPerUnit);
+            }
             leaving = age >= beats[^1].Until;                                  // from the next frame on it goes back to where the hero is
             int now = 0;
             while (now < beats.Length - 1 && age >= beats[now].Until) now++;

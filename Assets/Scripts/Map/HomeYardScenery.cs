@@ -75,6 +75,7 @@ namespace FantasyMerchant.Map
                 HomeYardLayoutRules.Spot spot = entry.Value;
                 Transform beds = entry.Key == "Warehouse" ? host.transform : null;
                 host.transform.position = new Vector3(spot.Use.x, spot.Use.y, host.transform.position.z);
+                if (ZoneGate.Raise(host, spot.Art)) continue;
                 WorldArt.StandAt(host, spot.Art, spot.Foot);
                 if (spot.Solid != Vector2.zero) WorldArt.Footing(host, spot.Foot, spot.Solid);
                 for (int i = 0; beds && i < HomeYardLayoutRules.GardenBeds.Length; i++)

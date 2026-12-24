@@ -38,6 +38,8 @@ namespace FantasyMerchant.Farm
             public Vector2 Spot;
             public bool Across;
             public bool Gone;
+            /// <summary>Under something the player built or dug: not even the stump shows.</summary>
+            public bool Buried;
 
             public bool Stands => !Gone && Art && Art.gameObject.activeInHierarchy;
 
@@ -50,7 +52,7 @@ namespace FantasyMerchant.Farm
         private Transform hand;
         private Thing near, shaken;
         private float nextLook, nextGrow, shakenAt;
-        private int seenDay = int.MinValue, seenStore = -1;
+        private int seenDay = int.MinValue, seenStore = -1, seenBuilt;
         private bool offered, hinted, spoke;
 
         public IReadOnlyList<Thing> Things => things;
@@ -282,27 +284,49 @@ namespace FantasyMerchant.Farm
 
         private static int Today() => DailyCycleSystem.Instance ? DailyCycleSystem.Instance.TotalDaysElapsed : 0;
 
-        /// <summary>After a night, or once a save has been read: brings back what has had its days and takes away what is still felled.</summary>
+        /// <summary>
+        /// After a night, once a save has been read, or when something was built, dug or cleared away: brings back what has had its days
+        /// and takes away what is still felled. Nothing grows on ground in use; there the days only start once it is free again.
+        /// </summary>
         private void Grow()
         {
             int day = Today();
-            if (day == seenDay && FarmGatherDepletionStore.Version == seenStore) return;
+            int mark = BuiltGround.Mark();
+            if (day == seenDay && FarmGatherDepletionStore.Version == seenStore && mark == seenBuilt) return;
             Physics2D.SyncTransforms();
             bool waiting = false;
+            List<Rect> built = BuiltGround.In(gameObject.scene);
             foreach (Thing thing in things)
             {
                 bool gone = FarmGatherDepletionStore.TryGetDepletedDay(Book, Page(thing), out int felled);
-                if (gone && day - felled >= SceneryGatherRules.Spec(thing.Kind).RespawnDays)
+                bool was = thing.Buried;
+                thing.Buried = BuiltGround.Covers(built, thing.Foot, BuiltGround.MarginOf(thing.Kind, !gone));
+                if (thing.Buried)
+                {
+                    if (!gone || felled != day) FarmGatherDepletionStore.MarkDepleted(Book, Page(thing), day);
+                    gone = true;
+                }
+                else if (gone && day - felled >= SceneryGatherRules.Spec(thing.Kind).RespawnDays)
                 {
                     // Nothing grows up through the hero.
                     if (thing.Gone && HeroStandsIn(thing)) { waiting = true; continue; }
                     FarmGatherDepletionStore.ClearDepleted(Book, Page(thing));
                     gone = false;
                 }
-                if (gone != thing.Gone) Show(thing, !gone);
+                if (gone != thing.Gone || was != thing.Buried) Show(thing, !gone);
             }
             seenDay = waiting ? int.MinValue : day;
             seenStore = FarmGatherDepletionStore.Version;
+            seenBuilt = mark;
+        }
+
+        /// <summary>True for what is left of a felled tree: in the hero's way, but not in the way of a hoe.</summary>
+        public static bool IsStump(Collider2D solid)
+        {
+            foreach (SceneryGather keeper in FindObjectsByType<SceneryGather>(FindObjectsSortMode.None))
+                foreach (Thing thing in keeper.things)
+                    if (thing.Gone && thing.Solid == solid) return true;
+            return false;
         }
 
         private static bool HeroStandsIn(Thing thing) =>
@@ -312,7 +336,7 @@ namespace FantasyMerchant.Farm
         {
             thing.Gone = !whole;
             if (!thing.Art) return;
-            bool stump = !whole && thing.Kind == SceneryKind.Tree && WorldArt.Has(StumpId);
+            bool stump = !whole && !thing.Buried && thing.Kind == SceneryKind.Tree && WorldArt.Has(StumpId);
             if (thing.Sway) thing.Sway.enabled = whole;
             if (thing.Solid) thing.Solid.enabled = whole || stump;
             thing.Art.enabled = whole || stump;

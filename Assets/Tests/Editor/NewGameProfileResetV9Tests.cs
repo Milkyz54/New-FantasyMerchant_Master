@@ -53,6 +53,7 @@ namespace FantasyMerchant.Tests.Editor
             EquipmentDurabilitySaveBridge.PlayerPrefsKey,
             HouseTierSaveBridge.PlayerPrefsKey,
             HouseDecorationSaveBridge.PlayerPrefsKey,
+            HouseCorgiRules.PlayerPrefsKey,
             ZincraeFriendshipSaveBridge.PlayerPrefsKey,
             ZincraeNightMarketVisitSaveBridge.PlayerPrefsKey,
             HeroSwapCooldownBridge.PlayerPrefsKey,
@@ -411,7 +412,7 @@ namespace FantasyMerchant.Tests.Editor
             HeroSwapCooldownBridge.StartCooldown(3000);
             clock.SetTime(16, 30, 9, 2, 1);
             time.SetHourSilently(16);
-            foreach (string key in new[] { HouseTierSaveBridge.PlayerPrefsKey, HouseDecorationSaveBridge.PlayerPrefsKey, GameClockSaveBridge.PlayerPrefsKey, PlayerPositionSaveBridge.PlayerPrefsKey })
+            foreach (string key in new[] { HouseTierSaveBridge.PlayerPrefsKey, HouseDecorationSaveBridge.PlayerPrefsKey, GameClockSaveBridge.PlayerPrefsKey, PlayerPositionSaveBridge.PlayerPrefsKey, HouseCorgiRules.PlayerPrefsKey })
             {
                 PlayerPrefs.SetString(key, "{}");
             }
@@ -430,7 +431,7 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(6, clock.Hour, "The first morning starts in the afternoon.");
             Assert.AreEqual(6, time.CurrentHour);
             Assert.AreEqual(1, clock.Day);
-            foreach (string key in new[] { HouseTierSaveBridge.PlayerPrefsKey, HouseDecorationSaveBridge.PlayerPrefsKey, GameClockSaveBridge.PlayerPrefsKey, PlayerPositionSaveBridge.PlayerPrefsKey })
+            foreach (string key in new[] { HouseTierSaveBridge.PlayerPrefsKey, HouseDecorationSaveBridge.PlayerPrefsKey, GameClockSaveBridge.PlayerPrefsKey, PlayerPositionSaveBridge.PlayerPrefsKey, HouseCorgiRules.PlayerPrefsKey })
             {
                 Assert.IsFalse(PlayerPrefs.HasKey(key), key + " is still stored, so the next launch picks it up again.");
             }

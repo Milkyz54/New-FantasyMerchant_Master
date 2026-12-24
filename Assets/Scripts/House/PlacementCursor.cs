@@ -1,4 +1,5 @@
 using FantasyMerchant.UI;
+using FantasyMerchant.World;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -13,7 +14,11 @@ namespace FantasyMerchant.House
     {
         private const string HostObjectName = "__PlacementCursor";
 
+        private static readonly Color Fits = new(0.4f, 1f, 0.55f, 0.65f), Blocked = new(1f, 0.3f, 0.25f, 0.65f);
+
         private GameObject ghost;
+        private SpriteRenderer plate;
+        private string shown;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureHost()
@@ -53,9 +58,6 @@ namespace FantasyMerchant.House
             if (sys.HasPendingPlacement)
             {
                 EnsureGhost();
-                ghost.transform.position = new Vector3(Mathf.Round(world.x), Mathf.Round(world.y), 0f);
-                ghost.GetComponent<SpriteRenderer>().color = sys.CanPlaceAt(world)
-                    ? new Color(0.4f, 1f, 0.55f, 0.65f) : new Color(1f, 0.3f, 0.25f, 0.65f);
                 string selectedGuid = sys.MovingGuid;
                 if ((Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace)) && !string.IsNullOrEmpty(selectedGuid))
                 {
@@ -63,7 +65,7 @@ namespace FantasyMerchant.House
                     sys.TryRemovePlaced(selectedGuid);
                     return;
                 }
-                ghost.transform.rotation = Quaternion.Euler(0f, 0f, -sys.PendingPlacementRotationDegrees);
+                Show(sys, new Vector2(Mathf.Round(world.x), Mathf.Round(world.y)));
 
                 if (Input.GetMouseButtonDown(0) && !pointerOverUi)
                 {
@@ -102,6 +104,29 @@ namespace FantasyMerchant.House
             }
         }
 
+        // The piece itself, over the ground it will take up.
+        private void Show(HouseDecorationSystem sys, Vector2 at)
+        {
+            string id = sys.PendingItemId;
+            ghost.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, 0f, -sys.PendingPlacementRotationDegrees));
+            Color colour = sys.CanPlaceAt(at) ? Fits : Blocked;
+            Rect foot = HouseFurnitureSizes.Footprint(id, at);
+            plate.transform.SetPositionAndRotation(foot.center, Quaternion.identity);
+            plate.transform.localScale = new Vector3(foot.width, foot.height, 1f);
+            plate.color = new Color(colour.r, colour.g, colour.b, .4f);
+            var square = ghost.GetComponent<SpriteRenderer>();
+            float lift = sys.LiftAt(id, at, sys.MovingGuid);
+            string now = id + "|" + lift + "|" + sys.PendingPlacementRotationDegrees;
+            if (now != shown)
+            {
+                shown = now;
+                square.color = Color.white;
+                WorldArtDresser.Furnish(ghost, id, lift, .8f);
+            }
+            square.color = colour == Blocked ? new Color(1f, .5f, .45f) : Color.white;
+            if (!WorldArt.Has("furn_" + id)) square.color = colour;
+        }
+
         private void EnsureGhost()
         {
             if (ghost != null)
@@ -115,6 +140,11 @@ namespace FantasyMerchant.House
             sr.sprite = CreateLocalGhostSprite();
             sr.color = new Color(0.4f, 1f, 0.5f, 0.55f);
             sr.sortingOrder = 50;
+            plate = new GameObject("Footprint").AddComponent<SpriteRenderer>();
+            plate.transform.SetParent(transform, false);
+            plate.sprite = UnitWhiteSpriteRules.CreateUnitSprite(Texture2D.whiteTexture);
+            plate.sortingOrder = WorldArt.Flat + 3;
+            shown = null;
         }
 
         private static Sprite CreateLocalGhostSprite()
@@ -145,6 +175,7 @@ namespace FantasyMerchant.House
             if (ghost != null)
             {
                 Destroy(ghost);
+                Destroy(plate.gameObject);
                 ghost = null;
             }
         }
@@ -168,12 +199,18 @@ namespace FantasyMerchant.House
             // but our placed furniture uses trigger colliders. Probe all colliders at the point
             // and locate the marker component defensively.
             Collider2D[] hits = Physics2D.OverlapPointAll(world);
-            if (hits == null || hits.Length == 0)
+            // The front piece whose picture is under the pointer comes first: most of a wardrobe is above the ground it stands on.
+            FurniturePlacementObject front = null;
+            foreach (FurniturePlacementObject piece in FindObjectsByType<FurniturePlacementObject>(FindObjectsSortMode.None))
             {
-                return null;
+                if (WorldArtSkin.Of(piece.gameObject) is not { Picture: { sprite: not null } picture } || HouseFurnitureSizes.IsSurface(WorldArtCatalog.PlacedId(piece.name))) continue;
+                Bounds seen = picture.bounds;
+                bool under = world.x > seen.min.x && world.x < seen.max.x && world.y > seen.min.y && world.y < seen.max.y;
+                if (under && (!front || piece.transform.position.y - piece.Lift * .1f < front.transform.position.y - front.Lift * .1f)) front = piece;
             }
+            if (front) return front;
 
-            for (int i = 0; i < hits.Length; i++)
+            for (int i = 0; hits != null && i < hits.Length; i++)
             {
                 Collider2D h = hits[i];
                 if (h == null)

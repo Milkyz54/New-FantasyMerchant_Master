@@ -352,30 +352,9 @@ def gather():
 
 gather()
 
-CLOSE = ('0', '1', '2', '3', 'ready', 'roar')                 # what the opening scene shows, side by side in this order
-
-
 def small(name):
     """One floor boss as it walks about, in every pose, with its lamps."""
     clay.SCALE = 1; kit.parts.clear(); kit.lamps.clear(); cast_at_home(name, DRAW[name]); return finish.all_of(kit.parts), dict(kit.lamps)
-
-
-def close(name):
-    """The same model built again so large that it fills the stage: frames of one size, all standing on the same point."""
-    global shade
-    def frames(k):
-        out = []
-        for pose in CLOSE: clay.SCALE = k; x, foot = DRAW[name](pose); im = finish.finish(kit.im.convert('RGBA'), name); box = im.getbbox(); out.append((im.crop(box), round(x * k) - box[0], round(foot * k) - box[1]))
-        return out
-    old = monsters.shade, shade; monsters.shade = shade = lambda *q: None; first = frames(1); size = min(2.7, 218 / max(im.height for im, _, _ in first), 400 / max(im.width for im, _, _ in first)); got = frames(size); monsters.shade, shade = old
-    left, right, up, low = max(x for _, x, _ in got), max(im.width - x for im, x, _ in got), max(y for _, _, y in got), max(im.height - y for im, _, y in got); w, h = left + right, up + low; sheet = Image.new('RGBA', (w * len(CLOSE), h))
-    for i, (im, x, y) in enumerate(got): sheet.alpha_composite(im, (i * w + left - x, up - y))
-    return name[5:], sheet, (w, h, left, up), size
-
-
-def back(name):
-    import lairs
-    clay.SCALE = 1; return name, lairs.PLACES[name]()
 
 
 def wave():
@@ -401,16 +380,12 @@ def shadow():
 
 def write():
     import pack
-    folder = os.path.join(kit.OUT, 'Boss'); os.makedirs(folder, exist_ok=True); parts, lamps = {}, {}; ids = [n[5:] for n in DRAW]
+    folder = os.path.join(kit.OUT, 'Boss'); os.makedirs(folder, exist_ok=True); parts, lamps = {}, {}
     with Pool(4) as pool:
-        figures, rooms, scenes = pool.map_async(small, ['boss_' + n for n in FLOORS], 1), pool.map_async(close, list(DRAW), 1), pool.map_async(back, ids, 1)
-        for own, lit in figures.get(): parts.update(own); lamps.update(lit)
-        lines = []
-        for name, sheet, box, size in rooms.get():
-            sheet.save(os.path.join(folder, name + '.bytes'), 'PNG', optimize=True); lines.append(f'{name} {" ".join(map(str, box))}'); print(name, sheet.size, box, round(size, 2))
-        for name, im in scenes.get(): im.quantize(255, dither=0).save(os.path.join(folder, f'back_{name}.png'), optimize=True)
+        for own, lit in pool.map(small, ['boss_' + n for n in FLOORS], 1): parts.update(own); lamps.update(lit)
+    import foes, lairs
+    foes.write(); lairs.make()                                       # the close-ups and the places of the opening scene
     wave().save(os.path.join(folder, 'wave.png'), optimize=True); shadow().save(os.path.join(folder, 'shade.png'), optimize=True)
-    with open(os.path.join(folder, 'Boss.txt'), 'w') as f: f.write('\n'.join(sorted(lines)) + '\n')          # name, frame width, frame height, foot from the left, foot from the top
     kit.lamps.clear(); kit.lamps.update(lamps); atlas, lines, used = pack.pack(parts); atlas.save(os.path.join(kit.OUT, 'Bosses.png'), optimize=True)
     with open(os.path.join(kit.OUT, 'Bosses.txt'), 'w') as f: f.write('\n'.join(lines) + '\n')
     print(len(parts), 'pictures,', used, 'of', atlas.height, 'rows used')

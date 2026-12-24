@@ -24,9 +24,12 @@ namespace FantasyMerchant.Farm
         private bool depleted;
         private int depletedOnDay;
         private bool subscribedDay;
+        private int seenBuilt;
+        private float nextLook;
 
         public FarmGatherKind Kind => kind;
         public int RemainingYield => remainingYield;
+        public bool Stands => !depleted;
 
         public void Configure(FarmGatherKind gatherKind, int yield, Color color, Vector3 localScale)
         {
@@ -59,6 +62,28 @@ namespace FantasyMerchant.Farm
         private void Start()
         {
             RestoreDepletionState();
+        }
+
+        // Built or dug over: it goes, and its days only start once the ground is free again.
+        private void Update()
+        {
+            if (Time.unscaledTime < nextLook) return;
+            nextLook = Time.unscaledTime + .5f;
+            int mark = BuiltGround.Mark();
+            if (mark == seenBuilt) return;
+            seenBuilt = mark;
+            if (!Covered()) return;
+            if (!depleted) Deplete();
+            else Wait(CurrentDay());
+        }
+
+        private bool Covered() =>
+            BuiltGround.Covers(BuiltGround.In(gameObject.scene), transform.position, !depleted && kind != FarmGatherKind.GrassBush ? 0f : kind == FarmGatherKind.Tree ? BuiltGround.TreeMargin : BuiltGround.Margin);
+
+        private void Wait(int day)
+        {
+            depletedOnDay = day;
+            FarmGatherDepletionStore.MarkDepleted(gameObject.scene.name, transform.position, day);
         }
 
         private void OnDisable()
@@ -209,6 +234,12 @@ namespace FantasyMerchant.Farm
         {
             if (!depleted)
             {
+                return;
+            }
+
+            if (Covered())
+            {
+                Wait(totalDaysElapsed);
                 return;
             }
 

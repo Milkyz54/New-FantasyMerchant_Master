@@ -210,7 +210,7 @@ namespace FantasyMerchant.Combat.BossRaid
             if (!raidFiveMinuteWarningIssued && RaidActiveDurationSeconds > FiveMinuteWarningSeconds && raidTimeRemaining <= FiveMinuteWarningSeconds)
             {
                 raidFiveMinuteWarningIssued = true;
-                UIManager.Instance?.ShowGlobalStatus("⚠️ บอสจะกลับรังใน 5 นาที!");
+                UIManager.Instance?.ShowGlobalStatus("The boss returns to its lair in 5 minutes!");
             }
 
             if (raidTimeRemaining > 0f)
@@ -219,7 +219,7 @@ namespace FantasyMerchant.Combat.BossRaid
             }
 
             raidTimeRemaining = 0f;
-            UIManager.Instance?.ShowGlobalStatus("บอสกลับรังแล้ว — จบการบุก (ไม่มีรางวัล)");
+            UIManager.Instance?.ShowGlobalStatus("The boss has gone back to its lair. The raid is over, with no reward.");
             AbortRaidStateForPersistence();
             StopRaidCountdownFields();
         }

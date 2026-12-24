@@ -13,7 +13,7 @@ namespace FantasyMerchant.World
             }
 
             Vector2 from = body.position;
-            Vector2 to = from + delta;
+            Vector2 to = WorldBodies.Keep(from, from + delta); // people, animals, monsters and bosses, in the dungeon too
             if (!WorldMovementBlockingScenePolicyRules.ShouldApplyOpenWorldBlocking())
             {
                 return to;
@@ -21,12 +21,14 @@ namespace FantasyMerchant.World
 
             Collider2D col = body.GetComponent<Collider2D>();
             float radius = WorldMovementBlockingRules.ResolveBodyRadius(body, col);
-            return WorldMovementBlockingRules.ResolveMovement(
+            Vector2 reached = WorldMovementBlockingRules.ResolveMovement(
                 from,
                 to,
                 radius,
                 body.gameObject.GetInstanceID(),
                 col);
+            // Led along a wall, but into somebody: stand still.
+            return WorldBodies.Keep(from, reached) == reached ? reached : from;
         }
     }
 }

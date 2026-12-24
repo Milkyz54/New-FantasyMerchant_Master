@@ -93,9 +93,11 @@ namespace FantasyMerchant.World
             }
 
             string rootName = WorldMovementPlayAreaBoundsRules.GetBoundaryRootName();
-            GameObject existing = GameObject.Find(rootName);
-            if (existing != null)
+            // Destroying waits for the end of the frame. Put out of sight at once, or a second call in the same frame would find
+            // this one again and leave the walls of the first call standing for good.
+            while (GameObject.Find(rootName) is { } existing && existing)
             {
+                existing.SetActive(false);
                 Object.Destroy(existing);
             }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FantasyMerchant.Ambient;
 using FantasyMerchant.World;
 using UnityEngine;
 
@@ -42,6 +43,9 @@ namespace FantasyMerchant.Map
             MarketHillLayoutRules.Build(root);
             Homes(root, taken);
             Park(root, taken);
+            int way = 0;
+            GateWalk.Lay(root, "gate_home", CityIndoorCommercialZoneLayoutRules.CityExitDoorLocal, MarketHillLayoutRules.HomeWay, CityIndoorSidewalkPathLayoutRules.PavementWidth * .5f,
+                (id, at, foot) => MarketHillLayoutRules.Paved(at, .1f) ? null : Put(root, taken, "HomeWay" + way++, id, at, foot));
             Lamps(root, taken);
             Plants(root, taken);
             root.gameObject.AddComponent<MarketHillFolk>();
@@ -165,16 +169,16 @@ namespace FantasyMerchant.Map
             return foot.y < Bandstand.y && foot.y + height > Bandstand.y && Mathf.Abs(foot.x - Bandstand.x) < 2.2f + half;
         }
 
-        private static bool Put(Transform root, List<Rect> taken, string name, string id, Vector2 spot, Vector2 foot)
+        private static SpriteRenderer Put(Transform root, List<Rect> taken, string name, string id, Vector2 spot, Vector2 foot)
         {
             var area = new Rect(spot.x - foot.x * .5f - .08f, spot.y - .05f, foot.x + .16f, foot.y + .1f);
-            foreach (Rect other in taken) if (other.Overlaps(area)) return false;
+            foreach (Rect other in taken) if (other.Overlaps(area)) return null;
             foreach (float x in new[] { area.xMin, area.center.x, area.xMax })
                 if (MarketHillLayoutRules.Paved(new Vector2(x, area.yMin)) || MarketHillLayoutRules.Paved(new Vector2(x, area.yMax))
-                    || MarketHillLayoutRules.OnWall(new Vector2(x, area.yMin)) || MarketHillLayoutRules.OnWall(new Vector2(x, area.yMax))) return false;
-            if (!WorldScenery.Plant(root, name, id, spot, foot)) return false;
-            taken.Add(area);
-            return true;
+                    || MarketHillLayoutRules.OnWall(new Vector2(x, area.yMin)) || MarketHillLayoutRules.OnWall(new Vector2(x, area.yMax))) return null;
+            SpriteRenderer art = WorldScenery.Plant(root, name, id, spot, foot);
+            if (art) taken.Add(area);
+            return art;
         }
     }
 }

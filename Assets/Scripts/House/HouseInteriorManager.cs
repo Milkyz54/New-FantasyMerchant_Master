@@ -220,12 +220,10 @@ namespace FantasyMerchant.House
 
             CreateRoomBoundaryRing(runtimeRoot.transform, layout, tier);
 
-            // Player spawn — stand just in front of the exit door (orange), offset slightly
-            // toward room center so the hero is not on the exit trigger.
+            // Player spawn — just inside the door, off its trigger.
             GameObject spawnGo = new GameObject("PlayerSpawn");
             spawnGo.transform.SetParent(runtimeRoot.transform, false);
-            float spawnInFrontOfExitX = layout.exitLocalX + (layout.exitLocalX < 0f ? 1.5f : -1.5f);
-            spawnGo.transform.localPosition = new Vector3(spawnInFrontOfExitX, layout.exitLocalY, 0f);
+            spawnGo.transform.localPosition = layout.ArrivalLocal;
             HouseSpawnPoint sp = spawnGo.AddComponent<HouseSpawnPoint>();
             sp.Configure(HouseSpawnPoint.Role.InteriorPlayerSpawn);
             interiorPlayerSpawn = spawnGo.transform;

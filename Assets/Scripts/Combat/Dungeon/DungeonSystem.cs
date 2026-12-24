@@ -300,6 +300,8 @@ namespace FantasyMerchant.Combat.Dungeon
             string scene = DungeonNavContext.GetReturnSceneName(ForestNavContext.ForestSceneName);
             Vector3 pos = DungeonNavContext.HasReturn ? DungeonNavContext.ReturnWorldPosition : Vector3.zero;
             BuildingSystem.Instance?.CacheTransientFarmPlotsNow();
+            // Held there while the scene settles, as with every other gate: the castle is moved to its place after loading.
+            ZoneWarpReturnLateApplyBridge.Schedule(scene, ZoneReturnAnchorRules.DungeonGateName, pos);
             ZoneSceneTeleport.LoadSceneWithSpawn(scene, pos);
         }
 

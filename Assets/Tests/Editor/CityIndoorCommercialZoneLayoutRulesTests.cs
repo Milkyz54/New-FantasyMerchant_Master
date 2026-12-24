@@ -49,8 +49,8 @@ namespace FantasyMerchant.Tests.Editor
             exit.transform.localPosition = CityIndoorCommercialZoneLayoutRules.CityExitDoorLocal;
 
             Vector3 world = CityIndoorCommercialZoneLayoutRules.ResolveCitySpawnFromMain();
-            Assert.AreEqual(0f, world.x, 0.001f);
-            Assert.AreEqual(-5.5f, world.y, 0.05f);
+            Assert.AreEqual(CityIndoorCommercialZoneLayoutRules.CityExitDoorLocal.x, world.x, 0.001f);
+            Assert.AreEqual(CityIndoorCommercialZoneLayoutRules.CityExitDoorLocal.y - ZoneReturnAnchorRules.GateClearance, world.y, 0.05f);
         }
 
         [Test]

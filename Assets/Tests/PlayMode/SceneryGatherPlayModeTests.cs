@@ -95,15 +95,22 @@ namespace FantasyMerchant.Tests.PlayMode
         // The zone puts a hero who stands in something back where there was room, so the test only uses places with room.
         private static Vector2 Room(Vector2 around, float least, float most, Collider2D own)
         {
+            if (Room(around, least, most, own, out Vector2 spot)) return spot;
+            Assert.Fail("no room beside " + around);
+            return default;
+        }
+
+        private static bool Room(Vector2 around, float least, float most, Collider2D own, out Vector2 spot)
+        {
             for (float far = least; far <= most; far += .1f)
                 for (int i = 0; i < 24; i++)
                 {
                     float a = Mathf.PI + i * Mathf.PI / 12f;
-                    Vector2 spot = around + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * far;
-                    if (!WorldMovementTagBlockingRules.OverlapsSolid(spot, .52f, own) && !LakeBridgeWalkableRules.BlocksHeroMovement(spot)) return spot;
+                    spot = around + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * far;
+                    if (!WorldMovementTagBlockingRules.OverlapsSolid(spot, .52f, own) && !LakeBridgeWalkableRules.BlocksHeroMovement(spot)) return true;
                 }
-            Assert.Fail("no room beside " + around);
-            return default;
+            spot = default;
+            return false;
         }
 
         [UnityTest]
@@ -132,9 +139,10 @@ namespace FantasyMerchant.Tests.PlayMode
 
             foreach (SceneryKind kind in new[] { SceneryKind.Tree, SceneryKind.Rock, SceneryKind.Log, SceneryKind.Grass })
             {
-                // One that stands apart, so the hero is next to nothing else of its kind.
+                // One that stands apart, so the hero is next to nothing else of its kind, and that can be walked up to.
                 SceneryGather.Thing thing = keeper.Things.Where(t => t.Kind == kind && t.Stands && (t.Solid || kind == SceneryKind.Grass))
-                    .OrderByDescending(t => keeper.Things.Where(o => o != t && o.Stands).Min(o => (o.Foot - t.Foot).sqrMagnitude)).FirstOrDefault();
+                    .OrderByDescending(t => keeper.Things.Where(o => o != t && o.Stands).Min(o => (o.Foot - t.Foot).sqrMagnitude))
+                    .FirstOrDefault(t => Room(t.Foot, t.Solid ? .6f : .1f, 1.9f, own, out _) && Room(t.Foot, 3f, 9f, own, out _));
                 if (thing == null) continue;
                 yield return Gather(keeper, hero, own, thing);
             }
@@ -204,6 +212,90 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.AreEqual(thing.Whole.name.Split('-')[0], thing.Art.sprite.name.Split('-')[0]);
             if (thing.Solid) Assert.IsTrue(thing.Solid.enabled);
             HeroInventorySystem.Instance.ClearAllBags();
+        }
+
+        [UnityTest]
+        public IEnumerator NothingGrows_OnGroundInUse_UntilItIsClearedAgain()
+        {
+            yield return Open("Main");
+            SceneryGather keeper = Object.FindObjectsByType<SceneryGather>(FindObjectsSortMode.None).Single(k => k.gameObject.scene == zone);
+            if (!City.BuildingSystem.Instance) Make("Town").AddComponent<City.BuildingSystem>();
+            FarmDecorationSystem.EnsureHost();
+            var town = (List<City.BuildingSystem.PlacedBuilding>)City.BuildingSystem.Instance.GetPlacedBuildings();
+            List<FarmDecorationPlacedEntry> laid = FarmDecorationSystem.Instance.GetPlacedEntries().ToList();
+            PlayerStats.Instance.transform.position = new Vector3(0f, 2f, 0f);
+
+            // Each stands far from the others, so one use of the ground covers one thing.
+            SceneryGather.Thing Lone(SceneryKind kind) => keeper.Things.Where(t => t.Kind == kind && t.Stands && t.Foot.magnitude > 6f)
+                .OrderByDescending(t => keeper.Things.Where(o => o != t).Min(o => (o.Foot - t.Foot).sqrMagnitude)).First();
+            SceneryGather.Thing tree = Lone(SceneryKind.Tree), rock = Lone(SceneryKind.Rock), log = Lone(SceneryKind.Log), grass = Lone(SceneryKind.Grass);
+            SceneryGather.Thing[] all = { tree, rock, log, grass };
+            Assert.IsTrue(BuiltGround.Occupied(zone, BuiltGround.Foot(AnimalFarmSystem.LivestockPenBuildingId, tree.Foot), out string what));
+            Assert.AreEqual("Clear the tree here first", what);
+
+            int day = days.TotalDaysElapsed;
+            foreach (SceneryGather.Thing thing in all.Take(3)) FarmGatherDepletionStore.MarkDepleted(zone.name + "~", thing.Foot * 10f, day);
+            yield return new WaitForSecondsRealtime(.6f);
+            Assert.IsTrue(all.Take(3).All(t => t.Gone));
+            Assert.IsTrue(tree.Art.enabled, "a stump is left");
+            Assert.IsTrue(SceneryGather.IsStump(tree.Solid));
+
+            var pen = new City.BuildingSystem.PlacedBuilding { instanceGuid = "gathertest", buildingId = AnimalFarmSystem.LivestockPenBuildingId, worldX = tree.Foot.x, worldY = tree.Foot.y, placementSceneName = "Main" };
+            town.Add(pen);
+            GameObject soil = Make("Soil"), meadow = Make("Meadow");
+            foreach (var (bed, at) in new[] { (soil, rock.Foot), (meadow, grass.Foot) })
+            {
+                SceneManager.MoveGameObjectToScene(bed, zone);
+                bed.transform.position = at;
+                bed.AddComponent<WorldFarmTile>().Configure(Vector3.one * WorldFarmTileRules.CellSize, WorldFarmTileState.Tilled);
+            }
+            Vector2Int cell = FarmDecorationGridRules.WorldToCell(log.Foot);
+            FarmDecorationSystem.Instance.ReplacePlacedEntriesForTests(laid.Append(new FarmDecorationPlacedEntry { instanceGuid = "gathertest", itemId = "GatherTest", cellX = cell.x, cellY = cell.y }).ToList());
+            yield return new WaitForSecondsRealtime(.6f);
+            Assert.IsTrue(grass.Gone, "grass is simply dug under");
+            Assert.IsFalse(tree.Art.enabled, "the stump shows through the pen");
+            Assert.IsFalse(tree.Solid.enabled, "an invisible stump stands in the pen");
+
+            int most = all.Max(t => SceneryGatherRules.Spec(t.Kind).RespawnDays);
+            days.ApplyLoadedTotalDaysElapsed(day += most * 3);
+            yield return new WaitForSecondsRealtime(.6f);
+            foreach (SceneryGather.Thing thing in all) Assert.IsTrue(thing.Gone && !thing.Art.enabled, thing.Id + " grew on ground in use");
+
+            town.Remove(pen);
+            Object.Destroy(soil);
+            Object.Destroy(meadow);
+            FarmDecorationSystem.Instance.ReplacePlacedEntriesForTests(laid);
+            yield return new WaitForSecondsRealtime(.6f);
+            foreach (SceneryGather.Thing thing in all) Assert.IsTrue(thing.Gone, thing.Id + " was back at once");
+            days.ApplyLoadedTotalDaysElapsed(day + most);
+            yield return new WaitForSecondsRealtime(.6f);
+            foreach (SceneryGather.Thing thing in all) Assert.IsTrue(thing.Stands && thing.Art.enabled, thing.Id + " never came back");
+        }
+
+        [UnityTest]
+        public IEnumerator DugSoil_IsFilledInWithTheShovel()
+        {
+            yield return Open("Main");
+            var controller = Object.FindFirstObjectByType<WorldFarmTillController>();
+            if (!controller) controller = Make("Till").AddComponent<WorldFarmTillController>();
+            GameObject bed = Make("Bed");
+            bed.transform.SetParent(controller.transform, false);
+            bed.transform.position = WorldFarmTileRules.CentreOf(new Vector2Int(4, -6));
+            var soil = bed.AddComponent<WorldFarmTile>();
+            soil.Configure(Vector3.one * WorldFarmTileRules.CellSize, WorldFarmTileState.Tilled);
+            yield return null;
+            Vector2 at = bed.transform.position;
+            Assert.IsTrue(BuiltGround.Covers(BuiltGround.In(zone), at, 0f));
+            Hold("Hoe");
+            soil.Interact();
+            yield return null;
+            Assert.IsTrue(bed, "the hoe leaves the bed alone");
+            Hold("Shovel");
+            soil.Interact();
+            yield return null;
+            Assert.IsFalse(bed, "the bed is still open");
+            Assert.AreEqual(99, EquipmentDurabilityStore.GetCurrent("Shovel"));
+            Assert.IsFalse(BuiltGround.Covers(BuiltGround.In(zone), at, 0f), "the ground is free again");
         }
 
         // The hero turned to the work, with arms that work and the tool in the hand.

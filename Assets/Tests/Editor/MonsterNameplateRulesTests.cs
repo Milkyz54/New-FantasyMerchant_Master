@@ -6,9 +6,7 @@ using UnityEngine;
 namespace FantasyMerchant.Tests.Editor
 {
     /// <summary>
-    /// The label over a monster's head carries the name and the id, because the id is what the drop
-    /// table and the spawn table are keyed by — reading it tells a playtester which row should have
-    /// paid out, not just what they killed.
+    /// The label under a monster's feet is its name, never its id.
     /// </summary>
     public class MonsterNameplateRulesTests
     {
@@ -47,18 +45,17 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void TheLabelShowsTheNameAndTheId()
+        public void TheLabelIsTheNameAlone()
         {
-            Assert.AreEqual(
-                "Slime" + MonsterNameplateRules.IdSeparator + "MS001",
-                MonsterNameplateRules.BuildLabel("MS001", RealNames()));
+            IReadOnlyDictionary<string, string> names = RealNames();
+            Assert.AreEqual("Slime", MonsterNameplateRules.BuildLabel("MS001", names));
+            foreach (string id in names.Keys) StringAssert.DoesNotContain(id, MonsterNameplateRules.BuildLabel(id, names));
         }
 
         [Test]
-        public void AnUnnamedId_ShowsTheIdAlone()
+        public void AnUnnamedId_IsUnknown_NotACode()
         {
-            // "Unknown · MS099" would read as two facts where there is one.
-            Assert.AreEqual("MS099", MonsterNameplateRules.BuildLabel("MS099", RealNames()));
+            Assert.AreEqual(MonsterNameplateRules.UnknownName, MonsterNameplateRules.BuildLabel("MS099", RealNames()));
         }
 
         [Test]

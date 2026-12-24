@@ -47,9 +47,16 @@ namespace FantasyMerchant.Map
                 float width = shop.Picture.sprite.bounds.size.x - Eaves;
                 WorldArt.Block(shop.gameObject, new Vector2(width, WallDepth), new Vector2(0f, Doorstep + WallDepth * .5f));
             }
+
+            // E works from a step away, not only with the nose against the door.
+            if (door.TryGetComponent(out BoxCollider2D use) && use.isTrigger)
+                use.size = new Vector2(use.size.x, Mathf.Max(use.size.y, UseDepth / door.transform.lossyScale.y));
         }
 
         private const float WallDepth = 3.2f;
+
+        // How deep the ground is on which the door can be used, to both sides of it.
+        private const float UseDepth = 4.4f;
 
         // How far roof and ground shadow reach past the walls, both sides together.
         private const float Eaves = .5f;

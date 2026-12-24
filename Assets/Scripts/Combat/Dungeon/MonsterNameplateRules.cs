@@ -8,16 +8,12 @@ namespace FantasyMerchant.Combat.Dungeon
     /// written out again here — the drop table drifting out of sync with the spawn table is exactly
     /// what made floors 3-10 pay nothing (§P3), and a second copy of the names would drift the same way.
     ///
-    /// The label carries the id as well as the name ("Slime · MS001") because the id is what the drop
-    /// table, the spawn table and the design doc are all keyed by. Reading "Slime" tells you what you
-    /// killed; reading "MS001" tells you which row should have paid out.
+    /// The label is the name alone (owner, 2026-12-24); the ids stay in the tables.
     /// </summary>
     public static class MonsterNameplateRules
     {
         /// <summary>Shown when the CSV has no row for the id, so an unknown monster is still identifiable.</summary>
         public const string UnknownName = "Unknown";
-
-        public const string IdSeparator = " · ";
 
         /// <summary>
         /// Reads MonsterID → name from the Fixed_Monster_Types CSV text. Column 0 is the id and
@@ -74,21 +70,6 @@ namespace FantasyMerchant.Combat.Dungeon
         }
 
         /// <summary>The text that goes under the monster's feet.</summary>
-        public static string BuildLabel(string monsterTypeId, IReadOnlyDictionary<string, string> names)
-        {
-            if (string.IsNullOrWhiteSpace(monsterTypeId))
-            {
-                return UnknownName;
-            }
-
-            string id = monsterTypeId.Trim();
-            string name = ResolveDisplayName(id, names);
-
-            // An id with no name still shows the id alone rather than "Unknown · MS099", which would
-            // read as two pieces of information when there is only one.
-            return string.Equals(name, UnknownName, StringComparison.Ordinal)
-                ? id
-                : name + IdSeparator + id;
-        }
+        public static string BuildLabel(string monsterTypeId, IReadOnlyDictionary<string, string> names) => ResolveDisplayName(monsterTypeId, names);
     }
 }

@@ -55,7 +55,7 @@ namespace FantasyMerchant.Tests.Editor
         public void Catalog_TryGetPair_ReturnsKnownEntry()
         {
             Assert.IsTrue(BuildingSynergyPairsCatalog.TryGetPair("SY006", out BuildingSynergyPairJson pair));
-            Assert.AreEqual("รีสอร์ทเมืองแฟนตาซี", pair.synergyName);
+            Assert.AreEqual("Fantasy City Resort", pair.synergyName);
             Assert.AreEqual("TourismMultiplier", pair.bonusType);
             Assert.AreEqual(0.15f, pair.bonusValue, 0.0001f);
         }

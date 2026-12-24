@@ -33,7 +33,7 @@ namespace FantasyMerchant.Tools.Editor
                 return;
             }
 
-            // Two sauces, and one each of Merchant Helm 01, Merchant Armor 03, Steel Sword and Magic Shield.
+            // Two sauces, and one each of Merchant Hat, Iron-Woven Coat, Steel Sword and Magic Shield.
             var parts = new Dictionary<string, int>
             {
                 { "Tomato", 10 }, { "WoodLog", 3 }, { "IronOre", 2 }, { "SteelBar", 2 }, { "SilverOre", 5 }, { "Crystal", 1 }
@@ -152,7 +152,7 @@ namespace FantasyMerchant.Tools.Editor
 
             HeroInventorySaveBridge.CaptureAndSave();
             HeroProgressionSaveBridge.CaptureAndSave();
-            Debug.Log("[BAL-1] Four rare tools and Merchant Ring 02 are in the bag, a ring waits in the Dragon Knight's; every hero is unlocked.");
+            Debug.Log("[BAL-1] Four rare tools and Merchant's Silver Ring are in the bag, a ring waits in the Dragon Knight's; every hero is unlocked.");
         }
 
         private static bool RequirePlayMode()

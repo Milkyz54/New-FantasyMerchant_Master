@@ -3,6 +3,7 @@ using FantasyMerchant.Map;
 using FantasyMerchant.World;
 using FantasyMerchant.UI;
 using System.Collections;
+using System.Linq;
 using FantasyMerchant.Ambient;
 using NUnit.Framework;
 using FantasyMerchant.Environment;
@@ -44,7 +45,7 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator VisibleResident_SpeaksThaiAndStopsWhenWeatherChanges()
+        public IEnumerator VisibleResident_SpeaksAndStopsWhenWeatherChanges()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/CityIndoor.unity",
                 new LoadSceneParameters(LoadSceneMode.Additive));
@@ -79,10 +80,10 @@ namespace FantasyMerchant.Tests.PlayMode
                 var line = GameObject.Find("ResidentLine");
                 Assert.IsNotNull(line, $"main={Camera.main} camera={cam.transform.position}, first={crowd.GetChild(0).position}, blocked={FantasyMerchant.UI.InteractionHintSuppressRules.ShouldSuppressHintsRuntime()}, hero={FantasyMerchant.UI.HeroSpeechBubbleSingleActiveGuardRules.HasActiveBubble}, sky={weather.CurrentWeather}");
                 Text label = line.GetComponent<Text>();
-                Assert.IsTrue(label.font.HasCharacter('ก'), label.font.name);
+                Assert.IsFalse(label.text.Any(c => c > 127), label.text);
                 Assert.IsFalse(label.raycastTarget);
                 Assert.IsTrue(label.cachedTextGenerator.vertexCount > 4);
-                StringAssert.IsMatch("หนาว|กองไฟ|เตาผิง|ซุป|หิมะ", label.text);
+                StringAssert.IsMatch("(?i)cold|bonfire|fireplace|soup|snow", label.text);
                 weather.RestoreSavedWeather(WeatherType.Scorching);
                 yield return null;
                 yield return null;
@@ -192,7 +193,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     foreach (var delta in directions)
                     {
                         var q = p + delta;
-                        if (q.x < -70 || q.x > 2 || q.y < -32 || q.y > 24 || visited.Contains(q)) continue;
+                        if (q.x < -70 || q.x > 2 || q.y < -54 || q.y > 24 || visited.Contains(q)) continue;
                         Vector2 to = (Vector2)q * .5f;
                         if (WorldMovementBlockingRules.ResolveMovement((Vector2)p * .5f, to, radius,
                             player.GetInstanceID(), col) == to) cells.Enqueue(q);

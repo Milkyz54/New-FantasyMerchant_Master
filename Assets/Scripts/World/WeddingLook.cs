@@ -7,7 +7,8 @@ namespace FantasyMerchant.World
 {
     /// <summary>
     /// The wedding couple in suit and gown, from Resources/PixelArt/Wedding (painted by Doc/Dev/PixelArt/couple.py, hands.py, kiss.py and wedding.py).
-    /// The hero's pictures hold numbers instead of colours wherever the player had a choice; they are dyed here.
+    /// The hero's pictures hold numbers instead of colours wherever the player had a choice; they are dyed here. The hands hold numbers only,
+    /// so one set of them serves everybody. All sizes are in pixels of the stage.
     /// </summary>
     public static class WeddingLook
     {
@@ -25,14 +26,15 @@ namespace FantasyMerchant.World
         public const int KissFrames = 48, KissTouch = 24, KissClosest = 30, KissStays = 34, KissParted = 46;
         /// <summary>One picture of the kiss, and the column its lips are over in every frame.</summary>
         public const int KissWidth = 250, KissHeight = 236, LipsColumn = 178;
-        private const int TakingRow = 6, GivingRow = 5, KissRow = 8;          // frames side by side on the sheet
 
-        private const byte Numbered = 254;
+        private const byte Numbered = 254, HandNumber = 253;
         private const int GlassesExtra = 1, PatchExtra = 6;
 
         private static List<(MerchantLook.Dye kind, Color32[] colours)> dyes;
         private static Dictionary<string, bool> ladies;
-        private static readonly Dictionary<string, (Color32[] pixels, int width, int height)> sheets = new();
+        private static Dictionary<string, string[]> hands;
+        private static readonly Dictionary<string, byte[]> books = new();
+        private static Texture2D opened;
 
         /// <summary>Can this person be shown at the altar?</summary>
         public static bool Knows(string npcId) => Load() && !string.IsNullOrWhiteSpace(npcId) && ladies.ContainsKey(npcId.Trim());
@@ -50,17 +52,24 @@ namespace FantasyMerchant.World
         public static Texture2D Spouse(string npcId, Pose pose) => Cell("npc_" + npcId.Trim(), pose, default, IsLady(npcId), null);
 
         /// <summary>The hero's hand: in the first frame thumb and finger hold the ring, in the last they have let go.</summary>
-        public static Texture2D GivingHand(MerchantChoice look, int frame) => Frame("give_" + (look.Lady ? 'd' : 'g'), frame, HandFrames, GivingRow, Giving, look);
+        public static Texture2D GivingHand(MerchantChoice look, int frame) => Hand("give_", look.Lady, "hero", frame, HandFrames, Giving, look);
 
         /// <summary>The hand that takes the ring: at ease to held out, then once more as many with the ring on the finger.</summary>
-        public static Texture2D TakingHand(string npcId, int frame) => Frame("take_" + npcId.Trim(), frame, HandFrames * 2, TakingRow, Taking, default);
+        public static Texture2D TakingHand(string npcId, int frame) => Hand("take_", IsLady(npcId), npcId.Trim(), frame, HandFrames * 2, Taking, default);
 
         public static Texture2D HeroKiss(MerchantChoice look, int frame) => Kissing(HeroPicture(look), frame, look, look.Lady ? "kiss_veil_hero" : null, Worn(look));
 
         public static Texture2D SpouseKiss(string npcId, int frame) => Kissing("npc_" + npcId.Trim(), frame, default, IsLady(npcId) ? "kiss_veil_spouse" : null, null);
 
-        /// <summary>Lets go of the sheets the frames were cut from.</summary>
-        public static void Forget() => sheets.Clear();
+        /// <summary>Lets go of the files the frames were taken from.</summary>
+        public static void Forget()
+        {
+            books.Clear();
+            if (!opened) return;
+            if (Application.isPlaying) UnityEngine.Object.Destroy(opened);
+            else UnityEngine.Object.DestroyImmediate(opened);
+            opened = null;
+        }
 
         /// <summary>One step of the walk down the carpet: 0 stands, 1 and 2 step.</summary>
         public static Texture2D SpouseWalk(string npcId, int step) => Whole($"walk_{npcId.Trim()}-{step}", default);
@@ -73,37 +82,43 @@ namespace FantasyMerchant.World
             return from && Load() ? Finish(Dyed(from, 0, from.width, from.height, look), from.width, from.height, picture) : null;
         }
 
-        private static Texture2D Frame(string picture, int frame, int frames, int row, RectInt box, MerchantChoice look)
+        /// <summary>A hand in this person's colours. Pixels are numbers from 1; the palette says a colour, or #n for one of the player's own.</summary>
+        private static Texture2D Hand(string movement, bool lady, string who, int frame, int frames, RectInt box, MerchantChoice look)
         {
             frame = Mathf.Clamp(frame, 0, frames - 1);
-            return Cut(picture, frame, row, box.width, box.height, look) is { } to ? Finish(to, box.width, box.height, picture + "_" + frame) : null;
+            if (!Load() || !hands.TryGetValue(who, out string[] paints) || Open(movement + (lady ? 'd' : 'g'), frame) is not { } to) return null;
+            var palette = new Color32[paints.Length];
+            for (int i = 0; i < palette.Length; i++) palette[i] = paints[i][0] == '#' ? Dyed(int.Parse(paints[i].Substring(1), CultureInfo.InvariantCulture), look) : Colour(paints[i]);
+            for (int i = 0; i < to.Length; i++) to[i] = to[i].a == HandNumber ? palette[to[i].r - 1] : default;
+            return Finish(to, box.width, box.height, movement + who + "_" + frame);
         }
 
         private static Texture2D Kissing(string who, int frame, MerchantChoice look, string veil, string extra)
         {
             frame = Mathf.Clamp(frame, 0, KissFrames - 1);
-            Color32[] Layer(string picture) => Cut(picture, frame, KissRow, KissWidth, KissHeight, look);
-            if (Layer("kiss_" + who) is not { } to) return null;
-            if (extra != null && Layer("kiss_" + extra) is { } worn) Over(to, worn);
-            if (veil != null && Layer(veil) is { } sheer) Over(to, sheer);
+            if (!Load() || Open("kiss_" + who, frame) is not { } to) return null;
+            for (int i = 0; i < to.Length; i++) if (to[i].a == Numbered) to[i] = Dyed(to[i].r + to[i].g * 256, look);
+            if (extra != null && Open("kiss_" + extra, frame) is { } worn) Over(to, worn);
+            if (veil != null && Open(veil, frame) is { } sheer) Over(to, sheer);
             return Finish(to, KissWidth, KissHeight, "kiss_" + who + "_" + frame);
         }
 
-        /// <summary>One frame of a sheet. Sheets are PNG files named .bytes, unpacked here, so the finished game stores them small.</summary>
-        private static Color32[] Cut(string picture, int frame, int row, int w, int h, MerchantChoice look)
+        /// <summary>One frame of a movement. A .bytes file holds how many there are, how long each one is, and then the frames as small PNG pictures.</summary>
+        private static Color32[] Open(string book, int frame)
         {
-            if (!Load()) return null;
-            if (!sheets.TryGetValue(picture, out var sheet))
+            if (!books.TryGetValue(book, out byte[] all))
             {
-                var file = Resources.Load<TextAsset>(Folder + picture);
+                var file = Resources.Load<TextAsset>(Folder + book);
                 if (!file) return null;
-                var from = new Texture2D(2, 2, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave };
-                from.LoadImage(file.bytes);
-                sheets[picture] = sheet = (from.GetPixels32(), from.width, from.height);
-                if (Application.isPlaying) UnityEngine.Object.Destroy(from);
-                else UnityEngine.Object.DestroyImmediate(from);
+                books[book] = all = file.bytes;
             }
-            return Dyed(sheet.pixels, sheet.width, frame % row * w, sheet.height - (frame / row + 1) * h, w, h, look);
+            int count = BitConverter.ToInt32(all, 0), at = 4 + count * 4;
+            if (frame >= count) return null;
+            for (int i = 0; i < frame; i++) at += BitConverter.ToInt32(all, 4 + i * 4);
+            var one = new byte[BitConverter.ToInt32(all, 4 + frame * 4)];
+            Buffer.BlockCopy(all, at, one, 0, one.Length);
+            if (!opened) opened = new Texture2D(2, 2, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave };
+            return opened.LoadImage(one) ? opened.GetPixels32() : null;
         }
 
         private static Texture2D Cell(string picture, Pose pose, MerchantChoice look, bool veiled, string extra)
@@ -128,14 +143,21 @@ namespace FantasyMerchant.World
                 for (int column = 0; column < w; column++)
                 {
                     Color32 p = all[(y + row) * width + x + column];
-                    if (p.a == Numbered)
-                    {
-                        var (kind, colours) = dyes[p.r + p.g * 256];
-                        p = colours[kind switch { MerchantLook.Dye.Skin => look.Skin, MerchantLook.Dye.Hair => look.HairColour, _ => look.Shirt }];
-                    }
-                    to[row * w + column] = p;
+                    to[row * w + column] = p.a == Numbered ? Dyed(p.r + p.g * 256, look) : p;
                 }
             return to;
+        }
+
+        private static Color32 Dyed(int number, MerchantChoice look)
+        {
+            var (kind, colours) = dyes[number];
+            return colours[kind switch { MerchantLook.Dye.Skin => look.Skin, MerchantLook.Dye.Hair => look.HairColour, _ => look.Shirt }];
+        }
+
+        private static Color32 Colour(string hex)
+        {
+            int rgb = int.Parse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+            return new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
         }
 
         private static void Over(Color32[] to, Color32[] sheer)
@@ -153,7 +175,7 @@ namespace FantasyMerchant.World
         {
             var picture = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "Wedding_" + name, hideFlags = HideFlags.DontSave };
             picture.SetPixels32(pixels);
-            picture.Apply(false, false);
+            picture.Apply(false, Application.isPlaying);                        // there are many: in the game they lie with the graphics card only
             return picture;
         }
 
@@ -164,20 +186,19 @@ namespace FantasyMerchant.World
             if (!list) return false;
             var found = new List<(MerchantLook.Dye, Color32[])>();
             var who = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            var palettes = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
             foreach (string line in list.text.Split('\n'))
             {
                 string[] part = line.Trim().Split(' ');
                 if (part.Length == 3 && part[0] == "who") who[part[1]] = part[2] == "1";
+                if (part[0] == "hand") { palettes[part[1]] = part[2..]; continue; }
                 if (part.Length != MerchantLook.Choices + 1) continue;
                 var colours = new Color32[MerchantLook.Choices];
-                for (int i = 0; i < colours.Length; i++)
-                {
-                    int rgb = int.Parse(part[i + 1], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-                    colours[i] = new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
-                }
+                for (int i = 0; i < colours.Length; i++) colours[i] = Colour(part[i + 1]);
                 found.Add(((MerchantLook.Dye)Enum.Parse(typeof(MerchantLook.Dye), part[0], true), colours));
             }
             ladies = who;
+            hands = palettes;
             dyes = found;
             return true;
         }

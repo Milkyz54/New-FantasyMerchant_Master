@@ -113,31 +113,6 @@ def farm():
         for y in range(13, 50, 6): b(6, y, 40, 3, '9b6846'); b(6, y + 3, 40, 1, '5e3a26')
         keep(name, 26, 54)
     plot('plot_Empty')
-    # animal pen, seen with the back rail behind the animals and an open gate in front
-    begin(88, 108); g = 104
-    kit.d.rounded_rectangle((4, 22, 83, g - 1), radius=6, fill=c('a97a4b')); kit.d.rounded_rectangle((6, 24, 81, g - 3), radius=5, fill=c('cf9f5c'))
-    for _ in range(330):
-        x = R(8, 76); y = R(28, g - 6); l([(x, y), (x + R(-4, 4), y + R(-1, 1))], pick(['e5c471', 'f0d488', 'c0943f', 'b98a3b', 'dcb560']))
-    for _ in range(12): x = R(10, 76); y = R(34, g - 8); o(x, y, 3, 2, 'a97a4b')
-    def rail(x0, x1, y):
-        for x in range(x0, x1 + 1, 14): b(x, y - 15, 5, 17, ink); b(x + 1, y - 14, 3, 15, oak); b(x + 1, y - 14, 1, 15, hi); b(x, y - 16, 5, 2, wood)
-        for dy in (11, 5): b(x0, y - dy, x1 - x0 + 4, 4, ink); b(x0, y - dy, x1 - x0 + 4, 2, 'd0965d'); b(x0, y - dy, x1 - x0 + 4, 1, hi)
-    rail(1, 80, 24)
-    # field shelter
-    b(8, 12, 40, 32, ink); siding(9, 13, 38, 30, 'plank'); b(12, 24, 32, 20, '5b3a2c'); poly([(3, 18), (12, 0), (44, 0), (53, 18), (53, 22), (3, 22)], ink); tiles(12, 1, 33, 20, ROOFS['red'], 3); b(12, 38, 32, 6, 'e5c471'); b(12, 38, 32, 1, 'f6e09a')
-    # trough, hay, water
-    b(55, 30, 25, 11, ink); b(56, 31, 23, 9, 'd0965d'); b(57, 31, 21, 4, '4fb2dc'); b(58, 31, 9, 1, 'd4f2ff')
-    b(57, g - 30, 20, 13, ink); b(58, g - 29, 18, 11, 'd8ac57')
-    for _ in range(22): x = R(59, 73); y = R(g - 28, g - 20); l([(x, y), (x + 2, y - 1)], pick(['f1d480', 'b98a3b']))
-    b(63, g - 30, 1, 13, 'b4483c'); b(70, g - 30, 1, 13, 'b4483c')
-    for x in (0, 82):
-        for y in range(30, g - 6, 13): b(x, y, 6, 15, ink); b(x + 1, y + 1, 4, 13, 'd0965d'); b(x + 1, y + 1, 1, 13, hi)
-        b(x, 24, 1, g - 30, ink)
-    for x in (0, 80): b(x, g - 22, 8, 22, ink); b(x + 1, g - 21, 6, 20, oak); b(x + 1, g - 21, 2, 20, hi); o(x + 3.5, g - 23, 4, 3, ink); o(x + 3.5, g - 23, 3, 2, 'be5046')
-    # gate leaves folded open
-    for x, s in ((8, 1), (79, -1)):
-        poly([(x, g - 15), (x + s * 9, g - 9), (x + s * 9, g + 2), (x, g - 3)], ink); poly([(x + s, g - 13), (x + s * 8, g - 8), (x + s * 8, g), (x + s, g - 4)], 'd0965d')
-    keep('pen', 44, g)
     # fences used round gardens
     begin(48, 22)
     for x in (2, 14, 26, 38): b(x, 3, 7, 19, ink); b(x + 1, 4, 5, 17, 'f3e7cf'); b(x + 1, 4, 2, 17, 'ffffff'); poly([(x, 4), (x + 3, 0), (x + 6, 4)], ink); poly([(x + 1, 4), (x + 3, 1), (x + 5, 4)], 'f3e7cf')
@@ -215,36 +190,5 @@ def props():
     b(10, 6, 2, 22, 'b4483c'); b(24, 6, 2, 22, 'b4483c'); o(18, 7, 16, 4, 'e5c471'); shade(18, 27, 17, 2); keep('hay', 18, 28)
 
 
-def gates():
-    def arch(name, label, post, W=84, H=78, top=None, vines=False, lamps=True, face='573643', sym=None):
-        begin(W, H); g = H - 6; m = W // 2
-        for x in (6, W - 18):
-            b(x, 24, 12, g - 24, ink); siding(x + 1, 25, 10, g - 27, post); b(x - 2, g - 7, 16, 8, ink); b(x - 1, g - 6, 14, 6, 'a8a3a4'); b(x - 1, g - 6, 14, 1, 'd8d2c8')
-        b(0, 16, W, 11, ink); b(1, 17, W - 2, 9, oak); b(1, 17, W - 2, 2, hi); b(1, 24, W - 2, 2, wood)
-        if top: poly([(0, 18), (10, 4), (W - 11, 4), (W - 1, 18)], ink); tiles(10, 5, W - 20, 12, ROOFS[top], 4)
-        board(m, 24, label, face, pad=4)
-        if sym: medallion(sym, m, 13, 11)
-        if lamps:
-            for x in (12, W - 13): lantern(x, 38)
-        if vines:
-            for i in range(46): x = pick([R(3, 19), R(W - 20, W - 4), R(0, W - 1)]); y = R(10, 26) if 20 < x < W - 20 else R(12, 58); o(x, y, 3, 2, pick(['2f6540', '4b8b3b', '7fc04d', '3f7a48']))
-            board(m, 24, label, face, pad=4)
-            if sym: medallion(sym, m, 13, 11)
-            for x, y in [(8, 30), (W - 12, 44), (14, 50), (W - 8, 26)]: o(x, y, 2, 2, 'ff9db0')
-        shade(12, g, 11, 3); shade(W - 13, g, 11, 3); keep(name, m, g)
-    arch('gate_forest', 'FOREST', 'log', vines=True, face='24483a', sym='leaf'); arch('gate_market', 'MARKET', 'brick', top='red', sym='coin')
-    arch('gate_home', 'HOME', 'log', top='orange', sym='home'); arch('gate_lake', 'LAKE', 'plank', top='blue', face='24506b', sym='fish')
-    begin(96, 92); g = 84
-    for x, y, r in [(20, 60, 21), (76, 60, 21), (30, 34, 21), (66, 34, 21), (48, 24, 20), (12, 74, 13), (84, 74, 13)]:
-        o(x, y, r + 1, r + 1, ink)
-    for x, y, r in [(20, 60, 21), (76, 60, 21), (30, 34, 21), (66, 34, 21), (48, 24, 20), (12, 74, 13), (84, 74, 13)]:
-        for i, cl in enumerate(['4a4353', '5f5866', '7a7380', '938c93']): o(x - i * 2, y - i * 2, r - i * 4, r - i * 4, cl)
-    o(48, 58, 23, 24, ink); b(25, 58, 47, 27, ink); o(48, 60, 18, 19, '15111f'); b(30, 60, 37, 24, '15111f')
-    for x in (22, 70): b(x, 52, 4, 14, wood); o(x + 2, 48, 4, 6, 'e2562a'); o(x + 2, 49, 2, 4, 'ffd24d')
-    o(48, 30, 10, 9, ink); o(48, 29, 9, 8, 'efe8d8'); b(43, 28, 4, 4, ink); b(50, 28, 4, 4, ink); b(44, 35, 9, 4, 'efe8d8')
-    for x in (45, 48, 51): b(x, 36, 1, 3, ink)
-    board(48, 74, 'DUNGEON', '2a2238', pad=3); shade(48, g, 46, 6); keep('gate_dungeon', 48, g)
-
-
 def make_nature():
-    ground_tiles(); plants(); farm(); props(); gates()
+    ground_tiles(); plants(); farm(); props()

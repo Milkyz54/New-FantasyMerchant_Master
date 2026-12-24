@@ -156,6 +156,9 @@ namespace FantasyMerchant.Farm
             tilledCells.Clear();
         }
 
+        /// <summary>The bed here was filled in: the cell can be dug again.</summary>
+        internal void Forget(Vector2Int cell) => tilledCells.Remove(cell);
+
         /// <summary>§WorldFarmTile save — prevent re-till on restored cells.</summary>
         internal void RegisterRestoredTilledCell(Vector2Int cell)
         {
@@ -175,7 +178,7 @@ namespace FantasyMerchant.Farm
                     continue;
                 }
 
-                if (h.CompareTag("Player") || h.transform.CompareTag("Player"))
+                if (h.CompareTag("Player") || h.transform.CompareTag("Player") || SceneryGather.IsStump(h))
                 {
                     continue;
                 }

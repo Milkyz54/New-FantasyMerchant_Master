@@ -11,7 +11,7 @@ namespace FantasyMerchant.Map
     [DisallowMultipleComponent]
     public sealed class LakeShoreLife : MonoBehaviour
     {
-        /// <summary>From the forest gate to the shop, the pier and along the sand on both sides.</summary>
+        /// <summary>From the foot of the hill to the shop, the pier and along the sand on both sides.</summary>
         public static readonly WorldPath[] Paths =
         {
             new(true, new(0f, 15f), new(.2f, 10f), new(0f, 6.6f), new(.5f, 3.6f), new(-.4f, 1.2f), new(1.6f, -1.6f), new(4f, -4.2f), new(5.6f, -5f)),
@@ -31,10 +31,10 @@ namespace FantasyMerchant.Map
 
         private static readonly Vector2[] Palms =
         {
-            new(-31, 6.6f), new(-28.8f, 8.4f), new(-21.6f, 6.5f), new(-19.4f, 8.6f), new(-16.2f, 7.4f), new(-12, 8.2f), new(-8, 7.1f), new(-4.3f, 8.2f),
+            new(-31, 6.6f), new(-28.8f, 8.4f), new(-21.6f, 6.5f), new(-19.4f, 8.6f), new(-16.2f, 7.4f), new(-14.4f, 8.6f),
             new(4.2f, 8), new(6.4f, 6.4f), new(13.8f, 8.1f), new(16.4f, 6.4f), new(25.4f, 6.2f), new(28.6f, 8), new(31.6f, 6.6f),
             new(-31.4f, -1.6f), new(-30.2f, -6.8f), new(-26.6f, -3.6f), new(-25.4f, -8.9f), new(-21.2f, -7.4f), new(-17, -9.4f), new(-12.4f, -8.9f), new(-7.8f, -9.6f),
-            new(-3.2f, -8.9f), new(-.4f, -9.6f), new(-23.2f, -2.4f), new(-6.2f, 3.6f), new(14.2f, .7f), new(25.4f, .8f), new(-9.9f, -7.3f),
+            new(-3.2f, -8.9f), new(-.4f, -9.6f), new(-23.2f, -2.4f), new(14.2f, .7f), new(25.4f, .8f), new(-9.9f, -7.3f),
             new(34f, 1f), new(43.6f, .9f), new(50.6f, 1.2f), new(38.6f, 6.8f), new(-34.6f, -4.4f), new(-39.4f, -6.6f), new(-51f, -1f), new(-30.6f, -14.4f), new(-40.4f, -14.8f), new(-51.2f, -14.6f), new(-8.2f, -15.4f),
         };
 
@@ -46,7 +46,7 @@ namespace FantasyMerchant.Map
             ("boulder2", new(8.3f, -.35f), new(2.2f, .7f)), ("boulder1", new(6.1f, -2.7f), new(1.2f, .5f)), ("boulder0", new(-29.4f, -3.9f), new(1.8f, .6f)),
             ("boulder2", new(-23.4f, 4.3f), new(2.2f, .7f)), ("boulder0", new(5.6f, -9.7f), new(1.8f, .6f)), ("boulder0", new(12.6f, 5.6f), new(1.8f, .6f)),
             ("boulder1", new(27.2f, 5.4f), new(1.2f, .5f)), ("boulder1", new(-15.2f, -7.4f), new(1.2f, .5f)), ("boulder0", new(-28.6f, 4.9f), new(1.8f, .6f)),
-            ("hibiscus0", new(-2.7f, 6.9f), new(1.4f, .45f)), ("hibiscus1", new(2.9f, 6.9f), new(1.4f, .45f)), ("hibiscus2", new(-10, 5.7f), new(1.4f, .45f)),
+            ("hibiscus0", new(-14.2f, 6.3f), new(1.4f, .45f)), ("hibiscus1", new(2.9f, 6.9f), new(1.4f, .45f)), ("hibiscus2", new(4.9f, 5.2f), new(1.4f, .45f)),
             ("hibiscus0", new(18.4f, 6), new(1.4f, .45f)), ("hibiscus1", new(-18.4f, 6.2f), new(1.4f, .45f)), ("hibiscus2", new(12.6f, 6.9f), new(1.4f, .45f)),
             ("hibiscus1", new(-10, -8.2f), new(1.4f, .45f)), ("hibiscus0", new(-19.4f, -6.2f), new(1.4f, .45f)), ("hibiscus2", new(-28, -8.2f), new(1.4f, .45f)),
             ("hibiscus0", new(-.8f, -8.4f), new(1.4f, .45f)), ("hibiscus2", new(22.4f, 5.7f), new(1.4f, .45f)), ("hibiscus0", new(30, 5.2f), new(1.4f, .45f)),
@@ -100,7 +100,7 @@ namespace FantasyMerchant.Map
         {
             if (point.x > 5.4f && point.y < 1.2f || point.x > 1f && point.y < -1.8f || point.y < -10f && point.y < LakeHillLayoutRules.CoastAt(point.x) + 1f) return true;
             if (point.x < -8.3f && point.x > -20f && Mathf.Abs(point.y - 1.7f) < 3.7f) return true;
-            if (Mathf.Abs(point.x) < 2.4f && point.y > 4.6f) return true;
+            if (Mathf.Abs(point.x) < 2.4f && point.y > 4.6f || ZoneGate.Covers("gate_forest", LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition, point)) return true;
             foreach (WorldPath path in Paths) if (path.Near(point, .35f)) return true;
             return false;
         }

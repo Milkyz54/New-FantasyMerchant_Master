@@ -3,7 +3,7 @@
   "names": [
     {
       "id": "AR-AC01",
-      "nameEn": "AC Helm 01"
+      "nameEn": "Leather Cap"
     },
     {
       "id": "AR-AC02",
@@ -11,71 +11,71 @@
     },
     {
       "id": "AR-AC03",
-      "nameEn": "AC Armor 03"
+      "nameEn": "Iron-Studded Leather"
     },
     {
       "id": "AR-AS01",
-      "nameEn": "Assassin Helm 01"
+      "nameEn": "Black Hood"
     },
     {
       "id": "AR-AS02",
-      "nameEn": "Assassin Armor 02"
+      "nameEn": "Sneaking Suit"
     },
     {
       "id": "AR-AS03",
-      "nameEn": "Assassin Armor 03"
+      "nameEn": "Shadow Suit"
     },
     {
       "id": "AR-DK01",
-      "nameEn": "Dragon Knight Helm 01"
+      "nameEn": "Dragon Iron Helm"
     },
     {
       "id": "AR-DK02",
-      "nameEn": "Dragon Knight Armor 02"
+      "nameEn": "Dragon Armor"
     },
     {
       "id": "AR-DK03",
-      "nameEn": "Dragon Knight Armor 03"
+      "nameEn": "Ancient Dragon Armor"
     },
     {
       "id": "AR-DK04",
-      "nameEn": "Dragon Knight Armor 04"
+      "nameEn": "Dragon Tongue Armor"
     },
     {
       "id": "AR-MC01",
-      "nameEn": "Merchant Helm 01"
+      "nameEn": "Merchant Hat"
     },
     {
       "id": "AR-MC02",
-      "nameEn": "Merchant Armor 02"
+      "nameEn": "Cloth Coat"
     },
     {
       "id": "AR-MC03",
-      "nameEn": "Merchant Armor 03"
+      "nameEn": "Iron-Woven Coat"
     },
     {
       "id": "AR-MG01",
-      "nameEn": "Mage Helm 01"
+      "nameEn": "Wizard Hat"
     },
     {
       "id": "AR-MG02",
-      "nameEn": "Mage Armor 02"
+      "nameEn": "Wizard Robe"
     },
     {
       "id": "AR-MG03",
-      "nameEn": "Mage Armor 03"
+      "nameEn": "Silverweave Robe"
     },
     {
       "id": "AR-MG04",
-      "nameEn": "Mage Armor 04"
+      "nameEn": "Crystal Robe"
     },
     {
       "id": "AR-PL01",
-      "nameEn": "Paladin Armor 01"
+      "nameEn": "Wooden Shield"
     },
     {
       "id": "AR-PL02",
-      "nameEn": "Paladin Armor 02"
+      "nameEn": "Iron Shield"
     },
     {
       "id": "AR-PL03",
@@ -83,19 +83,19 @@
     },
     {
       "id": "AR-PL04",
-      "nameEn": "Paladin Armor 04"
+      "nameEn": "Holy Shield"
     },
     {
       "id": "AR-PL05",
-      "nameEn": "Paladin Helm 05"
+      "nameEn": "Knight's Helm"
     },
     {
       "id": "AR-PL06",
-      "nameEn": "Paladin Helm 06"
+      "nameEn": "Holy Silver Helm"
     },
     {
       "id": "AR-WR01",
-      "nameEn": "Warrior Helm 01"
+      "nameEn": "Iron Helm"
     },
     {
       "id": "AR-WR02",
@@ -103,131 +103,131 @@
     },
     {
       "id": "AR-WR03",
-      "nameEn": "Warrior Armor 03"
+      "nameEn": "Steel Armor"
     },
     {
       "id": "AR-WR04",
-      "nameEn": "Warrior Armor 04"
+      "nameEn": "Silver Armor"
     },
     {
       "id": "RG-AR01",
-      "nameEn": "Archer Ring 01"
+      "nameEn": "Archer's Ring"
     },
     {
       "id": "RG-AR02",
-      "nameEn": "Archer Ring 02"
+      "nameEn": "Archer's Crystal Ring"
     },
     {
       "id": "RG-AS01",
-      "nameEn": "Assassin Ring 01"
+      "nameEn": "Shadow Ring"
     },
     {
       "id": "RG-AS02",
-      "nameEn": "Assassin Ring 02"
+      "nameEn": "Slayer's Ring"
     },
     {
       "id": "RG-DK01",
-      "nameEn": "Dragon Knight Ring 01"
+      "nameEn": "Dragon Ring"
     },
     {
       "id": "RG-DK02",
-      "nameEn": "Dragon Knight Ring 02"
+      "nameEn": "Dragon Tongue Ring"
     },
     {
       "id": "RG-GL01",
-      "nameEn": "Ring 01"
+      "nameEn": "Adventurer's Ring"
     },
     {
       "id": "RG-GL02",
-      "nameEn": "Ring 02"
+      "nameEn": "Farmer's Ring"
     },
     {
       "id": "RG-GL03",
-      "nameEn": "Ring 03"
+      "nameEn": "Angler's Ring"
     },
     {
       "id": "RG-GL04",
-      "nameEn": "Ring 04"
+      "nameEn": "Ancient Crystal Ring"
     },
     {
       "id": "RG-MC01",
-      "nameEn": "Merchant Ring 01"
+      "nameEn": "Copper Ring"
     },
     {
       "id": "RG-MC02",
-      "nameEn": "Merchant Ring 02"
+      "nameEn": "Merchant's Silver Ring"
     },
     {
       "id": "RG-MG01",
-      "nameEn": "Mage Ring 01"
+      "nameEn": "Mage's Crystal Ring"
     },
     {
       "id": "RG-MG02",
-      "nameEn": "Mage Ring 02"
+      "nameEn": "Mage's Silver Ring"
     },
     {
       "id": "RG-PL01",
-      "nameEn": "Paladin Ring 01"
+      "nameEn": "Ring of Vitality"
     },
     {
       "id": "RG-PL02",
-      "nameEn": "Paladin Ring 02"
+      "nameEn": "Holy Ring"
     },
     {
       "id": "RG-WR01",
-      "nameEn": "Warrior Ring 01"
+      "nameEn": "Iron Ring"
     },
     {
       "id": "RG-WR02",
-      "nameEn": "Warrior Ring 02"
+      "nameEn": "Guard Ring"
     },
     {
       "id": "WP-AR01",
-      "nameEn": "Archer Weapon 01"
+      "nameEn": "Wooden Bow"
     },
     {
       "id": "WP-AR02",
-      "nameEn": "Archer Weapon 02"
+      "nameEn": "Iron Bow"
     },
     {
       "id": "WP-AR03",
-      "nameEn": "Archer Weapon 03"
+      "nameEn": "Silver Bow"
     },
     {
       "id": "WP-AR04",
-      "nameEn": "Archer Weapon 04"
+      "nameEn": "Star Crystal Bow"
     },
     {
       "id": "WP-AS01",
-      "nameEn": "Assassin Weapon 01"
+      "nameEn": "Iron Dagger"
     },
     {
       "id": "WP-AS02",
-      "nameEn": "Assassin Weapon 02"
+      "nameEn": "Twin Steel Daggers"
     },
     {
       "id": "WP-AS03",
-      "nameEn": "Assassin Weapon 03"
+      "nameEn": "Silver Dagger"
     },
     {
       "id": "WP-AS04",
-      "nameEn": "Assassin Weapon 04"
+      "nameEn": "Shadow Dagger"
     },
     {
       "id": "WP-DK01",
-      "nameEn": "Dragon Knight Weapon 01"
+      "nameEn": "Iron Spear"
     },
     {
       "id": "WP-DK02",
-      "nameEn": "Dragon Knight Weapon 02"
+      "nameEn": "Silver Spear"
     },
     {
       "id": "WP-DK03",
-      "nameEn": "Dragon Knight Weapon 03"
+      "nameEn": "Dragon Spear"
     },
     {
       "id": "WP-DK04",
-      "nameEn": "Dragon Knight Weapon 04"
+      "nameEn": "Dragon Tongue Spear"
     },
     {
       "id": "WP-MC01",
@@ -235,47 +235,47 @@
     },
     {
       "id": "WP-MC02",
-      "nameEn": "Merchant Weapon 02"
+      "nameEn": "Iron Staff"
     },
     {
       "id": "WP-MC03",
-      "nameEn": "Merchant Weapon 03"
+      "nameEn": "Silver Staff"
     },
     {
       "id": "WP-MC04",
-      "nameEn": "Merchant Weapon 04"
+      "nameEn": "Crystal Staff"
     },
     {
       "id": "WP-MG01",
-      "nameEn": "Mage Weapon 01"
+      "nameEn": "Wooden Wand"
     },
     {
       "id": "WP-MG02",
-      "nameEn": "Mage Weapon 02"
+      "nameEn": "Iron Wand"
     },
     {
       "id": "WP-MG03",
-      "nameEn": "Mage Weapon 03"
+      "nameEn": "Silver Wand"
     },
     {
       "id": "WP-MG04",
-      "nameEn": "Mage Weapon 04"
+      "nameEn": "Ancient Crystal Wand"
     },
     {
       "id": "WP-PL01",
-      "nameEn": "Paladin Weapon 01"
+      "nameEn": "War Hammer"
     },
     {
       "id": "WP-PL02",
-      "nameEn": "Paladin Weapon 02"
+      "nameEn": "Steel Hammer"
     },
     {
       "id": "WP-PL03",
-      "nameEn": "Paladin Weapon 03"
+      "nameEn": "Holy Silver Hammer"
     },
     {
       "id": "WP-PL04",
-      "nameEn": "Paladin Weapon 04"
+      "nameEn": "Hammer of Holy Light"
     },
     {
       "id": "WP-WR01",
@@ -283,15 +283,15 @@
     },
     {
       "id": "WP-WR02",
-      "nameEn": "Warrior Weapon 02"
+      "nameEn": "Two-Handed Sword"
     },
     {
       "id": "WP-WR03",
-      "nameEn": "Warrior Weapon 03"
+      "nameEn": "Silver Sword"
     },
     {
       "id": "WP-WR04",
-      "nameEn": "Warrior Weapon 04"
+      "nameEn": "Dragon Sword"
     }
   ]
 }

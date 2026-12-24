@@ -52,7 +52,12 @@ namespace FantasyMerchant.Map
             new(true, new(-17f, 32.6f), new(-17f, 30.6f)), new(true, new(-17f, 28.4f), new(-17f, 21.4f)),
             new(true, new(21f, 32.6f), new(21f, 30.6f)), new(true, new(21f, 28.4f), new(21f, 21.4f)),
             new(true, new(-49f, -23.4f), new(-37.6f, -23.4f), new(-20f, -23.2f), new(-1.3f, -23.6f), new(8f, -24.5f), new(20f, -25.2f), new(32f, -24.5f), new(43f, -23.1f), new(50f, -20f), new(51.9f, -12f), new(51.3f, -1f), new(51.9f, 8f), new(51.4f, 14.8f)),
+            // through the arch at the end of the avenue
+            new(true, new(-1.3f, -23.6f), new(-1.3f, -26.6f)),
         };
+
+        /// <summary>The avenue past the last shops, down to the arch where the town ends.</summary>
+        public static readonly WorldPath[] HomeWay = { new(true, new(AvenueX, -16.5f), new(AvenueX, -26.6f)) };
 
         public static readonly Home[] Homes =
         {
@@ -88,6 +93,8 @@ namespace FantasyMerchant.Map
         public static bool KeepClear(Vector2 point, float margin = 0f)
         {
             if (Paved(point, margin) || OnWall(point, margin + .2f) || OnFlight(point, margin + .5f) || Shops.Contains(point) || Lots.Contains(point)) return true;
+            Vector2 gate = CityIndoorCommercialZoneLayoutRules.CityExitDoorLocal;
+            if (ZoneGate.Covers("gate_home", gate, point, .2f) || GateWalk.Beside(gate, HomeWay, point)) return true;
             return WorldTerraces.InPond(point, PondMiddle, PondSize, .4f + margin);
         }
 

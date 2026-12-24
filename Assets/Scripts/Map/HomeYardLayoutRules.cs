@@ -6,7 +6,7 @@ namespace FantasyMerchant.Map
 {
     /// <summary>
     /// Where things stand in the home zone. The house has the middle of a wide lawn; one long road runs from the forest
-    /// gate (far left) to the market gate (far right) and lanes lead off it to everything the hero uses. Four fields and
+    /// gate at the western edge of the land to the market gate at the eastern edge and lanes lead off it to everything the hero uses. Four fields and
     /// four paddocks on the right show where farm plots and animal pens fit; buildings can still be placed anywhere.
     /// </summary>
     public static class HomeYardLayoutRules
@@ -32,8 +32,8 @@ namespace FantasyMerchant.Map
             }
         }
 
-        /// <summary>How far the two gates stand from the house, which is about six seconds on foot.</summary>
-        public const float GateDistance = 25f;
+        /// <summary>The gates stand at the two ends of the land, twelve seconds on foot from the house either way.</summary>
+        public const float ForestGateX = -47f, MarketGateX = 47f, GateY = 1f;
 
         /// <summary>
         /// The house object is its doorstep: leaving the house, waking up and being carried home all put the hero
@@ -46,8 +46,8 @@ namespace FantasyMerchant.Map
             ["Well"] = new(new(-7f, 4f), new(-7f, 4.1f), new(2f, .9f), "well"),
             ["TrashCan"] = new(new(-13f, 3.3f), new(-13f, 3.45f), new(2.6f, .7f), "trash"),
             ["CraftingStation"] = new(new(-9.5f, -7f), new(-9.5f, -7.2f), new(4.6f, 2.2f), "workshop"),
-            ["ForestZoneGate"] = new(new(-GateDistance, 0f), new(-GateDistance, -1f), Vector2.zero, "gate_forest"),
-            ["CommerceHubGate"] = new(new(GateDistance, 0f), new(GateDistance, -1f), Vector2.zero, "gate_market"),
+            ["ForestZoneGate"] = new(new(ForestGateX, GateY), new(ForestGateX, GateY + ZoneGate.StepUp), ZoneGate.Solid("gate_forest"), "gate_forest"),
+            ["CommerceHubGate"] = new(new(MarketGateX, GateY), new(MarketGateX, GateY + ZoneGate.StepUp), ZoneGate.Solid("gate_market"), "gate_market"),
         };
 
         /// <summary>The four starting beds in front of the store shed, with a path up the middle.</summary>
@@ -63,7 +63,7 @@ namespace FantasyMerchant.Map
         /// <summary>Four paddocks with room for two pens of three and a half each.</summary>
         public static readonly Rect[] AnimalClearings =
         {
-            Rect.MinMaxRect(14f, 3.8f, 22f, 9.2f), Rect.MinMaxRect(25f, 4.6f, 33f, 10f),
+            Rect.MinMaxRect(14f, 3.8f, 22f, 9.2f), Rect.MinMaxRect(25f, 3.8f, 33f, 9.2f),
             Rect.MinMaxRect(14f, 12.4f, 22f, 17.8f), Rect.MinMaxRect(25f, 12.4f, 33f, 17.8f),
         };
 
@@ -74,8 +74,8 @@ namespace FantasyMerchant.Map
         /// <summary>The road first, then the lanes to the door, well, bins, garden beds, workshop, pond and clearings.</summary>
         public static readonly WorldPath[] Paths =
         {
-            new(true, new(-GateDistance - 8f, .6f), new(-GateDistance, 0f), new(-GateDistance + 2f, 0f), new(-19f, .8f), new(-13f, -.7f), new(-6.5f, -.5f),
-                new(0f, 0f), new(6.5f, .4f), new(12.5f, -.5f), new(19f, .7f), new(GateDistance - 2f, 0f), new(GateDistance, 0f), new(GateDistance + 8f, -.6f)),
+            new(true, new(-51f, .2f), new(-47f, .2f), new(-43.4f, .8f), new(-39.6f, -.3f), new(-35.8f, .4f), new(-30f, .7f), new(-25f, 0f), new(-19f, .8f), new(-13f, -.7f), new(-6.5f, -.5f),
+                new(0f, 0f), new(6.5f, .4f), new(12.5f, -.5f), new(19f, .7f), new(24f, 0f), new(30f, .2f), new(37.2f, -.4f), new(41f, .6f), new(44f, -.1f), new(47f, .2f), new(51f, .2f)),
             new(true, new(0f, 0f), new(0f, 2.4f), new(0f, 4.5f)),
             new(false, new(-3.4f, -.2f), new(-5.2f, 1.6f), new(-7f, 3.2f)),
             new(false, new(-7f, 3.2f), new(-10f, 2.5f), new(-13f, 2.7f)),
@@ -86,9 +86,12 @@ namespace FantasyMerchant.Map
             new(true, new(18.6f, .7f), new(18.3f, 2.2f), new(18f, 3.8f)),
             new(false, new(22.2f, .3f), new(22.3f, -4f), new(22.2f, -9f), new(22.2f, -13f), new(22.2f, -20.4f)),
             new(false, new(12.4f, -13f), new(17f, -13.1f), new(22.2f, -13f), new(27f, -12.9f), new(31.6f, -13f)),
-            new(false, new(22.8f, .2f), new(23.4f, 3.4f), new(23.5f, 7f), new(23.5f, 11f), new(23.5f, 17.6f)),
+            new(false, new(22.4f, .2f), new(22.7f, 3.4f), new(22.7f, 8f), new(23.5f, 11.4f), new(23.5f, 17.6f)),
             new(false, new(14.4f, 11f), new(18f, 10.8f), new(23.5f, 11f), new(28f, 11.2f), new(32.6f, 11f)),
         };
+
+        /// <summary>The road from gate to gate.</summary>
+        public static readonly WorldPath[] Road = { Paths[0] };
 
         /// <summary>True where trees and stones, wild or planted, must not grow.</summary>
         public static bool KeepClear(Vector2 point) => InUse(point) || HomeHillLayoutRules.KeepClear(point, .2f);
@@ -101,9 +104,9 @@ namespace FantasyMerchant.Map
             foreach (Rect paddock in AnimalClearings) if (paddock.Contains(point)) return true;
             foreach (Spot spot in Spots.Values)
             {
-                Rect front = spot.Solid == Vector2.zero
-                    ? Rect.MinMaxRect(spot.Foot.x - 2.4f, spot.Foot.y - 1f, spot.Foot.x + 2.4f, spot.Foot.y + 3f)
-                    : Rect.MinMaxRect(spot.Foot.x - spot.Solid.x * .5f - .8f, spot.Foot.y - 1.2f, spot.Foot.x + spot.Solid.x * .5f + .8f, spot.Foot.y + spot.Solid.y + .4f);
+                if (ZoneGate.Covers(spot.Art, spot.Use, point)) return true;
+                if (spot.Art.StartsWith("gate_") && GateWalk.Beside(spot.Use, Road, point)) return true;
+                Rect front = Rect.MinMaxRect(spot.Foot.x - spot.Solid.x * .5f - .8f, spot.Foot.y - 1.2f, spot.Foot.x + spot.Solid.x * .5f + .8f, spot.Foot.y + spot.Solid.y + .4f);
                 if (front.Contains(point)) return true;
             }
             foreach (Vector2 bed in GardenBeds) if (Mathf.Abs(bed.x - point.x) < 1.3f && Mathf.Abs(bed.y - point.y) < 1f) return true;

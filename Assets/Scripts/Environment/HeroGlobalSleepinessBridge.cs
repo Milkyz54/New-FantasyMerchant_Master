@@ -90,7 +90,7 @@ namespace FantasyMerchant.Environment
         private IEnumerator RunForcedSleepRoutine()
         {
             _sequenceRunning = true;
-            UIManager.Instance?.ShowGlobalStatus("ง่วงมาก… อยากนอน กำลังพากลับบ้าน");
+            UIManager.Instance?.ShowGlobalStatus("So sleepy... Time to go home to bed.");
 
             yield return EnsureMainAndHouseInterior();
             TrySetBedWakeAnchor();
@@ -99,7 +99,7 @@ namespace FantasyMerchant.Environment
             Action onWake = () => wakeComplete = true;
             SleepSequence.OnWakeFadeToClearComplete += onWake;
 
-            UIManager.Instance?.ShowGlobalStatus("นอนหลับที่บ้าน…");
+            UIManager.Instance?.ShowGlobalStatus("Fast asleep at home...");
             SleepSequence.Begin();
 
             while (!wakeComplete)

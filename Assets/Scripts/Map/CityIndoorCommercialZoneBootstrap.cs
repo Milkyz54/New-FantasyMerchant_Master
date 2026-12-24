@@ -47,11 +47,22 @@ namespace FantasyMerchant.Map
             }
 
             Transform commercialZone = CityIndoorCommercialZoneVisualBootstrap.EnsureZoneRoot(root);
+            PlaceExit(root);
             EnsureCityZoneTrigger(root, commercialZone);
             EnsureRaidSpawnPoint(root);
             EnsureMarketHallTarget(root);
             BossRaidCommerceSpawnRetryBridge.OnCityIndoorReady();
             CityIndoorMainHubSpawnFinalizeBridge.ApplyAfterCommercialZoneIfPending();
+        }
+
+        // The scene keeps the way out where it once was, in the middle of the first small hall.
+        private static void PlaceExit(Transform root)
+        {
+            GameObject exit = FindNamedChild(root, "CityExitDoor");
+            if (exit != null)
+            {
+                exit.transform.localPosition = CityIndoorCommercialZoneLayoutRules.CityExitDoorLocal;
+            }
         }
 
         private static void EnsureMapZoneManager(Scene scene)
@@ -116,6 +127,9 @@ namespace FantasyMerchant.Map
             spawn.transform.position = CityIndoorCommercialZoneLayoutRules.RaidSpawnWorld;
         }
 
+        /// <summary>Width and depth of the market hall's walls, from its foot upwards.</summary>
+        public static readonly Vector2 MarketHallWalls = new(7.3f, 2.7f);
+
         private static void EnsureMarketHallTarget(Transform root)
         {
             GameObject existing = FindNamedChild(root, "CityMarketHall");
@@ -144,6 +158,11 @@ namespace FantasyMerchant.Map
             col.size = new Vector2(1.5f, 1.5f);
 
             hall.AddComponent<CityBuilding>();
+
+            // The hall's own sprite is a speck; the walls are as wide as the hall that is drawn.
+            var walls = new GameObject("MovementBlockCollider");
+            walls.transform.SetParent(hall.transform, false);
+            FantasyMerchant.World.WorldArt.Block(walls, MarketHallWalls, new Vector2(0f, MarketHallWalls.y * .5f - .1f));
         }
 
         private static Transform FindRoot(Scene scene, string name)

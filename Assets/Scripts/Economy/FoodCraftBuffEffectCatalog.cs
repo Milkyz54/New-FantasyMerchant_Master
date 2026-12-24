@@ -8,7 +8,7 @@ namespace FantasyMerchant.Economy
     public class FoodCraftBuffEffectLineJson
     {
         public string recipeId;
-        public string summaryTh;
+        public string summary;
     }
 
     [Serializable]
@@ -60,7 +60,7 @@ namespace FantasyMerchant.Economy
                         continue;
                     }
 
-                    SummaryByRecipeId[row.recipeId.Trim()] = row.summaryTh ?? string.Empty;
+                    SummaryByRecipeId[row.recipeId.Trim()] = row.summary ?? string.Empty;
                 }
             }
             catch (Exception ex)
@@ -75,17 +75,17 @@ namespace FantasyMerchant.Economy
             loaded = false;
         }
 
-        public static bool TryGetSummaryForRecipe(string recipeId, out string summaryTh)
+        public static bool TryGetSummaryForRecipe(string recipeId, out string summary)
         {
             EnsureLoaded();
-            summaryTh = null;
+            summary = null;
             if (string.IsNullOrWhiteSpace(recipeId))
             {
                 return false;
             }
 
-            return SummaryByRecipeId.TryGetValue(recipeId.Trim(), out summaryTh) &&
-                   !string.IsNullOrWhiteSpace(summaryTh);
+            return SummaryByRecipeId.TryGetValue(recipeId.Trim(), out summary) &&
+                   !string.IsNullOrWhiteSpace(summary);
         }
     }
 }

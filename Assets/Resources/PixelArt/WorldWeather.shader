@@ -5,7 +5,8 @@ Shader "FantasyMerchant/WorldWeather"
     {
         _MainTex ("Sprite Texture", 2D) = "white" {}
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
-        _Stands ("Stands up (1) or lies flat (0)", Float) = 0
+        _Stands ("Lies flat (0), stands up (1) or stands without catching snow (2)", Float) = 0
+        _Sway ("Bends in the wind", Float) = 0
         _Shimmer ("Air shimmers over it in the heat", Float) = 0
         _Texel ("Size of one pixel", Vector) = (0,0,0,0)
     }
@@ -36,6 +37,7 @@ Shader "FantasyMerchant/WorldWeather"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float2 world : TEXCOORD1;
+                float air : TEXCOORD2;
                 half4 color : COLOR;
             };
 
@@ -45,12 +47,24 @@ Shader "FantasyMerchant/WorldWeather"
                 half4 _Color;
                 float _Stands;
                 float _Shimmer;
+                float _Sway;
                 float4 _Texel;
             CBUFFER_END
             float _WorldSnow;
             float _WorldWet;
             float _WorldHeat;
             float _WorldWinter;
+            float _WorldWind;
+
+            // How far the wind bends something rooted here, at this time: a slow breath, a quicker shiver, and gusts that travel over the land.
+            float Bend(float2 root)
+            {
+                float t = _Time.y, own = root.x * .37 + root.y * .23;
+                float gust = sin(root.x * .11 + root.y * .05 - t * .75) * sin(root.x * .043 - t * .31);
+                gust = saturate(gust * 1.6);
+                float breath = sin(t * 1.25 + own) * .55 + sin(t * 2.9 + own * 2.3) * .20;
+                return (breath * (.55 + gust * .9) + gust * 1.1) * (.55 + 1.5 * _WorldWind);
+            }
 
             Varyings Vertex(Attributes input)
             {
@@ -58,6 +72,17 @@ Shader "FantasyMerchant/WorldWeather"
                 UNITY_SETUP_INSTANCE_ID(input);
                 SetUpSpriteInstanceProperties();
                 float3 at = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
+                o.air = 0;
+                if (_Sway > .5)
+                {
+                    // Only the top corners move, so the foot stays where it is and the crown leans.
+                    float3 root = TransformObjectToWorld(float3(0, 0, 0));
+                    o.air = Bend(root.xy);
+                    float3 up = TransformObjectToWorld(at) - root;
+                    float tall = max(0, up.y);
+                    float3 away = TransformObjectToWorld(float3(1, 0, 0)) - root;
+                    at.x += o.air * .052 * sqrt(tall) / max(1e-3, abs(away.x));
+                }
                 o.positionCS = TransformObjectToHClip(at);
                 o.world = TransformObjectToWorld(at).xy;
                 o.uv = input.uv;
@@ -90,11 +115,18 @@ Shader "FantasyMerchant/WorldWeather"
                 if (_Shimmer * _WorldHeat > .01)
                     uv.x += round(sin(px.y * .22 + _Time.y * 2.6) * sin(px.y * .061 - _Time.y * .9) * 1.4 * _WorldHeat) * _Texel.x;
                 half4 c = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, uv, 0);
+                if (_Sway > .5)
+                {
+                    // Leaves stir by one pixel in small patches; every picture has an empty edge at least that wide.
+                    float stir = sin(px.x * .55 + px.y * .31 + _Time.y * 2.1) * sin(px.y * .47 - px.x * .13 - _Time.y * 1.4) * (1 + abs(i.air));
+                    half4 near = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, uv + float2(stir > .62 ? _Texel.x : stir < -.62 ? -_Texel.x : 0, 0), 0);
+                    if (near.a > .5 && c.a > .5 && c.g > c.r * .8) c = near;
+                }
                 half light = dot(c.rgb, half3(.3, .59, .11));
 
                 if (_Stands > .5)
                 {
-                    if (_WorldSnow > .01 && c.a > .5)
+                    if (_WorldSnow > .01 && c.a > .5 && _Stands < 1.5)
                     {
                         int deep = 9;
                         for (int k = 7; k >= 1; k--)

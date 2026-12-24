@@ -57,6 +57,8 @@ namespace FantasyMerchant.City
         public string GhostBuildingId => ghostDef?.id;
         private Camera mainCam;
         private int suppressInputFrames = 2;
+        private bool warned;
+        private Color clear;
 
         private void Awake()
         {
@@ -157,6 +159,7 @@ namespace FantasyMerchant.City
             if (ghost != null)
             {
                 ghost.transform.position = ScreenToBuildingPlane(Input.mousePosition);
+                Warn(InTheWay(ghost.transform.position, out _));
             }
 
             if (Input.GetKeyDown(KeyCode.Escape))
@@ -187,6 +190,12 @@ namespace FantasyMerchant.City
                     return;
                 }
 
+                if (InTheWay(world, out string why))
+                {
+                    FantasyMerchant.UI.ErrorToastBridge.Show(why);
+                    return;
+                }
+
                 bool ok = BuildingPlacementHeroBagBridge.TryPlaceFromActiveHeroBag(pendingBuildingId, world);
                 Debug.Log($"[BuildingPlacementMode] Confirm RMB world={world} TryPlaceFromHeroBag={(ok ? "SUCCESS" : "FAIL")} buildingId=\"{pendingBuildingId}\"");
                 if (ok)
@@ -194,6 +203,19 @@ namespace FantasyMerchant.City
                     EndModeAfterSuccessfulPlace();
                 }
             }
+        }
+
+        // Trees, logs and rocks have to be felled or dug up before anything is built on their ground; water, walls and gates stay.
+        private bool InTheWay(Vector3 world, out string why) =>
+            FantasyMerchant.Farm.BuiltGround.Occupied(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),
+                FantasyMerchant.Farm.BuiltGround.Foot(pendingBuildingId, world), out why);
+
+        private void Warn(bool blocked)
+        {
+            if (blocked == warned || !ghost.TryGetComponent(out SpriteRenderer look)) return;
+            warned = blocked;
+            if (blocked) clear = look.color;
+            look.color = blocked ? new Color(1f, .42f, .36f, .6f) : clear;
         }
 
         /// <summary>Clears ghost/placement state without notifying listener (used when starting a new placement over an active one).</summary>
@@ -249,6 +271,7 @@ namespace FantasyMerchant.City
                 Destroy(ghost);
             }
 
+            warned = false;
             ghost = new GameObject("BuildingPlacementGhost");
             float sizeHint = Mathf.Max(1f, ghostDef.gridW + ghostDef.gridH) * 0.12f;
             float scale = Mathf.Clamp(sizeHint, 0.35f, 2.5f);

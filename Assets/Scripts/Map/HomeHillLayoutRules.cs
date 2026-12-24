@@ -39,9 +39,8 @@ namespace FantasyMerchant.Map
             new(true, new(-28f, 31.5f), new(-28f, 28.6f)), new(true, new(-28f, 26.2f), new(-28f, 19.4f)),
             new(true, new(6f, 33f), new(6f, 30f)), new(true, new(6f, 27.6f), new(6f, 21.8f)),
             new(true, new(36f, 35.8f), new(36f, 33f)), new(true, new(36f, 30.6f), new(36f, 26.2f)),
-            new(true, new(37.6f, 19.4f), new(39.4f, 14.6f), new(38.6f, 9f), new(36f, 4f), new(37f, -.4f), new(39.2f, -6f), new(38f, -13f), new(39.2f, -19f), new(35.6f, -25f)),
+            new(true, new(37.6f, 19.4f), new(39.4f, 14.6f), new(38.6f, 9f), new(37.2f, 4f), new(37.2f, -.4f), new(39.2f, -6f), new(38f, -13f), new(39.2f, -19f), new(35.6f, -25f)),
             new(true, new(-49f, -26.2f), new(-42f, -24.4f), new(-34f, -24.8f), new(-24f, -23.4f), new(-12f, -25.4f), new(-1f, -27f), new(11f, -25f), new(22.2f, -24.2f), new(35.6f, -25f), new(49f, -23.6f)),
-            new(true, new(-33f, .6f), new(-35.8f, .4f)), new(true, new(33f, -.6f), new(37f, -.4f)),
             new(true, new(22.2f, -20.4f), new(22.2f, -24.2f)), new(true, new(31.6f, -13f), new(38f, -13f)), new(true, new(32.6f, 11f), new(39f, 10.8f)),
             new(true, new(-10.4f, -8.8f), new(-12.4f, -12.8f), new(-10.6f, -18.4f), new(-12f, -25.4f)),
             new(true, new(-38.4f, -8.4f), new(-41.6f, -8.9f), new(-45.4f, -7.4f)),
@@ -54,14 +53,18 @@ namespace FantasyMerchant.Map
         public static readonly Vector2 PondSize = new(15f, 6f);
         public static readonly Vector2 Mill = new(-14.5f, 34.9f);
         public static readonly Vector2 Arbour = new(-4f, 23.6f);
-        public static readonly Vector2 Camp = new(-46f, -4.6f);
+        public static readonly Vector2 Camp = new(-46f, -5.2f);
 
         /// <summary>Rows of apple and orange trees; the lowest row first.</summary>
-        public static readonly Rect Orchard = Rect.MinMaxRect(41.2f, -21.4f, 53.8f, -1.6f);
+        public static readonly Rect Orchard = Rect.MinMaxRect(41.2f, -21.4f, 53.8f, -5.6f);
 
         public static readonly WorldTerraces Land = new(Rims, Flights, Lanes, LaneHalfWidth);
 
         /// <summary>True on a lane, on the steps or on the pond: what must stay in view.</summary>
+        /// <summary>True on the duck pond and on the little pond of the garden.</summary>
+        public static bool InWater(Vector2 point) => WorldTerraces.InPond(point, PondMiddle, PondSize, 0f)
+            || new Rect(HomeYardLayoutRules.PondFoot + new Vector2(-HomeYardLayoutRules.PondSize.x * .5f, .35f), HomeYardLayoutRules.PondSize).Contains(point);
+
         public static bool OnWay(Vector2 point) => Land.OnLane(point) || Land.OnFlight(point) || WorldTerraces.InPond(point, PondMiddle, PondSize, 0f);
 
         /// <summary>True on the lanes, walls, steps, fields and water of the wider land.</summary>

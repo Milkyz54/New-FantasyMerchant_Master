@@ -43,9 +43,15 @@ namespace FantasyMerchant.House
                 return false;
             }
 
+            if (objectName.StartsWith(PlacedPrefix, System.StringComparison.Ordinal))
+            {
+                // Floors, wallpaper, windows and ceiling lamps are walked over or under.
+                string itemId = objectName.Substring(PlacedPrefix.Length);
+                return !HouseFurnitureSizes.IsSurface(itemId) && !HouseFurnitureSizes.Hangs(itemId);
+            }
+
             return string.Equals(objectName, BedName, System.StringComparison.Ordinal)
-                || string.Equals(objectName, WardrobeName, System.StringComparison.Ordinal)
-                || objectName.StartsWith(PlacedPrefix, System.StringComparison.Ordinal);
+                || string.Equals(objectName, WardrobeName, System.StringComparison.Ordinal);
         }
 
         public static Vector2 ResolveSolidLocalSize(Vector2 triggerLocalSize)

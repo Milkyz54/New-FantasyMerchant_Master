@@ -65,7 +65,7 @@ namespace FantasyMerchant.Map
                 amusement.transform.SetParent(root.transform, false);
             }
 
-            GameObject exit = EnsureObject("CityExitDoor", new Vector3(0f, -6f, 0f),
+            GameObject exit = EnsureObject("CityExitDoor", CityIndoorCommercialZoneLayoutRules.CityExitDoorLocal,
                 new Color(0.55f, 0.35f, 0.2f, 1f), 5, new Vector3(3f, 1.5f, 1f));
             exit.transform.SetParent(root.transform, false);
             EnsureTriggerCollider(exit);

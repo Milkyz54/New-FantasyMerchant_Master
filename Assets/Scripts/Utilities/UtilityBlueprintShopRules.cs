@@ -10,7 +10,7 @@ namespace FantasyMerchant.Utilities
 
     public static class UtilityBlueprintShopRules
     {
-        public const string LockTooltipUaRequired = "ต้องสร้าง §U-A ก่อน (UT001 + UT002)";
+        public const string LockTooltipUaRequired = "Build the Power Station and the Waste Center first";
 
         public static UtilityBlueprintButtonState ResolveButtonState(
             UtilityBlueprintEntry entry,

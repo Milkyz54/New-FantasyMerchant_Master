@@ -12,6 +12,11 @@ namespace FantasyMerchant.World
                 return desired;
             }
 
+            if (WorldBodies.WalksIntoHero(actor.gameObject, from, desired))
+            {
+                return from; // waits for the hero to pass
+            }
+
             Vector2 resolved = WorldMovementBlockingRules.ResolveMovement(
                 new Vector2(from.x, from.y),
                 new Vector2(desired.x, desired.y),

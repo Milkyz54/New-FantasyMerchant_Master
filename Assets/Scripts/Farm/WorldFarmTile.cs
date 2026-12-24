@@ -26,7 +26,7 @@ namespace FantasyMerchant.Farm
         [SerializeField] private WorldFarmTileState state = WorldFarmTileState.Untilled;
         [SerializeField] private int interactionPriority = 10;
 
-        private bool playerNearby;
+        private bool playerNearby, offeredFill;
         private string plantedSeedItemId = string.Empty;
         private string plantedCropId = string.Empty;
         private string harvestItemId = string.Empty;
@@ -71,11 +71,13 @@ namespace FantasyMerchant.Farm
 
         private void OnEnable()
         {
+            BuiltGround.Dug(this);
             RebindDailyCycle();
         }
 
         private void OnDisable()
         {
+            BuiltGround.Filled(this);
             if (dailyCycle != null)
             {
                 dailyCycle.OnDayAdvanced -= HandleDayAdvanced;
@@ -87,6 +89,7 @@ namespace FantasyMerchant.Farm
         private void Update()
         {
             RebindDailyCycle();
+            if (playerNearby && WithShovel() != offeredFill) Register();
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -118,6 +121,12 @@ namespace FantasyMerchant.Farm
             // Stamina is checked before the action and spent only once it succeeded, so a refused
             // plant (no seed equipped, wrong season) stays free. This path charged nothing at all
             // until now, while FarmPanel's unused path always did.
+            if (WithShovel())
+            {
+                FillIn();
+                return;
+            }
+
             if (state == WorldFarmTileState.Tilled)
             {
                 if (ActiveFarmStaminaBridge.CanAfford(ActiveFarmStaminaRules.Plant)
@@ -160,6 +169,28 @@ namespace FantasyMerchant.Farm
             }
 
             ErrorToastBridge.Show(ApproachPrompt());
+        }
+
+        // An empty bed is levelled again with the shovel; the ground is open ground from then on.
+        private bool WithShovel() => state == WorldFarmTileState.Tilled && FarmToolSystem.IsEquippedTool(WorldFarmTileRules.ShovelToolId);
+
+        private void FillIn()
+        {
+            if (FarmToolSystem.ResolveEquippedGatherOutcome(WorldFarmTileRules.ShovelToolId) == FarmGatherOutcome.ToolBroken)
+            {
+                ErrorToastBridge.Show("Shovel is broken — repair it");
+                return;
+            }
+
+            string shovel = FarmToolSystem.ResolveEquippedToolId();
+            FarmToolDurabilityWearBridge.ApplyWear(shovel, WorldFarmTileRules.ShovelDurabilityCost);
+            HeroWork.With(shovel, transform.position);
+            GetComponentInParent<WorldFarmTillController>()?.Forget(WorldFarmTileRules.CellOf(transform.position));
+            playerNearby = false;
+            InteractionManager.Instance?.UnregisterCandidate(this);
+            UIManager.Instance?.ShowPrompt(string.Empty);
+            ErrorToastBridge.Show("Soil filled in");
+            Destroy(gameObject);
         }
 
         /// <summary>Called by <see cref="ActivePlantingSystem"/> after seed is consumed from the hero bag.</summary>
@@ -374,6 +405,7 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
+            offeredFill = WithShovel();
             InteractionManager.Instance?.RegisterCandidate(
                 this,
                 transform,
@@ -395,6 +427,7 @@ namespace FantasyMerchant.Farm
 
             if (state == WorldFarmTileState.Tilled)
             {
+                if (WithShovel()) return "Fill in";
                 return "Plant";
             }
 
@@ -432,7 +465,7 @@ namespace FantasyMerchant.Farm
 
             if (state == WorldFarmTileState.Tilled)
             {
-                return "Tilled soil — equip a seed to plant";
+                return "Tilled soil — equip a seed to plant, or a Shovel to fill it in";
             }
 
             if (state == WorldFarmTileState.Seeded)

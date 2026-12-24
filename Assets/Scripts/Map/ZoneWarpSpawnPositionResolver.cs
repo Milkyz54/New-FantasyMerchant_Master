@@ -12,8 +12,7 @@ namespace FantasyMerchant.Map
                 case ZoneWarpSpawnKind.LakeFromForest:
                     return ResolveInFrontOfGate(
                         "LakeForestExitGate",
-                        LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition,
-                        new Vector3(0f, -2.6f, 0f));
+                        LakeZoneBiomeLayoutRules.ForestExitGateLocalPosition);
 
                 case ZoneWarpSpawnKind.ForestFromLake:
                     return ForestZoneExpandedLayoutRules.ResolveForestSpawnWorld();
@@ -29,7 +28,7 @@ namespace FantasyMerchant.Map
             }
         }
 
-        private static Vector3 ResolveInFrontOfGate(string gateName, Vector3 gateLocalFallback, Vector3 offsetFromGate)
+        private static Vector3 ResolveInFrontOfGate(string gateName, Vector3 gateLocalFallback)
         {
             Transform root = GameObject.Find("ForestRoot")?.transform;
             if (root != null)
@@ -37,23 +36,23 @@ namespace FantasyMerchant.Map
                 Transform gate = root.Find(gateName);
                 if (gate != null)
                 {
-                    return gate.position + offsetFromGate;
+                    return ZoneReturnAnchorRules.ResolveInFrontOfGate(gate.position);
                 }
             }
 
             GameObject gateGo = GameObject.Find(gateName);
             if (gateGo != null)
             {
-                return gateGo.transform.position + offsetFromGate;
+                return ZoneReturnAnchorRules.ResolveInFrontOfGate(gateGo.transform.position);
             }
 
             root = GameObject.Find("ForestRoot")?.transform;
             if (root != null)
             {
-                return root.TransformPoint(gateLocalFallback + offsetFromGate);
+                return ZoneReturnAnchorRules.ResolveInFrontOfGate(root.TransformPoint(gateLocalFallback));
             }
 
-            return gateLocalFallback + offsetFromGate;
+            return ZoneReturnAnchorRules.ResolveInFrontOfGate(gateLocalFallback);
         }
     }
 }

@@ -28,7 +28,7 @@ BAYER = [[(v + .5) / 16 - .5 for v in r] for r in ([0, 8, 2, 10], [12, 4, 14, 6]
 
 def paths(source, name='Paths'):
     """WorldPath definitions in a C# file: [(wide, [(x, y), ...]), ...]."""
-    s = open(os.path.join(SCRIPTS, source)).read(); s = re.sub(r'-GateDistance', '-25', s); s = s.replace('GateDistance', '25')
+    s = open(os.path.join(SCRIPTS, source)).read()
     a = s.index(name + ' ='); body = s[a:s.index(';', a)]; out = []
     for wide, pts in re.findall(r'(?:new|WorldPath)\((true|false),((?:\s*new\([^()]*\),?)+)\)', body):
         num = lambda q: float(eval(q.replace('f', '')))

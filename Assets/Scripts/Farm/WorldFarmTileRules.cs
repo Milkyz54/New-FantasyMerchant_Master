@@ -20,11 +20,13 @@ namespace FantasyMerchant.Farm
     public static class WorldFarmTileRules
     {
         public const string HoeToolId = "Hoe";
+        public const string ShovelToolId = "Shovel";
         public const string ClayItemId = "Clay";
 
         // Tilling bare ground yields clay (GameData: ดินเหนียว MT-CL01 จากการขุดพื้นสร้างแปลง).
         public const int TillClayYield = 1;
         public const int HoeDurabilityCost = 1;
+        public const int ShovelDurabilityCost = 1;
 
         /// <summary>
         /// One hole of the hoe, in world units. It was a whole unit, as wide as the hero; a real one is about a third of

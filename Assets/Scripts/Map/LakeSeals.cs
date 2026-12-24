@@ -66,6 +66,7 @@ namespace FantasyMerchant.Map
             s.splash = WorldArt.Place(layer, objectName + "Splash", "splash", Sand.center, WorldArt.Flat);
             if (s.splash) s.splash.enabled = false;
             s.body.enabled = false;
+            WorldBody.On(s.body.gameObject, id, s.body.sprite.bounds.size.x);
             s.until = Range(4f, 40f);
             seals.Add(s);
             return s;

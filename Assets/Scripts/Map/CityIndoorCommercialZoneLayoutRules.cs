@@ -27,9 +27,10 @@ namespace FantasyMerchant.Map
         public static readonly Vector3 RaidSpawnWorld = new Vector3(26f, -2f, 0f);
         public static readonly Vector3 MarketHallWorld = new Vector3(22f, -1f, 0f);
 
-        public static readonly Vector3 CityExitDoorLocal = new Vector3(0f, -6f, 0f);
+        /// <summary>The arch over the southern end of the avenue, at the edge of the town.</summary>
+        public static readonly Vector3 CityExitDoorLocal = new Vector3(-1.3f, -23.4f, 0f);
         /// <summary>ฮีโร่โผล่ที่จุดวาร์ป CityExitDoor เมื่อเข้าจาก Main commerce hub.</summary>
-        public static readonly Vector3 CitySpawnInFrontOfMainExit = new Vector3(0f, -5.5f, 0f);
+        public static readonly Vector3 CitySpawnInFrontOfMainExit = ZoneReturnAnchorRules.ResolveInFrontOfGate(CityExitDoorLocal);
 
         /// <summary>Fifteen shops, five to a street, read from left to right and top to bottom.</summary>
         private static readonly string[] ShopGrid =
@@ -80,7 +81,7 @@ namespace FantasyMerchant.Map
 
                 if (exit != null)
                 {
-                    return exit.position + new Vector3(0f, 0.5f, 0f);
+                    return ZoneReturnAnchorRules.ResolveInFrontOfGate(exit.position);
                 }
 
                 return root.TransformPoint(CitySpawnInFrontOfMainExit);

@@ -1,51 +1,14 @@
-"""Shop interiors, the house, the barn and things lying on the ground."""
+"""Things lying on the ground and what the animals give. Rooms and furniture are in rooms.py."""
 from kit import *
-from buildings import siding, icon, medallion, tiles, ROOFS
-from tudor import stall, nameboard, window
+from buildings import icon
+from tudor import nameboard, stall
 import kit
 
 
-def cabinet(name, sym, back='d0965d', n=6):
-    """Display shelf stocked with the shop's own goods."""
-    begin(56, 56); b(1, 4, 54, 48, ink); b(2, 5, 52, 46, oak); b(2, 5, 52, 2, hi); b(5, 9, 46, 38, dark(back, .45))
-    for y in (26, 45): b(3, y, 50, 4, ink); b(4, y, 48, 3, 'd0965d'); b(4, y, 48, 1, hi)
-    for i in range(3):
-        for j in range(2): icon(sym, 13 + i * 15, 18 + j * 19)
-    b(1, 1, 54, 4, ink); b(2, 2, 52, 2, hi); shade(28, 52, 27, 3); keep(name, 28, 53)
-
-
-def shop_inside():
-    # wall pieces: 48 wide, repeat sideways
-    for name, paper, stripe, rail in (('wall_shop', 'e8cf9f', 'dcbf8a', wood), ('wall_home', 'c9dcc4', 'b9cfb4', wood), ('wall_barn', 'b8463f', '9a3936', '6d2a2a')):
-        begin(48, 60); b(0, 0, 48, 60, paper)
-        for x in range(0, 48, 8): b(x, 0, 3, 60, stripe)
-        b(0, 0, 48, 5, ink); b(0, 1, 48, 3, rail); b(0, 1, 48, 1, hi)
-        b(0, 38, 48, 22, ink); b(0, 39, 48, 20, rail)
-        for x in range(0, 48, 12): b(x + 1, 41, 10, 15, oak); b(x + 1, 41, 10, 1, hi); b(x + 1, 41, 1, 15, hi); b(x + 10, 42, 1, 14, dark(oak))
-        b(0, 38, 48, 2, hi); keep(name, 0, 0, tile=True)
+def beam():
     begin(24, 24); b(0, 0, 24, 24, '5b3a2c'); b(0, 0, 24, 2, '8a5a40'); b(0, 22, 24, 2, '3a2620')
     for i in range(5): b(R(0, 16), R(4, 20), R(4, 8), 1, '6d4735')
     keep('t_beam', 0, 0, tile=True)
-    begin(108, 40); b(1, 8, 106, 28, ink); siding(2, 9, 104, 26, 'plank'); b(0, 3, 108, 9, ink); b(1, 4, 106, 6, 'd8a56a'); b(1, 4, 106, 2, 'f6d79a')
-    for x in (6, 98): b(x, 12, 4, 23, wood); b(x + 1, 12, 1, 23, hi)
-    b(12, -4, 14, 10, ink); b(13, 0, 12, 6, 'be5046'); b(14, 1, 5, 3, 'cfeef2'); pot(94, 5, 'ff9db0'); o(50, 4, 6, 2, hi); shade(54, 36, 53, 3); keep('counter', 54, 37)
-    begin(96, 60); kit.d.rounded_rectangle((0, 0, 95, 59), radius=4, fill=c(ink)); kit.d.rounded_rectangle((1, 1, 94, 58), radius=4, fill=c('a63c3c')); kit.d.rounded_rectangle((5, 5, 90, 54), radius=3, fill=c(hi)); kit.d.rounded_rectangle((7, 7, 88, 52), radius=3, fill=c('8e2f38'))
-    for x in range(14, 86, 12): poly([(x, 30), (x + 5, 22), (x + 10, 30), (x + 5, 38)], 'd8a56a'); poly([(x + 2, 30), (x + 5, 25), (x + 8, 30), (x + 5, 35)], 'a63c3c')
-    keep('rug', 48, 30, tile=False)
-    begin(60, 34); b(0, 0, 60, 34, ink); b(2, 2, 56, 30, '6a4a35'); b(4, 4, 52, 26, '8d6448')
-    for x in range(6, 56, 4): b(x, 5, 1, 24, '7a553d')
-    board(30, 13, 'EXIT', '24485a', pad=3); keep('exit_mat', 30, 17)
-    for sym in ('seed', 'cow', 'log', 'hammer', 'heart', 'potion', 'cake', 'orb', 'paw', 'sofa', 'beer', 'fish', 'orange', 'koi', 'coin'): cabinet('shelf_' + sym, sym)
-    # house furniture
-    begin(44, 62); b(1, 4, 42, 54, ink); b(2, 5, 40, 52, oak); b(2, 5, 40, 8, wood); b(4, 6, 36, 2, hi); b(5, 13, 34, 42, '5d8fba'); b(5, 13, 34, 13, 'f3ecd9'); b(9, 15, 26, 9, 'ffffff'); b(9, 22, 26, 2, 'd5dbe2'); b(5, 27, 34, 4, '9fc3e0')
-    for y in range(34, 54, 7):
-        for x in range(9 + (y % 2) * 4, 36, 9): o(x, y, 2, 2, 'ffd24d'); b(x, y - 1, 1, 1, cream)
-    shade(22, 57, 21, 3); keep('bed', 22, 59)
-    begin(44, 62); b(2, 4, 40, 54, ink); b(3, 5, 38, 52, 'a8672f'); b(1, 1, 42, 5, ink); b(2, 2, 40, 3, hi); b(21, 6, 2, 49, ink)
-    for x in (6, 25): b(x, 10, 13, 26, wood); b(x + 1, 11, 11, 24, 'c98d56'); b(x + 1, 11, 11, 1, hi); b(x, 40, 13, 13, wood); b(x + 1, 41, 11, 11, 'c98d56')
-    b(18, 32, 2, 4, 'ffd24d'); b(24, 32, 2, 4, 'ffd24d'); shade(22, 57, 21, 3); keep('wardrobe', 22, 59)
-    begin(34, 44); b(3, 14, 28, 26, ink); b(4, 15, 26, 24, oak); b(4, 15, 26, 2, hi); b(7, 19, 20, 8, wood); b(8, 20, 18, 6, 'c98d56'); b(7, 29, 20, 8, wood); b(8, 30, 18, 6, 'c98d56'); o(17, 23, 1, 1, 'ffd24d'); o(17, 33, 1, 1, 'ffd24d'); pot(17, 14, 'ff9db0'); shade(17, 40, 15, 2); keep('furniture', 17, 41)
-    begin(26, 48); b(12, 18, 3, 26, ink); b(12, 18, 1, 25, hi); b(6, 42, 15, 4, ink); b(7, 43, 13, 2, oak); poly([(8, 3), (18, 3), (24, 20), (2, 20)], ink); poly([(9, 5), (17, 5), (22, 18), (4, 18)], 'ffca52'); poly([(11, 6), (14, 6), (14, 17), (8, 17)], 'fff3b0'); keep('floor_lamp', 13, 46)
 
 
 def pickups():
@@ -106,4 +69,4 @@ def produce():
 
 def make_indoors():
     produce()
-    shop_inside(); pickups()
+    beam(); pickups()

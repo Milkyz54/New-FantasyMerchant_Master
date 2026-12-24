@@ -35,7 +35,7 @@ namespace FantasyMerchant.UI
                 return BuildInstantFromItemDb(entry);
             }
 
-            return "ผลลัพธ์: ดูรายละเอียดหลังกิน";
+            return "Eat it to see what it does";
         }
 
         private static string BuildInstantFromItemDb(ItemDbEntry entry)
@@ -43,7 +43,7 @@ namespace FantasyMerchant.UI
             var parts = new StringBuilder();
             if (entry.hpBonus > 0)
             {
-                parts.Append("ฟื้น HP +").Append(entry.hpBonus).Append(" ทันที");
+                parts.Append("Restores HP +").Append(entry.hpBonus);
             }
 
             if (entry.staminaBonus > 0)
@@ -53,7 +53,7 @@ namespace FantasyMerchant.UI
                     parts.Append(" · ");
                 }
 
-                parts.Append("ฟื้น Stamina +").Append(entry.staminaBonus).Append(" ทันที");
+                parts.Append("Restores Stamina +").Append(entry.staminaBonus);
             }
 
             if (parts.Length == 0)
@@ -61,7 +61,7 @@ namespace FantasyMerchant.UI
                 string cat = entry.category ?? string.Empty;
                 if (cat.StartsWith("food", System.StringComparison.OrdinalIgnoreCase))
                 {
-                    return "บัฟชั่วคราวเมื่อกิน (§FC-D runtime)";
+                    return "A short boost when eaten";
                 }
 
                 return string.Empty;

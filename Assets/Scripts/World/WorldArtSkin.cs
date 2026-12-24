@@ -169,6 +169,7 @@ namespace FantasyMerchant.World
                 shade = WorldShade.Under(Picture, id);
                 WorldGlow.On(Picture, id);
                 WorldWeather.Touch(Picture, id);
+                WorldBody.On(gameObject, id, Picture.sprite ? Picture.sprite.bounds.size.x : 0f, this);
             }
             Match();
         }
@@ -192,7 +193,7 @@ namespace FantasyMerchant.World
             if (frames.Length < 2 || Time.deltaTime <= 0f) return;
             Vector3 delta = transform.position - last;
             last = transform.position;
-            bool working = Arms && Arms.Busy && !Hurting && !(Fallen && down) && Acting == WorldAct.None;
+            bool working = Arms && Arms.Busy && (!Hurting || Arms.Daring) && !(Fallen && down) && Acting == WorldAct.None;
             if (Arms) Arms.Show(working);
             if (working) return;
             if (Fallen && down)

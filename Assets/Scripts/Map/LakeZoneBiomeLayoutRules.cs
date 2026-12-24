@@ -15,8 +15,8 @@ namespace FantasyMerchant.Map
         public static readonly Vector3 SeaZoneScale = new Vector3(48f, 25f, 1f);
         public static readonly Color SeaZoneColor = new Color(0.12f, 0.55f, 0.82f, 1f);
 
-        /// <summary>At the jungle's edge, so it no longer stands in front of Noland's shop.</summary>
-        public static readonly Vector3 ForestExitGateLocalPosition = new Vector3(0f, 6.6f, 0f);
+        /// <summary>At the northern edge, on the upper terrace above the steps: the whole shore lies below whoever arrives.</summary>
+        public static readonly Vector3 ForestExitGateLocalPosition = new Vector3(-6f, 35.2f, 0f);
         public static readonly Vector3 ForestExitGateScale = new Vector3(2.5f, 2.5f, 1f);
         public static readonly Color ForestExitGateColor = new Color(0.35f, 0.65f, 0.35f, 1f);
 

@@ -13,10 +13,11 @@ namespace FantasyMerchant.Tests.Editor
     public class WorldMovementGatherNodeObstacleRulesTests
     {
         [Test]
-        public void ShouldBlockKind_TreeAndRock_Block()
+        public void ShouldBlockKind_TreeRockAndOre_Block()
         {
             Assert.IsTrue(WorldMovementGatherNodeObstacleRules.ShouldBlockKind(FarmGatherKind.Tree));
             Assert.IsTrue(WorldMovementGatherNodeObstacleRules.ShouldBlockKind(FarmGatherKind.Rock));
+            Assert.IsTrue(WorldMovementGatherNodeObstacleRules.ShouldBlockKind(FarmGatherKind.IronDeposit));
         }
 
         [Test]

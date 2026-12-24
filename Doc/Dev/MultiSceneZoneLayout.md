@@ -29,6 +29,21 @@
 | `ForestZoneGate` | (-10, 0, 0) | ForestZone |
 | `FestivalAnchor` | Child of CommerceHubGate | Future festival props |
 
+The setup tool only places the objects. At run time each zone's layout rules move its gates to the far edge of the land, and the hero
+always arrives straight in front of the gate they came through (`ZoneReturnAnchorRules`, 2.2 units south of it).
+
+| Zone | Gate | Position in the game (2026-12-24) | Leads to |
+|------|------|-----------------------------------|----------|
+| Main | `ForestZoneGate` | (-47, 1) | ForestZone |
+| Main | `CommerceHubGate` | (47, 1) | CityIndoor |
+| ForestZone | `ForestExitPortal` | (-47, -6) | Main |
+| ForestZone | `DungeonGate` | (46.4, -6) | Dungeon |
+| ForestZone | `LakeZoneGate` | (-6, -27.2) | LakeZone |
+| LakeZone | `LakeForestExitGate` | (-6, 35.2) | ForestZone |
+| CityIndoor | `CityExitDoor` | (-1.3, -23.4) | Main |
+
+After moving a gate run `grounds.py` and `maps.py` in `Doc/Dev/PixelArt`, so that the road and the small map follow it.
+
 ## Dungeon return
 
 Entering dungeon from **ForestZone** sets `DungeonNavContext` return to **ForestZone** at the gate position.  

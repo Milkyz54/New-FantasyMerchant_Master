@@ -105,7 +105,7 @@ namespace FantasyMerchant.World
         }
 
         // Poses: 0 stands, 1 and 2 step, 3 is struck, 4 has closed eyes, 5 has fallen, from 6 on at work (folk.py: WORK).
-        private static readonly int[] Sinks = { -1, 0, 1, 1, 3, 3, 0, 1, 3, -1 };
+        private static readonly int[] Sinks = { -1, 0, 1, 1, 3, 3, 0, 1, 3, -1, 3, 3, 0, 1, 2, -1, 0 };
 
         private static Color32[] Figure(MerchantChoice look, int pose)
         {

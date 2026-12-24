@@ -15,7 +15,7 @@
   "items": [
     {
       "id": "WP-MC01",
-      "nameEn": "ไม้เท้าพ่อค้า",
+      "nameEn": "Merchant Staff",
       "category": "weapon",
       "rarity": "Common",
       "sellPrice": 36,
@@ -27,7 +27,7 @@
     },
     {
       "id": "WP-MC02",
-      "nameEn": "ไม้เท้าเหล็ก",
+      "nameEn": "Iron Staff",
       "category": "weapon",
       "rarity": "Rare",
       "sellPrice": 138,
@@ -39,7 +39,7 @@
     },
     {
       "id": "WP-MC03",
-      "nameEn": "ไม้เท้าเงิน",
+      "nameEn": "Silver Staff",
       "category": "weapon",
       "rarity": "Epic",
       "sellPrice": 783,
@@ -51,7 +51,7 @@
     },
     {
       "id": "WP-MC04",
-      "nameEn": "ไม้เท้าคริสตัล",
+      "nameEn": "Crystal Staff",
       "category": "weapon",
       "rarity": "Legendary",
       "sellPrice": 1440,
@@ -63,7 +63,7 @@
     },
     {
       "id": "AR-MC01",
-      "nameEn": "หมวกพ่อค้า",
+      "nameEn": "Merchant Hat",
       "category": "head",
       "rarity": "Common",
       "sellPrice": 18,
@@ -73,7 +73,7 @@
     },
     {
       "id": "AR-MC02",
-      "nameEn": "เสื้อกาวน์ผ้า",
+      "nameEn": "Cloth Coat",
       "category": "armor",
       "rarity": "Common",
       "sellPrice": 36,
@@ -83,7 +83,7 @@
     },
     {
       "id": "AR-MC03",
-      "nameEn": "เสื้อกาวน์เหล็ก",
+      "nameEn": "Iron-Woven Coat",
       "category": "armor",
       "rarity": "Rare",
       "sellPrice": 138,
@@ -93,7 +93,7 @@
     },
     {
       "id": "RG-MC01",
-      "nameEn": "แหวนทองแดง",
+      "nameEn": "Copper Ring",
       "category": "ring",
       "rarity": "Common",
       "sellPrice": 360,
@@ -103,7 +103,7 @@
     },
     {
       "id": "RG-MC02",
-      "nameEn": "แหวนเงินพ่อค้า",
+      "nameEn": "Merchant's Silver Ring",
       "category": "ring",
       "rarity": "Rare",
       "sellPrice": 450,
@@ -114,7 +114,7 @@
     },
     {
       "id": "WP-WR01",
-      "nameEn": "ดาบเหล็กกล้า",
+      "nameEn": "Steel Sword",
       "category": "weapon",
       "rarity": "Common",
       "sellPrice": 318,
@@ -126,7 +126,7 @@
     },
     {
       "id": "WP-WR02",
-      "nameEn": "ดาบสองมือ",
+      "nameEn": "Two-Handed Sword",
       "category": "weapon",
       "rarity": "Rare",
       "sellPrice": 570,
@@ -138,7 +138,7 @@
     },
     {
       "id": "WP-WR03",
-      "nameEn": "ดาบเงิน",
+      "nameEn": "Silver Sword",
       "category": "weapon",
       "rarity": "Epic",
       "sellPrice": 885,
@@ -150,7 +150,7 @@
     },
     {
       "id": "WP-WR04",
-      "nameEn": "ดาบมังกร",
+      "nameEn": "Dragon Sword",
       "category": "weapon",
       "rarity": "Legendary",
       "sellPrice": 1665,
@@ -162,7 +162,7 @@
     },
     {
       "id": "AR-WR01",
-      "nameEn": "หมวกเหล็ก",
+      "nameEn": "Iron Helm",
       "category": "head",
       "rarity": "Common",
       "sellPrice": 150,
@@ -172,7 +172,7 @@
     },
     {
       "id": "AR-WR02",
-      "nameEn": "เกราะเหล็ก",
+      "nameEn": "Iron Armor",
       "category": "armor",
       "rarity": "Common",
       "sellPrice": 318,
@@ -182,7 +182,7 @@
     },
     {
       "id": "AR-WR03",
-      "nameEn": "เกราะเหล็กกล้า",
+      "nameEn": "Steel Armor",
       "category": "armor",
       "rarity": "Rare",
       "sellPrice": 570,
@@ -192,7 +192,7 @@
     },
     {
       "id": "AR-WR04",
-      "nameEn": "เกราะเงิน",
+      "nameEn": "Silver Armor",
       "category": "armor",
       "rarity": "Epic",
       "sellPrice": 705,
@@ -202,7 +202,7 @@
     },
     {
       "id": "RG-WR01",
-      "nameEn": "แหวนเหล็ก",
+      "nameEn": "Iron Ring",
       "category": "ring",
       "rarity": "Common",
       "sellPrice": 150,
@@ -212,7 +212,7 @@
     },
     {
       "id": "RG-WR02",
-      "nameEn": "แหวนป้องกัน",
+      "nameEn": "Guard Ring",
       "category": "ring",
       "rarity": "Rare",
       "sellPrice": 435,
@@ -223,7 +223,7 @@
     },
     {
       "id": "WP-AR01",
-      "nameEn": "ธนูไม้",
+      "nameEn": "Wooden Bow",
       "category": "weapon",
       "rarity": "Common",
       "sellPrice": 54,
@@ -235,7 +235,7 @@
     },
     {
       "id": "WP-AR02",
-      "nameEn": "ธนูเหล็ก",
+      "nameEn": "Iron Bow",
       "category": "weapon",
       "rarity": "Rare",
       "sellPrice": 156,
@@ -247,7 +247,7 @@
     },
     {
       "id": "WP-AR03",
-      "nameEn": "ธนูเงิน",
+      "nameEn": "Silver Bow",
       "category": "weapon",
       "rarity": "Epic",
       "sellPrice": 783,
@@ -259,7 +259,7 @@
     },
     {
       "id": "WP-AR04",
-      "nameEn": "ธนูผลึกดาว",
+      "nameEn": "Star Crystal Bow",
       "category": "weapon",
       "rarity": "Legendary",
       "sellPrice": 1386,
@@ -271,7 +271,7 @@
     },
     {
       "id": "AR-AC01",
-      "nameEn": "หมวกหนัง",
+      "nameEn": "Leather Cap",
       "category": "head",
       "rarity": "Common",
       "sellPrice": 18,
@@ -281,7 +281,7 @@
     },
     {
       "id": "AR-AC02",
-      "nameEn": "เสื้อหนัง",
+      "nameEn": "Leather Shirt",
       "category": "armor",
       "rarity": "Common",
       "sellPrice": 36,
@@ -291,7 +291,7 @@
     },
     {
       "id": "AR-AC03",
-      "nameEn": "เสื้อหนังเหล็ก",
+      "nameEn": "Iron-Studded Leather",
       "category": "armor",
       "rarity": "Rare",
       "sellPrice": 96,
@@ -301,7 +301,7 @@
     },
     {
       "id": "RG-AR01",
-      "nameEn": "แหวนนักธนู",
+      "nameEn": "Archer's Ring",
       "category": "ring",
       "rarity": "Common",
       "sellPrice": 198,
@@ -311,7 +311,7 @@
     },
     {
       "id": "RG-AR02",
-      "nameEn": "แหวนคริสตัล",
+      "nameEn": "Archer's Crystal Ring",
       "category": "ring",
       "rarity": "Rare",
       "sellPrice": 495,
@@ -322,7 +322,7 @@
     },
     {
       "id": "WP-MG01",
-      "nameEn": "คทาไม้",
+      "nameEn": "Wooden Wand",
       "category": "weapon",
       "rarity": "Common",
       "sellPrice": 396,
@@ -334,7 +334,7 @@
     },
     {
       "id": "WP-MG02",
-      "nameEn": "คทาเหล็ก",
+      "nameEn": "Iron Wand",
       "category": "weapon",
       "rarity": "Rare",
       "sellPrice": 888,
@@ -346,7 +346,7 @@
     },
     {
       "id": "WP-MG03",
-      "nameEn": "คทาเงิน",
+      "nameEn": "Silver Wand",
       "category": "weapon",
       "rarity": "Epic",
       "sellPrice": 1125,
@@ -358,7 +358,7 @@
     },
     {
       "id": "WP-MG04",
-      "nameEn": "คทาคริสตัลโบราณ",
+      "nameEn": "Ancient Crystal Wand",
       "category": "weapon",
       "rarity": "Legendary",
       "sellPrice": 1935,
@@ -370,7 +370,7 @@
     },
     {
       "id": "AR-MG01",
-      "nameEn": "หมวกนักเวท",
+      "nameEn": "Wizard Hat",
       "category": "head",
       "rarity": "Common",
       "sellPrice": 378,
@@ -380,7 +380,7 @@
     },
     {
       "id": "AR-MG02",
-      "nameEn": "ชุดนักเวท",
+      "nameEn": "Wizard Robe",
       "category": "armor",
       "rarity": "Common",
       "sellPrice": 36,
@@ -390,7 +390,7 @@
     },
     {
       "id": "AR-MG03",
-      "nameEn": "ชุดผ้าเงิน",
+      "nameEn": "Silverweave Robe",
       "category": "armor",
       "rarity": "Rare",
       "sellPrice": 288,
@@ -400,7 +400,7 @@
     },
     {
       "id": "AR-MG04",
-      "nameEn": "ชุดคริสตัล",
+      "nameEn": "Crystal Robe",
       "category": "armor",
       "rarity": "Epic",
       "sellPrice": 990,
@@ -410,7 +410,7 @@
     },
     {
       "id": "RG-MG01",
-      "nameEn": "แหวนคริสตัล",
+      "nameEn": "Mage's Crystal Ring",
       "category": "ring",
       "rarity": "Common",
       "sellPrice": 360,
@@ -420,7 +420,7 @@
     },
     {
       "id": "RG-MG02",
-      "nameEn": "แหวนเงินเวท",
+      "nameEn": "Mage's Silver Ring",
       "category": "ring",
       "rarity": "Rare",
       "sellPrice": 630,
@@ -430,7 +430,7 @@
     },
     {
       "id": "WP-PL01",
-      "nameEn": "ค้อนสงคราม",
+      "nameEn": "War Hammer",
       "category": "weapon",
       "rarity": "Common",
       "sellPrice": 336,
@@ -442,7 +442,7 @@
     },
     {
       "id": "WP-PL02",
-      "nameEn": "ค้อนเหล็กกล้า",
+      "nameEn": "Steel Hammer",
       "category": "weapon",
       "rarity": "Rare",
       "sellPrice": 570,
@@ -454,7 +454,7 @@
     },
     {
       "id": "WP-PL03",
-      "nameEn": "ค้อนเงินศักดิ์สิทธิ์",
+      "nameEn": "Holy Silver Hammer",
       "category": "weapon",
       "rarity": "Epic",
       "sellPrice": 1065,
@@ -466,7 +466,7 @@
     },
     {
       "id": "WP-PL04",
-      "nameEn": "ค้อนแสงศักดิ์สิทธิ์",
+      "nameEn": "Hammer of Holy Light",
       "category": "weapon",
       "rarity": "Legendary",
       "sellPrice": 1575,
@@ -478,7 +478,7 @@
     },
     {
       "id": "AR-PL01",
-      "nameEn": "โล่ไม้",
+      "nameEn": "Wooden Shield",
       "category": "armor",
       "rarity": "Common",
       "sellPrice": 54,
@@ -488,7 +488,7 @@
     },
     {
       "id": "AR-PL02",
-      "nameEn": "โล่เหล็ก",
+      "nameEn": "Iron Shield",
       "category": "armor",
       "rarity": "Common",
       "sellPrice": 300,
@@ -498,7 +498,7 @@
     },
     {
       "id": "AR-PL03",
-      "nameEn": "โล่สะท้อนเวทย์",
+      "nameEn": "Magic Shield",
       "category": "armor",
       "rarity": "Epic",
       "sellPrice": 1035,
@@ -508,7 +508,7 @@
     },
     {
       "id": "AR-PL04",
-      "nameEn": "โล่ศักดิ์สิทธิ์",
+      "nameEn": "Holy Shield",
       "category": "armor",
       "rarity": "Legendary",
       "sellPrice": 1920,
@@ -518,7 +518,7 @@
     },
     {
       "id": "AR-PL05",
-      "nameEn": "หมวกอัศวิน",
+      "nameEn": "Knight's Helm",
       "category": "head",
       "rarity": "Common",
       "sellPrice": 168,
@@ -528,7 +528,7 @@
     },
     {
       "id": "AR-PL06",
-      "nameEn": "หมวกเงินศักดิ์สิทธิ์",
+      "nameEn": "Holy Silver Helm",
       "category": "head",
       "rarity": "Rare",
       "sellPrice": 420,
@@ -538,7 +538,7 @@
     },
     {
       "id": "RG-PL01",
-      "nameEn": "แหวนพลังชีวิต",
+      "nameEn": "Ring of Vitality",
       "category": "ring",
       "rarity": "Common",
       "sellPrice": 210,
@@ -548,7 +548,7 @@
     },
     {
       "id": "RG-PL02",
-      "nameEn": "แหวนศักดิ์สิทธิ์",
+      "nameEn": "Holy Ring",
       "category": "ring",
       "rarity": "Rare",
       "sellPrice": 630,
@@ -559,7 +559,7 @@
     },
     {
       "id": "WP-AS01",
-      "nameEn": "กริชเหล็ก",
+      "nameEn": "Iron Dagger",
       "category": "weapon",
       "rarity": "Common",
       "sellPrice": 168,
@@ -571,7 +571,7 @@
     },
     {
       "id": "WP-AS02",
-      "nameEn": "กริชคู่เหล็กกล้า",
+      "nameEn": "Twin Steel Daggers",
       "category": "weapon",
       "rarity": "Rare",
       "sellPrice": 540,
@@ -583,7 +583,7 @@
     },
     {
       "id": "WP-AS03",
-      "nameEn": "กริชเงิน",
+      "nameEn": "Silver Dagger",
       "category": "weapon",
       "rarity": "Epic",
       "sellPrice": 930,
@@ -595,7 +595,7 @@
     },
     {
       "id": "WP-AS04",
-      "nameEn": "กริชเงามืด",
+      "nameEn": "Shadow Dagger",
       "category": "weapon",
       "rarity": "Legendary",
       "sellPrice": 1575,
@@ -607,7 +607,7 @@
     },
     {
       "id": "AR-AS01",
-      "nameEn": "หมวกผ้าดำ",
+      "nameEn": "Black Hood",
       "category": "head",
       "rarity": "Common",
       "sellPrice": 18,
@@ -617,7 +617,7 @@
     },
     {
       "id": "AR-AS02",
-      "nameEn": "ชุดนักลอบ",
+      "nameEn": "Sneaking Suit",
       "category": "armor",
       "rarity": "Common",
       "sellPrice": 216,
@@ -627,7 +627,7 @@
     },
     {
       "id": "AR-AS03",
-      "nameEn": "ชุดเงามืด",
+      "nameEn": "Shadow Suit",
       "category": "armor",
       "rarity": "Epic",
       "sellPrice": 675,
@@ -637,7 +637,7 @@
     },
     {
       "id": "RG-AS01",
-      "nameEn": "แหวนเงามืด",
+      "nameEn": "Shadow Ring",
       "category": "ring",
       "rarity": "Rare",
       "sellPrice": 405,
@@ -648,7 +648,7 @@
     },
     {
       "id": "RG-AS02",
-      "nameEn": "แหวนสังหาร",
+      "nameEn": "Slayer's Ring",
       "category": "ring",
       "rarity": "Epic",
       "sellPrice": 630,
@@ -658,7 +658,7 @@
     },
     {
       "id": "WP-DK01",
-      "nameEn": "หอกเหล็ก",
+      "nameEn": "Iron Spear",
       "category": "weapon",
       "rarity": "Common",
       "sellPrice": 336,
@@ -670,7 +670,7 @@
     },
     {
       "id": "WP-DK02",
-      "nameEn": "หอกเงิน",
+      "nameEn": "Silver Spear",
       "category": "weapon",
       "rarity": "Rare",
       "sellPrice": 570,
@@ -682,7 +682,7 @@
     },
     {
       "id": "WP-DK03",
-      "nameEn": "หอกมังกร",
+      "nameEn": "Dragon Spear",
       "category": "weapon",
       "rarity": "Epic",
       "sellPrice": 1380,
@@ -694,7 +694,7 @@
     },
     {
       "id": "WP-DK04",
-      "nameEn": "หอกลิ้นมังกร",
+      "nameEn": "Dragon Tongue Spear",
       "category": "weapon",
       "rarity": "Legendary",
       "sellPrice": 2565,
@@ -706,7 +706,7 @@
     },
     {
       "id": "AR-DK01",
-      "nameEn": "หมวกเหล็กมังกร",
+      "nameEn": "Dragon Iron Helm",
       "category": "head",
       "rarity": "Rare",
       "sellPrice": 660,
@@ -716,7 +716,7 @@
     },
     {
       "id": "AR-DK02",
-      "nameEn": "เกราะมังกร",
+      "nameEn": "Dragon Armor",
       "category": "armor",
       "rarity": "Rare",
       "sellPrice": 585,
@@ -726,7 +726,7 @@
     },
     {
       "id": "AR-DK03",
-      "nameEn": "เกราะมังกรโบราณ",
+      "nameEn": "Ancient Dragon Armor",
       "category": "armor",
       "rarity": "Epic",
       "sellPrice": 1290,
@@ -736,7 +736,7 @@
     },
     {
       "id": "AR-DK04",
-      "nameEn": "เกราะลิ้นมังกร",
+      "nameEn": "Dragon Tongue Armor",
       "category": "armor",
       "rarity": "Legendary",
       "sellPrice": 1875,
@@ -746,7 +746,7 @@
     },
     {
       "id": "RG-DK01",
-      "nameEn": "แหวนมังกร",
+      "nameEn": "Dragon Ring",
       "category": "ring",
       "rarity": "Rare",
       "sellPrice": 240,
@@ -757,7 +757,7 @@
     },
     {
       "id": "RG-DK02",
-      "nameEn": "แหวนลิ้นมังกร",
+      "nameEn": "Dragon Tongue Ring",
       "category": "ring",
       "rarity": "Legendary",
       "sellPrice": 1080,
@@ -769,7 +769,7 @@
     },
     {
       "id": "RG-GL01",
-      "nameEn": "แหวนนักผจญภัย",
+      "nameEn": "Adventurer's Ring",
       "category": "ring",
       "rarity": "Common",
       "sellPrice": 150,
@@ -779,7 +779,7 @@
     },
     {
       "id": "RG-GL02",
-      "nameEn": "แหวนนักฟาร์ม",
+      "nameEn": "Farmer's Ring",
       "category": "ring",
       "rarity": "Common",
       "sellPrice": 198,
@@ -789,7 +789,7 @@
     },
     {
       "id": "RG-GL03",
-      "nameEn": "แหวนนักตกปลา",
+      "nameEn": "Angler's Ring",
       "category": "ring",
       "rarity": "Common",
       "sellPrice": 198,
@@ -800,7 +800,7 @@
     },
     {
       "id": "RG-GL04",
-      "nameEn": "แหวนคริสตัลโบราณ",
+      "nameEn": "Ancient Crystal Ring",
       "category": "ring",
       "rarity": "Epic",
       "sellPrice": 990,

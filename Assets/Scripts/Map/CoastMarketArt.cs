@@ -57,7 +57,10 @@ namespace FantasyMerchant.Map
         {
             LayShore(root);
             var shop = root.Find(LakeZoneContentLayoutRules.ShopRootName);
-            WorldArt.Stand(shop.Find("NolandShop_Building").gameObject, "shop_Noland", new Vector2(0f, .9f), 3);
+            GameObject store = shop.Find("NolandShop_Building").gameObject;
+            WorldArt.Stand(store, "shop_Noland", new Vector2(0f, .9f), 3);
+            // As solid as its back wall. Left to the movement bootstrap it would be its old square, which reaches out in front of the steps.
+            WorldArt.Block(store, new Vector2(9.4f, 3.3f), new Vector2(0f, 2.25f));
             var walls = shop.Find("NolandShop_Walls");
             if (!walls)
             {
@@ -71,7 +74,7 @@ namespace FantasyMerchant.Map
             }
             var door = shop.Find("NolandShop_EntryDoor");
             if (door && door.TryGetComponent<SpriteRenderer>(out var entry)) entry.color = Color.clear;
-            if (root.Find("LakeForestExitGate") is { } gate) WorldArt.Stand(gate.gameObject, "gate_forest");
+            if (root.Find("LakeForestExitGate") is { } gate) ZoneGate.Raise(gate.gameObject, "gate_forest");
             var pier = root.Find(LakeZoneContentLayoutRules.BridgeRootName);
             for (int i = 0; i < LakeZoneContentLayoutRules.BridgePlankLocalOffsets.Length; i++)
             {

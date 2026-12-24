@@ -35,8 +35,16 @@ namespace FantasyMerchant.Map
             foreach (Rect ground in HomeYardLayoutRules.PlotClearings) side.Show(ground);
             foreach (Rect ground in HomeYardLayoutRules.AnimalClearings) side.Show(ground);
 
+            Rect area = HomeHillLayoutRules.Area;
             Upland(root, side);
             Lowland(root, side);
+            Vector2 west = HomeYardLayoutRules.Spots["ForestZoneGate"].Use, east = HomeYardLayoutRules.Spots["CommerceHubGate"].Use;
+            // No crown hides the road beyond the yard, nor the open ground before the gates.
+            side.Show(Rect.MinMaxRect(area.xMin, west.y - 2.4f, -33f, west.y));
+            side.Show(Rect.MinMaxRect(33f, east.y - 2.4f, area.xMax, east.y));
+            SpriteRenderer Line(string id, Vector2 at, Vector2 foot) => land.OnLane(at, .2f) ? null : side.Put(id, at, foot, foot.x * .5f + .2f);
+            GateWalk.Lay(root, "gate_forest", west, HomeYardLayoutRules.Road, HomeYardLayoutRules.Road[0].HalfWidth, Line);
+            GateWalk.Lay(root, "gate_market", east, HomeYardLayoutRules.Road, HomeYardLayoutRules.Road[0].HalfWidth, Line);
             foreach (Vector2 bench in Benches) side.Put("bench", bench, new Vector2(1.7f, .35f), 1f);
             side.Lamps(17);
 
@@ -50,8 +58,7 @@ namespace FantasyMerchant.Map
                         side.Put(Thicket[n++ % Thicket.Length], end + new Vector2(tree.x * away, tree.y), WorldHillside.TreeFoot);
                 }
 
-            Rect area = HomeHillLayoutRules.Area;
-            side.Trees(area, 400, 2.6f, Tall, Low, spot => InYard(spot) ? 0f : Mathf.Max(WorldHillside.Rim(area, spot), Mathf.InverseLerp(.32f, .58f, WorldHillside.Patches(spot, 12f))));
+            side.Trees(area, 440, 2.6f, Tall, Low, spot => InYard(spot) ? 0f : Mathf.Max(GateWalk.Closing(west, spot), GateWalk.Closing(east, spot) * .7f, WorldHillside.Rim(area, spot), Mathf.InverseLerp(.32f, .58f, WorldHillside.Patches(spot, 12f))));
             side.Borders(area, Below, Above);
             for (int i = 0; i < 2; i++) side.Blooms(area, 260, Floor);
             return side.Planted;
@@ -104,10 +111,10 @@ namespace FantasyMerchant.Map
             Rect orchard = HomeHillLayoutRules.Orchard;
             for (int row = 0; row < 5; row++)
                 for (int col = 0; col < 4; col++)
-                    side.Put((row + col) % 2 == 0 ? "appletree" : "orangetree", new Vector2(orchard.xMin + 1.2f + col * 3.45f, orchard.yMin + .6f + row * 4.1f), WorldHillside.TreeFoot, .8f);
-            side.Put("handcart", new Vector2(41.8f, -1f), new Vector2(1.8f, .4f), 1f);
-            for (int i = 0; i < 3; i++) side.Put("hive", new Vector2(43.6f + i * 1.7f, -.9f + i % 2 * .3f), new Vector2(1f, .35f), .6f);
-            for (int i = 0; i < 4; i++) side.Put("hay", new Vector2(42f + i % 2 * 1.5f, 5.4f + i / 2 * 1.1f), new Vector2(1.3f, .5f), .7f);
+                    side.Put((row + col) % 2 == 0 ? "appletree" : "orangetree", new Vector2(orchard.xMin + 1.2f + col * 3.45f, orchard.yMin + .5f + row * 3.5f), WorldHillside.TreeFoot, .8f);
+            side.Put("handcart", new Vector2(42.4f, -4.4f), new Vector2(1.8f, .4f), 1f);
+            for (int i = 0; i < 3; i++) side.Put("hive", new Vector2(45.6f + i * 1.7f, -4.6f + i % 2 * .3f), new Vector2(1f, .35f), .6f);
+            for (int i = 0; i < 4; i++) side.Put("hay", new Vector2(44.2f + i % 2 * 1.6f, 13f + i / 2 * 1.1f), new Vector2(1.3f, .5f), .7f);
 
             Vector2 pond = HomeHillLayoutRules.PondMiddle, size = HomeHillLayoutRules.PondSize;
             PolygonCollider2D water = WorldTerraces.Pond(root, "DuckPond", pond, size);
@@ -124,7 +131,7 @@ namespace FantasyMerchant.Map
             if (side.Put("campfire", camp + new Vector2(3.4f, -.7f), new Vector2(1.4f, .5f), 1.2f) is { } fire) WorldArtLoop.Play(fire, "campfire", 7f);
             side.Put("logpile", camp + new Vector2(-3.8f, .5f), new Vector2(2.4f, .5f), 1.3f);
             side.Put("stump", camp + new Vector2(5f, .5f), new Vector2(.9f, .4f), .6f);
-            side.Put("hollowlog", new Vector2(-45.6f, 4.6f), new Vector2(3.2f, .8f), 1.8f);
+            side.Put("hollowlog", new Vector2(-45f, -12.6f), new Vector2(3.2f, .8f), 1.8f);
             side.Put("scarecrow", new Vector2(11.7f, -17.4f), new Vector2(.4f, .3f), 1f);
         }
     }

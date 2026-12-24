@@ -29,7 +29,11 @@ namespace FantasyMerchant.World
 
         /// <summary>How much snow stays on the ground through the winter, on days when none is falling.</summary>
         public const float WinterCover = .84f;
-        private static Material standing, lying, painted;
+        private static Material painted;
+        private static Shader weathered;
+        private static readonly Dictionary<(Texture, Cover), Material> covers = new();
+
+        private enum Cover { Standing, Lying, Plant, Crop }
 
         private sealed class Drop { public SpriteRenderer sr; public Vector2 at; public float land, speed, phase, splash; public int kind; }
 
@@ -73,7 +77,12 @@ namespace FantasyMerchant.World
         public static Look Of(SkyKind sky, SeasonType season)
         {
             Look look = Of(sky);
-            if (season != SeasonType.Winter) return look;
+            if (season != SeasonType.Winter)
+            {
+                // There is always a little air in the trees, and now and then it takes a leaf along; the great heat stands still.
+                if (look.rain <= 0f && look.snow <= 0f && sky != SkyKind.Hot) look.leaves = Mathf.Max(look.leaves, season == SeasonType.Rainy ? .32f : .1f);
+                return look;
+            }
             look.winter = 1f;
             look.white = Mathf.Max(look.white, WinterCover);
             look.tint = Color.Lerp(look.tint, new Color(.90f, .95f, 1f), .5f);
@@ -85,8 +94,10 @@ namespace FantasyMerchant.World
         internal static void Touch(SpriteRenderer picture, string id)
         {
             if (!picture || !Ready()) return;
-            if (Lies(id)) picture.sharedMaterial = lying;
-            else if (picture.sortingOrder <= WorldArt.Standing && Catches(id)) picture.sharedMaterial = standing;
+            if (Lies(id)) picture.sharedMaterial = Over(picture, Cover.Lying);
+            else if (picture.sortingOrder > WorldArt.Standing) return;
+            else if (id.StartsWith("crop_", StringComparison.Ordinal)) picture.sharedMaterial = Over(picture, Cover.Crop);
+            else if (Catches(id)) picture.sharedMaterial = Over(picture, Sways(id) ? Cover.Plant : Cover.Standing);
         }
 
         internal static void TouchGround(SpriteRenderer ground)
@@ -102,29 +113,46 @@ namespace FantasyMerchant.World
 
         private static readonly string[] Clear =
         {
-            "hero", "person", "npc_", "ape_", "ruin_", "soul_", "animal_", "mob_", "boss_", "wild_", "deer", "butterfly", "falls", "cascade", "steam", "roller", "gull", "leapfish", "surf", "splash", "sailboat", "buoy", "tidepool", "pool", "pond", "ripple", "searock", "d_", "p_", "i_", "crop_", "crab", "seal", "pier", "floe", "icehole", "campfire", "snowman",
+            "part_", "fx_", "mist", "wisp", "way_brazier", "corgi", "hero", "person", "npc_", "ape_", "ruin_", "soul_", "animal_", "mob_", "boss_", "wild_", "deer", "butterfly", "falls", "cascade", "steam", "roller", "gull", "leapfish", "surf", "splash", "sailboat", "buoy", "tidepool", "pool", "pond", "ripple", "searock", "d_", "p_", "i_", "crop_", "crab", "seal", "pier", "floe", "icehole", "campfire", "snowman",
         };
 
         public static bool Catches(string id) => !string.IsNullOrEmpty(id) && !Array.Exists(Clear, start => id.StartsWith(start, StringComparison.Ordinal));
 
+        // What bends in the wind. Palms are drawn swaying, and a bed without a number is one to sleep in.
+        private static readonly string[] Plants =
+        {
+            "tree", "grand", "fir", "pine", "birch", "willow", "bush", "hydrangea", "hibiscus", "flowers", "fern", "tallgrass", "dunegrass", "appletree", "orangetree", "wheat", "sunflowers", "g_Tree", "g_GrassBush", "d_tree",
+        };
+
+        public static bool Sways(string id) => !string.IsNullOrEmpty(id) && (id.Length == 4 && id.StartsWith("bed", StringComparison.Ordinal) && char.IsDigit(id[3])
+            || id.StartsWith("crop_", StringComparison.Ordinal) || Array.Exists(Plants, start => id.StartsWith(start, StringComparison.Ordinal)));
+
         private static bool Ready()
         {
-            if (standing) return true;
-            var shader = Resources.Load<Shader>("PixelArt/WorldWeather");
-            if (!shader || !shader.isSupported || !WorldArt.Atlas) return false;
-            var texel = new Vector4(1f / WorldArt.Atlas.width, 1f / WorldArt.Atlas.height);
-            Material Make(string name, float stands, float shimmer)
-            {
-                var made = new Material(shader) { name = name };
-                made.SetFloat("_Stands", stands);
-                made.SetFloat("_Shimmer", shimmer);
-                made.SetVector("_Texel", texel);
-                return made;
-            }
-            standing = Make("WorldWeatherStanding", 1f, 0f);
-            lying = Make("WorldWeatherLying", 0f, 0f);
-            painted = Make("WorldWeatherGround", 0f, 1f);
+            if (painted) return true;
+            weathered = Resources.Load<Shader>("PixelArt/WorldWeather");
+            if (!weathered || !weathered.isSupported || !WorldArt.Atlas) return false;
+            covers.Clear();
+            painted = Make("Ground", 0f, 0f, WorldArt.Atlas);
+            painted.SetFloat("_Shimmer", 1f);
             return true;
+        }
+
+        // Pictures of the same kind and sheet share one material, so they are still drawn together.
+        private static Material Over(SpriteRenderer picture, Cover kind)
+        {
+            Texture sheet = picture.sprite ? picture.sprite.texture : WorldArt.Atlas;
+            if (covers.TryGetValue((sheet, kind), out Material known) && known) return known;
+            return covers[(sheet, kind)] = Make(kind.ToString(), kind == Cover.Lying ? 0f : kind == Cover.Crop ? 2f : 1f, kind >= Cover.Plant ? 1f : 0f, sheet);
+        }
+
+        private static Material Make(string name, float stands, float sway, Texture sheet)
+        {
+            var made = new Material(weathered) { name = "WorldWeather" + name };
+            made.SetFloat("_Stands", stands);
+            made.SetFloat("_Sway", sway);
+            made.SetVector("_Texel", new Vector4(1f / sheet.width, 1f / sheet.height));
+            return made;
         }
 
         /// <summary>Draws the weather over what the camera sees. <paramref name="daylight"/> runs from 0 at night to 1.</summary>
