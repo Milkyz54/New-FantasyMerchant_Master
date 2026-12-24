@@ -1,0 +1,11 @@
+Floor,BossId,Name,HP,ATK,Cooldown,Speed,Exp,Drops
+1,SLIME_KING,Slime King,60,6,3,1.5,12,WoodLog 5|IronOre 1 20%
+2,GOBLIN_CHIEF,Goblin Chief,110,11,4,1.9,20,IronOre 2|SilverOre 1 15%
+3,ALPHA_WOLF,Alpha Wolf,180,16,4.6,2.3,28,AnimalFur 3|IronOre 2 25%
+4,SKELETON_LORD,Skeleton Lord,280,21,5,1.8,38,IronOre 3|MT009 5|Coal 5 30%
+5,ORC_WARLORD,Orc Warlord,700,27,5.4,1.7,50,IronOre 5|BrassGear 2|SilverOre 2 20%
+6,ELDER_ELEMENTAL,Elder Elemental,1000,33,5,1.7,62,Crystal 2|SilverOre 3 25%
+7,LICH,Lich,1300,36,4.4,1.6,70,Crystal 1|MT009 8|BrassGear 3 20%
+8,CURSED_ALPHA,Cursed Alpha,1600,40,4,2.4,78,BrassGear 4|Crystal 2 15%
+9,PHANTOM_KNIGHT,Phantom Knight,2300,46,3.6,2,110,Crystal 3 30%
+10,ABYSS_LORD,Abyss Lord,3600,55,3.2,1.6,140,MagicFruit 1|WoodLog 2 15%|IronOre 2 15%|MT009 2 15%|AnimalFur 2 15%|Coal 2 15%|SilverOre 2 15%|BrassGear 2 15%|Crystal 2 15%

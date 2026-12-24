@@ -32,6 +32,7 @@ namespace FantasyMerchant.Combat.Dungeon
         private void Update()
         {
             cooldownTimer -= Time.deltaTime;
+            if (Time.timeScale <= 0f) return;      // the key that closes a scene is not a blow
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
             {
                 TryAttack();

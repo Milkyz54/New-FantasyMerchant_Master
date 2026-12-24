@@ -18,6 +18,20 @@ namespace FantasyMerchant.Player
         private static Transform guest;
         private static float guestUntil;
         private bool gliding;
+        private const float LiftSeconds = .35f, TopMargin = .95f;       // the floor number stands along the upper edge
+        private static float reach;
+        private static int reachAsked = -1;
+        private float lift, liftVelocity;
+
+        /// <summary>The most the view may rise, in halves of its height: the hero stays a good step above the lower edge.</summary>
+        public const float MostLift = .62f;
+
+        /// <summary>Raises the view just far enough for this height to be seen too, for something much taller than the hero. Asked for again every frame.</summary>
+        public static void AlsoShow(float top)
+        {
+            reach = reachAsked == Time.frameCount ? Mathf.Max(reach, top) : top;
+            reachAsked = Time.frameCount;
+        }
 
         /// <summary>Looks at something else for a while, then glides back to the player.</summary>
         public static void LookAt(Transform what, float seconds)
@@ -100,6 +114,10 @@ namespace FantasyMerchant.Player
 
             Vector3 desired = GetFollowWorldPosition() + offset;
             float dt = Mathf.Max(Time.deltaTime, Time.unscaledDeltaTime, 1e-5f);
+            float half = TryGetComponent(out Camera view) ? view.orthographicSize : 5f;
+            float wanted = reachAsked == Time.frameCount ? Mathf.Clamp(reach + TopMargin - desired.y - half, 0f, half * MostLift) : 0f;
+            lift = Mathf.SmoothDamp(lift, wanted, ref liftVelocity, LiftSeconds, 1e8f, dt);
+            desired.y += lift;
 
             float smoothTime = Mathf.Max(0.01f, 1f / followSpeed);
             bool away = guest != null && Time.time < guestUntil && guest.gameObject.scene == gameObject.scene;
@@ -135,6 +153,7 @@ namespace FantasyMerchant.Player
 
             transform.position = GetFollowWorldPosition() + offset;
             smoothVelocity = Vector3.zero;
+            lift = liftVelocity = 0f;
         }
 
         /// <summary>World point to track: RB position if available (matches movement), else transform.</summary>

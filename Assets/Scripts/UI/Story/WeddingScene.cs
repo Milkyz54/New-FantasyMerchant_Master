@@ -302,12 +302,15 @@ namespace FantasyMerchant.UI
 
         private Texture2D TakingHand(int frame) => Picture("taking" + frame, () => WeddingLook.TakingHand(spouse, frame));
 
-        /// <summary>Cuts and dyes the hands one frame at a time while the first shots play, so the ring shot starts without a hitch.</summary>
+        /// <summary>Cuts and dyes the hands and the kiss one frame at a time while the first shots play, so the later ones start without a hitch.</summary>
         private void Prepare()
         {
-            if (prepared > WeddingLook.HandFrames * 3) return;
+            const int hands = WeddingLook.HandFrames * 3, all = hands + WeddingLook.KissFrames * 2;
+            if (prepared > all) return;
             if (prepared < WeddingLook.HandFrames) GivingHand(prepared);
-            else if (prepared < WeddingLook.HandFrames * 3) TakingHand(prepared - WeddingLook.HandFrames);
+            else if (prepared < hands) TakingHand(prepared - WeddingLook.HandFrames);
+            else if (prepared < hands + WeddingLook.KissFrames) HeroKiss(prepared - hands);
+            else if (prepared < all) SpouseKiss(prepared - hands - WeddingLook.KissFrames);
             else WeddingLook.Forget();
             prepared++;
         }
@@ -319,9 +322,9 @@ namespace FantasyMerchant.UI
         }
 
         /// <summary>For large things that move slowly: a quarter of a drawn pixel at a time instead of a whole one.</summary>
-        private static void Glide(RawImage raw, Texture2D picture, Vector2 at)
+        private static void Glide(RawImage raw, Texture2D picture, Vector2 at, bool flip = false)
         {
-            Put(raw, picture, 0f, 0f);
+            Put(raw, picture, 0f, 0f, flip);
             if (picture) raw.rectTransform.anchoredPosition = new Vector2(Mathf.Round(at.x * 4f) * .25f, -Mathf.Round(at.y * 4f) * .25f);
         }
 
@@ -336,20 +339,23 @@ namespace FantasyMerchant.UI
 
         private void Lover(RawImage raw, bool hero, float t)
         {
-            float lean = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(WeddingRules.LeanStarts, WeddingRules.LipsMeet, t));
-            var pose = lean > .55f ? WeddingLook.Pose.Kiss : WeddingLook.Pose.Look;
-            float x = pose == WeddingLook.Pose.Kiss ? Mathf.Lerp(38f, 62f, Mathf.InverseLerp(.55f, 1f, lean)) : 30f + 14f * lean / .55f, breath = Mathf.Round(.8f * Mathf.Sin(t * 1.5f));
-            float top = IntroStoryRules.StageHeight - WordsBar / 4f - WeddingLook.CloseHeight + 1f + breath;
-            if (hero) Put(raw, Picture("hero" + pose, () => WeddingLook.Hero(look, pose)), x, top);
-            else Put(raw, Picture("spouse" + pose, () => WeddingLook.Spouse(spouse, pose)), IntroStoryRules.StageWidth - x - WeddingLook.CloseWidth, top, true);
+            var (frame, gap) = WeddingRules.KissAt(t);
+            Texture2D picture = hero ? HeroKiss(frame) : SpouseKiss(frame);
+            float lips = IntroStoryRules.StageWidth * .5f - gap * .5f, top = IntroStoryRules.StageHeight - WordsBar / 4f - WeddingLook.KissHeight + 1f;
+            float left = hero ? lips - WeddingLook.LipsColumn : IntroStoryRules.StageWidth - lips + WeddingLook.LipsColumn - WeddingLook.KissWidth;
+            Glide(raw, picture, new Vector2(left, top + .7f * Mathf.Sin(t * 1.5f)), !hero);
         }
+
+        private Texture2D HeroKiss(int frame) => Picture("hero_kiss" + frame, () => WeddingLook.HeroKiss(look, frame));
+
+        private Texture2D SpouseKiss(int frame) => Picture("spouse_kiss" + frame, () => WeddingLook.SpouseKiss(spouse, frame));
 
         private void Heart(RawImage raw, int n, float t)
         {
             float since = t - WeddingRules.LipsMeet - n * .42f;
             Texture2D[] picture = IntroStoryStage.Load(n % 3 == 0 ? "wed_heart_a" : "wed_heart_b");
             if (since < 0f || picture.Length == 0) { raw.enabled = false; return; }
-            float life = Mathf.Repeat(since, 5f), x = 240f + (n % 2 == 0 ? -1f : 1f) * (16f + n * 9f) + 7f * Mathf.Sin(life * 1.8f + n);
+            float life = Mathf.Repeat(since, 5f), x = IntroStoryRules.StageWidth * .5f + (n % 2 == 0 ? -1f : 1f) * (16f + n * 9f) + 7f * Mathf.Sin(life * 1.8f + n);
             Put(raw, picture[0], x - picture[0].width * .5f, 112f - life * 23f);
             raw.color = new Color(1f, 1f, 1f, Mathf.Clamp01(life * 3f) * Mathf.Clamp01(4.6f - life));
         }

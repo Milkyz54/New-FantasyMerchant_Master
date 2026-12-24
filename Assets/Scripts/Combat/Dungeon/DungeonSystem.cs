@@ -82,6 +82,7 @@ namespace FantasyMerchant.Combat.Dungeon
         private Button exitDungeonButton;
         private int runtimeClearRewardGold;
         private bool skipFloorScalingForCurrentDungeonEntry;
+        private bool bossAnnounced;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntime()
@@ -346,7 +347,10 @@ namespace FantasyMerchant.Combat.Dungeon
             {
                 spawner.ClearDungeonPrefabOverride();
                 spawner.ClearDungeonSpawnEntries();
+                spawner.SetFloorBoss(DungeonFloorBosses.For(currentFloor), DungeonFloorAsciiLayoutRules.GetFirstCellWorld(currentFloor, DungeonFloorLayoutCell.BossSpawn, spawner.transform.position));
             }
+
+            bossAnnounced = false;
 
             List<DungeonFloorConfigRow> floorRows = BuildDungeonFloorRowsForFloor(currentFloor);
             if (floorRows != null && floorRows.Count > 0)
@@ -424,7 +428,7 @@ namespace FantasyMerchant.Combat.Dungeon
             return result;
         }
 
-        private void HandleMonsterDefeated(SimpleEnemy _)
+        private void HandleMonsterDefeated(SimpleEnemy fallen)
         {
             if (spawner != null && spawner.ActiveMonsterCount > 0)
             {
@@ -440,7 +444,7 @@ namespace FantasyMerchant.Combat.Dungeon
             bool heartDropped = TryRollBossHeartDropFromDungeon();
             BossVictoryBossDefeatNotifyBridge.TryShow(new BossVictoryShowRequest
             {
-                BossId = $"BOSS_T{Mathf.Clamp(currentFloor, 1, 3)}",
+                BossId = fallen != null && fallen.FloorBoss != null ? fallen.FloorBoss.Id : $"BOSS_T{Mathf.Clamp(currentFloor, 1, 3)}",
                 Floor = currentFloor,
                 HeartDropped = heartDropped,
                 GoldReward = DungeonFloorClearRewardPolicy.ShouldRecordFloorClearIncome(runtimeClearRewardGold)
@@ -464,12 +468,46 @@ namespace FantasyMerchant.Combat.Dungeon
                 return;
             }
 
+            if (enemy.FloorBoss != null)
+            {
+                DropBossLoot(enemy.FloorBoss, enemy.transform.position);
+                return;
+            }
+
             // Minimum required loop: kill monster -> drop item object -> press E to collect.
             TryGrantItemDropsForMonster(
                 enemy,
                 successPrefix: "Monster loot: ",
                 noLootFallback: "No loot from this monster",
                 showNoLootMessage: showNoLootOnMonsterDefeat);
+            if (!bossAnnounced && spawner != null && spawner.FloorBoss != null)
+            {
+                bossAnnounced = true;
+                UIManager.Instance?.ShowPrompt($"The boss door is open. {spawner.FloorBoss.FloorBoss.Name} is waiting behind it.");
+            }
+        }
+
+        /// <summary>What a floor boss leaves, laid out beside it: the certain part always, the rest by chance like any other loot.</summary>
+        private void DropBossLoot(DungeonFloorBoss boss, Vector3 place)
+        {
+            var summary = new StringBuilder();
+            int pile = 0;
+            float luck = DungeonDayNightCombatMultiplier.GetCombinedDropRateScale() * FantasyMerchant.Hero.HeroStatsAndRingsRules.DropChanceScale();
+            foreach (DungeonFloorBoss.Drop drop in boss.Drops)
+            {
+                if (drop.Chance < 1f && Random.value > drop.Chance * luck)
+                {
+                    continue;
+                }
+
+                SpawnPickup(drop.ItemId, drop.Amount, place + DungeonChestRules.LootOffset(pile++), 0f);
+                AppendLootSummary(summary, drop.ItemId, drop.Amount);
+            }
+
+            if (summary.Length > 0)
+            {
+                UIManager.Instance?.ShowPrompt($"{boss.Name}: {summary}");
+            }
         }
 
         public bool TryGrantItemDropsForMonster(
@@ -956,6 +994,12 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             float nightAttackScale = DungeonDayNightCombatMultiplier.GetCombinedAttackScale();
+            if (enemy.FloorBoss != null)
+            {
+                enemy.ApplyAttackMultiplier(nightAttackScale);        // its own numbers are for its floor already
+                return;
+            }
+
             if (TryGetFloorScaling(currentFloor, out DungeonFloorScalingRow row))
             {
                 enemy.ApplyHpMultiplier(row.hpMultiplier);

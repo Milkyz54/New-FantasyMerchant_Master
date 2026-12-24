@@ -50,11 +50,10 @@ namespace FantasyMerchant.Tests.Editor
                 foreach (WeddingLook.Pose pose in System.Enum.GetValues(typeof(WeddingLook.Pose)))
                 {
                     Texture2D picture = Keep(WeddingLook.Spouse(person.id, pose), person.id + pose);
-                    bool close = pose >= WeddingLook.Pose.Look;
-                    Assert.AreEqual(close ? WeddingLook.CloseWidth : WeddingLook.StandWidth, picture.width);
-                    Assert.AreEqual(close ? WeddingLook.CloseHeight : WeddingLook.StandHeight, picture.height);
+                    Assert.AreEqual(new Vector2Int(WeddingLook.StandWidth, WeddingLook.StandHeight), new Vector2Int(picture.width, picture.height));
                     Assert.Greater(picture.GetPixels32().Count(p => p.a == 255), 6000, person.id + pose);
                 }
+                CheckKiss(frame => WeddingLook.SpouseKiss(person.id, frame), person.id);
                 foreach (int frame in new[] { 0, WeddingLook.HandFrames - 1, WeddingLook.HandFrames * 2 - 1 })
                 {
                     Texture2D hand = Keep(WeddingLook.TakingHand(person.id, frame), person.id + " hand");
@@ -69,6 +68,26 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsFalse(WeddingLook.Knows(null));
         }
 
+        /// <summary>The figure is there in every frame, moves on in each, and its lips stay over their column so that the two meet.</summary>
+        private void CheckKiss(System.Func<int, Texture2D> frame, string who)
+        {
+            Color32[] before = null;
+            for (int f = 0; f < WeddingLook.KissFrames; f += f == 0 ? WeddingLook.KissTouch - 1 : 1)
+            {
+                Texture2D picture = Keep(frame(f), who + " kiss " + f);
+                Assert.AreEqual(new Vector2Int(WeddingLook.KissWidth, WeddingLook.KissHeight), new Vector2Int(picture.width, picture.height));
+                Color32[] now = picture.GetPixels32();
+                Assert.Greater(now.Count(p => p.a == 255), 9000, who + " kiss " + f);
+                Assert.IsFalse(now.Any(p => p.a == 254), who + ": a number was left in kiss " + f);
+                if (f >= WeddingLook.KissTouch && f <= WeddingLook.KissStays)
+                    Assert.IsTrue(Enumerable.Range(40, WeddingLook.KissHeight - 80).Any(y => now[y * WeddingLook.KissWidth + WeddingLook.LipsColumn - 2].a == 255), who + " does not reach the other's lips in " + f);
+                if (before != null && f != WeddingLook.KissFrames - 1) Assert.IsFalse(now.SequenceEqual(before), who + " stands still in kiss " + f);
+                before = now;
+            }
+            foreach (Texture2D picture in made) if (picture) Object.DestroyImmediate(picture);
+            made.Clear();
+        }
+
         [Test]
         public void Hero_IsDyedInEveryChoice_AndKeepsNoNumbers()
         {
@@ -77,9 +96,11 @@ namespace FantasyMerchant.Tests.Editor
                 {
                     var plain = new MerchantChoice(0, hair, 0, 0, 0, 0, lady);
                     var other = new MerchantChoice(9, hair, 9, 9, 9, 1, lady);
-                    foreach (WeddingLook.Pose pose in new[] { WeddingLook.Pose.Stand, WeddingLook.Pose.Kiss })
+                    CheckKiss(frame => WeddingLook.HeroKiss(plain, frame), $"hero {hair} {lady}");
+                    foreach (bool kiss in new[] { false, true })
                     {
-                        Color32[] a = Keep(WeddingLook.Hero(plain, pose), $"{hair} {lady}").GetPixels32(), b = Keep(WeddingLook.Hero(other, pose), $"{hair} {lady}").GetPixels32();
+                        Texture2D Picture(MerchantChoice look) => kiss ? WeddingLook.HeroKiss(look, WeddingLook.KissTouch) : WeddingLook.Hero(look, WeddingLook.Pose.Stand);
+                        Color32[] a = Keep(Picture(plain), $"{hair} {lady}").GetPixels32(), b = Keep(Picture(other), $"{hair} {lady}").GetPixels32();
                         Assert.IsFalse(a.Any(p => p.a == 254 || p.r == 254 && p.g < 90 && p.b == 0), "a number was left in the picture");
                         Assert.Greater(a.Where((p, i) => !p.Equals(b[i])).Count(), 3000, "the choices do not show");
                     }
@@ -162,6 +183,30 @@ namespace FantasyMerchant.Tests.Editor
                 (was, seen, giving, taking) = (now, frame, give, take);
             }
             Assert.AreEqual((WeddingLook.HandFrames - 1, WeddingLook.HandFrames * 2 - 1), seen, "a movement is cut off");
+        }
+
+        [Test]
+        public void Kiss_FlowsFromTheFirstLookToTheRest()
+        {
+            const float Tick = 1f / 60f;
+            float end = WeddingRules.Shots("set")[WeddingRules.Kiss].Seconds, speed = 0f;
+            var was = WeddingRules.KissAt(0f);
+            var seen = new HashSet<int> { was.frame };
+            Assert.AreEqual(0, was.frame);
+            Assert.Greater(was.gap, 40f, "they start in each other's arms");
+            for (float t = Tick; t < end; t += Tick)
+            {
+                var now = WeddingRules.KissAt(t);
+                Assert.LessOrEqual(Mathf.Abs(now.frame - was.frame), 1, "a picture is skipped at " + t);
+                Assert.Less(Mathf.Abs(now.gap - was.gap - speed), .12f, "they jerk at " + t);
+                speed = now.gap - was.gap;
+                if (Mathf.Abs(t - WeddingRules.LipsMeet) < Tick) Assert.AreEqual(WeddingLook.KissTouch, now.frame, 1, "the lips meet at another moment than the hearts");
+                if (t > WeddingRules.LipsMeet && t < WeddingRules.PartFrom) Assert.Less(now.gap, 0f, "they part in the middle of the kiss at " + t);
+                seen.Add(now.frame);
+                was = now;
+            }
+            Assert.AreEqual(WeddingLook.KissParted + 1, seen.Count, "a picture is never shown");
+            Assert.AreEqual(WeddingLook.KissParted, was.frame);
         }
 
         [Test]

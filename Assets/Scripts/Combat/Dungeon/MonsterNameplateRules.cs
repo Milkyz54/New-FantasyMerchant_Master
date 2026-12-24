@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace FantasyMerchant.Combat.Dungeon
 {
     /// <summary>
-    /// Names for the label over a monster's head, read from Fixed_Monster_Types.csv rather than
+    /// Names for the label under a monster's feet, read from Fixed_Monster_Types.csv rather than
     /// written out again here — the drop table drifting out of sync with the spawn table is exactly
     /// what made floors 3-10 pay nothing (§P3), and a second copy of the names would drift the same way.
     ///
@@ -73,7 +73,7 @@ namespace FantasyMerchant.Combat.Dungeon
                 : UnknownName;
         }
 
-        /// <summary>The text that goes over the monster's head.</summary>
+        /// <summary>The text that goes under the monster's feet.</summary>
         public static string BuildLabel(string monsterTypeId, IReadOnlyDictionary<string, string> names)
         {
             if (string.IsNullOrWhiteSpace(monsterTypeId))

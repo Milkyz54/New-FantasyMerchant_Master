@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace FantasyMerchant.Combat.Dungeon
 {
-    /// <summary>Exit portal / stair-down markers — disabled until boss room mobs are cleared.</summary>
+    /// <summary>Exit portal / stair-down markers — disabled until the floor is cleared, its boss included.</summary>
     public class DungeonFloorLayoutPortalGate : MonoBehaviour
     {
         [SerializeField] private bool requireMobClear = true;

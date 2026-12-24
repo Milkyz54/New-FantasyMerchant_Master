@@ -88,10 +88,14 @@ namespace FantasyMerchant.Tests.PlayMode
         public IEnumerator SimpleEnemy_Attack_ReducesPlayerHp()
         {
             GameObject player = CreatePlayer(stamina: 100f, hp: 50f);
+            player.transform.position = new Vector3(400f, 400f, 0f);        // away from the hero of a scene an earlier test left open, who would draw the blow
             PlayerStats stats = player.GetComponent<PlayerStats>();
             PlayerStats.SetRuntimeInstance(stats);
             GameObject enemyGo = CreateEnemyNearPlayer(player, proximity: 0.35f);
             SimpleEnemy enemy = enemyGo.GetComponent<SimpleEnemy>();
+            // The blows below are given by hand, whatever a long frame lets the enemy do by itself.
+            enemy.enabled = false;
+            foreach (Collider2D reach in enemyGo.GetComponentsInChildren<Collider2D>()) reach.enabled = false;
             int hpBefore = stats.CurrentHp;
 
             yield return null;
@@ -242,12 +246,12 @@ namespace FantasyMerchant.Tests.PlayMode
                     int beforeWear = RemainingWear();
                     int swings = 0;
                     float start = Time.time;
-                    foreach (var enemy in enemies)
+                    IEnumerator Beat(SimpleEnemy enemy)
                     {
                         while (enemy != null && enemy.RemainingHp > 0)
                         {
                             Assert.Greater(stats.CurrentHp, 0);
-                            Assert.Less(swings++, 100, "stalled on floor " + floor);
+                            Assert.Less(swings++, 120, "stalled on floor " + floor);
                             // Controlled positioning and equipped endgame spear, real physics, cooldown, damage and death events.
                             player.transform.position = enemy.transform.position - (Vector3)player.FacingDir * .35f;
                             Physics2D.SyncTransforms();
@@ -256,6 +260,14 @@ namespace FantasyMerchant.Tests.PlayMode
                             yield return new WaitForSeconds(.45f);
                         }
                     }
+
+                    foreach (var enemy in enemies) yield return Beat(enemy);
+                    SimpleEnemy boss = Object.FindFirstObjectByType<MonsterSpawner>().FloorBoss;
+                    Assert.IsNotNull(boss, "no boss on floor " + floor);
+                    Assert.AreEqual(DungeonFloorBosses.For(floor).Id, boss.MonsterTypeId);
+                    Assert.AreEqual(before, dungeon.ClearCount, "the floor counts as cleared while its boss lives");
+                    Assert.IsFalse(DungeonFloorAscendAuthority.StairsUnlocked);
+                    yield return Beat(boss);
                     Assert.AreEqual(before + 1, dungeon.ClearCount);
                     int remaining = RemainingWear();
                     Assert.Less(remaining, beforeWear);

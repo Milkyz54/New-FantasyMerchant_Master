@@ -31,8 +31,10 @@ namespace FantasyMerchant.UI
         public static readonly Vector2 RingAtTip = new(192f, 136f), RingAtHome = new(265.1f, 131.2f);
         /// <summary>The stone sits this much above the middle of the ring.</summary>
         public const float StoneUp = 12.6f;
-        // The kiss: they look, lean in, and stay.
-        public const float LeanStarts = 2.2f, LipsMeet = 3.6f, TitleAt = 5.6f;
+        // The kiss: they look, turn and lean in, stay, and rest brow against brow.
+        public const float LeanStarts = 1.3f, LipsMeet = 3.7f, ClosestAt = 4.7f, PartFrom = 7.2f, PartedBy = 8.8f, TitleAt = 5.6f;
+        /// <summary>Drawn pixels between the lips while they look at each other, and while they kiss.</summary>
+        private const float Apart = 64f, Together = -1f, BrowToBrow = 1f;
 
         private const StoryLayer.Move Still = StoryLayer.Move.Still, Wrap = StoryLayer.Move.Wrap, Fly = StoryLayer.Move.Fly, Light = StoryLayer.Move.Light, Actor = StoryLayer.Move.Actor, Sway = StoryLayer.Move.Sway;
         private static readonly Color Gold = new(1f, .93f, .66f, .85f);
@@ -132,6 +134,17 @@ namespace FantasyMerchant.UI
             int last = World.WeddingLook.HandFrames - 1;
             int taking = age < RingOn ? Mathf.RoundToInt(last * Mathf.InverseLerp(HeldOutFrom, HeldOutBy, age)) : last + 1 + Mathf.RoundToInt(last * Mathf.InverseLerp(RestsFrom, RestsBy, age));
             return (Mathf.RoundToInt(last * Mathf.InverseLerp(HandOpens, HandOpen, age)), taking);
+        }
+
+        /// <summary>The kiss at a moment: which picture both are in, and how far their lips are from each other.</summary>
+        public static (int frame, float gap) KissAt(float age)
+        {
+            const float touch = World.WeddingLook.KissTouch, closest = World.WeddingLook.KissClosest, stays = World.WeddingLook.KissStays, parted = World.WeddingLook.KissParted;
+            float breath = .5f - .5f * Mathf.Cos((age - ClosestAt) * Mathf.PI / ((PartFrom - ClosestAt) * .5f));                      // once closer, once easier, and back
+            float frame = age < LipsMeet ? touch * Mathf.InverseLerp(LeanStarts, LipsMeet, age) : age < ClosestAt ? Mathf.Lerp(touch, closest, Mathf.InverseLerp(LipsMeet, ClosestAt, age))
+                : age < PartFrom ? Mathf.Lerp(closest, stays, breath) : Mathf.Lerp(closest, parted, Mathf.InverseLerp(PartFrom, PartedBy, age));
+            float gap = Mathf.Lerp(Apart, Together, Soft(LeanStarts, LipsMeet, age)) + (BrowToBrow - Together) * Soft(PartFrom, PartedBy, age);
+            return (Mathf.RoundToInt(frame), gap);
         }
 
         /// <summary>From 0 to 1 without a jolt at either end.</summary>

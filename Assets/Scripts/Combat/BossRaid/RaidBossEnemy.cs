@@ -107,6 +107,7 @@ namespace FantasyMerchant.Combat.BossRaid
             EnsureVisibleBossSprite();
             if (spriteRenderer) WorldArtDresser.Dress(spriteRenderer);
             arriving = WorldEntrance.Begin(gameObject);
+            Combat.BossMeeting.Await(gameObject, BossIntroRules.RaidId(bossId), WorldArtCatalog.RaidBossName(bossId));
         }
 
         private void EnsureVisibleBossSprite()

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace FantasyMerchant.Combat.Dungeon
 {
-    /// <summary>Boss door — solid until all monsters on the floor are defeated.</summary>
+    /// <summary>Boss door — solid until every ordinary monster on the floor is defeated; the boss waits behind it.</summary>
     [RequireComponent(typeof(BoxCollider2D))]
     public class DungeonBossDoorGate : MonoBehaviour
     {
@@ -34,7 +34,7 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             MonsterSpawner spawner = Object.FindFirstObjectByType<MonsterSpawner>(FindObjectsInactive.Include);
-            if (spawner == null || spawner.ActiveMonsterCount <= 0)
+            if (spawner == null || spawner.MinionCount <= 0)
             {
                 SetOpen();
             }

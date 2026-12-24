@@ -33,6 +33,36 @@ namespace FantasyMerchant.Combat.Dungeon
         public event Action<SimpleEnemy> OnMonsterDefeated;
         private readonly List<SimpleEnemy> activeMonsters = new List<SimpleEnemy>();
 
+        private const string BossBody = "Prefabs/Enemies/BasicEnemy";
+        private DungeonFloorBoss bossPlan;
+        private Vector3 bossPlace;
+
+        /// <summary>The floor's boss while it is there.</summary>
+        public SimpleEnemy FloorBoss { get; private set; }
+
+        /// <summary>The ordinary monsters still standing. The boss door opens when there are none.</summary>
+        public int MinionCount => activeMonsters.Count - (FloorBoss != null && activeMonsters.Contains(FloorBoss) ? 1 : 0);
+
+        /// <summary>Who appears, and where, when the last ordinary monster has fallen. Null for a floor without a boss.</summary>
+        public void SetFloorBoss(DungeonFloorBoss boss, Vector3 place)
+        {
+            bossPlan = boss;
+            bossPlace = place;
+        }
+
+        private void BringFloorBoss()
+        {
+            DungeonFloorBoss plan = bossPlan;
+            bossPlan = null;
+            SimpleEnemy boss = SpawnAtPosition(bossPlace, Resources.Load<GameObject>(BossBody));
+            boss.name = "FloorBoss_" + plan.Id;
+            FloorBoss = boss;
+            boss.BecomeFloorBoss(plan);
+            FinishSpawnedEnemy(boss);
+            boss.GetComponent<EnemyChaseAI>().SetMoveSpeed(plan.Speed);
+            BossMeeting.Await(boss.gameObject, plan.Id, plan.Name);
+        }
+
         public void SetFallbackSpawnCount(int count)
         {
             fallbackSpawnCount = Mathf.Max(1, count);
@@ -182,6 +212,8 @@ namespace FantasyMerchant.Combat.Dungeon
 
             enemy.OnDefeated -= HandleMonsterDefeated;
             activeMonsters.Remove(enemy);
+            // Before anyone is told: with its boss there the floor is not empty yet.
+            if (activeMonsters.Count == 0 && bossPlan != null) BringFloorBoss();
             OnMonsterDefeated?.Invoke(enemy);
         }
 
@@ -198,6 +230,7 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             activeMonsters.Clear();
+            FloorBoss = null;
         }
 
         private Vector3[] ResolveSpawnPositions()

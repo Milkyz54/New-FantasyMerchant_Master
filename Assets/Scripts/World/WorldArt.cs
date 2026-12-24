@@ -17,6 +17,8 @@ namespace FantasyMerchant.World
     {
         public const string ChildName = "PixelArt";
         public const string AtlasPath = "PixelArt/World";
+        /// <summary>The bosses of the dungeon floors have a sheet of their own (Doc/Dev/PixelArt/bosses.py); the first one is full.</summary>
+        public const string BossAtlasPath = "PixelArt/Bosses";
         public const float PixelsPerUnit = 24f;
 
         /// <summary>Everything that stands up shares one order; the renderer then sorts by where the feet are.</summary>
@@ -30,7 +32,7 @@ namespace FantasyMerchant.World
         private static readonly Dictionary<string, Sprite[]> frames = new(StringComparer.Ordinal);
         private static readonly Dictionary<string, List<WorldGlow.Lamp>> lamps = new(StringComparer.Ordinal);
         private static Dictionary<string, int[]> places;
-        private static Texture2D atlas;
+        private static Texture2D atlas, bosses;
 
         public static Texture2D Atlas => Load() ? atlas : null;
 
@@ -55,7 +57,8 @@ namespace FantasyMerchant.World
             if (!places.TryGetValue(id, out int[] p)) return null;
             if (sprites.TryGetValue(id, out Sprite known) && known) return known;
             // The list counts pixels from the top left, Unity from the bottom left.
-            var sprite = Sprite.Create(atlas, new Rect(p[0], atlas.height - p[1] - p[3], p[2], p[3]),
+            Texture2D sheet = p[6] == 0 ? atlas : bosses;
+            var sprite = Sprite.Create(sheet, new Rect(p[0], sheet.height - p[1] - p[3], p[2], p[3]),
                 new Vector2((float)p[4] / p[2], 1f - (float)p[5] / p[3]), PixelsPerUnit, 0, SpriteMeshType.FullRect);
             sprite.name = id;
             sprites[id] = sprite;
@@ -243,7 +246,16 @@ namespace FantasyMerchant.World
             sprites.Clear();
             frames.Clear();
             lamps.Clear();
-            foreach (string line in list.text.Split('\n'))
+            Read(list.text, 0);
+            bosses = Resources.Load<Texture2D>(BossAtlasPath);
+            if (bosses && Resources.Load<TextAsset>(BossAtlasPath) is { } more) Read(more.text, 1);
+            MerchantLook.Wear(MerchantLook.Current);
+            return true;
+        }
+
+        private static void Read(string list, int sheet)
+        {
+            foreach (string line in list.Split('\n'))
             {
                 string[] part = line.Trim().Split(' ');
                 if (part.Length == 6 && part[0] == "@")
@@ -253,12 +265,11 @@ namespace FantasyMerchant.World
                     own.Add(new WorldGlow.Lamp(new Vector2(Units(2), Units(3)), Units(4), part[5][0]));
                 }
                 if (part.Length != 7) continue;
-                var numbers = new int[6];
+                var numbers = new int[7];
+                numbers[6] = sheet;
                 for (int i = 0; i < 6; i++) numbers[i] = int.Parse(part[i + 1], CultureInfo.InvariantCulture);
                 places[part[0]] = numbers;
             }
-            MerchantLook.Wear(MerchantLook.Current);
-            return true;
         }
     }
 }

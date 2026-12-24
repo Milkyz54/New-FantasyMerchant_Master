@@ -733,6 +733,16 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 float attacks = Mathf.Ceil(exposure / Mathf.Max(FantasyMerchant.Player.PlayerStats.MonsterHitInterval, m.Cooldown));
                 hurt += Mathf.Ceil(m.Count / pace.HitsPerSwing) * m.Bite * bitten * Mathf.Min(1f, pace.Bitten) * attacks;
             }
+
+            // Its boss stands alone, so a swing never hits more than one, and it takes a moment to step out of its rift.
+            if (DungeonFloorBosses.For(floor) is { } boss)
+            {
+                int hits = Mathf.CeilToInt(boss.Hp / attack);
+                float each = hits / Mathf.Min(2.5f, pace.SwingsPerSecond);
+                time += World.WorldEntrance.Seconds + pace.Approach + each;
+                swings += hits;
+                hurt += boss.Attack * bitten * Mathf.Min(1f, pace.Bitten) * Mathf.Ceil(Mathf.Max(0f, each - SimpleEnemy.ContactDelay(boss.Attack)) / Mathf.Max(FantasyMerchant.Player.PlayerStats.MonsterHitInterval, boss.Cooldown));
+            }
         }
 
         /// <summary>One floor in the given gear: seconds, HP lost, and what the drops are worth raw. For the floor table.</summary>
@@ -744,7 +754,8 @@ namespace FantasyMerchant.Tests.Editor.Simulation
             helmet = helmetId;
             Fight(floor, out time, out hurt, out _);
             loot = floors[floor].Sum(m => drops[floor].Where(d => d.Type == m.Type)
-                .Sum(d => (double)m.Count * d.Rate * (d.Min + d.Max) / 2.0 * BasePrice(d.Item)));
+                .Sum(d => (double)m.Count * d.Rate * (d.Min + d.Max) / 2.0 * BasePrice(d.Item)))
+                + (DungeonFloorBosses.For(floor)?.Drops.Sum(d => (double)d.Chance * d.Amount * BasePrice(d.ItemId)) ?? 0.0);
         }
 
         private void Loot(int floor, Dictionary<string, int> haul)
@@ -762,6 +773,16 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                             haul[d.Item] = had + dice.Next(d.Min, d.Max + 1);
                         }
                     }
+                }
+            }
+
+            if (DungeonFloorBosses.For(floor) is { } boss)
+            {
+                heroExp += HeroExpDungeonKillRules.ResolveKillExp(boss.Id, false);
+                foreach (DungeonFloorBoss.Drop d in boss.Drops.Where(d => dice.NextDouble() <= d.Chance))
+                {
+                    haul.TryGetValue(d.ItemId, out int had);
+                    haul[d.ItemId] = had + d.Amount;
                 }
             }
 

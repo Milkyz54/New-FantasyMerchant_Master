@@ -46,14 +46,14 @@ def dust(c, x, y, wide, s=1.0):
 
 
 # ---- two-legged brutes ------------------------------------------------------------------------------------------
-def brute(name, s, skin, head, torso, leg, limb, outfit, face, weapon=None, tail=None, iris='ffd83a', cloth=LEATHER, tex=None, boots=None):
-    """head = (x, height, rx, ry), torso = (rx, ry, height), leg = length, limb = arm radius, all before scaling."""
-    ha, he, hr, hq = head; tr, tq, te = torso; tall = he + hq + 12
+def brute(name, s, skin, head, torso, leg, limb, outfit, face, weapon=None, tail=None, iris='ffd83a', cloth=LEATHER, tex=None, boots=None, room=0):
+    """head = (x, height, rx, ry), torso = (rx, ry, height), leg = length, limb = arm radius, room = more space above, all before scaling."""
+    ha, he, hr, hq = head; tr, tq, te = torso; tall = he + hq + 12 + room
     def draw(pose):
         down, hurt, soul = pose == 'down', pose == 'hurt', pose == 'soul'; f = int(pose) if pose.isdigit() else 0; bob = (f % 2) * .5 * max(1, s * .7) / s
         if down: w, h = round((tall + 10) * s), round((tr * 2 + 20) * s)
         else: w, h = round((tr * 2 + limb * 4 + 34) * s), round((tall + (16 if hurt and weapon or pose in ACTS else 0)) * s)
-        still = w; w += round(22 * s) if pose == 'strike' else 0; c = Clay(w, h); g = h - 3; m = still * .46 if not down else w / 2; X = lambda a: m + a * s; Y = lambda e: g - (e - bob) * s; shade(m, g, ((tr + 6) if not down else tall * .42) * s, 2.3 * min(s, 1.5))
+        still = w; w += round(22 * s) if pose == 'strike' else 0; c = Clay(w, h); g = h - 3; m = still * .46 if not down else w / 2; X = lambda a: m + a * s; Y = lambda e: g - (e - bob) * s; shade(m, g, ((tr + 6) if not down else (tall - room) * .42) * s, 2.3 * min(s, 1.5))
         if down: c.pose(90, m, g, -(he * .5) * s, -(max(tr * .8, ha + hr * .92) + 1) * s)
         L = lambda z=0, **k: c.lump(z=z * s, **k); T = tex or fur(.25, 30, 5, 3)
         step = {2: 3.4, 3: -3.4}.get(f, 0)

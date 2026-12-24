@@ -31,6 +31,12 @@ namespace FantasyMerchant.UI
         private static Sprite whiteSprite;
         private WorldArtSkin skin;
         private float nextLook;
+        private float headroom;
+        private int moved;
+        private const float NameGap = .1f, SettleSpeed = 3f, RiseSpeed = 16f;
+
+        /// <summary>The name stands under the feet instead of over the bar.</summary>
+        public bool NameAtFeet { get; set; }
 
         private void Awake()
         {
@@ -67,6 +73,7 @@ namespace FantasyMerchant.UI
             {
                 worldCanvas.transform.position = followTarget.position + Offset(out bool seen);
                 worldCanvas.enabled = seen;
+                PlaceName();
             }
 
             displayedNormalized = Mathf.Lerp(displayedNormalized, targetNormalized, smoothSpeed * Time.deltaTime);
@@ -96,8 +103,22 @@ namespace FantasyMerchant.UI
             }
 
             seen = !skin || skin.Emerged >= 1f;
-            float top = skin ? skin.Height + .12f + barSize.y * .5f * worldCanvas.transform.lossyScale.y : 0f;
-            return new Vector3(worldOffset.x, Mathf.Max(worldOffset.y, top), worldOffset.z);
+            float top = skin ? skin.Headroom + .16f + (barSize.y * .5f + Rim.y + 2f) * worldCanvas.transform.lossyScale.y : worldOffset.y;
+            // Out of the way at once when a head or a weapon goes up, and gently back.
+            if (headroom <= 0f || !Application.isPlaying) headroom = top;
+            else if (moved != Time.frameCount) headroom = Mathf.MoveTowards(headroom, top, (top > headroom ? RiseSpeed : SettleSpeed) * Time.deltaTime);
+            moved = Time.frameCount;
+            return new Vector3(worldOffset.x, headroom, worldOffset.z);
+        }
+
+        private void PlaceName()
+        {
+            if (!NameAtFeet || nameLabel == null) return;
+            float feet = skin ? skin.Feet : -.5f;
+            RectTransform label = nameLabel.rectTransform;
+            label.pivot = new Vector2(.5f, 1f);
+            nameLabel.alignment = TextAnchor.UpperCenter;
+            label.position = followTarget.position + new Vector3(0f, feet - NameGap, 0f);
         }
 
         public void Bind(Transform targetTransform)
@@ -328,6 +349,7 @@ namespace FantasyMerchant.UI
 
             nameLabel.font = PixelUi.Font ? PixelUi.Font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             nameLabel.horizontalOverflow = HorizontalWrapMode.Overflow;
+            nameLabel.verticalOverflow = VerticalWrapMode.Overflow;            // a name larger than its box would not be drawn at all
             if (!nameLabel.TryGetComponent<Outline>(out Outline shadow)) shadow = nameLabel.gameObject.AddComponent<Outline>();
             shadow.effectColor = new Color(.10f, .05f, .05f, .9f);
             nameLabel.fontSize = nameLabelFontSize;

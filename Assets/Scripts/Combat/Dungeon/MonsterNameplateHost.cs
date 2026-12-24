@@ -6,10 +6,10 @@ using UnityEngine.SceneManagement;
 namespace FantasyMerchant.Combat.Dungeon
 {
     /// <summary>
-    /// Puts the monster's name over its head, so a playtest can tell which monster dropped what
+    /// Puts the monster's name under its feet, so a playtest can tell which monster dropped what
     /// without counting sprites.
     ///
-    /// Nothing existing is modified. HPBarUI already builds a NameLabel above the bar and exposes
+    /// Nothing existing is modified. HPBarUI already builds a NameLabel and exposes
     /// SetLabel — the raid boss has used it all along — and SimpleEnemy already creates an HPBarUI in
     /// Awake. This only fills in the text that was left empty for ordinary monsters.
     ///
@@ -29,7 +29,9 @@ namespace FantasyMerchant.Combat.Dungeon
         /// <summary>Turns the labels off without removing the system.</summary>
         public static bool Enabled { get; set; } = true;
 
-        public static Color LabelColor { get; set; } = new Color(1f, 0.95f, 0.75f, 1f);
+        public static Color LabelColor { get; set; } = new Color(1f, 0.97f, 0.86f, 1f);
+
+        public static Color BossLabelColor { get; set; } = new Color(1f, .90f, .55f);
 
         private static Dictionary<string, string> s_names;
         private static MonsterSpawner s_hookedSpawner;
@@ -88,6 +90,12 @@ namespace FantasyMerchant.Combat.Dungeon
             if (bar == null)
             {
                 return false;
+            }
+
+            if (enemy.FloorBoss != null)
+            {
+                bar.SetLabel(enemy.FloorBoss.Name, BossLabelColor);
+                return true;
             }
 
             bar.SetLabel(MonsterNameplateRules.BuildLabel(enemy.MonsterTypeId, Names), LabelColor);

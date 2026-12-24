@@ -30,8 +30,11 @@ namespace FantasyMerchant.UI
                     return "Nature's power... beautiful.";
                 case "LICH":
                     return "This soul deserved peace long ago.";
+                case "CURSED_ALPHA":
+                    return "The curse is gone. Sleep well, old wolf.";
                 case "PHANTOM_KNIGHT":
                     return "This is what I've been waiting for!";
+                case "ABYSS_LORD":
                 case "FINAL_BOSS":
                     return "It's over... the city is safe now.";
                 default:
@@ -44,6 +47,11 @@ namespace FantasyMerchant.UI
             if (!string.IsNullOrWhiteSpace(bossId))
             {
                 string key = bossId.Trim().ToUpperInvariant();
+                if (Combat.Dungeon.DungeonFloorBosses.Find(key) is { } boss)
+                {
+                    return $"{boss.Name}, Floor {floor}";
+                }
+
                 if (key.StartsWith("BOSS_T") && int.TryParse(key.Substring(6), out int tier))
                 {
                     return $"Floor {floor} Boss (Tier {tier})";

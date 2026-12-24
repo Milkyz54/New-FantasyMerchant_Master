@@ -58,6 +58,34 @@ namespace FantasyMerchant.World
         public float Height => frames.Length == 0 || !Picture ? 0f
             : Picture.transform.position.y - transform.parent.position.y + frames[0].bounds.max.y * Mathf.Abs(Picture.transform.lossyScale.y);
 
+        /// <summary>How far the picture reaches above the object just now: the highest of its steps, or the blow or roar it is seen in. A flinch is too short to count.</summary>
+        public float Headroom
+        {
+            get
+            {
+                if (frames.Length == 0 || !Picture) return 0f;
+                float top = 0f;
+                foreach (Sprite frame in frames) top = Mathf.Max(top, frame.bounds.max.y);
+                if (Acting != WorldAct.None) top = Mathf.Max(top, PictureOf(act).bounds.max.y);
+                return Feet + top * Mathf.Abs(Picture.transform.lossyScale.y);
+            }
+        }
+
+        /// <summary>The highest it ever reaches, with its weapon up.</summary>
+        public float Tallest
+        {
+            get
+            {
+                if (!Picture) return 0f;
+                float top = Headroom - Feet, size = Mathf.Abs(Picture.transform.lossyScale.y);
+                foreach (Sprite pose in new[] { ready, roar, strike }) if (pose) top = Mathf.Max(top, pose.bounds.max.y * size);
+                return Feet + top;
+            }
+        }
+
+        /// <summary>Where the picture stands, measured from the object's own position.</summary>
+        public float Feet => Picture ? Picture.transform.position.y - transform.parent.position.y : 0f;
+
         /// <summary>How much of it has come out of the dark: 0 unseen, 1 plain to see.</summary>
         public float Emerged { get; set; } = 1f;
 

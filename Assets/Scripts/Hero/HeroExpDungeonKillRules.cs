@@ -9,7 +9,7 @@ namespace FantasyMerchant.Hero
 
         public static int GetBaseKillExp(string monsterTypeId)
         {
-            return HeroProgressionRules.GetDungeonKillExp(monsterTypeId);
+            return Combat.Dungeon.DungeonFloorBosses.Find(monsterTypeId) is { } boss ? boss.Exp : HeroProgressionRules.GetDungeonKillExp(monsterTypeId);
         }
 
         public static int ApplyNightMultiplier(int baseExp, bool isNight)

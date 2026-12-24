@@ -5,6 +5,7 @@ from kit import *
 import kit
 
 LIGHT = (-.50, -.66, .56)
+SCALE = 1                                                   # drawn pixels to one of the model; the bosses' close-ups are modelled larger
 
 
 def _hash(i, j, s=0): v = math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return v - math.floor(v)
@@ -27,12 +28,12 @@ class Lump:
     def __init__(s, clay, z=0, tex=None, paint=None, soft=1.6, gloss=0, flat=1.0): s.c, s.z, s.tex, s.paint, s.soft, s.gloss, s.flat, s.parts = clay, z, tex, paint, soft, gloss, flat, []
 
     def ball(s, ramp, x, y, rx, ry=None, z=0, rz=None, a=0):
-        ry = ry or rx; t = s.c.turn; X, Y = t(x, y); s.parts.append((ramp, X, Y, rx, ry, z, (rz or min(rx, ry)) * s.flat, math.radians(a) + t.angle)); return s
+        ry = ry or rx; t = s.c.turn; X, Y = t(x, y); K = s.c.k; s.parts.append((ramp, X * K, Y * K, rx * K, ry * K, z * K, (rz or min(rx, ry)) * s.flat * K, math.radians(a) + t.angle)); return s
 
     def limb(s, ramp, *pts, z=0):
         """A tapering tube through (x, y, radius) points."""
         for (x0, y0, r0), (x1, y1, r1) in zip(pts, pts[1:]):
-            n = max(1, round(math.hypot(x1 - x0, y1 - y0) / .8))
+            n = max(1, round(math.hypot(x1 - x0, y1 - y0) / .8 * max(1, s.c.k * .6)))
             for i in range(n + 1): k = i / n; s.ball(ramp, x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, r0 + (r1 - r0) * k, z=z)
         return s
 
@@ -40,13 +41,13 @@ class Lump:
 
     def slab(s, ramp, pts, z=0, rise=2.0):
         """A flat shape with a bevelled edge, for blades, ears, cloth and shell."""
-        pts = [s.c.turn(*p) for p in pts]; s.parts.append((ramp, 'slab', pts, z, rise)); return s
+        K = s.c.k; pts = [(x * K, y * K) for x, y in (s.c.turn(*p) for p in pts)]; s.parts.append((ramp, 'slab', pts, z * K, rise * K)); return s
 
     def field(s):
         """{pixel: (height, ramp)} of this lump."""
-        W, H = s.c.w, s.c.h; out = {}
+        W, H = round(s.c.w * s.c.k), round(s.c.h * s.c.k); soft = s.soft * s.c.k; out = {}
         for q in s.parts:
-            if q[1] == 'slab': _slab(q, out, W, H, s.soft); continue
+            if q[1] == 'slab': _slab(q, out, W, H, soft); continue
             ramp, X, Y, rx, ry, z, rz, a = q; ca, sa = math.cos(a), math.sin(a); ex, ey = math.hypot(rx * ca, ry * sa), math.hypot(rx * sa, ry * ca)
             for y in range(max(0, math.ceil(Y - ey)), min(H - 1, math.floor(Y + ey)) + 1):
                 for x in range(max(0, math.ceil(X - ex)), min(W - 1, math.floor(X + ex)) + 1):
@@ -55,7 +56,7 @@ class Lump:
                     h = z + rz * math.sqrt(m); old = out.get((x, y))
                     if old is None: out[x, y] = (h, ramp)
                     else:
-                        k = s.soft; t = max(0, k - abs(h - old[0])) / k if k else 0; out[x, y] = (max(h, old[0]) + t * t * k * .25, ramp if h > old[0] else old[1])
+                        k = soft; t = max(0, k - abs(h - old[0])) / k if k else 0; out[x, y] = (max(h, old[0]) + t * t * k * .25, ramp if h > old[0] else old[1])
         return out
 
 
@@ -82,7 +83,7 @@ class Turn:
 
 
 class Clay:
-    def __init__(s, w, h): begin(w, h); s.w, s.h, s.lumps, s.dots, s.turn = w, h, [], [], Turn()
+    def __init__(s, w, h): s.k = SCALE; begin(round(w * s.k), round(h * s.k)); s.w, s.h, s.lumps, s.dots, s.after, s.turn = w, h, [], [], [], Turn()
 
     def pose(s, degrees, px, py, dx=0, dy=0): s.turn = Turn(); s.turn.angle, s.turn.px, s.turn.py, s.turn.dx, s.turn.dy = math.radians(degrees), px, py, dx, dy
 
@@ -98,20 +99,20 @@ class Clay:
 
     def fire(s):
         """Lights the model and puts it in the picture."""
-        top, W, H = {}, s.w, s.h; fields = []
+        top, K = {}, s.k
         for g in s.lumps:
-            f = g.field(); fields.append(f)
+            f = g.field()
             for p, (h, r) in f.items():
-                if p not in top or h + g.z > top[p][0]: top[p] = (h + g.z, r, g, f)
+                if p not in top or h + g.z * K > top[p][0]: top[p] = (h + g.z * K, r, g, f)
         tone = {}
         for (x, y), (z, ramp, g, f) in top.items():
             h = f[x, y][0]; q = lambda a, e: f.get((x + a, y + e), (h - 1.5,))[0]; nx, ny = (q(-1, 0) - q(1, 0)) / 2, (q(0, -1) - q(0, 1)) / 2; m = math.sqrt(nx * nx + ny * ny + 1); lit = (nx * LIGHT[0] + ny * LIGHT[1] + LIGHT[2]) / m
-            u, v = g.turn.back(x, y); t = .92 + 3.85 * max(0, lit) + .35 * min(0, lit)
+            u, v = g.turn.back(x / K, y / K); t = .92 + 3.85 * max(0, lit) + .35 * min(0, lit)
             if g.gloss: t += g.gloss * max(0, lit - .8) * 6
             for k in (1, 2, 3, 5):
-                a = top.get((round(x - .6 * k), round(y - .8 * k)))
-                if a and a[2] is not g and a[0] > z + k * .8 + .4: t -= .95 if k < 5 else .5; break
-            if any((a := top.get((x + i, y + j))) and a[2] is not g and a[0] > z + 1.2 for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))): t -= .55
+                a = top.get((round(x - .6 * k * K), round(y - .8 * k * K)))
+                if a and a[2] is not g and a[0] > z + (k * .8 + .4) * K: t -= .95 if k < 5 else .5; break
+            if any((a := top.get((x + i, y + j))) and a[2] is not g and a[0] > z + 1.2 * K for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))): t -= .55
             if g.paint: ramp = g.paint(u, v) or ramp
             if g.tex: t += g.tex(u, v)
             tone[x, y] = [max(1, min(5, round(t))) if t > .55 else 0, ramp]
@@ -122,8 +123,9 @@ class Clay:
         px = kit.im.load()
         for (x, y), (k, r) in tone.items(): px[x, y] = tuple(bytes.fromhex(r[k])) + (255,)
         for x, y, col, w, h in s.dots:
-            if y is None: l(x, col, w)
-            else: b(x, y, w, h, col)
+            if y is None: l([(a * K, e * K) for a, e in x], col, round(w * K))
+            else: b(x * K, y * K, w * K, h * K, col)
+        for paint in s.after: paint(kit.d, K)
 
 
 def spirit(im, name, foot):

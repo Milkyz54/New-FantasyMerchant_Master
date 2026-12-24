@@ -34,6 +34,34 @@ public class SimpleEnemy : MonoBehaviour, IHittable
     public float RemainingHp => Mathf.Max(0f, currentHp);
     public string MonsterTypeId => string.IsNullOrWhiteSpace(monsterTypeId) ? "GENERIC" : monsterTypeId;
 
+    /// <summary>What it is when it is the boss of its floor; null for ordinary monsters.</summary>
+    public DungeonFloorBoss FloorBoss { get; private set; }
+
+    private const float BossReach = 1.5f;
+    private static readonly Vector2 BossBarSize = new Vector2(200f, 22f);
+    private float arriving;
+
+    /// <summary>Makes this the boss of a floor: its own picture, strength and name, stepping out of a rift.</summary>
+    public void BecomeFloorBoss(DungeonFloorBoss boss)
+    {
+        FloorBoss = boss;
+        monsterTypeId = boss.Id;
+        baseHp = maxHp = currentHp = boss.Hp;
+        attackDamage = _baseAttackDamage = boss.Attack;
+        attackCooldown = boss.Cooldown;
+        triggerColliderRadius = BossReach;
+        if (TryGetComponent(out CircleCollider2D reach)) reach.radius = BossReach;
+        if (hpBarUi != null)
+        {
+            hpBarUi.SetBarSize(BossBarSize);
+            hpBarUi.SetLabelFontSize(30);
+            hpBarUi.Initialize(maxHp);
+        }
+
+        WorldArtDresser.Dress(spriteRenderer);
+        arriving = WorldEntrance.Begin(gameObject);
+    }
+
     /// <summary>Applies <c>monster_type_id</c> from dungeon floor CSV when non-empty (overrides prefab default).</summary>
     public void ApplySpawnTableMonsterType(string id)
     {
@@ -80,6 +108,8 @@ public class SimpleEnemy : MonoBehaviour, IHittable
             hpBarUi = hpBarObject.AddComponent<HPBarUI>();
         }
 
+        hpBarUi.NameAtFeet = true;
+        hpBarUi.SetLabelFontSize(20);
         hpBarUi.Bind(transform);
         hpBarUi.Initialize(maxHp);
         UpdateHPBar();
@@ -99,6 +129,12 @@ public class SimpleEnemy : MonoBehaviour, IHittable
 
     private void Update()
     {
+        if (arriving > 0f)
+        {
+            arriving -= Time.deltaTime;
+            return;
+        }
+
         if (Time.time - _lastAttackTime < attackCooldown)
         {
             return;
@@ -160,7 +196,7 @@ public class SimpleEnemy : MonoBehaviour, IHittable
             return;
         }
 
-        if (currentHp <= 0f) return;
+        if (currentHp <= 0f || arriving > 0f) return;
         if (inRangeSince < 0f) inRangeSince = Time.time;
         float left = ContactDelay(attackDamage) - (Time.time - inRangeSince);
         if (left > 0f)

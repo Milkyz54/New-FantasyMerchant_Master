@@ -47,6 +47,9 @@ namespace FantasyMerchant.Combat.Dungeon
             detectionRadius = Mathf.Max(0.5f, radius);
         }
 
+        /// <summary>Units a second, for a monster that is quicker or slower than its prefab.</summary>
+        public void SetMoveSpeed(float speed) => moveSpeed = Mathf.Max(0f, speed);
+
         private void Update()
         {
             GameObject playerGo = ResolvePlayerGameObject();
