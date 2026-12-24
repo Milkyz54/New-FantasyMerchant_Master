@@ -146,7 +146,7 @@ namespace FantasyMerchant.World
         {
             Sprite sprite = Get(id);
             if (!sprite) return null;
-            Transform node = parent.Find(objectName);
+            Transform node = Placed(parent, objectName);
             if (!node)
             {
                 node = new GameObject(objectName, typeof(SpriteRenderer)).transform;
@@ -159,6 +159,30 @@ namespace FantasyMerchant.World
             sr.spriteSortPoint = SpriteSortPoint.Pivot;
             Lit(sr, id);
             return sr;
+        }
+
+        // A zone is laid out as a thousand and more things on one node. Looking through all of them by name for each new one took
+        // longer than making them, so the names on the node in hand are kept, and only what was added since is read.
+        private static readonly Dictionary<string, Transform> placed = new(StringComparer.Ordinal);
+        private static Transform placedIn, placedLast;
+        private static int placedCount;
+
+        private static Transform Placed(Transform parent, string name)
+        {
+            int count = parent.childCount;
+            if (count < 24) return parent.Find(name);
+            if (placedIn != parent || count < placedCount || !placedLast || parent.GetChild(placedCount - 1) != placedLast)
+            {
+                placedIn = parent;
+                placedCount = 0;
+                placed.Clear();
+            }
+            for (; placedCount < count; placedCount++)
+            {
+                placedLast = parent.GetChild(placedCount);
+                placed.TryAdd(placedLast.name, placedLast); // of two with one name the first is meant
+            }
+            return placed.TryGetValue(name, out Transform known) && known && known.parent == parent && known.name == name ? known : null;
         }
 
         /// <summary>Gives a picture its cast shadow and its lights.</summary>

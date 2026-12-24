@@ -66,7 +66,7 @@ namespace FantasyMerchant.Farm
             // V9 BARN-VIT-1: snapshot while the Barn's player is still alive, or Main comes up on a
             // fresh PlayerStats and whatever the barn cost the player is given back.
             PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
-            SceneManager.LoadScene(BarnNavContext.MainSceneName);
+            FantasyMerchant.Map.SceneCurtain.Drop(() => SceneManager.LoadScene(BarnNavContext.MainSceneName));
         }
 
         private static void TeleportPlayerOnceInMain(Scene scene, LoadSceneMode mode)

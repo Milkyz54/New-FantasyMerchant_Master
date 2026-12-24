@@ -47,6 +47,7 @@ namespace FantasyMerchant.Ambient
             Started = true;
             Vector3 next = Vector3.MoveTowards(pos, Mathf.Abs(pos.y - exitWorld.y) < .001f ? exitWorld : corner,
                 PedestrianTransitionLayoutRules.WalkSpeed * Time.deltaTime);
+            next = FantasyMerchant.World.WorldBodies.RoundHero(gameObject, pos, next, exitWorld);
             if (!PedestrianTransitionLayoutRules.HasRoom(transform, new Vector3(next.x, exitWorld.y, 0f))) return;
             next.z = 0f;
             transform.position = next;

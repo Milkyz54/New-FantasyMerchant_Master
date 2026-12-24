@@ -47,5 +47,13 @@ namespace FantasyMerchant.Tests.Editor
 
             Assert.AreEqual("Market Hall: 100/100", line);
         }
+
+        [TestCase("CITY_MARKET_HALL", "Market Hall: 80/100")]
+        [TestCase("AMUSEMENT_PARK", "Amusement Park: 80/100")]
+        [TestCase("Market Hall", "Market Hall: 80/100")]
+        public void FormatDurabilityLine_ShowsNoCodeName(string name, string expected)
+        {
+            Assert.AreEqual(expected, CityRaidDurabilityHudRules.FormatDurabilityLine(name, 80, 100));
+        }
     }
 }

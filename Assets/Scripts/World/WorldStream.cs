@@ -8,6 +8,9 @@ namespace FantasyMerchant.World
         /// <summary>How wide and deep a bridge's deck is.</summary>
         public static readonly Vector2 Deck = new(4.8f, 2.2f);
 
+        /// <summary>How fast falls pour in the zones: half as fast as water would, which is restful to look at.</summary>
+        public const float Gentle = .5f;
+
         public static bool OnDeck(Vector2 point, float margin, Vector2[] decks)
         {
             foreach (Vector2 deck in decks)
@@ -23,8 +26,6 @@ namespace FantasyMerchant.World
             {
                 Vector2 p = stream.Line[i];
                 if (!OnDeck(p, -.1f, decks)) Solid(layer, "Brook", p, new Vector2(1.5f, .7f));
-                if (i % 5 == 2 && !OnDeck(p, .3f, decks))
-                    WorldArtLoop.Play(WorldArt.Place(layer, "Eddy" + p, "ripple", p, WorldArt.Path + 3), "ripple", 4f, i * .7f);
             }
         }
 
@@ -47,7 +48,7 @@ namespace FantasyMerchant.World
         public static void Cascade(Transform layer, WorldTerraces land, int wall, float x)
         {
             var foot = new Vector2(x, land.RimAt(wall, x) - WorldTerraces.WallHeight - .1f);
-            WorldFlow.Pour(WorldArt.Place(layer, "Cascade" + wall, "cascade", foot), 34f, 90f, 9f);
+            WorldFlow.Pour(WorldArt.Place(layer, "Cascade" + wall, "cascade", foot), 34f, 90f, 9f, Gentle);
             WorldArtLoop.Play(WorldArt.Place(layer, "CascadeRing" + wall, "ripple", foot + Vector2.down * .3f, WorldArt.Path + 3), "ripple", 5f, x);
         }
 

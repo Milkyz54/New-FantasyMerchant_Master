@@ -39,7 +39,7 @@ namespace FantasyMerchant.House
                 this,
                 transform,
                 () => isPlayerNearby && HouseInteriorManager.Instance != null && HouseInteriorManager.Instance.IsInsideHouse,
-                () => HouseInteriorManager.Instance?.ExitHouse(),
+                () => FantasyMerchant.Map.SceneCurtain.Drop(() => HouseInteriorManager.Instance?.ExitHouse()),
                 priority: 54);
         }
 

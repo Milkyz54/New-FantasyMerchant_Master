@@ -494,8 +494,12 @@ namespace FantasyMerchant.Tests.PlayMode
             WorldLeaps[] pools = layer.GetComponentsInChildren<WorldLeaps>();
             Assert.AreEqual(4, pools.Length);
             var jumped = new HashSet<WorldLeaps>();
-            SpriteRenderer fleck = brooks[0].Flecks[brooks[0].Flecks.Count / 2];
-            Vector3 was = fleck.transform.position;
+            foreach (WorldCurrent brook in brooks)
+            {
+                Assert.IsNotNull(brook.Water, brook.name + " has no moving water");
+                Assert.AreEqual("WorldRiver", brook.Water.sharedMaterial.name);
+                Assert.IsEmpty(brook.Flecks);
+            }
             float old = Time.captureDeltaTime;
             Time.captureDeltaTime = .1f;
             try
@@ -508,7 +512,40 @@ namespace FantasyMerchant.Tests.PlayMode
             }
             finally { Time.captureDeltaTime = old; }
             Assert.AreEqual(pools.Length, jumped.Count, "a pool without a jump in twenty-five seconds");
-            Assert.Greater((fleck.transform.position - was).magnitude, .1f, "the brook stands still");
+
+            // What the camera sees of them, half a second apart: the stream runs and the pool ripples, but nothing rushes.
+            foreach (var (name, at) in new[] { ("the brook", new Vector2(15.3f, -10.4f)), ("the river", new Vector2(0f, 34.5f)), ("the kappa's pool", new Vector2(4f, 5.6f)) })
+            {
+                Color32[] first = Look(at, 32, 48);
+                yield return new WaitForSecondsRealtime(.5f);
+                Color32[] then = Look(at, 32, 48);
+                int changed = 0;
+                for (int i = 0; i < first.Length; i++)
+                    if (Mathf.Abs(first[i].r - then[i].r) + Mathf.Abs(first[i].g - then[i].g) + Mathf.Abs(first[i].b - then[i].b) > 18) changed++;
+                Assert.Greater(changed / (float)first.Length, .05f, name + " stands still");
+                Assert.Less(changed / (float)first.Length, .75f, name + " rushes");
+            }
+        }
+
+        private static Color32[] Look(Vector2 at, int wide, int high)
+        {
+            Camera eye = new GameObject("__Eye").AddComponent<Camera>();
+            eye.orthographic = true;
+            eye.orthographicSize = high * .5f / WorldArt.PixelsPerUnit;
+            eye.transform.position = new Vector3(at.x, at.y, -10f);
+            eye.targetTexture = new RenderTexture(wide, high, 24);
+            eye.Render();
+            RenderTexture.active = eye.targetTexture;
+            var seen = new Texture2D(wide, high, TextureFormat.RGB24, false);
+            seen.ReadPixels(new Rect(0, 0, wide, high), 0, 0);
+            Color32[] dots = seen.GetPixels32();
+            RenderTexture.active = null;
+            RenderTexture view = eye.targetTexture;
+            eye.targetTexture = null;
+            Object.DestroyImmediate(view);
+            Object.DestroyImmediate(seen);
+            Object.DestroyImmediate(eye.gameObject);
+            return dots;
         }
     }
 }

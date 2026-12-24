@@ -44,12 +44,14 @@ namespace FantasyMerchant.World
                 return false;
             }
 
-            return go.GetComponent<NpcShopMerchantNpc>() != null
-                || go.GetComponent<ShopNpcWander>() != null
-                || go.GetComponent<WeddingShopNpc>() != null
-                || go.GetComponent<KappaNpc>() != null
-                || go.GetComponent<EnemyChaseAI>() != null
-                || go.GetComponent<SimpleEnemy>() != null
+            // Everyone who moves has a script; trees and flowers have none.
+            return (go.TryGetComponent<MonoBehaviour>(out _)
+                    && (go.TryGetComponent<NpcShopMerchantNpc>(out _)
+                        || go.TryGetComponent<ShopNpcWander>(out _)
+                        || go.TryGetComponent<WeddingShopNpc>(out _)
+                        || go.TryGetComponent<KappaNpc>(out _)
+                        || go.TryGetComponent<EnemyChaseAI>(out _)
+                        || go.TryGetComponent<SimpleEnemy>(out _)))
                 || go.CompareTag("Player")
                 || go.name.StartsWith("Pedestrian_", System.StringComparison.Ordinal);
         }

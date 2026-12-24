@@ -16,7 +16,8 @@ namespace FantasyMerchant.Combat.BossRaid
 
             resolved.SetRaidPresentationActive(true);
             resolved.gameObject.SetActive(true);
-            resolved.ShowWarning(seconds);
+            // In play BossRaidCommerceAlertPanel says it, in every scene; the plain yellow line over the middle of Main is not needed twice.
+            if (!Application.isPlaying) resolved.ShowWarning(seconds);
             return true;
         }
 

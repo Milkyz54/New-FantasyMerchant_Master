@@ -9,7 +9,7 @@ namespace FantasyMerchant.Map
     /// <summary>
     /// The families of the hill. By day they leave their own front door, follow the lanes and steps to a bench, the pond or a
     /// neighbour, stop for a while and walk on; in the evening each goes home and stays in until morning. They are scenery:
-    /// they block nobody, and wait when the hero stands in their way.
+    /// they wait when the hero stands in their way, and after a while walk round. Neither ever walks through the other.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MarketHillFolk : MonoBehaviour
@@ -165,7 +165,9 @@ namespace FantasyMerchant.Map
             if (one.Held > 0f) one.Held = Mathf.Max(0f, one.Held >= 2.4f ? one.Held + Time.deltaTime * .5f : one.Held - Time.deltaTime);
             if (one.Held > 3.4f) one.Held = 0f;
             float pace = Speed * one.Pace * (MarketHillLayoutRules.OnFlight(one.Feet) ? StepsSpeed : 1f);
-            one.Feet = Vector2.MoveTowards(one.Feet, goal, pace * Time.deltaTime);
+            Vector2 step = Vector2.MoveTowards(one.Feet, goal, pace * Time.deltaTime);
+            Vector3 lift = one.Body.transform.position - (Vector3)one.Feet;
+            one.Feet = WorldBodies.RoundHero(one.Body.gameObject, (Vector3)one.Feet + lift, (Vector3)step + lift, (Vector3)goal + lift) - lift;
         }
 
         // Someone right in front: the hero, or a neighbour going the same way or standing still.

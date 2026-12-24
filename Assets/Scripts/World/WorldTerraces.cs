@@ -150,7 +150,7 @@ namespace FantasyMerchant.World
                 }
         }
 
-        /// <summary>A round pond, solid along its bank.</summary>
+        /// <summary>A round pond, solid along its bank, with slow ripples on it.</summary>
         public static PolygonCollider2D Pond(Transform root, string name, Vector2 middle, Vector2 size)
         {
             var node = new GameObject(name) { tag = WorldMovementTagDefinitions.Solid };
@@ -163,6 +163,7 @@ namespace FantasyMerchant.World
             }
             var solid = node.AddComponent<PolygonCollider2D>();
             solid.points = bank;
+            WorldCurrent.Still(root, middle, size * 1.2f);
             return solid;
         }
 

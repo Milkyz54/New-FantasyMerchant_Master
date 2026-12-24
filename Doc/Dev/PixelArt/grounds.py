@@ -258,8 +258,9 @@ def tussock(dice):
 def pick_leaf(i, j): return ((214, 128, 48), (232, 178, 72), (150, 190, 80), (240, 236, 220))[(i * 7 + j * 3) & 3]
 
 
-def paint(g, water=None, high=0, ways=None, kind='dirt', lanes=None, field=None, rows=GRASS, sand=None, south_lip=True, shallow=30.0, plaza=None, square=None, low='dirt', stones=COBBLE):
-    """Puts the materials together. water, ways, lanes and field are signed distances; sand is a function of the pixel index."""
+def paint(g, water=None, high=0, ways=None, kind='dirt', lanes=None, field=None, rows=GRASS, sand=None, south_lip=True, shallow=30.0, plaza=None, square=None, low='dirt', stones=COBBLE, over=None):
+    """Puts the materials together. water, ways, lanes and field are signed distances; sand is a function of the pixel index.
+    Where over is above zero a lane lies over the paved ways, which then begin at its edge."""
     W, H = g.W, g.H; im = Image.new('RGB', (W, H)); g.open = bytearray(W * H); out = [None] * (W * H); drop = [0] * W; land = [True] * W; f, m = g.fine, g.mid
     for j in range(H):
         o = j * W
@@ -272,7 +273,7 @@ def paint(g, water=None, high=0, ways=None, kind='dirt', lanes=None, field=None,
                 else: out[k] = g.water(i, j, k, min(wet, t - face) if t and face else wet, shallow, t - face if t and face else 99)
                 continue
             land[i] = True; drop[i] = 0; best = None; near = 99.0
-            for s, how in ((ways, kind), (lanes, low)):
+            for s, how in ((lanes, low), (ways, kind)) if over is not None and over[k] + f[k] * 3.0 + m[k] * 1.5 > 0 else ((ways, kind), (lanes, low)):
                 if s is None: continue
                 e = s[k] + f[k] * 3.0 + m[k] * 1.5
                 if e > 0:
@@ -340,7 +341,7 @@ def forest():
         for _, pts in streams:
             for px, py in curve(pts): i, j = at(px, py); r = .8 * PPU / 2; d.ellipse((i - r, j - r, i + r, j + r), fill=255)
     pool, lanes, ways = g.mask(wet), g.lines(trails), g.mask(land.roads)
-    im = paint(g, water=pool, high=17, ways=ways, kind='cobble', stones=MOSSY, lanes=lanes, rows=GROVE, shallow=34); land.build(g, im, GROVE)
+    im = paint(g, water=pool, high=17, ways=ways, kind='cobble', stones=MOSSY, lanes=lanes, rows=GROVE, shallow=34, over=g.lines([w for w in trails if w[0]])); land.build(g, im, GROVE)
     free = lambda gap: lambda k: ways[k] < -gap and lanes[k] < -gap and pool[k] < -gap and land.free(g, k, gap)
     g.tufts(im, 2700, free(6), GROVE); g.blossoms(im, 1500, free(12)); g.daisies(im, 4000, free(6)); g.pebbles(im, 860, lambda k: free(6)(k) or lanes[k] > 6)
     lay(g, im, x, y); pads(g, im, [(lx + a, ly + e, r, fl) for a, e, r, fl in ((-7.6, .8, 10, 'ff9db0'), (-6.8, 0, 8, None), (-7.4, -.9, 9, 'ffffff'), (-5.8, -1.6, 8, None), (7.2, -.9, 10, 'f07ab0'), (6.4, -1.7, 8, None), (7.9, .2, 8, 'ffffff'), (2.2, -2.1, 9, 'ff9db0'), (3.1, -1.6, 7, None))] + [(tx + a, ty + e, r, fl) for a, e, r, fl in ((-4.9, .7, 9, 'ffffff'), (-4.3, 0, 7, None), (5, .5, 9, 'ff9db0'), (4.4, -.4, 7, None))]); g.save(im, 40)

@@ -10,6 +10,8 @@ namespace FantasyMerchant.World
     /// <summary>§NC — assign Solid / Trigger / FloorDeco / Bridge from components (not object names).</summary>
     public static class WorldMovementTagApplyRules
     {
+        private static readonly System.Collections.Generic.List<Collider2D> Colliders = new();
+
         public static bool TrySetTag(GameObject go, string tagName)
         {
             if (go == null || string.IsNullOrWhiteSpace(tagName))
@@ -39,7 +41,7 @@ namespace FantasyMerchant.World
             // relies on CompareTag("Player"), and tag-based player lookups (FindGameObjectWithTag,
             // movement-bridge attach) break if the player is re-tagged "Solid". The player still
             // blocks/gets blocked through IsActorRoot, so no collision behaviour is lost.
-            if (go.GetComponent<PlayerController>() != null)
+            if (go.TryGetComponent<PlayerController>(out _))
             {
                 return string.Empty;
             }
@@ -74,10 +76,10 @@ namespace FantasyMerchant.World
                 return;
             }
 
-            Collider2D[] cols = go.GetComponents<Collider2D>();
-            for (int i = 0; i < cols.Length; i++)
+            go.GetComponents(Colliders);
+            for (int i = 0; i < Colliders.Count; i++)
             {
-                Collider2D col = cols[i];
+                Collider2D col = Colliders[i];
                 if (col == null)
                 {
                     continue;
@@ -108,7 +110,9 @@ namespace FantasyMerchant.World
                 return true;
             }
 
-            if (go.GetComponent<WorldMovementBlockingColliderMarker>() != null)
+            // Scenery has no script at all, and what follows but the names asks for scripts.
+            bool scripted = go.TryGetComponent<MonoBehaviour>(out _);
+            if (scripted && go.TryGetComponent<WorldMovementBlockingColliderMarker>(out _))
             {
                 return true;
             }
@@ -118,8 +122,7 @@ namespace FantasyMerchant.World
                 return true;
             }
 
-            CityBuilding cityBuilding = go.GetComponent<CityBuilding>();
-            if (cityBuilding != null)
+            if (scripted && go.TryGetComponent<CityBuilding>(out CityBuilding cityBuilding))
             {
                 return !string.Equals(
                     cityBuilding.BuildingId,
@@ -127,7 +130,7 @@ namespace FantasyMerchant.World
                     System.StringComparison.OrdinalIgnoreCase);
             }
 
-            if (go.GetComponent<LivestockPenWorldSlotsController>() != null)
+            if (scripted && go.TryGetComponent<LivestockPenWorldSlotsController>(out _))
             {
                 return false;
             }
@@ -165,9 +168,9 @@ namespace FantasyMerchant.World
                 return true;
             }
 
-            return go.GetComponent<SpriteRenderer>() != null
-                && go.GetComponent<Collider2D>() == null
-                && go.GetComponent<WorldMovementBlockingColliderMarker>() == null
+            return go.TryGetComponent<SpriteRenderer>(out _)
+                && !go.TryGetComponent<Collider2D>(out _)
+                && !go.TryGetComponent<WorldMovementBlockingColliderMarker>(out _)
                 && !WorldMovementActorRootRules.IsActorRoot(go);
         }
     }

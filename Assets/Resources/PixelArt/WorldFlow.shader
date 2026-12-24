@@ -8,7 +8,7 @@ Shader "FantasyMerchant/WorldFlow"
         _MainTex ("Atlas", 2D) = "white" {}
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
         _Place ("Left, bottom, width, height in the atlas", Vector) = (0,0,170,196)
-        _Fall ("Speed at the lip, pull, foam at the foot", Vector) = (42,120,20,0)
+        _Fall ("Speed at the lip, pull, foam at the foot, pace", Vector) = (42,120,20,0)
     }
     SubShader
     {
@@ -97,7 +97,7 @@ Shader "FantasyMerchant/WorldFlow"
 
                 float2 px = floor(i.uv * _MainTex_TexelSize.zw) - _Place.xy;
                 float x = px.x, down = _Place.w - 1 - px.y, up = px.y;
-                float bright = round(mark) - 246, t = floor(_Time.y * 24) / 24;
+                float bright = round(mark) - 246, t = floor(_Time.y * 24) / 24 * (_Fall.w > 0 ? _Fall.w : 1);
 
                 // When the drop that is here now left the lip: the same number all the way down for the same drop.
                 float left = (sqrt(_Fall.x * _Fall.x + 2 * _Fall.y * down) - _Fall.x) / _Fall.y - t;

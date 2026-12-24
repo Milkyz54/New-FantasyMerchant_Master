@@ -27,6 +27,7 @@ namespace FantasyMerchant.Map
             Water(root, side);
             Places(root, side);
             foreach (Vector2 bench in Benches) side.Put("bench", bench, new Vector2(1.7f, .35f), 1f);
+            foreach (var (at, up) in ForestScenery.Forks) side.Reserve(new Rect(at.x - 2.6f, at.y - (up ? .5f : 2.6f), 5.2f, 3.1f)); // the forks have lamps already
             side.Lamps(21);
             // The open ground before the gates: no crown may stand in front of it.
             Vector2 castle = ForestZoneExpandedLayoutRules.DungeonGateLocalPosition, temple = ForestZoneExpandedLayoutRules.LakeGateLocalPosition, home = ForestZoneExpandedLayoutRules.ForestExitLocalPosition;
@@ -77,9 +78,9 @@ namespace FantasyMerchant.Map
             side.Show(new Rect(lake - lakeSize * .5f, lakeSize));
             side.Show(new Rect(tarn - tarnSize * .5f, tarnSize));
             side.Put("willow", lake + new Vector2(-12.6f, -1.7f), WorldHillside.TreeFoot, 1.7f);
-            side.Put("willow", lake + new Vector2(11.5f, 1.9f), WorldHillside.TreeFoot, 1.7f);
-            side.Put("willow", tarn + new Vector2(-8.6f, .2f), WorldHillside.TreeFoot, 1.7f);
-            side.Put("willow", tarn + new Vector2(8.6f, .2f), WorldHillside.TreeFoot, 1.7f);
+            side.Put("willow", lake + new Vector2(11.5f, -.1f), WorldHillside.TreeFoot, 1.7f);
+            side.Put("willow", tarn + new Vector2(-7.8f, -1.6f), WorldHillside.TreeFoot, 1.7f);
+            side.Put("willow", tarn + new Vector2(7.8f, -1.6f), WorldHillside.TreeFoot, 1.7f);
             side.Put("rowboat", lake + new Vector2(-4.4f, 3.5f), new Vector2(3.2f, .8f), 1.6f);
             foreach (Vector2 reed in new Vector2[] { new(-8.4f, 2.3f), new(-8.9f, -2.1f), new(-5.2f, -3.3f), new(-1f, -3.6f), new(3.8f, -3.4f), new(7.6f, -2.5f), new(9.3f, 1.8f), new(5.6f, 3.1f) })
                 WorldArt.Place(root, "Reed" + reed, Mathf.Abs(reed.x) > 6f ? "tallgrass" : "fern", lake + reed, WorldArt.Flat);

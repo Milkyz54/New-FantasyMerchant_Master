@@ -7,7 +7,7 @@ namespace FantasyMerchant.World
     {
         public static Vector3 ClampPosition(Transform actor, Vector3 from, Vector3 desired)
         {
-            if (actor == null || !WorldMovementBlockingScenePolicyRules.ShouldApplyOpenWorldBlocking())
+            if (actor == null)
             {
                 return desired;
             }
@@ -15,6 +15,11 @@ namespace FantasyMerchant.World
             if (WorldBodies.WalksIntoHero(actor.gameObject, from, desired))
             {
                 return from; // waits for the hero to pass
+            }
+
+            if (!WorldMovementBlockingScenePolicyRules.ShouldApplyOpenWorldBlocking())
+            {
+                return desired;
             }
 
             Vector2 resolved = WorldMovementBlockingRules.ResolveMovement(

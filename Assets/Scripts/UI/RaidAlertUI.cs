@@ -23,6 +23,8 @@ namespace FantasyMerchant.UI
         private Coroutine warningRoutine;
         private Coroutine transientHideRoutine;
         private static Sprite cachedWhiteSprite;
+        // A short warm glow; plain white over the whole screen hurt the eyes.
+        private static readonly Color FlashColor = new Color(1f, 0.42f, 0.2f, 0.18f);
 
         public bool ShouldRemainVisibleRegardlessOfPhase()
         {
@@ -324,7 +326,7 @@ namespace FantasyMerchant.UI
 
             flashOverlay.gameObject.SetActive(true);
             Color original = flashOverlay.color;
-            flashOverlay.color = new Color(original.r, original.g, original.b, 0.55f);
+            flashOverlay.color = FlashColor;
             yield return new WaitForSecondsRealtime(flashDuration);
             flashOverlay.color = new Color(original.r, original.g, original.b, 0f);
         }

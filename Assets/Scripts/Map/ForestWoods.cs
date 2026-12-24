@@ -20,7 +20,10 @@ namespace FantasyMerchant.Map
         private const float GatheringHalfWidth = 13f;
         private const float GatheringTop = 3.4f;
         private const float GatheringBottom = -4.6f;
-        private const float Spacing = 1.95f;
+        // Full-grown trees keep their distance; what grows low between them stands closer.
+        private const float TallSpacing = 2.7f, MiddlingSpacing = 2.2f, LowSpacing = 1.7f;
+        // Trees of a kind stand together, a few steps across, so the wood reads as groves and not as a jumble.
+        private const float Grove = 7.5f;
         private const int Trees = 190;
 
         public static void Plant(Transform parent)
@@ -39,9 +42,13 @@ namespace FantasyMerchant.Map
             {
                 var spot = new Vector2(Next(area.xMin + .8f, area.xMax - .8f), Next(area.yMin + .4f, area.yMax - .4f));
                 if (Mathf.Abs(spot.x) < GatheringHalfWidth && spot.y > GatheringBottom && spot.y < GatheringTop) continue;
-                if (used.Exists(other => (other - spot).sqrMagnitude < Spacing * Spacing)) continue;
-                string id = !Hides(spot, 3.7f) ? Tall[random.Next(Tall.Length)] : !Hides(spot, 2.2f) ? Middling[random.Next(Middling.Length)]
-                    : !Hides(spot, .8f) ? Low[random.Next(Low.Length)] : null;
+                float room = float.MaxValue;
+                foreach (Vector2 other in used) room = Mathf.Min(room, (other - spot).magnitude);
+                if (room < LowSpacing || ForestScenery.KeepClear(spot, .4f)) continue;
+                string id = null, tall = Of(Tall, spot), middling = Of(Middling, spot), bush = Low[random.Next(Low.Length)];
+                if (room > TallSpacing && !Hides(tall, spot)) id = tall;
+                else if (room > MiddlingSpacing && !Hides(middling, spot)) id = middling;
+                else if (!Hides(bush, spot)) id = bush;
                 if (id == null) continue;
                 used.Add(spot);
                 bool low = System.Array.IndexOf(Low, id) >= 0;
@@ -68,17 +75,15 @@ namespace FantasyMerchant.Map
             }
         }
 
-        // A crown over a path would hide whoever walks there.
-        private static bool Hides(Vector2 foot, float height)
+        // Mostly the tree of the grove, now and then another.
+        private static string Of(string[] kinds, Vector2 spot)
         {
-            if (ForestScenery.KeepClear(foot, .4f)) return true;
-            for (float y = .6f; y <= height; y += .6f)
-            {
-                Vector2 leaf = foot + Vector2.up * y;
-                // Trees may stand before a terrace wall, but not before the water, a path or the steps.
-                if (ForestScenery.KeepClear(leaf, y > 1f ? 0f : .4f) && (!ForestHillLayoutRules.Land.OnWall(leaf, .7f) || ForestHillLayoutRules.OnWay(leaf))) return true;
-            }
-            return false;
+            float grove = WorldHillside.Patches(spot, Grove), stray = Mathf.Repeat(spot.x * 12.9898f + spot.y * 78.233f, 1f);
+            return kinds[(int)((grove * 2.2f + (stray > .82f ? stray : 0f)) * kinds.Length) % kinds.Length];
         }
+
+        // A crown over a path would hide whoever walks there. Trees may stand before a terrace wall, but not before the water, a path or the steps.
+        private static bool Hides(string id, Vector2 foot) => WorldScenery.CrownHides(id, foot,
+            leaf => ForestScenery.OnWalk(leaf) || ForestScenery.KeepClear(leaf, 0f) && (!ForestHillLayoutRules.Land.OnWall(leaf, .7f) || ForestHillLayoutRules.OnWay(leaf)));
     }
 }

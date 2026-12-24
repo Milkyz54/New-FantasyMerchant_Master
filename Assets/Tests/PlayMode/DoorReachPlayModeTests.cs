@@ -99,12 +99,18 @@ namespace FantasyMerchant.Tests.PlayMode
                     continue;
                 }
                 if (room < 8) shut.Add($"{name} can only be used from {room} spots");
+                foreach (WorldBody passer in WorldBodies.All.Where(b => b && b.transform.parent && b.transform.parent.name.StartsWith("Pedestrian_") && Vector2.Distance(b.Feet, at + WorldBodies.HeroFeet) < 1.5f).ToList())
+                    passer.transform.parent.gameObject.SetActive(false); // the hero is set down here, not walked, and must not land on somebody
+                foreach (SimpleEnemy monster in Object.FindObjectsByType<SimpleEnemy>(FindObjectsSortMode.None).Where(m => Vector2.Distance(m.transform.position, at) < 3f))
+                    monster.gameObject.SetActive(false); // nor beside a monster, whose solid body would press against them
                 ZoneSceneTeleport.ApplyToPlayer(hero.gameObject, at);
                 PlayerPositionMovementClampSafeSyncBridge.Sync(hero.gameObject, at); // or whoever brushes past sends the hero back to where they last stood
                 yield return new WaitForFixedUpdate();
                 yield return new WaitForFixedUpdate();
                 yield return null;
-                Assert.Less(Vector2.Distance(hero.position, at), .3f, $"{scene}: the hero does not stay before {name}");
+                Assert.Less(Vector2.Distance(hero.position, at), .3f, $"{scene}: the hero does not stay before {name}, but goes from {at} to {hero.position}; by them "
+                    + string.Join(", ", WorldBodies.All.Where(b => Vector2.Distance(b.Feet, at) < 2.5f).Select(b => $"{b.transform.parent?.name}/{b.name} {b.Feet}"))
+                    + "; " + string.Join(", ", Physics2D.OverlapCircleAll(at, 1f).Where(c => !c.isTrigger).Select(c => $"{c.name} {c.bounds.min:0.0}..{c.bounds.max:0.0}")));
                 MonoBehaviour answers = Answers(hero.position);
                 seen.Add($"{name}: {Mathf.Sqrt(best):0.00} away, {room} spots, E means {(answers ? answers.GetType().Name + " " + answers.name : "nothing")}");
                 if (answers != door && !(answers && Vector2.Distance(answers.transform.position, door.transform.position) < 2.5f && Used.Contains(answers.GetType().Name))) shut.Add(seen[^1]);
@@ -138,6 +144,7 @@ namespace FantasyMerchant.Tests.PlayMode
             next.Enqueue(start);
             var been = new HashSet<Vector2Int>(open);
             List<WorldBody> folk = WorldBodies.All.Where(b => b && b.Stands).ToList();
+            Vector2 feet = WorldBodies.HeroFeet;
             while (next.Count > 0 && open.Count < 260000)
             {
                 Vector2Int at = next.Dequeue();
@@ -147,7 +154,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     if (!been.Add(to)) continue;
                     Vector2 spot = (Vector2)to * Step;
                     if (WorldMovementBlockingRules.WouldBlockPosition(spot, radius, 0, own)) continue;
-                    if (folk.Any(b => WorldBodies.Enters(spot + Vector2.one * 9f, spot, b.Feet, WorldBodies.Room(b.Half)))) continue;
+                    if (folk.Any(b => WorldBodies.Enters(spot + feet + Vector2.one * 9f, spot + feet, b.Feet, b.Room))) continue;
                     open.Add(to);
                     next.Enqueue(to);
                 }

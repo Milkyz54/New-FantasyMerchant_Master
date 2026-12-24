@@ -142,7 +142,7 @@ namespace FantasyMerchant.Map
             // starts on a fresh PlayerStats and the bars jump back to full on the way in.
             PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
             ZoneTransitionRuntimeGuard.ApplyGuards();
-            SceneManager.LoadScene(dungeonSceneName);
+            SceneCurtain.Drop(() => SceneManager.LoadScene(dungeonSceneName));
         }
 
         private bool IsPlayerCollider(Collider2D other)

@@ -14,17 +14,19 @@ namespace FantasyMerchant.World
                 return false;
             }
 
-            if (go.GetComponent<CommerceHubWarp>() != null
-                || go.GetComponent<ForestZoneWarp>() != null
-                || go.GetComponent<ForestLakeZoneEntryWarp>() != null
-                || go.GetComponent<LakeForestExitWarp>() != null
-                || go.GetComponent<DungeonGate>() != null
-                || go.GetComponent<LivestockBarnEntrance>() != null
-                || go.GetComponent<ShopInteriorDoor>() != null
-                || go.GetComponent<CityExitPortal>() != null
-                || go.GetComponent<ForestExitPortal>() != null
-                || go.GetComponent<LakeNolandShopEntryDoor>() != null
-                || go.GetComponent<LakeNolandShopExitPortal>() != null)
+            // Most of a zone is scenery without a single script: one look tells, instead of one for every kind of warp.
+            if (go.TryGetComponent<MonoBehaviour>(out _)
+                && (go.TryGetComponent<CommerceHubWarp>(out _)
+                    || go.TryGetComponent<ForestZoneWarp>(out _)
+                    || go.TryGetComponent<ForestLakeZoneEntryWarp>(out _)
+                    || go.TryGetComponent<LakeForestExitWarp>(out _)
+                    || go.TryGetComponent<DungeonGate>(out _)
+                    || go.TryGetComponent<LivestockBarnEntrance>(out _)
+                    || go.TryGetComponent<ShopInteriorDoor>(out _)
+                    || go.TryGetComponent<CityExitPortal>(out _)
+                    || go.TryGetComponent<ForestExitPortal>(out _)
+                    || go.TryGetComponent<LakeNolandShopEntryDoor>(out _)
+                    || go.TryGetComponent<LakeNolandShopExitPortal>(out _)))
             {
                 return true;
             }

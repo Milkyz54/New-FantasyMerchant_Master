@@ -9,9 +9,10 @@ namespace FantasyMerchant.World
 
         /// <summary>
         /// Sets a painted fall in motion. <paramref name="speed"/> is how fast it leaves the lip and <paramref name="pull"/> how much
-        /// it gathers, in pixels; <paramref name="foam"/> how high it boils at the foot. Without the shader the still picture stays.
+        /// it gathers, in pixels; <paramref name="foam"/> how high it boils at the foot; <paramref name="pace"/> below 1 lets all of it
+        /// fall slower without changing how it looks. Without the shader the still picture stays.
         /// </summary>
-        public static SpriteRenderer Pour(SpriteRenderer picture, float speed, float pull, float foam)
+        public static SpriteRenderer Pour(SpriteRenderer picture, float speed, float pull, float foam, float pace = 1f)
         {
             if (!picture || !picture.sprite) return picture;
             if (!shader) shader = Resources.Load<Shader>("PixelArt/WorldFlow");
@@ -19,7 +20,7 @@ namespace FantasyMerchant.World
             Rect place = picture.sprite.rect;
             var water = new Material(shader) { name = "WorldFlow" };
             water.SetVector("_Place", new Vector4(place.x, place.y, place.width, place.height));
-            water.SetVector("_Fall", new Vector4(speed, pull, foam));
+            water.SetVector("_Fall", new Vector4(speed, pull, foam, pace));
             picture.sharedMaterial = water;
             return picture;
         }

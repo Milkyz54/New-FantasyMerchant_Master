@@ -70,6 +70,53 @@ namespace FantasyMerchant.Tests.PlayMode
             finally { Time.captureDeltaTime = old; }
         }
 
+        /// <summary>
+        /// Owner, 2026-12-25: at the first fork trees stood over the path. Whatever stands in the forest, grown, planted or to be felled,
+        /// must leave the middle of every trail, walk and lane in view.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator NoTree_StandsOverAPath_AndEveryForkIsOpen()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/ForestZone.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            for (int i = 0; i < 8; i++) yield return null;
+            var ways = new List<WorldPath>(ForestScenery.Paths);
+            ways.AddRange(ForestHillLayoutRules.Lanes);
+            bool Middle(Vector2 at) => ways.Exists(way => way.Near(at, .35f - way.HalfWidth));
+            Rect area = ForestHillLayoutRules.Area;
+            var over = new List<string>();
+            int trees = 0;
+            foreach (SpriteRenderer art in Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+            {
+                if (!art.enabled || !art.sprite || art.sortingOrder != WorldArt.Standing || !area.Contains(art.transform.position)) continue;
+                string id = art.sprite.name.Split('-')[0];
+                if (!SceneryGatherRules.TryKind(id, out SceneryKind kind) && !art.sprite.name.Contains("tree")) continue;
+                if (kind == SceneryKind.Tree) trees++;
+                if (WorldScenery.CrownHides(id, art.transform.position, Middle)) over.Add($"{art.sprite.name} ({art.transform.parent.name}/{art.name}) at {(Vector2)art.transform.position}");
+            }
+            Assert.Greater(trees, 200, "Where is the forest?");
+            Assert.IsEmpty(over, over.Count + " over a path: " + string.Join("; ", over));
+
+            // Both corners of every fork are dressed alike.
+            Transform layer = GameObject.Find("ForestRoot").transform.Find("ForestScenery");
+            foreach (var (at, _) in ForestScenery.Forks)
+            {
+                int lamps = 0;
+                foreach (Transform child in layer)
+                    if (child.name.StartsWith("Cornerlamp") && Mathf.Abs(child.position.x - at.x) < 2f && Mathf.Abs(child.position.y - at.y) < .5f) lamps++;
+                Assert.AreEqual(2, lamps, "lamps at the fork " + at);
+            }
+        }
+
+        // A zone left open would stand in the way of the next test.
+        [UnityTearDown]
+        public IEnumerator Leave()
+        {
+            Scene last = SceneManager.GetSceneByName("ForestZone");
+            if (!last.isLoaded) yield break;
+            if (SceneManager.GetActiveScene() == last) SceneManager.SetActiveScene(SceneManager.CreateScene("AfterTheForest"));
+            yield return SceneManager.UnloadSceneAsync(last);
+        }
+
         private static void CheckCrossing(Transform layer, Scene scene)
         {
             Physics2D.SyncTransforms();

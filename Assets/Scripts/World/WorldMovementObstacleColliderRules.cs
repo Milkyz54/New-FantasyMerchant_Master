@@ -17,16 +17,14 @@ namespace FantasyMerchant.World
                 return false;
             }
 
-            if (WorldMovementWarpWalkableRules.IsWarpWalkableObject(t.gameObject))
-            {
-                return false;
-            }
+            // The name first: it rules out nearly everything in a zone of thousands of trees and flowers.
+            return IsBuilding(t)
+                && !WorldMovementWarpWalkableRules.IsWarpWalkableObject(t.gameObject)
+                && !t.TryGetComponent<LivestockPenWorldSlotsController>(out _);
+        }
 
-            if (t.GetComponent<LivestockPenWorldSlotsController>() != null)
-            {
-                return false;
-            }
-
+        private static bool IsBuilding(Transform t)
+        {
             string name = t.name;
             if (string.IsNullOrEmpty(name))
             {
@@ -47,8 +45,7 @@ namespace FantasyMerchant.World
                 return true;
             }
 
-            CityBuilding cityBuilding = t.GetComponent<CityBuilding>();
-            if (cityBuilding != null && !name.Contains("Door", System.StringComparison.OrdinalIgnoreCase))
+            if (t.TryGetComponent<CityBuilding>(out CityBuilding cityBuilding) && !name.Contains("Door", System.StringComparison.OrdinalIgnoreCase))
             {
                 if (string.Equals(
                     cityBuilding.BuildingId,

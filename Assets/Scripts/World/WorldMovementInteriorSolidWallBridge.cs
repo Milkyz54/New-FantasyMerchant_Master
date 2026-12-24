@@ -13,8 +13,8 @@ namespace FantasyMerchant.World
             {
                 SpriteRenderer sr = renderers[i];
                 if (sr == null
-                    || WorldMovementWarpWalkableRules.IsWarpWalkableObject(sr.gameObject)
-                    || !ShouldSolidify(sr.gameObject.name))
+                    || !ShouldSolidify(sr.gameObject.name)
+                    || WorldMovementWarpWalkableRules.IsWarpWalkableObject(sr.gameObject))
                 {
                     continue;
                 }

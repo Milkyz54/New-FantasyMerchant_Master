@@ -78,13 +78,19 @@ namespace FantasyMerchant.Map
                 return;
             }
 
-            if (HouseInteriorManager.Instance != null &&
-                HouseInteriorManager.Instance.TryEnterHouseFromDoor(transform.position))
+            if (HouseInteriorManager.Instance == null)
             {
+                sleepPanel.Show();
                 return;
             }
 
-            sleepPanel.Show();
+            SceneCurtain.Drop(() =>
+            {
+                if (this && (HouseInteriorManager.Instance == null || !HouseInteriorManager.Instance.TryEnterHouseFromDoor(transform.position)))
+                {
+                    sleepPanel.Show();
+                }
+            });
         }
 
         private bool IsPlayerInRange()

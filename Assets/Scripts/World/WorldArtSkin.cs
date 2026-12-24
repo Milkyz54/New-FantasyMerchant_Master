@@ -80,6 +80,7 @@ namespace FantasyMerchant.World
                 if (frames.Length == 0 || !Picture) return 0f;
                 float top = 0f;
                 foreach (Sprite frame in frames) top = Mathf.Max(top, frame.bounds.max.y);
+                foreach (Sprite step in walk) top = Mathf.Max(top, step.bounds.max.y); // the slime king stretches as it goes
                 if (Acting != WorldAct.None) top = Mathf.Max(top, PictureOf(act).bounds.max.y);
                 return Feet + top * Mathf.Abs(Picture.transform.lossyScale.y);
             }

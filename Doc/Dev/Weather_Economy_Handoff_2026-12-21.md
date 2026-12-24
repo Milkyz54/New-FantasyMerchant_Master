@@ -1,6 +1,6 @@
 # บันทึกส่งต่องาน Fantasy Merchant · 21–25 ธันวาคม 2026
 
-## 25 ธันวาคม 2026 · แก้จากที่ owner ลองเล่นสองรอบ (สาขา `fix/playtest-2026-12-25`)
+## 25 ธันวาคม 2026 · แก้จากที่ owner ลองเล่นสามรอบ (สาขา `fix/playtest-2026-12-25`)
 
 - **กล่องสอนเล่น**: `HighlightOverlay` วาดใหม่ด้วย `PixelUi` · เวลาอยู่ใน `CoachMarkHintRules` · กล่องหายไม่ได้ทำให้ผ่านข้อ ข้อยังรอการกระทำ (ข้อ 10 จบเมื่ออ่าน) · `Skip tutorial` บันทึก `coach_hints_off`
 - **ห้ามหยุดลำดับข้อเมื่อกด Skip**: ร้านวันแรกเปิดได้เพราะข้อ 2 กำลังทำงาน (`ProgressiveUIGatekeeperOnboardingBypassRules`)
@@ -17,8 +17,18 @@
 - **ของดรอป**: ย่อเฉพาะภาพ ระยะเก็บของ `DungeonItemPickup` ไม่เปลี่ยน
 - **ภาพเดิม**: เทียบทีละจุดกับ `9022d0e` แล้ว `World` และ `Bosses` ไม่เปลี่ยนเลย ส่วน `Extras` เปลี่ยนเฉพาะภาพ `_walk` ของ HR000 003 004 005 006 เพราะของในมือแกว่งตามแขน · `World.png` ใช้ไป 3,943 จาก 4,096 แถว เกือบเต็มแล้ว ภาพใหม่ควรลง `Extras`
 - **เทสที่เคยพึ่งลำดับ**: เทสดันเจี้ยนใน `EnemyCombatPlayModeTests` ทิ้งฉาก ฮีโร่ และค่าเลือดไว้ให้คลาสถัดไป ทำให้ ForcedSleep ForestScenery และ KappaBlessing ไม่ผ่านเมื่อรันต่อกัน (เกิดบน `9022d0e` ด้วย) ตอนนี้เก็บกวาดเองแล้ว
+- **คำเตือนบอส (รอบสาม)**: `BossRaidManager` เรียก `Warn` `Arrive` `CallOff` ของ `BossRaidCommerceAlertPanel` · ชื่อกับรูปมาจาก `BossId` ของ prefab เพราะ `boss_prefab_name` ใน CSV เป็นแค่ชื่อ prefab · เวลานับตามเวลาในเกม หยุดเกมแล้วหยุดด้วย · `RaidAlertUI` ในฉาก Main ไม่พูดซ้ำตอนเล่น แต่โค้ดและเทสของมันยังอยู่ · บรรทัดสถานะจาก `BossRaidWarningCountdownHost` ยังนับถอยหลังเหมือนเดิม แต่เรียกชื่อบอส
+- **ม่านเปลี่ยนฉาก**: ใครจะย้ายฉากให้เรียก `SceneCurtain.Drop(() => SceneManager.LoadScene(...))` · ปิด .16 วินาที รอจนเฟรมนิ่งไม่เกิน 1.5 วินาที แล้วเปิด .3 วินาที · ปุ่มถูกกันระหว่างม่านปิดผ่าน `OnboardingWelcomeUiBlockRules`
+- **ต้นเหตุที่กระตุก**: หลังโหลดฉากมีงานไล่ดูวัตถุ 3,000 กว่าชิ้นซ้ำสี่เฟรมติดกัน ตอนนี้ดูชื่อก่อนและข้ามของที่ไม่มีสคริปต์ ผลที่ได้เหมือนเดิม · ที่ยังหนักที่สุดคือ `HomeYardScenery` ราว 300 ms และตลาด 70–120 ms ต่อครั้ง ซ่อนอยู่หลังม่าน
+- **น้ำ**: `WorldCurrent.Run` วาดแถบน้ำตามแนว `WorldPath` ด้วย `WorldRiver.shader` · `Still` สำหรับบ่อ · ความเร็ว `Pace` 11 จุดต่อวินาที · `WorldFlow` รับจังหวะน้ำตก ค่าเริ่มต้นเดิมจึงไม่กระทบโลโก้ค่าย
+- **สะพาน**: `bridge` และ `bridge_rail` ย้ายจาก `World.png` ไป `Extras.png` วาดใน `wilds.bridge()` · จุดยืนและขนาดพื้นสะพานเท่าเดิม
+- **ต้นไม้กับทาง**: `WorldScenery.CrownHides` ถามทั้งพุ่มและลำต้น · `ForestScenery.Forks` คือจุดทางแยก แก้ทางเดินแล้วต้องแก้จุดนี้ด้วย · `Ground_Forest.png` และ `Map_Forest.png` วาดใหม่เพราะทางหินลงทะเลสาบเคยทับถนนดิน
+- **แถบเลือดมอนสเตอร์**: `WorldArtSkin.Headroom` นับภาพเดินด้วยแล้ว เดิมนับเฉพาะภาพยืน แถบของ Slime King จึงทับหัวขณะเดิน (ต้นเหตุที่เทสชื่อและแถบผ่านบ้างไม่ผ่านบ้าง)
+- **ชื่อโค้ดระหว่างบอสบุก**: บรรทัดเตือนใช้ชื่อบอสแทน `wave_001` และแถบความทนทานมุมล่างใช้ `Market Hall` แทน `CITY_MARKET_HALL` (`CityRaidDurabilityHudRules`)
+- **ตัวชนของคน**: `WorldBody.On` ใส่ให้คนที่วางด้วย `WorldScenery.Plant` ด้วย · `RoundHero` ให้คนที่เดินเองอ้อมฮีโร่ โดยเว้นระยะตามวงชนจริงของคนนั้น (`Clear`) · วงชน `MovementBlockCollider` ของชาวเมืองกันทางอย่างเดียว ไม่ดันฮีโร่ที่ยืนอยู่แล้ว (`forceSendLayers = 0` เฉพาะคนที่ไม่ใช่มอนสเตอร์)
+- เทสใหม่รอบสาม: `RaidBoardPlayModeTests` · `SceneCurtainPlayModeTests` · `ForestSceneryPlayModeTests.NoTree_StandsOverAPath_AndEveryForkIsOpen` · `WalkThroughPlayModeTests.Townsfolk_AreMetFaceToFace_AndNeverSteppedThrough` · `SceneryGatherPlayModeTests` ตรวจว่าน้ำขยับจริง
 - เทสใหม่: `CoachMarkHintRulesTests` · `CoachMarkHintPlayModeTests` · `WindowReachPlayModeTests` · `WarpHudPlayModeTests` · `WalkingLookPlayModeTests` · `WorldArtTests` เพิ่ม 4 ข้อ (เดิน 8 ภาพ ด้านหลัง มอนสเตอร์ ชาย/หญิง)
-- ผล: Mac 25 ธ.ค. 2026: EditMode 2,277 ผ่าน 0 ไม่ผ่าน 2 ข้าม (ตัวจำลองยาว) · PlayMode 166 ผ่านครบ (2 เทสเดินของมอนผ่านหลังแก้ให้ตัวเทสไม่เจอฮีโร่ค้างจากเทสก่อนหน้า)
+- ผล: Mac 25 ธ.ค. 2026: EditMode 2,280 ผ่าน 0 ไม่ผ่าน 2 ข้าม (ตัวจำลองยาว) · PlayMode 178 จาก 179 ผ่านในรอบเต็ม ข้อที่เหลือคือ `DoorReachPlayModeTests` ฉากดันเจี้ยน เพราะตัวเทสวางฮีโร่ชิดมอนสเตอร์ แก้ตัวเทสแล้วรันซ้ำผ่าน 13 จาก 13 (โค้ดเกมไม่เปลี่ยนหลังรอบเต็ม)
 
 ## 24 ธันวาคม 2026 · ประตูสุดขอบแมพ มินิแมพ หมาคอร์กี้ ท่าโจมตี ภายในบ้านกับร้าน และภาษาอังกฤษทั้งเกม (Mac)
 

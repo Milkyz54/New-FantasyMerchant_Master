@@ -85,7 +85,7 @@ namespace FantasyMerchant.Farm
             // through ZoneSceneTeleport, so without the snapshot the Barn starts on a fresh
             // PlayerStats and the bars come back full.
             PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
-            SceneManager.LoadScene(BarnNavContext.BarnSceneName);
+            FantasyMerchant.Map.SceneCurtain.Drop(() => SceneManager.LoadScene(BarnNavContext.BarnSceneName));
         }
 
         private bool IsPlayerCollider(Collider2D other)

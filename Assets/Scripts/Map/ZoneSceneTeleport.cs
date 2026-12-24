@@ -19,7 +19,7 @@ namespace FantasyMerchant.Map
             WorldFarmTileZoneTransitionBridge.CaptureBeforeSceneLoadIfOnMain();
             PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
             ZoneTransitionRuntimeGuard.ApplyGuards();
-            SceneManager.LoadScene(sceneName);
+            SceneCurtain.Drop(() => SceneManager.LoadScene(sceneName));
         }
 
         public static void LoadSceneWithSpawn(string sceneName, Vector3 spawnWorldPosition)
@@ -28,7 +28,7 @@ namespace FantasyMerchant.Map
             WorldFarmTileZoneTransitionBridge.CaptureBeforeSceneLoadIfOnMain();
             PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
             ZoneTransitionRuntimeGuard.ApplyGuards();
-            SceneManager.LoadScene(sceneName);
+            SceneCurtain.Drop(() => SceneManager.LoadScene(sceneName));
         }
 
         private static void ScheduleTeleport(string sceneName, Vector3 worldPosition)

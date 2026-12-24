@@ -246,6 +246,8 @@ namespace FantasyMerchant.Combat.BossRaid
 
             CleanupActiveBoss(destroyBossIfStillPresent: true);
             BossRaidCommerceSpawnBridge.ForgetPendingSpawn();
+            BossRaidWarningCountdownHost.Cancel();
+            BossRaidCommerceAlertPanel.Close();
             activeWave = null;
             State = RaidState.Idle;
             forceRaidBypassSoftIntro = false;
@@ -311,12 +313,11 @@ namespace FantasyMerchant.Combat.BossRaid
             {
                 alertUI = resolvedWarning;
             }
-            UIManager.Instance?.ShowGlobalStatus($"Raid warning: {wave.bossId} incoming soon.");
+            UIManager.Instance?.ShowGlobalStatus($"Raid warning: {NameOf(wave)} incoming soon.");
 
-            // RaidAlertUI only exists in Main, so the panel above shows nothing in CityIndoor. This
-            // counts the last seconds down as text, which works in any scene.
-            BossRaidWarningCountdownHost.Schedule(wave.bossId, wave.warningSeconds);
-            BossRaidCommerceSpawnBridge.NotifyTravelToCommerceZone();
+            // The board shows in every scene and counts the seconds; the status line keeps a written trace of the same.
+            BossRaidWarningCountdownHost.Schedule(NameOf(wave), wave.warningSeconds);
+            BossRaidCommerceAlertPanel.Warn(BossOf(wave), wave.warningSeconds);
             BossRaidDontDestroyOnLoadBridge.EnsurePinnedForRaid();
             yield return new WaitForSeconds(Mathf.Max(0f, wave.warningSeconds));
 
@@ -325,6 +326,7 @@ namespace FantasyMerchant.Combat.BossRaid
             if (softIntroRaidMode && !allowRaidActivationDuringSoftIntro && !bypassSoftIntro)
             {
                 BossRaidAlertUiGuard.TryShowSoftIntroResolved(alertUI, out alertUI);
+                BossRaidCommerceAlertPanel.CallOff();
                 UIManager.Instance?.ShowGlobalStatus("Raid scouts spotted. No attack yet - prepare defenses.");
                 State = RaidState.Idle;
                 activeWave = null;
@@ -370,9 +372,16 @@ namespace FantasyMerchant.Combat.BossRaid
                 BossRaidCommerceSpawnBridge.BindDeferredSpawn(this, activeWave.bossPrefab);
             }
 
+            BossRaidCommerceAlertPanel.Arrive(BossOf(activeWave));
+
             BossRaidAlertUiGuard.TryShowRaidStartFlash(alertUI, out alertUI);
             raidRoutine = null;
         }
+
+        /// <summary>Who really comes: the wave's own name may be only the name of its prefab.</summary>
+        private static string BossOf(RaidWaveConfig wave) => wave.bossPrefab != null && !string.IsNullOrWhiteSpace(wave.bossPrefab.BossId) ? wave.bossPrefab.BossId : wave.bossId;
+
+        private static string NameOf(RaidWaveConfig wave) => World.WorldArtCatalog.RaidBossName(BossOf(wave));
 
         internal void CompleteDeferredSpawn(RaidBossEnemy boss)
         {

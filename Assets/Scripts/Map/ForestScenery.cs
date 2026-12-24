@@ -43,6 +43,9 @@ namespace FantasyMerchant.Map
         /// <summary>The trail from the gate home to the dungeon.</summary>
         public static readonly WorldPath[] Trail = { Paths[0] };
 
+        /// <summary>Where a walk or a lane leaves the trail: a point on its line just past the trail's edge, and the way it goes.</summary>
+        public static readonly (Vector2 At, bool Up)[] Forks = { (new(-27.4f, -4.1f), true), (new(-20.3f, -8.2f), false), (new(-8.7f, -4.2f), true), (new(26.3f, -4.1f), true), (new(23.8f, -8f), false) };
+
         private readonly System.Random dice = new System.Random();
         private readonly List<Visitor> visitors = new List<Visitor>();
         private Transform layer;
@@ -56,6 +59,13 @@ namespace FantasyMerchant.Map
             public float wait, elapsed, length;
             public int kind;
             public WorldArtLoop loop;
+        }
+
+        /// <summary>True on the trail and the walks beside it.</summary>
+        public static bool OnWalk(Vector2 point)
+        {
+            foreach (WorldPath path in Paths) if (path.Near(point, 0f)) return true;
+            return false;
         }
 
         /// <summary>True on the paths, water, bridges and gate approaches: nothing wild grows there.</summary>
@@ -89,6 +99,7 @@ namespace FantasyMerchant.Map
             BuildFalls();
             BuildBrook();
             foreach (Vector2 bridge in Decks) WorldStream.Bridge(layer, bridge);
+            foreach (var (at, up) in Forks) Corner(at, up);
             foreach (WorldPath stream in ForestHillLayoutRules.Streams) WorldStream.Bank(layer, stream, ForestHillLayoutRules.Bridges);
             foreach (Vector2 bridge in ForestHillLayoutRules.Bridges) WorldStream.Bridge(layer, bridge);
             ForestHill.Dress(layer);
@@ -115,7 +126,7 @@ namespace FantasyMerchant.Map
         {
             SpriteRenderer cliff = WorldArt.Place(layer, "Cliff", "cliff", CliffFoot);
             WorldArt.Block(cliff.gameObject, CliffSize, new Vector2(0f, CliffSize.y * .5f));
-            WorldFlow.Pour(WorldArt.Place(layer, "Falls", "falls", CliffFoot + Vector2.down * .2f), 42f, 120f, 30f);
+            WorldFlow.Pour(WorldArt.Place(layer, "Falls", "falls", CliffFoot + Vector2.down * .2f), 42f, 120f, 30f, WorldStream.Gentle * .9f);
             for (int i = 0; i < 5; i++) // rings run out over the pool from where the water lands
                 WorldArtLoop.Play(WorldArt.Place(layer, "FallRing" + i, "ripple", CliffFoot + new Vector2(-2.8f + i * 1.4f, -1.35f - i % 2 * .35f), WorldArt.Path + 3), "ripple", 5f, i * 1.7f);
 
@@ -123,6 +134,7 @@ namespace FantasyMerchant.Map
             Vector2 pool = ForestZoneExpandedLayoutRules.WaterZoneLocalPosition;
             for (int side = -1; side <= 1; side += 2)
                 WorldStream.Solid(layer, "PoolEnd", pool + Vector2.right * side * 8.2f, new Vector2(1.9f, 3f));
+            WorldCurrent.Still(layer, pool + Vector2.up * .4f, new Vector2(ForestZoneExpandedLayoutRules.WaterZoneScale.x + 4.4f, ForestZoneExpandedLayoutRules.WaterZoneScale.y + 1.8f));
             Vector2[] rings = { new(-5.6f, .4f), new(-2.2f, -1.2f), new(3.6f, -.6f), new(6.4f, .9f), new(-.6f, .7f) };
             for (int i = 0; i < rings.Length; i++)
                 WorldArtLoop.Play(WorldArt.Place(layer, "Ripple" + i, "ripple", pool + rings[i], WorldArt.Path + 2), "ripple", 3f, i * 1.3f);
@@ -136,7 +148,7 @@ namespace FantasyMerchant.Map
             // The two great gates are out of sight from the trail's middle, so its forks say where they are.
             WorldScenery.Plant(layer, "WayToLake", "sign_way_lake", new Vector2(-17.6f, -7.9f), new Vector2(.4f, .25f));
             WorldScenery.Plant(layer, "WayToDungeon", "sign_way_dungeon", new Vector2(-14.6f, -4.3f), new Vector2(.4f, .25f));
-            WorldScenery.Plant(layer, "Willow0", "willow", new Vector2(-10.9f, 4.4f), new Vector2(.7f, .5f));
+            WorldScenery.Plant(layer, "Willow0", "willow", new Vector2(-10.4f, 3.9f), new Vector2(.7f, .5f));
             WorldScenery.Plant(layer, "Willow1", "willow", new Vector2(10.6f, 7.4f), new Vector2(.7f, .5f));
             WorldScenery.Plant(layer, "Bench0", "bench", new Vector2(-12.6f, 8.6f), new Vector2(1.7f, .35f));
             WorldScenery.Plant(layer, "Bench1", "bench", new Vector2(13.8f, 8.7f), new Vector2(1.7f, .35f));
@@ -149,6 +161,25 @@ namespace FantasyMerchant.Map
             foreach (Vector2 point in new Vector2[] { new(12.6f, 2.9f), new(19.4f, 4.6f), new(12.8f, -2.9f), new(17f, -4.3f), new(17.4f, -8.9f), new(13.4f, -8.4f),
                 new(-25, -.6f), new(23, 7.6f), new(31.5f, 1.4f), new(-32, 1.2f), new(-23.6f, -9f), new(27.4f, -9) })
                 Named("MossRock", WorldScenery.Plant(layer, "Rock" + point, "rock2", point, new Vector2(1.6f, .8f)));
+        }
+
+        // Both corners of a fork look the same: a lamp, a bed of flowers and a round bush, in a row along the trail.
+        private void Corner(Vector2 at, bool up)
+        {
+            string flowers = up ? "bed5" : "bed1";
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Set("lamp", 1.45f, 0f, new Vector2(.3f, .16f));
+                Set("hydrangea" + (up ? 0 : 1), 4.5f, up ? -.1f : -.3f, new Vector2(1f, .45f));
+                Vector2 bed = at + new Vector2(side * 2.85f, up ? -.15f : -.05f);
+                if (!KeepClear(bed, .1f)) WorldArt.Place(layer, "CornerBed" + bed, flowers, bed, WorldArt.Flat);
+
+                void Set(string id, float aside, float rise, Vector2 foot)
+                {
+                    Vector2 spot = at + new Vector2(side * aside, rise);
+                    if (!KeepClear(spot, .1f)) WorldScenery.Plant(layer, "Corner" + id + spot, id, spot, foot);
+                }
+            }
         }
 
         private static void Named(string name, SpriteRenderer sr)

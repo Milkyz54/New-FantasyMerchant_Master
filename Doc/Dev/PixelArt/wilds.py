@@ -107,16 +107,99 @@ def paths():
     for i in range(18):
         t = i * math.pi / 9; x = 56 + 46 * math.cos(t); y = 36 + 27 * math.sin(t); o(x, y, 7, 5, '8d8790'); o(x, y - 1, 6, 4, 'c3bdb2'); b(x - 3, y - 3, 5, 1, 'e6dfcf')
     keep('well_ring', 56, 36)
-    # deck over a brook running down the picture, and the rail in front of it
-    begin(116, 66)
-    for i in range(16):
-        x = 2 + i * 7; rise = round(3 * math.sin((i + .5) / 16 * math.pi)); co = pick(['c98d56', 'd0965d', 'bf8350', 'd9a066'])
-        b(x, 8 - rise, 7, 52, ink); b(x, 9 - rise, 6, 50, co); b(x, 9 - rise, 1, 50, light(co)); b(x + 2 + i % 3, 14 - rise, 1, R(8, 30), dark(co, .2)); b(x + 2, 11 - rise, 1, 1, ink); b(x + 2, 56 - rise, 1, 1, ink); b(x, 59 - rise, 7, 3, '5b3426')
-    keep('bridge', 58, 34)
-    begin(116, 26)
-    for i in range(5): x = 2 + i * 27; b(x, 3 - (i in (1, 2, 3)) * 2, 5, 22, ink); b(x + 1, 4 - (i in (1, 2, 3)) * 2, 3, 20, oak); b(x + 1, 4 - (i in (1, 2, 3)) * 2, 1, 20, hi)
-    for y in (6, 14): l([(3, y + 1), (30, y - 1), (85, y - 1), (112, y + 1)], ink, 4); l([(3, y + 1), (30, y - 1), (85, y - 1), (112, y + 1)], 'c98d56', 2)
-    keep('bridge_rail', 58, 24)
+    for _ in range(16): pick('oaks'), R(8, 30)                                       # the first bridge's dice: the rocks drawn next keep their faces
+
+
+def bridge():
+    """An arched timber bridge over a brook that runs down the picture: planks worn pale in the middle, a rail on either side, lanterns on
+    the posts at its ends, and footings of stone on the banks. The near rail is a picture of its own, before whoever crosses."""
+    import joinery as j; from clay import noise
+    W, X0, X1 = 152, 11, 141; m = (X0 + X1) / 2; lift = lambda x: 7.6 * max(0.0, 1 - ((x - m) / (m - X0)) ** 2) ** .8
+    far, near = 47, 98; POSTS = [X0 + 3, X0 + 34, round(m), X1 - 35, X1 - 4]
+    WARM = ['2c1410', '4c2616', '74401f', 'a06430', 'c98b48', 'e9b970']; RAIL = ['24100e', '43200f', '6d3a1c', '9a5c2c', 'c88a48', 'f2c47c']
+
+    def put(x, y, ramp, k):
+        if 0 <= x < kit.im.width and 0 <= y < kit.im.height: kit.im.putpixel((int(x), int(y)), j.tone(ramp, k))
+
+    def beam(x0, x1, base, thick, k=0.0):
+        """A rail that follows the arch, lit from above."""
+        for x in range(x0, x1):
+            y = round(base - lift(x))
+            for e in range(thick): put(x, y + e, RAIL, (4.4 if e == 0 else .5 if e == thick - 1 else 3.0) + k + (noise(x / 7, e + base, 3) - .5) * 1.0)
+
+    def post(x, foot, high, wide):
+        y1 = round(foot - lift(x)); y0 = y1 - high
+        for y in range(y0, y1):
+            for a in range(wide): put(x + a, y, RAIL, (4.0 if a == 0 else .8 if a == wide - 1 else 2.8) + (noise(a, y / 5 + x, 5) - .5) * .9 - (1.0 if y > y1 - 3 else 0))
+        for a in range(-1, wide + 1): put(x + a, y0 - 1, RAIL, 5.0 if a < wide - 1 else 2.0); put(x + a, y0, RAIL, 1.2)
+        return y0 - 1
+
+    def light_(x, y):
+        """A lantern standing on a post."""
+        b(x - 3, y - 1, 7, 1, '2c1a16'); b(x - 3, y - 9, 7, 8, '3a221a'); b(x - 2, y - 8, 5, 7, 'e08a2c'); b(x - 1, y - 7, 3, 6, 'ffcf5e'); b(x, y - 6, 1, 4, 'fffbd8')
+        b(x - 4, y - 10, 9, 1, '2c1a16'); b(x - 3, y - 11, 7, 1, '8a5a34'); b(x - 1, y - 12, 3, 1, 'c88a48'); b(x, y - 13, 1, 1, '3a221a'); lamp(x, y - 5, 46)
+
+    def ivy(x, foot, n, seed):
+        dice = random.Random(seed); y = foot - lift(x)
+        for _ in range(n):
+            a, e = x + dice.randint(-7, 7), y + dice.randint(-3, 5); co = dice.choice(['2c5a34', '3f7a3e', '5e9a48', '86bc58']); b(a, e, 2, 2, co); b(a, e, 1, 1, light(co, .3))
+        for _ in range(n // 5): a, e = x + dice.randint(-6, 6), y + dice.randint(-3, 3); co = dice.choice(['f6a0b4', 'fff2d8', 'f07a8c']); b(a, e, 2, 2, co); b(a, e, 1, 1, 'fffaf0')
+
+    begin(W, 118); px = kit.im.load()
+    # The dark under the arch, on the water; the banks at either end lie in no shade.
+    for x in range(X0 + 16, X1 - 16):
+        y = round(near - lift(x)) + 7
+        for e in range(8):
+            if e < 5 or (x + e) % 2: px[x, y + e] = (4, 14, 26, 150 - e * 14)
+    # Footings: two courses of mossy blocks under each end.
+    dice = random.Random(7)
+    for left, right in ((X0 - 6, X0 + 19), (X1 - 19, X1 + 6)):
+        for row in range(3):
+            y = near + 1 + row * 5; x = left + (row % 2) * 3 + (row == 2) * 2; end = right - (row % 2) * 2 - (row == 2) * 2
+            while x < end - 2:
+                w = min(end - x, dice.randint(6, 9)); k = dice.uniform(-.4, .5)
+                for e in range(5):
+                    for a in range(w): put(x + a, y + e, ['1c1a22', '34323a', '54525a', '7c7a7c', 'a4a29a', 'cccab8'], (.4 if a == w - 1 or e == 4 else 4.2 if e == 0 else 3.6 if a == 0 else 2.8) + k + (noise(x + a, y + e, 6) - .5) * .9)
+                if dice.random() < .5: b(x + dice.randint(0, 3), y, dice.randint(2, 4), 1, dice.choice(['4f7a3a', '6c9a48']))
+                x += w
+        shade((left + right) / 2, near + 16, (right - left) / 2 + 1, 2)
+    # The far rail stands behind the planks.
+    for y, thick in ((far - 15, 3), (far - 8, 2)): beam(POSTS[0], POSTS[-1] + 4, y, thick, -.5)
+    tops = [post(x, far + 3, 19 if n in (0, 4) else 17, 5 if n in (0, 4) else 4) for n, x in enumerate(POSTS)]
+    # Planks, each of its own tone, paler where people walk and darker down the slopes.
+    x = X0
+    while x < X1:
+        w = min(X1 - x, dice.choice((6, 7, 7, 8))); own = dice.uniform(-.45, .45); short = dice.choice((0, 0, 0, 1)); y0, y1 = round(far - lift(x + w / 2)), round(near - lift(x + w / 2)) - short; high = y1 - y0
+        for a in range(w):
+            for e in range(high):
+                v = e / high; slope = (x + a - m) / (m - X0); k = 3.25 + own - .55 * abs(slope) ** 2 - .35 * slope + .55 * math.exp(-((v - .55) / .26) ** 2)
+                k += (noise((x + a) * 1.3 + own * 9, e / 11, 4) - .5) * 1.7 + (noise((x + a) * .9, e / 3, 8) - .5) * .5
+                if a == w - 1: k = .7
+                elif a == 0: k += .9
+                if e < 3: k -= 1.5 - e * .4                                             # the shadow of the far rail
+                if e >= high - 2: k -= .5
+                put(x + a, y0 + e, WARM, k)
+        for e in (5, high - 5): put(x + 1 + w // 2 - 1, y0 + e, WARM, .4); put(x + w // 2 - 1, y0 + e, WARM, 5)
+        if dice.random() < .3: e = dice.randint(12, high - 14); b(x + 2, y0 + e, 2, 3, '5a3018'); b(x + 2, y0 + e + 1, 1, 1, '3a1c10')   # a knot
+        x += w
+    # The beam that carries the near ends, and its light upper edge.
+    for x in range(X0 - 1, X1 + 1):
+        y = round(near - lift(x))
+        for e in range(8): put(x, y + e, RAIL, (4.7 if e == 0 else 3.3 if e < 3 else 2.5 if e < 6 else .8) + (noise(x / 9, e * .8, 9) - .5) * 1.1 - (.9 if (x - X0) % 27 in (0, 1) and e else 0))
+    for n in (0, 4): light_(POSTS[n] + 2, tops[n])
+    ivy(POSTS[0] + 6, far - 8, 16, 3); ivy(POSTS[4] - 1, far - 6, 13, 5)
+    keep('bridge', round(m), round((far + near) / 2 - 2))
+
+    # The near rail, seen from outside: lower than the far one looks, so the feet of whoever crosses stay in sight.
+    H = 46; foot = H - 3; begin(W, H)
+    for y, thick in ((foot - 13, 3), (foot - 7, 2)): beam(POSTS[0], POSTS[-1] + 4, y, thick)
+    tops = [post(x, foot, 18 if n in (0, 4) else 16, 5 if n in (0, 4) else 4) for n, x in enumerate(POSTS)]
+    for a, z in zip(POSTS, POSTS[1:]):                                                 # one slender upright halfway between the posts
+        x = (a + z) // 2 + 2; y = round(foot - lift(x))
+        for e in range(11): put(x, y - 12 + e, RAIL, 3.6); put(x + 1, y - 12 + e, RAIL, 1.2)
+    for n in (0, 4): light_(POSTS[n] + 2, tops[n])
+    ivy(POSTS[0] + 9, foot - 9, 20, 11); ivy(POSTS[4] - 5, foot - 9, 24, 13)
+    keep('bridge_rail', round(m), foot)
 
 
 # ---- the kappa's waterfall ----------------------------------------------------------------

@@ -36,7 +36,10 @@ namespace FantasyMerchant.Tests.PlayMode
         [Timeout(170000)]
         public IEnumerator NothingIsWalkedThrough([Values("Main", "CityIndoor", "ForestZone", "LakeZone")] string zone)
         {
-            yield return Open(zone, 2f);
+            yield return Open(zone, 1f);
+            // At noon everybody is out.
+            foreach (Environment.GameClock clock in Object.FindObjectsByType<Environment.GameClock>(FindObjectsSortMode.None)) clock.SetTime(12, 0);
+            yield return new WaitForSecondsRealtime(2f);
             Rigidbody2D hero = Hero();
             Collider2D own = hero.GetComponentInChildren<Collider2D>();
             var open = new List<string>();
@@ -76,6 +79,120 @@ namespace FantasyMerchant.Tests.PlayMode
             }
         }
 
+        /// <summary>Owner, 2026-12-25: the hero could still walk through some of the townsfolk. Level with their feet, as one meets them in the street.</summary>
+        [UnityTest]
+        [Timeout(170000)]
+        public IEnumerator Townsfolk_AreMetFaceToFace_AndNeverSteppedThrough()
+        {
+            yield return Open("CityIndoor", 1f);
+            foreach (Environment.GameClock clock in Object.FindObjectsByType<Environment.GameClock>(FindObjectsSortMode.None)) clock.SetTime(12, 0);
+            yield return new WaitForSecondsRealtime(3f);
+            Rigidbody2D hero = Hero();
+            Vector2 home = hero.position, feet = WorldBodies.HeroFeet;
+            int met = 0;
+            foreach (WorldBody body in Bodies().Where(b => b.Firm > 0f))
+                foreach (float side in new[] { -1f, 1f })
+                    foreach (float off in new[] { -.15f, 0f, .15f })
+                    {
+                        Vector2 at = body.Feet - feet + new Vector2(-1.4f * side, off);
+                        if (WorldMovementBlockingRules.WouldBlockPosition(at, HeroRadius, 0, hero.GetComponentInChildren<Collider2D>())) continue;
+                        met++;
+                        for (int step = 0; step < 34; step++)
+                        {
+                            hero.position = at;
+                            hero.transform.position = at;
+                            at = PlayerMovementBlockingBridge.ResolvePosition(hero, Vector2.right * side * Stride);
+                        }
+                        Assert.Greater(Mathf.Abs(at.x - body.Feet.x), .4f, $"walked through {body.transform.parent?.name} from {(side > 0f ? "the left" : "the right")}, {off} off the middle");
+                        Assert.Less((at.x - body.Feet.x) * side, 0f, $"came out behind {body.transform.parent?.name}");
+                    }
+            Assert.Greater(met, 60, "Hardly anybody was in the street");
+
+            // Somebody who walks up to a hero standing still goes round them.
+            hero.position = home;
+            hero.transform.position = home;
+            yield return null;
+            Transform walker = Bodies().First(b => b.transform.parent && b.transform.parent.name.StartsWith("Resident_")).transform;
+            Vector2 start = (Vector2)hero.transform.position + feet + Vector2.left * 2f, to = start + Vector2.right * 4f;
+            GameObject one = walker.parent.gameObject;
+            Vector3 lift = one.transform.position - walker.position;
+            Object.FindFirstObjectByType<MarketHillFolk>().enabled = false;
+            WorldBody own = walker.GetComponent<WorldBody>();
+            one.transform.position = (Vector3)start + lift;
+            for (int i = 0; i < 200 && ((Vector2)walker.position - to).sqrMagnitude > .01f; i++)
+            {
+                Vector3 next = Vector3.MoveTowards(one.transform.position, (Vector3)to + lift, .04f);
+                one.transform.position = WorldBodies.RoundHero(one, one.transform.position, next, (Vector3)to + lift);
+                Vector2 gap = (Vector2)walker.position - ((Vector2)hero.transform.position + feet);
+                Assert.Greater(new Vector2(gap.x / own.Room.x, gap.y / own.Room.y).magnitude, .98f, "A resident walked through the hero");
+            }
+            Assert.Less(((Vector2)walker.position - to).magnitude, .15f, "The resident never got past the hero");
+        }
+
+        /// <summary>A passer-by's solid circle bars the way; it does not push a hero it comes to overlap.</summary>
+        [UnityTest]
+        [Timeout(170000)]
+        public IEnumerator APassersSolidCircle_DoesNotShoveTheHero()
+        {
+            yield return Open("CityIndoor", 1f);
+            Rigidbody2D hero = Hero();
+            CircleCollider2D circle = null;
+            for (float since = Time.realtimeSinceStartup; !circle && Time.realtimeSinceStartup - since < 10f;)
+            {
+                yield return null;
+                circle = Object.FindObjectsByType<CircleCollider2D>(FindObjectsSortMode.None).FirstOrDefault(c => !c.isTrigger && c.enabled && c.name == WorldMovementActorColliderBridge.ChildName && c.transform.parent.name.StartsWith("Pedestrian_"));
+            }
+            Assert.IsNotNull(circle, "No passer-by has a solid circle");
+            Transform one = circle.transform.parent;
+            foreach (MonoBehaviour mind in one.GetComponents<MonoBehaviour>()) mind.enabled = false;
+            Vector2 at = hero.position;
+            one.position = at + new Vector2(.5f, 0f);
+            yield return new WaitForSeconds(1f);
+            Assert.Less(Vector2.Distance(hero.position, at), .01f, "The hero is shoved aside");
+        }
+
+        /// <summary>Whoever comes along the street stops for a hero who stands there, or goes round, and never shoves.</summary>
+        [UnityTest]
+        [Timeout(170000)]
+        public IEnumerator PassersBy_DoNotPushAHeroWhoStandsStill()
+        {
+            yield return Open("CityIndoor", 1f);
+            foreach (Environment.GameClock clock in Object.FindObjectsByType<Environment.GameClock>(FindObjectsSortMode.None)) clock.SetTime(12, 0);
+            yield return new WaitForSecondsRealtime(2f);
+            Rigidbody2D hero = Hero();
+            Collider2D own = hero.GetComponentInChildren<Collider2D>();
+            float whole = WorldMovementBlockingRules.ResolveBodyRadius(hero, own) + .02f; // set down half inside a wall, physics would move the hero out
+            var shoved = new List<string>();
+            int met = 0;
+            for (int round = 0; round < 6 && met < 6; round++) // some of them only stand and look about
+            foreach (Transform one in Bodies().Where(b => b.transform.parent && b.transform.parent.name.StartsWith("Pedestrian_")).Select(b => b.transform.parent).ToList())
+            {
+                if (met >= 6) break;
+                if (!one) continue;
+                Vector2 was = one.position;
+                yield return new WaitForSeconds(.2f);
+                if (!one) continue;
+                Vector2 way = (Vector2)one.position - was;
+                if (way.magnitude < .02f) continue; // it stands and looks about
+                Vector2 at = (Vector2)one.position + way.normalized * 1.15f;
+                if (WorldMovementBlockingRules.WouldBlockPosition(at, whole, 0, own)) continue;
+                ZoneSceneTeleport.ApplyToPlayer(hero.gameObject, at);
+                Core.PlayerPositionMovementClampSafeSyncBridge.Sync(hero.gameObject, at);
+                float near = float.MaxValue, far = 0f;
+                for (float since = Time.time; Time.time - since < 1.6f;)
+                {
+                    yield return null;
+                    if (one) near = Mathf.Min(near, Vector2.Distance(one.position, hero.position));
+                    far = Mathf.Max(far, Vector2.Distance(hero.position, at));
+                }
+                if (near > 1f) continue; // it turned off before
+                met++;
+                if (far > .03f) shoved.Add($"{one.name} came as near as {near:0.00} and pushed the hero {far:0.00} from {at:0.00}, by " + string.Join(", ", Physics2D.OverlapCircleAll(at, whole).Where(c => c != own && !c.isTrigger).Select(c => (c.transform.parent ? c.transform.parent.name + "/" : "") + c.name)));
+            }
+            Assert.Greater(met, 2, "Hardly anybody came along");
+            Assert.IsEmpty(shoved, string.Join("; ", shoved));
+        }
+
         [UnityTest]
         [Timeout(170000)]
         public IEnumerator ShopKeepers_StandTheirGround()
@@ -102,22 +219,27 @@ namespace FantasyMerchant.Tests.PlayMode
         // Within one frame, so that nobody walks away meanwhile: from eight sides straight at each of them.
         private static IEnumerator PushAgainstEverybody(string where, Rigidbody2D hero)
         {
-            Vector2 home = hero.position;
+            Vector2 home = hero.position, feet = WorldBodies.HeroFeet;
+            Assert.AreEqual(-.5f, feet.y, .06f, "The hero's feet are not where the picture shows them");
+            // Everybody who is drawn as a person has a body: nobody may be left out, whichever system put them there.
+            foreach (SpriteRenderer who in Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+                if (who.enabled && !who.forceRenderingOff && who.sprite && who.color.a > .5f && who.name is not ("Shade" or "Outline") && WorldBodies.Person(who.sprite.name))
+                    Assert.IsTrue(who.TryGetComponent(out WorldBody own) && own.Stands, $"{where}: {who.sprite.name} under {who.transform.parent?.name} has no body");
             foreach (WorldBody body in Bodies())
             {
-                Vector2 room = WorldBodies.Room(body.Half);
+                Vector2 room = body.Room;
                 for (int side = 0; side < 8; side++)
                 {
                     float a = side * Mathf.PI / 4f;
                     Vector2 way = new(Mathf.Cos(a), Mathf.Sin(a));
-                    Vector2 at = body.Feet - way * 1.6f;
+                    Vector2 at = body.Feet - feet - way * 1.6f;
                     if (WorldMovementBlockingRules.WouldBlockPosition(at, HeroRadius, 0, hero.GetComponentInChildren<Collider2D>())) continue;
                     for (int step = 0; step < 26; step++)
                     {
                         hero.position = at;
                         hero.transform.position = at;
                         at = PlayerMovementBlockingBridge.ResolvePosition(hero, way * Stride);
-                        Vector2 off = at - body.Feet;
+                        Vector2 off = at + feet - body.Feet;
                         Assert.Greater(new Vector2(off.x / room.x, off.y / room.y).magnitude, .98f, $"{where}: walked into {body.transform.parent?.name}/{body.name} from side {side}");
                     }
                 }

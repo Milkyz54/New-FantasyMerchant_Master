@@ -8,7 +8,7 @@ namespace FantasyMerchant.World
     /// <summary>§NC-A/C — solid movement colliders on NPCs that only had trigger interact volumes.</summary>
     public static class WorldMovementActorColliderBridge
     {
-        private const string ChildName = "MovementBlockCollider";
+        public const string ChildName = "MovementBlockCollider";
         private const float DefaultNpcRadius = 0.3f;
 
         public static void EnsureAllActorColliders()
@@ -110,6 +110,8 @@ namespace FantasyMerchant.World
             CircleCollider2D col = child.AddComponent<CircleCollider2D>();
             col.isTrigger = false;
             col.radius = radius;
+            // Townsfolk bar the way, but never shove: the circle may appear when the hero already stands beside them.
+            if (!owner.GetComponent<EnemyChaseAI>() && !owner.GetComponent<SimpleEnemy>()) col.forceSendLayers = 0;
             DungeonFloorLayoutPhysics.ApplyGroundLayer(child);
             child.AddComponent<WorldMovementBlockingColliderMarker>();
             WorldMovementTagApplyRules.TrySetTag(owner, WorldMovementTagDefinitions.Solid);

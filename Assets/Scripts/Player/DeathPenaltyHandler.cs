@@ -224,7 +224,7 @@ namespace FantasyMerchant.Player
             {
                 PlayerVitalsScenePersistBridge.CaptureActivePlayerBeforeSceneLoad();
                 bodyLeftBehind = activeStats;
-                SceneManager.LoadScene(mainSceneName);
+                FantasyMerchant.Map.SceneCurtain.Drop(() => SceneManager.LoadScene(mainSceneName));
 
                 // LoadScene only completes at the end of the frame, so Main's House and the house
                 // interior do not exist yet — resolving the respawn point now would search the scene

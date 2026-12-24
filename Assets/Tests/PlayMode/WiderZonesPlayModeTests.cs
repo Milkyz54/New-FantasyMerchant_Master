@@ -76,7 +76,8 @@ namespace FantasyMerchant.Tests.PlayMode
 
         private void CheckLand(WorldTerraces land, Rect area, IEnumerable<Vector2> benches, IEnumerable<Rect> pools)
         {
-            foreach (Vector2Int cell in seen) Assert.IsFalse(land.OnWall((Vector2)cell * Cell, -.3f), $"the wall can be climbed at {(Vector2)cell * Cell}");
+            foreach (Vector2Int cell in seen)
+                if (land.OnWall((Vector2)cell * Cell, -.3f)) Assert.Fail($"the wall can be climbed at {(Vector2)cell * Cell}: {Around((Vector2)cell * Cell)}");
             foreach (Vector3 flight in land.Flights)
                 Assert.IsTrue(Reached(new Vector2(flight.x, land.RimAt((int)flight.y, flight.x) - 1.2f), .5f), $"the steps at {flight.x} are blocked: {Around(new Vector2(flight.x, land.RimAt((int)flight.y, flight.x) - 1.2f))}");
             foreach (WorldPath lane in land.Lanes)
