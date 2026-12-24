@@ -16,6 +16,13 @@ namespace FantasyMerchant.Tests.Editor
     public sealed class WorldArtTests
     {
         [Test]
+        public void PresentationProfile_ResolvesItsScriptFromResources()
+        {
+            var profile = Resources.Load<FantasyMerchant.Runtime.GamePresentationProfile>("Config/GamePresentationProfile");
+            Assert.IsTrue(profile, "Check the script reference on GamePresentationProfile.asset.");
+        }
+
+        [Test]
         public void Atlas_IsCrispAndEveryPictureLiesInsideIt()
         {
             Assert.IsNotNull(WorldArt.Atlas);

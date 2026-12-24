@@ -159,6 +159,7 @@ namespace FantasyMerchant.House
                 return;
             }
 
+            Core.PlayerPositionPostSaveLoadRestoreBridge.CancelPendingHouseRestore();
             TeardownRuntimeInterior();
             HouseDecorationSystem deco = HouseDecorationSystem.Instance;
             if (deco != null)

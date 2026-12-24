@@ -8,6 +8,7 @@ using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Equipment;
 using FantasyMerchant.Farm;
+using FantasyMerchant.House;
 using FantasyMerchant.Inventory;
 using FantasyMerchant.Player;
 using FantasyMerchant.World;
@@ -47,6 +48,15 @@ namespace FantasyMerchant.Tests.PlayMode
             zone = SceneManager.GetSceneByName("Main");
             SceneManager.SetActiveScene(zone);
             for (int i = 0; i < 6; i++) yield return null;
+            // Let the scene finish its deferred position restore before moving to the isolated test plot.
+            for (int i = 0; i < 50; i++) yield return null;
+            PlayerPositionMainLateApplyBridge.CancelPendingApply();
+            // A resumed save may be inside the house, whose movement bounds exclude the test field.
+            if (HouseInteriorManager.Instance && HouseInteriorManager.Instance.IsInsideHouse)
+            {
+                HouseInteriorManager.Instance.ExitHouse();
+                yield return null;
+            }
             if (!HeroInventorySystem.Instance) Make("Bag").AddComponent<HeroInventorySystem>();
             if (!InventorySystem.Instance) Make("Stock").AddComponent<InventorySystem>();
             HeroInventorySystem.Instance.ClearAllBags();
@@ -103,6 +113,7 @@ namespace FantasyMerchant.Tests.PlayMode
 
         private IEnumerator Stay(float seconds)
         {
+            PlayerPositionMovementClampSafeSyncBridge.Sync(hero.gameObject, at);
             for (float end = Time.time + seconds; Time.time < end;)
             {
                 hero.transform.position = at;

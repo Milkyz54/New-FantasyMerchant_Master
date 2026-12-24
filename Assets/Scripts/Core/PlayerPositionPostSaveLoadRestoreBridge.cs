@@ -41,6 +41,16 @@ namespace FantasyMerchant.Core
             EnsureHost();
         }
 
+        // The player's exit supersedes the delayed retry of an indoor save.
+        internal static void CancelPendingHouseRestore()
+        {
+            if (s_hasPending && s_insideHouse
+                && string.Equals(s_sceneName, CityNavContext.MainSceneName, System.StringComparison.OrdinalIgnoreCase))
+            {
+                s_hasPending = false;
+            }
+        }
+
         public static void ScheduleFromPlayerPrefsWhenPresent()
         {
             if (!PlayerPositionSaveBridge.TryLoad(

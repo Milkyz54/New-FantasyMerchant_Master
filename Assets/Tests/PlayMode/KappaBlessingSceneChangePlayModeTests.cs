@@ -39,12 +39,15 @@ namespace FantasyMerchant.Tests.PlayMode
         public IEnumerator TheBlessing_FollowsTheHeroOutOfTheForest_AndStillRunsOut()
         {
             forestHero = NewHero("Forest");
-            PlayerPowerScenePersistBridge.SetPoweredHeroForTests(PlayerStats.Instance);
-            float bare = PlayerStats.Instance.Attack;
+            // A loaded save can have a weapon or a Boss Heart. Both scene heroes must start with
+            // the same persistent bonuses before we compare the temporary blessing.
+            PlayerPowerScenePersistBridge.CarryOverToCurrentHero();
+            float unblessed = PlayerStats.Instance.Attack;
             Duration().SetValue(KappaBuffSystem.Instance, 0.5f);
             KappaBuffSystem.Instance.ApplyKappaAtkBuff();
             float blessed = PlayerStats.Instance.Attack;
-            Assert.Greater(blessed, bare, "Test setup failed to give the blessing.");
+            Assert.Greater(blessed, unblessed, "Test setup failed to give the blessing.");
+            Assert.AreEqual(unblessed * 1.5f, blessed, 0.001f, "The blessing must multiply the equipped attack once.");
             yield return null;
 
             Object.DestroyImmediate(forestHero);
@@ -53,12 +56,12 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.AreEqual(blessed, PlayerStats.Instance.Attack, 0.001f, "The blessing stayed behind in the forest.");
 
             yield return new WaitForSeconds(0.8f);
-            Assert.AreEqual(bare, PlayerStats.Instance.Attack, 0.001f, "The blessing never runs out.");
+            Assert.AreEqual(unblessed, PlayerStats.Instance.Attack, 0.001f, "The blessing never runs out.");
 
             Object.DestroyImmediate(dungeonHero);
             dungeonHero = NewHero("Dungeon2");
             PlayerPowerScenePersistBridge.CarryOverToCurrentHero();
-            Assert.AreEqual(bare, PlayerStats.Instance.Attack, 0.001f, "A blessing that ran out came back.");
+            Assert.AreEqual(unblessed, PlayerStats.Instance.Attack, 0.001f, "A blessing that ran out came back.");
         }
 
         private static GameObject NewHero(string scene)
