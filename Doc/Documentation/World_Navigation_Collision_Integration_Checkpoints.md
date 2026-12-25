@@ -5240,3 +5240,12 @@ owner: "สร้าง Integration Branch แยกสำหรับรวม�
 - รันใหม่บนโค้ดที่รวมแล้ว EditMode 2,219 + 2 ตัวจำลอง PlayMode 126 + 1 กรณี Dungeon รวม 2,348 ชื่อ ตรงกับก่อนรวมทุกข้อ ไฟล์ผลเศรษฐกิจ `daily.csv`, `items.csv`, `runs.csv`, `stress.txt` ตรงกันทุกไบต์
 - บิลด์ Windows 64 บิตสำหรับเล่นแยกเซฟ ไม่มีสคริปต์เก็บภาพในชุดส่งมอบ เปิดจนโหลดข้อมูลบทสนทนาแล้วปิดปกติ ยังเห็นคำเตือน DontDestroyOnLoad ที่ UI ลูก และ ComputeBuffer ตอนปิด โดยไม่พบ exception ในบิลด์รอบนี้ คืนค่า companyName ในโปรเจกต์ทดสอบแล้ว ค่าทั้ง 29 รายการในโปรไฟล์ Editor จริงตรงกับก่อนเริ่มงาน
 - คง 53 ช่องที่ยังไม่ได้เล่นด้วยมือใน Playtest List เน้นอุปกรณ์สึกเมื่อสลับฮีโร่ ผังเดิมในเซฟเก่า และผลเวลาเปิดตลาดต่อรายได้
+
+## §APELETTER-1225 · ภาพจดหมายอาแปะบน Windows · 25 ธันวาคม 2026
+
+- [x] ดึง `main` ที่ `4c0806d` (Mac 25 ธ.ค. 11 commit) ลงเครื่องบ้านแบบ fast-forward · สำรองเซฟจริงก่อนรัน · เทสในสำเนา QA `C:\FantasyMerchant_QA` (companyName `MilkyzStudioQA`) เท่านั้น
+- [x] 📙 รอบแรกบน Windows: EditMode ตก 2 (`ApeLetterRulesTests` หาภาพ `stamp-*` และ `ape-sweet-*` ไม่เจอ) · PlayMode ตก 6 (`ApeLetterPlayModeTests` 4 ข้อ NullReference ที่ภาพ `day-*` และ `RaidBoardPlayModeTests` 2 ข้อไม่เห็นป้าย) · Mac ผ่านทั้งหมด
+- [x] ต้นเหตุ: `Assets/Resources/PixelArt/ApeLetter.png.meta` มีแค่ guid ไม่มีค่า `TextureImporter` เครื่องที่นำเข้าใหม่จึงใช้ค่าเริ่มต้น `PictureSheet` โหลดภาพในชุดไม่ได้ · ภาพชุดอื่นทุกชุดมีค่าครบ · ลองในสำเนา QA ก่อน: ใส่ค่าเดียวกับ `Honours.png.meta` แล้ว `ApeLetterRulesTests` ผ่าน 10/10 และ ApeLetter + RaidBoard PlayMode ผ่าน 12/12 (ป้ายบอสตกเพราะจดหมายที่พังค้างเปิดไว้และเวลาหยุด)
+- [x] `eaba913` แก้ไฟล์เดียว: ค่าการนำเข้าเหมือน Honours (point filter · ไม่ย่อขยายเป็นกำลังสอง · ไม่บีบอัด) · guid เดิม · ไม่แก้โค้ด
+- [x] สำเนา QA บน `eaba913`: EditMode 2,350 + Explicit 2 ผ่าน · PlayMode รอบแรกตก 7 ข้อเรื่องเดินชนและท่าเดิน (Kappa แตงกวา · ทางเดินทะเลสาบ · ประตูบนเนิน · ชาวเมืองชนกำแพง · ประตู Pharmacy · ชาวเมืองพูด · ฮีโร่สั่นในกล้อง) ซึ่งผ่านในรอบก่อนแก้ · รอบสองและรอบสามผ่าน 214/214 + Explicit 1 · บันทึกไว้เป็นเทสที่ไม่นิ่ง ยังไม่ได้หาต้นเหตุ
+- [ ] งานบนเครื่องบ้านของ AI อีกตัวยังไม่ commit อยู่ใน `%TEMP%\FM_BondSource_1224B` และ `FM_BondSource_1224C` (เพศ Mawinie/Rawin ภาพงานแต่ง prefab บอส Zincrae) · บันทึกของ Mac ขอให้ส่งขึ้น `home/2026-12-25` · ไม่ได้แตะ
