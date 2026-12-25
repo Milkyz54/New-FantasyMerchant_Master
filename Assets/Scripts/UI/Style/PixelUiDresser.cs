@@ -93,7 +93,12 @@ namespace FantasyMerchant.UI
         private void Look(Image image)
         {
             if (!image || !done.Add(image)) return;
-            if (image.TryGetComponent(out PixelUiLook made)) { looks.Add(made); return; }
+            if (image.TryGetComponent(out PixelUiLook made))
+            {
+                looks.Add(made);
+                if (made.Skin is PixelUi.Skin.Window or PixelUi.Skin.Tome) PixelUiDrag.Hang(image);
+                return;
+            }
             if (image.GetComponentInParent<PixelUiKeep>(true)) return;
             for (Transform over = image.transform.parent; over; over = over.parent) if (over.TryGetComponent(out Image outer) && !done.Contains(outer)) { Look(outer); break; }
             if (image.TryGetComponent(out Mask mask) && (!image.sprite || Plain(image.sprite)))
@@ -117,6 +122,7 @@ namespace FantasyMerchant.UI
             {
                 Zoom(image);
                 PixelUiWindow.Hang(image);
+                PixelUiDrag.Hang(image);
             }
             if (image.TryGetComponent(out Button button)) PixelUi.Relax(button);
         }

@@ -14,13 +14,13 @@ namespace FantasyMerchant.UI
     {
         public const string CanvasName = "SettingsCanvas";
         private const int Order = short.MaxValue - 9;
-        private const float Wide = 1080f, High = 700f, Left = 40f, Middle = 270f, RowTop = 112f, RowHigh = 84f;
+        private const float Wide = 1080f, High = 726f, Left = 40f, Middle = 270f, RowTop = 112f, RowHigh = 84f;
 
         public static readonly (string key, string does)[] Keys =
         {
             ("W A S D", "Walk"), ("Space / Click", "Attack"), ("E", "Use, open, pick up"), ("T", "Talk"), ("F", "Give a gift, fish"), ("I", "Bag"), ("Q", "Equipment"),
             ("J", "Swap hero"), ("B", "Recipe book"), ("H", "Crafting bench, when near"), ("Tab", "Farm decorations"), ("R", "Friends"), ("C", "City"), ("L", "Ledger"),
-            ("Z", "Sit and rest"), ("P", "Propose marriage"), ("G", "Borrow from Ape"), ("Mouse wheel", "Look closer or further"), ("Esc", "Close, or this menu"),
+            ("Z", "Sit and rest"), ("P", "Propose marriage"), ("G", "Borrow from Ape"), ("Mouse wheel", "Look closer or further"), ("Hold and drag", "Move a window"), ("Esc", "Close, or this menu"),
         };
 
         private static readonly string[] Views = { "Nearest", "Nearer", "Near", "A bit nearer", "Usual", "Further", "Furthest" };

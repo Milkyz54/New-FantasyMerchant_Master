@@ -32,6 +32,7 @@ namespace FantasyMerchant.UI
 
         private Canvas letterCanvas, boardCanvas;
         private RectTransform page, paper, ape, stampSpot, walker, house;
+        private PixelUiDrag hand;
         private Image apeFace, poof, stamp, walkerFace;
         private Text words, owed, boardWords, boardSeconds;
         private Button pay, answer;
@@ -150,7 +151,9 @@ namespace FantasyMerchant.UI
             page.anchorMin = page.anchorMax = page.pivot = new Vector2(.5f, .5f);
             page.sizeDelta = new Vector2(Wide, High) * dot;
 
-            paper = Drawn(page, "Paper", "paper", PaperLeft, PaperTop, dot).rectTransform;
+            Image letter = Drawn(page, "Paper", "paper", PaperLeft, PaperTop, dot);
+            hand = PixelUiDrag.Hang(letter, page, fits: true);
+            paper = letter.rectTransform;
             Transform sheet = PixelUi.Node(page, "Sheet");
             PixelUi.Stretch((RectTransform)sheet);
             Say(sheet, "From", TextLeft, 26f, 150f, 12f, PixelUi.SmallText, PixelUi.InkSoft).text = "From the desk of APE";
@@ -350,7 +353,7 @@ namespace FantasyMerchant.UI
             paper.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, drop);
             float shake = since is > 0f and < ShakeFor ? 1f - since / ShakeFor : 0f;
             if (stampedAt >= 0f && age - stampedAt - StampFor is > 0f and < .16f) shake = .7f;
-            page.anchoredPosition = new Vector2(Mathf.Round(Mathf.Sin(age * 91f) * 3f * shake), Mathf.Round(Mathf.Cos(age * 73f) * 3f * shake)) * dot;
+            page.anchoredPosition = hand.Place + new Vector2(Mathf.Round(Mathf.Sin(age * 91f) * 3f * shake), Mathf.Round(Mathf.Cos(age * 73f) * 3f * shake)) * dot;
             int puff = since < 0f ? -1 : Mathf.FloorToInt(since / .07f);
             poof.enabled = puff is >= 0 and < 4;
             if (poof.enabled) Change(poof, "poof-" + puff);

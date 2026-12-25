@@ -322,7 +322,7 @@ namespace FantasyMerchant.UI
             hero = Portrait(figure, "Hero", (Arch.width - HeroPortrait.Width) * .5f, Arch.height - HeroPortrait.Height + 1f, HeroPortrait.Width, HeroPortrait.Height);
             for (int i = 0; i < Sparks; i++) sparks.Add(Dust(opening));
 
-            Picture(page, "Hall", "hall", 0f, 0f).raycastTarget = true;                             // nothing under the page is pressed through it
+            PixelUiDrag.Hang(Picture(page, "Hall", "hall", 0f, 0f), fits: true);                                // nothing under the page is pressed through it, and it is pulled aside by it
             Words(page, "Title", 228f, 21f, 280f, 28f, 20f, PixelUi.Cream, TextAnchor.MiddleCenter).text = MusterRules.Title;
             count = Words(page, "Count", 548f, 43f, 140f, 14f, 10f, Gilt, TextAnchor.MiddleRight);
             Button close = PixelUi.Press(page, "Close", "X", PixelUi.Skin.Red);

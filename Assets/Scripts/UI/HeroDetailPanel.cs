@@ -266,7 +266,7 @@ namespace FantasyMerchant.UI
             curtainRight.localScale = new Vector3(-1f, 1f, 1f);
 
             Image hall = Picture(page, "Hall", "hall", 0f, 0f);
-            hall.raycastTarget = true;                                                              // nothing under the page is pressed through it
+            PixelUiDrag.Hang(hall, fits: true);                                                                 // nothing under the page is pressed through it, and it is pulled aside by it
             Text title = Words(page, "Title", 228f, 21f, 280f, 28f, 20f, PixelUi.Cream, TextAnchor.MiddleCenter);
             title.text = Title;
             count = Words(page, "Count", 548f, 42f, 140f, 14f, 10f, Gilt, TextAnchor.MiddleRight);
