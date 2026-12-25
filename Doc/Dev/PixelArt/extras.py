@@ -1,11 +1,11 @@
 """Draws the third sheet, Assets/Resources/PixelArt/Extras.png with its list: the great gates of the zones and their moving parts,
-the heroes' later poses, the corgi of the house, the marks on the small maps and the timber bridge. The heroes' blows have their own: blows.py.
+the heroes' later poses, the corgi of the house, the angler's things, the marks on the small maps and the timber bridge. The heroes' blows have their own: blows.py.
 
 Run from this folder with Pillow installed:  python3 extras.py
 """
 import os
 from multiprocessing import Pool
-import corgi, finish, folk, gates, kit, maps, pack, wilds
+import chores, corgi, finish, folk, gates, kit, maps, pack, wilds
 
 def drawn(make):
     """A painter's pictures with the last pass over them."""
@@ -15,7 +15,7 @@ def drawn(make):
 def marks(): maps.icons(); return dict(kit.parts), {}
 
 
-MAKES = [(gates.moving, n) for n in gates.GATES] + [(gates.rest,), (drawn, folk.make_later), (drawn, corgi.make_corgi), (drawn, wilds.bridge), (marks,)]
+MAKES = [(gates.moving, n) for n in gates.GATES] + [(gates.rest,), (drawn, folk.make_later), (drawn, corgi.make_corgi), (drawn, wilds.bridge), (drawn, chores.make_tackle), (marks,)]
 
 
 def one(n):

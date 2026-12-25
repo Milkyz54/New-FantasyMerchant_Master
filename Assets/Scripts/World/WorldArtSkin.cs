@@ -18,6 +18,9 @@ namespace FantasyMerchant.World
         public const string WalkSuffix = "_walk";
         /// <summary>The same walk seen from behind, for a hero on the way up the screen; its first picture stands (folk.py: AWAY).</summary>
         public const string BackSuffix = "_back";
+        /// <summary>Sitting on the ground to rest, for a hero: breathing in, breathing out, and a blink (folk.py: SIT).</summary>
+        public const string SitSuffix = "_sit";
+        private const float BreathSeconds = 3.4f, BlinksAt = 2.5f, BlinkSeconds = .16f;
         private const float Rounds = 1.1f;     // of that walk in a second, at one unit a second; twice as many at four, as people do
         private const float TopSpeed = 9f;     // anything faster is a warp
         private const int StepsOut = 2;        // the picture with one foot passing the other comes first after standing
@@ -29,7 +32,9 @@ namespace FantasyMerchant.World
         private Sprite[] frames = System.Array.Empty<Sprite>();
         private Sprite[] walk = System.Array.Empty<Sprite>();
         private Sprite[] back = System.Array.Empty<Sprite>();
+        private Sprite[] sit = System.Array.Empty<Sprite>();
         private Player.PlayerController walker;
+        private bool seated;
         private float speed;
         private Color rest;
         private float alpha = 1f;
@@ -61,6 +66,9 @@ namespace FantasyMerchant.World
 
         /// <summary>Turned away from us: the hero went up last, or tried to.</summary>
         public bool Away { get; private set; }
+
+        /// <summary>The hero rests on the ground (Z, Hero/HeroSitRestSystem.cs).</summary>
+        public bool Seated => walker && sit.Length > 2 && Hero.HeroSitRestSystem.Instance is { IsSitting: true };
 
         /// <summary>The arms of a hero who has worked with them.</summary>
         internal WorldArms Arms { private get; set; }
@@ -161,8 +169,10 @@ namespace FantasyMerchant.World
                 frames = WorldArt.Frames(id);
                 walk = WorldArt.Has(id + WalkSuffix) ? WorldArt.Frames(id + WalkSuffix) : System.Array.Empty<Sprite>();
                 back = WorldArt.Has(id + BackSuffix) ? WorldArt.Frames(id + BackSuffix) : System.Array.Empty<Sprite>();
+                sit = WorldArt.Has(id + SitSuffix) ? WorldArt.Frames(id + SitSuffix) : System.Array.Empty<Sprite>();
                 walker = back.Length > 0 && owner ? owner.GetComponent<Player.PlayerController>() : null;
-                Away = back.Length > 0 && Faces();                          // changing heroes on the way up does not turn anybody round
+                seated = Seated;
+                Away = !seated && back.Length > 0 && Faces();               // changing heroes on the way up does not turn anybody round
                 speed = 0f;
                 Frame = 0;
                 Picture.drawMode = SpriteDrawMode.Simple;
@@ -236,10 +246,18 @@ namespace FantasyMerchant.World
             }
             // Somebody who comes almost straight up or down does not turn left and right all the time.
             if (Turns && !Loved && Mathf.Abs(delta.x) > .0005f && Mathf.Abs(delta.x) > .15f * Mathf.Abs(delta.y)) Picture.flipX = delta.x < 0f;
-            Turn(back.Length > 0 && Faces());
+            Sit(Seated);
+            Turn(!seated && back.Length > 0 && Faces());
             if (Hurting && hurt)
             {
                 Picture.sprite = hurt;
+                return;
+            }
+            if (seated)
+            {
+                float breath = Mathf.Repeat(Time.time, BreathSeconds);
+                Picture.sprite = sit[breath >= BlinksAt && breath < BlinksAt + BlinkSeconds ? 2 : breath < BreathSeconds * .5f ? 0 : 1];
+                standingFor = BreathSeconds;                                 // on the feet again they stand and do not step out
                 return;
             }
             if (frames.Length is WalkFrames or CreatureFrames)
@@ -279,8 +297,15 @@ namespace FantasyMerchant.World
             Light();
         }
 
+        private void Sit(bool down)
+        {
+            if (seated == down) return;
+            seated = down;
+            Light();
+        }
+
         // Seen from behind, a staff is on the other side, and so is its light.
-        private void Light() => WorldGlow.On(Picture, Away ? Id + BackSuffix + "-0" : Id);
+        private void Light() => WorldGlow.On(Picture, seated ? Id + SitSuffix + "-0" : Away ? Id + BackSuffix + "-0" : Id);
 
         // The legs keep their own even time, so a frame in which physics moved the hero less does not make them stumble.
         private void Walk(float now, bool standing)

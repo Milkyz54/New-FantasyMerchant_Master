@@ -1,6 +1,9 @@
 using System.Collections;
+using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Hero;
+using FantasyMerchant.Player;
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.Fishing
@@ -43,7 +46,12 @@ namespace FantasyMerchant.Fishing
 
     internal sealed class FishingLakePlaySessionHost : MonoBehaviour
     {
+        private const float WaitLeast = 1f, WaitMost = 3f;      // PHASE1_LakeZone §2.1
+        private const float Dragged = 1f;                       // whoever is this far from where they cast was taken away
         private FishingSpot activeSpot;
+        private PlayerController angler;
+        private Vector3 stood;
+        private bool barShown, landing;
         private FishingSystem fishingSystem;
         private FishingMiniGameUI miniGame;
         private bool sessionRunning;
@@ -75,15 +83,33 @@ namespace FantasyMerchant.Fishing
             activeSpot = spot;
             activeRarity = spot.ZoneRarity;
             sessionRunning = true;
-            roundActive = false;
+            roundActive = barShown = landing = false;
             miniGame.ResetMissCount();
             statusMessage = "Casting...";
+            // Every scene has its own day and night; the one from the last lake is gone.
+            SetDayNightRef(Object.FindFirstObjectByType<DayNightSystem>(FindObjectsInactive.Include));
+            angler = PlayerStats.Instance ? PlayerStats.Instance.GetComponent<PlayerController>() : null;
+            if (angler) stood = angler.transform.position;
             StartCoroutine(CoRunSession());
+        }
+
+        // The rod is put away and the hero may walk again.
+        private void EndSession()
+        {
+            StopAllCoroutines();
+            roundActive = barShown = landing = sessionRunning = false;
+            statusMessage = string.Empty;
+            FishingCatchOddsBridge.EndCast();
+            if (angler) angler.CanMove = true;
+            angler = null;
         }
 
         private IEnumerator CoRunSession()
         {
-            yield return new WaitForSeconds(Random.Range(1f, 2f) * FishingCatchOddsBridge.WaitScaleNow());
+            float wait = Mathf.Max(WorldAngling.InWater, Random.Range(WaitLeast, WaitMost) * FishingCatchOddsBridge.WaitScaleNow());
+            yield return new WaitForSeconds(WorldAngling.InWater);
+            statusMessage = "Waiting for a bite...";
+            yield return new WaitForSeconds(wait - WorldAngling.InWater);
 
             while (sessionRunning)
             {
@@ -92,7 +118,7 @@ namespace FantasyMerchant.Fishing
                 while (roundActive && timeout > 0f)
                 {
                     timeout -= Time.deltaTime;
-                    indicatorPos += indicatorDir * Time.deltaTime * 1.35f;
+                    indicatorPos += indicatorDir * Time.deltaTime * miniGame.GetIndicatorSpeed(activeRarity);
                     if (indicatorPos >= 1f)
                     {
                         indicatorPos = 1f;
@@ -107,17 +133,26 @@ namespace FantasyMerchant.Fishing
                     yield return null;
                 }
 
-                if (roundActive)
-                {
-                    miniGame.RegisterMiss();
-                    statusMessage = miniGame.HintShouldShow ? "Too many misses — press Space in the green zone" : "Fish got away... try again";
-                    roundActive = false;
-                    yield return new WaitForSeconds(0.6f);
-                }
+                // Too early, too late or not at all: it is gone, and after a while another one comes.
+                miniGame.RegisterMiss();
+                statusMessage = roundActive ? "Too slow - the fish got away" : "Missed - the fish got away";
+                roundActive = false;
+                WorldAngling.Lose();
+                yield return new WaitForSeconds(WorldAngling.Gone);
             }
+        }
 
-            sessionRunning = false;
-            statusMessage = string.Empty;
+        // The catch is in the bag already; now it is seen coming out of the water.
+        private IEnumerator CoLand(string caughtId)
+        {
+            landing = true;
+            if (caughtId != null) WorldAngling.Haul(caughtId, ItemDatabase.TryGetItem(caughtId, out ItemDbEntry item) && item.rarity is "Rare" or "Legendary");
+            else WorldAngling.Lose();
+            statusMessage = caughtId != null ? "Got it!" : "No room in the bag - it slips away";
+            yield return new WaitForSeconds(caughtId != null ? WorldAngling.Hauled : WorldAngling.Gone);
+            if (caughtId == null) WorldAngling.Stop();
+            EndSession();
+            FantasyMerchant.UI.UIManager.Instance?.ShowPrompt(caughtId != null ? "Caught: " + ItemDatabase.GetItemDisplayName(caughtId) : "Could not store catch. Check hero bag.");
         }
 
         private void BeginTimingRound()
@@ -126,19 +161,22 @@ namespace FantasyMerchant.Fishing
             greenStart = Random.Range(0f, Mathf.Max(0f, 1f - greenWidth));
             indicatorPos = 0f;
             indicatorDir = 1f;
-            roundActive = true;
-            statusMessage = "Press Space in the green zone!";
+            roundActive = barShown = true;
+            statusMessage = "A bite! Press Space in the green";
+            WorldAngling.Bite();
         }
 
         private void Update()
         {
-            if (sessionRunning && (activeSpot == null || Input.GetKeyDown(KeyCode.Escape)))
+            if (!sessionRunning) return;
+            if (activeSpot == null || !landing && (Input.GetKeyDown(KeyCode.Escape) || TakenAway()))
             {
-                StopAllCoroutines();
-                roundActive = sessionRunning = false;
-                FishingCatchOddsBridge.EndCast();
+                WorldAngling.Stop();
+                EndSession();
                 return;
             }
+            if (angler) angler.CanMove = false;                 // nobody walks off with a line in the water
+            FishingBoard.Play(statusMessage, barShown, indicatorPos, greenStart, greenWidth, miniGame.HintShouldShow && !landing);
             if (!roundActive)
             {
                 return;
@@ -149,73 +187,35 @@ namespace FantasyMerchant.Fishing
                 return;
             }
 
-            roundActive = false;
-            if (miniGame.IsHit(indicatorPos, greenStart, greenWidth))
-            {
-                bool caught = ResolveCatch();
-                sessionRunning = false;
-                FantasyMerchant.UI.UIManager.Instance?.ShowPrompt(caught ? "Caught!" : "Could not store catch. Check hero bag.");
-            }
-            else
-            {
-                miniGame.RegisterMiss();
-                statusMessage = "Missed!";
-            }
+            Pull();
         }
 
-        private bool ResolveCatch()
+        // Space, wherever the float is on the bar.
+        private void Pull()
+        {
+            roundActive = false;
+            if (!miniGame.IsHit(indicatorPos, greenStart, greenWidth)) return;
+            string caught = ResolveCatch();
+            StopAllCoroutines();
+            StartCoroutine(CoLand(caught));
+        }
+
+        private bool TakenAway() =>
+            angler && ((angler.transform.position - stood).sqrMagnitude > Dragged * Dragged || PlayerStats.Instance && PlayerStats.Instance.CurrentHp <= 0f);
+
+        /// <summary>What went into the bag; null when nothing did.</summary>
+        private string ResolveCatch()
         {
             if (fishingSystem == null)
             {
                 FishingCatchOddsBridge.EndCast();
-                return false;
+                return null;
             }
 
             string id = FishingRandomEvent.TryRollSpecialMaterial(out string special)
                 ? special : FishingLakeCatchIdRules.MapLakeRollToFarmCatchId(fishingSystem.RollFishWithBait(castBait));
             FishingCatchOddsBridge.EndCast();
-            return FishingCatchHeroBagBridge.TryStoreAndAwardExperience(id);
-        }
-
-        private void OnGUI()
-        {
-            if (!sessionRunning)
-            {
-                return;
-            }
-
-            const int boxW = 420;
-            const int boxH = 120;
-            GUILayout.BeginArea(new Rect((Screen.width - boxW) * 0.5f, Screen.height - 160f, boxW, boxH), GUI.skin.box);
-            GUILayout.Label(statusMessage);
-            GUILayout.Label("Press Space in the green zone");
-            if (roundActive)
-            {
-                DrawTimingBar(boxW - 24);
-            }
-
-            if (miniGame.HintShouldShow)
-            {
-                GUILayout.Label("Hint: wait for the green zone, then press Space");
-            }
-
-            GUILayout.EndArea();
-        }
-
-        private void DrawTimingBar(int width)
-        {
-            Rect track = GUILayoutUtility.GetRect(width, 22f);
-            GUI.Box(track, GUIContent.none);
-            float greenX = track.x + greenStart * track.width;
-            Rect green = new Rect(greenX, track.y + 2f, greenWidth * track.width, track.height - 4f);
-            GUI.color = new Color(0.35f, 0.85f, 0.45f, 0.9f);
-            GUI.DrawTexture(green, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            float ix = track.x + indicatorPos * track.width;
-            Rect ind = new Rect(ix - 3f, track.y, 6f, track.height);
-            GUI.color = Color.yellow;
-            GUI.DrawTexture(ind, Texture2D.whiteTexture);
-            GUI.color = Color.white;
+            return FishingCatchHeroBagBridge.TryStoreAndAwardExperience(id) ? id : null;
         }
 
         private void SetDayNightRef(DayNightSystem dayNight)

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace FantasyMerchant.World
 {
     /// <summary>What a hero's arms can be seen doing.</summary>
-    public enum WorldToil { Chop, Reap, Pour, Cast, Reach, Sow, Pick, Stroke, Feed, Pat, Strike, Cheer }
+    public enum WorldToil { Chop, Reap, Pour, Cast, Reach, Sow, Pick, Stroke, Feed, Pat, Strike, Cheer, Angle, Catch }
 
     /// <summary>
     /// Moves a hero's arms and what is in their hands. The figure is drawn in seventeen pictures at work and in some more with a weapon (folk.py:
@@ -27,6 +27,7 @@ namespace FantasyMerchant.World
             new(29f, 20f), new(28f, 28f), new(28f, 37f), new(19f, 39f), new(29f, 40f), new(28f, 35f), new(31f, 25f), new(28f, 30f), new(30f, 34f), new(17f, 5f),
             new(30f, 21f), new(32f, 18f), new(4f, 15f), new(31f, 29f), new(27f, 40f), new(29f, 14f), new(32f, 27f)
         };
+        private static readonly Vector2 RodFoot = new(13f, 40f);               // the same spot of a rod's larger picture: its grip lies as the handle of a tool does
         private static readonly Vector2 Handle = new(5f, 18f), Bail = new(8f, 4f), Spout = new(22f, 9f), Riser = new(13.5f, 10f), Shaft = new(8f, 15f);
 
         private enum Fall { Nothing, Soil, Seed, Water, Leaves, Bite }
@@ -59,6 +60,8 @@ namespace FantasyMerchant.World
         };
         // Down on one knee, a good pull, and up with it over the head before it goes into the bag.
         private static readonly Beat[] Pick = { new(.09f, Low), new(.3f, Press), new(.4f, Over, 0f, Fall.Leaves), new(1.05f, Up), new(1.22f, Front) };
+        // Out of the water and up over the head, long enough to be looked at.
+        private static readonly Beat[] Catch = { new(1.1f, Up), new(1.27f, Front) };
         private static readonly Beat[] Stroke = { new(.12f, Here), new(.3f, There), new(.46f, Here), new(.64f, There), new(.8f, Here), new(.98f, There), new(1.14f, Here), new(1.32f, There), new(1.46f, Here) };
         // Down beside a small pet: one hand under its chin, the other over its head from the brow to the neck, again and again.
         private static readonly Beat[] Pat =
@@ -101,6 +104,10 @@ namespace FantasyMerchant.World
         private WorldSwing.Blow blow;
         private WorldSwing.Grip first;
         private float lower;
+        private Sprite[] rods;
+        private WorldSwing.Grip rod;
+        private int bend;
+        private bool resting;
         private Dance dance;
         private Vector2 leap;
         private SpriteRenderer tool;
@@ -114,11 +121,11 @@ namespace FantasyMerchant.World
         private Vector3 home;
 
         /// <summary>Until the work is done and the figure is back where the hero is. Walking off ends the unhurried kinds at once.</summary>
-        public bool Busy => blow != null ? Time.time - started < (WalkedAway ? blow.Over : WorldSwing.Away)
+        public bool Busy => rods != null ? !WalkedAway : blow != null ? Time.time - started < (WalkedAway ? blow.Over : WorldSwing.Away)
             : beats != null && !(Unhurried(how) && WalkedAway) && (coming || leaving || shift != Vector2.zero || Time.time - started < beats[^1].Until);
 
-        /// <summary>In a blow, which is seen through even when the hero is struck during it.</summary>
-        public bool Daring => blow != null;
+        /// <summary>In a blow or with a line in the water, which is seen through even when the hero is struck during it.</summary>
+        public bool Daring => blow != null || rods != null;
 
         /// <summary>1 while the work lies to the right, -1 to the left.</summary>
         public float Side => side;
@@ -128,7 +135,9 @@ namespace FantasyMerchant.World
 
         private bool WalkedAway => ((Vector2)transform.parent.position - stood).sqrMagnitude > WalkedOff * WalkedOff;
 
-        private static bool Unhurried(WorldToil how) => how is WorldToil.Pour or WorldToil.Sow or WorldToil.Pick or WorldToil.Stroke or WorldToil.Feed or WorldToil.Pat or WorldToil.Cheer;
+        private bool HeldUp => how is WorldToil.Pick or WorldToil.Catch;
+
+        private static bool Unhurried(WorldToil how) => how is WorldToil.Pour or WorldToil.Sow or WorldToil.Pick or WorldToil.Catch or WorldToil.Stroke or WorldToil.Feed or WorldToil.Pat or WorldToil.Cheer;
 
         // Seconds until the tool meets what it is meant for, or the hands have done what shows.
         private static float BlowAfter(WorldToil how) => how switch
@@ -139,7 +148,7 @@ namespace FantasyMerchant.World
         private static Beat[] BeatsOf(WorldToil how) => how switch
         {
             WorldToil.Reap => Reap, WorldToil.Pour => Pour, WorldToil.Cast => Cast, WorldToil.Reach => Reach, WorldToil.Sow => Sow,
-            WorldToil.Pick => Pick, WorldToil.Stroke => Stroke, WorldToil.Pat => Pat, WorldToil.Feed => Feed, WorldToil.Strike => null, _ => Chop
+            WorldToil.Pick => Pick, WorldToil.Catch => Catch, WorldToil.Stroke => Stroke, WorldToil.Pat => Pat, WorldToil.Feed => Feed, WorldToil.Strike or WorldToil.Angle => null, _ => Chop
         };
 
         /// <summary>
@@ -190,6 +199,37 @@ namespace FantasyMerchant.World
             return true;
         }
 
+        /// <summary>
+        /// The hero holds a fishing rod until <see cref="LetGo"/>; how it goes is told by <see cref="WorldAngling"/>. Null when this figure has no
+        /// arms or the rod no pictures.
+        /// </summary>
+        internal static WorldArms Angle(GameObject host, string rodId, Vector2 at)
+        {
+            Sprite[] rods = WorldArt.Frames("rod_" + rodId);
+            if (rods.Length == 0) return null;
+            Work(host, WorldToil.Angle, "i_" + rodId, at);
+            if (WorldArtSkin.Of(host) is not { } skin || !skin.TryGetComponent<WorldArms>(out var arms) || arms.how != WorldToil.Angle) return null;
+            arms.rods = rods;
+            arms.Point(-45f, false, 0);
+            return arms;
+        }
+
+        /// <summary>Where the rod points (0 ahead, -90 up), whether the hand rests in front of the body, and how much the rod bends, from 0 to 2.</summary>
+        internal void Point(float points, bool rests, int bends) => (rod, resting, bend) = (new WorldSwing.Grip(points, 3f), rests, bends);
+
+        /// <summary>Puts the rod away.</summary>
+        internal void LetGo() => rods = null;
+
+        /// <summary>A spot of the rod's picture in the world, counted in pixels from its top left.</summary>
+        internal Vector2 OnRod(Vector2 spot)
+        {
+            spot = (spot - RodFoot) / WorldArt.PixelsPerUnit;
+            return tool.transform.TransformPoint(new Vector3(spot.x * side, -spot.y));
+        }
+
+        /// <summary>Where a thing is that is held up over the head.</summary>
+        internal Vector2 Overhead => (Vector2)transform.position + new Vector2(0f, (Foot.y - Hands[Up].y) / WorldArt.PixelsPerUnit);
+
         /// <summary>In the middle of a dance.</summary>
         public static bool Cheering(GameObject host) => WorldArtSkin.Of(host) is { } skin && skin.TryGetComponent<WorldArms>(out var arms) && arms.how == WorldToil.Cheer && arms.Busy;
 
@@ -216,6 +256,7 @@ namespace FantasyMerchant.World
         {
             Leap(Vector2.zero);
             blow = null;
+            rods = null;
             how = toil;
             beats = BeatsOf(how);
             held = thing;
@@ -226,7 +267,7 @@ namespace FantasyMerchant.World
             work = at;
             float across = at.x - stood.x;
             side = Mathf.Abs(across) > .05f ? Mathf.Sign(across) : skin.Picture.flipX ? -1f : 1f;
-            grip = how switch { WorldToil.Pour => Bail, WorldToil.Pick => new Vector2(12f, 21f), WorldToil.Feed or WorldToil.Cheer => new Vector2(12f, 21f), _ => Handle };
+            grip = how switch { WorldToil.Pour => Bail, WorldToil.Pick or WorldToil.Catch => new Vector2(12f, 21f), WorldToil.Feed or WorldToil.Cheer => new Vector2(12f, 21f), _ => Handle };
             if (!tool)
             {
                 tool = new GameObject(ToolName).AddComponent<SpriteRenderer>();
@@ -236,7 +277,7 @@ namespace FantasyMerchant.World
             tool.sprite = how == WorldToil.Feed ? Food(0) : WorldArt.Get(thing);
             tool.sortingLayerID = skin.Picture.sortingLayerID;
             // Behind the hands, so they close round the handle; what is held up high is in front of any hat.
-            tool.sortingOrder = skin.Picture.sortingOrder + (how == WorldToil.Pick ? 1 : -1);
+            tool.sortingOrder = skin.Picture.sortingOrder + (HeldUp ? 1 : -1);
             skin.Arms = this;
 
             // Where the figure stands best for this work, in pixels beside and in front of it, and how far it may go for that.
@@ -272,6 +313,7 @@ namespace FantasyMerchant.World
                 Leap(Vector2.zero);
                 beats = null;
                 blow = null;
+                rods = null;
                 coming = leaving = false;
                 if (shift != Vector2.zero) Step(Vector2.zero, Hurry);
                 return;
@@ -279,6 +321,14 @@ namespace FantasyMerchant.World
             Sprite[] poses = WorldArt.Frames(skin.Id + Suffix);
             if (poses.Length < Poses) return;
             skin.Picture.flipX = side < 0f;
+            if (rods != null)
+            {
+                skin.Picture.sprite = poses[resting ? Front : AtWork + rod.Pose];
+                tool.sprite = rods[Mathf.Clamp(bend, 0, rods.Length - 1)];
+                tool.enabled = true;
+                Put(resting ? Hands[Front] : WorldSwing.Hand(rod.Pose), Handle, -45f - rod.Points);
+                return;
+            }
             if (blow != null)
             {
                 Vector2 leapt = blow.Leap(Time.time - started);
@@ -349,11 +399,11 @@ namespace FantasyMerchant.World
         private void Hold(Beat at, Sprite[] poses, float age)
         {
             skin.Picture.sprite = poses[at.Pose];
-            bool stowing = how == WorldToil.Pick && at.Pose == Front;
-            tool.enabled = tool.sprite && how switch { WorldToil.Pick => at.Pose == Up || stowing, WorldToil.Feed => at.Pose == Offer, _ => true };
+            bool stowing = HeldUp && at.Pose == Front;
+            tool.enabled = tool.sprite && how switch { WorldToil.Pick or WorldToil.Catch => at.Pose == Up || stowing, WorldToil.Feed => at.Pose == Offer, _ => true };
             if (!tool.enabled) return;
             Vector2 hand = Hands[at.Pose], held = grip;
-            if (how == WorldToil.Pick)
+            if (HeldUp)
             {
                 // Held up with a little bounce, then into the bag.
                 float down = stowing ? Mathf.InverseLerp(beats[^2].Until, beats[^1].Until, age) : 0f;

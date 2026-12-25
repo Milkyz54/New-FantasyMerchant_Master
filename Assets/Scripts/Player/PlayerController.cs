@@ -70,7 +70,7 @@ namespace FantasyMerchant.Player
 
             animator?.SetMovement(moveInput, lastDir);
             bool hasCombatModule = playerCombat != null && playerCombat.enabled;
-            if (!hasCombatModule &&
+            if (!hasCombatModule && !FantasyMerchant.Fishing.FishingLakePlaySession.IsActive &&      // with a line out, Space pulls at the rod
                 (Input.GetKeyDown(attackKeyPrimary) ||
                 (attackKeySecondary != KeyCode.None && Input.GetKeyDown(attackKeySecondary)) ||
                 Input.GetMouseButtonDown(attackMouseButton)))

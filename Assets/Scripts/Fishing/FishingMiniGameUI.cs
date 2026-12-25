@@ -32,6 +32,9 @@ namespace FantasyMerchant.Fishing
             }
         }
 
+        /// <summary>Bar lengths the float runs in a second. PHASE1_LakeZone §2.2: ordinary for common water, faster for rare, very fast for legendary.</summary>
+        public float GetIndicatorSpeed(FishRarity rarity) => rarity switch { FishRarity.Rare => 1.6f, FishRarity.Legendary => 1.85f, _ => 1.35f };
+
         /// <summary>Normalized positions 0–1. Hit when indicator lies in [greenZoneStart, greenZoneStart + greenZoneWidth] (inclusive).</summary>
         public bool IsHit(float indicatorPos, float greenZoneStart, float greenZoneWidth)
         {
