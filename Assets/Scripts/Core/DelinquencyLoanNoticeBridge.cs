@@ -112,6 +112,7 @@ namespace FantasyMerchant.Core
             }
 
             s_letterWaits = false;
+            LoanApeSabotageExecutor.ComeWithTheMorning();                                 // a day that turned without anybody going to bed
             finance = LoanSharkFinanceResolveBridge.ResolveFinance();
             if (!LoanDelinquencyActionRules.ShouldShowWarning(finance))
             {
@@ -132,6 +133,13 @@ namespace FantasyMerchant.Core
         private static bool HeroIsUpAndFree()
         {
             if (SleepSequence.IsRunning || DailySummaryPanelVisibilityBridge.IsOpen || OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return false;
+            }
+
+            // The clock turns the day at midnight, seconds before the hero is sent to bed. The letter belongs to 06:00.
+            GameClock clock = Object.FindFirstObjectByType<GameClock>(FindObjectsInactive.Include);
+            if (clock != null && clock.Hour < GameClockSleepBridge.WakeHour)
             {
                 return false;
             }

@@ -132,6 +132,75 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsTrue(DelinquencyLoanAlertPanel.IsOpen);
         }
 
+        private static void Hour(int hour)
+        {
+            foreach (TimeSystem time in Object.FindObjectsByType<TimeSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) time.SetHourSilently(hour);
+            foreach (GameClock clock in Object.FindObjectsByType<GameClock>(FindObjectsInactive.Include, FindObjectsSortMode.None)) clock.SetTime(hour, 0, clock.Day, clock.Month, clock.Year);
+        }
+
+        /// <summary>Owner, 2026-12-26: at 00:00 the letter lay over the hero who was still on the way to bed. It belongs to 06:00, after the night.</summary>
+        [UnityTest]
+        public IEnumerator AfterMidnight_HeWaitsUntilSix_BeforeHeWrites()
+        {
+            Owe(2, 0);
+            Hour(0);
+            DayTurned();
+            for (int i = 0; i < 40; i++) yield return null;
+            bool early = DelinquencyLoanAlertPanel.IsOpen;
+            Hour(5);
+            for (int i = 0; i < 20; i++) yield return null;
+            early |= DelinquencyLoanAlertPanel.IsOpen;
+            GameClockSleepBridge.ApplyWakeClockReset();
+            yield return Until(() => DelinquencyLoanAlertPanel.IsOpen);
+            Assert.IsFalse(early, "he wrote before the hero had slept");
+            Assert.IsTrue(DelinquencyLoanAlertPanel.IsOpen, "no letter at six");
+            Assert.AreEqual(GameClockSleepBridge.WakeHour, Object.FindFirstObjectByType<GameClock>(FindObjectsInactive.Include).Hour);
+        }
+
+        /// <summary>Owner, 2026-12-26: he comes at 06:00 too. The day is still counted when it turns; one building, once, and not at all once he has been paid.</summary>
+        [UnityTest]
+        public IEnumerator HeBreaksNothingAtMidnight_ButOneBuildingAtSix_UnlessHeIsPaid()
+        {
+            BuildingSystem lots = Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
+            var city = Object.FindFirstObjectByType<CityBuildingSystem>(FindObjectsInactive.Include);
+            PlacedBuildingSnapshot[] had = lots.CapturePlacementsForSave();
+            int struck = city.LastApeSabotageDayIndex;
+            PlacedBuildingSnapshot Lot(string guid, float x) => new() { instanceGuid = guid, buildingId = "RS001", worldX = x, worldY = -20f, placementSceneName = "Main", placedDay = 1 };
+            int Broken() => lots.GetDamagedPlacedGuids().Count;
+            try
+            {
+                lots.RestorePlacementsFromSave(new[] { Lot("ape-six-1", -30f), Lot("ape-six-2", -20f) });
+                city.MarkApeSabotageDay(-1);
+                Owe(3, 0);
+                Hour(0);
+                finance.TickDailyFinance();
+                Assert.AreEqual(4, finance.DelinquentDays, "the day is counted as before");
+                yield return null;
+                Assert.Zero(Broken(), "he came at midnight");
+
+                GameClockSleepBridge.ApplyWakeClockReset();
+                Assert.AreEqual(1, Broken(), "one building at six");
+                GameClockSleepBridge.ApplyWakeClockReset();
+                Assert.AreEqual(1, Broken(), "and only once");
+
+                // The next night: paid before six, so he stays away.
+                foreach (string guid in lots.GetDamagedPlacedGuids().ToArray()) lots.SetPlacedDamaged(guid, false);
+                city.MarkApeSabotageDay(-1);
+                Hour(0);
+                finance.TickDailyFinance();
+                Assert.AreEqual(5, finance.DelinquentDays);
+                Purse(500000);
+                Assert.IsTrue(finance.TryRepayOutstandingDebt(finance.OutstandingLoanDebt), "the loan cannot be paid");
+                GameClockSleepBridge.ApplyWakeClockReset();
+                Assert.Zero(Broken(), "he broke something although he had been paid");
+            }
+            finally
+            {
+                lots.RestorePlacementsFromSave(had);
+                city.MarkApeSabotageDay(struck);
+            }
+        }
+
         [UnityTest]
         public IEnumerator Paying_ClearsTheLoan_AndHeIsAllSmiles()
         {

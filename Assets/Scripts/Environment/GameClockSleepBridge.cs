@@ -1,3 +1,4 @@
+using FantasyMerchant.City;
 using FantasyMerchant.Core;
 using UnityEngine;
 
@@ -6,7 +7,8 @@ namespace FantasyMerchant.Environment
     /// <summary>After sleep wake, reset in-game clock to 06:00.</summary>
     public sealed class GameClockSleepBridge : MonoBehaviour
     {
-        private const int WakeHour = 6;
+        /// <summary>When the hero gets up, and the hour from which the money lender writes and comes.</summary>
+        public const int WakeHour = 6;
 
         private static GameClockSleepBridge _instance;
         private static int _heldUntilFrame = -1;
@@ -95,6 +97,9 @@ namespace FantasyMerchant.Environment
             {
                 dayNight.SyncLastObservedHourFromClock();
             }
+
+            // Before the night is saved, so that what he broke is in the save.
+            LoanApeSabotageExecutor.ComeWithTheMorning();
         }
     }
 }
