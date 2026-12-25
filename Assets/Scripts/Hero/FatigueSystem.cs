@@ -43,8 +43,8 @@ namespace FantasyMerchant.Hero
 
         private void Update()
         {
-            // With the hours standing still behind a menu, resting there would cost nothing.
-            if (!MenuPause.Held) RecoverOverTime(Time.unscaledDeltaTime);
+            // With the hours standing still behind a menu or a scene, resting there would cost nothing.
+            if (!MenuPause.GameStandsStill) RecoverOverTime(Time.unscaledDeltaTime);
         }
     }
 }

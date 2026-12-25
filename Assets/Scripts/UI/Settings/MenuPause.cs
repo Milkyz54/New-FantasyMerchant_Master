@@ -13,6 +13,9 @@ namespace FantasyMerchant.UI
 
         public static bool Held => holds > 0;
 
+        /// <summary>True behind a page, and while a scene plays or the curtain falls: whatever counts time without the game's own seconds waits for this.</summary>
+        public static bool GameStandsStill => Held || Time.timeScale <= 0f;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Forget()
         {

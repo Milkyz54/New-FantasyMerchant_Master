@@ -148,6 +148,46 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator TheHours_StandStillWhileAScenePlays_AndGoOnAfterwards([Values("the draw", "a boss", "the wedding")] string which)
+        {
+            yield return Load("Main");
+            var game = Object.FindFirstObjectByType<GameBootstrapper>();
+            var hours = Object.FindFirstObjectByType<TimeSystem>();
+            FieldInfo pace = typeof(GameBootstrapper).GetField("secondsPerHour", Any), timer = typeof(GameBootstrapper).GetField("hourTickTimer", Any);
+            object usual = pace.GetValue(game), passed = timer.GetValue(game);
+            int hourBefore = hours.CurrentHour;
+            MonoBehaviour scene = null;
+            try
+            {
+                timer.SetValue(game, 0f);
+                pace.SetValue(game, .4f);
+                hours.SetHourSilently(12);
+                Assert.IsTrue(which switch { "the draw" => SummonScene.ShowUnlock("HR005", 2), "a boss" => BossIntroScene.Show("BS001", "Goblin King"), _ => WeddingScene.Show("puri") }, "it does not play");
+                scene = which switch { "the draw" => Object.FindFirstObjectByType<SummonScene>(), "a boss" => Object.FindFirstObjectByType<BossIntroScene>(), _ => Object.FindFirstObjectByType<WeddingScene>() };
+                int at = hours.CurrentHour;
+                object begun = timer.GetValue(game);
+                yield return new WaitForSecondsRealtime(1.2f);
+                Assert.IsTrue(scene, "it is over already");
+                Assert.IsFalse(MenuPause.Held, "no page is open");
+                Assert.AreEqual(at, hours.CurrentHour, "an hour went by during the scene");
+                Assert.AreEqual(begun, timer.GetValue(game), "the hour went on during the scene");
+
+                Object.Destroy(scene.gameObject);
+                yield return new WaitForSecondsRealtime(1f);
+                Assert.AreEqual(1f, Time.timeScale);
+                Assert.Greater(hours.CurrentHour, at, "the hours never went on");
+                Assert.Less(hours.CurrentHour, at + 6, "the time of the scene was made up for");
+            }
+            finally
+            {
+                if (scene) Object.Destroy(scene.gameObject);
+                pace.SetValue(game, usual);
+                timer.SetValue(game, passed);
+                hours.SetHourSilently(hourBefore);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Escape_ThatClosedAShop_DoesNotOpenTheMenu()
         {
             yield return Load("CityIndoor");
