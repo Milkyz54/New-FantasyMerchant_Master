@@ -122,6 +122,11 @@ namespace FantasyMerchant.NPC
                 return true;
             }
 
+            // A miss with no note is still this night's result, even after leaving town.
+            ZincraeNightMarketVisitSaveBridge.CaptureVisit(
+                dayTick,
+                ZincraeNightMarketVisitSaveBridge.VisitSpawnKind.Empty,
+                0);
             _visitSpawnResolved = true;
             return true;
         }

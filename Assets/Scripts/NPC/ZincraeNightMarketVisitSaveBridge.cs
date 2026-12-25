@@ -13,7 +13,8 @@ namespace FantasyMerchant.NPC
         {
             None = 0,
             Zincrae = 1,
-            Note = 2
+            Note = 2,
+            Empty = 3
         }
 
         [Serializable]
@@ -45,9 +46,14 @@ namespace FantasyMerchant.NPC
                 return false;
             }
 
-            kind = (VisitSpawnKind)Mathf.Clamp(root.spawnKind, 0, 2);
+            if (root.spawnKind < (int)VisitSpawnKind.Zincrae || root.spawnKind > (int)VisitSpawnKind.Empty)
+            {
+                return false;
+            }
+
+            kind = (VisitSpawnKind)root.spawnKind;
             rollsUsed = Mathf.Max(0, root.rollsUsed);
-            return kind != VisitSpawnKind.None;
+            return true;
         }
 
         public static void CaptureVisit(int dayTick, VisitSpawnKind kind, int rollsUsed)

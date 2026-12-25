@@ -75,8 +75,8 @@
       "id": "rawin",
       "events": [
         { "milestone": 2,  "lines": ["Rawin gives you a perfect orange. Says nothing. That's the whole event."] },
-        { "milestone": 4,  "lines": ["Rawin tells you about the person she lost. Very briefly. Very quietly."] },
-        { "milestone": 6,  "lines": ["Rawin takes you to her favorite spot. Sunset. Neither of you talk much."] },
+        { "milestone": 4,  "lines": ["Rawin tells you about the person he lost. Very briefly. Very quietly."] },
+        { "milestone": 6,  "lines": ["Rawin takes you to his favorite spot. Sunset. Neither of you talk much."] },
         { "milestone": 8,  "lines": ["Rawin gives you a seedling. 'Plant it somewhere that matters.'"] },
         { "milestone": 10, "lines": ["Rawin sees the ring. Looks at you for a long time. '...the tree will be ready by then.'"] }
       ]
@@ -96,8 +96,8 @@
       "events": [
         { "milestone": 2,  "lines": ["Mawinie gives you a full 10-minute presentation on fishing techniques. Slides included (hand-drawn)."] },
         { "milestone": 4,  "lines": ["Mawinie goes quiet for a moment. 'Do you think I'm too much?' You say no."] },
-        { "milestone": 6,  "lines": ["Mawinie admits he moved here because someone told him he was 'too loud for the city.'"] },
-        { "milestone": 8,  "lines": ["Mawinie gives you his best fishing rod. 'This is a big deal. I need you to know that.'"] },
+        { "milestone": 6,  "lines": ["Mawinie admits she moved here because someone told her she was 'too loud for the city.'"] },
+        { "milestone": 8,  "lines": ["Mawinie gives you her best fishing rod. 'This is a big deal. I need you to know that.'"] },
         { "milestone": 10, "lines": ["Mawinie sees the ring. Gives the longest, most heartfelt, loudest 'YES' in town history."] }
       ]
     },

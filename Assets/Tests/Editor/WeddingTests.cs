@@ -38,6 +38,17 @@ namespace FantasyMerchant.Tests.Editor
         [System.Serializable]
         private class NPCDataList { public NPCData[] npcs; }
 
+        [TestCase("rawin", "male", "Husband")]
+        [TestCase("mawinie", "female", "Wife")]
+        public void WeddingPartner_MatchesTheTownPortrait(string id, string gender, string bond)
+        {
+            NPCData partner = People().Single(p => p.id == id);
+            Assert.IsTrue(partner.dateable);
+            Assert.AreEqual(gender, partner.gender);
+            Assert.AreEqual(gender == "female", WeddingLook.IsLady(id));
+            Assert.AreEqual(bond, WeddingRules.BondWord(partner.gender));
+        }
+
         [Test]
         public void EveryoneWhoCanSayYes_HasWeddingClothesAnAnswerAndAWalk()
         {

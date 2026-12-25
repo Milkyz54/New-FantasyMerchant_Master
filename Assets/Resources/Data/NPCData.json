@@ -103,7 +103,7 @@
     {
       "id": "rawin",
       "nameEn": "Rawin",
-      "gender": "female",
+      "gender": "male",
       "role": "Orange Farm Owner",
       "lovedGiftId": "GrilledChicken",
       "shopOpenHour": 9,
@@ -131,7 +131,7 @@
     {
       "id": "mawinie",
       "nameEn": "Mawinie",
-      "gender": "male",
+      "gender": "female",
       "role": "Fishing Gear Shop",
       "lovedGiftId": "GrilledChicken",
       "shopOpenHour": 9,

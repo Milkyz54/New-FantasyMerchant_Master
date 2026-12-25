@@ -67,6 +67,9 @@ namespace FantasyMerchant.Tests.PlayMode
                 WorldArtSkin skin = WorldArtSkin.Of(boss.gameObject);
                 Assert.IsNotNull(skin);
                 Assert.AreEqual("boss_BS001", skin.Id);
+                Assert.AreEqual(500f, boss.RemainingHp, "Goblin King (BS001) starts at full HP");
+                Assert.AreEqual(30, new UnityEditor.SerializedObject(boss).FindProperty("attackDamage").intValue,
+                    "Goblin King base damage before the player's defense");
                 Assert.IsTrue(boss.IsArriving);
                 Assert.AreEqual(1, Object.FindObjectsByType<WorldEntrance>(FindObjectsSortMode.None).Length, "one boss opens one rift");
                 Assert.Less(skin.Emerged, .1f, "it starts in the dark");

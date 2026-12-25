@@ -9,10 +9,23 @@ namespace FantasyMerchant.UI
     {
         private const string PlayerTag = "Player";
         private const float DefaultExtraReach = 1.25f;
+        private static Transform proposalModal;
 
         public static bool IsPlayerNearGift(GiftInteraction gift)
         {
-            return gift != null && IsPlayerNearTransform(gift.transform, DefaultExtraReach);
+            if (gift == null || !IsPlayerNearTransform(gift.transform, DefaultExtraReach))
+            {
+                return false;
+            }
+
+            // ProposeInteraction keeps its confirmation canvas and toggles it on open/close.
+            // Only suppress the gift hint, leaving gift input and other NPC hints alone.
+            if (proposalModal == null)
+            {
+                var proposal = Object.FindFirstObjectByType<ProposeInteraction>();
+                if (proposal != null) proposalModal = proposal.transform.Find("ProposeInteractionModal");
+            }
+            return proposalModal == null || !proposalModal.gameObject.activeInHierarchy;
         }
 
         public static bool IsPlayerNearTransform(Transform target, float extraReach = DefaultExtraReach)

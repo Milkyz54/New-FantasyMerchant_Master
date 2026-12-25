@@ -25,7 +25,7 @@ DRESS = '8c80a8 b4a8c4 d8cedc f0e8ec fcf8f4 ffffff'.split(); LACE = 'a094b8 ccc0
 NAVY = '080a1a 131934 222c52 354474 4e629c 7e98cc'.split(); SATIN = '0c1024 1c2446 34447a 566ca8 8ca6d8 d4e4ff'.split(); PALE = '8a8498 b0a8b4 d2ccd0 ebe6e4 faf6f0 ffffff'.split(); GOLD = '5a3010 94601c cc9430 f0c050 ffe28a fff8d0'.split(); PEARL = '9890a8 c4bcc8 e4dcdc f6f0ea ffffff ffffff'.split()
 GEM = '1c3a7c 2e68b8 58a4e8 9cd8fc dcf6ff ffffff'.split(); ROSES = ('5a1030 962444 cc4866 f07c92 ffb0ba ffe4e4'.split(), 'a06468 cc9296 eebabc fcdcd8 fff0ea ffffff'.split(), '8a5028 c08040 eab068 fcd494 fff0c4 fffbe8'.split()); LEAFY = '10301e 1e4c2c 34703c 559a4c 8cc466 c8e890'.split()
 SPOUSES = {'puri': (0, 'ee7ab0', 'wavy', 'c0509a', 'f08ab8', 1), 'marisa': (2, '6a3f9e', 'long', 'a050d0', '8a5ac0', 1), 'marin': (1, 'e08a3a', 'twin', '3fa0c0', '3f9fc8', 1), 'namisa': (1, 'd98a5a', 'bob', '8a5a2a', 'e08868', 1),
-           'ayumi': (0, 'eeb0c4', 'bun', 'b05a7a', 'd8708c', 1), 'astra': (3, 'd49038', 'curly', '7a9a3a', 'c08a2a', 0), 'rawin': (1, 'eebe4a', 'short', '5a8a3a', 'd8842e', 1), 'set': (0, '3f8fb8', 'swept', '3f7fc8', '3f6f9f', 0), 'mawinie': (2, '2f7a68', 'short', '3f9a8a', '2f7f80', 0)}
+           'ayumi': (0, 'eeb0c4', 'bun', 'b05a7a', 'd8708c', 1), 'astra': (3, 'd49038', 'curly', '7a9a3a', 'c08a2a', 0), 'rawin': (1, 'eebe4a', 'short', '5a8a3a', 'd8842e', 0), 'set': (0, '3f8fb8', 'swept', '3f7fc8', '3f6f9f', 0), 'mawinie': (2, '2f7a68', 'bun', '3f9a8a', '2f7f80', 1)}
 
 # ---- the player's colours: a stand-in for each, and what it becomes for the ten choices ----------------------------------------
 stand_in, numbers, known = {}, [], {}
