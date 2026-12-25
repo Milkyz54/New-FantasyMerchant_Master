@@ -207,7 +207,7 @@ namespace FantasyMerchant.UI
             return BuildingDataCatalog.GetBuildingDisplayName(x);
         }
 
-        private static string MerchantTitleTh(NpcMerchantShopKind kind)
+        internal static string MerchantTitleTh(NpcMerchantShopKind kind)
         {
             switch (kind)
             {

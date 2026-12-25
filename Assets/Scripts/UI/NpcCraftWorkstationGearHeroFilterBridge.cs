@@ -32,30 +32,21 @@ namespace FantasyMerchant.UI
 
         private static string FormatHeroLabel(string heroId)
         {
-            if (string.IsNullOrWhiteSpace(heroId))
-            {
-                return "active hero";
-            }
-
-            switch (heroId.Trim().ToUpperInvariant())
-            {
-                case "HR000":
-                    return "Merchant (HR000)";
-                case "HR001":
-                    return "Warrior (HR001)";
-                case "HR002":
-                    return "Archer (HR002)";
-                case "HR003":
-                    return "Mage (HR003)";
-                case "HR004":
-                    return "Paladin (HR004)";
-                case "HR005":
-                    return "Assassin (HR005)";
-                case "HR006":
-                    return "Dragon Knight (HR006)";
-                default:
-                    return heroId.Trim();
-            }
+            string name = HeroName(heroId);
+            return name == null ? string.IsNullOrWhiteSpace(heroId) ? "active hero" : heroId.Trim() : name + " (" + heroId.Trim().ToUpperInvariant() + ")";
         }
+
+        /// <summary>"Warrior" for HR001; null for a hero the bench has no gear for.</summary>
+        public static string HeroName(string heroId) => heroId?.Trim().ToUpperInvariant() switch
+        {
+            "HR000" => "Merchant",
+            "HR001" => "Warrior",
+            "HR002" => "Archer",
+            "HR003" => "Mage",
+            "HR004" => "Paladin",
+            "HR005" => "Assassin",
+            "HR006" => "Dragon Knight",
+            _ => null,
+        };
     }
 }

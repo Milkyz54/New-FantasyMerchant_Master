@@ -13,6 +13,8 @@ namespace FantasyMerchant.UI
         [SerializeField] private KeyCode toggleKey = KeyCode.Escape;
         [SerializeField] private Color overlayColor = new Color(0f, 0f, 0f, 0.7058824f);
         [SerializeField] private Color resumeButtonColor = new Color(0f, 1f, 0f, 0.78431374f);
+        [SerializeField] private Color bookButtonColor = new Color(0.9f, 0.68f, 0.2f, 1f);
+        [SerializeField] private Color settingsButtonColor = new Color(0.25f, 0.5f, 0.7f, 1f);
         [SerializeField] private Color quitButtonColor = new Color(1f, 0f, 0f, 0.78431374f);
         [SerializeField] private Color buttonTextColor = Color.black;
         [SerializeField] private Color statusTextColor = Color.white;
@@ -25,12 +27,18 @@ namespace FantasyMerchant.UI
         private Image overlayImage;
         private Image sheet;
         private Button resumeButton;
+        private Button bookButton;
+        private Button settingsButton;
         private Button saveQuitButton;
         private Text statusText;
         private SaveSystem saveSystem;
         private bool isMenuOpen;
         private bool isQuitting;
-        private float prePauseTimeScale = 1f;
+        private EscapeWatch watch;
+
+        /// <summary>The menu lies open, perhaps with the settings or the recipe book on top of it.</summary>
+        public static bool IsOpen => instance != null && instance.isMenuOpen;
+        private static PauseMenuSetup instance;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsurePauseMenuRuntime()
@@ -47,6 +55,8 @@ namespace FantasyMerchant.UI
 
         private void Awake()
         {
+            instance = this;
+            watch = gameObject.AddComponent<EscapeWatch>();
             EnsureEventSystemExists();
             BuildMenuUi();
             if (menuCanvas != null)
@@ -67,11 +77,51 @@ namespace FantasyMerchant.UI
 
         private void LateUpdate()
         {
-            if (!isQuitting && Input.GetKeyDown(toggleKey))
+            if (isQuitting)
             {
-                Debug.Log(
-                    $"[PauseMenuSetup] Escape: goActiveSelf={gameObject.activeSelf} goActiveInHierarchy={gameObject.activeInHierarchy} menuCanvasNull={menuCanvas == null} menuCanvasEnabled={(menuCanvas != null && menuCanvas.enabled)}");
-                ToggleMenu();
+                return;
+            }
+
+            if (Input.GetKeyDown(toggleKey))
+            {
+                Escape();
+            }
+            else if (watch.Free())
+            {
+                OpenMenu();
+            }
+        }
+
+        /// <summary>
+        /// Escape puts away the topmost page of the menu. With none open the menu comes a frame later, if nothing else had a use for the
+        /// key (<see cref="EscapeWatch"/>). On the title screen there is nothing to save or to go back to, so only the settings open.
+        /// </summary>
+        internal void Escape()
+        {
+            if (SettingsWindow.IsOpen)
+            {
+                SettingsWindow.Close();
+            }
+            else if (RecipeBook.IsOpen)
+            {
+                RecipeBook.Close();
+            }
+            else if (isMenuOpen)
+            {
+                ResumeGame();
+            }
+            else if (OnboardingTitleScreenModal.IsVisible && !StudioLogoScene.IsVisible)
+            {
+                SettingsWindow.Open();
+            }
+        }
+
+        /// <summary>For the button under the map.</summary>
+        public static void Open()
+        {
+            if (instance != null && !instance.isMenuOpen && !instance.isQuitting)
+            {
+                instance.OpenMenu();
             }
         }
 
@@ -79,7 +129,12 @@ namespace FantasyMerchant.UI
         {
             if (isMenuOpen)
             {
-                Time.timeScale = prePauseTimeScale <= 0f ? 1f : prePauseTimeScale;
+                MenuPause.Release();
+            }
+
+            if (instance == this)
+            {
+                instance = null;
             }
         }
 
@@ -94,6 +149,10 @@ namespace FantasyMerchant.UI
             menuCanvas = gameObject.AddComponent<Canvas>();
             menuCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
             menuCanvas.sortingOrder = short.MaxValue - 10;
+            CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
             gameObject.AddComponent<GraphicRaycaster>();
 
             RectTransform root = menuCanvas.GetComponent<RectTransform>();
@@ -104,7 +163,7 @@ namespace FantasyMerchant.UI
             }
 
             RectTransform panel = EnsureRect(root, "Panel");
-            Center(panel, Vector2.zero, new Vector2(560f, 400f));
+            Center(panel, Vector2.zero, new Vector2(560f, 520f));
             sheet = PixelUi.Frame(panel, "Sheet", PixelUi.Skin.Window);
             Stretch(sheet.rectTransform);
             PixelUiWindow.Hang(sheet);
@@ -114,9 +173,13 @@ namespace FantasyMerchant.UI
             PixelUi.Stretch(title.rectTransform, 0f, 0f, 0f, 4f);
             PixelUiInk.Shade(title);
 
-            resumeButton = EnsureButton(panel, "ResumeButton", "Resume", new Vector2(0f, 46f), buttonSize, resumeButtonColor, arial);
-            saveQuitButton = EnsureButton(panel, "SaveQuitButton", "Save & Quit", new Vector2(0f, -46f), buttonSize, quitButtonColor, arial);
-            statusText = EnsureText(panel, "StatusText", string.Empty, new Vector2(0f, -140f), new Vector2(480f, 40f), arial, PixelUi.SmallText, statusTextColor);
+            resumeButton = EnsureButton(panel, "ResumeButton", "Resume", new Vector2(0f, 130f), buttonSize, resumeButtonColor, arial);
+            bookButton = EnsureButton(panel, "RecipeBookButton", "Recipe Book", new Vector2(0f, 44f), buttonSize, bookButtonColor, arial);
+            settingsButton = EnsureButton(panel, "SettingsButton", "Settings", new Vector2(0f, -42f), buttonSize, settingsButtonColor, arial);
+            saveQuitButton = EnsureButton(panel, "SaveQuitButton", "Save & Quit", new Vector2(0f, -128f), buttonSize, quitButtonColor, arial);
+            statusText = EnsureText(panel, "StatusText", string.Empty, new Vector2(0f, -208f), new Vector2(480f, 40f), arial, PixelUi.SmallText, statusTextColor);
+            bookButton.onClick.AddListener(RecipeBook.Open);
+            settingsButton.onClick.AddListener(SettingsWindow.Open);
 
             if (resumeButton != null)
             {
@@ -133,30 +196,21 @@ namespace FantasyMerchant.UI
             }
         }
 
-        private void ToggleMenu()
-        {
-            Debug.Log("[PauseMenuSetup] ToggleMenu() called");
-            if (isMenuOpen)
-            {
-                ResumeGame();
-            }
-            else
-            {
-                OpenMenu();
-            }
-        }
-
         private void OpenMenu()
         {
-            prePauseTimeScale = Time.timeScale <= 0f ? 1f : Time.timeScale;
-            Time.timeScale = 0f;
+            MenuPause.Hold();
             SetMenuVisible(true);
         }
 
         private void ResumeGame()
         {
-            Time.timeScale = prePauseTimeScale <= 0f ? 1f : prePauseTimeScale;
+            if (!isMenuOpen)
+            {
+                return;
+            }
+
             SetMenuVisible(false);
+            MenuPause.Release();
             SetStatusText(string.Empty);
         }
 
@@ -225,6 +279,14 @@ namespace FantasyMerchant.UI
             {
                 resumeButton.gameObject.SetActive(visible);
                 resumeButton.interactable = true;
+            }
+
+            foreach (Button page in new[] { bookButton, settingsButton })
+            {
+                if (page != null)
+                {
+                    page.gameObject.SetActive(visible);
+                }
             }
 
             if (saveQuitButton != null)

@@ -230,6 +230,11 @@ namespace FantasyMerchant.UI
             s_completedSteps = list.ToArray();
         }
 
+        public static void ReopenStep(string stepId)
+        {
+            s_completedSteps = Array.FindAll(s_completedSteps ?? Array.Empty<string>(), s => !string.Equals(s, stepId, StringComparison.OrdinalIgnoreCase));
+        }
+
         public static bool IsPanelUnlocked(string panelKey)
         {
             if (string.IsNullOrWhiteSpace(panelKey) || s_unlockedPanels == null)

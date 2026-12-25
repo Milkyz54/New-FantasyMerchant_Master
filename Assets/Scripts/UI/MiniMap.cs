@@ -91,7 +91,7 @@ namespace FantasyMerchant.UI
                 Find();
             }
             if (dungeon && dungeon.CurrentFloor != floor) Descend(dungeon.CurrentFloor);
-            bool seen = player && MiniMapRules.Shows(land, player.position);
+            bool seen = GameSettings.MiniMap && player && MiniMapRules.Shows(land, player.position);
             if (board.gameObject.activeSelf != seen) board.gameObject.SetActive(seen);
             if (!seen) return;
 

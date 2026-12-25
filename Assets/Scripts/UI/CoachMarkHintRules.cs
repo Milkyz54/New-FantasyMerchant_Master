@@ -27,5 +27,8 @@ namespace FantasyMerchant.UI
         public static bool HintsWanted => !OnboardingSaveBridge.IsStepCompleted(HintsOffStepId);
 
         public static void TurnOff() => OnboardingSaveBridge.CompleteStep(HintsOffStepId);
+
+        /// <summary>From the settings page: the hint of the running step comes back.</summary>
+        public static void TurnOn() => OnboardingSaveBridge.ReopenStep(HintsOffStepId);
     }
 }

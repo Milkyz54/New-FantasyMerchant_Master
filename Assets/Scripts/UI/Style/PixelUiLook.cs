@@ -92,7 +92,7 @@ namespace FantasyMerchant.UI
                 r.width = part;
             }
 
-            float dot = PixelUi.Dot(image.canvas), out_ = now is PixelUi.Skin.Window or PixelUi.Skin.Night ? FrameOutside * dot : 0f;       // the frame lies around the sheet, not on the words
+            float dot = PixelUi.Dot(image.canvas), out_ = now is PixelUi.Skin.Window or PixelUi.Skin.Night or PixelUi.Skin.Tome ? FrameOutside * dot : 0f;       // the frame lies around the sheet, not on the words
             Draw(vh, new Rect(r.x - out_, r.y - out_, r.width + 2f * out_, r.height + 2f * out_), patch, TintFor(now, image.color), dot);
         }
 

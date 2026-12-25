@@ -68,6 +68,15 @@ namespace FantasyMerchant.Farm
             loaded = true;
         }
 
+        public static IEnumerable<CropDefinition> All
+        {
+            get
+            {
+                EnsureLoaded();
+                return byCropId.Values;
+            }
+        }
+
         public static bool TryGetByCropId(string cropId, out CropDefinition def)
         {
             EnsureLoaded();

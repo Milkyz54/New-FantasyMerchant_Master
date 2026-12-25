@@ -11,6 +11,7 @@ from leaves import ramp
 
 WALNUT = ramp('1c0e10 33191a 4e2a20 6e3f29 925a35 b87e48 dca868')
 BRASS = ramp('4a2410 86501c c08430 ecb84c ffe08a fff8d0')
+LEATHER = ramp('1e0a12 3a121e 581c2a 762a38 94404a b8645e dc9a80')
 PAPER = ramp('b89464 d2b07c e6cb98 f2ddb0 faebc8 fff8e2')
 kinds, order = {}, []
 
@@ -33,8 +34,8 @@ def paper(x, y, w, h, cols=PAPER[3:5], k=.5, wrap=48):
             t = (noise(6 * math.cos(i * math.tau / wrap) + 20, 6 * math.sin(e * math.tau / wrap) + 9, 3) + noise(5 * math.sin(i * math.tau / wrap) + 4, 5 * math.cos(e * math.tau / wrap) + 30, 5)) / 2; b(x + i, y + e, 1, 1, cols[1 if t > k else 0])
 
 
-def window(name, inside):
-    """A walnut frame with a brass line and brass corners."""
+def window(name, inside, WALNUT=WALNUT):
+    """A walnut frame with a brass line and brass corners; in other colours it is the cover of a book."""
     n = 80; m = 16; start(name, n, n, m); b(0, 0, n, n, WALNUT[0])
     for t, (s, along, x, y, w, h) in enumerate((('top', 'x', 1, 1, n - 2, 8), ('foot', 'x', 1, n - 9, n - 2, 8), ('left', 'y', 1, 1, 8, n - 2), ('right', 'y', n - 9, 1, 8, n - 2))): grain(x, y, w, h, WALNUT[3:5] if s in ('top', 'left') else WALNUT[2:4], along, t + 3)
     b(1, 1, n - 2, 1, WALNUT[6]); b(1, 1, 1, n - 2, WALNUT[5]); b(1, n - 2, n - 2, 1, WALNUT[1]); b(n - 2, 1, 1, n - 2, WALNUT[1]); b(2, 2, n - 4, 1, WALNUT[5])
@@ -50,6 +51,33 @@ def sheet(x, y, w, h):
     paper(x, y, w, h); [rim(x + i, y + i, w - 2 * i, h - 2 * i, PAPER[1 + i], PAPER[2 + i // 2]) for i in range(2)]; b(x, y, w, 1, PAPER[0]); b(x, y, 1, h, PAPER[0])
 def dusk(x, y, w, h):
     grain(x, y, w, h, ('2a1a22', '2e1d25'), 'x', 9); rim(x, y, w, h, '180c12', '3c2630')
+
+
+def cover(x, y, w, h):
+    grain(x, y, w, h, LEATHER[1:3], 'x', 12); rim(x, y, w, h, LEATHER[0], LEATHER[0])
+
+
+def book():
+    """The recipe book: its cover, a leaf, the fold between two leaves, and the small pictures for the buttons beside the purse."""
+    window('tome', cover, LEATHER)
+    n = 48; start('leaf', n, n, 6); b(0, 0, n, n, PAPER[0]); paper(1, 1, n - 2, n - 2, PAPER[3:5], .5, 36); rim(1, 1, n - 2, n - 2, PAPER[4], PAPER[2])
+    start('fold', 28, 4, 0); q = kit.im.load()
+    for x in range(28):
+        k = max(0., 1 - abs(x - 13.5) / 14) ** 1.7; k = math.floor(k * 9) / 9
+        for y in range(4): q[x, y] = (74, 38, 22, round(170 * k))
+    start('book', 22, 20, 0)
+    b(1, 3, 20, 15, LEATHER[0]); b(2, 4, 18, 13, LEATHER[3]); b(2, 4, 18, 1, LEATHER[5]); b(2, 16, 18, 1, LEATHER[1])
+    for sx in (0, 1):                                                    # two leaves that bulge towards the fold
+        X = lambda v, w=1: 22 - v - w if sx else v
+        b(X(3, 8), 2, 8, 13, PAPER[1]); b(X(3, 7), 1, 7, 13, PAPER[5 - sx]); b(X(10), 2, 1, 13, PAPER[2]); b(X(3, 7), 14, 7, 1, PAPER[2])
+        for y, w in ((4, 5), (6, 4), (8, 5), (10, 3)): b(X(4, w), y, w, 1, 'b07a50')
+    b(10, 2, 2, 14, PAPER[0]); b(14, 1, 2, 7, 'c8323a'); b(14, 8, 1, 1, 'c8323a'); b(15, 8, 1, 1, '962430')
+    start('gear', 20, 20, 0)
+    for r, col in ((9.6, BRASS[0]), (8.6, BRASS[3])):
+        for i in range(8):
+            t = i * math.pi / 4; l([(9.5, 9.5), (9.5 + math.cos(t) * r, 9.5 + math.sin(t) * r)], col, 5 if r > 9 else 3)
+        o(9.5, 9.5, r - 2.4, r - 2.4, col)
+    o(9.5, 9.5, 5.2, 5.2, BRASS[2]); o(9.1, 9.1, 4.6, 4.6, BRASS[4]); o(9.5, 9.5, 3.2, 3.2, BRASS[0]); o(9.5, 9.5, 2.2, 2.2, '2a1a22')
 
 
 def button(name, cols):
@@ -83,7 +111,7 @@ def main():
     for y in range(96):
         for x in range(96): k = max(0, 1 - math.hypot(x - 47.5, y - 47.5) / 47) ** 2.2; k = math.floor(k * 16) / 16; q[x, y] = (255, 214, 130, round(200 * k)) if k > 0 else (0, 0, 0, 0)
     start('spark', 9, 9, 0); l([(4, 0), (4, 8)], 'fff6c8'); l([(0, 4), (8, 4)], 'fff6c8'); b(3, 3, 3, 3, 'ffffff')
-    coin(); signs(); ghosts()
+    coin(); signs(); ghosts(); book()
     start('rose', 40, 12, 0); poly([(20, 1), (25, 6), (20, 11), (15, 6)], BRASS[0]); poly([(20, 2), (24, 6), (20, 10), (16, 6)], BRASS[3]); b(19, 5, 2, 2, BRASS[5]); [b(a, 5, 13, 2, BRASS[2]) or b(a, 5, 13, 1, BRASS[4]) for a in (0, 27)]; [o(a, 6, 2, 2, BRASS[3]) for a in (3, 37)]
     pack()
 

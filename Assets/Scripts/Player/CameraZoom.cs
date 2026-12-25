@@ -84,7 +84,8 @@ namespace FantasyMerchant.Player
             return hits.Count > 0 && ExecuteEvents.GetEventHandler<IScrollHandler>(hits[0].gameObject);
         }
 
-        private static bool Writing() =>
+        /// <summary>A name is being typed, so letters are letters.</summary>
+        internal static bool Writing() =>
             EventSystem.current && EventSystem.current.currentSelectedGameObject is { } chosen && chosen && chosen.TryGetComponent<InputField>(out var field) && field.isFocused;
 
         public static void ForgetForTests()

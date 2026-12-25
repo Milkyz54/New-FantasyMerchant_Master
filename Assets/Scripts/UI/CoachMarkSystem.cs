@@ -47,6 +47,15 @@ namespace FantasyMerchant.UI
             s_instance.CompleteStepAndContinue();
         }
 
+        /// <summary>The player turned the hints on or off on the settings page.</summary>
+        public static void Refresh()
+        {
+            if (s_instance != null && s_instance.activeStep > 0 && OnboardingSaveBridge.GetActiveCoachMarkStep() > 0)
+            {
+                s_instance.PresentActiveStep();
+            }
+        }
+
         private static void EnsureInstance()
         {
             if (s_instance != null)

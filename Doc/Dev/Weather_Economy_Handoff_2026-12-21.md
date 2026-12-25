@@ -26,9 +26,15 @@
 - **แถบเลือดมอนสเตอร์**: `WorldArtSkin.Headroom` นับภาพเดินด้วยแล้ว เดิมนับเฉพาะภาพยืน แถบของ Slime King จึงทับหัวขณะเดิน (ต้นเหตุที่เทสชื่อและแถบผ่านบ้างไม่ผ่านบ้าง)
 - **ชื่อโค้ดระหว่างบอสบุก**: บรรทัดเตือนใช้ชื่อบอสแทน `wave_001` และแถบความทนทานมุมล่างใช้ `Market Hall` แทน `CITY_MARKET_HALL` (`CityRaidDurabilityHudRules`)
 - **ตัวชนของคน**: `WorldBody.On` ใส่ให้คนที่วางด้วย `WorldScenery.Plant` ด้วย · `RoundHero` ให้คนที่เดินเองอ้อมฮีโร่ โดยเว้นระยะตามวงชนจริงของคนนั้น (`Clear`) · วงชน `MovementBlockCollider` ของชาวเมืองกันทางอย่างเดียว ไม่ดันฮีโร่ที่ยืนอยู่แล้ว (`forceSendLayers = 0` เฉพาะคนที่ไม่ใช่มอนสเตอร์)
+- **ตำราสูตร (owner 25 ธ.ค.)**: `UI/Guide/RecipeBookRules` รวมสูตรจากกฎของโต๊ะคราฟเอง (`FoodCraftRecipeLookupBridge` `WeaponCraftByHeroCatalog` `FarmEquipmentCraftRecipeCatalog`) เพิ่มสูตรใน JSON แล้วตำราขึ้นเอง · `RecipeBookSources` อ่านที่มาของวัตถุดิบจากข้อมูลเกม (ร้าน พืช สัตว์ เก็บของ ตกปลา ตารางดรอป บอส) ถ้าเพิ่มวัตถุดิบที่ไม่มีที่มา `RecipeBookTests` จะไม่ผ่าน · `RecipeBook.ShowItem(id)` เปิดหน้าของชิ้นนั้นได้จากที่อื่น
+- **เมนู Esc และ Settings (owner 25 ธ.ค.)**: Master Plan v7 Feature A4 ให้มีเมนู Esc พร้อม "บันทึกและออกเกม" และ "เล่นต่อ" ทั้งสองปุ่มยังอยู่ · ค่าใน `GameSettings` เก็บใน PlayerPrefs ของเครื่อง ไม่อยู่ในเซฟ · ใครเปิดหน้าที่ต้องหยุดเกมให้ใช้ `MenuPause.Hold/Release` ห้ามตั้ง `Time.timeScale` เอง
+- **Esc ไม่เปิดเมนูซ้อน**: หน้าต่างในเกมราว 30 บานฟัง Esc เอง `EscapeWatch` จดภาพบนจอก่อนทุกตัว แล้วเฟรมถัดไปดูว่ามีอะไรหายไปไหม ถ้าหายตั้งแต่ 4 ชิ้นถือว่า Esc ปิดหน้าต่างนั้นแล้ว
+- **ปุ่มมุมจอ**: `HudMenuButtons` ลำดับชั้น 30490 อยู่ใต้หน้าต่าง · อยู่ใต้แผนที่ย่อเพราะข้างกระเป๋าเงินคือที่ของ `Exit Dungeon`
+- **ข้อสังเกตที่ยังไม่แก้**: `CRAFT_GoldenScissors` ไม่ขึ้นในโต๊ะคราฟ เพราะ `NpcCraftUnifiedPanelRecipeRules` รับเฉพาะ `FD` `FC` `W` · `ActiveHarvestSystem` และ `FarmSystem` ต้องมีกรรไกรนี้ก่อนเก็บ Magic Fruit
+- เทสใหม่เรื่องตำราและ Settings: `RecipeBookTests` · `GameSettingsTests` · `MenuAndRecipeBookPlayModeTests`
 - เทสใหม่รอบสาม: `RaidBoardPlayModeTests` · `SceneCurtainPlayModeTests` · `ForestSceneryPlayModeTests.NoTree_StandsOverAPath_AndEveryForkIsOpen` · `WalkThroughPlayModeTests.Townsfolk_AreMetFaceToFace_AndNeverSteppedThrough` · `SceneryGatherPlayModeTests` ตรวจว่าน้ำขยับจริง
 - เทสใหม่: `CoachMarkHintRulesTests` · `CoachMarkHintPlayModeTests` · `WindowReachPlayModeTests` · `WarpHudPlayModeTests` · `WalkingLookPlayModeTests` · `WorldArtTests` เพิ่ม 4 ข้อ (เดิน 8 ภาพ ด้านหลัง มอนสเตอร์ ชาย/หญิง)
-- ผล: Mac 25 ธ.ค. 2026: EditMode 2,280 ผ่าน 0 ไม่ผ่าน 2 ข้าม (ตัวจำลองยาว) · PlayMode 178 จาก 179 ผ่านในรอบเต็ม ข้อที่เหลือคือ `DoorReachPlayModeTests` ฉากดันเจี้ยน เพราะตัวเทสวางฮีโร่ชิดมอนสเตอร์ แก้ตัวเทสแล้วรันซ้ำผ่าน 13 จาก 13 (โค้ดเกมไม่เปลี่ยนหลังรอบเต็ม)
+- ผล: Mac 25 ธ.ค. 2026: EditMode 2,304 ผ่าน 0 ไม่ผ่าน 2 ข้าม (ตัวจำลองยาว) · PlayMode 189 ผ่าน 0 ไม่ผ่าน
 
 ## 24 ธันวาคม 2026 · ประตูสุดขอบแมพ มินิแมพ หมาคอร์กี้ ท่าโจมตี ภายในบ้านกับร้าน และภาษาอังกฤษทั้งเกม (Mac)
 
