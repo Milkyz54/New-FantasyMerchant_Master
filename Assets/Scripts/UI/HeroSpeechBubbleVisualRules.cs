@@ -9,7 +9,7 @@ namespace FantasyMerchant.UI
         public const float HeadOffsetY = 1.15f;
         public const float RiseSpeed = 0.35f;
 
-        public static void Spawn(Transform followTarget, string message, float durationSeconds)
+        public static void Spawn(Transform followTarget, string message, float durationSeconds, float lift = 0f)
         {
             if (followTarget == null || string.IsNullOrWhiteSpace(message))
             {
@@ -17,7 +17,7 @@ namespace FantasyMerchant.UI
             }
 
             HeroSpeechBubbleRunner runner = HeroSpeechBubbleRunner.EnsureHost();
-            runner.Play(followTarget, message.Trim(), durationSeconds);
+            runner.Play(followTarget, message.Trim(), durationSeconds, lift);
         }
     }
 }

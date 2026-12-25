@@ -1,6 +1,6 @@
 namespace FantasyMerchant.UI
 {
-    /// <summary>§P2-A — block world UI (hints) while Welcome / ENTRY modals, the wedding or a boss scene, the Esc menu, the settings, the recipe book or the achievements are open, or the curtain between two places is shut.</summary>
+    /// <summary>§P2-A — block world UI (hints) while Welcome / ENTRY modals, the wedding, a boss scene or the drawing of a hero, the Esc menu, the settings, the recipe book or the achievements are open, or the curtain between two places is shut.</summary>
     public static class OnboardingWelcomeUiBlockRules
     {
         public static bool ShouldBlockWorldInteractionHints =>
@@ -11,6 +11,7 @@ namespace FantasyMerchant.UI
             || IntroStoryModal.IsVisible
             || WeddingScene.IsVisible
             || BossIntroScene.IsVisible
+            || SummonScene.IsVisible
             || MenuPause.Held
             || FantasyMerchant.Map.SceneCurtain.Covers;
 

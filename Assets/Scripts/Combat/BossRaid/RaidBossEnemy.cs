@@ -346,7 +346,7 @@ namespace FantasyMerchant.Combat.BossRaid
             {
                 heartDropped = heartManager.TryRollAndGrant(
                     string.IsNullOrWhiteSpace(bossId) ? "BOSS_T1" : bossId.Trim(),
-                    new FantasyMerchant.Combat.BossHeart.DropContext { PlayerProxy = RaidCombatPlayerStatsAuthority.ResolveAuthoritative() },
+                    new FantasyMerchant.Combat.BossHeart.DropContext { PlayerProxy = RaidCombatPlayerStatsAuthority.ResolveAuthoritative(), FellAt = transform.position },
                     "RaidBoss");
             }
             else

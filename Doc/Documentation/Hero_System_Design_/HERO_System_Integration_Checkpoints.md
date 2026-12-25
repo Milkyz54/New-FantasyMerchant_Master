@@ -220,6 +220,8 @@
 
 **HS3.1 UI polish (2026-05-23):** hero count header · portraits · per-row **Swap** button · **`H` + `J` → same panel** (`HeroSwapUnifiedOpenBridge`) · **UI strings English**
 
+**HS3.2 หน้าต่างใหม่ (owner 2026-12-25):** เวที + การ์ด 7 ใบ + การ์ด Zincrae · กดการ์ดคือดู กด Swap จึงสลับ · กฎและ cooldown เดิม · ปุ่มของตัวที่ล็อกพาไปที่การ์ด Zincrae แทนคำใบ้ 3 วินาทีของ §HS13
+
 **Manual Play Mode (มิ้ว) — verified:**
 - [x] **#2** Panel: count · portrait · Swap/Locked · **English** UI
 - [x] **#3** Locked hero cannot swap
@@ -602,6 +604,7 @@
 - `NPC/ZincraeBossHeartUseBridge.cs` · `ZincraeBossHeartInventoryBridge.cs` · `ZincraeBossHeartGachaRules.cs` · `ZincraeBossHeartGachaFlowBridge.cs`
 - `NPC/ZincraeBossHeartVisitRollBridge.cs` · `ZincraeNightMarketVisitSaveBridge.cs` · `ZincraeSpawnHeartsBridge.cs`
 - `NPC/ZincraeGiftUiBossHeartRowBridge.cs` · `UI/ZincraeBossHeartGachaResultPanel.cs`
+- `UI/Story/SummonScene.cs` · `SummonRules.cs` — ฉากสุ่มฮีโร่พร้อมปุ่ม Skip (owner 2026-12-25) · โอกาสและราคาเดิม · `ZincraeBossHeartGachaResultPanel` เหลือไว้เป็นทางสำรอง
 - `Tools/EditorPlayHeroTestGrant.cs` — **Shift+U** · **Shift+0** · **Shift+7 / Shift+H** BossHeart
 - `Tools/EditorPlayClockTestGrant.cs` · `EditorPlayClockNightMarketSyncBridge.cs` — **Shift+N** · **Shift+]**
 

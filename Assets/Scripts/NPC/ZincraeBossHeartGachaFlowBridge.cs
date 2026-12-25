@@ -68,7 +68,7 @@ namespace FantasyMerchant.NPC
             {
                 message = "The hero summon failed. Zincrae sighs softly.\n"
                     + "BossHeart consumed. Rolls left this visit: " + remaining + ".";
-                ZincraeBossHeartGachaResultPanel.ShowFailure(message);
+                if (!SummonScene.ShowFailure(remaining)) ZincraeBossHeartGachaResultPanel.ShowFailure(message);
                 return false;
             }
 
@@ -86,7 +86,7 @@ namespace FantasyMerchant.NPC
             message = "Unlocked " + lockedHero
                 + (string.IsNullOrWhiteSpace(grade) ? "." : " (" + grade + ").")
                 + "\nRolls left this visit: " + remaining + ".";
-            ZincraeBossHeartGachaResultPanel.ShowUnlock(lockedHero, grade, message);
+            if (!SummonScene.ShowUnlock(lockedHero, remaining)) ZincraeBossHeartGachaResultPanel.ShowUnlock(lockedHero, grade, message);
             return true;
         }
 

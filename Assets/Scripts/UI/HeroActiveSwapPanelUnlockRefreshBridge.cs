@@ -19,6 +19,7 @@ namespace FantasyMerchant.UI
             }
 
             GameObject host = new GameObject(HostObjectName);
+            DontDestroyOnLoad(host);                                                                // or it hears nothing any more after the first change of scene
             host.AddComponent<HeroActiveSwapPanelUnlockRefreshBridge>();
         }
 

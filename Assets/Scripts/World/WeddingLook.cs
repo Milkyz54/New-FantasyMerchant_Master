@@ -45,6 +45,9 @@ namespace FantasyMerchant.World
 
         public static Texture2D Hero(MerchantChoice look, Pose pose) => Cell(HeroPicture(look), pose, look, look.Lady, Worn(look));
 
+        /// <summary>The merchant dressed for the road (heroes.py), for the hero window.</summary>
+        public static Texture2D Traveller(MerchantChoice look, Pose pose) => Cell($"{HeroPortrait.Folder}trip_{look.Hair}{(look.Lady ? 'd' : 'g')}", pose, look, false, Worn(look));
+
         private static string HeroPicture(MerchantChoice look) => $"hero_{look.Hair}{(look.Lady ? 'd' : 'g')}";
 
         private static string Worn(MerchantChoice look) => look.Extra switch { GlassesExtra => "glasses", PatchExtra => "patch", _ => null };
@@ -123,7 +126,7 @@ namespace FantasyMerchant.World
 
         private static Texture2D Cell(string picture, Pose pose, MerchantChoice look, bool veiled, string extra)
         {
-            var from = Resources.Load<Texture2D>(Folder + picture);
+            var from = Resources.Load<Texture2D>(picture.StartsWith(HeroPortrait.Folder, StringComparison.Ordinal) ? picture : Folder + picture);
             if (!from || !Load()) return null;
             const int w = StandWidth, h = StandHeight;
             int x = (int)pose * w;

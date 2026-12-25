@@ -9,30 +9,33 @@ namespace FantasyMerchant.UI
     {
         public static float DefaultDurationSeconds => HeroSpeechBubbleVisualRules.DefaultDurationSeconds;
 
-        public static void ShowTrigger(string triggerId, float durationSeconds = -1f)
+        /// <summary>Says a line for this occasion over the hero's head and returns it; null when there is nothing to say or nobody to say it.</summary>
+        /// <param name="lift">How much higher than the head, when the hero holds something up.</param>
+        public static string ShowTrigger(string triggerId, float durationSeconds = -1f, float lift = 0f)
         {
             if (string.IsNullOrWhiteSpace(triggerId) || !Application.isPlaying)
             {
-                return;
+                return null;
             }
 
             string heroClass = HeroSpeechBubbleHeroClassResolveRules.ResolveActiveHeroClass();
             string line = HeroSpeechPoolCatalog.PickLine(triggerId.Trim(), heroClass, null);
             if (string.IsNullOrWhiteSpace(line))
             {
-                return;
+                return null;
             }
 
             Transform follow = ResolveFollowTarget();
             if (follow == null)
             {
-                return;
+                return null;
             }
 
             float duration = durationSeconds > 0f
                 ? durationSeconds
                 : HeroSpeechBubbleVisualRules.DefaultDurationSeconds;
-            HeroSpeechBubbleVisualRules.Spawn(follow, line, duration);
+            HeroSpeechBubbleVisualRules.Spawn(follow, line, duration, lift);
+            return line;
         }
 
         private static Transform ResolveFollowTarget()

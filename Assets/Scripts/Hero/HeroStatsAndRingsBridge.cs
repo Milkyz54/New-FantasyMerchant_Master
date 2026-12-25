@@ -29,6 +29,9 @@ namespace FantasyMerchant.Hero
             _instance = host.AddComponent<HeroStatsAndRingsBridge>();
         }
 
+        /// <summary>The bar without what the active hero and their rings have added to it so far.</summary>
+        public static float PlainMaxHp(PlayerStats stats) => stats.MaxHp - (_instance != null ? _instance.appliedHpExtra : 0);
+
         private void Update()
         {
             if (Time.unscaledTime < nextCheck)

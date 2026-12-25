@@ -3,9 +3,9 @@ namespace FantasyMerchant.NPC
     /// <summary>§P5-A — expected trigger ids from Design §19.2.</summary>
     public static class HeroSpeechPoolCoverageRules
     {
-        public const int ExpectedGeneralPoolCount = 10;
-        public const int ExpectedClassPoolCount = 7;
-        public const int ExpectedTotalPoolCount = 17;
+        public const int ExpectedGeneralPoolCount = 11;
+        public const int ExpectedClassPoolCount = 14;
+        public const int ExpectedTotalPoolCount = 25;
 
         public static readonly string[] RequiredGeneralTriggers =
         {
@@ -15,6 +15,7 @@ namespace FantasyMerchant.NPC
             "dungeonNewFloor",
             "bossHp50",
             "bossVictory",
+            "bossHeartGet",
             "heavyRain",
             "enterCityMorning",
             "synergyActivate",

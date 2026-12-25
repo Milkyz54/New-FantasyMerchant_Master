@@ -139,6 +139,85 @@
       "lines": [
         "Great price. I'm good at this."
       ]
+    },
+    {
+      "triggerId": "bossHeartGet",
+      "heroClass": "",
+      "lines": [
+        "Look what I found! Still warm. Ew.",
+        "He really put his heart into that fight.",
+        "Finders keepers!"
+      ]
+    },
+    {
+      "triggerId": "bossHeartGet",
+      "heroClass": "Merchant",
+      "lines": [
+        "One boss heart, barely used!",
+        "No refunds, big guy.",
+        "I came for coins. I stole a heart.",
+        "Do I pay tax on this?"
+      ]
+    },
+    {
+      "triggerId": "bossHeartGet",
+      "heroClass": "Warrior",
+      "lines": [
+        "I came. I bonked. I took his heart!",
+        "Skill issue, big guy.",
+        "Too slow! Too big! Too dead!",
+        "Next! Is there a bigger one?"
+      ]
+    },
+    {
+      "triggerId": "bossHeartGet",
+      "heroClass": "Archer",
+      "lines": [
+        "Bullseye. Right in the feelings.",
+        "Cupid who? Never heard of him.",
+        "And I used my worst arrow!",
+        "Catch me if you... oh, right."
+      ]
+    },
+    {
+      "triggerId": "bossHeartGet",
+      "heroClass": "Mage",
+      "lines": [
+        "Ew, it is sticky. I love it!",
+        "Ten years of school for THIS. Worth it!",
+        "My spell book says: git gud.",
+        "Science! No wait. Magic!"
+      ]
+    },
+    {
+      "triggerId": "bossHeartGet",
+      "heroClass": "Paladin",
+      "lines": [
+        "Forgive me for gloating. HA HA HA!",
+        "Bless this heart. Bless your loss.",
+        "Pride is a sin. I repent tomorrow.",
+        "The light says: too easy."
+      ]
+    },
+    {
+      "triggerId": "bossHeartGet",
+      "heroClass": "Assassin",
+      "lines": [
+        "Stole your heart. Literally.",
+        "You dropped this.",
+        "Shh... let me show off in peace.",
+        "Behind you! ...Too late."
+      ]
+    },
+    {
+      "triggerId": "bossHeartGet",
+      "heroClass": "Dragon Knight",
+      "lines": [
+        "You call that a boss? I call it a snack.",
+        "My dragon wants seconds!",
+        "Bow down! ...Oh. You already did.",
+        "Who is next? Form a line!"
+      ]
     }
   ]
 }

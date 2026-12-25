@@ -438,7 +438,7 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             clearCount++;
-            bool heartDropped = TryRollBossHeartDropFromDungeon();
+            bool heartDropped = TryRollBossHeartDropFromDungeon(fallen);
             BossVictoryBossDefeatNotifyBridge.TryShow(new BossVictoryShowRequest
             {
                 BossId = fallen != null && fallen.FloorBoss != null ? fallen.FloorBoss.Id : $"BOSS_T{Mathf.Clamp(currentFloor, 1, 3)}",
@@ -942,7 +942,7 @@ namespace FantasyMerchant.Combat.Dungeon
             pickup.Initialize(itemId, amount, inventory);
         }
 
-        private bool TryRollBossHeartDropFromDungeon()
+        private bool TryRollBossHeartDropFromDungeon(SimpleEnemy fallen)
         {
             if (bossHeartManager == null)
             {
@@ -964,7 +964,7 @@ namespace FantasyMerchant.Combat.Dungeon
             string bossId = $"BOSS_T{bossTier}";
             bool granted = bossHeartManager.TryRollAndGrant(
                 bossId,
-                new DropContext { DungeonFloor = currentFloor, PlayerProxy = playerStats },
+                new DropContext { DungeonFloor = currentFloor, PlayerProxy = playerStats, FellAt = fallen != null ? fallen.transform.position : null },
                 "DungeonClear");
 
             // heart=False is the normal result: the table is 10/8/6%. What this line proves is that the

@@ -131,6 +131,7 @@ namespace FantasyMerchant.Combat.BossHeart
                 FantasyMerchant.Inventory.BossHeartHeroBagGrantBridge.TryGrantToActiveHeroBag(
                     data.HeartId, 1, inventory);
                 pityByBossId[bossId] = 0;
+                HeartJoy.Begin(data.HeartId, context?.FellAt);
                 if (!firstHeartGranted)
                 {
                     firstHeartGranted = true;

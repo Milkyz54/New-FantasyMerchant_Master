@@ -3,7 +3,7 @@ using UnityEngine;
 namespace FantasyMerchant.World
 {
     /// <summary>What a hero's arms can be seen doing.</summary>
-    public enum WorldToil { Chop, Reap, Pour, Cast, Reach, Sow, Pick, Stroke, Feed, Pat, Strike }
+    public enum WorldToil { Chop, Reap, Pour, Cast, Reach, Sow, Pick, Stroke, Feed, Pat, Strike, Cheer }
 
     /// <summary>
     /// Moves a hero's arms and what is in their hands. The figure is drawn in seventeen pictures (folk.py: WORK); a tool is its bag picture,
@@ -98,14 +98,45 @@ namespace FantasyMerchant.World
         private static readonly Feat Assassin = new(.12f, 1.1f, .34f, new(.05f, Out, -45f), new(.1f, Wind, 44f), new(.15f, Through, -96f), new(.2f, High, 30f), new(.26f, Out, -45f), new(.36f, Through, -100f));
         private static readonly Feat Dragon = new(.95f, .45f, .24f, new(.05f, Low, -45f), new(.14f, High, 0f), new(.32f, Out, -58f), new(.38f, Front, -40f));
 
+        /// <summary>What a hero does with a boss's heart: the arms, the hops (when, for how long, how high) and when the figure turns round.</summary>
+        private readonly struct Dance
+        {
+            public readonly Beat[] Beats;
+            public readonly Vector3[] Hops;
+            public readonly float[] Turns;
+
+            public Dance(Beat[] beats, Vector3[] hops, params float[] turns) => (Beats, Hops, Turns) = (beats, hops, turns);
+        }
+
+        /// <summary>How long every dance lasts. The heart is up in the air from <see cref="HeartUp"/> on, for as long as the hero has something to say.</summary>
+        public const float CheerSeconds = 4.2f, HeartUp = 1.5f;
+
+        // A jig with a shake of the hips; two chest-high leaps; a spin on the heel; round and round; down in thanks, then not so humble; here, there and
+        // everywhere; the highest leap of all and a stamp that shakes the ground.
+        private static readonly Dance Jig = new(new Beat[] { new(.16f, Near), new(.62f, Up), new(.76f, Here), new(.9f, There), new(1.04f, Here), new(1.18f, There), new(1.34f, Near), new(CheerSeconds, Up) },
+            new Vector3[] { new(.16f, .42f, .5f), new(1.34f, .4f, .55f), new(1.9f, .3f, .22f), new(2.3f, .3f, .22f), new(2.7f, .3f, .22f) }, .76f, .9f, 1.04f, 1.18f, 2.3f, 2.7f);
+        private static readonly Dance Leaps = new(new Beat[] { new(.16f, Near), new(.66f, High), new(.8f, Near), new(1.3f, High), new(1.44f, Near), new(CheerSeconds, Up) },
+            new Vector3[] { new(.16f, .5f, .8f), new(.8f, .5f, .9f), new(1.44f, .5f, 1f), new(2.3f, .26f, .2f), new(2.6f, .26f, .2f) }, .8f, 1.44f);
+        private static readonly Dance Heel = new(new Beat[] { new(.14f, Front), new(.5f, Drawn), new(.62f, Near), new(1.2f, Up), new(1.36f, Near), new(CheerSeconds, Up) },
+            new Vector3[] { new(.62f, .5f, .6f), new(1.36f, .4f, .5f), new(2.1f, .28f, .2f), new(2.9f, .28f, .2f) }, .7f, .8f, .9f, 1f, 2.1f, 2.9f);
+        private static readonly Dance Whirl = new(new Beat[] { new(.2f, Near), new(CheerSeconds, Up) },
+            new Vector3[] { new(.2f, 1.3f, .75f), new(2.2f, .3f, .2f), new(2.8f, .3f, .2f) }, .3f, .42f, .54f, .66f, .78f, .9f, 1.02f, 1.14f, 1.26f, 1.38f);
+        private static readonly Dance Thanks = new(new Beat[] { new(.12f, Low), new(.95f, Press), new(1.06f, Near), new(CheerSeconds, Up) },
+            new Vector3[] { new(1.06f, .5f, .8f), new(1.8f, .26f, .24f), new(2.1f, .26f, .24f), new(2.4f, .26f, .24f) });
+        private static readonly Dance Flicker = new(new Beat[] { new(.1f, Wind), new(.24f, Out), new(.38f, Wind), new(.52f, Out), new(.66f, Wind), new(.8f, Out), new(.98f, Near), new(CheerSeconds, Up) },
+            new Vector3[] { new(.1f, .14f, .2f), new(.38f, .14f, .2f), new(.66f, .14f, .2f), new(.98f, .4f, .7f), new(2.5f, .24f, .16f) }, .24f, .52f, .8f, 2.5f);
+        private static readonly Dance Stamp = new(new Beat[] { new(.2f, Near), new(.86f, High), new(1.2f, Through), new(1.34f, Near), new(CheerSeconds, Up) },
+            new Vector3[] { new(.2f, .66f, 1.35f), new(1.34f, .4f, .5f), new(2.4f, .3f, .24f) }, 2.4f);
+
         private WorldArtSkin skin;
         private Feat feat;
+        private Dance dance;
         private Vector2 leap;
         private SpriteRenderer tool;
         private WorldToil how;
         private Beat[] beats;
         private string held;
-        private float started, side;
+        private float started, side, faced;
         private int beat, bites;
         private bool coming, leaving;
         private Vector2 grip, stood, work, shift, goal;
@@ -125,7 +156,7 @@ namespace FantasyMerchant.World
 
         private bool WalkedAway => ((Vector2)transform.parent.position - stood).sqrMagnitude > WalkedOff * WalkedOff;
 
-        private static bool Unhurried(WorldToil how) => how is WorldToil.Pour or WorldToil.Sow or WorldToil.Pick or WorldToil.Stroke or WorldToil.Feed or WorldToil.Pat;
+        private static bool Unhurried(WorldToil how) => how is WorldToil.Pour or WorldToil.Sow or WorldToil.Pick or WorldToil.Stroke or WorldToil.Feed or WorldToil.Pat or WorldToil.Cheer;
 
         // Seconds until the tool meets what it is meant for, or the hands have done what shows.
         private static float BlowAfter(WorldToil how) => how switch
@@ -157,7 +188,7 @@ namespace FantasyMerchant.World
         /// </summary>
         public static void Strike(GameObject host, string hero, string weapon, Vector2 at, bool back = false, bool great = false)
         {
-            if (WorldArtSkin.Of(host) is { } skin && skin.TryGetComponent<WorldArms>(out var arms) && arms.Busy && arms.how != WorldToil.Strike) return;
+            if (WorldArtSkin.Of(host) is { } skin && skin.TryGetComponent<WorldArms>(out var arms) && arms.Busy && arms.how is not (WorldToil.Strike or WorldToil.Cheer)) return;
             Work(host, WorldToil.Strike, "i_" + weapon, at);
             if (WorldArtSkin.Of(host) is not { } figure || !figure.TryGetComponent(out arms) || arms.how != WorldToil.Strike || arms.beats == null) return;
             arms.beats = back
@@ -170,6 +201,23 @@ namespace FantasyMerchant.World
             }
             arms.grip = hero switch { "HR002" => Riser, "HR003" or "HR006" => Shaft, _ => Handle };
         }
+
+        /// <summary>The hero dances with a thing in their hands, each in their own way. False when this figure has no arms, or both are full.</summary>
+        public static bool Cheer(GameObject host, string hero, string thing)
+        {
+            if (WorldArtSkin.Of(host) is not { } skin || WorldArt.Frames(skin.Id + Suffix).Length < Hands.Length) return false;
+            if (skin.TryGetComponent<WorldArms>(out var arms) && arms.Busy && arms.how is not (WorldToil.Strike or WorldToil.Cheer)) return false;
+            Work(host, WorldToil.Cheer, thing, host.transform.position);
+            arms = skin.GetComponent<WorldArms>();
+            arms.dance = hero switch { "HR001" => Leaps, "HR002" => Heel, "HR003" => Whirl, "HR004" => Thanks, "HR005" => Flicker, "HR006" => Stamp, _ => Jig };
+            arms.beats = arms.dance.Beats;
+            arms.faced = arms.side;
+            arms.tool.sortingOrder = skin.Picture.sortingOrder + 1;
+            return true;
+        }
+
+        /// <summary>In the middle of a dance.</summary>
+        public static bool Cheering(GameObject host) => WorldArtSkin.Of(host) is { } skin && skin.TryGetComponent<WorldArms>(out var arms) && arms.how == WorldToil.Cheer && arms.Busy;
 
         /// <summary>Puts a figure that is in the middle of a leap back where the hero stands.</summary>
         public static void Land(GameObject host)
@@ -200,7 +248,7 @@ namespace FantasyMerchant.World
             work = at;
             float across = at.x - stood.x;
             side = Mathf.Abs(across) > .05f ? Mathf.Sign(across) : skin.Picture.flipX ? -1f : 1f;
-            grip = how switch { WorldToil.Pour => Bail, WorldToil.Pick => new Vector2(12f, 21f), WorldToil.Feed => new Vector2(12f, 21f), _ => Handle };
+            grip = how switch { WorldToil.Pour => Bail, WorldToil.Pick => new Vector2(12f, 21f), WorldToil.Feed or WorldToil.Cheer => new Vector2(12f, 21f), _ => Handle };
             if (!tool)
             {
                 tool = new GameObject(ToolName).AddComponent<SpriteRenderer>();
@@ -283,11 +331,27 @@ namespace FantasyMerchant.World
                 float up = Mathf.Clamp01(age / feat.Lands), away = Mathf.Clamp01(age / feat.Lands) * (1f - Mathf.InverseLerp(feat.Lands, beats[^1].Until, age));
                 Leap(new Vector2(Mathf.Round(side * feat.Ahead * away * WorldArt.PixelsPerUnit), Mathf.Round(feat.High * 4f * up * (1f - up) * WorldArt.PixelsPerUnit)) / WorldArt.PixelsPerUnit);
             }
+            if (how == WorldToil.Cheer) Dancing(age);
             leaving = age >= beats[^1].Until;                                  // from the next frame on it goes back to where the hero is
             int now = 0;
             while (now < beats.Length - 1 && age >= beats[now].Until) now++;
             while (beat < now) Meet(beats[++beat]);
             Hold(beats[now], poses, age);
+        }
+
+        private void Dancing(float age)
+        {
+            float high = 0f;
+            foreach (Vector3 hop in dance.Hops)
+            {
+                float t = (age - hop.x) / hop.y;
+                if (t is > 0f and < 1f) high = hop.z * 4f * t * (1f - t);
+            }
+            Leap(new Vector2(0f, Mathf.Round(high * WorldArt.PixelsPerUnit) / WorldArt.PixelsPerUnit));
+            int turned = 0;
+            foreach (float turn in dance.Turns) if (age >= turn) turned++;
+            side = turned % 2 == 0 ? faced : -faced;
+            skin.Picture.flipX = side < 0f;
         }
 
         // One step on the way; true once there.
@@ -314,6 +378,7 @@ namespace FantasyMerchant.World
                 held = Vector2.Lerp(grip, new Vector2(12f, 14f), down);
                 if (stowing) tool.sortingOrder = skin.Picture.sortingOrder - 1; // down behind the head
             }
+            else if (how == WorldToil.Cheer) tool.transform.localScale = Vector3.one * (1f + .16f * Mathf.Max(0f, Mathf.Sin(age * 9f)));       // it still beats
             else if (how == WorldToil.Feed) hand.y -= 1f;
             Vector2 place = (hand - Foot) / WorldArt.PixelsPerUnit, inHand = (held - ToolFoot) / WorldArt.PixelsPerUnit;
             if (how == WorldToil.Feed) inHand = Vector2.zero;                  // a handful stands on its own lower edge

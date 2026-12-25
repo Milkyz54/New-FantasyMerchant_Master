@@ -10,7 +10,9 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            BossVictoryPanel.Show(request);
+            // The window covers the hero, so it lets them be happy about a heart first.
+            if (request.HeartDropped) FantasyMerchant.Combat.BossHeart.HeartJoy.After(() => BossVictoryPanel.Show(request));
+            else BossVictoryPanel.Show(request);
         }
     }
 }

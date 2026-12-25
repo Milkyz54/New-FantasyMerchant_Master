@@ -121,9 +121,9 @@ def stage(p):
     k.ball(SCARLET, 12, 132, 5.4, 7, rz=6); q.fire(); column = kit.im; return column
 
 
-def swag():
+def swag(w=208):
     """The valance over the stage, in five deep folds with a gold fringe."""
-    w = 208; kit.begin(w, 58); p = kit.im.load()
+    kit.begin(w, 58); p = kit.im.load()
     for x in range(w):
         t = x / (w - 1) * 5; i = min(4, int(t)); f = t - i; deep = 26 + 22 * math.sin(f * math.pi) * (1 if i != 2 else 1.18)
         for y in range(int(deep)):
@@ -404,14 +404,14 @@ def lamps():
     kit.im = lamp_(); hold('lamp')
 
 
-def pack():
+def pack(sheet='Honours'):
     wide = 1024; x = y = tall = 0; at = {}
     for n in sorted(order, key=lambda k: (-kinds[k].height, -kinds[k].width)):
         w, h = kinds[n].size
         if x + w + 2 > wide: x, y, tall = 0, y + tall + 2, 0
         at[n] = (x, y); x += w + 2; tall = max(tall, h)
-    high = (y + tall + 4) // 4 * 4; out = Image.new('RGBA', (wide, high)); [out.paste(kinds[n], q) for n, q in at.items()]; out.save(os.path.join(OUT, 'Honours.png'), optimize=True)
-    with open(os.path.join(OUT, 'Honours.txt'), 'w') as f: f.writelines('%s %d %d %d %d\n' % (n, *at[n], *kinds[n].size) for n in order)
+    high = (y + tall + 4) // 4 * 4; out = Image.new('RGBA', (wide, high)); [out.paste(kinds[n], q) for n, q in at.items()]; out.save(os.path.join(OUT, sheet + '.png'), optimize=True)
+    with open(os.path.join(OUT, sheet + '.txt'), 'w') as f: f.writelines('%s %d %d %d %d\n' % (n, *at[n], *kinds[n].size) for n in order)
     print(len(order), 'pictures,', wide, 'x', high)
 
 
