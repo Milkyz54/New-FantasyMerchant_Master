@@ -133,7 +133,7 @@ namespace FantasyMerchant.City
             }
 
             WorldArtSkin.Perform(ape, WorldAct.Roar, 1.3f, front.x);
-            Say(ape, real != null ? "Time is up! A debt is a debt!" : "Where is my gold?");
+            Say(ape, real != null ? "Knock knock! Special delivery!" : "Where is my gold?");
             yield return new WaitForSeconds(1.4f);
 
             int blows = real != null ? LoanSharkApeVisit.BlowsNeeded : 1;
@@ -161,13 +161,13 @@ namespace FantasyMerchant.City
             {
                 WorldArtSkin.Perform(ape, WorldAct.Roar, 1.4f, front.x);
                 Say(ape, real != null || brokenName == null
-                    ? "Pay up, or I will be back tomorrow!"
-                    : $"I broke your {brokenName}. Pay up!");
+                    ? "Same time tomorrow? Bring gold!"
+                    : $"Your {brokenName}? Oops. Pay up!");
             }
 
             if (brokenName != null)
             {
-                UIManager.Instance?.ShowGlobalStatus($"Ape broke your {brokenName}. Repair it, and pay the loan before the next visit.");
+                UIManager.Instance?.ShowGlobalStatus($"Ape broke your {brokenName} and left no tip. Repair it, and pay the loan before he comes back.");
             }
 
             yield return new WaitForSeconds(1.6f);

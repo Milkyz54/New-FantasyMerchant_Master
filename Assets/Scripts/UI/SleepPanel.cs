@@ -209,6 +209,17 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            // The money lender has his say while the day can still be saved, not once it is over.
+            if (!dayAdvancedForPendingSleep)
+            {
+                EnsureApeWarningPanel();
+                if (apeWarningPanel != null && (apeWarningPanel.IsAsking
+                    || apeWarningPanel.TryShowBeforeSummary(ShowDailySummaryBeforeSleep, ShowDailySummaryBeforeSleep)))
+                {
+                    return;
+                }
+            }
+
             ShowDailySummaryBeforeSleep();
         }
 
@@ -524,13 +535,7 @@ namespace FantasyMerchant.UI
                 pendingSleepAfterSummary = true;
             };
 
-            FantasyMerchant.Core.DelinquencySystem delinquencySystem = UnityEngine.Object.FindFirstObjectByType<FantasyMerchant.Core.DelinquencySystem>();
-            bool warningShown = apeWarningPanel != null &&
-                apeWarningPanel.TryShowBeforeSummary(showSummaryAction, BeginSleepAfterSummary);
-            if (!warningShown)
-            {
-                showSummaryAction();
-            }
+            showSummaryAction();
         }
 
         private void BeginSleepAfterSummary()

@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.Linq;
+using FantasyMerchant.Core;
 using FantasyMerchant.Environment;
 using FantasyMerchant.House;
 using FantasyMerchant.Player;
@@ -17,6 +18,7 @@ namespace FantasyMerchant.Tests.PlayMode
     public sealed class HouseCorgiPlayModeTests
     {
         private float pace = 1f;
+        private GameBootstrapper[] games = System.Array.Empty<GameBootstrapper>();
 
         [UnitySetUp]
         public IEnumerator Open()
@@ -27,11 +29,17 @@ namespace FantasyMerchant.Tests.PlayMode
             for (int i = 0; i < 60; i++) yield return null;
             Time.timeScale = 1f;
             PlayerPrefs.DeleteKey(HouseCorgiRules.PlayerPrefsKey);
+            // Today's meals are still to come, whoever fed it before.
+            typeof(HouseCorgi).GetField("mealEaten", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, -1);
+            // This test sets the clock by hand. The game's own hour, which the clock follows, would now and then turn it back to day.
+            games = Object.FindObjectsByType<GameBootstrapper>(FindObjectsSortMode.None).Where(g => g.enabled).ToArray();
+            foreach (GameBootstrapper game in games) game.enabled = false;
         }
 
         [UnityTearDown]
         public IEnumerator Leave()
         {
+            foreach (GameBootstrapper game in games) if (game) game.enabled = true;
             Time.timeScale = pace;
             PlayerPrefs.DeleteKey(HouseCorgiRules.PlayerPrefsKey);
             Scene last = SceneManager.GetActiveScene();
@@ -51,7 +59,20 @@ namespace FantasyMerchant.Tests.PlayMode
         private static IEnumerator Until(System.Func<bool> done, float seconds, string what)
         {
             for (float end = Time.realtimeSinceStartup + seconds; !done() && Time.realtimeSinceStartup < end;) yield return null;
-            Assert.IsTrue(done(), what);
+            if (!done()) Assert.Fail($"{what} (now: {(Object.FindFirstObjectByType<HouseCorgi>() is { } dog ? dog.Pose : "no dog")})");
+        }
+
+        // A hero set down inside a table is pushed out of it, metres away. In the game nobody gets in there; the test must not either.
+        private static bool RoomBeside(Vector2 dog, Rect ground, Collider2D own, out Vector2 spot)
+        {
+            foreach (float up in new[] { 0f, .3f, -.3f, .6f, -.6f })
+                foreach (float side in dog.x > ground.center.x ? new[] { -1f, 1f } : new[] { 1f, -1f })
+                {
+                    spot = dog + new Vector2(side * Mathf.Sqrt(1f - up * up), up);
+                    if (ground.Contains(spot) && !WorldMovementTagBlockingRules.OverlapsSolid(spot, .52f, own)) return true;
+                }
+            spot = default;
+            return false;
         }
 
         [UnityTest]
@@ -87,8 +108,10 @@ namespace FantasyMerchant.Tests.PlayMode
             var hero = PlayerStats.Instance;
             var body = hero.GetComponent<Rigidbody2D>();
             Assert.IsFalse(WorldMovementTagBlockingRules.OverlapsSolid(corgi.transform.position, .1f, hero.GetComponent<Collider2D>()) && ground.Contains(corgi.transform.position), "it stands in the way");
-            body.position = corgi.transform.position + new Vector3(corgi.transform.position.x > ground.center.x ? -1f : 1f, 0f);
-            hero.transform.position = body.position;
+            Vector2 beside = default;
+            yield return Until(() => RoomBeside(corgi.transform.position, ground, hero.GetComponent<Collider2D>(), out beside), 25f, "nobody can stand beside it");
+            body.position = beside;
+            hero.transform.position = beside;
             yield return null;
             int coins = FantasyMerchant.Economy.LedgerSystem.Instance ? FantasyMerchant.Economy.LedgerSystem.Instance.Gold : 0;
             corgi.Stroke();

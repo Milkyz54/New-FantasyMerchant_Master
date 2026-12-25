@@ -17,6 +17,8 @@ namespace FantasyMerchant.UI
         /// <summary>Zincrae listens to the heart; the heart rises and bursts into light; the shapes run past until one stays; it stands there for a breath.</summary>
         public const float Listening = 5.6f, Rising = 1.1f, Running = 4.4f, Holding = .7f;
         public const float CallSeconds = Rising + Running + Holding, FlashSeconds = .5f;
+        /// <summary>First only the eyes of the one who comes: a slit that opens, a long look, and it bursts.</summary>
+        public const float Eyes = 1.25f, EyesOpen = .16f, EyesHigh = 92f;
         /// <summary>An answer to the result is heard from here on, so that one press too many does not close it.</summary>
         public const float ReadAfter = .8f;
         /// <summary>At least this many shapes run past.</summary>
@@ -82,6 +84,25 @@ namespace FantasyMerchant.UI
             float t = Mathf.Repeat(seconds, every) / every;
             return Mathf.Clamp01(Bump(t, .12f, .10f) + .6f * Bump(t, .34f, .09f));
         }
+
+        /// <summary>How large the one who comes is drawn, this long after stepping out: far too near at first, then a little too small, then right.</summary>
+        public static float Landing(float seconds)
+        {
+            float t = Mathf.Clamp01(seconds / .42f) - 1f;
+            return 1f - .9f * (t * t * (2.4f * t + 1.4f));
+        }
+
+        /// <summary>What drifts past each of them: how fast to the right and down (pictures' pixels a second), and how far it sways.</summary>
+        public static (float right, float down, float sway) Drift(string hero) => hero switch
+        {
+            "HR001" => (10f, -46f, 5f),       // sparks fly up
+            "HR002" => (-34f, 26f, 16f),      // leaves on the wind
+            "HR003" => (4f, -9f, 3f),         // stars hang in the air
+            "HR004" => (-7f, 21f, 18f),       // feathers sink
+            "HR005" => (62f, 17f, 9f),        // petals are swept along
+            "HR006" => (6f, -66f, 7f),        // flames leap
+            _ => (0f, -20f, 9f)
+        };
 
         private static float Bump(float t, float at, float wide) => Mathf.Clamp01(1f - Mathf.Abs(t - at) / wide);
     }

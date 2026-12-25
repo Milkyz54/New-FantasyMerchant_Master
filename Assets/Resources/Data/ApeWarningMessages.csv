@@ -1,5 +1,19 @@
-overdue_days,message_en
-0,
-1,Don't forget your debt payment... Ape can wait a little longer.
-2,Hey! When will you pay? Ape is getting impatient.
-3,Time's up!! Ape is coming!!
+overdue_days,message_en,when,stamp,later_en
+0,,,,
+1,Good morning my favourite customer! You forgot something yesterday. It is round. It is gold. It is MINE.,morning,tiny,Oops. Later!
+1,I counted my coins twice last night. Yours were not there. I am not angry. My hammer is a little sad.,morning,tiny,Poor hammer
+2,Two days! I told my hammer all about you. It would love to meet your shops.,morning,waiting,Say hi for me
+2,I took a walk past your town yesterday. Lovely windows. Very... breakable.,morning,waiting,Walk faster
+3,Last call! Pay today or I visit your town tomorrow. I bring my own hammer. No need to make tea.,morning,last,I feel lucky
+3,Tomorrow is smashing day! I already polished my good shoes. Only gold can cancel it.,morning,last,I feel lucky
+4,Knock knock! Your {building} is first on my list. Do not get up. I let myself in.,hammer,hammer,Come at me!
+4,Rise and shine! I am off to see your {building}. Tell everyone inside to wear a helmet.,hammer,hammer,Come at me!
+4,I came to smash something and you own nothing left to smash. I am almost sorry for you. Almost.,empty,hammer,That hurts
+3,Going to bed without paying? Sweet dreams! No gold by morning and you wake up to a loud KNOCK.,bedtime,smash,Good night!
+4,Still no gold? Then I come again tomorrow. One building a day. My arm loves the exercise.,bedtime,smash,Good night!
+0,Paid in full! I always said you were my favourite. Come back soon and borrow more. Please.,paid,paid,Bye Ape!
+0,Paid in full! But my arm was already on its way. Your {building} needs a repair. Nothing personal!,late,paid,Bye Ape!
+0,You have {gold} G. I asked for {debt} G. I can count. Can you?,short,nogold,Back to work
+0,LOOK BUSY!,road,,
+4,Polishing his hammer...,road,,
+7,Ape is on his way.,road,,

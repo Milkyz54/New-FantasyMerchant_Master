@@ -15,6 +15,10 @@ namespace FantasyMerchant.Core
     public class SleepSequence : MonoBehaviour
     {
         private static SleepSequence _instance;
+
+        /// <summary>From giving out until the hero stands in the new morning.</summary>
+        public static bool IsRunning { get; private set; }
+
         private Image _fadeOverlay;
 
         /// <summary>EditMode tests: multiply fade durations (default 1). Reset after tests.</summary>
@@ -38,6 +42,7 @@ namespace FantasyMerchant.Core
                 _instance = go.AddComponent<SleepSequence>();
             }
 
+            IsRunning = true;
             _instance.StartCoroutine(_instance.RunSequence(dayIndexAtCollapse));
         }
 
@@ -137,6 +142,7 @@ namespace FantasyMerchant.Core
             CaptureMorningBaseline(cycle, ledger);
             SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneBeforeWakeFadeOut);
             yield return Fade(1f, 0f, 1f);
+            IsRunning = false;
             OnWakeFadeToClearComplete?.Invoke();
             SleepSaveOrdering.Mark(SleepSaveOrdering.MilestoneAfterWakeFadeOut);
         }
@@ -178,6 +184,7 @@ namespace FantasyMerchant.Core
         {
             if (_instance == this)
             {
+                IsRunning = false;
                 _instance = null;
             }
         }

@@ -4,7 +4,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using FantasyMerchant.Combat.BossHeart;
+using FantasyMerchant.Economy;
 using FantasyMerchant.Hero;
+using FantasyMerchant.Inventory;
+using FantasyMerchant.NPC;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using FantasyMerchant.World;
@@ -77,14 +80,18 @@ namespace FantasyMerchant.Tests.PlayMode
                 HeartJoy.After(() => told = true);
                 Assert.IsTrue(HeartJoy.On, id);
                 bool danced = false, early = false;
+                float widest = 0f;
+                Transform show = GameObject.Find("__HeartJoy").transform;
                 for (int i = 0; i < 100 && HeartJoy.On; i++)
                 {
                     yield return null;
                     danced |= WorldArms.Cheering(hero);
+                    foreach (Transform bit in show) if (bit.name == "Scrap") widest = Mathf.Max(widest, bit.localScale.x);
                     early |= told && HeartJoy.On;
                 }
 
                 Assert.IsTrue(danced, id + " stands still");
+                Assert.AreEqual(2f / WorldArt.PixelsPerUnit, widest, 1e-4f, "a scrap of paper is two dots wide from its first frame on");
                 Assert.IsNotEmpty(HeartJoy.Line, id + " says nothing");
                 Assert.IsFalse(early, "the window of the victory must wait until the dance is over");
                 Assert.IsTrue(told, "the window of the victory never comes");
@@ -148,6 +155,42 @@ namespace FantasyMerchant.Tests.PlayMode
             Way("Close").onClick.Invoke();
             yield return Run(3f, () => !SummonScene.IsVisible);
             Assert.AreEqual(1f, Time.timeScale);
+        }
+
+        /// <summary>From a heart that a boss really drops to the hero on the stage, through Zincrae.</summary>
+        [UnityTest]
+        public IEnumerator Zincrae_TakesTheHeart_AndTheSceneShowsWhatWasDrawn([Values(true, false)] bool comes)
+        {
+            HeroUnlockStateSystem unlock = HeroUnlockStateSystem.Instance;
+            unlock.ApplyUnlockedHeroIds(new[] { "HR000" }, "HR000");
+            ZincraeFriendshipSystem friend = ZincraeFriendshipSystem.Instance;
+            Assert.IsTrue(friend && InventorySystem.Instance);
+            int hearts = friend.CurrentHearts;
+            bool told = friend.FriendshipMaxCutscenePlayed, full = friend.ZincraeFriendshipFull;
+            friend.ApplySavedState(10, true, true);
+            ZincraeBossHeartVisitRollBridge.BeginZincraeVisit();
+            int before = ZincraeBossHeartInventoryBridge.GetAvailableCount();
+            InventorySystem.Instance.AddItem(BossHeartItemRules.HeartT1, 1);
+            try
+            {
+                Assert.AreEqual(before + 1, ZincraeBossHeartInventoryBridge.GetAvailableCount());
+                Assert.AreEqual(comes, ZincraeBossHeartGachaFlowBridge.TryRollBossHeartGacha(out _, out bool used, comes ? .01f : .99f));
+                Assert.IsTrue(used);
+                Assert.AreEqual(before, ZincraeBossHeartInventoryBridge.GetAvailableCount());
+                Assert.IsTrue(SummonScene.IsVisible);
+                if (comes) Assert.IsTrue(SummonScene.Hero != "HR000" && unlock.IsUnlocked(SummonScene.Hero), "won before the scene begins");
+                else Assert.IsNull(SummonScene.Hero);
+                yield return null;
+                Way("Skip").onClick.Invoke();
+                Way("Close").onClick.Invoke();
+                yield return Run(3f, () => !SummonScene.IsVisible);
+                Assert.AreEqual(1f, Time.timeScale);
+            }
+            finally
+            {
+                ZincraeBossHeartVisitRollBridge.ResetForTests();
+                friend.ApplySavedState(hearts, full, told);
+            }
         }
 
         // ---- the hall ----------------------------------------------------------------------------------------------------------------------

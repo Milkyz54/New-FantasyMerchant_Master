@@ -8,7 +8,7 @@ namespace FantasyMerchant.World
     /// </summary>
     public static class HeroPortrait
     {
-        public const string Folder = "PixelArt/Heroes/", Merchant = "HR000", Zincrae = "zincrae";
+        public const string Folder = "PixelArt/Heroes/", Merchant = "HR000", Zincrae = "zincrae", Near = "large_";
         public const int Width = WeddingLook.StandWidth, Height = WeddingLook.StandHeight;
 
         private const byte Body = 30, Rim = 255;
@@ -39,6 +39,12 @@ namespace FantasyMerchant.World
             return (merchant[which], Whole);
         }
 
+        /// <summary>The same person half as large again, lit from behind (painted by splash.py). Null when there is none.</summary>
+        public static (Texture2D picture, Rect part) Large(string id, bool shut = false) => string.IsNullOrWhiteSpace(id) ? (null, Whole) : (Sheet(Near + id.Trim()), shut ? Shut : Open);
+
+        /// <summary>The outline of the large picture.</summary>
+        public static Texture2D LargeShade(string id) => string.IsNullOrWhiteSpace(id) ? null : Shade(Near + id.Trim());
+
         /// <summary>Only the outline of a hero nobody has met: dark, with a white rim where light would fall. Made to be coloured.</summary>
         public static Texture2D Shade(string id)
         {
@@ -48,19 +54,20 @@ namespace FantasyMerchant.World
             Texture2D from = Sheet(id);
             if (!from) return null;
             Color32[] all = from.GetPixels32();
-            var to = new Color32[Width * Height];
-            bool Solid(int x, int y) => x >= 0 && x < Width && y >= 0 && y < Height && all[y * from.width + x].a > 0;
-            for (int y = 0; y < Height; y++)
-                for (int x = 0; x < Width; x++)
+            int wide = from.width / 2, high = from.height;
+            var to = new Color32[wide * high];
+            bool Solid(int x, int y) => x >= 0 && x < wide && y >= 0 && y < high && all[y * from.width + x].a > 0;
+            for (int y = 0; y < high; y++)
+                for (int x = 0; x < wide; x++)
                 {
                     if (!Solid(x, y)) continue;
-                    bool edge = !Solid(x - 1, y) || !Solid(x + 1, y) || y + 1 < Height && !Solid(x, y + 1);
+                    bool edge = !Solid(x - 1, y) || !Solid(x + 1, y) || y + 1 < high && !Solid(x, y + 1);
                     Color32 p = all[y * from.width + x];
                     byte tone = edge ? Rim : (byte)(Body + (p.r + p.g + p.b) / 24);
-                    to[y * Width + x] = new Color32(tone, tone, tone, 255);
+                    to[y * wide + x] = new Color32(tone, tone, tone, 255);
                 }
 
-            var shade = new Texture2D(Width, Height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "Shade_" + id, hideFlags = HideFlags.DontSave };
+            var shade = new Texture2D(wide, high, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "Shade_" + id, hideFlags = HideFlags.DontSave };
             shade.SetPixels32(to);
             shade.Apply(false, false);
             return shades[id] = shade;

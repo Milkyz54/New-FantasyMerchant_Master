@@ -8,23 +8,25 @@ namespace FantasyMerchant.UI
 {
     /// <summary>
     /// Shows how a hero answers a boss's heart, or that nobody does, and then gives the game back. Zincrae listens to the heart, it bursts
-    /// into light, the shapes of all who could come run past in it, and one stays. The game stands still meanwhile. Skip or Esc goes straight
-    /// to the answer; what is shown was drawn and saved before. The pictures are painted by Doc/Dev/PixelArt/summon.py and heroes.py.
+    /// into light, the shapes of all who could come run past in it, and one stays. Its eyes open; then it lands in a place of its own. The game
+    /// stands still meanwhile. Skip or Esc goes straight to the answer; what is shown was drawn and saved before. The pictures are painted by
+    /// Doc/Dev/PixelArt/summon.py, splash.py and heroes.py.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class SummonScene : MonoBehaviour
     {
-        public enum Part { Listen, Call, Answer }
+        public enum Part { Listen, Call, Eyes, Answer }
 
         private const int Order = short.MaxValue - 3;
         private const float TopBar = 72f, WordsBar = 176f, Fade = .45f;                             // bars in reference pixels, four to a drawn one
         private const float Middle = 240f, Ground = 206f, Floor = 270f - WordsBar / 4f;             // the circle, and where the words begin, on the stage
         private const float Apart = 118f;                                                           // between two shapes that run past
-        private const int Sparks = 40;
-        private static readonly Vector2 InHands = new(243f, 178f), High = new(240f, 104f);          // where the heart is held, and where it bursts
+        private const int Sparks = 40, Behind = 24;                                                 // of the sparks, so many are behind the hero
+        private const float SeerLeft = 131f, SeerTop = 5f, HeroTop = 5f;                            // the large pictures on the stage
+        private static readonly Vector2 InHands = new(243f, 187f), High = new(240f, 104f);          // where the heart is held, and where it bursts
 
         private static readonly Color Gilt = new(1f, .85f, .48f), Dark = new(.05f, .04f, .12f);
-        private static readonly string[] Drop = { "back", "dark", "rays", "circle", "pillar", "zincrae", "shape:0", "shape:1", "shape:2", "hero", "heart" };
+        private static readonly string[] Drop = { "back", "dark", "sky", "rays", "circle", "wave", "pillar", "zincrae", "shape:0", "shape:1", "shape:2" }, Near = { "hero", "heart" }, Over = { "night", "eyes", "edge:0", "edge:1" };
 
         private static SummonScene live;
 
@@ -42,7 +44,7 @@ namespace FantasyMerchant.UI
         private float age, wordsAge, before = 1f, settledAt;
         private int left, rank, stays, highest, lamp, shown, spoken, ticked, starred;
         private float gone;
-        private bool leaving;
+        private bool leaving, skipped;
 
         public static bool IsVisible => live != null;
         public static Part Now => live ? live.part : Part.Listen;
@@ -88,9 +90,16 @@ namespace FantasyMerchant.UI
             stage.Direct = Move;
             Build();
             var layers = new List<StoryLayer>();
-            foreach (string actor in Drop) layers.Add(new StoryLayer(actor, StoryLayer.Move.Actor, 0f, 0f));
-            for (int i = 0; i < Sparks; i++) layers.Add(new StoryLayer("spark:" + i, StoryLayer.Move.Actor, 0f, 0f));
-            layers.Add(new StoryLayer("summon_front", StoryLayer.Move.Sway, 0f, 0f));
+            void Put(IEnumerable<string> actors) { foreach (string actor in actors) layers.Add(new StoryLayer(actor, StoryLayer.Move.Actor, 0f, 0f)); }
+            Put(Drop);
+            for (int i = 0; i < Sparks; i++)
+            {
+                if (i == Behind) Put(Near);
+                layers.Add(new StoryLayer("spark:" + i, StoryLayer.Move.Actor, 0f, 0f));
+            }
+
+            layers.Add(new StoryLayer("front", StoryLayer.Move.Actor, 0f, 0f));
+            Put(Over);
             Open(Part.Listen);
             stage.Show(new StoryPage { Id = "summon", Layers = layers.ToArray(), Dust = new Color(.80f, .86f, 1f, .7f), Rise = 9f });
             scene = (RectTransform)stage.transform.Find("Scene");
@@ -186,7 +195,8 @@ namespace FantasyMerchant.UI
             Place(words, answer ? 88f : 0f, answer ? 42f : WordsBar);
             Place(title, came ? 34f : 20f, came ? 56f : 60f);
             foreach (Image star in stars) star.enabled = came;
-            Say(part == Part.Call ? SummonRules.Calling : part == Part.Listen ? string.Empty : came ? SummonRules.Welcome(heroName) : SummonRules.Quiet);
+            Star();
+            Say(part == Part.Call ? SummonRules.Calling : part != Part.Answer ? string.Empty : came ? SummonRules.Welcome(heroName) : SummonRules.Quiet);
             if (!answer) return;
             lamp = came ? rank : SummonRules.Lights.Length - 1;
             title.text = came ? heroName : SummonRules.QuietTitle;
@@ -215,6 +225,7 @@ namespace FantasyMerchant.UI
         {
             if (part == Part.Answer) return;
             Open(Part.Answer);
+            skipped = true;
             settledAt = SummonRules.FlashSeconds;
             age = SummonRules.FlashSeconds;
         }
@@ -275,7 +286,11 @@ namespace FantasyMerchant.UI
             else if (part == Part.Call)
             {
                 Run();
-                if (age >= SummonRules.CallSeconds) Open(Part.Answer);
+                if (age >= SummonRules.CallSeconds) Open(hero != null && Art("summon_eyes_" + hero).Length > 0 ? Part.Eyes : Part.Answer);
+            }
+            else if (part == Part.Eyes)
+            {
+                if (age >= SummonRules.Eyes) Open(Part.Answer);
             }
             else Star();
 
@@ -285,7 +300,8 @@ namespace FantasyMerchant.UI
             Color tone = dark > 0f ? Color.black : Color.white;
             tone.a = Mathf.Clamp01(Mathf.Max(dark, white));
             veil.color = tone;
-            float shake = part == Part.Answer && hero != null ? Mathf.Clamp01(1f - age / .4f) : part == Part.Call ? Mathf.Clamp01((age - SummonRules.CallSeconds + SummonRules.Holding) / SummonRules.Holding) * .6f : 0f;
+            if (part == Part.Eyes) white = Mathf.Max(1f - age / .14f, (age - SummonRules.Eyes + .10f) / .10f);
+            float shake = part == Part.Answer && hero != null ? Mathf.Clamp01(1.5f - age / .4f) : part == Part.Call ? Mathf.Clamp01((age - SummonRules.CallSeconds + SummonRules.Holding) / SummonRules.Holding) * .6f : 0f;
             if (scene) scene.anchoredPosition = shake <= 0f ? Vector2.zero : new Vector2(Mathf.Round(3f * shake * Mathf.Sin(age * 71f)), Mathf.Round(3f * shake * Mathf.Sin(age * 93f)));
         }
 
@@ -365,6 +381,12 @@ namespace FantasyMerchant.UI
             switch (cut_ < 0 ? actor : actor.Substring(0, cut_))
             {
                 case "back": Put(raw, First("summon_back"), 0f, 0f, Color.white); break;
+                case "front": Put(raw, First("summon_front"), Mathf.Sin(t * .5f) * 1.5f, 0f, Faint(Color.white, part == Part.Answer && hero != null ? 0f : 1f)); break;
+                case "sky": Sky(raw, t); break;
+                case "wave": Wave(raw); break;
+                case "night": Put(raw, Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f), 0f, 0f, 480f, 270f, Faint(Dark, part == Part.Eyes ? .94f : 0f)); break;
+                case "eyes": Eyes(raw); break;
+                case "edge": Edge(raw, n); break;
                 case "dark": Night(raw); break;
                 case "rays": Rays(raw, t); break;
                 case "circle": Circle(raw, t); break;
@@ -406,8 +428,8 @@ namespace FantasyMerchant.UI
 
         private void Rays(RawImage raw, float t)
         {
-            float a = part == Part.Answer && hero != null ? Mathf.Clamp01((age - .05f) / .3f) * (.86f + .14f * Mathf.Sin(t * 2.3f)) : 0f;
-            Put(raw, Frame("summon_rays", t * 7f), 0f, 0f, Faint(Glow, a));
+            float a = part == Part.Answer && hero != null ? Mathf.Lerp(.95f, .26f, (age - .15f) / 1.3f) * (.86f + .14f * Mathf.Sin(t * 2.3f)) : 0f;
+            Put(raw, Frame("summon_rays", t * 7f), 0f, 0f, Faint(Color.Lerp(Glow, Color.white, .3f), a));
         }
 
         private void Circle(RawImage raw, float t)
@@ -416,7 +438,7 @@ namespace FantasyMerchant.UI
             {
                 Part.Listen => .10f + .22f * SummonRules.Beat(age, 1.15f),                          // it already answers the heart a little
                 Part.Call => Mathf.Lerp(.35f, 1f, age / SummonRules.Rising),
-                _ => hero != null ? .9f : Mathf.Lerp(.7f, 0f, age / 1.6f)
+                _ => hero != null ? 0f : Mathf.Lerp(.7f, 0f, age / 1.6f)
             };
             Texture2D picture = Frame("summon_circle", t * (part == Part.Call ? 14f : 6f));
             if (picture) Put(raw, picture, Middle - picture.width * .5f, Ground - picture.height * .5f, Faint(part == Part.Listen ? SummonRules.Lights[0] : Glow, a));
@@ -438,14 +460,15 @@ namespace FantasyMerchant.UI
             float a = part == Part.Listen ? 1f : part == Part.Call ? 1f - age / .5f : quiet ? Mathf.Clamp01((age - .7f) / .5f) : 0f;
             bool shut = part != Part.Answer ? age < SummonRules.Words[1].at - .1f || part == Part.Call : age < 2.6f || Mathf.Repeat(age, 3.6f) > 3.45f;      // she listens with her eyes shut
             float beat = part == Part.Listen ? SummonRules.Beat(age, 1.15f) : 0f;
-            (Texture2D picture, Rect of) = HeroPortrait.Get(HeroPortrait.Zincrae, shut);
-            Put(raw, picture, of, 150f, Floor - HeroPortrait.Height + 1f + Mathf.Round(.9f * Mathf.Sin(t * 1.6f)), HeroPortrait.Width, HeroPortrait.Height,
-                Faint(Color.Lerp(new Color(.86f, .84f, .96f), new Color(1f, .82f, .84f), beat), a));
+            (Texture2D picture, Rect of) = HeroPortrait.Large(HeroPortrait.Zincrae, shut);
+            if (picture) Put(raw, picture, of, SeerLeft, SeerTop + Mathf.Round(.9f * Mathf.Sin(t * 1.6f)), picture.width * .5f, picture.height,
+                Faint(Color.Lerp(new Color(.88f, .86f, .97f), new Color(1f, .86f, .90f), beat), a));
+            else raw.enabled = false;
         }
 
         private void Heart(RawImage raw)
         {
-            if (part == Part.Answer || part == Part.Call && age >= SummonRules.Rising) { raw.enabled = false; return; }
+            if (part != Part.Listen && (part != Part.Call || age >= SummonRules.Rising)) { raw.enabled = false; return; }
             bool rising = part == Part.Call;
             float up = rising ? Mathf.SmoothStep(0f, 1f, age / SummonRules.Rising) : 0f, beat = SummonRules.Beat(age, rising ? Mathf.Lerp(.6f, .18f, up) : 1.15f);
             Texture2D picture = Frame("summon_heart", Mathf.Round(beat * 2f));
@@ -468,12 +491,57 @@ namespace FantasyMerchant.UI
                 Faint(Color.Lerp(Glow, Color.white, .15f + .6f * only), Mathf.Clamp01(run / .2f) * (.25f + .75f * near) * (beside == 0 ? 1f : 1f - only)));
         }
 
+        // ---- the one who comes -------------------------------------------------------------------------------------------------------------
+
+        // A slit of light that opens on two eyes; they come a little nearer all the while.
+        private void Eyes(RawImage raw)
+        {
+            Texture2D picture = part == Part.Eyes ? First("summon_eyes_" + hero) : null;
+            if (!picture) { raw.enabled = false; return; }
+            float open = Slit, slide = Mathf.Round(46f * Mathf.Pow(1f - Mathf.Clamp01(age / .5f), 3f) - 7f * age), near = 1f + .05f * age;
+            float w = 1f / near, h = open / picture.height / near;
+            Put(raw, picture, new Rect((1f - w) * .5f - slide / 480f, (1f - h) * .5f, w, h), 0f, High.y + 18f - open * .5f, 480f, open, Color.white);
+        }
+
+        private float Slit => Mathf.Round(SummonRules.EyesHigh * Mathf.SmoothStep(.02f, 1f, age / SummonRules.EyesOpen) * .5f) * 2f;
+
+        private void Edge(RawImage raw, int n)
+        {
+            float half = Slit * .5f + 1f;
+            Put(raw, Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f), 0f, High.y + 18f + (n == 0 ? -half - 2f : half - 1f), 480f, 3f, Faint(Color.Lerp(Glow, Color.white, .25f), part == Part.Eyes ? 1f : 0f));
+        }
+
+        private float Since => skipped ? age : Mathf.Max(0f, age - .04f);
+
+        // The place that belongs to them; it comes to rest behind them and then sways a little the other way.
+        private void Sky(RawImage raw, float t)
+        {
+            Texture2D picture = part == Part.Answer && hero != null ? First("summon_sky_" + hero) : null;
+            if (!picture) { raw.enabled = false; return; }
+            float near = 1.03f + .22f * Mathf.Pow(1f - Mathf.Clamp01(Since / .7f), 3f), w = picture.width * near, h = picture.height * near;
+            Put(raw, picture, new Rect(0f, 0f, 1f, 1f), (480f - w) * .5f + 3f * Mathf.Sin(t * .6f), (270f - h) * .4f, w, h, Color.white);
+        }
+
+        // The ring that runs out from where they land.
+        private void Wave(RawImage raw)
+        {
+            Texture2D picture = First("summon_circle");
+            float since = Since, k = since / .55f;
+            if (!picture || part != Part.Answer || hero == null || k >= 1f) { raw.enabled = false; return; }
+            float w = picture.width * (.5f + 1.9f * k), h = picture.height * (.5f + 1.9f * k);
+            Put(raw, picture, new Rect(0f, 0f, 1f, 1f), Middle - w * .5f, Ground - 6f - h * .5f, w, h, Faint(Color.Lerp(Color.white, Glow, k), 1.2f * (1f - k)));
+        }
+
         private void Answers(RawImage raw, float t)
         {
             if (part != Part.Answer || hero == null) { raw.enabled = false; return; }
-            float grown = Mathf.Clamp01((age - .04f) / .36f), hop = Mathf.Round(10f * Mathf.Sin(grown * Mathf.PI)), breath = Mathf.Round(.9f * Mathf.Sin(t * 1.7f));
-            (Texture2D picture, Rect of) = HeroPortrait.Get(hero, Mathf.Repeat(age, 3.3f) > 3.14f);
-            Put(raw, picture, of, Middle - HeroPortrait.Width * .5f, Floor - HeroPortrait.Height + 1f + breath - (grown < 1f ? hop : 0f), HeroPortrait.Width, HeroPortrait.Height, Color.white);
+            (Texture2D picture, Rect of) = HeroPortrait.Large(hero, Mathf.Repeat(age, 3.3f) > 3.14f);
+            if (!picture) (picture, of) = HeroPortrait.Get(hero);
+            float wide = picture.width * of.width, high = picture.height, near = SummonRules.Landing(Since), top = picture.height > HeroPortrait.Height ? HeroTop : Floor - high + 1f;
+            bool shape = Since < .13f;                                                              // for a moment only a shape of light
+            if (shape && HeroPortrait.LargeShade(hero) is { } shade) (picture, of) = (shade, new Rect(0f, 0f, 1f, 1f));
+            float w = wide * near, h = high * near, breath = near == 1f ? Mathf.Round(1.2f * Mathf.Sin(t * 1.7f)) : 0f;
+            Put(raw, picture, of, Middle - w * .5f - 3f, top + (high - h) * .45f + breath, w, h, shape ? Color.Lerp(Glow, Color.white, .7f) : Color.white);
         }
 
         // Before: motes that rise in the light. After: what the light bursts into. Nobody came: a little ash.
@@ -482,23 +550,11 @@ namespace FantasyMerchant.UI
             float a = Mathf.Repeat(n * .6180f, 1f), b = Mathf.Repeat(n * .7549f, 1f), x, y, alpha;
             if (part == Part.Answer && hero != null)
             {
-                float since = age - .05f, first = 1.5f;
-                if (since < first)
-                {
-                    float way = a * Mathf.PI * 2f, far = (60f + 190f * b) * (1f - Mathf.Pow(1f - Mathf.Clamp01(since / first), 3f));
-                    x = Middle + Mathf.Cos(way) * far * 1.25f;
-                    y = 118f + Mathf.Sin(way) * far * .8f + 26f * since * since;
-                    alpha = Mathf.Clamp01(since * 20f) * Mathf.Clamp01((first - since) * 2f);
-                }
-                else
-                {
-                    float life = Mathf.Repeat(since * (.18f + .12f * b) + a, 1f);
-                    x = 20f + 440f * a + 9f * Mathf.Sin(since * 1.3f + n);
-                    y = 10f + life * 214f;
-                    alpha = Mathf.Sin(life * Mathf.PI) * (.5f + .5f * Mathf.Sin(since * 7f + n * 2f)) * Mathf.Clamp01(since - first);
-                }
+                Mote(raw, n, a, b);
+                return;
             }
-            else if (part == Part.Call)
+
+            if (part == Part.Call)
             {
                 float life = Mathf.Repeat(age * (.5f + .7f * b) + a, 1f), wide = Running < 0f ? 150f * (1f - age / SummonRules.Rising * .8f) : 84f;     // drawn in, then carried up
                 x = Middle + Mathf.Sin(a * 40f + age * 2.4f) * wide * (.3f + .7f * b);
@@ -515,6 +571,22 @@ namespace FantasyMerchant.UI
 
             float size = n % 5 == 0 ? 3f : n % 2 == 0 ? 2f : 1f;
             Put(raw, Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f), x, y, size, size, Faint(Color.Lerp(Glow, Color.white, .45f), alpha));
+        }
+
+        // Thrown out from the middle when they land, then carried on by the air of their own place.
+        private void Mote(RawImage raw, int n, float a, float b)
+        {
+            Texture2D sheet = First("summon_mote_" + hero);
+            if (!sheet) { raw.enabled = false; return; }
+            float since = Since, way = a * Mathf.PI * 2f, thrown = 1f - Mathf.Pow(1f - Mathf.Clamp01(since / 1.1f), 3f), far = (90f + 190f * b) * thrown;
+            (float right, float down, float sway) = SummonRules.Drift(hero);
+            float speed = .7f + .6f * Mathf.Repeat(n * .381f, 1f), free = Mathf.Max(0f, since - .35f);
+            float x = Middle + Mathf.Cos(way) * far * 1.2f + right * speed * free + sway * Mathf.Sin(since * (1.1f + b) + n), y = 112f + Mathf.Sin(way) * far * .72f + down * speed * free;
+            x = Mathf.Repeat(x + 20f, 520f) - 20f;                                                  // out on one side, in on the other
+            y = Mathf.Repeat(y + 16f, 258f) - 16f;
+            float high = sheet.height, size = high * (n >= Behind && n % 4 == 0 ? 2f : 1f);          // a few are very near
+            int turn = (int)Mathf.Repeat(since * (3f + 3f * b) + n, 4f);
+            Put(raw, sheet, new Rect(turn * .25f, 0f, .25f, 1f), x - size * .5f, y - size * .5f, size, size, Faint(Color.white, since * 12f));
         }
     }
 }

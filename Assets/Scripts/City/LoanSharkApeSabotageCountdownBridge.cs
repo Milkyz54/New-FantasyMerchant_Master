@@ -5,11 +5,14 @@ using UnityEngine;
 
 namespace FantasyMerchant.City
 {
-    /// <summary>10s countdown on the delinquency alert, then triggers commercial-pad Ape sabotage walk-in.</summary>
+    /// <summary>Ten seconds on the board at the top of the screen, then the walk-in on the commercial pad.</summary>
     public static class LoanSharkApeSabotageCountdownBridge
     {
         public const float DefaultCountdownSeconds = 10f;
         private static Coroutine s_pendingRoutine;
+
+        /// <summary>How far off he is; the board on the screen lets him walk by it.</summary>
+        public static float SecondsLeft { get; private set; }
 
         public static void ScheduleAfterAlert(float countdownSeconds = DefaultCountdownSeconds)
         {
@@ -40,20 +43,24 @@ namespace FantasyMerchant.City
 
         private static IEnumerator CountdownThenSabotageRoutine(float countdownSeconds)
         {
-            float remaining = Mathf.Max(1f, countdownSeconds);
-            while (remaining > 0f)
+            SecondsLeft = Mathf.Max(1f, countdownSeconds);
+            int told = -1;
+            while (SecondsLeft > 0f)
             {
-                int displaySeconds = Mathf.CeilToInt(remaining);
-                DelinquencyLoanAlertPanel.SetApeArrivalCountdown(displaySeconds);
-                Debug.Log($"[LoanSharkApe] Ape arriving in {displaySeconds}s…");
+                int displaySeconds = Mathf.CeilToInt(SecondsLeft);
+                if (displaySeconds != told)
+                {
+                    told = displaySeconds;
+                    DelinquencyLoanAlertPanel.SetApeArrivalCountdown(displaySeconds);
+                }
+
                 yield return null;
-                remaining -= Time.deltaTime;
+                SecondsLeft -= Time.deltaTime;
             }
 
             s_pendingRoutine = null;
             DelinquencyLoanAlertPanel.ClearApeArrivalCountdown();
             LoanSharkApeCommercialPadSabotageBridge.RunDataAndWalkIn();
-            DelinquencyLoanAlertPanel.HidePanel();
         }
     }
 }

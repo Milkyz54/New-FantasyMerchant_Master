@@ -78,7 +78,7 @@ namespace FantasyMerchant.Core
 
         private static IEnumerator NotifyAfterFinanceTick()
         {
-            yield return new WaitForEndOfFrame();
+            yield return null;
 
             CityFinanceSystem finance = LoanSharkFinanceResolveBridge.ResolveFinance();
             if (finance == null)
@@ -99,16 +99,45 @@ namespace FantasyMerchant.Core
             int displayOverdueDays = LoanDelinquencyActionRules.GetDisplayOverdueDays(finance);
             delinquency?.SyncFromFinance(hasLoan, displayOverdueDays);
 
+            if (s_letterWaits)
+            {
+                yield break;
+            }
+
+            // The day turns behind the summary, on a black screen. The letter is for whoever stands in the new morning.
+            s_letterWaits = true;
+            while (!HeroIsUpAndFree())
+            {
+                yield return null;
+            }
+
+            s_letterWaits = false;
+            finance = LoanSharkFinanceResolveBridge.ResolveFinance();
             if (!LoanDelinquencyActionRules.ShouldShowWarning(finance))
             {
                 yield break;
             }
 
-            bool runApeSabotage = LoanDelinquencyActionRules.ShouldRunApeSabotage(finance);
             DelinquencyLoanAlertPanel.ShowLoanDelinquencyAlert(
-                displayOverdueDays,
+                LoanDelinquencyActionRules.GetDisplayOverdueDays(finance),
                 finance.OutstandingLoanDebt,
-                runApeSabotage);
+                LoanDelinquencyActionRules.ShouldRunApeSabotage(finance));
+        }
+
+        private static bool s_letterWaits;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ForgetTheLetter() => s_letterWaits = false;
+
+        private static bool HeroIsUpAndFree()
+        {
+            if (SleepSequence.IsRunning || DailySummaryPanelVisibilityBridge.IsOpen || OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys)
+            {
+                return false;
+            }
+
+            SleepPanel bed = Object.FindFirstObjectByType<SleepPanel>();
+            return bed == null || !bed.IsEndingTheDay;
         }
     }
 }

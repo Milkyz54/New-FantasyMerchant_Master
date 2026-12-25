@@ -10,7 +10,7 @@ from couple import PEARL, GOLD, Body, Head, bare_arm, clip1, coat_arm, curve, ea
 from forge import Fine, folds, hide
 
 STAGE_W, STAGE_H, SIZE = 250, 236, 1.52                                   # one frame on the stage, and stage pixels to a unit
-K = SIZE * couple.K; W, H = STAGE_W * couple.K, STAGE_H * couple.K        # drawn pixels to a unit; one frame as drawn
+K = SIZE * couple.K; W, H = round(STAGE_W * couple.K), round(STAGE_H * couple.K)        # drawn pixels to a unit; one frame as drawn
 FRAMES = 48                                                               # 24 the lips touch | 30 to 34 they stay | 46 brow against brow, smiling
 OY, LIPS = 34 / SIZE, 178 / SIZE                                          # the lips are always over this column, so the game only has to bring two pictures together
 
@@ -48,7 +48,7 @@ def frame(q, side, f):
     start, end = ((108, 131), (131, 106)) if front else ((108, 131), (124, 126)); at = (start[0] + (end[0] - start[0]) * t, start[1] + (end[1] - start[1]) * t + 5 * math.sin(t * math.pi)); angle = (6 - 54 * t) if front else 6 + 10 * t; at = Turned(-lean, 82, 210)(*at); angle -= lean
     if q.lady: gown(g, q); sleeve(g, q, 101, 109, 1, 9.6); bare_arm(g, q, ((62, 113), reach((62, 113), at, 31, 34)), at, angle, 22); hand(g, q.skin, *at, angle, .18 * t, 30, .06, .96, nail(q)); sleeve(g, q, 62, 111, 28)
     else: suit(g, q); g.g(-2, flat=.7, gain=.8, tex=hide(.36, 10, 40, 6)).limb(couple.NAVY, *curve((102, 112, 8), (110, 128, 7), (113, 141, 5.6))); back = (at[0] - 11 * math.cos(math.radians(angle)), at[1] - 11 * math.sin(math.radians(angle))); coat_arm(g, q, ((61, 113), reach((61, 113), back, 31, 27)), at, angle, 22); hand(g, q.skin, *at, angle, .18 * t, 30, .06, 1.0, nail(q))
-    c.pose(0, 0, 0); x, y = Turned(lean, 82, 210)(82, 104); X, Y, _ = h.at(-7, 18); c.lump(z=-14, flat=.7, soft=3, lit=.35).limb(q.skin, (X, Y, 8.6), (h.ox + x, OY + y, 9.4)); on = head(c, q, h); c.fire(couple.SUN); face(h, q, on); return kit.im
+    c.pose(0, 0, 0); x, y = Turned(lean, 82, 210)(82, 104); X, Y, _ = h.at(-7, 18); c.lump(z=-14, flat=.7, soft=3, lit=.35).limb(q.skin, (X, Y, 8.6), (h.ox + x, OY + y, 9.4)); on = head(c, q, h); c.fire(couple.SUN); couple.swept_clean(c); face(h, q, on); return kit.im
 
 
 # ---- what is laid over a frame: glasses, a patch, the veil ---------------------------------------------------------------------
@@ -72,8 +72,8 @@ def veil(job):
     im = Image.new('RGBA', (W, H)); im.putdata([(255, 250, 252, min(236, int(v) // 14 * 14)) if v else (0, 0, 0, 0) for v in seen]); return im
 
 
-def picture(job): name, args, side, f = job; return couple.packed(couple.coded(frame(couple.Look(*args), side, f)))
-def layer(job): what, *rest = job; return couple.packed((worn if what == 'worn' else veil)(rest))
+def picture(job): name, args, side, f = job; return couple.packed(couple.grown(couple.coded(frame(couple.Look(*args), side, f))))
+def layer(job): what, *rest = job; return couple.packed(couple.grown((worn if what == 'worn' else veil)(rest)))
 
 
 def make_kiss(only=None):

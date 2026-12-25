@@ -1,454 +1,367 @@
+using System;
 using FantasyMerchant.City;
+using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
-using TMPro;
+using FantasyMerchant.Environment;
+using FantasyMerchant.Map;
+using FantasyMerchant.World;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
 {
-    /// <summary>Visible on-screen alert when Ape loan debt is overdue (UIManager status overlay is hidden at runtime).</summary>
+    /// <summary>
+    /// The money lender's letter, nailed to the screen when a loan is overdue: in the morning, and at bedtime while the coming morning is one on
+    /// which he comes. He reads it out, a row of hammers counts the days, and the player pays or answers back. The words are in
+    /// <see cref="ApeLetterRules"/>. Once he is on his way, a board at the top of the screen shows how far he has come. The game stands
+    /// still behind the letter, not behind the board.
+    /// </summary>
+    [DisallowMultipleComponent]
     public sealed class DelinquencyLoanAlertPanel : MonoBehaviour
     {
-        private const string PanelName = "DelinquencyLoanAlertPanel_Runtime";
+        private const int Order = short.MaxValue - 5;                                            // over the bed's window and the summary, under the story scenes
+
+        // Places in drawn dots, as in Doc/Dev/PixelArt/letter.py.
+        private const float Wide = 442f, High = 238f, PaperLeft = 114f, PaperTop = 12f, NailAt = 214f, TextLeft = 192f, TextWide = 230f;
+        private const float DropFor = .16f, ShakeFor = .22f, WalkInFor = .28f, LettersPerSecond = 46f, StampFor = .12f;
+        private const float BoardWide = 276f, BoardHigh = 40f, BoardTop = 74f, StartAt = 30f, HouseAt = 238f;
 
         private static DelinquencyLoanAlertPanel s_instance;
 
-        private TextMeshProUGUI bodyText;
-        private TextMeshProUGUI countdownText;
-        private Button payDebtButton;
-        private Button declinePayButton;
-        private Button closeButton;
-        private Coroutine autoHideRoutine;
-        private bool awaitingPlayerChoice;
-        private bool apeCountdownActive;
+        private Canvas letterCanvas, boardCanvas;
+        private RectTransform page, paper, ape, stampSpot, walker, house;
+        private Image apeFace, poof, stamp, walkerFace;
+        private Text words, owed, boardWords, boardSeconds;
+        private Button pay, answer;
+        private readonly Image[] days = new Image[4];
+        private GameObject daysRow;
+        private AudioSource voice;
+        private float dot, age, stampedAt;
+        private string line = "", when = "", mood = "sweet";
+        private int shown, overdue, debt;
+        private bool open, onHisWay;
+        private Action afterPaying, afterAnswer;
+        private float roadLong = LoanSharkApeSabotageCountdownBridge.DefaultCountdownSeconds;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void WarmInstance()
-        {
-            EnsureInstance();
-        }
+        public static bool IsOpen => s_instance && s_instance.open;
+        public static bool IsApeOnTheRoad => s_instance && s_instance.boardCanvas.gameObject.activeSelf;
 
+        // ---- what the rest of the game asks for --------------------------------------------------------------------------------------------
+
+        /// <summary>The morning's letter. On a day he comes, answering back sends him on his way.</summary>
         public static void ShowLoanDelinquencyAlert(int delinquentDays, int outstandingDebt, bool withApeCountdown = false)
         {
-            if (delinquentDays < 1)
-            {
-                return;
-            }
-
+            if (delinquentDays < 1) return;
             DelinquencyLoanAlertPanel panel = EnsureInstance();
-            if (panel == null)
-            {
-                Debug.LogWarning(
-                    $"[DelinquencyLoan] {delinquentDays} day(s) overdue, debt {outstandingDebt}G (no overlay canvas).");
-                return;
-            }
-
-            panel.Present(delinquentDays, outstandingDebt, withApeCountdown);
+            string occasion = !withApeCountdown ? ApeLetterRules.Morning : Victim() == null ? ApeLetterRules.Empty : ApeLetterRules.Hammer;
+            panel.Present(occasion, delinquentDays, outstandingDebt, null, withApeCountdown ? DelinquencyLoanAlertChoiceBridge.ConfirmDeclineAndStartApeCountdown : null);
+            Debug.Log($"[DelinquencyLoan] Letter shown: {delinquentDays} day(s), debt {outstandingDebt}G.");
         }
 
-        public static void SetStatusMessage(string message)
-        {
-            if (s_instance == null || s_instance.bodyText == null)
-            {
-                return;
-            }
-
-            s_instance.bodyText.text = message;
-        }
-
-        public static void SetChoiceButtonsVisible(bool visible)
-        {
-            if (s_instance == null)
-            {
-                return;
-            }
-
-            if (s_instance.payDebtButton != null)
-            {
-                s_instance.payDebtButton.gameObject.SetActive(visible);
-                s_instance.payDebtButton.interactable = visible;
-            }
-
-            if (s_instance.declinePayButton != null)
-            {
-                s_instance.declinePayButton.gameObject.SetActive(visible);
-                s_instance.declinePayButton.interactable = visible;
-            }
-        }
+        /// <summary>The evening's letter: whoever goes to sleep now without the gold wakes up to him.</summary>
+        public static void ShowBedtimeWarning(int delinquentDays, int outstandingDebt, Action paid, Action answered) =>
+            EnsureInstance().Present(ApeLetterRules.Bedtime, delinquentDays, outstandingDebt, paid, answered);
 
         public static void HidePanel()
         {
-            s_instance?.Hide();
+            if (s_instance) s_instance.Hide();
         }
 
         public static void SetApeArrivalCountdown(int secondsRemaining)
         {
             DelinquencyLoanAlertPanel panel = EnsureInstance();
-            if (panel == null || panel.countdownText == null)
+            if (!panel.boardCanvas.gameObject.activeSelf)
             {
-                return;
+                if (!panel.open && !Mathf.Approximately(panel.dot, PixelUi.Dot(panel.letterCanvas))) panel.Build();
+                panel.roadLong = Mathf.Max(1, secondsRemaining);
+                panel.boardCanvas.gameObject.SetActive(true);
+                panel.walker.anchoredPosition = new Vector2(StartAt * panel.dot, panel.walker.anchoredPosition.y);
             }
-
-            panel.countdownText.text = $"Ape arriving in {Mathf.Max(0, secondsRemaining)}s…";
-            panel.countdownText.gameObject.SetActive(true);
+            panel.boardSeconds.text = Mathf.Max(0, secondsRemaining).ToString();
+            panel.boardWords.text = ApeLetterRules.Pick(ApeLetterRules.Road, secondsRemaining, 0).Words;
         }
 
         public static void ClearApeArrivalCountdown()
         {
-            if (s_instance == null || s_instance.countdownText == null)
-            {
-                return;
-            }
-
-            s_instance.countdownText.gameObject.SetActive(false);
+            if (s_instance) s_instance.boardCanvas.gameObject.SetActive(false);
         }
+
+        /// <summary>The building he broke this morning; null when there was none left.</summary>
+        private static string Victim() => LoanApeSabotageExecutor.Latest.HasEffect
+            ? LoanSharkApeVisit.BrokenName(BuildingSystem.Instance ? BuildingSystem.Instance : FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include)) : null;
+
+        // ---- building ----------------------------------------------------------------------------------------------------------------------
 
         private static DelinquencyLoanAlertPanel EnsureInstance()
         {
-            if (s_instance != null)
-            {
-                return s_instance;
-            }
-
-            EnsureEventSystem();
-            Canvas canvas = EnsureOverlayCanvas();
-            if (canvas == null)
-            {
-                return null;
-            }
-
-            GameObject root = new GameObject(PanelName, typeof(RectTransform));
-            root.transform.SetParent(canvas.transform, false);
-            s_instance = root.AddComponent<DelinquencyLoanAlertPanel>();
-            s_instance.BuildUi(root.GetComponent<RectTransform>());
-            root.SetActive(false);
+            if (s_instance) return s_instance;
+            var host = new GameObject("DelinquencyLoanAlertPanel_Runtime");
+            if (Application.isPlaying) DontDestroyOnLoad(host);
+            s_instance = host.AddComponent<DelinquencyLoanAlertPanel>();
+            s_instance.voice = host.AddComponent<AudioSource>();
+            s_instance.voice.playOnAwake = false;
+            s_instance.voice.ignoreListenerPause = true;
+            s_instance.letterCanvas = PixelUi.Overlay(host.transform, "Letter", Order);
+            s_instance.boardCanvas = PixelUi.Overlay(host.transform, "Board", Order - 20);
+            s_instance.Build();
+            s_instance.letterCanvas.gameObject.SetActive(false);
+            s_instance.boardCanvas.gameObject.SetActive(false);
             return s_instance;
         }
 
-        private static Canvas EnsureOverlayCanvas()
+        private static Image Drawn(Transform parent, string name, string picture, float x, float y, float dot)
         {
-            Canvas best = null;
-            int bestOrder = int.MinValue;
-            Canvas[] canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);
-            for (int i = 0; i < canvases.Length; i++)
-            {
-                Canvas canvas = canvases[i];
-                if (canvas == null || canvas.renderMode == RenderMode.WorldSpace)
+            Sprite sprite = ApePictures.Get(picture);
+            Image image = PixelUi.Icon(parent, name, sprite);
+            if (sprite) PixelUi.At(image, x * dot, y * dot, sprite.rect.width * dot, sprite.rect.height * dot);
+            return image;
+        }
+
+        private static void Change(Image image, string picture)
+        {
+            Sprite sprite = ApePictures.Get(picture);
+            image.sprite = sprite;
+            image.enabled = sprite;
+        }
+
+        private Text Say(Transform parent, string name, float x, float y, float w, float h, int size, Color ink, TextAnchor align = TextAnchor.UpperLeft)
+        {
+            Text text = PixelUi.Label(parent, name, "", size, ink, align);
+            PixelUi.At(text, x * dot, y * dot, w * dot, h * dot);
+            return text;
+        }
+
+        private void Build()
+        {
+            foreach (Canvas canvas in new[] { letterCanvas, boardCanvas })
+                for (int i = canvas.transform.childCount - 1; i >= 0; i--)
                 {
-                    continue;
+                    Transform old = canvas.transform.GetChild(i);
+                    old.gameObject.SetActive(false);
+                    if (Application.isPlaying) Destroy(old.gameObject);
+                    else DestroyImmediate(old.gameObject);
                 }
+            dot = PixelUi.Dot(boardCanvas.gameObject.activeSelf && !open ? boardCanvas : letterCanvas);
 
-                if (canvas.sortingOrder >= bestOrder)
-                {
-                    bestOrder = canvas.sortingOrder;
-                    best = canvas;
-                }
-            }
+            PixelUi.Stretch(PixelUi.Box(letterCanvas.transform, "Dim", PixelUi.Dim).rectTransform);
+            page = PixelUi.Node(letterCanvas.transform, "Page");
+            page.anchorMin = page.anchorMax = page.pivot = new Vector2(.5f, .5f);
+            page.sizeDelta = new Vector2(Wide, High) * dot;
 
-            if (best != null)
+            paper = Drawn(page, "Paper", "paper", PaperLeft, PaperTop, dot).rectTransform;
+            Transform sheet = PixelUi.Node(page, "Sheet");
+            PixelUi.Stretch((RectTransform)sheet);
+            Say(sheet, "From", TextLeft, 26f, 150f, 12f, PixelUi.SmallText, PixelUi.InkSoft).text = "From the desk of APE";
+            words = Say(sheet, "Words", TextLeft, 43f, TextWide, 76f, PixelUi.HeadText, PixelUi.Ink);
+            daysRow = PixelUi.Node(sheet, "Days").gameObject;
+            PixelUi.Stretch((RectTransform)daysRow.transform);
+            for (int i = 0; i < days.Length; i++) days[i] = Drawn(daysRow.transform, "Day" + (i + 1), i < 3 ? "day-0" : "smash-0", TextLeft - 2f + i * 26f, i < 3 ? 124f : 122f, dot);
+            owed = Say(sheet, "Owed", TextLeft, 153f, TextWide, 14f, PixelUi.BodyText, PixelUi.InkRed);
+            pay = PixelUi.Press(sheet, "PayDebtButton", "", PixelUi.Skin.Green);
+            PixelUi.At(pay, TextLeft * dot, 172f * dot, 112f * dot, 30f * dot);
+            pay.onClick.AddListener(PayUp);
+            answer = PixelUi.Press(sheet, "DeclinePayButton", "", PixelUi.Skin.Red);
+            answer.onClick.AddListener(AnswerBack);
+
+            stamp = Drawn(sheet, "Stamp", "stamp-tiny", 0f, 0f, dot);
+            stampSpot = stamp.rectTransform;
+            stampSpot.pivot = new Vector2(.5f, .5f);
+            apeFace = Drawn(page, "Ape", "ape-sweet-0", 0f, High - 194f, dot);
+            ape = apeFace.rectTransform;
+            poof = Drawn(page, "Poof", "poof-0", PaperLeft + NailAt - 32f, 0f, dot);
+
+            RectTransform road = PixelUi.Node(boardCanvas.transform, "Road");
+            road.anchorMin = road.anchorMax = road.pivot = new Vector2(.5f, 1f);
+            road.sizeDelta = new Vector2(BoardWide, BoardTop + BoardHigh) * dot;
+            road.anchoredPosition = new Vector2(0f, -6f * dot);
+            house = Drawn(road, "House", "smash-1", HouseAt, BoardTop - 25f, dot).rectTransform;
+            walkerFace = PixelUi.Icon(road, "Ape", WorldArt.Get("ape_wreck"));
+            walker = walkerFace.rectTransform;
+            PixelUi.At(walkerFace, StartAt * dot, 0f, 100f * dot, 78f * dot);
+            walker.pivot = new Vector2(.46f, 1f - 76f / 78f);
+            walker.anchoredPosition = new Vector2(StartAt * dot, -(BoardTop + 1f) * dot);
+            Drawn(road, "Plank", "board", 0f, BoardTop, dot);
+            boardWords = Say(road, "Words", 18f, BoardTop + 4f, 206f, BoardHigh - 8f, PixelUi.BodyText, PixelUi.Cream, TextAnchor.MiddleLeft);
+            boardSeconds = Say(road, "Seconds", 222f, BoardTop + 2f, 36f, BoardHigh - 4f, PixelUi.TitleText, new Color(1f, .82f, .42f), TextAnchor.MiddleRight);
+        }
+
+        // ---- the letter --------------------------------------------------------------------------------------------------------------------
+
+        private static int Today => DailyCycleSystem.Instance ? DailyCycleSystem.Instance.TotalDaysElapsed : 0;
+
+        private static int Purse()
+        {
+            var ledger = FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
+            return ledger ? ledger.Gold : 0;
+        }
+
+        private void Present(string occasion, int daysLate, int outstanding, Action paid, Action answered)
+        {
+            if (!Mathf.Approximately(dot, PixelUi.Dot(letterCanvas))) Build();
+            overdue = daysLate;
+            debt = outstanding;
+            afterPaying = paid;
+            afterAnswer = answered;
+            onHisWay = occasion == ApeLetterRules.Hammer;
+            if (!open)
             {
-                if (best.GetComponent<GraphicRaycaster>() == null)
-                {
-                    best.gameObject.AddComponent<GraphicRaycaster>();
-                }
-
-                EnsureEventSystem();
-                return best;
+                open = true;
+                MenuPause.Hold();
+                letterCanvas.gameObject.SetActive(true);
+                age = 0f;
             }
-
-            GameObject host = new GameObject("DelinquencyLoanAlertCanvas_Runtime");
-            Object.DontDestroyOnLoad(host);
-            Canvas created = host.AddComponent<Canvas>();
-            created.renderMode = RenderMode.ScreenSpaceOverlay;
-            created.sortingOrder = 12000;
-            host.AddComponent<UnityEngine.UI.CanvasScaler>();
-            host.AddComponent<UnityEngine.UI.GraphicRaycaster>();
-            EnsureEventSystem();
-            return created;
+            Write(occasion);
+            Move(0f);
         }
 
-        private static void EnsureEventSystem()
+        private void Write(string occasion)
         {
-            if (Object.FindFirstObjectByType<EventSystem>() != null)
+            when = occasion;
+            ApeLetterRules.Letter letter = ApeLetterRules.Pick(occasion, overdue, Today);
+            line = ApeLetterRules.Fill(letter.Words, debt, Purse(), Victim());
+            words.text = "";
+            shown = 0;
+            stampedAt = -1f;
+            mood = ApeLetterRules.Mood(occasion, overdue);
+            bool settled = occasion is ApeLetterRules.Paid or ApeLetterRules.Late;
+            daysRow.SetActive(!settled);
+            for (int i = 0; i < days.Length; i++) Change(days[i], (i < 3 ? "day-" : "smash-") + (overdue > i || i == 3 && occasion == ApeLetterRules.Bedtime ? 1 : 0));
+            owed.text = settled ? "" : $"{ApeLetterRules.DaysLate(overdue)}: {ApeLetterRules.Number(debt)} G";
+            pay.gameObject.SetActive(!settled);
+            pay.GetComponentInChildren<Text>().text = $"Pay {ApeLetterRules.Number(debt)} G";
+            answer.GetComponentInChildren<Text>().text = letter.Answer;
+            PixelUi.At(answer, (settled ? TextLeft : TextLeft + 118f) * dot, 172f * dot, 112f * dot, 30f * dot);
+            Change(stamp, "stamp-" + letter.Stamp);
+            if (stamp.sprite)
             {
-                return;
+                Rect r = stamp.sprite.rect;
+                stampSpot.sizeDelta = r.size * dot;
+                stampSpot.anchoredPosition = new Vector2(374f, -138f) * dot;
             }
-
-            GameObject eventSystemGo = new GameObject("DelinquencyLoanAlertEventSystem_Runtime");
-            Object.DontDestroyOnLoad(eventSystemGo);
-            eventSystemGo.AddComponent<EventSystem>();
-            eventSystemGo.AddComponent<StandaloneInputModule>();
+            stamp.enabled = false;
         }
 
-        private const float AutoHideSeconds = 8f;
-        private const float AutoHideWithApeSeconds = 25f;
-
-        private void BuildUi(RectTransform root)
+        private void PayUp()
         {
-            root.anchorMin = Vector2.zero;
-            root.anchorMax = Vector2.one;
-            root.offsetMin = Vector2.zero;
-            root.offsetMax = Vector2.zero;
-
-            Image dim = root.gameObject.AddComponent<Image>();
-            dim.color = new Color(0f, 0f, 0f, 0.5f);
-            dim.raycastTarget = false;
-
-            GameObject card = new GameObject("Card", typeof(RectTransform));
-            card.transform.SetParent(root, false);
-            RectTransform cardRect = card.GetComponent<RectTransform>();
-            cardRect.anchorMin = new Vector2(0.5f, 0.5f);
-            cardRect.anchorMax = new Vector2(0.5f, 0.5f);
-            cardRect.sizeDelta = new Vector2(520f, 260f);
-            Image cardBg = card.AddComponent<Image>();
-            cardBg.color = new Color(0.2f, 0.08f, 0.08f, 0.96f);
-            cardBg.raycastTarget = true;
-
-            GameObject titleGo = new GameObject("Title", typeof(RectTransform));
-            titleGo.transform.SetParent(card.transform, false);
-            TextMeshProUGUI title = titleGo.AddComponent<TextMeshProUGUI>();
-            title.text = "Ape Loan — Overdue!";
-            title.fontSize = 28f;
-            title.alignment = TextAlignmentOptions.Center;
-            title.color = new Color(1f, 0.55f, 0.35f, 1f);
-            RectTransform titleRect = titleGo.GetComponent<RectTransform>();
-            titleRect.anchorMin = new Vector2(0.5f, 1f);
-            titleRect.anchorMax = new Vector2(0.5f, 1f);
-            titleRect.pivot = new Vector2(0.5f, 1f);
-            titleRect.anchoredPosition = new Vector2(0f, -16f);
-            titleRect.sizeDelta = new Vector2(480f, 40f);
-
-            GameObject bodyGo = new GameObject("Body", typeof(RectTransform));
-            bodyGo.transform.SetParent(card.transform, false);
-            bodyText = bodyGo.AddComponent<TextMeshProUGUI>();
-            bodyText.fontSize = 20f;
-            bodyText.alignment = TextAlignmentOptions.Center;
-            bodyText.color = Color.white;
-            RectTransform bodyRect = bodyGo.GetComponent<RectTransform>();
-            bodyRect.anchorMin = new Vector2(0.5f, 0.5f);
-            bodyRect.anchorMax = new Vector2(0.5f, 0.5f);
-            bodyRect.sizeDelta = new Vector2(480f, 90f);
-
-            GameObject countdownGo = new GameObject("Countdown", typeof(RectTransform));
-            countdownGo.transform.SetParent(card.transform, false);
-            countdownText = countdownGo.AddComponent<TextMeshProUGUI>();
-            countdownText.fontSize = 24f;
-            countdownText.alignment = TextAlignmentOptions.Center;
-            countdownText.color = new Color(1f, 0.85f, 0.35f, 1f);
-            countdownText.gameObject.SetActive(false);
-            RectTransform countdownRect = countdownGo.GetComponent<RectTransform>();
-            countdownRect.anchorMin = new Vector2(0.5f, 0.5f);
-            countdownRect.anchorMax = new Vector2(0.5f, 0.5f);
-            countdownRect.anchoredPosition = new Vector2(0f, -55f);
-            countdownRect.sizeDelta = new Vector2(480f, 36f);
-
-            payDebtButton = CreateChoiceButton(
-                card.transform,
-                "PayDebtButton",
-                "Pay debt",
-                new Vector2(-110f, 16f),
-                new Color(0.2f, 0.55f, 0.25f, 1f),
-                HandlePayDebtClicked);
-            declinePayButton = CreateChoiceButton(
-                card.transform,
-                "DeclinePayButton",
-                "Not yet",
-                new Vector2(110f, 16f),
-                new Color(0.55f, 0.2f, 0.2f, 1f),
-                HandleDeclinePayClicked);
-
-            closeButton = CreateCloseButton(card.transform);
+            if (!open) return;
+            string broken = onHisWay ? Victim() : null;
+            bool paid = DelinquencyLoanAlertChoiceBridge.TryPayFullOutstandingDebt();
+            if (paid) afterAnswer = afterPaying;
+            Write(!paid ? ApeLetterRules.Short : broken != null ? ApeLetterRules.Late : ApeLetterRules.Paid);
         }
 
-        private static Button CreateCloseButton(Transform cardRoot)
+        private void AnswerBack()
         {
-            GameObject btnGo = new GameObject("CloseButton", typeof(RectTransform), typeof(Image), typeof(Button));
-            btnGo.transform.SetParent(cardRoot, false);
-            RectTransform btnRect = btnGo.GetComponent<RectTransform>();
-            btnRect.anchorMin = new Vector2(1f, 1f);
-            btnRect.anchorMax = new Vector2(1f, 1f);
-            btnRect.pivot = new Vector2(1f, 1f);
-            btnRect.anchoredPosition = new Vector2(-8f, -8f);
-            btnRect.sizeDelta = new Vector2(88f, 36f);
-            Image btnImage = btnGo.GetComponent<Image>();
-            btnImage.color = new Color(0.35f, 0.35f, 0.4f, 1f);
-            btnImage.raycastTarget = true;
-            Button button = btnGo.GetComponent<Button>();
-            button.onClick.AddListener(() =>
-            {
-                if (s_instance != null)
-                {
-                    s_instance.HandleCloseClicked();
-                }
-            });
-
-            GameObject labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
-            labelGo.transform.SetParent(btnGo.transform, false);
-            RectTransform labelRect = labelGo.GetComponent<RectTransform>();
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = Vector2.zero;
-            TextMeshProUGUI labelText = labelGo.GetComponent<TextMeshProUGUI>();
-            labelText.text = "Close";
-            labelText.fontSize = 16f;
-            labelText.alignment = TextAlignmentOptions.Center;
-            labelText.color = Color.white;
-            labelText.raycastTarget = false;
-            return button;
-        }
-
-        private static Button CreateChoiceButton(
-            Transform parent,
-            string name,
-            string label,
-            Vector2 anchoredPos,
-            Color bgColor,
-            UnityEngine.Events.UnityAction onClick)
-        {
-            GameObject btnGo = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            btnGo.transform.SetParent(parent, false);
-            RectTransform btnRect = btnGo.GetComponent<RectTransform>();
-            btnRect.anchorMin = new Vector2(0.5f, 0f);
-            btnRect.anchorMax = new Vector2(0.5f, 0f);
-            btnRect.pivot = new Vector2(0.5f, 0f);
-            btnRect.anchoredPosition = anchoredPos;
-            btnRect.sizeDelta = new Vector2(180f, 40f);
-            Image btnImage = btnGo.GetComponent<Image>();
-            btnImage.color = bgColor;
-            Button button = btnGo.GetComponent<Button>();
-            button.onClick.AddListener(onClick);
-
-            GameObject labelGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
-            labelGo.transform.SetParent(btnGo.transform, false);
-            RectTransform labelRect = labelGo.GetComponent<RectTransform>();
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = Vector2.zero;
-            TextMeshProUGUI labelText = labelGo.GetComponent<TextMeshProUGUI>();
-            labelText.text = label;
-            labelText.fontSize = 18f;
-            labelText.alignment = TextAlignmentOptions.Center;
-            labelText.color = Color.white;
-            labelText.raycastTarget = false;
-            return button;
-        }
-
-        private void HandlePayDebtClicked()
-        {
-            DelinquencyLoanAlertChoiceBridge.TryPayFullOutstandingDebt();
-        }
-
-        private void HandleDeclinePayClicked()
-        {
-            if (awaitingPlayerChoice)
-            {
-                DelinquencyLoanAlertChoiceBridge.ConfirmDeclineAndStartApeCountdown();
-                apeCountdownActive = true;
-                autoHideRoutine = StartCoroutine(AutoHideRoutine(AutoHideWithApeSeconds));
-                return;
-            }
-
+            if (!open) return;
+            Action then = afterAnswer;
             Hide();
-        }
-
-        private void EnsureCloseButton()
-        {
-            if (closeButton != null)
-            {
-                return;
-            }
-
-            Transform card = transform.Find("Card");
-            if (card == null)
-            {
-                return;
-            }
-
-            closeButton = CreateCloseButton(card);
-            closeButton.transform.SetAsLastSibling();
-        }
-
-        private void HandleCloseClicked()
-        {
-            if (apeCountdownActive)
-            {
-                gameObject.SetActive(false);
-                Debug.Log("[DelinquencyLoan] Alert closed — Ape countdown still running.");
-                return;
-            }
-
-            Hide();
-        }
-
-        private void Present(int delinquentDays, int outstandingDebt, bool withApeCountdown)
-        {
-            awaitingPlayerChoice = withApeCountdown;
-            apeCountdownActive = false;
-            if (bodyText != null)
-            {
-                bodyText.text =
-                    $"You are {delinquentDays} day(s) behind on Ape loan payments.\n" +
-                    $"Outstanding debt: {Mathf.Max(0, outstandingDebt)} Gold.\n" +
-                    (withApeCountdown
-                        ? "Pay full debt now, or Ape will strike commercial buildings."
-                        : "Pay full debt to clear the loan.");
-            }
-
-            if (countdownText != null)
-            {
-                countdownText.gameObject.SetActive(false);
-            }
-
-            SetChoiceButtonsVisible(true);
-            EnsureCloseButton();
-            if (closeButton != null)
-            {
-                closeButton.gameObject.SetActive(true);
-                closeButton.interactable = true;
-            }
-
-            transform.SetAsLastSibling();
-            if (closeButton != null)
-            {
-                closeButton.transform.SetAsLastSibling();
-            }
-
-            gameObject.SetActive(true);
-            if (autoHideRoutine != null)
-            {
-                StopCoroutine(autoHideRoutine);
-                autoHideRoutine = null;
-            }
-
-            if (!awaitingPlayerChoice)
-            {
-                autoHideRoutine = StartCoroutine(AutoHideRoutine(AutoHideSeconds));
-            }
-
-            Debug.Log($"[DelinquencyLoan] Alert shown: {delinquentDays} day(s), debt {outstandingDebt}G.");
-        }
-
-        private System.Collections.IEnumerator AutoHideRoutine(float hideDelaySeconds)
-        {
-            yield return new WaitForSecondsRealtime(hideDelaySeconds);
-            Hide();
+            then?.Invoke();
         }
 
         private void Hide()
         {
-            awaitingPlayerChoice = false;
-            apeCountdownActive = false;
-            if (autoHideRoutine != null)
-            {
-                StopCoroutine(autoHideRoutine);
-                autoHideRoutine = null;
-            }
+            if (!open) return;
+            open = false;
+            afterPaying = afterAnswer = null;
+            letterCanvas.gameObject.SetActive(false);
+            MenuPause.Release();
+        }
 
-            SetChoiceButtonsVisible(true);
-            gameObject.SetActive(false);
+        private void OnDestroy()
+        {
+            if (open) MenuPause.Release();
+            if (s_instance == this) s_instance = null;
+        }
+
+        private void Update()
+        {
+            bool onTheRoad = boardCanvas.gameObject.activeSelf;
+            if ((open || onTheRoad) && !Mathf.Approximately(dot, PixelUi.Dot(open ? letterCanvas : boardCanvas))) Rebuild();
+            if (onTheRoad) Walk();
+            if (!open) return;
+            Move(Mathf.Min(.05f, Time.unscaledDeltaTime));
+            if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0)) shown = line.Length;
+        }
+
+        /// <summary>Another window size, another dot. What has been read and counted stays.</summary>
+        private void Rebuild()
+        {
+            int told = shown;
+            bool pressed = stampedAt >= 0f;
+            string seconds = boardSeconds.text, news = boardWords.text;
+            Build();
+            boardSeconds.text = seconds;
+            boardWords.text = news;
+            if (!open) return;
+            Write(when);
+            shown = Mathf.Min(told, line.Length);
+            if (pressed) stampedAt = age - 1f;
+        }
+
+        // After everyone's Update, so that the window under the letter does not hear the key as well.
+        private void LateUpdate()
+        {
+            if (open && Input.GetKeyDown(KeyCode.Escape)) AnswerBack();
+        }
+
+        /// <summary>Everything where it comes to rest, without the show.</summary>
+        internal void Settle()
+        {
+            shown = line.Length;
+            for (int i = 0; i < 40; i++) Move(.05f);
+        }
+
+        private void Move(float step)
+        {
+            bool landed = age >= DropFor;
+            age += step;
+            if (!landed && age >= DropFor) Thump(.42f);
+            float drop = Mathf.Clamp01(age / DropFor), since = age - DropFor;
+            paper.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, drop);
+            float shake = since is > 0f and < ShakeFor ? 1f - since / ShakeFor : 0f;
+            if (stampedAt >= 0f && age - stampedAt - StampFor is > 0f and < .16f) shake = .7f;
+            page.anchoredPosition = new Vector2(Mathf.Round(Mathf.Sin(age * 91f) * 3f * shake), Mathf.Round(Mathf.Cos(age * 73f) * 3f * shake)) * dot;
+            int puff = since < 0f ? -1 : Mathf.FloorToInt(since / .07f);
+            poof.enabled = puff is >= 0 and < 4;
+            if (poof.enabled) Change(poof, "poof-" + puff);
+
+            float walked = Mathf.Clamp01((age - DropFor) / WalkInFor);
+            walked = 1f - Mathf.Pow(1f - walked, 3f);
+            ape.anchoredPosition = new Vector2(Mathf.Round(-90f * (1f - walked)), -(High - 194f)) * dot;
+            apeFace.color = new Color(1f, 1f, 1f, walked);
+
+            int before = shown;
+            if (walked >= 1f && shown < line.Length) shown = Mathf.Min(line.Length, shown + Mathf.Max(step > 0f ? 1 : 0, Mathf.FloorToInt(LettersPerSecond * step)));
+            if (shown != before && shown % 2 == 0) RetroTextBlip.Speak(voice, line[shown - 1], .62f);
+            // the whole text is always there, so that no word jumps to the next line while it is being written
+            words.text = shown >= line.Length ? line : line.Substring(0, shown) + "<color=#00000000>" + line.Substring(shown) + "</color>";
+            bool talks = shown < line.Length && walked >= 1f && Mathf.FloorToInt(age / .11f) % 2 == 0;
+            Change(apeFace, $"ape-{mood}-{(talks || mood == "laugh" && shown >= line.Length ? 1 : 0)}");
+
+            if (shown < line.Length) return;
+            if (stampedAt < 0f) stampedAt = age;
+            float press = Mathf.Clamp01((age - stampedAt) / StampFor);
+            if (!stamp.enabled && stamp.sprite) stamp.enabled = true;
+            else if (press >= 1f && stampSpot.localScale.x > 1f) Thump(.36f);
+            stampSpot.localScale = Vector3.one * Mathf.Lerp(2.2f, 1f, press);
+        }
+
+        private void Thump(float pitch)
+        {
+            voice.pitch = pitch;
+            voice.PlayOneShot(RetroTextBlip.Clip, .8f);
+        }
+
+        // ---- the board ---------------------------------------------------------------------------------------------------------------------
+
+        private void Walk()
+        {
+            float left = LoanSharkApeSabotageCountdownBridge.SecondsLeft, way = 1f - Mathf.Clamp01(left / roadLong);
+            Sprite[] steps = WorldArt.Frames("ape_wreck");
+            if (steps.Length > 0) walkerFace.sprite = steps[Mathf.FloorToInt(Time.time * 7f) % steps.Length];
+            walker.anchoredPosition = new Vector2(Mathf.Round(Mathf.Lerp(StartAt, HouseAt - 34f, way)) * dot, walker.anchoredPosition.y);
+            float fear = Mathf.Clamp01(way * 1.6f - .6f);                                         // the house trembles as he comes near
+            house.anchoredPosition = new Vector2(HouseAt + Mathf.Round(Mathf.Sin(Time.time * 47f) * 1.4f * fear), house.anchoredPosition.y / dot) * dot;
         }
     }
 }

@@ -16,9 +16,10 @@ from forge import Dye, Fine, Light, blend, drawn_out, folds, hide, petals, stran
 from kit import mix
 
 OUT = os.path.join(kit.OUT, 'Wedding')
-SW, SH, K = 180, 190, 1                                                 # one figure on the stage, and drawn pixels to one of the stage
-MW, MH = SW * K, SH * K
+SW, SH, K = 180, 190, .5                                                 # one figure on the stage, and drawn pixels to one of the stage
+MW, MH = round(SW * K), round(SH * K)
 SHEET = (MW * 2, MH)
+def grown(im, n=2): return im.resize((im.width * n, im.height * n), Image.NEAREST)          # every drawn dot is a square of two by two on the stage, about as coarse as the small figures
 SUN = Light(rim='ffd49a', side=(.86, -.30), strength=1.0, key=.82, amb=.36, brush=.035)
 DRESS = '8c80a8 b4a8c4 d8cedc f0e8ec fcf8f4 ffffff'.split(); LACE = 'a094b8 ccc0d2 e8dee6 faf4f2 ffffff ffffff'.split(); TULLE = '9c90b4 c4b8d0 e0d6e2 f4eef0 fefaf8 ffffff'.split()
 NAVY = '080a1a 131934 222c52 354474 4e629c 7e98cc'.split(); SATIN = '0c1024 1c2446 34447a 566ca8 8ca6d8 d4e4ff'.split(); PALE = '8a8498 b0a8b4 d2ccd0 ebe6e4 faf6f0 ffffff'.split(); GOLD = '5a3010 94601c cc9430 f0c050 ffe28a fff8d0'.split(); PEARL = '9890a8 c4bcc8 e4dcdc f6f0ea ffffff ffffff'.split()
@@ -50,9 +51,10 @@ def lips(q): return [mix(a, b_, .46) for a, b_ in zip(soft(q), ('5a1028', '8a204
 
 SKINS = [q if isinstance(q, list) else folk.SKIN[q] for q in merchant.SKINS]
 SKIN_, FLUSH_, GLOW_, LIPS_ = dye('skin', 'skin', [soft(q) for q in SKINS]), dye('flush', 'skin', [flush(q, .22) for q in SKINS]), dye('glow', 'skin', [flush(q, .42) for q in SKINS]), dye('lips', 'skin', [lips(q) for q in SKINS])
-HAIR_ = dye('hair', 'hair', [locks(q) for q in merchant.HAIRS]); SHIRT_ = dye('shirt', 'shirt', [folk.tones(q) for q in merchant.SHIRTS]); BROW_ = tint('hair', 'brow', [mix(q, '1c0c14', .55) for q in merchant.HAIRS]); LINE_ = tint('skin', 'line', [mix(q[0], '4a1020', .5) for q in SKINS]); FOLD_ = tint('skin', 'fold', [mix(q[1], '7a2838', .3) for q in SKINS]); GLEAM_ = tint('skin', 'gleam', [mix(q[5], 'ffffff', .6) for q in SKINS])
+HAIR_ = dye('hair', 'hair', [locks(q) for q in merchant.HAIRS]); SHIRT_ = dye('shirt', 'shirt', [folk.tones(q) for q in merchant.SHIRTS]); BROW_ = tint('hair', 'brow', [mix(q, '1c0c14', .55) for q in merchant.HAIRS]); LINE_ = tint('skin', 'line', [mix(q[1], 'a02038', .55) for q in SKINS]); FOLD_ = tint('skin', 'fold', [mix(q[1], '7a2838', .3) for q in SKINS]); GLEAM_ = tint('skin', 'gleam', [mix(q[5], 'ffffff', .6) for q in SKINS])
 
 
+BLUSH_ = tint('skin', 'blush', [flush(q, .55)[3] for q in SKINS])
 SHORN_ = dye('shorn', 'hair', [[q[max(0, n - 1)] for n in range(6)] for q in map(locks, merchant.HAIRS)])                                 # every number is given out here, before the painters part
 
 
@@ -60,8 +62,8 @@ class Look:
     """Everything that tells one person from another."""
     def __init__(s, skin, hair, style, eyes, accent, lady, mine=False):
         s.style, s.lady, s.mine, s.eyes = style, bool(lady), mine, folk.tones(eyes)
-        if mine: s.skin, s.flush, s.glow, s.lips, s.hair, s.accent, s.brow, s.line, s.fold, s.gleam = SKIN_, FLUSH_, GLOW_, LIPS_, HAIR_, SHIRT_, BROW_, LINE_, FOLD_, GLEAM_
-        else: q = folk.SKIN[skin]; s.skin, s.flush, s.glow, s.lips, s.hair, s.accent, s.brow, s.line, s.fold, s.gleam = soft(q), flush(q, .22), flush(q, .42), lips(q), locks(hair), folk.tones(accent), mix(hair, '1c0c14', .55), mix(q[0], '4a1020', .5), mix(q[1], '7a2838', .3), mix(q[5], 'ffffff', .6)
+        if mine: s.skin, s.flush, s.glow, s.lips, s.hair, s.accent, s.brow, s.line, s.fold, s.gleam, s.blush = SKIN_, FLUSH_, GLOW_, LIPS_, HAIR_, SHIRT_, BROW_, LINE_, FOLD_, GLEAM_, BLUSH_
+        else: q = folk.SKIN[skin]; s.skin, s.flush, s.glow, s.lips, s.hair, s.accent, s.brow, s.line, s.fold, s.gleam, s.blush = soft(q), flush(q, .22), flush(q, .42), lips(q), locks(hair), folk.tones(accent), mix(hair, '1c0c14', .55), mix(q[1], 'a02038', .55), mix(q[1], '7a2838', .3), mix(q[5], 'ffffff', .6), flush(q, .55)[3]
 
 
 clip1 = lambda v: max(0.0, min(1.0, v))
@@ -102,14 +104,14 @@ class Head:
 SHELL = 34.6
 
 
-def lock(h, ramp, azimuth, tip, wide=7.4, seed=0, crown=(-7, 0), out=0.0, wave=0.0, sweep=0.0, lift=0.0, z=0.0, rows=16, fine=7.5, shine=.46, end=.10):
+def lock(h, ramp, azimuth, tip, wide=7.4, seed=0, crown=(-7, 0), out=0.0, wave=0.0, sweep=0.0, lift=0.0, z=0.0, rows=16, fine=3.4, shine=.46, end=.10):
     """One lock from the crown over the skull at an azimuth (0 = over the nose, minus = near side); below the ear it hangs."""
     a0 = math.radians(azimuth); pts = []; low = max(tip, -SHELL + 3); length = low + SHELL
     for i in range(rows):
         t = i / (rows - 1); y = -SHELL + 2.2 * (1 - t) ** 3 + length * t ** 1.35; a = a0 + math.radians(sweep) * t * t
         q = math.sqrt(max(0, SHELL ** 2 - min(0, y) ** 2)) if y < 0 else SHELL * (1 - .10 * min(1, y / 50)); q += out * t + lift * math.sin(t * math.pi) + (wave * math.sin(t * 9 + seed) if wave else 0); g = max(0, 1 - t * 2.4)
         pts.append((-3 + math.cos(a) * q * (1 - g) + crown[0] * g, y - 4 - lift * .5 * math.sin(t * math.pi), math.sin(a) * q * (1 - g) + crown[1] * g, wide * (.86 + .3 * math.sin(t * math.pi * .8)) * (1 if t < .5 else max(end, 1 - ((t - .5) / .5) ** 1.7))))
-    h.tube(h.c.lump(z=z, tex=strands(1.35, fine, 40, seed, shine), flat=.74, gain=.86), ramp, pts)
+    h.tube(h.c.lump(z=z, tex=strands(.95, fine, 40, seed, shine), flat=.80, gain=.84), ramp, pts)
 
 
 def scalp(h, ramp, r=24.0, ball=9.6, low=0):
@@ -121,9 +123,10 @@ def scalp(h, ramp, r=24.0, ball=9.6, low=0):
             if p <= edge: h.ball(g, ramp, -3 + r * math.sin(math.radians(p)) * math.cos(math.radians(a)), -5 - r * math.cos(math.radians(p)), r * math.sin(math.radians(p)) * math.sin(math.radians(a)), ball)
 
 
-FRINGE = {'short': [(-68, -1), (-54, -8), (-41, -6), (-28, -10), (-15, -6), (-2, -10), (11, -6), (25, -10), (39, -6), (54, -8)], 'spiky': [(-66, -2), (-50, -11), (-36, -5), (-22, -13), (-8, -5), (7, -13), (22, -6), (38, -12), (54, -6)],
-          'swept': [(-78, 2), (-64, -1), (-50, -3), (-36, -6), (-22, -9), (-8, -12), (8, -14), (24, -14), (42, -10)], 'part': [(-76, 10), (-64, 4), (-52, -4), (-38, -11), (-24, -16), (28, -12), (42, -3), (56, 4)],
-          'bob': [(-70, 2), (-56, -3), (-43, -5), (-30, -6), (-17, -5), (-4, -6), (9, -5), (22, -6), (36, -5), (52, 0)], 'long': [(-74, 8), (-60, 0), (-46, -6), (-32, -9), (-18, -11), (-4, -11), (10, -10), (24, -8), (38, -4), (54, 4)]}
+FRINGE = {'short': [(-70, 6), (-55, 0), (-40, 3), (-25, -3), (-9, 4), (8, -3), (24, 2), (40, -2), (56, 3)], 'spiky': [(-68, 5), (-52, -3), (-36, 4), (-18, -5), (-2, 5), (15, -5), (32, 3), (50, -2)],
+          'swept': [(-80, 12), (-66, 8), (-51, 9), (-36, 6), (-21, 4), (-5, 0), (12, -5), (30, -9), (48, -8)], 'ragged': [(-82, 17), (-68, 5), (-54, 14), (-40, 3), (-25, 12), (-10, 0), (7, 9), (24, -4), (44, 4)],
+          'part': [(-78, 14), (-64, 8), (-49, 1), (-34, -7), (-19, -13), (24, -9), (40, -1), (56, 8)],
+          'bob': [(-72, 9), (-57, 1), (-42, 4), (-27, 0), (-12, 5), (4, 0), (20, 4), (36, 0), (54, 6)], 'long': [(-76, 14), (-62, 7), (-47, 1), (-32, -4), (-16, -8), (0, -2), (17, 4), (34, 1), (54, 10)]}
 
 
 def hair(h, q):
@@ -137,9 +140,9 @@ def hair(h, q):
     if kind == 'curly':
         scalp(h, ramp); golden = 2.39996
         for i in range(190):
-            y = 1 - (i + .5) / 190 * 1.72; r = math.sqrt(max(0, 1 - y * y)); a = i * golden; c, s = math.cos(a) * r, math.sin(a) * r; az = abs(math.degrees(math.atan2(s, c))); edge = .60 - .92 * ease((az - 46) / 56) - .34 * ease((az - 110) / 40)
+            y = 1 - (i + .5) / 190 * 1.72; r = math.sqrt(max(0, 1 - y * y)); a = i * golden; c, s = math.cos(a) * r, math.sin(a) * r; az = abs(math.degrees(math.atan2(s, c))); edge = .46 - .78 * ease((az - 46) / 56) - .34 * ease((az - 110) / 40)
             if y < edge or h.spin(c, -y, s)[2] < -.55: continue
-            R = 34 + i % 3 * 1.4; e = 5.0 + i * 7 % 5 * .4; X, Y, Z = h.at(-3 + c * R, -5 - y * R, s * R); w = 1 if i % 2 else -1; g = f.lump(z=i % 4 * .5, tex=strands(.9, 3.4, 14, i, .4), flat=.9)       # a ringlet, wound twice
+            R = 36 + i % 3 * 1.6; e = 5.8 + i * 7 % 5 * .5; X, Y, Z = h.at(-3 + c * R, -5 - y * R, s * R); w = 1 if i % 2 else -1; g = f.lump(z=i % 4 * .5, tex=strands(.9, 3.4, 14, i, .4), flat=.9)       # a ringlet, wound twice
             g.limb(ramp, *[(X + math.cos(k * .62 * w + i) * e * (1 - k * .056), Y + math.sin(k * .62 * w + i) * e * (1 - k * .056), 2.9 - k * .07, Z + k * .16) for k in range(17)])
         return
     scalp(h, ramp); low = {'long': 88, 'wavy': 84, 'bob': 30, 'twin': 15, 'bun': 14}.get(st, 28); near = {'long': 62, 'wavy': 58, 'bob': 25, 'twin': 21, 'bun': 24}.get(st, 4); wave = 1.9 if st == 'wavy' else 0
@@ -149,15 +152,15 @@ def hair(h, q):
     for i, a in enumerate((-84, -95, 84, 95)): lock(h, ramp, a, near - (0 if i % 2 else 5) if near > 10 else (0, 24, 0, 24)[i], 6.2 if near > 10 else 7, 40 + i, out=1.6 if near > 10 else 0, wave=wave * .7, z=.6)
     if near > 10: [lock(h, ramp, a, near - 14 - i * 5, 3.2, 60 + i, out=2.6, wave=wave * .8, z=1.8, fine=3) for i, a in enumerate((-78, -90, 79))]
     if near < 10: [lock(h, ramp, side * a, tip, 5.0, 50 + a, out=1.0, z=1.0) for side in (-1, 1) for a, tip in ((72, 9), (80, 15 if q.lady else 12))]
-    crown = {'part': (-4, 9), 'long': (-5, 7), 'swept': (-6, 13)}.get(kind, (-7, 0))
+    crown = {'part': (-4, 9), 'long': (-5, 7), 'swept': (-6, 13), 'ragged': (-6, 9)}.get(kind, (-7, 0))
     for i, (a, tip) in enumerate(FRINGE[kind]):
-        lock(h, ramp, a, tip, 6.8 if kind != 'swept' else 7.6, i, crown, out=1.8, sweep=-16 if kind == 'swept' else 0, lift=2.2 if kind in ('part', 'swept') else 1.2, z=1.2 + i % 3 * .7)
-        if i % 2: lock(h, ramp, a + 5, tip + 2.5, 2.8, 70 + i, crown, out=2.6, sweep=-16 if kind == 'swept' else 4, lift=2.6, z=3.2, fine=2.6)      # a thin strand of its own
-    if kind == 'spiky':
+        lock(h, ramp, a, tip, 8.4 if kind != 'swept' else 8.8, i, crown, out=2.4, sweep=-16 if kind in ('swept', 'ragged') else 0, lift=2.2 if kind in ('part', 'swept') else 1.2, z=1.2 + i % 3 * .7)
+        if i % 2: lock(h, ramp, a + 6, tip + 1.5, 3.6, 70 + i, crown, out=3.2, sweep=-16 if kind in ('swept', 'ragged') else 4, lift=2.6, z=3.2, fine=2)      # a thin strand of its own
+    if kind in ('spiky', 'ragged'):
         for i in range(30):
             y = .98 - i / 30 * .95; r = math.sqrt(1 - y * y); a = i * 2.39996; c, s = math.cos(a) * r, math.sin(a) * r
             if c > .52 and y < .72 or not -.7 < h.spin(c, -y, s)[2] < .66: continue    # none points straight at us
-            d = 52 + i % 3 * 3; h.tube(f.lump(z=.4, tex=strands(1.1, 5, 22, i, .4), flat=.8), ramp, curve((-3 + c * 28, -5 - y * 28, s * 28, 9), (-3 + c * 41 - 1, -5 - y * 41, s * 41, 6.0), (-3 + c * d - 5, -5 - y * d + 1, s * d, .5)))
+            d = (52 if kind == 'spiky' else 48) + i % 3 * 3; h.tube(f.lump(z=.4, tex=strands(1.1, 5, 22, i, .4), flat=.8), ramp, curve((-3 + c * 28, -5 - y * 28, s * 28, 9), (-3 + c * 41 - 1, -5 - y * 41, s * 41, 6.0), (-3 + c * d - 5, -5 - y * d + 1, s * d, .5)))
     if st == 'twin':
         for side in (-1, 1):
             a, s = -16, side * 30
@@ -229,48 +232,86 @@ class Brush:
         s.fill(up + low[::-1], col, r, free)
 
 
-LASH = '241018'; EYE = 25.0
+LASH = '2a1220'; EYE = 25.0
 
 
 def eye(q, b_, side, open_):
+    """As on the small figures: a heavy lid, a clear iris that hangs from it, white beside it, and no line below."""
     h = b_.h; az = EYE * side
     if h.facing(az) < .10: return
-    m = min(1.32, (.97 / h.facing(az)) ** .8); w, up, low = 13.4 * m, 9.2, 8.4; y0 = 6.4; shut = 1 - open_; lash = LASH; out = side
+    m = min(1.32, (.97 / h.facing(az)) ** .8); w, up, low = 12.6 * m, 7.6, 6.2; y0 = 10.0; shut = 1 - open_; out = side; c = q.eyes; e = blend; lash = e(LASH, q.hair[0], .35) if not q.mine else LASH
     P = lambda u, v: (az + u * w, y0 + v)                                  # u from -1 (left) to 1 (right)
-    arch = lambda u: math.sqrt(max(0, 1 - abs(u) ** 2.3)); tip = lambda u: 1 + .10 * u * out
-    top = lambda u: -up * arch(u) * tip(u) * (1 - shut) + shut * (3.0 + 2.4 * arch(u)); bot = lambda u: low * arch(u) * (1 - .55 * shut) if shut < .9 else 3.0 + 2.4 * arch(u)
+    top = lambda u: (-up + 2.4 * abs(u) ** 2.4 + (-.3 if q.lady else .3) * u * out) * (1 - shut) + shut * (3.2 + 1.4 * (1 - u * u)); bot = lambda u: low * (1 - .34 * abs(u) ** 3) * (1 - shut) + shut * (3.2 + 1.4 * (1 - u * u))
     us = [i / 14 for i in range(-14, 15)]
     if open_ > .10:
-        lid = lambda pts: [(a, max(y, y0 + top((a - az) / w))) for a, y in pts]; shape = [P(u, top(u)) for u in us] + [P(u, bot(u)) for u in reversed(us)]
-        b_.fill(shape, lambda x, y: 'c4b4d4' if y < .30 else 'e8e0ee' if y < .42 else 'fffdfa'); c = q.eyes; e = blend; cx = .7; R, T = 8.6, 9.2; oval = lambda x, y, rx, ry, n=26: [(az + (cx + x + math.cos(i * math.tau / n) * rx) * m / .56, y0 + .1 + y + math.sin(i * math.tau / n) * ry) for i in range(n)]
-        inside = lambda pts: [(max(az - w * .985, min(az + w * .985, a)), min(max(y, y0 + top(max(-1, min(1, (a - az) / w)))), y0 + bot(max(-1, min(1, (a - az) / w))))) for a, y in pts]
-        b_.fill(inside(oval(0, 0, R * .84, T)), e(c[0], '1a0a24', .45)); tones = [e(c[0], '1a0a24', .2), c[1], e(c[1], c[2], .5), c[2], e(c[2], c[3], .5), c[3], e(c[3], c[4], .6), c[4]]
-        b_.fill(inside(oval(0, 0, R * .74, T * .90)), lambda x, y: tones[max(0, min(7, int(y * 8.6 + abs(x - .5) * -1.6)))]); b_.fill(inside(oval(0, -.6, R * .34, T * .46)), e(c[0], '0c0414', .72)); b_.fill(inside(oval(0, 4.4, R * .46, T * .22)), e(c[4], c[5], .5)); b_.fill(inside(oval(.2, 5.0, R * .26, T * .12)), c[5])
-        if open_ > .4: b_.fill(inside(oval(-2.5, -3.7, 2.5, 2.9, 14)), 'ffffff'); b_.fill(inside(oval(2.8, 2.7, 1.3, 1.5, 10)), 'fffaff')
-        b_.fill([P(u, top(u)) for u in us] + [P(u, min(bot(u), top(u) + 2.3 * arch(u))) for u in reversed(us)], lambda x, y: e(c[0], '1a0a24', .35)) if open_ > .3 else None
-        b_.stroke([P(u, bot(u) + .3) for u in us if u * out > -.55], q.fold, .5, .9) if out > 0 else b_.stroke([P(u, bot(u) + .3) for u in us if u * out > -.55], q.fold, .9, .5)
-    line = [P(u * 1.06, top(max(-1, min(1, u))) - (.2 if open_ > .1 else 0)) for u in us]; thick = (2.7 if q.lady else 2.0) * (1 - .30 * shut)
-    b_.stroke(line if out > 0 else line[::-1], lash, thick * .6, thick * 1.2, free=True)                     # the lash line, heavier outwards
-    corner = line[-1] if out > 0 else line[0]; n = (3 if q.lady else 1); down = shut * 2.4
-    for i in range(n):
-        u = 1.0 - i * .17; base = P(out * u, top(min(1, u)) - .3); long = ((3.4 if q.lady else 2.0) - i * .8) * m; dy = (1.6 - i * .4 if shut > .5 else -1.3 - i * .8) if q.lady else (.8 if shut > .5 else -.9)
-        b_.fill([(base[0] - out * 1.5, base[1] - .7), (base[0] + out * .8, base[1] + 1.0), (base[0] + out * long / .56 * (.92 - i * .24), base[1] + dy * (1.5 if shut < .5 else 1.2))], lash, free=True)
-    if open_ > .5: b_.stroke([P(u, -up * arch(u) * tip(u) * 1.0 - 2.7) for u in us if -.72 < u < .82], q.fold, .4, .7)                # the crease over the lid
+        b_.fill([P(u, top(u)) for u in us] + [P(u, bot(u) - .3) for u in reversed(us)], lambda x, y: 'd4c4dc' if y < .42 else 'fffaf6')
+        cx, R = -.10 * out + .02, .70; box = lambda l, r, t, d: [P(max(-1, min(1, cx + u)), max(top(max(-1, min(1, cx + u))), min(bot(max(-1, min(1, cx + u))) + .2, v))) for u, v in ((l, t + 1), (l + .10, t), (r - .10, t), (r, t + 1), (r, d - 1.2), (r - .14, d), (l + .14, d), (l, d - 1.2))]
+        b_.fill(box(-R, R, -9, low + .2), lambda x, y: (e(c[0], '1a0a24', .3), c[1], c[2], c[3], c[4], e(c[4], c[5], .4))[max(0, min(5, int(y * 6.2)))])
+        b_.fill(box(-R * .40, R * .46, -9, .6), e(c[0], '10061a', .55))
+        if open_ > .4: b_.fill([P(cx - R * .92, -3.6), P(cx - R * .02, -3.6), P(cx - R * .02, -1.9), P(cx - R * .40, -1.9), P(cx - R * .40, .2), P(cx - R * .92, .2)], 'ffffff')
+        if b_.k > .6: b_.fill(box(R * .20, R * .74, 2.0, 3.8), e(c[5], 'ffffff', .4))
+    thick = (3.0 if q.lady else 2.5) * (1 - .42 * shut); line = [P(u * 1.12, top(max(-1, min(1, u))) - thick * .20) for u in us]
+    b_.stroke(line if out > 0 else line[::-1], lash, thick * .8, thick * 1.25, free=True)                    # the lid, heavier outwards
+    base = P(out * 1.02, top(out) - thick * .5); long = (4.4 if q.lady else 2.6) * m; dy = 1.8 if shut > .5 else (-2.2 if q.lady else 1.8)
+    b_.fill([(base[0] - out * 4, base[1] - 1.2), (base[0] - out * 1.5, base[1] + 2.0), (base[0] + out * long / .56, base[1] + dy)], lash, free=True)
+    if open_ > .3: b_.fill([P(out * .50, bot(.5) - .5), P(out * 1.0, bot(1) - 1.4), P(out * 1.02, bot(1) - .2), P(out * .5, bot(.5) + .5)], e(q.line if not q.mine else LASH, LASH, .2), free=False)
+
+
+# eyes placed dot by dot, for a face that is only some thirty dots wide: near and far, of a gentleman and of a lady, then shut.
+# L lash, C rim and D dark of the iris, M its colour, B its light, H a glint, w and W the white in light and shade, p a blush
+DOTS = {(0, 0): ('..LLLL..', '.LLLLLLL', 'LWHHDDCL', '.wHDDMw.', '.wMMMMw.', '..BBBB..', '.pp.....'), (1, 0): ('..LLLL.', 'LLLLLLL', 'LHHDDWL', '.HDDMw.', '.MMMMw.', '.BBBB..', '....pp.'),
+        (0, 1): ('...LLLL..', 'L.LLLLLLL', '.LLHHDDCL', '..WHDDMw.', '..wMMMMw.', '...BBBB..', '..pp.....'), (1, 1): ('..LLLL...', 'LLLLLLL.L', 'LHHDDLLL.', '.HDDMW...', '.MMMMw...', '.BBBB....', '....pp...')}
+SHUT = {(0, 0): ('.L.....L', '..LLLLL.', '........', '.pp.....'), (1, 0): ('L.....L', '.LLLLL.', '.......', '....pp.'), (0, 1): ('..L.....L', '.L.LLLLL.', 'L........', '..pp.....'), (1, 1): ('L.....L..', '.LLLLL.L.', '........L', '....pp...')}
+
+
+def dotted(q, b_, side, open_):
+    """One eye out of DOTS, set down on whole dots."""
+    h = b_.h; far = int(side > 0); lady = int(q.lady); px = b_.px; W, H = kit.im.size; c = q.eyes; x, y = b_.points([(EYE * side, 9.6)])[0]
+    if h.facing(EYE * side) < .10: return
+    rows = (DOTS if open_ > .3 else SHUT)[far, lady]; x = math.floor(x - (3.6 + lady if not far else 2.9) + .5); y = math.floor(y - (3.2 if open_ > .3 else -.6) + .5)
+    ink = {'L': LASH, 'C': blend(c[1], '1a0a24', .3), 'D': blend(c[0], '10061a', .6), 'M': c[3], 'B': blend(c[4], c[5], .25), 'H': 'ffffff', 'w': 'fffaf6', 'W': 'dccfe2', 'p': q.blush}
+    for j, row in enumerate(rows):
+        for i, k in enumerate(row):
+            u, v = x + i, y + j
+            if k != '.' and 0 <= u < W and 0 <= v < H and px[u, v][3] and (k == 'L' and j < 2 or h.c.who[v * W + u] in b_.on): px[u, v] = tuple(bytes.fromhex(ink[k])) + (255,)
+
+
+def smile_(q, b_):
+    """A small mouth, dot by dot."""
+    x, y = b_.points([(1, 19.6)], 31.4)[0]; x, y = math.floor(x) - 1, math.floor(y + .3)
+    for i, j in ((0, 0), (1, 1), (2, 1), (3, 0)):
+        if b_.h.c.who[(y + j) * kit.im.width + x + i] in b_.on: b_.px[x + i, y + j] = tuple(bytes.fromhex(q.line)) + (255,)
+
+
+def swept_clean(f):
+    """Takes out dots that are darker than everything round them: at this size they are dirt, not shade."""
+    im = kit.im; W, H = im.size; px = im.load(); old = im.copy().load(); who = f.who
+    def tone(p): n = stand_in.get(p[:3]); r_, g_, b_ = p[:3] if n is None else bytes.fromhex(numbers[n][1][0]); return r_ * 3 + g_ * 6 + b_
+    for y in range(1, H - 1):
+        for x in range(1, W - 1):
+            p = old[x, y]
+            if not p[3]: continue
+            near = [old[x + a, y + e] for a, e in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            if any(not q[3] or q[:3] == p[:3] for q in near): continue
+            t = tone(p); some = sorted(near, key=tone)
+            if t + 150 < tone(some[0]): px[x, y] = some[0]
 
 
 def brows(q, b_, lift=0.0):
     for side in (-1, 1):
         if b_.h.facing(27 * side) < .12: continue
-        pts = [(side * a, y - lift) for a, y in curve((14, -8.4), (22, -10.4), (31, -10.4), (39, -8.0), n=5)]; b_.stroke(pts, q.brow, 1.8 if not q.lady else 1.2, .7, 33, True)
+        pts = [(side * a, y - lift) for a, y in curve((17, -5.6), (26, -7.0), (36, -5.4), n=5)]; b_.stroke(pts, q.brow, 1.9, 1.5, 33, False)
 
 
 def face(h, q, skull):
-    b_ = Brush(h, skull); [eye(q, b_, side, h.eyes) for side in (1, -1)]; brows(q, b_, 1.2 * h.eyes)
-    side = ease((h.turn - 52) / 24); m = h.smile; ends = 11.5 + 8 * side; right = 11.5 - 9.5 * side
-    if h.smile > .12 or h.turn < 50:                                       # pressed together, a mouth shows no line
-        n = 14; pts = [(-ends + i * (ends + right) / n, 17.0 - .8 * side + (1.5 + 1.1 * side) * m * math.sin(math.pi * i / n) - (.8 * m if i in (0, n) else 0)) for i in range(n + 1)]; b_.stroke(pts, q.line, .8, 1.2 - .4 * side, 31.4)
-        if m > .5 and h.turn < 74: b_.fill([(-4.5, 20.2), (0, 20.9), (4.5, 20.2), (0, 21.6)], q.gleam, 31.2); side < .2 and b_.stroke([(-ends - 1.4, 15.6), (-ends - 2.2, 16.6), (-ends - 1.2, 17.6)], q.fold, .4, .8, 31.4)
-    if h.turn < 74: b_.fill([(-1.6, 11.8), (1.8, 11.8), (2.2, 13.0), (0, 13.6), (-2.0, 13.0)], q.fold, 32.6)
+    b_ = Brush(h, skull); small = h.c.k < .6; [(dotted if small else eye)(q, b_, side, h.eyes) for side in (1, -1)]; brows(q, b_, 1.0 * h.eyes)
+    side = ease((h.turn - 52) / 24); m = h.smile
+    for s_ in (-1, 1):                                                     # two dashes of red under each eye
+        if h.facing(34 * s_) > .2 and not small: b_.fill([(s_ * 26, 16.2), (s_ * 41, 16.0), (s_ * 41, 18.4), (s_ * 26, 18.6)], q.blush, 32)
+    if h.c.k < 1 and h.smile > .12 and h.turn < 45 and abs(h.r) < .06: smile_(q, b_)
+    elif h.smile > .12 or h.turn < 50:
+        ends = 5.4 + 8 * side; right = 6.6 - 5 * side; n = 10; pts = [(-ends + i * (ends + right) / n, 20.0 - .8 * side + 1.6 * m * math.sin(math.pi * i / n)) for i in range(n + 1)]; b_.stroke(pts, q.line, 1.7, 1.7, 31.4)
+    if h.turn < 74: b_.fill([(-1.2, 14.6), (1.6, 14.6), (1.8, 16.0), (-1.4, 16.0)], q.fold, 32.6)
 
 
 def head(f, q, h, garland=True):
@@ -283,7 +324,7 @@ def head(f, q, h, garland=True):
                 d = ((u - X) / (8.0 * max(.34, t))) ** 2 + ((v - Y) / 4.9) ** 2
                 if d < 1: return q.glow if d < .42 else q.flush
     skull = f.lump(z=0, soft=11, flat=flat, paint=rosy, lit=.74); part = lambda a, y_, r, ry=None, s_=0: h.ball(skull, q.skin, a, y_, s_, r, ry, flat)
-    part(-1, -4, 33); part(5, 6, 25.4, 19.4); part(13.4, 21.4, 7.4, 6.8); part(10.4, 16.4, 14.6, 10.8); [part(9.4, 9.6, 14.6, 12.4, s_ * 11.4) for s_ in (-1, 1)]; first = len(f.lumps) - 1; on = {first}
+    part(-1, -7, 32); part(5, 4, 26, 18); part(13, 19.6, 8.4, 6.2); part(10.4, 14.4, 15, 9.6); [part(9.0, 9.4, 14.6, 10.4, s_ * 13.0) for s_ in (-1, 1)]; first = len(f.lumps) - 1; on = {first}
     nose = f.lump(z=.2, soft=3, flat=flat, lit=.5); h.ball(nose, q.skin, 31.4, 9.6, 0, 2.7, 3.2, flat); h.ball(nose, q.skin, 30.4, 6.4, 0, 2.2, 3.2, flat); on.add(first + 1)
     p = h.pout; m = f.lump(z=.5, soft=2, flat=flat, lit=.58); h.ball(m, q.skin, 25.0, 17.2, 0, 4.6, 4.6, flat); on.add(first + 2)
     if p > .05 or h.turn > 60: g = f.lump(z=1.2, soft=1.0, flat=flat, gloss=.2); [h.ball(g, q.lips, a + p * .8, y_, 0, r, None, flat) for a, y_, r in ((29.6, 15.9, 1.2 + .35 * p), (29.2, 18.2, 1.3 + .5 * p))]
@@ -404,7 +445,7 @@ def person(q, shut):
         gown(g, q); g.g(0, soft=3, flat=.7, lit=.4).limb(q.skin, *curve((101, 112, 5.4), (111, 126, 4.8), (106, 139, 4.0))); sleeve(g, q, 101, 109, 1, 9.6); wrist = (97, 141); bare_arm(g, q, ((63, 114), (68, 136)), wrist, 0, 25); bouquet(g, 107, 126); hand(g, q.skin, 99, 141, -8, z=42, bend=.55, nails=nail(q), thumb=1); sleeve(g, q, 62, 111, 28)
     else:
         suit(g, q); g.g(-2, flat=.7, gain=.8, tex=hide(.36, 10, 40, 6)).limb(NAVY, *curve((102, 112, 8), (112, 128, 7), (112, 143, 5.6))); g.g(0, flat=.7).limb(PALE, (110, 144, 5), (108, 147, 4.8)); hand(g, q.skin, 104, 149, 150, z=1, bend=.5); at = (122, 137); coat_arm(g, q, ((61, 113), reach((61, 113), (110, 138), 31, 30)), at, -4, 22); hand(g, q.skin, *at, -8, .25, 30, 0, 1.02, nail(q))
-    f.pose(0, 0, 0); h = Head(f, OX, OY, TURN, 1, -1, eyes=0 if shut else 1); X, Y, _ = h.at(-7, 18); f.lump(z=-14, flat=.7, soft=3, lit=.35).limb(q.skin, (X, Y, 8.6), (OX + 82, OY + 104, 9.4)); on = head(f, q, h); f.fire(SUN); face(h, q, on); return kit.im
+    f.pose(0, 0, 0); h = Head(f, OX, OY, TURN, 1, -1, eyes=0 if shut else 1); X, Y, _ = h.at(-7, 18); f.lump(z=-14, flat=.7, soft=3, lit=.35).limb(q.skin, (X, Y, 8.6), (OX + 82, OY + 104, 9.4)); on = head(f, q, h); f.fire(SUN); swept_clean(f); face(h, q, on); return kit.im
 
 
 def worn(kind):
@@ -421,19 +462,19 @@ def put_on(kind, h):
     def dab(az, y, r, col, n):
         if h.facing(az) < .02: return
         X, Y, _ = h.at(*h.on(az, y, r)); X, Y = X * k, Y * k; [px.__setitem__((int(X + a), int(Y + e)), tuple(bytes.fromhex(col)) + (255,)) for a in range(n) for e in range(n) if 0 <= X + a < W and 0 <= Y + e < H]
-    n = max(2, round(1.15 * k))
+    n = max(1, round(1.15 * k))
     if kind == 'glasses':
         for side in (-1, 1):
-            for j in range(520): t = j / 260 * math.pi; dab(25.5 * side + math.cos(t) * 18.6, 5.8 + math.sin(t) * 11.4, 33.6, 'ffe8b0' if 150 < j * 240 / 520 < 176 else 'c89440' if math.sin(t) < .2 else '8a5a24', n)
-            for j in range(130): dab(side * (44 + j * .2), 4.4 - j * .008, 34, 'a87430', n)
-            for j in range(60): dab(25.5 * side - 9 + j * .10, 1.5 - j * .11, 33.4, 'ffffff', max(1, n - 1))
-        for j in range(80): dab(-7 + j * .18, 4 - 1.4 * math.sin(j / 79 * math.pi), 34.4, 'c89440', n)
+            for j in range(520): t = j / 260 * math.pi; dab(25.5 * side + math.cos(t) * 17.4, 10.2 + math.sin(t) * 8.8, 33.6, 'ffe8b0' if 150 < j * 240 / 520 < 176 else 'c89440' if math.sin(t) < .2 else '8a5a24', n)
+            for j in range(130): dab(side * (43 + j * .2), 8.4 - j * .008, 34, 'a87430', n)
+            for j in range(60): dab(25.5 * side - 10 + j * .06, 7.0 - j * .05, 33.4, 'ffffff', max(1, n - 1))
+        for j in range(80): dab(-8 + j * .20, 8.6 - 1.4 * math.sin(j / 79 * math.pi), 34.4, 'c89440', n)
     else:
-        for j in range(1300): t = j / 1300; dab(26 - 200 * t, -4 - 15 * math.sin(min(1, t * 2.1) * math.pi / 2) + 9 * max(0, t - .48) * 2, 37.6 if t > .16 else 34.6, '2a1c28' if j % 3 else '4a3444', n)
+        for j in range(1300): t = j / 1300; dab(26 - 200 * t, 1 - 17 * math.sin(min(1, t * 2.1) * math.pi / 2) + 9 * max(0, t - .48) * 2, 37.6 if t > .16 else 34.6, '2a1c28' if j % 3 else '4a3444', n)
         for a in range(-90, 91):
             for e in range(-100, 101):
                 u, v = a / 90, e / 100; m = u * u + v * v
-                if m <= 1: dab(25.5 + u * 17.6, 5.6 + v * 11.0, 33.8, 'c89440' if m > .84 and int((math.atan2(v, u) + 4) * 7) % 2 else '1c1220' if u + v > .62 else '5a4660' if u + v < -.85 else '3e2e44' if u + v < -.2 else '2e2032', max(1, n - 1))
+                if m <= 1: dab(25.5 + u * 16.0, 10.0 + v * 8.6, 33.8, 'c89440' if m > .84 and int((math.atan2(v, u) + 4) * 7) % 2 else '1c1220' if u + v > .62 else '5a4660' if u + v < -.85 else '3e2e44' if u + v < -.2 else '2e2032', max(1, n - 1))
     return im.copy()
 
 
@@ -471,7 +512,7 @@ def hand_colours(q):
 
 
 def one_hand(job):
-    kind, lady, frame = job; _, _, w, h = hands.BOX['give' if kind == 'give' else 'take']; im = Image.new('RGBA', (w * K, h * K)); im.putdata([(n, 0, 0, 253) if n else (0, 0, 0, 0) for n in hands.render(kind, lady, frame, K)]); return packed(im)
+    kind, lady, frame = job; _, _, w, h = hands.BOX['give' if kind == 'give' else 'take']; im = Image.new('RGBA', (w, h)); im.putdata([(n, 0, 0, 253) if n else (0, 0, 0, 0) for n in hands.render(kind, lady, frame, 1)]); return packed(im)
 
 
 def make_hands():
@@ -479,7 +520,7 @@ def make_hands():
     with Pool(4) as pool:
         for name, lady, kinds in HANDS: bind(name, pool.map(one_hand, [(k, lady, f) for k in kinds for f in range(hands.FRAMES)], chunksize=1))
     paint_ = hand_colours(Look(*SPOUSES['puri']))
-    for front in (True, False): im = Image.new('RGBA', (60 * K, 60 * K)); im.putdata([tuple(bytes.fromhex(paint_[n - 1])) + (255,) if n else (0, 0, 0, 0) for n in hands.render_ring(front, K)]); im.save(os.path.join(OUT, f'ring_{"front" if front else "back"}.png'), optimize=True)
+    for front in (True, False): im = Image.new('RGBA', (60, 60)); im.putdata([tuple(bytes.fromhex(paint_[n - 1])) + (255,) if n else (0, 0, 0, 0) for n in hands.render_ring(front, 1)]); im.save(os.path.join(OUT, f'ring_{"front" if front else "back"}.png'), optimize=True)
 
 
 GRADED = {}
@@ -518,7 +559,7 @@ def bind(name, frames):
 def paint(job):
     name, args = job; q = Look(*args); sheet = Image.new('RGBA', SHEET)
     for i in range(2): sheet.paste(coded(person(q, i == 1)), (i * MW, 0))
-    sheet.save(os.path.join(OUT, name + '.png'), optimize=True); return name
+    grown(sheet).save(os.path.join(OUT, name + '.png'), optimize=True); return name
 
 
 def jobs():
@@ -527,8 +568,8 @@ def jobs():
 
 
 def make_couple(only=None):
-    os.makedirs(OUT, exist_ok=True); veil().save(os.path.join(OUT, 'veil_stand.png'), optimize=True)
-    [worn(k).save(os.path.join(OUT, k + '.png'), optimize=True) for k in ('glasses', 'patch')]
+    os.makedirs(OUT, exist_ok=True); grown(veil()).save(os.path.join(OUT, 'veil_stand.png'), optimize=True)
+    [grown(worn(k)).save(os.path.join(OUT, k + '.png'), optimize=True) for k in ('glasses', 'patch')]
     open(os.path.join(OUT, 'Dyes.txt'), 'w').write('\n'.join(kind + ' ' + ' '.join(q) for kind, q in numbers) + '\n' + '\n'.join(f'who {n} {q[5]}' for n, q in SPOUSES.items()) + '\n' + ''.join(f'hand {n} ' + ' '.join(hand_colours(Look(*q))) + '\n' for n, q in [*SPOUSES.items(), ('hero', (0, 'b0582c', 'short', '3f9a5e', '2f5f8f', 1, True))]))
     if not only or 'hands' in only: make_hands()
     with Pool(4) as pool: return pool.map(paint, [j for j in jobs() if not only or j[0] in only], chunksize=1)

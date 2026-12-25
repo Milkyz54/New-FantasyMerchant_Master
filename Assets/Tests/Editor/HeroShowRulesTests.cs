@@ -103,6 +103,55 @@ namespace FantasyMerchant.Tests.Editor
             for (int grade = 0; grade < 4; grade++) for (int f = 0; f < 4; f++) Assert.IsTrue(MusterPictures.Has($"burst-{grade}-{f}"));
         }
 
+        [Test]
+        public void Everybody_ComesWithALargePicture_EyesASkyAndSomethingInTheAir()
+        {
+            foreach (string id in Roster.Select(h => h.id).Where(id => id != HeroPortrait.Merchant).Append(HeroPortrait.Zincrae))
+            {
+                (Texture2D open, Rect part) = HeroPortrait.Large(id);
+                (Texture2D shut, Rect other) = HeroPortrait.Large(id, true);
+                Assert.IsTrue(open && shut, id);
+                Assert.IsTrue(part != other, id + " cannot blink");
+                Assert.Greater(open.height, HeroPortrait.Height, id);
+                Texture2D shade = HeroPortrait.LargeShade(id);
+                Assert.AreEqual(open.width / 2, shade.width, id + ": the outline must lie on the picture");
+                Assert.AreEqual(open.height, shade.height, id);
+                Assert.AreEqual(1, IntroStoryStage.Load("summon_mote_" + id).Length, id);
+                if (id == HeroPortrait.Zincrae) continue;
+                Texture2D eyes = IntroStoryStage.Load("summon_eyes_" + id).Single(), sky = IntroStoryStage.Load("summon_sky_" + id).Single();
+                Assert.AreEqual(SummonRules.EyesHigh, eyes.height, id + ": the slit opens as far as the picture is high");
+                Assert.AreEqual(sky.width, eyes.width, id);
+                Assert.AreEqual(270, sky.height, id + ": the sky was scaled on its way in");
+            }
+
+            Assert.IsNull(HeroPortrait.Large(null).picture);
+        }
+
+        [Test]
+        public void TheOneWhoComes_LandsAtTheRightSize()
+        {
+            Assert.Greater(SummonRules.Landing(0f), 1.5f, "far too near at first");
+            Assert.Less(Enumerable.Range(0, 43).Min(i => SummonRules.Landing(i * .01f)), 1f, "then a little too small");
+            Assert.AreEqual(1f, SummonRules.Landing(.42f), 1e-4f);
+            Assert.AreEqual(1f, SummonRules.Landing(9f), 1e-4f);
+            Assert.Less(SummonRules.EyesOpen, SummonRules.Eyes);
+            string[] some = Roster.Select(h => h.id).Where(id => id != HeroPortrait.Merchant).ToArray();
+            Assert.AreEqual(some.Length, some.Select(SummonRules.Drift).Distinct().Count(), "each brings an air of their own");
+        }
+
+        [Test]
+        public void StreetLamps_AreSofterThanAFire_AndBrighterByNight()
+        {
+            foreach (bool fire in new[] { false, true })
+            {
+                Assert.Greater(WorldGlow.Strength(fire, 1f), WorldGlow.Strength(fire, 0f));
+                Assert.Less(WorldGlow.Strength(fire, 1f), .5f, "the light is added to the picture: many side by side must not wash it out");
+                Assert.GreaterOrEqual(WorldGlow.Reach(fire, 1f), WorldGlow.Reach(fire, 0f));
+            }
+
+            Assert.Less(WorldGlow.Strength(false, 1f), WorldGlow.Strength(true, 1f));
+        }
+
         /// <summary>The words on the plate must stay what the fight and the shops really do.</summary>
         [Test]
         public void Gifts_SayWhatTheRulesDo()

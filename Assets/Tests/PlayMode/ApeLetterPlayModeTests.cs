@@ -1,0 +1,252 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Reflection;
+using FantasyMerchant.City;
+using FantasyMerchant.Core;
+using FantasyMerchant.Economy;
+using FantasyMerchant.Environment;
+using FantasyMerchant.UI;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace FantasyMerchant.Tests.PlayMode
+{
+    /// <summary>The money lender's letter in the game: when it comes, what its buttons do, and that it gives the game back.</summary>
+    public sealed class ApeLetterPlayModeTests
+    {
+        private const BindingFlags Any = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static;
+        private CityFinanceSystem finance;
+        private LedgerSystem ledger;
+        private int gold;
+        private bool loans;
+
+        [UnitySetUp]
+        public IEnumerator Load()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            OnboardingSaveBridge.MarkEntryTitleSeen();
+            OnboardingSaveBridge.MarkEntryHeroCreated();
+            OnboardingSaveBridge.MarkEntryCharacterCreated();
+            OnboardingSaveBridge.MarkEntryStoryTold();
+            OnboardingSaveBridge.CompleteTitleSelectionForSession();
+            OnboardingSaveBridge.MarkCoachMarkComplete();
+            OnboardingTitleScreenModal.Hide();
+            float until = Time.realtimeSinceStartup + 8f;
+            yield return new WaitForSecondsRealtime(1f);
+            while (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys && Time.realtimeSinceStartup < until) yield return null;
+            finance = Object.FindFirstObjectByType<CityFinanceSystem>(FindObjectsInactive.Include);
+            ledger = Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
+            Assert.IsNotNull(finance);
+            Assert.IsNotNull(ledger);
+            gold = ledger.Gold;
+            loans = (bool)typeof(CityFinanceSystem).GetField("loansEnabled", Any).GetValue(finance);
+        }
+
+        [UnityTearDown]
+        public IEnumerator Leave()
+        {
+            LoanSharkApeSabotageCountdownBridge.CancelPending();
+            DelinquencyLoanAlertPanel.HidePanel();
+            finance.ClearLoanForTesting();
+            Late(0);
+            Purse(gold);
+            typeof(CityFinanceSystem).GetField("loansEnabled", Any).SetValue(finance, loans);
+            Assert.IsFalse(MenuPause.Held, "the letter kept the game standing still");
+            Scene last = SceneManager.GetActiveScene();
+            SceneManager.SetActiveScene(SceneManager.CreateScene("AfterTheLetter"));
+            yield return SceneManager.UnloadSceneAsync(last);
+        }
+
+        private void Late(int days) => typeof(CityFinanceSystem).GetField("delinquentDays", Any).SetValue(finance, days);
+
+        private void Purse(int amount) => typeof(LedgerSystem).GetProperty("Gold").SetValue(ledger, amount);
+
+        private void Owe(int days, int purse)
+        {
+            finance.ClearLoanForTesting();
+            typeof(CityFinanceSystem).GetField("loansEnabled", Any).SetValue(finance, true);
+            Assert.IsTrue(finance.TryTakeLoan(finance.GetAvailablePlanIds()[0]));
+            Late(days);
+            Purse(purse);
+        }
+
+        private static DelinquencyLoanAlertPanel Letter => Object.FindFirstObjectByType<DelinquencyLoanAlertPanel>(FindObjectsInactive.Include);
+        private static Transform Sheet => Letter.transform.Find("Letter/Page/Sheet");
+        private static string Said => Sheet.Find("Words").GetComponent<Text>().text;
+        private static void Settle() => typeof(DelinquencyLoanAlertPanel).GetMethod("Settle", Any).Invoke(Letter, null);
+        private static Button Pay => Sheet.Find("PayDebtButton").GetComponent<Button>();
+        private static Button Answer => Sheet.Find("DeclinePayButton").GetComponent<Button>();
+        private static string On(Button b) => b.GetComponentInChildren<Text>(true).text;
+
+        private static void DayTurned() => typeof(DelinquencyLoanNoticeBridge).GetMethod("HandleDayAdvanced", Any)
+            .Invoke(Object.FindFirstObjectByType<DelinquencyLoanNoticeBridge>(), new object[] { 1 });
+
+        private static IEnumerator Until(Func<bool> done, float seconds = 5f)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (!done() && Time.realtimeSinceStartup < end) yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator MorningLetter_ComesOnTheFirstLateDay_AndStopsTheGame()
+        {
+            Owe(1, 0);
+            DayTurned();
+            yield return Until(() => DelinquencyLoanAlertPanel.IsOpen);
+            Assert.IsTrue(DelinquencyLoanAlertPanel.IsOpen);
+            Assert.AreEqual(0f, Time.timeScale);
+            yield return null;
+            Settle();
+            CollectionAssert.Contains(new[] { ApeLetterRules.Pick(ApeLetterRules.Morning, 1, 0).Words, ApeLetterRules.Pick(ApeLetterRules.Morning, 1, 1).Words }, Said);
+            StringAssert.Contains("1 day late", Sheet.Find("Owed").GetComponent<Text>().text);
+            Assert.AreEqual("day-1", Sheet.Find("Days/Day1").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("day-0", Sheet.Find("Days/Day2").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("smash-0", Sheet.Find("Days/Day4").GetComponent<Image>().sprite.name);
+
+            Answer.onClick.Invoke();
+            Assert.IsFalse(DelinquencyLoanAlertPanel.IsOpen);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.IsFalse(DelinquencyLoanAlertPanel.IsApeOnTheRoad, "he does not come on a day of warning");
+        }
+
+        [UnityTest]
+        public IEnumerator MorningLetter_WaitsUntilTheSummaryIsClosed()
+        {
+            Owe(2, 0);
+            bool before = DailySummaryPanelVisibilityBridge.IsOpen;
+            DailySummaryPanelVisibilityBridge.SetOpen(true);
+            DayTurned();
+            for (int i = 0; i < 30; i++) yield return null;
+            bool early = DelinquencyLoanAlertPanel.IsOpen;
+            DailySummaryPanelVisibilityBridge.SetOpen(before);
+            Assert.IsFalse(early, "it lay over the summary");
+            yield return Until(() => DelinquencyLoanAlertPanel.IsOpen);
+            Assert.IsTrue(DelinquencyLoanAlertPanel.IsOpen);
+        }
+
+        [UnityTest]
+        public IEnumerator Paying_ClearsTheLoan_AndHeIsAllSmiles()
+        {
+            Owe(3, 500000);
+            int debt = finance.OutstandingLoanDebt;
+            DelinquencyLoanAlertPanel.ShowLoanDelinquencyAlert(3, debt);
+            yield return null;
+            Assert.AreEqual($"Pay {ApeLetterRules.Number(debt)} G", On(Pay));
+            Pay.onClick.Invoke();
+            Assert.IsFalse(finance.HasActiveLoan);
+            Assert.AreEqual(500000 - debt, ledger.Gold);
+            Settle();
+            StringAssert.StartsWith("Paid in full!", Said);
+            Assert.IsFalse(Pay.gameObject.activeSelf);
+            Assert.IsTrue(Letter.transform.Find("Letter/Page/Ape").GetComponent<Image>().sprite.name.StartsWith("ape-laugh"));
+            Answer.onClick.Invoke();
+            Assert.IsFalse(DelinquencyLoanAlertPanel.IsOpen);
+        }
+
+        [UnityTest]
+        public IEnumerator PayingWithoutGold_CostsNothing_AndHeCountsForYou()
+        {
+            Owe(2, 12);
+            int debt = finance.OutstandingLoanDebt;
+            DelinquencyLoanAlertPanel.ShowLoanDelinquencyAlert(2, debt);
+            yield return null;
+            Pay.onClick.Invoke();
+            Settle();
+            StringAssert.Contains("You have 12 G", Said);
+            StringAssert.Contains(ApeLetterRules.Number(debt), Said);
+            Assert.AreEqual(12, ledger.Gold);
+            Assert.IsTrue(finance.HasActiveLoan);
+            Assert.IsTrue(DelinquencyLoanAlertPanel.IsOpen);
+        }
+
+        [UnityTest]
+        public IEnumerator OnTheFourthDay_AnsweringBack_SendsHimOnHisWay_AndTheBoardCounts()
+        {
+            Owe(4, 0);
+            DelinquencyLoanAlertPanel.ShowLoanDelinquencyAlert(4, finance.OutstandingLoanDebt, true);
+            yield return null;
+            Assert.AreEqual("smash-1", Sheet.Find("Days/Day4").GetComponent<Image>().sprite.name);
+            Answer.onClick.Invoke();
+            yield return null;
+            yield return null;
+            Assert.IsFalse(DelinquencyLoanAlertPanel.IsOpen);
+            Assert.IsTrue(DelinquencyLoanAlertPanel.IsApeOnTheRoad);
+            Assert.AreEqual(1f, Time.timeScale, "the player may still run");
+            var ape = (RectTransform)Letter.transform.Find("Board/Road/Ape");
+            float start = ape.anchoredPosition.x;
+            string first = Letter.transform.Find("Board/Road/Seconds").GetComponent<Text>().text;
+            yield return new WaitForSeconds(2.2f);
+            Assert.Greater(ape.anchoredPosition.x, start);
+            Assert.AreNotEqual(first, Letter.transform.Find("Board/Road/Seconds").GetComponent<Text>().text);
+            LoanSharkApeSabotageCountdownBridge.CancelPending();
+            Assert.IsFalse(DelinquencyLoanAlertPanel.IsApeOnTheRoad);
+        }
+
+        [UnityTest]
+        public IEnumerator Bedtime_HeSpeaksBeforeTheDayEnds_AndPayingThenGoesOnToTheSummary()
+        {
+            Owe(3, 500000);
+            var bed = Object.FindFirstObjectByType<SleepPanel>(FindObjectsInactive.Include);
+            Assert.IsNotNull(bed);
+            int day = DailyCycleSystem.Instance.TotalDaysElapsed;
+            var host = new GameObject("Warning", typeof(RectTransform));
+            var warning = host.AddComponent<ApeWarningPanel>();
+            string went = null;
+            Assert.IsTrue(warning.TryShowBeforeSummary(() => went = "paid", () => went = "answered"));
+            Assert.IsTrue(warning.IsAsking);
+            Assert.IsTrue(DelinquencyLoanAlertPanel.IsOpen);
+            Assert.AreEqual(day, DailyCycleSystem.Instance.TotalDaysElapsed, "the day must not be over yet");
+            Settle();
+            StringAssert.Contains("KNOCK", Said);
+            Assert.AreEqual("smash-1", Sheet.Find("Days/Day4").GetComponent<Image>().sprite.name);
+            yield return null;
+            Pay.onClick.Invoke();
+            Assert.IsNull(went, "he says thank you first");
+            Assert.IsFalse(finance.HasActiveLoan);
+            Answer.onClick.Invoke();
+            Assert.AreEqual("paid", went);
+            Assert.IsFalse(warning.IsAsking);
+
+            Assert.IsFalse(warning.TryShowBeforeSummary(null, null), "nothing is owed any more");
+            Owe(2, 0);
+            Assert.IsFalse(warning.TryShowBeforeSummary(null, null), "one more miss is still only a warning");
+            Object.Destroy(host);
+        }
+
+        [UnityTest]
+        public IEnumerator PressingSleep_ShowsTheLetterOnce_AndTheAnswerEndsTheDay()
+        {
+            Owe(3, 0);
+            var bed = Object.FindFirstObjectByType<SleepPanel>(FindObjectsInactive.Include);
+            int day = DailyCycleSystem.Instance.TotalDaysElapsed;
+            bed.Show();
+            yield return new WaitForSecondsRealtime(.6f);
+            bed.OnSleepButtonPressed();
+            bed.OnSleepButtonPressed();                                                             // the button is wired twice
+            Assert.IsTrue(DelinquencyLoanAlertPanel.IsOpen);
+            Assert.AreEqual(day, DailyCycleSystem.Instance.TotalDaysElapsed);
+            Answer.onClick.Invoke();
+            Assert.IsFalse(DelinquencyLoanAlertPanel.IsOpen);
+            Assert.AreEqual(day + 1, DailyCycleSystem.Instance.TotalDaysElapsed, "one night, one day");
+            Assert.IsTrue(bed.IsEndingTheDay, "the summary follows");
+            var summary = Object.FindFirstObjectByType<DailySummaryPanel>(FindObjectsInactive.Include);
+            yield return Until(() =>
+            {
+                if (DailySummaryPanelVisibilityBridge.IsOpen) summary.Hide();                       // page by page, as with its button
+                return !bed.IsEndingTheDay;
+            }, 12f);
+            Assert.IsFalse(bed.IsEndingTheDay);
+            yield return Until(() => DelinquencyLoanAlertPanel.IsOpen, 4f);
+            Assert.IsTrue(DelinquencyLoanAlertPanel.IsOpen, "the fourth morning: he is on his way");
+            Assert.AreEqual(4, finance.DelinquentDays);
+        }
+    }
+}
+#endif

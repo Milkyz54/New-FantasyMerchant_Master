@@ -94,7 +94,7 @@ def drawn(model, box, density, half=0):
         for n, some in enumerate((h.palm, *(h.chains[k] for k in ('index', 'middle', 'ring', 'pinky', 'thumb')))): bones += [_Bone(v(p[:3]), v(p[3:6]), *p[6:9], n) for p in some]
         nails = [_Nail(v(a), v(d), v(up), v(cross(d, up)), length, r) for a, d, up, length, r in h.nails]; knuckles = [_Knuckle(v(j[2]), v(unit(add(j[2], j[1], -1)))) for j in (getattr(h, n) for n, *_ in FINGERS)] + [_Knuckle(v(j[3 - 1]), v(unit(add(j[2], j[1], -1)))) for j in (h.thumb,)]
     cloth = [_Cloth(v(c.a), v(c.d), v(c.u), v(c.v), c.len, c.r, c.g, c.scallop, c.frill, c.folds, c.thick, MATERIALS.index(c.material)) for c in model.cloth]; beads = [_Bead(v(at), r, MATERIALS.index(m)) for m, at, r in model.beads]; bands = [_Band(v(b.at), v(b.d), v(b.up), v(b.side), v(b.stone)) for b in model.rings]
-    made = lambda kind, some: (kind * max(1, len(some)))(*some); W, H = box[2] * density, box[3] * density; mat, tone = (I * (W * H))(), (I * (W * H))()
+    made = lambda kind, some: (kind * max(1, len(some)))(*some); W, H = round(box[2] * density), round(box[3] * density); mat, tone = (I * (W * H))(), (I * (W * H))()
     S = _Hand(made(_Bone, bones), made(_Cloth, cloth), made(_Bead, beads), made(_Band, bands), made(_Nail, nails), made(_Knuckle, knuckles), len(bones), len(cloth), len(beads), len(bands), len(nails), len(knuckles), v(unit(LIGHT)), *RING)
     forge.C.hands(ctypes.byref(S), W, H, F(box[0]), F(box[1]), F(density), half, forge.TONES, mat, tone); return bytes(0 if m < 0 else m * forge.TONES + t + 1 for m, t in zip(mat, tone))
 

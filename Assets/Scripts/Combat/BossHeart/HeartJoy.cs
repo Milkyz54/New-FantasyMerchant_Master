@@ -164,6 +164,7 @@ namespace FantasyMerchant.Combat.BossHeart
                 var art = new GameObject("Scrap").AddComponent<SpriteRenderer>();
                 art.transform.SetParent(transform, false);
                 art.transform.position = at;
+                art.transform.localScale = Vector3.one * (2f / WorldArt.PixelsPerUnit);             // before it first falls it would be a whole step wide
                 art.sprite = scrap;
                 art.color = Paper[i % Paper.Length];
                 art.sortingOrder = WorldArt.Standing + 1;

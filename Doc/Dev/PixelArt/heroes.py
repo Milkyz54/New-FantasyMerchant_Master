@@ -14,8 +14,11 @@ from kit import mix
 
 DEST = os.path.join(kit.OUT, 'Heroes')
 tones = folk.tones
-STEEL = '232a3c 465268 7888a0 aebcca dfe9ef ffffff'.split(); IRON = '16141e 2c2a38 4a4858 706e80 a0a0b0 dcdce4'.split(); BONE = '5c4434 96785a ccb088 ecdcb4 fcf4d8 ffffff'.split(); LEATHER = tones('7a4326'); WOOD = '2a1410 4c2a1a 7a4526 a86a38 d29a58 f4cc8c'.split()
+STEEL = '1c2440 3e4e78 7890b8 b0c8e8 e4f2ff ffffff'.split(); IRON = '16141e 2c2a38 4a4858 706e80 a0a0b0 dcdce4'.split(); BONE = '5c4434 96785a ccb088 ecdcb4 fcf4d8 ffffff'.split(); LEATHER = tones('7a4326'); WOOD = '2a1410 4c2a1a 7a4526 a86a38 d29a58 f4cc8c'.split()
 CHAR = '0c0a14 1a1826 2c2a3c 444256 66647c 9896ac'.split(); ORB = '0e4a5c 1c8494 3cc0bc 86ecd4 d4fff0 ffffff'.split(); LINEN = 'a08c78 c4b098 e2d2b8 f4ead6 fffaee ffffff'.split(); EMBER = '6a1410 b02c14 ec6420 fca438 ffe07c fffbe0'.split()
+CRIMSON = '2a0610 64101c a81c28 e03c34 ff7a50 ffc890'.split(); FIRE = '4a0c10 961c14 dc3c1c ff6c2c ffa64c ffe09a'.split(); LEAF = '06241c 0e4a34 1c7a48 44ac54 8cd868 d8f898'.split(); PINE = '041a1a 0a3430 145444 2a7a54 58a868 a8dc90'.split(); SUNNY = '6a3410 b06418 e89c2c ffc848 ffe684 fff8c8'.split()
+ARCANE = '0c0834 1c1660 3428a0 5a48dc 8c80ff c8c4ff'.split(); SPELL = '2a0a4c 58189c 9034e0 c068ff e4a8ff fbe4ff'.split(); VIOLET = '240a50 4c1c98 7c3cdc a86cff d0a4ff f4e0ff'.split(); SNOW = '4a5890 8c9ccc c4d2f0 eaf2ff ffffff ffffff'.split(); ROYAL = '08124a 122c8c 2054d0 3c88f8 80baff d0ecff'.split()
+SHADOW = '0a0812 1a1626 2e2a42 4a4666 746e98 b0aad4'.split(); BLOOD = '30040e 700a1c b8142c f03448 ff7474 ffc4b4'.split(); RAVEN = '0a0c1e 161c3a 26305c 3c4c88 6478bc a8bcf0'.split(); DRAKE = '2a040a 640c14 a81e1c e0442c ff8448 ffd08c'.split(); BLAZE = '3c0614 861028 cc2434 ff5040 ff9850 ffe090'.split(); HORN = '1a0a14 3c1a24 6c3430 b06840 e8b068 fff0c0'.split(); EMERALD = '063a2c 0c7a50 24c878 7cf4a4 d4ffd8 ffffff'.split()
 DAY = Light(rim='ffd49a', side=(.86, -.30), strength=1.0, key=.84, amb=.36, brush=.035)
 
 
@@ -133,30 +136,43 @@ def grip(g, x0, y0, x1, y1, guard, z, jewel=None):
 
 
 # ---- the people ------------------------------------------------------------------------------------------------------------------------
+def wind(g, ramp, trim=GOLD, lining=None, z=-22, side=-1, big=1.0):
+    """A cape that the wind takes to one side, with a bright edge."""
+    P = lambda x, y: (83 + side * x * big, y); out = [P(16, 104), P(40, 108), P(66, 120), P(84, 140), P(80, 156), P(92, 176), P(84, 194), P(98, 224)]; g.g(z, soft=8, flat=.5, gain=.92, tex=folds(.52, 90 + side * -34, 13, 60, 3)).slab(ramp, [*out, P(-26, 224), P(-22, 106)], rise=7, wide=14)
+    if lining: g.g(z + 7, soft=4, flat=.4, tex=folds(.5, 90 + side * -30, 9, 40, 5)).slab(lining, [P(22, 124), P(46, 150), P(56, 190), P(62, 224), P(20, 224)], rise=3, wide=8)
+    if trim: g.g(z + 9, gloss=.9, flat=.7).limb(trim, *curve(*[(x, y, 1.3) for x, y in out]))
+
+
+def fur(g, ramp, z=16, low=112):
+    """A collar of fur, tuft by tuft."""
+    for row in range(3):
+        for i in range(13): t = i / 12 * 2 - 1; x, y = 83 + t * (25 - row * 3), low - 9 * abs(t) ** 1.6 + row * -3.4; g.g(z + row * 1.4 - abs(t) * 4, tex=strands(1.1, 4, 12, i + row * 13, .4), flat=.7).limb(ramp, (x, y - 4, 3.6), (x + t * 3.4, y + 2, 3.8), (x + t * 6 + (i % 3 - 1), y + 9.4 - row * .6, .5))
+
+
 def warrior(f, g, q):
-    red = tones('a8342e'); cape(g, red, 1.06); trunk(g, tones('9a3a30')); breastplate(g, STEEL, GOLD, EMBER); tassets(g, STEEL, tones('9a3a30')); g.g(12, gloss=.5, flat=.7).limb(STEEL, *curve((69, 101, 4), (83, 106, 4.6), (97, 101, 4)))
-    arm(g, tones('9a3a30'), (103, 114), (126, 138), 2, cuff=LEATHER); shoulder(g, STEEL, 105, 111, 1, 6, spike=True); grip(g, 121, 154, 131, 119, 15, 46, EMBER); blade(g, 131, 119, 156, 14, 8.6, 45); fist(g, LEATHER, 126, 137, 50, -74)
-    e = (66, 146); arm(g, tones('9a3a30'), (58, 116), e, 20, cuff=LEATHER, up=(27, 27)); fist(g, LEATHER, 71, 147, 40, -30); shoulder(g, STEEL, 57, 112, -1, 26, spike=True)
+    wind(g, CRIMSON, GOLD, None); trunk(g, CRIMSON); breastplate(g, STEEL, GOLD, EMBER); tassets(g, STEEL, CRIMSON); [g.g(14, gloss=.9).limb(GOLD, (83.4, 130, 2.2), (83.4 + math.cos(a) * 9, 130 + math.sin(a) * 8, .6)) for a in (i * math.tau / 8 for i in range(8))]; g.g(17, gloss=1.6).ball(EMBER, 83.4, 130, 3.6)
+    arm(g, CRIMSON, (103, 114), (126, 138), 2, cuff=STEEL); shoulder(g, STEEL, 106, 112, 1, 6, spike=True); grip(g, 120, 158, 131, 118, 19, 46, EMBER); blade(g, 131, 118, 159, 4, 11.4, 45, tip=14); g.g(50, gloss=.4, lit=.9).limb(EMBER, (133, 110, 1.0), (145, 60, 2.0), (155, 20, .7)); fist(g, LEATHER, 126, 137, 50, -74)
+    e = (66, 146); arm(g, CRIMSON, (58, 116), e, 20, cuff=STEEL, up=(27, 27)); fist(g, LEATHER, 71, 147, 40, -30); shoulder(g, STEEL, 56, 113, -1, 26, spike=True, big=1.08); fur(g, SNOW, 20)
 
 
 def archer(f, g, q):
-    green, dark = tones('3f7a42'), tones('2f6038'); cape(g, dark, .92); trunk(g, green); g.g(6, soft=4, flat=.6, tex=hide(.5, 6, 11)).slab(tones('8a5630'), [(65, 112), (80, 118), (96, 112), (101, 126), (97, 146), (66, 146), (62, 126)], rise=4, wide=12)
-    for i in range(4): y = 121 + i * 6; band(g, 14, [(77, y), (88, y + 4)], LINEN, .8, .1); band(g, 14, [(88, y), (77, y + 4)], LINEN, .8, .1)
-    g.g(8, flat=.6, tex=folds(.7, 10, 4, 14)).limb(green, *curve((66, 101, 5), (82, 108, 6), (98, 101, 5))); g.g(16, tex=hide(.4, 6, 9), flat=.7).limb(LEATHER, (62, 107, 2.8), (82, 126, 3.0), (101, 146, 2.8)); g.g(19, gloss=.9).ball(GOLD, 82, 126, 3.2)
+    green, dark = LEAF, PINE; wind(g, dark, GOLD, LEAF, big=.92); trunk(g, green); g.g(6, soft=4, flat=.6, tex=hide(.5, 6, 11)).slab(tones('9a5a2c'), [(65, 112), (80, 118), (96, 112), (101, 126), (97, 146), (66, 146), (62, 126)], rise=4, wide=12)
+    for i in range(4): y = 121 + i * 6; band(g, 14, [(77, y), (88, y + 4)], GOLD, .8, .4); band(g, 14, [(88, y), (77, y + 4)], GOLD, .8, .4)
+    g.g(8, flat=.6, tex=folds(.7, 10, 4, 14)).limb(dark, *curve((64, 101, 6), (82, 109, 7), (100, 101, 6))); g.g(16, tex=hide(.4, 6, 9), flat=.7).limb(LEATHER, (62, 107, 2.8), (82, 126, 3.0), (101, 146, 2.8)); g.g(19, gloss=.9).ball(GOLD, 82, 126, 4.2); g.g(22, gloss=1.7).ball(EMERALD, 82, 126, 2.8)
     g.g(13, tex=hide(.4, 6, 9), flat=.7).limb(LEATHER, *curve((61, 147, 3.8), (82, 151, 4.2), (103, 147, 3.8))); g.g(17, gloss=.9).ball(GOLD, 84, 151, 4)
     for i in range(4):                                                     # arrows over the near shoulder
         x, y = 40 - i * 4.4, 74 - (i % 2) * 6 + i * 2; g.g(-22 + i, flat=.8).limb(WOOD, (54 - i * 2, 118, 1), (x, y, 1)); [g.g(-20 + i, flat=.4, tex=strands(.6, 3, 7, i)).limb((LINEN, tones('c8463c'))[i % 2], (x + 2.4 + d * .4, y + 11, 1.4), (x + .8 + d * 4, y + 5, 2.0), (x + d * 3.8 - .6, y - 4, .8)) for d in (-1, 1)]
     g.g(-19, tex=hide(.5, 6, 12), flat=.8).limb(LEATHER, (44, 102, 9), (58, 140, 9)); band(g, -8, [(36, 104), (44, 107), (53, 101)], GOLD, 1.8)
-    arm(g, green, (102, 114), (127, 132), 2, cuff=LEATHER); bow_ = curve((146, 20, 1.2), (150, 32, 2.6), (142, 56, 3.8), (133, 92, 3.8), (132, 128, 4.2), (138, 158, 3.8), (152, 186, 3)); f.lump(z=26, tex=hide(.5, 4, 16), flat=.9, gloss=.3).limb(WOOD, *[(x + OX, y + OY, r) for x, y, r in bow_]); f.lump(z=24).limb(LINEN, (146 + OX, 20 + OY, .55), (152 + OX, 186 + OY, .55))
+    arm(g, green, (102, 114), (127, 132), 2, cuff=LEATHER); bow_ = curve((146, 20, 1.2), (150, 32, 2.6), (142, 56, 3.8), (133, 92, 3.8), (132, 128, 4.2), (138, 158, 3.8), (152, 186, 3)); f.lump(z=26, tex=hide(.4, 4, 16), flat=.9, gloss=.8).limb(GOLD, *[(x + OX, y + OY, r * .86) for x, y, r in bow_]); [f.lump(z=31, gloss=1.4).ball(EMERALD, x + OX, y + OY, 2.3) for x, y, _ in bow_[4:-3:5]]; f.lump(z=24, lit=.9).limb(EMERALD[2:] + EMERALD[-2:], (146 + OX, 20 + OY, .7), (152 + OX, 186 + OY, .7))
     for y in (118, 138): f.lump(z=29, gloss=.8).limb(GOLD, (128 + OX, y + OY, 1.4), (138 + OX, y + OY - 1, 1.4))
-    fist(g, tones('7a4326'), 132, 128, 52); arm(g, green, (60, 115), (72, 144), 20, cuff=LEATHER, up=(27, 27)); hand(g, q.skin, 76, 143, -20, z=38, bend=.6); g.g(26, soft=3, flat=.7, tex=folds(.7, 80, 5, 16)).ball(dark, 60, 112, 13, 11)
+    fist(g, LEATHER, 132, 128, 52); arm(g, green, (60, 115), (72, 144), 20, cuff=LEATHER, up=(27, 27)); hand(g, q.skin, 76, 143, -20, z=38, bend=.6); g.g(26, soft=3, flat=.7, tex=folds(.7, 80, 5, 16)).ball(dark, 59, 112, 14, 12); band(g, 38, [(47, 118), (58, 124), (70, 119)], GOLD, 1.2)
 
 
 def braid(h, q, side=-1):
     """Over the near shoulder and down, wound three ways, tied with a ribbon."""
     f = h.c; X, Y = OX + 52, OY + 92
     for i in range(9): r = 7.4 - i * .42; d = 1 if i % 2 else -1; x = X - 3 * math.sin(i * .35) + d * 2.4; y = Y + i * 7.4; f.lump(z=26 + i % 2, tex=strands(1.1, 4, 14, i, .4), flat=.8).limb(q.hair, (x + d * 3.4, y - 5, r * .5), (x, y, r), (x - d * 4.6, y + 6.4, r * .55))
-    y = Y + 66; f.lump(z=30, gloss=.4).limb(tones('c8463c'), (X - 6, y, 2.6), (X + 4, y + 1, 2.6)); [f.lump(z=27, tex=strands(1.1, 4, 14, i, .4), flat=.8).limb(q.hair, (X - 1, y + 3, 3.4), (X - 3 + i * 3, y + 10, 3.4), (X - 5 + i * 5, y + 19, .6)) for i in range(3)]
+    y = Y + 66; f.lump(z=30, gloss=.4).limb(LEAF, (X - 6, y, 2.6), (X + 4, y + 1, 2.6)); [f.lump(z=27, tex=strands(1.1, 4, 14, i, .4), flat=.8).limb(q.hair, (X - 1, y + 3, 3.4), (X - 3 + i * 3, y + 10, 3.4), (X - 5 + i * 5, y + 19, .6)) for i in range(3)]
 
 
 def robe(g, main, lining, trim=GOLD):
@@ -172,21 +188,28 @@ def wide_arm(g, main, lining, a, wrist, z, trim=GOLD, up=(29, 28)):
 
 
 def mage(f, g, q):
-    main, inner = tones('4a3a9a'), tones('8a5ac8'); cape(g, tones('3a2f7a'), .9); robe(g, main, inner); g.g(20, gloss=.9).ball(GOLD, 84, 112, 4.4); g.g(23, gloss=1.8).ball(ORB, 84, 111.8, 3.0)
-    for x, y in ((66, 128), (101, 131), (64, 156), (104, 160), (70, 168)): [g.g(12, gloss=.9).limb(GOLD, (x - a, y - e, .5), (x + a, y + e, .5)) for a, e in ((2.6, 0), (0, 2.6))]
-    wide_arm(g, main, inner, (103, 114), (125, 134), 4); staff(g, 140, 224, 131, 44, 44); orb(g, 130, 30, 11, ORB, 44); fist(g, q.skin, 135, 134, 52, -92); wide_arm(g, main, inner, (59, 115), (70, 144), 22, up=(26, 26)); hand(g, q.skin, 77, 145, -32, z=40, bend=.25, spread=.5)
+    main, inner = ARCANE, SPELL; wind(g, main, GOLD, inner, big=.9); robe(g, main, inner); g.g(20, gloss=.9).ball(GOLD, 84, 112, 5.4); g.g(23, gloss=1.8).ball(ORB, 84, 111.8, 3.8)
+    wide_arm(g, main, inner, (103, 114), (125, 134), 4); staff(g, 140, 224, 131, 44, 44); orb(g, 130, 28, 13, ORB, 44); fist(g, q.skin, 135, 134, 52, -92); wide_arm(g, main, inner, (59, 115), (48, 146), 22, up=(26, 26))
+
+
+def spell(im, k, q, shut):
+    """Stars on her robe, and one that she holds over her open hand."""
+    d = kit.ImageDraw.Draw(im); S = lambda x, y, r, col: seer.star(d, x + OX, y + OY, r, tuple(bytes.fromhex(col)) + (255,), k)
+    for x, y, r, col in ((66, 130, 2.6, 'ffd860'), (102, 128, 2.2, 'ffe89c'), (64, 158, 2.0, 'ffe89c'), (105, 156, 2.8, 'ffd860'), (24, 188, 2.6, 'ffd860'), (4, 158, 2.0, 'ffe89c'), (58, 24, 3.0, 'ffd860'), (78, 6, 2.2, 'ffe89c'), (92, 26, 2.0, 'ffd860'), (70, -10, 1.8, 'ffe89c')): S(x, y, r, col)
+    seer.palms(im, k, q, (44 + OX, 144 + OY), -1); S(58, 106, 9, '6cf0dc'); S(58, 106, 6, 'e8fff8'); [S(58 + a, 106 + e, 2, 'a8fff0') for a, e in ((-12, 6), (11, 8), (-9, -9), (10, -10), (0, 15))]
 
 
 def witch_hat(h):
-    cloth, dark = tones('4a3a9a'), tones('3a2f7a')
-    for R, y, r in ((33, -21, 4.6), (39, -19.6, 4.2), (45, -18, 3.8), (50.5, -16.4, 3.2)): ring_(h, dark if R > 44 else cloth, R, y, r, 2, 3.5, 0, tex=folds(.4, 0, 5, 20), wave=1.6 * (R - 30) / 20)
-    ring_(h, GOLD, 53.4, -15.6, 1.3, 3, 3.5, .7, wave=1.9)
-    h.tube(h.c.lump(z=3, tex=folds(.5, 20, 8, 24, 3), flat=.86, soft=4), cloth, curve((-3, -23, 0, 32), (-4, -36, 0, 27), (-7, -48, -1, 20.5), (-12, -59, -3, 14.4), (-20, -68, -5, 9.6), (-31, -73, -8, 6.0), (-42, -70, -10, 3.2), (-47, -63, -11, 1.0)))
-    ring_(h, GOLD, 32.6, -26, 3.4, 4, 2, .8); X, Y, Z = h.at(*h.on(-8, -24, 36)); h.c.lump(z=Z + 8, gloss=.9).ball(GOLD, X, Y, 6.2); h.c.lump(z=Z + 12, gloss=1.8).ball(ORB, X, Y - .4, 4.2)
+    cloth, dark = ARCANE, ARCANE
+    for R, y, r in ((33, -23, 4.6), (39, -22, 4.2), (45, -20.4, 3.8), (50.5, -18.8, 3.2)): ring_(h, SPELL if R > 50 else dark, R, y, r, 2, 6.5, 0, tex=folds(.4, 0, 5, 20), wave=1.6 * (R - 30) / 20)
+    ring_(h, GOLD, 53.4, -18, 1.4, 3, 6.5, .8, wave=1.9)
+    h.tube(h.c.lump(z=3, tex=folds(.42, 20, 9, 24, 3), flat=.86, soft=4), cloth, curve((-5, -34, 0, 26), (-5, -40, 0, 25), (-7, -50, -1, 20.5), (-12, -61, -3, 14.4), (-18, -70, -9, 9.6), (-24, -74, -22, 6.4), (-26, -68, -36, 3.8), (-26, -58, -43, 1.2)))
+    ring_(h, SPELL, 33.4, -28, 4.2, 4, 3, .3); ring_(h, GOLD, 34.8, -24.4, 1.2, 6, 3, .9); ring_(h, GOLD, 34, -32.4, 1.2, 6, 3, .9); X, Y, Z = h.at(*h.on(-8, -26, 38)); h.c.lump(z=Z + 9, gloss=.9).ball(GOLD, X, Y, 7.4); h.c.lump(z=Z + 14, gloss=1.8).ball(ORB, X, Y - .4, 5.2)
+    X, Y, Z = h.at(-26, -56, -43); h.c.lump(z=Z + 8, gloss=1.2).ball(GOLD, X, Y + 3, 2.8)
 
 
 def paladin(f, g, q):
-    white, blue = tones('ece8e0'), tones('3a63ae'); cape(g, white, 1.06); trunk(g, blue); breastplate(g, STEEL, GOLD, GEM); tassets(g, STEEL, blue); g.g(12, gloss=.6, flat=.7).limb(STEEL, *curve((68, 100, 4.6), (83, 106, 5), (98, 100, 4.6)))
+    white, blue = SNOW, ROYAL; wind(g, white, GOLD, blue); trunk(g, blue); breastplate(g, STEEL, GOLD, GEM); tassets(g, STEEL, blue); g.g(12, gloss=.6, flat=.7).limb(STEEL, *curve((68, 100, 4.6), (83, 106, 5), (98, 100, 4.6)))
     arm(g, blue, (104, 114), (118, 142), 2, cuff=STEEL, up=(27, 27)); shoulder(g, STEEL, 106, 111, 1, 8, big=1.08)
     edge = [(94, 116), (122, 107), (150, 116), (149, 142), (140, 162), (122, 178), (104, 162), (95, 142)]; inner = [(122 + (x - 122) * .84, 140 + (y - 140) * .84) for x, y in edge]         # the shield, a sun on blue
     g.g(34, gloss=.9, soft=2).slab(GOLD, edge, rise=3.4, wide=6); g.g(37.4, gloss=.35, flat=.7).slab(blue, inner, rise=2, wide=22, belly=5); [g.g(46, gloss=.8).limb(GOLD, (122, 138, 2.4), (122 + math.cos(a) * (21 if i % 2 == 0 else 13), 138 + math.sin(a) * (24 if i % 2 == 0 else 14), .8)) for i in range(12) for a in (i * math.tau / 12 - math.pi / 2,)]; g.g(50, gloss=.9).ball(GOLD, 122, 138, 7.4); g.g(55, gloss=1.7).ball(GEM, 122, 137.8, 4.2)
@@ -198,24 +221,37 @@ def circlet(h):
 
 
 def assassin(f, g, q):
-    dark, red = tones('3a3446'), tones('a83040'); cape(g, CHAR, .96); trunk(g, dark); g.g(6, soft=4, flat=.6, tex=hide(.5, 7, 10)).slab(CHAR, [(64, 110), (82, 118), (101, 110), (104, 128), (98, 148), (66, 148), (60, 128)], rise=4, wide=12)
-    for a, e in (((62, 112), (100, 146)), ((102, 112), (64, 146))): g.g(13, tex=hide(.4, 6, 9), flat=.7).limb(LEATHER, (*a, 2.8), (*e, 2.8))
-    g.g(18, gloss=.9).ball(red, 82.6, 129, 4.6); g.g(17, gloss=.9).ball(STEEL, 82.6, 129, 6); g.g(13, flat=.7).limb(CHAR, *curve((61, 149, 4), (82, 153, 4.2), (104, 149, 4))); [g.g(17, gloss=.8).slab(STEEL, [(x - 1.4, 146), (x + 1.4, 146), (x + 1.4, 156), (x, 161), (x - 1.4, 156)], rise=1) for x in (67, 72, 93, 98)]
-    arm(g, dark, (102, 114), (124, 134), 2, cuff=CHAR); grip(g, 121, 146, 127, 126, 8, 46); blade(g, 127, 125, 141, 80, 4.6, 45, tip=12); fist(g, CHAR, 124, 136, 52, -73)
-    scarf(g, red, 22); arm(g, dark, (59, 116), (76, 144), 24, cuff=CHAR, up=(28, 28)); grip(g, 92, 139, 74, 147, 8, 48); blade(g, 73, 147.4, 30, 164, 4.6, 47, tip=12); fist(g, CHAR, 83, 143, 54, 156); g.g(27, soft=3, flat=.7, tex=hide(.4, 6, 10)).ball(CHAR, 58, 113, 12, 10)
+    dark, red = SHADOW, BLOOD; wind(g, dark, None, red, z=-26, big=.95); trunk(g, dark); g.g(6, soft=4, flat=.6, tex=hide(.4, 7, 10)).slab(CHAR, [(64, 110), (82, 118), (101, 110), (104, 128), (98, 148), (66, 148), (60, 128)], rise=4, wide=12)
+    for a, e in (((62, 112), (100, 146)), ((102, 112), (64, 146))): g.g(13, tex=hide(.4, 6, 9), flat=.7, gloss=.2).limb(red, (*a, 2.4), (*e, 2.4))
+    g.g(18, gloss=1.6).ball(EMBER, 82.6, 129, 4.2); g.g(17, gloss=.9).ball(GOLD, 82.6, 129, 6.4); g.g(13, flat=.7).limb(CHAR, *curve((61, 149, 4), (82, 153, 4.2), (104, 149, 4))); [g.g(17, gloss=.8).slab(STEEL, [(x - 1.4, 146), (x + 1.4, 146), (x + 1.4, 156), (x, 161), (x - 1.4, 156)], rise=1) for x in (67, 72, 93, 98)]
+    arm(g, dark, (102, 114), (124, 134), 2, cuff=STEEL); grip(g, 120, 150, 127, 124, 10, 46, EMBER); blade(g, 127, 124, 146, 62, 6.4, 45, tip=16); g.g(49, lit=.9).limb(BLOOD[2:] + BLOOD[-2:], (128, 118, .7), (137, 88, 1.3), (144, 68, .5)); fist(g, CHAR, 124, 136, 52, -73)
+    for j, (dy, w) in enumerate(((0, 9.4), (10, 7.2))): g.g(-4 + j, tex=folds(.34, 160, 7, 30, j), flat=.7).limb(red, *curve(*[(62 - i * 13, 100 + dy + i * 3.0 * j + 7 * math.sin(i * 1.15 + j * 1.6), w * (1.0 + .12 * i) if i < 5 else 1.0) for i in range(6)]))
+    for i, (dy, r) in enumerate(((13, 6.6), (8, 7.4), (2, 7.4), (-4, 6.0))): g.g(24 + i * 4, soft=3, flat=.8, tex=folds(.26, 8, 6, 20, i)).limb(red, *curve((58 - i * .6, 97 + dy, r - 1), (70, 104 + dy, r), (84, 107 + dy, r), (98, 103 + dy, r - .4), (107 + i * .4, 95 + dy, r - 1.4)))
+    arm(g, dark, (59, 116), (76, 146), 24, cuff=STEEL, up=(28, 28)); grip(g, 94, 141, 74, 149, 10, 48, EMBER); blade(g, 73, 149.4, 14, 172, 6.4, 47, tip=16); g.g(51, lit=.9).limb(BLOOD[2:] + BLOOD[-2:], (68, 151, .7), (42, 161, 1.3), (22, 169, .5)); fist(g, CHAR, 84, 145, 54, 156); shoulder(g, SHADOW, 57, 114, -1, 27, trim=GOLD, big=1.0)
+
+
+def wing(g, side, z=-24):
+    """A dragon's wing as a cloak: fingers of horn and the skin between them."""
+    R = lambda x, y: (83 + side * x, y); root = R(12, 116); tips = [R(58, 62), R(82, 84), R(90, 116), R(86, 150), R(70, 186)]
+    for i, (a, b_) in enumerate(zip(tips, tips[1:])): m = ((a[0] + b_[0]) * .5 * .82 + root[0] * .18, (a[1] + b_[1]) * .5 * .82 + root[1] * .18); g.g(z + i * .3, soft=5, flat=.4, tex=folds(.32, math.degrees(math.atan2(b_[1] - root[1], b_[0] - root[0])), 9, 40, i)).slab(DRAKE, [root, a, m, b_], rise=3, wide=9)
+    for i, t in enumerate(tips): k = (root[0] + (t[0] - root[0]) * .5 + side * 3, root[1] + (t[1] - root[1]) * .5 - 5); g.g(z + 6, gloss=.5, flat=.8).limb(HORN, *curve((*root, 4.2 - i * .4), (*k, 3.0 - i * .25), (*t, .7)))
 
 
 def dragon(f, g, q):
-    scale, red = tones('7a2430'), tones('b03a34'); cape(g, scale, 1.1); trunk(g, red); breastplate(g, STEEL, GOLD, EMBER); [g.g(11 - i * .1, gloss=.4, tex=plates(.7, 5, 4, 0, i), flat=.6).ball(scale, 83, 131 + i * 3.4, 10 - i * 1.6, 4) for i in range(4)]; tassets(g, STEEL, scale)
+    scale, red = DRAKE, CRIMSON; [wing(g, s_) for s_ in (-1, 1)]; cape(g, scale, .8, z=-16); trunk(g, red); breastplate(g, DRAKE, GOLD, EMBER); [g.g(12 - i * .1, gloss=.6, tex=plates(.7, 5, 4, 0, i), flat=.6).ball(GOLD, 83, 129 + i * 4.0, 9 - i * 1.6, 3.6) for i in range(4)]; tassets(g, DRAKE, SHADOW)
     for i in range(7): x = 64 + i * 6.2; g.g(17 + (3 - abs(i - 3)), gloss=.4).limb(BONE, (x, 100 + 4.4 * math.sin(i / 6 * math.pi), 2.6), (x + (i - 3) * .6, 110 + 4 * math.sin(i / 6 * math.pi), .5))                              # a collar of claws
-    arm(g, red, (104, 114), (143, 137), 2, cuff=STEEL, up=(27, 25)); shoulder(g, tones('8a2c34'), 106, 111, 1, 8, spike=True, big=1.05); staff(g, 148, 224, 152, 46, 44); fist(g, tones('5a2a28'), 150, 137, 52, -88)
-    g.g(46, gloss=.9).ball(GOLD, 152, 46, 5); [g.g(45, gloss=.8).limb(GOLD, *curve((152, 48, 2.4), (152 + s_ * 9, 44, 2.6), (152 + s_ * 12, 34, .6))) for s_ in (-1, 1)]; g.g(45, gloss=1.1, lit=.5).slab(STEEL, [(152, 2), (159, 24), (156, 44), (148, 44), (145, 24)], rise=3, wide=4); g.g(49).limb(EMBER, (152, 12, .8), (152, 30, 1.6), (152, 42, .8))
-    arm(g, red, (58, 116), (68, 146), 20, cuff=STEEL, up=(26, 26)); fist(g, tones('5a2a28'), 73, 148, 40, -30); shoulder(g, tones('8a2c34'), 57, 111, -1, 26, spike=True, big=1.05)
+    arm(g, red, (104, 114), (138, 137), 2, cuff=GOLD, up=(27, 25)); shoulder(g, DRAKE, 107, 111, 1, 8, spike=True, big=1.1); g.g(44, tex=hide(.4, 4, 14), flat=.9, gloss=.3).limb(SHADOW, (143, 224, 2.9), (145, 130, 2.9), (147, 46, 2.9)); fist(g, SHADOW, 145, 137, 52, -88)
+    g.g(46, gloss=.9).ball(GOLD, 147, 48, 5.6); [g.g(45, gloss=.8).limb(GOLD, *curve((147, 50, 2.6), (147 + s_ * 10, 45, 3.0), (147 + s_ * 13, 32, .6))) for s_ in (-1, 1)]; g.g(45, gloss=1.1, lit=.5).slab(STEEL, [(147, -10), (155, 18), (152, 44), (142, 44), (139, 18)], rise=3, wide=4); g.g(49, lit=.9).limb(EMBER, (147, 2, .8), (147, 24, 2.0), (147, 42, .8))
+    arm(g, red, (58, 116), (68, 146), 20, cuff=GOLD, up=(26, 26)); fist(g, SHADOW, 73, 148, 40, -30); shoulder(g, DRAKE, 57, 111, -1, 26, spike=True, big=1.14)
 
 
 def horned(h):
-    cap(h, IRON, 34.6, 9.4, 64, 96, tex=hide(.35, 7, 9), gloss=.7); ring_(h, GOLD, 43.4, -13.4, 3.0, 4, 1.4, .9); h.tube(h.c.lump(z=5, gloss=.8), GOLD, [(-3 + 44.4 * math.cos(p), -5 - 44.4 * math.sin(p), 0, 2.6) for p in (math.radians(v) for v in range(14, 140, 6))])
-    X, Y, Z = h.at(*h.on(0, -15, 45)); h.c.lump(z=Z + 5, gloss=.9).slab(GOLD, [(X - 7, Y - 1), (X, Y - 10), (X + 7, Y - 1), (X, Y + 8)], rise=2); h.c.lump(z=Z + 9, gloss=1.8).ball(EMBER, X, Y - 1, 3.8, 4.6); [horn(h, s_) for s_ in (-1, 1)]
+    """A diadem of gold with a burning stone, and the horns of a dragon that grow back from it."""
+    ring_(h, GOLD, 37.6, -13.6, 2.3, 4, 1.4, .9)
+    for s_ in (-1, 1):
+        pts = curve((2, -18, s_ * 27, 8.6), (-2, -30, s_ * 38, 7.6), (-8, -45, s_ * 46, 6.0), (-10, -60, s_ * 43, 4.2), (-6, -73, s_ * 34, .7), n=7); h.tube(h.c.lump(z=6, tex=plates(.75, 30, 4.2, 90 + s_ * 20), flat=.85, gloss=.45), HORN, pts); h.tube(h.c.lump(z=8, gloss=.9), GOLD, [(2 + 8.8 * math.cos(t), -19.5 + 8.8 * math.sin(t) * .8, s_ * 28 + 3 * math.sin(t), 1.6) for t in (i / 14 * math.tau for i in range(15))])
+        for i, (y, a) in enumerate(((2, 80), (10, 88))): X, Y, Z = h.at(-2, y, s_ * 33); h.c.lump(z=Z + 7 - i, gloss=.5).limb(HORN, (X, Y, 3.0), (X + s_ * 8, Y - 3 - i * 2, 1.8), (X + s_ * 13, Y - 9 - i, .5))
+    X, Y, Z = h.at(*h.on(0, -15, 39)); h.c.lump(z=Z + 5, gloss=.9).slab(GOLD, [(X - 9, Y - 2), (X, Y - 13), (X + 9, Y - 2), (X, Y + 9)], rise=2); h.c.lump(z=Z + 10, gloss=1.9).ball(EMBER, X, Y - 2, 4.4, 5.6)
 
 
 def night(f, g, q):
@@ -234,25 +270,50 @@ def traveller(f, g, q):
     arm(g, shirt, (60, 115), (70, 144), 22, cuff=LEATHER, up=(26, 26)); hand(g, q.skin, 76, 146, 8, z=40, bend=.5)
 
 
+def leaf_crown(h):
+    """Leaves of gold and green round her head, white flowers among them, and two long feathers at her ear."""
+    ring_(h, GOLD, 37, -15.4, 1.4, 5, 1.4)
+    for i in range(34):
+        a = -165 + i * 10; X, Y, Z = h.at(*h.on(a, -15.6 + (1.2 if i % 2 else -1.4), 38.6)); s_ = 1 if h.spin(0, 0, math.sin(math.radians(a)))[0] > 0 else -1
+        if Z < -20: continue
+        lean = math.radians(-90 + s_ * (24 + 30 * abs(math.sin(math.radians(a)))) + (i % 3 - 1) * 14); h.c.lump(z=Z + 6 + i % 2, flat=.6, gloss=.25, tex=strands(.5, 3, 9, i)).limb(GOLD if i % 3 == 0 else LEAF, (X, Y + 2, 1.4), (X + math.cos(lean) * 6, Y + 1 + math.sin(lean) * 6, 3.5), (X + math.cos(lean) * 14, Y + math.sin(lean) * 14, .5))
+        if i % 4 == 2: [h.c.lump(z=Z + 11, flat=.6).ball(SNOW, X + 2.6 * math.cos(t), Y + 1 + 2.6 * math.sin(t), 1.9) for t in (j * math.tau / 5 for j in range(5))]; h.c.lump(z=Z + 13, gloss=.6).ball(GOLD, X, Y + 1, 1.6)
+    feather(h, -10, -14, -38, SNOW, 56, -1, 12, LEAF); feather(h, -16, -12, -37, LEAF, 42, -1.5, 9, GOLD)
+
+
 def feather_hat(h):
-    green, dark = tones('3f7a42'), tones('2f6038'); cap(h, green, 35.5, 9.4, 54, 92, tex=hide(.3, 8, 10)); h.tube(h.c.lump(z=4, flat=.85, soft=3), green, curve((20, -40, 0, 7), (0, -49, 0, 12), (-22, -48, 0, 13), (-38, -34, 0, 11)))
-    for R, r in ((44, 4.6), (48.6, 3.4)): h.tube(h.c.lump(z=4, flat=.8, tex=folds(.3, 0, 5, 18)), dark, [(-3 + (R + 7 * max(0, math.cos(a)) ** 3) * math.cos(a), -14 + 3.5 * math.cos(a) - 6 * max(0, -math.cos(a)), R * .94 * math.sin(a), r) for a in (math.radians(v) for v in range(-180, 181, 6))])
-    ring_(h, GOLD, 44.6, -19.6, 1.7, 6, 1.4); feather(h, -8, -22, -43, LINEN, 50, -1, 12, tones('c8463c'))
+    """A green hat with its brim turned up at the side, and one long yellow feather."""
+    cap(h, PINE, 33, 9.4, 66, 74, 2.0, -9, folds(.4, 20, 9, 24, 2)); h.tube(h.c.lump(z=2.6, soft=4, flat=.85, tex=folds(.4, 160, 8, 24)), PINE, curve((4, -40, 4, 15), (-10, -46, -2, 14), (-22, -44, -8, 10), (-34, -38, -12, 3)))
+    for R, y, w in ((38, -16.4, 4.6), (43, -15.4, 4.0), (47.4, -14.6, 3.2)): ring_(h, LEAF if R > 44 else PINE, R, y, w, 4, 5.4, 0, wave=1.2)
+    ring_(h, tones('7a4a24'), 36.4, -21, 2.4, 6, 4.4, .2); feather(h, -14, -20, -34, tones('f0c040'), 60, -.7, 16, SNOW)
+
+
+def helm(h):
+    """Dark iron over the crown, a band of gold with a burning stone, and two pale horns."""
+    cap(h, IRON, 34, 9.6, 62, 82, 3, -8, plates(.4, 18, 14, 90), .4); h.tube(h.c.lump(z=6, gloss=.5, flat=.8), IRON, curve(*[(-3 + 43 * math.cos(math.radians(a)), -8 - 43 * math.sin(math.radians(a)), 0, 2.4) for a in (20, 50, 90, 130, 160)]))
+    ring_(h, GOLD, 41.4, -17.6, 3.6, 5, 2.0, .9); X, Y, Z = h.at(*h.on(0, -17, 44)); h.c.lump(z=Z + 9, gloss=.9).ball(GOLD, X, Y - 1, 6.4); h.c.lump(z=Z + 14, gloss=1.8).ball(EMBER, X, Y - 1, 4.2)
+    for s_ in (-1, 1):
+        pts = curve((-2, -22, s_ * 36, 8.0), (-2, -27, s_ * 50, 7.4), (0, -40, s_ * 59, 6.0), (2, -55, s_ * 58, 4.0), (4, -68, s_ * 51, .7), n=7); h.tube(h.c.lump(z=5, tex=plates(.5, 30, 4.4, 90), flat=.85, gloss=.3), BONE, pts)
+        h.tube(h.c.lump(z=8, gloss=.9), GOLD, [(-2 + 8.4 * math.cos(t), -23 + 8.4 * math.sin(t), s_ * 41, 1.7) for t in (i / 12 * math.tau for i in range(13))])
 
 
 def NONE(h): pass
 WHO = {'HR001': (1, 'b83a2c', 'spiky', 'c07a28', '9a3a30', 0, warrior, NONE), 'HR002': (2, 'e0b04a', 'bob', '3f9a5e', '3f7a42', 1, archer, feather_hat), 'HR003': (0, '8a5ad0', 'long', '8a4ad0', '4a3a9a', 1, mage, witch_hat), 'HR004': (2, 'f0d070', 'part', '3f7fc8', '3a63ae', 0, paladin, circlet),
-       'HR005': (0, '3c4458', 'swept', 'd04a5a', '3a3446', 0, assassin, NONE), 'HR006': (3, '8a2430', 'long', 'e8a030', '7a2430', 1, dragon, horned), 'zincrae': (*seer.LOOK, night, NONE)}
+       'HR005': (0, '3c4458', 'ragged', 'd04a5a', '3a3446', 0, assassin, NONE), 'HR006': (3, '8a2430', 'wavy', 'e8a030', '7a2430', 1, dragon, helm), 'zincrae': (*seer.LOOK, night, seer.dressed)}
 
 
 def figure(q, clothes, hat, shut, extra=None, k=K, light=DAY, after=None):
-    f = Fine(SW, SH, k); g = Body(f, OX, OY); clothes(f, g, q); f.pose(0, 0, 0); h = Head(f, OX, OY, couple.TURN, 1, -1, eyes=0 if shut else 1); neck(f, q, h); on = head(f, q, h, garland=False); hat(h); extra and extra(h, q); f.fire(light); face(h, q, on); after and after(kit.im, k, q, shut); return kit.im
+    f = Fine(SW, SH, k); g = Body(f, OX, OY); clothes(f, g, q); f.pose(0, 0, 0); h = Head(f, OX, OY, couple.TURN, 1, -1, eyes=0 if shut else 1); neck(f, q, h); on = head(f, q, h, garland=False); hat(h); extra and extra(h, q); f.fire(light); couple.swept_clean(f); face(h, q, on); after and after(kit.im, k, q, shut); return kit.im
+
+
+HAIR = {'HR001': '3a0a12 6c1418 a42a22 cc4a30 ec7a4c ffb488'.split(), 'HR002': SUNNY, 'HR003': VIOLET, 'HR004': SUNNY, 'HR005': '08080f 161722 2a2c38 454a58 6e7480 a8acb0'.split(), 'HR006': '26060e 4a0e18 74161f 9c2a2c c85040 f09070'.split(), 'zincrae': seer.HAIR}; AFTER = {'HR003': spell, 'zincrae': seer.after}
+def person(name): q = Look(*WHO[name][:6]); q.hair = HAIR[name]; return q
 
 
 def paint(job):
-    name, args, clothes, hat, extra = job; q = Look(*args); sheet = Image.new('RGBA', SHEET)
-    for i in range(2): sheet.paste(coded(figure(q, clothes, hat, i == 1, extra)), (i * MW, 0))
-    sheet.save(os.path.join(DEST, name + '.png'), optimize=True); return name
+    name, args, clothes, hat, extra = job; q = person(name) if name in WHO else Look(*args); sheet = Image.new('RGBA', SHEET)
+    for i in range(2): sheet.paste(coded(figure(q, clothes, hat, i == 1, extra, after=AFTER.get(name))), (i * MW, 0))
+    couple.grown(sheet).save(os.path.join(DEST, name + '.png'), optimize=True); return name
 
 
 def jobs(): return [(n, q[:6], q[6], q[7], braid if n == 'HR002' else None) for n, q in WHO.items()] + [(f'trip_{i}{"gd"[lady]}', (0, 'b0582c', cut, '4a7ac0' if lady else '3f9a5e', '2f5f8f', lady, True), traveller, NONE, None) for i, cut in enumerate(merchant.CUTS) for lady in (0, 1)]

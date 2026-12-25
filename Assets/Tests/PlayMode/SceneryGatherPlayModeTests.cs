@@ -206,8 +206,9 @@ namespace FantasyMerchant.Tests.PlayMode
             days.ApplyLoadedTotalDaysElapsed(felled + spec.RespawnDays);
             yield return Stay(hero, thing.Foot, .6f);
             if (thing.Kind is SceneryKind.Rock or SceneryKind.Log) Assert.IsTrue(thing.Gone, thing.Id + " grew up through the hero");
-            yield return Stay(hero, home, .7f);
-            Assert.IsFalse(thing.Gone, thing.Id + " did not grow back");
+            // The zone looks twice a second. A frame that takes long must not count as a thing that never comes back.
+            for (float end = Time.realtimeSinceStartup + 5f; thing.Gone && Time.realtimeSinceStartup < end;) yield return Stay(hero, home, .1f);
+            Assert.IsFalse(thing.Gone, $"{thing.Id} did not grow back: felled on day {felled}, now {days.TotalDaysElapsed}, buried {thing.Buried}, hero at {hero.transform.position}, it at {thing.Foot}");
             Assert.IsTrue(thing.Art.enabled);
             Assert.AreEqual(thing.Whole.name.Split('-')[0], thing.Art.sprite.name.Split('-')[0]);
             if (thing.Solid) Assert.IsTrue(thing.Solid.enabled);

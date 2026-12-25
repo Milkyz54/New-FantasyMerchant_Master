@@ -67,6 +67,12 @@ namespace FantasyMerchant.World
             _ => new Color(1f, .62f, .24f),        // lamps and windows
         };
 
+        /// <summary>How bright a light is at its middle. The light is added to the picture, so many lamps side by side must not wash the street out.</summary>
+        public static float Strength(bool fire, float dark) => Mathf.Lerp(fire ? .34f : .14f, fire ? .42f : .23f, dark);
+
+        /// <summary>How far it reaches, in radii of the lamp that is painted.</summary>
+        public static float Reach(bool fire, float dark) => fire ? 1.9f : Mathf.Lerp(1.6f, 2.1f, dark);
+
         private void LateUpdate()
         {
             if (!picture) return;
@@ -79,9 +85,9 @@ namespace FantasyMerchant.World
                 float t = Time.time * (fire ? 7f : 1.3f) + beat + i * 1.7f;
                 float flicker = 1f + (fire ? .16f : .04f) * (Mathf.PerlinNoise(t, i) * 2f - 1f);
                 Color tone = Tone(lamp.Kind);
-                tone.a = Mathf.Lerp(fire ? .50f : .16f, fire ? .90f : .80f, dark) * flicker * picture.color.a;
+                tone.a = Strength(fire, dark) * flicker * picture.color.a;
                 light.color = tone;
-                light.transform.localScale = Vector3.one * (lamp.Radius * (fire ? 2f : Mathf.Lerp(1.6f, 2.7f, dark)));
+                light.transform.localScale = Vector3.one * (lamp.Radius * Reach(fire, dark));
             }
         }
 

@@ -57,6 +57,9 @@ namespace FantasyMerchant.Tests.PlayMode
             Publish(typeof(LedgerSystem), previousLedger);
             Publish(typeof(BuildingSystem), previousBuildings);
             DailySettlementCoordinator.ResetForTests();
+            // A game that is already running keeps settling its days, or the loan would be collected twice in later tests.
+            GameBootstrapper game = Object.FindFirstObjectByType<GameBootstrapper>();
+            if (game) DailySettlementCoordinator.Register(game);
             Am009FamilyVisitorDailyApplyDedupRules.ResetForTests();
             Am009FamilyVisitorDailySummaryStore.ResetForTests();
             ActivePlayDayTracker.ResetForNewDay();
