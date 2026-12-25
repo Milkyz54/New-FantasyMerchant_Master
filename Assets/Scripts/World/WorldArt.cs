@@ -23,7 +23,9 @@ namespace FantasyMerchant.World
         public const string ExtraAtlasPath = "PixelArt/Extras";
         /// <summary>Every room from inside, what stands in it and the furniture of the house (Doc/Dev/PixelArt/rooms.py).</summary>
         public const string RoomAtlasPath = "PixelArt/Rooms";
-        private static readonly string[] SheetPaths = { AtlasPath, BossAtlasPath, ExtraAtlasPath, RoomAtlasPath };
+        /// <summary>What the heroes' blows look like, sixty pictures a second; drawn by blows.py.</summary>
+        public const string BlowAtlasPath = "PixelArt/Blows";
+        private static readonly string[] SheetPaths = { AtlasPath, BossAtlasPath, ExtraAtlasPath, RoomAtlasPath, BlowAtlasPath };
         public const float PixelsPerUnit = 24f;
 
         /// <summary>Everything that stands up shares one order; the renderer then sorts by where the feet are.</summary>

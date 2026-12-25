@@ -45,6 +45,8 @@ def body(lady):
             if lady: figure('merchant', skin, hair, 'bald', '4a7ac0', shirt, ('ece0d0', trousers), '6a3a2a', 'skirt', 'e8b040', carry='purse', back='pack', shirt='fbf0e6', lady=True, only=(p,), build='her')
             else: figure('merchant', skin, hair, 'bald', '3f9a5e', shirt, trousers, '5c3422', 'jacket', 'e8b040', scarf='c8463c', carry='purse', back='pack', shirt='efe2c4', only=(p,), build='him')
         grab(draw, f'body{int(lady)}-' + (f'a{p - folk.AWAY}' if p >= folk.AWAY else f'w{p - folk.WALK}' if p >= folk.WALK else str(p)))
+    for work in folk.BEHIND:                                             # an arm lifted in front of the hair is a layer of its own, over everything
+        grab(lambda skin, hair, shirt, trousers: folk.arm((9, 30 + folk.SINKS[work]), folk.WORK[work], shirt, skin, 2.1, 3.5), f'arm{int(lady)}-{6 + work}', ('skin', 'shirt'))
 
 
 def extra(kind, away=False):

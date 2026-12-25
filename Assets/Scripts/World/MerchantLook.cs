@@ -110,7 +110,7 @@ namespace FantasyMerchant.World
         }
 
         // Poses: 0 stands, 1 and 2 step, 3 is struck, 4 has closed eyes, 5 has fallen, from 6 on at work (folk.py: WORK).
-        private static readonly int[] Sinks = { -1, 0, 1, 1, 3, 3, 0, 1, 3, -1, 3, 3, 0, 1, 2, -1, 0 };
+        private static readonly int[] Sinks = { -1, 0, 1, 1, 3, 3, 0, 1, 3, -1, 3, 3, 0, 1, 2, -1, 0, 0, 0, -1, -1, -1, -1, -1, 0, 0, 1, 1, 1, 2, 2, 1, 1, 1 };
 
         private static Color32[] Figure(MerchantChoice look, int pose)
         {
@@ -120,6 +120,7 @@ namespace FantasyMerchant.World
             Layer(picture, $"body{(look.Lady ? 1 : 0)}-{pose}", 0, look);
             Layer(picture, "hair" + look.Hair, up, look);
             Layer(picture, "extra" + look.Extra, up, look);
+            Layer(picture, $"arm{(look.Lady ? 1 : 0)}-{pose}", 0, look);              // lifted in front of the hair
             return picture;
         }
 

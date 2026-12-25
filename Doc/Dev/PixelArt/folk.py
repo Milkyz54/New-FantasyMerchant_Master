@@ -206,6 +206,13 @@ FAR = ((30, 19), (29, 27), (29, 36), None, (31, 40), (25, 38), None, None, (31, 
 SINKS, KNEELS, GLAD = (-1, 0, 1, 1, 3, 3, 0, 1, 3, -1, 3, 3, 0, 1, 2, -1, 0), (4, 5, 8, 10, 11), (6, 7, 9, 10, 11)
 BEHIND, FIRST = (9, 12), 10                                 # arms lifted in front of the hair; the poses from here on are in the third sheet (extras.py)
 LUNGE = {12: (-4, 3), 13: (-5, 6), 14: (-5, 6), 16: (-3, 4)}
+# A weapon moves without a jump (owner 2026-12-26): one long swing round the shoulder in steps of twelve degrees, from behind the head over the top
+# and down to the ground; then the hand at the hip and pushed out from there, for a thrust and for a bow. World/WorldSwing.cs holds the same hands.
+#      near hand, far hand, sinks, feet
+ARC = ((3, 16, 27, 27, 0, -4, 3), (7, 12, 27, 25, 0, -4, 3), (11, 10, 28, 23, -1, -4, 3), (15, 9, 28, 21, -1, -4, 4), (20, 10, 29, 19, -1, -4, 4), (24, 11, 29, 18, -1, -4, 4), (28, 14, 30, 17, -1, -4, 5),
+       (30, 18, 31, 20, 0, -5, 5), (31, 22, 32, 24, 0, -5, 5), (32, 26, 32, 28, 1, -5, 6), (32, 30, 31, 32, 1, -5, 6), (30, 34, 29, 35, 1, -5, 6), (29, 37, 28, 37, 2, -5, 6), (27, 40, 26, 39, 2, -5, 6),
+       (9, 33, 28, 30, 1, -5, 4), (17, 31, 30, 30, 1, -5, 5), (25, 30, 32, 29, 1, -5, 6))
+BLOW = len(WORK); WORK += tuple(q[:2] for q in ARC); FAR += tuple(q[2:4] for q in ARC); SINKS += tuple(q[4] for q in ARC); LUNGE.update({BLOW + i: q[5:] for i, q in enumerate(ARC)}); BEHIND += tuple(range(BLOW, BLOW + 6))
 LATER = False
 # Walking (owner 2026-12-25: smooth steps), eight pictures for one step with each leg. A foot comes down in front, stays on the ground while the
 # body passes over it, rolls off its toes and swings through; the other foot is half a round behind. The body rises over the standing leg, each
