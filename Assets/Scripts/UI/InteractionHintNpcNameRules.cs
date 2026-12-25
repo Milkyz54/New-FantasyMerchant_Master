@@ -18,6 +18,12 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
+            // Beside a shop the hint only says what the key does: nobody asked whose shop it is (owner 2026-12-26).
+            if (owner is ShopInteriorDoor or LoanSharkShopEntrance or LakeNolandShopEntryDoor or MikChangShopInteractable)
+            {
+                return false;
+            }
+
             if (owner is IInteractionHintNpcTitleProvider titleProvider
                 && !string.IsNullOrWhiteSpace(titleProvider.HintNpcTitle))
             {
@@ -29,31 +35,6 @@ namespace FantasyMerchant.UI
                 || owner is WeddingShopNpc || owner is ConstructionShopNpc)
             {
                 npcTitle = BeautifyObjectName(owner.gameObject.name);
-                return !string.IsNullOrWhiteSpace(npcTitle);
-            }
-
-            if (owner is MikChangShopInteractable)
-            {
-                npcTitle = "MikChang";
-                return true;
-            }
-
-            if (owner is ShopInteriorDoor door)
-            {
-                string scene = door.TargetSceneName;
-                if (ShopInteriorRegistry.TryGetBySceneName(scene, out ShopInteriorDef def)
-                    && def.Npcs != null
-                    && def.Npcs.Length > 0)
-                {
-                    string merchant = def.Npcs[0].ObjectName;
-                    if (!string.IsNullOrWhiteSpace(merchant))
-                    {
-                        npcTitle = merchant.Trim();
-                        return true;
-                    }
-                }
-
-                npcTitle = ResolveShopTitleFromScene(scene);
                 return !string.IsNullOrWhiteSpace(npcTitle);
             }
 
@@ -72,22 +53,6 @@ namespace FantasyMerchant.UI
             }
 
             return false;
-        }
-
-        private static string ResolveShopTitleFromScene(string sceneName)
-        {
-            if (string.IsNullOrWhiteSpace(sceneName))
-            {
-                return string.Empty;
-            }
-
-            string key = sceneName.Trim();
-            if (key.StartsWith(ShopInteriorRegistry.SceneNamePrefix, StringComparison.OrdinalIgnoreCase))
-            {
-                key = key.Substring(ShopInteriorRegistry.SceneNamePrefix.Length);
-            }
-
-            return BeautifyObjectName(key);
         }
 
         private static string BeautifyObjectName(string raw)

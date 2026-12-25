@@ -1,4 +1,6 @@
 using System;
+using FantasyMerchant.House;
+using FantasyMerchant.Map;
 using UnityEngine;
 
 namespace FantasyMerchant.UI
@@ -33,6 +35,22 @@ namespace FantasyMerchant.UI
             if (name.IndexOf("TrashCan", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 return "Trash Can";
+            }
+
+            // A shop's door tells what the key does and nothing about the shop (owner 2026-12-26).
+            if (owner is ShopInteriorDoor or LoanSharkShopEntrance or LakeNolandShopEntryDoor)
+            {
+                return "Enter shop";
+            }
+
+            if (owner is ShopInteriorExitPortal or LoanSharkShopExitPortal or LakeNolandShopExitPortal)
+            {
+                return "Leave shop";
+            }
+
+            if (owner is BedInteraction)
+            {
+                return "Sleep";
             }
 
             if (name.IndexOf("Shop", StringComparison.OrdinalIgnoreCase) >= 0

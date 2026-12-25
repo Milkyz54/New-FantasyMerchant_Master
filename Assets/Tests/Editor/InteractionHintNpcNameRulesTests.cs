@@ -1,5 +1,8 @@
+using FantasyMerchant.House;
+using FantasyMerchant.Map;
 using FantasyMerchant.NPC;
 using FantasyMerchant.UI;
+using FantasyMerchant.Utilities;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -48,6 +51,31 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsTrue(ok);
             Assert.AreEqual("Forge Master", title);
             Object.DestroyImmediate(go);
+        }
+
+        /// <summary>Owner, 2026-12-26: beside a shop the hint says what the key does, not whose shop it is or what it sells. The bed says Sleep.</summary>
+        [TestCase(typeof(ShopInteriorDoor), "Door_Livestock", "Enter shop")]
+        [TestCase(typeof(LoanSharkShopEntrance), "ApeNpc_Door", "Enter shop")]
+        [TestCase(typeof(LakeNolandShopEntryDoor), "NolandNpc_EntryDoor", "Enter shop")]
+        [TestCase(typeof(ShopInteriorExitPortal), "ShopExit", "Leave shop")]
+        [TestCase(typeof(LoanSharkShopExitPortal), "ShopExit", "Leave shop")]
+        [TestCase(typeof(LakeNolandShopExitPortal), "ShopExit", "Leave shop")]
+        [TestCase(typeof(MikChangShopInteractable), "MikChang_NPC", "Open shop")]
+        [TestCase(typeof(BedInteraction), "Bed", "Sleep")]
+        public void ShopsAndTheBed_NameNobody_AndSayWhatTheKeyDoes(System.Type kind, string objectName, string label)
+        {
+            var go = new GameObject(objectName, typeof(BoxCollider2D));
+            try
+            {
+                var owner = (MonoBehaviour)go.AddComponent(kind);
+                Assert.IsFalse(InteractionHintNpcNameRules.TryResolveNpcTitle(owner, out string title), "it still says " + title);
+                Assert.AreEqual(label, InteractionHintLabelRules.ResolveLabel(owner));
+                Assert.AreEqual("E", InteractionHintLabelRules.ResolveInteractKey(owner));
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
         }
 
         private sealed class HintTitleProbe : MonoBehaviour, IInteractionHintNpcTitleProvider
