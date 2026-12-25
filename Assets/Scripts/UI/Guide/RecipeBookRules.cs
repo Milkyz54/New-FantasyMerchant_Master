@@ -73,6 +73,8 @@ namespace FantasyMerchant.UI
             foreach (string id in WeaponCraftByHeroCatalog.GetRecipeIds())
                 if (WeaponCraftByHeroCatalog.TryGetRecipe(id, out WeaponCraftByHeroRecipeJson hero))
                     Put(made, Chapter.Gear, id, hero.outputItemId, hero.outputQty, (hero.inputs ?? Array.Empty<WeaponCraftByHeroInputJson>()).Where(i => !string.IsNullOrWhiteSpace(i?.itemId)).Select(i => new Part(i.itemId, i.qty)));
+            foreach (string id in shared.Where(NpcCraftUnifiedPanelRecipeRules.IsToolRecipeId))
+                if (FoodCraftRecipeLookupBridge.TryGetRecipe(id, out FoodCraftRecipeJson tool)) Put(made, Chapter.Farm, id, tool.outputItemId, tool.outputQty, Parts(tool.inputs));
             foreach (string id in FarmEquipmentCraftRecipeCatalog.GetRecipeIds())
                 if (FarmEquipmentCraftRecipeCatalog.TryGetRecipe(id, out FoodCraftRecipeJson farm)) Put(made, Chapter.Farm, id, farm.outputItemId, farm.outputQty, Parts(farm.inputs));
             foreach (Page page in made) Describe(page);
@@ -166,6 +168,7 @@ namespace FantasyMerchant.UI
         {
             string does = itemId switch
             {
+                "GoldenScissors" => "Needed to harvest Magic Fruit",
                 FarmToolItemDbRules.WateringCanRareId => $"Waters {WateringCanAreaRules.RareLineLength} plots at once",
                 FarmToolItemDbRules.HoeRareId => $"Digs {HoeAreaRules.CellsPerSwing(itemId).Count} plots at once, twice the clay",
                 FarmToolItemDbRules.ShovelRareId => "Twice the stone, and sometimes Iron Ore",

@@ -42,8 +42,7 @@ namespace FantasyMerchant.Tests.Editor
             var made = new HashSet<string>(RecipeBookRules.All().Select(p => p.ItemId));
             var missing = new List<string>();
             foreach (string id in FoodCraftRecipeLookupBridge.GetAllRecipeIds())
-                if (NpcCraftUnifiedPanelRecipeRules.IsFoodRecipeId(id) || NpcCraftUnifiedPanelRecipeRules.IsWeaponEquipmentRecipeId(id))
-                    if (FoodCraftRecipeLookupBridge.TryGetRecipe(id, out FoodCraftRecipeJson r) && !made.Contains(r.outputItemId)) missing.Add(id);
+                if (FoodCraftRecipeLookupBridge.TryGetRecipe(id, out FoodCraftRecipeJson r) && !made.Contains(r.outputItemId)) missing.Add(id);
             foreach (string id in WeaponCraftByHeroCatalog.GetRecipeIds())
                 if (WeaponCraftByHeroCatalog.TryGetRecipe(id, out WeaponCraftByHeroRecipeJson r) && !made.Contains(r.outputItemId)) missing.Add(id);
             foreach (string id in FarmEquipmentCraftRecipeCatalog.GetRecipeIds())
@@ -51,7 +50,31 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsEmpty(missing);
             Assert.Greater(RecipeBookRules.Pages(RecipeBookRules.Chapter.Food).Count, 40);
             Assert.Greater(RecipeBookRules.Pages(RecipeBookRules.Chapter.Gear).Count, 70);
-            Assert.AreEqual(20, RecipeBookRules.Pages(RecipeBookRules.Chapter.Farm).Count);
+            Assert.AreEqual(21, RecipeBookRules.Pages(RecipeBookRules.Chapter.Farm).Count);
+        }
+
+        /// <summary>The Golden Scissors once stood in the recipe file and in no list of the bench, so nobody could make them.</summary>
+        [Test]
+        public void EveryRecipeInTheFile_IsOfferedByTheBenchOnce()
+        {
+            var farm = new List<string>();
+            NpcCraftWorkstationFarmEquipmentListBridge.AppendGearRecipeRows((id, _) => farm.Add(id));
+            foreach (string id in FoodCraftRecipeLookupBridge.GetAllRecipeIds())
+            {
+                int lists = (NpcCraftUnifiedPanelRecipeRules.IsFoodRecipeId(id) ? 1 : 0) + (NpcCraftUnifiedPanelRecipeRules.IsWeaponEquipmentRecipeId(id) ? 1 : 0) + farm.Count(f => f == id);
+                Assert.AreEqual(1, lists, id);
+            }
+        }
+
+        [Test]
+        public void GoldenScissors_StandAmongTheTools_AndMagicFruitAsksForThem()
+        {
+            RecipeBookRules.Page page = RecipeBookRules.Find("GoldenScissors");
+            Assert.AreEqual(RecipeBookRules.Chapter.Farm, page.Chapter);
+            Assert.AreEqual("Better tools", page.Section);
+            Assert.AreEqual("Needed to harvest Magic Fruit", page.Effect);
+            CollectionAssert.AreEquivalent(new[] { "BossHeart", "IronOre", "SilverOre", "Crystal" }, page.Ways.Single().Parts.Select(p => p.ItemId));
+            StringAssert.Contains("Golden Scissors", RecipeBookSources.Of("MagicFruit")[0]);
         }
 
         [Test]
@@ -99,6 +122,7 @@ namespace FantasyMerchant.Tests.Editor
         [TestCase("WoodLog", "Chop trees with an Axe")]
         [TestCase("SalmonMeat", "Fish at the lake, a rare catch")]
         [TestCase("WinterMushroom", "Lies in the forest in Winter")]
+        [TestCase("BossHeart", "Rare: for clearing a dungeon floor, or from a raid boss")]
         [TestCase("GrilledPork", "Make it at the bench, see its own page")]
         [TestCase("SilverOre", "Dungeon floors 6-10: Elemental, Orc, Slime, Goblin")]
         public void Source_IsTheEasiestOne(string item, string words) => Assert.AreEqual(words, RecipeBookSources.Of(item)[0]);

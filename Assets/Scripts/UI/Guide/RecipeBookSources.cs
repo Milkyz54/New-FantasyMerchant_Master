@@ -35,7 +35,7 @@ namespace FantasyMerchant.UI
             Wild(id, list);
             if (RecipeBookRules.Find(id) != null) list.Add("Make it at the bench, see its own page");
             Dungeon(id, list);
-            if (string.Equals(id, BossHeartItemRules.LegacyBossHeart, StringComparison.OrdinalIgnoreCase)) list.Add("Beat a boss that raids the market");
+            if (string.Equals(id, BossHeartItemRules.LegacyBossHeart, StringComparison.OrdinalIgnoreCase)) list.Add("Rare: for clearing a dungeon floor, or from a raid boss");
             if (FoodCraftRecipeSystem.Instance) known[id] = list;                      // before that the bench has no recipes to point at
             return list;
         }
@@ -60,7 +60,7 @@ namespace FantasyMerchant.UI
             {
                 if (!Same(crop.HarvestItemId, id)) continue;
                 string when = crop.SeasonSpec == "Any" ? "any season" : string.Join(" or ", crop.SeasonSpec.Split('|')) + " only";
-                to.Add($"Plant {ItemDatabase.GetItemDisplayName(crop.SeedItemId)}, {crop.GrowDays} {(crop.GrowDays == 1 ? "day" : "days")}, {when}");
+                to.Add($"Plant {ItemDatabase.GetItemDisplayName(crop.SeedItemId)}, {crop.GrowDays} {(crop.GrowDays == 1 ? "day" : "days")}, {when}{(Same(crop.CropId, "MagicFruit") ? ", needs Golden Scissors" : "")}");
             }
         }
 

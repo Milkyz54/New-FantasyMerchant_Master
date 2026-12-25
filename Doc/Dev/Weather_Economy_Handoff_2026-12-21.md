@@ -30,11 +30,11 @@
 - **เมนู Esc และ Settings (owner 25 ธ.ค.)**: Master Plan v7 Feature A4 ให้มีเมนู Esc พร้อม "บันทึกและออกเกม" และ "เล่นต่อ" ทั้งสองปุ่มยังอยู่ · ค่าใน `GameSettings` เก็บใน PlayerPrefs ของเครื่อง ไม่อยู่ในเซฟ · ใครเปิดหน้าที่ต้องหยุดเกมให้ใช้ `MenuPause.Hold/Release` ห้ามตั้ง `Time.timeScale` เอง
 - **Esc ไม่เปิดเมนูซ้อน**: หน้าต่างในเกมราว 30 บานฟัง Esc เอง `EscapeWatch` จดภาพบนจอก่อนทุกตัว แล้วเฟรมถัดไปดูว่ามีอะไรหายไปไหม ถ้าหายตั้งแต่ 4 ชิ้นถือว่า Esc ปิดหน้าต่างนั้นแล้ว
 - **ปุ่มมุมจอ**: `HudMenuButtons` ลำดับชั้น 30490 อยู่ใต้หน้าต่าง · อยู่ใต้แผนที่ย่อเพราะข้างกระเป๋าเงินคือที่ของ `Exit Dungeon`
-- **ข้อสังเกตที่ยังไม่แก้**: `CRAFT_GoldenScissors` ไม่ขึ้นในโต๊ะคราฟ เพราะ `NpcCraftUnifiedPanelRecipeRules` รับเฉพาะ `FD` `FC` `W` · `ActiveHarvestSystem` และ `FarmSystem` ต้องมีกรรไกรนี้ก่อนเก็บ Magic Fruit
-- เทสใหม่เรื่องตำราและ Settings: `RecipeBookTests` · `GameSettingsTests` · `MenuAndRecipeBookPlayModeTests`
+- **กรรไกรทอง (owner 25 ธ.ค. "แก้เลย")**: ต้นเหตุมีสองชั้น สูตร `CRAFT_` ไม่ตรงกับรายการไหนของโต๊ะ และ `NpcCraftUnifiedPanelCraftBridge` นับเฉพาะ `BossHeart` ทั้งที่บอสให้ `HEART_T1–3` · ตอนนี้ `IsToolRecipeId` พาสูตร `CRAFT_` ไปอยู่กับเครื่องมือฟาร์ม และโต๊ะใช้ `BossHeartItemRules` (ระดับต่ำสุดก่อน) · ช่อง Effect ของของที่ไม่ใช่อาหารมาจากตำรา เดิมขึ้นว่า `See details after eating.` รวมถึง Steel Sword · `RecipeBookTests` จะไม่ผ่านถ้ามีสูตรในไฟล์ที่โต๊ะไม่แสดง
+- เทสใหม่เรื่องตำราและ Settings: `RecipeBookTests` · `GameSettingsTests` · `MenuAndRecipeBookPlayModeTests` · `GoldenScissorsPlayModeTests` (จากหัวใจบอสจนเก็บ Magic Fruit)
 - เทสใหม่รอบสาม: `RaidBoardPlayModeTests` · `SceneCurtainPlayModeTests` · `ForestSceneryPlayModeTests.NoTree_StandsOverAPath_AndEveryForkIsOpen` · `WalkThroughPlayModeTests.Townsfolk_AreMetFaceToFace_AndNeverSteppedThrough` · `SceneryGatherPlayModeTests` ตรวจว่าน้ำขยับจริง
 - เทสใหม่: `CoachMarkHintRulesTests` · `CoachMarkHintPlayModeTests` · `WindowReachPlayModeTests` · `WarpHudPlayModeTests` · `WalkingLookPlayModeTests` · `WorldArtTests` เพิ่ม 4 ข้อ (เดิน 8 ภาพ ด้านหลัง มอนสเตอร์ ชาย/หญิง)
-- ผล: Mac 25 ธ.ค. 2026: EditMode 2,304 ผ่าน 0 ไม่ผ่าน 2 ข้าม (ตัวจำลองยาว) · PlayMode 189 ผ่าน 0 ไม่ผ่าน
+- ผล: Mac 25 ธ.ค. 2026: EditMode 2,313 ผ่าน 0 ไม่ผ่าน 2 ข้าม (ตัวจำลองยาว) · PlayMode 190 ผ่าน 0 ไม่ผ่าน
 
 ## 24 ธันวาคม 2026 · ประตูสุดขอบแมพ มินิแมพ หมาคอร์กี้ ท่าโจมตี ภายในบ้านกับร้าน และภาษาอังกฤษทั้งเกม (Mac)
 

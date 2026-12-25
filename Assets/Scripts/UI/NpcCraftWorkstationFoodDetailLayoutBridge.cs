@@ -41,9 +41,11 @@ namespace FantasyMerchant.UI
             y = AddSection(root, font, "Materials", materials, y,
                 ClampSectionHeight(MeasureBodyHeight(materials, 13, 52f), y, maxContentY));
             y += SectionGap;
-            string effect = NpcCraftFoodCraftEffectUxBridge.BuildEffectSummaryEnglish(recipeId, outId);
+            string effect = NpcCraftFoodCraftRecipeRules.IsFoodRecipeId(recipeId)
+                ? NpcCraftFoodCraftEffectUxBridge.BuildEffectSummaryEnglish(recipeId, outId)
+                : RecipeBookRules.Find(outId)?.Effect ?? string.Empty;                       // a sword or scissors are not eaten
             effect = effect.Replace(" · ", "\n");
-            if (y < maxContentY)
+            if (y < maxContentY && effect.Length > 0)
             {
                 y = AddSection(root, font, "Effect", effect, y,
                     ClampSectionHeight(MeasureBodyHeight(effect, 13, 36f), y, maxContentY));

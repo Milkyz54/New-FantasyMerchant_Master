@@ -36,7 +36,8 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
-            if (NpcCraftFoodCraftRecipeRules.IsFoodRecipeId(recipeId) &&
+            // Only gear has the wardrobe to fall back on. Food and tools are used from the bag, so they need room there.
+            if (!WardrobeRules.CanAccept(recipe.outputItemId) &&
                 !NpcCraftFoodCraftHeroBagDeliverBridge.CanDeliverFoodOutput(recipe))
             {
                 message = "Hero bag (I) is full — free a slot first.";
@@ -165,8 +166,15 @@ namespace FantasyMerchant.UI
         {
             int total = 0;
             string id = itemId.Trim();
-            total += CountInHeroBag(id);
             InventorySystem merchant = NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory();
+            if (BossHeartItemRules.IsAnyHeartToken(id))
+            {
+                // V9 §26 H1: "BossHeart" in a recipe means a heart of any tier; bosses give HEART_T1–3.
+                return BossHeartItemRules.CountAll(merchant)
+                    + BossHeartItemRules.CountAllInHeroBag(HeroInventorySystem.Instance, HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId());
+            }
+
+            total += CountInHeroBag(id);
             if (merchant != null)
             {
                 total += merchant.GetCount(id);
@@ -191,6 +199,11 @@ namespace FantasyMerchant.UI
         {
             int remaining = quantity;
             string id = itemId.Trim();
+            if (BossHeartItemRules.IsAnyHeartToken(id))
+            {
+                return TryRemoveHearts(quantity);
+            }
+
             remaining -= TryRemoveFromHeroBag(id, remaining);
             if (remaining <= 0)
             {
@@ -204,6 +217,27 @@ namespace FantasyMerchant.UI
             }
 
             return remaining <= 0;
+        }
+
+        // Lowest tier first, so a rare heart is never spent while a common one is there.
+        private static bool TryRemoveHearts(int quantity)
+        {
+            if (CountItem(BossHeartItemRules.LegacyBossHeart) < quantity)
+            {
+                return false;
+            }
+
+            string heroId = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+            InventorySystem merchant = NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory();
+            for (int i = 0; i < quantity; i++)
+            {
+                if (!BossHeartItemRules.TryConsumeOneLowest(HeroInventorySystem.Instance, heroId, merchant, out _))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private static int TryRemoveFromHeroBag(string itemId, int quantity)

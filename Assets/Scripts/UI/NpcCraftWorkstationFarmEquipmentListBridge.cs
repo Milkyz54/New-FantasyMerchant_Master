@@ -15,7 +15,7 @@ namespace FantasyMerchant.UI
 
             FarmEquipmentCraftRecipeCatalog.EnsureLoaded();
             var ids = FarmEquipmentCraftRecipeCatalog.GetRecipeIds();
-            int added = 0;
+            int added = AppendSharedTools(addListRow);
             for (int i = 0; i < ids.Count; i++)
             {
                 string recipeId = ids[i];
@@ -27,6 +27,26 @@ namespace FantasyMerchant.UI
 
                 string outId = recipe.outputItemId?.Trim() ?? recipeId;
                 addListRow(recipeId, ItemDatabase.GetItemDisplayName(outId));
+                added++;
+            }
+
+            return added;
+        }
+
+        // The Golden Scissors stand in the shared recipe file, not in the farm catalog.
+        private static int AppendSharedTools(Action<string, string> addListRow)
+        {
+            int added = 0;
+            foreach (string recipeId in FoodCraftRecipeLookupBridge.GetAllRecipeIds())
+            {
+                if (!NpcCraftUnifiedPanelRecipeRules.IsToolRecipeId(recipeId)
+                    || !FoodCraftRecipeLookupBridge.TryGetRecipe(recipeId, out FoodCraftRecipeJson recipe)
+                    || recipe == null)
+                {
+                    continue;
+                }
+
+                addListRow(recipeId, ItemDatabase.GetItemDisplayName(recipe.outputItemId));
                 added++;
             }
 
