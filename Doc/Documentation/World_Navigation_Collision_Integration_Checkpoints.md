@@ -5288,3 +5288,12 @@ owner: "สร้าง Integration Branch แยกสำหรับรวม�
 - [x] `eaba913` แก้ไฟล์เดียว: ค่าการนำเข้าเหมือน Honours (point filter · ไม่ย่อขยายเป็นกำลังสอง · ไม่บีบอัด) · guid เดิม · ไม่แก้โค้ด
 - [x] สำเนา QA บน `eaba913`: EditMode 2,350 + Explicit 2 ผ่าน · PlayMode รอบแรกตก 7 ข้อเรื่องเดินชนและท่าเดิน (Kappa แตงกวา · ทางเดินทะเลสาบ · ประตูบนเนิน · ชาวเมืองชนกำแพง · ประตู Pharmacy · ชาวเมืองพูด · ฮีโร่สั่นในกล้อง) ซึ่งผ่านในรอบก่อนแก้ · รอบสองและรอบสามผ่าน 214/214 + Explicit 1 · บันทึกไว้เป็นเทสที่ไม่นิ่ง ยังไม่ได้หาต้นเหตุ
 - [ ] งานบนเครื่องบ้านของ AI อีกตัวยังไม่ commit อยู่ใน `%TEMP%\FM_BondSource_1224B` และ `FM_BondSource_1224C` (เพศ Mawinie/Rawin ภาพงานแต่ง prefab บอส Zincrae) · บันทึกของ Mac ขอให้ส่งขึ้น `home/2026-12-25` · ไม่ได้แตะ
+
+## §HOME-1225 · รวมงานเครื่องบ้านวันที่ 24–25 ธ.ค. เข้ากับ main 25 ธ.ค. · 25 ธันวาคม 2026
+
+- [x] งานของ AI อีกตัวที่ยังไม่ commit อยู่ 2 โฟลเดอร์ใน `%TEMP%` สำรองเป็น patch ก่อนแล้วที่ `Documents\FantasyMerchant_Backups\2026-12-25-other-ai-work` · `FM_BondSource_1224C` (แก้ล่าสุด 25 ธ.ค. 01:53) มีทุกบรรทัดที่ `1224B` (24 ธ.ค. 08:23) เพิ่มไว้ จึงใช้ `1224C` อย่างเดียว · ไม่ได้แก้โฟลเดอร์ของ AI ตัวนั้น
+- [x] สาขา `home/2026-12-25` จาก `main` `5864e55` ใส่ patch แบบ 3-way · มาจากงานเครื่องบ้าน: Rawin ชาย Mawinie หญิงใน `NPCData` และ Heart Event · Goblin King 500/30 ตามแผน §8.1 · การแก้ Zincrae ตลาดกลางคืน คำใบ้ให้ของ ภาพเดินงานแต่ง และเทสของระบบเหล่านี้
+- [x] ไฟล์ที่ทั้งสองฝั่งแก้ ยึดของ 25 ธ.ค.: ป้ายเตือนบอส `BossRaidCommerceAlertPanel` ที่ Mac เขียนใหม่ และเทสหมาคอร์กี้ · ลบเทส `CommerceWarning_ReusesThePanelWhenItsCanvasWasClosed` ที่ทดสอบป้ายแบบเก่า (`s_instance`) · เอกสารเก็บบันทึกทั้งสองฝั่งตามลำดับวัน
+- [x] ภาพงานแต่ง: Mac วาดใหม่ 25 ธ.ค. แต่ยังเป็นเพศเดิม · owner เลือกสไตล์ใหม่และสลับเพศ · วาดด้วย `couple.py npc_mawinie npc_rawin` และ `kiss.py npc_mawinie npc_rawin` จาก `couple.py` ที่รวมสองฝั่งแล้ว เปลี่ยนแค่ 4 ไฟล์ · บน Windows ใช้ Pillow ใน venv และคอมไพล์ `forge.c` ด้วย Visual Studio 2022: `cl /O2 /fp:fast /std:c11 /LD forge.c /link /EXPORT:colour /EXPORT:hands /EXPORT:model /EXPORT:shade` แล้ววางเป็น `%TEMP%\fm_forge_<sha1 12 ตัว>.so`
+- [x] สำเนา QA (`MilkyzStudioQA`) บน `83b36e2`: ทีละระบบ EditMode งานแต่ง/Zincrae/คำใบ้ 18/18 · PlayMode งานแต่ง/บอส/ป้ายบอส/คอร์กี้/เนิน 15/15 · ทั้งชุด EditMode 2,356 + Explicit 2 · PlayMode 214 + Explicit 1 ผ่านครบ
+- [ ] เทสเดินชนที่ไม่นิ่งจาก §APELETTER-1225 ยังหาต้นเหตุอยู่ · ทุกรอบ `ForestSceneryPlayModeTests.Cleanup` ปิดฉากป่าไม่ได้เพราะเป็นฉากสุดท้ายที่เปิดอยู่
