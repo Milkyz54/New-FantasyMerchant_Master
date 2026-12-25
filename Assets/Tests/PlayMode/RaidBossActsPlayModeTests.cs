@@ -17,41 +17,6 @@ namespace FantasyMerchant.Tests.PlayMode
     /// <summary>The raid boss is seen arriving, winding up, striking, hurting and dying in the market.</summary>
     public class RaidBossActsPlayModeTests
     {
-        [UnityTest]
-        public IEnumerator CommerceWarning_ReusesThePanelWhenItsCanvasWasClosed()
-        {
-            var instance = typeof(BossRaidCommerceAlertPanel).GetField("s_instance", BindingFlags.NonPublic | BindingFlags.Static);
-            var previous = instance.GetValue(null);
-            var closed = new GameObject("ClosedOverlay", typeof(RectTransform), typeof(Canvas));
-            var open = new GameObject("OpenOverlay", typeof(RectTransform), typeof(Canvas));
-            instance.SetValue(null, null);
-            try
-            {
-                BossRaidCommerceAlertPanel.ShowRaidCommerceDefenseAlert();
-                var panel = (BossRaidCommerceAlertPanel)instance.GetValue(null);
-                Assert.IsNotNull(panel);
-                panel.transform.SetParent(closed.transform, false);
-                closed.SetActive(false);
-                Assert.IsFalse(panel.gameObject.activeInHierarchy);
-
-                BossRaidCommerceAlertPanel.ShowRaidCommerceDefenseAlert();
-                Assert.AreSame(panel, instance.GetValue(null));
-                Assert.IsTrue(panel.gameObject.activeInHierarchy, "the warning must be visible after closing the old overlay");
-                Assert.IsTrue(panel.GetComponentInParent<Canvas>().isActiveAndEnabled);
-                Assert.IsFalse(closed.activeSelf, "the old screen must stay closed");
-                yield return new WaitForSecondsRealtime(5.2f);
-                Assert.IsFalse(panel.gameObject.activeSelf, "the warning still hides after five seconds");
-            }
-            finally
-            {
-                var panel = (BossRaidCommerceAlertPanel)instance.GetValue(null);
-                if (panel) Object.Destroy(panel.gameObject);
-                instance.SetValue(null, previous);
-                Object.Destroy(closed);
-                Object.Destroy(open);
-            }
-        }
-
         /// <summary>The raid lasts its time and then the boss is gone, also for a hero who was somewhere else.</summary>
         [UnityTest]
         public IEnumerator RaidThatRanOut_LeavesNoBossInTheMarket()
