@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using FantasyMerchant.City;
 using FantasyMerchant.Core;
@@ -130,6 +131,76 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsFalse(early, "it lay over the summary");
             yield return Until(() => DelinquencyLoanAlertPanel.IsOpen);
             Assert.IsTrue(DelinquencyLoanAlertPanel.IsOpen);
+        }
+
+        // Owner 2026-12-26: the stamp TINY REMINDER lay on the words of the letter.
+        [UnityTest]
+        public IEnumerator TheStamp_NeverLiesOnTheWords()
+        {
+            LogAssert.ignoreFailingMessages = true;            // without a graphics card the screens below are only sizes
+            Owe(1, 9);
+            var panel = (DelinquencyLoanAlertPanel)typeof(DelinquencyLoanAlertPanel).GetMethod("EnsureInstance", Any).Invoke(null, null);
+            var eye = new GameObject("LetterEye").AddComponent<Camera>();
+            eye.cullingMask = 0;
+            int seen = 0;
+            foreach (var (wide, high) in new[] { (1920, 1080), (1440, 755), (1280, 720), (960, 540), (1200, 400), (1920, 1200), (1500, 480), (2560, 1440) })
+            {
+                var screen = new RenderTexture(wide, high, 0);
+                eye.targetTexture = screen;
+                foreach (ApeLetterRules.Letter letter in ApeLetterRules.Letters)
+                {
+                    if (letter.When == ApeLetterRules.Road || letter.When.Length == 0) continue;
+                    typeof(DelinquencyLoanAlertPanel).GetMethod("Present", Any).Invoke(panel, new object[] { letter.When, letter.Days, 226000, null, null });
+                    Canvas canvas = panel.transform.Find("Letter").GetComponent<Canvas>();
+                    if (canvas.worldCamera != eye)
+                    {
+                        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                        canvas.worldCamera = eye;
+                    }
+                    yield return null;
+                    yield return null;
+                    typeof(DelinquencyLoanAlertPanel).GetField("line", Any).SetValue(panel, ApeLetterRules.Fill(letter.Words, 226000, 9, "Weapon Upgrade Shop"));
+                    typeof(DelinquencyLoanAlertPanel).GetMethod("FitWords", Any).Invoke(panel, null);
+                    Settle();
+                    Canvas.ForceUpdateCanvases();
+                    string where = $"{letter.When} {letter.Days} at {wide}x{high}: ";
+                    var stamp = Sheet.Find("Stamp").GetComponent<Image>();
+                    Assert.IsTrue(stamp.enabled && stamp.sprite, where + "no stamp");
+                    Rect on = Seen(stamp.rectTransform);
+                    var days = new List<Rect>();
+                    if (Sheet.Find("Days").gameObject.activeSelf) foreach (RectTransform day in Sheet.Find("Days")) days.Add(Seen(day));
+                    foreach (string written in new[] { "Words", "Owed" })
+                    {
+                        var text = Sheet.Find(written).GetComponent<Text>();
+                        IList<UIVertex> ink = text.cachedTextGenerator.verts;
+                        for (int i = 0; i + 3 < ink.Count; i += 4)
+                        {
+                            Vector2 a = text.transform.TransformPoint(ink[i].position / text.pixelsPerUnit), b = text.transform.TransformPoint(ink[i + 2].position / text.pixelsPerUnit);
+                            if ((b - a).sqrMagnitude < 1e-9f) continue;
+                            Rect sign = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+                            Assert.IsFalse(on.Overlaps(sign), $"{where}the stamp {stamp.sprite.name} lies on a letter of {written}");
+                            Assert.IsFalse(days.Exists(day => day.Overlaps(sign)), where + "a hammer lies on a letter of " + written);
+                        }
+                    }
+                    foreach (string under in new[] { "PayDebtButton", "DeclinePayButton", "Days/Day4" })
+                        if (Sheet.Find(under).gameObject.activeInHierarchy) Assert.IsFalse(on.Overlaps(Seen((RectTransform)Sheet.Find(under))), where + "the stamp lies on " + under);
+                    Assert.GreaterOrEqual(stamp.rectTransform.rect.height / panel.transform.Find("Letter/Page").GetComponent<RectTransform>().rect.height, stamp.sprite.rect.height / 238f * .75f, where + "the stamp is too small to read");
+                    seen++;
+                }
+                eye.targetTexture = null;
+                screen.Release();
+            }
+            Assert.AreEqual(8 * 14, seen);
+            DelinquencyLoanAlertPanel.HidePanel();
+            panel.transform.Find("Letter").GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            Object.Destroy(eye.gameObject);
+        }
+
+        private static Rect Seen(RectTransform t)
+        {
+            var corners = new Vector3[4];
+            t.GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
         }
 
         private static void Hour(int hour)
