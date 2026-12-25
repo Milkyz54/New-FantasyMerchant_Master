@@ -89,7 +89,7 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return new WaitForSecondsRealtime(3f);
             Rigidbody2D hero = Hero();
             Vector2 home = hero.position, feet = WorldBodies.HeroFeet;
-            int met = 0;
+            int met = 0, alone = 0;
             foreach (WorldBody body in Bodies().Where(b => b.Firm > 0f))
                 foreach (float side in new[] { -1f, 1f })
                     foreach (float off in new[] { -.15f, 0f, .15f })
@@ -97,16 +97,23 @@ namespace FantasyMerchant.Tests.PlayMode
                         Vector2 at = body.Feet - feet + new Vector2(-1.4f * side, off);
                         if (WorldMovementBlockingRules.WouldBlockPosition(at, HeroRadius, 0, hero.GetComponentInChildren<Collider2D>())) continue;
                         met++;
+                        float nearest = float.MaxValue;
                         for (int step = 0; step < 34; step++)
                         {
                             hero.position = at;
                             hero.transform.position = at;
                             at = PlayerMovementBlockingBridge.ResolvePosition(hero, Vector2.right * side * Stride);
+                            nearest = Mathf.Min(nearest, ((at + feet - body.Feet) / body.Room).magnitude);
                         }
+                        Assert.Greater(nearest, .98f, $"stepped into {body.transform.parent?.name} from {(side > 0f ? "the left" : "the right")}, {off} off the middle");
+                        // Where two stand together, the way round the one may lead past the other as well: past, not through.
+                        if (Bodies().Any(b => b != body && b.Stands && Mathf.Abs(b.Feet.x - body.Feet.x) < 2.4f && Mathf.Abs(b.Feet.y - body.Feet.y) < 1.2f)) continue;
+                        alone++;
                         Assert.Greater(Mathf.Abs(at.x - body.Feet.x), .4f, $"walked through {body.transform.parent?.name} from {(side > 0f ? "the left" : "the right")}, {off} off the middle");
                         Assert.Less((at.x - body.Feet.x) * side, 0f, $"came out behind {body.transform.parent?.name}");
                     }
             Assert.Greater(met, 60, "Hardly anybody was in the street");
+            Assert.Greater(alone, 20, "Nobody stood by themselves");
 
             // Somebody who walks up to a hero standing still goes round them.
             hero.position = home;
