@@ -15,16 +15,22 @@ namespace FantasyMerchant.UI
 
             if (anyOpen)
             {
-                merchant?.Close();
-                hero?.Close();
-                HeroDetailPanelOpenBridge.Close();
-                ItemDetailPanelOpenBridge.Close();
+                CloseAll();
                 return;
             }
 
             merchant?.Close();
             HeroInventoryLegacyMerchantMigrateBridge.MigrateToActiveHeroIfNeeded();
             hero?.Open();
+        }
+
+        /// <summary>The bags and the pages that open from them.</summary>
+        public static void CloseAll()
+        {
+            InventoryPanel.Instance?.Close();
+            HeroActiveInventoryPanel.Instance?.Close();
+            HeroDetailPanelOpenBridge.Close();
+            ItemDetailPanelOpenBridge.Close();
         }
     }
 }

@@ -33,14 +33,6 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void FormatTitleLine_UsesHeroLevelLabel_NotShopLevel()
-        {
-            string line = HeroDetailPanelUiRules.FormatTitleLine("Merchant", 1, "Common", 20);
-            StringAssert.Contains("Hero Lv.1", line);
-            StringAssert.Contains("Merchant", line);
-        }
-
-        [Test]
         public void GetSkillProgress_UsesCatalogThresholds()
         {
             HeroProgressionDataCatalog.ResetForTests();

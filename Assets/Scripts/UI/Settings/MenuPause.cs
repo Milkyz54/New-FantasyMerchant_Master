@@ -3,7 +3,7 @@ using UnityEngine;
 namespace FantasyMerchant.UI
 {
     /// <summary>
-    /// The game stands still while the Esc menu, the settings or the recipe book lie open, however many of them at once. The last one to
+    /// The game stands still while the Esc menu, the settings, the recipe book or the achievements lie open, however many of them at once. The last one to
     /// close lets it run on.
     /// </summary>
     public static class MenuPause

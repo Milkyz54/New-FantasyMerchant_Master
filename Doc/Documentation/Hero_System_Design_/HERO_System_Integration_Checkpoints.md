@@ -330,6 +330,8 @@
 
 ## §HS6b — Hero Detail Panel (ปุ่ม Character Details)
 
+> **25 ธ.ค. 2026 (owner):** หน้านี้ออกแบบใหม่และปุ่มเปลี่ยนชื่อเป็น **Achievements** · สีของแถบ MAX และการอัปเดตสดเหมือนเดิม · เกมหยุดระหว่างเปิด · รายละเอียดใน `Doc/Dev/Weather_Economy_Handoff_2026-12-21.md` · บันทึกด้านล่างคือของเดิมตอนปิดงาน
+
 **Scope:** ปุ่ม **Character Details** ใน hero bag · แถบ Hero Level (ทอง) · Farming (เขียว) · Fishing (ฟ้า) · MAX · real-time · ESC/X ปิด
 
 **ไฟล์ใหม่:**

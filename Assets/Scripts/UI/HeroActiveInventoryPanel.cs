@@ -82,11 +82,14 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
-            if (panelOpen && Input.GetKeyDown(KeyCode.Escape))
+            if (HearsEscape && Input.GetKeyDown(KeyCode.Escape))
             {
                 SetPanelOpen(false);
             }
         }
+
+        /// <summary>Not while the achievements lie on top: Escape is theirs then.</summary>
+        private bool HearsEscape => panelOpen && !HeroDetailPanelOpenBridge.IsOpen;
 
         private void HandleInventoryChanged()
         {
@@ -402,7 +405,7 @@ namespace FantasyMerchant.UI
             hintRt.sizeDelta = new Vector2(0f, FarmToolSlotLayoutRules.BottomHintHeightPixels);
             hintRt.anchoredPosition = new Vector2(0f, FarmToolSlotLayoutRules.BottomHintOffsetPixels);
             TextMeshProUGUI hintTmp = hint.GetComponent<TextMeshProUGUI>();
-            hintTmp.text = "Right-click building/plot to place · Double-click food to eat\nI closes · Character Details";
+            hintTmp.text = "Right-click building/plot to place · Double-click food to eat\nI closes · Achievements";
             hintTmp.fontSize = 13f;
             hintTmp.enableWordWrapping = true;
             hintTmp.overflowMode = TextOverflowModes.Overflow;
@@ -463,7 +466,7 @@ namespace FantasyMerchant.UI
             lrt.offsetMin = Vector2.zero;
             lrt.offsetMax = Vector2.zero;
             TextMeshProUGUI tmp = labelGo.GetComponent<TextMeshProUGUI>();
-            tmp.text = "Character Details";
+            tmp.text = HeroDetailPanel.Title;
             tmp.fontSize = 17f;
             tmp.fontStyle = FontStyles.Bold;
             tmp.alignment = TextAlignmentOptions.Center;

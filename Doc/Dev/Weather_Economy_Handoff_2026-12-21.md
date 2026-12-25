@@ -31,10 +31,12 @@
 - **Esc ไม่เปิดเมนูซ้อน**: หน้าต่างในเกมราว 30 บานฟัง Esc เอง `EscapeWatch` จดภาพบนจอก่อนทุกตัว แล้วเฟรมถัดไปดูว่ามีอะไรหายไปไหม ถ้าหายตั้งแต่ 4 ชิ้นถือว่า Esc ปิดหน้าต่างนั้นแล้ว
 - **ปุ่มมุมจอ**: `HudMenuButtons` ลำดับชั้น 30490 อยู่ใต้หน้าต่าง · อยู่ใต้แผนที่ย่อเพราะข้างกระเป๋าเงินคือที่ของ `Exit Dungeon`
 - **กรรไกรทอง (owner 25 ธ.ค. "แก้เลย")**: ต้นเหตุมีสองชั้น สูตร `CRAFT_` ไม่ตรงกับรายการไหนของโต๊ะ และ `NpcCraftUnifiedPanelCraftBridge` นับเฉพาะ `BossHeart` ทั้งที่บอสให้ `HEART_T1–3` · ตอนนี้ `IsToolRecipeId` พาสูตร `CRAFT_` ไปอยู่กับเครื่องมือฟาร์ม และโต๊ะใช้ `BossHeartItemRules` (ระดับต่ำสุดก่อน) · ช่อง Effect ของของที่ไม่ใช่อาหารมาจากตำรา เดิมขึ้นว่า `See details after eating.` รวมถึง Steel Sword · `RecipeBookTests` จะไม่ผ่านถ้ามีสูตรในไฟล์ที่โต๊ะไม่แสดง
+- **หน้า Achievements (owner 25 ธ.ค.)**: คือ `HeroDetailPanel` เดิม ชื่อคลาสและทางเปิด (`HeroDetailPanelOpenBridge`) คงไว้ · ภาพทั้งหมดอยู่ใน `Honours.png` / `Honours.txt` จาก `honours.py` รันแยกได้ แผ่นสูง 1072 จุดจึงต้องมี `nPOTScale: 0` ในไฟล์ .meta ไม่งั้น Unity ย่อภาพและทุกชิ้นเลื่อน · รางวัลบนเส้นทางมาจาก `HonourRules.Gifts` ซึ่งอ่าน milestone ของสกิลและ `unlockLevel` ของอาคาร เพิ่มแถวในไฟล์ข้อมูลแล้วขึ้นเอง · อาคารที่ยังไม่มีภาพเฉพาะใช้รูปบ้าน (`HonourRules.Sights`) · ตำแหน่งทุกชิ้นนับเป็นจุดภาพ × `Dot()` ของหน้านี้ ซึ่งย่อเมื่อจอแคบ
 - เทสใหม่เรื่องตำราและ Settings: `RecipeBookTests` · `GameSettingsTests` · `MenuAndRecipeBookPlayModeTests` · `GoldenScissorsPlayModeTests` (จากหัวใจบอสจนเก็บ Magic Fruit)
+- เทสใหม่หน้า Achievements: `HonourRulesTests` (เหรียญ รางวัลตรงกับข้อมูล ภาพครบทุกชิ้น) · `AchievementsPagePlayModeTests` (เปิด ปิด หยุดเกม อัปเดตสด ข้อความไม่ล้น อยู่ในจอทั้งหน้า)
 - เทสใหม่รอบสาม: `RaidBoardPlayModeTests` · `SceneCurtainPlayModeTests` · `ForestSceneryPlayModeTests.NoTree_StandsOverAPath_AndEveryForkIsOpen` · `WalkThroughPlayModeTests.Townsfolk_AreMetFaceToFace_AndNeverSteppedThrough` · `SceneryGatherPlayModeTests` ตรวจว่าน้ำขยับจริง
 - เทสใหม่: `CoachMarkHintRulesTests` · `CoachMarkHintPlayModeTests` · `WindowReachPlayModeTests` · `WarpHudPlayModeTests` · `WalkingLookPlayModeTests` · `WorldArtTests` เพิ่ม 4 ข้อ (เดิน 8 ภาพ ด้านหลัง มอนสเตอร์ ชาย/หญิง)
-- ผล: Mac 25 ธ.ค. 2026: EditMode 2,313 ผ่าน 0 ไม่ผ่าน 2 ข้าม (ตัวจำลองยาว) · PlayMode 190 ผ่าน 0 ไม่ผ่าน
+- ผล: Mac 25 ธ.ค. 2026: EditMode 2,328 ผ่าน 0 ไม่ผ่าน 2 ข้าม (ตัวจำลองยาว) · PlayMode 195 ผ่าน 0 ไม่ผ่าน
 
 ## 24 ธันวาคม 2026 · ประตูสุดขอบแมพ มินิแมพ หมาคอร์กี้ ท่าโจมตี ภายในบ้านกับร้าน และภาษาอังกฤษทั้งเกม (Mac)
 

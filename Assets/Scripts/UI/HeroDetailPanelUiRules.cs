@@ -23,15 +23,6 @@ namespace FantasyMerchant.UI
         public static readonly Color FishingBarColor = new Color(0.24f, 0.58f, 0.95f, 1f);
         public static readonly Color FishingBarMaxColor = new Color(0.62f, 0.86f, 1f, 1f);
 
-        public static string FormatTitleLine(string heroName, int level, string grade, int maxLevel)
-        {
-            string name = string.IsNullOrWhiteSpace(heroName) ? "Hero" : heroName.Trim();
-            string gradeText = string.IsNullOrWhiteSpace(grade) ? "—" : grade.Trim();
-            int clampedMax = Mathf.Max(1, maxLevel);
-            int heroLv = Mathf.Clamp(level, 1, clampedMax);
-            return $"{name} — Hero Lv.{heroLv} ({gradeText})";
-        }
-
         public static string FormatTrackLabel(HeroDetailBarKind kind)
         {
             switch (kind)
