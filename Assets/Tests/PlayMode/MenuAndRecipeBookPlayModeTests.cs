@@ -2,7 +2,9 @@
 using System.Collections;
 using System.Linq;
 using System.Reflection;
+using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Hero;
 using FantasyMerchant.UI;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -93,6 +95,56 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return PressEscape();
             Assert.IsFalse(PauseMenuSetup.IsOpen);
             Assert.AreEqual(1f, Time.timeScale, "the game did not go on");
+        }
+
+        [UnityTest]
+        public IEnumerator TheHours_StandStillBehindAMenu_AndGoOnAfterwards()
+        {
+            yield return Load("Main");
+            var game = Object.FindFirstObjectByType<GameBootstrapper>();
+            var hours = Object.FindFirstObjectByType<TimeSystem>();
+            var rest = new GameObject("__MenuTest_Rest").AddComponent<FatigueSystem>();
+            rest.Initialize();
+            FieldInfo pace = typeof(GameBootstrapper).GetField("secondsPerHour", Any), timer = typeof(GameBootstrapper).GetField("hourTickTimer", Any);
+            object usual = pace.GetValue(game), passed = timer.GetValue(game);
+            int hourBefore = hours.CurrentHour;
+            try
+            {
+                // The seconds already gone by would otherwise count as many short hours at once, over midnight and into bed.
+                timer.SetValue(game, 0f);
+                pace.SetValue(game, .4f);
+                hours.SetHourSilently(12);                                       // after the raid of ten o'clock, long before midnight
+                Assert.IsTrue(rest.TrySpendStamina(50f), "too tired to begin with");
+
+                // Every page that stops the game stops the hours, however many lie open.
+                yield return PressEscape();
+                Named(nameof(PauseMenuSetup), "SettingsButton").onClick.Invoke();
+                Assert.IsTrue(MenuPause.Held);
+                int at = hours.CurrentHour;
+                float tired = rest.CurrentStamina;
+                object begun = timer.GetValue(game);
+                yield return new WaitForSecondsRealtime(1.5f);
+                Assert.AreEqual(at, hours.CurrentHour, "an hour went by behind the menu");
+                Assert.AreEqual(begun, timer.GetValue(game), "the hour went on behind the menu");
+                Assert.AreEqual(tired, rest.CurrentStamina, "the hero got their strength back behind the menu");
+                yield return PressEscape();
+                yield return new WaitForSecondsRealtime(.6f);
+                Assert.AreEqual(at, hours.CurrentHour, "the menu is still open below the settings");
+
+                yield return PressEscape();
+                Assert.IsFalse(MenuPause.Held);
+                yield return new WaitForSecondsRealtime(1f);
+                Assert.Greater(hours.CurrentHour, at, "the hours never went on");
+                Assert.Less(hours.CurrentHour, at + 6, "the time behind the menu was made up for");
+                Assert.Greater(rest.CurrentStamina, tired);
+            }
+            finally
+            {
+                pace.SetValue(game, usual);
+                timer.SetValue(game, passed);
+                hours.SetHourSilently(hourBefore);
+                Object.Destroy(rest.gameObject);
+            }
         }
 
         [UnityTest]

@@ -1,3 +1,4 @@
+using FantasyMerchant.UI;
 using UnityEngine;
 
 namespace FantasyMerchant.Hero
@@ -42,7 +43,8 @@ namespace FantasyMerchant.Hero
 
         private void Update()
         {
-            RecoverOverTime(Time.unscaledDeltaTime);
+            // With the hours standing still behind a menu, resting there would cost nothing.
+            if (!MenuPause.Held) RecoverOverTime(Time.unscaledDeltaTime);
         }
     }
 }

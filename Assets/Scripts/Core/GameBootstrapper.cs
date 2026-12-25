@@ -190,6 +190,12 @@ namespace FantasyMerchant.Core
                 return;
             }
 
+            // Owner 2026-12-25: the hours stand still while a menu or Ape's letter is open.
+            if (MenuPause.Held)
+            {
+                return;
+            }
+
             hourTickTimer += Time.unscaledDeltaTime;
             while (hourTickTimer >= secondsPerHour)
             {

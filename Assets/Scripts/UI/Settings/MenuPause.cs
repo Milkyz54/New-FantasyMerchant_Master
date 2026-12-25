@@ -3,8 +3,8 @@ using UnityEngine;
 namespace FantasyMerchant.UI
 {
     /// <summary>
-    /// The game stands still while the Esc menu, the settings, the recipe book or the achievements lie open, however many of them at once. The last one to
-    /// close lets it run on.
+    /// The game stands still while the Esc menu, the settings, the recipe book, the achievements or Ape's letter lie open, however many of them at once.
+    /// The hours of the day stand still with it (GameBootstrapper), and so does the hero's rest (FatigueSystem). The last one to close lets it run on.
     /// </summary>
     public static class MenuPause
     {

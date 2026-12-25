@@ -102,6 +102,7 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Until(() => DelinquencyLoanAlertPanel.IsOpen);
             Assert.IsTrue(DelinquencyLoanAlertPanel.IsOpen);
             Assert.AreEqual(0f, Time.timeScale);
+            Assert.IsTrue(MenuPause.Held, "the hours go on behind the letter");
             yield return null;
             Settle();
             CollectionAssert.Contains(new[] { ApeLetterRules.Pick(ApeLetterRules.Morning, 1, 0).Words, ApeLetterRules.Pick(ApeLetterRules.Morning, 1, 1).Words }, Said);
