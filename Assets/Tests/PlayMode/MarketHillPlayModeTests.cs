@@ -139,6 +139,10 @@ namespace FantasyMerchant.Tests.PlayMode
         public IEnumerator ShopDoors_AreLockedAtNight_AndOpenAgainAtNine()
         {
             yield return Town(18);
+            // A pending hour tick can close the shops during Town's eight setup frames.
+            // Sample the open doors at 18:00, just as we set the closing and reopening times below.
+            SetClock(18, 0);
+            Assert.AreEqual(18, clock.Hour);
             var doors = Object.FindObjectsByType<ShopInteriorDoor>(FindObjectsSortMode.None);
             Assert.GreaterOrEqual(doors.Length, 14);
             foreach (ShopInteriorDoor door in doors)

@@ -151,7 +151,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b0bc8e2dcc5052449dd5029e5a805f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: FantasyMerchant.Runtime::FantasyMerchant.Combat.BossRaid.RaidBossEnemy
-  maxHp: 200
+  maxHp: 500
   moveSpeed: 1.75
   cityReachDistance: 0.25
   targetBuildings: []
@@ -159,7 +159,7 @@ MonoBehaviour:
   spriteRenderer: {fileID: 0}
   hitFlashColor: {r: 1, g: 1, b: 1, a: 1}
   hitFlashDurationSeconds: 0.1
-  attackDamage: 25
+  attackDamage: 30
   attackCooldown: 3
   attackRange: 5
   playerTag: Player
