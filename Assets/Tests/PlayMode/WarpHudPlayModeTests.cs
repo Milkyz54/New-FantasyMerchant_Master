@@ -28,6 +28,7 @@ namespace FantasyMerchant.Tests.PlayMode
             public readonly List<float> life = new();
             public readonly List<string> steps = new();
             public readonly List<Vector2> places = new();
+            public readonly List<bool> late = new();
             public PlayerController hero;
 
             private void LateUpdate()
@@ -38,6 +39,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 WorldArtSkin skin = WorldArtSkin.Of(hero.gameObject);
                 steps.Add(skin.Picture.sprite.name);
                 places.Add(skin.Picture.transform.position - Camera.main.transform.position);
+                late.Add(Time.unscaledDeltaTime > Time.deltaTime);
             }
         }
 
@@ -79,6 +81,7 @@ namespace FantasyMerchant.Tests.PlayMode
             return free;
         }
 
+        private const int CatchUp = 5;
         private Watcher watcher;
 
         [UnitySetUp]
@@ -169,12 +172,18 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.LessOrEqual(ahead, 1, scene + " skipped a picture: " + string.Join(" ", steps));
                 }
 
+                // The game's seconds are fixed here, but the camera makes up for real ones too (CameraFollow2D takes the longer of both):
+                // where the machine itself was late, the view catches up for a few frames and says nothing about the walk.
                 float largest = 0f;
+                int judged = 0;
                 for (int i = 2; i < watcher.places.Count; i++)
                 {
+                    if (watcher.late.Skip(i - CatchUp).Take(CatchUp + 1).Any(l => l)) continue;
+                    judged++;
                     Vector2 one = watcher.places[i] - watcher.places[i - 1], two = watcher.places[i - 1] - watcher.places[i - 2];
                     largest = Mathf.Max(largest, (one - two).magnitude * WorldArt.PixelsPerUnit);
                 }
+                Assert.Greater(judged, 5, scene + ": the machine was late too often to judge the view");
                 Assert.Less(largest, .5f, scene + ": the hero trembles in the view");
 
                 pusher.way = Vector2.zero;
