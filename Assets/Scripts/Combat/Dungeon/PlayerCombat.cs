@@ -79,6 +79,7 @@ namespace FantasyMerchant.Combat.Dungeon
 
                 if (hit.TryGetComponent(out IHittable target))
                 {
+                    if (target is SimpleEnemy foe && DungeonWallBetweenRules.Between(this, foe)) continue;
                     swing.Hit(target);
                     hitMonster = true;
                 }
@@ -97,7 +98,7 @@ namespace FantasyMerchant.Combat.Dungeon
                     }
 
                     float dist = Vector2.Distance(origin, enemy.transform.position);
-                    if (dist <= attackRange)
+                    if (dist <= attackRange && !DungeonWallBetweenRules.Between(this, enemy))
                     {
                         swing.Hit(enemy);
                         hitMonster = true;

@@ -146,6 +146,7 @@ namespace FantasyMerchant.Player
                 }
 
                 IHittable hittable = hit.GetComponent<IHittable>();
+                if (hittable is SimpleEnemy foe && FantasyMerchant.Combat.Dungeon.DungeonWallBetweenRules.Between(this, foe)) continue;
                 if (hittable != null)
                 {
                     swing.Hit(hittable);

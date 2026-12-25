@@ -158,7 +158,7 @@ namespace FantasyMerchant.Map
         {
             if (!painted) Brook.Lay(layer, "BrookWater", "brook");
             WorldStream.Bank(layer, Brook, Decks);
-            foreach (Vector2 point in new Vector2[] { new(12.6f, 2.9f), new(19.4f, 4.6f), new(12.8f, -2.9f), new(17f, -4.3f), new(17.4f, -8.9f), new(13.4f, -8.4f),
+            foreach (Vector2 point in new Vector2[] { new(12.6f, 2.9f), new(19.4f, 4.6f), new(12.8f, -2.9f), new(17f, -3.9f), new(17.4f, -8.9f), new(13.4f, -8.4f),
                 new(-25, -.6f), new(23, 7.6f), new(31.5f, 1.4f), new(-32, 1.2f), new(-23.6f, -9f), new(27.4f, -9) })
                 Named("MossRock", WorldScenery.Plant(layer, "Rock" + point, "rock2", point, new Vector2(1.6f, .8f)));
         }

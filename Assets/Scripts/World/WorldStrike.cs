@@ -74,7 +74,7 @@ namespace FantasyMerchant.World
                     boss |= IsBoss(target);
                 }
             hits.Sort((a, b) => (a - chest).sqrMagnitude.CompareTo((b - chest).sqrMagnitude));
-            bool near = Nearest(foot, out Vector2 foe);
+            bool near = Nearest(hero.transform, foot, out Vector2 foe);
             if (hits.Count == 0 && !near && !meant) return false;
 
             Vector2 aim = hits.Count > 0 ? hits[0] - chest : near ? foe - chest : facing;
@@ -192,7 +192,7 @@ namespace FantasyMerchant.World
         private static Vector2 Middle(Component target) =>
             WorldArtSkin.Of(target.gameObject) is { } skin && skin.Picture && skin.Picture.sprite ? skin.Picture.bounds.center : (Vector2)target.transform.position + Vector2.up * .5f;
 
-        private static bool Nearest(Vector2 foot, out Vector2 foe)
+        private static bool Nearest(Component hero, Vector2 foot, out Vector2 foe)
         {
             Vector2 found = default;
             float best = FoeNear * FoeNear;
@@ -204,7 +204,7 @@ namespace FantasyMerchant.World
             void Closer(Component one)
             {
                 float far = ((Vector2)one.transform.position - foot).sqrMagnitude;
-                if (far >= best) return;
+                if (far >= best || one is SimpleEnemy && DungeonWallBetweenRules.Between(hero, one)) return;
                 best = far;
                 found = Middle(one);
             }

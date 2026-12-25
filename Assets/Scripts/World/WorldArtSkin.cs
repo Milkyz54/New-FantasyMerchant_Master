@@ -114,6 +114,9 @@ namespace FantasyMerchant.World
         /// <summary>How far the picture reaches forward from where it stands, in world units, without the empty edge around it.</summary>
         public float Front => frames.Length == 0 ? 0f : frames[0].bounds.max.x - 3f / WorldArt.PixelsPerUnit;
 
+        /// <summary>How wide the standing picture is, in world units.</summary>
+        public float Width => frames.Length == 0 || !Picture ? 0f : frames[0].bounds.size.x * Mathf.Abs(Picture.transform.lossyScale.x);
+
         /// <summary>An animal turns to somebody kind; it nestles up to each stroke or bends down for each bite.</summary>
         public static void Enjoy(GameObject host, float towards, float wait, float seconds, bool eats)
         {
