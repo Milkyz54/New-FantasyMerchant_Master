@@ -144,7 +144,10 @@ namespace FantasyMerchant.Player
             }
 
             Vector3 desired = GetFollowWorldPosition() + offset;
-            float dt = Mathf.Max(Time.deltaTime, Time.unscaledDeltaTime, 1e-5f);
+            // Real time carries the view through a pause. Where the game's seconds are fixed for each picture (tests, recording) real time
+            // has nothing to do with them, and one late frame would make the view jump.
+            bool fixedPace = Time.captureDeltaTime > 0f && Time.timeScale > 0f;
+            float dt = Mathf.Max(Time.deltaTime, fixedPace ? 0f : Time.unscaledDeltaTime, 1e-5f);
             float half = 5f;
             if (TryGetComponent(out Camera view))
             {
