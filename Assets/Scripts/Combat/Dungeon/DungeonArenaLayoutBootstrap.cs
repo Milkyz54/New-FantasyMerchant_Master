@@ -118,7 +118,7 @@ namespace FantasyMerchant.Combat.Dungeon
                 positions = DungeonSpawnPointTopUpRules.BuildSpawnPositions(
                     positions,
                     CollectFillCells(floor),
-                    DungeonFloorLayoutBootstrap.GetPlayerSpawnWorld(floor),
+                    DungeonFloorLayoutWarpPlayerPlacementRules.GetStandAfterAscendingToFloor(floor),
                     DungeonSpawnPointTopUpRules.DefaultKeepClearRadius,
                     DungeonSpawnPointTopUpRules.DefaultDuplicateOffset,
                     maxSpawns);

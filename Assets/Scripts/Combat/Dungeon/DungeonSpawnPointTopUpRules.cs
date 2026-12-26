@@ -44,6 +44,11 @@ namespace FantasyMerchant.Combat.Dungeon
                 return marked.ToArray();
             }
 
+            // A marked cell beside the entry is held back like any other: on floor 8 one was the very spot the hero comes in at.
+            float clear = Mathf.Max(0f, keepClearRadius);
+            List<Vector3> near = marked.FindAll(cell => (cell - playerStart).sqrMagnitude < clear * clear);
+            marked.RemoveAll(near.Contains);
+
             if (marked.Count >= requiredCount)
             {
                 return marked.GetRange(0, requiredCount).ToArray();
@@ -53,8 +58,6 @@ namespace FantasyMerchant.Combat.Dungeon
 
             // Far from the entry first, then the held-back cells rather than leave monsters unspawned.
             List<Vector3> far = new List<Vector3>();
-            List<Vector3> near = new List<Vector3>();
-            float clear = Mathf.Max(0f, keepClearRadius);
             List<Vector3> fill = Copy(passableFillCells);
             for (int i = 0; i < fill.Count; i++)
             {

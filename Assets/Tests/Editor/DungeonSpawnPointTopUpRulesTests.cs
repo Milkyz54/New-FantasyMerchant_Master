@@ -115,6 +115,36 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void AMarkedCellBesideTheEntry_IsHeldBackToo_AndItsMonsterStandsElsewhere()
+        {
+            var beside = new Vector3(1f, 0f, 0f);
+            var away = new Vector3(20f, 0f, 0f);
+
+            Vector3[] result = Build(new List<Vector3> { beside, away }, Row(10, 50f), Vector3.zero, 5);
+
+            Assert.AreEqual(5, result.Length);
+            CollectionAssert.DoesNotContain(result, beside, "Arriving inside a mob is not difficulty.");
+            CollectionAssert.Contains(result, away);
+        }
+
+        /// <summary>Re-check of 2026-12-26: on floors 1, 5, 6, 7 and 8 a marked monster stood 0 to 1.1 units from where the hero comes in.</summary>
+        [Test]
+        public void OnEveryRealFloor_NobodyStandsWhereTheHeroComesIn([NUnit.Framework.Range(1, 10)] int floor)
+        {
+            Assert.IsTrue(DungeonFloorLayoutBootstrap.TryGetSpawnZonePositions(floor, out IReadOnlyList<Vector3> marked));
+            var fill = new List<Vector3>();
+            DungeonFloorAsciiLayoutRules.CollectCells(floor, DungeonFloorLayoutCell.Floor, fill);
+            if (DungeonBossDoorRules.TryGetGap(floor, out Rect door)) fill.RemoveAll(cell => DungeonBossDoorRules.IsBeyond(door, cell));
+            Vector3 entry = DungeonFloorLayoutWarpPlayerPlacementRules.GetStandAfterAscendingToFloor(floor);
+
+            Vector3[] result = Build(marked, fill, entry, 30);
+
+            Assert.AreEqual(30, result.Length);
+            foreach (Vector3 at in result)
+                Assert.GreaterOrEqual(Vector2.Distance(at, entry), DungeonSpawnPointTopUpRules.DefaultKeepClearRadius - .001f, $"Floor {floor}: a monster at {at}.");
+        }
+
+        [Test]
         public void TilesBesideTheEntry_AreUsedRatherThanLeaveMonstersUnspawned()
         {
             Vector3 playerStart = Vector3.zero;
