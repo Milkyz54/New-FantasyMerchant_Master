@@ -143,7 +143,7 @@ namespace FantasyMerchant.Player
         private void Update()
         {
             if (Input.GetKeyDown(consumeHealingItemKey) && !FantasyMerchant.Fishing.FishingSpot.Offered && !FantasyMerchant.Fishing.FishingLakePlaySession.IsActive      // the F that casts a line does not eat,
-                && !FantasyMerchant.UI.InteractionHintRegistry.Offers(consumeHealingItemKey.ToString()))                                                                // nor the one that gives a present or opens the wedding shop
+                && !FantasyMerchant.UI.InteractionHintRegistry.Offers(consumeHealingItemKey.ToString()))                                                                // nor the one that gives a present
             {
 #if UNITY_EDITOR
                 if (FantasyMerchant.Tools.EditorPlayShiftHotkeyRules.IsShiftHeld())

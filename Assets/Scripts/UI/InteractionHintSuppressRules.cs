@@ -25,6 +25,7 @@ namespace FantasyMerchant.UI
                 || farmDeco
                 || dailySummary
                 || constructionShop
+                || InteractionHintWeddingNpcRules.IsPanelOpen()
                 || OnboardingWelcomeUiBlockRules.ShouldBlockWorldInteractionHints;
         }
 

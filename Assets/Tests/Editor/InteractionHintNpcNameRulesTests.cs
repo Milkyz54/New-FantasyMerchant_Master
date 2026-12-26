@@ -87,7 +87,7 @@ namespace FantasyMerchant.Tests.Editor
         [TestCase(typeof(LoanSharkShopExitPortal), "ShopExit", "Leave shop")]
         [TestCase(typeof(LakeNolandShopExitPortal), "ShopExit", "Leave shop")]
         [TestCase(typeof(MikChangShopInteractable), "MikChang_NPC", "Open shop")]
-        [TestCase(typeof(WeddingShopNpc), "WeddingShopNpc", null)]
+        [TestCase(typeof(WeddingShopNpc), "WeddingShopNpc", "Open shop")]
         [TestCase(typeof(BedInteraction), "Bed", "Sleep")]
         public void ShopsAndTheBed_NameNobody_AndSayWhatTheKeyDoes(System.Type kind, string objectName, string label)
         {
@@ -96,7 +96,6 @@ namespace FantasyMerchant.Tests.Editor
             {
                 var owner = (MonoBehaviour)go.AddComponent(kind);
                 Assert.IsFalse(InteractionHintNpcNameRules.TryResolveNpcTitle(owner, out string title), "it still says " + title);
-                if (label == null) return;                      // the wedding shop has a key and words of its own (InteractionHintGiftNpcBridge)
                 Assert.AreEqual(label, InteractionHintLabelRules.ResolveLabel(owner));
                 Assert.AreEqual("E", InteractionHintLabelRules.ResolveInteractKey(owner));
             }

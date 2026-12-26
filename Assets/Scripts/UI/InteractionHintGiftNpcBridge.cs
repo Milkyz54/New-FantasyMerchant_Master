@@ -88,7 +88,7 @@ namespace FantasyMerchant.UI
                         npc.transform,
                         () => InteractionHintWeddingNpcRules.CanShowWeddingOpenHint(npc),
                         48,
-                        "F",
+                        "E",
                         "Open shop");
                 }
                 else
