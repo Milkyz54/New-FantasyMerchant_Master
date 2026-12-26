@@ -1,5 +1,16 @@
 # บันทึกส่งต่องาน Fantasy Merchant · 21–26 ธันวาคม 2026
 
+## 26 ธันวาคม 2026 · แสงตอนเลเวลอัป และชื่อแทนรหัส (Windows)
+
+- **ใครทำอะไร**: `LevelUpShow` ฟังเหตุการณ์เลเวลที่มีอยู่แล้วของ `HeroProgressionSystem`, `SkillProgressionSystem` และ `MerchantProgressionSystem` แล้ววาดแสง ไม่แตะ EXP เลเวล หรือรางวัล · `LevelUpRules` คือที่เดียวที่บอกเวลา สี ตำแหน่ง และคำ
+- **ปรับให้ยาวหรือสั้น**: `GreatLasts` กับ `SmallLasts` ใน `LevelUpRules` · จังหวะดาวแตก (`GreatBeat`, `SmallBeat`) ต้องตรงกับคอร์ดของเพลงใน `Doc/Dev/Sound/jingles.py` ใครแก้เพลงให้แก้คู่กัน
+- **ภาพ**: `Doc/Dev/PixelArt/glory.py` เขียน `LevelUp.png` กับ `LevelUp.txt` ทั้งแผ่น · ฮีโร่ใหม่ให้เพิ่มสีใน `DYES` แล้วรันใหม่ ถ้ายังไม่มีจะใช้สีทอง · ถ้าไม่มีไฟล์ภาพจะเหลือกล่องข้อความกับเพลงเหมือนเดิมเอง
+- **เสียง**: `levelup` + `shine` และ `skillup` + `twinkle` ปรับความดังที่ `Sounds.csv` · เพลงดังพร้อมแสง กล่องข้อความด้านบนไม่เล่นซ้ำ (`LevelUpShow.Sings`) และมีเสียงติ๊งเฉพาะตอนที่แสงยังต้องรอ
+- **แสงรอให้เห็นก่อน**: หน้าต่างทุกบานที่มี `PixelUiDrag` รู้จักเองอยู่แล้ว · ฉากเต็มจอใหม่ให้เพิ่มชื่อใน `LevelUpShow.Covered`
+- **ลองใน Unity**: กด Play เริ่มเกม แล้วเลือกเมนู **FantasyMerchant → Debug → LEVELUP-1** มี 4 แบบ (ฮีโร่ พ่อค้า ฟาร์ม ตกปลา) เห็นแสง เพลง และข้อความเหมือนจริง โดยเลเวล EXP และเซฟไม่เปลี่ยน (`LevelUpManualTestEditorMenu`) · ปุ่มลัด Shift+L กับ Shift+P ไม่มีแล้ว ถอดไปตั้งแต่ `077a003`
+- **ข้อความใหม่ห้ามมีรหัส**: ใช้ `ItemDatabase.GetItemDisplayName`, `BuildingDataCatalog.GetBuildingDisplayName`, `HeroSwapSystem.NameOf` หรือ `WorldArtCatalog.RaidBossName` · เทส `NamesNotCodesTests` อ่านทุกประโยคใน `Assets/Scripts` (ไม่นับข้อความใน Console และเครื่องมือของ Editor) ถ้ามีรหัสจะไม่ผ่าน
+- **รอ owner ตัดสิน**: แผงอาคารที่วางแล้ว หัวข้อทับบรรทัดที่สองของรายละเอียด (เป็นมาก่อน · `CommercialPadPlacedBuildingPanel` วางหัวข้อไว้ที่เดิมตอนแผงถูกขยาย)
+
 ## 26 ธันวาคม 2026 · หน้าต่างรายละเอียดไอเทม (Windows)
 
 - **ใครทำอะไร**: `ItemDetailPanel` (ไอเทม อาคาร สัตว์) และ `FurnitureDetailPanel` (เฟอร์นิเจอร์) ยังเปิด ปิด และเขียนข้อความเหมือนเดิม · `ItemCardPage` วาดหน้าตาให้ทั้งสองบาน · `ItemCardRules.Read` อ่านข้อความแล้วหาที่ให้แต่ละบรรทัด (ชนิด เกรด จำนวน แถว แถบความทน คำเตือน)
