@@ -17,6 +17,7 @@ namespace FantasyMerchant.UI
         private TMP_FontAsset fontAsset;
         private TextMeshProUGUI titleText;
         private TextMeshProUGUI bodyText;
+        private ItemCardPage card;
         private bool panelOpen;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -80,6 +81,10 @@ namespace FantasyMerchant.UI
             }
 
             SetPanelOpen(true);
+            if (card != null)
+            {
+                card.Show(itemId, titleText.text, bodyText.text);
+            }
         }
 
         public void Close()
@@ -154,6 +159,8 @@ namespace FantasyMerchant.UI
             bodyText.overflowMode = TextOverflowModes.Overflow;
             bodyText.color = new Color(0.2f, 0.2f, 0.24f, 1f);
             ApplyFont(bodyText);
+
+            card = ItemCardPage.Hang(prt, Close);
         }
 
         private void AddCloseButton(Transform headerRoot)
