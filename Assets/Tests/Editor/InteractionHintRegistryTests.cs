@@ -40,6 +40,24 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual("Near", snap.Label);
         }
 
+        /// <summary>F gives a present, opens the wedding shop and casts a line. It also eats a loaf of bread, but not at the same time.</summary>
+        [Test]
+        public void Offers_OnlyTheKeysThatDoSomethingHereAndNow()
+        {
+            Assert.IsFalse(InteractionHintRegistry.Offers("F"));
+            host = new GameObject("HintTestHost");
+            var neighbour = host.AddComponent<HintProbe>();
+            bool near = true;
+            InteractionHintRegistry.Register(neighbour, host.transform, () => near, 50, "F", "Give gift");
+            Assert.IsTrue(InteractionHintRegistry.Offers("F"));
+            Assert.IsFalse(InteractionHintRegistry.Offers("E"));
+            near = false;
+            Assert.IsFalse(InteractionHintRegistry.Offers("F"), "the neighbour is far away");
+            near = true;
+            host.SetActive(false);
+            Assert.IsFalse(InteractionHintRegistry.Offers("F"), "the neighbour is not there");
+        }
+
         private sealed class HintProbe : MonoBehaviour
         {
         }

@@ -111,6 +111,14 @@ namespace FantasyMerchant.UI
             }
         }
 
+        /// <summary>Whether something beside the hero answers to this key right now, as its hint says. The key then means that and nothing else.</summary>
+        public static bool Offers(string interactKey)
+        {
+            foreach (Entry e in Entries)
+                if (e.owner != null && e.owner.isActiveAndEnabled && e.interactKey == interactKey && (e.canShow == null || e.canShow.Invoke())) return true;
+            return false;
+        }
+
         public static void ClearForTests()
         {
             Entries.Clear();
