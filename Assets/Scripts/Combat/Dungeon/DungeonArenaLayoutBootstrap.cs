@@ -135,11 +135,12 @@ namespace FantasyMerchant.Combat.Dungeon
             spawner.ApplyRuntimeSpawnGrid(points, 3f);
         }
 
-        /// <summary>Plain walkable tiles a monster may stand on - no hazards, stairs, chests or exits.</summary>
+        /// <summary>Plain walkable tiles a monster may stand on - no hazards, stairs, chests or exits, and none behind the boss door, which opens only when all of them are beaten.</summary>
         private static List<Vector3> CollectFillCells(int floor)
         {
             List<Vector3> cells = new List<Vector3>(64);
             DungeonFloorAsciiLayoutRules.CollectCells(floor, DungeonFloorLayoutCell.Floor, cells);
+            if (DungeonBossDoorRules.TryGetGap(floor, out Rect door)) cells.RemoveAll(cell => DungeonBossDoorRules.IsBeyond(door, cell));
             return cells;
         }
 

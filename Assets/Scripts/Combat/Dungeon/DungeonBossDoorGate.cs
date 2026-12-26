@@ -1,3 +1,4 @@
+using FantasyMerchant.Player;
 using UnityEngine;
 
 namespace FantasyMerchant.Combat.Dungeon
@@ -6,6 +7,8 @@ namespace FantasyMerchant.Combat.Dungeon
     [RequireComponent(typeof(BoxCollider2D))]
     public class DungeonBossDoorGate : MonoBehaviour
     {
+        private const float IntoTheWall = .05f;
+
         [SerializeField] private Color lockedColor = new Color32(0x55, 0x22, 0x22, 0xFF);
         [SerializeField] private Color openColor = new Color32(0x33, 0x66, 0x33, 0x55);
 
@@ -26,6 +29,15 @@ namespace FantasyMerchant.Combat.Dungeon
             SetLocked();
         }
 
+        /// <summary>Shuts a doorway from wall to wall, not only the middle of it (owner, 2026-12-26).</summary>
+        public void Fill(Rect gap)
+        {
+            Vector3 size = transform.lossyScale;
+            var door = GetComponent<BoxCollider2D>();
+            door.size = new Vector2((gap.width + IntoTheWall * 2f) / size.x, 1f);
+            door.offset = new Vector2((gap.center.x - transform.position.x) / size.x, 0f);
+        }
+
         private void Update()
         {
             if (opened)
@@ -34,10 +46,17 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             MonsterSpawner spawner = Object.FindFirstObjectByType<MonsterSpawner>(FindObjectsInactive.Include);
-            if (spawner == null || spawner.MinionCount <= 0)
+            if (spawner == null || spawner.MinionCount <= 0 || HeroIsBehindIt())
             {
                 SetOpen();
             }
+        }
+
+        // The stairs down to this floor end in the boss's room. Whoever comes back that way must not be locked in.
+        private bool HeroIsBehindIt()
+        {
+            PlayerStats hero = PlayerStats.Instance;
+            return hero && hero.transform.position.y > transform.position.y;
         }
 
         private void SetLocked()

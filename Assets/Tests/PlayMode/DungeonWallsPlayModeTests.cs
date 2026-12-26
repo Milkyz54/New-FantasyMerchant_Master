@@ -262,6 +262,92 @@ namespace FantasyMerchant.Tests.PlayMode
             finally { Physics2D.simulationMode = mode; }
         }
 
+        private static BoxCollider2D Door() => Object.FindFirstObjectByType<DungeonBossDoorGate>().GetComponent<BoxCollider2D>();
+
+        // The hero runs one way for a while, with real steps of physics. How far up they came.
+        private float Run(Vector2 from, Vector2 way, int steps)
+        {
+            Put(from);
+            float highest = from.y;
+            for (int i = 0; i < steps; i++)
+            {
+                body.linearVelocity = Vector2.zero;
+                body.MovePosition(PlayerMovementBlockingBridge.ResolvePosition(body, way * .08f));
+                Physics2D.Simulate(.02f);
+                highest = Mathf.Max(highest, body.position.y);
+            }
+            return highest;
+        }
+
+        [UnityTest]
+        public IEnumerator TheBossDoor_ShutsItsWholeDoorway_AndOpensTheWholeOfIt()
+        {
+            SimulationMode2D mode = Physics2D.simulationMode;
+            Physics2D.simulationMode = SimulationMode2D.Script;
+            try
+            {
+                for (int floor = 1; floor < DungeonFloorAscendRules.MaxFloor; floor++)
+                {
+                    yield return Build(floor, shut: true);
+                    Assert.IsTrue(DungeonBossDoorRules.TryGetGap(floor, out Rect gap));
+                    BoxCollider2D door = Door();
+                    Assert.IsTrue(door.enabled, "floor " + floor);
+                    Assert.LessOrEqual(door.bounds.min.x, gap.xMin, $"floor {floor}: a slit on the left");
+                    Assert.GreaterOrEqual(door.bounds.max.x, gap.xMax, $"floor {floor}: a slit on the right");
+                    foreach (bool open in new[] { false, true })
+                    {
+                        if (open)
+                        {
+                            door.GetComponent<DungeonBossDoorGate>().enabled = true;          // no monster is left
+                            yield return null;
+                            Physics2D.SyncTransforms();
+                            Assert.IsFalse(door.enabled, $"floor {floor}: the door stays shut");
+                        }
+                        for (int i = 0; i <= 8; i++)
+                        {
+                            var from = new Vector2(Mathf.Lerp(gap.xMin + .3f, gap.xMax - .3f, i / 8f), gap.yMin - .7f);
+                            foreach (float aside in open ? new[] { 0f } : new[] { 0f, -1f, 1f })
+                            {
+                                float up = Run(from, new Vector2(aside, 1f).normalized, open ? 40 : 60);
+                                if (open) Assert.Greater(up, gap.yMax + .3f, $"floor {floor}: no way through the open door from {from}");
+                                else Assert.Less(up, gap.center.y, $"floor {floor}: past the shut door from {from}, leaning {aside}");
+                            }
+                        }
+                    }
+                }
+            }
+            finally { Physics2D.simulationMode = mode; }
+        }
+
+        [UnityTest]
+        public IEnumerator TheBossDoor_WaitsForTheLastMonster_ButLocksNobodyInWhoComesBackDownTheStairs()
+        {
+            var spawner = new GameObject("__WallTest_Spawner").AddComponent<MonsterSpawner>();
+            made.Add(spawner.gameObject);
+            spawner.transform.position = new Vector3(300f, 0f);
+            spawner.SetFallbackSpawnCount(1);
+            spawner.SpawnAll();
+            foreach (SimpleEnemy one in Object.FindObjectsByType<SimpleEnemy>(FindObjectsSortMode.None)) if (one.transform.position.x > 200f) made.Add(one.gameObject);
+            Assert.AreEqual(1, spawner.MinionCount);
+            Assert.AreSame(spawner, Object.FindFirstObjectByType<MonsterSpawner>(FindObjectsInactive.Include));
+            for (int floor = 1; floor < DungeonFloorAscendRules.MaxFloor; floor++)
+            {
+                Put(new Vector2(0f, -50f));
+                yield return Build(floor);
+                Assert.IsTrue(DungeonBossDoorRules.TryGetGap(floor, out Rect gap));
+                for (int i = 0; i < 4; i++) yield return null;
+                Assert.IsTrue(Door().enabled, $"floor {floor}: open although a monster lives");
+                Put(gap.center + Vector2.up * 1.5f);
+                yield return null;
+                yield return null;
+                Assert.IsFalse(Door().enabled, $"floor {floor}: the hero is locked in");
+                Put(gap.center + Vector2.down * 1.5f);
+                yield return null;
+                yield return null;
+                Assert.IsFalse(Door().enabled, $"floor {floor}: it falls shut behind them");
+            }
+        }
+
         [UnityTest]
         public IEnumerator OnEveryFloor_MonstersAndBossesWhoChaseTheHero_NeverStandOnAWall()
         {

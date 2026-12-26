@@ -333,8 +333,9 @@ namespace FantasyMerchant.Combat.Dungeon
         private static bool IsSpawnMarker(char ch) =>
             DungeonFloorAsciiLayoutRules.ParseCell(ch) == DungeonFloorLayoutCell.SpawnZone;
 
+        // What may be opened. The wall with the boss door stays as it is drawn: every hole in it would lead past the door.
         private static bool IsInterior(char[][] grid, int r, int c) =>
-            r > 0 && r < grid.Length - 1 && c > 0 && c < grid[0].Length - 1;
+            r > 0 && r < grid.Length - 1 && c > 0 && c < grid[0].Length - 1 && System.Array.IndexOf(grid[r], 'B') < 0;
 
         private static char[][] ToGrid(string[] rows)
         {
