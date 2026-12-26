@@ -40,7 +40,8 @@ namespace FantasyMerchant.Tests.PlayMode
             for (int i = 0; i < 40; i++) yield return null;
             keeper = Object.FindFirstObjectByType<WeddingShopNpc>();
             door = Object.FindFirstObjectByType<ShopInteriorExitPortal>();
-            keeper.GetComponent<ShopNpcWander>().enabled = false;       // the test says where the keeper stands
+            keeper.GetComponent<ShopNpcWander>().enabled = false;       // the test says where the keeper stands,
+            keeper.transform.position = Vector3.up * 8f;                // and until then not where the hero is set down: nobody stands in somebody else
         }
 
         [UnityTearDown]
