@@ -187,6 +187,28 @@ def bubbles():
     return d.low(2600)
 
 
+@noise(.55)
+def heart():
+    """A strong beat, and a weak one a quarter of a second after it."""
+    return Din(.62).add(thump(.26, 124, 54, .9, 2, 420)).add(thump(.22, 112, 50, .55, 3, 380), .253).tone('tri', [(0, 196), (.07, 110)], fall(.3, .003, .12)).tone('tri', [(0, 175), (.253, 175), (.32, 98)], fall(.18, .003, .11, .253)).low(900)
+
+
+# ---- feet: just loud enough to be missed when they stop ------------------------------------------------------------------------------------------
+@noise(.13)
+def step_grass(): return Din(.12).hiss(fall(.6, .008, .06), 'pink', seed=21).band(1700, .6).add(Din(.1).tone('sine', [(0, 128), (.05, 74)], fall(.55, .003, .07)).low(420))
+@noise(.13)
+def step_sand(): return Din(.15).hiss(flat(.5, .014, .03, .08), 'pink', seed=22).band([(0, 2600), (.1, 1500)], .6).add(Din(.1).tone('sine', [(0, 104), (.05, 66)], fall(.4, .004, .07)).low(340))
+@noise(.15)
+def step_wood(): return Din(.13).tone('tri', [(0, 236), (.02, 164)], fall(.7, .001, .055)).tone('sine', [(0, 122), (.04, 96)], fall(.6, .001, .09)).hiss(fall(.3, .0006, .012), seed=23).low(1500)
+@noise(.13)
+def step_stone(): return Din(.09).tone('tri', [(0, 470), (.012, 300)], fall(.5, .0006, .034)).hiss(fall(.6, .0005, .02), seed=24).tone('sine', 140, fall(.35, .001, .05)).low(2500)
+@noise(.15)
+def step_snow():
+    d = Din(.17)
+    for i in range(5): d.hiss(fall(.5 - .06 * i, .002, .03, .004 + i * .022), 'pink', seed=25 + i)
+    return d.band(1250, .8).add(Din(.1).tone('sine', [(0, 110), (.05, 70)], fall(.4, .004, .07)).low(400))
+
+
 # ---- fights: what the heroes do ------------------------------------------------------------------------------------------------------------------
 def swish(long, low, high, p=.6, seed=3, q=1.0): return Din(long).hiss([(0, 0), (long * .42, p), (long * .7, p * .4), (long, 0)], seed=seed).band([(0, low), (long * .45, high), (long, low * 1.2)], q)
 def thump(long=.22, f=130, to=58, p=.9, seed=2, roof=1500): return Din(long).tone('sine', [(0, f), (long * .3, to)], fall(p, .001, long * .8)).hiss(fall(p * .6, .0006, .03), seed=seed).low(roof)
