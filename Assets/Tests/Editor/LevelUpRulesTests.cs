@@ -3,6 +3,7 @@ using System.Linq;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Hero;
 using FantasyMerchant.Sounds;
+using FantasyMerchant.Tools.Editor;
 using FantasyMerchant.UI;
 using FantasyMerchant.World;
 using NUnit.Framework;
@@ -139,6 +140,13 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsTrue(LevelUpRules.IsOfALevel(HeroLevelUpToastUiRules.FormatFishingSkillLevelUp(2)));
             Assert.IsFalse(LevelUpRules.IsOfALevel(NPCRelationshipMilestoneRules.FormatMarriageAccepted("Lily")));
             Assert.IsFalse(LevelUpRules.IsOfALevel(null));
+        }
+
+        [Test]
+        public void TheMenuToLookAtIt_StillFindsTheLight()
+        {
+            Assert.IsNotNull(LevelUpManualTestEditorMenu.Teller);
+            Assert.That(LevelUpManualTestEditorMenu.Teller.GetParameters().Select(one => one.ParameterType), Is.EqualTo(new[] { typeof(LevelKind), typeof(int), typeof(int), typeof(string) }));
         }
     }
 }
