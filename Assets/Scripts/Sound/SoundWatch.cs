@@ -9,6 +9,7 @@ using FantasyMerchant.Equipment;
 using FantasyMerchant.Hero;
 using FantasyMerchant.House;
 using FantasyMerchant.UI;
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.Sounds
@@ -22,7 +23,7 @@ namespace FantasyMerchant.Sounds
         private const float Settles = 1.5f, ByHand = 1.2f, Follow = 1f, Handful = 1000f, Patience = .07f, Spoken = .5f, HeartEvery = 1.15f; // as SummonScene draws it
 
         // A message that only says what has just been heard needs no tone of its own.
-        private static readonly string[] Told = { "gift", "sold", "coins_in", "coins_out", "anvil", "hammer", "bubbles", "eat", "drink", "pickup", "set_down", "swap", "hoe", "sow", "pour", "harvest", "alarm" };
+        private static readonly string[] Told = { "gift", "sold", "coins_in", "coins_out", "anvil", "hammer", "bubbles", "eat", "drink", "pickup", "set_down", "swap", "hoe", "sow", "pour", "harvest", "alarm", "shine", "twinkle" };
 
         private readonly SoundHands hands;
         private BuildingSystem lots;
@@ -144,7 +145,8 @@ namespace FantasyMerchant.Sounds
 
         private void Tell(ToastQueueEntry message)
         {
-            if (message.Style == ToastQueueStyle.LevelUp) SoundHost.Piece("levelup");
+            // The tune of a new level belongs to the light the hero stands in, which waits until it can be seen.
+            if (message.Style == ToastQueueStyle.LevelUp && !LevelUpShow.Sings(message.Message)) SoundHost.Piece("levelup");
             else (tell, tellAt) = (message.Style == ToastQueueStyle.Failure || SoundNames.Refuses(message.Message) ? "deny" : "note", Time.unscaledTime + Patience);
         }
 

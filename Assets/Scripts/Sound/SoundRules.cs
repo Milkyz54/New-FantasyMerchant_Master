@@ -178,7 +178,7 @@ namespace FantasyMerchant.Sounds
 
         private static int Weight(string piece) => piece switch
         {
-            "found" or "levelup" => 0,
+            "found" or "levelup" or "skillup" => 0,
             "joy" => 1,
             _ => 2,
         };
