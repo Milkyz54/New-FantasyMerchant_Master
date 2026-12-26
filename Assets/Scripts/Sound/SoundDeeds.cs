@@ -58,14 +58,21 @@ namespace FantasyMerchant.Sounds
 
         internal static void Update()
         {
-            for (int i = 0; i < due.Count; i++)
+            while (Ripe() is { } one)
             {
-                Due one = due[i];
-                if (Time.time < one.When) continue;
-                due.RemoveAt(i--);
+                due.Remove(one);
                 if (one.Piece) SoundHost.Piece(one.Id);
                 else SoundHost.NoiseAt(one.Id, one.At, one.Loud, one.Pitch);
             }
+        }
+
+        // After a slow frame several are late at once. A cry is written down before the blow it belongs to, and still comes after it.
+        private static Due Ripe()
+        {
+            Due first = null;
+            foreach (Due one in due)
+                if (Time.time >= one.When && (first == null || one.When < first.When)) first = one;
+            return first;
         }
 
         // ---- fights ------------------------------------------------------------------------------------------------------------------------------

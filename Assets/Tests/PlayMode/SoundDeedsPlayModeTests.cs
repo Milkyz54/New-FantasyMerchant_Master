@@ -158,6 +158,18 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator AfterASlowFrame_TheBlowIsHeardFirst_AndThenTheCry()
+        {
+            yield return null;
+            heard.Clear();
+            SoundDeeds.Beaten("mob_MS002", Vector2.zero);               // told in this order by the pictures
+            SoundDeeds.Blow("HR000", false, Vector2.zero, Vector2.right, true, .05f, .1f);
+            System.Threading.Thread.Sleep(400);                         // the machine is busy with something else, and all of it is late
+            yield return Until(() => heard.Contains("puff"), 2f);
+            InOrder("swing_HR000", "hit_HR000", "gone_MS002", "puff");
+        }
+
+        [UnityTest]
         public IEnumerator ABoss_ComesWithMusic_Roars_IsFoughtToItsTune_AndFalls()
         {
             yield return Go("Dungeon");
