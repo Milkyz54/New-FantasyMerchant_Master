@@ -63,13 +63,15 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         // A hero set down inside a table is pushed out of it, metres away. In the game nobody gets in there; the test must not either.
+        // Nor into a wall: those are not among the solid things asked for here, and whoever touches one is back at the door at once.
         private static bool RoomBeside(Vector2 dog, Rect ground, Collider2D own, out Vector2 spot)
         {
+            var free = new Rect(ground.min + Vector2.one * .4f, ground.size - Vector2.one * .8f);
             foreach (float up in new[] { 0f, .3f, -.3f, .6f, -.6f })
                 foreach (float side in dog.x > ground.center.x ? new[] { -1f, 1f } : new[] { 1f, -1f })
                 {
                     spot = dog + new Vector2(side * Mathf.Sqrt(1f - up * up), up);
-                    if (ground.Contains(spot) && !WorldMovementTagBlockingRules.OverlapsSolid(spot, .52f, own)) return true;
+                    if (free.Contains(spot) && !WorldMovementTagBlockingRules.OverlapsSolid(spot, .52f, own)) return true;
                 }
             spot = default;
             return false;
@@ -107,6 +109,7 @@ namespace FantasyMerchant.Tests.PlayMode
             // The hero walks up to it, kneels and strokes its head: nothing but the bond grows.
             var hero = PlayerStats.Instance;
             var body = hero.GetComponent<Rigidbody2D>();
+            Vector2 door = body.position;
             Assert.IsFalse(WorldMovementTagBlockingRules.OverlapsSolid(corgi.transform.position, .1f, hero.GetComponent<Collider2D>()) && ground.Contains(corgi.transform.position), "it stands in the way");
             Vector2 beside = default;
             yield return Until(() => RoomBeside(corgi.transform.position, ground, hero.GetComponent<Collider2D>(), out beside), 25f, "nobody can stand beside it");
@@ -128,6 +131,10 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsTrue(GameObject.Find(FantasyMerchant.Farm.AnimalPetHeartPopupRunner.HeartName));
             yield return Until(() => !corgi.Loved, 5f, "it never stops");
             Assert.AreEqual(coins, FantasyMerchant.Economy.LedgerSystem.Instance ? FantasyMerchant.Economy.LedgerSystem.Instance.Gold : 0);
+
+            // The hero goes back to the door. It may have been stroked right at its bowl, and it does not eat between somebody's feet.
+            body.position = door;
+            hero.transform.position = door;
 
             // Its bowl is full at noon and empty afterwards.
             Time.timeScale = 3f;

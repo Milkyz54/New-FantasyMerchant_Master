@@ -288,6 +288,19 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator AfterTheEscMenu_ItComesAsBefore()
+        {
+            PauseMenuSetup.Open();
+            yield return Frames(30);
+            Level(LevelKind.Merchant, 2);
+            yield return Frames(30);
+            Assert.IsFalse(LevelUpShow.On, "It shines behind the menu.");
+            GameObject.Find(nameof(PauseMenuSetup)).GetComponentsInChildren<UnityEngine.UI.Button>().Single(b => b.name == "ResumeButton").onClick.Invoke();
+            yield return Until(() => LevelUpShow.On, 60);
+            Assert.IsTrue(LevelUpShow.On, "Whoever has once looked into the menu sees no light any more.");
+        }
+
+        [UnityTest]
         public IEnumerator AMessageThatHadToWaitForOthers_HasNoToneAfterTheLight()
         {
             string told = null;
