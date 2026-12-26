@@ -48,6 +48,8 @@ namespace FantasyMerchant.UI
 
         public static bool IsVisible => live != null;
         public static Part Now => live ? live.part : Part.Listen;
+        /// <summary>How many seconds this part has been on.</summary>
+        public static float Age => live ? live.age : 0f;
         /// <summary>Who has come; null when nobody has.</summary>
         public static string Hero => live ? live.hero : null;
 
@@ -341,10 +343,10 @@ namespace FantasyMerchant.UI
             star.sprite = sprite;
         }
 
+        // While the shapes run past, the piece of music that belongs to them ticks along.
         private void Note(float pitch)
         {
-            voice.pitch = pitch;
-            voice.PlayOneShot(RetroTextBlip.Clip, .6f);
+            if (part == Part.Answer) Sounds.SoundHost.Noise("tick", 1f, pitch);
         }
 
         private void Speak(float dt)

@@ -30,6 +30,9 @@ namespace FantasyMerchant.Sounds
         private readonly List<(float At, string Id, float Loud, float Pitch, float Pan)> later = new();
         private readonly SoundSenses senses = new();
         private readonly SoundCreatures creatures = new();
+        private readonly SoundHands hands = new();
+        private readonly SoundSteps steps = new();
+        private SoundWatch watch;
         private readonly System.Random dice = new();
         private AudioSource piece;
         private SoundReel tune;
@@ -49,6 +52,14 @@ namespace FantasyMerchant.Sounds
         /// <summary>The last noise that was asked for, and how many there have been.</summary>
         public static string LastNoise { get; private set; }
         public static int Noises { get; private set; }
+        /// <summary>Told the name of every noise and every short piece in the moment it begins.</summary>
+        public static event System.Action<string> Sounded;
+
+        /// <summary>Where the hero stands and listens.</summary>
+        public static Vector2 Ear => live ? live.senses.Ear : default;
+
+        /// <summary>How many seconds ago this noise was heard last.</summary>
+        public static float Since(string id) => live && live.heard.TryGetValue(id, out float at) ? Time.unscaledTime - at : float.MaxValue;
 
         /// <summary>How much of an air is heard now, 0 to 1.</summary>
         public static float Air(string id) => live && live.airs.TryGetValue(id, out SoundReel reel) ? reel.Level : 0f;
@@ -82,11 +93,14 @@ namespace FantasyMerchant.Sounds
             SceneManager.activeSceneChanged += OnActiveSceneChanged;
             AudioSettings.OnAudioConfigurationChanged += OnSpeakerChanged;
             OneEar();
+            watch = new SoundWatch(hands);
+            watch.Begin();
             Arrive(SceneManager.GetActiveScene().name);
         }
 
         private void OnDestroy()
         {
+            watch.End();
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.activeSceneChanged -= OnActiveSceneChanged;
             AudioSettings.OnAudioConfigurationChanged -= OnSpeakerChanged;
@@ -127,6 +141,8 @@ namespace FantasyMerchant.Sounds
             senses.Arrive(scene);
             calls = null;
             later.Clear();
+            hands.Arrive();
+            watch.Arrive(scene);
             nextAir = 0f;
             nextScan = Time.unscaledTime + 1.2f;
             nextCreature = Time.unscaledTime + 3f;
@@ -137,6 +153,10 @@ namespace FantasyMerchant.Sounds
             float now = Time.unscaledTime, delta = Mathf.Min(Time.unscaledDeltaTime, .1f);
             senses.Update();
             Studio();
+            hands.Update();
+            watch.Update(senses.Scene);
+            steps.Update(senses.Scene, senses.Around);
+            SoundDeeds.Update();
             Turn(SoundRules.Tune(senses.Scene), now);
             if (pieceOut > 0f)
             {
@@ -215,7 +235,11 @@ namespace FantasyMerchant.Sounds
         private void Breathe(float now, float delta)
         {
             bool look = now >= nextAir;
-            if (look) nextAir = now + .2f;
+            if (look)
+            {
+                nextAir = now + .2f;
+                senses.Around.Fire = creatures.Fire(senses.Ear);
+            }
             foreach (string id in SoundRules.Airs)
             {
                 airs.TryGetValue(id, out SoundReel reel);
@@ -293,12 +317,13 @@ namespace FantasyMerchant.Sounds
         public static void Piece(string id)
         {
             SoundRow row = SoundTable.Find(id);
-            if (!live || row == null) return;
+            if (!live || row == null || live.pieceOut <= 0f && SoundRules.GivesWay(id, PieceNow)) return;
             live.piece.Stop();
             live.piece.clip = SoundTable.Clip(row);
             live.piece.volume = row.Loud * Room;
             live.piece.Play();
             live.pieceOut = 0f;
+            Sounded?.Invoke(id);
             Hush(.12f, row.Seconds);
         }
 
@@ -332,6 +357,7 @@ namespace FantasyMerchant.Sounds
             heard[id] = now;
             LastNoise = id;
             Noises++;
+            Sounded?.Invoke(id);
             AudioClip clip = SoundTable.Clip(row);
             if (!clip) return;
             for (int i = 0; i < voices.Length && voices[voice].isPlaying; i++) voice = (voice + 1) % voices.Length;

@@ -54,7 +54,12 @@ namespace FantasyMerchant.Farm
             return begins;
         }
 
-        private static float Do(WorldToil how, string thing, Vector2 at, float front = 0f) => Hero is { } hero ? WorldArms.Work(hero, how, thing, at, front) : 0f;
+        private static float Do(WorldToil how, string thing, Vector2 at, float front = 0f)
+        {
+            float begins = Hero is { } hero ? WorldArms.Work(hero, how, thing, at, front) : 0f;
+            if (begins > 0f) Sounds.SoundDeeds.Works(how, thing, at, begins);
+            return begins;
+        }
 
         public static WorldToil Motion(string toolId) => !ItemTypeRules.TryGetFarmToolSubType(toolId, out FarmToolSubType kind) ? WorldToil.Reach : kind switch
         {

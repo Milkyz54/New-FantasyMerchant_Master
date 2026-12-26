@@ -141,7 +141,9 @@ namespace FantasyMerchant.World
         /// <summary>Shows for a moment that the object was struck: it reels back with its own face of pain.</summary>
         public static void Strike(GameObject host)
         {
-            if (Of(host) is { hurt: not null } skin) skin.hurtUntil = Time.time + HurtSeconds;
+            if (Of(host) is not { hurt: not null } skin) return;
+            skin.hurtUntil = Time.time + HurtSeconds;
+            Sounds.SoundDeeds.Struck(skin.Id, host.transform.position);
         }
 
         /// <summary>Shows the object roaring, winding up or striking for a while, facing where the blow goes.</summary>
@@ -149,7 +151,11 @@ namespace FantasyMerchant.World
         {
             if (Of(host) is not { } skin || !skin.PictureOf(what)) return;
             if (towards is { } x && Mathf.Abs(x - host.transform.position.x) > .05f) skin.Picture.flipX = x < host.transform.position.x;
-            if (skin.Acting != what) WorldGlow.On(skin.Picture, skin.Id + "_" + what.ToString().ToLowerInvariant());
+            if (skin.Acting != what)
+            {
+                WorldGlow.On(skin.Picture, skin.Id + "_" + what.ToString().ToLowerInvariant());
+                Sounds.SoundDeeds.Acts(skin.Id, what, host.transform.position);
+            }
             skin.act = what;
             skin.actUntil = Time.time + seconds;
         }

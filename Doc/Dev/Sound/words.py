@@ -101,6 +101,12 @@ set_down - Furniture is put down
 anvil - Repaired or made better
 hammer - Something is built
 bubbles - Something brews
+heart - A boss's heart beats in Zincrae's hands
+step_grass - A foot comes down on grass or straw
+step_sand - A foot comes down on sand
+step_wood - A foot comes down on boards
+step_stone - A foot comes down on stone
+step_snow - A foot comes down on snow
 great - A very hard blow
 hurt - The hero is hit
 puff - A monster turns to smoke

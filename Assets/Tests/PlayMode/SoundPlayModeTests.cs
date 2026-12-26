@@ -1,11 +1,13 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Farm;
 using FantasyMerchant.Sounds;
 using FantasyMerchant.UI;
+using FantasyMerchant.World;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -141,6 +143,22 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.Greater(SoundHost.Air("leaves"), .2f);
             Assert.Greater(SoundHost.Noises, before, "no bird has sung");
             Assert.Zero(SoundHost.Air("waves"));
+        }
+
+        [UnityTest]
+        public IEnumerator ACampfire_CracklesForWhoeverComesNear()
+        {
+            yield return Go("ForestZone");
+            var flames = new HashSet<Sprite>(WorldArt.Frames("campfire"));
+            SpriteRenderer fire = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).FirstOrDefault(one => one.sprite && flames.Contains(one.sprite));
+            Assert.IsTrue(fire, "the camp in the forest has no fire any more");
+            Transform hero = Player.PlayerStats.Instance.transform;
+            Assert.Greater(Vector2.Distance(hero.position, fire.transform.position), 8f);
+            yield return new WaitForSecondsRealtime(1.6f);
+            Assert.Zero(SoundHost.Air("fire"), "it is heard from afar");
+            hero.position = new Vector3(fire.transform.position.x, fire.transform.position.y - 1.1f, hero.position.z);
+            yield return Until(() => SoundHost.Air("fire") > .5f, 6f);
+            Assert.Greater(SoundHost.Air("fire"), .5f);
         }
 
         [UnityTest]

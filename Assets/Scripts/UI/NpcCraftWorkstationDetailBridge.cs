@@ -76,6 +76,7 @@ namespace FantasyMerchant.UI
             {
                 if (NpcCraftWeaponCraftByHeroCraftBridge.TryCraftRecipe(recipeId, out string message))
                 {
+                    Sounds.SoundDeeds.Makes(food: false);
                     CraftStationResultToastNotifyBridge.Notify(true, message);
                     setStatus?.Invoke(message);
                     onCraft?.Invoke();
@@ -112,6 +113,7 @@ namespace FantasyMerchant.UI
             {
                 if (NpcCraftFarmEquipmentCraftBridge.TryCraftRecipe(recipeId, out string message))
                 {
+                    Sounds.SoundDeeds.Makes(food: false);
                     CraftStationResultToastNotifyBridge.Notify(true, message);
                     setStatus?.Invoke(message);
                     onCraft?.Invoke();

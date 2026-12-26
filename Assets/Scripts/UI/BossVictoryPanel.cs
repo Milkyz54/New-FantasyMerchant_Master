@@ -157,6 +157,7 @@ namespace FantasyMerchant.UI
 
             panelRt.gameObject.SetActive(true);
             rootCanvas.enabled = true;
+            Sounds.SpokenWords.Say(heroDialogText);
         }
 
         private void HideImmediate()

@@ -246,6 +246,7 @@ namespace FantasyMerchant.NPC
             text.fontSize = 24;
             text.raycastTarget = false;
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Sounds.SpokenWords.Say(text, "Kappa");
 
             yield return new WaitForSeconds(dialogDurationSeconds);
 

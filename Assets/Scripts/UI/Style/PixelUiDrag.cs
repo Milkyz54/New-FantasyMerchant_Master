@@ -15,10 +15,14 @@ namespace FantasyMerchant.UI
         private const float StaysWide = 170f, StaysHigh = 84f, Alike = 1.25f;                   // what can still be seen of it, in canvas units
 
         private static readonly Dictionary<string, Vector2> places = new();
+        private static readonly HashSet<PixelUiDrag> open = new();
         private static readonly Vector3[] corners = new Vector3[4];
 
         private RectTransform sheet;
         private Vector2 grip;
+
+        /// <summary>Every window that is switched on, for whoever wants to know when one comes or goes.</summary>
+        public static IReadOnlyCollection<PixelUiDrag> Open => open;
 
         /// <summary>Where the window lies, for one that trembles or hops about its place.</summary>
         public Vector2 Place { get; private set; }
@@ -52,7 +56,13 @@ namespace FantasyMerchant.UI
             return held;
         }
 
-        private void OnEnable() => PutBack();
+        private void OnEnable()
+        {
+            open.Add(this);
+            PutBack();
+        }
+
+        private void OnDisable() => open.Remove(this);
 
         /// <summary>Lays the window where the player put it, or as near to it as the screen allows now.</summary>
         public void PutBack()

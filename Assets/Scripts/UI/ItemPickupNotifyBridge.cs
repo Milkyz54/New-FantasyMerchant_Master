@@ -5,21 +5,25 @@ namespace FantasyMerchant.UI
     {
         public static void NotifyMerchantCollected(string itemId, int amount)
         {
+            Sounds.SoundDeeds.PicksUp();
             ItemPickupPopup.ShowCollected(itemId, amount);
         }
 
         public static void NotifyDungeonCollected(string itemId, int amount)
         {
+            Sounds.SoundDeeds.PicksUp();
             ItemPickupPopup.ShowCollected(itemId, amount);
         }
 
         public static void NotifyHeroBagCollected(string itemId, int amount)
         {
+            Sounds.SoundDeeds.PicksUp();
             ItemPickupPopup.ShowCollected(itemId, amount);
         }
 
         public static void NotifyHeroBagFull(string itemId, int amount)
         {
+            Sounds.SoundHost.Noise("deny");
             ItemPickupPopup.ShowBagFull(itemId, amount);
         }
 

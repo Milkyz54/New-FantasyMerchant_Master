@@ -3,8 +3,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using FantasyMerchant.Combat.Dungeon;
 using FantasyMerchant.Sounds;
+using FantasyMerchant.World;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -146,8 +148,10 @@ namespace FantasyMerchant.Tests.Editor
         public void TheForestHasWindLeavesFallsAndBirds()
         {
             SoundScene forest = At("ForestZone");
-            var beside = new SoundAround { Falls = 1f, Brook = 1f };
-            foreach (string air in new[] { "wind", "leaves", "falls", "brook" }) Assert.Greater(SoundRules.Air(air, forest, beside), .5f, air);
+            var beside = new SoundAround { Falls = 1f, Brook = 1f, Fire = 1f };
+            foreach (string air in new[] { "wind", "leaves", "falls", "brook", "fire" }) Assert.Greater(SoundRules.Air(air, forest, beside), .5f, air);
+            Assert.Zero(SoundRules.Air("fire", forest, new SoundAround()), "nothing burns here");
+            Assert.Less(SoundRules.Air("fire", forest, new SoundAround { Fire = 1f, Rain = 1f }), .5f, "the rain puts it down");
             Assert.Zero(SoundRules.Air("falls", forest, default), "the falls are heard only near them");
             Assert.Zero(SoundRules.Air("waves", forest, beside));
             Assert.IsTrue(SoundRules.Calls(forest, default).SelectMany(c => c.Ids).Any(id => id.StartsWith("bird")));
@@ -193,8 +197,19 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void NothingIsEverLouderThanItWasMade([Values("Main", "CityIndoor", "ForestZone", "LakeZone", "Dungeon", "Barn", "ShopInterior_Pet")] string scene, [Values(1, 6, 8, 10)] int floor, [Values(0f, 1f)] float all, [Values(3f, 12f)] float hour)
         {
-            var near = new SoundAround { Rain = all, Snow = all, Storm = all, Wind = all, Winter = all, Falls = all, Brook = all, Shore = all };
+            var near = new SoundAround { Rain = all, Snow = all, Storm = all, Wind = all, Winter = all, Falls = all, Brook = all, Shore = all, Fire = all };
             foreach (string air in SoundRules.Airs) Assert.That(SoundRules.Air(air, At(scene, hour, floor), near), Is.InRange(0f, 1f), $"{air} in {scene}");
+        }
+
+        [Test]
+        public void EveryAnimalAndEveryFire_IsFoundByAPictureThatExists()
+        {
+            const BindingFlags Own = BindingFlags.NonPublic | BindingFlags.Static;
+            System.Type creatures = typeof(SoundRules).Assembly.GetType("FantasyMerchant.Sounds.SoundCreatures");
+            var pictures = new List<string>((string[])creatures.GetField("Burning", Own).GetValue(null));
+            foreach (object known in (System.Array)creatures.GetField("Known", Own).GetValue(null)) pictures.Add((string)known.GetType().GetField("Item1").GetValue(known));
+            Assert.Greater(pictures.Count, 15);
+            foreach (string picture in pictures) Assert.IsTrue(WorldArt.Frames(picture).Any(frame => frame), picture);
         }
 
         [Test]

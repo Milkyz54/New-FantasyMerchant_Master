@@ -95,6 +95,7 @@ namespace FantasyMerchant.UI
 
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
+            Sounds.SpokenWords.Say(body, Sounds.SpokenWords.Ape);
             hideRoutine = StartCoroutine(AutoHideRoutine(seconds));
         }
 

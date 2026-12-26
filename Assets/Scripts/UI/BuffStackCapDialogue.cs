@@ -139,6 +139,7 @@ namespace FantasyMerchant.UI
             heroLineText.text = $"Hero: \"{heroLine}\"";
             panelRt.gameObject.SetActive(true);
             rootCanvas.enabled = true;
+            Sounds.SpokenWords.Say(heroLineText);
         }
 
         private void HideImmediate()

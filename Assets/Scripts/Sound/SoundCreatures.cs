@@ -34,6 +34,61 @@ namespace FantasyMerchant.Sounds
         };
 
         private static Dictionary<Sprite, Voice> voices;
+
+        private static Dictionary<Sprite, Voice> Voices
+        {
+            get
+            {
+                if (voices != null) return voices;
+                voices = new Dictionary<Sprite, Voice>();
+                foreach (var (picture, voice) in Known)
+                    foreach (Sprite frame in WorldArt.Frames(picture))
+                        if (frame) voices[frame] = voice;
+                return voices;
+            }
+        }
+
+        /// <summary>The voice of the animal that stands at this spot, or null.</summary>
+        public static string VoiceNear(Vector2 at)
+        {
+            (string id, float nearest) = (null, 1.6f * 1.6f);
+            foreach (SpriteRenderer body in Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+            {
+                if (!body.sprite || !Voices.TryGetValue(body.sprite, out Voice voice)) continue;
+                float far = ((Vector2)body.transform.position - at).sqrMagnitude;
+                if (far < nearest) (id, nearest) = (voice.Id, far);
+            }
+            return id;
+        }
+
+        // What burns is found the same way: the fires of the camps, the forge at home, the braziers of the gates, and what an ape or a raid has set alight.
+        private static readonly string[] Burning = { "campfire", "workshop", "way_brazier", "ruin_fire" };
+        private static HashSet<Sprite> flames;
+
+        private static HashSet<Sprite> Flames
+        {
+            get
+            {
+                if (flames != null) return flames;
+                flames = new HashSet<Sprite>();
+                foreach (string picture in Burning)
+                    foreach (Sprite frame in WorldArt.Frames(picture))
+                        if (frame) flames.Add(frame);
+                return flames;
+            }
+        }
+
+        private readonly List<SpriteRenderer> fires = new();
+
+        /// <summary>How near a fire burns: 1 beside it, 0 out of earshot.</summary>
+        public float Fire(Vector2 ear)
+        {
+            float near = 0f;
+            foreach (SpriteRenderer fire in fires)
+                if (fire && fire.enabled && fire.gameObject.activeInHierarchy) near = Mathf.Max(near, SoundRules.Reach(Vector2.Distance(ear, fire.transform.position), 1.4f, 7f));
+            return near;
+        }
+
         private readonly List<(SpriteRenderer Body, Voice Voice)> here = new();
         private readonly List<(SpriteRenderer Body, Voice Voice, float Far)> close = new();
 
@@ -42,16 +97,14 @@ namespace FantasyMerchant.Sounds
 
         public void Scan()
         {
-            if (voices == null)
-            {
-                voices = new Dictionary<Sprite, Voice>();
-                foreach (var (picture, voice) in Known)
-                    foreach (Sprite frame in WorldArt.Frames(picture))
-                        if (frame) voices[frame] = voice;
-            }
             here.Clear();
+            fires.Clear();
             foreach (SpriteRenderer body in Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (body.sprite && voices.TryGetValue(body.sprite, out Voice voice)) here.Add((body, voice));
+            {
+                if (!body.sprite) continue;
+                if (Voices.TryGetValue(body.sprite, out Voice voice)) here.Add((body, voice));
+                else if (Flames.Contains(body.sprite)) fires.Add(body);
+            }
         }
 
         /// <summary>Chooses one that is in earshot. Many animals speak more often than a single one: <paramref name="crowd"/> says how many there are.</summary>

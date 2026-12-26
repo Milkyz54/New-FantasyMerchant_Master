@@ -47,6 +47,7 @@ namespace FantasyMerchant.Hero
                 return false;
             }
 
+            Sounds.SoundDeeds.Eats(itemId);
             PlayerStats stats = PlayerStats.Instance;
             if (stats != null && hasRecovery)
             {

@@ -136,6 +136,7 @@ namespace FantasyMerchant.NPC
                 return false;
             }
 
+            Sounds.SoundHost.Noise("gift");
             GiftInteractionThankYouToastBridge.ShowAfterGift();
             ShowResult(BuildGiftFeedback(rel, itemId));
             CloseGiftMenu();

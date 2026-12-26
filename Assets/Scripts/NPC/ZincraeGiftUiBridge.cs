@@ -209,6 +209,7 @@ namespace FantasyMerchant.NPC
                 return;
             }
 
+            Sounds.SoundHost.Noise(sys.CurrentHearts < before ? "deny" : "gift");
             if (sys.CurrentHearts < ZincraeFriendshipRules.GetMaxHearts())
                 ZincraeDialogController.ShowGiftSuccessFeedback(itemId, sys.CurrentHearts, before);
             RebuildItemList();

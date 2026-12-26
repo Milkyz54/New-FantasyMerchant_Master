@@ -88,6 +88,12 @@ set_down,noise,0.44,0.1173,Furniture is put down
 anvil,noise,0.56,0.5249,Repaired or made better
 hammer,noise,0.56,0.0662,Something is built
 bubbles,noise,0.40,0.6902,Something brews
+heart,noise,0.55,0.4302,A boss's heart beats in Zincrae's hands
+step_grass,noise,0.13,0.0815,A foot comes down on grass or straw
+step_sand,noise,0.13,0.1328,A foot comes down on sand
+step_wood,noise,0.15,0.0954,A foot comes down on boards
+step_stone,noise,0.13,0.0576,A foot comes down on stone
+step_snow,noise,0.15,0.1283,A foot comes down on snow
 swing_HR000,noise,0.42,0.2000,Weapon of the merchant through the air
 swing_HR001,noise,0.46,0.2600,Weapon of the warrior through the air
 swing_HR002,noise,0.44,0.2379,Weapon of the archer through the air

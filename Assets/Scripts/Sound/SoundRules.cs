@@ -27,7 +27,7 @@ namespace FantasyMerchant.Sounds
     public struct SoundAround
     {
         public float Rain, Snow, Storm, Wind, Winter;
-        public float Falls, Brook, Shore;
+        public float Falls, Brook, Shore, Fire;
     }
 
     /// <summary>A voice that is heard now and then: one of these, about every so many seconds.</summary>
@@ -104,7 +104,7 @@ namespace FantasyMerchant.Sounds
                 return id switch
                 {
                     "cave" => now.Floor is 5 or 6 ? .5f : 1f,
-                    "fire" => now.Floor is 5 or 6 ? .8f : 0f,
+                    "fire" => Mathf.Max(now.Floor is 5 or 6 ? .8f : 0f, .7f * near.Fire),
                     "wind" => now.Floor == 8 ? .5f : 0f, // the Cursed Forest
                     _ => 0f,
                 };
@@ -120,6 +120,7 @@ namespace FantasyMerchant.Sounds
                 "leaves" => (now.Name == "ForestZone" ? .8f : now.Name == "Main" ? .35f : .2f) * green * (.35f + .65f * still),
                 "falls" => near.Falls * (1f - .6f * near.Winter),
                 "brook" => near.Brook * (1f - .8f * near.Winter),
+                "fire" => .8f * near.Fire * (1f - .7f * near.Rain),
                 "waves" => now.Name == "LakeZone" ? .30f + .70f * near.Shore : 0f,
                 "rain" => near.Rain > .75f ? 0f : Mathf.Clamp01(near.Rain * 1.4f),
                 "rain_hard" => near.Rain > .75f ? near.Rain : 0f,
@@ -160,6 +161,27 @@ namespace FantasyMerchant.Sounds
         /// <summary>In winter there are longer pauses between the calls of birds and frogs, not between those of seals and gulls.</summary>
         public static float Pause(in SoundCall call, float winter) =>
             call.Every * (winter > .5f && Array.TrueForAll(call.Ids, id => id.StartsWith("bird", StringComparison.Ordinal) || id == "frog") ? 3f : 1f);
+
+        /// <summary>What is heard on the way from one scene into another.</summary>
+        public static string Way(string from, string to)
+        {
+            if (from == null || to == null || from == to) return null;
+            if (to.StartsWith(ShopPrefix, StringComparison.Ordinal)) return "shop_bell";
+            return from.StartsWith(ShopPrefix, StringComparison.Ordinal) || from == "Barn" || to == "Barn" ? "door" : "warp";
+        }
+
+        /// <summary>
+        /// True where a short piece does not start while another one is heard: a level more and a chest wait for nothing and are not missed, and
+        /// the dance with a boss's heart goes on to the music of the victory.
+        /// </summary>
+        public static bool GivesWay(string next, string now) => now != null && Weight(next) < Weight(now);
+
+        private static int Weight(string piece) => piece switch
+        {
+            "found" or "levelup" => 0,
+            "joy" => 1,
+            _ => 2,
+        };
 
         /// <summary>How loud something is this far away: whole beside the hero, gone at the end of its reach.</summary>
         public static float Reach(float far, float whole, float gone)
