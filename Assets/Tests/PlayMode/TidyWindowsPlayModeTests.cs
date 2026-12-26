@@ -158,6 +158,27 @@ namespace FantasyMerchant.Tests.PlayMode
             }
         }
 
+        // The wardrobe has shelves instead of rows (owner 2026-12-26): every thing stands there with its own picture over its name.
+        private static void EveryThingIsSeen(Component window, string[] things, string where)
+        {
+            Transform[] all = window.GetComponentsInChildren<Transform>().Where(t => t.name.StartsWith("Thing_")).ToArray();
+            Assert.That(all.Select(t => t.name.Substring(6)), Is.EquivalentTo(things), where);
+            foreach (Transform thing in all)
+            {
+                Rect list = On(thing.GetComponentInParent<RectMask2D>()), place = On(thing);
+                Assert.That(place.xMin, Is.GreaterThanOrEqualTo(list.xMin - .5f), $"{where}: {thing.name} is cut off on the left");
+                Assert.That(place.xMax, Is.LessThanOrEqualTo(list.xMax + .5f), $"{where}: {thing.name} is cut off on the right");
+                Image picture = thing.Find("Picture").GetComponent<Image>();
+                Assert.AreSame(ShopPlaceholderSprites.GetOrCreate(thing.name.Substring(6)), picture.sprite, $"{where}: {thing.name} shows something else");
+                Assert.IsTrue(picture.enabled && !picture.raycastTarget, $"{where}: {thing.name}");
+                Rect seen = On(picture);
+                Assert.That(seen.xMin, Is.GreaterThanOrEqualTo(place.xMin), $"{where}: {thing.name}");
+                Assert.That(seen.xMax, Is.LessThanOrEqualTo(place.xMax), $"{where}: {thing.name}");
+                Assert.That(Mathf.Max(seen.width, seen.height), Is.GreaterThan(place.height * .5f), $"{where}: {thing.name} is too small to see");
+                Assert.That(seen.yMin, Is.GreaterThanOrEqualTo(On(thing.Find("Name")).yMax - .5f), $"{where}: the picture of {thing.name} lies on its name");
+            }
+        }
+
         [UnityTest]
         public IEnumerator TheTrashCanAndTheWardrobe_ShowAPictureOfEveryThing()
         {
@@ -186,7 +207,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 again.Invoke(wardrobe, null);
                 yield return Frames(5);
                 Assert.IsNotEmpty(HouseWardrobePanelListBridge.CollectWardrobeRows());
-                EveryRowIsSeen(wardrobe, HouseWardrobePanelListBridge.CollectWardrobeRows().Select(r => r.itemId).Append(Sword).ToArray(), "the wardrobe");
+                EveryThingIsSeen(wardrobe, HouseWardrobePanelListBridge.CollectWardrobeRows().Select(r => r.itemId).Append(Sword).ToArray(), "the wardrobe");
                 Assert.That(HouseWardrobePanelListBridge.CollectWardrobeRows().Count, Is.GreaterThanOrEqualTo(had.Length));
             }
             finally

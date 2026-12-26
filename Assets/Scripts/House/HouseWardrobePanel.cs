@@ -25,6 +25,7 @@ namespace FantasyMerchant.House
         private Text statusText;
         private Font uiFont;
         private readonly List<GameObject> rowObjects = new List<GameObject>();
+        private WardrobePage page;                    // the drawn window; the plain lists below are only shown while its pictures are missing
 
         public static void EnsureHost()
         {
@@ -54,6 +55,8 @@ namespace FantasyMerchant.House
             }
 
             BuildUi();
+            page = WardrobePage.Hang((RectTransform)canvas.transform, () => SetOpen(false));
+            if (page) canvas.sortingOrder = WardrobePage.Layer;
             SetOpen(false);
             HeroInventorySystem.OnInventoryChanged += HandleStorageChanged;
             WardrobeSystem.OnWardrobeChanged += HandleStorageChanged;
@@ -117,6 +120,7 @@ namespace FantasyMerchant.House
 
         public void SetStatusMessage(string message)
         {
+            if (page && !string.IsNullOrWhiteSpace(message)) page.Say(message);
             if (statusText != null && !string.IsNullOrWhiteSpace(message))
             {
                 statusText.text = message;
@@ -133,6 +137,12 @@ namespace FantasyMerchant.House
 
         private void RebuildLists()
         {
+            if (page)
+            {
+                page.Refresh();
+                return;
+            }
+
             ClearRows();
             BuildHeroRows();
             BuildWardrobeRows();
