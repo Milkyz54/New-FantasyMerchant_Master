@@ -117,8 +117,19 @@ namespace FantasyMerchant.UI
                 lines.Add(daily);
             }
 
-            AppendIfPresent(lines, "Effect", building.primaryEffect);
-            AppendIfPresent(lines, "Also", building.secondaryEffect);
+            // What it does is told in sentences. Only how long it works is kept as a number, which the game counts with.
+            AppendSentence(lines, building.primaryEffect);
+            AppendSentence(lines, ResearchBuildingRules.TryGetDurationDays(building, out int days)
+                ? $"It works for {days} days after you place it."
+                : building.secondaryEffect);
+        }
+
+        private static void AppendSentence(List<string> lines, string words)
+        {
+            if (!string.IsNullOrWhiteSpace(words))
+            {
+                lines.Add(words.Trim());
+            }
         }
 
         private static void AppendAnimalLines(AnimalFarmDefJson animal, List<string> lines)
