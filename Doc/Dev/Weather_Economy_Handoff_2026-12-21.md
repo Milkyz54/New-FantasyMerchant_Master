@@ -1,4 +1,22 @@
-# บันทึกส่งต่องาน Fantasy Merchant · 21–25 ธันวาคม 2026
+# บันทึกส่งต่องาน Fantasy Merchant · 21–26 ธันวาคม 2026
+
+## 26 ธันวาคม 2026 · รายการของ owner 17 ข้อ (Windows)
+
+สถานะรายข้ออยู่ใน [Project_Systems_Status](Project_Systems_Status.md) รายละเอียดรายระบบอยู่ใน [Checkpoints](../Documentation/World_Navigation_Collision_Integration_Checkpoints.md) หัวข้อที่ลงท้าย `-1226` ตรงนี้คือสิ่งที่ต้องรู้ก่อนแก้ต่อ
+
+- **ภาพใหม่มาจากไหน** (รันในโฟลเดอร์ `Doc/Dev/PixelArt`): แสงท่าตี `blows.py` · ท่าแขน `ARC` และท่านั่ง `SIT` ใน `folk.py` กับ `merchant.py` · เบ็ดและทุ่น `chores.py` · คลัง `store.py` · อาคารวิจัย คอก และแปลงผัก `labs.py` ผ่าน `extras.py` · คอในฉากแต่งงาน `CHIN` ใน `couple.py` แล้วรัน `kiss.py` · ฉากเปิดตัวบอส `stages.py` (ห้อง) และ `dread.py` (ตัวบอส)
+- **ห้ามรัน `bosses.py` ถ้าไม่ได้จะเปลี่ยนบอสตัวเล็กในเกม** เพราะเขียนทับ `Bosses.png` · `foes.py` เขียนเฉพาะภาพ 5 ตัวบนแผงบอสบุกเมือง · `World.png` เต็มแล้ว ของใหม่ไป `Extras.png` (เหลือ 130 แถว)
+- **ท่าตี**: `WorldSwing` คือทางเดินของอาวุธ `WorldStrike` คือแสงที่ยืนอยู่ที่เท้าเป้า · ทั้งสองไม่คิดดาเมจ `PlayerCombat` คิดเหมือนเดิม
+- **กำแพงดันเจี้ยน**: ถามว่ามีกำแพงคั่นไหมด้วย `DungeonWallBetweenRules.Between` · ตัวชิดกำแพงข้างด้วย `DungeonWallBesideRules.Keep` · ช่อง `~` เดินได้ตามแผน (พื้นอันตราย ลด HP) ไม่ใช่กำแพง
+- **หน้าต่าง**: `PixelUiDresser` ใส่ `PixelUiDrag` ให้เองทุกบานที่มีกรอบของเกม หน้าที่วาดเองเรียก `PixelUiDrag.Hang` · หน้าต่างที่ใหญ่กว่าจอ `PixelUiFit` ย่อให้
+- **คลัง**: `FarmPanel` ยังเป็นเจ้าของการทำงานทั้งหมด `WarehousePage` เป็นหน้าตา ถ้าไม่มีไฟล์ภาพจะกลับไปใช้หน้าเดิมเอง
+- **ตกปลา**: `FishingLakePlaySession` คือลำดับ `WorldAngling` คือท่าทาง `FishingBoard` คือแผง · ความเร็วแถบอยู่ที่ `GetIndicatorSpeed` เป็นค่าทดลอง
+- **เวลาเช้า**: 06:00 อยู่ที่ `GameClockSleepBridge.WakeHour` ที่เดียว จดหมายและการทุบบ้านอ่านค่านี้
+- **เงินกู้**: วันแรกที่อาแปะให้กู้อยู่ที่ `LoanBorrowEligibilityBridge.FirstLoanDay` = 7 ที่เดียว ตัวจำลองรายได้อ่านค่านี้ด้วย · ยอดกู้ยังอยู่ใน `LoanPlans.csv` เท่าเดิม
+- **ประตูห้องบอส**: ช่องประตูอ่านจากแผนที่ชั้นด้วย `DungeonBossDoorRules.TryGetGap` ใครแก้แผนที่ชั้นไหนให้วาดประตูชั้นนั้นใหม่ใน `bossgate.py` (`WIDE`) ให้กว้างเท่าช่อง มีเทสเทียบให้ · `IsInterior` ไม่ยอมให้ตัวซ่อมแผนที่เจาะกำแพงแถวที่มีประตู · จุดเกิดมอนสเตอร์หลังประตูถูกตัดออกใน `CollectFillCells` · จุด `S` ที่ห่างจุดเข้าชั้นไม่ถึง 3 หน่วยถูกพักไว้ใน `DungeonSpawnPointTopUpRules.BuildSpawnPositions`
+- **ปุ่ม F**: ใครใช้ปุ่มนี้ให้ลงทะเบียนป้ายใน `InteractionHintRegistry` แล้ว `PlayerStats` จะไม่กินอาหารซ้อน (`Offers`) · ชื่อคนบนป้ายมาจากชื่อวัตถุที่ตัดคำว่า `Npc` และทุกอย่างหลังคำนั้นออก (`InteractionHintNpcNameRules`)
+- **รอ owner ตัดสิน**: ร้านชุดแต่งงานที่เปิดด้วย F แทน E และหัวหน้าต่าง "Wedding Shop NPC" (ไฟล์ล็อก)
+- **เทส**: ใช้สำเนา 2 ชุด `C:\FantasyMerchant_QA` และ `C:\FantasyMerchant_QA2` (companyName ต่างกัน) รันพร้อมกันได้ · ไฟล์ทดลองที่ขึ้นต้นด้วย `Probe` อยู่ในสำเนาเท่านั้น ห้าม commit
 
 ## 25 ธันวาคม 2026 · แก้จากที่ owner ลองเล่นสามรอบ (สาขา `fix/playtest-2026-12-25`)
 
