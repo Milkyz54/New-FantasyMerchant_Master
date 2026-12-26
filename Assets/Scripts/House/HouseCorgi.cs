@@ -310,10 +310,8 @@ namespace FantasyMerchant.House
             Show("bark", 4f);
             for (int i = 0; i < times; i++)
             {
-                RetroTextBlip.Speak(voice, 'a', .62f);
-                yield return new WaitForSeconds(.09f);
-                RetroTextBlip.Speak(voice, 'c', .8f);
-                yield return new WaitForSeconds(.41f);
+                Sounds.SoundHost.NoiseAt("yip", transform.position);
+                yield return new WaitForSeconds(.5f);
             }
             Show("look", 2f);
             yield return Rest(1.4f);

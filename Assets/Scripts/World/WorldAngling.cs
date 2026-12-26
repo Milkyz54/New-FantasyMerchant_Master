@@ -61,17 +61,25 @@ namespace FantasyMerchant.World
             if (WorldArms.Angle(angler, rodId, water) is not { } arms) return false;
             now = new GameObject("WorldAngling").AddComponent<WorldAngling>();
             now.Begin(angler, arms, water);
+            Sounds.SoundDeeds.Fishes("cast", angler.transform.position, LetsGo - .08f);
             return true;
         }
 
         /// <summary>Something pulls at the line.</summary>
-        public static void Bite() => Turn(Does.Fight);
+        public static void Bite()
+        {
+            Turn(Does.Fight);
+            if (now) Sounds.SoundDeeds.Fishes("bite", now.water);
+        }
 
         /// <summary>It gets away with a leap; the float stays in the water.</summary>
         public static void Lose()
         {
             Turn(Does.Lose);
-            if (now) now.Ring("splash", now.water, SplashSeconds);
+            if (!now) return;
+            now.Ring("splash", now.water, SplashSeconds);
+            Sounds.SoundDeeds.Fishes("lost", now.water);
+            Sounds.SoundDeeds.Fishes("splash", now.water, FishJump);
         }
 
         /// <summary>The catch flies into the hands and is held up high.</summary>
@@ -80,6 +88,7 @@ namespace FantasyMerchant.World
             if (!now) return;
             (now.caught, now.fine) = (itemId, fine);
             Turn(Does.Haul);
+            Sounds.SoundDeeds.Fishes("splash", now.water, .06f);
         }
 
         /// <summary>The rod is put away.</summary>
@@ -148,11 +157,13 @@ namespace FantasyMerchant.World
                     if (t < InWater) break;
                     Turn(Does.Wait);
                     Ring("w_splash", water, SplashSeconds);
+                    Sounds.SoundDeeds.Fishes("plop", water);
                     break;
                 case Does.Wait:
                     arms.Point(Rest + 1.5f * Mathf.Sin(t * 1.6f), true, bend = 0);
                     break;
                 case Does.Fight:
+                    Sounds.SoundDeeds.Reels(water);
                     arms.Point(-17f + 2.4f * Mathf.Sin(t * 23f), true, bend = Mathf.Sin(t * 7f) > .2f ? 2 : 1);
                     break;
                 case Does.Lose:
@@ -170,6 +181,7 @@ namespace FantasyMerchant.World
         {
             Vector2 top = arms.Overhead;
             WorldArms.Work(angler, WorldToil.Catch, "i_" + caught, water);
+            if (fine) Sounds.SoundHost.Piece("found");
             if (fine)
                 for (int i = 0; i < 9; i++)
                 {

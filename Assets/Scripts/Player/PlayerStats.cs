@@ -304,6 +304,7 @@ namespace FantasyMerchant.Player
                 PlayerStatsDurabilityWearBridge.NotifyPlayerDamaged();
             }
 
+            if (currentHp > 0f) Sounds.SoundDeeds.Hurt(transform.position, currentHp <= safeAmount);
             currentHp -= safeAmount;
             currentHp = Mathf.Max(0f, currentHp);
             OnHpChanged?.Invoke(currentHp, maxHp);
@@ -374,6 +375,7 @@ namespace FantasyMerchant.Player
                 return;
             }
 
+            Sounds.SoundDeeds.Eats(consumedItemId);
             Instance?.Heal(Mathf.Max(1, healingItemAmount));
         }
 
@@ -401,6 +403,7 @@ namespace FantasyMerchant.Player
                 return false;
             }
 
+            Sounds.SoundDeeds.Eats(itemId);
             if (hp > 0)
             {
                 Instance?.Heal(hp);

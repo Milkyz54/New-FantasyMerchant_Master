@@ -161,6 +161,27 @@ namespace FantasyMerchant.Sounds
         public static float Pause(in SoundCall call, float winter) =>
             call.Every * (winter > .5f && Array.TrueForAll(call.Ids, id => id.StartsWith("bird", StringComparison.Ordinal) || id == "frog") ? 3f : 1f);
 
+        /// <summary>What is heard on the way from one scene into another.</summary>
+        public static string Way(string from, string to)
+        {
+            if (from == null || to == null || from == to) return null;
+            if (to.StartsWith(ShopPrefix, StringComparison.Ordinal)) return "shop_bell";
+            return from.StartsWith(ShopPrefix, StringComparison.Ordinal) || from == "Barn" || to == "Barn" ? "door" : "warp";
+        }
+
+        /// <summary>
+        /// True where a short piece does not start while another one is heard: a level more and a chest wait for nothing and are not missed, and
+        /// the dance with a boss's heart goes on to the music of the victory.
+        /// </summary>
+        public static bool GivesWay(string next, string now) => now != null && Weight(next) < Weight(now);
+
+        private static int Weight(string piece) => piece switch
+        {
+            "found" or "levelup" => 0,
+            "joy" => 1,
+            _ => 2,
+        };
+
         /// <summary>How loud something is this far away: whole beside the hero, gone at the end of its reach.</summary>
         public static float Reach(float far, float whole, float gone)
         {

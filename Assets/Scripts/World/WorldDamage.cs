@@ -113,6 +113,7 @@ namespace FantasyMerchant.World
         private void Struck()
         {
             struckAt = Time.time;
+            Sounds.SoundDeeds.Crumbles(stands);
             if (!bits) bits = Layer("Bits", "ruin_bits-0", WorldArt.Standing + 1);
             if (!dust) dust = Layer("Dust", "boss_dust-0", WorldArt.Standing + 1);
         }

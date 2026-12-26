@@ -341,10 +341,10 @@ namespace FantasyMerchant.UI
             star.sprite = sprite;
         }
 
+        // While the shapes run past, the piece of music that belongs to them ticks along.
         private void Note(float pitch)
         {
-            voice.pitch = pitch;
-            voice.PlayOneShot(RetroTextBlip.Clip, .6f);
+            if (part == Part.Answer) Sounds.SoundHost.Noise("tick", 1f, pitch);
         }
 
         private void Speak(float dt)

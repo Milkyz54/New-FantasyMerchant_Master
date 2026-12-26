@@ -72,6 +72,7 @@ namespace FantasyMerchant.Combat.Dungeon
         private void SetOpen()
         {
             opened = true;
+            Sounds.SoundHost.Noise("gate");                                    // it is heard on the whole floor: the way to the boss is free
             col.enabled = false;
             if (spriteRenderer != null)
             {

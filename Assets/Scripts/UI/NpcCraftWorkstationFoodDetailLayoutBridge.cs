@@ -57,6 +57,7 @@ namespace FantasyMerchant.UI
             {
                 if (NpcCraftUnifiedPanelCraftBridge.TryCraftRecipe(recipeId, out string message))
                 {
+                    Sounds.SoundDeeds.Makes(NpcCraftFoodCraftRecipeRules.IsFoodRecipeId(recipeId));
                     CraftStationResultToastNotifyBridge.Notify(true, message);
                     setStatus?.Invoke(message);
                     onCraft?.Invoke();

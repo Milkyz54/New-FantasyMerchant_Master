@@ -45,6 +45,7 @@ namespace FantasyMerchant.UI
             }
 
             s_instance.bodyText.text = message;
+            Sounds.SpokenWords.Say(s_instance.bodyText, Sounds.SpokenWords.Ape);
         }
 
         public static bool IsShown => s_instance != null && s_instance.gameObject.activeInHierarchy;
@@ -220,6 +221,7 @@ namespace FantasyMerchant.UI
 
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
+            Sounds.SpokenWords.Say(bodyText, Sounds.SpokenWords.Ape);
             Debug.Log($"[LoanShark] Debt repay panel shown: {outstandingDebt}G.");
         }
     }

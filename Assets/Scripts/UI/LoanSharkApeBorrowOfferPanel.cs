@@ -142,6 +142,7 @@ namespace FantasyMerchant.UI
 
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
+            Sounds.SpokenWords.Say(bodyText, Sounds.SpokenWords.Ape);
         }
     }
 }

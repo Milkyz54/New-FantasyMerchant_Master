@@ -45,6 +45,7 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             nextHitAt = Time.time + SecondsBetweenHits;
+            Sounds.SoundHost.NoiseAt("trap", transform.position);
             hero.TakeDamage(damage, isAttack: false);
         }
     }

@@ -110,6 +110,7 @@ namespace FantasyMerchant.UI
             }
 
             SetVisible(true);
+            Sounds.SpokenWords.Say(bodyText, npcName);
         }
 
         public void ShowHeartEvent(string npcName, string[] lines, int milestone)
@@ -141,6 +142,7 @@ namespace FantasyMerchant.UI
             }
 
             SetVisible(true);
+            Sounds.SpokenWords.Say(bodyText, npcName);
         }
 
         public void Close()

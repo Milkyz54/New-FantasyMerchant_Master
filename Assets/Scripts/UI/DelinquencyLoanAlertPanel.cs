@@ -383,11 +383,7 @@ namespace FantasyMerchant.UI
             stampSpot.localScale = Vector3.one * Mathf.Lerp(2.2f, 1f, press);
         }
 
-        private void Thump(float pitch)
-        {
-            voice.pitch = pitch;
-            voice.PlayOneShot(RetroTextBlip.Clip, .8f);
-        }
+        private void Thump(float pitch) => Sounds.SoundHost.Noise("stamp", 1f, pitch / .36f);
 
         // ---- the board ---------------------------------------------------------------------------------------------------------------------
 

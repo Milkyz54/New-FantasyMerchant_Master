@@ -52,6 +52,7 @@ namespace FantasyMerchant.Combat.Dungeon
         {
             if (IsOpen || DungeonSystem.Instance == null || !DungeonSystem.Instance.TryDropChestLoot(floor, transform.position)) return false;
             IsOpen = true;
+            Sounds.SoundDeeds.Chest(transform.position);
             DungeonChestSaveBridge.MarkOpened(DungeonChestSaveBridge.Today, floor, index);
             InteractionManager.Instance?.UnregisterCandidate(this);
             Farm.HeroWork.ByHand(transform.position);

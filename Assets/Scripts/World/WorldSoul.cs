@@ -46,6 +46,7 @@ namespace FantasyMerchant.World
             remains.body.sprite = WorldArt.Get(skin.Id + "_hurt");
             remains.down = WorldArt.Get(skin.Id + "_down");
             remains.Rise(skin);
+            Sounds.SoundDeeds.Beaten(skin.Id, remains.transform.position);
             return remains;
         }
 

@@ -129,6 +129,7 @@ namespace FantasyMerchant.World
             }
             for (int i = 0; i < foes.Count; i++)
                 Play("fx_hit_" + id, id is "HR003" or "HR004" || great && id is "HR000" or "HR005" ? Heart(foes[i]) : Meets(foes[i], chest, aim), Vector2.right, lands + i * .03f, foes[i], false, HitName);
+            Sounds.SoundDeeds.Blow(id, great, foot, foe ? Near(foe, chest) : end, foes.Count > 0, way.Light, lands);
             return true;
         }
 

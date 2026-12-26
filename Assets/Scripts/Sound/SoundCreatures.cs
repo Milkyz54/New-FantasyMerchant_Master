@@ -34,6 +34,33 @@ namespace FantasyMerchant.Sounds
         };
 
         private static Dictionary<Sprite, Voice> voices;
+
+        private static Dictionary<Sprite, Voice> Voices
+        {
+            get
+            {
+                if (voices != null) return voices;
+                voices = new Dictionary<Sprite, Voice>();
+                foreach (var (picture, voice) in Known)
+                    foreach (Sprite frame in WorldArt.Frames(picture))
+                        if (frame) voices[frame] = voice;
+                return voices;
+            }
+        }
+
+        /// <summary>The voice of the animal that stands at this spot, or null.</summary>
+        public static string VoiceNear(Vector2 at)
+        {
+            (string id, float nearest) = (null, 1.6f * 1.6f);
+            foreach (SpriteRenderer body in Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+            {
+                if (!body.sprite || !Voices.TryGetValue(body.sprite, out Voice voice)) continue;
+                float far = ((Vector2)body.transform.position - at).sqrMagnitude;
+                if (far < nearest) (id, nearest) = (voice.Id, far);
+            }
+            return id;
+        }
+
         private readonly List<(SpriteRenderer Body, Voice Voice)> here = new();
         private readonly List<(SpriteRenderer Body, Voice Voice, float Far)> close = new();
 
@@ -42,16 +69,9 @@ namespace FantasyMerchant.Sounds
 
         public void Scan()
         {
-            if (voices == null)
-            {
-                voices = new Dictionary<Sprite, Voice>();
-                foreach (var (picture, voice) in Known)
-                    foreach (Sprite frame in WorldArt.Frames(picture))
-                        if (frame) voices[frame] = voice;
-            }
             here.Clear();
             foreach (SpriteRenderer body in Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (body.sprite && voices.TryGetValue(body.sprite, out Voice voice)) here.Add((body, voice));
+                if (body.sprite && Voices.TryGetValue(body.sprite, out Voice voice)) here.Add((body, voice));
         }
 
         /// <summary>Chooses one that is in earshot. Many animals speak more often than a single one: <paramref name="crowd"/> says how many there are.</summary>
