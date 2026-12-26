@@ -105,9 +105,9 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void Furniture_SaysWhatItDoes_InNotes()
         {
-            Card card = Of("House decoration", "Category: Tv", "Shop price: 400g", "TV — shows daily news.", "Press Tab in your house to place it.", "Owned: x2");
+            Card card = Of("House decoration", "Category: Tv", "Shop price: 400g", "TV — shows daily news.", "Enter your house and press Tab to place it.", "Owned: x2");
             Assert.That((card.Sort, card.Count), Is.EqualTo(("House decoration · Tv", "x2")));
-            Assert.That(Rows(card), Is.EqualTo(new[] { (Shape.Fact, "Shop price", "400g"), (Shape.Note, "TV — shows daily news.", ""), (Shape.Note, "Press Tab in your house to place it.", "") }));
+            Assert.That(Rows(card), Is.EqualTo(new[] { (Shape.Fact, "Shop price", "400g"), (Shape.Note, "TV — shows daily news.", ""), (Shape.Note, "Enter your house and press Tab to place it.", "") }));
         }
 
         [TestCase(null)]

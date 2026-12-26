@@ -15,7 +15,7 @@ namespace FantasyMerchant.Farm
                 name = def.nameEn ?? furnitureId;
             }
 
-            ErrorToastBridge.Show($"{name} is house furniture. Press Tab in your house to place it.");
+            ErrorToastBridge.Show($"{name} is house furniture. Enter your house and press Tab to place it.");
         }
     }
 }
