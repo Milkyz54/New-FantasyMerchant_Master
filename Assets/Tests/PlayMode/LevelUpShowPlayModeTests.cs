@@ -61,6 +61,7 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             LogAssert.ignoreFailingMessages = true;
             normal = Time.captureDeltaTime;
+            ForgetMessages();                               // an earlier test may have left some that come one after the other
             BossVictoryPanel.Hide();                        // it lies over everything until somebody presses Continue
             DailySummaryPanelVisibilityBridge.SetOpen(false);
             stored = PlayerPrefs.HasKey(MerchantProgressionSaveBridge.PlayerPrefsKey) ? PlayerPrefs.GetString(MerchantProgressionSaveBridge.PlayerPrefsKey) : null;
@@ -85,6 +86,7 @@ namespace FantasyMerchant.Tests.PlayMode
             Time.captureDeltaTime = 1f / 60f;
             yield return Until(() => !LevelUpShow.On && LevelUpShow.Waiting == 0);
             yield return new WaitForSecondsRealtime(.8f);   // whoever has just arrived is given a moment
+            ForgetMessages();
             heard.Clear();
             SoundHost.Sounded += heard.Add;
         }
@@ -113,6 +115,12 @@ namespace FantasyMerchant.Tests.PlayMode
             Scene last = SceneManager.GetActiveScene();
             SceneManager.SetActiveScene(SceneManager.CreateScene("AfterTheLight"));
             yield return SceneManager.UnloadSceneAsync(last);
+        }
+
+        private static void ForgetMessages()
+        {
+            ((IList)typeof(ToastQueueManager).GetField("s_pending", Any).GetValue(null)).Clear();
+            typeof(ToastQueueManager).GetMethod("CancelCurrentDisplay", Any).Invoke(null, new object[] { false });
         }
 
         private static bool SoundHands_IsSeen(PixelUiDrag window) => (bool)typeof(SoundHost).Assembly.GetType("FantasyMerchant.Sounds.SoundHands").GetMethod("IsSeen", Any).Invoke(null, new object[] { window });
@@ -277,6 +285,33 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Until(() => LevelUpShow.On, 60);
             Assert.IsTrue(LevelUpShow.On, "It has been forgotten.");
             Assert.AreEqual(1, Times("levelup"), Log);
+        }
+
+        [UnityTest]
+        public IEnumerator AMessageThatHadToWaitForOthers_HasNoToneAfterTheLight()
+        {
+            string told = null;
+            void See(ToastQueueEntry entry) => told = entry.Message;
+            ToastQueueManager.OnShowRequested += See;
+            try
+            {
+                ToastQueueManager.Enqueue(ToastQueuePriority.P2_Medium, "Something else", durationOverrideSeconds: 2f);
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.AreEqual(1, Times("note"), "Another message has a tone: " + Log);
+                Level(LevelKind.Hero, 2);
+                yield return Until(() => LevelUpShow.On);
+                Assert.IsTrue(LevelUpShow.On, "There is no light.");
+                Assert.AreEqual("Something else", told, "The message of the level waits for the other one.");
+                for (float end = Time.realtimeSinceStartup + 10f; told == "Something else" && Time.realtimeSinceStartup < end;) yield return null;
+                StringAssert.Contains("Lv.2", told);
+                yield return new WaitForSecondsRealtime(.6f);
+            }
+            finally
+            {
+                ToastQueueManager.OnShowRequested -= See;
+            }
+            Assert.AreEqual(1, Times("levelup"), Log);
+            Assert.AreEqual(1, Times("note"), "The level is told a second time: " + Log);
         }
 
         [UnityTest]
