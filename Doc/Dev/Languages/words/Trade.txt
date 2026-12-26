@@ -45,6 +45,7 @@ Repair tier data unavailable.|无法获取修理数据。|ไม่มีข้�
 Missing materials: {0}|缺少材料：{0}|วัตถุดิบไม่พอ: {0}|부족한 재료: {0}|足りない材料：{0}|Faltan materiales: {0}|Не хватает материалов: {0}|Ontbrekende materialen: {0}|Fehlende Materialien: {0}
 Could not consume repair materials.|无法使用修理材料。|ใช้วัตถุดิบซ่อมไม่สำเร็จ|수리 재료를 쓸 수 없습니다.|修理の材料を使えませんでした。|No se pudieron usar los materiales.|Не удалось израсходовать материалы.|Kon de materialen niet gebruiken.|Reparaturmaterial konnte nicht verbraucht werden.
 Repaired {0}|已修好{0}|ซ่อม{0}แล้ว|{0} 수리 완료|{0}を修理した|Reparado: {0}|Починено: {0}|{0} gerepareerd|{0} repariert
+Repaired {0} to {1}/{2}|已将{0}修复至 {1}/{2}|ซ่อม{0}แล้ว ความทนทาน {1}/{2}|{0} 수리 완료: {1}/{2}|{0}を修理した（{1}/{2}）|Reparado: {0} ({1}/{2})|Починено: {0} ({1}/{2})|{0} gerepareerd: {1}/{2}|{0} repariert: {1}/{2}
 Gold|金币|ทอง|골드|ゴールド|Oro|Золото|Goud|Gold
 Already at max upgrade tier.|已达最高升级等级。|อัปเกรดถึงขั้นสูงสุดแล้ว|이미 최고 단계입니다.|すでに最高段階です。|Ya está en el nivel máximo.|Уже максимальное улучшение.|Al op het hoogste niveau.|Bereits auf der höchsten Stufe.
 Hero bag or wardrobe full.|英雄背包或衣柜已满。|กระเป๋าฮีโร่หรือตู้เสื้อผ้าเต็ม|영웅 가방이나 옷장이 가득 찼습니다.|英雄のかばんか衣装だんすがいっぱいです。|La bolsa o el armario están llenos.|Сумка героя или шкаф полны.|Heldentas of kledingkast is vol.|Heldentasche oder Schrank ist voll.

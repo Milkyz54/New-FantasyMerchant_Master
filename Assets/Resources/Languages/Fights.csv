@@ -99,9 +99,11 @@ rare fish +{0}%,稀有鱼 +{0}%,稀有魚 +{0}%,ปลา​หา​ยาก +
 Uncommon,优秀,優秀,ไม่​ธรรมดา,고급,アンコモン,Poco común,Необычный,Ongewoon,Ungewöhnlich
 No NPC data loaded.,没有居民资料。,沒有居民資料。,ไม่มี​ข้อมูล​ชาว​เมือง,주민 정보가 없습니다.,町の人の情報がない。,No hay datos de vecinos.,Нет данных о жителях.,Geen gegevens over bewoners.,Keine Daten über Bewohner.
 (R or ESC to close),（按 R 或 ESC 关闭）,（按 R 或 ESC 關閉）,(กด R หรือ ESC เพื่อ​ปิด),(R 또는 ESC: 닫기),（R か ESC で閉じる）,(R o ESC para cerrar),(R или ESC — закрыть),(R of ESC om te sluiten),(R oder ESC zum Schließen)
-[Close Friend],[挚友],[摯友],[เพื่อน​สนิท],[친한 친구],[親友],[Gran amistad],[Близкий друг],[Goede vriend],[Enge Freundschaft]
+[Friend],[朋友],[朋友],[เพื่อน],[친구],[友だち],[Amistad],[Друг],[Vriendschap],[Freundschaft]
+[Close Friend],[挚友],[摯友],[เพื่อน​สนิท],[친한 친구],[親友],[Gran amistad],[Близкий друг],[Hechte vriendschap],[Enge Freundschaft]
+[Romantic],[恋人],[戀人],[คน​รัก],[연인],[恋人],[Romance],[Роман],[Romantisch],[Verliebt]
 Night Market,夜市,夜市,ตลาด​กลาง​คืน,야시장,夜市,Mercado nocturno,Ночной рынок,Nachtmarkt,Nachtmarkt
 [Trusted · Night Market],[信任 · 夜市],[信任 · 夜市],[ไว้ใจ · ตลาด​กลาง​คืน],[신뢰 · 야시장],[信頼 · 夜市],[Confianza · Mercado nocturno],[Доверяет · Ночной рынок],[Vertrouwd · Nachtmarkt],[Vertraut · Nachtmarkt]
 [{0} · Night Market],[{0} · 夜市],[{0} · 夜市],[{0} · ตลาด​กลาง​คืน],[{0} · 야시장],[{0} · 夜市],[{0} · Mercado nocturno],[{0} · Ночной рынок],[{0} · Nachtmarkt],[{0} · Nachtmarkt]
-Unlocked: new dialogue · {0} more to Close Friend,解锁：新对话 · 再 {0} 颗心成为挚友,解鎖：新對話 · 再 {0} 顆心成為摯友,ปลด​ล็อก: บท​สนทนา​ใหม่ · อีก {0} เป็น​เพื่อน​สนิท,해금: 새 대화 · 친한 친구까지 {0},解放：新しい会話 · 親友まであと{0},Nuevo: más conversación · faltan {0} para gran amistad,Новое: разговоры · до близкой дружбы: {0},Nieuw: meer gesprekken · nog {0} tot goede vriend,Neu: weitere Gespräche · noch {0} bis zur engen Freundschaft
+Unlocked: new dialogue · {0} more to Close Friend,解锁：新对话 · 再 {0} 颗心成为挚友,解鎖：新對話 · 再 {0} 顆心成為摯友,ปลด​ล็อก: บท​สนทนา​ใหม่ · อีก {0} เป็น​เพื่อน​สนิท,해금: 새 대화 · 친한 친구까지 {0},解放：新しい会話 · 親友まであと{0},Nuevo: más conversación · faltan {0} para gran amistad,Новое: разговоры · до близкой дружбы: {0},Nieuw: meer gesprekken · nog {0} tot hechte vriendschap,Neu: weitere Gespräche · noch {0} bis zur engen Freundschaft
 {0} said yes! Wedding event · daily gifts,{0}答应了！婚礼活动 · 每日礼物,{0}答應了！婚禮活動 · 每日禮物,{0} ตอบ​ตกลง​แล้ว! งาน​แต่งงาน · ของ​ขวัญ​ทุก​วัน,{0} 승낙! 결혼식 · 매일 선물,{0} がはいと言った！ 結婚式 · 毎日の贈り物,¡{0} dijo que sí! Boda · regalos diarios,{0} отвечает «да»! Свадьба · подарки каждый день,{0} zei ja! Bruiloft · elke dag cadeautjes,{0} hat Ja gesagt! Hochzeit · tägliche Geschenke

@@ -128,6 +128,7 @@ Repair: need {0}G|修理：需要 {0}G|ซ่อม: ต้องมี {0}G|수
 No upgrade|无法升级|อัปเกรดไม่ได้|업그레이드 없음|アップグレードなし|Sin mejora|Нет улучшений|Geen upgrade|Kein Ausbau
 Need Lv {0}|需要等级 {0}|ต้องเลเวล {0}|레벨 {0} 필요|レベル{0}が必要|Requiere nivel {0}|Нужен ур. {0}|Niveau {0} nodig|Stufe {0} nötig
 Need {0}G|需要 {0}G|ต้องมี {0}G|{0}G 필요|{0}G 必要|Faltan {0}G|Нужно {0}G|{0}G nodig|{0}G nötig
+Need {0} x{1}|需要{0} x{1}|ต้องมี{0} x{1}|{0} x{1} 필요|{0} x{1} が必要|Necesitas {0} x{1}|Нужно: {0} x{1}|{0} x{1} nodig|{0} x{1} nötig
 Upgrade ({0}G)|升级（{0}G）|อัปเกรด ({0}G)|업그레이드 ({0}G)|アップグレード（{0}G）|Mejorar ({0}G)|Улучшить ({0}G)|Upgraden ({0}G)|Ausbauen ({0}G)
 Max tier|最高级|ขั้นสูงสุด|최고 단계|最高段階|Nivel máximo|Макс. уровень|Hoogste niveau|Höchste Stufe
 No room to grow|没有扩建空间|ไม่มีที่ว่างให้ขยาย|넓힐 자리 없음|広げる場所がない|Sin sitio para crecer|Нет места для роста|Geen ruimte om te groeien|Kein Platz zum Ausbauen
