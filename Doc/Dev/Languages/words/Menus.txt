@@ -1,7 +1,7 @@
 # English|zh-Hans|th|ko|ja|es|ru|nl|de
 # ---- title screen
 Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant
-A merchant's journey begins…|商人的旅程开始了……|เส้นทางพ่อค้าเริ่มต้นแล้ว…|상인의 여정이 시작됩니다…|商人の旅がはじまる……|Un mercader inicia su viaje…|Путь торговца начинается…|De reis van een koopman begint…|Eine Händlerreise beginnt…
+A merchant's journey begins…|商人的旅程开始了……|เส้นทางนักค้าขายเริ่มต้นแล้ว…|상인의 여정이 시작됩니다…|商人の旅がはじまる……|Un mercader inicia su viaje…|Путь торговца начинается…|De reis van een koopman begint…|Eine Händlerreise beginnt…
 New Game|新游戏|เริ่มเกมใหม่|새 게임|はじめから|Nueva partida|Новая игра|Nieuw spel|Neues Spiel
 Play The Old One|继续旧存档|เล่นเซฟเดิม|이어하기|つづきから|Continuar partida|Продолжить|Verder spelen|Weiterspielen
 Continue|继续|เล่นต่อ|계속하기|つづける|Continuar|Продолжить|Doorgaan|Weiter
