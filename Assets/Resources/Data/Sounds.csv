@@ -1,0 +1,172 @@
+Id,Kind,Loud,Seconds,What
+title,tune,0.75,113.6842,Title page
+home_day,tune,0.55,88.1633,Farm and town by day
+home_night,tune,0.60,92.9032,Farm and town by night
+house,tune,0.55,83.0769,In the house by day
+market_day,tune,0.50,77.1429,Market by day
+market_night,tune,0.55,80.0000,Market by night
+shop,tune,0.50,69.8182,Shops for seed and animals and fish
+ape,tune,0.55,80.0000,The Ape's office
+workshop,tune,0.50,68.5714,Shops for tools and houses
+kitchen,tune,0.50,76.8000,Cakes and beer and medicine
+fortune,tune,0.55,77.1429,Zincrae
+boutique,tune,0.50,68.5714,Wedding shop
+forest,tune,0.50,70.4348,Forest
+lake,tune,0.50,64.2857,Lake
+barn,tune,0.50,62.9508,Barn
+dungeon_1,tune,0.55,90.0000,Dungeon floors 1 to 3
+dungeon_2,tune,0.62,84.0000,Dungeon floors 4 and 7 to 9
+dungeon_3,tune,0.55,64.6154,Dungeon floors 5 and 6
+dungeon_4,tune,0.65,72.7273,Dungeon floor 10
+boss,tune,0.62,59.1781,Fight with a boss
+raid,tune,0.62,50.1493,A boss is in the market
+wedding,tune,0.80,61.7143,Wedding
+story,tune,0.60,90.8108,First pages of a new game
+wind,air,0.50,24.0000,Wind
+leaves,air,0.50,22.0000,Leaves in the wind
+falls,air,0.95,16.0000,Waterfall
+brook,air,0.60,16.0000,Brook
+waves,air,0.80,27.0000,Waves on the beach
+rain,air,0.75,16.0000,Rain
+rain_hard,air,0.95,16.0000,Heavy rain
+storm,air,0.90,24.0000,Storm
+snow,air,0.50,22.0000,Wind over snow
+crickets,air,0.34,15.0000,Crickets at night
+cave,air,0.60,24.0000,Under the ground
+fire,air,0.55,14.5000,Fire
+opening,piece,0.85,4.6000,A boss is shown: roar at 1.62 s and title at 2.45 s
+victory,piece,0.80,9.4737,A boss has fallen
+joy,piece,0.80,5.6000,The hero dances with a boss's heart
+levelup,piece,0.75,1.5000,A level more
+faint,piece,0.75,2.6000,The hero falls
+goodnight,piece,0.75,3.4000,Going to bed
+morning,piece,0.75,3.6000,Getting up
+logo,piece,0.85,9.0000,The studio's name is written
+summon_call,piece,0.80,6.2000,The summoning: heart and shapes
+summon_eyes,piece,0.80,1.4000,The summoning: two eyes
+summon_come,piece,0.85,10.3448,The summoning: somebody has come
+summon_quiet,piece,0.75,2.6000,The summoning: nobody has come
+found,piece,0.70,1.5000,A chest is open
+blip,noise,0.34,0.0483,A letter of what somebody says
+press,noise,0.36,0.0859,A button
+tick,noise,0.26,0.0279,A small step in a list
+window_open,noise,0.32,0.1923,A window opens
+window_close,noise,0.30,0.1545,A window closes
+deny,noise,0.34,0.1753,That does not work
+coins_in,noise,0.40,0.4351,Gold comes in
+coins_out,noise,0.36,0.3065,Gold goes out
+paper,noise,0.36,0.3476,A letter is unfolded
+stamp,noise,0.60,0.1347,The Ape's stamp
+note,noise,0.32,0.5744,A message appears
+sold,noise,0.42,0.4956,Something has been sold
+gift,noise,0.40,0.5713,A present is given
+door,noise,0.46,0.3267,A door
+shop_bell,noise,0.40,0.9146,The bell over a shop's door
+stairs,noise,0.42,0.5174,Stairs
+gate,noise,0.60,1.3215,A heavy gate
+chest,noise,0.46,0.8486,A chest is opened
+pickup,noise,0.36,0.1423,Something is picked up
+trap,noise,0.50,0.2378,Spikes come out of the floor
+warp,noise,0.42,0.8536,Carried somewhere else
+hoe,noise,0.52,0.1510,Hoe
+sickle,noise,0.42,0.2083,Sickle
+chop,noise,0.50,0.1215,Axe on wood
+mine,noise,0.50,0.2625,Pick on stone
+pour,noise,0.40,0.9582,Watering can
+sow,noise,0.40,0.2968,Seed is scattered
+harvest,noise,0.42,0.2889,A crop is pulled out
+eat,noise,0.40,0.2842,Eating
+cast,noise,0.44,0.4561,The line is cast
+plop,noise,0.48,0.1552,The float lands
+bite,noise,0.50,0.2279,A fish bites
+reel,noise,0.36,0.3053,The reel turns
+splash,noise,0.52,0.7546,Something falls into the water
+lost,noise,0.40,0.4525,The fish is gone
+drink,noise,0.42,0.5102,Drinking
+swap,noise,0.42,0.3556,Another hero steps in
+set_down,noise,0.44,0.1173,Furniture is put down
+anvil,noise,0.56,0.5249,Repaired or made better
+hammer,noise,0.56,0.0662,Something is built
+bubbles,noise,0.40,0.6902,Something brews
+swing_HR000,noise,0.42,0.2000,Weapon of the merchant through the air
+swing_HR001,noise,0.46,0.2600,Weapon of the warrior through the air
+swing_HR002,noise,0.44,0.2379,Weapon of the archer through the air
+swing_HR003,noise,0.40,0.2858,Weapon of the mage through the air
+swing_HR004,noise,0.42,0.2800,Weapon of the paladin through the air
+swing_HR005,noise,0.40,0.1939,Weapon of the assassin through the air
+swing_HR006,noise,0.48,0.4113,Weapon of the dragon knight through the air
+hit_HR000,noise,0.56,0.2427,Weapon of the merchant meets a monster
+hit_HR001,noise,0.62,0.2071,Weapon of the warrior meets a monster
+hit_HR002,noise,0.56,0.1140,Weapon of the archer meets a monster
+hit_HR003,noise,0.52,0.3406,Weapon of the mage meets a monster
+hit_HR004,noise,0.58,0.5017,Weapon of the paladin meets a monster
+hit_HR005,noise,0.54,0.1019,Weapon of the assassin meets a monster
+hit_HR006,noise,0.64,0.4672,Weapon of the dragon knight meets a monster
+great,noise,0.66,0.4680,A very hard blow
+hurt,noise,0.62,0.2163,The hero is hit
+ouch_MS001,noise,0.50,0.1657,Slime is hit
+ouch_MS002,noise,0.48,0.1918,Goblin is hit
+ouch_MS003,noise,0.50,0.2121,Wolf is hit
+ouch_MS004,noise,0.48,0.1716,Skeleton is hit
+ouch_MS005,noise,0.54,0.2462,Orc is hit
+ouch_MS006,noise,0.48,0.2881,Elemental is hit
+ouch_MS007,noise,0.46,0.3474,Phantom is hit
+gone_MS001,noise,0.52,0.3780,Slime is beaten
+gone_MS002,noise,0.50,0.4738,Goblin is beaten
+gone_MS003,noise,0.52,0.5658,Wolf is beaten
+gone_MS004,noise,0.50,0.7639,Skeleton is beaten
+gone_MS005,noise,0.56,0.7024,Orc is beaten
+gone_MS006,noise,0.52,0.5633,Elemental is beaten
+gone_MS007,noise,0.48,1.0000,Phantom is beaten
+puff,noise,0.40,0.3881,A monster turns to smoke
+ouch_boss,noise,0.60,0.3082,A boss is hit
+roar_SLIME_KING,noise,0.80,1.7285,Roar of SLIME_KING
+roar_GOBLIN_CHIEF,noise,0.74,1.4551,Roar of GOBLIN_CHIEF
+roar_ALPHA_WOLF,noise,0.74,2.2386,Roar of ALPHA_WOLF
+roar_SKELETON_LORD,noise,0.74,1.8557,Roar of SKELETON_LORD
+roar_ORC_WARLORD,noise,0.82,1.8567,Roar of ORC_WARLORD
+roar_ELDER_ELEMENTAL,noise,0.78,2.0564,Roar of ELDER_ELEMENTAL
+roar_LICH,noise,0.72,2.1000,Roar of LICH
+roar_CURSED_ALPHA,noise,0.76,2.2216,Roar of CURSED_ALPHA
+roar_PHANTOM_KNIGHT,noise,0.72,1.9859,Roar of PHANTOM_KNIGHT
+roar_ABYSS_LORD,noise,0.86,2.4441,Roar of ABYSS_LORD
+roar_BS001,noise,0.74,1.4296,Roar of BS001
+roar_BS002,noise,0.84,2.0542,Roar of BS002
+roar_BS003,noise,0.84,2.1986,Roar of BS003
+roar_BS004,noise,0.78,2.1783,Roar of BS004
+roar_BS005,noise,0.86,2.3858,Roar of BS005
+roar_APE,noise,0.84,1.8683,Roar of APE
+slam,noise,0.70,0.6594,A giant fist comes down
+crumble,noise,0.74,1.7833,Walls fall
+alarm,noise,0.46,2.6000,The town's alarm bell
+hen,noise,0.42,0.8583,Hen
+cow,noise,0.50,1.6583,Cow
+sheep,noise,0.44,0.8557,Sheep
+goat,noise,0.44,0.7790,Goat
+pig,noise,0.46,0.6272,Pig
+horse,noise,0.44,1.3552,Horse
+buffalo,noise,0.48,1.4573,Buffalo
+cat,noise,0.40,0.6692,Cat
+yip,noise,0.42,0.3330,Small dog
+duck,noise,0.38,0.5463,Duck
+deer,noise,0.40,0.5884,Deer
+bees,noise,0.26,1.2000,Bees
+rooster,noise,0.40,1.4562,Rooster
+seal,noise,0.40,0.9732,Seal
+seal_low,noise,0.40,0.8366,Large seal
+gull,noise,0.30,1.4785,Gull
+gull_far,noise,0.28,1.0438,Gulls far away
+bird_1,noise,0.24,0.5538,Bird
+bird_2,noise,0.22,0.7588,Bird
+bird_3,noise,0.20,0.9083,Bird
+bird_4,noise,0.30,0.7157,Cuckoo
+bird_5,noise,0.22,1.1119,Bird
+bird_6,noise,0.24,0.6285,Bird
+owl,noise,0.36,1.5427,Owl
+frog,noise,0.30,0.4272,Frog
+drip,noise,0.30,0.3443,A drop falls in a cave
+drip_low,noise,0.30,0.3639,A drop falls in a cave
+wedding_bells,noise,0.46,5.8905,Wedding bells
+applause,noise,0.40,3.2410,Applause
+thunder,noise,0.72,4.0893,Thunder
+thunder_far,noise,0.60,4.4974,Thunder far away
