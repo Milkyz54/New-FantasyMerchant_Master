@@ -250,7 +250,7 @@ namespace FantasyMerchant.UI
                 if (label != null)
                 {
                     label.text =
-                        $"{recipe.recipeId}: {ItemDatabase.GetItemDisplayName(recipe.inputItem)} x{recipe.inputQty} -> {ItemDatabase.GetItemDisplayName(recipe.outputItem)} x{recipe.outputQty}";
+                        $"{ItemDatabase.GetItemDisplayName(recipe.inputItem)} x{recipe.inputQty} -> {ItemDatabase.GetItemDisplayName(recipe.outputItem)} x{recipe.outputQty}";
                     label.color = buttonTextColor;
                     label.fontStyle = FontStyle.Bold;
                 }

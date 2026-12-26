@@ -92,7 +92,7 @@ namespace FantasyMerchant.World
         /// <summary>
         /// §20.4 Placed_* — solid from the BuildingDB footprint (gridW × gridH tiles, 1 tile = 1 unit), not the marker sprite:
         /// width = gridW × 0.95, depth = 0.6 × gridH, bottom of the footprint (marker = footprint centre). WORLD units.
-        /// Returns false for non-spatial buildings (grid 0×0, e.g. RD001–003).
+        /// Returns false for something without a size of its own (grid 0×0; RD001–003 until they were drawn, 2026-12-26).
         /// </summary>
         public static bool TryResolvePlacedFootprintWorld(int gridW, int gridH, out Vector2 size, out Vector2 offset)
         {

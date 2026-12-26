@@ -66,7 +66,7 @@ namespace FantasyMerchant.UI
 
         private static void AppendItemDbLines(ItemDbEntry entry, List<string> lines, int upgradeTierOverride)
         {
-            AppendIfPresent(lines, "Category", entry.category);
+            AppendIfPresent(lines, "Category", ItemCategoryWords.Of(entry.category));
             AppendIfPresent(lines, "Grade", string.IsNullOrWhiteSpace(entry.tier) ? entry.rarity : entry.tier);
             if (IsWeaponOrArmor(entry.category))
             {
@@ -100,7 +100,7 @@ namespace FantasyMerchant.UI
 
         private static void AppendBuildingLines(BuildingEntryJson building, List<string> lines)
         {
-            AppendIfPresent(lines, "Category", building.category);
+            AppendIfPresent(lines, "Category", ItemCategoryWords.Of(building.category));
             if (building.gridW > 0 && building.gridH > 0)
             {
                 lines.Add($"Footprint: {building.gridW}×{building.gridH}");
@@ -123,10 +123,12 @@ namespace FantasyMerchant.UI
 
         private static void AppendAnimalLines(AnimalFarmDefJson animal, List<string> lines)
         {
-            lines.Add("Category: livestock");
-            AppendIfPresent(lines, "Product", animal.productItemId);
-            AppendIfPresent(lines, "Feed", animal.feedItemId);
+            lines.Add("Category: Livestock");
+            AppendIfPresent(lines, "Product", NameOf(animal.productItemId));
+            AppendIfPresent(lines, "Feed", NameOf(animal.feedItemId));
         }
+
+        private static string NameOf(string itemId) => string.IsNullOrWhiteSpace(itemId) ? itemId : ItemDatabase.GetItemDisplayName(itemId.Trim());
 
         private static bool IsWeaponOrArmor(string category)
         {

@@ -48,7 +48,7 @@ namespace FantasyMerchant.Farm
             RectTransform scrollRt = scrollGo.AddComponent<RectTransform>();
             scrollRt.anchorMin = new Vector2(0f, 0f);
             scrollRt.anchorMax = new Vector2(1f, 1f);
-            scrollRt.offsetMin = new Vector2(8f, 8f);
+            scrollRt.offsetMin = new Vector2(8f, 60f);          // the line that says which key does what stands below the list
             scrollRt.offsetMax = new Vector2(-8f, -72f);
             ScrollRect scroll = scrollGo.AddComponent<ScrollRect>();
             scroll.horizontal = false;

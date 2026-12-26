@@ -19,7 +19,7 @@ namespace FantasyMerchant.UI
             }
 
             // Beside a shop the hint only says what the key does: nobody asked whose shop it is (owner 2026-12-26).
-            if (owner is ShopInteriorDoor or LoanSharkShopEntrance or LakeNolandShopEntryDoor or MikChangShopInteractable)
+            if (owner is ShopInteriorDoor or LoanSharkShopEntrance or LakeNolandShopEntryDoor or MikChangShopInteractable or WeddingShopNpc)
             {
                 return false;
             }
@@ -31,8 +31,7 @@ namespace FantasyMerchant.UI
                 return true;
             }
 
-            if (owner is NpcShopMerchantNpc || owner is GiftInteraction
-                || owner is WeddingShopNpc || owner is ConstructionShopNpc)
+            if (owner is NpcShopMerchantNpc || owner is GiftInteraction || owner is ConstructionShopNpc)
             {
                 npcTitle = BeautifyObjectName(owner.gameObject.name);
                 return !string.IsNullOrWhiteSpace(npcTitle);

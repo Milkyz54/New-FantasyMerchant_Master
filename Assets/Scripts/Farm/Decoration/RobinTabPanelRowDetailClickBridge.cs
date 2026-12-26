@@ -88,7 +88,7 @@ namespace FantasyMerchant.Farm
                 rt.offsetMin = Vector2.zero;
                 rt.offsetMax = Vector2.zero;
                 Image img = hitGo.AddComponent<Image>();
-                img.color = new Color(1f, 1f, 1f, 0.02f);
+                img.color = new Color(1f, 1f, 1f, 0.01f);       // from 0.02 up the window style takes it for a button and paints wood over the name
                 img.raycastTarget = true;
             }
 

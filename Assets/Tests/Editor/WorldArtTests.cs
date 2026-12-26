@@ -106,7 +106,7 @@ namespace FantasyMerchant.Tests.Editor
             BuildingDataCatalog.EnsureLoaded();
             foreach (string id in new[] { "RS001", "RS002", "RS003", "EC001", "EC002", "EC003", "SV001", "SV002", "SV003", "SV004",
                 "SE001", "SE002", "SE003", "AM001", "AM002", "AM003", "AM004", "AM005", "AM006", "AM007", "AM008", "AM009", "AM010",
-                "PR001", "PR002", "PR003", "WT001", "WT002", "WT003", "UT001", "UT002", "UT003", "UT004" })
+                "PR001", "PR002", "PR003", "RD001", "RD002", "RD003", "WT001", "WT002", "WT003", "UT001", "UT002", "UT003", "UT004" })
             {
                 Assert.IsTrue(BuildingDataCatalog.TryGetBuilding(id, out _), id + " left BuildingDB");
                 Assert.IsTrue(WorldArt.Has("b_" + id), id);

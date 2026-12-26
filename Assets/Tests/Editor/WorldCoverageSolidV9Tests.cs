@@ -84,7 +84,7 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(3.8f, size.x, 1e-4f);
             Assert.AreEqual(2.4f, size.y, 1e-4f);
             Assert.AreEqual(-0.8f, offset.y, 1e-4f);
-            Assert.IsFalse(WorldMovementCoverageSolidRules.TryResolvePlacedFootprintWorld(0, 0, out _, out _), "RD001–003 are 0×0");
+            Assert.IsFalse(WorldMovementCoverageSolidRules.TryResolvePlacedFootprintWorld(0, 0, out _, out _), "without a size nothing is solid");
             Assert.IsTrue(WorldMovementCoverageSolidRules.IsPlacedFootprintSolidExcluded("FP001"));
             Assert.IsTrue(WorldMovementCoverageSolidRules.IsPlacedFootprintSolidExcluded("AF001"));
             Assert.IsFalse(WorldMovementCoverageSolidRules.IsPlacedFootprintSolidExcluded("RS001"));
