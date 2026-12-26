@@ -164,7 +164,7 @@ Heavy Snow|大雪|หิมะตกหนัก|폭설|大雪|Nevada|Снего
 Blood Moon tonight!|今晚是血月！|คืนนี้พระจันทร์สีเลือด!|오늘 밤은 붉은 달!|今夜は赤い月！|¡Esta noche, luna de sangre!|Сегодня кровавая луна!|Vannacht bloedmaan!|Heute Nacht Blutmond!
 Monsters +{0}% Stats|怪物能力 +{0}%|มอนสเตอร์แกร่งขึ้น +{0}%|몬스터 능력 +{0}%|モンスターの力 +{0}%|Monstruos +{0}%|Монстры сильнее на {0}%|Monsters +{0}%|Monster +{0}%
 Drop ×{0}|掉落 ×{0}|ดรอป ×{0}|드롭 ×{0}|戦利品 ×{0}|Botín ×{0}|Добыча ×{0}|Buit ×{0}|Beute ×{0}
-Kappa appeared in the forest!|河童出现在森林里！|คัปปะโผล่มาในป่า!|숲에 갓파가 나타났어요!|森にかっぱが現れた！|¡Un Kappa apareció en el bosque!|В лесу появился каппа!|Er is een kappa in het bos!|Ein Kappa ist im Wald!
+Kappa appeared in the forest!|河童出现在森林里！|กัปปะโผล่มาในป่า!|숲에 캇파가 나타났어요!|森にカッパが現れた！|¡Un kappa apareció en el bosque!|В лесу появился каппа!|Er is een kappa in het bos!|Ein Kappa ist im Wald!
 Bring a cucumber|带上黄瓜|นำแตงกวาไปด้วย|오이를 가져가세요|きゅうりを持っていこう|Lleva un pepino|Возьмите огурец|Neem een komkommer mee|Nimm eine Gurke mit
 Night Festival!|夜间庆典！|เทศกาลกลางคืน!|밤 축제!|夜祭り！|¡Festival nocturno!|Ночной праздник!|Nachtfeest!|Nachtfest!
 Tourists +{0}|游客 +{0}|นักท่องเที่ยว +{0}|관광객 +{0}|観光客 +{0}|Turistas +{0}|Туристы +{0}|Toeristen +{0}|Touristen +{0}
@@ -191,7 +191,7 @@ Discard {0}?|丢弃{0}？|ทิ้ง{0}ไหม?|{0}: 버릴까요?|{0}を捨
 Discarded {0}|已丢弃{0}|ทิ้ง{0}แล้ว|버림: {0}|{0}を捨てた|Tirado: {0}|Выброшено: {0}|Weggegooid: {0}|Weggeworfen: {0}
 Discard failed.|丢弃失败。|ทิ้งไม่สำเร็จ|버리지 못했습니다.|捨てられなかった。|No se pudo tirar.|Не удалось выбросить.|Weggooien mislukt.|Wegwerfen misslungen.
 # ---- Ape's letter
-You owe me {0} G.|你欠我 {0} G。|นายเป็นหนี้ฉัน {0} G|너 나한테 {0} G 빚졌어.|オレに {0} G の借りがあるぞ。|Me debes {0} G.|За тобой долг: {0} G.|Je bent me {0} G schuldig.|Du schuldest mir {0} G.
+You owe me {0} G.|你欠我 {0} G。|เจ้าเป็นหนี้ข้า {0} G|너 나한테 {0} G 빚졌어.|俺に {0} G の借りがあるぞ。|Me debes {0} G.|За тобой долг: {0} G.|Je bent me {0} G schuldig.|Du schuldest mir {0} G.
 Later|稍后|ไว้ทีหลัง|나중에|あとで|Luego|Позже|Later|Später
 1 day late|逾期 1 天|เกินกำหนด 1 วัน|1일 연체|1日おくれ|1 día de retraso|просрочка 1 день|1 dag te laat|1 Tag zu spät
 {0} days late|逾期 {0} 天|เกินกำหนด {0} วัน|{0}일 연체|{0}日おくれ|{0} días de retraso|просрочка: {0} дн.|{0} dagen te laat|{0} Tage zu spät

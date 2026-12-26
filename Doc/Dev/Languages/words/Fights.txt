@@ -35,7 +35,7 @@ First Boss Heart|第一颗首领之心|หัวใจบอสดวงแร�
 Power spikes by +{0}% - Legendary burst!|力量暴涨 +{0}%，传说爆发！|พลังพุ่งขึ้น +{0}% พลังแห่งตำนาน!|힘이 +{0}% 솟구칩니다. 전설의 폭발!|力が +{0}%あがった。伝説の輝き！|La fuerza sube un {0}%: ¡estallido legendario!|Сила растёт на {0}%: легендарный всплеск!|Je kracht stijgt met {0}%: legendarische uitbarsting!|Deine Kraft steigt um {0}%: legendärer Schub!
 Boss Heart acquired: {0}|获得首领之心：{0}|ได้หัวใจบอส: {0}|보스의 심장 획득: {0}|ボスの心臓を手に入れた：{0}|Corazón de jefe obtenido: {0}|Получено сердце босса: {0}|Baashart gekregen: {0}|Bossherz erhalten: {0}
 Attack boosted to {0} after first Boss Heart.|得到第一颗首领之心后，攻击提升到 {0}。|ได้หัวใจบอสดวงแรก พลังโจมตีเพิ่มเป็น {0}|첫 보스의 심장으로 공격이 {0}(으)로 올랐습니다.|はじめてのボスの心臓で攻撃が{0}になった。|El ataque sube a {0} con el primer corazón de jefe.|Первое сердце босса подняло атаку до {0}.|Aanval verhoogd naar {0} door het eerste baashart.|Angriff steigt durch das erste Bossherz auf {0}.
-Kappa ATK buff: {0}s|河童攻击加成：{0} 秒|พลังโจมตีจากคัปปะ: {0} วิ|갓파 공격 강화: {0}초|かっぱの攻撃アップ：{0}秒|Ataque del Kappa: {0} s|Атака от каппы: {0} с|Kappa-aanval: {0} s|Kappa-Angriff: {0} s
+Kappa ATK buff: {0}s|河童攻击加成：{0} 秒|พลังโจมตีจากกัปปะ: {0} วิ|캇파 공격 강화: {0}초|カッパの攻撃アップ：{0}秒|Ataque del kappa: {0} s|Атака от каппы: {0} с|Kappa-aanval: {0} s|Kappa-Angriff: {0} s
 # ---- a boss marches on the town
 Boss raid on Commerce Zone — defend the city!|首领袭击商业区，保卫城镇！|บอสบุกย่านการค้า ปกป้องเมือง!|보스가 상업 지구를 습격합니다. 마을을 지키세요!|ボスが商業区に攻めてくる。町を守ろう！|Un jefe ataca la zona comercial: ¡defiende el pueblo!|Босс напал на торговый квартал: защищайте город!|Een baas valt de winkelwijk aan: verdedig de stad!|Ein Boss greift das Geschäftsviertel an: Verteidige die Stadt!
 BOSS RAID INCOMING|首领来袭|บอสกำลังบุก|보스 습격 임박|ボスが来る|SE ACERCA UN JEFE|НАБЕГ БОССА|BAAS IN AANTOCHT|EIN BOSS RÜCKT AN
