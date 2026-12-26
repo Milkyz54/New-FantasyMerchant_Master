@@ -78,7 +78,7 @@ namespace FantasyMerchant.Tests.Editor
                 string much = pair.bonusValue < 1f ? Mathf.RoundToInt(pair.bonusValue * 100f) + "%" : Mathf.RoundToInt(pair.bonusValue).ToString();
                 foreach (string id in first)
                 {
-                    Says(id, near);
+                    Says(id, $"within {BuildingSynergyRangeRules.Reach(id, pair.buildingBID)} tiles");
                     Says(id, BuildingDataCatalog.GetBuildingDisplayName(pair.buildingBID));
                     Assert.That(Told(id), Does.Match($@"\b{Regex.Escape(much)}(?!\w)"), $"{id} and {pair.buildingBID}");
                     if (pair.secondaryValue > 0) Assert.That(Told(id), Does.Match($@"\b{pair.secondaryValue}\b"), $"{id} and {pair.buildingBID}");

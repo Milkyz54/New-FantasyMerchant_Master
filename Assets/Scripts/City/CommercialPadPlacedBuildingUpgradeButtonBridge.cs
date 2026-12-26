@@ -67,6 +67,11 @@ namespace FantasyMerchant.City
                     return new CommercialUpgradeButtonState(false, $"Need {row.goldCost}G");
                 }
 
+                if (repairSystem != null && !BuildingRoom.CanGrow(repairSystem, instanceGuid.Trim(), out _))
+                {
+                    return new CommercialUpgradeButtonState(false, "No room to grow");
+                }
+
                 return new CommercialUpgradeButtonState(true, $"Upgrade ({row.goldCost}G)");
             }
 
@@ -90,6 +95,11 @@ namespace FantasyMerchant.City
             if (bs.IsPlacedDamaged(guid))
             {
                 return bs.TryRepairPlaced(guid);
+            }
+
+            if (!BuildingRoom.CanGrow(bs, guid, out _))                        // the panel says why; no gold is taken
+            {
+                return false;
             }
 
             return bs.TryUpgradePlaced(guid, PlayerStats.Instance);

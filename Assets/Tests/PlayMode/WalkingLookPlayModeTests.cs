@@ -20,7 +20,8 @@ namespace FantasyMerchant.Tests.PlayMode
     {
         private static readonly FieldInfo Move = typeof(PlayerController).GetField("moveInput", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo Facing = typeof(PlayerController).GetField("lastDir", BindingFlags.Instance | BindingFlags.NonPublic);
-        private static readonly Vector3 Far = new(-700f, 900f);
+        // Away from every zone, but not further: at 700 and 900 the numbers are so coarse that whoever stands still trembles by .0001, which is a step.
+        private static readonly Vector3 Far = new(-200f, 250f);
 
         private readonly List<GameObject> made = new(), others = new();
         private PlayerStats heroBefore;

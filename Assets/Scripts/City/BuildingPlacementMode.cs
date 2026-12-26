@@ -205,10 +205,9 @@ namespace FantasyMerchant.City
             }
         }
 
-        // Trees, logs and rocks have to be felled or dug up before anything is built on their ground; water, walls and gates stay.
+        // Trees, logs and rocks have to be felled or dug up before anything is built on their ground; water, walls, gates and other buildings stay.
         private bool InTheWay(Vector3 world, out string why) =>
-            FantasyMerchant.Farm.BuiltGround.Occupied(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),
-                FantasyMerchant.Farm.BuiltGround.Foot(pendingBuildingId, world), out why);
+            BuildingRoom.InTheWay(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), pendingBuildingId, world, out why);
 
         private void Warn(bool blocked)
         {

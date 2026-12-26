@@ -991,6 +991,11 @@ namespace FantasyMerchant.City
                     p.buildingId = row.toId;
                     AddCount(row.fromId, -1);
                     AddCount(row.toId, 1);
+                    if (BuildingDataCatalog.TryGetBuilding(row.toId, out BuildingEntryJson grown))
+                    {
+                        SpawnPlacementWorldMarker(p, grown);                    // the bigger building stands there at once, not only after the next visit
+                    }
+
                     PlacementsChanged?.Invoke();
                     return true;
                 }

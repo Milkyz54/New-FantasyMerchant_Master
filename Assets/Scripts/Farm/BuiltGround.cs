@@ -36,7 +36,7 @@ namespace FantasyMerchant.Farm
             markFrame = -1;
         }
 
-        /// <summary>A number that changes whenever something is placed, dug or taken away.</summary>
+        /// <summary>A number that changes whenever something is placed, dug, made bigger or taken away.</summary>
         public static int Mark()
         {
             if (markFrame == Time.frameCount && Application.isPlaying) return mark;
@@ -46,7 +46,7 @@ namespace FantasyMerchant.Farm
                 int sum = dugChanges * 486187739 + SceneManager.GetActiveScene().handle;
                 if (BuildingSystem.Instance)
                     foreach (BuildingSystem.PlacedBuilding built in BuildingSystem.Instance.GetPlacedBuildings())
-                        if (built != null) sum = (sum * 31 + (built.instanceGuid?.GetHashCode() ?? 0)) * 31 + built.worldX.GetHashCode() * 7 + built.worldY.GetHashCode();
+                        if (built != null) sum = ((sum * 31 + (built.instanceGuid?.GetHashCode() ?? 0)) * 31 + (built.buildingId?.GetHashCode() ?? 0)) * 31 + built.worldX.GetHashCode() * 7 + built.worldY.GetHashCode();
                 if (FarmDecorationSystem.Instance)
                     foreach (FarmDecorationPlacedEntry entry in FarmDecorationSystem.Instance.GetPlacedEntries())
                         if (entry != null) sum = sum * 31 + entry.cellX * 397 + entry.cellY;
@@ -63,12 +63,7 @@ namespace FantasyMerchant.Farm
             rects.Clear();
             if (BuildingSystem.Instance)
                 foreach (BuildingSystem.PlacedBuilding built in BuildingSystem.Instance.GetPlacedBuildings())
-                {
-                    if (built == null || !string.Equals(string.IsNullOrWhiteSpace(built.placementSceneName) ? Map.CityNavContext.MainSceneName : built.placementSceneName.Trim(), scene.name, StringComparison.OrdinalIgnoreCase)) continue;
-                    // Kept in the bag of the town, never put anywhere.
-                    if (built.worldX == 0f && built.worldY == 0f) continue;
-                    rects.Add(Foot(built.buildingId, new Vector2(built.worldX, built.worldY)));
-                }
+                    if (StandsIn(built, scene)) rects.Add(Foot(built.buildingId, new Vector2(built.worldX, built.worldY)));
             foreach (WorldFarmTile tile in dug)
                 if (tile && tile.gameObject.scene == scene) rects.Add(Square(tile.transform.position, WorldFarmTileRules.CellSize));
             if (FarmDecorationSystem.Instance && FarmDecorationPlacementRules.IsAllowedPlacementScene(scene.name))
@@ -76,6 +71,14 @@ namespace FantasyMerchant.Farm
                     if (entry != null) rects.Add(Square(FarmDecorationGridRules.CellToWorldCenter(new Vector2Int(entry.cellX, entry.cellY)), FarmDecorationGridRules.CellSize));
             return rects;
         }
+
+        /// <summary>Whether a building stands in this scene. One at 0, 0 is kept in the bag of the town and was never put anywhere.</summary>
+        internal static bool StandsIn(BuildingSystem.PlacedBuilding built, Scene scene) =>
+            built != null && (built.worldX != 0f || built.worldY != 0f)
+            && string.Equals(string.IsNullOrWhiteSpace(built.placementSceneName) ? Map.CityNavContext.MainSceneName : built.placementSceneName.Trim(), scene.name, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>Every bed that was dug with the hoe.</summary>
+        internal static IReadOnlyList<WorldFarmTile> Soil => dug;
 
         /// <summary>The ground one building takes up when it is put down here.</summary>
         public static Rect Foot(string buildingId, Vector2 at)

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using FantasyMerchant.Core;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Farm;
 using FantasyMerchant.Sounds;
@@ -58,8 +59,10 @@ namespace FantasyMerchant.Tests.PlayMode
             Noon();
         }
 
+        // Both clocks, as in the game: the hour that strikes every 50 seconds comes from the TimeSystem, and it took a clock that was turned alone back to the day.
         private static void Noon(int hour = 12)
         {
+            foreach (TimeSystem hours in Object.FindObjectsByType<TimeSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) hours.SetHourSilently(hour);
             if (Object.FindFirstObjectByType<GameClock>() is { } clock) typeof(GameClock).GetProperty(nameof(GameClock.Hour)).SetValue(clock, hour);
         }
 
