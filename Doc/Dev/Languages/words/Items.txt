@@ -1,0 +1,252 @@
+# English|zh-Hans|th|ko|ja|es|ru|nl|de
+Morning Dew Grass|晨露草|หญ้าน้ำค้าง|아침 이슬풀|朝露草|Hierba de rocío|Росная трава|Dauwgras|Morgentaugras
+Cucumber|黄瓜|แตงกวา|오이|キュウリ|Pepino|Огурец|Komkommer|Gurke
+Tomato|番茄|มะเขือเทศ|토마토|トマト|Tomate|Помидор|Tomaat|Tomate
+Red Bean|红豆|ถั่วแดง|팥|アズキ|Frijol rojo|Красная фасоль|Rode boon|Rote Bohne
+Catnip|猫薄荷|หญ้าแมว|캣닢|キャットニップ|Hierba gatera|Кошачья мята|Kattenkruid|Katzenminze
+Grape|葡萄|องุ่น|포도|ブドウ|Uva|Виноград|Druif|Traube
+Chili Pepper|辣椒|พริก|고추|トウガラシ|Chile|Перец чили|Chilipeper|Chili
+Bell Pepper|甜椒|พริกหยวก|파프리카|ピーマン|Pimiento|Сладкий перец|Paprika|Paprika
+Lettuce|生菜|ผักสลัด|상추|レタス|Lechuga|Салат-латук|Sla|Kopfsalat
+Apple|苹果|แอปเปิล|사과|リンゴ|Manzana|Яблоко|Appel|Apfel
+Magic Fruit|魔法果实|ผลไม้เวทมนตร์|마법 열매|魔法の果実|Fruta mágica|Волшебный плод|Toverfruit|Zauberfrucht
+Grass Seed|晨露草种子|เมล็ดหญ้าน้ำค้าง|이슬풀 씨앗|朝露草の種|Semilla de rocío|Семена росной травы|Dauwgraszaad|Morgentau-Samen
+Catnip Seed|猫薄荷种子|เมล็ดหญ้าแมว|캣닢 씨앗|キャットニップの種|Semilla de hierba gatera|Семена кошачьей мяты|Kattenkruidzaad|Katzenminze-Samen
+Red Bean Seed|红豆种子|เมล็ดถั่วแดง|팥 씨앗|アズキの種|Semilla de frijol rojo|Семена красной фасоли|Rodebonenzaad|Bohnensamen
+Cucumber Seed|黄瓜种子|เมล็ดแตงกวา|오이 씨앗|キュウリの種|Semilla de pepino|Семена огурца|Komkommerzaad|Gurkensamen
+Tomato Seed|番茄种子|เมล็ดมะเขือเทศ|토마토 씨앗|トマトの種|Semilla de tomate|Семена помидора|Tomatenzaad|Tomatensamen
+Grape Seed|葡萄种子|เมล็ดองุ่น|포도 씨앗|ブドウの種|Semilla de uva|Семена винограда|Druivenzaad|Traubensamen
+Chili Seed|辣椒种子|เมล็ดพริก|고추 씨앗|トウガラシの種|Semilla de chile|Семена чили|Chilizaad|Chilisamen
+Bell Pepper Seed|甜椒种子|เมล็ดพริกหยวก|파프리카 씨앗|ピーマンの種|Semilla de pimiento|Семена сладкого перца|Paprikazaad|Paprikasamen
+Lettuce Seed|生菜种子|เมล็ดผักสลัด|상추 씨앗|レタスの種|Semilla de lechuga|Семена салата|Slazaad|Salatsamen
+Apple Seed|苹果种子|เมล็ดแอปเปิล|사과 씨앗|リンゴの種|Semilla de manzana|Семена яблони|Appelzaad|Apfelsamen
+Boss Heart|首领之心|หัวใจบอส|보스의 심장|ボスの心臓|Corazón de jefe|Сердце босса|Baashart|Boss-Herz
+Boss Heart T1|首领之心 T1|หัวใจบอส T1|보스의 심장 T1|ボスの心臓 T1|Corazón de jefe T1|Сердце босса T1|Baashart T1|Boss-Herz T1
+Boss Heart T2|首领之心 T2|หัวใจบอส T2|보스의 심장 T2|ボスの心臓 T2|Corazón de jefe T2|Сердце босса T2|Baashart T2|Boss-Herz T2
+Boss Heart T3|首领之心 T3|หัวใจบอส T3|보스의 심장 T3|ボスの心臓 T3|Corazón de jefe T3|Сердце босса T3|Baashart T3|Boss-Herz T3
+Honey|蜂蜜|น้ำผึ้ง|꿀|ハチミツ|Miel|Мёд|Honing|Honig
+Chicken Egg|鸡蛋|ไข่ไก่|달걀|鶏の卵|Huevo de gallina|Куриное яйцо|Kippenei|Hühnerei
+Fungicide|杀菌剂|ยากำจัดเชื้อรา|살균제|殺菌剤|Fungicida|Фунгицид|Schimmelmiddel|Pilzmittel
+Fish Meat|鱼肉|เนื้อปลา|생선 살|魚の身|Carne de pescado|Рыбное филе|Visvlees|Fischfleisch
+Winter Mushroom|冬菇|เห็ดหนาว|겨울 버섯|冬キノコ|Hongo de invierno|Зимний гриб|Winterpaddenstoel|Winterpilz
+Ice Fish|冰鱼|ปลาน้ำแข็ง|얼음 물고기|氷魚|Pez de hielo|Ледяная рыба|IJsvis|Eisfisch
+Deer Meat|鹿肉|เนื้อกวาง|사슴 고기|鹿肉|Carne de ciervo|Оленина|Hertenvlees|Hirschfleisch
+Mushroom Soup|蘑菇汤|ซุปเห็ด|버섯 수프|キノコスープ|Sopa de hongos|Грибной суп|Paddenstoelensoep|Pilzsuppe
+Golden Mushroom Soup|金菇汤|ซุปเห็ดทอง|황금 버섯 수프|黄金キノコスープ|Sopa de hongo dorado|Суп из золотых грибов|Goudzwamsoep|Goldpilzsuppe
+Winter Mushroom Stew|冬菇炖菜|สตูว์เห็ดหนาว|겨울 버섯 스튜|冬キノコシチュー|Guiso de hongos de invierno|Рагу из зимних грибов|Winterzwamstoofpot|Winterpilzeintopf
+Deer Meat Soup|鹿肉汤|ซุปกวาง|사슴 고기 수프|鹿肉スープ|Sopa de ciervo|Суп из оленины|Hertensoep|Hirschsuppe
+Milk|牛奶|นม|우유|牛乳|Leche|Молоко|Melk|Milch
+Pork|猪肉|เนื้อหมู|돼지고기|豚肉|Cerdo|Свинина|Varkensvlees|Schweinefleisch
+Chicken Meat|鸡肉|เนื้อไก่|닭고기|鶏肉|Carne de pollo|Курятина|Kippenvlees|Hühnerfleisch
+Flower Feed|鲜花饲料|ดอกไม้ (อาหารสัตว์)|꽃 사료|花のエサ|Forraje de flores|Цветочный корм|Bloemenvoer|Blumenfutter
+Straw Feed|稻草饲料|ฟางข้าว (อาหารสัตว์)|짚 사료|ワラのエサ|Forraje de paja|Солома на корм|Strovoer|Strohfutter
+Salt|盐|เกลือ|소금|塩|Sal|Соль|Zout|Salz
+Iron Ore|铁矿石|แร่เหล็กดิบ|철광석|鉄鉱石|Mineral de hierro|Железная руда|IJzererts|Eisenerz
+Stone Ore|石矿|แร่หิน|돌 광석|石の鉱石|Mineral de piedra|Каменная руда|Steenerts|Steinerz
+Iron Bar|铁锭|เหล็กแท่ง|철괴|鉄の延べ棒|Lingote de hierro|Железный слиток|IJzerstaaf|Eisenbarren
+Silver Ore|银矿石|แร่เงิน|은광석|銀鉱石|Mineral de plata|Серебряная руда|Zilvererts|Silbererz
+Steel Bar|钢锭|เหล็กกล้าแท่ง|강철괴|鋼の延べ棒|Lingote de acero|Стальной слиток|Staalstaaf|Stahlbarren
+Coal|煤炭|ถ่านหิน|석탄|石炭|Carbón|Уголь|Kolen|Kohle
+Crystal|水晶|คริสตัล|수정|水晶|Cristal|Кристалл|Kristal|Kristall
+Brass Gear|黄铜齿轮|เฟืองทองเหลือง|황동 톱니바퀴|真鍮の歯車|Engranaje de latón|Латунная шестерня|Koperen tandwiel|Messingzahnrad
+Wood Log|原木|ท่อนไม้|통나무|丸太|Tronco|Бревно|Houtblok|Holzstamm
+Stone|石头|หิน|돌|石|Piedra|Камень|Steen|Stein
+Grass|野草|หญ้า|풀|草|Hierba|Трава|Gras|Gras
+Clay|黏土|ดินเหนียว|점토|粘土|Arcilla|Глина|Klei|Lehm
+Rare Wood|稀有木材|ไม้หายาก|희귀한 목재|珍しい木材|Madera rara|Редкая древесина|Zeldzaam hout|Seltenes Holz
+Special Fiber|特殊纤维|เส้นใยพิเศษ|특수 섬유|特別な繊維|Fibra especial|Особое волокно|Speciale vezel|Spezialfaser
+Fried Egg|煎蛋|ไข่ดาว|달걀 프라이|目玉焼き|Huevo frito|Яичница|Gebakken ei|Spiegelei
+Omelette|煎蛋卷|ไข่เจียว|오믈렛|オムレツ|Tortilla de huevo|Омлет|Omelet|Omelett
+Chicken Stir-Fry|炒鸡肉|ไก่ผัดซอส|닭고기 볶음|鶏肉の炒め物|Salteado de pollo|Жареная курица|Kiproerbak|Hähnchenpfanne
+Spicy Pork Stir-Fry|辣炒猪肉|หมูผัดพริก|매운 돼지고기 볶음|豚肉のピリ辛炒め|Salteado de cerdo picante|Острая жареная свинина|Pittige varkensroerbak|Scharfe Schweinepfanne
+Garden Salad|田园沙拉|สลัดผัก|정원 샐러드|ガーデンサラダ|Ensalada de la huerta|Овощной салат|Tuinsalade|Gartensalat
+Tomato Sauce|番茄酱|ซอสมะเขือเทศ|토마토 소스|トマトソース|Salsa de tomate|Томатный соус|Tomatensaus|Tomatensoße
+Chili Sauce|辣椒酱|ซอสพริก|칠리 소스|チリソース|Salsa picante|Соус чили|Chilisaus|Chilisoße
+Apple Vinegar|苹果醋|น้ำส้มสายชูแอปเปิล|사과 식초|リンゴ酢|Vinagre de manzana|Яблочный уксус|Appelazijn|Apfelessig
+Grilled Fish|烤鱼|ปลาย่าง|생선구이|焼き魚|Pescado a la parrilla|Рыба на гриле|Gegrilde vis|Grillfisch
+Grilled Chicken|烤鸡|ไก่ย่าง|닭구이|焼き鳥|Pollo a la parrilla|Курица на гриле|Gegrilde kip|Grillhähnchen
+Grilled Pork|烤猪肉|หมูย่าง|돼지구이|焼き豚|Cerdo a la parrilla|Свинина на гриле|Gegrild varken|Grillschwein
+Chicken Salad|鸡肉沙拉|สลัดไก่ย่าง|닭고기 샐러드|チキンサラダ|Ensalada de pollo|Салат с курицей|Kipsalade|Hähnchensalat
+Fish Salad|鱼肉沙拉|สลัดปลาย่าง|생선 샐러드|魚のサラダ|Ensalada de pescado|Салат с рыбой|Vissalade|Fischsalat
+Salmon Meat|三文鱼肉|เนื้อปลาแซลมอน|연어 살|サケの身|Carne de salmón|Филе лосося|Zalmvlees|Lachsfleisch
+Bone|骨头|กระดูก|뼈|骨|Hueso|Кость|Bot|Knochen
+Animal Fur|兽皮|ขนสัตว์|동물 털|動物の毛皮|Pelaje|Мех|Dierenvacht|Tierfell
+Water|水|น้ำ|물|水|Agua|Вода|Water|Wasser
+Salmon Steak|三文鱼排|สเต็กปลาแซลมอน|연어 스테이크|サケのステーキ|Filete de salmón|Стейк из лосося|Zalmsteak|Lachssteak
+Bone Soup|骨头汤|ซุปกระดูก|뼈 수프|骨のスープ|Sopa de huesos|Суп на косточке|Bottensoep|Knochensuppe
+Chicken Porridge|鸡肉粥|ข้าวต้มไก่|닭죽|鶏がゆ|Gachas de pollo|Каша с курицей|Kippenpap|Hühnerbrei
+Honey Lemon Drink|蜂蜜柠檬水|น้ำผึ้งมะนาว|꿀 레몬 음료|ハチミツレモン|Limonada con miel|Лимонад с мёдом|Honingcitroendrank|Honig-Zitronen-Trank
+Fruit Smoothie|水果冰沙|สมูทตี้ผลไม้|과일 스무디|フルーツスムージー|Batido de frutas|Фруктовый смузи|Fruitsmoothie|Frucht-Smoothie
+Pork Chili Steak|辣酱猪排|สเต็กหมูซอสพริก|돼지고기 칠리 스테이크|豚のチリステーキ|Filete de cerdo al chile|Свиной стейк с чили|Varkenssteak met chili|Schweinesteak mit Chili
+Dragon Grill Steak|炙烤龙排|สเต็กมังกรย่าง|드래곤 그릴 스테이크|ドラゴンのグリルステーキ|Filete de dragón asado|Стейк дракона на гриле|Drakensteak|Drachen-Grillsteak
+Milk Soup|奶汤|ซุปนม|우유 수프|ミルクスープ|Sopa de leche|Молочный суп|Melksoep|Milchsuppe
+Veg Stew|蔬菜炖菜|สตูว์ผัก|채소 스튜|野菜シチュー|Guiso de verduras|Овощное рагу|Groentestoofpot|Gemüseeintopf
+Meat Stew|炖肉|สตูว์เนื้อ|고기 스튜|肉のシチュー|Guiso de carne|Мясное рагу|Vleesstoofpot|Fleischeintopf
+Grape Juice|葡萄汁|น้ำองุ่น|포도 주스|ブドウジュース|Jugo de uva|Виноградный сок|Druivensap|Traubensaft
+Mixed Fruit Juice|混合果汁|น้ำผลไม้รวม|과일 주스|ミックスジュース|Jugo de frutas|Фруктовый сок|Vruchtensap|Fruchtsaft
+Spicy Fruit Salad|香辣水果沙拉|สลัดผลไม้รสเผ็ด|매콤한 과일 샐러드|ピリ辛フルーツサラダ|Ensalada de fruta picante|Острый фруктовый салат|Pittige fruitsalade|Scharfer Obstsalat
+Catnip Tea|猫薄荷茶|น้ำต้มหญ้าแมว|캣닢 차|キャットニップティー|Té de hierba gatera|Чай из кошачьей мяты|Kattenkruidthee|Katzenminztee
+Catnip Honey Tea|猫薄荷蜂蜜茶|ชาหญ้าแมวน้ำผึ้ง|캣닢 꿀차|キャットニップハニーティー|Té gatero con miel|Чай из мяты с мёдом|Kattenkruidthee met honing|Katzenminztee mit Honig
+Wild Honey Drink|野蜂蜜饮|น้ำผึ้งป่า|야생 꿀 음료|野生のハチミツドリンク|Bebida de miel silvestre|Напиток из дикого мёда|Wilde honingdrank|Wildhonigtrank
+Hunter Secret Sauce|猎人秘制酱|ซอสลับนักล่า|사냥꾼의 비밀 소스|狩人の秘伝ソース|Salsa secreta del cazador|Тайный соус охотника|Geheime jagerssaus|Geheime Jägersoße
+Warrior Meal|战士套餐|อาหารนักรบ|전사의 식사|戦士の食事|Comida del guerrero|Обед воина|Krijgersmaaltijd|Kriegermahl
+Hunter Menu|猎人套餐|เมนูนักล่า|사냥꾼의 식사|狩人の食事|Menú del cazador|Обед охотника|Jagersmenu|Jägermenü
+Runner Meal|跑者套餐|อาหารนักวิ่ง|달리기 선수의 식사|走者の食事|Comida del corredor|Обед бегуна|Rennersmaaltijd|Läufermahl
+Chef Special Plate|主厨特餐|จานพิเศษพ่อครัว|주방장 특선|シェフの特製プレート|Plato especial del chef|Особое блюдо повара|Speciaal van de kok|Teller des Chefkochs
+Dragon Feast|龙之盛宴|งานเลี้ยงมังกร|드래곤의 만찬|ドラゴンの宴|Festín del dragón|Драконий пир|Drakenfeestmaal|Drachenfestmahl
+Salted Egg Plate|咸蛋拼盘|ไข่เจียวเกลือ|소금 달걀 접시|塩卵プレート|Plato de huevo salado|Блюдо с солёным яйцом|Bord met zoute eieren|Salzei-Teller
+Egg Fried Rice|蛋炒饭|ข้าวผัดไข่|달걀 볶음밥|卵チャーハン|Arroz frito con huevo|Жареный рис с яйцом|Gebakken rijst met ei|Gebratener Eierreis
+Honey Bread|蜂蜜面包|ขนมปังน้ำผึ้ง|꿀빵|ハチミツパン|Pan de miel|Медовый хлеб|Honingbrood|Honigbrot
+Tomato Pasta|番茄意面|พาสต้ามะเขือเทศ|토마토 파스타|トマトパスタ|Pasta con tomate|Паста с томатом|Tomatenpasta|Tomatennudeln
+Granola Bowl|格兰诺拉麦片碗|กราโนลา|그래놀라 볼|グラノーラボウル|Tazón de granola|Миска гранолы|Kom granola|Müslischale
+Steel Sword|钢剑|ดาบเหล็กกล้า|강철 검|鋼の剣|Espada de acero|Стальной меч|Stalen zwaard|Stahlschwert
+Magic Shield|魔法盾|โล่สะท้อนเวทย์|마법 방패|魔法の盾|Escudo mágico|Волшебный щит|Magisch schild|Magischer Schild
+Watering Can|洒水壶|บัวรดน้ำธรรมดา|물뿌리개|じょうろ|Regadera|Лейка|Gieter|Gießkanne
+Golden Scissors|金剪刀|กรรไกรทอง|황금 가위|金のハサミ|Tijeras de oro|Золотые ножницы|Gouden schaar|Goldene Schere
+Shovel|铲子|พลั่วธรรมดา|삽|シャベル|Pala|Лопата|Schep|Schaufel
+Axe|斧头|ขวานธรรมดา|도끼|斧|Hacha|Топор|Bijl|Axt
+Sickle|镰刀|เคียวธรรมดา|낫|鎌|Hoz|Серп|Sikkel|Sichel
+Hoe|锄头|จอบธรรมดา|괭이|クワ|Azada|Мотыга|Schoffel|Hacke
+Rare Watering Can|稀有洒水壶|บัวรดน้ำพิเศษ|희귀한 물뿌리개|レアなじょうろ|Regadera rara|Редкая лейка|Zeldzame gieter|Seltene Gießkanne
+Rare Shovel|稀有铲子|พลั่วพิเศษ|희귀한 삽|レアなシャベル|Pala rara|Редкая лопата|Zeldzame schep|Seltene Schaufel
+Rare Axe|稀有斧头|ขวานพิเศษ|희귀한 도끼|レアな斧|Hacha rara|Редкий топор|Zeldzame bijl|Seltene Axt
+Rare Sickle|稀有镰刀|เคียวพิเศษ|희귀한 낫|レアな鎌|Hoz rara|Редкий серп|Zeldzame sikkel|Seltene Sichel
+Rare Hoe|稀有锄头|จอบพิเศษ|희귀한 괭이|レアなクワ|Azada rara|Редкая мотыга|Zeldzame schoffel|Seltene Hacke
+Fishing Rod|钓竿|เบ็ดตกปลาธรรมดา|낚싯대|釣り竿|Caña de pescar|Удочка|Hengel|Angelrute
+Rare Fishing Rod|稀有钓竿|เบ็ดตกปลาพิเศษ|희귀한 낚싯대|レアな釣り竿|Caña de pescar rara|Редкая удочка|Zeldzame hengel|Seltene Angelrute
+Plain Stone Path|素面石径|กระเบื้องหินเรียบ|평범한 돌길|無地の石畳|Camino de piedra lisa|Простая каменная дорожка|Effen stenen pad|Schlichter Steinweg
+Stone Plank Path|石板路|กระเบื้องหินกระดาน|석판 길|石板の道|Camino de losas|Дорожка из каменных плит|Pad van steenplaten|Steinplattenweg
+Stone Mosaic Path|石头马赛克路|กระเบื้องหินโมเสก|돌 모자이크 길|石モザイクの道|Camino de mosaico|Мозаичная дорожка|Mozaïekpad|Mosaikweg
+Plain Wood Path|素面木径|ทางเดินไม้เรียบ|평범한 나무길|無地の木道|Camino de madera lisa|Простая деревянная дорожка|Effen houten pad|Schlichter Holzweg
+Parquet Wood Path|拼花木径|ทางเดินไม้ปาร์เกต์|쪽매 나무길|寄せ木の道|Camino de parqué|Паркетная дорожка|Parketpad|Parkettweg
+Latticed Wood Path|格纹木径|ทางเดินไม้ระแนง|격자 나무길|格子の木道|Camino de listones|Решётчатая дорожка|Pad van latwerk|Holzgitterweg
+Plain Stone Fence|素面石栏|รั้วหินธรรมดา|평범한 돌담|無地の石垣|Valla de piedra lisa|Простая каменная ограда|Effen stenen hek|Schlichter Steinzaun
+Large Stone Fence|大石栏|รั้วหินก้อนใหญ่|큰 돌담|大きな石垣|Valla de piedras grandes|Ограда из крупных камней|Hek van grote stenen|Zaun aus großen Steinen
+Carved Stone Fence|雕花石栏|รั้วหินแกะสลัก|조각 돌담|彫刻の石垣|Valla de piedra tallada|Резная каменная ограда|Gebeeldhouwd stenen hek|Verzierter Steinzaun
+Straight Wood Fence|直条木栅栏|รั้วไม้ตรง|곧은 나무 울타리|まっすぐな木の柵|Valla de madera recta|Прямой деревянный забор|Recht houten hek|Gerader Holzzaun
+Cross Wood Fence|交叉木栅栏|รั้วไม้ไขว้|엇갈린 나무 울타리|交差した木の柵|Valla de madera cruzada|Забор крест-накрест|Gekruist houten hek|Kreuzholzzaun
+Ornate Wood Fence|装饰木栅栏|รั้วไม้ประดับ|장식 나무 울타리|飾りつきの木の柵|Valla de madera adornada|Узорный деревянный забор|Sierlijk houten hek|Verzierter Holzzaun
+Red Brick Wall|红砖墙|กำแพงอิฐแดง|붉은 벽돌담|赤レンガの塀|Muro de ladrillo rojo|Стена из красного кирпича|Rode bakstenen muur|Rote Ziegelmauer
+Yellow Brick Wall|黄砖墙|กำแพงอิฐเหลือง|노란 벽돌담|黄レンガの塀|Muro de ladrillo amarillo|Стена из жёлтого кирпича|Gele bakstenen muur|Gelbe Ziegelmauer
+Carved Brick Wall|雕花砖墙|กำแพงอิฐสลัก|조각 벽돌담|彫刻レンガの塀|Muro de ladrillo tallado|Стена из резного кирпича|Versierde bakstenen muur|Verzierte Ziegelmauer
+Plain Concrete Wall|素面水泥墙|กำแพงปูนเรียบ|평범한 콘크리트담|無地のコンクリート塀|Muro de hormigón liso|Простая бетонная стена|Effen betonnen muur|Schlichte Betonmauer
+Relief Concrete Wall|浮雕水泥墙|กำแพงปูนนูน|돋을새김 콘크리트담|浮き彫りのコンクリート塀|Muro de hormigón en relieve|Бетонная стена с рельефом|Betonnen muur met reliëf|Betonmauer mit Relief
+Japanese Concrete Wall|日式水泥墙|กำแพงปูนสไตล์ญี่ปุ่น|일본풍 콘크리트담|和風のコンクリート塀|Muro de hormigón japonés|Бетонная стена в японском стиле|Betonnen muur, Japanse stijl|Betonmauer, japanischer Stil
+Round Path Light|圆形路灯|ไฟทรงกลม|둥근 길 조명|丸い道の灯り|Farol redondo|Круглый фонарь|Ronde padlamp|Runde Wegleuchte
+Lantern Path Light|灯笼路灯|ไฟทรงโคม|등불 길 조명|ランタンの灯り|Farol de linterna|Фонарь-светильник|Lantaarn-padlamp|Laternen-Wegleuchte
+Star Path Light|星形路灯|ไฟทรงดาว|별 모양 길 조명|星形の灯り|Farol de estrella|Фонарь-звезда|Ster-padlamp|Stern-Wegleuchte
+Bee|蜜蜂|ผึ้ง|꿀벌|ミツバチ|Abeja|Пчела|Bij|Biene
+Chicken|鸡|ไก่|닭|ニワトリ|Gallina|Курица|Kip|Huhn
+Cow|奶牛|วัว|소|牛|Vaca|Корова|Koe|Kuh
+Pig|猪|หมู|돼지|豚|Cerdo|Свинья|Varken|Schwein
+Red Fish|红鱼|ปลาแดง|붉은 물고기|赤い魚|Pez rojo|Красная рыба|Rode vis|Roter Fisch
+Carp|鲤鱼|ปลาคาร์ป|잉어|コイ|Carpa|Карп|Karper|Karpfen
+Goldfish|金鱼|ปลาทอง|금붕어|金魚|Pez dorado|Золотая рыбка|Goudvis|Goldfisch
+Marlin|马林鱼|ปลากระโทง|청새치|カジキ|Marlín|Марлин|Marlijn|Marlin
+Dragon Fish|龙鱼|ปลามังกร|용 물고기|ドラゴンフィッシュ|Pez dragón|Рыба-дракон|Drakenvis|Drachenfisch
+Swordfish|剑鱼|ปลาดาบ|황새치|メカジキ|Pez espada|Рыба-меч|Zwaardvis|Schwertfisch
+Common Fish|普通的鱼|ปลาธรรมดา|평범한 물고기|普通の魚|Pez común|Обычная рыба|Gewone vis|Gewöhnlicher Fisch
+Rare Fish|稀有的鱼|ปลาหายาก|희귀한 물고기|レアな魚|Pez raro|Редкая рыба|Zeldzame vis|Seltener Fisch
+Legendary Dragon Fish|传说龙鱼|ปลามังกรในตำนาน|전설의 용 물고기|伝説のドラゴンフィッシュ|Pez dragón legendario|Легендарная рыба-дракон|Legendarische drakenvis|Legendärer Drachenfisch
+Seashell|贝壳|หอยทะเล|조개껍데기|貝殻|Concha|Ракушка|Schelp|Muschel
+Starfish|海星|ปลาดาว|불가사리|ヒトデ|Estrella de mar|Морская звезда|Zeester|Seestern
+Basic Bait|普通鱼饵|เหยื่อธรรมดา|기본 미끼|普通のエサ|Cebo básico|Простая наживка|Gewoon aas|Einfacher Köder
+Silver Bait|银鱼饵|เหยื่อเงิน|은 미끼|銀のエサ|Cebo de plata|Серебряная наживка|Zilveren aas|Silberköder
+Gold Bait|金鱼饵|เหยื่อทอง|금 미끼|金のエサ|Cebo de oro|Золотая наживка|Gouden aas|Goldköder
+Fish Food (Common)|鱼食（普通）|อาหารปลา (ธรรมดา)|물고기 먹이 (일반)|魚のエサ（普通）|Comida para peces (común)|Корм для рыб (обычный)|Visvoer (gewoon)|Fischfutter (gewöhnlich)
+Fish Food (Special)|鱼食（特制）|อาหารปลา (พิเศษ)|물고기 먹이 (특별)|魚のエサ（特製）|Comida para peces (especial)|Корм для рыб (особый)|Visvoer (speciaal)|Fischfutter (besonders)
+Common Mushroom|普通蘑菇|เห็ดธรรมดา|평범한 버섯|普通のキノコ|Seta común|Обычный гриб|Gewone paddenstoel|Gewöhnlicher Pilz
+Forest Mushroom|森林蘑菇|เห็ดป่า|숲 버섯|森のキノコ|Seta del bosque|Лесной гриб|Bospaddenstoel|Waldpilz
+Glowing Mushroom|发光蘑菇|เห็ดเรืองแสง|빛나는 버섯|光るキノコ|Seta luminosa|Светящийся гриб|Gloeiende paddenstoel|Leuchtpilz
+Golden Mushroom|金蘑菇|เห็ดทอง|황금 버섯|金のキノコ|Seta dorada|Золотой гриб|Gouden paddenstoel|Goldpilz
+Poisonous Mushroom|毒蘑菇|เห็ดพิษ|독버섯|毒キノコ|Seta venenosa|Ядовитый гриб|Giftige paddenstoel|Giftpilz
+Merchant Staff|商人手杖|ไม้เท้าพ่อค้า|상인의 지팡이|商人の杖|Bastón de mercader|Посох торговца|Koopmansstaf|Händlerstab
+Iron Staff|铁杖|ไม้เท้าเหล็ก|철 지팡이|鉄の杖|Bastón de hierro|Железный посох|IJzeren staf|Eisenstab
+Silver Staff|银杖|ไม้เท้าเงิน|은 지팡이|銀の杖|Bastón de plata|Серебряный посох|Zilveren staf|Silberstab
+Crystal Staff|水晶杖|ไม้เท้าคริสตัล|수정 지팡이|水晶の杖|Bastón de cristal|Хрустальный посох|Kristallen staf|Kristallstab
+Merchant Hat|商人帽|หมวกพ่อค้า|상인 모자|商人の帽子|Sombrero de mercader|Шляпа торговца|Koopmanshoed|Händlerhut
+Cloth Coat|布外套|เสื้อกาวน์ผ้า|천 외투|布のコート|Abrigo de tela|Суконный плащ|Stoffen jas|Stoffmantel
+Iron-Woven Coat|铁织外套|เสื้อกาวน์เหล็ก|철실 외투|鉄糸のコート|Abrigo de hilo de hierro|Плащ с железной нитью|Jas van ijzerdraad|Eisengewebter Mantel
+Copper Ring|铜戒指|แหวนทองแดง|구리 반지|銅の指輪|Anillo de cobre|Медное кольцо|Koperen ring|Kupferring
+Merchant's Silver Ring|商人银戒指|แหวนเงินพ่อค้า|상인의 은반지|商人の銀の指輪|Anillo de plata del mercader|Серебряное кольцо торговца|Zilveren koopmansring|Silberring des Händlers
+Two-Handed Sword|双手剑|ดาบสองมือ|양손검|両手剣|Espada a dos manos|Двуручный меч|Tweehandig zwaard|Zweihänder
+Silver Sword|银剑|ดาบเงิน|은검|銀の剣|Espada de plata|Серебряный меч|Zilveren zwaard|Silberschwert
+Dragon Sword|龙剑|ดาบมังกร|용의 검|ドラゴンの剣|Espada de dragón|Драконий меч|Drakenzwaard|Drachenschwert
+Iron Helm|铁盔|หมวกเหล็ก|철 투구|鉄の兜|Yelmo de hierro|Железный шлем|IJzeren helm|Eisenhelm
+Iron Armor|铁甲|เกราะเหล็ก|철 갑옷|鉄の鎧|Armadura de hierro|Железный доспех|IJzeren harnas|Eisenrüstung
+Steel Armor|钢甲|เกราะเหล็กกล้า|강철 갑옷|鋼の鎧|Armadura de acero|Стальной доспех|Stalen harnas|Stahlrüstung
+Silver Armor|银甲|เกราะเงิน|은 갑옷|銀の鎧|Armadura de plata|Серебряный доспех|Zilveren harnas|Silberrüstung
+Iron Ring|铁戒指|แหวนเหล็ก|철 반지|鉄の指輪|Anillo de hierro|Железное кольцо|IJzeren ring|Eisenring
+Guard Ring|守护戒指|แหวนป้องกัน|수호의 반지|守りの指輪|Anillo de guardia|Кольцо защиты|Ring van bescherming|Schutzring
+Wooden Bow|木弓|ธนูไม้|나무 활|木の弓|Arco de madera|Деревянный лук|Houten boog|Holzbogen
+Iron Bow|铁弓|ธนูเหล็ก|철 활|鉄の弓|Arco de hierro|Железный лук|IJzeren boog|Eisenbogen
+Silver Bow|银弓|ธนูเงิน|은 활|銀の弓|Arco de plata|Серебряный лук|Zilveren boog|Silberbogen
+Star Crystal Bow|星晶弓|ธนูผลึกดาว|별수정 활|星水晶の弓|Arco de cristal estelar|Лук звёздного кристалла|Sterrenkristallen boog|Sternkristallbogen
+Leather Cap|皮帽|หมวกหนัง|가죽 모자|革の帽子|Gorro de cuero|Кожаная шапка|Leren pet|Lederkappe
+Leather Shirt|皮衣|เสื้อหนัง|가죽 셔츠|革のシャツ|Camisa de cuero|Кожаная рубаха|Leren hemd|Lederhemd
+Iron-Studded Leather|铁钉皮甲|เสื้อหนังเหล็ก|철 징 가죽옷|鉄鋲の革鎧|Cuero tachonado de hierro|Кожа с железными заклёпками|Leer met ijzeren noppen|Eisenbeschlagenes Leder
+Archer's Ring|弓手戒指|แหวนนักธนู|궁수의 반지|弓使いの指輪|Anillo de arquero|Кольцо лучника|Ring van de boogschutter|Ring des Bogenschützen
+Archer's Crystal Ring|弓手水晶戒指|แหวนคริสตัลนักธนู|궁수의 수정 반지|弓使いの水晶の指輪|Anillo de cristal de arquero|Хрустальное кольцо лучника|Kristallen ring van de boogschutter|Kristallring des Bogenschützen
+Wooden Wand|木魔杖|คทาไม้|나무 마법봉|木のワンド|Varita de madera|Деревянный жезл|Houten toverstaf|Holzzauberstab
+Iron Wand|铁魔杖|คทาเหล็ก|철 마법봉|鉄のワンド|Varita de hierro|Железный жезл|IJzeren toverstaf|Eisenzauberstab
+Silver Wand|银魔杖|คทาเงิน|은 마법봉|銀のワンド|Varita de plata|Серебряный жезл|Zilveren toverstaf|Silberzauberstab
+Ancient Crystal Wand|远古水晶魔杖|คทาคริสตัลโบราณ|고대 수정 마법봉|古代水晶のワンド|Varita de cristal antiguo|Жезл древнего кристалла|Toverstaf van oud kristal|Zauberstab aus uraltem Kristall
+Wizard Hat|巫师帽|หมวกนักเวท|마법사 모자|魔法使いの帽子|Sombrero de mago|Шляпа волшебника|Tovenaarshoed|Zauberhut
+Wizard Robe|巫师袍|ชุดนักเวท|마법사 로브|魔法使いのローブ|Túnica de mago|Мантия волшебника|Tovenaarsmantel|Zaubererrobe
+Silverweave Robe|银丝袍|ชุดผ้าเงิน|은실 로브|銀糸のローブ|Túnica de hilo de plata|Мантия с серебряной нитью|Mantel van zilverdraad|Robe aus Silbergewebe
+Crystal Robe|水晶袍|ชุดคริสตัล|수정 로브|水晶のローブ|Túnica de cristal|Хрустальная мантия|Kristallen mantel|Kristallrobe
+Mage's Crystal Ring|法师水晶戒指|แหวนคริสตัลนักเวท|마법사의 수정 반지|魔法使いの水晶の指輪|Anillo de cristal de mago|Хрустальное кольцо мага|Kristallen magiërsring|Kristallring des Magiers
+Mage's Silver Ring|法师银戒指|แหวนเงินเวท|마법사의 은반지|魔法使いの銀の指輪|Anillo de plata de mago|Серебряное кольцо мага|Zilveren magiërsring|Silberring des Magiers
+War Hammer|战锤|ค้อนสงคราม|전쟁 망치|ウォーハンマー|Martillo de guerra|Боевой молот|Strijdhamer|Kriegshammer
+Steel Hammer|钢锤|ค้อนเหล็กกล้า|강철 망치|鋼のハンマー|Martillo de acero|Стальной молот|Stalen hamer|Stahlhammer
+Holy Silver Hammer|圣银锤|ค้อนเงินศักดิ์สิทธิ์|신성한 은 망치|聖銀のハンマー|Martillo de plata sagrada|Молот из святого серебра|Hamer van heilig zilver|Hammer aus heiligem Silber
+Hammer of Holy Light|圣光之锤|ค้อนแสงศักดิ์สิทธิ์|성스러운 빛의 망치|聖なる光のハンマー|Martillo de luz sagrada|Молот святого света|Hamer van heilig licht|Hammer des heiligen Lichts
+Wooden Shield|木盾|โล่ไม้|나무 방패|木の盾|Escudo de madera|Деревянный щит|Houten schild|Holzschild
+Iron Shield|铁盾|โล่เหล็ก|철 방패|鉄の盾|Escudo de hierro|Железный щит|IJzeren schild|Eisenschild
+Holy Shield|圣盾|โล่ศักดิ์สิทธิ์|신성한 방패|聖なる盾|Escudo sagrado|Святой щит|Heilig schild|Heiliger Schild
+Knight's Helm|骑士头盔|หมวกอัศวิน|기사의 투구|騎士の兜|Yelmo de caballero|Рыцарский шлем|Ridderhelm|Ritterhelm
+Holy Silver Helm|圣银头盔|หมวกเงินศักดิ์สิทธิ์|신성한 은 투구|聖銀の兜|Yelmo de plata sagrada|Шлем из святого серебра|Helm van heilig zilver|Helm aus heiligem Silber
+Ring of Vitality|活力戒指|แหวนพลังชีวิต|생명력의 반지|活力の指輪|Anillo de vitalidad|Кольцо жизненной силы|Ring van levenskracht|Ring der Lebenskraft
+Holy Ring|神圣戒指|แหวนศักดิ์สิทธิ์|신성한 반지|聖なる指輪|Anillo sagrado|Святое кольцо|Heilige ring|Heiliger Ring
+Iron Dagger|铁匕首|กริชเหล็ก|철 단검|鉄の短剣|Daga de hierro|Железный кинжал|IJzeren dolk|Eisendolch
+Twin Steel Daggers|双钢匕首|กริชคู่เหล็กกล้า|강철 쌍단검|鋼の双短剣|Dagas gemelas de acero|Парные стальные кинжалы|Dubbele stalen dolken|Zwillingsdolche aus Stahl
+Silver Dagger|银匕首|กริชเงิน|은 단검|銀の短剣|Daga de plata|Серебряный кинжал|Zilveren dolk|Silberdolch
+Shadow Dagger|暗影匕首|กริชเงามืด|그림자 단검|影の短剣|Daga de sombras|Кинжал тени|Schaduwdolk|Schattendolch
+Black Hood|黑兜帽|หมวกผ้าดำ|검은 두건|黒いフード|Capucha negra|Чёрный капюшон|Zwarte kap|Schwarze Kapuze
+Sneaking Suit|潜行服|ชุดนักลอบ|잠입복|忍び装束|Traje de sigilo|Костюм лазутчика|Sluippak|Schleichanzug
+Shadow Suit|暗影服|ชุดเงามืด|그림자 옷|影の装束|Traje de sombras|Костюм тени|Schaduwpak|Schattenanzug
+Shadow Ring|暗影戒指|แหวนเงามืด|그림자 반지|影の指輪|Anillo de sombras|Кольцо тени|Schaduwring|Schattenring
+Slayer's Ring|杀手戒指|แหวนสังหาร|처단자의 반지|討伐者の指輪|Anillo del cazador|Кольцо истребителя|Ring van de doder|Ring des Bezwingers
+Iron Spear|铁矛|หอกเหล็ก|철창|鉄の槍|Lanza de hierro|Железное копьё|IJzeren speer|Eisenspeer
+Silver Spear|银矛|หอกเงิน|은창|銀の槍|Lanza de plata|Серебряное копьё|Zilveren speer|Silberspeer
+Dragon Spear|龙矛|หอกมังกร|용의 창|ドラゴンの槍|Lanza de dragón|Драконье копьё|Drakenspeer|Drachenspeer
+Dragon Tongue Spear|龙舌矛|หอกลิ้นมังกร|용의 혀 창|竜舌の槍|Lanza lengua de dragón|Копьё драконьего языка|Drakentongspeer|Drachenzungenspeer
+Dragon Iron Helm|龙铁盔|หมวกเหล็กมังกร|용철 투구|竜鉄の兜|Yelmo de hierro de dragón|Шлем драконьего железа|Helm van drakenijzer|Dracheneisenhelm
+Dragon Armor|龙甲|เกราะมังกร|용의 갑옷|ドラゴンの鎧|Armadura de dragón|Драконий доспех|Drakenharnas|Drachenrüstung
+Ancient Dragon Armor|远古龙甲|เกราะมังกรโบราณ|고대 용의 갑옷|古竜の鎧|Armadura de dragón antiguo|Доспех древнего дракона|Harnas van de oude draak|Rüstung des uralten Drachen
+Dragon Tongue Armor|龙舌甲|เกราะลิ้นมังกร|용의 혀 갑옷|竜舌の鎧|Armadura lengua de dragón|Доспех драконьего языка|Drakentongharnas|Drachenzungenrüstung
+Dragon Ring|龙戒指|แหวนมังกร|용의 반지|ドラゴンの指輪|Anillo de dragón|Кольцо дракона|Drakenring|Drachenring
+Dragon Tongue Ring|龙舌戒指|แหวนลิ้นมังกร|용의 혀 반지|竜舌の指輪|Anillo lengua de dragón|Кольцо драконьего языка|Drakentongring|Drachenzungenring
+Adventurer's Ring|冒险者戒指|แหวนนักผจญภัย|모험가의 반지|冒険者の指輪|Anillo de aventurero|Кольцо искателя приключений|Avonturiersring|Ring des Abenteurers
+Farmer's Ring|农夫戒指|แหวนนักฟาร์ม|농부의 반지|農夫の指輪|Anillo de granjero|Кольцо фермера|Boerenring|Ring des Bauern
+Angler's Ring|钓手戒指|แหวนนักตกปลา|낚시꾼의 반지|釣り人の指輪|Anillo de pescador|Кольцо рыболова|Vissersring|Ring des Anglers
+Ancient Crystal Ring|远古水晶戒指|แหวนคริสตัลโบราณ|고대 수정 반지|古代水晶の指輪|Anillo de cristal antiguo|Кольцо древнего кристалла|Ring van oud kristal|Ring aus uraltem Kristall
+Bridal Wedding Dress|新娘婚纱|ชุดแต่งงานเจ้าสาว|신부 웨딩드레스|花嫁のウェディングドレス|Vestido de novia|Свадебное платье невесты|Bruidsjurk|Brautkleid
+Groom Wedding Suit|新郎礼服|ชุดแต่งงานเจ้าบ่าว|신랑 예복|花婿のタキシード|Traje de novio|Свадебный костюм жениха|Trouwpak van de bruidegom|Hochzeitsanzug des Bräutigams
+Wedding Ring|婚戒|แหวนแต่งงาน|결혼반지|結婚指輪|Anillo de boda|Обручальное кольцо|Trouwring|Ehering
+Wedding Flowers|婚礼花束|ช่อดอกไม้แต่งงาน|결혼식 꽃다발|結婚式の花|Flores de boda|Свадебные цветы|Bruidsbloemen|Hochzeitsblumen
+Orange|橙子|ส้ม|오렌지|オレンジ|Naranja|Апельсин|Sinaasappel|Orange
+# ---- kinds of things, as the card says them under the name
+Natural|野外采集|ของป่า|자연 산물|森のめぐみ|De la naturaleza|Дары природы|Uit de natuur|Aus der Natur
+Material|材料|วัตถุดิบ|재료|材料|Material|Материал|Materiaal|Material
+Mineral|矿物|แร่|광물|鉱物|Mineral|Минерал|Mineraal|Mineral
+Fish|鱼|ปลา|물고기|魚|Pescado|Рыба|Vis|Fisch
+Meat|肉|เนื้อสัตว์|고기|肉|Carne|Мясо|Vlees|Fleisch
+Fishing supply|钓鱼用品|อุปกรณ์ตกปลา|낚시 용품|釣り用品|Para pescar|Для рыбалки|Voor het vissen|Angelzubehör
+Animal product|畜产品|ผลผลิตจากสัตว์|축산물|畜産物|Producto animal|Дары животных|Dierlijk product|Vom Tier
+Animal feed|饲料|อาหารสัตว์|먹이|えさ|Pienso|Корм|Voer|Futter
+Wedding|婚礼|งานแต่ง|결혼식|結婚式|Boda|Свадьба|Bruiloft|Hochzeit
+Special seed|特殊种子|เมล็ดพิเศษ|특별한 씨앗|特別な種|Semilla especial|Особые семена|Bijzonder zaad|Besonderer Samen
++{0} instantly|立即 +{0}|+{0} ทันที|즉시 +{0}|すぐに +{0}|+{0} al instante|сразу +{0}|meteen +{0}|sofort +{0}
+HP|HP|HP|HP|HP|HP|HP|HP|HP
+{0} +{1}|{0} +{1}|{0} +{1}|{0} +{1}|{0} +{1}|{0} +{1}|{0} +{1}|{0} +{1}|{0} +{1}

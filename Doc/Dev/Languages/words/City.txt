@@ -1,0 +1,195 @@
+# English|zh-Hans|th|ko|ja|es|ru|nl|de
+The theatre earned x1.5 tonight|剧院今晚收入 x1.5|คืนนี้โรงละครได้เงิน x1.5|오늘 밤 극장 수입 x1.5|今夜の劇場の収入 x1.5|El teatro ganó x1.5 esta noche|Театр сегодня заработал x1.5|Het theater verdiende vannacht x1.5|Das Theater verdiente heute Nacht x1.5
+# ---- after a boss
+We did it — onward!|我们做到了，继续前进！|สำเร็จแล้ว ไปกันต่อ!|해냈다, 앞으로!|やったぞ、先へ進もう！|¡Lo logramos, adelante!|Получилось, вперёд!|Het is gelukt, verder!|Geschafft, weiter!
+That easy? What a mess...|这么容易？真是乱七八糟……|ง่ายแค่นี้เอง? เละเทะไปหมด...|이렇게 쉽게? 엉망이군...|こんなに簡単？ めちゃくちゃだな……|¿Tan fácil? Vaya desastre...|Так легко? Ну и бардак...|Zo makkelijk? Wat een rommel...|So leicht? Was für ein Chaos...
+No discipline at all, goblins.|哥布林真是毫无纪律。|พวกก็อบลินไม่มีวินัยเลย|고블린들은 규율이 없군.|ゴブリンには規律がないな。|Los goblins no tienen disciplina.|Гоблины и дисциплина несовместимы.|Goblins hebben totaal geen discipline.|Goblins haben einfach keine Disziplin.
+Sorry... but I had to get through.|抱歉……但我必须过去。|ขอโทษนะ... แต่ฉันต้องผ่านไปให้ได้|미안... 하지만 지나가야 했어.|すまない……どうしても通りたかったんだ。|Lo siento... pero tenía que pasar.|Прости... но мне нужно было пройти.|Sorry... maar ik moest erdoor.|Tut mir leid... aber ich musste vorbei.
+Go rest already.|去休息吧。|ไปพักได้แล้ว|이제 그만 쉬어.|もう休むといい。|Descansa de una vez.|Отдыхай уже.|Ga nu maar rusten.|Ruh dich jetzt aus.
+Strong — but not strong enough!|很强，但还不够强！|เก่งนะ แต่ยังไม่พอ!|강하지만 아직 부족해!|強い。だが、まだ足りない！|¡Fuerte, pero no lo bastante!|Сильно, но недостаточно!|Sterk, maar niet sterk genoeg!|Stark, aber nicht stark genug!
+Nature's power... beautiful.|大自然的力量……真美。|พลังของธรรมชาติ... งดงามจริง|자연의 힘... 아름답다.|自然の力……美しい。|El poder de la naturaleza... hermoso.|Сила природы... как красиво.|De kracht van de natuur... prachtig.|Die Kraft der Natur... wunderschön.
+This soul deserved peace long ago.|这个灵魂早该安息了。|วิญญาณนี้ควรได้พักตั้งนานแล้ว|이 영혼은 진작 안식을 얻었어야 했다.|この魂はもっと早く安らぐべきだった。|Esta alma merecía paz hace mucho.|Эта душа давно заслужила покой.|Deze ziel verdiende al lang rust.|Diese Seele hatte längst Frieden verdient.
+The curse is gone. Sleep well, old wolf.|诅咒消失了。安睡吧，老狼。|คำสาปหมดไปแล้ว หลับให้สบายนะ หมาป่าเฒ่า|저주가 풀렸다. 편히 자거라, 늙은 늑대여.|呪いは解けた。おやすみ、老いた狼よ。|La maldición se fue. Duerme bien, viejo lobo.|Проклятие снято. Спи спокойно, старый волк.|De vloek is weg. Slaap zacht, oude wolf.|Der Fluch ist fort. Schlaf gut, alter Wolf.
+This is what I've been waiting for!|这正是我一直在等的！|นี่แหละที่ฉันรอมาตลอด!|바로 이걸 기다렸다!|これを待っていたんだ！|¡Esto es lo que esperaba!|Вот чего я ждал!|Hier heb ik op gewacht!|Darauf habe ich gewartet!
+It's over... the city is safe now.|结束了……城镇安全了。|จบแล้ว... เมืองปลอดภัยแล้ว|끝났다... 이제 마을은 안전해.|終わった……町はもう安全だ。|Se acabó... el pueblo está a salvo.|Всё кончено... город в безопасности.|Het is voorbij... de stad is veilig.|Es ist vorbei... die Stadt ist sicher.
+Victory — let's keep moving.|胜利了，继续前进吧。|ชนะแล้ว ไปต่อกันเถอะ|승리다, 계속 가자.|勝ったぞ、先へ行こう。|Victoria, sigamos adelante.|Победа, идём дальше.|Gewonnen, laten we verdergaan.|Gewonnen, gehen wir weiter.
+{0}, Floor {1}|{0}，{1} 层|{0} ชั้น {1}|{0}, {1}층|{0}、{1}階|{0}, piso {1}|{0}, этаж {1}|{0}, verdieping {1}|{0}, Ebene {1}
+Floor {0} Boss (Tier {1})|{0} 层首领（{1} 级）|บอสชั้น {0} (ขั้น {1})|{0}층 보스 ({1}단계)|{0}階のボス（{1}段階）|Jefe del piso {0} (nivel {1})|Босс этажа {0} (уровень {1})|Baas verdieping {0} (niveau {1})|Boss Ebene {0} (Stufe {1})
+Floor {0} Boss|{0} 层首领|บอสชั้น {0}|{0}층 보스|{0}階のボス|Jefe del piso {0}|Босс этажа {0}|Baas verdieping {0}|Boss Ebene {0}
+Victory — {0}|胜利 — {0}|ชนะ — {0}|승리 — {0}|勝利 — {0}|Victoria — {0}|Победа — {0}|Overwinning — {0}|Sieg — {0}
+Rewards|奖励|รางวัล|보상|報酬|Recompensas|Награды|Beloning|Belohnung
+Gold +{0}G|金币 +{0}G|ทอง +{0}G|골드 +{0}G|ゴールド +{0}G|Oro +{0}G|Золото +{0}G|Goud +{0}G|Gold +{0}G
+Boss Heart x1 (Lucky!)|首领之心 x1（走运！）|หัวใจบอส x1 (โชคดี!)|보스의 심장 x1 (행운!)|ボスの心臓 x1（ラッキー！）|Corazón de jefe x1 (¡suerte!)|Сердце босса x1 (повезло!)|Baashart x1 (geluk!)|Bossherz x1 (Glück gehabt!)
+Floor cleared — loot on the ground.|本层已清空，地上有战利品。|เคลียร์ชั้นแล้ว มีของดรอปบนพื้น|층 클리어, 바닥에 전리품이 있습니다.|この階はクリア。戦利品が落ちている。|Piso despejado: hay botín en el suelo.|Этаж зачищен: добыча на полу.|Verdieping vrij: er ligt buit op de grond.|Ebene geschafft: Beute liegt am Boden.
+Hero: {0}|英雄：{0}|ฮีโร่: {0}|영웅: {0}|英雄：{0}|Héroe: {0}|Герой: {0}|Held: {0}|Held: {0}
+# ---- when a building bonus is full
+Great!|太好了！|เยี่ยม!|좋아요!|いいね！|¡Genial!|Отлично!|Super!|Super!
+Stack full — Carousel x{0}|已叠满 — 旋转木马 x{0}|ซ้อนเต็มแล้ว — ม้าหมุน x{0}|중첩 최대 — 회전목마 x{0}|重ねがけ最大 — メリーゴーラウンド x{0}|Acumulado al máximo — Carrusel x{0}|Предел — карусель x{0}|Maximaal gestapeld — Draaimolen x{0}|Voll gestapelt — Karussell x{0}
+Happiness +20 (MAX CAP)|幸福度 +20（上限）|ความสุข +20 (สูงสุด)|행복도 +20 (최대)|幸福度 +20（上限）|Felicidad +20 (MÁX.)|Счастье +20 (МАКС.)|Geluk +20 (MAX)|Glück +20 (MAX)
+Crime rate reduced|犯罪率下降|อาชญากรรมลดลง|범죄율 감소|犯罪が減る|Baja la delincuencia|Преступность снижена|Minder misdaad|Weniger Verbrechen
+More citizens visit the city|更多市民来到城镇|มีคนมาเที่ยวเมืองมากขึ้น|마을을 찾는 시민 증가|町を訪れる人が増える|Más gente visita el pueblo|Больше гостей в городе|Meer mensen bezoeken de stad|Mehr Leute besuchen die Stadt
+More carousels will not stack.|再多旋转木马也不会叠加。|สร้างม้าหมุนเพิ่มจะไม่ซ้อนผลอีก|회전목마를 더 지어도 중첩되지 않습니다.|これ以上メリーゴーラウンドを建てても重ならない。|Más carruseles no se acumulan.|Новые карусели бонус не увеличат.|Meer draaimolens stapelen niet.|Weitere Karussells zählen nicht mehr.
+Stack full — Haunted House x{0}|已叠满 — 鬼屋 x{0}|ซ้อนเต็มแล้ว — บ้านผีสิง x{0}|중첩 최대 — 유령의 집 x{0}|重ねがけ最大 — お化け屋敷 x{0}|Acumulado al máximo — Casa encantada x{0}|Предел — дом с привидениями x{0}|Maximaal gestapeld — Spookhuis x{0}|Voll gestapelt — Geisterhaus x{0}
+Crit +15% (MAX CAP)|暴击 +15%（上限）|คริติคอล +15% (สูงสุด)|치명타 +15% (최대)|会心 +15%（上限）|Crítico +15% (MÁX.)|Крит +15% (МАКС.)|Kritiek +15% (MAX)|Kritisch +15% (MAX)
+All heroes in the city zone gain crit|城镇里的所有英雄获得暴击|ฮีโร่ทุกคนในเมืองได้คริติคอล|마을의 모든 영웅이 치명타를 얻습니다|町にいる英雄全員の会心が上がる|Todos los héroes del pueblo ganan crítico|Все герои в городе получают крит|Alle helden in de stad krijgen kritiek|Alle Helden in der Stadt erhalten Kritisch
+Extra haunted houses will not stack.|再多鬼屋也不会叠加。|สร้างบ้านผีสิงเพิ่มจะไม่ซ้อนผลอีก|유령의 집을 더 지어도 중첩되지 않습니다.|これ以上お化け屋敷を建てても重ならない。|Más casas encantadas no se acumulan.|Новые дома с привидениями бонус не увеличат.|Meer spookhuizen stapelen niet.|Weitere Geisterhäuser zählen nicht mehr.
+Four carousels in one city — everyone must be so happy!|一座城里有四座旋转木马，大家一定很开心！|เมืองเดียวมีม้าหมุนตั้งสี่ตัว ทุกคนต้องมีความสุขมากแน่ ๆ!|한 마을에 회전목마가 네 개라니, 모두 행복하겠어!|ひとつの町にメリーゴーラウンドが四つ。みんな幸せだろうな！|¡Cuatro carruseles en un pueblo: todos deben de ser felices!|Четыре карусели в одном городе! Как все, должно быть, рады!|Vier draaimolens in één stad: iedereen moet wel blij zijn!|Vier Karussells in einer Stadt: Alle müssen glücklich sein!
+I can hear carnival music across the whole town!|整个镇上都能听到嘉年华的音乐！|ได้ยินเพลงงานรื่นเริงทั่วทั้งเมืองเลย!|마을 어디서나 축제 음악이 들려!|町じゅうにお祭りの音楽が聞こえる！|¡Se oye música de feria por todo el pueblo!|Весёлая музыка слышна по всему городу!|Ik hoor kermismuziek door de hele stad!|In der ganzen Stadt hört man Jahrmarktsmusik!
+People in this city smile more every day.|这里的人一天比一天笑得多。|คนเมืองนี้ยิ้มมากขึ้นทุกวัน|이 마을 사람들은 날마다 더 많이 웃어.|この町の人は日ごとに笑顔が増えていく。|La gente de aquí sonríe más cada día.|Люди здесь улыбаются всё чаще.|De mensen hier lachen elke dag meer.|Die Leute hier lächeln jeden Tag mehr.
+Three haunted houses in one city... I can spot enemy weak points clearly now.|一座城里三间鬼屋……现在我能看清敌人的弱点了。|เมืองเดียวมีบ้านผีสิงสามหลัง... ตอนนี้ฉันมองเห็นจุดอ่อนศัตรูชัดเลย|한 마을에 유령의 집이 셋... 이제 적의 약점이 또렷이 보여.|ひとつの町にお化け屋敷が三つ……敵の弱点がはっきり見える。|Tres casas encantadas... ahora veo bien los puntos débiles.|Три дома с привидениями... теперь слабые места врагов как на ладони.|Drie spookhuizen in één stad... nu zie ik de zwakke plekken.|Drei Geisterhäuser... jetzt sehe ich jede Schwachstelle.
+The spooky aura makes my focus sharper.|阴森的气氛让我更专注。|บรรยากาศหลอน ๆ ทำให้ฉันมีสมาธิขึ้น|으스스한 기운이 집중력을 높여 줘.|不気味な空気が集中力を高めてくれる。|El ambiente tétrico me ayuda a concentrarme.|Жуткая атмосфера помогает собраться.|De griezelige sfeer maakt me scherper.|Die gruselige Stimmung schärft meinen Blick.
+Crit chance maxed — enemies won't know what hit them.|暴击率已满，敌人会不知道发生了什么。|โอกาสคริติคอลเต็มแล้ว ศัตรูจะไม่ทันตั้งตัว|치명타 확률 최대, 적은 영문도 모를 거야.|会心率は最大。敵は何が起きたかわからないだろう。|Crítico al máximo: no sabrán qué les golpeó.|Крит на пределе: враги не поймут, что случилось.|Kritiek op het hoogst: ze weten niet wat hen raakt.|Kritisch am Höchsten: Sie wissen nicht, was sie trifft.
+# ---- buildings
+no payback|无法回本|ไม่คืนทุน|회수 불가|元は取れない|no se amortiza|не окупится|verdient zich niet terug|zahlt sich nicht aus
+Income/day {0} G|每日收入 {0} G|รายได้/วัน {0} G|하루 수입 {0} G|収入/日 {0} G|Ingresos/día {0} G|Доход/день {0} G|Inkomsten/dag {0} G|Einnahmen/Tag {0} G
+Opex/day {0} G|每日开支 {0} G|ค่าดูแล/วัน {0} G|하루 유지비 {0} G|維持費/日 {0} G|Gastos/día {0} G|Расходы/день {0} G|Kosten/dag {0} G|Kosten/Tag {0} G
+Payback {0}|回本 {0}|คืนทุน {0}|회수 {0}|元が取れるまで {0}|Se amortiza en {0}|Окупаемость: {0}|Terugverdiend in {0}|Rückzahlung {0}
+{0} days|{0} 天|{0} วัน|{0}일|{0}日|{0} días|{0} дн.|{0} dagen|{0} Tage
+Unlocked building: {0}|已解锁建筑：{0}|ปลดล็อกอาคาร: {0}|건물 해금: {0}|建物を解放：{0}|Edificio desbloqueado: {0}|Открыто здание: {0}|Gebouw vrijgespeeld: {0}|Gebäude freigeschaltet: {0}
+Failed unlock: {0}|解锁失败：{0}|ปลดล็อกไม่สำเร็จ: {0}|해금 실패: {0}|解放できない：{0}|No se desbloqueó: {0}|Не удалось открыть: {0}|Vrijspelen mislukt: {0}|Nicht freigeschaltet: {0}
+Upgraded {0} to tier {1}|{0}已升到 {1} 级|อัปเกรด{0}เป็นขั้น {1}|{0}: {1}단계로 업그레이드|{0}が{1}段階になった|{0} sube a nivel {1}|{0}: уровень {1}|{0} naar niveau {1}|{0} auf Stufe {1} ausgebaut
+Failed tier upgrade: {0}|升级失败：{0}|อัปเกรดไม่สำเร็จ: {0}|업그레이드 실패: {0}|アップグレード失敗：{0}|No se mejoró: {0}|Не удалось улучшить: {0}|Upgraden mislukt: {0}|Ausbau misslungen: {0}
+Repaired building: {0}|已修理建筑：{0}|ซ่อมอาคารแล้ว: {0}|건물 수리: {0}|建物を修理した：{0}|Edificio reparado: {0}|Здание починено: {0}|Gebouw gerepareerd: {0}|Gebäude repariert: {0}
+Failed repair: {0}|修理失败：{0}|ซ่อมไม่สำเร็จ: {0}|수리 실패: {0}|修理失敗：{0}|No se reparó: {0}|Не удалось починить: {0}|Repareren mislukt: {0}|Reparatur misslungen: {0}
+Next upgrade: N/A|下次升级：无|อัปเกรดขั้นต่อไป: ไม่มี|다음 업그레이드: 없음|次のアップグレード：なし|Próxima mejora: no hay|Следующее улучшение: нет|Volgende upgrade: geen|Nächster Ausbau: keiner
+Repair cost: N/A|修理费：无|ค่าซ่อม: ไม่มี|수리비: 없음|修理費：なし|Reparación: no hay|Ремонт: нет|Reparatiekosten: geen|Reparatur: keine
+Next upgrade (Tier {0}): {1} x{2}|下次升级（{0} 级）：{1} x{2}|อัปเกรดขั้นต่อไป (ขั้น {0}): {1} x{2}|다음 업그레이드 ({0}단계): {1} x{2}|次のアップグレード（{0}段階）：{1} x{2}|Próxima mejora (nivel {0}): {1} x{2}|Улучшение (уровень {0}): {1} x{2}|Volgende upgrade (niveau {0}): {1} x{2}|Nächster Ausbau (Stufe {0}): {1} x{2}
+Next upgrade: MAX tier or locked|下次升级：已满级或未解锁|อัปเกรดขั้นต่อไป: เต็มขั้นหรือยังล็อก|다음 업그레이드: 최고 단계 또는 잠김|次のアップグレード：最高段階、または未解放|Próxima mejora: nivel máximo o bloqueado|Улучшение: максимум или закрыто|Volgende upgrade: hoogste niveau of vergrendeld|Nächster Ausbau: höchste Stufe oder gesperrt
+Repair cost: Gold {0}|修理费：金币 {0}|ค่าซ่อม: {0} ทอง|수리비: {0} 골드|修理費：{0} ゴールド|Reparación: {0} de oro|Ремонт: {0} золота|Reparatiekosten: {0} goud|Reparatur: {0} Gold
+Repair cost: Gold {0}, {1} x{2}|修理费：金币 {0}，{1} x{2}|ค่าซ่อม: {0} ทอง, {1} x{2}|수리비: {0} 골드, {1} x{2}|修理費：{0} ゴールド、{1} x{2}|Reparación: {0} de oro, {1} x{2}|Ремонт: {0} золота, {1} x{2}|Reparatiekosten: {0} goud, {1} x{2}|Reparatur: {0} Gold, {1} x{2}
+Repair cost: no damage|修理费：没有损坏|ค่าซ่อม: ไม่เสียหาย|수리비: 손상 없음|修理費：傷みなし|Reparación: sin daños|Ремонт: повреждений нет|Reparatiekosten: geen schade|Reparatur: kein Schaden
+({0} tiles)|（{0} 格）|({0} ช่อง)|({0}칸)|（{0}マス）|({0} casillas)|({0} кл.)|({0} tegels)|({0} Felder)
+City building system not ready.|城镇建筑尚未就绪。|ระบบอาคารเมืองยังไม่พร้อม|마을 건물이 아직 준비되지 않았습니다.|町の建物の準備ができていません。|Los edificios aún no están listos.|Здания города ещё не готовы.|Stadsgebouwen nog niet klaar.|Stadtgebäude noch nicht bereit.
+{0} durability: {1}/{2}|{0} 耐久度：{1}/{2}|ความทน{0}: {1}/{2}|{0} 내구도: {1}/{2}|{0}の耐久度：{1}/{2}|{0}, durabilidad: {1}/{2}|{0}, прочность: {1}/{2}|{0}, sterkte: {1}/{2}|{0}, Haltbarkeit: {1}/{2}
+{0} durability: {1}/{2}. Drive the boss off before you repair it.|{0} 耐久度：{1}/{2}。先赶走首领才能修理。|ความทน{0}: {1}/{2} ต้องไล่บอสไปก่อนจึงจะซ่อมได้|{0} 내구도: {1}/{2}. 수리하려면 먼저 보스를 쫓아내세요.|{0}の耐久度：{1}/{2}。修理する前にボスを追い払おう。|{0}, durabilidad: {1}/{2}. Echa al jefe antes de reparar.|{0}, прочность: {1}/{2}. Сначала прогоните босса.|{0}, sterkte: {1}/{2}. Verjaag de baas voor je repareert.|{0}, Haltbarkeit: {1}/{2}. Vertreibe erst den Boss.
+{0} is damaged ({1}/{2}). Click again to repair it for {3}G.|{0}受损了（{1}/{2}）。再点一次花 {3}G 修理。|{0}เสียหาย ({1}/{2}) คลิกอีกครั้งเพื่อซ่อม {3}G|{0} 손상 ({1}/{2}). 다시 누르면 {3}G로 수리합니다.|{0}が傷んでいる（{1}/{2}）。もう一度クリックで {3}G 払って修理。|{0} está dañado ({1}/{2}). Haz clic otra vez para repararlo por {3}G.|{0}: повреждено ({1}/{2}). Щёлкните ещё раз, ремонт {3}G.|{0} is beschadigd ({1}/{2}). Klik nog eens om te repareren voor {3}G.|{0} ist beschädigt ({1}/{2}). Nochmal klicken: Reparatur für {3}G.
+{0} repaired for {1}G.|花 {1}G 修好了{0}。|ซ่อม{0}แล้ว จ่าย {1}G|{0}: {1}G로 수리했습니다.|{0}を {1}G で修理した。|{0}: reparado por {1}G.|{0}: починено за {1}G.|{0} gerepareerd voor {1}G.|{0} für {1}G repariert.
+Not enough gold: the repair costs {0}G.|金币不足：修理需要 {0}G。|ทองไม่พอ: ค่าซ่อม {0}G|골드 부족: 수리비 {0}G.|ゴールドが足りない：修理費は {0}G。|Falta oro: la reparación cuesta {0}G.|Не хватает золота: ремонт стоит {0}G.|Niet genoeg goud: repareren kost {0}G.|Nicht genug Gold: Die Reparatur kostet {0}G.
+Siege durability|受袭耐久度|ความทนยามถูกบุก|습격 내구도|襲撃時の耐久度|Resistencia al ataque|Прочность при осаде|Sterkte bij de aanval|Haltbarkeit im Angriff
+# ---- the city page and the ledger
+City Happiness: {0}%|城镇幸福度：{0}%|ความสุขเมือง: {0}%|마을 행복도: {0}%|町の幸福度：{0}%|Felicidad del pueblo: {0}%|Счастье города: {0}%|Geluk van de stad: {0}%|Glück der Stadt: {0}%
+Net Carbon: {0} (Pollution bar: {1}%)|净碳：{0}（污染：{1}%）|คาร์บอนสุทธิ: {0} (มลพิษ: {1}%)|순탄소: {0} (오염: {1}%)|正味の炭素：{0}（汚染：{1}%）|Carbono neto: {0} (contaminación: {1}%)|Чистый CO2: {0} (загрязнение: {1}%)|Netto CO2: {0} (vervuiling: {1}%)|CO2 netto: {0} (Verschmutzung: {1}%)
+Today P&L: {0} gold|今日盈亏：{0} 金币|กำไรขาดทุนวันนี้: {0} ทอง|오늘 손익: {0} 골드|今日の損益：{0} ゴールド|Resultado de hoy: {0} de oro|Итог дня: {0} золота|Resultaat vandaag: {0} goud|Ergebnis heute: {0} Gold
+Balance: {0} gold|余额：{0} 金币|ยอดเงิน: {0} ทอง|잔액: {0} 골드|残高：{0} ゴールド|Saldo: {0} de oro|Баланс: {0} золота|Saldo: {0} goud|Kontostand: {0} Gold
+Balance: {0}G|余额：{0}G|ยอดเงิน: {0}G|잔액: {0}G|残高：{0}G|Saldo: {0}G|Баланс: {0}G|Saldo: {0}G|Kontostand: {0}G
+Day: {0}|天数：{0}|วันที่: {0}|날짜: {0}|日数：{0}|Día: {0}|День: {0}|Dag: {0}|Tag: {0}
+Day {0}|第 {0} 天|วันที่ {0}|{0}일째|{0}日目|Día {0}|День {0}|Dag {0}|Tag {0}
+Day {0}/{1}|第 {0}/{1} 天|วันที่ {0}/{1}|{0}/{1}일째|{0}/{1}日目|Día {0}/{1}|День {0}/{1}|Dag {0}/{1}|Tag {0}/{1}
+Day {0}: {1}|第 {0} 天：{1}|วันที่ {0}: {1}|{0}일째: {1}|{0}日目：{1}|Día {0}: {1}|День {0}: {1}|Dag {0}: {1}|Tag {0}: {1}
+City Dashboard|城镇总览|ภาพรวมเมือง|마을 현황|町のようす|Resumen del pueblo|Сводка города|Stadsoverzicht|Stadtübersicht
+C or ESC to close|按 C 或 ESC 关闭|กด C หรือ ESC เพื่อปิด|C 또는 ESC로 닫기|C か ESC で閉じる|C o ESC para cerrar|C или ESC — закрыть|C of ESC om te sluiten|C oder ESC zum Schließen
+Success.|成功。|สำเร็จ|성공.|成功。|Hecho.|Готово.|Gelukt.|Geschafft.
+Failed.|失败。|ไม่สำเร็จ|실패.|失敗。|Ha fallado.|Не вышло.|Mislukt.|Misslungen.
+Crafting / Processing|制作 / 加工|คราฟ / แปรรูป|제작 / 가공|クラフト / 加工|Fabricar / Procesar|Ремесло / Обработка|Maken / Verwerken|Herstellen / Verarbeiten
+Crafted {0} x{1}|制作了{0} x{1}|คราฟ{0} x{1} แล้ว|제작: {0} x{1}|{0} x{1} を作った|Fabricado: {0} x{1}|Изготовлено: {0} x{1}|{0} x{1} gemaakt|{0} x{1} hergestellt
+Missing {0} x{1}|缺少{0} x{1}|ขาด{0} x{1}|부족: {0} x{1}|{0} x{1} が足りない|Falta {0} x{1}|Не хватает: {0} x{1}|Er ontbreekt {0} x{1}|Es fehlt {0} x{1}
+Family Tourism Bonus: +{0}G|家庭旅游加成：+{0}G|โบนัสครอบครัวมาเที่ยว: +{0}G|가족 관광 보너스: +{0}G|家族旅行ボーナス：+{0}G|Bono de turismo familiar: +{0}G|Семейный туризм: +{0}G|Bonus gezinstoerisme: +{0}G|Bonus Familienbesuch: +{0}G
+--- Livestock ---|--- 牲畜 ---|--- สัตว์เลี้ยง ---|--- 가축 ---|--- 家畜 ---|--- Ganado ---|--- Скот ---|--- Vee ---|--- Vieh ---
+needs feed|需要喂食|ต้องการอาหาร|먹이 필요|えさが必要|necesita comida|нужен корм|heeft voer nodig|braucht Futter
+# ---- the end of the day
+Spouse gift: {0} x{1}|伴侣的礼物：{0} x{1}|ของขวัญจากคู่ชีวิต: {0} x{1}|배우자의 선물: {0} x{1}|伴侶からの贈り物：{0} x{1}|Regalo de tu pareja: {0} x{1}|Подарок супруга: {0} x{1}|Cadeau van je partner: {0} x{1}|Geschenk vom Partner: {0} x{1}
+Boss loot: +{0} gold, hearts {1}|首领战利品：+{0} 金币，心 {1}|ของจากบอส: +{0} ทอง, หัวใจ {1}|보스 전리품: +{0} 골드, 심장 {1}|ボスの戦利品：+{0} ゴールド、心臓 {1}|Botín de jefes: +{0} de oro, corazones {1}|Добыча с боссов: +{0} золота, сердца: {1}|Buit van bazen: +{0} goud, harten {1}|Bossbeute: +{0} Gold, Herzen {1}
+Wild mushrooms collected: {0}|采到的野蘑菇：{0}|เห็ดป่าที่เก็บได้: {0}|야생 버섯 채집: {0}|野生のキノコ：{0}|Setas silvestres recogidas: {0}|Собрано лесных грибов: {0}|Wilde paddenstoelen geplukt: {0}|Wildpilze gesammelt: {0}
+Winter resources collected: {0}|冬季资源收集：{0}|ของฤดูหนาวที่เก็บได้: {0}|겨울 자원 채집: {0}|冬の素材：{0}|Recursos de invierno: {0}|Собрано зимних даров: {0}|Winterspullen verzameld: {0}|Wintergüter gesammelt: {0}
+Day {0} Conclusion|第 {0} 天总结|สรุปวันที่ {0}|{0}일째 결산|{0}日目のまとめ|Resumen del día {0}|Итоги дня {0}|Einde van dag {0}|Abschluss Tag {0}
+Day Complete|一天结束|จบวันแล้ว|하루 끝|一日の終わり|Fin del día|День окончен|Dag voorbij|Tag geschafft
+# ---- the clock
+Night|夜晚|กลางคืน|밤|夜|Noche|Ночь|Nacht|Nacht
+Day|白天|กลางวัน|낮|昼|Día|День|Dag|Tag
+Dawn|黎明|รุ่งเช้า|새벽|明け方|Amanecer|Рассвет|Dageraad|Morgenrot
+Midnight|午夜|เที่ยงคืน|자정|真夜中|Medianoche|Полночь|Middernacht|Mitternacht
+Peak|正午|เที่ยงวัน|한낮|真昼|Mediodía|Полдень|Middag|Mittag
+Night · Midnight|夜晚 · 午夜|กลางคืน · เที่ยงคืน|밤 · 자정|夜 · 真夜中|Noche · Medianoche|Ночь · Полночь|Nacht · Middernacht|Nacht · Mitternacht
+Day · Peak|白天 · 正午|กลางวัน · เที่ยงวัน|낮 · 한낮|昼 · 真昼|Día · Mediodía|День · Полдень|Dag · Middag|Tag · Mittag
+# ---- Robin's shop
+Decoration — owned furniture|装饰 — 拥有的家具|ของแต่ง — เฟอร์นิเจอร์ที่มี|장식 — 보유 가구|飾り — 持っている家具|Decoración — tus muebles|Украшения — ваша мебель|Versiering — je meubels|Dekoration — deine Möbel
+Y toggles panel|Y 开关面板|Y เปิดปิดหน้าต่าง|Y로 창 열고 닫기|Y で開閉|Y abre y cierra|Y — открыть/закрыть|Y opent en sluit|Y öffnet/schließt
+click piece then Delete/Backspace|点击家具后按 Delete/Backspace|คลิกชิ้นแล้วกด Delete/Backspace|가구 클릭 후 Delete/Backspace|家具をクリックして Delete/Backspace|clic en la pieza y Supr/Retroceso|щёлкните по мебели и Delete/Backspace|klik op het meubel, dan Delete/Backspace|Möbel anklicken, dann Entf/Rücktaste
+Owned house furniture — enter your house to place (Tab → House).|已有室内家具，进屋放置（Tab → 房屋）。|มีเฟอร์นิเจอร์แล้ว เข้าบ้านเพื่อวาง (Tab → บ้าน)|보유 가구입니다. 집에 들어가 놓으세요 (Tab → 집).|持っている家具です。家に入って置こう（Tab → 家）。|Mueble tuyo: entra en casa para colocarlo (Tab → Casa).|Мебель есть: войдите в дом, чтобы поставить (Tab → Дом).|Meubel in bezit: ga naar binnen om het te plaatsen (Tab → Huis).|Möbel vorhanden: Geh ins Haus zum Aufstellen (Tab → Haus).
+Enter your house first, then Tab → House to place furniture.|先进屋，再按 Tab → 房屋放置家具。|เข้าบ้านก่อน แล้วกด Tab → บ้าน เพื่อวางเฟอร์นิเจอร์|먼저 집에 들어간 뒤 Tab → 집에서 가구를 놓으세요.|先に家に入り、Tab → 家 で家具を置こう。|Entra en casa y luego Tab → Casa para colocar muebles.|Сначала войдите в дом, затем Tab → Дом.|Ga eerst naar binnen, dan Tab → Huis om meubels te plaatsen.|Geh erst ins Haus, dann Tab → Haus.
+Shop systems unavailable.|商店功能无法使用。|ร้านใช้งานไม่ได้|상점 기능을 쓸 수 없습니다.|店が使えません。|La tienda no está disponible.|Лавка недоступна.|Winkel niet beschikbaar.|Laden nicht verfügbar.
+Unknown item.|未知物品。|ไม่รู้จักไอเทมนี้|알 수 없는 아이템입니다.|不明なアイテムです。|Objeto desconocido.|Неизвестный предмет.|Onbekend voorwerp.|Unbekannter Gegenstand.
+Item is not for sale.|这件物品不出售。|ของชิ้นนี้ไม่ขาย|판매하지 않는 아이템입니다.|非売品です。|Este objeto no se vende.|Этот предмет не продаётся.|Dit is niet te koop.|Das ist unverkäuflich.
+Not enough gold (need {0}g, have {1}g).|金币不足（需要 {0}g，现有 {1}g）。|ทองไม่พอ (ต้องมี {0}g มีอยู่ {1}g)|골드 부족 (필요 {0}g, 보유 {1}g).|ゴールドが足りません（必要 {0}g、所持 {1}g）。|Falta oro (cuesta {0}g, tienes {1}g).|Не хватает золота (нужно {0}g, есть {1}g).|Niet genoeg goud (nodig {0}g, je hebt {1}g).|Nicht genug Gold (nötig {0}g, vorhanden {1}g).
+Could not deduct gold.|无法扣除金币。|หักทองไม่สำเร็จ|골드를 차감할 수 없습니다.|ゴールドを引けません。|No se pudo cobrar el oro.|Не удалось списать золото.|Kon het goud niet afschrijven.|Gold konnte nicht abgezogen werden.
+Purchased {0} — press Tab to place.|买到了{0}，按 Tab 放置。|ซื้อ{0}แล้ว กด Tab เพื่อวาง|{0} 구매. Tab으로 놓으세요.|{0}を買った。Tab で置こう。|Comprado: {0}. Pulsa Tab para colocarlo.|Куплено: {0}. Tab — поставить.|{0} gekocht: druk op Tab om te plaatsen.|{0} gekauft: Tab zum Aufstellen.
+Farm Decoration|农场装饰|ของแต่งฟาร์ม|농장 장식|農場の飾り|Adornos de la granja|Украшения фермы|Boerderijversiering|Hofdekoration
+Buy|购买|ซื้อ|구입|買う|Comprar|Купить|Kopen|Kaufen
+Tab column = owned count|Tab 栏 = 拥有数量|ช่อง Tab = จำนวนที่มี|Tab 칸 = 보유 수량|Tab の列 = 持っている数|Columna Tab = cantidad que tienes|Столбец Tab = сколько есть|Kolom Tab = aantal in bezit|Spalte Tab = Anzahl im Besitz
+Tab Inventory = view purchased items.|Tab 物品栏 = 查看已购物品。|ช่องเก็บของ Tab = ดูของที่ซื้อแล้ว|Tab 보관함 = 구매한 물건 보기.|Tab の持ち物 = 買ったものを見る。|Inventario Tab = ver lo comprado.|Запас Tab = купленные вещи.|Tab-voorraad = gekochte spullen bekijken.|Tab-Vorrat = Gekauftes ansehen.
+Tab Inventory|Tab 物品栏|ของที่ซื้อ (Tab)|Tab 보관함|Tab の持ち物|Inventario Tab|Запас Tab|Tab-voorraad|Tab-Vorrat
+Owned: {0}|拥有：{0}|มีอยู่: {0}|보유: {0}|所持：{0}|Tienes: {0}|Есть: {0}|In bezit: {0}|Im Besitz: {0}
+Tab: {0}|Tab：{0}|Tab: {0}|Tab: {0}|Tab：{0}|Tab: {0}|Tab: {0}|Tab: {0}|Tab: {0}
+Owned {0} items: {1}|已有{0}：{1} 件|{0}ที่มี: {1} ชิ้น|보유 중인 {0}: {1}개|持っている{0}：{1}|Tienes de {0}: {1}|{0}, есть: {1}|{0} in bezit: {1}|{0} im Besitz: {1}
+No owned {0} items yet — use Buy tabs.|还没有{0}，请在购买页选购。|ยังไม่มี{0} ไปที่แท็บซื้อได้เลย|보유한 {0}이(가) 없습니다. 구입 탭을 이용하세요.|{0}はまだない。「買う」で手に入れよう。|Aún no tienes de {0}: usa las pestañas de compra.|{0}: пока нет, загляните во вкладки покупки.|Nog geen {0}: gebruik de koop-tabs.|Noch kein {0}: Nutze die Kauf-Reiter.
+Unknown furniture id.|未知家具。|ไม่รู้จักเฟอร์นิเจอร์นี้|알 수 없는 가구입니다.|不明な家具です。|Mueble desconocido.|Неизвестная мебель.|Onbekend meubel.|Unbekanntes Möbelstück.
+Bought {0} x1 (-{1}g). Tab inventory.|买了{0} x1（-{1}g）。见 Tab 物品栏。|ซื้อ{0} x1 (-{1}g) ดูได้ใน Tab|{0} x1 구입 (-{1}g). Tab 보관함 확인.|{0} x1 を買った（-{1}g）。Tab で見られる。|Comprado: {0} x1 (-{1}g). Míralo en Tab.|Куплено: {0} x1 (-{1}g). Смотрите в Tab.|{0} x1 gekocht (-{1}g). Zie Tab.|{0} x1 gekauft (-{1}g). Siehe Tab.
+Robin — Construction Shop|Robin — 建筑店|Robin — ร้านก่อสร้าง|Robin — 건축 상점|Robin — 工務店|Robin — Tienda de construcción|Robin — строительная лавка|Robin — Bouwwinkel|Robin — Baugeschäft
+Decorate House|装饰房屋|แต่งบ้าน|집 꾸미기|家を飾る|Decorar casa|Украсить дом|Huis inrichten|Haus einrichten
+Hero home — size|英雄之家 — 大小|บ้านฮีโร่ — ขนาด|영웅의 집 — 크기|英雄の家 — 広さ|Casa del héroe — tamaño|Дом героя — размер|Heldenhuis — grootte|Heldenhaus — Größe
+Loading…|加载中……|กำลังโหลด…|불러오는 중…|読み込み中……|Cargando…|Загрузка…|Laden…|Lädt…
+Upgrade house floor space|扩大房屋面积|ขยายพื้นที่บ้าน|집 넓히기|家を広げる|Ampliar la casa|Расширить дом|Huis vergroten|Haus vergrößern
+Hero home — fully expanded|英雄之家 — 已扩到最大|บ้านฮีโร่ — ขยายเต็มที่แล้ว|영웅의 집 — 최대 크기|英雄の家 — 最大の広さ|Casa del héroe — ampliada al máximo|Дом героя — расширен полностью|Heldenhuis — volledig vergroot|Heldenhaus — voll ausgebaut
+You are on tier 3 of 3.|现在是 3 级，共 3 级。|อยู่ขั้น 3 จาก 3|3단계 중 3단계입니다.|3段階のうち3段階です。|Estás en el nivel 3 de 3.|Уровень 3 из 3.|Je zit op niveau 3 van 3.|Du bist auf Stufe 3 von 3.
+The interior is as large as it can get. No more gold upgrades.|室内已是最大，无法再升级。|ในบ้านกว้างที่สุดแล้ว อัปเกรดต่อไม่ได้|실내가 최대 크기입니다. 더 넓힐 수 없습니다.|家の中はこれ以上広くなりません。|El interior no puede ser más grande. No hay más mejoras.|Больше дом не расширить.|De binnenkant kan niet groter. Geen upgrades meer.|Größer geht es drinnen nicht. Keine weiteren Ausbauten.
+No further upgrades|没有更多升级|ไม่มีอัปเกรดต่อแล้ว|더 이상 업그레이드 없음|これ以上なし|No hay más mejoras|Улучшений больше нет|Geen upgrades meer|Kein weiterer Ausbau
+Hero home — upgrade unavailable|英雄之家 — 无法升级|บ้านฮีโร่ — อัปเกรดไม่ได้|영웅의 집 — 업그레이드 불가|英雄の家 — アップグレードできません|Casa del héroe — mejora no disponible|Дом героя — улучшение недоступно|Heldenhuis — upgrade niet beschikbaar|Heldenhaus — Ausbau nicht verfügbar
+Upgrade costs are not configured for this tier.|此等级未设置升级费用。|ขั้นนี้ยังไม่ได้ตั้งราคาอัปเกรด|이 단계의 비용이 정해지지 않았습니다.|この段階の費用が決まっていません。|No hay coste definido para este nivel.|Стоимость для этого уровня не задана.|Geen kosten ingesteld voor dit niveau.|Für diese Stufe sind keine Kosten festgelegt.
+Hero home — tier {0} of 3|英雄之家 — {0} 级，共 3 级|บ้านฮีโร่ — ขั้น {0} จาก 3|영웅의 집 — 3단계 중 {0}단계|英雄の家 — 3段階のうち{0}段階|Casa del héroe — nivel {0} de 3|Дом героя — уровень {0} из 3|Heldenhuis — niveau {0} van 3|Heldenhaus — Stufe {0} von 3
+Next upgrade adds more floor space inside your house.|下次升级会扩大室内面积。|อัปเกรดครั้งต่อไปจะเพิ่มพื้นที่ในบ้าน|다음 업그레이드로 실내가 더 넓어집니다.|次のアップグレードで家の中が広くなります。|La próxima mejora agranda el interior.|Следующее улучшение добавит места в доме.|De volgende upgrade geeft meer ruimte binnen.|Der nächste Ausbau bringt mehr Platz im Haus.
+Price: {0} gold|价格：{0} 金币|ราคา: {0} ทอง|가격: {0} 골드|値段：{0} ゴールド|Precio: {0} de oro|Цена: {0} золота|Prijs: {0} goud|Preis: {0} Gold
+(need {0} gold to continue)|（还需要 {0} 金币）|(ต้องมี {0} ทองจึงจะไปต่อได้)|(계속하려면 {0} 골드 필요)|（{0} ゴールド必要）|(hacen falta {0} de oro)|(нужно {0} золота)|({0} goud nodig om door te gaan)|(dafür braucht es {0} Gold)
+Pay {0} gold — go to tier {1}|支付 {0} 金币，升到 {1} 级|จ่าย {0} ทอง ขึ้นขั้น {1}|{0} 골드 내고 {1}단계로|{0} ゴールド払って{1}段階へ|Pagar {0} de oro: nivel {1}|Заплатить {0} золота: уровень {1}|Betaal {0} goud: naar niveau {1}|{0} Gold zahlen: Stufe {1}
+Need {0} gold (you have {1})|需要 {0} 金币（现有 {1}）|ต้องมี {0} ทอง (มีอยู่ {1})|{0} 골드 필요 (보유 {1})|{0} ゴールド必要（所持 {1}）|Hacen falta {0} de oro (tienes {1})|Нужно {0} золота (есть {1})|{0} goud nodig (je hebt {1})|{0} Gold nötig (du hast {1})
+Back to Shop|返回商店|กลับไปที่ร้าน|상점으로|店にもどる|Volver a la tienda|Назад в лавку|Terug naar winkel|Zurück zum Laden
+# ---- the letter of Ape and the page of money
+From the desk of APE|APE 的办公桌|จากโต๊ะทำงานของ APE|APE의 책상에서|APE より|Del despacho de APE|Из конторы APE|Van het bureau van APE|Vom Schreibtisch von APE
+Pay {0} G|支付 {0} G|จ่าย {0} G|{0} G 갚기|{0} G 払う|Pagar {0} G|Заплатить {0} G|Betaal {0} G|{0} G zahlen
+Daily P&L: {0}|每日盈亏：{0}|กำไรขาดทุนรายวัน: {0}|하루 손익: {0}|1日の損益：{0}|Resultado del día: {0}|Итог дня: {0}|Dagresultaat: {0}|Tagesergebnis: {0}
+Loan: none|贷款：无|เงินกู้: ไม่มี|대출: 없음|借金：なし|Préstamo: ninguno|Займ: нет|Lening: geen|Kredit: keiner
+Delinquency: {0} day(s)|逾期：{0} 天|ค้างชำระ: {0} วัน|연체: {0}일|延滞：{0}日|Atraso: {0} día(s)|Просрочка: {0} дн.|Achterstand: {0} dag(en)|Verzug: {0} Tag(e)
+Warning: loan delinquency {0} day(s)|警告：贷款逾期 {0} 天|เตือน: ค้างหนี้ {0} วัน|경고: 대출 연체 {0}일|注意：返済が {0}日遅れている|Aviso: préstamo atrasado {0} día(s)|Внимание: просрочка займа {0} дн.|Let op: lening {0} dag(en) te laat|Achtung: Kredit {0} Tag(e) im Verzug
+Warning: unpaid maintenance {0}G|警告：未付维护费 {0}G|เตือน: ค้างค่าดูแล {0}G|경고: 밀린 유지비 {0}G|注意：未払いの維持費 {0}G|Aviso: mantenimiento sin pagar {0}G|Внимание: не оплачено содержание {0}G|Let op: onbetaald onderhoud {0}G|Achtung: offener Unterhalt {0}G
+Info: night economy — city traffic reduced|提示：夜间，城镇客流减少|แจ้ง: กลางคืน คนในเมืองน้อยลง|알림: 밤이라 마을 손님이 줄었습니다|お知らせ：夜は町の人通りが減る|Nota: de noche hay menos gente en el pueblo|Ночью в городе меньше людей|Info: 's nachts minder drukte in de stad|Info: Nachts ist weniger los in der Stadt
+OK: tourism growing today|良好：今天游客增加|ดี: วันนี้นักท่องเที่ยวเพิ่มขึ้น|좋음: 오늘 관광객 증가|良好：今日は観光客が増えている|Bien: hoy crece el turismo|Хорошо: туристов сегодня больше|Goed: vandaag meer toerisme|Gut: Heute wächst der Tourismus
+Warning: negative P&L today|警告：今天亏损|เตือน: วันนี้ขาดทุน|경고: 오늘 적자|注意：今日は赤字|Aviso: hoy hay pérdidas|Внимание: сегодня убыток|Let op: vandaag verlies|Achtung: heute Verlust
+OK: no economy alerts|良好：没有经济警报|ดี: ไม่มีเรื่องต้องเตือน|좋음: 경고 없음|良好：注意することなし|Bien: sin avisos|Хорошо: предупреждений нет|Goed: geen meldingen|Gut: keine Warnungen
+Today (live): {0}G|今天（实时）：{0}G|วันนี้ (ตอนนี้): {0}G|오늘 (현재): {0}G|今日（現在）：{0}G|Hoy (ahora): {0}G|Сегодня (сейчас): {0}G|Vandaag (nu): {0}G|Heute (jetzt): {0}G
+Sleep to lock daily history.|睡觉后记入每日历史。|เข้านอนเพื่อบันทึกประวัติประจำวัน|잠을 자면 하루 기록이 저장됩니다.|寝ると一日の記録が残る。|Duerme para guardar el día en el historial.|Лягте спать, чтобы день попал в историю.|Ga slapen om de dag vast te leggen.|Schlafe, um den Tag festzuhalten.
+No daily history yet.|还没有每日记录。|ยังไม่มีประวัติประจำวัน|아직 하루 기록이 없습니다.|まだ記録がありません。|Aún no hay historial.|Истории пока нет.|Nog geen dagoverzicht.|Noch keine Tagesgeschichte.
+Yesterday|昨天|เมื่อวาน|어제|昨日|Ayer|Вчера|Gisteren|Gestern
+Day -{0}|{0} 天前|{0} วันก่อน|{0}일 전|{0}日前|Hace {0} días|{0} дн. назад|{0} dagen geleden|Vor {0} Tagen
+Income today: {0}G|今日收入：{0}G|รายรับวันนี้: {0}G|오늘 수입: {0}G|今日の収入：{0}G|Ingresos de hoy: {0}G|Доход сегодня: {0}G|Inkomsten vandaag: {0}G|Einnahmen heute: {0}G
+Expense today: {0}G|今日支出：{0}G|รายจ่ายวันนี้: {0}G|오늘 지출: {0}G|今日の支出：{0}G|Gastos de hoy: {0}G|Расход сегодня: {0}G|Uitgaven vandaag: {0}G|Ausgaben heute: {0}G
+Daily P&L: {0}G|每日盈亏：{0}G|กำไรขาดทุนรายวัน: {0}G|하루 손익: {0}G|1日の損益：{0}G|Resultado del día: {0}G|Итог дня: {0}G|Dagresultaat: {0}G|Tagesergebnis: {0}G
+CapEx: {0}G|投资：{0}G|ลงทุน: {0}G|투자: {0}G|投資：{0}G|Inversión: {0}G|Вложения: {0}G|Investering: {0}G|Investition: {0}G
+Financing: +{0}G / -{1}G|借还款：+{0}G / -{1}G|กู้/ใช้หนี้: +{0}G / -{1}G|대출/상환: +{0}G / -{1}G|借入・返済：+{0}G / -{1}G|Préstamos: +{0}G / -{1}G|Займы: +{0}G / -{1}G|Leningen: +{0}G / -{1}G|Kredite: +{0}G / -{1}G
+Refunds: {0}G|退款：{0}G|เงินคืน: {0}G|환불: {0}G|返金：{0}G|Devoluciones: {0}G|Возвраты: {0}G|Terugbetaald: {0}G|Erstattungen: {0}G
+Consumption|消费|การบริโภค|소비|消費|Consumo|Потребление|Verbruik|Verbrauch
+Happiness|幸福度|ความสุข|행복도|幸福度|Felicidad|Счастье|Geluk|Glück
+Taxes (est.)|税（估）|ภาษี (ประมาณ)|세금 (예상)|税金（見込み）|Impuestos (est.)|Налоги (оценка)|Belasting (gesch.)|Steuern (gesch.)
+Taxes|税|ภาษี|세금|税金|Impuestos|Налоги|Belasting|Steuern
+Tourism|旅游|การท่องเที่ยว|관광|観光|Turismo|Туризм|Toerisme|Tourismus
+{0} v|{0} 人|{0} คน|{0}명|{0}人|{0} vis.|{0} чел.|{0} bez.|{0} Bes.
+{0} v (night)|{0} 人（夜）|{0} คน (กลางคืน)|{0}명 (밤)|{0}人（夜）|{0} vis. (noche)|{0} чел. (ночь)|{0} bez. (nacht)|{0} Bes. (Nacht)
+CITY ECONOMY DASHBOARD|城镇经济总览|ภาพรวมเศรษฐกิจเมือง|마을 경제 현황|町の経済|ECONOMÍA DEL PUEBLO|ЭКОНОМИКА ГОРОДА|ECONOMIE VAN DE STAD|WIRTSCHAFT DER STADT
+Clear History|清除记录|ล้างประวัติ|기록 지우기|記録を消す|Borrar historial|Очистить историю|Overzicht wissen|Verlauf löschen
+History|历史|ประวัติ|기록|記録|Historial|История|Overzicht|Verlauf
+City buffs: —|城镇加成：—|โบนัสเมือง: —|마을 보너스: —|町のボーナス：—|Bonos del pueblo: —|Бонусы города: —|Stadsbonussen: —|Stadtboni: —
+City buffs: {0}|城镇加成：{0}|โบนัสเมือง: {0}|마을 보너스: {0}|町のボーナス：{0}|Bonos del pueblo: {0}|Бонусы города: {0}|Stadsbonussen: {0}|Stadtboni: {0}
+Maintenance|维护费|ค่าดูแล|유지비|維持費|Mantenimiento|Содержание|Onderhoud|Unterhalt
+Warning: city in Riot (happiness {0}%) — ALL building income blocked; raise happiness to restart it|警告：城镇暴动（幸福度 {0}%），所有建筑收入中断，提高幸福度才能恢复|เตือน: เมืองจลาจล (ความสุข {0}%) อาคารทุกหลังไม่มีรายได้ เพิ่มความสุขเพื่อให้กลับมา|경고: 마을 폭동 (행복도 {0}%), 모든 건물 수입 중단. 행복도를 올리면 다시 들어옵니다|注意：町で暴動（幸福度 {0}%）。建物の収入がすべて止まっている。幸福度を上げれば戻る|Aviso: disturbios (felicidad {0}%). Los edificios no dan ingresos; sube la felicidad|Внимание: бунт (счастье {0}%). Здания не приносят дохода, поднимите счастье|Let op: rellen in de stad (geluk {0}%). Geen inkomsten uit gebouwen; verhoog het geluk|Achtung: Aufruhr (Glück {0}%). Kein Gebäude bringt Geld; erhöhe das Glück
+(no trend data)|（暂无走势）|(ยังไม่มีข้อมูล)|(추세 자료 없음)|（まだデータなし）|(sin datos)|(данных нет)|(nog geen gegevens)|(keine Daten)
+Revenue trend (7 days)|收入走势（7 天）|แนวโน้มรายได้ (7 วัน)|수입 추세 (7일)|収入の動き（7日間）|Ingresos (7 días)|Доход за 7 дней|Inkomsten (7 dagen)|Einnahmen (7 Tage)
+Economy dashboard locked — reach Phase 3, or build Power Station + Waste Center first.|经济总览未解锁：到达第 3 阶段，或先建发电站和垃圾处理中心。|หน้าเศรษฐกิจยังล็อก ต้องถึงช่วงที่ 3 หรือสร้างสถานีไฟฟ้าและศูนย์จัดการขยะก่อน|경제 현황 잠김: 3단계에 도달하거나 발전소와 폐기물 센터를 먼저 지으세요.|経済の画面は未解放：第3段階に進むか、発電所とごみ処理センターを先に建てよう。|Página de economía bloqueada: llega a la fase 3 o construye la central eléctrica y el centro de residuos.|Экономика закрыта: дойдите до фазы 3 или постройте электростанцию и центр переработки.|Economiepagina op slot: bereik fase 3 of bouw eerst een energiecentrale en afvalcentrum.|Wirtschaftsseite gesperrt: Erreiche Phase 3 oder baue erst Kraftwerk und Abfallzentrum.
+Warning: no city power — build Power Station|警告：城镇没有电力，请建发电站|เตือน: เมืองไม่มีไฟฟ้า สร้างสถานีไฟฟ้า|경고: 전기 없음. 발전소를 지으세요|注意：町に電気がない。発電所を建てよう|Aviso: sin electricidad; construye la central eléctrica|Внимание: нет электричества, постройте электростанцию|Let op: geen stroom; bouw een energiecentrale|Achtung: kein Strom; baue ein Kraftwerk
+Warning: city sanitation offline — build Waste Center|警告：没有垃圾处理，请建垃圾处理中心|เตือน: เมืองไม่มีที่จัดการขยะ สร้างศูนย์จัดการขยะ|경고: 쓰레기 처리 안 됨. 폐기물 센터를 지으세요|注意：ごみ処理ができない。ごみ処理センターを建てよう|Aviso: sin recogida de basura; construye el centro de residuos|Внимание: мусор не вывозят, постройте центр переработки|Let op: geen afvalverwerking; bouw een afvalcentrum|Achtung: keine Müllabfuhr; baue ein Abfallzentrum
+Warning: no water works — build Water Works|警告：没有供水，请建自来水厂|เตือน: เมืองไม่มีน้ำประปา สร้างระบบประปา|경고: 급수 없음. 수도 시설을 지으세요|注意：水道がない。水道施設を建てよう|Aviso: sin agua; construye la red de agua|Внимание: нет водоснабжения, постройте водопровод|Let op: geen water; bouw een waterleiding|Achtung: keine Wasserversorgung; baue ein Wasserwerk
+Warning: no transport hub — build Transport Hub|警告：没有公共交通，请建交通枢纽|เตือน: เมืองไม่มีขนส่ง สร้างศูนย์ขนส่ง|경고: 대중교통 없음. 교통 중심지를 지으세요|注意：交通がない。交通センターを建てよう|Aviso: sin transporte; construye el centro de transporte|Внимание: нет транспорта, постройте транспортный узел|Let op: geen vervoer; bouw een vervoerscentrum|Achtung: kein Verkehr; baue ein Verkehrszentrum
+Warning: Night Market revenue bonus needs Electricity T3|警告：夜市收入加成需要 3 级电力|เตือน: โบนัสรายได้ตลาดกลางคืนต้องมีไฟฟ้าขั้น 3|경고: 야시장 수입 보너스에는 전기 3단계가 필요합니다|注意：夜市の収入ボーナスには電気3段階が必要|Aviso: el bono del mercado nocturno pide electricidad nv. 3|Внимание: бонусу ночного рынка нужно электричество ур. 3|Let op: de nachtmarktbonus vraagt stroom niv. 3|Achtung: Der Nachtmarkt-Bonus braucht Strom St. 3
+{0} (T{1}) {2}G/day|{0}（{1} 级）{2}G/天|{0} (ขั้น {1}) {2}G/วัน|{0} ({1}단계) {2}G/일|{0}（{1}段階）{2}G/日|{0} (nv. {1}) {2}G/día|{0} (ур. {1}) {2}G/день|{0} (niv. {1}) {2}G/dag|{0} (St. {1}) {2}G/Tag
+Utility total: {0}G/day|公共设施合计：{0}G/天|สาธารณูปโภครวม: {0}G/วัน|공공시설 합계: {0}G/일|公共施設の合計：{0}G/日|Total servicios: {0}G/día|Коммунальные: {0}G/день|Totaal nutsbedrijven: {0}G/dag|Versorgung gesamt: {0}G/Tag
+Commercial district: {0}G/day|商业区：{0}G/天|ย่านการค้า: {0}G/วัน|상업 지구: {0}G/일|商業地区：{0}G/日|Zona comercial: {0}G/día|Торговый квартал: {0}G/день|Winkelwijk: {0}G/dag|Geschäftsviertel: {0}G/Tag
+Est. total: {0}G/day|估计合计：{0}G/天|รวมประมาณ: {0}G/วัน|예상 합계: {0}G/일|合計見込み：{0}G/日|Total aprox.: {0}G/día|Всего примерно: {0}G/день|Totaal geschat: {0}G/dag|Gesamt etwa: {0}G/Tag
+Building debt: {0}G|建筑欠款：{0}G|หนี้ค่าอาคาร: {0}G|건물 빚: {0}G|建物の未払い：{0}G|Deuda de edificios: {0}G|Долг за здания: {0}G|Schuld gebouwen: {0}G|Gebäudeschulden: {0}G
+Sell|出售|ขาย|판매|売る|Vender|Продать|Verkopen|Verkaufen

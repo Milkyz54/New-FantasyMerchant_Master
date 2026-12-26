@@ -1,0 +1,142 @@
+# English|zh-Hans|th|ko|ja|es|ru|nl|de
+# ---- the recipe book
+Weapons & Gear|武器和装备|อาวุธและอุปกรณ์|무기와 장비|武器と装備|Armas y equipo|Оружие и снаряжение|Wapens en uitrusting|Waffen & Ausrüstung
+Tools & Farm|工具和农场|เครื่องมือและฟาร์ม|도구와 농장|道具と農場|Herramientas y granja|Инструменты и ферма|Gereedschap en boerderij|Werkzeug & Hof
+{0} of {1} ready to make|可制作 {0}/{1}|ทำได้แล้ว {0} จาก {1}|제작 가능 {0}/{1}|作れるもの {0}/{1}|{0} de {1} listas|Можно создать: {0} из {1}|{0} van {1} klaar om te maken|{0} von {1} herstellbar
+Ingredients|材料|วัตถุดิบ|재료|材料|Ingredientes|Нужно|Ingrediënten|Zutaten
+have {0}|现有 {0}|มี {0}|보유 {0}|所持 {0}|tienes {0}|есть {0}|je hebt {0}|vorhanden {0}
+Way {0} of {1}|做法 {0}/{1}|วิธีที่ {0} จาก {1}|방법 {0}/{1}|作り方 {0}/{1}|Forma {0} de {1}|Способ {0} из {1}|Manier {0} van {1}|Weg {0} von {1}
+Swap to the {0} first (J).|先换成{0}（J）。|เปลี่ยนเป็น{0}ก่อน (J)|먼저 {0}(으)로 바꾸세요 (J).|先に{0}に交代しよう（J）。|Cambia antes a: {0} (J).|Сначала смените героя: {0} (J).|Wissel eerst naar: {0} (J).|Wechsle zuerst zu: {0} (J).
+Made at the crafting bench at home (H), Food list.|在家中工作台制作（H），食物列表。|ทำที่โต๊ะคราฟในบ้าน (H) หมวดอาหาร|집 작업대(H)의 음식 목록에서 제작.|家の作業台（H）の「食べ物」で作る。|Se hace en el taller de casa (H), lista Comida.|Делается на верстаке дома (H), список «Еда».|Te maken aan de werkbank thuis (H), lijst Eten.|An der Werkbank zu Hause (H), Liste Essen.
+Made at the crafting bench at home (H), Gear list.|在家中工作台制作（H），装备列表。|ทำที่โต๊ะคราฟในบ้าน (H) หมวดอุปกรณ์|집 작업대(H)의 장비 목록에서 제작.|家の作業台（H）の「装備」で作る。|Se hace en el taller de casa (H), lista Equipo.|Делается на верстаке дома (H), список «Снаряжение».|Te maken aan de werkbank thuis (H), lijst Uitrusting.|An der Werkbank zu Hause (H), Liste Ausrüstung.
+You have everything.|材料齐全。|มีครบแล้ว|모두 갖췄습니다.|すべてそろっている。|Lo tienes todo.|Всё есть.|Je hebt alles.|Du hast alles.
+Something is still missing.|还缺些东西。|ยังขาดบางอย่าง|아직 부족한 것이 있습니다.|まだ足りないものがある。|Todavía falta algo.|Чего-то не хватает.|Er ontbreekt nog iets.|Es fehlt noch etwas.
+Healing meals|恢复生命的餐点|อาหารฟื้น HP|체력 회복 음식|体力回復の料理|Comidas curativas|Лечебные блюда|Herstellende maaltijden|Heilende Gerichte
+Stamina meals|恢复体力的餐点|อาหารฟื้นพลังกาย|기력 회복 음식|スタミナ回復の料理|Comidas de energía|Блюда для сил|Energiemaaltijden|Gerichte für Ausdauer
+Light meals|简餐|อาหารเบา ๆ|가벼운 음식|軽い食事|Comidas ligeras|Лёгкие блюда|Lichte maaltijden|Leichte Gerichte
+Stronger attack|提升攻击|เพิ่มพลังโจมตี|공격 강화|攻撃アップ|Más ataque|Сильнее атака|Sterkere aanval|Mehr Angriff
+Stronger defense|提升防御|เพิ่มพลังป้องกัน|방어 강화|防御アップ|Más defensa|Крепче защита|Sterkere verdediging|Mehr Abwehr
+Quicker feet|提升速度|เพิ่มความเร็ว|빠른 발|速さアップ|Pies más rápidos|Быстрее шаг|Snellere voeten|Schnellere Füße
+Critical hits|暴击|คริติคอล|치명타|会心|Golpes críticos|Криты|Kritieke treffers|Kritische Treffer
+Feasts|盛宴|งานเลี้ยง|잔칫상|ごちそう|Banquetes|Пиры|Feestmaal|Festessen
+From the wild|来自野外|จากป่า|야생에서|自然のめぐみ|De la naturaleza|Из дикой природы|Uit het wild|Aus der Wildnis
+For every hero|所有英雄可用|สำหรับฮีโร่ทุกคน|모든 영웅용|どの英雄でも|Para cualquier héroe|Для любого героя|Voor elke held|Für alle Helden
+For the {0}|{0}专用|สำหรับ{0}|{0} 전용|{0}用|Para: {0}|Для героя: {0}|Voor: {0}|Für: {0}
+Rings|戒指|แหวน|반지|指輪|Anillos|Кольца|Ringen|Ringe
+Better tools|更好的工具|เครื่องมือที่ดีกว่า|더 좋은 도구|よりよい道具|Herramientas mejores|Лучшие инструменты|Beter gereedschap|Bessere Werkzeuge
+Place it on your land (Tab)|放在你的土地上（Tab）|วางบนที่ดินของคุณ (Tab)|내 땅에 놓기 (Tab)|自分の土地に置く（Tab）|Colócalo en tu terreno (Tab)|Поставьте на своей земле (Tab)|Zet het op je land (Tab)|Auf deinem Land aufstellen (Tab)
+{0} for {1} min|{0}，持续 {1} 分钟|{0} นาน {1} นาที|{0}, {1}분 동안|{0}、{1}分間|{0} durante {1} min|{0} на {1} мин|{0}, {1} min lang|{0} für {1} Min.
+Attack +{0}%|攻击 +{0}%|โจมตี +{0}%|공격 +{0}%|攻撃 +{0}%|Ataque +{0}%|Атака +{0}%|Aanval +{0}%|Angriff +{0}%
+Defense +{0}%|防御 +{0}%|ป้องกัน +{0}%|방어 +{0}%|防御 +{0}%|Defensa +{0}%|Защита +{0}%|Verdediging +{0}%|Abwehr +{0}%
+Critical hits +{0}%|暴击 +{0}%|คริติคอล +{0}%|치명타 +{0}%|会心 +{0}%|Críticos +{0}%|Криты +{0}%|Kritiek +{0}%|Kritisch +{0}%
+Attack +{0}|攻击 +{0}|โจมตี +{0}|공격 +{0}|攻撃 +{0}|Ataque +{0}|Атака +{0}|Aanval +{0}|Angriff +{0}
+Defense +{0}|防御 +{0}|ป้องกัน +{0}|방어 +{0}|防御 +{0}|Defensa +{0}|Защита +{0}|Verdediging +{0}|Abwehr +{0}
+Defense|防御|ป้องกัน|방어|防御|Defensa|Защита|Verdediging|Abwehr
+Speed|速度|ความเร็ว|속도|速さ|Velocidad|Скорость|Snelheid|Tempo
+ATK|攻击|โจมตี|공격|攻撃|Ataque|Атака|Aanval|Angriff
+DEF|防御|ป้องกัน|방어|防御|Defensa|Защита|Verdediging|Abwehr
+Crit|暴击|คริติคอล|치명타|会心|Crítico|Крит|Kritiek|Kritisch
+Needed to harvest Magic Fruit|收获魔法果实所需|ใช้เก็บเกี่ยวผลไม้วิเศษ|마법 열매 수확에 필요|魔法の果実の収穫に必要|Hace falta para cosechar fruta mágica|Нужны, чтобы собрать волшебный плод|Nodig om toverfruit te oogsten|Nötig zur Ernte der Zauberfrucht
+Waters {0} plots at once|一次浇 {0} 格|รดน้ำครั้งละ {0} ช่อง|한 번에 {0}칸 물 주기|一度に{0}マスに水やり|Riega {0} casillas a la vez|Поливает сразу {0} клетки|Geeft {0} tegels tegelijk water|Gießt {0} Felder auf einmal
+Digs {0} plots at once, twice the clay|一次锄 {0} 格，黏土加倍|พรวนครั้งละ {0} ช่อง ได้ดินเหนียว 2 เท่า|한 번에 {0}칸 갈기, 점토 2배|一度に{0}マス耕す、粘土は2倍|Labra {0} casillas a la vez y da el doble de arcilla|Копает сразу {0} клетки, глины вдвое больше|Spit {0} tegels tegelijk, dubbel zoveel klei|Lockert {0} Felder auf einmal, doppelt so viel Ton
+Twice the stone, and sometimes Iron Ore|石头加倍，有时还有铁矿石|ได้หิน 2 เท่า บางครั้งได้แร่เหล็ก|돌 2배, 가끔 철광석|石が2倍、ときどき鉄鉱石も|El doble de piedra y a veces mineral de hierro|Вдвое больше камня, иногда железная руда|Dubbel zoveel steen, en soms ijzererts|Doppelt so viel Stein, manchmal Eisenerz
+2 to 4 Wood Logs, and sometimes Rare Wood|2 到 4 根原木，有时还有稀有木材|ได้ท่อนไม้ 2 ถึง 4 ท่อน บางครั้งได้ไม้หายาก|통나무 2~4개, 가끔 희귀 목재|丸太が2～4本、ときどき珍しい木材も|De 2 a 4 troncos y a veces madera rara|От 2 до 4 брёвен, иногда редкая древесина|2 tot 4 boomstammen, en soms zeldzaam hout|2 bis 4 Holzstämme, manchmal seltenes Holz
+2 to 4 Grass, and sometimes Special Fiber|2 到 4 份草，有时还有特殊纤维|ได้หญ้า 2 ถึง 4 กำ บางครั้งได้เส้นใยพิเศษ|풀 2~4개, 가끔 특수 섬유|草が2～4個、ときどき特別な繊維も|De 2 a 4 hierbas y a veces fibra especial|От 2 до 4 пучков травы, иногда особое волокно|2 tot 4 gras, en soms speciale vezel|2 bis 4 Gras, manchmal Spezialfaser
+Rare fish bite more often|稀有鱼更容易上钩|ปลาหายากกินเบ็ดบ่อยขึ้น|희귀한 물고기가 더 잘 묾|珍しい魚がかかりやすい|Los peces raros pican más|Редкая рыба клюёт чаще|Zeldzame vissen bijten vaker|Seltene Fische beißen öfter
+# ---- where things come from
+Make it at the bench, see its own page|在工作台制作，见其所在页|ทำที่โต๊ะคราฟ ดูหน้าของมัน|작업대에서 제작, 해당 쪽 참고|作業台で作る。そのページを見よう|Se fabrica en el taller, mira su página|Делается на верстаке, см. его страницу|Maak het aan de werkbank, zie de eigen pagina|An der Werkbank herstellen, siehe eigene Seite
+Rare: for clearing a dungeon floor, or from a raid boss|稀有：清空地牢楼层或击败来袭首领获得|หายาก: ได้จากการเคลียร์ชั้นดันเจี้ยน หรือจากบอสบุกเมือง|희귀: 던전 층 클리어 또는 습격 보스에게서|レア：ダンジョンの階をクリア、または襲ってくるボスから|Raro: al despejar un piso o de un jefe invasor|Редко: за этаж подземелья или с босса набега|Zeldzaam: voor een kerkerverdieping of van een aanvallende baas|Selten: für eine geschaffte Ebene oder von einem Angriffsboss
+Buy it at the {0}, {1} G|在{0}购买，{1} G|ซื้อที่{0} ราคา {1} G|{0}에서 구입, {1} G|{0}で買う、{1} G|Se compra en: {0}, {1} G|Купить: {0}, {1} G|Te koop bij: {0}, {1} G|Zu kaufen: {0}, {1} G
+any season|任何季节|ทุกฤดู|모든 계절|どの季節でも|cualquier estación|в любой сезон|elk seizoen|jede Jahreszeit
+{0} only|仅{0}|เฉพาะ{0}|{0}만|{0}だけ|solo {0}|только {0}|alleen {0}|nur {0}
+{0} or {1} only|仅{0}或{1}|เฉพาะ{0}หรือ{1}|{0} 또는 {1}만|{0}か{1}だけ|solo {0} o {1}|только {0} или {1}|alleen {0} of {1}|nur {0} oder {1}
+Plant {0}, {1} days, {2}|种植{0}，{1} 天，{2}|ปลูก{0} {1} วัน {2}|{0} 심기, {1}일, {2}|{0}を植える、{1}日、{2}|Planta: {0}, {1} días, {2}|Посадите: {0}, {1} дн., {2}|Plant {0}, {1} dagen, {2}|{0} pflanzen, {1} Tage, {2}
+Plant {0}, {1} day, {2}|种植{0}，{1} 天，{2}|ปลูก{0} {1} วัน {2}|{0} 심기, {1}일, {2}|{0}を植える、{1}日、{2}|Planta: {0}, {1} día, {2}|Посадите: {0}, {1} дн., {2}|Plant {0}, {1} dag, {2}|{0} pflanzen, {1} Tag, {2}
+Plant {0}, {1} days, {2}, needs Golden Scissors|种植{0}，{1} 天，{2}，需要金剪刀|ปลูก{0} {1} วัน {2} ต้องใช้กรรไกรทอง|{0} 심기, {1}일, {2}, 황금 가위 필요|{0}を植える、{1}日、{2}、金のハサミが必要|Planta: {0}, {1} días, {2}; hacen falta tijeras doradas|Посадите: {0}, {1} дн., {2}, нужны золотые ножницы|Plant {0}, {1} dagen, {2}, gouden schaar nodig|{0} pflanzen, {1} Tage, {2}, goldene Schere nötig
+Raise a {0} and collect from its pen|饲养{0}并从围栏收集|เลี้ยง{0}แล้วเก็บจากคอก|{0}을(를) 키워 우리에서 모으기|{0}を育てて囲いで集める|Cría: {0}, y recoge en su corral|Разводите: {0}, собирайте в загоне|Houd: {0}, en haal het uit het hok|Halten: {0}, im Gehege einsammeln
+Chop trees with a {0}|用{0}砍树|ตัดต้นไม้ด้วย{0}|{0}(으)로 나무 베기|{0}で木を切る|Tala árboles con: {0}|Рубите деревья: {0}|Hak bomen met: {0}|Bäume fällen mit: {0}
+Chop trees with an {0}|用{0}砍树|ตัดต้นไม้ด้วย{0}|{0}(으)로 나무 베기|{0}で木を切る|Tala árboles con: {0}|Рубите деревья: {0}|Hak bomen met: {0}|Bäume fällen mit: {0}
+Mine rocks with a {0}|用{0}挖石头|ขุดหินด้วย{0}|{0}(으)로 바위 캐기|{0}で岩をほる|Pica rocas con: {0}|Разбивайте камни: {0}|Hak rotsen met: {0}|Felsen abbauen mit: {0}
+Mine iron deposits in the forest with a {0}|用{0}开采森林里的铁矿|ขุดแร่เหล็กในป่าด้วย{0}|{0}(으)로 숲의 철광맥 캐기|{0}で森の鉄鉱脈をほる|Extrae hierro en el bosque con: {0}|Добывайте железо в лесу: {0}|Hak ijzer in het bos met: {0}|Eisen im Wald abbauen mit: {0}
+Cut tall grass with a {0}|用{0}割高草|เกี่ยวหญ้าสูงด้วย{0}|{0}(으)로 큰 풀 베기|{0}で背の高い草を刈る|Corta hierba alta con: {0}|Срезайте высокую траву: {0}|Maai hoog gras met: {0}|Hohes Gras schneiden mit: {0}
+Dig clay with a {0}|用{0}挖黏土|ขุดดินเหนียวด้วย{0}|{0}(으)로 점토 캐기|{0}で粘土をほる|Cava arcilla con: {0}|Копайте глину: {0}|Graaf klei met: {0}|Ton graben mit: {0}
+Sometimes in {0}, with a {1}|用{1}时，有时出自{0}|บางครั้งได้จาก{0} เมื่อใช้{1}|{1}(으)로 가끔 {0}에서|{1}なら、ときどき{0}から|A veces en {0}, con: {1}|Иногда ({0}), инструмент: {1}|Soms in {0}, met: {1}|Manchmal ({0}), mit: {1}
+Sometimes in {0}, with an {1}|用{1}时，有时出自{0}|บางครั้งได้จาก{0} เมื่อใช้{1}|{1}(으)로 가끔 {0}에서|{1}なら、ときどき{0}から|A veces en {0}, con: {1}|Иногда ({0}), инструмент: {1}|Soms in {0}, met: {1}|Manchmal ({0}), mit: {1}
+rocks|石头|ก้อนหิน|바위|岩|rocas|камни|rotsen|Felsen
+trees|树木|ต้นไม้|나무|木|árboles|деревья|bomen|Bäume
+tall grass|高草|หญ้าสูง|큰 풀|背の高い草|hierba alta|высокая трава|hoog gras|hohes Gras
+Fish at the lake|在湖边钓鱼|ตกปลาที่ทะเลสาบ|호수에서 낚시|湖で釣る|Pesca en el lago|Рыбачьте на озере|Vis bij het meer|Am See angeln
+Fish at the lake, a rare catch|在湖边钓鱼，稀有渔获|ตกปลาที่ทะเลสาบ ได้ยาก|호수에서 낚시, 드물게 잡힘|湖で釣る、めったに釣れない|Pesca en el lago, captura rara|Рыбачьте на озере, редкий улов|Vis bij het meer, zeldzame vangst|Am See angeln, seltener Fang
+Grows wild in the Rainy season, very rare|雨季野生，非常稀有|ขึ้นเองในฤดูฝน หายากมาก|장마철에 자생, 매우 희귀|雨季に自生、とても珍しい|Crece en las lluvias, muy raro|Растёт в сезон дождей, очень редко|Groeit in het regenseizoen, heel zeldzaam|Wächst wild in der Regenzeit, sehr selten
+Grows wild in the Rainy season|雨季野生|ขึ้นเองในฤดูฝน|장마철에 자생|雨季に自生|Crece en la temporada de lluvias|Растёт в сезон дождей|Groeit in het regenseizoen|Wächst wild in der Regenzeit
+Lies in the forest in Winter|冬天在森林里可以找到|หาได้ในป่าช่วงฤดูหนาว|겨울 숲에서 발견|冬の森で見つかる|Está en el bosque en invierno|Зимой лежит в лесу|Ligt 's winters in het bos|Liegt im Winter im Wald
+Dungeon floor {0}: {1}|地牢 {0} 层：{1}|ดันเจี้ยนชั้น {0}: {1}|던전 {0}층: {1}|ダンジョン{0}階：{1}|Mazmorra, piso {0}: {1}|Подземелье, этаж {0}: {1}|Kerker verdieping {0}: {1}|Dungeon Ebene {0}: {1}
+Dungeon floors {0}: {1}|地牢 {0} 层：{1}|ดันเจี้ยนชั้น {0}: {1}|던전 {0}층: {1}|ダンジョン{0}階：{1}|Mazmorra, pisos {0}: {1}|Подземелье, этажи {0}: {1}|Kerker verdiepingen {0}: {1}|Dungeon Ebenen {0}: {1}
+{0}, the boss of floor {1}|{0}（{1} 层首领）|{0} บอสชั้น {1}|{0} ({1}층 보스)|{0}（{1}階のボス）|{0}, jefe del piso {1}|{0}, босс этажа {1}|{0}, baas van verdieping {1}|{0}, Boss der Ebene {1}
+# ---- the hall of heroes
+Heroes|英雄|ฮีโร่|영웅|英雄|Héroes|Герои|Helden|Helden
+Active|使用中|ใช้อยู่|사용 중|使用中|Activo|Активен|Actief|Aktiv
+New!|新！|ใหม่!|신규!|新しい！|¡Nuevo!|Новый!|Nieuw!|Neu!
+Not met yet|尚未相遇|ยังไม่เคยเจอ|아직 만나지 못함|まだ出会っていない|Aún sin conocer|Ещё не встречен|Nog niet ontmoet|Noch nicht getroffen
+Calls heroes|召唤英雄|เรียกฮีโร่|영웅을 부름|英雄を呼ぶ|Llama a héroes|Зовёт героев|Roept helden|Ruft Helden
+Active now|正在使用|ใช้อยู่ตอนนี้|지금 사용 중|今使っている|En uso ahora|Сейчас активен|Nu actief|Jetzt aktiv
+Swap|更换|เปลี่ยน|교체|交代|Cambiar|Сменить|Wisselen|Wechseln
+Swap in {0}|{0} 后可更换|เปลี่ยนได้ในอีก {0}|{0} 뒤 교체|あと {0} で交代|Cambio en {0}|Смена через {0}|Wisselen over {0}|Wechsel in {0}
+How to unlock|如何解锁|วิธีปลดล็อก|해금 방법|解放のしかた|Cómo desbloquear|Как открыть|Hoe vrijspelen|So freischalten
+Pays 5% less in the shops|在商店少付 5%|ซื้อของในร้านถูกลง 5%|상점에서 5% 할인|店で5%安く買える|Paga un 5% menos en las tiendas|Платит в лавках на 5% меньше|Betaalt 5% minder in winkels|Zahlt in Läden 5% weniger
+Takes 10% less damage|受到的伤害减少 10%|รับความเสียหายน้อยลง 10%|받는 피해 10% 감소|受けるダメージ -10%|Recibe un 10% menos de daño|Получает на 10% меньше урона|Krijgt 10% minder schade|Erleidet 10% weniger Schaden
+Waits 20% less between shots|射击间隔缩短 20%|ยิงได้ถี่ขึ้น 20%|공격 간격 20% 감소|撃つ間隔が20%短い|Espera un 20% menos entre disparos|Между выстрелами ждёт на 20% меньше|Wacht 20% korter tussen schoten|Wartet 20% kürzer zwischen Schüssen
+Deals 15% more damage|伤害提高 15%|สร้างความเสียหายเพิ่ม 15%|주는 피해 15% 증가|与えるダメージ +15%|Hace un 15% más de daño|Наносит на 15% больше урона|Doet 15% meer schade|Verursacht 15% mehr Schaden
+Hits heal 5% HP, every 8 seconds|命中时恢复 5% HP，每 8 秒一次|ตีโดนฟื้น HP 5% ทุก 8 วินาที|명중 시 HP 5% 회복, 8초마다|当てると HP 5%回復、8秒ごと|Sus golpes curan un 5% de HP, cada 8 segundos|Удары лечат 5% HP, раз в 8 секунд|Treffers herstellen 5% HP, elke 8 seconden|Treffer heilen 5% HP, alle 8 Sekunden
+1 hit in 4 deals 50% more|每 4 次攻击有 1 次伤害 +50%|ตี 4 ครั้งมี 1 ครั้งแรงขึ้น 50%|4번 중 1번은 피해 50% 증가|4回に1回、ダメージ +50%|1 de cada 4 golpes hace un 50% más|Каждый 4-й удар сильнее на 50%|1 op de 4 treffers doet 50% meer|Jeder 4. Treffer macht 50% mehr
+Burns foes and drinks 5% of the damage|灼烧敌人并吸取 5% 伤害|เผาศัตรูและดูดเลือด 5% ของความเสียหาย|적을 태우고 피해의 5%를 흡수|敵を燃やし、ダメージの5%を吸う|Quema enemigos y absorbe el 5% del daño|Поджигает врагов и забирает 5% урона|Verbrandt vijanden en drinkt 5% van de schade|Verbrennt Feinde und trinkt 5% des Schadens
+{0} of {1} heroes|英雄 {0}/{1}|ฮีโร่ {0} จาก {1}|영웅 {0}/{1}|英雄 {0}/{1}|{0} de {1} héroes|Героев: {0} из {1}|{0} van {1} helden|{0} von {1} Helden
+Everyone has answered. There is nobody left to call.|所有人都已回应，没有人可以召唤了。|ทุกคนตอบรับแล้ว ไม่เหลือใครให้เรียก|모두가 응답했습니다. 더 부를 영웅이 없습니다.|全員が答えてくれた。もう呼べる英雄はいない。|Todos han respondido. Ya no queda nadie a quien llamar.|Все откликнулись. Звать больше некого.|Iedereen heeft geantwoord. Er is niemand meer om te roepen.|Alle sind gekommen. Es gibt niemanden mehr zu rufen.
+You carry 1 Boss Heart.|你带着 1 颗首领之心。|คุณมีหัวใจบอส 1 ดวง|보스의 심장 1개를 갖고 있습니다.|ボスの心臓を1つ持っている。|Llevas 1 corazón de jefe.|У вас 1 сердце босса.|Je hebt 1 baashart.|Du hast 1 Bossherz.
+You carry {0} Boss Hearts.|你带着 {0} 颗首领之心。|คุณมีหัวใจบอส {0} ดวง|보스의 심장 {0}개를 갖고 있습니다.|ボスの心臓を{0}つ持っている。|Llevas {0} corazones de jefe.|Сердец босса у вас: {0}.|Je hebt {0} baasharten.|Du hast {0} Bossherzen.
+Bring her a Boss Heart at the Night Market, and a hero may answer.|在夜市把首领之心交给她，也许会有英雄回应。|นำหัวใจบอสไปให้เธอที่ตลาดกลางคืน แล้วอาจมีฮีโร่ตอบรับ|야시장에서 그녀에게 보스의 심장을 주면 영웅이 응답할지도 모릅니다.|夜市で彼女にボスの心臓を渡すと、英雄が答えてくれるかもしれない。|Llévale un corazón de jefe al mercado nocturno y quizá responda un héroe.|Отнесите ей сердце босса на ночной рынок, и, может быть, откликнется герой.|Breng haar een baashart op de nachtmarkt, en misschien antwoordt er een held.|Bring ihr auf dem Nachtmarkt ein Bossherz, dann antwortet vielleicht ein Held.
+Win her trust first: 10 hearts.|先赢得她的信任：10 颗心。|ทำให้เธอไว้ใจก่อน: 10 หัวใจ|먼저 신뢰를 얻으세요: 하트 10개.|まず信頼を得よう：ハート10。|Primero gánate su confianza: 10 corazones.|Сначала завоюйте доверие: 10 сердец.|Win eerst haar vertrouwen: 10 hartjes.|Gewinne erst ihr Vertrauen: 10 Herzen.
+Then bring her a Boss Heart at the Night Market.|然后在夜市把首领之心交给她。|แล้วนำหัวใจบอสไปให้เธอที่ตลาดกลางคืน|그다음 야시장에서 보스의 심장을 주세요.|それから夜市でボスの心臓を渡そう。|Luego llévale un corazón de jefe al mercado nocturno.|Потом отнесите ей сердце босса на ночной рынок.|Breng haar dan een baashart op de nachtmarkt.|Bring ihr dann auf dem Nachtmarkt ein Bossherz.
+# ---- rewards of a road
+Next, Lv.{0}: {1}|下一个，{0} 级：{1}|ต่อไป Lv.{0}: {1}|다음 Lv.{0}: {1}|次は Lv.{0}：{1}|Siguiente, nv.{0}: {1}|Дальше, ур.{0}: {1}|Hierna, Lv.{0}: {1}|Als Nächstes, Lv.{0}: {1}
+Every reward of this road is yours.|这条路上的奖励已全部获得。|รับรางวัลเส้นทางนี้ครบแล้ว|이 길의 보상을 모두 얻었습니다.|この道の報酬はすべて手に入れた。|Todos los premios de este camino son tuyos.|Все награды этого пути ваши.|Alle beloningen van deze weg zijn van jou.|Alle Preise dieses Weges gehören dir.
+Lv.{0}, yours: {1}|{0} 级，已获得：{1}|Lv.{0} ได้แล้ว: {1}|Lv.{0}, 획득: {1}|Lv.{0}、獲得ずみ：{1}|Nv.{0}, tuyo: {1}|Ур.{0}, получено: {1}|Lv.{0}, van jou: {1}|Lv.{0}, erhalten: {1}
+Lv.{0}: {1}|{0} 级：{1}|Lv.{0}: {1}|Lv.{0}: {1}|Lv.{0}：{1}|Nv.{0}: {1}|Ур.{0}: {1}|Lv.{0}: {1}|Lv.{0}: {1}
+{0}% chance of a double harvest|{0}% 几率双倍收获|โอกาส {0}% ได้ผลผลิต 2 เท่า|{0}% 확률로 두 배 수확|{0}%で収穫2倍|{0}% de probabilidad de cosecha doble|{0}% шанс двойного урожая|{0}% kans op dubbele oogst|{0}% Chance auf doppelte Ernte
+crops need {0}% less time to grow|作物生长时间缩短 {0}%|พืชโตเร็วขึ้น {0}%|작물 성장 시간 {0}% 감소|作物の成長が{0}%早い|los cultivos tardan un {0}% menos|растения растут на {0}% быстрее|gewassen groeien {0}% sneller|Pflanzen wachsen {0}% schneller
+Golden Harvest, every harvest x{0}|黄金丰收，每次收获 x{0}|เก็บเกี่ยวทองคำ ผลผลิตทุกครั้ง x{0}|황금 수확, 모든 수확 x{0}|黄金の収穫、いつも x{0}|Cosecha dorada: siempre x{0}|Золотой урожай: всегда x{0}|Gouden oogst: elke oogst x{0}|Goldene Ernte: jede Ernte x{0}
++{0}% chance of a rare fish|稀有鱼几率 +{0}%|โอกาสได้ปลาหายาก +{0}%|희귀 물고기 확률 +{0}%|珍しい魚の確率 +{0}%|+{0}% de probabilidad de pez raro|+{0}% к шансу редкой рыбы|+{0}% kans op een zeldzame vis|+{0}% Chance auf seltenen Fisch
+fish bite after {0}% less time|鱼上钩时间缩短 {0}%|ปลากินเบ็ดเร็วขึ้น {0}%|입질 대기 시간 {0}% 감소|魚が{0}%早くかかる|los peces pican un {0}% antes|рыба клюёт на {0}% быстрее|vissen bijten {0}% sneller|Fische beißen {0}% schneller
++{0}% chance of a legendary fish|传说鱼几率 +{0}%|โอกาสได้ปลาตำนาน +{0}%|전설 물고기 확률 +{0}%|伝説の魚の確率 +{0}%|+{0}% de probabilidad de pez legendario|+{0}% к шансу легендарной рыбы|+{0}% kans op een legendarische vis|+{0}% Chance auf legendären Fisch
+{0}% more {1} EXP|{1}经验 +{0}%|EXP {1} +{0}%|{1} 경험치 +{0}%|{1}の経験値 +{0}%|+{0}% de EXP: {1}|+{0}% опыта: {1}|{0}% meer EXP: {1}|{0}% mehr EP: {1}
+Farming|种植|ทำฟาร์ม|농사|農業|agricultura|фермерство|boerenwerk|Landwirtschaft
+Fishing|钓鱼|ตกปลา|낚시|釣り|pesca|рыбалка|vissen|Angeln
+{0} (with Hero Lv.{1})|{0}（需英雄 {1} 级）|{0} (ฮีโร่ต้อง Lv.{1})|{0} (영웅 Lv.{1} 필요)|{0}（英雄 Lv.{1} が必要）|{0} (con héroe nv.{1})|{0} (нужен герой ур.{1})|{0} (met held Lv.{1})|{0} (mit Held Lv.{1})
+# ---- the item card
+Sell price|售价|ราคาขาย|판매가|売値|Precio de venta|Цена продажи|Verkoopprijs|Verkaufspreis
+NPC price|商店价|ราคาในร้าน|상점 가격|店の値段|Precio en tienda|Цена в лавке|Winkelprijs|Ladenpreis
+Shop price|商店价格|ราคาในร้าน|상점 가격|店の値段|Precio en tienda|Цена в лавке|Winkelprijs|Ladenpreis
+Upgrade tier|升级等级|ขั้นอัปเกรด|강화 단계|アップグレード段階|Nivel de mejora|Уровень улучшения|Upgradeniveau|Ausbaustufe
+Footprint|占地|ขนาดพื้นที่|차지하는 칸|広さ|Espacio|Место|Oppervlak|Fläche
+Restore HP|恢复 HP|ฟื้น HP|HP 회복|HP 回復|Recupera HP|Лечит HP|Herstelt HP|Heilt HP
+Restore Stamina|恢复体力|ฟื้นพลังกาย|기력 회복|スタミナ回復|Recupera energía|Возвращает силы|Herstelt energie|Stellt Ausdauer her
+Stamina|体力|พลังกาย|기력|スタミナ|Energía|Силы|Energie|Ausdauer
+Buff ATK|攻击提升|เพิ่มโจมตี|공격 상승|攻撃アップ|Más ataque|Бонус атаки|Bonus aanval|Bonus Angriff
+Buff DEF|防御提升|เพิ่มป้องกัน|방어 상승|防御アップ|Más defensa|Бонус защиты|Bonus verdediging|Bonus Abwehr
+Buff Speed|速度提升|เพิ่มความเร็ว|속도 상승|速さアップ|Más velocidad|Бонус скорости|Bonus snelheid|Bonus Tempo
+Buff Crit|暴击提升|เพิ่มคริติคอล|치명타 상승|会心アップ|Más crítico|Бонус крита|Bonus kritiek|Bonus Kritisch
+Income/day|每日收入|รายได้/วัน|하루 수입|収入/日|Ingresos/día|Доход/день|Inkomsten/dag|Einnahmen/Tag
+Opex/day|每日开支|ค่าดูแล/วัน|하루 유지비|維持費/日|Gastos/día|Расходы/день|Kosten/dag|Kosten/Tag
+Payback|回本|คืนทุน|회수|元が取れるまで|Se amortiza|Окупаемость|Terugverdiend|Rückzahlung
+Also|另外|นอกจากนี้|추가|さらに|También|Ещё|Ook|Außerdem
+Product|产物|ผลผลิต|생산물|とれるもの|Producto|Продукт|Product|Produkt
+none|无|ไม่มี|없음|なし|nada|нет|geen|keine
+Quantity|数量|จำนวน|수량|数|Cantidad|Количество|Aantal|Anzahl
+Owned|拥有|มีอยู่|보유|所持|Tienes|Есть|In bezit|Im Besitz
+# ---- what a meal does, as on its card
++{0}% ATK|攻击 +{0}%|โจมตี +{0}%|공격 +{0}%|攻撃 +{0}%|Ataque +{0}%|Атака +{0}%|Aanval +{0}%|Angriff +{0}%
++{0}% DEF|防御 +{0}%|ป้องกัน +{0}%|방어 +{0}%|防御 +{0}%|Defensa +{0}%|Защита +{0}%|Verdediging +{0}%|Abwehr +{0}%
++{0}% Speed|速度 +{0}%|ความเร็ว +{0}%|속도 +{0}%|速さ +{0}%|Velocidad +{0}%|Скорость +{0}%|Snelheid +{0}%|Tempo +{0}%
+Attack Boost|攻击提升|เพิ่มพลังโจมตี|공격 강화|攻撃アップ|Más ataque|Усиление атаки|Meer aanval|Mehr Angriff
+Defense Boost|防御提升|เพิ่มพลังป้องกัน|방어 강화|防御アップ|Más defensa|Усиление защиты|Meer verdediging|Mehr Abwehr
+Speed Boost|速度提升|เพิ่มความเร็ว|속도 강화|速さアップ|Más velocidad|Ускорение|Meer snelheid|Mehr Tempo

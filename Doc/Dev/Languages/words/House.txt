@@ -1,0 +1,70 @@
+# English|zh-Hans|th|ko|ja|es|ru|nl|de
+# ---- decorations
+Robin Decorations|Robin 装饰|ของแต่งร้าน Robin|Robin의 장식|Robin の飾り|Adornos de Robin|Украшения Robin|Versiering van Robin|Robins Dekoration
+Robin Decorations — {0}|Robin 装饰 — {0}|ของแต่งร้าน Robin — {0}|Robin의 장식 — {0}|Robin の飾り — {0}|Adornos de Robin — {0}|Украшения Robin — {0}|Versiering van Robin — {0}|Robins Dekoration — {0}
+Robin Decorations — {0} (empty)|Robin 装饰 — {0}（空）|ของแต่งร้าน Robin — {0} (ว่าง)|Robin의 장식 — {0} (비어 있음)|Robin の飾り — {0}（空）|Adornos de Robin — {0} (vacío)|Украшения Robin — {0} (пусто)|Versiering van Robin — {0} (leeg)|Robins Dekoration — {0} (leer)
+Exit your house to place outdoor farm decorations.|走出家门才能放置户外农场装饰。|ออกจากบ้านก่อน จึงจะวางของแต่งฟาร์มได้|야외 장식을 놓으려면 집 밖으로 나가세요.|屋外の飾りは家の外に出て置こう。|Sal de casa para colocar adornos de la granja.|Выйдите из дома, чтобы поставить украшения фермы.|Ga naar buiten om boerderijversiering te plaatsen.|Geh nach draußen, um Hofdekoration aufzustellen.
+Facing {0} deg|朝向 {0} 度|หันไป {0} องศา|방향 {0}도|向き {0}度|Orientación {0}°|Поворот {0}°|Richting {0}°|Ausrichtung {0}°
+Rotated — facing {0} deg|已旋转，朝向 {0} 度|หมุนแล้ว หันไป {0} องศา|돌림: 방향 {0}도|回した：向き {0}度|Girado: {0}°|Повёрнуто: {0}°|Gedraaid: {0}°|Gedreht: {0}°
+RMB rotate|右键旋转|คลิกขวาหมุน|우클릭 회전|右クリックで回す|Clic derecho: girar|Правый щелчок: повернуть|Rechtsklik: draaien|Rechtsklick: drehen
+LMB place|左键放置|คลิกซ้ายวาง|좌클릭 놓기|左クリックで置く|Clic: colocar|Щелчок: поставить|Klik: plaatsen|Klick: aufstellen
+RMB again|再按右键|คลิกขวาอีกครั้ง|다시 우클릭|もう一度右クリック|Clic derecho otra vez|Ещё правый щелчок|Nog eens rechtsklikken|Nochmal Rechtsklick
+LMB to place|左键放置|คลิกซ้ายเพื่อวาง|좌클릭으로 놓기|左クリックで置く|Clic para colocar|Щелчок, чтобы поставить|Klik om te plaatsen|Klick zum Aufstellen
+Green ghost follows mouse|绿色影子跟随鼠标|เงาสีเขียวตามเมาส์|초록 그림자가 마우스를 따라감|緑の影がマウスについてくる|La sombra verde sigue al ratón|Зелёная тень следует за мышью|Groene schim volgt de muis|Grüner Schatten folgt der Maus
+LMB place on Main|左键放在农场上|คลิกซ้ายวางในฟาร์ม|좌클릭으로 농장에 놓기|左クリックで農場に置く|Clic: colocar en la granja|Щелчок: поставить на ферме|Klik: plaatsen op de boerderij|Klick: auf dem Hof aufstellen
+Purchased {0}! Press Tab → Farm category to view and place.|买到了{0}！按 Tab → 农场分类查看并放置。|ซื้อ{0}แล้ว! กด Tab → หมวดฟาร์ม เพื่อดูและวาง|{0} 구매! Tab → 농장 항목에서 보고 놓으세요.|{0}を買った！ Tab →「農場」で見て置こう。|¡Comprado: {0}! Pulsa Tab → Granja para verlo y colocarlo.|Куплено: {0}! Tab → «Ферма», чтобы посмотреть и поставить.|{0} gekocht! Druk op Tab → Boerderij om het te plaatsen.|{0} gekauft! Tab → Hof zum Ansehen und Aufstellen.
+Purchased {0}! Press Tab → House category to view and place.|买到了{0}！按 Tab → 房屋分类查看并放置。|ซื้อ{0}แล้ว! กด Tab → หมวดบ้าน เพื่อดูและวาง|{0} 구매! Tab → 집 항목에서 보고 놓으세요.|{0}を買った！ Tab →「家」で見て置こう。|¡Comprado: {0}! Pulsa Tab → Casa para verlo y colocarlo.|Куплено: {0}! Tab → «Дом», чтобы посмотреть и поставить.|{0} gekocht! Druk op Tab → Huis om het te plaatsen.|{0} gekauft! Tab → Haus zum Ansehen und Aufstellen.
+Equip a Shovel first (right-click it in bag)|先装备铲子（在背包里右键点击）|ถือพลั่วก่อน (คลิกขวาในกระเป๋า)|먼저 삽을 드세요 (가방에서 우클릭)|先にシャベルを持とう（かばんで右クリック）|Equipa antes la pala (clic derecho en la bolsa)|Сначала возьмите лопату (правый щелчок в сумке)|Neem eerst een schep (rechtsklik in de tas)|Nimm zuerst eine Schaufel (Rechtsklick in der Tasche)
+Need a Shovel equipped to remove decoration|移除装饰需要装备铲子|ต้องถือพลั่วเพื่อรื้อของแต่ง|장식을 치우려면 삽이 필요합니다|飾りを片づけるにはシャベルが必要|Hace falta la pala para quitar adornos|Чтобы убрать украшение, нужна лопата|Je hebt een schep nodig om versiering weg te halen|Zum Entfernen der Dekoration brauchst du eine Schaufel
+{0} is house furniture. Enter your house and press Tab to place it.|{0}是室内家具。进屋后按 Tab 放置。|{0}เป็นเฟอร์นิเจอร์ในบ้าน เข้าบ้านแล้วกด Tab เพื่อวาง|{0}: 집 안 가구입니다. 집에 들어가 Tab으로 놓으세요.|{0}は家の家具です。家に入って Tab で置こう。|{0} es un mueble de interior. Entra en casa y pulsa Tab.|{0}: мебель для дома. Войдите в дом и нажмите Tab.|{0} is een meubel voor binnen. Ga naar binnen en druk op Tab.|{0} ist ein Möbel fürs Haus. Geh hinein und drücke Tab.
+Enter your house, press Tab, choose House, then select furniture to place.|进屋，按 Tab，选择“房屋”，再选要放置的家具。|เข้าบ้าน กด Tab เลือกบ้าน แล้วเลือกเฟอร์นิเจอร์ที่จะวาง|집에 들어가 Tab을 누르고 집을 고른 뒤 가구를 선택하세요.|家に入って Tab を押し、「家」を選んで家具を選ぼう。|Entra en casa, pulsa Tab, elige Casa y el mueble.|Войдите в дом, нажмите Tab, выберите «Дом» и мебель.|Ga naar binnen, druk op Tab, kies Huis en dan een meubel.|Geh ins Haus, drücke Tab, wähle Haus und dann ein Möbel.
+Decoration systems unavailable.|装饰功能无法使用。|ระบบตกแต่งใช้ไม่ได้|장식 기능을 쓸 수 없습니다.|飾りつけが使えません。|La decoración no está disponible.|Украшения недоступны.|Versiering niet beschikbaar.|Dekoration nicht verfügbar.
+You don't own that furniture item.|你没有这件家具。|คุณยังไม่มีเฟอร์นิเจอร์ชิ้นนี้|이 가구가 없습니다.|その家具は持っていません。|No tienes ese mueble.|У вас нет этой мебели.|Dat meubel heb je niet.|Dieses Möbelstück besitzt du nicht.
+Q/R rotate|Q/R 旋转|Q/R หมุน|Q/R 회전|Q/R で回す|Q/R: girar|Q/R: повернуть|Q/R: draaien|Q/R: drehen
+LMB move/place|左键移动/放置|คลิกซ้ายย้าย/วาง|좌클릭 옮기기/놓기|左クリックで動かす・置く|Clic: mover/colocar|Щелчок: взять/поставить|Klik: verplaatsen/neerzetten|Klick: bewegen/abstellen
+RMB cancel/store|右键取消/收起|คลิกขวายกเลิก/เก็บ|우클릭 취소/넣기|右クリックでやめる・しまう|Clic derecho: cancelar/guardar|Правый щелчок: отмена/убрать|Rechtsklik: annuleren/opbergen|Rechtsklick: abbrechen/wegräumen
+Farm (outdoor)|农场（户外）|ฟาร์ม (กลางแจ้ง)|농장 (야외)|農場（屋外）|Granja (exterior)|Ферма (снаружи)|Boerderij (buiten)|Hof (draußen)
+House (interior)|房屋（室内）|บ้าน (ในบ้าน)|집 (실내)|家（屋内）|Casa (interior)|Дом (внутри)|Huis (binnen)|Haus (drinnen)
+House|房屋|บ้าน|집|家|Casa|Дом|Huis|Haus
+Place (in house)|放置（在屋内）|วาง (ในบ้าน)|놓기 (집 안)|置く（家の中）|Colocar (en casa)|Поставить (в доме)|Plaatsen (in huis)|Aufstellen (im Haus)
+icon/name = detail|图标/名称 = 详情|รูป/ชื่อ = รายละเอียด|그림/이름 = 상세|絵・名前 = くわしく|icono/nombre = detalle|значок/имя = подробнее|plaatje/naam = details|Bild/Name = Details
+Tab toggles panel|Tab 开关面板|Tab เปิดปิดหน้าต่าง|Tab으로 창 열고 닫기|Tab で開閉|Tab abre y cierra|Tab — открыть/закрыть|Tab opent en sluit|Tab öffnet/schließt
+Place -> RMB rotate|放置 -> 右键旋转|วาง -> คลิกขวาหมุน|놓기 -> 우클릭 회전|置く -> 右クリックで回す|Colocar -> clic derecho gira|Поставить -> правый щелчок вертит|Plaatsen -> rechtsklik draait|Aufstellen -> Rechtsklick dreht
+green ghost|绿色影子|เงาสีเขียว|초록 그림자|緑の影|sombra verde|зелёная тень|groene schim|grüner Schatten
+Place|放置|วาง|놓기|置く|Colocar|Поставить|Plaatsen|Aufstellen
+View|查看|ดู|보기|見る|Ver|Смотреть|Bekijken|Ansehen
+# ---- the house
+WARDROBE  (E)|衣柜  (E)|ตู้เสื้อผ้า  (E)|옷장  (E)|衣装だんす  (E)|ARMARIO  (E)|ШКАФ  (E)|KLEDINGKAST  (E)|SCHRANK  (E)
+BED  (E)|床  (E)|เตียง  (E)|침대  (E)|ベッド  (E)|CAMA  (E)|КРОВАТЬ  (E)|BED  (E)|BETT  (E)
+EXIT  (E)|出口  (E)|ทางออก  (E)|나가기  (E)|出口  (E)|SALIDA  (E)|ВЫХОД  (E)|UITGANG  (E)|AUSGANG  (E)
+Bed|床|เตียง|침대|ベッド|Cama|Кровать|Bed|Bett
+Tier {0}|{0} 级|ขั้น {0}|{0}단계|{0}段階|Nivel {0}|Уровень {0}|Niveau {0}|Stufe {0}
+House tier system unavailable.|房屋升级无法使用。|ระบบขยายบ้านใช้ไม่ได้|집 확장 기능을 쓸 수 없습니다.|家の増築が使えません。|La ampliación de la casa no está disponible.|Расширение дома недоступно.|Huisuitbreiding niet beschikbaar.|Hausausbau nicht verfügbar.
+House is already at max tier.|房屋已是最高级。|บ้านถึงขั้นสูงสุดแล้ว|집이 이미 최고 단계입니다.|家はもう最高段階です。|La casa ya está al máximo.|Дом уже максимального уровня.|Het huis is al op het hoogste niveau.|Das Haus ist bereits voll ausgebaut.
+No upgrade cost configured.|未设置升级费用。|ยังไม่ได้ตั้งราคาอัปเกรด|업그레이드 비용이 정해지지 않았습니다.|アップグレード費が決まっていません。|Sin coste de mejora definido.|Стоимость улучшения не задана.|Geen upgradekosten ingesteld.|Keine Ausbaukosten festgelegt.
+Could not advance tier.|无法升级。|ขยับขั้นไม่สำเร็จ|단계를 올릴 수 없습니다.|段階を上げられません。|No se pudo subir de nivel.|Не удалось повысить уровень.|Kon het niveau niet verhogen.|Stufe konnte nicht erhöht werden.
+House upgraded to tier {0}|房屋已升到 {0} 级|บ้านขยายเป็นขั้น {0} แล้ว|집이 {0}단계가 되었습니다|家が{0}段階になった|La casa sube a nivel {0}|Дом улучшен до уровня {0}|Huis uitgebreid naar niveau {0}|Haus auf Stufe {0} ausgebaut
+{0} loves that!|{0}好喜欢！|{0}ชอบมากเลย!|{0}이(가) 정말 좋아합니다!|{0}は大よろこび！|¡A {0} le encanta!|{0} в восторге!|{0} vindt dat heerlijk!|{0} liebt das!
+Only weapons and armor can be stored in the wardrobe.|衣柜只能存放武器和防具。|ตู้เสื้อผ้าเก็บได้เฉพาะอาวุธและชุดเกราะ|옷장에는 무기와 방어구만 넣을 수 있습니다.|衣装だんすには武器と防具だけしまえます。|En el armario solo caben armas y armaduras.|В шкаф можно класть только оружие и броню.|In de kledingkast passen alleen wapens en uitrusting.|In den Schrank passen nur Waffen und Rüstung.
+Hero bag or wardrobe unavailable.|英雄背包或衣柜无法使用。|ใช้กระเป๋าฮีโร่หรือตู้เสื้อผ้าไม่ได้|영웅 가방이나 옷장을 쓸 수 없습니다.|英雄のかばんか衣装だんすが使えません。|Bolsa o armario no disponibles.|Сумка героя или шкаф недоступны.|Heldentas of kledingkast niet beschikbaar.|Heldentasche oder Schrank nicht verfügbar.
+Not in hero bag (I).|不在英雄背包里（I）。|ไม่มีในกระเป๋าฮีโร่ (I)|영웅 가방에 없습니다 (I).|英雄のかばんにありません（I）。|No está en la bolsa del héroe (I).|Нет в сумке героя (I).|Niet in de heldentas (I).|Nicht in der Heldentasche (I).
+Home wardrobe full.|家中衣柜已满。|ตู้เสื้อผ้าเต็ม|옷장이 가득 찼습니다.|衣装だんすがいっぱいです。|El armario está lleno.|Шкаф полон.|De kledingkast is vol.|Der Schrank ist voll.
+Deposited to home wardrobe.|已放进家中衣柜。|เก็บเข้าตู้เสื้อผ้าแล้ว|옷장에 넣었습니다.|衣装だんすにしまった。|Guardado en el armario.|Убрано в шкаф.|In de kledingkast gelegd.|In den Schrank gelegt.
+Not in home wardrobe.|不在家中衣柜里。|ไม่มีในตู้เสื้อผ้า|옷장에 없습니다.|衣装だんすにありません。|No está en el armario.|Нет в шкафу.|Niet in de kledingkast.|Nicht im Schrank.
+Moved to hero bag (I).|已移到英雄背包（I）。|ย้ายเข้ากระเป๋าฮีโร่แล้ว (I)|영웅 가방으로 옮겼습니다 (I).|英雄のかばんに移した（I）。|Pasado a la bolsa del héroe (I).|Перемещено в сумку героя (I).|Naar de heldentas verplaatst (I).|In die Heldentasche gelegt (I).
+# ---- the news on the television
+Weather outlook: calm.|天气展望：平静。|แนวโน้มอากาศ: สงบ|날씨 전망: 잔잔함.|天気の見通し：おだやか。|Pronóstico: tranquilo.|Прогноз погоды: спокойно.|Weersverwachting: rustig.|Wetteraussichten: ruhig.
+Check today's sell quote at the shop.|去商店看看今天的收购价。|เช็กราคารับซื้อวันนี้ที่ร้าน|가게에서 오늘의 매입가를 확인하세요.|今日の買い取り価格は店で確認を。|Mira en la tienda los precios de hoy.|Узнайте сегодняшние цены в лавке.|Bekijk de verkoopprijzen van vandaag in de winkel.|Schau im Laden nach den heutigen Ankaufspreisen.
+Coming up: festival prep, dungeon notices, and merchant gossip.|接下来：节庆准备、地牢公告和商人八卦。|ช่วงต่อไป: เตรียมงานเทศกาล ข่าวดันเจี้ยน และเรื่องเล่าพ่อค้า|다음 소식: 축제 준비, 던전 공지, 상인 소문.|このあと：お祭りの準備、ダンジョン情報、商人のうわさ話。|A continuación: fiestas, avisos de la mazmorra y cotilleos.|Далее: праздник, вести из подземелья и сплетни.|Straks: het festival, kerkernieuws en roddels.|Gleich: Festvorbereitung, Dungeon-Meldungen und Klatsch.
+Weather today: {0}|今日天气：{0}|อากาศวันนี้: {0}|오늘의 날씨: {0}|今日の天気：{0}|El tiempo de hoy: {0}|Погода сегодня: {0}|Weer vandaag: {0}|Wetter heute: {0}
+walking x{0}|行走 x{0}|เดิน x{0}|걷기 x{0}|歩く速さ x{0}|andar x{0}|ходьба x{0}|lopen x{0}|Gehen x{0}
+farm work stamina x{0}|农活体力 x{0}|พลังกายงานฟาร์ม x{0}|농사 기력 x{0}|農作業のスタミナ x{0}|energía en la granja x{0}|силы на ферме x{0}|energie boerderijwerk x{0}|Ausdauer bei Hofarbeit x{0}
+Outdoors: no weather effects.|户外：天气没有影响。|กลางแจ้ง: อากาศไม่มีผล|야외: 날씨 영향 없음.|屋外：天気の影響なし。|Al aire libre: sin efectos del tiempo.|На улице: погода не влияет.|Buiten: geen invloed van het weer.|Draußen: keine Wetterwirkung.
+Outdoors: {0}|户外：{0}|กลางแจ้ง: {0}|야외: {0}|屋外：{0}|Al aire libre: {0}|На улице: {0}|Buiten: {0}|Draußen: {0}
+The rain waters your crops.|雨水会浇灌你的作物。|ฝนช่วยรดน้ำพืชให้คุณ|비가 작물에 물을 줍니다.|雨が作物に水をやってくれる。|La lluvia riega tus cultivos.|Дождь поливает ваши посевы.|De regen geeft je gewassen water.|Der Regen gießt deine Pflanzen.
+Watering uses {0} can charges.|浇水消耗 {0} 格水量。|รดน้ำใช้น้ำในบัว {0} หน่วย|물 주기에 물 {0}칸을 씁니다.|水やり1回で水を{0}使う。|Regar gasta {0} cargas de la regadera.|Полив тратит воды из лейки: {0}.|Water geven kost {0} gieterladingen.|Gießen verbraucht {0} Ladungen.
+Magic Fruit can be planted today.|今天可以种植魔法果实。|วันนี้ปลูกผลไม้วิเศษได้|오늘은 마법 열매를 심을 수 있습니다.|今日は魔法の果実を植えられる。|Hoy se puede plantar la fruta mágica.|Сегодня можно сажать волшебный плод.|Vandaag kun je toverfruit planten.|Heute kann man Zauberfrüchte pflanzen.
+The Kappa may appear in the forest tonight.|今晚河童可能会出现在森林里。|คืนนี้กัปปะอาจโผล่ในป่า|오늘 밤 숲에 캇파가 나타날지도 모릅니다.|今夜は森にカッパが出るかも。|Esta noche puede aparecer el kappa en el bosque.|Сегодня ночью в лесу может появиться каппа.|Vannacht verschijnt de kappa misschien in het bos.|Heute Nacht zeigt sich vielleicht der Kappa im Wald.
+Crops may catch fungus tomorrow: Fungicide at the {0}|明天作物可能长真菌：杀菌剂在{0}|พรุ่งนี้พืชอาจติดเชื้อรา: ซื้อยากำจัดเชื้อราที่{0}|내일 작물에 곰팡이가 필 수 있음: 살균제는 {0}|明日は作物にカビが出るかも：殺菌剤は{0}|Mañana puede haber hongos: fungicida en {0}|Завтра возможен грибок. Фунгицид: {0}|Morgen kans op schimmel: fungicide bij {0}|Morgen droht Pilzbefall: Fungizid gibt es hier: {0}
+Heavy rain favors golden mushrooms in new forest spawns.|暴雨时森林里更容易长出金蘑菇。|ฝนหนักทำให้ในป่ามีเห็ดทองขึ้นมากขึ้น|폭우가 오면 숲에 황금 버섯이 더 잘 납니다.|大雨のあとは森に金色のキノコが生えやすい。|La lluvia fuerte favorece las setas doradas en el bosque.|После ливня в лесу чаще растут золотые грибы.|Zware regen geeft meer gouden paddenstoelen in het bos.|Starkregen lässt im Wald mehr goldene Pilze wachsen.
+Freezing weather favors ice fish in new forest spawns.|严寒天气更容易出现冰鱼。|อากาศหนาวจัดทำให้มีปลาน้ำแข็งมากขึ้น|혹한에는 얼음 물고기가 더 잘 나옵니다.|厳しい寒さでは氷の魚が出やすい。|El frío extremo favorece los peces de hielo.|В мороз чаще попадается ледяная рыба.|Vrieskou geeft meer ijsvissen.|Eiseskälte bringt mehr Eisfische.
