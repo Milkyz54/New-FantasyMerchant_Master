@@ -12,19 +12,28 @@ namespace FantasyMerchant.Sounds
         public const int NearFoot = 1, FarFoot = 5;
         public const string Grass = "step_grass", Sand = "step_sand", Wood = "step_wood", Stone = "step_stone", Snow = "step_snow";
         private const float FarLoud = .6f;                                      // tip, tap: two that are the same would drum
+        private const float Leap = 1.5f;                                        // farther than that in one picture is no step: a gate, a door, a bed
 
         private static readonly Vector2[] Footbridges = { ForestScenery.BridgeCenter, ForestScenery.FootbridgeCenter };
         private readonly System.Random dice = new();                            // its own: the game's dice must not roll differently because of a noise
         private WorldArtSkin hero;
-        private int seen;
+        private Vector2 stood;
+        private int seen, leapt;
 
         public void Update(in SoundScene now, in SoundAround near)
         {
-            if (!hero && PlayerStats.Instance) hero = WorldArtSkin.Of(PlayerStats.Instance.gameObject);
-            if (!hero || hero.Frame == seen) return;
-            seen = hero.Frame;
-            if (seen is not (NearFoot or FarFoot) || now.Told) return;
+            if (!hero)
+            {
+                if (PlayerStats.Instance) hero = WorldArtSkin.Of(PlayerStats.Instance.gameObject);
+                if (!hero) return;
+                leapt = Time.frameCount;
+            }
             Vector2 foot = hero.transform.parent.position + Vector3.up * hero.Feet;
+            if ((foot - stood).sqrMagnitude > Leap * Leap) leapt = Time.frameCount;
+            stood = foot;
+            if (hero.Frame == seen) return;
+            seen = hero.Frame;
+            if (seen is not (NearFoot or FarFoot) || now.Told || Time.frameCount - leapt < 3) return;
             if (Under(now, near.Winter, foot) is { } ground) SoundHost.Noise(ground, seen == NearFoot ? 1f : FarLoud, .93f + .14f * (float)dice.NextDouble());
         }
 

@@ -128,9 +128,11 @@ namespace FantasyMerchant.Tests.Editor
         public void AMessageThatSaysNo_SoundsLikeOne()
         {
             foreach (string no in new[] { ErrorToastRules.FormatInsufficientGold(500, 9), "Shovel is broken — repair it", "Water the crop first", "Nothing to harvest here", "Can't till here", "No seed left in bag",
-                         "Watering can is empty — refill at the well", "Already tilled here" })
+                         "Watering can is empty — refill at the well", "Already tilled here", "Equip a Hoe first (right-click it in bag)", "Enter your house first, then Tab → House to place furniture.",
+                         "Sell failed: Tomato x1", "Swap cooldown active: 0:12" })
                 Assert.IsTrue(SoundNames.Refuses(no), no);
-            foreach (string yes in new[] { "Harvested Tomato x3", "Planted Tomato — press E to water", "Soil filled in", "Watered! (4/10 charge left)", "Purchased Toro! Press Tab → Farm category to view and place.", "", null })
+            foreach (string yes in new[] { "Harvested Tomato x3", "Planted Tomato — press E to water", "Soil filled in", "Watered! (4/10 charge left)", "Purchased Toro! Press Tab → Farm category to view and place.",
+                         "Attack boosted to 61 after first Boss Heart.", "Boss Heart acquired: Slime Heart", "", null })
                 Assert.IsFalse(SoundNames.Refuses(yes), yes);
         }
 

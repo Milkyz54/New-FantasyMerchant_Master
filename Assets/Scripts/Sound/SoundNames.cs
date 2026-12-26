@@ -10,7 +10,7 @@ namespace FantasyMerchant.Sounds
     {
         public const string Lender = "ape_wreck";
         private static readonly string[] Drinks = { "Drink", "Juice", "Smoothie", "Tea", "Milk", "Beer", "Wine", "Cider", "Coffee", "Potion" };
-        private static readonly string[] Never = { "not enough", "is broken", "is full", "is empty", " first", "can't", "cannot", "could not" };
+        private static readonly string[] Never = { "not enough", "is broken", "is full", "is empty", "bag full", "can't", "cannot", "could not", "failed", "not ready", "unavailable", "cooldown" };
         private static readonly string[] First = { "Need ", "No ", "Nothing ", "Invalid ", "Already ", "You don't ", "Enter your house", "Exit your house" };
         private const string Mob = "mob_", Boss = "boss_", Raider = "boss_BS0", Tool = "i_";
 
@@ -79,6 +79,18 @@ namespace FantasyMerchant.Sounds
                 if (message.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0) return true;
             foreach (string word in First)
                 if (message.StartsWith(word, StringComparison.OrdinalIgnoreCase)) return true;
+            return Before(message);
+        }
+
+        // "Water the crop first" says no, "after the first heart" does not: the word closes what has to be done.
+        private static bool Before(string message)
+        {
+            const string Word = " first";
+            for (int at = message.IndexOf(Word, StringComparison.OrdinalIgnoreCase); at >= 0; at = message.IndexOf(Word, at + 1, StringComparison.OrdinalIgnoreCase))
+            {
+                string rest = message.Substring(at + Word.Length);
+                if (rest.Length == 0 || ".,!)".IndexOf(rest[0]) >= 0 || rest.StartsWith(" (", StringComparison.Ordinal)) return true;
+            }
             return false;
         }
 

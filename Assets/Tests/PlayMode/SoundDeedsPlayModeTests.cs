@@ -400,6 +400,14 @@ namespace FantasyMerchant.Tests.PlayMode
                 for (int i = 1; i < steps; i++) Assert.AreNotEqual(feet[i - 1].Picture, feet[i].Picture, "one foot after the other");
                 yield return new WaitForSeconds(.6f);
                 Assert.AreEqual(steps, feet.Count, "whoever stands is quiet");
+                for (int i = 0; i < 6; i++)
+                {
+                    hero.position += Vector3.right * (i % 2 == 0 ? 6f : -6f);   // as through a gate
+                    yield return null;
+                    System.Threading.Thread.Sleep(120);                         // while the new place is still being put up
+                    yield return null;
+                }
+                Assert.AreEqual(steps, feet.Count, "whoever comes through a gate has not walked");
             }
             finally
             {
