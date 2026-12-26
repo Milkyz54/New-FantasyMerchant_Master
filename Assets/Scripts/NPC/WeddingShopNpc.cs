@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Inventory;
 using FantasyMerchant.Player;
@@ -12,7 +13,7 @@ namespace FantasyMerchant.NPC
     /// <summary>
     /// In-world Wedding Shop NPC. Bootstraps a visible GameObject in the scene
     /// (small pink square + sprite) at <see cref="worldSpawnPosition"/>. The
-    /// player walks up to it and presses <c>F</c> to open a shop panel that
+    /// player walks up to it and presses <c>E</c> to open a shop panel that
     /// sells four wedding-themed items (Bridal Dress, Groom Suit, Wedding Ring,
     /// Flowers) and accepts sell-backs.
     ///
@@ -49,8 +50,8 @@ namespace FantasyMerchant.NPC
         [SerializeField] private Vector2 spriteSize = new Vector2(1f, 1f);
         [SerializeField] private Color npcColor = new Color(1f, 0.45f, 0.75f, 1f); // wedding pink
         [SerializeField] private float interactionRange = 2.5f;
-        [SerializeField] private KeyCode interactKey = KeyCode.F;
-        [SerializeField] private string npcName = "Wedding Shop NPC";
+        [SerializeField] private KeyCode interactKey = KeyCode.E;
+        [SerializeField] private string npcName = "Wedding Shop";
 
         [Header("UI Settings")]
         [SerializeField] private Vector2 panelSize = new Vector2(680f, 440f);
@@ -59,8 +60,11 @@ namespace FantasyMerchant.NPC
         private bool playerNearby;
         private bool panelVisible;
 
-        /// <summary>True while the shop panel is open — used to suppress the world "[F] Open shop" hint.</summary>
+        /// <summary>True while the shop panel is open — used to suppress the world "[E] Open shop" hint.</summary>
         public bool IsShopOpen => panelVisible;
+
+        /// <summary>True while the player stands close enough for the key, so the hint shows exactly where the key works.</summary>
+        public bool IsPlayerNearby => playerNearby;
 
         // UI references
         private Canvas canvas;
@@ -116,7 +120,19 @@ namespace FantasyMerchant.NPC
                 float dist = Vector3.Distance(transform.position, playerTransform.position);
                 nearby = dist <= interactionRange;
             }
-            playerNearby = nearby;
+            if (nearby != playerNearby)
+            {
+                playerNearby = nearby;
+                if (playerNearby)
+                {
+                    // Like the other shops: the way out answers to E too, and one press must do one thing.
+                    InteractionManager.Instance?.RegisterCandidate(this, transform, () => playerNearby, OpenShop, priority: 48);
+                }
+                else
+                {
+                    InteractionManager.Instance?.UnregisterCandidate(this);
+                }
+            }
 
             UpdateFloatingPrompt();
 
@@ -132,14 +148,24 @@ namespace FantasyMerchant.NPC
                 {
                     SetPanelVisible(false);
                 }
+            }
+        }
+
+        private void OnDisable()
+        {
+            playerNearby = false;
+            InteractionManager.Instance?.UnregisterCandidate(this);
+        }
+
+        private void OpenShop()
+        {
+            if (panelVisible)
+            {
                 return;
             }
 
-            if (playerNearby && Input.GetKeyDown(interactKey))
-            {
-                SetPanelVisible(true);
-                RefreshAll();
-            }
+            SetPanelVisible(true);
+            RefreshAll();
         }
 
         // ===== World visual =====
@@ -417,7 +443,7 @@ namespace FantasyMerchant.NPC
 
             CreateLabel(panelGo.transform, npcName,
                 new Vector2(0f, panelSize.y / 2f - 28f), 22, FontStyle.Bold, Color.white);
-            CreateLabel(panelGo.transform, "(F to open / ESC to close)",
+            CreateLabel(panelGo.transform, "(E to open / ESC to close)",
                 new Vector2(0f, panelSize.y / 2f - 54f), 12, FontStyle.Italic,
                 new Color(0.85f, 0.85f, 0.95f, 1f));
 
