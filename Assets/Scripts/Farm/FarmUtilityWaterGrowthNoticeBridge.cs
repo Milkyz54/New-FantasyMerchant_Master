@@ -62,7 +62,7 @@ namespace FantasyMerchant.Farm
             }
 
             float scale = UtilityUbServicesAccessBridge.GetFarmYieldMultiplier();
-            string message = $"Farm water (UT003): growth ×{scale:0.##} this day";
+            string message = $"Farm water: growth ×{scale:0.##} this day";
             UIManager.Instance?.ShowGlobalStatus(message);
             Debug.Log($"[FarmWater] dayIndex={dayIndex} {message}");
         }

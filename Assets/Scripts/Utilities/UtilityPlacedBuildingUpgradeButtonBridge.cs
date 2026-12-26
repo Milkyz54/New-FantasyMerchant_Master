@@ -50,7 +50,7 @@ namespace FantasyMerchant.Utilities
             {
                 return new UtilityUpgradeButtonState(
                     false,
-                    $"Need {next.materialItemId} x{next.materialCount}");
+                    $"Need {ItemDatabase.GetItemDisplayName(next.materialItemId)} x{next.materialCount}");
             }
 
             return new UtilityUpgradeButtonState(true, $"Upgrade Tier {next.tier} ({cost}G)");

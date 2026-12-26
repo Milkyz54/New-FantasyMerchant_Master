@@ -4,7 +4,7 @@ namespace FantasyMerchant.Utilities
     public static class UtilityNightMarketNoticeRules
     {
         public const string BlockedMessage =
-            "Night Market closed — build Power Station (UT001) for 21:00–05:00";
+            "Night Market closed — build Power Station for 21:00–05:00";
 
         public const string OpenMessage =
             "Night Market open (21:00–05:00)";

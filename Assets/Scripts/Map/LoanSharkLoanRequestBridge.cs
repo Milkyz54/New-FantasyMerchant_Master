@@ -55,7 +55,7 @@ namespace FantasyMerchant.Map
             }
 
             message = ok
-                ? $"Loan approved ({planId}). +{Mathf.Max(0, goldAfter - goldBefore)} Gold."
+                ? $"Loan approved. +{Mathf.Max(0, goldAfter - goldBefore)} Gold."
                 : "Loan denied — check Console for [LoanShark] details.";
             return ok;
         }

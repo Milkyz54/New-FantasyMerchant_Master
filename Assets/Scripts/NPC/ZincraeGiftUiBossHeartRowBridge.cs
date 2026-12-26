@@ -26,8 +26,8 @@ namespace FantasyMerchant.NPC
 
             int rollsLeft = ZincraeBossHeartVisitRollBridge.RollsRemainingThisVisit;
             string label = rollsLeft > 0
-                ? "Use BossHeart (30% hero, " + rollsLeft + " rolls left)"
-                : "Use BossHeart (no rolls left this visit)";
+                ? "Use Boss Heart (30% hero, " + rollsLeft + " rolls left)"
+                : "Use Boss Heart (no rolls left this visit)";
 
             GameObject row = CreateButton(
                 listContent,

@@ -13,11 +13,9 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void FormatHeader_IncludesNameAndId()
+        public void FormatHeader_SaysWhoseBagItIs_WithoutACode()
         {
-            string text = HeroInventoryPanelUiRules.FormatHeader("HR000", "Merchant");
-            StringAssert.Contains("HR000", text);
-            StringAssert.Contains("Merchant", text);
+            Assert.AreEqual("Hero Bag — Merchant", HeroInventoryPanelUiRules.FormatHeader("HR000", "Merchant"));
         }
     }
 }

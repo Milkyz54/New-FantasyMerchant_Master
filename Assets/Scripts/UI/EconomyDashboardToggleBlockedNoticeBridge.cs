@@ -6,7 +6,7 @@ namespace FantasyMerchant.UI
         public static void NotifyBlocked()
         {
             UIManager.Instance?.ShowPrompt(
-                "Economy dashboard locked — reach Phase 3, or build Power Station + Waste Center (UT001+UT002) first.");
+                "Economy dashboard locked — reach Phase 3, or build Power Station + Waste Center first.");
         }
     }
 }

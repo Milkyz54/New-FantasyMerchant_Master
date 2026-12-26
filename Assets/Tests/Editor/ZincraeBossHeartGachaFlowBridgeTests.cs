@@ -87,12 +87,13 @@ namespace FantasyMerchant.Tests.Editor
             int unlockedBefore = unlock.UnlockedHeroIds.Count;
 
             bool ok = ZincraeBossHeartGachaFlowBridge.TryRollBossHeartGacha(
-                out _,
+                out string told,
                 out bool consumed,
                 0.01f);
 
             Assert.IsTrue(ok);
             Assert.IsTrue(consumed);
+            Assert.That(told, Does.Not.Match(@"HR\d"), "names, not codes (owner, 2026-12-26)");
             Assert.Greater(unlock.UnlockedHeroIds.Count, unlockedBefore);
         }
 

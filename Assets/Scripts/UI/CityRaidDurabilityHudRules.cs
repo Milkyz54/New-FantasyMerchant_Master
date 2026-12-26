@@ -31,7 +31,7 @@ namespace FantasyMerchant.UI
         }
 
         /// <summary>A building known only by its code, like CITY_MARKET_HALL, is written as people say it: Market Hall.</summary>
-        private static string Plain(string name)
+        public static string Plain(string name)
         {
             if (name.IndexOf('_') < 0) return name;
             string words = name.StartsWith("CITY_", System.StringComparison.OrdinalIgnoreCase) ? name.Substring(5) : name;

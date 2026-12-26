@@ -34,7 +34,7 @@ namespace FantasyMerchant.UI
                         "New features:\n" +
                         "• Production and R&D buildings\n" +
                         "• Waste management utilities\n" +
-                        "• Amusement buildings (AM001+)\n" +
+                        "• Amusement buildings\n" +
                         "• Expanded city finance dashboard";
                 default:
                     return string.Empty;

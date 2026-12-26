@@ -111,13 +111,13 @@ namespace FantasyMerchant.Farm
 
             if (FarmPlotHeroBagBridge.CountItem(SeasonalFungusRules.FungicideItemId) < 1)
             {
-                UIManager.Instance?.ShowPrompt("Need Fungicide (TL002) to treat fungus");
+                UIManager.Instance?.ShowPrompt("Need Fungicide to treat fungus");
                 return;
             }
 
             if (!FarmPlotHeroBagBridge.TryRemoveItem(SeasonalFungusRules.FungicideItemId, 1))
             {
-                UIManager.Instance?.ShowPrompt("Need Fungicide (TL002) to treat fungus");
+                UIManager.Instance?.ShowPrompt("Need Fungicide to treat fungus");
                 return;
             }
 

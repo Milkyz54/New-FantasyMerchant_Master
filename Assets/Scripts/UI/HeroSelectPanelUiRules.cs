@@ -10,7 +10,7 @@ namespace FantasyMerchant.UI
         public const string ActiveBadgeLabel = "▶ Active";
 
         public const string LockedHeroHintEnglish =
-            "Unlock at Zincrae with a BossHeart (reach 10 hearts first).";
+            "Unlock at Zincrae with a Boss Heart (reach 10 hearts first).";
 
         public static string FormatHeader(int totalHeroes, int unlockedCount, float cooldownSeconds)
         {

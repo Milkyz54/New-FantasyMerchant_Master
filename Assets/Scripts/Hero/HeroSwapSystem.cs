@@ -57,12 +57,12 @@ namespace FantasyMerchant.Hero
             string id = targetHeroId.Trim();
             if (string.Equals(unlock.ActiveHeroId, id, StringComparison.Ordinal))
             {
-                return HeroSwapResult.Fail(HeroSwapFailReason.SameHero, $"{id} is already active.");
+                return HeroSwapResult.Fail(HeroSwapFailReason.SameHero, $"{NameOf(id)} is already active.");
             }
 
             if (!unlock.IsUnlocked(id))
             {
-                return HeroSwapResult.Fail(HeroSwapFailReason.NotUnlocked, $"{id} is locked.");
+                return HeroSwapResult.Fail(HeroSwapFailReason.NotUnlocked, $"{NameOf(id)} is locked.");
             }
 
             if (FantasyMerchant.Fishing.FishingLakePlaySession.IsActive)
@@ -87,7 +87,7 @@ namespace FantasyMerchant.Hero
 
             if (!unlock.SetActiveHero(id))
             {
-                return HeroSwapResult.Fail(HeroSwapFailReason.NotUnlocked, $"Could not set active hero {id}.");
+                return HeroSwapResult.Fail(HeroSwapFailReason.NotUnlocked, $"Could not set active hero {NameOf(id)}.");
             }
 
             int cooldownSeconds = ResolveSwapCooldownSeconds();
@@ -104,7 +104,21 @@ namespace FantasyMerchant.Hero
                 OnSwapCooldownEnded?.Invoke();
             }
 
-            return HeroSwapResult.Ok($"Active hero: {id}");
+            return HeroSwapResult.Ok($"Active hero: {NameOf(id)}");
+        }
+
+        // The player knows heroes by their names, not by their codes (owner 2026-12-26).
+        internal static string NameOf(string id)
+        {
+            foreach (HeroRosterEntryJson hero in HeroProgressionDataCatalog.HeroRoster?.heroes ?? Array.Empty<HeroRosterEntryJson>())
+            {
+                if (hero != null && hero.id == id && !string.IsNullOrWhiteSpace(hero.name))
+                {
+                    return hero.name.Trim();
+                }
+            }
+
+            return id;
         }
 
         public static int ResolveSwapCooldownSeconds()

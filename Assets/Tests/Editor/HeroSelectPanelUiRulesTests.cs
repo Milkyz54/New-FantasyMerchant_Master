@@ -26,7 +26,7 @@ namespace FantasyMerchant.Tests.Editor
         public void LockedHeroHint_IsEnglish()
         {
             StringAssert.Contains("Zincrae", HeroSelectPanelUiRules.LockedHeroHintEnglish);
-            StringAssert.Contains("BossHeart", HeroSelectPanelUiRules.LockedHeroHintEnglish);
+            StringAssert.Contains("Boss Heart", HeroSelectPanelUiRules.LockedHeroHintEnglish);
         }
     }
 }

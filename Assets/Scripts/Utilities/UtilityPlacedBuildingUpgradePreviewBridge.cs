@@ -36,7 +36,7 @@ namespace FantasyMerchant.Utilities
 
             if (!string.IsNullOrWhiteSpace(next.materialItemId) && next.materialCount > 0)
             {
-                sb.AppendLine($"• Materials: {next.materialItemId} x{next.materialCount}");
+                sb.AppendLine($"• Materials: {FantasyMerchant.Economy.ItemDatabase.GetItemDisplayName(next.materialItemId)} x{next.materialCount}");
             }
 
             sb.AppendLine($"• Cost: {next.buildOrUpgradeCostGold}G");

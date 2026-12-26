@@ -166,7 +166,7 @@ namespace FantasyMerchant.NPC
             ZincraeGiftMushroomListBridge.CollectMushroomsInHeroBag(ids);
             if (ZincraeFriendshipSystem.Instance != null && ZincraeFriendshipSystem.Instance.CanOfferBossHeart)
             {
-                ShowResult("Friendship is full. You can now offer a BossHeart.");
+                ShowResult("Friendship is full. You can now offer a Boss Heart.");
             }
             else if (ids.Count == 0)
             {

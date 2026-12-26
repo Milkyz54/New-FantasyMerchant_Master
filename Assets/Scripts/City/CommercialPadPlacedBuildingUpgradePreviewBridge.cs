@@ -32,7 +32,7 @@ namespace FantasyMerchant.City
                 var sb = new StringBuilder(192);
                 sb.AppendLine("If you upgrade:");
                 string nextName = BuildingDataCatalog.GetBuildingDisplayName(row.toId);
-                sb.AppendLine($"• Becomes: {nextName} ({row.toId})");
+                sb.AppendLine($"• Becomes: {nextName}");
                 if (BuildingDataCatalog.TryGetBuilding(row.toId, out BuildingEntryJson toDef) && toDef != null
                     && !string.IsNullOrWhiteSpace(toDef.primaryEffect))
                 {

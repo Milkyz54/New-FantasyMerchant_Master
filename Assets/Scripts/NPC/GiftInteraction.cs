@@ -379,11 +379,11 @@ namespace FantasyMerchant.NPC
                 GiftInteractionHeroBagBridge.ItemRow row = giftRows[i];
                 string itemId = row.ItemId;
                 int qty = row.Quantity;
-                CreateRow(itemId + "  x" + qty, () => TryGiveGift(itemId));
+                CreateRow(Economy.ItemDatabase.GetItemDisplayName(itemId) + "  x" + qty, () => TryGiveGift(itemId), itemId);
             }
         }
 
-        private void CreateRow(string label, UnityEngine.Events.UnityAction onClick)
+        private void CreateRow(string label, UnityEngine.Events.UnityAction onClick, string itemId = null)
         {
             if (listContentRt == null)
             {
@@ -420,6 +420,12 @@ namespace FantasyMerchant.NPC
             labelTxt.alignment = TextAnchor.MiddleLeft;
             labelTxt.color = Color.white;
             labelTxt.text = label ?? string.Empty;
+
+            if (itemId != null)
+            {
+                PixelUi.At(PixelUi.Icon(rowGo.transform, "Picture", ShopPlaceholderSprites.GetOrCreate(itemId)), 8f, 3f, 30f, 30f);
+                labelRt.offsetMin = new Vector2(48f, 0f);
+            }
 
             rows.Add(rowGo);
         }

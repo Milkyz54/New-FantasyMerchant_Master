@@ -41,7 +41,7 @@ namespace FantasyMerchant.NPC
 
             if (ZincraeBossHeartInventoryBridge.GetAvailableCount(ZincraeBossHeartUseBridge.BossHeartItemId) <= 0)
             {
-                message = "You need a BossHeart in your hero bag (I) or merchant inventory.";
+                message = "You need a Boss Heart in your hero bag (I) or merchant inventory.";
                 return false;
             }
 
@@ -54,7 +54,7 @@ namespace FantasyMerchant.NPC
 
             if (!ZincraeBossHeartInventoryBridge.TryConsumeOne(ZincraeBossHeartUseBridge.BossHeartItemId))
             {
-                message = "Could not consume BossHeart.";
+                message = "Could not consume Boss Heart.";
                 return false;
             }
 
@@ -67,7 +67,7 @@ namespace FantasyMerchant.NPC
             if (!ZincraeBossHeartGachaRules.RollHeroUnlockSuccess(successRoll01))
             {
                 message = "The hero summon failed. Zincrae sighs softly.\n"
-                    + "BossHeart consumed. Rolls left this visit: " + remaining + ".";
+                    + "Boss Heart consumed. Rolls left this visit: " + remaining + ".";
                 if (!SummonScene.ShowFailure(remaining)) ZincraeBossHeartGachaResultPanel.ShowFailure(message);
                 return false;
             }
@@ -83,7 +83,7 @@ namespace FantasyMerchant.NPC
             string grade = HeroGachaRules.GradeForHeroId(
                 lockedHero,
                 HeroProgressionDataCatalog.HeroRoster?.heroes);
-            message = "Unlocked " + lockedHero
+            message = "Unlocked " + HeroSwapSystem.NameOf(lockedHero)
                 + (string.IsNullOrWhiteSpace(grade) ? "." : " (" + grade + ").")
                 + "\nRolls left this visit: " + remaining + ".";
             if (!SummonScene.ShowUnlock(lockedHero, remaining)) ZincraeBossHeartGachaResultPanel.ShowUnlock(lockedHero, grade, message);
@@ -94,10 +94,10 @@ namespace FantasyMerchant.NPC
         {
             if (!ZincraeBossHeartVisitRollBridge.IsZincraeVisitActive)
             {
-                return "Find Zincrae at the Night Market to use BossHeart.";
+                return "Find Zincrae at the Night Market to use Boss Heart.";
             }
 
-            return "You used all " + max + " BossHeart rolls for this Zincrae visit.";
+            return "You used all " + max + " Boss Heart rolls for this Zincrae visit.";
         }
     }
 }

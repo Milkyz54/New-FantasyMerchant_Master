@@ -16,7 +16,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             string msg = HeroSelectLockedHintPopupUiRules.ResolveMessage();
             StringAssert.Contains("Zincrae", msg);
-            StringAssert.Contains("BossHeart", msg);
+            StringAssert.Contains("Boss Heart", msg);
         }
     }
 }

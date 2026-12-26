@@ -111,7 +111,7 @@ namespace FantasyMerchant.Utilities
                 "- Happiness -8/day\n\n" +
                 "Upgrade at building:\n" +
                 "Tier 2: +5 Hap · Tourism x1.05 · 6,000G\n" +
-                "Tier 3: +12 Hap · Tourism x1.15 · 12,000G + IronOre x3\n\n" +
+                "Tier 3: +12 Hap · Tourism x1.15 · 12,000G + Iron Ore x3\n\n" +
                 $"Blueprint: {blueprint}G · Build: {build}G · Total: {blueprint + build}G";
         }
 
@@ -132,7 +132,7 @@ namespace FantasyMerchant.Utilities
                 "- Happiness -6/day\n\n" +
                 "Upgrade at building:\n" +
                 "Tier 2: +5 Hap · Farm x1.1 · 7,000G\n" +
-                "Tier 3: +12 Hap · Farm x1.2 · Legendary fish +2% · 14,000G + SilverOre x2\n\n" +
+                "Tier 3: +12 Hap · Farm x1.2 · Legendary fish +2% · 14,000G + Silver Ore x2\n\n" +
                 $"Blueprint: {blueprint}G · Build: {build}G · Total: {blueprint + build}G\n" +
                 "Build the Power Station and the Waste Center first.";
         }
@@ -155,7 +155,7 @@ namespace FantasyMerchant.Utilities
                 "- Happiness -5/day\n\n" +
                 "Upgrade at building:\n" +
                 "Tier 2: +5 Hap · Tourism x1.2 · Trade Harbor x1.1 · 7,500G\n" +
-                "Tier 3: +12 Hap · Tourism x1.5 · 16,000G + BrassGear x4\n\n" +
+                "Tier 3: +12 Hap · Tourism x1.5 · 16,000G + Brass Gear x4\n\n" +
                 $"Blueprint: {blueprint}G · Build: {build}G · Total: {blueprint + build}G\n" +
                 "Build the Power Station and the Waste Center first.";
         }

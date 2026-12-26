@@ -13,7 +13,7 @@ namespace FantasyMerchant.UI
         {
             string id = string.IsNullOrWhiteSpace(heroId) ? "?" : heroId.Trim();
             string name = string.IsNullOrWhiteSpace(heroName) ? id : heroName.Trim();
-            return $"Hero Bag — {name} ({id})";
+            return $"Hero Bag — {name}";
         }
     }
 }

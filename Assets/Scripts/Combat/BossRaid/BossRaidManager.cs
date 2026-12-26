@@ -456,7 +456,8 @@ namespace FantasyMerchant.Combat.BossRaid
             buildingDestroyedThisRaid = true; // V9 R8 §8.3 — same event every ruin goes through (ApplyRaidDamage → OnCityStructureDestroyed)
             if (firstRuin)
             {
-                string label = building != null ? building.name : "building";
+                string label = building == null ? "building" : !building.TryGetComponent(out CityBuilding hit) ? building.name
+                    : CityRaidDurabilityHudRules.Plain(BuildingDataCatalog.GetBuildingDisplayName(hit.BuildingId));
                 UIManager.Instance?.ShowGlobalStatus($"City ruined: {label} — no raid-clear bonus. Defeat the boss before time runs out!");
             }
         }

@@ -57,7 +57,7 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            UIManager.Instance?.ShowGlobalStatus(Clicked(citySystem, buildingId, label, Time.unscaledTime));
+            UIManager.Instance?.ShowGlobalStatus(Clicked(citySystem, buildingId, CityRaidDurabilityHudRules.Plain(label), Time.unscaledTime));
         }
 
         private const float ConfirmSeconds = 6f;

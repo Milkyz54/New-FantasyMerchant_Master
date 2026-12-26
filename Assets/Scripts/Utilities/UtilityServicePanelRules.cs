@@ -16,7 +16,7 @@ namespace FantasyMerchant.UI
             UtilityTierEntry current = service.GetCurrentTierEntry();
             if (!service.IsBuilt)
             {
-                sb.AppendLine($"{service.DisplayName} ({service.BuildingCode})");
+                sb.AppendLine(service.DisplayName);
                 sb.AppendLine("Tier 0 — Not built");
                 UtilityTierEntry build = service.GetNextTierEntry();
                 if (build != null)
@@ -28,7 +28,7 @@ namespace FantasyMerchant.UI
                 return sb.ToString().TrimEnd();
             }
 
-            sb.AppendLine($"{service.DisplayName} ({service.BuildingCode})");
+            sb.AppendLine(service.DisplayName);
             sb.AppendLine($"Tier {service.Tier} — {current?.displayName ?? "Active"}");
             sb.AppendLine($"Happiness: {(service.GetHappinessContribution() >= 0 ? "+" : string.Empty)}{service.GetHappinessContribution()}");
             sb.AppendLine($"Daily upkeep: {service.GetDailyCostGold()}G/day");
