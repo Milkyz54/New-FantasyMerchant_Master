@@ -38,6 +38,7 @@ opening,piece,0.85,4.6000,A boss is shown: roar at 1.62 s and title at 2.45 s
 victory,piece,0.80,9.4737,A boss has fallen
 joy,piece,0.80,5.6000,The hero dances with a boss's heart
 levelup,piece,0.75,1.5000,A level more
+skillup,piece,0.60,1.1500,A level more in farming or fishing
 faint,piece,0.75,2.6000,The hero falls
 goodnight,piece,0.75,3.4000,Going to bed
 morning,piece,0.75,3.6000,Getting up
@@ -60,6 +61,8 @@ stamp,noise,0.60,0.1347,The Ape's stamp
 note,noise,0.32,0.5744,A message appears
 sold,noise,0.42,0.4956,Something has been sold
 gift,noise,0.40,0.5713,A present is given
+shine,noise,0.34,1.9364,The light of a new level
+twinkle,noise,0.24,1.1696,The light of a new level in farming or fishing
 door,noise,0.46,0.3267,A door
 shop_bell,noise,0.40,0.9146,The bell over a shop's door
 stairs,noise,0.42,0.5174,Stairs
