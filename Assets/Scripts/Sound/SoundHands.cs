@@ -12,7 +12,7 @@ namespace FantasyMerchant.Sounds
     /// </summary>
     internal sealed class SoundHands
     {
-        private const float Look = .05f, Seen = .05f;
+        private const float Look = .05f, Seen = .05f, OneSheet = .2f;
 
         private readonly List<RaycastResult> under = new();
         private readonly HashSet<PixelUiDrag> open = new();
@@ -57,7 +57,8 @@ namespace FantasyMerchant.Sounds
             foreach (PixelUiDrag window in PixelUiDrag.Open)
             {
                 if (!IsSeen(window) || !open.Add(window) || fresh) continue;
-                SoundHost.Noise(Opening(window));
+                string id = Opening(window);
+                if (SoundHost.Since(id) > OneSheet) SoundHost.Noise(id);                // a window may be put together out of two
                 opened = true;
             }
             gone.Clear();

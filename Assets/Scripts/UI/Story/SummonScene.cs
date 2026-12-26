@@ -48,6 +48,8 @@ namespace FantasyMerchant.UI
 
         public static bool IsVisible => live != null;
         public static Part Now => live ? live.part : Part.Listen;
+        /// <summary>How many seconds this part has been on.</summary>
+        public static float Age => live ? live.age : 0f;
         /// <summary>Who has come; null when nobody has.</summary>
         public static string Hero => live ? live.hero : null;
 

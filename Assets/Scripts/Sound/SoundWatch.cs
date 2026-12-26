@@ -19,7 +19,7 @@ namespace FantasyMerchant.Sounds
     /// </summary>
     internal sealed class SoundWatch
     {
-        private const float Settles = 1.5f, ByHand = 1.2f, Follow = 1f, Handful = 1000f, Patience = .07f, Spoken = .5f;
+        private const float Settles = 1.5f, ByHand = 1.2f, Follow = 1f, Handful = 1000f, Patience = .07f, Spoken = .5f, HeartEvery = 1.15f; // as SummonScene draws it
 
         // A message that only says what has just been heard needs no tone of its own.
         private static readonly string[] Told = { "gift", "sold", "coins_in", "coins_out", "anvil", "hammer", "bubbles", "eat", "drink", "pickup", "set_down", "swap", "hoe", "sow", "pour", "harvest", "alarm" };
@@ -32,8 +32,8 @@ namespace FantasyMerchant.Sounds
         private SummonScene.Part? part;
         private float quiet, nextFollow, morningAt = -1f, tellAt = -1f;
         private string tell;
-        private int gold = -1, floor, built, shot = -1;
-        private bool inHouse, abed, roared, rang, clapped, warned, danced;
+        private int gold = -1, floor, built, shot = -1, beats;
+        private bool inHouse, abed, roared, rang, clapped, warned, danced, advanced;
 
         public SoundWatch(SoundHands hands) => this.hands = hands;
 
@@ -72,6 +72,7 @@ namespace FantasyMerchant.Sounds
 
         public void Update(in SoundScene now)
         {
+            if (now.Title) quiet = Time.unscaledTime + Settles;                 // a save that is put back from there: gold, buildings, the way home
             if (Time.unscaledTime >= nextFollow)
             {
                 nextFollow = Time.unscaledTime + Follow;
@@ -95,6 +96,7 @@ namespace FantasyMerchant.Sounds
             Bed();
             Raid();
             Dance();
+            Advance();
             Opening();
             Wedding();
             Summoning();
@@ -200,6 +202,14 @@ namespace FantasyMerchant.Sounds
             danced = now;
         }
 
+        // The game goes on to its next part: more shops, more floors.
+        private void Advance()
+        {
+            bool now = PhaseUnlockPopup.IsVisible;
+            if (now && !advanced) SoundHost.Piece("levelup");
+            advanced = now;
+        }
+
         // ---- scenes that are played over the game ----------------------------------------------------------------------------------------------------
         private void Opening()
         {
@@ -237,8 +247,14 @@ namespace FantasyMerchant.Sounds
         private void Summoning()
         {
             SummonScene.Part? now = SummonScene.IsVisible ? SummonScene.Now : null;
+            if (now == SummonScene.Part.Listen && SummonScene.Age >= beats * HeartEvery)
+            {
+                beats = (int)(SummonScene.Age / HeartEvery) + 1;
+                SoundHost.Noise("heart");
+            }
             if (now == part) return;
             part = now;
+            if (now == null) beats = 0;
             string piece = now switch
             {
                 SummonScene.Part.Call => "summon_call",

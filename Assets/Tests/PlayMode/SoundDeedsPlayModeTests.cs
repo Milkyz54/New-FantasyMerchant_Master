@@ -103,7 +103,11 @@ namespace FantasyMerchant.Tests.PlayMode
             GameObject go = Object.Instantiate(Resources.Load<GameObject>("Prefabs/Enemies/BasicEnemy"), Hero.transform.position + Vector3.right * .9f, Quaternion.identity);
             made.Add(go);
             var enemy = go.GetComponent<SimpleEnemy>();
-            if (boss != null) enemy.BecomeFloorBoss(boss);
+            if (boss != null)
+            {
+                enemy.BecomeFloorBoss(boss);
+                BossMeeting.Await(go, boss.Id, boss.Name);              // as MonsterSpawner does it
+            }
             else
             {
                 enemy.ApplySpawnTableMonsterType(id);
@@ -156,10 +160,12 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             yield return Go("Dungeon");
             SimpleEnemy foe = Foe(null, DungeonFloorBosses.For(1));
-            yield return Until(() => BossIntroScene.IsVisible, 5f);
+            yield return Until(() => heard.Contains("opening"), 6f);
             Assert.IsTrue(BossIntroScene.IsVisible, "the boss was not shown");
+            InOrder("roar_SLIME_KING", "opening");                      // the first roar was when it came out of the ground
+            heard.Clear();
             yield return Until(() => heard.Contains("roar_SLIME_KING"), 4f);
-            InOrder("opening", "roar_SLIME_KING");
+            Assert.That(BossIntroScene.Age, Is.InRange(BossIntroRules.RoarAt, BossIntroRules.RoarAt + .35f), "it roars before it opens its mouth, or long after");
             Assert.IsNull(SoundHost.Tune, "the floor's tune goes on under the opening");
             yield return Until(() => !BossIntroScene.IsVisible, 8f);
             Assert.IsFalse(BossIntroScene.IsVisible);
@@ -219,6 +225,36 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return null;
             DialoguePanel.Instance.Close();
             Assert.IsFalse(spoken.Speaks, "a window that is shut goes on speaking");
+        }
+
+        [UnityTest]
+        public IEnumerator TheMoneyLender_SpeaksDeepDown_InEveryWindowOfHis()
+        {
+            yield return Go("Main");
+            void Debt()                                                         // it only opens for somebody who owes; here nobody does
+            {
+                object panel = typeof(LoanSharkApeDebtRepayPanel).GetMethod("EnsureInstance", Any).Invoke(null, null);
+                typeof(LoanSharkApeDebtRepayPanel).GetMethod("Present", Any).Invoke(panel, new object[] { 9405 });
+            }
+
+            foreach (var (name, show, hide) in new (string, System.Action, System.Action)[]
+            {
+                ("an offer", () => LoanSharkApeBorrowOfferPanel.Show(10000), LoanSharkApeBorrowOfferPanel.HidePanel),
+                ("the debt", Debt, LoanSharkApeDebtRepayPanel.HidePanel),
+                ("not today", () => LoanSharkApeBorrowTomorrowPanel.Show(.5f), null),
+                ("he laughs", () => LoanSharkApeBorrowLaughPanel.Show(.5f), null),
+            })
+            {
+                heard.Clear();
+                show();
+                yield return Until(() => heard.Count(id => id == "blip") > 2, 3f);
+                SpokenWords spoken = Object.FindObjectsByType<SpokenWords>(FindObjectsSortMode.None).FirstOrDefault(one => one.Speaks);
+                Assert.IsTrue(spoken, $"{name}: nothing is said, {Log}");
+                Assert.AreEqual(SpokenWords.Tone(SpokenWords.Ape), typeof(SpokenWords).GetField("voice", Any).GetValue(spoken), name);
+                hide?.Invoke();
+                yield return Until(() => !spoken.isActiveAndEnabled, 2f);
+                Assert.IsFalse(spoken.isActiveAndEnabled, $"{name}: the window stays");
+            }
         }
 
         [Test]
@@ -313,6 +349,62 @@ namespace FantasyMerchant.Tests.PlayMode
             tell(now + 4990);
             Assert.AreEqual("coins_in sold coins_out", Log);
             tell(now);
+
+            OnboardingSaveBridge.ResetForTests();
+            OnboardingTitleScreenModal.Show();                                  // where a save is put back: that is no trade
+            Assert.IsTrue(OnboardingTitleScreenModal.IsVisible);
+            yield return null;
+            yield return null;
+            heard.Clear();
+            tell(now + 5000);
+            OnboardingTitleScreenModal.Hide();
+            tell(now);
+            yield return null;
+            Assert.IsFalse(heard.Any(id => id is "sold" or "coins_in" or "coins_out"), Log);
+        }
+
+        [UnityTest]
+        public IEnumerator ANewPartOfTheGame_IsCelebrated()
+        {
+            yield return Go("Main");
+            heard.Clear();
+            PhaseUnlockPopup.Show(Core.GamePhase.Phase2);
+            Assert.IsTrue(PhaseUnlockPopup.IsVisible);
+            yield return Until(() => heard.Contains("levelup"), 1f);
+            PhaseUnlockPopup.Hide();
+            Assert.AreEqual(1, heard.Count(id => id == "levelup"), Log);
+        }
+
+        [UnityTest]
+        public IEnumerator TheHero_IsHeardWalking_FootByFoot()
+        {
+            yield return Go("Main");
+            Transform hero = PlayerStats.Instance.transform;
+            WorldArtSkin skin = WorldArtSkin.Of(hero.gameObject);
+            hero.position = new Vector3(6.5f, .4f, hero.position.z);            // on the road past the house
+            yield return new WaitForSeconds(.3f);
+            var feet = new List<(string Ground, int Picture)>();
+            void Listen(string id) { if (id.StartsWith("step_")) feet.Add((id, skin.Frame)); }
+            SoundHost.Sounded += Listen;
+            try
+            {
+                for (float end = Time.time + 2f; Time.time < end;)
+                {
+                    hero.position += Vector3.left * (4f * Time.deltaTime);
+                    yield return null;
+                }
+                int steps = feet.Count;
+                Assert.That(steps, Is.InRange(6, 11), "a walk has a little more than two rounds in a second");
+                Assert.IsTrue(feet.All(foot => foot.Ground == SoundSteps.Stone), string.Join(" ", feet));
+                Assert.IsTrue(feet.All(foot => foot.Picture is SoundSteps.NearFoot or SoundSteps.FarFoot), string.Join(" ", feet));
+                for (int i = 1; i < steps; i++) Assert.AreNotEqual(feet[i - 1].Picture, feet[i].Picture, "one foot after the other");
+                yield return new WaitForSeconds(.6f);
+                Assert.AreEqual(steps, feet.Count, "whoever stands is quiet");
+            }
+            finally
+            {
+                SoundHost.Sounded -= Listen;
+            }
         }
 
         [UnityTest]
@@ -406,8 +498,9 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsTrue(who == null ? SummonScene.ShowFailure(1) : SummonScene.ShowUnlock(who, 1));
             yield return Until(() => SummonScene.Now == SummonScene.Part.Answer, 20f);
             yield return Until(() => heard.Contains(who == null ? "summon_quiet" : "summon_come"), 2f);
-            if (who == null) InOrder("summon_call", "summon_quiet");
-            else InOrder("summon_call", "summon_eyes", "summon_come");
+            Assert.That(heard.Count(id => id == "heart"), Is.InRange(3, 6), "the heart in her hands does not beat: " + Log);
+            if (who == null) InOrder("heart", "summon_call", "summon_quiet");
+            else InOrder("heart", "summon_call", "summon_eyes", "summon_come");
             Assert.IsNull(SoundHost.Tune, "the tune of the place goes on under it");
         }
     }

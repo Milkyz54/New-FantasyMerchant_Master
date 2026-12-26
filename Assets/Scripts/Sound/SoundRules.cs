@@ -27,7 +27,7 @@ namespace FantasyMerchant.Sounds
     public struct SoundAround
     {
         public float Rain, Snow, Storm, Wind, Winter;
-        public float Falls, Brook, Shore;
+        public float Falls, Brook, Shore, Fire;
     }
 
     /// <summary>A voice that is heard now and then: one of these, about every so many seconds.</summary>
@@ -104,7 +104,7 @@ namespace FantasyMerchant.Sounds
                 return id switch
                 {
                     "cave" => now.Floor is 5 or 6 ? .5f : 1f,
-                    "fire" => now.Floor is 5 or 6 ? .8f : 0f,
+                    "fire" => Mathf.Max(now.Floor is 5 or 6 ? .8f : 0f, .7f * near.Fire),
                     "wind" => now.Floor == 8 ? .5f : 0f, // the Cursed Forest
                     _ => 0f,
                 };
@@ -120,6 +120,7 @@ namespace FantasyMerchant.Sounds
                 "leaves" => (now.Name == "ForestZone" ? .8f : now.Name == "Main" ? .35f : .2f) * green * (.35f + .65f * still),
                 "falls" => near.Falls * (1f - .6f * near.Winter),
                 "brook" => near.Brook * (1f - .8f * near.Winter),
+                "fire" => .8f * near.Fire * (1f - .7f * near.Rain),
                 "waves" => now.Name == "LakeZone" ? .30f + .70f * near.Shore : 0f,
                 "rain" => near.Rain > .75f ? 0f : Mathf.Clamp01(near.Rain * 1.4f),
                 "rain_hard" => near.Rain > .75f ? near.Rain : 0f,

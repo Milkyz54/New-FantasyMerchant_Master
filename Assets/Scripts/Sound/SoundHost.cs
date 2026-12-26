@@ -31,6 +31,7 @@ namespace FantasyMerchant.Sounds
         private readonly SoundSenses senses = new();
         private readonly SoundCreatures creatures = new();
         private readonly SoundHands hands = new();
+        private readonly SoundSteps steps = new();
         private SoundWatch watch;
         private readonly System.Random dice = new();
         private AudioSource piece;
@@ -154,6 +155,7 @@ namespace FantasyMerchant.Sounds
             Studio();
             hands.Update();
             watch.Update(senses.Scene);
+            steps.Update(senses.Scene, senses.Around);
             SoundDeeds.Update();
             Turn(SoundRules.Tune(senses.Scene), now);
             if (pieceOut > 0f)
@@ -233,7 +235,11 @@ namespace FantasyMerchant.Sounds
         private void Breathe(float now, float delta)
         {
             bool look = now >= nextAir;
-            if (look) nextAir = now + .2f;
+            if (look)
+            {
+                nextAir = now + .2f;
+                senses.Around.Fire = creatures.Fire(senses.Ear);
+            }
             foreach (string id in SoundRules.Airs)
             {
                 airs.TryGetValue(id, out SoundReel reel);
