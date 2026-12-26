@@ -54,6 +54,11 @@ namespace FantasyMerchant.City
             string body = CommercialPadPlacedBuildingUpgradePreviewBridge.AppendToPlacedBody(
                 sb.ToString().TrimEnd(),
                 id);
+            if (bs != null && !string.IsNullOrWhiteSpace(instanceGuid) && !BuildingRoom.CanGrow(bs, instanceGuid.Trim(), out string why))
+            {
+                body += "\n• " + why;
+            }
+
             string synergy = FantasyMerchant.UI.BuildingInfoPanelSynergyTabFormatBridge.FormatSection(id, instanceGuid);
             if (string.IsNullOrWhiteSpace(synergy))
             {

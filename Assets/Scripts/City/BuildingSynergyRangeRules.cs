@@ -18,7 +18,13 @@ namespace FantasyMerchant.City
         public static bool IsWithinSynergyRange(in BuildingSynergyPlacementSnapshot a, in BuildingSynergyPlacementSnapshot b)
         {
             return string.Equals(a.Scene, b.Scene, System.StringComparison.OrdinalIgnoreCase)
-                && ManhattanTileDistance(a.WorldX, a.WorldY, b.WorldX, b.WorldY) <= MaxManhattanTiles;
+                && ManhattanTileDistance(a.WorldX, a.WorldY, b.WorldX, b.WorldY) <= Reach(a.BuildingId, b.BuildingId);
         }
+
+        /// <summary>
+        /// Five tiles, or as near as these two can come without standing on each other. Only the Mansion and the Café need more than five: the
+        /// Mansion alone is ten tiles deep.
+        /// </summary>
+        public static int Reach(string buildingA, string buildingB) => Mathf.Max(MaxManhattanTiles, BuildingRoom.Nearest(buildingA, buildingB));
     }
 }

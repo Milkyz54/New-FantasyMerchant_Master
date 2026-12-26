@@ -64,7 +64,7 @@
       "carbonOffset": 0,
       "durability": 150,
       "sentiment": 15,
-      "secondaryEffect": "A Café within 5 tiles adds 10% to its income.",
+      "secondaryEffect": "A Café within 6 tiles adds 10% to its income.",
       "unlockLevel": 6,
       "opexGold": 2500,
       "opexIntervalHours": 10,

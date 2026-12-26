@@ -199,8 +199,28 @@ namespace FantasyMerchant.City
                 return;
             }
 
-            CommercialPadPlacedBuildingUpgradeButtonBridge.TryExecuteUpgrade(boundPick.InstanceGuid);
+            if (CommercialPadPlacedBuildingUpgradeButtonBridge.TryExecuteUpgrade(boundPick.InstanceGuid))
+            {
+                FollowUpgrade();
+            }
+
             Refresh();
+        }
+
+        // The next bigger building stands in the place of this one, with a marker of its own: from now on the window is about that one.
+        private void FollowUpgrade()
+        {
+            foreach (CommercialPadPlacedBuildingMarkerTag marker in FindObjectsByType<CommercialPadPlacedBuildingMarkerTag>(FindObjectsSortMode.None))
+            {
+                if (marker.InstanceGuid != boundPick.InstanceGuid || marker.BuildingId == boundPick.BuildingId)
+                {
+                    continue;
+                }
+
+                boundPick = CommercialPadPlacedBuildingPick.Commercial(marker.BuildingId, marker.InstanceGuid, marker.gameObject);
+                KeepNear(marker.transform);
+                return;
+            }
         }
 
         private void OnStoreClicked()
