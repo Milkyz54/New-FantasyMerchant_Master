@@ -117,6 +117,30 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator TheLineWithTheGold_LiesFreeAboveTheFirstRow()
+        {
+            yield return HeroStands(new Vector2(1f, -.5f));
+            yield return KeeperStands(1.2f);
+            PressE();
+            yield return Frames(4);
+            Text words = keeper.GetComponentsInChildren<Text>().Single(t => t.text.StartsWith("Your gold"));
+            Transform panel = words.transform.parent;
+            Rect gold = On(words.transform);
+            gold = new Rect(gold.x, gold.center.y - words.preferredHeight * words.transform.lossyScale.y / 2f, gold.width, words.preferredHeight * words.transform.lossyScale.y);
+            RectTransform[] rows = panel.Cast<RectTransform>().Where(r => r.name.StartsWith("Row_")).ToArray();
+            Assert.AreEqual(4, rows.Length);
+            foreach (RectTransform row in rows) Assert.IsFalse(On(row).Overlaps(gold), row.name + " lies on the line with the gold");
+            Assert.That(rows.Min(r => On(r).yMin), Is.GreaterThan(On(panel).yMin), "the last row stands out of the window");
+        }
+
+        private static Rect On(Transform c)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)c).GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+        }
+
+        [UnityTest]
         public IEnumerator OnTheDoorMat_OnePressOfE_DoesOneThing_AndTheHintNamesIt()
         {
             yield return HeroStandsOnTheMat();

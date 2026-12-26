@@ -465,7 +465,7 @@ namespace FantasyMerchant.NPC
             ownedTexts.Clear();
             sellButtons.Clear();
 
-            const float topY = 120f;
+            const float topY = 88f;                    // the first row ends below the line with the gold
             const float rowHeight = 52f;
             const float rowSpacing = 6f;
 
