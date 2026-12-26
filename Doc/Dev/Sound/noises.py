@@ -82,6 +82,33 @@ def gift():
     return d.low(4600)
 
 
+# ---- the light of a new level: under its tune, in the same key --------------------------------------------------------------------------
+def sprinkle(d, many, start, end, names, loud, seed, long=.34):
+    """Little bells that come one after the other; between start and end they get rarer and softer."""
+    dice = random.Random(seed)
+    for i in range(many):
+        w = (i / many) ** 1.35; ping(d, key(dice.choice(names)) * dice.uniform(.997, 1.003), loud * (1 - .8 * w) * dice.uniform(.6, 1), long, start + (end - start) * w + dice.uniform(0, .02), ((1, 1), (2.76, .22)))
+    return d
+
+
+@noise(.34)
+def shine():
+    """Light is drawn up out of the ground, bursts on .47, and glitter comes down."""
+    d = Din(2.1).hiss([(0, 0), (.08, .08), (.44, .40), (.47, .24), (.60, .11), (1.1, .04), (1.9, 0)], seed=12).band([(0, 700), (.44, 4600), (.6, 6200), (1.9, 7000)], .9)
+    d.tone('sine', [(0, 196), (.45, 784), (.47, 784)], [(0, 0), (.1, .10), (.42, .26), (.475, 0)], wobble=26, often=13).tone('tri', [(0, 392), (.45, 1568), (.47, 1568)], [(0, 0), (.12, .04), (.42, .12), (.475, 0)], wobble=26, often=13)
+    for i, name in enumerate(('G5', 'B5', 'D6', 'G6', 'B6', 'D7', 'G7')): ping(d, key(name), .10 + .015 * i, .20, .03 + i * .062, ((1, 1), (2.76, .2)))
+    d.add(thump(.5, 116, 46, .62, 9, 420), .47).add(Din(.7).hiss([(0, 0), (.02, .32), (.16, .12), (.62, 0)], 'pink', seed=5).band([(0, 3000), (.5, 900)], .6), .47)
+    return sprinkle(d, 26, .52, 1.75, ('G6', 'B6', 'D7', 'G7', 'A6', 'E7'), .24, 7)
+
+
+@noise(.24)
+def twinkle():
+    """The same in small, for a skill."""
+    d = Din(1.3).hiss([(0, 0), (.1, .04), (.33, .16), (.4, .08), (1.1, 0)], seed=12).band([(0, 900), (.34, 4600), (1.1, 6400)], 1.0)
+    for i, name in enumerate(('D6', 'G6', 'B6', 'D7')): ping(d, key(name), .16, .22, .02 + i * .085, ((1, 1), (2.76, .2)))
+    return sprinkle(d, 12, .38, 1.0, ('G6', 'B6', 'D7', 'E7'), .24, 11, .28)
+
+
 # ---- doors, stairs and things to pick up ---------------------------------------------------------------------------------------------------
 @noise(.46)
 def door():

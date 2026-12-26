@@ -87,6 +87,14 @@ def levelup():
 
 
 @jingle
+def skillup():
+    """The hand has learned something: the same climb in small, on a music box, home on .36."""
+    t = clock('skillup', 1.15, hall=(1.5, 1.0, 5000, .34), lufs=-19)
+    run(t, 'ocarina', 0, .12, 'd5 g5 b5', .42, .14, main=True); run(t, 'musicbox', 0, .12, 'd5 g5 b5', .44, .5)
+    put(t, 'ocarina', .36, .5, 'd6', .40, main=True); put(t, 'musicbox', .36, .7, 'b5 d6 g6', .36, roll=.035); put(t, 'harp', .36, .7, 'g3 d4 b4', .42, roll=.02); put(t, 'round', .36, .45, 'g2', .4); return t
+
+
+@jingle
 def faint():
     """A hero falls: down the stairs of the town's tune, and it stays open."""
     t = clock('faint', 2.6, hall=(2.2, 1.1, 3600, .42), lufs=-18)

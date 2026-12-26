@@ -432,7 +432,7 @@ namespace FantasyMerchant.Farm
                     if (HasActiveFungus)
                     {
                         UIManager.Instance?.ShowPrompt(
-                            $"Fungus ({fungusSeverity}) — E: water / fungicide (TL002)");
+                            $"Fungus ({fungusSeverity}) — E: water / fungicide");
                     }
                     else
                     {

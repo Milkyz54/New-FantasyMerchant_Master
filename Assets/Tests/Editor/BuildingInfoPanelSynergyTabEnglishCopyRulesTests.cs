@@ -16,7 +16,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             string hint = BuildingInfoPanelSynergyTabEnglishCopyRules.FormatRequiresHint("AM006");
             StringAssert.Contains("Theme Park", hint);
-            StringAssert.Contains("AM006", hint);
+            StringAssert.DoesNotContain("AM006", hint);       // names, not codes (owner, 2026-12-26)
         }
 
         [Test]

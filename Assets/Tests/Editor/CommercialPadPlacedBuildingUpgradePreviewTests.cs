@@ -12,7 +12,8 @@ namespace FantasyMerchant.Tests.Editor
             string preview = CommercialPadPlacedBuildingUpgradePreviewBridge.FormatUpgradePreview("SV003");
 
             Assert.IsTrue(preview.Contains("If you upgrade"));
-            Assert.IsTrue(preview.Contains("SV004"));
+            Assert.IsTrue(preview.Contains("Becomes: " + BuildingDataCatalog.GetBuildingDisplayName("SV004")));
+            Assert.IsFalse(preview.Contains("SV004"), "The player knows the building by its name.");
             Assert.IsTrue(preview.Contains("800G"));
         }
     }

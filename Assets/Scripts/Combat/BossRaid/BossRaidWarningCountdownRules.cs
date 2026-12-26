@@ -37,15 +37,16 @@ namespace FantasyMerchant.Combat.BossRaid
 
         public static string FormatCountdownMessage(string bossId, int secondsLeft)
         {
-            string boss = string.IsNullOrWhiteSpace(bossId) ? "Boss" : bossId.Trim();
+            string boss = NameOf(bossId);
             int seconds = Mathf.Max(0, secondsLeft);
             return $"Boss raid incoming in {seconds}s — {boss}. Defend the Commerce Zone!";
         }
 
         public static string FormatArrivalMessage(string bossId)
         {
-            string boss = string.IsNullOrWhiteSpace(bossId) ? "Boss" : bossId.Trim();
-            return $"Boss raid arriving now — {boss}!";
+            return $"Boss raid arriving now — {NameOf(bossId)}!";
         }
+
+        private static string NameOf(string bossId) => string.IsNullOrWhiteSpace(bossId) ? "Boss" : World.WorldArtCatalog.RaidBossName(bossId);
     }
 }

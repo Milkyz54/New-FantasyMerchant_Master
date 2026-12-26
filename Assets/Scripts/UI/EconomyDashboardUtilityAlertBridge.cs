@@ -27,22 +27,22 @@ namespace FantasyMerchant.UI
         {
             if (!UtilityBlueprintRegistry.IsBuilt("UT001"))
             {
-                output.Add("Warning: no city power — build Power Station (UT001)");
+                output.Add("Warning: no city power — build Power Station");
             }
 
             if (!UtilityBlueprintRegistry.IsBuilt("UT002"))
             {
-                output.Add("Warning: city sanitation offline — build Waste Center (UT002)");
+                output.Add("Warning: city sanitation offline — build Waste Center");
             }
 
             if (!UtilityBlueprintRegistry.IsBuilt("UT003"))
             {
-                output.Add("Warning: no water works — build Water Works (UT003)");
+                output.Add("Warning: no water works — build Water Works");
             }
 
             if (!UtilityBlueprintRegistry.IsBuilt("UT004"))
             {
-                output.Add("Warning: no transport hub — build Transport Hub (UT004)");
+                output.Add("Warning: no transport hub — build Transport Hub");
             }
         }
 

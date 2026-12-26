@@ -33,7 +33,7 @@ namespace FantasyMerchant.UI
         private static string FormatHeroLabel(string heroId)
         {
             string name = HeroName(heroId);
-            return name == null ? string.IsNullOrWhiteSpace(heroId) ? "active hero" : heroId.Trim() : name + " (" + heroId.Trim().ToUpperInvariant() + ")";
+            return name ?? (string.IsNullOrWhiteSpace(heroId) ? "active hero" : heroId.Trim());
         }
 
         /// <summary>"Warrior" for HR001; null for a hero the bench has no gear for.</summary>

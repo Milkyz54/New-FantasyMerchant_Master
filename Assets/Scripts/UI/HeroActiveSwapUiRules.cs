@@ -36,8 +36,7 @@ namespace FantasyMerchant.UI
                 return string.Empty;
             }
 
-            string grade = string.IsNullOrWhiteSpace(entry.grade) ? "—" : entry.grade;
-            return $"{entry.id.Trim()} · {grade}";
+            return string.IsNullOrWhiteSpace(entry.grade) ? "—" : entry.grade.Trim();
         }
     }
 }

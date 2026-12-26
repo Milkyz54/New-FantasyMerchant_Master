@@ -113,7 +113,7 @@ namespace FantasyMerchant.UI
 
             string name = ResolveHeroName(heroId);
             titleText.text = "Hero Unlocked!";
-            bodyText.text = name + " (" + heroId + ")"
+            bodyText.text = name
                 + (string.IsNullOrWhiteSpace(grade) ? string.Empty : "\nGrade: " + grade)
                 + "\n\nPress J to swap heroes."
                 + (string.IsNullOrWhiteSpace(detailMessage) ? string.Empty : "\n\n" + detailMessage);
@@ -129,7 +129,7 @@ namespace FantasyMerchant.UI
 
             titleText.text = "Summon Failed";
             bodyText.text = string.IsNullOrWhiteSpace(message)
-                ? "The hero summon failed. BossHeart was consumed."
+                ? "The hero summon failed. Boss Heart was consumed."
                 : message;
             ShowPanel();
         }
@@ -143,7 +143,7 @@ namespace FantasyMerchant.UI
 
             titleText.text = "No Rolls Left";
             bodyText.text = string.IsNullOrWhiteSpace(message)
-                ? "You used all BossHeart rolls for this Zincrae visit.\nCome back another night."
+                ? "You used all Boss Heart rolls for this Zincrae visit.\nCome back another night."
                 : message + "\n\nCome back when Zincrae visits again.";
             ShowPanel();
         }

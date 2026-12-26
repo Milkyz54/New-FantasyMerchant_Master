@@ -68,7 +68,7 @@ namespace FantasyMerchant.Sounds
             fresh = false;
         }
 
-        private static bool IsSeen(PixelUiDrag window)
+        internal static bool IsSeen(PixelUiDrag window)
         {
             if (!window || !window.isActiveAndEnabled) return false;
             Canvas canvas = window.GetComponentInParent<Canvas>();

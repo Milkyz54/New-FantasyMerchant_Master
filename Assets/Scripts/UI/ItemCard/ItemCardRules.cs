@@ -74,6 +74,7 @@ namespace FantasyMerchant.UI
             string name = text.Substring(0, at), value = text.Substring(at + gap).Trim();
             switch (name)
             {
+                case "ID": break;                                                              // a code tells the player nothing
                 case "Category": card.Sort = card.Sort.Length == 0 ? value : card.Sort + Between + value; break;
                 case "Grade": card.Grade = value; card.Level = Math.Max(1, Array.IndexOf(Grades, value) + 1); break;
                 case "Quantity" or "Owned": card.Count = value; break;

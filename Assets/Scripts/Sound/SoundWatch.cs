@@ -9,6 +9,7 @@ using FantasyMerchant.Equipment;
 using FantasyMerchant.Hero;
 using FantasyMerchant.House;
 using FantasyMerchant.UI;
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.Sounds
@@ -22,7 +23,7 @@ namespace FantasyMerchant.Sounds
         private const float Settles = 1.5f, ByHand = 1.2f, Follow = 1f, Handful = 1000f, Patience = .07f, Spoken = .5f, HeartEvery = 1.15f; // as SummonScene draws it
 
         // A message that only says what has just been heard needs no tone of its own.
-        private static readonly string[] Told = { "gift", "sold", "coins_in", "coins_out", "anvil", "hammer", "bubbles", "eat", "drink", "pickup", "set_down", "swap", "hoe", "sow", "pour", "harvest", "alarm" };
+        private static readonly string[] Told = { "gift", "sold", "coins_in", "coins_out", "anvil", "hammer", "bubbles", "eat", "drink", "pickup", "set_down", "swap", "hoe", "sow", "pour", "harvest", "alarm", "shine", "twinkle" };
 
         private readonly SoundHands hands;
         private BuildingSystem lots;
@@ -32,8 +33,8 @@ namespace FantasyMerchant.Sounds
         private SummonScene.Part? part;
         private float quiet, nextFollow, morningAt = -1f, tellAt = -1f;
         private string tell;
-        private int gold = -1, floor, built, shot = -1, beats;
-        private bool inHouse, abed, roared, rang, clapped, warned, danced, advanced;
+        private int gold = -1, floor, built, shot = -1, beats, tellFrame;
+        private bool inHouse, abed, roared, rang, clapped, warned, danced, advanced, tellsLevel;
 
         public SoundWatch(SoundHands hands) => this.hands = hands;
 
@@ -88,10 +89,11 @@ namespace FantasyMerchant.Sounds
                 inHouse = now.InHouse;
                 if (Settled) SoundHost.Noise("door");
             }
-            if (tellAt >= 0f && Time.unscaledTime >= tellAt)
+            if (tellAt >= 0f && Time.unscaledTime >= tellAt && Time.frameCount > tellFrame)
             {
                 tellAt = -1f;
-                if (!Array.Exists(Told, id => SoundHost.Since(id) < Spoken)) SoundHost.Noise(tell);
+                // The light has sung of a new level already, however long other messages kept this one: it has a tone only while the light must wait.
+                if ((!tellsLevel || LevelUpShow.Waiting > 0) && !Array.Exists(Told, id => SoundHost.Since(id) < Spoken)) SoundHost.Noise(tell);
             }
             Bed();
             Raid();
@@ -144,8 +146,10 @@ namespace FantasyMerchant.Sounds
 
         private void Tell(ToastQueueEntry message)
         {
-            if (message.Style == ToastQueueStyle.LevelUp) SoundHost.Piece("levelup");
-            else (tell, tellAt) = (message.Style == ToastQueueStyle.Failure || SoundNames.Refuses(message.Message) ? "deny" : "note", Time.unscaledTime + Patience);
+            // The tune of a new level belongs to the light the hero stands in, which waits until it can be seen.
+            bool level = message.Style == ToastQueueStyle.LevelUp;
+            if (level && !LevelUpShow.Sings(message.Message)) SoundHost.Piece("levelup");
+            else (tell, tellAt, tellFrame, tellsLevel) = (message.Style == ToastQueueStyle.Failure || SoundNames.Refuses(message.Message) ? "deny" : "note", Time.unscaledTime + Patience, Time.frameCount + 1, level);
         }
 
         private static void Bettered(string item, int tier) => SoundHost.Noise("anvil", 1f, 1.08f);

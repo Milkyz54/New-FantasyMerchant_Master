@@ -40,7 +40,9 @@ namespace FantasyMerchant.Tests.Editor
             string msg = BossRaidWarningCountdownRules.FormatCountdownMessage("BOSS_T1", 10);
 
             StringAssert.Contains("10", msg);
-            StringAssert.Contains("BOSS_T1", msg);
+            StringAssert.Contains("Goblin King", msg);
+            StringAssert.Contains("Ancient Titan", BossRaidWarningCountdownRules.FormatArrivalMessage("BOSS_T5"));
+            StringAssert.DoesNotContain("BOSS_T", msg);       // names, not codes (owner, 2026-12-26)
         }
 
         [Test]

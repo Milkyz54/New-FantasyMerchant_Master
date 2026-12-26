@@ -35,7 +35,7 @@ namespace FantasyMerchant.UI
         public static void ShowBossHeartRecipeHint()
         {
             UIManager.Instance?.ShowPrompt(
-                "BossHeart: visit Zincrae at the Night Market or use Magic Fruit recipes.");
+                "Boss Heart: visit Zincrae at the Night Market or use Magic Fruit recipes.");
         }
     }
 }

@@ -141,7 +141,7 @@ namespace FantasyMerchant.NPC
             }
 
             const string cutscene =
-                "Zincrae's eyes shine.\n\"Ten hearts… I trust you now.\"\nYou may offer a BossHeart for a new hero.";
+                "Zincrae's eyes shine.\n\"Ten hearts… I trust you now.\"\nYou may offer a Boss Heart for a new hero.";
             ShowLine(cutscene);
             sys.MarkFriendshipMaxCutscenePlayed();
         }

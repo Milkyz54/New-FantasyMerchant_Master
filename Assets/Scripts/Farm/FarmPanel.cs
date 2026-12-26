@@ -1072,7 +1072,7 @@ namespace FantasyMerchant.Farm
                 AddAnimalsNotice(
                     font,
                     animalsListContent,
-                    $"No livestock pens ({AnimalFarmSystem.LivestockPenBuildingId}). Buy a pen from the Building NPC shop, place it from inventory, then return here.");
+                    "No livestock pens. Buy a pen from the Building NPC shop, place it from inventory, then return here.");
                 return;
             }
 

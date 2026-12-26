@@ -49,6 +49,7 @@ opening       .85 A boss is shown: roar at 1.62 s and title at 2.45 s
 victory       .80 A boss has fallen
 joy           .80 The hero dances with a boss's heart
 levelup       .75 A level more
+skillup       .60 A level more in farming or fishing
 faint         .75 The hero falls
 goodnight     .75 Going to bed
 morning       .75 Getting up
@@ -66,6 +67,8 @@ tick - A small step in a list
 window_open - A window opens
 window_close - A window closes
 deny - That does not work
+shine - The light of a new level
+twinkle - The light of a new level in farming or fishing
 coins_in - Gold comes in
 coins_out - Gold goes out
 paper - A letter is unfolded

@@ -84,7 +84,7 @@ namespace FantasyMerchant.Utilities
             Image bg = panelRoot.AddComponent<Image>();
             bg.color = new Color(0.07f, 0.09f, 0.14f, 0.97f);
 
-            CreateLabel(panelRoot.transform, "Title", "MikChang Utility Supply", new Vector2(0f, 160f), 22);
+            CreateLabel(panelRoot.transform, "Title", "Mik Chang Utility Supply", new Vector2(0f, 160f), 22);
             goldText = CreateLabel(panelRoot.transform, "Gold", "Gold: 0G", new Vector2(0f, 130f), 16);
 
             string[] codes = { "UT001", "UT002", "UT003", "UT004" };

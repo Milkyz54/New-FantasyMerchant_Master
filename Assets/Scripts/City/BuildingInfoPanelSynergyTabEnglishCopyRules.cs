@@ -34,9 +34,7 @@ namespace FantasyMerchant.City
                 return string.Empty;
             }
 
-            string id = buildingId.Trim();
-            string name = BuildingDataCatalog.GetBuildingDisplayName(id);
-            return name + " (" + id + ")";
+            return BuildingDataCatalog.GetBuildingDisplayName(buildingId.Trim());
         }
 
         public static string FormatRequiresHint(string partnerBuildingId)

@@ -18,7 +18,7 @@ namespace FantasyMerchant.Utilities
 
             if (!UtilityBlueprintRegistry.IsUnlocked(utilityBuildingCode))
             {
-                errorMessage = "Buy blueprint from MikChang first.";
+                errorMessage = "Buy blueprint from Mik Chang first.";
                 return false;
             }
 
