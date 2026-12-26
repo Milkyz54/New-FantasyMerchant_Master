@@ -384,8 +384,8 @@ def write():
     folder = os.path.join(kit.OUT, 'Boss'); os.makedirs(folder, exist_ok=True); parts, lamps = {}, {}
     with Pool(4) as pool:
         for own, lit in pool.map(small, ['boss_' + n for n in FLOORS], 1): parts.update(own); lamps.update(lit)
-    import foes, lairs
-    foes.write(); lairs.make()                                       # the close-ups and the places of the opening scene
+    import dread, foes, stages
+    foes.write(); dread.write(); stages.write()                      # the raid board's portraits; the bosses and the rooms of the opening scenes
     wave().save(os.path.join(folder, 'wave.png'), optimize=True); shadow().save(os.path.join(folder, 'shade.png'), optimize=True)
     kit.lamps.clear(); kit.lamps.update(lamps); atlas, lines, used = pack.pack(parts); atlas.save(os.path.join(kit.OUT, 'Bosses.png'), optimize=True)
     with open(os.path.join(kit.OUT, 'Bosses.txt'), 'w') as f: f.write('\n'.join(lines) + '\n')

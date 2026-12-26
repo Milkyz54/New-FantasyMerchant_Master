@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using FantasyMerchant.Player;
 using FantasyMerchant.World;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,7 +15,8 @@ namespace FantasyMerchant.UI
     public sealed class BossIntroScene : MonoBehaviour
     {
         private const int Order = short.MaxValue - 3;
-        private const float TopBar = 36f, LowBar = 132f;                    // in reference pixels, four to a drawn one
+        private const float Bar = 24f, RibbonWidth = 700f, RibbonHeight = 84f, RibbonLow = 76f, BoardWidth = 560f, BoardHeight = 56f, BoardLow = 30f;     // in reference pixels, four to a drawn one
+        private const float LightFps = 7f;
 
         private static BossIntroScene live;
 
@@ -20,7 +24,9 @@ namespace FantasyMerchant.UI
         private RectTransform scene;
         private Texture2D figure, back;
         private BossLook.Cell cell;
-        private Image top, low, veil, flash;
+        private IReadOnlyList<(string picture, Vector2 at)> lights;
+        private Sprite[] hero;
+        private Image top, low, ribbon, board, veil, flash;
         private Text nameText, titleText, skipText;
         private AudioSource voice;
         private string bossName;
@@ -50,24 +56,34 @@ namespace FantasyMerchant.UI
             before = Time.timeScale <= 0f ? 1f : Time.timeScale;
             Time.timeScale = 0f;
             bossName = shownName;
-            cell = BossLook.CellOf(id);
-            figure = BossLook.Figure(id);
+            cell = BossLook.CellOf(BossLook.OnStage(id));
+            figure = BossLook.Figure(BossLook.OnStage(id));
             back = BossLook.Back(id);
+            lights = BossLook.Lights(id);
+            hero = FromBehind(PlayerStats.Instance);
             voice = gameObject.AddComponent<AudioSource>();
             voice.playOnAwake = false;
             voice.ignoreListenerPause = true;
             stage = IntroStoryStage.Create(transform, Order);
             stage.Direct = Move;
+            var scaler = stage.GetComponent<CanvasScaler>();                       // the boss is always seen from head to foot; a wide screen shows more of the room
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 1f;
             Canvas front = PixelUi.Overlay(transform, "BossWords", Order + 1);
             flash = PixelUi.Box(front.transform, "Flash", Color.clear);
-            top = PixelUi.Frame(front.transform, "BarTop", PixelUi.Skin.Night);
-            low = PixelUi.Frame(front.transform, "BarLow", PixelUi.Skin.Night);
-            nameText = PixelUi.Label(low.transform, "Name", string.Empty, PixelUi.TitleText * 2, new Color(1f, .84f, .42f), TextAnchor.MiddleLeft);
-            PixelUi.Stretch(nameText.rectTransform, 96f, 6f, 60f, 48f);
-            titleText = PixelUi.Label(low.transform, "Title", BossIntroRules.Title(id), PixelUi.HeadText, PixelUi.Cream, TextAnchor.MiddleLeft);
-            PixelUi.Stretch(titleText.rectTransform, 98f, 80f, 60f, 14f);
-            skipText = PixelUi.Label(low.transform, "Skip", "Skip (Space)", PixelUi.BodyText, Color.clear, TextAnchor.LowerRight);
-            PixelUi.Stretch(skipText.rectTransform, 0f, 0f, 40f, 22f);
+            top = PixelUi.Frame(front.transform, "BarTop", PixelUi.Skin.Plaque);
+            low = PixelUi.Frame(front.transform, "BarLow", PixelUi.Skin.Plaque);
+            board = Sign(front.transform, "Board", PixelUi.Skin.Plaque, BoardWidth, BoardHeight, BoardLow);
+            titleText = PixelUi.Label(board.transform, "Title", BossIntroRules.Title(id), PixelUi.HeadText, PixelUi.Cream, TextAnchor.MiddleCenter);
+            PixelUi.Stretch(titleText.rectTransform, 12f, 12f, 12f, 4f);
+            ribbon = Sign(front.transform, "Ribbon", PixelUi.Skin.Ribbon, RibbonWidth, RibbonHeight, RibbonLow);
+            nameText = PixelUi.Label(ribbon.transform, "Name", string.Empty, PixelUi.TitleText * 3 / 2, new Color(1f, .86f, .46f), TextAnchor.MiddleCenter);
+            PixelUi.Stretch(nameText.rectTransform, 0f, 0f, 0f, 4f);
+            skipText = PixelUi.Label(front.transform, "Skip", "Skip (Space)", PixelUi.BodyText, Color.clear, TextAnchor.LowerRight);
+            PixelUi.Stretch(skipText.rectTransform, 0f, 0f, 40f, Bar + 10f);
+            var edge = skipText.gameObject.AddComponent<Outline>();                  // some rooms are light down there
+            edge.effectColor = new Color(.06f, .03f, .09f, .9f);
+            edge.effectDistance = new Vector2(2f, -2f);
             veil = PixelUi.Box(front.transform, "Veil", Color.black);
             foreach (Image whole in new[] { flash, veil })
             {
@@ -75,11 +91,31 @@ namespace FantasyMerchant.UI
                 whole.raycastTarget = false;
             }
 
-            Edge(top.rectTransform, 1f, TopBar);
-            Edge(low.rectTransform, 0f, LowBar);
+            Edge(top.rectTransform, 1f, Bar);
+            Edge(low.rectTransform, 0f, Bar);
             stage.Show(BossIntroRules.Page(id));
             scene = (RectTransform)stage.transform.Find("Scene");
             Draw();
+        }
+
+        /// <summary>The hero as the game shows it now, walking away from us; empty when it has no such pictures.</summary>
+        private static Sprite[] FromBehind(PlayerStats player)
+        {
+            WorldArtSkin skin = player ? WorldArtSkin.Of(player.gameObject) : null;
+            string id = (skin ? skin.Id : MerchantLook.Id) + WorldArtSkin.BackSuffix;
+            return WorldArt.Has(id) ? WorldArt.Frames(id) : Array.Empty<Sprite>();
+        }
+
+        /// <summary>A sign in the middle, just above the lower edge.</summary>
+        private static Image Sign(Transform parent, string name, PixelUi.Skin skin, float width, float height, float above)
+        {
+            Image sign = PixelUi.Frame(parent, name, skin);
+            RectTransform rt = sign.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, 0f);
+            rt.sizeDelta = new Vector2(width, height);
+            rt.anchoredPosition = new Vector2(0f, above);
+            sign.gameObject.SetActive(false);
+            return sign;
         }
 
         private static void Edge(RectTransform bar, float edge, float height)
@@ -127,9 +163,13 @@ namespace FantasyMerchant.UI
         {
             scene.localScale = Vector3.one * BossIntroRules.Zoom(age);
             scene.anchoredPosition = BossIntroRules.Shake(age);
-            float bars = BossIntroRules.Bars(age);
-            top.rectTransform.anchoredPosition = new Vector2(0f, TopBar * (1f - bars));
-            low.rectTransform.anchoredPosition = new Vector2(0f, -LowBar * (1f - bars));
+            float bars = BossIntroRules.Bars(age), open = BossIntroRules.Ribbon(age), down = BossIntroRules.Board(age);
+            top.rectTransform.anchoredPosition = new Vector2(0f, Bar * (1f - bars));
+            low.rectTransform.anchoredPosition = new Vector2(0f, -Bar * (1f - bars));
+            ribbon.gameObject.SetActive(open > .02f);
+            ribbon.rectTransform.sizeDelta = new Vector2(RibbonWidth * open, RibbonHeight);
+            board.gameObject.SetActive(down > .02f);
+            board.rectTransform.anchoredPosition = new Vector2(0f, Mathf.Lerp(RibbonLow + 8f, BoardLow, down));
             veil.color = new Color(0f, 0f, 0f, BossIntroRules.Dark(age));
             flash.color = new Color(1f, .96f, .86f, BossIntroRules.Flash(age));
             int letters = Mathf.Clamp((int)((age - BossIntroRules.NameAt) * BossIntroRules.NameLettersPerSecond), 0, bossName.Length);
@@ -137,12 +177,10 @@ namespace FantasyMerchant.UI
             {
                 if (letters > shown) RetroTextBlip.Speak(voice, bossName[letters - 1], .55f);
                 shown = letters;
-                nameText.text = bossName.Substring(0, shown);
+                nameText.text = bossName.Substring(0, shown) + "<color=#00000000>" + bossName.Substring(shown) + "</color>";        // the rest keeps its room
             }
 
-            float title = Mathf.SmoothStep(0f, 1f, (age - BossIntroRules.TitleAt) / .5f);
-            titleText.color = Faint(title);
-            skipText.color = Faint(.6f * Mathf.Clamp01((age - BossIntroRules.SkipAfter) * 3f));
+            skipText.color = Faint(.85f * Mathf.Clamp01((age - BossIntroRules.SkipAfter) * 3f));
         }
 
         private static Color Faint(float strong) => new(PixelUi.Cream.r, PixelUi.Cream.g, PixelUi.Cream.b, strong);
@@ -154,14 +192,32 @@ namespace FantasyMerchant.UI
             Vector2 foot = new(BossIntroRules.FootX + BossIntroRules.Aside(age), BossIntroRules.FootY);
             switch (actor)
             {
-                case "back": Put(raw, back, new Rect(0f, 0f, 1f, 1f), new Vector2(back ? back.width : 0f, back ? back.height : 0f), Vector2.zero, new Vector2(0f, 1f)); break;
+                case "back": Put(raw, back, new Rect(0f, 0f, 1f, 1f), BossLook.RoomSize, -(Vector2)BossLook.Seen, new Vector2(0f, 1f)); break;
                 case "shade":
                     Put(raw, BossLook.Shade, new Rect(0f, 0f, 1f, 1f), new Vector2(cell.Size.x * .84f, 22f), foot, new Vector2(.5f, .5f));
                     break;
                 case "boss": Boss(raw, foot); break;
                 case "wave0": Wave(raw, foot, age - BossIntroRules.RoarAt); break;
                 case "wave1": Wave(raw, foot, age - BossIntroRules.RoarAt - .28f); break;
+                case "heroshade": Put(raw, hero.Length > 0 ? BossLook.Shade : null, new Rect(0f, 0f, 1f, 1f), new Vector2(24f, 7f), BossIntroRules.HeroAt(age), new Vector2(.5f, .5f)); break;
+                case "hero": Put(raw, hero.Length > 0 ? hero[Mathf.Min(BossIntroRules.HeroStep(age), hero.Length - 1)] : null, BossIntroRules.HeroAt(age)); break;
+                default: Light(raw, actor[^1] - '0'); break;
             }
+        }
+
+        private void Light(RawImage raw, int number)
+        {
+            (string picture, Vector2 at) = lights[number];
+            Sprite[] burning = WorldArt.Frames(picture);
+            Put(raw, burning.Length > 0 ? burning[(int)(age * LightFps + number * 1.7f) % burning.Length] : null, at);
+        }
+
+        /// <summary>A picture of the game itself, with its foot at a place of the stage.</summary>
+        private static void Put(RawImage raw, Sprite sprite, Vector2 at)
+        {
+            Rect r = sprite ? sprite.rect : default;
+            Texture2D sheet = sprite ? sprite.texture : null;
+            Put(raw, sheet, sheet ? new Rect(r.x / sheet.width, r.y / sheet.height, r.width / sheet.width, r.height / sheet.height) : default, r.size, at, sprite ? sprite.pivot / r.size : default);
         }
 
         private static void Put(RawImage raw, Texture2D picture, Rect cut, Vector2 size, Vector2 at, Vector2 pivot)

@@ -18,7 +18,11 @@ namespace FantasyMerchant.UI
         public const float NameLettersPerSecond = 22f;
         private const float BreathsPerSecond = 5.5f, GatherSeconds = .1f, LooseSeconds = .07f, TremblesPerSecond = 15f;
         /// <summary>Where its feet stand on the 480 by 270 stage.</summary>
-        public const float FootX = 240f, FootY = 227f;
+        public const float FootX = 240f, FootY = 224f;
+        /// <summary>Where the hero stands before it, seen from behind, and when the few steps up to there are done.</summary>
+        public const float HeroX = 98f, HeroY = 249f, HeroStops = 1.1f;
+        private const float HeroWay = 40f, HeroPushed = 11f, StepsPerSecond = 10f;
+        public const int HeroSteps = 8;
         private const float DefaultNear = 5f, DefaultLeave = 9f;
 
         private static Dictionary<string, (string title, float near, float leave)> rows;
@@ -55,6 +59,20 @@ namespace FantasyMerchant.UI
 
         /// <summary>How far to the side it still is as it steps in, in drawn pixels.</summary>
         public static float Aside(float age) => 54f * (1f - Soft(0f, LightBy, age));
+
+        /// <summary>The hero walks up to it, is driven back by the roar and steps forward again when it is over.</summary>
+        public static Vector2 HeroAt(float age)
+        {
+            float since = age - RoarAt, back = since <= 0f ? 0f : HeroPushed * (1f - Mathf.Exp(-since * 9f)) * (1f - Soft(RoarEnds, RoarEnds + .7f, age));
+            return new Vector2(HeroX - back * .8f, HeroY + HeroWay * (1f - Mathf.Clamp01(age / HeroStops)) + back * .6f);
+        }
+
+        /// <summary>Which picture of the walk away from us it is; 0 stands.</summary>
+        public static int HeroStep(float age) => age < HeroStops ? 1 + (int)(age * StepsPerSecond) % HeroSteps : 0;
+
+        /// <summary>How far the ribbon with its name has opened, and how far the board with its title has come down from behind it.</summary>
+        public static float Ribbon(float age) => Soft(NameAt - .12f, NameAt + .25f, age);
+        public static float Board(float age) => Soft(TitleAt, TitleAt + .3f, age);
 
         /// <summary>It breathes, gathers itself in three steps, breaks loose, trembles in the roar and sinks back.</summary>
         public static int Frame(float age)
@@ -101,7 +119,10 @@ namespace FantasyMerchant.UI
         /// <summary>What hangs in the air of each place.</summary>
         public static StoryPage Page(string id)
         {
-            var page = new StoryPage { Id = id, Dust = new Color(1f, .9f, .7f, .7f), Rise = 5f, Layers = new[] { Actor("back"), Actor("shade"), Actor("wave0"), Actor("wave1"), Actor("boss") } };
+            var layers = new List<StoryLayer> { Actor("back") };
+            for (int i = 0; i < BossLook.Lights(id).Count; i++) layers.Add(Actor("light" + i));
+            foreach (string name in new[] { "shade", "wave0", "wave1", "boss", "heroshade", "hero" }) layers.Add(Actor(name));
+            var page = new StoryPage { Id = id, Dust = new Color(1f, .9f, .7f, .7f), Rise = 5f, Layers = layers.ToArray() };
             switch (id)
             {
                 case "SLIME_KING": page.Dust = new Color(.65f, 1f, .6f, .85f); page.Rise = 12f; break;

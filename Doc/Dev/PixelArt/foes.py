@@ -1,4 +1,5 @@
-"""The fifteen bosses as they are seen close by when their fight opens: flat pixel drawings, laid on in a few steps of light (forge.py).
+"""The first close-ups of the fifteen bosses: flat pixel drawings, laid on in a few steps of light (forge.py). The raid board still shows its
+five (BOARD); the scenes that open the fights have had their own since 2026-12-26 (dread.py), so only those five are written.
 Units are pixels of the stage, two drawn ones each; x is to the right and y up from the ground between the feet.
 Each painter draws one moment: k.b breath 0..1, k.w winding up 0..1, k.r the roar 0..1, k.j a tremble."""
 import math, os, random, sys
@@ -597,10 +598,11 @@ def sheet(name):
     a = out.getchannel('A'); cols = min(255, len(out.convert('RGB').getcolors(1 << 24))); p = out.convert('RGB').quantize(cols, method=Image.MEDIANCUT, kmeans=1, dither=0).convert('RGBA'); p.putalpha(a); p.paste((0, 0, 0, 0), None, a.point(lambda v: 0 if v else 255)); return p, (w // D, h // D, CX - x0 // D, GY - y0 // D)
 
 
+BOARD = 'BS001', 'BS002', 'BS003', 'BS004', 'BS005'
 def write(only=()):
     folder = os.path.join(kit.OUT, 'Boss'); lines = {}; path = os.path.join(folder, 'Boss.txt')
-    if only and os.path.exists(path): lines = {q.split()[0]: q for q in open(path).read().splitlines()}
-    names = list(only or FOES)
+    if os.path.exists(path): lines = {q.split()[0]: q for q in open(path).read().splitlines()}
+    names = list(only or BOARD)
     with Pool(4) as pool: done = pool.map(sheet, names, 1)
     for name, (im, cell) in zip(names, done): im.save(os.path.join(folder, name + '.bytes'), 'PNG', optimize=True); lines[name] = f'{name} {" ".join(map(str, cell))}'; print(name, im.size, cell)
     open(path, 'w').write('\n'.join(sorted(lines.values())) + '\n')

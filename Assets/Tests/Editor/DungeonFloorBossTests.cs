@@ -81,10 +81,10 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.IsTrue(titles.Add(BossIntroRules.Title(id)) && BossIntroRules.Title(id).Length > 0, id + " has no title of its own");
                 (float near, float leave) = BossIntroRules.Radii(id);
                 Assert.Less(near + 2f, leave, id);
-                Texture2D back = BossLook.Back(id), figure = BossLook.Figure(id);
-                Assert.AreEqual(new Vector2Int(IntroStoryRules.StageWidth, IntroStoryRules.StageHeight), new Vector2Int(back.width, back.height), id);
+                Texture2D back = BossLook.Back(id), figure = BossLook.Figure(BossLook.OnStage(id));
+                Assert.AreEqual(BossLook.RoomSize, new Vector2Int(back.width, back.height), id);
                 Assert.AreEqual(FilterMode.Point, back.filterMode, id);
-                BossLook.Cell cell = BossLook.CellOf(id);
+                BossLook.Cell cell = BossLook.CellOf(BossLook.OnStage(id));
                 Vector2Int one = cell.Size;
                 Assert.AreEqual(new Vector2Int(one.x * BossLook.Columns, one.y * BossLook.Rows), new Vector2Int(figure.width, figure.height), id);
                 Color32[] all = figure.GetPixels32();
@@ -99,13 +99,49 @@ namespace FantasyMerchant.Tests.Editor
                 }
 
                 Object.DestroyImmediate(figure);
-                Assert.AreEqual(5, BossIntroRules.Page(id).Layers.Length);
+                foreach ((string picture, Vector2 at) in BossLook.Lights(id))
+                {
+                    Assert.Greater(WorldArt.Frames(picture).Length, 1, id + ": " + picture + " does not burn");
+                    Assert.IsTrue(new Rect(-BossLook.Seen, BossLook.RoomSize).Contains(at), id + ": " + picture + " is outside the room");
+                }
+
+                Assert.AreEqual(7 + BossLook.Lights(id).Count, BossIntroRules.Page(id).Layers.Length);
+            }
+
+            foreach (DungeonFloorBoss boss in DungeonFloorBosses.All) Assert.Greater(BossLook.Lights(boss.Id).Count, 1, boss.Id + " waits in the dark");
+            foreach (string id in Raiders)
+            {
+                Assert.AreNotEqual(id, BossLook.OnStage(id), id + " has no figure of its own for the scene");
+                Texture2D portrait = BossLook.Figure(id);
+                Assert.AreEqual(BossLook.CellOf(id).Size * new Vector2Int(BossLook.Columns, BossLook.Rows), new Vector2Int(portrait.width, portrait.height), id + " on the raid board");
+                Object.DestroyImmediate(portrait);
             }
 
             Assert.IsNull(BossLook.Figure("nobody"));
             Assert.AreEqual("BS003", BossIntroRules.RaidId("BS003"));
             Assert.AreEqual("BS001", BossIntroRules.RaidId("BOSS_T1"));
             Assert.IsTrue(BossLook.Shade && BossLook.Wave);
+        }
+
+        [Test]
+        public void Hero_WalksUpToTheBoss_AndIsDrivenBackByTheRoar()
+        {
+            const float tick = 1f / 60f;
+            Vector2 place = new(BossIntroRules.HeroX, BossIntroRules.HeroY);
+            for (float t = 0f; t < BossIntroRules.Seconds; t += tick)
+            {
+                Assert.Less((BossIntroRules.HeroAt(t + tick) - BossIntroRules.HeroAt(t)).magnitude, 1.6f, "the hero jumps at " + t);
+                int step = BossIntroRules.HeroStep(t);
+                if (t < BossIntroRules.HeroStops) Assert.IsTrue(step >= 1 && step <= BossIntroRules.HeroSteps, "the hero glides at " + t);
+                else Assert.AreEqual(0, step, "the hero walks on the spot at " + t);
+            }
+
+            Assert.Greater(BossIntroRules.HeroAt(0f).y, IntroStoryRules.StageHeight, "the hero does not come in from below");
+            Assert.Less(Vector2.Distance(place, BossIntroRules.HeroAt(BossIntroRules.WindUpAt)), .1f);
+            Assert.Greater(BossIntroRules.HeroAt(BossIntroRules.RoarAt + .4f).y, place.y + 4f, "the roar does not move the hero");
+            Assert.Less(Vector2.Distance(place, BossIntroRules.HeroAt(BossIntroRules.Seconds - BossIntroRules.Fade)), .1f);
+            for (int n = 0; n <= BossIntroRules.HeroSteps; n++)
+                foreach (string id in new[] { MerchantLook.Id, "hero_HR001", "hero_HR002", "hero_HR003", "hero_HR004", "hero_HR005", "hero_HR006" }) Assert.IsTrue(WorldArt.Has(id + WorldArtSkin.BackSuffix + "-" + n), id + " has no picture " + n + " from behind");
         }
 
         [Test]
