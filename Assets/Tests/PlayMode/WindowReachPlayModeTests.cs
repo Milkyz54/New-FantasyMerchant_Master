@@ -108,9 +108,9 @@ namespace FantasyMerchant.Tests.PlayMode
             npc.gameObject.AddComponent<GiftInteraction>().Configure(Neighbour);
             var talk = Object.FindFirstObjectByType<TalkInteraction>();
             typeof(TalkInteraction).GetMethod("ResolveNpcs", Own).Invoke(talk, null);
-            // The real Puri may be out for a walk somewhere else at this hour.
-            ((Dictionary<string, Transform>)typeof(TalkInteraction).GetField("npcTransformCache", Own).GetValue(talk))[Neighbour] = npc;
             yield return GoTo((Vector2)npc.position + Vector2.down);
+            // The real Puri may be out for a walk somewhere else at this hour, and every half second the game looks up who is who again.
+            ((Dictionary<string, Transform>)typeof(TalkInteraction).GetField("npcTransformCache", Own).GetValue(talk))[Neighbour] = npc;
             typeof(TalkInteraction).GetMethod("TryTalkTo", Own).Invoke(talk, new object[] { Neighbour });
             yield return null;
             Assert.IsTrue(DialoguePanel.Instance.IsOpen, "Nobody spoke.");
