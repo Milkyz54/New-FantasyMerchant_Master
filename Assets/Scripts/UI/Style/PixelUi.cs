@@ -13,7 +13,7 @@ namespace FantasyMerchant.UI
     /// </summary>
     public static class PixelUi
     {
-        public enum Skin { None, Window, Night, Plaque, Ribbon, Card, CardOn, Well, Slot, SlotOn, Field, Green, Red, Gold, Blue, Plum, Wood, Grey, Groove, Fill, Knob, Line, Tick, Tome, Leaf }
+        public enum Skin { None, Window, Night, Plaque, Ribbon, Card, CardOn, Well, Slot, SlotOn, Field, Green, Red, Gold, Blue, Plum, Wood, Grey, Groove, Fill, Knob, Line, Tick, Tome, Leaf, Cap }
 
         public readonly struct Patch
         {
@@ -157,7 +157,7 @@ namespace FantasyMerchant.UI
             return light;
         }
 
-        public static bool IsLight(Skin skin) => skin is Skin.Window or Skin.Card or Skin.CardOn or Skin.Well or Skin.Field or Skin.Line or Skin.Leaf;
+        public static bool IsLight(Skin skin) => skin is Skin.Window or Skin.Card or Skin.CardOn or Skin.Well or Skin.Field or Skin.Line or Skin.Leaf or Skin.Cap;
 
         // ---- building ------------------------------------------------------------------------------------------------------------------
 

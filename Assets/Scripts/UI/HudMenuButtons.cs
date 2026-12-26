@@ -5,18 +5,18 @@ using UnityEngine.UI;
 namespace FantasyMerchant.UI
 {
     /// <summary>
-    /// Two small buttons at the right edge, under the purse and the map, in the same place in every scene: the recipe book (B) and the menu with the
-    /// settings (Esc). They lie under every window.
+    /// Three small buttons at the right edge, under the purse and the map, in the same place in every scene: the shortcut keys (K), the recipe book (B)
+    /// and the menu with the settings (Esc). They lie under every window.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class HudMenuButtons : MonoBehaviour
     {
-        public const string CanvasName = "HudMenuButtons", BookName = "RecipeBookButton", MenuName = "MenuButton";
+        public const string CanvasName = "HudMenuButtons", BookName = "RecipeBookButton", MenuName = "MenuButton", KeysName = "KeysButton";
         private const int Order = 30490;
         private const float Size = 60f, FromRight = 16f, FromTop = 356f, Gap = 8f;
 
         private static HudMenuButtons shown;
-        private readonly RectTransform[] buttons = new RectTransform[2];
+        private readonly RectTransform[] buttons = new RectTransform[3];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureHost()
@@ -33,8 +33,10 @@ namespace FantasyMerchant.UI
             Canvas canvas = PixelUi.Overlay(transform, CanvasName, Order);
             buttons[0] = Make(canvas.transform, MenuName, "gear", "Esc", 0);
             buttons[1] = Make(canvas.transform, BookName, "book", "B", 1);
+            buttons[2] = Make(canvas.transform, KeysName, "keys", KeysWindow.Key.ToString(), 2);
             buttons[0].GetComponent<Button>().onClick.AddListener(() => { if (!OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys) PauseMenuSetup.Open(); });
             buttons[1].GetComponent<Button>().onClick.AddListener(() => { if (!OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys) RecipeBook.Open(); });
+            buttons[2].GetComponent<Button>().onClick.AddListener(() => { if (!OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys) KeysWindow.Open(); });
         }
 
         private static RectTransform Make(Transform on, string name, string picture, string key, int place)
@@ -59,9 +61,13 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
-            if (!Input.GetKeyDown(KeyCode.B) || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || CameraZoom.Writing()) return;
-            if (RecipeBook.IsOpen) RecipeBook.Close();
-            else if (!OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys) RecipeBook.Open();
+            bool book = Input.GetKeyDown(KeyCode.B), keys = Input.GetKeyDown(KeysWindow.Key);
+            if (!book && !keys || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || CameraZoom.Writing()) return;
+            if (book && RecipeBook.IsOpen) RecipeBook.Close();
+            else if (keys && KeysWindow.IsOpen) KeysWindow.Close();
+            else if (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys) return;
+            else if (book) RecipeBook.Open();
+            else KeysWindow.Open();
         }
 
         /// <summary>A press on one of these is not a blow.</summary>

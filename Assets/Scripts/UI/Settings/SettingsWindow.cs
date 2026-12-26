@@ -20,7 +20,7 @@ namespace FantasyMerchant.UI
         {
             ("W A S D", "Walk"), ("Space / Click", "Attack"), ("E", "Use, open, pick up"), ("T", "Talk"), ("F", "Give a gift, fish"), ("I", "Bag"), ("Q", "Equipment"),
             ("J", "Swap hero"), ("B", "Recipe book"), ("H", "Crafting bench, when near"), ("Tab", "Farm decorations"), ("R", "Friends"), ("C", "City"), ("L", "Ledger"),
-            ("Z", "Sit and rest"), ("P", "Propose marriage"), ("G", "Borrow from Ape"), ("Mouse wheel", "Look closer or further"), ("Hold and drag", "Move a window"), ("Esc", "Close, or this menu"),
+            ("Z", "Sit and rest"), ("P", "Propose marriage"), ("G", "Borrow from Ape"), ("Mouse wheel", "Look closer or further"), ("Hold and drag", "Move a window"), ("K", "All the shortcut keys"), ("Esc", "Close, or this menu"),
         };
 
         private static readonly string[] Views = { "Nearest", "Nearer", "Near", "A bit nearer", "Usual", "Further", "Furthest" };
@@ -102,7 +102,7 @@ namespace FantasyMerchant.UI
             PixelUi.At(PixelUi.Label(well.transform, "Title", "Controls", PixelUi.HeadText, PixelUi.Ink), 22f, 12f, 300f, 40f);
             for (int i = 0; i < Keys.Length; i++)
             {
-                float y = 58f + i * 26f;
+                float y = 58f + i * 25f;
                 PixelUi.At(PixelUi.Label(well.transform, "Key", Keys[i].key, PixelUi.BodyText, PixelUi.InkGold), 22f, y, 150f, 28f);
                 PixelUi.At(PixelUi.Label(well.transform, "Does", Keys[i].does, PixelUi.BodyText, PixelUi.Ink), 176f, y, 256f, 28f);
             }
