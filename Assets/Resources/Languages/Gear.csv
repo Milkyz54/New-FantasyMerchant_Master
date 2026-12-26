@@ -1,7 +1,7 @@
 ﻿en,zh-Hans,zh-Hant,th,ko,ja,es,ru,nl,de
 Press Q to close.,按 Q 关闭。,按 Q 關閉。,กด Q เพื่อ​ปิด,Q로 닫기.,Q で閉じる。,Pulsa Q para cerrar.,Q — закрыть.,Druk op Q om te sluiten.,Q zum Schließen.
 Unequipped seed,已放下种子,已放下種子,เก็บ​เมล็ด​แล้ว,씨앗을 내려놓음,種をしまった,Semilla guardada,Семена убраны,Zaad weggelegd,Samen abgelegt
-Unequipped feed,已放下饲料,已放下飼料,เก็บ​อาหาร​สัตว์​แล้ว,먹이를 내려놓음,えさをしまった,Pienso guardado,Корм убран,Voer weggelegd,Futter abgelegt
+Unequipped feed,已放下饲料,已放下飼料,เก็บ​อาหาร​สัตว์​แล้ว,먹이를 내려놓음,エサをしまった,Pienso guardado,Корм убран,Voer weggelegd,Futter abgelegt
 Unequipped farm tool,已放下农具,已放下農具,เก็บ​เครื่อง​มือ​แล้ว,도구를 내려놓음,農具をしまった,Herramienta guardada,Инструмент убран,Gereedschap weggelegd,Werkzeug abgelegt
 In the bag ({0}),背包里（{0}）,背包裡（{0}）,ใน​กระเป๋า ({0}),가방 안 ({0}),かばんの中（{0}）,En la bolsa ({0}),В сумке ({0}),In de tas ({0}),In der Tasche ({0})
 No gear in hero bag (I) — craft (H) first.,英雄背包（I）里没有装备，先去制作（H）。,英雄背包（I）裡沒有裝備，先去製作（H）。,ไม่มี​อุปกรณ์​ใน​กระเป๋า​ฮีโร่ (I) ไป​ครา​ฟก่อน (H),영웅 가방(I)에 장비가 없습니다. 먼저 제작하세요 (H).,英雄のかばん（I）に装備がない。先にクラフト（H）しよう。,No hay equipo en la bolsa (I): fabrica primero (H).,В сумке героя (I) нет снаряжения: сначала создайте (H).,Geen uitrusting in de heldentas (I): maak eerst iets (H).,Keine Ausrüstung in der Heldentasche (I): erst herstellen (H).
@@ -185,14 +185,14 @@ No details.,没有详细信息。,沒有詳細訊息。,ไม่มี​รา
 No items.,没有物品。,沒有物品。,ไม่มี​ของ,아이템이 없습니다.,アイテムなし。,No hay objetos.,Предметов нет.,Geen voorwerpen.,Keine Gegenstände.
 Eat,吃,吃,กิน,먹기,食べる,Comer,Съесть,Eten,Essen
 Inventory  (I to close),物品栏  （I 关闭）,物品欄  （I 關閉）,ช่อง​เก็บ​ของ  (I ปิด),인벤토리  (I로 닫기),持ち物  （I で閉じる）,Inventario  (I para cerrar),Инвентарь  (I — закрыть),Inventaris  (I om te sluiten),Inventar  (I schließt)
-Boss Heart: visit Zincrae at the Night Market or use Magic Fruit recipes.,首领之心：去夜市找 Zincrae，或用于魔法果实配方。,首領之心：去夜市找 Zincrae，或用於魔法果實配方。,หัวใจ​บอส: ไปหา Zincrae ที่​ตลาด​กลาง​คืน หรือ​ใช้​กับ​สูตร​ผล​ไม้​วิเศษ,보스의 심장: 야시장의 Zincrae를 찾거나 마법 열매 레시피에 쓰세요.,ボスの心臓：夜市の Zincrae に渡すか、魔法の果実のレシピに使おう。,Corazón de jefe: visita a Zincrae en el mercado nocturno o úsalo en recetas de fruta mágica.,Сердце босса: отнесите Zincrae на ночной рынок или используйте в рецептах волшебного плода.,Baashart: ga naar Zincrae op de nachtmarkt of gebruik het in toverfruitrecepten.,Bossherz: Geh zu Zincrae auf den Nachtmarkt oder nutze es für Zauberfrucht-Rezepte.
+Boss Heart: visit Zincrae at the Night Market or use Magic Fruit recipes.,首领之心：去夜市找 Zincrae，或用于魔法果实配方。,首領之心：去夜市找 Zincrae，或用於魔法果實配方。,หัวใจ​บอส: ไปหา Zincrae ที่​ตลาด​กลาง​คืน หรือ​ใช้​กับ​สูตร​ผล​ไม้​เวทมนตร์,보스의 심장: 야시장의 Zincrae를 찾거나 마법 열매 레시피에 쓰세요.,ボスの心臓：夜市の Zincrae に渡すか、魔法の果実のレシピに使おう。,Corazón de jefe: visita a Zincrae en el mercado nocturno o úsalo en recetas de fruta mágica.,Сердце босса: отнесите Zincrae на ночной рынок или используйте в рецептах волшебного плода.,Baashart: ga naar Zincrae op de nachtmarkt of gebruik het in toverfruitrecepten.,Bossherz: Geh zu Zincrae auf den Nachtmarkt oder nutze es für Zauberfrucht-Rezepte.
 Boss Heart!,首领之心！,首領之心！,หัวใจ​บอส!,보스의 심장!,ボスの心臓！,¡Corazón de jefe!,Сердце босса!,Baashart!,Bossherz!
-Magic Fruit!,魔法果实！,魔法果實！,ผล​ไม้​วิเศษ!,마법 열매!,魔法の果実！,¡Fruta mágica!,Волшебный плод!,Toverfruit!,Zauberfrucht!
+Magic Fruit!,魔法果实！,魔法果實！,ผล​ไม้​เวทมนตร์!,마법 열매!,魔法の果実！,¡Fruta mágica!,Волшебный плод!,Toverfruit!,Zauberfrucht!
 Open bag (I),打开背包 (I),打開背包 (I),เปิด​กระเป๋า (I),가방 열기 (I),かばんを開く (I),Abrir bolsa (I),Открыть сумку (I),Tas openen (I),Tasche öffnen (I)
 Leave it,不要了,不要了,ไม่​เอา,두고 가기,置いていく,Dejarlo,Оставить,Laat liggen,Liegen lassen
 View recipe,查看配方,查看配方,ดู​สูตร,레시피 보기,レシピを見る,Ver receta,Смотреть рецепт,Recept bekijken,Rezept ansehen
 Sell: {0}G,售价：{0}G,售價：{0}G,ขาย​ได้: {0}G,판매: {0}G,売値：{0}G,Venta: {0}G,Продажа: {0}G,Verkoop: {0}G,Verkauf: {0}G
-Grow Magic Fruit or craft Golden Scissors,种植魔法果实或制作金剪刀,種植魔法果實或製作金剪刀,ปลูก​ผล​ไม้​วิเศษ​หรือ​ครา​ฟกรร​ไกร​ทอง,마법 열매를 키우거나 황금 가위를 제작,魔法の果実を育てるか金のハサミを作ろう,Cultiva fruta mágica o fabrica tijeras doradas,Вырастите волшебный плод или создайте золотые ножницы,Kweek toverfruit of maak een gouden schaar,Zauberfrucht anbauen oder goldene Schere herstellen
+Grow Magic Fruit or craft Golden Scissors,种植魔法果实或制作金剪刀,種植魔法果實或製作金剪刀,ปลูก​ผล​ไม้​เวทมนตร์​หรือ​ครา​ฟกรร​ไกร​ทอง,마법 열매를 키우거나 황금 가위를 제작,魔法の果実を育てるか金のハサミを作ろう,Cultiva fruta mágica o fabrica tijeras de oro,Вырастите волшебный плод или создайте золотые ножницы,Kweek toverfruit of maak een gouden schaar,Zauberfrucht anbauen oder goldene Schere herstellen
 Very rare — sells for 200G,非常稀有，可卖 200G,非常稀有，可賣 200G,หา​ยาก​มาก ขาย​ได้ 200G,"매우 희귀, 200G에 판매",とても珍しい、200G で売れる,Muy raro: se vende por 200G,Очень редко: продаётся за 200G,Heel zeldzaam: levert 200G op,Sehr selten: bringt 200G
 Bag full!,背包已满！,背包已滿！,กระเป๋า​เต็ม!,가방이 가득 찼습니다!,かばんがいっぱい！,¡Bolsa llena!,Сумка полна!,Tas vol!,Tasche voll!
 {0} could not be collected,无法拾取{0},無法拾取{0},เก็บ{0}​ไม่​ได้,{0}: 주울 수 없음,{0}を拾えなかった,No se pudo recoger: {0},Не удалось взять: {0},{0} kon niet mee,{0} konnte nicht mit

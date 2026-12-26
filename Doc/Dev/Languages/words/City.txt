@@ -24,7 +24,7 @@ Floor cleared — loot on the ground.|本层已清空，地上有战利品。|�
 Hero: {0}|英雄：{0}|ฮีโร่: {0}|영웅: {0}|英雄：{0}|Héroe: {0}|Герой: {0}|Held: {0}|Held: {0}
 # ---- when a building bonus is full
 Great!|太好了！|เยี่ยม!|좋아요!|いいね！|¡Genial!|Отлично!|Super!|Super!
-Stack full — Carousel x{0}|已叠满 — 旋转木马 x{0}|ซ้อนเต็มแล้ว — ม้าหมุน x{0}|중첩 최대 — 회전목마 x{0}|重ねがけ最大 — メリーゴーラウンド x{0}|Acumulado al máximo — Carrusel x{0}|Предел — карусель x{0}|Maximaal gestapeld — Draaimolen x{0}|Voll gestapelt — Karussell x{0}
+Stack full — Carousel x{0}|已叠满 — 旋转木马 x{0}|ซ้อนเต็มแล้ว — ม้าหมุน x{0}|중첩 최대 — 회전목마 x{0}|重ねがけ最大 — メリーゴーランド x{0}|Acumulado al máximo — Carrusel x{0}|Предел — карусель x{0}|Maximaal gestapeld — Draaimolen x{0}|Voll gestapelt — Karussell x{0}
 Happiness +20 (MAX CAP)|幸福度 +20（上限）|ความสุข +20 (สูงสุด)|행복도 +20 (최대)|幸福度 +20（上限）|Felicidad +20 (MÁX.)|Счастье +20 (МАКС.)|Geluk +20 (MAX)|Glück +20 (MAX)
 Crime rate reduced|犯罪率下降|อาชญากรรมลดลง|범죄율 감소|犯罪が減る|Baja la delincuencia|Преступность снижена|Minder misdaad|Weniger Verbrechen
 More citizens visit the city|更多市民来到城镇|มีคนมาเที่ยวเมืองมากขึ้น|마을을 찾는 시민 증가|町を訪れる人が増える|Más gente visita el pueblo|Больше гостей в городе|Meer mensen bezoeken de stad|Mehr Leute besuchen die Stadt
@@ -85,7 +85,7 @@ Crafted {0} x{1}|制作了{0} x{1}|คราฟ{0} x{1} แล้ว|제작: {0}
 Missing {0} x{1}|缺少{0} x{1}|ขาด{0} x{1}|부족: {0} x{1}|{0} x{1} が足りない|Falta {0} x{1}|Не хватает: {0} x{1}|Er ontbreekt {0} x{1}|Es fehlt {0} x{1}
 Family Tourism Bonus: +{0}G|家庭旅游加成：+{0}G|โบนัสครอบครัวมาเที่ยว: +{0}G|가족 관광 보너스: +{0}G|家族旅行ボーナス：+{0}G|Bono de turismo familiar: +{0}G|Семейный туризм: +{0}G|Bonus gezinstoerisme: +{0}G|Bonus Familienbesuch: +{0}G
 --- Livestock ---|--- 牲畜 ---|--- สัตว์เลี้ยง ---|--- 가축 ---|--- 家畜 ---|--- Ganado ---|--- Скот ---|--- Vee ---|--- Vieh ---
-needs feed|需要喂食|ต้องการอาหาร|먹이 필요|えさが必要|necesita comida|нужен корм|heeft voer nodig|braucht Futter
+needs feed|需要喂食|ต้องการอาหาร|먹이 필요|エサが必要|necesita comida|нужен корм|heeft voer nodig|braucht Futter
 # ---- the end of the day
 Spouse gift: {0} x{1}|伴侣的礼物：{0} x{1}|ของขวัญจากคู่ชีวิต: {0} x{1}|배우자의 선물: {0} x{1}|伴侶からの贈り物：{0} x{1}|Regalo de tu pareja: {0} x{1}|Подарок супруга: {0} x{1}|Cadeau van je partner: {0} x{1}|Geschenk vom Partner: {0} x{1}
 Boss loot: +{0} gold, hearts {1}|首领战利品：+{0} 金币，心 {1}|ของจากบอส: +{0} ทอง, หัวใจ {1}|보스 전리품: +{0} 골드, 심장 {1}|ボスの戦利品：+{0} ゴールド、心臓 {1}|Botín de jefes: +{0} de oro, corazones {1}|Добыча с боссов: +{0} золота, сердца: {1}|Buit van bazen: +{0} goud, harten {1}|Bossbeute: +{0} Gold, Herzen {1}
@@ -178,7 +178,7 @@ History|历史|ประวัติ|기록|記録|Historial|История|Over
 City buffs: —|城镇加成：—|โบนัสเมือง: —|마을 보너스: —|町のボーナス：—|Bonos del pueblo: —|Бонусы города: —|Stadsbonussen: —|Stadtboni: —
 City buffs: {0}|城镇加成：{0}|โบนัสเมือง: {0}|마을 보너스: {0}|町のボーナス：{0}|Bonos del pueblo: {0}|Бонусы города: {0}|Stadsbonussen: {0}|Stadtboni: {0}
 Maintenance|维护费|ค่าดูแล|유지비|維持費|Mantenimiento|Содержание|Onderhoud|Unterhalt
-Warning: city in Riot (happiness {0}%) — ALL building income blocked; raise happiness to restart it|警告：城镇暴动（幸福度 {0}%），所有建筑收入中断，提高幸福度才能恢复|เตือน: เมืองจลาจล (ความสุข {0}%) อาคารทุกหลังไม่มีรายได้ เพิ่มความสุขเพื่อให้กลับมา|경고: 마을 폭동 (행복도 {0}%), 모든 건물 수입 중단. 행복도를 올리면 다시 들어옵니다|注意：町で暴動（幸福度 {0}%）。建物の収入がすべて止まっている。幸福度を上げれば戻る|Aviso: disturbios (felicidad {0}%). Los edificios no dan ingresos; sube la felicidad|Внимание: бунт (счастье {0}%). Здания не приносят дохода, поднимите счастье|Let op: rellen in de stad (geluk {0}%). Geen inkomsten uit gebouwen; verhoog het geluk|Achtung: Aufruhr (Glück {0}%). Kein Gebäude bringt Geld; erhöhe das Glück
+Warning: city in Riot (happiness {0}%) — ALL building income blocked; raise happiness to restart it|警告：城镇暴动（幸福度 {0}%），所有建筑收入中断，提高幸福度才能恢复|เตือน: เมืองจลาจล (ความสุข {0}%) อาคารทุกหลังไม่มีรายได้ เพิ่มความสุขเพื่อให้กลับมา|경고: 마을 폭동 (행복도 {0}%), 모든 건물 수입 중단. 행복도를 올리면 다시 들어옵니다|注意：町で暴動（幸福度 {0}%）。建物の収入がすべて止まっている。幸福度を上げれば戻る|Aviso: disturbios (felicidad {0}%). Los edificios no dan ingresos; sube la felicidad|Внимание: бунт (счастье {0}%). Здания не приносят дохода, поднимите счастье|Let op: oproer in de stad (geluk {0}%). Geen inkomsten uit gebouwen; verhoog het geluk|Achtung: Aufruhr (Glück {0}%). Kein Gebäude bringt Geld; erhöhe das Glück
 (no trend data)|（暂无走势）|(ยังไม่มีข้อมูล)|(추세 자료 없음)|（まだデータなし）|(sin datos)|(данных нет)|(nog geen gegevens)|(keine Daten)
 Revenue trend (7 days)|收入走势（7 天）|แนวโน้มรายได้ (7 วัน)|수입 추세 (7일)|収入の動き（7日間）|Ingresos (7 días)|Доход за 7 дней|Inkomsten (7 dagen)|Einnahmen (7 Tage)
 Economy dashboard locked — reach Phase 3, or build Power Station + Waste Center first.|经济总览未解锁：到达第 3 阶段，或先建发电站和垃圾处理中心。|หน้าเศรษฐกิจยังล็อก ต้องถึงช่วงที่ 3 หรือสร้างสถานีไฟฟ้าและศูนย์จัดการขยะก่อน|경제 현황 잠김: 3단계에 도달하거나 발전소와 폐기물 센터를 먼저 지으세요.|経済の画面は未解放：第3段階に進むか、発電所とごみ処理センターを先に建てよう。|Página de economía bloqueada: llega a la fase 3 o construye la central eléctrica y el centro de residuos.|Экономика закрыта: дойдите до фазы 3 или постройте электростанцию и центр переработки.|Economiepagina op slot: bereik fase 3 of bouw eerst een energiecentrale en afvalcentrum.|Wirtschaftsseite gesperrt: Erreiche Phase 3 oder baue erst Kraftwerk und Abfallzentrum.

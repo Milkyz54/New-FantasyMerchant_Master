@@ -20,13 +20,13 @@ Chili Seed,辣椒种子,辣椒種子,เมล็ด​พริก,고추 씨�
 Bell Pepper Seed,甜椒种子,甜椒種子,เมล็ด​พริก​หยวก,파프리카 씨앗,ピーマンの種,Semilla de pimiento,Семена сладкого перца,Paprikazaad,Paprikasamen
 Lettuce Seed,生菜种子,生菜種子,เมล็ด​ผัก​สลัด,상추 씨앗,レタスの種,Semilla de lechuga,Семена салата,Slazaad,Salatsamen
 Apple Seed,苹果种子,蘋果種子,เมล็ด​แอปเปิล,사과 씨앗,リンゴの種,Semilla de manzana,Семена яблони,Appelzaad,Apfelsamen
-Boss Heart,首领之心,首領之心,หัวใจ​บอส,보스의 심장,ボスの心臓,Corazón de jefe,Сердце босса,Baashart,Boss-Herz
-Boss Heart T1,首领之心 T1,首領之心 T1,หัวใจ​บอส T1,보스의 심장 T1,ボスの心臓 T1,Corazón de jefe T1,Сердце босса T1,Baashart T1,Boss-Herz T1
-Boss Heart T2,首领之心 T2,首領之心 T2,หัวใจ​บอส T2,보스의 심장 T2,ボスの心臓 T2,Corazón de jefe T2,Сердце босса T2,Baashart T2,Boss-Herz T2
-Boss Heart T3,首领之心 T3,首領之心 T3,หัวใจ​บอส T3,보스의 심장 T3,ボスの心臓 T3,Corazón de jefe T3,Сердце босса T3,Baashart T3,Boss-Herz T3
+Boss Heart,首领之心,首領之心,หัวใจ​บอส,보스의 심장,ボスの心臓,Corazón de jefe,Сердце босса,Baashart,Bossherz
+Boss Heart T1,首领之心 T1,首領之心 T1,หัวใจ​บอส T1,보스의 심장 T1,ボスの心臓 T1,Corazón de jefe T1,Сердце босса T1,Baashart T1,Bossherz T1
+Boss Heart T2,首领之心 T2,首領之心 T2,หัวใจ​บอส T2,보스의 심장 T2,ボスの心臓 T2,Corazón de jefe T2,Сердце босса T2,Baashart T2,Bossherz T2
+Boss Heart T3,首领之心 T3,首領之心 T3,หัวใจ​บอส T3,보스의 심장 T3,ボスの心臓 T3,Corazón de jefe T3,Сердце босса T3,Baashart T3,Bossherz T3
 Honey,蜂蜜,蜂蜜,น้ำ​ผึ้ง,꿀,ハチミツ,Miel,Мёд,Honing,Honig
 Chicken Egg,鸡蛋,雞蛋,ไข่​ไก่,달걀,鶏の卵,Huevo de gallina,Куриное яйцо,Kippenei,Hühnerei
-Fungicide,杀菌剂,殺菌劑,ยา​กำจัด​เชื้อ​รา,살균제,殺菌剤,Fungicida,Фунгицид,Schimmelmiddel,Pilzmittel
+Fungicide,杀菌剂,殺菌劑,ยา​กำจัด​เชื้อ​รา,살균제,殺菌剤,Fungicida,Фунгицид,Fungicide,Fungizid
 Fish Meat,鱼肉,魚肉,เนื้อ​ปลา,생선 살,魚の身,Carne de pescado,Рыбное филе,Visvlees,Fischfleisch
 Winter Mushroom,冬菇,冬菇,เห็ด​หนาว,겨울 버섯,冬キノコ,Hongo de invierno,Зимний гриб,Winterpaddenstoel,Winterpilz
 Ice Fish,冰鱼,冰魚,ปลา​น้ำ​แข็ง,얼음 물고기,氷魚,Pez de hielo,Ледяная рыба,IJsvis,Eisfisch
@@ -243,7 +243,7 @@ Fish,鱼,魚,ปลา,물고기,魚,Pescado,Рыба,Vis,Fisch
 Meat,肉,肉,เนื้อ​สัตว์,고기,肉,Carne,Мясо,Vlees,Fleisch
 Fishing supply,钓鱼用品,釣魚用品,อุปกรณ์​ตก​ปลา,낚시 용품,釣り用品,Para pescar,Для рыбалки,Voor het vissen,Angelzubehör
 Animal product,畜产品,畜產品,ผลผลิต​จาก​สัตว์,축산물,畜産物,Producto animal,Дары животных,Dierlijk product,Vom Tier
-Animal feed,饲料,飼料,อาหาร​สัตว์,먹이,えさ,Pienso,Корм,Voer,Futter
+Animal feed,饲料,飼料,อาหาร​สัตว์,먹이,エサ,Pienso,Корм,Voer,Futter
 Wedding,婚礼,婚禮,งาน​แต่ง,결혼식,結婚式,Boda,Свадьба,Bruiloft,Hochzeit
 Special seed,特殊种子,特殊種子,เมล็ด​พิเศษ,특별한 씨앗,特別な種,Semilla especial,Особые семена,Bijzonder zaad,Besonderer Samen
 +{0} instantly,立即 +{0},立即 +{0},+{0} ทันที,즉시 +{0},すぐに +{0},+{0} al instante,сразу +{0},meteen +{0},sofort +{0}

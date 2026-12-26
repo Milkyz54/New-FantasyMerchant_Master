@@ -118,7 +118,7 @@ Research|研究|วิจัย|연구|研究|Investigación|Исследова�
 Waste|环保|จัดการของเสีย|환경|環境|Residuos|Отходы|Afval|Abfall
 Livestock|畜牧|ปศุสัตว์|축산|畜産|Ganado|Скот|Vee|Vieh
 Farm|农场|ฟาร์ม|농장|農場|Granja|Ферма|Boerderij|Hof
-Utility|公共设施|สาธารณูปโภค|공공시설|公共設備|Servicios públicos|Коммунальные службы|Nutsvoorziening|Versorgung
+Utility|公共设施|สาธารณูปโภค|공공시설|公共施設|Servicios públicos|Коммунальные службы|Nutsvoorziening|Versorgung
 Happy|快乐|มีความสุข|행복|幸せ|Feliz|Счастлив|Gelukkig|Glücklich
 Neutral|一般|ปกติ|보통|普通|Neutral|Спокоен|Neutraal|Neutral
 Unhappy|不快乐|ไม่มีความสุข|불행|不満|Infeliz|Недоволен|Ongelukkig|Unglücklich

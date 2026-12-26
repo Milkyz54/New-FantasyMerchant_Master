@@ -7,20 +7,20 @@ Add animal,放入动物,放入動物,เพิ่ม​สัตว์,동물 �
 Choose an animal,选择动物,選擇動物,เลือก​สัตว์,동물을 고르세요,動物を選ぼう,Elige un animal,Выберите животное,Kies een dier,Wähle ein Tier
 from the hero's bag,来自英雄背包,來自英雄背包,จาก​กระเป๋า​ฮีโร่,영웅 가방에서,英雄のかばんから,de la bolsa del héroe,из сумки героя,uit de heldentas,aus der Heldentasche
 There is no pen for animals yet.,还没有饲养动物的围栏。,還沒有飼養動物的圍欄。,ยัง​ไม่มี​คอก​สัตว์,아직 동물 우리가 없습니다.,動物の囲いはまだない。,Aún no hay corral para animales.,Загона для животных пока нет.,Er is nog geen hok voor dieren.,Es gibt noch kein Gehege für Tiere.
-Buy a Livestock Pen at the Building Shop,在建筑店购买牲畜围栏，,在建筑店購買牲畜圍欄，,ซื้อ​คอก​ปศุสัตว์​ที่​ร้าน​ก่อสร้าง,건물 가게에서 가축우리를 사서,建物の店で家畜の囲いを買い、,Compra un corral en la tienda de edificios,Купите загон в лавке зданий,Koop een veehok in de gebouwenwinkel,Kaufe ein Viehgehege im Gebäudeladen
+Buy a Livestock Pen at the Building Shop,在建筑店购买畜栏，,在建筑店購買畜欄，,ซื้อ​คอก​ปศุสัตว์​ที่​ร้าน​อาคาร,건물 가게에서 가축우리를 사서,建物の店で家畜小屋を買い、,Compra un corral en la tienda de edificios,Купите загон в лавке зданий,Koop een veestal in de gebouwenwinkel,Kaufe einen Viehstall im Gebäudeladen
 and place it on your land.,然后放在你的土地上。,然後放在你的土地上。,แล้ว​นำ​มา​วาง​บน​ที่ดิน​ของ​คุณ,내 땅에 놓으세요.,自分の土地に置こう。,y colócalo en tu terreno.,и поставьте на своей земле.,en zet het op je land.,und stelle es auf dein Land.
 There is no animal in the hero's bag.,英雄背包里没有动物。,英雄背包裡沒有動物。,ไม่มี​สัตว์​ใน​กระเป๋า​ฮีโร่,영웅 가방에 동물이 없습니다.,英雄のかばんに動物がいない。,No hay animales en la bolsa del héroe.,В сумке героя нет животных.,Er zit geen dier in de heldentas.,In der Heldentasche ist kein Tier.
 There is nothing to collect yet.,还没有可以收集的东西。,還沒有可以收集的東西。,ยัง​ไม่มี​อะไร​ให้​เก็บ,아직 거둘 것이 없습니다.,まだ集めるものがない。,Todavía no hay nada que recoger.,Собирать пока нечего.,Er is nog niets te verzamelen.,Es gibt noch nichts einzusammeln.
 The hero's bag is full.,英雄背包已满。,英雄背包已滿。,กระเป๋า​ฮีโร่​เต็ม​แล้ว,영웅 가방이 가득 찼습니다.,英雄のかばんがいっぱいだ。,La bolsa del héroe está llena.,Сумка героя полна.,De heldentas is vol.,Die Heldentasche ist voll.
 "Collect first, then it can leave.",先收集产物，它才能离开。,先收集產物，它才能離開。,เก็บ​ผลผลิต​ก่อน แล้ว​ค่อย​ย้าย​ออก,먼저 거둔 뒤 내보낼 수 있습니다.,先に集めてから出そう。,Recoge primero; luego podrá salir.,"Сначала соберите продукты, потом забирайте.","Eerst verzamelen, dan mag het eruit.","Erst einsammeln, dann darf es gehen."
 This pen is full.,这个围栏满了。,這個圍欄滿了。,คอก​นี้​เต็ม​แล้ว,이 우리는 가득 찼습니다.,この囲いはいっぱいだ。,Este corral está lleno.,Загон полон.,Dit hok is vol.,Dieses Gehege ist voll.
-Day {0}. Feed them in their pen outside.,第 {0} 天。请到外面的围栏里喂它们。,第 {0} 天。請到外面的圍欄裡喂它們。,วัน​ที่ {0} ให้​อาหาร​ได้ที่​คอก​ข้าง​นอก,{0}일째. 바깥 우리에서 먹이를 주세요.,{0}日目。外の囲いでえさをあげよう。,"Día {0}. Aliméntalos fuera, en su corral.",День {0}. Кормите их в загоне снаружи.,Dag {0}. Voer ze buiten in hun hok.,Tag {0}. Füttere sie draußen im Gehege.
+Day {0}. Feed them in their pen outside.,第 {0} 天。请到外面的围栏里喂它们。,第 {0} 天。請到外面的圍欄裡喂它們。,วัน​ที่ {0} ให้​อาหาร​ได้ที่​คอก​ข้าง​นอก,{0}일째. 바깥 우리에서 먹이를 주세요.,{0}日目。外の囲いでエサをあげよう。,"Día {0}. Aliméntalos fuera, en su corral.",День {0}. Кормите их в загоне снаружи.,Dag {0}. Voer ze buiten in hun hok.,Tag {0}. Füttere sie draußen im Gehege.
 1 kind of goods,1 种货物,1 種貨物,สินค้า 1 ชนิด,물품 1종,品物 1種類,1 tipo de mercancía,1 вид товара,1 soort goederen,1 Warenart
 {0} kinds of goods,{0} 种货物,{0} 種貨物,สินค้า {0} ชนิด,물품 {0}종,品物 {0}種類,{0} tipos de mercancía,видов товара: {0},{0} soorten goederen,{0} Warenarten
 {0} has moved in.,{0}住进来了。,{0}住進來了。,{0}​ย้าย​เข้า​มา​อยู่​แล้ว,{0} 입주 완료.,{0}が入った。,Nuevo en el corral: {0}.,В загоне новосёл: {0}.,{0} woont er nu.,{0} ist eingezogen.
 {0} went back to the hero's bag.,{0}回到了英雄背包。,{0}回到了英雄背包。,{0}​กลับ​เข้า​กระเป๋า​ฮีโร่​แล้ว,{0}: 영웅 가방으로 돌아갔습니다.,{0}は英雄のかばんにもどった。,{0}: de vuelta en la bolsa del héroe.,{0}: снова в сумке героя.,{0} zit weer in de heldentas.,{0} ist wieder in der Heldentasche.
 {0} x{1} went to the hero's bag.,{0} x{1} 已放进英雄背包。,{0} x{1} 已放進英雄背包。,{0} x{1} เข้า​กระเป๋า​ฮีโร่​แล้ว,{0} x{1}: 영웅 가방에 넣었습니다.,{0} x{1}を英雄のかばんに入れた。,{0} x{1}: a la bolsa del héroe.,{0} x{1}: теперь в сумке героя.,{0} x{1} zit nu in de heldentas.,{0} x{1} ist jetzt in der Heldentasche.
-Fed {0} of {1},已喂 {0}/{1},已喂 {0}/{1},ให้​แล้ว {0} จาก {1},먹임 {0}/{1},えさ {0}/{1},{0} de {1} días,Кормили {0} из {1},Gevoerd {0} van {1},Gefüttert {0} von {1}
+Fed {0} of {1},已喂 {0}/{1},已喂 {0}/{1},ให้​แล้ว {0} จาก {1},먹임 {0}/{1},エサ {0}/{1},{0} de {1} días,Кормили {0} из {1},Gevoerd {0} van {1},Gefüttert {0} von {1}
 Kept in the wardrobe,衣柜里,衣櫃裡,เก็บ​ไว้​ใน​ตู้,옷장에 보관 중,衣装だんすの中,Guardado en el armario,Хранится в шкафу,In de kledingkast,Im Schrank
 Gear in the hero's bag,英雄背包里的装备,英雄背包裡的裝備,อุปกรณ์​ใน​กระเป๋า​ฮีโร่,영웅 가방 속 장비,英雄のかばんの装備,Equipo en la bolsa del héroe,Снаряжение в сумке героя,Uitrusting in de heldentas,Ausrüstung in der Heldentasche
 Put away,放进去,放進去,เก็บ​เข้า​ตู้,넣기,しまう,Guardar,Убрать,Opbergen,Einräumen
@@ -168,8 +168,8 @@ Pollution over the limit!,污染超标！,污染超標！,มลพิษ​เ�
 Net Carbon: {0},净碳：{0},凈碳：{0},คาร์บอน​สุทธิ: {0},순탄소: {0},炭素の合計：{0},Carbono neto: {0},Чистый CO2: {0},Netto CO2: {0},CO2 netto: {0}
 TV — Daily Briefing,电视：每日新闻,電視：每日新聞,ทีวี: ข่าว​ประจำ​วัน,TV: 오늘의 소식,テレビ：今日のニュース,TV: noticias del día,ТВ: новости дня,TV: nieuws van vandaag,TV: Nachrichten des Tages
 E / ESC to close,E / ESC 关闭,E / ESC 關閉,E / ESC เพื่อ​ปิด,E / ESC: 닫기,E / ESC で閉じる,E / ESC para cerrar,E / ESC — закрыть,E / ESC om te sluiten,E / ESC zum Schließen
-Trash Can opened.,已打开垃圾桶。,已打開垃圾桶。,เปิด​ถัง​ขยะ​แล้ว,쓰레기통을 열었습니다.,ごみ箱を開いた。,Cubo de basura abierto.,Мусорный бак открыт.,Vuilnisbak open.,Mülltonne geöffnet.
-Trash Can closed.,已关闭垃圾桶。,已關閉垃圾桶。,ปิด​ถัง​ขยะ​แล้ว,쓰레기통을 닫았습니다.,ごみ箱を閉じた。,Cubo de basura cerrado.,Мусорный бак закрыт.,Vuilnisbak dicht.,Mülltonne geschlossen.
+Trash Can opened.,已打开垃圾桶。,已打開垃圾桶。,เปิด​ถัง​ขยะ​แล้ว,휴지통을 열었습니다.,ごみ箱を開いた。,Cubo de basura abierto.,Мусорный бак открыт.,Vuilnisbak open.,Mülleimer geöffnet.
+Trash Can closed.,已关闭垃圾桶。,已關閉垃圾桶。,ปิด​ถัง​ขยะ​แล้ว,휴지통을 닫았습니다.,ごみ箱を閉じた。,Cubo de basura cerrado.,Мусорный бак закрыт.,Vuilnisbak dicht.,Mülleimer geschlossen.
 Selected: none,已选：无,已選：無,เลือก: ยัง​ไม่​ได้​เลือก,선택: 없음,選んだもの：なし,Elegido: nada,Выбрано: ничего,Gekozen: niets,Gewählt: nichts
 Selected: {0},已选：{0},已選：{0},เลือก: {0},선택: {0},選んだもの：{0},Elegido: {0},Выбрано: {0},Gekozen: {0},Gewählt: {0}
 Qty: -,数量：-,數量：-,จำนวน: -,수량: -,数：-,Cant.: -,Кол-во: -,Aantal: -,Anzahl: -
