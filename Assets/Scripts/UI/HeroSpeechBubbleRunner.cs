@@ -82,9 +82,9 @@ namespace FantasyMerchant.UI
             Image paper = PixelUi.Frame(root.transform, "Paper", PixelUi.Skin.Card);
             paper.raycastTarget = false;
             Text words = PixelUi.Label(paper.transform, "BubbleText", message, PixelUi.SmallText, PixelUi.Ink, TextAnchor.MiddleCenter);
-            float width = Mathf.Min(Widest, words.preferredWidth + 2f);
+            float width = Mathf.Min(Widest, LanguageText.Wide(words) + 2f);
             words.rectTransform.sizeDelta = new Vector2(width, 20f);
-            float height = words.preferredHeight;
+            float height = LanguageText.High(words);
             words.rectTransform.sizeDelta = new Vector2(width, height);
             paper.rectTransform.pivot = new Vector2(.5f, 0f);
             paper.rectTransform.sizeDelta = new Vector2(width + 2f * Side, height + 2f * Top);

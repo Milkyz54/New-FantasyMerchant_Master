@@ -310,7 +310,7 @@ namespace FantasyMerchant.UI
             RectTransform rt = icon.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.one;
             rt.sizeDelta = new Vector2(28f, 28f);
-            rt.anchoredPosition = new Vector2(stageText.text.Length > 5 ? -88f : -58f, -3f);
+            rt.anchoredPosition = new Vector2(!GameLanguage.Plain ? -LanguageText.Wide(stageText) - 14f : stageText.text.Length > 5 ? -88f : -58f, -3f);
         }
 
         private void BuildHeartRow(Transform parent, string label, int filled, int max,

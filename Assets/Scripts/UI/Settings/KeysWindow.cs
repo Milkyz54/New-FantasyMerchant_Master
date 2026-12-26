@@ -90,11 +90,20 @@ namespace FantasyMerchant.UI
 
         private void OnDestroy()
         {
+            GameLanguage.Changed -= Renew;
             if (canvas && canvas.gameObject.activeSelf) MenuPause.Release();
+        }
+
+        /// <summary>The keys and lines are cut to the length of the words, so another language needs another page.</summary>
+        private void Renew()
+        {
+            window = null;
+            Destroy(gameObject);
         }
 
         private void Build()
         {
+            GameLanguage.Changed += Renew;
             canvas = PixelUi.Overlay(transform, CanvasName, Order);
             canvas.gameObject.SetActive(false);
             PixelUi.Stretch(PixelUi.Box(canvas.transform, "Dim", PixelUi.Dim).rectTransform);
@@ -144,7 +153,7 @@ namespace FantasyMerchant.UI
         private static void Head(Transform on, string words, float y, float wide)
         {
             Text head = PixelUi.Label(on, "Group", words, PixelUi.HeadText, PixelUi.InkGold);
-            float length = head.preferredWidth;
+            float length = LanguageText.Wide(head);
             PixelUi.At(head, Inside, y, length + 8f, HeadHigh);
             PixelUi.At(PixelUi.Frame(on, "Line", PixelUi.Skin.Line), Inside + length + 14f, y + HeadHigh * .5f - 1f, wide - Inside * 2f - length - 14f, 6f);
         }
@@ -158,10 +167,11 @@ namespace FantasyMerchant.UI
                 PixelUi.At(PixelUi.Icon(on, key, PixelUi.Picture(picture)), x, y - 1f, 26f, 32f);
                 return 26f;
             }
+            if (key == "Home") key += LanguageScript.Joint;                                             // the key, not the place on the map: two rows in the lists of words
             Image cap = PixelUi.Frame(on, "Cap", PixelUi.Skin.Cap);
             Text letter = PixelUi.Label(cap.transform, "Letter", key, PixelUi.BodyText, PixelUi.Ink, TextAnchor.MiddleCenter);
             PixelUi.Stretch(letter.rectTransform, 2f, 1f, 2f, 7f);
-            float wide = Mathf.Max(CapHigh + 2f, Mathf.Ceil(letter.preferredWidth) + 22f);
+            float wide = Mathf.Max(CapHigh + 2f, Mathf.Ceil(LanguageText.Wide(letter)) + 22f);
             PixelUi.At(cap, x, y, wide, CapHigh);
             return wide;
         }

@@ -398,7 +398,7 @@ namespace FantasyMerchant.UI
                 RectTransform rt = btnGo.AddComponent<RectTransform>();
                 LayoutElement le = btnGo.AddComponent<LayoutElement>();
                 string display = FormatCategoryDisplayName(cat);
-                le.preferredWidth = Mathf.Clamp(20f + display.Length * 7.4f, 76f, 200f);
+                le.preferredWidth = Mathf.Clamp(20f + LanguageText.Letters(display) * 7.4f, 76f, 200f);
                 le.minHeight = 32f;
                 le.preferredHeight = 32f;
                 Image img = btnGo.AddComponent<Image>();
@@ -463,7 +463,7 @@ namespace FantasyMerchant.UI
                 RectTransform rt = btnGo.AddComponent<RectTransform>();
                 LayoutElement le = btnGo.AddComponent<LayoutElement>();
                 string display = RobinTabPanelCategoryRules.GetDisplayName(cat);
-                le.preferredWidth = Mathf.Clamp(20f + display.Length * 7.4f, 76f, 160f);
+                le.preferredWidth = Mathf.Clamp(20f + LanguageText.Letters(display) * 7.4f, 76f, 160f);
                 le.minHeight = 32f;
                 le.preferredHeight = 32f;
                 Image img = btnGo.AddComponent<Image>();

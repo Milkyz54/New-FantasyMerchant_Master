@@ -131,6 +131,10 @@ namespace FantasyMerchant.UI
 
             if (painted) hintPlate = Plate(bgGo.transform, new Vector2(0f, -346f), new Vector2(270f, 34f));
             hintText = CreateLabel(bgGo.transform, uiFont, new Vector2(0f, -346f), new Vector2(900f, 30f), 20, FontStyle.Normal, string.Empty);
+
+            RectTransform language = PixelUi.At(LanguagePage.Key(bgGo.transform), 0f, 0f, 250f, 56f);
+            language.anchorMin = language.anchorMax = language.pivot = Vector2.one;                     // always in sight, whatever shape the screen has
+            language.anchoredPosition = new Vector2(-28f, -28f);
         }
 
         /// <summary>A dark board behind a line of small words, so they can be read on the painted valley.</summary>

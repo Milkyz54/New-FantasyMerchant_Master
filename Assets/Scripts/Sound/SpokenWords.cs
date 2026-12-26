@@ -53,7 +53,7 @@ namespace FantasyMerchant.Sounds
 
         private void Begin(float tone)
         {
-            words = (plain ? plain.text : rich ? rich.text : null) ?? string.Empty;
+            words = FantasyMerchant.UI.GameLanguage.Drawn(plain ? plain.text : rich ? rich.text : null) ?? string.Empty;
             voice = tone;
             since = 0f;
             enabled = true;

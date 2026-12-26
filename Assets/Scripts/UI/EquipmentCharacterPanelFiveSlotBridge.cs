@@ -83,7 +83,7 @@ namespace FantasyMerchant.UI
             board.raycastTarget = false;
             PixelUi.At(board, -6f, Side - 2f, Side + 12f, Board + 2f);
             label = PixelUi.Label(board.transform, "Label", string.Empty, PixelUi.SmallText, PixelUi.Cream, TextAnchor.MiddleCenter);
-            PixelUi.Stretch(label.rectTransform, 0f, 0f, 0f, 2f);
+            PixelUi.Stretch(label.rectTransform, 9f, 0f, 9f, 2f);                                      // between the gold corners
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             return button;
         }
