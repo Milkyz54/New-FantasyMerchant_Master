@@ -174,7 +174,10 @@ namespace FantasyMerchant.Tests.PlayMode
             DelinquencyLoanAlertPanel.ShowLoanDelinquencyAlert(1, 9405);
             yield return Frames(5);
             var letter = Object.FindFirstObjectByType<DelinquencyLoanAlertPanel>();
-            yield return new WaitForSecondsRealtime(2.5f);
+            // The stamp shakes the letter once more. It falls after the last word, and how soon that is depends on how fast the pictures come.
+            float Now(string field) => (float)typeof(DelinquencyLoanAlertPanel).GetField(field, Any).GetValue(letter);
+            for (float until = Time.realtimeSinceStartup + 20f; (Now("stampedAt") < 0f || Now("age") < Now("stampedAt") + .6f) && Time.realtimeSinceStartup < until;) yield return null;
+            Assert.GreaterOrEqual(Now("stampedAt"), 0f, "The stamp never fell.");
             Transform paper = letter.transform.Find("Letter/Page/Paper");
             PixelUiDrag window = Window(paper);
             Rect before = On(paper);
