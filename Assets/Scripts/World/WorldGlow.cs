@@ -81,6 +81,7 @@ namespace FantasyMerchant.World
             {
                 var (light, lamp) = lights[i];
                 light.enabled = picture.enabled;
+                light.transform.localPosition = new Vector3(picture.flipX ? -lamp.At.x : lamp.At.x, lamp.At.y);     // whoever looks the other way takes it along
                 bool fire = lamp.Kind == 'f';
                 float t = Time.time * (fire ? 7f : 1.3f) + beat + i * 1.7f;
                 float flicker = 1f + (fire ? .16f : .04f) * (Mathf.PerlinNoise(t, i) * 2f - 1f);

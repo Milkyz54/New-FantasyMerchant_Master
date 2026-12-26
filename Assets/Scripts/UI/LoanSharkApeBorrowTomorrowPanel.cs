@@ -5,16 +5,18 @@ using UnityEngine.UI;
 
 namespace FantasyMerchant.UI
 {
-    /// <summary>Tells the player they may borrow again tomorrow after repaying debt.</summary>
+    /// <summary>Ape sends the player away for now: until tomorrow after repaying a debt, or until the first day he lends at all.</summary>
     public sealed class LoanSharkApeBorrowTomorrowPanel : MonoBehaviour
     {
         private const string PanelName = "LoanSharkApeBorrowTomorrowPanel_Runtime";
         public const float DefaultShowSeconds = 5f;
+        private const string TomorrowWords = "You may borrow again tomorrow.\nHAHAHAHA!";
 
         private static LoanSharkApeBorrowTomorrowPanel s_instance;
         private Coroutine hideRoutine;
+        private TextMeshProUGUI body;
 
-        public static void Show(float seconds = DefaultShowSeconds)
+        public static void Show(float seconds = DefaultShowSeconds, string words = TomorrowWords)
         {
             LoanSharkApeBorrowTomorrowPanel panel = EnsureInstance();
             if (panel == null)
@@ -25,6 +27,7 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            panel.body.text = words;
             panel.Present(seconds);
         }
 
@@ -71,8 +74,8 @@ namespace FantasyMerchant.UI
 
             GameObject bodyGo = new GameObject("Body", typeof(RectTransform));
             bodyGo.transform.SetParent(card.transform, false);
-            TextMeshProUGUI body = bodyGo.AddComponent<TextMeshProUGUI>();
-            body.text = "You may borrow again tomorrow.\nHAHAHAHA!";
+            body = bodyGo.AddComponent<TextMeshProUGUI>();
+            body.text = TomorrowWords;
             body.fontSize = 22f;
             body.alignment = TextAlignmentOptions.Center;
             body.color = new Color(1f, 0.8f, 0.4f, 1f);

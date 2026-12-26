@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using FantasyMerchant.Map;
 using FantasyMerchant.World;
 using FantasyMerchant.Farm;
@@ -154,6 +155,10 @@ namespace FantasyMerchant.Tests.PlayMode
                     if (Mathf.Abs(path.Line[i].x) < 30f && path.Line[i].y > -7.6f && Mathf.Abs(path.Line[i + 1].x) < 30f && path.Line[i + 1].y > -7.6f)
                         Walk(path.Line[i], path.Line[i + 1]);
 
+            // Owner, 2026-12-26: on some bridges the hero got stuck. Whoever holds one key down walks over every one of them without a stop,
+            // wherever on the planks or the lane they come from; and nobody steps off a bridge into the water.
+            foreach (Vector2 deck in new[] { ForestScenery.BridgeCenter, ForestScenery.FootbridgeCenter }.Concat(ForestHillLayoutRules.Bridges)) Cross(player, deck);
+
             // The kappa's stone is reachable; the pool, the falls behind it and the cliff are not.
             Vector2 pool = ForestZoneExpandedLayoutRules.WaterZoneLocalPosition;
             Vector2 bank = ForestScenery.Perch + Vector2.down * .9f;
@@ -235,6 +240,46 @@ namespace FantasyMerchant.Tests.PlayMode
                         CheckSeasonal(WinterForestSpawnRules.RollSpawnPosition(kind, slot, day));
                     CheckSeasonal(WinterForestSpawnRules.RollSpawnPosition(WinterForestSpawnKind.Deer, slot + 97, day));
                 }
+        }
+
+        internal static void Cross(Rigidbody2D player, Vector2 deck)
+        {
+            const float step = 4f * .02f, reach = 3f;                                                       // one step of physics at walking pace
+            Vector2 home = player.position;
+            try
+            {
+                for (int side = -1; side <= 1; side += 2)
+                    for (float feet = -1.3f; feet <= 1.31f; feet += .1f)
+                    {
+                        // The planks reach this far to either side: from there the way is free, whatever grows beside the lane further off.
+                        Vector2 at = deck + new Vector2(-side * (WorldStream.Deck.x * .5f + .3f), feet + .5f);
+                        float walked = 0f;
+                        for (int i = 0; i < 160 && (at.x - deck.x) * side < reach; i++)
+                        {
+                            player.position = at;
+                            Vector2 next = PlayerMovementBlockingBridge.ResolvePosition(player, Vector2.right * side * step);
+                            Assert.Greater((next - at).magnitude, step * .2f, $"stuck on the bridge {deck} at {at - deck}, feet {feet:0.0} from its middle, going {(side > 0 ? "right" : "left")}, a body of {WorldMovementBlockingRules.ResolveBodyRadius(player, player.GetComponent<Collider2D>()):0.00} with feet {WorldBodies.HeroFeet}, by "
+                                + string.Join(", ", Physics2D.OverlapCircleAll(at, .7f).Where(c => !c.isTrigger && c.attachedRigidbody != player).Select(c => $"{c.name} {(Vector2)c.bounds.min - deck}..{(Vector2)c.bounds.max - deck}")));
+                            walked += (next - at).magnitude;
+                            at = next;
+                        }
+                        Assert.GreaterOrEqual((at.x - deck.x) * side, reach, $"never over the bridge {deck}");
+                        Assert.Less(walked, reach * 2f + 1.2f, $"a long way round over the bridge {deck}");
+                    }
+                foreach (float x in new[] { -1f, 0f, 1f })
+                    for (int way = -1; way <= 1; way += 2)
+                    {
+                        Vector2 at = deck + new Vector2(x, .5f);
+                        for (int i = 0; i < 60; i++)
+                        {
+                            player.position = at;
+                            at = PlayerMovementBlockingBridge.ResolvePosition(player, Vector2.up * way * step);
+                        }
+                        Assert.Less(Mathf.Abs(at.y - .5f - deck.y), 1.1f, $"off the bridge {deck} into the water at {at - deck}");
+                        Assert.Greater(Mathf.Abs(at.y - .5f - deck.y), .7f, $"the planks of {deck} end too early at {at - deck}");   // the upper cliff comes that close to one of them
+                    }
+            }
+            finally { player.position = home; }
         }
 
         [UnityTearDown]

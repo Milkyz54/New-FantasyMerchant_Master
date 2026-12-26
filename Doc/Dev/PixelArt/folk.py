@@ -206,12 +206,43 @@ FAR = ((30, 19), (29, 27), (29, 36), None, (31, 40), (25, 38), None, None, (31, 
 SINKS, KNEELS, GLAD = (-1, 0, 1, 1, 3, 3, 0, 1, 3, -1, 3, 3, 0, 1, 2, -1, 0), (4, 5, 8, 10, 11), (6, 7, 9, 10, 11)
 BEHIND, FIRST = (9, 12), 10                                 # arms lifted in front of the hair; the poses from here on are in the third sheet (extras.py)
 LUNGE = {12: (-4, 3), 13: (-5, 6), 14: (-5, 6), 16: (-3, 4)}
+# A weapon moves without a jump (owner 2026-12-26): one long swing round the shoulder in steps of twelve degrees, from behind the head over the top
+# and down to the ground; then the hand at the hip and pushed out from there, for a thrust and for a bow. World/WorldSwing.cs holds the same hands.
+#      near hand, far hand, sinks, feet
+ARC = ((3, 16, 27, 27, 0, -4, 3), (7, 12, 27, 25, 0, -4, 3), (11, 10, 28, 23, -1, -4, 3), (15, 9, 28, 21, -1, -4, 4), (20, 10, 29, 19, -1, -4, 4), (24, 11, 29, 18, -1, -4, 4), (28, 14, 30, 17, -1, -4, 5),
+       (30, 18, 31, 20, 0, -5, 5), (31, 22, 32, 24, 0, -5, 5), (32, 26, 32, 28, 1, -5, 6), (32, 30, 31, 32, 1, -5, 6), (30, 34, 29, 35, 1, -5, 6), (29, 37, 28, 37, 2, -5, 6), (27, 40, 26, 39, 2, -5, 6),
+       (9, 33, 28, 30, 1, -5, 4), (17, 31, 30, 30, 1, -5, 5), (25, 30, 32, 29, 1, -5, 6))
+BLOW = len(WORK); WORK += tuple(q[:2] for q in ARC); FAR += tuple(q[2:4] for q in ARC); SINKS += tuple(q[4] for q in ARC); LUNGE.update({BLOW + i: q[5:] for i, q in enumerate(ARC)}); BEHIND += tuple(range(BLOW, BLOW + 6))
 LATER = False
 # Walking (owner 2026-12-25: smooth steps), eight pictures for one step with each leg. A foot comes down in front, stays on the ground while the
 # body passes over it, rolls off its toes and swings through; the other foot is half a round behind. The body rises over the standing leg, each
 # arm swings against the leg of its side, and cloth and hair follow a little later.
 WALK, GAIT = 50, ((5, 0), (3, 0), (0, 0), (-3, 0), (-5, 1), (-4, 2), (0, 3), (4, 2))         # how far ahead a foot is, and how high
 RISE, SWING, TRAIL = (0, 0, -1, -1, 0, 0, -1, -1), (-3, -2, 0, 2, 3, 2, 0, -2), (0, 1, 1, 1, 0, -1, -1, -1)
+
+
+# Sitting down to rest (owner 2026-12-26: Z), three pictures: breathing in, breathing out, and a blink. How far the body is lowered, and how far
+# what is carried: a staff stands beside the hero, a shield leans on the knee, a pack lies on the ground.
+SIT, SITS, LOWER, BESIDE = 60, (60, 61, 62), (4, 5, 5), {'greatsword': 2, 'bow': 3, 'pack': 5, 'staff': 0, 'spear': 0, 'shield': 2, 'purse': 3}
+
+
+def sit_down(low, kind, gown, legs, boots, trim, cape, back, carry, sleeve, skin):
+    """The upper body that has just been drawn sinks to the ground, leaning on one hand, with the legs stretched out ahead and the soles up. A gown lies over them."""
+    upper = kit.im; begin(W, H); shade(MID, FOOT, 14, 2)
+    if cape: shape(P((9, 33), (25, 33), (29, 39), (31, FOOT), (1, FOOT), (4, 39)), cape, 2.5, 1.0, .6, lambda x, y: .9 * math.sin(x * 1.1 + y * .1))
+    if back: item(back, BESIDE[back], True)
+    kit.im.alpha_composite(upper.crop((0, 0, W, FOOT + 1 - low)), (0, low)); kit.d = kit.ImageDraw.Draw(kit.im)
+    long = kind in ('robe', 'dress', 'skirt'); cloth = gown if long else legs; edge = tones(cloth)[0]
+    for far in (True, False):                                                     # each leg with its boot, the far one behind and a little higher
+        x, y, h = (4, -3, 2.8) if far else (0, 0, 4.0)
+        shape(P((14 + x, FOOT - 4 + y), (24 + x, FOOT - 3 + y), (24 + x, FOOT + y), (13 + x, FOOT + y)), cloth, h - .2, .6, 1.0)
+        shape(P((21 + x, FOOT - 4 + y), (24 + x, FOOT - 4 + y), (25 + x, FOOT - 8 + y), (28 + x, FOOT - 8 + y), (29 + x, FOOT - 5 + y), (28 + x, FOOT + y), (21 + x, FOOT + y)), boots, 2.7 if far else 3.4, 1.0, .8); dot(21 + x, FOOT - 4 + y, tones(boots)[3 if far else 4], 1, 4)
+        if not far: [dot(29, FOOT - 6 + i, tones(boots)[0]) for i in range(5)]    # the sole, dark against the other boot
+    [dot(x, FOOT - 5, edge) for x in range(14, 21)]
+    if long:
+        shape(P((10, 37), (22, 36), (27, 38), (27, FOOT - 1), (6, FOOT), (4, FOOT - 2)), gown, 3.2, 1.2, .8, lambda x, y: .8 * math.sin(x * .8 + y * .5)); [dot(27, y, tones(trim if kind != 'skirt' else 'fbf0e6')[4]) for y in range(38, FOOT)]
+    if carry in BESIDE: item(carry, BESIDE[carry], False)
+    arm((21.5, 31 + low), (23, 38), sleeve, skin, 1.7, 2.6); arm((11, 32 + low), (5.5, 41), sleeve, skin, 2.1, 3.5)
 
 
 def stride(far, k, legs, boots, long, short):
@@ -241,15 +272,16 @@ def figure(name, skin=0, hair='623436', style='short', eyes='3f8f5a', top='3d6b9
     if LATER and name.startswith('hero') or only and only[0] >= AWAY: behind(name, skin, hair, style, top, legs, boots, kind, trim, cape, scarf, hat, hatc, gloves, carry, back, only, build)
     if only and only[0] >= AWAY: return
     cloth, legs = (legs[1], legs[0]) if kind == 'skirt' else (None, legs); bulk = int(build == 'him')      # her skirt and stockings; his broad shoulders
-    for pose in only or (() if LATER else (0, 1, 2)) + (() if not name.startswith('hero') else tuple(range(6 + FIRST, 6 + len(WORK))) + tuple(range(WALK, WALK + 8)) if LATER else tuple(range(3, 6 + FIRST))):   # 3 struck, 4 at rest for the soul, 5 fallen, from 6 on at work, from WALK on walking
-        step = pose - WALK if pose >= WALK else None; f = pose if pose < 3 else 0; hurt, down = pose == 3, pose == 5; work = pose - 6 if 5 < pose < WALK else None; mood = {3: 'hurt', 4: 'calm', 5: 'calm'}.get(pose, 'glad' if work in GLAD else None); begin(W, H); dy = -int(f > 0) if work is None else SINKS[work]; kneel = work in KNEELS; near, far = LUNGE.get(work, (-2, 3)) if hurt or work is not None else ((0, 0), (2, -2), (-2, 2))[f]; sw = near_arm = far_arm = (0, 1, -1)[f]
+    for pose in only or (() if LATER else (0, 1, 2)) + (() if not name.startswith('hero') else tuple(range(6 + FIRST, 6 + len(WORK))) + tuple(range(WALK, WALK + 8)) + SITS if LATER else tuple(range(3, 6 + FIRST))):   # 3 struck, 4 at rest for the soul, 5 fallen, from 6 on at work, from WALK on walking, from SIT on sitting
+        step = pose - WALK if WALK <= pose < SIT else None; sit = pose - SIT if pose >= SIT else None; f = pose if pose < 3 else 0; hurt, down = pose == 3, pose == 5; work = pose - 6 if 5 < pose < WALK else None; mood = {3: 'hurt', 4: 'calm', 5: 'calm', SITS[2]: 'calm'}.get(pose, 'glad' if work in GLAD else None); begin(W, H); dy = -int(f > 0) if work is None else SINKS[work]; kneel = work in KNEELS; near, far = LUNGE.get(work, (-2, 3)) if hurt or work is not None else ((0, 0), (2, -2), (-2, 2))[f]; sw = near_arm = far_arm = (0, 1, -1)[f]
         if step is not None: dy, sw, near_arm = RISE[step], TRAIL[step], SWING[step] if carry in (None, 'purse') else round(SWING[step] / 2.5); far_arm = SWING[step]
-        up = abs(near_arm) // 2 if step is not None else 0; m = lambda q: move(q, 0, dy); shade(MID, FOOT, 10, 2)
-        if cape: shape(m(P((10, 28), (24, 28), (28 - sw, 40), (21, 42 - dy), (14, 41), (5 - sw * 2, 42), (8, 33))), cape, 2.5, 1.0, .6, lambda x, y: .9 * math.sin(x * 1.1 + y * .1))
-        if back and not (work is not None and work >= 12 and back in ('greatsword', 'bow')): item(back, dy, True, sw)          # that one is in the hands
+        up = abs(near_arm) // 2 if step is not None else 0; m = lambda q: move(q, 0, dy)
+        if sit is None: shade(MID, FOOT, 10, 2)
+        if cape and sit is None: shape(m(P((10, 28), (24, 28), (28 - sw, 40), (21, 42 - dy), (14, 41), (5 - sw * 2, 42), (8, 33))), cape, 2.5, 1.0, .6, lambda x, y: .9 * math.sin(x * 1.1 + y * .1))
+        if back and sit is None and not (work is not None and work >= 12 and back in ('greatsword', 'bow')): item(back, dy, True, sw)          # that one is in the hands
         back_hair(style, hair, dy, sw)
         long = kind in ('robe', 'dress'); jacket = kind == 'jacket'                    # a short coat over trousers that show
-        for x, dx in ((19, far), (13, near)):                                     # legs and boots, the far one first
+        for x, dx in ((19, far), (13, near)) if sit is None else ():              # legs and boots, the far one first
             if kneel:                                                             # the far knee up, the near one on the ground with the boot behind it
                 if x > 15: shape(P((17, 37), (24, 36), (26, 39), (25, FOOT - 2), (21, FOOT - 2), (21, 41), (17, 41)), legs, 2.6, .9, .5); shape(P((21, FOOT - 3), (25, FOOT - 3), (28, FOOT - 1), (28, FOOT), (21, FOOT)), boots, 2.7, 1.0, .8)
                 else: shape(P((4, FOOT - 4), (9, FOOT - 3), (11, FOOT), (4, FOOT)), boots, 3.1, 1.0, .8); shape(P((11, 38), (17, 38), (17, FOOT), (9, FOOT)), legs, 3.2, .9, .5)
@@ -262,7 +294,7 @@ def figure(name, skin=0, hair='623436', style='short', eyes='3f8f5a', top='3d6b9
         if hurt: shape(P((21, 28), (24, 31), (31, 25), (29, 22)), sleeve, 2.6); shape(E(31, 22.5, 2.2, 2.2), gloves or s, 2.8)
         elif down: shape(P((21, 30), (25, 31), (30, 20), (27, 18)), sleeve, 2.6); shape(E(29.4, 17, 2.2, 2.4), gloves or s, 2.8)
         elif work is not None and FAR[work]: arm((22.5, 30 + dy), FAR[work], sleeve, gloves or s, 1.7, 2.6)
-        else: shape(m(P((22, 29), (25 + bulk, 30 - bulk), (26 + bulk - far_arm, 36), (23 - far_arm, 36))), sleeve, 2.4); shape(m(E(24.5 + bulk - far_arm, 36.5 - abs(far_arm) // 2 * (step is not None), 2, 2)), gloves or s, 2.6)   # far arm
+        elif sit is None: shape(m(P((22, 29), (25 + bulk, 30 - bulk), (26 + bulk - far_arm, 36), (23 - far_arm, 36))), sleeve, 2.4); shape(m(E(24.5 + bulk - far_arm, 36.5 - abs(far_arm) // 2 * (step is not None), 2, 2)), gloves or s, 2.6)   # far arm
         fold = lambda x, y: .7 * math.sin(x * 1.45 + 1)
         if long:
             shape(m(P((12, 28), (22, 28), (24, 33), (27 + sw, 41), (7 + sw, 41), (11, 33))), top, 3.0, 1.2, .8, fold); lo = 39 + dy
@@ -284,11 +316,11 @@ def figure(name, skin=0, hair='623436', style='short', eyes='3f8f5a', top='3d6b9
         if apron: shape(m(P((13, 30), (21, 30), (22, 39), (12, 39))), apron, 3.5, 1.0, .8, fold); dot(15, 34 + dy, tones(apron)[2], 4, 1)
         if not (apron or long or kind == 'skirt'): dot(11, 35 + dy, tones(boots)[1], 12, 2); dot(12, 35 + dy, tones(boots)[3], 9, 1); dot(16, 35 + dy, 'f9d56c', 2, 2)
         elif long: dot(12, 33 + dy, tones(trim)[2], 11, 1); dot(12, 32 + dy, tones(trim)[4], 8, 1)
-        if carry and not down and (work is None or carry == 'purse'): held(carry, dy, sw, near_arm) if step is not None else item(carry, dy, False, sw)
+        if carry and not down and sit is None and (work is None or carry == 'purse'): held(carry, dy, sw, near_arm) if step is not None else item(carry, dy, False, sw)
         if hurt: shape(P((9, 28), (13, 31), (5, 35), (3, 32)), sleeve, 3.4, 1.1, .8); shape(E(3.4, 34, 2.4, 2.2), gloves or s, 3.4)
         elif down: shape(P((8, 30), (12, 32), (7, 22), (4, 23)), sleeve, 3.4, 1.1, .8); shape(E(5, 21, 2.4, 2.4), gloves or s, 3.4)
         elif work is not None: arm((11 if work in BEHIND else 13, 31 + dy), WORK[work], sleeve, gloves or s, 2.1, 3.5)
-        else: shape(m(P((9 - bulk, 29 - bulk), (13, 29), (12 + near_arm, 36 - up), (8 - bulk + near_arm, 36 - up))), sleeve, 3.4, 1.1, .8); shape(m(E(10 - bulk + near_arm, 36.5 - up, 2.4, 2.2)), gloves or s, 3.4)       # near arm
+        elif sit is None: shape(m(P((9 - bulk, 29 - bulk), (13, 29), (12 + near_arm, 36 - up), (8 - bulk + near_arm, 36 - up))), sleeve, 3.4, 1.1, .8); shape(m(E(10 - bulk + near_arm, 36.5 - up, 2.4, 2.2)), gloves or s, 3.4)       # near arm
         if kind == 'armor': shape(m(E(10.5, 30, 3.8, 3)), STEEL, 3.8); shape(m(E(23.5, 30, 3, 2.6)), STEEL, 2.8); dot(9, 32 + dy, GOLD[3], 4, 1)
         if scarf: shape(m(P((11, 27), (23, 27), (24, 30), (18, 32), (10, 30))), scarf, 3.2, 1.2, .8); shape(m(P((11, 29), (7 - sw, 36), (10 - sw, 37), (14, 31))), scarf, 3.0)
         elif kind not in ('robe', 'armor'): dot(14, 28 + dy, 'f3ead8', 7, 1); dot(14, 29 + dy, 'c9b8a4', 2, 1); dot(19, 29 + dy, 'c9b8a4', 2, 1)
@@ -297,11 +329,13 @@ def figure(name, skin=0, hair='623436', style='short', eyes='3f8f5a', top='3d6b9
             dot(17, 30 + dy, 'ff9aa0', 1, 2)
         if hat == 'hood': shape(m(E(14, 17, 11.6, 11)), hatc, 1.6)
         face(s, eyes, dy, hair if isinstance(hair, str) else '402020', beard, style == 'bald', mood, lady, build)
+        if sit is not None and only: sit_down(LOWER[sit], kind, cloth or top, legs, boots, trim, cape, back, carry, sleeve, gloves or s)
         if only: continue
         front_hair(style, hair, dy)
         if hat: headgear(hat, hatc, dy, trim)
         if work in BEHIND: arm((9, 30 + dy), WORK[work], sleeve, gloves or s, 2.1, 3.5)       # raised in front of the hair
         if step is not None: keep(f'{name}_walk-{step}', MID, FOOT + 1)
+        elif sit is not None: sit_down(LOWER[sit], kind, cloth or top, legs, boots, trim, cape, back, carry, sleeve, gloves or s); keep(f'{name}_sit-{sit}', MID, FOOT + 1)
         elif pose < 3: keep(f'{name}-{f}', MID, FOOT + 1)
         elif hurt: reel(kit.im); keep(f'{name}_hurt', MID + 6, FOOT + 1)
         elif down: fall(kit.im); keep(f'{name}_down', 24, 33)

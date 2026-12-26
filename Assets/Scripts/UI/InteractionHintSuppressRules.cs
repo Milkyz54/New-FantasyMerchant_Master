@@ -31,7 +31,7 @@ namespace FantasyMerchant.UI
         private static bool IsFarmPanelVisible()
         {
             FarmPanel panel = UnityEngine.Object.FindFirstObjectByType<FarmPanel>(UnityEngine.FindObjectsInactive.Include);
-            return panel != null && panel.gameObject.activeInHierarchy;
+            return panel != null && panel.IsOpen;
         }
     }
 }

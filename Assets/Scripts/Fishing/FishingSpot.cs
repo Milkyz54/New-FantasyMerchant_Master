@@ -14,8 +14,15 @@ namespace FantasyMerchant.Fishing
         [SerializeField] private string playerTag = "Player";
         [SerializeField] private KeyCode fishingInteractKey = KeyCode.F;
 
+        private const float HintAbove = .6f;                         // the hint hangs over the head of whoever stands here, not over the middle of the water
+        private static readonly System.Collections.Generic.List<FishingSpot> visited = new System.Collections.Generic.List<FishingSpot>();
+
         private bool playerInZone;
         private Transform angler;
+        private Transform hint;
+
+        /// <summary>The hero stands where F casts a line; the key is for nothing else there.</summary>
+        public static bool Offered => visited.Exists(spot => spot != null && spot.ShouldShowFishingPrompt);
 
         // All four historical triggers overlap. Only one may offer F at the player's feet.
         public bool OwnsCastAt(Vector3 point)
@@ -57,9 +64,16 @@ namespace FantasyMerchant.Fishing
 
             angler = other.transform;
             playerInZone = true;
+            if (!visited.Contains(this)) visited.Add(this);
+            if (hint == null)
+            {
+                hint = new GameObject("CastHint").transform;
+                hint.SetParent(transform, false);
+            }
+            hint.position = angler.position + Vector3.up * HintAbove;
             SeasonType season = FishingSpotWinterHintRules.ResolveCurrentSeason();
-            string hint = FishingSpotWinterHintRules.ResolveCastHintLabel(zoneRarity, season);
-            InteractionHintRegistry.Register(this, transform, () => ShouldShowFishingPrompt, 12, "F", hint);
+            string label = FishingSpotWinterHintRules.ResolveCastHintLabel(zoneRarity, season);
+            InteractionHintRegistry.Register(this, hint, () => ShouldShowFishingPrompt && !FishingLakePlaySession.IsActive, 12, "F", label);
         }
 
         private void OnTriggerExit2D(Collider2D other)
@@ -70,6 +84,7 @@ namespace FantasyMerchant.Fishing
             }
 
             playerInZone = false;
+            visited.Remove(this);
             InteractionHintRegistry.Unregister(this);
         }
 
@@ -77,6 +92,7 @@ namespace FantasyMerchant.Fishing
         {
             angler = null;
             playerInZone = false;
+            visited.Remove(this);
             InteractionHintRegistry.Unregister(this);
         }
 
@@ -87,6 +103,7 @@ namespace FantasyMerchant.Fishing
                 return;
             }
 
+            if (angler && hint) hint.position = angler.position + Vector3.up * HintAbove;
             if (Input.GetKeyDown(fishingInteractKey))
             {
                 // §L4+ — wire to FishingSystem / minigame UI when Lake scene is ready

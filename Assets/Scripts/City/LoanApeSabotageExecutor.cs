@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
+using FantasyMerchant.UI;
 using UnityEngine;
 
 namespace FantasyMerchant.City
@@ -10,6 +12,7 @@ namespace FantasyMerchant.City
     /// No tier loss ever; the player repairs it. Already damaged buildings are never hit again; when every
     /// eligible building is damaged nothing more happens. Runs at most once per game day (guard persisted
     /// on <see cref="CityBuildingSystem.LastApeSabotageDayIndex"/>). The walk-in animation is visual only.
+    /// The day may turn at midnight, but he comes at 06:00, when the hero has slept (owner 2026-12-26).
     /// </summary>
     public static class LoanApeSabotageExecutor
     {
@@ -30,16 +33,68 @@ namespace FantasyMerchant.City
         /// <summary>What the last run broke, so that the walk-in goes to that very building. Not saved.</summary>
         public static Result Latest { get; private set; }
 
+        private const int NoDay = -1;
+        private static int s_dueDay = NoDay;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Forget() => Latest = default;
+        private static void Forget()
+        {
+            Latest = default;
+            s_dueDay = NoDay;
+        }
 
         public static bool ShouldSabotage(int overdueDays)
         {
             return overdueDays > LoanDelinquencyActionRules.SabotageThresholdDays;
         }
 
-        /// <summary>Resolves systems + current day and runs <see cref="Execute"/>.</summary>
+        /// <summary>
+        /// The day's settlement asks for him. Where there is a clock he waits for the morning (<see cref="ComeWithTheMorning"/>); without one he comes at once.
+        /// </summary>
         public static Result ExecuteForCurrentDay(CityBuildingSystem city, int overdueDays)
+        {
+            if (Application.isPlaying && Object.FindFirstObjectByType<GameClock>(FindObjectsInactive.Include) != null)
+            {
+                s_dueDay = CurrentDayIndex();
+                return default;
+            }
+
+            return ExecuteNow(city, overdueDays);
+        }
+
+        /// <summary>06:00. What the settlement asked for happens now, once; whoever has paid in the meantime is left alone.</summary>
+        public static void ComeWithTheMorning()
+        {
+            if (s_dueDay == NoDay)
+            {
+                return;
+            }
+
+            int day = s_dueDay;
+            s_dueDay = NoDay;
+            CityFinanceSystem finance = Object.FindFirstObjectByType<CityFinanceSystem>(FindObjectsInactive.Include);
+            if (finance == null || day != CurrentDayIndex())
+            {
+                return;
+            }
+
+            Result sabotage = ExecuteNow(null, finance.DelinquentDays);
+            if (sabotage.HasEffect)
+            {
+                UIManager.Instance?.ShowPrompt(
+                    $"Ape Loan Broker damaged {sabotage.NewlyDamagedTotal} building(s) due to overdue debt!");
+            }
+        }
+
+        private static int CurrentDayIndex()
+        {
+            DailyCycleSystem cycle = DailyCycleSystem.Instance ??
+                Object.FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
+            return cycle != null ? cycle.TotalDaysElapsed : -1;
+        }
+
+        /// <summary>Resolves systems + current day and runs <see cref="Execute"/>.</summary>
+        private static Result ExecuteNow(CityBuildingSystem city, int overdueDays)
         {
             if (city == null)
             {
@@ -48,10 +103,7 @@ namespace FantasyMerchant.City
 
             BuildingSystem buildings = BuildingSystem.Instance ??
                 Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
-            DailyCycleSystem cycle = DailyCycleSystem.Instance ??
-                Object.FindFirstObjectByType<DailyCycleSystem>(FindObjectsInactive.Include);
-            int dayIndex = cycle != null ? cycle.TotalDaysElapsed : -1;
-            return Execute(city, buildings, overdueDays, dayIndex);
+            return Execute(city, buildings, overdueDays, CurrentDayIndex());
         }
 
         /// <param name="rng">Optional deterministic RNG (tests). Null = UnityEngine.Random.</param>

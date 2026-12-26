@@ -1,6 +1,8 @@
 using FantasyMerchant.Environment;
 using FantasyMerchant.Farm;
+using FantasyMerchant.Player;
 using FantasyMerchant.UI;
+using FantasyMerchant.World;
 
 namespace FantasyMerchant.Fishing
 {
@@ -45,9 +47,16 @@ namespace FantasyMerchant.Fishing
                 equippedToolId,
                 FishingRodToolRules.CastDurabilityCost);
             FishingCatchOddsBridge.BeginCast(baitId, equippedToolId);   // the rod for the odds; the bait also rides with the session
-            HeroWork.With(equippedToolId, spot.transform.position);
+            if (PlayerStats.Instance) Throw(PlayerStats.Instance.gameObject, equippedToolId, spot);
             FishingLakePlaySession.TryBegin(spot, true, baitId);
             return true;
+        }
+
+        // Out into open water on the side the hero looks to.
+        private static void Throw(UnityEngine.GameObject hero, string rodId, FishingSpot spot)
+        {
+            float facing = WorldArtSkin.Of(hero) is { } skin && skin.Picture.flipX ? -1f : 1f;
+            WorldAngling.Cast(hero, rodId, FishingFloatRules.WaterFor(hero.transform.position, facing, FishingFloatRules.AtLake(spot.gameObject)));
         }
     }
 }

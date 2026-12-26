@@ -1,3 +1,4 @@
+using FantasyMerchant.Combat.Dungeon;
 using UnityEngine;
 
 namespace FantasyMerchant.World
@@ -16,7 +17,9 @@ namespace FantasyMerchant.World
             Vector2 to = WorldBodies.Keep(from, from + delta); // people, animals, monsters and bosses, in the dungeon too
             if (!WorldMovementBlockingScenePolicyRules.ShouldApplyOpenWorldBlocking())
             {
-                return to;
+                if (!DungeonWallBesideRules.Here) return to;
+                Vector2 beside = DungeonWallBesideRules.Keep(from, to, DungeonWallBesideRules.HeroHalf);
+                return WorldBodies.Keep(from, beside) == beside ? beside : to;
             }
 
             Collider2D col = body.GetComponent<Collider2D>();
@@ -27,6 +30,11 @@ namespace FantasyMerchant.World
                 radius,
                 body.gameObject.GetInstanceID(),
                 col);
+            if (reached == from && to != from && WorldStream.Lead(from, to) is var led && led != from)
+            {
+                reached = WorldMovementBlockingRules.ResolveMovement(from, led, radius, body.gameObject.GetInstanceID(), col);
+            }
+
             // Led along a wall, but into somebody: stand still.
             return WorldBodies.Keep(from, reached) == reached ? reached : from;
         }

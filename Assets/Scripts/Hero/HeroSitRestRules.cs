@@ -36,6 +36,11 @@ namespace FantasyMerchant.Hero
                 return false;
             }
 
+            if (FantasyMerchant.Fishing.FishingLakePlaySession.IsActive)
+            {
+                return false;           // whoever casts a line gets up for it
+            }
+
             return true;
         }
 

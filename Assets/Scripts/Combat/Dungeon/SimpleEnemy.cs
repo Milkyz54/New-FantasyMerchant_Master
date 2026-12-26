@@ -197,6 +197,12 @@ public class SimpleEnemy : MonoBehaviour, IHittable
         }
 
         if (currentHp <= 0f || arriving > 0f) return;
+        if (DungeonWallBetweenRules.Between(this, targetStats))
+        {
+            inRangeSince = -1f;     // it neither strikes nor winds up at somebody behind a wall
+            return;
+        }
+
         if (inRangeSince < 0f) inRangeSince = Time.time;
         float left = ContactDelay(attackDamage) - (Time.time - inRangeSince);
         if (left > 0f)

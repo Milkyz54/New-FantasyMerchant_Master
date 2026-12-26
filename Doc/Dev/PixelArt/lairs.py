@@ -1,10 +1,10 @@
-"""The places where the bosses wait, one picture for each scene that opens a fight: 480 by 270 pixels like the pages of the opening
-story, and painted with the same brushes (vista.py, story.py). The boss stands in the middle with its feet at (240, 227), so the
-sides and the sky tell the place. Run after pack.py, from this folder:  python3 lairs.py [names]"""
+"""The first places where the bosses waited (since 2026-12-26 stages.py builds their rooms from the game's own tiles). splash.py and summon.py
+still paint with what is in here. 480 by 270 pixels like the pages of the opening story, and the same brushes (vista.py, story.py). The boss stands in the middle with its feet at (240, 227), so the
+sides and the sky tell the place. To see one again, name a folder for it:  python3 lairs.py some/where/ [names]"""
 import math, os, random, sys
 from multiprocessing import Pool
 import kit
-from kit import OUT, b, l, o, poly
+from kit import b, l, o, poly
 from clay import Clay, noise
 from leaves import boulder
 import vista as v
@@ -721,7 +721,8 @@ def one(job): name, out = job; PLACES[name](); kit.im.convert('RGB').save(os.pat
 
 
 def make(only=(), out=None):
-    with Pool(4) as pool: pool.map(one, [(n, out or os.path.join(OUT, 'Boss')) for n in only or PLACES], 1)
+    if not out: sys.exit('name a folder; the rooms in the game come from stages.py')
+    with Pool(4) as pool: pool.map(one, [(n, out) for n in only or PLACES], 1)
 
 
 if __name__ == '__main__': make([q for q in sys.argv[1:] if '/' not in q], next((q for q in sys.argv[1:] if '/' in q), None))

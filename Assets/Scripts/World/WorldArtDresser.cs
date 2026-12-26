@@ -133,7 +133,7 @@ namespace FantasyMerchant.World
                 return Follow(WorldArt.Stand(host, chest.IsOpen ? "d_chest_open" : "d_chest"));
             if (name.StartsWith("BossDoor_", System.StringComparison.Ordinal))
             {
-                WorldArtSkin door = WorldArt.Stand(host, "d_bossdoor");
+                WorldArtSkin door = WorldArt.Stand(host, DungeonFloorScenery.Pick("d_bossdoor")); // as wide as the gap it shuts
                 if (door) door.Shown = Blocking(host); // the gate switches its collider off when the way is clear
                 return Follow(door);
             }

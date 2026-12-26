@@ -1,25 +1,26 @@
 """Draws the third sheet, Assets/Resources/PixelArt/Extras.png with its list: the great gates of the zones and their moving parts,
-the heroes' later poses, the corgi of the house, what the heroes' blows look like and the marks on the small maps, and the timber bridge.
+the heroes' later poses, the corgi of the house, the angler's things, the marks on the small maps, the timber bridge, the builder's houses of learning and the boss doors of the dungeon. The heroes' blows have their own: blows.py.
 
 Run from this folder with Pillow installed:  python3 extras.py
 """
 import os
 from multiprocessing import Pool
-import corgi, finish, folk, gates, kit, maps, pack, skills, wilds
+import bossgate, chores, corgi, finish, folk, gates, kit, labs, maps, pack, wilds
 
 def drawn(make):
     """A painter's pictures with the last pass over them."""
     make(); return finish.all_of(kit.parts), dict(kit.lamps)
 
 
-def blow(name):
-    skills.hits() if name == 'hits' else skills.one(name); return dict(kit.parts), dict(kit.lamps)
+def learned():
+    """The builder's houses of learning, whole and as a hammer leaves them."""
+    own, _ = drawn(labs.make_labs); own.update(labs.broken(own, kit.lamps)); return own, dict(kit.lamps)
 
 
 def marks(): maps.icons(); return dict(kit.parts), {}
 
 
-MAKES = [(gates.moving, n) for n in gates.GATES] + [(gates.rest,), (drawn, folk.make_later), (drawn, corgi.make_corgi), (drawn, wilds.bridge)] + [(blow, n) for n in skills.BLOWS] + [(blow, 'hits'), (marks,)]
+MAKES = [(gates.moving, n) for n in gates.GATES] + [(gates.rest,), (drawn, folk.make_later), (drawn, corgi.make_corgi), (drawn, wilds.bridge), (drawn, chores.make_tackle), (marks,), (learned,), (drawn, bossgate.make_gates)]
 
 
 def one(n):

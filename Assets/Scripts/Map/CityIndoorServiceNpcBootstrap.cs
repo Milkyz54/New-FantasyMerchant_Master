@@ -66,7 +66,7 @@ namespace FantasyMerchant.Map
 
             GameObject go = new GameObject("WeddingShopNpc_World");
             SceneManager.MoveGameObjectToScene(go, scene);
-            go.AddComponent<WeddingShopNpc>();
+            FantasyMerchant.UI.WeddingShopRowPictures.Add(go.AddComponent<WeddingShopNpc>());
             go.transform.position = new Vector3(-4f, 0.5f, 0f);
         }
 

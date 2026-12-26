@@ -79,6 +79,23 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsFalse(WeddingLook.Knows(null));
         }
 
+        /// <summary>Owner, 2026-12-26: the necks were too long. Counted where no hair or veil hangs beside them, in rows no wider than a neck.</summary>
+        [Test]
+        public void Necks_AreShort()
+        {
+            int seen = 0;
+            foreach (Texture2D picture in People().Where(p => p.dateable).Select(p => Keep(WeddingLook.Spouse(p.id, WeddingLook.Pose.Stand), p.id))
+                .Concat(Enumerable.Range(0, MerchantLook.Choices * 2).Select(n => Keep(WeddingLook.Hero(new MerchantChoice(0, n / 2, 0, 0, 0, 0, n % 2 == 1), WeddingLook.Pose.Stand), "hero " + n))).ToArray())
+            {
+                Color32[] now = picture.GetPixels32();
+                int[] wide = Enumerable.Range(0, picture.height).Select(y => Enumerable.Range(0, picture.width).Count(x => now[y * picture.width + x].a != 0)).ToArray();
+                int neck = Enumerable.Range(picture.height / 5, picture.height * 2 / 5).Count(y => wide[y] is > 0 and <= 30);     // above that some hair stands up as thin as a neck
+                Assert.LessOrEqual(neck, 8, picture.name);
+                if (neck > 0) seen++;
+            }
+            Assert.GreaterOrEqual(seen, 10, "no neck was found to measure");
+        }
+
         /// <summary>The figure is there in every frame, moves on in each, and its lips stay over their column so that the two meet.</summary>
         private void CheckKiss(System.Func<int, Texture2D> frame, string who)
         {

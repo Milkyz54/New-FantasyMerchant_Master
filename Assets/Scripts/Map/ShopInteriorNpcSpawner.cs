@@ -98,7 +98,7 @@ namespace FantasyMerchant.Map
             SceneManager.MoveGameObjectToScene(go, scene);
             go.transform.position = npc.LocalPosition;
             AddVisual(go, npc.Color);
-            go.AddComponent<WeddingShopNpc>();
+            FantasyMerchant.UI.WeddingShopRowPictures.Add(go.AddComponent<WeddingShopNpc>());
             ShopNpcWander wander = go.AddComponent<ShopNpcWander>();
             wander.Configure(new Bounds(npc.LocalPosition, new Vector3(6f, 4f, 0f)));
         }

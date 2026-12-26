@@ -8,7 +8,7 @@ namespace FantasyMerchant.World
     /// V9 §12.2 #3 / §20.4 (round 6, A3) — Placed_* markers get a solid sized from the BuildingDB footprint
     /// (gridW × gridH), NOT from the tiny marker sprite, right when the marker is spawned — which is also the path
     /// used after loading a save (RestorePlacementsFromSave → SpawnPlacementWorldMarker). Saved positions are not moved.
-    /// FP001 (walkable farm plot), AF001 (own pen fence) and 0×0 buildings (RD001–003) get nothing.
+    /// FP001 (walkable farm plot), AF001 (own pen fence) and anything without a size (0×0) get nothing.
     /// </summary>
     public static class WorldMovementPlacedFootprintSolidBridge
     {

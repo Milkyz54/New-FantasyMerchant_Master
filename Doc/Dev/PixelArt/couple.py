@@ -436,6 +436,7 @@ def reach(shoulder, hand_, upper, lower):
 
 
 OX, OY = 10, 22; TURN = 15
+CHIN = 7                                                                 # the head sits this much lower than it was modelled, so the neck stays short
 
 
 def person(q, shut):
@@ -445,13 +446,13 @@ def person(q, shut):
         gown(g, q); g.g(0, soft=3, flat=.7, lit=.4).limb(q.skin, *curve((101, 112, 5.4), (111, 126, 4.8), (106, 139, 4.0))); sleeve(g, q, 101, 109, 1, 9.6); wrist = (97, 141); bare_arm(g, q, ((63, 114), (68, 136)), wrist, 0, 25); bouquet(g, 107, 126); hand(g, q.skin, 99, 141, -8, z=42, bend=.55, nails=nail(q), thumb=1); sleeve(g, q, 62, 111, 28)
     else:
         suit(g, q); g.g(-2, flat=.7, gain=.8, tex=hide(.36, 10, 40, 6)).limb(NAVY, *curve((102, 112, 8), (112, 128, 7), (112, 143, 5.6))); g.g(0, flat=.7).limb(PALE, (110, 144, 5), (108, 147, 4.8)); hand(g, q.skin, 104, 149, 150, z=1, bend=.5); at = (122, 137); coat_arm(g, q, ((61, 113), reach((61, 113), (110, 138), 31, 30)), at, -4, 22); hand(g, q.skin, *at, -8, .25, 30, 0, 1.02, nail(q))
-    f.pose(0, 0, 0); h = Head(f, OX, OY, TURN, 1, -1, eyes=0 if shut else 1); X, Y, _ = h.at(-7, 18); f.lump(z=-14, flat=.7, soft=3, lit=.35).limb(q.skin, (X, Y, 8.6), (OX + 82, OY + 104, 9.4)); on = head(f, q, h); f.fire(SUN); swept_clean(f); face(h, q, on); return kit.im
+    f.pose(0, 0, 0); h = Head(f, OX, OY, TURN, 1, -1, y=CHIN, eyes=0 if shut else 1); X, Y, _ = h.at(-7, 18); f.lump(z=-14, flat=.7, soft=3, lit=.35).limb(q.skin, (X, Y, 8.6), (OX + 82, OY + 104, 9.4)); on = head(f, q, h); f.fire(SUN); swept_clean(f); face(h, q, on); return kit.im
 
 
 def worn(kind):
     """Glasses or a patch, laid over either of the hero's standing pictures."""
     sheet = Image.new('RGBA', SHEET)
-    for i in range(2): h = Head(Fine(SW, SH, K), OX, OY, TURN, 1, -1); sheet.paste(put_on(kind, h), (i * MW, 0))
+    for i in range(2): h = Head(Fine(SW, SH, K), OX, OY, TURN, 1, -1, y=CHIN); sheet.paste(put_on(kind, h), (i * MW, 0))
     return sheet
 
 
@@ -483,7 +484,7 @@ def veil():
     im = Image.new('RGBA', (MW, MH)); px = im.load()
     for Y in range(MH):
         for X in range(MW):
-            x, y = X / K - OX, Y / K - OY; t = (y - 16) / 190
+            x, y = X / K - OX, Y / K - OY - CHIN; t = (y - 16) / 190
             if t < 0: continue
             top = 17 + 23 * clip1((80 - x) / 40) ** 2.2; right = 82 - 12 * clip1((y - 40) / 40); left = 53 - 62 * clip1((y - 33) / 150) ** .56 + 2.4 * math.sin(y * .10)
             if not left <= x <= right or y < top: continue

@@ -8,6 +8,8 @@ namespace FantasyMerchant.UI
     public sealed class HeroSitRestStatusHudBridge : MonoBehaviour
     {
         private const string LabelObjectName = "__HeroSitRestStatusLabel";
+        /// <summary>With the bars over it and the buttons at the right; a window that is opened or pulled there covers it.</summary>
+        private const int HudSortingOrder = 30490;
 
         private TextMeshProUGUI statusLabel;
         private TMP_FontAsset fontAsset;
@@ -82,7 +84,7 @@ namespace FantasyMerchant.UI
             {
                 rootCanvas = gameObject.AddComponent<Canvas>();
                 rootCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
-                rootCanvas.sortingOrder = short.MaxValue - 20;
+                rootCanvas.sortingOrder = HudSortingOrder;
             }
 
             GameObject go = new GameObject(LabelObjectName, typeof(RectTransform), typeof(TextMeshProUGUI));

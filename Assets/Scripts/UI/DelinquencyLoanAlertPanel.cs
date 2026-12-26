@@ -23,6 +23,8 @@ namespace FantasyMerchant.UI
 
         // Places in drawn dots, as in Doc/Dev/PixelArt/letter.py.
         private const float Wide = 442f, High = 238f, PaperLeft = 114f, PaperTop = 12f, NailAt = 214f, TextLeft = 192f, TextWide = 230f;
+        private const float WordsAt = 43f, WordsHigh = 76f, OwedAt = 153f, ButtonsAt = 172f, StampAir = 3f;
+        private static readonly Vector2 StampAt = new(374f, 138f);
         private const float DropFor = .16f, ShakeFor = .22f, WalkInFor = .28f, LettersPerSecond = 46f, StampFor = .12f;
         private const float BoardWide = 276f, BoardHigh = 40f, BoardTop = 74f, StartAt = 30f, HouseAt = 238f;
 
@@ -30,6 +32,7 @@ namespace FantasyMerchant.UI
 
         private Canvas letterCanvas, boardCanvas;
         private RectTransform page, paper, ape, stampSpot, walker, house;
+        private PixelUiDrag hand;
         private Image apeFace, poof, stamp, walkerFace;
         private Text words, owed, boardWords, boardSeconds;
         private Button pay, answer;
@@ -148,17 +151,19 @@ namespace FantasyMerchant.UI
             page.anchorMin = page.anchorMax = page.pivot = new Vector2(.5f, .5f);
             page.sizeDelta = new Vector2(Wide, High) * dot;
 
-            paper = Drawn(page, "Paper", "paper", PaperLeft, PaperTop, dot).rectTransform;
+            Image letter = Drawn(page, "Paper", "paper", PaperLeft, PaperTop, dot);
+            hand = PixelUiDrag.Hang(letter, page, fits: true);
+            paper = letter.rectTransform;
             Transform sheet = PixelUi.Node(page, "Sheet");
             PixelUi.Stretch((RectTransform)sheet);
             Say(sheet, "From", TextLeft, 26f, 150f, 12f, PixelUi.SmallText, PixelUi.InkSoft).text = "From the desk of APE";
-            words = Say(sheet, "Words", TextLeft, 43f, TextWide, 76f, PixelUi.HeadText, PixelUi.Ink);
+            words = Say(sheet, "Words", TextLeft, WordsAt, TextWide, WordsHigh, PixelUi.HeadText, PixelUi.Ink);
             daysRow = PixelUi.Node(sheet, "Days").gameObject;
             PixelUi.Stretch((RectTransform)daysRow.transform);
             for (int i = 0; i < days.Length; i++) days[i] = Drawn(daysRow.transform, "Day" + (i + 1), i < 3 ? "day-0" : "smash-0", TextLeft - 2f + i * 26f, i < 3 ? 124f : 122f, dot);
-            owed = Say(sheet, "Owed", TextLeft, 153f, TextWide, 14f, PixelUi.BodyText, PixelUi.InkRed);
+            owed = Say(sheet, "Owed", TextLeft, OwedAt, TextWide, 14f, PixelUi.BodyText, PixelUi.InkRed);
             pay = PixelUi.Press(sheet, "PayDebtButton", "", PixelUi.Skin.Green);
-            PixelUi.At(pay, TextLeft * dot, 172f * dot, 112f * dot, 30f * dot);
+            PixelUi.At(pay, TextLeft * dot, ButtonsAt * dot, 112f * dot, 30f * dot);
             pay.onClick.AddListener(PayUp);
             answer = PixelUi.Press(sheet, "DeclinePayButton", "", PixelUi.Skin.Red);
             answer.onClick.AddListener(AnswerBack);
@@ -220,6 +225,7 @@ namespace FantasyMerchant.UI
             ApeLetterRules.Letter letter = ApeLetterRules.Pick(occasion, overdue, Today);
             line = ApeLetterRules.Fill(letter.Words, debt, Purse(), Victim());
             words.text = "";
+            FitWords();
             shown = 0;
             stampedAt = -1f;
             mood = ApeLetterRules.Mood(occasion, overdue);
@@ -230,15 +236,42 @@ namespace FantasyMerchant.UI
             pay.gameObject.SetActive(!settled);
             pay.GetComponentInChildren<Text>().text = $"Pay {ApeLetterRules.Number(debt)} G";
             answer.GetComponentInChildren<Text>().text = letter.Answer;
-            PixelUi.At(answer, (settled ? TextLeft : TextLeft + 118f) * dot, 172f * dot, 112f * dot, 30f * dot);
+            PixelUi.At(answer, (settled ? TextLeft : TextLeft + 118f) * dot, ButtonsAt * dot, 112f * dot, 30f * dot);
             Change(stamp, "stamp-" + letter.Stamp);
-            if (stamp.sprite)
-            {
-                Rect r = stamp.sprite.rect;
-                stampSpot.sizeDelta = r.size * dot;
-                stampSpot.anchoredPosition = new Vector2(374f, -138f) * dot;
-            }
             stamp.enabled = false;
+        }
+
+        /// <summary>In a low, wide window the letters are large for the paper; they must not run down into the hammers and the stamp.</summary>
+        private void FitWords()
+        {
+            words.fontSize = PixelUi.HeadText;
+            while (words.fontSize > PixelUi.BodyText && Tall(line) > WordsHigh * dot) words.fontSize--;
+
+            float Tall(string text) => words.cachedTextGeneratorForLayout.GetPreferredHeight(text, words.GetGenerationSettings(new Vector2(TextWide * dot, 0f))) / words.pixelsPerUnit;
+        }
+
+        /// <summary>
+        /// The stamp goes where the paper is empty: beside the hammers and the sum, above the buttons, and under every line of the letter that
+        /// reaches that far to the right (owner 2026-12-26: it lay on the words). Where a small window leaves less room it is a little smaller.
+        /// </summary>
+        private void PlaceStamp()
+        {
+            Vector2 size = stamp.sprite.rect.size;
+            float left = StampAt.x - size.x * .5f - StampAir, top = 0f, foot = ButtonsAt - 2f, per = words.pixelsPerUnit * dot;
+            if (TextLeft + owed.preferredWidth / dot > left) foot = OwedAt - 1f;
+            TextGenerator said = words.cachedTextGeneratorForLayout;
+            said.Populate(line, words.GetGenerationSettings(words.rectTransform.rect.size));
+            for (int i = 0; i < said.lineCount; i++)
+            {
+                UILineInfo row = said.lines[i];
+                int last = Mathf.Min(line.Length, i + 1 < said.lineCount ? said.lines[i + 1].startCharIdx : line.Length) - 1;
+                while (last > row.startCharIdx && char.IsWhiteSpace(line[last])) last--;
+                float ends = (said.characters[last].cursorPos.x + said.characters[last].charWidth - said.characters[row.startCharIdx].cursorPos.x) / per;
+                if (TextLeft + ends > left) top = WordsAt + (said.lines[0].topY - row.topY + row.height) / per + StampAir;
+            }
+            float small = Mathf.Min(1f, (foot - top) / size.y), half = size.y * small * .5f;
+            stampSpot.sizeDelta = size * small * dot;
+            stampSpot.anchoredPosition = new Vector2(StampAt.x, -Mathf.Clamp(StampAt.y, top + half, foot - half)) * dot;
         }
 
         private void PayUp()
@@ -320,7 +353,7 @@ namespace FantasyMerchant.UI
             paper.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, drop);
             float shake = since is > 0f and < ShakeFor ? 1f - since / ShakeFor : 0f;
             if (stampedAt >= 0f && age - stampedAt - StampFor is > 0f and < .16f) shake = .7f;
-            page.anchoredPosition = new Vector2(Mathf.Round(Mathf.Sin(age * 91f) * 3f * shake), Mathf.Round(Mathf.Cos(age * 73f) * 3f * shake)) * dot;
+            page.anchoredPosition = hand.Place + new Vector2(Mathf.Round(Mathf.Sin(age * 91f) * 3f * shake), Mathf.Round(Mathf.Cos(age * 73f) * 3f * shake)) * dot;
             int puff = since < 0f ? -1 : Mathf.FloorToInt(since / .07f);
             poof.enabled = puff is >= 0 and < 4;
             if (poof.enabled) Change(poof, "poof-" + puff);
@@ -341,7 +374,11 @@ namespace FantasyMerchant.UI
             if (shown < line.Length) return;
             if (stampedAt < 0f) stampedAt = age;
             float press = Mathf.Clamp01((age - stampedAt) / StampFor);
-            if (!stamp.enabled && stamp.sprite) stamp.enabled = true;
+            if (!stamp.enabled && stamp.sprite)
+            {
+                PlaceStamp();
+                stamp.enabled = true;
+            }
             else if (press >= 1f && stampSpot.localScale.x > 1f) Thump(.36f);
             stampSpot.localScale = Vector3.one * Mathf.Lerp(2.2f, 1f, press);
         }

@@ -122,7 +122,7 @@ namespace FantasyMerchant.Combat.Dungeon
             DungeonFloorAsciiLayoutRules.CollectCells(floor, DungeonFloorLayoutCell.BossDoor, CellScratch);
             for (int i = 0; i < CellScratch.Count; i++)
             {
-                CreateBossDoor(markers, CellScratch[i], i);
+                CreateBossDoor(markers, CellScratch[i], i, floor);
             }
 
             CellScratch.Clear();
@@ -218,13 +218,14 @@ namespace FantasyMerchant.Combat.Dungeon
             go.AddComponent<DungeonTreasureChest>().Place(floor, index);
         }
 
-        private static void CreateBossDoor(Transform parent, Vector3 world, int index)
+        private static void CreateBossDoor(Transform parent, Vector3 world, int index, int floor)
         {
             GameObject go = new GameObject($"BossDoor_{index:00}");
             go.transform.SetParent(parent, false);
             go.transform.position = world;
             ApplySprite(go, new Color32(0x88, 0x22, 0x22, 0xFF), 9, new Vector2(2.2f, 0.65f));
-            go.AddComponent<DungeonBossDoorGate>();
+            var gate = go.AddComponent<DungeonBossDoorGate>();
+            if (DungeonBossDoorRules.TryGetGap(floor, out Rect gap)) gate.Fill(gap);
         }
 
         private static void CreateTrapSpike(Transform parent, Vector3 world, int index, int damage)

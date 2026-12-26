@@ -90,6 +90,7 @@ namespace FantasyMerchant.UI
             width = cols * dots;
             height = lines * dots;
             var plan = new Color32[width * height];
+            bool hasDoor = DungeonBossDoorRules.TryGetGap(rows, out int doorRow, out int doorFirst, out int doorLast);
             DungeonFloorLayoutCell At(int col, int row) => row < 0 || row >= lines || col < 0 || rows[row] == null || col >= rows[row].Length ? DungeonFloorLayoutCell.Wall : DungeonFloorAsciiLayoutRules.ParseCell(rows[row][col]);
             for (int y = 0; y < height; y++)
                 for (int x = 0; x < width; x++)
@@ -110,7 +111,7 @@ namespace FantasyMerchant.UI
                         if (cell == DungeonFloorLayoutCell.Hazard) c = (x + y * 2) % 5 == 0 ? new Color32(255, 196, 84, 255) : (x * 3 + y) % 4 == 0 ? new Color32(238, 128, 44, 255) : new Color32(196, 66, 34, 255);
                         else if (cell == DungeonFloorLayoutCell.Trap && (i + j) % 2 == 0 && i > 0 && j > 0) c = new Color32(214, 208, 222, 255);
                         else if (cell == DungeonFloorLayoutCell.Tree) c = i + j < dots - 1 ? new Color32(30, 74, 48, 255) : new Color32(74, 136, 66, 255);
-                        else if (cell == DungeonFloorLayoutCell.BossDoor) c = j == dots / 2 ? new Color32(240, 188, 84, 255) : new Color32(138, 78, 38, 255);
+                        else if (hasDoor && row == doorRow && col >= doorFirst && col <= doorLast) c = j == dots / 2 ? new Color32(240, 188, 84, 255) : new Color32(138, 78, 38, 255);
                     }
                     plan[y * width + x] = c;
                 }

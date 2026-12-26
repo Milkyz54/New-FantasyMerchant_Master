@@ -75,7 +75,6 @@ namespace FantasyMerchant.Utilities
 
             playerNearby = true;
             InteractionManager.Instance?.RegisterCandidate(this, transform, () => playerNearby, Interact, interactionPriority);
-            UIManager.Instance?.ShowPrompt("Press E — MikChang Utility Supply");
         }
 
         private void OnTriggerExit2D(Collider2D other)
@@ -87,7 +86,6 @@ namespace FantasyMerchant.Utilities
 
             playerNearby = false;
             InteractionManager.Instance?.UnregisterCandidate(this);
-            UIManager.Instance?.ShowPrompt(string.Empty);
         }
 
         public void Interact()

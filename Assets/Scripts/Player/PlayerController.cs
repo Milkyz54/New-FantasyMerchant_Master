@@ -70,7 +70,7 @@ namespace FantasyMerchant.Player
 
             animator?.SetMovement(moveInput, lastDir);
             bool hasCombatModule = playerCombat != null && playerCombat.enabled;
-            if (!hasCombatModule &&
+            if (!hasCombatModule && !FantasyMerchant.Fishing.FishingLakePlaySession.IsActive &&      // with a line out, Space pulls at the rod
                 (Input.GetKeyDown(attackKeyPrimary) ||
                 (attackKeySecondary != KeyCode.None && Input.GetKeyDown(attackKeySecondary)) ||
                 Input.GetMouseButtonDown(attackMouseButton)))
@@ -146,6 +146,7 @@ namespace FantasyMerchant.Player
                 }
 
                 IHittable hittable = hit.GetComponent<IHittable>();
+                if (hittable is SimpleEnemy foe && FantasyMerchant.Combat.Dungeon.DungeonWallBetweenRules.Between(this, foe)) continue;
                 if (hittable != null)
                 {
                     swing.Hit(hittable);

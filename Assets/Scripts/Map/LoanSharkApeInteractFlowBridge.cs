@@ -32,6 +32,12 @@ namespace FantasyMerchant.Map
                 return;
             }
 
+            if (LoanBorrowEligibilityBridge.IsBeforeFirstLoanDay())
+            {
+                LoanSharkApeBorrowTomorrowPanel.Show(words: $"I never lend to a newcomer.\nCome back on day {LoanBorrowEligibilityBridge.FirstLoanDay}. HAHAHAHA!");
+                return;
+            }
+
             if (LoanRepayBorrowCooldownBridge.BlocksBorrowUntilNextDay())
             {
                 LoanSharkApeBorrowTomorrowPanel.Show();

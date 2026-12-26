@@ -107,6 +107,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 mob.transform.position = hero.transform.position + new Vector3(1f, 0f);
                 yield return new WaitForFixedUpdate();
                 WorldArtSkin figure = WorldArtSkin.Of(hero);
+                var whole = figure.GetComponent<UnityEngine.Rendering.SortingGroup>();
                 Vector3 stood = figure.transform.position;
                 var seen = new System.Collections.Generic.List<string>[3];
                 float leapt = 0f, took = 0f;
@@ -127,14 +128,61 @@ namespace FantasyMerchant.Tests.PlayMode
                         float away = (figure.transform.position - stood).magnitude;
                         if (blow == 2) leapt = Mathf.Max(leapt, away);
                         else took = Mathf.Max(took, away);
+                        if (away > .02f) Assert.Greater(whole.sortingOrder, WorldArt.Standing, id + " leaps behind the boss");
                     }
                 }
                 Assert.IsFalse(seen[0].SequenceEqual(seen[1]) || seen[1].SequenceEqual(seen[2]) || seen[0].SequenceEqual(seen[2]), id + " moves the same way twice");
                 Assert.Less(took, .02f, id + " leaves the spot for a plain blow");
                 Assert.Greater(leapt, .25f, id + " does not leap at the boss");
                 Assert.Less((figure.transform.position - stood).magnitude, .02f, id + " does not come back down");
+                Assert.AreEqual(WorldArt.Standing, whole.sortingOrder, id + " stays in front of everybody");
                 yield return new WaitForSeconds(.7f);
                 Assert.Zero(Object.FindObjectsByType<WorldStrike>(FindObjectsSortMode.None).Length, id + "'s great blow never goes away");
+            }
+
+            // The light stands on the ground the foe stands on, the burst is on its body, and both go with it (owner 2026-12-26: the paladin's hung in the air).
+            WorldArtSkin body = WorldArt.Stand(mob, "mob_MS001", Vector2.zero);
+            typeof(SimpleEnemy).GetProperty(nameof(SimpleEnemy.FloorBoss)).SetValue(foe, null);
+            foreach (string id in All)
+            {
+                HeroUnlockStateSystem.Instance.ApplyUnlockedHeroIds(All, id);
+                yield return new WaitForSeconds(.6f);
+                stats.RestoreStaminaPercent(100f);
+                mob.transform.position = hero.transform.position + new Vector3(1f, .1f);
+                yield return new WaitForFixedUpdate();
+                Vector2 feet = body.transform.position;
+                Strike(hero);
+                yield return new WaitForSeconds(.2f);
+                WorldStrike[] seen = Object.FindObjectsByType<WorldStrike>(FindObjectsSortMode.None);
+                WorldStrike burst = seen.First(s => s.name == WorldStrike.HitName);
+                Vector2 on = (Vector2)burst.transform.position - feet;
+                Assert.LessOrEqual(Mathf.Abs(on.x), body.Width * .25f, id + "'s burst is beside the foe");
+                Assert.That(on.y, Is.InRange(0f, (mob.transform.position.y + body.Height - feet.y) * .65f), id + "'s burst is not on the foe's body");
+                if (id == "HR004") Assert.Less(((Vector2)seen.First(s => s.name == WorldStrike.ObjectName).transform.position - feet).magnitude, .02f, "the sword of light does not stand at the foe's feet");
+                mob.transform.position += new Vector3(.3f, 0f);
+                yield return null;
+                yield return null;
+                Assert.Less(((Vector2)burst.transform.position - (Vector2)body.transform.position - on).magnitude, .02f, id + "'s burst stays behind");
+                yield return new WaitForSeconds(.5f);
+            }
+
+            // Blow after blow the weapon stays in the hand, even when the hero is struck in between.
+            HeroUnlockStateSystem.Instance.ApplyUnlockedHeroIds(All, "HR001");
+            yield return new WaitForSeconds(.6f);
+            stats.RestoreStaminaPercent(100f);
+            mob.transform.position = hero.transform.position + new Vector3(1f, 0f);
+            yield return new WaitForFixedUpdate();
+            WorldArtSkin fighter = WorldArtSkin.Of(hero);
+            for (int blow = 0; blow < 4; blow++)
+            {
+                Strike(hero);
+                if (blow == 2) WorldArtSkin.Strike(hero);
+                for (float end = Time.time + .4f; Time.time < end;)
+                {
+                    yield return null;
+                    StringAssert.Contains(WorldArms.Suffix, fighter.Picture.sprite.name, "the hero lowers the arms in the middle of a fight");
+                    Assert.IsTrue(fighter.transform.Find(WorldArms.ToolName).GetComponent<SpriteRenderer>().enabled, "the weapon is gone in the middle of a fight");
+                }
             }
 
             // With nobody near, a click is only a click.

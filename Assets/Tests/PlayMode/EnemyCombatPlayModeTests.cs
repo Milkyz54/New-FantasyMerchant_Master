@@ -183,6 +183,38 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return null;
         }
 
+        /// <summary>Re-check of 2026-12-26: on floors 1, 5, 6, 7 and 8 a monster stood within reach of whoever came in, on floor 8 on the same spot.</summary>
+        [UnityTest]
+        public IEnumerator DungeonScene_NobodyStandsWhereTheHeroComesIn_OnAnyFloor()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Dungeon");
+            yield return null;
+            yield return null;
+            DungeonSystem dungeon = DungeonSystem.Instance;
+            Assert.IsNotNull(dungeon, "Dungeon system was not initialized");
+            float oldSpeed = Time.timeScale;
+            try
+            {
+                Time.timeScale = 0f;      // where they are put, not where they have run to since
+                for (int floor = DungeonFloorAscendRules.MinFloor; floor <= DungeonFloorAscendRules.MaxFloor; floor++)
+                {
+                    dungeon.SetFloor(floor);
+                    dungeon.RefreshSpawnForCurrentFloor();
+                    yield return null;
+                    Vector2 entry = DungeonFloorAscendPlayerPlacementRules.GetStandPositionAfterAscendingTo(floor);
+                    SimpleEnemy[] foes = Object.FindObjectsByType<SimpleEnemy>(FindObjectsSortMode.None);
+                    Assert.AreEqual(10 + 2 * floor, foes.Length, "floor " + floor);
+                    foreach (SimpleEnemy foe in foes)
+                        Assert.GreaterOrEqual(Vector2.Distance(foe.transform.position, entry), DungeonSpawnPointTopUpRules.DefaultKeepClearRadius, $"floor {floor}: {foe.name} stands at {(Vector2)foe.transform.position}, the hero comes in at {entry}");
+                }
+            }
+            finally
+            {
+                Time.timeScale = oldSpeed;
+            }
+        }
+
         [UnityTest, Explicit("Loads Dungeon in an isolated QA project. Run separately from fixture tests.")]
         public IEnumerator DungeonScene_FloorsSevenThroughTen()
         {
@@ -268,6 +300,20 @@ namespace FantasyMerchant.Tests.PlayMode
                     int beforeWear = RemainingWear();
                     int swings = 0;
                     float start = Time.time;
+                    // Where a player could stand: not in a wall, and none between the two, for nobody strikes through one (2026-12-26).
+                    Vector3 Beside(SimpleEnemy enemy)
+                    {
+                        Vector3 at = enemy.transform.position, back = -(Vector3)player.FacingDir * .35f;
+                        for (int turn = 0; turn < 8; turn++)
+                        {
+                            Vector3 stand = at + Quaternion.Euler(0f, 0f, turn * 45f) * back;
+                            if (!DungeonEnemyWallCollisionRules.OverlapsBlockingTerrain(stand, .24f) && !DungeonWallBetweenRules.Between(stand, at)) return stand;
+                        }
+
+                        Assert.Fail($"floor {floor}: nobody can stand beside {enemy.name} at {at}");
+                        return at;
+                    }
+
                     IEnumerator Beat(SimpleEnemy enemy)
                     {
                         while (enemy != null && enemy.RemainingHp > 0)
@@ -275,7 +321,7 @@ namespace FantasyMerchant.Tests.PlayMode
                             Assert.Greater(stats.CurrentHp, 0);
                             Assert.Less(swings++, 120, "stalled on floor " + floor);
                             // Controlled positioning and equipped endgame spear, real physics, cooldown, damage and death events.
-                            player.transform.position = enemy.transform.position - (Vector3)player.FacingDir * .35f;
+                            player.transform.position = Beside(enemy);
                             Physics2D.SyncTransforms();
                             Assert.AreEqual(306f, stats.Attack, .01f);
                             attack.Invoke(actor, null);

@@ -7,6 +7,9 @@ namespace FantasyMerchant.Utilities
 {
     public sealed class MikChangShopPanel : MonoBehaviour
     {
+        // Two buttons of 120 side by side with room to the edge; they used to lie half over each other and stick out of the window.
+        private const float BuyX = 78f, SellX = 208f;
+
         private static MikChangShopPanel instance;
 
         public static bool IsShopOpen { get; private set; }
@@ -76,7 +79,7 @@ namespace FantasyMerchant.Utilities
             panelRoot = new GameObject("MikChangShopRoot");
             panelRoot.transform.SetParent(transform, false);
             RectTransform rt = panelRoot.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(520f, 420f);
+            rt.sizeDelta = new Vector2(620f, 420f);
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             Image bg = panelRoot.AddComponent<Image>();
             bg.color = new Color(0.07f, 0.09f, 0.14f, 0.97f);
@@ -88,9 +91,9 @@ namespace FantasyMerchant.Utilities
             for (int i = 0; i < codes.Length; i++)
             {
                 float y = 70f - i * 58f;
-                rowIcons[i] = CreateRowIcon(panelRoot.transform, $"Icon_{codes[i]}", codes[i], new Vector2(-200f, y));
+                rowIcons[i] = CreateRowIcon(panelRoot.transform, $"Icon_{codes[i]}", codes[i], new Vector2(-250f, y));
                 MikChangShopRowPopupBridge.AttachDetailsTarget(rowIcons[i].gameObject, codes[i]);
-                rowNameLabels[i] = CreateLabel(panelRoot.transform, $"Name_{codes[i]}", codes[i], new Vector2(-60f, y), 15);
+                rowNameLabels[i] = CreateLabel(panelRoot.transform, $"Name_{codes[i]}", string.Empty, new Vector2(-108f, y), 15);
                 if (rowNameLabels[i] != null)
                 {
                     rowNameLabels[i].rectTransform.sizeDelta = new Vector2(220f, 36f);
@@ -98,8 +101,8 @@ namespace FantasyMerchant.Utilities
                     MikChangShopRowPopupBridge.AttachDetailsTarget(rowNameLabels[i].gameObject, codes[i]);
                 }
 
-                buyButtons[i] = CreateButton(panelRoot.transform, $"Buy_{codes[i]}", "Buy", new Vector2(130f, y));
-                sellButtons[i] = CreateButton(panelRoot.transform, $"Sell_{codes[i]}", "Sell", new Vector2(230f, y));
+                buyButtons[i] = CreateButton(panelRoot.transform, $"Buy_{codes[i]}", "Buy", new Vector2(BuyX, y));
+                sellButtons[i] = CreateButton(panelRoot.transform, $"Sell_{codes[i]}", "Sell", new Vector2(SellX, y));
                 int captured = i;
                 buyButtons[i].onClick.AddListener(() => OnBuyClicked(codes[captured]));
                 sellButtons[i].onClick.AddListener(() => OnSellClicked(codes[captured]));
@@ -241,7 +244,7 @@ namespace FantasyMerchant.Utilities
             for (int i = 0; i < codes.Length; i++)
             {
                 float y = 70f - i * 58f;
-                sellButtons[i] = CreateButton(panelRoot.transform, $"Sell_{codes[i]}", "Sell", new Vector2(230f, y));
+                sellButtons[i] = CreateButton(panelRoot.transform, $"Sell_{codes[i]}", "Sell", new Vector2(SellX, y));
                 int captured = i;
                 sellButtons[i].onClick.AddListener(() => OnSellClicked(codes[captured]));
             }

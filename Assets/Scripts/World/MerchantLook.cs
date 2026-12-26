@@ -45,7 +45,7 @@ namespace FantasyMerchant.World
 
         private const int W = 34, H = 46, Foot = 44, Middle = 17;                 // rows count from the top, like the drawings
         private const int BentW = 46, LyingW = 50, LyingH = 36, SoulH = 50;
-        private const int WorkPoses = WorldArms.Poses, WorkFrom = 266, WalkFrom = WorkFrom + WorkPoses * W, BackFrom = WalkFrom + WalkSteps * W, SheetW = BackFrom + (1 + WalkSteps) * W, SheetH = 52;
+        private const int WorkPoses = WorldArms.Poses, WorkFrom = 266, WalkFrom = WorkFrom + WorkPoses * W, BackFrom = WalkFrom + WalkSteps * W, SitFrom = BackFrom + (1 + WalkSteps) * W, SheetW = SitFrom + 3 * W, SheetH = 52;
         private const int WalkSteps = 8;
         private static readonly Color32[] Pale = { new(95, 139, 224, 255), new(156, 194, 250, 255), new(212, 232, 255, 255), new(242, 249, 255, 255), new(255, 255, 255, 255) };
 
@@ -83,6 +83,7 @@ namespace FantasyMerchant.World
             for (int work = 0; work < WorkPoses; work++) Put(Figure(choice, 6 + work), W, H, WorkFrom + work * W);
             for (int step = 0; step < WalkSteps; step++) Put(Walking(choice, step), W, H, WalkFrom + step * W);
             for (int step = 0; step <= WalkSteps; step++) Put(Behind(choice, step), W, H, BackFrom + step * W);
+            for (int breath = 0; breath < 3; breath++) Put(Sitting(choice, breath), W, H, SitFrom + breath * W);
             sheet.SetPixels32(page);
             sheet.Apply(false, false);
             if (!first) return true;
@@ -93,6 +94,7 @@ namespace FantasyMerchant.World
             for (int work = 0; work < WorkPoses; work++) Name($"{Id}{WorldArms.Suffix}-{work}", WorkFrom + work * W, W, H, Middle, Foot);
             for (int step = 0; step < WalkSteps; step++) Name($"{Id}{WorldArtSkin.WalkSuffix}-{step}", WalkFrom + step * W, W, H, Middle, Foot);
             for (int step = 0; step <= WalkSteps; step++) Name($"{Id}{WorldArtSkin.BackSuffix}-{step}", BackFrom + step * W, W, H, Middle, Foot);
+            for (int breath = 0; breath < 3; breath++) Name($"{Id}{WorldArtSkin.SitSuffix}-{breath}", SitFrom + breath * W, W, H, Middle, Foot);
             return true;
         }
 
@@ -110,7 +112,7 @@ namespace FantasyMerchant.World
         }
 
         // Poses: 0 stands, 1 and 2 step, 3 is struck, 4 has closed eyes, 5 has fallen, from 6 on at work (folk.py: WORK).
-        private static readonly int[] Sinks = { -1, 0, 1, 1, 3, 3, 0, 1, 3, -1, 3, 3, 0, 1, 2, -1, 0 };
+        private static readonly int[] Sinks = { -1, 0, 1, 1, 3, 3, 0, 1, 3, -1, 3, 3, 0, 1, 2, -1, 0, 0, 0, -1, -1, -1, -1, -1, 0, 0, 1, 1, 1, 2, 2, 1, 1, 1 };
 
         private static Color32[] Figure(MerchantChoice look, int pose)
         {
@@ -120,6 +122,7 @@ namespace FantasyMerchant.World
             Layer(picture, $"body{(look.Lady ? 1 : 0)}-{pose}", 0, look);
             Layer(picture, "hair" + look.Hair, up, look);
             Layer(picture, "extra" + look.Extra, up, look);
+            Layer(picture, $"arm{(look.Lady ? 1 : 0)}-{pose}", 0, look);              // lifted in front of the hair
             return picture;
         }
 
@@ -134,6 +137,19 @@ namespace FantasyMerchant.World
             Layer(picture, $"body{(look.Lady ? 1 : 0)}-w{step}", 0, look);
             Layer(picture, "hair" + look.Hair, Rise[step], look);
             Layer(picture, "extra" + look.Extra, Rise[step], look);
+            return picture;
+        }
+
+        // How far the head sinks when the merchant sits down to rest: breathing in, breathing out, blinking (folk.py: LOWER).
+        private static readonly int[] Lower = { 4, 5, 5 };
+
+        private static Color32[] Sitting(MerchantChoice look, int breath)
+        {
+            var picture = new Color32[W * H];
+            Layer(picture, $"back{look.Hair}-0", Lower[breath], look);
+            Layer(picture, $"body{(look.Lady ? 1 : 0)}-s{breath}", 0, look);
+            Layer(picture, "hair" + look.Hair, Lower[breath], look);
+            Layer(picture, "extra" + look.Extra, Lower[breath], look);
             return picture;
         }
 

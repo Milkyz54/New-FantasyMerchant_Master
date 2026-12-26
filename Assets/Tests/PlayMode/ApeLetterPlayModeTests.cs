@@ -1,11 +1,13 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using FantasyMerchant.City;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Map;
 using FantasyMerchant.UI;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -130,6 +132,206 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsFalse(early, "it lay over the summary");
             yield return Until(() => DelinquencyLoanAlertPanel.IsOpen);
             Assert.IsTrue(DelinquencyLoanAlertPanel.IsOpen);
+        }
+
+        // Owner 2026-12-26: the stamp TINY REMINDER lay on the words of the letter.
+        [UnityTest]
+        public IEnumerator TheStamp_NeverLiesOnTheWords()
+        {
+            LogAssert.ignoreFailingMessages = true;            // without a graphics card the screens below are only sizes
+            Owe(1, 9);
+            var panel = (DelinquencyLoanAlertPanel)typeof(DelinquencyLoanAlertPanel).GetMethod("EnsureInstance", Any).Invoke(null, null);
+            var eye = new GameObject("LetterEye").AddComponent<Camera>();
+            eye.cullingMask = 0;
+            int seen = 0;
+            foreach (var (wide, high) in new[] { (1920, 1080), (1440, 755), (1280, 720), (960, 540), (1200, 400), (1920, 1200), (1500, 480), (2560, 1440) })
+            {
+                var screen = new RenderTexture(wide, high, 0);
+                eye.targetTexture = screen;
+                foreach (ApeLetterRules.Letter letter in ApeLetterRules.Letters)
+                {
+                    if (letter.When == ApeLetterRules.Road || letter.When.Length == 0) continue;
+                    typeof(DelinquencyLoanAlertPanel).GetMethod("Present", Any).Invoke(panel, new object[] { letter.When, letter.Days, 226000, null, null });
+                    Canvas canvas = panel.transform.Find("Letter").GetComponent<Canvas>();
+                    if (canvas.worldCamera != eye)
+                    {
+                        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                        canvas.worldCamera = eye;
+                    }
+                    yield return null;
+                    yield return null;
+                    typeof(DelinquencyLoanAlertPanel).GetField("line", Any).SetValue(panel, ApeLetterRules.Fill(letter.Words, 226000, 9, "Weapon Upgrade Shop"));
+                    typeof(DelinquencyLoanAlertPanel).GetMethod("FitWords", Any).Invoke(panel, null);
+                    Settle();
+                    Canvas.ForceUpdateCanvases();
+                    string where = $"{letter.When} {letter.Days} at {wide}x{high}: ";
+                    var stamp = Sheet.Find("Stamp").GetComponent<Image>();
+                    Assert.IsTrue(stamp.enabled && stamp.sprite, where + "no stamp");
+                    Rect on = Seen(stamp.rectTransform);
+                    var days = new List<Rect>();
+                    if (Sheet.Find("Days").gameObject.activeSelf) foreach (RectTransform day in Sheet.Find("Days")) days.Add(Seen(day));
+                    foreach (string written in new[] { "Words", "Owed" })
+                    {
+                        var text = Sheet.Find(written).GetComponent<Text>();
+                        IList<UIVertex> ink = text.cachedTextGenerator.verts;
+                        for (int i = 0; i + 3 < ink.Count; i += 4)
+                        {
+                            Vector2 a = text.transform.TransformPoint(ink[i].position / text.pixelsPerUnit), b = text.transform.TransformPoint(ink[i + 2].position / text.pixelsPerUnit);
+                            if ((b - a).sqrMagnitude < 1e-9f) continue;
+                            Rect sign = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+                            Assert.IsFalse(on.Overlaps(sign), $"{where}the stamp {stamp.sprite.name} lies on a letter of {written}");
+                            Assert.IsFalse(days.Exists(day => day.Overlaps(sign)), where + "a hammer lies on a letter of " + written);
+                        }
+                    }
+                    foreach (string under in new[] { "PayDebtButton", "DeclinePayButton", "Days/Day4" })
+                        if (Sheet.Find(under).gameObject.activeInHierarchy) Assert.IsFalse(on.Overlaps(Seen((RectTransform)Sheet.Find(under))), where + "the stamp lies on " + under);
+                    Assert.GreaterOrEqual(stamp.rectTransform.rect.height / panel.transform.Find("Letter/Page").GetComponent<RectTransform>().rect.height, stamp.sprite.rect.height / 238f * .75f, where + "the stamp is too small to read");
+                    seen++;
+                }
+                eye.targetTexture = null;
+                screen.Release();
+            }
+            Assert.AreEqual(8 * 14, seen);
+            DelinquencyLoanAlertPanel.HidePanel();
+            panel.transform.Find("Letter").GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            Object.Destroy(eye.gameObject);
+        }
+
+        private static Rect Seen(RectTransform t)
+        {
+            var corners = new Vector3[4];
+            t.GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+        }
+
+        private static void Hour(int hour)
+        {
+            foreach (TimeSystem time in Object.FindObjectsByType<TimeSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) time.SetHourSilently(hour);
+            foreach (GameClock clock in Object.FindObjectsByType<GameClock>(FindObjectsInactive.Include, FindObjectsSortMode.None)) clock.SetTime(hour, 0, clock.Day, clock.Month, clock.Year);
+        }
+
+        /// <summary>Owner, 2026-12-26: at 00:00 the letter lay over the hero who was still on the way to bed. It belongs to 06:00, after the night.</summary>
+        [UnityTest]
+        public IEnumerator AfterMidnight_HeWaitsUntilSix_BeforeHeWrites()
+        {
+            Owe(2, 0);
+            Hour(0);
+            DayTurned();
+            for (int i = 0; i < 40; i++) yield return null;
+            bool early = DelinquencyLoanAlertPanel.IsOpen;
+            Hour(5);
+            for (int i = 0; i < 20; i++) yield return null;
+            early |= DelinquencyLoanAlertPanel.IsOpen;
+            GameClockSleepBridge.ApplyWakeClockReset();
+            yield return Until(() => DelinquencyLoanAlertPanel.IsOpen);
+            Assert.IsFalse(early, "he wrote before the hero had slept");
+            Assert.IsTrue(DelinquencyLoanAlertPanel.IsOpen, "no letter at six");
+            Assert.AreEqual(GameClockSleepBridge.WakeHour, Object.FindFirstObjectByType<GameClock>(FindObjectsInactive.Include).Hour);
+        }
+
+        /// <summary>Owner, 2026-12-26: he comes at 06:00 too. The day is still counted when it turns; one building, once, and not at all once he has been paid.</summary>
+        [UnityTest]
+        public IEnumerator HeBreaksNothingAtMidnight_ButOneBuildingAtSix_UnlessHeIsPaid()
+        {
+            BuildingSystem lots = Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
+            var city = Object.FindFirstObjectByType<CityBuildingSystem>(FindObjectsInactive.Include);
+            PlacedBuildingSnapshot[] had = lots.CapturePlacementsForSave();
+            int struck = city.LastApeSabotageDayIndex;
+            PlacedBuildingSnapshot Lot(string guid, float x) => new() { instanceGuid = guid, buildingId = "RS001", worldX = x, worldY = -20f, placementSceneName = "Main", placedDay = 1 };
+            int Broken() => lots.GetDamagedPlacedGuids().Count;
+            try
+            {
+                lots.RestorePlacementsFromSave(new[] { Lot("ape-six-1", -30f), Lot("ape-six-2", -20f) });
+                city.MarkApeSabotageDay(-1);
+                Owe(3, 0);
+                Hour(0);
+                finance.TickDailyFinance();
+                Assert.AreEqual(4, finance.DelinquentDays, "the day is counted as before");
+                yield return null;
+                Assert.Zero(Broken(), "he came at midnight");
+
+                GameClockSleepBridge.ApplyWakeClockReset();
+                Assert.AreEqual(1, Broken(), "one building at six");
+                GameClockSleepBridge.ApplyWakeClockReset();
+                Assert.AreEqual(1, Broken(), "and only once");
+
+                // The next night: paid before six, so he stays away.
+                foreach (string guid in lots.GetDamagedPlacedGuids().ToArray()) lots.SetPlacedDamaged(guid, false);
+                city.MarkApeSabotageDay(-1);
+                Hour(0);
+                finance.TickDailyFinance();
+                Assert.AreEqual(5, finance.DelinquentDays);
+                Purse(500000);
+                Assert.IsTrue(finance.TryRepayOutstandingDebt(finance.OutstandingLoanDebt), "the loan cannot be paid");
+                GameClockSleepBridge.ApplyWakeClockReset();
+                Assert.Zero(Broken(), "he broke something although he had been paid");
+            }
+            finally
+            {
+                lots.RestorePlacementsFromSave(had);
+                city.MarkApeSabotageDay(struck);
+            }
+        }
+
+        /// <summary>Owner, 2026-12-26: 9 G in the purse and 9,405 owed on day 5. He lends from day 7 on (Master Plan V9 §24.5) and says so until then.</summary>
+        [UnityTest]
+        public IEnumerator InTheFirstWeek_HeSendsThePlayerAway_AndLendsOnDaySeven()
+        {
+            finance.ClearLoanForTesting();
+            LoanRepayBorrowCooldownBridge.ResetForTests();
+            Purse(9);
+            int today = DailyCycleSystem.Instance.TotalDaysElapsed;
+            try
+            {
+                foreach (int day in new[] { 1, 5, 6 })
+                {
+                    yield return AskOn(day);
+                    Assert.IsFalse(LoanSharkApeBorrowOfferPanel.IsShown, "he offered gold on day " + day);
+                    StringAssert.Contains("day 7", Told(), "on day " + day);
+                    LoanSharkApeBorrowChoiceBridge.ConfirmBorrow("STARTER_LOAN");
+                    Assert.IsFalse(finance.HasActiveLoan, "he lent on day " + day);
+                    Assert.AreEqual(9, ledger.Gold);
+                }
+
+                yield return AskOn(7);
+                Assert.IsTrue(LoanSharkApeBorrowOfferPanel.IsShown, "no offer on day 7");
+                LoanSharkApeBorrowChoiceBridge.ConfirmBorrow("STARTER_LOAN");
+                Assert.IsTrue(finance.HasActiveLoan);
+                int debt = finance.OutstandingLoanDebt;
+                Assert.AreEqual(debt * 10 / 11 + 9, ledger.Gold, "the loan itself is as large as before");
+
+                Purse(debt);
+                Assert.IsTrue(finance.TryRepayOutstandingDebt(debt));
+                LoanRepayBorrowCooldownBridge.NotifyFullDebtRepaid();
+                yield return AskOn(7);
+                StringAssert.Contains("again tomorrow", Told(), "after paying it is another answer");
+                yield return AskOn(8);
+                Assert.IsTrue(LoanSharkApeBorrowOfferPanel.IsShown, "no second loan on the next day");
+            }
+            finally
+            {
+                LoanSharkApeBorrowOfferPanel.HidePanel();
+                LoanRepayBorrowCooldownBridge.ResetForTests();
+                DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(today);
+            }
+        }
+
+        private static IEnumerator AskOn(int day)
+        {
+            LoanSharkApeBorrowOfferPanel.HidePanel();
+            DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(day - 1);
+            LoanSharkApeInteractFlowGateBridge.ResetForTests();
+            LoanSharkApeInteractFlowBridge.HandleApeInteract();
+            yield return null;
+        }
+
+        private static string Told()
+        {
+            GameObject answer = GameObject.Find("LoanSharkApeBorrowTomorrowPanel_Runtime");            // finds only what is on the screen
+            Assert.IsTrue(answer, "he said nothing");
+            foreach (Graphic text in answer.GetComponentsInChildren<Graphic>())
+                if (text.GetType().GetProperty("text")?.GetValue(text) is string words) return words;  // TextMeshPro, which the tests do not refer to
+            return string.Empty;
         }
 
         [UnityTest]

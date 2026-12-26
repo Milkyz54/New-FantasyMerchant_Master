@@ -177,6 +177,30 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Scene_ShowsEveryBossInItsRoom_AndTheHeroOfTheMomentFromBehind()
+        {
+            WorldArt.Stand(hero.gameObject, "hero_HR003");
+            Sprite[] walk = WorldArt.Frames("hero_HR003" + WorldArtSkin.BackSuffix);
+            foreach (string id in BossLook.Everyone)
+            {
+                Assert.IsTrue(BossIntroScene.Show(id, "Its Name"), id);
+                var scene = Object.FindFirstObjectByType<BossIntroScene>();
+                yield return new WaitForSecondsRealtime(.1f);
+                Dictionary<string, RawImage> layers = scene.GetComponentsInChildren<RawImage>(true).ToDictionary(r => r.name);
+                Assert.AreEqual(BossLook.Back(id), layers["back"].texture, id);
+                Assert.AreEqual((Vector2)BossLook.RoomSize, layers["back"].rectTransform.sizeDelta, id);
+                Assert.AreEqual((Vector2)BossLook.CellOf(BossLook.OnStage(id)).Size, layers["boss"].rectTransform.sizeDelta, id);
+                for (int i = 0; i < BossLook.Lights(id).Count; i++) Assert.IsTrue(layers["light" + i].enabled && layers["light" + i].texture, id + ": light " + i + " is out");
+                RawImage figure = layers["hero"];
+                Assert.IsTrue(figure.enabled && walk.Any(s => s.texture == figure.texture && Mathf.Approximately(s.rect.x / s.texture.width, figure.uvRect.x) && Mathf.Approximately(s.rect.y / s.texture.height, figure.uvRect.y)), id + ": that is not the hero of the moment");
+                Assert.AreEqual(IntroStoryRules.StageHeight, ((RectTransform)scene.GetComponentInChildren<IntroStoryStage>().transform).rect.height, .5f, id + ": the window cuts off head or feet");
+                Object.DestroyImmediate(scene.gameObject);
+                yield return null;
+                Assert.AreEqual(1f, Time.timeScale, id);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator View_RisesUntilTheBarOfTheTallestBossIsInIt_AndComesBack()
         {
             Vector3 room = Far + new Vector3(0f, 320f);

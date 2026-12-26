@@ -13,6 +13,9 @@ namespace FantasyMerchant.Combat.Dungeon
 
         private static readonly float[] Bends = { 25f, 50f, 75f, 95f };
 
+        /// <summary>Only who stands in a wall this far, of the way to their middle, is put back. The rest walk out by themselves.</summary>
+        private const float Deep = .5f;
+
         private Rigidbody2D body;
         private int side = 1;
         private Vector2 lastSafePosition;
@@ -31,14 +34,27 @@ namespace FantasyMerchant.Combat.Dungeon
         /// </summary>
         public Vector2 Around(Vector2 from, Vector2 to)
         {
-            if (from == to || !Blocked(to) || Blocked(from)) return to;
+            Vector2 step = Along(from, to);
+            if (step == from || !DungeonWallBesideRules.Here) return step;
+            Vector2 beside = DungeonWallBesideRules.Keep(from, step, DungeonWallBesideRules.HalfOf(gameObject));
+            return Blocked(beside) ? step : beside;
+        }
+
+        private Vector2 Along(Vector2 from, Vector2 to)
+        {
+            if (from == to) return to;
+            // Many come out in a nook narrower than themselves. They walk out of it: nowhere with less room than where they are.
+            float room = DungeonEnemyWallCollisionRules.Clearance(from, bodyRadius, out Vector2 wall);
+            if (Fits(to)) return to;
             for (int turn = 0; turn < 2; turn++, side = -side)
                 foreach (float angle in Bends)
                 {
                     Vector2 step = from + (Vector2)(Quaternion.Euler(0f, 0f, angle * side) * (to - from));
-                    if (!Blocked(step)) return step;
+                    if (Fits(step)) return step;
                 }
-            return from;
+            return room < bodyRadius ? from + (from - wall).normalized * (to - from).magnitude : from;
+
+            bool Fits(Vector2 at) => DungeonEnemyWallCollisionRules.Clearance(at, bodyRadius, out _) >= room;
         }
 
         private bool Blocked(Vector2 at) => DungeonEnemyWallCollisionRules.OverlapsBlockingTerrain(at, bodyRadius);
@@ -57,7 +73,7 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             Vector2 current = body.position;
-            if (DungeonEnemyWallCollisionRules.OverlapsBlockingTerrain(current, bodyRadius))
+            if (DungeonEnemyWallCollisionRules.OverlapsBlockingTerrain(current, bodyRadius * Deep))
             {
                 Vector2 resolved = DungeonEnemyWallCollisionRules.ResolveSafePosition(
                     current,
@@ -68,7 +84,7 @@ namespace FantasyMerchant.Combat.Dungeon
                 current = resolved;
             }
 
-            if (!DungeonEnemyWallCollisionRules.OverlapsBlockingTerrain(current, bodyRadius))
+            if (!DungeonEnemyWallCollisionRules.OverlapsBlockingTerrain(current, bodyRadius * Deep))
             {
                 lastSafePosition = current;
             }

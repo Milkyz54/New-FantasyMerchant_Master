@@ -148,7 +148,12 @@ namespace FantasyMerchant.Tests.PlayMode
                 if (scene != "Main")
                 {
                     SceneManager.LoadScene(scene);
-                    for (int i = 0; i < 60; i++) yield return null;
+                    for (int i = 0; i < 60; i++)
+                    {
+                        yield return null;
+                        // One monster of the first floor stands beside the way in, others come running: who is struck does not take a step.
+                        foreach (SimpleEnemy foe in Object.FindObjectsByType<SimpleEnemy>(FindObjectsSortMode.None)) foe.gameObject.SetActive(false);
+                    }
                 }
 
                 watcher = new GameObject("__Watcher").AddComponent<Watcher>();

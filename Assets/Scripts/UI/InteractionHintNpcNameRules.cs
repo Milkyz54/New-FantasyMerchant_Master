@@ -18,6 +18,12 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
+            // Beside a shop the hint only says what the key does: nobody asked whose shop it is (owner 2026-12-26).
+            if (owner is ShopInteriorDoor or LoanSharkShopEntrance or LakeNolandShopEntryDoor or MikChangShopInteractable or WeddingShopNpc)
+            {
+                return false;
+            }
+
             if (owner is IInteractionHintNpcTitleProvider titleProvider
                 && !string.IsNullOrWhiteSpace(titleProvider.HintNpcTitle))
             {
@@ -25,41 +31,21 @@ namespace FantasyMerchant.UI
                 return true;
             }
 
-            if (owner is NpcShopMerchantNpc || owner is GiftInteraction
-                || owner is WeddingShopNpc || owner is ConstructionShopNpc)
+            if (owner is NpcShopMerchantNpc || owner is GiftInteraction || owner is ConstructionShopNpc)
             {
                 npcTitle = BeautifyObjectName(owner.gameObject.name);
-                return !string.IsNullOrWhiteSpace(npcTitle);
-            }
-
-            if (owner is MikChangShopInteractable)
-            {
-                npcTitle = "MikChang";
-                return true;
-            }
-
-            if (owner is ShopInteriorDoor door)
-            {
-                string scene = door.TargetSceneName;
-                if (ShopInteriorRegistry.TryGetBySceneName(scene, out ShopInteriorDef def)
-                    && def.Npcs != null
-                    && def.Npcs.Length > 0)
-                {
-                    string merchant = def.Npcs[0].ObjectName;
-                    if (!string.IsNullOrWhiteSpace(merchant))
-                    {
-                        npcTitle = merchant.Trim();
-                        return true;
-                    }
-                }
-
-                npcTitle = ResolveShopTitleFromScene(scene);
                 return !string.IsNullOrWhiteSpace(npcTitle);
             }
 
             if (owner is TrashCanInteract)
             {
                 npcTitle = "Trash Can";
+                return true;
+            }
+
+            if (owner is LoanSharkApeCityInteractable)
+            {
+                npcTitle = "Ape";
                 return true;
             }
 
@@ -72,22 +58,6 @@ namespace FantasyMerchant.UI
             }
 
             return false;
-        }
-
-        private static string ResolveShopTitleFromScene(string sceneName)
-        {
-            if (string.IsNullOrWhiteSpace(sceneName))
-            {
-                return string.Empty;
-            }
-
-            string key = sceneName.Trim();
-            if (key.StartsWith(ShopInteriorRegistry.SceneNamePrefix, StringComparison.OrdinalIgnoreCase))
-            {
-                key = key.Substring(ShopInteriorRegistry.SceneNamePrefix.Length);
-            }
-
-            return BeautifyObjectName(key);
         }
 
         private static string BeautifyObjectName(string raw)
@@ -103,7 +73,14 @@ namespace FantasyMerchant.UI
                 text = text.Substring(3).Trim();
             }
 
-            return text;
+            // The name ends where the object's label begins: "marisa_npc", "NolandNpc", "Zincrae_NPC_HS11".
+            int label = text.IndexOf("Npc", StringComparison.OrdinalIgnoreCase);
+            if (label > 0)
+            {
+                text = text.Substring(0, label).Trim();
+            }
+
+            return text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
         }
     }
 }
