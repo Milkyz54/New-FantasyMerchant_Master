@@ -52,7 +52,7 @@ namespace FantasyMerchant.Farm
             }
 
             ItemDatabase.EnsureLoaded();
-            message = $"Moved {ItemDatabase.GetItemDisplayName(id)} x{quantity} to hero bag (I).";
+            message = $"Moved {ItemDetailPanelDisplayResolver.ResolveTitle(id)} x{quantity} to hero bag (I).";
             HeroActiveInventoryPanel.Instance?.RefreshIfOpen();
             return true;
         }

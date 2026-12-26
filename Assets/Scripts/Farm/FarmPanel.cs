@@ -57,6 +57,7 @@ namespace FantasyMerchant.Farm
         private Button farmTabAnimalsButton;
         private Button farmTabStorageButton;
         private Transform storageListContent;
+        private WarehousePage page;                    // the drawn window; the plain lists below are only made while its pictures are missing
 
         public int TotalPlanted => totalPlanted;
         public int TotalWatered => totalWatered;
@@ -78,12 +79,18 @@ namespace FantasyMerchant.Farm
             }
 
             WireButtonsIfNeeded();
-            EnsureFarmTabUi();
+            page = WarehousePage.Hang((RectTransform)panelRoot.transform, OnClosePressed);
+            if (!page) EnsureFarmTabUi();
             DisableRaycastOnAllTmpUnderFarmPanel();
         }
 
+        /// <summary>True while the player sees it. Closed by its button it is only out of sight, so that a walk to the tiles can go on.</summary>
+        public bool IsOpen => gameObject.activeInHierarchy && panelCanvasGroup != null && panelCanvasGroup.alpha > 0f;
+
         public void OpenPanel()
         {
+            if (page && page.IsOpen) return;           // the key once more: the player keeps what is being looked at
+
             // If a previous action coroutine or temporary seed-selection listeners were left behind,
             // reset to a clean interactive state every time the panel opens.
             StopAllCoroutines();
@@ -888,6 +895,12 @@ namespace FantasyMerchant.Farm
 
         private void RefreshFarmTabVisibility()
         {
+            if (page)
+            {
+                page.Show(activeFarmTab == FarmUiTab.Storage);
+                return;
+            }
+
             bool animals = activeFarmTab == FarmUiTab.Animals;
             bool storage = activeFarmTab == FarmUiTab.Storage;
             if (animalsTabRoot != null)
@@ -1586,6 +1599,7 @@ namespace FantasyMerchant.Farm
             panelCanvasGroup.alpha = visible ? 1f : 0f;
             panelCanvasGroup.interactable = visible;
             panelCanvasGroup.blocksRaycasts = visible;
+            if (page) page.gameObject.SetActive(visible);
         }
 
         private Vector3 GetBestStandPositionForTile(FarmTile tile)
