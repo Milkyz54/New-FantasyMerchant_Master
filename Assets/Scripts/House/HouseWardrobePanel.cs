@@ -220,13 +220,14 @@ namespace FantasyMerchant.House
             var img = rowGo.AddComponent<Image>();
             img.color = new Color(0.14f, 0.14f, 0.2f, 0.92f);
             img.raycastTarget = true;
+            PixelUi.At(PixelUi.Icon(rowGo.transform, "Picture", ShopPlaceholderSprites.GetOrCreate(itemId)), 6f, 3f, 28f, 28f);
 
             GameObject labelGo = new GameObject("Label");
             labelGo.transform.SetParent(rowGo.transform, false);
             var lrt = labelGo.AddComponent<RectTransform>();
             lrt.anchorMin = Vector2.zero;
             lrt.anchorMax = Vector2.one;
-            lrt.offsetMin = new Vector2(8f, 2f);
+            lrt.offsetMin = new Vector2(42f, 2f);
             lrt.offsetMax = new Vector2(-8f, -2f);
             var txt = labelGo.AddComponent<Text>();
             txt.font = uiFont;
@@ -385,6 +386,7 @@ namespace FantasyMerchant.House
             content.anchorMin = new Vector2(0f, 1f);
             content.anchorMax = new Vector2(1f, 1f);
             content.pivot = new Vector2(0.5f, 1f);
+            content.sizeDelta = Vector2.zero;          // as wide as the list; it stood out on both sides and was cut off there
             var vlg = contentGo.AddComponent<VerticalLayoutGroup>();
             vlg.padding = new RectOffset(6, 6, 6, 6);
             vlg.spacing = 4f;

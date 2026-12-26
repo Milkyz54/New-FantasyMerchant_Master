@@ -102,22 +102,18 @@ namespace FantasyMerchant.UI
             StartCoroutine(CoDeferredRefreshAfterOpen());
         }
 
+        /// <summary>Closes the shop, together with a detail card opened from one of its rows.</summary>
         public void Close()
         {
             NpcShopWanderPauseBridge.OnShopClosed();
             gameObject.SetActive(false);
+            ItemDetailPanel.Instance?.Close();
         }
 
-        /// <summary>The shop closes when the hero walks away from the merchant, together with a detail card opened from one of its rows.</summary>
+        /// <summary>The shop closes when the hero walks away from the merchant.</summary>
         public void KeepNear(Component merchant)
         {
-            WindowReach.Keep(merchant, () => this && gameObject.activeInHierarchy, LeaveShop);
-        }
-
-        private void LeaveShop()
-        {
-            Close();
-            ItemDetailPanel.Instance?.Close();
+            WindowReach.Keep(merchant, () => this && gameObject.activeInHierarchy, Close);
         }
 
         private void HandleGoldChanged(int _)

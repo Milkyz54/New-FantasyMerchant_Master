@@ -170,6 +170,7 @@ namespace FantasyMerchant.UI
             crt.anchorMin = new Vector2(0f, 1f);
             crt.anchorMax = new Vector2(1f, 1f);
             crt.pivot = new Vector2(0.5f, 1f);
+            crt.sizeDelta = Vector2.zero;              // as wide as the list; it stood out on both sides and was cut off there
             VerticalLayoutGroup v = content.AddComponent<VerticalLayoutGroup>();
             v.padding = new RectOffset(8, 8, 8, 8);
             v.spacing = 8f;
@@ -291,6 +292,10 @@ namespace FantasyMerchant.UI
             h.childForceExpandWidth = false;
             LayoutElement rowLe = row.AddComponent<LayoutElement>();
             rowLe.minHeight = 42f;
+
+            Image picture = PixelUi.Icon(row.transform, "Picture", ShopPlaceholderSprites.GetOrCreate(itemId));
+            LayoutElement pictureLe = picture.gameObject.AddComponent<LayoutElement>();
+            pictureLe.preferredWidth = pictureLe.preferredHeight = 30f;
 
             GameObject labelGo = CreateUiObject(row.transform, "Label");
             LayoutElement labelLe = labelGo.AddComponent<LayoutElement>();

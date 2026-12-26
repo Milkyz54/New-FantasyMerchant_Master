@@ -135,6 +135,10 @@ namespace FantasyMerchant.UI
             {
                 canvas.gameObject.SetActive(false);
             }
+
+            // The cards opened from the shop's rows go with it.
+            ItemDetailPanelOpenBridge.Close();
+            FurnitureDetailPanelOpenBridge.Close();
         }
 
         public void SetCategoryFilter(string category)
