@@ -21,10 +21,12 @@ namespace FantasyMerchant.UI
             bool farmDeco = FarmDecorationPanelVisibilityRules.IsOpen;
             bool dailySummary = DailySummaryPanelVisibilityBridge.IsOpen;
             bool constructionShop = DecorationShopPanelVisibilityRules.IsAnyOpen;
+            bool wardrobe = FantasyMerchant.House.HouseWardrobePanel.IsOpen;
             return ShouldSuppressHints(dialogue, heroBag, merchantBag, trash, npcShop, farm)
                 || farmDeco
                 || dailySummary
                 || constructionShop
+                || wardrobe
                 || InteractionHintWeddingNpcRules.IsPanelOpen()
                 || OnboardingWelcomeUiBlockRules.ShouldBlockWorldInteractionHints;
         }
