@@ -55,6 +55,8 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             SoundHost.Sounded -= heard.Add;
             Time.timeScale = 1f;
+            if (DeathPenaltyHandler.IsDeathFlowActive) DeathPenaltyHandler.ResetFlowForTests(); // whoever has fallen gets up again
+            BossVictoryPanel.Hide();                        // it lies over everything until somebody presses Continue
             DailySummaryPanelVisibilityBridge.SetOpen(false);
             foreach (GameObject one in made) if (one) Object.DestroyImmediate(one);
             made.Clear();
@@ -308,13 +310,22 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return null;
             Assert.IsTrue(EventSystem.current);
             Vector2 middle = RectTransformUtility.WorldToScreenPoint(null, button.GetComponent<RectTransform>().TransformPoint(button.GetComponent<RectTransform>().rect.center));
-            Assert.AreEqual("press", under.Invoke(hands, new object[] { middle }));
+            Assert.AreEqual("press", under.Invoke(hands, new object[] { middle }), Pile(middle));
             button.interactable = false;
-            Assert.AreEqual("deny", under.Invoke(hands, new object[] { middle }));
+            Assert.AreEqual("deny", under.Invoke(hands, new object[] { middle }), Pile(middle));
 
             frame.gameObject.SetActive(false);
             yield return Until(() => heard.Contains("window_close"), 2f);
             Assert.AreEqual(1, heard.Count(id => id == "window_close"), Log);
+        }
+
+        // What lies at this spot of the screen, the uppermost first.
+        private static string Pile(Vector2 at)
+        {
+            var under = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = at }, under);
+            return $"{at} of {Screen.width}x{Screen.height}: " + string.Join(" < ", under.Select(one =>
+                $"{one.gameObject.name} in {one.gameObject.transform.root.name}/{one.gameObject.GetComponentInParent<Canvas>()?.rootCanvas.name} {one.sortingOrder}"));
         }
 
         /// <summary>Whoever only walks into a place hears nothing but the door, the place and what lives there.</summary>
@@ -338,12 +349,13 @@ namespace FantasyMerchant.Tests.PlayMode
         public IEnumerator Gold_IsHeard()
         {
             yield return Go("Main");
-            yield return new WaitForSecondsRealtime(1.7f);
-            LedgerSystem ledger = LedgerSystem.Instance;
+            var ledger = Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include); // some tests before this one clear Instance
             var tell = (System.Action<int>)typeof(LedgerSystem).GetField(nameof(LedgerSystem.OnBalanceChanged), Any).GetValue(null);
             int now = ledger.GetBalance();
-            tell(now);                                                          // only told, nothing is paid
+            tell(now);                                                          // the tests before this one had a purse of their own
+            yield return new WaitForSecondsRealtime(1.7f);
             heard.Clear();
+            tell(now);                                                          // only told, nothing is paid
             tell(now + 20);
             tell(now + 5000);
             tell(now + 4990);
