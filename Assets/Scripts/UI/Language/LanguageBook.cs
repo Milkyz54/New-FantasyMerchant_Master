@@ -79,6 +79,18 @@ namespace FantasyMerchant.UI
             return book;
         }
 
+        /// <summary>One row of one table in every language, by the heads of the columns. Empty if there is no such row.</summary>
+        public static Dictionary<string, string> Across(string table, string english)
+        {
+            var said = new Dictionary<string, string>(StringComparer.Ordinal);
+            TextAsset words = Resources.Load<TextAsset>(Folder + "/" + table);
+            if (!words) return said;
+            List<string[]> rows = Cells(words.text);
+            string[] row = rows.Find(r => r[0] == english);
+            for (int i = 0; row != null && i < row.Length && i < rows[0].Length; i++) said[rows[0][i]] = row[i];
+            return said;
+        }
+
         /// <summary>A table as spreadsheets write it: commas between the cells, quotes around a cell that has commas, quotes or lines of its own.</summary>
         public static List<string[]> Cells(string table)
         {

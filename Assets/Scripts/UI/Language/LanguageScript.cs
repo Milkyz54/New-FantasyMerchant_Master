@@ -12,10 +12,11 @@ namespace FantasyMerchant.UI
     internal static class LanguageScript
     {
         public const char Joint = '\u200b';
-        private const string Over = "\u0e31\u0e34\u0e35\u0e36\u0e37\u0e47\u0e4c\u0e4d", Tone = "\u0e48\u0e49\u0e4a\u0e4b", Under = "\u0e38\u0e39\u0e3a", Tall = "ปฝฟ";
+        private static readonly string Over = new(new[] { '\u0e31', '\u0e34', '\u0e35', '\u0e36', '\u0e37', '\u0e47', '\u0e4c', '\u0e4d' }), Tone = new(new[] { '\u0e48', '\u0e49', '\u0e4a', '\u0e4b' });
+        private static readonly string Under = new(new[] { '\u0e38', '\u0e39', '\u0e3a' }), Tall = new(new[] { '\u0e1b', '\u0e1d', '\u0e1f' });
         private const char Silent = '\u0e4c', Am = '\u0e33';
         private const int OverTall = 0xF700, ToneTall = 0xF710, ToneHigh = 0xF720, SilentHigh = 0xF724, ToneHighTall = 0xF730, SilentHighTall = 0xF734, ToneOnRing = 0xF740, Last = 0xF74F;
-        private const string NoStart = "、。，．・：；？！…‥」』）】〕》〉ー々ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ％〜～%,.!?:;)]}’”", NoEnd = "「『（【〔《〈([{‘“$#+−";
+        private const string NoStart = "、。，．：；？！…‥」』）】〕》〉々％〜～%,.!?:;)]}’”", NoEnd = "「『（【〔《〈([{‘“$#+−";
         private static readonly string[] Tags = { "color", "b", "i", "size", "material", "quad", "s", "u", "sup", "sub", "alpha", "mark", "sprite", "line-height", "cspace", "nobr" };
         private static readonly StringBuilder build = new();
 
@@ -126,11 +127,19 @@ namespace FantasyMerchant.UI
                 build.Append(a);
                 if (i >= s.Length) break;
                 char b = s[i];
-                if ((Broad(a) || Broad(b)) && a != Joint && b != Joint && b != '<' && !char.IsWhiteSpace(a) && !char.IsWhiteSpace(b) && NoStart.IndexOf(b) < 0 && NoEnd.IndexOf(a) < 0) build.Append(Joint);
+                if ((Broad(a) || Broad(b)) && a != Joint && b != Joint && b != '<' && !char.IsWhiteSpace(a) && !char.IsWhiteSpace(b) && NoStart.IndexOf(b) < 0 && !Small(b) && NoEnd.IndexOf(a) < 0) build.Append(Joint);
             }
             return build.ToString();
         }
 
         private static bool Broad(char c) => c is >= '\u2e80' and <= '\u9fff' or >= '\uf900' and <= '\ufaff' or >= '\uff00' and <= '\uffef';
+
+        /// <summary>The small kana, the dot in the middle and the long stroke belong to the sign before them: no line begins with one.</summary>
+        private static bool Small(char c)
+        {
+            if (c is '\u30fb' or '\u30fc') return true;
+            if (c is >= '\u30a1' and <= '\u30ee') c -= (char)0x60;                                       // katakana: the same signs as hiragana, 0x60 further on
+            return c is '\u3041' or '\u3043' or '\u3045' or '\u3047' or '\u3049' or '\u3063' or '\u3083' or '\u3085' or '\u3087' or '\u308e';
+        }
     }
 }

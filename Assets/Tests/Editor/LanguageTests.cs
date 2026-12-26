@@ -33,6 +33,8 @@ namespace FantasyMerchant.Tests.Editor
     public sealed class LanguageTests
     {
         private const string HowTo = " Write it into a list in Doc/Dev/Languages/words and run tables.py there.";
+        /// <summary>Stops, closing brackets and the small Japanese signs never begin a line.</summary>
+        private const string NoStart = "、。，！？：；」』）・ー々ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ";
         private static readonly string[] Codes = GameLanguage.All.Select(l => l.Code).ToArray();
         private static readonly Dictionary<string, LanguageBook> books = new();
         private List<(string table, string[] cells)> rows;
@@ -180,6 +182,11 @@ namespace FantasyMerchant.Tests.Editor
         [TestCase("• Requires hero level 7 (yours: 5)")]
         [TestCase("<color=#ff0000>Not enough gold.</color> <b>Sell</b>")]
         [TestCase("Tourism x1.05")]
+        [TestCase("Repaired Steel Sword to 100/100.")]
+        [TestCase("Need Stone x5")]
+        [TestCase("The well is in the way here")]
+        [TestCase("No room to grow: the Market Hall is in the way")]
+        [TestCase("[Romantic]")]
         [TestCase("House decoration · Sofa")]
         [TestCase("[DEF +5]")]
         [TestCase("Next, Lv.5: 5% chance of a double harvest")]
@@ -293,7 +300,7 @@ namespace FantasyMerchant.Tests.Editor
             {
                 string drawn = Book(code).Drawn(english);
                 Assert.Greater(drawn.Count(c => c is '\u200b' or ' '), 8, code + ": " + drawn);
-                Assert.IsFalse(Regex.IsMatch(drawn, "\u200b[、。，！？）」』ー]"), code + ": a stop begins a line: " + drawn);
+                Assert.IsFalse(Regex.IsMatch(drawn, "\u200b[" + NoStart + "]"), code + ": a stop begins a line: " + drawn);
                 Assert.IsFalse(Regex.IsMatch(drawn, "\u200b(\u200b|$)"), code + ": " + drawn);
             }
         }
@@ -329,7 +336,7 @@ namespace FantasyMerchant.Tests.Editor
                             if (at <= 0 || at >= laid.Length) continue;
                             lines++;
                             Assert.IsTrue(laid[at - 1] is '\n' or ' ' or '-' or '/' or '\u200b', $"{code}, {wide}: cut inside a word: \"{laid.Substring(0, at)}|{laid.Substring(at)}\"");
-                            Assert.IsFalse("、。，！？：；」』）".Contains(laid[at]), $"{code}, {wide}: a stop begins a line: \"{laid.Substring(0, at)}|{laid.Substring(at)}\"");
+                            Assert.IsFalse(NoStart.Contains(laid[at]), $"{code}, {wide}: a stop begins a line: \"{laid.Substring(0, at)}|{laid.Substring(at)}\"");
                         }
                     }
                 }
@@ -410,7 +417,7 @@ namespace FantasyMerchant.Tests.Editor
         public void EveryLanguage_CallsItselfByItsOwnName()
         {
             CollectionAssert.AreEqual(new[] { "en", "zh-Hans", "zh-Hant", "th", "ko", "ja", "es", "ru", "nl", "de" }, Codes);
-            CollectionAssert.AllItemsAreUnique(GameLanguage.All.Select(l => l.Name));
+            CollectionAssert.AreEqual(new[] { "English", "简体中文", "繁體中文", "ไทย", "한국어", "日本語", "Español", "Русский", "Nederlands", "Deutsch" }, GameLanguage.All.Select(l => l.Name));
         }
     }
 }

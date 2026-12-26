@@ -17,24 +17,18 @@ namespace FantasyMerchant.UI
         {
             /// <summary>The head of its column in the tables.</summary>
             public readonly string Code;
-            /// <summary>What it is called in itself, for the one who reads nothing else.</summary>
-            public readonly string Name;
 
-            public Tongue(string code, string name)
-            {
-                Code = code;
-                Name = name;
-            }
+            public Tongue(string code) => Code = code;
+
+            /// <summary>What it is called in itself, for the one who reads nothing else.</summary>
+            public string Name => Called(Code);
         }
 
-        public static readonly Tongue[] All =
-        {
-            new(English, "English"), new("zh-Hans", "简体中文"), new("zh-Hant", "繁體中文"), new(Thai, "ไทย"), new("ko", "한국어"),
-            new("ja", "日本語"), new("es", "Español"), new("ru", "Русский"), new("nl", "Nederlands"), new("de", "Deutsch"),
-        };
+        public static readonly Tongue[] All = { new(English), new("zh-Hans"), new("zh-Hant"), new(Thai), new("ko"), new("ja"), new("es"), new("ru"), new("nl"), new("de") };
 
         private static int now = -1;
         private static LanguageBook book;
+        private static Dictionary<string, string> called;
 
         /// <summary>Another language was chosen; windows that were cut to the length of their words have to be made anew.</summary>
         public static event Action Changed;
@@ -80,6 +74,14 @@ namespace FantasyMerchant.UI
 
         /// <summary>The words as they are drawn: said, and with every sign of the script in its place.</summary>
         public static string Drawn(string english) => Plain ? english : book.Drawn(english);
+
+        // Words that are not English stand in the tables only, these too: a row among the menus that no text of the game says.
+        private static string Called(string code)
+        {
+            if (code == English) return "English";
+            called ??= LanguageBook.Across("Menus", "This language");
+            return called.TryGetValue(code, out string name) ? name : code;
+        }
 
         private static int Place(string code)
         {
