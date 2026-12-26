@@ -240,6 +240,16 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator TheLinesOfTheHud_LieUnderEveryWindow()
+        {
+            yield return null;
+            int line = Object.FindFirstObjectByType<HeroSitRestStatusHudBridge>().GetComponent<Canvas>().sortingOrder;
+            Assert.AreEqual(Object.FindFirstObjectByType<HudMenuButtons>().GetComponentInChildren<Canvas>(true).sortingOrder, line, "The rest line is not with the rest of the HUD.");
+            Assert.Less(line, 30600, "It is written over the warehouse.");
+            Assert.Less(line, RobinTabPanelLayerRules.DefaultSortingOrder, "It is written over Robin's decorations.");
+        }
+
+        [UnityTest]
         public IEnumerator AWindowLargerThanTheScreen_IsShownSmaller_AndTheOthersKeepTheirSize()
         {
             Canvas canvas = PixelUi.Overlay(null, "TooTall", 900);
