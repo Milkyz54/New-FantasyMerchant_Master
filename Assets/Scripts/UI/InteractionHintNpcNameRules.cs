@@ -43,6 +43,12 @@ namespace FantasyMerchant.UI
                 return true;
             }
 
+            if (owner is LoanSharkApeCityInteractable)
+            {
+                npcTitle = "Ape";
+                return true;
+            }
+
             string objectName = owner.gameObject.name;
             if (!string.IsNullOrWhiteSpace(objectName)
                 && objectName.IndexOf("Npc", StringComparison.OrdinalIgnoreCase) >= 0)
@@ -67,7 +73,14 @@ namespace FantasyMerchant.UI
                 text = text.Substring(3).Trim();
             }
 
-            return text;
+            // The name ends where the object's label begins: "marisa_npc", "NolandNpc", "Zincrae_NPC_HS11".
+            int label = text.IndexOf("Npc", StringComparison.OrdinalIgnoreCase);
+            if (label > 0)
+            {
+                text = text.Substring(0, label).Trim();
+            }
+
+            return text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
         }
     }
 }

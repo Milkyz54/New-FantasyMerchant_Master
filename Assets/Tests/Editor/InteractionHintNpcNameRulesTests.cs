@@ -40,6 +40,32 @@ namespace FantasyMerchant.Tests.Editor
             Object.DestroyImmediate(go);
         }
 
+        /// <summary>People have objects called "marisa_npc" or "Zincrae_NPC_HS11". The hint beside them calls them by their name.</summary>
+        [TestCase(typeof(GiftInteraction), "marisa_npc", "Marisa")]
+        [TestCase(typeof(GiftInteraction), "marin_npc", "Marin")]
+        [TestCase(typeof(GiftInteraction), "astra_npc", "Astra")]
+        [TestCase(typeof(GiftInteraction), "mawinie_npc", "Mawinie")]
+        [TestCase(typeof(GiftInteraction), "rawin_npc", "Rawin")]
+        [TestCase(typeof(GiftInteraction), "set_npc", "Set")]
+        [TestCase(typeof(GiftInteraction), "Niko", "Niko")]
+        [TestCase(typeof(FantasyMerchant.Fishing.NolandLakeMerchantNpc), "NolandNpc", "Noland")]
+        [TestCase(typeof(ZincraeNightMarketInteractable), "Zincrae_NPC_HS10", "Zincrae")]
+        [TestCase(typeof(ZincraeNightMarketInteractable), "Zincrae_NPC_HS11", "Zincrae")]
+        [TestCase(typeof(LoanSharkApeCityInteractable), "LoanSharkApeNpc", "Ape")]
+        public void Neighbours_AreCalledByTheirNames(System.Type kind, string objectName, string name)
+        {
+            var go = new GameObject(objectName, typeof(BoxCollider2D));
+            try
+            {
+                Assert.IsTrue(InteractionHintNpcNameRules.TryResolveNpcTitle((MonoBehaviour)go.AddComponent(kind), out string title));
+                Assert.AreEqual(name, title);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
         [Test]
         public void TryResolveNpcTitle_TitleProvider_ReturnsForgeMaster()
         {
