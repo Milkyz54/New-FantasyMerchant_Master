@@ -1,5 +1,12 @@
 # บันทึกส่งต่องาน Fantasy Merchant · 21–27 ธันวาคม 2026
 
+## 27 ธันวาคม 2026 · หน้าต่างตู้เสื้อผ้าในบ้าน (Windows)
+
+- **ใครทำอะไร**: `HouseWardrobePanel` ยังเปิด ปิด เก็บ และหยิบเหมือนเดิม · `WardrobePage` ใน `Assets/Scripts/UI/Wardrobe` วาดหน้าตา · `WardrobeWords` เขียนคำบนป้าย · ถ้าไม่มีไฟล์ภาพ `Wardrobe.png` จะกลับไปใช้หน้าเดิมเอง
+- **ภาพ**: `Doc/Dev/PixelArt/wardrobe.py` เขียนทั้งแผ่น · ตำแหน่งของชั้นและป้ายในสคริปต์กับใน `WardrobePage` ต้องตรงกัน
+- **หน้าต่างใหม่ที่เปิดด้วย E**: ป้าย "[E] …" อยู่ชั้น 32749 สูงกว่าหน้าต่างที่วาดเอง ต้องเพิ่มชื่อใน `InteractionHintSuppressRules.ShouldSuppressHintsRuntime()` ไม่อย่างนั้นป้ายจะทับ
+- **ลองในเกม**: ตู้เปิดได้ตั้งแต่วันที่ 7 (`ProgressiveUIGatekeeper`)
+
 ## 27 ธันวาคม 2026 · อาคารวางทับกันไม่ได้ (Windows)
 
 - **ที่ดินของอาคาร**: `BuildingRoom.Plot` ใน `Assets/Scripts/City/BuildingRoom.cs` · ลึกตาม `gridH` กว้างตาม `gridW` หรือตามภาพถ้าภาพกว้างกว่า · แปลงปลูก 2×2 คอกสัตว์ 3.5×3.5 · เหลื่อมกันได้ 0.15 ช่อง (`Slack`)
