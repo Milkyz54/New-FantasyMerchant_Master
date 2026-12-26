@@ -6,8 +6,10 @@ using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Equipment;
 using FantasyMerchant.Farm;
+using FantasyMerchant.House;
 using FantasyMerchant.Inventory;
 using FantasyMerchant.Map;
+using FantasyMerchant.NPC;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using FantasyMerchant.World;
@@ -26,6 +28,7 @@ namespace FantasyMerchant.Tests.PlayMode
     public sealed class SceneryGatherPlayModeTests
     {
         private readonly List<Collider2D> elsewhere = new();
+        private readonly List<GameObject> keepers = new();
         private readonly List<GameObject> made = new();
         private Scene before, zone;
         private int dayBefore;
@@ -41,6 +44,9 @@ namespace FantasyMerchant.Tests.PlayMode
             for (int i = 0; i < 6; i++) yield return null;
             foreach (Collider2D other in Object.FindObjectsByType<Collider2D>(FindObjectsSortMode.None))
                 if (other.enabled && other.gameObject.scene != zone) { other.enabled = false; elsewhere.Add(other); }
+            // Nor may a shopkeeper of the scene below, which lies at the same place, offer the wares of the shop beside a tree.
+            foreach (MonoBehaviour keeper in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+                if (keeper is ConstructionShopNpc or WeddingShopNpc && keeper.gameObject.scene != zone) { keeper.gameObject.SetActive(false); keepers.Add(keeper.gameObject); }
             if (!HeroInventorySystem.Instance) Make("Bag").AddComponent<HeroInventorySystem>();
             days = DailyCycleSystem.Instance ? DailyCycleSystem.Instance : Make("Days").AddComponent<DailyCycleSystem>();
             dayBefore = days.TotalDaysElapsed;
@@ -63,6 +69,8 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             foreach (Collider2D other in elsewhere) if (other) other.enabled = true;
             elsewhere.Clear();
+            foreach (GameObject keeper in keepers) if (keeper) keeper.SetActive(true);
+            keepers.Clear();
             FarmGatherDepletionStore.ResetForTests();
             ActiveFarmToolStore.ResetForTests();
             EquipmentDurabilityStore.ClearForTests();

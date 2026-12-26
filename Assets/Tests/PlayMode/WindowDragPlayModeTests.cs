@@ -46,6 +46,7 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             NpcShopPanel.Instance?.Close();
             SettingsWindow.Close();
+            KeysWindow.Close();
             DelinquencyLoanAlertPanel.HidePanel();
             foreach (PixelUiDrag window in Object.FindObjectsByType<PixelUiDrag>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (homes.TryGetValue(window, out Vector2 home)) ((RectTransform)window.transform).anchoredPosition = home;
@@ -203,6 +204,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 ("achievements", () => One<HeroDetailPanel>().Open(), () => One<HeroDetailPanel>().Close()),
                 ("hero swap", () => One<HeroActiveSwapPanel>().OpenPanel(), () => One<HeroActiveSwapPanel>().ClosePanel()),
                 ("recipe book", RecipeBook.Open, RecipeBook.Close),
+                ("shortcut keys", KeysWindow.Open, KeysWindow.Close),
                 ("ledger", OpenLedger, () => Object.Destroy(One<EconomyDashboard>().transform.GetComponentInChildren<PixelUiDrag>().gameObject)),
                 ("pause menu", PauseMenuSetup.Open, () => Do(One<PauseMenuSetup>(), "HandleResumePressed")),
             };
@@ -231,8 +233,11 @@ namespace FantasyMerchant.Tests.PlayMode
                 close();
                 yield return Frames(3);
                 Assert.IsFalse(IsOpen(window), name + ": it did not close.");
+                Assert.IsFalse(window && CountsAsSeen(window), name + ": the game still takes it for an open window, and whatever waits until none is open waits for ever.");
             }
         }
+
+        private static bool CountsAsSeen(PixelUiDrag window) => (bool)typeof(FantasyMerchant.Sounds.SoundHost).Assembly.GetType("FantasyMerchant.Sounds.SoundHands").GetMethod("IsSeen", Any).Invoke(null, new object[] { window });
 
         private static void OpenLedger()
         {

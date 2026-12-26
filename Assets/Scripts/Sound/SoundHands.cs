@@ -70,7 +70,7 @@ namespace FantasyMerchant.Sounds
 
         internal static bool IsSeen(PixelUiDrag window)
         {
-            if (!window || !window.isActiveAndEnabled) return false;
+            if (!window || !window.IsUp) return false;
             Canvas canvas = window.GetComponentInParent<Canvas>();
             if (!canvas || !canvas.enabled || !canvas.rootCanvas.enabled) return false;
             foreach (CanvasGroup veil in window.GetComponentsInParent<CanvasGroup>()) if (veil.alpha < Seen) return false;

@@ -23,6 +23,7 @@ namespace FantasyMerchant.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator Leave()
         {
+            KeysWindow.Close();
             RecipeBook.Close();
             SettingsWindow.Close();
             if (PauseMenuSetup.IsOpen) Escape();
@@ -78,7 +79,7 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return PressEscape();
             Assert.IsTrue(PauseMenuSetup.IsOpen, "Esc did not open the menu");
             Assert.AreEqual(0f, Time.timeScale);
-            foreach (string page in new[] { "ResumeButton", "RecipeBookButton", "SettingsButton", "SaveQuitButton" }) Assert.IsNotNull(Named(nameof(PauseMenuSetup), page));
+            foreach (string page in new[] { "ResumeButton", "RecipeBookButton", "KeysButton", "SettingsButton", "SaveQuitButton" }) Assert.IsNotNull(Named(nameof(PauseMenuSetup), page));
 
             Named(nameof(PauseMenuSetup), "SettingsButton").onClick.Invoke();
             Assert.IsTrue(SettingsWindow.IsOpen);
@@ -281,8 +282,8 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Load(scene);
             yield return new WaitForSecondsRealtime(1.5f);
             Canvas.ForceUpdateCanvases();
-            Rect[] mine = new[] { HudMenuButtons.BookName, HudMenuButtons.MenuName }.Select(n => OnScreen(Named(HudMenuButtons.CanvasName, n).transform)).ToArray();
-            Assert.IsFalse(mine[0].Overlaps(mine[1]));
+            Rect[] mine = new[] { HudMenuButtons.KeysName, HudMenuButtons.BookName, HudMenuButtons.MenuName }.Select(n => OnScreen(Named(HudMenuButtons.CanvasName, n).transform)).ToArray();
+            for (int i = 1; i < mine.Length; i++) Assert.Less(mine[i - 1].xMax, mine[i].xMin, "the buttons lie on each other");
             foreach (Graphic other in Object.FindObjectsByType<Graphic>(FindObjectsSortMode.None))
             {
                 if (!other.canvas || !other.canvas.isActiveAndEnabled || other.canvas.rootCanvas.renderMode == RenderMode.WorldSpace || other.canvas.rootCanvas.name == HudMenuButtons.CanvasName) continue;

@@ -141,8 +141,7 @@ namespace FantasyMerchant.Tests.PlayMode
         [UnityTest]
         public IEnumerator RobinsBag_ShowsTheNames_AndKeepsItsListOffTheLineBelow()
         {
-            string who = FarmPlotHeroBagBridge.ResolveActiveHeroId();
-            Assert.That(HeroInventorySystem.Instance.TryAddItem(who, Path, 1));
+            FarmDecorationTabInventoryBridge.GrantPurchased(Path);              // as Robin hands it over; the hero's bag is looked through only once in a game
             FarmDecorationPanel panel = FarmDecorationPanel.EnsureInstance();
             panel.OpenWithCategory(RobinTabPanelCategoryRules.Category.FarmOutdoor);
             Assert.That(panel.IsOpen);
@@ -154,7 +153,7 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.That(name.Find("DetailHit").GetComponent<PixelUiLook>() == null, "a button is painted over the name");
             Transform root = panel.transform.Find("PanelRoot");
             Assert.That(Place(root.Find("Scroll"), root).yMin, Is.GreaterThanOrEqualTo(Place(root.Find("PlacementHint"), root).yMax), "the list runs into the line below it");
-            HeroInventorySystem.Instance.TryRemoveItem(who, Path, 1);
+            Assert.That(FarmDecorationTabInventoryBridge.TryConsumeOne(Path));
         }
     }
 }

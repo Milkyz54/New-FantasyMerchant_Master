@@ -198,6 +198,11 @@ namespace FantasyMerchant.UI
                     ? EquipmentCharacterPanelLayoutRules.SortOrderWhenOpen
                     : EquipmentCharacterPanelLayoutRules.SortOrderWhenClosed;
             }
+
+            if (!visible)
+            {
+                ItemDetailPanelOpenBridge.Close();             // the card of a thing on this list goes with the list
+            }
         }
 
         private void RefreshAll()

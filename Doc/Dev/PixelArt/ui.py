@@ -80,6 +80,23 @@ def book():
     o(9.5, 9.5, 5.2, 5.2, BRASS[2]); o(9.1, 9.1, 4.6, 4.6, BRASS[4]); o(9.5, 9.5, 3.2, 3.2, BRASS[0]); o(9.5, 9.5, 2.2, 2.2, '2a1a22')
 
 
+def keys():
+    """For the page of the shortcut keys: a raised key, the small keyboard of its button, and a mouse with the part that is meant lit up."""
+    button('cap', '4a2c20 a47c54 cfae80 f2e2c0 fbf0d8 ffffff')
+    start('keys', 20, 20, 0); b(1, 3, 18, 14, BRASS[0]); b(0, 4, 20, 12, BRASS[0]); b(1, 4, 18, 12, BRASS[2]); b(1, 4, 18, 1, BRASS[4]); b(1, 5, 1, 9, BRASS[3]); b(1, 14, 18, 2, BRASS[1])
+    for y in (7, 10):
+        for x in (3, 6, 9, 12, 15): b(x, y - 1, 2, 2, 'fff8e2'); b(x, y + 1, 2, 1, BRASS[0])
+    for x, w in ((3, 2), (6, 8), (15, 2)): b(x, 12, w, 1, 'fff8e2'); b(x, 13, w, 1, BRASS[0])
+    b(15, 6, 2, 2, 'd8553c')
+    whole = ('....OOOOO....', '..OOLLORROO..', '.OLLLOWORRRO.', '.OLLLOWORRRO.', 'OLLLLOWORRRRO', 'OLLLLLORRRRRO', 'OLLLLLORRRRRO', 'OOOOOOOOOOOOO', 'OHBBBBBBBBBDO', 'OBBBBBBBBBBDO', 'OBBBBBBBBBBDO', 'OBBBBBBBBBBDO', '.OBBBBBBBBDO.', '.OBBBBBBBDDO.', '..OODDDDDOO..', '....OOOOO....')
+    for name, lit in (('left', 'L'), ('right', 'R'), ('wheel', 'W')):
+        start('mouse-' + name, 13, 16, 0)
+        for y, row in enumerate(whole):
+            for x, k in enumerate(row):
+                if k != '.': b(x, y, 1, 1, ('f08058' if y < 5 else 'd8553c') if k == lit else {'O': '4a2c20', 'D': 'cfae80', 'W': '8a5c3c', 'H': 'ffffff'}.get(k, 'f2e2c0'))
+    b(4, 1, 5, 6, '4a2c20'); b(5, 2, 3, 4, 'd8553c'); b(5, 2, 3, 1, 'f08058'); b(5, 4, 3, 1, '962430')
+
+
 def button(name, cols):
     """Raised, with a lip below."""
     n = 24; q = ramp(cols); start(name, n, n, 7); b(0, 0, n, n, q[0]); b(1, 1, n - 2, n - 2, q[3]); b(1, 1, n - 2, 1, q[5]); b(1, 2, 1, n - 6, q[4]); b(n - 2, 2, 1, n - 6, q[2]); b(2, 2, n - 4, 1, q[4]); b(2, n - 7, n - 4, 1, mix(q[3], q[2], .5)); b(1, n - 5, n - 2, 4, q[1]); b(1, n - 5, n - 2, 1, q[2]); b(1, n - 2, n - 2, 1, mix(q[1], q[0], .5)); bare(n, n)
@@ -111,7 +128,7 @@ def main():
     for y in range(96):
         for x in range(96): k = max(0, 1 - math.hypot(x - 47.5, y - 47.5) / 47) ** 2.2; k = math.floor(k * 16) / 16; q[x, y] = (255, 214, 130, round(200 * k)) if k > 0 else (0, 0, 0, 0)
     start('spark', 9, 9, 0); l([(4, 0), (4, 8)], 'fff6c8'); l([(0, 4), (8, 4)], 'fff6c8'); b(3, 3, 3, 3, 'ffffff')
-    coin(); signs(); ghosts(); book()
+    coin(); signs(); ghosts(); book(); keys()
     start('rose', 40, 12, 0); poly([(20, 1), (25, 6), (20, 11), (15, 6)], BRASS[0]); poly([(20, 2), (24, 6), (20, 10), (16, 6)], BRASS[3]); b(19, 5, 2, 2, BRASS[5]); [b(a, 5, 13, 2, BRASS[2]) or b(a, 5, 13, 1, BRASS[4]) for a in (0, 27)]; [o(a, 6, 2, 2, BRASS[3]) for a in (3, 37)]
     pack()
 

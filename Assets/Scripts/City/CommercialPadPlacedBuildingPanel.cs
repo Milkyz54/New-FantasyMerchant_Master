@@ -117,7 +117,14 @@ namespace FantasyMerchant.City
             panelRt.anchorMin = panelRt.anchorMax = panelRt.pivot = new Vector2(0.5f, 0.5f);
             panelRoot.AddComponent<Image>().color = new Color(0.08f, 0.1f, 0.14f, 0.96f);
 
-            titleText = CreateLabel(panelRoot.transform, "Title", new Vector2(0f, 132f), 400f, 36f, 20, FontStyles.Bold);
+            titleText = CreateLabel(
+                panelRoot.transform,
+                "Title",
+                new Vector2(0f, CommercialPadPlacedBuildingPanelLayoutBridge.TitleAnchoredY),
+                400f,
+                CommercialPadPlacedBuildingPanelLayoutBridge.TitleHeight,
+                20,
+                FontStyles.Bold);
             titleText.alignment = TextAlignmentOptions.Center;
             bodyText = CreateLabel(
                 panelRoot.transform,
@@ -133,7 +140,7 @@ namespace FantasyMerchant.City
             GameObject footer = new GameObject("Footer");
             footer.transform.SetParent(panelRoot.transform, false);
             RectTransform footerRt = footer.AddComponent<RectTransform>();
-            footerRt.sizeDelta = new Vector2(400f, 52f);
+            footerRt.sizeDelta = new Vector2(400f, CommercialPadPlacedBuildingPanelLayoutBridge.FooterHeight);
             footerRt.anchoredPosition = new Vector2(0f, CommercialPadPlacedBuildingPanelLayoutBridge.FooterAnchoredY);
             footer.AddComponent<Image>().color = new Color(0.05f, 0.07f, 0.1f, 0.95f);
 
@@ -153,16 +160,20 @@ namespace FantasyMerchant.City
                 return;
             }
 
+            string buildingName = BuildingDataCatalog.GetBuildingDisplayName(boundPick.BuildingId);
             if (titleText != null)
             {
-                titleText.text = BuildingDataCatalog.GetBuildingDisplayName(boundPick.BuildingId);
+                titleText.text = buildingName;
             }
 
             if (bodyText != null)
             {
-                bodyText.text = CommercialPadPlacedBuildingPanelBodyBridge.Format(
+                string body = CommercialPadPlacedBuildingPanelBodyBridge.Format(
                     boundPick.BuildingId,
                     boundPick.InstanceGuid);
+                bodyText.text = body.StartsWith(buildingName, System.StringComparison.Ordinal)
+                    ? body.Substring(buildingName.Length).TrimStart()              // the title above says the name already
+                    : body;
             }
 
             EnsureExpandedLayout();

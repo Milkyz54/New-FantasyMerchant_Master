@@ -21,8 +21,11 @@ namespace FantasyMerchant.UI
         private RectTransform sheet;
         private Vector2 grip;
 
-        /// <summary>Every window that is switched on, for whoever wants to know when one comes or goes.</summary>
+        /// <summary>Every window that is switched on, for whoever wants to know when one comes or goes. Whether it is seen as well: <see cref="IsUp"/>.</summary>
         public static IReadOnlyCollection<PixelUiDrag> Open => open;
+
+        /// <summary>Its sheet is up. What is moved may stay when a window closes: the Esc menu only puts away the sheet and the buttons on it.</summary>
+        public bool IsUp => isActiveAndEnabled && sheet && sheet.gameObject.activeInHierarchy;
 
         /// <summary>Where the window lies, for one that trembles or hops about its place.</summary>
         public Vector2 Place { get; private set; }

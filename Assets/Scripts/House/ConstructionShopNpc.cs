@@ -1,3 +1,4 @@
+using FantasyMerchant.Core;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
 using UnityEngine;
@@ -19,7 +20,6 @@ namespace FantasyMerchant.House
         [SerializeField] private Vector2 spriteSize = new Vector2(1f, 1.1f);
         [SerializeField] private Color npcColor = new Color(0.95f, 0.55f, 0.2f, 1f);
         [SerializeField] private float interactionRange = 2.6f;
-        [SerializeField] private KeyCode interactKey = KeyCode.E;
         [SerializeField] private string npcName = "Robin (Construction)";
 
         private Transform playerTransform;
@@ -29,6 +29,9 @@ namespace FantasyMerchant.House
         private DecorationShopPanel shopPanel;
 
         public bool IsShopOpen => shopPanel != null && shopPanel.IsPanelVisible;
+
+        /// <summary>True while the player stands close enough for the key, so the hint shows exactly where the key works.</summary>
+        public bool IsPlayerNearby => playerNearby;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureRuntime()
@@ -77,7 +80,20 @@ namespace FantasyMerchant.House
                 nearby = dist <= interactionRange;
             }
 
-            playerNearby = nearby;
+            if (nearby != playerNearby)
+            {
+                playerNearby = nearby;
+                if (playerNearby)
+                {
+                    // Like the other shops: the way out answers to E too, and one press must do one thing.
+                    InteractionManager.Instance?.RegisterCandidate(this, transform, () => playerNearby, OpenShop, priority: 48);
+                }
+                else
+                {
+                    InteractionManager.Instance?.UnregisterCandidate(this);
+                }
+            }
+
             UpdateFloatingPrompt();
 
             if (shopPanel == null)
@@ -92,15 +108,24 @@ namespace FantasyMerchant.House
                     NpcShopWanderPauseBridge.OnShopClosed();
                     shopPanel.CloseShop();
                 }
+            }
+        }
 
+        private void OnDisable()
+        {
+            playerNearby = false;
+            InteractionManager.Instance?.UnregisterCandidate(this);
+        }
+
+        private void OpenShop()
+        {
+            if (shopPanel == null || shopPanel.IsPanelVisible)
+            {
                 return;
             }
 
-            if (Input.GetKeyDown(interactKey) && playerNearby)
-            {
-                NpcShopWanderPauseBridge.OnShopOpened(transform);
-                shopPanel.OpenShop();
-            }
+            NpcShopWanderPauseBridge.OnShopOpened(transform);
+            shopPanel.OpenShop();
         }
 
         private void BuildWorldVisual()

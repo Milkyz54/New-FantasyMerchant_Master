@@ -135,6 +135,8 @@ namespace FantasyMerchant.Farm
             }
 
             selectedItemId = string.Empty;
+            ItemDetailPanelOpenBridge.Close();                                     // the card of a thing on this list goes with the list
+            FurnitureDetailPanelOpenBridge.Close();
             Canvas canvas = GetComponent<Canvas>();
             RobinTabPanelLayerBridge.ApplyForCurrentContext(canvas);
         }

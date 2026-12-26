@@ -14,6 +14,7 @@ namespace FantasyMerchant.UI
         [SerializeField] private Color overlayColor = new Color(0f, 0f, 0f, 0.7058824f);
         [SerializeField] private Color resumeButtonColor = new Color(0f, 1f, 0f, 0.78431374f);
         [SerializeField] private Color bookButtonColor = new Color(0.9f, 0.68f, 0.2f, 1f);
+        [SerializeField] private Color keysButtonColor = new Color(0.55f, 0.36f, 0.62f, 1f);
         [SerializeField] private Color settingsButtonColor = new Color(0.25f, 0.5f, 0.7f, 1f);
         [SerializeField] private Color quitButtonColor = new Color(1f, 0f, 0f, 0.78431374f);
         [SerializeField] private Color buttonTextColor = Color.black;
@@ -28,6 +29,7 @@ namespace FantasyMerchant.UI
         private Image sheet;
         private Button resumeButton;
         private Button bookButton;
+        private Button keysButton;
         private Button settingsButton;
         private Button saveQuitButton;
         private Text statusText;
@@ -36,7 +38,7 @@ namespace FantasyMerchant.UI
         private bool isQuitting;
         private EscapeWatch watch;
 
-        /// <summary>The menu lies open, perhaps with the settings or the recipe book on top of it.</summary>
+        /// <summary>The menu lies open, perhaps with the settings, the recipe book or the shortcut keys on top of it.</summary>
         public static bool IsOpen => instance != null && instance.isMenuOpen;
         private static PauseMenuSetup instance;
 
@@ -98,7 +100,11 @@ namespace FantasyMerchant.UI
         /// </summary>
         internal void Escape()
         {
-            if (SettingsWindow.IsOpen)
+            if (KeysWindow.IsOpen)
+            {
+                KeysWindow.Close();
+            }
+            else if (SettingsWindow.IsOpen)
             {
                 SettingsWindow.Close();
             }
@@ -163,7 +169,7 @@ namespace FantasyMerchant.UI
             }
 
             RectTransform panel = EnsureRect(root, "Panel");
-            Center(panel, Vector2.zero, new Vector2(560f, 520f));
+            Center(panel, Vector2.zero, new Vector2(560f, 606f));
             sheet = PixelUi.Frame(panel, "Sheet", PixelUi.Skin.Window);
             Stretch(sheet.rectTransform);
             PixelUiWindow.Hang(sheet);
@@ -173,12 +179,14 @@ namespace FantasyMerchant.UI
             PixelUi.Stretch(title.rectTransform, 0f, 0f, 0f, 4f);
             PixelUiInk.Shade(title);
 
-            resumeButton = EnsureButton(panel, "ResumeButton", "Resume", new Vector2(0f, 130f), buttonSize, resumeButtonColor, arial);
-            bookButton = EnsureButton(panel, "RecipeBookButton", "Recipe Book", new Vector2(0f, 44f), buttonSize, bookButtonColor, arial);
-            settingsButton = EnsureButton(panel, "SettingsButton", "Settings", new Vector2(0f, -42f), buttonSize, settingsButtonColor, arial);
-            saveQuitButton = EnsureButton(panel, "SaveQuitButton", "Save & Quit", new Vector2(0f, -128f), buttonSize, quitButtonColor, arial);
-            statusText = EnsureText(panel, "StatusText", string.Empty, new Vector2(0f, -208f), new Vector2(480f, 40f), arial, PixelUi.SmallText, statusTextColor);
+            resumeButton = EnsureButton(panel, "ResumeButton", "Resume", new Vector2(0f, 173f), buttonSize, resumeButtonColor, arial);
+            bookButton = EnsureButton(panel, "RecipeBookButton", "Recipe Book", new Vector2(0f, 87f), buttonSize, bookButtonColor, arial);
+            keysButton = EnsureButton(panel, "KeysButton", "Shortcut Keys", new Vector2(0f, 1f), buttonSize, keysButtonColor, arial);
+            settingsButton = EnsureButton(panel, "SettingsButton", "Settings", new Vector2(0f, -85f), buttonSize, settingsButtonColor, arial);
+            saveQuitButton = EnsureButton(panel, "SaveQuitButton", "Save & Quit", new Vector2(0f, -171f), buttonSize, quitButtonColor, arial);
+            statusText = EnsureText(panel, "StatusText", string.Empty, new Vector2(0f, -251f), new Vector2(480f, 40f), arial, PixelUi.SmallText, statusTextColor);
             bookButton.onClick.AddListener(RecipeBook.Open);
+            keysButton.onClick.AddListener(KeysWindow.Open);
             settingsButton.onClick.AddListener(SettingsWindow.Open);
 
             if (resumeButton != null)
@@ -281,7 +289,7 @@ namespace FantasyMerchant.UI
                 resumeButton.interactable = true;
             }
 
-            foreach (Button page in new[] { bookButton, settingsButton })
+            foreach (Button page in new[] { bookButton, keysButton, settingsButton })
             {
                 if (page != null)
                 {

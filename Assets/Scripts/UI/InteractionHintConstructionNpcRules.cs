@@ -17,7 +17,7 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
-            return InteractionHintGiftNpcProximityRules.IsPlayerNearTransform(npc.transform);
+            return npc.IsPlayerNearby;
         }
     }
 }
