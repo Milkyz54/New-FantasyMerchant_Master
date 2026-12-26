@@ -42,7 +42,7 @@ namespace FantasyMerchant.UI
                 sb.AppendLine("Wardrobe — opens outfit UI.");
             }
 
-            sb.Append("Enter your house and press Y to place.");
+            sb.Append("Press Tab in your house to place it.");
             if (quantity > 1)
             {
                 sb.AppendLine();
