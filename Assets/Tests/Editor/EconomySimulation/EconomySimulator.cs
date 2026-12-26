@@ -266,7 +266,7 @@ namespace FantasyMerchant.Tests.Editor.Simulation
                 Invest(day);
             }
 
-            if (who.BorrowsWhenBroke && Ledger.Gold < 150 && !Finance.HasActiveLoan && Finance.TryTakeLoan("STARTER_LOAN"))
+            if (who.BorrowsWhenBroke && day >= Map.LoanBorrowEligibilityBridge.FirstLoanDay && Ledger.Gold < 150 && !Finance.HasActiveLoan && Finance.TryTakeLoan("STARTER_LOAN"))
             {
                 Loans++;
             }

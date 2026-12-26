@@ -48,6 +48,7 @@ namespace FantasyMerchant.Tests.Editor
             ledger.Initialize();
             inventory.Initialize();
             daily.Initialize();
+            daily.ApplyLoadedTotalDaysElapsed(LoanBorrowEligibilityBridge.FirstLoanDay - 1);
             city.Initialize(ledger, inventory);
             SetLoanCsv(finance, "plan_id,principal,interest_rate,term_days,miss_penalty_rate\nSTARTER_LOAN,500,0.1,7,0.1\n");
             finance.Initialize(ledger, city, daily);

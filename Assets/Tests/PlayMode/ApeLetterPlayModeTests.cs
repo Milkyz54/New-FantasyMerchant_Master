@@ -7,6 +7,7 @@ using FantasyMerchant.City;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Map;
 using FantasyMerchant.UI;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -270,6 +271,67 @@ namespace FantasyMerchant.Tests.PlayMode
                 lots.RestorePlacementsFromSave(had);
                 city.MarkApeSabotageDay(struck);
             }
+        }
+
+        /// <summary>Owner, 2026-12-26: 9 G in the purse and 9,405 owed on day 5. He lends from day 7 on (Master Plan V9 §24.5) and says so until then.</summary>
+        [UnityTest]
+        public IEnumerator InTheFirstWeek_HeSendsThePlayerAway_AndLendsOnDaySeven()
+        {
+            finance.ClearLoanForTesting();
+            LoanRepayBorrowCooldownBridge.ResetForTests();
+            Purse(9);
+            int today = DailyCycleSystem.Instance.TotalDaysElapsed;
+            try
+            {
+                foreach (int day in new[] { 1, 5, 6 })
+                {
+                    yield return AskOn(day);
+                    Assert.IsFalse(LoanSharkApeBorrowOfferPanel.IsShown, "he offered gold on day " + day);
+                    StringAssert.Contains("day 7", Told(), "on day " + day);
+                    LoanSharkApeBorrowChoiceBridge.ConfirmBorrow("STARTER_LOAN");
+                    Assert.IsFalse(finance.HasActiveLoan, "he lent on day " + day);
+                    Assert.AreEqual(9, ledger.Gold);
+                }
+
+                yield return AskOn(7);
+                Assert.IsTrue(LoanSharkApeBorrowOfferPanel.IsShown, "no offer on day 7");
+                LoanSharkApeBorrowChoiceBridge.ConfirmBorrow("STARTER_LOAN");
+                Assert.IsTrue(finance.HasActiveLoan);
+                int debt = finance.OutstandingLoanDebt;
+                Assert.AreEqual(debt * 10 / 11 + 9, ledger.Gold, "the loan itself is as large as before");
+
+                Purse(debt);
+                Assert.IsTrue(finance.TryRepayOutstandingDebt(debt));
+                LoanRepayBorrowCooldownBridge.NotifyFullDebtRepaid();
+                yield return AskOn(7);
+                StringAssert.Contains("again tomorrow", Told(), "after paying it is another answer");
+                yield return AskOn(8);
+                Assert.IsTrue(LoanSharkApeBorrowOfferPanel.IsShown, "no second loan on the next day");
+            }
+            finally
+            {
+                LoanSharkApeBorrowOfferPanel.HidePanel();
+                LoanRepayBorrowCooldownBridge.ResetForTests();
+                DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(today);
+            }
+        }
+
+        private static IEnumerator AskOn(int day)
+        {
+            LoanSharkApeBorrowOfferPanel.HidePanel();
+            DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(day - 1);
+            LoanSharkApeInteractFlowGateBridge.ResetForTests();
+            LoanSharkApeInteractFlowBridge.HandleApeInteract();
+            yield return null;
+        }
+
+        private static string Told()
+        {
+            GameObject answer = GameObject.Find("LoanSharkApeBorrowTomorrowPanel_Runtime");            // finds only what is on the screen
+            Assert.IsTrue(answer, "he said nothing");
+            foreach (Graphic text in answer.GetComponentsInChildren<Graphic>())
+                if (text.GetType().GetProperty("text")?.GetValue(text) is string words) return words;  // TextMeshPro, which the tests do not refer to
+            return string.Empty;
         }
 
         [UnityTest]
