@@ -44,6 +44,7 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             LogAssert.ignoreFailingMessages = true;
             Forget();
+            BossVictoryPanel.Hide();                        // it lies over everything until somebody presses Continue
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
             OnboardingSaveBridge.ResetForTests();
             OnboardingSaveBridge.MarkEntryTitleSeen();
@@ -65,9 +66,9 @@ namespace FantasyMerchant.Tests.PlayMode
             if (eye) Object.Destroy(eye.gameObject);
             EquipmentDurabilityStore.RestoreToMax(Tool);
             Forget();
-            // The cards outlive the scene. The next one that opens them finds them in their own place.
+            // The windows outlive the scene. Whoever opens them next has them built anew, in their own place.
             foreach (ItemCardPage card in Object.FindObjectsByType<ItemCardPage>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (Page(card)) Page(card).anchoredPosition = new Vector2(0f, Page(card).anchoredPosition.y);
+                if (Page(card)) Object.Destroy(Page(card).gameObject);
             OnboardingSaveBridge.ResetForTests();
             Scene last = SceneManager.GetActiveScene();
             SceneManager.SetActiveScene(SceneManager.CreateScene("AfterTheCard"));
@@ -89,9 +90,12 @@ namespace FantasyMerchant.Tests.PlayMode
             var hits = new List<RaycastResult>();
             EventSystem.current.RaycastAll(e, hits);
             Assert.That(hits, Is.Not.Empty, "nothing lies under the mouse");
+            Assert.IsTrue(hits[0].gameObject.GetComponentInParent<ItemCardPage>(), "something lies over the card: " + PathOf(hits[0].gameObject.transform));
             e.pointerPressRaycast = e.pointerCurrentRaycast = hits[0];
             return e;
         }
+
+        private static string PathOf(Transform one) => one.parent ? PathOf(one.parent) + "/" + one.name : one.name;
 
         private static PointerEventData Press(Vector2 at)
         {
