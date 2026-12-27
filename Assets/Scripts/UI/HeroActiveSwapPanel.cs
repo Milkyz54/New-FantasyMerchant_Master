@@ -122,7 +122,7 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            if (!Input.GetKeyDown(toggleKey)) return;
+            if (!ShortcutKeys.Down(toggleKey)) return;
             if (!panelOpen && !ProgressiveUIGatekeeperPanelOpenBridge.TryOpenOrShowLocked(ProgressiveUIGatekeeperRules.HeroActiveSwapPanelKey)) return;
             if (DecorationInventoryPanel.IsAnyVisible() || HouseDecorationSystem.Instance != null && HouseDecorationSystem.Instance.IsDecorationModeActive) return;
             SetPanelOpen(!panelOpen);

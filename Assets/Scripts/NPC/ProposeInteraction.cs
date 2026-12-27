@@ -118,7 +118,7 @@ namespace FantasyMerchant.NPC
             if (!string.IsNullOrEmpty(closestEligible))
             {
                 UpdateHudPrompt(closestEligible);
-                if (Input.GetKeyDown(proposeKey))
+                if (FantasyMerchant.UI.ShortcutKeys.Down(proposeKey))
                 {
                     OpenModal(closestEligible);
                 }

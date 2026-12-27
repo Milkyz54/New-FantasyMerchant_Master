@@ -139,7 +139,7 @@ namespace FantasyMerchant.UI
         private void Update()
         {
             bool near = playerNearby || IsPlayerOverlappingStationCollider();
-            if (!near || !Input.GetKeyDown(interactKey))
+            if (!near || !ShortcutKeys.Down(interactKey))
             {
                 return;
             }

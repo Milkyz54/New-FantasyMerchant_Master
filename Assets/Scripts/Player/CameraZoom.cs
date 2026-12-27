@@ -62,9 +62,9 @@ namespace FantasyMerchant.Player
             listened = Time.frameCount;
             if (Time.timeScale <= 0f || OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys || Writing()) return;
             float wheel = Input.mouseScrollDelta.y;
-            if (Input.GetKeyDown(KeyCode.PageUp)) Step--;
-            else if (Input.GetKeyDown(KeyCode.PageDown)) Step++;
-            else if (Input.GetKeyDown(KeyCode.Home) || Input.GetMouseButtonDown(2)) Step = Usual;
+            if (FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.PageUp)) Step--;
+            else if (FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.PageDown)) Step++;
+            else if (FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.Home) || Input.GetMouseButtonDown(2)) Step = Usual;
             else if (wheel != 0f && Time.unscaledTime >= readyAt && !OverList())
             {
                 int by = Turn(wheel, ref turned);

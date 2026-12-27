@@ -104,7 +104,10 @@ namespace FantasyMerchant.UI
             for (int i = 0; i < Keys.Length; i++)
             {
                 float y = 58f + i * 25f;
-                PixelUi.At(PixelUi.Label(well.transform, "Key", Keys[i].key, PixelUi.BodyText, PixelUi.InkGold), 22f, y, 150f, 28f);
+                string key = Keys[i].key;
+                Text label = PixelUi.Label(well.transform, "Key", ShortcutKeys.Labels(key), PixelUi.BodyText, PixelUi.InkGold);
+                refresh.Add(() => label.text = ShortcutKeys.Labels(key));
+                PixelUi.At(label, 22f, y, 150f, 28f);
                 PixelUi.At(PixelUi.Label(well.transform, "Does", Keys[i].does, PixelUi.BodyText, PixelUi.Ink), 176f, y, 256f, 28f);
             }
         }

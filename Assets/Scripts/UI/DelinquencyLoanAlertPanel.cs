@@ -315,7 +315,7 @@ namespace FantasyMerchant.UI
             if (onTheRoad) Walk();
             if (!open) return;
             Move(Mathf.Min(.05f, Time.unscaledDeltaTime));
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0)) shown = line.Length;
+            if (ShortcutKeys.Down(KeyCode.Space) || Input.GetMouseButtonDown(0)) shown = line.Length;
         }
 
         /// <summary>Another window size, another dot. What has been read and counted stays.</summary>

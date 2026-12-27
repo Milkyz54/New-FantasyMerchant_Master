@@ -102,3 +102,7 @@ Click|点击|คลิก|클릭|クリック|Clic|Щелчок|Klik|Klick
 Space|空格|Space|스페이스|スペース|Espacio|Пробел|Spatie|Leertaste
 Space / Click|空格 / 点击|Space / คลิก|스페이스/클릭|Space/クリック|Espacio / Clic|Пробел / Щелчок|Spatie / Klik|Leertaste / Klick
 Home\u200b|Home|Home|Home|Home|Inicio|Home|Home|Pos1
+Click a key to change it. Shared keys change together.|点击按键修改，共用此键的操作会一起改变。|คลิกปุ่มเพื่อเปลี่ยน ทุกคำสั่งที่ใช้ปุ่มนั้นจะเปลี่ยนพร้อมกัน|키를 눌러 바꾸세요. 같은 키를 쓰는 동작도 함께 바뀝니다.|キーをクリックして変更。同じキーの操作はまとめて変わります。|Haz clic en una tecla para cambiar todos sus usos.|Нажмите клавишу на экране, чтобы изменить её для всех связанных действий.|Klik op een toets om alle gekoppelde acties te wijzigen.|Taste anklicken, um alle zugehörigen Aktionen zu ändern.
+Press a letter or number. Esc cancels.|按字母键或数字键，按 Esc 取消。|กดตัวอักษรหรือตัวเลข กด Esc เพื่อยกเลิก|문자나 숫자를 누르세요. Esc로 취소합니다.|英字か数字を押してください。Escでキャンセル。|Pulsa una letra o un número. Esc para cancelar.|Нажмите букву или цифру. Esc для отмены.|Druk op een letter of cijfer. Esc om te annuleren.|Buchstabe oder Zahl drücken. Esc zum Abbrechen.
+Key unavailable. Try another key or Esc.|此键不可用，请换一个或按 Esc。|ปุ่มนี้ใช้ไม่ได้ ลองปุ่มอื่นหรือกด Esc|쓸 수 없는 키입니다. 다른 키나 Esc를 누르세요.|このキーは使えません。別のキーかEscを押してください。|Tecla no disponible. Prueba otra o pulsa Esc.|Клавиша недоступна. Выберите другую или нажмите Esc.|Toets niet beschikbaar. Kies een andere of druk op Esc.|Taste nicht verfügbar. Andere Taste oder Esc drücken.
+Restore default keys|恢复默认按键|คืนค่าปุ่มเดิม|기본 키로 복원|初期設定に戻す|Restablecer teclas|Сбросить клавиши|Standaardtoetsen|Tasten zurücksetzen

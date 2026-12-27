@@ -92,8 +92,8 @@ namespace FantasyMerchant.Map
                 return;
             }
 
-            bool pressedG = Input.GetKeyDown(KeyCode.G);
-            bool pressedE = Input.GetKeyDown(KeyCode.E);
+            bool pressedG = FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.G);
+            bool pressedE = FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.E);
             if (!pressedG && !pressedE)
             {
                 return;

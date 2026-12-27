@@ -15,7 +15,7 @@ namespace FantasyMerchant.Map
 
         private void Update()
         {
-            if (!Input.GetKeyDown(KeyCode.G))
+            if (!FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.G))
             {
                 return;
             }

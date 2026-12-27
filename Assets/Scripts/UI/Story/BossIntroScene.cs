@@ -147,7 +147,7 @@ namespace FantasyMerchant.UI
             Draw();
         }
 
-        private static bool Wanted() => Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(0);
+        private static bool Wanted() => ShortcutKeys.Down(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || ShortcutKeys.Down(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape) || Input.GetMouseButtonDown(0);
 
         /// <summary>Straight to the end: it only fades out.</summary>
         public void Skip() => age = Mathf.Max(age, BossIntroRules.Seconds - BossIntroRules.Fade);

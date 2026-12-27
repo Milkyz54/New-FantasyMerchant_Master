@@ -150,7 +150,7 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            if (Input.GetKeyDown(ToggleKey))
+            if (ShortcutKeys.Down(ToggleKey))
             {
                 if (DecorationInventoryPanel.IsAnyVisible() ||
                     (HouseDecorationSystem.Instance != null && HouseDecorationSystem.Instance.IsDecorationModeActive))

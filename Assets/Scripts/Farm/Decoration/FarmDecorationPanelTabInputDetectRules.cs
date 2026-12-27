@@ -11,12 +11,12 @@ namespace FantasyMerchant.Farm
         public static bool WasTabPressedThisFrame()
         {
 #if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
+            if (FantasyMerchant.UI.ShortcutKeys.Listening && FantasyMerchant.UI.ShortcutKeys.For(KeyCode.Tab) == KeyCode.Tab && Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
             {
                 return true;
             }
 #endif
-            return Input.GetKeyDown(KeyCode.Tab);
+            return FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.Tab);
         }
     }
 }

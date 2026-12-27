@@ -31,7 +31,7 @@ namespace FantasyMerchant.City
                 return;
             }
 
-            if (!Input.GetKeyDown(interactKey))
+            if (!FantasyMerchant.UI.ShortcutKeys.Down(interactKey))
             {
                 return;
             }

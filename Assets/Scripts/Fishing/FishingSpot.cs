@@ -104,7 +104,7 @@ namespace FantasyMerchant.Fishing
             }
 
             if (angler && hint) hint.position = angler.position + Vector3.up * HintAbove;
-            if (Input.GetKeyDown(fishingInteractKey))
+            if (FantasyMerchant.UI.ShortcutKeys.Down(fishingInteractKey))
             {
                 // §L4+ — wire to FishingSystem / minigame UI when Lake scene is ready
             }

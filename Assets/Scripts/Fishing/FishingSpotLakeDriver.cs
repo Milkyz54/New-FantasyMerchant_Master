@@ -31,7 +31,7 @@ namespace FantasyMerchant.Fishing
             }
 
             FishingBoard.Ready(spot.ZoneRarity);
-            if (Input.GetKeyDown(fishingKey))
+            if (FantasyMerchant.UI.ShortcutKeys.Down(fishingKey))
             {
                 FishingAction.TryStartLakeCast(spot, out _);
             }

@@ -83,7 +83,7 @@ namespace FantasyMerchant.NPC
                 ResolveNpcs();
             }
 
-            if (!Input.GetKeyDown(talkKey))
+            if (!FantasyMerchant.UI.ShortcutKeys.Down(talkKey))
             {
                 return;
             }

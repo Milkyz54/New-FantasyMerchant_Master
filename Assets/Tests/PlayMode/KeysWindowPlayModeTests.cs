@@ -47,6 +47,50 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsFalse(OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys, "a screen of the start of the game is still up");
         }
 
+        [UnityTest]
+        public IEnumerator ChoosingAKey_CanBeCancelled_UpdatesBothUses_AndResets()
+        {
+            yield return Load();
+            const string pref = "FantasyMerchant.Shortcuts.v1";
+            string was = PlayerPrefs.GetString(pref, "");
+            try
+            {
+                ShortcutKeys.Reset();
+                Keyboard();
+                yield return null;
+                var window = Object.FindFirstObjectByType<KeysWindow>();
+                Text[] Caps(string s) => window.GetComponentsInChildren<Text>().Where(t => t.name == "Letter" && t.text == s).ToArray();
+                void Pick(string s) => Caps(s).First().GetComponentInParent<Button>().onClick.Invoke();
+                void Send(KeyCode key) => typeof(KeysWindow).GetMethod("Accept", Any).Invoke(window, new object[] { key });
+                Pick("F");
+                Assert.IsTrue(KeysWindow.Capturing);
+                yield return PressEscape();
+                Assert.IsTrue(KeysWindow.IsOpen && !KeysWindow.Capturing);
+                Pick("F");
+                Send(KeyCode.I);
+                Assert.IsTrue(KeysWindow.Capturing);
+                Send(KeyCode.X);
+                Assert.AreEqual(2, Caps("X").Length);
+                Assert.IsFalse(ShortcutKeys.Listening);
+                yield return null;
+                Assert.IsTrue(ShortcutKeys.Listening);
+                Pick("K");
+                Send(KeyCode.Alpha4);
+                Assert.AreEqual("4", Named(HudMenuButtons.CanvasName, HudMenuButtons.KeysName).transform.Find("Key").GetComponent<Text>().text);
+                Named(KeysWindow.CanvasName, "ResetKeys").onClick.Invoke();
+                Assert.AreEqual(2, Caps("F").Length);
+                Assert.IsFalse(ShortcutKeys.Custom);
+                Assert.AreEqual(0f, Time.timeScale);
+            }
+            finally
+            {
+                if (was.Length == 0) PlayerPrefs.DeleteKey(pref);
+                else PlayerPrefs.SetString(pref, was);
+                PlayerPrefs.Save();
+                ShortcutKeys.Reload();
+            }
+        }
+
         private static PauseMenuSetup Menu => Object.FindFirstObjectByType<PauseMenuSetup>();
         private static Button Named(string canvas, string name) => GameObject.Find(canvas).GetComponentsInChildren<Button>().Single(b => b.name == name);
         private static void Keyboard() => Named(HudMenuButtons.CanvasName, HudMenuButtons.KeysName).onClick.Invoke();

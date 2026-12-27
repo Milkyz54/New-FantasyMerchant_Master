@@ -73,7 +73,9 @@ namespace FantasyMerchant.UI
         public static string Say(string english) => Plain ? english : book.Say(english);
 
         /// <summary>The words as they are drawn: said, and with every sign of the script in its place.</summary>
-        public static string Drawn(string english) => Plain ? english : book.Drawn(english);
+        public static string Drawn(string english) => ShortcutKeys.Prompt(english, Plain ? english : book.Drawn(english));
+
+        internal static bool NeedsRedraw => !Plain || ShortcutKeys.Custom;
 
         // Words that are not English stand in the tables only, these too: a row among the menus that no text of the game says.
         private static string Called(string code)
@@ -98,7 +100,7 @@ namespace FantasyMerchant.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Begin()
         {
-            if (!Plain) LanguageSweep.Turn();
+            if (NeedsRedraw) LanguageSweep.Turn();
         }
     }
 }

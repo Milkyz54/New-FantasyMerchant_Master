@@ -401,7 +401,7 @@ namespace FantasyMerchant.UI
         private void LateUpdate()
         {
             if (!panelOpen) return;
-            if (Input.GetKeyDown(KeyCode.I)) HeroInventoryPanelOpenBridge.CloseAll();
+            if (ShortcutKeys.Down(KeyCode.I)) HeroInventoryPanelOpenBridge.CloseAll();
             else if (Input.GetKeyDown(KeyCode.Escape)) Close();
         }
 

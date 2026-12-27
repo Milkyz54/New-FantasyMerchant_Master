@@ -47,8 +47,8 @@ namespace FantasyMerchant.Player
 
         private void Update()
         {
-            moveInput.x = Input.GetAxisRaw("Horizontal");
-            moveInput.y = Input.GetAxisRaw("Vertical");
+            moveInput.x = FantasyMerchant.UI.ShortcutKeys.Axis("Horizontal", KeyCode.A, KeyCode.D, "left", "right");
+            moveInput.y = FantasyMerchant.UI.ShortcutKeys.Axis("Vertical", KeyCode.S, KeyCode.W, "down", "up");
 #if UNITY_EDITOR
             if (FantasyMerchant.Tools.EditorPlayGrantMovementSuppressBridge.ShouldSuppressMovement
                 || FantasyMerchant.Tools.EditorPlayShiftHotkeyRules.IsShiftComboHeld(KeyCode.W))
@@ -71,8 +71,8 @@ namespace FantasyMerchant.Player
             animator?.SetMovement(moveInput, lastDir);
             bool hasCombatModule = playerCombat != null && playerCombat.enabled;
             if (!hasCombatModule && !FantasyMerchant.Fishing.FishingLakePlaySession.IsActive &&      // with a line out, Space pulls at the rod
-                (Input.GetKeyDown(attackKeyPrimary) ||
-                (attackKeySecondary != KeyCode.None && Input.GetKeyDown(attackKeySecondary)) ||
+                (FantasyMerchant.UI.ShortcutKeys.Down(attackKeyPrimary) ||
+                (attackKeySecondary != KeyCode.None && FantasyMerchant.UI.ShortcutKeys.Down(attackKeySecondary)) ||
                 Input.GetMouseButtonDown(attackMouseButton)))
             {
                 TryAttack();
@@ -160,7 +160,7 @@ namespace FantasyMerchant.Player
                 }
             }
 
-            FantasyMerchant.World.WorldStrike.Show(gameObject, lastDir, swing.Struck, attackRange, Input.GetKeyDown(attackKeyPrimary));
+            FantasyMerchant.World.WorldStrike.Show(gameObject, lastDir, swing.Struck, attackRange, FantasyMerchant.UI.ShortcutKeys.Down(attackKeyPrimary));
 
             // Spend stamina only when attack actually lands on a target.
             if (hitMonster)

@@ -116,7 +116,7 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
-            if (!playerNearby || !Input.GetKeyDown(interactKey))
+            if (!playerNearby || !ShortcutKeys.Down(interactKey))
             {
                 return;
             }

@@ -106,7 +106,7 @@ namespace FantasyMerchant.UI
             }
             else if (KeysWindow.IsOpen)
             {
-                KeysWindow.Close();
+                KeysWindow.CancelOrClose();
             }
             else if (SettingsWindow.IsOpen)
             {

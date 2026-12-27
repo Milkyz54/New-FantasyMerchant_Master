@@ -66,13 +66,13 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            if (panelVisible && Input.GetKeyDown(toggleKey) && !EditorPlayShiftHotkeyRules.IsShiftHeld())
+            if (panelVisible && ShortcutKeys.Down(toggleKey) && !EditorPlayShiftHotkeyRules.IsShiftHeld())
             {
                 SetPanelVisible(false);
                 return;
             }
 
-            if (!Input.GetKeyDown(toggleKey) || EditorPlayShiftHotkeyRules.IsShiftHeld())
+            if (!ShortcutKeys.Down(toggleKey) || EditorPlayShiftHotkeyRules.IsShiftHeld())
             {
                 return;
             }
