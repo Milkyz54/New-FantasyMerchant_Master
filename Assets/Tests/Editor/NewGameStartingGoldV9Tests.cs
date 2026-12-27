@@ -46,7 +46,7 @@ namespace FantasyMerchant.Tests.Editor
 
             int at = src.IndexOf("PrepareNewGame", StringComparison.Ordinal);
             Assert.Greater(at, -1, $"PrepareNewGame is gone from {BridgePath}; this test needs updating.");
-            int end = src.IndexOf("SyncActiveSlotAfterSave", StringComparison.Ordinal);
+            int end = src.IndexOf("public static void SyncActiveSlotAfterSave", at, StringComparison.Ordinal);
             Assert.Greater(end, at, $"Could not find the end of PrepareNewGame in {BridgePath}.");
             string prepareNewGame = src.Substring(at, end - at);
 

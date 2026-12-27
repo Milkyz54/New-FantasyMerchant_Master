@@ -29,6 +29,15 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void StormFloodProtectsSmallShopsAndCapsLoss()
+        {
+            Assert.AreEqual(0, StormFlood.LostRevenue(150, SkyKind.Storm));
+            Assert.AreEqual(10, StormFlood.LostRevenue(250, SkyKind.Storm));
+            Assert.AreEqual(50, StormFlood.LostRevenue(5000, SkyKind.Storm));
+            Assert.AreEqual(0, StormFlood.LostRevenue(5000, SkyKind.HeavyRain));
+        }
+
+        [Test]
         public void CityDemand_NoCliffOrDoubleDiscount()
         {
             Assert.AreEqual(0, PassiveIncomeSystem.DailyOutletRevenue(0));
@@ -398,6 +407,7 @@ namespace FantasyMerchant.Tests.Editor
             var oldRandom = Random.state;
             var previousCycle = DailyCycleSystem.Instance;
             var previousSynergy = BuildingSynergySystem.Instance;
+            var priorWeather = FungusWeatherDayTracker.PreviousDayEndWeather;
             var crop = ScriptableObject.CreateInstance<CropData>();
             var report = new System.Text.StringBuilder();
             var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -407,6 +417,8 @@ namespace FantasyMerchant.Tests.Editor
                 string profile = fields[0];
                 int plots = int.Parse(fields[1]), encounters = int.Parse(fields[2]);
                 string[] queue = fields[3].Split(' ');
+                Rect previousPlot = default;
+                float previousX = 0;
                 var rng = new System.Random(1337);
                 Random.InitState(1337);
                 var score = cityGo.AddComponent<CityScoreManager>();
@@ -508,7 +520,16 @@ namespace FantasyMerchant.Tests.Editor
                             Assert.IsTrue(ledger.TryRecordExpense("BuildingBuy", entry.npcBuyPrice));
                             capital += entry.npcBuyPrice;
                             inventory.AddItem(id, 1);
-                            Assert.IsTrue(building.TryPlaceFromInventory(id, new Vector3(next * (mode.EndsWith("Far") ? 8 : 4), 0, 0)));
+                            // Keep the same routes, but leave room for each actual footprint.
+                            bool far = mode.EndsWith("Far");
+                            float left = BuildingRoom.Plot(id, Vector2.zero).xMin;
+                            float x = next == 0 ? 0 : Mathf.Max(previousX + (far ? 8 : 4),
+                                previousPlot.xMax - left + (far ? 2f : 0f));
+                            Rect plot = BuildingRoom.Plot(id, new Vector2(x, 0));
+                            if (next > 0) Assert.IsFalse(BuildingRoom.Share(previousPlot, plot), id);
+                            Assert.IsTrue(building.TryPlaceFromInventory(id, new Vector3(x, 0, 0)));
+                            previousPlot = plot;
+                            previousX = x;
                             next++;
                         }
                     }
@@ -592,6 +613,7 @@ namespace FantasyMerchant.Tests.Editor
                     xp += MerchantExpRules.SleepExpPerDay + MerchantExpRules.GetExpFromSaleGold(sales);
                     int beforeDebt = finance.OutstandingLoanDebt;
                     int due = finance.ActiveLoanDailyInstallment;
+                    FungusWeatherDayTracker.CaptureBeforeWeatherRoll(w);
                     var result = DailySettlementCoordinator.Settle(day, passive, building, finance);
                     Assert.IsTrue(result.settled);
                     // The stall sells last night's goods alongside the next day's harvest and loot.
@@ -658,6 +680,7 @@ namespace FantasyMerchant.Tests.Editor
             }
             finally
             {
+                FungusWeatherDayTracker.ResetForLoad(priorWeather);
                 Object.DestroyImmediate(crop);
                 GamePhaseManager.SetPhase(oldPhase);
                 Random.state = oldRandom;

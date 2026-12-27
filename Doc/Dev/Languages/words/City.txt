@@ -202,3 +202,4 @@ Commercial district: {0}G/day|商业区：{0}G/天|ย่านการค้�
 Est. total: {0}G/day|估计合计：{0}G/天|รวมประมาณ: {0}G/วัน|예상 합계: {0}G/일|合計見込み：{0}G/日|Total aprox.: {0}G/día|Всего примерно: {0}G/день|Totaal geschat: {0}G/dag|Gesamt etwa: {0}G/Tag
 Building debt: {0}G|建筑欠款：{0}G|หนี้ค่าอาคาร: {0}G|건물 빚: {0}G|建物の未払い：{0}G|Deuda de edificios: {0}G|Долг за здания: {0}G|Schuld gebouwen: {0}G|Gebäudeschulden: {0}G
 Sell|出售|ขาย|판매|売る|Vender|Продать|Verkopen|Verkaufen
+Flooded streets: building income -{0}G|街道积水：建筑收入减少{0}G|ถนนน้ำท่วม รายได้อาคารลดลง {0}G|도로 침수로 건물 수입 {0}G 감소|道路の冠水で建物収入が{0}G減少|Calles inundadas, ingresos de edificios −{0}G|Улицы затоплены, доход зданий −{0}G|Straten onder water, gebouwinkomsten −{0}G|Überflutete Straßen, Gebäudeeinnahmen −{0}G

@@ -211,6 +211,24 @@ namespace FantasyMerchant.City
             Refresh();
         }
 
+        // Show the current tier, even when the player bought a higher tier directly.
+        private static string TierLabel(string id)
+        {
+            var rows = BuildingDataCatalog.Upgrades?.rows;
+            if (rows == null) return string.Empty;
+            int level = 1;
+            while (level <= rows.Length + 1)
+            {
+                var previous = System.Array.Find(rows, r => r != null && r.toId == id);
+                if (previous == null)
+                    return level > 1 || System.Array.Exists(rows, r => r != null && r.fromId == id)
+                        ? $" · Lv {level}" : string.Empty;
+                id = previous.fromId;
+                level++;
+            }
+            return string.Empty;
+        }
+
         private void Refresh()
         {
             if (boundPick == null)
@@ -221,7 +239,7 @@ namespace FantasyMerchant.City
             string buildingName = BuildingDataCatalog.GetBuildingDisplayName(boundPick.BuildingId);
             if (titleText != null)
             {
-                titleText.text = buildingName;
+                titleText.text = buildingName + TierLabel(boundPick.BuildingId);
             }
 
             if (bodyText != null)

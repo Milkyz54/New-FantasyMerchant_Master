@@ -44,13 +44,7 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
-            if (!ConsumeInputs(recipe))
-            {
-                message = "Could not consume materials.";
-                return false;
-            }
-
-            return DeliverOutput(recipe, out message);
+            return CraftAttempt.Run(recipe, ConsumeInputs, DeliverOutput, out message);
         }
 
         private static bool TryGetRecipe(string recipeId, out FoodCraftRecipeJson recipe)
@@ -151,7 +145,7 @@ namespace FantasyMerchant.UI
             }
 
             InventorySystem merchant = NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory();
-            if (merchant != null)
+            if (merchant != null && merchant.GetCount(outId) <= int.MaxValue - outQty)
             {
                 merchant.AddItem(outId, outQty);
                 message = $"Crafted {display} x{outQty} → merchant stash.";

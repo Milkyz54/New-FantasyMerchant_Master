@@ -45,6 +45,7 @@ namespace FantasyMerchant.World
         private WeatherSystem source;
         private SeasonSystem seasons;
         private float nextLook, nextFlash = 5f, flash, light = 1f;
+        private WeatherVisibility visibility;
         private SpriteRenderer fogNear, fogFar, clouds, beams;
 
         /// <summary>Colour the sky adds to the hour's own light.</summary>
@@ -278,6 +279,12 @@ namespace FantasyMerchant.World
         private void Sheets(Rect view, float daylight)
         {
             float t = Time.time;
+            if (!visibility && (now.rain > 0 || now.fog > 0))
+            {
+                visibility = new GameObject("WeatherVisibility").AddComponent<WeatherVisibility>();
+                visibility.transform.SetParent(transform, false);
+            }
+            if (visibility) visibility.Draw(view, now);
             Sheet(ref clouds, "Clouds", WorldMood.Order - 8, view, new Vector2(t * .55f, -t * .16f), now.cloud * .34f * daylight, Color.black);
             Sheet(ref fogFar, "Fog", WorldMood.Order - 5, view, new Vector2(t * .32f, 0f), now.fog * .62f, new Color(.80f, .87f, .93f));
             Sheet(ref fogNear, "Fog", WorldMood.Order - 4, view, new Vector2(-t * .55f + 5f, 2.6f), now.fog * .50f, new Color(.92f, .95f, .98f));

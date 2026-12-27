@@ -87,6 +87,16 @@ namespace FantasyMerchant.Tests.PlayMode
                 yield return new WaitForSecondsRealtime(1.1f);
                 art.Step(view, true, 1f, true);
                 Assert.AreEqual(WorldWeather.Of(SkyKind.Rain).rain, art.Now.rain, .001f);
+                var veil = test.transform.Find("WeatherVisibility").GetComponent<SpriteRenderer>();
+                Assert.IsTrue(veil.enabled);
+                float rainOpacity = veil.color.a;
+                Assert.Greater(rainOpacity, 0f);
+                active.RestoreSavedWeather(WeatherType.Foggy);
+                art.Step(view, true, 1f, true);
+                Assert.Greater(veil.color.a, 0f);
+                art.Step(view, false, 1f, true);
+                Assert.IsFalse(veil.enabled);
+                active.RestoreSavedWeather(WeatherType.SteadyRain);
                 float rainSpeed = WeatherOutdoorEffectBridge.GetSpeedMultiplier();
                 active.RestoreSavedWeather(WeatherType.HeavyRain);
                 yield return new WaitForSeconds(HeroSpeechHeavyRainRules.SettleSeconds + 1f);
