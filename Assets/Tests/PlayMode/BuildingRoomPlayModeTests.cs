@@ -260,9 +260,10 @@ namespace FantasyMerchant.Tests.PlayMode
                 Upgrade.onClick.Invoke();
                 Assert.AreEqual("RS002", IdOf("cccc3333-room"));
                 Assert.AreEqual(8000, ledger.Gold);
-                yield return Frames(5);
+                yield return null;
                 GameObject grown = MarkerOf("cccc3333-room");
-                Assert.AreEqual("b_RS002", WorldArtSkin.Of(grown).Picture.sprite.name, "the small house still stands there");
+                Assert.AreEqual("b_RS002", Seen(grown), "the small house still stands there");                    // in the very next picture
+                yield return Frames(4);
                 Assert.AreEqual(1, Object.FindObjectsByType<CommercialPadPlacedBuildingMarkerTag>(FindObjectsSortMode.None).Count(m => m.InstanceGuid == "cccc3333-room"));
                 Assert.Greater(grown.transform.Find("MovementBlockCollider").GetComponent<Collider2D>().bounds.size.x, 5f, "its walls are still the small ones");
                 Assert.IsTrue(CommercialPadPlacedBuildingPanel.IsPanelOpen, "the window follows the house");
@@ -284,6 +285,13 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsTrue(CommercialPadPlacedBuildingClickDispatchBridge.TryHandleLeftClick(at));
         }
 
+        // What is drawn there: its own picture, and not the plain spot it was laid out with.
+        private static string Seen(GameObject placed)
+        {
+            WorldArtSkin skin = WorldArtSkin.Of(placed);
+            return skin && skin.Picture && placed.GetComponent<SpriteRenderer>().forceRenderingOff ? skin.Picture.sprite.name : "a plain spot";
+        }
+
         private static GameObject MarkerOf(string guid) =>
             Object.FindObjectsByType<CommercialPadPlacedBuildingMarkerTag>(FindObjectsSortMode.None).Single(m => m.InstanceGuid == guid).gameObject;
 
@@ -301,6 +309,35 @@ namespace FantasyMerchant.Tests.PlayMode
                 all += text.GetType().GetProperty("text").GetValue(text) + "\n";
             }
             return all;
+        }
+
+        /// <summary>The look round that dresses the world comes ten times a second; on what the player puts down one could see it.</summary>
+        [UnityTest]
+        public IEnumerator WhatIsPutDown_IsSeenAsItselfFromItsFirstPicture()
+        {
+            yield return Open("Main");
+            Rect field = HomeYardLayoutRules.PlotClearings[0], paddock = HomeYardLayoutRules.AnimalClearings[0];
+            Put(Lot("cccc9999-room", FarmPlotWorldInteract.FarmPlotBuildingId, new Vector2(field.xMin + 1f, field.yMax - 1.2f)),
+                Lot("dddd9999-room", AnimalFarmSystem.LivestockPenBuildingId, new Vector2(paddock.xMin + 2f, paddock.center.y)),
+                Lot("eeee9999-room", "SV001", new Vector2(-30f, -30f)));
+            Utilities.UtilityBuildingPlacementVisualBridge.SpawnPlacedMarker("UT001", new Vector3(-40f, -30f));
+            GameObject path = FarmDecorationVisualBridge.CreatePlacementVisual(lots.transform, new FarmDecorationPlacedEntry { itemId = "FarmDecoSp01", instanceGuid = "ffff9999-room", cellX = -50, cellY = -30 });
+            made.Add(path);
+            made.Add(GameObject.Find("Placed_UT001"));
+
+            var rooms = Service<House.HouseDecorationSystem>();
+            var chair = new House.FurnitureItem { itemId = "FLOOR_01", instanceGuid = "abcd9999-room", posX = -60f, posY = -30f };
+            typeof(House.HouseDecorationSystem).GetMethod("CreateOrUpdatePlacementVisual", Hidden).Invoke(rooms, new object[] { chair, lots.transform });
+            try
+            {
+                // Not one picture is waited for.
+                foreach (string name in new[] { "Placed_" + FarmPlotWorldInteract.FarmPlotBuildingId + "_cccc9999", "Placed_" + AnimalFarmSystem.LivestockPenBuildingId + "_dddd9999", "Placed_SV001_eeee9999", "Placed_UT001", path.name, "Placed_FLOOR_01" })
+                    Assert.AreNotEqual("a plain spot", Seen(GameObject.Find(name)), name);
+            }
+            finally
+            {
+                typeof(House.HouseDecorationSystem).GetMethod("DestroyPlacementVisual", Hidden).Invoke(rooms, new object[] { chair.instanceGuid });
+            }
         }
 
         [UnityTest]

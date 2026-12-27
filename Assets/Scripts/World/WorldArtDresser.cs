@@ -67,6 +67,12 @@ namespace FantasyMerchant.World
             }
         }
 
+        /// <summary>What is put down is seen as itself from its very first picture; the look round comes only ten times a second.</summary>
+        public static void AtOnce(GameObject placed)
+        {
+            if (Application.isPlaying && placed && placed.TryGetComponent(out SpriteRenderer plain)) Dress(plain);
+        }
+
         /// <summary>Returns true when the object's picture can still change with its state.</summary>
         public static bool Dress(SpriteRenderer sr)
         {

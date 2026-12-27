@@ -47,6 +47,7 @@ namespace FantasyMerchant.Utilities
             BuildingPlacementSceneRules.AttachMarkerToActivePlacementScene(go);
             UtilityPlacedBuildingMarkerTag marker = go.AddComponent<UtilityPlacedBuildingMarkerTag>();
             marker.Configure(code);
+            FantasyMerchant.World.WorldArtDresser.AtOnce(go);
         }
 
         private static void ApplySprite(SpriteRenderer sr, Color color)

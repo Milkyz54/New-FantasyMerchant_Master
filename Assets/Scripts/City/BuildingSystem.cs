@@ -535,6 +535,7 @@ namespace FantasyMerchant.City
                 placementVisualByGuid[guid] = go;
                 FantasyMerchant.World.WorldMovementPlacedFootprintSolidBridge.Apply(go, def); // V9 §20.4 footprint solid
                 BuildingPlacementSceneRules.AttachMarkerToActivePlacementScene(go);
+                FantasyMerchant.World.WorldArtDresser.AtOnce(go);
                 return;
             }
 
@@ -597,6 +598,8 @@ namespace FantasyMerchant.City
                     go.AddComponent<FarmPlotVisual>();
                 }
             }
+
+            FantasyMerchant.World.WorldArtDresser.AtOnce(go);
         }
 
         private static void AttachFarmPlotTrigger(GameObject plotRoot)

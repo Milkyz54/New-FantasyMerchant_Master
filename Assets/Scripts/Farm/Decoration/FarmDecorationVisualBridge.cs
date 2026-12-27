@@ -52,6 +52,7 @@ namespace FantasyMerchant.Farm
             BoxCollider2D box = go.AddComponent<BoxCollider2D>();
             box.isTrigger = true;
             box.size = Vector2.one;
+            FantasyMerchant.World.WorldArtDresser.AtOnce(go);
 
             return go;
         }
