@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using FantasyMerchant.City;
+using FantasyMerchant.Core;
+using FantasyMerchant.Economy;
+using FantasyMerchant.Hero;
 using FantasyMerchant.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -101,6 +104,10 @@ namespace FantasyMerchant.Tests.Editor
                 if (row.tourismPercentPerCopy > 0) Says(row.buildingId, $"{row.tourismPercentPerCopy}% more tourists");
                 if (row.speedPercentPerCopy > 0) Says(row.buildingId, $"walk {row.speedPercentPerCopy}% faster");
                 if (row.cooldownReducePercentPerCopy > 0) Says(row.buildingId, $"{row.cooldownReducePercentPerCopy}% sooner");
+                if (row.defPercentPerCopy > 0) Says(row.buildingId, $"{row.defPercentPerCopy}% less damage");
+                if (row.critPercentPerCopy > 0) Says(row.buildingId, $"{row.critPercentPerCopy}% more of your hits are critical");
+                if (row.staminaPercentPerCopy > 0) Says(row.buildingId, $"{row.staminaPercentPerCopy}% more stamina");
+                if (row.allStatsPercentIfAny > 0) Says(row.buildingId, $"Your defense, critical hits, stamina and speed get {row.allStatsPercentIfAny}% better, too.");
                 if (row.happinessPerCopy > 0) Says(row.buildingId, "happier");
             }
             foreach (BuildingEntryJson one in All)
@@ -109,6 +116,38 @@ namespace FantasyMerchant.Tests.Editor
                 if (carbon == 1) continue;                                                       // the CRM system's computers, too little for a word
                 if (carbon > 0) Assert.That(Told(one.id), Does.Match($@"\b{carbon} (less )?carbon\b"), one.id);
                 else Assert.That(Told(one.id), Does.Not.Contain("carbon"), one.id);
+            }
+        }
+
+        [Test]
+        public void AWorkshop_SaysWhatItMakes_AndHowOften()
+        {
+            foreach (BuildingProduction.Round round in BuildingProduction.All)
+            {
+                string goods = ItemDatabase.GetItemDisplayName(round.ItemId) + (round.Amount > 1 ? "s" : string.Empty);
+                Says(round.BuildingId, $"{round.Amount} {goods} for you every {(round.Days == 1 ? "day" : round.Days + " days")}.");
+                StringAssert.DoesNotContain("gold", Told(round.BuildingId), round.BuildingId);
+            }
+        }
+
+        [Test]
+        public void AHouseWithAButton_SaysWhatItGives_AndWhatItCosts()
+        {
+            foreach (BuildingServices.Service one in BuildingServices.All)
+            {
+                string told = Told(one.BuildingId);
+                Says(one.BuildingId, $"{one.Cost} gold");
+                if (one.Full) Says(one.BuildingId, "gives you back all your health and stamina");
+                else Assert.That(told, Does.Match($@"\b{one.Stamina} stamina\b"), one.BuildingId);
+                if (one.Over > 0f) Says(one.BuildingId, $"within {one.Over:0} minutes");
+                if (one.Buff == null) continue;
+                Says(one.BuildingId, $"for {one.Minutes:0} minutes");
+                Says(one.BuildingId, one.Buff switch
+                {
+                    FoodBuffStatKind.ATK => $"attacks {one.Percent}% stronger",
+                    FoodBuffStatKind.DEF => $"{one.Percent}% less damage",
+                    _ => $"{one.Percent}% more"
+                });
             }
         }
     }

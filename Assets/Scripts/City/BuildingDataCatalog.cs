@@ -47,6 +47,7 @@ namespace FantasyMerchant.City
         public int atkPercent;
         public int defPercent;
         public int critPercent;
+        public int staminaPercent;
         public int staminaRegenFlat;
         public int happinessFlat;
         public int allStatsPercent;

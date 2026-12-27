@@ -21,6 +21,7 @@ namespace FantasyMerchant.City
             int atk = 0;
             int def = 0;
             int crit = 0;
+            int stamina = 0;
             int themeAll = 0;
             int tourism = 0;
             int speed = 0;
@@ -44,6 +45,7 @@ namespace FantasyMerchant.City
                 atk += row.atkPercentPerCopy * c;
                 def += row.defPercentPerCopy * c;
                 crit += row.critPercentPerCopy * c;
+                stamina += row.staminaPercentPerCopy * c;
                 tourism += row.tourismPercentPerCopy * c;
                 speed += row.speedPercentPerCopy * c;
                 cooldownReduce += row.cooldownReducePercentPerCopy * c;
@@ -65,6 +67,7 @@ namespace FantasyMerchant.City
                 AtkPercent = Mathf.Min(atk, caps.atkPercent),
                 DefPercent = Mathf.Min(def, caps.defPercent),
                 CritPercent = Mathf.Min(crit, caps.critPercent),
+                StaminaPercent = Mathf.Min(stamina, caps.staminaPercent),
                 AllStatsPercent = Mathf.Min(themeAll, caps.allStatsPercent),
                 TourismPercent = Mathf.Min(tourism, caps.tourismPercent),
                 SpeedPercent = Mathf.Min(speed, caps.speedPercent),

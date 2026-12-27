@@ -57,7 +57,7 @@ namespace FantasyMerchant.City
                 case "ResidentSpending" when pair.partnerCapacity > 0:
                     return "+" + percent + " home income (up to " + pair.partnerCapacity + " homes per cafe)";
                 case "HappinessAndTrade": return "+" + pair.secondaryValue + " happiness, +" + percent + " market income";
-                case "LabIncome": return "+" + percent + " lab income";
+                case "LabIncome": return "+" + percent + " lab speed";
                 case "TourismMultiplier": return "+" + percent + " tourism (city, once)";
                 case "StaminaRegenFlat": return "+" + value + " stamina/h (total cap 30/h)";
                 case "CityPassiveIncome": return "+" + percent + " city building income (once)";

@@ -39,6 +39,15 @@ The spooky aura makes my focus sharper.,阴森的气氛让我更专注。,陰森
 Crit chance maxed — enemies won't know what hit them.,暴击率已满，敌人会不知道发生了什么。,暴擊率已滿，敵人會不知道發生了什麼。,โอ​กา​สค​ริ​ติ​คอล​เต็ม​แล้ว ศัตรู​จะ​ไม่ทัน​ตั้ง​ตัว,"치명타 확률 최대, 적은 영문도 모를 거야.",会心率は最大。敵は何が起きたかわからないだろう。,Crítico al máximo: no sabrán qué les golpeó.,"Крит на пределе: враги не поймут, что случилось.",Kritiek op het hoogst: ze weten niet wat hen raakt.,"Kritisch am Höchsten: Sie wissen nicht, was sie trifft."
 no payback,无法回本,無法回本,ไม่​คืน​ทุน,회수 불가,元は取れない,no se amortiza,не окупится,verdient zich niet terug,zahlt sich nicht aus
 Income/day {0} G,每日收入 {0} G,每日收入 {0} G,ราย​ได้/​วัน {0} G,하루 수입 {0} G,収入/日 {0} G,Ingresos/día {0} G,Доход/день {0} G,Inkomsten/dag {0} G,Einnahmen/Tag {0} G
+Goods/day {0} G,每日产物 {0} G,每日產物 {0} G,ผลผลิต/​วัน {0} G,하루 생산 {0} G,生産/日 {0} G,Producción/día {0} G,Товары/день {0} G,Goederen/dag {0} G,Waren/Tag {0} G
+Ready tonight,今晚完成,今晚完成,เสร็จ​คืน​นี้,오늘 밤 완성,今夜できあがり,Listo esta noche,Готово сегодня ночью,Vannacht klaar,Heute Nacht fertig
+Ready in {0} days,{0} 天后完成,{0} 天後完成,เสร็จ​ใน​อีก {0} วัน,{0}일 뒤 완성,{0}日後にできあがり,Listo en {0} días,Готово через {0} дн.,Klaar over {0} dagen,Fertig in {0} Tagen
+Nobody works while the town riots.,城镇暴动时没人干活。,城鎮暴動時沒人幹活。,ไม่มี​ใคร​ทำงาน​ขณะ​เมือง​จลาจล,마을에 폭동이 난 동안에는 아무도 일하지 않습니다.,町が暴動の間は誰も働きません。,Nadie trabaja mientras haya disturbios.,"Пока в городе бунт, никто не работает.",Niemand werkt zolang er oproer is.,"Solange Aufruhr herrscht, arbeitet niemand."
+Made in your workshops,你的工坊产出,你的工坊產出,ผลผลิต​จาก​โรงงาน​ของ​คุณ,내 공방에서 만든 것,あなたの工房の品,Hecho en tus talleres,Сделано в ваших мастерских,Gemaakt in je werkplaatsen,Aus deinen Werkstätten
+Your workshops are done,你的工坊完工了,你的工坊完工了,โรงงาน​ของ​คุณ​ผลิต​เสร็จ​แล้ว,공방 일이 끝났습니다,工房の仕事が終わりました,Tus talleres han terminado,Ваши мастерские закончили работу,Je werkplaatsen zijn klaar,Deine Werkstätten sind fertig
+In your bag,已放入背包,已放入背包,อยู่​ใน​กระเป๋า​แล้ว,가방에 넣음,かばんの中,En tu bolsa,В вашей сумке,In je tas,In deiner Tasche
+Your bag is full,你的背包已满,你的背包已滿,กระเป๋า​ของ​คุณ​เต็ม,가방이 가득 찼습니다,かばんがいっぱいです,Tu bolsa está llena,Ваша сумка полна,Je tas is vol,Deine Tasche ist voll
+In the warehouse,已放入仓库,已放入倉庫,อยู่​ใน​โกดัง​แล้ว,창고에 넣음,倉庫の中,En el almacén,На складе,In het magazijn,Im Lager
 Opex/day {0} G,每日开支 {0} G,每日開支 {0} G,ค่า​ดูแล/​วัน {0} G,하루 유지비 {0} G,維持費/日 {0} G,Gastos/día {0} G,Расходы/день {0} G,Kosten/dag {0} G,Kosten/Tag {0} G
 Payback {0},回本 {0},回本 {0},คืน​ทุน {0},회수 {0},元が取れるまで {0},Se amortiza en {0},Окупаемость: {0},Terugverdiend in {0},Rückzahlung {0}
 {0} days,{0} 天,{0} 天,{0} วัน,{0}일,{0}日,{0} días,{0} дн.,{0} dagen,{0} Tage

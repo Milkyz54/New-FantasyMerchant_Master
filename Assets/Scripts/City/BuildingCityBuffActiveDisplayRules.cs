@@ -11,6 +11,7 @@ namespace FantasyMerchant.City
             return BuildingCityBuffP2RuntimeStore.AtkPercent > 0
                 || BuildingCityBuffP2RuntimeStore.DefPercent > 0
                 || BuildingCityBuffP2RuntimeStore.CritPercent > 0
+                || BuildingCityBuffP2RuntimeStore.StaminaPercent > 0
                 || BuildingCityBuffP2RuntimeStore.AllStatsPercent > 0
                 || BuildingCityBuffP2RuntimeStore.TourismPercent > 0
                 || BuildingCityBuffP2RuntimeStore.SpeedPercent > 0
@@ -78,6 +79,11 @@ namespace FantasyMerchant.City
             if (BuildingCityBuffP2RuntimeStore.CritPercent > 0)
             {
                 lines.Add($"{prefix}Crit +{BuildingCityBuffP2RuntimeStore.CritPercent}%");
+            }
+
+            if (BuildingCityBuffP2RuntimeStore.StaminaPercent > 0)
+            {
+                lines.Add($"{prefix}Stamina +{BuildingCityBuffP2RuntimeStore.StaminaPercent}%");
             }
 
             if (BuildingCityBuffP2RuntimeStore.AllStatsPercent > 0)

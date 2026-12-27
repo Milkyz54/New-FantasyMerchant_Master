@@ -42,6 +42,15 @@ Crit chance maxed — enemies won't know what hit them.|暴击率已满，敌人
 # ---- buildings
 no payback|无法回本|ไม่คืนทุน|회수 불가|元は取れない|no se amortiza|не окупится|verdient zich niet terug|zahlt sich nicht aus
 Income/day {0} G|每日收入 {0} G|รายได้/วัน {0} G|하루 수입 {0} G|収入/日 {0} G|Ingresos/día {0} G|Доход/день {0} G|Inkomsten/dag {0} G|Einnahmen/Tag {0} G
+Goods/day {0} G|每日产物 {0} G|ผลผลิต/วัน {0} G|하루 생산 {0} G|生産/日 {0} G|Producción/día {0} G|Товары/день {0} G|Goederen/dag {0} G|Waren/Tag {0} G
+Ready tonight|今晚完成|เสร็จคืนนี้|오늘 밤 완성|今夜できあがり|Listo esta noche|Готово сегодня ночью|Vannacht klaar|Heute Nacht fertig
+Ready in {0} days|{0} 天后完成|เสร็จในอีก {0} วัน|{0}일 뒤 완성|{0}日後にできあがり|Listo en {0} días|Готово через {0} дн.|Klaar over {0} dagen|Fertig in {0} Tagen
+Nobody works while the town riots.|城镇暴动时没人干活。|ไม่มีใครทำงานขณะเมืองจลาจล|마을에 폭동이 난 동안에는 아무도 일하지 않습니다.|町が暴動の間は誰も働きません。|Nadie trabaja mientras haya disturbios.|Пока в городе бунт, никто не работает.|Niemand werkt zolang er oproer is.|Solange Aufruhr herrscht, arbeitet niemand.
+Made in your workshops|你的工坊产出|ผลผลิตจากโรงงานของคุณ|내 공방에서 만든 것|あなたの工房の品|Hecho en tus talleres|Сделано в ваших мастерских|Gemaakt in je werkplaatsen|Aus deinen Werkstätten
+Your workshops are done|你的工坊完工了|โรงงานของคุณผลิตเสร็จแล้ว|공방 일이 끝났습니다|工房の仕事が終わりました|Tus talleres han terminado|Ваши мастерские закончили работу|Je werkplaatsen zijn klaar|Deine Werkstätten sind fertig
+In your bag|已放入背包|อยู่ในกระเป๋าแล้ว|가방에 넣음|かばんの中|En tu bolsa|В вашей сумке|In je tas|In deiner Tasche
+Your bag is full|你的背包已满|กระเป๋าของคุณเต็ม|가방이 가득 찼습니다|かばんがいっぱいです|Tu bolsa está llena|Ваша сумка полна|Je tas is vol|Deine Tasche ist voll
+In the warehouse|已放入仓库|อยู่ในโกดังแล้ว|창고에 넣음|倉庫の中|En el almacén|На складе|In het magazijn|Im Lager
 Opex/day {0} G|每日开支 {0} G|ค่าดูแล/วัน {0} G|하루 유지비 {0} G|維持費/日 {0} G|Gastos/día {0} G|Расходы/день {0} G|Kosten/dag {0} G|Kosten/Tag {0} G
 Payback {0}|回本 {0}|คืนทุน {0}|회수 {0}|元が取れるまで {0}|Se amortiza en {0}|Окупаемость: {0}|Terugverdiend in {0}|Rückzahlung {0}
 {0} days|{0} 天|{0} วัน|{0}일|{0}日|{0} días|{0} дн.|{0} dagen|{0} Tage

@@ -26,7 +26,7 @@ namespace FantasyMerchant.Player
             }
 
             if (stats.MaxHp > HeroVitalsBalanceRules.LegacyMaxHp + 0.5f &&
-                stats.MaxStamina > HeroVitalsBalanceRules.LegacyMaxStamina + 0.5f)
+                stats.PlainMaxStamina > HeroVitalsBalanceRules.LegacyMaxStamina + 0.5f)
             {
                 return;
             }

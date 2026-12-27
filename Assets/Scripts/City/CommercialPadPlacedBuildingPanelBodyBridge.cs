@@ -43,6 +43,11 @@ namespace FantasyMerchant.City
                     BuildingSystem.PlacedBuilding pb = list[i];
                     if (pb != null && string.Equals(pb.instanceGuid, instanceGuid, System.StringComparison.Ordinal))
                     {
+                        if (BuildingProduction.Next(pb) is { Length: > 0 } next)
+                        {
+                            sb.AppendLine(next);
+                        }
+
                         sb.AppendLine($"Placed: {BuildingDataCatalog.GetBuildingDisplayName(pb.buildingId)}");
                         break;
                     }

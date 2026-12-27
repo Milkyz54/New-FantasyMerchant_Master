@@ -2,6 +2,7 @@ using FantasyMerchant.City;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Inventory;
 using NUnit.Framework;
 using System.Reflection;
 using UnityEngine;
@@ -96,6 +97,39 @@ namespace FantasyMerchant.Tests.Editor
             CollectionAssert.AreEqual(
                 new[] { "ActiveDayCheck", "DebtPaydown", "Income", "Opex", "Installment", "OverdueDays", "ApeCheck", "ResetDailyTallies" },
                 DailySettlementCoordinator.LastOrder);
+        }
+
+        [Test]
+        public void Sawmill_OnlyWorksOnceOnAnActiveDay_InNormalSettlementOrder()
+        {
+            HeroInventorySystem.ClearInstanceForTests();
+            var bag = invGo.AddComponent<HeroInventorySystem>();
+            bag.RegisterInstanceForEditModeTests();
+            try
+            {
+                bag.ClearAllBags();
+                inventory.AddItem("PR001", 1);
+                Assert.IsTrue(building.TryPlaceFromInventory("PR001", new Vector3(12f, 0f, 0f)));
+                ledger.RecordIncome("seed", 10000);
+                Assert.IsFalse(DailySettlementCoordinator.Settle(1, passive, building, finance).realPlayDay);
+                Assert.AreEqual(0, bag.CountItem("HR000", "WoodLog"));
+                ledger.RecordIncome("MarketSell", ActivePlayDayTracker.ActiveDayIncomeThreshold);
+                var played = DailySettlementCoordinator.Settle(2, passive, building, finance);
+                Assert.IsTrue(played.realPlayDay);
+                Assert.AreEqual(3, played.goodsProduced);
+                CollectionAssert.AreEqual(
+                    new[] { "ActiveDayCheck", "DebtPaydown", "Income", "Opex", "Installment", "OverdueDays", "ApeCheck", "ResetDailyTallies" },
+                    DailySettlementCoordinator.LastOrder);
+                Assert.AreEqual(3, bag.CountItem("HR000", "WoodLog"));
+                ledger.RecordIncome("MarketSell", ActivePlayDayTracker.ActiveDayIncomeThreshold);
+                Assert.IsFalse(DailySettlementCoordinator.Settle(2, passive, building, finance).settled);
+                Assert.AreEqual(3, bag.CountItem("HR000", "WoodLog"));
+            }
+            finally
+            {
+                HeroInventorySystem.ClearInstanceForTests();
+                BuildingProduction.Forget();
+            }
         }
 
         [Test]

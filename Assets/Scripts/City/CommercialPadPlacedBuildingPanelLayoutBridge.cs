@@ -13,11 +13,16 @@ namespace FantasyMerchant.City
         public const float BodyAnchoredY = 14f;
         public const float FooterHeight = 52f;
         public const float FooterAnchoredY = -198f;
+        /// <summary>The button of a house that has something for the hero stands between the text and the other buttons.</summary>
+        public const float ServiceAnchoredY = -147f;
+        public const float ServiceHeight = 42f;
+        private const float ServiceRoom = 40f;
 
         public static void ApplyExpandedLayout(
             RectTransform panelRoot,
             RectTransform bodyRect,
-            RectTransform footerRect)
+            RectTransform footerRect,
+            bool withService = false)
         {
             if (panelRoot != null)
             {
@@ -26,8 +31,9 @@ namespace FantasyMerchant.City
 
             if (bodyRect != null)
             {
-                bodyRect.sizeDelta = new Vector2(400f, BodyHeight);
-                bodyRect.anchoredPosition = new Vector2(0f, BodyAnchoredY);
+                float less = withService ? ServiceRoom : 0f;
+                bodyRect.sizeDelta = new Vector2(400f, BodyHeight - less);
+                bodyRect.anchoredPosition = new Vector2(0f, BodyAnchoredY + less * 0.5f);
             }
 
             if (footerRect != null)

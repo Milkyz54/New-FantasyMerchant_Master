@@ -155,12 +155,19 @@ namespace FantasyMerchant.Combat.Dungeon
         private bool recovered;
         public HeroSwing(float attack)
         {
-            damage = Damage(hero, attack, hero == "HR005" ? Random.value : 1f);
+            damage = Damage(hero, attack, Random.value, CriticalChance(hero,
+                FantasyMerchant.City.BuildingCityBuffP2RuntimeStore.CritPercent + FoodBuffRuntimeBridge.GetCritPercentBonus(), FantasyMerchant.City.BuildingCityBuffP2RuntimeStore.AllStatsPercent));
         }
 
         public static float Interval(string id, float seconds) => id == "HR002" ? seconds * .8f : seconds;
-        public static float Damage(string id, float attack, float roll) =>
-            attack * (id == "HR003" ? 1.15f : id == "HR005" && roll < .25f ? 1.5f : 1f);
+
+        /// <summary>How often a blow is critical and does half as much again: the Assassin's own quarter, what the town and food add, and AM006's tenth on top.</summary>
+        public static float CriticalChance(string id, int morePercent = 0, int allPercent = 0) =>
+            ((id == "HR005" ? .25f : 0f) + Mathf.Max(0, morePercent) / 100f) * (1f + Mathf.Max(0, allPercent) / 100f);
+
+        public static float Damage(string id, float attack, float roll) => Damage(id, attack, roll, CriticalChance(id));
+        public static float Damage(string id, float attack, float roll, float chance) =>
+            attack * (id == "HR003" ? 1.15f : 1f) * (roll < chance ? 1.5f : 1f);
 
         public void Hit(IHittable target)
         {

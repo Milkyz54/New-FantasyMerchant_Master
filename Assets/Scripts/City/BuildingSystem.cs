@@ -59,6 +59,8 @@ namespace FantasyMerchant.City
             public int cumulativeInvestGold;
             /// <summary>The day it was placed, for a building that lasts a number of days (RD001 "30d").</summary>
             public int placedDay;
+            /// <summary>How far a workshop is with its goods, in days (BuildingProduction).</summary>
+            public float workDays;
         }
 
         private void Awake()
@@ -1030,7 +1032,8 @@ namespace FantasyMerchant.City
                     placementSceneName = p.placementSceneName,
                     isDamaged = p.isDamaged,
                     cumulativeInvestGold = Mathf.Max(0, p.cumulativeInvestGold),
-                    placedDay = p.placedDay
+                    placedDay = p.placedDay,
+                    workDays = p.workDays
                 });
             }
 
@@ -1132,7 +1135,8 @@ namespace FantasyMerchant.City
                     placementSceneName = s.placementSceneName,
                     isDamaged = s.isDamaged,
                     cumulativeInvestGold = Mathf.Max(0, s.cumulativeInvestGold),
-                    placedDay = s.placedDay
+                    placedDay = s.placedDay,
+                    workDays = Mathf.Max(0f, s.workDays)
                 };
                 placed.Add(pb);
                 AddCount(bid, 1);

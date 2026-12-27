@@ -56,6 +56,7 @@ namespace FantasyMerchant.City
         {
             public bool settled;
             public bool realPlayDay;
+            public int goodsProduced;
             public int opexCharged;
             public int opexUnpaidRecordedAsDebt;
             public bool debtPaidBeforeIncome;
@@ -101,6 +102,14 @@ namespace FantasyMerchant.City
                         ? "not a real play day (under the " + ActivePlayDayTracker.ActiveDayIncomeThreshold
                           + " gold threshold)."
                         : "no PassiveIncomeSystem is alive; it was destroyed by a scene load."));
+            }
+
+            // The workshops (PR001–003) are paid in goods, on the same days.
+            int goods = BuildingProduction.WorkADay(result.realPlayDay ? buildings : null, dayIndex);
+            result.goodsProduced = goods;
+            if (goods > 0)
+            {
+                Debug.Log($"[BuildingProduction] {goods} goods made on day {dayIndex}:{BuildingProduction.LineForDay(dayIndex)}");
             }
 
             // The family bonus of AM009 belongs to the same day. Only the two sleep screens paid it, and at

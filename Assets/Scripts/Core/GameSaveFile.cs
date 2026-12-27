@@ -46,6 +46,8 @@ namespace FantasyMerchant.Core
         public int cumulativeInvestGold;
         /// <summary>Day the building was placed, for one that lasts a number of days (RD001). Legacy saves: 0.</summary>
         public int placedDay;
+        /// <summary>How far a workshop is with its goods, in days (PR001–003). Legacy saves: 0.</summary>
+        public float workDays;
     }
 
     /// <summary>V9 J3 — permanent replay high-water mark + last result for one transaction owner.</summary>
