@@ -83,6 +83,8 @@ Food consumed.,已食用。,已食用。,กิน​แล้ว,먹었습니�
 This food has no recovery effect.,这种食物不能恢复。,這種食物不能恢復。,อาหาร​นี้​ไม่​ช่วย​ฟื้นฟู,회복 효과가 없는 음식입니다.,この食べ物では回復しない。,Esta comida no recupera nada.,Эта еда не восстанавливает.,Dit eten herstelt niets.,Dieses Essen stellt nichts wieder her.
 Food buffs: none,食物加成：无,食物加成：無,บัฟ​อาหาร: ไม่มี,음식 효과: 없음,食べ物の効果：なし,Bonus de comida: ninguno,Бонусы еды: нет,Bonus van eten: geen,Essensbonus: keiner
 Food buffs,食物加成,食物加成,บัฟ​อาหาร,음식 효과,食べ物の効果,Bonus de comida,Бонусы еды,Bonus van eten,Essensbonus
+Food and services,食物与服务,食物與服務,อาหาร​และ​บริการ,음식과 서비스,食べ物とサービス,Comida y servicios,Еда и услуги,Eten en diensten,Essen und Dienste
++{0} stamina a minute ({1}s),每分钟体力 +{0}（{1} 秒）,每分鐘體力 +{0}（{1} 秒）,พลัง​กาย +{0} ต่อ​นาที ({1} วิ),분당 기력 +{0} ({1}초),毎分スタミナ +{0}（{1}秒）,+{0} de energía por minuto ({1} s),+{0} выносливости в минуту ({1} с),+{0} energie per minuut ({1} s),+{0} Ausdauer pro Minute ({1} s)
 Buff {0} +{1}% · {2} min,{0}提升 +{1}% · {2} 分钟,{0}提升 +{1}% · {2} 分鐘,เพิ่ม{0} +{1}% · {2} นาที,{0} 상승 +{1}% · {2}분,{0}アップ +{1}% · {2}分,Bonus {0} +{1}% · {2} min,Бонус: {0} +{1}% · {2} мин,Bonus {0} +{1}% · {2} min,Bonus {0} +{1}% · {2} Min.
 {0} +{1}% ({2}s),{0} +{1}%（{2} 秒）,{0} +{1}%（{2} 秒）,{0} +{1}% ({2} วิ),{0} +{1}% ({2}초),{0} +{1}%（{2}秒）,{0} +{1}% ({2} s),{0} +{1}% ({2} с),{0} +{1}% ({2} s),{0} +{1}% ({2} s)
 Cannot rest in the dungeon. (Z = sit on Main),地牢里不能休息。（Z = 在家坐下）,地牢裡不能休息。（Z = 在家坐下）,พัก​ใน​ดัน​เจี้ยน​ไม่​ได้ (Z = นั่ง​พัก​ที่​บ้าน),던전에서는 쉴 수 없습니다. (Z = 집에서 앉기),ダンジョンでは休めない。（Z = 家で座る）,No puedes descansar en la mazmorra. (Z = sentarse en casa),В подземелье отдыхать нельзя. (Z = сесть дома),Rusten kan niet in de kerker. (Z = thuis zitten),Im Dungeon kannst du nicht rasten. (Z = zu Hause sitzen)

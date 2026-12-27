@@ -54,7 +54,11 @@ namespace FantasyMerchant.Player
 
         public int Level => Mathf.Max(1, level);
         public float MaxHp => maxHp;
-        public float MaxStamina => maxStamina;
+        /// <summary>With what the town's parks and a massage add to it.</summary>
+        public float MaxStamina => staminaScale == 1f ? maxStamina : Mathf.Round(maxStamina * staminaScale);
+        /// <summary>The hero's own, without them.</summary>
+        public float PlainMaxStamina => maxStamina;
+        private float staminaScale = 1f;
         public float Attack =>
             Mathf.Max(0f, attack + _heroAttackExtra - EquipmentBrokenGearRules.GetAttackOfBrokenWornGear()) *
             (1f + _heroAttackPercent / 100f) *
@@ -74,10 +78,27 @@ namespace FantasyMerchant.Player
             _cityAmusementDefPercent = Mathf.Max(0, defPercent);
             _cityAmusementCritPercent = Mathf.Max(0, critPercent);
             _cityAmusementAllStatsPercent = Mathf.Max(0, allStatsPercentLast);
+            StretchStamina();
         }
+
+        private static float StaminaScale() =>
+            (1f + (City.BuildingCityBuffP2RuntimeStore.StaminaPercent + FoodBuffRuntimeBridge.PercentOf(FoodBuffStatKind.Stamina)) / 100f) *
+            (1f + City.BuildingCityBuffP2RuntimeStore.AllStatsPercent / 100f);
+
+        /// <summary>The bar grows and shrinks with the town and after a massage. A full bar stays full; otherwise the hero keeps what they have.</summary>
+        public void StretchStamina()
+        {
+            float now = StaminaScale();
+            if (Mathf.Approximately(now, staminaScale)) return;
+            bool wasFull = currentStamina >= MaxStamina - 0.5f;
+            staminaScale = now;
+            currentStamina = wasFull ? MaxStamina : Mathf.Min(currentStamina, MaxStamina);
+            OnStaminaChanged?.Invoke(currentStamina, MaxStamina);
+        }
+
         public string PlayerHeroId => playerHeroId;
         public int CurrentHp => Mathf.RoundToInt(Mathf.Clamp(currentHp, 0f, maxHp));
-        public float CurrentStamina => Mathf.Clamp(currentStamina, 0f, maxStamina);
+        public float CurrentStamina => Mathf.Clamp(currentStamina, 0f, MaxStamina);
         public float CurrentStaminaRaw => currentStamina;
 
         private void Awake()
@@ -90,10 +111,11 @@ namespace FantasyMerchant.Player
 
             if (maxHp <= 0f) maxHp = 100f;
             currentHp = maxHp;
-            currentStamina = Mathf.Clamp(currentStamina, 0f, maxStamina);
+            staminaScale = StaminaScale();
+            currentStamina = Mathf.Clamp(currentStamina, 0f, MaxStamina);
 
             OnHpChanged?.Invoke(currentHp, maxHp);
-            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+            OnStaminaChanged?.Invoke(currentStamina, MaxStamina);
             UpdateHpBar();
         }
 
@@ -115,16 +137,16 @@ namespace FantasyMerchant.Player
             if (topUpToNewMax)
             {
                 currentHp = maxHp;
-                currentStamina = maxStamina;
+                currentStamina = MaxStamina;
             }
             else
             {
                 currentHp = Mathf.Clamp(currentHp, 0f, maxHp);
-                currentStamina = Mathf.Clamp(currentStamina, 0f, maxStamina);
+                currentStamina = Mathf.Clamp(currentStamina, 0f, MaxStamina);
             }
 
             OnHpChanged?.Invoke(currentHp, maxHp);
-            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+            OnStaminaChanged?.Invoke(currentStamina, MaxStamina);
             UpdateHpBar();
         }
 
@@ -134,9 +156,9 @@ namespace FantasyMerchant.Player
             maxHp = Mathf.Max(1f, newMaxHp);
             maxStamina = Mathf.Max(1f, newMaxStamina);
             currentHp = Mathf.Clamp(newCurrentHp, 0f, maxHp);
-            currentStamina = Mathf.Clamp(newCurrentStamina, 0f, maxStamina);
+            currentStamina = Mathf.Clamp(newCurrentStamina, 0f, MaxStamina);
             OnHpChanged?.Invoke(currentHp, maxHp);
-            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+            OnStaminaChanged?.Invoke(currentStamina, MaxStamina);
             UpdateHpBar();
         }
 
@@ -247,8 +269,8 @@ namespace FantasyMerchant.Player
         public void RestoreStaminaPercent(float percent)
         {
             float clamped = Mathf.Clamp01(percent);
-            currentStamina = Mathf.Clamp(currentStamina + (maxStamina * clamped), 0f, maxStamina);
-            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+            currentStamina = Mathf.Clamp(currentStamina + (MaxStamina * clamped), 0f, MaxStamina);
+            OnStaminaChanged?.Invoke(currentStamina, MaxStamina);
             // Keep legacy callsites behavior: no UI update method anymore.
         }
 
@@ -258,7 +280,7 @@ namespace FantasyMerchant.Player
         {
             float safeAmount = Mathf.Max(0f, amount);
             currentStamina = Mathf.Max(0f, currentStamina - safeAmount);
-            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+            OnStaminaChanged?.Invoke(currentStamina, MaxStamina);
             if (currentStamina <= 0f)
             {
                 OnStaminaDepleted?.Invoke();
@@ -268,8 +290,8 @@ namespace FantasyMerchant.Player
         public void RestoreStamina(float amount)
         {
             float safeAmount = Mathf.Max(0f, amount);
-            currentStamina = Mathf.Min(maxStamina, currentStamina + safeAmount);
-            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+            currentStamina = Mathf.Min(MaxStamina, currentStamina + safeAmount);
+            OnStaminaChanged?.Invoke(currentStamina, MaxStamina);
         }
 
         /// <param name="isAttack">Armor wears by one for each attack; a burning floor is not one.</param>
@@ -293,6 +315,7 @@ namespace FantasyMerchant.Player
             safeAmount = FoodBuffRuntimeBridge.ApplyDefReduction(safeAmount);
             safeAmount = EquipmentDefenseDamageBridge.ApplyReduction(safeAmount);
             safeAmount = HeroStatsAndRingsRules.ScaleDamageTaken(safeAmount);
+            safeAmount = City.BuildingCityBuffDefenseBridge.Soften(safeAmount, _cityAmusementDefPercent, _cityAmusementAllStatsPercent);
             if (safeAmount <= 0)
             {
                 return;
@@ -443,9 +466,9 @@ namespace FantasyMerchant.Player
             if (col != null) col.enabled = true;
             if (controller != null) controller.enabled = true;
 
-            currentStamina = maxStamina;
+            currentStamina = MaxStamina;
             currentHp = Mathf.Max(1f, maxHp);
-            OnStaminaChanged?.Invoke(currentStamina, maxStamina);
+            OnStaminaChanged?.Invoke(currentStamina, MaxStamina);
 
             if (dailyCycleSystem == null)
             {

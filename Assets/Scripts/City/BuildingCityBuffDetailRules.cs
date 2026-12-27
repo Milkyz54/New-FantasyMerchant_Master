@@ -148,6 +148,11 @@ namespace FantasyMerchant.City
                 lines.Add($"  • Crit +{caps.critPercent}% max");
             }
 
+            if (caps.staminaPercent > 0)
+            {
+                lines.Add($"  • Stamina +{caps.staminaPercent}% max");
+            }
+
             if (caps.staminaRegenFlat > 0)
             {
                 lines.Add($"  • Stamina regen +{caps.staminaRegenFlat}/hour max");

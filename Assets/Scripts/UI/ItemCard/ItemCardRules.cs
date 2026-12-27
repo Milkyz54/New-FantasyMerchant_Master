@@ -113,7 +113,7 @@ namespace FantasyMerchant.UI
             "Upgrade tier" or "Buff Crit" => "star",
             "Durability" => "hammer",
             "Footprint" => "plan",
-            "Income/day" => "up",
+            "Income/day" or "Goods/day" => "up",
             "Opex/day" => "down",
             "Payback" => "days",
             "Effect" or "Also" => "plus",

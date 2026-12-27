@@ -1,3 +1,4 @@
+using FantasyMerchant.Economy;
 using FantasyMerchant.Player;
 using FantasyMerchant.Utilities;
 using TMPro;
@@ -20,6 +21,10 @@ namespace FantasyMerchant.City
         private Button upgradeButton;
         private Button storeButton;
         private Button closeButton;
+        private Button serviceButton;
+        private string served;
+        private float servedUntil, nextLook;
+        private const float ServedSeconds = 1.6f, LookSeconds = 0.2f;
         private CommercialPadPlacedBuildingPick boundPick;
 
         public static CommercialPadPlacedBuildingPanel EnsureInstance()
@@ -38,6 +43,7 @@ namespace FantasyMerchant.City
 
         public void Open(CommercialPadPlacedBuildingPick pick)
         {
+            servedUntil = 0f;
             boundPick = pick;
             if (boundPick != null
                 && string.IsNullOrWhiteSpace(boundPick.InstanceGuid)
@@ -97,6 +103,13 @@ namespace FantasyMerchant.City
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 Close();
+                return;
+            }
+
+            // The hero gets tired and rested, and gold comes and goes, while the window is open.
+            if (Time.unscaledTime >= nextLook)
+            {
+                RefreshService();
             }
         }
 
@@ -135,6 +148,9 @@ namespace FantasyMerchant.City
                 14,
                 FontStyles.Normal);
             bodyText.enableWordWrapping = true;
+            bodyText.fontSizeMin = 12f;
+            bodyText.fontSizeMax = 14f;
+            bodyText.enableAutoSizing = true;
             bodyText.overflowMode = TextOverflowModes.Overflow;
 
             GameObject footer = new GameObject("Footer");
@@ -150,7 +166,49 @@ namespace FantasyMerchant.City
             upgradeButton.onClick.AddListener(OnUpgradeClicked);
             storeButton.onClick.AddListener(OnStoreClicked);
             closeButton.onClick.AddListener(Close);
+
+            serviceButton = CreateButton(panelRoot.transform, "ServiceButton", string.Empty, new Vector2(0f, CommercialPadPlacedBuildingPanelLayoutBridge.ServiceAnchoredY));
+            serviceButton.GetComponent<Image>().color = new Color(0.24f, 0.55f, 0.3f, 1f);
+            ((RectTransform)serviceButton.transform).sizeDelta = new Vector2(378f, CommercialPadPlacedBuildingPanelLayoutBridge.ServiceHeight);
+            serviceButton.GetComponentInChildren<TextMeshProUGUI>().rectTransform.sizeDelta = new Vector2(362f, 30f);
+            serviceButton.onClick.AddListener(OnServiceClicked);
+            serviceButton.gameObject.SetActive(false);
             panelRoot.SetActive(false);
+        }
+
+        /// <summary>What a Tavern, a Hotel or a bath has for the hero: its price, why not now, and for a moment what it did.</summary>
+        private void RefreshService()
+        {
+            nextLook = Time.unscaledTime + LookSeconds;
+            if (serviceButton == null)
+            {
+                return;
+            }
+
+            BuildingServices.Service service = null;
+            bool has = boundPick != null && BuildingServices.TryGet(boundPick.BuildingId, out service);
+            serviceButton.gameObject.SetActive(has);
+            if (!has)
+            {
+                return;
+            }
+
+            bool just = Time.unscaledTime < servedUntil;
+            bool ruins = BuildingSystem.Instance != null && BuildingSystem.Instance.IsPlacedDamaged(boundPick.InstanceGuid);
+            string why = just ? null : BuildingServices.Refusal(service, PlayerStats.Instance, LedgerSystem.Instance != null ? LedgerSystem.Instance.Gold : 0, ruins);
+            serviceButton.interactable = !just && why == null;
+            serviceButton.GetComponentInChildren<TextMeshProUGUI>().text = just ? served : why == null ? $"{service.Button} ({service.Cost}G)" : $"{service.Button}: {why}";
+        }
+
+        private void OnServiceClicked()
+        {
+            if (boundPick != null && BuildingServices.TryUse(boundPick.BuildingId, out string told))
+            {
+                served = told;
+                servedUntil = Time.unscaledTime + ServedSeconds;
+            }
+
+            Refresh();
         }
 
         private void Refresh()
@@ -177,6 +235,7 @@ namespace FantasyMerchant.City
             }
 
             EnsureExpandedLayout();
+            RefreshService();
 
             if (upgradeButton != null && boundPick != null)
             {
@@ -254,7 +313,8 @@ namespace FantasyMerchant.City
             CommercialPadPlacedBuildingPanelLayoutBridge.ApplyExpandedLayout(
                 panelRoot.GetComponent<RectTransform>(),
                 bodyText.rectTransform,
-                footer != null ? footer.GetComponent<RectTransform>() : null);
+                footer != null ? footer.GetComponent<RectTransform>() : null,
+                boundPick != null && BuildingServices.TryGet(boundPick.BuildingId, out _));
         }
 
         private void EnsureStoreButtonExists()

@@ -106,6 +106,25 @@ namespace FantasyMerchant.Tests.PlayMode
         private Camera eye;
 
         // The screen most people have. In the small one of a test run the letters are larger than the windows were made for.
+        [UnityTest]
+        public IEnumerator ServiceButtons_FitInEveryLanguage()
+        {
+            yield return Go("CityIndoor");
+            var panel = CommercialPadPlacedBuildingPanel.EnsureInstance();
+            var wrong = new List<string>();
+            Assert.AreEqual(7, BuildingServices.All.Count());
+            foreach (var service in BuildingServices.All)
+            {
+                panel.Open(CommercialPadPlacedBuildingPick.Commercial(service.BuildingId, null, null));
+                yield return Frames(3);
+                var root = GameObject.Find("CommercialPadPanelRoot").transform;
+                Assert.IsTrue(root.Find("ServiceButton").gameObject.activeInHierarchy, service.BuildingId);
+                yield return IsTidyInEveryLanguage(root, service.BuildingId, wrong);
+                panel.Close();
+            }
+            Assert.That(wrong, Is.Empty);
+        }
+
         private IEnumerator OnAWholeScreen(Component window)
         {
             eye = new GameObject("Eye").AddComponent<Camera>();

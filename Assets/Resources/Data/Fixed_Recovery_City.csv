@@ -1,6 +1,9 @@
-Service ID,Service Name,Effect,Fatigue Reduce,Stamina Restore,Cost,Duration,Notes
-SE001,Hot Spring Bath,Fast recovery,-40,50,25,3,mid-tier
-SV001,Tavern,Basic recovery,-25,30,10,2,early game
-SV002,Restaurant,Reduce fatigue + buff,-20,20,15,2,ATK support
-SE002,Premium Spa,Full recovery,-70,100,60,5,late game
-EV001,Festival Event,Clear fatigue,-100,80,0,1,event only
+Service ID,Service Name,Effect,Fatigue Reduce,Stamina Restore,Cost,Duration,Notes,Button,Full,Over Minutes,Buff,Buff Percent,Buff Minutes,Sound
+SE001,Hot Spring Bath,Fast recovery,-40,50,25,3,mid-tier,Bathe,0,0,,0,0,splash
+SV001,Tavern,Basic recovery,-25,30,10,2,early game,Eat and rest,0,0,,0,0,eat
+SV002,Restaurant,Reduce fatigue + buff,-20,20,15,2,ATK support,Eat,0,0,ATK,8,5,eat
+SV003,Café,Steady recovery,0,90,20,0,trial price,Have a coffee,0,3,,0,0,drink
+SV004,Hotel,Full recovery,0,0,80,0,trial price,Take a room,1,0,,0,0,door
+SE002,Premium Spa,Full recovery,-70,100,60,5,late game,Have a massage,0,0,Stamina,20,5,splash
+SE003,Recovery Center,Full recovery + buff,0,0,100,0,trial price,Get well,1,0,DEF,10,10,shine
+EV001,Festival Event,Clear fatigue,-100,80,0,1,event only,,0,0,,0,0,

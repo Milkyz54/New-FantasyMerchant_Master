@@ -27,7 +27,7 @@ namespace FantasyMerchant.Player
                 currentHp = stats.CurrentHp,
                 currentStamina = stats.CurrentStamina,
                 maxHp = stats.MaxHp,
-                maxStamina = stats.MaxStamina
+                maxStamina = stats.PlainMaxStamina
             };
         }
 

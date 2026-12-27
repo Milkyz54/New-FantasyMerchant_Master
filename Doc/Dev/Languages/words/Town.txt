@@ -76,6 +76,7 @@ Happiness +{0} max|幸福度最多 +{0}|ความสุขสูงสุด 
 ATK +{0}% max|攻击最多 +{0}%|โจมตีสูงสุด +{0}%|공격 최대 +{0}%|攻撃 最大 +{0}%|Ataque +{0}% máx.|Атака макс. +{0}%|Aanval max. +{0}%|Angriff max. +{0}%
 DEF +{0}% max|防御最多 +{0}%|ป้องกันสูงสุด +{0}%|방어 최대 +{0}%|防御 最大 +{0}%|Defensa +{0}% máx.|Защита макс. +{0}%|Verdediging max. +{0}%|Abwehr max. +{0}%
 Crit +{0}% max|暴击最多 +{0}%|คริติคอลสูงสุด +{0}%|치명타 최대 +{0}%|会心 最大 +{0}%|Crítico +{0}% máx.|Крит макс. +{0}%|Kritiek max. +{0}%|Kritisch max. +{0}%
+Stamina +{0}% max|体力最多 +{0}%|พลังกายสูงสุด +{0}%|기력 최대 +{0}%|スタミナ 最大 +{0}%|Energía +{0}% máx.|Выносливость макс. +{0}%|Energie max. +{0}%|Ausdauer max. +{0}%
 Stamina regen +{0}/hour max|体力恢复最多 +{0}/小时|ฟื้นพลังกายสูงสุด +{0}/ชั่วโมง|기력 회복 최대 +{0}/시간|スタミナ回復 最大 +{0}/時間|Energía +{0}/hora máx.|Выносливость макс. +{0}/час|Energieherstel max. +{0}/uur|Ausdauer max. +{0}/Stunde
 Tourism +{0}% max|旅游最多 +{0}%|การท่องเที่ยวสูงสุด +{0}%|관광 최대 +{0}%|観光 最大 +{0}%|Turismo +{0}% máx.|Туризм макс. +{0}%|Toerisme max. +{0}%|Tourismus max. +{0}%
 Move speed +{0}% max|移动速度最多 +{0}%|ความเร็วเดินสูงสุด +{0}%|이동 속도 최대 +{0}%|移動速度 最大 +{0}%|Velocidad +{0}% máx.|Скорость макс. +{0}%|Loopsnelheid max. +{0}%|Lauftempo max. +{0}%
@@ -91,7 +92,7 @@ Not active:|未生效：|ยังไม่ทำงาน:|미적용:|未発動
 Requires: {0}|需要：{0}|ต้องมี: {0}|필요: {0}|必要：{0}|Requiere: {0}|Нужно: {0}|Nodig: {0}|Benötigt: {0}
 +{0}% home income (up to {1} homes per cafe)|住宅收入 +{0}%（每间咖啡馆最多 {1} 座住宅）|รายได้บ้าน +{0}% (คาเฟ่ละไม่เกิน {1} หลัง)|주택 수입 +{0}% (카페당 최대 {1}채)|住宅の収入 +{0}%（カフェ1軒につき{1}軒まで）|+{0}% ingresos de casas (hasta {1} por café)|+{0}% дохода домов (до {1} на кафе)|+{0}% inkomsten huizen (max. {1} per café)|+{0}% Hauseinnahmen (bis zu {1} je Café)
 +{0} happiness, +{1}% market income|幸福度 +{0}，市场收入 +{1}%|ความสุข +{0} รายได้ตลาด +{1}%|행복도 +{0}, 시장 수입 +{1}%|幸福度 +{0}、市場の収入 +{1}%|+{0} felicidad, +{1}% ingresos del mercado|+{0} счастья, +{1}% дохода рынка|+{0} geluk, +{1}% marktinkomsten|+{0} Glück, +{1}% Markteinnahmen
-+{0}% lab income|实验室收入 +{0}%|รายได้ห้องทดลอง +{0}%|연구소 수입 +{0}%|研究所の収入 +{0}%|+{0}% ingresos del laboratorio|+{0}% дохода лаборатории|+{0}% inkomsten laboratorium|+{0}% Laboreinnahmen
++{0}% lab speed|研究所速度 +{0}%|ห้องทดลองเร็วขึ้น {0}%|연구소 속도 +{0}%|研究所の速さ +{0}%|+{0}% de velocidad del laboratorio|Скорость лаборатории +{0}%|+{0}% labsnelheid|Labor +{0}% schneller
 +{0}% tourism (city, once)|旅游 +{0}%（全城，一次）|การท่องเที่ยว +{0}% (ทั้งเมือง ครั้งเดียว)|관광 +{0}% (도시 전체, 1회)|観光 +{0}%（まち全体、1回）|+{0}% turismo (ciudad, una vez)|+{0}% туризма (город, один раз)|+{0}% toerisme (stad, eenmalig)|+{0}% Tourismus (Stadt, einmal)
 +{0} stamina/h (total cap 30/h)|体力 +{0}/小时（总上限 30）|พลังกาย +{0}/ชม. (รวมไม่เกิน 30)|기력 +{0}/시간 (합계 최대 30)|スタミナ +{0}/時（合計30まで）|+{0} energía/h (máx. total 30/h)|+{0} вынослив./ч (всего до 30/ч)|+{0} energie/u (totaal max. 30/u)|+{0} Ausdauer/h (gesamt max. 30/h)
 +{0}% city building income (once)|城市建筑收入 +{0}%（一次）|รายได้อาคารในเมือง +{0}% (ครั้งเดียว)|도시 건물 수입 +{0}% (1회)|まちの建物の収入 +{0}%（1回）|+{0}% ingresos de edificios (una vez)|+{0}% дохода зданий (один раз)|+{0}% inkomsten gebouwen (eenmalig)|+{0}% Gebäudeeinnahmen (einmal)
@@ -130,6 +131,21 @@ Need Lv {0}|需要等级 {0}|ต้องเลเวล {0}|레벨 {0} 필요|�
 Need {0}G|需要 {0}G|ต้องมี {0}G|{0}G 필요|{0}G 必要|Faltan {0}G|Нужно {0}G|{0}G nodig|{0}G nötig
 Need {0} x{1}|需要{0} x{1}|ต้องมี{0} x{1}|{0} x{1} 필요|{0} x{1} が必要|Necesitas {0} x{1}|Нужно: {0} x{1}|{0} x{1} nodig|{0} x{1} nötig
 Upgrade ({0}G)|升级（{0}G）|อัปเกรด ({0}G)|업그레이드 ({0}G)|アップグレード（{0}G）|Mejorar ({0}G)|Улучшить ({0}G)|Upgraden ({0}G)|Ausbauen ({0}G)
+{0} ({1}G)|{0}（{1}G）|{0} ({1}G)|{0} ({1}G)|{0}（{1}G）|{0} ({1}G)|{0} ({1}G)|{0} ({1}G)|{0} ({1}G)
+Eat and rest|吃饭休息|กินและพัก|먹고 쉬기|食べて休む|Comer y descansar|Поесть и отдохнуть|Eten en rusten|Essen und ausruhen
+Have a coffee|喝杯咖啡|ดื่มกาแฟ|커피 마시기|コーヒーを飲む|Tomar un café|Выпить кофе|Koffie drinken|Kaffee trinken
+Take a room|开个房间|เปิดห้องพัก|방 잡기|部屋を取る|Tomar una habitación|Снять комнату|Kamer nemen|Zimmer nehmen
+Bathe|泡温泉|แช่น้ำแร่|온천욕하기|湯につかる|Bañarse|Искупаться|Baden|Baden
+Have a massage|按摩|นวด|마사지 받기|マッサージを受ける|Darse un masaje|Сделать массаж|Massage nemen|Massage nehmen
+Get well|接受治疗|รักษาตัว|치료받기|治療を受ける|Curarse|Подлечиться|Behandeling nemen|Behandeln lassen
+you are fit and well|你精神饱满|คุณแข็งแรงดีอยู่แล้ว|이미 건강합니다|もう元気いっぱい|ya estás en plena forma|вы и так здоровы|je bent al fit|du bist schon fit
+it still works|效果还在|ยังออกฤทธิ์อยู่|아직 효과가 남았습니다|まだ効いている|aún hace efecto|ещё действует|het werkt nog|es wirkt noch
+stamina is full|体力已满|พลังกายเต็มแล้ว|기력이 가득 찼습니다|スタミナは満タン|energía al máximo|выносливость полна|energie is vol|Ausdauer ist voll
+repair it first|请先修理|ซ่อมก่อน|먼저 수리하세요|先に修理が必要|repáralo antes|сначала почините|eerst repareren|erst reparieren
+not now|现在不行|ตอนนี้ยังไม่ได้|지금은 안 됩니다|今はできない|ahora no|не сейчас|nu niet|jetzt nicht
+Fit and well|精神饱满|แข็งแรงเต็มที่|기운이 넘칩니다|元気いっぱい|En plena forma|Полны сил|Helemaal fit|Topfit
++{0} stamina|体力 +{0}|พลังกาย +{0}|기력 +{0}|スタミナ +{0}|+{0} de energía|+{0} выносливости|+{0} energie|+{0} Ausdauer
++{0} stamina in {1} min|{1} 分钟内体力 +{0}|พลังกาย +{0} ใน {1} นาที|{1}분에 걸쳐 기력 +{0}|{1}分でスタミナ +{0}|+{0} de energía en {1} min|+{0} выносливости за {1} мин|+{0} energie in {1} min|+{0} Ausdauer in {1} min
 Max tier|最高级|ขั้นสูงสุด|최고 단계|最高段階|Nivel máximo|Макс. уровень|Hoogste niveau|Höchste Stufe
 No room to grow|没有扩建空间|ไม่มีที่ว่างให้ขยาย|넓힐 자리 없음|広げる場所がない|Sin sitio para crecer|Нет места для роста|Geen ruimte om te groeien|Kein Platz zum Ausbauen
 If you upgrade:|升级之后：|ถ้าอัปเกรด:|업그레이드하면:|アップグレードすると：|Si lo mejoras:|После улучшения:|Na een upgrade:|Nach dem Ausbau:

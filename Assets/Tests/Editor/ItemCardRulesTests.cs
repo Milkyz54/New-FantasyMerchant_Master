@@ -19,6 +19,13 @@ namespace FantasyMerchant.Tests.Editor
         private static Card Of(params string[] lines) => Read(string.Join("\r\n", lines));
         private static (Shape, string, string)[] Rows(Card card) => card.Rows.Select(r => (r.Shape, r.Words, r.Value)).ToArray();
 
+        [Test]
+        public void WorkshopGoods_HaveTheDailyIncomeIcon()
+        {
+            Card card = Of("Goods/day 18 G · Opex/day 6 G · Payback 10 days");
+            Assert.AreEqual("up", card.Rows.Single(r => r.Words == "Goods/day").Icon);
+        }
+
         private static IEnumerable<string> Lost(string words, Card card)
         {
             string all = string.Join(" ", card.Rows.Select(r => r.Words + " " + r.Value).Append(card.Sort).Append(card.Grade).Append(card.Count));

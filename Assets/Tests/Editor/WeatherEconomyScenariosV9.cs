@@ -451,6 +451,7 @@ namespace FantasyMerchant.Tests.Editor
                 int next = 0, xp = 0, batch = 0;
                 // Everything the run harvests or loots is tracked and sold; loot ids join as they first drop.
                 var carried = new System.Collections.Generic.SortedSet<string> { def.HarvestItemId };
+                foreach (var round in BuildingProduction.All) carried.Add(round.ItemId);
                 int carry = CountCarried(inventory, carried);
                 string damaged = null;
                 // Dive from floor 1 each day, deeper as the days go (DiveFloorCapForDay). No floor-clear gold
@@ -593,6 +594,9 @@ namespace FantasyMerchant.Tests.Editor
                     int due = finance.ActiveLoanDailyInstallment;
                     var result = DailySettlementCoordinator.Settle(day, passive, building, finance);
                     Assert.IsTrue(result.settled);
+                    // The stall sells last night's goods alongside the next day's harvest and loot.
+                    carry += result.goodsProduced;
+                    Assert.AreEqual(carry, CountCarried(inventory, carried), $"Workshop stock on day {day}");
                     int balanceAfter = ledger.Gold;
                     Assert.IsFalse(DailySettlementCoordinator.Settle(day, passive, building, finance).settled);
                     Assert.AreEqual(balanceAfter, ledger.Gold);

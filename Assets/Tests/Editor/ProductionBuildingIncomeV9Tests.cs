@@ -1,4 +1,5 @@
 using FantasyMerchant.City;
+using FantasyMerchant.UI;
 using NUnit.Framework;
 
 namespace FantasyMerchant.Tests.Editor
@@ -16,6 +17,10 @@ namespace FantasyMerchant.Tests.Editor
     /// building that only earns, and leaving room to come back down if the production ever lands.
     /// The point of this file is the window, not the four numbers - those are pinned next door in
     /// <see cref="BuildingDailyIncomeOpexV9Tests"/>.</para>
+    ///
+    /// <para>It has landed for PR001-003 (owner, 2026-12-27; <see cref="BuildingProduction"/>): their gold is back to zero as §9.4
+    /// says, and what they make must be worth its keep (§9.4 "คือต้นทุนที่ผลผลิตต้องคุ้มค่า"). They are paid in goods now, not less, so
+    /// their window is the one of §9.3 again. WT001 still makes nothing and keeps its gold.</para>
     /// </summary>
     public sealed class ProductionBuildingIncomeV9Tests
     {
@@ -27,6 +32,18 @@ namespace FantasyMerchant.Tests.Editor
         [TestCase("PR001")]
         [TestCase("PR002")]
         [TestCase("PR003")]
+        public void AWorkshop_IsPaidInGoods_ThatAreWorthTheirKeep(string buildingId)
+        {
+            BuildingEntryJson def = Read(buildingId);
+            Assert.AreEqual(0, def.incomePerDay, $"{buildingId} is paid twice, in goods and in gold.");
+            int goods = BuildingDailyEconomicsDisplayRules.ResolveGoodsPerDay(def);
+            Assert.Greater(goods, def.opexPerDay, $"{buildingId} costs more upkeep ({def.opexPerDay}) than its goods are worth ({goods}).");
+
+            int paybackDays = PaybackDays(def.npcBuyPrice, goods - def.opexPerDay);
+            Assert.AreEqual(paybackDays, BuildingDailyEconomicsDisplayRules.ResolvePaybackDays(def), "the shop tells something else");
+            Assert.That(paybackDays, Is.InRange(16, 21), $"{buildingId} pays back in {paybackDays} days; §9.3 wants 16-21.");
+        }
+
         [TestCase("WT001")]
         public void TheyEarn_AndTheEarningBeatsTheirUpkeep(string buildingId)
         {
@@ -43,9 +60,6 @@ namespace FantasyMerchant.Tests.Editor
                 $"{buildingId} costs more upkeep ({def.opexPerDay}) than it earns ({def.incomePerDay}).");
         }
 
-        [TestCase("PR001")]
-        [TestCase("PR002")]
-        [TestCase("PR003")]
         [TestCase("WT001")]
         public void TheyPayThemselvesBack_SlowerThanABuildingThatOnlyEarns(string buildingId)
         {

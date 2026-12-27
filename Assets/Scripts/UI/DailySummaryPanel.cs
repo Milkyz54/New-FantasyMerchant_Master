@@ -283,6 +283,7 @@ namespace FantasyMerchant.UI
                 $"Items collected: {Mathf.Max(0, itemsCollected)}\n" +
                 $"Dungeons cleared: {Mathf.Max(0, dungeonsCleared)}" +
                 familyTourismLine +
+                City.BuildingProduction.LineForDay(dayNumber) +
                 spouseGiftLine +
                 bossLootLine +
                 farmHarvestLine +

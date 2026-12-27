@@ -177,7 +177,7 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void LabAndClinic_AddOnlyLabIncomeToLedger()
+        public void ALaboratory_AddsNoGoldToTheLedger_WithOrWithoutItsNeighbour()
         {
             var synergy = buildingGo.AddComponent<BuildingSynergySystem>();
             try
@@ -189,11 +189,12 @@ namespace FantasyMerchant.Tests.Editor
                 foreach (var p in building.GetPlacedBuildings())
                     rows.Add(new BuildingSynergyPlacementSnapshot(p.instanceGuid, p.buildingId, p.worldX, p.worldY));
                 synergy.Rescan(rows);
-                Assert.AreEqual(159, passive.TickBuildingDbDailyIncome(building));
-                Assert.AreEqual(159, ledger.Gold);
+                Assert.AreEqual(.2f, BuildingSynergyRuntimeStore.IncomeBonus(rows[1].InstanceGuid), .0001f, "the neighbour makes it work faster (BuildingProductionTests)");
+                Assert.AreEqual(EarnerIncomePerDay, passive.TickBuildingDbDailyIncome(building));
+                Assert.AreEqual(EarnerIncomePerDay, ledger.Gold);
                 synergy.Rescan(System.Array.Empty<BuildingSynergyPlacementSnapshot>());
-                Assert.AreEqual(149, passive.TickBuildingDbDailyIncome(building));
-                Assert.AreEqual(308, ledger.Gold);
+                Assert.AreEqual(EarnerIncomePerDay, passive.TickBuildingDbDailyIncome(building));
+                Assert.AreEqual(2 * EarnerIncomePerDay, ledger.Gold);
             }
             finally
             {
@@ -206,9 +207,9 @@ namespace FantasyMerchant.Tests.Editor
         [TestCase("Merchant", "AM001 EC001", 63)]
         [TestCase("Investor", "EC003 EC002", 204)]
         [TestCase("Adventurer", "AM003 AM006", 226)]
-        [TestCase("Automation", "PR003 SE003", 159)]
+        [TestCase("Automation", "PR003 SE003", 100)]        // the laboratory is paid in crystals
         [TestCase("Balanced", "AM002 SV002 AM004 SE001", 195)]
-        [TestCase("PoorManagement", "PR002 WT002", 27)]
+        [TestCase("PoorManagement", "PR002 WT002", 0)]      // and the foundry in steel
         // This layout earns 1,610 before city demand. The first 1,200 plus
         // half of 410 must reach the ledger every day, with no second reduction.
         [TestCase("MinMax", "RS003 SV003 EC003 EC002", 1405)]

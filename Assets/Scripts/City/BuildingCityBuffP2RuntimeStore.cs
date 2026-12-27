@@ -7,6 +7,7 @@ namespace FantasyMerchant.City
         public static int AtkPercent { get; private set; }
         public static int DefPercent { get; private set; }
         public static int CritPercent { get; private set; }
+        public static int StaminaPercent { get; private set; }
         public static int AllStatsPercent { get; private set; }
         public static int TourismPercent { get; private set; }
         public static int SpeedPercent { get; private set; }
@@ -18,6 +19,7 @@ namespace FantasyMerchant.City
             AtkPercent = totals.AtkPercent;
             DefPercent = totals.DefPercent;
             CritPercent = totals.CritPercent;
+            StaminaPercent = totals.StaminaPercent;
             AllStatsPercent = totals.AllStatsPercent;
             TourismPercent = totals.TourismPercent;
             SpeedPercent = totals.SpeedPercent;
@@ -30,6 +32,7 @@ namespace FantasyMerchant.City
             AtkPercent = 0;
             DefPercent = 0;
             CritPercent = 0;
+            StaminaPercent = 0;
             AllStatsPercent = 0;
             TourismPercent = 0;
             SpeedPercent = 0;

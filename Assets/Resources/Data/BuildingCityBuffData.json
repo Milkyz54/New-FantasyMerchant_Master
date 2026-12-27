@@ -5,6 +5,7 @@
     "atkPercent": 25,
     "defPercent": 20,
     "critPercent": 15,
+    "staminaPercent": 30,
     "staminaRegenFlat": 30,
     "happinessFlat": 40,
     "allStatsPercent": 10,

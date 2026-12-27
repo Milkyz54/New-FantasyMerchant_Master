@@ -10,7 +10,11 @@ namespace FantasyMerchant.Hero
         ATK,
         DEF,
         Speed,
-        Crit
+        Crit,
+        /// <summary>More room for stamina, in percent: a massage.</summary>
+        Stamina,
+        /// <summary>Stamina that comes back every minute, in points: coffee.</summary>
+        Refresh
     }
 
     [Serializable]
@@ -40,6 +44,8 @@ namespace FantasyMerchant.Hero
         public FoodBuffStatKind Stat;
         public int Percent;
         public float ExpiresAt;
+        /// <summary>It was given in a house of the town, not eaten out of the bag.</summary>
+        public bool OfAHouse;
     }
 
     /// <summary>§FC-D — timed food buffs (stack across stats · refresh same stat).</summary>
@@ -66,6 +72,7 @@ namespace FantasyMerchant.Hero
             }
 
             GameObject host = new GameObject("__FoodBuffRuntimeTickHost");
+            UnityEngine.Object.DontDestroyOnLoad(host);
             host.AddComponent<FoodBuffRuntimeTickHost>();
         }
 
@@ -110,6 +117,7 @@ namespace FantasyMerchant.Hero
         public static void ClearForTests()
         {
             Active.Clear();
+            drops = 0;
             ByItemId.Clear();
             dataLoaded = false;
         }
@@ -162,7 +170,6 @@ namespace FantasyMerchant.Hero
                 return;
             }
 
-            float now = Time.time;
             for (int i = 0; i < row.buffs.Length; i++)
             {
                 FoodBuffEffectEntryJson buff = row.buffs[i];
@@ -171,30 +178,59 @@ namespace FantasyMerchant.Hero
                     continue;
                 }
 
-                int percent = Mathf.Max(0, buff.percent);
-                float duration = Mathf.Max(1, buff.durationSeconds);
-                if (Active.TryGetValue(kind, out FoodBuffActiveEntry existing))
-                {
-                    if (percent >= existing.Percent)
-                    {
-                        existing.Percent = percent;
-                    }
-
-                    existing.ExpiresAt = now + duration;
-                    Active[kind] = existing;
-                }
-                else
-                {
-                    Active[kind] = new FoodBuffActiveEntry
-                    {
-                        Stat = kind,
-                        Percent = percent,
-                        ExpiresAt = now + duration
-                    };
-                }
+                Put(kind, Mathf.Max(0, buff.percent), Mathf.Max(1, buff.durationSeconds), false);
             }
 
             OnBuffsChanged?.Invoke();
+        }
+
+        /// <summary>What a house of the town gives for a while (BuildingServices).</summary>
+        public static void Give(FoodBuffStatKind kind, int percent, float seconds)
+        {
+            Put(kind, Mathf.Max(0, percent), Mathf.Max(1f, seconds), true);
+            OnBuffsChanged?.Invoke();
+        }
+
+        // The stronger one of two counts, and a short meal does not cut off a long one.
+        private static void Put(FoodBuffStatKind kind, int percent, float seconds, bool ofAHouse)
+        {
+            Tick();
+            Active.TryGetValue(kind, out FoodBuffActiveEntry entry);
+            entry.Stat = kind;
+            entry.Percent = Mathf.Max(entry.Percent, percent);
+            entry.ExpiresAt = Mathf.Max(entry.ExpiresAt, Time.time + seconds);
+            entry.OfAHouse |= ofAHouse;
+            Active[kind] = entry;
+            if (kind == FoodBuffStatKind.Refresh)
+            {
+                lastRefresh = Time.time;
+                drops = 0;
+            }
+        }
+
+        /// <summary>How strong an effect is now; 0 if there is none.</summary>
+        public static int PercentOf(FoodBuffStatKind kind) => GetPercent(kind);
+
+        private static double drops;
+        private static float lastRefresh;
+
+        /// <summary>Stamina that comes bit by bit, in whole points.</summary>
+        internal static void Drip(float seconds)
+        {
+            if (!Active.TryGetValue(FoodBuffStatKind.Refresh, out var coffee) || seconds <= 0) return;
+            drops += coffee.Percent * (double)seconds / 60.0;
+            int whole = (int)Math.Floor(drops + 1e-7);
+            if (whole <= 0)
+            {
+                return;
+            }
+
+            drops -= whole;
+            PlayerStats hero = PlayerStats.Instance;
+            if (hero && hero.CurrentHp > 0)
+            {
+                hero.RestoreStamina(whole);
+            }
         }
 
         public static void Tick()
@@ -205,6 +241,14 @@ namespace FantasyMerchant.Hero
             }
 
             float now = Time.time;
+            // Count the last fraction of a frame before expiry, even if a UI query ticks first.
+            if (Active.TryGetValue(FoodBuffStatKind.Refresh, out var coffee))
+            {
+                float until = Mathf.Min(now, coffee.ExpiresAt);
+                float elapsed = until - lastRefresh;
+                lastRefresh = until;
+                Drip(elapsed);
+            }
             bool changed = false;
             FoodBuffStatKind[] keys = new FoodBuffStatKind[Active.Count];
             Active.Keys.CopyTo(keys, 0);
@@ -271,13 +315,15 @@ namespace FantasyMerchant.Hero
             }
 
             var parts = new List<string>();
+            bool houses = false;
             foreach (KeyValuePair<FoodBuffStatKind, FoodBuffActiveEntry> pair in Active)
             {
                 int sec = Mathf.Max(0, Mathf.CeilToInt(pair.Value.ExpiresAt - Time.time));
-                parts.Add($"{pair.Key} +{pair.Value.Percent}% ({sec}s)");
+                parts.Add(pair.Key == FoodBuffStatKind.Refresh ? $"+{pair.Value.Percent} stamina a minute ({sec}s)" : $"{pair.Key} +{pair.Value.Percent}% ({sec}s)");
+                houses |= pair.Value.OfAHouse;
             }
 
-            return "Food buffs:\n" + string.Join("\n", parts);
+            return (houses ? "Food and services:\n" : "Food buffs:\n") + string.Join("\n", parts);
         }
 
         private static int GetPercent(FoodBuffStatKind kind)
