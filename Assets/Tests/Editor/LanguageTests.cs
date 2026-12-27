@@ -288,6 +288,8 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual("ก่", Set("ก่"));
             Assert.AreEqual("ที" + (char)0xF720, Set("ที่"));
             Assert.AreEqual("ป" + (char)0xF710 + "า", Set("ป่า"));
+            Assert.AreEqual("ฮ" + (char)0xF702 + "โร่", Set("ฮีโร่"), "the tail of a letter stays in sight too");
+            Assert.AreEqual("ซ" + (char)0xF704 + (char)0xF731 + "อ", Set("ซื้อ"));
             Assert.AreEqual("น" + (char)0xF741 + "ำ", Set("น้ำ"));
             Assert.AreEqual("Bread 3", Set("Bread 3"));
         }

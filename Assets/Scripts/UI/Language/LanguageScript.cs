@@ -5,7 +5,7 @@ namespace FantasyMerchant.UI
 {
     /// <summary>
     /// How the letters of a script stand together. Thai vowels and tones have no place of their own: they stand above or below a letter, higher on top of
-    /// another sign and a little to the left on a letter with a tall stem. The font has a drawing for each of these places (Doc/Dev/PixelArt/letters.py)
+    /// another sign and a little to the left on a letter with a tall stem or a tail. The font has a drawing for each of these places (Doc/Dev/PixelArt/letters.py)
     /// under the private codes from F700 on, and here the right one is chosen. Chinese and Japanese may be broken almost anywhere, which is marked with
     /// blanks that have no width; in Thai these marks stand in the tables, where a word ends.
     /// </summary>
@@ -13,7 +13,8 @@ namespace FantasyMerchant.UI
     {
         public const char Joint = '\u200b';
         private static readonly string Over = new(new[] { '\u0e31', '\u0e34', '\u0e35', '\u0e36', '\u0e37', '\u0e47', '\u0e4c', '\u0e4d' }), Tone = new(new[] { '\u0e48', '\u0e49', '\u0e4a', '\u0e4b' });
-        private static readonly string Under = new(new[] { '\u0e38', '\u0e39', '\u0e3a' }), Tall = new(new[] { '\u0e1b', '\u0e1d', '\u0e1f' });
+        private static readonly string Under = new(new[] { '\u0e38', '\u0e39', '\u0e3a' });
+        private static readonly string Tall = new(new[] { '\u0e1b', '\u0e1d', '\u0e1f', '\u0e0a', '\u0e0b', '\u0e28', '\u0e2a', '\u0e2c', '\u0e2e' });          // three stems, then six tails: hidden under a sign, they would be read as other letters
         private const char Silent = '\u0e4c', Am = '\u0e33';
         private const int OverTall = 0xF700, ToneTall = 0xF710, ToneHigh = 0xF720, SilentHigh = 0xF724, ToneHighTall = 0xF730, SilentHighTall = 0xF734, ToneOnRing = 0xF740, Last = 0xF74F;
         private const string NoStart = "、。，．：；？！…‥」』）】〕》〉々％〜～%,.!?:;)]}’”", NoEnd = "「『（【〔《〈([{‘“$#+−";
