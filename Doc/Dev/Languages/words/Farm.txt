@@ -29,6 +29,7 @@ Bond Lv.{0} ({1}/{2})|亲密度 {0} 级（{1}/{2}）|ความผูกพั
 Bond Lv.{0} {1} ({2}/{3})|亲密度 {0} 级 {1}（{2}/{3}）|ความผูกพัน Lv.{0} {1} ({2}/{3})|유대 Lv.{0} {1} ({2}/{3})|なつき度 Lv.{0} {1}（{2}/{3}）|Vínculo nv. {0} {1} ({2}/{3})|Привязанность, ур. {0} {1} ({2}/{3})|Band niv. {0} {1} ({2}/{3})|Bindung St. {0} {1} ({2}/{3})
 Feed|喂食|ให้อาหาร|먹이 주기|エサをやる|Dar de comer|Накормить|Voeren|Füttern
 Pen not found.|找不到围栏。|ไม่พบคอก|우리를 찾을 수 없습니다.|囲いが見つかりません。|No se encuentra el corral.|Загон не найден.|Hok niet gevonden.|Gehege nicht gefunden.
+{0} (#{1})|{0}（#{1}）|{0} (#{1})|{0} (#{1})|{0}（#{1}）|{0} (#{1})|{0} (#{1})|{0} (#{1})|{0} (#{1})
 Empty|空|ว่าง|비어 있음|空き|Vacío|Пусто|Leeg|Leer
 Needs feed|需要喂食|ต้องให้อาหาร|먹이 필요|エサが必要|Necesita comida|Нужен корм|Heeft voer nodig|Braucht Futter
 Producing… (harvest after enough fed days + sleep)|生产中……（喂够天数并睡觉后可收获）|กำลังผลิต… (เก็บได้เมื่อให้อาหารครบวันและนอนแล้ว)|생산 중… (먹이 일수를 채우고 자면 수확)|生産中……（エサの日数がたまり、寝ると収穫できる）|Produciendo… (recoge tras alimentarlo varios días y dormir)|Готовит продукт… (кормите нужное число дней и спите)|Bezig… (oogsten na genoeg gevoerde dagen en slaap)|Produziert… (nach genug Futtertagen und Schlaf abholen)

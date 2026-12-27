@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Hero;
 using FantasyMerchant.Inventory;
@@ -49,16 +50,44 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void GetStackYOffset_MultipleEntries_DoNotOverlap()
+        public void SeveralNotices_CoverNoneOfTheOthers_AsLongAsTheyAreThere()
         {
-            float a = ItemPickupPopupUiRules.GetStackYOffset(0);
-            float b = ItemPickupPopupUiRules.GetStackYOffset(1);
-            float c = ItemPickupPopupUiRules.GetStackYOffset(2);
+            float small = ItemPickupPopupLayoutRules.NormalPopupSize.y, special = ItemPickupPopupLayoutRules.SpecialPopupSize.y, buttons = ItemPickupPopupLayoutRules.ButtonPopupSize.y;
+            // when it comes, how high it is, how long it stays: small and large ones, quick and slow ones, some while others are leaving
+            var coming = new Queue<(float when, float height, float stays)>(new[]
+            {
+                (0f, small, 1.5f), (.1f, small, 1.2f), (.3f, buttons, 4f), (.4f, small, 1.2f), (1.4f, small, 1.2f), (1.7f, buttons, 4f), (2f, special, 3f), (2.9f, small, 1.2f),
+                (4.2f, small, 1.2f), (4.4f, special, 3f), (5.6f, buttons, 4f), (5.7f, small, 1.5f),
+            });
+            var there = new List<(float at, float since, float height, float stays)>();
+            float Low((float at, float since, float height, float stays) one, float now) => one.at + ItemPickupPopupLayoutRules.Rise * (now - one.since) / one.stays;
 
-            Assert.IsFalse(ItemPickupPopupUiRules.StacksOverlap(a, b));
-            Assert.IsFalse(ItemPickupPopupUiRules.StacksOverlap(b, c));
-            Assert.Greater(b, a);
-            Assert.Greater(c, b);
+            for (float now = 0f; now < 11f; now += .02f)
+            {
+                there.RemoveAll(one => now >= one.since + one.stays);
+                while (coming.Count > 0 && coming.Peek().when <= now)
+                {
+                    (float _, float height, float stays) = coming.Dequeue();
+                    there.Add((ItemPickupPopupUiRules.FreePlace(height, stays, there.ConvertAll(one => (Low(one, now), one.height, one.stays, one.since + one.stays - now))), now, height, stays));
+                }
+
+                for (int i = 0; i < there.Count; i++)
+                    for (int k = 0; k < i; k++)
+                        Assert.IsTrue(Low(there[i], now) >= Low(there[k], now) + there[k].height || Low(there[k], now) >= Low(there[i], now) + there[i].height,
+                            $"after {now:0.00} s the notice that came at {there[i].since:0.0} s lies on the one that came at {there[k].since:0.0} s");
+            }
+
+            Assert.AreEqual(0f, ItemPickupPopupUiRules.FreePlace(small, 1.5f, new (float, float, float, float)[0]), "the first one stands right over the hero");
+        }
+
+        [Test]
+        public void ANoticeWithButtons_HasARowForEachOfItsParts()
+        {
+            Vector2 head = ItemPickupPopupLayoutRules.HeadRow, words = ItemPickupPopupLayoutRules.WordsRow, buttons = ItemPickupPopupLayoutRules.ButtonRow;
+            float high = ItemPickupPopupLayoutRules.ButtonPopupSize.y;
+            Assert.IsTrue(buttons.x > 0f && buttons.y <= words.x && words.y <= head.x && head.y <= 1f, "one row reaches into the next");
+            Assert.GreaterOrEqual((buttons.y - buttons.x) * high, 30f, "the words of the buttons have no room");
+            Assert.GreaterOrEqual((words.y - words.x) * high, 48f, "two lines have no room");
         }
 
         [Test]

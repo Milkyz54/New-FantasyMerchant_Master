@@ -123,6 +123,7 @@ namespace FantasyMerchant.UI
 
         private void EnqueueBagFull(string itemId, int amount)
         {
+            Dismiss(activePopups.Find(p => p.BagFull));                  // the newest one says it all
             string rarity = ItemPickupPopupUiRules.NormalizeRarity(itemId);
             float duration = ItemPickupPopupUiRules.GetDurationSeconds(
                 ItemPickupPopupUiRules.ItemPickupPresentationKind.BagFull,
@@ -143,21 +144,20 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            int stackIndex = activePopups.Count;
             GameObject panelGo = new GameObject("Pickup_" + itemId);
             panelGo.transform.SetParent(stackRoot, false);
             RectTransform panelRt = panelGo.AddComponent<RectTransform>();
             panelRt.anchorMin = panelRt.anchorMax = new Vector2(0.5f, 0f);
             panelRt.pivot = new Vector2(0.5f, 0f);
-            Vector2 size = kind == ItemPickupPopupUiRules.ItemPickupPresentationKind.BagFull
-                ? ItemPickupPopupLayoutRules.BagFullPopupSize
-                : kind == ItemPickupPopupUiRules.ItemPickupPresentationKind.BossHeart ||
-                  kind == ItemPickupPopupUiRules.ItemPickupPresentationKind.MagicFruit
+            bool buttons = bagFull || kind == ItemPickupPopupUiRules.ItemPickupPresentationKind.BossHeart;
+            Vector2 size = buttons
+                ? ItemPickupPopupLayoutRules.ButtonPopupSize
+                : kind == ItemPickupPopupUiRules.ItemPickupPresentationKind.MagicFruit
                     ? ItemPickupPopupLayoutRules.SpecialPopupSize
                     : ItemPickupPopupLayoutRules.NormalPopupSize;
             panelRt.sizeDelta = size;
-            float yOffset = ItemPickupPopupUiRules.GetStackYOffset(stackIndex);
-            panelRt.anchoredPosition = new Vector2(0f, yOffset);
+            panelRt.anchoredPosition = new Vector2(0f, ItemPickupPopupUiRules.FreePlace(size.y, duration, activePopups.ConvertAll(
+                p => (p.Rect.anchoredPosition.y, p.Rect.sizeDelta.y, p.Duration, p.StartedAt + p.Duration - Time.unscaledTime))));
 
             Image bg = panelGo.AddComponent<Image>();
             Color border = ItemPickupPopupUiRules.GetBorderColor(rarity);
@@ -168,8 +168,10 @@ namespace FantasyMerchant.UI
             outline.effectColor = border;
             outline.effectDistance = new Vector2(2f, -2f);
 
-            Text title = CreateText(panelGo.transform, "Title", 0.62f, 1f, ItemPickupPopupLayoutRules.TitleFontSize);
-            Text subtitle = CreateText(panelGo.transform, "Subtitle", 0.28f, 0.6f, ItemPickupPopupLayoutRules.SubtitleFontSize);
+            Vector2 head = buttons ? ItemPickupPopupLayoutRules.HeadRow : new Vector2(0.62f, 1f);
+            Vector2 words = buttons ? ItemPickupPopupLayoutRules.WordsRow : new Vector2(0.28f, 0.6f);
+            Text title = CreateText(panelGo.transform, "Title", head.x, head.y, ItemPickupPopupLayoutRules.TitleFontSize);
+            Text subtitle = CreateText(panelGo.transform, "Subtitle", words.x, words.y, ItemPickupPopupLayoutRules.SubtitleFontSize);
 
             if (bagFull)
             {
@@ -177,7 +179,7 @@ namespace FantasyMerchant.UI
                 title.color = new Color(1f, 0.55f, 0.45f, 1f);
                 subtitle.text = ItemPickupPopupUiRules.FormatBagFullSubtitle(itemId);
                 subtitle.color = Color.white;
-                CreateBagFullButtons(panelGo.transform, itemId);
+                CreateBagFullButtons(panelGo.transform);
             }
             else if (kind == ItemPickupPopupUiRules.ItemPickupPresentationKind.BossHeart)
             {
@@ -210,7 +212,7 @@ namespace FantasyMerchant.UI
                 Rect = panelRt,
                 StartedAt = Time.unscaledTime,
                 Duration = duration,
-                StackIndex = stackIndex
+                BagFull = bagFull
             };
             activePopups.Add(active);
             active.HideRoutine = StartCoroutine(AnimateAndRemove(active));
@@ -228,7 +230,7 @@ namespace FantasyMerchant.UI
             float duration = active.Duration;
             float elapsed = 0f;
             Vector2 startPos = panelRt.anchoredPosition;
-            Vector2 endPos = startPos + new Vector2(0f, 36f);
+            Vector2 endPos = startPos + new Vector2(0f, ItemPickupPopupLayoutRules.Rise);
             CanvasGroup group = panelGo.AddComponent<CanvasGroup>();
             while (elapsed < duration)
             {
@@ -249,24 +251,18 @@ namespace FantasyMerchant.UI
             }
 
             activePopups.Remove(active);
-            ReflowStack();
         }
 
-        private void ReflowStack()
+        private void Dismiss(ActivePopup active)
         {
-            for (int i = 0; i < activePopups.Count; i++)
+            if (active == null)
             {
-                ActivePopup entry = activePopups[i];
-                if (entry.Rect == null)
-                {
-                    continue;
-                }
-
-                entry.StackIndex = i;
-                Vector2 pos = entry.Rect.anchoredPosition;
-                pos.y = ItemPickupPopupUiRules.GetStackYOffset(i);
-                entry.Rect.anchoredPosition = pos;
+                return;
             }
+
+            StopCoroutine(active.HideRoutine);
+            activePopups.Remove(active);
+            Destroy(active.Root);
         }
 
         private Text CreateText(Transform parent, string name, float anchorMinY, float anchorMaxY, int fontSize)
@@ -288,30 +284,35 @@ namespace FantasyMerchant.UI
             return text;
         }
 
-        private void CreateBagFullButtons(Transform parent, string itemId)
+        private void CreateBagFullButtons(Transform parent)
         {
-            CreateActionButton(parent, "OpenBag", "Open bag (I)", 0.08f, 0.24f, ItemPickupNotifyBridge.OpenHeroBagFromPickupUi);
-            CreateActionButton(parent, "Leave", "Leave it", 0.26f, 0.42f, null);
+            void Leave() => Dismiss(activePopups.Find(p => p.Rect == parent));
+            CreateActionButton(parent, "OpenBag", "Open bag (I)", 0.05f, 0.49f, () =>
+            {
+                Leave();                                                 // it would lie on the bag
+                ItemPickupNotifyBridge.OpenHeroBagFromPickupUi();
+            });
+            CreateActionButton(parent, "Leave", "Leave it", 0.51f, 0.95f, Leave);
         }
 
         private void CreateBossHeartButton(Transform parent)
         {
-            CreateActionButton(parent, "Recipe", "View recipe", 0.08f, 0.22f, ItemPickupNotifyBridge.ShowBossHeartRecipeHint);
+            CreateActionButton(parent, "Recipe", "View recipe", 0.22f, 0.78f, ItemPickupNotifyBridge.ShowBossHeartRecipeHint);
         }
 
         private void CreateActionButton(
             Transform parent,
             string name,
             string label,
-            float yMin,
-            float yMax,
+            float xMin,
+            float xMax,
             UnityEngine.Events.UnityAction onClick)
         {
             GameObject go = new GameObject(name);
             go.transform.SetParent(parent, false);
             RectTransform rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0.12f, yMin);
-            rt.anchorMax = new Vector2(0.88f, yMax);
+            rt.anchorMin = new Vector2(xMin, ItemPickupPopupLayoutRules.ButtonRow.x);
+            rt.anchorMax = new Vector2(xMax, ItemPickupPopupLayoutRules.ButtonRow.y);
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
             Image img = go.AddComponent<Image>();
@@ -329,6 +330,8 @@ namespace FantasyMerchant.UI
             RectTransform textRt = text.rectTransform;
             textRt.anchorMin = Vector2.zero;
             textRt.anchorMax = Vector2.one;
+            textRt.offsetMin = new Vector2(8f, 0f);
+            textRt.offsetMax = new Vector2(-8f, 0f);
         }
 
         private sealed class ActivePopup
@@ -337,7 +340,7 @@ namespace FantasyMerchant.UI
             public RectTransform Rect;
             public float StartedAt;
             public float Duration;
-            public int StackIndex;
+            public bool BagFull;
             public Coroutine HideRoutine;
         }
     }

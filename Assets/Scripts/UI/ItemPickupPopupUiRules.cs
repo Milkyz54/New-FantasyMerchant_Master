@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Inventory;
 using FantasyMerchant.NPC;
@@ -133,14 +134,28 @@ namespace FantasyMerchant.UI
             return GetDurationSeconds(kind, rarity);
         }
 
-        public static float GetStackYOffset(int stackIndex)
-        {
-            return Mathf.Max(0, stackIndex) * ItemPickupPopupLayoutRules.StackVerticalSpacing;
-        }
 
-        public static bool StacksOverlap(float offsetA, float offsetB)
+        /// <summary>
+        /// The lowest place over the hero's head where a notice covers none of those that are still there. Each floats up at its own pace, so
+        /// the beginning and the end of the time they share are looked at.
+        /// </summary>
+        public static float FreePlace(float height, float duration, IReadOnlyList<(float low, float height, float duration, float left)> others)
         {
-            return Mathf.Abs(offsetA - offsetB) < ItemPickupPopupLayoutRules.StackVerticalSpacing * 0.5f;
+            float gap = ItemPickupPopupLayoutRules.StackVerticalSpacing - ItemPickupPopupLayoutRules.NormalPopupSize.y, at = 0f;
+            for (int round = 0; round < others.Count; round++)           // each of them can push it up once
+            {
+                foreach ((float low, float tall, float whole, float left) in others)
+                {
+                    float ahead = ItemPickupPopupLayoutRules.Rise * Mathf.Min(left, duration) * (1f / whole - 1f / duration);       // how much more the other one rises meanwhile
+                    float over = low + tall + gap + Mathf.Max(0f, ahead);
+                    if (at < over && at + height + gap > low + Mathf.Min(0f, ahead))
+                    {
+                        at = over;
+                    }
+                }
+            }
+
+            return at;
         }
 
         public static string FormatTitleLine(string itemId, int amount)

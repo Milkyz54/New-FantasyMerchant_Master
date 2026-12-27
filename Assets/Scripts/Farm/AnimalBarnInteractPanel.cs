@@ -117,16 +117,16 @@ namespace FantasyMerchant.Farm
             prt.anchorMax = new Vector2(0.5f, 0.5f);
             prt.pivot = new Vector2(0.5f, 0.5f);
             prt.anchoredPosition = Vector2.zero;
-            prt.sizeDelta = new Vector2(320f, 200f);
+            prt.sizeDelta = new Vector2(320f, 240f);
             Image panelBg = rootPanel.GetComponent<Image>();
             panelBg.color = new Color(0.12f, 0.14f, 0.18f, 0.96f);
             panelBg.raycastTarget = false;
 
-            titleText = CreateText(rootPanel.transform, "Title", new Vector2(0, 72), new Vector2(280, 28), 16, TextAnchor.UpperCenter);
-            statusText = CreateText(rootPanel.transform, "Status", new Vector2(0, 22), new Vector2(280, 64), 13, TextAnchor.MiddleCenter);
+            titleText = CreateText(rootPanel.transform, "Title", new Vector2(0, 86), new Vector2(280, 28), 16, TextAnchor.UpperCenter);
+            statusText = CreateText(rootPanel.transform, "Status", new Vector2(0, 34), new Vector2(280, 72), 13, TextAnchor.MiddleCenter);
 
-            feedButton = CreateButton(rootPanel.transform, "Feed", new Vector2(0f, -58f), new Vector2(120f, 34f));
-            closeButton = CreateButton(rootPanel.transform, "Close", new Vector2(0f, -102f), new Vector2(100f, 30f));
+            feedButton = CreateButton(rootPanel.transform, "Feed", new Vector2(0f, -32f), new Vector2(120f, 34f));
+            closeButton = CreateButton(rootPanel.transform, "Close", new Vector2(0f, -78f), new Vector2(100f, 30f));
 
             feedButton.onClick.AddListener(OnFeedClicked);
             closeButton.onClick.AddListener(Hide);

@@ -101,6 +101,166 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.That(wrong, Is.Empty);
         }
 
+        // ---- every word has its room, in every language (owner 2026-12-27) -------------------------------------------------------------------
+
+        private Camera eye;
+
+        // The screen most people have. In the small one of a test run the letters are larger than the windows were made for.
+        private IEnumerator OnAWholeScreen(Component window)
+        {
+            eye = new GameObject("Eye").AddComponent<Camera>();
+            eye.orthographic = true;
+            eye.targetTexture = new RenderTexture(1920, 1080, 24);
+            Canvas canvas = window.GetComponentInParent<Canvas>(true).rootCanvas;
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = eye;
+            canvas.planeDistance = 1f;
+            yield return new WaitForSecondsRealtime(1.2f);                                                          // new windows are dressed once a second
+        }
+
+        private void AsBefore(Component window)
+        {
+            window.GetComponentInParent<Canvas>(true).rootCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            Object.Destroy(eye.targetTexture);
+            Object.Destroy(eye.gameObject);
+        }
+
+        private Rect OnScreen(Vector3 low, Vector3 high)
+        {
+            Vector2 a = eye.WorldToScreenPoint(low), b = eye.WorldToScreenPoint(high);
+            return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
+        }
+
+        // Where the letters are, as they are drawn in the chosen language. False if none is drawn.
+        private bool Seen(Graphic words, out Rect letters)
+        {
+            letters = default;
+            if (words is not Text)
+            {
+                letters = Letters(words);
+                letters = OnScreen(letters.min, letters.max);
+                return letters.width > 1f;
+            }
+            using var drawn = new VertexHelper();
+            typeof(Text).GetMethod("OnPopulateMesh", Any, null, new[] { typeof(VertexHelper) }, null).Invoke(words, new object[] { drawn });
+            foreach (IMeshModifier effect in words.GetComponents<IMeshModifier>()) effect.ModifyMesh(drawn);
+            if (drawn.currentVertCount == 0) return false;
+            var mesh = new Mesh();
+            drawn.FillMesh(mesh);
+            letters = OnScreen(words.transform.TransformPoint(mesh.bounds.min), words.transform.TransformPoint(mesh.bounds.max));
+            Object.Destroy(mesh);
+            return letters.width > 1f;
+        }
+
+        private Rect Place(Component c) => OnScreen(On(c).min, On(c).max);
+
+        private static bool Meet(Rect a, Rect b) => a.xMin < b.xMax - 1f && b.xMin < a.xMax - 1f && a.yMin < b.yMax - 1f && b.yMin < a.yMax - 1f;
+
+        private IEnumerator IsTidyInEveryLanguage(Component window, string what, List<string> wrong)
+        {
+            yield return OnAWholeScreen(window);
+            for (int i = 0; i < GameLanguage.All.Length; i++)
+            {
+                GameLanguage.Speak(i);
+                yield return Frames(5);
+                Canvas.ForceUpdateCanvases();
+                string where = $"{GameLanguage.Code}, {what}";
+                Rect frame = Place(window);
+                Graphic[] words = window.GetComponentsInChildren<Graphic>().Where(g => g.GetType().GetProperty("text") != null && Of<string>(g, "text").Trim('\u200b', ' ').Length > 0).ToArray();
+                Button[] buttons = window.GetComponentsInChildren<Button>();
+                Assert.That(words.Length, Is.GreaterThan(2), where);
+                foreach (Graphic one in words)
+                {
+                    string said = Of<string>(one, "text").Split('\n')[0];
+                    if (!Seen(one, out Rect letters))
+                    {
+                        wrong.Add($"{where}: \"{said}\" is not there");
+                        continue;
+                    }
+                    if (one is Text text ? GameLanguage.Plain && text.cachedTextGenerator.characterCountVisible < text.text.Length : Of<bool>(one, "isTextTruncated")) wrong.Add($"{where}: \"{said}\" is cut");
+                    if (letters.xMin < frame.xMin || letters.xMax > frame.xMax || letters.yMin < frame.yMin || letters.yMax > frame.yMax) wrong.Add($"{where}: \"{said}\" stands out of the window");
+                    foreach (Graphic other in words) if (other != one && Seen(other, out Rect others) && Meet(letters, others)) wrong.Add($"{where}: \"{said}\" lies on \"{Of<string>(other, "text").Split('\n')[0]}\"");
+                    foreach (Button b in buttons) if (!one.transform.IsChildOf(b.transform) && Meet(letters, Place(b))) wrong.Add($"{where}: \"{said}\" lies under {b.name}");
+                }
+                foreach (Button b in buttons)
+                {
+                    Rect plate = Place(b);
+                    if (plate.xMin < frame.xMin || plate.xMax > frame.xMax || plate.yMin < frame.yMin + 8f || plate.yMax > frame.yMax) wrong.Add($"{where}: {b.name} stands out of the window");
+                    foreach (Button other in buttons) if (other != b && Meet(plate, Place(other))) wrong.Add($"{where}: {b.name} lies on {other.name}");
+                }
+            }
+            GameLanguage.Speak(0);
+            AsBefore(window);
+        }
+
+        [UnityTest]
+        public IEnumerator ThePen_TheGiftForZincrae_AndTheUtilities_HaveRoomForEveryWord()
+        {
+            yield return Go("Main");
+            var wrong = new List<string>();
+            AnimalBarnInteractPanel.EnsureWorldInstance();
+            AnimalBarnInteractPanel pen = AnimalBarnInteractPanel.Instance;
+            foreach (AnimalFarmSlotPhase phase in new[] { AnimalFarmSlotPhase.Producing, AnimalFarmSlotPhase.ReadyToCollect })
+            {
+                pen.Open("nowhere", 0, "AN002");
+                Text Line(string field) => (Text)typeof(AnimalBarnInteractPanel).GetField(field, Any).GetValue(pen);
+                Line("titleText").text = ItemDatabase.GetAnimalDisplayNameById("AN002") + " (#0)";
+                Line("statusText").text = (string)typeof(AnimalBarnInteractPanel).GetMethod("DescribePhase", Any).Invoke(null, new object[] { new AnimalFarmSlotState { animalDefId = "AN002", phase = phase } });
+                yield return IsTidyInEveryLanguage(((GameObject)typeof(AnimalBarnInteractPanel).GetField("rootPanel", Any).GetValue(pen)).transform, "the pen, " + phase, wrong);
+            }
+            pen.Hide();
+
+            HeroInventorySystem bag = HeroInventorySystem.Instance;
+            string who = FarmPlotHeroBagBridge.ResolveActiveHeroId();
+            HeroItemSlot[] before = bag.CaptureBagSnapshot(who);
+            bag.ClearAllBags();                                                                                     // "No mushrooms in hero bag …" is the longest answer
+            NPC.ZincraeGiftUiBridge.OpenGiftMenu();
+            yield return IsTidyInEveryLanguage(GameObject.Find("ZincraeGiftCanvas/Panel").transform, "the gift for Zincrae", wrong);
+            NPC.ZincraeGiftUiBridge.CloseGiftMenu();
+            bag.ApplyBagSnapshot(who, before);
+
+            Utilities.UtilityServicePanel service = Utilities.UtilityServicePanel.EnsureInstance();
+            foreach (string id in new[] { "UT001", "UT002", "UT003", "UT004" })
+            {
+                service.OpenPlacedBuilding(null, id);
+                yield return IsTidyInEveryLanguage(GameObject.Find("UtilityPanelRoot").transform, id, wrong);
+            }
+            service.Close();
+            Assert.That(wrong, Is.Empty);
+        }
+
+        private static Transform[] Notices => GameObject.Find("ItemPickupCanvas/StackRoot").transform.Cast<Transform>().Where(t => t.name.StartsWith("Pickup_")).ToArray();
+
+        [UnityTest]
+        public IEnumerator TheNoticeOfAFullBag_HasWordsOnItsButtons_AndTheyDoWhatTheySay()
+        {
+            yield return Go("Main");
+            var wrong = new List<string>();
+            foreach (string id in new[] { "Tomato", "GoldenMushroomSoup" })
+            {
+                ItemPickupPopup.ShowBagFull(id, 1);
+                yield return null;
+                Object.FindFirstObjectByType<ItemPickupPopup>().StopAllCoroutines();                                // it would leave after four seconds
+                yield return IsTidyInEveryLanguage(Notices.Single(), "the full bag, " + id, wrong);
+                Press(Notices.Single(), "Leave");
+                yield return null;
+                Assert.IsEmpty(Notices, "\"Leave it\" leaves the notice there");
+            }
+            Assert.That(wrong, Is.Empty);
+
+            ItemPickupPopup.ShowBagFull("Tomato", 1);
+            ItemPickupPopup.ShowBagFull("IronOre", 1);
+            yield return null;
+            Assert.AreEqual("Pickup_IronOre", Notices.Single().name, "one full bag is said once, with the last thing");
+            HeroActiveInventoryPanel bag = HeroActiveInventoryPanel.Instance;
+            bag.Close();
+            Press(Notices.Single(), "OpenBag");
+            yield return null;
+            Assert.IsTrue(bag.IsPanelOpen);
+            Assert.IsEmpty(Notices, "the notice lies on the bag");
+            bag.Close();
+        }
+
         // ---- the card goes with the window --------------------------------------------------------------------------------------------------
 
         [UnityTest]
