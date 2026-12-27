@@ -43,7 +43,6 @@ namespace FantasyMerchant.UI
         public static void Open()
         {
             if (IsOpen) return;
-            LanguageFonts.ForTheNames();
             if (!window)
             {
                 var host = new GameObject(nameof(LanguagePage));

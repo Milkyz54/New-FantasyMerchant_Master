@@ -98,4 +98,5 @@ def write(path, family='Merchant Pixel'):
     data = bytearray(head + rows + body); struct.pack_into('>I', data, where + 8, (0xB1B0AFBA - total(bytes(data))) & 0xffffffff); open(path, 'wb').write(data)
 
 
-if __name__ == '__main__': write(os.path.join(OUT, 'MerchantPixel.ttf'))
+if __name__ == '__main__':
+    for own in ('', '-zh-Hant', '-ja'): write(os.path.join(OUT, f'MerchantPixel{own}.ttf'))              # the same letters; the .meta files say whose Chinese signs are asked for first

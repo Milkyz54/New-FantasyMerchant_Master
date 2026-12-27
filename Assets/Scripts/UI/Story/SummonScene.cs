@@ -193,15 +193,20 @@ namespace FantasyMerchant.UI
             close.gameObject.SetActive(answer);
             title.enabled = small.enabled = answer;
             grade.enabled = came;
-            // While they talk the line has the whole bar; under a name it has its own row.
-            Place(words, answer ? 88f : 0f, answer ? 42f : WordsBar);
-            Place(title, came ? 34f : 20f, came ? 56f : 60f);
+            // While they talk the line has the whole bar; under a name it has its own row. Tall signs, and the marks above and below Thai letters, need all
+            // the room from the stars down.
+            bool tall = LanguageText.Tall;
+            (float name, float line, float little) row = GameLanguage.Code == "th" ? (27f, 92f, 142f) : tall ? (30f, 91f, 140f) : (32f, 92f, 136f);
+            Place(words, answer ? row.line : 0f, answer ? 42f : WordsBar);
+            Place(small, row.little, 26f);
+            Place(title, came ? row.name : 20f, came ? 56f : 60f);
             foreach (Image star in stars) star.enabled = came;
             Star();
             Say(part == Part.Call ? SummonRules.Calling : part != Part.Answer ? string.Empty : came ? SummonRules.Welcome(heroName) : SummonRules.Quiet);
             if (!answer) return;
             lamp = came ? rank : SummonRules.Lights.Length - 1;
             title.text = came ? heroName : SummonRules.QuietTitle;
+            title.fontSize = PixelUi.TitleText + (tall ? PixelUi.SmallText / 2 : PixelUi.SmallText);
             title.color = came ? Color.Lerp(SummonRules.Lights[rank], Color.white, .25f) : PixelUi.CreamSoft;
             grade.text = came ? SummonRules.Grades[rank] : string.Empty;
             grade.color = Color.Lerp(SummonRules.Lights[rank], Color.white, .2f);

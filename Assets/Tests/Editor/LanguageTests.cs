@@ -99,20 +99,60 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsFalse(rows.Any(r => r.cells.Any(c => c.Contains("\r"))));
         }
 
-        /// <summary>Chinese, Japanese and Korean letters come from the fonts of the machine; all others are drawn by hand in Doc/Dev/PixelArt/letters.py.</summary>
+        private const string Fonts = "Assets/Resources/PixelArt/";
+        private static HashSet<int> LettersOf(string font) => Letters(File.ReadAllBytes(Fonts + font + ".ttf"));
+
+        /// <summary>Drawn by hand in Doc/Dev/PixelArt/letters.py, or taken from Fusion Pixel Font by Doc/Dev/Languages/fonts.py. No word needs a font of the machine.</summary>
         [Test]
         public void EveryLetter_HasADrawing()
         {
-            HashSet<int> drawn = Letters(File.ReadAllBytes("Assets/Resources/PixelArt/MerchantPixel.ttf"));
-            Assert.Greater(drawn.Count, 300);
-            foreach (string code in new[] { "th", "es", "ru", "nl", "de" })
+            HashSet<int> own = LettersOf("MerchantPixel"), signs = LettersOf("FusionPixel-zh-Hans");
+            Assert.Greater(own.Count, 300);
+            Assert.Greater(signs.Count, 30000);
+            foreach (string code in Codes.Skip(1))
             {
+                var drawn = new HashSet<int>(own);
+                if (code is "zh-Hans" or "zh-Hant" or "ja" or "ko") drawn.UnionWith(signs);
+                if (code is "zh-Hant" or "ja") drawn.UnionWith(LettersOf("FusionPixel-" + code));
                 int column = System.Array.IndexOf(Codes, code);
                 LanguageBook book = Book(code);
                 foreach ((string table, string[] cells) in rows)
                     foreach (char c in book.Drawn(cells[0]) + cells[column])
                         Assert.IsTrue(c == '\n' || cells[0].IndexOf(c) >= 0 || drawn.Contains(c), $"{table}, {code}: the font has no '{c}' (U+{(int)c:X4}) for \"{cells[column]}\".");
             }
+        }
+
+        /// <summary>The same Chinese sign is drawn in one way in China and in others in Taiwan and Japan. Each of them gets its own, and all of them get the dots of the game.</summary>
+        [Test]
+        public void ChineseSigns_ComeFromTheFontOfTheirLanguage_InDotsAsLargeAsTheGames()
+        {
+            string Guid(string font) => Regex.Match(File.ReadAllText(Fonts + font + ".ttf.meta"), @"guid: (\w+)").Groups[1].Value;
+            string[] sheets = { "FusionPixel-zh-Hans", "FusionPixel-zh-Hant", "FusionPixel-ja" };
+            foreach ((string font, string[] asked) in new[] { ("MerchantPixel", new[] { "zh-Hans" }), ("MerchantPixel-zh-Hant", new[] { "zh-Hant", "zh-Hans" }), ("MerchantPixel-ja", new[] { "ja", "zh-Hans" }) })
+            {
+                CollectionAssert.AreEqual(File.ReadAllBytes(Fonts + "MerchantPixel.ttf"), File.ReadAllBytes(Fonts + font + ".ttf"), font + ": other letters than the game's. Run Doc/Dev/PixelArt/font.py.");
+                string[] lent = Regex.Matches(File.ReadAllText(Fonts + font + ".ttf.meta"), @"guid: (\w+), type: 3").Select(m => m.Groups[1].Value).ToArray();
+                CollectionAssert.AreEqual(asked.Select(a => Guid("FusionPixel-" + a)), lent, font);
+                Font letters = Resources.Load<Font>("PixelArt/" + font);
+                CollectionAssert.AreEqual(asked.Select(a => "Fusion Pixel " + a).Prepend("Merchant Pixel"), letters.fontNames, font);
+
+                const string some = "\u76f4\u845b\u9aa8\ud55c\u3042";                                       // straight, kudzu, bone, a Korean and a Japanese syllable
+                letters.RequestCharactersInTexture(some + "M", 20);
+                foreach (char c in some)
+                {
+                    Assert.IsTrue(letters.GetCharacterInfo(c, out CharacterInfo sign, 20));
+                    Assert.AreEqual(24, sign.advance, $"{font}: {(int)c:X4} is not twelve dots wide, so another font has drawn it");
+                }
+                Assert.IsTrue(letters.GetCharacterInfo('M', out CharacterInfo capital, 20));
+                Assert.AreEqual(12, capital.advance);
+            }
+
+            // What Taiwan and Japan draw differently is in their own font, and only that.
+            HashSet<int> china = LettersOf(sheets[0]), taiwan = LettersOf(sheets[1]), japan = LettersOf(sheets[2]);
+            foreach (char c in "\u76f4\u9aa8") Assert.IsTrue(china.Contains(c) && japan.Contains(c), $"{(int)c:X4}");
+            Assert.Less(taiwan.Count, china.Count / 4);
+            Assert.Less(japan.Count, china.Count / 4);
+            StringAssert.Contains("SIL OPEN FONT LICENSE", File.ReadAllText(Fonts + "FusionPixel-LICENSE.txt"));
         }
 
         // The table of a font that tells which letters it has. Font.HasCharacter also counts what other fonts on this machine lend.

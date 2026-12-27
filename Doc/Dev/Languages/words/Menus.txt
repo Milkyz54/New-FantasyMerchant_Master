@@ -35,9 +35,9 @@ A bit nearer|稍近|ใกล้ขึ้นนิดหน่อย|조금 가�
 Usual|标准|ปกติ|보통|ふつう|Normal|Обычная|Normaal|Normal
 Further|更远|ไกลขึ้น|더 멀리|遠い|Más lejos|Дальше|Verder|Weiter weg
 Furthest|最远|ไกลที่สุด|가장 멀리|最も遠い|La más lejana|Дальше всего|Verst|Am weitesten
-Full screen|全屏|เต็มจอ|전체 화면|フルスクリーン|Pantalla completa|Полный экран|Volledig scherm|Vollbild
+Full screen|全屏|เต็มจอ|전체 화면|全画面表示|Pantalla completa|Полный экран|Volledig scherm|Vollbild
 Small map|小地图|แผนที่ย่อ|미니맵|ミニマップ|Minimapa|Миникарта|Minikaart|Minikarte
-Tutorial tips|教学提示|คำแนะนำสอนเล่น|튜토리얼 도움말|チュートリアル|Consejos del tutorial|Подсказки|Speltips|Spieltipps
+Tutorial tips|教学提示|คำแนะนำสอนเล่น|도움말 표시|ヒント表示|Consejos del tutorial|Подсказки|Speltips|Spieltipps
 Controls|操作|ปุ่มควบคุม|조작|操作|Controles|Управление|Besturing|Steuerung
 Walk|移动|เดิน|이동|歩く|Andar|Идти|Lopen|Gehen
 Attack|攻击|โจมตี|공격|攻撃|Atacar|Атаковать|Aanvallen|Angreifen
@@ -48,7 +48,7 @@ Bag|背包|กระเป๋า|가방|かばん|Bolsa|Сумка|Tas|Tasche
 Equipment|装备|อุปกรณ์สวมใส่|장비|装備|Equipo|Снаряжение|Uitrusting|Ausrüstung
 Swap hero|更换英雄|สลับฮีโร่|영웅 교체|英雄の交代|Cambiar de héroe|Сменить героя|Van held wisselen|Held wechseln
 Recipe book|配方书|ตำราสูตร|레시피 책|レシピ帳|Recetario|Книга рецептов|Receptenboek|Rezeptbuch
-Crafting bench, when near|制作台（在附近时）|โต๊ะคราฟ (เมื่ออยู่ใกล้)|작업대 (가까이 있을 때)|作業台（近くにいるとき）|Mesa de trabajo, si está cerca|Верстак, если он рядом|Werkbank, als je dichtbij bent|Werkbank, wenn sie nah ist
+Crafting bench, when near|制作台（在附近时）|โต๊ะคราฟ (เมื่ออยู่ใกล้)|작업대 (가까이 있을 때)|近くの作業台|Mesa de trabajo, si está cerca|Верстак, если он рядом|Werkbank, als je dichtbij bent|Werkbank, wenn sie nah ist
 Farm decorations|农场装饰|ของแต่งฟาร์ม|농장 장식|農場の飾り|Adornos de la granja|Украшения фермы|Boerderijversiering|Hofdekoration
 Friends|好友|เพื่อน|친구|友だち|Amigos|Друзья|Vrienden|Freunde
 City|城市|เมือง|도시|まち|Ciudad|Город|Stad|Stadt
@@ -56,12 +56,12 @@ Ledger|账本|สมุดบัญชี|장부|帳簿|Libro de cuentas|Учё�
 Sit and rest|坐下休息|นั่งพัก|앉아서 쉬기|座って休む|Sentarse a descansar|Сесть и отдохнуть|Zitten en rusten|Hinsetzen und ausruhen
 Propose marriage|求婚|ขอแต่งงาน|청혼하기|プロポーズする|Pedir matrimonio|Сделать предложение|Ten huwelijk vragen|Heiratsantrag machen
 Borrow from Ape|向 Ape 借钱|กู้เงินจาก Ape|Ape에게 돈 빌리기|Ape からお金を借りる|Pedir un préstamo a Ape|Занять у Ape|Geld lenen van Ape|Bei Ape Geld leihen
-Mouse wheel|鼠标滚轮|ลูกกลิ้งเมาส์|마우스 휠|マウスホイール|Rueda del ratón|Колесо мыши|Muiswiel|Mausrad
+Mouse wheel|鼠标滚轮|ลูกกลิ้งเมาส์|마우스 휠|ホイール|Rueda del ratón|Колесо мыши|Muiswiel|Mausrad
 Look closer or further|拉近或拉远视野|ซูมเข้าหรือออก|시야 확대, 축소|視点を近く、遠く|Acercar o alejar la vista|Ближе или дальше|Dichterbij of verder kijken|Näher oder weiter blicken
-Hold and drag|按住拖动|กดค้างแล้วลาก|누른 채 끌기|押したまま動かす|Arrastrar|Зажать и тянуть|Slepen|Halten und ziehen
+Hold and drag|按住拖动|กดค้างแล้วลาก|누른 채 끌기|ドラッグ|Arrastrar|Зажать и тянуть|Slepen|Halten und ziehen
 Move a window|移动窗口|เลื่อนหน้าต่าง|창 옮기기|ウィンドウを動かす|Mover una ventana|Передвинуть окно|Een venster verplaatsen|Fenster verschieben
 All the shortcut keys|查看全部快捷键|ดูปุ่มลัดทั้งหมด|모든 단축키 보기|キー操作の一覧|Todas las teclas|Все горячие клавиши|Alle sneltoetsen|Alle Tastenkürzel
-Close, or this menu|关闭，或打开本菜单|ปิด หรือเปิดเมนูนี้|닫기 또는 이 메뉴|閉じる、またはこのメニュー|Cerrar, o este menú|Закрыть или это меню|Sluiten, of dit menu|Schließen oder dieses Menü
+Close, or this menu|关闭，或打开本菜单|ปิด หรือเปิดเมนูนี้|닫기 또는 이 메뉴|閉じる/このメニュー|Cerrar, o este menú|Закрыть или это меню|Sluiten, of dit menu|Schließen oder dieses Menü
 # ---- the page of the keys
 On foot|步行时|ตอนเดิน|걸어 다닐 때|歩いているとき|A pie|На ногах|Te voet|Zu Fuß
 Walk (arrow keys too)|移动（方向键也可以）|เดิน (ใช้ปุ่มลูกศรก็ได้)|이동 (방향키도 가능)|歩く（矢印キーでも）|Andar (también con flechas)|Идти (можно стрелками)|Lopen (ook met pijltjes)|Gehen (auch Pfeiltasten)
@@ -100,4 +100,5 @@ Pick it up, put it down|拿起、放下|ยกขึ้น วางลง|들�
 Put it away|收起来|เก็บเข้าคลัง|치워 두기|しまう|Guardarlo|Убрать|Opbergen|Wegräumen
 Click|点击|คลิก|클릭|クリック|Clic|Щелчок|Klik|Klick
 Space|空格|Space|스페이스|スペース|Espacio|Пробел|Spatie|Leertaste
+Space / Click|空格 / 点击|Space / คลิก|스페이스/클릭|Space/クリック|Espacio / Clic|Пробел / Щелчок|Spatie / Klik|Leertaste / Klick
 Home\u200b|Home|Home|Home|Home|Inicio|Home|Home|Pos1

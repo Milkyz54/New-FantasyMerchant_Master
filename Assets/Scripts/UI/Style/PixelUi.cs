@@ -55,7 +55,10 @@ namespace FantasyMerchant.UI
             }
         }
 
-        public static Font Font => font ? font : font = Resources.Load<Font>("PixelArt/MerchantPixel");
+        public static Font Font => font ? font : Letter(null);
+
+        /// <summary>The same letters in every language. But Taiwan and Japan draw some of the Chinese signs in a way of their own, so they have a copy each, which asks for theirs first.</summary>
+        internal static Font Letter(string code) => font = Resources.Load<Font>("PixelArt/MerchantPixel" + (code is "zh-Hant" or "ja" ? "-" + code : string.Empty));
 
         public static TMP_FontAsset TmpFont
         {

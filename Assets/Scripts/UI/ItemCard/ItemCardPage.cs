@@ -32,6 +32,7 @@ namespace FantasyMerchant.UI
         private ScrollRect list;
         private Scrollbar bar;
         private (string id, string name, string words) shown;
+        private string told;
         private Vector2 stands;
         private float dot, age, came;
         private int level;
@@ -159,6 +160,7 @@ namespace FantasyMerchant.UI
 
         private void Fill()
         {
+            told = GameLanguage.Code;
             ItemCardRules.Card card = ItemCardRules.Read(shown.words);
             level = card.Level;
             gem.sprite = ItemCardPictures.Get("gem-" + level);
@@ -336,7 +338,7 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            if (!Mathf.Approximately(dot, Dot()))                                                   // another window size, another dot
+            if (!Mathf.Approximately(dot, Dot()) || told != GameLanguage.Code)                      // another window size, another dot; other words, other rows
             {
                 float read = list.enabled ? list.verticalNormalizedPosition : 1f;
                 Build();
