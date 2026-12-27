@@ -23,6 +23,14 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void SideBySide_InDifferentPlaces_IsNoPair()
+        {
+            var mansion = new BuildingSynergyPlacementSnapshot("a", "RS003", 0f, 0f, "CityIndoor");
+            Assert.IsTrue(BuildingSynergyRangeRules.IsWithinSynergyRange(mansion, new BuildingSynergyPlacementSnapshot("b", "SV003", 4f, 6f, "CityIndoor")), "ten tiles from middle to middle, but wall to wall");
+            Assert.IsFalse(BuildingSynergyRangeRules.IsWithinSynergyRange(mansion, new BuildingSynergyPlacementSnapshot("b", "SV003", 4f, 6f, "Main")));
+        }
+
+        [Test]
         public void TheMansion_IsTooDeepForFiveTiles_SoTheCafeBehindItIsNearEnough()
         {
             var mansion = new BuildingSynergyPlacementSnapshot("a", "RS003", 0f, 0f);

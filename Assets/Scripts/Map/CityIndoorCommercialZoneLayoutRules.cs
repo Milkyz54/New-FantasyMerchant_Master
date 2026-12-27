@@ -90,6 +90,9 @@ namespace FantasyMerchant.Map
             return CitySpawnInFrontOfMainExit;
         }
 
+        /// <summary>The ground of the lots, in the world.</summary>
+        public static Rect BuildingPad => new Rect(ZoneCenter + BuildingPadLocalOffset - BuildingPadScale * 0.5f, BuildingPadScale);
+
         public static bool IsWorldPositionInBuildingPad(Vector3 worldPosition)
         {
             Vector3 local = worldPosition - ZoneCenter;

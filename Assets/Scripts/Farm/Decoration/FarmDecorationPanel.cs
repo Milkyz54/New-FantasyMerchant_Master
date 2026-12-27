@@ -252,7 +252,7 @@ namespace FantasyMerchant.Farm
             }
 
             Vector2Int cell = FarmDecorationGridRules.WorldToCell(world);
-            if (BuiltGround.Occupied(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), new Rect(FarmDecorationGridRules.CellToWorldCenter(cell) - Vector2.one * .5f, Vector2.one), out string why))
+            if (City.BuildingRoom.InTheWay(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), new Rect(FarmDecorationGridRules.CellToWorldCenter(cell) - Vector2.one * .5f, Vector2.one), out string why))
             {
                 FantasyMerchant.UI.ErrorToastBridge.Show(why);
                 return false;

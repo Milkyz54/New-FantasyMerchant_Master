@@ -207,7 +207,7 @@ namespace FantasyMerchant.City
             var broken = BuildingSynergyBrokenPlacementRegistry.BrokenInstanceGuids;
             if (System.Linq.Enumerable.Contains(broken, self.Value.InstanceGuid)) return "Broken";
             int distance = int.MaxValue, reach = BuildingSynergyRangeRules.MaxManhattanTiles;
-            bool damaged = false;
+            bool damaged = false, near = false;
             foreach (var candidate in placements)
             {
                 if (!string.Equals(self.Value.Scene, candidate.Scene, StringComparison.OrdinalIgnoreCase)) continue;
@@ -217,6 +217,7 @@ namespace FantasyMerchant.City
                     damaged = true;
                     continue;
                 }
+                near |= BuildingSynergyRangeRules.IsWithinSynergyRange(self.Value, candidate);
                 int tiles = BuildingSynergyRangeRules.ManhattanTileDistance(
                     self.Value.WorldX, self.Value.WorldY, candidate.WorldX, candidate.WorldY);
                 if (tiles >= distance) continue;
@@ -225,7 +226,7 @@ namespace FantasyMerchant.City
             }
             if (distance == int.MaxValue)
                 return damaged ? "Partner broken" : BuildingInfoPanelSynergyTabEnglishCopyRules.FormatRequiresHint(partnerBuildingId);
-            if (distance > reach)
+            if (!near)
                 return "Too far (" + distance + " tiles, max " + reach + ")";
             int used = 0;
             if (active != null)

@@ -144,6 +144,7 @@ namespace FantasyMerchant.World
             }
             if (name == "BuildingPlacementGhost")
             {
+                if (WorldArtSkin.Of(host)) return false; // dressed anew, the red of a place that is taken would pass for its own colour
                 var mode = FindFirstObjectByType<BuildingPlacementMode>();
                 if (mode && mode.GhostBuildingId is { } ghost) Building(host, ghost, 32000, GhostAlpha);
                 return true;
