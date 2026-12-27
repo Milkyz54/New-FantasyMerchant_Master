@@ -37,7 +37,9 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             LanguagePage.Close();
             SettingsWindow.Close();
+            ItemDetailPanelOpenBridge.Close();
             OnboardingTitleScreenModal.Hide();
+            foreach (SummonScene scene in Object.FindObjectsByType<SummonScene>(FindObjectsSortMode.None)) Object.DestroyImmediate(scene.gameObject);
             GameLanguage.Speak(0);
             if (kept == null) PlayerPrefs.DeleteKey(GameLanguage.Key);
             else PlayerPrefs.SetString(GameLanguage.Key, kept);
@@ -135,6 +137,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 Assert.AreEqual(GameLanguage.All[Place(code)].Name, key.GetComponentInChildren<Text>().text, "the button does not tell which one it is");
                 Assert.AreEqual(PixelUi.Skin.Green, Named(LanguagePage.CanvasName, code).GetComponent<PixelUiLook>().Skin);
                 Assert.AreEqual(1, GameObject.Find(LanguagePage.CanvasName).GetComponentsInChildren<PixelUiLook>().Count(l => l.Skin == PixelUi.Skin.Green), "more than one looks chosen");
+                Assert.AreEqual(code == "ja" ? "MerchantPixel-ja" : "MerchantPixel", title.font.name, "Japan draws some signs in its own way, nobody else does");
             }
 
             yield return PressEscape();
@@ -289,6 +292,89 @@ namespace FantasyMerchant.Tests.PlayMode
                     Object.Destroy(label.gameObject);
                 }
             }
+        }
+
+        /// <summary>From where to where the letters of a text reach on the screen, as they are drawn.</summary>
+        private static (float low, float high) Reach(Text text)
+        {
+            using var mesh = new VertexHelper();
+            typeof(Text).GetMethod("OnPopulateMesh", Any, null, new[] { typeof(VertexHelper) }, null).Invoke(text, new object[] { mesh });
+            foreach (IMeshModifier effect in text.GetComponents<IMeshModifier>()) effect.ModifyMesh(mesh);
+            var all = new List<UIVertex>();
+            mesh.GetUIVertexStream(all);
+            List<float> drawn = Enumerable.Range(0, all.Count / 6).Select(i => all.GetRange(i * 6, 6)).Where(q => q.Max(v => v.position.x) - q.Min(v => v.position.x) > .5f)
+                .SelectMany(q => q).Select(v => text.rectTransform.TransformPoint(v.position).y).ToList();
+            return (drawn.Min(), drawn.Max());
+        }
+
+        /// <summary>
+        /// Chinese, Japanese and Korean signs are much taller than Latin letters, Thai ones carry marks above and below, and a g or a p hangs down; a large name
+        /// stands close above the line that greets it. Looked at for every hero, in the window most people have and in a small one.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator TheNameOfWhoeverComes_DoesNotTouchTheLineBelow()
+        {
+            yield return Load();
+            var wrong = new List<string>();
+            var eye = new GameObject("Eye").AddComponent<Camera>();
+            foreach ((int wide, int high) in new[] { (1920, 1080), (1280, 720) })
+            {
+                var screen = new RenderTexture(wide, high, 24);
+                eye.targetTexture = screen;
+                for (int i = 0; i < GameLanguage.All.Length; i++)
+                    foreach (string hero in new[] { "HR001", "HR002", "HR003", "HR004", "HR005", "HR006" })
+                    {
+                        GameLanguage.Speak(i);
+                        Assert.IsTrue(SummonScene.ShowUnlock(hero, 2), hero);
+                        SummonScene scene = Object.FindFirstObjectByType<SummonScene>();
+                        Text name = Its<Text>(scene, "title"), line = Its<Text>(scene, "words"), small = Its<Text>(scene, "small");
+                        Canvas canvas = line.canvas.rootCanvas;
+                        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                        canvas.worldCamera = eye;
+                        canvas.planeDistance = 1f;
+                        scene.Skip();
+                        float until = Time.realtimeSinceStartup + 8f;
+                        while (line.text.Length == 0 && Time.realtimeSinceStartup < until) yield return null;      // letters that are still to come are there, only unseen
+                        yield return null;
+                        yield return null;
+                        string where = $"{wide}x{high} {GameLanguage.Code} {hero}";
+                        float unit = line.rectTransform.lossyScale.y;
+                        Assert.AreEqual(high / 1080f, canvas.scaleFactor, .01f, "the letters are not drawn for this window");
+                        if (Reach(name).low - Reach(line).high < unit) wrong.Add($"{where}: \"{Seen(name)}\" stands on \"{Seen(line)}\"");
+                        if (Reach(line).low - Reach(small).high < unit) wrong.Add($"{where}: \"{Seen(line)}\" stands on \"{Seen(small)}\"");
+                        if (Reach(small).low < Reach((RectTransform)line.transform.parent).low + 3f * unit) wrong.Add($"{where}: \"{Seen(small)}\" lies on the frame");
+                        Object.DestroyImmediate(scene.gameObject);
+                        yield return null;
+                    }
+                eye.targetTexture = null;
+                screen.Release();
+            }
+            Object.Destroy(eye.gameObject);
+            Assert.That(wrong, Is.Empty);
+        }
+
+        private static (float low, float high) Reach(RectTransform box) => (box.TransformPoint(box.rect.min).y, box.TransformPoint(box.rect.max).y);
+
+        /// <summary>The gear under the map can be pressed while a card is open; its rows are cut to the length of the words.</summary>
+        [UnityTest]
+        public IEnumerator ACardThatIsOpen_IsLaidOutForTheOtherWords()
+        {
+            yield return Load();
+            ItemDetailPanelOpenBridge.Show("DragonGrillSteak", 1);
+            yield return null;
+            ItemCardPage card = Object.FindFirstObjectByType<ItemCardPage>();
+            Text Name() => card.GetComponentsInChildren<Text>().Last(t => t.name == "Name");
+            int english = Name().fontSize;
+            GameLanguage.Speak(Place("ja"));
+            yield return null;
+            yield return null;
+            Assert.Less(Name().fontSize, english, "twelve signs are wider than the English name");
+            Assert.LessOrEqual(LanguageText.Wide(Name()), Name().rectTransform.rect.width);
+            GameLanguage.Speak(0);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(english, Name().fontSize);
+            ItemDetailPanelOpenBridge.Close();
         }
 
         /// <summary>It is done between two pictures, so it must not be felt (owner: nothing may jerk).</summary>

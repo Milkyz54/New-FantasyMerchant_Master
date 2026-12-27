@@ -41,6 +41,12 @@ namespace FantasyMerchant.UI
         /// <summary>Thai needs more air between its lines for what stands above and below the letters.</summary>
         public static float LineSpacing => GameLanguage.Code switch { GameLanguage.Thai => 1.3f, "zh-Hans" or "zh-Hant" or "ja" or "ko" => 1.1f, _ => 1f };
 
+        /// <summary>
+        /// Chinese, Japanese and Korean signs fill the whole line from top to bottom, and Thai letters carry marks above and below; Latin letters fill two
+        /// thirds of it. For whoever sets large words close together.
+        /// </summary>
+        public static bool Tall => GameLanguage.Code is "zh-Hans" or "zh-Hant" or "ja" or "ko" or "th";
+
         internal static void Put(Graphic on)
         {
             if (!on.TryGetComponent(out LanguageText mine)) mine = on.gameObject.AddComponent<LanguageText>();

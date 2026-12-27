@@ -10,8 +10,8 @@ Weapon,武器,武器,อาวุธ,무기,武器,Arma,Оружие,Wapen,Waffe
 Body,身体,身體,ตัว,몸,体,Cuerpo,Тело,Lichaam,Körper
 Armor,防具,防具,เกราะ,방어구,防具,Armadura,Броня,Harnas,Rüstung
 Ring,戒指,戒指,แหวน,반지,指輪,Anillo,Кольцо,Ring,Ring
-Ring L,左戒指,左戒指,แหวน​ซ้าย,왼쪽 반지,指輪・左,Anillo izq.,Кольцо Л,Ring L,Ring L
-Ring R,右戒指,右戒指,แหวน​ขวา,오른쪽 반지,指輪・右,Anillo der.,Кольцо П,Ring R,Ring R
+Ring L,左戒指,左戒指,แหวน​ซ้าย,반지(좌),左指輪,Anillo izq.,Кольцо Л,Ring L,Ring L
+Ring R,右戒指,右戒指,แหวน​ขวา,반지(우),右指輪,Anillo der.,Кольцо П,Ring R,Ring R
 Nothing worn yet,还没有穿戴装备,還沒有穿戴裝備,ยัง​ไม่​ได้​สวม​อะไร,아직 착용한 것이 없습니다,まだ何も身につけていない,Aún no llevas nada,Пока ничего не надето,Nog niets aan,Noch nichts angelegt
 "BROKEN, repair (H)",已损坏，请修理（H）,已損壞，請修理（H）,พัง​แล้ว ซ่อม (H),"부서짐, 수리 (H)",壊れている、修理（H）,"ROTO, repáralo (H)","СЛОМАНО, починить (H)","KAPOT, repareren (H)","KAPUTT, reparieren (H)"
 Food buff active,食物效果生效中,食物效果生效中,ผล​ของ​อาหาร​กำลัง​ทำงาน,음식 효과 적용 중,食べ物の効果が続いている,Efecto de comida activo,Действует эффект еды,Eetbonus actief,Essenswirkung aktiv
@@ -182,7 +182,7 @@ NPC price: {0} G,商店价：{0} G,商店價：{0} G,ราคา​ใน​ร
 It works for {0} days after you place it.,放置后可用 {0} 天。,放置後可用 {0} 天。,วาง​แล้ว​ใช้ได้ {0} วัน,놓은 뒤 {0}일 동안 작동합니다.,置いてから{0}日間はたらく。,Funciona {0} días desde que lo colocas.,Работает {0} дн. после установки.,Werkt {0} dagen nadat je het plaatst.,Wirkt {0} Tage lang nach dem Aufstellen.
 Quantity: x{0},数量：x{0},數量：x{0},จำนวน: x{0},수량: x{0},数：x{0},Cantidad: x{0},Количество: x{0},Aantal: x{0},Anzahl: x{0}
 No details.,没有详细信息。,沒有詳細訊息。,ไม่มี​ราย​ละเอียด,상세 정보 없음.,くわしい情報はない。,Sin detalles.,Подробностей нет.,Geen details.,Keine Details.
-No items.,没有物品。,沒有物品。,ไม่มี​ของ,아이템이 없습니다.,アイテムなし。,No hay objetos.,Предметов нет.,Geen voorwerpen.,Keine Gegenstände.
+No items.,没有物品。,沒有物品。,ไม่มี​ของ,아이템이 없습니다.,何もない。,No hay objetos.,Предметов нет.,Geen voorwerpen.,Keine Gegenstände.
 Eat,吃,吃,กิน,먹기,食べる,Comer,Съесть,Eten,Essen
 Inventory  (I to close),物品栏  （I 关闭）,物品欄  （I 關閉）,ช่อง​เก็บ​ของ  (I ปิด),인벤토리  (I로 닫기),持ち物  （I で閉じる）,Inventario  (I para cerrar),Инвентарь  (I — закрыть),Inventaris  (I om te sluiten),Inventar  (I schließt)
 Boss Heart: visit Zincrae at the Night Market or use Magic Fruit recipes.,首领之心：去夜市找 Zincrae，或用于魔法果实配方。,首領之心：去夜市找 Zincrae，或用於魔法果實配方。,หัวใจ​บอส: ไปหา Zincrae ที่​ตลาด​กลาง​คืน หรือ​ใช้​กับ​สูตร​ผล​ไม้​เวทมนตร์,보스의 심장: 야시장의 Zincrae를 찾거나 마법 열매 레시피에 쓰세요.,ボスの心臓：夜市の Zincrae に渡すか、魔法の果実のレシピに使おう。,Corazón de jefe: visita a Zincrae en el mercado nocturno o úsalo en recetas de fruta mágica.,Сердце босса: отнесите Zincrae на ночной рынок или используйте в рецептах волшебного плода.,Baashart: ga naar Zincrae op de nachtmarkt of gebruik het in toverfruitrecepten.,Bossherz: Geh zu Zincrae auf den Nachtmarkt oder nutze es für Zauberfrucht-Rezepte.

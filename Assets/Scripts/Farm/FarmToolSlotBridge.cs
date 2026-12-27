@@ -65,7 +65,7 @@ namespace FantasyMerchant.Farm
             RectTransform capRt = capGo.GetComponent<RectTransform>();
             capRt.anchorMin = Vector2.zero;
             capRt.anchorMax = Vector2.one;
-            capRt.offsetMin = new Vector2(2f, 2f);
+            capRt.offsetMin = new Vector2(2f, 8f);                    // above the dark edge of the button
             capRt.offsetMax = new Vector2(-2f, -2f);
             refs.caption = capGo.GetComponent<TextMeshProUGUI>();
             refs.caption.fontSize = 10f;

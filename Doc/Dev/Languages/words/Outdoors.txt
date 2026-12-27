@@ -57,4 +57,4 @@ Ape Loan Broker — E or G|放债人 Ape：E 或 G|นายหน้าเง�
 Loan approved. +{0} Gold.|贷款已批准。+{0} 金币。|อนุมัติเงินกู้แล้ว +{0} ทอง|대출 승인. +{0} 골드.|貸し付け成立。+{0} ゴールド。|Préstamo aprobado. +{0} de oro.|Займ одобрен. +{0} золота.|Lening goedgekeurd. +{0} goud.|Kredit bewilligt. +{0} Gold.
 Ape broker — E or G to borrow|放债人 Ape：按 E 或 G 借款|นายหน้า Ape: กด E หรือ G เพื่อกู้|대부업자 Ape: E 또는 G로 빌리기|金貸し Ape：E か G で借りる|Prestamista Ape: E o G para pedir|Ростовщик Ape: E или G — занять|Geldschieter Ape: E of G om te lenen|Geldverleiher Ape: E oder G zum Leihen
 Dungeon|地牢|ดันเจี้ยน|던전|ダンジョン|Mazmorra|Подземелье|Kerker|Dungeon
-Exit Dungeon|离开地牢|ออกจากดันเจี้ยน|던전 나가기|ダンジョンを出る|Salir de la mazmorra|Выйти из подземелья|Kerker verlaten|Dungeon verlassen
+Exit Dungeon|离开地牢|ออกจากดันเจี้ยน|던전 나가기|外に出る|Salir de la mazmorra|Выйти из подземелья|Kerker verlaten|Dungeon verlassen

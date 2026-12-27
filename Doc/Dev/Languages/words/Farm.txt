@@ -136,7 +136,7 @@ Hand (feed): {0}|手持（饲料）：{0}|มือ (อาหารสัตว
 Hand (tool): {0} — broken|手持（工具）：{0}（已损坏）|มือ (เครื่องมือ): {0} (พัง)|손 (도구): {0} (부서짐)|手（道具）：{0}（壊れている）|Mano (herramienta): {0} (rota)|В руке (инструмент): {0} (сломано)|Hand (gereedschap): {0} (kapot)|Hand (Werkzeug): {0} (kaputt)
 Hand (tool): {0}  [{1}]|手持（工具）：{0}  [{1}]|มือ (เครื่องมือ): {0}  [{1}]|손 (도구): {0}  [{1}]|手（道具）：{0}  [{1}]|Mano (herramienta): {0}  [{1}]|В руке (инструмент): {0}  [{1}]|Hand (gereedschap): {0}  [{1}]|Hand (Werkzeug): {0}  [{1}]
 Hand|手|มือ|손|手|Mano|Рука|Hand|Hand
-(none)|（无）|(ว่าง)|(없음)|（なし）|(nada)|(пусто)|(leeg)|(leer)
+(none)|（无）|(ว่าง)|(없음)|(なし)|(nada)|(пусто)|(leeg)|(leer)
 Seed|种子|เมล็ด|씨앗|種|Semilla|Семена|Zaad|Samen
 Tool|工具|เครื่องมือ|도구|道具|Herramienta|Инструмент|Gereedschap|Werkzeug
 Too tired to {0}|太累了，无法{0}|เหนื่อยเกินกว่าจะ{0}|너무 지쳤습니다: {0}|疲れすぎて{0}できない|Demasiado cansancio para {0}|Слишком мало сил, чтобы {0}|Te moe om te {0}|Zu müde zum {0}
