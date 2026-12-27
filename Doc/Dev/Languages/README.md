@@ -36,7 +36,18 @@ python Doc/Dev/Languages/tables.py
 - เขียนเป็นอังกฤษในโค้ดตามปกติ แล้วเพิ่มแถวใน `words` · เทส `LanguageTests` อ่านไฟล์ข้อมูล (ไอเทม อาคาร บทพูด ฯลฯ) และไม่ผ่านถ้ามีชื่อที่ยังไม่มีคำแปล
 - ป้ายที่ตัดคำตามจำนวนตัวอักษรเอง ให้ถาม `LanguageText.Letters` หรือ `LanguageText.Wide` แทน `.Length`
 - ตัวอักษรที่ฟอนต์พิกเซลยังไม่มี เพิ่มใน `Doc/Dev/PixelArt/letters.py` แล้วรัน `font.py`
-- จีน เกาหลี และญี่ปุ่นใช้ฟอนต์ของเครื่องผู้เล่น (`LanguageFonts.cs`)
+
+## ฟอนต์พิกเซลจีน ญี่ปุ่น และเกาหลี
+
+เกมมีฟอนต์พร้อมใช้ใน `Assets/Resources/PixelArt` ผู้เล่นไม่ต้องติดตั้งเพิ่ม ฟอนต์หลัก Merchant Pixel วาดไทย ละติน และซีริลลิก ส่วน `FusionPixel-zh-Hans.ttf` มีตัวอักษรชุดกลางรวมถึงเกาหลี จีนตัวเต็มและญี่ปุ่นใช้รูปเฉพาะจาก `FusionPixel-zh-Hant.ttf` และ `FusionPixel-ja.ttf` ก่อนค้นในชุดกลาง ฟอนต์เครื่องยังใช้สำรองได้สำหรับอักขระนอกชุด เช่น ชื่อที่ผู้เล่นพิมพ์เอง
+
+หากต้องสร้างฟอนต์ชุดนี้ใหม่ ให้ใช้ [Fusion Pixel Font ของ TakWolf](https://github.com/TakWolf/fusion-pixel-font) รุ่น 2026.11.10 แบบ 12px proportional TTF แตกไฟล์นอกโปรเจกต์ แล้วรันจากราก repo
+
+```powershell
+python Doc/Dev/Languages/fonts.py "C:\path\to\unpacked-ttf"
+```
+
+เก็บ `FusionPixel-LICENSE.txt` ไว้กับไฟล์ฟอนต์ และเก็บลำดับฟอนต์สำรองใน `MerchantPixel*.ttf.meta` ให้ตรงกับ `LanguageFonts.cs` จากนั้นรัน `LanguageTests` และ `LanguagePlayModeTests` เพื่อตรวจตัวอักษร การสลับภาษา และการจัดบรรทัด
 
 ## สำนวน
 
