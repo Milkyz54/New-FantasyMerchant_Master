@@ -9,6 +9,7 @@ namespace FantasyMerchant.Core
     public static class SaveSystemSavePayloadParseRules
     {
         private const string SaveKey = "FantasyMerchant.SaveFile";
+        internal const string UnreadableKey = SaveKey + ".Unreadable";
         private const int SaveVersion = 2;
         private const string SignatureSalt = "FantasyMerchant_Save_Signature_v2";
 
@@ -22,7 +23,7 @@ namespace FantasyMerchant.Core
 
         public static bool HasSaveKey()
         {
-            return PlayerPrefs.HasKey(SaveKey);
+            return PlayerPrefs.HasKey(SaveKey) || PlayerPrefs.HasKey(UnreadableKey);
         }
 
         public static bool TryParseStoredSave(out GameSaveFile file)
@@ -45,6 +46,13 @@ namespace FantasyMerchant.Core
                 return false;
             }
 
+            try { return TryRead(raw, out file); }
+            catch (ArgumentException) { return false; }
+        }
+
+        private static bool TryRead(string raw, out GameSaveFile file)
+        {
+            file = null;
             SavePayload payload = JsonUtility.FromJson<SavePayload>(raw);
             if (payload != null
                 && payload.version >= SaveVersion
@@ -61,6 +69,9 @@ namespace FantasyMerchant.Core
                 return false;
             }
 
+            // Only a raw game record can be a legacy save. A broken envelope is never one.
+            if (payload == null || payload.version >= SaveVersion || payload.dataJson != null ||
+                payload.signature != null || (!raw.Contains("\"gold\"") && !raw.Contains("\"saveDataVersion\""))) return false;
             GameSaveFile legacy = JsonUtility.FromJson<GameSaveFile>(raw);
             if (legacy != null)
             {
@@ -73,8 +84,9 @@ namespace FantasyMerchant.Core
 
         public static void DeleteStoredSave()
         {
-            if (PlayerPrefs.HasKey(SaveKey))
+            if (HasSaveKey())
             {
+                PlayerPrefs.DeleteKey(UnreadableKey);
                 PlayerPrefs.DeleteKey(SaveKey);
                 PlayerPrefs.Save();
             }

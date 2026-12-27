@@ -30,13 +30,7 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
-            if (!ConsumeInputs(recipe))
-            {
-                message = "Could not consume materials.";
-                return false;
-            }
-
-            return DeliverOutput(recipe, out message);
+            return CraftAttempt.Run(recipe, ConsumeInputs, DeliverOutput, out message);
         }
 
         private static bool HasAllInputs(FoodCraftRecipeJson recipe)

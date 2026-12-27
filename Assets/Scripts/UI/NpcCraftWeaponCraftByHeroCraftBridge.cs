@@ -33,13 +33,7 @@ namespace FantasyMerchant.UI
                 return false;
             }
 
-            if (!ConsumeInputs(recipe))
-            {
-                message = "Could not consume materials.";
-                return false;
-            }
-
-            return DeliverOutput(recipe, out message);
+            return CraftAttempt.Run(recipe, ConsumeInputs, DeliverOutput, out message);
         }
 
         private static bool HasAllInputs(WeaponCraftByHeroRecipeJson recipe)
@@ -106,16 +100,14 @@ namespace FantasyMerchant.UI
 
             // The upgrade level is kept by item name. The new copy goes to the bag as a +0 stack of its own; resetting
             // the name as well took a +3 staff in the hand down to +0, and the 350 gold paid for it with it.
-            if (!IsWornByAnyHero(outId))
-            {
-                EquipmentUpgradeTierStore.SetTier(outId, 0);
-            }
+            bool resetTier = !IsWornByAnyHero(outId);
 
             string display = ItemDatabase.GetItemDisplayName(outId);
             HeroInventorySystem hero = HeroInventorySystem.Instance;
             string heroId = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
             if (hero != null && hero.TryAddItem(heroId, outId, outQty, 0))
             {
+                if (resetTier) EquipmentUpgradeTierStore.SetTier(outId, 0);
                 FantasyMerchant.Equipment.EquipmentDurabilityStore.RegisterFresh(outId, outQty);
                 FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge.CaptureAndSave();
                 message = $"Crafted {display} x{outQty} → hero bag (I). Press Q to equip.";
@@ -125,6 +117,7 @@ namespace FantasyMerchant.UI
             WardrobeSystem wardrobe = WardrobeSystem.Instance;
             if (wardrobe != null && wardrobe.TryDeposit(outId, outQty))
             {
+                if (resetTier) EquipmentUpgradeTierStore.SetTier(outId, 0);
                 FantasyMerchant.Equipment.EquipmentDurabilityStore.RegisterFresh(outId, outQty, wardrobe: true);
                 FantasyMerchant.Equipment.EquipmentDurabilitySaveBridge.CaptureAndSave();
                 message = $"Crafted {display} x{outQty} → home wardrobe.";

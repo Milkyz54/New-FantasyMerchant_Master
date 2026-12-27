@@ -244,8 +244,12 @@ namespace FantasyMerchant.Tests.PlayMode
 
             int day = days.TotalDaysElapsed;
             foreach (SceneryGather.Thing thing in all.Take(3)) FarmGatherDepletionStore.MarkDepleted(zone.name + "~", thing.Foot * 10f, day);
-            yield return new WaitForSecondsRealtime(.6f);
-            Assert.IsTrue(all.Take(3).All(t => t.Gone));
+            // Grow polls every .5 unscaled seconds. A long frame can resume a realtime
+            // delay before Update has observed the depletion, especially in the full suite.
+            float deadline = Time.realtimeSinceStartup + 5f;
+            while (all.Take(3).Any(t => !t.Gone) && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.IsTrue(all.Take(3).All(t => t.Gone),
+                "Not depleted after the poll: " + string.Join(", ", all.Take(3).Where(t => !t.Gone).Select(t => t.Id)));
             Assert.IsTrue(tree.Art.enabled, "a stump is left");
             Assert.IsTrue(SceneryGather.IsStump(tree.Solid));
 

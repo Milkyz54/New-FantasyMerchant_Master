@@ -75,10 +75,9 @@ namespace FantasyMerchant.UI
         private static void RecoverInterruptedNewGame()
         {
             if (!PlayerPrefs.HasKey(PendingProfileKey)) return;
-            if (PlayerPrefs.HasKey(MainSaveKey))
+            if (SaveSystemSavePayloadParseRules.TryParseStoredSave(out _))
             {
-                PlayerPrefs.DeleteKey(PendingProfileKey);
-                PlayerPrefs.Save();
+                SyncActiveSlotAfterSave();
                 return;
             }
             string raw = PlayerPrefs.GetString(OldSlotKey, string.Empty);
@@ -108,15 +107,28 @@ namespace FantasyMerchant.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void RestoreActiveSlotIntoMainBeforeBootstrap()
         {
-            string active = PlayerPrefs.GetString(ActiveSlotKey, ActiveOld);
-            if (active == ActiveOld && PlayerPrefs.HasKey(OldSlotKey))
+            // A save can finish before the mirror is updated. Prefer the valid main record.
+            if (SaveSystemSavePayloadParseRules.TryParseStoredSave(out _))
             {
-                string oldRaw = PlayerPrefs.GetString(OldSlotKey, string.Empty);
-                if (!string.IsNullOrWhiteSpace(oldRaw))
-                {
-                    PlayerPrefs.SetString(MainSaveKey, oldRaw);
-                    PlayerPrefs.Save();
-                }
+                if (!PlayerPrefs.HasKey(PendingProfileKey) &&
+                    PlayerPrefs.GetString(MainSaveKey) != PlayerPrefs.GetString(OldSlotKey))
+                    SyncActiveSlotAfterSave();
+                return;
+            }
+            string oldRaw = PlayerPrefs.GetString(OldSlotKey, string.Empty);
+            if (!PlayerPrefs.HasKey(PendingProfileKey) &&
+                (PlayerPrefs.GetString(ActiveSlotKey, ActiveOld) == ActiveOld || PlayerPrefs.HasKey(MainSaveKey)) &&
+                SaveSystemSavePayloadParseRules.TryParseRaw(oldRaw, out _))
+            {
+                PlayerPrefs.SetString(MainSaveKey, oldRaw);
+                PlayerPrefs.Save();
+            }
+            else if (PlayerPrefs.HasKey(MainSaveKey))
+            {
+                // Keep the bytes and the startup error dialog, but never feed broken JSON to bootstrap.
+                PlayerPrefs.SetString(SaveSystemSavePayloadParseRules.UnreadableKey, PlayerPrefs.GetString(MainSaveKey));
+                PlayerPrefs.DeleteKey(MainSaveKey);
+                PlayerPrefs.Save();
             }
         }
 
@@ -137,7 +149,8 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            if (!PlayerPrefs.HasKey(OldSlotKey) && PlayerPrefs.HasKey(MainSaveKey))
+            if (!SaveSystemSavePayloadParseRules.TryParseRaw(PlayerPrefs.GetString(OldSlotKey), out _) &&
+                SaveSystemSavePayloadParseRules.TryParseStoredSave(out _))
             {
                 string fallback = PlayerPrefs.GetString(MainSaveKey, string.Empty);
                 if (!string.IsNullOrWhiteSpace(fallback))
@@ -147,7 +160,7 @@ namespace FantasyMerchant.UI
             }
 
             string oldRaw = string.Empty;
-            if (PlayerPrefs.HasKey(OldSlotKey))
+            if (SaveSystemSavePayloadParseRules.TryParseRaw(PlayerPrefs.GetString(OldSlotKey), out _))
             {
                 oldRaw = PlayerPrefs.GetString(OldSlotKey, string.Empty);
                 PlayerPrefs.SetString(MainSaveKey, oldRaw);
@@ -177,7 +190,7 @@ namespace FantasyMerchant.UI
             if (PlayerPrefs.HasKey(MainSaveKey))
             {
                 string existing = PlayerPrefs.GetString(MainSaveKey, string.Empty);
-                if (!string.IsNullOrWhiteSpace(existing))
+                if (SaveSystemSavePayloadParseRules.TryParseRaw(existing, out _))
                 {
                     PlayerPrefs.SetString(OldSlotKey, existing);
                     BackUpProfile();
@@ -347,8 +360,10 @@ namespace FantasyMerchant.UI
 
         public static void SyncActiveSlotAfterSave()
         {
-            if (PlayerPrefs.HasKey(MainSaveKey))
+            if (SaveSystemSavePayloadParseRules.TryParseStoredSave(out _))
             {
+                PlayerPrefs.SetString(ActiveSlotKey, ActiveOld);
+                PlayerPrefs.DeleteKey(SaveSystemSavePayloadParseRules.UnreadableKey);
                 PlayerPrefs.SetString(OldSlotKey, PlayerPrefs.GetString(MainSaveKey, string.Empty));
                 PlayerPrefs.DeleteKey(PendingProfileKey);
                 PlayerPrefs.Save();

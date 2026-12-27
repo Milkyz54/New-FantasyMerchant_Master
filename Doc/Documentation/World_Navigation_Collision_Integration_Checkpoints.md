@@ -1,5 +1,16 @@
 # World Navigation & Collision — Integration Checkpoints
 
+## 2026-12-28 · §IC-1228
+
+| ระบบ | หลักฐานตรวจซ้ำ |
+| --- | --- |
+| พื้นที่และระดับอาคาร | BuildingRoomTests ตรวจคู่โบนัสและขนาดจริง · BuildingRoomPlayModeTests ตรวจที่วางและอัปเกรด · BuildingWorksPlayModeTests ตรวจป้ายระดับ |
+| ฝน หมอก น้ำท่วม | WorldLookPlayModeTests ตรวจการเปลี่ยนแหล่งอากาศและเข้าบ้าน · StormReducesOnlyTodaysBuildingPayout ตรวจรายได้และวันสรุป |
+| เศรษฐกิจ | WeatherEconomySeasonalSettlement ตรวจพื้นที่ การปิดบัญชีซ้ำและเป้าหมาย 120 วัน |
+| ซื้อขายและคราฟต์ | ShopGoodsPlayModeTests · FailedCraftKeepsBothStores ตรวจคืนของและลองใหม่ · CraftCannotWrapAnExistingStackInEitherStore ตรวจจำนวนสูงสุด |
+| ตู้เสื้อผ้า | WardrobePagePlayModeTests ตรวจฝากและถอน |
+| เซฟ | NewGameProfileResetV9Tests ตรวจเริ่มใหม่และข้อมูลเสีย · BrokenMainRestoresLastCommittedGold ตรวจเซฟและกู้ใน Main |
+
 > **21 ธ.ค. 2026 · feature/v9-synergy** ดู [กฎทั้ง 10 คู่และวิธีทดสอบต่อ](../Dev/Synergy_V9_Handoff.md) สำหรับสาขานี้ 75966b0 ผ่าน Synergy 39/39 และ PlayMode 70/70 · EditMode 1851/1852 ติดเคส PlayerPrefs บน Mac ที่ล้มเหลวบน main เดิมด้วย ข้อมูล SY007 และ Crit ด้านล่างเป็นประวัติก่อนปรับ SY005 เป็นรายได้ห้องทดลอง และ SY009 เป็น ATK
 
 > ❗ **สรุปสถานะระบบรวม ให้ยึด** [`Doc/Dev/Project_Systems_Status.md`](../Dev/Project_Systems_Status.md) **(อัปเดท 2026-12-01)** — ไฟล์นี้คือ**เช็กพอยต์รายระบบพร้อมหลักฐาน**ของงานที่ปิดในรอบ 2026-11 (ยังใช้อ้างอิงได้)

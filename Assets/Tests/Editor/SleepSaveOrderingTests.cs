@@ -17,7 +17,7 @@ namespace FantasyMerchant.Tests.Editor
     public class SleepSaveOrderingTests
     {
         // These tests really save. Both slots are put back, so running them does not cost the player a run.
-        private static readonly string[] SaveKeys = { "FantasyMerchant.SaveFile", "FantasyMerchant.SaveFile.OldSlot" };
+        private static readonly string[] SaveKeys = { "FantasyMerchant.SaveFile", "FantasyMerchant.SaveFile.OldSlot", "FantasyMerchant.SaveFile.ActiveSlot", "FantasyMerchant.PendingNewProfile.v1", "FantasyMerchant.SaveFile.Unreadable" };
         private readonly string[] savedSlots = new string[SaveKeys.Length];
 
         [SetUp]

@@ -208,11 +208,13 @@ namespace FantasyMerchant.Economy
                 return TryForestRecipe(r, true);
 
 
-            if (!CanCraft(recipeId, inventory))
+            if (!CanCraft(recipeId, inventory) || r.inputs.Length == 0 || r.outputQty <= 0 ||
+                string.IsNullOrWhiteSpace(r.outputItemId) || inventory.GetCount(r.outputItemId.Trim()) > int.MaxValue - r.outputQty)
             {
                 return false;
             }
 
+            var stock = inventory.CaptureInventoryForSave();
             for (int i = 0; i < r.inputs.Length; i++)
             {
                 FoodCraftInputJson inRow = r.inputs[i];
@@ -222,17 +224,12 @@ namespace FantasyMerchant.Economy
                     : inventory.RemoveItem(inRow.itemId, need);
                 if (!removed)
                 {
+                    inventory.RestoreInventoryFromSave(stock);
                     return false;
                 }
             }
 
-            int outQty = Mathf.Max(1, r.outputQty);
-            if (string.IsNullOrWhiteSpace(r.outputItemId))
-            {
-                return false;
-            }
-
-            inventory.AddItem(r.outputItemId.Trim(), outQty);
+            inventory.AddItem(r.outputItemId.Trim(), r.outputQty);
             return true;
         }
 

@@ -89,6 +89,94 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator BrokenMainRestoresLastCommittedGold()
+        {
+            const string key = "FantasyMerchant.SaveFile";
+            string[] keys = { key, key + ".OldSlot", key + ".ActiveSlot", key + ".Unreadable", "FantasyMerchant.PendingNewProfile.v1" };
+            var prior = keys.Select(k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null).ToArray();
+            try
+            {
+                var save = Object.FindFirstObjectByType<SaveSystem>();
+                LedgerSystem.Instance.RecordIncome("test", 71);
+                int expected = LedgerSystem.Instance.Gold;
+                Assert.IsTrue(SaveSystemErrorNotifyBridge.TrySaveGame(save));
+                OnboardingEntrySaveSlotBridge.SyncActiveSlotAfterSave();
+                LedgerSystem.Instance.RecordIncome("test", 12);
+                PlayerPrefs.SetString(key, "{");
+                typeof(OnboardingEntrySaveSlotBridge).GetMethod("RestoreActiveSlotIntoMainBeforeBootstrap",
+                    BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
+                Assert.IsTrue(SaveSystemErrorNotifyBridge.TryLoadGame(save));
+                Assert.AreEqual(expected, LedgerSystem.Instance.Gold);
+                yield return null;
+            }
+            finally
+            {
+                for (int i = 0; i < keys.Length; i++)
+                    if (prior[i] == null) PlayerPrefs.DeleteKey(keys[i]);
+                    else PlayerPrefs.SetString(keys[i], prior[i]);
+                PlayerPrefs.Save();
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FailedCraftKeepsBothStores()
+        {
+            var hero = HeroInventorySystem.Instance;
+            string who = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+            var stock = NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory();
+            var clothes = WardrobeSystem.Instance;
+            var oldBag = hero.CaptureBagSnapshot(who);
+            var oldStock = stock.CaptureInventoryForSave();
+            var oldClothes = clothes.CaptureSnapshot();
+            try
+            {
+                var bag = new HeroItemSlot[HeroInventoryRules.SlotsPerHero];
+                for (int i = 0; i < bag.Length; i++) bag[i] = new HeroItemSlot { itemId = "Apple", quantity = 1 };
+                bag[0] = new HeroItemSlot { itemId = "SteelBar", quantity = 3 };
+                hero.ApplyBagSnapshot(who, bag);
+                var full = new HeroItemSlot[WardrobeRules.SlotCount];
+                for (int i = 0; i < full.Length; i++) full[i] = new HeroItemSlot { itemId = "AR-MC01", quantity = 1 };
+                clothes.ApplySnapshot(full);
+                stock.AddItem("WoodLog", 1);
+                int logs = stock.GetCount("WoodLog");
+                Assert.IsTrue(NpcCraftUnifiedPanelCraftBridge.CanCraftRecipe("W01_SteelSword"));
+                Assert.IsFalse(NpcCraftUnifiedPanelCraftBridge.TryCraftRecipe("W01_SteelSword", out _));
+                Assert.AreEqual(logs, stock.GetCount("WoodLog"));
+                Assert.AreEqual(3, hero.CountItem(who, "SteelBar"));
+                clothes.ApplySnapshot(new HeroItemSlot[WardrobeRules.SlotCount]);
+                Assert.IsTrue(NpcCraftUnifiedPanelCraftBridge.TryCraftRecipe("W01_SteelSword", out _));
+                Assert.AreEqual(logs - 1, stock.GetCount("WoodLog"));
+                yield return null;
+            }
+            finally
+            {
+                hero.ApplyBagSnapshot(who, oldBag);
+                stock.RestoreInventoryFromSave(oldStock);
+                clothes.ApplySnapshot(oldClothes);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StormReducesOnlyTodaysBuildingPayout()
+        {
+            Stands("RS003");
+            var payer = Object.FindFirstObjectByType<PassiveIncomeSystem>();
+            var sky = Environment.FungusWeatherDayTracker.PreviousDayEndWeather;
+            try
+            {
+                int normal = payer.TickBuildingDbDailyIncome(BuildingSystem.Instance);
+                Assert.Greater(normal, 159);
+                Environment.FungusWeatherDayTracker.CaptureBeforeWeatherRoll(Environment.WeatherType.Storm);
+                int paid = payer.TickBuildingDbDailyIncome(BuildingSystem.Instance, 3);
+                Assert.AreEqual(normal - StormFlood.LostRevenue(normal, Environment.SkyKind.Storm), paid);
+                Assert.IsNotEmpty(StormFlood.LineForDay(3));
+                Assert.IsEmpty(StormFlood.LineForDay(4));
+                yield return null;
+            }
+            finally { Environment.FungusWeatherDayTracker.CaptureBeforeWeatherRoll(sky); }
+        }
+
+        [UnityTest]
         public IEnumerator ATiredHero_EatsAndRests_AtTheButtonOfTheTavern()
         {
             PlayerStats hero = PlayerStats.Instance;
@@ -99,6 +187,8 @@ namespace FantasyMerchant.Tests.PlayMode
             CommercialPadPlacedBuildingPanel window = CommercialPadPlacedBuildingPanel.EnsureInstance();
             window.Open(CommercialPadPlacedBuildingPick.Commercial("SV001", tavern.instanceGuid, null));
             yield return Frames(2);
+            var title = GameObject.Find("CommercialPadPanelRoot").transform.Find("Title").GetComponent<Graphic>();
+            StringAssert.Contains("Lv 1", (string)title.GetType().GetProperty("text").GetValue(title));
             Assert.IsTrue(Service.gameObject.activeInHierarchy && Service.interactable);
             Assert.AreEqual("Eat and rest (10G)", Says(Service));
 

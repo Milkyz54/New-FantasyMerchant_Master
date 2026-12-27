@@ -42,6 +42,7 @@ namespace FantasyMerchant.City
 
         public static void RestoreLastSettledDayIndex(int dayIndex)
         {
+            StormFlood.Clear();
             LastSettledDayIndex = dayIndex < 0 ? -1 : dayIndex;
         }
 
@@ -49,6 +50,7 @@ namespace FantasyMerchant.City
         {
             s_owner = null;
             LastSettledDayIndex = -1;
+            StormFlood.Clear();
             s_lastOrder.Clear();
         }
 
@@ -75,6 +77,7 @@ namespace FantasyMerchant.City
                 return result;
             }
 
+            StormFlood.Clear();
             s_lastOrder.Clear();
 
             // (1) real play day (§25)
@@ -89,7 +92,7 @@ namespace FantasyMerchant.City
             if (result.realPlayDay && passiveIncome != null)
             {
                 passiveIncome.TickIncome();
-                passiveIncome.TickBuildingDbDailyIncome(buildings);
+                passiveIncome.TickBuildingDbDailyIncome(buildings, dayIndex);
             }
             else
             {

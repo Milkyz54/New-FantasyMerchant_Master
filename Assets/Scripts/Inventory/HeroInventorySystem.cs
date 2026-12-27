@@ -90,6 +90,7 @@ namespace FantasyMerchant.Inventory
             {
                 if (HeroInventoryGearTierStackRules.SlotsMatchForStack(bag[i], id, tier))
                 {
+                    if (bag[i].quantity > int.MaxValue - remaining) return false;
                     bag[i].quantity += remaining;
                     remaining = 0;
                     break;

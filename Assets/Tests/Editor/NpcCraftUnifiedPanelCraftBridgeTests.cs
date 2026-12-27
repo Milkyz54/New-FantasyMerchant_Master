@@ -54,6 +54,42 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(1, hero.CountItem(heroId, "SteelSword"));
         }
 
+        [Test]
+        public void CraftCannotWrapAnExistingStackInEitherStore()
+        {
+            string id = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+            var hero = HeroInventorySystem.Instance;
+            Assert.IsTrue(hero.TryAddItem(id, "SteelSword", int.MaxValue));
+            Assert.IsTrue(WardrobeSystem.Instance.TryDeposit("SteelSword", int.MaxValue));
+            Assert.IsTrue(hero.TryAddItem(id, "SteelBar", 2));
+            Assert.IsTrue(hero.TryAddItem(id, "WoodLog", 1));
+            Assert.IsFalse(NpcCraftUnifiedPanelCraftBridge.TryCraftRecipe("W01_SteelSword", out _));
+            Assert.AreEqual(2, hero.CountItem(id, "SteelBar"));
+            Assert.AreEqual(1, hero.CountItem(id, "WoodLog"));
+            Assert.AreEqual(int.MaxValue, hero.CountItem(id, "SteelSword"));
+            Assert.AreEqual(int.MaxValue, WardrobeSystem.Instance.GetSlotsReadOnly()[0].quantity);
+        }
+
+        [Test]
+        public void FailedDeliveryRestoresMaterialsInBothStores()
+        {
+            string id = HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId();
+            var hero = HeroInventorySystem.Instance;
+            var bag = new HeroItemSlot[HeroInventoryRules.SlotsPerHero];
+            for (int i = 0; i < bag.Length; i++) bag[i] = new HeroItemSlot { itemId = "Apple", quantity = 1 };
+            bag[0] = new HeroItemSlot { itemId = "SteelBar", quantity = 3 };
+            hero.ApplyBagSnapshot(id, bag);
+            var stock = _host.GetComponent<InventorySystem>();
+            stock.AddItem("WoodLog", 1);
+            Object.DestroyImmediate(_host.GetComponent<WardrobeSystem>());
+            WardrobeSystem.ClearInstanceForTests();
+            Assert.IsTrue(NpcCraftUnifiedPanelCraftBridge.CanCraftRecipe("W01_SteelSword"));
+            Assert.IsFalse(NpcCraftUnifiedPanelCraftBridge.TryCraftRecipe("W01_SteelSword", out _));
+            Assert.AreEqual(3, hero.CountItem(id, "SteelBar"));
+            Assert.AreEqual(1, stock.GetCount("WoodLog"));
+            Assert.AreEqual(0, hero.CountItem(id, "SteelSword"));
+        }
+
         private const string Scissors = "CRAFT_GoldenScissors";
 
         private static string GiveOres()

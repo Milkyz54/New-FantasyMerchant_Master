@@ -65,6 +65,7 @@ namespace FantasyMerchant.Tests.Editor
             PrivateKey(typeof(HeartEventSystem), "PlayerPrefsKey"),
             PrivateKey(typeof(MerchantExpMilestoneStore), "BuyKey"),
             PrivateKey(typeof(MerchantExpMilestoneStore), "PlaceKey"),
+            "FantasyMerchant.SaveFile.Unreadable",
             PrivateKey(typeof(OnboardingEntrySaveSlotBridge), "MainSaveKey"),
             PrivateKey(typeof(OnboardingEntrySaveSlotBridge), "OldSlotKey"),
             PrivateKey(typeof(OnboardingEntrySaveSlotBridge), "ActiveSlotKey"),
@@ -149,12 +150,36 @@ namespace FantasyMerchant.Tests.Editor
             typeof(OnboardingEntrySaveSlotBridge).GetMethod("BackUpProfile", flags).Invoke(null, null);
             foreach (var key in keys) PlayerPrefs.SetString(key, "new");
             PlayerPrefs.SetString(HouseTierSaveBridge.PlayerPrefsKey, "new");
-            if (committed) PlayerPrefs.SetString(main, "committed");
+            string saved = JsonUtility.ToJson(new GameSaveFile { gold = 123 });
+            if (committed) PlayerPrefs.SetString(main, saved);
             typeof(OnboardingEntrySaveSlotBridge).GetMethod("RecoverInterruptedNewGame", flags).Invoke(null, null);
             foreach (var key in keys) Assert.AreEqual(committed ? "new" : "ก่อนเริ่มเกม", PlayerPrefs.GetString(key));
             Assert.AreEqual(committed, PlayerPrefs.HasKey(HouseTierSaveBridge.PlayerPrefsKey));
-            Assert.AreEqual(committed ? "committed" : prior, PlayerPrefs.GetString(main));
+            Assert.AreEqual(committed ? saved : prior, PlayerPrefs.GetString(main));
             Assert.IsFalse(PlayerPrefs.HasKey(pending));
+        }
+
+        [Test]
+        public void StartupRecoversOnlyReadableCommittedRecords()
+        {
+            const string main = "FantasyMerchant.SaveFile", old = main + ".OldSlot";
+            PlayerPrefs.DeleteKey("FantasyMerchant.PendingNewProfile.v1");
+            PlayerPrefs.SetString(main + ".ActiveSlot", "old");
+            string good = JsonUtility.ToJson(new GameSaveFile { gold = 234 });
+            var restore = typeof(OnboardingEntrySaveSlotBridge).GetMethod("RestoreActiveSlotIntoMainBeforeBootstrap", BindingFlags.NonPublic | BindingFlags.Static);
+            PlayerPrefs.SetString(main, good);
+            PlayerPrefs.SetString(old, "{");
+            restore.Invoke(null, null);
+            Assert.AreEqual(good, PlayerPrefs.GetString(main));
+            PlayerPrefs.SetString(main, "{");
+            restore.Invoke(null, null);
+            Assert.AreEqual(good, PlayerPrefs.GetString(main));
+            PlayerPrefs.SetString(main, "{}");
+            PlayerPrefs.SetString(old, "{");
+            restore.Invoke(null, null);
+            Assert.IsFalse(PlayerPrefs.HasKey(main));
+            Assert.AreEqual("{}", PlayerPrefs.GetString(main + ".Unreadable"));
+            Assert.IsTrue(SaveSystemSavePayloadParseRules.HasSaveKey());
         }
 
         [Test]

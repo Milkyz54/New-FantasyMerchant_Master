@@ -85,7 +85,7 @@ namespace FantasyMerchant.City
         /// Every factor below is read from the system that already owns it — none is invented here,
         /// and the CSV passive path uses the same three of them.</para>
         /// </summary>
-        public int TickBuildingDbDailyIncome(BuildingSystem buildings)
+        public int TickBuildingDbDailyIncome(BuildingSystem buildings, int closingDay = -1)
         {
             if (ledger == null || buildings == null)
             {
@@ -161,7 +161,7 @@ namespace FantasyMerchant.City
 
             // Apply the city-wide curve once, after local demand and Synergy. Each
             // entry gets its proportional share, carrying the fractional gold forward.
-            long budget = DailyOutletRevenue(gross);
+            long budget = StormFlood.Adjust(DailyOutletRevenue(gross), closingDay);
             long carry = 0;
             foreach (var row in payouts)
             {
