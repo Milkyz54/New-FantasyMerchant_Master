@@ -247,7 +247,7 @@ namespace FantasyMerchant.UI
                     Text note = Words(line, "Words", from, 0f, right - from, 16f, Usual, row.Shape == ItemCardRules.Shape.Warning ? PixelUi.InkRed : PixelUi.InkSoft, TextAnchor.UpperLeft);
                     note.lineSpacing = .94f;
                     note.text = row.Words;
-                    high = Mathf.Ceil(note.preferredHeight / dot) + 2f;
+                    high = Mathf.Ceil(LanguageText.High(note) / dot) + 2f;
                     note.rectTransform.sizeDelta = new Vector2(right - from, high) * dot;
                     break;
                 default:
@@ -313,7 +313,7 @@ namespace FantasyMerchant.UI
         }
 
         /// <summary>How many dots wide the words are in one line.</summary>
-        private float Across(Text text) => text.preferredWidth / dot;
+        private float Across(Text text) => LanguageText.Wide(text) / dot;
 
         /// <summary>The largest of these sizes at which the words stay in one line in this much room.</summary>
         private void Fit(Text text, float room, params float[] sizes)

@@ -162,7 +162,7 @@ namespace FantasyMerchant.UI
         {
             bool buttons = actionButton.gameObject.activeSelf || skipButton.gameObject.activeSelf;
             panelRt.sizeDelta = new Vector2(Wide, panelRt.sizeDelta.y);
-            float words = Mathf.Ceil(messageText.preferredHeight);
+            float words = Mathf.Ceil(LanguageText.High(messageText));
             messageText.rectTransform.sizeDelta = new Vector2(-Edge * 2f, words);
             float high = Mathf.Max(LeastHigh, Edge + words + (buttons ? Gap + ButtonHigh : 0f) + Edge);
             if (!Mathf.Approximately(panelRt.sizeDelta.y, high))

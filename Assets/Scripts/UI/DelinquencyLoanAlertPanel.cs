@@ -245,9 +245,9 @@ namespace FantasyMerchant.UI
         private void FitWords()
         {
             words.fontSize = PixelUi.HeadText;
-            while (words.fontSize > PixelUi.BodyText && Tall(line) > WordsHigh * dot) words.fontSize--;
+            while (words.fontSize > (GameLanguage.Plain ? PixelUi.BodyText : 14) && Tall(line) > WordsHigh * dot) words.fontSize--;
 
-            float Tall(string text) => words.cachedTextGeneratorForLayout.GetPreferredHeight(text, words.GetGenerationSettings(new Vector2(TextWide * dot, 0f))) / words.pixelsPerUnit;
+            float Tall(string text) => words.cachedTextGeneratorForLayout.GetPreferredHeight(LanguageText.Laid(words, text, TextWide * dot, out TextGenerationSettings set), set) / words.pixelsPerUnit;
         }
 
         /// <summary>
@@ -258,9 +258,11 @@ namespace FantasyMerchant.UI
         {
             Vector2 size = stamp.sprite.rect.size;
             float left = StampAt.x - size.x * .5f - StampAir, top = 0f, foot = ButtonsAt - 2f, per = words.pixelsPerUnit * dot;
-            if (TextLeft + owed.preferredWidth / dot > left) foot = OwedAt - 1f;
+            if (TextLeft + LanguageText.Wide(owed) / dot > left) foot = OwedAt - 1f;
             TextGenerator said = words.cachedTextGeneratorForLayout;
-            said.Populate(line, words.GetGenerationSettings(words.rectTransform.rect.size));
+            string line = LanguageText.Laid(words, this.line, words.rectTransform.rect.size.x, out TextGenerationSettings set);
+            set.generationExtents = words.rectTransform.rect.size;
+            said.Populate(line, set);
             for (int i = 0; i < said.lineCount; i++)
             {
                 UILineInfo row = said.lines[i];

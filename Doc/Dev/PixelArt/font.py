@@ -2,6 +2,7 @@
 Ten drawn pixels make one em: capitals are 7 high, small letters 5, tails hang 2 below. Crisp at sizes 20, 30, 40. Run:  python3 font.py
 """
 import os, struct
+import letters
 from kit import OUT
 
 # Rows from the top of the capitals; a letter may have 7 rows, or 9 with a tail.
@@ -51,12 +52,13 @@ def boxes(rows):
     return out
 
 
-def glyph(rows):
+def glyph(rows, up=0, left=0):
+    """up: rows above the top of the capitals; left: dots to the left of where the letter before it ends."""
     rs = boxes(rows)
     if not rs: return b'', (0, 0, 0, 0)
     pts = []; ends = []
     for x, y, w, h in rs:
-        a, e, top, foot = x * PIX, (x + w) * PIX, (7 - y) * PIX, (7 - y - h) * PIX; pts += [(a, foot), (a, top), (e, top), (e, foot)]; ends.append(len(pts) - 1)
+        a, e, top, foot = (x - left) * PIX, (x + w - left) * PIX, (7 + up - y) * PIX, (7 + up - y - h) * PIX; pts += [(a, foot), (a, top), (e, top), (e, foot)]; ends.append(len(pts) - 1)
     box = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)); d = struct.pack('>hhhhh', len(rs), *box) + b''.join(struct.pack('>H', n) for n in ends) + struct.pack('>H', 0) + b'\x01' * len(pts)
     for k in (0, 1):
         last = 0
@@ -65,9 +67,13 @@ def glyph(rows):
 
 
 def write(path, family='Merchant Pixel'):
-    names = [None, ' ', '\u00a0'] + sorted(T); glyphs = []; adv = []
+    more = {c: v for c, v in letters.drawings().items() if c not in T}; more.update({c: (T[like].split(), 0, 0, None) for c, like in letters.SAME.items()})
+    names = [None, ' ', '\u00a0', '\u200b'] + sorted([*T, *more]); glyphs = []; adv = []           # 200b: a place where a line may be broken, without room of its own
     for n in names:
-        rows = ['#####'] + ['#...#'] * 5 + ['#####'] if n is None else [] if n in ' \u00a0' else T[n].split(); glyphs.append(glyph(rows)); adv.append((max(map(len, rows)) + 1 if rows else 3) * PIX)
+        up = left = 0; room = 0 if n == '\u200b' else None
+        if n in more: rows, up, left, room = more[n]
+        else: rows = ['#####'] + ['#...#'] * 5 + ['#####'] if n is None else [] if n in ' \u00a0\u200b' else T[n].split()
+        glyphs.append(glyph(rows, up, left)); adv.append((room if room is not None else max(map(len, rows)) + 1 if rows else 3) * PIX)
     glyf = b''; loca = [0]
     for d, _ in glyphs: glyf += d; loca.append(len(glyf))
     codes = {ord(n): i for i, n in enumerate(names) if n}; segs = []

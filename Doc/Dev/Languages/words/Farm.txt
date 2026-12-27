@@ -1,0 +1,192 @@
+# English|zh-Hans|th|ko|ja|es|ru|nl|de
+{0} already equipped|{0}已经装备|ถือ{0}อยู่แล้ว|이미 들고 있음: {0}|{0}はもう装備している|Ya equipado: {0}|Уже в руках: {0}|{0} is al in de hand|{0} ist schon ausgerüstet
+Equipped {0} feed|拿出了饲料：{0}|ถืออาหารสัตว์: {0}|먹이를 들었습니다: {0}|エサを持った：{0}|Pienso en mano: {0}|Корм в руках: {0}|Voer in de hand: {0}|Futter in der Hand: {0}
+Unequipped {0} feed|收起了饲料：{0}|เก็บอาหารสัตว์: {0}|먹이를 넣었습니다: {0}|エサをしまった：{0}|Pienso guardado: {0}|Корм убран: {0}|Voer opgeborgen: {0}|Futter weggesteckt: {0}
+Equipped {0} seed|拿出了种子：{0}|ถือเมล็ด: {0}|씨앗을 들었습니다: {0}|種を持った：{0}|Semilla en mano: {0}|Семена в руках: {0}|Zaad in de hand: {0}|Samen in der Hand: {0}
+Unequipped {0} seed|收起了种子：{0}|เก็บเมล็ด: {0}|씨앗을 넣었습니다: {0}|種をしまった：{0}|Semilla guardada: {0}|Семена убраны: {0}|Zaad opgeborgen: {0}|Samen weggesteckt: {0}
+Equipped {0}|已装备{0}|ถือ{0}แล้ว|장착: {0}|{0}を装備した|Equipado: {0}|Взято в руки: {0}|{0} uitgerust|{0} ausgerüstet
+Unequipped {0}|已卸下{0}|เก็บ{0}แล้ว|해제: {0}|{0}を外した|Guardado: {0}|Убрано: {0}|{0} opgeborgen|{0} abgelegt
+Water the crop first|先给作物浇水|รดน้ำพืชก่อน|먼저 작물에 물을 주세요|先に水やりをしよう|Riega primero el cultivo|Сначала полейте посев|Geef het gewas eerst water|Erst die Pflanze gießen
+Nothing to harvest here|这里没有可收获的|ตรงนี้ไม่มีอะไรให้เก็บเกี่ยว|여기엔 수확할 게 없습니다|ここには収穫するものがない|Aquí no hay nada que cosechar|Здесь нечего собирать|Hier valt niets te oogsten|Hier gibt es nichts zu ernten
+Invalid crop|无效的作物|พืชไม่ถูกต้อง|잘못된 작물|無効な作物|Cultivo no válido|Неверная культура|Ongeldig gewas|Ungültige Pflanze
+Need Golden Scissors to harvest Magic Fruit|收获魔法果实需要金剪刀|ต้องใช้กรรไกรทองเก็บผลไม้เวทมนตร์|마법 열매를 따려면 황금 가위가 필요합니다|魔法の果実の収穫には金のハサミが必要|Hacen falta tijeras de oro para la fruta mágica|Для волшебного плода нужны золотые ножницы|Voor de toverfruitoogst heb je een gouden schaar nodig|Für die Zauberfrucht brauchst du die Goldene Schere
+Harvested {0} x{1}|收获了{0} x{1}|เก็บเกี่ยว{0} x{1}|수확: {0} x{1}|{0} x{1} を収穫した|Cosechado: {0} x{1}|Собрано: {0} x{1}|{0} x{1} geoogst|{0} x{1} geerntet
+Already has a crop here|这里已经种了作物|ตรงนี้มีพืชอยู่แล้ว|이미 작물이 있습니다|ここにはもう作物がある|Aquí ya hay un cultivo|Здесь уже что-то растёт|Hier groeit al iets|Hier wächst schon etwas
+Need tilled soil to plant|需要先锄好土才能种植|ต้องพรวนดินก่อนปลูก|심으려면 간 땅이 필요합니다|植えるには耕した土が必要|Hace falta tierra labrada para plantar|Сажать можно только во вскопанную землю|Je hebt omgespitte grond nodig|Zum Pflanzen brauchst du gelockerten Boden
+Equip a seed first (right-click it in bag)|先装备种子（在背包里右键点击）|ถือเมล็ดก่อน (คลิกขวาในกระเป๋า)|먼저 씨앗을 드세요 (가방에서 우클릭)|先に種を持とう（かばんで右クリック）|Equipa antes una semilla (clic derecho en la bolsa)|Сначала возьмите семена (правый щелчок в сумке)|Neem eerst een zaadje (rechtsklik in de tas)|Nimm zuerst Samen (Rechtsklick in der Tasche)
+Invalid seed|无效的种子|เมล็ดไม่ถูกต้อง|잘못된 씨앗|無効な種|Semilla no válida|Неверные семена|Ongeldig zaad|Ungültiger Samen
+No seed left in bag|背包里没有种子了|เมล็ดในกระเป๋าหมดแล้ว|가방에 씨앗이 없습니다|かばんに種がもうない|No quedan semillas en la bolsa|Семена в сумке кончились|Geen zaad meer in de tas|Keine Samen mehr in der Tasche
+Could not use seed|无法使用种子|ใช้เมล็ดไม่สำเร็จ|씨앗을 쓸 수 없습니다|種を使えなかった|No se pudo usar la semilla|Не удалось посадить семена|Kon het zaad niet gebruiken|Samen konnte nicht benutzt werden
+Planted {0} — press E to water|种下了{0}，按 E 浇水|ปลูก{0}แล้ว กด E เพื่อรดน้ำ|{0}을(를) 심었습니다. E로 물 주기|{0}を植えた。E で水やり|Plantado: {0}. Pulsa E para regar|Посажено: {0}. E — полить|{0} geplant: druk op E voor water|{0} gepflanzt: E zum Gießen
+{0}: bond -{1} (now {2}/{3})|{0}：亲密度 -{1}（现在 {2}/{3}）|{0}: ความผูกพัน -{1} (ตอนนี้ {2}/{3})|{0}: 유대 -{1} (현재 {2}/{3})|{0}：なつき度 -{1}（現在 {2}/{3}）|{0}: vínculo -{1} (ahora {2}/{3})|{0}: привязанность -{1} (сейчас {2}/{3})|{0}: band -{1} (nu {2}/{3})|{0}: Bindung -{1} (jetzt {2}/{3})
+[unfed {0} days]|[{0} 天没喂]|[ไม่ได้กิน {0} วัน]|[{0}일 굶음]|[{0}日エサなし]|[{0} días sin comer]|[без корма, дней: {0}]|[{0} dagen geen voer]|[{0} Tage ohne Futter]
+{0}: bond -{1} (now {2}/{3}) [unfed {4} days]|{0}：亲密度 -{1}（现在 {2}/{3}）[{4} 天没喂]|{0}: ความผูกพัน -{1} (ตอนนี้ {2}/{3}) [ไม่ได้กิน {4} วัน]|{0}: 유대 -{1} (현재 {2}/{3}) [{4}일 굶음]|{0}：なつき度 -{1}（現在 {2}/{3}）[{4}日エサなし]|{0}: vínculo -{1} (ahora {2}/{3}) [{4} días sin comer]|{0}: привязанность -{1} (сейчас {2}/{3}) [без корма, дней: {4}]|{0}: band -{1} (nu {2}/{3}) [{4} dagen geen voer]|{0}: Bindung -{1} (jetzt {2}/{3}) [{4} Tage ohne Futter]
+{0}: unfed {1} days — bond will drop tomorrow if still unfed|{0}：{1} 天没喂了，明天再不喂亲密度会下降|{0}: ไม่ได้กิน {1} วันแล้ว ถ้าพรุ่งนี้ยังไม่ให้อาหาร ความผูกพันจะลด|{0}: {1}일째 굶음. 내일도 안 주면 유대가 떨어집니다|{0}：{1}日エサなし。明日もあげないとなつき度が下がる|{0}: {1} días sin comer; mañana bajará el vínculo si sigue así|{0}: без корма дней — {1}; завтра привязанность упадёт|{0}: {1} dagen geen voer; morgen daalt de band|{0}: {1} Tage ohne Futter; morgen sinkt die Bindung
+Fed. Unfed streak reset.|已喂食。断粮天数清零。|ให้อาหารแล้ว เริ่มนับวันใหม่|먹이를 줬습니다. 굶은 날이 초기화됩니다.|エサをあげた。エサなしの日数は元どおり。|Alimentado. Se reinician los días sin comer.|Накормлено. Счёт голодных дней сброшен.|Gevoerd. De teller zonder voer staat weer op nul.|Gefüttert. Hungertage zurückgesetzt.
+Fed.|已喂食。|ให้อาหารแล้ว|먹이를 줬습니다.|エサをあげた。|Alimentado.|Накормлено.|Gevoerd.|Gefüttert.
+Collected {0} x{1}|收集了{0} x{1}|เก็บ{0} x{1}|획득: {0} x{1}|{0} x{1} を集めた|Recogido: {0} x{1}|Собрано: {0} x{1}|{0} x{1} verzameld|{0} x{1} eingesammelt
+Bond Lv.{0} ({1}/{2})|亲密度 {0} 级（{1}/{2}）|ความผูกพัน Lv.{0} ({1}/{2})|유대 Lv.{0} ({1}/{2})|なつき度 Lv.{0}（{1}/{2}）|Vínculo nv. {0} ({1}/{2})|Привязанность, ур. {0} ({1}/{2})|Band niv. {0} ({1}/{2})|Bindung St. {0} ({1}/{2})
+Bond Lv.{0} {1} ({2}/{3})|亲密度 {0} 级 {1}（{2}/{3}）|ความผูกพัน Lv.{0} {1} ({2}/{3})|유대 Lv.{0} {1} ({2}/{3})|なつき度 Lv.{0} {1}（{2}/{3}）|Vínculo nv. {0} {1} ({2}/{3})|Привязанность, ур. {0} {1} ({2}/{3})|Band niv. {0} {1} ({2}/{3})|Bindung St. {0} {1} ({2}/{3})
+Feed|喂食|ให้อาหาร|먹이 주기|エサをやる|Dar de comer|Накормить|Voeren|Füttern
+Pen not found.|找不到围栏。|ไม่พบคอก|우리를 찾을 수 없습니다.|囲いが見つかりません。|No se encuentra el corral.|Загон не найден.|Hok niet gevonden.|Gehege nicht gefunden.
+Empty|空|ว่าง|비어 있음|空き|Vacío|Пусто|Leeg|Leer
+Needs feed|需要喂食|ต้องให้อาหาร|먹이 필요|エサが必要|Necesita comida|Нужен корм|Heeft voer nodig|Braucht Futter
+Producing… (harvest after enough fed days + sleep)|生产中……（喂够天数并睡觉后可收获）|กำลังผลิต… (เก็บได้เมื่อให้อาหารครบวันและนอนแล้ว)|생산 중… (먹이 일수를 채우고 자면 수확)|生産中……（エサの日数がたまり、寝ると収穫できる）|Produciendo… (recoge tras alimentarlo varios días y dormir)|Готовит продукт… (кормите нужное число дней и спите)|Bezig… (oogsten na genoeg gevoerde dagen en slaap)|Produziert… (nach genug Futtertagen und Schlaf abholen)
+Product ready in the pen — walk to the drop and press E.|产品在围栏里准备好了，走过去按 E。|ผลผลิตพร้อมแล้วในคอก เดินไปที่ของแล้วกด E|우리에 생산품이 있습니다. 다가가서 E를 누르세요.|囲いに産物がある。近づいて E を押そう。|Producto listo en el corral: acércate y pulsa E.|Продукт готов в загоне: подойдите и нажмите E.|Product klaar in het hok: loop erheen en druk op E.|Fertig im Gehege: hingehen und E drücken.
+Idle|空闲|ว่างอยู่|쉬는 중|休み中|Inactivo|Ждёт|Rust|Ruht
+Cannot feed right now.|现在不能喂食。|ตอนนี้ให้อาหารไม่ได้|지금은 먹이를 줄 수 없습니다.|今はエサをやれません。|Ahora no se le puede dar de comer.|Сейчас накормить нельзя.|Voeren kan nu niet.|Füttern geht gerade nicht.
+Already fed today.|今天已经喂过了。|วันนี้ให้อาหารไปแล้ว|오늘은 이미 먹였습니다.|今日はもうエサをあげた。|Hoy ya ha comido.|Сегодня уже накормлено.|Vandaag al gevoerd.|Heute schon gefüttert.
+Need {0} (x1) in hero bag [I].|英雄背包 [I] 里需要{0}（x1）。|ต้องมี{0} (x1) ในกระเป๋าฮีโร่ [I]|영웅 가방 [I]에 필요: {0} (x1)|英雄のかばん [I] に{0}（x1）が必要。|Falta {0} (x1) en la bolsa del héroe [I].|Нужно в сумке героя [I]: {0} (x1).|{0} (x1) nodig in de heldentas [I].|{0} (x1) in der Heldentasche [I] nötig.
+{0} produced {1} x1|{0}产出了{1} x1|{0}ให้{1} x1|{0}: {1} x1 생산|{0}が{1} x1 を作った|{0} ha dado {1} x1|{0}: получено {1} x1|{0} gaf {1} x1|{0} lieferte {1} x1
+{0} needs feed|{0}需要喂食|{0}ต้องการอาหาร|{0}: 먹이가 필요합니다|{0}がエサを待っている|{0} necesita comida|{0}: нужен корм|{0} heeft voer nodig|{0} braucht Futter
+Animal farm unavailable.|牧场无法使用。|ฟาร์มสัตว์ใช้ไม่ได้|축사를 쓸 수 없습니다.|家畜の農場が使えません。|La granja de animales no está disponible.|Животноводство недоступно.|Veehouderij niet beschikbaar.|Tierhaltung nicht verfügbar.
+Could not feed (already fed today or wrong state).|无法喂食（今天已喂过或状态不对）。|ให้อาหารไม่ได้ (วันนี้ให้แล้ว หรือยังไม่พร้อม)|먹이를 줄 수 없습니다 (이미 먹였거나 상태가 맞지 않음).|エサをやれない（今日はもうあげたか、状態が違う）。|No se pudo alimentar (ya comió hoy o no es el momento).|Не удалось накормить (уже накормлено или не время).|Voeren lukt niet (vandaag al gevoerd of niet mogelijk).|Füttern nicht möglich (heute schon gefüttert oder unpassend).
+Unfed streak reset.|断粮天数清零。|เริ่มนับวันใหม่|굶은 날 초기화.|エサなしの日数は元どおり。|Se reinician los días sin comer.|Счёт голодных дней сброшен.|Teller zonder voer op nul.|Hungertage zurückgesetzt.
+Fed {0} ({1} -1)|喂了{0}（{1} -1）|ให้อาหาร{0} ({1} -1)|{0}에게 먹이를 줌 ({1} -1)|{0}にエサをあげた（{1} -1）|{0} alimentado ({1} -1)|Накормлено: {0} ({1} -1)|{0} gevoerd ({1} -1)|{0} gefüttert ({1} -1)
+RMB animal feed in [I], then press E|在背包 [I] 中右键点击饲料，然后按 E|คลิกขวาอาหารสัตว์ใน [I] แล้วกด E|[I]에서 먹이를 우클릭한 뒤 E|[I] でエサを右クリックし、E を押す|Clic derecho en el pienso en [I] y pulsa E|Правый щелчок по корму в [I], затем E|Rechtsklik op voer in [I], druk dan op E|Futter in [I] rechtsklicken, dann E
+Unknown animal.|未知动物。|ไม่รู้จักสัตว์ตัวนี้|알 수 없는 동물입니다.|不明な動物です。|Animal desconocido.|Неизвестное животное.|Onbekend dier.|Unbekanntes Tier.
+This animal has no feed configured.|这种动物没有对应的饲料。|สัตว์ตัวนี้ยังไม่มีอาหารกำหนดไว้|이 동물에게 맞는 먹이가 없습니다.|この動物に合うエサがありません。|Este animal no tiene pienso asignado.|Для этого животного нет корма.|Voor dit dier is er geen voer.|Für dieses Tier gibt es kein Futter.
+Need {0} in hand (holding {1})|需要手持{0}（当前：{1}）|ต้องถือ{0} (ตอนนี้ถือ{1})|{0}을(를) 들어야 합니다 (현재: {1})|{0}を持つ必要がある（今は{1}）|Necesitas {0} en la mano (llevas {1})|Нужно в руках: {0} (сейчас: {1})|{0} in de hand nodig (nu: {1})|{0} in der Hand nötig (jetzt: {1})
+You petted {0}!|你摸了摸{0}！|คุณลูบ{0}แล้ว!|{0}을(를) 쓰다듬었습니다!|{0}をなでた！|¡Has acariciado a {0}!|Вы погладили: {0}!|Je aaide {0}!|Du hast {0} gestreichelt!
+Press E to collect {0} x{1}|按 E 收集{0} x{1}|กด E เพื่อเก็บ{0} x{1}|E: {0} x{1} 줍기|E で{0} x{1} を集める|Pulsa E para recoger {0} x{1}|E — собрать: {0} x{1}|Druk op E voor {0} x{1}|E: {0} x{1} einsammeln
+No product ready or hero bag full.|没有可收的产品，或英雄背包已满。|ยังไม่มีผลผลิต หรือกระเป๋าฮีโร่เต็ม|생산품이 없거나 가방이 가득 찼습니다.|産物がまだないか、かばんがいっぱいです。|No hay producto listo o la bolsa está llena.|Продукт не готов или сумка полна.|Nog geen product, of de heldentas is vol.|Nichts fertig, oder die Tasche ist voll.
+Exit Barn|离开谷仓|ออกจากโรงนา|헛간 나가기|納屋を出る|Salir del establo|Выйти из амбара|Schuur verlaten|Scheune verlassen
+Barn|谷仓|โรงนา|헛간|納屋|Establo|Амбар|Schuur|Scheune
+Clear the {0} here first|请先清除这里的{0}|เคลียร์{0}ตรงนี้ก่อน|먼저 여기의 {0}을(를) 치우세요|先にここの{0}を片づけよう|Primero quita de aquí: {0}|Сначала уберите отсюда: {0}|Ruim hier eerst op: {0}|Räum hier zuerst weg: {0}
+You cannot build on the water|不能在水上建造|สร้างบนน้ำไม่ได้|물 위에는 지을 수 없습니다|水の上には建てられない|No se puede construir sobre el agua|На воде строить нельзя|Op water kun je niet bouwen|Auf dem Wasser kann man nicht bauen
+The wall is in the way here|这里被墙挡住了|ติดกำแพงตรงนี้|벽이 막고 있습니다|ここは壁がじゃまだ|Aquí estorba el muro|Здесь мешает стена|Hier zit de muur in de weg|Hier ist die Mauer im Weg
+Keep the gate free|请让大门保持畅通|อย่าวางขวางประตู|문 앞은 비워 두세요|門の前はあけておこう|Deja libre la puerta|Не загораживайте ворота|Houd de poort vrij|Halte das Tor frei
+iron deposit|铁矿|แหล่งแร่เหล็ก|철광 더미|鉄の鉱脈|yacimiento de hierro|железная жила|ijzerader|Eisenvorkommen
+clay deposit|黏土堆|บ่อดินเหนียว|점토 더미|粘土の山|yacimiento de arcilla|глиняный пласт|kleiader|Lehmvorkommen
+Pen full (max {0} animals).|围栏已满（最多 {0} 只）。|คอกเต็มแล้ว (ไม่เกิน {0} ตัว)|우리가 가득 찼습니다 (최대 {0}마리).|囲いがいっぱい（{0}匹まで）。|Corral lleno (máx. {0} animales).|Загон полон (макс. {0}).|Hok vol (max. {0} dieren).|Gehege voll (max. {0} Tiere).
+No livestock in bag for this slot (or slot not empty).|背包里没有可放入的牲畜（或位置已占）。|ไม่มีสัตว์ในกระเป๋าสำหรับช่องนี้ (หรือช่องไม่ว่าง)|이 칸에 넣을 가축이 없습니다 (또는 칸이 찼음).|この場所に入れる家畜がない（または空いていない）。|No hay ganado para este hueco (o no está libre).|Нет животных для этого места (или оно занято).|Geen vee in de tas voor deze plek (of plek bezet).|Kein Vieh für diesen Platz (oder Platz belegt).
+Choose animal for slot #{0}|为 {0} 号位选择动物|เลือกสัตว์ให้ช่อง #{0}|{0}번 칸에 넣을 동물 선택|{0}番の場所に入れる動物を選ぶ|Elige animal para el hueco n.º {0}|Выберите животное для места {0}|Kies een dier voor plek #{0}|Tier für Platz #{0} wählen
+From hero bag [I]|来自英雄背包 [I]|จากกระเป๋าฮีโร่ [I]|영웅 가방 [I]에서|英雄のかばん [I] から|De la bolsa del héroe [I]|Из сумки героя [I]|Uit de heldentas [I]|Aus der Heldentasche [I]
+Placed {0} in pen.|已把{0}放进围栏。|นำ{0}เข้าคอกแล้ว|{0}을(를) 우리에 넣었습니다.|{0}を囲いに入れた。|{0} ya está en el corral.|Теперь в загоне: {0}.|{0} staat in het hok.|{0} ist jetzt im Gehege.
+Pen {0}|围栏 {0}|คอก {0}|우리 {0}|囲い {0}|Corral {0}|Загон {0}|Hok {0}|Gehege {0}
+{0}/{1} animals|{0}/{1} 只动物|สัตว์ {0}/{1} ตัว|동물 {0}/{1}|動物 {0}/{1}|{0}/{1} animales|Животных: {0}/{1}|{0}/{1} dieren|{0}/{1} Tiere
+Empty — tap Add to choose from bag|空，点“添加”从背包选择|ว่าง กด “เพิ่ม” เพื่อเลือกจากกระเป๋า|비어 있음: 추가를 눌러 고르기|空き：「追加」でかばんから選ぶ|Vacío: pulsa Añadir para elegir|Пусто: «Добавить» — выбрать из сумки|Leeg: kies met Toevoegen uit de tas|Leer: mit Hinzufügen aus der Tasche wählen
+needs feed ({0}/{1})|需要喂食（{0}/{1}）|ต้องให้อาหาร ({0}/{1})|먹이 필요 ({0}/{1})|エサが必要（{0}/{1}）|necesita comida ({0}/{1})|нужен корм ({0}/{1})|heeft voer nodig ({0}/{1})|braucht Futter ({0}/{1})
+fed {0}/{1}|已喂 {0}/{1}|ให้อาหาร {0}/{1}|먹이 {0}/{1}|エサ {0}/{1}|alimentado {0}/{1}|накормлено {0}/{1}|gevoerd {0}/{1}|gefüttert {0}/{1}
+ready to collect|可以收集|พร้อมเก็บ|수거 가능|集められる|listo para recoger|можно собирать|klaar om te pakken|bereit zum Abholen
+Ready to harvest!|可以收获了！|พร้อมเก็บเกี่ยวแล้ว!|수확할 수 있습니다!|収穫できる！|¡Listo para cosechar!|Можно собирать урожай!|Klaar om te oogsten!|Bereit zur Ernte!
+Press [E] on this tile to collect.|在这一格按 [E] 收获。|กด [E] ที่ช่องนี้เพื่อเก็บ|이 칸에서 [E]를 눌러 거두세요.|このマスで [E] を押すと集められる。|Pulsa [E] en esta casilla para recoger.|Нажмите [E] на этой клетке, чтобы собрать.|Druk op [E] op deze tegel om te oogsten.|Drücke [E] auf diesem Feld zum Ernten.
+This crop is wilted.|这株作物枯萎了。|พืชต้นนี้เหี่ยวแล้ว|작물이 시들었습니다.|この作物はしおれている。|Este cultivo está marchito.|Растение увяло.|Dit gewas is verwelkt.|Diese Pflanze ist verwelkt.
+Equip the Watering Can and press [E] to water.|装备洒水壶，按 [E] 浇水。|ถือบัวรดน้ำแล้วกด [E] เพื่อรดน้ำ|물뿌리개를 들고 [E]로 물을 주세요.|じょうろを持って [E] で水やり。|Equipa la regadera y pulsa [E] para regar.|Возьмите лейку и нажмите [E], чтобы полить.|Neem de gieter en druk op [E] om water te geven.|Nimm die Gießkanne und drücke [E] zum Gießen.
+Growing — water daily and sleep to advance days.|生长中：每天浇水，睡觉让日子过去。|กำลังโต: รดน้ำทุกวันและนอนเพื่อข้ามวัน|자라는 중: 매일 물을 주고 자면 날이 지나갑니다.|成長中：毎日水をやり、寝ると日が進む。|Creciendo: riega cada día y duerme para avanzar.|Растёт: поливайте каждый день и ложитесь спать.|Groeit: geef elke dag water en slaap om verder te gaan.|Wächst: täglich gießen und schlafen, damit die Zeit vergeht.
+Estimated until harvest: ~{0} minutes|预计收获还需：约 {0} 分钟|อีกประมาณ {0} นาทีจะเก็บเกี่ยวได้|수확까지 약 {0}분|収穫まで約{0}分|Falta para cosechar: ~{0} minutos|До урожая: ~{0} мин|Nog tot de oogst: ~{0} minuten|Bis zur Ernte: ~{0} Minuten
+Tip: water with [E] and sleep to grow faster.|提示：用 [E] 浇水并睡觉会长得更快。|เคล็ดลับ: รดน้ำด้วย [E] และนอน จะโตเร็วขึ้น|팁: [E]로 물을 주고 자면 더 빨리 자랍니다.|ヒント：[E] で水をやって寝ると早く育つ。|Consejo: riega con [E] y duerme para que crezca antes.|Совет: полив [E] и сон ускоряют рост.|Tip: water geven met [E] en slapen laat het sneller groeien.|Tipp: Gießen mit [E] und Schlafen beschleunigt das Wachstum.
+ready to harvest|可以收获|พร้อมเก็บเกี่ยว|수확 가능|収穫できる|listo para cosechar|можно собирать|klaar om te oogsten|erntereif
+wilted (water to recover)|枯萎（浇水可恢复）|เหี่ยว (รดน้ำให้ฟื้น)|시듦 (물을 주면 회복)|しおれた（水で元気になる）|marchito (riégalo)|увяло (полейте)|verwelkt (geef water)|verwelkt (gießen hilft)
+growing|生长中|กำลังโต|자라는 중|成長中|creciendo|растёт|groeit|wächst
+~{0} min until harvest (est.)|约 {0} 分钟后可收获|อีกประมาณ {0} นาทีเก็บเกี่ยวได้|수확까지 약 {0}분|収穫まで約{0}分|~{0} min hasta cosechar|~{0} мин до урожая|~{0} min tot de oogst|~{0} Min. bis zur Ernte
+Farm growth ({0}): ×{1}|农场生长（{0}）：×{1}|ความเร็วโตในฟาร์ม ({0}): ×{1}|농장 성장 ({0}): ×{1}|農場の成長（{0}）：×{1}|Crecimiento ({0}): ×{1}|Рост на ферме ({0}): ×{1}|Groei op de boerderij ({0}): ×{1}|Wachstum auf dem Hof ({0}): ×{1}
+Equip a farm tool first (right-click it in bag)|先装备农具（在背包里右键点击）|ถือเครื่องมือฟาร์มก่อน (คลิกขวาในกระเป๋า)|먼저 농기구를 드세요 (가방에서 우클릭)|先に農具を持とう（かばんで右クリック）|Equipa antes una herramienta (clic derecho en la bolsa)|Сначала возьмите инструмент (правый щелчок в сумке)|Neem eerst gereedschap (rechtsklik in de tas)|Nimm zuerst ein Werkzeug (Rechtsklick in der Tasche)
+Equip {0} first (right-click it in bag)|先装备{0}（在背包里右键点击）|ถือ{0}ก่อน (คลิกขวาในกระเป๋า)|먼저 {0}을(를) 드세요 (가방에서 우클릭)|先に{0}を持とう（かばんで右クリック）|Equipa antes: {0} (clic derecho en la bolsa)|Сначала возьмите: {0} (правый щелчок в сумке)|Neem eerst {0} (rechtsklik in de tas)|Nimm zuerst: {0} (Rechtsklick in der Tasche)
+Need {0} equipped to {1}|需要装备{0}才能{1}|ต้องถือ{0}เพื่อ{1}|{1}: {0} 필요|{1}には{0}が必要|Necesitas {0} para {1}|Нужно: {0}, чтобы {1}|Je hebt {0} nodig om te {1}|{0} nötig zum {1}
+{0} is broken — repair it|{0}坏了，去修理吧|{0}พังแล้ว ซ่อมก่อนนะ|{0}이(가) 부서졌습니다. 수리하세요|{0}が壊れている。修理しよう|Roto: {0}. Repáralo|Сломано: {0}. Почините|{0} is kapot: repareer het|{0} ist kaputt: reparieren
+Bag is full|背包已满|กระเป๋าเต็ม|가방이 가득 찼습니다|かばんがいっぱい|La bolsa está llena|Сумка полна|De tas is vol|Die Tasche ist voll
+Gathered {0} {1}|采集了{1} x{0}|เก็บ{1}ได้ {0} ชิ้น|{1} {0}개를 모았습니다|{1}を{0}個集めた|Recogido: {1} x{0}|Собрано: {1} x{0}|{0}x {1} verzameld|{0}x {1} gesammelt
+Gathered {0} {1} and 1 {2}|采集了{1} x{0} 和{2} x1|เก็บ{1}ได้ {0} ชิ้น และ{2} 1 ชิ้น|{1} {0}개와 {2} 1개를 모았습니다|{1}を{0}個と{2}を1個集めた|Recogido: {1} x{0} y {2} x1|Собрано: {1} x{0} и {2} x1|{0}x {1} en 1x {2} verzameld|{0}x {1} und 1x {2} gesammelt
+Press E to {0} (needs {1})|按 E {0}（需要{1}）|กด E เพื่อ{0} (ต้องใช้{1})|E: {0} ({1} 필요)|E で{0}（{1}が必要）|Pulsa E para {0} (requiere {1})|E — {0} (нужно: {1})|Druk op E om te {0} ({1} nodig)|E zum {0} ({1} nötig)
+chop|砍伐|ตัดไม้|나무 베기|伐採|talar|рубить|hakken|Hacken
+mine|挖矿|ขุดแร่|캐기|採掘|extraer|добывать|hakken in steen|Abbauen
+cut|割草|ตัดหญ้า|베기|刈り取り|segar|срезать|maaien|Schneiden
+dig|挖掘|ขุด|파기|掘る作業|cavar|копать|graven|Graben
+Press E to open Warehouse|按 E 打开仓库|กด E เพื่อเปิดโกดัง|E: 창고 열기|E で倉庫を開く|Pulsa E para abrir el almacén|E — открыть склад|Druk op E voor het magazijn|E: Lager öffnen
+Warehouse opened.|仓库已打开。|เปิดโกดังแล้ว|창고를 열었습니다.|倉庫を開いた。|Almacén abierto.|Склад открыт.|Magazijn geopend.|Lager geöffnet.
+Warehouse closed.|仓库已关闭。|ปิดโกดังแล้ว|창고를 닫았습니다.|倉庫を閉じた。|Almacén cerrado.|Склад закрыт.|Magazijn gesloten.|Lager geschlossen.
+Watered: {0}|已浇水：{0}|รดน้ำแล้ว: {0}|물 준 칸: {0}|水やり：{0}|Regados: {0}|Полито: {0}|Water gegeven: {0}|Gegossen: {0}
+Harvested: {0}|已收获：{0}|เก็บเกี่ยวแล้ว: {0}|수확: {0}|収穫：{0}|Cosechados: {0}|Собрано: {0}|Geoogst: {0}|Geerntet: {0}
+Warehouse|仓库|โกดัง|창고|倉庫|Almacén|Склад|Magazijn|Lager
+Animals|动物|สัตว์|동물|動物|Animales|Животные|Dieren|Tiere
+Storage|储物|ที่เก็บของ|보관함|保管|Almacenaje|Хранение|Opslag|Vorrat
+Add|添加|เพิ่ม|추가|追加|Añadir|Добавить|Toevoegen|Hinzufügen
+Collect|收集|เก็บ|수거|集める|Recoger|Собрать|Pakken|Abholen
+Remove|移除|เอาออก|꺼내기|外す|Quitar|Убрать|Weghalen|Entfernen
+Take|取出|หยิบ|꺼내기|取り出す|Sacar|Взять|Pakken|Nehmen
+Bag is empty.|背包是空的。|กระเป๋าว่าง|가방이 비어 있습니다.|かばんは空です。|La bolsa está vacía.|Сумка пуста.|De tas is leeg.|Die Tasche ist leer.
+Inventory unavailable.|背包无法使用。|ใช้กระเป๋าไม่ได้|가방을 쓸 수 없습니다.|かばんが使えません。|La bolsa no está disponible.|Сумка недоступна.|Tas niet beschikbaar.|Tasche nicht verfügbar.
+Animal returned to bag.|动物已回到背包。|เอาสัตว์กลับเข้ากระเป๋าแล้ว|동물이 가방으로 돌아왔습니다.|動物をかばんに戻した。|El animal vuelve a la bolsa.|Животное вернулось в сумку.|Dier terug in de tas.|Tier zurück in der Tasche.
+Cannot remove (empty or must collect first).|无法移除（为空或需先收集）。|เอาออกไม่ได้ (ว่าง หรือต้องเก็บผลผลิตก่อน)|꺼낼 수 없습니다 (비었거나 먼저 수거해야 함).|外せない（空か、先に集める必要がある）。|No se puede quitar (vacío o hay que recoger antes).|Нельзя убрать (пусто или сначала соберите продукт).|Weghalen kan niet (leeg of eerst product pakken).|Entfernen nicht möglich (leer oder erst abholen).
+No farm tiles available|没有可用的田地|ไม่มีแปลงปลูกว่าง|쓸 수 있는 밭이 없습니다|使える畑がない|No hay parcelas libres|Нет свободных грядок|Geen akkers beschikbaar|Keine Felder frei
+Fungus detected on this plot!|这块地长了真菌！|แปลงนี้มีเชื้อรา!|이 밭에 곰팡이가 생겼습니다!|この畑にカビが出た！|¡Hay hongos en esta parcela!|На грядке грибок!|Schimmel op dit akkertje!|Pilzbefall auf diesem Beet!
+Need Fungicide to treat fungus|治疗真菌需要杀菌剂|ต้องใช้ยากำจัดเชื้อรา|곰팡이를 없애려면 살균제가 필요합니다|カビには殺菌剤が必要|Hace falta fungicida para los hongos|Против грибка нужен фунгицид|Voor schimmel heb je fungicide nodig|Gegen den Pilz brauchst du Fungizid
+Fungus treated. Plot is healthy again.|真菌已治好。田地恢复健康。|กำจัดเชื้อราแล้ว แปลงกลับมาแข็งแรง|곰팡이를 없앴습니다. 밭이 다시 건강합니다.|カビを治した。畑はまた元気だ。|Hongos tratados. La parcela está sana.|Грибок вылечен. Грядка снова здорова.|Schimmel behandeld. Het akkertje is weer gezond.|Pilz behandelt. Das Beet ist wieder gesund.
+Crop died from severe fungus. Replant required.|作物因严重真菌死亡，需要重新种植。|พืชตายเพราะเชื้อราหนัก ต้องปลูกใหม่|심한 곰팡이로 작물이 죽었습니다. 다시 심어야 합니다.|ひどいカビで作物が枯れた。植え直そう。|El cultivo murió por los hongos. Hay que replantar.|Посев погиб от грибка. Посадите заново.|Gewas gestorven door schimmel. Plant opnieuw.|Pflanze am Pilz eingegangen. Neu pflanzen.
+Need a Watering Can|需要洒水壶|ต้องมีบัวรดน้ำ|물뿌리개가 필요합니다|じょうろが必要|Hace falta una regadera|Нужна лейка|Je hebt een gieter nodig|Du brauchst eine Gießkanne
+Watering can is empty! Refill at the well|洒水壶空了！去井边加水|บัวรดน้ำหมดน้ำแล้ว! ไปเติมที่บ่อน้ำ|물뿌리개가 비었습니다! 우물에서 채우세요|じょうろが空！ 井戸で水をくもう|¡Regadera vacía! Llénala en el pozo|Лейка пуста! Наполните у колодца|De gieter is leeg! Vul hem bij de put|Gießkanne leer! Am Brunnen auffüllen
+Watered! (charge {0}/{1} remaining)|浇好了！（剩余水量 {0}/{1}）|รดน้ำแล้ว! (เหลือน้ำ {0}/{1})|물을 줬습니다! (남은 물 {0}/{1})|水やり完了！（残り {0}/{1}）|¡Regado! (quedan {0}/{1})|Полито! (воды осталось {0}/{1})|Water gegeven! (nog {0}/{1})|Gegossen! (noch {0}/{1})
+Press E to collect|按 E 收集|กด E เพื่อเก็บ|E: 거두기|E で集める|Pulsa E para recoger|E — собрать|Druk op E om te pakken|E zum Einsammeln
+Hero bag unavailable|英雄背包无法使用|ใช้กระเป๋าฮีโร่ไม่ได้|영웅 가방을 쓸 수 없습니다|英雄のかばんが使えない|Bolsa del héroe no disponible|Сумка героя недоступна|Heldentas niet beschikbaar|Heldentasche nicht verfügbar
+No seed in bag|背包里没有种子|ไม่มีเมล็ดในกระเป๋า|가방에 씨앗이 없습니다|かばんに種がない|No hay semillas en la bolsa|В сумке нет семян|Geen zaad in de tas|Keine Samen in der Tasche
+Seeded: {0}. Press E to water.|已播种：{0}。按 E 浇水。|หว่านแล้ว: {0} กด E เพื่อรดน้ำ|심었습니다: {0}. E로 물 주기.|まいた種：{0}。E で水やり。|Sembrado: {0}. Pulsa E para regar.|Посеяно: {0}. E — полить.|Gezaaid: {0}. Druk op E voor water.|Gesät: {0}. E zum Gießen.
+Press E to plant|按 E 种植|กด E เพื่อปลูก|E: 심기|E で植える|Pulsa E para plantar|E — посадить|Druk op E om te planten|E zum Pflanzen
+Watered — Growing Day {0}/{1}|已浇水，生长第 {0}/{1} 天|รดน้ำแล้ว กำลังโตวันที่ {0}/{1}|물을 줌: 성장 {0}/{1}일째|水やり済み、成長 {0}/{1}日目|Regado: día {0}/{1} de crecimiento|Полито, день роста {0}/{1}|Water gegeven: groeidag {0}/{1}|Gegossen: Wachstumstag {0}/{1}
+Fungus ({0}) — E: water / fungicide|真菌（{0}），E：浇水 / 杀菌剂|เชื้อรา ({0}) กด E: รดน้ำ / ยากำจัดเชื้อรา|곰팡이 ({0}): E로 물 / 살균제|カビ（{0}）：E で水やり / 殺菌剤|Hongos ({0}): E para regar / fungicida|Грибок ({0}): E — полить / фунгицид|Schimmel ({0}): E voor water / fungicide|Pilz ({0}): E für Wasser / Fungizid
+Growing Day {0}/{1} — Press E to water|生长第 {0}/{1} 天，按 E 浇水|กำลังโตวันที่ {0}/{1} กด E เพื่อรดน้ำ|성장 {0}/{1}일째: E로 물 주기|成長 {0}/{1}日目、E で水やり|Día {0}/{1} de crecimiento: E para regar|День роста {0}/{1}: E — полить|Groeidag {0}/{1}: druk op E voor water|Wachstumstag {0}/{1}: E zum Gießen
+water ×{0} (T{1})|水 ×{0}（{1} 级）|น้ำ ×{0} (ขั้น {1})|물 ×{0} ({1}단계)|水 ×{0}（{1}段階）|agua ×{0} (nv. {1})|вода ×{0} (ур. {1})|water ×{0} (niv. {1})|Wasser ×{0} (St. {1})
+Farm water: growth ×{0} this day|农场供水：今天生长 ×{0}|น้ำประปาฟาร์ม: วันนี้โต ×{0}|농장 급수: 오늘 성장 ×{0}|農場の水：今日の成長 ×{0}|Agua de la granja: crecimiento ×{0} hoy|Вода для фермы: рост ×{0} сегодня|Boerderijwater: vandaag groei ×{0}|Hofwasser: Wachstum heute ×{0}
+Status: Broken — repair at craft NPC|状态：已损坏，请找工匠修理|สถานะ: พัง ซ่อมที่ช่างคราฟ|상태: 부서짐. 장인에게 수리하세요|状態：壊れている。職人に直してもらおう|Estado: roto; repáralo con el artesano|Состояние: сломано, почините у мастера|Status: kapot, repareer bij de vakman|Zustand: kaputt, beim Handwerker reparieren
+Status: Low durability — repair soon|状态：耐久度低，请尽快修理|สถานะ: ความทนทานใกล้หมด รีบซ่อม|상태: 내구도 낮음. 곧 수리하세요|状態：耐久度が低い。早めに修理|Estado: poca durabilidad; repáralo pronto|Состояние: прочность низкая, скоро чините|Status: bijna kapot, repareer snel|Zustand: Haltbarkeit niedrig, bald reparieren
+Hand: none · RMB tool/seed/feed in bag|手持：无 · 在背包里右键点击工具/种子/饲料|มือ: ว่าง · คลิกขวาเครื่องมือ/เมล็ด/อาหารสัตว์ในกระเป๋า|손: 없음 · 가방에서 도구/씨앗/먹이 우클릭|手：なし · かばんで道具・種・エサを右クリック|Mano: nada · clic derecho en herramienta/semilla/pienso|В руке: пусто · правый щелчок по инструменту/семенам/корму|Hand: leeg · rechtsklik op gereedschap/zaad/voer|Hand: leer · Werkzeug/Samen/Futter rechtsklicken
+Hand (seed): {0}|手持（种子）：{0}|มือ (เมล็ด): {0}|손 (씨앗): {0}|手（種）：{0}|Mano (semilla): {0}|В руке (семена): {0}|Hand (zaad): {0}|Hand (Samen): {0}
+Hand (feed): {0}|手持（饲料）：{0}|มือ (อาหารสัตว์): {0}|손 (먹이): {0}|手（エサ）：{0}|Mano (pienso): {0}|В руке (корм): {0}|Hand (voer): {0}|Hand (Futter): {0}
+Hand (tool): {0} — broken|手持（工具）：{0}（已损坏）|มือ (เครื่องมือ): {0} (พัง)|손 (도구): {0} (부서짐)|手（道具）：{0}（壊れている）|Mano (herramienta): {0} (rota)|В руке (инструмент): {0} (сломано)|Hand (gereedschap): {0} (kapot)|Hand (Werkzeug): {0} (kaputt)
+Hand (tool): {0}  [{1}]|手持（工具）：{0}  [{1}]|มือ (เครื่องมือ): {0}  [{1}]|손 (도구): {0}  [{1}]|手（道具）：{0}  [{1}]|Mano (herramienta): {0}  [{1}]|В руке (инструмент): {0}  [{1}]|Hand (gereedschap): {0}  [{1}]|Hand (Werkzeug): {0}  [{1}]
+Hand|手|มือ|손|手|Mano|Рука|Hand|Hand
+(none)|（无）|(ว่าง)|(없음)|（なし）|(nada)|(пусто)|(leeg)|(leer)
+Seed|种子|เมล็ด|씨앗|種|Semilla|Семена|Zaad|Samen
+Tool|工具|เครื่องมือ|도구|道具|Herramienta|Инструмент|Gereedschap|Werkzeug
+Too tired to {0}|太累了，无法{0}|เหนื่อยเกินกว่าจะ{0}|너무 지쳤습니다: {0}|疲れすぎて{0}できない|Demasiado cansancio para {0}|Слишком мало сил, чтобы {0}|Te moe om te {0}|Zu müde zum {0}
+{0} cannot grow in this season.|{0}在这个季节无法生长。|{0}โตในฤดูนี้ไม่ได้|{0}: 이 계절에는 자라지 않습니다.|{0}はこの季節には育たない。|{0} no crece en esta estación.|{0}: в этот сезон не растёт.|{0} groeit niet in dit seizoen.|{0} wächst in dieser Jahreszeit nicht.
+{0} can only be planted on sunny days.|{0}只能在晴天种植。|{0}ปลูกได้เฉพาะวันแดดออก|{0}: 맑은 날에만 심을 수 있습니다.|{0}は晴れの日にしか植えられない。|{0} solo se planta en días soleados.|{0}: сажать можно только в солнечный день.|{0} kun je alleen op zonnige dagen planten.|{0} kann nur an sonnigen Tagen gepflanzt werden.
+{0}: only {1} can be planted per day.|{0}：每天只能种 {1} 株。|{0}: ปลูกได้วันละ {1} ต้นเท่านั้น|{0}: 하루에 {1}개만 심을 수 있습니다.|{0}：1日に{1}個しか植えられない。|{0}: solo se pueden plantar {1} al día.|{0}: можно посадить только {1} в день.|{0}: je kunt er maar {1} per dag planten.|{0}: nur {1} pro Tag pflanzbar.
+{0} cannot grow in winter.|{0}冬天无法生长。|{0}โตในฤดูหนาวไม่ได้|{0}: 겨울에는 자라지 않습니다.|{0}は冬には育たない。|{0} no crece en invierno.|{0}: зимой не растёт.|{0} groeit niet in de winter.|{0} wächst im Winter nicht.
+{0} cannot be planted this season.|{0}这个季节不能种植。|{0}ปลูกในฤดูนี้ไม่ได้|{0}: 이번 계절에는 심을 수 없습니다.|{0}はこの季節には植えられない。|{0} no se puede plantar esta estación.|{0}: в этот сезон сажать нельзя.|{0} kun je dit seizoen niet planten.|{0} kann in dieser Jahreszeit nicht gepflanzt werden.
+Summer|夏季|ฤดูร้อน|여름|夏|Verano|Лето|Zomer|Sommer
+Rainy|雨季|ฤดูฝน|장마철|雨季|Lluvias|Сезон дождей|Regenseizoen|Regenzeit
+Winter|冬季|ฤดูหนาว|겨울|冬|Invierno|Зима|Winter|Winter
+Invalid item.|无效的物品。|ไอเทมไม่ถูกต้อง|잘못된 아이템입니다.|無効なアイテムです。|Objeto no válido.|Неверный предмет.|Ongeldig voorwerp.|Ungültiger Gegenstand.
+Storage or hero bag unavailable.|仓库或英雄背包无法使用。|ใช้โกดังหรือกระเป๋าฮีโร่ไม่ได้|창고나 영웅 가방을 쓸 수 없습니다.|倉庫か英雄のかばんが使えません。|Almacén o bolsa no disponibles.|Склад или сумка героя недоступны.|Magazijn of heldentas niet beschikbaar.|Lager oder Heldentasche nicht verfügbar.
+Not enough in storage.|仓库里数量不足。|ของในโกดังไม่พอ|창고에 수량이 부족합니다.|倉庫の数が足りません。|No hay suficiente en el almacén.|На складе недостаточно.|Niet genoeg in het magazijn.|Nicht genug im Lager.
+Hero bag full (I).|英雄背包已满（I）。|กระเป๋าฮีโร่เต็ม (I)|영웅 가방이 가득 찼습니다 (I).|英雄のかばんがいっぱい（I）。|Bolsa del héroe llena (I).|Сумка героя полна (I).|Heldentas vol (I).|Heldentasche voll (I).
+Could not remove from storage.|无法从仓库取出。|หยิบออกจากโกดังไม่สำเร็จ|창고에서 꺼낼 수 없습니다.|倉庫から取り出せません。|No se pudo sacar del almacén.|Не удалось взять со склада.|Kon het niet uit het magazijn halen.|Konnte nicht aus dem Lager genommen werden.
+Moved {0} x{1} to hero bag (I).|已把{0} x{1} 移到英雄背包（I）。|ย้าย{0} x{1} เข้ากระเป๋าฮีโร่แล้ว (I)|{0} x{1}을(를) 영웅 가방으로 옮겼습니다 (I).|{0} x{1} を英雄のかばんに移した（I）。|{0} x{1} pasa a la bolsa del héroe (I).|Перемещено в сумку героя (I): {0} x{1}.|{0} x{1} naar de heldentas verplaatst (I).|{0} x{1} in die Heldentasche gelegt (I).
+Equip a Watering Can first (right-click it in bag)|先装备洒水壶（在背包里右键点击）|ถือบัวรดน้ำก่อน (คลิกขวาในกระเป๋า)|먼저 물뿌리개를 드세요 (가방에서 우클릭)|先にじょうろを持とう（かばんで右クリック）|Equipa antes la regadera (clic derecho en la bolsa)|Сначала возьмите лейку (правый щелчок в сумке)|Neem eerst een gieter (rechtsklik in de tas)|Nimm zuerst eine Gießkanne (Rechtsklick in der Tasche)
+Watering can is broken — repair it|洒水壶坏了，去修理吧|บัวรดน้ำพังแล้ว ซ่อมก่อนนะ|물뿌리개가 부서졌습니다. 수리하세요|じょうろが壊れている。修理しよう|La regadera está rota: repárala|Лейка сломана: почините её|De gieter is kapot: repareer hem|Die Gießkanne ist kaputt: reparieren
+Nothing to water here|这里没有要浇水的|ตรงนี้ไม่มีอะไรให้รดน้ำ|여기엔 물 줄 것이 없습니다|ここには水をやるものがない|Aquí no hay nada que regar|Здесь нечего поливать|Hier valt niets water te geven|Hier gibt es nichts zu gießen
+Watering can is empty — refill at the well|洒水壶空了，去井边加水|บัวรดน้ำหมดน้ำ ไปเติมที่บ่อน้ำ|물뿌리개가 비었습니다. 우물에서 채우세요|じょうろが空。井戸で水をくもう|Regadera vacía: llénala en el pozo|Лейка пуста: наполните у колодца|Gieter leeg: vul hem bij de put|Gießkanne leer: am Brunnen auffüllen
+Ready to harvest — press E to collect|可以收获了，按 E 收集|พร้อมเก็บเกี่ยว กด E เพื่อเก็บ|수확 가능: E로 거두기|収穫できる。E で集める|Listo para cosechar: pulsa E|Урожай готов: E — собрать|Klaar om te oogsten: druk op E|Erntereif: E zum Ernten
+Plant a seed first|先播种|ปลูกเมล็ดก่อน|먼저 씨앗을 심으세요|先に種を植えよう|Planta antes una semilla|Сначала посадите семена|Plant eerst een zaadje|Pflanze zuerst Samen
+Watered {0} tiles! ({1}/{2} charge left)|浇了 {0} 格！（剩余水量 {1}/{2}）|รดน้ำ {0} ช่องแล้ว! (เหลือน้ำ {1}/{2})|{0}칸에 물을 줬습니다! (남은 물 {1}/{2})|{0}マスに水をやった！（残り {1}/{2}）|¡{0} casillas regadas! (quedan {1}/{2})|Полито клеток: {0}! (воды осталось {1}/{2})|{0} tegels water gegeven! (nog {1}/{2})|{0} Felder gegossen! (noch {1}/{2})
+Watered! ({0}/{1} charge left)|浇好了！（剩余水量 {0}/{1}）|รดน้ำแล้ว! (เหลือน้ำ {0}/{1})|물을 줬습니다! (남은 물 {0}/{1})|水やり完了！（残り {0}/{1}）|¡Regado! (quedan {0}/{1})|Полито! (воды осталось {0}/{1})|Water gegeven! (nog {0}/{1})|Gegossen! (noch {0}/{1})
+Press E to refill watering can ({0}/{1})|按 E 给洒水壶加水（{0}/{1}）|กด E เพื่อเติมน้ำใส่บัว ({0}/{1})|E: 물뿌리개 채우기 ({0}/{1})|E でじょうろに水をくむ（{0}/{1}）|Pulsa E para llenar la regadera ({0}/{1})|E — наполнить лейку ({0}/{1})|Druk op E om de gieter te vullen ({0}/{1})|E: Gießkanne auffüllen ({0}/{1})
+Watering can already full ({0}/{1})|洒水壶已经满了（{0}/{1}）|บัวรดน้ำเต็มแล้ว ({0}/{1})|물뿌리개가 이미 가득합니다 ({0}/{1})|じょうろはもういっぱい（{0}/{1}）|La regadera ya está llena ({0}/{1})|Лейка уже полна ({0}/{1})|De gieter is al vol ({0}/{1})|Gießkanne schon voll ({0}/{1})
+Watering can refilled! (+{0} → {1}/{2})|洒水壶加满了！（+{0} → {1}/{2}）|เติมน้ำแล้ว! (+{0} → {1}/{2})|물뿌리개를 채웠습니다! (+{0} → {1}/{2})|じょうろに水をくんだ！（+{0} → {1}/{2}）|¡Regadera llena! (+{0} → {1}/{2})|Лейка наполнена! (+{0} → {1}/{2})|Gieter gevuld! (+{0} → {1}/{2})|Gießkanne aufgefüllt! (+{0} → {1}/{2})
+Fungus treated. The crop is healthy again.|真菌已治好，作物恢复健康。|กำจัดเชื้อราแล้ว พืชกลับมาแข็งแรง|곰팡이를 없앴습니다. 작물이 다시 건강합니다.|カビを治した。作物はまた元気だ。|Hongos tratados. El cultivo está sano.|Грибок вылечен. Растение снова здорово.|Schimmel behandeld. Het gewas is weer gezond.|Pilz behandelt. Die Pflanze ist wieder gesund.
+Fungus spreading: half harvest, the crop dies soon! Press E with Fungicide to treat|真菌蔓延：收成减半，作物快死了！手持杀菌剂按 E 治疗|เชื้อราลาม: ผลผลิตเหลือครึ่ง พืชใกล้ตายแล้ว! ใช้ยากำจัดเชื้อราแล้วกด E|곰팡이가 번집니다: 수확 절반, 곧 죽습니다! 살균제로 E|カビが広がっている：収穫は半分、もうすぐ枯れる！ 殺菌剤で E|Los hongos avanzan: media cosecha y pronto morirá. Pulsa E con fungicida|Грибок растёт: урожай вдвое меньше, растение гибнет! E с фунгицидом|Schimmel breidt uit: halve oogst, het gewas sterft gauw! Druk op E met fungicide|Pilz breitet sich aus: halbe Ernte, Pflanze stirbt bald! E mit Fungizid
+Fungus! Press E with Fungicide to treat ({0})|有真菌！手持杀菌剂按 E 治疗（{0}）|เชื้อรา! ใช้ยากำจัดเชื้อราแล้วกด E ({0})|곰팡이! 살균제로 E를 눌러 치료 ({0})|カビだ！ 殺菌剤で E を押して治す（{0}）|¡Hongos! Pulsa E con fungicida ({0})|Грибок! E с фунгицидом, чтобы вылечить ({0})|Schimmel! Druk op E met fungicide ({0})|Pilz! E mit Fungizid zum Behandeln ({0})
+Treat|治疗|รักษา|치료|治す|Tratar|Лечить|Behandelen|Behandeln
+Shovel is broken — repair it|铲子坏了，去修理吧|พลั่วพังแล้ว ซ่อมก่อนนะ|삽이 부서졌습니다. 수리하세요|シャベルが壊れている。修理しよう|La pala está rota: repárala|Лопата сломана: почините её|De schep is kapot: repareer hem|Die Schaufel ist kaputt: reparieren
+Soil filled in|土已填平|กลบดินแล้ว|흙을 메웠습니다|土を埋め戻した|Tierra allanada|Грядка засыпана|Grond dichtgegooid|Erde zugeschüttet
+Till|锄地|พรวนดิน|땅 갈기|耕す|Labrar|Вскопать|Omspitten|Boden lockern
+Fill in|填平|กลบดิน|메우기|埋め戻す|Allanar|Засыпать|Dichtgooien|Zuschütten
+Plant|种植|ปลูก|심기|植える|Plantar|Посадить|Planten|Pflanzen
+Harvest|收获|เก็บเกี่ยว|수확|収穫|Cosechar|Собрать урожай|Oogsten|Ernten
+Press E to till (needs Hoe equipped)|按 E 锄地（需要装备锄头）|กด E เพื่อพรวนดิน (ต้องถือจอบ)|E: 땅 갈기 (괭이 필요)|E で耕す（クワが必要）|Pulsa E para labrar (requiere azada)|E — вскопать (нужна мотыга)|Druk op E om te spitten (schoffel nodig)|E zum Lockern (Hacke nötig)
+Tilled soil — equip a seed to plant, or a Shovel to fill it in|已锄好的土：装备种子来种植，或用铲子填平|ดินพรวนแล้ว: ถือเมล็ดเพื่อปลูก หรือพลั่วเพื่อกลบ|간 땅: 씨앗을 들어 심거나 삽으로 메우세요|耕した土：種を持って植える、またはシャベルで埋め戻す|Tierra labrada: equipa una semilla para plantar o una pala para allanar|Вскопано: возьмите семена, чтобы посадить, или лопату, чтобы засыпать|Omgespitte grond: neem zaad om te planten of een schep om dicht te gooien|Lockere Erde: Samen zum Pflanzen oder Schaufel zum Zuschütten nehmen
+Seeded — equip Watering Can (RMB in bag) then press E to water|已播种：装备洒水壶（背包里右键），按 E 浇水|หว่านแล้ว: ถือบัวรดน้ำ (คลิกขวาในกระเป๋า) แล้วกด E|심음: 물뿌리개를 들고 (가방 우클릭) E로 물 주기|種まき済み：じょうろを持ち（かばんで右クリック）E で水やり|Sembrado: equipa la regadera (clic derecho en la bolsa) y pulsa E|Посеяно: возьмите лейку (правый щелчок в сумке) и нажмите E|Gezaaid: neem de gieter (rechtsklik in de tas) en druk op E|Gesät: Gießkanne nehmen (Rechtsklick in der Tasche), dann E
+Wilted — equip Watering Can, press E to water|枯萎了：装备洒水壶，按 E 浇水|เหี่ยวแล้ว: ถือบัวรดน้ำแล้วกด E|시듦: 물뿌리개를 들고 E로 물 주기|しおれた：じょうろを持って E で水やり|Marchito: equipa la regadera y pulsa E|Увяло: возьмите лейку и нажмите E|Verwelkt: neem de gieter en druk op E|Verwelkt: Gießkanne nehmen, E zum Gießen
+Growing day {0}/{1} — equip Watering Can, press E|生长第 {0}/{1} 天：装备洒水壶，按 E|กำลังโตวันที่ {0}/{1}: ถือบัวรดน้ำแล้วกด E|성장 {0}/{1}일째: 물뿌리개를 들고 E|成長 {0}/{1}日目：じょうろを持って E|Día {0}/{1} de crecimiento: equipa la regadera, pulsa E|День роста {0}/{1}: возьмите лейку, нажмите E|Groeidag {0}/{1}: neem de gieter, druk op E|Wachstumstag {0}/{1}: Gießkanne nehmen, E drücken
+Farm plot|田地|แปลงปลูก|밭|畑|Parcela|Грядка|Akkertje|Beet
+Fungus on 1 crop after the heavy rain! Treat it with Fungicide ({0}).|暴雨后 1 株作物长了真菌！请用杀菌剂治疗（{0}）。|ฝนหนักทำให้พืช 1 ต้นติดเชื้อรา! รีบใช้ยากำจัดเชื้อรา ({0})|폭우 뒤 작물 1개에 곰팡이가 생겼습니다! 살균제로 치료하세요 ({0}).|大雨のあと、作物1株にカビ！ 殺菌剤で治そう（{0}）。|¡Hongos en 1 cultivo tras la lluvia! Trátalo con fungicida ({0}).|После ливня грибок на 1 растении! Вылечите фунгицидом ({0}).|Schimmel op 1 gewas na de zware regen! Behandel met fungicide ({0}).|Pilz an 1 Pflanze nach dem Starkregen! Mit Fungizid behandeln ({0}).
+Fungus on {0} crops after the heavy rain! Treat them with Fungicide ({1}).|暴雨后 {0} 株作物长了真菌！请用杀菌剂治疗（{1}）。|ฝนหนักทำให้พืช {0} ต้นติดเชื้อรา! รีบใช้ยากำจัดเชื้อรา ({1})|폭우 뒤 작물 {0}개에 곰팡이가 생겼습니다! 살균제로 치료하세요 ({1}).|大雨のあと、作物{0}株にカビ！ 殺菌剤で治そう（{1}）。|¡Hongos en {0} cultivos tras la lluvia! Trátalos con fungicida ({1}).|После ливня грибок на растениях: {0}! Вылечите фунгицидом ({1}).|Schimmel op {0} gewassen na de zware regen! Behandel met fungicide ({1}).|Pilz an {0} Pflanzen nach dem Starkregen! Mit Fungizid behandeln ({1}).
+1 crop died from fungus.|1 株作物因真菌死亡。|พืช 1 ต้นตายเพราะเชื้อรา|작물 1개가 곰팡이로 죽었습니다.|作物1株がカビで枯れた。|1 cultivo murió por los hongos.|1 растение погибло от грибка.|1 gewas is gestorven door schimmel.|1 Pflanze ist am Pilz eingegangen.
+{0} crops died from fungus.|{0} 株作物因真菌死亡。|พืช {0} ต้นตายเพราะเชื้อรา|작물 {0}개가 곰팡이로 죽었습니다.|作物{0}株がカビで枯れた。|{0} cultivos murieron por los hongos.|Растений погибло от грибка: {0}.|{0} gewassen zijn gestorven door schimmel.|{0} Pflanzen sind am Pilz eingegangen.
+Equip a Hoe first (right-click it in bag)|先装备锄头（在背包里右键点击）|ถือจอบก่อน (คลิกขวาในกระเป๋า)|먼저 괭이를 드세요 (가방에서 우클릭)|先にクワを持とう（かばんで右クリック）|Equipa antes la azada (clic derecho en la bolsa)|Сначала возьмите мотыгу (правый щелчок в сумке)|Neem eerst een schoffel (rechtsklik in de tas)|Nimm zuerst eine Hacke (Rechtsklick in der Tasche)
+Need a Hoe equipped to till soil|锄地需要装备锄头|ต้องถือจอบเพื่อพรวนดิน|땅을 갈려면 괭이가 필요합니다|耕すにはクワが必要|Hace falta la azada para labrar|Чтобы вскопать, нужна мотыга|Je hebt een schoffel nodig om te spitten|Zum Lockern brauchst du eine Hacke
+Hoe is broken — repair it|锄头坏了，去修理吧|จอบพังแล้ว ซ่อมก่อนนะ|괭이가 부서졌습니다. 수리하세요|クワが壊れている。修理しよう|La azada está rota: repárala|Мотыга сломана: почините её|De schoffel is kapot: repareer hem|Die Hacke ist kaputt: reparieren
+Already tilled here|这里已经锄过了|พรวนดินตรงนี้แล้ว|이미 간 땅입니다|ここはもう耕してある|Aquí ya está labrado|Здесь уже вскопано|Hier is al gespit|Hier ist schon gelockert
+Can't till here|这里不能锄地|พรวนดินตรงนี้ไม่ได้|여기는 갈 수 없습니다|ここは耕せない|Aquí no se puede labrar|Здесь копать нельзя|Hier kun je niet spitten|Hier kann man nicht graben
+Tilled soil (+{0} {1}) — equip a seed to plant|锄好了（+{0} {1}），装备种子来种植|พรวนดินแล้ว (+{0} {1}) ถือเมล็ดเพื่อปลูก|땅을 갈았습니다 (+{0} {1}). 씨앗을 들어 심으세요|耕した（+{0} {1}）。種を持って植えよう|Tierra labrada (+{0} {1}): equipa una semilla|Вскопано (+{0} {1}): возьмите семена|Omgespit (+{0} {1}): neem zaad om te planten|Gelockert (+{0} {1}): Samen zum Pflanzen nehmen

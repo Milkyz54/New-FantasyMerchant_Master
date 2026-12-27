@@ -138,8 +138,8 @@ namespace FantasyMerchant.Ambient
         private void Position()
         {
             caption.fontSize = Mathf.Clamp(Screen.height / 40, 16, 32);
-            while (caption.preferredWidth > Screen.width - 20 && caption.fontSize > 10) caption.fontSize--;
-            float half = caption.preferredWidth / 2 + 6;
+            while (LanguageText.Wide(caption) > Screen.width - 20 && caption.fontSize > 10) caption.fontSize--;
+            float half = LanguageText.Wide(caption) / 2 + 6;
             Vector3 p = view.WorldToScreenPoint(speaker.position + Vector3.up * .65f);
             caption.rectTransform.position = new Vector3(Mathf.Clamp(p.x, half, Screen.width - half),
                 Mathf.Min(p.y + caption.fontSize, Screen.height - caption.fontSize), 0);

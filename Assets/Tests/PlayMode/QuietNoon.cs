@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using FantasyMerchant.Core;
 using FantasyMerchant.Environment;
+using FantasyMerchant.UI;
 using NUnit.Framework;
 using NUnit.Framework.Interfaces;
 using UnityEngine;
@@ -15,7 +16,7 @@ namespace FantasyMerchant.Tests.PlayMode
     /// struck midnight the game took the hero home, so Main's house and trees stood in the way of the lake and market tests, and at
     /// ten it sent the raid boss before the raid board test could. Which test was hit hung on how fast the machine was.
     /// Every test now begins at noon, twelve hours before the one and long after the other, with the shops open and people about;
-    /// a test that needs another hour sets it, as before.
+    /// a test that needs another hour sets it, as before. Every test also begins in English, whatever language is chosen on this machine.
     /// </summary>
     public sealed class QuietNoon : ITestRunCallback
     {
@@ -27,7 +28,9 @@ namespace FantasyMerchant.Tests.PlayMode
 
         public void TestStarted(ITest test)
         {
-            if (!test.IsSuite) Settle();
+            if (test.IsSuite) return;
+            GameLanguage.Speak(0);
+            Settle();
         }
 
         /// <summary>Turns back whatever clocks are left over. No hour is struck and the day stays the same.</summary>

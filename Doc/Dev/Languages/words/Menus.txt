@@ -1,0 +1,103 @@
+# English|zh-Hans|th|ko|ja|es|ru|nl|de
+# ---- title screen
+Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant
+A merchant's journey begins…|商人的旅程开始了……|เส้นทางนักค้าขายเริ่มต้นแล้ว…|상인의 여정이 시작됩니다…|商人の旅がはじまる……|Un mercader inicia su viaje…|Путь торговца начинается…|De reis van een koopman begint…|Eine Händlerreise beginnt…
+New Game|新游戏|เริ่มเกมใหม่|새 게임|はじめから|Nueva partida|Новая игра|Nieuw spel|Neues Spiel
+Play The Old One|继续旧存档|เล่นเซฟเดิม|이어하기|つづきから|Continuar partida|Продолжить|Verder spelen|Weiterspielen
+Continue|继续|เล่นต่อ|계속하기|つづける|Continuar|Продолжить|Doorgaan|Weiter
+No old save found yet.|还没有旧存档。|ยังไม่มีเซฟเดิม|저장된 게임이 없습니다.|セーブデータはまだありません。|Sin partidas guardadas.|Сохранений пока нет.|Er is nog geen opgeslagen spel.|Noch kein Spielstand.
+Start Adventure|开始冒险|เริ่มผจญภัย|모험 시작|冒険をはじめる|Empezar la aventura|Начать приключение|Begin het avontuur|Abenteuer beginnen
+Start adventure!|开始冒险！|เริ่มผจญภัย!|모험 시작!|冒険をはじめよう！|¡A la aventura!|В путь!|Begin het avontuur!|Auf ins Abenteuer!
+# ---- language
+Language|语言|ภาษา|언어|言語|Idioma|Язык|Taal|Sprache
+# what each language calls itself; only the page of the languages reads this row (GameLanguage.cs)
+This language|简体中文|ไทย|한국어|日本語|Español|Русский|Nederlands|Deutsch
+# ---- the menu of the Esc key
+Paused|已暂停|หยุดเกมชั่วคราว|일시정지|ポーズ|En pausa|Пауза|Gepauzeerd|Pause
+Resume|继续游戏|เล่นต่อ|계속하기|ゲームにもどる|Reanudar|Продолжить|Hervatten|Fortsetzen
+Recipe Book|配方书|ตำราสูตร|레시피 책|レシピ帳|Recetario|Книга рецептов|Receptenboek|Rezeptbuch
+Shortcut Keys|快捷键|ปุ่มลัด|단축키|ショートカットキー|Teclas de acceso rápido|Горячие клавиши|Sneltoetsen|Tastenkürzel
+Settings|设置|ตั้งค่า|설정|設定|Ajustes|Настройки|Instellingen|Einstellungen
+Save & Quit|保存并退出|บันทึกและออก|저장하고 나가기|セーブして終わる|Guardar y salir|Сохранить и выйти|Opslaan en stoppen|Speichern & beenden
+Saving...|正在保存……|กำลังบันทึก...|저장 중...|セーブ中……|Guardando...|Сохранение...|Bezig met opslaan...|Speichert...
+Saved|已保存|บันทึกแล้ว|저장됨|セーブしました|Guardado|Сохранено|Opgeslagen|Gespeichert
+# ---- settings
+Sound|声音|เสียง|소리|サウンド|Sonido|Звук|Geluid|Ton
+Off|关|ปิด|끔|オフ|No|Выкл.|Uit|Aus
+On|开|เปิด|켬|オン|Sí|Вкл.|Aan|An
+Done|已完成|เสร็จแล้ว|완료|完了|Hecho|Готово|Klaar|Fertig
+Back|返回|กลับ|뒤로|もどる|Volver|Назад|Terug|Zurück
+View distance|视野距离|ระยะมุมมอง|시야 거리|視点の距離|Distancia de vista|Дальность обзора|Kijkafstand|Sichtweite
+Nearest|最近|ใกล้ที่สุด|가장 가깝게|最も近い|La más cercana|Ближе всего|Dichtstbij|Am nächsten
+Nearer|更近|ใกล้มาก|더 가깝게|かなり近い|Más cerca|Ближе|Dichterbij|Näher
+Near|近|ใกล้|가깝게|近い|Cerca|Близко|Dichtbij|Nah
+A bit nearer|稍近|ใกล้ขึ้นนิดหน่อย|조금 가깝게|少し近い|Un poco más cerca|Чуть ближе|Iets dichterbij|Etwas näher
+Usual|标准|ปกติ|보통|ふつう|Normal|Обычная|Normaal|Normal
+Further|更远|ไกลขึ้น|더 멀리|遠い|Más lejos|Дальше|Verder|Weiter weg
+Furthest|最远|ไกลที่สุด|가장 멀리|最も遠い|La más lejana|Дальше всего|Verst|Am weitesten
+Full screen|全屏|เต็มจอ|전체 화면|フルスクリーン|Pantalla completa|Полный экран|Volledig scherm|Vollbild
+Small map|小地图|แผนที่ย่อ|미니맵|ミニマップ|Minimapa|Миникарта|Minikaart|Minikarte
+Tutorial tips|教学提示|คำแนะนำสอนเล่น|튜토리얼 도움말|チュートリアル|Consejos del tutorial|Подсказки|Speltips|Spieltipps
+Controls|操作|ปุ่มควบคุม|조작|操作|Controles|Управление|Besturing|Steuerung
+Walk|移动|เดิน|이동|歩く|Andar|Идти|Lopen|Gehen
+Attack|攻击|โจมตี|공격|攻撃|Atacar|Атаковать|Aanvallen|Angreifen
+Use, open, pick up|使用、打开、拾取|ใช้ เปิด เก็บของ|사용, 열기, 줍기|使う・開ける・拾う|Usar, abrir, recoger|Взять, открыть, применить|Gebruiken, openen, oprapen|Benutzen, öffnen, nehmen
+Talk|交谈|พูดคุย|대화|話す|Hablar|Говорить|Praten|Reden
+Give a gift, fish|送礼、钓鱼|ให้ของขวัญ ตกปลา|선물하기, 낚시|贈り物、釣り|Regalar, pescar|Подарить, рыбачить|Cadeau geven, vissen|Schenken, angeln
+Bag|背包|กระเป๋า|가방|かばん|Bolsa|Сумка|Tas|Tasche
+Equipment|装备|อุปกรณ์สวมใส่|장비|装備|Equipo|Снаряжение|Uitrusting|Ausrüstung
+Swap hero|更换英雄|สลับฮีโร่|영웅 교체|英雄の交代|Cambiar de héroe|Сменить героя|Van held wisselen|Held wechseln
+Recipe book|配方书|ตำราสูตร|레시피 책|レシピ帳|Recetario|Книга рецептов|Receptenboek|Rezeptbuch
+Crafting bench, when near|制作台（在附近时）|โต๊ะคราฟ (เมื่ออยู่ใกล้)|작업대 (가까이 있을 때)|作業台（近くにいるとき）|Mesa de trabajo, si está cerca|Верстак, если он рядом|Werkbank, als je dichtbij bent|Werkbank, wenn sie nah ist
+Farm decorations|农场装饰|ของแต่งฟาร์ม|농장 장식|農場の飾り|Adornos de la granja|Украшения фермы|Boerderijversiering|Hofdekoration
+Friends|好友|เพื่อน|친구|友だち|Amigos|Друзья|Vrienden|Freunde
+City|城市|เมือง|도시|まち|Ciudad|Город|Stad|Stadt
+Ledger|账本|สมุดบัญชี|장부|帳簿|Libro de cuentas|Учётная книга|Kasboek|Kassenbuch
+Sit and rest|坐下休息|นั่งพัก|앉아서 쉬기|座って休む|Sentarse a descansar|Сесть и отдохнуть|Zitten en rusten|Hinsetzen und ausruhen
+Propose marriage|求婚|ขอแต่งงาน|청혼하기|プロポーズする|Pedir matrimonio|Сделать предложение|Ten huwelijk vragen|Heiratsantrag machen
+Borrow from Ape|向 Ape 借钱|กู้เงินจาก Ape|Ape에게 돈 빌리기|Ape からお金を借りる|Pedir un préstamo a Ape|Занять у Ape|Geld lenen van Ape|Bei Ape Geld leihen
+Mouse wheel|鼠标滚轮|ลูกกลิ้งเมาส์|마우스 휠|マウスホイール|Rueda del ratón|Колесо мыши|Muiswiel|Mausrad
+Look closer or further|拉近或拉远视野|ซูมเข้าหรือออก|시야 확대, 축소|視点を近く、遠く|Acercar o alejar la vista|Ближе или дальше|Dichterbij of verder kijken|Näher oder weiter blicken
+Hold and drag|按住拖动|กดค้างแล้วลาก|누른 채 끌기|押したまま動かす|Arrastrar|Зажать и тянуть|Slepen|Halten und ziehen
+Move a window|移动窗口|เลื่อนหน้าต่าง|창 옮기기|ウィンドウを動かす|Mover una ventana|Передвинуть окно|Een venster verplaatsen|Fenster verschieben
+All the shortcut keys|查看全部快捷键|ดูปุ่มลัดทั้งหมด|모든 단축키 보기|キー操作の一覧|Todas las teclas|Все горячие клавиши|Alle sneltoetsen|Alle Tastenkürzel
+Close, or this menu|关闭，或打开本菜单|ปิด หรือเปิดเมนูนี้|닫기 또는 이 메뉴|閉じる、またはこのメニュー|Cerrar, o este menú|Закрыть или это меню|Sluiten, of dit menu|Schließen oder dieses Menü
+# ---- the page of the keys
+On foot|步行时|ตอนเดิน|걸어 다닐 때|歩いているとき|A pie|На ногах|Te voet|Zu Fuß
+Walk (arrow keys too)|移动（方向键也可以）|เดิน (ใช้ปุ่มลูกศรก็ได้)|이동 (방향키도 가능)|歩く（矢印キーでも）|Andar (también con flechas)|Идти (можно стрелками)|Lopen (ook met pijltjes)|Gehen (auch Pfeiltasten)
+Use, open or pick up|使用、打开或拾取|ใช้ เปิด หรือเก็บของ|사용, 열기, 줍기|使う・開ける・拾う|Usar, abrir o recoger|Взять, открыть, применить|Gebruiken, openen, oprapen|Benutzen, öffnen, nehmen
+Give a gift|送礼|ให้ของขวัญ|선물하기|贈り物をする|Hacer un regalo|Подарить подарок|Een cadeau geven|Etwas schenken
+Sit and rest, or get up|坐下休息或起身|นั่งพัก หรือลุกขึ้น|앉아서 쉬기, 일어나기|座って休む、立つ|Sentarse o levantarse|Сесть или встать|Zitten, of weer opstaan|Hinsetzen oder aufstehen
+Borrow gold from Ape|向 Ape 借金币|กู้ทองจาก Ape|Ape에게 골드 빌리기|Ape からゴールドを借りる|Pedir oro prestado a Ape|Занять золото у Ape|Goud lenen van Ape|Bei Ape Gold leihen
+See as far as usual|恢复标准视野|กลับไประยะปกติ|시야를 보통으로|視点をふつうに戻す|Vista normal|Обычный обзор|Normale kijkafstand|Normale Sichtweite
+At the lake|在湖边|ที่ทะเลสาบ|호숫가에서|湖で|En el lago|На озере|Bij het meer|Am See
+Cast the line|抛竿|เหวี่ยงเบ็ด|낚싯줄 던지기|釣り糸を投げる|Lanzar el sedal|Забросить удочку|De hengel uitwerpen|Angel auswerfen
+Pull in the green|指针在绿色处时收竿|ดึงตอนอยู่ในช่องสีเขียว|초록 칸에서 당기기|緑のところで引く|Tirar en la zona verde|Тянуть в зелёной зоне|Ophalen in het groen|Im grünen Bereich ziehen
+Stop fishing|停止钓鱼|เลิกตกปลา|낚시 그만두기|釣りをやめる|Dejar de pescar|Закончить рыбалку|Stoppen met vissen|Angeln beenden
+In a story|剧情中|ในฉากเนื้อเรื่อง|이야기 장면에서|物語の場面で|En una escena|Во время истории|In een verhaal|In einer Geschichte
+Go on|继续|ไปต่อ|넘기기|先へ進む|Seguir|Дальше|Verder|Weiter
+Skip|跳过|ข้าม|건너뛰기|スキップ|Saltar|Пропустить|Overslaan|Überspringen
+Windows|窗口|หน้าต่าง|창|ウィンドウ|Ventanas|Окна|Vensters|Fenster
+Decorations, farm and home|装饰（农场和家）|ของแต่งฟาร์มและบ้าน|장식 (농장과 집)|飾り（農場と家）|Adornos, granja y casa|Украшения: ферма и дом|Versiering, boerderij en huis|Dekoration, Hof und Haus
+This page|本页面|หน้านี้|이 페이지|このページ|Esta página|Эта страница|Deze pagina|Diese Seite
+Close, or open the menu|关闭，或打开菜单|ปิด หรือเปิดเมนู|닫기 또는 메뉴 열기|閉じる、またはメニュー|Cerrar o abrir el menú|Закрыть или открыть меню|Sluiten, of het menu openen|Schließen oder Menü öffnen
+Hold and drag: move it|按住拖动：移动窗口|กดค้างแล้วลาก: เลื่อน|누른 채 끌기: 옮기기|押したまま動かす：移動|Mantener y arrastrar: mover|Зажать и тянуть: сдвинуть|Vasthouden en slepen: verplaatsen|Halten und ziehen: verschieben
+Placing a building|放置建筑时|ตอนวางอาคาร|건물 배치할 때|建物を置くとき|Al colocar un edificio|Установка здания|Een gebouw plaatsen|Ein Gebäude aufstellen
+Put it there|放在那里|วางตรงนั้น|그곳에 놓기|そこに置く|Ponerlo ahí|Поставить сюда|Daar neerzetten|Dort hinstellen
+Back into the bag|放回背包|เก็บกลับเข้ากระเป๋า|가방에 다시 넣기|かばんに戻す|Devolverlo a la bolsa|Вернуть в сумку|Terug in de tas|Zurück in die Tasche
+With the mouse|使用鼠标|ใช้เมาส์|마우스로|マウスで|Con el ratón|Мышью|Met de muis|Mit der Maus
+Bag: see what it is|背包：查看物品|กระเป๋า: ดูรายละเอียด|가방: 살펴보기|かばん：くわしく見る|Bolsa: ver qué es|Сумка: рассмотреть|Tas: bekijken wat het is|Tasche: ansehen
+Bag: hold, wear or place it|背包：手持、穿戴或放置|กระเป๋า: ถือ สวม หรือวาง|가방: 들기, 입기, 놓기|かばん：持つ・着る・置く|Bolsa: empuñar, vestir o colocar|Сумка: взять, надеть, поставить|Tas: vasthouden, dragen, plaatsen|Tasche: halten, tragen, stellen
+Bag: eat it, if it is food|背包：食用（食物）|กระเป๋า: กิน ถ้าเป็นอาหาร|가방: 먹기 (음식일 때)|かばん：食べる（食べ物）|Bolsa: comerlo, si es comida|Сумка: съесть, если это еда|Tas: opeten, als het eten is|Tasche: essen, wenn es Essen ist
+Shop: see what it is|商店：查看物品|ร้านค้า: ดูรายละเอียด|상점: 살펴보기|店：くわしく見る|Tienda: ver qué es|Лавка: рассмотреть|Winkel: bekijken wat het is|Laden: ansehen
+At Robin's: see what it is|Robin 的店：查看物品|ร้าน Robin: ดูรายละเอียด|Robin의 가게: 살펴보기|Robin の店：くわしく見る|En lo de Robin: ver qué es|У Robin: рассмотреть|Bij Robin: bekijken wat het is|Bei Robin: ansehen
+Wardrobe: put in, take out|衣柜：放入、取出|ตู้เสื้อผ้า: เก็บ หยิบ|옷장: 넣기, 꺼내기|衣装だんす：しまう・出す|Armario: guardar, sacar|Шкаф: положить, достать|Kledingkast: erin, eruit|Schrank: einräumen, nehmen
+Crop or building: how it is|作物或建筑：查看状况|พืชหรืออาคาร: ดูสภาพ|작물, 건물: 상태 보기|作物や建物：様子を見る|Cultivo o edificio: su estado|Посев или здание: состояние|Gewas of gebouw: hoe het ermee is|Feld, Gebäude: Zustand
+Turn it|旋转|หมุน|돌리기|回す|Girarlo|Повернуть|Draaien|Drehen
+With a shovel: take it away|用铲子：拆除|ถ้าถือพลั่ว: รื้อออก|삽으로: 치우기|シャベルで：片づける|Con una pala: quitarlo|Лопатой: убрать|Met een schep: weghalen|Mit der Schaufel: entfernen
+Furniture at home|家中的家具|เฟอร์นิเจอร์ในบ้าน|집 안 가구|家の家具|Muebles en casa|Мебель дома|Meubels in huis|Möbel zu Hause
+Pick it up, put it down|拿起、放下|ยกขึ้น วางลง|들기, 놓기|持ち上げる、置く|Levantarlo, dejarlo|Поднять, поставить|Oppakken, neerzetten|Aufheben, abstellen
+Put it away|收起来|เก็บเข้าคลัง|치워 두기|しまう|Guardarlo|Убрать|Opbergen|Wegräumen
+Click|点击|คลิก|클릭|クリック|Clic|Щелчок|Klik|Klick
+Space|空格|Space|스페이스|スペース|Espacio|Пробел|Spatie|Leertaste
+Home\u200b|Home|Home|Home|Home|Inicio|Home|Home|Pos1

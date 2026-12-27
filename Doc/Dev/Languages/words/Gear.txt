@@ -1,0 +1,335 @@
+# English|zh-Hans|th|ko|ja|es|ru|nl|de
+# ---- the equipment page
+Press Q to close.|按 Q 关闭。|กด Q เพื่อปิด|Q로 닫기.|Q で閉じる。|Pulsa Q para cerrar.|Q — закрыть.|Druk op Q om te sluiten.|Q zum Schließen.
+Unequipped seed|已放下种子|เก็บเมล็ดแล้ว|씨앗을 내려놓음|種をしまった|Semilla guardada|Семена убраны|Zaad weggelegd|Samen abgelegt
+Unequipped feed|已放下饲料|เก็บอาหารสัตว์แล้ว|먹이를 내려놓음|エサをしまった|Pienso guardado|Корм убран|Voer weggelegd|Futter abgelegt
+Unequipped farm tool|已放下农具|เก็บเครื่องมือแล้ว|도구를 내려놓음|農具をしまった|Herramienta guardada|Инструмент убран|Gereedschap weggelegd|Werkzeug abgelegt
+In the bag ({0})|背包里（{0}）|ในกระเป๋า ({0})|가방 안 ({0})|かばんの中（{0}）|En la bolsa ({0})|В сумке ({0})|In de tas ({0})|In der Tasche ({0})
+No gear in hero bag (I) — craft (H) first.|英雄背包（I）里没有装备，先去制作（H）。|ไม่มีอุปกรณ์ในกระเป๋าฮีโร่ (I) ไปคราฟก่อน (H)|영웅 가방(I)에 장비가 없습니다. 먼저 제작하세요 (H).|英雄のかばん（I）に装備がない。先にクラフト（H）しよう。|No hay equipo en la bolsa (I): fabrica primero (H).|В сумке героя (I) нет снаряжения: сначала создайте (H).|Geen uitrusting in de heldentas (I): maak eerst iets (H).|Keine Ausrüstung in der Heldentasche (I): erst herstellen (H).
+Head|头部|หัว|머리|頭|Cabeza|Голова|Hoofd|Kopf
+Weapon|武器|อาวุธ|무기|武器|Arma|Оружие|Wapen|Waffe
+Body|身体|ตัว|몸|体|Cuerpo|Тело|Lichaam|Körper
+Armor|防具|เกราะ|방어구|防具|Armadura|Броня|Harnas|Rüstung
+Ring|戒指|แหวน|반지|指輪|Anillo|Кольцо|Ring|Ring
+Ring L|左戒指|แหวนซ้าย|왼쪽 반지|指輪・左|Anillo izq.|Кольцо Л|Ring L|Ring L
+Ring R|右戒指|แหวนขวา|오른쪽 반지|指輪・右|Anillo der.|Кольцо П|Ring R|Ring R
+Nothing worn yet|还没有穿戴装备|ยังไม่ได้สวมอะไร|아직 착용한 것이 없습니다|まだ何も身につけていない|Aún no llevas nada|Пока ничего не надето|Nog niets aan|Noch nichts angelegt
+BROKEN, repair (H)|已损坏，请修理（H）|พังแล้ว ซ่อม (H)|부서짐, 수리 (H)|壊れている、修理（H）|ROTO, repáralo (H)|СЛОМАНО, починить (H)|KAPOT, repareren (H)|KAPUTT, reparieren (H)
+Food buff active|食物效果生效中|ผลของอาหารกำลังทำงาน|음식 효과 적용 중|食べ物の効果が続いている|Efecto de comida activo|Действует эффект еды|Eetbonus actief|Essenswirkung aktiv
+ATK —|攻击 —|โจมตี —|공격 —|攻撃 —|Ataque —|Атака —|Aanval —|Angriff —
+DEF —|防御 —|ป้องกัน —|방어 —|防御 —|Defensa —|Защита —|Verdediging —|Abwehr —
+ATK {0}|攻击 {0}|โจมตี {0}|공격 {0}|攻撃 {0}|Ataque {0}|Атака {0}|Aanval {0}|Angriff {0}
+DEF {0}|防御 {0}|ป้องกัน {0}|방어 {0}|防御 {0}|Defensa {0}|Защита {0}|Verdediging {0}|Abwehr {0}
+No tool in hand|手里没有工具|ไม่ได้ถือเครื่องมือ|손에 도구 없음|道具を持っていない|Sin herramienta en la mano|В руке нет инструмента|Geen gereedschap in de hand|Kein Werkzeug in der Hand
+In hand: {0}|手持：{0}|ถืออยู่: {0}|손에 듦: {0}|手に持つ：{0}|En la mano: {0}|В руке: {0}|In de hand: {0}|In der Hand: {0}
+In hand: {0}  [{1}]|手持：{0}  [{1}]|ถืออยู่: {0}  [{1}]|손에 듦: {0}  [{1}]|手に持つ：{0}  [{1}]|En la mano: {0}  [{1}]|В руке: {0}  [{1}]|In de hand: {0}  [{1}]|In der Hand: {0}  [{1}]
+Merchant inventory unavailable.|商人物品栏无法使用。|ใช้ช่องเก็บของพ่อค้าไม่ได้|상인 인벤토리를 쓸 수 없습니다.|商人の持ち物が使えません。|Inventario del mercader no disponible.|Инвентарь торговца недоступен.|Inventaris van de koopman niet beschikbaar.|Händlerinventar nicht verfügbar.
+Could not stage item on merchant inventory.|无法放入商人物品栏。|ใส่ช่องเก็บของพ่อค้าไม่สำเร็จ|상인 인벤토리에 넣을 수 없습니다.|商人の持ち物に入れられません。|No se pudo pasar al inventario del mercader.|Не удалось положить в инвентарь торговца.|Kon het niet in de inventaris leggen.|Konnte nicht ins Händlerinventar gelegt werden.
+Equipment or hero bag unavailable.|装备或英雄背包无法使用。|ใช้อุปกรณ์หรือกระเป๋าฮีโร่ไม่ได้|장비나 영웅 가방을 쓸 수 없습니다.|装備か英雄のかばんが使えません。|Equipo o bolsa no disponibles.|Снаряжение или сумка героя недоступны.|Uitrusting of heldentas niet beschikbaar.|Ausrüstung oder Heldentasche nicht verfügbar.
+Not equippable — craft weapon/armor (H) first.|无法装备，先制作武器/防具（H）。|สวมไม่ได้ ไปคราฟอาวุธ/เกราะก่อน (H)|착용할 수 없습니다. 먼저 무기/방어구를 제작하세요 (H).|装備できない。先に武器・防具をクラフト（H）しよう。|No se puede equipar: fabrica un arma o armadura (H).|Нельзя надеть: сначала создайте оружие или броню (H).|Niet te dragen: maak eerst een wapen of harnas (H).|Nicht anlegbar: erst Waffe oder Rüstung herstellen (H).
+Item is not registered as weapon/armor in ItemDB.|此物品不是武器或防具。|ของชิ้นนี้ไม่ใช่อาวุธหรือเกราะ|무기나 방어구가 아닙니다.|これは武器でも防具でもありません。|Este objeto no es arma ni armadura.|Это не оружие и не броня.|Dit is geen wapen of harnas.|Das ist weder Waffe noch Rüstung.
+Hero bag full — make room to swap equipped gear.|英雄背包已满，请腾出空位再换装。|กระเป๋าฮีโร่เต็ม เว้นที่ว่างก่อนเปลี่ยนอุปกรณ์|영웅 가방이 가득 찼습니다. 자리를 비우고 교체하세요.|英雄のかばんがいっぱい。空きを作って装備を替えよう。|Bolsa del héroe llena: haz sitio para cambiar.|Сумка героя полна: освободите место для замены.|Heldentas vol: maak plek om te wisselen.|Heldentasche voll: Platz zum Wechseln schaffen.
+Not in hero bag (I) — craft (H) or withdraw from home wardrobe.|不在英雄背包（I）里：请制作（H）或从衣柜取出。|ไม่มีในกระเป๋าฮีโร่ (I): คราฟ (H) หรือหยิบจากตู้เสื้อผ้า|영웅 가방(I)에 없습니다: 제작(H)하거나 옷장에서 꺼내세요.|英雄のかばん（I）にない：クラフト（H）するか衣装だんすから出そう。|No está en la bolsa (I): fabrícalo (H) o sácalo del armario.|Нет в сумке героя (I): создайте (H) или возьмите из шкафа.|Niet in de heldentas (I): maak het (H) of haal het uit de kledingkast.|Nicht in der Heldentasche (I): herstellen (H) oder aus dem Schrank nehmen.
+{0} slot is empty.|{0}栏是空的。|ช่อง{0}ว่างอยู่|{0} 칸이 비었습니다.|{0}の欄は空です。|{0}: hueco vacío.|{0}: ячейка пуста.|{0}: vak is leeg.|{0}: Platz ist leer.
+Could not unequip.|无法卸下。|ถอดไม่สำเร็จ|벗을 수 없습니다.|外せません。|No se pudo quitar.|Не удалось снять.|Kon het niet uitdoen.|Konnte nicht abgelegt werden.
+Hero bag full.|英雄背包已满。|กระเป๋าฮีโร่เต็ม|영웅 가방이 가득 찼습니다.|英雄のかばんがいっぱい。|Bolsa del héroe llena.|Сумка героя полна.|Heldentas vol.|Heldentasche voll.
+Hero bag full — could not restore equipped item.|英雄背包已满，无法取回装备。|กระเป๋าฮีโร่เต็ม เก็บอุปกรณ์กลับไม่ได้|영웅 가방이 가득 차 장비를 되돌릴 수 없습니다.|英雄のかばんがいっぱいで装備を戻せない。|Bolsa llena: no se pudo devolver el equipo.|Сумка полна: не удалось вернуть вещь.|Heldentas vol: kon het niet terugleggen.|Heldentasche voll: konnte nicht zurückgelegt werden.
+Hero bag full — item re-equipped.|英雄背包已满，装备已重新穿上。|กระเป๋าฮีโร่เต็ม สวมกลับให้แล้ว|영웅 가방이 가득 차 다시 착용했습니다.|英雄のかばんがいっぱいなので着け直した。|Bolsa llena: se ha vuelto a equipar.|Сумка полна: вещь снова надета.|Heldentas vol: weer aangedaan.|Heldentasche voll: wieder angelegt.
+Unequipped → hero bag (I).|已卸下 → 英雄背包（I）。|ถอดแล้ว → กระเป๋าฮีโร่ (I)|벗음 → 영웅 가방 (I).|外した → 英雄のかばん（I）。|Quitado → bolsa del héroe (I).|Снято → сумка героя (I).|Uitgedaan → heldentas (I).|Abgelegt → Heldentasche (I).
+Click slot above to unequip → hero bag (I).|点击上方栏位卸下 → 英雄背包（I）。|คลิกช่องด้านบนเพื่อถอด → กระเป๋าฮีโร่ (I)|위 칸을 클릭하면 벗음 → 영웅 가방 (I).|上の欄をクリックで外す → 英雄のかばん（I）。|Clic arriba para quitar → bolsa del héroe (I).|Щёлкните по ячейке выше, чтобы снять → сумка героя (I).|Klik op het vak om uit te doen → heldentas (I).|Klick oben zum Ablegen → Heldentasche (I).
+Hero bag — equippable (I)|英雄背包 — 可装备（I）|กระเป๋าฮีโร่ — สวมได้ (I)|영웅 가방 — 착용 가능 (I)|英雄のかばん — 装備できるもの（I）|Bolsa del héroe — equipable (I)|Сумка героя — можно надеть (I)|Heldentas — te dragen (I)|Heldentasche — anlegbar (I)
+(empty)|（空）|(ว่าง)|(비어 있음)|（空）|(vacío)|(пусто)|(leeg)|(leer)
+No gear in hero bag (I) — craft (H) at station first.|英雄背包（I）里没有装备，先去工作台制作（H）。|ไม่มีอุปกรณ์ในกระเป๋าฮีโร่ (I) ไปคราฟที่โต๊ะก่อน (H)|영웅 가방(I)에 장비가 없습니다. 작업대에서 제작하세요 (H).|英雄のかばん（I）に装備がない。先に作業台（H）で作ろう。|No hay equipo en la bolsa (I): fabrícalo en el taller (H).|В сумке героя (I) нет снаряжения: создайте у верстака (H).|Geen uitrusting in de heldentas (I): maak eerst iets aan de werkbank (H).|Keine Ausrüstung in der Heldentasche (I): erst an der Werkbank (H).
+Click green Equip|点击绿色的“装备”|คลิกปุ่มสวมสีเขียว|초록색 착용 클릭|緑の「装備」をクリック|Clic en Equipar (verde)|Щёлкните зелёную «Надеть»|Klik op het groene Aandoen|Klick auf das grüne Anlegen
+or right-click row|或右键点击该行|หรือคลิกขวาที่แถว|또는 줄을 우클릭|または行を右クリック|o clic derecho en la fila|или правый щелчок по строке|of rechtsklik op de regel|oder Rechtsklick auf die Zeile
+Left-click details|左键查看详情|คลิกซ้ายดูรายละเอียด|좌클릭 상세|左クリックでくわしく|Clic: detalles|Щелчок: подробнее|Klik: details|Klick: Details
+ATK +{0}, DEF +{1}|攻击 +{0}，防御 +{1}|โจมตี +{0}, ป้องกัน +{1}|공격 +{0}, 방어 +{1}|攻撃 +{0}、防御 +{1}|Ataque +{0}, Defensa +{1}|Атака +{0}, Защита +{1}|Aanval +{0}, Verdediging +{1}|Angriff +{0}, Abwehr +{1}
+ATK +{0}|攻击 +{0}|โจมตี +{0}|공격 +{0}|攻撃 +{0}|Ataque +{0}|Атака +{0}|Aanval +{0}|Angriff +{0}
+DEF +{0}|防御 +{0}|ป้องกัน +{0}|방어 +{0}|防御 +{0}|Defensa +{0}|Защита +{0}|Verdediging +{0}|Abwehr +{0}
+no bonus|没有加成|ไม่มีโบนัส|보너스 없음|ボーナスなし|sin bono|без бонуса|geen bonus|kein Bonus
+Equip|装备|สวม|착용|装備|Equipar|Надеть|Aandoen|Anlegen
+Unequip|卸下|ถอด|벗기|外す|Quitar|Снять|Uitdoen|Ablegen
+Max tier reached|已达最高级|ถึงขั้นสูงสุดแล้ว|최고 단계 도달|最高段階です|Nivel máximo alcanzado|Максимальный уровень|Hoogste niveau bereikt|Höchste Stufe erreicht
+Upgrade (+{0}) — {1} G|升级 (+{0}) — {1} G|อัปเกรด (+{0}) — {1} G|업그레이드 (+{0}) — {1} G|アップグレード (+{0}) — {1} G|Mejorar (+{0}) — {1} G|Улучшить (+{0}) — {1} G|Upgraden (+{0}) — {1} G|Ausbauen (+{0}) — {1} G
+Equipment or wardrobe unavailable.|装备或衣柜无法使用。|ใช้อุปกรณ์หรือตู้เสื้อผ้าไม่ได้|장비나 옷장을 쓸 수 없습니다.|装備か衣装だんすが使えません。|Equipo o armario no disponibles.|Снаряжение или шкаф недоступны.|Uitrusting of kledingkast niet beschikbaar.|Ausrüstung oder Schrank nicht verfügbar.
+Not equippable.|无法装备。|สวมไม่ได้|착용할 수 없습니다.|装備できません。|No se puede equipar.|Нельзя надеть.|Niet te dragen.|Nicht anlegbar.
+Not in shared wardrobe — craft (H) or deposit at home.|不在衣柜里：请制作（H）或在家存放。|ไม่มีในตู้เสื้อผ้า: คราฟ (H) หรือเก็บไว้ที่บ้าน|옷장에 없습니다: 제작(H)하거나 집에서 넣으세요.|衣装だんすにない：クラフト（H）するか家でしまおう。|No está en el armario: fabrícalo (H) o guárdalo en casa.|Нет в шкафу: создайте (H) или положите дома.|Niet in de kledingkast: maak het (H) of leg het thuis weg.|Nicht im Schrank: herstellen (H) oder zu Hause einlagern.
+Could not equip.|无法装备。|สวมไม่สำเร็จ|착용하지 못했습니다.|装備できません。|No se pudo equipar.|Не удалось надеть.|Kon het niet aandoen.|Konnte nicht angelegt werden.
+Wardrobe full — item returned to merchant stash.|衣柜已满，物品已放回商人仓。|ตู้เสื้อผ้าเต็ม ส่งของกลับไปที่ช่องของพ่อค้า|옷장이 가득 차 상인 보관함으로 돌려놓았습니다.|衣装だんすがいっぱいなので商人の荷物にもどした。|Armario lleno: el objeto vuelve al mercader.|Шкаф полон: вещь вернулась к торговцу.|Kledingkast vol: terug naar de koopmansvoorraad.|Schrank voll: zurück ins Händlerlager.
+Unequipped → shared wardrobe.|已卸下 → 衣柜。|ถอดแล้ว → ตู้เสื้อผ้า|벗음 → 옷장.|外した → 衣装だんす。|Quitado → armario.|Снято → шкаф.|Uitgedaan → kledingkast.|Abgelegt → Schrank.
+# ---- when something goes wrong
+Not enough gold (short {0}G)|金币不足（差 {0}G）|ทองไม่พอ (ขาด {0}G)|골드 부족 ({0}G 모자람)|ゴールド不足（あと {0}G）|Falta oro ({0}G)|Не хватает золота ({0}G)|Te weinig goud ({0}G tekort)|Zu wenig Gold ({0}G fehlen)
+Save Failed|保存失败|บันทึกไม่สำเร็จ|저장 실패|セーブ失敗|Error al guardar|Сохранить не удалось|Opslaan mislukt|Speichern fehlgeschlagen
+Could not save your data — storage may be full.|无法保存数据，存储空间可能已满。|บันทึกข้อมูลไม่ได้ พื้นที่อาจเต็ม|데이터를 저장할 수 없습니다. 저장 공간이 부족할 수 있습니다.|データを保存できません。空き容量が足りないかもしれません。|No se pudo guardar: quizá no quede espacio.|Не удалось сохранить: возможно, нет места на диске.|Kon niet opslaan: misschien is de schijf vol.|Speichern nicht möglich: Vielleicht ist der Speicher voll.
+Try saving again, or restart the game.|请再保存一次，或重新启动游戏。|ลองบันทึกอีกครั้ง หรือเปิดเกมใหม่|다시 저장하거나 게임을 다시 시작하세요.|もう一度保存するか、ゲームを再起動してください。|Prueba otra vez o reinicia el juego.|Попробуйте ещё раз или перезапустите игру.|Probeer het opnieuw of herstart het spel.|Versuche es noch einmal oder starte das Spiel neu.
+Retry|重试|ลองใหม่|다시 시도|もう一度|Reintentar|Повторить|Opnieuw|Nochmal
+Load Failed|读取失败|โหลดไม่สำเร็จ|불러오기 실패|ロード失敗|Error al cargar|Загрузить не удалось|Laden mislukt|Laden fehlgeschlagen
+Your save file may be corrupted — try loading again or start a new game.|存档可能已损坏，请重试读取或开始新游戏。|ไฟล์เซฟอาจเสีย ลองโหลดใหม่หรือเริ่มเกมใหม่|저장 파일이 손상되었을 수 있습니다. 다시 불러오거나 새로 시작하세요.|セーブデータが壊れているかもしれません。もう一度読み込むか、はじめから始めてください。|La partida puede estar dañada: carga otra vez o empieza de nuevo.|Сохранение могло повредиться: загрузите ещё раз или начните новую игру.|Je opslag is misschien beschadigd: laad opnieuw of begin een nieuw spel.|Der Spielstand ist vielleicht beschädigt: nochmal laden oder neu beginnen.
+Starting fresh will delete your old save.|重新开始会删除旧存档。|เริ่มใหม่จะลบเซฟเดิม|새로 시작하면 이전 저장이 지워집니다.|はじめからだと古いセーブは消えます。|Empezar de nuevo borra la partida anterior.|Новая игра удалит старое сохранение.|Opnieuw beginnen wist je oude spel.|Ein Neubeginn löscht den alten Spielstand.
+Start New|重新开始|เริ่มใหม่|새로 시작|はじめから|Empezar de nuevo|Начать заново|Opnieuw beginnen|Neu beginnen
+Not enough gold — need {0}G, have {1}G|金币不足：需要 {0}G，现有 {1}G|ทองไม่พอ: ต้องมี {0}G มีอยู่ {1}G|골드 부족: 필요 {0}G, 보유 {1}G|ゴールド不足：必要 {0}G、所持 {1}G|Falta oro: cuesta {0}G, tienes {1}G|Не хватает золота: нужно {0}G, есть {1}G|Te weinig goud: nodig {0}G, je hebt {1}G|Zu wenig Gold: nötig {0}G, vorhanden {1}G
+Bag is full — sell or discard items first.|背包已满，请先出售或丢弃物品。|กระเป๋าเต็ม ขายหรือทิ้งของก่อน|가방이 가득 찼습니다. 팔거나 버리세요.|かばんがいっぱい。売るか捨てよう。|Bolsa llena: vende o tira algo.|Сумка полна: продайте или выбросьте что-нибудь.|Tas vol: verkoop of gooi iets weg.|Tasche voll: Erst etwas verkaufen oder wegwerfen.
+Out of stamina — rest or eat food.|体力耗尽，去休息或吃东西吧。|หมดแรงแล้ว พักหรือกินอาหารก่อน|기력이 없습니다. 쉬거나 음식을 드세요.|スタミナ切れ。休むか食べよう。|Sin energía: descansa o come algo.|Нет сил: отдохните или поешьте.|Geen energie: rust uit of eet iets.|Keine Ausdauer mehr: ausruhen oder essen.
+Growth {0}%|生长 {0}%|โต {0}%|성장 {0}%|成長 {0}%|Crecimiento {0}%|Рост {0}%|Groei {0}%|Wachstum {0}%
+# ---- the work bench
+Food Crafting|烹饪|ทำอาหาร|요리|料理|Cocina|Готовка|Koken|Kochen
+No food recipes loaded.|没有食谱。|ยังไม่มีสูตรอาหาร|요리 레시피가 없습니다.|料理のレシピがありません。|No hay recetas de comida.|Рецептов еды нет.|Geen recepten geladen.|Keine Kochrezepte geladen.
+Press {0} to toggle · {1} recipes|按 {0} 开关 · {1} 个配方|กด {0} เปิด/ปิด · {1} สูตร|{0}: 열기/닫기 · 레시피 {1}개|{0} で開閉 · レシピ {1}|{0}: abrir/cerrar · {1} recetas|{0}: открыть/закрыть · рецептов: {1}|{0}: openen/sluiten · {1} recepten|{0}: öffnen/schließen · {1} Rezepte
+Craft|制作|คราฟ|제작|作る|Fabricar|Создать|Maken|Herstellen
+Crafted.|制作完成。|คราฟแล้ว|제작했습니다.|できあがり。|Hecho.|Готово.|Gemaakt.|Hergestellt.
+Cannot craft (missing ingredients?).|无法制作（缺少材料？）。|คราฟไม่ได้ (ขาดวัตถุดิบ?)|제작할 수 없습니다 (재료 부족?).|作れません（材料不足？）。|No se puede fabricar (¿faltan ingredientes?).|Не создать (не хватает продуктов?).|Kan niet (ontbreken er ingrediënten?).|Geht nicht (fehlen Zutaten?).
+Forge Master|铁匠师傅|ช่างตีเหล็ก|대장장이|鍛冶の親方|Maestro herrero|Мастер-кузнец|Meestersmid|Schmiedemeister
+Craft gear|制作装备|คราฟอุปกรณ์|장비 제작|装備を作る|Fabricar equipo|Создать снаряжение|Uitrusting maken|Ausrüstung herstellen
+Recipe not found.|找不到配方。|ไม่พบสูตร|레시피를 찾을 수 없습니다.|レシピが見つかりません。|Receta no encontrada.|Рецепт не найден.|Recept niet gevonden.|Rezept nicht gefunden.
+Missing materials — check hero bag (I).|材料不足，请查看英雄背包（I）。|วัตถุดิบไม่ครบ เช็กกระเป๋าฮีโร่ (I)|재료가 부족합니다. 영웅 가방(I)을 확인하세요.|材料が足りない。英雄のかばん（I）を見よう。|Faltan materiales: revisa la bolsa (I).|Не хватает материалов: проверьте сумку героя (I).|Er ontbreken materialen: kijk in de heldentas (I).|Es fehlen Materialien: Schau in die Heldentasche (I).
+Could not consume materials.|无法使用材料。|ใช้วัตถุดิบไม่สำเร็จ|재료를 쓸 수 없습니다.|材料を使えません。|No se pudieron usar los materiales.|Не удалось использовать материалы.|Kon de materialen niet gebruiken.|Materialien konnten nicht verbraucht werden.
+Invalid recipe output.|配方有误。|ผลลัพธ์ของสูตรไม่ถูกต้อง|레시피 결과가 잘못되었습니다.|レシピの結果が正しくありません。|Resultado de receta no válido.|Неверный результат рецепта.|Ongeldig receptresultaat.|Ungültiges Rezeptergebnis.
+Invalid recipe.|配方无效。|สูตรไม่ถูกต้อง|잘못된 레시피입니다.|無効なレシピです。|Receta no válida.|Неверный рецепт.|Ongeldig recept.|Ungültiges Rezept.
+Crafted {0} x{1} → hero bag (I).|制作了{0} x{1} → 英雄背包（I）。|คราฟ{0} x{1} แล้ว → กระเป๋าฮีโร่ (I)|제작: {0} x{1} → 영웅 가방 (I).|{0} x{1} を作った → 英雄のかばん（I）。|Fabricado: {0} x{1} → bolsa del héroe (I).|Создано: {0} x{1} → сумка героя (I).|{0} x{1} gemaakt → heldentas (I).|{0} x{1} hergestellt → Heldentasche (I).
+Crafted {0} x{1} → hero bag (I). Press Q to equip.|制作了{0} x{1} → 英雄背包（I）。按 Q 装备。|คราฟ{0} x{1} แล้ว → กระเป๋าฮีโร่ (I) กด Q เพื่อสวม|제작: {0} x{1} → 영웅 가방 (I). Q로 착용하세요.|{0} x{1} を作った → 英雄のかばん（I）。Q で装備しよう。|Fabricado: {0} x{1} → bolsa del héroe (I). Pulsa Q para equipar.|Создано: {0} x{1} → сумка героя (I). Q — надеть.|{0} x{1} gemaakt → heldentas (I). Druk op Q om aan te doen.|{0} x{1} hergestellt → Heldentasche (I). Q zum Anlegen.
+Crafted {0} x{1} → home wardrobe (bag full).|制作了{0} x{1} → 家中衣柜（背包已满）。|คราฟ{0} x{1} แล้ว → ตู้เสื้อผ้า (กระเป๋าเต็ม)|제작: {0} x{1} → 옷장 (가방 가득 참).|{0} x{1} を作った → 衣装だんす（かばんがいっぱい）。|Fabricado: {0} x{1} → armario (bolsa llena).|Создано: {0} x{1} → шкаф (сумка полна).|{0} x{1} gemaakt → kledingkast (tas vol).|{0} x{1} hergestellt → Schrank (Tasche voll).
+Crafted {0} x{1} → home wardrobe.|制作了{0} x{1} → 家中衣柜。|คราฟ{0} x{1} แล้ว → ตู้เสื้อผ้า|제작: {0} x{1} → 옷장.|{0} x{1} を作った → 衣装だんす。|Fabricado: {0} x{1} → armario.|Создано: {0} x{1} → шкаф.|{0} x{1} gemaakt → kledingkast.|{0} x{1} hergestellt → Schrank.
+Crafted {0} x{1} → merchant stash.|制作了{0} x{1} → 商人仓。|คราฟ{0} x{1} แล้ว → ช่องของพ่อค้า|제작: {0} x{1} → 상인 보관함.|{0} x{1} を作った → 商人の荷物。|Fabricado: {0} x{1} → reserva del mercader.|Создано: {0} x{1} → запас торговца.|{0} x{1} gemaakt → koopmansvoorraad.|{0} x{1} hergestellt → Händlerlager.
+Crafted but hero bag is full.|制作完成，但英雄背包已满。|คราฟแล้วแต่กระเป๋าฮีโร่เต็ม|제작했지만 영웅 가방이 가득 찼습니다.|作ったが英雄のかばんがいっぱい。|Fabricado, pero la bolsa está llena.|Создано, но сумка героя полна.|Gemaakt, maar de heldentas is vol.|Hergestellt, aber die Heldentasche ist voll.
+Crafted but hero bag and home wardrobe are full.|制作完成，但背包和衣柜都满了。|คราฟแล้วแต่กระเป๋าและตู้เสื้อผ้าเต็ม|제작했지만 가방과 옷장이 가득 찼습니다.|作ったがかばんも衣装だんすもいっぱい。|Fabricado, pero la bolsa y el armario están llenos.|Создано, но сумка и шкаф полны.|Gemaakt, maar tas en kledingkast zijn vol.|Hergestellt, aber Tasche und Schrank sind voll.
+Crafted but storage is full.|制作完成，但没有存放空间。|คราฟแล้วแต่ที่เก็บเต็ม|제작했지만 보관할 곳이 없습니다.|作ったがしまう場所がない。|Fabricado, pero no queda sitio.|Создано, но места нет.|Gemaakt, maar er is geen plek meer.|Hergestellt, aber das Lager ist voll.
+Crafted output could not be stored.|制成品无法存放。|เก็บของที่คราฟไม่สำเร็จ|제작한 것을 보관할 수 없습니다.|作ったものをしまえません。|No se pudo guardar lo fabricado.|Некуда положить созданное.|Kon het gemaakte niet opbergen.|Das Hergestellte konnte nicht verstaut werden.
+See details after eating.|吃了才知道效果。|กินแล้วจะรู้ผล|먹어 보면 알 수 있습니다.|食べるとわかる。|Lo sabrás al comerlo.|Узнаете, когда съедите.|Je merkt het als je het eet.|Zeigt sich beim Essen.
+Eat it to see what it does|吃了才知道效果|กินแล้วจะรู้ผล|먹어 보면 효과를 알 수 있습니다|食べると効果がわかる|Cómelo para ver qué hace|Съешьте и узнаете, что будет|Eet het om te zien wat het doet|Iss es, dann siehst du die Wirkung
+Restores HP +{0}|恢复 HP +{0}|ฟื้น HP +{0}|HP +{0} 회복|HP +{0} 回復|Recupera HP +{0}|Восстанавливает HP +{0}|Herstelt HP +{0}|Stellt HP +{0} her
+Restores Stamina +{0}|恢复体力 +{0}|ฟื้นพลังกาย +{0}|기력 +{0} 회복|スタミナ +{0} 回復|Recupera energía +{0}|Восстанавливает силы +{0}|Herstelt energie +{0}|Stellt Ausdauer +{0} her
+A short boost when eaten|吃下后短时间增强|กินแล้วเก่งขึ้นชั่วคราว|먹으면 잠시 강해집니다|食べるとしばらく強くなる|Un impulso breve al comerlo|Ненадолго придаёт сил|Even een duwtje als je het eet|Kurzer Schub beim Essen
+Hero bag (I) is full — free a slot first.|英雄背包（I）已满，请先腾出一格。|กระเป๋าฮีโร่ (I) เต็ม เว้นช่องว่างก่อน|영웅 가방(I)이 가득 찼습니다. 한 칸 비우세요.|英雄のかばん（I）がいっぱい。1マス空けよう。|Bolsa del héroe (I) llena: libera un hueco.|Сумка героя (I) полна: освободите ячейку.|Heldentas (I) vol: maak eerst een vak vrij.|Heldentasche (I) voll: Erst einen Platz freimachen.
+Crafting Station|工作台|โต๊ะคราฟ|작업대|作業台|Taller|Верстак|Werkbank|Werkbank
+Food|食物|อาหาร|음식|食べ物|Comida|Еда|Eten|Essen
+Gear|装备|อุปกรณ์|장비|装備|Equipo|Снаряжение|Uitrusting|Ausrüstung
+Weapons / Gear|武器 / 装备|อาวุธ / อุปกรณ์|무기 / 장비|武器 / 装備|Armas / Equipo|Оружие / Снаряжение|Wapens / Uitrusting|Waffen / Ausrüstung
+Close (H)|关闭 (H)|ปิด (H)|닫기 (H)|閉じる (H)|Cerrar (H)|Закрыть (H)|Sluiten (H)|Schließen (H)
+Equipment Upgrade|装备升级|อัปเกรดอุปกรณ์|장비 업그레이드|装備のアップグレード|Mejorar equipo|Улучшение снаряжения|Uitrusting upgraden|Ausrüstung verbessern
+Close (U)|关闭 (U)|ปิด (U)|닫기 (U)|閉じる (U)|Cerrar (U)|Закрыть (U)|Sluiten (U)|Schließen (U)
+Wardrobe or upgrade system unavailable.|衣柜或升级功能无法使用。|ใช้ตู้เสื้อผ้าหรือการอัปเกรดไม่ได้|옷장이나 업그레이드를 쓸 수 없습니다.|衣装だんすかアップグレードが使えません。|Armario o mejoras no disponibles.|Шкаф или улучшение недоступны.|Kledingkast of upgraden niet beschikbaar.|Schrank oder Verbessern nicht verfügbar.
+No equipment in wardrobe. Deposit weapons/armor at home first.|衣柜里没有装备，请先在家存放武器/防具。|ในตู้เสื้อผ้าไม่มีอุปกรณ์ เก็บอาวุธ/เกราะที่บ้านก่อน|옷장에 장비가 없습니다. 집에서 무기/방어구를 넣으세요.|衣装だんすに装備がない。先に家で武器・防具をしまおう。|No hay equipo en el armario. Guarda armas o armaduras en casa.|В шкафу нет снаряжения. Сначала положите оружие или броню дома.|Geen uitrusting in de kledingkast. Leg thuis eerst wapens of harnas weg.|Keine Ausrüstung im Schrank. Lege zu Hause erst Waffen oder Rüstung hinein.
+Select an item to upgrade (+0 → +5).|选择要升级的物品（+0 → +5）。|เลือกของที่จะอัปเกรด (+0 → +5)|업그레이드할 아이템을 고르세요 (+0 → +5).|アップグレードするものを選ぼう（+0 → +5）。|Elige qué mejorar (+0 → +5).|Выберите, что улучшить (+0 → +5).|Kies iets om te upgraden (+0 → +5).|Wähle etwas zum Verbessern (+0 → +5).
+No materials|没有材料|ไม่มีวัตถุดิบ|재료 없음|材料なし|Sin materiales|Нет материалов|Geen materialen|Keine Materialien
+Materials|材料|วัตถุดิบ|재료|材料|Materiales|Материалы|Materialen|Materialien
+Output|成品|ผลลัพธ์|결과물|できるもの|Resultado|Результат|Resultaat|Ergebnis
+NPC craft · mats from hero bag (I) or merchant · output → hero bag (I).|工匠制作 · 材料取自英雄背包（I）或商人 · 成品 → 英雄背包（I）。|ช่างคราฟ · วัตถุดิบจากกระเป๋าฮีโร่ (I) หรือพ่อค้า · ของที่ได้ → กระเป๋าฮีโร่ (I)|장인 제작 · 재료는 영웅 가방(I)이나 상인에서 · 결과물 → 영웅 가방 (I).|職人クラフト · 材料は英雄のかばん（I）か商人から · できたもの → 英雄のかばん（I）。|Taller · materiales de la bolsa (I) o del mercader · resultado → bolsa (I).|Мастер · материалы из сумки героя (I) или у торговца · результат → сумка героя (I).|Vakman · materialen uit heldentas (I) of van de koopman · resultaat → heldentas (I).|Handwerk · Material aus Heldentasche (I) oder vom Händler · Ergebnis → Heldentasche (I).
+Farm equipment craft · mats from hero bag (I) · output → hero bag (I).|制作农具 · 材料取自英雄背包（I）· 成品 → 英雄背包（I）。|คราฟเครื่องมือฟาร์ม · วัตถุดิบจากกระเป๋าฮีโร่ (I) · ของที่ได้ → กระเป๋าฮีโร่ (I)|농기구 제작 · 재료는 영웅 가방(I)에서 · 결과물 → 영웅 가방 (I).|農具クラフト · 材料は英雄のかばん（I）から · できたもの → 英雄のかばん（I）。|Herramientas de granja · materiales de la bolsa (I) · resultado → bolsa (I).|Инструменты фермы · материалы из сумки героя (I) · результат → сумка героя (I).|Boerderijgereedschap · materialen uit heldentas (I) · resultaat → heldentas (I).|Hofwerkzeug · Material aus Heldentasche (I) · Ergebnis → Heldentasche (I).
+Craft from hero bag (I) · output to hero bag (I) only.|用英雄背包（I）的材料制作 · 成品只进英雄背包（I）。|คราฟจากกระเป๋าฮีโร่ (I) · ของที่ได้เข้ากระเป๋าฮีโร่ (I) เท่านั้น|영웅 가방(I) 재료로 제작 · 결과물은 영웅 가방(I)으로만.|英雄のかばん（I）の材料で作る · できたものは英雄のかばん（I）へ。|Con materiales de la bolsa (I) · el resultado va solo a la bolsa (I).|Из сумки героя (I) · результат только в сумку героя (I).|Uit de heldentas (I) · resultaat alleen naar de heldentas (I).|Aus der Heldentasche (I) · Ergebnis nur in die Heldentasche (I).
+Need materials|缺少材料|ขาดวัตถุดิบ|재료 필요|材料が必要|Faltan materiales|Нужны материалы|Materialen nodig|Material fehlt
+Could not craft.|无法制作。|คราฟไม่สำเร็จ|제작하지 못했습니다.|作れません。|No se pudo fabricar.|Не удалось создать.|Kon het niet maken.|Herstellen misslungen.
+Now +{0}|当前 +{0}|ตอนนี้ +{0}|현재 +{0}|今 +{0}|Ahora +{0}|Сейчас +{0}|Nu +{0}|Jetzt +{0}
+Next +{0}|下一级 +{0}|ต่อไป +{0}|다음 +{0}|次 +{0}|Siguiente +{0}|Дальше +{0}|Hierna +{0}|Danach +{0}
+Current|当前|ตอนนี้|현재|今|Ahora|Сейчас|Nu|Jetzt
+Next|下一步|ต่อไป|다음|次|Siguiente|Дальше|Volgende|Weiter
+After|之后|หลังทำ|이후|あと|Después|После|Daarna|Danach
+Refine|精炼|ตีบวก|강화|きたえる|Refinar|Закалить|Smeden|Schmieden
+Refine (+{0})|精炼 (+{0})|ตีบวก (+{0})|강화 (+{0})|きたえる (+{0})|Refinar (+{0})|Закалить (+{0})|Smeden (+{0})|Schmieden (+{0})
+Could not refine.|无法精炼。|ตีบวกไม่สำเร็จ|강화하지 못했습니다.|きたえられません。|No se pudo refinar.|Не удалось закалить.|Smeden mislukt.|Schmieden misslungen.
+Durability|耐久度|ความทนทาน|내구도|耐久度|Durabilidad|Прочность|Sterkte|Haltbarkeit
+({0}% wear)|（磨损 {0}%）|(สึก {0}%)|(마모 {0}%)|（消耗 {0}%）|(desgaste {0}%)|(износ {0}%)|({0}% slijtage)|({0}% abgenutzt)
+After repair|修理后|หลังซ่อม|수리 후|修理後|Tras reparar|После ремонта|Na reparatie|Nach Reparatur
+Full durability|耐久度已满|ความทนทานเต็มแล้ว|내구도 가득|耐久度は満タン|Durabilidad completa|Прочность полная|Nog helemaal heel|Voll haltbar
+Could not repair.|无法修理。|ซ่อมไม่สำเร็จ|수리하지 못했습니다.|修理できません。|No se pudo reparar.|Не удалось починить.|Repareren mislukt.|Reparatur misslungen.
+Effect|效果|ผล|효과|効果|Efecto|Эффект|Effect|Wirkung
+Craft list: {0} gear only|制作列表：仅{0}装备|รายการคราฟ: เฉพาะอุปกรณ์{0}|제작 목록: {0} 장비만|作れるもの：{0}の装備だけ|Lista: solo equipo de {0}|Список: только снаряжение «{0}»|Lijst: alleen uitrusting voor {0}|Liste: nur Ausrüstung für {0}
+active hero|当前英雄|ฮีโร่ที่ใช้อยู่|현재 영웅|今の英雄|héroe activo|активный герой|actieve held|aktiver Held
+Recipe system unavailable.|配方功能无法使用。|ระบบสูตรใช้ไม่ได้|레시피 기능을 쓸 수 없습니다.|レシピが使えません。|Las recetas no están disponibles.|Рецепты недоступны.|Recepten niet beschikbaar.|Rezepte nicht verfügbar.
+{0} recipe(s)|{0} 个配方|{0} สูตร|레시피 {0}개|レシピ {0}|{0} receta(s)|рецептов: {0}|{0} recept(en)|{0} Rezept(e)
+select|请选择|เลือกได้เลย|선택하세요|選ぼう|elige|выберите|kies|wählen
+detail on the right|右侧为详情|รายละเอียดอยู่ด้านขวา|오른쪽에 상세 내용|右にくわしい内容|detalle a la derecha|подробности справа|details rechts|Details rechts
+No gear left to refine in hero bag (I) or wardrobe.|英雄背包（I）或衣柜里没有可精炼的装备。|ไม่มีอุปกรณ์ให้ตีบวกในกระเป๋าฮีโร่ (I) หรือตู้เสื้อผ้า|영웅 가방(I)이나 옷장에 강화할 장비가 없습니다.|英雄のかばん（I）や衣装だんすにきたえる装備がない。|No queda equipo que refinar en la bolsa (I) ni en el armario.|В сумке (I) и шкафу нечего закаливать.|Niets meer te smeden in heldentas (I) of kledingkast.|Nichts zum Schmieden in Heldentasche (I) oder Schrank.
+No gear in hero bag (I) or home wardrobe.|英雄背包（I）和家中衣柜里没有装备。|ไม่มีอุปกรณ์ในกระเป๋าฮีโร่ (I) หรือตู้เสื้อผ้า|영웅 가방(I)이나 옷장에 장비가 없습니다.|英雄のかばん（I）にも衣装だんすにも装備がない。|No hay equipo en la bolsa (I) ni en el armario.|В сумке (I) и шкафу нет снаряжения.|Geen uitrusting in heldentas (I) of kledingkast.|Keine Ausrüstung in Heldentasche (I) oder Schrank.
+Select item — Refine or Repair on the right.|选择物品，在右侧精炼或修理。|เลือกของ แล้วตีบวกหรือซ่อมทางขวา|아이템을 고르고 오른쪽에서 강화나 수리.|ものを選んで右で「きたえる」か「修理」。|Elige un objeto: refinar o reparar a la derecha.|Выберите вещь: закалить или починить справа.|Kies iets: smeden of repareren rechts.|Wähle etwas: Schmieden oder Reparieren rechts.
+Already at max refine tier (+{0})|已达最高精炼等级（+{0}）|ตีบวกถึงขั้นสูงสุดแล้ว (+{0})|이미 최고 강화 단계 (+{0})|もう最高までできたえた（+{0}）|Ya está en el nivel máximo (+{0})|Уже максимальная закалка (+{0})|Al op het hoogste niveau (+{0})|Schon höchste Stufe (+{0})
+Refine cost: {0} G.|精炼费用：{0} G。|ค่าตีบวก: {0} G|강화 비용: {0} G.|きたえる費用：{0} G。|Refinar cuesta: {0} G.|Закалка: {0} G.|Smeden kost: {0} G.|Schmieden kostet: {0} G.
+RISK ZONE (+{0} -> +{1}): {2}% success.|危险区（+{0} -> +{1}）：成功率 {2}%。|ช่วงเสี่ยง (+{0} -> +{1}): สำเร็จ {2}%|위험 구간 (+{0} -> +{1}): 성공 {2}%.|危険ゾーン（+{0} -> +{1}）：成功率 {2}%。|ZONA DE RIESGO (+{0} -> +{1}): {2}% de éxito.|РИСК (+{0} -> +{1}): успех {2}%.|RISICO (+{0} -> +{1}): {2}% kans.|RISIKO (+{0} -> +{1}): {2}% Erfolg.
+On fail: tier -1 (regression).|失败时：等级 -1。|ถ้าพลาด: ลดลง 1 ขั้น|실패하면: 단계 -1.|失敗すると：1段階下がる。|Si falla: baja 1 nivel.|При неудаче: уровень -1.|Bij mislukken: niveau -1.|Bei Misserfolg: Stufe -1.
+Safe zone (+{0} -> +{1}): 100% success.|安全区（+{0} -> +{1}）：成功率 100%。|ช่วงปลอดภัย (+{0} -> +{1}): สำเร็จ 100%|안전 구간 (+{0} -> +{1}): 성공 100%.|安全ゾーン（+{0} -> +{1}）：成功率 100%。|Zona segura (+{0} -> +{1}): 100% de éxito.|Без риска (+{0} -> +{1}): успех 100%.|Veilig (+{0} -> +{1}): 100% kans.|Sicher (+{0} -> +{1}): 100% Erfolg.
+No repair needed — durability full.|不需要修理，耐久度已满。|ไม่ต้องซ่อม ความทนทานเต็มอยู่|수리할 필요 없음, 내구도 가득.|修理は不要、耐久度は満タン。|No hace falta reparar: está entero.|Чинить не нужно: прочность полная.|Repareren niet nodig: nog helemaal heel.|Keine Reparatur nötig: voll haltbar.
+No repair needed.|不需要修理。|ไม่ต้องซ่อม|수리할 필요 없음.|修理は不要。|No hace falta reparar.|Чинить не нужно.|Repareren niet nodig.|Keine Reparatur nötig.
+Repair cost: {0} G (gold only)|修理费：{0} G（只需金币）|ค่าซ่อม: {0} G (ใช้ทองอย่างเดียว)|수리비: {0} G (골드만)|修理費：{0} G（ゴールドのみ）|Reparar cuesta: {0} G (solo oro)|Ремонт: {0} G (только золото)|Reparatiekosten: {0} G (alleen goud)|Reparatur: {0} G (nur Gold)
+Item upgrade level: +{0}|物品升级等级：+{0}|ขั้นอัปเกรด: +{0}|아이템 강화 단계: +{0}|アップグレード段階：+{0}|Nivel de mejora: +{0}|Уровень улучшения: +{0}|Upgradeniveau: +{0}|Ausbaustufe: +{0}
+Upgrade level: +{0}|升级等级：+{0}|ขั้นอัปเกรด: +{0}|강화 단계: +{0}|アップグレード段階：+{0}|Nivel de mejora: +{0}|Уровень улучшения: +{0}|Upgradeniveau: +{0}|Ausbaustufe: +{0}
+Wear: {0}%|磨损：{0}%|สึกหรอ: {0}%|마모: {0}%|消耗：{0}%|Desgaste: {0}%|Износ: {0}%|Slijtage: {0}%|Abnutzung: {0}%
+restores {0}/{1} -> {2}/{3}|恢复 {0}/{1} -> {2}/{3}|ซ่อมจาก {0}/{1} -> {2}/{3}|{0}/{1} -> {2}/{3} 회복|{0}/{1} -> {2}/{3} に回復|pasa de {0}/{1} a {2}/{3}|будет {0}/{1} -> {2}/{3}|herstelt {0}/{1} -> {2}/{3}|von {0}/{1} auf {2}/{3}
+Cost: {0} G|费用：{0} G|ค่าใช้จ่าย: {0} G|비용: {0} G|費用：{0} G|Coste: {0} G|Цена: {0} G|Kosten: {0} G|Kosten: {0} G
+Iron {0}|铁 {0}|เหล็ก {0}|철 {0}|鉄 {0}|Hierro {0}|Железо {0}|IJzer {0}|Eisen {0}
+Stone {0}|石头 {0}|หิน {0}|돌 {0}|石 {0}|Piedra {0}|Камень {0}|Steen {0}|Stein {0}
+Cannot repair this item.|这件物品无法修理。|ของชิ้นนี้ซ่อมไม่ได้|이 아이템은 수리할 수 없습니다.|これは修理できません。|Esto no se puede reparar.|Это починить нельзя.|Dit kan niet worden gerepareerd.|Das lässt sich nicht reparieren.
+# ---- furniture and items in detail
+House decoration|房屋装饰|ของแต่งบ้าน|집 장식|家の飾り|Decoración de la casa|Украшение дома|Huisversiering|Hausdekoration
+Category: {0}|分类：{0}|หมวด: {0}|분류: {0}|種類：{0}|Categoría: {0}|Вид: {0}|Soort: {0}|Art: {0}
+Shop price: {0}|商店价格：{0}|ราคาในร้าน: {0}|상점 가격: {0}|店の値段：{0}|Precio en tienda: {0}|Цена в лавке: {0}|Winkelprijs: {0}|Ladenpreis: {0}
+Auto lamp — toggles with day/night.|自动灯：随昼夜开关。|โคมไฟอัตโนมัติ: เปิดปิดตามกลางวันกลางคืน|자동 램프: 낮과 밤에 따라 켜지고 꺼짐.|自動ランプ：昼夜で点いたり消えたりする。|Lámpara automática: según sea de día o de noche.|Автолампа: сама включается ночью.|Automatische lamp: gaat 's avonds vanzelf aan.|Automatische Lampe: geht nachts von selbst an.
+TV — shows daily news.|电视：播放每日新闻。|ทีวี: ดูข่าวประจำวัน|TV: 매일 뉴스를 보여 줌.|テレビ：毎日のニュースが見られる。|Televisión: noticias del día.|Телевизор: новости дня.|Tv: toont het dagelijkse nieuws.|Fernseher: zeigt die Tagesnachrichten.
+Wardrobe — opens outfit UI.|衣柜：打开装备存放。|ตู้เสื้อผ้า: เปิดที่เก็บชุด|옷장: 옷 보관함을 엶.|衣装だんす：服の収納を開く。|Armario: abre tu ropa y equipo.|Шкаф: открывает одежду и снаряжение.|Kledingkast: opent je kleding en uitrusting.|Schrank: öffnet Kleidung und Ausrüstung.
+Enter your house and press Tab to place it.|进屋后按 Tab 放置。|เข้าบ้านแล้วกด Tab เพื่อวาง|집에 들어가 Tab으로 놓으세요.|家に入って Tab で置こう。|Entra en casa y pulsa Tab para colocarlo.|Войдите в дом и нажмите Tab, чтобы поставить.|Ga naar binnen en druk op Tab om te plaatsen.|Geh ins Haus und drücke Tab zum Aufstellen.
+Owned: x{0}|拥有：x{0}|มีอยู่: x{0}|보유: x{0}|所持：x{0}|Tienes: x{0}|Есть: x{0}|In bezit: x{0}|Im Besitz: x{0}
+Right-click building/plot to place|右键点击建筑/地块进行放置|คลิกขวาที่อาคาร/แปลงเพื่อวาง|건물/땅 우클릭으로 놓기|建物・土地を右クリックで置く|Clic derecho en edificio/parcela para colocar|Правый щелчок по зданию/участку: поставить|Rechtsklik op gebouw/kavel om te plaatsen|Rechtsklick auf Gebäude/Grundstück: aufstellen
+Double-click food to eat|双击食物即可食用|ดับเบิลคลิกอาหารเพื่อกิน|음식 더블클릭으로 먹기|食べ物をダブルクリックで食べる|Doble clic en comida para comer|Двойной щелчок по еде: съесть|Dubbelklik op eten om te eten|Doppelklick auf Essen: essen
+I closes|I 关闭|I ปิด|I 닫기|I で閉じる|I: cerrar|I — закрыть|I sluit|I schließt
+Achievements|成就|ความสำเร็จ|업적|実績|Logros|Достижения|Prestaties|Erfolge
+Crop|作物|พืชผล|작물|作物|Cultivo|Урожай|Gewas|Feldfrucht
+Food for health|恢复生命的食物|อาหารฟื้น HP|체력 음식|体力回復の食べ物|Comida para la salud|Еда для здоровья|Eten voor gezondheid|Essen für Gesundheit
+Food for stamina|恢复体力的食物|อาหารฟื้นพลังกาย|기력 음식|スタミナ回復の食べ物|Comida para la energía|Еда для сил|Eten voor energie|Essen für Ausdauer
+Headwear|头饰|เครื่องสวมหัว|머리 장비|頭装備|Para la cabeza|Головной убор|Hoofddeksel|Kopfbedeckung
+Mushroom|蘑菇|เห็ด|버섯|キノコ|Seta|Гриб|Paddenstoel|Pilz
+Sold in shops only|仅商店出售|มีขายในร้านเท่านั้น|상점에서만 판매|店でしか買えない|Solo en tiendas|Только в лавках|Alleen in winkels|Nur in Läden
+Grade: {0}|等级：{0}|เกรด: {0}|등급: {0}|ランク：{0}|Grado: {0}|Ранг: {0}|Rang: {0}|Rang: {0}
+Upgrade tier: +{0}|升级等级：+{0}|ขั้นอัปเกรด: +{0}|강화 단계: +{0}|アップグレード段階：+{0}|Nivel de mejora: +{0}|Уровень улучшения: +{0}|Upgradeniveau: +{0}|Ausbaustufe: +{0}
+Durability: {0}/{1}|耐久度：{0}/{1}|ความทนทาน: {0}/{1}|내구도: {0}/{1}|耐久度：{0}/{1}|Durabilidad: {0}/{1}|Прочность: {0}/{1}|Sterkte: {0}/{1}|Haltbarkeit: {0}/{1}
+Sell price: {0} G|售价：{0} G|ราคาขาย: {0} G|판매가: {0} G|売値：{0} G|Precio de venta: {0} G|Цена продажи: {0} G|Verkoopprijs: {0} G|Verkaufspreis: {0} G
+HP +{0}|HP +{0}|HP +{0}|HP +{0}|HP +{0}|HP +{0}|HP +{0}|HP +{0}|HP +{0}
+Footprint: {0}×{1}|占地：{0}×{1}|ขนาดพื้นที่: {0}×{1}|차지하는 칸: {0}×{1}|広さ：{0}×{1}|Ocupa: {0}×{1}|Место: {0}×{1}|Oppervlak: {0}×{1}|Fläche: {0}×{1}
+NPC price: {0} G|商店价：{0} G|ราคาในร้าน: {0} G|상점 가격: {0} G|店の値段：{0} G|Precio en tienda: {0} G|Цена в лавке: {0} G|Winkelprijs: {0} G|Ladenpreis: {0} G
+It works for {0} days after you place it.|放置后可用 {0} 天。|วางแล้วใช้ได้ {0} วัน|놓은 뒤 {0}일 동안 작동합니다.|置いてから{0}日間はたらく。|Funciona {0} días desde que lo colocas.|Работает {0} дн. после установки.|Werkt {0} dagen nadat je het plaatst.|Wirkt {0} Tage lang nach dem Aufstellen.
+Quantity: x{0}|数量：x{0}|จำนวน: x{0}|수량: x{0}|数：x{0}|Cantidad: x{0}|Количество: x{0}|Aantal: x{0}|Anzahl: x{0}
+No details.|没有详细信息。|ไม่มีรายละเอียด|상세 정보 없음.|くわしい情報はない。|Sin detalles.|Подробностей нет.|Geen details.|Keine Details.
+No items.|没有物品。|ไม่มีของ|아이템이 없습니다.|アイテムなし。|No hay objetos.|Предметов нет.|Geen voorwerpen.|Keine Gegenstände.
+Eat|吃|กิน|먹기|食べる|Comer|Съесть|Eten|Essen
+Inventory  (I to close)|物品栏  （I 关闭）|ช่องเก็บของ  (I ปิด)|인벤토리  (I로 닫기)|持ち物  （I で閉じる）|Inventario  (I para cerrar)|Инвентарь  (I — закрыть)|Inventaris  (I om te sluiten)|Inventar  (I schließt)
+Boss Heart: visit Zincrae at the Night Market or use Magic Fruit recipes.|首领之心：去夜市找 Zincrae，或用于魔法果实配方。|หัวใจบอส: ไปหา Zincrae ที่ตลาดกลางคืน หรือใช้กับสูตรผลไม้เวทมนตร์|보스의 심장: 야시장의 Zincrae를 찾거나 마법 열매 레시피에 쓰세요.|ボスの心臓：夜市の Zincrae に渡すか、魔法の果実のレシピに使おう。|Corazón de jefe: visita a Zincrae en el mercado nocturno o úsalo en recetas de fruta mágica.|Сердце босса: отнесите Zincrae на ночной рынок или используйте в рецептах волшебного плода.|Baashart: ga naar Zincrae op de nachtmarkt of gebruik het in toverfruitrecepten.|Bossherz: Geh zu Zincrae auf den Nachtmarkt oder nutze es für Zauberfrucht-Rezepte.
+Boss Heart!|首领之心！|หัวใจบอส!|보스의 심장!|ボスの心臓！|¡Corazón de jefe!|Сердце босса!|Baashart!|Bossherz!
+Magic Fruit!|魔法果实！|ผลไม้เวทมนตร์!|마법 열매!|魔法の果実！|¡Fruta mágica!|Волшебный плод!|Toverfruit!|Zauberfrucht!
+Open bag (I)|打开背包 (I)|เปิดกระเป๋า (I)|가방 열기 (I)|かばんを開く (I)|Abrir bolsa (I)|Открыть сумку (I)|Tas openen (I)|Tasche öffnen (I)
+Leave it|不要了|ไม่เอา|두고 가기|置いていく|Dejarlo|Оставить|Laat liggen|Liegen lassen
+View recipe|查看配方|ดูสูตร|레시피 보기|レシピを見る|Ver receta|Смотреть рецепт|Recept bekijken|Rezept ansehen
+Sell: {0}G|售价：{0}G|ขายได้: {0}G|판매: {0}G|売値：{0}G|Venta: {0}G|Продажа: {0}G|Verkoop: {0}G|Verkauf: {0}G
+Grow Magic Fruit or craft Golden Scissors|种植魔法果实或制作金剪刀|ปลูกผลไม้เวทมนตร์หรือคราฟกรรไกรทอง|마법 열매를 키우거나 황금 가위를 제작|魔法の果実を育てるか金のハサミを作ろう|Cultiva fruta mágica o fabrica tijeras de oro|Вырастите волшебный плод или создайте золотые ножницы|Kweek toverfruit of maak een gouden schaar|Zauberfrucht anbauen oder goldene Schere herstellen
+Very rare — sells for 200G|非常稀有，可卖 200G|หายากมาก ขายได้ 200G|매우 희귀, 200G에 판매|とても珍しい、200G で売れる|Muy raro: se vende por 200G|Очень редко: продаётся за 200G|Heel zeldzaam: levert 200G op|Sehr selten: bringt 200G
+Bag full!|背包已满！|กระเป๋าเต็ม!|가방이 가득 찼습니다!|かばんがいっぱい！|¡Bolsa llena!|Сумка полна!|Tas vol!|Tasche voll!
+{0} could not be collected|无法拾取{0}|เก็บ{0}ไม่ได้|{0}: 주울 수 없음|{0}を拾えなかった|No se pudo recoger: {0}|Не удалось взять: {0}|{0} kon niet mee|{0} konnte nicht mit
+# ---- heroes
+Heroes {0} · Unlocked {1}/{2}|英雄 {0} · 已解锁 {1}/{2}|ฮีโร่ {0} · ปลดล็อก {1}/{2}|영웅 {0} · 해금 {1}/{2}|英雄 {0} · 解放 {1}/{2}|Héroes {0} · Desbloqueados {1}/{2}|Герои {0} · Открыто {1}/{2}|Helden {0} · Vrijgespeeld {1}/{2}|Helden {0} · Freigeschaltet {1}/{2}
+{0}  (Locked)|{0}  （未解锁）|{0}  (ล็อก)|{0}  (잠김)|{0}  （未解放）|{0}  (bloqueado)|{0}  (закрыт)|{0}  (vergrendeld)|{0}  (gesperrt)
+Locked|未解锁|ล็อก|잠김|未解放|Bloqueado|Закрыто|Vergrendeld|Gesperrt
+{0} of {1} rewards|奖励 {0}/{1}|รางวัล {0}/{1}|보상 {0}/{1}|報酬 {0}/{1}|{0} de {1} premios|Награды: {0} из {1}|{0} van {1} beloningen|{0} von {1} Preisen
+EXP: {0} / {1} (merchant)|经验：{0} / {1}（商人）|EXP: {0} / {1} (พ่อค้า)|경험치: {0} / {1} (상인)|経験値：{0} / {1}（商人）|EXP: {0} / {1} (mercader)|Опыт: {0} / {1} (торговец)|EXP: {0} / {1} (koopman)|EP: {0} / {1} (Händler)
+EXP: {0} / {1}|经验：{0} / {1}|EXP: {0} / {1}|경험치: {0} / {1}|経験値：{0} / {1}|EXP: {0} / {1}|Опыт: {0} / {1}|EXP: {0} / {1}|EP: {0} / {1}
+(monster kills)|（击杀怪物）|(ปราบมอนสเตอร์)|(몬스터 처치)|（モンスター討伐）|(monstruos vencidos)|(за монстров)|(verslagen monsters)|(besiegte Monster)
+Shop Level (Merchant)|店铺等级（商人）|เลเวลร้าน (พ่อค้า)|상점 레벨 (상인)|店レベル（商人）|Nivel de tienda (mercader)|Уровень лавки (торговец)|Winkelniveau (koopman)|Ladenlevel (Händler)
+Farming Skill|种植技能|ทักษะทำฟาร์ม|농사 기술|農業の腕前|Agricultura|Навык фермера|Boerenvaardigheid|Landwirtschaft
+Fishing Skill|钓鱼技能|ทักษะตกปลา|낚시 기술|釣りの腕前|Pesca|Навык рыбака|Visvaardigheid|Angeln
+Hero Level|英雄等级|เลเวลฮีโร่|영웅 레벨|英雄レベル|Nivel del héroe|Уровень героя|Heldenniveau|Heldenlevel
+Lv. {0} / {1}|{0} / {1} 级|Lv. {0} / {1}|Lv. {0} / {1}|Lv. {0} / {1}|Nv. {0} / {1}|Ур. {0} / {1}|Lv. {0} / {1}|Lv. {0} / {1}
+Lv.{0}|{0} 级|Lv.{0}|Lv.{0}|Lv.{0}|Nv.{0}|Ур.{0}|Lv.{0}|Lv.{0}
+MAX|满级|สูงสุด|최대|最大|MÁX.|МАКС.|MAX|MAX
+Not a five-slot item.|这件物品不能装在这里。|ของชิ้นนี้ใส่ช่องนี้ไม่ได้|이 칸에 넣을 수 없는 아이템입니다.|この欄には装備できません。|No va en esos huecos.|Это сюда не надевается.|Past niet in deze vakken.|Passt in keinen dieser Plätze.
+This gear is locked to another hero.|这件装备属于另一位英雄。|อุปกรณ์นี้เป็นของฮีโร่คนอื่น|다른 영웅 전용 장비입니다.|ほかの英雄専用の装備です。|Este equipo es de otro héroe.|Это снаряжение другого героя.|Deze uitrusting is van een andere held.|Diese Ausrüstung gehört einem anderen Helden.
+Hero bag full — cannot unequip.|英雄背包已满，无法卸下。|กระเป๋าฮีโร่เต็ม ถอดไม่ได้|영웅 가방이 가득 차 벗을 수 없습니다.|英雄のかばんがいっぱいで外せない。|Bolsa llena: no se puede quitar.|Сумка полна: снять нельзя.|Heldentas vol: uitdoen kan niet.|Heldentasche voll: Ablegen nicht möglich.
+Hero bag unavailable.|英雄背包无法使用。|ใช้กระเป๋าฮีโร่ไม่ได้|영웅 가방을 쓸 수 없습니다.|英雄のかばんが使えません。|Bolsa del héroe no disponible.|Сумка героя недоступна.|Heldentas niet beschikbaar.|Heldentasche nicht verfügbar.
+Hero bag full — make room to swap.|英雄背包已满，请腾出空位再换。|กระเป๋าฮีโร่เต็ม เว้นที่ว่างก่อนเปลี่ยน|영웅 가방이 가득 찼습니다. 자리를 비우세요.|英雄のかばんがいっぱい。空きを作ろう。|Bolsa llena: haz sitio para cambiar.|Сумка полна: освободите место.|Heldentas vol: maak plek om te wisselen.|Heldentasche voll: Platz zum Wechseln schaffen.
+Warning: {0} is grade {1}. A reroll can LOWER the grade. Press Reroll again within {2}s to confirm.|警告：{0}是 {1} 级。重抽可能降低等级。{2} 秒内再按一次重抽以确认。|เตือน: {0}เกรด {1} สุ่มใหม่อาจได้เกรดต่ำลง กดสุ่มอีกครั้งภายใน {2} วินาทีเพื่อยืนยัน|경고: {0} 등급 {1}. 다시 뽑으면 등급이 낮아질 수 있습니다. {2}초 안에 다시 눌러 확인하세요.|注意：{0}は{1}ランク。引き直すと下がることもある。{2}秒以内にもう一度押すと決定。|Aviso: {0} es de grado {1}. Repetir puede BAJARLO. Pulsa otra vez en {2}s para confirmar.|Внимание: {0}, ранг {1}. Переброс может ПОНИЗИТЬ ранг. Нажмите ещё раз за {2} с.|Let op: {0} heeft rang {1}. Opnieuw rollen kan die VERLAGEN. Druk binnen {2}s nog eens.|Achtung: {0} hat Rang {1}. Neu würfeln kann ihn SENKEN. In {2}s nochmal drücken.
+Hero Bag — {0}|英雄背包 — {0}|กระเป๋าฮีโร่ — {0}|영웅 가방 — {0}|英雄のかばん — {0}|Bolsa del héroe — {0}|Сумка героя — {0}|Heldentas — {0}|Heldentasche — {0}
+{0} Level Up! Lv.{1}|{0}升级了！{1} 级|{0}เลเวลอัป! Lv.{1}|{0} 레벨 업! Lv.{1}|{0}がレベルアップ！ Lv.{1}|¡{0} sube de nivel! Nv.{1}|{0}: новый уровень! Ур.{1}|{0} stijgt een niveau! Lv.{1}|{0} steigt auf! Lv.{1}
+Merchant Level Up! Lv.{0}|商人升级了！{0} 级|พ่อค้าเลเวลอัป! Lv.{0}|상인 레벨 업! Lv.{0}|商人レベルアップ！ Lv.{0}|¡El mercader sube de nivel! Nv.{0}|Торговец: новый уровень! Ур.{0}|Koopman stijgt een niveau! Lv.{0}|Händler steigt auf! Lv.{0}
+Farming Skill Lv.{0}|种植技能 {0} 级|ทักษะทำฟาร์ม Lv.{0}|농사 기술 Lv.{0}|農業の腕前 Lv.{0}|Agricultura nv.{0}|Навык фермера, ур.{0}|Boerenvaardigheid Lv.{0}|Landwirtschaft Lv.{0}
+Fishing Skill Lv.{0}|钓鱼技能 {0} 级|ทักษะตกปลา Lv.{0}|낚시 기술 Lv.{0}|釣りの腕前 Lv.{0}|Pesca nv.{0}|Навык рыбака, ур.{0}|Visvaardigheid Lv.{0}|Angeln Lv.{0}
+Dungeon hero set: {0}|地牢英雄已设为：{0}|ฮีโร่ลงดันเจี้ยน: {0}|던전 영웅: {0}|ダンジョンの英雄：{0}|Héroe de mazmorra: {0}|Герой для подземелья: {0}|Kerkerheld: {0}|Dungeonheld: {0}
+Failed to set dungeon hero: {0}|无法设置地牢英雄：{0}|ตั้งฮีโร่ลงดันเจี้ยนไม่สำเร็จ: {0}|던전 영웅 설정 실패: {0}|ダンジョンの英雄にできない：{0}|No se pudo elegir: {0}|Не удалось выбрать героя: {0}|Kon de held niet kiezen: {0}|Held nicht gesetzt: {0}
+Swap cooldown active: {0} day(s) remaining|更换冷却中：还剩 {0} 天|รอเปลี่ยนฮีโร่: เหลือ {0} วัน|교체 대기 중: {0}일 남음|交代の待ち時間：あと{0}日|Espera para cambiar: quedan {0} día(s)|До смены героя: {0} дн.|Wachttijd voor wissel: nog {0} dag(en)|Wartezeit bis zum Wechsel: noch {0} Tag(e)
+Swap cooldown active: {0}|更换冷却中：{0}|รอเปลี่ยนฮีโร่: {0}|교체 대기 중: {0}|交代の待ち時間：{0}|Espera para cambiar: {0}|До смены героя: {0}|Wachttijd voor wissel: {0}|Wartezeit bis zum Wechsel: {0}
+Swap cooldown: {0}|更换冷却：{0}|รอเปลี่ยนฮีโร่: {0}|교체 대기: {0}|交代の待ち時間：{0}|Espera para cambiar: {0}|До смены героя: {0}|Wachttijd voor wissel: {0}|Wartezeit bis zum Wechsel: {0}
+Ready|就绪|พร้อม|준비됨|準備よし|Listo|Готово|Klaar|Bereit
+not used — fight the raid boss yourself|未使用：请亲自迎战来袭首领|ไม่ใช้แล้ว: สู้บอสบุกเมืองเอง|사용 안 함: 습격 보스는 직접 싸우세요|使わない：襲ってくるボスとは自分で戦おう|sin uso: enfréntate tú al jefe invasor|не используется: сразитесь с боссом сами|niet in gebruik: vecht zelf tegen de baas|unbenutzt: Kämpfe selbst gegen den Boss
+Hero stats unavailable|英雄属性无法显示|ดูค่าฮีโร่ไม่ได้|영웅 능력치를 볼 수 없습니다|英雄の能力が見られません|Datos del héroe no disponibles|Данные героя недоступны|Heldgegevens niet beschikbaar|Heldenwerte nicht verfügbar
+Hero Locked|英雄未解锁|ฮีโร่ยังล็อก|영웅 잠김|英雄は未解放|Héroe bloqueado|Герой закрыт|Held vergrendeld|Held gesperrt
+Unlock|解锁|ปลดล็อก|해금|解放|Desbloquear|Открыть|Vrijspelen|Freischalten
+▶ Active|▶ 使用中|▶ ใช้อยู่|▶ 사용 중|▶ 使用中|▶ Activo|▶ Активен|▶ Actief|▶ Aktiv
+Active: {0}|使用中：{0}|ใช้อยู่: {0}|사용 중: {0}|使用中：{0}|Activo: {0}|Активен: {0}|Actief: {0}|Aktiv: {0}
+Unlock at Zincrae with a Boss Heart (reach 10 hearts first).|用首领之心在 Zincrae 处解锁（先达到 10 颗心）。|ปลดล็อกกับ Zincrae ด้วยหัวใจบอส (ต้องครบ 10 หัวใจก่อน)|Zincrae에게 보스의 심장으로 해금 (먼저 하트 10개).|Zincrae にボスの心臓を渡して解放（先にハート10）。|Se desbloquea con Zincrae y un corazón de jefe (antes, 10 corazones).|Откройте у Zincrae за сердце босса (сначала 10 сердец).|Vrijspelen bij Zincrae met een baashart (eerst 10 hartjes).|Bei Zincrae mit einem Bossherz freischalten (erst 10 Herzen).
+CD {0}|冷却 {0}|รอ {0}|대기 {0}|待ち {0}|Espera {0}|Ждать {0}|Wacht {0}|Warten {0}
+Unknown|未知|ไม่รู้จัก|알 수 없음|不明|Desconocido|Неизвестно|Onbekend|Unbekannt
+Rest: Sitting (Z)|休息：坐着 (Z)|พัก: นั่งอยู่ (Z)|휴식: 앉음 (Z)|休けい：座り中 (Z)|Descanso: en el suelo (Z)|Отдых: сидя (Z)|Rust: zittend (Z)|Rast: sitzend (Z)
+Rest: Standing (Z)|休息：站着 (Z)|พัก: ยืนอยู่ (Z)|휴식: 서 있음 (Z)|休けい：立ち中 (Z)|Descanso: de pie (Z)|Отдых: стоя (Z)|Rust: staand (Z)|Rast: stehend (Z)
+Hero roster not ready.|英雄名册尚未就绪。|รายชื่อฮีโร่ยังไม่พร้อม|영웅 명단이 준비되지 않았습니다.|英雄の名簿の準備ができていません。|La lista de héroes no está lista.|Список героев ещё не готов.|Heldenlijst nog niet klaar.|Heldenliste noch nicht bereit.
+No hero roster.|没有英雄名册。|ไม่มีรายชื่อฮีโร่|영웅 명단이 없습니다.|英雄の名簿がない。|No hay lista de héroes.|Списка героев нет.|Geen heldenlijst.|Keine Heldenliste.
+No heroes in roster.|名册里没有英雄。|ยังไม่มีฮีโร่ในรายชื่อ|명단에 영웅이 없습니다.|名簿に英雄がいない。|No hay héroes en la lista.|В списке нет героев.|Geen helden in de lijst.|Keine Helden in der Liste.
+Hero roster unavailable.|英雄名册无法使用。|ใช้รายชื่อฮีโร่ไม่ได้|영웅 명단을 쓸 수 없습니다.|英雄の名簿が使えません。|Lista de héroes no disponible.|Список героев недоступен.|Heldenlijst niet beschikbaar.|Heldenliste nicht verfügbar.
+Grade {0}|{0} 级|เกรด {0}|{0} 등급|{0}ランク|Grado {0}|Ранг {0}|Rang {0}|Rang {0}
+City defense|守城|ป้องกันเมือง|마을 방어|町の守り|Defensa del pueblo|Защита города|Stadsverdediging|Stadtverteidigung
+In use|使用中|ใช้อยู่|사용 중|使用中|En uso|Выбран|In gebruik|Im Einsatz
+Select|选择|เลือก|선택|選ぶ|Elegir|Выбрать|Kiezen|Wählen
+Switch cooldown: {0} day(s) remaining.|更换冷却：还剩 {0} 天。|รอเปลี่ยนฮีโร่: เหลือ {0} วัน|교체 대기: {0}일 남음.|交代の待ち時間：あと{0}日。|Espera para cambiar: quedan {0} día(s).|До смены героя: {0} дн.|Wachttijd voor wissel: nog {0} dag(en).|Wartezeit bis zum Wechsel: noch {0} Tag(e).
+Could not switch to {0} (stamina or city strike?).|无法换成{0}（体力不足或城镇罢工？）。|เปลี่ยนเป็น{0}ไม่ได้ (พลังกายหมดหรือเมืองประท้วง?)|{0}(으)로 바꿀 수 없습니다 (기력 부족 또는 파업?).|{0}に交代できない（スタミナ切れか町のストライキ？）。|No se pudo cambiar a {0} (¿energía o huelga?).|Не удалось сменить на: {0} (силы или забастовка?).|Kon niet wisselen naar {0} (energie of staking?).|Wechsel zu {0} nicht möglich (Ausdauer oder Streik?).
+Swap Hero|更换英雄|เปลี่ยนฮีโร่|영웅 교체|英雄を交代|Cambiar héroe|Сменить героя|Held wisselen|Held wechseln
+Choose Dungeon Hero|选择地牢英雄|เลือกฮีโร่ลงดันเจี้ยน|던전 영웅 선택|ダンジョンの英雄を選ぶ|Elige héroe de mazmorra|Герой для подземелья|Kies een kerkerheld|Dungeonheld wählen
+Ready to switch hero.|可以更换英雄。|เปลี่ยนฮีโร่ได้แล้ว|영웅을 바꿀 수 있습니다.|英雄を交代できる。|Puedes cambiar de héroe.|Можно сменить героя.|Je kunt van held wisselen.|Heldenwechsel möglich.
+Default Hero|默认英雄|ฮีโร่เริ่มต้น|기본 영웅|最初の英雄|Héroe inicial|Герой по умолчанию|Standaardheld|Standardheld
+Skip tutorial|跳过教程|ข้ามการสอน|튜토리얼 건너뛰기|説明をとばす|Saltar tutorial|Пропустить обучение|Uitleg overslaan|Anleitung überspringen
+Tap|点按|แตะ|탭|タップ|Tocar|Нажать|Tikken|Tippen
+# ---- signs in the world
+Give gift|送礼物|ให้ของขวัญ|선물하기|贈り物をする|Regalar|Подарить|Cadeau geven|Schenken
+Open shop|打开商店|เปิดร้าน|상점 열기|店を開く|Abrir tienda|Открыть лавку|Winkel openen|Laden öffnen
+Interact|互动|ใช้งาน|상호작용|調べる|Interactuar|Действие|Gebruiken|Benutzen
+Trash Can|垃圾桶|ถังขยะ|휴지통|ごみ箱|Cubo de basura|Мусорный бак|Vuilnisbak|Mülleimer
+Enter shop|进入商店|เข้าร้าน|가게 들어가기|店に入る|Entrar en la tienda|Войти в лавку|Winkel ingaan|Laden betreten
+Leave shop|离开商店|ออกจากร้าน|가게 나가기|店を出る|Salir de la tienda|Выйти из лавки|Winkel verlaten|Laden verlassen
+Sleep|睡觉|เข้านอน|잠자기|寝る|Dormir|Спать|Slapen|Schlafen
+Open chest|打开箱子|เปิดหีบ|상자 열기|宝箱を開ける|Abrir cofre|Открыть сундук|Kist openen|Truhe öffnen
+Enter pen|进入围栏|เข้าคอก|우리 들어가기|囲いに入る|Entrar al corral|Войти в загон|Hok ingaan|Gehege betreten
+Enter|进入|เข้า|들어가기|入る|Entrar|Войти|Naar binnen|Eintreten
+Use|使用|ใช้|사용|使う|Usar|Использовать|Gebruiken|Benutzen
+Use well|使用水井|ใช้บ่อน้ำ|우물 사용|井戸を使う|Usar el pozo|Колодец|Put gebruiken|Brunnen benutzen
+Wardrobe|衣柜|ตู้เสื้อผ้า|옷장|衣装だんす|Armario|Шкаф|Kledingkast|Schrank
+# ---- Ape's loans
+Missed day: +{0} G debt, +1 overdue day.|漏缴一天：债务 +{0} G，逾期 +1 天。|ขาดส่งวัน: หนี้ +{0} G ค้างเพิ่ม 1 วัน|하루 미납: 빚 +{0} G, 연체 +1일.|1日払わないと：借金 +{0} G、延滞 +1日。|Día sin pagar: deuda +{0} G, +1 día de atraso.|Пропуск дня: долг +{0} G, просрочка +1 день.|Dag gemist: schuld +{0} G, +1 dag achterstand.|Tag verpasst: Schuld +{0} G, +1 Tag Verzug.
+Overdue > {0} days: the Ape damages 1 building per day.|逾期超过 {0} 天：Ape 每天破坏 1 座建筑。|ค้างเกิน {0} วัน: Ape จะพังอาคารวันละ 1 หลัง|{0}일 넘게 연체: Ape가 매일 건물 1채를 부숩니다.|{0}日をこえると：Ape が毎日建物を1つ壊す。|Más de {0} días: Ape daña 1 edificio al día.|Просрочка > {0} дн.: Ape портит 1 здание в день.|Meer dan {0} dagen: Ape beschadigt elke dag 1 gebouw.|Über {0} Tage: Ape beschädigt täglich 1 Gebäude.
+Total repay {0} G|共需偿还 {0} G|รวมต้องคืน {0} G|총 상환 {0} G|返済の合計 {0} G|Total a devolver {0} G|Всего вернуть {0} G|Totaal terug {0} G|Gesamt zurück {0} G
+{0} G/day for {1} days|每天 {0} G，共 {1} 天|วันละ {0} G นาน {1} วัน|하루 {0} G, {1}일 동안|1日 {0} G を{1}日間|{0} G al día, {1} días|{0} G в день, {1} дн.|{0} G per dag, {1} dagen|{0} G pro Tag, {1} Tage
+Loan: debt {0} G|贷款：债务 {0} G|เงินกู้: หนี้ {0} G|대출: 빚 {0} G|借金：{0} G|Préstamo: deuda {0} G|Займ: долг {0} G|Lening: schuld {0} G|Kredit: Schuld {0} G
+{0} G/day|{0} G/天|{0} G/วัน|{0} G/일|{0} G/日|{0} G/día|{0} G/день|{0} G/dag|{0} G/Tag
+gold covers {0} day(s)|金币够付 {0} 天|ทองพอจ่าย {0} วัน|골드로 {0}일 가능|ゴールドであと{0}日払える|el oro cubre {0} día(s)|золота хватит на {0} дн.|goud voor {0} dag(en)|Gold reicht {0} Tag(e)
+overdue {0} day(s)|逾期 {0} 天|ค้าง {0} วัน|연체 {0}일|延滞 {0}日|atraso {0} día(s)|просрочка {0} дн.|{0} dag(en) te laat|{0} Tag(e) im Verzug
+HAHAHA — Pay on time!|哈哈哈，按时还钱！|ฮ่าฮ่าฮ่า จ่ายให้ตรงเวลาล่ะ!|하하하, 제때 갚아!|ハハハ、期日どおりに払えよ！|JAJAJA: ¡paga a tiempo!|ХА-ХА-ХА, плати вовремя!|HAHAHA, betaal op tijd!|HAHAHA, zahl pünktlich!
+If you are late… HAHAHAHA!|要是迟了……哈哈哈哈！|ถ้าช้าละก็… ฮ่าฮ่าฮ่าฮ่า!|늦으면… 하하하하!|もし遅れたら……ハハハハ！|Si te retrasas… ¡JAJAJAJA!|А опоздаешь… ХА-ХА-ХА!|Als je te laat bent… HAHAHAHA!|Wenn du zu spät bist… HAHAHAHA!
+Ape Loan Broker|放债人 Ape|นายหน้าเงินกู้ Ape|대부업자 Ape|金貸し Ape|Prestamista Ape|Ростовщик Ape|Geldschieter Ape|Geldverleiher Ape
+Borrow|借款|กู้เงิน|빌리기|借りる|Pedir|Занять|Lenen|Leihen
+No thanks|不用了|ไม่ล่ะ|됐어요|やめておく|No, gracias|Нет, спасибо|Nee, bedankt|Nein danke
+Want a loan? Interest is not too harsh.|要借钱吗？利息不算太狠。|อยากกู้เงินไหม? ดอกไม่โหดหรอก|돈 빌릴래? 이자는 그리 세지 않아.|金を借りるか？ 利子はそうきつくないぜ。|¿Quieres un préstamo? El interés no es para tanto.|Нужен займ? Проценты не слишком суровы.|Geld lenen? De rente valt best mee.|Willst du Geld leihen? Die Zinsen sind halb so wild.
+Borrow {0} Gold now?|现在借 {0} 金币吗？|กู้ {0} ทองเลยไหม?|지금 {0} 골드를 빌릴까요?|今 {0} ゴールド借りますか？|¿Pedir {0} de oro ahora?|Занять {0} золота сейчас?|Nu {0} goud lenen?|Jetzt {0} Gold leihen?
+You may borrow again tomorrow.|明天可以再借。|พรุ่งนี้กู้ใหม่ได้|내일 다시 빌릴 수 있습니다.|明日また借りられる。|Mañana podrás pedir de nuevo.|Завтра можно занять снова.|Morgen kun je weer lenen.|Morgen kannst du wieder leihen.
+Ape Loan — Pay debt first|Ape 贷款 — 先还债|เงินกู้ Ape — ใช้หนี้ก่อน|Ape 대출 — 먼저 갚기|Ape の貸し付け — 先に返済|Préstamo de Ape — paga antes|Займ Ape — сначала верните долг|Lening van Ape — eerst betalen|Apes Kredit — erst zahlen
+Pay debt|还债|ใช้หนี้|빚 갚기|借金を返す|Pagar deuda|Вернуть долг|Schuld betalen|Schuld zahlen
+You must pay your previous loan ({0} Gold) before borrowing again.|再借之前必须还清上一笔贷款（{0} 金币）。|ต้องใช้หนี้เดิม ({0} ทอง) ก่อนจึงจะกู้ใหม่ได้|다시 빌리려면 이전 빚({0} 골드)을 먼저 갚아야 합니다.|また借りる前に前の借金（{0} ゴールド）を返そう。|Debes pagar el préstamo anterior ({0} de oro) antes de pedir otro.|Сначала верните прошлый займ ({0} золота).|Betaal eerst je vorige lening ({0} goud).|Zahle erst deinen alten Kredit ({0} Gold) zurück.
+After payment you may borrow again tomorrow.|还清后明天可以再借。|ใช้หนี้แล้วพรุ่งนี้กู้ใหม่ได้|갚으면 내일 다시 빌릴 수 있습니다.|返すと明日また借りられる。|Tras pagar, mañana podrás pedir de nuevo.|После оплаты завтра можно занять снова.|Na betaling kun je morgen weer lenen.|Nach der Zahlung kannst du morgen wieder leihen.
+# ---- the old way to choose a player
+(No profiles)|（没有存档）|(ไม่มีโปรไฟล์)|(프로필 없음)|（プロフィールなし）|(sin perfiles)|(нет профилей)|(geen profielen)|(keine Profile)
+Login failed|登录失败|เข้าสู่ระบบไม่สำเร็จ|로그인 실패|ログイン失敗|Error al entrar|Войти не удалось|Inloggen mislukt|Anmeldung fehlgeschlagen
+Logged in|已登录|เข้าสู่ระบบแล้ว|로그인됨|ログインしました|Has entrado|Вход выполнен|Ingelogd|Angemeldet
+Profile created|档案已创建|สร้างโปรไฟล์แล้ว|프로필 생성됨|プロフィールを作りました|Perfil creado|Профиль создан|Profiel gemaakt|Profil angelegt
+Create profile failed|档案创建失败|สร้างโปรไฟล์ไม่สำเร็จ|프로필 생성 실패|プロフィールを作れません|No se pudo crear el perfil|Не удалось создать профиль|Profiel maken mislukt|Profil anlegen fehlgeschlagen
+# ---- places on the little map
+Dungeon - Floor {0}|地牢 - {0} 层|ดันเจี้ยน - ชั้น {0}|던전 - {0}층|ダンジョン - {0}階|Mazmorra - Piso {0}|Подземелье - этаж {0}|Kerker - Verdieping {0}|Dungeon - Ebene {0}
+Market|市场|ตลาด|시장|市場|Mercado|Рынок|Markt|Markt
+Home|家|บ้าน|집|家|Casa|Дом|Thuis|Zuhause
+Forest|森林|ป่า|숲|森|Bosque|Лес|Bos|Wald
+Lake|湖|ทะเลสาบ|호수|湖|Lago|Озеро|Meer|See
+# ---- hearts
+Close Friend reached!|成为好朋友了！|เป็นเพื่อนสนิทกันแล้ว!|친한 친구가 되었습니다!|親友になった！|¡Ahora les une una gran amistad!|Теперь вы близкие друзья!|Jullie zijn nu goede vrienden!|Ihr seid jetzt enge Freunde!
+Unlocked: new dialogue|解锁：新对话|ปลดล็อก: บทสนทนาใหม่|해금: 새 대화|解放：新しい会話|Nuevo: más diálogos|Открыто: новые разговоры|Nieuw: gesprekken|Neu: Gespräche
+{0} more to Close Friend|再 {0} 颗心成为好朋友|อีก {0} หัวใจจะเป็นเพื่อนสนิท|친한 친구까지 {0} 남음|親友まであと{0}|faltan {0} para una gran amistad|до близкой дружбы: {0}|nog {0} tot hechte vriendschap|noch {0} bis zur engen Freundschaft
+Relationship improved! {0}|关系变好了！{0}|สนิทกันมากขึ้น! {0}|더 친해졌습니다! {0}|もっとなかよくなった！ {0}|¡Se llevan mejor! {0}|Отношения стали лучше! {0}|Jullie band is beter! {0}|Ihr versteht euch besser! {0}
+Wedding event|婚礼|งานแต่งงาน|결혼식|結婚式|Boda|Свадьба|Bruiloft|Hochzeit
+daily gifts|每日礼物|ของขวัญทุกวัน|매일 선물|毎日の贈り物|regalos diarios|подарки каждый день|elke dag cadeaus|tägliche Geschenke
+Too soon... {0} isn't ready|还太早……{0}还没准备好|เร็วไปหน่อย... {0}ยังไม่พร้อม|아직 이릅니다... {0}은(는) 준비되지 않았습니다|まだ早い……{0}の心の準備ができていない|Es pronto... {0} aún no quiere|Рано... {0} пока не решается|Te vroeg... {0} is er nog niet klaar voor|Zu früh... {0} ist noch nicht bereit
+Need {0}×{1} (now: {2}×{3})|需要 {0}×{1}（现在：{2}×{3}）|ต้องมี {0}×{1} (ตอนนี้: {2}×{3})|필요 {0}×{1} (현재: {2}×{3})|必要 {0}×{1}（今：{2}×{3}）|Hacen falta {0}×{1} (ahora: {2}×{3})|Нужно {0}×{1} (сейчас: {2}×{3})|Nodig {0}×{1} (nu: {2}×{3})|Nötig {0}×{1} (jetzt: {2}×{3})
+{0} more|还差 {0}|อีก {0}|{0} 더|あと{0}|faltan {0}|ещё {0}|nog {0}|noch {0}
+OK|确定|ตกลง|확인|OK|OK|OK|OK|OK
+# ---- the shops
+Seed Shop|种子店|ร้านเมล็ดพันธุ์|씨앗 가게|種の店|Tienda de semillas|Лавка семян|Zadenwinkel|Samenladen
+Livestock Shop|牲畜店|ร้านสัตว์เลี้ยง|가축 가게|家畜の店|Tienda de ganado|Лавка скота|Veewinkel|Viehladen
+Materials Shop|材料店|ร้านวัตถุดิบ|재료 가게|素材の店|Tienda de materiales|Лавка материалов|Materialenwinkel|Materialladen
+Building Shop|建筑店|ร้านอาคาร|건물 가게|建物の店|Tienda de edificios|Лавка зданий|Gebouwenwinkel|Gebäudeladen
+Noland's Fishing Supplies|Noland 渔具店|ร้านตกปลาของ Noland|Noland의 낚시 용품|Noland の釣り具店|Artículos de pesca de Noland|Рыболовная лавка Noland|Noland's viswinkel|Nolands Angelladen
+Robin's Farm Decoration|Robin 农场装饰|ของแต่งฟาร์มร้าน Robin|Robin의 농장 장식|Robin の農場の飾り|Adornos de granja de Robin|Украшения фермы Robin|Robins boerderijversiering|Robins Hofdekoration
+Shop|商店|ร้านค้า|상점|店|Tienda|Лавка|Winkel|Laden
+Right-click a picture for details|右键点击图片查看详情|คลิกขวาที่รูปเพื่อดูรายละเอียด|그림을 우클릭하면 상세 정보|絵を右クリックでくわしく|Clic derecho en una imagen: detalles|Правый щелчок по картинке: подробнее|Rechtsklik op een plaatje voor details|Rechtsklick auf ein Bild: Details
+(Open hero bag — press I — to load inventory)|（按 I 打开英雄背包以载入物品）|(กด I เปิดกระเป๋าฮีโร่เพื่อโหลดของ)|(I로 영웅 가방을 열어 주세요)|（I で英雄のかばんを開くと表示されます）|(Pulsa I y abre la bolsa del héroe)|(Откройте сумку героя: I)|(Open de heldentas met I)|(Öffne mit I die Heldentasche)
+Nothing to sell from hero bag (I) right now.|英雄背包（I）里暂时没有可卖的东西。|ตอนนี้ไม่มีของขายในกระเป๋าฮีโร่ (I)|지금 영웅 가방(I)에 팔 것이 없습니다.|今、英雄のかばん（I）に売れるものはない。|Ahora no hay nada que vender en la bolsa (I).|В сумке героя (I) сейчас нечего продать.|Nu niets te verkopen in de heldentas (I).|In der Heldentasche (I) ist gerade nichts zu verkaufen.
+each|每件|ชิ้นละ|개당|1個|c/u|за штуку|per stuk|pro Stück
+{0} in the bag|背包里有 {0} 件|มีในกระเป๋า {0}|가방에 {0}개|かばんに {0}|{0} en la bolsa|в сумке: {0}|{0} in de tas|{0} in der Tasche
+Sell failed: {0} x1|出售失败：{0} x1|ขายไม่สำเร็จ: {0} x1|판매 실패: {0} x1|売れなかった：{0} x1|No se vendió: {0} x1|Не продано: {0} x1|Verkopen mislukt: {0} x1|Verkauf misslungen: {0} x1
+Sell failed — building token could not be sold from hero bag right now.|出售失败：现在无法从英雄背包卖出这张建筑凭证。|ขายไม่สำเร็จ: ตอนนี้ขายใบอาคารจากกระเป๋าฮีโร่ไม่ได้|판매 실패: 지금은 영웅 가방의 건물 증서를 팔 수 없습니다.|売れなかった：今は英雄のかばんの建物の証書を売れません。|No se vendió: ahora no se puede vender este edificio desde la bolsa.|Не продано: здание из сумки сейчас не продать.|Verkopen mislukt: dit gebouw kan nu niet uit de tas worden verkocht.|Verkauf misslungen: Das Gebäude lässt sich gerade nicht aus der Tasche verkaufen.
+Wear|耐久度|ความทนทาน|내구도|耐久度|Durabilidad|Прочность|Sterkte|Haltbarkeit

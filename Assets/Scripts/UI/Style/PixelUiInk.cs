@@ -107,7 +107,7 @@ namespace FantasyMerchant.UI
                 g.SetAllDirty();
             }
             if (own || wanted <= 0f) return true;
-            string now = text ? text.text : tmp.text;
+            string now = GameLanguage.Drawn(text ? text.text : tmp.text);
             Rect r = g.rectTransform.rect;
             float d = PixelUi.Dot(g.canvas);
             if (ReferenceEquals(now, words) && Mathf.Abs(r.width - room) < .5f && Mathf.Abs(r.height - tall) < .5f && Mathf.Abs(d - dot) < .001f) return true;
@@ -158,8 +158,9 @@ namespace FantasyMerchant.UI
                 set.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
                 set.verticalOverflow = VerticalWrapMode.Overflow;
                 set.updateBounds = false;
+                set.lineSpacing *= LanguageText.LineSpacing;
                 w = text.cachedTextGeneratorForLayout.GetPreferredWidth(words, set) / text.pixelsPerUnit;
-                h = text.cachedTextGeneratorForLayout.GetPreferredHeight(words, set) / text.pixelsPerUnit;
+                h = text.cachedTextGeneratorForLayout.GetPreferredHeight(wrap ? LanguageLines.Broken(words, set, room, text.cachedTextGeneratorForLayout) : words, set) / text.pixelsPerUnit;
             }
             else
             {

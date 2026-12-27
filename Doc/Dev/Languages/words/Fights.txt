@@ -1,0 +1,114 @@
+# English|zh-Hans|th|ko|ja|es|ru|nl|de
+# ---- the dungeon
+Slime Cave|史莱姆洞窟|ถ้ำสไลม์|슬라임 동굴|スライムの洞窟|Cueva de limos|Пещера слизней|Slijmgrot|Schleimhöhle
+Goblin Warren|哥布林巢穴|รังก็อบลิน|고블린 소굴|ゴブリンの巣|Madriguera goblin|Логово гоблинов|Goblinhol|Goblinbau
+Wolf Den|狼穴|ถ้ำหมาป่า|늑대 굴|狼のねぐら|Guarida de lobos|Волчье логово|Wolvenhol|Wolfshöhle
+Crypt|墓穴|สุสานใต้ดิน|지하 묘지|地下墓所|Cripta|Склеп|Crypte|Gruft
+Orcish Stronghold|兽人要塞|ป้อมออร์ค|오크 요새|オークの砦|Fortaleza orca|Крепость орков|Orkenburcht|Orkfestung
+Elemental Rift|元素裂隙|รอยแยกแห่งธาตุ|정령의 균열|精霊の裂け目|Grieta elemental|Разлом стихий|Elementenkloof|Elementarriss
+Deep Crypt|幽深墓穴|สุสานลึก|깊은 지하 묘지|深き地下墓所|Cripta profunda|Глубокий склеп|Diepe crypte|Tiefe Gruft
+Cursed Forest|诅咒森林|ป่าต้องสาป|저주받은 숲|呪いの森|Bosque maldito|Проклятый лес|Vervloekt bos|Verfluchter Wald
+Phantom Hall|幽灵大厅|โถงวิญญาณ|유령의 전당|亡霊の広間|Salón fantasma|Зал призраков|Spookzaal|Phantomhalle
+Abyss|深渊|อเวจี|심연|深淵|Abismo|Бездна|Afgrond|Abgrund
+Floor {0}|第 {0} 层|ชั้น {0}|{0}층|{0}階|Piso {0}|Этаж {0}|Verdieping {0}|Ebene {0}
+Dungeon Floor {0} / {1}|地牢第 {0} 层 / {1}|ดันเจี้ยนชั้น {0} / {1}|던전 {0}층 / {1}|ダンジョン {0}階 / {1}|Mazmorra, piso {0} / {1}|Подземелье, этаж {0} / {1}|Kerker, verdieping {0} / {1}|Dungeon, Ebene {0} / {1}
+Press E to open the chest|按 E 打开宝箱|กด E เพื่อเปิดหีบ|E: 상자 열기|E で宝箱を開ける|Pulsa E para abrir el cofre|E — открыть сундук|Druk op E om de kist te openen|E: Truhe öffnen
+You emptied this chest today. It fills again tomorrow.|这个宝箱今天已经拿空了，明天会再装满。|วันนี้เปิดหีบนี้ไปแล้ว พรุ่งนี้จะมีของใหม่|오늘은 이미 비운 상자입니다. 내일 다시 채워집니다.|この宝箱は今日もう空にした。明日また中身が入る。|Ya vaciaste este cofre hoy. Mañana volverá a llenarse.|Сегодня этот сундук уже пуст. Завтра он наполнится снова.|Deze kist is vandaag al leeg. Morgen zit er weer iets in.|Diese Truhe ist heute schon leer. Morgen ist sie wieder voll.
+Press E — exit dungeon|按 E：离开地牢|กด E เพื่อออกจากดันเจี้ยน|E: 던전 나가기|E：ダンジョンを出る|Pulsa E: salir de la mazmorra|E — выйти из подземелья|Druk op E: kerker verlaten|E: Dungeon verlassen
+Press E — stairs to Floor {0}|按 E：前往第 {0} 层|กด E เพื่อไปชั้น {0}|E: {0}층으로 가는 계단|E：{0}階への階段|Pulsa E: escaleras al piso {0}|E — лестница на этаж {0}|Druk op E: trap naar verdieping {0}|E: Treppe zu Ebene {0}
+Press E — stairs up to Floor {0}|按 E：上楼到第 {0} 层|กด E เพื่อขึ้นไปชั้น {0}|E: {0}층으로 올라가기|E：{0}階へ上がる|Pulsa E: subir al piso {0}|E — подняться на этаж {0}|Druk op E: omhoog naar verdieping {0}|E: hinauf zu Ebene {0}
+Press E — stairs down to Floor {0}|按 E：下楼到第 {0} 层|กด E เพื่อลงไปชั้น {0}|E: {0}층으로 내려가기|E：{0}階へ下りる|Pulsa E: bajar al piso {0}|E — спуститься на этаж {0}|Druk op E: omlaag naar verdieping {0}|E: hinunter zu Ebene {0}
+Last floor cleared! Take your loot, then leave by the exit portal.|最后一层已清空！拿好战利品，然后从传送门离开。|เคลียร์ชั้นสุดท้ายแล้ว! เก็บของ แล้วออกทางประตูวาร์ป|마지막 층 클리어! 전리품을 챙기고 출구 포털로 나가세요.|最後の階をクリア！ 戦利品を取って、出口の扉から出よう。|¡Último piso despejado! Toma el botín y sal por el portal.|Последний этаж пройден! Заберите добычу и выходите через портал.|Laatste verdieping klaar! Pak je buit en ga door het portaal naar buiten.|Letzte Ebene geschafft! Nimm die Beute und geh durch das Portal.
+{0} — nothing was carrying over anyway.|{0}，本来就没有带着战利品。|{0} แต่ก็ไม่มีของติดตัวอยู่แล้ว|{0}. 잃을 전리품은 없었습니다.|{0}。なくす戦利品はなかった。|{0}: no llevabas botín.|{0}: добычи с собой не было.|{0}: je had toch geen buit bij je.|{0}: Du hattest ohnehin keine Beute dabei.
+{0} — you dropped {1} item(s) from your haul.|{0}，掉落了 {1} 件战利品。|{0} ของที่เก็บมาหล่นไป {1} ชิ้น|{0}. 전리품 {1}개를 잃었습니다.|{0}。戦利品を{1}個落とした。|{0}: perdiste {1} objeto(s) del botín.|{0}: потеряно предметов из добычи: {1}.|{0}: je verloor {1} voorwerp(en) van je buit.|{0}: {1} Beutestück(e) verloren.
+Monster loot: {0}|怪物掉落：{0}|ของจากมอนสเตอร์: {0}|몬스터 전리품: {0}|モンスターの戦利品：{0}|Botín del monstruo: {0}|Добыча с монстра: {0}|Buit van monster: {0}|Monsterbeute: {0}
+No loot from this monster|这只怪物没有掉落|มอนสเตอร์ตัวนี้ไม่ดรอปของ|이 몬스터는 전리품이 없습니다|このモンスターは何も落とさなかった|Este monstruo no soltó nada|С этого монстра ничего|Geen buit van dit monster|Keine Beute von diesem Monster
+The boss door is open. {0} is waiting behind it.|首领之门已打开，{0}正在门后等着。|ประตูบอสเปิดแล้ว {0}รออยู่ข้างใน|보스의 문이 열렸습니다. {0}이(가) 안에서 기다립니다.|ボスの扉が開いた。奥で{0}が待っている。|La puerta del jefe está abierta. Dentro espera: {0}.|Дверь к боссу открыта. За ней ждёт {0}.|De deur van de baas is open. Daarachter wacht {0}.|Die Tür zum Boss ist offen. Dahinter wartet: {0}.
+Dungeon loot: {0}|地牢战利品：{0}|ของจากดันเจี้ยน: {0}|던전 전리품: {0}|ダンジョンの戦利品：{0}|Botín de la mazmorra: {0}|Добыча из подземелья: {0}|Buit uit de kerker: {0}|Dungeonbeute: {0}
+Chest: {0}|宝箱：{0}|หีบ: {0}|상자: {0}|宝箱：{0}|Cofre: {0}|Сундук: {0}|Kist: {0}|Truhe: {0}
+Bag full — cannot collect {0} x{1}|背包已满，无法拾取{0} x{1}|กระเป๋าเต็ม เก็บ{0} x{1} ไม่ได้|가방이 가득 차 {0} x{1}을(를) 주울 수 없습니다|かばんがいっぱいで{0} x{1}を拾えない|Bolsa llena: no cabe {0} x{1}|Сумка полна, не помещается: {0} x{1}|Tas vol: {0} x{1} past er niet in|Tasche voll: {0} x{1} passt nicht hinein
+Weapon Crafting|制作武器|คราฟอาวุธ|무기 제작|武器を作る|Fabricar armas|Создание оружия|Wapens maken|Waffen herstellen
+No weapon recipes loaded.|没有武器配方。|ไม่มีสูตรอาวุธ|무기 레시피가 없습니다.|武器のレシピがない。|No hay recetas de armas.|Нет рецептов оружия.|Geen wapenrecepten.|Keine Waffenrezepte.
+Drop Rate: {0}|掉落率：{0}|โอกาสดรอป: {0}|드롭 확률: {0}|落とす確率：{0}|Probabilidad: {0}|Шанс: {0}|Kans op buit: {0}|Beutechance: {0}
+# ---- the heart of a boss
+First Boss Heart|第一颗首领之心|หัวใจบอสดวงแรก|첫 번째 보스의 심장|はじめてのボスの心臓|Primer corazón de jefe|Первое сердце босса|Eerste baashart|Erstes Bossherz
+Power spikes by +{0}% - Legendary burst!|力量暴涨 +{0}%，传说爆发！|พลังพุ่งขึ้น +{0}% พลังแห่งตำนาน!|힘이 +{0}% 솟구칩니다. 전설의 폭발!|力が +{0}%あがった。伝説の輝き！|La fuerza sube un {0}%: ¡estallido legendario!|Сила растёт на {0}%: легендарный всплеск!|Je kracht stijgt met {0}%: legendarische uitbarsting!|Deine Kraft steigt um {0}%: legendärer Schub!
+Boss Heart acquired: {0}|获得首领之心：{0}|ได้หัวใจบอส: {0}|보스의 심장 획득: {0}|ボスの心臓を手に入れた：{0}|Corazón de jefe obtenido: {0}|Получено сердце босса: {0}|Baashart gekregen: {0}|Bossherz erhalten: {0}
+Attack boosted to {0} after first Boss Heart.|得到第一颗首领之心后，攻击提升到 {0}。|ได้หัวใจบอสดวงแรก พลังโจมตีเพิ่มเป็น {0}|첫 보스의 심장으로 공격이 {0}(으)로 올랐습니다.|はじめてのボスの心臓で攻撃が{0}になった。|El ataque sube a {0} con el primer corazón de jefe.|Первое сердце босса подняло атаку до {0}.|Aanval verhoogd naar {0} door het eerste baashart.|Angriff steigt durch das erste Bossherz auf {0}.
+Kappa ATK buff: {0}s|河童攻击加成：{0} 秒|พลังโจมตีจากกัปปะ: {0} วิ|캇파 공격 강화: {0}초|カッパの攻撃アップ：{0}秒|Ataque del kappa: {0} s|Атака от каппы: {0} с|Kappa-aanval: {0} s|Kappa-Angriff: {0} s
+# ---- a boss marches on the town
+Boss raid on Commerce Zone — defend the city!|首领袭击商业区，保卫城镇！|บอสบุกย่านการค้า ปกป้องเมือง!|보스가 상업 지구를 습격합니다. 마을을 지키세요!|ボスが商業区に攻めてくる。町を守ろう！|Un jefe ataca la zona comercial: ¡defiende el pueblo!|Босс напал на торговый квартал: защищайте город!|Een baas valt de winkelwijk aan: verdedig de stad!|Ein Boss greift das Geschäftsviertel an: Verteidige die Stadt!
+BOSS RAID INCOMING|首领来袭|บอสกำลังบุก|보스 습격 임박|ボスが来る|SE ACERCA UN JEFE|НАБЕГ БОССА|BAAS IN AANTOCHT|EIN BOSS RÜCKT AN
+THE RAID HAS BEGUN|袭击已经开始|การบุกเริ่มขึ้นแล้ว|습격이 시작됐다|襲撃がはじまった|EL ATAQUE HA EMPEZADO|НАБЕГ НАЧАЛСЯ|DE AANVAL IS BEGONNEN|DER ANGRIFF HAT BEGONNEN
+ONLY SCOUTS THIS TIME|这次只是侦察|รอบนี้แค่มาสอดแนม|이번엔 정찰뿐|今回は下見だけ|SOLO EXPLORADORES|ТОЛЬКО РАЗВЕДКА|ALLEEN VERKENNERS|DIESMAL NUR SPÄHER
+Marches on the Commerce Zone in the city.|正向城镇的商业区进军。|กำลังบุกไปที่ย่านการค้าในเมือง|마을 상업 지구로 진격 중.|町の商業区に向かっている。|Marcha hacia la zona comercial.|Идёт на торговый квартал города.|Trekt op naar de winkelwijk.|Marschiert auf das Geschäftsviertel.
+Stand ready and defend the shops!|做好准备，保卫商店！|เตรียมตัวให้พร้อม ปกป้องร้านค้า!|준비하고 상점을 지키세요!|かまえて、店を守ろう！|¡Prepárate y defiende las tiendas!|Готовьтесь и защищайте лавки!|Sta klaar en verdedig de winkels!|Halte dich bereit und schütze die Läden!
+Go there and defend the shops!|快去那里保卫商店！|รีบไปที่นั่นแล้วปกป้องร้านค้า!|그곳으로 가서 상점을 지키세요!|そこへ行って店を守ろう！|¡Ve allí y defiende las tiendas!|Идите туда и защищайте лавки!|Ga erheen en verdedig de winkels!|Geh hin und schütze die Läden!
+Is in the Commerce Zone.|已到达商业区。|อยู่ในย่านการค้าแล้ว|상업 지구에 있습니다.|商業区にいる。|Está en la zona comercial.|Уже в торговом квартале.|Is in de winkelwijk.|Ist im Geschäftsviertel.
+Stop it before the shops fall!|在商店倒塌前阻止它！|หยุดมันก่อนร้านค้าจะพัง!|상점이 무너지기 전에 막으세요!|店が壊される前に止めよう！|¡Detenlo antes de que caigan las tiendas!|Остановите его, пока лавки целы!|Stop hem voor de winkels vallen!|Halte ihn auf, bevor die Läden fallen!
+Is in the Commerce Zone in the city.|已到达城镇的商业区。|อยู่ในย่านการค้าในเมืองแล้ว|마을 상업 지구에 있습니다.|町の商業区にいる。|Está en la zona comercial del pueblo.|Уже в торговом квартале города.|Is in de winkelwijk van de stad.|Ist im Geschäftsviertel der Stadt.
+Hurry, before the shops fall!|快点，商店要倒了！|รีบหน่อย ก่อนร้านค้าจะพัง!|서두르세요, 상점이 무너지기 전에!|急ごう、店が壊される前に！|¡Date prisa, antes de que caigan las tiendas!|Скорее, пока лавки целы!|Snel, voor de winkels vallen!|Schnell, bevor die Läden fallen!
+Turned back before the city.|在城外掉头离开了。|หันหลังกลับก่อนถึงเมือง|마을 앞에서 돌아갔습니다.|町の手前で引き返した。|Se dio la vuelta antes del pueblo.|Повернул назад у самого города.|Keerde om voor de stad.|Kehrte vor der Stadt um.
+It will return: prepare your defences.|它还会回来，做好防备。|มันจะกลับมาอีก เตรียมรับมือไว้|다시 올 테니 방어를 준비하세요.|また来る。守りを固めよう。|Volverá: prepara las defensas.|Он вернётся: готовьте оборону.|Hij komt terug: bereid je voor.|Er kommt wieder: Bereite die Abwehr vor.
+Food, weapon and stamina ready?|食物、武器和体力都准备好了吗？|อาหาร อาวุธ พลังกายพร้อมหรือยัง?|음식, 무기, 기력은 준비됐나요?|食べ物、武器、スタミナは大丈夫？|¿Comida, arma y energía listas?|Еда, оружие и силы готовы?|Eten, wapen en energie klaar?|Essen, Waffe und Ausdauer bereit?
+SECONDS|秒|วินาที|초|秒|SEGUNDOS|СЕКУНД|SECONDEN|SEKUNDEN
+The boss returns to its lair in 5 minutes!|首领将在 5 分钟后返回巢穴！|บอสจะกลับรังในอีก 5 นาที!|5분 뒤 보스가 소굴로 돌아갑니다!|ボスは5分後に巣へ帰る！|¡El jefe volverá a su guarida en 5 minutos!|Через 5 минут босс вернётся в логово!|De baas gaat over 5 minuten terug naar zijn hol!|Der Boss kehrt in 5 Minuten in seinen Bau zurück!
+The boss has gone back to its lair. The raid is over, with no reward.|首领已返回巢穴。袭击结束，没有奖励。|บอสกลับรังไปแล้ว การบุกจบลงโดยไม่มีรางวัล|보스가 소굴로 돌아갔습니다. 습격이 보상 없이 끝났습니다.|ボスは巣へ帰った。襲撃は終わり、報酬はない。|El jefe volvió a su guarida. El ataque termina sin recompensa.|Босс вернулся в логово. Набег окончен, награды нет.|De baas is terug naar zijn hol. De aanval is voorbij, zonder beloning.|Der Boss ist zurück in seinem Bau. Der Angriff ist vorbei, ohne Belohnung.
+Raid warning: {0} incoming soon.|来袭警告：{0}即将到来。|เตือนภัย: {0}กำลังจะบุก|습격 경고: 곧 {0}이(가) 옵니다.|襲撃の警告：まもなく{0}が来る。|Aviso de ataque: se acerca {0}.|Внимание, скоро набег: {0}.|Waarschuwing: {0} is in aantocht.|Angriffswarnung: {0} kommt bald.
+Raid scouts spotted. No attack yet - prepare defenses.|发现侦察兵。还没有进攻，请做好防备。|พบหน่วยสอดแนม ยังไม่บุก เตรียมรับมือไว้|정찰대 발견. 아직 공격은 없으니 방어를 준비하세요.|敵の偵察を発見。まだ攻撃はない。守りを固めよう。|Exploradores a la vista. Aún no atacan: prepara las defensas.|Замечены разведчики. Пока не нападают: готовьте оборону.|Verkenners gezien. Nog geen aanval: bereid je voor.|Späher gesichtet. Noch kein Angriff: Bereite die Abwehr vor.
+Raid start failed: boss prefab missing.|来袭未能开始。|การบุกเริ่มไม่สำเร็จ|습격을 시작하지 못했습니다.|襲撃は始まらなかった。|El ataque no pudo empezar.|Набег не начался.|De aanval kon niet beginnen.|Der Angriff konnte nicht beginnen.
+City ruined: {0} — no raid-clear bonus. Defeat the boss before time runs out!|城镇受损：{0}，没有击退奖励。在时间结束前击败首领！|เมืองเสียหาย: {0} ไม่ได้โบนัส กำจัดบอสก่อนหมดเวลา!|마을 파괴: {0}. 격퇴 보너스는 없습니다. 시간이 끝나기 전에 보스를 쓰러뜨리세요!|町が壊された：{0}。撃退ボーナスはなし。時間切れの前にボスを倒そう！|Pueblo arrasado: {0}. Sin premio extra. ¡Vence al jefe antes de que acabe el tiempo!|Город разрушен: {0}. Бонуса не будет. Победите босса, пока есть время!|Stad verwoest: {0}. Geen bonus. Versla de baas voor de tijd om is!|Stadt verwüstet: {0}. Kein Bonus. Besiege den Boss, bevor die Zeit abläuft!
+Boss raid incoming in {0}s — {1}. Defend the Commerce Zone!|{0} 秒后首领来袭：{1}。保卫商业区！|บอสจะบุกในอีก {0} วิ: {1} ปกป้องย่านการค้า!|{0}초 뒤 보스 습격: {1}. 상업 지구를 지키세요!|あと{0}秒でボス襲来：{1}。商業区を守ろう！|Ataque en {0} s: {1}. ¡Defiende la zona comercial!|Набег через {0} с: {1}. Защищайте торговый квартал!|Aanval over {0} s: {1}. Verdedig de winkelwijk!|Angriff in {0} s: {1}. Verteidige das Geschäftsviertel!
+Boss raid arriving now — {0}!|首领来了：{0}！|บอสมาถึงแล้ว: {0}!|보스 도착: {0}!|ボス到着：{0}！|¡Ya está aquí: {0}!|Босс уже здесь: {0}!|De baas is er: {0}!|Der Boss ist da: {0}!
+Raid incoming in {0}s|{0} 秒后来袭|บอสจะบุกในอีก {0} วิ|{0}초 뒤 습격|あと{0}秒で襲来|Ataque en {0} s|Набег через {0} с|Aanval over {0} s|Angriff in {0} s
+Raid active!|袭击进行中！|กำลังถูกบุก!|습격 중!|襲撃中！|¡Ataque en curso!|Идёт набег!|Aanval bezig!|Angriff läuft!
+Victory!|胜利！|ชนะแล้ว!|승리!|勝利！|¡Victoria!|Победа!|Overwinning!|Sieg!
+HP {0}/{1}|HP {0}/{1}|HP {0}/{1}|HP {0}/{1}|HP {0}/{1}|HP {0}/{1}|HP {0}/{1}|HP {0}/{1}|HP {0}/{1}
+STA {0}/{1}|体力 {0}/{1}|พลังกาย {0}/{1}|기력 {0}/{1}|スタミナ {0}/{1}|Energía {0}/{1}|Силы {0}/{1}|Energie {0}/{1}|Ausdauer {0}/{1}
+# ---- heroes, food, rest
+Hero unlock system not ready.|暂时无法解锁英雄。|ยังปลดล็อกฮีโร่ไม่ได้ตอนนี้|아직 영웅을 해금할 수 없습니다.|まだ英雄を解放できない。|Aún no se pueden desbloquear héroes.|Пока нельзя открывать героев.|Helden vrijspelen kan nog niet.|Helden können noch nicht freigeschaltet werden.
+Invalid hero id.|没有这位英雄。|ไม่มีฮีโร่คนนี้|없는 영웅입니다.|その英雄はいない。|Ese héroe no existe.|Такого героя нет.|Deze held bestaat niet.|Diesen Helden gibt es nicht.
+{0} is already active.|{0}已经在使用中。|ใช้{0}อยู่แล้ว|이미 사용 중: {0}|もう使っている：{0}|Ya estás usando a: {0}.|Уже выбран герой: {0}.|{0} is al actief.|{0} ist schon aktiv.
+{0} is locked.|{0}尚未解锁。|{0}ยังไม่ปลดล็อก|{0} 잠김.|{0}はまだ使えない。|{0}: bloqueado.|{0}: ещё закрыт.|{0} is vergrendeld.|{0} ist gesperrt.
+Finish the current cast before swapping.|请先钓完这一竿再更换。|ตกปลาให้เสร็จก่อนเปลี่ยนฮีโร่|낚시를 마친 뒤 교체하세요.|釣りを終えてから交代しよう。|Termina de pescar antes de cambiar.|Сначала закончите рыбалку.|Haal eerst je lijn binnen.|Beende erst das Angeln.
+Cannot swap during combat.|战斗中不能更换。|เปลี่ยนฮีโร่ระหว่างต่อสู้ไม่ได้|전투 중에는 교체할 수 없습니다.|戦闘中は交代できない。|No puedes cambiar en combate.|В бою менять героя нельзя.|Wisselen kan niet tijdens een gevecht.|Im Kampf ist kein Wechsel möglich.
+Leave the dungeon before swapping.|离开地牢后才能更换。|ออกจากดันเจี้ยนก่อนเปลี่ยนฮีโร่|던전에서 나온 뒤 교체하세요.|ダンジョンを出てから交代しよう。|Sal de la mazmorra antes de cambiar.|Сначала выйдите из подземелья.|Verlaat eerst de kerker.|Verlasse erst den Dungeon.
+Swap available in {0}.|{0} 后可更换。|เปลี่ยนได้ในอีก {0}|{0} 뒤 교체 가능.|あと {0} で交代できる。|Cambio disponible en {0}.|Смена через {0}.|Wisselen kan over {0}.|Wechsel möglich in {0}.
+Could not set active hero {0}.|无法换成{0}。|เปลี่ยนเป็น{0}ไม่สำเร็จ|{0}(으)로 바꾸지 못했습니다.|{0}に交代できなかった。|No se pudo activar a: {0}.|Не удалось выбрать героя: {0}.|Wisselen naar {0} mislukte.|Wechsel zu {0} misslang.
+Active hero: {0}|当前英雄：{0}|ฮีโร่ที่ใช้: {0}|현재 영웅: {0}|今の英雄：{0}|Héroe activo: {0}|Активный герой: {0}|Actieve held: {0}|Aktiver Held: {0}
+Requirements not met.|条件不足。|ยังไม่ครบเงื่อนไข|조건이 부족합니다.|条件を満たしていない。|No cumples los requisitos.|Условия не выполнены.|Voorwaarden niet gehaald.|Voraussetzungen nicht erfüllt.
+Need Merchant Lv.{0} · Hero Lv.{1}|需要商人 {0} 级 · 英雄 {1} 级|ต้องเป็นพ่อค้า Lv.{0} · ฮีโร่ Lv.{1}|상인 Lv.{0} · 영웅 Lv.{1} 필요|商人 Lv.{0} · 英雄 Lv.{1} が必要|Mercader nv.{0} · héroe nv.{1}|Торговец ур.{0} · герой ур.{1}|Koopman Lv.{0} · held Lv.{1} nodig|Händler Lv.{0} · Held Lv.{1} nötig
+Need Merchant Lv.{0}|需要商人 {0} 级|ต้องเป็นพ่อค้า Lv.{0}|상인 Lv.{0} 필요|商人 Lv.{0} が必要|Mercader nv.{0} necesario|Нужен торговец ур.{0}|Koopman Lv.{0} nodig|Händler Lv.{0} nötig
+Need Hero Lv.{0}|需要英雄 {0} 级|ต้องมีฮีโร่ Lv.{0}|영웅 Lv.{0} 필요|英雄 Lv.{0} が必要|Héroe nv.{0} necesario|Нужен герой ур.{0}|Held Lv.{0} nodig|Held Lv.{0} nötig
+This food has no effect.|这种食物没有效果。|อาหารนี้ไม่มีผล|효과가 없는 음식입니다.|この食べ物には効果がない。|Esta comida no tiene efecto.|Эта еда ничего не даёт.|Dit eten doet niets.|Dieses Essen hat keine Wirkung.
+Food eaten — buff active.|已食用，加成生效。|กินแล้ว ได้รับบัฟ|먹었습니다. 강화 효과 발동.|食べた。効果が出た。|Comida consumida: bonus activo.|Съедено, бонус действует.|Opgegeten: bonus actief.|Gegessen: Bonus aktiv.
+Food eaten.|已食用。|กินแล้ว|먹었습니다.|食べた。|Comida consumida.|Съедено.|Opgegeten.|Gegessen.
+Food consumed.|已食用。|กินแล้ว|먹었습니다.|食べた。|Comida consumida.|Съедено.|Opgegeten.|Gegessen.
+This food has no recovery effect.|这种食物不能恢复。|อาหารนี้ไม่ช่วยฟื้นฟู|회복 효과가 없는 음식입니다.|この食べ物では回復しない。|Esta comida no recupera nada.|Эта еда не восстанавливает.|Dit eten herstelt niets.|Dieses Essen stellt nichts wieder her.
+Food buffs: none|食物加成：无|บัฟอาหาร: ไม่มี|음식 효과: 없음|食べ物の効果：なし|Bonus de comida: ninguno|Бонусы еды: нет|Bonus van eten: geen|Essensbonus: keiner
+Food buffs|食物加成|บัฟอาหาร|음식 효과|食べ物の効果|Bonus de comida|Бонусы еды|Bonus van eten|Essensbonus
+Buff {0} +{1}% · {2} min|{0}提升 +{1}% · {2} 分钟|เพิ่ม{0} +{1}% · {2} นาที|{0} 상승 +{1}% · {2}분|{0}アップ +{1}% · {2}分|Bonus {0} +{1}% · {2} min|Бонус: {0} +{1}% · {2} мин|Bonus {0} +{1}% · {2} min|Bonus {0} +{1}% · {2} Min.
+{0} +{1}% ({2}s)|{0} +{1}%（{2} 秒）|{0} +{1}% ({2} วิ)|{0} +{1}% ({2}초)|{0} +{1}%（{2}秒）|{0} +{1}% ({2} s)|{0} +{1}% ({2} с)|{0} +{1}% ({2} s)|{0} +{1}% ({2} s)
+Cannot rest in the dungeon. (Z = sit on Main)|地牢里不能休息。（Z = 在家坐下）|พักในดันเจี้ยนไม่ได้ (Z = นั่งพักที่บ้าน)|던전에서는 쉴 수 없습니다. (Z = 집에서 앉기)|ダンジョンでは休めない。（Z = 家で座る）|No puedes descansar en la mazmorra. (Z = sentarse en casa)|В подземелье отдыхать нельзя. (Z = сесть дома)|Rusten kan niet in de kerker. (Z = thuis zitten)|Im Dungeon kannst du nicht rasten. (Z = zu Hause sitzen)
+Cannot rest while enemies are nearby.|附近有敌人，不能休息。|พักไม่ได้ มีศัตรูอยู่ใกล้ ๆ|적이 가까이 있어 쉴 수 없습니다.|近くに敵がいて休めない。|No puedes descansar con enemigos cerca.|Рядом враги, отдыхать нельзя.|Rusten kan niet met vijanden in de buurt.|Mit Gegnern in der Nähe kannst du nicht rasten.
+Sitting — +STA every 5s (press Z to stand)|坐下休息，每 5 秒恢复体力（按 Z 站起）|นั่งพัก ฟื้นพลังกายทุก 5 วิ (กด Z เพื่อลุก)|앉아 쉬는 중, 5초마다 기력 회복 (Z: 일어서기)|座って休む。5秒ごとにスタミナ回復（Z で立つ）|Descansas: más energía cada 5 s (Z para levantarte)|Отдых: силы растут каждые 5 с (Z — встать)|Uitrusten: elke 5 s meer energie (Z om op te staan)|Du ruhst: alle 5 s mehr Ausdauer (Z zum Aufstehen)
+damage taken -{0}%|受到的伤害 -{0}%|รับความเสียหาย -{0}%|받는 피해 -{0}%|受けるダメージ -{0}%|daño recibido -{0}%|получаемый урон -{0}%|schade -{0}%|erlittener Schaden -{0}%
+drops +{0}%|掉落 +{0}%|ของดรอป +{0}%|드롭 +{0}%|戦利品 +{0}%|botín +{0}%|добыча +{0}%|buit +{0}%|Beute +{0}%
+shop prices -{0}%|商店价格 -{0}%|ราคาในร้าน -{0}%|상점 가격 -{0}%|店の値段 -{0}%|precios de tienda -{0}%|цены в лавках -{0}%|winkelprijzen -{0}%|Ladenpreise -{0}%
+food heals +{0}%|食物恢复 +{0}%|อาหารฟื้นฟู +{0}%|음식 회복 +{0}%|食べ物の回復 +{0}%|la comida cura +{0}%|лечение едой +{0}%|eten herstelt +{0}%|Essen heilt +{0}%
+hero EXP +{0}%|英雄经验 +{0}%|EXP ฮีโร่ +{0}%|영웅 경험치 +{0}%|英雄の経験値 +{0}%|EXP de héroe +{0}%|опыт героя +{0}%|held-EXP +{0}%|Helden-EP +{0}%
+farming EXP +{0}%|种植经验 +{0}%|EXP ทำฟาร์ม +{0}%|농사 경험치 +{0}%|農業の経験値 +{0}%|EXP de agricultura +{0}%|опыт фермерства +{0}%|boeren-EXP +{0}%|Landwirtschafts-EP +{0}%
+fishing EXP +{0}%|钓鱼经验 +{0}%|EXP ตกปลา +{0}%|낚시 경험치 +{0}%|釣りの経験値 +{0}%|EXP de pesca +{0}%|опыт рыбалки +{0}%|vis-EXP +{0}%|Angel-EP +{0}%
+rare fish +{0}%|稀有鱼 +{0}%|ปลาหายาก +{0}%|희귀 물고기 +{0}%|珍しい魚 +{0}%|peces raros +{0}%|редкая рыба +{0}%|zeldzame vis +{0}%|seltene Fische +{0}%
+Uncommon|优秀|ไม่ธรรมดา|고급|アンコモン|Poco común|Необычный|Ongewoon|Ungewöhnlich
+# ---- the people of the town
+No NPC data loaded.|没有居民资料。|ไม่มีข้อมูลชาวเมือง|주민 정보가 없습니다.|町の人の情報がない。|No hay datos de vecinos.|Нет данных о жителях.|Geen gegevens over bewoners.|Keine Daten über Bewohner.
+(R or ESC to close)|（按 R 或 ESC 关闭）|(กด R หรือ ESC เพื่อปิด)|(R 또는 ESC: 닫기)|（R か ESC で閉じる）|(R o ESC para cerrar)|(R или ESC — закрыть)|(R of ESC om te sluiten)|(R oder ESC zum Schließen)
+[Friend]|[朋友]|[เพื่อน]|[친구]|[友だち]|[Amistad]|[Друг]|[Vriendschap]|[Freundschaft]
+[Close Friend]|[挚友]|[เพื่อนสนิท]|[친한 친구]|[親友]|[Gran amistad]|[Близкий друг]|[Hechte vriendschap]|[Enge Freundschaft]
+[Romantic]|[恋人]|[คนรัก]|[연인]|[恋人]|[Romance]|[Роман]|[Romantisch]|[Verliebt]
+Night Market|夜市|ตลาดกลางคืน|야시장|夜市|Mercado nocturno|Ночной рынок|Nachtmarkt|Nachtmarkt
+[Trusted · Night Market]|[信任 · 夜市]|[ไว้ใจ · ตลาดกลางคืน]|[신뢰 · 야시장]|[信頼 · 夜市]|[Confianza · Mercado nocturno]|[Доверяет · Ночной рынок]|[Vertrouwd · Nachtmarkt]|[Vertraut · Nachtmarkt]
+[{0} · Night Market]|[{0} · 夜市]|[{0} · ตลาดกลางคืน]|[{0} · 야시장]|[{0} · 夜市]|[{0} · Mercado nocturno]|[{0} · Ночной рынок]|[{0} · Nachtmarkt]|[{0} · Nachtmarkt]
+Unlocked: new dialogue · {0} more to Close Friend|解锁：新对话 · 再 {0} 颗心成为挚友|ปลดล็อก: บทสนทนาใหม่ · อีก {0} เป็นเพื่อนสนิท|해금: 새 대화 · 친한 친구까지 {0}|解放：新しい会話 · 親友まであと{0}|Nuevo: más conversación · faltan {0} para gran amistad|Новое: разговоры · до близкой дружбы: {0}|Nieuw: meer gesprekken · nog {0} tot hechte vriendschap|Neu: weitere Gespräche · noch {0} bis zur engen Freundschaft
+{0} said yes! Wedding event · daily gifts|{0}答应了！婚礼活动 · 每日礼物|{0} ตอบตกลงแล้ว! งานแต่งงาน · ของขวัญทุกวัน|{0} 승낙! 결혼식 · 매일 선물|{0} がはいと言った！ 結婚式 · 毎日の贈り物|¡{0} dijo que sí! Boda · regalos diarios|{0} отвечает «да»! Свадьба · подарки каждый день|{0} zei ja! Bruiloft · elke dag cadeautjes|{0} hat Ja gesagt! Hochzeit · tägliche Geschenke

@@ -100,7 +100,11 @@ namespace FantasyMerchant.UI
         /// </summary>
         internal void Escape()
         {
-            if (KeysWindow.IsOpen)
+            if (LanguagePage.IsOpen)
+            {
+                LanguagePage.Close();
+            }
+            else if (KeysWindow.IsOpen)
             {
                 KeysWindow.Close();
             }

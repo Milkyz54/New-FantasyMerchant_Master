@@ -1,0 +1,221 @@
+﻿en,zh-Hans,zh-Hant,th,ko,ja,es,ru,nl,de
+In store,库存,庫存,ใน​โกดัง,창고 보관,倉庫の中,En el almacén,На складе,In het magazijn,Im Lager
+In the hero's bag,英雄背包里,英雄背包裡,ใน​กระเป๋า​ฮีโร่,영웅 가방 안,英雄のかばんの中,En la bolsa del héroe,В сумке героя,In de heldentas,In der Heldentasche
+The shelves are empty.,货架是空的。,貨架是空的。,ชั้น​วาง​ของ​ว่าง​เปล่า,선반이 비어 있습니다.,棚は空っぽだ。,Los estantes están vacíos.,Полки пусты.,De planken zijn leeg.,Die Regale sind leer.
+Free,空位,空位,ว่าง,비어 있음,空き,Libre,Свободно,Vrij,Frei
+Add animal,放入动物,放入動物,เพิ่ม​สัตว์,동물 넣기,動物を入れる,Añadir animal,Добавить животное,Dier toevoegen,Tier hinzufügen
+Choose an animal,选择动物,選擇動物,เลือก​สัตว์,동물을 고르세요,動物を選ぼう,Elige un animal,Выберите животное,Kies een dier,Wähle ein Tier
+from the hero's bag,来自英雄背包,來自英雄背包,จาก​กระเป๋า​ฮีโร่,영웅 가방에서,英雄のかばんから,de la bolsa del héroe,из сумки героя,uit de heldentas,aus der Heldentasche
+There is no pen for animals yet.,还没有饲养动物的围栏。,還沒有飼養動物的圍欄。,ยัง​ไม่มี​คอก​สัตว์,아직 동물 우리가 없습니다.,動物の囲いはまだない。,Aún no hay corral para animales.,Загона для животных пока нет.,Er is nog geen hok voor dieren.,Es gibt noch kein Gehege für Tiere.
+Buy a Livestock Pen at the Building Shop,在建筑店购买畜栏，,在建筑店購買畜欄，,ซื้อ​คอก​ปศุสัตว์​ที่​ร้าน​อาคาร,건물 가게에서 가축우리를 사서,建物の店で家畜小屋を買い、,Compra un corral en la tienda de edificios,Купите загон в лавке зданий,Koop een veestal in de gebouwenwinkel,Kaufe einen Viehstall im Gebäudeladen
+and place it on your land.,然后放在你的土地上。,然後放在你的土地上。,แล้ว​นำ​มา​วาง​บน​ที่ดิน​ของ​คุณ,내 땅에 놓으세요.,自分の土地に置こう。,y colócalo en tu terreno.,и поставьте на своей земле.,en zet het op je land.,und stelle es auf dein Land.
+There is no animal in the hero's bag.,英雄背包里没有动物。,英雄背包裡沒有動物。,ไม่มี​สัตว์​ใน​กระเป๋า​ฮีโร่,영웅 가방에 동물이 없습니다.,英雄のかばんに動物がいない。,No hay animales en la bolsa del héroe.,В сумке героя нет животных.,Er zit geen dier in de heldentas.,In der Heldentasche ist kein Tier.
+There is nothing to collect yet.,还没有可以收集的东西。,還沒有可以收集的東西。,ยัง​ไม่มี​อะไร​ให้​เก็บ,아직 거둘 것이 없습니다.,まだ集めるものがない。,Todavía no hay nada que recoger.,Собирать пока нечего.,Er is nog niets te verzamelen.,Es gibt noch nichts einzusammeln.
+The hero's bag is full.,英雄背包已满。,英雄背包已滿。,กระเป๋า​ฮีโร่​เต็ม​แล้ว,영웅 가방이 가득 찼습니다.,英雄のかばんがいっぱいだ。,La bolsa del héroe está llena.,Сумка героя полна.,De heldentas is vol.,Die Heldentasche ist voll.
+"Collect first, then it can leave.",先收集产物，它才能离开。,先收集產物，它才能離開。,เก็บ​ผลผลิต​ก่อน แล้ว​ค่อย​ย้าย​ออก,먼저 거둔 뒤 내보낼 수 있습니다.,先に集めてから出そう。,Recoge primero; luego podrá salir.,"Сначала соберите продукты, потом забирайте.","Eerst verzamelen, dan mag het eruit.","Erst einsammeln, dann darf es gehen."
+This pen is full.,这个围栏满了。,這個圍欄滿了。,คอก​นี้​เต็ม​แล้ว,이 우리는 가득 찼습니다.,この囲いはいっぱいだ。,Este corral está lleno.,Загон полон.,Dit hok is vol.,Dieses Gehege ist voll.
+Day {0}. Feed them in their pen outside.,第 {0} 天。请到外面的围栏里喂它们。,第 {0} 天。請到外面的圍欄裡喂它們。,วัน​ที่ {0} ให้​อาหาร​ได้ที่​คอก​ข้าง​นอก,{0}일째. 바깥 우리에서 먹이를 주세요.,{0}日目。外の囲いでエサをあげよう。,"Día {0}. Aliméntalos fuera, en su corral.",День {0}. Кормите их в загоне снаружи.,Dag {0}. Voer ze buiten in hun hok.,Tag {0}. Füttere sie draußen im Gehege.
+1 kind of goods,1 种货物,1 種貨物,สินค้า 1 ชนิด,물품 1종,品物 1種類,1 tipo de mercancía,1 вид товара,1 soort goederen,1 Warenart
+{0} kinds of goods,{0} 种货物,{0} 種貨物,สินค้า {0} ชนิด,물품 {0}종,品物 {0}種類,{0} tipos de mercancía,видов товара: {0},{0} soorten goederen,{0} Warenarten
+{0} has moved in.,{0}住进来了。,{0}住進來了。,{0}​ย้าย​เข้า​มา​อยู่​แล้ว,{0} 입주 완료.,{0}が入った。,Nuevo en el corral: {0}.,В загоне новосёл: {0}.,{0} woont er nu.,{0} ist eingezogen.
+{0} went back to the hero's bag.,{0}回到了英雄背包。,{0}回到了英雄背包。,{0}​กลับ​เข้า​กระเป๋า​ฮีโร่​แล้ว,{0}: 영웅 가방으로 돌아갔습니다.,{0}は英雄のかばんにもどった。,{0}: de vuelta en la bolsa del héroe.,{0}: снова в сумке героя.,{0} zit weer in de heldentas.,{0} ist wieder in der Heldentasche.
+{0} x{1} went to the hero's bag.,{0} x{1} 已放进英雄背包。,{0} x{1} 已放進英雄背包。,{0} x{1} เข้า​กระเป๋า​ฮีโร่​แล้ว,{0} x{1}: 영웅 가방에 넣었습니다.,{0} x{1}を英雄のかばんに入れた。,{0} x{1}: a la bolsa del héroe.,{0} x{1}: теперь в сумке героя.,{0} x{1} zit nu in de heldentas.,{0} x{1} ist jetzt in der Heldentasche.
+Fed {0} of {1},已喂 {0}/{1},已喂 {0}/{1},ให้​แล้ว {0} จาก {1},먹임 {0}/{1},エサ {0}/{1},{0} de {1} días,Кормили {0} из {1},Gevoerd {0} van {1},Gefüttert {0} von {1}
+Kept in the wardrobe,衣柜里,衣櫃裡,เก็บ​ไว้​ใน​ตู้,옷장에 보관 중,衣装だんすの中,Guardado en el armario,Хранится в шкафу,In de kledingkast,Im Schrank
+Gear in the hero's bag,英雄背包里的装备,英雄背包裡的裝備,อุปกรณ์​ใน​กระเป๋า​ฮีโร่,영웅 가방 속 장비,英雄のかばんの装備,Equipo en la bolsa del héroe,Снаряжение в сумке героя,Uitrusting in de heldentas,Ausrüstung in der Heldentasche
+Put away,放进去,放進去,เก็บ​เข้า​ตู้,넣기,しまう,Guardar,Убрать,Opbergen,Einräumen
+Take out,取出,取出,หยิบ​ออก,꺼내기,出す,Sacar,Достать,Uithalen,Herausnehmen
+Nothing is kept here yet.,这里还没有东西。,這裡還沒有東西。,ยัง​ไม่มี​อะไร​ใน​ตู้,아직 보관한 것이 없습니다.,まだ何も入っていない。,Aquí aún no hay nada.,Здесь пока ничего нет.,Hier ligt nog niets.,Hier liegt noch nichts.
+There is no gear in the bag.,背包里没有装备。,背包裡沒有裝備。,ไม่มี​อุปกรณ์​ใน​กระเป๋า,가방에 장비가 없습니다.,かばんに装備がない。,No hay equipo en la bolsa.,В сумке нет снаряжения.,Er zit geen uitrusting in de tas.,In der Tasche ist keine Ausrüstung.
+Right-click moves a thing at once.,右键点击可直接移动物品。,右鍵點擊可直接移動物品。,คลิก​ขวา​เพื่อ​ย้าย​ของ​ทันที,우클릭하면 바로 옮깁니다.,右クリックですぐに移せる。,El clic derecho mueve el objeto al instante.,Правый щелчок сразу перекладывает вещь.,Rechtsklik verplaatst iets meteen.,Rechtsklick legt etwas sofort um.
+"Weapons, armor, hats and rings can be kept here.",这里可以存放武器、护甲、帽子和戒指。,這裡可以存放武器、護甲、帽子和戒指。,เก็บ​อาวุธ เกราะ หมวก และ​แหวน​ได้ที่​นี่,"무기, 갑옷, 모자, 반지를 보관할 수 있습니다.",武器、よろい、帽子、指輪をしまえる。,"Aquí caben armas, armaduras, sombreros y anillos.","Здесь можно хранить оружие, броню, шляпы и кольца.","Hier passen wapens, harnassen, hoeden en ringen.","Hier passen Waffen, Rüstungen, Hüte und Ringe hinein."
+It is in the wardrobe now.,已放进衣柜。,已放進衣櫃。,เก็บ​เข้า​ตู้​แล้ว,옷장에 넣었습니다.,衣装だんすにしまった。,Ya está en el armario.,Теперь это в шкафу.,Het ligt nu in de kledingkast.,Es liegt jetzt im Schrank.
+It is in the hero's bag now.,已放进英雄背包。,已放進英雄背包。,อยู่​ใน​กระเป๋า​ฮีโร่​แล้ว,영웅 가방에 넣었습니다.,英雄のかばんに入れた。,Ya está en la bolsa del héroe.,Теперь это в сумке героя.,Het zit nu in de heldentas.,Es ist jetzt in der Heldentasche.
+1 piece,1 件,1 件,1 ชิ้น,1점,1点,1 pieza,1 вещь,1 stuk,1 Stück
+{0} pieces,{0} 件,{0} 件,{0} ชิ้น,{0}점,{0}点,{0} piezas,вещей: {0},{0} stuks,{0} Stück
+Home Wardrobe,家中衣柜,家中衣櫃,ตู้​เสื้อผ้า​ใน​บ้าน,집 옷장,家の衣装だんす,Armario de casa,Домашний шкаф,Kledingkast thuis,Schrank zu Hause
+Press Esc to close.,按 Esc 关闭。,按 Esc 關閉。,กด Esc เพื่อ​ปิด,Esc: 닫기,Esc で閉じる。,Pulsa Esc para cerrar.,Esc — закрыть.,Druk op Esc om te sluiten.,Esc zum Schließen.
+The {0} is in the way here,这里被{0}挡住了,這裡被{0}擋住了,ตรง​นี้​มี{0}​ขวาง​อยู่,{0} 때문에 놓을 수 없습니다,ここは{0}がじゃまをしている,Aquí estorba: {0},Здесь мешает: {0},{0} staat hier in de weg,{0} steht hier im Weg
+A {0} is in the way here,这里被{0}挡住了,這裡被{0}擋住了,ตรง​นี้​มี{0}​ขวาง​อยู่,{0} 때문에 놓을 수 없습니다,ここは{0}がじゃまをしている,Aquí estorba: {0},Здесь мешает: {0},{0} staat hier in de weg,{0} steht hier im Weg
+{0} is in the way here,这里被{0}挡住了,這裡被{0}擋住了,ตรง​นี้​มี{0}​ขวาง​อยู่,{0} 때문에 놓을 수 없습니다,ここは{0}がじゃまをしている,Aquí estorba: {0},Здесь мешает: {0},{0} staat hier in de weg,{0} steht hier im Weg
+No room to grow: the {0} is in the way,没有空间扩建：被{0}挡住,沒有空間擴建：被{0}擋住,ขยาย​ไม่​ได้ มี{0}​ขวาง​อยู่,넓힐 자리가 없습니다: {0},広げられない：{0}がじゃま,No hay sitio para crecer: estorba {0},"Нет места, мешает: {0}",Geen ruimte om te groeien: {0} staat in de weg,Kein Platz zum Wachsen: {0} steht im Weg
+No room to grow: a {0} is in the way,没有空间扩建：被{0}挡住,沒有空間擴建：被{0}擋住,ขยาย​ไม่​ได้ มี{0}​ขวาง​อยู่,넓힐 자리가 없습니다: {0},広げられない：{0}がじゃま,No hay sitio para crecer: estorba {0},"Нет места, мешает: {0}",Geen ruimte om te groeien: {0} staat in de weg,Kein Platz zum Wachsen: {0} steht im Weg
+No room to grow: {0} is in the way,没有空间扩建：被{0}挡住,沒有空間擴建：被{0}擋住,ขยาย​ไม่​ได้ มี{0}​ขวาง​อยู่,넓힐 자리가 없습니다: {0},広げられない：{0}がじゃま,No hay sitio para crecer: estorba {0},"Нет места, мешает: {0}",Geen ruimte om te groeien: {0} staat in de weg,Kein Platz zum Wachsen: {0} steht im Weg
+The well is in the way here,这里被水井挡住了,這裡被水井擋住了,ตรง​นี้​มี​บ่อน้ำ​ขวาง​อยู่,우물 때문에 놓을 수 없습니다,ここは井戸がじゃまをしている,Aquí estorba: el pozo,Здесь мешает: колодец,De put staat hier in de weg,Der Brunnen steht hier im Weg
+No room to grow: the well is in the way,没有空间扩建：被水井挡住,沒有空間擴建：被水井擋住,ขยาย​ไม่​ได้ มี​บ่อน้ำ​ขวาง​อยู่,넓힐 자리가 없습니다: 우물,広げられない：井戸がじゃま,No hay sitio para crecer: estorba el pozo,"Нет места, мешает: колодец",Geen ruimte om te groeien: de put staat in de weg,Kein Platz zum Wachsen: Der Brunnen steht im Weg
+Market Hall,市场大厅,市場大廳,อาคาร​ตลาด​กลาง,시장 회관,市場会館,Salón del Mercado,Рыночный зал,Markthal,Markthalle
+your house,你的房子,你的房子,บ้าน​ของ​คุณ,당신의 집,あなたの家,tu casa,ваш дом,jouw huis,dein Haus
+garden bed,花坛,花壇,แปลง​ดอกไม้,꽃밭,花だん,parterre,клумба,bloembed,Blumenbeet
+tilled soil,锄好的土,鋤好的土,ดิน​ที่​พรวน​แล้ว,갈아 둔 땅,耕した土,tierra labrada,вскопанная земля,omgespitte grond,lockere Erde
+decoration,装饰,裝飾,ของ​ตกแต่ง,장식,飾り,adorno,украшение,versiering,Dekoration
+street lamp,路灯,路燈,เสา​ไฟ​ถนน,가로등,街灯,farola,фонарь,straatlantaarn,Straßenlaterne
+Removed from zone,从原处移走,從原處移走,นำ​ออก​จาก​พื้นที่,구역에서 치움,場所からなくなる,Se retira de la zona,Исчезнет с участка,Verdwijnt van zijn plek,Verschwindet von seinem Platz
+place again or sell,可重新放置或出售,可重新放置或出售,วาง​ใหม่​หรือ​ขาย​ได้,다시 놓거나 팔 수 있음,また置くか売れる,podrás colocarlo o venderlo,можно поставить снова или продать,later weer te plaatsen of te verkopen,später neu aufstellen oder verkaufen
+Loan system remains locked for this phase.,这个阶段还不能贷款。,這個階段還不能貸款。,ช่วง​นี้​ยัง​กู้​เงิน​ไม่​ได้,이 단계에서는 대출할 수 없습니다.,この段階ではまだ借りられない。,En esta fase aún no hay préstamos.,В этой фазе займы недоступны.,In deze fase kun je nog niet lenen.,In dieser Phase gibt es noch keine Kredite.
+Mik Chang Utility Supply,Mik Chang 公共设施店,Mik Chang 公共設施店,ร้าน​สาธารณูปโภค Mik Chang,Mik Chang 시설 상점,Mik Chang 公共設備の店,Servicios Mik Chang,Коммунальная лавка Mik Chang,Mik Chang Voorzieningen,Mik Chang Versorgung
+Mik Chang,Mik Chang,Mik Chang,Mik Chang,Mik Chang,Mik Chang,Mik Chang,Mik Chang,Mik Chang,Mik Chang
+Buy blueprint from Mik Chang first.,请先向 Mik Chang 购买蓝图。,請先向 Mik Chang 購買藍圖。,ซื้อ​แบบ​แปลน​จาก Mik Chang ก่อน,먼저 Mik Chang에게서 설계도를 사세요.,先に Mik Chang から設計図を買おう。,Compra antes el plano a Mik Chang.,Сначала купите чертёж у Mik Chang.,Koop eerst de blauwdruk bij Mik Chang.,Kaufe zuerst den Bauplan bei Mik Chang.
+Utility building already built.,该公共设施已建成。,該公共設施已建成。,สร้าง​อาคาร​นี้​ไป​แล้ว,이미 지은 시설입니다.,この施設はもう建っている。,Este servicio ya está construido.,Это здание уже построено.,Dit gebouw staat er al.,Dieses Gebäude steht schon.
+Unknown blueprint.,没有这种蓝图。,沒有這種藍圖。,ไม่มี​แบบ​แปลน​นี้,없는 설계도입니다.,その設計図はない。,Ese plano no existe.,Нет такого чертежа.,Deze blauwdruk bestaat niet.,Diesen Bauplan gibt es nicht.
+Unknown utility blueprint.,没有这种蓝图。,沒有這種藍圖。,ไม่มี​แบบ​แปลน​นี้,없는 설계도입니다.,その設計図はない。,Ese plano no existe.,Нет такого чертежа.,Deze blauwdruk bestaat niet.,Diesen Bauplan gibt es nicht.
+Already owned.,已经拥有。,已經擁有。,มี​อยู่​แล้ว,이미 갖고 있습니다.,もう持っている。,Ya lo tienes.,Уже есть.,Heb je al.,Hast du schon.
+Ledger not ready.,账本尚未就绪。,賬本尚未就緒。,สมุด​บัญชี​ยัง​ไม่​พร้อม,장부가 준비되지 않았습니다.,帳簿の準備ができていない。,El libro de cuentas no está listo.,Учётная книга не готова.,Het kasboek is nog niet klaar.,Das Kassenbuch ist noch nicht bereit.
+Payment failed.,付款失败。,付款失敗。,จ่าย​เงิน​ไม่​สำเร็จ,결제하지 못했습니다.,支払いに失敗した。,El pago falló.,Оплата не прошла.,Betaling mislukt.,Zahlung fehlgeschlagen.
+Purchased.,已购买。,已購買。,ซื้อ​แล้ว,구입했습니다.,買った。,Comprado.,Куплено.,Gekocht.,Gekauft.
+Owned (in bag),已拥有（在背包里）,已擁有（在背包裡）,มี​แล้ว (ใน​กระเป๋า),보유 (가방 안),所持（かばんの中）,Lo tienes (en la bolsa),Есть (в сумке),In bezit (in tas),Im Besitz (Tasche)
+Cannot afford,钱不够,錢不夠,เงิน​ไม่​พอ,돈 부족,お金が足りない,No te alcanza,Не хватает,Te duur,Zu teuer
+Utility Blueprint,公共设施蓝图,公共設施藍圖,แบบ​แปลน​สาธารณูปโภค,시설 설계도,公共設備の設計図,Plano de servicio,Чертёж службы,Blauwdruk voorziening,Versorgungsbauplan
+Blueprint owned,已有蓝图,已有藍圖,มี​แบบ​แปลน​แล้ว,설계도 보유,設計図あり,Plano comprado,Чертёж куплен,Blauwdruk in bezit,Bauplan vorhanden
+Buy Blueprint {0}G,购买蓝图 {0}G,購買藍圖 {0}G,ซื้อ​แบบ​แปลน {0}G,설계도 구입 {0}G,設計図を買う {0}G,Comprar plano {0}G,Купить чертёж {0}G,Blauwdruk kopen {0}G,Bauplan kaufen {0}G
+Buy Blueprint,购买蓝图,購買藍圖,ซื้อ​แบบ​แปลน,설계도 구입,設計図を買う,Comprar plano,Купить чертёж,Blauwdruk kopen,Bauplan kaufen
+Tier 1 -> Happiness baseline,1 级 -> 幸福度正常,1 級 -> 幸福度正常,ขั้น 1 -> ความ​สุข​ปกติ,1단계 -> 행복도 보통,1段階 -> 幸福度はふつう,Nivel 1 -> felicidad normal,Уровень 1 -> обычное счастье,Niveau 1 -> normaal geluk,Stufe 1 -> normales Glück
+Daily cost: {0}G/day,每日费用：{0}G,每日費用：{0}G,ค่า​ใช้​จ่าย: {0}G/​วัน,하루 비용: {0}G,費用：{0}G/日,Coste: {0}G/día,Расход: {0}G/день,Kosten: {0}G/dag,Kosten: {0}G/Tag
+Press [E] for full details,按 [E] 查看详情,按 [E] 查看詳情,กด [E] เพื่อ​ดู​ราย​ละเอียด,[E]: 자세히 보기,[E] でくわしく見る,Pulsa [E] para ver más,[E] — подробнее,Druk op [E] voor meer,[E] für Einzelheiten
+What: Main city power,作用：全城供电,作用：全城供電,คือ​อะไร: ไฟฟ้า​หลัก​ของ​เมือง,역할: 마을의 전기,役割：町の電気,Qué es: electricidad del pueblo,Что даёт: электричество города,Wat: stroom voor de stad,Was: Strom für die Stadt
+unlocks Street Lamps and Night Market,解锁路灯和夜市,解鎖路燈和夜市,ปลด​ล็อก​ไฟ​ถนน​และ​ตลาด​กลาง​คืน,가로등과 야시장 해금,街灯と夜市が使える,abre farolas y mercado nocturno,открывает фонари и ночной рынок,geeft straatlantaarns en nachtmarkt,bringt Straßenlaternen und Nachtmarkt
+What: City sanitation,作用：垃圾处理,作用：垃圾處理,คือ​อะไร: จัดการ​ขยะ​ของ​เมือง,역할: 마을 쓰레기 처리,役割：町のごみ処理,Qué es: limpieza del pueblo,Что даёт: вывоз мусора,Wat: afvalverwerking,Was: Müllentsorgung
+supports pedestrians and tourism,有利于行人和旅游,有利於行人和旅遊,ช่วย​เรื่อง​คน​เดิน​เท้า​และ​การ​ท่อง​เที่ยว,행인과 관광에 도움,歩く人と観光を支える,ayuda a peatones y turismo,помогает прохожим и туризму,goed voor voetgangers en toerisme,gut für Fußgänger und Tourismus
+What: City water,作用：全城供水,作用：全城供水,คือ​อะไร: น้ำ​ประปา​ของ​เมือง,역할: 마을의 물,役割：町の水道,Qué es: agua del pueblo,Что даёт: вода города,Wat: water voor de stad,Was: Wasser für die Stadt
+farm yield and residential revenue,农场产量和住宅收入,農場產量和住宅收入,ผลผลิต​ฟาร์ม​และ​ราย​ได้​บ้าน​เช่า,농장 수확과 주택 수입,農場の収穫と住宅の収入,cosechas e ingresos de viviendas,урожай и доход с жилья,oogst en woninginkomsten,Ernte und Wohneinnahmen
+What: Public transport,作用：公共交通,作用：公共交通,คือ​อะไร: ขนส่ง​สาธารณะ,역할: 대중교통,役割：公共交通,Qué es: transporte público,Что даёт: транспорт,Wat: openbaar vervoer,Was: öffentlicher Verkehr
+tourism and Trade Harbor income,旅游和贸易港收入,旅遊和貿易港收入,การ​ท่อง​เที่ยว​และ​ราย​ได้ท่า​เรือ,관광과 무역항 수입,観光と貿易港の収入,turismo e ingresos del puerto,туризм и доход порта,toerisme en haveninkomsten,Tourismus und Hafeneinnahmen
+Tier 1 when built,建成 1 级时,建成 1 級時,เมื่อ​สร้าง​ขั้น 1,1단계 건설 시,1段階を建てると,Nivel 1 construido,Уровень 1 построен,Niveau 1 gebouwd,Stufe 1 gebaut
+Happiness baseline (no penalty),幸福度正常（无惩罚）,幸福度正常（無懲罰）,ความ​สุข​ปกติ (ไม่​ถูก​หัก),행복도 보통 (감점 없음),幸福度はふつう（減らない）,Felicidad normal (sin castigo),Обычное счастье (без штрафа),Normaal geluk (geen straf),Normales Glück (kein Abzug)
+Happiness baseline,幸福度正常,幸福度正常,ความ​สุข​ปกติ,행복도 보통,幸福度はふつう,Felicidad normal,Обычное счастье,Normaal geluk,Normales Glück
+Street Lamps ON,路灯亮起,路燈亮起,ไฟ​ถนน​เปิด,가로등 켜짐,街灯がつく,Farolas encendidas,Фонари горят,Straatlantaarns aan,Straßenlaternen an
+Night Market can open,夜市可以开张,夜市可以開張,ตลาด​กลาง​คืน​เปิด​ได้,야시장 개장 가능,夜市が開ける,El mercado nocturno puede abrir,Ночной рынок может открыться,Nachtmarkt kan open,Nachtmarkt kann öffnen
+If missing,没有时,沒有時,ถ้า​ไม่มี,없으면,ないと,Si falta,Без него,Zonder,Ohne
+Street Lamps OFF city-wide,全城路灯熄灭,全城路燈熄滅,ไฟ​ถนน​ดับ​ทั้ง​เมือง,마을 가로등 꺼짐,町じゅうの街灯が消える,Farolas apagadas en todo el pueblo,Фонари погаснут во всём городе,Alle straatlantaarns uit,Alle Straßenlaternen aus
+Night Market closed,夜市关闭,夜市關閉,ตลาด​กลาง​คืน​ปิด,야시장 휴업,夜市は休み,Mercado nocturno cerrado,Ночной рынок закрыт,Nachtmarkt dicht,Nachtmarkt geschlossen
+Happiness -{0}/day,幸福度 -{0}/天,幸福度 -{0}/天,ความ​สุข -{0}/​วัน,행복도 -{0}/일,幸福度 -{0}/日,Felicidad -{0}/día,Счастье -{0}/день,Geluk -{0}/dag,Glück -{0}/Tag
+Upgrade at building (after place),在建筑处升级（放置后）,在建筑處升級（放置後）,อัป​เกรด​ที่​ตัว​อาคาร (หลัง​วาง),건물에서 업그레이드 (배치 후),建物で強化（建てたあと）,Mejora en el edificio (ya colocado),Улучшение у здания (после постройки),Upgraden bij het gebouw (na plaatsen),Ausbau am Gebäude (nach dem Aufstellen)
+Upgrade at building,在建筑处升级,在建筑處升級,อัป​เกรด​ที่​ตัว​อาคาร,건물에서 업그레이드,建物で強化,Mejora en el edificio,Улучшение у здания,Upgraden bij het gebouw,Ausbau am Gebäude
++{0} Happiness,幸福度 +{0},幸福度 +{0},ความ​สุข +{0},행복도 +{0},幸福度 +{0},Felicidad +{0},Счастье +{0},Geluk +{0},Glück +{0}
++{0} Hap,幸福度 +{0},幸福度 +{0},ความ​สุข +{0},행복도 +{0},幸福度 +{0},Felicidad +{0},Счастье +{0},Geluk +{0},Glück +{0}
+Build: {0}G,建造：{0}G,建造：{0}G,ค่า​สร้าง: {0}G,건설: {0}G,建設：{0}G,Obra: {0}G,Стройка: {0}G,Bouw: {0}G,Bau: {0}G
+Total: {0}G,合计：{0}G,合計：{0}G,รวม: {0}G,합계: {0}G,合計：{0}G,Total: {0}G,Всего: {0}G,Totaal: {0}G,Gesamt: {0}G
+Build the Power Station and the Waste Center first,请先建发电站和垃圾处理中心,請先建發電站和垃圾處理中心,สร้าง​สถานี​ไฟฟ้า​และ​ศูนย์​จัดการ​ขยะ​ก่อน,먼저 발전소와 폐기물 센터를 지으세요,先に発電所とごみ処理センターを建てよう,Construye antes la central eléctrica y el centro de residuos,Сначала постройте электростанцию и центр переработки,Bouw eerst de energiecentrale en het afvalcentrum,Baue zuerst Kraftwerk und Abfallzentrum
+Build Power Station and Waste Center first.,请先建发电站和垃圾处理中心。,請先建發電站和垃圾處理中心。,สร้าง​สถานี​ไฟฟ้า​และ​ศูนย์​จัดการ​ขยะ​ก่อน,먼저 발전소와 폐기물 센터를 지으세요.,先に発電所とごみ処理センターを建てよう。,Construye antes la central eléctrica y el centro de residuos.,Сначала постройте электростанцию и центр переработки.,Bouw eerst de energiecentrale en het afvalcentrum.,Baue zuerst Kraftwerk und Abfallzentrum.
+Pedestrian,行人,行人,คน​เดิน​เท้า,행인,歩く人,Peatones,Прохожие,Voetgangers,Fußgänger
+Farm yield,农场产量,農場產量,ผลผลิต​ฟาร์ม,농장 수확,農場の収穫,Cosecha,Урожай,Oogst,Ernte
+Trade Harbor,贸易港,貿易港,ท่าเรือ​การ​ค้า,무역항,貿易港,Puerto comercial,Торговый порт,Handelshaven,Handelshafen
+Legendary fish +{0}%,传说鱼 +{0}%,傳說魚 +{0}%,ปลา​ตำนาน +{0}%,전설 물고기 +{0}%,伝説の魚 +{0}%,Pez legendario +{0}%,Легендарная рыба +{0}%,Legendarische vis +{0}%,Legendärer Fisch +{0}%
+Legendary fish rate +{0}%,传说鱼几率 +{0}%,傳說魚幾率 +{0}%,โอกาส​ได้​ปลา​ตำนาน +{0}%,전설 물고기 확률 +{0}%,伝説の魚の確率 +{0}%,Pez legendario +{0}%,Легендарная рыба +{0}%,Legendarische vis +{0}%,Legendärer Fisch +{0}%
+Press E — Utility building,按 E：公共设施,按 E：公共設施,กด E: อาคาร​สาธารณูปโภค,E: 공공시설,E：公共施設,Pulsa E: edificio de servicio,E — городская служба,Druk op E: voorziening,E: Versorgungsgebäude
+Night Market closed — build Power Station for 21:00–05:00,夜市关闭，建发电站后 21:00–05:00 开张,夜市關閉，建發電站後 21:00–05:00 開張,ตลาด​กลาง​คืน​ปิด สร้าง​สถานี​ไฟฟ้า​เพื่อ​เปิด 21:00–05:00,야시장 휴업. 발전소를 지으면 21:00–05:00 영업,夜市は休み。発電所を建てると 21:00–05:00 に開く,Mercado nocturno cerrado; con central eléctrica abre 21:00–05:00,Ночной рынок закрыт. С электростанцией работает 21:00–05:00,Nachtmarkt dicht; met een energiecentrale open 21:00–05:00,Nachtmarkt geschlossen; mit Kraftwerk offen 21:00–05:00
+Night Market open (21:00–05:00),夜市营业中（21:00–05:00）,夜市營業中（21:00–05:00）,ตลาด​กลาง​คืน​เปิด (21:00–05:00),야시장 영업 중 (21:00–05:00),夜市は営業中（21:00–05:00）,Mercado nocturno abierto (21:00–05:00),Ночной рынок открыт (21:00–05:00),Nachtmarkt open (21:00–05:00),Nachtmarkt offen (21:00–05:00)
+Upkeep: {0}G/day,维护费：{0}G/天,維護費：{0}G/天,ค่า​ดูแล: {0}G/​วัน,유지비: {0}G/일,維持費：{0}G/日,Mantenimiento: {0}G/día,Содержание: {0}G/день,Onderhoud: {0}G/dag,Unterhalt: {0}G/Tag
+Street lamps stay on,路灯保持明亮,路燈保持明亮,ไฟ​ถนน​ติด​ตลอด,가로등 유지,街灯はついたまま,Las farolas siguen encendidas,Фонари продолжают гореть,Straatlantaarns blijven aan,Straßenlaternen bleiben an
+Night Market eligible,可以开夜市,可以開夜市,เปิด​ตลาด​กลาง​คืน​ได้,야시장 가능,夜市が開ける,Mercado nocturno disponible,Ночной рынок доступен,Nachtmarkt mogelijk,Nachtmarkt möglich
+Night Market traffic x{0},夜市客流 x{0},夜市客流 x{0},ลูกค้า​ตลาด​กลาง​คืน x{0},야시장 손님 x{0},夜市の客 x{0},Clientes del mercado nocturno x{0},Гости ночного рынка x{0},Bezoekers nachtmarkt x{0},Nachtmarkt-Besucher x{0}
+Night power demand +{0}%,夜间用电 +{0}%,夜間用電 +{0}%,ใช้​ไฟ​กลาง​คืน +{0}%,밤 전력 사용 +{0}%,夜の電力 +{0}%,Consumo nocturno +{0}%,Ночной расход энергии +{0}%,Stroomverbruik 's nachts +{0}%,Strombedarf nachts +{0}%
+Pedestrian flow normal,行人正常,行人正常,คน​เดิน​เท้า​ตาม​ปกติ,행인 수 보통,歩く人はふつう,Peatones: lo normal,Прохожих как обычно,Normaal aantal voetgangers,Normal viele Fußgänger
+Pedestrian density x{0},行人数量 x{0},行人數量 x{0},จำนวน​คน​เดิน​เท้า x{0},행인 수 x{0},歩く人の数 x{0},Peatones x{0},Прохожих x{0},Voetgangers x{0},Fußgänger x{0}
+Residential revenue x{0},住宅收入 x{0},住宅收入 x{0},ราย​ได้​บ้าน​เช่า x{0},주택 수입 x{0},住宅の収入 x{0},Ingresos de viviendas x{0},Доход с жилья x{0},Woninginkomsten x{0},Wohneinnahmen x{0}
+Trade Harbor revenue x{0},贸易港收入 x{0},貿易港收入 x{0},ราย​ได้ท่า​เรือ x{0},무역항 수입 x{0},貿易港の収入 x{0},Ingresos del puerto x{0},Доход порта x{0},Haveninkomsten x{0},Hafeneinnahmen x{0}
+Pedestrian respawn +{0}%,行人更新 +{0}%,行人更新 +{0}%,คน​เดิน​เท้า​มา​เพิ่ม​เร็ว​ขึ้น {0}%,행인 등장 +{0}%,歩く人が増える +{0}%,Llegada de peatones +{0}%,Приток прохожих +{0}%,Nieuwe voetgangers +{0}%,Neue Fußgänger +{0}%
+Small Station,小型电站,小型電站,สถานี​ไฟฟ้า​เล็ก,소형 발전소,小さな発電所,Central pequeña,Малая станция,Kleine centrale,Kleines Kraftwerk
+Power Plant,大型发电厂,大型發電廠,โรง​ไฟฟ้า​ใหญ่,대형 발전소,大きな発電所,Gran central,Большая станция,Grote centrale,Großkraftwerk
+Trash Bins,垃圾桶,垃圾桶,ถัง​ขยะ,쓰레기통,ごみ箱,Cubos de basura,Мусорные баки,Vuilnisbakken,Mülltonnen
+Recycling Plant,回收厂,回收廠,โรง​รีไซเคิล,재활용 공장,リサイクル工場,Planta de reciclaje,Завод переработки,Recyclingfabriek,Recyclinganlage
+Water System,供水系统,供水系統,ระบบ​น้ำ,급수 시설,水道,Red de tuberías,Водная сеть,Waternet,Wassernetz
+Filtration Plant,净水厂,凈水廠,โรง​กรอง​น้ำ,정수장,浄水場,Planta depuradora,Очистная станция,Waterzuivering,Filteranlage
+Wagon Stop,马车站点,馬車站點,จุด​จอด​เกวียน,마차 정류장,馬車の停留所,Parada de carros,Стоянка повозок,Wagenhalte,Wagenhalt
+Coach Station,马车总站,馬車總站,สถานี​รถ​ม้า,역마차 역,駅馬車の駅,Estación de diligencias,Станция карет,Koetsstation,Kutschenstation
+Utility unavailable.,公共设施不可用。,公共設施不可用。,ใช้​งาน​ไม่​ได้,시설을 쓸 수 없습니다.,この施設は使えない。,Servicio no disponible.,Служба недоступна.,Voorziening niet beschikbaar.,Versorgung nicht verfügbar.
+Tier 0 — Not built,0 级，未建造,0 級，未建造,ขั้น 0 ยัง​ไม่​ได้​สร้าง,"0단계, 미건설",0段階、まだ建っていない,"Nivel 0, sin construir","Уровень 0, не построено","Niveau 0, niet gebouwd","Stufe 0, nicht gebaut"
+Build Tier 1: {0}G,建造 1 级：{0}G,建造 1 級：{0}G,สร้าง​ขั้น 1: {0}G,1단계 건설: {0}G,1段階を建てる：{0}G,Construir nivel 1: {0}G,Построить уровень 1: {0}G,Niveau 1 bouwen: {0}G,Stufe 1 bauen: {0}G
+Daily upkeep: {0}G/day,每日维护费：{0}G,每日維護費：{0}G,ค่า​ดูแล​ราย​วัน: {0}G/​วัน,하루 유지비: {0}G,維持費：{0}G/日,Mantenimiento: {0}G/día,Содержание: {0}G/день,Onderhoud: {0}G/dag,Unterhalt: {0}G/Tag
+Requires Phase {0}.,需要第 {0} 阶段。,需要第 {0} 階段。,ต้อง​ถึง​ช่วง​ที่ {0},{0}단계 필요.,第{0}段階が必要。,Requiere la fase {0}.,Нужна фаза {0}.,Fase {0} nodig.,Phase {0} nötig.
+Basic,基础,基礎,พื้น​ฐาน,기본,基本,Básico,Базовый,Basis,Einfach
+Synergy Bonus unlocked!,协同加成解锁！,協同加成解鎖！,ได้​โบนัส​คู่​แล้ว!,시너지 해금!,シナジー発生！,¡Sinergia conseguida!,Синергия открыта!,Synergie vrijgespeeld!,Synergie freigeschaltet!
+"(Rare, standard ATK cap applies)",（稀有，受攻击上限限制）,（稀有，受攻擊上限限制）,(หา​ยาก ใช้​เพดาน​โจมตี​ปกติ),"(희귀, 공격 상한 적용)",（レア、攻撃の上限あり）,"(rara, con el límite de ataque)","(редкая, действует предел атаки)","(zeldzaam, met aanvalslimiet)","(selten, mit Angriffsgrenze)"
+Building removed.,建筑已移走。,建筑已移走。,อาคาร​ถูก​ย้าย​ออก,건물이 치워졌습니다.,建物がなくなった。,Edificio retirado.,Здание убрано.,Gebouw weggehaald.,Gebäude entfernt.
+Repair building to restore synergy.,修理建筑以恢复协同加成。,修理建筑以恢復協同加成。,ซ่อม​อาคาร​เพื่อ​ให้​โบนัส​กลับ​มา,건물을 수리하면 시너지가 돌아옵니다.,建物を直すとシナジーがもどる。,Repara el edificio para recuperarla.,"Почините здание, чтобы вернуть её.",Repareer het gebouw om die terug te krijgen.,"Repariere das Gebäude, um sie zurückzuholen."
+Buildings too far apart.,建筑相距太远。,建筑相距太遠。,อาคาร​อยู่​ห่าง​กัน​เกิน​ไป,건물이 너무 멉니다.,建物が離れすぎている。,Edificios demasiado lejos.,Здания слишком далеко.,Gebouwen te ver uit elkaar.,Gebäude zu weit auseinander.
+Synergy ended.,协同加成结束。,協同加成結束。,โบนัส​คู่​หมด​แล้ว,시너지가 끝났습니다.,シナジーが終わった。,La sinergia terminó.,Синергия закончилась.,Synergie voorbij.,Synergie beendet.
+Synergy lost: {0} — {1},失去协同加成：{0}。{1},失去協同加成：{0}。{1},เสีย​โบนัส​คู่: {0} {1},시너지 상실: {0}. {1},シナジー消滅：{0}。{1},Sinergia perdida: {0}. {1},Синергия потеряна: {0}. {1},Synergie verloren: {0}. {1},Synergie verloren: {0}. {1}
+-- Season,-- 季节,-- 季節,-- ฤดู,-- 계절,-- 季節,-- Estación,-- Сезон,-- Seizoen,-- Jahreszeit
+-- Unknown,-- 未知,-- 未知,-- ไม่​ทราบ,-- 알 수 없음,-- 不明,-- Desconocido,-- Неизвестно,-- Onbekend,-- Unbekannt
+-- Day/Night,-- 昼夜,-- 晝夜,-- กลาง​วัน/​กลาง​คืน,-- 낮/밤,-- 昼/夜,-- Día/Noche,-- День/Ночь,-- Dag/Nacht,-- Tag/Nacht
+Sunny,晴天,晴天,แดด​ออก,맑음,晴れ,Soleado,Солнечно,Zonnig,Sonnig
+Cloudy,多云,多雲,เมฆมาก,흐림,くもり,Nublado,Облачно,Bewolkt,Bewölkt
+Rain,下雨,下雨,ฝนตก,비,雨,Lluvia,Дождь,Regen,Regen
+Drizzle,毛毛雨,毛毛雨,ฝน​ปรอย,이슬비,小雨,Llovizna,Морось,Motregen,Nieselregen
+Steady Rain,连绵的雨,連綿的雨,ฝน​ตก​ต่อ​เนื่อง,계속 비,しとしと雨,Lluvia constante,Затяжной дождь,Aanhoudende regen,Dauerregen
+Heavy Rain,大雨,大雨,ฝน​ตกหนัก,폭우,大雨,Lluvia fuerte,Ливень,Zware regen,Starkregen
+Storm,暴风雨,暴風雨,พายุ,폭풍,嵐,Tormenta,Буря,Storm,Sturm
+Scorching,酷热,酷熱,ร้อน​จัด,폭염,猛暑,Calor extremo,Зной,Snikheet,Glühend heiß
+Foggy,有雾,有霧,หมอก​ลง,안개,霧,Niebla,Туман,Mistig,Neblig
+Light Fog,薄雾,薄霧,หมอก​บาง,옅은 안개,うすい霧,Niebla ligera,Лёгкий туман,Lichte mist,Leichter Nebel
+Thick Fog,浓雾,濃霧,หมอก​หนา,짙은 안개,濃い霧,Niebla espesa,Густой туман,Dichte mist,Dichter Nebel
+Brisk,凉爽,涼爽,เย็น​สบาย,선선함,すずしい,Fresco,Свежо,Fris,Frisch
+Cool Breeze,凉风,涼風,ลม​เย็น,시원한 바람,すずしい風,Brisa fresca,Прохладный ветерок,Koel briesje,Kühle Brise
+Cold,寒冷,寒冷,หนาว,추움,寒い,Frío,Холодно,Koud,Kalt
+Freezing,严寒,嚴寒,หนาว​จัด,혹한,こおる寒さ,Helada,Мороз,IJskoud,Eiskalt
+Light Snow,小雪,小雪,หิมะ​โปรย,약한 눈,小雪,Nieve ligera,Лёгкий снег,Lichte sneeuw,Leichter Schnee
+Heavy Snow,大雪,大雪,หิมะ​ตกหนัก,폭설,大雪,Nevada,Снегопад,Zware sneeuw,Starker Schneefall
+Blood Moon tonight!,今晚是血月！,今晚是血月！,คืน​นี้​พระจันทร์​สี​เลือด!,오늘 밤은 붉은 달!,今夜は赤い月！,"¡Esta noche, luna de sangre!",Сегодня кровавая луна!,Vannacht bloedmaan!,Heute Nacht Blutmond!
+Monsters +{0}% Stats,怪物能力 +{0}%,怪物能力 +{0}%,มอน​ส​เตอร์​แกร่ง​ขึ้น +{0}%,몬스터 능력 +{0}%,モンスターの力 +{0}%,Monstruos +{0}%,Монстры сильнее на {0}%,Monsters +{0}%,Monster +{0}%
+Drop ×{0},掉落 ×{0},掉落 ×{0},ดรอป ×{0},드롭 ×{0},戦利品 ×{0},Botín ×{0},Добыча ×{0},Buit ×{0},Beute ×{0}
+Kappa appeared in the forest!,河童出现在森林里！,河童出現在森林裡！,กัป​ปะ​โผล่​มา​ใน​ป่า!,숲에 캇파가 나타났어요!,森にカッパが現れた！,¡Un kappa apareció en el bosque!,В лесу появился каппа!,Er is een kappa in het bos!,Ein Kappa ist im Wald!
+Bring a cucumber,带上黄瓜,帶上黃瓜,นำ​แตงกวา​ไป​ด้วย,오이를 가져가세요,きゅうりを持っていこう,Lleva un pepino,Возьмите огурец,Neem een komkommer mee,Nimm eine Gurke mit
+Night Festival!,夜间庆典！,夜間慶典！,เทศกาล​กลาง​คืน!,밤 축제!,夜祭り！,¡Festival nocturno!,Ночной праздник!,Nachtfeest!,Nachtfest!
+Tourists +{0},游客 +{0},遊客 +{0},นัก​ท่อง​เที่ยว +{0},관광객 +{0},観光客 +{0},Turistas +{0},Туристы +{0},Toeristen +{0},Touristen +{0}
+Tourism ×{0},旅游 ×{0},旅遊 ×{0},การ​ท่อง​เที่ยว ×{0},관광 ×{0},観光 ×{0},Turismo ×{0},Туризм ×{0},Toerisme ×{0},Tourismus ×{0}
+Crisis!,危机！,危機！,วิกฤต!,위기!,危機！,¡Crisis!,Кризис!,Crisis!,Krise!
+Pollution over the limit!,污染超标！,污染超標！,มลพิษ​เกิน​กำหนด!,오염 한도 초과!,汚染が限界をこえた！,¡Demasiada contaminación!,Загрязнение выше нормы!,Te veel vervuiling!,Zu viel Verschmutzung!
+Net Carbon: {0},净碳：{0},凈碳：{0},คาร์บอน​สุทธิ: {0},순탄소: {0},炭素の合計：{0},Carbono neto: {0},Чистый CO2: {0},Netto CO2: {0},CO2 netto: {0}
+TV — Daily Briefing,电视：每日新闻,電視：每日新聞,ทีวี: ข่าว​ประจำ​วัน,TV: 오늘의 소식,テレビ：今日のニュース,TV: noticias del día,ТВ: новости дня,TV: nieuws van vandaag,TV: Nachrichten des Tages
+E / ESC to close,E / ESC 关闭,E / ESC 關閉,E / ESC เพื่อ​ปิด,E / ESC: 닫기,E / ESC で閉じる,E / ESC para cerrar,E / ESC — закрыть,E / ESC om te sluiten,E / ESC zum Schließen
+Trash Can opened.,已打开垃圾桶。,已打開垃圾桶。,เปิด​ถัง​ขยะ​แล้ว,휴지통을 열었습니다.,ごみ箱を開いた。,Cubo de basura abierto.,Мусорный бак открыт.,Vuilnisbak open.,Mülleimer geöffnet.
+Trash Can closed.,已关闭垃圾桶。,已關閉垃圾桶。,ปิด​ถัง​ขยะ​แล้ว,휴지통을 닫았습니다.,ごみ箱を閉じた。,Cubo de basura cerrado.,Мусорный бак закрыт.,Vuilnisbak dicht.,Mülleimer geschlossen.
+Selected: none,已选：无,已選：無,เลือก: ยัง​ไม่​ได้​เลือก,선택: 없음,選んだもの：なし,Elegido: nada,Выбрано: ничего,Gekozen: niets,Gewählt: nichts
+Selected: {0},已选：{0},已選：{0},เลือก: {0},선택: {0},選んだもの：{0},Elegido: {0},Выбрано: {0},Gekozen: {0},Gewählt: {0}
+Qty: -,数量：-,數量：-,จำนวน: -,수량: -,数：-,Cant.: -,Кол-во: -,Aantal: -,Anzahl: -
+Qty: {0}/{1},数量：{0}/{1},數量：{0}/{1},จำนวน: {0}/{1},수량: {0}/{1},数：{0}/{1},Cant.: {0}/{1},Кол-во: {0}/{1},Aantal: {0}/{1},Anzahl: {0}/{1}
+Trash,丢弃,丟棄,ทิ้ง,버리기,捨てる,Tirar,Выбросить,Weggooien,Wegwerfen
+Yes,是,是,ใช่,예,はい,Sí,Да,Ja,Ja
+No,否,否,ไม่,아니요,いいえ,No,Нет,Nee,Nein
+No items in hero bag (I).,英雄背包（I）里没有物品。,英雄背包（I）裡沒有物品。,ไม่มี​ของ​ใน​กระเป๋า​ฮีโร่ (I),영웅 가방(I)에 물건이 없습니다.,英雄のかばん（I）は空っぽだ。,No hay objetos en la bolsa del héroe (I).,В сумке героя (I) ничего нет.,Er zit niets in de heldentas (I).,In der Heldentasche (I) ist nichts.
+No items in inventory.,没有物品。,沒有物品。,ไม่มี​ของ,물건이 없습니다.,何も持っていない。,No hay objetos.,Предметов нет.,Geen voorwerpen.,Keine Gegenstände.
+Choose,选择,選擇,เลือก,선택,選ぶ,Elegir,Выбрать,Kiezen,Wählen
+Discard {0}?,丢弃{0}？,丟棄{0}？,ทิ้ง{0}​ไหม?,{0}: 버릴까요?,{0}を捨てる？,¿Tirar {0}?,Выбросить: {0}?,{0} weggooien?,{0} wegwerfen?
+Discarded {0},已丢弃{0},已丟棄{0},ทิ้ง{0}​แล้ว,버림: {0},{0}を捨てた,Tirado: {0},Выброшено: {0},Weggegooid: {0},Weggeworfen: {0}
+Discard failed.,丢弃失败。,丟棄失敗。,ทิ้ง​ไม่​สำเร็จ,버리지 못했습니다.,捨てられなかった。,No se pudo tirar.,Не удалось выбросить.,Weggooien mislukt.,Wegwerfen misslungen.
+You owe me {0} G.,你欠我 {0} G。,你欠我 {0} G。,เจ้า​เป็น​หนี้​ข้า {0} G,너 나한테 {0} G 빚졌어.,俺に {0} G の借りがあるぞ。,Me debes {0} G.,За тобой долг: {0} G.,Je bent me {0} G schuldig.,Du schuldest mir {0} G.
+Later,稍后,稍後,ไว้​ทีหลัง,나중에,あとで,Luego,Позже,Later,Später
+1 day late,逾期 1 天,逾期 1 天,เกิน​กำหนด 1 วัน,1일 연체,1日おくれ,1 día de retraso,просрочка 1 день,1 dag te laat,1 Tag zu spät
+{0} days late,逾期 {0} 天,逾期 {0} 天,เกิน​กำหนด {0} วัน,{0}일 연체,{0}日おくれ,{0} días de retraso,просрочка: {0} дн.,{0} dagen te laat,{0} Tage zu spät
+HAHAHAHA!,哈哈哈哈！,哈哈哈哈！,ฮ่า​ฮ่า​ฮ่า​ฮ่า!,하하하하!,ハハハハ！,¡JAJAJAJA!,ХА-ХА-ХА!,HAHAHAHA!,HAHAHAHA!
+Player not found.,找不到玩家。,找不到玩家。,ไม่​พบ​ผู้​เล่น,플레이어를 찾을 수 없습니다.,プレイヤーが見つからない。,No se encuentra al jugador.,Игрок не найден.,Speler niet gevonden.,Spieler nicht gefunden.
+Loan denied — check Console for [LoanShark] details.,贷款被拒绝。,貸款被拒絕。,กู้​ไม่​ผ่าน,대출이 거절됐습니다.,借りられなかった。,Préstamo rechazado.,В займе отказано.,Lening geweigerd.,Kredit abgelehnt.
+Ledger not ready — wait for bootstrap.,账本尚未就绪，请稍候。,賬本尚未就緒，請稍候。,สมุด​บัญชี​ยัง​ไม่​พร้อม รอ​สัก​ครู่,장부 준비 중입니다. 잠시 기다리세요.,帳簿の準備中。少し待とう。,Libro de cuentas no listo; espera un momento.,"Учётная книга не готова, подождите.","Kasboek nog niet klaar, even wachten.","Kassenbuch noch nicht bereit, bitte warten."
+"This shop does not offer Ape loans. Exit (E at door), return to CityIndoor, and enter the orange shop labeled ""APE LOAN (E)"" (not blue shop doors).",这家店不提供 Ape 贷款。请出门（门口按 E），进入写着“APE LOAN”的橙色店铺。,這家店不提供 Ape 貸款。請出門（門口按 E），進入寫著“APE LOAN”的橙色店鋪。,ร้าน​นี้​ไม่มี​เงิน​กู้​ของ Ape ออก​จาก​ร้าน (E ที่​ประตู) แล้ว​เข้า​ร้าน​สี​ส้ม​ที่​มี​ป้าย “APE LOAN”,이 가게에서는 Ape 대출을 하지 않습니다. 문(E)으로 나가 “APE LOAN” 간판의 주황색 가게로 가세요.,この店では Ape の借金はできない。ドア（E）から出て、「APE LOAN」のオレンジ色の店に入ろう。,Aquí no hay préstamos de Ape. Sal (E en la puerta) y entra en la tienda naranja con el cartel «APE LOAN».,Здесь не дают займы Ape. Выйдите (E у двери) и зайдите в оранжевую лавку с вывеской «APE LOAN».,Hier leent Ape geen geld uit. Ga naar buiten (E bij de deur) en loop de oranje winkel “APE LOAN” in.,Hier gibt es keine Kredite von Ape. Geh hinaus (E an der Tür) und in den orangen Laden „APE LOAN“.
+No seed found,没有种子,沒有種子,ไม่​พบ​เมล็ด,씨앗 없음,種がない,No hay semillas,Семян нет,Geen zaad,Keine Samen
+Add seed items,请先准备种子,請先準備種子,เพิ่ม​เมล็ด​ก่อน,씨앗을 넣으세요,種を用意しよう,Consigue semillas,Добавьте семена,Zorg voor zaad,Besorge Samen
+then try again,然后再试一次,然後再試一次,แล้ว​ลอง​ใหม่,그런 다음 다시,それからもう一度,y vuelve a intentarlo,и попробуйте снова,en probeer het weer,und versuche es erneut
+No seed found in bag.,背包里没有种子。,背包裡沒有種子。,ไม่มี​เมล็ด​ใน​กระเป๋า,가방에 씨앗이 없습니다.,かばんに種がない。,No hay semillas en la bolsa.,В сумке нет семян.,Geen zaad in de tas.,Keine Samen in der Tasche.
+Select Seed (Bag),选择种子（背包）,選擇種子（背包）,เลือก​เมล็ด (กระเป๋า),씨앗 고르기 (가방),種を選ぶ（かばん）,Elige semilla (bolsa),Выберите семена (сумка),Kies zaad (tas),Samen wählen (Tasche)
+Plant All,全部种下,全部種下,ปลูก​ทั้งหมด,모두 심기,ぜんぶ植える,Plantar todo,Посадить всё,Alles planten,Alles pflanzen
+Water All,全部浇水,全部澆水,รดน้ำ​ทั้งหมด,모두 물 주기,ぜんぶ水やり,Regar todo,Полить всё,Alles water geven,Alles gießen
+Harvest All,全部收获,全部收穫,เก็บ​เกี่ยว​ทั้งหมด,모두 수확,ぜんぶ収穫,Cosechar todo,Собрать всё,Alles oogsten,Alles ernten
+Unknown Seed,未知种子,未知種子,เมล็ด​ไม่​ทราบ​ชนิด,알 수 없는 씨앗,不明な種,Semilla desconocida,Неизвестные семена,Onbekend zaad,Unbekannte Samen
+Back to Warehouse,返回仓库,返回倉庫,กลับ​ไป​ที่​โกดัง,창고로,倉庫にもどる,Volver al almacén,Назад на склад,Terug naar magazijn,Zurück zum Lager
+No seed selected.,未选择种子。,未選擇種子。,ยัง​ไม่​ได้​เลือก​เมล็ด,씨앗을 고르지 않았습니다.,種を選んでいない。,No has elegido semilla.,Семена не выбраны.,Geen zaad gekozen.,Keine Samen gewählt.
+Planted {0}: {1},已种下{0}：{1},已種下{0}：{1},ปลูก{0}​แล้ว: {1},{0} 심음: {1},{0}を植えた：{1},Plantado: {0} ({1}),Посажено: {0} ({1}),Geplant: {0} ({1}),Gepflanzt: {0} ({1})
+Systems initialized,准备就绪,準備就緒,พร้อม​แล้ว,준비 완료,準備ができた,Todo listo,Всё готово,Alles klaar,Alles bereit
+(No inventory system),（没有背包）,（沒有背包）,(ไม่มี​กระเป๋า),(가방 없음),（かばんなし）,(sin bolsa),(нет сумки),(geen tas),(keine Tasche)
+Category,类别,類別,หมวด,종류,種類,Categoría,Категория,Soort,Art
+Grade,等级,等級,เกรด,등급,ランク,Grado,Ранг,Rang,Rang
+Any,任意,任意,ทุก​ฤดู,아무 때,いつでも,Cualquiera,Любой,Elk,Beliebig
+Celebration,庆祝,慶祝,ฉลอง,축하,お祝い,Celebración,Праздник,Feest,Feier
+Announcement,公告,公告,ประกาศ,공지,お知らせ,Anuncio,Объявление,Mededeling,Mitteilung
+Missing materials — check hero bag (I). Shift+W adds mats to hero + merchant.,材料不足，请查看英雄背包（I）。,材料不足，請查看英雄背包（I）。,วัตถุดิบ​ไม่​พอ ดู​ใน​กระเป๋า​ฮีโร่ (I),재료 부족. 영웅 가방(I)을 확인하세요.,材料が足りない。英雄のかばん（I）を見よう。,Faltan materiales: mira la bolsa del héroe (I).,Не хватает материалов: проверьте сумку героя (I).,Er missen materialen: kijk in de heldentas (I).,Es fehlen Materialien: Sieh in die Heldentasche (I).
+No food recipes.,没有食物配方。,沒有食物配方。,ไม่มี​สูตร​อาหาร,음식 레시피가 없습니다.,食べ物のレシピがない。,No hay recetas de comida.,Нет рецептов еды.,Geen recepten voor eten.,Keine Essensrezepte.
+No weapon/equipment recipes.,没有武器或装备配方。,沒有武器或裝備配方。,ไม่มี​สูตร​อาวุธ​หรือ​อุปกรณ์,무기·장비 레시피가 없습니다.,武器や装備のレシピがない。,No hay recetas de armas ni equipo.,Нет рецептов оружия и снаряжения.,Geen recepten voor wapens of uitrusting.,Keine Rezepte für Waffen oder Ausrüstung.
+Cannot craft.,无法制作。,無法製作。,ครา​ฟ​ไม่​ได้,제작할 수 없습니다.,作れない。,No se puede fabricar.,Создать нельзя.,Kan niet gemaakt worden.,Herstellung nicht möglich.
+Craft failed.,制作失败。,製作失敗。,ครา​ฟ​ไม่​สำเร็จ,제작 실패.,作れなかった。,No se pudo fabricar.,Не удалось создать.,Maken mislukt.,Herstellung misslungen.
+Could not equip — check merchant inventory (ItemDB slot: {0}).,无法装备（{0}）。,無法裝備（{0}）。,สวม​ไม่​ได้ ({0}),착용할 수 없습니다 ({0}).,装備できない（{0}）。,No se puede equipar ({0}).,Нельзя надеть ({0}).,Kan niet aangetrokken worden ({0}).,Kann nicht angelegt werden ({0}).
+(Heart event {0} — no text defined.),（爱心事件 {0}）,（愛心事件 {0}）,(เหตุการณ์​หัวใจ {0}),(하트 이벤트 {0}),（ハートの出来事 {0}）,(Evento de corazón {0}),(Событие сердец {0}),(Hartgebeurtenis {0}),(Herzereignis {0})
+Daily Summary Ready,每日总结已备好,每日總結已備好,สรุป​ประจำ​วัน​พร้อม​แล้ว,하루 정산 준비 완료,一日のまとめができました,Resumen diario listo,Итоги дня готовы,Dagoverzicht klaar,Tagesübersicht bereit

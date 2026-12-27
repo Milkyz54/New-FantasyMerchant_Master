@@ -1,0 +1,97 @@
+﻿en,zh-Hans,zh-Hant,th,ko,ja,es,ru,nl,de
+Fantasy Merchant,Fantasy Merchant,Fantasy Merchant,Fantasy Merchant,Fantasy Merchant,Fantasy Merchant,Fantasy Merchant,Fantasy Merchant,Fantasy Merchant,Fantasy Merchant
+A merchant's journey begins…,商人的旅程开始了……,商人的旅程開始了……,เส้น​ทาง​นัก​ค้าขาย​เริ่ม​ต้น​แล้ว…,상인의 여정이 시작됩니다…,商人の旅がはじまる……,Un mercader inicia su viaje…,Путь торговца начинается…,De reis van een koopman begint…,Eine Händlerreise beginnt…
+New Game,新游戏,新遊戲,เริ่ม​เกม​ใหม่,새 게임,はじめから,Nueva partida,Новая игра,Nieuw spel,Neues Spiel
+Play The Old One,继续旧存档,繼續舊存檔,เล่น​เซฟ​เดิม,이어하기,つづきから,Continuar partida,Продолжить,Verder spelen,Weiterspielen
+Continue,继续,繼續,เล่น​ต่อ,계속하기,つづける,Continuar,Продолжить,Doorgaan,Weiter
+No old save found yet.,还没有旧存档。,還沒有舊存檔。,ยัง​ไม่มี​เซฟ​เดิม,저장된 게임이 없습니다.,セーブデータはまだありません。,Sin partidas guardadas.,Сохранений пока нет.,Er is nog geen opgeslagen spel.,Noch kein Spielstand.
+Start Adventure,开始冒险,開始冒險,เริ่ม​ผจญ​ภัย,모험 시작,冒険をはじめる,Empezar la aventura,Начать приключение,Begin het avontuur,Abenteuer beginnen
+Start adventure!,开始冒险！,開始冒險！,เริ่ม​ผจญ​ภัย!,모험 시작!,冒険をはじめよう！,¡A la aventura!,В путь!,Begin het avontuur!,Auf ins Abenteuer!
+Language,语言,語言,ภาษา,언어,言語,Idioma,Язык,Taal,Sprache
+This language,简体中文,繁體中文,ไทย,한국어,日本語,Español,Русский,Nederlands,Deutsch
+Paused,已暂停,已暫停,หยุด​เกม​ชั่วคราว,일시정지,ポーズ,En pausa,Пауза,Gepauzeerd,Pause
+Resume,继续游戏,繼續遊戲,เล่น​ต่อ,계속하기,ゲームにもどる,Reanudar,Продолжить,Hervatten,Fortsetzen
+Recipe Book,配方书,配方書,ตำรา​สูตร,레시피 책,レシピ帳,Recetario,Книга рецептов,Receptenboek,Rezeptbuch
+Shortcut Keys,快捷键,快捷鍵,ปุ่ม​ลัด,단축키,ショートカットキー,Teclas de acceso rápido,Горячие клавиши,Sneltoetsen,Tastenkürzel
+Settings,设置,設定,ตั้ง​ค่า,설정,設定,Ajustes,Настройки,Instellingen,Einstellungen
+Save & Quit,保存并退出,儲存並退出,บันทึก​และ​ออก,저장하고 나가기,セーブして終わる,Guardar y salir,Сохранить и выйти,Opslaan en stoppen,Speichern & beenden
+Saving...,正在保存……,正在儲存……,กำลัง​บันทึก...,저장 중...,セーブ中……,Guardando...,Сохранение...,Bezig met opslaan...,Speichert...
+Saved,已保存,已儲存,บันทึก​แล้ว,저장됨,セーブしました,Guardado,Сохранено,Opgeslagen,Gespeichert
+Sound,声音,聲音,เสียง,소리,サウンド,Sonido,Звук,Geluid,Ton
+Off,关,關,ปิด,끔,オフ,No,Выкл.,Uit,Aus
+On,开,開,เปิด,켬,オン,Sí,Вкл.,Aan,An
+Done,已完成,已完成,เสร็จ​แล้ว,완료,完了,Hecho,Готово,Klaar,Fertig
+Back,返回,返回,กลับ,뒤로,もどる,Volver,Назад,Terug,Zurück
+View distance,视野距离,視野距離,ระยะ​มุม​มอง,시야 거리,視点の距離,Distancia de vista,Дальность обзора,Kijkafstand,Sichtweite
+Nearest,最近,最近,ใกล้​ที่สุด,가장 가깝게,最も近い,La más cercana,Ближе всего,Dichtstbij,Am nächsten
+Nearer,更近,更近,ใกล้​มาก,더 가깝게,かなり近い,Más cerca,Ближе,Dichterbij,Näher
+Near,近,近,ใกล้,가깝게,近い,Cerca,Близко,Dichtbij,Nah
+A bit nearer,稍近,稍近,ใกล้​ขึ้น​นิด​หน่อย,조금 가깝게,少し近い,Un poco más cerca,Чуть ближе,Iets dichterbij,Etwas näher
+Usual,标准,標準,ปกติ,보통,ふつう,Normal,Обычная,Normaal,Normal
+Further,更远,更遠,ไกล​ขึ้น,더 멀리,遠い,Más lejos,Дальше,Verder,Weiter weg
+Furthest,最远,最遠,ไกล​ที่สุด,가장 멀리,最も遠い,La más lejana,Дальше всего,Verst,Am weitesten
+Full screen,全屏,全屏,เต็ม​จอ,전체 화면,フルスクリーン,Pantalla completa,Полный экран,Volledig scherm,Vollbild
+Small map,小地图,小地圖,แผนที่​ย่อ,미니맵,ミニマップ,Minimapa,Миникарта,Minikaart,Minikarte
+Tutorial tips,教学提示,教學提示,คำ​แนะนำ​สอน​เล่น,튜토리얼 도움말,チュートリアル,Consejos del tutorial,Подсказки,Speltips,Spieltipps
+Controls,操作,操作,ปุ่ม​ควบคุม,조작,操作,Controles,Управление,Besturing,Steuerung
+Walk,移动,移動,เดิน,이동,歩く,Andar,Идти,Lopen,Gehen
+Attack,攻击,攻擊,โจมตี,공격,攻撃,Atacar,Атаковать,Aanvallen,Angreifen
+"Use, open, pick up",使用、打开、拾取,使用、打開、拾取,ใช้ เปิด เก็บ​ของ,"사용, 열기, 줍기",使う・開ける・拾う,"Usar, abrir, recoger","Взять, открыть, применить","Gebruiken, openen, oprapen","Benutzen, öffnen, nehmen"
+Talk,交谈,交談,พูด​คุย,대화,話す,Hablar,Говорить,Praten,Reden
+"Give a gift, fish",送礼、钓鱼,送禮、釣魚,ให้​ของ​ขวัญ ตก​ปลา,"선물하기, 낚시",贈り物、釣り,"Regalar, pescar","Подарить, рыбачить","Cadeau geven, vissen","Schenken, angeln"
+Bag,背包,背包,กระเป๋า,가방,かばん,Bolsa,Сумка,Tas,Tasche
+Equipment,装备,裝備,อุปกรณ์​สวม​ใส่,장비,装備,Equipo,Снаряжение,Uitrusting,Ausrüstung
+Swap hero,更换英雄,更換英雄,สลับ​ฮีโร่,영웅 교체,英雄の交代,Cambiar de héroe,Сменить героя,Van held wisselen,Held wechseln
+Recipe book,配方书,配方書,ตำรา​สูตร,레시피 책,レシピ帳,Recetario,Книга рецептов,Receptenboek,Rezeptbuch
+"Crafting bench, when near",制作台（在附近时）,製作臺（在附近時）,โต๊ะ​ครา​ฟ (เมื่อ​อยู่​ใกล้),작업대 (가까이 있을 때),作業台（近くにいるとき）,"Mesa de trabajo, si está cerca","Верстак, если он рядом","Werkbank, als je dichtbij bent","Werkbank, wenn sie nah ist"
+Farm decorations,农场装饰,農場裝飾,ของ​แต่ง​ฟาร์ม,농장 장식,農場の飾り,Adornos de la granja,Украшения фермы,Boerderijversiering,Hofdekoration
+Friends,好友,好友,เพื่อน,친구,友だち,Amigos,Друзья,Vrienden,Freunde
+City,城市,城市,เมือง,도시,まち,Ciudad,Город,Stad,Stadt
+Ledger,账本,賬本,สมุด​บัญชี,장부,帳簿,Libro de cuentas,Учётная книга,Kasboek,Kassenbuch
+Sit and rest,坐下休息,坐下休息,นั่ง​พัก,앉아서 쉬기,座って休む,Sentarse a descansar,Сесть и отдохнуть,Zitten en rusten,Hinsetzen und ausruhen
+Propose marriage,求婚,求婚,ขอ​แต่งงาน,청혼하기,プロポーズする,Pedir matrimonio,Сделать предложение,Ten huwelijk vragen,Heiratsantrag machen
+Borrow from Ape,向 Ape 借钱,向 Ape 借錢,กู้​เงิน​จาก Ape,Ape에게 돈 빌리기,Ape からお金を借りる,Pedir un préstamo a Ape,Занять у Ape,Geld lenen van Ape,Bei Ape Geld leihen
+Mouse wheel,鼠标滚轮,滑鼠滾輪,ลูก​กลิ้ง​เมาส์,마우스 휠,マウスホイール,Rueda del ratón,Колесо мыши,Muiswiel,Mausrad
+Look closer or further,拉近或拉远视野,拉近或拉遠視野,ซูม​เข้า​หรือ​ออก,"시야 확대, 축소",視点を近く、遠く,Acercar o alejar la vista,Ближе или дальше,Dichterbij of verder kijken,Näher oder weiter blicken
+Hold and drag,按住拖动,按住拖動,กด​ค้าง​แล้ว​ลาก,누른 채 끌기,押したまま動かす,Arrastrar,Зажать и тянуть,Slepen,Halten und ziehen
+Move a window,移动窗口,移動窗口,เลื่อน​หน้าต่าง,창 옮기기,ウィンドウを動かす,Mover una ventana,Передвинуть окно,Een venster verplaatsen,Fenster verschieben
+All the shortcut keys,查看全部快捷键,查看全部快捷鍵,ดู​ปุ่ม​ลัด​ทั้งหมด,모든 단축키 보기,キー操作の一覧,Todas las teclas,Все горячие клавиши,Alle sneltoetsen,Alle Tastenkürzel
+"Close, or this menu",关闭，或打开本菜单,關閉，或打開本選單,ปิด หรือ​เปิด​เมนู​นี้,닫기 또는 이 메뉴,閉じる、またはこのメニュー,"Cerrar, o este menú",Закрыть или это меню,"Sluiten, of dit menu",Schließen oder dieses Menü
+On foot,步行时,步行時,ตอน​เดิน,걸어 다닐 때,歩いているとき,A pie,На ногах,Te voet,Zu Fuß
+Walk (arrow keys too),移动（方向键也可以）,移動（方向鍵也可以）,เดิน (ใช้​ปุ่ม​ลูก​ศร​ก็ได้),이동 (방향키도 가능),歩く（矢印キーでも）,Andar (también con flechas),Идти (можно стрелками),Lopen (ook met pijltjes),Gehen (auch Pfeiltasten)
+"Use, open or pick up",使用、打开或拾取,使用、打開或拾取,ใช้ เปิด หรือ​เก็บ​ของ,"사용, 열기, 줍기",使う・開ける・拾う,"Usar, abrir o recoger","Взять, открыть, применить","Gebruiken, openen, oprapen","Benutzen, öffnen, nehmen"
+Give a gift,送礼,送禮,ให้​ของ​ขวัญ,선물하기,贈り物をする,Hacer un regalo,Подарить подарок,Een cadeau geven,Etwas schenken
+"Sit and rest, or get up",坐下休息或起身,坐下休息或起身,นั่ง​พัก หรือ​ลุก​ขึ้น,"앉아서 쉬기, 일어나기",座って休む、立つ,Sentarse o levantarse,Сесть или встать,"Zitten, of weer opstaan",Hinsetzen oder aufstehen
+Borrow gold from Ape,向 Ape 借金币,向 Ape 借金幣,กู้​ทอง​จาก Ape,Ape에게 골드 빌리기,Ape からゴールドを借りる,Pedir oro prestado a Ape,Занять золото у Ape,Goud lenen van Ape,Bei Ape Gold leihen
+See as far as usual,恢复标准视野,恢復標準視野,กลับ​ไป​ระยะ​ปกติ,시야를 보통으로,視点をふつうに戻す,Vista normal,Обычный обзор,Normale kijkafstand,Normale Sichtweite
+At the lake,在湖边,在湖邊,ที่​ทะเลสาบ,호숫가에서,湖で,En el lago,На озере,Bij het meer,Am See
+Cast the line,抛竿,拋竿,เหวี่ยง​เบ็ด,낚싯줄 던지기,釣り糸を投げる,Lanzar el sedal,Забросить удочку,De hengel uitwerpen,Angel auswerfen
+Pull in the green,指针在绿色处时收竿,指針在綠色處時收竿,ดึง​ตอน​อยู่​ใน​ช่อง​สี​เขียว,초록 칸에서 당기기,緑のところで引く,Tirar en la zona verde,Тянуть в зелёной зоне,Ophalen in het groen,Im grünen Bereich ziehen
+Stop fishing,停止钓鱼,停止釣魚,เลิก​ตก​ปลา,낚시 그만두기,釣りをやめる,Dejar de pescar,Закончить рыбалку,Stoppen met vissen,Angeln beenden
+In a story,剧情中,劇情中,ใน​ฉาก​เนื้อ​เรื่อง,이야기 장면에서,物語の場面で,En una escena,Во время истории,In een verhaal,In einer Geschichte
+Go on,继续,繼續,ไป​ต่อ,넘기기,先へ進む,Seguir,Дальше,Verder,Weiter
+Skip,跳过,跳過,ข้าม,건너뛰기,スキップ,Saltar,Пропустить,Overslaan,Überspringen
+Windows,窗口,窗口,หน้าต่าง,창,ウィンドウ,Ventanas,Окна,Vensters,Fenster
+"Decorations, farm and home",装饰（农场和家）,裝飾（農場和家）,ของ​แต่ง​ฟาร์ม​และ​บ้าน,장식 (농장과 집),飾り（農場と家）,"Adornos, granja y casa",Украшения: ферма и дом,"Versiering, boerderij en huis","Dekoration, Hof und Haus"
+This page,本页面,本頁面,หน้า​นี้,이 페이지,このページ,Esta página,Эта страница,Deze pagina,Diese Seite
+"Close, or open the menu",关闭，或打开菜单,關閉，或打開選單,ปิด หรือ​เปิด​เมนู,닫기 또는 메뉴 열기,閉じる、またはメニュー,Cerrar o abrir el menú,Закрыть или открыть меню,"Sluiten, of het menu openen",Schließen oder Menü öffnen
+Hold and drag: move it,按住拖动：移动窗口,按住拖動：移動窗口,กด​ค้าง​แล้ว​ลาก: เลื่อน,누른 채 끌기: 옮기기,押したまま動かす：移動,Mantener y arrastrar: mover,Зажать и тянуть: сдвинуть,Vasthouden en slepen: verplaatsen,Halten und ziehen: verschieben
+Placing a building,放置建筑时,放置建筑時,ตอน​วาง​อาคาร,건물 배치할 때,建物を置くとき,Al colocar un edificio,Установка здания,Een gebouw plaatsen,Ein Gebäude aufstellen
+Put it there,放在那里,放在那裡,วาง​ตรง​นั้น,그곳에 놓기,そこに置く,Ponerlo ahí,Поставить сюда,Daar neerzetten,Dort hinstellen
+Back into the bag,放回背包,放回背包,เก็บ​กลับ​เข้า​กระเป๋า,가방에 다시 넣기,かばんに戻す,Devolverlo a la bolsa,Вернуть в сумку,Terug in de tas,Zurück in die Tasche
+With the mouse,使用鼠标,使用滑鼠,ใช้​เมาส์,마우스로,マウスで,Con el ratón,Мышью,Met de muis,Mit der Maus
+Bag: see what it is,背包：查看物品,背包：查看物品,กระเป๋า: ดู​ราย​ละเอียด,가방: 살펴보기,かばん：くわしく見る,Bolsa: ver qué es,Сумка: рассмотреть,Tas: bekijken wat het is,Tasche: ansehen
+"Bag: hold, wear or place it",背包：手持、穿戴或放置,背包：手持、穿戴或放置,กระเป๋า: ถือ สวม หรือ​วาง,"가방: 들기, 입기, 놓기",かばん：持つ・着る・置く,"Bolsa: empuñar, vestir o colocar","Сумка: взять, надеть, поставить","Tas: vasthouden, dragen, plaatsen","Tasche: halten, tragen, stellen"
+"Bag: eat it, if it is food",背包：食用（食物）,背包：食用（食物）,กระเป๋า: กิน ถ้า​เป็น​อาหาร,가방: 먹기 (음식일 때),かばん：食べる（食べ物）,"Bolsa: comerlo, si es comida","Сумка: съесть, если это еда","Tas: opeten, als het eten is","Tasche: essen, wenn es Essen ist"
+Shop: see what it is,商店：查看物品,商店：查看物品,ร้าน​ค้า: ดู​ราย​ละเอียด,상점: 살펴보기,店：くわしく見る,Tienda: ver qué es,Лавка: рассмотреть,Winkel: bekijken wat het is,Laden: ansehen
+At Robin's: see what it is,Robin 的店：查看物品,Robin 的店：查看物品,ร้าน Robin: ดู​ราย​ละเอียด,Robin의 가게: 살펴보기,Robin の店：くわしく見る,En lo de Robin: ver qué es,У Robin: рассмотреть,Bij Robin: bekijken wat het is,Bei Robin: ansehen
+"Wardrobe: put in, take out",衣柜：放入、取出,衣櫃：放入、取出,ตู้​เสื้อผ้า: เก็บ หยิบ,"옷장: 넣기, 꺼내기",衣装だんす：しまう・出す,"Armario: guardar, sacar","Шкаф: положить, достать","Kledingkast: erin, eruit","Schrank: einräumen, nehmen"
+Crop or building: how it is,作物或建筑：查看状况,作物或建筑：查看狀況,พืช​หรือ​อาคาร: ดู​สภาพ,"작물, 건물: 상태 보기",作物や建物：様子を見る,Cultivo o edificio: su estado,Посев или здание: состояние,Gewas of gebouw: hoe het ermee is,"Feld, Gebäude: Zustand"
+Turn it,旋转,旋轉,หมุน,돌리기,回す,Girarlo,Повернуть,Draaien,Drehen
+With a shovel: take it away,用铲子：拆除,用鏟子：拆除,ถ้า​ถือ​พลั่ว: รื้อ​ออก,삽으로: 치우기,シャベルで：片づける,Con una pala: quitarlo,Лопатой: убрать,Met een schep: weghalen,Mit der Schaufel: entfernen
+Furniture at home,家中的家具,家中的家具,เฟอร์นิเจอร์​ใน​บ้าน,집 안 가구,家の家具,Muebles en casa,Мебель дома,Meubels in huis,Möbel zu Hause
+"Pick it up, put it down",拿起、放下,拿起、放下,ยก​ขึ้น วาง​ลง,"들기, 놓기",持ち上げる、置く,"Levantarlo, dejarlo","Поднять, поставить","Oppakken, neerzetten","Aufheben, abstellen"
+Put it away,收起来,收起來,เก็บ​เข้า​คลัง,치워 두기,しまう,Guardarlo,Убрать,Opbergen,Wegräumen
+Click,点击,點擊,คลิก,클릭,クリック,Clic,Щелчок,Klik,Klick
+Space,空格,空格,Space,스페이스,スペース,Espacio,Пробел,Spatie,Leertaste
+Home​,Home,Home,Home,Home,Home,Inicio,Home,Home,Pos1

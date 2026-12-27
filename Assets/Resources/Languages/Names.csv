@@ -1,0 +1,33 @@
+﻿en,zh-Hans,zh-Hant,th,ko,ja,es,ru,nl,de
+Puri,Puri,Puri,Puri,Puri,Puri,Puri,Puri,Puri,Puri
+Marisa,Marisa,Marisa,Marisa,Marisa,Marisa,Marisa,Marisa,Marisa,Marisa
+Marin,Marin,Marin,Marin,Marin,Marin,Marin,Marin,Marin,Marin
+Namisa,Namisa,Namisa,Namisa,Namisa,Namisa,Namisa,Namisa,Namisa,Namisa
+Ayumi,Ayumi,Ayumi,Ayumi,Ayumi,Ayumi,Ayumi,Ayumi,Ayumi,Ayumi
+Mawinie,Mawinie,Mawinie,Mawinie,Mawinie,Mawinie,Mawinie,Mawinie,Mawinie,Mawinie
+Zincrae,Zincrae,Zincrae,Zincrae,Zincrae,Zincrae,Zincrae,Zincrae,Zincrae,Zincrae
+Niko,Niko,Niko,Niko,Niko,Niko,Niko,Niko,Niko,Niko
+Astra,Astra,Astra,Astra,Astra,Astra,Astra,Astra,Astra,Astra
+Rawin,Rawin,Rawin,Rawin,Rawin,Rawin,Rawin,Rawin,Rawin,Rawin
+Set,Set,Set,Set,Set,Set,Set,Set,Set,Set
+Ape,Ape,Ape,Ape,Ape,Ape,Ape,Ape,Ape,Ape
+Tina,Tina,Tina,Tina,Tina,Tina,Tina,Tina,Tina,Tina
+Millie,Millie,Millie,Millie,Millie,Millie,Millie,Millie,Millie,Millie
+Vitra,Vitra,Vitra,Vitra,Vitra,Vitra,Vitra,Vitra,Vitra,Vitra
+Roy,Roy,Roy,Roy,Roy,Roy,Roy,Roy,Roy,Roy
+Robin,Robin,Robin,Robin,Robin,Robin,Robin,Robin,Robin,Robin
+Amberlake,Amberlake,Amberlake,Amberlake,Amberlake,Amberlake,Amberlake,Amberlake,Amberlake,Amberlake
+{0} x{1},{0} x{1},{0} x{1},{0} x{1},{0} x{1},{0} x{1},{0} x{1},{0} x{1},{0} x{1},{0} x{1}
+{0} ×{1},{0} ×{1},{0} ×{1},{0} ×{1},{0} ×{1},{0} ×{1},{0} ×{1},{0} ×{1},{0} ×{1},{0} ×{1}
+{0} x {1},{0} x {1},{0} x {1},{0} x {1},{0} x {1},{0} x {1},{0} x {1},{0} x {1},{0} x {1},{0} x {1}
+Robin (Construction),Robin（建造）,Robin（建造）,Robin (ก่อสร้าง),Robin (건축),Robin（建築）,Robin (construcción),Robin (стройка),Robin (bouw),Robin (Bau)
+E Open Shop,E 打开商店,E 打開商店,E เปิด​ร้าน,E 상점 열기,E で店を開く,E abrir tienda,E — открыть лавку,E winkel openen,E Laden öffnen
+iron deposits in the forest,森林里的铁矿,森林裡的鐵礦,แร่​เหล็ก​ใน​ป่า,숲의 철광맥,森の鉄鉱脈,vetas de hierro del bosque,железные жилы в лесу,ijzeraders in het bos,Eisenadern im Wald
+Upgrade system unavailable.,暂时无法升级。,暫時無法升級。,อัป​เกรด​ไม่​ได้​ตอน​นี้,지금은 업그레이드할 수 없습니다.,今は強化できない。,Ahora no se puede mejorar.,Улучшение недоступно.,Upgraden kan nu niet.,Ausbau ist gerade nicht möglich.
+No equipment in wardrobe — deposit at home first.,衣柜里没有装备，请先在家中存放。,衣櫃裡沒有裝備，請先在家中存放。,ไม่มี​อุปกรณ์​ใน​ตู้ เก็บ​ของ​เข้า​ตู้​ที่​บ้าน​ก่อน,옷장에 장비가 없습니다. 먼저 집에서 넣으세요.,衣装だんすに装備がない。先に家でしまおう。,No hay equipo en el armario; guárdalo antes en casa.,В шкафу нет снаряжения. Сначала уберите его дома.,Geen uitrusting in de kast; berg die eerst thuis op.,Keine Ausrüstung im Schrank; räume sie erst zu Hause ein.
+Upgrade uses gold · tier +0 → +5 · item stays in wardrobe.,升级花费金币 · 等级 +0 → +5 · 物品留在衣柜。,升級花費金幣 · 等級 +0 → +5 · 物品留在衣櫃。,อัป​เกรด​ใช้​ทอง · ขั้น +0 → +5 · ของ​ยัง​อยู่​ใน​ตู้,업그레이드는 골드 사용 · 단계 +0 → +5 · 물건은 옷장에 그대로.,強化はゴールドを使う · 段階 +0 → +5 · 品物はたんすに残る。,Mejorar cuesta oro · nivel +0 → +5 · el objeto sigue en el armario.,Улучшение стоит золота · уровень +0 → +5 · вещь остаётся в шкафу.,Upgraden kost goud · niveau +0 → +5 · het blijft in de kast.,Ausbau kostet Gold · Stufe +0 → +5 · es bleibt im Schrank.
+{0} recipe(s) — mats from hero bag (I) · hero craft + legacy W* recipes.,{0} 个配方——材料来自英雄背包（I）。,{0} 個配方——材料來自英雄背包（I）。,{0} สูตร ใช้​วัตถุดิบ​จาก​กระเป๋า​ฮีโร่ (I),레시피 {0}개 — 재료는 영웅 가방(I)에서.,レシピ{0}件――材料は英雄のかばん（I）から。,{0} recetas: los materiales salen de la bolsa del héroe (I).,Рецептов: {0}. Материалы берутся из сумки героя (I).,{0} recepten — materialen uit de heldentas (I).,{0} Rezepte – Material aus der Heldentasche (I).
+Esc,Esc,Esc,Esc,Esc,Esc,Esc,Esc,Esc,Esc
+Tab,Tab,Tab,Tab,Tab,Tab,Tab,Tab,Tab,Tab
+PgUp,PgUp,PgUp,PgUp,PgUp,PgUp,PgUp,PgUp,PgUp,PgUp
+PgDn,PgDn,PgDn,PgDn,PgDn,PgDn,PgDn,PgDn,PgDn,PgDn
