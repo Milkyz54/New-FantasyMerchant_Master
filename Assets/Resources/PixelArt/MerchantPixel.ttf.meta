@@ -10,7 +10,9 @@ TrueTypeFontImporter:
   includeFontData: 1
   fontNames:
   - Merchant Pixel
-  fallbackFontReferences: []
+  - Fusion Pixel zh-Hans
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 311be2c9357c49599893f5e2fa6e5ca2, type: 3}
   customCharacters: 
   fontRenderingMode: 0
   ascentCalculationMode: 1

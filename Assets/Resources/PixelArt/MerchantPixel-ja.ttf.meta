@@ -1,0 +1,25 @@
+fileFormatVersion: 2
+guid: 76b6fcc7d9db486bb808bacc9427cbc2
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Merchant Pixel
+  - Fusion Pixel ja
+  - Fusion Pixel zh-Hans
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: bc60cb1536fb4331887124dda56ae62d, type: 3}
+  - {fileID: 12800000, guid: 311be2c9357c49599893f5e2fa6e5ca2, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
