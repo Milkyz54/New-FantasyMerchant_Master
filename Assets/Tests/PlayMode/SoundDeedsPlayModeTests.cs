@@ -410,13 +410,16 @@ namespace FantasyMerchant.Tests.PlayMode
             var feet = new List<(string Ground, int Picture)>();
             void Listen(string id) { if (id.StartsWith("step_")) feet.Add((id, skin.Frame)); }
             SoundHost.Sounded += Listen;
+            float usual = Time.captureDeltaTime;
             try
             {
+                Time.captureDeltaTime = 1f / 120f;                              // every picture of the walk is seen, whatever else the machine has to do
                 for (float end = Time.time + 2f; Time.time < end;)
                 {
                     hero.position += Vector3.left * (4f * Time.deltaTime);
                     yield return null;
                 }
+                Time.captureDeltaTime = usual;
                 int steps = feet.Count;
                 Assert.That(steps, Is.InRange(6, 11), "a walk has a little more than two rounds in a second");
                 Assert.IsTrue(feet.All(foot => foot.Ground == SoundSteps.Stone), string.Join(" ", feet));
@@ -435,8 +438,27 @@ namespace FantasyMerchant.Tests.PlayMode
             }
             finally
             {
+                Time.captureDeltaTime = usual;
                 SoundHost.Sounded -= Listen;
             }
+        }
+
+        /// <summary>A foot is down for a twentieth of a second. With eight pictures in a second most of them are never seen, and still every step is heard.</summary>
+        [UnityTest]
+        public IEnumerator OnASlowMachine_NoStepIsLost()
+        {
+            yield return Go("Main");
+            Transform hero = PlayerStats.Instance.transform;
+            hero.position = new Vector3(6.5f, .4f, hero.position.z);
+            yield return new WaitForSeconds(.3f);
+            heard.Clear();
+            for (float end = Time.time + 2f; Time.time < end;)
+            {
+                hero.position += Vector3.left * (4f * Time.deltaTime);
+                yield return null;
+                System.Threading.Thread.Sleep(110);
+            }
+            Assert.That(heard.Count(id => id == SoundSteps.Stone), Is.InRange(7, 11), Log);
         }
 
         [UnityTest]

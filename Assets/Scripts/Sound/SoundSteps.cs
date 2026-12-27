@@ -10,6 +10,7 @@ namespace FantasyMerchant.Sounds
     {
         /// <summary>The two of the eight pictures of a walk in which a heel comes down (Doc/Dev/PixelArt/folk.py: GAIT).</summary>
         public const int NearFoot = 1, FarFoot = 5;
+        private const int Pictures = 8, StepsOut = 2;                           // whoever has stood begins behind the second (WorldArtSkin.StepsOut)
         public const string Grass = "step_grass", Sand = "step_sand", Wood = "step_wood", Stone = "step_stone", Snow = "step_snow";
         private const float FarLoud = .6f;                                      // tip, tap: two that are the same would drum
         private const float Leap = 1.5f;                                        // farther than that in one picture is no step: a gate, a door, a bed
@@ -32,9 +33,23 @@ namespace FantasyMerchant.Sounds
             if ((foot - stood).sqrMagnitude > Leap * Leap) leapt = Time.frameCount;
             stood = foot;
             if (hero.Frame == seen) return;
+            int heel = Down(seen, hero.Frame);
             seen = hero.Frame;
-            if (seen is not (NearFoot or FarFoot) || now.Told || Time.frameCount - leapt < 3) return;
-            if (Under(now, near.Winter, foot) is { } ground) SoundHost.Noise(ground, seen == NearFoot ? 1f : FarLoud, .93f + .14f * (float)dice.NextDouble());
+            if (heel == 0 || now.Told || Time.frameCount - leapt < 3) return;
+            if (Under(now, near.Winter, foot) is { } ground) SoundHost.Noise(ground, heel == NearFoot ? 1f : FarLoud, .93f + .14f * (float)dice.NextDouble());
+        }
+
+        /// <summary>The foot that has come down since the picture that was seen before, or 0. A slow machine leaves pictures of a walk out, but no step.</summary>
+        public static int Down(int before, int now)
+        {
+            int heel = 0;
+            if (now is < 1 or > Pictures) return heel;                          // whoever stands still puts no foot down
+            for (int at = before is < 1 or > Pictures ? StepsOut : before; at != now;)
+            {
+                at = at % Pictures + 1;
+                if (at is NearFoot or FarFoot) heel = at;
+            }
+            return heel;
         }
 
         /// <summary>What lies under a foot. The rules that lay out a place know its lanes, bridges and beaches already.</summary>
