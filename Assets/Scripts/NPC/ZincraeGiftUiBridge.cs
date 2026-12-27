@@ -92,19 +92,20 @@ namespace FantasyMerchant.NPC
             RectTransform panelRt = panel.AddComponent<RectTransform>();
             panelRt.anchorMin = new Vector2(0.5f, 0.5f);
             panelRt.anchorMax = new Vector2(0.5f, 0.5f);
-            panelRt.sizeDelta = new Vector2(360f, 420f);
+            panelRt.sizeDelta = new Vector2(360f, 450f);
             Image panelImg = panel.AddComponent<Image>();
             panelImg.color = new Color(0.12f, 0.1f, 0.18f, 0.95f);
             panelImg.raycastTarget = false;
 
-            titleText = CreateText(panel.transform, "Zincrae — Offer a mushroom", 18, new Vector2(0f, 170f));
-            resultText = CreateText(panel.transform, string.Empty, 14, new Vector2(0f, -170f));
+            titleText = CreateText(panel.transform, "Zincrae — Offer a mushroom", 18, new Vector2(0f, 186f));
+            resultText = CreateText(panel.transform, string.Empty, 14, new Vector2(0f, -134f));
+            resultText.rectTransform.sizeDelta = new Vector2(320f, 56f);
 
             GameObject scrollGo = new GameObject("Scroll");
             scrollGo.transform.SetParent(panel.transform, false);
             RectTransform scrollRt = scrollGo.AddComponent<RectTransform>();
             scrollRt.sizeDelta = new Vector2(320f, 260f);
-            scrollRt.anchoredPosition = new Vector2(0f, -10f);
+            scrollRt.anchoredPosition = new Vector2(0f, 30f);
             ScrollRect scroll = scrollGo.AddComponent<ScrollRect>();
 
             GameObject viewport = new GameObject("Viewport");
@@ -138,7 +139,7 @@ namespace FantasyMerchant.NPC
             scroll.horizontal = false;
             scroll.vertical = true;
 
-            GameObject closeBtn = CreateButton(panel.transform, "Close (Esc)", new Vector2(0f, -200f), CloseGiftMenu);
+            GameObject closeBtn = CreateButton(panel.transform, "Close (Esc)", new Vector2(0f, -187f), CloseGiftMenu);
             RectTransform closeRt = closeBtn.GetComponent<RectTransform>();
             closeRt.sizeDelta = new Vector2(200f, 40f);
             closeBtn.transform.SetAsLastSibling();

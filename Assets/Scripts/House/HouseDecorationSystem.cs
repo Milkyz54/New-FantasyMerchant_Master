@@ -679,6 +679,7 @@ namespace FantasyMerchant.House
             }
 
             placementVisuals[it.instanceGuid] = go;
+            WorldArtDresser.AtOnce(go);
         }
 
         private void DestroyPlacementVisual(string instanceGuid)

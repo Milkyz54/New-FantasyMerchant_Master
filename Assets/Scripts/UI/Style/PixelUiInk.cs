@@ -20,7 +20,8 @@ namespace FantasyMerchant.UI
         private Text text;
         private TMP_Text tmp;
         private Ground ground;
-        private bool own, shade;
+        private bool own, shade, cuts;
+        private TextOverflowModes ends;
         private float wanted, dot, room, tall, drawnAt;
         private string words;
 
@@ -61,6 +62,7 @@ namespace FantasyMerchant.UI
                 if (ink.text)
                 {
                     ink.wanted = ink.text.fontSize;
+                    ink.cuts = ink.text.verticalOverflow == VerticalWrapMode.Truncate;
                     if (PixelUi.Font)
                     {
                         ink.text.font = PixelUi.Font;
@@ -70,6 +72,8 @@ namespace FantasyMerchant.UI
                 else if (ink.tmp)
                 {
                     ink.wanted = ink.tmp.fontSize;
+                    ink.ends = ink.tmp.overflowMode;
+                    ink.cuts = ink.ends is TextOverflowModes.Truncate or TextOverflowModes.Ellipsis;
                     if (PixelUi.TmpFont)
                     {
                         ink.tmp.font = PixelUi.TmpFont;
@@ -125,15 +129,21 @@ namespace FantasyMerchant.UI
             float best = PixelUi.TextSize(canvas, wanted);
             bool freeWide = Free(true), freeTall = Free(false);
             float size = best;
-            if (!Fits(size, freeWide, freeTall))
+            bool whole = Fits(size, freeWide, freeTall);
+            if (!whole)
             {
                 size = 0f;
                 for (float s = best - dot * 5f; s >= dot * 10f - .01f && size <= 0f; s -= dot * 5f) if (Fits(s, freeWide, freeTall)) size = s;
                 for (int i = 0; i < Fallbacks.Length && size <= 0f; i++) if (Fallbacks[i] * dot * .5f < best && Fits(Fallbacks[i] * dot * .5f, freeWide, freeTall)) size = Fallbacks[i] * dot * .5f;
-                if (size <= 0f) size = Mathf.Min(best, Mathf.Max(wanted, dot * 6f));                     // it never fitted; stay near the size it was drawn for
+                whole = size > 0f;
+                if (!whole) size = Mathf.Min(best, Mathf.Max(wanted, dot * 6f));                         // it never fitted; stay near the size it was drawn for
             }
-            if (text) { int whole = Mathf.Max(1, Mathf.RoundToInt(size)); if (text.fontSize != whole) text.fontSize = whole; }
+            if (text) { int full = Mathf.Max(1, Mathf.RoundToInt(size)); if (text.fontSize != full) text.fontSize = full; }
             else if (Mathf.Abs(tmp.fontSize - size) > .05f) tmp.fontSize = size;
+            // Letters that fit may stand a hair higher than their label. Labels that cut would leave out the whole line then, and a button had no words.
+            if (!cuts) return;
+            if (text) text.verticalOverflow = whole ? VerticalWrapMode.Overflow : VerticalWrapMode.Truncate;
+            else if (whole || GameLanguage.Plain) tmp.overflowMode = whole ? TextOverflowModes.Overflow : ends;
         }
 
         // Room that follows the text itself cannot be too small for it.

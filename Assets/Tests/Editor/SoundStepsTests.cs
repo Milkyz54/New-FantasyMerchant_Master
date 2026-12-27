@@ -29,6 +29,35 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsNull(Under("Elsewhere", Vector2.zero));
         }
 
+        /// <summary>The walk has eight pictures, 1 to 8 and round again; 0 is standing. A slow machine shows only some of them.</summary>
+        [Test]
+        public void AFoot_IsHeardOnce_AlsoWhenItsPictureWasLeftOut()
+        {
+            Assert.AreEqual(SoundSteps.NearFoot, SoundSteps.Down(8, 1));
+            Assert.AreEqual(SoundSteps.FarFoot, SoundSteps.Down(4, 5));
+            Assert.AreEqual(SoundSteps.FarFoot, SoundSteps.Down(4, 6), "5 was left out");
+            Assert.AreEqual(SoundSteps.NearFoot, SoundSteps.Down(7, 2), "8 and 1 were left out");
+            Assert.AreEqual(SoundSteps.NearFoot, SoundSteps.Down(4, 1), "both came down, and the last one is heard");
+            foreach ((int before, int now) in new[] { (1, 2), (5, 6), (1, 4), (5, 8), (3, 3) }) Assert.AreEqual(0, SoundSteps.Down(before, now), $"{before} to {now}: it was down already");
+            for (int before = 0; before <= 8; before++) Assert.AreEqual(0, SoundSteps.Down(before, 0), "standing is quiet");
+            Assert.AreEqual(0, SoundSteps.Down(0, 3), "whoever sets out begins in the middle of a step");
+            Assert.AreEqual(SoundSteps.FarFoot, SoundSteps.Down(0, 5));
+
+            foreach (float pictures in new[] { .3f, 1f, 1.6f, 2.1f, 3.4f, 3.9f })
+            {
+                var feet = new System.Collections.Generic.List<int>();
+                int last = 0;
+                for (float stride = 2f; stride < 82f; stride += pictures)
+                {
+                    int now = 1 + (int)stride % 8;
+                    if (now != last && SoundSteps.Down(last, now) is var foot and > 0) feet.Add(foot);
+                    last = now;
+                }
+                Assert.That(feet.Count, Is.InRange(19, 20), $"{pictures} pictures of the walk at a time");
+                for (int i = 1; i < feet.Count; i++) Assert.AreNotEqual(feet[i - 1], feet[i], $"{pictures}: one foot after the other");
+            }
+        }
+
         [Test]
         public void EveryBridge_IsWood_AndTheLanesOfTheHills_AreStone()
         {

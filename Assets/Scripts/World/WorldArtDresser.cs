@@ -67,6 +67,12 @@ namespace FantasyMerchant.World
             }
         }
 
+        /// <summary>What is put down is seen as itself from its very first picture; the look round comes only ten times a second.</summary>
+        public static void AtOnce(GameObject placed)
+        {
+            if (Application.isPlaying && placed && placed.TryGetComponent(out SpriteRenderer plain)) Dress(plain);
+        }
+
         /// <summary>Returns true when the object's picture can still change with its state.</summary>
         public static bool Dress(SpriteRenderer sr)
         {
@@ -144,6 +150,7 @@ namespace FantasyMerchant.World
             }
             if (name == "BuildingPlacementGhost")
             {
+                if (WorldArtSkin.Of(host)) return false; // dressed anew, the red of a place that is taken would pass for its own colour
                 var mode = FindFirstObjectByType<BuildingPlacementMode>();
                 if (mode && mode.GhostBuildingId is { } ghost) Building(host, ghost, 32000, GhostAlpha);
                 return true;

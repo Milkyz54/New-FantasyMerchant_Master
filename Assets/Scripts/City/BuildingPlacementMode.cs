@@ -136,6 +136,7 @@ namespace FantasyMerchant.City
             suppressInputFrames = 2;
             mainCam = Camera.main;
             CreateGhost();
+            if (ghost.TryGetComponent(out SpriteRenderer plain)) World.WorldArtDresser.Dress(plain);       // while it has its own colour
             Debug.Log($"[BuildingPlacementMode] Begin active for \"{pendingBuildingId}\". Camera.main={(mainCam != null)}, ghost={(ghost != null)}");
         }
 
@@ -183,13 +184,6 @@ namespace FantasyMerchant.City
             {
                 PlacedBuildingPanelClickSuppressBridge.NotifyPlacementConfirmClick();
                 Vector3 world = ScreenToBuildingPlane(Input.mousePosition);
-                if (BuildingPlacementSceneRules.IsCommercialPlacementSceneActive()
-                    && !BuildingPlacementCommercialPadRules.IsAllowedPlacementPosition(world))
-                {
-                    Debug.LogWarning("[BuildingPlacementMode] Place on the right commercial building pad only.");
-                    return;
-                }
-
                 if (InTheWay(world, out string why))
                 {
                     FantasyMerchant.UI.ErrorToastBridge.Show(why);
@@ -206,6 +200,7 @@ namespace FantasyMerchant.City
         }
 
         // Trees, logs and rocks have to be felled or dug up before anything is built on their ground; water, walls, gates and other buildings stay.
+        // In town the whole building has to stand on the lots.
         private bool InTheWay(Vector3 world, out string why) =>
             BuildingRoom.InTheWay(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), pendingBuildingId, world, out why);
 

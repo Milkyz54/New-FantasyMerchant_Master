@@ -75,6 +75,61 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void OnTheLots_StandsAllOfABuilding_NotOnlyItsMiddle()
+        {
+            Rect lots = Map.CityIndoorCommercialZoneLayoutRules.BuildingPad;
+            Assert.AreEqual((Vector2)Map.CityIndoorCommercialZoneLayoutRules.BuildingPadScale, lots.size);
+            foreach (BuildingEntryJson building in InTown())
+            {
+                bool Holds(Vector2 at) => BuildingPlacementCommercialPadRules.HoldsWholePlot(BuildingRoom.Plot(building.id, at));
+                Rect plot = BuildingRoom.Plot(building.id, Vector2.zero);
+                Vector2 low = lots.min - plot.min, high = lots.max - plot.max;                              // in the lower left and the upper right corner
+                Assert.IsTrue(Holds(low) && Holds(high) && Holds(lots.center), building.id);
+                Assert.IsFalse(Holds(low + Vector2.left * .3f), building.id + " stands on the avenue");
+                Assert.IsFalse(Holds(low + Vector2.down * .3f), building.id);
+                Assert.IsFalse(Holds(high + Vector2.right * .3f), building.id);
+                Assert.IsFalse(Holds(high + Vector2.up * .3f), building.id);
+            }
+        }
+
+        [Test]
+        public void SideBySide_IsWallTowardsWall_WithLessThanATileBetween()
+        {
+            const string mansion = "RS003", cafe = "SV003";
+            Rect a = BuildingRoom.Plot(mansion, Vector2.zero), b = BuildingRoom.Plot(cafe, Vector2.zero);
+            float beside = a.xMax - b.xMin, behind = (a.height + b.height) * .5f;
+            bool Side(float x, float y) => BuildingRoom.SideBySide(mansion, Vector2.zero, cafe, new Vector2(x, y));
+            Assert.IsTrue(Side(beside, 0f) && Side(0f, behind) && Side(0f, -behind) && Side(b.xMin - a.xMax, 0f));
+            Assert.IsTrue(Side(beside + .9f, behind - .5f), "at the end of the wall");
+            Assert.IsTrue(BuildingRoom.SideBySide(cafe, new Vector2(beside, 0f), mansion, Vector2.zero), "from the other side");
+            Assert.IsFalse(Side(beside + 1.1f, 0f), "there is a lane between them");
+            Assert.IsFalse(Side(0f, behind + 1.1f));
+            Assert.IsFalse(Side(beside + .1f, behind + .1f), "corner to corner");
+        }
+
+        [Test]
+        public void EveryPairThatHelpsEachOther_IsNearEnough_WhereverTheirWallsMeet()
+        {
+            int farther = 0;
+            foreach (BuildingSynergyPairJson pair in BuildingSynergyPairsCatalog.Pairs)
+                foreach (string one in pair.buildingAIDs is { Length: > 0 } many ? many : new[] { pair.buildingAID })
+                {
+                    Rect a = BuildingRoom.Plot(one, Vector2.zero), b = BuildingRoom.Plot(pair.buildingBID, Vector2.zero);
+                    var here = new BuildingSynergyPlacementSnapshot("a", one, 0f, 0f);
+                    float wide = (a.width + b.width) * .5f - .3f, deep = (a.height + b.height) * .5f - .3f;
+                    for (float along = -1f; along <= 1f; along += .25f)
+                        foreach (Vector2 at in new[] { new Vector2(a.xMax - b.xMin + .5f, deep * along), new Vector2(b.xMin - a.xMax, deep * along), new Vector2(wide * along + a.center.x - b.center.x, deep + .8f), new Vector2(wide * along + a.center.x - b.center.x, -deep - .3f) })
+                        {
+                            Assert.IsFalse(BuildingRoom.Share(a, BuildingRoom.Plot(pair.buildingBID, at)), $"{one} and {pair.buildingBID} at {at}");
+                            Assert.IsTrue(BuildingSynergyRangeRules.IsWithinSynergyRange(here, new BuildingSynergyPlacementSnapshot("b", pair.buildingBID, at.x, at.y)), $"{pair.synergyName}: {one} and {pair.buildingBID} at {at}");
+                            if (BuildingSynergyRangeRules.ManhattanTileDistance(0f, 0f, at.x, at.y) > BuildingSynergyRangeRules.Reach(one, pair.buildingBID)) farther++;
+                        }
+                    Assert.IsFalse(BuildingSynergyRangeRules.IsWithinSynergyRange(here, new BuildingSynergyPlacementSnapshot("b", pair.buildingBID, a.xMax - b.xMin + 5f, 0f)), $"{one} and {pair.buildingBID} are far from each other");
+                }
+            Assert.Greater(farther, 0, "no pair needs this rule any more");
+        }
+
+        [Test]
         public void EveryPairThatHelpsEachOther_CanStandSideBySide_AndIsNearEnoughThen()
         {
             foreach (BuildingSynergyPairJson pair in BuildingSynergyPairsCatalog.Pairs)

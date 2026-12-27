@@ -114,12 +114,12 @@ namespace FantasyMerchant.Utilities
             Image bg = panelRoot.AddComponent<Image>();
             bg.color = new Color(0.08f, 0.1f, 0.14f, 0.96f);
 
-            titleText = CreateLabel(panelRoot.transform, "Title", new Vector2(0f, 132f), 400f, 36f);
+            titleText = CreateLabel(panelRoot.transform, "Title", new Vector2(0f, 144f), 400f, 36f);
             titleText.fontSize = 20f;
             titleText.fontStyle = FontStyles.Bold;
             titleText.alignment = TextAlignmentOptions.Center;
 
-            bodyText = CreateLabel(panelRoot.transform, "Body", new Vector2(0f, 18f), 400f, 210f);
+            bodyText = CreateLabel(panelRoot.transform, "Body", new Vector2(0f, 6f), 400f, 224f);
             bodyText.fontSize = 15f;
             bodyText.lineSpacing = -2f;
 

@@ -7,6 +7,7 @@ using FantasyMerchant.City;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Farm;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.Map;
 using FantasyMerchant.Player;
 using FantasyMerchant.Utilities;
@@ -130,6 +131,36 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator InTown_AllOfTheBuildingStandsOnTheLots()
+        {
+            yield return Open("CityIndoor");
+            Rect pad = CityIndoorCommercialZoneLayoutRules.BuildingPad;
+            const string outside = "Build on the lots, to the right of the avenue", edge = "The edge of the lots is in the way here";
+            Refuses("SV003", new Vector2(-1.3f, -6f), outside);                                          // on the avenue
+            Refuses("SV003", CityIndoorCommercialZoneLayoutRules.CityExitDoorLocal, outside);
+            Refuses("UT001", new Vector2(-24f, 2f), outside);                                            // among the shops
+            foreach (string big in new[] { "RS003", "AM009", "AM005" })
+            {
+                Rect plot = BuildingRoom.Plot(big, Vector2.zero);
+                var at = new Vector2(pad.xMin - plot.xMin, -9f);
+                Allows(big, at);
+                Refuses(big, at + Vector2.left * .5f, edge);
+                Refuses(big, new Vector2(pad.xMin + .1f, -9f), edge);                                    // only its middle stood on the lots, and the rest on the avenue
+                Refuses(big, new Vector2(30f, pad.yMin + .5f), edge);
+                Refuses(big, new Vector2(pad.xMax - .5f, -9f), edge);
+            }
+
+            // One that is there from earlier stays, but it does not grow over the edge.
+            Rect small = BuildingRoom.Plot("RS001", Vector2.zero);
+            Put(Lot("aaaa7777-room", "RS001", new Vector2(pad.xMin - small.xMin, -9f)), Lot("bbbb8888-room", "RS003", new Vector2(pad.xMin + 1f, 5f)));
+            yield return Frames(3);
+            Assert.AreEqual(2, lots.GetPlacedBuildings().Count);
+            Assert.IsFalse(BuildingRoom.CanGrow(lots, "aaaa7777-room", out string why));
+            Assert.AreEqual("No room to grow: the edge of the lots is in the way", why);
+            Assert.IsTrue(BuildingRoom.CanGrow(lots, "bbbb8888-room", out why), why);
+        }
+
+        [UnityTest]
         public IEnumerator ThePlacingItself_AsksForTheGround()
         {
             yield return Open("CityIndoor");
@@ -141,7 +172,56 @@ namespace FantasyMerchant.Tests.PlayMode
             Put(Lot("bbbb2222-room", "SV002", at));
             yield return Frames(3);
             Assert.IsTrue(InTheWay());
+            at = new Vector2(-1.3f, -6f);
+            Assert.IsTrue(InTheWay(), "a building on the avenue");
             typeof(BuildingPlacementMode).GetField("pendingBuildingId", Hidden).SetValue(placing, null);
+        }
+
+        [UnityTest]
+        public IEnumerator TheHeldBuilding_IsRedWhereItCannotStand()
+        {
+            yield return Open("CityIndoor");
+            Vector2 free = Free("SV001", 0f), avenue = new(-1.3f, -6f);
+            var placing = Service<BuildingPlacementMode>();
+            HeroInventorySystem bag = Service<HeroInventorySystem>();
+            string hero = BuildingPlacementHeroBagBridge.ResolveActiveHeroId();
+            Camera eye = new GameObject("Eye").AddComponent<Camera>();
+            made.Add(eye.gameObject);
+            eye.orthographic = true;
+            eye.transform.position = Vector3.back * 10f;
+
+            // The mouse is where it is, so the town is moved under it.
+            IEnumerator Over(Vector2 spot)
+            {
+                eye.transform.position += (Vector3)(spot - (Vector2)eye.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, 10f)));
+                yield return Frames(3);
+                yield return new WaitForSecondsRealtime(.15f);                                           // longer than new things wait for their picture
+            }
+            Color Held()
+            {
+                var ghost = (GameObject)typeof(BuildingPlacementMode).GetField("ghost", Hidden).GetValue(placing);
+                return WorldArtSkin.Of(ghost).Picture.color;
+            }
+
+            try
+            {
+                Assert.IsTrue(bag.TryAddItem(hero, "SV001", 1));
+                placing.Begin("SV001", null);
+                Assert.IsTrue(BuildingPlacementMode.IsActive);
+                typeof(BuildingPlacementMode).GetField("mainCam", Hidden).SetValue(placing, eye);
+                foreach (bool stands in new[] { false, true, false, true })                              // it may begin where it cannot stand
+                {
+                    yield return Over(stands ? free : avenue);
+                    Color look = Held();
+                    Assert.AreEqual(.6f, look.a, .01f);
+                    Assert.AreEqual(stands ? 1f : .42f, look.g, .01f, stands ? "red on free ground" : "not red on the avenue");
+                }
+            }
+            finally
+            {
+                typeof(BuildingPlacementMode).GetMethod("EndPlacementSilently", Hidden).Invoke(placing, null);
+                bag.TryRemoveItem(hero, "SV001", 1);
+            }
         }
 
         [UnityTest]
@@ -180,9 +260,10 @@ namespace FantasyMerchant.Tests.PlayMode
                 Upgrade.onClick.Invoke();
                 Assert.AreEqual("RS002", IdOf("cccc3333-room"));
                 Assert.AreEqual(8000, ledger.Gold);
-                yield return Frames(5);
+                yield return null;
                 GameObject grown = MarkerOf("cccc3333-room");
-                Assert.AreEqual("b_RS002", WorldArtSkin.Of(grown).Picture.sprite.name, "the small house still stands there");
+                Assert.AreEqual("b_RS002", Seen(grown), "the small house still stands there");                    // in the very next picture
+                yield return Frames(4);
                 Assert.AreEqual(1, Object.FindObjectsByType<CommercialPadPlacedBuildingMarkerTag>(FindObjectsSortMode.None).Count(m => m.InstanceGuid == "cccc3333-room"));
                 Assert.Greater(grown.transform.Find("MovementBlockCollider").GetComponent<Collider2D>().bounds.size.x, 5f, "its walls are still the small ones");
                 Assert.IsTrue(CommercialPadPlacedBuildingPanel.IsPanelOpen, "the window follows the house");
@@ -204,6 +285,13 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsTrue(CommercialPadPlacedBuildingClickDispatchBridge.TryHandleLeftClick(at));
         }
 
+        // What is drawn there: its own picture, and not the plain spot it was laid out with.
+        private static string Seen(GameObject placed)
+        {
+            WorldArtSkin skin = WorldArtSkin.Of(placed);
+            return skin && skin.Picture && placed.GetComponent<SpriteRenderer>().forceRenderingOff ? skin.Picture.sprite.name : "a plain spot";
+        }
+
         private static GameObject MarkerOf(string guid) =>
             Object.FindObjectsByType<CommercialPadPlacedBuildingMarkerTag>(FindObjectsSortMode.None).Single(m => m.InstanceGuid == guid).gameObject;
 
@@ -221,6 +309,35 @@ namespace FantasyMerchant.Tests.PlayMode
                 all += text.GetType().GetProperty("text").GetValue(text) + "\n";
             }
             return all;
+        }
+
+        /// <summary>The look round that dresses the world comes ten times a second; on what the player puts down one could see it.</summary>
+        [UnityTest]
+        public IEnumerator WhatIsPutDown_IsSeenAsItselfFromItsFirstPicture()
+        {
+            yield return Open("Main");
+            Rect field = HomeYardLayoutRules.PlotClearings[0], paddock = HomeYardLayoutRules.AnimalClearings[0];
+            Put(Lot("cccc9999-room", FarmPlotWorldInteract.FarmPlotBuildingId, new Vector2(field.xMin + 1f, field.yMax - 1.2f)),
+                Lot("dddd9999-room", AnimalFarmSystem.LivestockPenBuildingId, new Vector2(paddock.xMin + 2f, paddock.center.y)),
+                Lot("eeee9999-room", "SV001", new Vector2(-30f, -30f)));
+            Utilities.UtilityBuildingPlacementVisualBridge.SpawnPlacedMarker("UT001", new Vector3(-40f, -30f));
+            GameObject path = FarmDecorationVisualBridge.CreatePlacementVisual(lots.transform, new FarmDecorationPlacedEntry { itemId = "FarmDecoSp01", instanceGuid = "ffff9999-room", cellX = -50, cellY = -30 });
+            made.Add(path);
+            made.Add(GameObject.Find("Placed_UT001"));
+
+            var rooms = Service<House.HouseDecorationSystem>();
+            var chair = new House.FurnitureItem { itemId = "FLOOR_01", instanceGuid = "abcd9999-room", posX = -60f, posY = -30f };
+            typeof(House.HouseDecorationSystem).GetMethod("CreateOrUpdatePlacementVisual", Hidden).Invoke(rooms, new object[] { chair, lots.transform });
+            try
+            {
+                // Not one picture is waited for.
+                foreach (string name in new[] { "Placed_" + FarmPlotWorldInteract.FarmPlotBuildingId + "_cccc9999", "Placed_" + AnimalFarmSystem.LivestockPenBuildingId + "_dddd9999", "Placed_SV001_eeee9999", "Placed_UT001", path.name, "Placed_FLOOR_01" })
+                    Assert.AreNotEqual("a plain spot", Seen(GameObject.Find(name)), name);
+            }
+            finally
+            {
+                typeof(House.HouseDecorationSystem).GetMethod("DestroyPlacementVisual", Hidden).Invoke(rooms, new object[] { chair.instanceGuid });
+            }
         }
 
         [UnityTest]
@@ -247,6 +364,68 @@ namespace FantasyMerchant.Tests.PlayMode
             Refuses(pen, stall + Vector2.right, "The Livestock Pen is in the way here");
             Refuses(bed, stall, "The Livestock Pen is in the way here");
             Allows(pen, stall + Vector2.right * 4f);
+        }
+
+        [UnityTest]
+        public IEnumerator AtHome_PathsAndFencesKeepOffTheBuildingsAndTheBeds()
+        {
+            yield return Open("Main");
+            const string path = "FarmDecoSp01";
+            FarmDecorationSystem.EnsureHost();
+            FarmDecorationSystem ground = FarmDecorationSystem.Instance;
+            FarmDecorationPanel list = FarmDecorationPanel.EnsureInstance();
+            FarmDecorationPlacedEntry[] before = ground.GetPlacedEntries().ToArray();
+            int had = FarmDecorationTabInventoryBridge.CountOwned(path);
+            Camera eye = new GameObject("Eye").AddComponent<Camera>();
+            made.Add(eye.gameObject);
+            eye.orthographic = true;
+            eye.transform.position = Vector3.back * 10f;
+
+            // Exactly what a click does: the mouse is where it is, so the land is moved under it.
+            bool Click(float x, float y)
+            {
+                ground.SetPendingPlacementItem(path);
+                Assert.IsTrue(FarmDecorationPanelPlacementInputRules.TryResolveMouseWorldPosition(eye, out Vector2 now));
+                eye.transform.position += (Vector3)(new Vector2(x, y) - now);
+                return list.TryPlacePendingAtMouse(eye);
+            }
+
+            try
+            {
+                ground.ReplacePlacedEntriesForTests(null);
+                FarmDecorationTabInventoryRules.Add(path, 8);
+                Rect field = HomeYardLayoutRules.PlotClearings[0], paddock = HomeYardLayoutRules.AnimalClearings[0];
+                Vector2 bed = new(field.xMin + 2f, field.yMax - 2.4f), stall = new(paddock.xMin + 2f, paddock.center.y);
+                Put(Lot("aaaa9999-room", FarmPlotWorldInteract.FarmPlotBuildingId, bed), Lot("bbbb9999-room", AnimalFarmSystem.LivestockPenBuildingId, stall));
+                yield return Frames(3);
+
+                Assert.IsFalse(Click(bed.x, bed.y), "a path on the farm plot");
+                Assert.IsFalse(Click(stall.x, stall.y), "a path in the pen");
+                Assert.IsFalse(Click(0f, 6f), "a path through the house");
+                Assert.IsFalse(Click(9f, 7f), "a path through the warehouse");
+                Assert.IsFalse(Click(7f, 5f), "a path on the flower bed");
+                Assert.IsEmpty(ground.GetPlacedEntries());
+                Assert.AreEqual(had + 8, FarmDecorationTabInventoryBridge.CountOwned(path), "nothing is used up");
+
+                Assert.IsTrue(Click(0f, 4f), "a path up to the door");
+                Assert.IsFalse(Click(0f, 4f), "one path on the other");
+                Assert.IsTrue(Click(1f, 4f), "and the next beside it");
+                Assert.IsTrue(Click(Mathf.Round(bed.x) + 2f, Mathf.Round(bed.y)), "a path along the farm plot");
+                Assert.AreEqual(3, ground.GetPlacedEntries().Count);
+
+                bool Says(Vector2 cell, string said) => BuildingRoom.InTheWay(zone, new Rect(cell - Vector2.one * .5f, Vector2.one), out string why) && why == said;
+                Assert.IsTrue(Says(bed, "The Farm Plot is in the way here"));
+                Assert.IsTrue(Says(stall, "The Livestock Pen is in the way here"));
+                Assert.IsTrue(Says(new Vector2(0f, 6f), "Your house is in the way here"));
+                Assert.IsTrue(Says(new Vector2(0f, 4f), "A decoration is in the way here"));
+            }
+            finally
+            {
+                ground.ClearPendingPlacement();
+                ground.ReplacePlacedEntriesForTests(before);
+                ground.RefreshSceneVisuals(zone);
+                while (FarmDecorationTabInventoryBridge.CountOwned(path) > had) FarmDecorationTabInventoryBridge.TryConsumeOne(path);
+            }
         }
     }
 }

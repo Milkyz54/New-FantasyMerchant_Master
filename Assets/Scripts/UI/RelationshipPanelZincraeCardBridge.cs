@@ -128,7 +128,7 @@ namespace FantasyMerchant.UI
             GameObject countGo = new GameObject("Count");
             countGo.transform.SetParent(rowGo.transform, false);
             LayoutElement countLe = countGo.AddComponent<LayoutElement>();
-            countLe.preferredWidth = 60f;
+            countLe.preferredWidth = 200f;
             countLe.minHeight = 18f;
             Text countTxt = countGo.AddComponent<Text>();
             countTxt.font = uiFont;
