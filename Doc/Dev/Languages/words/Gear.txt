@@ -126,10 +126,10 @@ After|之后|หลังทำ|이후|あと|Después|После|Daarna|Danach
 Refine|精炼|ตีบวก|강화|きたえる|Refinar|Закалить|Smeden|Schmieden
 Refine (+{0})|精炼 (+{0})|ตีบวก (+{0})|강화 (+{0})|きたえる (+{0})|Refinar (+{0})|Закалить (+{0})|Smeden (+{0})|Schmieden (+{0})
 Could not refine.|无法精炼。|ตีบวกไม่สำเร็จ|강화하지 못했습니다.|きたえられません。|No se pudo refinar.|Не удалось закалить.|Smeden mislukt.|Schmieden misslungen.
-Durability|耐久度|ความทน|내구도|耐久度|Durabilidad|Прочность|Sterkte|Haltbarkeit
+Durability|耐久度|ความทนทาน|내구도|耐久度|Durabilidad|Прочность|Sterkte|Haltbarkeit
 ({0}% wear)|（磨损 {0}%）|(สึก {0}%)|(마모 {0}%)|（消耗 {0}%）|(desgaste {0}%)|(износ {0}%)|({0}% slijtage)|({0}% abgenutzt)
 After repair|修理后|หลังซ่อม|수리 후|修理後|Tras reparar|После ремонта|Na reparatie|Nach Reparatur
-Full durability|耐久度已满|ความทนเต็มแล้ว|내구도 가득|耐久度は満タン|Durabilidad completa|Прочность полная|Nog helemaal heel|Voll haltbar
+Full durability|耐久度已满|ความทนทานเต็มแล้ว|내구도 가득|耐久度は満タン|Durabilidad completa|Прочность полная|Nog helemaal heel|Voll haltbar
 Could not repair.|无法修理。|ซ่อมไม่สำเร็จ|수리하지 못했습니다.|修理できません。|No se pudo reparar.|Не удалось починить.|Repareren mislukt.|Reparatur misslungen.
 Effect|效果|ผล|효과|効果|Efecto|Эффект|Effect|Wirkung
 Craft list: {0} gear only|制作列表：仅{0}装备|รายการคราฟ: เฉพาะอุปกรณ์{0}|제작 목록: {0} 장비만|作れるもの：{0}の装備だけ|Lista: solo equipo de {0}|Список: только снаряжение «{0}»|Lijst: alleen uitrusting voor {0}|Liste: nur Ausrüstung für {0}
@@ -146,7 +146,7 @@ Refine cost: {0} G.|精炼费用：{0} G。|ค่าตีบวก: {0} G|강�
 RISK ZONE (+{0} -> +{1}): {2}% success.|危险区（+{0} -> +{1}）：成功率 {2}%。|ช่วงเสี่ยง (+{0} -> +{1}): สำเร็จ {2}%|위험 구간 (+{0} -> +{1}): 성공 {2}%.|危険ゾーン（+{0} -> +{1}）：成功率 {2}%。|ZONA DE RIESGO (+{0} -> +{1}): {2}% de éxito.|РИСК (+{0} -> +{1}): успех {2}%.|RISICO (+{0} -> +{1}): {2}% kans.|RISIKO (+{0} -> +{1}): {2}% Erfolg.
 On fail: tier -1 (regression).|失败时：等级 -1。|ถ้าพลาด: ลดลง 1 ขั้น|실패하면: 단계 -1.|失敗すると：1段階下がる。|Si falla: baja 1 nivel.|При неудаче: уровень -1.|Bij mislukken: niveau -1.|Bei Misserfolg: Stufe -1.
 Safe zone (+{0} -> +{1}): 100% success.|安全区（+{0} -> +{1}）：成功率 100%。|ช่วงปลอดภัย (+{0} -> +{1}): สำเร็จ 100%|안전 구간 (+{0} -> +{1}): 성공 100%.|安全ゾーン（+{0} -> +{1}）：成功率 100%。|Zona segura (+{0} -> +{1}): 100% de éxito.|Без риска (+{0} -> +{1}): успех 100%.|Veilig (+{0} -> +{1}): 100% kans.|Sicher (+{0} -> +{1}): 100% Erfolg.
-No repair needed — durability full.|不需要修理，耐久度已满。|ไม่ต้องซ่อม ความทนเต็มอยู่|수리할 필요 없음, 내구도 가득.|修理は不要、耐久度は満タン。|No hace falta reparar: está entero.|Чинить не нужно: прочность полная.|Repareren niet nodig: nog helemaal heel.|Keine Reparatur nötig: voll haltbar.
+No repair needed — durability full.|不需要修理，耐久度已满。|ไม่ต้องซ่อม ความทนทานเต็มอยู่|수리할 필요 없음, 내구도 가득.|修理は不要、耐久度は満タン。|No hace falta reparar: está entero.|Чинить не нужно: прочность полная.|Repareren niet nodig: nog helemaal heel.|Keine Reparatur nötig: voll haltbar.
 No repair needed.|不需要修理。|ไม่ต้องซ่อม|수리할 필요 없음.|修理は不要。|No hace falta reparar.|Чинить не нужно.|Repareren niet nodig.|Keine Reparatur nötig.
 Repair cost: {0} G (gold only)|修理费：{0} G（只需金币）|ค่าซ่อม: {0} G (ใช้ทองอย่างเดียว)|수리비: {0} G (골드만)|修理費：{0} G（ゴールドのみ）|Reparar cuesta: {0} G (solo oro)|Ремонт: {0} G (только золото)|Reparatiekosten: {0} G (alleen goud)|Reparatur: {0} G (nur Gold)
 Item upgrade level: +{0}|物品升级等级：+{0}|ขั้นอัปเกรด: +{0}|아이템 강화 단계: +{0}|アップグレード段階：+{0}|Nivel de mejora: +{0}|Уровень улучшения: +{0}|Upgradeniveau: +{0}|Ausbaustufe: +{0}
@@ -178,7 +178,7 @@ Mushroom|蘑菇|เห็ด|버섯|キノコ|Seta|Гриб|Paddenstoel|Pilz
 Sold in shops only|仅商店出售|มีขายในร้านเท่านั้น|상점에서만 판매|店でしか買えない|Solo en tiendas|Только в лавках|Alleen in winkels|Nur in Läden
 Grade: {0}|等级：{0}|เกรด: {0}|등급: {0}|ランク：{0}|Grado: {0}|Ранг: {0}|Rang: {0}|Rang: {0}
 Upgrade tier: +{0}|升级等级：+{0}|ขั้นอัปเกรด: +{0}|강화 단계: +{0}|アップグレード段階：+{0}|Nivel de mejora: +{0}|Уровень улучшения: +{0}|Upgradeniveau: +{0}|Ausbaustufe: +{0}
-Durability: {0}/{1}|耐久度：{0}/{1}|ความทน: {0}/{1}|내구도: {0}/{1}|耐久度：{0}/{1}|Durabilidad: {0}/{1}|Прочность: {0}/{1}|Sterkte: {0}/{1}|Haltbarkeit: {0}/{1}
+Durability: {0}/{1}|耐久度：{0}/{1}|ความทนทาน: {0}/{1}|내구도: {0}/{1}|耐久度：{0}/{1}|Durabilidad: {0}/{1}|Прочность: {0}/{1}|Sterkte: {0}/{1}|Haltbarkeit: {0}/{1}
 Sell price: {0} G|售价：{0} G|ราคาขาย: {0} G|판매가: {0} G|売値：{0} G|Precio de venta: {0} G|Цена продажи: {0} G|Verkoopprijs: {0} G|Verkaufspreis: {0} G
 HP +{0}|HP +{0}|HP +{0}|HP +{0}|HP +{0}|HP +{0}|HP +{0}|HP +{0}|HP +{0}
 Footprint: {0}×{1}|占地：{0}×{1}|ขนาดพื้นที่: {0}×{1}|차지하는 칸: {0}×{1}|広さ：{0}×{1}|Ocupa: {0}×{1}|Место: {0}×{1}|Oppervlak: {0}×{1}|Fläche: {0}×{1}
@@ -332,4 +332,4 @@ each|每件|ชิ้นละ|개당|1個|c/u|за штуку|per stuk|pro Stü
 {0} in the bag|背包里有 {0} 件|มีในกระเป๋า {0}|가방에 {0}개|かばんに {0}|{0} en la bolsa|в сумке: {0}|{0} in de tas|{0} in der Tasche
 Sell failed: {0} x1|出售失败：{0} x1|ขายไม่สำเร็จ: {0} x1|판매 실패: {0} x1|売れなかった：{0} x1|No se vendió: {0} x1|Не продано: {0} x1|Verkopen mislukt: {0} x1|Verkauf misslungen: {0} x1
 Sell failed — building token could not be sold from hero bag right now.|出售失败：现在无法从英雄背包卖出这张建筑凭证。|ขายไม่สำเร็จ: ตอนนี้ขายใบอาคารจากกระเป๋าฮีโร่ไม่ได้|판매 실패: 지금은 영웅 가방의 건물 증서를 팔 수 없습니다.|売れなかった：今は英雄のかばんの建物の証書を売れません。|No se vendió: ahora no se puede vender este edificio desde la bolsa.|Не продано: здание из сумки сейчас не продать.|Verkopen mislukt: dit gebouw kan nu niet uit de tas worden verkocht.|Verkauf misslungen: Das Gebäude lässt sich gerade nicht aus der Tasche verkaufen.
-Wear|耐久度|ความทน|내구도|耐久度|Durabilidad|Прочность|Sterkte|Haltbarkeit
+Wear|耐久度|ความทนทาน|내구도|耐久度|Durabilidad|Прочность|Sterkte|Haltbarkeit

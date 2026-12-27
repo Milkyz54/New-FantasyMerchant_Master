@@ -78,7 +78,7 @@ Press [E] for full details|按 [E] 查看详情|กด [E] เพื่อดู
 What: Main city power|作用：全城供电|คืออะไร: ไฟฟ้าหลักของเมือง|역할: 마을의 전기|役割：町の電気|Qué es: electricidad del pueblo|Что даёт: электричество города|Wat: stroom voor de stad|Was: Strom für die Stadt
 unlocks Street Lamps and Night Market|解锁路灯和夜市|ปลดล็อกไฟถนนและตลาดกลางคืน|가로등과 야시장 해금|街灯と夜市が使える|abre farolas y mercado nocturno|открывает фонари и ночной рынок|geeft straatlantaarns en nachtmarkt|bringt Straßenlaternen und Nachtmarkt
 What: City sanitation|作用：垃圾处理|คืออะไร: จัดการขยะของเมือง|역할: 마을 쓰레기 처리|役割：町のごみ処理|Qué es: limpieza del pueblo|Что даёт: вывоз мусора|Wat: afvalverwerking|Was: Müllentsorgung
-supports pedestrians and tourism|有利于行人和旅游|ช่วยเรื่องคนเดินและการท่องเที่ยว|행인과 관광에 도움|歩く人と観光を支える|ayuda a peatones y turismo|помогает прохожим и туризму|goed voor voetgangers en toerisme|gut für Fußgänger und Tourismus
+supports pedestrians and tourism|有利于行人和旅游|ช่วยเรื่องคนเดินเท้าและการท่องเที่ยว|행인과 관광에 도움|歩く人と観光を支える|ayuda a peatones y turismo|помогает прохожим и туризму|goed voor voetgangers en toerisme|gut für Fußgänger und Tourismus
 What: City water|作用：全城供水|คืออะไร: น้ำประปาของเมือง|역할: 마을의 물|役割：町の水道|Qué es: agua del pueblo|Что даёт: вода города|Wat: water voor de stad|Was: Wasser für die Stadt
 farm yield and residential revenue|农场产量和住宅收入|ผลผลิตฟาร์มและรายได้บ้านเช่า|농장 수확과 주택 수입|農場の収穫と住宅の収入|cosechas e ingresos de viviendas|урожай и доход с жилья|oogst en woninginkomsten|Ernte und Wohneinnahmen
 What: Public transport|作用：公共交通|คืออะไร: ขนส่งสาธารณะ|역할: 대중교통|役割：公共交通|Qué es: transporte público|Что даёт: транспорт|Wat: openbaar vervoer|Was: öffentlicher Verkehr
@@ -100,7 +100,7 @@ Build: {0}G|建造：{0}G|ค่าสร้าง: {0}G|건설: {0}G|建設：{
 Total: {0}G|合计：{0}G|รวม: {0}G|합계: {0}G|合計：{0}G|Total: {0}G|Всего: {0}G|Totaal: {0}G|Gesamt: {0}G
 Build the Power Station and the Waste Center first|请先建发电站和垃圾处理中心|สร้างสถานีไฟฟ้าและศูนย์จัดการขยะก่อน|먼저 발전소와 폐기물 센터를 지으세요|先に発電所とごみ処理センターを建てよう|Construye antes la central eléctrica y el centro de residuos|Сначала постройте электростанцию и центр переработки|Bouw eerst de energiecentrale en het afvalcentrum|Baue zuerst Kraftwerk und Abfallzentrum
 Build Power Station and Waste Center first.|请先建发电站和垃圾处理中心。|สร้างสถานีไฟฟ้าและศูนย์จัดการขยะก่อน|먼저 발전소와 폐기물 센터를 지으세요.|先に発電所とごみ処理センターを建てよう。|Construye antes la central eléctrica y el centro de residuos.|Сначала постройте электростанцию и центр переработки.|Bouw eerst de energiecentrale en het afvalcentrum.|Baue zuerst Kraftwerk und Abfallzentrum.
-Pedestrian|行人|คนเดิน|행인|歩く人|Peatones|Прохожие|Voetgangers|Fußgänger
+Pedestrian|行人|คนเดินเท้า|행인|歩く人|Peatones|Прохожие|Voetgangers|Fußgänger
 Farm yield|农场产量|ผลผลิตฟาร์ม|농장 수확|農場の収穫|Cosecha|Урожай|Oogst|Ernte
 Trade Harbor|贸易港|ท่าเรือการค้า|무역항|貿易港|Puerto comercial|Торговый порт|Handelshaven|Handelshafen
 Legendary fish +{0}%|传说鱼 +{0}%|ปลาตำนาน +{0}%|전설 물고기 +{0}%|伝説の魚 +{0}%|Pez legendario +{0}%|Легендарная рыба +{0}%|Legendarische vis +{0}%|Legendärer Fisch +{0}%
@@ -113,11 +113,11 @@ Street lamps stay on|路灯保持明亮|ไฟถนนติดตลอด|가
 Night Market eligible|可以开夜市|เปิดตลาดกลางคืนได้|야시장 가능|夜市が開ける|Mercado nocturno disponible|Ночной рынок доступен|Nachtmarkt mogelijk|Nachtmarkt möglich
 Night Market traffic x{0}|夜市客流 x{0}|ลูกค้าตลาดกลางคืน x{0}|야시장 손님 x{0}|夜市の客 x{0}|Clientes del mercado nocturno x{0}|Гости ночного рынка x{0}|Bezoekers nachtmarkt x{0}|Nachtmarkt-Besucher x{0}
 Night power demand +{0}%|夜间用电 +{0}%|ใช้ไฟกลางคืน +{0}%|밤 전력 사용 +{0}%|夜の電力 +{0}%|Consumo nocturno +{0}%|Ночной расход энергии +{0}%|Stroomverbruik 's nachts +{0}%|Strombedarf nachts +{0}%
-Pedestrian flow normal|行人正常|คนเดินตามปกติ|행인 수 보통|歩く人はふつう|Peatones: lo normal|Прохожих как обычно|Normaal aantal voetgangers|Normal viele Fußgänger
-Pedestrian density x{0}|行人数量 x{0}|จำนวนคนเดิน x{0}|행인 수 x{0}|歩く人の数 x{0}|Peatones x{0}|Прохожих x{0}|Voetgangers x{0}|Fußgänger x{0}
+Pedestrian flow normal|行人正常|คนเดินเท้าตามปกติ|행인 수 보통|歩く人はふつう|Peatones: lo normal|Прохожих как обычно|Normaal aantal voetgangers|Normal viele Fußgänger
+Pedestrian density x{0}|行人数量 x{0}|จำนวนคนเดินเท้า x{0}|행인 수 x{0}|歩く人の数 x{0}|Peatones x{0}|Прохожих x{0}|Voetgangers x{0}|Fußgänger x{0}
 Residential revenue x{0}|住宅收入 x{0}|รายได้บ้านเช่า x{0}|주택 수입 x{0}|住宅の収入 x{0}|Ingresos de viviendas x{0}|Доход с жилья x{0}|Woninginkomsten x{0}|Wohneinnahmen x{0}
 Trade Harbor revenue x{0}|贸易港收入 x{0}|รายได้ท่าเรือ x{0}|무역항 수입 x{0}|貿易港の収入 x{0}|Ingresos del puerto x{0}|Доход порта x{0}|Haveninkomsten x{0}|Hafeneinnahmen x{0}
-Pedestrian respawn +{0}%|行人更新 +{0}%|คนเดินมาเพิ่มเร็วขึ้น {0}%|행인 등장 +{0}%|歩く人が増える +{0}%|Llegada de peatones +{0}%|Приток прохожих +{0}%|Nieuwe voetgangers +{0}%|Neue Fußgänger +{0}%
+Pedestrian respawn +{0}%|行人更新 +{0}%|คนเดินเท้ามาเพิ่มเร็วขึ้น {0}%|행인 등장 +{0}%|歩く人が増える +{0}%|Llegada de peatones +{0}%|Приток прохожих +{0}%|Nieuwe voetgangers +{0}%|Neue Fußgänger +{0}%
 Small Station|小型电站|สถานีไฟฟ้าเล็ก|소형 발전소|小さな発電所|Central pequeña|Малая станция|Kleine centrale|Kleines Kraftwerk
 Power Plant|大型发电厂|โรงไฟฟ้าใหญ่|대형 발전소|大きな発電所|Gran central|Большая станция|Grote centrale|Großkraftwerk
 Trash Bins|垃圾桶|ถังขยะ|쓰레기통|ごみ箱|Cubos de basura|Мусорные баки|Vuilnisbakken|Mülltonnen
