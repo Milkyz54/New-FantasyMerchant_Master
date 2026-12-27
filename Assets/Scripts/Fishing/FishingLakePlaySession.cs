@@ -182,7 +182,7 @@ namespace FantasyMerchant.Fishing
                 return;
             }
 
-            if (!Input.GetKeyDown(KeyCode.Space))
+            if (!FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.Space))
             {
                 return;
             }

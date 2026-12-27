@@ -33,7 +33,7 @@ namespace FantasyMerchant.Combat.Dungeon
         {
             cooldownTimer -= Time.deltaTime;
             if (Time.timeScale <= 0f || FantasyMerchant.Fishing.FishingLakePlaySession.IsActive) return;      // the key that closes a scene or pulls at a rod is not a blow
-            if (Input.GetKeyDown(KeyCode.Space) || (Input.GetMouseButtonDown(0) && !FantasyMerchant.UI.HudMenuButtons.UnderPointer()))
+            if (FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.Space) || (Input.GetMouseButtonDown(0) && !FantasyMerchant.UI.HudMenuButtons.UnderPointer()))
             {
                 TryAttack();
             }
@@ -126,7 +126,7 @@ namespace FantasyMerchant.Combat.Dungeon
                 }
             }
 
-            FantasyMerchant.World.WorldStrike.Show(gameObject, controller.FacingDir, swing.Struck, .5f + attackRange, Input.GetKeyDown(KeyCode.Space));
+            FantasyMerchant.World.WorldStrike.Show(gameObject, controller.FacingDir, swing.Struck, .5f + attackRange, FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.Space));
 
             // Spend stamina only when an attack actually connects with a monster.
             if (hitMonster)

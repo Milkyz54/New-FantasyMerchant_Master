@@ -24,7 +24,7 @@ namespace FantasyMerchant.UI
             if (!Application.isPlaying) return;
             if (!live)
             {
-                if (GameLanguage.Plain) return;
+                if (!GameLanguage.NeedsRedraw) return;
                 var host = new GameObject("__LanguageSweep");
                 DontDestroyOnLoad(host);
                 live = host.AddComponent<LanguageSweep>();
@@ -33,11 +33,11 @@ namespace FantasyMerchant.UI
             LanguageText.Forget();
             foreach (LanguageText text in FindObjectsByType<LanguageText>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (GameLanguage.Plain) text.Undo();
+                if (!GameLanguage.NeedsRedraw) text.Undo();
                 else text.Again();
             }
             live.done.Clear();
-            live.enabled = !GameLanguage.Plain;
+            live.enabled = GameLanguage.NeedsRedraw;
             live.PutBack();                                                                             // the signs are painted anew from their English words
         }
 
@@ -46,7 +46,7 @@ namespace FantasyMerchant.UI
 
         private void Look()
         {
-            if (GameLanguage.Plain) return;
+            if (!GameLanguage.NeedsRedraw) return;
             if (Time.unscaledTime >= tidy)
             {
                 tidy = Time.unscaledTime + 5f;

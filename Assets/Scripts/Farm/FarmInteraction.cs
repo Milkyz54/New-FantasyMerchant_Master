@@ -46,7 +46,7 @@ namespace FantasyMerchant.Farm
                 return;
             }
 
-            if (!Input.GetKeyDown(interactKey) || !CanInteract())
+            if (!FantasyMerchant.UI.ShortcutKeys.Down(interactKey) || !CanInteract())
             {
                 return;
             }

@@ -44,12 +44,12 @@ namespace FantasyMerchant.House
 
             bool pointerOverUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
-            if (Input.GetKeyDown(KeyCode.Q))
+            if (FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.Q))
             {
                 sys.RotatePending(-90);
             }
 
-            if (Input.GetKeyDown(KeyCode.R))
+            if (FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.R))
             {
                 sys.RotatePending(90);
             }

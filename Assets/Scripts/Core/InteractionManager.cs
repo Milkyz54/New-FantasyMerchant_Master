@@ -142,7 +142,7 @@ namespace FantasyMerchant.Core
                 return;
             }
 
-            if (!Input.GetKeyDown(interactKey))
+            if (!FantasyMerchant.UI.ShortcutKeys.Down(interactKey))
             {
                 return;
             }

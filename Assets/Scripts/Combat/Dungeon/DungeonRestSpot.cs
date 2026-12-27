@@ -19,7 +19,7 @@ namespace FantasyMerchant.Combat.Dungeon
 
         private void Update()
         {
-            if (resting || !Input.GetKeyDown(interactKey))
+            if (resting || !FantasyMerchant.UI.ShortcutKeys.Down(interactKey))
             {
                 return;
             }

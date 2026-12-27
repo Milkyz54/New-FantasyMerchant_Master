@@ -12,6 +12,59 @@ namespace FantasyMerchant.Tests.Editor
     /// <summary>The page of the shortcut keys tells the truth: every key the game listens to stands on it, and none that nobody hears.</summary>
     public sealed class KeysWindowTests
     {
+        [Test]
+        public void Bindings_PersistWithoutOverwritingAnotherAction_AndReset()
+        {
+            const string pref = "FantasyMerchant.Shortcuts.v1";
+            string was = PlayerPrefs.GetString(pref, "");
+            try
+            {
+                ShortcutKeys.Reset();
+                Assert.IsFalse(ShortcutKeys.TryBind(KeyCode.I, KeyCode.B));
+                Assert.IsFalse(ShortcutKeys.TryBind(KeyCode.I, KeyCode.Escape));
+                Assert.IsFalse(ShortcutKeys.TryBind(KeyCode.Escape, KeyCode.X));
+                Assert.IsTrue(ShortcutKeys.TryBind(KeyCode.E, KeyCode.X));
+                Assert.IsTrue(ShortcutKeys.TryBind(KeyCode.W, KeyCode.Alpha1));
+                Assert.IsTrue(ShortcutKeys.TryBind(KeyCode.K, KeyCode.E));
+                ShortcutKeys.Reload();
+                Assert.AreEqual(KeyCode.X, ShortcutKeys.For(KeyCode.E));
+                Assert.AreEqual("1 A S D", ShortcutKeys.Labels("W A S D"));
+                Assert.AreEqual("Press X to plant", ShortcutKeys.Prompt("Press E to plant", "Press E to plant"));
+                Assert.AreEqual("E", ShortcutKeys.Label("K"));
+                Assert.AreEqual("Walk (1ASD)", ShortcutKeys.Prompt("Walk (WASD)", "Walk (WASD)"));
+                Assert.IsTrue(ShortcutKeys.TryBind(KeyCode.I, KeyCode.V));
+                Assert.AreEqual("I have a bag (V)", ShortcutKeys.Prompt("I have a bag (I)", "I have a bag (I)"));
+                Assert.AreEqual("X to open / ESC to close", ShortcutKeys.Prompt("E to open / ESC to close", "E to open / ESC to close"));
+                Assert.AreEqual("Rank E", ShortcutKeys.Prompt("Rank E", "Rank E"));
+                Assert.IsFalse(ShortcutKeys.TryBind(KeyCode.P, KeyCode.X));
+                Assert.IsTrue(ShortcutKeys.TryBind(KeyCode.Space, KeyCode.Alpha8));
+                int language = GameLanguage.Now;
+                try
+                {
+                    for (int i = 0; i < GameLanguage.All.Length; i++)
+                    {
+                        GameLanguage.Speak(i);
+                        StringAssert.Contains("8", GameLanguage.Drawn("A bite! Press Space in the green"), GameLanguage.Code);
+                        StringAssert.Contains("X", GameLanguage.Drawn("Press E to plant"), GameLanguage.Code);
+                    }
+                }
+                finally { GameLanguage.Speak(language); }
+                ShortcutKeys.Reset();
+                Assert.IsFalse(ShortcutKeys.Custom);
+                Assert.AreEqual(KeyCode.E, ShortcutKeys.For(KeyCode.E));
+                PlayerPrefs.SetString(pref, "E=K");
+                ShortcutKeys.Reload();
+                Assert.IsFalse(ShortcutKeys.Custom, "Ignore a corrupted binding that shadows another key");
+            }
+            finally
+            {
+                if (was.Length == 0) PlayerPrefs.DeleteKey(pref);
+                else PlayerPrefs.SetString(pref, was);
+                PlayerPrefs.Save();
+                ShortcutKeys.Reload();
+            }
+        }
+
         // Heard as well, but not worth a line of their own.
         private static readonly Dictionary<string, string> Silent = new()
         {

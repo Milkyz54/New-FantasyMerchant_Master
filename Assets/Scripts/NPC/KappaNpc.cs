@@ -79,7 +79,7 @@ namespace FantasyMerchant.NPC
                 InteractionManager.Instance?.RegisterCandidate(this, transform, CanInteract, Interact, priority: 100);
             }
 
-            bool pressedInteract = Input.GetKeyDown(FallbackInteractKey) || Input.GetKeyDown(SecondaryInteractKey);
+            bool pressedInteract = FantasyMerchant.UI.ShortcutKeys.Down(FallbackInteractKey) || FantasyMerchant.UI.ShortcutKeys.Down(SecondaryInteractKey);
             if (_playerNearby && pressedInteract)
             {
                 Debug.Log("Kappa E key received");

@@ -259,7 +259,7 @@ namespace FantasyMerchant.UI
 
         private static bool Onward()
         {
-            if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.E)) return true;
+            if (ShortcutKeys.Down(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || ShortcutKeys.Down(KeyCode.E)) return true;
             var events = UnityEngine.EventSystems.EventSystem.current;
             return Input.GetMouseButtonDown(0) && !(events && events.IsPointerOverGameObject());      // the buttons hear their own clicks
         }

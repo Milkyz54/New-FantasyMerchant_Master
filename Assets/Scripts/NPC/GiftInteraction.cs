@@ -47,7 +47,7 @@ namespace FantasyMerchant.NPC
                 return;
             }
 
-            if (playerNearby && Input.GetKeyDown(interactKey))
+            if (playerNearby && FantasyMerchant.UI.ShortcutKeys.Down(interactKey))
             {
                 OpenGiftMenu();
             }

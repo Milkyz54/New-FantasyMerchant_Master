@@ -29,7 +29,7 @@ namespace FantasyMerchant.UI
         private void Update()
         {
             bool near = playerNearby || CraftingStationProximityRules.IsPlayerNearCraftingStation();
-            if (!near || !Input.GetKeyDown(interactKey))
+            if (!near || !ShortcutKeys.Down(interactKey))
             {
                 return;
             }

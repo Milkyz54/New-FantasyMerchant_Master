@@ -63,7 +63,7 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            if (!Input.GetKeyDown(KeyCode.I))
+            if (!ShortcutKeys.Down(KeyCode.I))
             {
                 return;
             }

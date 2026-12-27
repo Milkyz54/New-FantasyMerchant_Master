@@ -58,7 +58,7 @@ namespace FantasyMerchant.Hero
 
         private void Update()
         {
-            if (!Input.GetKeyDown(sitKey))
+            if (!FantasyMerchant.UI.ShortcutKeys.Down(sitKey))
             {
                 if (isSitting)
                 {

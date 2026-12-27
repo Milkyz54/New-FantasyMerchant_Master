@@ -66,7 +66,7 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E))
+            if (Input.GetKeyDown(KeyCode.Escape) || ShortcutKeys.Down(KeyCode.E))
             {
                 SetVisible(false);
             }

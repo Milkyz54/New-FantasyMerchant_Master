@@ -31,7 +31,7 @@ namespace FantasyMerchant.UI
 
         public static bool TryConsumeToggleKeyDown(KeyCode key = DefaultToggleKey)
         {
-            return Input.GetKeyDown(key);
+            return ShortcutKeys.Down(key);
         }
     }
 }

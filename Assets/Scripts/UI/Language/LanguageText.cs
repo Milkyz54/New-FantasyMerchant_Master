@@ -96,7 +96,7 @@ namespace FantasyMerchant.UI
 
         public override void ModifyMesh(VertexHelper vh)
         {
-            if (!IsActive() || !text || busy || GameLanguage.Plain || !text.font) return;
+            if (!IsActive() || !text || busy || !GameLanguage.NeedsRedraw || !text.font) return;
             string words = GameLanguage.Drawn(text.text);
             if (words == text.text) return;                                                             // names and numbers are right as they are
             busy = true;

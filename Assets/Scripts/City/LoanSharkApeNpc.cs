@@ -55,9 +55,9 @@ namespace FantasyMerchant.City
             }
 
             bool pressedInteract =
-                Input.GetKeyDown(interactKey) ||
-                Input.GetKeyDown(KeyCode.E) ||
-                Input.GetKeyDown(KeyCode.F);
+                FantasyMerchant.UI.ShortcutKeys.Down(interactKey) ||
+                FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.E) ||
+                FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.F);
 
             if (!pressedInteract)
             {

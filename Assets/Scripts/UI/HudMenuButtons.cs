@@ -34,6 +34,7 @@ namespace FantasyMerchant.UI
             buttons[0] = Make(canvas.transform, MenuName, "gear", "Esc", 0);
             buttons[1] = Make(canvas.transform, BookName, "book", "B", 1);
             buttons[2] = Make(canvas.transform, KeysName, "keys", KeysWindow.Key.ToString(), 2);
+            RefreshKeys();
             buttons[0].GetComponent<Button>().onClick.AddListener(() => { if (!OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys) PauseMenuSetup.Open(); });
             buttons[1].GetComponent<Button>().onClick.AddListener(() => { if (!OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys) RecipeBook.Open(); });
             buttons[2].GetComponent<Button>().onClick.AddListener(() => { if (!OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys) KeysWindow.Open(); });
@@ -59,9 +60,16 @@ namespace FantasyMerchant.UI
             return rt;
         }
 
+        internal static void RefreshKeys()
+        {
+            if (!shown) return;
+            shown.buttons[1].Find("Key").GetComponent<Text>().text = ShortcutKeys.Label("B");
+            shown.buttons[2].Find("Key").GetComponent<Text>().text = ShortcutKeys.Label("K");
+        }
+
         private void Update()
         {
-            bool book = Input.GetKeyDown(KeyCode.B), keys = Input.GetKeyDown(KeysWindow.Key);
+            bool book = ShortcutKeys.Down(KeyCode.B), keys = ShortcutKeys.Down(KeysWindow.Key);
             if (!book && !keys || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || CameraZoom.Writing()) return;
             if (book && RecipeBook.IsOpen) RecipeBook.Close();
             else if (keys && KeysWindow.IsOpen) KeysWindow.Close();
