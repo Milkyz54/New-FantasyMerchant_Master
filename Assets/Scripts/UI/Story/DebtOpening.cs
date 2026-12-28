@@ -103,6 +103,11 @@ namespace FantasyMerchant.UI
                         if (k != 'o' && ShortcutKeys.For((KeyCode)k) == KeyCode.O) oFree = false;
             }
             var j = Book;
+            if (j.Visit.AtMarket(Day))
+            {
+                FarlightScene.Resume(this);
+                return;
+            }
             if (last != j) { last = j; rolled = rang = 0; }
             if (rolled != Day)
             {
@@ -174,24 +179,28 @@ namespace FantasyMerchant.UI
         public bool Offer(WagonLure fish)
         {
             if (!AtSign || Danger || !Book.Wagon.CanOffer(Day, Book)) return false;
-            var items = NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory();
+            using var items = new WagonStock();
             string id = Fish(fish);
-            if (!items || id == null || !items.RemoveItem(id, 1)) return false;
+            if (id == null || !items.Remove(id, 1)) return false;
             string prior = JsonUtility.ToJson(Book);
             bool saved = false;
-            try { saved = Book.Wagon.Offer(Day, Book, fish) && Save(); return saved; }
+            try { saved = Book.Wagon.Offer(Day, Book, fish) && Save(); return items.Commit(saved); }
             finally
             {
                 if (!saved)
                 {
-                    items.AddItem(id, 1);
                     JsonUtility.FromJsonOverwrite(prior, Book);
                 }
             }
         }
 
-        public bool Deliver(Dictionary<string, int> rows) => AtWagon &&
-            HollowCoinDelivery.Confirm(Book, NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory(),
-                rows, Day, Hour, Danger, Save);
+        public bool Deliver(Dictionary<string, int> rows)
+        {
+            if (!AtWagon || Book.HasPage(1) || !NightpawVisit.Accepts(rows,WagonStock.Count)) return false;
+            using var stock = new WagonStock();
+            foreach (var row in rows)
+                if (!stock.Remove(row.Key,row.Value)) return false;
+            return stock.Commit(Book.CommitCoin(Save));
+        }
     }
 }

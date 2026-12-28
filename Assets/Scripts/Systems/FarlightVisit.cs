@@ -1,0 +1,89 @@
+using System;
+using UnityEngine;
+
+namespace FantasyMerchant.Story
+{
+    [Serializable]
+    public sealed class FarlightVisit
+    {
+        [SerializeField] private int trips, lastDay, purse, met, boughtBait;
+        [SerializeField] private bool away, ate;
+        [SerializeField] private int[] sold = new int[5];
+        [SerializeField] private int[] talked = new int[8];
+        [SerializeField] private int[] affection = new int[8];
+        private static readonly int[] Budgets = {1500,2500,4000,6000};
+        private static readonly string[][] Requests = {
+            new[]{"Tomato","Grape","BellPepper","Lettuce","Apple"},
+            new[]{"HoneyBread","MeatStew","DragonGrillSteak","HunterMenu","ChefSpecialPlate"},
+            new[]{"SilverOre","IronBar","SteelBar","BrassGear","Crystal"}
+        };
+
+        public int Fare => trips == 0 ? 0 : 100;
+        public int Purse => purse;
+        public int Trips => trips;
+        public int BaitLeft => 20-boughtBait;
+        public bool Ate => ate;
+        public int Category => (away ? Math.Max(0,trips-1) : trips) % 3;
+        public bool AtMarket(int day) => away && lastDay==day;
+        public bool CanBoard(int day) => day > lastDay;
+        public bool Met(int index) => (met & (1<<index))!=0;
+        public int Points(int index) => affection[index];
+        public string Request(int index) => Requests[Category][index];
+        public int Left(int index) => 10-sold[index];
+        public FarlightVisit Copy()
+        {
+            var v = (FarlightVisit)MemberwiseClone();
+            v.sold = CopySlots(sold,5);
+            v.talked = CopySlots(talked,8);
+            v.affection = CopySlots(affection,8);
+            return v;
+        }
+
+        private static int[] CopySlots(int[] data,int n)
+        {
+            var copy = new int[n];
+            if(data!=null) Array.Copy(data,copy,Math.Min(n,data.Length));
+            return copy;
+        }
+
+        internal bool Board(int day,int tier)
+        {
+            if(!CanBoard(day)) return false;
+            trips++;
+            lastDay=day;
+            away=true;
+            purse=Budgets[Mathf.Clamp(tier,0,3)];
+            boughtBait=0;
+            ate=false;
+            Array.Clear(sold,0,sold.Length);
+            return true;
+        }
+
+        internal void Back() => away=false;
+        internal void Greet(int person)
+        {
+            if(!away || person<0 || person>=8 || talked[person]==trips) return;
+            met |= 1<<person;
+            talked[person]=trips;
+            if(person==3 || person==4 || person==6 || person==7)
+                affection[person]=Math.Min(100,affection[person]+2);
+        }
+
+        public int Quote(int index,int count)
+        {
+            if(!away || index<0 || index>=5 || count<=0 || count>Left(index)) return 0;
+            int price=Economy.ItemDatabase.GetSuggestedSellPrice(Request(index))*3/2;
+            return price>0 && price<=purse/count ? price*count : 0;
+        }
+
+        internal bool Sell(int index,int count,int price)
+        {
+            if(price<=0 || Quote(index,count)!=price) return false;
+            purse-=price;
+            sold[index]+=count;
+            return true;
+        }
+        internal void Eat() => ate=true;
+        internal void BuyBait() => boughtBait++;
+    }
+}

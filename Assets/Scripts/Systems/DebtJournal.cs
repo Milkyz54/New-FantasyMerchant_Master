@@ -13,6 +13,9 @@ namespace FantasyMerchant.Story
         [SerializeField] private NightpawVisit wagon = new NightpawVisit();
         public NightpawVisit Wagon => wagon ??= new NightpawVisit();
 
+        [SerializeField] private FarlightVisit visit = new FarlightVisit();
+        public FarlightVisit Visit => visit ??= new FarlightVisit();
+
         [SerializeField] private int firstReceiptDay;
         [SerializeField] private int clues;
         [SerializeField] private int pages;
@@ -34,6 +37,7 @@ namespace FantasyMerchant.Story
         {
             var result = (DebtJournal)MemberwiseClone();
             result.wagon = Wagon.Copy();
+            result.visit = Visit.Copy();
             result.mistakes = Six(mistakes);
             result.lastMistake = Six(lastMistake);
             return result;
