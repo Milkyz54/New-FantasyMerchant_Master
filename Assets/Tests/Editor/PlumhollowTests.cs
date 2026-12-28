@@ -33,6 +33,28 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void ParadeBeatsStayOnStoneOrBridgesAndNeverOverlap()
+        {
+            const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Static;
+            var scene=typeof(FarlightScene);
+            var route=(System.Func<int,float,Vector2>)scene.GetMethod("Route",flags).CreateDelegate(typeof(System.Func<int,float,Vector2>));
+            var road=(System.Func<Vector2,bool>)scene.GetMethod("OnStreet",flags).CreateDelegate(typeof(System.Func<Vector2,bool>));
+            var origin=new Vector2(816,564);
+            for(int i=0;i<96;i++)
+            {
+                for(int t=0;t<=110;t++) Assert.True(road(route(i,t)-origin),$"{i} at {t}");
+                for(int j=0;j<i;j++)
+                {
+                    var d=route(i,0)-route(j,0);
+                    Assert.True(Mathf.Abs(d.y)>=13 || Mathf.Abs(d.x)>=131);
+                }
+            }
+            foreach(var p in (Vector2[])scene.GetField("Homes",flags).GetValue(null))
+                Assert.True(road(p+Vector2.up*8-origin),p.ToString());
+            for(int i=0;i<3;i++) Assert.AreEqual(new Vector2(480,270),WorldArt.Get("jadeHome"+i).rect.size);
+        }
+
+        [Test]
         public void FourCrossingsStayOpenAndWallsBlockWalking()
         {
             var street=typeof(FarlightScene).GetMethod("OnStreet",BindingFlags.NonPublic|BindingFlags.Static);

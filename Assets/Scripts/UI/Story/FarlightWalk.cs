@@ -30,7 +30,7 @@ namespace FantasyMerchant.UI
             view=Node(stage,"Market");
             overlay.SetAsLastSibling();
             At(view,0,0,outdoors?Width*4:1920,outdoors?Height*4:1080);
-            Sprite background=WorldArt.Get(outdoors?"plumVale":"plumRoom"+room);
+            Sprite background=WorldArt.Get(outdoors?"plumVale":room>=9?"jadeHome"+(room-9)%3:"plumRoom"+room);
             scenery=Icon(view,"Street",background);
             Stretch(scenery.rectTransform);
             if(outdoors)
@@ -50,7 +50,8 @@ namespace FantasyMerchant.UI
             else
             {
                 pin=null;
-                At(Icon(view,"Keeper",Portrait(room)),892,290,136,184);
+                if(room>=9) At(Icon(view,"Resident",WorldArt.Get("passer"+room%8)),686,298,136,184);
+                else At(Icon(view,"Keeper",Portrait(room)),892,290,136,184);
                 PressAt("Exit","Back",1640,957,245,86,LeaveShop,Skin.Blue);
             }
             walker=Icon(view,"Walker",rider);
@@ -78,14 +79,20 @@ namespace FantasyMerchant.UI
 
         private void Step(Vector2 delta)
         {
+            if(delta.sqrMagnitude>16)
+            {
+                int n=Mathf.CeilToInt(delta.magnitude/4);
+                for(int i=0;i<n;i++) Step(delta/n);
+                return;
+            }
             if(room>=0)
             {
-                inside.x=Mathf.Clamp(inside.x+delta.x,111,369);
+                inside.x=Mathf.Clamp(inside.x+delta.x,140,340);
                 inside.y=Mathf.Clamp(inside.y+delta.y,155,237);
                 return;
             }
-            if(OnStreet(street+new Vector2(delta.x,0))) street.x+=delta.x;
-            if(OnStreet(street+new Vector2(0,delta.y))) street.y+=delta.y;
+            if(Free(street+new Vector2(delta.x,0))) street.x+=delta.x;
+            if(Free(street+new Vector2(0,delta.y))) street.y+=delta.y;
         }
 
         private void Walk(float dt)
@@ -119,10 +126,12 @@ namespace FantasyMerchant.UI
                 float x=Mathf.Clamp(pos.x+Origin.x-240,0,Width-480),y=Mathf.Clamp(pos.y+Origin.y-181,0,Height-270);
                 view.anchoredPosition=new Vector2(-Mathf.Round(x)*4,Mathf.Round(y)*4);
                 pin.anchoredPosition=new Vector2(1548+(pos.x+Origin.x)*320/Width,-21-(pos.y+Origin.y)*210/Height);
+                for(int i=0;i<Homes.Length;i++)
+                    if(Vector2.Distance(pos+Origin,Homes[i])<=34) near=9+i;
                 for(int i=0;i<Doors.Length;i++)
                     if((Doors[i]-pos).sqrMagnitude<=36*36) near=i;
             }
-            else if(Vector2.Distance(pos,new Vector2(240,145))<=45) near=room;
+            else if(room<9 && Vector2.Distance(pos,new Vector2(240,145))<=45) near=room;
             else if(Mathf.Abs(pos.x-240)<35 && pos.y>=220) near=8;
             if(room<0) pos+=Origin;
             At(walker,Mathf.Round(pos.x)*4-68,Mathf.Round(pos.y)*4-174,136,184);
@@ -132,7 +141,7 @@ namespace FantasyMerchant.UI
             target=near;
             if(hint) { hint.gameObject.SetActive(false); Destroy(hint.gameObject); }
             if(near<0) return;
-            string action=near==8?"Back":People[near];
+            string action=near==8?"Back":near>=9?"Residence":People[near];
             hint=PressAt(near==8?"Leave":room>=0 || near==7?"Meet"+near:"Enter"+near,
                 action,773,950,420,93,UseNearby,Skin.Plum);
             At(Label(hint.transform,"Key",ShortcutKeys.Label("E"),29,Cream,TextAnchor.MiddleCenter),5,2,65,85);

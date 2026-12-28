@@ -15,6 +15,7 @@ namespace FantasyMerchant.UI
         private readonly Image[] drops=new Image[160];
         private float streetSpeed=1f;
         private float nextAmbience;
+        private int lastHour=-1;
         private static Sprite Haze()
         {
             if(haze) return haze;
@@ -33,6 +34,7 @@ namespace FantasyMerchant.UI
         {
             if(!weather) weather=FindFirstObjectByType<WeatherSystem>();
             if(!seasons) seasons=FindFirstObjectByType<SeasonSystem>();
+            BuildQuays();
             mist=Icon(overlay,"Mist",Haze());
             mist.preserveAspect=false;
             Stretch(mist.rectTransform);
@@ -49,12 +51,19 @@ namespace FantasyMerchant.UI
 
         private void Atmosphere()
         {
+            if(timeLabel && lastHour!=clock.CurrentHour)
+            {
+                lastHour=clock.CurrentHour;
+                timeLabel.text=lastHour+":00";
+            }
             var kind=weather ? weather.CurrentWeather : WeatherType.Sunny;
             var season=seasons ? seasons.CurrentSeason : SeasonType.Summer;
             var look=WorldWeather.Of(WeatherSkyRules.Today(weather),season);
             streetSpeed=WeatherMovementSpeedRules.ResolveSpeedMultiplier(kind,true);
             var tint=look.tint;
-            if(clock.CurrentHour>=18) tint*=new Color(.79f,.72f,.85f);
+            float night=Mathf.Clamp01((clock.CurrentHour-16)/4f);
+            tint*=Color.Lerp(Color.white,new Color(.46f,.51f,.76f),night);
+            AnimateQuays(look,night,tint);
             scenery.color=tint;
             mist.color=new Color(.72f,.81f,.88f,look.rain>.001f?look.rain*.42f:look.fog*.58f);
             frost.color=new Color(.86f,.94f,1f,look.white*.22f);

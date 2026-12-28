@@ -281,8 +281,8 @@ namespace FantasyMerchant.Tests.PlayMode
                     var speed=type.GetField("streetSpeed",flags);
                     var location=type.GetField("street",flags);
                     var start=(Vector2)location.GetValue(scene);
-                    var first=GameObject.Find("Passer1").GetComponent<RectTransform>();
-                    var prev=first.anchoredPosition;
+                    var first=GameObject.Find("Passer14").GetComponent<RectTransform>();
+
                     void LookAt(int x,int y)
                     {
                         location.SetValue(scene,new Vector2(x-816,y-564));
@@ -291,10 +291,37 @@ namespace FantasyMerchant.Tests.PlayMode
                     LookAt(550,786);
                     yield return null;
                     yield return null;
+                    Assert.True(first.GetComponent<Image>().enabled);
+                    var prev=first.anchoredPosition;
+                    yield return null;
                     yield return Picture("Bridge");
                     Assert.AreNotEqual(prev,first.anchoredPosition);
+                    Vector2 foot=Vector2.Scale(first.anchoredPosition,new Vector2(.25f,-.25f))-new Vector2(816,564);
+                    Assert.False((bool)type.GetMethod("Free",flags).Invoke(scene,new object[]{foot}));
                     Assert.Greater(scene.GetComponent<AudioSource>().volume,0);
-                    LookAt(840,321);
+                    Assert.IsNotNull(GameObject.Find("FlowerBoat0"));
+                    var tree=GameObject.Find("WindTree0").transform;
+                    var angle=tree.localRotation;
+                    LookAt(350,766);
+                    type.GetMethod("UseNearby",flags).Invoke(scene,null);
+                    Assert.IsNotNull(GameObject.Find("Resident"));
+                    yield return Picture("Residence");
+                    Click("Exit");
+                    LookAt(550,786);
+                    clock.SetHourSilently(21);
+                    yield return null;
+                    yield return Picture("QuayNight");
+                    Assert.AreNotEqual(angle,GameObject.Find("WindTree0").transform.localRotation);
+                    clock.SetHourSilently(15);
+                    weather.RestoreSavedWeather(WeatherType.Storm);
+                    yield return null;
+                    Assert.AreEqual(.85f,(float)speed.GetValue(scene),.001f);
+                    Assert.True(GameObject.Find("Flood0").GetComponent<UnityEngine.UI.Image>().enabled);
+                    yield return Picture("Storm");
+                    weather.RestoreSavedWeather(WeatherType.Sunny);
+                    yield return null;
+                    Assert.False(GameObject.Find("Flood0").GetComponent<UnityEngine.UI.Image>().enabled);
+                    LookAt(158,344);
                     yield return Picture("Cliff");
                     LookAt(1896,742);
                     yield return Picture("Pond");
