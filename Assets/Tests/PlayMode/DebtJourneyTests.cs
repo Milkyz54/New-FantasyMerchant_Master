@@ -7,6 +7,8 @@ using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using FantasyMerchant.House;
+using FantasyMerchant.Inventory;
+using FantasyMerchant.Farm;
 using FantasyMerchant.Map;
 using FantasyMerchant.Story;
 using FantasyMerchant.UI;
@@ -21,10 +23,19 @@ namespace FantasyMerchant.Tests.PlayMode
 {
     public sealed class DebtJourneyTests
     {
+        [UnityTearDown]
+        public IEnumerator LeaveTestWorld()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (scene.name != "Main") yield break;
+            SceneManager.SetActiveScene(SceneManager.CreateScene("AfterDebt"));
+            yield return SceneManager.UnloadSceneAsync(scene);
+        }
+
         private static void Click(string name)
         {
             var b = Object.FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(x =>
-                x.name == name && (x.GetComponentInParent<DebtJournalPanel>() || x.GetComponentInParent<DebtOpening>()));
+                x.name == name && (x.GetComponentInParent<DebtJournalPanel>() || x.GetComponentInParent<DebtOpening>() || x.GetComponentInParent<FarlightScene>()));
             Assert.IsTrue(b && b.isActiveAndEnabled && b.IsInteractable(), name);
             b.onClick.Invoke();
         }
@@ -33,7 +44,7 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             if (!Application.companyName.StartsWith("MilkyzStudioQA")) yield break;
             var panel = Object.FindFirstObjectByType<DebtJournalPanel>();
-            Canvas canvas = panel.GetComponent<Canvas>();
+            Canvas canvas = panel ? panel.GetComponent<Canvas>() : Object.FindFirstObjectByType<FarlightScene>().GetComponent<Canvas>();
             var eye = new GameObject("JournalCamera").AddComponent<Camera>();
             eye.clearFlags = CameraClearFlags.SolidColor;
             eye.backgroundColor = new Color(.23f,.17f,.25f);
@@ -67,6 +78,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 BindingFlags.NonPublic | BindingFlags.Static).Invoke(null,null);
             keys.AddRange(new[]{key,key+".OldSlot",key+".ActiveSlot",key+".Unreadable","FantasyMerchant.PendingNewProfile.v1"});
             var previous = keys.Select(k=>PlayerPrefs.HasKey(k)?PlayerPrefs.GetString(k):null).ToArray();
+            float oldFade = SleepSequence.FadeDurationScaleForTests;
             GameSaveFile original = null;
             SaveSystem save = null;
             try
@@ -102,6 +114,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 for (int day=1;day<=20;day++)
                 {
                     DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(day-1);
+                    if (day==16) book.Wagon.Dawn(day,book,WagonLure.None,0,false);
                     clock.SetHourSilently(8);
                     yield return null;
                     if (day == 3 || day == 5 || day == 9)
@@ -118,25 +131,112 @@ namespace FantasyMerchant.Tests.PlayMode
                         if (day==3) Assert.AreEqual("BellClick",Object.FindFirstObjectByType<DebtJournalPanel>().GetComponent<AudioSource>().clip.name);
                         Click("Close");
                     }
+                    if (day == 16)
+                    {
+                        OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                        OnboardingTitleScreenModal.Hide();
+                        WelcomeModal.Hide();
+                        HouseInteriorPlayerPositionBridge.SnapPlayerToWorld(door.transform.position);
+                        clock.SetHourSilently(16);
+                        yield return null;
+                        var account = Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
+                        int prior = account.Gold;
+                        Click("JournalButton"); Click("Wagon"); Click("Board"); Click("Skip");
+                        Assert.AreEqual(prior-100,account.Gold);
+                        Assert.AreEqual(17,clock.CurrentHour);
+                        Assert.AreEqual(1,book.Visit.Category);
+                        clock.SetHourSilently(23);
+                        yield return null;
+                        yield return null;
+                        SleepSequence.FadeDurationScaleForTests = 0f;
+                        Click("Skip");
+                        for (int frame=0;frame<240 && SleepSequence.IsRunning;frame++)
+                        {
+                            foreach (var open in Object.FindObjectsByType<DailySummaryPanel>(FindObjectsSortMode.None)) open.Hide();
+                            yield return null;
+                        }
+                        Assert.False(SleepSequence.IsRunning);
+                        Assert.AreEqual(17,runtime.Day);
+                        Assert.AreEqual(6,clock.CurrentHour);
+                        Assert.False(book.Visit.AtMarket(16));
+                    }
                     if (day != 10) continue;
                     home.ExitHouse();
                     HouseInteriorPlayerPositionBridge.SnapPlayerToWorld(door.transform.position);
                     var ids = new[]{"Grass","Tomato","Cucumber","RedBean"};
                     inventory.RestoreInventoryFromSave(System.Array.Empty<InventoryItemSnapshot>());
-                    foreach (var id in ids) inventory.AddItem(id,15);
+                    var bag=HeroInventorySystem.Instance;
+                    var hero=FarmPlotHeroBagBridge.ResolveActiveHeroId();
+                    bag.ApplyBagSnapshot(hero,null);
+                    foreach (var id in ids)
+                    {
+                        inventory.AddItem(id,5);
+                        Assert.True(bag.TryAddItem(hero,id,10));
+                    }
                     clock.SetHourSilently(14);
                     yield return null;
                     Assert.True(runtime.AtWagon,"wagon");
                     Click("JournalButton"); Click("Wagon"); yield return Picture("Wagon"); Click("Pack");
                     foreach (var id in ids) Click("Max"+id);
-                    Click("Check"); Click("Revise"); Click("Check"); Click("Deliver");
+                    Click("Check"); Click("Revise"); Click("Check");
+                    SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                    Click("Deliver");
+                    ErrorModalController.Hide();
+                    Assert.False(book.HasPage(1));
+                    foreach (var id in ids)
+                    {
+                        Assert.AreEqual(5,inventory.GetCount(id));
+                        Assert.AreEqual(10,bag.CountItem(hero,id));
+                    }
+                    Click("Check"); Click("Deliver");
                     Assert.True(book.HasPage(1));
-                    foreach (var id in ids) Assert.Zero(inventory.GetCount(id));
+                    foreach (var id in ids) { Assert.Zero(inventory.GetCount(id)); Assert.Zero(bag.CountItem(hero,id)); }
                     Click("Collar"); Click("Back"); Click("Question");
                     Click("Pick0"); Click("Pick1"); yield return Picture("Puzzle"); Click("Answer2");
                     Assert.True(book.Solved(1));
                     Assert.AreEqual("NightpawPurr",Object.FindFirstObjectByType<DebtJournalPanel>().GetComponent<AudioSource>().clip.name);
                     Click("Close");
+                    yield return null;
+                    var ledger = Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
+                    int startGold=ledger.Gold;
+                    inventory.AddItem("Tomato",11);
+                    Click("JournalButton"); Click("Wagon"); Click("Board");
+                    Assert.AreEqual(15,clock.CurrentHour);
+                    Assert.AreEqual(startGold,ledger.Gold);
+                    Assert.True(book.Visit.AtMarket(10));
+                    yield return new WaitForSecondsRealtime(2.7f);
+                    yield return Picture("Flight");
+                    Click("Skip");
+                    yield return Picture("Market");
+                    Click("Meet0");
+                    Click("Sell0"); Click("Cancel");
+                    Assert.AreEqual(11,inventory.GetCount("Tomato"));
+                    for(int n=0;n<10;n++) { Click("Sell0"); Click("ConfirmSale"); }
+                    Assert.Zero(book.Visit.Left(0));
+                    Assert.AreEqual(1,inventory.GetCount("Tomato"));
+                    Assert.AreEqual(startGold+750,ledger.Gold);
+                    Click("Square");
+                    for(int n=1;n<8;n++)
+                    {
+                        Click("Meet"+n);
+                        if(n==3) Click("BuyBait");
+                        Click("Square");
+                        Assert.True(book.Visit.Met(n));
+                    }
+                    Click("Meet3"); Click("Square");
+                    Assert.AreEqual(2,book.Visit.Points(3));
+                    Assert.AreEqual(1,bag.CountItem(hero,"NolandBaitGold"));
+                    Click("Home"); Click("Skip");
+                    Assert.False(book.Visit.CanBoard(10));
+                    Assert.False(book.Visit.AtMarket(10));
+                    Assert.AreEqual(16,clock.CurrentHour);
+                    Assert.AreEqual(startGold+716,ledger.Gold);
+                    Assert.AreEqual(100,book.Visit.Fare);
+                    Assert.False(MenuPause.Held);
+                    save.LoadGame();
+                    Assert.AreEqual(startGold+716,ledger.Gold);
+                    Assert.False(runtime.Book.Visit.CanBoard(10));
+                    Assert.AreEqual(2,runtime.Book.Visit.Points(3));
                     save.LoadGame();
                     book = runtime.Book;
                     Assert.True(book.Solved(1) && book.HasPage(1));
@@ -145,6 +245,10 @@ namespace FantasyMerchant.Tests.PlayMode
             }
             finally
             {
+                SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(false);
+                SleepSequence.FadeDurationScaleForTests=oldFade;
+                var market = Object.FindFirstObjectByType<FarlightScene>();
+                if (market) Object.Destroy(market.gameObject);
                 Object.FindFirstObjectByType<DebtJournalPanel>()?.Close();
                 if (HouseInteriorManager.Instance && HouseInteriorManager.Instance.IsInsideHouse) HouseInteriorManager.Instance.ExitHouse();
                 if (save && original!=null) save.ApplySaveFile(original);

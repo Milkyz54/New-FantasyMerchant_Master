@@ -18,6 +18,15 @@ namespace FantasyMerchant.Tests.PlayMode
 {
     public sealed class DebtSavePlayModeTests
     {
+        [UnityTearDown]
+        public IEnumerator LeaveTestWorld()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (scene.name != "Main") yield break;
+            SceneManager.SetActiveScene(SceneManager.CreateScene("AfterDebt"));
+            yield return SceneManager.UnloadSceneAsync(scene);
+        }
+
         [UnityTest]
         public IEnumerator DeliveryAndRecovery()
         {

@@ -66,7 +66,6 @@ namespace FantasyMerchant.UI
         {
             Clear();
             Line(0,"Leave one fish for tomorrow morning.");
-            var inventory = NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory();
             for (int i=1;i<=3;i++)
             {
                 var lure = (WagonLure)i;
@@ -79,7 +78,7 @@ namespace FantasyMerchant.UI
                     Line(1,label);
                     ActionAt("ConfirmFish","Leave a fish",655,365,570,()=> { world.Offer(lure); ShowTab(0); });
                     ActionAt("Back","Back",70,365,560,FishChoice,Skin.Blue);
-                }).interactable = inventory && inventory.GetCount(id)>0;
+                }).interactable = WagonStock.Count(id)>0;
                 At(Label(page,"Chance",NightpawVisit.Chance(lure,book)+"%",34,Ink),970,i*97,180,80);
             }
             ActionAt("Back","Back",430,405,440,()=>ShowTab(0),Skin.Blue);
@@ -101,20 +100,26 @@ namespace FantasyMerchant.UI
             else if (!book.Has(DebtClue.Collar))
                 ActionAt("Collar", "Inspect collar", 542, 242, 610, () => Take(DebtClue.Collar));
             else ActionAt("Question", "Who is Nightpaw?", 542, 242, 610, Puzzle, Skin.Plum);
-            ActionAt("Return", "Back", 490, 410, 320, () => ShowTab(0), Skin.Blue);
+            ActionAt("Return", "Back", 120, 410, 320, () => ShowTab(0), Skin.Blue);
+            if (book.HasPage(1) && book.Visit.CanBoard(world.Day))
+            {
+                int price = book.Visit.Fare;
+                var ledger = FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
+                ActionAt("Board","Plumhollow   /   "+price+" G",520,410,704,
+                    () => FarlightScene.Board(world,this),Skin.Gold).interactable = ledger && (price == 0 || ledger.Gold >= price);
+            }
         }
 
         private void Pack(int start)
         {
             Clear();
-            var inventory = NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory();
-            var ids = CropCatalog.All.Select(x => x.HarvestItemId).Distinct().Where(id => inventory.GetCount(id)>0 || basket.ContainsKey(id)).ToList();
+            var ids = CropCatalog.All.Select(x => x.HarvestItemId).Distinct().Where(id => WagonStock.Count(id)>0 || basket.ContainsKey(id)).ToList();
             int sum = basket.Values.Sum();
             At(Label(page,"Count",sum + " / 60     •     " + basket.Count + " / 4+",34, Ink, TextAnchor.MiddleCenter),0,0,1300,67);
             for (int i = start; i < Mathf.Min(ids.Count, start + 4); i++)
             {
                 string id = ids[i];
-                int have = inventory.GetCount(id);
+                int have = WagonStock.Count(id);
                 basket.TryGetValue(id, out int amount);
                 float y = 70 + (i-start)*81;
                 At(Label(page, "Crop", ItemDatabase.GetItemDisplayName(id), 30, Ink), 30, y, 405, 70);
@@ -134,7 +139,7 @@ namespace FantasyMerchant.UI
             ActionAt("Cancel","Back",0,413,275,Wagon,Skin.Blue);
             ActionAt("Prev","<",290,413,148,()=>Pack(start-4),Skin.Blue).interactable = start>0;
             ActionAt("Next",">",452,413,148,()=>Pack(start+4),Skin.Blue).interactable = start+4<ids.Count;
-            ActionAt("Check","Review delivery",640,413,625,Review).interactable = NightpawVisit.Accepts(basket,inventory.GetCount);
+            ActionAt("Check","Review delivery",640,413,625,Review).interactable = NightpawVisit.Accepts(basket,WagonStock.Count);
         }
 
         private void Review()

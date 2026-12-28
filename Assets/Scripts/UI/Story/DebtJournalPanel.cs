@@ -99,7 +99,16 @@ namespace FantasyMerchant.UI
                     if (Live && book.Has(DebtClue.Collar))
                         ActionAt("Question", "Who is Nightpaw?", 350, 412, 600, Puzzle, Skin.Plum);
                     break;
-                case 4: Line(1, book.HasPage(1) ? "Nightpaw" : "---"); break;
+                case 4:
+                    Line(0, book.HasPage(1) ? "Nightpaw" : "---");
+                    for (int n=0;n<8;n++)
+                    {
+                        if (!book.Visit.Met(n)) continue;
+                        string points=book.Visit.Points(n)>0 ? "   "+book.Visit.Points(n)+" / 100" : "";
+                        At(Label(page, "Known"+n, FarlightScene.People[n]+points, 34, Ink, TextAnchor.MiddleCenter),
+                            n%2*645,100+n/2*95,630,90);
+                    }
+                    break;
                 default: Line(1, "---"); break;
             }
         }
