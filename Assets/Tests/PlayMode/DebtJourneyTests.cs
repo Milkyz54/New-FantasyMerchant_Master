@@ -565,6 +565,47 @@ namespace FantasyMerchant.Tests.PlayMode
                     Click("Close");
                     save.LoadGame();
                     Assert.True(runtime.Book.Solved(3));
+                    OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                    OnboardingSaveBridge.MarkWelcomeSeen();
+                    OnboardingTitleScreenModal.Hide(); WelcomeModal.Hide();
+                    power.SetTierForTesting(3);
+                    var giftStore=HouseDecorationSystem.Instance;
+                    int prior=giftStore.GetVirtualCount("FAIR_06");
+                    int start=runtime.Book.Fair.Date;
+                    for(int day=start+1;day<=start+80;day++)
+                    {
+                        DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(day-1);
+                        clock.SetHourSilently(19);
+                        yield return null; yield return null;
+                        var night=runtime.Book.Fair;
+                        if(!night.Here(5)) continue;
+                        int job=night.Request(5);
+                        Assert.True(night.Take(5,3,job) && night.Complete(5,job));
+                        if(night.Trust(5)<60) continue;
+                        Click("JournalButton"); Click("Shopkeeper5"); Click("Shop");
+                        int oldCount=giftStore.GetVirtualCount("FAIR_09");
+                        Click("Buy8"); Click("BuyNow");
+                        Assert.AreEqual(oldCount+1,giftStore.GetVirtualCount("FAIR_09"));
+                        SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                        Click("Back"); ErrorModalController.Hide();
+                        Assert.False(runtime.Book.Fair.Received(5));
+                        Assert.AreEqual(prior,giftStore.GetVirtualCount("FAIR_06"));
+                        yield return null;
+                        Click("FairBack"); Click("Listen"); yield return Picture("Gift");
+                        Click("Continue"); Click("Close");
+                        Assert.True(runtime.Book.Fair.Received(5));
+                        save.LoadGame();
+                        Assert.AreEqual(oldCount+1,giftStore.GetVirtualCount("FAIR_09"));
+                        Assert.True(runtime.Book.Fair.Received(5));
+                        OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                        OnboardingSaveBridge.MarkWelcomeSeen();
+                        OnboardingTitleScreenModal.Hide(); WelcomeModal.Hide();
+                        yield return null; yield return null;
+                        Click("JournalButton"); Click("Known Faces"); Click("Memories"); Click("Replay5");
+                        Click("Listen"); Click("Continue"); Click("Close");
+                        break;
+                    }
+                    Assert.AreEqual(prior+1,giftStore.GetVirtualCount("FAIR_06"));
                 }
                 finally { power.SetTierForTesting(tier); SceneManager.SetActiveScene(main); }
                 yield return SceneManager.UnloadSceneAsync(city);

@@ -141,5 +141,7 @@ for i in range(8):
         if i==7:
             for x,y,r in [(45,26,10),(58,24,6),(61,15,2),(34,17,3)]:k.d.ellipse((x-r,y-r,x+r,y+r),'#30182a')
     pack('fairMemory'+str(i),i*96,285)
+from night_gifts import keepsakes
+keepsakes(k,pack)
 atlas.save(out/'LanternFair.png')
 (out/'LanternFair.txt').write_text(chr(10).join(rows)+chr(10),encoding='utf8',newline=chr(10))

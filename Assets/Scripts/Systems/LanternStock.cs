@@ -8,7 +8,8 @@ namespace FantasyMerchant.Story
         public static readonly (int who,string item,int price,int limit,bool fixedPrice)[] Stock={
             (1,"IronBar",100,5,true),(1,"SilverOre",90,5,true),(1,"Crystal",240,2,true),
             (2,"SunSpice",66,3,false),(3,"NolandBaitSilver",23,20,false),
-            (3,"TideLure",130,2,false),(3,"fish_sword",450,1,true),(6,"AurethianTile",300,1,false)
+            (3,"TideLure",130,2,false),(3,"fish_sword",450,1,true),(6,"AurethianTile",300,1,false),
+            (5,"FAIR_09",180,2,false),(5,"FAIR_10",420,1,false),(5,"FAIR_11",900,1,false)
         };
         public static readonly (string give,int cost,string take,int amount)[] Exchanges={
             ("Crystal",2,"StarMelonSeed",3),("GoldenMushroom",2,"AurethianTile",1),
@@ -24,6 +25,14 @@ namespace FantasyMerchant.Story
         private int[] Spend
         {
             get { if(spend==null || spend.Length!=8) Array.Resize(ref spend,8); return spend; }
+        }
+        [SerializeField] private int gifts;
+        public bool Received(int who)=>who>=0 && who<8 && (gifts&(1<<who))!=0;
+        public bool Claim(int who)
+        {
+            if(!Here(who) || Stars(who)<3 || Received(who)) return false;
+            gifts|=1<<who;
+            return true;
         }
         public int Coins=>coins;
         public int Stars(int who)=>Trust(who)>=60?3:Trust(who)>=30?2:Trust(who)>=10?1:0;

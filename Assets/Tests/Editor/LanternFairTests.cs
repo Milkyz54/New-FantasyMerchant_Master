@@ -18,8 +18,8 @@ namespace FantasyMerchant.Tests.Editor
                 for(int i=0;i<LanternFair.Stock.Length;i++)
                 {
                     var p=LanternFair.Stock[i];
-                    Assert.True(ItemDatabase.TryGetItem(p.item,out _),p.item);
-                    Assert.True(WorldArt.Has("i_"+p.item),p.item);
+                    if(p.who!=5) Assert.True(ItemDatabase.TryGetItem(p.item,out _),p.item);
+                    Assert.True(WorldArt.Has((p.who==5?"furn_":"i_")+p.item),p.item);
                     Assert.AreEqual(p.limit,fair.Left(i));
                     int price=fair.Price(i);
                     Assert.False(fair.Purchase(i,date-1,price));
@@ -139,6 +139,31 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.AreEqual(DebtAnswer.Solved,book.Answer(2,DebtClue.Minute,DebtClue.Receipt,3,11));
             }
             Assert.AreEqual(15,combinations);
+        }
+
+        [Test]
+        public void GiftsRequireSixtyPointsAndSurviveReloadOncePerTrader()
+        {
+            for(int who=0;who<8;who++)
+            {
+                var fair=new LanternFair();
+                for(int d=1;d<101 && !fair.Received(who);d++)
+                {
+                    fair.Morning(d,3,false,true);
+                    Assert.False(fair.Claim(who));
+                    if(!fair.Here(who)) continue;
+                    int id=fair.Request(who);
+                    Assert.True(fair.Take(who,3,id));
+                    Assert.True(fair.Complete(who,id));
+                    if(fair.Trust(who)==60) Assert.True(fair.Claim(who));
+                }
+                fair=JsonUtility.FromJson<LanternFair>(JsonUtility.ToJson(fair)).Copy();
+                Assert.True(fair.Received(who));
+                Assert.False(fair.Claim(who));
+                Assert.True(WorldArt.Has("furn_FAIR_0"+(who+1)));
+                var sound=FantasyMerchant.Sounds.SoundTable.Find("keepsake_"+who);
+                Assert.NotNull(FantasyMerchant.Sounds.SoundTable.Clip(sound));
+            }
         }
 
         [Test]

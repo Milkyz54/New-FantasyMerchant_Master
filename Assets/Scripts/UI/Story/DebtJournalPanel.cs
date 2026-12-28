@@ -48,7 +48,7 @@ namespace FantasyMerchant.UI
                 int index = i;
                 var tab = panel.tabs[i] = Press(rt, Tabs[i], Tabs[i], Skin.Wood, 29);
                 At(tab, 60 + i * 268, 146, 258, 94);
-                tab.onClick.AddListener(() => panel.ShowTab(index));
+                tab.onClick.AddListener(() => panel.LeaveCounter(panel.activeSeller,()=>panel.ShowTab(index)));
             }
             panel.page = Node(rt, "Page");
             At(panel.page, 75, 264, 1300, 500);
@@ -107,6 +107,7 @@ namespace FantasyMerchant.UI
                     break;
                 case 4:
                     Line(0, book.HasPage(1) ? "Nightpaw" : "---");
+                    if(Live) MemoryButton();
                     for (int n=0;n<8;n++)
                     {
                         if (!book.Visit.Met(n)) continue;
@@ -135,6 +136,8 @@ namespace FantasyMerchant.UI
 
         public void Close()
         {
+            if(activeSeller>=0 && MarketOpen && !Fair.Received(activeSeller) && Fair.Stars(activeSeller)>=3)
+            { LeaveCounter(activeSeller,Close); return; }
             gameObject.SetActive(false);
             Destroy(gameObject);
         }
