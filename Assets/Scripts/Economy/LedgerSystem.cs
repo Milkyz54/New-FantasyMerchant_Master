@@ -86,6 +86,20 @@ namespace FantasyMerchant.Economy
             return true;
         }
 
+        // Save only the proposed balance. Publish the transaction once, after persistence.
+        internal bool TrySaveTrade(int delta, Func<bool> save)
+        {
+            long proposed=(long)Gold+delta;
+            if(save==null || delta==0 || proposed<0 || proposed>1_000_000_000L) return false;
+            int original=Gold;
+            Gold=(int)proposed;
+            try { if(!save()) return false; }
+            finally { Gold=original; }
+            if(delta<0) return TryRecordExpense("LanternFair",-delta);
+            RecordIncome("LanternFair",delta);
+            return true;
+        }
+
         public bool RecordExpense(string source, int amount)
         {
             return TryRecordExpense(source, amount);

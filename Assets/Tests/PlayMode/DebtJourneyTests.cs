@@ -419,6 +419,112 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.True(book.Solved(1) && book.HasPage(1));
                     for (int i=0;i<4;i++) Assert.True(book.Has((DebtClue)i));
                 }
+                var main=SceneManager.GetActiveScene();
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/CityIndoor.unity",new LoadSceneParameters(LoadSceneMode.Additive));
+                var city=SceneManager.GetSceneByName("CityIndoor");
+                SceneManager.SetActiveScene(city);
+                for(int frame=0;frame<15;frame++) yield return null;
+                var power=FantasyMerchant.Utilities.UtilitiesManager.Instance.Electricity;
+                int tier=power.Tier;
+                try
+                {
+                    power.SetTierForTesting(3);
+                    DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(20);
+                    clock.SetHourSilently(19);
+                    OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                    OnboardingTitleScreenModal.Hide();
+                    WelcomeModal.Hide();
+                    yield return null; yield return null;
+                    book=runtime.Book;
+                    var fair=book.Fair;
+                    Assert.AreEqual(21,fair.Date);
+                    Assert.Greater(fair.Lineup,0);
+                    Click("JournalButton");
+                    yield return Picture("NightMarket");
+                    int vendor=Enumerable.Range(0,8).First(fair.Here);
+                    Click("Shopkeeper"+vendor);
+                    yield return Picture("Request");
+                    int id=fair.Request(vendor);
+                    var request=LanternFair.Requests[id];
+                    Click("TakeOrder");
+                    Assert.AreEqual(26,fair.Due(vendor));
+                    inventory.AddItem(request.item,request.amount);
+                    Click("FairBack"); Click("Notes"); Click("Send"+vendor);
+                    var wallet=Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
+                    Assert.IsTrue(wallet);
+                    int before=wallet.Gold;
+                    Click("Cancel"); Assert.AreEqual(before,wallet.Gold);
+                    int earned=wallet.GetTodaySummary().GoldEarned;
+                    int stored=inventory.GetCount(request.item);
+                    SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                    Click("Send"+vendor); Click("Fulfil");
+                    ErrorModalController.Hide();
+                    Assert.AreEqual(before,wallet.Gold);
+                    Assert.AreEqual(earned,wallet.GetTodaySummary().GoldEarned);
+                    Assert.AreEqual(stored,inventory.GetCount(request.item));
+                    fair=runtime.Book.Fair;
+                    Assert.Zero(fair.Trust(vendor));
+                    Click("Send"+vendor); Click("Fulfil");
+                    Assert.AreEqual(before+request.gold,wallet.Gold);
+                    Assert.AreEqual(5,fair.Trust(vendor));
+                    Click("Close");
+                    save.LoadGame();
+                    Assert.AreEqual(5,runtime.Book.Fair.Trust(vendor));
+                    Assert.AreEqual(before+request.gold,wallet.Gold);
+                    OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                    OnboardingSaveBridge.MarkWelcomeSeen();
+                    OnboardingTitleScreenModal.Hide();
+                    WelcomeModal.Hide();
+                    power.SetTierForTesting(3);
+                    var relation=FantasyMerchant.NPC.NPCRelationshipSystem.Instance;
+                    var names=new[]{"niko","namisa","astra","rawin"};
+                    foreach(var name in names)
+                    {
+                        Assert.True(relation.TryGetRelationshipState(name,out var state));
+                        state.redHearts=2;
+                    }
+                    clock.SetHourSilently(19);
+                    yield return null; yield return null;
+                    Assert.False(MenuPause.GameStandsStill,"UI paused after loading");
+                    Assert.True(OnboardingSaveBridge.IsEntryFlowComplete(),"onboarding");
+                    Assert.AreEqual("CityIndoor",SceneManager.GetActiveScene().name);
+                    Click("JournalButton");
+                    for(int i=0;i<4;i++)
+                    {
+                        Click("Ledger"); Click("Witnesses"); Click("Witness"+i);
+                        if(i==2) Click("AskAstra");
+                        if(i==3) { yield return Picture("Witness"); Click("Slip"); yield return Picture("Slip"); }
+                        Click("Today");
+                    }
+                    Click("Clues"); Click("Q2"); Click("Pick3"); Click("Pick4"); Click("Answer3");
+                    Assert.True(runtime.Book.Solved(2));
+                    Click("Close");
+                    int trades=0;
+                    for(int d=22;d<=56 && trades<3;d++)
+                    {
+                        DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(d-1);
+                        clock.SetHourSilently(19);
+                        yield return null; yield return null;
+                        if(!runtime.Book.Fair.Masked) continue;
+                        string barterId=new[]{"RareWood","GoldenMushroom","Crystal"}[trades];
+                        inventory.AddItem(barterId,4);
+                        Click("JournalButton"); Click("Mask"); Click("OfferPart"+trades);
+                        if(trades==0) yield return Picture("Scale");
+                        Click("Trade");
+                        if(trades==2){ yield return Picture("Mirror"); Click("ReadNote"); }
+                        Click("Close");
+                        Assert.True(runtime.Book.Has(DebtClue.Note));
+                        trades++;
+                    }
+                    Assert.True(runtime.Book.HasPage(2));
+                    yield return null;
+                    Click("JournalButton"); Click("Clues"); Click("Q3"); Click("Pick6"); Click("Pick7"); Click("Answer1");
+                    Click("Close");
+                    save.LoadGame();
+                    Assert.True(runtime.Book.Solved(3));
+                }
+                finally { power.SetTierForTesting(tier); SceneManager.SetActiveScene(main); }
+                yield return SceneManager.UnloadSceneAsync(city);
             }
             finally
             {

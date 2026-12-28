@@ -29,6 +29,10 @@ namespace FantasyMerchant.UI
         public int Day => cycle.TotalDaysElapsed + 1;
         public int Hour => clock.CurrentHour;
         public DebtJournal Book => DebtSaveBridge.Current(save);
+        internal bool InTown => NightMarketSceneScopeRules.IsNightMarketGameplayScene(SceneManager.GetActiveScene().name);
+        internal int Power => Utilities.UtilitiesManager.Instance ? Utilities.UtilitiesManager.Instance.Electricity?.Tier ?? 0 : 0;
+        internal bool Riot => City.CityScoreManager.Instance && City.CityScoreManager.Instance.BlocksProduction();
+        internal bool FairOpen => LanternFair.Open(Hour,Power,Riot);
         public bool Inside => HouseInteriorManager.Instance && HouseInteriorManager.Instance.IsInsideHouse;
         public bool Danger => raid && (raid.State == BossRaidManager.RaidState.Warning || raid.State == BossRaidManager.RaidState.Active);
         public bool AtSign
@@ -58,7 +62,7 @@ namespace FantasyMerchant.UI
 
         private static void Enter(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != CityNavContext.MainSceneName || FindFirstObjectByType<DebtOpening>()) return;
+            if ((scene.name != CityNavContext.MainSceneName && !NightMarketSceneScopeRules.IsNightMarketGameplayScene(scene.name)) || FindFirstObjectByType<DebtOpening>()) return;
             var root = new GameObject("ForgottenDebt");
             SceneManager.MoveGameObjectToScene(root, scene);
             root.AddComponent<DebtOpening>();
@@ -78,7 +82,7 @@ namespace FantasyMerchant.UI
             badge.gameObject.SetActive(false);
         }
 
-        private bool Ready => save && clock && cycle && SceneManager.GetActiveScene() == gameObject.scene &&
+        private bool Ready => save && clock && cycle && (SceneManager.GetActiveScene() == gameObject.scene || InTown) &&
             OnboardingSaveBridge.IsEntryFlowComplete() && !OnboardingSaveBridge.IsTitleSelectionPending &&
             !OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys && !MenuPause.GameStandsStill &&
             !ErrorModalController.IsVisible && !StudioLogoScene.IsVisible && !City.BuildingPlacementMode.IsActive;
@@ -98,6 +102,13 @@ namespace FantasyMerchant.UI
                 if (!raid) raid = FindFirstObjectByType<BossRaidManager>();
             }
             var j = Book;
+            j.Fair.Morning(Day,Power,Riot,j.HasPage(1));
+            if (InTown)
+            {
+                shortcut.text=ShortcutKeys.Label("O")+(FairOpen?"!":"");
+                if(ShortcutKeys.Down(KeyCode.O)) Open();
+                return;
+            }
             if (j.Visit.AtMarket(Day))
             {
                 FarlightScene.Resume(this);
@@ -165,7 +176,8 @@ namespace FantasyMerchant.UI
         private void Open()
         {
             if (!Ready) return;
-            DebtJournalPanel.Open(Book, null, this);
+            var panel=DebtJournalPanel.Open(Book, null, this);
+            if(InTown && FairOpen && panel) panel.FairPage();
         }
 
         public bool Save()
