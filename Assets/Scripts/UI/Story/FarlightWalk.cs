@@ -29,15 +29,18 @@ namespace FantasyMerchant.UI
             ClearView();
             view=Node(stage,"Market");
             overlay.SetAsLastSibling();
-            At(view,0,0,outdoors?3840:1920,outdoors?2304:1080);
-            Sprite background=WorldArt.Get(outdoors?"plumTown":"plumRoom"+room);
-            Stretch(Icon(view,"Street",background).rectTransform);
+            At(view,0,0,outdoors?Width*4:1920,outdoors?Height*4:1080);
+            Sprite background=WorldArt.Get(outdoors?"plumVale":"plumRoom"+room);
+            scenery=Icon(view,"Street",background);
+            Stretch(scenery.rectTransform);
             if(outdoors)
             {
-                At(Icon(view,"Jun",Portrait(7)),1564,840,112,152);
-                At(Icon(view,"Coach",DebtPictures.Get(4)),1980,806,288,176);
-                At(Frame(overlay,"MapFrame",Skin.Night),1540,14,355,229);
-                At(Icon(overlay,"Minimap",background),1557,30,320,192);
+                Passers();
+                Streetscape();
+                At(Icon(view,"Jun",Portrait(7)),1564+Origin.x*4,840+Origin.y*4,112,152);
+                At(Icon(view,"Coach",DebtPictures.Get(4)),1980+Origin.x*4,806+Origin.y*4,288,176);
+                At(Frame(overlay,"MapFrame",Skin.Night),1540,14,355,245);
+                At(Icon(overlay,"Minimap",background),1557,30,320,210);
                 pin=At(Box(overlay,"Position",Color.white),0,0,19,19);
                 At(Box(pin,"Heart",new Color(.95f,.14f,.09f)),3,3,13,13);
                 PressAt("Home","Return home",1570,959,315,90,()=>Launch(true),Skin.Green);
@@ -67,6 +70,7 @@ namespace FantasyMerchant.UI
 
         private static bool OnStreet(Vector2 pos)
         {
+            if(OutsideMarket(pos)) return true;
             if(pos.x<62 || pos.x>898 || pos.y<184 || pos.y>494) return false;
             if((pos-Doors[7]).sqrMagnitude<225 || (pos.y>232 && pos.y<265 && pos.x>497 && pos.x<562)) return false;
             return pos.y<=255 || pos.y>=424 || Mathf.Abs(Mathf.Repeat(pos.x,240)-120)<=25;
@@ -86,11 +90,14 @@ namespace FantasyMerchant.UI
 
         private void Walk(float dt)
         {
+            if(room<0) { Stroll(); Atmosphere(); }
             Vector2 axis=new(ShortcutKeys.Axis("Horizontal",KeyCode.A,KeyCode.D,"left","right"),
                 -ShortcutKeys.Axis("Vertical",KeyCode.S,KeyCode.W,"down","up"));
             if(axis.sqrMagnitude>.001f)
             {
-                float distance=105*Mathf.Min(.09f,dt);
+                float distance=105*Mathf.Min(.09f,dt)*(room<0?streetSpeed:1f);
+                if(room<0 && (int)((steps+distance)/20)!=(int)(steps/20))
+                    SoundHost.Noise(Mathf.Abs(street.x+Origin.x-556)<130?"step_wood":"step_stone",.36f);
                 steps+=distance;
                 Step(Vector2.ClampMagnitude(axis,1)*distance);
                 if(axis.x!=0) walker.rectTransform.localScale=new Vector3(Mathf.Sign(axis.x),1,1);
@@ -109,14 +116,15 @@ namespace FantasyMerchant.UI
             int near=-1;
             if(room<0)
             {
-                float x=Mathf.Clamp(pos.x-240,0,480),y=Mathf.Clamp(pos.y-184,0,306);
+                float x=Mathf.Clamp(pos.x+Origin.x-240,0,Width-480),y=Mathf.Clamp(pos.y+Origin.y-181,0,Height-270);
                 view.anchoredPosition=new Vector2(-Mathf.Round(x)*4,Mathf.Round(y)*4);
-                pin.anchoredPosition=new Vector2(1548+pos.x/3,-21-pos.y/3);
+                pin.anchoredPosition=new Vector2(1548+(pos.x+Origin.x)*320/Width,-21-(pos.y+Origin.y)*210/Height);
                 for(int i=0;i<Doors.Length;i++)
                     if((Doors[i]-pos).sqrMagnitude<=36*36) near=i;
             }
             else if(Vector2.Distance(pos,new Vector2(240,145))<=45) near=room;
             else if(Mathf.Abs(pos.x-240)<35 && pos.y>=220) near=8;
+            if(room<0) pos+=Origin;
             At(walker,Mathf.Round(pos.x)*4-68,Mathf.Round(pos.y)*4-174,136,184);
             walker.rectTransform.pivot=new Vector2(.5f,.5f);
             walker.rectTransform.anchoredPosition+=new Vector2(68,-92);
@@ -139,7 +147,7 @@ namespace FantasyMerchant.UI
             {
                 room=target;
                 inside=new Vector2(240,209);
-                SoundHost.Noise("shop_bell",.6f);
+                SoundHost.Noise("plum_eaves",.66f);
                 Explore();
             }
         }
@@ -147,7 +155,7 @@ namespace FantasyMerchant.UI
         private void LeaveShop()
         {
             room=-1;
-            SoundHost.Noise("step_wood",.5f);
+            SoundHost.Noise("plum_block",.6f);
             Explore();
         }
     }

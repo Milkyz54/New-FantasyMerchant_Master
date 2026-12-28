@@ -77,6 +77,13 @@ namespace FantasyMerchant.Story
         {
             if(!away || index<0 || index>=5 || count<=0 || count>Left(index)) return 0;
             int price=Economy.ItemDatabase.GetSuggestedSellPrice(Request(index))*3/2;
+            var cycle=FantasyMerchant.Environment.DailyCycleSystem.Instance;
+            if(Application.isPlaying && cycle)
+            {
+                price=Mathf.RoundToInt(price*cycle.GetMarketMultiplier());
+                int source=Economy.ItemDatabase.GetNpcBuyPrice(Request(index));
+                if(source>0) price=Math.Min(source,price);
+            }
             return price>0 && price<=purse/count ? price*count : 0;
         }
 

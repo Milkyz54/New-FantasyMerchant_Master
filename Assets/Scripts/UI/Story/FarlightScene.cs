@@ -146,6 +146,7 @@ namespace FantasyMerchant.UI
             if(ErrorModalController.IsVisible || !Application.isFocused && !Application.isBatchMode) return;
             float dt=Time.unscaledDeltaTime;
             travel+=dt;
+            WaterSound(dt);
             for(int i=0;i<petals.Length;i++)
                 petals[i].anchoredPosition=new Vector2(Mathf.Repeat(i*347+travel*(flying?400:27)+35*Mathf.Sin(travel+i),1920),
                     -Mathf.Repeat(i*183+travel*(22+i%4*7),1080));
@@ -197,7 +198,7 @@ namespace FantasyMerchant.UI
             coach.gameObject.SetActive(false);
             city.anchoredPosition=new Vector2(0,-1100);
             hills.anchoredPosition=Vector2.zero;
-            SoundHost.Noise("step_wood",.52f);
+            SoundHost.Noise("plum_gong",.54f);
             Square();
         }
 
