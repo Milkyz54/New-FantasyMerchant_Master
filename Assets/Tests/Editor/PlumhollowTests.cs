@@ -20,6 +20,8 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.IsNotNull(WorldArt.Get("plum"+i));
                 if (i<7) Assert.AreEqual(new Vector2(480,270), WorldArt.Get("plumRoom"+i).rect.size);
             }
+            Assert.AreEqual(new Vector2(2592,1704),WorldArt.Get("plumVale").rect.size);
+            for(int i=0;i<8;i++) Assert.AreEqual(3,WorldArt.Frames("passer"+i).Length);
             var seen = new HashSet<string>();
             foreach (var offer in FarlightGoods.Catalog)
             {
@@ -45,6 +47,13 @@ namespace FantasyMerchant.Tests.Editor
             Assert.False(Open(405,248));
             Assert.False(Open(525,247));
             Assert.False(Open(466,505));
+            foreach(int y in new[]{350,786,1026,1370})
+                for(int x=150;x<2440;x+=4)
+                    Assert.True(Open(x-816,y-564),$"Blocked street {x},{y}");
+            Assert.False(Open(550-816,620-564));
+            Assert.False(Open(1896-816,590-564));
+            foreach(int x in new[]{240,720,2352})
+                for(int y=350;y<1370;y+=4) Assert.True(Open(x-816,y-564));
         }
     }
 }

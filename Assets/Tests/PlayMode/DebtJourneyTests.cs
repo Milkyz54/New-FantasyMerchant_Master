@@ -272,16 +272,65 @@ namespace FantasyMerchant.Tests.PlayMode
                         type.GetMethod("Step",flags).Invoke(scene,new object[]{Vector2.down*39});
                         type.GetMethod("RenderWalk",flags).Invoke(scene,null);
                     }
+                    var weather=Object.FindFirstObjectByType<WeatherSystem>();
+                    var seasons=Object.FindFirstObjectByType<SeasonSystem>();
+                    Assert.IsNotNull(weather);
+                    Assert.IsNotNull(seasons);
+                    var savedSky=weather.CurrentWeather;
+                    var oldDay=(int)seasons.CurrentSeason*40+seasons.DayInSeason;
+                    var speed=type.GetField("streetSpeed",flags);
+                    var location=type.GetField("street",flags);
+                    var start=(Vector2)location.GetValue(scene);
+                    var first=GameObject.Find("Passer1").GetComponent<RectTransform>();
+                    var prev=first.anchoredPosition;
+                    void LookAt(int x,int y)
+                    {
+                        location.SetValue(scene,new Vector2(x-816,y-564));
+                        type.GetMethod("RenderWalk",flags).Invoke(scene,null);
+                    }
+                    LookAt(550,786);
+                    yield return null;
+                    yield return null;
+                    yield return Picture("Bridge");
+                    Assert.AreNotEqual(prev,first.anchoredPosition);
+                    Assert.Greater(scene.GetComponent<AudioSource>().volume,0);
+                    LookAt(840,321);
+                    yield return Picture("Cliff");
+                    LookAt(1896,742);
+                    yield return Picture("Pond");
+                    seasons.RefreshSeason(41);
+                    weather.RestoreSavedWeather(WeatherType.Sunny);
+                    Assert.AreEqual(75,book.Visit.Quote(0,1));
+                    weather.RestoreSavedWeather(WeatherType.HeavyRain);
+                    yield return null;
+                    Assert.AreEqual(Mathf.RoundToInt(75*1.02f),book.Visit.Quote(0,1));
+                    yield return Picture("Rain");
+                    Assert.AreEqual(.92f,(float)speed.GetValue(scene),.001f);
+                    weather.RestoreSavedWeather(WeatherType.Foggy);
+                    yield return null;
+                    yield return Picture("Fog");
+                    Assert.AreEqual(1f,(float)speed.GetValue(scene),.001f);
+                    seasons.RefreshSeason(81);
+                    weather.RestoreSavedWeather(WeatherType.Freezing);
+                    yield return null;
+                    Assert.AreEqual(Mathf.RoundToInt(75*1.15f*1.08f),book.Visit.Quote(0,1));
+                    yield return Picture("Winter");
+                    Assert.AreEqual(.9f,(float)speed.GetValue(scene),.001f);
+                    seasons.RefreshSeason(oldDay);
+                    weather.RestoreSavedWeather(savedSky);
+                    location.SetValue(scene,start);
                     Gate(0);
                     yield return Picture("Shop0");
                     Click("Meet0");
                     yield return Picture("Person0");
                     Click("Sell0"); Click("Cancel");
                     Assert.AreEqual(11,inventory.GetCount("Tomato"));
+                    int unit=book.Visit.Quote(0,1);
+                    Assert.Greater(unit,0);
                     for(int n=0;n<10;n++) { Click("Sell0"); Click("ConfirmSale"); }
                     Assert.Zero(book.Visit.Left(0));
                     Assert.AreEqual(1,inventory.GetCount("Tomato"));
-                    Assert.AreEqual(startGold+750,ledger.Gold);
+                    Assert.AreEqual(startGold+unit*10,ledger.Gold);
                     Click("Square");
                     Click("Exit");
                     for(int n=1;n<8;n++)
@@ -309,7 +358,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.False(book.Visit.CanBoard(10));
                     Assert.False(book.Visit.AtMarket(10));
                     Assert.AreEqual(16,clock.CurrentHour);
-                    Assert.AreEqual(startGold+716-60-400-90-120-320-250,ledger.Gold);
+                    Assert.AreEqual(startGold+unit*10-34-60-400-90-120-320-250,ledger.Gold);
                     Assert.AreEqual(100,book.Visit.Fare);
                     Assert.False(MenuPause.Held);
                     inventory.AddItem("CatchFishRare",1);
@@ -318,7 +367,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.AreEqual(1,bag.CountItem(hero,"SunspiceFish"));
                     Assert.True(runtime.Book.Visit.Stock.TideActive(10));
                     save.LoadGame();
-                    Assert.AreEqual(startGold+716-60-400-90-120-320-250,ledger.Gold);
+                    Assert.AreEqual(startGold+unit*10-34-60-400-90-120-320-250,ledger.Gold);
                     Assert.False(runtime.Book.Visit.CanBoard(10));
                     Assert.AreEqual(2,runtime.Book.Visit.Points(3));
                     Assert.True(runtime.Book.Visit.Stock.Learned(0));

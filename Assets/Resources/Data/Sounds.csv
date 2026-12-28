@@ -181,3 +181,6 @@ wedding_bells,noise,0.46,5.8905,Wedding bells
 applause,noise,0.40,3.2410,Applause
 thunder,noise,0.72,4.0893,Thunder
 thunder_far,noise,0.60,4.4974,Thunder far away
+plum_gong,noise,0.51,2.1734,Small opera gong
+plum_block,noise,0.51,0.2780,Hollow woodblock
+plum_eaves,noise,0.51,1.6644,Bronze chimes under the eaves
