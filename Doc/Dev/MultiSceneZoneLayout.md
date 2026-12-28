@@ -41,6 +41,8 @@ always arrives straight in front of the gate they came through (`ZoneReturnAncho
 | ForestZone | `LakeZoneGate` | (-6, -27.2) | LakeZone |
 | LakeZone | `LakeForestExitGate` | (-6, 35.2) | ForestZone |
 | CityIndoor | `CityExitDoor` | (-1.3, -23.4) | Main |
+| LakeZone | the boat Maybe Tuesday (`SeaDock`), on 70% of days | (19.9, -5) | OpenSea |
+| OpenSea | The Narrows, or Captain Wake on the boat (`SeaVoyage`) | x = -68 on the sea map | LakeZone, at (18.8, -5) |
 
 After moving a gate run `grounds.py` and `maps.py` in `Doc/Dev/PixelArt`, so that the road and the small map follow it.
 

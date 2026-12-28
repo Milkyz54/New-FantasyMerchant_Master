@@ -8,6 +8,9 @@ Shader "FantasyMerchant/WorldSea"
         _MainTex ("Distance from the beach", 2D) = "black" {}
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
         _Size ("Pixels across and down", Vector) = (2400,1056,0,0)
+        _Open ("Open sea: roughness, sunset, northern lights, where the road of light lies in pixels", Vector) = (0,0,0,0)
+        _Red ("Red water: middle and half size in pixels", Vector) = (0,0,0,0)
+        _Gone ("An island that is not there today: middle and half size in pixels", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -44,6 +47,9 @@ Shader "FantasyMerchant/WorldSea"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 float4 _Size;
+                float4 _Open;
+                float4 _Red;
+                float4 _Gone;
             CBUFFER_END
             float _WorldWinter;
             float _WorldWind;
@@ -103,10 +109,19 @@ Shader "FantasyMerchant/WorldSea"
                 return lerp(warm, cold, _WorldWinter);
             }
 
+            // The evening that is seen over the rail (Doc/Dev/PixelArt/longblue_isles.py), bluer, because the light of the hour lies over it.
+            half3 Dusk(int k)
+            {
+                k = clamp(k, 0, 9);
+                return k < 1 ? Tone(44, 48, 130) : k < 2 ? Tone(54, 62, 152) : k < 3 ? Tone(68, 82, 176) : k < 4 ? Tone(94, 104, 190) : k < 5 ? Tone(130, 128, 198)
+                    : k < 6 ? Tone(178, 148, 190) : k < 7 ? Tone(222, 168, 172) : k < 8 ? Tone(246, 194, 160) : k < 9 ? Tone(255, 226, 180) : Tone(255, 246, 222);
+            }
+
             half4 Fragment(Varyings i) : SV_Target
             {
                 float2 px = floor(i.uv * _Size.xy);
                 float d = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, (px + .5) / _Size.xy, 0).r * 255 - 40;
+                if (_Gone.z > 0) d = lerp(215, d, saturate((length((px - _Gone.xy) / _Gone.zw) - .8) / .2));
                 clip(d + 26);
                 float t = _Time.y, winter = _WorldWinter;
                 float bay = (fmod(px.x + 2 * fmod(px.y, 2), 4) + .5) / 4 - .5;
@@ -136,7 +151,8 @@ Shader "FantasyMerchant/WorldSea"
                 float strength = saturate(e / 26) * lerp(1, .8, open) * lerp(1, .55, winter);
                 level += strength * (f > .84 ? -1.0 * (f - .84) / .16 : f < .34 ? 1.15 * (1 - f / .34) : 0) * smoothstep(.25, .6, crowd);
                 float lace = Smooth(px * .23 + row * 11), torn = Smooth(px * .075 + row * 4.3 + t * .12);
-                float broken = lerp(.50, .70, open) + .22 * winter - .10 * _WorldWind;
+                float broken = lerp(.50, .70, open) + .22 * winter - .10 * _WorldWind - .17 * _Open.x * open;
+                level += _Open.x * open * ((near - .5) * 1.4 - .5);
                 if (e > 16 && f < .015 + .075 * lace * torn && crowd > broken && torn > .40) level = 9.2 - f * 16;
                 else if (e > 16 && f < .20 && crowd > broken && lace > .58 + f) level = max(level, 7.4);
 
@@ -169,10 +185,36 @@ Shader "FantasyMerchant/WorldSea"
 
                 half3 c = Water((int)floor(level + bay * .75 + .5));
                 float a = saturate((e + 5) / 11) * .16 + .84;
+                if (_Open.y > 0)
+                {
+                    // The low sun: blue left in the hollows, rose on the crests, and a road of light, thin gold lines that come and go,
+                    // close together in its middle and few beside it. It goes with whoever looks, as such a road does.
+                    c = lerp(c, Dusk((int)floor(level + bay * .75 + .5)), .84 * _Open.y);
+                    float beside = px.x - _Open.w + (Smooth(float2(px.y * .017, t * .10)) - .5) * 150;
+                    float road = exp(-beside * beside / 30000);
+                    float row_ = floor(px.y / 5), slid = px.x + Hash(float2(row_, 3)) * 97 + 4 * sin(t * .45 + row_ * 1.7);
+                    float2 dash = float2(floor(slid / 19), row_);
+                    float self = Hash(dash + 71), glow = frac(t * (.16 + .16 * self) + self * 13);
+                    float far_ = abs(slid - dash.x * 19 - 9.5), half__ = (2 + 7.4 * self) * sin(glow * 3.14159);
+                    if (Hash(dash + 5) < .05 + .80 * road && far_ < half__ && px.y - row_ * 5 < (road > .45 ? 2 : 1))
+                        c = lerp(c, road > .35 && far_ < half__ * .55 ? Tone(255, 246, 210) : Tone(255, 208, 122), .92 * _Open.y);
+                }
+                if (_Open.z > 0)
+                {
+                    // Northern lights lie on the water in slow green folds.
+                    float fold = sin(px.x * .011 + 2.4 * Smooth(px * .006 + t * .05) + t * .22) * .5 + .5;
+                    float veil = pow(fold, 6) * (.45 + .55 * Smooth(px * float2(.05, .012) + t * .1));
+                    c += lerp(Tone(40, 190, 150), Tone(126, 92, 206), Smooth(px * .004 + 3)) * floor(veil * 7 + bay) / 7 * .90 * _Open.z;
+                }
+                if (_Red.z > 0)
+                {
+                    float red = saturate(1.25 - length((px - _Red.xy) / _Red.zw) + (wide - .5) * .7);
+                    c = lerp(c, Tone(96, 30, 62) + c * .35, .62 * floor(red * 7 + bay + .5) / 7);
+                }
 
                 if (winter > .02)
                 {
-                    float shelf = winter * (56 + 62 * (Smooth(px * .016 + 4) - .5) + 16 * (Smooth(px * .09) - .5));
+                    float shelf = winter * (56 + 62 * (Smooth(px * .016 + 4) - .5) + 16 * (Smooth(px * .09) - .5)) * (_Open.w > 0 ? .42 : 1);
                     float2 cut = Plates(px / float2(30, 21));
                     float rise = sin(t * 1.1 + px.x * .02) * 1.2;
                     if (d < shelf)

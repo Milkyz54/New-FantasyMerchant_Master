@@ -10,7 +10,7 @@ namespace FantasyMerchant.Environment
     public static class WeatherOutdoorScopeRules
     {
         /// <summary>
-        /// Main, ForestZone and LakeZone are under open sky. Everything else - CityIndoor, Barn, the
+        /// Main, ForestZone, LakeZone and OpenSea are under open sky. Everything else - CityIndoor, Barn, the
         /// fifteen ShopInterior_* scenes and Dungeon - is sheltered, and so is the house interior,
         /// which matters because entering the house does NOT change the scene: it builds
         /// HouseInterior_Runtime while the active scene is still Main. Checking the scene name alone
@@ -26,7 +26,8 @@ namespace FantasyMerchant.Environment
 
             return Matches(activeSceneName, CityNavContext.MainSceneName)
                 || Matches(activeSceneName, ForestNavContext.ForestSceneName)
-                || Matches(activeSceneName, LakeNavContext.LakeSceneName);
+                || Matches(activeSceneName, LakeNavContext.LakeSceneName)
+                || Matches(activeSceneName, Sea.SeaNow.Scene);
         }
 
         private static bool Matches(string sceneName, string known)

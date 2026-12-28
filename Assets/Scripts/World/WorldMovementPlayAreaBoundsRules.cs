@@ -40,6 +40,12 @@ namespace FantasyMerchant.World
                 return TryGetMainBounds(out bounds);
             }
 
+            if (string.Equals(sceneName, Sea.SeaNow.Scene, System.StringComparison.OrdinalIgnoreCase))
+            {
+                bounds = Sea.SeaBoat.DeckBounds(Sea.SeaVoyage.Side);
+                return true;
+            }
+
             if (ShopInteriorRegistry.TryGetBySceneName(sceneName, out ShopInteriorDef interior))
             {
                 // The room is centred on ShopInteriorRoot, not on PlayerSpawn — see ShopInteriorPlayAreaRules.

@@ -42,7 +42,7 @@ namespace FantasyMerchant.World
 
         public static Place Of(string scene) => scene switch
         {
-            "Main" or "CityIndoor" or "ForestZone" or "LakeZone" => Place.Outdoors,
+            "Main" or "CityIndoor" or "ForestZone" or "LakeZone" or "OpenSea" => Place.Outdoors,
             "Dungeon" => Place.Dungeon,
             "Barn" => Place.Indoors,
             _ => scene != null && scene.StartsWith("ShopInterior_", System.StringComparison.Ordinal) ? Place.Indoors : Place.None,

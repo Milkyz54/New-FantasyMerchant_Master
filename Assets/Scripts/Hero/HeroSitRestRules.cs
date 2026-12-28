@@ -41,6 +41,11 @@ namespace FantasyMerchant.Hero
                 return false;           // whoever casts a line gets up for it
             }
 
+            if (FantasyMerchant.Sea.SeaHands.Busy)
+            {
+                return false;           // and for the wheel of a boat
+            }
+
             return true;
         }
 

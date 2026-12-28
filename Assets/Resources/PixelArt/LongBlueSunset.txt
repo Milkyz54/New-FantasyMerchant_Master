@@ -1,0 +1,15 @@
+sunset_HR000 875 294 50 84 24 80
+sunset_HR001 737 294 68 88 34 84
+sunset_HR002 809 294 62 86 28 82
+sunset_HR003 599 294 62 92 32 88
+sunset_HR004 929 294 56 78 24 74
+sunset_HR005 2 434 50 78 24 74
+sunset_HR006 665 294 68 90 34 86
+sunset_rail 56 434 480 74 0 0
+sunset_sea-0 2 2 480 142 0 0
+sunset_sea-1 486 2 480 142 0 0
+sunset_sea-2 2 148 480 142 0 0
+sunset_sea-3 486 148 480 142 0 0
+sunset_sky 2 294 480 136 0 0
+sunset_sun 486 294 109 109 54 55
+sunset_veil 540 434 173 15 -149 -14

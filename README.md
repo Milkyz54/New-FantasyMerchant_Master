@@ -54,6 +54,7 @@ The project now runs on the new modular structure under `Assets/Scripts`:
 - `Core` — bootstrap, time, save, CSV data entry points
 - `Player` — movement, animator, stats
 - `Map` — zone management, triggers, dungeon gate
+- `Sea` — the open sea The Long Blue: the boat, sailing, islands, waves and sunset
 - `Farm` — tile lifecycle, interaction, stamina CSV table
 - `Hero` — single-player hero progression (player-led decisions), swap cooldown, heart-based grade + specialization upgrades (`Berserker`, `Guardian`, `Trader`)
 - `Combat/BossHeart` — drop context, table loader, drop calculator, manager
@@ -73,7 +74,7 @@ The project now runs on the new modular structure under `Assets/Scripts`:
 
 ## Scenes and Build Settings
 
-The project is multi-scene. `Assets/Scenes` holds 21 scenes; Build Settings carries the
+The project is multi-scene. `Assets/Scenes` holds 22 scenes; Build Settings carries the
 playable set:
 
 - **Outdoor zones** — `Main`, `ForestZone`, `LakeZone`
@@ -81,6 +82,7 @@ playable set:
   material, building, pharmacy, cake, fortune, brewery, construction, fish farm, fishing,
   orange farm, pet, wedding, ape loan)
 - **Dungeon** — `Dungeon`
+- **Open sea** — `OpenSea`, reached by the boat at the end of the pier in `LakeZone`
 
 `SampleScene` is removed from runtime flow.
 

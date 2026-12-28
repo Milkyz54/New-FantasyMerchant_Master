@@ -12,6 +12,7 @@ namespace FantasyMerchant.UI
             || WeddingScene.IsVisible
             || BossIntroScene.IsVisible
             || SummonScene.IsVisible
+            || FantasyMerchant.Sea.SeaNow.Telling
             || MenuPause.Held
             || FantasyMerchant.Map.SceneCurtain.Covers;
 

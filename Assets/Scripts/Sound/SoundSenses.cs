@@ -104,7 +104,8 @@ namespace FantasyMerchant.Sounds
             foreach (WorldPath one in brooks)
                 foreach (Vector2 point in one.Line) brook = Mathf.Min(brook, (point - Ear).sqrMagnitude);
             Around.Brook = SoundRules.Reach(Mathf.Sqrt(brook), 1.2f, 7f);
-            Around.Shore = Scene.Name == "LakeZone" ? SoundRules.Reach(ToSea(Ear), 1.5f, 16f) : 0f;
+            Around.Shore = Scene.Name == "LakeZone" ? SoundRules.Reach(ToSea(Ear), 1.5f, 16f) : Sea.SeaVoyage.Live ? Sea.SeaVoyage.Live.Coast : 0f;
+            Around.Swell = Sea.SeaVoyage.Live ? Sea.SeaVoyage.Live.Waves : 0;
             Around.Runoff = 0f;
             if (Scene.Name == "CityIndoor")
             {

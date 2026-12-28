@@ -68,7 +68,7 @@ def paint(zone):
         for x0, y0, x1, y1 in pens:
             (i0, j0), (i1, j1) = spot(x0, y1), spot(x1, y0); taken.append(((i0 + i1) / 2, (j0 + j1) / 2, (i1 - i0) / 2 + 3, (j1 - j0) / 2 + 4)); [px(i, j, rgb('d8b078' if (i + j) % 3 else '8a5c34')) for j in range(j0, j1 + 1) for i in range(i0, i1 + 1) if i in (i0, i1) or j in (j0, j1)]
     if zone == 'Forest': marks += [('elder', *nums(part(hill, 'Elder'))), ('shrine', *nums(part(hill, 'Shrine'))), ('tower', *nums(part(hill, 'Lookout'))), ('tent', *nums(part(hill, 'Camp')))]
-    if zone == 'Lake': marks += [('light', 29, -8.8), ('elder', -45.6, 37.4), ('tower', 37.6, 37.4), ('tent', 46.4, 38.4)]
+    if zone == 'Lake': marks += [('light', 28.4, -13.1), ('elder', -45.6, 37.4), ('tower', 37.6, 37.4), ('tent', 46.4, 38.4)]
     if zone == 'City': marks += [('stand', 37, -22.2)]
     # woods: closest at the edges and wherever the land is empty
     for x, y, *_ in houses: i, j = spot(x, y); taken.append((i, j - 1, 7, 6))
