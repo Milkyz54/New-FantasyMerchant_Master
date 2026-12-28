@@ -52,9 +52,10 @@ namespace FantasyMerchant.UI
         private Canvas canvas;
         private RectTransform page;
         private Side kept, bag;
-        private Image large;
+        private Image large, mirror;
+        private World.HeroOutfit wearer;
         private Text thingName, kind, gives, note, hint;
-        private Button move;
+        private Button move, glasses;
         private float dot, age, saidAt;
         private string said, chosen;
         private int chosenUpgrades;
@@ -89,6 +90,7 @@ namespace FantasyMerchant.UI
         {
             if (!canvas || moving) return;                                                          // bag and wardrobe tell of a move one after the other
             if (!page || !Mathf.Approximately(dot, Dot())) Build();
+            RefreshGlasses();
             Fill(kept, HouseWardrobePanelListBridge.CollectWardrobeRows().Select(r => new Thing(r.itemId, r.upgradeTier, r.quantity)));
             Fill(bag, HouseWardrobePanelListBridge.CollectHeroBagRows().Where(r => r.canDeposit).Select(r => new Thing(r.itemId, r.upgradeTier, r.quantity)));
             kept.Count.text = WardrobeWords.Places(kept.Things.Count, WardrobeRules.SlotCount);
@@ -126,6 +128,21 @@ namespace FantasyMerchant.UI
             return Mathf.Min(usual, screen.width / scale / (Wide + Margin), screen.height / scale / (High + Margin));
         }
 
+        private void RefreshMirror()
+        {
+            if (!wearer) wearer = FindFirstObjectByType<World.HeroOutfit>();
+            if (!wearer) return;
+            mirror.sprite = wearer.Preview();
+            mirror.enabled = mirror.sprite;
+        }
+
+        private void RefreshGlasses()
+        {
+            RefreshMirror();
+            bool worn = World.HeroOutfit.Glasses(Inventory.HeroInventoryNpcShopGrantBridge.ResolveActiveHeroId());
+            glasses.GetComponentInChildren<Text>().text = worn ? "Remove glasses" : "Wear glasses";
+        }
+
         private void Build()
         {
             if (page) Destroy(page.gameObject);
@@ -148,6 +165,15 @@ namespace FantasyMerchant.UI
             move.onClick.AddListener(() => { LetGo(); MoveOne(chosenKept, chosen, chosenUpgrades); });
             hint = Words(page, "Hint", 546f, 385f, 142f, 26f, 10f, PixelUi.CreamSoft, TextAnchor.MiddleCenter);
             hint.text = WardrobeWords.Hint;
+
+            mirror = PixelUi.Icon(page, "Mirror", null);
+            At(mirror, 552f, 0f, 44f, 51f);
+            mirror.preserveAspect = true;
+            mirror.raycastTarget = false;
+            mirror.enabled = false;
+            glasses = PixelUi.Press(page, "Glasses", "", PixelUi.Skin.Green, Mathf.RoundToInt(11f * dot));
+            At(glasses, 38f, 6f, 194f, 32f);
+            glasses.onClick.AddListener(() => { LetGo(); World.HeroOutfit.Toggle(); RefreshGlasses(); });
 
             Button shut = PixelUi.Press(page, "Close", "X", PixelUi.Skin.Red);
             At(shut, Wide - 58f, 4f, 30f, 30f);
@@ -370,6 +396,7 @@ namespace FantasyMerchant.UI
         {
             if (!page) return;
             if (!Mathf.Approximately(dot, Dot())) Resize();
+            RefreshMirror();
             Move(Mathf.Min(.05f, Time.unscaledDeltaTime));
         }
 

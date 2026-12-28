@@ -3,6 +3,9 @@ using System.Collections;
 using System.Linq;
 using System.Text.RegularExpressions;
 using FantasyMerchant.Economy;
+using FantasyMerchant.Equipment;
+using FantasyMerchant.World;
+using FantasyMerchant.Hero;
 using FantasyMerchant.Farm;
 using FantasyMerchant.House;
 using FantasyMerchant.Inventory;
@@ -70,6 +73,70 @@ namespace FantasyMerchant.Tests.PlayMode
             Scene last = SceneManager.GetActiveScene();
             SceneManager.SetActiveScene(SceneManager.CreateScene("AfterTheWardrobe"));
             yield return SceneManager.UnloadSceneAsync(last);
+        }
+
+        [UnityTest]
+        public IEnumerator HatsAndGlassesFollowTheActiveHero()
+        {
+            var heroes = HeroUnlockStateSystem.Instance;
+            var roster = heroes.CaptureUnlockedHeroIds();
+            string prior = Hero;
+            var head = EquipmentFiveSlotKind.Head;
+            var ids = new[] { "HR000", "HR001", "HR002", "HR003", "HR004", "HR005", "HR006" };
+            string[] hats = { Hat, "AR-WR01", "AR-AC01", "AR-MG01", "AR-PL05", "AR-AS01", "AR-DK01" };
+            var worn = ids.Select(id => HeroFiveSlotEquipmentStore.GetEquipped(id, head)).ToArray();
+            var keys = ids.Select(HeroOutfit.Key).ToArray();
+            var prefs = keys.Select(k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null).ToArray();
+            try
+            {
+                var outfit = Object.FindFirstObjectByType<HeroOutfit>();
+                Assert.IsNotNull(outfit);
+                var body = outfit.GetComponent<SpriteRenderer>();
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    heroes.ApplyUnlockedHeroIds(ids, ids[i]);
+                    PlayerPrefs.SetString(keys[i], "0");
+                    HeroFiveSlotEquipmentStore.SetEquipped(ids[i], head, hats[i]);
+                    Page.Refresh();
+                    Press("Glasses");
+                    Assert.IsTrue(HeroOutfit.Glasses(ids[i]));
+                    Assert.AreEqual(hats[i], HeroFiveSlotEquipmentStore.GetEquipped(ids[i], head));
+                    yield return new WaitForSecondsRealtime(.65f);
+                    var mirror = At("Mirror").GetComponent<Image>();
+                    Assert.IsTrue(mirror.enabled);
+                    Assert.AreSame(body.sprite.texture, outfit.Preview().texture, "front pose");
+                    Assert.AreSame(body.sprite.texture, mirror.sprite.texture,
+                        $"active {Page.isActiveAndEnabled}, mirrors {Page.GetComponentsInChildren<Image>().Count(x => x.name == "Mirror")}, heroes {Object.FindObjectsByType<HeroOutfit>(FindObjectsSortMode.None).Length}");
+                    if (i > 0)
+                    {
+                        Assert.AreEqual("Wear" + ids[i], body.sprite.texture.name);
+                        Assert.Less(body.sprite.rect.y, 450);
+                    }
+                    else
+                    {
+                        var pixels = body.sprite.texture.GetPixels32();
+                        Press("Glasses");
+                        yield return null;
+                        Assert.IsFalse(pixels.SequenceEqual(body.sprite.texture.GetPixels32()));
+                        Press("Glasses");
+                    }
+                    Press("Glasses");
+                    Assert.IsFalse(HeroOutfit.Glasses(ids[i]));
+                    HeroFiveSlotEquipmentStore.ClearSlot(ids[i], head);
+                    yield return null;
+                    Assert.AreNotEqual("Wear" + ids[i], body.sprite.texture.name);
+                }
+            }
+            finally
+            {
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    if (prefs[i] == null) PlayerPrefs.DeleteKey(keys[i]);
+                    else PlayerPrefs.SetString(keys[i], prefs[i]);
+                    HeroFiveSlotEquipmentStore.SetEquipped(ids[i], head, worn[i]);
+                }
+                heroes.ApplyUnlockedHeroIds(roster, prior);
+            }
         }
 
         [UnityTest]

@@ -322,3 +322,5 @@ each,每件,每件,ชิ้น​ละ,개당,1個,c/u,за штуку,per stu
 Sell failed: {0} x1,出售失败：{0} x1,出售失敗：{0} x1,ขาย​ไม่​สำเร็จ: {0} x1,판매 실패: {0} x1,売れなかった：{0} x1,No se vendió: {0} x1,Не продано: {0} x1,Verkopen mislukt: {0} x1,Verkauf misslungen: {0} x1
 Sell failed — building token could not be sold from hero bag right now.,出售失败：现在无法从英雄背包卖出这张建筑凭证。,出售失敗：現在無法從英雄背包賣出這張建筑憑證。,ขาย​ไม่​สำเร็จ: ตอน​นี้​ขาย​ใบ​อาคาร​จาก​กระเป๋า​ฮีโร่​ไม่​ได้,판매 실패: 지금은 영웅 가방의 건물 증서를 팔 수 없습니다.,売れなかった：今は英雄のかばんの建物の証書を売れません。,No se vendió: ahora no se puede vender este edificio desde la bolsa.,Не продано: здание из сумки сейчас не продать.,Verkopen mislukt: dit gebouw kan nu niet uit de tas worden verkocht.,Verkauf misslungen: Das Gebäude lässt sich gerade nicht aus der Tasche verkaufen.
 Wear,耐久度,耐久度,ความ​ทนทาน,내구도,耐久度,Durabilidad,Прочность,Sterkte,Haltbarkeit
+Wear glasses,戴上眼镜,戴上眼鏡,ใส่​แว่น,안경 쓰기,眼鏡をかける,Ponerse gafas,Надеть очки,Bril opzetten,Brille aufsetzen
+Remove glasses,摘下眼镜,摘下眼鏡,ถอด​แว่น,안경 벗기,眼鏡を外す,Quitarse las gafas,Снять очки,Bril afzetten,Brille absetzen

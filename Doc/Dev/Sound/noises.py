@@ -539,6 +539,26 @@ def breathing(seconds, low, high, every, seed, power=1.0):
     return p
 
 
+@loop(.29)
+def mist_air(side):
+    # Air spilling through a cool valley, with a slow moving hollow resonance.
+    air = Din(22).hiss(breathing(22, .14, .45, 3.7, 430 + side), 'pink', seed=440 + side)
+    air.band(breathing(22, 260, 510, 4.2, 450 + side), 1.8)
+    veil = Din(22).hiss(breathing(22, .02, .12, 2.3, 460 + side), 'white', seed=470 + side)
+    return round_(air.add(veil.band(1250, .8)).low(1850).high(115))
+
+@loop(.68)
+def flood_street(side):
+    # Water moving along the cobbles, breaking in small surges at the kerb.
+    rush = Din(18).hiss(breathing(18, .32, .9, 1.7, 510), 'brown', seed=520 + side).band(290, .7)
+    foam = Din(18).hiss(breathing(18, .06, .35, .28, 530 + side), 'pink', seed=540 + side)
+    rush.add(foam.band(breathing(18, 710, 1610, .52, 550 + side), .9))
+    r = random.Random(560 + side)
+    for i in range(65):
+        splash = Din(.23).hiss(fall(r.uniform(.05, .26), .012, .19), 'white', seed=650 + i + side)
+        rush.add(splash.band(r.uniform(480, 2150), 2.1), r.uniform(0, 17.7))
+    return round_(rush.high(95).low(3500))
+
 @loop(.20)
 def wind(side):
     d = Din(26); a = breathing(26, .10, .55, 2.6, 5 + side); g = breathing(26, 240, 620, 2.6, 5 + side)

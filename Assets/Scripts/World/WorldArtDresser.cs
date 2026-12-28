@@ -103,6 +103,7 @@ namespace FantasyMerchant.World
                 WorldArtSkin hero = WorldArt.Stand(host, figureId);
                 if (hero)
                 {
+                    if (!hero.TryGetComponent<HeroOutfit>(out _)) hero.gameObject.AddComponent<HeroOutfit>();
                     var figure = hero.TryGetComponent<SortingGroup>(out var known) ? known : hero.gameObject.AddComponent<SortingGroup>();
                     figure.sortingLayerID = sr.sortingLayerID;
                     figure.sortingOrder = WorldArt.Standing;
