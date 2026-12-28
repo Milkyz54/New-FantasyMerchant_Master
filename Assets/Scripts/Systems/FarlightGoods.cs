@@ -25,6 +25,7 @@ namespace FantasyMerchant.Story
         public bool Learned(int i) => i>=0 && i<3 && (learned & 1<<i)!=0;
         public int Left(int index) => index < 0 || index >= Catalog.Length ? 0 :
             Learned(index-3) || (index==14 && tiles>=6) ? 0 : Catalog[index].limit-counts[index];
+        internal void CollectTile() => tiles=Math.Min(6,tiles+1);
         internal void Refill() => Array.Clear(counts,0,counts.Length);
         internal void Bought(int index)
         {

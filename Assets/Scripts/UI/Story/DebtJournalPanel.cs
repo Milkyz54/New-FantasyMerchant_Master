@@ -86,7 +86,7 @@ namespace FantasyMerchant.UI
                 case 1:
                     for (int p = 1; p <= 5; p++) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p == 2 ? "The Black Ledger" : p.ToString()) : p + "   ---");
                     if(Live) ActionAt("Witnesses","Witnesses",0,397,390,Witnesses,Skin.Blue);
-                    if(Live && (book.Fair.Stamp!=0 || book.HasPage(2))) ActionAt("ReadNote","Barter Note",896,397,390,Note,Skin.Gold);
+                    if(Live && (book.Has(DebtClue.Note) || book.HasPage(2))) ActionAt("ReadNote","Barter Note",896,397,390,Note,Skin.Gold);
                     break;
                 case 2: if(Live) Orders(); break;
                 case 3:

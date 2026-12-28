@@ -5,7 +5,7 @@ namespace FantasyMerchant.Story
 {
     // The trading date starts at dawn. Reopening the journal never rolls another stall.
     [Serializable]
-    public sealed class LanternFair
+    public sealed partial class LanternFair
     {
         public static readonly string[] Names={"Sela","Bram","Odette","Finn","Iris","Caspian","Moth","Rook"};
         private static readonly int[] Weights={15,15,15,15,12,10,9,9};
@@ -40,6 +40,8 @@ namespace FantasyMerchant.Story
             copy.last=(int[])last.Clone();
             copy.trust=(int[])trust.Clone();
             copy.offers=(int[])offers.Clone();
+            copy.sold=(int[])Sales.Clone();
+            copy.spend=(int[])Spend.Clone();
             return copy;
         }
 
@@ -47,6 +49,7 @@ namespace FantasyMerchant.Story
         {
             if(date<=day) return;
             day=date;
+            Array.Clear(Sales,0,Sales.Length);
             for(int i=0;i<8;i++)
                 if(due[i]>0 && date>due[i]) due[i]=-(due[i]+7);
             int count=riot?0:Capacity(tier);

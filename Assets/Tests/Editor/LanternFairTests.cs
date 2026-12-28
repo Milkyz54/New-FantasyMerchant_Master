@@ -8,6 +8,36 @@ namespace FantasyMerchant.Tests.Editor
 {
     public sealed class LanternFairTests
     {
+        [Test]
+        public void StockPersistsUntilDawnAndDiscountExcludesOreAndFish()
+        {
+            var fair=new LanternFair();
+            for(int date=1;date<=120;date++)
+            {
+                fair.Morning(date,3,false,true);
+                for(int i=0;i<LanternFair.Stock.Length;i++)
+                {
+                    var p=LanternFair.Stock[i];
+                    Assert.True(ItemDatabase.TryGetItem(p.item,out _),p.item);
+                    Assert.True(WorldArt.Has("i_"+p.item),p.item);
+                    Assert.AreEqual(p.limit,fair.Left(i));
+                    int price=fair.Price(i);
+                    Assert.False(fair.Purchase(i,date-1,price));
+                    Assert.False(fair.Purchase(i,date,price-1));
+                    if(!fair.Here(p.who)){ Assert.False(fair.Purchase(i,date,price)); continue; }
+                    if(p.fixedPrice) Assert.AreEqual(p.price,price);
+                    for(int n=0;n<p.limit;n++) Assert.True(fair.Purchase(i,date,fair.Price(i)));
+                    Assert.False(fair.Purchase(i,date,fair.Price(i)));
+                    fair=JsonUtility.FromJson<LanternFair>(JsonUtility.ToJson(fair));
+                    fair.Morning(date,3,false,true);
+                    Assert.Zero(fair.Left(i));
+                }
+            }
+            Assert.AreEqual(3,fair.Stars(3));
+            Assert.AreEqual(124,fair.Price(5));
+            Assert.AreEqual(450,fair.Price(6));
+        }
+
         [TestCase(1,3)]
         [TestCase(2,4)]
         [TestCase(3,5)]
@@ -109,6 +139,31 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.AreEqual(DebtAnswer.Solved,book.Answer(2,DebtClue.Minute,DebtClue.Receipt,3,11));
             }
             Assert.AreEqual(15,combinations);
+        }
+
+        [Test]
+        public void SwapsShareTheStoryLimitAndPredictionsDoNotChangeToday()
+        {
+            var book=DebtJournal.Start(1);
+            book.RecordPage(1);
+            int swaps=0;
+            for(int d=1;d<=60;d++)
+            {
+                var preview=book.Fair.Copy();
+                preview.Morning(d,3,false,true);
+                Assert.AreEqual(d-1,book.Fair.Date);
+                book.Fair.Morning(d,3,false,true);
+                Assert.AreEqual(preview.Lineup,book.Fair.Lineup);
+                if(!book.Fair.Masked) continue;
+                Assert.True(book.Fair.Swap(3,d,book));
+                Assert.False(book.Fair.Offer(0,book));
+                Assert.False(book.Fair.Swap(1,d,book));
+                book=JsonUtility.FromJson<DebtJournal>(JsonUtility.ToJson(book)).Copy();
+                Assert.AreEqual(++swaps*3,book.Fair.Coins);
+                Assert.True(book.Has(DebtClue.Note));
+                Assert.False(book.HasPage(2));
+            }
+            Assert.Greater(swaps,3);
         }
 
         [Test]

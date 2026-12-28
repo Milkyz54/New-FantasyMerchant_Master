@@ -22,6 +22,15 @@ namespace FantasyMerchant.UI
             while(first<8 && !Fair.Here(first)) first++;
             if(first<8)
                 At(Label(page,"Tonight",LanternFair.Names[first]+"   /   19:00",30,Ink,TextAnchor.MiddleCenter),880,125,410,75);
+            if(world.Power>0 && !world.Riot && Fair.Date==world.Day)
+            {
+                var forecast=Fair.Copy();
+                forecast.Morning(world.Day+1,world.Power,false,book.HasPage(1));
+                var names=new System.Collections.Generic.List<string>();
+                for(int i=0;i<8;i++) if(Fair.Stars(i)>0 && forecast.Here(i)) names.Add(LanternFair.Names[i]);
+                if(names.Count>0)
+                    At(Label(page,"Tomorrow",GameLanguage.Say("Tomorrow night")+"\n"+string.Join(", ",names),24,Ink,TextAnchor.MiddleCenter),880,203,410,110);
+            }
             ActionAt("Fair","Night Market",885,415,405,FairPage,Skin.Gold);
         }
 
@@ -62,6 +71,8 @@ namespace FantasyMerchant.UI
             if(!MarketOpen || !Fair.Here(who)){ FairPage(); return; }
             At(Icon(page,"Trader",WorldArt.Get("fairStand"+who)),18,0,310,349);
             At(Label(page,"Name",LanternFair.Names[who]+"   /   "+Fair.Trust(who),32,Ink,TextAnchor.MiddleCenter),0,333,365,64);
+            if(Array.Exists(LanternFair.Stock,p=>p.who==who))
+                ActionAt("Shop","Shop",483,402,722,()=>Retail(who),Skin.Gold);
             int id=Fair.Request(who);
             var entry=LanternFair.Requests[id];
             At(Icon(page,"Item",WorldArt.Get("i_"+entry.item)),426,63,132,132);
@@ -159,7 +170,8 @@ namespace FantasyMerchant.UI
                 }).interactable=MarketOpen && !Fair.Exchanged && !done && WagonStock.Count(key)>=Need[i];
             }
             ActionAt("FairBack","Back",0,411,355,FairPage,Skin.Blue);
-            if(Fair.Stamp!=0) ActionAt("ReadNote","Barter Note",520,411,727,Note,Skin.Gold);
+            ActionAt("Exchange","Exchange",396,411,440,Swaps,Skin.Green);
+            if(book.Has(DebtClue.Note)) ActionAt("ReadNote","Barter Note",860,411,422,Note,Skin.Gold);
         }
 
         private void Mirror()
