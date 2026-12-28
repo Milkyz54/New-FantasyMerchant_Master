@@ -136,6 +136,7 @@ namespace FantasyMerchant.Core
             GameSaveHeroEquipmentWireBridge.PopulateCaptureFields(file);
             CityBuildingSaveBridge.PopulateCaptureFields(file);
             EconomyV9SaveBridge.PopulateCaptureFields(file);
+            file.forgottenDebt = FantasyMerchant.Story.DebtSaveBridge.Capture(this);
             return file;
         }
 
@@ -212,6 +213,7 @@ namespace FantasyMerchant.Core
             }
 
             GameSaveHeroEquipmentWireBridge.ApplyFromSaveFile(file);
+            FantasyMerchant.Story.DebtSaveBridge.Restore(this, file);
         }
 
         private static InventoryItemSnapshot[] CaptureInventorySnapshotsForSave()
