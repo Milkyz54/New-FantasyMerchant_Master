@@ -1,6 +1,7 @@
 """Plumhollow, 24 pixels per unit. Reuse the game's street tiles, furniture and character rig."""
 from pathlib import Path
 import random, math
+import jade_quays as jade
 import kit as k, folk, finish
 from PIL import Image, ImageDraw
 out=Path(k.OUT)
@@ -90,6 +91,7 @@ def roof(x,y,w,h,c):
         k.l([(u-s*9,y+h-8),(u,y+h-17),(u+s*2,y+h-23)],'613021',4)
         k.l([(u-s*10,y+h-11),(u,y+h-19),(u+s*2,y+h-24)],'ffc751',2)
     b(x-w//2+h//2,y-2,w-h,4,'372126');b(x-w//2+h//2,y-2,w-h,1,'ffca61')
+    jade.crest(x,y,w,h,c)
 def shop(x,y,i):
     c=['2f515c','843230','3f693c','315078','70375a','664746','20605a'][i]
     k.shade(x,y,84,10)
@@ -106,6 +108,7 @@ def shop(x,y,i):
     for u in (-38,0,38):window(x+u,y-78)
     roof(x,y-122,155,35,c)
     roof(x,y-74,173,26,c)
+    jade.marble(x,y,72)
     k.board(x,y-57,titles[i],face='472322',ink_col='ffe594',rim='c9813e')
     for sign in (-1,1):lamp(x+sign*64,y-34)
     for j in range(78):
@@ -118,6 +121,7 @@ def shop(x,y,i):
 doors=[(140,174),(360,174),(600,174),(820,174),(240,414),(480,414),(720,414)]
 k.begin(960,576)
 tile('t_grass',0,0,960,576)
+jade.garden(960,576,lambda x,y:True)
 for x in (120,360,600,840):
     tile('t_street',x-36,192,72,312)
 for y in (180,420):tile('t_street',48,y,864,84)
@@ -126,7 +130,8 @@ for y in (64,108,155,325,383,558):
     for x in range(14,960,32):
         if 260<y<420 and any(abs(u-x)<54 for u in [120,360,600,840]):continue
         stamp(random.choice(['tree0','tree1','tree2','tree3','bush1']),x,y+R(-5,5),R(43,75))
-for x in (30,930):stamp('pond',x,400)
+for x in (47,911):
+    for y in range(276,415,5):jade.verge(x,y,True)
 for x,y in doors:
     shop(x,y,doors.index((x,y)))
     for s in (-1,1):
@@ -148,6 +153,9 @@ for x in range(120,900,240):
 for x,y in doors:
     for sign in (-1,1):
         glow(x+sign*54,y-23,65)
+for x in range(44,915,4):
+    for y in (180,264,420,504):
+        if min(abs(x-a) for a in (120,360,600,840))>36:jade.verge(x,y)
 put('plumTown' ,k.im,0,0)
 for i in range(7):
     k.begin(480,270)
@@ -188,6 +196,7 @@ for i in range(7):
         lamp(92 if side else 388,49)
         for y in (60,120,165):glow(x+16,y,85)
     for y in (74,120,163):glow(240,y,83)
+    jade.salon(i,color,stamp,lamp,glow)
     k.board(240,245,'EXIT')
     put('plumRoom'+str(i),k.im,970+(i%2)*490 if i<6 else 0,276*(i//2) if i<6 else 590)
 # Bell, lacquered cart, and a dark smoke kitten with white socks.
