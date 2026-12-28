@@ -47,35 +47,19 @@ namespace FantasyMerchant.UI
 
         private static Sprite Portrait(int i)
         {
-            if(!locals[i]) locals[i]=new PlumPainter(32,40).Person(i);
+            if(!locals[i]) locals[i]=FantasyMerchant.World.WorldArt.Get("plum"+i);
             return locals[i];
         }
 
-        private void Square()
-        {
-            ResetPage();
-            moving=true;
-            At(Frame(overlay,"Nameplate",Skin.Night),510,17,900,91);
-            At(Label(overlay,"Town","Plumhollow  /  Farlight Market",38,Cream,TextAnchor.MiddleCenter),520,17,880,87);
-            timeLabel=Label(overlay,"Time",clock.CurrentHour+":00",40,Cream,TextAnchor.MiddleCenter);
-            At(timeLabel,10,18,285,78);
-            for(int i=0;i<8;i++)
-            {
-                int id=i;
-                int x=i<4 ? (62+i*118)*4 : i==7 ? 151 : (89+(i-4)*141)*4;
-                int y=i<4 ? 501 : i==7 ? 733 : 810;
-                At(Icon(overlay,"Portrait"+i,Portrait(i)),x-74,y-144,148,185);
-                PressAt("Meet"+i,People[i],x-132,y+40,264,75,()=>Talk(id),id==7?Skin.Plum:Skin.Wood);
-            }
-            At(Icon(overlay,"HomeCoach",DebtPictures.Get(4)),1610,742,284,179);
-            PressAt("Home","Return home",1570,928,310,94,()=>Launch(true),Skin.Green);
-        }
+        private void Square() => Explore();
 
         private void Dialog(int id)
         {
             ResetPage();
             Stretch(Box(overlay,"Shade",Dim).rectTransform);
-            At(Frame(overlay,"Window",Skin.Window),187,106,1546,866);
+            var sheet=Frame(overlay,"Window",Skin.Window);
+            At(sheet,194,110,1532,860);
+            PixelUiDrag.Hang(sheet,overlay,true);
             At(Icon(overlay,"Portrait",Portrait(id)),250,298,350,437);
             At(Label(overlay,"Name",People[id],43,Ink,TextAnchor.MiddleCenter),218,749,421,81);
             At(Label(overlay,"Line",Lines[id],34,Ink,TextAnchor.MiddleCenter),600,151,1040,137);

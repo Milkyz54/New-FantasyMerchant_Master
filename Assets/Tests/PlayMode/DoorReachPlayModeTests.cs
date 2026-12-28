@@ -56,6 +56,13 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/" + scene + ".unity", new LoadSceneParameters(LoadSceneMode.Single));
             yield return new WaitForSecondsRealtime(1.5f);
             if (Object.FindFirstObjectByType<FantasyMerchant.Environment.GameClock>() is { } clock) clock.SetTime(11, 0);
+            // Load restoration runs for 90 rendered frames. A wall-clock delay is insufficient on a busy QA machine.
+            if (scene == "Main")
+            {
+                for (int frame=0; frame<120 && PlayerPositionMainLateApplyBridge.HasPendingRestore; frame++)
+                    yield return null;
+                Assert.False(PlayerPositionMainLateApplyBridge.HasPendingRestore, "Saved position never settled");
+            }
             if (scene == "Main" && BuildingSystem.Instance)
             {
                 before = BuildingSystem.Instance.CapturePlacementsForSave();

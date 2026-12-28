@@ -19,6 +19,14 @@ namespace FantasyMerchant.Tests.Editor
             string was = PlayerPrefs.GetString(pref, "");
             try
             {
+                PlayerPrefs.SetString(pref,"I=O,E=X");
+                ShortcutKeys.Reload();
+                Assert.AreEqual(KeyCode.O,ShortcutKeys.For(KeyCode.I));
+                Assert.AreEqual(KeyCode.X,ShortcutKeys.For(KeyCode.E));
+                Assert.AreNotEqual(KeyCode.O,ShortcutKeys.For(KeyCode.O));
+                ShortcutKeys.Reset();
+                Assert.IsTrue(ShortcutKeys.TryBind(KeyCode.O,KeyCode.Alpha9));
+                Assert.AreEqual("9",ShortcutKeys.Label("O"));
                 ShortcutKeys.Reset();
                 Assert.IsFalse(ShortcutKeys.TryBind(KeyCode.I, KeyCode.B));
                 Assert.IsFalse(ShortcutKeys.TryBind(KeyCode.I, KeyCode.Escape));

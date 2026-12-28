@@ -1,0 +1,50 @@
+using System.Collections.Generic;
+using System.Reflection;
+using FantasyMerchant.Story;
+using FantasyMerchant.UI;
+using FantasyMerchant.World;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace FantasyMerchant.Tests.Editor
+{
+    public sealed class PlumhollowTests
+    {
+        [Test]
+        public void MarketAtlasCoversEveryRoomKeeperAndProduct()
+        {
+            Assert.AreEqual(new Vector2(960,576), WorldArt.Get("plumTown").rect.size);
+            Assert.AreEqual(new Vector2(72,44), WorldArt.Get("plumWagon").rect.size);
+            for (int i=0;i<8;i++)
+            {
+                Assert.IsNotNull(WorldArt.Get("plum"+i));
+                if (i<7) Assert.AreEqual(new Vector2(480,270), WorldArt.Get("plumRoom"+i).rect.size);
+            }
+            var seen = new HashSet<string>();
+            foreach (var offer in FarlightGoods.Catalog)
+            {
+                Assert.IsTrue(seen.Add(offer.id),offer.id);
+                Assert.Greater(offer.price,0);
+                Assert.Greater(offer.limit,0);
+                Assert.IsTrue(WorldArt.Has((offer.who==4?"furn_":"i_")+offer.id),offer.id);
+            }
+        }
+
+        [Test]
+        public void FourCrossingsStayOpenAndWallsBlockWalking()
+        {
+            var street=typeof(FarlightScene).GetMethod("OnStreet",BindingFlags.NonPublic|BindingFlags.Static);
+            bool Open(int x,int y) => (bool)street.Invoke(null,new object[]{new Vector2(x,y)});
+            foreach (int x in new[]{120,360,600,840})
+                for (int y=218;y<=460;y+=2) Assert.IsTrue(Open(x,y),$"{x},{y}");
+            foreach (int x in new[]{240,480,720})
+            {
+                Assert.False(Open(x,400));
+                Assert.True(Open(x,435));
+            }
+            Assert.False(Open(405,248));
+            Assert.False(Open(525,247));
+            Assert.False(Open(466,505));
+        }
+    }
+}

@@ -87,6 +87,7 @@ namespace FantasyMerchant.UI
             stage=Node(transform,"Stage");
             stage.anchorMin=stage.anchorMax=stage.pivot=new Vector2(.5f,.5f);
             stage.sizeDelta=new Vector2(1920,1080);
+            stage.gameObject.AddComponent<RectMask2D>();
             if(!sky) sky=new PlumPainter(480,270).Sky();
             if(!roofs) roofs=new PlumPainter(960,144).Town();
             if(!valley) valley=new PlumPainter(480,270).Valley();
@@ -96,7 +97,8 @@ namespace FantasyMerchant.UI
             coach=Node(stage,"Wagon");
             At(coach,0,0,576,352);
             var hero=HouseInteriorActivePlayerResolver.Resolve();
-            rider=WorldArt.Get(WorldArtCatalog.Hero(hero ? hero.PlayerHeroId : null));
+            costume=WorldArtCatalog.Hero(hero ? hero.PlayerHeroId : null);
+            rider=WorldArt.Get(costume);
             At(Icon(coach,"Rider",rider),325,-102,173,194);
             At(Icon(coach,"Nightpaw",DebtPictures.Get(4)),0,0,576,352);
             petals=new RectTransform[36];
@@ -106,6 +108,7 @@ namespace FantasyMerchant.UI
 
         private void Launch(bool home)
         {
+            ClearView();
             returning=home;
             flying=true;
             elapsed=0;
@@ -157,7 +160,9 @@ namespace FantasyMerchant.UI
                 return;
             }
             if(!moving) return;
-            if(Input.GetKeyDown(KeyCode.Escape)) { Launch(true); return; }
+            if(Input.GetKeyDown(KeyCode.Escape)) { if(room>=0) LeaveShop(); else Launch(true); return; }
+            Walk(dt);
+            if(!moving) return;
             watch+=dt;
             if(watch>=GameClock.SyncedSecondsPerHour)
             {

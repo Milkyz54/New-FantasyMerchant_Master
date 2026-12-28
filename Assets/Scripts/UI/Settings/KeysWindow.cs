@@ -61,6 +61,15 @@ namespace FantasyMerchant.UI
                 }
                 bindings[action] = key;
             }
+            // Older profiles could assign O before the journal existed. Keep those bindings.
+            if (!bindings.ContainsKey(KeyCode.O) && bindings.ContainsValue(KeyCode.O))
+                for (KeyCode free = KeyCode.A; free <= KeyCode.Z; free++)
+                    if (Valid(KeyCode.O, free) && !bindings.ContainsValue(free) &&
+                        (!defaults.Contains(free) || bindings.ContainsKey(free)))
+                    {
+                        bindings[KeyCode.O] = free;
+                        break;
+                    }
             var used = new HashSet<KeyCode>();
             foreach (var action in defaults)
                 if (!used.Add(For(action))) { bindings.Clear(); return; }
@@ -203,7 +212,7 @@ namespace FantasyMerchant.UI
             {
                 new Group("Windows",
                     ("I", "Bag"), ("Q", "Equipment"), ("J", "Swap hero"), ("B", "Recipe book"), ("H", "Crafting bench, when near"), ("Tab", "Decorations, farm and home"),
-                    ("R", "Friends"), ("C", "City"), ("L", "Ledger"), ("K", "This page"), ("Esc", "Close, or open the menu"), ("Click", "Hold and drag: move it")),
+                    ("R", "Friends"), ("C", "City"), ("L", "Ledger"), ("O", "Merchant's Journal"), ("K", "This page"), ("Esc", "Close, or open the menu"), ("Click", "Hold and drag: move it")),
                 new Group("Placing a building", ("RightClick", "Put it there"), ("Esc", "Back into the bag")),
             },
             new[]

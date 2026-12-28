@@ -89,7 +89,7 @@ namespace FantasyMerchant.UI
             if (world.Take(clue)) Inspect((int)clue);
         }
 
-        private void Wagon()
+        internal void Wagon()
         {
             Clear();
             Art(4);
