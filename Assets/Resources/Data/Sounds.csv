@@ -192,3 +192,6 @@ keepsake_5,noise,0.49,0.5904,Tile
 keepsake_6,noise,0.49,0.9092,Drawer
 keepsake_7,noise,0.49,0.7637,Cloth
 plum_eaves,noise,0.51,1.6644,Bronze chimes under the eaves
+sea_waves,air,0.50,27.0000,Open water under a boat
+sea_gale,air,0.52,24.0000,Gale over the open sea
+sea_gulls,noise,0.40,6.5000,Gulls over an island
