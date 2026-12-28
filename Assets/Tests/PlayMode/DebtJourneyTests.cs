@@ -290,11 +290,11 @@ namespace FantasyMerchant.Tests.PlayMode
                         yield return Picture("Shop"+n);
                         Click("Meet"+n);
                         yield return Picture("Person"+n);
-                        if(n==3) Click("BuyBait");
+                        if(n==3) { Click("BuyBait"); Click("Cancel"); Click("BuyBait"); Click("ConfirmBait"); }
                         if(n<=5)
                         {
                             int offer=new[]{0,0,6,9,10,14}[n];
-                            Click("Offer"+offer); Click("Cancel");
+                            Click("Offer"+offer); yield return Picture("Review"+n); Click("Cancel");
                             Click("Offer"+offer); Click("Buy");
                             if(n==1) { Click("Offer3"); Click("Buy"); }
                         }

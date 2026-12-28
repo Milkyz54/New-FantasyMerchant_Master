@@ -60,10 +60,7 @@ namespace FantasyMerchant.UI
             var sheet=Frame(overlay,"Window",Skin.Window);
             At(sheet,194,110,1532,860);
             PixelUiDrag.Hang(sheet,overlay,true);
-            At(Icon(overlay,"Portrait",Portrait(id)),250,298,350,437);
-            At(Label(overlay,"Name",People[id],43,Ink,TextAnchor.MiddleCenter),218,749,421,81);
-            At(Label(overlay,"Line",Lines[id],34,Ink,TextAnchor.MiddleCenter),600,151,1040,137);
-            At(Label(overlay,"Gold",cash.Gold+" G",32,Ink,TextAnchor.MiddleCenter),220,170,373,82);
+            Header(id);
             PressAt("Square","Back",270,841,314,80,Square,Skin.Blue);
         }
 
@@ -73,32 +70,42 @@ namespace FantasyMerchant.UI
             Dialog(id);
             if(id==0)
             {
-                At(Label(overlay,"Budget","Old Bao   "+Visit.Purse+" G",31,Ink,TextAnchor.MiddleCenter),620,282,1020,80);
+                Columns(true);
+                At(Label(overlay,"Budget","Old Bao   "+Visit.Purse+" G",28,Ink,TextAnchor.MiddleCenter),630,857,1015,75);
                 for(int i=0;i<5;i++)
                 {
                     int row=i;
                     string item=Visit.Request(row);
                     int quote=Visit.Quote(row,1);
-                    At(Label(overlay,"Item"+i,ItemDatabase.GetItemDisplayName(item),31,Ink),640,361+i*108,472,82);
-                    At(Label(overlay,"Count"+i,WagonStock.Count(item)+" / "+Visit.Left(i),29,Ink),1112,361+i*108,175,82);
-                    PressAt("Sell"+i,"+ "+quote+" G",1300,361+i*108,315,85,()=>ConfirmSale(row,quote),Skin.Green)
+                    int y=310+i*107;
+                    Row(i,y);
+                    At(Icon(overlay,"Product"+i,FantasyMerchant.World.WorldArt.Get("i_"+item)),623,y+9,65,70);
+                    At(Label(overlay,"Item"+i,ItemDatabase.GetItemDisplayName(item),28,Ink),706,y,280,90);
+                    At(Label(overlay,"Owned"+i,WagonStock.Count(item).ToString(),30,Ink,TextAnchor.MiddleCenter),983,y,127,90);
+                    At(Label(overlay,"Count"+i,Visit.Left(i).ToString(),30,Ink,TextAnchor.MiddleCenter),1110,y,179,90);
+                    PressAt("Sell"+i,quote>0?Cost("Sell",quote):"---",1300,y+5,357,79,()=>ConfirmSale(row,quote),Skin.Green)
                         .interactable=quote>0 && WagonStock.Count(item)>0 && cash.Gold<=1000000000-quote;
                 }
             }
             else if(id is 1 or 2 or 4 or 5) Products(id);
             else if(id==3)
             {
-                At(Label(overlay,"Stock","Gold Bait",39,Ink,TextAnchor.MiddleCenter),650,360,945,110);
-                PressAt("BuyBait","- 34 G   x 1",835,552,575,100,BuyBait,Skin.Green)
-                    .interactable=cash.Gold>=34 && Visit.BaitLeft>0 && WagonStock.Count("NolandBaitGold")<int.MaxValue;
-                At(Label(overlay,"Left",Visit.BaitLeft+" / 20",29,Ink,TextAnchor.MiddleCenter),650,459,945,88);
                 Products(3);
+                Row(0,310);
+                At(Icon(overlay,"Bait",FantasyMerchant.World.WorldArt.Get("i_NolandBaitGold")),625,319,70,70);
+                At(Label(overlay,"Stock","Gold Bait",30,Ink),710,310,377,90);
+                At(Label(overlay,"Left",Visit.BaitLeft.ToString(),30,Ink,TextAnchor.MiddleCenter),1110,310,179,90);
+                PressAt("BuyBait",Visit.BaitLeft>0?Cost("Buy",34):"Sold out",1300,315,357,79,ReviewBait,Skin.Green)
+                    .interactable=cash.Gold>=34 && Visit.BaitLeft>0 && WagonStock.Count("NolandBaitGold")<int.MaxValue;
             }
             else if(id==6)
             {
                 var hero=HouseInteriorActivePlayerResolver.Resolve();
                 At(Label(overlay,"Rice","Plum Rice Bowl",39,Ink,TextAnchor.MiddleCenter),650,360,945,110);
-                PressAt("RiceBowl","- 40 G   /   +40 STA",835,525,575,104,()=>
+                string meal=Visit.Ate?"Already eaten":!hero || hero.CurrentStamina>=hero.MaxStamina?"Stamina full":
+                    cash.Gold<40?"Not enough gold":Cost("Eat",40);
+                At(Label(overlay,"Benefit","40 G   /   +40 STA",33,InkGreen,TextAnchor.MiddleCenter),650,442,945,70);
+                PressAt("RiceBowl",meal,835,525,575,104,()=>
                 {
                     if(Visit.Ate || !hero || hero.CurrentStamina>=hero.MaxStamina || cash.Gold<40 ||
                         !cash.TryRecordExpense("Plum Rice Bowl",40)) return;
@@ -142,7 +149,8 @@ namespace FantasyMerchant.UI
             Dialog(0);
             string item=Visit.Request(row);
             At(Label(overlay,"Goods",ItemDatabase.GetItemDisplayName(item)+"  x 1",42,Ink,TextAnchor.MiddleCenter),630,362,953,132);
-            PressAt("ConfirmSale","+ "+price+" G",790,520,637,103,()=>
+            ChangeBalance(price);
+            PressAt("ConfirmSale",Cost("Sell",price),790,520,637,103,()=>
             {
                 using var stock=new WagonStock();
                 if(price<=0 || Visit.Quote(row,1)!=price || cash.Gold>1000000000-price || !stock.Remove(item,1)) return;
@@ -152,7 +160,7 @@ namespace FantasyMerchant.UI
                 SoundHost.Noise("coins_in",.66f);
                 Talk(0);
             },Skin.Green);
-            PressAt("Cancel","Back",790,655,637,100,()=>Talk(0),Skin.Blue);
+            PressAt("Cancel","Cancel",790,795,637,100,()=>Talk(0),Skin.Blue);
         }
 
         private void BuyBait()
