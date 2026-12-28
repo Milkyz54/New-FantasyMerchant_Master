@@ -101,12 +101,14 @@ namespace FantasyMerchant.UI
                         .interactable=quote>0 && WagonStock.Count(item)>0 && cash.Gold<=1000000000-quote;
                 }
             }
+            else if(id is 1 or 2 or 4 or 5) Products(id);
             else if(id==3)
             {
                 At(Label(overlay,"Stock","Gold Bait",39,Ink,TextAnchor.MiddleCenter),650,360,945,110);
                 PressAt("BuyBait","- 34 G   x 1",835,552,575,100,BuyBait,Skin.Green)
                     .interactable=cash.Gold>=34 && Visit.BaitLeft>0 && WagonStock.Count("NolandBaitGold")<int.MaxValue;
-                At(Label(overlay,"Left",Visit.BaitLeft+" / 20",29,Ink,TextAnchor.MiddleCenter),650,710,945,88);
+                At(Label(overlay,"Left",Visit.BaitLeft+" / 20",29,Ink,TextAnchor.MiddleCenter),650,459,945,88);
+                Products(3);
             }
             else if(id==6)
             {

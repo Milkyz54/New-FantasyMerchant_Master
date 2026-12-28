@@ -163,10 +163,21 @@ namespace FantasyMerchant.Tests.Editor
         private static Color32[] Pixels(string id)
         {
             Rect r = WorldArt.Get(id).rect;
-            return SheetCopy().GetPixels((int)r.x, (int)r.y, (int)r.width, (int)r.height).Select(c => (Color32)c).ToArray();
+            var atlas = WorldArt.Get(id).texture;
+            var source = atlas == WorldArt.Atlas ? SheetCopy() : OtherSheet(atlas);
+            return source.GetPixels((int)r.x, (int)r.y, (int)r.width, (int)r.height).Select(c => (Color32)c).ToArray();
         }
 
         // The sheet in the game cannot be read back, so the file is opened once more.
+        private static Texture2D otherSheet;
+        private static Texture2D OtherSheet(Texture2D atlas)
+        {
+            if (otherSheet && otherSheet.name == atlas.name) return otherSheet;
+            otherSheet = new Texture2D(2, 2) { hideFlags = HideFlags.HideAndDontSave, name = atlas.name };
+            Assert.True(otherSheet.LoadImage(System.IO.File.ReadAllBytes(UnityEditor.AssetDatabase.GetAssetPath(atlas))));
+            return otherSheet;
+        }
+
         private static Texture2D sheetCopy;
         private static Texture2D SheetCopy()
         {

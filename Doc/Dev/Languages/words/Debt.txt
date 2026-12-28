@@ -61,3 +61,25 @@ Madam Cha|茶夫人|มาดามฉา|차 부인|チャ夫人|Señora Cha|Г
 Jun|俊|จวิ้น|쥔|ジュン|Jun|Цзюнь|Jun|Jun
 Plumhollow|梅花谷|พลัมฮอลโลว์|플럼할로|プラムホロウ|Plumhollow|Пламхоллоу|Plumhollow|Plumhollow
 Plumhollow  /  Farlight Market|梅花谷  /  远灯集市|พลัมฮอลโลว์  /  ตลาดไกล|플럼할로  /  먼빛 시장|プラムホロウ  /  遠灯市場|Plumhollow  /  Mercado de la Luz Lejana|Пламхоллоу  /  Дальний рынок|Plumhollow  /  Verlichtmarkt|Plumhollow  /  Fernlichtmarkt
+Plum Blossom Lantern|梅花灯|โคมดอกเหมย|매화등|梅の灯籠|Farol de ciruelo|Фонарь с цветами сливы|Pruimenbloesemlantaarn|Pflaumenblütenlaterne
+Cloud Rug|云纹毯|พรมลายเมฆ|구름 양탄자|雲模様の敷物|Alfombra de nubes|Ковёр с облаками|Wolkenkleed|Wolkenteppich
+Carp Banner|鲤鱼旗|ธงปลาคาร์ป|잉어 깃발|鯉のぼり|Bandera de carpa|Флаг с карпом|Karpervlag|Karpfenfahne
+Cat Wagon Model|猫车模型|โมเดลเกวียนแมว|고양이 마차 모형|猫車の模型|Modelo de carro felino|Модель кошачьей повозки|Model van kattenkar|Katzenwagenmodell
+Star Melon|星瓜|เมลอนดาว|별 멜론|星メロン|Melón estelar|Звёздная дыня|Stermeloen|Sternmelone
+Frostberry|霜莓|เบอร์รีน้ำค้างแข็ง|서리열매|霜ベリー|Baya de escarcha|Морозная ягода|Vorstbes|Frostbeere
+Saffron Lily|藏红百合|ลิลลี่หญ้าฝรั่น|사프란 백합|サフランユリ|Lirio de azafrán|Шафрановая лилия|Saffraanlelie|Safranlilie
+Star Melon Seed|星瓜种子|เมล็ดเมลอนดาว|별 멜론 씨앗|星メロンの種|Semilla de melón estelar|Семя звёздной дыни|Stermeloenzaad|Sternmelonensamen
+Frostberry Seed|霜莓种子|เมล็ดเบอร์รีน้ำค้างแข็ง|서리열매 씨앗|霜ベリーの種|Semilla de baya de escarcha|Семя морозной ягоды|Vorstbeszaad|Frostbeerensamen
+Saffron Lily Seed|藏红百合种子|เมล็ดลิลลี่หญ้าฝรั่น|사프란 백합 씨앗|サフランユリの種|Semilla de lirio de azafrán|Семя шафрановой лилии|Saffraanleliezaad|Safranliliensamen
+Sun Spice|日光香料|เครื่องเทศตะวัน|태양 향신료|太陽の香辛料|Especia solar|Солнечная пряность|Zonnekruid|Sonnengewürz
+Smoked Pepper|烟熏辣椒|พริกรมควัน|훈제 고추|燻製唐辛子|Pimienta ahumada|Копчёный перец|Gerookte peper|Räucherpaprika
+Moon Sugar|月糖|น้ำตาลจันทร์|달 설탕|月の砂糖|Azúcar lunar|Лунный сахар|Maansuiker|Mondzucker
+Sunspice Fish|日香鱼|ปลาอบเครื่องเทศตะวัน|태양 향신료 생선|太陽香魚|Pescado al sol|Рыба с солнечными специями|Zonnekruidenvis|Sonnenwürzfisch
+Hollow Stew|空谷炖菜|สตูว์หุบเขา|골짜기 스튜|谷のシチュー|Guiso del valle|Рагу долины|Valleistoofpot|Taleintopf
+Moonmilk Tea|月奶茶|ชานมจันทร์|달 밀크티|月のミルクティー|Té con leche lunar|Лунный чай с молоком|Maanmelkthee|Mondmilchtee
+Aurethian Tile|奥瑞西亚瓦片|กระเบื้องออเรเธีย|아우레시아 타일|アウレシアの瓦|Baldosa aurethiana|Ауретийская плитка|Aurethische tegel|Aurethische Fliese
+Tide Lure|潮汐拟饵|เหยื่อกระแสน้ำ|물결 미끼|潮のルアー|Señuelo de marea|Приливная приманка|Getijdenaas|Gezeitenköder
+Learn recipe|学习食谱|เรียนสูตรอาหาร|요리법 배우기|レシピを覚える|Aprender receta|Изучить рецепт|Recept leren|Rezept lernen
+Rare fish +10% today|今日稀有鱼 +10%|ปลาหายาก +10% วันนี้|오늘 희귀 물고기 +10%|本日のレア魚 +10%|Peces raros +10% hoy|Сегодня редкая рыба +10%|Vandaag zeldzame vis +10%|Heute seltene Fische +10%
+Forge|锻造|งานตีเหล็ก|단조|鍛冶|Forja|Кузница|Smederij|Schmiede
+Feast|盛宴|งานเลี้ยง|잔치|宴|Banquete|Пир|Feestmaal|Festmahl

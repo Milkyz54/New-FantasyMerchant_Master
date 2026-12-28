@@ -18,6 +18,8 @@ namespace FantasyMerchant.Story
             new[]{"SilverOre","IronBar","SteelBar","BrassGear","Crystal"}
         };
 
+        [SerializeField] private FarlightGoods stock = new FarlightGoods();
+        public FarlightGoods Stock => stock ??= new FarlightGoods();
         public int Fare => trips == 0 ? 0 : 100;
         public int Purse => purse;
         public int Trips => trips;
@@ -33,6 +35,7 @@ namespace FantasyMerchant.Story
         public FarlightVisit Copy()
         {
             var v = (FarlightVisit)MemberwiseClone();
+            v.stock = Stock.Copy();
             v.sold = CopySlots(sold,5);
             v.talked = CopySlots(talked,8);
             v.affection = CopySlots(affection,8);
@@ -53,6 +56,7 @@ namespace FantasyMerchant.Story
             lastDay=day;
             away=true;
             purse=Budgets[Mathf.Clamp(tier,0,3)];
+            Stock.Refill();
             boughtBait=0;
             ate=false;
             Array.Clear(sold,0,sold.Length);

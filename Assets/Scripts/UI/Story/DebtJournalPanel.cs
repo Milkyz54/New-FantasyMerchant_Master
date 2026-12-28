@@ -85,6 +85,7 @@ namespace FantasyMerchant.UI
                 case 1:
                     for (int p = 1; p <= 5; p++) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p.ToString()) : p + "   ---");
                     break;
+                case 2: if(Live) Orders(); break;
                 case 3:
                     for (int i = 0; i < 12; i++)
                     {

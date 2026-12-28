@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "entries": [
+    {"itemId": "SunspiceFish", "buffs": [{"stat": "ATK", "percent": 8, "durationSeconds": 300}]},
     { "itemId": "ChiliSauce", "buffs": [{ "stat": "ATK", "percent": 8, "durationSeconds": 300 }] },
     { "itemId": "PorkChiliStirFry", "buffs": [{ "stat": "ATK", "percent": 12, "durationSeconds": 480 }] },
     { "itemId": "ChickenStirFry", "buffs": [{ "stat": "ATK", "percent": 15, "durationSeconds": 600 }] },

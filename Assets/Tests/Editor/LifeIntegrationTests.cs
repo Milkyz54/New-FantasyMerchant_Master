@@ -286,6 +286,14 @@ namespace FantasyMerchant.Tests.Editor
                 if (row.StartsWith("#") || row.StartsWith("crop_id") || string.IsNullOrWhiteSpace(row)) continue;
                 Assert.IsTrue(CropCatalog.TryGetByCropId(row.Split(',')[0], out var crop));
                 int cost = ItemDatabase.GetNpcBuyPrice(crop.SeedItemId);
+                if(row.TrimEnd().EndsWith(",Farlight"))
+                {
+                    Assert.Zero(cost, "Exclusive to Grandpa Dou");
+                    cost = System.Array.Find(FantasyMerchant.Story.FarlightGoods.Catalog, item => item.id == crop.SeedItemId).price;
+                    Assert.Greater(cost, 0);
+                    Assert.Greater(ItemDatabase.GetSuggestedSellPrice(crop.HarvestItemId)*crop.YieldCount,cost);
+                    continue;
+                }
                 int gross = ItemDatabase.GetSuggestedSellPrice(crop.HarvestItemId) * crop.YieldCount;
                 if (crop.CropId == "MagicFruit")
                 {
