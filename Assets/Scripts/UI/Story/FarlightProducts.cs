@@ -12,25 +12,27 @@ namespace FantasyMerchant.UI
     {
         private void Products(int seller)
         {
+            Columns();
             int row=0;
             for(int n=0;n<FarlightGoods.Catalog.Length;n++)
             {
                 var product=FarlightGoods.Catalog[n];
                 if(product.who!=seller) continue;
                 int index=n;
-                int y=seller==3?715:306+row++*99;
+                int y=seller==3?413:310+row++*103;
+                Row(n,y);
                 string name=ItemDatabase.GetItemDisplayName(product.id);
                 if(seller==4 && HouseDecorationSystem.Instance.TryGetDefinition(product.id,out var furniture))
                     name=furniture.nameEn;
                 var sprite=WorldArt.Get((seller==4?"furn_":"i_")+product.id);
-                At(Icon(overlay,"OfferArt"+n,sprite),598,y,82,82);
-                At(Label(overlay,"Product"+n,name,29,Ink),690,y,435,80);
+                At(Icon(overlay,"OfferArt"+n,sprite),623,y+9,70,70);
+                At(Label(overlay,"Product"+n,name,29,Ink),710,y,386,89);
                 int left=Visit.Stock.Left(n);
-                At(Label(overlay,"Stock"+n,n>=3 && n<=5 ? "R" : "x"+left,29,Ink),1125,y,130,78);
-                PressAt("Offer"+n,"- "+product.price+" G",1280,y,310,78,()=>Review(index),Skin.Green)
+                At(Label(overlay,"Stock"+n,n>=3 && n<=5 ? "Recipe" : left.ToString(),27,Ink,TextAnchor.MiddleCenter),1110,y,179,90);
+                PressAt("Offer"+n,left>0?Cost("Buy",product.price):Visit.Stock.Learned(n-3)?"Owned":"Sold out",1300,y+5,357,79,()=>Review(index),Skin.Green)
                     .interactable=left>0 && cash.Gold>=product.price;
             }
-            if(seller==5) At(Label(overlay,"Tiles",Visit.Stock.Tiles+" / 6",40,Ink,TextAnchor.MiddleCenter),665,524,925,110);
+            if(seller==5) At(Label(overlay,"Tiles",Words("Tile collection")+"    "+Visit.Stock.Tiles+" / 6",40,Ink,TextAnchor.MiddleCenter),665,524,925,110);
         }
 
         private void Review(int i)
@@ -44,7 +46,8 @@ namespace FantasyMerchant.UI
             At(Label(overlay,"Name",name,38,Ink,TextAnchor.MiddleCenter),615,295,1020,101);
             string note=recipe ? "Learn recipe" : i==9 ? "Orders" : "x 1";
             At(Label(overlay,"Detail",note,32,Ink,TextAnchor.MiddleCenter),615,409,1020,95);
-            PressAt("Buy","- "+p.price+" G",770,550,708,106,()=>
+            ChangeBalance(-p.price);
+            PressAt("Buy",Cost(recipe?"Learn recipe":"Buy",p.price),770,550,708,106,()=>
             {
                 if(!Visit.AtMarket(world.Day) || Visit.Stock.Left(i)<=0 || cash.Gold<p.price) return;
                 using var stock=new WagonStock();
@@ -64,7 +67,7 @@ namespace FantasyMerchant.UI
                 SoundHost.Noise("coins_out",.6f);
                 Talk(p.who);
             },Skin.Green);
-            PressAt("Cancel","Back",770,801,708,88,()=>Talk(p.who),Skin.Blue);
+            PressAt("Cancel","Cancel",770,801,708,88,()=>Talk(p.who),Skin.Blue);
         }
     }
 

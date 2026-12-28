@@ -83,3 +83,16 @@ Learn recipe|学习食谱|เรียนสูตรอาหาร|요리법 �
 Rare fish +10% today|今日稀有鱼 +10%|ปลาหายาก +10% วันนี้|오늘 희귀 물고기 +10%|本日のレア魚 +10%|Peces raros +10% hoy|Сегодня редкая рыба +10%|Vandaag zeldzame vis +10%|Heute seltene Fische +10%
 Forge|锻造|งานตีเหล็ก|단조|鍛冶|Forja|Кузница|Smederij|Schmiede
 Feast|盛宴|งานเลี้ยง|잔치|宴|Banquete|Пир|Feestmaal|Festmahl
+Sell to Old Bao|卖给老包|ขายของให้เฒ่าเปา|바오에게 판매|バオに売る|Vender a Bao|Продать Бао|Verkopen aan Bao|An Bao verkaufen
+Buy from shop|购买商品|ซื้อของจากร้าน|상점에서 구매|店で買う|Comprar en la tienda|Купить в лавке|Kopen in de winkel|Im Laden kaufen
+Tea house|茶馆|โรงน้ำชา|찻집|茶屋|Casa de té|Чайная|Theehuis|Teehaus
+Goods|商品|สินค้า|상품|商品|Productos|Товары|Artikelen|Waren
+Wanted|还收|รับอีก|매입 잔량|買取残数|Se busca|Нужно|Gezocht|Gesucht
+In stock|库存|คงเหลือ|재고|在庫|Quedan|Остаток|Voorraad|Vorrat
+Unit price|单价|ราคาต่อชิ้น|단가|単価|Precio unitario|Цена за шт.|Stukprijs|Stückpreis
+Recipe|配方|สูตรอาหาร|조리법|レシピ|Receta|Рецепт|Recept|Rezept
+Sold out|售罄|หมดแล้ว|품절|売り切れ|Agotado|Распродано|Uitverkocht|Ausverkauft
+Stamina full|体力已满|พลังงานเต็มแล้ว|기력 가득 참|体力満タン|Energía llena|Силы полны|Energie vol|Ausdauer voll
+Already eaten|已用餐|กินแล้วในเที่ยวนี้|이미 식사함|食事済み|Ya comiste|Уже поели|Al gegeten|Schon gegessen
+Tile collection|瓦片收藏|กระเบื้องที่สะสม|타일 수집|瓦の収集|Colección de baldosas|Коллекция плиток|Tegelcollectie|Fliesensammlung
+Not enough gold|金币不足|เงินไม่พอ|골드 부족|所持金不足|Falta oro|Мало золота|Te weinig goud|Zu wenig Gold
