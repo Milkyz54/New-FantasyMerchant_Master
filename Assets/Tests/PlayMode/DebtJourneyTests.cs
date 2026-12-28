@@ -176,7 +176,34 @@ namespace FantasyMerchant.Tests.PlayMode
                     clock.SetHourSilently(14);
                     yield return null;
                     Assert.True(runtime.AtWagon,"wagon");
-                    Click("JournalButton"); Click("Wagon"); yield return Picture("Wagon"); Click("Pack");
+                    var cat=GameObject.Find("Nightpaw");
+                    Assert.IsNotNull(cat);
+                    HouseInteriorPlayerPositionBridge.SnapPlayerToWorld(cat.transform.position + new Vector3(-1.35f,-.7f,0));
+                    yield return null;
+                    if(Application.companyName.StartsWith("MilkyzStudioQA"))
+                    {
+                        var camera=Camera.main;
+                        Assert.IsNotNull(camera);
+                        var oldTarget=camera.targetTexture;
+                        var oldActive=RenderTexture.active;
+                        var rt=RenderTexture.GetTemporary(1280,720,24);
+                        camera.targetTexture=rt;
+                        camera.Render();
+                        RenderTexture.active=rt;
+                        var frame=new Texture2D(1280,720,TextureFormat.RGB24,false);
+                        frame.ReadPixels(new Rect(0,0,1280,720),0,0);
+                        frame.Apply();
+                        System.IO.File.WriteAllBytes("Logs/DebtDoor.png",frame.EncodeToPNG());
+                        camera.targetTexture=oldTarget;
+                        RenderTexture.active=oldActive;
+                        RenderTexture.ReleaseTemporary(rt);
+                        Object.Destroy(frame);
+                    }
+                    var choice=typeof(InteractionManager).GetMethod("PickClosest",BindingFlags.Instance|BindingFlags.NonPublic)
+                        .Invoke(InteractionManager.Instance,new object[]{HouseInteriorActivePlayerResolver.Resolve().transform.position});
+                    Assert.AreSame(runtime,choice.GetType().GetField("owner").GetValue(choice));
+                    ((System.Action)choice.GetType().GetField("onInteract").GetValue(choice)).Invoke();
+                    yield return Picture("Wagon"); Click("Pack");
                     foreach (var id in ids) Click("Max"+id);
                     Click("Check"); Click("Revise"); Click("Check");
                     SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
@@ -209,7 +236,46 @@ namespace FantasyMerchant.Tests.PlayMode
                     yield return Picture("Flight");
                     Click("Skip");
                     yield return Picture("Market");
+                    var scene=Object.FindFirstObjectByType<FarlightScene>();
+                    const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance;
+                    var type=typeof(FarlightScene);
+                    void Gate(int i)
+                    {
+                        var doors=(Vector2[])type.GetField("Doors",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
+                        Vector2 Position() => (Vector2)type.GetField("street",flags).GetValue(scene);
+                        void WalkTo(float x,float y)
+                        {
+                            var end=new Vector2(x,y);
+                            for(int j=0;j<300 && Position()!=end;j++)
+                            {
+                                var before=Position();
+                                var delta=Vector2.ClampMagnitude(end-before,4);
+                                type.GetMethod("Step",flags).Invoke(scene,new object[]{delta});
+                                Assert.AreNotEqual(before,Position(),"Blocked on way to "+i);
+                            }
+                            Assert.AreEqual(end,Position());
+                        }
+                        float lane=Position().y<300 ? 219 : 465;
+                        WalkTo(Position().x,lane);
+                        if((doors[i].y<300)!=(lane<300))
+                        {
+                            WalkTo(360,lane);
+                            lane=doors[i].y<300 ? 219 : 465;
+                            WalkTo(360,lane);
+                        }
+                        WalkTo(doors[i].x,lane);
+                        WalkTo(doors[i].x,doors[i].y+(i==7?-20:20));
+                        type.GetMethod("RenderWalk",flags).Invoke(scene,null);
+                        if(i==7) return;
+                        type.GetMethod("UseNearby",flags).Invoke(scene,null);
+                        Assert.AreEqual(i,type.GetField("room",flags).GetValue(scene));
+                        type.GetMethod("Step",flags).Invoke(scene,new object[]{Vector2.down*39});
+                        type.GetMethod("RenderWalk",flags).Invoke(scene,null);
+                    }
+                    Gate(0);
+                    yield return Picture("Shop0");
                     Click("Meet0");
+                    yield return Picture("Person0");
                     Click("Sell0"); Click("Cancel");
                     Assert.AreEqual(11,inventory.GetCount("Tomato"));
                     for(int n=0;n<10;n++) { Click("Sell0"); Click("ConfirmSale"); }
@@ -217,9 +283,13 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.AreEqual(1,inventory.GetCount("Tomato"));
                     Assert.AreEqual(startGold+750,ledger.Gold);
                     Click("Square");
+                    Click("Exit");
                     for(int n=1;n<8;n++)
                     {
+                        Gate(n);
+                        yield return Picture("Shop"+n);
                         Click("Meet"+n);
+                        yield return Picture("Person"+n);
                         if(n==3) Click("BuyBait");
                         if(n<=5)
                         {
@@ -229,9 +299,10 @@ namespace FantasyMerchant.Tests.PlayMode
                             if(n==1) { Click("Offer3"); Click("Buy"); }
                         }
                         Click("Square");
+                        if(n<7) Click("Exit");
                         Assert.True(book.Visit.Met(n));
                     }
-                    Click("Meet3"); Click("Square");
+                    Gate(3); Click("Meet3"); Click("Square"); Click("Exit");
                     Assert.AreEqual(2,book.Visit.Points(3));
                     Assert.AreEqual(1,bag.CountItem(hero,"NolandBaitGold"));
                     Click("Home"); Click("Skip");
@@ -243,7 +314,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.False(MenuPause.Held);
                     inventory.AddItem("CatchFishRare",1);
                     yield return null; yield return null;
-                    Click("JournalButton"); Click("Orders"); Click("Tide"); Click("Cook0"); Click("Close");
+                    Click("JournalButton"); Click("Known Faces"); yield return Picture("Locals"); Click("Orders"); Click("Tide"); Click("Cook0"); Click("Close");
                     Assert.AreEqual(1,bag.CountItem(hero,"SunspiceFish"));
                     Assert.True(runtime.Book.Visit.Stock.TideActive(10));
                     save.LoadGame();

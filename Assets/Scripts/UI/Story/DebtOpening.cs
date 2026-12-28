@@ -24,7 +24,6 @@ namespace FantasyMerchant.UI
         private Text shortcut;
         private DebtJournal last;
         private int rolled, rang;
-        private bool oFree;
         private GameObject wagon;
         private float checkKeys;
         public int Day => cycle.TotalDaysElapsed + 1;
@@ -97,10 +96,6 @@ namespace FantasyMerchant.UI
                 checkKeys = Time.unscaledTime + .5f;
                 if (!door) door = FindFirstObjectByType<HouseInteraction>();
                 if (!raid) raid = FindFirstObjectByType<BossRaidManager>();
-                oFree = true;
-                if (ShortcutKeys.Custom)
-                    for (int k = '0'; k <= 'z'; k++)
-                        if (k != 'o' && ShortcutKeys.For((KeyCode)k) == KeyCode.O) oFree = false;
             }
             var j = Book;
             if (j.Visit.AtMarket(Day))
@@ -128,14 +123,43 @@ namespace FantasyMerchant.UI
                 wagon.transform.position = door.transform.position + new Vector3(2.1f, .15f, 0);
                 var image = wagon.AddComponent<SpriteRenderer>();
                 image.sprite = DebtPictures.Get(4);
-                image.sortingOrder = 90;
+                image.sortingOrder = FantasyMerchant.World.WorldArt.Standing;
+                image.spriteSortPoint = SpriteSortPoint.Pivot;
             }
-            if (wagon) wagon.SetActive(here && !Inside);
+            if (wagon && wagon.activeSelf != (here && !Inside)) wagon.SetActive(here && !Inside);
+            var manager=InteractionManager.Instance;
+            if (manager && wagon && wagon.activeSelf && !registered)
+            {
+                manager.RegisterCandidate(this,wagon.transform,NearCat,GreetCat,55,"E","Nightpaw");
+                registered=manager;
+            }
+            else if (registered && (!wagon || !wagon.activeSelf)) UnregisterCat();
             bool news = Day >= 3 && !j.Has(DebtClue.Bell) || Day >= 5 && !j.Has(DebtClue.Letter) ||
                 Day >= j.ReceiptDay && !j.Has(DebtClue.Receipt) || here;
-            string key = oFree ? "O" : "≡";
+            string key = ShortcutKeys.Label("O");
             shortcut.text = news ? key + "!" : key;
-            if (oFree && ShortcutKeys.Down(KeyCode.O) && !UnityEngine.Input.GetKey(KeyCode.LeftControl)) Open();
+            if (ShortcutKeys.Down(KeyCode.O)) Open();
+        }
+
+        private InteractionManager registered;
+        private bool NearCat()
+        {
+            if (!Ready || !wagon || !wagon.activeSelf || !AtWagon) return false;
+            var hero=HouseInteriorActivePlayerResolver.Resolve();
+            return hero && Vector2.Distance(hero.transform.position,wagon.transform.position)<1.65f;
+        }
+
+        private void GreetCat()
+        {
+            if (NearCat()) DebtJournalPanel.Open(Book,null,this)?.Wagon();
+        }
+
+        private void OnDisable() => UnregisterCat();
+
+        private void UnregisterCat()
+        {
+            if (registered) registered.UnregisterCandidate(this);
+            registered=null;
         }
 
         private void Open()

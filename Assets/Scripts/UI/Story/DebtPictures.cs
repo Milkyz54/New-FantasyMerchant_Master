@@ -9,6 +9,8 @@ namespace FantasyMerchant.UI
         public static Sprite Get(int id)
         {
             if (Cache[id]) return Cache[id];
+            if (id==4 && FantasyMerchant.World.WorldArt.Has("plumWagon"))
+                return Cache[id]=FantasyMerchant.World.WorldArt.Get("plumWagon");
             var tex = new Texture2D(72, 44, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
             tex.SetPixels32(new Color32[72 * 44]);
             const int ink = 0x322037, night = 0x423957, lilac = 0x78618a, red = 0xbc4550, rose = 0xf48b79;
