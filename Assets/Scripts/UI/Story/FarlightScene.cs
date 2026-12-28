@@ -123,6 +123,7 @@ namespace FantasyMerchant.UI
 
         private void DrawFlight()
         {
+            if(!returning && elapsed>=7f) { Arrival(elapsed-7f); return; }
             float t=Mathf.Clamp01(elapsed/7f);
             float p=returning?1-t:t;
             float ease=Mathf.SmoothStep(0,1,p);
@@ -157,7 +158,7 @@ namespace FantasyMerchant.UI
                 if(before<1.1f && elapsed>=1.1f) SoundHost.Noise("warp",.58f,.78f);
                 if(before<5.4f && elapsed>=5.4f) SoundHost.Noise("step_wood",.6f);
                 DrawFlight();
-                if(elapsed>=7 || Input.GetKeyDown(KeyCode.Escape)) FinishFlight();
+                if(elapsed>=(returning?7f:7f+Flyover) || Input.GetKeyDown(KeyCode.Escape)) FinishFlight();
                 return;
             }
             if(!moving) return;
@@ -195,6 +196,7 @@ namespace FantasyMerchant.UI
         private void Land()
         {
             flying=false;
+            if(panorama) { panorama.gameObject.SetActive(false); Destroy(panorama.gameObject); }
             coach.gameObject.SetActive(false);
             city.anchoredPosition=new Vector2(0,-1100);
             hills.anchoredPosition=Vector2.zero;
