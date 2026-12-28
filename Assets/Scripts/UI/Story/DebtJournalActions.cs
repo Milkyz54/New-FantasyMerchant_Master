@@ -60,7 +60,7 @@ namespace FantasyMerchant.UI
             if (book.Wagon.OfferedFor(day+1) != WagonLure.None)
                 At(Label(page,"BaitHeld",ItemDatabase.GetItemDisplayName(DebtOpening.Fish(book.Wagon.OfferedFor(day+1))),26,Ink),0,415,340,80);
             if (book.Has(DebtClue.Collar) && !book.Solved(1))
-                ActionAt("Question", "Who is Nightpaw?", 350, 415, 600, Puzzle, Skin.Plum);
+                ActionAt("Question", "Who is Nightpaw?", 350, 415, 515, Puzzle, Skin.Plum);
         }
 
         private void FishChoice()

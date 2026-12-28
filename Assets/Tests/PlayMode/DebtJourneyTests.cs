@@ -488,6 +488,34 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.False(MenuPause.GameStandsStill,"UI paused after loading");
                     Assert.True(OnboardingSaveBridge.IsEntryFlowComplete(),"onboarding");
                     Assert.AreEqual("CityIndoor",SceneManager.GetActiveScene().name);
+                    int product=Enumerable.Range(0,LanternFair.Stock.Length).First(i=>runtime.Book.Fair.Here(LanternFair.Stock[i].who));
+                    var goods=LanternFair.Stock[product];
+                    var buyer=HeroInventorySystem.Instance;
+                    string buyerId=FarmPlotHeroBagBridge.ResolveActiveHeroId();
+                    buyer.ApplyBagSnapshot(buyerId,null);
+                    int funds=wallet.Gold;
+                    Click("JournalButton"); Click("Shopkeeper"+goods.who); Click("Shop");
+                    yield return Picture("Retail");
+                    Click("Buy"+product); Click("Cancel");
+                    Assert.AreEqual(funds,wallet.Gold);
+                    SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                    Click("Buy"+product); Click("BuyNow"); ErrorModalController.Hide();
+                    Assert.AreEqual(funds,wallet.Gold);
+                    Assert.Zero(buyer.CountItem(buyerId,goods.item));
+                    Assert.AreEqual(goods.limit,runtime.Book.Fair.Left(product));
+                    yield return null;
+                    Click("Buy"+product); Click("BuyNow"); Click("Close");
+                    Assert.AreEqual(funds-goods.price,wallet.Gold);
+                    save.LoadGame();
+                    Assert.AreEqual(goods.limit-1,runtime.Book.Fair.Left(product));
+                    Assert.AreEqual(1,buyer.CountItem(buyerId,goods.item));
+                    Assert.AreEqual(funds-goods.price,wallet.Gold);
+                    OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                    OnboardingSaveBridge.MarkWelcomeSeen();
+                    OnboardingTitleScreenModal.Hide(); WelcomeModal.Hide();
+                    power.SetTierForTesting(3);
+                    clock.SetHourSilently(19);
+                    yield return null; yield return null;
                     Click("JournalButton");
                     for(int i=0;i<4;i++)
                     {
@@ -517,6 +545,21 @@ namespace FantasyMerchant.Tests.PlayMode
                         trades++;
                     }
                     Assert.True(runtime.Book.HasPage(2));
+                    int next=runtime.Book.Fair.Date;
+                    for(int d=next+1;d<=next+12;d++)
+                    {
+                        DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(d-1);
+                        clock.SetHourSilently(19);
+                        yield return null; yield return null;
+                        if(!runtime.Book.Fair.Masked) continue;
+                        inventory.AddItem("Crystal",2);
+                        Click("JournalButton"); Click("Mask"); Click("Exchange");
+                        yield return Picture("Swaps");
+                        Click("Swap0"); Click("SwapNow"); Click("Close");
+                        Assert.True(runtime.Book.Fair.Exchanged);
+                        break;
+                    }
+                    Assert.AreEqual(3,buyer.CountItem(buyerId,"StarMelonSeed"));
                     yield return null;
                     Click("JournalButton"); Click("Clues"); Click("Q3"); Click("Pick6"); Click("Pick7"); Click("Answer1");
                     Click("Close");
