@@ -30,6 +30,14 @@ namespace FantasyMerchant.UI
         }
 
         // While the New Game screen is open its choices are worn. Does nothing when the look is the one already worn.
-        private void LateUpdate() => MerchantLook.Wear(OnboardingCharacterCreateModal.Draft ?? Saved);
+        private void LateUpdate()
+        {
+            if (OnboardingCharacterCreateModal.Draft is { } preview) { MerchantLook.Wear(preview); return; }
+            var choice = Saved;
+            int row = HeroOutfit.Row("HR000");
+            if (row % 9 != 0 || choice.Extra == 1 || (choice.Extra == 6 && row >= 9))
+                choice = new MerchantChoice(choice.Skin, choice.Hair, choice.HairColour, choice.Shirt, choice.Trousers, 0, choice.Lady);
+            MerchantLook.Wear(choice, row);
+        }
     }
 }

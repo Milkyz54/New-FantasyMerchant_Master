@@ -63,10 +63,14 @@ namespace FantasyMerchant.World
         public static Color32 Swatch(Dye kind, int choice) => Load() ? swatches[kind][Mathf.Clamp(choice, 0, Choices - 1)] : new Color32(200, 200, 200, 255);
 
         /// <summary>Dresses the merchant. The pictures stay the same objects, so everyone who shows them changes at once.</summary>
-        public static bool Wear(MerchantChoice choice)
+        public static bool Wear(MerchantChoice choice) => Wear(choice, 0);
+
+        private static int outfit;
+        internal static bool Wear(MerchantChoice choice, int row)
         {
             if (!Load()) return false;
-            if (sheet && choice.Equals(Current)) return true;
+            if (sheet && choice.Equals(Current) && outfit == row) return true;
+            outfit = row;
             bool first = !sheet;
             if (first)
             {
@@ -122,6 +126,7 @@ namespace FantasyMerchant.World
             Layer(picture, $"body{(look.Lady ? 1 : 0)}-{pose}", 0, look);
             Layer(picture, "hair" + look.Hair, up, look);
             Layer(picture, "extra" + look.Extra, up, look);
+            HeroOutfit.Paint(picture, outfit, up, false);
             Layer(picture, $"arm{(look.Lady ? 1 : 0)}-{pose}", 0, look);              // lifted in front of the hair
             return picture;
         }
@@ -137,6 +142,7 @@ namespace FantasyMerchant.World
             Layer(picture, $"body{(look.Lady ? 1 : 0)}-w{step}", 0, look);
             Layer(picture, "hair" + look.Hair, Rise[step], look);
             Layer(picture, "extra" + look.Extra, Rise[step], look);
+            HeroOutfit.Paint(picture, outfit, Rise[step], false);
             return picture;
         }
 
@@ -150,6 +156,7 @@ namespace FantasyMerchant.World
             Layer(picture, $"body{(look.Lady ? 1 : 0)}-s{breath}", 0, look);
             Layer(picture, "hair" + look.Hair, Lower[breath], look);
             Layer(picture, "extra" + look.Extra, Lower[breath], look);
+            HeroOutfit.Paint(picture, outfit, Lower[breath], false);
             return picture;
         }
 
@@ -161,6 +168,7 @@ namespace FantasyMerchant.World
             Layer(picture, $"body{(look.Lady ? 1 : 0)}-a{step}", 0, look);
             Layer(picture, $"crown{look.Hair}-{sway}", up, look);
             Layer(picture, $"extra{look.Extra}-a", up, look);
+            HeroOutfit.Paint(picture, outfit, up, true);
             return picture;
         }
 

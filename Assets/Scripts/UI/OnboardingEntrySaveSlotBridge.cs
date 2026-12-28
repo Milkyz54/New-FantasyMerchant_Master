@@ -49,7 +49,10 @@ namespace FantasyMerchant.UI
             };
             foreach (var hero in FantasyMerchant.Hero.HeroProgressionDataCatalog.HeroRoster?.heroes
                      ?? new FantasyMerchant.Hero.HeroRosterEntryJson[0])
+            {
                 keys.Add("fm.hero5slot." + hero.id);
+                keys.Add(FantasyMerchant.World.HeroOutfit.Key(hero.id));
+            }
             return keys;
         }
 
@@ -309,6 +312,7 @@ namespace FantasyMerchant.UI
             foreach (FantasyMerchant.Hero.HeroRosterEntryJson hero in FantasyMerchant.Hero.HeroProgressionDataCatalog.HeroRoster?.heroes
                 ?? new FantasyMerchant.Hero.HeroRosterEntryJson[0])
             {
+                PlayerPrefs.DeleteKey(FantasyMerchant.World.HeroOutfit.Key(hero.id));
                 foreach (FantasyMerchant.Equipment.EquipmentFiveSlotKind slot in System.Enum.GetValues(typeof(FantasyMerchant.Equipment.EquipmentFiveSlotKind)))
                 {
                     if (FantasyMerchant.Equipment.HeroFiveSlotEquipmentStore.GetEquipped(hero.id, slot) != null)

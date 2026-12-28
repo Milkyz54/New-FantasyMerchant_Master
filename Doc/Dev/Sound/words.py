@@ -33,6 +33,8 @@ dungeon_4     .65 Dungeon floor 10
 boss          .62 Fight with a boss
 raid          .62 A boss is in the market
 wedding       .80 Wedding
+mist_air      .29 Mist drifting over the valley
+flood_street  .68 Water along the market streets
 wind          .50 Wind
 leaves        .50 Leaves in the wind
 falls         .95 Waterfall

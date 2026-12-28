@@ -46,6 +46,7 @@ namespace FantasyMerchant.World
         private SeasonSystem seasons;
         private float nextLook, nextFlash = 5f, flash, light = 1f;
         private WeatherVisibility visibility;
+        private FloodedStreets runoff;
         private SpriteRenderer fogNear, fogFar, clouds, beams;
 
         /// <summary>Colour the sky adds to the hour's own light.</summary>
@@ -187,6 +188,15 @@ namespace FantasyMerchant.World
             light = daylight;
             Fall(view, atOnce);
             Sheets(view, daylight);
+            float water = outdoors && now.storm > 0f &&
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == Map.CityNavContext.CityIndoorSceneName
+                ? now.storm : 0f;
+            if (!runoff && water > 0f)
+            {
+                runoff = new GameObject("FloodedStreets").AddComponent<FloodedStreets>();
+                runoff.transform.SetParent(transform, false);
+            }
+            if (runoff && (water > 0f || runoff.gameObject.activeSelf)) runoff.Draw(water);
         }
 
         // One soft glow now and then, never a flicker.

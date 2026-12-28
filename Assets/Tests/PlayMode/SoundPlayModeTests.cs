@@ -213,6 +213,59 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator FogAndFloodFollowTheStreetAndClearWithTheSky()
+        {
+            yield return Go("Main");
+            yield return Go("CityIndoor");
+            var weather = DailyCycleEnvironmentResolver.ResolveWeatherSystem(DailyCycleSystem.Instance);
+            Assert.IsNotNull(weather);
+            var was = weather.CurrentWeather;
+            Vector3 street = Ambient.CityIndoorSidewalkPathLayoutRules.GetMarketRowWaypointPaths()[0][0] + Vector3.right * 4;
+            var hero = Player.PlayerStats.Instance.transform;
+            var prior = hero.position;
+            try
+            {
+                Map.ZoneSceneTeleport.ApplyToPlayer(hero.gameObject, street);
+                weather.RestoreSavedWeather(WeatherType.Foggy);
+                yield return Until(() => SoundHost.Air("mist_air") > .1f, 8f);
+                Assert.Greater(SoundHost.Air("mist_air"), .1f);
+                Assert.Zero(SoundHost.Air("flood_street"));
+                weather.RestoreSavedWeather(WeatherType.Storm);
+                Map.ZoneSceneTeleport.ApplyToPlayer(hero.gameObject, street);
+                yield return Until(() => GameObject.Find("FloodedStreets") && SoundHost.Air("flood_street") > .25f, 9f);
+                Assert.Greater(SoundHost.Air("flood_street"), .25f, "Ear at " + SoundHost.Ear);
+                var water = GameObject.Find("FloodedStreets");
+                Assert.IsNotNull(water);
+                var roads = water.GetComponentsInChildren<SpriteRenderer>();
+                Assert.AreEqual(3, roads.Length);
+                Assert.AreEqual(0, water.GetComponentsInChildren<Collider2D>().Length);
+                Assert.Less(roads[0].sortingOrder, WorldArt.Standing);
+                var first = roads[0].sprite;
+                yield return Until(() => roads[0].sprite != first, 3f);
+                Assert.AreNotSame(first, roads[0].sprite);
+                Assert.Greater(SoundHost.Air("rain_hard"), 0);
+                Assert.Greater(SoundHost.Air("storm"), 0);
+                Map.ZoneSceneTeleport.ApplyToPlayer(hero.gameObject, Map.CityIndoorCommercialZoneLayoutRules.CitySpawnInFrontOfMainExit);
+                // The gate is just inside the audible range of the last row of shops.
+                float distance = Ambient.CityIndoorSidewalkPathLayoutRules.GetMarketRowWaypointPaths()
+                    .Min(path => Vector2.Distance(path[1], hero.position));
+                float expected = SoundRules.Reach(distance, 1.8f, 14f);
+                Assert.Less(expected, .03f);
+                yield return Until(() => Mathf.Abs(SoundHost.Air("flood_street") - expected) < .002f, 6f);
+                Assert.AreEqual(expected, SoundHost.Air("flood_street"), .002f, $"Far position {hero.position}, listener {SoundHost.Ear}");
+                weather.RestoreSavedWeather(WeatherType.Sunny);
+                yield return Until(() => !water.activeSelf && SoundHost.Air("storm") == 0, 8f);
+                Assert.IsFalse(water.activeSelf);
+                Assert.Zero(SoundHost.Air("mist_air") + SoundHost.Air("storm") + SoundHost.Air("flood_street"));
+            }
+            finally
+            {
+                weather.RestoreSavedWeather(was);
+                Map.ZoneSceneTeleport.ApplyToPlayer(hero.gameObject, prior);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator SteppingOutOfAShopTheMarketGoesOn()
         {
             yield return Go("CityIndoor");

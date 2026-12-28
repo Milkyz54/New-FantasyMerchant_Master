@@ -105,13 +105,23 @@ namespace FantasyMerchant.Sounds
                 foreach (Vector2 point in one.Line) brook = Mathf.Min(brook, (point - Ear).sqrMagnitude);
             Around.Brook = SoundRules.Reach(Mathf.Sqrt(brook), 1.2f, 7f);
             Around.Shore = Scene.Name == "LakeZone" ? SoundRules.Reach(ToSea(Ear), 1.5f, 16f) : 0f;
+            Around.Runoff = 0f;
+            if (Scene.Name == "CityIndoor")
+            {
+                var lane = Ambient.CityIndoorSidewalkPathLayoutRules.GetShopLaneWorldBounds();
+                float distance = Vector2.Distance(Ear, new Vector2(Mathf.Clamp(Ear.x, lane.min.x, lane.max.x - 2f),
+                    Ambient.CityIndoorSidewalkPathLayoutRules.StreetCenter(Ear.y)));
+                Around.Runoff = SoundRules.Reach(distance, 1.8f, 14f);
+            }
             if (Time.unscaledTime < nextLook) return;
             nextLook = Time.unscaledTime + Look;
 
             if (!sky) sky = Object.FindFirstObjectByType<WorldWeather>();
             DailyCycleSystem days = DailyCycleSystem.Instance;
             SeasonSystem seasons = DailyCycleEnvironmentResolver.ResolveSeasonSystem(days);
-            WorldWeather.Look today = WorldWeather.Of(WeatherSkyRules.Today(DailyCycleEnvironmentResolver.ResolveWeatherSystem(days)), seasons ? seasons.CurrentSeason : SeasonType.Summer);
+            SkyKind kind = WeatherSkyRules.Today(DailyCycleEnvironmentResolver.ResolveWeatherSystem(days));
+            WorldWeather.Look today = WorldWeather.Of(kind, seasons ? seasons.CurrentSeason : SeasonType.Summer);
+            Around.Mist = kind is SkyKind.ThinFog or SkyKind.ThickFog ? today.fog : 0f;
             (Around.Rain, Around.Snow, Around.Storm, Around.Wind, Around.Winter) = (today.rain, today.snow, today.storm, today.wind, today.winter);
         }
 

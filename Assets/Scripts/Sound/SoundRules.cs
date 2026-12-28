@@ -26,7 +26,7 @@ namespace FantasyMerchant.Sounds
     /// <summary>The sky, each part from 0 to 1, and what the hero stands close to: 1 beside it, 0 out of earshot.</summary>
     public struct SoundAround
     {
-        public float Rain, Snow, Storm, Wind, Winter;
+        public float Rain, Snow, Storm, Wind, Winter, Mist, Runoff;
         public float Falls, Brook, Shore, Fire;
     }
 
@@ -52,7 +52,7 @@ namespace FantasyMerchant.Sounds
         public const string ShopPrefix = "ShopInterior_";
         public const float Evening = 19f, Morning = 6f;
 
-        public static readonly string[] Airs = { "wind", "leaves", "falls", "brook", "waves", "rain", "rain_hard", "storm", "snow", "crickets", "cave", "fire" };
+        public static readonly string[] Airs = { "mist_air", "flood_street", "wind", "leaves", "falls", "brook", "waves", "rain", "rain_hard", "storm", "snow", "crickets", "cave", "fire" };
 
         public static bool IsNight(float hour) => hour >= Evening || hour < Morning;
 
@@ -116,7 +116,9 @@ namespace FantasyMerchant.Sounds
             float still = 1f - Mathf.Max(near.Rain, near.Snow), green = 1f - .85f * near.Winter;
             return id switch
             {
-                "wind" => Mathf.Clamp01((wild ? .75f : now.Name == "Main" ? .30f : .18f) + .6f * near.Wind) * (1f - .7f * near.Storm),
+                "mist_air" => near.Mist,
+                "flood_street" => now.Name == "CityIndoor" ? near.Storm * near.Runoff : 0f,
+                "wind" => Mathf.Clamp01((wild ? .75f : now.Name == "Main" ? .30f : .18f) + .6f * near.Wind) * (1f - .7f * near.Storm) * (1f - .55f * near.Mist),
                 "leaves" => (now.Name == "ForestZone" ? .8f : now.Name == "Main" ? .35f : .2f) * green * (.35f + .65f * still),
                 "falls" => near.Falls * (1f - .6f * near.Winter),
                 "brook" => near.Brook * (1f - .8f * near.Winter),
