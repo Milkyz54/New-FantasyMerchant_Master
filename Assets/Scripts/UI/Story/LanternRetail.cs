@@ -9,10 +9,15 @@ namespace FantasyMerchant.UI
 {
     public sealed partial class DebtJournalPanel
     {
-        private static string ProductName(string id)=>id=="Aurethian Coin"?GameLanguage.Say(id):ItemDatabase.GetItemDisplayName(id);
+        private static string ProductName(string id)
+        {
+            if(id.StartsWith("FAIR_")) return GameLanguage.Say(GiftNames[int.Parse(id.Substring(5))-1]);
+            return id=="Aurethian Coin"?GameLanguage.Say(id):ItemDatabase.GetItemDisplayName(id);
+        }
         private void Retail(int who)
         {
             Clear();
+            activeSeller=who;
             var wallet=FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
             if(!MarketOpen || !wallet || !Fair.Here(who)){ FairPage(); return; }
             At(Icon(page,"Vendor",WorldArt.Get("fairStand"+who)),27,6,275,310);
@@ -24,7 +29,7 @@ namespace FantasyMerchant.UI
                 if(p.who!=who) continue;
                 int idx=i,y=126*row++,price=Fair.Price(i),left=Fair.Left(i);
                 if(p.item=="AurethianTile" && book.Visit.Stock.Tiles>=6) left=0;
-                At(Icon(page,"Goods"+i,WorldArt.Get("i_"+p.item)),381,y,95,95);
+                At(Icon(page,"Goods"+i,WorldArt.Get((p.who==5?"furn_":"i_")+p.item)),381,y,95,95);
                 At(Label(page,"Description"+i,ProductName(p.item)+"   x"+left,30,Ink),492,y,427,95);
                 ActionAt("Buy"+i,left>0?GameLanguage.Say("Buy")+"   "+price+" G":"Sold out",929,y+8,345,
                     ()=>NightReceipt(idx,who,price),Skin.Green).interactable=left>0 && wallet.Gold>=price;
@@ -34,7 +39,7 @@ namespace FantasyMerchant.UI
                 At(Label(page,"Coin",ProductName("Aurethian Coin")+"  x"+Fair.Coins,30,Ink),392,151,522,87);
                 ActionAt("SellCoin",GameLanguage.Say("Sell")+"   180 G",929,153,345,()=>NightReceipt(-1,who,180),Skin.Gold).interactable=Fair.Coins>0;
             }
-            ActionAt("Back","Back",0,404,345,()=>Trader(who),Skin.Blue);
+            ActionAt("Back","Back",0,404,345,()=>LeaveCounter(who,()=>Trader(who)),Skin.Blue);
             At(Label(page,"Stars",LanternFair.Names[who]+"    "+Fair.Trust(who)+"    /    "+Fair.Stars(who)+" ★",31,Ink),397,404,834,80);
         }
 
@@ -51,7 +56,9 @@ namespace FantasyMerchant.UI
             ActionAt("BuyNow","Confirm",660,402,610,()=>
             {
                 bool full=false,ok;
-                using(var bag=new WagonStock())
+                if(who==5)
+                    ok=SaveFurniture(key,()=>Fair.Purchase(idx,date,price),-price);
+                else using(var bag=new WagonStock())
                     ok=bag.Commit(ChangeNight(()=>
                     {
                         if(sale) return Fair.SellCoin(date);

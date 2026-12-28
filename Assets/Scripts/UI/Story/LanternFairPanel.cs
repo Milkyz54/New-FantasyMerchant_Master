@@ -37,6 +37,7 @@ namespace FantasyMerchant.UI
         internal void FairPage()
         {
             Clear();
+            activeSeller=-1;
             SoundHost.Noise("plum_eaves",.43f);
             At(Icon(page,"Skyline",WorldArt.Get("lanternRow")),0,0,1296,486);
             if(!MarketOpen || Fair.Lineup==0)
@@ -69,6 +70,7 @@ namespace FantasyMerchant.UI
         {
             Clear();
             if(!MarketOpen || !Fair.Here(who)){ FairPage(); return; }
+            activeSeller=who;
             At(Icon(page,"Trader",WorldArt.Get("fairStand"+who)),18,0,310,349);
             At(Label(page,"Name",LanternFair.Names[who]+"   /   "+Fair.Trust(who),32,Ink,TextAnchor.MiddleCenter),0,333,365,64);
             if(Array.Exists(LanternFair.Stock,p=>p.who==who))
@@ -83,7 +85,7 @@ namespace FantasyMerchant.UI
                 if(MarketOpen && Fair.Here(who)) ChangeNight(()=>Fair.Take(who,world.Power,id));
                 Commissions();
             }).interactable=Fair.CanTake(who,world.Power);
-            ActionAt("FairBack","Back",0,415,362,FairPage,Skin.Blue);
+            ActionAt("FairBack","Back",0,415,362,()=>LeaveCounter(who,FairPage),Skin.Blue);
         }
 
         private bool ChangeNight(Func<bool> change,int gold=0)
@@ -102,6 +104,7 @@ namespace FantasyMerchant.UI
 
         private void Commissions()
         {
+            activeSeller=-1;
             Clear();
             int n=0;
             for(int i=0;i<8;i++)
@@ -133,7 +136,7 @@ namespace FantasyMerchant.UI
                     if(bag.Commit(ChangeNight(()=>Fair.Complete(who,id) && bag.Remove(req.item,req.amount),req.gold)))
                         SoundHost.Noise("coins_in",.6f);
                 }
-                Commissions();
+                LeaveCounter(who,Commissions);
             });
         }
 
