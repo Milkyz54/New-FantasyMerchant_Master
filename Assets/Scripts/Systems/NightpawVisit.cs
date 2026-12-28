@@ -14,6 +14,34 @@ namespace FantasyMerchant.Story
         [SerializeField] private int visit;
         [SerializeField] private int missed;
         [SerializeField] private bool deferred;
+        [SerializeField] private int baitMorning;
+        [SerializeField] private WagonLure bait;
+        [SerializeField] private int seed;
+
+        public WagonLure OfferedFor(int day) => day == baitMorning ? bait : WagonLure.None;
+        public bool CanOffer(int day, DebtJournal book) => day >= book.FirstWagonDay && day >= morning &&
+            day >= baitMorning && !deferred && day - visit >= 5;
+
+        public bool Offer(int day, DebtJournal book, WagonLure fish)
+        {
+            if (!CanOffer(day, book) || fish < WagonLure.Common || fish > WagonLure.Dragon) return false;
+            baitMorning = day + 1;
+            bait = fish;
+            return true;
+        }
+
+        public void ObserveMorning(int day, DebtJournal book)
+        {
+            if (day < book.FirstWagonDay || day <= morning) return;
+            if (seed == 0) seed = new System.Random().Next(1, int.MaxValue);
+            int first = Math.Max(day - 120, Math.Max(book.FirstWagonDay, morning + 1));
+            for (int d = first; ; d++)
+            {
+                var rng = new System.Random(unchecked(seed ^ (d * 7919)));
+                Dawn(d, book, OfferedFor(d), rng.Next(100), false);
+                if (d == day) break;
+            }
+        }
 
         public NightpawVisit Copy() => (NightpawVisit)MemberwiseClone();
 

@@ -1,0 +1,133 @@
+using FantasyMerchant.Story;
+using UnityEngine;
+using UnityEngine.UI;
+using static FantasyMerchant.UI.PixelUi;
+
+namespace FantasyMerchant.UI
+{
+    public sealed partial class DebtJournalPanel : MonoBehaviour
+    {
+        private static readonly string[] Tabs = { "Today", "Ledger", "Orders", "Clues", "Known Faces" };
+        private static readonly string[] Names = { "Small Bell", "Collar Mark", "Grandfather's Letter", "Future Receipt" };
+        private static readonly string[][] Lines =
+        {
+            new[] { "[A dull click.]", "There’s a little tongue inside. Why won’t it ring?",
+                "One lip is worn smooth. Something used to rub against it." },
+            new[] { "You’ve outgrown it.", "[The buckle clicks shut.]" },
+            new[] { "Leave the lamp on. I’ll be back before it costs you anything.",
+                "If the roof leaks, use the blue pan. The yellow one leaks too.", "yellow", "He never did throw that pan away." },
+            new[] { "ITEM: FUTURE HARVEST. SELLER: YOU. STATUS: PENDING.", "20:59  >  21:01", "I wasn’t selling anything last night." }
+        };
+
+        private DebtJournal book;
+        private RectTransform page;
+        private readonly Button[] tabs = new Button[5];
+        private bool held;
+
+        public static DebtJournalPanel Open(DebtJournal journal, DebtClue? focus = null, DebtOpening source = null)
+        {
+            if (journal == null || MenuPause.GameStandsStill) return null;
+            var canvas = Overlay(null, "DebtJournal", 22000);
+            canvas.GetComponent<CanvasScaler>().matchWidthOrHeight = Screen.width < Screen.height * 1.78f ? 0 : 1;
+            var panel = canvas.gameObject.AddComponent<DebtJournalPanel>();
+            panel.book = journal;
+            panel.world = source;
+            var shade = Box(canvas.transform, "Shade", Dim);
+            Stretch(shade.rectTransform);
+            var paper = Frame(shade.transform, "Paper", Skin.Window);
+            var rt = paper.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, .5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(1450, 840);
+            At(Label(rt, "Title", "Merchant's Journal", 46, Ink), 65, 39, 950, 86);
+            var close = Press(rt, "Close", "Close", Skin.Red, 32);
+            At(close, 1160, 44, 220, 78);
+            close.onClick.AddListener(panel.Close);
+            for (int i = 0; i < Tabs.Length; i++)
+            {
+                int index = i;
+                var tab = panel.tabs[i] = Press(rt, Tabs[i], Tabs[i], Skin.Wood, 29);
+                At(tab, 60 + i * 268, 146, 258, 94);
+                tab.onClick.AddListener(() => panel.ShowTab(index));
+            }
+            panel.page = Node(rt, "Page");
+            At(panel.page, 75, 264, 1300, 500);
+            panel.ShowTab(focus.HasValue ? 3 : 0);
+            if (focus.HasValue && journal.Has(focus.Value) && (uint)focus.Value < Names.Length)
+                panel.Inspect((int)focus.Value);
+            MenuPause.Hold();
+            panel.held = true;
+            return panel;
+        }
+
+        private void Clear()
+        {
+            foreach (Transform child in page)
+            {
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
+            }
+        }
+
+        private void Line(int index, string words)
+        {
+            At(Label(page, "Line" + index, words, 34, Ink, TextAnchor.MiddleCenter),
+                20, index * 100, 1260, 98);
+        }
+
+        private void ShowTab(int index)
+        {
+            Clear();
+            for (int i = 0; i < tabs.Length; i++) tabs[i].interactable = index != i;
+            switch (index)
+            {
+                case 0: Today(); break;
+                case 1:
+                    for (int p = 1; p <= 5; p++) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p.ToString()) : p + "   ---");
+                    break;
+                case 3:
+                    for (int i = 0; i < 12; i++)
+                    {
+                        int id = i;
+                        bool known = i < Names.Length && book.Has((DebtClue)i);
+                        var card = Press(page, "Evidence" + i, known ? Names[i] : ((char)('A' + i)).ToString(),
+                            known ? Skin.Green : Skin.Grey, 29);
+                        At(card, i % 3 * 434, i / 3 * 100, 418, 95);
+                        card.interactable = known;
+                        card.onClick.AddListener(() => Inspect(id));
+                    }
+                    if (Live && book.Has(DebtClue.Collar))
+                        ActionAt("Question", "Who is Nightpaw?", 350, 412, 600, Puzzle, Skin.Plum);
+                    break;
+                case 4: Line(1, book.HasPage(1) ? "Nightpaw" : "---"); break;
+                default: Line(1, "---"); break;
+            }
+        }
+
+        private void Inspect(int id)
+        {
+            Clear();
+            Art(id);
+            for (int i = 0; i < Lines[id].Length; i++)
+                At(Label(page, "Line" + i, Lines[id][i], 31, Ink, TextAnchor.MiddleCenter), 430, i*101, 855, 98);
+            if (id == 0) DebtSounds.Play(this, false);
+            else FantasyMerchant.Sounds.SoundHost.Noise(id == 1 ? "tick" : "paper", .6f);
+            var back = Press(page, "Back", "Back", Skin.Blue, 30);
+            At(back, 500, 415, 300, 84);
+            back.onClick.AddListener(() => ShowTab(3));
+        }
+
+        public void Close()
+        {
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+        }
+
+        private void OnDisable()
+        {
+            if (!held) return;
+            held = false;
+            MenuPause.Release();
+        }
+    }
+}

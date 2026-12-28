@@ -1,0 +1,197 @@
+using System.Collections.Generic;
+using FantasyMerchant.Combat.BossRaid;
+using FantasyMerchant.Core;
+using FantasyMerchant.Environment;
+using FantasyMerchant.House;
+using FantasyMerchant.Map;
+using FantasyMerchant.Sounds;
+using FantasyMerchant.Story;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using static FantasyMerchant.UI.PixelUi;
+
+namespace FantasyMerchant.UI
+{
+    public sealed class DebtOpening : MonoBehaviour
+    {
+        private SaveSystem save;
+        private TimeSystem clock;
+        private DailyCycleSystem cycle;
+        private HouseInteraction door;
+        private BossRaidManager raid;
+        private Button badge;
+        private Text shortcut;
+        private DebtJournal last;
+        private int rolled, rang;
+        private bool oFree;
+        private GameObject wagon;
+        private float checkKeys;
+        public int Day => cycle.TotalDaysElapsed + 1;
+        public int Hour => clock.CurrentHour;
+        public DebtJournal Book => DebtSaveBridge.Current(save);
+        public bool Inside => HouseInteriorManager.Instance && HouseInteriorManager.Instance.IsInsideHouse;
+        public bool Danger => raid && (raid.State == BossRaidManager.RaidState.Warning || raid.State == BossRaidManager.RaidState.Active);
+        public bool AtSign
+        {
+            get
+            {
+                var hero = HouseInteriorActivePlayerResolver.Resolve();
+                return door && hero && !Inside && Vector2.Distance(hero.transform.position, door.transform.position) <= 5f;
+            }
+        }
+
+        public bool AtWagon
+        {
+            get
+            {
+                return AtSign && Book.Wagon.AtDoor(Day, Hour, Danger);
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Install()
+        {
+            SceneManager.sceneLoaded -= Enter;
+            SceneManager.sceneLoaded += Enter;
+            Enter(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+        }
+
+        private static void Enter(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != CityNavContext.MainSceneName || FindFirstObjectByType<DebtOpening>()) return;
+            var root = new GameObject("ForgottenDebt");
+            SceneManager.MoveGameObjectToScene(root, scene);
+            root.AddComponent<DebtOpening>();
+        }
+
+        private void Start()
+        {
+            var hud = Overlay(transform, "JournalHUD", 30489);
+            badge = Press(hud.transform, "JournalButton", "O", Skin.Plum, 31);
+            var rt = (RectTransform)badge.transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.one;
+            rt.anchoredPosition = new Vector2(-220, -356);
+            rt.sizeDelta = new Vector2(66, 60);
+            badge.navigation = new Navigation { mode = Navigation.Mode.None };
+            badge.onClick.AddListener(Open);
+            shortcut = badge.GetComponentInChildren<Text>();
+            badge.gameObject.SetActive(false);
+        }
+
+        private bool Ready => save && clock && cycle && SceneManager.GetActiveScene() == gameObject.scene &&
+            OnboardingSaveBridge.IsEntryFlowComplete() && !OnboardingSaveBridge.IsTitleSelectionPending &&
+            !OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys && !MenuPause.GameStandsStill &&
+            !ErrorModalController.IsVisible && !StudioLogoScene.IsVisible && !City.BuildingPlacementMode.IsActive;
+
+        private void Update()
+        {
+            if (!save) save = FindFirstObjectByType<SaveSystem>();
+            if (!clock) clock = FindFirstObjectByType<TimeSystem>();
+            if (!cycle) cycle = DailyCycleSystem.Instance;
+            bool ready = Ready;
+            if (badge.gameObject.activeSelf != ready) badge.gameObject.SetActive(ready);
+            if (!ready) return;
+            if (Time.unscaledTime >= checkKeys)
+            {
+                checkKeys = Time.unscaledTime + .5f;
+                if (!door) door = FindFirstObjectByType<HouseInteraction>();
+                if (!raid) raid = FindFirstObjectByType<BossRaidManager>();
+                oFree = true;
+                if (ShortcutKeys.Custom)
+                    for (int k = '0'; k <= 'z'; k++)
+                        if (k != 'o' && ShortcutKeys.For((KeyCode)k) == KeyCode.O) oFree = false;
+            }
+            var j = Book;
+            if (last != j) { last = j; rolled = rang = 0; }
+            if (rolled != Day)
+            {
+                rolled = Day;
+                j.Wagon.ObserveMorning(Day, j);
+            }
+            if (Hour >= 17 && Danger && j.Wagon.Arrives(Day)) j.Wagon.RaidAtClosing(Day);
+            bool here = j.Wagon.AtDoor(Day, Hour, Danger);
+            if (here && rang != Day)
+            {
+                rang = Day;
+                SoundHost.Noise("shop_bell", .7f, .83f);
+            }
+            if (door && here && !wagon)
+            {
+                wagon = new GameObject("Nightpaw");
+                wagon.transform.SetParent(transform);
+                wagon.transform.position = door.transform.position + new Vector3(2.1f, .15f, 0);
+                var image = wagon.AddComponent<SpriteRenderer>();
+                image.sprite = DebtPictures.Get(4);
+                image.sortingOrder = 90;
+            }
+            if (wagon) wagon.SetActive(here && !Inside);
+            bool news = Day >= 3 && !j.Has(DebtClue.Bell) || Day >= 5 && !j.Has(DebtClue.Letter) ||
+                Day >= j.ReceiptDay && !j.Has(DebtClue.Receipt) || here;
+            string key = oFree ? "O" : "≡";
+            shortcut.text = news ? key + "!" : key;
+            if (oFree && ShortcutKeys.Down(KeyCode.O) && !UnityEngine.Input.GetKey(KeyCode.LeftControl)) Open();
+        }
+
+        private void Open()
+        {
+            if (!Ready) return;
+            DebtJournalPanel.Open(Book, null, this);
+        }
+
+        public bool Save()
+        {
+            if (!save || save != FindFirstObjectByType<SaveSystem>()) return false;
+            SaveLedgerWireBridge.EnsureSaveSystemWired(save);
+            GameSaveHeroEquipmentWireBridge.CaptureBeforeMainSave();
+            PlayerPositionQuitPersistBridge.CaptureForSaveQuit();
+            GameClockSaveBridge.CaptureAndSave();
+            Utilities.UtilityPlacedBuildingSaveBridge.CaptureAndSave();
+            if (!SaveSystemErrorNotifyBridge.TrySaveGame(save)) return false;
+            OnboardingEntrySaveSlotBridge.SyncActiveSlotAfterSave();
+            return true;
+        }
+
+        public bool Take(DebtClue clue)
+        {
+            if (clue == DebtClue.Collar ? !AtWagon : clue == DebtClue.Receipt ? Day < Book.ReceiptDay :
+                !Inside || (clue != DebtClue.Bell && clue != DebtClue.Letter)) return false;
+            var before = JsonUtility.ToJson(Book);
+            if (!Book.Collect(clue, Day)) return false;
+            if (Save()) return true;
+            JsonUtility.FromJsonOverwrite(before, Book);
+            return false;
+        }
+
+        public static string Fish(WagonLure fish) => fish switch
+        {
+            WagonLure.Common => "CatchFishCommon",
+            WagonLure.Rare => "CatchFishRare",
+            WagonLure.Dragon => "CatchFishLegendary",
+            _ => null
+        };
+
+        public bool Offer(WagonLure fish)
+        {
+            if (!AtSign || Danger || !Book.Wagon.CanOffer(Day, Book)) return false;
+            var items = NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory();
+            string id = Fish(fish);
+            if (!items || id == null || !items.RemoveItem(id, 1)) return false;
+            string prior = JsonUtility.ToJson(Book);
+            bool saved = false;
+            try { saved = Book.Wagon.Offer(Day, Book, fish) && Save(); return saved; }
+            finally
+            {
+                if (!saved)
+                {
+                    items.AddItem(id, 1);
+                    JsonUtility.FromJsonOverwrite(prior, Book);
+                }
+            }
+        }
+
+        public bool Deliver(Dictionary<string, int> rows) => AtWagon &&
+            HollowCoinDelivery.Confirm(Book, NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory(),
+                rows, Day, Hour, Danger, Save);
+    }
+}
