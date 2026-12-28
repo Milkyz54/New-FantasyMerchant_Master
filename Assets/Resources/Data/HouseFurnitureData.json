@@ -2,6 +2,10 @@
   "schemaVersion": 1,
   "source": "HouseDecoration_Design.md",
   "furniture": [
+    {"id": "FEST_09", "nameEn": "Plum Blossom Lantern", "price": 320, "category": "farlight", "autoLamp": true},
+    {"id": "RUG_21", "nameEn": "Cloud Rug", "price": 480, "category": "farlight", "autoLamp": false},
+    {"id": "FEST_10", "nameEn": "Carp Banner", "price": 540, "category": "farlight", "autoLamp": false},
+    {"id": "FIG_01", "nameEn": "Cat Wagon Model", "price": 650, "category": "farlight", "autoLamp": false},
     { "id": "FLOOR_01", "nameEn": "Oak Wood", "category": "flooring", "price": 200, "autoLamp": false, "isTv": false, "isWardrobe": false },
     { "id": "FLOOR_02", "nameEn": "Dark Mahogany", "category": "flooring", "price": 300, "autoLamp": false, "isTv": false, "isWardrobe": false },
     { "id": "FLOOR_03", "nameEn": "White Marble", "category": "flooring", "price": 500, "autoLamp": false, "isTv": false, "isWardrobe": false },

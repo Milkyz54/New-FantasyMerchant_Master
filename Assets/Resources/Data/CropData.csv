@@ -11,3 +11,6 @@ BellPepper,BellPepperSeed,BellPepper,4,3,7,60,Summer|Rainy,AG-NEW02 พริก
 Lettuce,LettuceSeed,Lettuce,6,3,8,75,Any,AG-NEW03 ผักสลัด — 6 days
 Apple,AppleSeed,Apple,3,1,5,100,Any,AG-NEW04 แอปเปิ้ล — 3 days
 MagicFruit,BossHeart,MagicFruit,1,1,0,200,Summer,AG002 ผลไม้เวทมนตร์ — BossHeart only; harvest needs Golden Scissors (design)
+StarMelon,StarMelonSeed,StarMelon,5,2,90,210,Summer|Rainy,Farlight
+Frostberry,FrostberrySeed,Frostberry,4,3,30,90,Winter,Farlight
+SaffronLily,SaffronLilySeed,SaffronLily,4,1,60,300,Any,Farlight

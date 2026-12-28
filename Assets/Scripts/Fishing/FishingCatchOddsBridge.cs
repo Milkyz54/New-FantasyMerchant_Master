@@ -52,12 +52,14 @@ namespace FantasyMerchant.Fishing
         /// <summary>For a cast whose bait is known: that bait, plus the rod, levels and rings in force now.</summary>
         public static float RareBonusFor(string baitId) =>
             RareBonus(baitId, CastRodId, SkillMilestoneBonusRules.FishingBonusNow(SkillMilestoneBonusRules.RareFishChance)
-                + HeroStatsAndRingsRules.RingsNow().RareFishPercent / 100f);
+                + HeroStatsAndRingsRules.RingsNow().RareFishPercent / 100f
+                + FantasyMerchant.Story.FarlightGoods.TideBonus());
         public static float LegendaryBonusFor(string baitId) =>
             LegendaryBonus(baitId, CastRodId, SkillMilestoneBonusRules.FishingBonusNow(SkillMilestoneBonusRules.SpecialFishChance));
         public static float RareBonusNow() =>
             RareBonus(CastBaitId, CastRodId, SkillMilestoneBonusRules.FishingBonusNow(SkillMilestoneBonusRules.RareFishChance)
-                + HeroStatsAndRingsRules.RingsNow().RareFishPercent / 100f);
+                + HeroStatsAndRingsRules.RingsNow().RareFishPercent / 100f
+                + FantasyMerchant.Story.FarlightGoods.TideBonus());
 
         public static float LegendaryBonusNow() =>
             LegendaryBonus(CastBaitId, CastRodId, SkillMilestoneBonusRules.FishingBonusNow(SkillMilestoneBonusRules.SpecialFishChance));

@@ -198,6 +198,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     Click("Close");
                     yield return null;
                     var ledger = Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
+                    ledger.RecordIncome("Journey test",2000);
                     int startGold=ledger.Gold;
                     inventory.AddItem("Tomato",11);
                     Click("JournalButton"); Click("Wagon"); Click("Board");
@@ -220,6 +221,13 @@ namespace FantasyMerchant.Tests.PlayMode
                     {
                         Click("Meet"+n);
                         if(n==3) Click("BuyBait");
+                        if(n<=5)
+                        {
+                            int offer=new[]{0,0,6,9,10,14}[n];
+                            Click("Offer"+offer); Click("Cancel");
+                            Click("Offer"+offer); Click("Buy");
+                            if(n==1) { Click("Offer3"); Click("Buy"); }
+                        }
                         Click("Square");
                         Assert.True(book.Visit.Met(n));
                     }
@@ -230,13 +238,22 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.False(book.Visit.CanBoard(10));
                     Assert.False(book.Visit.AtMarket(10));
                     Assert.AreEqual(16,clock.CurrentHour);
-                    Assert.AreEqual(startGold+716,ledger.Gold);
+                    Assert.AreEqual(startGold+716-60-400-90-120-320-250,ledger.Gold);
                     Assert.AreEqual(100,book.Visit.Fare);
                     Assert.False(MenuPause.Held);
+                    inventory.AddItem("CatchFishRare",1);
+                    yield return null; yield return null;
+                    Click("JournalButton"); Click("Orders"); Click("Tide"); Click("Cook0"); Click("Close");
+                    Assert.AreEqual(1,bag.CountItem(hero,"SunspiceFish"));
+                    Assert.True(runtime.Book.Visit.Stock.TideActive(10));
                     save.LoadGame();
-                    Assert.AreEqual(startGold+716,ledger.Gold);
+                    Assert.AreEqual(startGold+716-60-400-90-120-320-250,ledger.Gold);
                     Assert.False(runtime.Book.Visit.CanBoard(10));
                     Assert.AreEqual(2,runtime.Book.Visit.Points(3));
+                    Assert.True(runtime.Book.Visit.Stock.Learned(0));
+                    Assert.AreEqual(1,runtime.Book.Visit.Stock.Tiles);
+                    Assert.AreEqual(1,bag.CountItem(hero,"StarMelonSeed"));
+                    Assert.Greater(HouseDecorationSystem.Instance.GetVirtualCount("FEST_09"),0);
                     save.LoadGame();
                     book = runtime.Book;
                     Assert.True(book.Solved(1) && book.HasPage(1));
