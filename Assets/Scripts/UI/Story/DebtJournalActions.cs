@@ -39,8 +39,9 @@ namespace FantasyMerchant.UI
         private void Today()
         {
             if (!Live) { Line(1, "Someone swept your step before dawn."); return; }
+            FairNotice();
             int day = world.Day;
-            bool visiting = book.Wagon.Arrives(day) && world.Hour < 17;
+            bool visiting = !world.InTown && book.Wagon.Arrives(day) && world.Hour < 17;
             bool chest = day >= 3 && !book.Has(DebtClue.Bell) || day >= 5 && !book.Has(DebtClue.Letter);
             bool mail = day >= book.ReceiptDay && !book.Has(DebtClue.Receipt);
             Line(0, visiting ? "Paw prints by the house. 14:00 - 17:00" : chest ? "Check the chest inside your house." :

@@ -79,26 +79,31 @@ namespace FantasyMerchant.UI
         {
             Clear();
             for (int i = 0; i < tabs.Length; i++) tabs[i].interactable = index != i;
+            pair.Clear();
             switch (index)
             {
                 case 0: Today(); break;
                 case 1:
-                    for (int p = 1; p <= 5; p++) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p.ToString()) : p + "   ---");
+                    for (int p = 1; p <= 5; p++) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p == 2 ? "The Black Ledger" : p.ToString()) : p + "   ---");
+                    if(Live) ActionAt("Witnesses","Witnesses",0,397,390,Witnesses,Skin.Blue);
+                    if(Live && (book.Fair.Stamp!=0 || book.HasPage(2))) ActionAt("ReadNote","Barter Note",896,397,390,Note,Skin.Gold);
                     break;
                 case 2: if(Live) Orders(); break;
                 case 3:
                     for (int i = 0; i < 12; i++)
                     {
                         int id = i;
-                        bool known = i < Names.Length && book.Has((DebtClue)i);
-                        var card = Press(page, "Evidence" + i, known ? Names[i] : ((char)('A' + i)).ToString(),
+                        bool known = i < 8 && book.Has((DebtClue)i);
+                        var card = Press(page, "Evidence" + i, known ? EvidenceName(i) : ((char)('A' + i)).ToString(),
                             known ? Skin.Green : Skin.Grey, 29);
                         At(card, i % 3 * 434, i / 3 * 100, 418, 95);
                         card.interactable = known;
-                        card.onClick.AddListener(() => Inspect(id));
+                        card.onClick.AddListener(() => StoryCard(id));
                     }
                     if (Live && book.Has(DebtClue.Collar))
-                        ActionAt("Question", "Who is Nightpaw?", 350, 412, 600, Puzzle, Skin.Plum);
+                        ActionAt("Question", "Who is Nightpaw?", 0, 412, 416, Puzzle, Skin.Plum);
+                    if(Live && book.Has(DebtClue.Minute)) ActionAt("Q2","Q2",436,412,417,()=>Deduction(2),Skin.Plum);
+                    if(Live && book.Has(DebtClue.DueDate)) ActionAt("Q3","Q3",870,412,417,()=>Deduction(3),Skin.Plum);
                     break;
                 case 4:
                     Line(0, book.HasPage(1) ? "Nightpaw" : "---");
