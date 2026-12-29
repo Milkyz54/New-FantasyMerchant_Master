@@ -222,12 +222,22 @@ def bits():
         kit.keep(f'lb_whale-{f}', W / 2, H / 2)
 
 
+def shores():
+    """What the boat's hull never touches, in units from the middle of the isle: every shore as it is painted, the rock of the lighthouse and the one she sings on."""
+    rock = {'lantern': (-7.8, -5.45, 1.5, .8), 'shoal': (1.2, 1.7, 2.3, 1.0)}; out = []
+    for n, (x, y, w, h) in ISLES.items():
+        for pts, land in coast(n):
+            if land: out.append(n + ''.join(f' {a - x:.2f} {e - y:.2f}' for a, e in pts[::3]))
+        if n in rock: a, e, rx, ry = rock[n]; out.append(n + ''.join(f' {a + rx * math.cos(q * math.tau / 14):.2f} {e + ry * math.sin(q * math.tau / 14):.2f}' for q in range(14)))
+    open(os.path.join(kit.OUT, 'LongBlueShores.txt'), 'w', newline='\n').write('\n'.join(out) + '\n'); print('LongBlueShores', len(out), 'shores')
+
+
 def isles_():
     from longblue import crop, pack
     kit.parts.clear(); kit.lamps.clear(); trees = []
     for n in ISLES: trees += isle(n); print(n, kit.parts['isle_' + n][0].size)
     ruins(); corals(); bits(); pack(crop(kit.parts), 'LongBlueIsles')
-    open(os.path.join(kit.OUT, 'LongBlueTrees.txt'), 'w', newline='\n').write(''.join(f'{i} {a} {x:.2f} {y:.2f}\n' for i, a, x, y in trees))
+    open(os.path.join(kit.OUT, 'LongBlueTrees.txt'), 'w', newline='\n').write(''.join(f'{i} {a} {x:.2f} {y:.2f}\n' for i, a, x, y in trees)); shores()
 
 
 def sea():

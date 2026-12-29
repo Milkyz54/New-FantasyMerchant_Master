@@ -346,6 +346,48 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.That(lasts, Is.InRange(1.5f, 2.2f));
         }
 
+        /// <summary>Owner, 2026-12-29: no island and no rock is sailed through, however the wind and the waves push.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator InAStorm_AtFullSail_TheHullTouchesNoLand([Values(0, 1)] int half)
+        {
+            yield return Begin(WeatherType.Storm, 10);
+            // A day on which the Isle With No Name is there as well.
+            var log = SeaSaveBridge.Now;
+            while (!SeaRules.NoNameThere(log.seed, SeaSaveBridge.Day) || !log.Comes(SeaSaveBridge.Day)) log.seed++;
+            yield return AtSea();
+            var voyage = SeaVoyage.Live;
+            voyage.TakeWheel();
+            int runs = 0;
+            float least = float.MaxValue;
+            foreach (var isle in SeaMap.Isles.Where((_, i) => i % 2 == half))
+                for (int i = 0; i < 8; i++)
+                {
+                    var side = new Vector2(Mathf.Cos(i * Mathf.PI / 4f), Mathf.Sin(i * Mathf.PI / 4f));
+                    Vector2 from = isle.Middle + side * 30f;
+                    // As near as it gets on open water, so that nobody waits for the way there.
+                    while (!SeaShores.Touches(from - side * 6f, true) && (from - isle.Middle).magnitude > 8f) from -= side * .5f;
+                    if (SeaShores.Touches(from, true) || !SeaMap.Sailed.Contains(from) || SeaMap.InTheStrait(from)) continue;
+                    runs++;
+                    Put(voyage, from);
+                    if (i % 2 == 0) voyage.Swell(-side);            // and a great wave behind it
+                    voyage.Helm = -side;
+                    for (float t = 0f; t < 3.4f; t += Time.deltaTime)
+                    {
+                        Assert.IsFalse(SeaShores.Touches(voyage.At, true, 0f), $"the hull is on {isle.Id} at {voyage.At}, coming from {from}");
+                        least = Mathf.Min(least, Vector2.Distance(voyage.At, isle.Middle));
+                        yield return null;
+                    }
+                }
+            Assert.Greater(runs, 15, "hardly any island was steered at");
+            Assert.Greater(least, 3f);
+            // Loaded on land, the boat lies beside it.
+            voyage.Helm = Vector2.zero;
+            Put(voyage, SeaMap.Isles[half].Middle);
+            yield return null;
+            yield return null;
+            Assert.IsFalse(SeaShores.Touches(voyage.At, true, 0f), "a boat on land stays there");
+        }
+
         [UnityTest, Timeout(300000)]
         public IEnumerator NoIslandLetsTheBoatIn_AndNothingAtSeaIsTakenForSomethingElse()
         {
@@ -562,6 +604,8 @@ namespace FantasyMerchant.Tests.PlayMode
                 Pull(true);
                 yield return Until(() => SeaCatchScene.IsOpen, "its scene");
                 Assert.IsTrue(MenuPause.GameStandsStill && SeaNow.Telling);
+                string counted = string.Format(SeaWords.BookCount, 2, SeaFish.Kinds);
+                Assert.IsTrue(Object.FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None).Any(one => one.text.StartsWith(counted, StringComparison.Ordinal)), "the scene counts the fish it shows: " + counted);
                 for (int i = 0; i < 40 && SeaCatchScene.IsOpen; i++)
                 {
                     SeaCatchScene.Turn();
@@ -605,10 +649,10 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Until(() => map.Shown, "the chart", 10f);
             Assert.IsTrue(map.Marks.Contains("map_lake"), string.Join(", ", map.Marks.Distinct()));
             Assert.IsTrue(map.Marks.Contains("map_fish"), "no place with fish that are not in the book yet");
-            Put(voyage, Vector2.zero);
+            Put(voyage, new Vector2(-46f, -40f));           // both places on open water
             yield return Seconds(.2f);
             Vector2 from = map.HeroOnMap;
-            Put(voyage, new Vector2(SeaMap.Painted.width * .25f, 0f));
+            Put(voyage, new Vector2(-46f + SeaMap.Painted.width * .25f, -40f));
             yield return Seconds(.2f);
             Assert.AreEqual(from.x + .25f, map.HeroOnMap.x, .03f, "a quarter of the sea is a quarter of the chart");
             Assert.AreEqual(from.y, map.HeroOnMap.y, .02f);

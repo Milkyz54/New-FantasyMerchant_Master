@@ -2,9 +2,10 @@
 
 Writes Assets/Resources/PixelArt/LongBlue.png/.txt (boat, captain, foam), LongBlueIsles.png/.txt (painted ground of the islands and
 of the Amberlake coast), LongBlueSunset.png/.txt (the evening over the rail; the heroes in it are made from their own pictures, so paint
-it again when a hero changes) and Sea_LongBlue.png (how far every point of the open sea is from a beach, for WorldSea.shader).
+it again when a hero changes), Sea_LongBlue.png (how far every point of the open sea is from a beach, for WorldSea.shader) and
+LongBlueShores.txt (what stops the boat, for SeaShores).
 The islands' places are read from Assets/Scripts/Sea/SeaMap.cs, so the painting and the game can not drift apart.
-Run from this folder with Pillow installed:  python3 longblue.py [boat|isles|sea|sunset]
+Run from this folder with Pillow installed:  python3 longblue.py [boat|isles|sea|sunset|shores]
 """
 import math, os, random, re, sys
 from PIL import Image, ImageDraw
@@ -252,8 +253,9 @@ def pack(parts, file, size=2048, pad=2):
 if __name__ == '__main__':
     todo = sys.argv[1:] or ['boat', 'isles', 'sea', 'sunset']
     if 'boat' in todo: boat(); pack(crop(kit.parts), 'LongBlue')
-    if set(todo) & {'isles', 'sea', 'sunset'}:
+    if set(todo) & {'isles', 'sea', 'sunset', 'shores'}:
         import longblue_isles as far
+        if 'shores' in todo: far.shores()
         if 'isles' in todo: far.isles_()
         if 'sea' in todo: far.sea()
         if 'sunset' in todo: far.sunset()

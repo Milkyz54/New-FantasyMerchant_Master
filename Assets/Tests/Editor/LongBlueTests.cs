@@ -5,6 +5,7 @@ using System.Reflection;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Pearlmere;
 using FantasyMerchant.Sea;
 using FantasyMerchant.UI;
 using FantasyMerchant.World;
@@ -303,6 +304,58 @@ namespace FantasyMerchant.Tests.Editor
                     Assert.AreEqual(1f, SeaMap.Shallows(shore, true, out var away, out _), .001f, $"{isle.Id} lets the boat onto the beach");
                     if (!isle.IsCoast) Assert.Greater(Vector2.Dot(away, side), 0f, $"{isle.Id} pulls the boat in");
                 }
+        }
+
+        /// <summary>Owner, 2026-12-29: the boat sails through no island and through no rock.</summary>
+        [Test]
+        public void TheHull_NeverTouchesLand_FromWhicheverSideItComes()
+        {
+            // The shores are where the islands are painted: whatever grows on one stands inside its edge.
+            foreach (var isle in SeaMap.Isles) Assert.IsTrue(SeaShores.All.Any(one => one.Isle == isle.Id), $"{isle.Id} has no shore");
+            foreach (var tree in SeaMap.Trees())
+                Assert.IsTrue(SeaShores.All.Any(one => one.Isle == tree.Isle && one.Edge.Near(tree.At, .5f)), $"{tree.Art} at {tree.At} of {tree.Isle} stands in the water");
+            Assert.IsTrue(SeaShores.Touches(PearlShoal.Rock, true), "the rock she sings on can be sailed through");
+            // Straight at each of them from all sides, without the waves that carry a boat off before: the land itself holds.
+            foreach (var isle in SeaMap.Isles)
+                for (int i = 0; i < 48; i++)
+                {
+                    var side = new Vector2(Mathf.Cos(i * Mathf.PI / 24f), Mathf.Sin(i * Mathf.PI / 24f));
+                    Vector2 from = isle.Middle + side * 34f, at = from;
+                    if (SeaShores.Touches(from, true)) continue;
+                    bool met = false;
+                    for (int step = 0; step < 260 && (isle.Middle - at).magnitude > 1f; step++)
+                    {
+                        at = SeaShores.Keep(at, at + (isle.Middle - at).normalized * .2f, true, out bool aground);
+                        met |= aground;
+                        Assert.IsFalse(SeaShores.Touches(at, true), $"the boat is on {isle.Id} at {at}, coming from {from}");
+                    }
+                    Assert.IsTrue(met, $"the boat sails into {isle.Id} from {from}");
+                    Assert.Greater((isle.Middle - at).magnitude, 3f, $"the boat reaches the middle of {isle.Id} from {from}");
+                }
+            // Along a shore one gets on, and out at sea nothing holds anybody.
+            var pine = SeaMap.Isles.First(isle => isle.Id == "pine");
+            Vector2 beside = pine.Middle + new Vector2(-4f, -pine.Half.y - 1.2f);
+            for (int step = 0; step < 60; step++) beside = SeaShores.Keep(beside, beside + new Vector2(.15f, .1f), true, out _);
+            Assert.Greater(beside.x, pine.Middle.x + 2f, "the shore holds a boat that sails along it");
+            Assert.AreEqual(new Vector2(1f, 38f), SeaShores.Keep(new Vector2(0f, 38f), new Vector2(1f, 38f), true, out bool stopped));
+            Assert.IsFalse(stopped);
+        }
+
+        [Test]
+        public void ABoatThatIsFoundOnLand_IsPutBackIntoTheWater()
+        {
+            foreach (var isle in SeaMap.Isles)
+            {
+                var at = SeaShores.Afloat(isle.Middle, true);
+                Assert.IsTrue(!SeaShores.Touches(at, true) && SeaMap.Sailed.Contains(at), $"{isle.Id}: {at}");
+                Assert.Less(Vector2.Distance(at, isle.Middle), 30f, isle.Id);
+            }
+            Assert.AreEqual(SeaMap.Start, SeaShores.Afloat(SeaMap.Start, true));
+            for (float x = SeaMap.HomeLine - 1f; x < SeaMap.Start.x + 8f; x += .25f) Assert.IsFalse(SeaShores.Touches(new Vector2(x, SeaMap.Start.y), true), $"the way home is blocked at {x}");
+            // The Isle With No Name is only in the way on the days when it is there.
+            var ruin = SeaMap.Isles.First(isle => isle.Id == SeaMap.NoName).Middle;
+            Assert.IsTrue(SeaShores.Touches(ruin, true));
+            Assert.IsFalse(SeaShores.Touches(ruin, false));
         }
 
         // ---- pictures and words -----------------------------------------------------------------------------------------------------

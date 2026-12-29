@@ -40,7 +40,7 @@ namespace FantasyMerchant.Sea
         private Material soil;
         private SeaSpot wheel, captain, rail, book;
         private Vector2 at, way, wind, lead, crestGoes;
-        private bool resized, noName, steering, touring, leaving, warned, late, met;
+        private bool resized, noName, steering, touring, leaving, warned, late, met, bumped;
         private Vector2 gazed;
         private float gazing;
         private float looking, asked, tour, took, spin, nextMumble, storm, nextCrest = SeaRules.StormWarning, arrived, rough, gold, aurora;
@@ -81,9 +81,9 @@ namespace FantasyMerchant.Sea
                 log.aboard = true;
                 log.Boat = SeaMap.Start;
             }
-            at = log.Boat;
             int day = SeaSaveBridge.Day;
             noName = SeaRules.NoNameThere(log.seed, day);
+            at = SeaShores.Afloat(log.Boat, noName);
             wind = SeaRules.Wind(log.seed, day);
             sea = new GameObject("Sea").transform;
             sea.SetParent(transform, false);
@@ -210,7 +210,7 @@ namespace FantasyMerchant.Sea
             {
                 // Another save was loaded over this voyage: the boat is where that one left it.
                 log = kept;
-                at = log.Boat;
+                at = SeaShores.Afloat(log.Boat, noName);
                 way = Vector2.zero;
                 boat.Face(log.facesLeft ? -1 : 1, true);
             }
@@ -247,16 +247,25 @@ namespace FantasyMerchant.Sea
                 course += away * (-into * Mathf.Min(1f, near * 1.35f) + near * 1.6f);
                 way += away * (-Mathf.Min(0f, Vector2.Dot(way, away)) * Mathf.Min(1f, near * 2f * dt * 4f));
                 if (near > .4f && !isle.IsCoast && steering) Mumble(SeaWords.Private);
+                if (near > .5f && into < -1.5f) Bump();
             }
-            float from = at.x;
+            else bumped = false;
+            Vector2 before = at;
             at += course * dt;
-            var room = SeaMap.Waters;
+            var room = SeaMap.Sailed;
             bool strait = SeaMap.InTheStrait(at);
             // Only a hand on the wheel takes the boat home: one that glides on stays this side of the line.
-            float west = !strait ? room.xMin + 7f : steering ? SeaMap.HomeLine - 1f : Mathf.Min(from, SeaMap.HomeLine + 1f);
-            var kept = new Vector2(Mathf.Clamp(at.x, west, room.xMax - 7f), Mathf.Clamp(at.y, room.yMin + 3f, room.yMax - 9f));
+            float west = !strait ? room.xMin : steering ? SeaMap.HomeLine - 1f : Mathf.Min(before.x, SeaMap.HomeLine + 1f);
+            var kept = new Vector2(Mathf.Clamp(at.x, west, room.xMax), Mathf.Clamp(at.y, room.yMin, room.yMax));
             if ((kept - at).sqrMagnitude > 1e-6f && steering && !strait) Mumble(SeaWords.Edge);
-            at = kept;
+            // Land and rock are hard: along the shore, or not at all.
+            at = SeaShores.Keep(before, kept, noName, out bool aground);
+            if (aground)
+            {
+                Vector2 into = (kept - at).normalized;
+                way -= into * Mathf.Max(0f, Vector2.Dot(way, into));
+                Bump();
+            }
             if (Mathf.Abs(wish.x) > .3f) boat.Face(wish.x < 0f ? -1 : 1);
             boat.SailsSet = steering;
             boat.Running = way.magnitude > .7f;
@@ -264,6 +273,15 @@ namespace FantasyMerchant.Sea
             log.Boat = at;
             log.facesLeft = boat.Way < 0;
             if (steering && strait && at.x < SeaMap.HomeLine) SailHome();
+        }
+
+        /// <summary>The hull meets the shallows: once, until the boat is off again.</summary>
+        private void Bump()
+        {
+            if (bumped) return;
+            bumped = true;
+            boat.Shake(.3f);
+            SoundHost.Noise("splash", .5f, .8f);
         }
 
         private void Drift()
@@ -452,7 +470,7 @@ namespace FantasyMerchant.Sea
                 tour = Mathf.SmoothStep(0f, 1f, t / .34f) * (1f - Mathf.SmoothStep(0f, 1f, (t - .70f) / .30f));
                 int n = 0;
                 foreach (var node in Risen()) node.localScale = Vector3.one * Pop((t - .20f - .045f * n++) / .10f);
-                at += Vector2.right * (1.1f * Time.deltaTime);
+                at = SeaShores.Keep(at, at + Vector2.right * (1.1f * Time.deltaTime), noName, out _);
                 hands.Hold(boat.Stand(SeaBoat.HelmAt));
                 yield return null;
             }

@@ -31,6 +31,9 @@ namespace FantasyMerchant.Sea
         public static readonly Rect Waters = new(-80f, -48f, 160f, 96f);
         public static readonly Rect Painted = new(-88f, -56f, 176f, 112f);
 
+        /// <summary>Where the boat's middle can be: a boat's length off the ends of the map.</summary>
+        public static readonly Rect Sailed = Rect.MinMaxRect(-73f, -45f, 73f, 39f);
+
         public static readonly SeaIsle[] Isles =
         {
             new("lantern", "Lantern Rock", 20.5f, 26.5f, 11.5f, 5f),
