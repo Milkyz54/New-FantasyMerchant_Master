@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "source": "HouseDecoration_Design.md",
   "furniture": [
+    {"id": "SEAL_01", "nameEn": "Velvet Coffin Sofa", "price": 0, "category": "farlight", "autoLamp": false},
     {"id": "PEARL_01", "nameEn": "Pearl Lamp", "price": 0, "category": "farlight", "autoLamp": true},
     {"id": "TWIN_01", "nameEn": "Twin Shadow Lantern", "price": 0, "category": "farlight", "autoLamp": true},
     {"id": "FAIR_01", "nameEn": "Wayfarer Planter", "price": 0, "category": "farlight", "autoLamp": false},

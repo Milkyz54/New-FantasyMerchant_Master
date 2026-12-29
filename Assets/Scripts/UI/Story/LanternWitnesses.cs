@@ -19,7 +19,7 @@ namespace FantasyMerchant.UI
             "Every fish turned toward the old road. Even the ones in the buckets.",
             "The lamps were not lit. They were lent."
         };
-        private static readonly string[] Cards={"The Missing Minute","Barter Note","Due Date","The Last Trader","Warm Lantern","Postmark","The Weeping Clerk"};
+        private static readonly string[] Cards={"The Missing Minute","Barter Note","Due Date","The Last Trader","Warm Lantern","Postmark","The Weeping Clerk","First Signature"};
         private static readonly string[] Captions={
             "All clocks tested. No fault found. One minute charged to the next household.",
             "Received yesterday. Weighed again today.",
@@ -29,13 +29,14 @@ namespace FantasyMerchant.UI
             "Tuesday. After the day he disappeared.",
             "CO • A broken wing on his cuff."
         };
-        private static readonly string[] Questions={"Who paid for the lamps?","What woke the dungeon?","Was he alive after the reported date?","Who is behind the mask?"};
-        private static readonly string[] Hints={"Who could be billed without being there?","Put the two dates side by side.","A warm light is a belief. A dated letter is a second witness.","Read the last stroke of yellow and yesterday."};
+        private static readonly string[] Questions={"Who paid for the lamps?","What woke the dungeon?","Was he alive after the reported date?","Who is behind the mask?","Who is the Accountant?"};
+        private static readonly string[] Hints={"Who could be billed without being there?","Put the two dates side by side.","A warm light is a belief. A dated letter is a second witness.","Read the last stroke of yellow and yesterday.","Match the broken wings."};
         private static readonly string[][] Choices={
             new[]{"The mayor","The lamp maker","People not yet born","The night watch"},
             new[]{"The debt fell due","The rain stopped","A trader dug too deep","A broken lamp"},
             new[]{"He drowned","He left before signing","He died here","He was alive after the reported date"},
-            new[]{"Bao","Grandfather","Ape","The clerk"}
+            new[]{"Bao","Grandfather","Ape","The clerk"},
+            new[]{"Valerian","Lich","The first clerk","The mayor"}
         };
         private string EvidenceName(int i)=>i<4?Names[i]:Cards[i-4];
         private static int Hearts(int i)=>NPCRelationshipSystem.Instance?
@@ -103,15 +104,21 @@ namespace FantasyMerchant.UI
                 ActionAt("Back","Back",400,410,490,()=>ShowTab(3),Skin.Blue);
                 return;
             }
+            if(q==6 && !book.Has(DebtClue.Clerk))
+            {
+                Line(1,"Nerissa"); Line(2,"Old Tale");
+                SealBack(SealPage);return;
+            }
             Line(0,Questions[q-2]);
             if(book.Solved(q))
             {
-                Line(2,Choices[q-2][q==2?2:q==3?0:q==4?3:1]);
+                Line(2,Choices[q-2][q==2?2:q==3?0:q==4?3:q==6?2:1]);
+                if(q==6) ActionAt("Name","...",410,307,471,SpeakName,Skin.Gold);
                 if(q==5 && book.Third.Tapped) ActionAt("Replay","Tap twice.",403,300,485,TwoTaps,Skin.Gold);
                 ActionAt("Back","Back",400,410,490,()=>ShowTab(3),Skin.Blue);
                 return;
             }
-            for(int i=0;i<(q>=4?11:8);i++)
+            for(int i=0;i<(q==6?12:q>=4?11:8);i++)
             {
                 int n=i;
                 var clue=(DebtClue)i;
@@ -124,7 +131,9 @@ namespace FantasyMerchant.UI
                 button.interactable=book.Has(clue);
                 if(book.Underline(q)==clue) At(Box(page,"Line",Ink),i%4*325+20,q>=4?132+i/4*59:161+i/4*86,271,4);
             }
-            if(book.Mistakes(q)>0) At(Label(page,"Hint",Hints[q-2],28,Ink,TextAnchor.MiddleCenter),0,254,1290,58);
+            if(q==6 && pair.Contains(DebtClue.Signature) && pair.Contains(DebtClue.Clerk))
+                At(Icon(page,"Fold",WorldArt.Get("sealFold")),500,257,280,53);
+            else if(book.Mistakes(q)>0) At(Label(page,"Hint",Hints[q-2],28,Ink,TextAnchor.MiddleCenter),0,254,1290,58);
             for(int j=0;j<4;j++)
             {
                 int answer=j+1;

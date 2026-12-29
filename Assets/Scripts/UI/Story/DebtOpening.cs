@@ -104,6 +104,7 @@ namespace FantasyMerchant.UI
             var j = Book;
             j.Fair.Morning(Day,Power,Riot,j.HasPage(1));
             if(!InTown && !j.Visit.AtMarket(Day)) ThirdMorning(j);
+            CountHours(j);
             if (InTown)
             {
                 shortcut.text=ShortcutKeys.Label("O")+(FairOpen?"!":"");
@@ -167,7 +168,7 @@ namespace FantasyMerchant.UI
             if (NearCat()) DebtJournalPanel.Open(Book,null,this)?.Wagon();
         }
 
-        private void OnDisable() { UnregisterCat(); HideGuest(); }
+        private void OnDisable() { UnregisterCat(); HideGuest(); HideCount(); }
 
         private void UnregisterCat()
         {

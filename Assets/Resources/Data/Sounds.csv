@@ -184,6 +184,8 @@ thunder_far,noise,0.60,4.4974,Thunder far away
 plum_gong,noise,0.51,2.1734,Small opera gong
 debt_pot,noise,0.51,1.8063,debt_pot
 debt_water,noise,0.51,2.2502,debt_water
+seal_stamp,noise,0.52,0.4602,seal_stamp
+seal_knock,noise,0.52,0.9285,seal_knock
 debt_bell,noise,0.51,2.3209,debt_bell
 plum_block,noise,0.51,0.2780,Hollow woodblock
 keepsake_0,noise,0.49,0.6440,Seeds
