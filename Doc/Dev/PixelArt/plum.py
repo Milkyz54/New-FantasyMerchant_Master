@@ -20,14 +20,14 @@ def put(name,im,x,y):
     atlas.paste(im,(x,y))
     rows.append(f'{name} {x} {y} {im.width} {im.height} {im.width//2} {im.height-2}')
 people=[
-    ('bald','dcd0bb','286963',dict(beard='dfd4c2',hat='elder',hatc='20464b',carry='purse')),
-    ('bun','352132','ba3623',dict(lady=True,hat='flower',apron='edb46a')),
+    ('bald','dcd0bb','c42f26',dict(beard='dfd4c2',hat='elder',hatc='b92724',carry='purse')),
+    ('bun','754032','e35232',dict(lady=True,hat='flower',apron='edb46a')),
     ('short','ededcf','708032',dict(hat='straw',beard='fbebd3',carry='basket')),
-    ('swept','232744','355884',dict(hat='band',hatc='388cab',scarf='bcdddf')),
-    ('half','3b2032','a43665',dict(lady=True,hat='flower',carry='flower')),
-    ('bald','979294','924724',dict(beard='b7b2a9',apron='553828',carry='hammer')),
-    ('bob','202439','218568',dict(lady=True,hat='band',hatc='f4c77a',apron='e6cf96')),
-    ('short','28223c','803974',dict(hat='cap',hatc='543565',scarf='fbb157'))]
+    ('swept','295459','258d85',dict(hat='band',hatc='388cab',scarf='bcdddf')),
+    ('half','783934','dc527a',dict(lady=True,hat='flower',trim='ffdf78')),
+    ('bald','633931','784091',dict(beard='753e32',trim='ffcf65')),
+    ('bun','645259','609956',dict(lady=True,hat='band',hatc='f4c77a',apron='e6cf96')),
+    ('bun','75412a','167f75',dict(trim='ffe38c',scarf='fbb157'))]
 for i,(style,hair,top,more) in enumerate(people):
     name='plum'+str(i)
     folk.figure(name,skin=[1,0,1,1,2,3,0,0][i],hair=hair,style=style,eyes='804a2e',top=top,
@@ -92,8 +92,41 @@ def roof(x,y,w,h,c):
         k.l([(u-s*10,y+h-11),(u,y+h-19),(u+s*2,y+h-24)],'ffc751',2)
     b(x-w//2+h//2,y-2,w-h,4,'372126');b(x-w//2+h//2,y-2,w-h,1,'ffca61')
     jade.crest(x,y,w,h,c)
+def moon_gate(x,y):
+    # Recessed cinnabar doors, carved stone ring and two brass pulls.
+    for r,c in [(23,'543339'),(22,'b9996d'),(20,'fff1bc'),(18,'bdad87'),(16,'692429')]:
+        k.d.ellipse((x-r,y-23-r,x+r,y-23+r),'#'+c)
+    for u in range(-15,16):
+        h=round(math.sqrt(240-u*u))
+        b(x+u,y-23-h,1,2*h+1,['853126','a53e28','a53e28','c76036'][u%4])
+    b(x,y-39,1,32,'581d23')
+    for s in (-1,1):
+        u=x+5*s
+        k.d.ellipse((u-2,y-25,u+2,y-20),outline='#ffcd58')
+        b(u-1,y-26,2,2,'fff1a9')
+    for j in range(12):
+        a=j*math.pi/6
+        b(x+round(20*math.cos(a)),y-23+round(20*math.sin(a)),2,2,'a78153')
+
+def counting_frame(x,y):
+    b(x-18,y-8,37,17,'eeb34a')
+    b(x-17,y-7,35,15,'59291c')
+    for u in range(x-14,x+16,5):
+        b(u,y-7,1,14,'bf7837')
+        for dy in (-5,1,4):
+            b(u-1,y+dy,4,2,'eba02e')
+            b(u-1,y+dy,3,1,'fff095')
+    b(x-17,y-2,35,1,'e7ad49')
+
+def silk(x,y):
+    for u in range(-67,68):
+        h=6+round(7*math.sin(math.pi*(u+67)/45)**2)
+        b(x+u,y,1,h,'bf3230' if u%5 else 'e25337')
+        b(x+u,y+h,1,2,'ffc554')
+        if u%15==0:b(x+u,y+h+2,1,4,'ffde86')
+
 def shop(x,y,i):
-    c=['2f515c','843230','3f693c','315078','70375a','664746','20605a'][i]
+    c=['108473','b64827','c88928','146a74','b53753','68448c','355b98'][i]
     k.shade(x,y,84,10)
     tile('t_darkwood',x-70,y-93,140,90)
     for u in (-67,-19,11,59):post(x+u,y-60,58)
@@ -106,8 +139,20 @@ def shop(x,y,i):
         b(x-20-j*3,y-6+j*4,40+j*6,5,'433435')
         b(x-19-j*3,y-6+j*4,38+j*6,3,'c4aa87')
     for u in (-38,0,38):window(x+u,y-78)
-    roof(x,y-122,155,35,c)
+    if i==1:
+        for side in (-1,1):roof(x+side*39,y-122,82,34,c)
+    else:
+        roof(x,y-122,155,35,c)
+    if i==0:
+        roof(x,y-147,99,32,c)
+        counting_frame(x,y-85)
+    if i==6:
+        jade.marble(x,y-76,68)
     roof(x,y-74,173,26,c)
+    if i in (0,6):moon_gate(x,y)
+    if i in (1,4):silk(x,y-49)
+    if i==4:
+        for u in (-42,-21,21,42):lamp(x+u,y-82)
     jade.marble(x,y,72)
     k.board(x,y-57,titles[i],face='472322',ink_col='ffe594',rim='c9813e')
     for sign in (-1,1):lamp(x+sign*64,y-34)
@@ -116,26 +161,27 @@ def shop(x,y,i):
         if abs(u)>25:b(x+u,y+R(0,4),2,1,random.choice(['3e3522','525620','728330']))
     stamp('furn_PLANT_01',x-71,y+4,24)
     stamp('furn_TVTABLE_01',x+46,y+5)
-    stamp(goods[i],x+46,y-9,20)
+    if i==0:counting_frame(x+46,y-17)
+    else:stamp(goods[i],x+46,y-9,20)
     k.board(x-44,y-16,'OPEN',face='434927',small=True)
-doors=[(140,174),(360,174),(600,174),(820,174),(240,414),(480,414),(720,414)]
+doors=[(480,174),(240,174),(120,414),(360,414),(600,414),(840,414),(720,174)]
 k.begin(960,576)
 tile('t_grass',0,0,960,576)
 jade.garden(960,576,lambda x,y:True)
-for x in (120,360,600,840):
+for x in (240,480,720):
     tile('t_street',x-36,192,72,312)
 for y in (180,420):tile('t_street',48,y,864,84)
 for x,y in doors:tile('t_street',x-30,y-4,60,20)
 for y in (64,108,155,325,383,558):
     for x in range(14,960,32):
-        if 260<y<420 and any(abs(u-x)<54 for u in [120,360,600,840]):continue
-        stamp(random.choice(['tree0','tree1','tree2','tree3','bush1']),x,y+R(-5,5),R(43,75))
+        if 260<y<420 and any(abs(u-x)<54 for u in [240,480,720]):continue
+        stamp(random.choice(['grand0','willow','grand0','willow','tallgrass']),x,y+R(-5,5),R(43,75))
 for x in (47,911):
     for y in range(276,415,5):jade.verge(x,y,True)
 for x,y in doors:
     shop(x,y,doors.index((x,y)))
     for s in (-1,1):
-        stamp('flowers'+str(R(0,3)),x+s*83,y+7)
+        stamp(random.choice(['tallgrass','rock1']),x+s*83,y+7)
         if 40<x+s*96<920 and y==174:
             stamp('lamp',x+s*93,y+11)
             glow(x+s*93,y-28,48)
@@ -144,10 +190,10 @@ for x in range(52,930,66):
 for j in range(550):
     x,y=R(0,959),R(0,575)
     if y%240>174:b(x,y,2,1,random.choice(['ffd5b6','f89588','b76153']))
-for x in range(120,900,240):
+for x in range(240,900,240):
     for sign in (-1,1):
         for y in (290,326,370,408):
-            stamp(random.choice(['bush0','flowers1','flowers2','tallgrass']),x+sign*49,y,28)
+            stamp(random.choice(['rock1','tallgrass','rock1','tallgrass']),x+sign*49,y,28)
         stamp('lamp',x+sign*43,383)
         glow(x+sign*43,344,48)
 for x,y in doors:
@@ -155,7 +201,7 @@ for x,y in doors:
         glow(x+sign*54,y-23,65)
 for x in range(44,915,4):
     for y in (180,264,420,504):
-        if min(abs(x-a) for a in (120,360,600,840))>36:jade.verge(x,y)
+        if min(abs(x-a) for a in (240,480,720))>36:jade.verge(x,y)
 put('plumTown' ,k.im,0,0)
 for i in range(7):
     k.begin(480,270)
@@ -178,7 +224,7 @@ for i in range(7):
     for x in (146,334):
         stamp('furn_DTABLE_01',x,138,53)
         stamp(goods[i],x,118,21)
-    color=['235450','9f2822','536725','254472','842349','763723','295537'][i]
+    color=['14695d','ac3423','ad7521','215883','b42741','693781','284b79'][i]
     for q,c in enumerate(['462126',color,'dea956',color]):
         b(184+q*2,117+q*2,112-q*4,124-q*4,c)
     for y in range(132,232,14):
@@ -197,6 +243,14 @@ for i in range(7):
         for y in (60,120,165):glow(x+16,y,85)
     for y in (74,120,163):glow(240,y,83)
     jade.salon(i,color,stamp,lamp,glow)
+    if i==0:counting_frame(240,118)
+    if i==4:
+        for u in range(56,450,46):lamp(u,41)
+    if i in (1,4):silk(240,21)
+    if i==6:
+        for u in (99,381):
+            stamp('furn_DTABLE_01',u,207,60)
+            stamp(goods[i],u,187,20)
     k.board(240,245,'EXIT')
     put('plumRoom'+str(i),k.im,970+(i%2)*490 if i<6 else 0,276*(i//2) if i<6 else 590)
 # Bell, lacquered cart, and a dark smoke kitten with white socks.

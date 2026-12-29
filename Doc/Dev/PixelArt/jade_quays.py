@@ -11,8 +11,7 @@ def garden(w,h,allowed):
     field=SimpleNamespace(W=w,H=h)
     ok=lambda i: allowed(i%w,i//w)
     Ground.tufts(field,k.im,w*h//115,ok,GRASS)
-    Ground.daisies(field,k.im,w*h//150,ok)
-    Ground.blossoms(field,k.im,w*h//930,ok)
+    # Plum blossoms belong on silk and lanterns, not the market lawn.
 
 def verge(x,y,vertical=False):
     for _ in range(4):

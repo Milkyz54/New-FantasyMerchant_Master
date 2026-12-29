@@ -358,9 +358,9 @@ namespace FantasyMerchant.Tests.PlayMode
                         WalkTo(Position().x,lane);
                         if((doors[i].y<300)!=(lane<300))
                         {
-                            WalkTo(360,lane);
+                            WalkTo(480,lane);
                             lane=doors[i].y<300 ? 219 : 465;
-                            WalkTo(360,lane);
+                            WalkTo(480,lane);
                         }
                         WalkTo(doors[i].x,lane);
                         WalkTo(doors[i].x,doors[i].y+(i==7?-20:20));
@@ -394,6 +394,9 @@ namespace FantasyMerchant.Tests.PlayMode
                     var prev=first.anchoredPosition;
                     yield return null;
                     yield return Picture("Bridge");
+                    // Rounded pixel positions can remain unchanged across several fast frames.
+                    float deadline=Time.realtimeSinceStartup+1f;
+                    while(first.anchoredPosition==prev && Time.realtimeSinceStartup<deadline) yield return null;
                     Assert.AreNotEqual(prev,first.anchoredPosition);
                     Vector2 foot=Vector2.Scale(first.anchoredPosition,new Vector2(.25f,-.25f))-new Vector2(816,564);
                     Assert.False((bool)type.GetMethod("Free",flags).Invoke(scene,new object[]{foot}));

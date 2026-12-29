@@ -67,7 +67,7 @@ namespace FantasyMerchant.UI
             {
                 walkers[i]=Icon(view,"Passer"+i,WorldArt.Get(Body(i)));
                 var rt=walkers[i].rectTransform;
-                At(rt,0,0,i<Citizens?136:122,i<Citizens?184:116);
+                At(rt,0,0,i<Citizens?92:122,i<Citizens?124:116);
                 rt.pivot=new Vector2(.5f,0);
             }
             Stroll();

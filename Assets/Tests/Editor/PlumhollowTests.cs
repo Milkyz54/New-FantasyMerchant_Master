@@ -55,13 +55,32 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void FourCrossingsStayOpenAndWallsBlockWalking()
+        public void ShopFrontsMatchPaintedStepsAndKeepMerchantIds()
+        {
+            const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Static;
+            var scene=typeof(FarlightScene);
+            var doors=(Vector2[])scene.GetField("Doors",flags).GetValue(null);
+            var road=(System.Func<Vector2,bool>)scene.GetMethod("OnStreet",flags).CreateDelegate(typeof(System.Func<Vector2,bool>));
+            // Steps in plum.py, ordered by visit/save ID rather than street position.
+            Vector2[] steps={new(480,174),new(240,174),new(120,414),new(360,414),
+                             new(600,414),new(840,414),new(720,174)};
+            for(int i=0;i<steps.Length;i++)
+            {
+                Assert.AreEqual(steps[i]+Vector2.up*16,doors[i]);
+                Assert.IsFalse(road(steps[i]));
+                for(int dy=0;dy<=30;dy++)
+                    Assert.IsTrue(road(doors[i]+Vector2.up*dy),$"Door {i} + {dy}");
+            }
+        }
+
+        [Test]
+        public void ThreeMarketCrossingsStayOpenAndWallsBlockWalking()
         {
             var street=typeof(FarlightScene).GetMethod("OnStreet",BindingFlags.NonPublic|BindingFlags.Static);
             bool Open(int x,int y) => (bool)street.Invoke(null,new object[]{new Vector2(x,y)});
-            foreach (int x in new[]{120,360,600,840})
-                for (int y=218;y<=460;y+=2) Assert.IsTrue(Open(x,y),$"{x},{y}");
             foreach (int x in new[]{240,480,720})
+                for (int y=218;y<=460;y+=2) Assert.IsTrue(Open(x,y),$"{x},{y}");
+            foreach (int x in new[]{120,360,600,840})
             {
                 Assert.False(Open(x,400));
                 Assert.True(Open(x,435));

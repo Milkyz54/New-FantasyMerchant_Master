@@ -9,8 +9,8 @@ namespace FantasyMerchant.UI
     public sealed partial class FarlightScene
     {
         private static readonly Vector2[] Doors={
-            new(140,190),new(360,190),new(600,190),new(820,190),
-            new(240,430),new(480,430),new(720,430),new(405,248)
+            new(480,190),new(240,190),new(120,430),new(360,430),
+            new(600,430),new(840,430),new(720,190),new(405,248)
         };
         private Vector2 street=new(466,230), inside;
         private int room=-1, target=-2;
@@ -37,7 +37,7 @@ namespace FantasyMerchant.UI
             {
                 Passers();
                 Streetscape();
-                At(Icon(view,"Jun",Portrait(7)),1564+Origin.x*4,840+Origin.y*4,112,152);
+                At(Icon(view,"Jun",Portrait(7)),1574+Origin.x*4,868+Origin.y*4,92,124);
                 At(Icon(view,"Coach",DebtPictures.Get(4)),1980+Origin.x*4,806+Origin.y*4,288,176);
                 At(Frame(overlay,"MapFrame",Skin.Night),1540,14,355,245);
                 At(Icon(overlay,"Minimap",background),1557,30,320,210);
@@ -50,8 +50,8 @@ namespace FantasyMerchant.UI
             else
             {
                 pin=null;
-                if(room>=9) At(Icon(view,"Resident",WorldArt.Get("passer"+room%8)),686,298,136,184);
-                else At(Icon(view,"Keeper",Portrait(room)),892,290,136,184);
+                if(room>=9) At(Icon(view,"Resident",WorldArt.Get("passer"+room%8)),708,358,92,124);
+                else At(Icon(view,"Keeper",Portrait(room)),914,350,92,124);
                 PressAt("Exit","Back",1640,957,245,86,LeaveShop,Skin.Blue);
             }
             walker=Icon(view,"Walker",rider);
@@ -74,7 +74,8 @@ namespace FantasyMerchant.UI
             if(OutsideMarket(pos)) return true;
             if(pos.x<62 || pos.x>898 || pos.y<184 || pos.y>494) return false;
             if((pos-Doors[7]).sqrMagnitude<225 || (pos.y>232 && pos.y<265 && pos.x>497 && pos.x<562)) return false;
-            return pos.y<=255 || pos.y>=424 || Mathf.Abs(Mathf.Repeat(pos.x,240)-120)<=25;
+            return pos.y<=255 || pos.y>=424 || Mathf.Abs(pos.x-480)<=25 ||
+                   Mathf.Abs(pos.x-240)<=25 || Mathf.Abs(pos.x-720)<=25;
         }
 
         private void Step(Vector2 delta)
