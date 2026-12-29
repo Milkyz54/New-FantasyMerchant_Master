@@ -1,0 +1,145 @@
+#if UNITY_EDITOR
+using System;
+using System.Linq;
+using FantasyMerchant.Core;
+using FantasyMerchant.Environment;
+using FantasyMerchant.Farm;
+using FantasyMerchant.Fishing;
+using FantasyMerchant.Inventory;
+using FantasyMerchant.Map;
+using FantasyMerchant.Pearlmere;
+using FantasyMerchant.Sea;
+using FantasyMerchant.UI;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace FantasyMerchant.Tools.Editor
+{
+    /// <summary>
+    /// Manual §SEA-7 and §PEARLMERE (Editor, Play Mode only). The boat comes from day 12 on, and each evening of Pearlmere needs a day of its own;
+    /// these go straight there. They change the running game and what it saves, so take a game that may be thrown away.
+    /// </summary>
+    public static class SeaManualTestEditorMenu
+    {
+        private const string Root = "FantasyMerchant/Debug/SEA-7 Sea And Pearlmere/";
+
+        [MenuItem(Root + "Aboard, With Rod And Bait", false, 2600)]
+        private static void Aboard() => Sail(10, SeaMap.Start);
+
+        [MenuItem(Root + "The Next Bite Is A Special One", false, 2601)]
+        private static void Special()
+        {
+            if (!Playing()) return;
+            var special = SeaFish.All.Where(fish => fish.Tier == SeaTier.Special).ToArray();
+            SeaFishing.Next = special[UnityEngine.Random.Range(0, special.Length)];
+            Debug.Log($"[SEA-7] The next bite at the rail is a {SeaFish.All.First(fish => fish == SeaFishing.Next).Name}.");
+        }
+
+        [MenuItem(Root + "The Song At Mermaid Shoal", false, 2602)]
+        private static void Song()
+        {
+            if (!Playing()) return;
+            To(PearlStory.Listen);
+            foreach (var (id, count) in PearlRules.BreathPearl) Bag(id, count);
+            Sail(17, PearlShoal.Rock + new Vector2(-3f, 10f));
+        }
+
+        [MenuItem(Root + "Evening 1, The Shut Gate", false, 2610)]
+        private static void One() => Evening("r1_gate", 1);
+
+        [MenuItem(Root + "Evening 2, The Market", false, 2611)]
+        private static void Two() => Evening("r2_market", 2);
+
+        [MenuItem(Root + "Evening 3, The Queen", false, 2612)]
+        private static void Three() => Evening("r3_door", 3);
+
+        [MenuItem(Root + "Evening 4, The Seven Debts", false, 2613)]
+        private static void Four() => Evening("r4_brine", 4);
+
+        [MenuItem(Root + "Evening 5, Fathom Wakes", false, 2614)]
+        private static void Five() => Evening("r5_waking", 5);
+
+        [MenuItem(Root + "After The Story, The Gate Is Open", false, 2620)]
+        private static void Gate() => After(1);
+
+        [MenuItem(Root + "After The Story, The Lullaby", false, 2621)]
+        private static void Lullaby() => After(2);
+
+        private static void Evening(string step, int trips)
+        {
+            if (!Playing()) return;
+            var log = To(step);
+            log.trips = trips;
+            Below(log, trips == 1 ? PearlMap.OldStreet : PearlMap.Landing);
+        }
+
+        private static void After(int ending)
+        {
+            if (!Playing()) return;
+            var log = To("r5_waking");
+            (log.trips, log.ending, log.toldDay) = (5, ending, SeaSaveBridge.Day - PearlRules.Week);       // so that the tide is in today
+            SeaSaveBridge.Now.Fish.lastLetter = true;
+            Below(log, PearlMap.Landing);
+        }
+
+        /// <summary>The story as somebody would have it who has come to this step: with the clues, the debts and what was bought back.</summary>
+        private static PearlLog To(string step)
+        {
+            var log = SeaSaveBridge.Now.pearl = new PearlLog { at = step };
+            if (step != PearlStory.Listen) log.Find(PearlClue.Receipt);         // Nerissa gives it away at the rocks, before the first evening
+            foreach (string act in PearlStory.Steps.TakeWhile(one => one.Id != step).SelectMany(one => one.Do.Concat((one.Each ?? Array.Empty<string[]>()).SelectMany(part => part))))
+            {
+                var word = act.Split(' ');
+                if (word[0] == "clue") log.Find((PearlClue)Enum.Parse(typeof(PearlClue), word[1]));
+                if (word[0] == "paid") log.Take((PearlDebt)Enum.Parse(typeof(PearlDebt), word[1]));
+                if (word[0] == "hush") log.Take((PearlDebt)int.Parse(word[1]));         // what went in the silence of an evening
+                if (word[0] == "back") log.BuyBack((PearlDebt)Enum.Parse(typeof(PearlDebt), word[1]));
+            }
+            return log;
+        }
+
+        private static void Below(PearlLog log, Vector2 at)
+        {
+            log.inside = true;
+            SeaSaveBridge.Now.Land();
+            Bag(PearlRules.Shell, 9);
+            Clock(16);
+            ZoneSceneTeleport.LoadSceneWithSpawn(PearlCity.Scene, at);
+        }
+
+        private static void Sail(int hour, Vector2 at)
+        {
+            if (!Playing()) return;
+            var log = SeaSaveBridge.Now;
+            log.aboard = true;
+            log.Boat = at;
+            Bag("FishingRod", 1);
+            Bag(FishingBaitUseBridge.BasicBaitId, 10);
+            ActiveFarmToolStore.SetEquipped("FishingRod");
+            Clock(hour);
+            ZoneSceneTeleport.LoadSceneWithSpawn(SeaNow.Scene, SeaBoat.HelmAt);
+        }
+
+        private static void Bag(string id, int count)
+        {
+            var bag = HeroInventorySystem.Instance;
+            string hero = NpcShopHeroBagSellBridge.ResolveActiveHeroId();
+            if (bag && bag.CountItem(hero, id) < count) bag.TryAddItem(hero, id, count);
+        }
+
+        private static void Clock(int hour)
+        {
+            foreach (var hours in Object.FindObjectsByType<TimeSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) hours.SetHourSilently(hour);
+            foreach (var clock in Object.FindObjectsByType<GameClock>(FindObjectsInactive.Include, FindObjectsSortMode.None)) clock.SetTime(hour, 0, clock.Day, clock.Month, clock.Year);
+        }
+
+        private static bool Playing()
+        {
+            if (Application.isPlaying) return true;
+            Debug.LogWarning("[SEA-7] Press Play and begin a game first.");
+            return false;
+        }
+    }
+}
+#endif

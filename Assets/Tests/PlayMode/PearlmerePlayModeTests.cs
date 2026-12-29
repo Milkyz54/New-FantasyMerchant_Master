@@ -1,0 +1,728 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
+using FantasyMerchant.Core;
+using FantasyMerchant.Economy;
+using FantasyMerchant.Environment;
+using FantasyMerchant.Hero;
+using FantasyMerchant.House;
+using FantasyMerchant.Inventory;
+using FantasyMerchant.Map;
+using FantasyMerchant.Pearlmere;
+using FantasyMerchant.Player;
+using FantasyMerchant.Sea;
+using FantasyMerchant.UI;
+using FantasyMerchant.World;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace FantasyMerchant.Tests.PlayMode
+{
+    /// <summary>Pearlmere as it is played: the song at the rocks, five evenings in the city, both endings, the counter, a save, the last ride home.</summary>
+    public sealed class PearlmerePlayModeTests
+    {
+        private const int Elapsed = 13, Purse = 1000;
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        private SaveSystem save;
+        private GameSaveFile original;
+        private WeatherType sky;
+        private int pick;
+
+        private static readonly FieldInfo SecondsOfTheHour = typeof(GameBootstrapper).GetField("hourTickTimer", Any);
+        private static LedgerSystem Ledger => Object.FindFirstObjectByType<LedgerSystem>();
+        private static PearlLog Log => SeaSaveBridge.Now.Pearl;
+        private static PearlCity City => PearlCity.Live;
+        private static Vector2 Hero => PlayerStats.Instance.transform.position;
+        private static bool Seen(Vector2 at) => Camera.main.WorldToViewportPoint(at) is { x: > .02f and < .98f, y: > .02f and < .98f };
+        private static bool Here(string scene) => SceneManager.GetActiveScene().name == scene && !SceneCurtain.Covers && !SeaCrossing.Busy;
+
+        // ---- how a test begins and ends ----------------------------------------------------------------------------------------------------
+
+        private IEnumerator Begin(WeatherType weather, int hour)
+        {
+            OnboardingSaveBridge.ResetForTests();
+            OnboardingSaveBridge.MarkEntryTitleSeen();
+            OnboardingSaveBridge.MarkEntryHeroCreated();
+            OnboardingSaveBridge.MarkEntryCharacterCreated();
+            OnboardingSaveBridge.MarkEntryStoryTold();
+            Quiet();
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            OnboardingTitleScreenModal.Hide();
+            for (int i = 0; i < 40; i++) yield return null;
+            save = Object.FindFirstObjectByType<SaveSystem>();
+            original = save.CaptureCurrentState();
+            save.ApplySaveFile(new GameSaveFile { currentDay = Elapsed + 1, totalGameDaysElapsed = Elapsed, gold = Purse });
+            Quiet();
+            sky = Object.FindFirstObjectByType<WeatherSystem>().CurrentWeather;
+            Day(Elapsed, hour);
+            WeatherSystem.DebugForceWeatherGlobally(weather);
+            var log = SeaSaveBridge.Now;
+            while (!log.Comes(SeaSaveBridge.Day)) log.seed++;
+            log.sunsetDay = SeaSaveBridge.Day;      // the sun goes down in another test
+            log.metWake = true;
+            Time.captureDeltaTime = 1f / 30f;
+            pick = 0;
+        }
+
+        /// <summary>In the city, with the story at this step.</summary>
+        private IEnumerator Down(string step, Vector2 at, WeatherType weather = WeatherType.Sunny, int hour = 16, Action<PearlLog> more = null)
+        {
+            yield return Begin(weather, hour);
+            (Log.at, Log.trips, Log.inside) = (step, 1, true);
+            more?.Invoke(Log);
+            ZoneSceneTeleport.LoadSceneWithSpawn(PearlCity.Scene, at);
+            yield return Until(() => Here(PearlCity.Scene) && City && SeaNow.Free, "the city");
+            yield return Seconds(.4f);
+        }
+
+        private static void Quiet()
+        {
+            OnboardingSaveBridge.CompleteTitleSelectionForSession();
+            OnboardingSaveBridge.MarkWelcomeSeen();
+            OnboardingSaveBridge.MarkCoachMarkComplete();
+            WelcomeModal.Hide();
+            OnboardingTitleScreenModal.Hide();
+        }
+
+        private static void Day(int elapsed, int hour)
+        {
+            DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(elapsed);
+            Hour(hour);
+        }
+
+        private static void Hour(int hour, int minute = 0)
+        {
+            foreach (var game in Object.FindObjectsByType<GameBootstrapper>(FindObjectsInactive.Include, FindObjectsSortMode.None)) SecondsOfTheHour.SetValue(game, minute * 50f / 60f);
+            foreach (var hours in Object.FindObjectsByType<TimeSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) hours.SetHourSilently(hour);
+            foreach (var clock in Object.FindObjectsByType<GameClock>(FindObjectsInactive.Include, FindObjectsSortMode.None)) clock.SetTime(hour, minute, clock.Day, clock.Month, clock.Year);
+        }
+
+        [UnityTearDown]
+        public IEnumerator Leave()
+        {
+            PearlStage.Close();
+            PearlTalk.Close();
+            PearlSong.Close();
+            PearlPanel.Shut();
+            Time.captureDeltaTime = 0f;
+            Time.timeScale = 1f;
+            if (save && original != null)
+            {
+                WeatherSystem.DebugForceWeatherGlobally(sky);
+                save.ApplySaveFile(original);
+            }
+            original = null;
+            var scene = SceneManager.GetActiveScene();
+            if (scene.name is not ("Main" or "LakeZone" or "OpenSea" or "Pearlmere")) yield break;
+            SceneManager.SetActiveScene(SceneManager.CreateScene("AfterPearlmere" + Time.frameCount));
+            yield return SceneManager.UnloadSceneAsync(scene);
+        }
+
+        private static IEnumerator Seconds(float s)
+        {
+            for (float t = 0f; t < s; t += Mathf.Max(Time.deltaTime, .01f)) yield return null;
+        }
+
+        private static IEnumerator Until(Func<bool> done, string what, float patience = 60f)
+        {
+            float from = Time.realtimeSinceStartup;
+            while (!done())
+            {
+                Assert.Less(Time.realtimeSinceStartup - from, patience, $"waited for {what} in {SceneManager.GetActiveScene().name}, step {PearlStory.Now(Log)?.Id}");
+                yield return null;
+            }
+        }
+
+        // ---- somebody who plays ------------------------------------------------------------------------------------------------------------
+
+        private static void Stand(Vector2 at) => ZoneSceneTeleport.ApplyToPlayer(PlayerStats.Instance.gameObject, at);
+
+        private static void Bag(string id, int count) => Assert.IsTrue(HeroInventorySystem.Instance.TryAddItem(NpcShopHeroBagSellBridge.ResolveActiveHeroId(), id, count), id);
+
+        /// <summary>What the E key does here and now: the game's own choice among everything near the hero. Null when there is nothing. Pressed only for this one, if one is named.</summary>
+        private static string PressE(string only = null)
+        {
+            var choice = typeof(InteractionManager).GetMethod("PickClosest", Any)!.Invoke(InteractionManager.Instance, new object[] { PlayerStats.Instance.transform.position });
+            if (choice == null) return null;
+            var owner = (MonoBehaviour)choice.GetType().GetField("owner", Any)!.GetValue(choice);
+            string name = owner.name == "Talk" ? owner.transform.parent.name : owner.name;
+            if (only == null || only == name) ((Action)choice.GetType().GetField("onInteract", Any)!.GetValue(choice))();
+            return name;
+        }
+
+        /// <summary>To this place, and E as soon as it offers that.</summary>
+        private static IEnumerator Use(string name, Vector2 at)
+        {
+            Stand(at);
+            yield return Until(() => SeaNow.Free && Object.FindObjectsByType<SeaSpot>(FindObjectsSortMode.None).Any(one => one.name == name && one.Near), name, 20f);
+            yield return Seconds(.2f);
+            Assert.AreEqual(name, PressE(name), "E does something else there");
+        }
+
+        /// <summary>Up to one of the people, and E.</summary>
+        private static IEnumerator TalkTo(string who)
+        {
+            PearlFolk one = null;
+            yield return Until(() => (one = City.Who(who)) != null, who, 10f);
+            float from = Time.realtimeSinceStartup;
+            while (true)
+            {
+                if (Vector2.Distance(Hero, one.At) > 1.4f) Stand(one.At + new Vector2(.7f, -.5f));
+                if (one.Spot.Near) break;
+                Assert.Less(Time.realtimeSinceStartup - from, 20f, who + " cannot be talked to");
+                yield return null;
+            }
+            yield return null;
+            Assert.AreEqual("Folk_" + who, PressE(), $"beside {who} E talks to somebody else");
+        }
+
+        /// <summary>Reads on, plays every note and tries every answer, until this is so.</summary>
+        private IEnumerator PlayOn(Func<bool> done, string what, int ending = 1)
+        {
+            float from = Time.realtimeSinceStartup;
+            while (!done())
+            {
+                Assert.Less(Time.realtimeSinceStartup - from, 150f, $"waited for {what} in {SceneManager.GetActiveScene().name}, step {PearlStory.Now(Log)?.Id}, talk {PearlTalk.IsOpen}, song {PearlSong.IsOpen}, scene {PearlStage.Scene}, panel {PearlPanel.IsOpen}");
+                if (PearlStage.IsOpen)
+                {
+                    if (PearlStage.Age < PearlStage.Length - .1f) PearlStage.Jump(PearlStage.Length - .05f);
+                }
+                else if (PearlTalk.IsOpen)
+                {
+                    if (PearlTalk.Choices > 0) PearlTalk.Choose(pick++ % PearlTalk.Choices);
+                    else PearlTalk.Press();
+                }
+                else if (PearlSong.IsOpen)
+                {
+                    var (at, start, width) = PearlSong.Bar;
+                    if (at > start + .01f && at < start + width - .01f) PearlSong.Press();
+                }
+                else if (PearlPanel.Now<PearlAsk>() is { } ask) Answer(ask);
+                else if (PearlPanel.Now<PearlChoose>() is { } choose) choose.Take(ending);
+                yield return null;
+            }
+        }
+
+        // First a name that is wrong, then the right one with its two clues.
+        private void Answer(PearlAsk ask)
+        {
+            var question = (PearlQuestion)typeof(PearlAsk).GetField("question", Any)!.GetValue(ask);
+            int before = Log.misses;
+            ask.Toggle(question.First);
+            ask.Toggle(question.Second);
+            ask.Name(question.Names.First(name => name != question.Right));
+            ask.Try();
+            Assert.AreEqual(before + 1, Log.misses);
+            Assert.IsTrue(PearlPanel.IsOpen, "a wrong name was taken for an answer");
+            ask.Name(question.Right);
+            ask.Try();
+            Assert.IsFalse(PearlPanel.Now<PearlAsk>() == ask, "the right answer is not taken");
+        }
+
+        /// <summary>Does what the city asks for until the evening is over.</summary>
+        private IEnumerator Evening(int round, int ending = 1)
+        {
+            for (int i = 0; i < 40 && !Log.Told && !PearlStory.Now(Log).Rest; i++)
+            {
+                var step = PearlStory.Now(Log);
+                Assert.AreEqual(round, step.Round, "another evening begins by itself");
+                bool hall = PearlMap.InHall(Hero);
+                string who = step.Who.FirstOrDefault(one => !City.Tale.Did(step, one));
+                bool inside = step.Hall || who != null && PearlMap.InHall(City.Who(who).At);
+                if (hall != inside)
+                {
+                    yield return hall ? Use("ThroneDoor", PearlMap.ThroneDoor + Vector2.up * .4f) : Use("PalaceDoor", PearlMap.PalaceDoor + Vector2.down * .8f);
+                    yield return Until(() => PearlMap.InHall(Hero) == inside && SeaNow.Free && !City.Telling, "the door");
+                    continue;
+                }
+                Assert.IsTrue(City.Tale.Target(step) is { } goal && PearlMap.InHall(goal) == inside, step.Id + ": no light over the goal");
+                if (who == null) Stand(step.At);
+                else yield return TalkTo(who);
+                int had = step.Who.Count(one => City.Tale.Did(step, one));
+                yield return PlayOn(() => !City.Tale.Busy && !SeaNow.Telling && (Log.Told || PearlStory.Now(Log) != step || step.Who.Count(one => City.Tale.Did(step, one)) > had), step.Id, ending);
+                yield return null;
+            }
+        }
+
+        private IEnumerator GoUp(string scene)
+        {
+            yield return Use("StairOfAir", PearlMap.Air + new Vector2(0f, -1.2f));
+            Assert.IsNotNull(PearlPanel.Now<PearlCard>(), "nobody asks before going up");
+            PearlCard.Take();
+            yield return PlayOn(() => Here(scene), "the way up");
+            yield return Seconds(.3f);
+        }
+
+        // ---- the story ----------------------------------------------------------------------------------------------------------------------
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator TheWholeStory_FromTheSongAtTheRocks_ToTheNightTheLakeStoodUp()
+        {
+            yield return Begin(WeatherType.Sunny, 17);
+            foreach (var (id, count) in PearlRules.BreathPearl) Bag(id, count);
+            Bag(PearlRules.Shell, 12);
+            Assert.IsTrue(SeaSaveBridge.Now.Board(SeaSaveBridge.Day, 10, fare => true));
+            ZoneSceneTeleport.LoadSceneWithSpawn(SeaNow.Scene, SeaBoat.HelmAt + new Vector2(1.6f, -.3f));
+            yield return Until(() => Here(SeaNow.Scene), "the sea");
+            var shoal = Object.FindFirstObjectByType<PearlShoal>();
+            Assert.IsNotNull(shoal);
+            yield return Seconds(.5f);
+            Assert.IsNull(shoal.Spot, "she is heard from the other end of the sea");
+            typeof(SeaVoyage).GetField("at", Any)!.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 10f));
+            yield return Until(() => shoal.Sings && shoal.Spot && shoal.Spot.Near, "the song", 20f);
+            yield return Until(() => Seen(PearlShoal.Rock - SeaVoyage.Live.At) && Seen(PearlShoal.Rock - SeaVoyage.Live.At + Vector2.up * 2.6f) && Seen(Hero), "a look at who sings on the rocks", 10f);
+            yield return Until(() => PressE("Listen") == "Listen", "somebody to listen to", 10f);
+            yield return PlayOn(() => PearlPanel.Now<PearlCard>(), "the way down");
+            Assert.AreEqual(PearlStory.Dive, PearlStory.Now(Log).Id);
+            Assert.IsTrue(Log.Has(PearlClue.Receipt));
+            Assert.AreEqual((0, 0, 12), (PearlMarket.Count("Crystal"), PearlMarket.Count("starfish"), PearlMarket.Count(PearlRules.Shell)), "the pearl is made of two crystals, a starfish and a shell");
+            PearlCard.Take();
+            yield return PlayOn(() => Here(PearlCity.Scene) && City, "the city");
+            yield return Until(() => SeaNow.Free, "the end of the way down");
+            Assert.AreEqual(12, PearlMarket.Count(PearlRules.Shell), "the first ride is free");
+            Assert.Less(Vector2.Distance(Hero, PearlMap.OldStreet), 1.5f);
+            Assert.IsFalse(City.GateOpen);
+            Assert.That(SeaNow.Hour, Is.InRange(18f, 18.5f), "an hour on the way");
+
+            yield return Evening(1);
+            Assert.IsTrue(City.GateOpen && Log.Missing(PearlDebt.Laughter));
+            Assert.Greater(SeaNow.Hour, 20.98f, "the page takes something at one minute to nine");
+            Assert.IsTrue(PearlStory.Now(Log).Rest);
+            Assert.IsNotNull(City.Tale.Target(PearlStory.Now(Log)), "nothing shows the way home");
+            yield return GoUp(LakeNavContext.LakeSceneName);
+            Assert.Less(Vector2.Distance(Hero, SeaDock.Ashore + Vector2.left * 1.4f), 1.5f);
+            Assert.IsFalse(Log.inside || SeaSaveBridge.Now.aboard);
+            yield return Seconds(1f);
+            var pier = Object.FindFirstObjectByType<PearlPier>();
+            Assert.IsFalse(pier.There, "one round for each evening");
+
+            for (int round = 2; round <= 5; round++)
+            {
+                Day(round < 4 ? Elapsed + round - 1 : 80 + round, 17);          // the last two evenings are in the winter
+                Assert.AreEqual(round >= 4, SeaNow.Winter);
+                yield return Until(() => pier.There && pier.Spot, "her at the pier", 10f);
+                int shells = PearlMarket.Count(PearlRules.Shell);
+                yield return Use("TakeHerHand", PearlPier.Calls);
+                PearlCard.Take();
+                yield return PlayOn(() => Here(PearlCity.Scene) && City && SeaNow.Free, "the city");
+                Assert.AreEqual(shells - PearlRules.Fare, PearlMarket.Count(PearlRules.Shell));
+                Assert.IsTrue(City.GateOpen);
+                yield return Evening(round);
+                if (round == 5) break;
+                Assert.IsTrue(PearlStory.Now(Log).Rest, "evening " + round);
+                if (round == 2) Assert.IsTrue(Log.Missing(PearlDebt.Blue) && Log.Has(PearlClue.SalesBook) && City.Part == "grey");
+                if (round == 3) Assert.IsTrue(Log.Missing(PearlDebt.Name) && Log.Has(PearlClue.Line) && Log.Has(PearlClue.Painting));
+                if (round == 4) Assert.IsTrue(Log.back == 7 && City.Part == null, "everything is bought back");
+                yield return GoUp(LakeNavContext.LakeSceneName);
+                yield return Seconds(.3f);
+                pier = Object.FindFirstObjectByType<PearlPier>();
+            }
+
+            Assert.AreEqual((1, SeaSaveBridge.Day), (Log.ending, Log.toldDay));
+            Assert.AreEqual(1, HouseDecorationSystem.Instance.CopyVirtualInventory()[PearlMarket.Bell], "the bell is not in the house");
+            Assert.IsTrue(SeaSaveBridge.Now.Fish.lastLetter);
+            Assert.AreEqual(Purse, Ledger.Gold, "the story costs and brings no gold");
+            Assert.IsNull(City.Tale.Now);
+            // Bread again on Baker's Row, and Nerissa beside it.
+            Assert.Less(Vector2.Distance(City.Nerissa.Home, new Vector2(PearlMap.Bakery.x, -24f)), 5f);
+            var hero = PlayerStats.Instance;
+            hero.SpendStamina(60f);
+            float tired = hero.CurrentStamina;
+            yield return Use("Loaf", new Vector2(PearlMap.Bakery.x, -24.6f));
+            Assert.AreEqual(tired + PearlRules.LoafStamina, hero.CurrentStamina, 1f);
+            yield return Seconds(.3f);
+            Assert.AreNotEqual("Loaf", PressE(), "one loaf for each visit");
+            PearlTalk.Close();
+            yield return TalkTo("maelis");
+            Assert.AreEqual(PearlWords.Talk("idle_maelis_told")[0].Words, PearlTalk.Line);
+            PearlTalk.Close();
+            yield return GoUp(LakeNavContext.LakeSceneName);
+
+            // From now on the stair opens with the tide.
+            pier = Object.FindFirstObjectByType<PearlPier>();
+            Day(Log.toldDay, 17);
+            yield return Seconds(.5f);
+            Assert.AreEqual(Log.toldDay + 1, SeaSaveBridge.Day);
+            Assert.IsFalse(pier.There, "no tide on the day after");
+            Day(Log.toldDay - 1 + PearlRules.Week, 17);
+            yield return Until(() => pier.There, "her on the day of the tide", 10f);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator WhoHasListened_HasTheWheelBack_AndHearsHerFromTheRestOfTheDeck()
+        {
+            yield return Begin(WeatherType.Sunny, 17);
+            Log.at = PearlStory.Pearl;                                          // the song has been sung together, and nothing to make the pearl of is in the bag
+            Assert.IsTrue(SeaSaveBridge.Now.Board(SeaSaveBridge.Day, 10, fare => true));
+            Vector2 helm = SeaBoat.HelmAt + new Vector2(.35f, 0f), away = SeaBoat.HelmAt + Vector2.left * 1.6f;
+            ZoneSceneTeleport.LoadSceneWithSpawn(SeaNow.Scene, helm);
+            yield return Until(() => Here(SeaNow.Scene), "the sea");
+            var shoal = Object.FindFirstObjectByType<PearlShoal>();
+            var at = typeof(SeaVoyage).GetField("at", Any)!;
+            foreach (var side in new[] { new Vector2(-24f, 0f), new Vector2(21f, 0f), new Vector2(0f, -11f), new Vector2(-2f, 10f) })
+            {
+                at.SetValue(SeaVoyage.Live, PearlShoal.Rock + side);
+                yield return Until(() => shoal.Spot && shoal.Spot.Near && Seen(Hero) && Seen(PearlShoal.Rock - SeaVoyage.Live.At) && Seen(PearlShoal.Rock - SeaVoyage.Live.At + Vector2.up * 2.6f), "her and the song, with the boat at " + side, 20f);
+            }
+            Stand(helm);
+            yield return Until(() => PressE("Listen") == "Listen", "her, even at the wheel", 10f);
+            yield return PlayOn(() => !PearlTalk.IsOpen && SeaNow.Free, "what she needs");
+            Assert.AreEqual(PearlStory.Pearl, PearlStory.Now(Log).Id);
+            Stand(helm);
+            yield return Until(() => PressE("nothing") == "Wheel", "the wheel, now that she has been heard", 10f);
+            Stand(SeaVoyage.Live.Ship.Stand(SeaBoat.WakeAt) + new Vector2(.6f, -.7f));
+            yield return Until(() => PressE("nothing") == "Captain", "the captain, who knows the way home", 10f);
+            Stand(away);
+            yield return Until(() => PressE("ListenAgain") == "ListenAgain", "her, a few steps from the wheel", 10f);
+            yield return PlayOn(() => !PearlTalk.IsOpen && SeaNow.Free, "what she needs, once more");
+            Stand(helm);
+            yield return Until(() => PressE("Wheel") == "Wheel" && SeaVoyage.Live.Steering, "the wheel in the hand", 10f);
+            SeaVoyage.Live.LetGo();
+
+            at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 40f));
+            yield return Seconds(.5f);
+            at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 10f));
+            Stand(helm);
+            yield return Until(() => PressE("nothing") == "Listen", "her again, for whoever comes back", 10f);
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator TheLullaby_IsAnEndAsGoodAsTheOther()
+        {
+            yield return Down("r5_waking", new Vector2(0f, -8f), hour: 17, more: log => (log.paid, log.back, log.clues) = (7, 7, 31));
+            static int InTheHouse(string id) => HouseDecorationSystem.Instance.CopyVirtualInventory().TryGetValue(id, out int n) ? n : 0;
+            Stand(PearlStory.Of("r5_waking").At);
+            yield return PlayOn(() => Log.Told, "the end of the story", 2);
+            Assert.AreEqual(1, InTheHouse(PearlMarket.Shell), "whoever closes the game now never gets the present");
+            yield return PlayOn(() => !City.Tale.Busy && !SeaNow.Telling, "what is said afterwards", 2);
+            Assert.AreEqual(2, Log.ending);
+            Assert.AreEqual((1, 0), (InTheHouse(PearlMarket.Shell), InTheHouse(PearlMarket.Bell)));
+            // One minute to nine belongs to the city again: nothing goes dark, and nothing is taken.
+            Hour(20, 59);
+            yield return Seconds(1f);
+            Assert.IsFalse(City.Hushed);
+            Assert.AreEqual(7, Log.back);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator EveryEvening_TheCityFallsSilentForAMoment_UntilThePageIsBurnt()
+        {
+            yield return Down("r2_market", new Vector2(0f, -4f), hour: 20);
+            Hour(20, 59);
+            yield return Until(() => City.Hushed, "the Hush", 10f);
+            Assert.IsTrue(SeaNow.Telling, "the menu opens in the Hush");
+            float beat = PearlCity.Beat;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(beat, PearlCity.Beat, "the water goes on in the Hush");
+            yield return Until(() => !City.Hushed && SeaNow.Free, "its end", 20f);
+            Assert.AreEqual(0, Log.paid, "only the story lets the page take something");
+            yield return Seconds(1f);
+            Assert.IsFalse(City.Hushed, "it comes once a night");
+            Assert.AreNotEqual(beat, PearlCity.Beat);
+            // The city is left in the middle of another one. Outside, the clock goes on.
+            Hour(20, 30);
+            City.Hush(PearlDebt.Laughter, null);
+            yield return Until(() => City.Hushed, "another Hush", 10f);
+            Assert.IsTrue(MenuPause.Held);
+            ZoneSceneTeleport.LoadSceneWithSpawn(LakeNavContext.LakeSceneName, SeaDock.Ashore + Vector2.left * 1.4f);
+            yield return Until(() => Here(LakeNavContext.LakeSceneName), "the lake");
+            Assert.IsFalse(MenuPause.Held, "the clock stands still for good");
+            Assert.Greater(Time.timeScale, 0f);
+        }
+
+        /// <summary>The curious talk to the whole crowd before they come to the fountain. The feast asks for five people, and nobody may be left who has not been met.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator WhoHasMetEverybodyOnTheWay_GoesOnWithTheStory()
+        {
+            var feast = PearlStory.Of("r1_feast");
+            yield return Down("r1_sisters", new Vector2(0f, -11f), more: log => { foreach (string who in feast.Who) log.Meet(who); });
+            Stand(PearlStory.Of("r1_sisters").At);
+            yield return PlayOn(() => PearlStory.Past(Log, feast.Id) && !City.Tale.Busy && !SeaNow.Telling, "the end of the feast");
+            Assert.AreEqual("r1_glim", PearlStory.Now(Log).Id);
+            // The game was closed after the last of the three debts was bought back, and before the next step was written down.
+            (Log.at, Log.paid, Log.back) = ("r4_debts", 7, 7);
+            yield return Until(() => PearlStory.Now(Log).Id == "r4_balance", "the step after the debts", 10f);
+        }
+
+        // ---- the ways ------------------------------------------------------------------------------------------------------------------------
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator EveryDoor_EverybodyAndEverySpot_CanBeWalkedTo_AndTheGateHoldsUntilItIsOpened()
+        {
+            yield return Down("r1_gate", PearlMap.OldStreet);
+            var below = Walk(PearlMap.OldStreet);
+            Assert.IsTrue(Near(below, PearlMap.OldAir, 1f) && Near(below, PearlStory.Of("r1_gate").At, 1.6f) && Near(below, new Vector2(40f, -25f), 1.5f), "the old street has an end too early");
+            Assert.IsFalse(below.Any(at => at.y > -14f), "there is a way past the shut gate");
+
+            City.OpenGate(true);
+            Physics2D.SyncTransforms();
+            var all = Walk(PearlMap.OldStreet);
+            Assert.Greater(all.Max(at => at.y), 0f, "the open gate lets nobody through");
+            foreach (var step in PearlStory.Steps.Where(step => step.Round > 0 && step.At != Vector2.zero && !step.Hall)) Assert.IsTrue(Near(all, step.At, step.Reach * .6f), $"{step.Id}: nobody gets to {step.At}, only to {all.OrderBy(at => (at - step.At).sqrMagnitude).First()}");
+            foreach (var step in PearlStory.Steps)
+                foreach (string row in step.Cast)
+                {
+                    var part = row.Split(' ');
+                    var at = new Vector2(float.Parse(part[1], CultureInfo.InvariantCulture), float.Parse(part[2], CultureInfo.InvariantCulture));
+                    if (!PearlMap.InHall(at)) Assert.IsTrue(Near(all, at, 1.7f), $"{step.Id}: {part[0]} at {at} is out of reach");
+                }
+            foreach (var one in City.Everybody.Where(one => !PearlMap.InHall(one.Home))) Assert.IsTrue(Near(all, one.Home, 1.7f), $"{one.Id} at home at {one.Home} is out of reach");
+            var spots = City.GetComponentsInChildren<SeaSpot>(true).Where(spot => spot.name != "Talk").ToArray();
+            Assert.Greater(spots.Length, 12);
+            foreach (var spot in spots.Where(spot => !PearlMap.InHall(spot.transform.position))) Assert.IsTrue(Near(all, spot.transform.position, 1.4f), $"{spot.name} at {spot.transform.position} is out of reach");
+            foreach (var at in all) Assert.IsTrue(at.y < -20f || Mathf.Abs(at.x) < 2.6f && at.y < -14f || PearlMap.Inside(at) > -.02f, $"one walks off the whale at {at}");
+
+            // The hall is a room: one gets from its door to the thrones and the painting, and not out of it.
+            var hall = Walk(PearlMap.ThroneDoor + Vector2.up * .6f);
+            foreach (var spot in spots.Where(spot => PearlMap.InHall(spot.transform.position))) Assert.IsTrue(Near(hall, spot.transform.position, 1.2f), spot.name);
+            Assert.IsTrue(Near(hall, City.Who("maelis").Home, 1.7f), "the Queen is out of reach");
+            foreach (var at in hall) Assert.IsTrue(PearlMap.ThroneHall.Contains(at), $"through the wall of the hall at {at}");
+        }
+
+        private static bool Near(HashSet<Vector2> reached, Vector2 at, float far) => reached.Any(one => (one - at).sqrMagnitude <= far * far);
+
+        // Half a step at a time, by the rules that hold the hero.
+        private static HashSet<Vector2> Walk(Vector2 from)
+        {
+            const float Step = .5f;
+            var body = PlayerStats.Instance.GetComponent<Rigidbody2D>();
+            var skin = body.GetComponent<Collider2D>();
+            float radius = WorldMovementBlockingRules.ResolveBodyRadius(body, skin);
+            var seen = new HashSet<Vector2> { from };
+            var next = new Queue<Vector2>(seen);
+            while (next.Count > 0)
+            {
+                var one = next.Dequeue();
+                foreach (var way in new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right })
+                {
+                    var to = one + way * Step;
+                    if (seen.Contains(to) || WorldMovementBlockingRules.WouldBlockPosition(to, radius, body.gameObject.GetInstanceID(), skin) || WorldMovementTagBlockingRules.SegmentHitsSolid(one, to, radius, skin)) continue;
+                    seen.Add(to);
+                    next.Enqueue(to);
+                }
+            }
+            return seen;
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator BehindAHouse_TheHeroIsSeenThroughItsRoof()
+        {
+            yield return Down("r2_market", new Vector2(0f, -4f));
+            var roof = City.GetComponentsInChildren<SpriteRenderer>().First(one => one.name == "h_conch");
+            Assert.AreEqual(1f, roof.color.a);
+            Stand((Vector2)roof.transform.position + Vector2.up * 2.4f);
+            yield return Until(() => roof.color.a < .5f, "a roof to see through", 10f);
+            Stand((Vector2)roof.transform.position + Vector2.down * 2f);
+            yield return Until(() => roof.color.a == 1f, "a whole roof", 10f);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheSmallMap_ShowsWhereTheHeroIs_AndWhereTheStoryGoesOn()
+        {
+            yield return Down("r2_market", new Vector2(0f, -4f));
+            var map = Object.FindFirstObjectByType<MiniMap>(FindObjectsInactive.Include);
+            yield return Until(() => map.Shown && map.Marks.Contains("map_star"), "the small map", 10f);
+            foreach (string mark in new[] { "map_hero", "map_air", "map_shell", "map_bowl" }) Assert.IsTrue(map.Marks.Contains(mark), $"no {mark} among {string.Join(", ", map.Marks.Distinct())}");
+            Vector2 before = map.HeroOnMap;
+            Stand(new Vector2(-PearlMap.Painted.width * .25f, -4f));
+            yield return null;
+            yield return null;
+            Assert.AreEqual(before.x - .25f, map.HeroOnMap.x, .02f, "a quarter of the city is a quarter of the map");
+            Assert.AreEqual(before.y, map.HeroOnMap.y, .02f);
+            Stand(PearlMap.Throne + Vector2.down * 4f);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(map.Shown);
+            Assert.Less(Vector2.Distance(map.HeroOnMap, MiniMapRules.OnMap(PearlMap.Painted, PearlMap.PalaceDoor)), .02f, "in the hall one stands, for the map, at the palace door");
+        }
+
+        // ---- the weather above -----------------------------------------------------------------------------------------------------------------
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheSkyAbove_ChangesTheLight_TheCrowd_TheWaterAndTheNoodles()
+        {
+            yield return Down("r2_market", new Vector2(0f, -4f));
+            var seen = new Dictionary<WeatherType, (float Light, int Crowd, float Water)>();
+            foreach (var weather in new[] { WeatherType.Sunny, WeatherType.SteadyRain, WeatherType.Storm })
+            {
+                WeatherSystem.DebugForceWeatherGlobally(weather);
+                Hour(16);
+                City.Tale.Cast();
+                yield return Seconds(.3f);
+                float from = PearlCity.Beat;
+                for (int i = 0; i < 30; i++) yield return null;
+                seen[weather] = (Shader.GetGlobalVector("_PearlLight").w, City.Everybody.Count(one => one.Id is "c0" or "c1" or "c2" or "c3" or "c4" or "c5" && one.Picture.enabled), PearlCity.Beat - from);
+            }
+            var (sunny, rain, storm) = (seen[WeatherType.Sunny], seen[WeatherType.SteadyRain], seen[WeatherType.Storm]);
+            Assert.Greater(sunny.Light, rain.Light);
+            Assert.Greater(rain.Light, storm.Light);
+            Assert.AreEqual((6, 6, 2), (sunny.Crowd, rain.Crowd, storm.Crowd));
+            Assert.Greater(storm.Water, sunny.Water * 1.2f, "a storm above does not move the water below");
+            var hero = PlayerStats.Instance;
+            hero.SpendStamina(80f);
+            float tired = hero.CurrentStamina;
+            yield return Use("Noodles", PearlMap.Noodles + new Vector2(0f, -1.2f));
+            PearlCard.Take();
+            yield return Seconds(.2f);
+            Assert.AreEqual(tired + PearlRules.RainNoodleStamina, hero.CurrentStamina, 1f, "rain feeds the kelp");
+            Assert.AreEqual(Purse - PearlRules.NoodlePrice, Ledger.Gold);
+            yield return Use("Noodles", PearlMap.Noodles + new Vector2(0f, -1.2f));
+            PearlCard.Take();
+            Assert.AreEqual(Purse - PearlRules.NoodlePrice, Ledger.Gold, "one bowl for each visit");
+            Assert.IsTrue(PearlPanel.IsOpen);
+        }
+
+        // ---- the counter -------------------------------------------------------------------------------------------------------------------------
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Ottoline_BuysTheHarvest_AndSellsForTheHouse()
+        {
+            yield return Down("r3_door", new Vector2(18f, 6f));
+            Bag("Tomato", 12);
+            Bag("sea_kelp", 2);
+            yield return Use("Counter", PearlMap.Shop + new Vector2(-1.4f, -1.2f));
+            Assert.IsNotNull(PearlPanel.Now<PearlShop>());
+            Assert.AreEqual(1, PearlMarket.InBag().Count, "she buys what grew in the sun, and nothing from the sea");
+            int price = PearlRules.Pays(ItemDatabase.GetSuggestedSellPrice("Tomato")), gold = Ledger.Gold;
+            for (int i = 0; i < 12; i++)
+            {
+                SellCommandIdCache.ResetForTests();         // twelve clicks, not one that trembles
+                PearlMarket.TrySell("Tomato");
+            }
+            Assert.AreEqual(2, PearlMarket.Count("Tomato"), "ten of a kind");
+            Assert.AreEqual(gold + 10 * price, Ledger.Gold);
+            Assert.IsFalse(PearlMarket.TrySell("sea_kelp"));
+            var (id, cost) = PearlMarket.Furniture[2];
+            HouseDecorationSystem.Instance.CopyVirtualInventory().TryGetValue(id, out int had);
+            Assert.IsTrue(PearlMarket.TryBuy(id, cost));
+            Assert.AreEqual(gold + 10 * price - cost, Ledger.Gold);
+            Assert.AreEqual(had + 1, HouseDecorationSystem.Instance.CopyVirtualInventory()[id]);
+            Assert.IsFalse(PearlMarket.TryBuy(id, 99999));
+            PearlPanel.Shut();
+            yield return Seconds(.3f);
+            Assert.IsTrue(SeaNow.Free, "the keys stay with the counter");
+        }
+
+        // ---- the way home ------------------------------------------------------------------------------------------------------------------------
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator WhoCameByBoat_GoesBackToIt_AsLongAsItIsOut()
+        {
+            yield return Begin(WeatherType.Sunny, 16);
+            var sea = SeaSaveBridge.Now;
+            Assert.IsTrue(sea.Board(SeaSaveBridge.Day, 10, fare => true));
+            sea.Boat = new Vector2(18f, -14f);
+            (sea.Pearl.at, sea.Pearl.trips, sea.Pearl.inside, sea.Pearl.byBoat) = ("r2_market", 2, true, true);
+            ZoneSceneTeleport.LoadSceneWithSpawn(PearlCity.Scene, PearlMap.Landing);
+            yield return Until(() => Here(PearlCity.Scene) && City && SeaNow.Free, "the city");
+            yield return GoUp(SeaNow.Scene);
+            Assert.That(SeaNow.Hour, Is.InRange(17f, 17.6f));
+            Assert.IsTrue(sea.aboard && !sea.Pearl.inside);
+            Assert.Less(Vector2.Distance(SeaVoyage.Live.At, new Vector2(18f, -14f)), .5f, "the boat has drifted away");
+            var deck = SeaBoat.DeckBounds(SeaVoyage.Side);
+            deck.Expand(.6f);
+            Assert.IsTrue(deck.Contains(Hero), "the hero comes up beside the boat and stays in the water");
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator AtEleven_NerissaBringsHome_WithEverythingInTheBag()
+        {
+            yield return Down("r3_pool", new Vector2(-10f, -4f), hour: 22);
+            Bag("Tomato", 9);
+            Bag("sea_kelp", 3);
+            Hour(22, 30);
+            yield return Seconds(.5f);
+            Assert.IsFalse(City.Telling);
+            Hour(PearlRules.LastRide);
+            yield return PlayOn(() => Here(CityNavContext.MainSceneName), "home");
+            Assert.IsFalse(Log.inside || SeaSaveBridge.Now.aboard);
+            Assert.AreEqual("r3_pool", PearlStory.Now(Log).Id, "the evening goes on where it stopped");
+            Assert.AreEqual((9, 3, Purse), (PearlMarket.Count("Tomato"), PearlMarket.Count("sea_kelp"), Ledger.Gold), "being late cost something");
+            Assert.AreEqual(Elapsed + 1, SeaSaveBridge.Day);
+            Assert.Less(Vector2.Distance(Hero, new Vector2(-1.5f, -1.8f)), 1.5f, Hero.ToString());
+            yield return Until(() => SeaTalk.Line == PearlWords.Well, "the well", 10f);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator InThai_EvenAHalfWrittenLine_IsThai()
+        {
+            yield return Down("r2_market", new Vector2(0f, -5f));
+            int english = Array.FindIndex(GameLanguage.All, one => one.Code == "en");
+            Text Words(Type box) => (Text)box.GetField("words", Any)!.GetValue(Object.FindObjectsByType(box, FindObjectsInactive.Include, FindObjectsSortMode.None).Single());
+            bool Half(Text label) => label.text.IndexOf("<color=#00000000>", StringComparison.Ordinal) > 6;
+            void IsThai(Text label, string what)
+            {
+                string drawn = GameLanguage.Drawn(label.text), seen = drawn.Substring(0, drawn.IndexOf('<'));
+                Assert.IsTrue(seen.Any(c => c is >= '\u0e01' and <= '\u0e5b'), $"{what} is not written in Thai: {drawn}");
+                Assert.IsFalse(seen.Any(c => c is >= 'a' and <= 'z'), $"{what} is written in English first: {drawn}");
+            }
+            try
+            {
+                GameLanguage.Speak(Array.FindIndex(GameLanguage.All, one => one.Code == "th"));
+                PearlTalk.Play(new List<PearlLine> { new() { Who = "nerissa", Words = "It has been shut for four hundred years. Mind the hinges." } }, null);
+                yield return Until(() => Half(Words(typeof(PearlTalk))), "half a line in the talk box", 10f);
+                IsThai(Words(typeof(PearlTalk)), "the talk box");
+                PearlTalk.Close();
+                yield return null;
+                SeaTalk.Caption("", PearlWords.Well, 3f);
+                yield return Until(() => Half(Words(typeof(SeaTalk))), "half a caption", 10f);
+                IsThai(Words(typeof(SeaTalk)), "the caption");
+                SeaTalk.Close();
+                yield return null;
+            }
+            finally
+            {
+                GameLanguage.Speak(english);
+            }
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator SavedInTheCity_TheGameGoesOnThere()
+        {
+            yield return Down("r2_silk1", new Vector2(0f, -5f), hour: 17, more: log =>
+            {
+                log.Take(PearlDebt.Laughter);
+                log.Meet("pip");
+                log.byBoat = true;
+            });
+            Vector2 at = Hero;
+            Assert.IsFalse(OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys, "the menu does not open in the city");
+            var kept = JsonUtility.FromJson<GameSaveFile>(JsonUtility.ToJson(save.CaptureCurrentState()));
+            Assert.AreEqual(PearlCity.Scene, kept.playerSceneName);
+
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            for (int i = 0; i < 20; i++) yield return null;
+            Quiet();
+            Assert.IsFalse(City, "the city is still there after leaving it");
+            Assert.AreEqual(0f, Shader.GetGlobalVector("_PearlBlue").w);
+            save = Object.FindFirstObjectByType<SaveSystem>();
+            // While tests run the game does not go on to the scene that a save names. Here it has to.
+            EditorPrefs.DeleteKey(PlayModeTestRuntimeGuard.EditorPrefsKey);
+            try
+            {
+                save.ApplySaveFile(kept);
+                Quiet();
+                yield return Until(() => Here(PearlCity.Scene) && City, "the city after loading");
+            }
+            finally { EditorPrefs.SetBool(PlayModeTestRuntimeGuard.EditorPrefsKey, true); }
+            yield return Seconds(.5f);
+            Assert.Less(Vector2.Distance(at, Hero), .6f, "the hero is somewhere else");
+            Assert.AreEqual("r2_silk1", PearlStory.Now(Log).Id);
+            Assert.IsTrue(Log.Missing(PearlDebt.Laughter) && Log.Met("pip") && Log.byBoat && Log.inside);
+            Assert.IsTrue(City.GateOpen);
+            Assert.Less(Vector2.Distance(City.Nerissa.At, Hero), 4f, "Nerissa was left behind");
+        }
+    }
+}
+#endif

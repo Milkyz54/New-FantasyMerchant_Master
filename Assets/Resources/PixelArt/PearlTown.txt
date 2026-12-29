@@ -1,0 +1,50 @@
+@ h_conch -26 60 22 l
+@ h_conch -28 24 22 l
+@ h_conch 0 66 22 l
+@ h_conch 26 60 22 l
+@ h_conch 28 24 22 l
+@ h_coral -19 60 22 l
+@ h_coral 0 95 22 l
+@ h_coral 19 60 22 l
+@ h_gate 0 88 60 c
+@ h_hall -54 49 22 l
+@ h_hall -80 49 22 l
+@ h_hall 0 146 44 l
+@ h_hall 54 49 22 l
+@ h_hall 82 49 22 l
+@ h_hull -40 78 26 l
+@ h_hull -46 23 22 l
+@ h_hull 40 78 26 l
+@ h_hull 44 23 22 l
+@ h_kelp -30 20 22 l
+@ h_kelp -57 39 46 l
+@ h_kelp 30 20 22 l
+@ h_palace -123 129 22 l
+@ h_palace -158 115 22 l
+@ h_palace -208 161 22 l
+@ h_palace -24 48 30 l
+@ h_palace -52 184 22 l
+@ h_palace 81 129 22 l
+@ h_pot -42 43 22 l
+@ h_pot 42 43 22 l
+@ h_scallop -30 27 22 l
+@ h_scallop 30 27 22 l
+@ h_scallop_coral -30 27 22 l
+@ h_scallop_coral 30 27 22 l
+@ h_scallop_teal -30 27 22 l
+@ h_scallop_teal 30 27 22 l
+@ h_urchin -32 28 22 l
+@ h_urchin 32 28 22 l
+h_conch 1496 2 113 194 57 192
+h_coral 1356 2 136 207 68 205
+h_gate 506 2 292 220 146 218
+h_gate_open 802 2 292 220 146 218
+h_hall 1098 2 254 212 126 206
+h_hull 1760 2 197 138 98 136
+h_kelp 416 402 148 116 70 114
+h_palace 2 2 500 396 250 380
+h_pot 1613 2 143 148 68 146
+h_scallop 140 402 134 126 67 124
+h_scallop_coral 2 402 134 127 67 125
+h_scallop_teal 278 402 134 126 67 124
+h_urchin 568 402 148 110 74 108
