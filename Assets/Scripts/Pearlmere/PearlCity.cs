@@ -292,7 +292,7 @@ namespace FantasyMerchant.Pearlmere
             SeaSpot.Put(transform, "TideBoard", PearlMap.Board + new Vector2(-.6f, -.8f), PearlWords.Tides, 1.7f, Same, () => !Telling, () => PearlBoard.Read(Log, SeaSaveBridge.Day), Over);
             // She keeps the hall; while she is somewhere else, it is shut.
             SeaSpot.Put(transform, "HallOfSongs", PearlMap.Hall + new Vector2(0f, -.4f), PearlWords.HallOfSongs, 2f, Same, () => !Telling && Who("lune") is { } keeper && Vector2.Distance(keeper.At, PearlMap.Hall) < 5f, () => PearlHall.Enter(), Over);
-            Look("LookKing", PearlMap.King, "look_king", 1.5f, () => !Telling && king);
+            Look("LookKing", new Vector2(PearlMap.King.x, 68.4f), "look_king", 1.7f, () => !Telling && king);
             Look("LookPool", PearlMap.Pool + new Vector2(5.6f, -1.6f), "look_pool");
             Look("LookBell", PearlMap.Bell + new Vector2(0f, -.6f), "look_bell");
             Look("LookStage", PearlMap.Stage + new Vector2(2.6f, -1.2f), "look_stage");

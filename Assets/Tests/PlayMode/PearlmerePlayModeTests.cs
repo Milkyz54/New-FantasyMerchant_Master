@@ -770,9 +770,9 @@ namespace FantasyMerchant.Tests.PlayMode
                 Hour(16);
                 City.Tale.Cast();
                 yield return Seconds(.3f);
-                float from = PearlCity.Beat;
-                for (int i = 0; i < 30; i++) yield return null;
-                seen[weather] = (Shader.GetGlobalVector("_PearlLight").w, City.Everybody.Count(one => one.Id is "c0" or "c1" or "c2" or "c3" or "c4" or "c5" && one.Picture.enabled), PearlCity.Beat - from);
+                float from = PearlCity.Beat, went = 0f;         // by the second, not by the picture: some take longer than others
+                for (int i = 0; i < 30; i++) { yield return null; went += PearlCity.Step; }
+                seen[weather] = (Shader.GetGlobalVector("_PearlLight").w, City.Everybody.Count(one => one.Id is "c0" or "c1" or "c2" or "c3" or "c4" or "c5" && one.Picture.enabled), (PearlCity.Beat - from) / went);
             }
             var (sunny, rain, storm) = (seen[WeatherType.Sunny], seen[WeatherType.SteadyRain], seen[WeatherType.Storm]);
             Assert.Greater(sunny.Light, rain.Light);

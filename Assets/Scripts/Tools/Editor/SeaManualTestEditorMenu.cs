@@ -89,7 +89,8 @@ namespace FantasyMerchant.Tools.Editor
         {
             if (!Playing()) return;
             SeaSaveBridge.Now.sunSails = false;
-            foreach (var same in SeaMakings.All.SelectMany(piece => piece.Needs).GroupBy(need => need.Fish.Id)) Bag(same.Key, same.Sum(need => need.Count));
+            var left = SeaMakings.All.SelectMany(piece => piece.Needs).GroupBy(need => need.Fish).Where(same => !Bag(same.Key.Id, same.Sum(need => need.Count))).Select(same => same.Key.Name).ToArray();
+            if (left.Length > 0) Debug.LogWarning($"[SEA-7] The bag is full. No room for: {string.Join(", ", left)}. Let Noland build, or put something into the chest, and choose this again.");
             Clock(9);
             ZoneSceneTeleport.LoadSceneWithSpawn(SeaDust.Scene, LakeNolandShopInteriorRules.PlayerSpawnPosition);
         }
@@ -231,11 +232,12 @@ namespace FantasyMerchant.Tools.Editor
             ZoneSceneTeleport.LoadSceneWithSpawn(SeaNow.Scene, SeaBoat.HelmAt);
         }
 
-        private static void Bag(string id, int count)
+        /// <summary>So many of them in the bag; false when it has no room for them.</summary>
+        private static bool Bag(string id, int count)
         {
             var bag = HeroInventorySystem.Instance;
             string hero = NpcShopHeroBagSellBridge.ResolveActiveHeroId();
-            if (bag && bag.CountItem(hero, id) < count) bag.TryAddItem(hero, id, count);
+            return bag && (bag.CountItem(hero, id) >= count || bag.TryAddItem(hero, id, count));
         }
 
         private static void Clock(int hour, int minute = 0)
