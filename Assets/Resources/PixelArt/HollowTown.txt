@@ -1,0 +1,183 @@
+@ h_bao -56 47 43 l
+@ h_bao -56 63 29 l
+@ h_bao 0 41 48 l
+@ h_bao 0 47 43 l
+@ h_bao 56 47 43 l
+@ h_bao 56 63 29 l
+@ h_bridge -19 36 38 l
+@ h_bridge -20 48 21 l
+@ h_bridge -97 36 38 l
+@ h_bridge -98 48 21 l
+@ h_bridge 59 36 38 l
+@ h_bridge 59 48 21 l
+@ h_bridge2 -19 36 38 l
+@ h_bridge2 -20 48 21 l
+@ h_bridge2 -97 36 38 l
+@ h_bridge2 -98 48 21 l
+@ h_bridge2 59 36 38 l
+@ h_bridge2 59 48 21 l
+@ h_cha -1 178 26 l
+@ h_cha -100 94 25 l
+@ h_cha -36 98 25 l
+@ h_cha -72 72 27 l
+@ h_cha 0 60 29 l
+@ h_cha 72 72 27 l
+@ h_cha 72 96 25 l
+@ h_dou -48 40 36 l
+@ h_dou 0 37 44 l
+@ h_dou 0 40 36 l
+@ h_dou 108 30 43 l
+@ h_dou 48 40 36 l
+@ h_dumpling -34 56 21 l
+@ h_dumpling 34 56 21 l
+@ h_fruit -34 56 21 l
+@ h_fruit 34 56 21 l
+@ h_gu -49 111 22 l
+@ h_gu -5 83 22 l
+@ h_gu -9 52 19 l
+@ h_gu -92 132 29 l
+@ h_gu 55 72 22 l
+@ h_home1 -27 50 21 l
+@ h_home1 -55 29 26 l
+@ h_home1 0 27 40 l
+@ h_home1 27 50 21 l
+@ h_home1 55 29 26 l
+@ h_home2 -27 50 21 l
+@ h_home2 -46 29 26 l
+@ h_home2 0 27 40 l
+@ h_home2 27 50 21 l
+@ h_home2 46 29 26 l
+@ h_home3 -27 50 21 l
+@ h_home3 -59 29 26 l
+@ h_home3 0 27 40 l
+@ h_home3 27 50 21 l
+@ h_home3 59 29 26 l
+@ h_home4 -27 50 21 l
+@ h_home4 -41 29 26 l
+@ h_home4 0 27 40 l
+@ h_home4 27 50 21 l
+@ h_home4 41 29 26 l
+@ h_hua -33 39 26 l
+@ h_hua -66 50 24 l
+@ h_hua 0 39 26 l
+@ h_hua 33 39 26 l
+@ h_hua 66 50 24 l
+@ h_kite -34 56 21 l
+@ h_kite 34 56 21 l
+@ h_lian -24 84 25 l
+@ h_lian -26 174 21 l
+@ h_lian -54 42 40 l
+@ h_lian -78 174 21 l
+@ h_lian -96 80 29 l
+@ h_lian 0 147 36 l
+@ h_lian 52 174 21 l
+@ h_lian 54 42 40 l
+@ h_lian 80 66 25 l
+@ h_mansion -148 88 21 l
+@ h_mansion -236 77 30 l
+@ h_mansion -54 102 21 l
+@ h_mansion -57 195 25 l
+@ h_mansion 0 72 43 l
+@ h_mansion 148 88 21 l
+@ h_mansion 55 195 25 l
+@ h_mask -34 56 21 l
+@ h_mask 34 56 21 l
+@ h_pagoda -22 268 16 l
+@ h_pagoda -36 42 21 l
+@ h_pagoda -41 327 17 l
+@ h_pagoda -66 116 21 l
+@ h_pagoda 0 160 22 l
+@ h_pagoda 0 362 22 l
+@ h_pagoda 25 216 16 l
+@ h_pagoda 47 279 17 l
+@ h_pagoda 72 56 21 l
+@ h_paifang -105 84 29 l
+@ h_paifang -30 106 34 l
+@ h_paifang -70 84 29 l
+@ h_paifang 105 84 29 l
+@ h_paifang 30 106 34 l
+@ h_paifang 70 84 29 l
+@ h_records -33 77 25 l
+@ h_records -66 59 32 l
+@ h_records 0 51 26 l
+@ h_records 33 77 25 l
+@ h_records 66 59 32 l
+@ h_river1 -42 58 29 l
+@ h_river1 -57 80 21 l
+@ h_river1 0 149 23 l
+@ h_river1 21 80 21 l
+@ h_river1 42 58 29 l
+@ h_river2 -49 149 23 l
+@ h_river2 -57 58 30 l
+@ h_river2 -70 80 21 l
+@ h_river2 0 80 21 l
+@ h_river2 16 149 23 l
+@ h_river2 19 58 27 l
+@ h_river2 70 80 21 l
+@ h_river3 -20 80 21 l
+@ h_river3 -40 58 28 l
+@ h_river3 -54 80 21 l
+@ h_river3 0 58 32 l
+@ h_river3 20 80 21 l
+@ h_river3 40 58 28 l
+@ h_river3 54 80 21 l
+@ h_river4 -38 58 27 l
+@ h_river4 -51 80 21 l
+@ h_river4 0 149 23 l
+@ h_river4 19 80 21 l
+@ h_river4 38 58 27 l
+@ h_river5 -17 149 23 l
+@ h_river5 -22 58 35 l
+@ h_river5 -38 80 21 l
+@ h_river5 0 80 21 l
+@ h_river5 17 149 23 l
+@ h_river5 22 58 30 l
+@ h_river5 38 80 21 l
+@ h_river6 -20 80 21 l
+@ h_river6 -40 58 28 l
+@ h_river6 -54 80 21 l
+@ h_river6 0 58 32 l
+@ h_river6 20 80 21 l
+@ h_river6 40 58 28 l
+@ h_river6 54 80 21 l
+@ h_theatre -14 91 21 l
+@ h_theatre -42 91 21 l
+@ h_theatre -70 91 21 l
+@ h_theatre 0 64 62 l
+@ h_theatre 14 91 21 l
+@ h_theatre 42 91 21 l
+@ h_theatre 70 91 21 l
+@ h_yushan -66 100 25 l
+@ h_yushan 0 36 48 l
+@ h_yushan 0 83 18 l
+@ h_yushan 66 100 25 l
+h_bao 507 453 250 229 125 225
+h_bridge 258 698 293 165 146 163
+h_bridge2 555 698 293 163 146 161
+h_bridgerail 466 871 251 42 125 22
+h_cha 778 2 253 303 126 299
+h_dou 2 698 252 169 112 163
+h_dumpling 2 871 112 104 56 104
+h_fruit 118 871 112 104 56 104
+h_gu 1035 2 226 282 113 279
+h_home1 1228 698 180 147 91 145
+h_home2 1412 698 151 136 75 134
+h_home3 1031 698 193 154 97 152
+h_home4 1567 698 133 129 66 127
+h_hua 761 453 239 207 119 202
+h_kite 234 871 112 104 56 104
+h_lian 1560 2 239 253 120 250
+h_mansion 186 2 588 308 294 302
+h_mask 350 871 112 104 56 104
+h_moongate 1704 698 250 110 125 102
+h_pagoda 2 2 180 447 90 444
+h_paifang 1265 2 291 258 145 254
+h_records 1249 453 234 186 117 181
+h_river1 175 453 181 239 90 239
+h_river2 1803 2 207 241 103 241
+h_river3 1720 453 175 173 87 173
+h_river4 2 453 169 241 84 241
+h_river5 360 453 143 239 71 239
+h_river6 852 698 175 161 87 161
+h_theatre 1004 453 241 187 120 187
+h_yushan 1487 453 229 183 103 179
