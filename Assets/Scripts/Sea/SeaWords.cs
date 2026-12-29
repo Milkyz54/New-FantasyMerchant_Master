@@ -47,7 +47,7 @@ namespace FantasyMerchant.Sea
         public const string Book = "Sea Book", ReadBook = "Read the Sea Book", BookCount = "Sea Book {0} of {1}", NotMet = "Not met yet";
 
         public const string PurseLeft = "Noland has {0} G left until the next tide.", PurseEmpty = "“The money comes in with the tide.”", Traded = "Noland gives you 1 {0}.",
-            Trade = "Trade", KelpTrade = "3 Ribbon Kelp", KelpTradeLine = "for 1 Silver Bait", LitterTrade = "10 pieces of litter", LitterTradeLine = "for 1 Basic Bait · {0} in the bag";
+            Trade = "Barter", KelpTrade = "3 Ribbon Kelp", KelpTradeLine = "for 1 Silver Bait", LitterTrade = "10 pieces of litter", LitterTradeLine = "for 1 Basic Bait · {0} in the bag";
 
         // ---- who comes by (round 7C) ---------------------------------------------------------------------------------------------
 

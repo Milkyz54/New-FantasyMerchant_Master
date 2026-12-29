@@ -271,7 +271,35 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.Less(item.sellPrice, fish + rest, item.id + ": as long as Noland can pay, the fish itself is worth more");
                 Assert.Greater(item.sellPrice, rest, item.id + ": and when he cannot, it is worth the salt");
                 CollectionAssert.IsNotEmpty(RecipeBookSources.Of(dish.inputs[0].itemId), "the recipe book says where it bites");
-                Assert.AreEqual(item.id == "GrilledFish" ? "Healing meals" : "From the sea", RecipeBookRules.Find(item.id).Section, "and under which heading it stands");
+            }
+        }
+
+        [Test]
+        public void TheRecipeBook_HasAHeadingForTheDishesOfTheSea()
+        {
+            // The book asks the bench for its recipes, so there has to be one.
+            FoodCraftRecipeSystem.ClearInstanceForTests();
+            var bench = new GameObject("Recipes");
+            bench.AddComponent<FoodCraftRecipeSystem>().RegisterInstanceForEditModeTests();
+            RecipeBookRules.ForgetForTests();
+            try
+            {
+                foreach (var dish in SeaDishes())
+                {
+                    var page = RecipeBookRules.Find(dish.outputItemId);
+                    Assert.IsNotNull(page, dish.outputItemId + " is not in the book");
+                    Assert.AreEqual(page.ItemId == "GrilledFish" ? "Healing meals" : "From the sea", page.Section, page.ItemId);
+                    Assert.IsTrue(page.Ways.Any(way => way.RecipeId == dish.id), "the book tells how it is made of what the sea gives: " + dish.id);
+                }
+                var headings = RecipeBookRules.Pages(RecipeBookRules.Chapter.Food).Select(page => page.Section).Distinct().ToList();
+                Assert.AreEqual(headings.IndexOf("From the sea") + 1, headings.IndexOf("From the wild"), "the sea comes just before the wild");
+            }
+            finally
+            {
+                Object.DestroyImmediate(bench);
+                FoodCraftRecipeSystem.ClearInstanceForTests();
+                RecipeBookRules.ForgetForTests();
+                RecipeBookSources.ForgetForTests();
             }
         }
 
