@@ -8,6 +8,8 @@ namespace FantasyMerchant.Sounds
     public struct SoundScene
     {
         public string Name;
+        /// <summary>The part of a place that has a tune of its own; so far only Pearlmere has parts.</summary>
+        public string Part;
         public float Hour;
         public bool InHouse;
         public int Floor;
@@ -54,7 +56,7 @@ namespace FantasyMerchant.Sounds
         public const string ShopPrefix = "ShopInterior_";
         public const float Evening = 19f, Morning = 6f;
 
-        public static readonly string[] Airs = { "mist_air", "flood_street", "wind", "leaves", "falls", "brook", "waves", "rain", "rain_hard", "storm", "snow", "crickets", "cave", "fire", "sea_waves", "sea_gale" };
+        public static readonly string[] Airs = { "mist_air", "flood_street", "wind", "leaves", "falls", "brook", "waves", "rain", "rain_hard", "storm", "snow", "crickets", "cave", "fire", "sea_waves", "sea_gale", "deep_air" };
 
         public static bool IsNight(float hour) => hour >= Evening || hour < Morning;
 
@@ -75,6 +77,7 @@ namespace FantasyMerchant.Sounds
                 "LakeZone" or "OpenSea" => "lake",
                 "Barn" => now.Night ? "home_night" : "barn",
                 "Dungeon" => Floor(now.Floor),
+                "Pearlmere" => now.Part switch { "hall" => "pearl_hall", "old" => "pearl_old", "grey" => "pearl_grey", _ => now.Night ? "pearl_night" : "pearl_day" },
                 _ => now.Shop ? Shop(now.Name.Substring(ShopPrefix.Length)) : null,
             };
         }
@@ -102,6 +105,7 @@ namespace FantasyMerchant.Sounds
         public static float Air(string id, in SoundScene now, in SoundAround near)
         {
             if (now.Told || now.Name == null) return 0f;
+            if (now.Name == "Pearlmere") return id == "deep_air" ? now.Part == "hall" ? .45f : 1f : 0f;
             if (now.Dungeon)
                 return id switch
                 {
@@ -148,6 +152,7 @@ namespace FantasyMerchant.Sounds
             LakeNight = { new(26f, .5f, "gull_far"), new(24f, .4f, "seal_low"), new(12f, .4f, "frog") },
             SeaDay = { new(17f, .8f, "sea_gulls"), new(13f, .5f, "gull_far") },
             Offshore = { new(31f, .35f, "gull_far") },
+            UnderTheSea = { new(17f, .30f, "bubbles"), new(71f, .30f, "whale") },
             Underground = { new(4.6f, .8f, "drip", "drip_low"), new(7.5f, .4f, "drip", "drip_low") },
             Quiet = Array.Empty<SoundCall>();
 
@@ -156,6 +161,7 @@ namespace FantasyMerchant.Sounds
         {
             if (now.Told) return Quiet;
             if (now.Dungeon) return now.Floor is 5 or 6 ? Quiet : Underground;
+            if (now.Name == "Pearlmere") return now.Part == "hall" ? Quiet : UnderTheSea;
             if (!now.Outdoors || near.Rain > .5f || near.Snow > .5f) return Quiet;
             return now.Name switch
             {

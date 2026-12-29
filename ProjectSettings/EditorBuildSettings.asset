@@ -71,6 +71,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/OpenSea.unity
     guid: cd9d736b991f4b1d9ce24586def58bf4
+  - enabled: 1
+    path: Assets/Scenes/Pearlmere.unity
+    guid: af7729c7af874328b4850a9ab834fa90
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

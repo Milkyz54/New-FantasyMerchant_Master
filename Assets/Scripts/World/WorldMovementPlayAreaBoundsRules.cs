@@ -42,7 +42,13 @@ namespace FantasyMerchant.World
 
             if (string.Equals(sceneName, Sea.SeaNow.Scene, System.StringComparison.OrdinalIgnoreCase))
             {
-                bounds = Sea.SeaBoat.DeckBounds(Sea.SeaVoyage.Side);
+                bounds = Sea.SeaBoat.Room;
+                return true;
+            }
+
+            if (string.Equals(sceneName, Pearlmere.PearlCity.Scene, System.StringComparison.OrdinalIgnoreCase))
+            {
+                bounds = Pearlmere.PearlMap.PlayArea;
                 return true;
             }
 

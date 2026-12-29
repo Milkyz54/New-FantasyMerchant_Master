@@ -27,9 +27,11 @@ namespace FantasyMerchant.World
 
         public int Count => lights.Count;
 
-        public static void On(SpriteRenderer picture, string id)
+        public static void On(SpriteRenderer picture, string id) => With(picture, WorldArt.Lamps(id));
+
+        /// <summary>The same for a picture from a sheet that only one place has.</summary>
+        public static void With(SpriteRenderer picture, IReadOnlyList<Lamp> lamps)
         {
-            IReadOnlyList<Lamp> lamps = WorldArt.Lamps(id);
             bool known = picture.TryGetComponent<WorldGlow>(out var glow);
             if (!Application.isPlaying || (lamps.Count == 0 && !known)) return;
             if (!known) glow = picture.gameObject.AddComponent<WorldGlow>();

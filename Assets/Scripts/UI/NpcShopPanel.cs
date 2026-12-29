@@ -536,9 +536,11 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            bool tide = activeMerchantKind == NpcMerchantShopKind.NolandFishingShop && AddTideRows();
             List<(string id, int qty, string sortKey)> rows = NpcShopHeroBagSellBridge.CollectSellRows();
             if (rows.Count == 0)
             {
+                if (tide) return;
                 AddSellPlaceholderRow("Nothing to sell from hero bag (I) right now.");
                 return;
             }
@@ -548,6 +550,31 @@ namespace FantasyMerchant.UI
                 (string id, int qty, _) = rows[i];
                 AddSellRow(id, qty);
             }
+        }
+
+        // What came out of The Long Blue, which only Noland buys (Sea/SeaMarket.cs). True when there was any.
+        private bool AddTideRows()
+        {
+            List<(Sea.SeaFish fish, int count)> catches = Sea.SeaMarket.InBag();
+            int litter = Sea.SeaMarket.Litter();
+            if (catches.Count == 0 && litter == 0) return false;
+            Text purse = PixelUi.Label(scrollContent, "TidePurse", Sea.SeaMarket.PurseLine(), PixelUi.BodyText, PixelUi.InkGold, TextAnchor.MiddleCenter);
+            purse.gameObject.AddComponent<LayoutElement>().minHeight = 44f;
+            void Row(string id, string title, string price, string detail, string button, PixelUi.Skin skin, System.Func<bool> deal) =>
+                AddRow("TideRow_" + id + button, id, title, price, PixelUi.InkGold, detail, button, skin, id).onClick.AddListener(() =>
+                {
+                    if (!deal()) return;
+                    RefreshHeaderTexts();
+                    RebuildRows();
+                });
+            foreach (var (fish, count) in catches)
+            {
+                Row(fish.Id, ResolveSellRowSortKey(fish.Id), $"{fish.Price:N0}", $"each · {count} in the bag", "Sell", PixelUi.Skin.Gold, () => Sea.SeaMarket.TrySell(fish.Id));
+                if (fish == Sea.SeaFish.All[0] && count >= Sea.SeaMarket.KelpForSilver)
+                    Row(fish.Id, Sea.SeaWords.KelpTrade, "", Sea.SeaWords.KelpTradeLine, Sea.SeaWords.Trade, PixelUi.Skin.Green, Sea.SeaMarket.TradeKelp);
+            }
+            if (litter > 0) Row(Sea.SeaFish.Litter[2].Id, Sea.SeaWords.LitterTrade, "", string.Format(Sea.SeaWords.LitterTradeLine, litter), Sea.SeaWords.Trade, PixelUi.Skin.Green, Sea.SeaMarket.TradeLitter);
+            return true;
         }
 
         private void AddSellPlaceholderRow(string message)

@@ -195,3 +195,27 @@ plum_eaves,noise,0.51,1.6644,Bronze chimes under the eaves
 sea_waves,air,0.50,27.0000,Open water under a boat
 sea_gale,air,0.52,24.0000,Gale over the open sea
 sea_gulls,noise,0.40,6.5000,Gulls over an island
+pearl_day,tune,0.58,74.2857,Pearlmere by day
+pearl_night,tune,0.60,76.3636,Pearlmere by night
+pearl_hall,tune,0.55,66.3158,Tide Palace
+pearl_old,tune,0.55,72.0000,The drowned street of Aurethia
+pearl_grey,tune,0.52,46.6667,Pearlmere without its blue
+pearl_song,piece,0.80,11.0000,"She sings, and somebody at the rail sings the other part"
+pearl_dive,piece,0.85,22.5000,"Down, hand in hand, to the drowned street"
+pearl_gate,piece,0.90,20.0000,The Sea Gate opens and the city lights its windows
+pearl_eye,piece,0.85,12.0000,What lies under the city opens one eye
+pearl_page,piece,0.80,11.0000,"The page writes, and nobody holds the pen"
+pearl_rise,piece,0.88,17.0000,The night on which the lake stood up
+pearl_home,piece,0.90,18.0000,"The gate stands open, and Fathom goes home"
+pearl_lull,piece,0.88,18.0000,"Everybody sings, and she sleeps because she wants to"
+pearl_loaf,piece,0.85,15.5000,"One loaf, please"
+pearl_back,piece,0.85,4.2000,What was sold comes back
+joy_catch,piece,0.85,6.8182,"A good fish, held up high"
+deep_air,air,0.34,26.0000,"Deep water, slowly breathing"
+pearl_note,noise,0.55,1.3841,One note of the lullaby
+crust,noise,0.60,0.6847,A crust that cracks as it should
+whale,noise,0.72,5.0000,The song of somebody very large
+ink,noise,0.50,1.3988,A pen that nobody holds
+pearl_bell,noise,0.62,4.5391,The bell of the city
+hush,noise,0.70,3.0000,All lamps go out
+song_far,noise,0.60,6.4000,Far away somebody sings

@@ -88,6 +88,7 @@ namespace FantasyMerchant.Sounds
             if (clock) Scene.Hour = clock.Hour + clock.Minute / 60f;
             Scene.InHouse = Scene.Name == "Main" && HouseInteriorManager.Instance && HouseInteriorManager.Instance.IsInsideHouse;
             Scene.Floor = Scene.Dungeon && DungeonSystem.Instance ? DungeonSystem.Instance.CurrentFloor : 0;
+            Scene.Part = Pearlmere.PearlCity.Live ? Pearlmere.PearlCity.Live.Part : null;
             Scene.BossMet = false;
             foreach (BossMeeting meeting in Object.FindObjectsByType<BossMeeting>(FindObjectsSortMode.None)) Scene.BossMet |= meeting.Met && Stands(meeting);
             Scene.RaidBoss = Scene.Name is "CityIndoor" or "Main" && Object.FindFirstObjectByType<RaidBossEnemy>() is { RemainingHp: > 0f };

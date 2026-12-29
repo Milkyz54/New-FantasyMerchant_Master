@@ -214,6 +214,11 @@
     { "id": "FEST_05", "nameEn": "LED Strip", "category": "festival_lights", "price": 350, "autoLamp": true, "isTv": false, "isWardrobe": false },
     { "id": "FEST_06", "nameEn": "Christmas Lights", "category": "festival_lights", "price": 500, "autoLamp": true, "isTv": false, "isWardrobe": false },
     { "id": "FEST_07", "nameEn": "Paper Lanterns", "category": "festival_lights", "price": 380, "autoLamp": true, "isTv": false, "isWardrobe": false },
-    { "id": "FEST_08", "nameEn": "Firefly Lights", "category": "festival_lights", "price": 600, "autoLamp": true, "isTv": false, "isWardrobe": false }
+    { "id": "FEST_08", "nameEn": "Firefly Lights", "category": "festival_lights", "price": 600, "autoLamp": true, "isTv": false, "isWardrobe": false },
+    { "id": "MER_01", "nameEn": "Coral Chair", "category": "pearl", "price": 480, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "MER_02", "nameEn": "Kelp Curtain", "category": "pearl", "price": 360, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "MER_03", "nameEn": "Bubble Jar", "category": "pearl", "price": 240, "autoLamp": true, "isTv": false, "isWardrobe": false },
+    { "id": "MER_04", "nameEn": "Whale Song Bell", "category": "pearl", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "MER_05", "nameEn": "Lullaby Shell", "category": "pearl", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false }
   ]
 }

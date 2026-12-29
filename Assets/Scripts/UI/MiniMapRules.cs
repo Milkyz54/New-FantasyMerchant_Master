@@ -7,6 +7,22 @@ using UnityEngine;
 namespace FantasyMerchant.UI
 {
     /// <summary>
+    /// Tells the small map what the objects of a scene can not: at sea the boat lies still and the water goes by, and in fog only the
+    /// near part of a chart is worth anything.
+    /// </summary>
+    public interface IMiniMapGuide
+    {
+        /// <summary>Where the hero is, in the units of the map's land.</summary>
+        Vector2 Hero { get; }
+
+        /// <summary>What is marked besides the zone's own gates, each under a name of its own.</summary>
+        IEnumerable<(string Name, string Mark, Vector2 At)> Marks { get; }
+
+        /// <summary>How many units around the hero can be read on the map; 0 is all of it.</summary>
+        float Sight { get; }
+    }
+
+    /// <summary>
     /// What the small map in the corner shows: which zone has which picture (Doc/Dev/PixelArt/maps.py), how a place in the world
     /// falls on it, and what is marked. Rooms have no map.
     /// </summary>
@@ -25,12 +41,19 @@ namespace FantasyMerchant.UI
             /// <summary>Objects of the scene that are marked, each with its mark.</summary>
             public readonly (string Object, string Mark)[] Gates;
 
+            /// <summary>The picture that shows where the hero is: the hero's own mark, or the boat at sea.</summary>
+            public readonly string Hero;
+
             public Zone(string title, string picture, Vector2 middle, params (string, string)[] gates)
+                : this(title, picture, new Rect(middle - new Vector2(DotsWide, DotsHigh) * (UnitsPerDot * .5f), new Vector2(DotsWide, DotsHigh) * UnitsPerDot), "map_hero", gates) { }
+
+            /// <summary>A zone whose picture has a scale of its own.</summary>
+            public Zone(string title, string picture, Rect land, string hero, params (string, string)[] gates)
             {
                 Title = title;
                 Picture = picture;
-                Vector2 size = new Vector2(DotsWide, DotsHigh) * UnitsPerDot;
-                Land = new Rect(middle - size * .5f, size);
+                Land = land;
+                Hero = hero;
                 Gates = gates;
             }
         }
@@ -41,6 +64,8 @@ namespace FantasyMerchant.UI
             ["CityIndoor"] = new("Market", "PixelArt/Map_City", CityIndoorCommercialZoneLayoutRules.ZoneCenter, ("CityExitDoor", "map_home")),
             ["ForestZone"] = new("Forest", "PixelArt/Map_Forest", ForestHillLayoutRules.ZoneCenter, ("ForestExitPortal", "map_home"), ("DungeonGate", "map_dungeon"), ("LakeZoneGate", "map_lake")),
             ["LakeZone"] = new("Lake", "PixelArt/Map_Lake", LakeHillLayoutRules.ZoneCenter, ("LakeForestExitGate", "map_forest")),
+            [Sea.SeaNow.Scene] = new("The Long Blue", "PixelArt/Map_Sea", Sea.SeaMap.Painted, "map_boat"),
+            [Pearlmere.PearlCity.Scene] = new("Pearlmere", "PixelArt/Map_Pearl", Pearlmere.PearlMap.Painted, "map_hero"),
         };
 
         public static bool TryZone(string scene, out Zone zone) => Zones.TryGetValue(scene ?? string.Empty, out zone);
@@ -54,6 +79,24 @@ namespace FantasyMerchant.UI
 
         /// <summary>False while the hero is somewhere the map does not show, like a room that lies apart from its zone.</summary>
         public static bool Shows(Rect land, Vector2 world) => world.x > land.xMin - 4f && world.x < land.xMax + 4f && world.y > land.yMin - 4f && world.y < land.yMax + 4f;
+
+        private static readonly Color32 Fog = new(206, 218, 226, 255);
+
+        /// <summary>
+        /// Fog over a map: nothing around the hero, and from there on more of it in steps, dot by dot, until only white is left.
+        /// </summary>
+        public static void Haze(Color32[] dots, int wide, int high, Rect land, Vector2 hero, float sight)
+        {
+            float perX = land.width / wide, perY = land.height / high;
+            for (int y = 0; y < high; y++)
+                for (int x = 0; x < wide; x++)
+                {
+                    float dx = land.xMin + (x + .5f) * perX - hero.x, dy = land.yMin + (y + .5f) * perY - hero.y;
+                    float thick = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy) / sight - 1f) * 4f;
+                    int step = (int)thick + ((x + y) % 2 == 0 && thick % 1f > .5f ? 1 : 0);
+                    dots[y * wide + x] = new Color32(Fog.r, Fog.g, Fog.b, (byte)(Mathf.Min(step, 4) * 57));
+                }
+        }
 
         // ---- the floors of the dungeon ----------------------------------------------------------------------------------------------
 
