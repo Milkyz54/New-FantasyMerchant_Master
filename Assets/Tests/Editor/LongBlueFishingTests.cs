@@ -245,11 +245,43 @@ namespace FantasyMerchant.Tests.Editor
             Assert.Greater(best, rare);
         }
 
+        private static FoodCraftRecipeJson[] SeaDishes() =>
+            JsonUtility.FromJson<FoodCraftRecipeListJson>(Resources.Load<TextAsset>("Data/FoodCraftRecipes").text).recipes.Where(one => one.id.StartsWith("FD-SEA")).ToArray();
+
+        private static ItemDbEntry Item(string id)
+        {
+            Assert.IsTrue(ItemDatabase.TryGetItem(id, out ItemDbEntry item), id);
+            return item;
+        }
+
+        [Test]
+        public void TheKitchen_KnowsFourDishesOfSeaFish_ForEatingMoreThanForSelling()
+        {
+            ItemDatabase.EnsureLoaded();
+            var dishes = SeaDishes();
+            CollectionAssert.AreEqual(new[] { "sea_sardine", "sea_shrimp", "sea_squid", "sea_crab" }, dishes.Select(one => one.inputs[0].itemId));
+            Assert.AreEqual("GrilledFish", dishes[0].outputItemId, "the sardine takes the place of the fish in a dish that was there before");
+            foreach (var dish in dishes)
+            {
+                Assert.IsTrue(NpcCraftFoodCraftRecipeRules.IsFoodRecipeId(dish.id), "on the Food page of the bench");
+                var item = Item(dish.outputItemId);
+                Assert.IsTrue(HeroFoodHeroBagEatBridge.IsEdibleFood(item.id) && item.hpBonus + item.staminaBonus >= 20, item.id + " does its eater good");
+                Assert.IsTrue(WorldArt.Has("i_" + item.id), "no picture of " + item.id);
+                int fish = dish.inputs.Sum(part => (SeaFish.Of(part.itemId)?.Price ?? 0) * part.qty), rest = dish.inputs.Sum(part => SeaFish.Of(part.itemId) != null ? 0 : Mathf.Max(Item(part.itemId).sellPrice, Item(part.itemId).npcBuyPrice) * part.qty);
+                Assert.Less(item.sellPrice, fish + rest, item.id + ": as long as Noland can pay, the fish itself is worth more");
+                Assert.Greater(item.sellPrice, rest, item.id + ": and when he cannot, it is worth the salt");
+                CollectionAssert.IsNotEmpty(RecipeBookSources.Of(dish.inputs[0].itemId), "the recipe book says where it bites");
+            }
+        }
+
         [Test]
         public void TheSeaAndTheCityBelow_BringLessThanAFifthOfADaysIncome()
         {
-            // A day in the town brings about 6,000 G. Somebody who fishes twenty times on every day on which the boat comes, sells the dearest first
-            // and empties Ottoline's purse with every tide, is the best case.
+            // A day in the town brings about 6,000 G. Somebody who fishes twenty times on every day on which the boat comes, sells the dearest first,
+            // cooks what Noland cannot pay, and empties Ottoline's purse with every tide, is the best case.
+            ItemDatabase.EnsureLoaded();
+            var kitchen = SeaDishes().Select(dish => (Fish: SeaFish.Of(dish.inputs[0].itemId).Price, Of: dish.inputs[0].qty,
+                Gain: Item(dish.outputItemId).sellPrice - dish.inputs.Skip(1).Sum(part => Mathf.Max(Item(part.itemId).sellPrice, Item(part.itemId).npcBuyPrice) * part.qty))).ToArray();
             const int Days = 6000, Casts = 20;
             const float Fifth = 1200f;
             var skies = (SkyKind[])Enum.GetValues(typeof(SkyKind));
@@ -269,12 +301,18 @@ namespace FantasyMerchant.Tests.Editor
                         var water = Water(sky, 8f + 14f * i / Casts, (SeasonType)(day / 40 % 4), places[dice.Next(places.Length)], 0, dice.Next(6) == 0, dice.Next(4) == 0, day % 7 == 0);
                         caught.Add(SeaFishRules.Pick(water, .2f, () => (float)dice.NextDouble()).Price);
                     }
+                    var left = new List<int>();
                     foreach (int price in caught.OrderByDescending(price => price))
                     {
-                        if (!SeaMarket.CanPay(log, day, power, price)) continue;
+                        if (!SeaMarket.CanPay(log, day, power, price))
+                        {
+                            left.Add(price);
+                            continue;
+                        }
                         SeaMarket.Paid(log, day, power, price);
                         gold += price;
                     }
+                    foreach (var dish in kitchen) gold += left.Count(price => price == dish.Fish) / dish.Of * dish.Gain;
                 }
                 float sea = gold / (float)Days, city = FantasyMerchant.Pearlmere.PearlRules.Purse(power) / (float)FantasyMerchant.Pearlmere.PearlRules.Week;
                 TestContext.WriteLine($"power {power}: the sea {sea:0} G, the city {city:0} G a day");

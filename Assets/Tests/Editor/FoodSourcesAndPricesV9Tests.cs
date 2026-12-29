@@ -82,6 +82,7 @@ namespace FantasyMerchant.Tests.Editor
                 have.Add(FarmGatherRules.GetSpec(kind).OutputItemId);
             }
 
+            have.UnionWith(FantasyMerchant.Sea.SeaFish.All.Select(fish => fish.Id));     // The Long Blue
             have.UnionWith(new[] { FarmGatherRareDropRules.IronOreId, FarmGatherRareDropRules.RareWoodId, FarmGatherRareDropRules.SpecialFiberId });
 
             for (int roll = 0; roll < 100; roll++)                       // rainy-season mushrooms, as they land in the bag
@@ -168,6 +169,7 @@ namespace FantasyMerchant.Tests.Editor
         /// <summary>Plan §6.1 counts what the parts sell for; salt and water only come from the shop, so at what they cost.</summary>
         private static int PartValue(string itemId)
         {
+            if (FantasyMerchant.Sea.SeaFish.Of(itemId) is { } fish) return fish.Price;     // only Noland buys these, and he has his own list
             ItemDbEntry e = Item(itemId);
             return e.sellPrice > 0 && itemId != "Water" ? e.sellPrice : e.npcBuyPrice;
         }

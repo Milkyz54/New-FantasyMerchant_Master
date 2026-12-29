@@ -2494,7 +2494,10 @@
     {"id": "sea_oyster", "docId": "LB-F24", "nameTh": "หอยมุกราชา", "nameEn": "King Pearl Oyster", "category": "fish", "rarity": "Legendary", "sellPrice": 0, "stackable": true, "maxStack": 99},
     {"id": "sea_invoice", "docId": "LB-T01", "nameTh": "ใบแจ้งหนี้เปียก", "nameEn": "Soggy Invoice", "category": "material", "rarity": "Common", "sellPrice": 0, "stackable": true, "maxStack": 99},
     {"id": "sea_tin", "docId": "LB-T02", "nameTh": "กระป๋องบุบ", "nameEn": "Dented Tin", "category": "material", "rarity": "Common", "sellPrice": 0, "stackable": true, "maxStack": 99},
-    {"id": "sea_boot", "docId": "LB-T03", "nameTh": "รองเท้าข้างขวา", "nameEn": "Right Boot", "category": "material", "rarity": "Common", "sellPrice": 0, "stackable": true, "maxStack": 99}
+    {"id": "sea_boot", "docId": "LB-T03", "nameTh": "รองเท้าข้างขวา", "nameEn": "Right Boot", "category": "material", "rarity": "Common", "sellPrice": 0, "stackable": true, "maxStack": 99},
+    {"id": "LanternShrimpTempura", "docId": "FD-SEA02", "nameTh": "เทมปุระกุ้งถือโคม", "nameEn": "Lantern Shrimp Tempura", "category": "food_stamina", "sellPrice": 60, "staminaBonus": 20},
+    {"id": "PebbleSquidRings", "docId": "FD-SEA03", "nameTh": "หมึกวงก้อนกรวดผัดพริก", "nameEn": "Pebble Squid Rings", "category": "food", "sellPrice": 70, "hpBonus": 15, "staminaBonus": 15},
+    {"id": "GrumbleCrabSoup", "docId": "FD-SEA04", "nameTh": "ซุปปูขี้บ่น", "nameEn": "Grumble Crab Soup", "category": "food_hp", "sellPrice": 95, "hpBonus": 45}
   ],
   "buffs": [
     {
