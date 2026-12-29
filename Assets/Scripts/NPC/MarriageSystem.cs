@@ -31,7 +31,7 @@ namespace FantasyMerchant.NPC
         private static readonly string[] KnownNpcIds = new[]
         {
             "niko", "puri", "marisa", "marin", "namisa",
-            "ayumi", "astra", "rawin", "set", "mawinie"
+            "ayumi", "astra", "rawin", "set", "mawinie", "plum_lian", "plum_jun", "plum_yushan"
         };
 
         public static MarriageSystem Instance { get; private set; }

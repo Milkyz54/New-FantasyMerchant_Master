@@ -75,6 +75,7 @@ namespace FantasyMerchant.UI
         private void SpeakName()
         {
             if(!book.Solved(6))return;
+            if(Account.Closed&&!Account.Name){if(world.LakeHour)RevealEnd(false);else FinalPage();return;}
             SceneArt("sealMirror","...","Corin?");
             SealBack(SealPage);
             ActionAt("Call","Corin?",635,403,610,()=>

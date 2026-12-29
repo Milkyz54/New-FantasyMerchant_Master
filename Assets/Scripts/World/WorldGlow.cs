@@ -85,7 +85,8 @@ namespace FantasyMerchant.World
                 bool fire = lamp.Kind == 'f';
                 float t = Time.time * (fire ? 7f : 1.3f) + beat + i * 1.7f;
                 float flicker = 1f + (fire ? .16f : .04f) * (Mathf.PerlinNoise(t, i) * 2f - 1f);
-                Color tone = Tone(lamp.Kind);
+                Color tone = !fire && FantasyMerchant.Story.FinalRewards.Current?.Result==FantasyMerchant.Story.Settlement.Pay
+                    ? new Color(1f,.82f,.31f) : Tone(lamp.Kind);
                 tone.a = Strength(fire, dark) * flicker * picture.color.a;
                 light.color = tone;
                 light.transform.localScale = Vector3.one * (lamp.Radius * Reach(fire, dark));

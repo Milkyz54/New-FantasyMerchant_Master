@@ -37,7 +37,7 @@ namespace FantasyMerchant.UI
             if(red && !f.SawMoon(Day) || !away && f.Date<Day)
             {
                 var old=f.Copy();
-                bool busy=journal.Third.Witch(Day)||journal.Third.Mermaid(Day)||journal.Wagon.Arrives(Day);
+                bool busy=journal.Third.Witch(Day)||journal.Third.Mermaid(Day)||journal.Wagon.ReservesEvening(Day,journal);
                 if(f.Dawn(Day,busy,red,new System.Random(unchecked(104729*Day+83*journal.FirstWagonDay)).Next(100)) &&
                    f.Coming(Day) && !Save())
                 {

@@ -109,6 +109,7 @@ namespace FantasyMerchant.NPC
             }
 
             npcDataById.Clear();
+            PlumCourt.Register(npcDataById);
             TextAsset ta = Resources.Load<TextAsset>("Data/NPCData");
             if (ta == null || string.IsNullOrWhiteSpace(ta.text))
             {

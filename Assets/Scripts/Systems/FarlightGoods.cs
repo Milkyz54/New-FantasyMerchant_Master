@@ -42,7 +42,7 @@ namespace FantasyMerchant.Story
             var save=UnityEngine.Object.FindFirstObjectByType<SaveSystem>();
             if(!save) return 0;
             var book=DebtSaveBridge.Current(save);
-            return book.Third.FishingBonus(DailyCycleSystem.Instance.TotalDaysElapsed+1,book.Visit.Stock.tideDay);
+            return FantasyMerchant.NPC.PlumCourt.Tide(book.Third.FishingBonus(DailyCycleSystem.Instance.TotalDaysElapsed+1,book.Visit.Stock.tideDay));
         }
         public FarlightGoods Copy()
         {
