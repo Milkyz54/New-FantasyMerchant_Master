@@ -83,6 +83,7 @@ playable set:
   orange farm, pet, wedding, ape loan)
 - **Dungeon** — `Dungeon`
 - **Open sea** — `OpenSea`, reached by the boat at the end of the pier in `LakeZone`
+- **Undersea city** — `Pearlmere`, reached with Nerissa from Mermaid Shoal in `OpenSea`, later also from the pier in `LakeZone`
 
 `SampleScene` is removed from runtime flow.
 
