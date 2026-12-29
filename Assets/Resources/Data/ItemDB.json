@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "source": "GameData_FarmAndCraft.md",
   "items": [
+    {"id": "CrimsonJuice", "nameEn": "Crimson Grape Concentrate", "category": "material", "sellPrice": 420},
     {"id": "Moonseed", "nameEn": "Moonseed", "category": "seed", "sellPrice": 0},
     {"id": "Moonflower", "nameEn": "Moonflower", "category": "crop_harvest", "sellPrice": 0},
     {"id": "InscriptionShard", "nameEn": "Inscription Shard", "category": "material", "sellPrice": 300},

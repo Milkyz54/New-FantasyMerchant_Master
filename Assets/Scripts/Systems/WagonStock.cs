@@ -48,6 +48,15 @@ namespace FantasyMerchant.Story
             return bags && bags.TryAddItem(hero,id,1);
         }
 
+        internal bool Deliver(string id)
+        {
+            if(Give(id))return true;
+            if(!store || store.GetCount(id)==int.MaxValue)return false;
+            storeTouched=true;
+            store.AddItem(id,1);
+            return true;
+        }
+
         public bool Commit(bool success) => keep=success;
         public void Dispose()
         {

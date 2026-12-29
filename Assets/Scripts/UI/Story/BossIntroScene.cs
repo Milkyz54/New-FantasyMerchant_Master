@@ -73,8 +73,9 @@ namespace FantasyMerchant.UI
             flash = PixelUi.Box(front.transform, "Flash", Color.clear);
             top = PixelUi.Frame(front.transform, "BarTop", PixelUi.Skin.Plaque);
             low = PixelUi.Frame(front.transform, "BarLow", PixelUi.Skin.Plaque);
-            board = Sign(front.transform, "Board", PixelUi.Skin.Plaque, BoardWidth, BoardHeight, BoardLow);
-            titleText = PixelUi.Label(board.transform, "Title", BossIntroRules.Title(id), PixelUi.HeadText, PixelUi.Cream, TextAnchor.MiddleCenter);
+            bool speaks=FantasyMerchant.Story.FourthPage.LichSpeech(id);
+            board = Sign(front.transform, "Board", PixelUi.Skin.Plaque, speaks?900f:BoardWidth, BoardHeight, BoardLow);
+            titleText = PixelUi.Label(board.transform, "Title", speaks?"You have the date. Now read what fell due.":BossIntroRules.Title(id), speaks?24:PixelUi.HeadText, PixelUi.Cream, TextAnchor.MiddleCenter);
             PixelUi.Stretch(titleText.rectTransform, 12f, 12f, 12f, 4f);
             ribbon = Sign(front.transform, "Ribbon", PixelUi.Skin.Ribbon, RibbonWidth, RibbonHeight, RibbonLow);
             nameText = PixelUi.Label(ribbon.transform, "Name", string.Empty, PixelUi.TitleText * 3 / 2, new Color(1f, .86f, .46f), TextAnchor.MiddleCenter);

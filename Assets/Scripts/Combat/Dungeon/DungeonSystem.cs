@@ -467,6 +467,8 @@ namespace FantasyMerchant.Combat.Dungeon
 
             if (enemy.FloorBoss != null)
             {
+                if(isDungeonScene && currentFloor==7)
+                    FantasyMerchant.Story.FourthPage.Fallen(enemy.FloorBoss.Floor,enemy.FloorBoss.Id);
                 DropBossLoot(enemy.FloorBoss, enemy.transform.position);
                 return;
             }

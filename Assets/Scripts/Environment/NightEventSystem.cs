@@ -78,12 +78,18 @@ namespace FantasyMerchant.Environment
 
         public float GetDungeonStatMultiplier()
         {
-            return IsBloodMoonActive ? BloodMoonDungeonStatMultiplier : 1f;
+            return DungeonScale(IsBloodMoonActive,false);
         }
 
         public float GetDropMultiplier()
         {
-            return IsBloodMoonActive ? BloodMoonDropMultiplier : 1f;
+            return DungeonScale(IsBloodMoonActive,true);
+        }
+
+        internal static float DungeonScale(bool blood,bool loot)
+        {
+            if(!blood && !FantasyMerchant.Story.FourthPage.PactToday())return 1f;
+            return loot?BloodMoonDropMultiplier:BloodMoonDungeonStatMultiplier;
         }
 
         public void ForceEventForTests(NightEventType eventType)

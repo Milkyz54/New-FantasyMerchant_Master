@@ -813,6 +813,89 @@ namespace FantasyMerchant.Tests.PlayMode
                 }
                 finally { power.SetTierForTesting(tier); SceneManager.SetActiveScene(main); }
                 yield return SceneManager.UnloadSceneAsync(city);
+                OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                OnboardingSaveBridge.MarkWelcomeSeen();
+                OnboardingTitleScreenModal.Hide(); WelcomeModal.Hide();
+                if(home.IsInsideHouse)home.ExitHouse();
+                HouseInteriorPlayerPositionBridge.SnapPlayerToWorld(door.transform.position);
+                int sealedDay=runtime.Day;
+                var lich=FantasyMerchant.Combat.Dungeon.DungeonFloorBosses.For(7);
+                var arena=SceneManager.CreateScene("Dungeon");
+                var dungeon=FantasyMerchant.Combat.Dungeon.DungeonSystem.Instance;
+                bool temporary=!dungeon;
+                if(temporary)dungeon=new GameObject("ArchiveQA").AddComponent<FantasyMerchant.Combat.Dungeon.DungeonSystem>();
+                var floorField=dungeon.GetType().GetField("currentFloor",BindingFlags.Instance|BindingFlags.NonPublic);
+                int originalFloor=dungeon.CurrentFloor;
+                try
+                {
+                    SceneManager.SetActiveScene(arena);
+                    floorField.SetValue(dungeon,7);
+                    var enemyObject=Object.Instantiate(Resources.Load<GameObject>("Prefabs/Enemies/BasicEnemy"));
+                    var foe=enemyObject.GetComponent<SimpleEnemy>();
+                    foe.BecomeFloorBoss(lich);
+                    foe.TakeDamage(Mathf.CeilToInt(lich.Hp)+1);
+                    Assert.True(runtime.Book.Has(DebtClue.Signature));
+                    Assert.False(runtime.Book.HasPage(4));
+                }
+                finally
+                {
+                    SceneManager.SetActiveScene(main);
+                    floorField.SetValue(dungeon,originalFloor);
+                    if(temporary)Object.Destroy(dungeon.gameObject);
+                }
+                yield return SceneManager.UnloadSceneAsync(arena);
+                DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(sealedDay);
+                clock.SetHourSilently(20);
+                yield return null;yield return null;
+                Assert.True(runtime.Book.Fourth.Coming(runtime.Day));
+                Assert.IsNotNull(GameObject.Find("RibbonBat"));
+                Click("JournalButton");Click("Count");yield return Picture("Valerian");
+                SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                Click("Invite");ErrorModalController.Hide();
+                Assert.False(runtime.Book.HasPage(4));
+                yield return null;
+                Click("Invite");Assert.True(runtime.Book.HasPage(4));
+                Click("Back");Click("Business");Click("Deal3");Click("Agree");
+                yield return Picture("Lesson");Click("Close");
+                Assert.AreEqual(1,runtime.Book.Fourth.Lessons);
+                yield return null;yield return null;
+                runtime.Book.Collect(DebtClue.Clerk,runtime.Day);
+                Click("JournalButton");Click("Ledger");Click("PageFour");
+                Click("File");Click("Read");yield return Picture("FirstSignature");Click("Back");
+                Click("Q6");Click("Pick10");Click("Pick11");Click("Answer3");
+                Assert.True(runtime.Book.Solved(6));Assert.False(runtime.Book.Fourth.Called);
+                Click("Name");Click("Call");yield return new WaitForSecondsRealtime(1.5f);
+                yield return Picture("Reply");Click("Close");
+                Assert.True(home.TryEnterHouseFromDoor(door.transform.position));
+                yield return null;yield return null;
+                Click("JournalButton");Click("Ledger");Click("PageFour");Click("Glass");
+                Click("Mirror2");yield return Picture("Mirror");Click("Close");
+                home.ExitHouse();
+                save.LoadGame();
+                Assert.True(runtime.Book.Fourth.Called);
+                OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                OnboardingSaveBridge.MarkWelcomeSeen();
+                OnboardingTitleScreenModal.Hide(); WelcomeModal.Hide();
+                HouseInteriorPlayerPositionBridge.SnapPlayerToWorld(door.transform.position);
+                int cellarDay=runtime.Day+1;
+                DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(cellarDay-1);
+                runtime.Book.Fourth.Dawn(cellarDay,false,true,99);
+                inventory.AddItem("Grape",10);
+                clock.SetHourSilently(21);
+                yield return null; yield return null;
+                Click("JournalButton");Click("Count");Click("Invite");Click("Business");Click("Deal1");Click("Agree");Click("Close");
+                Assert.AreEqual(cellarDay+12,runtime.Book.Fourth.Due);
+                DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(cellarDay+11);
+                clock.SetHourSilently(8);
+                yield return null; yield return null;
+                Click("JournalButton");Click("Count");Click("Delivery");
+                SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                Click("Take");ErrorModalController.Hide();
+                Assert.AreEqual(2,runtime.Book.Fourth.Bottles);
+                yield return null;
+                Click("Take");Click("Close");
+                Assert.Zero(runtime.Book.Fourth.Bottles);
+                Assert.AreEqual(2,FarmPlotHeroBagBridge.CountItem("CrimsonJuice")+inventory.GetCount("CrimsonJuice"));
             }
             finally
             {
