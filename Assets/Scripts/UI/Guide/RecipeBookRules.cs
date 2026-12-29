@@ -42,7 +42,7 @@ namespace FantasyMerchant.UI
         private static readonly (string mark, string title)[] FoodSections =
         {
             ("FC-HP", "Healing meals"), ("FC-ST", "Stamina meals"), ("FC-GN", "Light meals"), ("FC-ATK", "Stronger attack"), ("FC-DEF", "Stronger defense"),
-            ("FC-SPD", "Quicker feet"), ("FC-CR", "Critical hits"), ("FC-CB", "Feasts"), ("FD", "From the wild"),
+            ("FC-SPD", "Quicker feet"), ("FC-CR", "Critical hits"), ("FC-CB", "Feasts"), ("FD-SEA", "From the sea"), ("FD", "From the wild"),
         };
 
         private const string Everyone = "For every hero", Rings = "Rings", Tools = "Better tools", Decorations = "Farm decorations";

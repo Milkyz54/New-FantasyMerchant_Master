@@ -271,6 +271,7 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.Less(item.sellPrice, fish + rest, item.id + ": as long as Noland can pay, the fish itself is worth more");
                 Assert.Greater(item.sellPrice, rest, item.id + ": and when he cannot, it is worth the salt");
                 CollectionAssert.IsNotEmpty(RecipeBookSources.Of(dish.inputs[0].itemId), "the recipe book says where it bites");
+                Assert.AreEqual(item.id == "GrilledFish" ? "Healing meals" : "From the sea", RecipeBookRules.Find(item.id).Section, "and under which heading it stands");
             }
         }
 
