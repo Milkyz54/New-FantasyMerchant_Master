@@ -21,13 +21,13 @@ namespace FantasyMerchant.Sea
 
         private SeaFish fish;
         private int size;
-        private bool first, record, words;
+        private bool first, record, words, show;
         private float age, shut = -1f;
         private CanvasGroup look;
         private RectTransform stage, prize, title;
         private Image burst, splash, bubble;
         private RawImage hero;
-        private Text go;
+        private Text go, wake;
         private CanvasGroup card;
         private Sprite[] rays, drops, skins;
         private Texture2D awake, glad;
@@ -91,14 +91,17 @@ namespace FantasyMerchant.Sea
             var rt = paper.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, 0f);
             rt.anchoredPosition = new Vector2(150f, 36f);
-            rt.sizeDelta = new Vector2(980f, 218f);
+            rt.sizeDelta = new Vector2(980f, 254f);
             At(Label(paper.transform, "Name", fish.Name, TitleText, Ink), 44f, 22f, 640f, 50f);
             At(Label(paper.transform, "About", fish.About, 26, InkSoft), 44f, 76f, 892f, 40f);
             At(Label(paper.transform, "Size", string.Format(SeaWords.Long, size) + (record && !first ? "   " + SeaWords.Record : ""), 24, InkGold), 44f, 122f, 480f, 36f);
             At(Label(paper.transform, "Price", string.Format(SeaWords.Pays, fish.Price), 24, InkGold, TextAnchor.MiddleRight), 540f, 122f, 396f, 36f);
-            At(Label(paper.transform, "Book", string.Format(SeaWords.BookCount, SeaSaveBridge.Now.Fish.Known, SeaFish.Kinds) + (first ? "   " + SeaWords.New : ""), 24, first ? InkGreen : InkSoft), 44f, 160f, 560f, 36f);
+            At(Label(paper.transform, "Book", string.Format(SeaWords.BookCount, SeaSaveBridge.Now.Fish.Known, SeaFish.Kinds) + (first ? "   " + SeaWords.New : ""), 24, first ? InkGreen : InkSoft), 44f, 160f, 892f, 36f);
             go = Label(paper.transform, "Go", ShortcutKeys.Label("E") + "  " + SeaWords.GoOn, 24, InkSoft, TextAnchor.MiddleRight);
-            At(go, 640f, 160f, 296f, 36f);
+            At(go, 500f, 200f, 436f, 36f);
+            // There is somebody aboard one can show it to. He does not open his eyes for it.
+            wake = Label(paper.transform, "Wake", ShortcutKeys.Label("F") + "  " + SeaWords.ShowWake, 24, InkSoft);
+            At(wake, 44f, 200f, 436f, 36f);
             Fit();
             Move(0f);
             SoundHost.Noise("splash", .9f, 1.1f);
@@ -166,14 +169,23 @@ namespace FantasyMerchant.Sea
                 shut += dt;
                 look.alpha = 1f - Mathf.Clamp01(shut / .3f);
                 if (shut < .3f) return;
-                bool tell = first && words;
+                var said = new System.Collections.Generic.List<(string, string)>();
+                if (first && words || show) said.Add((SeaWords.You, SeaWords.HoldUp));
+                if (first && words) said.Add((SeaWords.Wake, SeaWords.WellDone));
+                if (show) said.Add((SeaWords.Wake, SeaWords.Shown(fish.Art)));
                 Close();
-                if (tell) SeaTalk.Play(null, (SeaWords.You, SeaWords.HoldUp), (SeaWords.Wake, SeaWords.WellDone));
+                if (said.Count > 0) SeaTalk.Play(null, said.ToArray());
                 return;
             }
             look.alpha = Mathf.Clamp01(age / .22f);
             go.enabled = age > 1.4f && age % 1.2f < .8f;
+            wake.enabled = age > 1.4f;
             if (age < .5f) return;
+            if (ShortcutKeys.Down(KeyCode.F))
+            {
+                Show();
+                return;
+            }
             if (SeaTalk.Pressed || Input.GetKeyDown(KeyCode.Escape) || !first && age > Short + 1.4f) Turn();
         }
 
@@ -188,6 +200,15 @@ namespace FantasyMerchant.Sea
             }
             live.words = SeaSaveBridge.Now.Fish.joys++ == 0;
             live.shut = 0f;
+        }
+
+        /// <summary>Under the captain's nose with it, instead of straight back to the rail.</summary>
+        public static void Show()
+        {
+            if (!live || live.shut >= 0f) return;
+            live.age = Mathf.Max(live.age, 1.4f);
+            live.show = true;
+            Turn();
         }
 
         public static void Close()

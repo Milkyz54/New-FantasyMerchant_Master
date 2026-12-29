@@ -343,3 +343,38 @@ Pebble Squid Rings|香辣卵石鱿鱼圈|หมึกวงก้อนกรว
 Grumble Crab Soup|牢骚蟹汤|ซุปปูขี้บ่น|투덜게 수프|ぼやきガニのスープ|Sopa de cangrejo gruñón|Суп из краба-ворчуна|Mopperkrabsoep|Murrkrabbensuppe
 Fish from the boat, far out at sea|出海时在船上钓|ตกปลาบนเรือ ไกลออกไปกลางทะเล|먼바다에서 배를 타고 낚시|沖に出て船から釣る|Pesca desde el barco, mar adentro|Рыбачьте с лодки далеко в море|Vis vanaf de boot, ver op zee|Vom Boot aus angeln, weit draußen auf See
 From the sea|来自大海|จากทะเล|바다에서|海のめぐみ|Del mar|Из моря|Uit de zee|Aus dem Meer
+
+# What Noland builds of a fish that is kept (SeaMakings.cs)
+Jelly Lamp|水母灯|โคมแมงกะพรุน|해파리 램프|クラゲのランプ|Lámpara medusa|Лампа-медуза|Kwallenlamp|Quallenlampe
+Seahorse Carousel|海马旋转木马|ม้าหมุนม้าน้ำ|해마 회전목마|タツノオトシゴの回転木馬|Carrusel de caballitos de mar|Карусель с коньками|Zeepaardjescarrousel|Seepferdchen-Karussell
+Moon Ray Rug|月光鳐地毯|พรมกระเบนพระจันทร์|달가오리 러그|月エイのラグ|Alfombra de raya lunar|Ковёр «Лунный скат»|Maanrogkleed|Mondrochen-Teppich
+Nautilus Clock|鹦鹉螺时钟|นาฬิกาหอยงวงช้าง|앵무조개 시계|オウムガイの時計|Reloj nautilo|Часы-наутилус|Nautilusklok|Nautilus-Uhr
+Dancer’s Tank|舞者的鱼缸|ตู้ปลานางรำ|춤꾼의 어항|踊り子の水槽|Acuario de la bailarina|Аквариум танцовщицы|Aquarium van de danseres|Aquarium der Tänzerin
+Angler Lamp|鮟鱇灯|โคมปลาใต้ลึก|아귀 램프|アンコウのランプ|Lámpara de rape|Лампа-удильщик|Zeeduivellamp|Anglerfisch-Lampe
+Shark Shelf|鲨鱼架子|ชั้นวางฉลาม|상어 선반|サメの棚|Estante tiburón|Полка-акула|Haaienplank|Haifisch-Regal
+Star Map|星图|แผนที่ดาว|별 지도|星図|Mapa estelar|Карта звёзд|Sterrenkaart|Sternenkarte
+Coral Antlers|珊瑚鹿角|เขากวางปะการัง|산호 뿔|サンゴの角|Astas de coral|Коралловые рога|Koraalgewei|Korallengeweih
+Squid Umbrella|鱿鱼雨伞|ร่มปลาหมึก|오징어 우산|イカの傘|Paraguas calamar|Зонт-кальмар|Inktvisparaplu|Kalmar-Schirm
+Sunset Sails|夕阳之帆|ใบเรืออาทิตย์ตก|노을 돛|夕焼けの帆|Velas del ocaso|Закатные паруса|Zonsondergangzeilen|Abendrot-Segel
+Tide|海潮|ของทะเล|바다|海|Marea|Море|Getij|Gezeiten
+built from {0} {1}|用{1} ×{0} 制成|สร้างจาก{1} {0} ตัว|재료: {1} {0}마리|材料：{1} {0}匹|hecho con {1} ×{0}|нужно: {1}, {0} шт.|gemaakt van {1} ×{0}|gebaut aus {1} ×{0}
+built from {0} {1} and {2} {3}|用{1} ×{0} 和{3} ×{2} 制成|สร้างจาก{1} {0} ตัว กับ{3} {2} ตัว|재료: {1} {0}마리, {3} {2}마리|材料：{1} {0}匹、{3} {2}匹|hecho con {1} ×{0} y {3} ×{2}|нужно: {1}, {0} шт., и {3}, {2} шт.|gemaakt van {1} ×{0} en {3} ×{2}|gebaut aus {1} ×{0} und {3} ×{2}
+Noland sends it home for you: {0}|Noland 替你送到家里：{0}|Noland ส่งไปที่บ้านให้แล้ว: {0}|Noland가 집으로 보내 줬어요: {0}|Nolandが家まで届けてくれる：{0}|Noland te lo manda a casa: {0}|Noland отправил вам домой: {0}|Noland stuurt het naar je huis: {0}|Noland schickt es dir nach Hause: {0}
+New sails for the Maybe Tuesday! The evening is sewn in.|Maybe Tuesday 有新帆了！黄昏缝在里面。|เรือ Maybe Tuesday ได้ใบเรือใหม่แล้ว! เย็บยามเย็นไว้ข้างในด้วย|Maybe Tuesday에 새 돛이 생겼어요! 저녁노을을 꿰매 넣었답니다.|Maybe Tuesdayに新しい帆！夕暮れが縫いこんである。|¡Velas nuevas para el Maybe Tuesday! Llevan el atardecer cosido.|Новые паруса для Maybe Tuesday! В них вшит вечер.|Nieuwe zeilen voor de Maybe Tuesday! De avond is erin genaaid.|Neue Segel für die Maybe Tuesday! Der Abend ist eingenäht.
+Noland builds from {0}: {1}|Noland 用 {0} 条能做成：{1}|Noland ใช้ {0} ตัวสร้าง: {1}|Noland가 {0}마리로 만드는 것: {1}|Nolandが{0}匹で作るもの：{1}|Noland hace con {0}: {1}|Из {0} шт. Noland сделает: {1}|Noland bouwt van {0}: {1}|Noland baut aus {0}: {1}
+Noland needs it for: {0}|Noland 要用它来做：{0}|Noland ต้องใช้มันทำ: {0}|Noland가 이걸로 만드는 것: {0}|Nolandがこれを使って作るもの：{0}|Noland lo necesita para: {0}|Noland это нужно для: {0}|Noland heeft het nodig voor: {0}|Noland braucht es für: {0}
+“Don’t sell that one yet. I have an idea. And nails.”|“那条先别卖。我有个主意。还有钉子。”|“ตัวนั้นอย่าเพิ่งขาย ฉันมีไอเดีย แล้วก็มีตะปู”|“그건 아직 팔지 말게. 생각이 하나 있어. 못도 있고.”|「そいつは、まだ売るな。考えがある。釘もある。」|«Ese no lo vendas todavía. Tengo una idea. Y clavos.»|«Эту пока не продавай. У меня есть идея. И гвозди.»|“Verkoop die nog niet. Ik heb een idee. En spijkers.”|„Den verkauf noch nicht. Ich habe eine Idee. Und Nägel.“
+
+# After the story of the city, and a special fish under the captain's nose
+[A tail, as wide as a street. It waves once.]|[一条尾巴，宽得像一条街。它挥了一下。]|[หางกว้างเท่าถนนทั้งสาย โบกให้หนึ่งที]|[거리만큼 넓은 꼬리. 한 번 흔들어 인사한다.]|[通りほども広い尾びれ。一度だけ、手をふるように揺れた。]|[Una cola, ancha como una calle. Saluda una vez.]|[Хвост шириной с улицу. Машет один раз.]|[Een staart, zo breed als een straat. Hij zwaait één keer.]|[Eine Schwanzflosse, so breit wie eine Straße. Sie winkt einmal.]
+Zzz… big seal… zzz.|呼噜……好大的海豹……呼噜。|คร่อก… แมวน้ำตัวใหญ่จัง… คร่อก|쿨쿨… 큰 물개로군… 쿨쿨.|ぐう……でかいアザラシだ……ぐう。|Zzz… qué foca tan grande… zzz.|Хр-р… большой тюлень… хр-р.|Zzz… grote zeehond… zzz.|Zzz… große Robbe… zzz.
+[20:59. Far below, a whole town is singing.]|[20:59。深深的海底，整座城都在歌唱。]|[20:59 ลึกลงไปข้างล่าง ทั้งเมืองกำลังร้องเพลง]|[20:59. 저 아래 깊은 곳에서 온 도시가 노래하고 있다.]|[20:59。はるか下で、町じゅうが歌っている。]|[20:59. Muy abajo, una ciudad entera está cantando.]|[20:59. Далеко внизу поёт целый город.]|[20:59. Diep beneden zingt een hele stad.]|[20:59. Tief unten singt eine ganze Stadt.]
+Fathom came by yesterday. The whole street waved.|昨天 Fathom 来过。整条街都在挥手。|เมื่อวาน Fathom แวะมา โบกมือกันทั้งถนนเลย|어제 Fathom이 들렀어요. 온 거리가 손을 흔들었죠.|きのうFathomが寄ってくれたの。通りじゅうで手をふったんだから。|Ayer pasó Fathom. Toda la calle la saludó.|Вчера заплывала Fathom. Махала вся улица.|Fathom kwam gisteren langs. De hele straat zwaaide.|Gestern kam Fathom vorbei. Die ganze Straße hat gewinkt.
+The floor sighed last night. Nobody mentions it.|昨晚地板叹了口气。谁也不提这事。|เมื่อคืนพื้นถอนหายใจ แต่ไม่มีใครพูดถึงเลย|어젯밤 바닥이 한숨을 쉬었어요. 아무도 말은 안 하지만요.|ゆうべ床がため息をついたの。でも、誰もその話をしないのよ。|Anoche el suelo suspiró. Nadie habla de ello.|Ночью пол вздохнул. Все молчат об этом.|De vloer zuchtte vannacht. Niemand heeft het erover.|Letzte Nacht hat der Boden geseufzt. Niemand spricht darüber.
+Show Wake|拿给 Wake 看|เอาไปอวด Wake|Wake에게 보여 주기|Wakeに見せる|Enseñar a Wake|Показать Wake|Aan Wake laten zien|Wake zeigen
+Zzz… one star is missing… zzz… I have it.|呼噜……少了一颗星……呼噜……在我这儿。|คร่อก… ดาวหายไปดวงหนึ่ง… คร่อก… อยู่ที่ฉันเอง|쿨쿨… 별이 하나 모자라… 쿨쿨… 나한테 있지.|ぐう……星が一つ足りん……ぐう……わしが持っておる。|Zzz… falta una estrella… zzz… la tengo yo.|Хр-р… одной звезды не хватает… хр-р… она у меня.|Zzz… er ontbreekt een ster… zzz… die heb ik.|Zzz… ein Stern fehlt… zzz… den hab ich.
+Zzz… I never signed that… zzz.|呼噜……我可没签过那个……呼噜。|คร่อก… อันนั้นฉันไม่เคยเซ็น… คร่อก|쿨쿨… 난 그런 데 서명한 적 없네… 쿨쿨.|ぐう……そんなものに署名した覚えはない……ぐう。|Zzz… yo nunca firmé eso… zzz.|Хр-р… я этого не подписывал… хр-р.|Zzz… dat heb ik nooit getekend… zzz.|Zzz… das hab ich nie unterschrieben… zzz.
+Zzz… tell him to stop copying me… zzz.|呼噜……叫它别学我……呼噜。|คร่อก… บอกมันที เลิกเลียนแบบฉันได้แล้ว… คร่อก|쿨쿨… 나 좀 그만 따라 하라고 해… 쿨쿨.|ぐう……わしの真似をやめさせてくれ……ぐう。|Zzz… dile que deje de copiarme… zzz.|Хр-р… скажи ей, пусть меня не передразнивает… хр-р.|Zzz… zeg dat hij me niet moet nadoen… zzz.|Zzz… sag ihm, er soll mich nicht nachmachen… zzz.
+Zzz… good evening… zzz.|呼噜……晚上好……呼噜。|คร่อก… สวัสดียามเย็น… คร่อก|쿨쿨… 좋은 저녁이군… 쿨쿨.|ぐう……こんばんは……ぐう。|Zzz… buenas tardes… zzz.|Хр-р… добрый вечер… хр-р.|Zzz… goedenavond… zzz.|Zzz… guten Abend… zzz.
+Zzz… not in front of Ink… zzz.|呼噜……别当着 Ink 的面……呼噜。|คร่อก… อย่าให้ Ink เห็นนะ… คร่อก|쿨쿨… Ink 앞에선 안 돼… 쿨쿨.|ぐう……Inkの前ではやめとけ……ぐう。|Zzz… delante de Ink no… zzz.|Хр-р… только не при Ink… хр-р.|Zzz… niet waar Ink bij is… zzz.|Zzz… nicht vor Ink… zzz.
+Zzz… fare is 100 G, Your Majesty… zzz.|呼噜……陛下，船费 100 G……呼噜。|คร่อก… ค่าเรือ 100 G พ่ะย่ะค่ะ ฝ่าบาท… คร่อก|쿨쿨… 뱃삯은 100 G입니다, 폐하… 쿨쿨.|ぐう……陛下、船賃は100 Gです……ぐう。|Zzz… el pasaje cuesta 100 G, Majestad… zzz.|Хр-р… проезд 100 G, ваше величество… хр-р.|Zzz… de overtocht kost 100 G, Majesteit… zzz.|Zzz… Fahrpreis 100 G, Majestät… zzz.

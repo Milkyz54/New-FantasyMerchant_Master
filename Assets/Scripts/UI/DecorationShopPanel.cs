@@ -388,7 +388,7 @@ namespace FantasyMerchant.UI
             var cats = new List<string> { DecorationShopFarmDecorationRules.CategoryKey };
             if (sys != null)
             {
-                cats.AddRange(sys.GetAllCategoryKeys().FindAll(category => category is not ("farlight" or "pearl")));
+                cats.AddRange(sys.GetAllCategoryKeys().FindAll(category => category is not ("farlight" or "pearl" or Sea.SeaMakings.Kind)));
             }
             for (int i = 0; i < cats.Count; i++)
             {

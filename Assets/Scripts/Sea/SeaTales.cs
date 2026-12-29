@@ -34,7 +34,7 @@ namespace FantasyMerchant.Sea
         {
             string s = way > 0 ? "_r" : "_l";
             var boat = new Vessel(Stage, "MaybeTuesday");
-            boat.With("lb_deck" + s, 0f, -34f).With("lb_glass", 17f * way, -41f).With("lb_book", 47f * way, -27f).With("lb_wake", -77f * way, -19f, 1.6f).With("lb_lamp", -132f * way, -8f).With("lb_sail" + s, 0f, 0f, 6f).With("lb_wheel", 89f * way, 3f);
+            boat.With("lb_deck" + s, 0f, -34f).With("lb_glass", 17f * way, -41f).With("lb_book", 47f * way, -27f).With("lb_wake", -77f * way, -19f, 1.6f).With("lb_lamp", -132f * way, -8f).Lay(SeaBoat.Cloth(true, way), 6f).With("lb_wheel", 89f * way, 3f);
             if (hero) boat.Take(Hero("", 62f * way, 5f, 1f, boat.Root));
             return boat.With("lb_side" + s, 0f, 30f).Wet("lb_foam" + s, 5f, false).Wet("lb_run" + s, 9f, true);
         }

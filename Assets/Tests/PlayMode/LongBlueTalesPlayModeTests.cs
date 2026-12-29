@@ -11,6 +11,7 @@ using FantasyMerchant.Equipment;
 using FantasyMerchant.Farm;
 using FantasyMerchant.Fishing;
 using FantasyMerchant.Hero;
+using FantasyMerchant.House;
 using FantasyMerchant.Inventory;
 using FantasyMerchant.Map;
 using FantasyMerchant.Pearlmere;
@@ -21,8 +22,10 @@ using FantasyMerchant.World;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace FantasyMerchant.Tests.PlayMode
@@ -95,11 +98,11 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Seconds(.5f);
         }
 
-        private static void Hour(int hour)
+        private static void Hour(int hour, int minute = 0)
         {
-            foreach (var game in Object.FindObjectsByType<GameBootstrapper>(FindObjectsInactive.Include, FindObjectsSortMode.None)) SecondsOfTheHour.SetValue(game, 0f);
+            foreach (var game in Object.FindObjectsByType<GameBootstrapper>(FindObjectsInactive.Include, FindObjectsSortMode.None)) SecondsOfTheHour.SetValue(game, minute * 50f / 60f);
             foreach (var hours in Object.FindObjectsByType<TimeSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) hours.SetHourSilently(hour);
-            foreach (var clock in Object.FindObjectsByType<GameClock>(FindObjectsInactive.Include, FindObjectsSortMode.None)) clock.SetTime(hour, 0, clock.Day, clock.Month, clock.Year);
+            foreach (var clock in Object.FindObjectsByType<GameClock>(FindObjectsInactive.Include, FindObjectsSortMode.None)) clock.SetTime(hour, minute, clock.Day, clock.Month, clock.Year);
         }
 
         private static void Put(Vector2 at) => typeof(SeaVoyage).GetField("at", All)!.SetValue(SeaVoyage.Live, at);
@@ -401,6 +404,190 @@ namespace FantasyMerchant.Tests.PlayMode
             Hour(20);
             yield return Seconds(.5f);
             Assert.IsFalse(SeaTully.Live.Here, "he sits there at night");
+        }
+
+        // ---- what Noland builds -------------------------------------------------------------------------------------------------------------
+
+        private static Button Barter(string id) => NpcShopPanel.Instance.GetComponentsInChildren<Transform>(true).FirstOrDefault(one => one.name == "TideRow_" + id + SeaWords.Trade)?.GetComponentInChildren<Button>(true);
+
+        private static int Owned(string id) => HouseDecorationSystem.Instance.CopyVirtualInventory().TryGetValue(id, out int n) ? n : 0;
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Noland_BuildsForTheHouse_OfFishThatWereKept_AndSewsNewSails()
+        {
+            yield return Begin(WeatherType.Sunny, 10);
+            var had = HouseDecorationSystem.Instance.CopyVirtualInventory();
+            try
+            {
+                foreach (var (id, count) in new[] { ("sea_jelly", 4), ("sea_seahorse", 2), ("sea_manta", 1), ("sea_squid", 1), ("sea_sailfish", 2) }) Assert.IsTrue(Bag.TryAddItem(Hero, id, count), id);
+                OnboardingSaveBridge.UnlockPanel(ProgressiveUIGatekeeperRules.NpcShopPanelKey);
+                LakeNolandShopOpenGuard.OpenNolandShop(null);
+                yield return null;
+                NpcShopPanel.Instance.GetComponentsInChildren<Button>(true).Single(one => one.name == "TabSell").onClick.Invoke();
+                yield return null;
+                yield return null;
+                int gold = Ledger.Gold, lamp = Owned("TIDE_01"), map = Owned("TIDE_08");
+                Assert.AreEqual(SeaWords.NolandIdea, SeaMarket.Remark());
+                CollectionAssert.AreEquivalent(new[] { "TIDE_01", "TIDE_08", SeaMakings.Sails }, SeaMakings.All.Where(one => Barter(one.Id)).Select(one => one.Id), "he offers what he cannot build, or keeps quiet about what he can");
+                // A right click tells about it: of a lamp as of furniture, of the sails as of the fish they are sewn from.
+                bool Open(MonoBehaviour card) => card && (bool)card.GetType().GetField("panelOpen", All)!.GetValue(card);
+                foreach (var (id, furniture) in new[] { ("TIDE_01", true), (SeaMakings.Sails, false) })
+                {
+                    Barter(id).transform.parent.GetComponentInChildren<NpcShopRowDetailClickTarget>().OnPointerClick(new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Right });
+                    yield return null;
+                    Assert.AreEqual((furniture, !furniture), (Open(FurnitureDetailPanel.Instance), Open(ItemDetailPanel.Instance)), id);
+                    FurnitureDetailPanelOpenBridge.Close();
+                    ItemDetailPanelOpenBridge.Close();
+                }
+                foreach (string id in new[] { "TIDE_01", "TIDE_08", SeaMakings.Sails })
+                {
+                    Barter(id).onClick.Invoke();
+                    yield return null;
+                    yield return null;
+                    Assert.IsFalse(Barter(id), id + " is offered again without a fish for it");
+                }
+                Assert.AreEqual((lamp + 1, map + 1), (Owned("TIDE_01"), Owned("TIDE_08")));
+                CollectionAssert.AreEqual(new[] { 1, 2, 0, 0, 1 }, new[] { "sea_jelly", "sea_seahorse", "sea_manta", "sea_squid", "sea_sailfish" }.Select(id => Bag.CountItem(Hero, id)), "he took more than he said, or less");
+                Assert.AreEqual(gold, Ledger.Gold, "he asks for no gold");
+                Assert.IsTrue(Log.sunSails);
+                foreach (var piece in SeaMakings.All) Assert.IsFalse(SeaMakings.TryBuild(piece), piece.Name + " of nothing, or a second set of sails");
+                Assert.AreEqual((1, 2, 1), (Bag.CountItem(Hero, "sea_jelly"), Bag.CountItem(Hero, "sea_seahorse"), Bag.CountItem(Hero, "sea_sailfish")));
+                NpcShopPanel.Instance.Close();
+
+                // The evening hangs on the Maybe Tuesday from now on, set and furled.
+                yield return AtSea(SeaMap.Start);
+                bool Hangs(string cloth) => Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Any(one => one.enabled && one.sprite && one.sprite.name.StartsWith(cloth, StringComparison.Ordinal));
+                Assert.IsTrue(Hangs("lb_sunsail") || Hangs("lb_sunrig"));
+                Assert.IsFalse(Hangs("lb_sail") || Hangs("lb_rig"), "she has two sets of sails up");
+            }
+            finally { HouseDecorationSystem.Instance.ReplaceVirtualInventoryFromSave(had); }
+        }
+
+        // ---- after the story of the city ----------------------------------------------------------------------------------------------------
+
+        private static PearlLog Told(int ending) => new() { at = "r5_waking", trips = 5, ending = ending, toldDay = SeaSaveBridge.Day - 1 };
+
+        /// <summary>What stands in the bubble over somebody's head.</summary>
+        private static bool Muttered(string words) => GameObject.Find("HeroSpeechBubble") is { } bubble && bubble && bubble.GetComponentsInChildren<Text>().Any(one => one.text == words);
+
+        [UnityTest, Timeout(400000)]
+        public IEnumerator OnTheWhaleRoad_SheWavesWithHerTail_IfTheGateWasOpened()
+        {
+            yield return Begin(WeatherType.Sunny, 11);
+            Log.pearl = Told(1);
+            yield return AtSea(SeaMap.WhaleRoad + new Vector2(0f, 3f));
+            var life = Object.FindFirstObjectByType<SeaLife>();
+            yield return Until(() => life.WhalePasses, "something large under the water");
+            yield return Until(() => life.Waving, "her tail", 90f);
+            Assert.IsFalse(life.WhalePasses, "she is under the water and over it");
+            Assert.AreEqual(SeaWords.HerTail, SeaTalk.Line);
+            var tail = GameObject.Find("Tail").GetComponent<SpriteRenderer>();
+            Assert.Less(tail.transform.position.x, -3f, "beside the boat, on the side where the screen is free");
+            var seen = new List<string>();
+            while (life.Waving)
+            {
+                float left = Camera.main.WorldToViewportPoint(tail.bounds.min).x, right = Camera.main.WorldToViewportPoint(tail.bounds.max).x;
+                Assert.IsTrue(left > -.01f && right < 1.01f, $"cut off by the edge of the picture: {left} to {right}");
+                if (seen.Count == 0 || seen[^1] != tail.sprite.name) seen.Add(tail.sprite.name);
+                yield return null;
+            }
+            CollectionAssert.AreEqual(Enumerable.Range(0, 14).Select(i => "lb_tail-" + i), seen);
+            yield return null;
+            Assert.IsTrue(Muttered(SeaWords.BigSeal), "the captain has not noticed her");
+            Assert.IsFalse(tail.enabled);
+
+            // Before that, and after the other ending, there is only the shadow.
+            var next = typeof(SeaLife).GetField("nextWhale", All)!;
+            Log.pearl = Told(2);
+            next.SetValue(life, 0f);
+            yield return Until(() => life.WhalePasses, "the shadow", 30f);
+            while (life.WhalePasses)
+            {
+                Assert.IsFalse(life.Waving);
+                yield return null;
+            }
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator AMinuteBeforeNine_AWholeTownIsHeard_IfItSang()
+        {
+            yield return Begin(WeatherType.Sunny, 19);
+            Log.pearl = Told(1);
+            yield return AtSea(SeaMap.Start);
+            Hour(20, 58);
+            yield return Until(() => SeaNow.Hour > 20.995f, "nine o'clock", 30f);
+            Assert.AreNotEqual(SeaWords.SongBelow, SeaTalk.Line, "nobody sings to an open gate");
+            yield return Until(() => Muttered(SeaWords.Late), "the captain's warning");
+            yield return Until(() => !Muttered(SeaWords.Late), "its end");
+            typeof(SeaVoyage).GetField("late", All)!.SetValue(SeaVoyage.Live, false);
+            Hour(20, 57);
+            Log.pearl = Told(2);
+            yield return Until(() => SeaTalk.Shown && SeaTalk.Line == SeaWords.SongBelow, "the song", 30f);
+            Assert.That(SeaNow.Hour, Is.InRange(20.98f, 21.11f));
+            Assert.IsTrue(SeaNow.Free, "whoever steers has to stand still for it");
+            // The captain lets them finish, and only then says how late it is. Once an evening is enough.
+            Assert.IsFalse(Muttered(SeaWords.Late));
+            yield return Until(() => Muttered(SeaWords.Late), "the captain's warning", 30f);
+            Assert.Greater(SeaNow.Hour, 21.1f);
+            Hour(20, 57);
+            for (float t = 0f; t < 9f; t += Time.deltaTime)
+            {
+                Assert.AreNotEqual(SeaWords.SongBelow, SeaTalk.Shown ? SeaTalk.Line : null, "twice on one evening");
+                yield return null;
+            }
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheEarOfTheIsland_MovesOnlyWhenNobodyLooks()
+        {
+            yield return Begin(WeatherType.Sunny, 10);
+            var cat = SeaMap.Isles.First(isle => isle.Id == "cat");
+            yield return AtSea(cat.Middle + new Vector2(cat.Half.x + 9f, -7f));
+            var ship = SeaVoyage.Live.Ship;
+            var ear = GameObject.Find("Ear").GetComponent<SpriteRenderer>();
+            foreach (var (side, looks) in new[] { (-1, true), (1, false), (-1, true) })
+            {
+                ship.Face(side, true);
+                yield return null;
+                yield return null;
+                var seen = new HashSet<string>();
+                for (float t = 0f; t < 9f && (looks || seen.Count < 3); t += Time.deltaTime)
+                {
+                    seen.Add(ear.sprite.name);
+                    yield return null;
+                }
+                Assert.AreEqual(looks ? 1 : 3, seen.Count, looks ? "it moved while the bow looked at it" : "it never moves");
+                if (looks) Assert.AreEqual("lb_ear-0", seen.Single());
+            }
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator ASpecialFish_CanBeHeldUnderTheCaptainsNose_EveryTime()
+        {
+            yield return Begin(WeatherType.Sunny, 10);
+            yield return AtSea(SeaMap.Start);
+            var fish = SeaFish.Of("sea_sailfish");
+            foreach (var (first, show) in new[] { (true, true), (false, true), (false, false) })
+            {
+                SeaCatchScene.Show(fish, 240, first, false);
+                yield return Until(() => SeaCatchScene.IsOpen && Object.FindObjectsByType<Text>(FindObjectsSortMode.None).Any(one => one.isActiveAndEnabled && one.text.EndsWith(SeaWords.ShowWake, StringComparison.Ordinal)), "the key for it", 20f);
+                for (int i = 0; i < 200 && SeaCatchScene.IsOpen && !SeaTalk.IsOpen; i++)
+                {
+                    if (show) SeaCatchScene.Show();
+                    else SeaCatchScene.Turn();
+                    yield return null;
+                }
+                var heard = new List<string>();
+                for (int i = 0; i < 60; i++)
+                {
+                    if (SeaTalk.IsOpen && (heard.Count == 0 || heard[^1] != SeaTalk.Line)) heard.Add(SeaTalk.Line);
+                    if (SeaTalk.IsOpen) SeaTalk.Press();
+                    yield return null;
+                }
+                var expected = !show ? Array.Empty<string>() : first ? new[] { SeaWords.HoldUp, SeaWords.WellDone, SeaWords.Shown("sailfish") } : new[] { SeaWords.HoldUp, SeaWords.Shown("sailfish") };
+                CollectionAssert.AreEqual(expected, heard);
+                yield return Until(() => SeaNow.Free, "the hands free again", 10f);
+            }
         }
     }
 }

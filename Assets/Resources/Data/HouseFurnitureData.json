@@ -220,8 +220,18 @@
     { "id": "FEST_08", "nameEn": "Firefly Lights", "category": "festival_lights", "price": 600, "autoLamp": true, "isTv": false, "isWardrobe": false },
     { "id": "MER_01", "nameEn": "Coral Chair", "category": "pearl", "price": 480, "autoLamp": false, "isTv": false, "isWardrobe": false },
     { "id": "MER_02", "nameEn": "Kelp Curtain", "category": "pearl", "price": 360, "autoLamp": false, "isTv": false, "isWardrobe": false },
-    { "id": "MER_03", "nameEn": "Bubble Jar", "category": "pearl", "price": 240, "autoLamp": true, "isTv": false, "isWardrobe": false },
+    { "id": "MER_03", "nameEn": "Bubble Jar", "category": "pearl", "price": 240, "autoLamp": false, "isTv": false, "isWardrobe": false },
     { "id": "MER_04", "nameEn": "Whale Song Bell", "category": "pearl", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
-    { "id": "MER_05", "nameEn": "Lullaby Shell", "category": "pearl", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false }
+    { "id": "MER_05", "nameEn": "Lullaby Shell", "category": "pearl", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "TIDE_01", "nameEn": "Jelly Lamp", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "TIDE_02", "nameEn": "Seahorse Carousel", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "TIDE_03", "nameEn": "Moon Ray Rug", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "TIDE_04", "nameEn": "Nautilus Clock", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "TIDE_05", "nameEn": "Dancer’s Tank", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "TIDE_06", "nameEn": "Angler Lamp", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "TIDE_07", "nameEn": "Shark Shelf", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "TIDE_08", "nameEn": "Star Map", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "TIDE_09", "nameEn": "Coral Antlers", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "TIDE_10", "nameEn": "Squid Umbrella", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false }
   ]
 }

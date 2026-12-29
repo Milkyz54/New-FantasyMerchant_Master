@@ -108,6 +108,7 @@ namespace FantasyMerchant.UI
             NpcShopWanderPauseBridge.OnShopClosed();
             gameObject.SetActive(false);
             ItemDetailPanel.Instance?.Close();
+            FurnitureDetailPanelOpenBridge.Close();
         }
 
         /// <summary>The shop closes when the hero walks away from the merchant.</summary>
@@ -563,8 +564,8 @@ namespace FantasyMerchant.UI
             purse.gameObject.AddComponent<LayoutElement>().minHeight = 34f;
             Text remark = PixelUi.Label(scrollContent, "TideRemark", Sea.SeaMarket.Remark(), PixelUi.BodyText, PixelUi.InkSoft, TextAnchor.MiddleCenter);
             remark.gameObject.AddComponent<LayoutElement>().minHeight = 34f;
-            void Row(string id, string title, string price, string detail, string button, PixelUi.Skin skin, System.Func<bool> deal) =>
-                AddRow("TideRow_" + id + button, id, title, price, PixelUi.InkGold, detail, button, skin, id).onClick.AddListener(() =>
+            void Row(string id, string title, string price, string detail, string button, PixelUi.Skin skin, System.Func<bool> deal, string card = null) =>
+                AddRow("TideRow_" + id + button, id, title, price, PixelUi.InkGold, detail, button, skin, card ?? id).onClick.AddListener(() =>
                 {
                     if (!deal()) return;
                     RefreshHeaderTexts();
@@ -577,6 +578,8 @@ namespace FantasyMerchant.UI
                 if (fish == Sea.SeaFish.All[0] && count >= Sea.SeaMarket.KelpForSilver)
                     Row(fish.Id, Sea.SeaWords.KelpTrade, "", Sea.SeaWords.KelpTradeLine, Sea.SeaWords.Trade, PixelUi.Skin.Green, Sea.SeaMarket.TradeKelp);
             }
+            foreach (var piece in Sea.SeaMakings.Ready()) Row(piece.Id, piece.Name, "", piece.Price, Sea.SeaWords.Trade, PixelUi.Skin.Green, () => Sea.SeaMakings.TryBuild(piece),
+                piece.Id == Sea.SeaMakings.Sails ? piece.Needs[0].Fish.Id : null);         // sails are no thing one has; their card is that of the fish
             if (litter > 0) Row(Sea.SeaFish.Litter[2].Id, Sea.SeaWords.LitterTrade, "", string.Format(Sea.SeaWords.LitterTradeLine, litter), Sea.SeaWords.Trade, PixelUi.Skin.Green, Sea.SeaMarket.TradeLitter);
             return true;
         }

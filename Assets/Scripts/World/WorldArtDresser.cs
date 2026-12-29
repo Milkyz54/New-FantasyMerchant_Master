@@ -251,7 +251,7 @@ namespace FantasyMerchant.World
             float turn = Mathf.Repeat(host.transform.eulerAngles.z, 360f);
             bool flat = House.HouseFurnitureSizes.IsSurface(id);
             WorldArtSkin skin = WorldArt.StandAt(host, WorldArt.Raised("furn_" + id, lift),
-                (Vector2)host.transform.position + (flat ? Vector2.zero : Vector2.down * .5f), flat ? WorldArt.Path : WorldArt.Standing, alpha);
+                (Vector2)host.transform.position + (flat ? Vector2.zero : Vector2.down * .5f), flat ? WorldArt.Path : House.HouseFurnitureSizes.IsRug(id) ? WorldArt.Path + 1 : WorldArt.Standing, alpha);
             if (skin) skin.Picture.flipX = turn > 135f && turn < 315f;
             return skin;
         }

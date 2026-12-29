@@ -109,6 +109,7 @@ namespace FantasyMerchant.Sea
             if (boat) boat.Face(log.facesLeft ? -1 : 1, true);
             life = SeaLife.Build(transform, sea, noName);
             life.Smoke(isles.Find(one => one.name == "Isle_teapot"));
+            if (life.Ear(isles.Find(one => one.name == "Isle_cat")) is { } ear && ear) Soil(ear);
             MiniMap.Guide = chart = new SeaChart(this);
             hud = SeaHud.Build(transform);
             touring = SeaCrossing.Departing;
@@ -255,6 +256,7 @@ namespace FantasyMerchant.Sea
             Weather(sky, dt);
             if (steering) hands.Hold(boat.Stand(SeaBoat.HelmAt));
             Spots();
+            Afterwards(hour);
             Hours(sky, hour);
         }
 
@@ -422,6 +424,33 @@ namespace FantasyMerchant.Sea
             way = way * .3f + crestGoes * 3.2f;
         }
 
+        // ---- after the story of the city --------------------------------------------------------------------------------------------
+
+        private bool waving, waved;
+        private int songDay = -1;
+
+        // What is left of it for whoever sails on: she waves on the Whale Road, or in the last minute before nine a whole town is heard far below.
+        private void Afterwards(float hour)
+        {
+            bool quiet = SeaNow.Free && !SeaTalk.Shown && !FishingLakePlaySession.IsActive && !(Fleet && Fleet.Present);
+            if (life.Waving != waving)
+            {
+                waving = life.Waving;
+                if (waving && !waved && quiet) SeaTalk.Caption("", SeaWords.HerTail, 4.4f);
+                else if (!waving && !waved)
+                {
+                    waved = true;
+                    Mumble(SeaWords.BigSeal, true);
+                }
+            }
+            int day = SeaSaveBridge.Day;
+            if (log.Pearl.ending != 2 || songDay == day || hour < Pearlmere.PearlRules.HushHour + Pearlmere.PearlRules.HushMinute / 60f || hour > SeaRules.WarnHour + .1f || Fleet && Fleet.Present) return;
+            songDay = day;
+            SoundHost.Hush(.15f, 9f);
+            SoundHost.Noise("song_far", 1f, .88f);
+            if (quiet) SeaTalk.Caption("", SeaWords.SongBelow, 5.6f);
+        }
+
         // ---- the hours --------------------------------------------------------------------------------------------------------------
 
         private void Hours(SkyKind sky, float hour)
@@ -431,7 +460,7 @@ namespace FantasyMerchant.Sea
                 SailHome();
                 return;
             }
-            if (hour >= SeaRules.WarnHour && !late)
+            if (hour >= SeaRules.WarnHour + (songDay == SeaSaveBridge.Day ? .14f : 0f) && !late)     // the song is let finish first
             {
                 late = true;
                 Mumble(SeaWords.Late, true);
@@ -561,6 +590,7 @@ namespace FantasyMerchant.Sea
             }
             Rect sight = view ? new Rect((Vector2)view.transform.position - Half, Half * 2f) : new Rect(-20f, -12f, 40f, 24f);
             Town();
+            (life.Fathom, life.Facing) = (log.Pearl.ending == 1, boat.Way);
             life.Step(at, touring || leaving ? Vector2.right * boat.Way * 3f : way, sky, SeaNow.Hour, sight);
             hud.Show(steering && SeaNow.Free && !SeaTalk.Shown, waves, wind, SeaRules.Push(waves), SeaNow.Hour);
             hud.Favour(SeaNow.Free && !Telling ? log.favour : 0f, steering, FishingLakePlaySession.LineInWater);

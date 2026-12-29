@@ -15,7 +15,7 @@ namespace FantasyMerchant.Sea
         private static readonly (string Kind, string Sheet)[] Sheets =
         {
             ("sunset", "PixelArt/LongBlueSunset"), ("big_", Fish), ("sea_", Fish), ("joy_", "PixelArt/LongBlueJoy"), ("ink_", Folk), ("sam", Folk), ("margo", Folk), ("ditto", Folk), ("carry", Folk), ("dolphin", Folk),
-            ("lf_", "PixelArt/LongBlueFleet"), ("st_", "PixelArt/LongBlueTales"), ("", "PixelArt/LongBlueIsles"),
+            ("lf_", "PixelArt/LongBlueFleet"), ("st_", "PixelArt/LongBlueTales"), ("lb_sun", "PixelArt/LongBlueSails"), ("", "PixelArt/LongBlueIsles"),
         };
         private static readonly Dictionary<string, Sprite> pictures = new();
         private static readonly Dictionary<string, Sprite[]> frames = new();

@@ -42,7 +42,11 @@ namespace FantasyMerchant.Sea
         private readonly List<SpriteRenderer> rings = new();
         private readonly List<(Transform raft, Vector2 at)> petals = new();
         private SpriteRenderer whale;
-        private float nextWhale, whaleWay;
+        private float nextWhale, whaleWay, whaleSince;
+        private SpriteRenderer tail, ear;
+        private float tailSince, nextTwitch;
+        private int tailShows;
+        private Vector2 earOf;
         private Transform sea;
         private Vector2 lastFoam;
         private SpriteRenderer beacon;
@@ -61,6 +65,12 @@ namespace FantasyMerchant.Sea
         public int Pod => pod.Count;
         /// <summary>Something large is under the water near the boat.</summary>
         public bool WhalePasses => whale && whale.enabled;
+        /// <summary>The gate of Pearlmere was opened, and she swims at large: what passes under the boat comes up behind it and waves.</summary>
+        public bool Fathom { get; set; }
+        /// <summary>Her tail stands over the water now.</summary>
+        public bool Waving => tail && tail.enabled;
+        /// <summary>Which way the bow looks. Whatever lies behind the stern, nobody aboard is looking at.</summary>
+        public int Facing { get; set; } = 1;
 
         public static SeaLife Build(Transform parent, Transform sea, bool noNameThere)
         {
@@ -110,7 +120,9 @@ namespace FantasyMerchant.Sea
             Trail(boat, way);
             Shine(boat, sky, hour, view);
             Drift(boat);
-            Deep(boat);
+            Deep(boat, way, view);
+            Wave();
+            Twitch(boat);
             Leap(boat, way, sky, hour);
             Shoals(boat);
             Crowns();
@@ -252,7 +264,7 @@ namespace FantasyMerchant.Sea
         }
 
         // Out on the Whale Road a great shadow comes along now and then, swims under the boat and away again. Nobody aboard mentions it.
-        private void Deep(Vector2 boat)
+        private void Deep(Vector2 boat, Vector2 way, Rect view)
         {
             if (!whale)
             {
@@ -263,8 +275,10 @@ namespace FantasyMerchant.Sea
             bool road = Mathf.Abs(off.x) <= Road.x && Mathf.Abs(off.y) <= Road.y;
             if (!whale.enabled)
             {
-                if (Time.time < nextWhale || !road) return;
-                whaleWay = off.x > 0f ? 1f : -1f;
+                if (Time.time < nextWhale || !road || Waving) return;
+                // Beside a boat that rests she comes up on the left, where nothing of the screen's own lies over the picture.
+                whaleWay = off.x > 0f && (!Fathom || way.sqrMagnitude > 4f) ? 1f : -1f;
+                whaleSince = Time.time;
                 whale.transform.localPosition = boat + new Vector2(-whaleWay * 32f, -6f);
                 whale.flipX = whaleWay < 0f;
                 whale.enabled = true;
@@ -274,9 +288,93 @@ namespace FantasyMerchant.Sea
             at += new Vector2(whaleWay * WhaleSpeed, before ? Mathf.Clamp(boat.y - 3.7f - at.y, -.8f, .8f) : -.35f) * Time.deltaTime;
             whale.transform.localPosition = at;
             whale.sprite = SeaArt.Get("lb_whale-" + (int)(Time.time * 1.6f) % 4);
+            // Under the boat and out again on the other side. A boat that sails away from her she never catches up with, so she comes up ahead of it.
+            bool sails = way.sqrMagnitude > 4f;
+            if (Fathom && !Scared && road && ((at.x - boat.x) * whaleWay > 8f || sails && Time.time - whaleSince > 5f) && Rise(boat, way, sails && Mathf.Abs(way.x) > 1f ? Mathf.Sign(way.x) : whaleWay, view))
+            {
+                whale.enabled = false;
+                nextWhale = Time.time + 2f * WhaleRest;
+                return;
+            }
             if (before || Vector2.Distance(boat, at) < 36f) return;
             whale.enabled = false;
             nextWhale = Time.time + WhaleRest;
+        }
+
+        // How long each picture of the tail stays: up, a wave to one side, a wave to the other, and down.
+        private static readonly float[] TailBeats = { .16f, .15f, .16f, .20f, .28f, .52f, .26f, .26f, .52f, .30f, .22f, .20f, .18f, .18f };
+
+        private bool Rise(Vector2 boat, Vector2 way, float side, Rect view)
+        {
+            if (Beside(boat, way, side, view) is not { } at) return false;
+            if (!tail) tail = SeaArt.Put(sea, "Tail", null, at, WorldArt.Standing - 1);
+            tail.transform.localPosition = at;
+            tail.enabled = true;
+            (tailSince, tailShows) = (0f, -1);
+            Sounds.SoundHost.Noise("whale", .8f, 1f, Mathf.Clamp((at.x - boat.x) / 11f, -1f, 1f) * .6f);
+            return true;
+        }
+
+        /// <summary>
+        /// Where her tail comes up beside a boat, on this side of it or else on the other: over deep water, and all of it in the picture. Where the picture is
+        /// narrow, that is close behind the rail. Null where there is no such place.
+        /// </summary>
+        public static Vector2? Beside(Vector2 boat, Vector2 way, float side, Rect view)
+        {
+            const float Half = 4.4f, Deep = 3.4f;
+            foreach (float one in new[] { side, -side })
+            {
+                float far = Mathf.Clamp(one * 11.6f + way.x * 1.5f, view.xMin + Half, view.xMax - Half);
+                Vector2 at = boat + new Vector2(far, 3f + way.y * 1.5f);
+                if (SeaShores.Open(at + Vector2.up * 1.5f, Half, Deep, true)) return at;
+            }
+            return null;
+        }
+
+        private void Wave()
+        {
+            if (!Waving) return;
+            int now = 0;
+            for (float t = tailSince; now < TailBeats.Length && t >= TailBeats[now]; now++) t -= TailBeats[now];
+            tailSince += Time.deltaTime;
+            if (now == TailBeats.Length)
+            {
+                tail.enabled = false;
+                return;
+            }
+            if (now == tailShows) return;
+            Vector2 at = tail.transform.localPosition;
+            if (tailShows < 0 || tailShows < 11 && now >= 11)
+            {
+                Sounds.SoundHost.Noise("splash", now >= 11 ? 1f : .6f, now >= 11 ? .55f : .8f);
+                for (int i = -3; i <= 3; i++) Crown(at + new Vector2(i * 1.15f, i % 2 == 0 ? -.15f : .1f));
+            }
+            tailShows = now;
+            tail.sprite = SeaArt.Get("lb_tail-" + now);
+        }
+
+        /// <summary>One ear of the island that lies there like a sleeping cat. It moves only behind everybody's back.</summary>
+        public SpriteRenderer Ear(Transform cat)
+        {
+            if (!cat || ear) return ear;
+            earOf = cat.localPosition;
+            return ear = SeaArt.Put(cat, "Ear", SeaArt.Get("lb_ear-0"), Vector2.zero, WorldArt.Path + 2);
+        }
+
+        private static readonly int[] Flicks = { 1, 2, 1, 0, 0, 1, 2, 1, 0 };
+
+        private void Twitch(Vector2 boat)
+        {
+            if (!ear) return;
+            const float Each = .075f;
+            int n = -1;
+            if ((earOf.x - boat.x) * Facing > -3f) nextTwitch = Time.time + 1.5f;       // somebody looks: quite still, and at once
+            else if (Time.time >= nextTwitch)
+            {
+                n = (int)((Time.time - nextTwitch) / Each);
+                if (n >= Flicks.Length) (n, nextTwitch) = (-1, Time.time + 3f + 3f * Random.value);
+            }
+            ear.sprite = SeaArt.Get("lb_ear-" + (n < 0 ? 0 : Flicks[n]));
         }
 
         private void Trail(Vector2 boat, Vector2 way)

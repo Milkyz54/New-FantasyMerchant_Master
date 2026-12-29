@@ -64,7 +64,9 @@ namespace FantasyMerchant.UI
                 return;
             }
 
-            ItemDetailPanelOpenBridge.Show(detailId, 1, 0);
+            // What Noland builds is furniture: it has a card of its own.
+            if (House.HouseDecorationSystem.Instance && House.HouseDecorationSystem.Instance.TryGetDefinition(detailId, out _)) FurnitureDetailPanelOpenBridge.Show(detailId);
+            else ItemDetailPanelOpenBridge.Show(detailId, 1, 0);
         }
     }
 }

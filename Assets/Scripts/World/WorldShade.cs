@@ -19,7 +19,7 @@ namespace FantasyMerchant.World
         private static readonly string[] None =
         {
             "falls", "cliff", "roller", "gull-", "d_wall", "d_boss", "d_stairs", "d_portal", "d_lava", "d_spikes", "searock", "lighthouse", "sailboat", "buoy", "kerb",
-            "wall_", "deco_", "furn_WALL", "furn_WIN", "furn_FLOOR", "bridge", "plot_", "soil_", "crop_", "i_", "leapfish", "wild_bird", "butterfly", "animal_bee", "rug", "exit_mat", "p_", "surf", "splash",
+            "wall_", "deco_", "furn_WALL", "furn_WIN", "furn_FLOOR", "furn_TIDE_03", "bridge", "plot_", "soil_", "crop_", "i_", "leapfish", "wild_bird", "butterfly", "animal_bee", "rug", "exit_mat", "p_", "surf", "splash",
             "room_", "r_", "part_", "mist", "wisp", "corgi_b", "corgi_z", "fx_", "steam", "cascade", "tallgrass", "dunegrass", "flowers", "fern", "bed", "toadstools", "islet", "perch", "tidepool",
         };
 

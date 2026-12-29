@@ -160,7 +160,8 @@ namespace FantasyMerchant.Sea
             string s = way > 0 ? "_r" : "_l";
             deck.sprite = WorldArt.Get("lb_deck" + s);
             side.sprite = WorldArt.Get("lb_side" + s);
-            rig.sprite = SailsSet ? Frame("lb_sail" + s, clock * SailFps) : WorldArt.Get("lb_rig" + s);
+            var cloth = Cloth(SailsSet, way);
+            rig.sprite = cloth.Length == 0 ? null : cloth[(int)(clock * SailFps) % cloth.Length];
             foam.sprite = Frame((Running ? "lb_run" : "lb_foam") + s, clock * (Running ? FoamFps * 1.5f : FoamFps * .5f));
             wake.sprite = Frame("lb_wake", clock * BreathFps);
             wheel.sprite = Frame("lb_wheel", Mathf.Repeat(Wheel, 1f) * 4f);
@@ -171,6 +172,14 @@ namespace FantasyMerchant.Sea
             sway.localScale = wide;
             foreach (var (node, at) in kept) node.localPosition = new Vector3(at.x * way, at.y);
             foreach (var (box, at) in blocks) if (box) box.transform.localPosition = new Vector3(at.x * way, at.y);
+        }
+
+        /// <summary>Her sails as they are set or furled: her own striped ones, or those Noland sewed from a Sunset Sailfish.</summary>
+        internal static Sprite[] Cloth(bool set, int way)
+        {
+            string s = way > 0 ? "_r" : "_l";
+            if (SeaSaveBridge.Now.sunSails && SeaArt.Frames((set ? "lb_sunsail" : "lb_sunrig") + s) is { Length: > 0 } evening) return evening;
+            return WorldArt.Frames((set ? "lb_sail" : "lb_rig") + s);
         }
 
         private static Sprite Frame(string id, float at)

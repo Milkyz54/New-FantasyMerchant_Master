@@ -47,6 +47,14 @@ namespace FantasyMerchant.Sea
             return log.trips > 1 && !log.sealSaid ? Lune : null;
         }
 
+        /// <summary>What they call up on this day. Of the one under the city they speak by name only to somebody who has seen her, and as of a guest once she is at large.</summary>
+        public static string Greets(SeaLog log, int day)
+        {
+            int n = SeaRules.Dice(log.seed, day, 12) * SeaWords.Guests.Length / 100;
+            if (SeaWords.Guests[n] != SeaWords.FathomTurned) return SeaWords.Guests[n];
+            return log.Pearl.ending == 1 ? SeaWords.FathomCameBy : PearlStory.Past(log.Pearl, "r3_pool") ? SeaWords.FathomTurned : SeaWords.FloorSighed;
+        }
+
         private static int Carbon => City.CityScoreManager.Instance ? City.CityScoreManager.Instance.GetLastNetCarbon() : 0;
 
         private Vector2 At => new(Beside.x * voyage.Ship.Way, Beside.y);
@@ -99,7 +107,7 @@ namespace FantasyMerchant.Sea
             if (!seal)
             {
                 said = true;
-                HeroSpeechBubbleVisualRules.Spawn(body.transform, SeaWords.Guests[SeaRules.Dice(SeaSaveBridge.Now.seed, SeaSaveBridge.Day, 12) * SeaWords.Guests.Length / 100], 4f, 1f, voyage.Aloud);
+                HeroSpeechBubbleVisualRules.Spawn(body.transform, Greets(SeaSaveBridge.Now, SeaSaveBridge.Day), 4f, 1f, voyage.Aloud);
                 return;
             }
             // The captain has to have seen it, so to say: the talk waits until the hero has a hand free.

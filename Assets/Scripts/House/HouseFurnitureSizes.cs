@@ -45,14 +45,14 @@ namespace FantasyMerchant.House
         }
 
         /// <summary>Hung from the ceiling or on the wall: nobody bumps into it, and things may stand under it.</summary>
-        public static bool Hangs(string itemId) => Overhead(itemId) || Is(itemId, "FEST_") || Is(itemId, "WIN_") || Is(itemId, "SHELF_02");
+        public static bool Hangs(string itemId) => Overhead(itemId) || Is(itemId, "FEST_") || Is(itemId, "WIN_") || Is(itemId, "SHELF_02") || Is(itemId, "TIDE_08") || Is(itemId, "TIDE_09");
 
         private static bool Overhead(string itemId) => Is(itemId, "CLAMP_") || Is(itemId, "VASE_07") || Is(itemId, "PLANT_08");
 
         /// <summary>Small enough to stand on a table: televisions without legs, table lamps, vases, little pots, the microwave.</summary>
         public static bool IsSmall(string itemId) =>
             (Is(itemId, "TV_") && !Is(itemId, "TV_04")) || Is(itemId, "DLAMP_") || (Is(itemId, "VASE_") && !Hangs(itemId))
-            || Is(itemId, "PLANT_01") || Is(itemId, "PLANT_07") || Is(itemId, "OVEN_04") || Is(itemId, "OVEN_06") || Is(itemId, "STAT_07");
+            || Is(itemId, "PLANT_01") || Is(itemId, "PLANT_07") || Is(itemId, "OVEN_04") || Is(itemId, "OVEN_06") || Is(itemId, "STAT_07") || Is(itemId, "TIDE_06");
 
         public static bool IsTable(string itemId) => Is(itemId, "TVTABLE_") || Is(itemId, "DTABLE_") || Is(itemId, "KITCHEN_");
 
@@ -76,6 +76,9 @@ namespace FantasyMerchant.House
         /// <summary>Laid on the floor or the wall itself, always one cell.</summary>
         public static bool IsSurface(string itemId) => Is(itemId, "FLOOR_") || Is(itemId, "WALL_");
 
+        /// <summary>Lies on the floor to be walked on, and other things may stand on it.</summary>
+        public static bool IsRug(string itemId) => Is(itemId, "TIDE_03");
+
         /// <summary>The ground a piece takes up when its marker is put here. Its foot is half a unit below the marker, as it is drawn.</summary>
         public static Rect Footprint(string itemId, Vector2 marker)
         {
@@ -84,7 +87,7 @@ namespace FantasyMerchant.House
             return new Rect(marker.x - size.x * .5f, marker.y - .5f, size.x, size.y);
         }
 
-        /// <summary>True when two pieces would stand in each other. What hangs only minds what hangs, and a floor only another floor.</summary>
+        /// <summary>True when two pieces would stand in each other. What hangs only minds what hangs, a rug another rug, and a floor only another floor.</summary>
         public static bool Collide(string one, Vector2 at, string other, Vector2 otherAt)
         {
             if (Layer(one) != Layer(other) || StandsOn(one, at, other, otherAt) || StandsOn(other, otherAt, one, at)) return false;
@@ -93,7 +96,7 @@ namespace FantasyMerchant.House
             return a.xMin < b.xMax - slack && a.xMax > b.xMin + slack && a.yMin < b.yMax - slack && a.yMax > b.yMin + slack;
         }
 
-        private static int Layer(string itemId) => IsSurface(itemId) ? 0 : Hangs(itemId) ? 2 : 1;
+        private static int Layer(string itemId) => IsSurface(itemId) ? 0 : IsRug(itemId) ? 3 : Hangs(itemId) ? 2 : 1;
         private static bool Is(string itemId, string start) => itemId != null && itemId.StartsWith(start, StringComparison.OrdinalIgnoreCase);
     }
 }

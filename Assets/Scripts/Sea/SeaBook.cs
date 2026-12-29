@@ -111,6 +111,7 @@ namespace FantasyMerchant.Sea
             if (!met) return;
             Row(string.Format(SeaWords.Longest, log.best[at]) + "   " + string.Format(SeaWords.Times, log.caught[at]), 22, InkSoft, 34f);
             Row(string.Format(SeaWords.Pays, fish.Price), 22, InkGold, 38f);
+            if (!slip && SeaMakings.Line(fish) is { } use) Row(use, 22, InkSoft, 36f);
             string more = fish.Art switch
             {
                 "receipt" => string.Join("\n", Head(SeaWords.ReceiptLines, log.lines)),

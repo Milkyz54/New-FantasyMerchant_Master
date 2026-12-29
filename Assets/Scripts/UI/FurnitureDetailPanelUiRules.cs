@@ -26,7 +26,7 @@ namespace FantasyMerchant.UI
             var sb = new StringBuilder(128);
             sb.AppendLine("House decoration");
             sb.AppendLine("Category: " + FormatCategory(def.category));
-            sb.AppendLine("Shop price: " + def.price + "g");
+            if (def.price > 0) sb.AppendLine("Shop price: " + def.price + "g");      // what is given or built has none
             if (def.autoLamp)
             {
                 sb.AppendLine("Auto lamp — toggles with day/night.");

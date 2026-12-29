@@ -46,6 +46,9 @@ namespace FantasyMerchant.Sea
         public bool tullyMet;
         public int newsHeard, storyDay, newsDay, newsSold;
 
+        /// <summary>The boat wears the sails Noland sewed from a Sunset Sailfish.</summary>
+        public bool sunSails;
+
         /// <summary>Scenes that are shown once: the boat's first morning and the first storm. And who looked over the rail from below: the day, and whether the captain has explained it.</summary>
         public bool boatSeen, stormSeen, sealSaid;
         public int guestDay;

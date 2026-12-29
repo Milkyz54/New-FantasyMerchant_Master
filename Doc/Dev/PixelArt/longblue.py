@@ -19,6 +19,9 @@ WOOD = ramp('1c0f12 3a2018 5e3826 875534 b07c4c dcae74')
 DECK = ramp('3a2018 5e3826 7c4c30 9c683e b98450 d4a368')
 CREAM = ramp('6e5648 a08670 cdb492 e6d2ac f4e4c4 fff6de')
 AMBER = ramp('6a2a20 a04a2c cc6a34 e58a4a f2aa68 fcc88c')
+# the cloth Noland sews from a Sunset Sailfish: yesterday's evening, from the first dark down to the water
+DUSK = [ramp(q) for q in ('2a1c58 44307e 6a4aa4 8e6cc4 b498e0 dccaf6', '4a1e62 74348a a452ac cc78c4 e8a4dc fbd4f2', '641c54 9c3270 d0508a ee7ca0 ffa8b8 ffd8dc', '7a2438 b43c44 e65e50 f88668 ffb08c ffdcc0', '8a3a1c c8602c f0883c ffa84e ffc874 ffe6ac', '8c4e1a c47e2a f0b040 ffce5c ffe388 fff4c0', '8c4e1a c47e2a f4b844 ffd664 ffe994 fff8cc')]
+SUN = ramp('d88a34 f4b850 ffdc80 fff0b0 fffad8 ffffff')
 WAKE = dict(skin=0, hair='b8b4a8', style='short', eyes='4a7ac0', top='2c4468', legs='4a3a34', kind='coat', trim='dfae4a', beard='d8d4c8', hat='cap', hatc='2c4468')
 LONG, TALL = 344, 300                                       # the boat's picture; the mast stands in the middle of it
 FOOT = 226                                                  # where the mast stands on the deck
@@ -115,18 +118,18 @@ def side(way): s = Hull(way); s.side(); kit.keep(name('side', way), LONG / 2, FO
 
 
 def cloth(s, rows, x0, x1, y0, y1, belly, phase, slant=0.0):
-    """A square sail between two spars: x0 is the edge at the mast, belly how far the wind fills it."""
+    """A square sail between two spars: x0 is the edge at the mast, belly how far the wind fills it. In the cloth of an evening the sun is going down."""
     for y in range(y0, y1):
         v = (y - y0) / (y1 - y0); full = belly * math.sin(math.pi * min(1, v * 1.04)) ** .8
         for i in range(x1 - x0):
             u = i / (x1 - x0); flap = math.sin(u * 5 + v * 4 - phase) * 1.6 * u; x = x0 + i + full * (.25 + .75 * u) + flap; y_ = y + slant * u * 6 + flap * .4 * (1 - abs(2 * v - 1))
-            stripe = rows[int(v * 7) % 2]; X = s.x(int(x)) / LONG
+            stripe = SUN if rows is DUSK and ((u - .5) / .27) ** 2 + ((v - .86) / .34) ** 2 < 1 and int(v * 26) % 4 != 3 - (v < .8) * 9 else rows[int(v * 7) % len(rows)]; X = s.x(int(x)) / LONG
             t = .80 - .34 * abs(v - .36) - .20 * math.sin(u * math.pi * 1.6 + .5 + flap * .3) + (noise(i * .10, y * .07, 5) - .5) * .20 - (X - .5) * .5
             if i % 32 == 31: t -= .13
             for e in (0, 1): s.put(x + e, y_, tone(stripe, t)); s.put(x + e, y_ + 1, tone(stripe, t))
 
 
-def rig(way, frame=None):
+def rig(way, frame=None, rows=(CREAM, AMBER), kind=''):
     """Mast, ropes and flag. With a frame the sails are set, without one they are rolled up on their spars."""
     s = Hull(way); M = SHEET; top = 14; rope = '4a3226'; y0, y1 = 34, 134
     for a, e in (((M, top + 6), (STERN + 12, FOOT - 44)), ((M, top + 6), (BOW - 10, FOOT - 46)), ((M, top + 26), (M - 58, FOOT - 42)), ((M, top + 26), (M + 58, FOOT - 42))): l([(s.x(a[0]), a[1]), (s.x(e[0]), e[1])], rope, 1)
@@ -135,23 +138,23 @@ def rig(way, frame=None):
         for j in range(92):                                                        # the jib, behind the mast
             wide = int((92 - j) * .72); sag = math.sin(j / 92 * math.pi) * 5 + math.sin(ph + j * .06) * 1.2; edge = M - 8 - (92 - j) * .0
             for i in range(wide * 2):
-                i /= 2; x = M - 5 - i; y = 44 + j + i * .28; t = .82 - i / 90 * .28 - j / 92 * .16 + (noise(i * .14, j * .1, 9) - .5) * .18 - (.12 if (j + int(i) // 3) % 17 == 16 else 0); [s.put(x - sag * i / max(1, wide), y + e, tone(CREAM, t)) for e in (0, 1)]
-        cloth(s, (CREAM, AMBER), M + 3, M + 96, y0, y1, 15, ph)
+                i /= 2; x = M - 5 - i; y = 44 + j + i * .28; t = .82 - i / 90 * .28 - j / 92 * .16 + (noise(i * .14, j * .1, 9) - .5) * .18 - (.12 if (j + int(i) // 3) % 17 == 16 else 0); [s.put(x - sag * i / max(1, wide), y + e, tone(rows[min(6, int(j / 92 * 7))] if rows is DUSK else CREAM, t)) for e in (0, 1)]
+        cloth(s, rows, M + 3, M + 96, y0, y1, 15, ph)
     else:
         for x0, x1, y in ((M + 2, M + 98, y0 + 1), ):
             for x in range(x0, x1):
                 r = 5 + 1.4 * math.sin((x - x0) * .42) - (1.6 if (x - x0) % 16 < 2 else 0)
-                for q in range(int(-r), int(r) + 1): s.put(x, y + 6 + q, tone(AMBER if (x - x0) // 16 % 2 else CREAM, .74 - (q + r) / (2 * r) * .5 - (.3 if (x - x0) % 16 < 2 else 0)))
+                for q in range(int(-r), int(r) + 1): s.put(x, y + 6 + q, tone(rows[(x - x0) // 16 % len(rows)] if rows is not DUSK else DUSK[(5, 3, 4, 2, 5, 1)[(x - x0) // 16 % 6]], .74 - (q + r) / (2 * r) * .5 - (.3 if (x - x0) % 16 < 2 else 0)))
         for j in range(60):
             r = 3.2 + math.sin(j * .5) * .6
-            for q in range(int(-r), int(r) + 1): s.put(M - 7 + q - j * .02, 58 + j, tone(CREAM, .78 - (q + r) / (2 * r) * .45 - (.3 if j % 13 < 2 else 0)))
+            for q in range(int(-r), int(r) + 1): s.put(M - 7 + q - j * .02, 58 + j, tone(DUSK[(1, 2, 3, 4, 5)[j // 13]] if rows is DUSK else CREAM, .78 - (q + r) / (2 * r) * .45 - (.3 if j % 13 < 2 else 0)))
     for y in ((y0 - 2, ) if frame is None else (y0 - 2, y1)):
         for x in range(M - 4, M + 102): [s.put(x + (0 if y < 60 else 3), y + q, tone(WOOD, (.86, .56, .30)[q])) for q in range(3)]
     s.post(M, FOOT, FOOT - top, 7); [b(s.x(M) - 4, y, 9, 3, '3a2018') or b(s.x(M) - 4, y, 9, 1, 'dfae4a') for y in (FOOT - 26, y0 + 6)]
     for i in range(30):                                                            # the teal flag
         wave = math.sin(i * .30 - (frame or 0) * math.tau / 4) * (.6 + i * .09); w = 11 - i * .34
         for q in range(int(w)): s.put(M + 4 + i, 14 + wave + q + i * .16, tone(ramp('14504c 1f7a74 2a9c94 5cc4b4 a4e4d0'), .62 - q / 12 * .3 + math.cos(i * .30 - (frame or 0) * math.tau / 4) * .22))
-    kit.keep(name('rig' if frame is None else 'sail', way) + ('' if frame is None else f'-{frame}'), LONG / 2, FOOT)
+    kit.keep(name(kind + ('rig' if frame is None else 'sail'), way) + ('' if frame is None else f'-{frame}'), LONG / 2, FOOT)
 
 
 def wheel(frame):
@@ -228,6 +231,12 @@ def boat():
     lamp(); small()
 
 
+def sails():
+    """The Maybe Tuesday in the cloth of an evening. A sheet of its own: it is only read for somebody who has it."""
+    kit.parts.clear(); kit.lamps.clear()
+    for way in (1, -1): rig(way, None, DUSK, 'sun'); [rig(way, f, DUSK, 'sun') for f in range(4)]
+
+
 def crop(parts):
     """Cuts the clear border off every picture; its pivot moves along."""
     out = {}
@@ -251,8 +260,9 @@ def pack(parts, file, size=2048, pad=2):
 
 
 if __name__ == '__main__':
-    todo = sys.argv[1:] or ['boat', 'isles', 'sea', 'sunset']
+    todo = sys.argv[1:] or ['boat', 'sails', 'isles', 'sea', 'sunset']
     if 'boat' in todo: boat(); pack(crop(kit.parts), 'LongBlue')
+    if 'sails' in todo: sails(); pack(crop(kit.parts), 'LongBlueSails', 1024)
     if set(todo) & {'isles', 'sea', 'sunset', 'shores'}:
         import longblue_isles as far
         if 'shores' in todo: far.shores()

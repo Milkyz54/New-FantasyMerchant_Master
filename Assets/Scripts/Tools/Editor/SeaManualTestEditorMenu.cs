@@ -56,7 +56,7 @@ namespace FantasyMerchant.Tools.Editor
             Out(new Vector2(10f, 12f));
         }
 
-        // They do not come where they may not follow: near The Narrows and in the light of Lantern Rock.
+        // They do not come where they may not follow, near The Narrows and in the light of Lantern Rock, so the boat is put into open water first.
         [MenuItem(Root + "The Overdue Fleet, As For The First Time", false, 2604)]
         private static void FleetComes()
         {
@@ -64,7 +64,7 @@ namespace FantasyMerchant.Tools.Editor
             var log = SeaSaveBridge.Now;
             (log.fleetMet, log.homeKnown, log.fleetCaught) = (false, false, 0);
             SeaFleet.Called = true;
-            Out(new Vector2(2f, 8f));
+            Sail(11, new Vector2(2f, 8f));
         }
 
         [MenuItem(Root + "Somebody Comes Up Beside The Boat", false, 2605)]
@@ -82,6 +82,32 @@ namespace FantasyMerchant.Tools.Editor
             SeaTully.Called = true;
             Clock(9);
             ZoneSceneTeleport.LoadSceneWithSpawn(LakeNavContext.LakeSceneName, SeaTully.Stands + new Vector2(1f, -1.6f));
+        }
+
+        [MenuItem(Root + "With Noland, And A Fish For All He Builds", false, 2607)]
+        private static void Makings()
+        {
+            if (!Playing()) return;
+            SeaSaveBridge.Now.sunSails = false;
+            foreach (var same in SeaMakings.All.SelectMany(piece => piece.Needs).GroupBy(need => need.Fish.Id)) Bag(same.Key, same.Sum(need => need.Count));
+            Clock(9);
+            ZoneSceneTeleport.LoadSceneWithSpawn(SeaDust.Scene, LakeNolandShopInteriorRules.PlayerSpawnPosition);
+        }
+
+        [MenuItem(Root + "After The Story, A Tail On The Whale Road", false, 2608)]
+        private static void Tail()
+        {
+            if (!Playing()) return;
+            Ended(1);
+            Sail(15, SeaMap.WhaleRoad + new Vector2(0f, 3f));
+        }
+
+        [MenuItem(Root + "After The Story, 20.59 At Sea", false, 2609)]
+        private static void Lull()
+        {
+            if (!Playing()) return;
+            Ended(2);
+            Sail(20, SeaMap.Start, 50);
         }
 
         [MenuItem(Root + "Evening 1, The Shut Gate", false, 2610)]
@@ -104,6 +130,21 @@ namespace FantasyMerchant.Tools.Editor
 
         [MenuItem(Root + "After The Story, The Lullaby", false, 2621)]
         private static void Lullaby() => After(2);
+
+        [MenuItem(Root + "A King For Maelis", false, 2622)]
+        private static void King()
+        {
+            if (!Playing()) return;
+            var log = Ended(1);
+            Bag(PearlRules.Oyster, 1);
+            Below(log, PearlMap.ThroneDoor + Vector2.up * 2f);
+        }
+
+        [MenuItem(Root + "The Hall Of Songs", false, 2623)]
+        private static void Songs()
+        {
+            if (Playing()) Below(Ended(1), PearlMap.Hall + new Vector2(0f, -3f));
+        }
 
         [MenuItem(Root + "Told Scenes/The Boat Has Come", false, 2630)]
         private static void TellArrive() => Tell(SeaTales.Arrive);
@@ -135,11 +176,15 @@ namespace FantasyMerchant.Tools.Editor
 
         private static void After(int ending)
         {
-            if (!Playing()) return;
+            if (Playing()) Below(Ended(ending), PearlMap.Landing);
+        }
+
+        private static PearlLog Ended(int ending)
+        {
             var log = To("r5_waking");
             (log.trips, log.ending, log.toldDay) = (5, ending, SeaSaveBridge.Day - PearlRules.Week);       // so that the tide is in today
             SeaSaveBridge.Now.Fish.lastLetter = true;
-            Below(log, PearlMap.Landing);
+            return log;
         }
 
         /// <summary>The story as somebody would have it who has come to this step: with the clues, the debts and what was bought back.</summary>
@@ -173,7 +218,7 @@ namespace FantasyMerchant.Tools.Editor
             if (!SeaVoyage.Live) Sail(11, at);
         }
 
-        private static void Sail(int hour, Vector2 at)
+        private static void Sail(int hour, Vector2 at, int minute = 0)
         {
             if (!Playing()) return;
             var log = SeaSaveBridge.Now;
@@ -182,7 +227,7 @@ namespace FantasyMerchant.Tools.Editor
             Bag("FishingRod", 1);
             Bag(FishingBaitUseBridge.BasicBaitId, 10);
             ActiveFarmToolStore.SetEquipped("FishingRod");
-            Clock(hour);
+            Clock(hour, minute);
             ZoneSceneTeleport.LoadSceneWithSpawn(SeaNow.Scene, SeaBoat.HelmAt);
         }
 
@@ -193,10 +238,10 @@ namespace FantasyMerchant.Tools.Editor
             if (bag && bag.CountItem(hero, id) < count) bag.TryAddItem(hero, id, count);
         }
 
-        private static void Clock(int hour)
+        private static void Clock(int hour, int minute = 0)
         {
             foreach (var hours in Object.FindObjectsByType<TimeSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) hours.SetHourSilently(hour);
-            foreach (var clock in Object.FindObjectsByType<GameClock>(FindObjectsInactive.Include, FindObjectsSortMode.None)) clock.SetTime(hour, 0, clock.Day, clock.Month, clock.Year);
+            foreach (var clock in Object.FindObjectsByType<GameClock>(FindObjectsInactive.Include, FindObjectsSortMode.None)) clock.SetTime(hour, minute, clock.Day, clock.Month, clock.Year);
         }
 
         private static bool Playing()

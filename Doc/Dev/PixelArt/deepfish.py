@@ -453,6 +453,7 @@ def marks_and_bag():
     import longblue_maps
     kit.parts.clear(); kit.lamps.clear(); longblue_maps.marks()
     import pearl; pearl.furniture()
+    import longblue_home; longblue_home.furniture()
     for n in ALL: kit.im = small(n); kit.keep('i_sea_' + n, 12, 12)
     from longblue_dishes import dishes; dishes()
     # the Sea Book on its barrel, for the deck

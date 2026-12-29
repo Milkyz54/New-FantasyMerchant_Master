@@ -222,6 +222,61 @@ def bits():
         kit.keep(f'lb_whale-{f}', W / 2, H / 2)
 
 
+def ear():
+    """The tip of the cat's right ear is a picture of its own: it twitches when nobody looks."""
+    land, px, py, _ = kit.parts['isle_cat']; cx = max((x for x in range(land.width // 2 - 60, land.width) if land.getpixel((x, min(land.height - 1, 6 + land.getbbox()[1])))[3]), default=0); x0, y0, w, h = cx - 34, land.getbbox()[1], 64, 34
+    tip = land.crop((x0, y0, x0 + w, y0 + h)); land.paste((0, 0, 0, 0), (x0, y0, x0 + w, y0 + h))
+    for f, (far, low) in enumerate(((0, 0), (4, 1), (9, 3))):
+        kit.begin(w + 24, h + 6)
+        for j in range(h):
+            k = 1 - j / h; row = tip.crop((0, j, w, j + 1)); kit.im.alpha_composite(row, (12 - round(far * k * k), 6 + j + round(low * k * k)))
+        kit.keep(f'lb_ear-{f}', px - x0 + 12, py - y0 + 6)
+
+
+def tail():
+    """After she has gone home she is sometimes seen on the Whale Road: a tail as wide as a street comes up, waves once and is gone."""
+    from clay import noise
+    skin = [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in '102a44 1a4260 2a607a 3f8094 6eacb0 b4e0d4'.split()]; W, H, M, G = 212, 150, 106, 142
+    def side(s, bend):                                                            # one half of the fluke: root, lower edge, tip, upper edge, notch
+        pts = [(0, 58), (9, 62), (24, 74), (46, 84), (70, 86), (92, 78), (99, 76), (92, 92), (74, 106), (50, 113), (26, 110), (8, 101), (0, 95)]
+        return [(M + s * x, G - y - bend * s * (x / 99) ** 2 * 22 + (x / 99) ** 2 * 6 * abs(bend)) for x, y in pts]
+    steps = ((.22, 0), (.55, 0), (.86, .1), (1, .35), (1.03, .8), (1.03, 1), (1.02, .3), (1, -.5), (1, -1), (1, -.7), (.94, -.2), (.70, 0), (.42, 0), (.16, 0))
+    for f, (up, bend) in enumerate(steps):
+        shape = Image.new('L', (W, H)); d = ImageDraw.Draw(shape); lean = bend * 5
+        d.polygon([(M - 17, G + 4), (M - 11, G - 22), (M - 7 + lean * .4, G - 46), (M - 9 + lean, G - 66), (M + 9 + lean, G - 66), (M + 7 + lean * .4, G - 46), (M + 11, G - 22), (M + 17, G + 4)], fill=255)
+        for s in (-1, 1): d.polygon([(x + lean, y) for x, y in side(s, bend)], fill=255)
+        kit.begin(W, H); q, m = kit.im.load(), shape.load(); down = round((1 - up) * 122); knee = G - 60
+        span = {x: [y for y in range(H if abs(x - M) > 24 else knee) if m[x, y]] for x in range(W)}; rows = {y: [x for x in range(M - 40, M + 41) if m[x, y]] for y in range(knee, H)}
+        for y in range(H):
+            for x in range(W):
+                if y + down >= G or not m[x, y]: continue
+                grain = (noise(x * .11, y * .22, 5) - .5) * .20 + (BAYER[y & 3][x & 3] - .5) * .10; far = abs(x - M - lean) / 99
+                if y < knee or abs(x - M) > 24:                                   # the fluke: light along its upper rim, dark below, with a seam that runs out to the tip
+                    top, low = span[x][0], span[x][-1]; v = (y - top) / max(1, low - top); seam = math.exp(-((v - .46 - .10 * far) / .07) ** 2) * (1 - far) * (far > .05)
+                    t = .74 - v * .46 - (x - M) / W * .26 + grain - .20 * seam + (.22 if y - top < 2 else 0) - (.16 if low - y < 2 else 0) - .22 * math.exp(-((x - M - lean) / 4) ** 2) + .10 * (far > .8)
+                    if int(far * 99 + v * 9) % 13 == 0 and .55 < v < .95: t -= .09
+                else:                                                             # the stalk is round and wet
+                    a, z = rows[y][0], rows[y][-1]; u = (x - (a + z) / 2) / max(1, (z - a) / 2); t = .60 - u * .30 - abs(u) ** 4 * .12 + grain + .14 * math.exp(-((u + .28) / .16) ** 2) - (.05 if (y - knee) % 11 == 0 else 0) - .10 * max(0, (y - G + 16) / 16) - .34 * max(0, 1 - (y - knee) / 16)
+                q[x, y + down] = skin[int(clip(t, 0, .999) * 6)] + (255,)
+        r = random.Random(4)
+        for i in range(26):                                                       # the same light dots as on her back
+            x, y = int(M + r.uniform(-84, 84)), int(G - r.uniform(66, 108))
+            if 0 <= y + down < G - 2 and m[x, y] and m[x + 2, y + 2 if y + 2 < H else y]: kit.b(x, y + down, 2, 2, ('b0dcd0', 'dcfaec')[i % 2])
+        r = random.Random(f + 9)
+        if 1 <= f <= 10:                                                          # water runs off it
+            for i in range(34 if f < 7 else 18):
+                x = int(M + r.uniform(-90, 90)); low = max((y for y in range(H) if m[x, y] and y < G - 52), default=None)
+                if low is None or low + down > G - 8: continue
+                y = low + down + 1; n = r.randint(3, 16)
+                for j in range(n):
+                    if y + j < G and (j + i) % 5: kit.b(x, y + j, 1, 1, 'e8fff8' if j < 3 else 'a8dcdc')
+        wide = 30 + (16 if f in (1, 2, 11, 12) else 8 if f in (0, 13, 3, 10) else 0)
+        for x in range(-wide, wide + 1):                                          # and the water it stands in
+            e = math.sqrt(max(0, 1 - (x / wide) ** 2)); k = noise(x * .22 + f * 3, f, 7); kit.b(M + x, G - 1 + round(3 * e) - (1 if k > .6 else 0), 1, 2 if k > .35 else 1, 'f4fff8' if k > .5 else 'a8dcdc')
+            if k > .42 and abs(x) > 12: kit.b(M + x, G - 1 - round(3 * e), 1, 1, 'd4f4ee')
+        kit.keep(f'lb_tail-{f}', M, G)
+
+
 def shores():
     """What the boat's hull never touches, in units from the middle of the isle: every shore as it is painted, the rock of the lighthouse and the one she sings on."""
     rock = {'lantern': (-7.8, -5.45, 1.5, .8), 'shoal': (1.2, 1.7, 2.3, 1.0)}; out = []
@@ -236,7 +291,7 @@ def isles_():
     from longblue import crop, pack
     kit.parts.clear(); kit.lamps.clear(); trees = []
     for n in ISLES: trees += isle(n); print(n, kit.parts['isle_' + n][0].size)
-    ruins(); corals(); bits(); pack(crop(kit.parts), 'LongBlueIsles')
+    ruins(); corals(); bits(); ear(); tail(); pack(crop(kit.parts), 'LongBlueIsles')
     open(os.path.join(kit.OUT, 'LongBlueTrees.txt'), 'w', newline='\n').write(''.join(f'{i} {a} {x:.2f} {y:.2f}\n' for i, a, x, y in trees)); shores()
 
 

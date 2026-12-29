@@ -42,12 +42,23 @@ namespace FantasyMerchant.Sea
 
         public const string Special = "Special Catch!", New = "New in the Sea Book", Record = "Longest yet!", Long = "{0} cm", Longest = "Longest {0} cm", Times = "Caught {0}",
             Pays = "Noland pays {0} G", GoOn = "Go on", Litter = "Litter. Noland trades ten for bait.", Tomorrow = "It says: tomorrow, {0}.",
-            HoldUp = "[You hold it up. The fish looks proud of you.]", WellDone = "Zzz… well done… zzz… wrong button, though.";
+            HoldUp = "[You hold it up. The fish looks proud of you.]", WellDone = "Zzz… well done… zzz… wrong button, though.", ShowWake = "Show Wake";
+
+        /// <summary>What the captain says to a special one that is held under his nose.</summary>
+        public static string Shown(string art) => art switch
+        {
+            "manta" => "Zzz… one star is missing… zzz… I have it.", "receipt" => "Zzz… I never signed that… zzz.", "mirror" => "Zzz… tell him to stop copying me… zzz.",
+            "sailfish" => "Zzz… good evening… zzz.", "dragon" => "Zzz… not in front of Ink… zzz.", "oyster" => "Zzz… fare is 100 G, Your Majesty… zzz.", _ => WellDone,
+        };
 
         public const string Book = "Sea Book", ReadBook = "Read the Sea Book", BookCount = "Sea Book {0} of {1}", NotMet = "Not met yet";
 
         public const string PurseLeft = "Noland has {0} G left until the next tide.", PurseEmpty = "“The money comes in with the tide.”", Traded = "Noland gives you 1 {0}.",
             Trade = "Barter", KelpTrade = "3 Ribbon Kelp", KelpTradeLine = "for 1 Silver Bait", LitterTrade = "10 pieces of litter", LitterTradeLine = "for 1 Basic Bait · {0} in the bag";
+
+        // Things for the house, and sails, that he makes of a fish somebody would rather keep.
+        public const string BuiltOfOne = "built from {0} {1}", BuiltOfTwo = "built from {0} {1} and {2} {3}", Built = "Noland sends it home for you: {0}",
+            SailsMade = "New sails for the Maybe Tuesday! The evening is sewn in.", Builds = "Noland builds from {0}: {1}", BuildsWith = "Noland needs it for: {0}";
 
         // ---- who comes by (round 7C) ---------------------------------------------------------------------------------------------
 
@@ -78,7 +89,8 @@ namespace FantasyMerchant.Sea
         };
 
         public const string NolandSea = "“The sea and I had a disagreement.”", NolandWriting = "“This one has writing on it. I’ll pay for the fish. I won’t read it.”",
-            NolandBoots = "“See any boots out there? Right foot. …No reason.”", NolandBoot = "“That is a right one. …Leave it here. No reason.”";
+            NolandBoots = "“See any boots out there? Right foot. …No reason.”", NolandBoot = "“That is a right one. …Leave it here. No reason.”",
+            NolandIdea = "“Don’t sell that one yet. I have an idea. And nails.”";
 
         public const string LookWall = "Look at the wall", Dust = "[A clean spot in the dust. It has the shape of a pair of scissors.]", Spyglass = "Look through the spyglass",
             NeverLate = "That boat has never been late. It has never been expected, either.", SkyOn = "Zzz… somebody left the sky on.", OnlyPunctual = "Don’t be afraid! He only bites people who are punctual.",
@@ -97,11 +109,15 @@ namespace FantasyMerchant.Sea
             "Captain’s log. Tuesday. Checked my eyelids. No leaks.",
         };
 
+        // What is left of the city's story out here.
+        public const string HerTail = "[A tail, as wide as a street. It waves once.]", BigSeal = "Zzz… big seal… zzz.", SongBelow = "[20:59. Far below, a whole town is singing.]",
+            FathomTurned = "Fathom turned over last night. We all rolled to the left.", FathomCameBy = "Fathom came by yesterday. The whole street waved.", FloorSighed = "The floor sighed last night. Nobody mentions it.";
+
         /// <summary>What friends from below call up to the rail.</summary>
         public static readonly string[] Guests =
         {
             "Look who floats! It’s you!",
-            "Fathom turned over last night. We all rolled to the left.",
+            FathomTurned,
             "Is it always this bright up here?",
             "Tell your captain: still not seals.",
             "Bring bread next time. Or don’t. We have bread.",

@@ -65,6 +65,7 @@ namespace FantasyMerchant.Sea
         {
             if (Count("sea_receipt") > 0) return SeaWords.NolandWriting;
             if (Count("sea_boot") > 0) return SeaWords.NolandBoot;
+            if (SeaMakings.Ready().Count > 0) return SeaWords.NolandIdea;
             return Litter() > 0 || SeaSaveBridge.Day % 3 == 0 ? SeaWords.NolandBoots : SeaWords.NolandSea;
         }
 
@@ -138,6 +139,7 @@ namespace FantasyMerchant.Sea
             return true;
         }
 
-        private static int Count(string id) => HeroInventorySystem.Instance ? HeroInventorySystem.Instance.CountItem(NpcShopHeroBagSellBridge.ResolveActiveHeroId(), id) : 0;
+        /// <summary>How many of these the active hero carries.</summary>
+        internal static int Count(string id) => HeroInventorySystem.Instance ? HeroInventorySystem.Instance.CountItem(NpcShopHeroBagSellBridge.ResolveActiveHeroId(), id) : 0;
     }
 }

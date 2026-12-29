@@ -1,0 +1,10 @@
+lb_sunrig_l 297 220 291 213 145 212
+lb_sunrig_r 592 220 291 213 146 212
+lb_sunsail_l-0 2 438 291 213 145 212
+lb_sunsail_l-1 2 2 291 214 145 213
+lb_sunsail_l-2 297 2 291 214 145 213
+lb_sunsail_l-3 297 438 291 213 145 212
+lb_sunsail_r-0 592 438 291 213 146 212
+lb_sunsail_r-1 592 2 291 214 146 213
+lb_sunsail_r-2 2 220 291 214 146 213
+lb_sunsail_r-3 2 655 291 213 146 212
