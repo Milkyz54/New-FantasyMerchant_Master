@@ -46,6 +46,9 @@ namespace FantasyMerchant.Pearlmere
 
         public static int TideOf(int day) => day / Week;
 
+        /// <summary>The day on which her purse is full again and she takes ten of everything once more.</summary>
+        public static int Refilled(int day) => (TideOf(day) + 1) * Week;
+
         // ---- the weather above ------------------------------------------------------------------------------------------------------
 
         /// <summary>How much light comes down.</summary>

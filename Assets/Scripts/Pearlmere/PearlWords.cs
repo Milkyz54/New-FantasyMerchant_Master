@@ -121,7 +121,7 @@ namespace FantasyMerchant.Pearlmere
         public const string City = "Pearlmere", Listen = "Listen", Song = "[Someone is singing. A part of the song is missing.]", AskNerissa = "Talk to Nerissa", MovesOver = "[Nerissa moves over to make room. The boards are wet. It is still kind.]", TakeHand = "Take her hand",
             Travel = "Tide Travel", Shall = "“The stair is breathing. Shall we?”", First = "The first one is free.", FareLine = "{0} Seashells (you have {1})", Fare = "Fare", Home = "Home by", HomeLine = "24:00",
             NextTide = "Next tide", NextLine = "Day {0}", NotToday = "Not today", TooEarly = "The stair opens at 15:00.", TooLate = "The stair is closed. Come back tomorrow, before 20:00.", NoTide = "The next tide is on day {0}.",
-            NoShells = "Three Seashells, please. The sea likes to be asked.", Raid = "Not today. Something large is walking about in your town.", Tomorrow = "The stair breathes tomorrow.",
+            NoShells = "Three Seashells, please. The sea likes to be asked.", Raid = "Not today. Something large is walking about in your town.",
             GoUp = "Go up the Stair of Air", GoUpShort = "Go up", Where = "Where to", UpAsk = "“Home already? The stair is still warm.”", ToBoat = "To the boat", ToPier = "To the pier", Stay = "Stay", Soon = "The stair closes at eleven. I will come and find you.", LastRide = "The stair is closing! Hold on to me.",
             Well = "[Every well is a very small lake. You come out of your own.]";
 
@@ -161,8 +161,8 @@ namespace FantasyMerchant.Pearlmere
 
         // ---- the counter --------------------------------------------------------------------------------------------------------------
 
-        public const string Shop = "Eight-Hand Shop", SellHead = "Sell your harvest", Pays = "She pays", TakenToday = "Taken today", Have = "You have {0}", SellAll = "Sell all", SellSome = "Sell {0}", YourGold = "Your gold", HerPurse = "Ottoline’s purse",
-            Offer = "“Grown in the sun? I pay half as much again! Ten of each kind a day.”", Empty = "“My purse is empty until the next tide. Six of my hands are sorry.”", Bring = "Bring fruit and vegetables from your farm in your bag.", NothingGrown = "You carry nothing that grew in the sun.",
+        public const string Shop = "Eight-Hand Shop", SellHead = "Sell your harvest", Pays = "She pays", TakenWeek = "Taken this week", Have = "You have {0}", SellAll = "Sell all", SellSome = "Sell {0}", YourGold = "Your gold", HerPurse = "Ottoline’s purse",
+            Offer = "“Grown in the sun? I pay half as much again! Ten of a kind a week.”", Empty = "“My purse is full again on day {0}. Six of my hands are sorry.”", Bring = "Bring fruit and vegetables from your farm in your bag.", NothingGrown = "You carry nothing that grew in the sun.",
             Sell = "Sell 1", Buy = "Buy", ToHouse = "It is waiting in your house.", ForHouse = "For your house";
 
         // ---- the last question ----------------------------------------------------------------------------------------------------------

@@ -31,7 +31,7 @@ namespace FantasyMerchant.Pearlmere
             if (danger) return PearlWords.Raid;
             if (!PearlRules.Tide(log, day)) return string.Format(PearlWords.NoTide, PearlRules.NextTide(log, day));
             if (hour < PearlRules.OpensAt) return PearlWords.TooEarly;
-            if (hour >= PearlRules.ClosesAt) return PearlWords.TooLate;
+            if (hour >= PearlRules.ClosesAt) return log.Told ? string.Format(PearlWords.NoTide, PearlRules.NextTide(log, day)) : PearlWords.TooLate;
             return log.trips > 0 && shells < PearlRules.Fare ? PearlWords.NoShells : null;
         }
 

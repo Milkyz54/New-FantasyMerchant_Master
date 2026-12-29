@@ -257,6 +257,7 @@ namespace FantasyMerchant.Tests.Editor
                 if (open) Assert.IsNull(shut);
                 else StringAssert.Contains(PearlRules.NextTide(told, day).ToString(CultureInfo.InvariantCulture), shut);
             }
+            Assert.AreEqual(string.Format(PearlWords.NoTide, 54), PearlTravel.Closed(told, 47, 20f, false, 9), "whoever is late is not told to come tomorrow when there is no tide");
             // One goes back to the boat only when one came with it and it is still out.
             var sea = new SeaLog { aboard = true };
             sea.Pearl.byBoat = true;
@@ -286,6 +287,7 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(0, log.Takes("grass", 0, 14, 0), "what is worth nothing");
             Assert.AreEqual(700, log.Left(20, 0), "the same tide");
             Assert.AreEqual(1000, log.Left(21, 0), "a new one");
+            Assert.AreEqual((21, 21, 28), (PearlRules.Refilled(14), PearlRules.Refilled(20), PearlRules.Refilled(21)), "the day she names is the day it is full again");
             Assert.AreEqual(0, log.Sold("corn", 21));
         }
 
@@ -574,13 +576,21 @@ namespace FantasyMerchant.Tests.Editor
             try
             {
                 var label = PixelUi.Label(screen.transform, "Label", "", PixelUi.BodyText, Color.white, TextAnchor.MiddleCenter);
+                var said = PixelUi.Label(screen.transform, "Said", "", PixelUi.HeadText, Color.white);
+                PixelUi.At(said, 0f, 0f, 460f, 118f);
                 for (int i = 0; i < GameLanguage.All.Length; i++)
                 {
                     GameLanguage.Speak(i);
-                    foreach (var (words, room) in new[] { (PearlWords.Sell, 100f), (PearlWords.SellAll, 108f), (string.Format(PearlWords.SellSome, 10), 108f) })
+                    foreach (var (words, room) in new[] { (PearlWords.Sell, 100f), (PearlWords.SellAll, 108f), (string.Format(PearlWords.SellSome, 10), 108f), (PearlWords.Pays, 116f), (PearlWords.TakenWeek, 150f) })
                     {
                         label.text = words;
                         Assert.Less(LanguageText.Wide(label), room, $"{GameLanguage.All[i].Code}: “{words}”");
+                    }
+                    // What she says stays in her bubble.
+                    foreach (string words in new[] { PearlWords.Offer, string.Format(PearlWords.Empty, 1204) })
+                    {
+                        said.text = words;
+                        Assert.LessOrEqual(LanguageText.High(said), 124f, $"{GameLanguage.All[i].Code}: “{words}”");
                     }
                 }
             }

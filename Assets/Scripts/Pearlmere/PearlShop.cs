@@ -135,7 +135,7 @@ namespace FantasyMerchant.Pearlmere
 
     /// <summary>
     /// Ottoline's counter. She sits over it with her purse, so one sees what she still can pay; on the left goes what the hero brought, one or all of a
-    /// kind, with a pearl for each of the ten she takes; on the right stands what she has for a house.
+    /// kind, with a pearl for each of the ten she takes in a week; on the right stands what she has for a house.
     /// </summary>
     public sealed class PearlShop : PearlPanel
     {
@@ -150,7 +150,7 @@ namespace FantasyMerchant.Pearlmere
             Window(PearlWords.Shop, 1376f, 800f);
             var log = SeaSaveBridge.Now.Pearl;
             int day = SeaSaveBridge.Day, most = PearlRules.Purse(SeaNow.Power), left = log.Left(day, SeaNow.Power);
-            Counter(left, most);
+            Counter(day, left, most);
             Harvest(log, day);
             for (int i = 0; i < 9; i++) PearlSkin.Piece(Card, "string", 834f, 226f + i * 48f);
             PearlSkin.Piece(Card, "drop", 824f, 658f);
@@ -158,14 +158,17 @@ namespace FantasyMerchant.Pearlmere
             Button(PearlWords.Back, 1100f, 690f, 220f, 60f, "shell", Shut);
         }
 
-        private void Counter(int left, int most)
+        private void Counter(int day, int left, int most)
         {
             PearlSkin.Piece(Card, "shelf", 48f, 46f);
             PearlSkin.Piece(Card, "medal", 62f, 46f);
             Picture(Card, PearlArt.Get("mer_ottoline"), 76f, 60f, 140f, 140f, 2);
             At(PearlSkin.Frame(Card, "Say", "say"), 262f, 64f, 510f, 130f);
             PearlSkin.Piece(Card, "tail", 232f, 150f);
-            Put(left > 0 ? PearlWords.Offer : PearlWords.Empty, 288f, 70f, 460f, 118f, HeadText, PearlSkin.Ink);
+            // Her purse counts as empty when it does not even pay for the cheapest of what the hero brought.
+            var brought = PearlMarket.InBag();
+            bool empty = left <= 0 || brought.Count > 0 && brought[^1].Price > left;
+            Put(empty ? string.Format(PearlWords.Empty, PearlRules.Refilled(day)) : PearlWords.Offer, 288f, 70f, 460f, 118f, HeadText, PearlSkin.Ink);
             var purse = PearlSkin.Frame(Card, "Purse", "deep");
             At(purse, 988f, 58f, 332f, 144f);
             PearlSkin.Piece(purse.transform, "purse", 20f, 34f);
@@ -188,7 +191,7 @@ namespace FantasyMerchant.Pearlmere
                 return;
             }
             Put(PearlWords.Pays, 320f, 280f, 130f, 26f, SmallText, PearlSkin.Soft, TextAnchor.MiddleCenter);
-            Put(PearlWords.TakenToday, 446f, 280f, 124f, 26f, SmallText, PearlSkin.Soft, TextAnchor.MiddleCenter);
+            Put(PearlWords.TakenWeek, 426f, 280f, 164f, 26f, SmallText, PearlSkin.Soft, TextAnchor.MiddleCenter);
             int pages = (kinds.Count + Rows - 1) / Rows;
             page = Mathf.Clamp(page, 0, pages - 1);
             for (int i = 0; i < Rows && page * Rows + i < kinds.Count; i++)

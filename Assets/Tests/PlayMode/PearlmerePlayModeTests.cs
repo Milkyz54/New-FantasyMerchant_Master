@@ -841,6 +841,13 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.AreEqual(had + 1, HouseDecorationSystem.Instance.CopyVirtualInventory()[id]);
             Assert.IsFalse(PearlMarket.TryBuy(id, 99999));
             PearlPanel.Shut();
+            // Whoever comes to an empty purse reads the day on which it is full again.
+            bool Says(string words) => PearlPanel.Now<PearlShop>().GetComponentsInChildren<Text>().Any(text => text.text == words);
+            string sorry = string.Format(PearlWords.Empty, PearlRules.Refilled(SeaSaveBridge.Day));
+            Log.Sell("Grass", Log.Left(SeaSaveBridge.Day, SeaNow.Power), SeaSaveBridge.Day);
+            PearlShop.Browse();
+            Assert.IsTrue(Says(sorry) && !Says(PearlWords.Offer), sorry);
+            PearlPanel.Shut();
             yield return Seconds(.3f);
             Assert.IsTrue(SeaNow.Free, "the keys stay with the counter");
         }
