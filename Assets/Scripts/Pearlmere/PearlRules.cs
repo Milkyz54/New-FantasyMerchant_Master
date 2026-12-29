@@ -90,6 +90,8 @@ namespace FantasyMerchant.Pearlmere
         public int ending;
         public int toldDay;
         public int noodleDay, loafDay;
+        /// <summary>A King Pearl Oyster was given to the Queen. He sits in her hall, and the stair takes no shells from whoever brought him.</summary>
+        public bool king;
         /// <summary>What Ottoline has taken in this tide.</summary>
         public int tide, spent;
         public string[] soldIds = Array.Empty<string>();

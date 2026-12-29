@@ -450,3 +450,14 @@ nerissa: I dust it every day. Somebody may want to buy bread.
 
 = look_stage
 [Bibb’s stage. There is a chair for the audience.]
+
+= king
+you: I have brought you somebody. He says he is a king.
+maelis: Of what?
+you: He will not say.
+maelis glad: I know the feeling. Sit, Your Majesty. Not on that one.
+[He sits down on the steps. He looks as if he had always owned them.]
+maelis: Three shells for the stair? Not from you. Not any more.
+
+= look_king
+[A king. He still will not say of what.]

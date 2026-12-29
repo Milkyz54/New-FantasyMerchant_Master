@@ -124,6 +124,16 @@ namespace FantasyMerchant.Pearlmere
             return true;
         }
 
+        /// <summary>The oyster with the crown goes to the Queen, once.</summary>
+        public static bool TryGiveKing(PearlLog log)
+        {
+            var bag = HeroInventorySystem.Instance;
+            if (log.king || !bag || Count(PearlRules.Oyster) < 1 || !bag.TryRemoveItem(Hero, PearlRules.Oyster, 1)) return false;
+            log.king = true;
+            HeroInventorySaveBridge.CaptureAndSave();
+            return true;
+        }
+
         public static bool TakeFare()
         {
             var bag = HeroInventorySystem.Instance;
@@ -182,7 +192,7 @@ namespace FantasyMerchant.Pearlmere
 
         private void Harvest(PearlLog log, int day)
         {
-            Head(PearlWords.SellHead, 60f, 760f, "head_sea");
+            Band(PearlWords.SellHead, 60f, 222f, 760f, "head_sea");
             // Whatever is sold out keeps its row while the window is open: a second click must not meet the next harvest.
             foreach (var one in PearlMarket.InBag()) if (!kinds.Contains(one.Id)) kinds.Add(one.Id);
             if (kinds.Count == 0)
@@ -241,7 +251,7 @@ namespace FantasyMerchant.Pearlmere
 
         private void House()
         {
-            Head(PearlWords.ForHouse, 872f, 448f, "head_coral");
+            Band(PearlWords.ForHouse, 872f, 222f, 448f, "head_coral");
             var home = HouseDecorationSystem.Instance;
             var purse = PearlMarket.Purse;
             for (int i = 0; i < PearlMarket.Furniture.Length; i++)
@@ -265,12 +275,6 @@ namespace FantasyMerchant.Pearlmere
             }
             Put(PearlWords.YourGold, 876f, 688f, 214f, 26f, SmallText, PearlSkin.Soft);
             if (purse) Coins(Card, purse.Gold, 876f, 712f, PearlSkin.Price);
-        }
-
-        private void Head(string words, float x, float w, string part)
-        {
-            At(PearlSkin.Frame(Card, "Head", part), x, 226f, w, 52f);
-            PixelUiInk.Shade(Put(words, x + 58f, 228f, w - 116f, 42f, HeadText, PearlSkin.Cream, TextAnchor.MiddleCenter));
         }
 
         private static void Coins(Transform on, int gold, float x, float y, Color color)

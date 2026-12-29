@@ -32,7 +32,7 @@ namespace FantasyMerchant.Pearlmere
             if (!PearlRules.Tide(log, day)) return string.Format(PearlWords.NoTide, PearlRules.NextTide(log, day));
             if (hour < PearlRules.OpensAt) return PearlWords.TooEarly;
             if (hour >= PearlRules.ClosesAt) return log.Told ? string.Format(PearlWords.NoTide, PearlRules.NextTide(log, day)) : PearlWords.TooLate;
-            return log.trips > 0 && shells < PearlRules.Fare ? PearlWords.NoShells : null;
+            return log.trips > 0 && !log.king && shells < PearlRules.Fare ? PearlWords.NoShells : null;
         }
 
         /// <summary>Whether one comes up beside the boat again: only who came with it, and only while it is still out.</summary>
@@ -46,7 +46,7 @@ namespace FantasyMerchant.Pearlmere
             string shut = Closed(log, day, SeaNow.Hour, SeaNow.Danger || SeaSaveBridge.Now.raidDay == day, shells);
             var rows = new List<(string, string)>
             {
-                (PearlWords.Fare, log.trips == 0 ? PearlWords.First : string.Format(PearlWords.FareLine, PearlRules.Fare, shells)),
+                (PearlWords.Fare, log.trips == 0 ? PearlWords.First : log.king ? PearlWords.FareKing : string.Format(PearlWords.FareLine, PearlRules.Fare, shells)),
                 (PearlWords.Home, PearlWords.HomeLine),
             };
             if (log.Told) rows.Add((PearlWords.NextTide, string.Format(PearlWords.NextLine, PearlRules.NextTide(log, day))));
@@ -57,7 +57,7 @@ namespace FantasyMerchant.Pearlmere
         {
             var log = Log;
             bool first = log.trips == 0;
-            if (!first && !PearlMarket.TakeFare()) return;
+            if (!first && !log.king && !PearlMarket.TakeFare()) return;
             log.trips++;
             log.byBoat = byBoat;
             log.inside = true;

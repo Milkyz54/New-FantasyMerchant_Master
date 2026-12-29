@@ -78,7 +78,7 @@ namespace FantasyMerchant.Sounds
                 "LakeZone" or "OpenSea" => "lake",
                 "Barn" => now.Night ? "home_night" : "barn",
                 "Dungeon" => Floor(now.Floor),
-                "Pearlmere" => now.Part switch { "hall" => "pearl_hall", "old" => "pearl_old", "grey" => "pearl_grey", _ => now.Night ? "pearl_night" : "pearl_day" },
+                "Pearlmere" => now.Part switch { "hall" => "pearl_hall", "old" => "pearl_old", "grey" => "pearl_grey", "day" => "pearl_day", "night" => "pearl_night", _ => now.Night ? "pearl_night" : "pearl_day" },
                 _ => now.Shop ? Shop(now.Name.Substring(ShopPrefix.Length)) : null,
             };
         }

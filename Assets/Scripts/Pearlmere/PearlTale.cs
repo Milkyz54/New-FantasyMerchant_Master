@@ -138,6 +138,16 @@ namespace FantasyMerchant.Pearlmere
                 PearlTalk.Play("hello_" + who, () => Log.Meet(who));
                 return;
             }
+            if (who == "maelis" && PearlMap.InHall(one.At) && Kingly(Log))          // on the evenings she comes out to the square there are no steps to sit on
+            {
+                PearlCard.Ask(PearlWords.KingName, PearlWords.KingQuote, new[] { (PearlWords.Fare, PearlWords.FareKing) }, PearlWords.GiveKing, PearlWords.NotNow, true, () =>
+                {
+                    if (!PearlMarket.TryGiveKing(Log)) return;
+                    SoundHost.Piece("found");
+                    PearlTalk.Play("king", city.Enthrone);
+                }, PearlArt.Get("s_king"));
+                return;
+            }
             if (PearlWords.Index(who) < 0)
             {
                 var folk = PearlWords.Talk("idle_folk");
@@ -147,6 +157,9 @@ namespace FantasyMerchant.Pearlmere
             }
             PearlTalk.Play(Idle(who, Log), null);
         }
+
+        /// <summary>The Queen has been met in her hall, there is no king in it yet, and the hero carries one.</summary>
+        public static bool Kingly(PearlLog log) => !log.king && PearlStory.Past(log, "r3_queen") && PearlMarket.Count(PearlRules.Oyster) > 0;
 
         /// <summary>The talk for every day: another one when the story is told, and none at all while the laughter is gone.</summary>
         public static string Idle(string who, PearlLog log)

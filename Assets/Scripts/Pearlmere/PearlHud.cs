@@ -16,6 +16,8 @@ namespace FantasyMerchant.Pearlmere
         private Text goal, count, place, sound, clue;
         private float heard, found;
         private SpriteRenderer mark;
+        private readonly (Image Plate, Text What, Text State)[] lost = new (Image, Text, Text)[3];
+        private (int What, int Tongue, float Scale) missing;
         private float shown = 99f;
         private string here;
 
@@ -58,6 +60,7 @@ namespace FantasyMerchant.Pearlmere
             on.anchoredPosition = new Vector2(0f, -170f);
             on.sizeDelta = new Vector2(1400f, 70f);
             PixelUiInk.Shade(place);
+            for (int i = 0; i < lost.Length; i++) lost[i] = Sign((PearlDebt)i);
             mark = PearlArt.Put(transform, "Mark", PearlArt.Get("i_breathpearl"), Vector2.zero, WorldMood.Order + 30);
             if (WorldGlow.Shining) mark.gameObject.AddComponent<PearlHalo>();
             // What is heard is also written, and a clue is held up for a moment; both also while the game waits.
@@ -79,6 +82,52 @@ namespace FantasyMerchant.Pearlmere
             clue = Label(card.transform, "Name", "", 28, Cream);
             At(clue, 160f, 56f, 580f, 44f);
             card.gameObject.SetActive(false);
+        }
+
+        // What the page has taken and nobody has bought back yet, with a picture of it: a town without its blue tells nothing to somebody who sees no colours.
+        private (Image, Text, Text) Sign(PearlDebt what)
+        {
+            var plate = PearlSkin.Frame(canvas.transform, "Lost" + (int)what, "deep");
+            plate.raycastTarget = false;
+            var rt = plate.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(.5f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            var art = PearlArt.Get("s_lost" + (int)what);
+            var sign = Icon(plate.transform, "Sign", art);
+            if (art) At(sign, 38f - art.rect.width, 35f - art.rect.height, art.rect.width * 2f, art.rect.height * 2f);
+            var name = Label(plate.transform, "What", PearlWords.DebtName(what), BodyText, Cream);
+            At(name, 72f, 9f, 300f, 28f);
+            var state = Label(plate.transform, "State", PearlWords.StillMissing, SmallText, new Color(1f, .80f, .42f));
+            At(state, 72f, 36f, 300f, 24f);
+            plate.gameObject.SetActive(false);
+            return (plate, name, state);
+        }
+
+        public bool Shows(PearlDebt what) => lost[(int)what].Plate.gameObject.activeSelf;
+
+        /// <summary>One sign for each thing that is missing, side by side under the goal.</summary>
+        public void Missing(PearlLog log)
+        {
+            int now = 0;
+            for (int i = 0; i < lost.Length; i++) if (log.Missing((PearlDebt)i)) now |= 1 << i;
+            // They are cut to the length of their words, and those change with the language and the size of the window.
+            var state = (now, GameLanguage.Now, canvas.scaleFactor);
+            if (state == missing) return;
+            missing = state;
+            const float Gap = 10f;
+            float all = -Gap;
+            float Wide(int i) => Mathf.Ceil((112f + Mathf.Max(LanguageText.Wide(lost[i].What), LanguageText.Wide(lost[i].State))) * .5f) * 2f;
+            for (int i = 0; i < lost.Length; i++) if ((now & 1 << i) != 0) all += Wide(i) + Gap;
+            float x = Mathf.Round(all * -.25f) * 2f;
+            for (int i = 0; i < lost.Length; i++)
+            {
+                bool gone = (now & 1 << i) != 0;
+                lost[i].Plate.gameObject.SetActive(gone);
+                if (!gone) continue;
+                lost[i].Plate.rectTransform.sizeDelta = new Vector2(Wide(i), 70f);
+                lost[i].Plate.rectTransform.anchoredPosition = new Vector2(x, -90f);
+                x += Wide(i) + Gap;
+            }
         }
 
         /// <summary>A sound in words, in the middle of the picture.</summary>

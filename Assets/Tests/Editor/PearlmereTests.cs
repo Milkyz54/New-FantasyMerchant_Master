@@ -70,7 +70,7 @@ namespace FantasyMerchant.Tests.Editor
         public void EveryTalk_IsUsed_AndEverySpeakerExists()
         {
             var used = new HashSet<string>(Everything().Select(one => one.Act.Split(' ')).Where(part => part[0] == "talk").Select(part => part[1]))
-                { "after_gate", "after_lull", "gate_song", "lull_song", "gift_gate", "gift_lull", "shoal", "shoal_pier", "shoal_friend", "shoal_sung", "pearl_ask", "pearl_made", "hush_late", "idle_pip_sad", "idle_folk" };
+                { "after_gate", "after_lull", "gate_song", "lull_song", "gift_gate", "gift_lull", "shoal", "shoal_pier", "shoal_friend", "shoal_sung", "pearl_ask", "pearl_made", "hush_late", "idle_pip_sad", "idle_folk", "king" };
             foreach (string who in PearlWords.Cast)
             {
                 used.Add("hello_" + who);
@@ -669,6 +669,80 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsNotNull(SeaFish.Of(PearlRules.Oyster), "a King Pearl Oyster does it alone");
         }
 
+        // ---- what is missing, what is sung, and a king ----------------------------------------------------------------------------------------
+
+        [Test]
+        public void TwelveHouses_GoDark_FourForEachThingThatIsMissing()
+        {
+            var owing = PearlMap.Houses.Where(house => PearlMap.Owes(house) != null).ToArray();
+            Assert.AreEqual(12, owing.Length);
+            foreach (PearlDebt debt in Enum.GetValues(typeof(PearlDebt))) Assert.AreEqual(4, owing.Count(house => PearlMap.Owes(house) == debt), debt.ToString());
+            foreach (var house in owing)
+            {
+                var day = PearlArt.Get(house.Art);
+                var night = PearlArt.Get(house.Art + "_dark");
+                Assert.IsTrue(night, "no dark windows for " + house.Art);
+                // It is cut to its windows; laid on the house's own foot it stays within the house.
+                Vector2 low = day.pivot - night.pivot, high = low + night.rect.size;
+                Assert.IsTrue(low.x >= 0f && low.y >= 0f && high.x <= day.rect.width && high.y <= day.rect.height, $"{house.Art}: the dark lies beside the house, {low} to {high} of {day.rect.size}");
+                Assert.IsNotEmpty(PearlArt.Lamps(house.Art), house.Art + " has no light that could go out");
+            }
+            for (int i = 0; i < 3; i++) Assert.IsTrue(PearlArt.Get("s_lost" + i), "no sign for " + (PearlDebt)i);
+        }
+
+        [Test]
+        public void TheHallOfSongs_KnowsWhatWasHeard_AndNothingElse()
+        {
+            string[] Known(PearlLog log) => PearlSongs.Of(log).Where(one => one.Known(log)).Select(one => one.Name).ToArray();
+            var fresh = Known(new PearlLog { at = "r2_market", trips = 2 });
+            Assert.AreEqual(4, fresh.Length, string.Join(", ", fresh));
+            var debts = new PearlLog { at = "r4_brine", trips = 4 };
+            Assert.AreEqual(6, Known(debts).Length);
+            debts.Take(PearlDebt.Blue);
+            Assert.AreEqual(7, Known(debts).Length, "the day without blue is remembered, and is one of them while it lasts");
+            foreach (int ending in new[] { 1, 2 })
+            {
+                var log = Told(ending);
+                log.Take(PearlDebt.Blue);
+                log.BuyBack(PearlDebt.Blue);
+                Assert.AreEqual(8, PearlSongs.Of(log).Count);
+                Assert.AreEqual(8, Known(log).Length, "after the story there is nothing left that was not sung");
+            }
+            Assert.AreNotEqual(PearlSongs.Of(Told(1))[^1].Name, PearlSongs.Of(Told(2))[^1].Name);
+            foreach (var track in PearlSongs.All)
+            {
+                Assert.IsTrue(track.Part == null ^ track.Piece == null, track.Name);
+                if (track.Piece == null)
+                {
+                    string tune = SoundRules.Tune(new SoundScene { Name = PearlCity.Scene, Part = track.Part, Hour = 16f });
+                    Assert.IsNotNull(Resources.Load<AudioClip>("Sound/Tunes/" + tune), track.Name);
+                    Assert.AreEqual(tune, SoundRules.Tune(new SoundScene { Name = PearlCity.Scene, Part = track.Part, Hour = 23f }), track.Name + " is another tune by night");
+                    continue;
+                }
+                Assert.IsNotNull(Resources.Load<AudioClip>("Sound/Pieces/" + track.Piece), track.Name);
+                Assert.Greater(SoundTable.Find(track.Piece)?.Seconds ?? 0f, 3f, track.Name);
+            }
+            var tunes = PearlSongs.All.Where(one => one.Part != null).Select(one => SoundRules.Tune(new SoundScene { Name = PearlCity.Scene, Part = one.Part, Hour = 16f })).ToArray();
+            CollectionAssert.AllItemsAreUnique(tunes, "two names for one song");
+        }
+
+        [Test]
+        public void WhoBroughtAKing_PaysNoShellsAnyMore()
+        {
+            var log = new PearlLog { at = "r3_pool", trips = 3 };
+            int day = 40;
+            Assert.IsNotNull(PearlTravel.Closed(log, day, 18f, false, 0));
+            Assert.IsNull(PearlTravel.Closed(log, day, 18f, false, PearlRules.Fare));
+            log.king = true;
+            Assert.IsNull(PearlTravel.Closed(log, day, 18f, false, 0));
+            Assert.AreEqual(PearlWords.Raid, PearlTravel.Closed(log, day, 18f, true, 0), "a king opens no stair on the night of a raid");
+            Assert.IsTrue(JsonUtility.FromJson<PearlLog>(JsonUtility.ToJson(log.Copy())).king);
+            Assert.IsFalse(PearlTale.Kingly(log), "one is enough");
+            Assert.IsTrue(PearlArt.Get("s_king"));
+            Assert.IsTrue(PearlMap.ThroneHall.Contains(PearlMap.King) && Vector2.Distance(PearlMap.King, PearlMap.Throne) > 2.5f, "he sits on somebody's chair");
+            Assert.That(PearlMap.King.y - PearlMap.ThroneRoom.yMax, Is.InRange(0f, .8f), "on the steps, where one can still talk to him");
+        }
+
         // ---- the words -----------------------------------------------------------------------------------------------------------------------------
 
         [Test]
@@ -683,6 +757,7 @@ namespace FantasyMerchant.Tests.Editor
             foreach (PearlClue clue in Enum.GetValues(typeof(PearlClue))) said.Add(PearlWords.ClueName(clue));
             foreach (PearlDebt debt in Enum.GetValues(typeof(PearlDebt))) said.Add(PearlWords.DebtName(debt));
             foreach (SkyKind sky in Enum.GetValues(typeof(SkyKind))) said.Add(PearlWords.Above(sky));
+            said.UnionWith(PearlSongs.All.SelectMany(one => new[] { one.Name, one.About }));
             // The file of the talks, the word the talks use for the hero, the hour of midnight; "Talk to Nerissa" follows from "Talk to {0}".
             said.ExceptWith(new[] { PearlWords.File, PearlWords.You, PearlWords.HomeLine, PearlWords.AskNerissa });
             Assert.Greater(said.Count, 400);

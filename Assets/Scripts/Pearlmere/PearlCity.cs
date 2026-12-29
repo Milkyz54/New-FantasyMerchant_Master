@@ -36,7 +36,7 @@ namespace FantasyMerchant.Pearlmere
         // Where everybody is when the story wants them nowhere else, and how far they stroll.
         private static readonly (string Id, Vector2 At, float Roam)[] Homes =
         {
-            ("maelis", new Vector2(-1.6f, 69.9f), 0f), ("lune", new Vector2(-20f, 11.4f), 1.2f), ("pip", new Vector2(-4.4f, -5.2f), 3f), ("galen", new Vector2(18.8f, 6f), 1.6f), ("cowrie", new Vector2(-16.6f, -6.8f), 1.2f),
+            ("maelis", new Vector2(-1.6f, 69.9f), 0f), ("lune", new Vector2(-18f, 11.2f), 1f), ("pip", new Vector2(-4.4f, -5.2f), 3f), ("galen", new Vector2(18.8f, 6f), 1.6f), ("cowrie", new Vector2(-16.6f, -6.8f), 1.2f),
             ("murrow", new Vector2(4.8f, -4.4f), 1.8f), ("dulse", new Vector2(19.4f, -13.2f), .8f), ("puff", new Vector2(4.4f, 6.4f), 1.2f), ("glim", new Vector2(-24f, 4f), 2.4f), ("needle", new Vector2(1.8f, 11.6f), 0f),
             ("bibb", new Vector2(-10.5f, 5f), .8f), ("post", new Vector2(9f, 1.6f), 3.4f), ("silk", new Vector2(-25.4f, -6.4f), 2f), ("eelkid", new Vector2(-27.6f, -6.2f), 2f), ("veil", new Vector2(29.4f, -8.9f), 1.6f),
             ("ottoline", new Vector2(21.6f, 9.6f), 0f), ("brine", new Vector2(-5.4f, -3f), 0f),
@@ -46,7 +46,9 @@ namespace FantasyMerchant.Pearlmere
         private readonly Dictionary<string, PearlFolk> folk = new();
         private readonly List<SpriteRenderer> rays = new();
         private static readonly Color Drowned = new(.66f, .78f, .90f);
-        private SpriteRenderer hush, shutGate, openGate, arch, bakery;
+        private SpriteRenderer hush, shutGate, openGate, arch, bakery, king;
+        private readonly List<(SpriteRenderer House, SpriteRenderer Dark, PearlDebt Debt)> homes = new();
+        private float nextWindow;
         private GameObject bar;
         private PearlFade fade;
         private Camera view;
@@ -65,7 +67,7 @@ namespace FantasyMerchant.Pearlmere
         public bool GateOpen => openGate && openGate.enabled;
         public bool Hushed => frozen;
         /// <summary>What an ear would call the place: the throne hall, the drowned street, the city without its blue, or null for the city as it is.</summary>
-        public string Part => inHall ? "hall" : low ? "old" : Log.Missing(PearlDebt.Blue) ? "grey" : null;
+        public string Part => PearlHall.Choice ?? (inHall ? "hall" : low ? "old" : Log.Missing(PearlDebt.Blue) ? "grey" : null);
         /// <summary>Something is told or on its way: the keys are the scene's.</summary>
         public bool Telling => leaving || frozen || fade && fade.Moving || Tale && Tale.Busy;
 
@@ -115,7 +117,17 @@ namespace FantasyMerchant.Pearlmere
             var ground = WorldArt.LayGround(transform, "Pearl", PearlMap.Painted.center);
             if (ground && PearlArt.Water) ground.sharedMaterial = PearlArt.Water;
             PearlWays.Learn();
-            foreach (var house in PearlMap.Houses) Hard(PearlArt.Stand(transform, house.Art, house.At), house.Art);
+            foreach (var house in PearlMap.Houses)
+            {
+                var picture = PearlArt.Stand(transform, house.Art, house.At);
+                Hard(picture, house.Art);
+                if (PearlMap.Owes(house) is not { } debt || PearlArt.Get(house.Art + "_dark") is not { } night) continue;
+                // Its windows without a light, laid over the picture; whoever walks past in front of the house is in front of them too.
+                var dark = PearlArt.Put(picture.transform, "Dark", night, new Vector2(0f, -.01f), WorldArt.Standing);
+                dark.enabled = false;
+                homes.Add((picture, dark, debt));
+            }
+            Windows(true);
             foreach (var house in PearlMap.OldHouses)
             {
                 var picture = PearlArt.Stand(transform, house.Art, house.At);
@@ -141,6 +153,7 @@ namespace FantasyMerchant.Pearlmere
             PearlArt.Stand(transform, "p_airbase", PearlMap.OldAir, WorldArt.Flat);
             PearlArt.Stand(transform, "p_air", PearlMap.OldAir, WorldArt.Standing, 9f);
             Hall();
+            Enthrone();
             People();
             gameObject.AddComponent<PearlLife>();
             if (WorldGlow.Shining)
@@ -226,6 +239,35 @@ namespace FantasyMerchant.Pearlmere
             WorldGlow.With(glass, new[] { new WorldGlow.Lamp(Vector2.zero, 3f, 'w') });
         }
 
+        /// <summary>The oyster with the crown on the top step, once he was given to the Queen.</summary>
+        public void Enthrone()
+        {
+            if (king || !Log.king) return;
+            king = PearlArt.Put(transform, "King", PearlArt.Get("s_king"), PearlMap.King, WorldArt.Standing);
+        }
+
+        /// <summary>
+        /// The people of twelve houses go without light as long as something is missing in the city that they had: four for each thing. The windows come back
+        /// one after the other, and for the blue as its ring goes over them.
+        /// </summary>
+        private void Windows(bool atOnce = false)
+        {
+            if (!atOnce && Time.unscaledTime < nextWindow) return;
+            foreach (var (house, dark, debt) in homes)
+            {
+                bool dim = Log.Missing(debt) || debt == PearlDebt.Blue && ring != null && Vector2.Distance(blueFrom, house.transform.localPosition) > blueWide;
+                if (dim == dark.enabled) continue;
+                dark.enabled = dim;
+                WorldGlow.With(house, dim ? Array.Empty<WorldGlow.Lamp>() : PearlArt.Lamps(house.name));
+                if (atOnce) continue;
+                nextWindow = Time.unscaledTime + (debt == PearlDebt.Blue ? .05f : .28f);
+                return;
+            }
+        }
+
+        /// <summary>How many of the houses have no light now.</summary>
+        public int Asleep => homes.FindAll(home => home.Dark.enabled).Count;
+
         private void People()
         {
             foreach (var (id, at, roam) in Homes)
@@ -248,6 +290,9 @@ namespace FantasyMerchant.Pearlmere
             SeaSpot.Put(transform, "Counter", PearlMap.Shop + new Vector2(-1.4f, -.8f), PearlWords.Counter, 2f, Same, () => !Telling && Tale.Now?.Id is not ("r2_market" or "r2_silk1" or "r2_silk2" or "r2_silk3" or "r2_book"), PearlShop.Browse, Over);
             SeaSpot.Put(transform, "Noodles", PearlMap.Noodles + new Vector2(0f, -.8f), PearlWords.Noodles, 2f, Same, () => !Telling, AskNoodles, Over);
             SeaSpot.Put(transform, "TideBoard", PearlMap.Board + new Vector2(-.6f, -.8f), PearlWords.Tides, 1.7f, Same, () => !Telling, () => PearlBoard.Read(Log, SeaSaveBridge.Day), Over);
+            // She keeps the hall; while she is somewhere else, it is shut.
+            SeaSpot.Put(transform, "HallOfSongs", PearlMap.Hall + new Vector2(0f, -.4f), PearlWords.HallOfSongs, 2f, Same, () => !Telling && Who("lune") is { } keeper && Vector2.Distance(keeper.At, PearlMap.Hall) < 5f, () => PearlHall.Enter(), Over);
+            Look("LookKing", PearlMap.King, "look_king", 1.5f, () => !Telling && king);
             Look("LookPool", PearlMap.Pool + new Vector2(5.6f, -1.6f), "look_pool");
             Look("LookBell", PearlMap.Bell + new Vector2(0f, -.6f), "look_bell");
             Look("LookStage", PearlMap.Stage + new Vector2(2.6f, -1.2f), "look_stage");
@@ -443,6 +488,8 @@ namespace FantasyMerchant.Pearlmere
             Step = frozen ? 0f : dt;
             Beat = Mathf.Repeat(Beat + Step * PearlRules.Current(sky), 3600f);
             Light(sky, SeaNow.Hour);
+            Windows();
+            Hud.Missing(Log);
             Arch(dt);
             if (Telling || !SeaNow.Free) return;
             var hero = PlayerStats.Instance;

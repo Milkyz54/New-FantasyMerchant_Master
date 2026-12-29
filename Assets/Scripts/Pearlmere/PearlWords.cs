@@ -133,7 +133,7 @@ namespace FantasyMerchant.Pearlmere
 
         public static readonly (string Name, Vector2 At)[] Places =
         {
-            ("Stair of Air", PearlMap.Air), ("Lantern Square", PearlMap.Square), ("Tide Palace", new Vector2(0f, 14f)), ("Hall of Songs", PearlMap.Hall), ("Eight-Hand Market", PearlMap.Shop), ("Shell Rows", new Vector2(-24f, -6.4f)),
+            ("Stair of Air", PearlMap.Air), ("Lantern Square", PearlMap.Square), ("Tide Palace", new Vector2(0f, 14f)), (HallOfSongs, PearlMap.Hall), ("Eight-Hand Market", PearlMap.Shop), ("Shell Rows", new Vector2(-24f, -6.4f)),
             ("Kelp Terraces", new Vector2(14.4f, -11.4f)), ("The Quiet Pool", PearlMap.Pool), ("Sea Gate", PearlMap.Gate), ("Old Street of Aurethia", PearlMap.OldStreet),
         };
 
@@ -164,6 +164,13 @@ namespace FantasyMerchant.Pearlmere
         public const string Shop = "Eight-Hand Shop", SellHead = "Sell your harvest", Pays = "She pays", TakenWeek = "Taken this week", Have = "You have {0}", SellAll = "Sell all", SellSome = "Sell {0}", YourGold = "Your gold", HerPurse = "Ottoline’s purse",
             Offer = "“Grown in the sun? I pay half as much again! Ten of a kind a week.”", Empty = "“My purse is full again on day {0}. Six of my hands are sorry.”", Bring = "Bring fruit and vegetables from your farm in your bag.", NothingGrown = "You carry nothing that grew in the sun.",
             Sell = "Sell 1", Buy = "Buy", ToHouse = "It is waiting in your house.", ForHouse = "For your house";
+
+        // ---- the Hall of Songs, and a king --------------------------------------------------------------------------------------------------
+
+        public const string HallOfSongs = "Hall of Songs", Remembers = "The city remembers {0} of {1}", TouchOne = "These are the songs the city remembers. Touch one. Softly.", NotSung = "Not sung yet", StopSong = "Stop", Practise = "Practise", Notes = "{0} notes",
+            OnlyPractice = "Only practice. Nobody is listening except the chairs.", EveryNote = "Every note. The floor hummed along.", SomeNotes = "{0} of them swam past you. They always come back.", HalfSung = "Half a song is also a song. A short one.";
+
+        public const string KingName = "King Pearl Oyster", KingQuote = "“He is looking at my steps.”", GiveKing = "Give him to Maelis", FareKing = "Free for good";
 
         // ---- the last question ----------------------------------------------------------------------------------------------------------
 

@@ -608,8 +608,34 @@ def h_gate(part=''):
 HOUSES = {'scallop': h_scallop, 'bakery': lambda: h_scallop('coral', 'aqua', True), 'teal': lambda: h_scallop('teal', 'violet'), 'conch': h_conch, 'conch_bell': lambda: h_conch('h_conch_bell'), 'conch_rose': lambda: h_conch('h_conch_rose', 'rose', ('dfae4a', '7cc4a4'), 'gold'), 'conch_violet': lambda: h_conch('h_conch_violet', 'violet', ('f6d67c', 'f08a9a'), 'teal'), 'urchin': h_urchin, 'urchin_teal': lambda: h_urchin('h_urchin_teal', 'teal', ('185258', '7cc4a4', 'e2f6d8'), 'coral', 'f08a9a'), 'nautilus': h_nautilus, 'coral': h_coral, 'kelp': h_kelp, 'pot': h_pot, 'hall': h_hall, 'palace': h_palace, 'gate': h_gate, 'gate_open': lambda: h_gate('_open'), 'gate_arch': lambda: h_gate('_arch'), **OLD}
 
 
+HOMES = 'scallop bakery teal conch conch_bell conch_rose conch_violet urchin urchin_teal coral kelp pot nautilus'.split()
+
+
+def lights_out():
+    """The homes with their light out. Only what differs from the lit house is kept: dark glass and a dark door, to lie over the picture that stands there."""
+    global ASLEEP
+    out = {}
+    for n in HOMES:
+        kit.parts.clear(); HOUSES[n](); (name, (lit, px, py, _)), = kit.parts.items(); ASLEEP = True; kit.parts.clear(); HOUSES[n](); ASLEEP = False; dark = kit.parts[name][0]
+        a, e = lit.load(), dark.load(); over = Image.new('RGBA', lit.size); q = over.load()
+        for y in range(lit.height):
+            for x in range(lit.width):
+                if a[x, y] != e[x, y]: q[x, y] = e[x, y]
+        out[name + '_dark'] = (over, px, py, False)
+    return out
+
+
 # ---- things in the streets --------------------------------------------------------------------------------------------------------------------
 def t_lamp(): new(34, 64); post(10, 62, 52); kit.keep('p_lamp', 11, 62)
+def t_lost():
+    """What the page has taken, as a small sign: the grey town alone tells nothing to somebody who sees no colours. And the king on his chair."""
+    def out(): kit.l([(4, 19), (19, 4)], '3a1420', 5); kit.l([(4, 19), (19, 4)], 'ff7a6a', 3)
+    new(24, 24); o(12, 12, 10, 10, '9ab4c8'); o(12, 12, 9, 9, 'f4ead0'); b(7, 7, 2, 3, '2a3450'); b(15, 7, 2, 3, '2a3450'); o(12, 13, 6, 5, '7a2a4c'); b(6, 8, 12, 5, 'f4ead0'); b(7, 7, 2, 3, '2a3450'); b(15, 7, 2, 3, '2a3450'); b(7, 13, 10, 1, 'ffffff'); out(); kit.keep('s_lost0', 12, 24)
+    new(24, 24); kit.poly([(12, 1), (18, 10), (19, 15), (17, 20), (12, 22), (7, 20), (5, 15), (6, 10)], 'dfe6ea'); kit.poly([(12, 4), (17, 11), (17, 15), (15, 19), (12, 20), (9, 19), (7, 15), (7, 11)], '7c8894'); [b(7 + i, 9 + i % 2 * 0 + i, 2, 2, '9aa6b0') for i in range(0, 9, 3)]; b(9, 11, 2, 5, 'dfe6ea'); out(); kit.keep('s_lost1', 12, 24)
+    new(24, 24); kit.poly([(1, 7), (17, 7), (22, 12), (17, 18), (1, 18)], '8a6a3a'); kit.poly([(2, 8), (16, 8), (21, 12), (16, 17), (2, 17)], 'f4ead0'); o(17.5, 12.4, 1.5, 1.5, '5a4428'); b(5, 11, 8, 1, '8a6a3a'); b(5, 14, 6, 1, '8a6a3a'); out(); kit.keep('s_lost2', 12, 24)
+    import longblue_home; king = longblue_home.grown('oyster', .40); new(king.width + 2, king.height + 2); kit.im.alpha_composite(king, (1, 1)); kit.keep('s_king', king.width / 2 + 1, king.height + 1)
+
+
 def t_lamp2():
     new(66, 92); b(31, 14, 4, 74, '3a4a5c'); b(31, 14, 1, 74, '9aaea8'); b(26, 84, 14, 5, '4a667c'); b(26, 84, 14, 1, 'c9cfb6'); b(12, 16, 42, 3, 'b98030'); b(12, 16, 42, 1, 'f6d67c'); pearl(33, 10, 5)
     for x in (13, 53): b(x, 18, 1, 5, 'b98030'); jelly(x, 30, 7); lamp(x, 30, 50)
@@ -822,7 +848,7 @@ def star(x, y, r, c):
     o(x - 1, y - 1, 1.8, 1.4, mix(c, 'fff8e0', .5))
 
 
-THINGS = {'lamp': t_lamp, 'lamp2': t_lamp2, 'corals': t_corals, 'weeds': t_weeds, 'fountain': t_fountain, 'market': t_market, 'built': t_built, 'small': t_small, 'air': t_air, 'eye': t_eye, 'swimmers': t_swimmers, 'story': t_story, 'songrock': song_rock}
+THINGS = {'lamp': t_lamp, 'lost': t_lost, 'lamp2': t_lamp2, 'corals': t_corals, 'weeds': t_weeds, 'fountain': t_fountain, 'market': t_market, 'built': t_built, 'small': t_small, 'air': t_air, 'eye': t_eye, 'swimmers': t_swimmers, 'story': t_story, 'songrock': song_rock}
 
 
 def furniture():
@@ -907,6 +933,6 @@ def write_solids():
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if 'pack' in a: kit.parts.clear(); [q() for q in HOUSES.values()]; longblue.pack(longblue.crop(kit.parts), 'PearlTown'); kit.parts.clear(); [q() for q in THINGS.values()]; longblue.pack(longblue.crop(kit.parts), 'PearlThings'); write_solids(); sys.exit()
+    if 'pack' in a: dark = lights_out(); kit.parts.clear(); [q() for q in HOUSES.values()]; kit.parts.update(dark); longblue.pack(longblue.crop(kit.parts), 'PearlTown'); kit.parts.clear(); [q() for q in THINGS.values()]; longblue.pack(longblue.crop(kit.parts), 'PearlThings'); write_solids(); sys.exit()
     if 'things' in a: sheet([n for n in a if n in THINGS] or list(THINGS), THINGS, 'pearl_things.png', 1500); sys.exit()
     sheet([n for n in a if n in HOUSES] or list(HOUSES), HOUSES, 'pearl_look.png')

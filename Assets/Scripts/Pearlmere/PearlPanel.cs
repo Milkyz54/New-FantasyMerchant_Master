@@ -88,6 +88,13 @@ namespace FantasyMerchant.Pearlmere
             return text;
         }
 
+        /// <summary>The band over a part of the window, with its heading. It is high enough for the letters of every language.</summary>
+        protected void Band(string words, float x, float y, float w, string part)
+        {
+            At(PearlSkin.Frame(Card, "Head", part), x, y, w, 60f);
+            PixelUiInk.Shade(Put(words, x + 58f, y + 6f, w - 116f, 42f, HeadText, PearlSkin.Cream, TextAnchor.MiddleCenter));
+        }
+
         protected Button Button(string words, float x, float y, float w, float h, string part, Action does, bool may = true)
         {
             var button = PearlSkin.Press(Card, words, words, part, HeadText, may);
@@ -321,8 +328,7 @@ namespace FantasyMerchant.Pearlmere
             var panel = Open<PearlBoard>();
             panel.Window(PearlWords.Board, 864f, 576f);
             float y = 58f;
-            At(PearlSkin.Frame(panel.Card, "Heading", "head_sea"), 60f, y, 744f, 52f);
-            PixelUiInk.Shade(panel.Put(PearlWords.Taken, 120f, y + 2f, 624f, 42f, HeadText, PearlSkin.Cream, TextAnchor.MiddleCenter));
+            panel.Band(PearlWords.Taken, 60f, y - 4f, 744f, "head_sea");
             y += 64f;
             bool any = false;
             foreach (PearlDebt what in Enum.GetValues(typeof(PearlDebt)))

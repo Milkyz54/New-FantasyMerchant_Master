@@ -74,6 +74,18 @@ namespace FantasyMerchant.Pearlmere
             new("h_nautilus", 31.4f, -2.8f),
         };
 
+        /// <summary>Where the oyster with the crown sits, once the Queen has him: on the steps, beside the chair nobody sits on.</summary>
+        public static readonly Vector2 King = new(3.9f, 69.7f);
+
+        /// <summary>What the people of this house sit in the dark for while it is missing. The palace, the hall and the three houses of the trades keep their light.</summary>
+        public static PearlDebt? Owes(PearlThing house) => (house.Art, house.At.y > 0f) switch
+        {
+            ("h_urchin_teal", _) or ("h_scallop", true) or ("h_conch_rose", _) or ("h_scallop_teal", false) => PearlDebt.Laughter,
+            ("h_coral", _) or ("h_conch_violet", _) or ("h_urchin", _) or ("h_scallop", false) => PearlDebt.Blue,
+            ("h_scallop_teal", true) or ("h_kelp", _) or ("h_conch", _) or ("h_nautilus", _) => PearlDebt.Name,
+            _ => null,
+        };
+
         /// <summary>The drowned street of the old town: the first street of the sea. The same shops as in every town, and nobody in them.</summary>
         public static readonly PearlThing[] OldHouses =
         {

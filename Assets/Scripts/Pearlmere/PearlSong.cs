@@ -28,7 +28,7 @@ namespace FantasyMerchant.Pearlmere
         private int verse, note, opened;
         private float at, way = 1f, from, width, told;
         private string line, miss;
-        private Action done;
+        private Action done, leave;
         private bool holds;
         private Text words, keys;
         private Image green, needle, bead;
@@ -52,6 +52,23 @@ namespace FantasyMerchant.Pearlmere
             live.holds = true;
             live.Lay();
             live.Begin();
+        }
+
+        /// <summary>The same for nothing but the pleasure of it: one verse, and Esc leaves in the middle. Says how it went: all of it or not, and how many notes were missed.</summary>
+        public static void Practise(int notes, Action<bool, int> after)
+        {
+            int before = Misses;
+            Play(PearlWords.OnlyPractice, PearlWords.MissNote, () => after(true, Misses - before), notes);
+            live.leave = () => after(false, Misses - before);
+            live.Count();
+        }
+
+        public static void Leave()
+        {
+            if (!live || live.leave == null) return;
+            var go = live.leave;
+            Close();
+            go();
         }
 
         public static void Close()
@@ -127,7 +144,7 @@ namespace FantasyMerchant.Pearlmere
             Count();
         }
 
-        private void Count() => keys.text = string.Format(PearlWords.PressLight, ShortcutKeys.Label("Space"), Mathf.Min(note + 1, verses[verse]), verses[verse]);
+        private void Count() => keys.text = string.Format(PearlWords.PressLight, ShortcutKeys.Label("Space"), Mathf.Min(note + 1, verses[verse]), verses[verse]) + (leave == null ? "" : "      " + ShortcutKeys.Label("Esc") + "  " + PearlWords.StopSong);
 
         private void Aim()
         {
@@ -155,7 +172,9 @@ namespace FantasyMerchant.Pearlmere
             green.color = Lit ? ZoneLit : Zone;
             told += dt;
             for (int i = 0; i < pearls.Length; i++) pearls[i].color = i < note ? Color.white : i == note ? Color.Lerp(Dark, Color.white, .35f + .35f * Mathf.Sin(told * 6f)) : Dark;
-            if (Time.frameCount > opened + 1 && SeaTalk.Pressed) Press();
+            if (Time.frameCount <= opened + 1) return;
+            if (leave != null && Input.GetKeyDown(KeyCode.Escape)) Leave();
+            else if (SeaTalk.Pressed) Press();
         }
 
         public static void Press()

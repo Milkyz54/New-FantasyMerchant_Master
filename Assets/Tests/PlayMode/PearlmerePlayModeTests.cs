@@ -852,6 +852,126 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsTrue(SeaNow.Free, "the keys stay with the counter");
         }
 
+        // ---- what is missing, what is sung, and a king ------------------------------------------------------------------------------------------
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator WhatIsMissing_HasItsSign_AndTheHousesOfThoseWhoHadIt_AreDark()
+        {
+            var debts = (PearlDebt[])Enum.GetValues(typeof(PearlDebt));
+            yield return Down("r4_debts", PearlMap.Square, more: log => { foreach (var debt in debts) log.Take(debt); });
+            Assert.AreEqual(12, City.Asleep);
+            foreach (var debt in debts) Assert.IsTrue(City.Hud.Shows(debt), debt.ToString());
+            // Side by side under the goal, none over the other.
+            var plates = debts.Select(debt => City.Hud.GetComponentsInChildren<RectTransform>().Single(one => one.name == "Lost" + (int)debt)).OrderBy(one => one.position.x).ToArray();
+            for (int i = 1; i < plates.Length; i++) Assert.Greater(plates[i].anchoredPosition.x, plates[i - 1].anchoredPosition.x + plates[i - 1].sizeDelta.x);
+            Assert.AreEqual(-plates[0].anchoredPosition.x, plates[^1].anchoredPosition.x + plates[^1].sizeDelta.x, 4f, "not in the middle");
+            int left = 12;
+            foreach (var debt in debts)
+            {
+                Log.BuyBack(debt);
+                yield return null;
+                yield return null;
+                Assert.IsFalse(City.Hud.Shows(debt), debt.ToString());
+                left -= 4;
+                yield return Until(() => City.Asleep == left, "the lights of four houses, for " + debt, 20f);
+            }
+            yield return Seconds(1f);
+            Assert.AreEqual(0, City.Asleep);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheHallOfSongs_LetsOneHearThemAgain_AndPractise_AndLeaveInTheMiddle()
+        {
+            yield return Down("r3_page", PearlMap.Hall + new Vector2(0f, -3f), more: log => log.trips = 3);
+            yield return Use("HallOfSongs", PearlMap.Hall + new Vector2(0f, -1f));
+            PearlHall Hall() => PearlPanel.Now<PearlHall>();
+            Button Of(int row) => Hall().GetComponentsInChildren<Button>().SingleOrDefault(one => one.name == "Play" && one.transform.parent.name == "Song" + row);
+            Assert.IsNotNull(Hall());
+            Assert.IsTrue(MenuPause.GameStandsStill);
+            Assert.AreEqual(PearlWords.TouchOne, PearlHall.Says);
+            CollectionAssert.AreEqual(new[] { true, true, true, true, true, false, true, false }, Enumerable.Range(0, 8).Select(i => (bool)Of(i)), "the blue was never gone and the end is not told yet");
+            var songs = PearlSongs.Of(Log);
+
+            // The tune of a place, and off again.
+            Of(3).onClick.Invoke();
+            yield return null;
+            Assert.AreEqual(("old", "old", songs[3].About), (PearlHall.Choice, City.Part, PearlHall.Says));
+            Of(3).onClick.Invoke();
+            yield return null;
+            Assert.IsNull(PearlHall.Choice);
+            Assert.AreNotEqual("old", City.Part);
+            // A piece, and another one over it.
+            Of(0).onClick.Invoke();
+            yield return null;
+            Assert.AreSame(songs[0], PearlHall.Plays);
+            Of(4).onClick.Invoke();
+            yield return null;
+            Assert.AreEqual("hall", City.Part);
+
+            // Practice: to the end without a miss, with one, and left in the middle. The story does not notice.
+            foreach (var (many, miss, leave) in new[] { (3, false, false), (4, true, false), (5, false, true) })
+            {
+                Hall().Practise(many);
+                yield return null;
+                yield return null;
+                Assert.IsTrue(PearlSong.IsOpen && !PearlPanel.IsOpen && MenuPause.GameStandsStill);
+                Assert.IsNull(PearlHall.Choice, "the tune of the hall goes on under the practice");
+                float from = Time.realtimeSinceStartup;
+                int hits = 0;
+                bool missed = !miss;
+                while (PearlSong.IsOpen)
+                {
+                    Assert.Less(Time.realtimeSinceStartup - from, 60f, "the practice never ends");
+                    var (at, start, width) = PearlSong.Bar;
+                    bool lit = at > start + .01f && at < start + width - .01f;
+                    if (leave && hits == 2) PearlSong.Leave();
+                    else if (!missed && !(at > start - .01f && at < start + width + .01f)) { PearlSong.Press(); missed = true; }
+                    else if (missed && lit) { PearlSong.Press(); hits++; }
+                    yield return null;
+                }
+                Assert.AreEqual(leave ? PearlWords.HalfSung : miss ? string.Format(PearlWords.SomeNotes, 1) : PearlWords.EveryNote, PearlHall.Says);
+            }
+            Assert.AreEqual("r3_page", Log.at);
+            PearlPanel.Shut();
+            yield return Seconds(.4f);
+            Assert.IsTrue(SeaNow.Free && !MenuPause.GameStandsStill, "the hall keeps the keys");
+            Assert.IsNull(PearlHall.Choice);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator AKing_IsGivenToTheQueen_AndSitsOnHerSteps()
+        {
+            yield return Down("r4_brine", PearlMap.ThroneDoor + Vector2.up * 2f, more: log => log.trips = 4);
+            Assert.IsFalse(Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Any(one => one.name == "King"));
+            Bag(PearlRules.Oyster, 2);
+            Assert.IsTrue(PearlTale.Kingly(Log));
+            yield return TalkTo("maelis");
+            Assert.IsNotNull(PearlPanel.Now<PearlCard>());
+            PearlCard.Take();
+            yield return Until(() => PearlTalk.IsOpen, "what is said about it", 10f);
+            yield return PlayOn(() => !PearlTalk.IsOpen, "its end");
+            Assert.IsTrue(Log.king);
+            Assert.AreEqual(1, PearlMarket.Count(PearlRules.Oyster));
+            var king = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Single(one => one.name == "King");
+            Assert.IsTrue(Seen(king.transform.position), $"he sits at {king.transform.position}, {Camera.main.WorldToViewportPoint(king.transform.position)} of the picture");
+            yield return Seconds(.3f);
+            Assert.IsFalse(PearlTale.Kingly(Log), "she wants a second one");
+            yield return TalkTo("maelis");
+            Assert.IsFalse(PearlPanel.IsOpen);
+            yield return PlayOn(() => !PearlTalk.IsOpen, "what she says every day");
+            yield return Use("LookKing", PearlMap.King + new Vector2(.2f, -1f));
+            yield return PlayOn(() => !PearlTalk.IsOpen, "what is seen of him");
+
+            // Down again without a single shell.
+            Assert.AreEqual(0, PearlMarket.Count(PearlRules.Shell));
+            int trips = Log.trips;
+            (Log.at, Log.restDay) = ("r5_waking", SeaSaveBridge.Day - 1);
+            PearlTravel.Down(false);
+            Assert.AreEqual(trips + 1, Log.trips, "the stair wants shells from whoever brought a king");
+            yield return PlayOn(() => Here(PearlCity.Scene) && City && !PearlStage.IsOpen, "the way down");
+            yield return Seconds(.3f);
+        }
+
         // ---- the way home ------------------------------------------------------------------------------------------------------------------------
 
         [UnityTest, Timeout(300000)]
