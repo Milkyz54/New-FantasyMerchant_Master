@@ -95,6 +95,12 @@ namespace FantasyMerchant.UI
                 case 3:
                     for (int i = 0; i < 12; i++)
                     {
+                        if(i==11 && Live && (book.Road.AllShops || book.Road.Settled))
+                        {
+                            ActionAt("PlumQuestions","Plumhollow",868,300,418,()=>
+                                new PlumInvestigation(world,book,page,()=>ShowTab(3)).Show(),Skin.Gold);
+                            continue;
+                        }
                         int id = i;
                         bool known = i < 11 && book.Has((DebtClue)i);
                         var card = Press(page, "Evidence" + i, known ? EvidenceName(i) : ((char)('A' + i)).ToString(),

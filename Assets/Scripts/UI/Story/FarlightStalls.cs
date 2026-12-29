@@ -121,33 +121,16 @@ namespace FantasyMerchant.UI
                     SoundHost.Noise("coins_out",.65f);
                     Talk(6);
                 },Skin.Green).interactable=!Visit.Ate && hero && hero.CurrentStamina<hero.MaxStamina && cash.Gold>=40;
-                PressAt("Road","How far does the road go?",691,712,869,100,()=>
-                {
-                    Dialog(6);
-                    At(Label(overlay,"Answer","Would you mind taking three steps and telling me?",38,Ink,TextAnchor.MiddleCenter),610,384,1030,212);
-                    PressAt("ThreeSteps","...",920,660,330,86,()=>StartCoroutine(ThreeSteps()),Skin.Plum);
-                },Skin.Blue);
+                PressAt("Road",Road.Exploring?"Road Questions":"How far does the road go?",691,712,869,100,Tea,Skin.Blue);
             }
             else
             {
                 At(Icon(overlay,"Light",Picture("lantern-0")),970,378,280,310);
+                if(Road.Solved(2) && Road.Solved(3) && !Road.Complete)
+                    PressAt("FinalReply","The road",642,699,447,104,Reply,Skin.Gold);
+                if(Road.Available(book,PlumBeat.Jun))
+                    PressAt("SeeContract","Blank contract",1120,699,505,104,()=>InspectRoad(PlumBeat.Jun),Skin.Plum);
             }
-        }
-
-        private System.Collections.IEnumerator ThreeSteps()
-        {
-            ResetPage();
-            var steps=At(Icon(overlay,"Steps",rider),1490,746,140,175);
-            for(int i=0;i<3;i++)
-            {
-                steps.anchoredPosition=new Vector2(1540+i*125,-746);
-                SoundHost.Noise("step_stone",.65f);
-                yield return new WaitForSecondsRealtime(.38f);
-            }
-            steps.anchoredPosition=new Vector2(24,-746);
-            SoundHost.Noise("tick",.43f);
-            yield return new WaitForSecondsRealtime(.95f);
-            Square();
         }
 
         private void ConfirmSale(int row,int price)

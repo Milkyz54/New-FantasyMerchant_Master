@@ -32,8 +32,6 @@ namespace FantasyMerchant.UI
 
         private void Streetscape()
         {
-            if(!weather) weather=FindFirstObjectByType<WeatherSystem>();
-            if(!seasons) seasons=FindFirstObjectByType<SeasonSystem>();
             BuildQuays();
             mist=Icon(overlay,"Mist",Haze());
             mist.preserveAspect=false;
@@ -49,6 +47,14 @@ namespace FantasyMerchant.UI
             Atmosphere();
         }
 
+        private Color TownLight()
+        {
+            var season=seasons ? seasons.CurrentSeason : SeasonType.Summer;
+            var sky=WorldWeather.Of(WeatherSkyRules.Today(weather),season);
+            float dusk=Mathf.Clamp01((clock.CurrentHour-16)/4f);
+            return sky.tint*Color.Lerp(new Color(1,.976f,.91f),new Color(.48f,.51f,.74f),dusk);
+        }
+
         private void Atmosphere()
         {
             if(timeLabel && lastHour!=clock.CurrentHour)
@@ -60,9 +66,8 @@ namespace FantasyMerchant.UI
             var season=seasons ? seasons.CurrentSeason : SeasonType.Summer;
             var look=WorldWeather.Of(WeatherSkyRules.Today(weather),season);
             streetSpeed=WeatherMovementSpeedRules.ResolveSpeedMultiplier(kind,true);
-            var tint=look.tint;
+            var tint=TownLight();
             float night=Mathf.Clamp01((clock.CurrentHour-16)/4f);
-            tint*=Color.Lerp(Color.white,new Color(.46f,.51f,.76f),night);
             AnimateQuays(look,night,tint);
             scenery.color=tint;
             mist.color=new Color(.72f,.81f,.88f,look.rain>.001f?look.rain*.42f:look.fog*.58f);

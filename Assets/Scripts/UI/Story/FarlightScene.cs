@@ -30,12 +30,14 @@ namespace FantasyMerchant.UI
 
         internal static void Board(DebtOpening origin, DebtJournalPanel journal)
         {
-            if(current || !origin || !origin.AtWagon || !origin.Book.HasPage(1) ||
+            if(current || !origin || !origin.Book.HasPage(1) ||
                 !origin.Book.Visit.CanBoard(origin.Day)) return;
+            bool road=origin.Book.Road.Open(origin.Day) && origin.AtSign && !origin.InTown && origin.Hour<22;
+            if(!origin.AtWagon && !road) return;
             var ledger = FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
             var source = FindFirstObjectByType<TimeSystem>();
             var visit = origin.Book.Visit;
-            int fare = visit.Fare;
+            int fare = road?0:visit.Fare;
             if(!ledger || !source || fare>0 && ledger.Gold<fare || origin.Danger) return;
             int tier = UtilitiesManager.Instance ? UtilitiesManager.Instance.Electricity?.Tier ?? 0 : 0;
             if(!origin.Save()) return;
@@ -45,7 +47,7 @@ namespace FantasyMerchant.UI
             source.AdvanceHour();
             if(origin.Danger) { visit.Back(); origin.Save(); return; }
             origin.Save();
-            StartVisit(origin,true);
+            StartVisit(origin,!road);
         }
 
         internal static void Resume(DebtOpening origin)
@@ -83,6 +85,8 @@ namespace FantasyMerchant.UI
 
         private void Build()
         {
+            weather=FindFirstObjectByType<FantasyMerchant.Environment.WeatherSystem>();
+            seasons=FindFirstObjectByType<FantasyMerchant.Environment.SeasonSystem>();
             Stretch(Box(transform,"Night",new Color(.09f,.06f,.14f)).rectTransform);
             stage=Node(transform,"Stage");
             stage.anchorMin=stage.anchorMax=stage.pivot=new Vector2(.5f,.5f);

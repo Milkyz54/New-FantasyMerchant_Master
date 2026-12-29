@@ -1,8 +1,8 @@
-"""Plumhollow, 24 pixels per unit. Reuse the game's street tiles, furniture and character rig."""
+"""Plumhollow base terrain and props. Build via plum_vale.py to include all painted sprites."""
 from pathlib import Path
 import random, math
 import jade_quays as jade
-import kit as k, folk, finish
+import kit as k
 from PIL import Image, ImageDraw
 out=Path(k.OUT)
 random.seed(661)
@@ -19,22 +19,6 @@ rows=[]
 def put(name,im,x,y):
     atlas.paste(im,(x,y))
     rows.append(f'{name} {x} {y} {im.width} {im.height} {im.width//2} {im.height-2}')
-people=[
-    ('bald','dcd0bb','286963',dict(beard='dfd4c2',hat='elder',hatc='20464b',carry='purse')),
-    ('bun','352132','ba3623',dict(lady=True,hat='flower',apron='edb46a')),
-    ('short','ededcf','708032',dict(hat='straw',beard='fbebd3',carry='basket')),
-    ('swept','232744','355884',dict(hat='band',hatc='388cab',scarf='bcdddf')),
-    ('half','3b2032','a43665',dict(lady=True,hat='flower',carry='flower')),
-    ('bald','979294','924724',dict(beard='b7b2a9',apron='553828',carry='hammer')),
-    ('bob','202439','218568',dict(lady=True,hat='band',hatc='f4c77a',apron='e6cf96')),
-    ('short','28223c','803974',dict(hat='cap',hatc='543565',scarf='fbb157'))]
-for i,(style,hair,top,more) in enumerate(people):
-    name='plum'+str(i)
-    folk.figure(name,skin=[1,0,1,1,2,3,0,0][i],hair=hair,style=style,eyes='804a2e',top=top,
-                kind='dress' if i in (1,4,6) else 'robe' if i in (0,2) else 'coat',**more)
-    pic=finish.finish(k.parts[name+'-0'][0],name)
-    if i==7:pic=pic.resize((28,38),0)
-    put(name,pic,16+i*49,900)
 b=k.b
 R=random.randint
 def stamp(name,x,y,w=0):
@@ -65,17 +49,6 @@ def post(x,y,h):
     for u,w,c in [(0,9,'321422'),(1,6,'881e18'),(2,2,'c44623'),(2,1,'e58236')]:b(x+u,y,w,h,c)
     for v in (y+4,y+h-6):
         b(x-1,v,11,4,'552719');b(x,v,9,2,'e49e36')
-def window(x,y):
-    b(x-16,y-15,33,31,'45201b')
-    for i in range(5):
-        for j in range(5):
-            b(x-14+i*6,y-13+j*5,5,4,random.choice(['f8aa36','ffcf54','ffe577','e8812a']))
-    for i in (-9,3):
-        b(x+i,y-12,2,25,'703214')
-    b(x-17,y+14,35,3,'773512')
-    glow(x,y,45)
-titles=['TRADE','SPICE','SEEDS','TACKLE','DECOR','RELICS','TEA']
-goods=['i_Tomato','i_SunSpice','i_StarMelonSeed','i_CatchFishRare','furn_FEST_09','i_AurethianTile','i_MoonmilkTea']
 def roof(x,y,w,h,c):
     for v in range(h):
         width=w//2-(h-v)//2
@@ -92,62 +65,34 @@ def roof(x,y,w,h,c):
         k.l([(u-s*10,y+h-11),(u,y+h-19),(u+s*2,y+h-24)],'ffc751',2)
     b(x-w//2+h//2,y-2,w-h,4,'372126');b(x-w//2+h//2,y-2,w-h,1,'ffca61')
     jade.crest(x,y,w,h,c)
-def shop(x,y,i):
-    c=['2f515c','843230','3f693c','315078','70375a','664746','20605a'][i]
-    k.shade(x,y,84,10)
-    tile('t_darkwood',x-70,y-93,140,90)
-    for u in (-67,-19,11,59):post(x+u,y-60,58)
-    for u in (-41,40):window(x+u,y-26)
-    b(x-11,y-43,22,40,'251921')
-    for u in range(-10,11,5):
-        b(x+u,y-40,4,36,'814429');b(x+u,y-40,1,36,'ad6933')
-    for u in (-5,4):b(x+u,y-23,3,3,'ffcd57')
-    for j in range(3):
-        b(x-20-j*3,y-6+j*4,40+j*6,5,'433435')
-        b(x-19-j*3,y-6+j*4,38+j*6,3,'c4aa87')
-    for u in (-38,0,38):window(x+u,y-78)
-    roof(x,y-122,155,35,c)
-    roof(x,y-74,173,26,c)
-    jade.marble(x,y,72)
-    k.board(x,y-57,titles[i],face='472322',ink_col='ffe594',rim='c9813e')
-    for sign in (-1,1):lamp(x+sign*64,y-34)
-    for j in range(78):
-        u=R(-68,68)
-        if abs(u)>25:b(x+u,y+R(0,4),2,1,random.choice(['3e3522','525620','728330']))
-    stamp('furn_PLANT_01',x-71,y+4,24)
-    stamp('furn_TVTABLE_01',x+46,y+5)
-    stamp(goods[i],x+46,y-9,20)
-    k.board(x-44,y-16,'OPEN',face='434927',small=True)
-doors=[(140,174),(360,174),(600,174),(820,174),(240,414),(480,414),(720,414)]
+doors=[(480,174),(240,174),(120,414),(360,414),(600,414),(840,414),(720,174)]
 k.begin(960,576)
 tile('t_grass',0,0,960,576)
 jade.garden(960,576,lambda x,y:True)
-for x in (120,360,600,840):
+for x in (240,480,720):
     tile('t_street',x-36,192,72,312)
 for y in (180,420):tile('t_street',48,y,864,84)
 for x,y in doors:tile('t_street',x-30,y-4,60,20)
 for y in (64,108,155,325,383,558):
     for x in range(14,960,32):
-        if 260<y<420 and any(abs(u-x)<54 for u in [120,360,600,840]):continue
-        stamp(random.choice(['tree0','tree1','tree2','tree3','bush1']),x,y+R(-5,5),R(43,75))
+        if 260<y<420 and any(abs(u-x)<54 for u in [240,480,720]):continue
+        stamp(random.choice(['grand0','willow','grand0','willow','tallgrass']),x,y+R(-5,5),R(43,75))
 for x in (47,911):
     for y in range(276,415,5):jade.verge(x,y,True)
 for x,y in doors:
-    shop(x,y,doors.index((x,y)))
+    k.shade(x,y,85,8)
     for s in (-1,1):
-        stamp('flowers'+str(R(0,3)),x+s*83,y+7)
+        stamp(random.choice(['tallgrass','rock1']),x+s*83,y+7)
         if 40<x+s*96<920 and y==174:
             stamp('lamp',x+s*93,y+11)
             glow(x+s*93,y-28,48)
-for x in range(52,930,66):
-    stamp('fence',x,526,70)
 for j in range(550):
     x,y=R(0,959),R(0,575)
     if y%240>174:b(x,y,2,1,random.choice(['ffd5b6','f89588','b76153']))
-for x in range(120,900,240):
+for x in range(240,900,240):
     for sign in (-1,1):
         for y in (290,326,370,408):
-            stamp(random.choice(['bush0','flowers1','flowers2','tallgrass']),x+sign*49,y,28)
+            stamp(random.choice(['rock1','tallgrass','rock1','tallgrass']),x+sign*49,y,28)
         stamp('lamp',x+sign*43,383)
         glow(x+sign*43,344,48)
 for x,y in doors:
@@ -155,50 +100,12 @@ for x,y in doors:
         glow(x+sign*54,y-23,65)
 for x in range(44,915,4):
     for y in (180,264,420,504):
-        if min(abs(x-a) for a in (120,360,600,840))>36:jade.verge(x,y)
+        if min(abs(x-a) for a in (240,480,720))>36:jade.verge(x,y)
+post(842,107,74)
+b(841,106,34,4,'832418');b(841,106,34,1,'ffcd65')
+lamp(868,130)
+k.board(851,161,'ROAD',small=True)
 put('plumTown' ,k.im,0,0)
-for i in range(7):
-    k.begin(480,270)
-    tile('t_darkwood',0,0,480,270)
-    tile('t_wood',20,75,440,174)
-    for x in (12,108,196,275,367,459):post(x,0,91)
-    for x in (63,150,240,324,415):
-        window(x,44)
-        b(x-34,18,69,4,'ac5624')
-    for x in (34,179,299,446):lamp(x,34)
-    k.board(240,12,titles[i])
-    for x in (61,416):
-        stamp('furn_SHELF_01',x,113,64)
-        for z in range(3):
-            stamp(goods[i],x+z*17-17,73,15)
-            stamp(goods[i],x+z*17-17,94,14)
-    for x in (118,362):
-        stamp('furn_PLANT_01',x,109,29)
-        stamp(['furn_WARD_01','furn_OVEN_01','furn_PLANT_01','furn_VASE_01','furn_FLAMP_01','furn_STAT_01','furn_KITCHEN_01'][i],x+(-47 if x<240 else 47),184,43)
-    for x in (146,334):
-        stamp('furn_DTABLE_01',x,138,53)
-        stamp(goods[i],x,118,21)
-    color=['235450','9f2822','536725','254472','842349','763723','295537'][i]
-    for q,c in enumerate(['462126',color,'dea956',color]):
-        b(184+q*2,117+q*2,112-q*4,124-q*4,c)
-    for y in range(132,232,14):
-        for x in (194,285):
-            k.l([(x,y),(x+3,y+4),(x,y+8),(x-3,y+4),(x,y)],'ffd383')
-    for x in (207,240,273):stamp('furn_TVTABLE_01',x,138)
-    for x in (205,275):stamp(goods[i],x,125,18)
-    for x in (45,435):
-        stamp('furn_FLAMP_01',x,232,28);glow(x,187,65)
-    for side in (0,1):
-        x=46 if side else 415
-        stamp('furn_PLANT_01',x+12,222,30)
-        stamp('furn_VASE_01',x-9,227,23)
-        stamp('furn_FEST_10',116 if side else 361,73,36)
-        lamp(92 if side else 388,49)
-        for y in (60,120,165):glow(x+16,y,85)
-    for y in (74,120,163):glow(240,y,83)
-    jade.salon(i,color,stamp,lamp,glow)
-    k.board(240,245,'EXIT')
-    put('plumRoom'+str(i),k.im,970+(i%2)*490 if i<6 else 0,276*(i//2) if i<6 else 590)
 # Bell, lacquered cart, and a dark smoke kitten with white socks.
 k.begin(72,44)
 def disk(x,y,r,c):
@@ -239,5 +146,22 @@ for x in (3,21):
 b(13,21,3,2,'ee8979');b(14,23,1,2,'29182e')
 b(10,10,8,1,'746387')
 put('plumWagon',k.im,445,896)
+k.begin(32,40)
+lamp(16,18)
+put('furn_LAST_01',k.im,530,899)
+for i in range(2):
+    k.begin(210,78)
+    tile('t_grass',0,0,210,78)
+    tile('t_street',0,35,210,34)
+    for x in (12,58,104,150,196):
+        post(x-3,9,42); lamp(x,19)
+    if i:
+        for x in range(105,210):
+            for y in range(78):
+                v=int(27*math.sin(.07*y+.04*x)+13*math.sin(.18*y-.03*x))
+                if x>131+v//3:
+                    shade=min(5,max(0,(x-125+v//2)//15))
+                    b(x,y,1,1,['827b8e','9691a4','acaabd','bfc4d1','d6dbdd','f1eae1'][shade])
+    put('plumPath'+str(i),k.im,600,602+82*i)
 atlas.save(out/'Plum.png')
 (out/'Plum.txt').write_text(chr(10).join(rows)+chr(10),encoding='utf8',newline=chr(10))
