@@ -50,10 +50,14 @@ namespace FantasyMerchant.Story
             if(date!=day || i<0 || i>=Stock.Length || !Here(Stock[i].who) || Left(i)==0 || Price(i)!=quote) return false;
             int who=Stock[i].who;
             Sales[i]++;
+            Credit(who,quote);
+            return true;
+        }
+        private void Credit(int who,int quote)
+        {
             Spend[who]+=quote;
             trust[who]+=Spend[who]/100;
             Spend[who]%=100;
-            return true;
         }
         internal bool SellCoin(int date)
         {

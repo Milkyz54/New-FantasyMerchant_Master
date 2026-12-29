@@ -108,6 +108,7 @@ namespace FantasyMerchant.UI
                 case 4:
                     Line(0, book.HasPage(1) ? "Nightpaw" : "---");
                     if(Live) MemoryButton();
+                    if(Live && Fair.HasNews(world.Day)) ActionAt("News","Rook",0,0,408,NewsArchive,Skin.Blue);
                     for (int n=0;n<8;n++)
                     {
                         if (!book.Visit.Met(n)) continue;

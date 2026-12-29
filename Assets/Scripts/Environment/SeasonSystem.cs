@@ -22,6 +22,9 @@ namespace FantasyMerchant.Environment
             RefreshSeason(currentDay);
         }
 
+        public static SeasonType SeasonOn(int currentDay) =>
+            (SeasonType)(Mathf.Max(0,currentDay-1)/DaysPerSeason % SeasonCount);
+
         public void RefreshSeason(int currentDay)
         {
             int cycleDay   = Mathf.Max(0, currentDay - 1) % (DaysPerSeason * SeasonCount);

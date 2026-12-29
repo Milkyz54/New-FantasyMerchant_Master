@@ -36,8 +36,9 @@ namespace FantasyMerchant.UI
             }
             if(who==6)
             {
-                At(Label(page,"Coin",ProductName("Aurethian Coin")+"  x"+Fair.Coins,30,Ink),392,151,522,87);
-                ActionAt("SellCoin",GameLanguage.Say("Sell")+"   180 G",929,153,345,()=>NightReceipt(-1,who,180),Skin.Gold).interactable=Fair.Coins>0;
+                ParcelRow(wallet.Gold);
+                At(Label(page,"Coin",ProductName("Aurethian Coin")+"  x"+Fair.Coins,30,Ink),392,102,522,87);
+                ActionAt("SellCoin",GameLanguage.Say("Sell")+"   180 G",929,106,345,()=>NightReceipt(-1,who,180),Skin.Gold).interactable=Fair.Coins>0;
             }
             ActionAt("Back","Back",0,404,345,()=>LeaveCounter(who,()=>Trader(who)),Skin.Blue);
             At(Label(page,"Stars",LanternFair.Names[who]+"    "+Fair.Trust(who)+"    /    "+Fair.Stars(who)+" ★",31,Ink),397,404,834,80);
@@ -48,7 +49,7 @@ namespace FantasyMerchant.UI
             Clear();
             int date=Fair.Date;
             bool sale=idx<0;
-            string key=sale?"Aurethian Coin":LanternFair.Stock[idx].item;
+            string key=idx==-2?"InscriptionShard":sale?"Aurethian Coin":LanternFair.Stock[idx].item;
             At(Icon(page,"Vendor",WorldArt.Get("fairStand"+who)),20,0,320,360);
             At(Label(page,"Product",ProductName(key)+"   x1",39,Ink),443,45,815,105);
             At(Label(page,"Amount",(sale?"+":"-")+price+" G",38,InkGold),443,166,815,88);
@@ -63,6 +64,7 @@ namespace FantasyMerchant.UI
                 else using(var bag=new WagonStock())
                     ok=bag.Commit(ChangeNight(()=>
                     {
+                        if(idx==-2) return Fair.Here(6) && Fair.Date==date && bag.Remove(key,1);
                         if(sale) return Fair.SellCoin(date);
                         if(!Fair.Purchase(idx,date,price)) return false;
                         if(key=="AurethianTile" && book.Visit.Stock.Tiles>=6) return false;

@@ -73,7 +73,8 @@ namespace FantasyMerchant.UI
             activeSeller=who;
             At(Icon(page,"Trader",WorldArt.Get("fairStand"+who)),18,0,310,349);
             At(Label(page,"Name",LanternFair.Names[who]+"   /   "+Fair.Trust(who),32,Ink,TextAnchor.MiddleCenter),0,333,365,64);
-            if(Array.Exists(LanternFair.Stock,p=>p.who==who))
+            if(who==7) ActionAt("Shop","Shop",483,402,722,Rook,Skin.Gold);
+            else if(Array.Exists(LanternFair.Stock,p=>p.who==who))
                 ActionAt("Shop","Shop",483,402,722,()=>Retail(who),Skin.Gold);
             int id=Fair.Request(who);
             var entry=LanternFair.Requests[id];
