@@ -40,6 +40,8 @@ namespace FantasyMerchant.UI
         {
             if (!Live) { Line(1, "Someone swept your step before dawn."); return; }
             FairNotice();
+            if(!world.InTown && (book.Fourth.Coming(world.Day) || book.Fourth.CanClaim(world.Day)))
+                ActionAt("Count","Valerian",876,141,401,CountMenu,Skin.Plum);
             bool lake=world.NearGuest(true);
             if(lake || world.NearGuest(false))
                 ActionAt("Guest",lake?(book.Third.Points>=3?"Nerissa":"???"):"Isolde",15,137,391,()=>Guest(lake),Skin.Blue);

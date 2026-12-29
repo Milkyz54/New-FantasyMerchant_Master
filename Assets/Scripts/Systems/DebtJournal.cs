@@ -18,6 +18,8 @@ namespace FantasyMerchant.Story
 
         [SerializeField] private LanternFair fair = new LanternFair();
         [SerializeField] private ThirdPage third=new ThirdPage();
+        [SerializeField] private FourthPage fourth=new FourthPage();
+        public FourthPage Fourth=>fourth??=new FourthPage();
         public ThirdPage Third=>third??=new ThirdPage();
         public LanternFair Fair => fair ??= new LanternFair();
 
@@ -45,6 +47,7 @@ namespace FantasyMerchant.Story
             result.visit = Visit.Copy();
             result.fair = Fair.Copy();
             result.third = Third.Copy();
+            result.fourth = Fourth.Copy();
             result.mistakes = Six(mistakes);
             result.lastMistake = Six(lastMistake);
             return result;

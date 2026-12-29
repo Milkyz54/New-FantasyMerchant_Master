@@ -38,13 +38,13 @@ namespace FantasyMerchant.Combat.Dungeon
         public static float GetNightEventStatScale(NightEventSystem events = null)
         {
             events ??= ResolveNightEventSystem();
-            return events != null ? events.GetDungeonStatMultiplier() : 1f;
+            return events != null ? events.GetDungeonStatMultiplier() : NightEventSystem.DungeonScale(false,false);
         }
 
         public static float GetNightEventDropScale(NightEventSystem events = null)
         {
             events ??= ResolveNightEventSystem();
-            return events != null ? events.GetDropMultiplier() : 1f;
+            return events != null ? events.GetDropMultiplier() : NightEventSystem.DungeonScale(false,true);
         }
     }
 }
