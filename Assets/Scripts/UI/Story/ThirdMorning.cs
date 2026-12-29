@@ -34,7 +34,7 @@ namespace FantasyMerchant.UI
             DailyCycleEnvironmentSnapshot.GetForDailyCycle(cycle,out _,out var weather);
             var rng=new System.Random(unchecked(15485863*Day+7919*journal.FirstWagonDay));
             string prior=JsonUtility.ToJson(journal.Third);
-            if(journal.Third.Dawn(Day,healthy,weather,journal.Wagon.Arrives(Day),rng.Next(100),rng.Next(100)) && !Save())
+            if(journal.Third.Dawn(Day,healthy,weather,journal.Wagon.ReservesEvening(Day,journal),rng.Next(100),rng.Next(100)) && !Save())
             {
                 JsonUtility.FromJsonOverwrite(prior,journal.Third);
                 retryDay=Day;

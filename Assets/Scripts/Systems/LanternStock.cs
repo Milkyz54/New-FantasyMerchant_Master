@@ -43,7 +43,7 @@ namespace FantasyMerchant.Story
         public int Price(int i)
         {
             var p=Stock[i];
-            return p.fixedPrice || Stars(p.who)<2?p.price:(p.price*95+50)/100;
+            return FinalRewards.Price(p.fixedPrice || Stars(p.who)<2?p.price:(p.price*95+50)/100);
         }
         public bool Purchase(int i,int date,int quote)
         {

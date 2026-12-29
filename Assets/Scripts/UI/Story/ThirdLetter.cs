@@ -65,6 +65,7 @@ namespace FantasyMerchant.UI
         private void FinishTaps()
         {
             if(!book.Third.Tapped && !new ThirdTrade().Commit(world,book,()=>{book.Third.Finish();return true;})) return;
+            if(Account.Closed&&!Account.Face&&book.Solved(5)&&world.FairOpen){RevealEnd(true);return;}
             ShowTab(3);
         }
 

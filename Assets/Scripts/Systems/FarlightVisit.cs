@@ -20,7 +20,9 @@ namespace FantasyMerchant.Story
 
         [SerializeField] private FarlightGoods stock = new FarlightGoods();
         public FarlightGoods Stock => stock ??= new FarlightGoods();
-        public int Fare => trips == 0 || Rewarded(7) ? 0 : 100;
+        [SerializeField] private bool freePass;
+        internal void FreePass()=>freePass=true;
+        public int Fare => freePass || trips == 0 || Rewarded(7) ? 0 : 100;
         public int Purse => purse;
         public int Trips => trips;
         public int BaitLeft => 20-boughtBait;
@@ -29,6 +31,10 @@ namespace FantasyMerchant.Story
         public bool AtMarket(int day) => away && lastDay==day;
         public bool CanBoard(int day) => day > lastDay;
         public bool Met(int index) => (met & (1<<index))!=0;
+        internal void FestivalHearts()
+        {
+            foreach(int i in Friends)affection[i]=Math.Min(100,affection[i]+10);
+        }
         public int Points(int index) => affection[index];
         public string Request(int index) => Requests[Category][index];
         public int Left(int index) => (Stock.Tiles>=6?12:10)-sold[index];

@@ -20,7 +20,9 @@ namespace FantasyMerchant.Story
         public ThirdPage Copy()=>(ThirdPage)MemberwiseClone();
         public bool Witch(int d)=>d>0 && witchDay==d;
         public bool Mermaid(int d)=>d>0 && waterDay==d;
-        public bool CanBrew(int d)=>Witch(d) && brewed!=d;
+        [SerializeField] private int extraBrew;
+        public bool CanBrew(int d)=>Witch(d) && (brewed!=d || extraBrew==d);
+        internal void SecondPot(int d){if(brewed!=d)extraBrew=d;}
         public bool CanOffer(int d)=>Mermaid(d) && offered!=d;
         public float FishingBonus(int d,int lure)=>d<=0?0:song==d?.15f:lure==d?.1f:0;
         public bool Dawn(int day,bool farm,WeatherType weather,bool wagon,int witchRoll,int waterRoll)
@@ -56,6 +58,7 @@ namespace FantasyMerchant.Story
         public bool Brew(int day)
         {
             if(!CanBrew(day)) return false;
+            if(brewed==day)extraBrew=0;
             brewed=day;
             return true;
         }

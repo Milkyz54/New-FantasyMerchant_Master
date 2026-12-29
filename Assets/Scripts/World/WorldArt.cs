@@ -41,7 +41,7 @@ namespace FantasyMerchant.World
         private static readonly Dictionary<string, Sprite[]> frames = new(StringComparer.Ordinal);
         private static readonly Dictionary<string, List<WorldGlow.Lamp>> lamps = new(StringComparer.Ordinal);
         private static Dictionary<string, int[]> places;
-        private static readonly Texture2D[] sheets = new Texture2D[SheetPaths.Length+1];
+        private static readonly Texture2D[] sheets = new Texture2D[SheetPaths.Length+2];
 
         public static Texture2D Atlas => Load() ? sheets[0] : null;
 
@@ -302,6 +302,10 @@ namespace FantasyMerchant.World
             sprites.Clear();
             frames.Clear();
             lamps.Clear();
+            const string finale="PixelArt/Finale";
+            sheets[SheetPaths.Length+1]=Resources.Load<Texture2D>(finale);
+            if(sheets[SheetPaths.Length+1] && Resources.Load<TextAsset>(finale) is { } scenes)
+                Read(scenes.text,SheetPaths.Length+1);
             const string seal="PixelArt/EmptySeal";
             sheets[SheetPaths.Length]=Resources.Load<Texture2D>(seal);
             if(sheets[SheetPaths.Length] && Resources.Load<TextAsset>(seal) is { } archive)

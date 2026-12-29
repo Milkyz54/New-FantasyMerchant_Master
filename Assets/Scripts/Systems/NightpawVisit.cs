@@ -19,7 +19,7 @@ namespace FantasyMerchant.Story
         [SerializeField] private int seed;
 
         public WagonLure OfferedFor(int day) => day == baitMorning ? bait : WagonLure.None;
-        public bool CanOffer(int day, DebtJournal book) => day >= book.FirstWagonDay && day >= morning &&
+        public bool CanOffer(int day, DebtJournal book) => !book.Final.Closed && day >= book.FirstWagonDay && day >= morning &&
             day >= baitMorning && !deferred && day - visit >= 5;
 
         public bool Offer(int day, DebtJournal book, WagonLure fish)
@@ -56,6 +56,8 @@ namespace FantasyMerchant.Story
             }
         }
 
+        // The scheduled afternoon service ends before evening guests arrive.
+        public bool ReservesEvening(int day,DebtJournal book)=>!book.Final.Closed && Arrives(day);
         public bool Arrives(int day) => day > 0 && day == visit && !deferred;
 
         public bool Dawn(int day, DebtJournal book, WagonLure lure, int roll, bool higherPriority)
@@ -63,6 +65,12 @@ namespace FantasyMerchant.Story
             if (day <= morning) return Arrives(day);
             if (roll < 0 || roll >= 100) throw new ArgumentOutOfRangeException(nameof(roll));
             morning = day;
+            if(book.Final.Closed)
+            {
+                deferred=false;
+                if(book.Final.Open(day))visit=day;
+                return visit==day;
+            }
             if (day < book.FirstWagonDay || !deferred && visit > 0 && day - visit <= 5) return false;
             if (!deferred && day != book.FirstWagonDay && missed < 11 && roll >= Chance(lure, book))
             {
