@@ -67,6 +67,23 @@ namespace FantasyMerchant.Tools.Editor
             Out(new Vector2(2f, 8f));
         }
 
+        [MenuItem(Root + "Somebody Comes Up Beside The Boat", false, 2605)]
+        private static void Guest()
+        {
+            if (!Playing()) return;
+            SeaGuests.Called = true;
+            Out(new Vector2(10f, 12f));
+        }
+
+        [MenuItem(Root + "Tully At The Beach", false, 2606)]
+        private static void Tully()
+        {
+            if (!Playing()) return;
+            SeaTully.Called = true;
+            Clock(9);
+            ZoneSceneTeleport.LoadSceneWithSpawn(LakeNavContext.LakeSceneName, SeaTully.Stands + new Vector2(1f, -1.6f));
+        }
+
         [MenuItem(Root + "Evening 1, The Shut Gate", false, 2610)]
         private static void One() => Evening("r1_gate", 1);
 

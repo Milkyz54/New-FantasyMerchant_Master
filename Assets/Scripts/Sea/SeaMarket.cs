@@ -60,6 +60,22 @@ namespace FantasyMerchant.Sea
             return left > 0 ? string.Format(SeaWords.PurseLeft, left) : SeaWords.PurseEmpty;
         }
 
+        /// <summary>And what he has to say to what lies in the bag.</summary>
+        public static string Remark()
+        {
+            if (Count("sea_receipt") > 0) return SeaWords.NolandWriting;
+            if (Count("sea_boot") > 0) return SeaWords.NolandBoot;
+            return Litter() > 0 || SeaSaveBridge.Day % 3 == 0 ? SeaWords.NolandBoots : SeaWords.NolandSea;
+        }
+
+        /// <summary>What he pays for the next one of these now, and the line under its name: Tully's news makes one kind dearer for a while.</summary>
+        public static (int price, string detail) Offer(SeaFish fish, int count)
+        {
+            var log = SeaSaveBridge.Now;
+            int day = SeaSaveBridge.Day;
+            return (SeaNews.Price(fish, log, day), SeaNews.Dear(fish, log, day) ? string.Format(SeaWords.TullyPrice, count, SeaNews.Left(log, day)) : $"each · {count} in the bag");
+        }
+
         public static bool TrySell(string id)
         {
             var fish = SeaFish.Of(id);
@@ -68,18 +84,21 @@ namespace FantasyMerchant.Sea
             var bag = HeroInventorySystem.Instance;
             var ledger = LedgerSystem.Instance ? LedgerSystem.Instance : Object.FindFirstObjectByType<LedgerSystem>();
             if (fish == null || fish.Price <= 0 || !bag || !ledger || Count(fish.Id) < 1) return false;
-            if (!CanPay(log, day, power, fish.Price))
+            bool dear = SeaNews.Dear(fish, log, day);
+            int price = SeaNews.Price(fish, log, day);
+            if (!CanPay(log, day, power, price))
             {
                 UIManager.Instance?.ShowPrompt(SeaWords.PurseEmpty);
                 return false;
             }
             string hero = NpcShopHeroBagSellBridge.ResolveActiveHeroId();
-            var command = SellCommandIdCache.GetOrCreate(Owner, hero + "|" + fish.Id + "|1|" + fish.Price);
+            var command = SellCommandIdCache.GetOrCreate(Owner, hero + "|" + fish.Id + "|1|" + price);
             // The same guarded sale, and the same name in the ledger, as everything else that is sold over a counter.
-            bool sold = GuardedSaleRules.TryCommit(Owner, command, SellCommandIdCache.CurrentDayIndex(), fish.Price, () => bag.TryRemoveItem(hero, fish.Id, 1), ledger,
+            bool sold = GuardedSaleRules.TryCommit(Owner, command, SellCommandIdCache.CurrentDayIndex(), price, () => bag.TryRemoveItem(hero, fish.Id, 1), ledger,
                 NpcShopHeroBagSellBridge.ReplayOwner, fish.Id, 1, out int gold, out bool again);
             if (!sold || again) return sold;
             Paid(log, day, power, gold);
+            if (dear) SeaNews.Sold(log, day);
             MerchantExpSaleBridge.OnSaleGoldEarned(gold);
             HeroInventorySaveBridge.CaptureAndSave();
             UIManager.Instance?.ShowGlobalStatus(SellResultMessageRules.FormatSold(ItemDatabase.GetItemDisplayName(fish.Id), 1, gold));

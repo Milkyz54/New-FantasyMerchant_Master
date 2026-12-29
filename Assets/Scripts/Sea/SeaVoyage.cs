@@ -55,6 +55,7 @@ namespace FantasyMerchant.Sea
         public SeaFishing Fishing { get; private set; }
         public SeaInk Ink { get; private set; }
         public SeaFleet Fleet { get; private set; }
+        public SeaGuests Guests { get; private set; }
         public SeaHud Hud => hud;
         public Vector2 At => at;
         public Vector2 Way => way;
@@ -134,6 +135,8 @@ namespace FantasyMerchant.Sea
             Ink.transform.SetParent(transform, false);
             Fleet = new GameObject("OverdueFleet").AddComponent<SeaFleet>();
             Fleet.transform.SetParent(transform, false);
+            Guests = new GameObject("GuestsFromBelow").AddComponent<SeaGuests>();
+            Guests.transform.SetParent(transform, false);
             if (touring) StartCoroutine(Tour());
         }
 
@@ -379,7 +382,7 @@ namespace FantasyMerchant.Sea
         private void Warn() => HeroSpeechBubbleVisualRules.Spawn(boat.Captain, SeaWords.Storm, 5f, 0f, Aloud);
 
         /// <summary>Nobody else has the hero's attention: there is time to tell something.</summary>
-        private bool Quiet => SeaNow.Free && !Telling && !FishingLakePlaySession.IsActive && !(Fleet && Fleet.Present) && !(Ink && Ink.Present);
+        private bool Quiet => SeaNow.Free && !Telling && !FishingLakePlaySession.IsActive && !(Fleet && Fleet.Present) && !(Ink && Ink.Present) && !(Guests && Guests.Present);
 
         /// <summary>One great wave, from the north or the south, seen a good while before it is here.</summary>
         public void Swell(Vector2 goes)

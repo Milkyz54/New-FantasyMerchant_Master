@@ -431,6 +431,7 @@ namespace FantasyMerchant.UI
             line.childForceExpandWidth = line.childForceExpandHeight = false;
             var coin = PixelUi.Icon(foot, "Coin", PixelUi.Picture("coin")).gameObject.AddComponent<LayoutElement>();
             coin.minWidth = coin.preferredWidth = coin.minHeight = coin.preferredHeight = 28f;
+            coin.gameObject.SetActive(!string.IsNullOrEmpty(price));                           // what is swapped has no price
             Text cost = PixelUi.Label(foot, "Price", price, PixelUi.HeadText, priceInk);
             cost.horizontalOverflow = HorizontalWrapMode.Overflow;
             if (!string.IsNullOrWhiteSpace(note))
@@ -559,7 +560,9 @@ namespace FantasyMerchant.UI
             int litter = Sea.SeaMarket.Litter();
             if (catches.Count == 0 && litter == 0) return false;
             Text purse = PixelUi.Label(scrollContent, "TidePurse", Sea.SeaMarket.PurseLine(), PixelUi.BodyText, PixelUi.InkGold, TextAnchor.MiddleCenter);
-            purse.gameObject.AddComponent<LayoutElement>().minHeight = 44f;
+            purse.gameObject.AddComponent<LayoutElement>().minHeight = 34f;
+            Text remark = PixelUi.Label(scrollContent, "TideRemark", Sea.SeaMarket.Remark(), PixelUi.BodyText, PixelUi.InkSoft, TextAnchor.MiddleCenter);
+            remark.gameObject.AddComponent<LayoutElement>().minHeight = 34f;
             void Row(string id, string title, string price, string detail, string button, PixelUi.Skin skin, System.Func<bool> deal) =>
                 AddRow("TideRow_" + id + button, id, title, price, PixelUi.InkGold, detail, button, skin, id).onClick.AddListener(() =>
                 {
@@ -569,7 +572,8 @@ namespace FantasyMerchant.UI
                 });
             foreach (var (fish, count) in catches)
             {
-                Row(fish.Id, ResolveSellRowSortKey(fish.Id), $"{fish.Price:N0}", $"each · {count} in the bag", "Sell", PixelUi.Skin.Gold, () => Sea.SeaMarket.TrySell(fish.Id));
+                (int price, string detail) = Sea.SeaMarket.Offer(fish, count);
+                Row(fish.Id, ResolveSellRowSortKey(fish.Id), $"{price:N0}", detail, "Sell", PixelUi.Skin.Gold, () => Sea.SeaMarket.TrySell(fish.Id));
                 if (fish == Sea.SeaFish.All[0] && count >= Sea.SeaMarket.KelpForSilver)
                     Row(fish.Id, Sea.SeaWords.KelpTrade, "", Sea.SeaWords.KelpTradeLine, Sea.SeaWords.Trade, PixelUi.Skin.Green, Sea.SeaMarket.TradeKelp);
             }
