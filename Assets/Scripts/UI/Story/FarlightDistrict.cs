@@ -67,7 +67,7 @@ namespace FantasyMerchant.UI
             {
                 walkers[i]=Icon(view,"Passer"+i,WorldArt.Get(Body(i)));
                 var rt=walkers[i].rectTransform;
-                At(rt,0,0,i<Citizens?92:122,i<Citizens?124:116);
+                At(rt,0,0,i<Citizens?114:122,i<Citizens?146:116);
                 rt.pivot=new Vector2(.5f,0);
             }
             Stroll();
@@ -90,7 +90,8 @@ namespace FantasyMerchant.UI
                 bool show=Mathf.Abs((street+Origin-p).x)<495 && Mathf.Abs((street+Origin-p).y)<325;
                 body.enabled=show;
                 if(!show) continue;
-                int pose=(int)(travel*5+i)%(i>=GroundCount?2:3);
+                int step=(int)(travel*5+i);
+                int pose=i<Citizens ? (step%2==0?0:1+step/2%2) : step%(i>=GroundCount?2:3);
                 body.sprite=WorldArt.Get(Body(i)+"-"+pose);
                 body.rectTransform.anchoredPosition=new Vector2(Mathf.Round(p.x)*4,-Mathf.Round(p.y)*4);
                 body.rectTransform.localScale=new Vector3(Route(i,t+1).x<p.x?-1:1,1,1);

@@ -9,6 +9,9 @@ namespace FantasyMerchant.UI
 {
     public sealed partial class FarlightScene
     {
+        private const float StreetZoom=.78f;
+        // Indexed like Homes, excluding the study. The three quay homes overlook the river.
+        private static readonly int[] HomeStyle={0,1,2,3,2,2,2,3,0,0,1,1,3};
         private static readonly Vector2[] Doors={
             new(480,190),new(240,190),new(120,430),new(360,430),
             new(600,430),new(840,430),new(720,190),new(405,248)
@@ -31,14 +34,15 @@ namespace FantasyMerchant.UI
             view=Node(stage,"Market");
             overlay.SetAsLastSibling();
             At(view,0,0,outdoors?Width*4:1920,outdoors?Height*4:1080);
-            Sprite background=WorldArt.Get(outdoors?"plumVale":room==Study?"plumStudy":room>=9?"jadeHome"+(room-9)%3:"plumRoom"+room);
+            Sprite background=WorldArt.Get(outdoors?"plumVale":room==Study?"plumStudy":room>=9?"jadeHome"+HomeStyle[room-9]:"plumRoom"+room);
             scenery=Icon(view,"Street",background);
             Stretch(scenery.rectTransform);
             if(outdoors)
             {
+                view.localScale=Vector3.one*StreetZoom;
                 Passers();
                 Streetscape();
-                At(Icon(view,"Jun",Portrait(7)),1574+Origin.x*4,868+Origin.y*4,92,124);
+                At(Icon(view,"Jun",Portrait(7)),1540+Origin.x*4,838+Origin.y*4,124,154);
                 At(Icon(view,"Coach",DebtPictures.Get(4)),1980+Origin.x*4,806+Origin.y*4,288,176);
                 At(Frame(overlay,"MapFrame",Skin.Night),1540,14,355,245);
                 At(Icon(overlay,"Minimap",background),1557,30,320,210);
@@ -51,8 +55,8 @@ namespace FantasyMerchant.UI
             else
             {
                 pin=null;
-                if(room>=9 && room!=Study) At(Icon(view,"Resident",WorldArt.Get("passer"+room%8)),708,358,92,124);
-                else if(room<7) At(Icon(view,"Keeper",Portrait(room)),914,350,92,124);
+                if(room>=9 && room!=Study) At(Icon(view,"Resident",WorldArt.Get("passer"+room%8)),642,550,128,156);
+                else if(room<7) At(Icon(view,"Keeper",Portrait(room)),744,510,128,156);
                 PressAt("Exit","Back",1640,957,245,86,LeaveShop,Skin.Blue);
             }
             walker=Icon(view,"Walker",rider);
@@ -90,7 +94,7 @@ namespace FantasyMerchant.UI
             }
             if(room>=0)
             {
-                inside.x=Mathf.Clamp(inside.x+delta.x,140,340);
+                inside.x=Mathf.Clamp(inside.x+delta.x,175,305);
                 inside.y=Mathf.Clamp(inside.y+delta.y,155,237);
                 return;
             }
@@ -134,8 +138,9 @@ namespace FantasyMerchant.UI
             int near=-1;
             if(room<0)
             {
-                float x=Mathf.Clamp(pos.x+Origin.x-240,0,Width-480),y=Mathf.Clamp(pos.y+Origin.y-181,0,Height-270);
-                view.anchoredPosition=new Vector2(-Mathf.Round(x)*4,Mathf.Round(y)*4);
+                float x=Mathf.Clamp(pos.x+Origin.x-240/StreetZoom,0,Width-480/StreetZoom);
+                float y=Mathf.Clamp(pos.y+Origin.y-200/StreetZoom,0,Height-270/StreetZoom);
+                view.anchoredPosition=new Vector2(-Mathf.Round(x*4*StreetZoom),Mathf.Round(y*4*StreetZoom));
                 pin.anchoredPosition=new Vector2(1548+(pos.x+Origin.x)*320/Width,-21-(pos.y+Origin.y)*210/Height);
                 if(Vector2.Distance(pos,new Vector2(856,199))<=32 && Road.Available(book,PlumBeat.Lantern)) near=23;
                 for(int i=0;i<Homes.Length;i++)

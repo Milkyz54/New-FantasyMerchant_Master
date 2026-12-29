@@ -61,9 +61,9 @@ namespace FantasyMerchant.UI
             for(int i=0;i<canopy.Length;i++)
             {
                 var p=Grove[i];
-                var tree=canopy[i]=Icon(view,"WindTree"+i,WorldArt.Get(i%3==0?"grand0":"willow"));
+                var tree=canopy[i]=Icon(view,"WindTree"+i,WorldArt.Get(i%3==0?"plumPine":"plumWillow"));
                 int w=56+i%4*5;
-                At(tree,0,0,w*4,w*5);
+                At(tree,0,0,w*4,w*3);
                 tree.rectTransform.pivot=new Vector2(.5f,0);
                 tree.rectTransform.anchoredPosition=new Vector2(p.x*4,-p.y*4);
             }
@@ -89,13 +89,11 @@ namespace FantasyMerchant.UI
             {
                 var boat=skiffs[i]=Node(view,"FlowerBoat"+i);
                 At(boat,0,0,368,248);
-                At(Icon(boat,"Hull",WorldArt.Get("rowboat")),0,64,368,184);
-                At(Icon(boat,"Vendor",WorldArt.Get("passer"+(i*2+1))),71,4,98,132);
-                for(int j=0;j<3;j++)
-                    At(Icon(boat,"Cargo",WorldArt.Get("flowers"+j)),150+j*36,78+j%2*17,93,52);
+                At(Icon(boat,"Vendor",WorldArt.Get("plumRower"+i)),44,48,98,122);
+                At(Icon(boat,"Hull",WorldArt.Get("plumBoat"+i)),0,64,368,178);
                 var oar=paddles[i]=At(Box(boat,"Oar",new Color(.51f,.26f,.12f)),0,0,9,148);
                 oar.pivot=new Vector2(.5f,1);
-                oar.anchoredPosition=new Vector2(109,-94);
+                oar.anchoredPosition=new Vector2(97,-138);
                 At(Box(oar,"Blade",new Color(.87f,.56f,.23f)),-5,113,19,35);
             }
             lightning=Box(overlay,"SummerLightning",Color.clear);
@@ -145,9 +143,9 @@ namespace FantasyMerchant.UI
             {
                 var strip=glints[i];
                 bool pond=i>=80;
-                float y=pond?590+80*Mathf.Sin(i*7.3f):Mathf.Floor(here.y-195)+Mathf.Repeat(i*43+travel*(19+i%9)-Mathf.Floor(here.y),300);
+                float y=pond?590+80*Mathf.Sin(i*7.3f):Mathf.Floor(here.y-270)+Mathf.Repeat(i*43+travel*(19+i%9)-Mathf.Floor(here.y),395);
                 float x=pond?1970+110*Mathf.Cos(i*3.4f):555+Mathf.Sin(y/117)*12+(i*41%151)-75;
-                bool draw=Mathf.Abs(here.x-x)<265;
+                bool draw=Mathf.Abs(here.x-x)<330;
                 if(!pond) foreach(int road in Roads) if(Mathf.Abs(y-road)<57) draw=false;
                 strip.enabled=draw;
                 if(!draw) continue;

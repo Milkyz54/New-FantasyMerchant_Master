@@ -405,7 +405,20 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.IsNotNull(GameObject.Find("FlowerBoat0"));
                     var tree=GameObject.Find("WindTree0").transform;
                     var angle=tree.localRotation;
+                    LookAt(1296,1029);
+                    yield return Picture("LowerMarket");
+                    LookAt(966,340);
+                    yield return Picture("Manor");
+                    // Observe a boat from the bridge while it is between crossings.
+                    var riverTime=type.GetField("travel",flags);
+                    var savedTime=riverTime.GetValue(scene);
+                    riverTime.SetValue(scene,4f);
+                    LookAt(460,786);
+                    yield return null;
+                    yield return Picture("FloatingMarket");
+                    riverTime.SetValue(scene,savedTime);
                     LookAt(350,766);
+                    yield return Picture("Riverside");
                     type.GetMethod("UseNearby",flags).Invoke(scene,null);
                     Assert.IsNotNull(GameObject.Find("Resident"));
                     yield return Picture("Residence");

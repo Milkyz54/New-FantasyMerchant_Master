@@ -31,8 +31,8 @@ namespace FantasyMerchant.UI
             }
             float t=Mathf.Clamp01(seconds/Flyover);
             float u=Mathf.SmoothStep(0,1,t);
-            float zoom=Mathf.Lerp(1.52f,4,u);
-            var end=Origin+street+new Vector2(0,-46);
+            float zoom=Mathf.Lerp(1.52f,4*StreetZoom,u);
+            var end=Origin+street+new Vector2(0,-65/StreetZoom);
             var focus=Vector2.Lerp(new Vector2(678,374),end,u);
             focus.y+=84*Mathf.Sin(t*Mathf.PI);
             panorama.localScale=Vector3.one*zoom;

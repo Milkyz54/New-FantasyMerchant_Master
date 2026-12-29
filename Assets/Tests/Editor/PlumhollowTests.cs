@@ -14,6 +14,8 @@ namespace FantasyMerchant.Tests.Editor
         public void MarketAtlasCoversEveryRoomKeeperAndProduct()
         {
             Assert.AreEqual(new Vector2(960,576), WorldArt.Get("plumTown").rect.size);
+            Assert.AreEqual(1120,WorldArt.Get("plumStudy").texture.height,"Preserve atlas height during import");
+            Assert.GreaterOrEqual(WorldArt.Get("plumStudy").rect.yMin,0f);
             Assert.AreEqual(new Vector2(72,44), WorldArt.Get("plumWagon").rect.size);
             for (int i=0;i<8;i++)
             {
@@ -51,7 +53,12 @@ namespace FantasyMerchant.Tests.Editor
             }
             foreach(var p in (Vector2[])scene.GetField("Homes",flags).GetValue(null))
                 Assert.True(road(p+Vector2.up*8-origin),p.ToString());
-            for(int i=0;i<3;i++) Assert.AreEqual(new Vector2(480,270),WorldArt.Get("jadeHome"+i).rect.size);
+            for(int i=0;i<4;i++)
+            {
+                Assert.AreEqual(new Vector2(480,270),WorldArt.Get("jadeHome"+i).rect.size);
+                Assert.True(WorldArt.Has("plumBoat"+i));
+                Assert.True(WorldArt.Has("plumRower"+i));
+            }
         }
 
         [Test]

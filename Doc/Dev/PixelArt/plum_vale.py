@@ -77,27 +77,6 @@ for y in streets:
         for x in range(430,687,31):
             post(x,v-19,20)
             if (x-430)%124==0:lamp(x+4,v-27)
-def pavilion(x,y,n,c):
-    for level in range(n):
-        z=y-level*52
-        width=148-level*18
-        tile('t_darkwood',x-width//2,z-53,width,55)
-        for u in (-1,1):
-            post(x+u*(width//2-9),z-46,47)
-            window(x+u*int(width*.26),z-23)
-            lamp(x+u*(width//2-4),z-23)
-        b(x-12,z-38,24,40,'401c20')
-        for a in range(-10,10,4):b(x+a,z-36,3,36,'9c4224')
-        roof(x,z-83,width+30,40,c)
-    for level in range(1,n):gallery(x,y-level*52+12,58,c)
-    moon_gate(x,y)
-    flourish(x,y)
-    for side in (-1,1):guardian(x+side*39,y+6)
-    jade.marble(x,y,76)
-    for j in range(3):b(x-28-j*4,y+j*3,56+j*8,3,['57404a','94776b','d9bfa0'][j])
-for x,y,n in [(341,293,2),(966,289,3),(1570,279,2),(2100,290,3),(350,710,2),(354,963,2),(354,1297,2),(2210,1300,2),(2024,1290,1),(2100,962,2),(2238,710,2),(912,1291,1),(1580,1290,1),(1300,268,3)]:
-    pavilion(x,y,n,random.choice(['1b7867','ad432b','395c91','af7028']))
-
 for x in range(4,W,42):
     if abs(x-555)>124:stamp(random.choice(['grand0','willow']),x,1559+R(0,130),85)
 for y in range(140,1500,48):
@@ -162,26 +141,7 @@ for y in range(40,173,7):
     length=R(2,14)
     b(R(518,575),y,length,2,'bef4e4')
 k.im.save(out/'PlumVale.png')
-passers=Image.new('RGBA',(1440,480))
-passerRows=[]
-rows=[f'plumVale 0 0 {W} {H} {W//2} {H}']
-for i,(style,top) in enumerate(zip(('twin','short','bun','bob','swept','bald','half','pony'),
-                               ('e45040','347479','df8a36','726491','43924f','90412c','df7890','3597af'))):
-    name='passer'+str(i)
-    folk.figure(name,skin=i%3,hair=['38273a','362037','6d3431','29213b','312339','dbc9ae','532434','331d2c'][i],
-                style=style,top=top,lady=i in (0,2,3,6),kind='dress' if i in (0,2,3,6) else 'robe',
-                hat=['flower','straw','band',None,'cap','elder','flower','band'][i],hatc=['972a29','db9032','eab236','813661','1d404f','91351b','b83b55','39adaa'][i],
-                trim='ffcd55',scarf=['f4ce67',None,'b2372c','92dccc','f6c444',None,'962846','fcd898'][i],
-                carry='basket' if i in (1,2) else 'purse' if i in (3,4,7) else None,beard='e9ddbd' if i==5 else None)
-    for pose in range(3):
-        key=name+'-'+str(pose)
-        im=brocade(name,pose,i,True)
-        x,y=2+i*45,2+pose*56
-        passers.paste(im,(x,y))
-        passerRows.append(f'{key} {x} {y} {im.width} {im.height} 17 44')
-for i in range(3):
-    passers.paste(jade.residence(i,tile,stamp,lamp,post,window,glow),(480*i,200))
-    passerRows.append(f'jadeHome{i} {480*i} 200 480 270 240 268')
-passers.save(out/'PlumPeople.png')
-(out/'PlumPeople.txt').write_text(chr(10).join(passerRows)+chr(10),encoding='utf8',newline=chr(10))
-(out/'PlumVale.txt').write_text(rows[0]+chr(10),encoding='utf8',newline=chr(10))
+(out/'PlumVale.txt').write_text(f'plumVale 0 0 {W} {H} {W//2} {H}\n',encoding='utf8',newline='\n')
+# Finish the approved sprite sheets after rendering the original rivers and streets.
+import subprocess
+subprocess.run(['node',str(Path(__file__).with_name('pack_plum.cjs'))],check=True)
