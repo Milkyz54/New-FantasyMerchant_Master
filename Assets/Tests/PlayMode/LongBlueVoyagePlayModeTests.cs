@@ -531,6 +531,8 @@ namespace FantasyMerchant.Tests.PlayMode
             var hero = PlayerStats.Instance.GetComponent<Rigidbody2D>();
             var skin = hero.GetComponent<Collider2D>();
             float wide = WorldMovementBlockingRules.ResolveBodyRadius(hero, skin);
+            var spots = Object.FindObjectsByType<SeaSpot>(FindObjectsSortMode.None);
+            var looked = typeof(SeaSpot).GetField("looked", All);
             foreach (int side in new[] { 1, -1 })
             {
                 voyage.Ship.Face(side, true);
@@ -555,6 +557,25 @@ namespace FantasyMerchant.Tests.PlayMode
                 }
                 foreach (var (what, at, far) in new[] { ("the captain", SeaBoat.WakeAt, 1.9f), ("the wheel", SeaBoat.WheelAt, 1.6f), ("the Sea Book", SeaBoat.BookAt, 1.3f), ("the far end of the rail", new Vector2(-4.6f, -.45f), .4f) })
                     Assert.IsTrue(feet.Any(step => Vector2.Distance(At(step), voyage.Ship.Stand(at)) < far * .9f), $"a hero {wide} wide does not get from the helm to {what}, with the bow to the {(side > 0 ? "right" : "left")}");
+
+                // And for everything on deck there is room enough where E is for it and for nothing else, by day and while the sun goes down.
+                foreach (int hour in new[] { 10, SeaRules.SunsetFrom })
+                {
+                    Hour(hour);
+                    yield return null;
+                    var found = new Dictionary<string, int>();
+                    foreach (var step in feet)
+                    {
+                        hero.transform.position = At(step);
+                        looked!.SetValue(null, -1);
+                        foreach (var one in spots.Where(one => one.Near)) found[one.name] = found.TryGetValue(one.name, out int n) ? n + 1 : 1;
+                    }
+                    Stand(from);
+                    yield return null;
+                    foreach (string what in new[] { "Wheel", "Captain", "Book", "Spyglass", "Gull" }.Concat(hour == 10 ? Array.Empty<string>() : new[] { "Rail" }))
+                        Assert.That(found.TryGetValue(what, out int places) ? places : 0, Is.GreaterThan(15), $"E is hardly ever for \"{what}\" at {hour} o'clock, with the bow to the {(side > 0 ? "right" : "left")}");
+                }
+                Hour(10);
             }
         }
 

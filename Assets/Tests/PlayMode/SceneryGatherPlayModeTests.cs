@@ -54,6 +54,7 @@ namespace FantasyMerchant.Tests.PlayMode
             ActiveFarmToolStore.ResetForTests();
             HeroInventorySystem.Instance.ClearAllBags();
             ItemDatabase.EnsureLoaded();
+            FantasyMerchant.Sea.SeaSaveBridge.Now.boatSeen = true;               // or the scene of the boat's first morning stops the time in the middle of the work
             yield return null;
         }
 
