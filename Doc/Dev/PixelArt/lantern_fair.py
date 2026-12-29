@@ -143,5 +143,7 @@ for i in range(8):
     pack('fairMemory'+str(i),i*96,285)
 from night_gifts import keepsakes
 keepsakes(k,pack)
+from night_goods import goods
+goods(k,pack,rows)
 atlas.save(out/'LanternFair.png')
 (out/'LanternFair.txt').write_text(chr(10).join(rows)+chr(10),encoding='utf8',newline=chr(10))

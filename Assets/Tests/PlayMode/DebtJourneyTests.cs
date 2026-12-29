@@ -32,6 +32,53 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return SceneManager.UnloadSceneAsync(scene);
         }
 
+        private static void TestSupplies(HeroInventorySystem bag,string hero)
+        {
+            var actor=HouseInteriorActivePlayerResolver.Resolve();
+            Assert.IsTrue(actor);
+            var plot=new GameObject("NightbellQA").AddComponent<WorldFarmTile>();
+            var second=new GameObject("RainQA").AddComponent<WorldFarmTile>();
+            try
+            {
+                var use=typeof(HeroActiveInventoryPanel).Assembly.GetType("FantasyMerchant.UI.NightSupplies")
+                    .GetMethod("TryUse",BindingFlags.Static|BindingFlags.NonPublic);
+                bool Use(string id)=>(bool)use.Invoke(null,new object[]{hero,id});
+                Assert.True(CropCatalog.TryGetBySeedItemId("NightbellSeed",out var crop));
+                plot.transform.position=actor.transform.position;
+                second.transform.position=actor.transform.position+Vector3.right*2;
+                plot.ApplyPlanted("NightbellSeed",crop);
+                second.ApplyPlanted("NightbellSeed",crop);
+                Assert.True(bag.TryAddItem(hero,"RichLoam",2));
+                Assert.True(Use("RichLoam"));
+                Assert.False(Use("RichLoam"));
+                Assert.AreEqual(1,bag.CountItem(hero,"RichLoam"));
+                var savedPlot=plot.BuildSnapshot();
+                plot.RestoreFromSnapshot(savedPlot);
+                Assert.AreEqual(3,plot.HarvestYieldCount);
+                Assert.AreEqual(2,second.HarvestYieldCount);
+                Assert.True(bag.TryAddItem(hero,"BottledRain",2));
+                Assert.True(Use("BottledRain"));
+                Assert.True(plot.BuildSnapshot().wateredForGrowthToday && second.BuildSnapshot().wateredForGrowthToday);
+                Assert.False(Use("BottledRain"));
+                Assert.AreEqual(1,bag.CountItem(hero,"BottledRain"));
+                plot.ApplyHarvested();
+                plot.ApplyPlanted("NightbellSeed",crop);
+                Assert.AreEqual(2,plot.HarvestYieldCount);
+                Assert.True(bag.TryAddItem(hero,"Whetstone",1));
+                Assert.True(Use("Whetstone"));
+                Assert.AreEqual(6,FantasyMerchant.Hero.FoodBuffRuntimeBridge.PercentOf(FantasyMerchant.Hero.FoodBuffStatKind.ATK));
+                Assert.True(bag.TryAddItem(hero,"IronskinDraught",1));
+                Assert.True(FantasyMerchant.Hero.HeroFoodHeroBagEatBridge.TryEatFromHeroBag(hero,"IronskinDraught"));
+                Assert.AreEqual(10,FantasyMerchant.Hero.FoodBuffRuntimeBridge.PercentOf(FantasyMerchant.Hero.FoodBuffStatKind.DEF));
+            }
+            finally
+            {
+                Object.Destroy(plot.gameObject);
+                Object.Destroy(second.gameObject);
+                FantasyMerchant.Hero.FoodBuffRuntimeBridge.ClearForTests();
+            }
+        }
+
         private static void Click(string name)
         {
             var b = Object.FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(x =>
@@ -173,6 +220,8 @@ namespace FantasyMerchant.Tests.PlayMode
                     inventory.RestoreInventoryFromSave(System.Array.Empty<InventoryItemSnapshot>());
                     var bag=HeroInventorySystem.Instance;
                     var hero=FarmPlotHeroBagBridge.ResolveActiveHeroId();
+                    bag.ApplyBagSnapshot(hero,null);
+                    TestSupplies(bag,hero);
                     bag.ApplyBagSnapshot(hero,null);
                     foreach (var id in ids)
                     {
