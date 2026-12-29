@@ -163,6 +163,7 @@ namespace FantasyMerchant.NPC
                 line = "...";
             }
 
+            if(npcId=="marisa") line=LanternNews.WithStall(line);
             PauseWanderForNpc(npcId);
             DialoguePanel panel = DialoguePanel.Instance;
             if (panel != null)

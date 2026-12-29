@@ -655,6 +655,76 @@ namespace FantasyMerchant.Tests.PlayMode
                         break;
                     }
                     Assert.AreEqual(prior+1,giftStore.GetVirtualCount("FAIR_06"));
+                    power.SetTierForTesting(3);
+                    int reportsStart=runtime.Book.Fair.Date;
+                    for(int day=reportsStart+1;day<=reportsStart+12;day++)
+                    {
+                        DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(day-1);
+                        clock.SetHourSilently(19);
+                        yield return null; yield return null;
+                        if(!runtime.Book.Fair.Here(7)) continue;
+                        int purse=wallet.Gold;
+                        var talk=Object.FindFirstObjectByType<FantasyMerchant.NPC.TalkInteraction>(FindObjectsInactive.Include);
+                        Assert.IsTrue(talk);
+                        typeof(FantasyMerchant.NPC.TalkInteraction).GetMethod("ShowRegularDialogueFor",BindingFlags.Instance|BindingFlags.NonPublic)
+                            .Invoke(talk,new object[]{"marisa","Marisa"});
+                        var dialogue=DialoguePanel.Instance;
+                        Assert.True(dialogue.IsOpen);
+                        var body=typeof(DialoguePanel).GetField("bodyText",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(dialogue);
+                        string words=(string)body.GetType().GetProperty("text").GetValue(body);
+                        StringAssert.Contains(runtime.Book.Fair.SecondTrader(),words);
+                        dialogue.Close();
+                        yield return null;
+                        Click("JournalButton"); Click("Shopkeeper7"); Click("Shop");
+                        Click("Almanac"); Click("ConfirmNews");
+                        yield return Picture("Almanac");
+                        Click("Back"); Click("Rumor"); Click("ConfirmNews");
+                        Click("Back"); Click("Trail"); Click("Back"); Click("Close");
+                        Assert.AreEqual(purse-160,wallet.Gold);
+                        save.LoadGame();
+                        Assert.AreEqual(day,runtime.Book.Fair.ReportDate(true));
+                        Assert.Greater(runtime.Book.Fair.GuestDay,day);
+                        Assert.AreEqual(purse-160,wallet.Gold);
+                        break;
+                    }
+                    Assert.Greater(runtime.Book.Fair.ReportDate(true),reportsStart);
+                    power.SetTierForTesting(3);
+                    OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                    OnboardingSaveBridge.MarkWelcomeSeen();
+                    OnboardingTitleScreenModal.Hide(); WelcomeModal.Hide();
+                    yield return null; yield return null;
+                    Click("JournalButton"); Click("Known Faces"); Click("News"); Click("Sky"); Click("Back"); Click("Visit"); Click("Close");
+                    int mothStart=runtime.Book.Fair.Date;
+                    for(int day=mothStart+1;day<=mothStart+12;day++)
+                    {
+                        DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(day-1);
+                        clock.SetHourSilently(19);
+                        yield return null; yield return null;
+                        var stall=runtime.Book.Fair;
+                        if(!stall.Here(6)) continue;
+                        int purse=wallet.Gold;
+                        var bundle=stall.Parcel;
+                        int owned=buyer.CountItem(buyerId,bundle.item);
+                        inventory.AddItem("InscriptionShard",1);
+                        Click("JournalButton"); Click("Shopkeeper6"); Click("Shop");
+                        yield return Picture("Moth");
+                        Click("SellShard"); Click("BuyNow");
+                        Assert.AreEqual(purse+360,wallet.Gold);
+                        Click("Parcel"); Click("Cancel");
+                        Assert.AreEqual(2,stall.ParcelsLeft);
+                        SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                        Click("Parcel"); Click("TakeParcel"); ErrorModalController.Hide();
+                        Assert.AreEqual(purse+360,wallet.Gold);
+                        Assert.AreEqual(owned,buyer.CountItem(buyerId,bundle.item));
+                        Assert.AreEqual(2,runtime.Book.Fair.ParcelsLeft);
+                        yield return null;
+                        Click("Parcel"); Click("TakeParcel"); Click("Close");
+                        save.LoadGame();
+                        Assert.AreEqual(purse+160,wallet.Gold);
+                        Assert.AreEqual(owned+bundle.amount,buyer.CountItem(buyerId,bundle.item));
+                        break;
+                    }
+                    Assert.AreEqual(1,runtime.Book.Fair.ParcelsLeft);
                 }
                 finally { power.SetTierForTesting(tier); SceneManager.SetActiveScene(main); }
                 yield return SceneManager.UnloadSceneAsync(city);

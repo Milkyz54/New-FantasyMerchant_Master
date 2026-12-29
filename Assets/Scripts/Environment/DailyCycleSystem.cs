@@ -9,6 +9,7 @@ namespace FantasyMerchant.Environment
 
         [SerializeField] private SeasonSystem seasonSystem;
         [SerializeField] private WeatherSystem weatherSystem;
+        internal WeatherSystem ForecastSource => weatherSystem;
         public int TotalDaysElapsed { get; private set; }
         public event Action<int> OnDayAdvanced;
 

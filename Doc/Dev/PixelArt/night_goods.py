@@ -38,6 +38,13 @@ def goods(k,pack,rows):
             dot(12,14,8,ink);dot(12,14,7,'d7f4ec');dot(12,15,6,['309e8f','7854a7','338dcf'][i-6])
             b(8,11,2,5,'ffffff');b(10,9,4,2,'ffffff');b(13,17,3,1,'a4e6fa')
         pack('i_'+key,i*30,408)
+    k.begin(24,24)
+    for j,c in enumerate((ink,'455478','8eb8bc')):
+        k.d.polygon([(4+j,5+j),(15,2+j),(21-j,9),(17-j,19-j),(7+j,22-j)],'#'+c)
+    for x,y in [(9,8),(11,12),(9,16)]:
+        b(x,y,5,2,'47506d');b(x,y,4,1,cream)
+    b(14,5,1,5,gold)
+    pack('i_InscriptionShard',270,408)
     for i in range(13):
         k.begin(30,36)
         for x in (6,15,24):

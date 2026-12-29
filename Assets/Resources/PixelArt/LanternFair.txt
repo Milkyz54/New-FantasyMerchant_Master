@@ -37,6 +37,7 @@ i_LanternCake 150 408 24 24 12 24
 i_DewTonic 180 408 24 24 12 24
 i_IronskinDraught 210 408 24 24 12 24
 i_BottledRain 240 408 24 24 12 24
+i_InscriptionShard 270 408 24 24 12 24
 crop_Nightbell_0 300 408 30 36 15 32
 crop_Nightbell_0a 334 408 30 36 15 32
 crop_Nightbell_0b 368 408 30 36 15 32
