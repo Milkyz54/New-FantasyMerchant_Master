@@ -85,8 +85,12 @@ namespace FantasyMerchant.UI
             {
                 case 0: Today(); break;
                 case 1:
-                    for (int p = 1; p <= 5; p++) if(p!=4 || !Live) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p == 2 ? "The Black Ledger" : p == 3 ? "The Unsent Letter" : p.ToString()) : p + "   ---");
-                    if(Live) ActionAt("PageFour","The Empty Seal",376,305,536,SealPage,Skin.Plum);
+                    for (int p = 1; p <= 5; p++) if(p<4 || !Live) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p == 2 ? "The Black Ledger" : p == 3 ? "The Unsent Letter" : p.ToString()) : p + "   ---");
+                    if(Live)
+                    {
+                        ActionAt("PageFour","The Empty Seal",0,305,625,SealPage,Skin.Plum);
+                        ActionAt("PageFive","The Final Account",644,305,642,FinalPage,Skin.Gold);
+                    }
                     if(Live) ActionAt("PageThree","The Unsent Letter",410,397,465,LetterPage,Skin.Gold);
                     if(Live) ActionAt("Witnesses","Witnesses",0,397,390,Witnesses,Skin.Blue);
                     if(Live && (book.Has(DebtClue.Note) || book.HasPage(2))) ActionAt("ReadNote","Barter Note",896,397,390,Note,Skin.Gold);

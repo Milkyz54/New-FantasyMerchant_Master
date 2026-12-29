@@ -21,7 +21,7 @@ namespace FantasyMerchant.UI
             int first=0;
             while(first<8 && !Fair.Here(first)) first++;
             if(first<8)
-                At(Label(page,"Tonight",LanternFair.Names[first]+"   /   19:00",30,Ink,TextAnchor.MiddleCenter),880,125,410,75);
+                At(Label(page,"Tonight",LanternFair.Names[first]+(FantasyMerchant.NPC.PlumCourt.Spouse(4)&&Fair.SecondTrader()!=null?" + "+Fair.SecondTrader():"")+"   /   19:00",30,Ink,TextAnchor.MiddleCenter),880,125,410,75);
             if(world.Power>0 && !world.Riot && Fair.Date==world.Day)
             {
                 var forecast=Fair.Copy();
@@ -50,14 +50,21 @@ namespace FantasyMerchant.UI
             {
                 int n=0;
                 for(int i=0;i<8;i++) if(Fair.Here(i)) n++;
-                int x=(1296-n*250)/2;
+                bool scales=book.Final.Result==Settlement.Pay;
+                int width=scales?212:250;
+                int x=(1296-(n+(scales?1:0))*width)/2;
                 for(int i=0;i<8;i++)
                 {
                     if(!Fair.Here(i)) continue;
                     int who=i;
-                    At(Icon(page,"Stall"+i,WorldArt.Get("fairStand"+i)),x+20,58,210,236);
-                    ActionAt("Shopkeeper"+i,LanternFair.Names[i],x+4,285,242,()=>Trader(who),Skin.Wood);
-                    x+=250;
+                    At(Icon(page,"Stall"+i,WorldArt.Get("fairStand"+i)),x+20,58,width-40,236);
+                    ActionAt("Shopkeeper"+i,LanternFair.Names[i],x+4,285,width-8,()=>Trader(who),Skin.Wood);
+                    x+=width;
+                }
+                if(scales)
+                {
+                    At(Icon(page,"Scales",WorldArt.Get("barterScale")),x+9,58,width-18,236);
+                    ActionAt("Honest","Honest Scales",x+4,285,width-8,HonestScales,Skin.Gold);
                 }
                 if(Fair.Masked)
                     ActionAt("Mask","Masked Merchant",451,397,394,()=>{if(book.Solved(5)&&book.Third.Due(world.Day)) TwoTaps(); else Barter();},Skin.Plum);
@@ -83,9 +90,9 @@ namespace FantasyMerchant.UI
             At(Label(page,"Terms","6 d    /    +"+entry.gold+" G",35,InkGold),593,148,680,75);
             ActionAt("TakeOrder","Accept order",483,284,722,()=>
             {
-                if(MarketOpen && Fair.Here(who)) ChangeNight(()=>Fair.Take(who,world.Power,id));
+                if(MarketOpen && Fair.Here(who)) ChangeNight(()=>Fair.Take(who,world.Power,id,FantasyMerchant.NPC.PlumCourt.Spouse(7)));
                 Commissions();
-            }).interactable=Fair.CanTake(who,world.Power);
+            }).interactable=Fair.CanTake(who,world.Power,FantasyMerchant.NPC.PlumCourt.Spouse(7));
             ActionAt("FairBack","Back",0,415,362,()=>LeaveCounter(who,FairPage),Skin.Blue);
         }
 
@@ -111,12 +118,12 @@ namespace FantasyMerchant.UI
             for(int i=0;i<8;i++)
             {
                 if(Fair.Due(i)<=0) continue;
-                int who=i,id=Fair.Request(i),y=n++*191;
+                int who=i,id=Fair.Request(i),y=n++*133;
                 var req=LanternFair.Requests[id];
-                At(Icon(page,"Item"+i,WorldArt.Get("i_"+req.item)),18,y+21,122,122);
-                At(Label(page,"Client",LanternFair.Names[i]+"   /   "+ItemDatabase.GetItemDisplayName(req.item),33,Ink),166,y,702,82);
-                At(Label(page,"Quantity",WagonStock.Count(req.item)+" / "+req.amount+"     +"+req.gold+" G     "+(Fair.Due(i)-world.Day+1)+" d",30,InkGold),166,y+78,720,76);
-                ActionAt("Send"+i,"Deliver",910,y+40,365,()=>Review(who,id)).interactable=MarketOpen && WagonStock.Count(req.item)>=req.amount;
+                At(Icon(page,"Item"+i,WorldArt.Get("i_"+req.item)),18,y+9,110,110);
+                At(Label(page,"Client",LanternFair.Names[i]+"   /   "+ItemDatabase.GetItemDisplayName(req.item),33,Ink),166,y,702,64);
+                At(Label(page,"Quantity",WagonStock.Count(req.item)+" / "+req.amount+"     +"+req.gold+" G     "+(Fair.Due(i)-world.Day+1)+" d",30,InkGold),166,y+62,720,65);
+                ActionAt("Send"+i,"Deliver",910,y+26,365,()=>Review(who,id)).interactable=MarketOpen && WagonStock.Count(req.item)>=req.amount;
             }
             if(n==0) Line(1,"No active orders");
             ActionAt("FairBack","Back",0,408,371,FairPage,Skin.Blue);

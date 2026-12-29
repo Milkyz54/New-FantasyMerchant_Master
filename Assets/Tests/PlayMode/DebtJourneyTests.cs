@@ -896,6 +896,143 @@ namespace FantasyMerchant.Tests.PlayMode
                 Click("Take");Click("Close");
                 Assert.Zero(runtime.Book.Fourth.Bottles);
                 Assert.AreEqual(2,FarmPlotHeroBagBridge.CountItem("CrimsonJuice")+inventory.GetCount("CrimsonJuice"));
+
+                Assert.True(HeroInventorySystem.Instance.TryAddItem(FarmPlotHeroBagBridge.ResolveActiveHeroId(),"Moonflower",1));
+                Assert.True(FinalAccount.Pages(runtime.Book));
+                clock.SetHourSilently(17);
+                yield return null;
+                if(home.IsInsideHouse)home.ExitHouse();
+                if(runtime.Danger)Object.FindFirstObjectByType<FantasyMerchant.Combat.BossRaid.BossRaidManager>().AbortRaidStateForPersistence();
+                Assert.False(runtime.Inside,"indoors");
+                Assert.False(runtime.Danger,"raid");
+                Assert.AreEqual(17,runtime.Hour);
+                Click("JournalButton");Click("Ledger");Click("PageFive");Click("Ink");Click("MixInk");Click("Close");
+                Assert.True(runtime.Book.Final.Ink);
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/LakeZone.unity",new LoadSceneParameters(LoadSceneMode.Additive));
+                var shore=SceneManager.GetSceneByName(LakeNavContext.LakeSceneName);
+                Assert.True(shore.isLoaded);
+                var endSave=save.CaptureCurrentState();
+                try
+                {
+                    for(int path=1;path<=3;path++)
+                    {
+                        if(path>1)
+                        {
+                            save.ApplySaveFile(endSave);
+                            OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                            OnboardingSaveBridge.MarkWelcomeSeen();
+                            OnboardingTitleScreenModal.Hide(); WelcomeModal.Hide();
+                        }
+                        yield return null;
+                        power.SetTierForTesting(3);
+                        clock.SetHourSilently(22);
+                        var cash=Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
+                        Assert.IsNotNull(cash,"Scene ledger at the lake");
+                        if(cash.Gold<30000)cash.RecordIncome("Test",30000-cash.Gold);
+                        else if(cash.Gold>30000)cash.RecordExpense("Test",cash.Gold-30000);
+                        var citizens=FantasyMerchant.NPC.NPCRelationshipSystem.Instance;
+                        foreach(var id in new[]{"niko","namisa","astra","rawin"})
+                        {
+                            Assert.True(citizens.TryGetRelationshipState(id,out var person));
+                            person.redHearts=8;
+                        }
+                        citizens.TryGetRelationshipState("niko",out var nikoEnd);
+                        JsonUtility.FromJsonOverwrite("{\"scored\":"+runtime.Day+",\"streak\":5}",runtime.Book.Final);
+                        SceneManager.SetActiveScene(shore);
+                        DebtJournalPanel.Open(runtime.Book,null,runtime);
+                        Click("Ledger");Click("PageFive");Click("Lake");
+                        for(int k=0;k<5;k++)Click("Next");
+                        Click("Path"+path);
+                        yield return Picture("EndTerms"+path);
+                        SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                        Click("Commit");ErrorModalController.Hide();
+                        Assert.False(runtime.Book.Final.Closed);
+                        Assert.AreEqual(30000,cash.Gold);
+                        Assert.AreEqual(8,nikoEnd.redHearts);
+                        yield return null;
+                        Click("Commit");
+                        Assert.AreEqual((Settlement)path,runtime.Book.Final.Result);
+                        Assert.AreEqual(path==2?9:8,nikoEnd.redHearts);
+                        yield return Picture("End"+path);
+                        for(int k=0;k<14&&GameObject.Find("Next");k++)Click("Next");
+                        if(GameObject.Find("In")){Click("In");Click("Next");}
+                        Click("Close");
+                        SceneManager.SetActiveScene(main);
+                        save.LoadGame();
+                        Assert.AreEqual((Settlement)path,runtime.Book.Final.Result);
+                        Assert.AreEqual(30000+FinalAccount.Delta((Settlement)path),Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include).Gold);
+                    }
+                }
+                finally
+                {
+                    SceneManager.SetActiveScene(main);
+                    power.SetTierForTesting(tier);
+                    SceneManager.UnloadSceneAsync(shore);
+                }
+                if(Application.companyName.StartsWith("MilkyzStudioQA"))
+                {
+                    OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                    OnboardingSaveBridge.MarkWelcomeSeen();
+                    OnboardingTitleScreenModal.Hide(); WelcomeModal.Hide();
+                    yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/CityIndoor.unity",new LoadSceneParameters(LoadSceneMode.Additive));
+                    var square=SceneManager.GetSceneByName("CityIndoor");
+                    SceneManager.SetActiveScene(square);
+                    var heartSystem=FantasyMerchant.NPC.NPCRelationshipSystem.Instance;
+                    var marriage=FantasyMerchant.NPC.MarriageSystem.Instance;
+                    var beforeHearts=new Dictionary<string,string>();
+                    try
+                    {
+                        DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(runtime.Book.Final.SignedOn);
+                        clock.SetHourSilently(12);
+                        JsonUtility.FromJsonOverwrite("{\"affection\":[0,0,0,100,100,0,100,100]}",runtime.Book.Visit);
+                        for(int i=0;i<10;i++)yield return null;
+                        foreach(int visitor in new[]{4,7,3})
+                        {
+                            string code=FantasyMerchant.NPC.PlumCourt.Id(visitor);
+                            Assert.True(heartSystem.TryGetRelationshipState(code,out var partner));
+                            beforeHearts[code]=JsonUtility.ToJson(partner);
+                            partner.married=false;
+                            partner.pinkHearts=0;
+                            partner.talkedToday=false;
+                            Assert.IsNotNull(GameObject.Find("Plaza_"+visitor));
+                            Click("JournalButton");Click("Plaza");Click("Meet"+visitor);Click("Speak");
+                            Assert.True(partner.talkedToday);
+                            Assert.False(marriage.CanProposeTo(code));
+                            partner.pinkHearts=10;
+                            Assert.True(HeroInventorySystem.Instance.TryAddItem(FarmPlotHeroBagBridge.ResolveActiveHeroId(),"WeddingRing",1));
+                            Click("Close");yield return null;
+                            Click("JournalButton");Click("Plaza");Click("Meet"+visitor);Click("Proposal");
+                            yield return Picture("Vow"+visitor);
+                            SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                            Click("Vow");ErrorModalController.Hide();
+                            Assert.False(partner.married);
+                            Assert.True(MarriageWeddingRingInventoryBridge.HasWeddingRing("WeddingRing"));
+                            yield return null;
+                            Click("Vow");Click("Close");
+                            Assert.AreEqual(code,marriage.GetMarriedNpcId());
+                            var bridge=Object.FindFirstObjectByType<FantasyMerchant.NPC.NPCRelationshipSaveBridge>();
+                            Assert.IsNotNull(bridge);
+                            partner.married=false;
+                            typeof(FantasyMerchant.NPC.NPCRelationshipSaveBridge).GetMethod("TryLoad",
+                                BindingFlags.NonPublic|BindingFlags.Instance).Invoke(bridge,null);
+                            Assert.AreEqual(code,marriage.GetMarriedNpcId(),"spouse after relationship reload");
+                            Assert.AreEqual(visitor==3?.05f:0f,FantasyMerchant.NPC.PlumCourt.Tide(0));
+                            Assert.AreEqual(.15f,FantasyMerchant.NPC.PlumCourt.Tide(.15f));
+                            Assert.False(marriage.CanProposeTo(code));
+                            partner.married=false;
+                            yield return null;
+                        }
+                    }
+                    finally
+                    {
+                        foreach(var pair in beforeHearts)
+                            if(heartSystem.TryGetRelationshipState(pair.Key,out var state))JsonUtility.FromJsonOverwrite(pair.Value,state);
+                        var keeper=Object.FindFirstObjectByType<FantasyMerchant.NPC.NPCRelationshipSaveBridge>();
+                        if(keeper)keeper.SendMessage("Save");
+                        SceneManager.SetActiveScene(main);
+                        SceneManager.UnloadSceneAsync(square);
+                    }
+                }
             }
             finally
             {

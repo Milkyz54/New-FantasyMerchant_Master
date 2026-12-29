@@ -92,17 +92,17 @@ namespace FantasyMerchant.Story
             }
         }
 
-        public bool CanTake(int who,int tier)
+        public bool CanTake(int who,int tier,bool jun=false)
         {
             if(!Here(who) || tier<1 || due[who]>0 || day< -due[who]) return false;
             int active=0;
             foreach(int d in due) if(d>0) active++;
-            return active<(tier==1?1:2);
+            return active<(tier==1?1:2)+(jun?1:0);
         }
 
-        public bool Take(int who,int tier,int id)
+        public bool Take(int who,int tier,int id,bool jun=false)
         {
-            if(!CanTake(who,tier) || offers[who]!=id) return false;
+            if(!CanTake(who,tier,jun) || offers[who]!=id) return false;
             due[who]=day+5;
             last[who]=id+1;
             return true;

@@ -33,7 +33,7 @@ namespace FantasyMerchant.NPC
         private static readonly string[] KnownNpcIds = new[]
         {
             "niko", "puri", "marisa", "marin", "namisa",
-            "ayumi", "astra", "rawin", "set", "mawinie"
+            "ayumi", "astra", "rawin", "set", "mawinie", "plum_lian", "plum_jun", "plum_yushan"
         };
 
         [Serializable]
@@ -202,6 +202,12 @@ namespace FantasyMerchant.NPC
         private void HandleRelationshipChanged(string _)
         {
             Save();
+        }
+
+        internal static void FlushRelationships()
+        {
+            var bridge=FindFirstObjectByType<NPCRelationshipSaveBridge>();
+            if(bridge)bridge.Save();
         }
 
         private void Save()
