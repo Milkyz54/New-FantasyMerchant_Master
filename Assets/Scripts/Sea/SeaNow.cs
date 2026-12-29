@@ -61,7 +61,7 @@ namespace FantasyMerchant.Sea
 
         /// <summary>The boat casts off, sails out or goes home, the sun goes down over the rail, a rare fish is held up or the Sea Book is read: Esc and the other keys are the scene's.</summary>
         public static bool Telling => SeaSunset.IsOpen || SeaBook.IsOpen || SeaCatchScene.IsOpen || SeaDock.CastingOff || SeaVoyage.Live && SeaVoyage.Live.Telling ||
-            PearlStage.IsOpen || PearlTalk.IsOpen || PearlSong.IsOpen || PearlPanel.IsOpen || PearlCity.Live && PearlCity.Live.Telling;
+            PearlStage.IsOpen || PearlTalk.IsOpen || PearlSong.IsOpen || PearlPanel.IsOpen || PearlCity.Live && PearlCity.Live.Telling || Plumhollow.PlumTown.Live && Plumhollow.PlumTown.Live.Telling;
 
         /// <summary>Nothing lies over the world, so its keys are the player's.</summary>
         public static bool Free => !MenuPause.GameStandsStill && !SceneCurtain.Covers && !SeaTalk.IsOpen && !SeaBoardingPanel.IsOpen && !SeaBook.IsOpen && !SeaCatchScene.IsOpen && !PearlStage.IsOpen && !PearlTalk.IsOpen && !PearlSong.IsOpen && !PearlPanel.IsOpen &&

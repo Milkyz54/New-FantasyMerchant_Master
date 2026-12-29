@@ -5,6 +5,7 @@ using FantasyMerchant.Player;
 using FantasyMerchant.Sea;
 using FantasyMerchant.Sounds;
 using FantasyMerchant.UI;
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.Pearlmere
@@ -120,7 +121,7 @@ namespace FantasyMerchant.Pearlmere
         // ---- who is talked to ---------------------------------------------------------------------------------------------------------
 
         /// <summary>E on somebody. The story first, then who they are, then whatever they say every day.</summary>
-        public void Talk(PearlFolk one)
+        public void Talk(TownFolk one)
         {
             if (Busy) return;
             string who = one.Id;
@@ -151,7 +152,7 @@ namespace FantasyMerchant.Pearlmere
             if (PearlWords.Index(who) < 0)
             {
                 var folk = PearlWords.Talk("idle_folk");
-                int n = (PearlFolk.StableHash(who) + SeaSaveBridge.Day + city.Chats++) % folk.Count;
+                int n = (TownFolk.StableHash(who) + SeaSaveBridge.Day + city.Chats++) % folk.Count;
                 PearlTalk.Play(folk.GetRange(n, 1), null, one.Art);
                 return;
             }

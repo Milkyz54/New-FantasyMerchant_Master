@@ -19,7 +19,7 @@ namespace FantasyMerchant.Sounds
         public bool BossMet, RaidBoss;
 
         public readonly bool Told => Logo || Title || Story || Wedding || Summon || BossShown;
-        public readonly bool Outdoors => Name is "CityIndoor" or "ForestZone" or "LakeZone" or "OpenSea" || Name == "Main" && !InHouse;
+        public readonly bool Outdoors => Name is "CityIndoor" or "ForestZone" or "LakeZone" or "OpenSea" or "Plumhollow" || Name == "Main" && !InHouse;
         public readonly bool Dungeon => Name == "Dungeon";
         public readonly bool Shop => Name != null && Name.StartsWith(SoundRules.ShopPrefix, StringComparison.Ordinal);
         public readonly bool Night => SoundRules.IsNight(Hour);
@@ -76,6 +76,7 @@ namespace FantasyMerchant.Sounds
                 "ForestZone" => "forest",
                 "OpenSea" when now.Part == "fleet" => "fleet",
                 "LakeZone" or "OpenSea" => "lake",
+                "Plumhollow" => now.Night ? "market_night" : "market_day",
                 "Barn" => now.Night ? "home_night" : "barn",
                 "Dungeon" => Floor(now.Floor),
                 "Pearlmere" => now.Part switch { "hall" => "pearl_hall", "old" => "pearl_old", "grey" => "pearl_grey", "day" => "pearl_day", "night" => "pearl_night", _ => now.Night ? "pearl_night" : "pearl_day" },
@@ -169,6 +170,7 @@ namespace FantasyMerchant.Sounds
                 "ForestZone" => now.Night ? ForestNight : ForestDay,
                 "LakeZone" => now.Night ? LakeNight : LakeDay,
                 "OpenSea" => now.Night ? Quiet : near.Shore > .25f ? SeaDay : Offshore,
+                "Plumhollow" => Quiet,                                          // no bird has found the way in
                 "Main" => now.Night ? HomeNight : HomeDay,
                 _ => now.Night ? Quiet : MarketDay,
             };

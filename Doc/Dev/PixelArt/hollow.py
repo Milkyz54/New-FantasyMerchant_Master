@@ -93,10 +93,16 @@ def roof(cx, y, w, h, tiles='jade', ridge=.60, lift=11, col=6, crest='pearl', be
 
 
 def blossom(cx, cy, r, col=None, heart=None):
-    """The town's sign: five petals."""
-    c1, c2 = col or ('c0466e', 'f29ab2'); q = max(1.4, r * .52)
-    for i in range(5): a = math.radians(72 * i - 90); x, y = cx + math.cos(a) * r * .62, cy + math.sin(a) * r * .62; o(x, y, q, q, c1); o(x - .5, y - .5, q * .66, q * .66, c2)
-    o(cx, cy, max(1, r * .22), max(1, r * .22), heart or GILT[4])
+    """The town's sign: five round petals, the same on both sides, with a heart of another colour, so that it is a flower at any size."""
+    c1, c2 = col or ('c0466e', 'f29ab2'); q = max(1.3, r * .54); X, Y = round(cx), round(cy); own = r * .26; heart = heart or (GILT[4] if col is None else RED[3])
+    at = [(math.cos(math.radians(72 * i - 90)) * r * .62, math.sin(math.radians(72 * i - 90)) * r * .62) for i in range(5)]
+    for y in range(-int(r + 2), int(r + 2)):
+        for x in range(int(r + 2)):
+            d = sorted(math.hypot(x - a, y - e) for a, e in at)
+            if math.hypot(x, y) <= max(.6, own): c = heart
+            elif d[0] > q: continue
+            else: c = c1 if d[0] > q * .72 or (r > 5 and d[1] - d[0] < .9) else c2
+            put(X + x, Y + y, c); put(X - x, Y + y, c)
 
 
 # ---- under the eaves -----------------------------------------------------------------------------------------------------------------------------

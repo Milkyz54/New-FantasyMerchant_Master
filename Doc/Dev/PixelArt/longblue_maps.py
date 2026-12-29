@@ -165,6 +165,43 @@ def pearl_city():
     s.edge(); im = s.im.quantize(140, method=Image.MAXCOVERAGE, kmeans=2, dither=Image.NONE).convert('RGB'); im.save(os.path.join(OUT, 'Map_Pearl.png'), optimize=True); return im
 
 
+HOLLOW = (-57.0, -36.0, 114.0, 72.5)                                # what of Plumhollow the scroll shows, in units; the same in MiniMapRules.cs
+
+
+def hollow_town_():
+    """Plumhollow on a scroll of silk: the river round the market, every house in small, and above all of it the five faces."""
+    import hollow_ground as G, hollow_town as T, hollow_things as H, vista as v; from story import small
+    X0, Y0, W, H_ = HOLLOW; K = WIDE / W; at = lambda x, y: ((x - X0) * K, (Y0 + H_ - y) * HIGH / H_); s = Chart(); ground = Image.open(os.path.join(OUT, 'Ground_Hollow.png')).convert('RGB').crop((0, 0, 2304, 1608))
+    a, e = at(-48, 31); c, g = at(48, -36); wide = ground.resize((round(c - a), round(g - e)), Image.BOX); im = Image.new('RGB', (WIDE, HIGH), '#2a1226'); im.paste(wide, (round(a), round(e))); s.im = im; s.p = im.load()
+    for y in range(HIGH):
+        for x in range(WIDE): q = s.p[x, y]; m = sum(q) / 3; s.p[x, y] = tuple(int(max(0, min(255, (k - 128) * 1.14 + 136 + (k - m) * .30))) for k in q)
+    # the rock with its five faces, one a hand's breadth from the next
+    top = round(e); stone = 'c9b48c b08f6c 8a6a5c 60485a 3c2c48'.split()
+    for x in range(round(a), round(c)):
+        for y in range(3, top + 2): n = random.Random(x // 3 * 7 + y // 2 * 131).random(); s.px(x, y, stone[1 if n > .62 else 2 if n > .24 else 3])
+        s.px(x, top + 2, 'b8402f'); s.px(x, top + 3, '5a1c2c')
+    for x in (-32.5, -16.25, 0, 16.25, 32.5):
+        i = round(at(x, 0)[0]); s.rows(i, top + 1, ['.dddddd.', 'dcbbbbcd', 'cbaaaabc', 'bbeabebc', 'cbaabaac', 'cbabbbac', '.cbaabc.', '..cccc..'], dict(a='ecd9b0', b=stone[0], c=stone[2], d=stone[3], e='4a3448'))
+    for x in (-46, -24.4, 24.4, 46): i = round(at(x, 0)[0]); [s.px(i + k, y, ('e8f8f8', 'a8d8e4')[(y + k) % 2]) for y in range(3, top + 5) for k in (0, 1)]
+    kit.parts.clear(); [q() for q in T.HOUSES.values()]; H.t_lamps(); art = {n: q[0] for n, q in kit.parts.items()}; im = s.im.convert('RGBA')
+    size = dict(h_mansion=.062, h_cha=.070, h_pagoda=.066, h_paifang=.066, h_theatre=.076, h_dou=.078, h_yushan=.074)
+    for n, x, y in sorted(G.standing(r'h_\w+') + [('p_farlight', 0, -9.6)], key=lambda q: -q[2]):
+        q = small(art[n], size.get(n, .080)); i, j = at(x, y); im.alpha_composite(q, (max(0, round(i - q.width / 2)), max(0, round(j - q.height + 1))))
+    s.im = im.convert('RGB'); s.p = s.im.load()
+    for x, y in ((44.4, -6.2),): i, j = map(round, at(x, y)); s.rows(i, j, ['.aa.', 'abba', 'abba', '.aa.', '.c..', '.c..'], dict(a='f0902c', b='fff2b0', c='7a2c2c'))
+    # silk at both ends, rolled round red rods
+    for x in list(range(0, 13)) + list(range(WIDE - 13, WIDE)):
+        u = x if x < 13 else WIDE - 1 - x
+        for y in range(HIGH):
+            k = (x + y) % 8, (x - y) % 8; c = 'e0ad42' if u == 12 else '8a5a2c' if u == 11 else ('b8405a' if k[0] in (0, 1) or k[1] in (0, 1) else '8a2446') if u > 4 else ('5a1028', 'a82c34', 'e0604a', 'b8342f', '6a1428')[u]
+            if u > 4 and k == (4, 4): c = 'f2c65c'
+            s.px(x, y, c)
+        for y in (0, 1, HIGH - 2, HIGH - 1): u < 5 and s.px(x, y, ('b88434', 'f8d877')[u in (1, 2)])
+    for x in range(13, WIDE - 13): s.px(x, 0, '8a5a2c'); s.px(x, 1, 'e0ad42'); s.px(x, 2, '5a2430'); s.px(x, HIGH - 1, '8a5a2c'); s.px(x, HIGH - 2, 'e0ad42'); s.px(x, HIGH - 3, '5a2430')
+    im = s.im.quantize(150, method=Image.MAXCOVERAGE, kmeans=2, dither=Image.NONE).convert('RGB'); im.save(os.path.join(OUT, 'Map_Hollow.png'), optimize=True); return im
+
+
 if __name__ == '__main__':
+    if 'hollow' in sys.argv: hollow_town_(); print('Map_Hollow', WIDE, HIGH); sys.exit()
     if 'pearl' in sys.argv: pearl_city(); print('Map_Pearl', WIDE, HIGH); sys.exit()
     sea(); print('Map_Sea', WIDE, HIGH)

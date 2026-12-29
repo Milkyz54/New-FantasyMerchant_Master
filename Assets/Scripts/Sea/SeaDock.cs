@@ -59,6 +59,7 @@ namespace FantasyMerchant.Sea
                 Put<Pearlmere.PearlShoal>(scene, "PearlShoal");
             }
             else if (scene.name == Pearlmere.PearlCity.Scene) Put<Pearlmere.PearlCity>(scene, "PearlCity");
+            else if (scene.name == Plumhollow.PlumTown.Scene) Put<Plumhollow.PlumTown>(scene, "PlumTown");
             else if (scene.name == SeaDust.Scene) Put<SeaDust>(scene, "CleanSpot");
             else if (scene.name == SeaMorning.Scene) Put<SeaMorning>(scene, "SeaMorning");
         }

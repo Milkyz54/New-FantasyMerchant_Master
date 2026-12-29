@@ -66,6 +66,7 @@ namespace FantasyMerchant.UI
             ["LakeZone"] = new("Lake", "PixelArt/Map_Lake", LakeHillLayoutRules.ZoneCenter, ("LakeForestExitGate", "map_forest")),
             [Sea.SeaNow.Scene] = new("The Long Blue", "PixelArt/Map_Sea", Sea.SeaMap.Painted, "map_boat"),
             [Pearlmere.PearlCity.Scene] = new("Pearlmere", "PixelArt/Map_Pearl", Pearlmere.PearlMap.Painted, "map_hero"),
+            [Plumhollow.PlumTown.Scene] = new("Plumhollow", "PixelArt/Map_Hollow", Plumhollow.PlumMap.Drawn, "map_hero"),
         };
 
         public static bool TryZone(string scene, out Zone zone) => Zones.TryGetValue(scene ?? string.Empty, out zone);

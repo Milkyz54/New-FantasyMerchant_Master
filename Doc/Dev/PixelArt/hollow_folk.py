@@ -126,6 +126,7 @@ def burrow(name, skin=2, hair='2c2230', style='topknot', base='short', eyes='5a3
         hair_on(style, hair, dy, sw)
         if hat: on_head(hat, hatc, trim, dy)
         kit.keep(f'hf_{name}-{f}', MID + OX, FOOT + OY + 1)
+        if f == 0: im = kit.im; hip = FOOT + OY - 9; low = im.copy(); low.paste((0, 0, 0, 0), (0, 0, im.width, hip)); low.paste(im.crop((0, 0, im.width, hip - 1)), (0, 1)); kit.im = low; kit.keep(f'hf_{name}-3', MID + OX, FOOT + OY + 1)       # drawing breath
 
 
 JADE, BLUE, PLUM, AMBER, ROSE, INKY, SNOW, TEA = '2f8c74', '3264a8', '7c3a7a', 'd0862c', 'b83238', '343a58', 'e4e0e6', 'b8925a'
@@ -170,11 +171,44 @@ CROWD = {
  'c15': dict(skin=0, hair='4a3a34', style='topknot', base='swept', robe='7a8a4a', cut='robe', trim='f0e8c0', sash='c8662c', item='basket'),
  'c16': dict(skin=2, hair='30243a', style='', robe='c8c4d4', cut='gown', trim='7a5aa0', sash='7a5aa0', hat='melon', hatc='4a3a6a', sign='7a5aa0'),
 }
-ALL = {**KEEPERS, **FOLK, **CROWD}
+DANCERS = {
+ 'd1': dict(skin=1, hair='2c2028', style='topknot', base='short', robe='e0a030', cut='jacket', trim='c0392b', hat='band', hatc='d8402f', item=None, legs='c0392b'),
+ 'd2': dict(skin=2, hair='3a2430', style='twobuns', base='bob', robe='d8402f', cut='jacket', trim='f2c64e', hat='band', hatc='f2c64e', item=None, legs='e0a030', lady=True),
+}
+ALL = {**KEEPERS, **FOLK, **CROWD, **DANCERS}
+
+
+def small(name, rows=((19, 32, 4), (38, 40, 1), (43, 54, 4)), cols=((14, 19, 2), (31, 36, 1))):
+    """Two thirds of a traveller: whole rows and columns are left out where a picture has least to lose, never at the eyes, the mouth or the feet. The
+    same ones in every step, so nobody jumps."""
+    from PIL import Image, ImageChops
+    keys = [k for k in kit.parts if k.rsplit('-', 1)[0] == 'hf_' + name]; ims = [kit.parts[k][0] for k in keys]; w, h = ims[0].size
+
+    def lines(turned):
+        out = []
+        for im in ims: q = im.transpose(Image.TRANSPOSE) if turned else im; out.append([[v if v[3] else (120, 120, 120, 0) for v in list(q.crop((0, y, q.width, y + 1)).getdata())] for y in range(q.height)])
+        return out
+
+    def least(zones, turned):
+        pix = lines(turned); gone = []
+        for a, e, n in zones:
+            cost = {}
+            for y in range(a, e + 1): cost[y] = sum(abs(p[i] - q[i]) + abs(p[i] - r[i]) for im in pix for p, q, r in zip(im[y], im[y - 1], im[y + 1]) for i in range(4))
+            for _ in range(n):
+                free = [y for y in cost if all(abs(y - g) > 1 for g in gone)] or list(cost); y = min(free, key=cost.get); gone.append(y); cost.pop(y)
+        return sorted(gone)
+    ys, xs = least(rows, False), least(cols, True); px, py = kit.parts[keys[0]][1:3]
+    nx, ny = px - sum(x < px for x in xs), py - sum(y < py for y in ys)
+    for k, im in zip(keys, ims):
+        keepx, keepy = [x for x in range(w) if x not in xs], [y for y in range(h) if y not in ys]; out = Image.new('RGBA', (len(keepx), len(keepy))); src, dst = im.load(), out.load()
+        for j, y in enumerate(keepy):
+            for i, x in enumerate(keepx): dst[i, j] = src[x, y]
+        kit.parts[k] = (out, nx, ny, kit.parts[k][3])
+        kit.lamps[k] = [(lx + (sum(x < px for x in xs) if lx < 0 else 0), ly - sum(py - ly < y < py for y in ys), r, kind) for lx, ly, r, kind in kit.lamps.get(k, [])]
 
 
 def make(names=None):
-    kit.parts.clear(); kit.lamps.clear(); [burrow(n, **ALL[n]) for n in names or ALL]
+    kit.parts.clear(); kit.lamps.clear(); [(burrow(n, **ALL[n]), small(n)) for n in names or ALL]
 
 
 if __name__ == '__main__':
@@ -182,5 +216,5 @@ if __name__ == '__main__':
     if 'look' in a:
         from PIL import Image
         names = [n for n in a if n in ALL] or list(ALL); make(names); cols = 9; k = 4; rows = (len(names) + cols - 1) // cols; out = Image.new('RGBA', (W * cols, H * rows), '#a89a86')
-        for i, n in enumerate(names): out.alpha_composite(kit.parts[f'hf_{n}-{0}'][0], (i % cols * W, i // cols * H))
+        for i, n in enumerate(names): out.alpha_composite(kit.parts[f'hf_{n}-{0}'][0], (i % cols * W, i // cols * H + 8))
         out.resize((out.width * k, out.height * k), 0).convert('RGB').save(os.environ.get('LOOK', 'hollow_folk.png')); print(out.size)

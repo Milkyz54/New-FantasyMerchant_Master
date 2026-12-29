@@ -52,6 +52,12 @@ namespace FantasyMerchant.World
                 return true;
             }
 
+            if (string.Equals(sceneName, Plumhollow.PlumTown.Scene, System.StringComparison.OrdinalIgnoreCase))
+            {
+                bounds = Plumhollow.PlumMap.PlayArea;
+                return true;
+            }
+
             if (ShopInteriorRegistry.TryGetBySceneName(sceneName, out ShopInteriorDef interior))
             {
                 // The room is centred on ShopInteriorRoot, not on PlayerSpawn — see ShopInteriorPlayAreaRules.

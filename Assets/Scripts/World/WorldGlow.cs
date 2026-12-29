@@ -27,6 +27,9 @@ namespace FantasyMerchant.World
 
         public int Count => lights.Count;
 
+        /// <summary>How far the lamp at a place is lit, 0 to 1, where somebody goes round and lights them one after the other. Without it all of them are.</summary>
+        public static System.Func<Vector2, float> Kindled { get; set; }
+
         public static void On(SpriteRenderer picture, string id) => With(picture, WorldArt.Lamps(id));
 
         /// <summary>The same for a picture from a sheet that only one place has.</summary>
@@ -89,7 +92,7 @@ namespace FantasyMerchant.World
                 float flicker = 1f + (fire ? .16f : .04f) * (Mathf.PerlinNoise(t, i) * 2f - 1f);
                 Color tone = !fire && FantasyMerchant.Story.FinalRewards.Current?.Result==FantasyMerchant.Story.Settlement.Pay
                     ? new Color(1f,.82f,.31f) : Tone(lamp.Kind);
-                tone.a = Strength(fire, dark) * flicker * picture.color.a;
+                tone.a = Strength(fire, dark) * flicker * picture.color.a * (fire || Kindled == null ? 1f : Kindled(transform.position));
                 light.color = tone;
                 light.transform.localScale = Vector3.one * (lamp.Radius * Reach(fire, dark));
             }

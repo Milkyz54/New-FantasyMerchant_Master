@@ -9,6 +9,7 @@ typedef struct { float r, g, b; } Col;
 typedef struct {
     float X0, Y1, ppu; int W, H; float ring[6]; float lake[5]; float square[4]; float court[4]; float garden[4]; float pagoda[3];
     const Seg *street; int streets; const Seg *brook; int brooks; const float *pool; int pools; const Seg *bed; int beds; const House *house; int houses; const float *tree; int trees; const Seg *deck; int decks;
+    const float *planter; int planters; float mist; int open;
 } Map;
 
 static float hash(float i, float j, float s) { float v = sinf(i * 127.1f + j * 311.7f + s * 74.7f) * 43758.5453f; return v - floorf(v); }
@@ -27,13 +28,13 @@ static Col pick(const unsigned *ramp, int n, float t) { int i = (int)clampf(floo
 /* Seven tones each, dark to light. */
 static const unsigned FLAG[7] = {0x4b4356, 0x766a72, 0x9c8f8c, 0xb9ab9e, 0xd0c3b0, 0xe3d8c3, 0xf4ecd9};       /* warm slabs of the streets */
 static const unsigned MARB[7] = {0x5c5a74, 0x9694a6, 0xbcb9bd, 0xd6d2cb, 0xe8e4d8, 0xf4f0e4, 0xfffcf2};       /* the way to the governor */
-static const unsigned BRICK[7] = {0x453a50, 0x685a66, 0x877672, 0xa08d80, 0xb5a08e, 0xc9b59f, 0xdecdb6};      /* the ground of the market island */
+static const unsigned BRICK[7] = {0x4c4256, 0x71626c, 0x8d7e7a, 0xa59587, 0xb8a897, 0xcbbca8, 0xdfd2bd};      /* the ground of the market island */
 static const unsigned ROSE[7] = {0x54334a, 0x84525c, 0xa86e6a, 0xc58a7a, 0xdba68e, 0xecc3a8, 0xf8dec6};       /* the promenade */
 static const unsigned COB[7] = {0x443a50, 0x67596a, 0x877878, 0xa59488, 0xbfae9c, 0xd6c7b0, 0xeadfca};        /* round stones of the lanes */
 static const unsigned GRASS[8] = {0x24483f, 0x346043, 0x4a7846, 0x658f4a, 0x83a552, 0xa2ba5e, 0xc2cd72, 0xe2e094};
 static const unsigned MOSS[7] = {0x22443c, 0x32603f, 0x477a43, 0x62944a, 0x82ac52, 0xa6c260, 0xccd878};
 static const unsigned SOIL[7] = {0x2c1c30, 0x46293a, 0x623a40, 0x7e5046, 0x99694e, 0xb5865e, 0xd0a878};
-static const unsigned WATER[8] = {0x103a56, 0x145066, 0x1a6876, 0x238084, 0x369a94, 0x58b4a4, 0x90d0b8, 0xd2eed6};
+static const unsigned WATER[8] = {0x103a56, 0x145068, 0x1a667c, 0x237c8c, 0x3695a0, 0x58b0b4, 0x90d0c4, 0xd2eede};
 static const unsigned WALLS[7] = {0x2c2c48, 0x48485e, 0x676676, 0x86838b, 0xa5a09f, 0xc4bdb2, 0xe6dfcf};
 static const unsigned SAND[7] = {0x8a8290, 0xa8a0a4, 0xc4bcb6, 0xd8d0c4, 0xe6dfd0, 0xf1ebdc, 0xfaf6ea};       /* raked gravel of the garden */
 
@@ -88,19 +89,27 @@ static Col blossom(float u, float v, int i, int j, float base, float own) {
     return pick(MARB, 7, base - .4f);
 }
 
-/* A strip of carved marble: rows of cloud heads. */
-/* Round cushions of moss: how far a dot is inside one, 0 at its ragged rim. */
-static float cushions(float x, float y) {
-    float best = -1, rag = (noise(x * 2.3f, y * 2.3f, 71) - .5f) * .75f + (noise(x * 5.7f, y * 5.7f, 72) - .5f) * .35f; const float size = 3.1f; int cx = (int)floorf(x / size), cy = (int)floorf(y / size);
-    for (int v = -1; v < 2; v++) for (int u = -1; u < 2; u++) { float a = cx + u, b = cy + v, big = hash(a, b, 73); if (big < .52f) continue; float px = (a + .2f + .6f * hash(a, b, 74)) * size, py = (b + .2f + .6f * hash(a, b, 75)) * size, r = .35f + (big - .52f) * 1.9f; best = maxf(best, r - hypotf(x - px, (y - py) * 1.25f) + rag); }
-    return best;
+/* Beds with a rim of white stone, cut like the four petals of a crab apple blossom, wherever something green stands on the tiles: how far a dot is outside. */
+static float planter(const Map *m, float x, float y) {
+    float best = 9; for (int k = 0; k < m->planters; k++) { const float *p = m->planter + k * 3; float r = p[2], u = fabsf(x - p[0]) / r, v = fabsf(y - p[1]) * 1.32f / r; if (u > 1.5f || v > 1.6f) continue; best = minf(best, (minf(hypotf(u - .44f, v), hypotf(u, v - .44f)) - .56f) * r); } return best;
 }
 
+/* A strip of carved marble: rows of cloud heads. */
 static float clouds(int i, int j) { float x = (i % 26) - 13, y = ((j % 20) + 20) % 20 - 10; float a = hypotf(x + 6, y * 1.2f), b = hypotf(x - 6, y * 1.2f + 2), c = fabsf(y - 7); float t = 0; if (fabsf(a - 5) < .8f || fabsf(b - 5) < .8f || a < 1.5f || b < 1.5f || (c < .8f && fabsf(x) < 11)) t = 1; return t; }
 
 static Col water(int i, int j, float x, float y, float d, float far) {
     float t = 3.3f - clampf(d, 0, 1.7f) * 1.05f + (fbm(x * .30f, y * .46f, 21) - .5f) * 1.9f; float band = noise(x * 1.05f + 3 * noise(x * .4f, y * .9f, 22), y * 5.2f, 23); if (band > .72f) t += 1.0f; if (band > .82f) t += .9f; if (band < .18f) t -= .8f;
     Col c = pick(WATER, 8, t); float sky = fbm(x * .20f, y * .75f, 24); if (sky > .60f && ((j / 2 + (int)(noise(x * .8f, y, 25) * 4)) % 3)) c = mix(c, hex(0xf0b8a0), clampf((sky - .60f) * 3.2f, 0, .42f)); if (far > 0) c = mix(c, hex(0xe8f6ee), far); return c;
+}
+
+/* The floor of the market: large tiles laid cornerwise, light and dark in turn, a small one of rose stone where four of them meet. */
+static Col tiles(int I, int J, int i, int j) {
+    int a = I + 2 * J, e = I - 2 * J + 32000, p = a / 40, q = e / 40, u = a % 40, v = e % 40, du = u < 20 ? u : u - 40, dv = v < 20 ? v : v - 40; float own = hash(p, q, 45), worn = noise(i * .045f, j * .06f, 46) - .5f;
+    if (abs(du) < 7 && abs(dv) < 7) { int edge = abs(du) > 4 || abs(dv) > 4; return edge ? pick(BRICK, 7, 2.1f) : pick(ROSE, 7, 3.0f + worn * 1.4f + (du + dv < -3) * .9f + (hash(i, j, 50) - .5f) * .5f); }
+    float t = 3.55f + ((p + q) & 1 ? .62f : -.10f) + (own - .5f) * .8f + worn * 1.5f + (noise(i * .31f, j * .42f, 47) - .5f) * .9f + (hash(i, j, 48) - .5f) * .35f;
+    if (u < 2 || v < 2) t -= 1.35f; else if (u < 4 || v < 4) t += .30f;
+    if (own > .93f && fabsf(noise(i * .16f + p, j * .22f + q, 49) - .5f) < .025f) t -= 1.2f;                /* a crack here and there */
+    return pick(BRICK, 7, t);
 }
 
 static Col land(const Map *m, int i, int j, float x, float y, float wet) {
@@ -120,8 +129,14 @@ static Col land(const Map *m, int i, int j, float x, float y, float wet) {
         if (prom) { int p = I + J, q = I - J + 8000, up = (p / 10 + q / 10) & 1, u = p % 10, v = q % 10; own = hash(p / 10 + (up ? 0 : 0), q / 10, 39); float t = 3.9f + (own - .5f) * 1.7f + (noise(i * .23f, j * .23f, 40) - .5f) - (u == 0 || v == 0 ? 2.2f : 0) + (u == 1 || v == 1 ? .8f : 0) + (up ? .5f : -.2f); c = pick(ROSE, 7, t); if (in < .16f) c = pick(FLAG, 7, slabs(I, J, 18, 40, 41, .1f, &own) + 1); if (in > .30f && in < .36f) c = hex(0xb88434); return c; }
         c = pick(COB, 7, cobble(x * 3.5f, y * 3.9f, 42, &own) * .82f + (island ? .9f : 1.1f)); if (in < .14f && !island) { Col g = grass(i, j, x, y, 0); if (noise(x * 5, y * 5, 43) > .45f) c = g; } return c;
     }
-    float kerb = d + rub; if (island) {                                          /* the town itself: brick, with moss where nobody walks */
-        float t = slabs(I, J, 14, 7, 45, .2f, &own); c = pick(BRICK, 7, t - .2f); float g = cushions(x, y) + clampf((kerb - .8f) * .12f, -.12f, .10f); if (g > 0) { float k = clampf(g * 3.4f, 0, 1); if (hash(i / 3, j / 2, 47) < k) c = pick(MOSS, 7, 2.6f + (n1 - .5f) * 2 + tuft(i, j, 48) + (hash(i, j, 49) - .5f)); } if (kerb < .12f) c = mix(c, hex(0x2c2440), .42f); return c;
+    float kerb = d + rub; if (island) {                                          /* the town itself: tiles, with moss where nobody walks */
+        c = tiles(I, J, i, j); float q = planter(m, x, y), px = 1 / m->ppu;
+        if (q < -3.2f * px) {                                                      /* moss and clover, dark where the rim keeps the sun away */
+            float t = 3.0f + (n1 - .5f) * 2.4f + (noise(x * 3.1f, y * 3.7f, 47) - .5f) * 1.6f + tuft(i, j, 48) + (hash(i, j, 49) - .5f) * .7f; if (planter(m, x - 2 * px, y + 4 * px) > -3.2f * px) t = minf(t - 1.7f, 1.9f); c = pick(MOSS, 7, t);
+        } else if (q < 0) { int joint = ((int)floorf((x + y * .6f) * m->ppu + 9000) % 13) == 0; float t = 5.3f - (q < -2.2f * px ? 2.4f : 0) + (planter(m, x + px, y - px) > 0 ? -.9f : 0) + (hash(floorf(x * 1.8f), floorf(y * 1.8f), 50) - .5f) * .9f - (joint ? 1.4f : 0); c = pick(MARB, 7, t); }
+        else if (planter(m, x, y + 5 * px) < 0) { float low = planter(m, x, y + 4 * px); c = pick(WALLS, 7, low < 0 ? 3.7f + (noise(x * 4.3f, y * 6, 51) - .5f) * 1.6f - x * 0 : 1.0f); }
+        else if (planter(m, x - 3 * px, y + 8 * px) < 0) c = mix(c, hex(0x2c2440), .36f);
+        if (kerb < .12f) c = mix(c, hex(0x2c2440), .42f); return c;
     }
     { float gx = fabsf(x - m->garden[0]) - m->garden[2], gy = fabsf(y - m->garden[1]) - m->garden[3], in = -maxf(gx, gy); if (in > 0) {        /* the raked garden of the governors */
         float a = hypotf((x - m->garden[0] + 2.1f) / 1.5f, y - m->garden[1] - .4f), b = hypotf((x - m->garden[0] - 2.6f) / 1.3f, y - m->garden[1] + .8f), e = minf(a - 1.05f, b - .8f); if (e < 0) return grass(i, j, x, y, 0); float w = e < 1.0f ? e * 24 : (y * 24 + 3 * sinf(x * 1.3f)); float r = fmodf(fabsf(w), 5.f); return pick(SAND, 7, 3.6f + (r < 1 ? -1.3f : r < 2 ? 1.0f : 0) + (hash(i, j, 51) - .5f) * .8f); } }
@@ -134,6 +149,22 @@ static Col land(const Map *m, int i, int j, float x, float y, float wet) {
         float t = 2.6f + (f < 2 ? -1.4f : f < 4 ? -.4f : f < 8 ? 1.0f : .2f) + (noise(x * 4.1f, y * 4.3f, 55) - .5f) * 1.9f + (hash(i / 2, j, 58) - .5f) * .7f; return pick(SOIL, 7, t);
     }
     float dry = clampf(.55f - kerb * 1.6f, 0, .5f) * (noise(x * 3, y * 3, 57) > .5f); c = grass(i, j, x, y, dry); if (wet < .45f) c = mix(c, pick(GRASS, 8, 1.2f + n1 * 2), .35f); return c;
+}
+
+/* East of the last lantern the country ends. The slabs of the road lie farther and farther apart, and between them there is nothing but mist. Once the
+   road is open again (open = 1), it runs on as it was built, and only the meadows to both sides of it stay away. */
+static const unsigned MIST[7] = {0x6a6590, 0x857fa6, 0xa09aba, 0xb8b0ca, 0xccc3d5, 0xdfd5df, 0xeee6e9};
+static float dither(int i, int j) { static const int B[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}}; return (B[j & 3][i & 3] + .5f) / 16 - .5f; }
+static int gone(const Map *m, int I, int J, float x) { float own; slabs(I, J, 27, 13, 37, .16f, &own); return own < (x - m->mist - 1.2f) / 9.5f; }
+static Col away(const Map *m, int i, int j, float x, float y, Col c) {
+    float in = x - m->mist, dy = fabsf(y + 8.f), wisp = fbm(x * .17f, y * .46f, 91), thick = in / 8.0f + (wisp - .5f) * 1.5f - .42f * expf(-dy * dy * .20f); thick *= clampf(in * .45f, 0, 1); int I = i + 4000, J = j + 4000;
+    Col fog = pick(MIST, 7, 3.4f + (fbm(x * .23f, y * .80f, 92) - .5f) * 5.2f + clampf(in * .10f, 0, 1.2f) + dither(i, j) * .9f);
+    if (m->open) thick = minf(thick, clampf(in * .30f, 0, 1) * ((dy - 5.4f) * .26f + (wisp - .5f) * 1.2f));
+    else if (dy < 1.62f && gone(m, I, J, x)) {
+        int edge = 9; for (int k = 1; k <= 5; k++) if (!gone(m, I, J - k, x)) { edge = k; break; }
+        c = edge <= 4 && dy < 1.56f ? pick(WALLS, 7, edge == 1 ? 3.1f : 1.9f - edge * .2f) : mix(fog, hex(0x3c3866), .30f);
+    }
+    return mix(c, fog, floorf(clampf(thick, 0, 1) * 6 + .5f + dither(i, j) * .95f) / 6);
 }
 
 void ground(const Map *m, unsigned char *out, int j0, int j1) {
@@ -154,6 +185,7 @@ void ground(const Map *m, unsigned char *out, int j0, int j1) {
         float shade = 0; for (int k = 0; k < m->houses; k++) { const House *h = m->house + k; float u = (x - h->x - .45f) / (h->w * .54f), v = (y - h->y + .10f) / 1.15f; float g = u * u * u * u + v * v; if (g < 1) shade = maxf(shade, g < .62f ? .46f : .27f); }
         for (int k = 0; k < m->trees; k++) { const float *h = m->tree + k * 3; float u = (x - h[0] - h[2] * .16f) / h[2], v = (y - h[1] + h[2] * .06f) / (h[2] * .42f), g = u * u + v * v; if (g < 1 && noise(x * 2.4f, y * 3.0f, 81) > .26f + g * .30f) shade = maxf(shade, .26f); }
         if (shade > 0 && !(sd < 0 && !stone)) c = mix(c, hex(0x1c1a42), shade);
+        if (x > m->mist) c = away(m, i, j, x, y, c);
         unsigned char *p = out + ((j - j0) * m->W + i) * 3; p[0] = (unsigned char)clampf(c.r, 0, 255); p[1] = (unsigned char)clampf(c.g, 0, 255); p[2] = (unsigned char)clampf(c.b, 0, 255);
     }
 }

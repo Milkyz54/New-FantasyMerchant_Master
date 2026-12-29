@@ -4,18 +4,22 @@
 @ h_bao 0 47 43 l
 @ h_bao 56 47 43 l
 @ h_bao 56 63 29 l
-@ h_bridge -19 36 38 l
+@ h_bridge -18 36 38 l
 @ h_bridge -20 48 21 l
-@ h_bridge -97 36 38 l
-@ h_bridge -98 48 21 l
-@ h_bridge 59 36 38 l
-@ h_bridge 59 48 21 l
-@ h_bridge2 -19 36 38 l
+@ h_bridge -57 36 38 l
+@ h_bridge -58 48 21 l
+@ h_bridge 20 48 21 l
+@ h_bridge 21 36 38 l
+@ h_bridge 58 48 21 l
+@ h_bridge 60 36 38 l
+@ h_bridge2 -18 36 38 l
 @ h_bridge2 -20 48 21 l
-@ h_bridge2 -97 36 38 l
-@ h_bridge2 -98 48 21 l
-@ h_bridge2 59 36 38 l
-@ h_bridge2 59 48 21 l
+@ h_bridge2 -57 36 38 l
+@ h_bridge2 -58 48 21 l
+@ h_bridge2 20 48 21 l
+@ h_bridge2 21 36 38 l
+@ h_bridge2 58 48 21 l
+@ h_bridge2 60 36 38 l
 @ h_cha -1 178 26 l
 @ h_cha -100 94 25 l
 @ h_cha -36 98 25 l
@@ -26,8 +30,8 @@
 @ h_dou -48 40 36 l
 @ h_dou 0 37 44 l
 @ h_dou 0 40 36 l
-@ h_dou 108 30 43 l
 @ h_dou 48 40 36 l
+@ h_dou 97 30 35 l
 @ h_dumpling -34 56 21 l
 @ h_dumpling 34 56 21 l
 @ h_fruit -34 56 21 l
@@ -152,32 +156,32 @@
 @ h_yushan 0 83 18 l
 @ h_yushan 66 100 25 l
 h_bao 507 453 250 229 125 225
-h_bridge 258 698 293 165 146 163
-h_bridge2 555 698 293 163 146 161
-h_bridgerail 466 871 251 42 125 22
+h_bridge 248 698 207 165 103 163
+h_bridge2 459 698 207 162 103 160
+h_bridgerail 234 871 171 42 85 22
 h_cha 778 2 253 303 126 299
-h_dou 2 698 252 169 112 163
-h_dumpling 2 871 112 104 56 104
-h_fruit 118 871 112 104 56 104
+h_dou 2 698 242 169 112 163
+h_dumpling 1776 698 112 104 56 104
+h_fruit 1892 698 112 104 56 104
 h_gu 1035 2 226 282 113 279
-h_home1 1228 698 180 147 91 145
-h_home2 1412 698 151 136 75 134
-h_home3 1031 698 193 154 97 152
-h_home4 1567 698 133 129 66 127
+h_home1 1046 698 180 147 91 145
+h_home2 1230 698 151 136 75 134
+h_home3 849 698 193 154 97 152
+h_home4 1385 698 133 129 66 127
 h_hua 761 453 239 207 119 202
-h_kite 234 871 112 104 56 104
-h_lian 1560 2 239 253 120 250
+h_kite 2 871 112 104 56 104
+h_lian 1560 2 239 252 120 249
 h_mansion 186 2 588 308 294 302
-h_mask 350 871 112 104 56 104
-h_moongate 1704 698 250 110 125 102
+h_mask 118 871 112 104 56 104
+h_moonwall 1522 698 250 109 125 101
 h_pagoda 2 2 180 447 90 444
 h_paifang 1265 2 291 258 145 254
-h_records 1249 453 234 186 117 181
-h_river1 175 453 181 239 90 239
+h_records 1004 453 234 186 117 181
+h_river1 175 453 181 238 90 238
 h_river2 1803 2 207 241 103 241
 h_river3 1720 453 175 173 87 173
 h_river4 2 453 169 241 84 241
-h_river5 360 453 143 239 71 239
-h_river6 852 698 175 161 87 161
-h_theatre 1004 453 241 187 120 187
+h_river5 360 453 143 238 71 238
+h_river6 670 698 175 160 87 160
+h_theatre 1242 453 241 186 120 186
 h_yushan 1487 453 229 183 103 179

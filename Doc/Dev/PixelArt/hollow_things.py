@@ -5,7 +5,7 @@ import kit
 from kit import b, begin, dark, keep, l, lamp, light, mix, o, poly
 from clay import noise
 from tudor import tone
-import hollow as z
+import hollow as z, hollow_dragon
 from hollow import (AMBER, BLUE, DARKWOOD, GILT, GLOW, GREY, JADE, LEAF, MARBLE, PLUM, RED, ROSE, STONE, WHITE, blossom, column, hexa, lantern, put, rail, roof, stamp)
 from hollow_town import bamboo, bush, coins, dumplings, fruit, gourd, jar, knoll, lion, look, pad, pine, silk, smoke, toad, GOLDEN, INK
 
@@ -152,11 +152,11 @@ def t_goods():
     keep('p_trays', 42, g)
     new(66, 30); g = 26; b(4, g - 12, 58, 5, STONE[4]); b(4, g - 12, 58, 1, STONE[6]); [b(x, g - 7, 9, 7, STONE[2]) or b(x, g - 7, 3, 7, STONE[4]) for x in (9, 48)]; keep('p_bench', 33, g)
     new(66, 56); g = 52; [(o(12 + i * 14, g - 9, 9, 9, 'a4804a'), o(11 + i * 14, g - 10, 8, 8, 'cfae6c'), b(6 + i * 14, g - 19, 13, 3, 'e6cf92'), poly([(6 + i * 14, g - 18), (12 + i * 14, g - 27), (18 + i * 14, g - 18)], c), l([(7 + i * 14, g - 19), (12 + i * 14, g - 26)], light(c, .4))) for i, c in enumerate(('d8402f', 'e0a030', '7a9a3a', '8a3a5a'))]; keep('p_sacks', 33, g)
-    new(76, 92); g = 88; [(l([(38, g), (38 + x, g - 40 - y)], DARKWOOD[3], 2)) for x, y in ((-16, 0), (14, 8), (0, 26))]
-    for x, y, r, c in ((-18, 40, 17, ROSE), (17, 48, 16, BLUE), (0, 68, 18, AMBER)):
-        for i in range(-r, r + 1): t = i / r; h = 9 * (1 - t * t) ** .5; [put(38 + x + i, g - y - j, hexa(c, 3.4 - t * 1.4 + (1 if (i + r) % 6 == 0 else 0) + (.8 if j > h - 2 else 0))) for j in range(int(h) + 1)]
-        b(38 + x - 1, g - y - 13, 3, 4, GILT[4])
-    keep('p_parasols', 38, g)
+    new(112, 104); g = 98; b(14, g - 13, 84, 13, DARKWOOD[2]); b(14, g - 13, 84, 2, DARKWOOD[6]); b(14, g - 11, 84, 1, DARKWOOD[1]); [b(x, g - 10, 1, 10, DARKWOOD[1]) for x in range(24, 98, 12)]; b(12, g - 15, 88, 3, RED[3]); b(12, g - 15, 88, 1, RED[5]); [poly([(x, g - 12), (x + 5, g - 8), (x + 10, g - 12)], RED[2 + (x // 11) % 2]) for x in range(13, 98, 11)]
+    for x, y, r in ((56, 92, 0), (30, 58, 0), (83, 62, 0)): l([(x, g - 14), (x, g - y + 12)], DARKWOOD[1], 3); l([(x - 1, g - 14), (x - 1, g - y + 12)], DARKWOOD[5], 1)
+    brolly(56, g - 64, 27, AMBER, 1); brolly(30, g - 38, 23, ROSE, 2); brolly(83, g - 42, 22, BLUE, 3)
+    for i, c in enumerate((JADE, PLUM, RED)): x = 48 + i * 8; poly([(x - 2, g - 15), (x + 2, g - 15), (x + 3, g - 28), (x, g - 33), (x - 3, g - 28)], c[2]); l([(x - 1, g - 16), (x - 1, g - 29)], c[5], 1); b(x, g - 36, 1, 4, GILT[4])
+    keep('p_parasols', 56, g)
     new(60, 58); g = 54; b(8, g - 24, 44, 24, STONE[2]); b(8, g - 24, 44, 1, STONE[5]); b(8, g - 24, 14, 24, STONE[3]); b(22, g - 14, 16, 12, GLOW[1]); o(30, g - 6, 7, 5, GLOW[3]); o(30, g - 5, 4, 3, GLOW[5]); lamp(30, g - 7, 34, 'f'); b(12, g - 38, 36, 14, 'b98a4a'); b(12, g - 38, 36, 2, 'ecc886'); b(12, g - 31, 36, 1, '7a5228'); smoke(30, g - 42, 3, 4); keep('p_stove', 30, g)
     for n, R, step in (('p_rail', MARBLE, 17), ('p_railred', RED, 13)): new(100, 26); rail(2, 98, 23, 13, step, R); keep(n, 50, 23)
     new(30, 48); g = 44; o(15, g - 6, 13, 6, STONE[2]); o(15, g - 7, 12, 5, STONE[4]); b(11, g - 32, 8, 26, DARKWOOD[2]); b(11, g - 32, 3, 26, DARKWOOD[5]); b(9, g - 35, 12, 4, GILT[3]); b(9, g - 35, 12, 1, GILT[5]); [b(10, g - 18 + i * 3, 10, 2, 'd8c090') for i in range(3)]; keep('p_mooring', 15, g)
@@ -270,31 +270,50 @@ def cargo_long(kind, cx, y):
 
 def barge():
     """The governor's barge: a dragon with a hall on its back."""
-    new(330, 212); g = 190; cx = 160; hull(cx, g, 268, 22, RED, 20, GILT[:1] + GILT)
-    for i in range(26): x = cx - 104 + i * 8.3; o(x, g - 11 + i % 2 * 5, 5, 4, GILT[2]); o(x - .6, g - 12 + i % 2 * 5, 4, 3, GILT[3]); put(x - 1, g - 14 + i % 2 * 5, GILT[5])
-    y = g - 24; b(cx - 74, y - 6, 150, 6, DARKWOOD[4]); b(cx - 74, y - 6, 150, 1, DARKWOOD[6]); rail(cx - 78, cx + 80, y, 11, 12, RED); f = y - 5
-    z.lattice(cx - 56, f - 40, 26, 34, 'ice'); z.lattice(cx + 32, f - 40, 26, 34, 'ice'); z.paper(cx - 24, f - 44, 50, 42); lamp(cx, f - 22, 60); [column(cx + q, f - 48, f, 5) for q in (-62, -27, 28, 63)]; z.beam(cx - 66, cx + 67, f - 55, 8); z.brackets(cx - 66, cx + 67, f - 65, 15, 10); t = roof(cx, f - 65, 186, 28, 'amber', .62, 12, crest=None, tails=False)
-    b(cx - 26, t - 2, 54, 14, RED[1]); z.brackets(cx - 28, cx + 29, t - 6, 14, 8); roof(cx, t - 6, 92, 24, 'amber', .4, 11, crest='pearl', beasts=1); rail(cx - 78, cx + 80, y + 2, 11, 12, RED); [lantern(cx + q, f - 54, 6, (RED, AMBER)[i % 2]) for i, q in enumerate((-84, -44, 46, 86))]
-    dragon(cx + 132, g - 52, 1.25); pts = [(cx - 124, g - 30), (cx - 140, g - 48), (cx - 136, g - 66), (cx - 148, g - 80)]; l(pts, JADE[1], 12); l([(x - 1, y_ - 2) for x, y_ in pts], JADE[3], 8); [poly([(cx - 148 + q, g - 80), (cx - 156 + q * 2, g - 98 + abs(q)), (cx - 143 + q, g - 80)], GILT[3]) for q in (-6, 0, 7)]; keep('b_barge', cx, g)
+    bow, tail = hollow_dragon.prow(), hollow_dragon.stern(); new(282, 214); g = 196; cx = 132; kit.im.alpha_composite(tail, (cx - 126, g - 122)); hull(cx, g, 208, 22, RED, 14, GILT[:1] + GILT)
+    for i in range(20): x = cx - 80 + i * 8.3; o(x, g - 9 + i % 2 * 5, 5, 4, GILT[2]); o(x - .6, g - 10 + i % 2 * 5, 4, 3, GILT[3]); put(x - 1, g - 12 + i % 2 * 5, GILT[5])
+    y = g - 22; b(cx - 66, y - 6, 128, 6, DARKWOOD[4]); b(cx - 66, y - 6, 128, 1, DARKWOOD[6]); rail(cx - 70, cx + 62, y, 11, 12, RED); f = y - 5
+    z.lattice(cx - 50, f - 40, 24, 34, 'ice'); z.lattice(cx + 22, f - 40, 24, 34, 'ice'); z.paper(cx - 22, f - 44, 40, 42); lamp(cx - 2, f - 22, 60); [column(cx + q, f - 48, f, 5) for q in (-54, -24, 20, 50)]; z.beam(cx - 58, cx + 54, f - 55, 8); z.brackets(cx - 58, cx + 54, f - 65, 15, 10)
+    t = roof(cx - 2, f - 65, 158, 28, 'amber', .5, 13, crest=None, beasts=2); b(cx - 24, t - 6, 44, 18, RED[1]); [(b(cx - 21 + i * 14, t + 1, 10, 8, GILT[2]), b(cx - 20 + i * 14, t + 2, 8, 7, GLOW[4]), b(cx - 17 + i * 14, t + 2, 1, 7, GILT[2]), b(cx - 20 + i * 14, t + 5, 8, 1, GILT[2])) for i in range(3)]; z.brackets(cx - 26, cx + 22, t - 6, 14, 6); roof(cx - 2, t - 6, 80, 24, 'amber', .4, 11, crest='pearl', beasts=1); rail(cx - 70, cx + 62, y + 2, 11, 12, RED)
+    [lantern(cx + q, f - 54, 6, (RED, AMBER)[i % 2]) for i, q in enumerate((-72, -38, 34, 68))]; kit.im.alpha_composite(bow, (cx + 46, g - 158)); hull_front(cx, g, 208, 22, RED, 14, GILT[:1] + GILT); [(o(x, g - 9 + i % 2 * 5, 5, 4, GILT[2]), o(x - .6, g - 10 + i % 2 * 5, 4, 3, GILT[3]), put(x - 1, g - 12 + i % 2 * 5, GILT[5])) for i in range(20) for x in [cx - 80 + i * 8.3]]
+    rail(cx - 70, cx + 62, y + 2, 11, 12, RED); keep('b_barge', cx, g - 12)
 
 
-def dragon(x, y, k=1.0, jaw=0):
-    """A dragon's head that looks to the right."""
-    q = lambda *p: [(x + a * k, y + e * k) for a, e in p]; poly(q((-18, 20), (-14, -4), (-2, -14), (10, -10), (16, 0), (6, 14), (-6, 26)), JADE[1]); poly(q((-17, 18), (-13, -4), (-2, -13), (9, -10), (14, 0), (4, 12), (-8, 24)), JADE[3])
-    [o(x + a * k, y + e * k, 4 * k, 3 * k, JADE[2 + (i % 2) * 2]) for i, (a, e) in enumerate(((-12, 14), (-8, 8), (-13, 6), (-9, 0), (-4, 14), (-3, 6)))]
-    poly(q((2, -8), (18, -8), (26, -2), (26, 2), (14, 4), (2, 3)), JADE[2]); poly(q((2, -9), (17, -9), (25, -4), (14, -2), (3, -1)), JADE[5]); poly(q((3, 6 + jaw), (16, 7 + jaw), (22, 6 + jaw), (18, 12 + jaw), (6, 13 + jaw)), JADE[2]); poly(q((4, 3), (20, 3), (20, 6 + jaw), (4, 7 + jaw)), RED[2]); [b(x + a * k, y + 2 * k, 2, 3, WHITE[6]) for a in (8, 13, 18)]; [b(x + a * k, y + (5 + jaw) * k, 2, 2, WHITE[6]) for a in (9, 15)]; o(x + 24 * k, y - 5 * k, 2.6 * k, 2.4 * k, JADE[4]); put(x + 25 * k, y - 5 * k, JADE[0])
-    o(x + 5 * k, y - 9 * k, 4.4 * k, 4.2 * k, WHITE[6]); o(x + 6 * k, y - 9 * k, 2.4 * k, 2.6 * k, RED[3]); o(x + 6.4 * k, y - 9 * k, 1.2 * k, 1.4 * k, INK); l(q((0, -14), (6, -15), (11, -12)), GILT[4], 2)
-    for s, c in ((0, GILT[2]), (-3, GILT[4])): l(q((-2 + s, -13), (-6 + s, -24), (-14 + s, -30)), c, 3); l(q((-6 + s, -23), (-3 + s, -30)), c, 2)
-    for i in range(7): a = -2.5 - i * .30; l([(x - 10 * k, y + 2 * k), (x + (-10 + math.cos(a) * (20 + i % 2 * 5)) * k, y + (4 - math.sin(a) * -(18 + i % 2 * 5)) * k)], (GILT[3], RED[4])[i % 2], 3)
-    l(q((20, -2), (30, -10), (38, -6), (42, -12)), GILT[4], 1); l(q((20, 9 + jaw), (28, 16), (36, 14)), GILT[4], 1); [poly(q((6 + i * 4, 12 + jaw), (9 + i * 4, 22 + jaw - i * 2), (11 + i * 4, 12 + jaw)), GILT[3 + i % 2]) for i in range(3)]
+def brolly(cx, y, r, c, seed=1):
+    """An open parasol of oiled paper seen from the front; y is the lower edge of its middle."""
+    h = r * .72
+    for i in range(-r, r + 1):
+        a = math.asin(max(-1, min(1, i / (r + .5)))); rib = (a / math.pi + .5) * 7; fold = rib - math.floor(rib); top = h * math.cos(a) ** .8; low = 3.2 * math.sin(math.pi * fold) - 3
+        for j in range(int(-top), int(-low) + 1):
+            q = -j / max(1, h); d = math.hypot(i / r, (j + 2) / h); t = 3.7 - 1.25 * i / r + .55 * q - (1.5 if fold < .10 else 0) + (.7 if .10 <= fold < .22 else 0) + (.35 if int(rib) % 2 else -.15); band = .60 < d < .70 or d > .93
+            put(cx + i, y + j, hexa(GILT if band else c, t + (.2 if band else 0)))
+    r_ = random.Random(seed)
+    for k in range(5): u = (k - 2) * .36; x = cx + math.sin(u) * r * .82; yy = y - h * (.50 + .12 * math.cos(u * 2)); blossom(x, yy, 3, (WHITE[4], WHITE[6]) if k % 2 == 0 else (ROSE[5], WHITE[6]))
+    b(cx - 2, y - h - 3, 4, 4, GILT[3]); b(cx - 2, y - h - 3, 2, 3, GILT[5]); b(cx - 1, y - h - 6, 2, 3, RED[3])
+
+
+def ting(x, g):
+    """A pavilion for looking at the moon: five steps up, a bench round it, and a table with one cup too many."""
+    z.terrace(x - 58, g, 116, 14); b(x - 54, g - 17, 108, 4, MARBLE[4]); b(x - 54, g - 17, 108, 1, MARBLE[6]); f = g - 16
+    [b(x - 42, f - 50 + i, 84, 1, mix('24405a', '6aa0a0', i / 46)) for i in range(46)]; bamboo(x - 24, f - 4, 42, 4, 3, 10); bamboo(x + 26, f - 4, 38, 3, 8, 9)
+    b(x - 44, f - 14, 88, 3, RED[4]); b(x - 44, f - 14, 88, 1, RED[6]); [b(x - 42 + i * 7, f - 11, 2, 8, RED[2]) for i in range(13)]; b(x - 44, f - 4, 88, 3, RED[2])
+    o(x, f - 8, 13, 5, STONE[3]); o(x - 1, f - 9, 12, 4, STONE[5]); b(x - 3, f - 7, 6, 7, STONE[2]); o(x - 3, f - 13, 4, 3, JADE[4]); b(x + 4, f - 13, 4, 3, WHITE[5]); b(x + 4, f - 13, 4, 1, BLUE[3])
+    [z.column(x + q, f - 56, f + 1, w, RED) for q, w in ((-46, 7), (46, 7), (-22, 5), (22, 5))]; z.beam(x - 50, x + 50, f - 64, 8); z.brackets(x - 50, x + 50, f - 74, 14, 10)
+    t = roof(x, f - 74, 142, 30, 'jade', .30, 15, crest='gourd', beasts=2); [lantern(x + q, f - 62, 6, (RED, AMBER)[abs(q) < 40]) for q in (-58, -33, 33, 58)]; lantern(x, f - 63, 8, AMBER, string=5); lamp(x, f - 48, 70)
+    [b(x - 15, f + 2 + i * 4, 30, 4, MARBLE[5 - i]) or b(x - 15, f + 2 + i * 4, 30, 1, MARBLE[6]) for i in range(3)]
+
+
+def t_garden():
+    new(174, 164); ting(87, 158); keep('p_ting', 87, 158)
+    for n, w, lamps_ in (('p_teafront0', 46, ()), ('p_teafront1', 302, (3, 9, 15, 21))):   # the rails in front of the bridge to the teahouse
+        new(w + 12, 46); g = 42; rail(6, w + 6, g, 13, 14, RED); step = w / max(1, round(w / 14))
+        for i in lamps_: x = round(6 + i * step); b(x - 1, g - 28, 3, 16, DARKWOOD[4]); b(x - 1, g - 28, 1, 16, DARKWOOD[6]); lantern(x, g - 36, 5, (RED, AMBER)[i % 2], string=1); b(x - 3, g - 29, 7, 1, GILT[4])
+        keep(n, 6, g)
 
 
 # ---- the dragon that dances, and what flies ----------------------------------------------------------------------------------------------------------------------
 def t_dance():
-    for f, jaw in ((0, 0), (1, 4)): new(110, 96); dragon(54, 42, 1.25, jaw); l([(46, 62), (46, 90)], DARKWOOD[4], 3); keep(f'd_head-{f}', 46, 92)
-    new(58, 74); o(29, 24, 25, 17, JADE[1]); o(28, 22, 24, 15, JADE[3]); [o(12 + i * 8, 20 + (i % 2) * 7, 6, 5, JADE[2 + (i % 2) * 2]) for i in range(5)]; [o(11 + i * 8, 18 + (i % 2) * 7, 3, 2, JADE[5]) for i in range(5)]; [poly([(8 + i * 9, 10 - (i == 2) * 2), (13 + i * 9, 0 + abs(i - 2)), (17 + i * 9, 10)], (RED[4], GILT[4])[i % 2]) for i in range(5)]; b(6, 34, 46, 4, GILT[3]); b(6, 34, 46, 1, GILT[5]); [b(9 + i * 6, 38, 2, 5, RED[4]) for i in range(8)]; l([(29, 42), (29, 70)], DARKWOOD[4], 3); keep('d_body', 29, 72)
-    new(76, 74); poly([(70, 12), (72, 34), (40, 30), (20, 18), (40, 14)], JADE[1]); poly([(70, 11), (71, 28), (42, 26), (24, 16), (42, 12)], JADE[3]); [poly([(26, 16), (4 + i * 4, 2 + i * 8), (24, 20)], (GILT[4], RED[4])[i % 2]) for i in range(4)]; [o(48 + i * 7, 18 + i % 2 * 5, 4, 3, JADE[5 - i % 2 * 2]) for i in range(4)]; l([(58, 34), (58, 70)], DARKWOOD[4], 3); keep('d_tail', 58, 72)
-    new(34, 74); l([(17, 20), (17, 70)], RED[3], 3); o(17, 14, 12, 12, GILT[2]); o(17, 14, 11, 11, GILT[4]); o(15, 12, 6, 6, 'fffbe4'); [l([(17, 14), (17 + math.cos(a) * 16, 14 + math.sin(a) * 13)], RED[4], 1) for a in (i * .785 for i in range(8))]; o(17, 14, 7, 7, WHITE[5]); o(16, 13, 4, 4, WHITE[6]); lamp(17, 14, 44); keep('d_pearl', 17, 72)
+    import hollow_dragon; hollow_dragon.paint()
     for i, c in enumerate((AMBER, ROSE, PLUM)): new(26, 34); poly([(5, 4), (21, 4), (24, 24), (2, 24)], c[3]); poly([(6, 5), (14, 5), (13, 23), (4, 23)], c[5]); o(13, 22, 9, 4, GLOW[4]); o(13, 23, 6, 3, GLOW[5]); b(4, 25, 18, 1, c[1]); b(11, 26, 5, 3, GLOW[3]); lamp(13, 16, 34); keep(f's_sky{i}', 13, 28)
     for i, c in enumerate((RED, BLUE, AMBER)): new(44, 74); poly([(22, 4), (38, 22), (22, 44), (6, 22)], c[2]); poly([(22, 6), (35, 22), (22, 22), (9, 22)], c[4]); l([(22, 5), (22, 43)], GILT[4]); l([(7, 22), (37, 22)], GILT[4]); blossom(22, 22, 5, (GILT[3], GILT[5])); [b(20 + math.sin(j * .9) * 4, 45 + j * 3, 5, 2, c[4 + j % 2]) for j in range(8)]; keep(f's_kite{i}', 22, 22)
     for i, c in enumerate((GLOW, ROSE, JADE, PLUM)):
@@ -307,7 +326,7 @@ def t_dance():
     for f in range(3): new(12, 12); c = (('f29ab2', 'ffd8e2'), ('f8b8c8', 'fff0f4'), ('e27a9c', 'ffc4d4'))[f]; poly([(2, 6), (6, 2), (10, 5), (6, 9)], c[0]); poly([(3, 6), (6, 3), (8, 5), (6, 7)], c[1]); keep(f's_petal{f}', 6, 6)
 
 
-THINGS = dict(lamps=t_lamps, plums=t_plums, stones=t_stones, goods=t_goods, water=t_water, boats=t_boats, dance=t_dance)
+THINGS = dict(lamps=t_lamps, plums=t_plums, stones=t_stones, goods=t_goods, water=t_water, boats=t_boats, garden=t_garden, dance=t_dance)
 
 if __name__ == '__main__':
     a = sys.argv[1:]; look([n for n in a if n in THINGS] or list(THINGS), THINGS, os.environ.get('LOOK', 'hollow_things.png'), 1600, '#7f9a94')

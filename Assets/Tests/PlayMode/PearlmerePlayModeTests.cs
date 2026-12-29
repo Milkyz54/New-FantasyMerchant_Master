@@ -181,7 +181,7 @@ namespace FantasyMerchant.Tests.PlayMode
         /// <summary>Up to one of the people, and E.</summary>
         private static IEnumerator TalkTo(string who)
         {
-            PearlFolk one = null;
+            TownFolk one = null;
             yield return Until(() => (one = City.Who(who)) != null, who, 10f);
             float from = Time.realtimeSinceStartup;
             while (true)
@@ -612,7 +612,7 @@ namespace FantasyMerchant.Tests.PlayMode
             int hard = 0, soft = 0;
             foreach (var art in City.GetComponentsInChildren<SpriteRenderer>())
             {
-                if (!art.enabled || !art.sprite || art.name is "Shade" || art.sortingOrder is not (WorldArt.Standing or WorldArt.Flat) || art.GetComponentInParent<PearlFolk>()) continue;
+                if (!art.enabled || !art.sprite || art.name is "Shade" || art.sortingOrder is not (WorldArt.Standing or WorldArt.Flat) || art.GetComponentInParent<TownFolk>()) continue;
                 Vector2 foot = art.transform.position;
                 string picture = art.sprite.name;
                 if (!IsSoft(picture))
@@ -704,7 +704,7 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             yield return Down("r2_market", new Vector2(0f, -4f));
             foreach (var one in City.Everybody) one.Show(false);
-            var makes = typeof(PearlFolk).GetMethod("MakesWay", Any, null, new[] { typeof(Vector2), typeof(Vector2), typeof(float) }, null)!;
+            var makes = typeof(TownFolk).GetMethod("MakesWay", Any, null, new[] { typeof(Vector2), typeof(Vector2), typeof(float) }, null)!;
             var hero = PlayerStats.Instance.GetComponent<Rigidbody2D>();
             var feet = WorldBodies.HeroFeet;
             City.Nerissa.Follow(null);              // moved by this test, as she moves when the keys are held

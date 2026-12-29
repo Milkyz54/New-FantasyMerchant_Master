@@ -43,7 +43,7 @@ namespace FantasyMerchant.Pearlmere
             ("c0", new Vector2(8f, -7.4f), 4f), ("c1", new Vector2(-14f, 3.2f), 4f), ("c2", new Vector2(28.4f, 6f), 4f), ("c3", new Vector2(-29.2f, 8f), 3f), ("c4", new Vector2(14f, 3.8f), 4f), ("c5", new Vector2(-21f, -7f), 4f),
         };
 
-        private readonly Dictionary<string, PearlFolk> folk = new();
+        private readonly Dictionary<string, TownFolk> folk = new();
         private readonly List<SpriteRenderer> rays = new();
         private static readonly Color Drowned = new(.66f, .78f, .90f);
         private SpriteRenderer hush, shutGate, openGate, arch, bakery, king;
@@ -61,7 +61,7 @@ namespace FantasyMerchant.Pearlmere
 
         public PearlTale Tale { get; private set; }
         public PearlHud Hud { get; private set; }
-        public PearlFolk Nerissa { get; private set; }
+        public TownFolk Nerissa { get; private set; }
         /// <summary>How many small talks there were, so the same line does not come twice in a row.</summary>
         public int Chats { get; set; }
         public bool GateOpen => openGate && openGate.enabled;
@@ -71,8 +71,8 @@ namespace FantasyMerchant.Pearlmere
         /// <summary>Something is told or on its way: the keys are the scene's.</summary>
         public bool Telling => leaving || frozen || fade && fade.Moving || Tale && Tale.Busy;
 
-        public PearlFolk Who(string id) => id == "nerissa" ? Nerissa : folk.TryGetValue(id, out var one) && one.Picture.enabled ? one : null;
-        public IEnumerable<PearlFolk> Everybody => folk.Values;
+        public TownFolk Who(string id) => id == "nerissa" ? Nerissa : folk.TryGetValue(id, out var one) && one.Picture.enabled ? one : null;
+        public IEnumerable<TownFolk> Everybody => folk.Values;
 
         private static PearlLog Log => SeaSaveBridge.Now.Pearl;
 
@@ -93,7 +93,7 @@ namespace FantasyMerchant.Pearlmere
             if (view) view.backgroundColor = new Color(.03f, .10f, .20f);
             var hero = PlayerStats.Instance;
             Vector2 at = hero ? hero.transform.position : PearlMap.OldStreet;
-            Nerissa = PearlFolk.Put(transform, "nerissa", "nerissa", PearlMap.Beside(at + WorldBodies.HeroFeet), 0f, string.Format(PearlWords.TalkTo, PearlWords.Name("nerissa")), Tale.Talk);
+            Nerissa = TownFolk.Put(PearlLand.Own, transform, "nerissa", "nerissa", PearlLand.Own.Beside(at + WorldBodies.HeroFeet), 0f, string.Format(PearlWords.TalkTo, PearlWords.Name("nerissa")), Tale.Talk);
             // She is beside one all the time: her sign only hangs out when she is needed, or when one stops for her.
             Nerissa.May = () => Log.Told || stood > 2.2f || Tale.Now is { } step && Array.IndexOf(step.Who, "nerissa") >= 0;
             OpenGate(PearlStory.GateOpen(Log));
@@ -116,7 +116,7 @@ namespace FantasyMerchant.Pearlmere
         {
             var ground = WorldArt.LayGround(transform, "Pearl", PearlMap.Painted.center);
             if (ground && PearlArt.Water) ground.sharedMaterial = PearlArt.Water;
-            PearlWays.Learn();
+            PearlLand.Own.Ways.Learn();
             foreach (var house in PearlMap.Houses)
             {
                 var picture = PearlArt.Stand(transform, house.Art, house.At);
@@ -273,14 +273,14 @@ namespace FantasyMerchant.Pearlmere
             foreach (var (id, at, roam) in Homes)
             {
                 string name = PearlWords.Name(id);
-                folk[id] = PearlFolk.Put(transform, id, id, at, roam, name.Length > 0 ? string.Format(PearlWords.TalkTo, name) : PearlWords.TalkToSomebody, one => Tale.Talk(one));
+                folk[id] = TownFolk.Put(PearlLand.Own, transform, id, id, at, roam, name.Length > 0 ? string.Format(PearlWords.TalkTo, name) : PearlWords.TalkToSomebody, one => Tale.Talk(one));
             }
         }
 
         private void Spots()
         {
             const float Over = 1f;      // whoever stands on the spot itself keeps their face
-            const int Same = PearlFolk.Weight;      // as much as a person: E is for whichever of the two is nearer
+            const int Same = TownFolk.Weight;      // as much as a person: E is for whichever of the two is nearer
             bool Told() => Log.Told;
             void Look(string name, Vector2 at, string talk, float reach = 1.8f, Func<bool> when = null) => SeaSpot.Put(transform, name, at, PearlWords.Look, reach, 12, when ?? (() => !Telling), () => PearlTalk.Play(talk, null), Over);
             SeaSpot.Put(transform, "StairOfAir", PearlMap.Air + new Vector2(0f, -.6f), PearlWords.GoUp, 2.6f, Same, () => !Telling, AskUp, Over);
@@ -366,7 +366,7 @@ namespace FantasyMerchant.Pearlmere
         public void Bring(Vector2 to)
         {
             ZoneSceneTeleport.ApplyToPlayer(to);
-            if (!Log.Told) Nerissa.Stand(PearlMap.Beside(to + WorldBodies.HeroFeet));
+            if (!Log.Told) Nerissa.Stand(PearlLand.Own.Beside(to + WorldBodies.HeroFeet));
             inHall = PearlMap.InHall(to);
             if (view && !inHall)
             {

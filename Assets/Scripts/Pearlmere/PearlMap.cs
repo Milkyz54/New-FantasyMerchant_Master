@@ -311,22 +311,20 @@ namespace FantasyMerchant.Pearlmere
             return true;
         }
 
-        /// <summary>Whether the way between two places is free.</summary>
-        public static bool Way(Vector2 from, Vector2 to)
-        {
-            int n = Mathf.CeilToInt((to - from).magnitude / .4f);
-            for (int i = 1; i <= n; i++) if (!Open(Vector2.Lerp(from, to, i / (float)n))) return false;
-            return true;
-        }
-
-        /// <summary>Room for one more beside somebody who stands here: on their left if there is any.</summary>
-        public static Vector2 Beside(Vector2 at)
-        {
-            foreach (var step in new Vector2[] { new(-1.5f, -.2f), new(1.5f, -.2f), new(-1.1f, 1.1f), new(1.1f, 1.1f), new(-1.1f, -1.1f), new(1.1f, -1.1f), new(0f, 1.6f), new(0f, -1.6f) })
-                if (Open(at + step, .3f)) return at + step;
-            return at + new Vector2(-1.5f, -.2f);
-        }
-
         private static Vector2[] Box(float x0, float y0, float x1, float y1) => new Vector2[] { new(x0, y0), new(x1, y0), new(x1, y1), new(x0, y1) };
+    }
+
+    /// <summary>The city as its people know it: they swim round its houses, and the throne hall lies apart.</summary>
+    public sealed class PearlLand : TownLand
+    {
+        public static readonly PearlLand Own = new();
+
+        public override Rect Painted => PearlMap.Painted;
+        public override bool Open(Vector2 at, float margin = .35f) => PearlMap.Open(at, margin);
+        public override bool Within(Vector2 at) => PearlMap.InHall(at);
+        public override bool Together(Vector2 one, Vector2 other) => PearlMap.InHall(one) == PearlMap.InHall(other);
+        public override TownArt Art => PearlArt.Sheets;
+        public override string Folk => "mer_";
+        public override float Step => PearlCity.Step;
     }
 }

@@ -27,7 +27,8 @@ namespace FantasyMerchant.Environment
             return Matches(activeSceneName, CityNavContext.MainSceneName)
                 || Matches(activeSceneName, ForestNavContext.ForestSceneName)
                 || Matches(activeSceneName, LakeNavContext.LakeSceneName)
-                || Matches(activeSceneName, Sea.SeaNow.Scene);
+                || Matches(activeSceneName, Sea.SeaNow.Scene)
+                || Matches(activeSceneName, Plumhollow.PlumTown.Scene);
         }
 
         private static bool Matches(string sceneName, string known)

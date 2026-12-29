@@ -42,7 +42,7 @@ namespace FantasyMerchant.World
 
         public static Place Of(string scene) => scene switch
         {
-            "Main" or "CityIndoor" or "ForestZone" or "LakeZone" or "OpenSea" => Place.Outdoors,
+            "Main" or "CityIndoor" or "ForestZone" or "LakeZone" or "OpenSea" or Plumhollow.PlumTown.Scene => Place.Outdoors,
             "Dungeon" => Place.Dungeon,
             "Barn" => Place.Indoors,
             Pearlmere.PearlCity.Scene => Place.Deep,
@@ -124,10 +124,21 @@ namespace FantasyMerchant.World
                 Darkness = Mathf.Clamp01(Darkness + weather.Dark);
             }
             veil.color = tint;
-            veil.transform.position = new Vector3(middle.x, middle.y, 0f);
+            Lay(middle, view);
+            Drift(sight);
+        }
+
+        private void Lay(Vector2 middle, Vector2 view)
+        {
+            veil.transform.position = middle;
             Vector2 own = veil.sprite.bounds.size;
             veil.transform.localScale = new Vector3(view.x / own.x * 1.01f, view.y / own.y * 1.01f, 1f);
-            Drift(sight);
+        }
+
+        /// <summary>Takes the light along with a view that glided on after it was laid: the light alone, so that the rain does not begin anew.</summary>
+        public static void Cover(Camera cam)
+        {
+            if (live && live.veil && live.veil.enabled) live.Lay(cam.transform.position, new Vector2(cam.orthographicSize * 2f * cam.aspect, cam.orthographicSize * 2f));
         }
 
         public static void FrameFor(Camera cam)

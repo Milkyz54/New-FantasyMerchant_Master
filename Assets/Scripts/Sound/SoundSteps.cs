@@ -66,6 +66,10 @@ namespace FantasyMerchant.Sounds
                     plank = WorldStream.OnDeck(at, 0f, Footbridges) || WorldStream.OnDeck(at, 0f, ForestHillLayoutRules.Bridges);
                     lane = ForestHillLayoutRules.OnWay(at);
                     break;
+                case "Plumhollow":
+                    plank = Plumhollow.PlumMap.DeckAt(at) > 0f;
+                    lane = Plumhollow.PlumMap.StreetAt(at) < .1f;
+                    break;
                 case "OpenSea":
                     return Wood;
                 case "LakeZone":

@@ -238,8 +238,8 @@ def s_dou():
     moon(cx, f - 27, 23, ring=DARKWOOD[1:] + ['f6d8a0'], inside=lambda x, y, r: [(b(x - 15 + i * 8, y + 2 - (i % 2) * 6, 6, 5, DARKWOOD[4]), b(x - 15 + i * 8, y + 2 - (i % 2) * 6, 6, 1, DARKWOOD[6]), b(x - 13 + i * 8, y - 2 - (i % 2) * 6, 1, 4, LEAF[4]), b(x - 14 + i * 8, y - 3 - (i % 2) * 6, 3, 1, LEAF[5])) for i in range(4)])
     for i in range(9): x = cx - 72 + i * 18; abs(x - cx) > 16 and gourd(x, f - 60 + (i % 2) * 3, .8 + .2 * (i % 3 == 0), (('6a7a24', 'a8b840', 'e0dc78'), ('a4602a', 'dc8c3a', 'ffd078'))[i % 2])
     plaque(cx, f - 65, 34, 12, lambda x, y: (o(x - 5, y, 2.6, 2, GILT[4]), o(x + 5, y, 2.6, 2, GILT[4]), b(x, y - 2, 1, 6, LEAF[5]), b(x - 2, y - 4, 3, 2, LEAF[5]), b(x + 1, y - 4, 3, 2, LEAF[4])))
-    x0 = 194; b(x0, f - 40, 52, 40, JADE[1]); lattice(x0 + 3, f - 37, 46, 33, 'square', wood=JADE); [b(x0 + 7 + i * 8, f - 12 - (i * 5) % 9, 1, 8 + (i * 5) % 9, LEAF[2]) or b(x0 + 5 + i * 8, f - 13 - (i * 5) % 9, 5, 2, LEAF[4]) for i in range(5)]; b(x0 - 2, f, 56, 10, STONE[3]); b(x0 - 2, f, 56, 1, STONE[6])      # the glass house; nothing in it ever blooms
-    roof(x0 + 26, f - 42, 74, 20, 'jade', .5, 7, crest=None, beasts=0, tails=False, bells=False)
+    x0 = 192; b(x0, f - 40, 34, 40, JADE[1]); lattice(x0 + 2, f - 37, 30, 33, 'square', wood=JADE); [b(x0 + 6 + i * 7, f - 12 - (i * 5) % 9, 1, 8 + (i * 5) % 9, LEAF[2]) or b(x0 + 4 + i * 7, f - 13 - (i * 5) % 9, 5, 2, LEAF[4]) for i in range(4)]; b(x0 - 2, f, 38, 10, STONE[3]); b(x0 - 2, f, 38, 1, STONE[6])      # the glass house; nothing in it ever blooms
+    roof(x0 + 17, f - 42, 54, 18, 'jade', .5, 7, crest=None, beasts=0, tails=False, bells=False)
     for i in range(4): x = cx - 72 + i * 16 + (i > 1) * 78; o(x, g - 1, 7, 6, 'a4804a'); o(x - 1, g - 2, 6, 5, 'cfae6c'); b(x - 4, g - 9, 8, 3, 'e6cf92'); o(x, g - 8, 3, 1.6, ('6b4a2a', '8a9a3a', 'c8782a', 'e8e0c0')[i])
     stairs(cx, g + 3, 40, 3, 4); keep('h_dou', cx, g)
 
@@ -391,21 +391,21 @@ def h_theatre():
 
 def h_bridge(name='h_bridge', tiles='jade', top_='pearl', near=True):
     """The covered bridge in two pieces: what stands behind the walker, and the rail in front of them."""
-    W = 236; cx = 150; begin(300, 214); g = 200; b(cx - W / 2, g - 60, W, 26, DARKWOOD[1]); [lattice(cx - W / 2 + 6 + i * 39, g - 86, 30, 40, ('ice', 'square', 'round')[i % 3]) for i in range(6)]; rail(cx - W / 2, cx + W / 2, g - 30, 13, 13, RED)
-    for i in range(7): column(cx - W / 2 + i * W / 6, g - 90, g - 28, 6)
-    beam(cx - W / 2 - 4, cx + W / 2 + 4, g - 97, 9); brackets(cx - W / 2 - 4, cx + W / 2 + 4, g - 107, 16, 10); rafters(cx - W / 2 - 10, cx + W / 2 + 10, g - 112, 6); roof(cx, g - 113, W + 46, 28, tiles, .84, 11, crest=None, beasts=2)
-    b(cx - 36, g - 148, 72, 16, RED[1]); brackets(cx - 38, cx + 38, g - 144, 14, 9); roof(cx, g - 145, 104, 30, tiles, .5, 12, crest=top_, beasts=2); [lantern(cx - W / 2 + (i + .5) * W / 6, g - 88, 5) for i in range(6)]; keep(name, cx, g - 30)
+    W = 156; cx = 104; begin(208, 214); g = 200; b(cx - W / 2, g - 60, W, 26, DARKWOOD[1]); [lattice(cx - W / 2 + 6 + i * 39, g - 86, 30, 40, ('ice', 'round', 'square', 'ice')[i]) for i in range(4)]; rail(cx - W / 2, cx + W / 2, g - 30, 13, 13, RED)
+    for i in range(5): column(cx - W / 2 + i * W / 4, g - 90, g - 28, 6)
+    beam(cx - W / 2 - 4, cx + W / 2 + 4, g - 97, 9); brackets(cx - W / 2 - 4, cx + W / 2 + 4, g - 107, 16, 10); rafters(cx - W / 2 - 10, cx + W / 2 + 10, g - 112, 6); roof(cx, g - 113, W + 40, 28, tiles, .80, 11, crest=None, beasts=2)
+    b(cx - 36, g - 148, 72, 16, RED[1]); brackets(cx - 38, cx + 38, g - 144, 14, 9); roof(cx, g - 145, 104, 30, tiles, .5, 12, crest=top_, beasts=2); [lantern(cx - W / 2 + (i + .5) * W / 4, g - 88, 5) for i in range(4)]; keep(name, cx, g - 30)
     if not near: return
-    begin(300, 60); g = 50; b(cx - W / 2 - 4, g - 14, W + 8, 12, DARKWOOD[2]); b(cx - W / 2 - 4, g - 14, W + 8, 2, DARKWOOD[5]); rail(cx - W / 2 - 4, cx + W / 2 + 4, g - 12, 15, 13, RED); [column(cx - W / 2 + i * W / 6, g - 34, g - 10, 6, rings=False) for i in (0, 6)]
-    for i in range(5): x = cx - W / 2 + 20 + i * (W - 40) / 4; b(x - 5, g - 4, 10, 12, STONE[2]); b(x - 5, g - 4, 4, 12, STONE[4])
+    begin(208, 60); g = 50; b(cx - W / 2 - 4, g - 14, W + 8, 12, DARKWOOD[2]); b(cx - W / 2 - 4, g - 14, W + 8, 2, DARKWOOD[5]); rail(cx - W / 2 - 4, cx + W / 2 + 4, g - 12, 15, 13, RED); [column(cx + s * W / 2, g - 34, g - 10, 6, rings=False) for s in (-1, 1)]
+    for i in range(4): x = cx - W / 2 + 14 + i * (W - 28) / 3; b(x - 5, g - 4, 10, 12, STONE[2]); b(x - 5, g - 4, 4, 12, STONE[4])
     keep('h_bridgerail', cx, g - 12)
 
 
-def h_moongate():
+def h_moonwall():
     begin(250, 128); g = 120; cx = 125; wall(0, g - 58, 250, 58, WHITE, foot=8, seed=5); [lattice(cx + x - 14, g - 42, 28, 24, k, lit=False, wood=GREY) for x, k in ((-92, 'ice'), (92, 'round'))]; o(cx, g - 32, 38, 38, WHITE[4]); b(cx - 38, g - 32, 76, 32, WHITE[4]); moon(cx, g - 28, 30, lit=False)
     px = kit.im.load(); [px.__setitem__((x, y), (0, 0, 0, 0)) for y in range(g - 57, g + 3) for x in range(cx - 29, cx + 30) if math.hypot(x - cx, y - g + 28) < 29.5]; b(cx - 12, g + 1, 25, 3, MARBLE[4])
     for a, w in ((-81, 88), (81, 88)): roof(cx + a, g - 58, w, 13, 'grey', .96, 3, crest=None, tails=False, beasts=0, bells=False, col=5)
-    roof(cx, g - 66, 104, 20, 'grey', .70, 9, crest='plum', beasts=1); keep('h_moongate', cx, g)
+    roof(cx, g - 66, 104, 20, 'grey', .70, 9, crest='plum', beasts=1); keep('h_moonwall', cx, g)
 
 
 def h_stall(name, tiles, goods, seed, col):
@@ -432,7 +432,7 @@ def masks(cx, y):
     for i, c in enumerate((('8a2430', 'd8402f'), ('d8cfc8', 'fffaf0'), ('1c6563', '5fb68c'), ('a9601f', 'f2bd4e'))): x = cx - 33 + i * 22; o(x, y - 11, 8, 10, c[0]); o(x - .8, y - 12, 7, 9, c[1]); [b(x + s * 3 - 1, y - 14, 3, 2, INK) for s in (-1, 1)]; b(x - 3, y - 6, 6, 1, INK); o(x, y - 19, 2, 2, GILT[4]); [put(x + s * 5, y - 9, 'e2694a') for s in (-1, 1)]
 
 
-HOUSES = {'mansion': mansion, 'bao': s_bao, 'hua': s_hua, 'lian': s_lian, 'gu': s_gu, 'dou': s_dou, 'yushan': s_yushan, 'cha': s_cha, 'records': h_records, 'pagoda': h_pagoda, 'paifang': h_paifang, 'theatre': h_theatre, 'bridge': h_bridge, 'bridge2': lambda: h_bridge('h_bridge2', 'rose', 'plum', False), 'moongate': h_moongate,
+HOUSES = {'mansion': mansion, 'bao': s_bao, 'hua': s_hua, 'lian': s_lian, 'gu': s_gu, 'dou': s_dou, 'yushan': s_yushan, 'cha': s_cha, 'records': h_records, 'pagoda': h_pagoda, 'paifang': h_paifang, 'theatre': h_theatre, 'bridge': h_bridge, 'bridge2': lambda: h_bridge('h_bridge2', 'rose', 'plum', False), 'moonwall': h_moonwall,
           'home1': lambda: home('h_home1', 176, 104, RED, 'rose', 51, ((-40, 52),)), 'home2': lambda: home('h_home2', 150, 92, AMBER, 'jade', 62, ((44, 44),)), 'home3': lambda: home('h_home3', 190, 112, BLUE, 'grey', 73, ((-56, 56), (30, 40))), 'home4': lambda: home('h_home4', 132, 84, PLUM, 'plum', 84),
           'river1': lambda: stilt('h_river1', 3, 42, 'grey', RED, 2, 'plum', (BLUE, ROSE)), 'river2': lambda: stilt('h_river2', 4, 38, 'rose', DARKWOOD, 5, 'pearl'), 'river3': lambda: stilt('h_river3', 3, 40, 'jade', RED, 8, 'gourd', None, False), 'river4': lambda: stilt('h_river4', 3, 38, 'plum', JADE, 3, 'pearl', (AMBER, PLUM, JADE)), 'river5': lambda: stilt('h_river5', 2, 44, 'amber', RED, 6, 'plum'), 'river6': lambda: stilt('h_river6', 3, 40, 'rose', BLUE, 9, 'plum', None, False),
           'fruit': lambda: h_stall('h_fruit', 'jade', fruit, 1, RED), 'dumpling': lambda: h_stall('h_dumpling', 'amber', dumplings, 2, BLUE), 'kite': lambda: h_stall('h_kite', 'blue', kites, 3, AMBER), 'mask': lambda: h_stall('h_mask', 'rose', masks, 4, PLUM)}

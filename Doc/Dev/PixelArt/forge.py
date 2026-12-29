@@ -19,10 +19,11 @@ class _Light(ctypes.Structure): _fields_ = [(n, ctypes.c_float) for n in ('lx', 
 class _Cell(ctypes.Structure): _fields_ = [(n, ctypes.c_float) for n in ('h', 'nx', 'ny', 'nz', 'u', 's', 'tx', 'ty', 'tz')] + [('ramp', ctypes.c_int)]
 
 
-def _load(file='forge.c'):
-    source = os.path.join(HERE, file); key = hashlib.sha1(open(source, 'rb').read()).hexdigest()[:12]; made = os.path.join(tempfile.gettempdir(), f'fm_{file[:-2]}_{key}.so')
+def _load(file='forge.c', exact=False):
+    """exact: no short cuts in the arithmetic. Whoever makes noise out of the last digits of a sine sees the seams of its cells otherwise."""
+    source = os.path.join(HERE, file); key = hashlib.sha1(open(source, 'rb').read()).hexdigest()[:12] + 'x' * exact; made = os.path.join(tempfile.gettempdir(), f'fm_{file[:-2]}_{key}.so')
     if not os.path.exists(made):
-        part = f'{made}.{os.getpid()}'; subprocess.run([os.environ.get('CC', 'cc'), '-O3', '-ffast-math', '-shared', '-fPIC', '-o', part, source, '-lm'], check=True); os.replace(part, made)
+        part = f'{made}.{os.getpid()}'; subprocess.run([os.environ.get('CC', 'cc'), '-O3', *(('-ffp-contract=off',) if exact else ('-ffast-math',)), '-shared', '-fPIC', '-o', part, source, '-lm'], check=True); os.replace(part, made)
     return ctypes.CDLL(made)
 
 

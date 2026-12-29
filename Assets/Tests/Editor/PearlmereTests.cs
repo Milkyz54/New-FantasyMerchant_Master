@@ -474,7 +474,7 @@ namespace FantasyMerchant.Tests.Editor
                 var at = home;
                 foreach (var to in PearlStory.Steps.SelectMany(Cast).Where(one => one.Id == id && !PearlMap.InHall(one.At)).Select(one => one.At).Append(home).Append(PearlMap.Landing).Append(PearlMap.OldStreet))
                 {
-                    var way = PearlWays.Find(at, to);
+                    var way = PearlLand.Own.Ways.Find(at, to);
                     Assert.AreEqual(to, way[^1], $"{id} never gets to {to}");
                     if (way.Length > 1) round++;
                     var from = at;
