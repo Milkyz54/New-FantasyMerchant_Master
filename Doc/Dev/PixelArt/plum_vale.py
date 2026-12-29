@@ -1,20 +1,35 @@
-"""The 108 x 71 trading district, with a central plaza and four river crossings."""
+"""The 160 x 71 trading district, with a central plaza and four river crossings."""
 from plum import *
 random.seed(1496)
-W,H=2592,1704
+W,H=3840,1704
 k.begin(W,H)
-tile('t_grass',0,0,W,H)
+# Use the same noise, blade ramp and small flowers as the hero's yard.
+from grounds import Ground, MEADOW
+def meadow():
+    # Work in strips to limit the noise fields held by the compiler.
+    for top in range(0,H,288):
+        g=Ground('plum',W//24,12,1496+top)
+        patch=Image.new('RGB',(W,g.H))
+        px=patch.load()
+        for y in range(g.H):
+            for x in range(W):px[x,y]=g.grass(x,y,y*W+x,MEADOW)
+        g.lawn(patch,bytearray([1])*(W*g.H),MEADOW,dense=.69)
+        g.daisies(patch,3200,lambda i:True)
+        g.blossoms(patch,118,lambda i:True)
+        k.im.paste(patch,(0,top))
+meadow()
+random.seed(1496)
 streets=(350,786,1026,1370)
-lanes=(240,720,1176,1416,1896,2352)
+lanes=(240,720,1176,1416,1896,2352,2700,3160,3620)
 def landscape(x,y):
     return not (804<x<1788 and 546<y<1140 or min(abs(y-j) for j in streets)<54 or
                 min(abs(x-j) for j in lanes)<53 or 432<x<688 or 1510<x<2250 and 445<y<733)
-jade.garden(W,H,lambda x,y:True)
-for _ in range(2400):
+
+for _ in range(3750):
     x,y=R(0,W),R(0,H)
     if landscape(x,y):stamp(random.choice(['tallgrass','bush0','tallgrass','rock1','bush1','tallgrass']),x,y)
 for x in lanes:tile('t_street',x-36,348,72,1023)
-for y in streets:tile('t_street',118,y-40,2356,80)
+for y in streets:tile('t_street',118,y-40,3596,80)
 def cliff(x,y):
     jade.ledge(x,y,stamp)
 for x in lanes:
@@ -22,7 +37,7 @@ for x in lanes:
         if min(abs(v-y) for v in streets)>43:
             for a in (x-36,x+36):jade.verge(a,y,True)
 for y in streets:
-    for x in range(118,2470,4):
+    for x in range(118,3714,4):
         if min(abs(v-x) for v in lanes)>36:
             for a in (y-40,y+40):jade.verge(x,a)
 for x in range(0,W+30,34):
@@ -65,42 +80,30 @@ for j in range(220):
     y=590+int(140*math.sin(a))
     x=1970+int(184*math.cos(a)+11*math.cos(y/32))
     if y<735:stamp(random.choice(['rock1','tallgrass','bush0']),x,y,R(10,29))
-for y in streets:
-    for x in range(429,685,8):
-        b(x,y-41,8,82,'462627')
-        b(x,y-40,7,80,random.choice(['ac592f','b87242','c48148']))
-        b(x,y-39,1,78,'e7a960')
-    for v in (y-42,y+42):
-        b(428,v-11,256,13,'61211f')
-        b(428,v-9,256,5,'b5351f')
-        b(428,v-12,256,2,'ffbd58')
-        for x in range(430,687,31):
-            post(x,v-19,20)
-            if (x-430)%124==0:lamp(x+4,v-27)
 for x in range(4,W,42):
     if abs(x-555)>124:stamp(random.choice(['grand0','willow']),x,1559+R(0,130),85)
 for y in range(140,1500,48):
-    for x in (43,2536):
+    for x in (43,3796):
         stamp(random.choice(['grand0','willow']),x,y,105)
 for y in streets:
-    for x in range(140,2446,97):
-        if not landscape(x,y+68) or x<475 or 1970<x<2352:continue
+    for x in range(140,3690,97):
+        if min(abs(x-u) for u in lanes)<100 or not landscape(x,y+68) or x<475 or 1970<x<2352:continue
         stamp('bench',x,y+68)
         stamp('bush1',x-31,y+70)
         lamp(x+34,y+48)
 for x in lanes:
     for y in range(442,1360,80):
-        if x!=2352 and landscape(x-69,y) and not (x==2352 and y>1080):
-            stamp('willow',x-82,y,78)
+        if x!=2352 and landscape(x-69,y) and min(abs(y-j) for j in streets)>62:
+            stamp('willow',x-96,y,78)
             stamp('bush0',x-59,y+7)
             stamp('lamp',x+51,y)
             glow(x+51,y-38,51)
 for x,y in [(180,565),(800,620),(1207,1517),(1456,1503),(135,1230),(2296,546),(2247,880),(1880,1516)]:
     for j in range(6):stamp('willow',x+R(-65,65),y+R(0,30),R(69,100))
 for x in range(906,1590,82):stamp('willow',x,516+R(0,19),82)
-for x in (240,720,1176,1416,1896,2352):
+for x in (240,720,1176,1416,1896,2352,2700,3160,3620):
     for y in (350,1370):
-        if x in (240,1416,2352):continue
+        if x in (240,1416,2352) or x>2400:continue
         for s in (-1,1):
             post(x+s*57-4,y-100,56)
             lamp(x+s*47,y-71)
@@ -128,12 +131,7 @@ for x in (1176,1416):
         for u in (-46,46):stamp('lamp',x+u,v)
 for x in range(845,1774,75):
     if min(abs(x-1176),abs(x-1416))>75:stamp('willow',x,1144,81)
-# Gilded footbridge caps and grouped willows at the banks.
-for y in streets:
-    for side in (415,694):
-        for v in (y-37,y+78):
-            post(side-4,v-37,40)
-            lamp(side,v-43)
+# Recess the benches outside the traversable lanes.
 for x in (1176,1416):
     stamp('bench',x,552)
     stamp('bush0',x,558)

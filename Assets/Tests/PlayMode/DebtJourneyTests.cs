@@ -401,10 +401,43 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.AreNotEqual(prev,first.anchoredPosition);
                     Vector2 foot=Vector2.Scale(first.anchoredPosition,new Vector2(.25f,-.25f))-new Vector2(816,564);
                     Assert.False((bool)type.GetMethod("Free",flags).Invoke(scene,new object[]{foot}));
+                    // Large deltas must not jump barriers, even when the far endpoint is legal.
+                    Vector2 Sweep(Vector2 from,Vector2 delta)
+                    {
+                        var offset=new Vector2(816,564);
+                        location.SetValue(scene,from-offset);
+                        type.GetMethod("Step",flags).Invoke(scene,new object[]{delta});
+                        return (Vector2)location.GetValue(scene)+offset;
+                    }
+                    var pedestrian=foot+new Vector2(816,564);
+                    Assert.GreaterOrEqual(Sweep(pedestrian+Vector2.right*28,Vector2.left*72).x,pedestrian.x+20);
+                    Assert.LessOrEqual(Sweep(new Vector2(555,350),new Vector2(0,436)).y,371,"River");
+                    Assert.LessOrEqual(Sweep(new Vector2(1896,350),new Vector2(0,436)).y,432,"Pond");
+                    Assert.GreaterOrEqual(Sweep(new Vector2(3030,786),new Vector2(0,-436)).y,756,"Villa and trees");
+                    Assert.GreaterOrEqual(Sweep(new Vector2(3060,350),new Vector2(0,-280)).y,320,"Ridge");
+                    Assert.LessOrEqual(Sweep(new Vector2(1176,420),new Vector2(0,366)).y,527,"Bench");
+                    Assert.LessOrEqual(Sweep(new Vector2(1180,812),new Vector2(96,0)).x,1206,"Jun");
+                    Assert.AreEqual(3650,Sweep(new Vector2(150,1370),new Vector2(3500,0)).x,.5f,"Unbroken route to eastern homes");
                     Assert.Greater(scene.GetComponent<AudioSource>().volume,0);
                     Assert.IsNotNull(GameObject.Find("FlowerBoat0"));
                     var tree=GameObject.Find("WindTree0").transform;
                     var angle=tree.localRotation;
+                    LookAt(3060,350);
+                    yield return Picture("FiveGovernors");
+                    LookAt(3030,786);
+                    yield return Picture("EastVillas");
+                    // Enter all additional residences, especially the first one after the reserved lantern ID.
+                    var addresses=(Vector2[])type.GetField("Homes",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+                    Assert.AreEqual(31,addresses.Length);
+                    for(int house=14;house<addresses.Length;house++)
+                    {
+                        LookAt((int)addresses[house].x,(int)addresses[house].y+23);
+                        type.GetMethod("UseNearby",flags).Invoke(scene,null);
+                        Assert.AreEqual(house+10,type.GetField("room",flags).GetValue(scene));
+                        Assert.IsNotNull(GameObject.Find("Resident"));
+                        Click("Exit");
+                        yield return null;
+                    }
                     LookAt(1296,1029);
                     yield return Picture("LowerMarket");
                     LookAt(966,340);

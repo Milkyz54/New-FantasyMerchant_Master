@@ -85,6 +85,8 @@ namespace FantasyMerchant.UI
 
         private void Build()
         {
+            weather=FindFirstObjectByType<FantasyMerchant.Environment.WeatherSystem>();
+            seasons=FindFirstObjectByType<FantasyMerchant.Environment.SeasonSystem>();
             Stretch(Box(transform,"Night",new Color(.09f,.06f,.14f)).rectTransform);
             stage=Node(transform,"Stage");
             stage.anchorMin=stage.anchorMax=stage.pivot=new Vector2(.5f,.5f);
