@@ -37,6 +37,11 @@ namespace FantasyMerchant.Sea
         private static SeaSpot nearest;
         private static int looked = -1;
 
+        /// <summary>Somebody the story waits for: E is for them rather than for whoever else stands as near.</summary>
+        public bool Wanted { get; set; }
+
+        private int Rank => Wanted ? weight + 1 : weight;
+
         /// <summary>E is for this one now: the weightiest within reach and, among equals, the one whose feet are nearest. The prompts hang at different heights, so their own distance would not tell.</summary>
         public bool Near => isActiveAndEnabled && SeaNow.Free && Nearest() == this && (open == null || open());
 
@@ -52,7 +57,7 @@ namespace FantasyMerchant.Sea
             foreach (var one in All)
             {
                 float away = Vector2.Distance(at, one.transform.position);
-                if (away > one.reach || nearest && (one.weight < nearest.weight || one.weight == nearest.weight && away >= far) || one.open != null && !one.open()) continue;
+                if (away > one.reach || nearest && (one.Rank < nearest.Rank || one.Rank == nearest.Rank && away >= far) || one.open != null && !one.open()) continue;
                 (nearest, far) = (one, away);
             }
             return nearest;

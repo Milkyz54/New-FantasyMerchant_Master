@@ -145,7 +145,8 @@ namespace FantasyMerchant.Pearlmere
             return Mathf.Max(0, PearlRules.Purse(power) - spent);
         }
 
-        public bool Buys(string id, int price, int day, int power) => price > 0 && Sold(id, day) < PearlRules.MostOfAKind && price <= Left(day, power);
+        /// <summary>How many more of these Ottoline takes: ten of a kind, for as long as her gold lasts.</summary>
+        public int Takes(string id, int price, int day, int power) => price <= 0 ? 0 : Mathf.Max(0, Mathf.Min(PearlRules.MostOfAKind - Sold(id, day), Left(day, power) / price));
 
         public void Sell(string id, int price, int day)
         {

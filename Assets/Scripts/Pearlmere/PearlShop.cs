@@ -36,26 +36,30 @@ namespace FantasyMerchant.Pearlmere
             {
                 if (slot.quantity <= 0 || found.Exists(one => one.Id == slot.itemId)) continue;
                 if (!ItemDatabase.TryGetItem(slot.itemId, out var item) || item.category != Harvest) continue;
-                if (ItemDatabase.GetSuggestedSellPrice(slot.itemId) is > 0 and var price) found.Add((slot.itemId, Count(slot.itemId), PearlRules.Pays(price)));
+                if (Price(slot.itemId) is > 0 and var price) found.Add((slot.itemId, Count(slot.itemId), price));
             }
             found.Sort((a, b) => b.Price.CompareTo(a.Price));
             return found;
         }
 
-        public static bool TrySell(string id)
+        /// <summary>What she pays for one of them.</summary>
+        public static int Price(string id) => PearlRules.Pays(ItemDatabase.GetSuggestedSellPrice(id));
+
+        /// <summary>How many of those in the bag she takes now.</summary>
+        public static int Takes(string id, int price) => Mathf.Min(Count(id), SeaSaveBridge.Now.Pearl.Takes(id, price, SeaSaveBridge.Day, SeaNow.Power));
+
+        public static bool TrySell(string id, int amount = 1)
         {
-            var log = SeaSaveBridge.Now.Pearl;
-            int day = SeaSaveBridge.Day, power = SeaNow.Power;
             var bag = HeroInventorySystem.Instance;
             var ledger = Purse;
-            if (!bag || !ledger || Count(id) < 1 || !ItemDatabase.TryGetItem(id, out var item) || item.category != Harvest) return false;
-            int price = PearlRules.Pays(ItemDatabase.GetSuggestedSellPrice(id));
-            if (!log.Buys(id, price, day, power)) return false;
+            if (!bag || !ledger || !ItemDatabase.TryGetItem(id, out var item) || item.category != Harvest) return false;
+            int price = Price(id);
+            if (amount < 1 || amount > Takes(id, price)) return false;
             string hero = Hero;
-            var command = SellCommandIdCache.GetOrCreate(Owner, hero + "|" + id + "|1|" + price);
-            bool sold = GuardedSaleRules.TryCommit(Owner, command, SellCommandIdCache.CurrentDayIndex(), price, () => bag.TryRemoveItem(hero, id, 1), ledger, NpcShopHeroBagSellBridge.ReplayOwner, id, 1, out int gold, out bool again);
+            var command = SellCommandIdCache.GetOrCreate(Owner, hero + "|" + id + "|" + amount + "|" + price);
+            bool sold = GuardedSaleRules.TryCommit(Owner, command, SellCommandIdCache.CurrentDayIndex(), (long)price * amount, () => bag.TryRemoveItem(hero, id, amount), ledger, NpcShopHeroBagSellBridge.ReplayOwner, id, amount, out int gold, out bool again);
             if (!sold || again) return sold;
-            log.Sell(id, price, day);
+            for (int i = 0; i < amount; i++) SeaSaveBridge.Now.Pearl.Sell(id, price, SeaSaveBridge.Day);
             MerchantExpSaleBridge.OnSaleGoldEarned(gold);
             HeroInventorySaveBridge.CaptureAndSave();
             SoundHost.Noise("coins_in", .6f);
@@ -129,69 +133,147 @@ namespace FantasyMerchant.Pearlmere
         }
     }
 
-    /// <summary>Ottoline's counter: left what she buys, right what she sells.</summary>
+    /// <summary>
+    /// Ottoline's counter. She sits over it with her purse, so one sees what she still can pay; on the left goes what the hero brought, one or all of a
+    /// kind, with a pearl for each of the ten she takes; on the right stands what she has for a house.
+    /// </summary>
     public sealed class PearlShop : PearlPanel
     {
-        private const int Rows = 6;
+        private const int Rows = 5;
+        private readonly List<string> kinds = new();
         private int page;
 
         public static void Browse() => Open<PearlShop>().Draw();
 
         private void Draw()
         {
+            Window(PearlWords.Shop, 1376f, 800f);
             var log = SeaSaveBridge.Now.Pearl;
-            int day = SeaSaveBridge.Day, power = SeaNow.Power, left = log.Left(day, power);
-            Window(PearlWords.Shop, 1360f, 740f);
-            Picture(Card, PearlArt.Get("mer_ottoline"), 40f, 10f, 130f, 120f, 2);
-            Put(left > 0 ? string.Format(PearlWords.Purse, left) : PearlWords.Empty, 180f, 80f, 1000f, 36f, 24, InkGold, TextAnchor.MiddleCenter);
-            Put(PearlWords.Buys, 60f, 126f, 600f, 40f, HeadText, Ink);
-            var bag = PearlMarket.InBag();
-            if (bag.Count == 0) Put(PearlWords.NothingGrown, 60f, 190f, 640f, 60f, 24, InkSoft);
-            int pages = Mathf.Max(1, (bag.Count + Rows - 1) / Rows);
-            page = Mathf.Clamp(page, 0, pages - 1);
-            for (int i = 0; i < Rows && page * Rows + i < bag.Count; i++)
+            int day = SeaSaveBridge.Day, most = PearlRules.Purse(SeaNow.Power), left = log.Left(day, SeaNow.Power);
+            Counter(left, most);
+            Harvest(log, day);
+            for (int i = 0; i < 9; i++) PearlSkin.Piece(Card, "string", 834f, 226f + i * 48f);
+            PearlSkin.Piece(Card, "drop", 824f, 658f);
+            House();
+            Button(PearlWords.Back, 1100f, 690f, 220f, 60f, "shell", Shut);
+        }
+
+        private void Counter(int left, int most)
+        {
+            PearlSkin.Piece(Card, "shelf", 48f, 46f);
+            PearlSkin.Piece(Card, "medal", 62f, 46f);
+            Picture(Card, PearlArt.Get("mer_ottoline"), 76f, 60f, 140f, 140f, 2);
+            At(PearlSkin.Frame(Card, "Say", "say"), 262f, 64f, 510f, 130f);
+            PearlSkin.Piece(Card, "tail", 232f, 150f);
+            Put(left > 0 ? PearlWords.Offer : PearlWords.Empty, 288f, 70f, 460f, 118f, HeadText, PearlSkin.Ink);
+            var purse = PearlSkin.Frame(Card, "Purse", "deep");
+            At(purse, 988f, 58f, 332f, 144f);
+            PearlSkin.Piece(purse.transform, "purse", 20f, 34f);
+            At(Label(purse.transform, "Whose", PearlWords.HerPurse, BodyText, PearlSkin.Gold), 120f, 16f, 192f, 26f);
+            At(Label(purse.transform, "Gold", $"{left:N0} / {most:N0} G", HeadText, PearlSkin.Cream), 120f, 42f, 200f, 38f);
+            var groove = PearlSkin.Frame(purse.transform, "Bar", "groove");
+            At(groove, 120f, 88f, 192f, 36f);
+            float full = Mathf.Round(176f * left / Mathf.Max(1, most) * .5f) * 2f;
+            if (left > 0) At(PearlSkin.Frame(groove.transform, "Left", "fill"), 8f, 8f, Mathf.Max(20f, full), 20f);
+        }
+
+        private void Harvest(PearlLog log, int day)
+        {
+            Head(PearlWords.SellHead, 60f, 760f, "head_sea");
+            // Whatever is sold out keeps its row while the window is open: a second click must not meet the next harvest.
+            foreach (var one in PearlMarket.InBag()) if (!kinds.Contains(one.Id)) kinds.Add(one.Id);
+            if (kinds.Count == 0)
             {
-                var (id, count, price) = bag[page * Rows + i];
-                float y = 176f + i * 74f;
-                var row = Frame(Card, id, Skin.Card);
-                At(row, 60f, y, 700f, 68f);
-                At(Icon(row.transform, "Icon", WorldArt.Get("i_" + id)), 12f, 8f, 52f, 52f);
-                At(Label(row.transform, "Name", ItemDatabase.GetItemDisplayName(id) + "  ×" + count, 24, Ink), 76f, 8f, 270f, 50f);
-                At(Label(row.transform, "Price", price + " G", 24, InkGold, TextAnchor.MiddleRight), 340f, 8f, 90f, 50f);
-                At(Label(row.transform, "Sold", string.Format(PearlWords.OfTen, log.Sold(id, day)), SmallText, InkSoft, TextAnchor.MiddleRight), 436f, 8f, 100f, 50f);
-                var sell = Press(row.transform, "Sell", PearlWords.Sell, Skin.Green, 22);
-                At(sell, 550f, 8f, 138f, 52f);
-                sell.interactable = log.Buys(id, price, day, power);
-                sell.onClick.AddListener(() =>
-                {
-                    PearlMarket.TrySell(id);
-                    Draw();
-                });
+                Nothing();
+                return;
             }
-            if (pages > 1) Button((page + 1) + " / " + pages, 300f, 640f, 220f, 56f, Skin.Wood, () => { page = (page + 1) % pages; Draw(); });
-            Put(PearlWords.Sells, 800f, 126f, 300f, 40f, HeadText, Ink);
-            Put(PearlWords.ForHouse, 1080f, 130f, 220f, 36f, SmallText, InkSoft, TextAnchor.MiddleRight);
+            Put(PearlWords.Pays, 320f, 280f, 130f, 26f, SmallText, PearlSkin.Soft, TextAnchor.MiddleCenter);
+            Put(PearlWords.TakenToday, 446f, 280f, 124f, 26f, SmallText, PearlSkin.Soft, TextAnchor.MiddleCenter);
+            int pages = (kinds.Count + Rows - 1) / Rows;
+            page = Mathf.Clamp(page, 0, pages - 1);
+            for (int i = 0; i < Rows && page * Rows + i < kinds.Count; i++)
+            {
+                string id = kinds[page * Rows + i];
+                int count = PearlMarket.Count(id), price = PearlMarket.Price(id), sold = log.Sold(id, day), takes = PearlMarket.Takes(id, price);
+                var row = PearlSkin.Frame(Card, id, takes > 0 ? "card" : "card_off");
+                At(row, 60f, 308f + i * 76f, 760f, 70f);
+                PearlSkin.Piece(row.transform, "bubble", 6f, 3f);
+                Picture(row.transform, WorldArt.Get("i_" + id), 14f, 11f, 48f, 48f, 2);
+                At(Label(row.transform, "Name", ItemDatabase.GetItemDisplayName(id), HeadText, takes > 0 ? PearlSkin.Ink : PearlSkin.Soft), 80f, 4f, 196f, 36f);
+                At(Label(row.transform, "Have", string.Format(PearlWords.Have, count), SmallText, PearlSkin.Soft), 80f, 40f, 196f, 24f);
+                Coins(row.transform, price, 278f, 14f, PearlSkin.Price);
+                for (int k = 0; k < PearlRules.MostOfAKind; k++) PearlSkin.Piece(row.transform, k < sold ? "full" : "free", 396f + k % 5 * 20f, 15f + k / 5 * 20f);
+                Give(row.transform, "Sell", PearlWords.Sell, 508f, 116f, id, takes > 0 ? 1 : 0);
+                // All of them, or as many as she takes: then the button says how many that is.
+                bool some = takes > 1 && takes < count;
+                Give(row.transform, "SellAll", some ? string.Format(PearlWords.SellSome, takes) : PearlWords.SellAll, 630f, 124f, id, some || takes == count ? takes : 0);
+            }
+            if (pages > 1) Button((page + 1) + " / " + pages, 330f, 690f, 220f, 60f, "shell", () => { page = (page + 1) % pages; Draw(); });
+        }
+
+        private void Give(Transform row, string name, string words, float x, float w, string id, int amount)
+        {
+            var button = PearlSkin.Press(row, name, words, "sea", HeadText, amount > 0);
+            At(button, x, 6f, w, 58f);
+            button.onClick.AddListener(() =>
+            {
+                PearlMarket.TrySell(id, amount);
+                Draw();
+            });
+        }
+
+        // An empty bag: what she would like to see in it.
+        private void Nothing()
+        {
+            string[] wanted = { "Tomato", "Grape", "Apple", "StarMelon", "MagicFruit" };
+            for (int i = 0; i < wanted.Length; i++)
+            {
+                float x = 260f + i * 74f, y = 372f + (i % 2) * 22f;
+                PearlSkin.Piece(Card, "bubble", x, y);
+                Picture(Card, WorldArt.Get("i_" + wanted[i]), x + 8f, y + 8f, 48f, 48f, 2);
+            }
+            Put(PearlWords.NothingGrown, 80f, 476f, 720f, 44f, HeadText, PearlSkin.Ink, TextAnchor.MiddleCenter);
+            Put(PearlWords.Bring, 120f, 524f, 640f, 56f, BodyText, PearlSkin.Soft, TextAnchor.UpperCenter);
+        }
+
+        private void House()
+        {
+            Head(PearlWords.ForHouse, 872f, 448f, "head_coral");
             var home = HouseDecorationSystem.Instance;
             var purse = PearlMarket.Purse;
             for (int i = 0; i < PearlMarket.Furniture.Length; i++)
             {
                 var (id, price) = PearlMarket.Furniture[i];
-                var row = Frame(Card, id, Skin.Card);
-                At(row, 800f, 176f + i * 148f, 500f, 138f);
-                Picture(row.transform, WorldArt.Get("furn_" + id), 14f, 8f, 130f, 122f);
-                string name = home && home.TryGetDefinition(id, out var known) ? known.nameEn : id;
-                At(Label(row.transform, "Name", name, 26, Ink), 160f, 16f, 320f, 40f);
-                At(Label(row.transform, "Price", price + " G", 24, InkGold), 160f, 70f, 120f, 46f);
-                var buy = Press(row.transform, "Buy", PearlWords.Buy, Skin.Green, 24);
-                At(buy, 300f, 66f, 180f, 56f);
-                buy.interactable = home && purse && purse.Gold >= price;
+                bool may = home && purse && purse.Gold >= price;
+                var row = PearlSkin.Frame(Card, id, "card");
+                At(row, 872f, 286f + i * 134f, 448f, 128f);
+                PearlSkin.Piece(row.transform, "niche", 4f, 2f);
+                if (WorldArt.Get("furn_" + id) is { } art) At(Icon(row.transform, "Picture", art), 76f - art.rect.width, 110f - art.rect.height * 2f, art.rect.width * 2f, art.rect.height * 2f);
+                At(Label(row.transform, "Name", home && home.TryGetDefinition(id, out var known) ? known.nameEn : id, HeadText, PearlSkin.Ink), 164f, 6f, 276f, 38f);
+                if (!may) At(Label(row.transform, "Short", PearlWords.NoGold, SmallText, PearlSkin.Red), 164f, 42f, 276f, 24f);
+                Coins(row.transform, price, 164f, 70f, may ? PearlSkin.Price : PearlSkin.Red);
+                var buy = PearlSkin.Press(row.transform, "Buy", PearlWords.Buy, "coral", HeadText, may);
+                At(buy, 298f, 62f, 142f, 60f);
                 buy.onClick.AddListener(() =>
                 {
                     if (PearlMarket.TryBuy(id, price)) UIManager.Instance?.ShowGlobalStatus(PearlWords.ToHouse);
                     Draw();
                 });
             }
-            Button(PearlWords.Back, 960f, 640f, 220f, 56f, Skin.Wood, Shut);
+            Put(PearlWords.YourGold, 876f, 688f, 214f, 26f, SmallText, PearlSkin.Soft);
+            if (purse) Coins(Card, purse.Gold, 876f, 712f, PearlSkin.Price);
+        }
+
+        private void Head(string words, float x, float w, string part)
+        {
+            At(PearlSkin.Frame(Card, "Head", part), x, 226f, w, 52f);
+            PixelUiInk.Shade(Put(words, x + 58f, 228f, w - 116f, 42f, HeadText, PearlSkin.Cream, TextAnchor.MiddleCenter));
+        }
+
+        private static void Coins(Transform on, int gold, float x, float y, Color color)
+        {
+            At(Icon(on, "Coin", PixelUi.Picture("coin")), x, y + 7f, 28f, 28f);
+            At(Label(on, "Price", $"{gold:N0} G", HeadText, color), x + 34f, y, 130f, 42f);
         }
     }
 }

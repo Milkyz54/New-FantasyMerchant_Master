@@ -182,7 +182,7 @@ namespace FantasyMerchant.Pearlmere
     /// <summary>The Sea Gate opens after four hundred years, and the city behind it lights its windows, from the near ones to the palace.</summary>
     internal sealed class GateScene : PearlScene
     {
-        private Actor night, day, farDim, farLit, palaceDim, palaceLit, midDim, midLit, nearDim, nearLit, shut, open, beam, crown, she, hero, manta;
+        private Actor night, day, farDim, farLit, palaceDim, palaceLit, midDim, midLit, nearDim, nearLit, shut, arch, open, beam, crown, she, hero, manta;
         private readonly List<School> schools = new();
         private readonly List<(Actor One, Actor Light, float X, float Start)> lanterns = new();
         private readonly List<Actor> shafts = new();
@@ -220,6 +220,7 @@ namespace FantasyMerchant.Pearlmere
             schools.Add(new School(this, 4, 8, 210f, -160f, 58f, 23));
             beam = Glow(320f, 230f, 1f, new Color(.42f, .52f, .48f, 1f));
             shut = Put("h_gate", 320f, 318f);
+            arch = Put("h_gate_arch", 320f, 318f);
             open = Put("h_gate_open", 320f, 318f);
             she = Put("mer_nerissa", 296f, 316f);
             hero = Hero("_back", 340f, 318f);
@@ -268,10 +269,13 @@ namespace FantasyMerchant.Pearlmere
             bool isOpen = t > 2.2f;
             float size = 1f + 3.2f * into * into, gone = 1f - Soft(t, 4.4f, 5.3f), y0 = 318f + 230f * into * into;
             shut.Shown = !isOpen;
-            open.Shown = isOpen && gone > 0f;
-            open.Size = size;
-            open.At(320f, y0);
-            open.Alpha = gone;
+            foreach (var part in new[] { arch, open })
+            {
+                part.Shown = isOpen && gone > 0f;
+                part.Size = size;
+                part.At(320f, y0);
+                part.Alpha = gone;
+            }
             beam.Size = 1f + 6f * Soft(t, 2.2f, 4f);
             beam.Alpha = Soft(t, 2.2f, 3f) * (1f - Soft(t, 4f, 6f));
             beam.At(320f, 236f);

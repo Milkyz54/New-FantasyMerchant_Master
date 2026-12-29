@@ -72,7 +72,7 @@ namespace FantasyMerchant.Pearlmere
         private void Lay()
         {
             var canvas = Overlay(transform, "Song", Order);
-            var board = Frame(canvas.transform, "Board", Skin.Night);
+            var board = PearlSkin.Frame(canvas.transform, "Board", "deep");
             board.raycastTarget = false;
             var rt = board.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, 0f);
@@ -82,7 +82,7 @@ namespace FantasyMerchant.Pearlmere
             At(words, 30f, 16f, Wide - 60f, 32f);
             lights = Node(rt, "Lights");
             At(lights, 0f, 50f, Wide, 56f);
-            var groove = Frame(rt, "Bar", Skin.Groove);
+            var groove = PearlSkin.Frame(rt, "Bar", "groove");
             groove.raycastTarget = false;
             At(groove, BarLeft, BarTop, BarWide, BarHigh);
             green = Frame(groove.transform, "Green", Skin.Fill);

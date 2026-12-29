@@ -2,17 +2,21 @@ using System;
 using System.Collections.Generic;
 using FantasyMerchant.Player;
 using FantasyMerchant.Sea;
+using FantasyMerchant.UI;
 using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.Pearlmere
 {
-    /// <summary>One of the people of Pearlmere. They float where they live, look at whoever comes near, and swim to where the story wants them.</summary>
+    /// <summary>
+    /// One of the people of Pearlmere. They float where they live, look at whoever comes near, and swim to where the story wants them: round the houses,
+    /// not through them. Nobody walks through them either (<see cref="WorldBody"/>); whoever swims beside the hero makes way.
+    /// </summary>
     public sealed class PearlFolk : MonoBehaviour
     {
         /// <summary>How much a person weighs when E could be for several.</summary>
         public const int Weight = 30;
-        private const float Stroll = 1.15f, Swim = 5.2f;
+        private const float Stroll = 1.15f, Swim = 5.2f, Dodge = 8.5f, Berth = 1.05f, Patience = 2f;
         private SpriteRenderer picture;
         private Sprite[] idle;
         private SeaSpot spot;
@@ -22,6 +26,9 @@ namespace FantasyMerchant.Pearlmere
         private Transform follows;
         private Vector2 home;
         private System.Random dice;
+        private WorldBody body;
+        private Vector2[] round = Array.Empty<Vector2>();
+        private float look, pressed, side, bend, held, hurry;
 
         public string Id { get; private set; }
         public string Art { get; private set; }
@@ -40,6 +47,8 @@ namespace FantasyMerchant.Pearlmere
             (one.Id, one.Art, one.home, one.roam) = (id, art, at, roam);
             one.picture = one.GetComponent<SpriteRenderer>();
             one.idle = PearlArt.Frames("mer_" + art);
+            WorldBody.On(one.gameObject, "npc_mer", one.picture.sprite ? one.picture.sprite.bounds.size.x : 1.6f);
+            one.TryGetComponent(out one.body);
             one.dice = new System.Random(StableHash(id));
             one.phase = one.Between(0f, 9f);
             one.wait = one.Between(1f, 6f);
@@ -64,9 +73,21 @@ namespace FantasyMerchant.Pearlmere
             roam = around;
             Show(true);
             if ((at - At).sqrMagnitude < .05f) return;
-            Vector2 from = At - at;
-            if (from.magnitude > 15f) At = at + from.normalized * 9f;
-            Go(dash ? Swim * 1.7f : Swim, null, at);
+            var through = PearlWays.Find(At, at);
+            float left = 0f;
+            for (int i = through.Length - 1; i >= 0 && (at - At).magnitude > 15f; i--)
+            {
+                Vector2 before = i > 0 ? through[i - 1] : At;
+                float part = (through[i] - before).magnitude;
+                if (left + part > 9f)
+                {
+                    At = Vector2.MoveTowards(through[i], before, 9f - left);
+                    through = through[i..];
+                    break;
+                }
+                left += part;
+            }
+            Go(dash ? Swim * 1.7f : Swim, null, through);
         }
 
         public void Show(bool on)
@@ -106,29 +127,114 @@ namespace FantasyMerchant.Pearlmere
 
         private void Trail(float dt)
         {
-            Vector2 to = (Vector2)follows.position - At;
+            Vector2 hero = (Vector2)follows.position + WorldBodies.HeroFeet, to = hero - At;
             float far = to.magnitude;
-            if (far > 16f) At = (Vector2)follows.position + Vector2.left * 1.4f;     // the hero was taken somewhere else
-            else if (far > 1.7f) At += to / far * Mathf.Min((far - 1.6f) * 3.4f, 9f) * dt;
             if (Mathf.Abs(to.x) > .3f) picture.flipX = to.x < 0f;
+            if (body && !body.enabled && far > 1.2f) body.enabled = true;
+            if (MakesWay(-to, dt)) return;
+            if (far > 16f || PearlMap.InHall(At) != PearlMap.InHall(hero)) At = PearlMap.Beside(hero);     // the hero was taken somewhere else
+            else if (far > 1.7f)
+            {
+                float step = Mathf.Min((far - 1.6f) * 3.4f, 9f) * dt;
+                Vector2 aim = hero;
+                if ((look -= dt) <= 0f)
+                {
+                    look = .25f;
+                    round = PearlWays.Clear(At, hero) ? Array.Empty<Vector2>() : PearlWays.Find(At, hero);
+                }
+                foreach (var corner in round)
+                {
+                    if ((corner - At).sqrMagnitude < .05f) continue;
+                    aim = corner;
+                    break;
+                }
+                At = Vector2.MoveTowards(At, aim, step);
+            }
+        }
+
+        /// <summary>
+        /// Whoever swims beside the hero must never bar their way. Before the hero walks into them they go aside, to the side where they already are if
+        /// there is room, else to the other, else on ahead. Only when there is no room at all do they let the hero pass.
+        /// </summary>
+        private bool MakesWay(Vector2 off, float dt)
+        {
+            var wish = SeaNow.Free ? new Vector2(ShortcutKeys.Axis("Horizontal", KeyCode.A, KeyCode.D, "left", "right"), ShortcutKeys.Axis("Vertical", KeyCode.S, KeyCode.W, "down", "up")) : Vector2.zero;
+            return MakesWay(off, wish, dt);
+        }
+
+        internal bool MakesWay(Vector2 off, Vector2 wish, float dt)
+        {
+            float ahead = 0f, aside = 0f;
+            if (wish.sqrMagnitude > .01f)
+            {
+                wish.Normalize();
+                (ahead, aside) = (Vector2.Dot(off, wish), wish.x * off.y - wish.y * off.x);
+            }
+            if (wish.sqrMagnitude < .01f || ahead < -.1f || ahead > 2.5f || Mathf.Abs(aside) >= Berth)
+            {
+                (side, pressed) = (0f, 0f);
+                return false;
+            }
+            var left = new Vector2(-wish.y, wish.x);
+            if (side == 0f) side = aside >= 0f ? 1f : -1f;
+            if (!Free(left * side)) side = Free(left * -side) ? -side : side;
+            Vector2 way = Free(left * side) ? left * side : wish;
+            Vector2 next = At + way * (Dodge * dt);
+            if (PearlMap.Open(next, .3f)) At = next;
+            else pressed += dt;
+            if (pressed > .3f && body && off.magnitude < 1.2f) body.enabled = false;
+            return true;
+
+            bool Free(Vector2 there) => PearlMap.Open(At + there * .5f, .3f) && PearlMap.Open(At + there * 1.1f, .3f);
         }
 
         private void Travel(float dt)
         {
-            Vector2 to = way.Peek() - At;
+            Vector2 goal = way.Peek(), to = goal - At;
             float step = pace * dt;
             if (Mathf.Abs(to.x) > .05f) picture.flipX = to.x < 0f;
             if (to.magnitude > step)
             {
-                At += to.normalized * step;
-                return;
+                Vector2 next = At + to.normalized * step, led = RoundTheHero(next, goal, dt);
+                // The hero stands just where they wanted to be: beside them is near enough.
+                bool there = way.Count == 1 && to.magnitude < 2.4f && WorldBodies.WalksIntoHero(gameObject, At, goal);
+                if (!there)
+                {
+                    At = led;
+                    return;
+                }
+                way.Dequeue();
             }
-            At = way.Dequeue();
+            else At = way.Dequeue();
             if (way.Count > 0) return;
             wait = Between(2f, 7f);
             var then = arrived;
             arrived = null;
             then?.Invoke();
+        }
+
+        /// <summary>
+        /// A step on the way, led round the hero: on the shorter side, or on the other one where a wall is in the way. A hero who bars the only way for
+        /// long is passed all the same, so the story never waits for somebody who can not come.
+        /// </summary>
+        private Vector2 RoundTheHero(Vector2 next, Vector2 goal, float dt)
+        {
+            hurry -= dt;
+            if (hurry > 0f || !WorldBodies.WalksIntoHero(gameObject, At, next))
+            {
+                (bend, held) = (0f, Mathf.Max(0f, held - dt));
+                return next;
+            }
+            if ((held += dt) > Patience) (held, hurry) = (0f, 1.5f);
+            Vector2 hero = (Vector2)PlayerStats.Instance.transform.position + WorldBodies.HeroFeet, off = At - hero, on = goal - hero;
+            if (bend == 0f) bend = off.x * on.y - off.y * on.x < 0f ? -1f : 1f;
+            for (int i = 0; i < 2; i++)
+            {
+                Vector2 led = WorldBodies.RoundHero(gameObject, At, next, hero + new Vector2(-off.y, off.x) * bend);
+                if (PearlMap.Open(led, .05f)) return led;
+                bend = -bend;
+            }
+            return At;
         }
 
         private void Idle(float dt)
@@ -146,7 +252,7 @@ namespace FantasyMerchant.Pearlmere
             {
                 float turn = Between(0f, Mathf.PI * 2f);
                 Vector2 to = home + new Vector2(Mathf.Cos(turn), Mathf.Sin(turn) * .6f) * Between(roam * .3f, roam);
-                if (!PearlMap.Way(At, to)) continue;
+                if (!PearlMap.Way(At, to) || WorldBodies.WalksIntoHero(gameObject, At, to)) continue;
                 Go(Stroll, null, to);
                 return;
             }

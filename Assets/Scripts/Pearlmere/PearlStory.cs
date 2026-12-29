@@ -40,7 +40,7 @@ namespace FantasyMerchant.Pearlmere
         /// <summary>Everybody round the fountain.</summary>
         private static readonly string[] Gathered =
         {
-            "pip -3.4 -2.6", "bibb 3.2 -2.8", "murrow -5.6 -.6", "brine 5.4 -.8", "cowrie -6.6 1.6", "puff 6.6 1.4", "post 1.6 -4", "ottoline 7.4 3.2", "veil -7.4 3.6", "dulse -1.8 -4.2", "galen 4.8 5.6", "glim -4.8 5.4", "lune 2.4 -5.4", "silk 8.4 -3", "eelkid 7.2 -3.4",
+            "pip -3.4 -2.6", "bibb 3.2 -2.8", "murrow -5 -.6", "brine 5.2 -.8", "cowrie -6.4 1.6", "puff 6.6 1.4", "post 1.8 -4.2", "ottoline 7.6 3.2", "veil -7.4 3.6", "dulse -2.2 -4.4", "galen 5 5.4", "glim -5 5.2", "lune 2.8 -5.8", "silk 6 -4.4", "eelkid 4.6 -4.8",
         };
 
         private static string[] Also(params string[] more)
@@ -60,7 +60,7 @@ namespace FantasyMerchant.Pearlmere
             // ---- the first evening: the eleventh laugh ----
             new(1, "r1_gate", "Follow the old road to the Sea Gate.")
             {
-                At = new Vector2(0f, -19.6f), Reach = 2.6f, Cast = new[] { "needle 0 -15.6" }, Do = new[] { "talk gate", "stage gate", "gate", "to 0 -12.4" },
+                At = new Vector2(0f, -19.6f), Reach = 2.6f, Cast = new[] { "needle 0 -15.6" }, Do = new[] { "talk gate", "stage gate", "gate", "to 0 -9.2" },
             },
             new(1, "r1_sisters", "Go up to Lantern Square.")
             {
@@ -80,13 +80,13 @@ namespace FantasyMerchant.Pearlmere
             // ---- the second: the page thief ----
             new(2, "r2_market", "Ask at the market why it is closed.")
             {
-                Who = new[] { "galen" }, Cast = new[] { "galen 18.4 5.6", "silk 19.8 6.4", "ottoline 22.4 8.6" }, Do = new[] { "talk market" },
+                Who = new[] { "galen" }, Cast = new[] { "galen 18.8 5.8", "silk 20.2 6.6", "ottoline 21.4 8.6" }, Do = new[] { "talk market" },
             },
-            new(2, "r2_silk1", "Catch Silk!") { At = new Vector2(27.2f, -2.4f), Reach = 1.9f, Cast = new[] { "silk 27.2 -2.4 dash" }, Do = new[] { "catch 1", "talk silk1" } },
+            new(2, "r2_silk1", "Catch Silk!") { At = new Vector2(28.4f, -9f), Reach = 1.9f, Cast = new[] { "silk 28.4 -9 dash" }, Do = new[] { "catch 1", "talk silk1" } },
             new(2, "r2_silk2", "Catch Silk! She went to the kelp.") { At = new Vector2(14.6f, -8f), Reach = 1.9f, Cast = new[] { "silk 14.6 -8 dash" }, Do = new[] { "catch 2", "talk silk2" } },
             new(2, "r2_silk3", "Catch Silk! She went to the bakery.")
             {
-                At = new Vector2(-12.4f, -7f), Reach = 1.9f, Cast = new[] { "silk -12.4 -7 dash", "eelkid -9.6 -7.6", "ottoline -13.6 -8.6" }, Do = new[] { "catch 3", "clue Page", "talk silk3", "hush 1", "talk hush2" },
+                At = new Vector2(-12.2f, -6.9f), Reach = 1.9f, Cast = new[] { "silk -12.2 -6.9 dash", "eelkid -10 -7.6", "ottoline -14.2 -8.2" }, Do = new[] { "catch 3", "clue Page", "talk silk3", "hush 1", "talk hush2" },
             },
             new(2, "r2_book", "Look into Ottoline’s sales book.") { Who = new[] { "ottoline" }, Do = new[] { "clue SalesBook", "talk salesbook", "ask 7", "talk asked7", "rest" } },
             new(2, "r2_rest", "Go up the Stair of Air. Come back on another evening.") { Rest = true },
@@ -109,7 +109,7 @@ namespace FantasyMerchant.Pearlmere
             new(4, "r4_brine", "Talk to Brine at the tide board.") { Who = new[] { "brine" }, Do = new[] { "talk brine" } },
             new(4, "r4_debts", "Buy back what was paid: Bibb, Brine, Queen Maelis.")
             {
-                Who = new[] { "bibb", "brine", "maelis" }, Need = 3, Cast = new[] { "bibb -10.5 7.4", "pip -8.6 4.6", "cowrie -12.6 4.4", "post -7 5.4", "silk -4 -4.4", "eelkid -2.8 -4.8" },
+                Who = new[] { "bibb", "brine", "maelis" }, Need = 3, Cast = new[] { "bibb -10.5 5.2", "pip -8.4 3.9", "cowrie -12.8 3.8", "post -6.4 5.4", "silk -4.2 -4.4", "eelkid -1.8 -4.6" },
                 Each = new[] { new[] { "talk joke", "back Laughter" }, new[] { "talk pan", "back Blue", "talk panafter" }, new[] { "talk name", "hand 3", "back Name", "talk nameafter" } },
             },
             new(4, "r4_balance", AtSquare) { At = new Vector2(0f, -4.6f), Reach = 3.4f, Cast = Also("maelis 0 -2.4"), Do = new[] { "talk balance", "rest" } },

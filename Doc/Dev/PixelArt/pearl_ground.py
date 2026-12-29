@@ -1,7 +1,7 @@
 """The ground of Pearlmere and the room of its two chairs. Reads the places, houses and streets from Assets/Scripts/Pearlmere/PearlMap.cs.
 
 python3 pearl_ground.py          writes Ground_Pearl.png (2304 x 1464) and Pearl_Hall.png        python3 pearl_ground.py look   a small one to look at"""
-import math, os, random, re, sys
+import math, multiprocessing, os, random, re, sys
 from PIL import Image
 import kit, pearl, vista as v
 from clay import noise
@@ -11,10 +11,14 @@ from vista import clip, hx, lerp
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '../../..')); OUT = os.path.join(ROOT, 'Assets/Resources/PixelArt')
 CODE = open(os.path.join(ROOT, 'Assets/Scripts/Pearlmere/PearlMap.cs'), encoding='utf-8').read()
 num = r'(-?[\d.]+)f?'
-HOUSES = [(a, float(x), float(y), float(w)) for a, x, y, w in re.findall(r'new\("(\w+)", ' + num + ', ' + num + ', ' + num + r', [\d.]+f\)', CODE) if a[0] == 'h' or a.startswith('shop')]
+def wide(name):
+    """How wide a house stands on the ground: from its outline, which pearl.py measured."""
+    if not hasattr(wide, 'all'): wide.all = {q[0]: list(map(float, q[1:])) for q in (x.split() for x in open(os.path.join(OUT, 'PearlSolids.txt'))) if len(q) > 6}
+    x = [a for a, e in zip(wide.all[name][::2], wide.all[name][1::2]) if e < 1.2]; return max(x) - min(x)
+HOUSES = [(a, float(x), float(y), wide(a)) for a, x, y in re.findall(r'new\("([ho]_\w+)", ' + num + ', ' + num + r'\)', CODE)]
 STREETS = [tuple(map(float, q)) for q in re.findall(r'new\[\] \{ ' + ', '.join([num] * 5) + r' \}', CODE)]
 def spot(name): return tuple(map(float, re.search(r'\b' + name + r' = new\(' + num + ', ' + num + r'\)', CODE).groups()))
-SQUARE, AIR, POOL, GATE = spot('Square'), spot('Air'), spot('Pool'), spot('Gate')
+SQUARE, AIR, POOL, GATE = spot('Square'), spot('Air'), spot('Pool'), spot('Gate'); TERR = tuple(map(float, re.search(r'Terraces = new\(' + ', '.join([num] * 4) + r'\)', CODE).groups()))
 X0, Y1, WIDE, HIGH = -48.0, 30.5, 96.0, 61.0
 SAND = v.ramp('24506c 3c6c80 5a8890 86a498 b4b894 dccc9c f4e4b4 fff4d4'); MOSS = v.ramp('144458 1c5c62 2c786a 489470 78b47c b0d094'); PINK = v.ramp('5a3a5c 8a5470 b87684 dc9c94 f4c4a8 ffe4c8')
 RIM = v.ramp('08182c 10283e 1a3c54 28546c 3c7084 5c909c'); BED = v.ramp('081626 0e2236 16304a 20405a 2e546c 44707e'); DEEP = v.ramp('061426 08203a 0c2c4c 103a5e 164a72 1f5c84')
@@ -40,14 +44,29 @@ def whale(x, y):
     return 0
 
 
-def slab(w, h, tones, seed, size): kit.begin(w, h); v.wall(0, w, 0, h, tones, seed, size, wide=1.7, worn=.28); return kit.im.load()
+def scales(T, tones, seed, size, worn=.0):
+    """The pavement of the city: round slabs that lie over one another like the scales of a fish. T x T, and it goes on at its edges."""
+    ramp, step, R = v.ramp(tones) if isinstance(tones, str) else tones, size // 2, size * .5 + 1.2; im = Image.new('RGB', (T, T)); px = im.load(); q = random.Random(seed); own = [[q.random() for _ in range(T // size)] for _ in range(T // step)]
+    for y in range(T):
+        for x in range(T):
+            for r in (y // step - 1, y // step):
+                c = math.floor((x - r % 2 * step) / size + .5); dx, dy = x - r % 2 * step - c * size + .5, y - r * step + .5; d = math.hypot(dx, dy)
+                if d <= R: break
+            e = own[r % (T // step)][c % (T // size)]; k = R - d; t_ = .60 + (e - .5) * .22 - dx / size * .20 - dy / size * .10 + (noise(x * .35, y * .35, seed) - .5) * .20 - (.40 if k < 1.5 else 0) + (.16 if 1.5 <= k < 3 and dx < 2 else 0) - (.07 if abs(math.atan2(dx, dy) * 3.2 % 1 - .5) < .10 and d > size * .16 else 0)
+            if worn and noise(x * .09, y * .09, seed + 5) > 1 - worn: t_ -= .22
+            px[x, y] = ramp[int(clip(t_, 0, .999) * len(ramp))][:3]
+    return px
 
 
-def ground(px_per=24):
-    W, H = round(WIDE * px_per), round(HIGH * px_per); S = 24 / px_per; T = 576
-    lane, broad, old = slab(T, T, pearl.STONE, 5, 15), slab(T, T, pearl.MARBLE, 9, 19), slab(T, T, pearl.SUNK, 7, 14); im = Image.new('RGB', (W, H)); px = im.load(); pick = lambda ramp, t: ramp[int(clip(t, 0, .999) * len(ramp))]
-    roofs = [(x, y, w) for _, x, y, w in HOUSES]; terr = (5.4, -15.6, 13.8, -9.2)
-    for j in range(H):
+T = 576
+LANE, BROAD, OLD = '34486c 4a648a 6684a2 86a4b4 a8c0c2 c8d8cc e6ead4', '6a6f92 8c90ac b0b0c0 ccc8cc e2dad2 f2e8da fff6e8', pearl.SUNK
+
+
+def strip(job):
+    """Some rows of the ground."""
+    j0, j1, px_per = job; W, H = round(WIDE * px_per), round(HIGH * px_per); S = 24 / px_per; lane, broad, old = SLABS; im = Image.new('RGB', (W, j1 - j0)); px = im.load(); pick = lambda ramp, t: ramp[int(clip(t, 0, .999) * len(ramp))]
+    roofs = [(x, y, w) for _, x, y, w in HOUSES]; terr = (TERR[0], TERR[1], TERR[0] + TERR[2], TERR[1] + TERR[3])
+    for j in range(j0, j1):
         y = Y1 - (j + .5) / px_per; J = int(j * S) % T; near = [r for r in roofs if -3.0 < y - r[1] < 2.6]
         for i in range(W):
             x = X0 + (i + .5) / px_per; I = int(i * S) % T; n1 = noise(x * .55, y * .55, 3); n2 = noise(x * 2.6, y * 3.2, 5); k = inside(x, y) + (n1 - .5) * .03; c = None
@@ -99,21 +118,34 @@ def ground(px_per=24):
                 if abs(x) < 2.6 and -23.6 < y < -16.8:                                                                       # the way up to the gate
                     s = (y + 40) % .62; c = lerp(old[I, J][:3], (150, 176, 184), .30 if s > .42 else 0) if s > .1 else (14, 26, 44)
                     if abs(x) > 2.3: c = (74, 102, 124)
-            px[i, j] = tuple(int(q) for q in c)
+            px[i, j - j0] = tuple(int(q) for q in c)
+    return im
+
+
+def ground(px_per=24, box=None):
+    """All of it, or only the rows of box; one strip for every processor."""
+    global SLABS
+    SLABS = scales(T, LANE, 5, 24), scales(T, BROAD, 9, 36), scales(T, OLD, 7, 24, .35); W, H = round(WIDE * px_per), round(HIGH * px_per); a, e = box or (0, H); step = 24; jobs = [(j, min(e, j + step), px_per) for j in range(a, e, step)]; im = Image.new('RGB', (W, e - a))
+    with multiprocessing.get_context('fork').Pool(5) as pool:
+        for (j, _, _), part in zip(jobs, pool.imap(strip, jobs)): im.paste(part, (0, j - a))
     return im
 
 
 def hall():
-    """The room of the two chairs: 26 x 18 units, pillars of white shell, a window of coloured glass and the carpet between."""
-    W, H = 640, 432; pearl.new(W, H, 3); v.wall(0, W, 0, 214, '1c2c50 30446c 4c6490 7088b0 98b0c8 c4d4dc', 3, 17, worn=.2)
-    fl = v.path; fl(lambda y: 0, lambda y: W, 200, H, '24365c 3c5480 5c78a0 88a4bc b4c8d0 dce8e0', 5, 20, 9, worn=.16)
+    """The room of the two chairs: 26 x 18 units, walls ribbed like the inside of a shell, pillars that wind upwards, a window of coloured glass and the carpet between."""
+    W, H = 640, 432; pearl.new(W, H, 3); px = kit.im.load(); wall = v.ramp('1a2450 28386e 3c5490 5876ac 7c9cc4 a4c0d4 cce0e0'); floor = scales(576, '2c4068 46608a 6484a8 86a6bc a8c4ca cadcd6 e8eede', 5, 24)
+    for y in range(0, 214):
+        for x in range(W): u = (x % 40) / 40 * 2 - 1; q = .60 - x / W * .18 - abs(u) ** 3 * .30 + .13 * (abs(u + .35) < .12) - .11 * ((y + int(5 * u * u)) % 30 < 2) + (noise(x * .06, y * .07, 3) - .5) * .24 - (.18 if y > 198 else 0) - (.12 if y < 10 else 0); px[x, y] = wall[int(clip(q, 0, .999) * 7)] + (255,)
+    for y in range(200, H):
+        for x in range(W): px[x, y] = floor[x % 576, y % 576] + (255,)
+    for i in range(33): x = 0 + i * 20; pearl.pearl(x, 9 + 6 * abs(math.sin(i * math.pi / 4)), 2.2)
     for y in range(200, H): w = 62 + (y - 200) * .34; b(320 - w, y, w * 2, 1, 'a8344e'); b(320 - w, y, 5, 1, 'f6d67c'); b(320 + w - 5, y, 5, 1, 'b98030'); (y // 9) % 2 == 0 and b(320 - w + 9, y, w * 2 - 18, 1, 'b8425a')
     pearl.scallop(320, 150, 176, 138, pearl.ROOF['rose'], 17, 3); pearl.scallop(320, 150, 112, 92, 'cf6a74 eb9a90 fcd0b4 fff0dc fffaf0', 13, 5, False); b(0, 146, W, 7, 'c9b888'); b(0, 146, W, 2, 'fff4d0')
     o(320, 84, 40, 40, 'b98030'); o(320, 84, 36, 36, '463070')
     for i in range(12): a = i * math.pi / 6; o(320 + math.cos(a) * 24, 84 + math.sin(a) * 24, 8, 8, ('ffd27a', 'f6a0b0', '9ae0e8', 'c8b0f0')[i % 4]); b(318 + math.cos(a) * 24, 80 + math.sin(a) * 24, 3, 3, 'fffbe0')
     o(320, 84, 12, 12, 'fff6cc')
-    for x in (44, 136, 504, 596):
-        b(x - 17, 30, 34, 214, 'a8b8cc'); b(x - 17, 30, 11, 214, 'fffaea'); b(x + 9, 30, 8, 214, '6a80a8'); [b(x - 17, 30 + q * 22, 34, 2, 'c4ccd8') for q in range(10)]; b(x - 24, 22, 48, 12, 'eae8d8'); b(x - 24, 22, 48, 3, 'ffffff'); b(x - 24, 238, 48, 12, 'ccd6d8'); b(x - 24, 238, 48, 3, 'ffffff'); pearl.scallop(x, 26, 22, 20, pearl.ROOF['gold'], 7, 2, False); pearl.jelly(x, 84, 11)
+    for x in (44, 136, 504, 596):                                                                                               # the pillars
+        s = 1 if x < 320 else -1; o(x, 247, 25, 7, '5c70a0'); o(x - .6, 245, 24, 6, 'eae8d8'); pearl.auger(x, 246, 36, 208, '4c5890 7480b0 9cacc8 c4ccd8 e6e0dc fbf2e2 fffcf4', x % 9, 7, .02, .30 * s); o(x, 40, 25, 7, 'b98030'); o(x - .6, 38.6, 24, 6, 'f6d67c'); pearl.scallop(x, 38, 25, 26, pearl.ROOF['gold'], 9, x % 5, False); pearl.pearl(x, 34, 6); pearl.jelly(x, 84, 11)
     for x in (90, 550): b(x - 13, 48, 26, 104, 'a84460'); b(x - 13, 48, 6, 104, 'eb9a90'); pearl.scallop(x, 96, 11, 11, pearl.ROOF['gold'], 5, 1, False); b(x - 17, 44, 34, 5, 'dfae4a')
     for i in range(5): y = 214 + i * 5; b(214 - i * 9, y, 212 + i * 18, 5, ('eae8d8', 'a8b8cc')[i % 2]); b(214 - i * 9, y, 212 + i * 18, 1, 'ffffff')
     for x, c, dust in ((282, 'rose', 0), (358, 'aqua', 1)):                                                                   # one chair is used, the other is only dusted

@@ -144,20 +144,18 @@ def marks():
 
 def pearl_city():
     """Pearlmere: its own ground seen from far above, with every house drawn again in small so that it can be told from the next."""
-    import pearl, pearl_ground; from story import small; at = lambda x, y: ((x + 48) * WIDE / 96, (30.5 - y) * HIGH / 61); s = Chart(); wide = Image.open(os.path.join(OUT, 'Ground_Pearl.png')).convert('RGB').resize((WIDE, HIGH), Image.BOX); s.im.paste(wide); s.p = s.im.load()
+    import pearl, pearl_ground, vista as v; from story import small; at = lambda x, y: ((x + 48) * WIDE / 96, (30.5 - y) * HIGH / 61); s = Chart(); wide = Image.open(os.path.join(OUT, 'Ground_Pearl.png')).convert('RGB').resize((WIDE, HIGH), Image.BOX); s.im.paste(wide); s.p = s.im.load()
     for y in range(HIGH):
         for x in range(WIDE):
             c = s.p[x, y]; m = sum(c) / 3; s.p[x, y] = tuple(int(max(0, min(255, (q - 128) * 1.16 + 134 + (q - m) * .28))) for q in c)
     kit.parts.clear(); [q() for q in pearl.HOUSES.values()]; pearl.THINGS['fountain'](); art = {n: q[0] for n, q in kit.parts.items()}; im = s.im.convert('RGBA')
-    def put(n, x, y, z):
-        a, e = at(x, y); q = small(art[n], z); im.alpha_composite(q, (max(0, round(a - q.width / 2)), max(0, round(e - q.height + 1))))
+    def put(n, x, y, z, asleep=False):
+        a, e = at(x, y); q = small(art[n], z); q = v.mood(q, (.52, .66, .82), (2, 8, 22), False) if asleep else q; im.alpha_composite(q, (max(0, round(a - q.width / 2)), max(0, round(e - q.height + 1))))
     for n, x, y, _ in sorted(pearl_ground.HOUSES, key=lambda h: -h[2]):
-        if n[:2] == 'h_': put(n, x, y, .076 if n == 'h_palace' else .098)
+        put(n, x, y, .078 if n == 'h_palace' else .094, n[0] == 'o')
     put('p_fountain-0', 0, 1.4, .075); put('h_gate', 0, -17, .06); s.im = im.convert('RGB'); s.p = s.im.load(); X, Y = at(36.5, 4.6)
     for r, c in ((3.4, 'eae8d8'), (2.4, '58b4c0'), (1.4, 'dcfaec')): [s.px(X + i, Y + j, c) for i in range(-4, 5) for j in range(-3, 4) if math.hypot(i, j * 1.4) <= r]
     [s.px(X + (k % 2) * 2 - 1, Y - 3 - k * 2, 'bcf0ec') for k in range(6)]; X, Y = at(-36.5, 4.2); [s.px(X + i, Y + (abs(i) > 3) * -1 + 1, '0a2c3a') for i in range(-4, 5)]
-    for i in range(-46, 47, 7):                                                                                              # the roofs of the old street, without a light
-        if abs(i) > 5: a, e = at(i, -22.6); s.rows(a, e, ['..a..', '.aab.', 'aaabb', '.cdd.'], {'a': '3c5876', 'b': '2a4260', 'c': '1c3048', 'd': '14243a'})
     s.edge(); im = s.im.quantize(140, method=Image.MAXCOVERAGE, kmeans=2, dither=Image.NONE).convert('RGB'); im.save(os.path.join(OUT, 'Map_Pearl.png'), optimize=True); return im
 
 

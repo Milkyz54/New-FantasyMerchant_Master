@@ -33,7 +33,7 @@ namespace FantasyMerchant.Pearlmere
         private void Lay()
         {
             canvas = Overlay(transform, "Goal", Order);
-            strip = Frame(canvas.transform, "Strip", Skin.Night);
+            strip = PearlSkin.Frame(canvas.transform, "Strip", "deep");
             strip.raycastTarget = false;
             var rt = strip.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, 1f);
@@ -66,7 +66,7 @@ namespace FantasyMerchant.Pearlmere
             sound.rectTransform.sizeDelta = new Vector2(1500f, 60f);
             sound.rectTransform.anchoredPosition = new Vector2(0f, -250f);
             PixelUiInk.Shade(sound);
-            card = Frame(over.transform, "Clue", Skin.Night);
+            card = PearlSkin.Frame(over.transform, "Clue", "deep");
             card.raycastTarget = false;
             var low = card.rectTransform;
             low.anchorMin = low.anchorMax = low.pivot = new Vector2(.5f, 1f);

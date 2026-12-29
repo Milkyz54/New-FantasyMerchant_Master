@@ -93,7 +93,7 @@ namespace FantasyMerchant.Pearlmere
         {
             voice = gameObject.AddComponent<AudioSource>();
             var canvas = Overlay(transform, "Words", Order);
-            var box = Frame(canvas.transform, "Box", Skin.Night);
+            var box = PearlSkin.Frame(canvas.transform, "Box", "deep");
             box.raycastTarget = false;
             var rt = box.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, 0f);
@@ -117,7 +117,7 @@ namespace FantasyMerchant.Pearlmere
         // A small window: the head is always at the same height, the tail goes on below it.
         private static (Image, Image) Place(Transform box, string name, float x)
         {
-            var frame = Frame(box, name, Skin.Slot);
+            var frame = PearlSkin.Frame(box, name, "alcove");
             frame.raycastTarget = false;
             At(frame, x, 12f, 200f, 200f);
             var pane = Node(frame.transform, "Pane");
@@ -203,7 +203,7 @@ namespace FantasyMerchant.Pearlmere
             for (int i = 0; i < choice.Answers.Count; i++)
             {
                 int which = i;
-                var button = PixelUi.Press(choices, "Answer" + i, choice.Answers[i].Words, Skin.Wood, 26);
+                var button = PearlSkin.Press(choices, "Answer" + i, choice.Answers[i].Words, "shell");
                 var rt = (RectTransform)button.transform;
                 rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, 0f);
                 rt.anchoredPosition = new Vector2(0f, (choice.Answers.Count - 1 - i) * 72f);
@@ -216,7 +216,7 @@ namespace FantasyMerchant.Pearlmere
 
         private void Light()
         {
-            for (int i = 0; i < answers.Count; i++) PixelUiLook.Put((Image)answers[i].targetGraphic, i == picked ? Skin.Gold : Skin.Wood);
+            for (int i = 0; i < answers.Count; i++) PearlSkin.Dress((Image)answers[i].targetGraphic, i == picked ? "coral" : "shell");
         }
 
         /// <summary>Takes the answer with this number, from the top.</summary>

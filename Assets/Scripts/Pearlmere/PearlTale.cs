@@ -87,6 +87,8 @@ namespace FantasyMerchant.Pearlmere
 
         private void Tell(PearlStep step)
         {
+            foreach (var one in city.Everybody)
+                if (one.Spot) one.Spot.Wanted = step != null && Array.IndexOf(step.Who, one.Id) >= 0 && !Did(step, one.Id);
             if (!city.Hud) return;
             city.Hud.Tell(step?.Goal, step == null || step.Need < 2 ? 0 : Count(step), step?.Need ?? 0);
             city.Hud.Point(Target(step));

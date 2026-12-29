@@ -276,13 +276,14 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(2500, PearlRules.Purse(9));
             for (int i = 0; i < 10; i++)
             {
-                Assert.IsTrue(log.Buys("corn", 30, 14, 0), "no. " + i);
+                Assert.AreEqual(10 - i, log.Takes("corn", 30, 14, 0));
                 log.Sell("corn", 30, 14);
             }
-            Assert.IsFalse(log.Buys("corn", 30, 14, 0), "ten of a kind");
-            Assert.IsTrue(log.Buys("tomato", 30, 14, 0));
+            Assert.AreEqual(0, log.Takes("corn", 30, 14, 0), "ten of a kind");
             Assert.AreEqual(700, log.Left(14, 0));
-            Assert.IsFalse(log.Buys("melon", 701, 14, 0));
+            Assert.AreEqual(2, log.Takes("melon", 350, 14, 0), "as many as she can pay");
+            Assert.AreEqual(0, log.Takes("melon", 701, 14, 0));
+            Assert.AreEqual(0, log.Takes("grass", 0, 14, 0), "what is worth nothing");
             Assert.AreEqual(700, log.Left(20, 0), "the same tide");
             Assert.AreEqual(1000, log.Left(21, 0), "a new one");
             Assert.AreEqual(0, log.Sold("corn", 21));
@@ -376,52 +377,127 @@ namespace FantasyMerchant.Tests.Editor
 
         // ---- the place -------------------------------------------------------------------------------------------------------------------------
 
+        /// <summary>Owner, 2026-12-29: every house and shop down here is of the sea's own shapes, and none is one of the town's above.</summary>
         [Test]
         public void EverythingOnTheMap_HasItsPicture_AndStandsOnTheWhale()
         {
-            foreach (var house in PearlMap.Houses)
+            foreach (var house in PearlMap.Houses.Concat(PearlMap.OldHouses))
             {
                 Assert.IsNotNull(PearlArt.Get(house.Art), house.Art);
-                Assert.Greater(PearlMap.Inside(house.At), 0f, house.Art);
+                Assert.IsFalse(WorldArt.Has(house.Art), house.Art + " is a house of the town above");
             }
-            foreach (var house in PearlMap.OldHouses) Assert.IsNotNull(WorldArt.Get(house.Art), house.Art);
+            foreach (var house in PearlMap.Houses) Assert.Greater(PearlMap.Inside(house.At), 0f, house.Art);
+            Assert.AreEqual((17, 10), (PearlMap.Houses.Length, PearlMap.OldHouses.Length));
             foreach (var thing in PearlMap.Things) Assert.IsNotNull(PearlArt.Get(thing.Art), thing.Art);
-            foreach (string id in new[] { "h_gate", "h_gate_open", "p_air", "p_airbase", "p_pot", "i_note0", "s_manta", "s_turtle", "s_jelly0", "s_bubble0", "s_fish0" }) Assert.IsNotNull(PearlArt.Get(id), id);
+            foreach (string id in new[] { "h_gate", "h_gate_open", "h_gate_arch", "o_bakery_lit", "p_air", "p_airbase", "p_pot", "i_note0", "s_manta", "s_turtle", "s_jelly0", "s_bubble0", "s_fish0" }) Assert.IsNotNull(PearlArt.Get(id), id);
             foreach (string sheet in new[] { "PixelArt/Pearl_Hall", "PixelArt/Pearl_Deep", "PixelArt/Ground_Pearl", "PixelArt/Map_Pearl" }) Assert.IsNotNull(Resources.Load<Texture2D>(sheet), sheet);
-            foreach (var thing in PearlMap.Things.Where(thing => thing.Solid > 0f))
-                foreach (var house in PearlMap.Houses)
-                    Assert.IsFalse(Mathf.Abs(thing.At.x - house.At.x) < house.Foot.x * .5f && thing.At.y > house.At.y && thing.At.y < house.At.y + house.Foot.y, $"{thing.Art} at {thing.At} stands in {house.Art}");
         }
+
+        /// <summary>Owner, 2026-12-29: nobody walks through a house, a coral or anything else that is hard; bubbles, foam and the like are passed through.</summary>
+        [Test]
+        public void WhatIsHard_HasAnEdgeLikeItsPicture_AndBubblesAndKelpHaveNone()
+        {
+            foreach (var one in PearlMap.Houses.Concat(PearlMap.OldHouses).Concat(PearlMap.Things))
+                Assert.AreEqual(Soft(one.Art), PearlSolids.Of(one.Art) == null, one.Art + (Soft(one.Art) ? " is in the way" : " is walked through"));
+            foreach (string id in new[] { "p_air", "p_airbase", "s_bubble0", "s_jelly0", "s_fish0", "s_manta", "s_turtle", "h_gate_arch" }) Assert.IsNull(PearlSolids.Of(id), id);
+            foreach (string id in PearlMap.InTheWay.Select(one => one.Art).Distinct())
+            {
+                var (edge, picture) = (PearlSolids.Of(id), PearlArt.Get(id).bounds);
+                Assert.IsTrue(edge.Room.xMin > picture.min.x - .1f && edge.Room.xMax < picture.max.x + .1f && edge.Room.yMin > picture.min.y - .1f && edge.Room.yMax < picture.max.y + .1f, $"{id}: the edge {edge.Room} lies outside the picture {picture}");
+                Assert.IsTrue(edge.Near(new Vector2(id == "h_gate" ? edge.Room.center.x : 0f, edge.Room.yMin + .12f), .1f), id + " has nothing at its foot");
+                Assert.LessOrEqual(edge.Points.Length, 60, id);
+            }
+            var turned = PearlSolids.Of("h_gate").Turned();
+            Assert.AreEqual(-PearlSolids.Of("h_gate").Room.xMin, turned.Room.xMax, .001f);
+            // Two hard things never stand in each other.
+            foreach (var thing in PearlMap.Things.Where(thing => !Soft(thing.Art)))
+                foreach (var house in PearlMap.Houses.Concat(PearlMap.OldHouses))
+                    Assert.IsFalse(PearlSolids.Of(house.Art).Near(thing.At - house.At, 0f), $"{thing.Art} at {thing.At} stands in {house.Art}");
+        }
+
+        // Kelp, what lies flat on the sand, lanterns on a string high above, and water.
+        private static bool Soft(string art) => new[] { "p_weed", "p_star", "p_shell", "p_string", "p_airbase" }.Any(soft => art.StartsWith(soft, StringComparison.Ordinal));
 
         [Test]
         public void EveryPlaceOfTheStory_CanBeWalkedTo_FromTheOldStreet()
         {
             var reached = Reach(PearlMap.OldStreet);
             bool Near(Vector2 at, float reach) => reached.Any(one => (one - at).sqrMagnitude < reach * reach);
+            var homes = Homes();
+            foreach (var (id, at) in homes.Where(one => !PearlMap.InHall(one.At)))
+            {
+                Assert.IsTrue(PearlMap.Open(at, .3f), $"{id} lives in a wall at {at}");
+                Assert.IsTrue(Near(at, 1.7f), $"{id} at home at {at} is out of reach");
+                // Beside somebody E is for them, so nobody lives at anybody else's elbow.
+                foreach (var (other, there) in homes) Assert.IsTrue(other == id || Vector2.Distance(at, there) > 2f, $"{id} and {other} stand on the same spot");
+            }
             foreach (var step in PearlStory.Steps.Where(step => step.Round > 0 && !step.Hall))
             {
                 if (step.At != Vector2.zero) Assert.IsTrue(Near(step.At, step.Reach * .6f), $"{step.Id}: nobody gets to {step.At}");
-                foreach (string row in step.Cast)
+                foreach (var (id, at) in Cast(step).Where(one => !PearlMap.InHall(one.At)))
                 {
-                    var part = row.Split(' ');
-                    if (part.Length < 3) continue;
-                    var at = new Vector2(float.Parse(part[1], CultureInfo.InvariantCulture), float.Parse(part[2], CultureInfo.InvariantCulture));
-                    CollectionAssert.Contains(PearlWords.Cast, part[0], step.Id);
-                    if (!PearlMap.InHall(at)) Assert.IsTrue(Near(at, 1.7f), $"{step.Id}: {part[0]} at {at} is out of reach");
+                    CollectionAssert.Contains(PearlWords.Cast, id, step.Id);
+                    Assert.IsTrue(PearlMap.Open(at, .3f), $"{step.Id}: {id} stands in a wall at {at}");
+                    Assert.IsTrue(Near(at, 1.7f), $"{step.Id}: {id} at {at} is out of reach");
+                }
+                // Where the story takes the hero itself, there has to be room.
+                foreach (string act in step.Do.Concat((step.Each ?? Array.Empty<string[]>()).SelectMany(each => each)).Where(act => act.StartsWith("to ", StringComparison.Ordinal)))
+                {
+                    var part = act.Split(' ');
+                    var to = new Vector2(float.Parse(part[1], CultureInfo.InvariantCulture), float.Parse(part[2], CultureInfo.InvariantCulture));
+                    Assert.IsTrue(PearlMap.Open(to, .5f) && Near(to, .8f), $"{step.Id} leaves the hero in a wall at {to}");
                 }
             }
-            foreach (var (name, at) in new[] { ("the stair", PearlMap.Air), ("the old stair", PearlMap.OldAir), ("the palace", PearlMap.PalaceDoor), ("the counter", PearlMap.Shop + new Vector2(-1.4f, -.8f)), ("the noodles", PearlMap.Noodles + new Vector2(0f, -.8f)), ("the board", PearlMap.Board + new Vector2(-.6f, -.8f)), ("the pool", PearlMap.Pool + new Vector2(5.6f, -1.6f)), ("the bell", PearlMap.Bell + new Vector2(0f, -.4f)), ("the bakery", new Vector2(PearlMap.Bakery.x, -23.9f)) })
+            foreach (var (name, at) in new[] { ("the stair", PearlMap.Air), ("the old stair", PearlMap.OldAir), ("the palace", PearlMap.PalaceDoor), ("the counter", PearlMap.Shop + new Vector2(-1.4f, -.8f)), ("the noodles", PearlMap.Noodles + new Vector2(0f, -.8f)), ("the board", PearlMap.Board + new Vector2(-.6f, -.8f)), ("the pool", PearlMap.Pool + new Vector2(5.6f, -1.6f)), ("the bell", PearlMap.Bell + new Vector2(0f, -.6f)), ("the bakery", new Vector2(PearlMap.Bakery.x, -23.9f)) })
                 Assert.IsTrue(Near(at, 1.6f), $"{name} at {at} is out of reach");
-            foreach (var (name, at) in PearlWords.Places) Assert.IsTrue(Near(at, 7f), name);
+            foreach (var (name, at) in PearlWords.Places) Assert.IsTrue(Near(at, 3.6f), name);
+            foreach (var at in new[] { PearlMap.OldStreet, PearlMap.Landing, PearlMap.PalaceDoor + Vector2.down * .6f, PearlMap.ThroneDoor + Vector2.up * .6f }) Assert.IsTrue(PearlMap.Open(at, .5f), $"the hero is set down in a wall at {at}");
+        }
+
+        private static List<(string Id, Vector2 At)> Homes()
+        {
+            var homes = ((string, Vector2, float)[])typeof(PearlCity).GetField("Homes", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null);
+            return homes.Select(one => (one.Item1, one.Item2)).ToList();
+        }
+
+        private static IEnumerable<(string Id, Vector2 At)> Cast(PearlStep step) => step.Cast.Select(row => row.Split(' ')).Where(part => part.Length > 2)
+            .Select(part => (part[0], new Vector2(float.Parse(part[1], CultureInfo.InvariantCulture), float.Parse(part[2], CultureInfo.InvariantCulture))));
+
+        [Test]
+        public void ThePeople_SwimRoundTheHouses_NotThroughThem()
+        {
+            int round = 0;
+            foreach (var (id, home) in Homes().Where(one => !PearlMap.InHall(one.At)))
+            {
+                var at = home;
+                foreach (var to in PearlStory.Steps.SelectMany(Cast).Where(one => one.Id == id && !PearlMap.InHall(one.At)).Select(one => one.At).Append(home).Append(PearlMap.Landing).Append(PearlMap.OldStreet))
+                {
+                    var way = PearlWays.Find(at, to);
+                    Assert.AreEqual(to, way[^1], $"{id} never gets to {to}");
+                    if (way.Length > 1) round++;
+                    var from = at;
+                    foreach (var corner in way)
+                    {
+                        int n = Mathf.CeilToInt((corner - from).magnitude / .2f);
+                        for (int i = 1; i <= n; i++)
+                        {
+                            var here = Vector2.Lerp(from, corner, i / (float)n);
+                            Assert.IsTrue(PearlMap.Open(here, .12f), $"{id} swims through a wall at {here} on the way from {at} to {to}");
+                        }
+                        from = corner;
+                    }
+                    at = to;
+                }
+            }
+            Assert.Greater(round, 20, "hardly anybody ever has to go round something");
         }
 
         [Test]
         public void WhoComesDown_StandsInTheOpen_AndDoesNotGoUpAgainByAccident()
         {
             var at = PearlMap.Landing;
-            Assert.IsTrue(Reach(PearlMap.Square).Any(one => (one - at).sqrMagnitude < .5f), "nobody gets from there to the square");
-            foreach (var house in PearlMap.Houses)
-                Assert.IsFalse(Mathf.Abs(at.x - house.At.x) < house.Foot.x * .5f + 1.6f && at.y > house.At.y - .3f && at.y < house.At.y + house.Foot.y + 3.4f, "behind the roof of " + house.Art);
+            Assert.IsTrue(Reach(PearlMap.Square + Vector2.down * 5f).Any(one => (one - at).sqrMagnitude < .5f), "nobody gets from there to the square");
+            foreach (var house in PearlMap.Houses) Assert.IsFalse(PearlSolids.Of(house.Art).Near(at - house.At, 1.6f), "right before the wall of " + house.Art);
             Assert.Greater(Vector2.Distance(at, PearlMap.Air + new Vector2(0f, -.6f)), 2.6f, "the stair offers the way up at once");
         }
 
@@ -438,7 +514,7 @@ namespace FantasyMerchant.Tests.Editor
                 foreach (var way in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
                 {
                     var to = one + way;
-                    if (seen.Contains(to) || !PearlMap.Open((Vector2)to * Step)) continue;
+                    if (seen.Contains(to) || !PearlMap.Open((Vector2)to * Step, .5f)) continue;
                     seen.Add(to);
                     next.Enqueue(to);
                 }
@@ -460,6 +536,59 @@ namespace FantasyMerchant.Tests.Editor
             foreach (var (name, at) in PearlWords.Places) Assert.IsTrue(MiniMapRules.Shows(zone.Land, at), name);
             Assert.IsFalse(MiniMapRules.Shows(zone.Land, PearlMap.Throne), "the hall is a room of its own");
             Assert.IsTrue(PearlMap.PlayArea.Contains(PearlMap.Throne) && PearlMap.PlayArea.Contains(PearlMap.OldAir));
+        }
+
+        [Test]
+        public void TheWindows_AreCutCleanlyFromTheirSheet_AndEveryWordFitsItsButton()
+        {
+            var sheet = Resources.Load<Texture2D>("PixelArt/PearlUi");
+            var rows = Resources.Load<TextAsset>("PixelArt/PearlUi").text.Split('\n').Select(row => row.Trim()).Where(row => row.Length > 0 && !row.StartsWith("#", StringComparison.Ordinal)).Select(row => row.Split(' ')).ToList();
+            Assert.Greater(rows.Count, 30);
+            Assert.AreEqual(rows.Count, rows.Select(row => row[0]).Distinct().Count(), "a name stands there twice");
+            foreach (string name in new[] { "PearlUi", "PearlTown", "PearlThings", "PearlScenes", "Merfolk", "Ground_Pearl", "Pearl_Hall", "Map_Pearl", "Map_Sea", "LongBlueFish", "LongBlueCatch", "LakeSinger" })
+            {
+                var picture = Resources.Load<Texture2D>("PixelArt/" + name);
+                Assert.AreEqual((FilterMode.Point, false), (picture.filterMode, UnityEngine.Experimental.Rendering.GraphicsFormatUtility.IsCompressedFormat(picture.graphicsFormat)), name + " is not kept dot by dot");
+            }
+            var cut = new List<(string Name, RectInt Area)>();
+            foreach (string[] row in rows)
+            {
+                Assert.AreEqual(7, row.Length, row[0]);
+                int[] n = row.Skip(1).Select(int.Parse).ToArray();
+                var area = new RectInt(n[0], n[1], n[2], n[3]);
+                Assert.IsTrue(area.xMin >= 0 && area.yMin >= 0 && area.xMax <= sheet.width && area.yMax <= sheet.height, row[0] + " is not on the sheet");
+                Assert.IsTrue(n[4] * 2 < area.width && n[5] * 2 < area.height, row[0] + " has nothing between its edges");
+                foreach (var (name, other) in cut) Assert.IsFalse(area.Overlaps(other), row[0] + " shows a bit of " + name);
+                cut.Add((row[0], area));
+                Assert.IsNotNull(PearlSkin.Part(row[0]), row[0]);
+            }
+            // The rim is a row of scallops: a window ends with a whole one.
+            foreach (float size in new[] { 1f, 160f, 161f, 500f, 799f, 1376f })
+            {
+                float whole = PearlSkin.Whole(size);
+                Assert.IsTrue(whole >= size && whole < Mathf.Max(size, 160f) + 32f && Mathf.Approximately((whole - 160f) % 32f, 0f), $"{size} became {whole}");
+            }
+            // What stands on the two narrow buttons of a row stays on one line, in letters that can be read.
+            int before = GameLanguage.Now;
+            var screen = new GameObject("Screen", typeof(Canvas));
+            try
+            {
+                var label = PixelUi.Label(screen.transform, "Label", "", PixelUi.BodyText, Color.white, TextAnchor.MiddleCenter);
+                for (int i = 0; i < GameLanguage.All.Length; i++)
+                {
+                    GameLanguage.Speak(i);
+                    foreach (var (words, room) in new[] { (PearlWords.Sell, 100f), (PearlWords.SellAll, 108f), (string.Format(PearlWords.SellSome, 10), 108f) })
+                    {
+                        label.text = words;
+                        Assert.Less(LanguageText.Wide(label), room, $"{GameLanguage.All[i].Code}: “{words}”");
+                    }
+                }
+            }
+            finally
+            {
+                GameLanguage.Speak(before);
+                Object.DestroyImmediate(screen);
+            }
         }
 
         [Test]

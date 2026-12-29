@@ -16,12 +16,6 @@ parts = {}
 HERE = os.path.dirname(os.path.abspath(__file__)); SHEETS = os.path.join(HERE, '../../../Assets/Resources/PixelArt')
 
 
-def world(name):
-    """A picture out of the game's own sheet: the shops of the town above."""
-    if not hasattr(world, 'list'): world.im = Image.open(os.path.join(SHEETS, 'World.png')).convert('RGBA'); world.list = {q[0]: tuple(map(int, q[1:5])) for q in (x.split() for x in open(os.path.join(SHEETS, 'World.txt'))) if len(q) == 7 and q[0] != '@'}
-    x, y, w, h = world.list[name]; return world.im.crop((x, y, x + w, y + h))
-
-
 def houses():
     kit.parts.clear(); [q() for q in pearl.HOUSES.values()]; [pearl.THINGS[n]() for n in ('lamp', 'lamp2', 'corals', 'weeds', 'fountain', 'market', 'small', 'air')]; return {n: q for n, q in kit.parts.items()}
 
@@ -53,12 +47,26 @@ def hill(im, line, tones, seed):
         for y in range(max(0, y0), h): t = .82 - (y - y0) / 70 + (noise(x * .10, y * .5, seed) - .5) * .5 + (noise(x * .6, y * .9, seed + 2) - .5) * .25 + (.2 if y - y0 < 2 else 0); px[x, y] = t_[int(clip(t, 0, .999) * n)] + (255,)
 
 
+def pave(left, right, y0, y1, tones, seed, near=16, far=7):
+    """The city's pavement of round slabs, small in the distance and large in front."""
+    px, w, h = v.pen(); t_ = v.ramp(tones); n = len(t_); rows, y = [], float(y0) - far
+    while y < y1: s = far + (near - far) * clip((y - y0) / max(1, y1 - y0), 0, 1); rows.append((y, s)); y += s * .46
+    for y in range(int(y0), min(h, int(y1))):
+        for x in range(max(0, int(left(y))), min(w, int(right(y)))):
+            for r, (top, s) in enumerate(rows):
+                if top + s * .62 < y: continue
+                off = r % 2 * s * .5; c = math.floor((x - w / 2 - off) / s + .5); dx, dy = x - w / 2 - off - c * s, (y - top) / .92; d = math.hypot(dx, dy)
+                if dy >= -.5 and d <= s * .56: break
+            else: continue
+            e = noise(r * 7.3, c * 3.1, seed); k = s * .56 - d; px[x, y] = t_[int(clip(.58 + (e - .5) * .5 - dx / s * .2 + (noise(x * .3, y * .3, seed) - .5) * .2 - (.36 if k < 1 else 0) + (.14 if 1 <= k < 2 and dx < 1 else 0), 0, .999) * n)] + (255,)
+
+
 def both(name, im, hz=None, t=0.0):
     keep(name + '_lit', haze(im, hz, t) if hz else im); keep(name + '_dim', haze(dark(im), '0c2240', t * .8) if hz else dark(im))
 
 
 def city(art):
-    names = ['h_conch', 'h_scallop', 'h_coral', 'h_urchin', 'h_hall', 'h_pot', 'h_kelp', 'h_scallop_teal', 'h_hull', 'h_scallop_coral']; q = random.Random(5); hz = '2f7c98'
+    names = ['h_conch', 'h_scallop', 'h_coral', 'h_urchin', 'h_hall', 'h_pot', 'h_conch_rose', 'h_scallop_teal', 'h_nautilus', 'h_scallop_coral']; q = random.Random(5); hz = '2f7c98'
     im = Image.new('RGBA', (900, 190)); hill(im, lambda x: 132 + 6 * math.sin(x * .017) - 14 * math.exp(-((x - 450) / 200) ** 2), '1f5676 266480 2f728a 3a8092', 2)
     for i in range(50): x = 10 + i * 18 + q.uniform(-5, 5); lay(im, names[i * 7 % 10], art, x, 140 - 14 * math.exp(-((x - 450) / 200) ** 2) + q.uniform(-4, 8), .34 + .04 * (i % 3))
     both('pv_far', im, hz, .50)
@@ -69,8 +77,8 @@ def city(art):
         if abs(x - 500) > 118: lay(im, names[(i * 3 + 1) % 10], art, x, 172 + q.uniform(-5, 8), .62)
     for x in (396, 604, 330, 670): lay(im, 'p_lamp2', art, x, 184, .7)
     both('pv_mid', im, hz, .24)
-    im = Image.new('RGBA', (1100, 260)); hill(im, lambda x: 196 + 4 * math.sin(x * .03) + (0 if abs(x - 550) > 170 else 6), '2c4660 44607a 648090 8a9c9c b4b49c d8cca0 f2e4b8', 4); v.path(lambda y: 550 - 60 - (y - 200) * 2.1, lambda y: 550 + 60 + (y - 200) * 2.1, 200, 260, '1c3450 ' + pearl.MARBLE, 6, 12, 5)
-    for n, x, g, z in (('h_hull', 92, 222, 1), ('h_conch', 236, 214, 1), ('h_pot', 352, 224, .86), ('h_coral', 752, 214, .95), ('h_scallop_teal', 874, 224, 1), ('h_hall', 1010, 226, .9)): lay(im, n, art, x, g, z)
+    im = Image.new('RGBA', (1100, 260)); hill(im, lambda x: 196 + 4 * math.sin(x * .03) + (0 if abs(x - 550) > 170 else 6), '2c4660 44607a 648090 8a9c9c b4b49c d8cca0 f2e4b8', 4); pave(lambda y: 550 - 60 - (y - 200) * 2.1, lambda y: 550 + 60 + (y - 200) * 2.1, 200, 260, '4c5478 6a6f92 8c90ac b0b0c0 ccc8cc e2dad2 f2e8da', 6)
+    for n, x, g, z in (('h_nautilus', 92, 222, 1), ('h_conch_bell', 236, 214, 1), ('h_pot', 352, 224, .86), ('h_coral', 752, 214, .95), ('h_scallop_teal', 874, 224, 1), ('h_hall', 1010, 226, .9)): lay(im, n, art, x, g, z)
     for x in (438, 662): lay(im, 'p_lamp2', art, x, 236, 1)
     for x, k in ((20, 0), (170, 2), (300, 4), (690, 1), (812, 3), (940, 0), (1080, 2)): lay(im, f'p_coral{k}', art, x, 250, 1.0)
     for i in range(26): x = q.choice((q.uniform(6, 420), q.uniform(680, 1094))); lay(im, f'p_weed{i % 3}-{i % 6}', art, x, 257, .8)
@@ -83,14 +91,14 @@ def street(art):
     """The drowned street of the old town, and the same with the bakery lit."""
     for lit in (0, 1):
         kit.begin(960, H); v.heaven('123a5c 103250 0e2a46 0a203a 081a30', 6, H); im = kit.im; q = random.Random(3)
-        for i, n in enumerate(('shop_Building', 'shop_Seed', 'house', 'shop_Brewery', 'shop_Fortune', 'shop_Fishing', 'house', 'shop_Pharmacy', 'shop_Wedding', 'shop_Seed')): p = haze(v.mood(small(world(n), .72), (.24, .36, .50), (4, 14, 32), False), '10304e', .55); im.alpha_composite(p, (max(0, 30 + i * 96), 216 - p.height))
-        hill(im, lambda x: 214 + 3 * math.sin(x * .03), '08182c 0e2438 163248 20425a 2c546a', 5); kit.im = im; kit.d = ImageDraw.Draw(im); v.path(lambda y: 0, lambda y: 960, 292, 346, pearl.SUNK, 7, 13, 8)
-        for i, n in enumerate(('shop_Pharmacy', 'shop_Seed', 'shop_Brewery', 'shop_Cake', 'shop_Building', 'shop_Fishing')):
-            p = world(n); warm = lit and n == 'shop_Cake'; p = p if warm else v.mood(p, (.34, .48, .62) if not lit else (.50, .60, .70), (4, 14, 34), False); x = 20 + i * 156; im.alpha_composite(p, (x, 296 - p.height))
+        for i, n in enumerate(('o_claw', 'o_seed', 'o_house', 'o_cup', 'o_stone', 'o_fish', 'o_horse', 'o_drop', 'o_orange', 'o_seed')): p = haze(v.mood(small(art[n][0], .66), (.24, .36, .50), (4, 14, 32), False), '10304e', .55); im.alpha_composite(p, (max(0, 18 + i * 96), 218 - p.height))
+        hill(im, lambda x: 214 + 3 * math.sin(x * .03), '08182c 0e2438 163248 20425a 2c546a', 5); kit.im = im; kit.d = ImageDraw.Draw(im); pave(lambda y: 0, lambda y: 960, 292, 346, pearl.SUNK, 7, 18, 12)
+        for i, n in enumerate(('o_drop', 'o_seed', 'o_cup', 'o_bakery', 'o_claw', 'o_fish')):
+            warm = lit and n == 'o_bakery'; p = art[n + '_lit' if warm else n][0]; p = p if warm else v.mood(p, (.40, .54, .68) if not lit else (.54, .64, .74), (4, 14, 34), False); x = 88 + i * 157 - p.width // 2; im.alpha_composite(p, (max(0, x), 300 - p.height))
             if warm:
                 g = Image.new('RGBA', im.size); gd = g.load()
                 for y in range(120, 356):
-                    for a in range(x - 90, x + p.width + 90): d = math.hypot((a - x - 67) / 1.25, y - 268) / 118; gd[a, y] = (255, 196, 104, int((1 - d) ** 1.4 * 5) * 26) if d < 1 else (0, 0, 0, 0)
+                    for a in range(x - 90, x + p.width + 90): d = math.hypot((a - x - p.width / 2) / 1.25, y - 268) / 118; gd[a, y] = (255, 196, 104, int((1 - d) ** 1.4 * 5) * 26) if d < 1 else (0, 0, 0, 0)
                 im.alpha_composite(g)
         kit.im = im; kit.d = ImageDraw.Draw(im); [weed(q.uniform(0, 960), 300, int(q.uniform(14, 46)), q.choice(('2a7674', '1f5c64', '2f7a5a')), i, 0, 1) for i in range(30)]; keep('pv_street' + ('_lit' if lit else ''), im)
 
@@ -154,12 +162,19 @@ def eye():
 
 
 def desk():
-    kit.begin(W, H); v.wall(0, W, 0, 250, '141c3c 1e2a50 2c3c68 3e5484 5872a0 7c98bc', 3, 22, worn=.2); px, w, h = v.pen(); t_ = v.ramp('2a120e 4a2418 6e3a22 965630 bc7a44 dca468')
-    for y in range(214, H):
-        for x in range(W): t = .62 - (x / W) * .3 + (noise(x * .02, y * .5, 4) - .5) * .6 - .3 * ((y - 214) % 48 < 2) + (.25 if y < 218 else 0); px[x, y] = t_[int(clip(t, 0, .999) * 6)] + (255,)
+    """The Queen's table: a leaf of pink shell before a wall of mother-of-pearl, a jelly for a lamp and a conch for the ink."""
+    kit.begin(W, H); px, w, h = v.pen(); wall, top = v.ramp('121a3a 1a2650 26386a 364e84 4c6a9c 6c8cb4 94b4cc'), v.ramp('3a1c44 6a2f50 94465e bc6872 dc9288 f0bca0 fce0c4')
+    for y in range(0, 226):
+        for x in range(W): u = (x % 58) / 58 * 2 - 1; t = .52 - x / W * .26 - abs(u) ** 3 * .30 + .12 * (abs(u + .35) < .12) - .12 * ((y + int(5 * u * u)) % 34 < 2) + (noise(x * .05, y * .07, 3) - .5) * .28 - (.20 if y > 205 else 0); px[x, y] = wall[int(clip(t, 0, .999) * 7)] + (255,)
+    for i in range(12): x = 26 + i * 54; pearl.pearl(x, 16 + 9 * math.sin(i * 1.05) ** 2, 3.4)
+    for y in range(210, H):
+        for x in range(W):
+            edge = 214 + 5 * abs(math.sin(x * .098)); a = math.atan2(y + 60, x - W / 2); rib = abs(math.sin(a * 21)); t = .74 - x / W * .24 - .20 * (rib < .16) + .08 * (rib > .88) - .08 * (int(math.hypot(x - W / 2, (y + 60) * 1.0)) % 23 < 2) + (noise(x * .04, y * .10, 4) - .5) * .26 + (.22 if y < edge + 3 else 0)
+            if y >= edge: px[x, y] = top[int(clip(t, 0, .999) * 7)] + (255,)
+            elif y > edge - 3: px[x, y] = hx('0e1430') + (255,)
     poly([(196, 40), (448, 40), (470, 330), (174, 330)], 'fff8e6'); poly([(196, 40), (448, 40), (449, 46), (195, 46)], 'ffffff'); poly([(448, 40), (456, 40), (478, 330), (470, 330)], 'c8b89c'); [b(x, 37 + (x // 5 % 3), 5, 3, 'fff8e6') for x in range(196, 448, 5)]
     [l([(196 - (y - 40) * .076, y), (448 + (y - 40) * .076, y)], 'ece0c8') for y in range(76, 330, 34)]
-    jelly(96, 150, 26); b(94, 60, 3, 66, 'b98030'); b(70, 58, 52, 4, 'dfae4a'); o(556, 262, 26, 9, '1c2438'); b(534, 232, 44, 30, '2c3c68'); b(534, 232, 12, 30, '5872a0'); o(556, 232, 22, 7, '141c3c'); poly([(560, 234), (604, 130), (616, 122), (606, 148), (568, 236)], 'e8f0ff'); poly([(560, 234), (604, 130), (598, 160), (566, 236)], '9cb4d8')
+    jelly(96, 150, 26); b(94, 60, 3, 66, 'b98030'); b(70, 58, 52, 4, 'dfae4a'); o(556, 264, 30, 8, '5a2c48'); pearl.whelk(552, 264, 58, 62, 'gold', 5, 1.6, .3, .2, .06); o(562, 236, 17, 7, 'fff0dc'); o(562, 236.6, 13, 4.6, '141c3c'); poly([(560, 234), (604, 130), (616, 122), (606, 148), (568, 236)], 'e8f0ff'); poly([(560, 234), (604, 130), (598, 160), (566, 236)], '9cb4d8')
     keep('pv_desk', kit.im)
 
 
@@ -178,7 +193,7 @@ def lake(art):
         for x in range(600):
             u = (x - 300) / 292; top = 214 + 86 * abs(u) ** 2.4
             if abs(u) < 1 and y > top: t = .72 - (y - top) / 120 * .7 - u * .2 + (noise(x * .05, y * .22, 5) - .5) * .4 + (.25 if y - top < 3 else 0); px[x, y] = sk[int(clip(t, 0, .999) * 6)] + (255,)
-    names = ['h_conch', 'h_scallop', 'h_coral', 'h_urchin', 'h_hall', 'h_kelp', 'h_pot', 'h_scallop_teal', 'h_scallop_coral']
+    names = ['h_conch_violet', 'h_scallop', 'h_coral', 'h_urchin', 'h_hall', 'h_nautilus', 'h_pot', 'h_scallop_teal', 'h_scallop_coral']
     for i in range(20):
         x = 34 + i * 28; u = (x - 300) / 292; g = 220 + 86 * abs(u) ** 2.4
         if abs(x - 300) > 92: lay(im, names[(i * 4 + 1) % 9], art, x, g + 2, .44)

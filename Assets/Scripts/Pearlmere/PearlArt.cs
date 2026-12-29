@@ -8,7 +8,7 @@ namespace FantasyMerchant.Pearlmere
     /// <summary>The city's own sheets: its people, houses, things and painted scenes. They are large, so they are read when somebody goes there and let go afterwards.</summary>
     public static class PearlArt
     {
-        private static readonly (string Kind, string Sheet)[] Sheets = { ("mer_", "PixelArt/Merfolk"), ("h_", "PixelArt/PearlTown"), ("pv_", "PixelArt/PearlScenes"), ("", "PixelArt/PearlThings") };
+        private static readonly (string Kind, string Sheet)[] Sheets = { ("mer_", "PixelArt/Merfolk"), ("h_", "PixelArt/PearlTown"), ("o_", "PixelArt/PearlTown"), ("pv_", "PixelArt/PearlScenes"), ("", "PixelArt/PearlThings") };
         private static readonly Dictionary<string, Sprite> pictures = new();
         private static readonly Dictionary<string, Sprite[]> frames = new();
         private static readonly Dictionary<string, List<WorldGlow.Lamp>> lamps = new();

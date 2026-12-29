@@ -428,7 +428,7 @@ folk: The Baron announced you yesterday. You were not here yet.
 nerissa: I dust it every day. Somebody may want to buy bread.
 
 = look_fishing
-[The sign says “Fresh fish.” It is very quiet about it.]
+[The sign shows a fish. It has looked surprised for four hundred years.]
 
 = look_house
 [A door, a lamp, two hooks for coats. One coat is still there.]

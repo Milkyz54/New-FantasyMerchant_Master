@@ -170,6 +170,14 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.AreEqual(name, PressE(name), "E does something else there");
         }
 
+        // Beside somebody, where there is room for the hero.
+        private static Vector2 Free(Vector2 at)
+        {
+            foreach (var step in new Vector2[] { new(.7f, -.5f), new(-.7f, -.5f), new(1.1f, .5f), new(-1.1f, .5f), new(0f, -.7f) })
+                if (PearlMap.Open(at + step, .5f)) return at + step;
+            return at + new Vector2(.7f, -.5f);
+        }
+
         /// <summary>Up to one of the people, and E.</summary>
         private static IEnumerator TalkTo(string who)
         {
@@ -178,9 +186,9 @@ namespace FantasyMerchant.Tests.PlayMode
             float from = Time.realtimeSinceStartup;
             while (true)
             {
-                if (Vector2.Distance(Hero, one.At) > 1.4f) Stand(one.At + new Vector2(.7f, -.5f));
+                if (!one.Moves && Vector2.Distance(Hero, one.At) > 1.4f) Stand(Free(one.At));
                 if (one.Spot.Near) break;
-                Assert.Less(Time.realtimeSinceStartup - from, 20f, who + " cannot be talked to");
+                Assert.Less(Time.realtimeSinceStartup - from, 20f, $"{who} cannot be talked to: at {one.At} of {one.Home}, on the way {one.Moves}, the hero at {Hero}, step {PearlStory.Now(Log)?.Id}, free {SeaNow.Free}, clock {PearlCity.Step}");
                 yield return null;
             }
             yield return null;
@@ -193,6 +201,7 @@ namespace FantasyMerchant.Tests.PlayMode
             float from = Time.realtimeSinceStartup;
             while (!done())
             {
+                NobodyInAWall();
                 Assert.Less(Time.realtimeSinceStartup - from, 150f, $"waited for {what} in {SceneManager.GetActiveScene().name}, step {PearlStory.Now(Log)?.Id}, talk {PearlTalk.IsOpen}, song {PearlSong.IsOpen}, scene {PearlStage.Scene}, panel {PearlPanel.IsOpen}");
                 if (PearlStage.IsOpen)
                 {
@@ -212,6 +221,13 @@ namespace FantasyMerchant.Tests.PlayMode
                 else if (PearlPanel.Now<PearlChoose>() is { } choose) choose.Take(ending);
                 yield return null;
             }
+        }
+
+        private static void NobodyInAWall()
+        {
+            if (!City) return;
+            foreach (var one in City.Everybody)
+                if (one.Picture.enabled) Assert.IsTrue(PearlMap.InHall(one.At) || PearlMap.Open(one.At, 0f), $"{one.Id} swims through a wall at {one.At}");
         }
 
         // First a name that is wrong, then the right one with its two clues.
@@ -577,16 +593,148 @@ namespace FantasyMerchant.Tests.PlayMode
             return seen;
         }
 
+        // ---- nothing hard is walked through (owner, 2026-12-29) --------------------------------------------------------------------------------
+
+        private const float Stride = .09f, Round = .25f;
+        // Kelp, shells and stars on the sand, lanterns on a string, whatever swims, bubbles, light: one goes through all of these.
+        private static readonly string[] Soft = { "p_weed", "p_star", "p_shell", "p_string", "p_air", "s_", "i_", "h_gate_arch" };
+        private static bool IsSoft(string picture) => Soft.Any(kind => picture.StartsWith(kind, StringComparison.Ordinal));
+        private static bool Hits(Vector2 feet, float radius) => WorldMovementTagBlockingRules.OverlapsSolid(feet, radius, PlayerStats.Instance.GetComponentInChildren<Collider2D>());
+
         [UnityTest, Timeout(300000)]
-        public IEnumerator BehindAHouse_TheHeroIsSeenThroughItsRoof()
+        public IEnumerator NothingHard_IsWalkedThrough_AndBubblesAndKelpAre()
         {
             yield return Down("r2_market", new Vector2(0f, -4f));
-            var roof = City.GetComponentsInChildren<SpriteRenderer>().First(one => one.name == "h_conch");
-            Assert.AreEqual(1f, roof.color.a);
-            Stand((Vector2)roof.transform.position + Vector2.up * 2.4f);
-            yield return Until(() => roof.color.a < .5f, "a roof to see through", 10f);
-            Stand((Vector2)roof.transform.position + Vector2.down * 2f);
-            yield return Until(() => roof.color.a == 1f, "a whole roof", 10f);
+            Assert.IsTrue(City.GateOpen);
+            Physics2D.SyncTransforms();
+            var open = new List<string>();
+            var shut = new List<string>();
+            int hard = 0, soft = 0;
+            foreach (var art in City.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (!art.enabled || !art.sprite || art.name is "Shade" || art.sortingOrder is not (WorldArt.Standing or WorldArt.Flat) || art.GetComponentInParent<PearlFolk>()) continue;
+                Vector2 foot = art.transform.position;
+                string picture = art.sprite.name;
+                if (!IsSoft(picture))
+                {
+                    hard++;
+                    // The two pillars of the gate stand beside its middle, and between them is the way.
+                    var feet = picture == "h_gate_open" ? new[] { foot + Vector2.left * 3.6f, foot + Vector2.right * 3.6f } : new[] { foot };
+                    foreach (var at in feet) if (!Hits(at + Vector2.up * .15f, Round)) open.Add($"{picture} at {at}");
+                }
+                else if (PearlMap.Open(foot, .5f))
+                {
+                    soft++;
+                    if (Hits(foot, .4f)) shut.Add($"{picture} at {foot}");
+                }
+            }
+            Assert.Greater(hard, 130, "hardly anything stands in the city");
+            Assert.Greater(soft, 60, "hardly anything floats in the city");
+            Assert.IsEmpty(open, $"{open.Count} of {hard} can be walked through: " + string.Join(", ", open.Take(12)));
+            Assert.IsEmpty(shut, $"{shut.Count} of {soft} stop the hero: " + string.Join(", ", shut.Take(12)));
+
+            // From eight sides at everything that stands: as far as its edge, and never into it.
+            var hero = PlayerStats.Instance.GetComponent<Rigidbody2D>();
+            var skin = hero.GetComponentInChildren<Collider2D>();
+            foreach (var one in City.Everybody) one.Show(false);
+            City.Nerissa.Show(false);
+            float wide = WorldMovementBlockingRules.ResolveBodyRadius(hero, hero.GetComponent<Collider2D>()) + .02f;      // whoever stands in a wall may step out of it, to any side
+            int pushed = 0, stopped = 0;
+            foreach (var (art, foot, edge) in PearlMap.InTheWay)
+                for (int side = 0; side < 8; side++)
+                {
+                    var way = new Vector2(Mathf.Cos(side * Mathf.PI / 4f), Mathf.Sin(side * Mathf.PI / 4f));
+                    Vector2 middle = foot + edge.Room.center, at = middle - way * (new Vector2(edge.Room.width, edge.Room.height).magnitude * .5f + .9f);
+                    if (!PearlMap.Open(at, .5f) || WorldMovementBlockingRules.WouldBlockPosition(at, wide, 0, skin)) continue;
+                    pushed++;
+                    Vector2 from = at;
+                    int steps = Mathf.CeilToInt((middle - at).magnitude / Stride) + 14;
+                    for (int step = 0; step < steps; step++)
+                    {
+                        hero.position = at;
+                        hero.transform.position = at;
+                        var to = PlayerMovementBlockingBridge.ResolvePosition(hero, way * Stride);
+                        if ((to - at).sqrMagnitude < 1e-6f) { stopped++; break; }
+                        at = to;
+                        Assert.IsFalse(edge.Near(at - foot, 0f), $"the hero walks into {art} at {foot} from side {side}, from {from} to {at}");
+                    }
+                }
+            Assert.Greater(pushed, 500, "hardly anything can be reached");
+            Assert.Greater(stopped, 200, "hardly anything stops anybody");
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Nobody_IsWalkedThrough_NotEvenThoseWhoSwimBesideOne()
+        {
+            yield return Down("r2_market", new Vector2(0f, -4f));
+            yield return Seconds(6f);           // until everybody is where the evening wants them
+            var hero = PlayerStats.Instance.GetComponent<Rigidbody2D>();
+            var skin = hero.GetComponentInChildren<Collider2D>();
+            Vector2 home = hero.position, feet = WorldBodies.HeroFeet;
+            Assert.AreEqual(-.5f, feet.y, .06f, "the hero's feet are not where the picture shows them");
+            var people = City.Everybody.Append(City.Nerissa).Where(one => one.Picture.enabled).ToArray();
+            Assert.Greater(people.Length, 18);
+            int met = 0;
+            foreach (var one in people)
+            {
+                Assert.IsTrue(one.TryGetComponent(out WorldBody body) && body.Stands && body.Firm > 0f, one.Id + " has no body");
+                for (int side = 0; side < 8; side++)
+                {
+                    var way = new Vector2(Mathf.Cos(side * Mathf.PI / 4f), Mathf.Sin(side * Mathf.PI / 4f));
+                    Vector2 at = body.Feet - feet - way * 1.6f;
+                    if (WorldMovementBlockingRules.WouldBlockPosition(at, Round, 0, skin)) continue;
+                    met++;
+                    for (int step = 0; step < 30; step++)
+                    {
+                        hero.position = at;
+                        hero.transform.position = at;
+                        at = PlayerMovementBlockingBridge.ResolvePosition(hero, way * Stride);
+                        Vector2 off = at + feet - body.Feet;
+                        Assert.Greater(new Vector2(off.x / body.Room.x, off.y / body.Room.y).magnitude, .98f, $"the hero walks into {one.Id} from side {side}");
+                    }
+                }
+            }
+            Assert.Greater(met, 90, "hardly anybody can be reached");
+            Stand(home);
+        }
+
+        /// <summary>She is in nobody's way: wherever she happens to be, whoever walks towards her gets on as if she were not there.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Nerissa_MakesWay_InTheNarrowestPlaces()
+        {
+            yield return Down("r2_market", new Vector2(0f, -4f));
+            foreach (var one in City.Everybody) one.Show(false);
+            var makes = typeof(PearlFolk).GetMethod("MakesWay", Any, null, new[] { typeof(Vector2), typeof(Vector2), typeof(float) }, null)!;
+            var hero = PlayerStats.Instance.GetComponent<Rigidbody2D>();
+            var feet = WorldBodies.HeroFeet;
+            City.Nerissa.Follow(null);              // moved by this test, as she moves when the keys are held
+            foreach (var (from, to, what) in new[]
+            {
+                (new Vector2(0f, -19.6f), new Vector2(0f, -10f), "up through the gate"), (new Vector2(0f, -10f), new Vector2(0f, -19.6f), "down through the gate"),
+                (new Vector2(-30f, -25.6f), new Vector2(-20f, -25.6f), "along the old street"), (new Vector2(-8f, -9.4f), new Vector2(-8f, -14f), "between the board and the kelp house"),
+                (new Vector2(15.2f, -8.4f), new Vector2(15.2f, -12.6f), "down to the noodles"), (new Vector2(-34f, -5.4f), new Vector2(-24f, -6.4f), "along the shell rows"),
+                (new Vector2(28.4f, 5f), new Vector2(28.4f, 12f), "up to the urchin house"), (PearlMap.ThroneDoor + Vector2.up, new Vector2(0f, 68f), "through the hall"),
+            })
+                foreach (float before in new[] { .9f, 1.6f, 2.4f })
+                    foreach (float aside in new[] { -.3f, 0f, .3f })
+                    {
+                        Vector2 way = (to - from).normalized, at = from, across = new Vector2(-way.y, way.x), she = from + feet + way * before + across * aside;
+                        if (!PearlMap.Open(she, .3f)) continue;
+                        City.Nerissa.Stand(she);
+                        City.Nerissa.GetComponent<WorldBody>().enabled = true;
+                        const float Dt = 1f / 30f;
+                        float need = (to - from).magnitude / 4f, took = 0f;
+                        while (Vector2.Dot(to - at, way) > .1f && took < need * 1.6f + 1f)
+                        {
+                            hero.position = at;
+                            hero.transform.position = at;
+                            makes.Invoke(City.Nerissa, new object[] { City.Nerissa.At - at - feet, way, Dt });
+                            at = PlayerMovementBlockingBridge.ResolvePosition(hero, way * (4f * Dt));
+                            took += Dt;
+                            Assert.IsTrue(PearlMap.Open(City.Nerissa.At, .05f), $"{what}: she goes into a wall at {City.Nerissa.At}");
+                        }
+                        Assert.LessOrEqual(took, need * 1.25f + .4f, $"{what}: Nerissa holds the hero up at {at}, {before} before them and {aside} aside");
+                    }
         }
 
         [UnityTest, Timeout(300000)]
@@ -665,6 +813,27 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.AreEqual(2, PearlMarket.Count("Tomato"), "ten of a kind");
             Assert.AreEqual(gold + 10 * price, Ledger.Gold);
             Assert.IsFalse(PearlMarket.TrySell("sea_kelp"));
+            PearlPanel.Shut();
+            // The same with the buttons of the window: all of a kind at once, ten of them at most, and no more than she can pay.
+            Bag("Grass", 3);
+            Bag("RedBean", 14);
+            Bag("StarMelon", 2);
+            PearlShop.Browse();
+            Button Of(string row, string name) => PearlPanel.Now<PearlShop>().GetComponentsInChildren<Button>().Single(one => one.name == name && one.transform.parent.name == row);
+            Assert.IsFalse(Of("Tomato", "Sell").interactable || Of("Tomato", "SellAll").interactable, "she takes an eleventh");
+            foreach (var (what, most) in new[] { ("Grass", 3), ("RedBean", 10) })
+            {
+                int each = PearlRules.Pays(ItemDatabase.GetSuggestedSellPrice(what)), before = PearlMarket.Count(what), left = Log.Left(SeaSaveBridge.Day, SeaNow.Power), takes = Mathf.Min(most, left / each);
+                gold = Ledger.Gold;
+                Assert.AreEqual(takes, PearlMarket.Takes(what, each), what);
+                Assert.Greater(takes, 1, what);
+                Of(what, "SellAll").onClick.Invoke();
+                yield return null;
+                Assert.AreEqual((before - takes, gold + takes * each, left - takes * each), (PearlMarket.Count(what), Ledger.Gold, Log.Left(SeaSaveBridge.Day, SeaNow.Power)), what);
+                Assert.IsFalse(Of(what, "Sell").interactable || Of(what, "SellAll").interactable, what + ": its row stays, so a second click does not meet another harvest");
+            }
+            Assert.IsFalse(Of("StarMelon", "Sell").interactable || PearlMarket.TrySell("StarMelon"), "more than she can pay");
+            gold = Ledger.Gold - 10 * price;
             var (id, cost) = PearlMarket.Furniture[2];
             HouseDecorationSystem.Instance.CopyVirtualInventory().TryGetValue(id, out int had);
             Assert.IsTrue(PearlMarket.TryBuy(id, cost));

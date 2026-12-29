@@ -4,7 +4,7 @@ that falls through the water. No outline round anything, light from the upper le
 Run from this folder with Pillow installed:  python3 pearl.py [names]   shows them;   python3 pearl.py pack   writes PearlTown and PearlThings;
 python3 pearl.py ground   writes Pearl_Ground.png (about two minutes)."""
 import math, os, random, sys, tempfile
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 import kit, longblue, vista as v
 from clay import noise
 from kit import b, l, lamp, mix, o, poly
@@ -75,28 +75,6 @@ def ball(cx, cy, rx, ry, tones, seed=0, cut=None, tex=None):
     paint(f, cx - rx, cy - ry, cx + rx, cy + ry, tones)
 
 
-def pane(x, y, w=13, h=18, lit=LIT, box=None):
-    """A lit window with a round top, a sill, and sometimes a box of anemones."""
-    c = x + w / 2; b(x - 2, y + 2, w + 4, h, '2a2038'); o(c - .5, y + 3, w / 2 + 1.5, 6, '2a2038'); b(x, y + 3, w, h - 3, 'e8963c'); o(c - .5, y + 4, w / 2 - .5, 5, lit); b(x, y + 4, w, h - 8, lit); b(x + 1, y + 4, max(2, w // 2 - 2), h // 2 - 2, 'fff6cc')
-    b(round(c) - 1, y, 1, h, '7a4a2c'); b(x, y + h // 2 + 1, w, 1, '7a4a2c'); b(x - 3, y + h, w + 6, 2, 'efe6c4'); b(x - 3, y + h + 2, w + 6, 1, '6f8a96'); lamp(c, y + h / 2, 22)
-    if box:
-        b(x - 2, y + h - 1, w + 4, 4, '875534'); b(x - 2, y + h - 1, w + 4, 1, 'b07c4c')
-        for i in range(0, w + 3, 3): q = random.choice((2, 3, 4)); b(x - 1 + i, y + h - 1 - q, 2, q, box if i % 2 else mix(box, 'fff0c0', .4)); b(x - 1 + i, y + h - 2 - q, 2, 1, mix(box, 'fff8e0', .6))
-
-
-def door(cx, g, w=24, h=40, col='7a4028', shell='gold'):
-    """High enough for one who carries a trident."""
-    r = w / 2; b(cx - r - 4, g - h + r, w + 8, h - r, 'c9b888'); o(cx - .5, g - h + r, r + 3.5, r + 3, 'c9b888'); b(cx - r - 4, g - h + r, 2, h - r, 'fff0c8'); b(cx - r - 1, g - h + r, w + 2, h - r, '2a2038'); o(cx - .5, g - h + r, r + .5, r, '2a2038')
-    px = kit.im.load(); c0, c1, c2 = hx(mix(col, '1c0e10', .5)), hx(col), hx(mix(col, 'ffe0a0', .28))
-    for y in range(int(g - h), int(g)):
-        for x in range(int(cx - r), int(cx + r)):
-            e = r if y > g - h + r else math.sqrt(max(0, r * r - (g - h + r - y) ** 2))
-            if abs(x - cx + .5) < e - .5: k = (x - int(cx - r)) % 6; px[x, y] = (c0 if k == 0 or x == int(cx) else c2 if k == 1 else c1) + (255,)
-    for y in (g - 11, g - h + r + 3): b(cx - r, y, w, 2, 'b98030'); b(cx - r, y, w, 1, 'f6d67c')
-    o(cx + 4, g - h * .42, 2, 2, 'f6d67c'); b(cx + 3, g - h * .42 - 1, 1, 1, 'fffbe0'); b(cx - r - 6, g - 3, w + 12, 3, 'c9cfb6'); b(cx - r - 6, g - 3, w + 12, 1, 'fffaea')
-    if shell: scallop(cx, g - h + 1, r * .8, r * .72, ROOF[shell], 5, 2, False)
-
-
 def branch(x, y, L, a, col, n=4, w=3.0):
     if n == 0 or L < 3: o(x, y, w * .5 + .8, w * .5 + .8, mix(col, 'fff4d0', .5)); return
     X, Y = x + math.cos(a) * L, y - math.sin(a) * L; W_ = max(1, round(w)); l([(x + 1, y), (X + 1, Y)], mix(col, '1c1838', .38), W_ + 1); l([(x, y), (X, Y)], col, W_); l([(x - 1, y), (X - 1, Y)], mix(col, 'ffe8d0', .35), max(1, W_ - 2)); d = random.uniform(.32, .6)
@@ -124,130 +102,510 @@ def weeds(x0, x1, g, n, seed): q = random.Random(seed); [weed(q.uniform(x0, x1),
 def steps(cx, g, w, n, grow=4, h=3): [b(cx - w / 2 - i * grow, g - (n - i) * h, w + i * grow * 2, h, ('c9cfb6', '9aaea8')[i % 2]) or b(cx - w / 2 - i * grow, g - (n - i) * h, w + i * grow * 2, 1, 'fffaea') for i in range(n)]
 
 
-def sill(x0, x1, y): b(x0, y, x1 - x0, 4, 'c9b888'); b(x0, y, x1 - x0, 1, 'fff4d0'); b(x0, y + 4, x1 - x0, 2, '1c2c44')
+# ---- how the sea builds -----------------------------------------------------------------------------------------------------------------------
+# Nothing down here is made of planks, beams or bricks. A wall has grown like a shell, a window is round, a door is the two halves of one shell,
+# and what a shop sells hangs beside the door as a picture on a shell, for nobody has to be able to read down here.
+NACRE = '3c4670 64769c 93a9c0 bfccca e2dccb f8ecd6 fffcf0'
+ROSY = '4c2a4c 7e4c68 b07a80 d8a594 f0ccac fae6ca fff9ea'
+SEAGLASS = '123850 235e6c 43878a 78b2a6 b0d6be deecd0 faffea'
+ASLEEP = False                                                             # the old street: nobody has lit a lamp there for four hundred years
+
+
+def body(cx, g, w, h, tones=NACRE, seed=1, ribs=7, bulge=.10, flare=.10, line=9, twist=0.0, top=.90):
+    """The wall of a house: it swells a little in the middle, has the ribs of a shell, and rests on a wide foot."""
+    def f(x, y):
+        k = (g - y) / h
+        if not 0 <= k <= 1: return None
+        r = w / 2 * (top + (1 - top) * (1 - k) + bulge * math.sin(math.pi * min(1, k * 1.04)) + flare * (1 - k) ** 6); u = (x - cx) / r
+        if abs(u) > 1: return None
+        a = math.asin(clip(u, -1, 1)); rib = math.cos(a * ribs * 2 + k * twist); grow = (y + 4 * math.cos(a) + k * twist * 2) % line
+        return .70 - u * .27 - abs(u) ** 5 * .22 + .085 * rib - .13 * (rib < -.86) - .09 * (grow < 1) + .05 * (1 <= grow < 2) + (noise(x * .17, y * .24, seed) - .5) * .20 - (.20 if k > 1 - 5 / h else .10 if k > 1 - 9 / h else 0) - (.12 if y > g - 3 else 0)
+    paint(f, cx - w * .7, g - h, cx + w * .7, g, tones)
+
+
+def port(x, y, r=8, rim='gold', lit=LIT, box=None):
+    """A round window: a ring of shell, ribs that spread from its foot, and warm light behind them."""
+    c = ROOF[rim].split(); o(x + .6, y + 1, r + 3, r + 3, c[0]); o(x, y, r + 2.6, r + 2.6, c[2]); o(x - .5, y - .6, r + 2, r + 2, c[3]); o(x - 1, y - 1.2, r + 1, r + 1, c[5]); o(x, y, r + .4, r + .4, '241c36')
+    if ASLEEP: o(x, y, r - .6, r - .6, '142c46'); o(x - .6, y - .8, r - 1.8, r - 1.8, '1d4560'); o(x - r * .34, y - r * .42, r * .30, r * .24, '4a7f90')
+    else: o(x, y, r - .6, r - .6, 'dc7c30'); o(x - .3, y - .7, r - 1.4, r - 1.5, 'f6b04e'); o(x - .8, y - 1.4, r - 2.6, r - 2.8, 'ffdc8a'); o(x - r * .28, y - r * .36, r * .38, r * .32, 'fff8d8'); lamp(x, y, 20 + r * .6)
+    if r > 5:
+        for a in (.92, 1.57, 2.22):
+            for q in range(1, int(r * 1.9)):
+                X, Y = x + math.cos(a) * q, y + r - 1 - math.sin(a) * q
+                if math.hypot(X - x, Y - y) < r - .8: b(X, Y, 1, 1, c[1] if ASLEEP else '8a4a28')
+    if box:                                                                # half a shell under it, with something that blooms
+        for i in range(int(r * 1.5)): q = x - r + 1.5 + i * 1.35; e = 2 + (i * 7) % 4; b(q, y + r + 1 - e, 2, e + 1, box if i % 2 else mix(box, 'fff0c0', .4)); b(q, y + r - e, 2, 1, mix(box, 'fff8e0', .6))
+        for j in range(5): w_ = (r + 2) * (1 - (j / 5) ** 2 * .75); b(x - w_, y + r + 2 + j, w_ * 2, 1, ('fff4dc', 'e8c8a8', 'cfa08c', 'a87078', '7a4c64')[j])
+        [b(x - r + i * (r / 2.5), y + r + 3, 1, 3, 'a87078') for i in range(1, 5)]
+
+
+def portal(cx, g, w=26, h=42, tone='teal', rim='gold', fan=True):
+    """A door made of the two halves of one shell. The ribs rise from the threshold, and pearls run round it."""
+    r = w / 2; px = kit.im.load(); t_, c = v.ramp(ROOF[tone]), v.ramp(ROOF[rim]); top = g - h; n = len(t_); dim = .16 if ASLEEP else 0
+    def inside(x, y, e):                                                   # an arch that comes to a soft point
+        if y >= top + r * 1.15: return abs(x - cx) <= r + e
+        j = (top + r * 1.15 - y) / (r * 1.15 + e); return 0 <= j <= 1 and abs(x - cx) <= (r + e) * (1 - j ** 1.9) ** .56
+    for y in range(int(top) - 6, int(g)):
+        for x in range(int(cx - r) - 7, int(cx + r) + 8):
+            if not (0 <= x < kit.im.width and 0 <= y < kit.im.height): continue
+            if inside(x, y, 0):
+                a = math.atan2(g + 9 - y, x - cx + .5); q = math.hypot(x - cx, g + 9 - y); s = abs(math.sin((a - math.pi / 2) * 9.5)); k = .60 - (x - cx) / w * .34 - .24 * (s < .22) + .12 * (s > .86) - .13 * (int(q) % 9 == 0) + (noise(x * .4, y * .4, 3) - .5) * .10 - dim
+                if abs(x - cx + .5) < 1: k = .06
+                elif -2.2 < x - cx + .5 < -1: k += .2
+                if y < top + 5: k -= .15
+                px[x, y] = t_[int(clip(k, 0, .999) * n)] + (255,)
+            elif inside(x, y, 1.2): px[x, y] = hx('241c36') + (255,)
+            elif inside(x, y, 4.6): px[x, y] = c[int(clip(.74 - (x - cx) / w * .42 - (y - top) / h * .12 - dim, 0, .999) * len(c))] + (255,)
+    for i in range(15):                                                    # pearls on the rim
+        k = i / 14; a = math.pi * (1 - k) if True else 0; Y = top + r * 1.15
+        if i in (0, 14): continue
+        pearl(cx + math.cos(a) * (r + 3), Y - math.sin(a) * (r * 1.15 + 3), 1.5) if .12 < k < .88 and i % 2 == 0 else None
+    for y in range(int(top + r * 1.15) + 5, int(g) - 4, 9): pearl(cx - r - 3, y, 1.4); pearl(cx + r + 2.4, y, 1.4)
+    for s in (-1, 1): o(cx + s * 4 - .5, g - h * .42, 2, 2, 'b98030'); o(cx + s * 4 - 1, g - h * .42 - .5, 1.3, 1.3, 'fff0b0')
+    b(cx - r - 7, g - 3, w + 14, 3, 'a8b0b4'); b(cx - r - 7, g - 3, w + 14, 1, 'fffaea')
+    if fan: scallop(cx, top + 2, r * .62, r * .60, ROOF[rim], 5, 2, False); pearl(cx, top - r * .58, 2.2)
+
+
+def skirt(x0, x1, g, tones, r=6, seed=0):
+    """Small shells and sand that the current has pushed against the foot of a house."""
+    q = random.Random(seed); n = max(2, int((x1 - x0) / (r * 1.7)))
+    for i in range(n): x = x0 + (x1 - x0) * (i + .5) / n + q.uniform(-1, 1); scallop(x, g + 1, r * q.uniform(.75, 1.05), r * q.uniform(.7, 1.05), tones, 5, i, False)
+
+
+def barnacles(x, y, n, seed, wide=12, high=7, col='efe6c4'):
+    q = random.Random(seed)
+    for _ in range(n): a, e, r = x + q.uniform(-wide, wide), y + q.uniform(-high, high), q.uniform(1.2, 2.5); o(a, e, r, r * .85, mix(col, '4a5a78', .45)); o(a - .4, e - .5, r * .75, r * .6, col); b(a - .5, e - .5, 1, 1, '3a3450')
+
+
+def lace(pts, step=6, r=1.5):
+    """A string of pearls along a line."""
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        L = math.hypot(x1 - x0, y1 - y0); [pearl(x0 + (x1 - x0) * k * step / L, y0 + (y1 - y0) * k * step / L, r) for k in range(int(L // step) + 1)]
+
+
+def swag(x0, x1, y, dip, n, r=1.5): [pearl(x0 + (x1 - x0) * i / n, y + dip * math.sin(math.pi * i / n), r) for i in range(n + 1)]
+
+
+def tube(x, g, h, w=11, tones='coral', seed=0, bend=0.0):
+    """A worm's tube for a chimney: rings, a wide lip and a dark mouth."""
+    def f(a, y):
+        k = (g - y) / h
+        if not 0 <= k <= 1: return None
+        m = x + bend * math.sin(k * 2.4) * 8; r = w / 2 * (1.06 - .16 * k + (.26 if k > .90 else 0)); u = (a - m) / r
+        return None if abs(u) > 1 else .66 - u * .34 - .22 * (int(g - y) % 6 == 0) + .10 * (int(g - y) % 6 == 1) + (noise(a * .4, y * .5, seed) - .5) * .16
+    paint(f, x - w - 9, g - h, x + w + 9, g, ROOF[tones] if tones in ROOF else tones); m = x + bend * math.sin(2.4) * 8; o(m, g - h, w * .60, 2.6, '2a2038'); o(m, g - h - .6, w * .60, 2.4, (ROOF[tones] if tones in ROOF else tones).split()[-2]); o(m, g - h, w * .42, 1.5, '1c1430')
+
+
+def plate(x, y, what, rim='gold', arm=1):
+    """The sign of a shop: a round shell on a branch of coral, with a picture on it."""
+    c = ROOF[rim].split(); l([(x - arm * 17, y - 13), (x + arm * 2, y - 15)], 'c86a72', 3); l([(x - arm * 17, y - 14), (x + arm * 2, y - 16)], 'f0a49a', 1); [l([(x - arm * i, y - 15), (x - arm * (i + 3), y - 20)], 'e08a88', 2) for i in (4, 11)]; b(x - 5, y - 14, 1, 5, 'fff2dc'); b(x + 5, y - 14, 1, 5, 'fff2dc')
+    for i in range(12): a = i * math.tau / 12; o(x + math.cos(a) * 10, y + math.sin(a) * 9.6, 2.6, 2.6, c[3] if math.sin(a) < .3 else c[2])
+    o(x, y, 10.4, 10, c[2]); o(x - .4, y - .5, 9.4, 9, 'fff6e0'); o(x + 1, y + 1.5, 7.6, 7, 'f4e2c8')
+    if what == 'seed': b(x - .5, y - 1, 2, 7, '3f8a4c'); poly([(x, y), (x - 6, y - 3), (x - 3, y - 6)], '6cb060'); poly([(x + 1, y - 1), (x + 7, y - 5), (x + 3, y - 7)], '94cc6c'); o(x + .5, y + 6, 3, 1.6, '8a5a3a')
+    if what == 'fish': o(x - 1, y, 5.6, 3.6, '3f8ab0'); o(x - 1.6, y - 1, 4.4, 2, '8ad0dc'); poly([(x + 3, y), (x + 8, y - 4), (x + 8, y + 4)], '2f6a94'); b(x - 5, y - 1, 1, 1, '1c1430')
+    if what == 'drop': b(x - 2, y - 7, 4, 3, 'b98030'); o(x, y + 1.4, 5.4, 5, '4a9c8c'); o(x - .6, y + .6, 4.4, 3.8, '9ae0c8'); b(x - 1, y - 2, 2, 7, 'ffffff'); b(x - 3, y + 1, 6, 2, 'ffffff')
+    if what == 'bread': o(x, y + 1, 7, 4.6, 'a85c28'); o(x - .4, y, 6.4, 4, 'e09a4a'); o(x - 1.4, y - 1, 4.6, 2.2, 'f8c878'); [l([(x - 4 + i * 3.4, y - 3), (x - 2.6 + i * 3.4, y + 2)], 'a85c28', 1) for i in range(3)]
+    if what == 'cup': b(x - 5, y - 4, 8, 10, 'b98030'); b(x - 5, y - 4, 3, 10, 'f6d67c'); o(x + 4, y + 1, 3, 3.4, 'b98030'); o(x + 4, y + 1, 1.6, 2, 'fff6e0'); o(x - 1, y - 5, 5, 2.4, 'fffaf0')
+    if what == 'stone': poly([(x - 7, y + 5), (x - 5, y - 3), (x + 1, y - 6), (x + 7, y - 1), (x + 6, y + 5)], '6f8a96'); poly([(x - 5, y - 3), (x + 1, y - 6), (x + 2, y), (x - 4, y + 2)], 'b4c4c4'); l([(x + 2, y), (x + 1, y + 5)], '3a5068')
+    if what == 'claw': o(x - 1, y + 2, 5, 4.6, 'c04a3c'); o(x - 2, y + 1, 3.4, 3, 'f08a6a'); poly([(x - 4, y - 1), (x - 5, y - 8), (x, y - 3)], 'd85c48'); poly([(x + 1, y - 2), (x + 7, y - 7), (x + 5, y + 1)], 'c04a3c')
+    if what == 'horse': o(x - 1, y - 4, 3.4, 2.8, 'e0a03c'); b(x - 7, y - 4, 4, 2, 'e0a03c'); o(x + 1, y + 1, 3.4, 4.4, 'f0c050'); l([(x + 1, y + 5), (x - 1, y + 7), (x - 3, y + 6)], 'e0a03c', 2); b(x - 2, y - 5, 1, 1, '1c1430'); poly([(x + 3, y - 1), (x + 7, y + 1), (x + 3, y + 3)], 'f8dc88')
+    if what == 'orange': o(x, y + 1, 5.6, 5.4, 'd87420'); o(x - .8, y, 4.4, 4, 'f8a63c'); o(x - 2, y - 1.4, 1.6, 1.4, 'fff0b0'); poly([(x, y - 4), (x + 5, y - 7), (x + 3, y - 3)], '5aa050')
+    if what == 'arms': [l([(x, y - 1), (x + math.cos(a) * 5, y + 1 + math.sin(a) * 4), (x + math.cos(a) * 7.4, y - 1 + math.sin(a) * 6)], 'c8486c', 2) for a in (0, .8, 1.57, 2.34, 3.14)]; o(x, y - 2.6, 4, 4, 'e8708c'); b(x - 2, y - 3, 1, 2, '1c1430'); b(x + 1, y - 3, 1, 2, '1c1430')
+
+
+def grown(x0, x1, y0, y1, seed, amount=.5, tones='143a40 1f5a50 38805c 6aa46c'):
+    """Moss, sand and barnacles over whatever stands there already: four hundred years of them."""
+    px, w, h = v.pen(); t_ = v.ramp(tones)
+    for y in range(max(0, int(y0)), min(h, int(y1))):
+        for x in range(max(0, int(x0)), min(w, int(x1))):
+            if not px[x, y][3]: continue
+            n = noise(x * .11, y * .13, seed) + (noise(x * .5, y * .6, seed + 1) - .5) * .34 + (y - y0) / max(1, y1 - y0) * .16
+            if n > 1 - amount * .72: px[x, y] = lerp(px[x, y][:3], t_[int(clip((noise(x * .4, y * .5, seed + 2)), 0, .999) * 4)], .72) + (255,)
+
+
+def drapes(x0, x1, y, n, seed, long=(8, 22), cols=('2a7674', '4a9c6c', '2f7a5a')):
+    q = random.Random(seed); [weed_down(q.uniform(x0, x1), y + q.uniform(-2, 2), q.uniform(*long), q.choice(cols), i) for i in range(n)]
+
+
+def brim(cx, y, w, tones, n=11, seed=0):
+    """The lip of a roof: a row of small folds with a shadow under them."""
+    t_ = tones.split(); r = w / n / 2
+    for i in range(n):
+        x = cx - w / 2 + r * (2 * i + 1); o(x, y + 1.6, r + .5, 4.6, '241c36')
+    for i in range(n):
+        x = cx - w / 2 + r * (2 * i + 1); u = (x - cx) / w * 2; k = 5 if u < -.2 else 4 if u < .45 else 3; o(x, y, r + .4, 4.2, t_[k - 1]); o(x - .5, y - 1, r - .4, 3, t_[k]); b(x - r * .5, y - 2, max(1, r * .7), 1, t_[-1])
+
+
+def whelk(cx, g, w, h, tones, seed=0, c=2.1, slant=.30, foot=.16, lean=.10):
+    """A shell that winds upwards, each turn smaller than the one under it."""
+    t_ = ROOF.get(tones, tones)
+    def f(x, y):
+        k = (g - y) / h
+        if not 0 <= k < 1: return None
+        m = cx + math.sin(k * 2.2) * w * lean; r = w / 2 * (1 - k) ** .74
+        if k < foot: r *= .80 + .20 * math.sin(k / foot * math.pi / 2)
+        T = -c * math.log(1 - k * .985); u = (x - m) / max(1, r)
+        if abs(u) > 1.2: return None
+        e = (T + u * slant) % 1; edge = .93 + .17 * math.sin(math.pi * min(1, e * 1.12)) ** .7
+        if abs(u) > edge: return None
+        s = abs(math.sin((T * 9 + u * 7)))
+        return .74 - u * .33 - abs(u) ** 5 * .16 - .36 * (e < .07) + .16 * (.86 < e) - .10 * (.07 <= e < .16) - .06 * (s < .3) + (noise(x * .3, y * .3, seed) - .5) * .16 - (.12 if y > g - 3 else 0)
+    paint(f, cx - w * .75, g - h, cx + w * .75, g, t_); return cx + math.sin(2.2) * w * lean, g - h
+
+
+def mouth(cx, cy, rx, ry, turn=0.0, g=None, tones=ROSY, lip='fff4dc'):
+    """The opening of a shell: a pale lip, rosy inside, and darker where it winds into the house."""
+    px = kit.im.load(); ca, sa = math.cos(turn), math.sin(turn); t_ = v.ramp(tones); R = int(max(rx, ry)) + 5; lip, edge = hx(lip), hx('6a3c58')
+    for y in range(max(0, int(cy) - R), min(kit.im.height, int(g if g else cy + R) + 1)):
+        for x in range(max(0, int(cx) - R), min(kit.im.width, int(cx) + R)):
+            i, j = (x - cx) * ca + (y - cy) * sa, (y - cy) * ca - (x - cx) * sa; m = math.hypot(i / rx, j / ry); w = 1 + 4.2 / min(rx, ry)
+            if m > w: continue
+            if m > 1: c = edge if (x - cx) * .5 + (y - cy) * .7 > 0 and m > w - .05 else lip if (x - cx) * .5 + (y - cy) * .7 < min(rx, ry) * .5 else lerp(lip, hx('d8a594'), .5)
+            else: k = clip(m ** 1.7 * .92 + ((x - cx) * .22 + (y - cy) * .30) / max(rx, ry) + .04 - (.25 if ASLEEP else 0), 0, .999); c = t_[int(k * 6)]
+            px[x, y] = c + (255,)
+
+
+def nautilus(cx, cy, R, tones, g=None, W=2.7, start=.62, seed=0, stripe='coral', flip=1):
+    """The oldest house of the sea: every room is a little larger than the last one."""
+    t_, q_ = ROOF.get(tones, tones), v.ramp(ROOF[stripe]); lw = math.log(W) / math.tau; px = kit.im.load(); n = len(t_.split()); T_ = v.ramp(t_)
+    for y in range(max(0, int(cy - R)), min(kit.im.height, int((g or cy + R) + 1))):
+        for x in range(max(0, int(cx - R - 2)), min(kit.im.width, int(cx + R + 2))):
+            i, j = (x - cx) * flip, y - cy; r = math.hypot(i, j); th = (math.atan2(j, i) - start) % math.tau; ro = R * math.exp(-lw * th); k = 0
+            if r > ro or r < 1.5: continue
+            while r < ro / W and k < 4: ro /= W; k += 1
+            e = (r - ro / W) / (ro - ro / W); d_ = ((-i * flip * .52 - j * .70) / max(1, r)) * (e - .42) * 1.5; old = th / math.tau + k
+            t = .56 + d_ * .42 + .16 * math.sin(math.pi * clip(e, 0, 1)) - .34 * (e < .07) - .16 * (.07 <= e < .15) + (noise(x * .2, y * .2, seed) - .5) * .14; ph = (old * 10.5 + e * e * .9) % 1
+            if g and y > g - 3: t -= .1
+            ramp = T_
+            if old > .30 and ph < (.44 if e > .36 else .44 * e / .36): ramp = q_; t -= .06
+            elif (old * 42 + e * 3.6) % 1 < .16: t -= .06
+            px[x, y] = ramp[int(clip(t, 0, .999) * len(ramp))] + (255,)
+
+
+def auger(cx, g, w, h, tones, seed=0, n=5.0, thin=.18, slant=.26):
+    """A slender shell for a tower."""
+    def f(x, y):
+        k = (g - y) / h
+        if not 0 <= k <= 1: return None
+        T = k * n; r = w / 2 * (1 - thin * k) * (1 + .12 * (1 - k) ** 8); u = (x - cx) / r; e = (T + u * slant) % 1; edge = .96 + .07 * math.sin(math.pi * e)
+        if abs(u) > edge: return None
+        a = math.asin(clip(u, -1, 1)); rib = math.cos(a * 11 + T * 2.2)
+        return .72 - u * .30 - abs(u) ** 5 * .18 - .26 * (e < .07) + .16 * (e > .88) + .07 * rib - .10 * (rib < -.84) + (noise(x * .2, y * .24, seed) - .5) * .16 - (.18 if k > 1 - 6 / h else 0)
+    paint(f, cx - w, g - h, cx + w, g, ROOF.get(tones, tones))
 
 
 # ---- houses -----------------------------------------------------------------------------------------------------------------------------------
-def h_scallop(roof='rose', dcol='7a4028', chimney=False):
-    new(140, 134, 3); wall(24, 116, 70, 130, 3)
-    scallop(70, 76, 62, 64, ROOF[roof], 11, 3); sill(22, 118, 76); door(70, 130, 24, 42, dcol)
-    if chimney: wall(100, 117, 8, 58, 7); b(97, 5, 23, 5, 'c9cfb6'); b(97, 5, 23, 1, 'fffaea'); b(102, 5, 13, 2, '2a2038'); b(24, 84, 26, 0, '000000'); poly([(20, 82), (54, 82), (58, 92), (16, 92)], 'f07068'); [poly([(20 + i * 9, 82), (24 + i * 9, 82), (25 + i * 9 + (i - 2), 92), (20 + i * 9 + (i - 2), 92)], 'fff6e8') for i in range(4)]
-    pane(33, 94, box='e2647c'); pane(94, 94, box='f6b088'); weeds(10, 34, 131, 4, 2); weeds(108, 130, 131, 4, 5); kit.keep('h_scallop' + ('' if roof == 'rose' else '_' + roof), 70, 130)
+def h_scallop(roof='rose', tone='teal', bakery=False):
+    new(156, 138, 3); X, G = 78, 133; body(X, G, 98, 66, NACRE, 3); [barnacles(x, G - 5, 7, x, 7, 4) for x in (X - 46, X + 46)]
+    if bakery: tube(X + 37, 44, 38, 13, 'coral', 2, .3); tube(X + 25, 36, 24, 9, 'rose', 4, -.2); [o(X + 41 + i * 2 - (i % 2) * 5, 5 - i * .4, 2.4 - i * .5, 2.4 - i * .5, 'dcfaec') for i in range(1)]
+    scallop(X, 74, 64, 64, ROOF[roof], 11, 3); brim(X, 76, 122, ROOF[roof], 15); portal(X, G, 26, 45, tone)
+    port(X - 33, 102, 8.6, roof, box='e2647c'); port(X + 33, 102, 8.6, roof, box='f6b088')
+    if bakery:                                                             # a small shell over the window, and what it smells of
+        scallop(X - 33, 90, 17, 11, 'c85a4c f07068 fff0dc f6a08c fff8ec', 6, 1, False); b(X - 50, 90, 34, 1, '7a2a4c'); plate(X + 66, 96, 'bread', 'gold', 1)
+    skirt(X - 58, X - 22, G, ROOF['pearl'], 6, 1); skirt(X + 22, X + 58, G, ROOF['pearl'], 6, 2); weeds(8, 28, G + 1, 4, 2); weeds(128, 148, G + 1, 4, 5); kit.keep('h_scallop' + ('' if roof == 'rose' else '_' + roof), X, G)
 
 
-def h_conch():
-    new(124, 196, 4); wall(24, 100, 98, 192, 4); conch(60, 106, 106, 98, ROOF['gold'], 4); sill(20, 104, 106); door(62, 192, 24, 42, '8a5420', 'rose'); pane(31, 124, 11, 16); pane(82, 124, 11, 16); pane(56, 118, 13, 17); pane(29, 160, 11, 16, box='9070bc'); pane(85, 160, 11, 16, box='e2647c')
-    for x in (44, 60, 76): b(x, 107, 1, 7, 'b98030'); o(x, 116, 3, 3.4, 'dfae4a'); o(x - 1, 115, 1.4, 1.4, 'fff4c0')                                    # the maker's bells
-    weeds(8, 26, 193, 4, 3); weeds(98, 116, 193, 4, 8); kit.keep('h_conch', 62, 192)
+def h_conch(name='h_conch', tone='gold', sill=('9070bc', 'e2647c'), door='rose'):
+    """A shell that winds upwards. One of them is the bell tower: its upper window is open, and a bell hangs there."""
+    new(132, 168, 4); X, G = 66, 163; tx, ty = whelk(X, G, 104, 150, tone, 4); b(tx - 1, ty - 8, 2, 11, 'b98030'); pearl(tx, ty - 9, 3); mouth(X + 1, G - 27, 25, 33, 0, G); portal(X + 1, G, 23, 41, door)
+    port(X - 35, 128, 7.6, box=sill[0]); port(X + 37, 124, 7.6, box=sill[1]); port(X + 6, 54, 5.4)
+    if name != 'h_conch_bell': port(X - 6, 86, 8); port(X + 21, 82, 6)
+    else: o(X + 2, 86, 17, 16, 'b98030'); o(X + 1.4, 85.4, 15.6, 14.6, 'fff0cc'); o(X + 2, 86, 13, 12.4, '1c2a4c'); b(X - 10, 75, 24, 2, '8a5420'); b(X + 1, 76, 2, 4, 'dfae4a'); poly([(X - 3, 80), (X + 7, 80), (X + 11, 93), (X - 7, 93)], 'dfae4a'); poly([(X - 3, 80), (X + 1, 80), (X - 2, 93), (X - 7, 93)], 'fff4c0'); poly([(X + 5, 80), (X + 7, 80), (X + 11, 93), (X + 7, 93)], '9a6420'); b(X - 8, 93, 20, 2, 'b98030'); lamp(X + 2, 87, 34)
+    skirt(X - 50, X - 20, G, ROOF[tone], 6, 3); skirt(X + 22, X + 50, G, ROOF['pearl'], 6, 4); weeds(6, 24, G + 1, 4, 3); weeds(110, 126, G + 1, 4, 8); kit.keep(name, X, G)
 
 
-def h_urchin():
-    new(160, 124, 5)
-    for i in range(23): a = math.pi * (i + .5) / 23; q = 66 + 5 * (i % 2); l([(80 + math.cos(a) * 44, 84 - math.sin(a) * 44), (80 + math.cos(a) * (q + 4), 84 - math.sin(a) * q)], '463070', 4); l([(79 + math.cos(a) * 44, 84 - math.sin(a) * 44), (79 + math.cos(a) * (q + 2), 84 - math.sin(a) * (q - 2))], 'b89cd8', 2); b(79 + math.cos(a) * (q + 3), 83 - math.sin(a) * q, 2, 2, 'fbf0ff')
-    ball(80, 84, 53, 52, ROOF['violet'], 5, 120, lambda x, y, i, j: .13 if (x + y // 5 * 4) % 11 < 2 and y % 5 < 2 else 0); door(80, 120, 26, 36, '3a6a68', 'teal'); pane(41, 84, 13, 17, box='7cc4a4'); pane(106, 84, 13, 17, box='7cc4a4'); weeds(22, 40, 121, 3, 3); weeds(120, 140, 121, 3, 6); kit.keep('h_urchin', 80, 120)
+def h_urchin(name='h_urchin', tone='violet', spine=('463070', 'b89cd8', 'fbf0ff'), door='teal', sill='7cc4a4'):
+    new(168, 126, 5); X, G = 84, 121
+    for i in range(23): a = math.pi * (i + .5) / 23; q = 66 + 5 * (i % 2); l([(X + math.cos(a) * 44, 84 - math.sin(a) * 44), (X + math.cos(a) * (q + 4), 84 - math.sin(a) * q)], spine[0], 4); l([(X - 1 + math.cos(a) * 44, 84 - math.sin(a) * 44), (X - 1 + math.cos(a) * (q + 2), 84 - math.sin(a) * (q - 2))], spine[1], 2); b(X - 1 + math.cos(a) * (q + 3), 83 - math.sin(a) * q, 2, 2, spine[2])
+    def knobs(x, y, i, j):                                                 # rows of small knobs from the top to the ground
+        a = math.asin(clip(i / max(.05, math.sqrt(max(0, 1 - j * j))), -1, 1)); s = (a * 5.2) % 1; return (.11 if abs(s - .5) < .16 and (y % 7) < 3 else -.09 if abs(s - .5) < .22 and (y % 7) == 3 else -.07 if s < .06 else 0)
+    ball(X, 84, 54, 53, ROOF[tone], 5, G, knobs); portal(X, G, 26, 42, door); port(X - 34, 92, 8.2, box=sill); port(X + 34, 92, 8.2, box=sill); port(X, 54, 6.4)
+    skirt(X - 42, X - 20, G, ROOF[tone], 6, 3); skirt(X + 20, X + 42, G, ROOF['pearl'], 6, 5); weeds(22, 40, G + 1, 3, 3); weeds(126, 146, G + 1, 3, 6); kit.keep(name, X, G)
 
 
-def h_hull():
-    new(200, 140, 6); wall(30, 170, 84, 136, 6)
-    def f(x, y):
-        u = (x - 100) / 94; top = 12 + 62 * abs(u) ** 2.6
-        if abs(u) > 1 or y < top or y > 92 - 6 * (1 - u * u): return None
-        r = (y - top) / 11; return .72 - (y - 12) / 80 * .34 - u * .16 - .30 * (int(y - top) % 11 == 10) - .10 * (int(y - top) % 11 == 9) - .2 * ((x + int(r) * 19) % 47 == 0) + (noise(x * .05, y * .6, 6) - .5) * .4
-    paint(f, 0, 8, 200, 96, ROOF['wood']); b(92, 0, 14, 18, '5e3826'); b(92, 0, 4, 18, 'b07c4c'); b(90, 0, 18, 3, 'dcae74')
-    for x in (60, 140): o(x, 58, 9, 9, 'b98030'); o(x, 58, 7, 7, '2a2038'); o(x, 58, 6, 6, LIT); o(x - 2, 56, 2.4, 2.4, 'fff6cc'); b(x - 6, 58, 13, 1, '7a4a2c'); b(x, 52, 1, 13, '7a4a2c'); lamp(x, 58, 26)
-    door(100, 136, 26, 42, '3d5a7a'); pane(48, 104, box='f6d67c'); pane(138, 104, box='e2647c'); weeds(6, 34, 137, 6, 1); weeds(166, 194, 137, 6, 3); [o(26 + i * 4, 86 - (i % 2) * 3, 2.4, 2.4, ('efe6c4', 'c9cfb6')[i % 2]) for i in range(5)]; kit.keep('h_hull', 100, 136)
+def h_nautilus():
+    new(196, 150, 6); X, G = 98, 145; nautilus(84, 78, 104, 'pearl', G, 2.7, .62, 6); mouth(146, 122, 36, 24, .62, G); jelly(152, 112, 7); lamp(152, 112, 40)
+    portal(82, G, 27, 46, 'aqua'); port(44, 112, 8.6, box='f6d67c'); port(27, 74, 6.4); port(62, 34, 6.4); port(108, 45, 6.4)
+    skirt(44, 78, G, ROOF['pearl'], 6, 2); skirt(120, 172, G, ROOF['coral'], 6, 5); barnacles(170, G - 8, 9, 3, 9, 6); weeds(14, 40, G + 1, 6, 1); weeds(168, 190, G + 1, 5, 3); kit.keep('h_nautilus', X, G)
 
 
 def h_coral():
     """Lune's tower: she keeps the songs, and the highest window."""
-    new(136, 210, 7)
-    for a, c in ((.45, 'e2647c'), (.95, 'f08a9a'), (1.57, 'e2647c'), (2.2, 'f08a9a'), (2.7, 'e2647c')): branch(68 + math.cos(a) * 20, 88, 32, a, c, 4, 7)
-    wall(36, 100, 82, 206, 7, MARBLE); scallop(68, 90, 42, 38, ROOF['violet'], 7, 7); sill(33, 103, 90); door(68, 206, 24, 42, '5a4c8a'); pane(60, 100, 16, 22, 'c8f0ff'); pane(43, 138, 12, 17, box='e2647c'); pane(81, 138, 12, 17, box='e2647c'); b(36, 128, 64, 3, 'c9b888'); b(36, 128, 64, 1, 'fff4d0')
-    for i in range(9): x = 38 + i * 7.4; y = 128 + 5 * math.sin(i / 8 * math.pi * 2) ** 2; pearl(x, y + 5, 1.4)
-    weeds(18, 38, 207, 4, 3); weeds(98, 118, 207, 4, 5); kit.keep('h_coral', 68, 206)
+    new(164, 188, 7); X, G = 82, 183
+    for a, c in ((.45, 'e2647c'), (.95, 'f08a9a'), (1.57, 'e2647c'), (2.2, 'f08a9a'), (2.7, 'e2647c')): branch(X + math.cos(a) * 18, 72, 26, a, c, 4, 7)
+    auger(X, G, 66, 116, '3c4670 6a70a0 9a9cc4 c4bcd4 e6dcdc fbeee0 fffcf4', 7, 4); scallop(X, 74, 40, 36, ROOF['violet'], 7, 7); brim(X, 75, 74, ROOF['violet'], 9); portal(X, G, 25, 44, 'violet'); port(X, 94, 11, 'violet'); port(X - 21, 128, 7, 'violet', box='e2647c'); port(X + 22, 124, 7, 'violet', box='e2647c')
+    swag(X - 31, X + 31, 108, 7, 12); skirt(X - 42, X - 18, G, ROOF['violet'], 6, 3); skirt(X + 18, X + 42, G, ROOF['rose'], 6, 5); weeds(28, 44, G + 1, 4, 3); weeds(118, 136, G + 1, 4, 5); kit.keep('h_coral', X, G)
 
 
 def h_kelp():
-    new(156, 134, 8); wall(34, 122, 78, 130, 8)
+    new(160, 134, 8); X, G = 80, 129; body(X, G, 96, 60, SEAGLASS, 8)
     def f(x, y):
-        u = (x - 78) / 70; top = 16 + 48 * u * u
-        if abs(u) > 1 or y < top or y > 88 + 6 * math.sin(x * .5) + 3 * math.sin(x * 1.3): return None
+        u = (x - X) / 70; top = 16 + 46 * u * u
+        if abs(u) > 1 or y < top or y > 84 + 6 * math.sin(x * .5) + 3 * math.sin(x * 1.3) - 17 * abs(u) ** 9: return None
         return .80 - (y - top) / 74 * .5 - u * .15 - .22 * ((x * 2 + y) % 13 < 3) + (noise(x * .4, y * .06, 8) - .5) * .55
-    paint(f, 0, 8, 156, 100, ROOF['kelp']); [o(x, y, 3, 2.4, c) or b(x - 1, y - 1, 1, 1, 'fffbe0') for x, y, c in ((44, 44, 'ff9ab8'), (62, 28, 'ffe08a'), (96, 30, 'ff9ab8'), (116, 50, 'd0a8ff'), (80, 20, 'ff8a9a'))]
-    door(78, 130, 24, 40, '7a4028', 'coral'); pane(42, 102, 13, 16, box='ffe08a'); pane(102, 102, 13, 16, box='ff9ab8'); post(12, 131, 48); weeds(126, 150, 131, 7, 2); kit.keep('h_kelp', 78, 130)
+    paint(f, 0, 8, 160, 96, ROOF['kelp']); [star(x, y, 4.6, c) for x, y, c in ((46, 46, 'ff9ab8'), (66, 28, 'ffe08a'), (100, 32, 'ff9ab8'), (120, 52, 'd0a8ff'))]; pearl(X, 14, 4)
+    portal(X, G, 25, 42, 'coral', fan=False); port(X - 32, 104, 8.4, 'coral', box='ffe08a'); port(X + 32, 104, 8.4, 'coral', box='ff9ab8'); post(12, G + 1, 48); skirt(X - 50, X - 20, G, ROOF['coral'], 6, 3); skirt(X + 20, X + 50, G, ROOF['pearl'], 6, 5); weeds(132, 154, G + 1, 7, 2); kit.keep('h_kelp', X, G)
 
 
-def h_pot(big=False):
-    new(150, 160, 9); band = lambda x, y, i, j: -.22 if (y - 52) % 30 in (0, 1, 2) else .10 if (y - 52) % 30 == 3 else 0
-    for s in (-1, 1): l([(75 + s * 17, 31), (75 + s * 46, 35), (75 + s * 52, 66)], '8e3428', 9); l([(73 + s * 17, 29), (73 + s * 46, 33), (73 + s * 50, 64)], 'e2845a', 3)
-    ball(75, 104, 64, 58, ROOF['coral'], 9, 156, band); b(52, 18, 46, 38, '8e3428'); b(53, 18, 34, 38, 'c05838'); b(55, 18, 13, 38, 'e2845a'); b(43, 10, 64, 10, 'c05838'); b(43, 10, 64, 2, 'ffdcb8'); b(43, 18, 64, 2, '8e3428')
-    for i in range(9): x = 30 + i * 10; poly([(x, 56), (x + 9, 56), (x + 4, 65)], ('fff2cc', '2a9c94')[i % 2])
-    door(75, 156, 28, 44, '2a7674', 'gold'); pane(26, 104, 13, 18, box='7cc4a4'); pane(111, 104, 13, 18, box='7cc4a4'); weeds(8, 28, 157, 4, 4); weeds(122, 142, 157, 4, 7); kit.keep('h_pot', 75, 156)
+def h_pot():
+    """Eight hands need a round room: the shop of Ottoline."""
+    new(172, 158, 9); X, G = 84, 153
+    for s in (-1, 1): [branch(X + s * 30, 44, 17, math.pi / 2 - s * a, c, 4, 6) for a, c in ((1.15, 'c8486c'), (.62, 'e8708c'))]
+    band = lambda x, y, i, j: -.20 if (y - 52) % 27 in (0, 1) else .10 if (y - 52) % 27 == 2 else (-.10 if abs(math.sin(math.asin(clip(i / max(.05, math.sqrt(max(0, 1 - j * j))), -1, 1)) * 9 + (y // 27))) < .16 else 0)
+    ball(X, 102, 66, 58, ROOF['coral'], 9, G, band); body(X, 56, 50, 34, ROOF['coral'], 5, 7, .02, .34, 12); scallop(X, 26, 38, 20, ROOF['rose'], 9, 4); brim(X, 26, 72, ROOF['rose'], 9)
+    [scallop(X - 48 + i * 13.8, 66 - abs(i - 3.5) * -2.2 + 2, 8, -9, 'a8505c e2647c fff0dc f6b0a0 fff8ec', 4, i, False) for i in range(0)]
+    swag(X - 50, X + 50, 60, 13, 22, 2); portal(X, G, 30, 48, 'teal'); port(X - 40, 106, 9.4, box='7cc4a4'); port(X + 40, 106, 9.4, box='7cc4a4'); port(X, 42, 6); plate(X + 74, 72, 'arms', 'gold', 1)
+    skirt(X - 52, X - 22, G, ROOF['pearl'], 6, 3); skirt(X + 22, X + 52, G, ROOF['coral'], 6, 5); barnacles(X - 50, G - 14, 9, 2, 9, 8); weeds(12, 32, G + 1, 4, 4); weeds(134, 156, G + 1, 4, 7); kit.keep('h_pot', X, G)
 
 
 def h_hall():
     """The Hall of Songs."""
-    new(256, 214, 10); wall(22, 234, 110, 208, 10, MARBLE, 12); scallop(128, 118, 118, 108, ROOF['teal'], 15, 10); sill(14, 242, 118)
-    for i in (0, 1, 2, 5, 6, 7): x = 28 + i * 27; b(x, 124, 11, 82, 'a8b8cc'); b(x, 124, 4, 82, 'fffaea'); b(x + 9, 124, 2, 82, '5a6c92'); b(x - 3, 122, 17, 5, 'eae8d8'); b(x - 3, 122, 17, 1, 'ffffff'); b(x - 3, 202, 17, 5, 'ccd6d8')
-    door(128, 208, 38, 60, '5a4c8a', 'gold'); [pane(x, 146, 11, 26) for x in (42, 69, 177, 204)]; o(128, 62, 17, 17, 'b98030'); o(128, 62, 14, 14, '185258'); o(128, 62, 12, 12, LIT); o(125, 58, 5, 5, 'fff6cc'); lamp(128, 62, 44)
-    b(133, 53, 2, 16, '8a5420'); o(131, 69, 3.4, 2.6, '8a5420'); b(133, 53, 7, 3, '8a5420')                                                              # a note
-    for i, c in enumerate(('7cc4a4', 'f6d67c', 'eb9a90', 'b89cd8', '7cc4a4')): o(108 + i * 10, 134, 3, 3.6, c); b(107 + i * 10, 131, 1, 1, 'ffffff')
-    steps(128, 214, 60, 3, 6, 3); weeds(4, 26, 209, 6, 4); weeds(230, 252, 209, 6, 9); kit.keep('h_hall', 128, 208)
+    new(256, 210, 10); X, G = 128, 204; body(X, G, 208, 94, NACRE, 10, 15, .03, .05, 11, 0, .96)
+    for i in (0, 1, 2, 5, 6, 7): x = 31 + i * 27.7; auger(x, G - 3, 13, 84, '3c4670 7480a8 aab8cc d8dcdc fbf4e4 ffffff', i, 7, .06, .5); o(x, 120, 9, 4, 'c4ccd8'); o(x - .5, 119, 8, 3, 'fffaea'); o(x, G - 3, 9, 3.4, '94a8bc'); o(x - .5, G - 4, 8, 2.6, 'e8e4d8')
+    scallop(X, 114, 118, 106, ROOF['teal'], 15, 10); brim(X, 116, 232, ROOF['teal'], 23); portal(X, G, 40, 64, 'violet')
+    [port(x, 156, 8.4, 'teal') for x in (45, 72.6, 183.6, 211)]; o(X, 60, 19, 19, 'b98030'); o(X - .5, 59.4, 17.6, 17.6, 'f6d67c'); o(X, 60, 15, 15, '185258'); o(X, 60, 13, 13, LIT); o(X - 3, 56, 5, 5, 'fff6cc'); lamp(X, 60, 44); [pearl(X + math.cos(a) * 18, 60 + math.sin(a) * 18, 1.7) for a in (i * math.tau / 12 for i in range(12))]
+    b(133, 51, 2, 16, '8a5420'); o(131, 67, 3.4, 2.6, '8a5420'); b(133, 51, 7, 3, '8a5420')                                                              # a note
+    swag(X - 98, X - 26, 124, 9, 14); swag(X + 26, X + 98, 124, 9, 14); steps(X, 210, 62, 2, 6, 3); weeds(4, 24, G + 2, 6, 4); weeds(232, 252, G + 2, 6, 9); kit.keep('h_hall', X, G)
 
 
+# ---- the old street ---------------------------------------------------------------------------------------------------------------------------
+# The first street of the sea, built by the same hands as the city: shells, corals and sponges, faded and overgrown, and behind the windows no light.
+def cockle(cx, g, w, h, tones, seed=0, ribs=12):
+    """A shell with both halves shut, seen from in front."""
+    t_ = ROOF.get(tones, tones)
+    def f(x, y):
+        u, k = (x - cx) / (w / 2), (g - y) / h
+        if abs(u) > 1.05 or k < 0: return None
+        topp = (1 - (abs(abs(u) - .27) / .76) ** 2.7) * (1 - .10 * math.exp(-(u / .07) ** 2)) if abs(u) < 1.02 else 0; low = 1 if k > .30 else .84 + .16 * (k / .30) ** .7
+        if k > topp or abs(u) > low: return None
+        s = 1 if u > 0 else -1; a = math.atan2(1.06 - k, (abs(u) - .16) * .95); rib = abs(math.sin(a * ribs)); q = math.hypot(1.06 - k, abs(u) - .16)
+        return .72 - u * .30 - abs(u) ** 4 * .12 - .22 * (rib < .24) + .10 * (rib > .84) - .11 * (int(q * 13) % 3 == 1) - .30 * (abs(u) < .018) + (noise(x * .3, y * .3, seed) - .5) * .18 + (.12 if topp - k < .05 else 0) - (.14 if y > g - 3 else 0)
+    paint(f, cx - w * .55, g - h - 2, cx + w * .55, g, t_)
+
+
+def bell(cx, cy, rx, ry, tones, seed=0, g=None):
+    """The bell of a jellyfish, of glass, with a hem that has folds."""
+    t_ = v.ramp(ROOF.get(tones, tones)); px = kit.im.load()
+    for y in range(int(cy - ry) - 1, int(cy + 9)):
+        for x in range(int(cx - rx) - 4, int(cx + rx) + 5):
+            if not (0 <= x < kit.im.width and 0 <= y < kit.im.height): continue
+            i, j = (x - cx) / rx, (y - cy) / ry; hem = cy + 3 + 3.4 * math.cos(i * 15)
+            if y > hem or (i * i + j * j > 1 if y < cy else abs(i) > 1 + (y - cy) * .010): continue
+            a = math.asin(clip(i / max(.05, math.sqrt(max(.0025, 1 - min(1, j * j)))), -1, 1)) if y < cy else i * 1.57; t = .58 - i * .28 - j * .30 - .13 * (abs(math.sin(a * 5)) < .13) + (.34 if math.hypot(i + .40, j + .56) < .15 else 0) + (.22 if y > hem - 2 else 0) - (.12 if hem - 6 < y <= hem - 2 else 0) + (noise(x * .2, y * .2, seed) - .5) * .10
+            px[x, y] = t_[int(clip(t, 0, .999) * len(t_))] + (255,)
+
+
+def sponge(cx, g, w, h, tones, seed=0, mouth_=True):
+    """A barrel that grew: ridges from the foot to the rim and a wide dark opening on top."""
+    t_ = ROOF.get(tones, tones)
+    def f(x, y):
+        k = (g - y) / h
+        if not 0 <= k <= 1: return None
+        r = w / 2 * (.74 + .30 * math.sin(math.pi * (k * .78 + .14)) + .05 * math.sin(y * .5)); u = (x - cx) / r
+        if abs(u) > 1: return None
+        a = math.asin(clip(u, -1, 1)); rib = math.cos(a * 13 + math.sin(y * .10) * .6); return .66 - u * .32 - abs(u) ** 5 * .14 + .16 * rib - .16 * (rib < -.72) + (noise(x * .35, y * .16, seed) - .5) * .30 - (.14 if y > g - 3 else 0)
+    paint(f, cx - w * .6, g - h, cx + w * .6, g, t_); r = w / 2 * (.74 + .30 * math.sin(math.pi * .92)); c = t_.split()
+    if mouth_: o(cx, g - h + 1, r + 1, r * .26, c[-3]); o(cx - .5, g - h, r + .4, r * .24, c[-2]); o(cx, g - h + 1, r * .80, r * .17, '101c34')
+
+
+def brain(cx, cy, rx, ry, tones, g, seed=0):
+    """A coral like a brain: furrows that never cross."""
+    fold = lambda x, y, i, j: (lambda n: -.26 if abs(n) < .11 else .10 if abs(n) > .34 else 0)(math.sin((noise(x * .075, y * .085, seed) * 3.1 + noise(x * .17, y * .19, seed + 3) * 1.1) * 6.0) * .5)
+    ball(cx, cy, rx, ry, ROOF.get(tones, tones), seed, g, fold)
+
+
+def carapace(cx, g, w, h, tones='kelp', seed=0):
+    """The shield of a turtle that no longer needs it."""
+    t_ = ROOF.get(tones, tones)
+    def f(x, y):
+        u, k = (x - cx) / (w / 2), (g - y) / h
+        if k < 0 or abs(u) > 1: return None
+        topp = (1 - abs(u) ** 2.5) ** .56
+        if k > topp: return None
+        q = k / max(.05, topp); a = math.asin(clip(u, -1, 1)) / 1.571; row = 0 if q > .70 else 1 if q > .26 else 2; n = (3, 5, 11)[row]; e = (a * n / 2 + .5 + (row == 1) * .0) % 1; v_ = (q - (.70, .26, 0)[row]) / (.30, .44, .26)[row]; line = min(e, 1 - e) * (2.4, 1.6, .9)[row]; d_ = min(line * 2.2, v_ * (.9, 1.3, .7)[row], (1 - v_) * (.9 if row else 9, 1.3, .7)[row])
+        return .60 - u * .28 + (k - .5) * .16 + (-.34 if d_ < .055 else .13 if d_ < .13 else .02 if d_ < .24 else -.05 if d_ < .36 else .03) + (noise(x * .25, y * .25, seed) - .5) * .16
+    paint(f, cx - w / 2 - 1, g - h, cx + w / 2 + 1, g, t_)
+
+
+def age(amount=.42):
+    """Before the doors, the windows and the signs are hung: the shell alone has been overgrown."""
+    grown(0, kit.im.width, 4, kit.im.height, kit.im.width % 31 + kit.im.height, amount if ASLEEP else .14)
+
+
+def asleep(on=True):
+    global ASLEEP
+    ASLEEP = on
+
+
+def sunken(name, wide=150, high=140, lit=False):
+    """One house of the old street: drawn like all others, then left alone for four hundred years."""
+    def around(fn):
+        def draw():
+            asleep(not lit); new(wide, high, len(name) * 3 + ord(name[-1])); G = high - 5; X = wide / 2; fn(X, G); q = sum(map(ord, name)) % 97
+            grown(0, wide, G * .55, G + 1, q + 5, .05 if lit else .12); weeds(4, 26, G + 1, 4, q); weeds(wide - 26, wide - 4, G + 1, 4, q + 3); asleep(False); kit.keep(name, round(X), G)
+        OLD[name] = draw; return fn
+    return around
+
+
+OLD = {}
+
+
+@sunken('o_seed', 150, 128)
+def o_seed(X, G):
+    cockle(X, G, 120, 108, 'kelp', 3); age(); drapes(X - 44, X + 44, 34, 9, 4, (10, 24)); portal(X, G, 26, 44, 'gold', 'pearl'); port(X - 35, G - 34, 8.4, 'pearl'); port(X + 35, G - 34, 8.4, 'pearl'); plate(X + 60, G - 62, 'seed'); skirt(X - 48, X - 20, G, ROOF['kelp'], 6, 1); skirt(X + 20, X + 48, G, ROOF['pearl'], 6, 2)
+
+
+@sunken('o_fish', 176, 118)
+def o_fish(X, G):
+    """A great horn that lies in the sand, and a net that nobody mends."""
+    t_ = ROOF['aqua']
+    def f(x, y):
+        k = (X + 66 - x) / 140
+        if not 0 <= k < 1: return None
+        r = 50 * (1 - k) ** .60; m = G - r * .95 - 26 * k ** 2.2; T = -2.0 * math.log(1 - k * .985); u = (y - m) / max(1, r)
+        if abs(u) > 1.2 or y > G: return None
+        e = (T + u * .26) % 1; edge = .93 + .15 * math.sin(math.pi * e) ** .7
+        if abs(u) > edge: return None
+        return .64 - u * .36 - (x - X) / 170 * .22 - .34 * (e < .07) + .15 * (e > .86) - .06 * (abs(math.sin(u * 9 + T * 5)) < .3) + (noise(x * .3, y * .3, 4) - .5) * .18
+    paint(f, 0, 4, 176, G, t_); age(); mouth(X + 58, G - 42, 22, 44, .05, G); portal(X + 6, G, 26, 45, 'coral', 'pearl'); port(X - 28, G - 34, 8.2, 'pearl'); port(X - 53, G - 34, 5.8, 'pearl'); port(X + 30, G - 64, 6.4, 'pearl')
+    was = kit.im.copy().load()                                             # the net hangs over the shell and nowhere else
+    for i in range(-3, 16):
+        for q in (-1, 1): l([(X - 92 + i * 8, G - 26 if q > 0 else G - 96), (X - 92 + i * 8 + 40, G - 96 if q > 0 else G - 26)], ('c8b890', '9a8c70')[q > 0], 1)
+    now = kit.im.load(); [now.__setitem__((x, y), was[x, y]) for x in range(kit.im.width) for y in range(kit.im.height) if was[x, y][3] == 0 or x > X - 10 - (y - G) * .12 or y > G - 52 + max(0, X - 46 - x) * .5]
+    for i in range(5): o(X - 63 + i * 13, G - 40 - i * 4, 3, 3, ('f6d67c', 'f6b088')[i % 2]); b(X - 64 + i * 13, G - 42 - i * 4, 1, 1, 'ffffff')
+    plate(X + 34, G - 88, 'fish', arm=-1); skirt(X - 50, X - 12, G, ROOF['aqua'], 6, 4)
+
+
+@sunken('o_house', 190, 150)
+def o_house(X, G):
+    """The largest house of the street. A lamp is by the door, and two hooks, and one coat."""
+    for s in (-1, 1): whelk(X + s * 62, G, 58, 122, 'violet', 5 + s, 2.3, .3 * s, .16, 0)
+    body(X, G, 104, 74, NACRE, 6); scallop(X, G - 66, 66, 66, ROOF['rose'], 13, 3); brim(X, G - 64, 126, ROOF['rose'], 15); age(.36); portal(X, G, 28, 48, 'aqua', 'pearl'); port(X - 35, G - 36, 8.8, 'pearl'); port(X + 35, G - 36, 8.8, 'pearl'); o(X, G - 94, 11, 11, '6a4c98'); port(X, G - 94, 8, 'pearl'); [port(X + s * 72, G - 40, 6.4, 'pearl') for s in (-1, 1)]
+    b(X + 19, G - 50, 6, 2, 'b98030'); o(X + 24, G - 45, 3.4, 4, '3a6a78'); o(X + 23.6, G - 46, 2, 2.4, '6aa0a8')                                              # the lamp
+    b(X - 25, G - 40, 8, 1, 'b98030'); b(X - 24, G - 40, 1, 3, 'dfae4a'); b(X - 19, G - 40, 1, 3, 'dfae4a'); poly([(X - 27, G - 14), (X - 24, G - 38), (X - 22, G - 38), (X - 20, G - 14)], '7a3a52'); poly([(X - 27, G - 14), (X - 24, G - 38), (X - 24, G - 14)], 'a85870')
+    skirt(X - 84, X - 44, G, ROOF['violet'], 6, 2); skirt(X + 44, X + 84, G, ROOF['pearl'], 6, 5)
+
+
+@sunken('o_drop', 150, 142)
+def o_drop(X, G):
+    body(X, G, 92, 66, SEAGLASS, 4); [weed_down(X - 52 + i * 8, G - 66, 18 + (i * 7) % 16, ('58b4c0', '9adcd4', '2f86a4')[i % 3], i) for i in (0, 1, 2, 11, 12, 13)]; bell(X, G - 66, 62, 62, 'aqua', 3); age(.32); portal(X, G, 26, 45, 'violet', 'pearl'); port(X - 32, G - 33, 8.6, 'pearl'); port(X + 32, G - 33, 8.6, 'pearl')
+    for i, (x, c) in enumerate(((X - 24, '9070bc'), (X - 9, 'e2845a'), (X + 7, '7cc4a4'), (X + 22, 'dfae4a'))): b(x - 1, G - 92 - i % 2 * 5, 3, 4, 'dcfaec'); o(x + .5, G - 84 - i % 2 * 5, 5, 5, mix(c, '1e5a80', .35)); o(x - .6, G - 86 - i % 2 * 5, 2, 2, mix(c, 'ffffff', .5))         # bottles, seen through the roof
+    plate(X + 62, G - 44, 'drop'); skirt(X - 46, X - 20, G, ROOF['aqua'], 6, 1); skirt(X + 20, X + 46, G, ROOF['pearl'], 6, 2)
+
+
+def bakery_(X, G):
+    """Baker’s Row: as round as a loaf, and two tubes for the smoke that nobody has seen for a long time."""
+    tube(X + 34, G - 74, 40, 14, 'gold', 2, .3); tube(X + 20, G - 88, 26, 10, 'coral', 4, -.2)
+    crust = lambda x, y, i, j: (lambda s: -.18 if s < .20 else .09 if s > .82 else 0)(abs(math.sin(math.atan2(1.10 - (y - (G - 50)) / 52, i * 1.05) * 10)))
+    ball(X, G - 46, 62, 58, ROOF['coral'], 5, G, crust); scallop(X, G - 64, 44, 30, ROOF['gold'], 11, 3); brim(X, G - 63, 84, ROOF['gold'], 11); age(); portal(X, G, 26, 45, 'rose', 'pearl')
+    for s in (-1, 1): port(X + s * 35, G - 34, 9.4, 'gold', box=None if ASLEEP else 'f6b088'); scallop(X + s * 35, G - 46, 16, 9, 'c85a4c f07068 fff0dc f6a08c fff8ec', 6, 1, False)
+    plate(X + 62, G - 58, 'bread'); skirt(X - 48, X - 20, G, ROOF['gold'], 6, 4); skirt(X + 20, X + 48, G, ROOF['pearl'], 6, 6)
+    if not ASLEEP: swag(X - 44, X + 44, G - 76, 7, 18); [o(X + 38 + e, G - 118 - i * 7, 2.6 - i * .5, 2.6 - i * .5, 'dcfaec') for i, e in enumerate((3, 6, 2))]
+
+
+sunken('o_bakery', 156, 142)(bakery_); sunken('o_bakery_lit', 156, 142, True)(bakery_)
+
+
+@sunken('o_cup', 150, 146)
+def o_cup(X, G):
+    sponge(X - 44, G, 34, 62, 'violet', 3); sponge(X + 44, G, 32, 50, 'rose', 6); sponge(X, G, 92, 122, 'gold', 4); age(); portal(X, G, 26, 45, 'teal', 'pearl'); port(X - 27, G - 44, 7.8, 'pearl'); port(X + 27, G - 44, 7.8, 'pearl'); port(X, G - 78, 7.4, 'pearl')
+    [o(X - 20 + i * 9.4, G - 122 - (i * 5) % 9, 3.4 - i % 2, 3.4 - i % 2, 'a8d8dc') or b(X - 21 + i * 9.4, G - 124 - (i * 5) % 9, 1, 1, 'ffffff') for i in range(5)]; plate(X + 62, G - 68, 'cup'); skirt(X - 60, X - 20, G, ROOF['gold'], 6, 1); skirt(X + 20, X + 60, G, ROOF['pearl'], 6, 2)
+
+
+@sunken('o_stone', 156, 120)
+def o_stone(X, G):
+    brain(X + 44, G - 18, 27, 25, 'rose', G, 7); brain(X, G - 42, 60, 58, 'pearl', G, 4); age(); portal(X, G, 26, 45, 'violet', 'pearl'); port(X - 34, G - 36, 8.4, 'pearl'); port(X + 33, G - 42, 7.8, 'pearl'); plate(X - 62, G - 62, 'stone', arm=-1)
+    for i, (x, y, w) in enumerate(((X + 52, 0, 17), (X + 60, 9, 13), (X + 34, 0, 16))): b(x, G - 9 - y, w, 9, 'a8b8cc'); b(x, G - 9 - y, w, 2, 'eae8d8'); b(x + w - 3, G - 9 - y, 3, 9, '6a7ca0')
+    skirt(X + 18, X + 40, G, ROOF['pearl'], 6, 2)
+
+
+@sunken('o_claw', 160, 140)
+def o_claw(X, G):
+    """A hermit crab’s old shell; one claw still holds the hoist."""
+    whelk(X - 6, G, 122, 122, 'rose', 8, 1.7, .34, .18, .04); age(); mouth(X - 2, G - 26, 27, 33, 0, G); portal(X - 2, G, 25, 43, 'gold', 'pearl'); port(X - 42, G - 32, 7.8, 'pearl'); port(X + 38, G - 34, 7.4, 'pearl'); port(X - 8, G - 78, 7.4, 'pearl')
+    l([(X + 40, G - 60), (X + 58, G - 88), (X + 52, G - 112)], '8e3428', 9); l([(X + 39, G - 61), (X + 57, G - 89), (X + 51, G - 112)], 'd86a48', 5); o(X + 50, G - 118, 11, 9, 'b0442f'); o(X + 48, G - 120, 9, 7, 'e2845a'); poly([(X + 42, G - 122), (X + 34, G - 134), (X + 50, G - 127)], 'd86a48'); poly([(X + 56, G - 126), (X + 58, G - 137), (X + 63, G - 120)], 'b0442f')
+    b(X + 40, G - 116, 1, 30, 'c8b890'); b(X + 34, G - 86, 13, 9, 'a8b8cc'); b(X + 34, G - 86, 13, 2, 'eae8d8'); plate(X - 66, G - 50, 'claw', arm=-1); skirt(X - 56, X - 24, G, ROOF['rose'], 6, 3); skirt(X + 22, X + 54, G, ROOF['pearl'], 6, 2)
+
+
+@sunken('o_horse', 182, 118)
+def o_horse(X, G):
+    """The stable of the seahorses, under the shield of a turtle."""
+    body(X, G, 132, 44, SEAGLASS, 5, 11, .04, .06); carapace(X, G - 34, 164, 74, 'kelp', 3); brim(X, G - 33, 158, ROOF['kelp'], 19); age(.36)
+    for s in (-1, 1): portal(X + s * 21, G, 27, 42, 'aqua', 'pearl', False)
+    port(X - 54, G - 22, 7, 'pearl'); port(X + 54, G - 22, 7, 'pearl'); plate(X, G - 66, 'horse', arm=0); skirt(X - 74, X - 40, G, ROOF['kelp'], 6, 3); skirt(X + 40, X + 74, G, ROOF['pearl'], 6, 2)
+
+
+@sunken('o_orange', 156, 132)
+def o_orange(X, G):
+    for i in range(19): a = math.pi * (i + .5) / 19; q = 60 + 4 * (i % 2); l([(X + math.cos(a) * 42, G - 42 - math.sin(a) * 42), (X + math.cos(a) * q, G - 42 - math.sin(a) * q)], '8e3428', 4); l([(X - 1 + math.cos(a) * 42, G - 42 - math.sin(a) * 42), (X - 1 + math.cos(a) * (q - 2), G - 42 - math.sin(a) * (q - 2))], 'f6b088', 2)
+    peel = lambda x, y, i, j: .13 if noise(x * .55, y * .55, 9) > .66 else -.13 if noise(x * .55, y * .55, 9) < .27 else 0
+    ball(X, G - 44, 53, 53, '5a2410 9a4418 cc6a20 ee9430 fabe58 ffe09a fff6d4', 5, G, peel); age(); portal(X, G, 26, 44, 'kelp', 'pearl'); port(X - 33, G - 36, 8.4, 'pearl'); port(X + 33, G - 36, 8.4, 'pearl'); poly([(X, G - 96), (X + 26, G - 116), (X + 16, G - 94)], '3f8a4c'); poly([(X, G - 96), (X + 26, G - 116), (X + 6, G - 100)], '7cc068'); poly([(X - 2, G - 96), (X - 24, G - 110), (X - 14, G - 92)], '5aa050'); plate(X - 62, G - 48, 'orange', arm=-1)
+    for x, y in ((X + 50, 5), (X + 60, 5), (X + 55, 13)): o(x, G - y, 5, 5, 'cc6a20'); o(x - .7, G - y - .7, 4, 4, 'fabe58')
+    skirt(X - 46, X - 20, G, ROOF['gold'], 6, 3)
+
+
+# ---- the palace and the gate ------------------------------------------------------------------------------------------------------------------
 def h_palace():
-    """The Tide Palace: a shell in the middle as wide as a street, towers that wind upwards, and the pearl nobody has ever dared to weigh."""
-    new(500, 420, 11); G = 404
-    for x, w, h, r, c in ((14, 56, 196, 100, 'violet'), (430, 56, 196, 100, 'violet'), (70, 44, 150, 82, 'gold'), (386, 44, 150, 82, 'gold')):
-        wall(x, x + w, G - h, G, x + 3, MARBLE, 12); conch(x + w / 2, G - h + 6, w + 30, r, ROOF[c], x); sill(x - 5, x + w + 5, G - h + 4); [pane(x + w // 2 - 7, G - h + 24 + q * 44, 14, 22) for q in range(h // 48)]
-    for x, w, h in ((106, 84, 214), (310, 84, 214)):
-        wall(x, x + w, G - h, G, x, MARBLE, 12); scallop(x + w / 2, G - h + 6, w / 2 + 15, 56, ROOF['teal'], 9, x); sill(x - 6, x + w + 6, G - h + 6); [pane(x + 13 + e * 42, G - h + 26 + q * 46, 16, 26, box='f08a9a' if q == 2 else None) for q in range(4) for e in (0, 1)]
-    wall(178, 322, 176, G, 5, MARBLE, 13); scallop(250, 188, 104, 112, ROOF['rose'], 17, 3); scallop(250, 188, 58, 62, 'cf6a74 eb9a90 fcd0b4 fff0dc fffaf0', 11, 5, False); sill(152, 348, 188); b(152, 194, 196, 4, 'b98030'); b(152, 194, 196, 1, 'f6d67c')
-    ball(250, 54, 30, 30, ROOF['pearl'], 4); o(240, 42, 7, 6, 'ffffff'); lamp(250, 54, 120, 'w'); b(216, 80, 68, 7, 'b98030'); b(216, 80, 68, 2, 'fff4c0'); [poly([(x, 80), (x + 10, 80), (x + 5, 66)], 'dfae4a') for x in range(216, 280, 11)]
-    o(250, 168, 19, 19, 'b98030'); o(250, 168, 16, 16, '463070')                                                                                        # the rose window
-    for i in range(8): a = i * math.pi / 4; o(250 + math.cos(a) * 9.5, 168 + math.sin(a) * 9.5, 4.4, 4.4, ('ffd27a', 'f6a0b0', '9ae0e8', 'c8b0f0')[i % 4]); b(249 + math.cos(a) * 9.5, 166 + math.sin(a) * 9.5, 2, 2, 'fffbe0')
-    o(250, 168, 4.4, 4.4, 'fff6cc'); lamp(250, 168, 60)
-    [pane(190 + e * 34, 208 + q * 42, 15, 24, box='f08a9a' if q else None) for q in range(2) for e in (0, 1, 2, 3)]
-    b(196, 300, 108, 104, 'c9b888'); o(250, 300, 54, 40, 'c9b888'); b(196, 300, 4, 104, 'fff4d0'); b(204, 300, 92, 104, '2a2038'); o(250, 300, 46, 33, '2a2038'); scallop(250, 302, 44, 31, ROOF['gold'], 11, 6, False); door(250, G, 66, 100, '8a3a52', None); b(249, 306, 3, 98, 'dfae4a'); b(249, 306, 1, 98, 'fff4c0')
-    for x in (226, 272): ball(x, 356, 7, 7, ROOF['gold'], 3); lamp(x, 356, 30)
-    for x in (158, 326): b(x, 246, 18, 78, 'a84460'); b(x, 246, 4, 78, 'eb9a90'); b(x + 16, 246, 2, 78, '7a2a4c'); poly([(x, 324), (x + 17, 324), (x + 8, 312)], '8294b4'); scallop(x + 9, 278, 7, 7, ROOF['gold'], 5, 1, False); b(x - 3, 243, 24, 4, 'dfae4a'); b(x - 3, 243, 24, 1, 'fff4c0')
-    for s in (-1, 1):                                                                                                                                  # a pearl in its shell on each side of the stair
-        x = 250 + s * 82; b(x - 14, 374, 28, 30, 'a8b8cc'); b(x - 14, 374, 7, 30, 'fffaea'); b(x + 9, 374, 5, 30, '8294b4'); b(x - 18, 369, 36, 6, 'eae8d8'); b(x - 18, 369, 36, 2, 'ffffff'); b(x - 10, 384, 20, 2, 'dfae4a'); scallop(x, 368, 21, 24, ROOF['gold'], 9, 3, False); ball(x, 358, 10, 10, ROOF['pearl'], 2); lamp(x, 358, 40, 'w')
-    steps(250, 420, 96, 6, 9, 3); random.seed(4)
-    for x, c in ((96, 'e2647c'), (404, 'e2647c'), (8, 'e2845a'), (492, 'e2845a')): [branch(x, 406, 18, a, c, 4, 5) for a in (1.0, 1.6, 2.2)]
-    weeds(60, 110, 405, 7, 5); weeds(390, 440, 405, 7, 6); kit.keep('h_palace', 250, G)
+    """The Tide Palace: one shell as wide as a street, towers that wind upwards, and the pearl nobody has ever dared to weigh."""
+    new(500, 420, 11); G = 404; X = 250
+    for s in (-1, 1):
+        for x, w, h, r, c in ((206, 62, 196, 112, 'violet'), (160, 46, 150, 92, 'gold')):                                                               # the towers
+            x = X + s * x; auger(x, G, w, h, '3c4670 6a74a4 9aa4c8 c4c8d8 e6e0dc fbf2e2 fffcf4', x % 9, h / 34, .08, .26 * s); tx, ty = whelk(x, G - h + 9, w + 26, r, c, x % 7, 2.3, .3 * s, .12, .05 * s); b(tx - 1, ty - 7, 2, 10, 'b98030'); pearl(tx, ty - 8, 3); brim(x, G - h + 8, w + 18, ROOF[c], 7)
+            [port(x, G - h + 34 + q * 42, 8.4, c, box='f08a9a' if q % 2 else None) for q in range(h // 46)]
+        x = X + s * 113; body(x, G, 88, 212, NACRE, x % 5, 7, .02, .04, 11, 0, .97); scallop(x, G - 206, 62, 58, ROOF['teal'], 9, x % 7); brim(x, G - 204, 116, ROOF['teal'], 13); port(x + s * 20, G - 220, 6.4, 'teal')
+        [port(x + e, G - 174 + q * 44, 8.6, 'teal', box='f08a9a' if q in (1, 3) else None) for q in range(4) for e in (-19, 19)]; [swag(x - 38, x + 38, G - 154 + q * 44, 5, 15) for q in (0, 2)]
+    body(X, G, 152, 226, NACRE, 5, 11, .01, .03, 12, 0, .98); scallop(X, 186, 106, 114, ROOF['rose'], 17, 3); scallop(X, 186, 60, 64, 'cf6a74 eb9a90 fcd0b4 fff0dc fffaf0', 11, 5, False); brim(X, 188, 204, ROOF['gold'], 21); swag(X - 72, X + 72, 201, 8, 26, 1.8)
+    ball(X, 52, 30, 30, ROOF['pearl'], 4); o(240, 40, 7, 6, 'ffffff'); lamp(X, 52, 120, 'w')                                                             # the pearl, in a crown of shells
+    for i, (e, r) in enumerate(((-30, 10), (30, 10), (-17, 13), (17, 13), (0, 15))): scallop(X + e, 90, r, r * 1.5, ROOF['gold'], 5, i, False)
+    b(X - 40, 88, 80, 6, 'b98030'); b(X - 40, 88, 80, 2, 'fff4c0'); [pearl(X - 36 + i * 12, 91, 1.7) for i in range(7)]
+    o(X, 166, 20, 20, 'b98030'); o(X - .5, 165.4, 18.6, 18.6, 'f6d67c'); o(X, 166, 16, 16, '463070')                                                        # the rose window
+    for i in range(8): a = i * math.pi / 4; o(X + math.cos(a) * 9.5, 166 + math.sin(a) * 9.5, 4.4, 4.4, ('ffd27a', 'f6a0b0', '9ae0e8', 'c8b0f0')[i % 4]); b(X - 1 + math.cos(a) * 9.5, 164 + math.sin(a) * 9.5, 2, 2, 'fffbe0')
+    o(X, 166, 4.4, 4.4, 'fff6cc'); lamp(X, 166, 60)
+    [port(X + e, 228 + q * 0, 8.6, 'rose', box='f08a9a') for q in (0,) for e in (-54, -27, 27, 54)]; port(X, 226, 10, 'rose')
+    o(X, 302, 58, 46, 'c9b888'); o(X - .6, 301, 57, 45, 'fff0cc'); o(X, 303, 52, 41, '6a3c58'); scallop(X, 306, 50, 42, ROOF['gold'], 13, 6, False); portal(X, G, 70, 104, 'rose', 'gold', False); lace([(X - 38, 392), (X - 38, 338)], 9, 1.8); lace([(X + 38, 392), (X + 38, 338)], 9, 1.8)
+    for s in (-1, 1):
+        auger(X + s * 58, G, 17, 104, '3c4670 7480a8 aab8cc d8dcdc fbf4e4 ffffff', 3, 8, .05, .5 * s); o(X + s * 58, G - 104, 13, 5, 'c4ccd8'); o(X + s * 58 - .5, G - 105.4, 12, 4, 'fffaea'); ball(X + s * 58, G - 113, 7, 7, ROOF['pearl'], 2); lamp(X + s * 58, G - 113, 26, 'w'); o(X + s * 58, G - 1, 13, 4, '94a8bc'); o(X + s * 58 - .5, G - 2, 12, 3, 'eae8d8')
+        x = X + s * 74 - 6; b(x, 246, 12, 66, 'a84460'); b(x, 246, 3, 66, 'eb9a90'); b(x + 10, 246, 2, 66, '7a2a4c'); [b(x + i, 312, 2, 6 - abs(i - 5), 'a84460') for i in range(0, 12, 2)]; scallop(x + 6, 278, 6, 6, ROOF['gold'], 5, 1, False); b(x - 3, 243, 18, 4, 'dfae4a'); b(x - 3, 243, 18, 1, 'fff4c0')
+        x = X + s * 84; b(x - 14, 376, 28, 28, 'a8b8cc'); b(x - 14, 376, 7, 28, 'fffaea'); b(x + 9, 376, 5, 28, '8294b4'); b(x - 18, 371, 36, 6, 'eae8d8'); b(x - 18, 371, 36, 2, 'ffffff'); b(x - 10, 385, 20, 2, 'dfae4a'); scallop(x, 370, 21, 24, ROOF['gold'], 9, 3, False); ball(x, 360, 10, 10, ROOF['pearl'], 2); lamp(x, 360, 40, 'w')
+    steps(X, 420, 96, 6, 9, 3); random.seed(4)
+    for x, c in ((118, 'e2647c'), (382, 'e2647c'), (16, 'e2845a'), (484, 'e2845a')): [branch(x, 406, 16, a, c, 4, 5) for a in (1.0, 1.6, 2.2)]
+    for x0, x1, t in ((46, 104, 'violet'), (130, 156, 'rose'), (344, 370, 'rose'), (396, 454, 'violet')): skirt(x0, x1, G, ROOF[t], 7, x0)
+    weeds(56, 104, 405, 7, 5); weeds(396, 444, 405, 7, 6); kit.keep('h_palace', X, G)
 
 
-def h_gate(open_=False):
-    """The Sea Gate. It has been shut for four hundred years; the chains are only for show, the promise holds it."""
-    new(300, 236, 12); wall(8, 74, 34, 230, 3, SUNK, 14); wall(226, 292, 34, 230, 4, SUNK, 14); wall(8, 292, 20, 72, 6, SUNK, 14)
-    for x in (4, 222): b(x, 26, 74, 9, '5a7484'); b(x, 26, 74, 2, '9ab4b8'); [b(x + 4 + i * 18, 12, 11, 15, '40586e') or b(x + 4 + i * 18, 12, 4, 15, '7c93a0') for i in range(4)]
-    b(74, 72, 152, 158, '08101e'); o(150, 76, 75, 40, '08101e'); px = kit.im.load()
-    if not open_:
-        for i in range(152):
-            for j in range(-38, 158):
-                x, y = 74 + i, 72 + j; d = math.hypot(i - 76, (j - 70) * .95)
-                if j < 4 and ((i - 76) / 75) ** 2 + ((j - 4) / 40) ** 2 > 1: continue
-                px[x, y] = hx(mix('122036', '2f5268', clip(.72 - d / 150 + (noise(x * .2, y * .2, 3) - .5) * .5 - .25 * (i % 19 == 0)))) + (255,)
-        b(149, 40, 3, 190, '050a14')
-        for r in (60, 44, 28):
-            for a in range(0, 360): q = math.radians(a); b(150 + math.cos(q) * r, 142 + math.sin(q) * r, 2.4, 2.4, '3fb0a8' if a % 24 < 15 else '1a5058')
-        ball(150, 142, 15, 15, ROOF['aqua'], 2); lamp(150, 142, 60, 'c')
-        for i in range(5): y = 88 + i * 30; [o(76 + k * 7.6, y + 14 * math.sin(k / 19 * math.pi), 3.2, 2.2, 'a08a62' if k % 2 else '5a4a3a') for k in range(20)]
-    else:
+def h_gate(part=''):
+    """The Sea Gate: two pillars that have grown for a thousand years and a shell over the way. It has been shut for four hundred of them; the chains are only for show, the promise holds it. Shut it is one picture; open it is two, so that one can see through the arch who walks under it."""
+    new(300, 208, 12); G, X, T, WING = 202, 150, 92, 18; DEEP = '142440 263e5c 45647c 6f8e9c a0bab8 cfdccc f4f2dc'; px = kit.im.load()
+    if part != '_open':
+        scallop(X, T - 22, 86, 50, DEEP, 13, 6); scallop(X, T - 22, 52, 32, '263e5c 45647c 6f8e9c b0c4b8 e0d8b4 fff0c8', 9, 5, False)                      # the shell over the way
+        o(X, T, 92, 52, '1c3450'); o(X - .6, T - 1, 91, 51, '6f8e9c'); o(X, T + 1, 86, 48, '45647c')
+        for i in range(17): a = math.pi * (.06 + .88 * i / 16); pearl(X + math.cos(a) * 86, T - math.sin(a) * 47, 2.2)
+        for y in range(T, 208):
+            for x in range(300): px[x, y] = (0, 0, 0, 0)
+    if part != '_arch':
         for s in (-1, 1):
-            for i in range(26):
-                for j in range(190): x = 150 + s * (76 - i) - (s > 0); y = 40 + j; e = 76 - 75 * math.sqrt(max(0, 1 - ((36 - j) / 40) ** 2)) if j < 36 else 0; px[x, y] = px[x, y] if i < e else hx(mix('122036', '3a6478', clip(.7 - i / 40 + (noise(x * .2, y * .2, 3) - .5) * .4))) + (255,)
-        im = kit.im                                                                                                                                    # through the arch one sees the way
-        for y in range(36, 230):
-            for x in range(100, 200):
-                if px[x, y][:3] == hx('08101e'): px[x, y] = (0, 0, 0, 0)
-    for x, h, c in ((20, 90, '2a7674'), (32, 60, '4a9c6c'), (262, 110, '2a7674'), (276, 70, '4a9c6c'), (250, 46, '2a7674')): weed(x, 231, h, c, x, 0, 2)
-    for x in (41, 259): scallop(x, 66, 18, 17, '40586e 5a7484 7c93a0 b4c4c0', 7, 2, False)
-    kit.keep('h_gate' + ('_open' if open_ else ''), 150, 230)
+            x = X + s * 109; auger(x, G, 74, 140, DEEP, 3 + s, 4.2, .10, .30 * s); scallop(x, G - 134, 44, 34, DEEP, 9, 2 + s); brim(x, G - 132, 82, DEEP, 9); whelk(x, G - 160, 26, 40, DEEP, 5, 2.2, .3 * s, .12, 0); ball(x, G - 92, 8, 8, ROOF['aqua'], 2); lamp(x, G - 92, 30, 'c'); scallop(x, G - 62, 17, 16, ROOF['gold'], 7, 2, False)
+            barnacles(x - 14, G - 18, 12, 4 + s, 14, 12); barnacles(x + 14, G - 60, 8, 9 + s, 10, 12)
+    hole = lambda x, y: abs(x - X + .5) < 75 and (y >= T or ((x - X + .5) / 75) ** 2 + ((y - T) / 40) ** 2 < 1) and y < G
+    for y in range(40, G):
+        for x in range(70, 232):
+            if not hole(x, y): continue
+            side = 75 - abs(x - X + .5)
+            if part == '_arch': px[x, y] = (0, 0, 0, 0)
+            elif part: px[x, y] = hx(mix('122036', '3a6478', clip(.7 - side / 34 + (noise(x * .2, y * .2, 3) - .5) * .4 - .2 * (int(side) % 6 == 0)))) + (255,) if side < WING and (y >= T or px[x, y][3] == 0 and y > T - 18) else px[x, y] if side >= WING and px[x, y][3] else (0, 0, 0, 0)      # its two wings, folded back
+            else: d = math.hypot(x - X, (y - 130) * .95); a = math.atan2(G + 8 - y, x - X + .5); s_ = abs(math.sin((a - math.pi / 2) * 8.5)); px[x, y] = hx(mix('122036', '3f6a80', clip(.80 - d / 150 - .24 * (s_ < .2) + .08 * (s_ > .85) + (noise(x * .2, y * .2, 3) - .5) * .4))) + (255,)
+    if not part:
+        b(X - 1, T - 38, 3, G - T + 38, '050a14')
+        for r in (54, 40, 26):
+            for a in range(0, 360): q = math.radians(a); b(X + math.cos(q) * r, 132 + math.sin(q) * r, 2.4, 2.4, '3fb0a8' if a % 24 < 15 else '1a5058')
+        ball(X, 132, 15, 15, ROOF['aqua'], 2); lamp(X, 132, 60, 'c')
+        for i in range(4): y = 92 + i * 27; [o(77 + k * 7.6, y + 12 * math.sin(k / 19 * math.pi), 3.2, 2.2, 'a08a62' if k % 2 else '5a4a3a') for k in range(20)]
+    if part != '_arch':
+        for x, h, c in ((20, 86, '2a7674'), (32, 56, '4a9c6c'), (264, 104, '2a7674'), (278, 66, '4a9c6c'), (252, 42, '2a7674')): weed(x, G + 1, h, c, x, 0, 2)
+    kit.keep('h_gate' + part, X, G)
 
 
-HOUSES = {'scallop': h_scallop, 'bakery': lambda: h_scallop('coral', '5a3014', True), 'teal': lambda: h_scallop('teal', '5a4c8a'), 'conch': h_conch, 'urchin': h_urchin, 'hull': h_hull, 'coral': h_coral, 'kelp': h_kelp, 'pot': h_pot, 'hall': h_hall, 'palace': h_palace, 'gate': h_gate, 'gate_open': lambda: h_gate(True)}
+HOUSES = {'scallop': h_scallop, 'bakery': lambda: h_scallop('coral', 'aqua', True), 'teal': lambda: h_scallop('teal', 'violet'), 'conch': h_conch, 'conch_bell': lambda: h_conch('h_conch_bell'), 'conch_rose': lambda: h_conch('h_conch_rose', 'rose', ('dfae4a', '7cc4a4'), 'gold'), 'conch_violet': lambda: h_conch('h_conch_violet', 'violet', ('f6d67c', 'f08a9a'), 'teal'), 'urchin': h_urchin, 'urchin_teal': lambda: h_urchin('h_urchin_teal', 'teal', ('185258', '7cc4a4', 'e2f6d8'), 'coral', 'f08a9a'), 'nautilus': h_nautilus, 'coral': h_coral, 'kelp': h_kelp, 'pot': h_pot, 'hall': h_hall, 'palace': h_palace, 'gate': h_gate, 'gate_open': lambda: h_gate('_open'), 'gate_arch': lambda: h_gate('_arch'), **OLD}
 
 
 # ---- things in the streets --------------------------------------------------------------------------------------------------------------------
@@ -291,20 +649,59 @@ def t_fountain():
         kit.keep(f'p_fountain-{f}', 90, 150)
 
 
+def bowl(cx, y, w, h, tones, seed=0, ribs=9):
+    """The lower half of a great clam, for a counter."""
+    t_ = ROOF.get(tones, tones)
+    def f(a, e):
+        j = (e - y) / h; u = (a - cx) / (w / 2)
+        if not 0 <= j <= 1 or abs(u) > .60 + .40 * (1 - j ** 1.9) ** .5: return None
+        q = math.atan2(y + h * 1.9 - e, a - cx); s = abs(math.sin((q - math.pi / 2) * ribs * 1.5)); return .70 - u * .28 - j * .20 - .24 * (s < .22) + .11 * (s > .84) - .09 * (int(math.hypot(a - cx, y + h * 1.9 - e)) % 8 == 0) + (noise(a * .3, e * .3, seed) - .5) * .16 - (.16 if e < y + 3 else 0)
+    paint(f, cx - w / 2, y, cx + w / 2, y + h, t_)
+    n = 13; r = w / n / 2                                                  # its wavy lip
+    for i in range(n): x = cx - w / 2 + r * (2 * i + 1); o(x, y + 1 - 1.4 * math.sin(i * 1.57), r + 1, 3.6, 'b99aa8'); o(x - .4, y - 1.4 * math.sin(i * 1.57), r + .6, 2.8, 'fff4e4'); b(x - 2, y - 2 - 1.4 * math.sin(i * 1.57), 3, 1, 'ffffff')
+
+
+def stem(x, g, h, col, seed=0, w=5):
+    """A post of coral: knots and short arms."""
+    q = random.Random(seed); lean = lambda k: 1.4 * math.sin(k * 5 + seed)
+    for i in range(int(h)): k = i / h; W_ = w * (1.1 - .25 * k); X = x + lean(k); b(X - W_ / 2, g - i, W_, 1, mix(col, '2a1838', .30)); b(X - W_ / 2, g - i, W_ * .66, 1, col); b(X - W_ / 2, g - i, max(1, W_ * .28), 1, mix(col, 'fff0dc', .45))
+    for i in range(3): k = (i + .7) / 3.4; s = 1 if (i + seed) % 2 else -1; X, Y = x + lean(k), g - h * k; l([(X, Y), (X + s * 6, Y - 6)], col, 3); o(X + s * 6, Y - 6, 2.2, 2.2, mix(col, 'fff0dc', .5))
+    o(x, g, w * .9, 2.4, mix(col, '2a1838', .35))
+
+
 def t_market():
-    for name, c, goods in (('coral', 'e2647c', 'pearls'), ('teal', '3a9a94', 'pots'), ('gold', 'dfa040', 'fruit')):
-        new(112, 100, 4)
-        for x in (8, 98): b(x, 24, 5, 74, '5e3826'); b(x, 24, 2, 74, 'b07c4c')
-        b(4, 66, 104, 30, '875534'); b(4, 66, 104, 5, 'dcae74'); b(4, 71, 104, 2, '5e3826'); [b(4 + i * 13, 73, 1, 23, '5e3826') for i in range(8)]; scallop(56, 92, 14, 14, ROOF['gold'], 7, 1, False)
-        for i in range(10):
-            x = 1 + i * 11; col = c if i % 2 == 0 else 'fff2dc'; poly([(x + 3, 6), (x + 14 - 1, 6), (x + 11, 28), (x, 28)], col); b(x, 28, 11, 3, mix(col, '2a2038', .22)); o(x + 5, 31, 5, 4, mix(col, '2a2038', .10)); b(x + 3, 6, 11, 2, mix(col, 'fffbe0', .5))
-        for i in range(8):
-            x = 13 + i * 12
-            if goods == 'pearls': b(x - 5, 58, 11, 8, ('7a2a4c', '3a5a9a')[i % 2]); [pearl(x + e, 58 - (e == 0) * 3, 2.6) for e in (-3, 0, 3)]
-            if goods == 'pots': o(x, 59, 4.6, 6, ('c05838', '2a7674', 'b98030')[i % 3]); o(x - 1, 57, 2, 3, ('f6b088', '7cc4a4', 'f6d67c')[i % 3]); b(x - 3, 51, 6, 2, 'fff2cc')
-            if goods == 'fruit': [o(x + e, 61 - (e == 0) * 5, 3.6, 3.4, q) or b(x + e - 2, 59 - (e == 0) * 5, 2, 1, 'fffbe0') for e, q in ((-4, 'e2647c'), (0, '94bc58'), (4, 'f6b050'))]
-        for x in (20, 92): jelly(x, 41, 5); lamp(x, 41, 36)
-        weeds(0, 12, 98, 2, 3); kit.keep('p_stall_' + name, 56, 97)
+    for name, c, bowl_, goods in (('coral', 'rose', 'pearl', 'pearls'), ('teal', 'teal', 'coral', 'pots'), ('gold', 'gold', 'aqua', 'fruit')):
+        new(116, 104, 4); X = 58; G = 100; [stem(x, G, 62, ('e2647c', 'f0905a', 'a07ad0')[('coral', 'teal', 'gold').index(name)], i + 2) for i, x in enumerate((11, 105))]; bowl(X, 66, 100, 34, bowl_, 3)
+        scallop(X, 36, 54, 32, ROOF[c], 11, 5); brim(X, 38, 108, ROOF[c], 13)
+        for i in range(7):
+            x = 16 + i * 14
+            if goods == 'pearls': scallop(x, 66, 6.5, 6, ROOF[('violet', 'rose')[i % 2]], 5, i, False); pearl(x, 61, 3); pearl(x - 4, 63, 2)
+            if goods == 'pots': o(x, 60, 5, 6.4, ('8e3428', '185258', '8a5420')[i % 3]); o(x - .6, 59.4, 4.2, 5.6, ('e2845a', '4a9c8c', 'dfae4a')[i % 3]); o(x - 1.6, 57.6, 1.8, 2.8, ('ffdcb8', 'bce6c4', 'fff4c0')[i % 3]); o(x, 53.6, 3.6, 1.6, 'fff2cc'); o(x, 53.8, 2.2, .8, '2a2038')
+            if goods == 'fruit': [o(x + e, 62 - (e == 0) * 5, 3.8, 3.6, mix(q, '4a1838', .3)) or o(x + e - .5, 61.5 - (e == 0) * 5, 3.2, 3, q) or b(x + e - 2, 60 - (e == 0) * 5, 2, 1, 'fffbe0') for e, q in ((-4, 'e2647c'), (4, 'f6b050'), (0, '94bc58'))]
+        for x in (24, 92): b(x, 41, 1, 4, 'b98030'); jelly(x, 49, 5); lamp(x, 49, 36)
+        swag(32, 84, 42, 4, 11); skirt(20, 44, G, ROOF['pearl'], 5, 3); skirt(72, 96, G, ROOF[c], 5, 4); weeds(0, 12, G + 1, 2, 3); kit.keep('p_stall_' + name, X, G)
+
+
+def t_built():
+    new(160, 108, 3); X, G = 80, 104                                                                                                                  # the stage: a shell that throws every voice as far as the palace
+    scallop(X, 82, 72, 74, ROOF['rose'], 13, 3); scallop(X, 82, 58, 60, '3a1c44 52285e 7a3a72 a85a86 d08a98 f0c0b0', 11, 5, False); [drapes(X + s * 50 - 12, X + s * 50 + 12, 34 + 6, 7, 3 + s, (24, 40)) for s in (-1, 1)]
+    body(X, G, 142, 24, NACRE, 4, 17, .02, .02, 9, 0, .98); brim(X, 82, 146, ROOF['gold'], 19); swag(X - 66, X + 66, 89, 6, 26); [b(X + s * 46, 34, 1, 8, 'b98030') or jelly(X + s * 46, 46, 6) or lamp(X + s * 46, 46, 40) for s in (-1, 1)]; pearl(X, 10, 4); skirt(X - 70, X - 34, G, ROOF['rose'], 6, 1); skirt(X + 34, X + 70, G, ROOF['pearl'], 6, 2); kit.keep('p_stage', X, G)
+    new(66, 70, 2); X, G = 33, 67; stem(9, G, 50, 'e2647c', 1); stem(57, G, 50, 'e2647c', 2)                                                            # the tide board: a slab of nacre, and starfish for pins
+    paint(lambda x, y: None if (abs(x - X) / 30) ** 5 + (abs(y - 32) / 20) ** 5 > 1 else .70 - (x - X) / 60 * .4 + (noise(x * .10, y * .24, 4) - .5) * .5 if (abs(x - X) / 27.4) ** 5 + (abs(y - 32) / 17.4) ** 5 < 1 else .18, 0, 8, 66, 56, NACRE)
+    for x, y, w, h, c in ((9, 19, 14, 19, 'fffaf0'), (26, 17, 13, 13, 'dcfaec'), (42, 20, 14, 20, 'fffaf0'), (27, 34, 12, 11, 'fcd0b4')): b(x + 1, y + 1, w, h, '8a94b0'); b(x, y, w, h, c); [b(x + 2, y + 5 + q * 3, w - 5 + q % 2, 1, '7a88a8') for q in range((h - 6) // 3)]; star(x + w / 2, y + 1, 3, 'ff8a68')
+    scallop(X, 14, 15, 13, ROOF['gold'], 7, 1, False); pearl(X, 2, 2.4); kit.keep('p_board', X, G)
+    for f in range(4):                                                                                                                              # Veil’s washing line
+        new(178, 78, 2); G = 75; stem(8, G, 66, 'f0905a', 1); stem(170, G, 66, 'f0905a', 4); [b(10 + i, 12 + 7 * math.sin(i / 158 * math.pi), 1, 1, 'fff2dc') for i in range(158)]
+        for i, (c, w, h) in enumerate((('9adcd4', 22, 26), ('fcd0b4', 18, 32), ('fffaf0', 26, 28), ('e2cef0', 18, 24), ('f6d67c', 20, 30))):
+            x = 20 + i * 29; top = 13 + 7 * math.sin((x - 4 + w / 2) / 170 * math.pi)
+            for j in range(h): k = 1.8 * math.sin(j * .18 + f / 4 * math.tau + i) * j / h; b(x + k, top + j, w, 1, c if j % 7 != 5 else mix(c, '8a6a9a', .2)); b(x + k, top + j, 3, 1, mix(c, 'ffffff', .5)); b(x + k + w - 3, top + j, 3, 1, mix(c, '5a4a80', .3))
+            [scallop(x + e, top + 2, 2.6, 4, ROOF['gold'], 3, i, False) for e in (3, w - 4)]
+        kit.keep(f'p_wash-{f}', 89, G)
+    for f in range(4):                                                                                                                              # the noodle pot, on a chimney of warm water
+        new(74, 90); X, G = 37, 86; body(X, G, 54, 34, ROSY, 6, 7, .04, .16, 8); o(X, 74, 12, 10, '2a2038'); o(X, 76, 9, 7, 'dc7c30'); o(X, 77, 6, 5, 'ffd27a'); o(X, 78, 3, 3, 'fffbe0'); lamp(X, 75, 34, 'f'); o(X, 50, 25, 12, '3a2a44'); o(X - 1, 48, 24, 10, '6a5a7c'); o(X - 6, 46, 12, 6, '8a7a9c'); o(X, 42, 24, 7.4, 'c4b0c4'); o(X - .5, 41.4, 23, 6.6, 'e8dce4'); o(X, 42, 20, 5, '2f7048'); [pearl(X - 20 + i * 8, 53 + 3.4 * math.sin(math.pi * i / 5), 1.6) for i in range(6)]
+        for i in range(7): x = 22 + i * 5; b(x, 40 + math.sin(i + f) * 1.4, 5, 1, ('d2de84', '94bc58')[i % 2])
+        for i in range(6): u = (i / 6 + f / 4 / 6 * 1.5) % 1; o(X + math.sin(i * 2.1 + u * 4) * 10, 35 - u * 32, 2.6 - u * 1.4, 2.6 - u * 1.4, mix('dcfaec', '58b4c0', u * .6))
+        skirt(12, 24, G, ROOF['coral'], 5, 2); skirt(50, 62, G, ROOF['pearl'], 5, 3); kit.keep(f'p_pot-{f}', X, G)
 
 
 def t_small():
@@ -312,14 +709,6 @@ def t_small():
     new(54, 44); o(27, 18, 25, 10, '5a6c92'); o(27, 16, 25, 10, 'ccd6d8'); o(26, 15, 23, 8, 'fffaea'); b(24, 24, 7, 17, '8294b4'); b(24, 24, 2, 17, 'eae8d8'); o(27, 41, 11, 3, '5a6c92')
     for x, y in ((15, 14), (38, 17)): o(x, y, 6, 3, '2a7674'); o(x, y - 1, 5, 2, '94bc58'); b(x - 3, y - 2, 5, 1, 'd2de84')
     kit.keep('p_table', 27, 42)
-    for f in range(4):                                                                                                                              # the noodle pot
-        new(70, 86); b(12, 54, 46, 28, '4a667c'); b(12, 54, 46, 3, 'c9cfb6'); b(14, 57, 8, 25, '6f8a96'); o(35, 70, 11, 9, '2a2038'); o(35, 72, 8, 6, 'e8963c'); o(35, 73, 5, 4, 'fff0a0'); lamp(35, 71, 34, 'f'); o(35, 46, 24, 12, '3a2a34'); o(34, 44, 23, 10, '6a5a68'); o(35, 38, 23, 7, '9a8a98'); o(35, 38, 20, 5, '2f7048')
-        for i in range(7): x = 20 + i * 5; b(x, 36 + math.sin(i + f) * 1.4, 5, 1, ('d2de84', '94bc58')[i % 2])
-        for i in range(6): u = (i / 6 + f / 4 / 6 * 1.5) % 1; o(35 + math.sin(i * 2.1 + u * 4) * 10, 32 - u * 30, 2.6 - u * 1.4, 2.6 - u * 1.4, mix('dcfaec', '58b4c0', u * .6))
-        kit.keep(f'p_pot-{f}', 35, 82)
-    new(60, 64); [b(x, 14, 5, 48, '5e3826') or b(x, 14, 2, 48, 'b07c4c') for x in (6, 49)]; b(2, 10, 56, 34, '875534'); b(2, 10, 56, 3, 'dcae74'); scallop(30, 11, 14, 11, ROOF['gold'], 7, 1, False)
-    for x, y, w, h, c in ((7, 17, 14, 18, 'fff6dc'), (24, 16, 12, 12, 'dcfaec'), (39, 18, 14, 20, 'fff6dc'), (25, 31, 11, 10, 'fcd0b4')): b(x, y, w, h, c); [b(x + 2, y + 4 + q * 3, w - 5 + q % 2, 1, 'a89aa0') for q in range((h - 5) // 3)]; b(x + w // 2 - 1, y, 2, 2, 'e2574c')
-    kit.keep('p_board', 30, 62)
     for k, c in enumerate(('coral', 'teal')): new(36, 48); ball(17, 28, 14, 18, ROOF[c], 3, None, lambda x, y, i, j: -.24 if y in (24, 25) else 0); b(9, 4, 16, 9, v_mid(ROOF[c], 2)); b(9, 4, 6, 9, v_mid(ROOF[c], 4)); b(6, 2, 22, 4, v_mid(ROOF[c], 3)); b(6, 2, 22, 1, v_mid(ROOF[c], 5)); kit.keep(f'p_jar{k}', 17, 46)
     new(52, 40); scallop(26, 24, 24, 22, ROOF['violet'], 9, 2, False); o(26, 27, 23, 9, '463070'); o(26, 26, 20, 7, 'e2cef0'); pearl(26, 23, 6); lamp(26, 23, 26, 'w'); b(4, 30, 44, 5, '6a4c98'); b(6, 30, 40, 1, 'b89cd8'); kit.keep('p_clam', 26, 36)
     for k in range(3):
@@ -327,18 +716,6 @@ def t_small():
         paint(f, 0, 0, w, 38, STONE); weeds(4, w - 4, 39, 3 + k % 2, k); kit.keep(f'p_rock{k}', w / 2, 37)
     for k, c in enumerate(('ff9a78', 'ffd070', 'e88ab8')): new(20, 18); [poly([(10 + math.cos(a) * 9, 9 + math.sin(a) * 7.4), (10 + math.cos(a + .75) * 3.6, 9 + math.sin(a + .75) * 3), (10 + math.cos(a - .75) * 3.6, 9 + math.sin(a - .75) * 3)], mix(c, '4a1838', .12 * (i % 2))) for i, a in enumerate(i_ * math.tau / 5 - 1.57 for i_ in range(5))]; o(9, 8, 2.6, 2, mix(c, 'fff8e0', .5)); kit.keep(f'p_star{k}', 10, 16)
     for k, c in enumerate(('rose', 'pearl', 'gold')): new(20, 16); scallop(10, 13, 8, 10, ROOF[c], 5, k, False); kit.keep(f'p_shell{k}', 10, 13)
-    new(150, 104, 3); b(6, 74, 138, 26, '875534'); b(6, 74, 138, 4, 'dcae74'); [b(6 + i * 14, 78, 1, 22, '5e3826') for i in range(10)]                                    # a small stage
-    b(10, 14, 130, 60, '3a1c44'); [b(10 + i * 6, 14, 3, 60, '52285e') for i in range(22)]
-    for s in (0, 1): [poly([(75 + (1 - 2 * s) * (65 - i * 5), 12), (75 + (1 - 2 * s) * (60 - i * 5), 12), (75 + (1 - 2 * s) * (62 - i * 3.4), 74), (75 + (1 - 2 * s) * (66 - i * 3.4), 74)], ('d8485e', 'a8344e')[i % 2]) for i in range(6)]
-    for i in range(10): o(15 + i * 13.4, 14, 7, 7, ('f6d67c', 'fff2dc')[i % 2]); 
-    b(4, 6, 142, 8, 'b98030'); b(4, 6, 142, 2, 'fff4c0'); scallop(75, 9, 17, 9, ROOF['rose'], 7, 1, False); [jelly(x, 25, 5) or lamp(x, 25, 40) for x in (22, 128)]; kit.keep('p_stage', 75, 100)
-    for f in range(4):                                                                                                                              # Veil's washing line
-        new(170, 74, 2); [b(x, 8, 4, 64, '5e3826') or b(x, 8, 1, 64, 'b07c4c') for x in (4, 162)]; [b(6 + i, 12 + 7 * math.sin(i / 158 * math.pi), 1, 1, 'fff2dc') for i in range(158)]
-        for i, (c, w, h) in enumerate((('9adcd4', 22, 26), ('fcd0b4', 18, 32), ('fffaf0', 26, 28), ('e2cef0', 18, 24), ('f6d67c', 20, 30))):
-            x = 16 + i * 29; top = 13 + 7 * math.sin((x + w / 2) / 170 * math.pi)
-            for j in range(h): k = 1.8 * math.sin(j * .18 + f / 4 * math.tau + i) * j / h; b(x + k, top + j, w, 1, c if j % 7 != 5 else mix(c, '8a6a9a', .2)); b(x + k, top + j, 3, 1, mix(c, 'ffffff', .5)); b(x + k + w - 3, top + j, 3, 1, mix(c, '5a4a80', .3))
-            b(x + 2, top - 2, 2, 5, 'e8b040'); b(x + w - 4, top - 2, 2, 5, 'e8b040')
-        kit.keep(f'p_wash-{f}', 85, 71)
     new(230, 60); [b(3 + i, 6 + 26 * math.sin(i / 224 * math.pi), 1, 1, 'd8ccb0') for i in range(224)]                                                                    # a string of lights over the street
     for i in range(1, 12): x = 3 + i * 18.6; y = 6 + 26 * math.sin((x - 3) / 224 * math.pi); c = ('ffd27a', 'f6a0b0', 'a8f0e8')[i % 3]; b(x, y, 1, 4, 'd8ccb0'); jelly(x, y + 9, 5, c); i % 2 and lamp(x, y + 9, 34)
     kit.keep('p_string', 115, 58)
@@ -445,7 +822,7 @@ def star(x, y, r, c):
     o(x - 1, y - 1, 1.8, 1.4, mix(c, 'fff8e0', .5))
 
 
-THINGS = {'lamp': t_lamp, 'lamp2': t_lamp2, 'corals': t_corals, 'weeds': t_weeds, 'fountain': t_fountain, 'market': t_market, 'small': t_small, 'air': t_air, 'eye': t_eye, 'swimmers': t_swimmers, 'story': t_story, 'songrock': song_rock}
+THINGS = {'lamp': t_lamp, 'lamp2': t_lamp2, 'corals': t_corals, 'weeds': t_weeds, 'fountain': t_fountain, 'market': t_market, 'built': t_built, 'small': t_small, 'air': t_air, 'eye': t_eye, 'swimmers': t_swimmers, 'story': t_story, 'songrock': song_rock}
 
 
 def furniture():
@@ -484,8 +861,52 @@ def sheet(names, table, file, wide=1500, back='#1d4a66', zoom=1):
     out = Image.new('RGBA', (wide, y + row), back); [out.alpha_composite(im, (a, e)) for im, a, e in spots]; path = os.path.join(os.environ.get('S', tempfile.gettempdir()), 'p' if 'S' in os.environ else '', file); out = out.resize((out.width * zoom, out.height * zoom), 0); out.save(path); print(path, out.size)
 
 
+# ---- what one cannot walk through -------------------------------------------------------------------------------------------------------------
+SOFT = ('p_weed', 'p_star', 'p_shell', 'p_string', 'p_air', 'p_eye', 's_', 'i_', 'p_songrock', 'furn_')                                              # kelp, bubbles, light, what lies flat on the sand, what swims
+THIN = {'p_lamp': 5, 'p_lamp2': 8}                                                                                                             # of a lamp only its foot is in the way: half its width
+
+
+def outline(im, px, py, low=False, slack=2.0, eaves=14):
+    """The edge of a picture from its foot to its top, as a few points in units from its pivot. Holes are closed and thin things left out; under wide eaves there is no more room than somebody's shoulder needs."""
+    m = im.getchannel('A').point(lambda a: 255 if a > 127 else 0); w, h = m.width + 40, m.height + 40; q = Image.new('L', (w, h)); q.paste(m, (20, 20)); q = q.filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.MinFilter(13)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(7)); p = q.load(); rows = []
+    foot = min(h - 1, round(py) + 20)
+    for y in range(h - 1 if low else foot, -1, -1):
+        on = [x for x in range(w) if p[x, y]]
+        if on: rows.append((y, on[0], on[-1] + 1))
+        elif rows and foot - y > 12: break
+    if len(rows) < 4: return []
+    foot = rows[0][0] + 1 if low else foot; rows = [(foot, *rows[0][1:])] + rows; a, e = w, 0; wide = []
+    for y, l_, r_ in rows[::-1]: a, e = min(a, l_), max(e, r_); wide.append((y, min(l_, a + eaves), max(r_, e - eaves)))
+    rows = wide[::-1]; left, right = [(l_, y) for y, l_, _ in rows], [(r_, y) for y, _, r_ in rows]
+    def thin(line):                                                                                                                             # Douglas and Peucker
+        if len(line) < 3: return line
+        (x0, y0), (x1, y1) = line[0], line[-1]; L = math.hypot(x1 - x0, y1 - y0) or 1; far = max(range(1, len(line) - 1), key=lambda i: abs((x1 - x0) * (y0 - line[i][1]) - (x0 - line[i][0]) * (y1 - y0)) / L)
+        return thin(line[:far + 1])[:-1] + thin(line[far:]) if abs((x1 - x0) * (y0 - line[far][1]) - (x0 - line[far][0]) * (y1 - y0)) / L > slack else [line[0], line[-1]]
+    edge = thin(left) + thin(right)[::-1]; edge = [k for i, k in enumerate(edge) if k != edge[i - 1]]
+    return [((x - 20 - px) / 24, (py - y + 20) / 24) for x, y in edge]
+
+
+def solids():
+    """Everything in the city that is in the way, by the picture that stands there. Its weeds, its sign and the shells at its foot are not drawn for this."""
+    global weeds, plate, skirt
+    was = weeds, plate, skirt; weeds = plate = skirt = lambda *a, **k: None; kit.parts.clear(); [q() for q in HOUSES.values()]; [q() for q in THINGS.values()]; weeds, plate, skirt = was; out = {}
+    for n, (im, px, py, _) in longblue.crop(kit.parts).items():
+        n, _, frame = n.partition('-')
+        if frame not in ('', '0') or n.startswith(SOFT) or n.startswith('h_gate'): continue
+        if n in THIN: w = THIN[n] / 24; out[n] = [(-w, 0), (-w, .5), (w, .5), (w, 0)]; continue
+        if n == 'p_wash': out[n] = [(-3.4, 0), (-3.4, 2.7), (3.4, 2.7), (3.4, 0)]; continue
+        edge = outline(im, px, py, n in ('p_fountain', 'p_table'))
+        if edge: out[n] = edge
+    gate, _, py, _ = kit.parts['h_gate_open']; left = outline(gate.crop((0, 0, 96, gate.height)), 150, py); out['h_gate'] = left                            # its left pillar with the wing that is folded back; the right one is the same, turned round
+    return out
+
+
+def write_solids():
+    out = solids(); path = os.path.join(longblue.OUT, 'PearlSolids.txt'); open(path, 'w', newline='\n').write(''.join(n + ' ' + ' '.join(f'{x:.2f} {y:.2f}' for x, y in out[n]) + '\n' for n in sorted(out))); print('PearlSolids', len(out), 'outlines,', max(map(len, out.values())), 'points at most')
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if 'pack' in a: kit.parts.clear(); [q() for q in HOUSES.values()]; longblue.pack(longblue.crop(kit.parts), 'PearlTown'); kit.parts.clear(); [q() for q in THINGS.values()]; longblue.pack(longblue.crop(kit.parts), 'PearlThings'); sys.exit()
+    if 'pack' in a: kit.parts.clear(); [q() for q in HOUSES.values()]; longblue.pack(longblue.crop(kit.parts), 'PearlTown'); kit.parts.clear(); [q() for q in THINGS.values()]; longblue.pack(longblue.crop(kit.parts), 'PearlThings'); write_solids(); sys.exit()
     if 'things' in a: sheet([n for n in a if n in THINGS] or list(THINGS), THINGS, 'pearl_things.png', 1500); sys.exit()
     sheet([n for n in a if n in HOUSES] or list(HOUSES), HOUSES, 'pearl_look.png')

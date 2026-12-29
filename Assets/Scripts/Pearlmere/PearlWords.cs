@@ -133,8 +133,8 @@ namespace FantasyMerchant.Pearlmere
 
         public static readonly (string Name, Vector2 At)[] Places =
         {
-            ("Stair of Air", PearlMap.Air), ("Lantern Square", PearlMap.Square), ("Tide Palace", new Vector2(0f, 14f)), ("Hall of Songs", PearlMap.Hall), ("Eight-Hand Market", PearlMap.Shop), ("Shell Rows", new Vector2(-24f, -5f)),
-            ("Kelp Terraces", new Vector2(14f, -11f)), ("The Quiet Pool", PearlMap.Pool), ("Sea Gate", PearlMap.Gate), ("Old Street of Aurethia", PearlMap.OldStreet),
+            ("Stair of Air", PearlMap.Air), ("Lantern Square", PearlMap.Square), ("Tide Palace", new Vector2(0f, 14f)), ("Hall of Songs", PearlMap.Hall), ("Eight-Hand Market", PearlMap.Shop), ("Shell Rows", new Vector2(-24f, -6.4f)),
+            ("Kelp Terraces", new Vector2(14.4f, -11.4f)), ("The Quiet Pool", PearlMap.Pool), ("Sea Gate", PearlMap.Gate), ("Old Street of Aurethia", PearlMap.OldStreet),
         };
 
         // ---- the song ---------------------------------------------------------------------------------------------------------------
@@ -161,7 +161,8 @@ namespace FantasyMerchant.Pearlmere
 
         // ---- the counter --------------------------------------------------------------------------------------------------------------
 
-        public const string Shop = "Eight-Hand Shop", Buys = "She buys", Sells = "She sells", OfTen = "{0} of 10", Purse = "Ottoline has {0} G left until the next tide.", Empty = "She has no gold left. Six of her hands are sorry.", NothingGrown = "You carry nothing that grew in the sun.",
+        public const string Shop = "Eight-Hand Shop", SellHead = "Sell your harvest", Pays = "She pays", TakenToday = "Taken today", Have = "You have {0}", SellAll = "Sell all", SellSome = "Sell {0}", YourGold = "Your gold", HerPurse = "Ottoline’s purse",
+            Offer = "“Grown in the sun? I pay half as much again! Ten of each kind a day.”", Empty = "“My purse is empty until the next tide. Six of my hands are sorry.”", Bring = "Bring fruit and vegetables from your farm in your bag.", NothingGrown = "You carry nothing that grew in the sun.",
             Sell = "Sell 1", Buy = "Buy", ToHouse = "It is waiting in your house.", ForHouse = "For your house";
 
         // ---- the last question ----------------------------------------------------------------------------------------------------------

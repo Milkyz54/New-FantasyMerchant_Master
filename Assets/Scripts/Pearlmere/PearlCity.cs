@@ -36,16 +36,17 @@ namespace FantasyMerchant.Pearlmere
         // Where everybody is when the story wants them nowhere else, and how far they stroll.
         private static readonly (string Id, Vector2 At, float Roam)[] Homes =
         {
-            ("maelis", new Vector2(-1.6f, 69.9f), 0f), ("lune", new Vector2(-20f, 11.6f), 1.2f), ("pip", new Vector2(-4.4f, -5.2f), 3f), ("galen", new Vector2(17.6f, 6f), 1.6f), ("cowrie", new Vector2(-15.4f, -5.2f), 1.2f),
-            ("murrow", new Vector2(-7f, -3.2f), 2.4f), ("dulse", new Vector2(18.8f, -12.2f), 1f), ("puff", new Vector2(4.6f, 6.6f), 1.2f), ("glim", new Vector2(-24f, 4f), 2.4f), ("needle", new Vector2(1.8f, 11.6f), 0f),
-            ("bibb", new Vector2(-10.5f, 5.6f), .8f), ("post", new Vector2(9f, 1.4f), 3.4f), ("silk", new Vector2(-28f, -4.4f), 2f), ("eelkid", new Vector2(-26.4f, -3.8f), 2f), ("veil", new Vector2(29.8f, -3f), 2f),
-            ("ottoline", new Vector2(21.6f, 9f), 0f), ("brine", new Vector2(-4.2f, -2.6f), 0f),
-            ("c0", new Vector2(8f, -7f), 4f), ("c1", new Vector2(-14f, 3.4f), 4f), ("c2", new Vector2(26f, 5f), 4f), ("c3", new Vector2(-30f, 8f), 3f), ("c4", new Vector2(14f, 4f), 4f), ("c5", new Vector2(-20f, -5.6f), 4f),
+            ("maelis", new Vector2(-1.6f, 69.9f), 0f), ("lune", new Vector2(-20f, 11.4f), 1.2f), ("pip", new Vector2(-4.4f, -5.2f), 3f), ("galen", new Vector2(18.8f, 6f), 1.6f), ("cowrie", new Vector2(-16.6f, -6.8f), 1.2f),
+            ("murrow", new Vector2(4.8f, -4.4f), 1.8f), ("dulse", new Vector2(19.4f, -13.2f), .8f), ("puff", new Vector2(4.4f, 6.4f), 1.2f), ("glim", new Vector2(-24f, 4f), 2.4f), ("needle", new Vector2(1.8f, 11.6f), 0f),
+            ("bibb", new Vector2(-10.5f, 5f), .8f), ("post", new Vector2(9f, 1.6f), 3.4f), ("silk", new Vector2(-25.4f, -6.4f), 2f), ("eelkid", new Vector2(-27.6f, -6.2f), 2f), ("veil", new Vector2(29.4f, -8.9f), 1.6f),
+            ("ottoline", new Vector2(21.6f, 9.6f), 0f), ("brine", new Vector2(-5.4f, -3f), 0f),
+            ("c0", new Vector2(8f, -7.4f), 4f), ("c1", new Vector2(-14f, 3.2f), 4f), ("c2", new Vector2(28.4f, 6f), 4f), ("c3", new Vector2(-29.2f, 8f), 3f), ("c4", new Vector2(14f, 3.8f), 4f), ("c5", new Vector2(-21f, -7f), 4f),
         };
 
         private readonly Dictionary<string, PearlFolk> folk = new();
-        private readonly List<SpriteRenderer> rays = new(), roofs = new();
-        private SpriteRenderer hush, shutGate, openGate, bakery;
+        private readonly List<SpriteRenderer> rays = new();
+        private static readonly Color Drowned = new(.66f, .78f, .90f);
+        private SpriteRenderer hush, shutGate, openGate, arch, bakery;
         private GameObject bar;
         private PearlFade fade;
         private Camera view;
@@ -90,7 +91,7 @@ namespace FantasyMerchant.Pearlmere
             if (view) view.backgroundColor = new Color(.03f, .10f, .20f);
             var hero = PlayerStats.Instance;
             Vector2 at = hero ? hero.transform.position : PearlMap.OldStreet;
-            Nerissa = PearlFolk.Put(transform, "nerissa", "nerissa", at + new Vector2(-1.5f, .3f), 0f, string.Format(PearlWords.TalkTo, PearlWords.Name("nerissa")), Tale.Talk);
+            Nerissa = PearlFolk.Put(transform, "nerissa", "nerissa", PearlMap.Beside(at + WorldBodies.HeroFeet), 0f, string.Format(PearlWords.TalkTo, PearlWords.Name("nerissa")), Tale.Talk);
             // She is beside one all the time: her sign only hangs out when she is needed, or when one stops for her.
             Nerissa.May = () => Log.Told || stood > 2.2f || Tale.Now is { } step && Array.IndexOf(step.Who, "nerissa") >= 0;
             OpenGate(PearlStory.GateOpen(Log));
@@ -113,25 +114,19 @@ namespace FantasyMerchant.Pearlmere
         {
             var ground = WorldArt.LayGround(transform, "Pearl", PearlMap.Painted.center);
             if (ground && PearlArt.Water) ground.sharedMaterial = PearlArt.Water;
-            foreach (var house in PearlMap.Houses)
-            {
-                var picture = PearlArt.Stand(transform, house.Art, house.At);
-                Solid(picture.gameObject, house.Foot);
-                roofs.Add(picture);
-            }
+            PearlWays.Learn();
+            foreach (var house in PearlMap.Houses) Hard(PearlArt.Stand(transform, house.Art, house.At), house.Art);
             foreach (var house in PearlMap.OldHouses)
             {
-                var picture = PearlArt.Put(transform, house.Art, WorldArt.Get(house.Art), house.At, WorldArt.Standing);
-                picture.color = new Color(.50f, .66f, .80f);
-                Solid(picture.gameObject, house.Foot);
-                if (house.Art == "shop_Cake") bakery = picture;
+                var picture = PearlArt.Stand(transform, house.Art, house.At);
+                picture.color = Drowned;
+                Hard(picture, house.Art);
+                if (house.Art == "o_bakery") bakery = picture;
             }
             foreach (var thing in PearlMap.Things)
             {
                 bool flat = thing.Art is "p_airbase" || thing.Art.StartsWith("p_star", StringComparison.Ordinal) || thing.Art.StartsWith("p_shell", StringComparison.Ordinal);
-                var picture = PearlArt.Stand(transform, thing.Art, thing.At, flat ? WorldArt.Flat : WorldArt.Standing, thing.Speed);
-                if (thing.Solid > 0f) Solid(picture.gameObject, PearlMap.Foot(thing));
-                if (thing.Art == "p_stage" || thing.Art.StartsWith("p_stall", StringComparison.Ordinal)) roofs.Add(picture);
+                Hard(PearlArt.Stand(transform, thing.Art, thing.At, flat ? WorldArt.Flat : WorldArt.Standing, thing.Speed), thing.Art);
             }
             var walls = new GameObject("Walls").transform;
             walls.SetParent(transform, false);
@@ -164,29 +159,41 @@ namespace FantasyMerchant.Pearlmere
             fade = PearlFade.Build(transform);
         }
 
-        private static void Solid(GameObject node, Vector2 foot) => WorldArt.Block(node, foot, new Vector2(0f, foot.y * .5f));
+        /// <summary>Nobody walks through what the picture shows, from its foot to its top. Kelp, bubbles and light have no edge.</summary>
+        private static void Hard(SpriteRenderer picture, string art)
+        {
+            if (PearlSolids.Of(art) is { } edge) Hard(picture.gameObject, edge);
+        }
+
+        private static void Hard(GameObject node, params SolidEdge[] edges)
+        {
+            node.tag = WorldMovementTagDefinitions.Solid;
+            var wall = node.AddComponent<PolygonCollider2D>();
+            wall.pathCount = edges.Length;
+            for (int i = 0; i < edges.Length; i++) wall.SetPath(i, edges[i].Points);
+        }
 
         private void Gate()
         {
             shutGate = PearlArt.Stand(transform, "h_gate", PearlMap.Gate);
             openGate = PearlArt.Stand(transform, "h_gate_open", PearlMap.Gate);
-            foreach (float side in new[] { -1f, 1f }) Post("Post", side * 4.15f, 4.5f);
-            bar = Post("Wings", 0f, 3.9f);
-        }
-
-        private GameObject Post(string name, float x, float wide)
-        {
-            var post = new GameObject(name);
-            post.transform.SetParent(transform, false);
-            post.transform.localPosition = PearlMap.Gate + Vector2.right * x;
-            WorldArt.Block(post, new Vector2(wide, 1.4f), new Vector2(0f, .7f));
-            return post;
+            arch = PearlArt.Stand(transform, "h_gate_arch", PearlMap.Gate + Vector2.up * .01f);
+            GameObject Part(string name)
+            {
+                var part = new GameObject(name);
+                part.transform.SetParent(transform, false);
+                part.transform.localPosition = PearlMap.Gate;
+                return part;
+            }
+            if (PearlSolids.Of("h_gate") is { } pillar) Hard(Part("Pillars"), pillar, pillar.Turned());
+            bar = Part("Wings");
+            WorldArt.Block(bar, new Vector2(6f, 4f), new Vector2(0f, 2f));
         }
 
         public void OpenGate(bool open)
         {
             shutGate.enabled = !open;
-            openGate.enabled = open;
+            openGate.enabled = arch.enabled = open;
             bar.SetActive(!open);
         }
 
@@ -242,7 +249,7 @@ namespace FantasyMerchant.Pearlmere
             SeaSpot.Put(transform, "Noodles", PearlMap.Noodles + new Vector2(0f, -.8f), PearlWords.Noodles, 2f, Same, () => !Telling, AskNoodles, Over);
             SeaSpot.Put(transform, "TideBoard", PearlMap.Board + new Vector2(-.6f, -.8f), PearlWords.Tides, 1.7f, Same, () => !Telling, () => PearlBoard.Read(Log, SeaSaveBridge.Day), Over);
             Look("LookPool", PearlMap.Pool + new Vector2(5.6f, -1.6f), "look_pool");
-            Look("LookBell", PearlMap.Bell + new Vector2(0f, -.4f), "look_bell");
+            Look("LookBell", PearlMap.Bell + new Vector2(0f, -.6f), "look_bell");
             Look("LookStage", PearlMap.Stage + new Vector2(2.6f, -1.2f), "look_stage");
             Look("LookPainting", new Vector2(PearlMap.Painting.x, 68.4f), "look_painting", 1.7f, () => !Telling && Log.Has(PearlClue.Painting));
             Vector2 Old(float x) => new(x, -23.9f);
@@ -300,8 +307,11 @@ namespace FantasyMerchant.Pearlmere
             if (!Nerissa) return;
             if (Log.Told) { Nerissa.Follow(null); Nerissa.Live(new Vector2(PearlMap.Bakery.x - 3.4f, -24.4f), 1.6f); }
             else if (hero) Nerissa.Follow(hero.transform);
-            if (bakery) bakery.color = Log.Told ? Color.white : new Color(.50f, .66f, .80f);
-            if (bakery && Log.Told) WorldArt.Lit(bakery, "shop_Cake");
+            if (bakery && Log.Told && PearlArt.Get("o_bakery_lit") is { } lit && bakery.sprite != lit)
+            {
+                (bakery.sprite, bakery.color) = (lit, Color.white);
+                WorldGlow.With(bakery, PearlArt.Lamps("o_bakery_lit"));
+            }
         }
 
         /// <summary>The nearer one of the two ways up.</summary>
@@ -311,7 +321,7 @@ namespace FantasyMerchant.Pearlmere
         public void Bring(Vector2 to)
         {
             ZoneSceneTeleport.ApplyToPlayer(to);
-            if (!Log.Told) Nerissa.Stand(to + new Vector2(-1.5f, .2f));
+            if (!Log.Told) Nerissa.Stand(PearlMap.Beside(to + WorldBodies.HeroFeet));
             inHall = PearlMap.InHall(to);
             if (view && !inHall)
             {
@@ -433,7 +443,7 @@ namespace FantasyMerchant.Pearlmere
             Step = frozen ? 0f : dt;
             Beat = Mathf.Repeat(Beat + Step * PearlRules.Current(sky), 3600f);
             Light(sky, SeaNow.Hour);
-            Roofs(dt);
+            Arch(dt);
             if (Telling || !SeaNow.Free) return;
             var hero = PlayerStats.Instance;
             if (!hero) return;
@@ -517,20 +527,16 @@ namespace FantasyMerchant.Pearlmere
             }
         }
 
-        /// <summary>Whoever walks behind a house is seen through its roof.</summary>
-        private void Roofs(float dt)
+        /// <summary>Whoever walks under the shell of the Sea Gate is seen through it.</summary>
+        private void Arch(float dt)
         {
             var hero = PlayerStats.Instance;
-            if (!hero) return;
-            Vector2 at = hero.transform.position;
-            foreach (var roof in roofs)
-            {
-                var room = roof.bounds;
-                bool hides = at.y > roof.transform.position.y + .5f && at.y + .4f < room.max.y && Mathf.Abs(at.x - room.center.x) < room.extents.x * .85f;
-                var ink = roof.color;
-                ink.a = Mathf.MoveTowards(ink.a, hides ? .38f : 1f, dt * 3f);
-                if (ink.a != roof.color.a) roof.color = ink;
-            }
+            if (!hero || !arch.enabled) return;
+            Vector2 at = (Vector2)hero.transform.position - PearlMap.Gate;
+            bool under = Mathf.Abs(at.x) < 3.2f && at.y > 2f && at.y < 8.6f;
+            var ink = arch.color;
+            ink.a = Mathf.MoveTowards(ink.a, under ? .34f : 1f, dt * 4f);
+            if (ink.a != arch.color.a) arch.color = ink;
         }
 
         private void LateUpdate()
