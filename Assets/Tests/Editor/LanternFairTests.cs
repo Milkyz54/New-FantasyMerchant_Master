@@ -142,6 +142,73 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void ParcelReceiptCannotBeReusedAndOvernightStockResets()
+        {
+            var fair=new LanternFair();
+            for(int d=1;d<=24;d++)
+            {
+                fair.Morning(d,3,false,true);
+                Assert.AreEqual(2,fair.ParcelsLeft);
+                if(!fair.Here(6)) continue;
+                int quote=fair.ParcelPrice;
+                Assert.False(fair.BuyParcel(d-1,2,quote));
+                Assert.True(fair.BuyParcel(d,2,quote));
+                fair=JsonUtility.FromJson<LanternFair>(JsonUtility.ToJson(fair));
+                Assert.False(fair.BuyParcel(d,2,quote));
+                Assert.True(fair.BuyParcel(d,1,fair.ParcelPrice));
+                Assert.False(fair.BuyParcel(d,0,fair.ParcelPrice));
+            }
+        }
+
+        [Test]
+        public void ForecastMatchesTheSeasonBoundaryWithoutChangingWeatherOrRandom()
+        {
+            var go=new GameObject("Weather QA");
+            var before=Random.state;
+            try
+            {
+                var sky=go.AddComponent<FantasyMerchant.Environment.WeatherSystem>();
+                var season=go.AddComponent<FantasyMerchant.Environment.SeasonSystem>();
+                for(int day=1;day<=121;day++)
+                {
+                    var old=sky.CurrentWeather;
+                    var forecast=sky.Forecast(day,FantasyMerchant.Environment.SeasonSystem.SeasonOn(day));
+                    Assert.AreEqual(old,sky.CurrentWeather);
+                    season.RefreshSeason(day);
+                    sky.RollWeather(day,season.CurrentSeason);
+                    Assert.AreEqual(forecast,sky.CurrentWeather);
+                }
+                Assert.AreEqual(before,Random.state);
+            }
+            finally { Random.state=before; Object.DestroyImmediate(go); }
+        }
+
+        [Test]
+        public void RookSellsEachReportOnceAndDoesNotAdvanceTheWagon()
+        {
+            var book=DebtJournal.Start(1);
+            for(int day=1;day<=65;day++)
+            {
+                book.Fair.Morning(day,3,false,true);
+                book.Wagon.ObserveMorning(day,book);
+                if(!book.Fair.Here(7)) continue;
+                Assert.IsNotNull(book.Fair.SecondTrader());
+                var wagon=JsonUtility.ToJson(book.Wagon);
+                foreach(bool sky in new[]{true,false})
+                {
+                    int price=book.Fair.NewsPrice(sky);
+                    Assert.False(book.Fair.BuyNews(sky,day,price-1,book));
+                    Assert.True(book.Fair.BuyNews(sky,day,price,book));
+                    Assert.False(book.Fair.BuyNews(sky,day,price,book));
+                }
+                Assert.AreEqual(wagon,JsonUtility.ToJson(book.Wagon));
+                Assert.Greater(book.Fair.GuestDay,day);
+                Assert.AreEqual(day,book.Copy().Fair.ReportDate(true));
+            }
+            Assert.Greater(book.Fair.ReportDate(true),0);
+        }
+
+        [Test]
         public void GiftsRequireSixtyPointsAndSurviveReloadOncePerTrader()
         {
             for(int who=0;who<8;who++)

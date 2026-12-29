@@ -31,6 +31,11 @@ namespace FantasyMerchant.Tests.PlayMode
             var pier = root.Find("LakeFishingBridge/TimberPier").GetComponent<SpriteRenderer>();
             var store = root.Find("NolandShop/NolandShop_Building/PixelArt").GetComponent<SpriteRenderer>();
             Assert.AreEqual("pier", pier.sprite.name);
+            var bridge=GameObject.Find(LakeZoneContentLayoutRules.BridgeRootName);
+            Assert.AreEqual(pier.transform.parent,bridge.transform);
+            var visitor=FantasyMerchant.UI.ThirdVisitor.LakePosition(bridge.transform);
+            Assert.Less(Vector2.Distance(visitor,bridge.transform.TransformPoint(LakeZoneContentLayoutRules.BridgePlankLocalOffsets[5])),2.35f);
+            Assert.IsNotNull(WorldArt.Get("debtSinger0"));
             Assert.AreEqual("shop_Noland", store.sprite.name);
             foreach (Vector3 step in LakeZoneContentLayoutRules.BridgePlankLocalOffsets)
                 Assert.IsTrue(pier.bounds.Contains(root.TransformPoint(LakeZoneContentLayoutRules.BridgeRootLocalPosition + step)));

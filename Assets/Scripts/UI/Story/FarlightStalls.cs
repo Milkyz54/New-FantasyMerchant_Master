@@ -53,21 +53,27 @@ namespace FantasyMerchant.UI
 
         private void Square() => Explore();
 
-        private void Dialog(int id)
+        private void Dialog(int id,bool friendship=false)
         {
             ResetPage();
             Stretch(Box(overlay,"Shade",Dim).rectTransform);
             var sheet=Frame(overlay,"Window",Skin.Window);
             At(sheet,194,110,1532,860);
             PixelUiDrag.Hang(sheet,overlay,true);
-            Header(id);
-            PressAt("Square","Back",270,841,314,80,Square,Skin.Blue);
+            Header(id,friendship);
+            PressAt("Square",friendship?"Close":"Back",270,841,314,80,Square,Skin.Blue);
         }
 
         private void Talk(int id)
         {
-            Visit.Greet(id);
+            if(!Visit.Greeted(id))
+            {
+                var receipt=new ThirdTrade();
+                if(!receipt.Commit(world,book,()=>{Visit.Greet(id);return true;})) return;
+            }
             Dialog(id);
+            if(FarlightVisit.Friend(id))
+                PressAt("Bond","Friendship",610,844,450,82,()=>Bond(id),Skin.Plum);
             if(id==0)
             {
                 Columns(true);

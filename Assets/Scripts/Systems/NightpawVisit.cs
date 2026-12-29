@@ -89,7 +89,7 @@ namespace FantasyMerchant.Story
         {
             if (shipment == null || stock == null || shipment.Count < 4 || shipment.Count > 60) return false;
             var harvests = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var crop in CropCatalog.All) harvests.Add(crop.HarvestItemId);
+            foreach (var crop in CropCatalog.All) if(crop.HarvestItemId!="Moonflower") harvests.Add(crop.HarvestItemId);
             int total = 0;
             foreach (var row in shipment)
             {

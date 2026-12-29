@@ -40,7 +40,9 @@ namespace FantasyMerchant.Story
         {
             if(!Application.isPlaying || !DailyCycleSystem.Instance) return 0;
             var save=UnityEngine.Object.FindFirstObjectByType<SaveSystem>();
-            return save && DebtSaveBridge.Current(save).Visit.Stock.tideDay==DailyCycleSystem.Instance.TotalDaysElapsed+1 ? .1f : 0f;
+            if(!save) return 0;
+            var book=DebtSaveBridge.Current(save);
+            return book.Third.FishingBonus(DailyCycleSystem.Instance.TotalDaysElapsed+1,book.Visit.Stock.tideDay);
         }
         public FarlightGoods Copy()
         {

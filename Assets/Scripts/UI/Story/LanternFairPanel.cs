@@ -60,7 +60,7 @@ namespace FantasyMerchant.UI
                     x+=250;
                 }
                 if(Fair.Masked)
-                    ActionAt("Mask","Masked Merchant",451,397,394,Barter,Skin.Plum);
+                    ActionAt("Mask","Masked Merchant",451,397,394,()=>{if(book.Solved(5)&&book.Third.Due(world.Day)) TwoTaps(); else Barter();},Skin.Plum);
             }
             ActionAt("Notes","Orders",905,397,364,Commissions,Skin.Blue);
             ActionAt("FairBack","Back",24,397,364,()=>ShowTab(0),Skin.Blue);
@@ -73,7 +73,8 @@ namespace FantasyMerchant.UI
             activeSeller=who;
             At(Icon(page,"Trader",WorldArt.Get("fairStand"+who)),18,0,310,349);
             At(Label(page,"Name",LanternFair.Names[who]+"   /   "+Fair.Trust(who),32,Ink,TextAnchor.MiddleCenter),0,333,365,64);
-            if(Array.Exists(LanternFair.Stock,p=>p.who==who))
+            if(who==7) ActionAt("Shop","Shop",483,402,722,Rook,Skin.Gold);
+            else if(Array.Exists(LanternFair.Stock,p=>p.who==who))
                 ActionAt("Shop","Shop",483,402,722,()=>Retail(who),Skin.Gold);
             int id=Fair.Request(who);
             var entry=LanternFair.Requests[id];

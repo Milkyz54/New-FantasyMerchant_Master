@@ -62,6 +62,7 @@ namespace FantasyMerchant.UI
 
         private void Clear()
         {
+            ReleaseSilence();
             foreach (Transform child in page)
             {
                 child.gameObject.SetActive(false);
@@ -84,7 +85,8 @@ namespace FantasyMerchant.UI
             {
                 case 0: Today(); break;
                 case 1:
-                    for (int p = 1; p <= 5; p++) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p == 2 ? "The Black Ledger" : p.ToString()) : p + "   ---");
+                    for (int p = 1; p <= 5; p++) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p == 2 ? "The Black Ledger" : p == 3 ? "The Unsent Letter" : p.ToString()) : p + "   ---");
+                    if(Live) ActionAt("PageThree","The Unsent Letter",410,397,465,LetterPage,Skin.Gold);
                     if(Live) ActionAt("Witnesses","Witnesses",0,397,390,Witnesses,Skin.Blue);
                     if(Live && (book.Has(DebtClue.Note) || book.HasPage(2))) ActionAt("ReadNote","Barter Note",896,397,390,Note,Skin.Gold);
                     break;
@@ -93,7 +95,7 @@ namespace FantasyMerchant.UI
                     for (int i = 0; i < 12; i++)
                     {
                         int id = i;
-                        bool known = i < 8 && book.Has((DebtClue)i);
+                        bool known = i < 11 && book.Has((DebtClue)i);
                         var card = Press(page, "Evidence" + i, known ? EvidenceName(i) : ((char)('A' + i)).ToString(),
                             known ? Skin.Green : Skin.Grey, 29);
                         At(card, i % 3 * 434, i / 3 * 100, 418, 95);
@@ -101,13 +103,16 @@ namespace FantasyMerchant.UI
                         card.onClick.AddListener(() => StoryCard(id));
                     }
                     if (Live && book.Has(DebtClue.Collar))
-                        ActionAt("Question", "Who is Nightpaw?", 0, 412, 416, Puzzle, Skin.Plum);
-                    if(Live && book.Has(DebtClue.Minute)) ActionAt("Q2","Q2",436,412,417,()=>Deduction(2),Skin.Plum);
-                    if(Live && book.Has(DebtClue.DueDate)) ActionAt("Q3","Q3",870,412,417,()=>Deduction(3),Skin.Plum);
+                        ActionAt("Question", "Who is Nightpaw?", 0, 412, 303, Puzzle, Skin.Plum);
+                    if(Live && book.Has(DebtClue.Minute)) ActionAt("Q2","Q2",311,412,238,()=>Deduction(2),Skin.Plum);
+                    if(Live && book.Has(DebtClue.DueDate)) ActionAt("Q3","Q3",557,412,238,()=>Deduction(3),Skin.Plum);
+                    if(Live && (book.Has(DebtClue.Postmark)||book.Has(DebtClue.Lantern))) ActionAt("Q4","Q4",803,412,238,()=>Deduction(4),Skin.Plum);
+                    if(Live && book.Solved(4)) ActionAt("Q5","Q5",1049,412,238,()=>Deduction(5),Skin.Plum);
                     break;
                 case 4:
                     Line(0, book.HasPage(1) ? "Nightpaw" : "---");
                     if(Live) MemoryButton();
+                    if(Live && Fair.HasNews(world.Day)) ActionAt("News","Rook",0,0,408,NewsArchive,Skin.Blue);
                     for (int n=0;n<8;n++)
                     {
                         if (!book.Visit.Met(n)) continue;
@@ -125,6 +130,7 @@ namespace FantasyMerchant.UI
         {
             Clear();
             Art(id);
+            if(id==2) At(Icon(page,"Script",FantasyMerchant.World.WorldArt.Get("thirdYellow")),63,346,306,103);
             for (int i = 0; i < Lines[id].Length; i++)
                 At(Label(page, "Line" + i, Lines[id][i], 31, Ink, TextAnchor.MiddleCenter), 430, i*101, 855, 98);
             if (id == 0) DebtSounds.Play(this, false);
@@ -144,6 +150,7 @@ namespace FantasyMerchant.UI
 
         private void OnDisable()
         {
+            ReleaseSilence();
             if (!held) return;
             held = false;
             MenuPause.Release();

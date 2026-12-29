@@ -13,7 +13,7 @@ using static FantasyMerchant.UI.PixelUi;
 
 namespace FantasyMerchant.UI
 {
-    public sealed class DebtOpening : MonoBehaviour
+    public sealed partial class DebtOpening : MonoBehaviour
     {
         private SaveSystem save;
         private TimeSystem clock;
@@ -62,7 +62,7 @@ namespace FantasyMerchant.UI
 
         private static void Enter(Scene scene, LoadSceneMode mode)
         {
-            if ((scene.name != CityNavContext.MainSceneName && !NightMarketSceneScopeRules.IsNightMarketGameplayScene(scene.name)) || FindFirstObjectByType<DebtOpening>()) return;
+            if ((scene.name != "LakeZone" && scene.name != CityNavContext.MainSceneName && !NightMarketSceneScopeRules.IsNightMarketGameplayScene(scene.name)) || FindFirstObjectByType<DebtOpening>()) return;
             var root = new GameObject("ForgottenDebt");
             SceneManager.MoveGameObjectToScene(root, scene);
             root.AddComponent<DebtOpening>();
@@ -103,6 +103,7 @@ namespace FantasyMerchant.UI
             }
             var j = Book;
             j.Fair.Morning(Day,Power,Riot,j.HasPage(1));
+            if(!InTown && !j.Visit.AtMarket(Day)) ThirdMorning(j);
             if (InTown)
             {
                 shortcut.text=ShortcutKeys.Label("O")+(FairOpen?"!":"");
@@ -121,6 +122,7 @@ namespace FantasyMerchant.UI
                 j.Wagon.ObserveMorning(Day, j);
             }
             if (Hour >= 17 && Danger && j.Wagon.Arrives(Day)) j.Wagon.RaidAtClosing(Day);
+            GuestHours(j);
             bool here = j.Wagon.AtDoor(Day, Hour, Danger);
             if (here && rang != Day)
             {
@@ -165,7 +167,7 @@ namespace FantasyMerchant.UI
             if (NearCat()) DebtJournalPanel.Open(Book,null,this)?.Wagon();
         }
 
-        private void OnDisable() => UnregisterCat();
+        private void OnDisable() { UnregisterCat(); HideGuest(); }
 
         private void UnregisterCat()
         {

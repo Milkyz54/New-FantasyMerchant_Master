@@ -27,7 +27,7 @@ namespace FantasyMerchant.UI
             {
                 var p=LanternFair.Stock[i];
                 if(p.who!=who) continue;
-                int idx=i,y=126*row++,price=Fair.Price(i),left=Fair.Left(i);
+                int idx=i,y=(who==1?99:126)*row++,price=Fair.Price(i),left=Fair.Left(i);
                 if(p.item=="AurethianTile" && book.Visit.Stock.Tiles>=6) left=0;
                 At(Icon(page,"Goods"+i,WorldArt.Get((p.who==5?"furn_":"i_")+p.item)),381,y,95,95);
                 At(Label(page,"Description"+i,ProductName(p.item)+"   x"+left,30,Ink),492,y,427,95);
@@ -36,8 +36,9 @@ namespace FantasyMerchant.UI
             }
             if(who==6)
             {
-                At(Label(page,"Coin",ProductName("Aurethian Coin")+"  x"+Fair.Coins,30,Ink),392,151,522,87);
-                ActionAt("SellCoin",GameLanguage.Say("Sell")+"   180 G",929,153,345,()=>NightReceipt(-1,who,180),Skin.Gold).interactable=Fair.Coins>0;
+                ParcelRow(wallet.Gold);
+                At(Label(page,"Coin",ProductName("Aurethian Coin")+"  x"+Fair.Coins,30,Ink),392,102,522,87);
+                ActionAt("SellCoin",GameLanguage.Say("Sell")+"   180 G",929,106,345,()=>NightReceipt(-1,who,180),Skin.Gold).interactable=Fair.Coins>0;
             }
             ActionAt("Back","Back",0,404,345,()=>LeaveCounter(who,()=>Trader(who)),Skin.Blue);
             At(Label(page,"Stars",LanternFair.Names[who]+"    "+Fair.Trust(who)+"    /    "+Fair.Stars(who)+" ★",31,Ink),397,404,834,80);
@@ -48,10 +49,12 @@ namespace FantasyMerchant.UI
             Clear();
             int date=Fair.Date;
             bool sale=idx<0;
-            string key=sale?"Aurethian Coin":LanternFair.Stock[idx].item;
+            string key=idx==-2?"InscriptionShard":sale?"Aurethian Coin":LanternFair.Stock[idx].item;
             At(Icon(page,"Vendor",WorldArt.Get("fairStand"+who)),20,0,320,360);
             At(Label(page,"Product",ProductName(key)+"   x1",39,Ink),443,45,815,105);
             At(Label(page,"Amount",(sale?"+":"-")+price+" G",38,InkGold),443,166,815,88);
+            var info=NightSupplies.Hint(key);
+            if(info!=null) At(Label(page,"Info",info,28,Ink),443,255,815,120);
             ActionAt("Cancel","Cancel",0,402,575,()=>Retail(who),Skin.Blue);
             ActionAt("BuyNow","Confirm",660,402,610,()=>
             {
@@ -61,6 +64,7 @@ namespace FantasyMerchant.UI
                 else using(var bag=new WagonStock())
                     ok=bag.Commit(ChangeNight(()=>
                     {
+                        if(idx==-2) return Fair.Here(6) && Fair.Date==date && bag.Remove(key,1);
                         if(sale) return Fair.SellCoin(date);
                         if(!Fair.Purchase(idx,date,price)) return false;
                         if(key=="AurethianTile" && book.Visit.Stock.Tiles>=6) return false;
@@ -69,7 +73,7 @@ namespace FantasyMerchant.UI
                         return true;
                     },sale?price:-price));
                 if(ok) SoundHost.Noise(sale?"coins_in":"coins_out",.6f);
-                if(full) At(Label(page,"Full","Bag full!",30,InkRed),443,265,785,80);
+                if(full) { if(page.Find("Info")) page.Find("Info").gameObject.SetActive(false); At(Label(page,"Full","Bag full!",30,InkRed),443,265,785,80); }
                 else Retail(who);
             });
         }

@@ -1,6 +1,8 @@
 {
   "schemaVersion": 1,
   "entries": [
+    {"itemId": "Whetstone", "buffs": [{"stat": "ATK", "percent": 6, "durationSeconds": 600}]},
+    {"itemId": "IronskinDraught", "buffs": [{"stat": "DEF", "percent": 10, "durationSeconds": 600}]},
     {"itemId": "SunspiceFish", "buffs": [{"stat": "ATK", "percent": 8, "durationSeconds": 300}]},
     { "itemId": "ChiliSauce", "buffs": [{ "stat": "ATK", "percent": 8, "durationSeconds": 300 }] },
     { "itemId": "PorkChiliStirFry", "buffs": [{ "stat": "ATK", "percent": 12, "durationSeconds": 480 }] },
