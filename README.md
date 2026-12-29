@@ -54,7 +54,7 @@ The project now runs on the new modular structure under `Assets/Scripts`:
 - `Core` — bootstrap, time, save, CSV data entry points
 - `Player` — movement, animator, stats
 - `Map` — zone management, triggers, dungeon gate
-- `Sea` — the open sea The Long Blue: the boat, sailing, islands, waves and sunset
+- `Sea` — the open sea The Long Blue: the boat, sailing, islands, waves and sunset, fishing, the Overdue Fleet, Samut with the dragon-horse Ink
 - `Farm` — tile lifecycle, interaction, stamina CSV table
 - `Hero` — single-player hero progression (player-led decisions), swap cooldown, heart-based grade + specialization upgrades (`Berserker`, `Guardian`, `Trader`)
 - `Combat/BossHeart` — drop context, table loader, drop calculator, manager
