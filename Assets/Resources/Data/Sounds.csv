@@ -222,3 +222,19 @@ ink,noise,0.50,1.3988,A pen that nobody holds
 pearl_bell,noise,0.62,4.5391,The bell of the city
 hush,noise,0.70,3.0000,All lamps go out
 song_far,noise,0.60,6.4000,Far away somebody sings
+fleet,tune,0.62,51.8919,The Overdue Fleet
+tale_fleet,piece,0.86,9.6000,The Overdue Fleet comes out of the fog
+tale_arrive,piece,0.80,8.4000,The boat has come
+tale_storm,piece,0.86,7.4000,A mountain of water goes under the boat
+tale_waking,piece,0.80,8.4000,"Morning, a bandage, and every fish"
+tale_again,piece,0.78,2.2000,Morning again
+tale_ink,piece,0.92,11.0000,Ink comes over the water
+hoof_bell,noise,0.42,0.4754,"A hoof on the water, with its bell"
+hoof_far,noise,0.46,2.0000,"Hooves and bells, far out"
+ink_call,noise,0.62,1.7000,Ink says something
+ink_sneeze,noise,0.60,1.2484,Ink sneezes
+ink_munch,noise,0.56,1.3526,Ink eats a shell and thinks about it
+ink_sigh,noise,0.50,1.5008,"Ink sighs, at length"
+fleet_gun,noise,0.78,1.6101,A gun that has been fired by the book
+fleet_hit,noise,0.74,1.3203,Overdue: the rest of the day is stamped
+fleet_off,noise,0.60,1.2396,Different district

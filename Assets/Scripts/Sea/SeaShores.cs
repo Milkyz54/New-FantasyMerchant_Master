@@ -33,6 +33,14 @@ namespace FantasyMerchant.Sea
             }
         }
 
+        /// <summary>Whether a stretch of water is open there: so far to both sides, and nowhere closer to a shore than this.</summary>
+        public static bool Open(Vector2 at, float half, float margin, bool noNameThere)
+        {
+            foreach (var (isle, middle, edge) in All)
+                if ((isle != SeaMap.NoName || noNameThere) && edge.Near(at + Vector2.left * half - middle, at + Vector2.right * half - middle, margin)) return false;
+            return true;
+        }
+
         /// <summary>Whether the hull would touch land here.</summary>
         public static bool Touches(Vector2 boat, bool noNameThere, float water = Water)
         {

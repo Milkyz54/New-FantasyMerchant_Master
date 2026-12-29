@@ -15,6 +15,15 @@ namespace FantasyMerchant.Fishing
 
         public static bool IsActive => s_host != null && s_host.IsSessionRunning;
 
+        /// <summary>The float lies on the water: not while it still flies, and not once a catch is on its way into the hands.</summary>
+        public static bool LineInWater => s_host != null && s_host.LineInWater;
+
+        /// <summary>
+        /// Something else calls: the line comes in at once. Nothing had eaten the bait, so the answer is what was on the hook; null when there was none,
+        /// or when a catch is on its way into the hands already.
+        /// </summary>
+        public static string PutAway() => s_host != null ? s_host.PutAway() : null;
+
         public static void TryBegin(FishingSpot spot, bool skipBaitCheck = false, string baitId = null)
         {
             if (spot == null || IsActive)
@@ -66,6 +75,16 @@ namespace FantasyMerchant.Fishing
         private string statusMessage = string.Empty;
 
         public bool IsSessionRunning => sessionRunning;
+        public bool LineInWater => sessionRunning && !landing && Time.time - castAt >= WorldAngling.InWater;
+
+        public string PutAway()
+        {
+            if (!sessionRunning || landing) return null;
+            string bait = castBait;
+            WorldAngling.Stop();
+            EndSession();
+            return bait;
+        }
 
         private void Awake()
         {
@@ -78,10 +97,13 @@ namespace FantasyMerchant.Fishing
             }
         }
 
+        private int stoodStill = -9;
         private string castBait;
+        private float castAt;
         public void StartSession(FishingSpot spot, string baitId)
         {
             castBait = baitId;
+            castAt = Time.time;
             activeSpot = spot;
             activeRarity = spot.ZoneRarity;
             ground = spot.GetComponent<IFishingGround>();
@@ -177,7 +199,10 @@ namespace FantasyMerchant.Fishing
         private void Update()
         {
             if (!sessionRunning) return;
-            if (activeSpot == null || !landing && (Input.GetKeyDown(KeyCode.Escape) || TakenAway()))
+            // While a scene is told over the water the keys are the scene's, the one that ends it included.
+            if (FantasyMerchant.UI.MenuPause.GameStandsStill) stoodStill = Time.frameCount;
+            bool keys = Time.frameCount > stoodStill + 1;
+            if (activeSpot == null || !landing && (keys && Input.GetKeyDown(KeyCode.Escape) || TakenAway()))
             {
                 WorldAngling.Stop();
                 EndSession();
@@ -190,7 +215,7 @@ namespace FantasyMerchant.Fishing
                 return;
             }
 
-            if (!FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.Space))
+            if (!keys || !FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.Space))
             {
                 return;
             }

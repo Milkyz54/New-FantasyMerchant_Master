@@ -8,7 +8,7 @@ namespace FantasyMerchant.Sounds
     public struct SoundScene
     {
         public string Name;
-        /// <summary>The part of a place that has a tune of its own; so far only Pearlmere has parts.</summary>
+        /// <summary>The part of a place that has a tune of its own: the quarters of Pearlmere, and the sea while the Overdue Fleet is near.</summary>
         public string Part;
         public float Hour;
         public bool InHouse;
@@ -74,6 +74,7 @@ namespace FantasyMerchant.Sounds
                 "Main" => now.Night ? "home_night" : now.InHouse ? "house" : "home_day",
                 "CityIndoor" => now.Night ? "market_night" : "market_day",
                 "ForestZone" => "forest",
+                "OpenSea" when now.Part == "fleet" => "fleet",
                 "LakeZone" or "OpenSea" => "lake",
                 "Barn" => now.Night ? "home_night" : "barn",
                 "Dungeon" => Floor(now.Floor),

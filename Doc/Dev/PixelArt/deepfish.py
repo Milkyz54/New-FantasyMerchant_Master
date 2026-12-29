@@ -463,6 +463,12 @@ def marks_and_bag():
     kit.poly([(1, 5), (11, 7), (12, 7), (22, 5), (22, 12), (12, 14), (11, 14), (1, 12)], '2c4a86'); kit.poly([(2, 3), (7, 3), (11, 6), (11, 12), (7, 10), (2, 10)], 'fff2d0'); kit.poly([(21, 3), (16, 3), (12, 6), (12, 12), (16, 10), (21, 10)], 'f0dcb0')
     for i in range(3): kit.b(3, 5 + i * 2, 5, 1, 'c8a878'); kit.b(15, 5 + i * 2, 5, 1, 'b89468')
     kit.b(16, 5, 4, 3, '5ab0c8'); kit.b(17, 5, 1, 1, 'ffffff'); kit.keep('lb_book', 12, 32)
+    # and the captain's spyglass on the rail beside the mast, for whoever wants to know what the lighthouse has on its window sill
+    kit.begin(24, 20); kit.b(8, 12, 3, 7, '5e3826'); kit.b(8, 12, 1, 7, 'b07c4c'); kit.b(6, 18, 7, 2, '3a2018'); kit.b(6, 18, 7, 1, '875534'); kit.b(7, 11, 5, 2, '8a5a2c'); kit.b(7, 11, 5, 1, 'e8c060')
+    for x in range(20):
+        thick = 2 if x < 5 else 3 if x < 12 else 5; y = 13 - round(x * .42) - thick // 2; ring = x in (0, 4, 5, 11, 12, 18, 19); tube = ('6a3a22', '8a5232', 'b87c48') if 5 < x < 11 else ('8a5a2c', 'd8a850', 'f8e09a')
+        for j in range(thick): kit.b(1 + x, y + j, 1, 1, 'fff2b8' if ring and j == 0 else 'b07c38' if ring else tube[2 if j == 0 else 0 if j == thick - 1 else 1])
+    kit.b(20, 4, 1, 4, '5ab0c8'); kit.b(20, 4, 1, 1, 'ffffff'); kit.keep('lb_glass', 9, 19)
 
 
 if __name__ == '__main__':

@@ -24,7 +24,19 @@ namespace FantasyMerchant.Sea
             public float phase, speed, wide, high, up;
         }
 
+        private sealed class Leaper
+        {
+            public SpriteRenderer body;
+            public Vector2 from;
+            public float since = -1f, rest, beside;
+            public int way;
+        }
+
         private readonly List<Gull> gulls = new();
+        private readonly List<Leaper> pod = new();
+        private readonly List<(SpriteRenderer art, float since)> crowns = new();
+        private readonly List<(SpriteRenderer art, Vector2 going)> shoals = new();
+        private float nextPod, podUntil;
         private readonly Queue<(SpriteRenderer foam, float born)> trail = new();
         private readonly Stack<SpriteRenderer> spare = new();
         private readonly List<SpriteRenderer> rings = new();
@@ -40,6 +52,13 @@ namespace FantasyMerchant.Sea
         public int Foam => trail.Count;
         public int Rings => rings.Count;
         public int Petals => petals.Count;
+        /// <summary>The gulls know who is coming, and leave.</summary>
+        public bool Scared { get; set; }
+        private float fright;
+        /// <summary>The town's carbon: only where it is none, dolphins go along and shoals are seen in the clear water.</summary>
+        public int Carbon { get; set; }
+        /// <summary>Dolphins that go along with the boat now.</summary>
+        public int Pod => pod.Count;
         /// <summary>Something large is under the water near the boat.</summary>
         public bool WhalePasses => whale && whale.enabled;
 
@@ -73,23 +92,124 @@ namespace FantasyMerchant.Sea
         {
             bool fair = SeaRules.Waves(sky) < 4 && hour is >= 5.5f and < 20.5f;
             var wings = WorldArt.Frames("gull");
+            fright = Mathf.MoveTowards(fright, Scared ? 1f : 0f, Time.deltaTime / (Scared ? 3f : 9f));
             foreach (var one in gulls)
             {
-                one.body.enabled = fair && wings.Length > 0;
+                one.body.enabled = fair && wings.Length > 0 && fright < 1f;
                 if (!one.body.enabled) continue;
                 float t = Time.time * one.speed + one.phase, before = one.body.transform.localPosition.x;
                 var middle = one.follows ? Vector2.zero : one.isle.Middle;
                 var at = middle + new Vector2(Mathf.Cos(t) * one.wide, one.up + Mathf.Sin(t) * one.high + Mathf.Sin(t * 2.7f) * .5f);
+                at += new Vector2(Mathf.Cos(one.phase) < 0f ? -46f : 46f, 15f) * (fright * fright);
                 one.body.transform.localPosition = at;
                 if (Mathf.Abs(at.x - before) > .0005f) one.body.flipX = at.x < before;
-                // A few beats, then a glide.
-                bool beats = Mathf.Repeat(Time.time * .4f + one.phase, 1f) < .45f;
+                // A few beats, then a glide; no glide for whoever is in a hurry.
+                bool beats = Scared || Mathf.Repeat(Time.time * .4f + one.phase, 1f) < .45f;
                 one.body.sprite = wings[beats ? (int)(Time.time * 7f + one.phase) % wings.Length : 0];
             }
             Trail(boat, way);
             Shine(boat, sky, hour, view);
             Drift(boat);
             Deep(boat);
+            Leap(boat, way, sky, hour);
+            Shoals(boat);
+            Crowns();
+        }
+
+        /// <summary>A small crown of water where somebody comes up or goes down, on the chart's own coordinates.</summary>
+        public void Crown(Vector2 at, float size = 1f)
+        {
+            var art = SeaArt.Put(sea, "Crown", SeaArt.Get("ink_splash-0"), at, WorldArt.Standing);
+            art.transform.localScale = Vector3.one * size;
+            crowns.Add((art, Time.time));
+        }
+
+        private void Crowns()
+        {
+            if (crowns.Count == 0) return;
+            var frames = SeaArt.Frames("ink_splash");
+            for (int i = crowns.Count - 1; i >= 0; i--)
+            {
+                int n = (int)((Time.time - crowns[i].since) * 13f);
+                if (n < frames.Length) crowns[i].art.sprite = frames[n];
+                else
+                {
+                    Destroy(crowns[i].art.gameObject);
+                    crowns.RemoveAt(i);
+                }
+            }
+        }
+
+        private const float LeapSeconds = 1.15f, LeapFar = 5.2f, LeapHigh = 2f, PodSeconds = 12f, PodRest = 26f;
+
+        // Beside a boat that is under way, one after the other: up, over, and in again.
+        private void Leap(Vector2 boat, Vector2 way, SkyKind sky, float hour)
+        {
+            bool fit = Carbon <= 0 && !Scared && way.sqrMagnitude > 4f && SeaRules.Waves(sky) < 4 && hour is >= 6f and < 20f;
+            if (pod.Count == 0)
+            {
+                if (!fit || Time.time < nextPod) return;
+                podUntil = Time.time + PodSeconds;
+                for (int i = 0; i < 3; i++) pod.Add(new Leaper { body = SeaArt.Put(sea, "Dolphin", null, boat, WorldArt.Standing), rest = .2f + i * .55f, beside = i == 2 ? 3.1f : -4.5f - i * 1.3f });
+            }
+            bool some = false;
+            foreach (var one in pod)
+            {
+                if (one.since < 0f)
+                {
+                    one.rest -= Time.deltaTime;
+                    bool more = fit && Time.time < podUntil;
+                    some |= more;
+                    one.body.enabled = false;
+                    if (!more || one.rest > 0f) continue;
+                    one.way = way.x < 0f ? -1 : 1;
+                    one.from = boat + way * .6f + new Vector2(one.way * (Random.value * 5f - 4f), one.beside + Random.value * .8f);
+                    if (!SeaShores.Open(one.from, 1f, .5f, true) || !SeaShores.Open(one.from + Vector2.right * (one.way * LeapFar), 1f, .5f, true))
+                    {
+                        one.rest = .8f;
+                        continue;
+                    }
+                    one.since = 0f;
+                    Crown(one.from);
+                    Sounds.SoundHost.NoiseAt("splash", one.from - boat, .25f, 1.5f);
+                }
+                some = true;
+                one.since += Time.deltaTime;
+                float t = Mathf.Clamp01(one.since / LeapSeconds);
+                var frames = SeaArt.Frames(one.way > 0 ? "dolphin_r" : "dolphin_l");
+                one.body.enabled = frames.Length > 0;
+                if (frames.Length > 0) one.body.sprite = frames[Mathf.Min(frames.Length - 1, (int)(t * frames.Length))];
+                one.body.transform.localPosition = one.from + new Vector2(one.way * LeapFar * t, LeapHigh * 4f * t * (1f - t));
+                if (t < 1f) continue;
+                Crown(one.from + Vector2.right * (one.way * LeapFar));
+                one.since = -1f;
+                one.rest = .7f + Random.value * .7f;
+            }
+            if (some) return;
+            foreach (var one in pod) Destroy(one.body.gameObject);
+            pod.Clear();
+            nextPod = Time.time + PodRest;
+        }
+
+        // Clear water has a floor with somebody on it.
+        private void Shoals(Vector2 boat)
+        {
+            if (Carbon > 0)
+            {
+                foreach (var (art, _) in shoals) art.enabled = false;
+                return;
+            }
+            while (shoals.Count < 3) shoals.Add((SeaArt.Put(sea, "Shoal", SeaArt.Get("dolphin_shoal-0"), boat + Vector2.one * 99f, WorldArt.Path + 1), new Vector2(.8f + .3f * shoals.Count, .1f)));
+            for (int i = 0; i < shoals.Count; i++)
+            {
+                var (art, going) = shoals[i];
+                Vector2 at = (Vector2)art.transform.localPosition + going * Time.deltaTime;
+                if (Vector2.Distance(at, boat) > 34f) at = boat + new Vector2(-24f + 5f * i, (i - 1) * 9f - 4f);
+                art.transform.localPosition = at;
+                art.enabled = SeaShores.Open(at, 2f, 1.5f, true);
+                art.color = new Color(1f, 1f, 1f, .26f);
+                art.sprite = SeaArt.Get("dolphin_shoal-" + (int)(Time.time * 3f + i) % 4);
+            }
         }
 
         /// <summary>Warm steam over the crater of Teapot Isle, and rings of smoke that rise out of it one after the other.</summary>

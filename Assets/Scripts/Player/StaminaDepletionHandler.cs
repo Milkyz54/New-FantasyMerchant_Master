@@ -17,6 +17,10 @@ namespace FantasyMerchant.Player
         [SerializeField] private string houseSpawnTag = "HouseSpawn";
 
         private bool transitioning;
+
+        /// <summary>The hero is being brought home and to bed.</summary>
+        public bool Busy => transitioning;
+
         private PlayerStats _boundStats;
         private TimeSystem _boundTime;
 
@@ -129,6 +133,17 @@ namespace FantasyMerchant.Player
             // midnight path: running out of stamina is a different failure and keeps its own handling.
             FantasyMerchant.Combat.Dungeon.DungeonHaulPenaltyBridge.ApplyHaulLoss("Midnight caught you");
             StartCoroutine(HandleWarpAndSleep(midnightMessage));
+        }
+
+        /// <summary>
+        /// Somebody brings the hero home and the day is over, the way midnight does it but without its price: the haul of a dungeon has
+        /// nothing to do with it. False when they are on the way already.
+        /// </summary>
+        public bool TakeHome(string message)
+        {
+            if (transitioning) return false;
+            StartCoroutine(HandleWarpAndSleep(message));
+            return true;
         }
 
         private IEnumerator HandleWarpAndSleep(string message)

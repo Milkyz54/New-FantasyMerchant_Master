@@ -31,6 +31,9 @@ namespace FantasyMerchant.Sea
         /// <summary>Hands on the wheel.</summary>
         public bool AtWheel { get; set; }
 
+        /// <summary>Something large has just come down beside them.</summary>
+        public bool Hurt { get; set; }
+
         public static SeaHands On(GameObject hero)
         {
             if (!hero) return null;
@@ -104,6 +107,7 @@ namespace FantasyMerchant.Sea
                 if (work) skin.Picture.sprite = work;
                 skin.Picture.flipX = Boat.Way < 0;
             }
+            else if (Hurt && WorldArt.Get(skin.Id + "_hurt") is { } dazed && dazed) skin.Picture.sprite = dazed;
             rest = skin.transform.localPosition;
             skin.transform.position += (Vector3)Boat.Swell(transform.position);
             lifted = true;

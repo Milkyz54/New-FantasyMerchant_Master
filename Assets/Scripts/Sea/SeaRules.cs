@@ -25,6 +25,14 @@ namespace FantasyMerchant.Sea
         /// <summary>The Isle With No Name is not there on some days.</summary>
         public static bool NoNameThere(int seed, int day) => Dice(seed, day, 2) < 60;
 
+        /// <summary>Samut and Ink come by on one boat day in five, once, in these hours.</summary>
+        public const int InkChance = 20, InkFrom = 10, InkUntil = 19;
+
+        public static bool InkComes(int seed, int day) => Comes(seed, day) && Dice(seed, day, 4) < InkChance;
+
+        /// <summary>How long after the boat is out they come, in seconds: another moment every day.</summary>
+        public static float InkAfter(int seed, int day) => 34f + Dice(seed, day, 6) * .6f;
+
         public static bool CanBoard(int hour) => hour >= BoardFrom && hour < BoardUntil;
 
         /// <summary>1 flat, 2 the boat rocks, 3 rough, 4 high.</summary>
@@ -41,6 +49,9 @@ namespace FantasyMerchant.Sea
 
         /// <summary>In great heat the air stands still.</summary>
         public static float Pace(SkyKind sky) => sky == SkyKind.Hot ? .85f : 1f;
+
+        /// <summary>What the town sends down the river shows in the water: it is clear up to a carbon of 50, murky up to 100, and dull above that.</summary>
+        public static Color Murk(int carbon) => carbon <= 50 ? Color.white : carbon <= 100 ? new Color(.88f, .89f, .76f) : new Color(.76f, .77f, .66f);
 
         public static bool Foggy(SkyKind sky) => sky is SkyKind.ThinFog or SkyKind.ThickFog;
 
@@ -64,10 +75,10 @@ namespace FantasyMerchant.Sea
         public static int Eighth(Vector2 way) => Mathf.RoundToInt(Mathf.Repeat(Mathf.Atan2(way.y, way.x), Mathf.PI * 2f) / (Mathf.PI * .25f)) % 8;
 
         /// <summary>The boat's own way through the water after this much time: it gathers speed slowly and glides on when nobody steers.</summary>
-        public static Vector2 Sail(Vector2 now, Vector2 wish, float top, float seconds)
+        public static Vector2 Sail(Vector2 now, Vector2 wish, float top, float seconds, float ramp = RampSeconds)
         {
             if (wish.sqrMagnitude > 1f) wish.Normalize();
-            float change = (wish == Vector2.zero ? Speed / DriftSeconds : Speed / RampSeconds) * seconds;
+            float change = (wish == Vector2.zero ? Speed / DriftSeconds : Speed / ramp) * seconds;
             return Vector2.MoveTowards(now, wish * top, change);
         }
 
@@ -75,7 +86,7 @@ namespace FantasyMerchant.Sea
         public static bool BowToWave(Vector2 heading, Vector2 waveGoes) => heading.sqrMagnitude > .01f && Vector2.Dot(heading.normalized, -waveGoes.normalized) > .5f;
 
         // 0 to 99, well mixed, as in WeatherSkyRules, and without touching the game's own dice.
-        private static int Dice(int seed, int day, int what)
+        internal static int Dice(int seed, int day, int what)
         {
             unchecked
             {

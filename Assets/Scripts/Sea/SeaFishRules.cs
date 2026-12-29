@@ -26,18 +26,34 @@ namespace FantasyMerchant.Sea
 
         /// <summary>
         /// Which fish takes the bait: first the dirt, then the kind of fish, then one of those that are about. A kind of which nobody is about here
-        /// and now gives its place to the next one below.
+        /// and now gives its place to the next one below. Ink's Favour asks before all of them, and no dirt gets in its way.
         /// </summary>
-        public static SeaFish Pick(in SeaWater water, float bonus, Func<float> dice)
+        public static SeaFish Pick(in SeaWater water, float bonus, Func<float> dice, float favour = 0f)
         {
+            float special = SpecialShare(water.Carbon);
+            if (favour > 0f)
+            {
+                if (dice() < Mathf.Max(special, favour)) return Strange(water, dice);
+                special = 0f;
+            }
             if (dice() < LitterShare(water.Carbon)) return SeaFish.Litter[Mathf.Min(SeaFish.Litter.Length - 1, (int)(dice() * SeaFish.Litter.Length))];
-            float special = SpecialShare(water.Carbon), rare = RareShare(water, bonus), u = dice();
+            float rare = RareShare(water, bonus), u = dice();
             var tier = u < special ? SeaTier.Special : u < special + rare ? SeaTier.Rare : u < special + rare + Uncommon ? SeaTier.Uncommon : SeaTier.Common;
             for (; ; tier--)
             {
                 var about = About(water, tier);
                 if (about.Count > 0) return about[Mathf.Min(about.Count - 1, (int)(dice() * about.Count))];
             }
+        }
+
+        /// <summary>
+        /// One of the special ones for Ink's sake: of those that are about, or else one comes from far off. Only the receipt keeps to its seventh day.
+        /// </summary>
+        public static SeaFish Strange(in SeaWater water, Func<float> dice)
+        {
+            var some = About(water, SeaTier.Special);
+            if (some.Count == 0) foreach (var one in SeaFish.All) if (one.Tier == SeaTier.Special && one.Art != "receipt") some.Add(one);
+            return some[Mathf.Min(some.Count - 1, (int)(dice() * some.Count))];
         }
 
         public static List<SeaFish> About(in SeaWater water, SeaTier tier)

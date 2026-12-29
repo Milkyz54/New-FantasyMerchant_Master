@@ -47,6 +47,56 @@ namespace FantasyMerchant.Sea
             panel.Buttons(panel.Card(SeaWords.HomeAsk), 212f, SeaWords.SailHome, SeaWords.LetSleep);
         }
 
+        /// <summary>Ink looks at the bag: three Seashells for his favour, or only a talk.</summary>
+        public static void AskInk(int shells, Action give, Action talk)
+        {
+            const float Wide = 1000f, High = 470f;
+            var panel = Open(High, give);
+            panel.no = talk;
+            panel.may = shells >= SeaFavour.Shells;
+            var canvas = Overlay(panel.transform, "Card", Order);
+            Stretch(Box(canvas.transform, "Shade", Dim).rectTransform);
+            var card = Frame(canvas.transform, "Window", Skin.Window);
+            card.rectTransform.sizeDelta = new Vector2(Wide, High);
+            card.rectTransform.anchoredPosition = new Vector2(0f, 20f);
+            var slot = Frame(card.transform, "Slot", Skin.Slot);
+            At(slot, 46f, 44f, 344f, 290f);
+            var ink = Icon(slot.transform, "Ink", SeaArt.Get(panel.may ? "ink_r_glad" : "ink_r_sad"));
+            Stretch(ink.rectTransform, 14f, 14f, 14f, 14f);
+            const float X = 424f, Room = Wide - X - 46f;
+            At(Label(card.transform, "Title", SeaWords.Favour, TitleText, Ink), X, 40f, Room, 50f);
+            At(Label(card.transform, "Quote", SeaWords.InkQuote, 26, InkGold), X, 94f, Room, 44f);
+            float y = 160f;
+            void Row(string what, string value, Color color)
+            {
+                At(Label(card.transform, what, what, 24, InkSoft), X, y, 130f, 38f);
+                At(Label(card.transform, what + "Value", value, 24, color, TextAnchor.MiddleRight), X + 130f, y, Room - 130f, 38f);
+                y += 54f;
+            }
+            Row(SeaWords.InkWants, string.Format(SeaWords.InkShells, SeaFavour.Shells, shells), panel.may ? Ink : InkRed);
+            Row(SeaWords.InkLasts, SeaWords.InkLastsLine, Ink);
+            Row(SeaWords.InkBrings, SeaWords.InkBringsLine, Ink);
+            var go = Press(card.transform, "Yes", SeaWords.OfferShells, Skin.Green, 24);
+            At(go, 150f, 362f, 340f, 64f);
+            go.interactable = panel.may;
+            go.onClick.AddListener(Accept);
+            var only = Press(card.transform, "No", SeaWords.JustTalk, Skin.Wood, 24);
+            At(only, 510f, 362f, 340f, 64f);
+            only.onClick.AddListener(Refuse);
+        }
+
+        /// <summary>The other answer: where nothing hangs on it the card only closes.</summary>
+        public static void Refuse()
+        {
+            if (!live) return;
+            var other = live.no;
+            Close();
+            other?.Invoke();
+        }
+
+        private Action no;
+        private bool may = true;
+
         public static void Close()
         {
             if (!live) return;
@@ -58,7 +108,7 @@ namespace FantasyMerchant.Sea
 
         public static void Accept()
         {
-            if (!live) return;
+            if (!live || !live.may) return;
             var go = live.yes;
             Close();
             go?.Invoke();
@@ -99,13 +149,13 @@ namespace FantasyMerchant.Sea
             go.onClick.AddListener(Accept);
             var no = Press(card, "No", second, Skin.Wood, 24);
             At(no, 360f, y, 284f, 64f);
-            no.onClick.AddListener(Close);
+            no.onClick.AddListener(Refuse);
         }
 
         private void Update()
         {
             if (Time.unscaledTime - since < .15f || ErrorModalController.IsVisible) return; // the press that opened it
-            if (Input.GetKeyDown(KeyCode.Escape)) Close();
+            if (Input.GetKeyDown(KeyCode.Escape)) Refuse();
             else if (ShortcutKeys.Down(KeyCode.E) || Input.GetKeyDown(KeyCode.Return)) Accept();
         }
 

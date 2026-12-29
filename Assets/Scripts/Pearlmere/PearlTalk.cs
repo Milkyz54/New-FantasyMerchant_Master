@@ -13,7 +13,7 @@ namespace FantasyMerchant.Pearlmere
 {
     /// <summary>
     /// The talk box of the city: whoever speaks stands beside their words, the hero on the other side, and sometimes there is an answer to
-    /// choose. The clock stands still meanwhile, and no answer is a wrong one for good.
+    /// choose. The clock stands still meanwhile, and no answer is a wrong one for good. Above the water the same box is of the game's own dark wood.
     /// </summary>
     [DefaultExecutionOrder(510)]    // after InteractionManager, so the press that closes it does not open it again
     public sealed class PearlTalk : MonoBehaviour
@@ -61,11 +61,13 @@ namespace FantasyMerchant.Pearlmere
         }
 
         /// <summary>For the people without a name, who says it (their picture) is told apart.</summary>
-        public static void Play(List<PearlLine> lines, Action done, string folk = null)
+        public static void Play(List<PearlLine> lines, Action done, string folk = null, bool wood = false)
         {
             Close();
             live = new GameObject("PearlTalk").AddComponent<PearlTalk>();
-            (live.lines, live.done, live.opened, live.folk) = (lines, done, Time.frameCount, folk);
+            (live.lines, live.done, live.opened, live.folk, live.wood) = (lines, done, Time.frameCount, folk, wood);
+            // On the water one sees from the first word on who has come by, also when it is only told what they do.
+            if (wood) live.guest = lines.Find(line => line.Answers == null && line.Who.Length > 0 && line.Who != PearlWords.You)?.Who;
             MenuPause.Hold();
             live.holds = true;
             live.Lay();
@@ -73,6 +75,9 @@ namespace FantasyMerchant.Pearlmere
         }
 
         private string folk;
+        private bool wood;
+
+        private Image Panel(Transform parent, string name, string part) => wood ? PixelUi.Frame(parent, name, part == "alcove" ? Skin.Slot : Skin.Night) : PearlSkin.Frame(parent, name, part);
 
         public static void Close()
         {
@@ -93,7 +98,7 @@ namespace FantasyMerchant.Pearlmere
         {
             voice = gameObject.AddComponent<AudioSource>();
             var canvas = Overlay(transform, "Words", Order);
-            var box = PearlSkin.Frame(canvas.transform, "Box", "deep");
+            var box = Panel(canvas.transform, "Box", "deep");
             box.raycastTarget = false;
             var rt = box.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, 0f);
@@ -115,9 +120,9 @@ namespace FantasyMerchant.Pearlmere
         }
 
         // A small window: the head is always at the same height, the tail goes on below it.
-        private static (Image, Image) Place(Transform box, string name, float x)
+        private (Image, Image) Place(Transform box, string name, float x)
         {
-            var frame = PearlSkin.Frame(box, name, "alcove");
+            var frame = Panel(box, name, "alcove");
             frame.raycastTarget = false;
             At(frame, x, 12f, 200f, 200f);
             var pane = Node(frame.transform, "Pane");
@@ -150,6 +155,7 @@ namespace FantasyMerchant.Pearlmere
                 var skin = hero ? WorldArtSkin.Of(hero.gameObject) : null;
                 return skin ? WorldArt.Get(skin.Id) : null;
             }
+            if (SeaPeople.Name(who) != null) return SeaPeople.Face(who, mood);
             if (who == "folk") who = folk ?? "c0";
             return PearlArt.Get("mer_" + who + "_" + mood) is { } face && !string.IsNullOrEmpty(mood) ? face : PearlArt.Get("mer_" + who);
         }
@@ -203,7 +209,7 @@ namespace FantasyMerchant.Pearlmere
             for (int i = 0; i < choice.Answers.Count; i++)
             {
                 int which = i;
-                var button = PearlSkin.Press(choices, "Answer" + i, choice.Answers[i].Words, "shell");
+                var button = wood ? PixelUi.Press(choices, "Answer" + i, choice.Answers[i].Words, Skin.Wood, HeadText) : PearlSkin.Press(choices, "Answer" + i, choice.Answers[i].Words, "shell");
                 var rt = (RectTransform)button.transform;
                 rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, 0f);
                 rt.anchoredPosition = new Vector2(0f, (choice.Answers.Count - 1 - i) * 72f);
@@ -216,7 +222,9 @@ namespace FantasyMerchant.Pearlmere
 
         private void Light()
         {
-            for (int i = 0; i < answers.Count; i++) PearlSkin.Dress((Image)answers[i].targetGraphic, i == picked ? "coral" : "shell");
+            for (int i = 0; i < answers.Count; i++)
+                if (wood) PixelUiLook.Put((Image)answers[i].targetGraphic, i == picked ? Skin.Gold : Skin.Wood);
+                else PearlSkin.Dress((Image)answers[i].targetGraphic, i == picked ? "coral" : "shell");
         }
 
         /// <summary>Takes the answer with this number, from the top.</summary>

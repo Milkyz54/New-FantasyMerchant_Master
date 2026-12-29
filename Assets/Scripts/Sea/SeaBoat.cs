@@ -15,7 +15,7 @@ namespace FantasyMerchant.Sea
 
         /// <summary>Where feet can go on the deck, for a boat that looks to the right.</summary>
         public const float SternX = -5.5f, BowX = 4.75f, NearY = -.95f, FarY = 1.35f;
-        public static readonly Vector2 WheelAt = new(3.7f, -.12f), HelmAt = new(2.62f, -.22f), WakeAt = new(-3.2f, .80f), LampAt = new(-5.5f, .32f), GullAt = new(5.9f, 1.0f), BookAt = new(1.95f, 1.14f);
+        public static readonly Vector2 WheelAt = new(3.7f, -.12f), HelmAt = new(2.62f, -.22f), WakeAt = new(-3.2f, .80f), LampAt = new(-5.5f, .32f), GullAt = new(5.9f, 1.0f), BookAt = new(1.95f, 1.14f), GlassAt = new(.72f, 1.70f);
 
         private Transform sway;
         private SpriteRenderer deck, rig, side, foam, wake, wheel, lamp, gull, book;
@@ -39,6 +39,8 @@ namespace FantasyMerchant.Sea
         public bool Running { get; set; }
         /// <summary>How much the water moves the boat: 0 at the pier, then 1 to 4.</summary>
         public float Sea { get; set; }
+        /// <summary>The gull on the bow is somewhere else.</summary>
+        public bool Deserted { get; set; }
         /// <summary>Turns of the wheel, in either direction.</summary>
         public float Wheel { get; set; }
         public Transform Captain => wake ? wake.transform : transform;
@@ -69,6 +71,8 @@ namespace FantasyMerchant.Sea
             gull = Part("Interest", GullAt);
             book = Part("SeaBook", BookAt);
             book.sprite = WorldArt.Get("lb_book");
+            var glass = Part("Spyglass", GlassAt);      // on the far rail, where nobody walks
+            glass.sprite = WorldArt.Get("lb_glass");
             lamp.sprite = WorldArt.Get("lb_lamp");
             WorldGlow.On(lamp, "lb_lamp");
             kept.Add((wheel.transform, WheelAt));
@@ -76,6 +80,7 @@ namespace FantasyMerchant.Sea
             kept.Add((lamp.transform, LampAt));
             kept.Add((gull.transform, GullAt));
             kept.Add((book.transform, BookAt));
+            kept.Add((glass.transform, GlassAt));
             if (solid)
             {
                 Solid("MastBlock", new Vector2(0f, .38f), new Vector2(.36f, .16f));      // room for the widest hero between the mast and the rail
@@ -161,6 +166,7 @@ namespace FantasyMerchant.Sea
             wheel.sprite = Frame("lb_wheel", Mathf.Repeat(Wheel, 1f) * 4f);
             gull.sprite = Frame("gullstand", clock * .7f);
             gull.flipX = way < 0;
+            gull.enabled = !Deserted;
             var wide = new Vector3(Breadth, 1f, 1f);
             sway.localScale = wide;
             foreach (var (node, at) in kept) node.localPosition = new Vector3(at.x * way, at.y);

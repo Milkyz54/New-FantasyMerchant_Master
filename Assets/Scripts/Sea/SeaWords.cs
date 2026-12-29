@@ -49,6 +49,64 @@ namespace FantasyMerchant.Sea
         public const string PurseLeft = "Noland has {0} G left until the next tide.", PurseEmpty = "“The money comes in with the tide.”", Traded = "Noland gives you 1 {0}.",
             Trade = "Trade", KelpTrade = "3 Ribbon Kelp", KelpTradeLine = "for 1 Silver Bait", LitterTrade = "10 pieces of litter", LitterTradeLine = "for 1 Basic Bait · {0} in the bag";
 
+        // ---- who comes by (round 7C) ---------------------------------------------------------------------------------------------
+
+        public const string Redmargin = "Redmargin", TalkSamut = "Talk to Samut", Bells = "[Small bells are coming nearer over the water.]", SamutHail = "Ahoy! Is anybody here punctual?",
+            InkGoes = "We must go. If we stay, we’ll be on time for something.", InkSighs = "[Ink sighs at you. It smells of seaweed and reproach.]",
+            Favour = "Ink’s Favour", FavourRuns = "Ink’s Favour {0}", FavourRests = "Ink’s Favour {0} (resting)", FavourOver = "[The bells are quiet again.]",
+            InkQuote = "“He is looking at your bag.”", InkWants = "He wants", InkShells = "{0} Seashells (you have {1})", InkLasts = "It lasts", InkLastsLine = "1:00, while your line is in the water",
+            InkBrings = "It brings", InkBringsLine = "a special fish, 7 times in 10", OfferShells = "Offer 3 Seashells", JustTalk = "Just talk";
+
+        public const string Fleet = "The Overdue Fleet", Accordion = "[An accordion, somewhere out at sea. Every gull remembers an appointment.]", HideReceipts = "Zzz… hide the receipts… zzz.",
+            TakeWheelNow = "Take the wheel!", NotTheirs = "Not their district: {0}", TheNarrows = "The Narrows", RowedHome = "The Overdue Fleet rows you home. Very politely.",
+            YouAreOverdue = "You are overdue!", OverdueEcho = "Overdue!", NotPirates = "We are not pirates! We are a tax office that floats.", FloatsEcho = "That floats.",
+            District = "Different district!", DistrictEcho = "District.", HoursOver = "Office hours are over! We shall remember this!", HoursEcho = "Remember this.";
+
+        // ---- Amberlake's beach, and small things to look at (round 7C) -------------------------------------------------------------
+
+        public const string TalkTully = "Talk to Tully", TullyNews = "News! Fresh news! Some of it happened!", TullyStory = "One story a day. This one is still warm.",
+            NewsBelieved = "[The whole beach believes it. Noland pays 10% more for five of them today.]", TullyPrice = "each · {0} in the bag · {1} at Tully’s price";
+
+        /// <summary>The news of a morning on which the boat comes; {0} is the name of a fish.</summary>
+        public static readonly string[] News =
+        {
+            "Buy {0} today! Tomorrow it will be illegal. Or cheaper. One of those.",
+            "{0}! A duke asked for it at dawn. He had no shoes on, so it must be true.",
+            "The doctor says: {0}, twice a day. Not my doctor. A doctor.",
+            "Have you heard? {0} is out of fashion in the city. So everybody here wants it.",
+            "{0}! My cousin kept one under the pillow and dreamed of money. Small money. But still.",
+        };
+
+        public const string NolandSea = "“The sea and I had a disagreement.”", NolandWriting = "“This one has writing on it. I’ll pay for the fish. I won’t read it.”",
+            NolandBoots = "“See any boots out there? Right foot. …No reason.”", NolandBoot = "“That is a right one. …Leave it here. No reason.”";
+
+        public const string LookWall = "Look at the wall", Dust = "[A clean spot in the dust. It has the shape of a pair of scissors.]", Spyglass = "Look through the spyglass",
+            NeverLate = "That boat has never been late. It has never been expected, either.", SkyOn = "Zzz… somebody left the sky on.", OnlyPunctual = "Don’t be afraid! He only bites people who are punctual.",
+            FishAreFine = "Your fish are fine. I asked them.", NoFishAtAll = "You lost no fish. You had none.",
+            Teacups = "[Two cups on the lighthouse’s window sill. One of them is still steaming.]", FarOff = "[Water, and more water. Far off, a gull is looking back at you.]", TheGull = "Look at the gull";
+
+        /// <summary>The captain's log at the foot of the Sea Book, another line on every trip. The day is always the same.</summary>
+        public static readonly string[] Logbook =
+        {
+            "Captain’s log. Tuesday. The sea was where we left it.",
+            "Captain’s log. Tuesday. One passenger. Wide awake. Suspicious.",
+            "Captain’s log. Tuesday. A passenger gave the boat its name and knocked twice on the rail.",
+            "Captain’s log. Tuesday. The lighthouse has a visitor. The lighthouse denies it.",
+            "Captain’s log. Tuesday. Found a boot. A right one. Put it back.",
+            "Captain’s log. Tuesday. Interest has grown again.",
+            "Captain’s log. Tuesday. Checked my eyelids. No leaks.",
+        };
+
+        /// <summary>What friends from below call up to the rail.</summary>
+        public static readonly string[] Guests =
+        {
+            "Look who floats! It’s you!",
+            "Fathom turned over last night. We all rolled to the left.",
+            "Is it always this bright up here?",
+            "Tell your captain: still not seals.",
+            "Bring bread next time. Or don’t. We have bread.",
+        };
+
         public static string TierName(SeaTier tier) => tier switch
         {
             SeaTier.Uncommon => "Uncommon", SeaTier.Rare => "Rare", SeaTier.Special => "Special", SeaTier.Trash => "Litter", _ => "Common",

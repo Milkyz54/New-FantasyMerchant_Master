@@ -22,7 +22,7 @@ namespace FantasyMerchant.Sea
         private SeaBoat boat;
         private SeaFish hooked;
         private int size, missed;
-        private bool given, first, record;
+        private bool given, first, record, sent;
 
         /// <summary>What is on the hook or was just landed, for tests and for pictures.</summary>
         public SeaFish Hooked => hooked;
@@ -54,12 +54,22 @@ namespace FantasyMerchant.Sea
         {
             if (!boat) return;
             Follow();
+            Hourglass();
             if (!spot.ShouldShowFishingPrompt || FishingLakePlaySession.IsActive || !SeaNow.Free || SeaVoyage.Live && (SeaVoyage.Live.Steering || SeaVoyage.Live.Telling)) return;
             var water = Water;
             FishingBoard.Ready(Name(water), SeaFishRules.Tells(water.Sky));
             if (!ShortcutKeys.Down(KeyCode.F)) return;
             given = false;
             FishingAction.TryStartLakeCast(spot, out _);
+        }
+
+        // The hour of Ink's Favour runs only while the float lies on the water.
+        private static void Hourglass()
+        {
+            var log = SeaSaveBridge.Now;
+            if (log.favour <= 0f || !FishingLakePlaySession.LineInWater) return;
+            log.Spend(Time.deltaTime);
+            if (log.favour <= 0f) SeaTalk.Caption("", SeaWords.FavourOver, 2.4f);
         }
 
         // "Coral Crown" or "Open water"; the height of the waves stands beside it because the bar moves with them.
@@ -76,14 +86,17 @@ namespace FantasyMerchant.Sea
 
         public FishRarity Bites(string bait)
         {
-            // The same fish tries again after a miss. A rare one has only so much patience, and what comes after it is a plain one.
+            // The same fish tries again after a miss. A rare one has only so much patience, and what comes after it is a plain one. Whom Ink sent stays until it is landed.
+            var log = SeaSaveBridge.Now;
             if (!given)
             {
-                hooked = Next ?? SeaFishRules.Pick(Water, FishingCatchOddsBridge.RareBonusFor(bait) + FishingCatchOddsBridge.LegendaryBonusFor(bait), Roll);
+                float favour = log.Beg();
+                hooked = Next ?? SeaFishRules.Pick(Water, FishingCatchOddsBridge.RareBonusFor(bait) + FishingCatchOddsBridge.LegendaryBonusFor(bait), Roll, favour);
+                sent = log.favourOwed = favour > 0f && hooked.Tier == SeaTier.Special;
                 missed = 0;
                 given = true;
             }
-            else if (missed >= SeaFishRules.Patience && hooked.Tier is SeaTier.Rare or SeaTier.Special)
+            else if (!sent && missed >= SeaFishRules.Patience && hooked.Tier is SeaTier.Rare or SeaTier.Special)
             {
                 hooked = SeaFish.All[2];
                 missed = 0;
@@ -101,6 +114,7 @@ namespace FantasyMerchant.Sea
             given = false;                      // whatever comes of it, the next cast is another one
             if (hooked == null || !FishingCatchHeroBagBridge.TryStoreAndAwardExperience(hooked.Id)) return null;
             Next = null;
+            SeaSaveBridge.Now.favourOwed = false;
             first = SeaSaveBridge.Now.Fish.Write(hooked, size, SeaSaveBridge.Day, out record);
             return hooked.Id;
         }
@@ -130,6 +144,12 @@ namespace FantasyMerchant.Sea
             {
                 yield return ("Narrows", "map_lake", new Vector2(SeaMap.HomeLine - 5f, SeaMap.Narrows.y));
                 if (SeaShoal.SongTonight) yield return ("Shoal", "map_mermaid", SeaPlaces.Middle(SeaMap.Shoal) + new Vector2(0f, 7f));
+                if (SeaInk.Live && SeaInk.Live.Seen) yield return ("Ink", "map_ink", SeaInk.Live.At);
+                if (SeaFleet.Live && SeaFleet.Live.Near)
+                {
+                    yield return ("Light", "map_light", SeaMap.Isles[0].Middle);
+                    foreach (var ship in SeaFleet.Live.Ships) yield return (ship.name, "map_pirate", ship.At);
+                }
                 var log = SeaSaveBridge.Now;
                 var water = SeaForecast.Water(Hero, log);
                 foreach (var fish in SeaFish.All)

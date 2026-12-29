@@ -28,7 +28,7 @@ namespace FantasyMerchant.Pearlmere
         private PearlScene scene;
         private Action done;
         private CanvasGroup look;
-        private RectTransform stage;
+        private RectTransform stage, letters;
         private Text speaker, words;
         private AudioSource voice;
         private float age, shut = -1f, typed;
@@ -111,15 +111,20 @@ namespace FantasyMerchant.Pearlmere
                 bar.sizeDelta = new Vector2(0f, top ? 74f : 132f);
                 bar.anchoredPosition = Vector2.zero;
             }
+            // The painted layers move freely between the pixels of the screen; letters are sharp only when they stand on whole ones.
+            letters = Node(canvas.transform, "Letters");
+            Stretch(letters);
+            var sharp = letters.gameObject.AddComponent<Canvas>();
+            sharp.overridePixelPerfect = sharp.pixelPerfect = true;
             foreach (var ink in scene.Inks) inks.Add(Write(ink.Words, ink.Size, ink.Color));
-            band = Icon(look.transform, "Band", PearlLights.Band);
+            band = Icon(letters, "Band", PearlLights.Band);
             band.preserveAspect = false;
             band.rectTransform.sizeDelta = new Vector2(1500f, 170f);
             title = Write("", 100, Cream);
             PixelUiInk.Shade(title);
             speaker = Low("Who", 84f, 34f, 24, Gold);
             words = Low("Words", 34f, 48f, 30, Cream);
-            var skip = Label(canvas.transform, "Skip", "Esc  " + PearlWords.Skip, SmallText, CreamSoft, TextAnchor.MiddleRight);
+            var skip = Label(letters, "Skip", "Esc  " + PearlWords.Skip, SmallText, CreamSoft, TextAnchor.MiddleRight);
             var rt = skip.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.one;
             rt.anchoredPosition = new Vector2(-34f, -20f);
@@ -131,7 +136,7 @@ namespace FantasyMerchant.Pearlmere
         // Letters are as sharp as the screen allows, so they do not lie on the stage but over it.
         private Text Write(string what, int size, Color color)
         {
-            var text = Label(look.transform, "Ink", what, size, color, TextAnchor.MiddleCenter);
+            var text = Label(letters, "Ink", what, size, color, TextAnchor.MiddleCenter);
             text.rectTransform.sizeDelta = new Vector2(1500f, 130f);
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             return text;
@@ -160,7 +165,7 @@ namespace FantasyMerchant.Pearlmere
 
         private Text Low(string name, float y, float high, int size, Color color)
         {
-            var text = Label(look.transform, name, "", size, color, TextAnchor.MiddleCenter);
+            var text = Label(letters, name, "", size, color, TextAnchor.MiddleCenter);
             var rt = text.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, 0f);
             rt.anchoredPosition = new Vector2(0f, y);
@@ -255,7 +260,7 @@ namespace FantasyMerchant.Pearlmere
             PearlScene scene = id switch
             {
                 "song" => new SongScene(), "dive" => new DiveScene(), "down" => new StairScene(true), "up" => new StairScene(false), "gate" => new GateScene(), "eye" => new EyeScene(), "page" => new PageScene(),
-                "rise" => new RiseScene(), "home" => new HomeScene(), "lullaby" => new LullabyScene(), "loaf" => new LoafScene(), _ => null,
+                "rise" => new RiseScene(), "home" => new HomeScene(), "lullaby" => new LullabyScene(), "loaf" => new LoafScene(), _ => SeaTales.Of(id),
             };
             if (scene != null) scene.Id = id;
             return scene;
@@ -288,12 +293,12 @@ namespace FantasyMerchant.Pearlmere
             return new Actor(Icon(on ? on : Stage, "Hero", one[0]), one, x, y, size);
         }
 
-        protected Actor Own(string name, Sprite[] frames, float x, float y, float size = 1f) => new(Icon(Stage, name, frames.Length > 0 ? frames[0] : null), frames, x, y, size);
+        protected Actor Own(string name, Sprite[] frames, float x, float y, float size = 1f, Transform on = null) => new(Icon(on ? on : Stage, name, frames.Length > 0 ? frames[0] : null), frames, x, y, size);
 
         /// <summary>A soft light, added to what lies under it.</summary>
-        protected Actor Glow(float x, float y, float size, Color tone)
+        protected Actor Glow(float x, float y, float size, Color tone, Transform on = null)
         {
-            var one = new Actor(Icon(Stage, "Glow", PearlLights.Pool), new[] { PearlLights.Pool }, x, y, size);
+            var one = new Actor(Icon(on ? on : Stage, "Glow", PearlLights.Pool), new[] { PearlLights.Pool }, x, y, size);
             one.Image.material = PearlLights.Added;
             one.Image.color = tone;
             return one;
@@ -387,7 +392,7 @@ namespace FantasyMerchant.Pearlmere
         public float Alpha { set => Image.color = new Color(Image.color.r, Image.color.g, Image.color.b, value); }
         public Color Tone { set => Image.color = value; }
         public Vector2 Spot => new(x, y);
-        public bool Shown { set => Image.enabled = value; }
+        public bool Shown { set => Image.enabled = value && Image.sprite; }
 
         public Actor(Image image, Sprite[] frames, float x, float y, float size)
         {
@@ -402,7 +407,7 @@ namespace FantasyMerchant.Pearlmere
             var sprite = Image.sprite;
             if (!sprite) return this;
             var rt = Image.rectTransform;
-            float one = Mathf.Max(.01f, rt.parent.lossyScale.x);     // a dot of the stage, in pixels of the screen
+            float one = Dot(rt.parent);
             rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
             rt.pivot = new Vector2(sprite.pivot.x / sprite.rect.width, sprite.pivot.y / sprite.rect.height);
             rt.sizeDelta = sprite.rect.size * (WorldArt.PixelsPerUnit / sprite.pixelsPerUnit);
@@ -410,6 +415,15 @@ namespace FantasyMerchant.Pearlmere
             rt.localScale = new Vector3(Flip ? -Size : Size, Size, 1f);
             rt.localRotation = Quaternion.Euler(0f, 0f, Turn);
             return this;
+        }
+
+        /// <summary>How many pixels of the screen a dot of the stage is, whichever way the canvas is shown.</summary>
+        public static float Dot(Transform stage)
+        {
+            var canvas = stage.GetComponentInParent<Canvas>();
+            var root = canvas ? canvas.rootCanvas : null;
+            float all = root ? root.transform.lossyScale.x : 0f;
+            return Mathf.Max(.01f, all > 0f ? stage.lossyScale.x / all * root.scaleFactor : stage.lossyScale.x);
         }
 
         public Actor Frame(float n)

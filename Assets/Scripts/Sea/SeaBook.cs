@@ -73,6 +73,9 @@ namespace FantasyMerchant.Sea
                 button.onClick.AddListener(() => Turn(here));
                 frames.Add(cell.GetComponent<PixelUiLook>());
             }
+            // The day in the captain's log is always the same.
+            var kept = SeaSaveBridge.Now;
+            if (kept.trips > 0) At(Label(book.transform, "Log", SeaWords.Logbook[(kept.trips - 1) % SeaWords.Logbook.Length], SmallText, InkSoft), 52f, 750f, 1130f, 30f);
             var leaf = Frame(book.transform, "Page", Skin.Card);
             At(leaf, 612f, 106f, 580f, 640f);
             page = leaf.transform;

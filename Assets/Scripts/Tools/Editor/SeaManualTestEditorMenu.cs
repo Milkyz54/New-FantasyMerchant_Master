@@ -17,8 +17,8 @@ using Object = UnityEngine.Object;
 namespace FantasyMerchant.Tools.Editor
 {
     /// <summary>
-    /// Manual §SEA-7 and §PEARLMERE (Editor, Play Mode only). The boat comes from day 12 on, and each evening of Pearlmere needs a day of its own;
-    /// these go straight there. They change the running game and what it saves, so take a game that may be thrown away.
+    /// Manual §SEA-7 and §PEARLMERE (Editor, Play Mode only). The boat comes from day 12 on, each evening of Pearlmere needs a day of its own, and Ink and
+    /// the Overdue Fleet come when the dice of the day say so; these go straight there. They change the running game and what it saves, so take a game that may be thrown away.
     /// </summary>
     public static class SeaManualTestEditorMenu
     {
@@ -45,6 +45,28 @@ namespace FantasyMerchant.Tools.Editor
             Sail(17, PearlShoal.Rock + new Vector2(-3f, 10f));
         }
 
+        [MenuItem(Root + "Ink Comes, As For The First Time", false, 2603)]
+        private static void InkComes()
+        {
+            if (!Playing()) return;
+            var log = SeaSaveBridge.Now;
+            (log.inkMet, log.inkShells) = (false, false);
+            Bag(SeaFavour.Shell, SeaFavour.Shells);
+            SeaInk.Called = true;
+            Out(new Vector2(10f, 12f));
+        }
+
+        // They do not come where they may not follow: near The Narrows and in the light of Lantern Rock.
+        [MenuItem(Root + "The Overdue Fleet, As For The First Time", false, 2604)]
+        private static void FleetComes()
+        {
+            if (!Playing()) return;
+            var log = SeaSaveBridge.Now;
+            (log.fleetMet, log.homeKnown, log.fleetCaught) = (false, false, 0);
+            SeaFleet.Called = true;
+            Out(new Vector2(2f, 8f));
+        }
+
         [MenuItem(Root + "Evening 1, The Shut Gate", false, 2610)]
         private static void One() => Evening("r1_gate", 1);
 
@@ -65,6 +87,26 @@ namespace FantasyMerchant.Tools.Editor
 
         [MenuItem(Root + "After The Story, The Lullaby", false, 2621)]
         private static void Lullaby() => After(2);
+
+        [MenuItem(Root + "Told Scenes/The Boat Has Come", false, 2630)]
+        private static void TellArrive() => Tell(SeaTales.Arrive);
+
+        [MenuItem(Root + "Told Scenes/The Storm", false, 2631)]
+        private static void TellStorm() => Tell(SeaTales.Storm);
+
+        [MenuItem(Root + "Told Scenes/The Overdue Fleet", false, 2632)]
+        private static void TellFleet() => Tell(SeaTales.Fleet);
+
+        [MenuItem(Root + "Told Scenes/Waking At Home", false, 2633)]
+        private static void TellWaking() => Tell(SeaTales.Waking);
+
+        [MenuItem(Root + "Told Scenes/Ink", false, 2634)]
+        private static void TellInk() => Tell(SeaTales.Ink);
+
+        private static void Tell(string scene)
+        {
+            if (Playing()) PearlStage.Show(scene, () => { if (!SeaVoyage.Live) SeaArt.Forget(); });
+        }
 
         private static void Evening(string step, int trips)
         {
@@ -106,6 +148,12 @@ namespace FantasyMerchant.Tools.Editor
             Bag(PearlRules.Shell, 9);
             Clock(16);
             ZoneSceneTeleport.LoadSceneWithSpawn(PearlCity.Scene, at);
+        }
+
+        /// <summary>Out on the open sea; whoever is there already stays where they are.</summary>
+        private static void Out(Vector2 at)
+        {
+            if (!SeaVoyage.Live) Sail(11, at);
         }
 
         private static void Sail(int hour, Vector2 at)

@@ -17,12 +17,12 @@ namespace FantasyMerchant.Sea
         /// <summary>Where the boat lies, where one stands to climb aboard, and where one comes ashore again.</summary>
         public static readonly Vector2 Berth = new(26.6f, -5.3f), Step = new(19.9f, -5f), Ashore = new(18.8f, -5f);
         private const int ComesAt = 6;
-        private const float LandsAfter = 2f, Room = 2.4f, Drift = .9f;
+        private const float LandsAfter = 2f, Room = 2.4f, Drift = .9f, LooksAfter = 1f;
 
         private SeaBoat boat;
         private SeaSpot spot;
         private bool leaving;
-        private float ashore, nextLook;
+        private float ashore, nextLook, seen;
         private readonly List<SpriteRenderer> loose = new();
 
         private static SeaDock live;
@@ -58,6 +58,7 @@ namespace FantasyMerchant.Sea
                 Put<Pearlmere.PearlShoal>(scene, "PearlShoal");
             }
             else if (scene.name == Pearlmere.PearlCity.Scene) Put<Pearlmere.PearlCity>(scene, "PearlCity");
+            else if (scene.name == SeaMorning.Scene) Put<SeaMorning>(scene, "SeaMorning");
         }
 
         private static void Put<T>(Scene scene, string name) where T : MonoBehaviour
@@ -92,6 +93,17 @@ namespace FantasyMerchant.Sea
             Vector3 lies = boat.transform.localPosition;
             if (lies.x != berth) boat.transform.localPosition = new Vector3(Mathf.MoveTowards(lies.x, berth, Drift * Time.deltaTime), lies.y, lies.z);
             boat.Sea = 1f + .5f * (SeaRules.Waves(SeaNow.Sky) - 1);
+            Arrival(log, here);
+        }
+
+        // That a boat lies there at all is told once, to whoever is on the shore by day for the first time while it does.
+        private void Arrival(SeaLog log, bool here)
+        {
+            if (log.boatSeen || log.trips > 0 || log.aboard) return;
+            seen = here && SeaRules.CanBoard((int)SeaNow.Hour) && SeaNow.Free && !Fishing.FishingLakePlaySession.IsActive ? seen + Mathf.Min(Time.unscaledDeltaTime, .05f) : 0f;
+            if (seen < LooksAfter) return;
+            log.boatSeen = true;
+            Pearlmere.PearlStage.Show(SeaTales.Arrive, SeaArt.Forget);
         }
 
         // The fish that leap at the pier and the floes of the winter keep out from under the deck while the boat lies there.

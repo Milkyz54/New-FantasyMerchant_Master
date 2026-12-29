@@ -30,6 +30,26 @@ namespace FantasyMerchant.Sea
         /// <summary>Pearlmere (round 7B): how far the story has come, and what was bought there.</summary>
         public Pearlmere.PearlLog pearl = new();
 
+        /// <summary>Samut and Ink (round 7C): the day of their last visit, and whether they have been met.</summary>
+        public int inkDay;
+        public bool inkMet, inkShells;
+
+        /// <summary>Ink's Favour: the seconds that are left, those since the last bite, and a special fish that he sent and that is not landed yet.</summary>
+        public float favour, favourSpent;
+        public bool favourOwed;
+
+        /// <summary>The Overdue Fleet (round 7C): the day it was last here, whether it has been met, how often it rowed the hero home, and a morning after that which is still to be shown.</summary>
+        public int fleetDay, fleetCaught;
+        public bool fleetMet, homeDue, homeKnown;
+
+        /// <summary>Tully at the beach (round 7C): the days of the last news heard and of the last story, and how many of the fish of the day were sold at that price.</summary>
+        public bool tullyMet;
+        public int newsHeard, storyDay, newsDay, newsSold;
+
+        /// <summary>Scenes that are shown once: the boat's first morning and the first storm. And who looked over the rail from below: the day, and whether the captain has explained it.</summary>
+        public bool boatSeen, stormSeen, sealSaid;
+        public int guestDay;
+
         public const int Current = 1;
 
         public Vector2 Boat
@@ -73,6 +93,34 @@ namespace FantasyMerchant.Sea
             aboard = false;
             Boat = SeaMap.Start;
             facesLeft = false;
+            (favour, favourSpent, favourOwed) = (0f, 0f, false);        // Ink's Favour is for this trip
+        }
+
+        /// <summary>Whether Samut and Ink come by today and have not been here yet.</summary>
+        public bool InkIsDue(int day) => inkDay != day && SeaRules.InkComes(seed, day);
+
+        /// <summary>The shells are eaten: the hour begins, and they are done for today.</summary>
+        public void Bless(int day)
+        {
+            (favour, favourSpent, favourOwed) = (SeaFavour.Whole, 0f, false);
+            inkDay = day;
+        }
+
+        /// <summary>The line is in the water for so long.</summary>
+        public void Spend(float seconds)
+        {
+            float gone = Mathf.Min(favour, seconds);
+            favour -= gone;
+            favourSpent += gone;
+        }
+
+        /// <summary>How likely the favour makes this bite a special one. What was counted now is not counted again.</summary>
+        public float Beg()
+        {
+            if (favourOwed) return 1f;
+            float ahead = favour <= SeaFavour.Last ? favour : 0f, chance = SeaFavour.Chance(favourSpent + ahead);
+            favourSpent = -ahead;
+            return chance;
         }
     }
 

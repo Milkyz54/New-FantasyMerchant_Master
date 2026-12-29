@@ -40,14 +40,14 @@ namespace FantasyMerchant.Pearlmere
         {
             "nerissa" => "Nerissa", "maelis" => "Queen Maelis", "lune" => "Lune", "pip" => "Pip", "galen" => "Captain Galen", "cowrie" => "Mother Cowrie", "murrow" => "Murrow", "dulse" => "Dulse",
             "puff" => "Baron Puff", "glim" => "Glim", "needle" => "Sir Needle", "bibb" => "Bibb", "post" => "Post", "silk" => "Silk", "veil" => "Veil", "ottoline" => "Ottoline", "brine" => "Brine",
-            "eelkid" => "Silk’s child", "folk" => "Citizen", "noland" => "Noland", You => SeaWords.You, _ => "",
+            "eelkid" => "Silk’s child", "folk" => "Citizen", "noland" => "Noland", You => SeaWords.You, _ => SeaPeople.Name(who) ?? "",
         };
 
         /// <summary>How high somebody's soft tones are.</summary>
         public static float Voice(string who) => who switch
         {
             "pip" or "eelkid" => 1.5f, "nerissa" => 1.18f, "lune" or "veil" => 1.28f, "maelis" => 1.08f, "cowrie" or "ottoline" => .92f, "galen" or "murrow" => .72f, "brine" => .66f, "puff" => .84f,
-            "noland" => .7f, "needle" => 1.34f, "bibb" => 1.22f, "" => 0f, _ => 1.05f,
+            "noland" => .7f, "needle" => 1.34f, "bibb" => 1.22f, "" => 0f, _ => SeaPeople.Voice(who),
         };
 
         public static IReadOnlyDictionary<string, List<PearlLine>> Talks
