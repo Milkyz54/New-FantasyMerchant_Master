@@ -40,6 +40,13 @@ namespace FantasyMerchant.UI
         {
             if (!Live) { Line(1, "Someone swept your step before dawn."); return; }
             FairNotice();
+            bool lake=world.NearGuest(true);
+            if(lake || world.NearGuest(false))
+                ActionAt("Guest",lake?(book.Third.Points>=3?"Nerissa":"???"):"Isolde",15,137,391,()=>Guest(lake),Skin.Blue);
+            else if(!world.InTown && book.Third.Witch(world.Day) && world.Hour<20)
+                At(Label(page,"VisitTime","Isolde   17:00 - 20:00",29,Ink),0,136,430,113);
+            else if(!world.InTown && book.Third.Mermaid(world.Day) && world.Hour<23)
+                At(Label(page,"VisitTime",GameLanguage.Say("Fishing bridge")+"   19:00 - 23:00",29,Ink),0,136,440,113);
             int day = world.Day;
             bool visiting = !world.InTown && book.Wagon.Arrives(day) && world.Hour < 17;
             bool chest = day >= 3 && !book.Has(DebtClue.Bell) || day >= 5 && !book.Has(DebtClue.Letter);
@@ -101,6 +108,7 @@ namespace FantasyMerchant.UI
             else if (!book.Has(DebtClue.Collar))
                 ActionAt("Collar", "Inspect collar", 542, 242, 610, () => Take(DebtClue.Collar));
             else ActionAt("Question", "Who is Nightpaw?", 542, 242, 610, Puzzle, Skin.Plum);
+            if(book.HasPage(1)) ActionAt("Post","Send a parcel",80,329,365,Post,Skin.Plum);
             ActionAt("Return", "Back", 120, 410, 320, () => ShowTab(0), Skin.Blue);
             if (book.HasPage(1) && book.Visit.CanBoard(world.Day))
             {
@@ -114,7 +122,7 @@ namespace FantasyMerchant.UI
         private void Pack(int start)
         {
             Clear();
-            var ids = CropCatalog.All.Select(x => x.HarvestItemId).Distinct().Where(id => WagonStock.Count(id)>0 || basket.ContainsKey(id)).ToList();
+            var ids = CropCatalog.All.Select(x => x.HarvestItemId).Distinct().Where(id => id!="Moonflower" && (WagonStock.Count(id)>0 || basket.ContainsKey(id))).ToList();
             int sum = basket.Values.Sum();
             At(Label(page,"Count",sum + " / 60     •     " + basket.Count + " / 4+",34, Ink, TextAnchor.MiddleCenter),0,0,1300,67);
             for (int i = start; i < Mathf.Min(ids.Count, start + 4); i++)

@@ -60,7 +60,7 @@ namespace FantasyMerchant.UI
                     x+=250;
                 }
                 if(Fair.Masked)
-                    ActionAt("Mask","Masked Merchant",451,397,394,Barter,Skin.Plum);
+                    ActionAt("Mask","Masked Merchant",451,397,394,()=>{if(book.Solved(5)&&book.Third.Due(world.Day)) TwoTaps(); else Barter();},Skin.Plum);
             }
             ActionAt("Notes","Orders",905,397,364,Commissions,Skin.Blue);
             ActionAt("FairBack","Back",24,397,364,()=>ShowTab(0),Skin.Blue);

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace FantasyMerchant.Story
 {
     [Serializable]
-    public sealed class FarlightVisit
+    public sealed partial class FarlightVisit
     {
         [SerializeField] private int trips, lastDay, purse, met, boughtBait;
         [SerializeField] private bool away, ate;
@@ -20,7 +20,7 @@ namespace FantasyMerchant.Story
 
         [SerializeField] private FarlightGoods stock = new FarlightGoods();
         public FarlightGoods Stock => stock ??= new FarlightGoods();
-        public int Fare => trips == 0 ? 0 : 100;
+        public int Fare => trips == 0 || Rewarded(7) ? 0 : 100;
         public int Purse => purse;
         public int Trips => trips;
         public int BaitLeft => 20-boughtBait;
@@ -39,6 +39,7 @@ namespace FantasyMerchant.Story
             v.sold = CopySlots(sold,5);
             v.talked = CopySlots(talked,8);
             v.affection = CopySlots(affection,8);
+            v.given = CopySlots(given,8);
             return v;
         }
 
@@ -64,6 +65,7 @@ namespace FantasyMerchant.Story
         }
 
         internal void Back() => away=false;
+        internal bool Greeted(int id)=>talked[id]==trips;
         internal void Greet(int person)
         {
             if(!away || person<0 || person>=8 || talked[person]==trips) return;
