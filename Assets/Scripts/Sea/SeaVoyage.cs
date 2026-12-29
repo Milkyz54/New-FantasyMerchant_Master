@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Fishing;
 using FantasyMerchant.Map;
 using FantasyMerchant.Player;
 using FantasyMerchant.Sounds;
@@ -30,15 +31,18 @@ namespace FantasyMerchant.Sea
         private SeaHands hands;
         private SeaLife life;
         private SeaHud hud;
+        private SeaChart chart;
         private Transform sea, crest;
         private Material water;
         private Camera view;
         private readonly List<Transform> isles = new();
         private readonly Dictionary<Material, Material> covers = new();
         private Material soil;
-        private SeaSpot wheel, captain, rail;
+        private SeaSpot wheel, captain, rail, book;
         private Vector2 at, way, wind, lead, crestGoes;
         private bool resized, noName, steering, touring, leaving, warned, late, met;
+        private Vector2 gazed;
+        private float gazing;
         private float looking, asked, tour, took, spin, nextMumble, storm, nextCrest = SeaRules.StormWarning, arrived, rough, gold, aurora;
         private int waves, muttered;
         private readonly System.Random dice = new();
@@ -46,6 +50,7 @@ namespace FantasyMerchant.Sea
         public SeaBoat Ship => boat;
         public SeaHands Hands => hands;
         public SeaLife Life => life;
+        public SeaFishing Fishing { get; private set; }
         public Vector2 At => at;
         public Vector2 Way => way;
         public bool Steering => steering;
@@ -59,6 +64,9 @@ namespace FantasyMerchant.Sea
         public Vector2 CrestGoes => crestGoes;
         /// <summary>How many great waves have gone under the boat.</summary>
         public int WavesMet { get; private set; }
+
+        /// <summary>Something on the sea that is worth a look while the wheel is loose. The view leans over until the hero and it are both in the picture.</summary>
+        public Vector2? Gaze { get; set; }
 
         /// <summary>A hand on the wheel other than the keys, for tests and for pictures.</summary>
         public Vector2? Helm { get; set; }
@@ -86,6 +94,7 @@ namespace FantasyMerchant.Sea
             if (boat) boat.Face(log.facesLeft ? -1 : 1, true);
             life = SeaLife.Build(transform, sea, noName);
             life.Smoke(isles.Find(one => one.name == "Isle_teapot"));
+            MiniMap.Guide = chart = new SeaChart(this);
             hud = SeaHud.Build(transform);
             touring = SeaCrossing.Departing;
             Drift();
@@ -100,14 +109,16 @@ namespace FantasyMerchant.Sea
             if (hands) hands.Boat = boat;
             if (!boat) return;
             wheel = SeaSpot.Put(transform, "Wheel", boat.Stand(SeaBoat.WheelAt), SeaWords.TakeWheel, 1.6f, 30, () => Idle, TakeWheel);
-            captain = SeaSpot.Put(transform, "Captain", boat.Stand(SeaBoat.WakeAt), SeaWords.Wake, 1.9f, 20, () => Idle, WakeUp);
+            captain = SeaSpot.Put(transform, "Captain", boat.Stand(SeaBoat.WakeAt), SeaWords.Wake, 1.9f, 27, () => Idle, WakeUp);
             rail = SeaSpot.Put(transform, "Rail", boat.Stand(RailAt), SeaWords.WatchSunset, 1.7f, 25, () => Idle && SeaRules.Sunset(SeaNow.Sky, SeaNow.Hour), () => SeaSunset.Show(0f, null));
+            book = SeaSpot.Put(transform, "Book", boat.Stand(SeaBoat.BookAt), SeaWords.ReadBook, 1.3f, 15, () => Idle, () => SeaBook.Open());
+            Fishing = SeaFishing.Build(transform, boat);
             if (touring) StartCoroutine(Tour());
         }
 
         private static readonly Vector2 RailAt = new(.9f, 1.15f);
 
-        private bool Idle => !steering && !Telling;
+        private bool Idle => !steering && !Telling && !FishingLakePlaySession.IsActive;
 
         public bool Telling => touring || leaving;
 
@@ -188,7 +199,13 @@ namespace FantasyMerchant.Sea
         private void Update()
         {
             float dt = Time.deltaTime;
-            if (!boat || !hands || dt <= 0f) return;
+            if (!boat || !hands) return;
+            if (dt <= 0f)
+            {
+                // The clock stands still while somebody on the rocks is talking, and the view goes on leaning over to them.
+                if (Gaze != null) Widen(SeaNow.Sky, Mathf.Min(Time.unscaledDeltaTime, .05f));
+                return;
+            }
             if (SeaSaveBridge.Now is var kept && kept != log && kept.aboard)
             {
                 // Another save was loaded over this voyage: the boat is where that one left it.
@@ -281,6 +298,7 @@ namespace FantasyMerchant.Sea
             wheel.transform.localPosition = boat.Stand(SeaBoat.WheelAt);
             captain.transform.localPosition = boat.Stand(SeaBoat.WakeAt);
             rail.transform.localPosition = boat.Stand(RailAt);
+            book.transform.localPosition = boat.Stand(SeaBoat.BookAt);
         }
 
         // ---- the weather ------------------------------------------------------------------------------------------------------------
@@ -367,7 +385,7 @@ namespace FantasyMerchant.Sea
                 Mumble(SeaWords.Late, true);
             }
             int day = SeaSaveBridge.Day;
-            if (arrived < 4f || log.sunsetDay == day || !SeaRules.Sunset(sky, hour) || !SeaNow.Free) return;
+            if (arrived < 4f || log.sunsetDay == day || !SeaRules.Sunset(sky, hour) || !SeaNow.Free || FishingLakePlaySession.IsActive) return;
             bool first = log.sunsetDay == 0;
             log.sunsetDay = day;
             SeaSunset.Show(first ? 10f : 2f, null);
@@ -391,6 +409,7 @@ namespace FantasyMerchant.Sea
         {
             if (leaving || touring) return;
             leaving = true;
+            if (Fishing) Destroy(Fishing.gameObject);       // a line that is still out comes in with it
             SeaSunset.Close();
             StartCoroutine(Homeward());
         }
@@ -465,6 +484,7 @@ namespace FantasyMerchant.Sea
             {
                 // The whole sea from above, with the boat still in the corner of it.
                 var eye = Vector2.Lerp((Vector2)hands.transform.position * .55f + Vector2.up * 1.7f, lead + Vector2.up * 2.2f, Mathf.SmoothStep(0f, 1f, looking));
+                eye = Vector2.Lerp(eye, ((Vector2)hands.transform.position + gazed - at) * .5f + Vector2.up * 1.2f, Mathf.SmoothStep(0f, 1f, gazing));
                 eye = CameraFollow2D.Within(Vector2.Lerp(eye, new Vector2(-18f, 0f) - at, tour), Half, new Rect(SeaMap.Painted.position - at, SeaMap.Painted.size));
                 view.transform.position = new Vector3(eye.x, eye.y, view.transform.position.z);
                 if (resized) WorldMood.FrameFor(view);
@@ -486,8 +506,13 @@ namespace FantasyMerchant.Sea
         private void Widen(SkyKind sky, float dt)
         {
             looking = Mathf.MoveTowards(looking, steering ? 1f : 0f, dt / ViewSeconds);
+            if (Gaze is { } there) gazed = gazing <= 0f ? there : Vector2.Lerp(gazed, there, 1f - Mathf.Exp(-3f * dt));
+            gazing = Mathf.MoveTowards(gazing, Gaze != null && !steering && !touring && !leaving ? 1f : 0f, dt / ViewSeconds);
             if (!view) return;
             float size = Mathf.Lerp(DeckView, SeaRules.Foggy(sky) ? FogView : WheelView, Mathf.SmoothStep(0f, 1f, looking));
+            var apart = gazed - at - (Vector2)hands.transform.position;
+            float both = Mathf.Clamp(Mathf.Max(Mathf.Abs(apart.y) * .5f + 4.4f, (Mathf.Abs(apart.x) * .5f + 5f) / view.aspect), DeckView, WheelView);
+            size = Mathf.Lerp(size, both, Mathf.SmoothStep(0f, 1f, gazing));
             size = Mathf.Lerp(size, FarView, tour);
             resized = Mathf.Abs(size - asked) > .0005f;
             if (resized) view.orthographicSize = asked = size;
@@ -496,11 +521,15 @@ namespace FantasyMerchant.Sea
         private void OnDestroy()
         {
             if (Live == this) Live = null;
+            if (MiniMap.Guide == chart) MiniMap.Guide = null;
             if (water) Destroy(water);
             foreach (var own in covers.Values) Destroy(own);
             SeaTalk.Close();
             SeaSunset.Close();
             SeaBoardingPanel.Close();
+            SeaBook.Close();
+            SeaCatchScene.Close();
+            SeaCatchCard.Close();
             SeaArt.Forget();
         }
     }

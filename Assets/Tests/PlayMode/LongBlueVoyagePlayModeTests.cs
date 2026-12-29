@@ -7,7 +7,11 @@ using System.Reflection;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Equipment;
+using FantasyMerchant.Farm;
+using FantasyMerchant.Fishing;
 using FantasyMerchant.Hero;
+using FantasyMerchant.Inventory;
 using FantasyMerchant.Map;
 using FantasyMerchant.Player;
 using FantasyMerchant.Sea;
@@ -459,6 +463,158 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Seconds(3f);
             Assert.IsFalse(SeaSaveBridge.Now.aboard);
             Assert.AreEqual(Elapsed + 1, SeaSaveBridge.Day, "the night was lost");
+        }
+
+        // ---- the rail (round 7B) ------------------------------------------------------------------------------------------------------------
+
+        private static MonoBehaviour Line => (MonoBehaviour)typeof(FishingLakePlaySession).GetField("s_host", All).GetValue(null);
+        private static bool Bites => Line && (bool)Line.GetType().GetField("roundActive", All).GetValue(Line);
+        private const BindingFlags All = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        /// <summary>Pulls with the needle in the green or beside it.</summary>
+        private static void Pull(bool green)
+        {
+            float N(string name) => (float)Line.GetType().GetField(name, All).GetValue(Line);
+            Line.GetType().GetField("indicatorPos", All).SetValue(Line, green ? N("greenAt") + N("greenWidth") * .5f : N("greenAt") > .5f ? .02f : .98f);
+            Line.GetType().GetMethod("Pull", All).Invoke(Line, null);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator FromTheHelm_OneGetsEverywhereOnDeck_WhicheverWayTheBoatLooks()
+        {
+            yield return Begin(WeatherType.Sunny, 10);
+            yield return AtSea();
+            SeaSaveBridge.Now.sunsetDay = SeaSaveBridge.Day;
+            var voyage = SeaVoyage.Live;
+            var hero = PlayerStats.Instance.GetComponent<Rigidbody2D>();
+            var skin = hero.GetComponent<Collider2D>();
+            float wide = WorldMovementBlockingRules.ResolveBodyRadius(hero, skin);
+            foreach (int side in new[] { 1, -1 })
+            {
+                voyage.Ship.Face(side, true);
+                yield return null;
+                yield return null;
+                Assert.AreEqual(side, SeaVoyage.Side);
+                Physics2D.SyncTransforms();
+                var from = voyage.Ship.Stand(SeaBoat.HelmAt);
+                var feet = new HashSet<Vector2Int> { Vector2Int.zero };
+                var next = new Queue<Vector2Int>(feet);
+                Vector2 At(Vector2Int step) => from + (Vector2)step * .1f;
+                while (next.Count > 0)
+                {
+                    var one = next.Dequeue();
+                    foreach (var way in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                    {
+                        var to = one + way;
+                        if (feet.Contains(to) || WorldMovementBlockingRules.WouldBlockPosition(At(to), wide, hero.gameObject.GetInstanceID(), skin)) continue;
+                        feet.Add(to);
+                        next.Enqueue(to);
+                    }
+                }
+                foreach (var (what, at, far) in new[] { ("the captain", SeaBoat.WakeAt, 1.9f), ("the wheel", SeaBoat.WheelAt, 1.6f), ("the Sea Book", SeaBoat.BookAt, 1.3f), ("the far end of the rail", new Vector2(-4.6f, -.45f), .4f) })
+                    Assert.IsTrue(feet.Any(step => Vector2.Distance(At(step), voyage.Ship.Stand(at)) < far * .9f), $"a hero {wide} wide does not get from the helm to {what}, with the bow to the {(side > 0 ? "right" : "left")}");
+            }
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator AtTheRail_TheLakesOwnGame_BringsInWhatLivesInTheSea()
+        {
+            yield return Begin(WeatherType.Sunny, 10);
+            yield return AtSea();
+            var voyage = SeaVoyage.Live;
+            var spot = voyage.Fishing.GetComponent<FishingSpot>();
+            string who = NpcShopHeroBagSellBridge.ResolveActiveHeroId();
+            var bag = HeroInventorySystem.Instance;
+            try
+            {
+                SeaSaveBridge.Now.sunsetDay = SeaSaveBridge.Day;
+                Put(voyage, new Vector2(45f, -7f));
+                Stand(voyage.Fishing.transform.position);
+                Assert.IsFalse(FishingAction.TryStartLakeCast(spot, out _), "one fishes with bare hands");
+                bag.TryAddItem(who, "FishingRod", 1);
+                bag.TryAddItem(who, FishingBaitUseBridge.BasicBaitId, 5);
+                ActiveFarmToolStore.SetEquipped("FishingRod");
+                yield return Until(() => spot.ShouldShowFishingPrompt, "F at the rail", 10f);
+
+                // A miss, the same fish once more, and it is in the bag, on a card and in the book.
+                SeaFishing.Next = SeaFish.Of("sea_crab");
+                Assert.IsTrue(FishingAction.TryStartLakeCast(spot, out string said), said);
+                Assert.IsTrue(FishingLakePlaySession.IsActive);
+                Assert.AreEqual(4, bag.CountItem(who, FishingBaitUseBridge.BasicBaitId));
+                yield return Until(() => Bites, "a bite");
+                Pull(false);
+                Assert.IsFalse(Bites);
+                yield return Until(() => Bites, "the same fish again");
+                Assert.AreEqual("sea_crab", voyage.Fishing.Hooked.Id);
+                Pull(true);
+                yield return Until(() => SeaCatchCard.IsOpen, "the card");
+                Assert.AreEqual(1, bag.CountItem(who, "sea_crab"));
+                Assert.AreEqual(1, SeaSaveBridge.Now.Fish.Times(SeaFish.Of("sea_crab")));
+                Assert.AreEqual(SeaFish.Of("sea_crab").About, SeaCatchCard.Words);
+                Assert.IsTrue(SeaNow.Free, "the small card holds the hero");
+                yield return Until(() => !SeaCatchCard.IsOpen && !FishingLakePlaySession.IsActive, "its end");
+
+                // One of the six special ones stops the clock for a scene of its own.
+                SeaFishing.Next = SeaFish.Of("sea_manta");
+                yield return Seconds(.5f);
+                Assert.IsTrue(FishingAction.TryStartLakeCast(spot, out said), said);
+                yield return Until(() => Bites, "the manta");
+                Pull(true);
+                yield return Until(() => SeaCatchScene.IsOpen, "its scene");
+                Assert.IsTrue(MenuPause.GameStandsStill && SeaNow.Telling);
+                for (int i = 0; i < 40 && SeaCatchScene.IsOpen; i++)
+                {
+                    SeaCatchScene.Turn();
+                    yield return null;
+                    yield return null;
+                }
+                yield return Until(() => SeaTalk.IsOpen, "the captain, who has seen it with his eyes shut", 10f);
+                for (int i = 0; i < 20 && SeaTalk.IsOpen; i++)
+                {
+                    SeaTalk.Press();
+                    yield return null;
+                }
+                yield return Until(() => SeaNow.Free && !SeaHands.Busy, "the hands free again", 10f);
+                Assert.AreEqual(2, SeaSaveBridge.Now.Fish.Known);
+
+                // The dice of the place: every bite here lives here, now, under this sky.
+                for (int i = 0; i < 60; i++)
+                {
+                    var fish = SeaFishRules.Pick(SeaForecast.Water(voyage.At, SeaSaveBridge.Now), 0f, () => UnityEngine.Random.value);
+                    Assert.IsTrue(fish.Bites(SeaForecast.Water(voyage.At, SeaSaveBridge.Now)), fish.Id);
+                }
+            }
+            finally
+            {
+                SeaFishing.Next = null;
+                SeaCatchScene.Close();
+                SeaTalk.Close();
+                ActiveFarmToolStore.ResetForTests();
+                EquipmentDurabilityStore.ClearForTests();
+                bag.ClearAllBags();
+            }
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheSmallMap_IsAChart_WithTheBoatOnIt_AndFogOverWhatIsFar()
+        {
+            yield return Begin(WeatherType.Sunny, 10);
+            yield return AtSea();
+            var voyage = SeaVoyage.Live;
+            var map = Object.FindFirstObjectByType<MiniMap>(FindObjectsInactive.Include);
+            yield return Until(() => map.Shown, "the chart", 10f);
+            Assert.IsTrue(map.Marks.Contains("map_lake"), string.Join(", ", map.Marks.Distinct()));
+            Assert.IsTrue(map.Marks.Contains("map_fish"), "no place with fish that are not in the book yet");
+            Put(voyage, Vector2.zero);
+            yield return Seconds(.2f);
+            Vector2 from = map.HeroOnMap;
+            Put(voyage, new Vector2(SeaMap.Painted.width * .25f, 0f));
+            yield return Seconds(.2f);
+            Assert.AreEqual(from.x + .25f, map.HeroOnMap.x, .03f, "a quarter of the sea is a quarter of the chart");
+            Assert.AreEqual(from.y, map.HeroOnMap.y, .02f);
+            Assert.IsFalse(map.Misty);
+            WeatherSystem.DebugForceWeatherGlobally(WeatherType.Foggy);
+            yield return Until(() => map.Misty, "fog over what is far on the chart", 10f);
         }
     }
 }

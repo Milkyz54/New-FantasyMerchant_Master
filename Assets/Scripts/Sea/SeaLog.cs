@@ -24,6 +24,12 @@ namespace FantasyMerchant.Sea
         public int sunsetDay;
         public int raidDay;
 
+        /// <summary>The Sea Book and Noland's purse (round 7B).</summary>
+        public SeaCatchLog fish = new();
+
+        /// <summary>Pearlmere (round 7B): how far the story has come, and what was bought there.</summary>
+        public Pearlmere.PearlLog pearl = new();
+
         public const int Current = 1;
 
         public Vector2 Boat
@@ -34,7 +40,16 @@ namespace FantasyMerchant.Sea
 
         public static SeaLog Start(int seed) => new() { version = Current, seed = seed, Boat = SeaMap.Start };
 
-        public SeaLog Copy() => (SeaLog)MemberwiseClone();
+        public SeaCatchLog Fish => fish ??= new SeaCatchLog();
+        public Pearlmere.PearlLog Pearl => pearl ??= new Pearlmere.PearlLog();
+
+        public SeaLog Copy()
+        {
+            var copy = (SeaLog)MemberwiseClone();
+            copy.fish = Fish.Copy();
+            copy.pearl = Pearl.Copy();
+            return copy;
+        }
 
         public bool Comes(int day) => SeaRules.Comes(seed, day);
 

@@ -147,7 +147,7 @@ namespace FantasyMerchant.Sea
         {
             if (age < (Brief ? .2f : WordsAfter)) return;
             typed += dt * (Brief ? 90f : 30f);
-            words.text = SeaWords.Interest.Substring(0, Mathf.Min(SeaWords.Interest.Length, (int)typed));
+            words.text = SeaTalk.Written(SeaWords.Interest, (int)typed);
         }
 
         /// <summary>E stays when it would have ended by itself, and turns away when one stayed.</summary>

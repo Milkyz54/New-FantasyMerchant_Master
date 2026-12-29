@@ -36,7 +36,7 @@ namespace FantasyMerchant.Sea
             new("lantern", "Lantern Rock", 20.5f, 26.5f, 11.5f, 5f),
             new("blossom", "Blossom Isle", -26.5f, 20f, 13.5f, 5.5f),
             new("teapot", "Teapot Isle", -5f, -5f, 10.5f, 4.6f),
-            new("cat", "Cat's Nap", 45f, 2.5f, 12f, 5f),
+            new("cat", "Cat’s Nap", 45f, 2.5f, 12f, 5f),
             new("coral", "Coral Crown", -34f, -18.5f, 11f, 5f),
             new("shoal", "Mermaid Shoal", 25f, -29f, 12.5f, 5f),
             new("ruin", "The Isle With No Name", 63f, 28f, 10f, 4.6f),

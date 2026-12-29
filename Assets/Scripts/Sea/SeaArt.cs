@@ -6,17 +6,18 @@ using UnityEngine;
 namespace FantasyMerchant.Sea
 {
     /// <summary>
-    /// The pictures only the open sea needs, the islands and the sunset. They are large, so they are read when the boat sails and let go
+    /// The pictures only the open sea needs: the islands, the sunset, the pages of the Sea Book. They are large, so they are read when the boat sails and let go
     /// when it is home; the boat itself is in the game's own sheets because it lies at the lake too.
     /// </summary>
     public static class SeaArt
     {
-        private const string Isles = "PixelArt/LongBlueIsles", Evening = "PixelArt/LongBlueSunset";
+        private const string Isles = "PixelArt/LongBlueIsles", Evening = "PixelArt/LongBlueSunset", Fish = "PixelArt/LongBlueFish", Joy = "PixelArt/LongBlueJoy";
         private static readonly Dictionary<string, Sprite> pictures = new();
 
         public static Sprite Get(string id)
         {
-            string sheet = id.StartsWith("sunset", System.StringComparison.Ordinal) ? Evening : Isles;
+            bool Of(string kind) => id.StartsWith(kind, System.StringComparison.Ordinal);
+            string sheet = Of("sunset") ? Evening : Of("big_") || Of("sea_") ? Fish : Of("joy_") ? Joy : Isles;
             if (pictures.TryGetValue(id, out var known) && known) return known;
             Read(sheet);
             return pictures.TryGetValue(id, out known) && known ? known : null;

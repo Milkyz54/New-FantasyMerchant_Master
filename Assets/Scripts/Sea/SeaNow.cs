@@ -2,6 +2,7 @@ using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Farm;
 using FantasyMerchant.Map;
+using FantasyMerchant.Pearlmere;
 using FantasyMerchant.UI;
 using UnityEngine;
 
@@ -30,14 +31,19 @@ namespace FantasyMerchant.Sea
 
         public static SkyKind Sky => WeatherSkyRules.Today(DailyCycleEnvironmentResolver.ResolveWeatherSystem(DailyCycleSystem.Instance));
 
-        public static bool Winter
+        public static SeasonType Season
         {
             get
             {
                 var seasons = DailyCycleEnvironmentResolver.ResolveSeasonSystem(DailyCycleSystem.Instance);
-                return seasons && seasons.CurrentSeason == SeasonType.Winter;
+                return seasons ? seasons.CurrentSeason : SeasonType.Summer;
             }
         }
+
+        public static bool Winter => Season == SeasonType.Winter;
+
+        /// <summary>How well the town's electricity works, 0 to 3.</summary>
+        public static int Power => Utilities.UtilitiesManager.Instance ? Utilities.UtilitiesManager.Instance.Electricity?.Tier ?? 0 : 0;
 
         /// <summary>A boss is on its way to the town or in it.</summary>
         public static bool Danger
@@ -53,11 +59,12 @@ namespace FantasyMerchant.Sea
             }
         }
 
-        /// <summary>The boat casts off, sails out or goes home, or the sun goes down over the rail: Esc and the other keys are the scene's.</summary>
-        public static bool Telling => SeaSunset.IsOpen || SeaDock.CastingOff || SeaVoyage.Live && SeaVoyage.Live.Telling;
+        /// <summary>The boat casts off, sails out or goes home, the sun goes down over the rail, a rare fish is held up or the Sea Book is read: Esc and the other keys are the scene's.</summary>
+        public static bool Telling => SeaSunset.IsOpen || SeaBook.IsOpen || SeaCatchScene.IsOpen || SeaDock.CastingOff || SeaVoyage.Live && SeaVoyage.Live.Telling ||
+            PearlStage.IsOpen || PearlTalk.IsOpen || PearlSong.IsOpen || PearlPanel.IsOpen || PearlCity.Live && PearlCity.Live.Telling;
 
         /// <summary>Nothing lies over the world, so its keys are the player's.</summary>
-        public static bool Free => !MenuPause.GameStandsStill && !SceneCurtain.Covers && !SeaTalk.IsOpen && !SeaBoardingPanel.IsOpen &&
+        public static bool Free => !MenuPause.GameStandsStill && !SceneCurtain.Covers && !SeaTalk.IsOpen && !SeaBoardingPanel.IsOpen && !SeaBook.IsOpen && !SeaCatchScene.IsOpen && !PearlStage.IsOpen && !PearlTalk.IsOpen && !PearlSong.IsOpen && !PearlPanel.IsOpen &&
             !OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys && !ErrorModalController.IsVisible;
     }
 }

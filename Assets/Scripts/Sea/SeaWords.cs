@@ -32,6 +32,67 @@ namespace FantasyMerchant.Sea
             Waves = "Waves {0}", FareLine = "100 G (way back included)", HomeLine = "22:00", Light = "Calm wind", Fresh = "Fresh wind", Strong = "Strong wind", Wild = "Wild wind",
             Nightpaw = "Nightpaw calls today, 14:00–17:00.", SailHome = "Sail home", HomeAsk = "Zzz… home already?… zzz.";
 
+        // ---- fishing over the rail (round 7B) -----------------------------------------------------------------------------------
+
+        public const string WhaleRoad = "The Whale Road", RedMargin = "Red Margin Waters", OpenWater = "Open water", WaterLine = "{0} · Waves {1}";
+
+        public const string FishHot = "Too hot to bite much.", FishSunny = "Clear water, calm fish.", FishCloudy = "Grey skies. They come up a little.",
+            FishRain = "Rain brings them up.", FishDownpour = "Heavy rain: more rare ones, and a wild bar.", FishStorm = "A storm! Rare ones are up, if you can hold the rod.",
+            FishFog = "Fog. Something shines down there.", FishWind = "Strong wind. The bar sways with the boat.", FishCold = "Cold water. They take their time.";
+
+        public const string Special = "Special Catch!", New = "New in the Sea Book", Record = "Longest yet!", Long = "{0} cm", Longest = "Longest {0} cm", Times = "Caught {0}",
+            Pays = "Noland pays {0} G", GoOn = "Go on", Litter = "Litter. Noland trades ten for bait.", Tomorrow = "It says: tomorrow, {0}.",
+            HoldUp = "[You hold it up. The fish looks proud of you.]", WellDone = "Zzz… well done… zzz… wrong button, though.";
+
+        public const string Book = "Sea Book", ReadBook = "Read the Sea Book", BookCount = "Sea Book {0} of {1}", NotMet = "Not met yet";
+
+        public const string PurseLeft = "Noland has {0} G left until the next tide.", PurseEmpty = "“The money comes in with the tide.”", Traded = "Noland gives you 1 {0}.",
+            Trade = "Trade", KelpTrade = "3 Ribbon Kelp", KelpTradeLine = "for 1 Silver Bait", LitterTrade = "10 pieces of litter", LitterTradeLine = "for 1 Basic Bait · {0} in the bag";
+
+        public static string TierName(SeaTier tier) => tier switch
+        {
+            SeaTier.Uncommon => "Uncommon", SeaTier.Rare => "Rare", SeaTier.Special => "Special", SeaTier.Trash => "Litter", _ => "Common",
+        };
+
+        /// <summary>What the receipt fish has written on it, one line a fish.</summary>
+        public static readonly string[] ReceiptLines =
+        {
+            "ONE MINUTE. PAID IN FULL.",
+            "TIME OF SALE: 20:59.",
+            "ONE BLANK PAGE. BUYER: [illegible]",
+            "BUYER WORE SOMETHING POINTED.",
+            "CUSTOMER KNOCKED TWICE.",
+            "NO RETURNS. THANK YOU. PLEASE FORGET US.",
+        };
+
+        /// <summary>The letters in the isopod's bag. The last one is addressed to the player.</summary>
+        public static readonly string[] Letters =
+        {
+            "“Whoever moved the moon: please put it back where it was.”",
+            "“Dear Mother, the sea bed is softer than ours. Send socks.”",
+            "“Sir, your ship is parked on my garden. It has been forty years.”",
+            "“To the bakery on the old street: one loaf, please. I will wait.”",
+            "“To the lighthouse: stop winking. I am married.”",
+            "“Dear sister, I looked for your street. It was gone. I looked again.”",
+            "“To the captain: you are asleep. This can wait.”",
+            "“To the one who went down first: there is always bread now.”",
+        };
+
+        /// <summary>What Old Uncle Coelacanth remembers, in turn.</summary>
+        public static readonly string[] Uncle =
+        {
+            "“There was a town down there, grandchild. It had eleven bakers.”",
+            "“The mer-folk came up on market days, grandchild. They paid in songs.”",
+            "“Then somebody wrote something down, grandchild. That is how it goes.”",
+        };
+
+        public static string SkyName(Environment.SkyKind sky) => sky switch
+        {
+            Environment.SkyKind.Hot => "great heat", Environment.SkyKind.Cloudy => "clouds", Environment.SkyKind.Drizzle => "drizzle", Environment.SkyKind.Rain => "rain",
+            Environment.SkyKind.HeavyRain => "heavy rain", Environment.SkyKind.Storm => "a storm", Environment.SkyKind.ThinFog or Environment.SkyKind.ThickFog => "fog",
+            Environment.SkyKind.Cool => "a strong wind", Environment.SkyKind.Cold => "frost", Environment.SkyKind.LightSnow or Environment.SkyKind.HeavySnow => "snow", _ => "sun",
+        };
+
         /// <summary>The wind as the boarding card names it.</summary>
         public static string WindName(int waves) => waves switch { >= 4 => Wild, 3 => Strong, 2 => Fresh, _ => Light };
     }

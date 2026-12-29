@@ -40,3 +40,146 @@ Fresh wind|清风|ลมปานกลาง|시원한 바람|さわやかな�
 Strong wind|强风|ลมแรง|강한 바람|強い風|Viento fuerte|Сильный|Hard|Stark
 Wild wind|狂风|ลมแรงจัด|거센 바람|荒れた風|Viento salvaje|Штормовой|Woest|Stürmisch
 Nightpaw calls today, 14:00–17:00.|夜爪今天 14:00–17:00 来访。|ไนต์พอว์จะมาวันนี้ 14:00–17:00|오늘 14:00–17:00에 나이트포가 옵니다.|ナイトポーが今日14:00～17:00に来ます。|Nightpaw viene hoy, 14:00–17:00.|Сегодня с 14:00 до 17:00 придёт Найтпоу.|Nightpaw komt vandaag, 14:00–17:00.|Nightpaw kommt heute, 14:00–17:00 Uhr.
+# ---- fishing over the rail (round 7B): SeaWords.cs, SeaFish.cs. The names of the fish are the ones of ItemDB.json.
+The Whale Road|鲸之路|เส้นทางวาฬ|고래길|クジラの道|La Ruta de las Ballenas|Китовый путь|De Walvisweg|Die Walstraße
+Lantern Rock|灯笼岩|โขดหินโคมไฟ|등불바위|ランタン岩|Roca del Farol|Фонарная скала|Lantaarnrots|Laternenfels
+Coral Crown|珊瑚冠|มงกุฎปะการัง|산호 왕관|サンゴの冠|Corona de Coral|Коралловый Венец|Koraalkroon|Korallenkrone
+Mermaid Shoal|人鱼浅滩|สันดอนนางเงือก|인어 여울|人魚の浅瀬|Bajío de las Sirenas|Русалочья отмель|Zeemeerminnenbank|Meerjungfrauenbank
+The Isle With No Name|无名岛|เกาะไร้ชื่อ|이름 없는 섬|名もなき島|La Isla Sin Nombre|Остров без названия|Het Eiland Zonder Naam|Die Insel ohne Namen
+Red Margin Waters|红边海域|น่านน้ำขอบแดง|붉은 여백의 바다|赤い余白の海|Aguas del Margen Rojo|Воды Красных Полей|De Rode Marge|Gewässer am Roten Rand
+Open water|开阔海面|ทะเลเปิด|먼바다|沖合|Mar abierto|Открытое море|Open zee|Offenes Meer
+{0} · Waves {1}|{0} · 海浪 {1}|{0} · คลื่น {1}|{0} · 파도 {1}|{0} · 波 {1}|{0} · Olas {1}|{0} · Волны {1}|{0} · Golven {1}|{0} · Wellen {1}
+Too hot to bite much.|太热了，鱼不太咬钩。|ร้อนเกินไป ปลาไม่ค่อยกินเบ็ด|너무 더워서 잘 물지 않아요.|暑すぎて、あまり食いつかない。|Demasiado calor: pican poco.|Слишком жарко, клюёт плохо.|Te warm, ze bijten nauwelijks.|Zu heiß, sie beißen kaum.
+Clear water, calm fish.|水清，鱼静。|น้ำใส ปลาใจเย็น|맑은 물, 느긋한 물고기.|澄んだ水、のんびりした魚。|Agua clara, peces tranquilos.|Вода чистая, рыба спокойная.|Helder water, kalme vissen.|Klares Wasser, ruhige Fische.
+Grey skies. They come up a little.|天色灰蒙，鱼儿浮上来一点。|ฟ้าครึ้ม ปลาลอยขึ้นมานิดหน่อย|흐린 하늘. 물고기가 조금 올라와요.|曇り空。魚が少し上がってくる。|Cielo gris. Suben un poco.|Небо серое. Рыба немного поднимается.|Grijze lucht. Ze komen wat omhoog.|Grauer Himmel. Sie kommen etwas herauf.
+Rain brings them up.|雨把鱼引上来了。|ฝนชวนปลาขึ้นมา|비가 물고기를 불러올려요.|雨が魚を呼んでいる。|La lluvia los hace subir.|Дождь поднимает рыбу.|Regen lokt ze omhoog.|Regen lockt sie herauf.
+Heavy rain: more rare ones, and a wild bar.|大雨：稀有鱼更多，绿条也更乱跑。|ฝนหนัก ปลาหายากเยอะขึ้น แต่แถบแกว่งแรง|폭우: 희귀한 물고기가 늘지만 막대도 거칠어요.|大雨。レアな魚が増えるが、バーも暴れる。|Lluvia fuerte: más peces raros y una barra alocada.|Ливень: редких рыб больше, но шкала скачет.|Zware regen: meer zeldzame vissen, en een wilde balk.|Starker Regen: mehr seltene Fische und ein wilder Balken.
+A storm! Rare ones are up, if you can hold the rod.|暴风雨！稀有鱼上来了，就看你握不握得住鱼竿。|พายุ! ปลาหายากขึ้นมาแล้ว ถ้าจับคันเบ็ดไหวนะ|폭풍이다! 희귀한 물고기가 올라왔어요. 낚싯대만 붙들 수 있다면요.|嵐だ！レアな魚が来ている。竿を握っていられるなら。|¡Tormenta! Los raros han subido, si aguantas la caña.|Шторм! Редкие рыбы наверху, удержать бы удочку.|Storm! De zeldzame zijn boven, als je de hengel houdt.|Sturm! Die seltenen sind oben, wenn du die Rute halten kannst.
+Fog. Something shines down there.|起雾了。底下有什么在发光。|หมอกลง มีอะไรส่องแสงอยู่ข้างล่าง|안개. 저 아래서 뭔가 빛나요.|霧だ。下で何かが光っている。|Niebla. Algo brilla ahí abajo.|Туман. Внизу что-то светится.|Mist. Daar beneden glinstert iets.|Nebel. Da unten leuchtet etwas.
+Strong wind. The bar sways with the boat.|风大，绿条跟着船摇晃。|ลมแรง แถบแกว่งไปตามเรือ|강풍. 막대가 배와 함께 흔들려요.|強い風。バーが船と一緒に揺れる。|Viento fuerte. La barra se mece con el barco.|Сильный ветер. Шкала качается вместе с лодкой.|Harde wind. De balk zwaait mee met de boot.|Starker Wind. Der Balken schwankt mit dem Boot.
+Cold water. They take their time.|水冷，鱼儿慢吞吞。|น้ำเย็น ปลาไม่รีบเลย|차가운 물. 물고기들이 느긋해요.|冷たい水。魚ものんびりだ。|Agua fría. Se toman su tiempo.|Вода холодная. Рыба не торопится.|Koud water. Ze nemen de tijd.|Kaltes Wasser. Sie lassen sich Zeit.
+Special Catch!|特别收获！|ตัวพิเศษ!|특별한 수확!|とくべつな一匹！|¡Captura especial!|Особый улов!|Bijzondere vangst!|Besonderer Fang!
+New in the Sea Book|海之书新增|หน้าใหม่ในสมุดทะเล|바다 책에 새로 기록|海の本に新登場|Nuevo en el Libro del Mar|Новое в Морской книге|Nieuw in het Zeeboek|Neu im Meerbuch
+Longest yet!|目前最长！|ยาวที่สุดเท่าที่เคย!|지금까지 중 최장!|自己最長！|¡Récord de longitud!|Рекордная длина!|Langste tot nu toe!|Der längste bisher!
+{0} cm|{0} 厘米|{0} ซม.|{0}cm|{0} cm|{0} cm|{0} см|{0} cm|{0} cm
+Longest {0} cm|最长 {0} 厘米|ยาวสุด {0} ซม.|최장 {0}cm|最長 {0} cm|Récord: {0} cm|Рекорд: {0} см|Langste: {0} cm|Längster: {0} cm
+Caught {0}|钓到 {0} 条|จับได้ {0} ตัว|{0}마리 잡음|釣った数 {0}|Pescados: {0}|Поймано: {0}|Gevangen: {0}|Gefangen: {0}
+Noland pays {0} G|Noland 出价 {0} G|Noland ให้ราคา {0} G|Noland 매입가 {0} G|Nolandの買値 {0} G|Noland paga {0} G|Noland платит {0} G|Noland betaalt {0} G|Noland zahlt {0} G
+Litter. Noland trades ten for bait.|垃圾。攒十件可以找 Noland 换鱼饵。|ขยะ สิบชิ้นแลกเหยื่อกับ Noland ได้|쓰레기. 열 개면 Noland가 미끼로 바꿔 줘요.|ゴミだ。10個でNolandがエサと交換してくれる。|Basura. Noland cambia diez por cebo.|Мусор. Десять штук Noland меняет на наживку.|Afval. Noland ruilt tien stuks voor aas.|Müll. Noland tauscht zehn Stück gegen Köder.
+It says: tomorrow, {0}.|它说：明天，{0}。|มันบอกว่า พรุ่งนี้ {0}|물고기 말로는, 내일은 {0}.|魚のお告げ：明日は{0}。|Dice: mañana, {0}.|Она говорит: завтра — {0}.|Hij zegt: morgen {0}.|Er sagt: morgen {0}.
+[You hold it up. The fish looks proud of you.]|[你把它举了起来。鱼看上去为你骄傲。]|[คุณชูมันขึ้น ปลาดูภูมิใจในตัวคุณ]|[당신이 번쩍 들어 올린다. 물고기가 당신을 자랑스러워하는 눈치다.]|[高くかかげた。魚がなぜか誇らしげにこちらを見ている。]|[La levantas. El pez parece orgulloso de ti.]|[Вы поднимаете улов. Рыба, кажется, вами гордится.]|[Je houdt hem omhoog. De vis kijkt trots naar je.]|[Du hältst ihn hoch. Der Fisch sieht stolz auf dich aus.]
+Zzz… well done… zzz… wrong button, though.|呼噜……干得好……呼噜……不过按错键了。|คร่อก… เก่งมาก… คร่อก… แต่กดผิดปุ่มนะ|쿨쿨… 잘했어… 쿨쿨… 버튼은 틀렸지만.|ぐう……よくやった……ぐう……ボタンは違ったがな。|Zzz… bien hecho… zzz… aunque era otro botón.|Хр-р… молодец… хр-р… только кнопка не та.|Zzz… goed gedaan… zzz… wel de verkeerde knop.|Zzz… gut gemacht… zzz… war aber der falsche Knopf.
+Sea Book|海之书|สมุดทะเล|바다 책|海の本|Libro del Mar|Морская книга|Zeeboek|Meerbuch
+Read the Sea Book|翻看海之书|อ่านสมุดทะเล|바다 책 읽기|海の本を読む|Leer el Libro del Mar|Читать Морскую книгу|Lees het Zeeboek|Meerbuch lesen
+Sea Book {0} of {1}|海之书 {0}/{1}|สมุดทะเล {0} จาก {1}|바다 책 {0}/{1}|海の本 {0}/{1}|Libro del Mar: {0} de {1}|Морская книга: {0} из {1}|Zeeboek: {0} van {1}|Meerbuch: {0} von {1}
+Noland has {0} G left until the next tide.|到下次涨潮前，Noland 还剩 {0} G。|Noland เหลือเงิน {0} G จนถึงน้ำขึ้นรอบหน้า|다음 밀물까지 Noland에게 {0} G 남았어요.|次の潮まで、Nolandの手持ちは残り{0} G。|A Noland le quedan {0} G hasta la próxima marea.|До следующего прилива у Noland осталось {0} G.|Noland heeft nog {0} G tot het volgende tij.|Noland hat noch {0} G bis zur nächsten Flut.
+“The money comes in with the tide.”|“钱是跟着潮水来的。”|“เงินมากับน้ำขึ้น”|“돈은 밀물 따라 들어오지.”|「金は潮と一緒に来るのさ。」|«El dinero llega con la marea.»|«Деньги приходят с приливом.»|“Het geld komt met het tij.”|„Das Geld kommt mit der Flut.“
+Noland gives you 1 {0}.|Noland 给了你 1 个{0}。|Noland ให้{0} 1 ชิ้น|Noland가 {0} 1개를 줬어요.|Nolandから{0}を1個もらった。|Noland te da 1 {0}.|Noland даёт вам: {0}, 1 шт.|Noland geeft je 1 {0}.|Noland gibt dir 1 {0}.
+Trade|交换|แลก|교환|交換|Cambiar|Обменять|Ruilen|Tauschen
+3 Ribbon Kelp|丝带海带 3 根|สาหร่ายริบบิ้น 3 เส้น|리본 다시마 3개|リボンコンブ 3本|3 algas de cinta|Ленточная ламинария, 3 шт.|3 stuks lintwier|3 Bandtang
+for 1 Silver Bait|换 1 个银鱼饵|แลกเหยื่อเงิน 1 ชิ้น|은 미끼 1개와 교환|銀のエサ1個と交換|por 1 cebo de plata|за 1 серебряную наживку|voor 1 zilveren aas|für 1 Silberköder
+10 pieces of litter|10 件垃圾|ขยะ 10 ชิ้น|쓰레기 10개|ゴミ 10個|10 piezas de basura|Мусор, 10 шт.|10 stuks afval|10 Stück Müll
+for 1 Basic Bait · {0} in the bag|换 1 个普通鱼饵 · 背包里有 {0} 件|แลกเหยื่อธรรมดา 1 ชิ้น · ในกระเป๋ามี {0}|기본 미끼 1개와 교환 · 가방에 {0}개|普通のエサ1個と交換 · かばんに{0}個|por 1 cebo básico · {0} en la bolsa|за 1 простую наживку · в сумке {0}|voor 1 gewoon aas · {0} in de tas|für 1 einfachen Köder · {0} in der Tasche
+Special|特别|พิเศษ|특별|スペシャル|Especial|Особый|Bijzonder|Besonders
+Litter|垃圾|ขยะ|쓰레기|ゴミ|Basura|Мусор|Afval|Müll
+ONE MINUTE. PAID IN FULL.|一分钟。已付清。|หนึ่งนาที จ่ายครบแล้ว|1분. 전액 지불됨.|1分。全額支払い済み。|UN MINUTO. PAGADO POR COMPLETO.|ОДНА МИНУТА. ОПЛАЧЕНО ПОЛНОСТЬЮ.|ÉÉN MINUUT. VOLLEDIG BETAALD.|EINE MINUTE. VOLLSTÄNDIG BEZAHLT.
+TIME OF SALE: 20:59.|交易时间：20:59。|เวลาขาย: 20:59|판매 시각: 20:59.|販売時刻：20:59。|HORA DE VENTA: 20:59.|ВРЕМЯ ПРОДАЖИ: 20:59.|TIJD VAN VERKOOP: 20:59.|VERKAUFSZEIT: 20:59.
+ONE BLANK PAGE. BUYER: [illegible]|空白纸一页。买家：[无法辨认]|กระดาษเปล่าหนึ่งหน้า ผู้ซื้อ: [อ่านไม่ออก]|빈 종이 한 장. 구매자: [판독 불가]|白紙1枚。購入者：[判読不能]|UNA PÁGINA EN BLANCO. COMPRADOR: [ilegible]|ОДНА ПУСТАЯ СТРАНИЦА. ПОКУПАТЕЛЬ: [неразборчиво]|ÉÉN LEGE BLADZIJDE. KOPER: [onleesbaar]|EINE LEERE SEITE. KÄUFER: [unleserlich]
+BUYER WORE SOMETHING POINTED.|买家头上戴着尖尖的东西。|ผู้ซื้อสวมอะไรแหลมๆ|구매자는 뾰족한 것을 쓰고 있었음.|購入者はとがった物をかぶっていた。|QUIEN COMPRÓ LLEVABA ALGO PUNTIAGUDO.|НА ПОКУПАТЕЛЕ БЫЛО ЧТО-ТО ОСТРОЕ.|DE KOPER DROEG IETS MET PUNTEN.|DER KÄUFER TRUG ETWAS SPITZES.
+CUSTOMER KNOCKED TWICE.|顾客敲了两下门。|ลูกค้าเคาะสองครั้ง|손님은 두 번 두드렸음.|客は二度ノックした。|LLAMARON DOS VECES.|КЛИЕНТ ПОСТУЧАЛ ДВАЖДЫ.|KLANT KLOPTE TWEE KEER.|KUNDE KLOPFTE ZWEIMAL.
+NO RETURNS. THANK YOU. PLEASE FORGET US.|概不退货。谢谢惠顾。请忘记我们。|ไม่รับคืน ขอบคุณ โปรดลืมเราไปเถอะ|반품 불가. 감사합니다. 저희를 잊어 주세요.|返品不可。ありがとうございました。どうか忘れてください。|SIN DEVOLUCIONES. GRACIAS. POR FAVOR, OLVÍDENOS.|ВОЗВРАТА НЕТ. СПАСИБО. ПОЖАЛУЙСТА, ЗАБУДЬТЕ НАС.|NIET RETOUR. DANK U. VERGEET ONS ALSTUBLIEFT.|KEINE RÜCKGABE. DANKE. BITTE VERGESSEN SIE UNS.
+“Whoever moved the moon: please put it back where it was.”|“致挪动月亮的人：请把它放回原处。”|“ถึงใครก็ตามที่ย้ายดวงจันทร์ กรุณาเอากลับไปไว้ที่เดิม”|“달을 옮기신 분께: 제자리에 돌려놓아 주세요.”|「月を動かした方へ。元の場所に戻してください。」|«A quien movió la luna: por favor, póngala donde estaba.»|«Тому, кто передвинул луну: верните её, пожалуйста, на место.»|“Aan wie de maan heeft verschoven: zet hem alsjeblieft terug.”|„An alle, die den Mond verschoben haben: bitte zurückstellen.“
+“Dear Mother, the sea bed is softer than ours. Send socks.”|“亲爱的妈妈，海床比我们家的床软。请寄袜子来。”|“แม่ที่รัก ก้นทะเลนุ่มกว่าเตียงที่บ้าน ส่งถุงเท้ามาด้วย”|“어머니께. 바다 밑은 우리 집 잠자리보다 푹신해요. 양말 좀 보내 주세요.”|「お母さんへ。海の底はうちの寝床よりふかふかです。靴下を送ってください。」|«Querida madre: el lecho del mar es más blando que el nuestro. Manda calcetines.»|«Дорогая мама, морское дно мягче нашей постели. Пришли носки.»|“Lieve moeder, het zeebed is zachter dan dat van ons. Stuur sokken.”|„Liebe Mutter, das Meeresbett ist weicher als unseres. Schick Socken.“
+“Sir, your ship is parked on my garden. It has been forty years.”|“先生，您的船停在我的花园里。已经四十年了。”|“ท่านครับ เรือของท่านจอดทับสวนผมอยู่ สี่สิบปีแล้ว”|“선생님, 배가 제 정원에 주차되어 있습니다. 사십 년째입니다.”|「拝啓、あなたの船が私の庭に停まっています。もう四十年になります。」|«Señor, su barco está aparcado en mi jardín. Ya van cuarenta años.»|«Сударь, ваш корабль стоит в моём саду. Уже сорок лет.»|“Meneer, uw schip staat in mijn tuin geparkeerd. Al veertig jaar.”|„Mein Herr, Ihr Schiff parkt in meinem Garten. Seit vierzig Jahren.“
+“To the bakery on the old street: one loaf, please. I will wait.”|“致老街面包店：请给我一条面包。我可以等。”|“ถึงร้านขนมปังบนถนนเก่า ขอขนมปังหนึ่งก้อน ฉันรอได้”|“옛 거리의 빵집에: 빵 한 덩이 부탁해요. 기다릴게요.”|「古い通りのパン屋さんへ。パンを一つください。待っています。」|«A la panadería de la calle vieja: una hogaza, por favor. Esperaré.»|«Пекарне на старой улице: одну буханку, пожалуйста. Я подожду.»|“Aan de bakkerij in de oude straat: één brood, alsjeblieft. Ik wacht wel.”|„An die Bäckerei in der alten Straße: ein Brot, bitte. Ich warte.“
+“To the lighthouse: stop winking. I am married.”|“致灯塔：别再眨眼了。我结婚了。”|“ถึงประภาคาร เลิกขยิบตาได้แล้ว ฉันแต่งงานแล้ว”|“등대에게: 윙크 그만하세요. 저 결혼했어요.”|「灯台さんへ。ウインクはやめてください。もう結婚しています。」|«Al faro: deja de guiñar. Ya tengo pareja.»|«Маяку: хватит подмигивать. У меня семья.»|“Aan de vuurtoren: stop met knipogen. Ik ben getrouwd.”|„An den Leuchtturm: Hör auf zu zwinkern. Ich bin verheiratet.“
+“Dear sister, I looked for your street. It was gone. I looked again.”|“亲爱的妹妹，我去找过你的街。它不见了。我又找了一遍。”|“ถึงน้องสาวที่รัก พี่ไปหาถนนของเธอ มันหายไปแล้ว พี่หาอีกรอบ”|“사랑하는 동생에게. 네가 살던 거리를 찾아갔어. 없어졌더라. 또 찾아봤어.”|「妹へ。あなたの通りを探しました。なくなっていました。もう一度探しました。」|«Querida hermana: busqué tu calle. Ya no estaba. Volví a buscar.»|«Дорогая сестра, я искала твою улицу. Её не было. Я искала снова.»|“Lieve zus, ik heb je straat gezocht. Ze was weg. Ik zocht opnieuw.”|„Liebe Schwester, ich habe deine Straße gesucht. Sie war fort. Ich habe noch einmal gesucht.“
+“To the captain: you are asleep. This can wait.”|“致船长：您睡着了。这事不急。”|“ถึงกัปตัน คุณหลับอยู่ ไว้ทีหลังก็ได้”|“선장님께: 주무시네요. 급한 일은 아닙니다.”|「船長へ。寝ていらっしゃいますね。急ぎません。」|«Al capitán: está usted dormido. Esto puede esperar.»|«Капитану: вы спите. Это подождёт.»|“Aan de kapitein: u slaapt. Dit kan wachten.”|„An den Kapitän: Sie schlafen. Das kann warten.“
+“To the one who went down first: there is always bread now.”|“致第一个下去的人：现在这里总有面包。”|“ถึงคนที่ลงไปก่อนใคร ตอนนี้มีขนมปังทุกวันแล้ว”|“맨 먼저 내려간 분께: 이제 빵은 늘 있어요.”|「いちばん先に下りていった人へ。今はいつでもパンがあります。」|«A quien bajó primero: ahora siempre hay pan.»|«Тому, кто спустился первым: теперь здесь всегда есть хлеб.»|“Aan wie als eerste naar beneden ging: er is nu altijd brood.”|„An die Person, die zuerst hinunterging: Es gibt jetzt immer Brot.“
+“There was a town down there, grandchild. It had eleven bakers.”|“孙儿，下面曾有一座小镇，有十一位面包师。”|“ข้างล่างเคยมีเมืองอยู่นะหลาน มีคนทำขนมปังสิบเอ็ดคน”|“저 아래엔 마을이 있었단다, 손주야. 빵장수가 열한 명이었지.”|「あの下には町があったんじゃよ、孫や。パン屋が十一人もおった。」|«Allá abajo había un pueblo, criatura. Tenía once panaderos.»|«Там внизу был городок, дитя. В нём было одиннадцать пекарей.»|“Daar beneden lag een stadje, kleinkind. Het had elf bakkers.”|„Da unten lag eine Stadt, Enkelkind. Sie hatte elf Bäcker.“
+“The mer-folk came up on market days, grandchild. They paid in songs.”|“孙儿，赶集的日子人鱼会上来。他们用歌付钱。”|“วันตลาดนัดชาวเงือกจะขึ้นมานะหลาน พวกเขาจ่ายเป็นเพลง”|“장날이면 인어들이 올라왔단다, 손주야. 값은 노래로 치렀지.”|「市の日には人魚たちが上がってきたんじゃ、孫や。歌で払っておったよ。」|«Los días de mercado subía la gente del mar, criatura. Pagaban con canciones.»|«В базарные дни поднимался морской народ, дитя. Платили песнями.»|“Op marktdagen kwam het meervolk boven, kleinkind. Ze betaalden met liedjes.”|„An Markttagen kam das Meervolk herauf, Enkelkind. Es zahlte mit Liedern.“
+“Then somebody wrote something down, grandchild. That is how it goes.”|“孙儿，后来有人写下了些什么。世事就是这样。”|“แล้วก็มีใครบางคนเขียนอะไรลงไปนะหลาน เรื่องมันก็เป็นแบบนี้แหละ”|“그러다 누군가 무언가를 적었단다, 손주야. 일이란 다 그런 거지.”|「それから誰かが何かを書いたんじゃ、孫や。世の中そういうものじゃよ。」|«Luego alguien escribió algo, criatura. Así son las cosas.»|«Потом кто-то что-то записал, дитя. Так оно и бывает.»|“Toen schreef iemand iets op, kleinkind. Zo gaat dat.”|„Dann schrieb jemand etwas auf, Enkelkind. So geht das.“
+great heat|酷热|ร้อนจัด|무더위|猛暑|mucho calor|сильная жара|grote hitte|große Hitze
+clouds|多云|เมฆมาก|구름|くもり|nubes|облака|wolken|Wolken
+drizzle|毛毛雨|ฝนปรอย|이슬비|小雨|llovizna|морось|motregen|Nieselregen
+rain|下雨|ฝนตก|비|雨|lluvia|дождь|regen|Regen
+heavy rain|大雨|ฝนตกหนัก|폭우|大雨|lluvia fuerte|ливень|zware regen|starker Regen
+a storm|暴风雨|พายุ|폭풍|嵐|tormenta|шторм|storm|Sturm
+fog|有雾|หมอก|안개|霧|niebla|туман|mist|Nebel
+a strong wind|大风|ลมแรง|강풍|強い風|viento fuerte|сильный ветер|harde wind|starker Wind
+frost|霜冻|น้ำค้างแข็ง|서리|冷え込み|heladas|мороз|vorst|Frost
+snow|下雪|หิมะ|눈|雪|nieve|снег|sneeuw|Schnee
+sun|晴天|แดด|맑음|晴れ|sol|солнце|zon|Sonne
+Ribbon Kelp|丝带海带|สาหร่ายริบบิ้น|리본 다시마|リボンコンブ|Alga de cinta|Ленточная ламинария|Lintwier|Bandtang
+Everywhere|到处都有|ทุกที่|어디서나|どこでも|En todas partes|Повсюду|Overal|Überall
+It tied the bow itself.|蝴蝶结是它自己系的。|มันผูกโบเอง|리본은 스스로 묶었다.|リボンは自分で結んだ。|El lazo se lo hizo sola.|Бант она завязала сама.|Het heeft de strik zelf gelegd.|Die Schleife hat er selbst gebunden.
+Lantern Shrimp|提灯虾|กุ้งถือโคม|등불새우|ちょうちんエビ|Gamba farolera|Креветка с фонариком|Lantaarngarnaal|Laternengarnele
+Coral Crown, at night|珊瑚冠，夜晚|มงกุฎปะการัง ตอนกลางคืน|산호 왕관, 밤|サンゴの冠、夜|Corona de Coral, de noche|Коралловый Венец, ночью|Koraalkroon, in de nacht|Korallenkrone, bei Nacht
+Carries a light. Afraid of the dark.|提着灯，却怕黑。|ถือโคม เพราะกลัวความมืด|등불을 들고 다닌다. 어둠이 무서워서.|明かりを持っている。暗いのがこわい。|Lleva una luz. Le da miedo la oscuridad.|Носит фонарик. Боится темноты.|Draagt een lichtje. Is bang in het donker.|Trägt ein Licht. Hat Angst im Dunkeln.
+Tin Sardine|铁罐沙丁鱼|ปลากระป๋องฝึกหัด|깡통 정어리|ブリキイワシ|Sardina de lata|Жестяная сардина|Bliksardientje|Blechsardine
+Not in the tin yet. Practising.|还没进罐头，正在练习。|ยังไม่ได้เข้ากระป๋อง กำลังฝึกอยู่|아직 깡통에 안 들어갔다. 연습 중.|まだ缶には入っていない。練習中。|Aún no está en la lata. Practica.|Ещё не в банке. Тренируется.|Nog niet in het blik. Aan het oefenen.|Noch nicht in der Dose. Übt schon mal.
+Button Jelly|纽扣水母|แมงกะพรุนกระดุม|단추해파리|ボタンクラゲ|Medusa botón|Медуза-пуговица|Knoopkwal|Knopfqualle
+At night, in calm water|夜晚，风平浪静时|ตอนกลางคืน น้ำนิ่ง|밤, 잔잔한 물|夜、静かな海|De noche, en aguas tranquilas|Ночью, в тихой воде|Bij nacht, in kalm water|Nachts, bei ruhiger See
+Comes undone a lot.|老是松开。|หลุดบ่อยมาก|자주 풀린다.|よくはずれる。|Se desabrocha mucho.|Часто расстёгивается.|Schiet vaak los.|Geht oft auf.
+Pebble Squid|卵石鱿鱼|หมึกก้อนกรวด|조약돌오징어|小石イカ|Calamar guijarro|Кальмар-галечник|Kiezelinktvis|Kieselkalmar
+On rainy days|下雨天|วันฝนตก|비 오는 날|雨の日|En días de lluvia|В дождливые дни|Op regenachtige dagen|An Regentagen
+Collects pebbles. Has a favourite.|收集小石子。有一颗最爱的。|สะสมก้อนกรวด มีก้อนโปรดด้วย|조약돌을 모은다. 제일 아끼는 게 있다.|小石を集めている。お気に入りがある。|Colecciona guijarros. Tiene uno favorito.|Собирает камешки. Есть любимый.|Verzamelt kiezels. Heeft een lievelingssteen.|Sammelt Kiesel. Hat einen Lieblingsstein.
+Grumble Crab|牢骚蟹|ปูขี้บ่น|투덜게|ぼやきガニ|Cangrejo gruñón|Краб-ворчун|Mopperkrab|Murrkrabbe
+Cat’s Nap|猫眠岛|เกาะแมวนอน|고양이 낮잠섬|ネコのひるね島|La Siesta del Gato|Кошачий Сон|Kattendutje|Katzenschlaf
+Has complained about the waves since breakfast.|从早饭起就在抱怨海浪。|บ่นเรื่องคลื่นมาตั้งแต่เช้า|아침부터 파도 불평 중이다.|朝ごはんからずっと波の文句を言っている。|Lleva desde el desayuno quejándose de las olas.|С завтрака жалуется на волны.|Klaagt al sinds het ontbijt over de golven.|Beschwert sich seit dem Frühstück über die Wellen.
+Candy Seahorse|糖果海马|ม้าน้ำลูกกวาด|사탕해마|キャンディタツノオトシゴ|Caballito caramelo|Карамельный конёк|Snoepzeepaardje|Zuckerseepferdchen
+Blossom Isle|花开岛|เกาะดอกไม้บาน|꽃섬|花の島|Isla Flor|Цветущий остров|Bloeseneiland|Blüteninsel
+They sleep holding tails, so nobody floats off.|睡觉时互相勾着尾巴，免得谁漂走。|นอนเกี่ยวหางกันไว้ จะได้ไม่มีใครลอยหาย|꼬리를 맞잡고 잔다. 아무도 떠내려가지 않게.|しっぽをつないで眠る。誰も流されないように。|Duermen cogidos de la cola para que nadie se vaya flotando.|Спят, держась хвостами, чтобы никого не унесло.|Ze slapen staart in staart, zodat niemand wegdrijft.|Sie schlafen Schwanz an Schwanz, damit keiner wegtreibt.
+Inkcap Octopus|墨伞章鱼|หมึกหมวกเห็ด|먹물버섯문어|スミガサダコ|Pulpo sombrerillo|Осьминог в шляпке|Inktzwamoctopus|Tintlingskrake
+Inks when it is shy. It is shy.|害羞就喷墨。它很害羞。|เขินแล้วพ่นหมึก และมันขี้เขิน|부끄러우면 먹물을 뿜는다. 부끄럼쟁이다.|照れるとスミを吐く。照れ屋だ。|Echa tinta cuando le da vergüenza. Es muy vergonzoso.|От смущения пускает чернила. Очень смущается.|Spuit inkt als hij verlegen is. Hij is verlegen.|Spritzt Tinte, wenn er sich geniert. Er geniert sich.
+Moon Ray|月光鳐|กระเบนพระจันทร์|달가오리|月エイ|Raya lunar|Лунный скат|Maanrog|Mondrochen
+On clear nights|晴朗的夜晚|คืนฟ้าใส|맑은 밤|晴れた夜|En noches despejadas|В ясные ночи|Op heldere nachten|In klaren Nächten
+The spots on its back follow the moon.|背上的斑点随月亮变化。|จุดบนหลังเปลี่ยนไปตามดวงจันทร์|등의 무늬가 달을 따라간다.|背中の模様は月を追いかける。|Las manchas de su lomo siguen a la luna.|Пятна на спине следуют за луной.|De vlekken op zijn rug volgen de maan.|Die Flecken auf seinem Rücken folgen dem Mond.
+Clockshell Nautilus|时钟鹦鹉螺|หอยงวงช้างนาฬิกา|시계앵무조개|時計オウムガイ|Nautilo reloj|Наутилус-часы|Kloknautilus|Uhrennautilus
+Teapot Isle|茶壶岛|เกาะกาน้ำชา|찻주전자섬|きゅうす島|Isla Tetera|Остров Чайник|Theepoteiland|Teekanneninsel
+Always one minute slow.|总是慢一分钟。|เดินช้าไปหนึ่งนาทีเสมอ|언제나 일 분 느리다.|いつも一分おくれている。|Siempre va un minuto atrasado.|Всегда отстаёт на минуту.|Loopt altijd één minuut achter.|Geht immer eine Minute nach.
+Fan-dancer Betta|扇舞斗鱼|ปลากัดนางรำ|부채춤 베타|扇舞ベタ|Betta bailarina|Бетта-танцовщица|Waaierdansbetta|Fächertanz-Betta
+Blossom Isle, in summer|花开岛，夏天|เกาะดอกไม้บาน ฤดูร้อน|꽃섬, 여름|花の島、夏|Isla Flor, en verano|Цветущий остров, летом|Bloeseneiland, in de zomer|Blüteninsel, im Sommer
+Will not leave the hook until somebody claps.|没人鼓掌就不肯离开鱼钩。|ไม่ยอมออกจากเบ็ดจนกว่าจะมีคนปรบมือ|누가 박수 칠 때까지 바늘을 놓지 않는다.|誰かが拍手するまで針を離さない。|No suelta el anzuelo hasta que alguien aplaude.|Не сойдёт с крючка, пока не похлопают.|Laat de haak pas los als er iemand klapt.|Lässt den Haken erst los, wenn jemand klatscht.
+Teapot Snail|茶壶螺|หอยทากกาน้ำชา|찻주전자고둥|きゅうす貝|Caracol tetera|Улитка-чайник|Theepotslak|Teekannenschnecke
+There is warm tea in it. Nobody asks.|里面有热茶。没人多问。|ข้างในมีชาอุ่นๆ ไม่มีใครถาม|안에 따뜻한 차가 있다. 아무도 묻지 않는다.|中に温かいお茶が入っている。誰もたずねない。|Dentro hay té caliente. Nadie pregunta.|Внутри тёплый чай. Никто не спрашивает.|Er zit warme thee in. Niemand vraagt ernaar.|Darin ist warmer Tee. Niemand fragt.
+Lamp Angler|灯笼鮟鱇|ปลาโคมใต้ลึก|등잔아귀|ランプアンコウ|Rape candil|Удильщик с лампой|Lampzeeduivel|Lampenangler
+The Whale Road, at night|鲸之路，夜晚|เส้นทางวาฬ ตอนกลางคืน|고래길, 밤|クジラの道、夜|La Ruta de las Ballenas, de noche|Китовый путь, ночью|De Walvisweg, bij nacht|Die Walstraße, bei Nacht
+Looks fierce. Reads before bed.|样子凶猛。睡前爱看书。|หน้าดุ แต่อ่านหนังสือก่อนนอน|사나워 보인다. 자기 전에 책을 읽는다.|顔はこわい。寝る前に本を読む。|Parece feroz. Lee antes de dormir.|С виду свирепый. Читает перед сном.|Kijkt woest. Leest voor het slapengaan.|Sieht grimmig aus. Liest vor dem Schlafen.
+Ribbon Oarfish|丝带皇带鱼|ปลาออร์ริบบิ้น|리본산갈치|リボンリュウグウ|Pez remo de cinta|Ленточный ремень-рыба|Lintriemvis|Band-Riemenfisch
+In winter, and before rain|冬天，以及下雨之前|ฤดูหนาว และก่อนฝนตก|겨울, 그리고 비 오기 전|冬、そして雨の前|En invierno, y antes de llover|Зимой и перед дождём|In de winter, en vóór regen|Im Winter, und vor dem Regen
+Comes up when the weather is about to turn.|要变天的时候才上来。|ขึ้นมาตอนอากาศกำลังจะเปลี่ยน|날씨가 바뀌려 할 때 올라온다.|天気が変わる前に上がってくる。|Sube cuando va a cambiar el tiempo.|Поднимается, когда погода вот-вот сменится.|Komt boven als het weer gaat omslaan.|Kommt herauf, wenn das Wetter umschlägt.
+Umbrella Squid|雨伞鱿鱼|หมึกร่ม|우산오징어|カサイカ|Calamar paraguas|Кальмар-зонтик|Parapluinktvis|Schirmkalmar
+In heavy rain|大雨时|ตอนฝนตกหนัก|폭우 때|大雨のとき|Con lluvia fuerte|В сильный ливень|Bij zware regen|Bei starkem Regen
+Opens when it rains. It lives under water.|下雨就撑开。它明明住在水里。|กางเมื่อฝนตก ทั้งที่อยู่ใต้น้ำ|비가 오면 펼친다. 물속에 사는데도.|雨が降ると開く。水の中に住んでいるのに。|Se abre cuando llueve. Vive bajo el agua.|Раскрывается в дождь. Живёт под водой.|Gaat open als het regent. Hij woont onder water.|Spannt sich bei Regen auf. Er lebt unter Wasser.
+Mailbag Isopod|邮包等足虫|บุรุษไปรษณีย์ก้นทะเล|우편가방 등각류|郵便グソクムシ|Isópodo cartero|Рачок-почтальон|Postzakpissebed|Postsack-Assel
+The post of the sea bed. Nothing has ever arrived.|海底的邮差。从没送到过一封信。|ไปรษณีย์ของก้นทะเล ไม่เคยส่งถึงสักฉบับ|바다 밑의 우체부. 도착한 편지는 아직 없다.|海の底の郵便屋。届いた手紙はまだない。|El correo del fondo del mar. Nunca ha llegado nada.|Почта морского дна. Ещё ничего не дошло.|De post van de zeebodem. Er is nog nooit iets aangekomen.|Die Post des Meeresbodens. Angekommen ist noch nie etwas.
+Old Uncle Coelacanth|腔棘鱼老大叔|ปลาคุณลุงโบราณ|실러캔스 할아버지|シーラカンスじいさん|Tío Celacanto|Дядюшка Целакант|Oude Oom Coelacant|Onkel Quastenflosser
+Pine Rest|松憩岛|เกาะสนสงบ|솔쉼섬|松やすみ島|El Reposo del Pino|Сосновый Покой|Dennenrust|Kiefernruh
+Calls everybody “grandchild”.|管谁都叫“孙儿”。|เรียกทุกคนว่า “หลาน”|누구든 “손주야”라고 부른다.|誰のことも「孫や」と呼ぶ。|Llama «criatura» a todo el mundo.|Всех называет «дитя».|Noemt iedereen “kleinkind”.|Nennt alle „Enkelkind“.
+Carpenter Shark|木匠鲨|ฉลามช่างไม้|목수상어|大工ザメ|Tiburón carpintero|Акула-плотник|Timmermanshaai|Zimmermannshai
+Mends boats. Is paid in nails.|会修船。报酬是钉子。|รับซ่อมเรือ คิดค่าจ้างเป็นตะปู|배를 고친다. 품삯은 못으로 받는다.|船を直す。お代はクギで。|Arregla barcos. Cobra en clavos.|Чинит лодки. Плату берёт гвоздями.|Repareert boten. Wordt betaald in spijkers.|Flickt Boote. Lässt sich in Nägeln bezahlen.
+Starlit Manta|星空蝠鲼|กระเบนราหูดวงดาว|별빛만타|星空マンタ|Manta estelar|Звёздная манта|Sterrenmanta|Sternenmanta
+Its stars match tonight’s sky. All but one.|身上的星星与今晚的夜空一样，只差一颗。|ดาวบนตัวตรงกับฟ้าคืนนี้ ยกเว้นดวงเดียว|몸의 별이 오늘 밤하늘과 같다. 하나만 빼고.|体の星は今夜の空と同じ。一つをのぞいて。|Sus estrellas son las del cielo de hoy. Todas menos una.|Её звёзды те же, что на небе сегодня. Кроме одной.|Zijn sterren kloppen met de hemel van vannacht. Op één na.|Seine Sterne gleichen dem Himmel heute Nacht. Bis auf einen.
+Receipt Fish|收据鱼|ปลาใบเสร็จ|영수증 물고기|レシート魚|Pez recibo|Рыба-чек|Bonnetjesvis|Quittungsfisch
+Every seventh day|每第七天|ทุกเจ็ดวัน|이레마다|七日ごと|Cada séptimo día|Каждый седьмой день|Elke zevende dag|Jeden siebten Tag
+There is writing on it. One line at a time.|身上有字。每次一行。|บนตัวมีตัวหนังสือ ครั้งละหนึ่งบรรทัด|몸에 글이 적혀 있다. 한 번에 한 줄씩.|体に字が書いてある。一度に一行ずつ。|Lleva algo escrito. Una línea cada vez.|На ней что-то написано. По строчке за раз.|Er staat iets op geschreven. Eén regel per keer.|Es steht etwas darauf. Immer nur eine Zeile.
+Mirrorfish|镜子鱼|ปลากระจก|거울고기|カガミ魚|Pez espejo|Рыба-зеркало|Spiegelvis|Spiegelfisch
+On foggy days|有雾的日子|วันหมอกลง|안개 낀 날|霧の日|En días de niebla|В туманные дни|Op mistige dagen|An Nebeltagen
+Its reflection is half a second late.|它的倒影慢半秒。|เงาสะท้อนของมันช้าไปครึ่งวินาที|비친 모습이 반 박자 늦다.|映る姿は半秒おくれている。|Su reflejo llega medio segundo tarde.|Её отражение запаздывает на полсекунды.|Zijn spiegelbeeld loopt een halve seconde achter.|Sein Spiegelbild kommt eine halbe Sekunde zu spät.
+Sunset Sailfish|夕阳旗鱼|ปลาใบเรืออาทิตย์ตก|노을돛새치|夕焼けカジキ|Pez vela del ocaso|Закатный парусник|Zonsondergangzeilvis|Abendrot-Segelfisch
+Summer evenings, 17:00–19:00|夏日傍晚，17:00–19:00|เย็นฤดูร้อน 17:00–19:00|여름 저녁, 17:00–19:00|夏の夕方、17:00～19:00|Tardes de verano, 17:00–19:00|Летние вечера, 17:00–19:00|Zomeravonden, 17:00–19:00|Sommerabende, 17:00–19:00
+It keeps yesterday’s evening in its fin.|它把昨天的黄昏留在鳍里。|มันเก็บยามเย็นของเมื่อวานไว้ในครีบ|지느러미에 어제저녁을 간직하고 있다.|ひれの中に昨日の夕暮れをしまっている。|Guarda en su aleta el atardecer de ayer.|Хранит в плавнике вчерашний вечер.|Bewaart de avond van gisteren in zijn vin.|Bewahrt den gestrigen Abend in seiner Flosse auf.
+Aurora Dragonfish|极光龙鱼|มังกรทะเลแสงเหนือ|오로라 드래곤피시|オーロラ竜魚|Pez dragón aurora|Рыба-дракон сияния|Poollichtdraakvis|Polarlicht-Drachenfisch
+Winter nights|冬夜|คืนฤดูหนาว|겨울밤|冬の夜|Noches de invierno|Зимние ночи|Winternachten|Winternächte
+Northern lights with a face. Very shy.|长着脸的北极光。非常害羞。|แสงเหนือที่มีหน้า ขี้อายมาก|얼굴 달린 북극광. 몹시 수줍다.|顔のついたオーロラ。とても恥ずかしがり屋。|Una aurora boreal con cara. Muy tímida.|Северное сияние с лицом. Очень застенчивое.|Noorderlicht met een gezicht. Heel verlegen.|Ein Nordlicht mit Gesicht. Sehr schüchtern.
+King Pearl Oyster|王者珍珠蚌|หอยมุกราชา|왕진주조개|王さま真珠貝|Ostra perlera real|Королевская жемчужница|Koningsparelmossel|Königsperlauster
+Coral Crown, the day after a storm|珊瑚冠，暴风雨后的第二天|มงกุฎปะการัง วันหลังพายุ|산호 왕관, 폭풍 다음 날|サンゴの冠、嵐の次の日|Corona de Coral, al día siguiente de una tormenta|Коралловый Венец, на другой день после шторма|Koraalkroon, de dag na een storm|Korallenkrone, am Tag nach einem Sturm
+Wears a crown. Will not say of where.|戴着王冠。不肯说是哪里的王。|สวมมงกุฎ แต่ไม่ยอมบอกว่าเป็นราชาของที่ไหน|왕관을 썼다. 어디 왕인지는 말하지 않는다.|冠をかぶっている。どこの王かは言わない。|Lleva corona. No dice de dónde.|Носит корону. Не говорит, какого царства.|Draagt een kroon. Zegt niet waarvan.|Trägt eine Krone. Sagt nicht, wovon.
+Soggy Invoice|湿透的账单|ใบแจ้งหนี้เปียก|젖은 청구서|ぬれた請求書|Factura empapada|Размокший счёт|Doorweekte rekening|Durchweichte Rechnung
+Where the town is dirty|小镇脏的时候|เมื่อเมืองสกปรก|마을이 더러울 때|町が汚れているとき|Cuando el pueblo está sucio|Когда в городе грязно|Als de stad vuil is|Wenn die Stadt schmutzig ist
+Overdue. And now also wet.|逾期了。现在还湿了。|เลยกำหนด แถมเปียกด้วย|연체됨. 이제 젖기까지.|期限切れ。そのうえぬれている。|Vencida. Y ahora, además, mojada.|Просрочен. А теперь ещё и мокрый.|Te laat betaald. En nu ook nog nat.|Überfällig. Und jetzt auch noch nass.
+Dented Tin|凹陷的罐头|กระป๋องบุบ|찌그러진 깡통|へこんだ缶|Lata abollada|Мятая жестянка|Gedeukt blik|Verbeulte Dose
+A sardine moved out of it.|一条沙丁鱼刚从里面搬走。|มีปลาซาร์ดีนเพิ่งย้ายออกไป|정어리 한 마리가 이사 나갔다.|イワシが一匹引っ越していった。|Una sardina se mudó de aquí.|Отсюда съехала сардина.|Er is een sardientje uit verhuisd.|Eine Sardine ist hier ausgezogen.
+Right Boot|右脚靴子|รองเท้าข้างขวา|오른쪽 장화|右の長靴|Bota derecha|Правый сапог|Rechterlaars|Rechter Stiefel
+Noland collects the left ones.|Noland 收集的是左脚的。|Noland สะสมแต่ข้างซ้าย|Noland는 왼쪽만 모은다.|Nolandが集めているのは左だけ。|Noland colecciona las izquierdas.|Noland собирает левые.|Noland verzamelt de linker.|Noland sammelt die linken.

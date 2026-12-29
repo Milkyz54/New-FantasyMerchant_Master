@@ -95,7 +95,7 @@ namespace FantasyMerchant.Sea
         private void Update()
         {
             float dt = caption ? Time.deltaTime : Time.unscaledDeltaTime;   // a caption waits while the game does
-            string whole = lines[at].words; // a half-written line is half-written in every language (LanguageBook)
+            string whole = lines[at].words;
             if (shown < whole.Length)
             {
                 typed += Mathf.Min(dt, .1f) * LettersPerSecond;
@@ -104,7 +104,7 @@ namespace FantasyMerchant.Sea
                 {
                     if (now % 2 == 0) RetroTextBlip.Speak(voice, whole[now - 1], lines[at].who == SeaWords.Wake ? .62f : 1.05f);
                     shown = now;
-                    words.text = whole.Substring(0, shown);
+                    words.text = Written(whole, shown);
                 }
             }
             else if (caption && (stays -= dt) <= 0f)
@@ -118,6 +118,16 @@ namespace FantasyMerchant.Sea
             if (Input.GetKeyDown(KeyCode.Escape)) Finish();
             else if (Pressed) Press();
         }
+
+        /// <summary>
+        /// A line of which so many letters are written. The rest is there already, only clear: no word jumps to the next line, and in every
+        /// language as much of the line is written as in English (LanguageBook looks for just this).
+        /// </summary>
+        public static string Written(string whole, int letters) =>
+            letters <= 0 ? "" : letters >= whole.Length ? whole : whole.Substring(0, letters) + "<color=#00000000>" + whole.Substring(letters) + "</color>";
+
+        /// <summary>A step in a list or a book: with a walking key, or with the arrow key that walks the same way.</summary>
+        public static bool Stepped(KeyCode walk, string arrow) => ShortcutKeys.Down(walk) || Input.GetKeyDown(arrow);
 
         public static bool Pressed => ShortcutKeys.Down(KeyCode.E) || ShortcutKeys.Down(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0);
 

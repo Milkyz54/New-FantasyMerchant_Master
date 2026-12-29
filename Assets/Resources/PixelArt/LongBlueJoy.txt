@@ -1,0 +1,16 @@
+joy_bubble-0 2 824 206 152 103 76
+joy_bubble-1 212 824 210 148 105 74
+joy_rays-0 2 2 480 270 0 0
+joy_rays-1 486 2 480 270 0 0
+joy_rays-2 2 276 480 270 0 0
+joy_rays-3 486 276 480 270 0 0
+joy_rays-4 2 550 480 270 0 0
+joy_rays-5 486 550 480 270 0 0
+joy_splash-0 271 1072 122 29 61 26
+joy_splash-1 722 980 149 54 75 51
+joy_splash-2 256 980 170 75 85 72
+joy_splash-3 653 824 189 90 94 87
+joy_splash-4 426 824 223 98 108 91
+joy_splash-5 2 980 250 88 128 84
+joy_splash-6 430 980 288 73 148 66
+joy_splash-7 2 1072 265 38 127 35

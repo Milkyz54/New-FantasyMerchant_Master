@@ -30,13 +30,16 @@ namespace FantasyMerchant.Fishing
         public static bool IsShown => board && board.canvas.enabled;
 
         /// <summary>Before the cast: which water this is and what lies ready on the hook.</summary>
-        public static void Ready(FishRarity rarity)
+        public static void Ready(FishRarity rarity) => Ready(rarity + " water", FishingUtilityWaterLegendaryHudBridge.FormatLakeHudLine());
+
+        /// <summary>The same for water that has a name of its own and something to say about today.</summary>
+        public static void Ready(string name, string tells)
         {
             FishingBoard at = Tell(false);
             string id = System.Array.Find(Baits, b => FishingBaitHeroBagBridge.CountBait(b) > 0);
-            Write(at.water, rarity + " water");
+            Write(at.water, name);
             Write(at.readiness, FishingBaitUseBridge.BuildPreCastHintMessage());
-            Write(at.bonus, FishingUtilityWaterLegendaryHudBridge.FormatLakeHudLine());
+            Write(at.bonus, tells);
             Write(at.count, id == null ? "0" : FishingBaitHeroBagBridge.CountBait(id).ToString());
             at.bait.sprite = WorldArt.Get("i_" + (id ?? FishingBaitUseBridge.BasicBaitId));
             at.bait.enabled = at.bait.sprite;

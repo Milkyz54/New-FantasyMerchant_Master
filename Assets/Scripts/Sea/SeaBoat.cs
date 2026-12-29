@@ -15,10 +15,10 @@ namespace FantasyMerchant.Sea
 
         /// <summary>Where feet can go on the deck, for a boat that looks to the right.</summary>
         public const float SternX = -5.5f, BowX = 4.75f, NearY = -.95f, FarY = 1.35f;
-        public static readonly Vector2 WheelAt = new(3.7f, -.12f), HelmAt = new(2.62f, -.22f), WakeAt = new(-3.2f, .80f), LampAt = new(-5.5f, .32f), GullAt = new(5.9f, 1.0f);
+        public static readonly Vector2 WheelAt = new(3.7f, -.12f), HelmAt = new(2.62f, -.22f), WakeAt = new(-3.2f, .80f), LampAt = new(-5.5f, .32f), GullAt = new(5.9f, 1.0f), BookAt = new(1.95f, 1.14f);
 
         private Transform sway;
-        private SpriteRenderer deck, rig, side, foam, wake, wheel, lamp, gull;
+        private SpriteRenderer deck, rig, side, foam, wake, wheel, lamp, gull, book;
         private readonly List<(Transform node, Vector2 at)> kept = new();
         private readonly List<(BoxCollider2D box, Vector2 at)> blocks = new();
         private int way = 1, goal = 1;
@@ -26,6 +26,9 @@ namespace FantasyMerchant.Sea
 
         /// <summary>The deck of a boat that lies at zero, as far as feet can go.</summary>
         public static Bounds DeckBounds(int way) => new(new Vector3((SternX + BowX) * .5f * way, (NearY + FarY) * .5f), new Vector3(BowX - SternX, FarY - NearY, 1f));
+
+        /// <summary>The walls of the scene are built once and do not turn with the boat: they are as wide as the stern on both sides, and the bow closes its own end.</summary>
+        public static Bounds Room => new(new Vector3(0f, (NearY + FarY) * .5f), new Vector3(-2f * SternX, FarY - NearY, 1f));
 
         /// <summary>1 when the bow is to the right, -1 to the left.</summary>
         public int Way => way;
@@ -64,17 +67,21 @@ namespace FantasyMerchant.Sea
             wake = Part("CaptainWake", WakeAt);
             lamp = Part("Lamp", LampAt);
             gull = Part("Interest", GullAt);
+            book = Part("SeaBook", BookAt);
+            book.sprite = WorldArt.Get("lb_book");
             lamp.sprite = WorldArt.Get("lb_lamp");
             WorldGlow.On(lamp, "lb_lamp");
             kept.Add((wheel.transform, WheelAt));
             kept.Add((wake.transform, WakeAt));
             kept.Add((lamp.transform, LampAt));
             kept.Add((gull.transform, GullAt));
+            kept.Add((book.transform, BookAt));
             if (solid)
             {
-                Solid("MastBlock", new Vector2(0f, .08f), new Vector2(.5f, .2f));
+                Solid("MastBlock", new Vector2(0f, .38f), new Vector2(.36f, .16f));      // room for the widest hero between the mast and the rail
                 Solid("WheelBlock", WheelAt + new Vector2(0f, .06f), new Vector2(.7f, .2f));
                 Solid("HammockBlock", WakeAt + new Vector2(0f, .12f), new Vector2(4.3f, .3f));
+                Solid("BookBlock", BookAt + new Vector2(0f, .06f), new Vector2(.7f, .2f));
                 Solid("LampBlock", LampAt + new Vector2(0f, .05f), new Vector2(.3f, .2f));
                 Solid("BowBlock", new Vector2(BowX + .55f, .2f), new Vector2(.9f, 3f));
             }
@@ -167,6 +174,6 @@ namespace FantasyMerchant.Sea
         }
 
         /// <summary>Everything the boat is drawn with, for the pictures that fade in and out.</summary>
-        public IEnumerable<SpriteRenderer> Pictures => new[] { deck, side, foam, rig, wheel, wake, lamp, gull };
+        public IEnumerable<SpriteRenderer> Pictures => new[] { deck, side, foam, rig, wheel, wake, lamp, gull, book };
     }
 }

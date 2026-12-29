@@ -45,8 +45,17 @@ namespace FantasyMerchant.Sea
 
         private static void Enter(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name == LakeNavContext.LakeSceneName) Put<SeaDock>(scene, "SeaDock");
-            else if (scene.name == SeaNow.Scene) Put<SeaVoyage>(scene, "SeaVoyage");
+            if (scene.name == LakeNavContext.LakeSceneName)
+            {
+                Put<SeaDock>(scene, "SeaDock");
+                Put<Pearlmere.PearlPier>(scene, "PearlPier");
+            }
+            else if (scene.name == SeaNow.Scene)
+            {
+                Put<SeaVoyage>(scene, "SeaVoyage");
+                Put<Pearlmere.PearlShoal>(scene, "PearlShoal");
+            }
+            else if (scene.name == Pearlmere.PearlCity.Scene) Put<Pearlmere.PearlCity>(scene, "PearlCity");
         }
 
         private static void Put<T>(Scene scene, string name) where T : MonoBehaviour
