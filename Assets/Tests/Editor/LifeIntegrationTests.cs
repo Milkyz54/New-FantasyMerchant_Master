@@ -295,6 +295,23 @@ namespace FantasyMerchant.Tests.Editor
                     continue;
                 }
                 int gross = ItemDatabase.GetSuggestedSellPrice(crop.HarvestItemId) * crop.YieldCount;
+                if (crop.CropId == "Moonflower")
+                {
+                    Assert.AreEqual("Moonseed",crop.SeedItemId);
+                    Assert.AreEqual(6,crop.GrowDays);
+                    Assert.AreEqual(1,crop.YieldCount);
+                    Assert.Zero(cost,"Brewed by Isolde");
+                    Assert.Zero(gross,"Story flower");
+                    continue;
+                }
+                if (crop.CropId == "Nightbell")
+                {
+                    Assert.Zero(cost,"Night market only");
+                    var offer=System.Array.Find(FantasyMerchant.Story.LanternFair.Stock,item=>item.item==crop.SeedItemId);
+                    Assert.AreEqual(45,offer.price);
+                    Assert.Greater(gross,offer.price);
+                    continue;
+                }
                 if (crop.CropId == "MagicFruit")
                 {
                     Assert.AreEqual("BossHeart", crop.SeedItemId);

@@ -19,18 +19,23 @@ namespace FantasyMerchant.UI
             "Every fish turned toward the old road. Even the ones in the buckets.",
             "The lamps were not lit. They were lent."
         };
-        private static readonly string[] Cards={"The Missing Minute","Barter Note","Due Date","The Last Trader"};
+        private static readonly string[] Cards={"The Missing Minute","Barter Note","Due Date","The Last Trader","Warm Lantern","Postmark","The Weeping Clerk"};
         private static readonly string[] Captions={
             "All clocks tested. No fault found. One minute charged to the next household.",
             "Received yesterday. Weighed again today.",
             "Payment overdue. The payer’s name is hidden under a drop of ink.",
-            "The last trader left on the very day the debt fell due."
+            "The last trader left on the very day the debt fell due.",
+            "A lantern cools when its keeper dies. This one is warm.",
+            "Tuesday. After the day he disappeared.",
+            "CO • A broken wing on his cuff."
         };
-        private static readonly string[] Questions={"Who paid for the lamps?","What woke the dungeon?"};
-        private static readonly string[] Hints={"Who could be billed without being there?","Put the two dates side by side."};
+        private static readonly string[] Questions={"Who paid for the lamps?","What woke the dungeon?","Was he alive after the reported date?","Who is behind the mask?"};
+        private static readonly string[] Hints={"Who could be billed without being there?","Put the two dates side by side.","A warm light is a belief. A dated letter is a second witness.","Read the last stroke of yellow and yesterday."};
         private static readonly string[][] Choices={
             new[]{"The mayor","The lamp maker","People not yet born","The night watch"},
-            new[]{"The debt fell due","The rain stopped","A trader dug too deep","A broken lamp"}
+            new[]{"The debt fell due","The rain stopped","A trader dug too deep","A broken lamp"},
+            new[]{"He drowned","He left before signing","He died here","He was alive after the reported date"},
+            new[]{"Bao","Grandfather","Ape","The clerk"}
         };
         private string EvidenceName(int i)=>i<4?Names[i]:Cards[i-4];
         private static int Hearts(int i)=>NPCRelationshipSystem.Instance?
@@ -81,7 +86,8 @@ namespace FantasyMerchant.UI
         {
             if(id<4){ Inspect(id); return; }
             Clear();
-            At(Icon(page,"Proof",WorldArt.Get(id==5?"barterScale":"fairMemory"+(id==4?6:id==6?7:2))),0,23,487,337);
+            At(Icon(page,"Proof",WorldArt.Get(id==8?"heartScene1":id==9?"thirdLetter":id==10?"thirdCuff":id==5?"barterScale":"fairMemory"+(id==4?6:id==6?7:2))),0,23,487,337);
+            if(id==5) At(Icon(page,"Script",WorldArt.Get("thirdYesterday")),90,360,306,103);
             At(Label(page,"Name",Cards[id-4],37,InkGold),538,14,731,101);
             At(Label(page,"Text",Captions[id-4],33,Ink),538,115,730,236);
             SoundHost.Noise("paper",.55f);
@@ -91,14 +97,21 @@ namespace FantasyMerchant.UI
         private void Deduction(int q)
         {
             Clear();
-            Line(0,Questions[q-2]);
-            if(book.Solved(q))
+            if(q==5 && !book.Has(DebtClue.Letter))
             {
-                Line(2,Choices[q-2][q==2?2:0]);
+                Line(1,"Check the chest inside your house.");
                 ActionAt("Back","Back",400,410,490,()=>ShowTab(3),Skin.Blue);
                 return;
             }
-            for(int i=0;i<8;i++)
+            Line(0,Questions[q-2]);
+            if(book.Solved(q))
+            {
+                Line(2,Choices[q-2][q==2?2:q==3?0:q==4?3:1]);
+                if(q==5 && book.Third.Tapped) ActionAt("Replay","Tap twice.",403,300,485,TwoTaps,Skin.Gold);
+                ActionAt("Back","Back",400,410,490,()=>ShowTab(3),Skin.Blue);
+                return;
+            }
+            for(int i=0;i<(q>=4?11:8);i++)
             {
                 int n=i;
                 var clue=(DebtClue)i;
@@ -107,8 +120,9 @@ namespace FantasyMerchant.UI
                     if(!pair.Remove(clue) && pair.Count<2) pair.Add(clue);
                     Deduction(q);
                 },pair.Contains(clue)?Skin.Green:Skin.Wood);
+                if(q>=4) At(button,i%4*325,79+i/4*59,319,55);
                 button.interactable=book.Has(clue);
-                if(book.Underline(q)==clue) At(Box(page,"Line",Ink),i%4*325+20,161+i/4*86,271,4);
+                if(book.Underline(q)==clue) At(Box(page,"Line",Ink),i%4*325+20,q>=4?132+i/4*59:161+i/4*86,271,4);
             }
             if(book.Mistakes(q)>0) At(Label(page,"Hint",Hints[q-2],28,Ink,TextAnchor.MiddleCenter),0,254,1290,58);
             for(int j=0;j<4;j++)
@@ -119,6 +133,7 @@ namespace FantasyMerchant.UI
                     if(pair.Count!=2) return;
                     string old=JsonUtility.ToJson(book);
                     var outcome=book.Answer(q,pair[0],pair[1],answer,world.Day);
+                    if(q==5 && outcome==DebtAnswer.Solved) book.Third.SolvedMask(world.Day);
                     if((outcome==DebtAnswer.Solved || outcome==DebtAnswer.Incorrect) && !world.Save())
                     { JsonUtility.FromJsonOverwrite(old,book); return; }
                     pair.Clear();

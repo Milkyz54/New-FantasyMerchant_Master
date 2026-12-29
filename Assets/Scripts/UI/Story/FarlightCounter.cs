@@ -12,16 +12,16 @@ namespace FantasyMerchant.UI
             At(Frame(overlay,"Row"+row,row%2==0?Skin.Card:Skin.Well),610,y,1069,91);
         }
 
-        private void Header(int id)
+        private void Header(int id,bool friendship)
         {
             At(Frame(overlay,"Wallet",Skin.Night),245,149,335,86);
             At(Label(overlay,"Gold",Words("Gold")+"   "+cash.Gold+" G",31,Cream,TextAnchor.MiddleCenter),248,150,330,82);
             At(Icon(overlay,"Portrait",Portrait(id)),290,258,254,302);
             At(Label(overlay,"Name",People[id],39,Ink,TextAnchor.MiddleCenter),222,554,388,74);
             At(Label(overlay,"Line",Lines[id],27,InkSoft,TextAnchor.MiddleCenter),242,627,344,196);
-            if(id==7) return;
+            if(id==7 && !friendship) return;
             At(Frame(overlay,"TitleBar",Skin.Night),610,148,1068,82);
-            At(Label(overlay,"Mode",id==0?"Sell to Old Bao":id==6?"Tea house":"Buy from shop",40,Cream,TextAnchor.MiddleCenter),626,147,1036,83);
+            At(Label(overlay,"Mode",friendship?"Friendship":id==0?"Sell to Old Bao":id==6?"Tea house":"Buy from shop",40,Cream,TextAnchor.MiddleCenter),626,147,1036,83);
         }
 
         private void Columns(bool selling=false)

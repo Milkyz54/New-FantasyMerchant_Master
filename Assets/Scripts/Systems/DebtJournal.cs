@@ -17,6 +17,8 @@ namespace FantasyMerchant.Story
         public FarlightVisit Visit => visit ??= new FarlightVisit();
 
         [SerializeField] private LanternFair fair = new LanternFair();
+        [SerializeField] private ThirdPage third=new ThirdPage();
+        public ThirdPage Third=>third??=new ThirdPage();
         public LanternFair Fair => fair ??= new LanternFair();
 
         [SerializeField] private int firstReceiptDay;
@@ -42,6 +44,7 @@ namespace FantasyMerchant.Story
             result.wagon = Wagon.Copy();
             result.visit = Visit.Copy();
             result.fair = Fair.Copy();
+            result.third = Third.Copy();
             result.mistakes = Six(mistakes);
             result.lastMistake = Six(lastMistake);
             return result;
@@ -70,7 +73,7 @@ namespace FantasyMerchant.Story
         public bool RecordPage(int page)
         {
             if (page < 1 || page > 5 || HasPage(page)) return false;
-            if (page > 1 && !HasPage(1)) return false;
+            if (page > 1 && page != 3 && !HasPage(1)) return false;
             if (page == 5 && (pages & 15) != 15) return false;
             pages |= Bit(page - 1, 5);
             return true;
