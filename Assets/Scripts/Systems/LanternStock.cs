@@ -9,7 +9,10 @@ namespace FantasyMerchant.Story
             (1,"IronBar",100,5,true),(1,"SilverOre",90,5,true),(1,"Crystal",240,2,true),
             (2,"SunSpice",66,3,false),(3,"NolandBaitSilver",23,20,false),
             (3,"TideLure",130,2,false),(3,"fish_sword",450,1,true),(6,"AurethianTile",300,1,false),
-            (5,"FAIR_09",180,2,false),(5,"FAIR_10",420,1,false),(5,"FAIR_11",900,1,false)
+            (5,"FAIR_09",180,2,false),(5,"FAIR_10",420,1,false),(5,"FAIR_11",900,1,false),
+            (0,"NightbellSeed",45,10,false),(0,"RichLoam",80,3,false),(1,"Whetstone",120,3,false),
+            (2,"MidnightDumplings",70,5,false),(2,"LanternCake",90,3,false),
+            (4,"DewTonic",80,3,false),(4,"IronskinDraught",140,2,false),(4,"BottledRain",160,1,false)
         };
         public static readonly (string give,int cost,string take,int amount)[] Exchanges={
             ("Crystal",2,"StarMelonSeed",3),("GoldenMushroom",2,"AurethianTile",1),

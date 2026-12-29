@@ -329,7 +329,7 @@ namespace FantasyMerchant.UI
                 _lastClickItemId == itemId &&
                 _lastClickHeroId == heroId)
             {
-                if (HeroFoodHeroBagEatBridge.TryEatFromHeroBag(heroId, itemId))
+                if (NightSupplies.TryUse(heroId,itemId) || HeroFoodHeroBagEatBridge.TryEatFromHeroBag(heroId, itemId))
                 {
                     RefreshSlots();
                 }
