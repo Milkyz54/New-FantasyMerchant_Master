@@ -154,6 +154,11 @@ namespace FantasyMerchant.UI
                     return !(id==4 && stage==2) || trade.Furniture("TWIN_01");
                 })) return;
             }
+            if(id==7 && stage==2 && Road.Available(book,PlumBeat.Jun))
+            {
+                InspectRoad(PlumBeat.Jun);
+                return;
+            }
             int index=Array.IndexOf(FarlightVisit.Friends,id)*3+Math.Max(0,stage);
             Dialog(id,true);
             At(Icon(overlay,"Memory",WorldArt.Get("heartScene"+(stage<0?1:index))),634,245,1004,409);

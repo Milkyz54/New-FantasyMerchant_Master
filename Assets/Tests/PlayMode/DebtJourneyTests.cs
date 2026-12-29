@@ -197,7 +197,8 @@ namespace FantasyMerchant.Tests.PlayMode
                         Assert.IsNull(GameObject.Find("JadeQuays"));
                         Assert.AreEqual(prior-100,account.Gold);
                         Assert.AreEqual(17,clock.CurrentHour);
-                        Assert.AreEqual(1,book.Visit.Category);
+                        Assert.AreEqual(0,book.Visit.Category);
+                        Assert.Zero(book.Visit.Left(0),"Six days cannot reset the ten-day stock.");
                         clock.SetHourSilently(23);
                         yield return null;
                         yield return null;
@@ -497,6 +498,73 @@ namespace FantasyMerchant.Tests.PlayMode
                     }
                     Gate(3); Click("Meet3"); Click("Square"); Click("Exit");
                     Assert.AreEqual(2,book.Visit.Points(3));
+                    // Exercise the road as an optional detour. Restore the campaign for the day 11+ tests.
+                    string beforeRoad=JsonUtility.ToJson(book);
+                    void ContinueStory(int pages)
+                    {
+                        for(int j=0;j<pages;j++) Click("StoryNext");
+                    }
+                    Click("Cup");
+                    yield return Picture("PlumTea");
+                    if(Application.companyName.StartsWith("MilkyzStudioQA"))
+                    {
+                        GameLanguage.Speak(3);
+                        try { yield return Picture("PlumThai"); }
+                        finally { GameLanguage.Speak(0); }
+                    }
+                    ContinueStory(4);
+                    Assert.True(book.Road.Seen(PlumBeat.Tea));
+                    LookAt(816+873,564+219);
+                    scene.StartCoroutine((IEnumerator)type.GetMethod("ThreeSteps",flags).Invoke(scene,null));
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    ContinueStory(5);
+                    Assert.True(book.Road.Exploring);
+                    for(int shopIndex=0;shopIndex<7;shopIndex++)
+                    {
+                        Gate(shopIndex);
+                        Click("Observe");
+                        ContinueStory(shopIndex==6?4:3);
+                        Click("Exit");
+                    }
+                    Assert.True(book.Road.AllShops);
+                    book.RecordPage(3);
+                    book.RecordPage(2);
+                    Gate(6); Click("InspectSeal"); ContinueStory(2); Click("Exit");
+                    LookAt(816+856,564+205);
+                    Click("Enter23");
+                    ContinueStory(4);
+                    Click("RoadJournal");
+                    Click("PQ1"); Click("Card1"); Click("Card2");
+                    yield return Picture("PlumQuestions");
+                    Click("Answer2"); Click("CloseRoad");
+                    Gate(6); Click("InspectMap"); ContinueStory(5); Click("Exit");
+                    Gate(0); Click("InspectDrawer"); ContinueStory(2); Click("Exit");
+                    Gate(6); Click("InspectReceipt"); ContinueStory(5); Click("Exit");
+                    Click("RoadJournal");
+                    Click("PQ2"); Click("Card5"); Click("Card3"); Click("Answer0");
+                    Click("PQ3"); Click("Card2"); Click("Card4"); Click("Answer1"); Click("CloseRoad");
+                    Gate(7); Click("Meet7"); Click("FinalReply");
+                    yield return Picture("PlumChoice");
+                    Click("ReplyA"); ContinueStory(2);
+                    Assert.True(book.Road.Complete);
+                    Assert.True(HouseDecorationSystem.Instance.TryConsumeFromVirtualInventory("LAST_01",1));
+                    book.RecordPage(4);
+                    book.RecordPage(5);
+                    Assert.True(book.ApplyRoadEnding(RoadEnding.Sign,runtime.Day));
+                    LookAt(1300,319);
+                    Click("Enter22");
+                    yield return Picture("PlumStudy");
+                    Click("Exit");
+                    Click("InspectEpilogue"); ContinueStory(3);
+                    yield return Picture("PlumSpring");
+                    ContinueStory(5);
+                    Assert.True(book.Road.Seen(PlumBeat.Epilogue));
+                    Click("RoadJournal");
+                    yield return Picture("PlumJournal");
+                    Click("CloseRoad");
+                    JsonUtility.FromJsonOverwrite(beforeRoad,book);
+                    location.SetValue(scene,start);
+                    Assert.True(runtime.Save());
                     Assert.AreEqual(1,bag.CountItem(hero,"NolandBaitGold"));
                     Click("Home"); Click("Skip");
                     Assert.False(book.Visit.CanBoard(10));

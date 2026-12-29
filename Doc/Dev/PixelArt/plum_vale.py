@@ -89,7 +89,10 @@ def pavilion(x,y,n,c):
         b(x-12,z-38,24,40,'401c20')
         for a in range(-10,10,4):b(x+a,z-36,3,36,'9c4224')
         roof(x,z-83,width+30,40,c)
+    for level in range(1,n):gallery(x,y-level*52+12,58,c)
     moon_gate(x,y)
+    flourish(x,y)
+    for side in (-1,1):guardian(x+side*39,y+6)
     jade.marble(x,y,76)
     for j in range(3):b(x-28-j*4,y+j*3,56+j*8,3,['57404a','94776b','d9bfa0'][j])
 for x,y,n in [(341,293,2),(966,289,3),(1570,279,2),(2100,290,3),(350,710,2),(354,963,2),(354,1297,2),(2210,1300,2),(2024,1290,1),(2100,962,2),(2238,710,2),(912,1291,1),(1580,1290,1),(1300,268,3)]:
@@ -172,7 +175,7 @@ for i,(style,top) in enumerate(zip(('twin','short','bun','bob','swept','bald','h
                 carry='basket' if i in (1,2) else 'purse' if i in (3,4,7) else None,beard='e9ddbd' if i==5 else None)
     for pose in range(3):
         key=name+'-'+str(pose)
-        im=finish.finish(k.parts[key][0],key)
+        im=brocade(name,pose,i,True)
         x,y=2+i*45,2+pose*56
         passers.paste(im,(x,y))
         passerRows.append(f'{key} {x} {y} {im.width} {im.height} 17 44')

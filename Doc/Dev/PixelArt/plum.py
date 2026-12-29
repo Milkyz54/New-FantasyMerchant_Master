@@ -19,6 +19,40 @@ rows=[]
 def put(name,im,x,y):
     atlas.paste(im,(x,y))
     rows.append(f'{name} {x} {y} {im.width} {im.height} {im.width//2} {im.height-2}')
+def brocade(name,pose,who,local=False):
+    """Stitch into the clothing on the game rig without stroking the silhouette."""
+    cloth=k.parts[name+'-'+str(pose)][0]
+    d=ImageDraw.Draw(cloth)
+    y=34-int(pose>0)
+    def dot(x,v,c):
+        if cloth.getpixel((x,v))[3]==255:d.point((x,v),'#'+c)
+    for side in (-1,1):
+        for j in range(5):
+            dot(16+side*(1+j),y-2-j,'ffe493')
+            dot(16+side*(3+j),y+2+j,'f2aa42')
+        for j in (3,5,7):
+            dot(16+side*j,y+5,'ffdf76')
+    for a,c in enumerate(['a66828','fff2b5','39ba90','ffdc64','995129']):dot(14+a,y,c)
+    if who in (1,4,6,7):
+        for u,v in [(8,12),(7,13),(9,13),(8,14),(10,11)]:dot(u,v,'ffce56')
+        dot(8,13,'fff2bb')
+    if not local:
+        if who==7:
+            d.rectangle((4,30,11,38),'#ffe6ae')
+            for v in (30,38):d.rectangle((3,v,12,v),'#bc7733')
+            for v in (32,34,36):d.line((6,v,9,v),'#976648')
+        if who==4:
+            d.line((6,32,6,42),'#ee9e31')
+            d.ellipse((2,32,10,40),'#ce351e')
+            d.ellipse((4,33,8,39),'#ff8820')
+            d.rectangle((5,35,7,37),'#fff39c')
+        if who==0:
+            d.rectangle((3,32,14,39),'#9f5423')
+            for u in range(4,14,2):
+                d.line((u,33,u,38),'#e89639')
+                for v in (34,37):d.point((u,v),'#fff4b2')
+    return finish.finish(cloth,name)
+
 people=[
     ('bald','dcd0bb','c42f26',dict(beard='dfd4c2',hat='elder',hatc='b92724',carry='purse')),
     ('bun','754032','e35232',dict(lady=True,hat='flower',apron='edb46a')),
@@ -32,7 +66,7 @@ for i,(style,hair,top,more) in enumerate(people):
     name='plum'+str(i)
     folk.figure(name,skin=[1,0,1,1,2,3,0,0][i],hair=hair,style=style,eyes='804a2e',top=top,
                 kind='dress' if i in (1,4,6) else 'robe' if i in (0,2) else 'coat',**more)
-    pic=finish.finish(k.parts[name+'-0'][0],name)
+    pic=brocade(name,0,i)
     if i==7:pic=pic.resize((28,38),0)
     put(name,pic,16+i*49,900)
 b=k.b
@@ -125,6 +159,47 @@ def silk(x,y):
         b(x+u,y+h,1,2,'ffc554')
         if u%15==0:b(x+u,y+h+2,1,4,'ffde86')
 
+def gallery(x,y,w,c):
+    for s in (-1,1):
+        for j in range(0,w-9,12):
+            u=x+s*(j+6)
+            b(u-5,y-12,11,12,'582526')
+            b(u-4,y-11,9,9,c)
+            for d in (3,4):
+                k.l([(u-d,y-6),(u,y-6-d),(u+d,y-6),(u,y-6+d),(u-d,y-6)],
+                    'ffdc80' if d==3 else '8c4923')
+            b(u-1,y-7,3,3,'fff2ac')
+    for v,col in [(-14,'ffefad'),(-13,'cf8128'),(-1,'f8b843'),(0,'75361a')]:
+        b(x-w,y+v,2*w,1,col)
+
+def flourish(x,y):
+    for s in (-1,1):
+        u=x+s*65
+        for j in range(3):
+            b(u-7+j,y-51+j*3,15-j*2,3,'a75321')
+            b(u-7+j,y-51+j*3,15-j*2,1,'ffe18a')
+        for v in (-19,-14,-11):
+            b(u-5,y+v,11,3,'af6428')
+            b(u-5,y+v,11,1,'ffdf8a')
+        for j in range(4):
+            b(u-2,y-42+j*5,2,3,'f5ae42')
+            b(u+1,y-40+j*5,2,2,'ffdb72')
+    # A black wax seal on each door.
+    k.d.ellipse((x+6,y-19,x+11,y-14),'#302134')
+    b(x+8,y-17,2,2,'c68341')
+
+def guardian(x,y):
+    b(x-10,y-6,21,7,'81634e')
+    b(x-9,y-6,19,5,'dbcd99')
+    b(x-11,y-8,23,3,'fff0bd')
+    for u,v,r in [(0,-17,9),(-5,-27,5),(5,-27,5),(0,-24,9),(-5,-11,4),(5,-11,4)]:
+        for n,c in enumerate(['658171','b3c7a1','f5ecc0']):
+            k.d.ellipse((x+u-r+n,y+v-r+n,x+u+r-n*2,y+v+r-n*2),'#'+c)
+    for u in (-4,3):b(x+u,y-25,2,2,'436052')
+    b(x-2,y-22,4,2,'927043')
+    b(x-6,y-16,12,2,'cf8129')
+    b(x-2,y-17,4,4,'ffcf55')
+
 def shop(x,y,i):
     c=['108473','b64827','c88928','146a74','b53753','68448c','355b98'][i]
     k.shade(x,y,84,10)
@@ -145,11 +220,11 @@ def shop(x,y,i):
         roof(x,y-122,155,35,c)
     if i==0:
         roof(x,y-147,99,32,c)
-        counting_frame(x,y-85)
-    if i==6:
-        jade.marble(x,y-76,68)
+    gallery(x,y-75,66,c)
+    if i==0:counting_frame(x,y-85)
     roof(x,y-74,173,26,c)
-    if i in (0,6):moon_gate(x,y)
+    moon_gate(x,y)
+    flourish(x,y)
     if i in (1,4):silk(x,y-49)
     if i==4:
         for u in (-42,-21,21,42):lamp(x+u,y-82)
@@ -163,7 +238,16 @@ def shop(x,y,i):
     stamp('furn_TVTABLE_01',x+46,y+5)
     if i==0:counting_frame(x+46,y-17)
     else:stamp(goods[i],x+46,y-9,20)
-    k.board(x-44,y-16,'OPEN',face='434927',small=True)
+    if i==0:
+        for side in (-1,1):guardian(x+side*34,y+4)
+    elif i in (1,2):
+        for u in (-64,-49,-34):
+            stamp('furn_TVTABLE_01',x+u,y+4,18)
+            stamp(goods[i],x+u,y-6,16)
+    elif i==6:
+        stamp('furn_DTABLE_01',x-45,y+4,39)
+        stamp(goods[i],x-45,y-10,21)
+    else:stamp(goods[i],x-46,y,29)
 doors=[(480,174),(240,174),(120,414),(360,414),(600,414),(840,414),(720,174)]
 k.begin(960,576)
 tile('t_grass',0,0,960,576)
@@ -202,6 +286,10 @@ for x,y in doors:
 for x in range(44,915,4):
     for y in (180,264,420,504):
         if min(abs(x-a) for a in (240,480,720))>36:jade.verge(x,y)
+post(842,107,74)
+b(841,106,34,4,'832418');b(841,106,34,1,'ffcd65')
+lamp(868,130)
+k.board(851,161,'ROAD',small=True)
 put('plumTown' ,k.im,0,0)
 for i in range(7):
     k.begin(480,270)
@@ -243,7 +331,13 @@ for i in range(7):
         for y in (60,120,165):glow(x+16,y,85)
     for y in (74,120,163):glow(240,y,83)
     jade.salon(i,color,stamp,lamp,glow)
-    if i==0:counting_frame(240,118)
+    gallery(240,70,65,color)
+    for u in (85,395):
+        gallery(u,72,57,color)
+        if i==0:guardian(u,206)
+    if i==0:
+        counting_frame(240,118)
+        b(224,128,33,9,'71311c');b(225,129,31,1,'efb548');b(237,131,6,2,'ffcd54')
     if i==4:
         for u in range(56,450,46):lamp(u,41)
     if i in (1,4):silk(240,21)
@@ -293,5 +387,33 @@ for x in (3,21):
 b(13,21,3,2,'ee8979');b(14,23,1,2,'29182e')
 b(10,10,8,1,'746387')
 put('plumWagon',k.im,445,896)
+k.begin(32,40)
+lamp(16,18)
+put('furn_LAST_01',k.im,530,899)
+# The clerk's study uses the same floor scale and front step as the houses.
+jade.residence(0,tile,stamp,lamp,post,window,glow)
+for u in (62,135,345,418):
+    stamp('furn_SHELF_01',u,105,65)
+    gallery(u,66,30,'14695d')
+for u in (215,244,263):
+    b(u-8,112,17,12,'fae5b0')
+    for v in (112,123):b(u-10,v,21,2,'b97a34')
+    for v in (115,118,120):b(u-5,v,10,1,'8b6948')
+k.board(240,15,'RECORDS')
+put('plumStudy',k.im,488,590)
+for i in range(2):
+    k.begin(210,78)
+    tile('t_grass',0,0,210,78)
+    tile('t_street',0,35,210,34)
+    for x in (12,58,104,150,196):
+        post(x-3,9,42); lamp(x,19)
+    if i:
+        for x in range(105,210):
+            for y in range(78):
+                v=int(27*math.sin(.07*y+.04*x)+13*math.sin(.18*y-.03*x))
+                if x>131+v//3:
+                    shade=min(5,max(0,(x-125+v//2)//15))
+                    b(x,y,1,1,['827b8e','9691a4','acaabd','bfc4d1','d6dbdd','f1eae1'][shade])
+    put('plumPath'+str(i),k.im,1100,840+82*i)
 atlas.save(out/'Plum.png')
 (out/'Plum.txt').write_text(chr(10).join(rows)+chr(10),encoding='utf8',newline=chr(10))

@@ -1,4 +1,5 @@
 using FantasyMerchant.World;
+using FantasyMerchant.Story;
 using FantasyMerchant.Sounds;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,7 +31,7 @@ namespace FantasyMerchant.UI
             view=Node(stage,"Market");
             overlay.SetAsLastSibling();
             At(view,0,0,outdoors?Width*4:1920,outdoors?Height*4:1080);
-            Sprite background=WorldArt.Get(outdoors?"plumVale":room>=9?"jadeHome"+(room-9)%3:"plumRoom"+room);
+            Sprite background=WorldArt.Get(outdoors?"plumVale":room==Study?"plumStudy":room>=9?"jadeHome"+(room-9)%3:"plumRoom"+room);
             scenery=Icon(view,"Street",background);
             Stretch(scenery.rectTransform);
             if(outdoors)
@@ -50,14 +51,15 @@ namespace FantasyMerchant.UI
             else
             {
                 pin=null;
-                if(room>=9) At(Icon(view,"Resident",WorldArt.Get("passer"+room%8)),708,358,92,124);
-                else At(Icon(view,"Keeper",Portrait(room)),914,350,92,124);
+                if(room>=9 && room!=Study) At(Icon(view,"Resident",WorldArt.Get("passer"+room%8)),708,358,92,124);
+                else if(room<7) At(Icon(view,"Keeper",Portrait(room)),914,350,92,124);
                 PressAt("Exit","Back",1640,957,245,86,LeaveShop,Skin.Blue);
             }
             walker=Icon(view,"Walker",rider);
             At(Frame(overlay,"Clock",Skin.Night),15,14,229,82);
             timeLabel=Label(overlay,"Time",clock.CurrentHour+":00",37,Cream,TextAnchor.MiddleCenter);
             At(timeLabel,15,14,229,82);
+            RoadActions();
             RenderWalk();
         }
 
@@ -107,7 +109,15 @@ namespace FantasyMerchant.UI
                 if(room<0 && (int)((steps+distance)/20)!=(int)(steps/20))
                     SoundHost.Noise(Mathf.Abs(street.x+Origin.x-556)<130?"step_wood":"step_stone",.36f);
                 steps+=distance;
+                float before=street.x;
                 Step(Vector2.ClampMagnitude(axis,1)*distance);
+                if(room<0 && !Road.Open(world.Day) &&
+                    before<873 && street.x>=873 && street.y>=184 && street.y<=255)
+                {
+                    if(Road.Available(book,PlumBeat.Tea)) Tea();
+                    else StartCoroutine(ThreeSteps());
+                    return;
+                }
                 if(axis.x!=0) walker.rectTransform.localScale=new Vector3(Mathf.Sign(axis.x),1,1);
                 string frame=costume+"_walk-"+((int)(steps/6)%8);
                 if(!WorldArt.Has(frame)) frame=costume+"-"+(1+(int)(steps/9)%2);
@@ -127,6 +137,7 @@ namespace FantasyMerchant.UI
                 float x=Mathf.Clamp(pos.x+Origin.x-240,0,Width-480),y=Mathf.Clamp(pos.y+Origin.y-181,0,Height-270);
                 view.anchoredPosition=new Vector2(-Mathf.Round(x)*4,Mathf.Round(y)*4);
                 pin.anchoredPosition=new Vector2(1548+(pos.x+Origin.x)*320/Width,-21-(pos.y+Origin.y)*210/Height);
+                if(Vector2.Distance(pos,new Vector2(856,199))<=32 && Road.Available(book,PlumBeat.Lantern)) near=23;
                 for(int i=0;i<Homes.Length;i++)
                     if(Vector2.Distance(pos+Origin,Homes[i])<=34) near=9+i;
                 for(int i=0;i<Doors.Length;i++)
@@ -142,7 +153,7 @@ namespace FantasyMerchant.UI
             target=near;
             if(hint) { hint.gameObject.SetActive(false); Destroy(hint.gameObject); }
             if(near<0) return;
-            string action=near==8?"Back":near>=9?"Residence":People[near];
+            string action=near==23?"Last lantern":near==Study?"Records":near==8?"Back":near>=9?"Residence":People[near];
             hint=PressAt(near==8?"Leave":room>=0 || near==7?"Meet"+near:"Enter"+near,
                 action,773,950,420,93,UseNearby,Skin.Plum);
             At(Label(hint.transform,"Key",ShortcutKeys.Label("E"),29,Cream,TextAnchor.MiddleCenter),5,2,65,85);
@@ -151,7 +162,8 @@ namespace FantasyMerchant.UI
         private void UseNearby()
         {
             if(!moving || target<0 || !world || world.Danger || ErrorModalController.IsVisible) return;
-            if(target==8) LeaveShop();
+            if(target==23) InspectRoad(PlumBeat.Lantern);
+            else if(target==8) LeaveShop();
             else if(room>=0 || target==7) Talk(target);
             else
             {

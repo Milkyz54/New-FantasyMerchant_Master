@@ -127,6 +127,11 @@ def residence(i,tile,stamp,lamp,post,window,glow):
             v=129+12*j
             k.d.polygon([(u-4,v),(u,v-5),(u+4,v),(u,v+5)],'#fcd784')
             b(u-1,v-1,3,3,col)
+    for u in (118,360):
+        for v in (18,29,40,51,62):
+            b(u-6,v,12,4,'9e5225');b(u-5,v,10,2,'ffdb74')
+        stamp('furn_FEST_10',u,87,39)
+    for u in (180,300):lamp(u,28)
     stamp('furn_BED_0'+str(i+1),98,196,49)
     stamp('furn_'+['OVEN_03','STAT_02','PLANT_02'][i],377,175,45)
     stamp('furn_SOFA_0'+str(i+1),236,106,93)
