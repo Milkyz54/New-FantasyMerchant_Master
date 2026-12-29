@@ -111,6 +111,14 @@ namespace FantasyMerchant.UI
             }
         }
 
+        /// <summary>The prompt of this owner hangs from here now, for somebody whose face it would hide at the usual height. False while there is no such prompt yet.</summary>
+        public static bool Hang(MonoBehaviour owner, Transform point)
+        {
+            Entry entry = Entries.Find(e => e.owner == owner);
+            if (entry != null) entry.point = point;
+            return entry != null;
+        }
+
         /// <summary>Whether something beside the hero answers to this key right now, as its hint says. The key then means that and nothing else.</summary>
         public static bool Offers(string interactKey)
         {

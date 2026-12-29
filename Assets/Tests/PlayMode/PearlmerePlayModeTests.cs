@@ -15,6 +15,7 @@ using FantasyMerchant.Map;
 using FantasyMerchant.Pearlmere;
 using FantasyMerchant.Player;
 using FantasyMerchant.Sea;
+using FantasyMerchant.Story;
 using FantasyMerchant.UI;
 using FantasyMerchant.World;
 using NUnit.Framework;
@@ -356,6 +357,67 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsFalse(pier.There, "no tide on the day after");
             Day(Log.toldDay - 1 + PearlRules.Week, 17);
             yield return Until(() => pier.There, "her on the day of the tide", 10f);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator OnAWetEvening_SheSitsOnTheEndOfThePier_AndNowhereElse()
+        {
+            yield return Begin(WeatherType.Rainy, 18);
+            (Log.at, Log.trips) = ("r2_market", 2);
+            Bag(PearlRules.Shell, 5);
+            var page = DebtSaveBridge.Current(save).Third;
+            JsonUtility.FromJsonOverwrite($"{{\"date\":{SeaSaveBridge.Day},\"waterDay\":{SeaSaveBridge.Day}}}", page);
+            ZoneSceneTeleport.LoadSceneWithSpawn(LakeNavContext.LakeSceneName, SeaDock.Ashore + Vector2.left * 6f);
+            yield return Until(() => Here(LakeNavContext.LakeSceneName), "the lake");
+            var pier = Object.FindFirstObjectByType<PearlPier>();
+            var dock = Object.FindFirstObjectByType<SeaDock>();
+            static ThirdVisitor Guest() => Object.FindFirstObjectByType<ThirdVisitor>();
+            SpriteRenderer Mine() => pier.transform.Find("Nerissa").GetComponent<SpriteRenderer>();
+            yield return Until(() => pier.There && dock.Boat, "an evening of the tide", 10f);
+            Assert.IsTrue(Mine().enabled && !Guest() && !pier.Sits && !dock.Aside);
+            Assert.AreEqual(PearlFriend.NameAt, page.Points, "whoever has been in the city with her knows her name on the pier");
+            Assert.AreEqual(SeaDock.Berth.x, dock.Boat.transform.position.x, .01f);
+
+            Hour(19);
+            for (float t = 0f; t < 6f; t += Time.deltaTime)
+            {
+                Assert.IsFalse(Guest() && Mine().enabled, "there are two of her");
+                yield return null;
+            }
+            Assert.IsTrue(Guest() && pier.Sits && pier.There && dock.Aside);
+            // The boat has made room: nothing of it lies over her or her tail.
+            var her = Guest().GetComponent<SpriteRenderer>().bounds;
+            foreach (string part in new[] { "Deck", "Side" })
+                Assert.Greater(dock.Boat.transform.Find("Sway/" + part).GetComponent<SpriteRenderer>().bounds.min.x, her.max.x, part + " lies over her tail");
+            Assert.IsFalse(dock.Spot.isActiveAndEnabled, "the boat takes nobody aboard there");
+
+            // Beside her E is for her, and she has a name.
+            Stand((Vector2)Guest().transform.position + Vector2.left * 1.4f);
+            yield return Seconds(.4f);
+            Assert.IsTrue(InteractionHintRegistry.TryGetBest(Hero, InteractionHintUiRules.DefaultMaxDistance, out var prompt));
+            Assert.AreEqual("Nerissa", prompt.Label);
+            Assert.Greater(InteractionHintUiRules.GetWorldAnchor(prompt.Point.position, .75f).y - .5f, her.max.y, "the prompt hides her face");
+            yield return Until(() => PressE("LakeSinger") == "LakeSinger", "her on the end of the pier", 10f);
+            var journal = Object.FindFirstObjectByType<DebtJournalPanel>();
+            Assert.IsNotNull(journal);
+            Assert.IsTrue(journal.GetComponentsInChildren<Text>().Any(text => text.name == "Speaker" && text.text == "Nerissa"), "she is a stranger again");
+            Assert.AreEqual("LakeSinger", journal.GetComponentsInChildren<Image>().First(image => image.name == "Illustration").sprite.texture.name);
+            Assert.AreEqual(PearlWords.MovesOver, SeaTalk.Line, "she has not greeted anybody");
+            yield return null;
+            Assert.IsFalse(Object.FindFirstObjectByType<SeaTalk>().GetComponentInChildren<Canvas>(true).enabled, "the caption lies over the journal");
+            Object.Destroy(journal.gameObject);
+            yield return Seconds(.3f);
+            Time.timeScale = 1f;
+
+            // Where she waits on other evenings, the stair still takes one down until eight.
+            yield return Use("Stair", PearlPier.Calls);
+            Assert.IsNotNull(PearlPanel.Now<PearlCard>());
+            PearlPanel.Shut();
+            Hour(20);
+            yield return Until(() => !pier.There && Guest() && !Mine().enabled, "the end of the hours of the stair", 10f);
+            Hour(23);
+            yield return Until(() => !Guest() && !dock.Aside && Mathf.Approximately(dock.Boat.transform.position.x, SeaDock.Berth.x), "the boat back at the pier", 20f);
+            Assert.IsTrue(dock.Spot.isActiveAndEnabled);
         }
 
         [UnityTest, Timeout(300000)]

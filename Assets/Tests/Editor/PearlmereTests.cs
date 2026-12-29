@@ -11,6 +11,7 @@ using FantasyMerchant.House;
 using FantasyMerchant.Pearlmere;
 using FantasyMerchant.Sea;
 using FantasyMerchant.Sounds;
+using FantasyMerchant.Story;
 using FantasyMerchant.Tools.Editor;
 using FantasyMerchant.UI;
 using FantasyMerchant.World;
@@ -53,7 +54,7 @@ namespace FantasyMerchant.Tests.Editor
                     case "ask": Assert.IsTrue(PearlStory.Questions.Any(one => one.Number == int.Parse(value)), act); break;
                 }
             }
-            foreach (string talk in new[] { "after_gate", "after_lull", "gate_song", "lull_song", "gift_gate", "gift_lull", "shoal", "shoal_sung", "pearl_ask", "pearl_made", "hush_late" }) Assert.IsNotNull(PearlWords.Talk(talk), talk);
+            foreach (string talk in new[] { "after_gate", "after_lull", "gate_song", "lull_song", "gift_gate", "gift_lull", "shoal", "shoal_pier", "shoal_friend", "shoal_sung", "pearl_ask", "pearl_made", "hush_late" }) Assert.IsNotNull(PearlWords.Talk(talk), talk);
             foreach (string scene in PearlScene.All.Append("down")) Assert.IsNotNull(PearlScene.Of(scene), scene);
             foreach (string who in PearlWords.Cast)
             {
@@ -69,7 +70,7 @@ namespace FantasyMerchant.Tests.Editor
         public void EveryTalk_IsUsed_AndEverySpeakerExists()
         {
             var used = new HashSet<string>(Everything().Select(one => one.Act.Split(' ')).Where(part => part[0] == "talk").Select(part => part[1]))
-                { "after_gate", "after_lull", "gate_song", "lull_song", "gift_gate", "gift_lull", "shoal", "shoal_sung", "pearl_ask", "pearl_made", "hush_late", "idle_pip_sad", "idle_folk" };
+                { "after_gate", "after_lull", "gate_song", "lull_song", "gift_gate", "gift_lull", "shoal", "shoal_pier", "shoal_friend", "shoal_sung", "pearl_ask", "pearl_made", "hush_late", "idle_pip_sad", "idle_folk" };
             foreach (string who in PearlWords.Cast)
             {
                 used.Add("hello_" + who);
@@ -97,6 +98,55 @@ namespace FantasyMerchant.Tests.Editor
             }
             // Nobody says what must not be known yet: whose voice the second part of the song was.
             foreach (string words in PearlWords.Sentences()) Assert.IsFalse(words.IndexOf("grandfather", StringComparison.OrdinalIgnoreCase) >= 0, words);
+        }
+
+        [Test]
+        public void NerissaOnThePier_AndNerissaAtTheRocks_AreOnePerson()
+        {
+            var host = new GameObject("Save");
+            try
+            {
+                var page = DebtSaveBridge.Current(host.AddComponent<SaveSystem>()).Third;
+                void Points(int points) => JsonUtility.FromJsonOverwrite("{\"affinity\":" + points + "}", page);
+                var log = new PearlLog();
+                Assert.AreEqual("shoal", PearlFriend.FirstTalk, "a stranger");
+                Assert.IsFalse(PearlFriend.Introduce(log), "nobody knows her name before the first meeting");
+                Assert.AreEqual(0, page.Points);
+
+                Points(1);
+                Assert.AreEqual("shoal_pier", PearlFriend.FirstTalk, "she has had a shell on the pier, but has not told her name");
+                Points(PearlFriend.NameAt);
+                Assert.AreEqual("shoal_friend", PearlFriend.FirstTalk, "her name is known from the pier");
+
+                log.at = PearlStory.Pearl;
+                Points(1);
+                Assert.IsTrue(PearlFriend.Introduce(log), "her points in The Forgotten Debt are kept under another name now");
+                Assert.AreEqual(PearlFriend.NameAt, page.Points, "whoever heard her name at sea knows it on the pier");
+                Points(9);
+                Assert.IsFalse(PearlFriend.Introduce(log));
+                Assert.AreEqual(9, page.Points, "nothing is taken away");
+
+                JsonUtility.FromJsonOverwrite("{\"waterDay\":20}", page);
+                foreach (var (day, hour, there) in new[] { (20, 18.9f, false), (20, 19f, true), (20, 22.9f, true), (20, 23f, false), (21, 20f, false) })
+                    Assert.AreEqual(there, PearlFriend.OnThePier(day, hour), $"day {day}, {hour}");
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+            }
+
+            // All three first talks lead to the same question, and only the greeting differs.
+            var talks = new[] { "shoal", "shoal_pier", "shoal_friend" }.Select(id => PearlWords.Talk(id).Select(line => line.Words ?? "?").ToArray()).ToArray();
+            foreach (var talk in talks.Skip(1))
+            {
+                Assert.AreEqual(talks[0].Length, talk.Length);
+                Assert.That(talk.Except(talks[0]).Count(), Is.InRange(1, 2));
+                Assert.AreEqual(talks[0][^1], talk[^1]);
+            }
+
+            // One look: the pictures of The Forgotten Debt are the ones of Doc/Dev/PixelArt/lakesinger.py.
+            foreach (string id in new[] { "debtSinger0", "debtSinger1", "debtSinger2", "thirdLake" }) Assert.AreEqual("LakeSinger", WorldArt.Get(id).texture.name, id + " is the old picture");
+            Assert.IsNotEmpty(WorldArt.Lamps("debtSinger0"), "the shell in her hand gives no light");
         }
 
         [Test]

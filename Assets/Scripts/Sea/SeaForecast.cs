@@ -4,8 +4,8 @@ using UnityEngine;
 namespace FantasyMerchant.Sea
 {
     /// <summary>
-    /// Yesterday's sky and tomorrow's. The game rolls a day's weather from the day's own number, so a second weather system, asked about another
-    /// day, answers what the first one said or will say. Fish know this; people do not.
+    /// Yesterday's sky and tomorrow's. The game rolls a day's weather from the day's own number, so the weather can be asked about any other day.
+    /// Fish know this; people have to pay Rook for it.
     /// </summary>
     public static class SeaForecast
     {
@@ -19,12 +19,13 @@ namespace FantasyMerchant.Sea
         public static SkyKind On(int elapsed)
         {
             if (elapsed < 0) return SkyKind.Sunny;
+            // The same source as the forecasts of the night market, so that the fish and the astrologer say the same.
+            var source = DailyCycleSystem.Instance ? DailyCycleSystem.Instance.ForecastSource : null;
+            if (source) return WeatherSkyRules.Of(source.Forecast(elapsed + 1, SeasonOn(elapsed)), elapsed);
             var node = new GameObject("SeaForecast") { hideFlags = HideFlags.HideAndDontSave };
             try
             {
-                var weather = node.AddComponent<WeatherSystem>();
-                weather.RollWeather(elapsed + 1, SeasonOn(elapsed));
-                return WeatherSkyRules.Of(weather.CurrentWeather, elapsed);
+                return WeatherSkyRules.Of(node.AddComponent<WeatherSystem>().Forecast(elapsed + 1, SeasonOn(elapsed)), elapsed);
             }
             finally
             {
@@ -33,7 +34,7 @@ namespace FantasyMerchant.Sea
             }
         }
 
-        public static SeasonType SeasonOn(int elapsed) => (SeasonType)(elapsed % 120 / 40);
+        public static SeasonType SeasonOn(int elapsed) => SeasonSystem.SeasonOn(elapsed + 1);
 
         private static void Ask()
         {

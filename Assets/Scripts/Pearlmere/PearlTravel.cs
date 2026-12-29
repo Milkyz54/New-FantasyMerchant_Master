@@ -6,6 +6,7 @@ using FantasyMerchant.Map;
 using FantasyMerchant.Player;
 using FantasyMerchant.Sea;
 using FantasyMerchant.Sounds;
+using FantasyMerchant.Story;
 using FantasyMerchant.UI;
 using FantasyMerchant.World;
 using UnityEngine;
@@ -101,6 +102,32 @@ namespace FantasyMerchant.Pearlmere
         {
             // The scene before ended in the dark; there is no picture of it to melt away.
             ZoneSceneTeleport.LoadSceneWithSpawn(scene, at);
+        }
+    }
+
+    /// <summary>
+    /// The mermaid on Amberlake's pier on wet evenings (The Forgotten Debt) and the one of Mermaid Shoal are one person. She is never in two places at
+    /// once, and whoever has met her in one of them is no stranger to her in the other.
+    /// </summary>
+    public static class PearlFriend
+    {
+        /// <summary>Her hours on the pier (DebtOpening.GuestHours), and from how many points on she is called by her name there.</summary>
+        public const int From = 19, Until = 23, NameAt = 3;
+
+        private static ThirdPage Page => SeaSaveBridge.Owner ? DebtSaveBridge.Current(SeaSaveBridge.Owner).Third : null;
+
+        /// <summary>She sits on the end of the pier now, with her tail in the water.</summary>
+        public static bool OnThePier(int day, float hour) => hour >= From && hour < Until && Page is { } page && page.Mermaid(day);
+
+        /// <summary>The talk she begins with at Mermaid Shoal: another one for whoever has brought her shells on the pier, and for whoever knows her name from there.</summary>
+        public static string FirstTalk => Page is not { Points: > 0 } page ? "shoal" : page.Points < NameAt ? "shoal_pier" : "shoal_friend";
+
+        /// <summary>Whoever has heard her name out at sea knows it on the pier too. Points she has already are never taken away.</summary>
+        public static bool Introduce(PearlLog log)
+        {
+            if (!PearlStory.Past(log, PearlStory.Listen) || Page is not { Points: < NameAt } page) return false;
+            JsonUtility.FromJsonOverwrite("{\"affinity\":" + NameAt + "}", page);
+            return page.Points >= NameAt;
         }
     }
 
@@ -210,7 +237,7 @@ namespace FantasyMerchant.Pearlmere
             {
                 case PearlStory.Listen:
                     busy = true;
-                    PearlTalk.Play("shoal", () => PearlSong.Play(PearlWords.TheSong, PearlWords.MissNote, () => PearlStage.Show("song", () => PearlTalk.Play("shoal_sung", () =>
+                    PearlTalk.Play(PearlFriend.FirstTalk, () => PearlSong.Play(PearlWords.TheSong, PearlWords.MissNote, () => PearlStage.Show("song", () => PearlTalk.Play("shoal_sung", () =>
                     {
                         log.Find(PearlClue.Receipt);
                         PearlStory.Next(log);
@@ -242,37 +269,113 @@ namespace FantasyMerchant.Pearlmere
         }
     }
 
-    /// <summary>Beside Amberlake's pier she waits for whoever has been down there before, from three to eight on the evenings of the tide.</summary>
+    /// <summary>
+    /// Beside Amberlake's pier she waits for whoever has been down there before, from three to eight on the evenings of the tide. On a wet evening on which
+    /// she sits on the end of the pier instead (<see cref="PearlFriend"/>), the bubbles of the stair show where one goes down.
+    /// </summary>
     public sealed class PearlPier : MonoBehaviour
     {
         public static readonly Vector2 Waits = new(15.2f, -7.9f), Calls = new(15.4f, -5.2f);
+        private const float Close = 4.5f;
         private SpriteRenderer she;
-        private SeaSpot spot;
+        private SeaSpot spot, stair;
+        private GameObject shell;
+        private Vector2 seat;
+        private ThirdVisitor lifted;
+        private Transform sign;
+        private float nextLook;
+        private bool greeted;
+        private readonly List<SpriteRenderer> bubbles = new();
 
+        /// <summary>One can go down from here now.</summary>
         public bool There { get; private set; }
-        public SeaSpot Spot => spot;
+        /// <summary>She sits on the end of the pier.</summary>
+        public bool Sits { get; private set; }
+        public SeaSpot Spot => Sits ? stair : spot;
+
+        private void Start()
+        {
+            var bridge = GameObject.Find(LakeZoneContentLayoutRules.BridgeRootName);
+            seat = bridge ? ThirdVisitor.LakePosition(bridge.transform) : new Vector2(20f, -5f);
+        }
 
         private void Update()
         {
             var log = SeaSaveBridge.Now.Pearl;
+            int day = SeaSaveBridge.Day;
             float hour = SeaNow.Hour;
-            There = log.trips > 0 && PearlRules.Tide(log, SeaSaveBridge.Day) && log.restDay != SeaSaveBridge.Day && PearlRules.Open(hour);
-            if (There && !she)
+            PearlFriend.Introduce(log);
+            There = log.trips > 0 && PearlRules.Tide(log, day) && log.restDay != day && PearlRules.Open(hour);
+            Sits = PearlFriend.OnThePier(day, hour);
+            if (There && !she) Raise();
+            if (she)
             {
-                she = SeaArt.Put(transform, "Nerissa", PearlArt.Get("mer_nerissa"), Waits, WorldArt.Standing);
-                spot = SeaSpot.Put(transform, "TakeHerHand", Calls, PearlWords.AskNerissa, 2.4f, 35, () => There, () => PearlTravel.Offer(false), 1f);
+                Show(she, spot, There && !Sits);
+                Show(null, stair, There && Sits);
+                foreach (var one in bubbles) one.enabled = There && Sits;
             }
-            if (!she) return;
-            if (she.enabled != There)
+            if (Sits && !shell)
             {
-                she.enabled = There;
-                spot.gameObject.SetActive(There);
+                var light = SeaArt.Put(transform, "ShellLight", null, seat, WorldArt.Standing);
+                WorldGlow.With(light, WorldArt.Lamps("debtSinger0"));
+                shell = light.gameObject;
+            }
+            if (shell && shell.activeSelf != Sits) shell.SetActive(Sits);
+            if (Sits)
+            {
+                Greet(log);
+                Lift();
             }
             if (!There) return;
             var frames = PearlArt.Frames("mer_nerissa");
             she.sprite = frames[(int)(Time.time * 5f) % frames.Length];
             var hero = PlayerStats.Instance;
             if (hero) she.flipX = hero.transform.position.x < Waits.x;
+            for (int i = 0; i < bubbles.Count; i++)
+            {
+                float k = Mathf.Repeat(Time.time * .32f + i / (float)bubbles.Count, 1f);
+                bubbles[i].transform.localPosition = Waits + new Vector2(.6f * Mathf.Sin(k * 5f + i * 2.1f), .1f + k * 2f);
+                bubbles[i].color = new Color(1f, 1f, 1f, Mathf.Clamp01(Mathf.Min(k * 6f, (1f - k) * 3f)));
+            }
+        }
+
+        private void Raise()
+        {
+            she = SeaArt.Put(transform, "Nerissa", PearlArt.Get("mer_nerissa"), Waits, WorldArt.Standing);
+            spot = SeaSpot.Put(transform, "TakeHerHand", Calls, PearlWords.AskNerissa, 2.4f, 35, () => There && !Sits, () => PearlTravel.Offer(false), 1f);
+            stair = SeaSpot.Put(transform, "Stair", Calls, PearlWords.Travel, 2.4f, 35, () => There && Sits, () => PearlTravel.Offer(false), 1f);
+            for (int i = 0; i < 9; i++) bubbles.Add(SeaArt.Put(transform, "Bubble", PearlArt.Get("s_bubble" + (i * 3 + 1) % 4), Waits, WorldMood.Order + 4));
+        }
+
+        private static void Show(Renderer one, SeaSpot place, bool on)
+        {
+            if (one && one.enabled != on) one.enabled = on;
+            if (place.gameObject.activeSelf != on) place.gameObject.SetActive(on);
+        }
+
+        // The prompt with her name hangs above her head and not before her face. Her figure on the pier is made anew every hour.
+        private void Lift()
+        {
+            if (lifted || Time.unscaledTime < nextLook) return;
+            nextLook = Time.unscaledTime + .1f;
+            var guest = FindFirstObjectByType<ThirdVisitor>();
+            if (!guest) return;
+            if (!sign)
+            {
+                sign = new GameObject("Sign").transform;
+                sign.SetParent(transform, false);
+                sign.localPosition = seat + Vector2.up * .65f;
+            }
+            if (InteractionHintRegistry.Hang(guest, sign)) lifted = guest;
+        }
+
+        // Whoever knows her from the city is no stranger on the pier either.
+        private void Greet(PearlLog log)
+        {
+            var hero = PlayerStats.Instance;
+            if (greeted || !hero || !SeaNow.Free || SeaTalk.Line != null || !PearlStory.Past(log, PearlStory.Listen) || Vector2.Distance(hero.transform.position, seat) > Close) return;
+            greeted = true;
+            SeaTalk.Caption("", PearlWords.MovesOver, 4.2f);
         }
 
         private void OnDestroy()

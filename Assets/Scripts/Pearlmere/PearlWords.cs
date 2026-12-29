@@ -118,7 +118,7 @@ namespace FantasyMerchant.Pearlmere
 
         // ---- the way down -----------------------------------------------------------------------------------------------------------
 
-        public const string City = "Pearlmere", Listen = "Listen", Song = "[Someone is singing. A part of the song is missing.]", AskNerissa = "Talk to Nerissa", TakeHand = "Take her hand",
+        public const string City = "Pearlmere", Listen = "Listen", Song = "[Someone is singing. A part of the song is missing.]", AskNerissa = "Talk to Nerissa", MovesOver = "[Nerissa moves over to make room. The boards are wet. It is still kind.]", TakeHand = "Take her hand",
             Travel = "Tide Travel", Shall = "“The stair is breathing. Shall we?”", First = "The first one is free.", FareLine = "{0} Seashells (you have {1})", Fare = "Fare", Home = "Home by", HomeLine = "24:00",
             NextTide = "Next tide", NextLine = "Day {0}", NotToday = "Not today", TooEarly = "The stair opens at 15:00.", TooLate = "The stair is closed. Come back tomorrow, before 20:00.", NoTide = "The next tide is on day {0}.",
             NoShells = "Three Seashells, please. The sea likes to be asked.", Raid = "Not today. Something large is walking about in your town.", Tomorrow = "The stair breathes tomorrow.",

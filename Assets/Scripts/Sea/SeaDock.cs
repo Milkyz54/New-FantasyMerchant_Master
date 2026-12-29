@@ -17,7 +17,7 @@ namespace FantasyMerchant.Sea
         /// <summary>Where the boat lies, where one stands to climb aboard, and where one comes ashore again.</summary>
         public static readonly Vector2 Berth = new(26.6f, -5.3f), Step = new(19.9f, -5f), Ashore = new(18.8f, -5f);
         private const int ComesAt = 6;
-        private const float LandsAfter = 2f;
+        private const float LandsAfter = 2f, Room = 2.4f, Drift = .9f;
 
         private SeaBoat boat;
         private SeaSpot spot;
@@ -32,6 +32,8 @@ namespace FantasyMerchant.Sea
 
         public SeaBoat Boat => boat;
         public SeaSpot Spot => spot;
+        /// <summary>The boat makes room for somebody at the end of the pier, and takes nobody aboard then.</summary>
+        public bool Aside { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
@@ -76,17 +78,20 @@ namespace FantasyMerchant.Sea
             ashore = log.aboard && !SeaCrossing.Busy && !SceneCurtain.Covers ? ashore + Mathf.Min(Time.unscaledDeltaTime, .05f) : 0f;
             if (ashore > LandsAfter) log.Land();
             bool here = log.Comes(SeaSaveBridge.Day) && SeaNow.Hour >= ComesAt;
+            // On the wet evenings on which Nerissa sits on the end of the pier, the boat lies a little farther out and leaves her room for her tail.
+            Aside = Pearlmere.PearlFriend.OnThePier(SeaSaveBridge.Day, SeaNow.Hour);
+            float berth = Berth.x + (Aside ? Room : 0f);
             if (here && !boat)
             {
-                boat = SeaBoat.Build(transform, Berth, false);
+                boat = SeaBoat.Build(transform, new Vector2(berth, Berth.y), false);
                 if (boat) spot = SeaSpot.Put(transform, "ClimbAboard", Step, SeaWords.Boat, 2.4f, 40, null, Ask);
             }
-            if (boat && boat.gameObject.activeSelf != here)
-            {
-                boat.gameObject.SetActive(here);
-                spot.gameObject.SetActive(here);
-            }
-            if (boat) boat.Sea = 1f + .5f * (SeaRules.Waves(SeaNow.Sky) - 1);
+            if (!boat) return;
+            if (boat.gameObject.activeSelf != here) boat.gameObject.SetActive(here);
+            if (spot.gameObject.activeSelf != (here && !Aside)) spot.gameObject.SetActive(here && !Aside);
+            Vector3 lies = boat.transform.localPosition;
+            if (lies.x != berth) boat.transform.localPosition = new Vector3(Mathf.MoveTowards(lies.x, berth, Drift * Time.deltaTime), lies.y, lies.z);
+            boat.Sea = 1f + .5f * (SeaRules.Waves(SeaNow.Sky) - 1);
         }
 
         // The fish that leap at the pier and the floes of the winter keep out from under the deck while the boat lies there.

@@ -1,4 +1,5 @@
 using System;
+using FantasyMerchant.Map;
 using FantasyMerchant.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,6 +21,7 @@ namespace FantasyMerchant.Sea
         private (string who, string words)[] lines;
         private Action done;
         private Text speaker, words, next;
+        private Canvas canvas;
         private AudioSource voice;
         private int at, shown, opened;
         private float typed, stays;
@@ -65,7 +67,7 @@ namespace FantasyMerchant.Sea
         private void Lay()
         {
             voice = gameObject.AddComponent<AudioSource>();
-            var canvas = Overlay(transform, "Words", Order);
+            canvas = Overlay(transform, "Words", Order);
             var box = Frame(canvas.transform, "Box", Skin.Night);
             box.raycastTarget = false;
             var rt = box.rectTransform;
@@ -94,7 +96,8 @@ namespace FantasyMerchant.Sea
 
         private void Update()
         {
-            float dt = caption ? Time.deltaTime : Time.unscaledDeltaTime;   // a caption waits while the game does
+            float dt = caption ? Time.deltaTime : Time.unscaledDeltaTime;   // a caption waits while the game does,
+            canvas.enabled = !caption || !MenuPause.GameStandsStill || SceneCurtain.Covers;     // and lies over no page that is open then
             string whole = lines[at].words;
             if (shown < whole.Length)
             {

@@ -90,14 +90,10 @@ namespace FantasyMerchant.Sea
         }
 
         /// <summary>The log of the running game. A scene opened by itself, without a save system, gets one of its own.</summary>
-        public static SeaLog Now
-        {
-            get
-            {
-                if (!running) running = UnityEngine.Object.FindFirstObjectByType<SaveSystem>(FindObjectsInactive.Include);
-                return running ? Of(running) : loose ??= SeaLog.Start(1);
-            }
-        }
+        public static SeaLog Now => Owner ? Of(running) : loose ??= SeaLog.Start(1);
+
+        /// <summary>The save system of the running game, or null in a scene that was opened by itself.</summary>
+        internal static SaveSystem Owner => running ? running : running = UnityEngine.Object.FindFirstObjectByType<SaveSystem>(FindObjectsInactive.Include);
 
         public static int Day => (DailyCycleSystem.Instance ? DailyCycleSystem.Instance.TotalDaysElapsed : 0) + 1;
 

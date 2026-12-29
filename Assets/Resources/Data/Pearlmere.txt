@@ -16,6 +16,36 @@ nerissa: This floated up last night. It is a receipt. It is wet. Look what it do
 nerissa sad: Somebody down there bought something. I have been afraid to ask who.
 nerissa: The gate only opens to the song. Will you sing the other part?
 
+= shoal_pier
+[Two voices belong in this song. Only one is singing.]
+nerissa glad: You are the one from the pier. You came the long way round this time.
+you: You stopped singing.
+nerissa: I ran out of song. The rest of it is down there.
+nerissa glad: I am Nerissa. I look after the street names of a town nobody lives in.
+? That sounds heavy.
+  nerissa: Only the long ones. Upper Cinnamon Lane takes both arms.
+? Is that a job?
+  nerissa glad: It is a habit. Nobody ever told me to stop.
+nerissa: This floated up last night. It is a receipt. It is wet. Look what it does.
+[The wet receipt unfolds. It has the shape of a crown.]
+nerissa sad: Somebody down there bought something. I have been afraid to ask who.
+nerissa: The gate only opens to the song. Will you sing the other part?
+
+= shoal_friend
+[Two voices belong in this song. Only one is singing.]
+nerissa glad: You are the one from the pier. You came the long way round this time.
+you: You stopped singing.
+nerissa: I ran out of song. The rest of it is down there.
+nerissa glad: You know my name. I look after a few hundred more: the streets of a town nobody lives in.
+? That sounds heavy.
+  nerissa: Only the long ones. Upper Cinnamon Lane takes both arms.
+? Is that a job?
+  nerissa glad: It is a habit. Nobody ever told me to stop.
+nerissa: This floated up last night. It is a receipt. It is wet. Look what it does.
+[The wet receipt unfolds. It has the shape of a crown.]
+nerissa sad: Somebody down there bought something. I have been afraid to ask who.
+nerissa: The gate only opens to the song. Will you sing the other part?
+
 = shoal_sung
 you: A passenger, I think. A long time ago.
 nerissa glad: Then they had good ears. Or bad luck. It is usually both.
