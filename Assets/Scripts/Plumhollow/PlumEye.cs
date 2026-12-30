@@ -102,6 +102,8 @@ namespace FantasyMerchant.Plumhollow
         private Vector2 Inside(Vector2 eye, float half, float hero)
         {
             var land = PlumMap.Painted;
+            // Frame the complete gate roof at the landing while keeping the hero on screen.
+            if (hero < -29f) eye.y = Mathf.Max(eye.y, land.yMin + half + Mathf.SmoothStep(0f, 1.1f, Mathf.InverseLerp(-29f, -31f, hero)));
             float more = PlumMap.Beyond * Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(7f, 18f, Mathf.Abs(hero - PlumMap.Last.y)));
             return CameraFollow2D.Within(eye, new Vector2(half * view.aspect, half), Rect.MinMaxRect(land.xMin, land.yMin, land.xMax + more, Top));
         }

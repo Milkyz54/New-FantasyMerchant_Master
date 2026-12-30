@@ -26,6 +26,7 @@ namespace FantasyMerchant.UI
 
         private void ResetPage()
         {
+            if(town && !held) { MenuPause.Hold(); held=true; }
             moving=false;
             if(overlay) { overlay.gameObject.SetActive(false); Destroy(overlay.gameObject); }
             overlay=Node(stage,"Page");
@@ -47,7 +48,7 @@ namespace FantasyMerchant.UI
 
         private static Sprite Portrait(int i)
         {
-            if(!locals[i]) locals[i]=FantasyMerchant.World.WorldArt.Get("plum"+i);
+            if(!locals[i]) locals[i]=FantasyMerchant.Plumhollow.PlumArt.Get("hf_"+FantasyMerchant.Plumhollow.PlumFolk.All[i].Id);
             return locals[i];
         }
 

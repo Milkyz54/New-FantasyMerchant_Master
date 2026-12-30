@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using FantasyMerchant.Sounds;
+using FantasyMerchant.Plumhollow;
 using FantasyMerchant.Story;
 using FantasyMerchant.World;
 using UnityEngine;
@@ -57,11 +58,21 @@ namespace FantasyMerchant.UI
                 ResetPage();
                 var line=lines[n];
                 At(Frame(overlay,"StoryPaper",Skin.Window),144,655,1632,395);
-                if(key=="P02" && n==3)
+                if(town && key=="P02" && n==3)
                 {
-                    var roadView=At(Icon(overlay,"RoadEnd",WorldArt.Get(Road.Open(world.Day)?"plumPath0":"plumPath1")),250,69,1420,524);
-                    var clerk=At(Icon(roadView,"Clerk",Portrait(7)),607,178,147,199);
-                    StartCoroutine(OneStep(clerk));
+                    // Keep Jun's actual position and route untouched while the camera cuts east.
+                    var start=PlumMap.Last+new Vector2(-.7f,-1.75f);
+                    town.Eye.Enter(new Rect(start.x-8f,start.y-5.75f,16f,9f));
+                    var clerk=PlumArt.Stand(town.transform,"hf_jun",start);
+                    clerk.name="JunAtLantern";
+                    StartCoroutine(OneStep(clerk.transform));
+                    var done=finish;
+                    finish=()=>
+                    {
+                        Destroy(clerk.gameObject);
+                        town.Eye.Enter(null);
+                        done();
+                    };
                 }
                 if(key.StartsWith("E.") && n>0)
                 {
@@ -83,17 +94,17 @@ namespace FantasyMerchant.UI
             Page(0);
         }
 
-        private IEnumerator OneStep(RectTransform clerk)
+        private IEnumerator OneStep(Transform clerk)
         {
-            var start=clerk.anchoredPosition;
+            var start=clerk.localPosition;
             SoundHost.Noise("step_stone",.65f);
             for(float t=0;t<1;t+=Time.unscaledDeltaTime*2)
             {
                 if(!clerk) yield break;
-                clerk.anchoredPosition=start+new Vector2(t*108,14*Mathf.Sin(t*Mathf.PI));
+                clerk.localPosition=start+new Vector3(t*1.5f,.18f*Mathf.Sin(t*Mathf.PI),0f);
                 yield return null;
             }
-            if(clerk) clerk.anchoredPosition=start+Vector2.right*108;
+            if(clerk) clerk.localPosition=start+Vector3.right*1.5f;
         }
 
         private void Mark(PlumBeat beat)
@@ -132,7 +143,7 @@ namespace FantasyMerchant.UI
             for(int i=0;i<3;i++)
             {
                 SoundHost.Noise("step_stone",.65f);
-                walker.rectTransform.anchoredPosition+=Vector2.right*14;
+                if(!town) walker.rectTransform.anchoredPosition+=Vector2.right*14;
                 yield return new WaitForSecondsRealtime(.32f);
             }
             SoundHost.Noise("tick",.5f);

@@ -28,6 +28,7 @@ namespace FantasyMerchant.UI
 
         private void Explore()
         {
+            if(town && room<0) { Outside(); return; }
             ResetPage();
             moving=true;
             target=-2;
