@@ -763,6 +763,15 @@ namespace FantasyMerchant.Tests.PlayMode
                         trades++;
                     }
                     Assert.True(runtime.Book.HasPage(2));
+                    Click("JournalButton"); Click("Ledger"); Click("Reflection2");
+                    SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                    Click("Reflect0"); ErrorModalController.Hide();
+                    Assert.False(runtime.Book.VisitedMirror(2));
+                    yield return null;
+                    Click("Reflect0");
+                    Assert.True(runtime.Book.HasReply(2,0));
+                    yield return Picture("ShopMirror");
+                    Click("Close");
                     int next=runtime.Book.Fair.Date;
                     for(int d=next+1;d<=next+12;d++)
                     {
@@ -1057,7 +1066,12 @@ namespace FantasyMerchant.Tests.PlayMode
                         JsonUtility.FromJsonOverwrite("{\"scored\":"+runtime.Day+",\"streak\":5}",runtime.Book.Final);
                         SceneManager.SetActiveScene(shore);
                         DebtJournalPanel.Open(runtime.Book,null,runtime);
-                        Click("Ledger");Click("PageFive");Click("Lake");
+                        Click("Ledger");
+                        Click("Reflection1"); Click("Reflect2");
+                        Assert.True(runtime.Book.HasReply(1,2));
+                        if(path==1) yield return Picture("LakeMirror");
+                        Click("Back"); Click("Back");
+                        Click("PageFive");Click("Lake");
                         for(int k=0;k<5;k++)Click("Next");
                         Click("Path"+path);
                         yield return Picture("EndTerms"+path);
