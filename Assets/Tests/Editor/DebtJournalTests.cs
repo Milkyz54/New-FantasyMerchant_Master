@@ -6,6 +6,25 @@ namespace FantasyMerchant.Tests.Editor
 {
     public sealed class DebtJournalTests
     {
+        [Test]
+        public void DailyNewsStaysOnReloadAndNeverRepeatsWithinFifteenDays()
+        {
+            var journal=DebtJournal.Start(1);
+            var previous=new int[40];
+            for(int day=1;day<=180;day++)
+            {
+                int id=journal.DailyRumor(day,day%6==0);
+                Assert.That(id,Is.InRange(0,39));
+                Assert.True(previous[id]==0 || day-previous[id]>15);
+                previous[id]=day;
+                journal=JsonUtility.FromJson<DebtJournal>(JsonUtility.ToJson(journal.Copy()));
+                Assert.AreEqual(id,journal.DailyRumor(day,day%6!=0));
+            }
+            var visitor=DebtJournal.Start(1);
+            Assert.True(visitor.Fourth.Dawn(30,false,true,99));
+            Assert.That(visitor.DailyRumor(30),Is.InRange(15,19));
+        }
+
         [TestCase(1, 9)]
         [TestCase(8, 9)]
         [TestCase(9, 9)]

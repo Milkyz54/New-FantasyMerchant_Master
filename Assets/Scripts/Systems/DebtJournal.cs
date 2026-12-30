@@ -45,6 +45,7 @@ namespace FantasyMerchant.Story
         public DebtJournal Copy()
         {
             var result = (DebtJournal)MemberwiseClone();
+            result.lastHeard = lastHeard == null ? new int[40] : (int[])lastHeard.Clone();
             result.wagon = Wagon.Copy();
             result.visit = Visit.Copy();
             result.road = Road.Copy();
