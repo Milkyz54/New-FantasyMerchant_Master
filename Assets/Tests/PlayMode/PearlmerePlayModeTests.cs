@@ -111,28 +111,66 @@ namespace FantasyMerchant.Tests.PlayMode
             foreach (var clock in Object.FindObjectsByType<GameClock>(FindObjectsInactive.Include, FindObjectsSortMode.None)) clock.SetTime(hour, minute, clock.Day, clock.Month, clock.Year);
         }
 
+        private static void Press(string name)
+        {
+            var button = GameObject.Find(name)?.GetComponent<Button>();
+            Assert.True(button && button.IsInteractable(), name);
+            button.onClick.Invoke();
+        }
+
         [UnityTest]
-        public IEnumerator PlumhollowStreetAndQuayShareOneTrip()
+        public IEnumerator PlumhollowIsOneTownFromTheLandingToTheRideHome()
         {
             yield return Begin(WeatherType.Sunny, 15);
             var book = DebtSaveBridge.Current(save);
+            Assert.True(book.RecordPage(1));
             var board = typeof(FarlightVisit).GetMethod("Board", Any);
             Assert.True((bool)board.Invoke(book.Visit, new object[] { Elapsed + 1, 1 }));
-            yield return Until(() => GameObject.Find("Riverside"), "market exit");
-            GameObject.Find("Riverside").GetComponent<Button>().onClick.Invoke();
-            yield return Until(() => Here(PlumTown.Scene) && PlumTown.Live && SeaNow.Free, "river landing");
+            yield return Until(() => Here(PlumTown.Scene) && PlumTown.Live, "the landing");
+            yield return Seconds(.3f);
+            var town = PlumTown.Live;
+            yield return Until(() => !town.Telling && SeaNow.Free, "the look at the five governors");
             yield return Seconds(.5f);
             Assert.True(Seen(Hero));
-            Assert.AreEqual(PlumFolk.All.Length, PlumTown.Live.Everybody.Count());
-            Assert.NotNull(PlumTown.Live.Who("bao"));
-            var keeper = PlumTown.Live.Who("hua");
-            PlumTown.Live.Bring(PlumFolk.All[1].At + Vector2.down * 1.2f);
+            Assert.AreEqual(PlumFolk.All.Length, town.Everybody.Count());
+            Assert.IsNull(Object.FindFirstObjectByType<FarlightScene>(), "no painted street lies over the town");
+            DebtJourneyTests.CaptureWorld("NewTownLanding");
+
+            // Auntie Hua asks the hero in: her room, her counter, and out again into the same town.
+            var keeper = town.Who("hua");
+            town.Bring(PlumFolk.All[1].At + Vector2.down * 1.2f);
             yield return Until(() => keeper.Spot.Near, "spice merchant");
             keeper.Spot.Use();
-            yield return Until(() => Here("Main") && GameObject.Find("Square"), "spice counter");
-            var current = Object.FindFirstObjectByType<DebtOpening>();
-            Assert.True(current.Book.Visit.Met(1));
-            Assert.AreEqual(1, current.Book.Visit.Trips);
+            yield return Until(() => GameObject.Find("Keeper"), "her room");
+            var shop = Object.FindFirstObjectByType<FarlightScene>();
+            typeof(FarlightScene).GetMethod("Step", Any).Invoke(shop, new object[] { Vector2.down * 39f });
+            typeof(FarlightScene).GetMethod("RenderWalk", Any).Invoke(shop, null);
+            Press("Meet1");
+            Assert.True(book.Visit.Met(1));
+            Press("Square");
+            Press("Exit");
+            yield return Until(() => !Object.FindFirstObjectByType<FarlightScene>() && SeaNow.Free, "the street before her door");
+            Assert.AreSame(town, PlumTown.Live);
+
+            // Past the last lantern one comes round. Madam Cha asks first, then the others wonder how quick it was.
+            foreach (var (beat, pages) in new[] { (PlumBeat.Tea, 4), (PlumBeat.Loop, 5) })
+            {
+                town.Bring(new Vector2(47f, PlumMap.WestGate.y));
+                yield return Until(() => GameObject.Find("StoryPaper"), "the page of " + beat);
+                for (int i = 0; i < pages; i++) Press("StoryNext");
+                Assert.True(book.Road.Seen(beat));
+                yield return Until(() => !Object.FindFirstObjectByType<FarlightScene>() && SeaNow.Free, "the town after " + beat);
+                Assert.Less(Hero.x, -40f);
+            }
+
+            var wagon = GameObject.Find("WagonHome").GetComponent<SeaSpot>();
+            town.Bring(PlumMap.Wagon + new Vector2(-2f, -.7f));
+            yield return Until(() => wagon.Near, "Nightpaw");
+            wagon.Use();
+            yield return Until(() => Here("Main") && GameObject.Find("Skip"), "the ride home");
+            Press("Skip");
+            Assert.False(book.Visit.AtMarket(Elapsed + 1));
+            Assert.AreEqual(1, book.Visit.Trips);
             Assert.AreEqual(Purse, Ledger.Gold);
         }
 

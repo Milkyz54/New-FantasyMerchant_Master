@@ -28,6 +28,7 @@ namespace FantasyMerchant.UI
 
         private void Explore()
         {
+            if(BackToTown()) return;
             ResetPage();
             moving=true;
             target=-2;

@@ -15,6 +15,7 @@ namespace FantasyMerchant.UI
 
         private void Arrival(float seconds)
         {
+            if(NewTown) { FinishFlight(); return; }
             if(!panorama)
             {
                 panorama=Layer("JadeQuays",WorldArt.Get("plumVale"),Width,Height);

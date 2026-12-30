@@ -2,6 +2,7 @@ using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
 using FantasyMerchant.House;
+using FantasyMerchant.Plumhollow;
 using FantasyMerchant.Sounds;
 using FantasyMerchant.Story;
 using FantasyMerchant.Utilities;
@@ -52,9 +53,9 @@ namespace FantasyMerchant.UI
 
         internal static void Resume(DebtOpening origin)
         {
-            if(!current && origin.Book.Visit.AtMarket(origin.Day))
+            if(!current && !PlumTown.Live && origin.Book.Visit.AtMarket(origin.Day))
             {
-                if(origin.Danger) { origin.Book.Visit.Back(); return; }
+                if(origin.Danger) { homeward=false; origin.Book.Visit.Back(); return; }
                 StartVisit(origin,false);
             }
         }
@@ -72,7 +73,11 @@ namespace FantasyMerchant.UI
             MenuPause.Hold();
             current.held=true;
             current.Build();
+            bool back=homeward;
+            homeward=false;
+            if(PlumTown.Live) return;
             if(fly) current.Launch(false);
+            else if(back) current.Launch(true);
             else current.Land();
         }
 
@@ -112,6 +117,7 @@ namespace FantasyMerchant.UI
 
         private void Launch(bool home)
         {
+            if(PlumTown.Live) { GoHome(); return; }
             ClearView();
             returning=home;
             flying=true;
@@ -206,10 +212,7 @@ namespace FantasyMerchant.UI
             city.anchoredPosition=new Vector2(0,-1100);
             hills.anchoredPosition=Vector2.zero;
             SoundHost.Noise("plum_gong",.54f);
-            Square();
-            int seller = waitingSeller;
-            waitingSeller = -1;
-            if (seller >= 0 && clock.CurrentHour < 23) Talk(seller);
+            if(!IntoTown()) Square();
         }
 
         private void CloseScene()

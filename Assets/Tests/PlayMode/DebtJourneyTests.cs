@@ -144,6 +144,10 @@ namespace FantasyMerchant.Tests.PlayMode
             Object.Destroy(seen);
         }
 
+        // This journey walks the painted street of the old window. The town has a test of its own in PearlmerePlayModeTests.
+        private static void KeepStreet(bool on) =>
+            typeof(FarlightScene).GetField("StreetForTests",BindingFlags.NonPublic|BindingFlags.Static).SetValue(null,on);
+
         [UnityTest]
         public IEnumerator DaysOneThroughTwenty()
         {
@@ -157,6 +161,7 @@ namespace FantasyMerchant.Tests.PlayMode
             SaveSystem save = null;
             try
             {
+                KeepStreet(true);
                 OnboardingSaveBridge.ResetForTests();
                 OnboardingSaveBridge.MarkEntryTitleSeen();
                 OnboardingSaveBridge.MarkEntryHeroCreated();
@@ -1280,6 +1285,7 @@ namespace FantasyMerchant.Tests.PlayMode
             }
             finally
             {
+                KeepStreet(false);
                 SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(false);
                 SleepSequence.FadeDurationScaleForTests=oldFade;
                 var market = Object.FindFirstObjectByType<FarlightScene>();

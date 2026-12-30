@@ -138,7 +138,11 @@ namespace FantasyMerchant.UI
             SoundHost.Noise("tick",.5f);
             street=new Vector2(103,220);
             Explore();
-            if(Road.Seen(PlumBeat.Loop) || Road.Settled) yield break;
+            if(!Road.Seen(PlumBeat.Loop) && !Road.Settled) Returned();
+        }
+
+        private void Returned()
+        {
             ReadScene("P01.Return",()=>Mark(PlumBeat.Loop),
                 (-2,"(Three footsteps. A cup touches its saucer.) A tea leaf clings to your shoe."),
                 (7,"You came back rather quickly."),(-1,"I walked straight ahead."),(7,"Did you?"),
