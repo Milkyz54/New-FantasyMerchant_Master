@@ -27,7 +27,7 @@ namespace FantasyMerchant.UI
                 var sprite=WorldArt.Get((seller==4?"furn_":"i_")+product.id);
                 At(Icon(overlay,"OfferArt"+n,sprite),623,y+9,70,70);
                 At(Label(overlay,"Product"+n,name,29,Ink),710,y,386,89);
-                int left=Visit.Stock.Left(n);
+                int left=Visit.Stock.OfferLeft(n);
                 At(Label(overlay,"Stock"+n,n>=3 && n<=5 ? "Recipe" : left.ToString(),27,Ink,TextAnchor.MiddleCenter),1110,y,179,90);
                 PressAt("Offer"+n,left>0?Cost("Buy",FinalRewards.Price(product.price)):Visit.Stock.Learned(n-3)?"Owned":"Sold out",1300,y+5,357,79,()=>Review(index),Skin.Green)
                     .interactable=left>0 && cash.Gold>=FinalRewards.Price(product.price);
@@ -49,7 +49,7 @@ namespace FantasyMerchant.UI
             ChangeBalance(-FinalRewards.Price(p.price));
             PressAt("Buy",Cost(recipe?"Learn recipe":"Buy",FinalRewards.Price(p.price)),770,550,708,106,()=>
             {
-                if(!Visit.AtMarket(world.Day) || Visit.Stock.Left(i)<=0 || cash.Gold<FinalRewards.Price(p.price)) return;
+                if(!Visit.AtMarket(world.Day) || Visit.Stock.OfferLeft(i)<=0 || cash.Gold<FinalRewards.Price(p.price)) return;
                 using var stock=new WagonStock();
                 if(p.who==4)
                 {
@@ -58,6 +58,19 @@ namespace FantasyMerchant.UI
                 else if(!recipe && !stock.Give(p.id))
                 {
                     At(Label(overlay,"Full","Bag full!",31,InkRed,TextAnchor.MiddleCenter),700,725,860,80);
+                    return;
+                }
+                if(i==14)
+                {
+                    var previous=JsonUtility.ToJson(Visit.Stock);
+                    bool saved=false;
+                    try
+                    {
+                        Visit.Stock.Bought(i);
+                        saved=stock.Commit(cash.TrySaveTrade(-FinalRewards.Price(p.price),world.Save));
+                    }
+                    finally { if(!saved) JsonUtility.FromJsonOverwrite(previous,Visit.Stock); }
+                    if (saved) { SoundHost.Noise("coins_out",.6f); Talk(p.who); }
                     return;
                 }
                 if(!stock.Commit(cash.TryRecordExpense("Farlight Market",FinalRewards.Price(p.price)))) return;
@@ -80,7 +93,10 @@ namespace FantasyMerchant.UI
             string category=new[]{"Harvest","Feast","Forge"}[book.Visit.Category];
             At(Label(page,"Buyer","Old Bao",31,Ink),0,0,260,78);
             At(Label(page,"Group",category,31,InkGold),275,0,260,78);
-            At(Label(page,"Tiles",stock.Tiles+" / 6",31,Ink),560,0,210,78);
+            if(stock.Tiles==6)
+                ActionAt("TileMap",stock.Assembled?"Aurethia":GameLanguage.Say("Home")+" 6/6",536,0,251,TileMap,Skin.Gold)
+                    .interactable=stock.Assembled || world.Inside;
+            else At(Label(page,"Tiles",stock.Tiles+" / 6",31,Ink),560,0,210,78);
             if(WagonStock.Count("TideLure")>0)
                 ActionAt("Tide","Rare fish +10% today",803,0,482,()=>
                 {
