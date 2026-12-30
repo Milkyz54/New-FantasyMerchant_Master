@@ -87,11 +87,11 @@ namespace FantasyMerchant.Tests.PlayMode
             b.onClick.Invoke();
         }
 
-        private static IEnumerator Picture(string name)
+        internal static IEnumerator Picture(string name)
         {
             if (!Application.companyName.StartsWith("MilkyzStudioQA")) yield break;
             var panel = Object.FindFirstObjectByType<DebtJournalPanel>();
-            Canvas canvas = panel ? panel.GetComponent<Canvas>() : Object.FindFirstObjectByType<FarlightScene>().GetComponent<Canvas>();
+            Canvas canvas = MineralRoom.Live ? MineralRoom.Live.GetComponent<Canvas>() : panel ? panel.GetComponent<Canvas>() : Object.FindFirstObjectByType<FarlightScene>().GetComponent<Canvas>();
             var eye = new GameObject("JournalCamera").AddComponent<Camera>();
             eye.clearFlags = CameraClearFlags.SolidColor;
             eye.backgroundColor = new Color(.23f,.17f,.25f);

@@ -8,6 +8,8 @@ using System.Reflection;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Equipment;
+using FantasyMerchant.Farm;
 using FantasyMerchant.Hero;
 using FantasyMerchant.House;
 using FantasyMerchant.Inventory;
@@ -134,6 +136,53 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.AreEqual(Purse, Ledger.Gold);
         }
 
+        [UnityTest]
+        public IEnumerator HeavyRainOpensMintAndFailedStrikeReturnsShovelWear()
+        {
+            yield return Begin(WeatherType.Sunny, 12);
+            ZoneSceneTeleport.LoadSceneWithSpawn("ForestZone", ForestZoneExpandedLayoutRules.WaterZoneLocalPosition+Vector3.down*2);
+            yield return Until(()=>Here("ForestZone") && GameObject.Find("BehindTheFalls"),"the falls");
+            var journal=DebtSaveBridge.Current(Object.FindFirstObjectByType<SaveSystem>());
+            int today=SeaSaveBridge.Day;
+            Assert.True(journal.Mint.Dawn(today,true,0));
+            Hour(12);
+            var spot=GameObject.Find("BehindTheFalls").GetComponent<SeaSpot>();
+            ZoneSceneTeleport.ApplyToPlayer(spot.transform.position+Vector3.down*1.8f);
+            yield return Until(()=>spot.Near,"the opening",10);
+            spot.Use();
+            yield return null;
+            Assert.True(MineralRoom.Live);
+            yield return DebtJourneyTests.Picture("Mint");
+            for(int i=0;i<=40;i++)
+            {
+                var seam=GameObject.Find("Seam"+i).GetComponent<RectTransform>();
+                Assert.Less(-seam.anchoredPosition.y+seam.rect.height,963f,"Ore overlaps report "+i);
+            }
+            var hero=FarmPlotHeroBagBridge.ResolveActiveHeroId();
+            if(FarmPlotHeroBagBridge.CountItem("Shovel")==0)
+                Assert.True(HeroInventorySystem.Instance.TryAddItem(hero,"Shovel",1));
+            Assert.True(FarmToolSystem.TryEquipFromHeroBag("Shovel"));
+            EquipmentDurabilityStore.RestoreToMax("Shovel");
+            int wear=EquipmentDurabilityStore.GetCurrent("Shovel");
+            var button=GameObject.Find("Seam0").GetComponent<Button>();
+            SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+            button.onClick.Invoke();
+            ErrorModalController.Hide();
+            Assert.AreEqual(wear,EquipmentDurabilityStore.GetCurrent("Shovel"));
+            Assert.AreEqual(3,journal.Mint.Left(0,12));
+            yield return null;
+            for(int i=0;i<3;i++) button.onClick.Invoke();
+            Assert.AreEqual(wear-3,EquipmentDurabilityStore.GetCurrent("Shovel"));
+            Assert.AreEqual(1,journal.Mint.Cleared);
+            Assert.False(button.interactable);
+            Hour(15);
+            yield return null;
+            Assert.True(button.interactable);
+            Hour(0);
+            yield return null; yield return null;
+            Assert.False(MineralRoom.Live);
+        }
+
         [UnityTearDown]
         public IEnumerator Leave()
         {
@@ -150,7 +199,7 @@ namespace FantasyMerchant.Tests.PlayMode
             }
             original = null;
             var scene = SceneManager.GetActiveScene();
-            if (scene.name is not ("Main" or "LakeZone" or "OpenSea" or "Pearlmere" or "Plumhollow")) yield break;
+            if (scene.name is not ("Main" or "LakeZone" or "OpenSea" or "Pearlmere" or "Plumhollow" or "ForestZone")) yield break;
             SceneManager.SetActiveScene(SceneManager.CreateScene("AfterPearlmere" + Time.frameCount));
             yield return SceneManager.UnloadSceneAsync(scene);
         }

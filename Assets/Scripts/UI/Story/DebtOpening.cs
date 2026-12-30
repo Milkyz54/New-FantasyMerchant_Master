@@ -102,6 +102,7 @@ namespace FantasyMerchant.UI
                 if (!raid) raid = FindFirstObjectByType<BossRaidManager>();
             }
             var j = Book;
+            MintFalls.Listen();
             FinalMorning(j);
             PlazaGuests(j);
             j.Fair.Morning(Day,Power,Riot,j.HasPage(1));

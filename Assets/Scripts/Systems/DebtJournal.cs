@@ -50,6 +50,7 @@ namespace FantasyMerchant.Story
             result.visit = Visit.Copy();
             result.road = Road.Copy();
             result.fair = Fair.Copy();
+            result.mint = Mint.Copy();
             result.third = Third.Copy();
             result.fourth = Fourth.Copy();
             result.finalAccount = Final.Copy();
