@@ -1,7 +1,5 @@
 using FantasyMerchant.Sounds;
-using FantasyMerchant.World;
 using UnityEngine;
-using UnityEngine.UI;
 using static FantasyMerchant.UI.PixelUi;
 
 namespace FantasyMerchant.UI
@@ -9,19 +7,14 @@ namespace FantasyMerchant.UI
     public sealed partial class FarlightScene
     {
         private const float Flyover=5.8f;
-        private RectTransform panorama;
-        private CanvasGroup reveal;
         private readonly RectTransform[] sparks=new RectTransform[54];
 
         private void Arrival(float seconds)
         {
-            if(!panorama)
+            if(!overlay.Find("Silk"))
             {
-                panorama=Layer("JadeQuays",WorldArt.Get("plumVale"),Width,Height);
-                panorama.SetSiblingIndex(coach.GetSiblingIndex());
-                panorama.GetComponent<Image>().color=TownLight();
-                reveal=panorama.gameObject.AddComponent<CanvasGroup>();
-                reveal.blocksRaycasts=false;
+                town.Built.Wagon.gameObject.SetActive(false);
+                town.Eye.LookUp(true);
                 overlay.Find("Destination").gameObject.SetActive(false);
                 At(Frame(overlay,"Silk",Skin.Night),484,848,952,154);
                 At(Label(overlay,"Place","Plumhollow",68,Cream,TextAnchor.MiddleCenter),484,850,952,92);
@@ -32,13 +25,9 @@ namespace FantasyMerchant.UI
             }
             float t=Mathf.Clamp01(seconds/Flyover);
             float u=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.23f,1,t));
-            float zoom=Mathf.Lerp(2.21f,4*StreetZoom,u);
-            var end=Origin+street+new Vector2(0,-65/StreetZoom);
-            var focus=Vector2.Lerp(new Vector2(3060,250),end,u);
-            focus.y+=58*Mathf.Sin(t*Mathf.PI);
-            panorama.localScale=Vector3.one*zoom;
-            panorama.anchoredPosition=new Vector2(960,-540)+new Vector2(-focus.x,focus.y)*zoom;
-            reveal.alpha=Mathf.SmoothStep(0,1,seconds*2);
+            if(t>=.5f) town.Eye.LookUp(false);
+            coach.gameObject.SetActive(t<.89f);
+            if(t>=.89f) town.Built.Wagon.gameObject.SetActive(true);
             float approach=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.62f,1,t));
             // Keep the wagon below the carved faces until the camera leaves the ridge.
             float lift=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.23f,.54f,t));

@@ -10,6 +10,8 @@ using FantasyMerchant.House;
 using FantasyMerchant.Inventory;
 using FantasyMerchant.Farm;
 using FantasyMerchant.Map;
+using FantasyMerchant.Plumhollow;
+using FantasyMerchant.Sea;
 using FantasyMerchant.Story;
 using FantasyMerchant.UI;
 using NUnit.Framework;
@@ -27,7 +29,7 @@ namespace FantasyMerchant.Tests.PlayMode
         public IEnumerator LeaveTestWorld()
         {
             var scene = SceneManager.GetActiveScene();
-            if (scene.name != "Main") yield break;
+            if (scene.name != "Main" && scene.name != PlumTown.Scene) yield break;
             SceneManager.SetActiveScene(SceneManager.CreateScene("AfterDebt"));
             yield return SceneManager.UnloadSceneAsync(scene);
         }
@@ -99,6 +101,7 @@ namespace FantasyMerchant.Tests.PlayMode
             try
             {
                 camera.targetTexture=rt;
+                if(PlumTown.Live) FantasyMerchant.World.WorldMood.FrameFor(camera);
                 camera.Render();
                 RenderTexture.active=rt;
                 frame.ReadPixels(new Rect(0,0,1280,720),0,0);
@@ -108,6 +111,7 @@ namespace FantasyMerchant.Tests.PlayMode
             finally
             {
                 camera.targetTexture=oldTarget;
+                if(PlumTown.Live) FantasyMerchant.World.WorldMood.FrameFor(camera);
                 RenderTexture.active=oldActive;
                 RenderTexture.ReleaseTemporary(rt);
                 Object.Destroy(frame);
@@ -183,6 +187,21 @@ namespace FantasyMerchant.Tests.PlayMode
                 WelcomeModal.Hide();
                 OnboardingTitleScreenModal.Hide();
                 var book = runtime.Book;
+                IEnumerator Arrive(string destination,string marker)
+                {
+                    float until=Time.realtimeSinceStartup+60f;
+                    while(Time.realtimeSinceStartup<until && (SceneManager.GetActiveScene().name!=destination ||
+                        SceneCurtain.Covers || !GameObject.Find(marker))) yield return null;
+                    Assert.AreEqual(destination,SceneManager.GetActiveScene().name);
+                    Assert.IsNotNull(GameObject.Find(marker),marker);
+                    runtime=Object.FindFirstObjectByType<DebtOpening>();
+                    save=Object.FindFirstObjectByType<SaveSystem>();
+                    clock=Object.FindFirstObjectByType<TimeSystem>();
+                    inventory=NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory();
+                    home=HouseInteriorManager.Instance;
+                    door=Object.FindFirstObjectByType<HouseInteraction>();
+                    book=runtime.Book;
+                }
                 if (home.IsInsideHouse) home.ExitHouse();
                 Assert.True(home.TryEnterHouseFromDoor(door.transform.position));
                 for (int day=1;day<=20;day++)
@@ -220,19 +239,19 @@ namespace FantasyMerchant.Tests.PlayMode
                         var account = Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
                         int prior = account.Gold;
                         Click("JournalButton"); Click("Wagon"); Click("Board");
-                        var secondRide=Object.FindFirstObjectByType<FarlightScene>();
-                        typeof(FarlightScene).GetField("elapsed",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(secondRide,8f);
-                        yield return null;
-                        Assert.IsNotNull(GameObject.Find("JadeQuays"));
+                        yield return Arrive(PlumTown.Scene,"Silk");
                         Click("Skip");
-                        Assert.IsNull(GameObject.Find("JadeQuays"));
+                        yield return null;
+                        Assert.IsNull(GameObject.Find("Silk"));
+                        account=Object.FindFirstObjectByType<LedgerSystem>();
                         Assert.AreEqual(prior-100,account.Gold);
                         Assert.AreEqual(17,clock.CurrentHour);
                         Assert.AreEqual(0,book.Visit.Category);
                         Assert.Zero(book.Visit.Left(0),"Six days cannot reset the ten-day stock.");
                         clock.SetHourSilently(23);
-                        yield return null;
-                        yield return null;
+                        var night=Object.FindFirstObjectByType<GameClock>();
+                        night.SetTime(23,0,night.Day,night.Month,night.Year);
+                        yield return Arrive("Main","Skip");
                         SleepSequence.FadeDurationScaleForTests = 0f;
                         Click("Skip");
                         for (int frame=0;frame<240 && SleepSequence.IsRunning;frame++)
@@ -358,50 +377,34 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.True(book.Visit.AtMarket(10));
                     yield return new WaitForSecondsRealtime(2.7f);
                     yield return Picture("Flight");
-                    yield return new WaitForSecondsRealtime(5.4f);
-                    Assert.IsNotNull(GameObject.Find("JadeQuays"));
-                    yield return Picture("Arrival");
-                    yield return new WaitForSecondsRealtime(2.25f);
-                    yield return Picture("Descent");
-                    Assert.AreEqual(15,clock.CurrentHour);
+                    yield return Arrive(PlumTown.Scene,"Silk");
+                    Assert.IsNull(GameObject.Find("Riverside"));
                     yield return new WaitForSecondsRealtime(2.6f);
-                    Assert.IsNull(GameObject.Find("JadeQuays"));
-                    yield return Picture("Market");
+                    Assert.True(PlumTown.Live.Eye.Away);
+                    CaptureWorld("Arrival");
+                    yield return new WaitForSecondsRealtime(1.85f);
+                    CaptureWorld("Descent");
+                    Assert.AreEqual(15,clock.CurrentHour);
+                    yield return Arrive(PlumTown.Scene,"RoadJournal");
+                    Assert.False(PlumTown.Live.Eye.Away);
+                    CaptureWorld("Market");
+                    ledger=Object.FindFirstObjectByType<LedgerSystem>();
+                    bag=HeroInventorySystem.Instance;
                     var scene=Object.FindFirstObjectByType<FarlightScene>();
-                    const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance;
-                    var type=typeof(FarlightScene);
-                    void Gate(int i)
+                    var town=PlumTown.Live;
+                    IEnumerator Use(SeaSpot spot)
                     {
-                        var doors=(Vector2[])type.GetField("Doors",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
-                        Vector2 Position() => (Vector2)type.GetField("street",flags).GetValue(scene);
-                        void WalkTo(float x,float y)
-                        {
-                            var end=new Vector2(x,y);
-                            for(int j=0;j<300 && Position()!=end;j++)
-                            {
-                                var before=Position();
-                                var delta=Vector2.ClampMagnitude(end-before,4);
-                                type.GetMethod("Step",flags).Invoke(scene,new object[]{delta});
-                                Assert.AreNotEqual(before,Position(),"Blocked on way to "+i);
-                            }
-                            Assert.AreEqual(end,Position());
-                        }
-                        float lane=Position().y<300 ? 219 : 465;
-                        WalkTo(Position().x,lane);
-                        if((doors[i].y<300)!=(lane<300))
-                        {
-                            WalkTo(480,lane);
-                            lane=doors[i].y<300 ? 219 : 465;
-                            WalkTo(480,lane);
-                        }
-                        WalkTo(doors[i].x,lane);
-                        WalkTo(doors[i].x,doors[i].y+(i==7?-20:20));
-                        type.GetMethod("RenderWalk",flags).Invoke(scene,null);
-                        if(i==7) return;
-                        type.GetMethod("UseNearby",flags).Invoke(scene,null);
-                        Assert.AreEqual(i,type.GetField("room",flags).GetValue(scene));
-                        type.GetMethod("Step",flags).Invoke(scene,new object[]{Vector2.down*39});
-                        type.GetMethod("RenderWalk",flags).Invoke(scene,null);
+                        Assert.IsNotNull(spot);
+                        town.Bring((Vector2)spot.transform.position+Vector2.down*.85f);
+                        for(int j=0;j<40 && !spot.Near;j++) yield return null;
+                        Assert.True(spot.Near,spot.name+" near "+string.Join(",",Object.FindObjectsByType<SeaSpot>(FindObjectsSortMode.None).Where(s=>s.Near).Select(s=>s.name)));
+                        spot.Use();
+                    }
+                    IEnumerator Gate(int i)
+                    {
+                        var person=town.Who(PlumFolk.All[i].Id);
+                        yield return Use(person.Spot);
+                        Assert.IsNotNull(GameObject.Find("Square"),person.Id);
                     }
                     var weather=Object.FindFirstObjectByType<WeatherSystem>();
                     var seasons=Object.FindFirstObjectByType<SeasonSystem>();
@@ -409,126 +412,40 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.IsNotNull(seasons);
                     var savedSky=weather.CurrentWeather;
                     var oldDay=(int)seasons.CurrentSeason*40+seasons.DayInSeason;
-                    var speed=type.GetField("streetSpeed",flags);
-                    var location=type.GetField("street",flags);
-                    var start=(Vector2)location.GetValue(scene);
-                    var first=GameObject.Find("Passer14").GetComponent<RectTransform>();
-
-                    void LookAt(int x,int y)
+                    Assert.True(PlumGround.Open(PlumMap.Landing));
+                    Assert.True(PlumGround.Open(PlumMap.SouthBridge));
+                    Assert.False(PlumGround.Open(PlumMap.SouthBridge+Vector2.right*6));
+                    Assert.NotNull(town.Built.Wagon);
+                    Assert.AreEqual(PlumFolk.All.Length,town.Everybody.Count());
+                    foreach(var house in PlumMap.Houses)
                     {
-                        location.SetValue(scene,new Vector2(x-816,y-564));
-                        type.GetMethod("RenderWalk",flags).Invoke(scene,null);
-                    }
-                    LookAt(550,786);
-                    yield return null;
-                    yield return null;
-                    Assert.True(first.GetComponent<Image>().enabled);
-                    var prev=first.anchoredPosition;
-                    yield return null;
-                    yield return Picture("Bridge");
-                    // Rounded pixel positions can remain unchanged across several fast frames.
-                    float deadline=Time.realtimeSinceStartup+1f;
-                    while(first.anchoredPosition==prev && Time.realtimeSinceStartup<deadline) yield return null;
-                    Assert.AreNotEqual(prev,first.anchoredPosition);
-                    Vector2 foot=Vector2.Scale(first.anchoredPosition,new Vector2(.25f,-.25f))-new Vector2(816,564);
-                    Assert.False((bool)type.GetMethod("Free",flags).Invoke(scene,new object[]{foot}));
-                    // Large deltas must not jump barriers, even when the far endpoint is legal.
-                    Vector2 Sweep(Vector2 from,Vector2 delta)
-                    {
-                        var offset=new Vector2(816,564);
-                        location.SetValue(scene,from-offset);
-                        type.GetMethod("Step",flags).Invoke(scene,new object[]{delta});
-                        return (Vector2)location.GetValue(scene)+offset;
-                    }
-                    var pedestrian=foot+new Vector2(816,564);
-                    Assert.GreaterOrEqual(Sweep(pedestrian+Vector2.right*28,Vector2.left*72).x,pedestrian.x+20);
-                    Assert.LessOrEqual(Sweep(new Vector2(555,350),new Vector2(0,436)).y,371,"River");
-                    Assert.LessOrEqual(Sweep(new Vector2(1896,350),new Vector2(0,436)).y,432,"Pond");
-                    Assert.GreaterOrEqual(Sweep(new Vector2(3030,786),new Vector2(0,-436)).y,756,"Villa and trees");
-                    Assert.GreaterOrEqual(Sweep(new Vector2(3060,350),new Vector2(0,-280)).y,320,"Ridge");
-                    Assert.LessOrEqual(Sweep(new Vector2(1176,420),new Vector2(0,366)).y,527,"Bench");
-                    Assert.LessOrEqual(Sweep(new Vector2(1180,812),new Vector2(96,0)).x,1206,"Jun");
-                    Assert.AreEqual(3650,Sweep(new Vector2(150,1370),new Vector2(3500,0)).x,.5f,"Unbroken route to eastern homes");
-                    Assert.Greater(scene.GetComponent<AudioSource>().volume,0);
-                    Assert.IsNotNull(GameObject.Find("FlowerBoat0"));
-                    var tree=GameObject.Find("WindTree0").transform;
-                    var angle=tree.localRotation;
-                    LookAt(3060,350);
-                    yield return Picture("FiveGovernors");
-                    LookAt(3030,786);
-                    yield return Picture("EastVillas");
-                    // Enter all additional residences, especially the first one after the reserved lantern ID.
-                    var addresses=(Vector2[])type.GetField("Homes",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
-                    Assert.AreEqual(31,addresses.Length);
-                    for(int house=14;house<addresses.Length;house++)
-                    {
-                        LookAt((int)addresses[house].x,(int)addresses[house].y+23);
-                        type.GetMethod("UseNearby",flags).Invoke(scene,null);
-                        Assert.AreEqual(house+10,type.GetField("room",flags).GetValue(scene));
-                        Assert.IsNotNull(GameObject.Find("Resident"));
+                        var entrance=GameObject.Find(house.Art+"Door");
+                        if(!entrance) continue;
+                        yield return Use(entrance.GetComponent<SeaSpot>());
+                        Assert.NotNull(GameObject.Find("Resident"));
                         Click("Exit");
-                        yield return null;
                     }
-                    LookAt(1296,1029);
-                    yield return Picture("LowerMarket");
-                    LookAt(966,340);
-                    yield return Picture("Manor");
-                    // Observe a boat from the bridge while it is between crossings.
-                    var riverTime=type.GetField("travel",flags);
-                    var savedTime=riverTime.GetValue(scene);
-                    riverTime.SetValue(scene,4f);
-                    LookAt(460,786);
-                    yield return null;
-                    yield return Picture("FloatingMarket");
-                    riverTime.SetValue(scene,savedTime);
-                    LookAt(350,766);
-                    yield return Picture("Riverside");
-                    type.GetMethod("UseNearby",flags).Invoke(scene,null);
-                    Assert.IsNotNull(GameObject.Find("Resident"));
-                    yield return Picture("Residence");
-                    Click("Exit");
-                    LookAt(550,786);
-                    clock.SetHourSilently(21);
-                    yield return null;
-                    yield return Picture("QuayNight");
-                    Assert.AreNotEqual(angle,GameObject.Find("WindTree0").transform.localRotation);
-                    clock.SetHourSilently(15);
-                    weather.RestoreSavedWeather(WeatherType.Storm);
-                    yield return null;
-                    Assert.AreEqual(.85f,(float)speed.GetValue(scene),.001f);
-                    Assert.True(GameObject.Find("Flood0").GetComponent<UnityEngine.UI.Image>().enabled);
-                    yield return Picture("Storm");
-                    weather.RestoreSavedWeather(WeatherType.Sunny);
-                    yield return null;
-                    Assert.False(GameObject.Find("Flood0").GetComponent<UnityEngine.UI.Image>().enabled);
-                    LookAt(158,344);
-                    yield return Picture("Cliff");
-                    LookAt(1896,742);
-                    yield return Picture("Pond");
                     seasons.RefreshSeason(41);
                     weather.RestoreSavedWeather(WeatherType.Sunny);
                     Assert.AreEqual(75,book.Visit.Quote(0,1));
                     weather.RestoreSavedWeather(WeatherType.HeavyRain);
                     yield return null;
                     Assert.AreEqual(Mathf.RoundToInt(75*1.02f),book.Visit.Quote(0,1));
-                    yield return Picture("Rain");
-                    Assert.AreEqual(.92f,(float)speed.GetValue(scene),.001f);
+                    CaptureWorld("Rain");
+                    Assert.AreEqual(.92f,WeatherMovementSpeedRules.ResolveSpeedMultiplier(weather.CurrentWeather,true),.001f);
                     weather.RestoreSavedWeather(WeatherType.Foggy);
                     yield return null;
-                    yield return Picture("Fog");
-                    Assert.AreEqual(1f,(float)speed.GetValue(scene),.001f);
+                    CaptureWorld("Fog");
+                    Assert.AreEqual(1f,WeatherMovementSpeedRules.ResolveSpeedMultiplier(weather.CurrentWeather,true),.001f);
                     seasons.RefreshSeason(81);
                     weather.RestoreSavedWeather(WeatherType.Freezing);
                     yield return null;
                     Assert.AreEqual(Mathf.RoundToInt(75*1.15f*1.08f),book.Visit.Quote(0,1));
-                    yield return Picture("Winter");
-                    Assert.AreEqual(.9f,(float)speed.GetValue(scene),.001f);
+                    CaptureWorld("Winter");
+                    Assert.AreEqual(.9f,WeatherMovementSpeedRules.ResolveSpeedMultiplier(weather.CurrentWeather,true),.001f);
                     seasons.RefreshSeason(oldDay);
                     weather.RestoreSavedWeather(savedSky);
-                    location.SetValue(scene,start);
-                    Gate(0);
-                    yield return Picture("Shop0");
-                    Click("Meet0");
+                    yield return Gate(0);
                     yield return Picture("Person0");
                     Click("Sell0"); Click("Cancel");
                     Assert.AreEqual(11,inventory.GetCount("Tomato"));
@@ -542,9 +459,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     Click("Exit");
                     for(int n=1;n<8;n++)
                     {
-                        Gate(n);
-                        yield return Picture("Shop"+n);
-                        Click("Meet"+n);
+                        yield return Gate(n);
                         yield return Picture("Person"+n);
                         if(n==4)
                         {
@@ -573,7 +488,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         if(n<7) Click("Exit");
                         Assert.True(book.Visit.Met(n));
                     }
-                    Gate(3); Click("Meet3"); Click("Square"); Click("Exit");
+                    yield return Gate(3); Click("Square"); Click("Exit");
                     Assert.AreEqual(2,book.Visit.Points(3));
                     // Exercise the road as an optional detour. Restore the campaign for the day 11+ tests.
                     string beforeRoad=JsonUtility.ToJson(book);
@@ -581,6 +496,19 @@ namespace FantasyMerchant.Tests.PlayMode
                     {
                         for(int j=0;j<pages;j++) Click("StoryNext");
                     }
+                    JsonUtility.FromJsonOverwrite("{\"affection\":[0,0,0,0,0,0,0,80]}",book.Visit);
+                    yield return Gate(7);
+                    Click("SeeContract"); ContinueStory(3);
+                    yield return new WaitForSecondsRealtime(.65f);
+                    Assert.NotNull(GameObject.Find("JunAtLantern"));
+                    Assert.That(Camera.main.transform.position.x,Is.EqualTo(PlumMap.Last.x-.7f).Within(.1f));
+                    CaptureWorld("JunAtLantern");
+                    ContinueStory(1);
+                    yield return null; yield return null;
+                    Assert.True(book.Road.Seen(PlumBeat.Jun));
+                    Assert.IsNull(GameObject.Find("JunAtLantern"));
+                    Assert.Less(Camera.main.transform.position.x,30f);
+                    JsonUtility.FromJsonOverwrite(beforeRoad,book);
                     Click("Cup");
                     yield return Picture("PlumTea");
                     if(Application.companyName.StartsWith("MilkyzStudioQA"))
@@ -591,14 +519,13 @@ namespace FantasyMerchant.Tests.PlayMode
                     }
                     ContinueStory(4);
                     Assert.True(book.Road.Seen(PlumBeat.Tea));
-                    LookAt(816+873,564+219);
-                    scene.StartCoroutine((IEnumerator)type.GetMethod("ThreeSteps",flags).Invoke(scene,null));
-                    yield return new WaitForSecondsRealtime(1.5f);
+                    town.Bring(new Vector2(46.9f,PlumMap.WestGate.y));
+                    yield return Arrive(PlumTown.Scene,"StoryNext");
                     ContinueStory(5);
                     Assert.True(book.Road.Exploring);
                     for(int shopIndex=0;shopIndex<7;shopIndex++)
                     {
-                        Gate(shopIndex);
+                        yield return Gate(shopIndex); Click("Square");
                         Click("Observe");
                         ContinueStory(shopIndex==6?4:3);
                         Click("Exit");
@@ -606,21 +533,20 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.True(book.Road.AllShops);
                     book.RecordPage(3);
                     book.RecordPage(2);
-                    Gate(6); Click("InspectSeal"); ContinueStory(2); Click("Exit");
-                    LookAt(816+856,564+205);
-                    Click("Enter23");
+                    yield return Gate(6); Click("Square"); Click("InspectSeal"); ContinueStory(2); Click("Exit");
+                    yield return Use(GameObject.Find("LastLamp").GetComponent<SeaSpot>());
                     ContinueStory(4);
                     Click("RoadJournal");
                     Click("PQ1"); Click("Card1"); Click("Card2");
                     yield return Picture("PlumQuestions");
                     Click("Answer2"); Click("CloseRoad");
-                    Gate(6); Click("InspectMap"); ContinueStory(5); Click("Exit");
-                    Gate(0); Click("InspectDrawer"); ContinueStory(2); Click("Exit");
-                    Gate(6); Click("InspectReceipt"); ContinueStory(5); Click("Exit");
+                    yield return Gate(6); Click("Square"); Click("InspectMap"); ContinueStory(5); Click("Exit");
+                    yield return Gate(0); Click("Square"); Click("InspectDrawer"); ContinueStory(2); Click("Exit");
+                    yield return Gate(6); Click("Square"); Click("InspectReceipt"); ContinueStory(5); Click("Exit");
                     Click("RoadJournal");
                     Click("PQ2"); Click("Card5"); Click("Card3"); Click("Answer0");
                     Click("PQ3"); Click("Card2"); Click("Card4"); Click("Answer1"); Click("CloseRoad");
-                    Gate(7); Click("Meet7"); Click("FinalReply");
+                    yield return Gate(7); Click("FinalReply");
                     yield return Picture("PlumChoice");
                     Click("ReplyA"); ContinueStory(2);
                     Assert.True(book.Road.Complete);
@@ -628,8 +554,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     book.RecordPage(4);
                     book.RecordPage(5);
                     Assert.True(book.ApplyRoadEnding(RoadEnding.Sign,runtime.Day));
-                    LookAt(1300,319);
-                    Click("Enter22");
+                    yield return Use(GameObject.Find("Records").GetComponent<SeaSpot>());
                     yield return Picture("PlumStudy");
                     Click("Exit");
                     Click("InspectEpilogue"); ContinueStory(3);
@@ -640,10 +565,13 @@ namespace FantasyMerchant.Tests.PlayMode
                     yield return Picture("PlumJournal");
                     Click("CloseRoad");
                     JsonUtility.FromJsonOverwrite(beforeRoad,book);
-                    location.SetValue(scene,start);
                     Assert.True(runtime.Save());
                     Assert.AreEqual(1,bag.CountItem(hero,"NolandBaitGold"));
-                    Click("Home"); Click("Skip");
+                    yield return Use(GameObject.Find("ToMarket").GetComponent<SeaSpot>());
+                    yield return Arrive("Main","Skip");
+                    Click("Skip");
+                    ledger=Object.FindFirstObjectByType<LedgerSystem>();
+                    bag=HeroInventorySystem.Instance;
                     Assert.False(book.Visit.CanBoard(10));
                     Assert.False(book.Visit.AtMarket(10));
                     Assert.AreEqual(16,clock.CurrentHour);

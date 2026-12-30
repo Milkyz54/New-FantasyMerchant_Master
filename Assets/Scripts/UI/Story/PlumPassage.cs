@@ -8,19 +8,19 @@ using UnityEngine.SceneManagement;
 
 namespace FantasyMerchant.UI
 {
-    // The high street and the riverside share one admission, stock and clock.
+    // One visit, one town. Only the ride home resumes the previous scene.
     public sealed partial class FarlightScene
     {
         private static Vector3 streetReturn;
         private static string originScene;
-        private static int waitingSeller = -1;
+        private static bool flyIn, headingBack;
         private bool crossing;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetCrossing()
         {
             originScene = null;
-            waitingSeller = -1;
+            flyIn = headingBack = false;
         }
 
         private void Riverside()
@@ -29,28 +29,29 @@ namespace FantasyMerchant.UI
             crossing = true;
             originScene = SceneManager.GetActiveScene().name;
             streetReturn = PlayerStats.Instance.transform.position;
-            waitingSeller = -1;
+            flyIn = flying && elapsed >= 7f;
             ZoneSceneTeleport.LoadSceneWithSpawn(PlumTown.Scene, PlumMap.Landing - WorldBodies.HeroFeet);
         }
 
         internal static void ConnectRiver(PlumTown town)
         {
-            SeaSpot.Put(town.transform, "ToMarket", PlumMap.Wagon, "Plumhollow  /  Farlight Market",
-                3f, 32, () => !town.Telling, () => LeaveRiver(town, -1));
+            SeaSpot.Put(town.transform, "ToMarket", PlumMap.Wagon, "Return home",
+                3f, 32, () => !town.Telling, () => LeaveRiver(town));
+            town.StartCoroutine(OpenTown(town));
             town.Boats.May = () => false; // the passing boats are scenery
         }
 
         internal static void RiverTalk(PlumTown town, TownFolk person)
         {
-            int seller = System.Array.IndexOf(People, PlumWords.Name(person.Id));
-            if (seller >= 0) LeaveRiver(town, seller);
+            int seller = System.Array.FindIndex(PlumFolk.All, p => p.Id == person.Id);
+            if (seller >= 0 && seller < People.Length && current && current.town == town) current.Counter(seller);
             else SeaTalk.Caption("", Lines[Mathf.Abs(System.Array.FindIndex(PlumFolk.All, p => p.Id == person.Id)) % Lines.Length], 3.5f);
         }
 
-        internal static void LeaveRiver(PlumTown town, int seller)
+        internal static void LeaveRiver(PlumTown town)
         {
             if (!town || town.Telling || SceneCurtain.Covers) return;
-            waitingSeller = seller;
+            headingBack = true;
             if (string.IsNullOrEmpty(originScene)) ZoneSceneTeleport.LoadSceneWithSpawn(CityNavContext.MainSceneName, Vector3.zero);
             else ZoneSceneTeleport.LoadSceneWithSpawn(originScene, streetReturn);
             originScene = null;

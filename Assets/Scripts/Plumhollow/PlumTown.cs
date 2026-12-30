@@ -133,7 +133,7 @@ namespace FantasyMerchant.Plumhollow
         private void Loop()
         {
             leaving = true;
-            fade.Through(() => Bring(PlumMap.WestGate + new Vector2(1.6f, 0f)), () => leaving = false);
+            fade.Through(() => Bring(PlumMap.WestGate + new Vector2(1.6f, 0f)), () => { leaving = false; FarlightScene.AcrossTown(this); });
         }
 
         private void Update()
@@ -144,7 +144,7 @@ namespace FantasyMerchant.Plumhollow
             if (PartOf(SeaNow.Hour) != part) Cast();
             var hero = PlayerStats.Instance;
             if (!hero || !SeaNow.Free || leaving) return;
-            if (SeaNow.Hour >= 23 || Danger) { FarlightScene.LeaveRiver(this, -1); return; }
+            if (SeaNow.Hour >= 23 || Danger) { FarlightScene.LeaveRiver(this); return; }
             Vector2 at = (Vector2)hero.transform.position + WorldBodies.HeroFeet;
             if (at.x > 46.7f && Mathf.Abs(at.y - PlumMap.WestGate.y) < 3f) Loop();
         }

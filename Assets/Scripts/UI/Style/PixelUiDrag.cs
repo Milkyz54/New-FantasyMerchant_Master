@@ -31,7 +31,7 @@ namespace FantasyMerchant.UI
         public Vector2 Place { get; private set; }
 
         /// <summary>How large the window is, in the units of its canvas. Nothing, if it is not seen, or takes a share of the screen and so always fits.</summary>
-        public Vector2 Size => sheet.gameObject.activeInHierarchy && Whole.anchorMin == Whole.anchorMax ? sheet.rect.size : Vector2.zero;
+        public Vector2 Size => IsUp && Whole.anchorMin == Whole.anchorMax ? sheet.rect.size : Vector2.zero;
 
         private RectTransform Whole => (RectTransform)transform;
 
