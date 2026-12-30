@@ -80,6 +80,7 @@ namespace FantasyMerchant.UI
         {
             Clear();
             for (int i = 0; i < tabs.Length; i++) tabs[i].interactable = index != i;
+            EndMarketSong();
             pair.Clear();
             switch (index)
             {
@@ -160,8 +161,15 @@ namespace FantasyMerchant.UI
             Destroy(gameObject);
         }
 
+        private static void EndMarketSong()
+        {
+            if (FantasyMerchant.Sounds.SoundHost.PieceNow == "lantern_fair")
+                FantasyMerchant.Sounds.SoundHost.EndPiece();
+        }
+
         private void OnDisable()
         {
+            EndMarketSong();
             ReleaseSilence();
             if (!held) return;
             held = false;

@@ -763,6 +763,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         trades++;
                     }
                     Assert.True(runtime.Book.HasPage(2));
+                    yield return null; yield return null;
                     Click("JournalButton"); Click("Ledger"); Click("Reflection2");
                     SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
                     Click("Reflect0"); ErrorModalController.Hide();
@@ -1156,6 +1157,27 @@ namespace FantasyMerchant.Tests.PlayMode
                             partner.married=false;
                             yield return null;
                         }
+                        power.SetTierForTesting(3);
+                        JsonUtility.FromJsonOverwrite("{\"result\":1}",runtime.Book.Final);
+                        DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(runtime.Book.Final.SignedOn+9);
+                        clock.SetHourSilently(19);
+                        yield return null; yield return null;
+                        var scaleWallet=Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
+                        int initialGold=scaleWallet.Gold;
+                        var scaleBag=NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory();
+                        scaleBag.AddItem("Crystal",12);
+                        Click("JournalButton"); Click("Fair"); Click("Honest");
+                        yield return Picture("Scales");
+                        SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                        Click("Weigh"); ErrorModalController.Hide();
+                        Assert.AreEqual(10,runtime.Book.Final.ScaleLeft(runtime.Day));
+                        Assert.AreEqual(initialGold,scaleWallet.Gold);
+                        yield return null;
+                        Click("Weigh");
+                        Assert.AreEqual(9,runtime.Book.Final.ScaleLeft(runtime.Day));
+                        Assert.AreEqual(initialGold+Mathf.RoundToInt(ItemDatabase.GetSuggestedSellPrice("Crystal")*1.2f),scaleWallet.Gold);
+                        Click("Close");
+                        power.SetTierForTesting(tier);
                     }
                     finally
                     {

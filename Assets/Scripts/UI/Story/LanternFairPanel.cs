@@ -50,7 +50,8 @@ namespace FantasyMerchant.UI
             {
                 int n=0;
                 for(int i=0;i<8;i++) if(Fair.Here(i)) n++;
-                bool scales=book.Final.Result==Settlement.Pay;
+                if (SoundHost.PieceNow == null) SoundHost.Piece("lantern_fair");
+                bool scales=book.Final.ScaleDay(world.Day);
                 int width=scales?212:250;
                 int x=(1296-(n+(scales?1:0))*width)/2;
                 for(int i=0;i<8;i++)

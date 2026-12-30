@@ -36,6 +36,7 @@ snow,air,0.50,22.0000,Wind over snow
 crickets,air,0.34,15.0000,Crickets at night
 cave,air,0.60,24.0000,Under the ground
 fire,air,0.55,14.5000,Fire
+lantern_fair,piece,0.54,40.0000,Lantern Fair at the night market
 opening,piece,0.85,4.6000,A boss is shown: roar at 1.62 s and title at 2.45 s
 victory,piece,0.80,9.4737,A boss has fallen
 joy,piece,0.80,5.6000,The hero dances with a boss's heart
