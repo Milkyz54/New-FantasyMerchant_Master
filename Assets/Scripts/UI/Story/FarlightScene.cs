@@ -103,6 +103,7 @@ namespace FantasyMerchant.UI
             Layer("Dusk",sky,1920,1080);
             city=Layer("Amberlake",roofs,3840,576);
             hills=Layer("Plumhollow",valley,1920,1080);
+            hills.gameObject.SetActive(!NewTown); // a first painting of the town that looks like another place
             coach=Node(stage,"Wagon");
             At(coach,0,0,576,352);
             var hero=HouseInteriorActivePlayerResolver.Resolve();

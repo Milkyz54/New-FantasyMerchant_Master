@@ -168,6 +168,7 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Until(() => wagon.Near, "Nightpaw");
             wagon.Use();
             yield return Until(() => Here("Main") && GameObject.Find("Skip"), "the ride home");
+            Assert.IsNull(GameObject.Find("Plumhollow"), "the ride shows another Plumhollow");
             Press("Skip");
             Assert.False(book.Visit.AtMarket(Elapsed + 1));
             Assert.AreEqual(1, book.Visit.Trips);
