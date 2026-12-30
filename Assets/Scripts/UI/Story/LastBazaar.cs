@@ -27,7 +27,7 @@ namespace FantasyMerchant.UI
         private bool Appointment()=>world.LakeHour && Account.Ready(book,world.Day,world.Power,world.ApeBalance);
         private void FinalPage()
         {
-            if(Account.Closed){Aftercare();return;}
+            if(Account.Closed){ReadClosingScene();return;}
             Clear();
             int debt=world.ApeBalance;
             Line(0,"The Final Account");

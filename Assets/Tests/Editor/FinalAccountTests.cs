@@ -31,6 +31,7 @@ namespace FantasyMerchant.Tests.Editor
             b=JsonUtility.FromJson<DebtJournal>(JsonUtility.ToJson(saved)).Copy();
             Assert.True(b.HasPage(5));Assert.False(b.Final.Ink);
             Assert.AreEqual(path,b.Final.Result);
+            Assert.AreEqual(1,b.Final.EndingFrame);
             Assert.AreEqual((flags&1)>0,b.Final.Face);
             Assert.AreEqual((flags&2)>0,b.Final.Name);
             Assert.False(b.Final.Decide(b,75,2,0,25000,path,Four));
@@ -42,6 +43,14 @@ namespace FantasyMerchant.Tests.Editor
             Assert.False(b.Final.DawnPending(80));
             Assert.AreEqual(path!=Settlement.Sign,b.Final.DawnPending(81));
         }
+        [Test]
+        public void PreviousCompletedSavesHaveNoUnfinishedScene()
+        {
+            var old=JsonUtility.FromJson<FinalAccount>("{\"result\":1,\"day\":75}");
+            Assert.True(old.Closed);
+            Assert.Zero(old.Copy().EndingFrame);
+        }
+
         [Test]
         public void SignedTeaReturnsEveryTenDaysAndOneLampStaysDarkUntilDawn()
         {
