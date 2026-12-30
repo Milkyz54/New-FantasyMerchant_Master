@@ -172,6 +172,10 @@ namespace FantasyMerchant.Tests.PlayMode
                         Assert.IsFalse(MenuPause.GameStandsStill,"paused");
                         Assert.IsFalse(StudioLogoScene.IsVisible,"logo");
                         Click("JournalButton");
+                        Click("DailyRumor");
+                        Assert.IsNotEmpty(GameObject.Find("Words").GetComponent<Text>().text);
+                        if(day==3) yield return Picture("DailyRumor");
+                        Click("Back");
                         Click(day==9?"Mail":"Chest");
                         Assert.True(book.Has(day==3 ? DebtClue.Bell : day==5 ? DebtClue.Letter : DebtClue.Receipt));
                         yield return Picture(day.ToString());

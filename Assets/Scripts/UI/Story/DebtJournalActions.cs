@@ -61,8 +61,9 @@ namespace FantasyMerchant.UI
             bool visiting = !world.InTown && book.Wagon.Arrives(day) && world.Hour < 17;
             bool chest = day >= 3 && !book.Has(DebtClue.Bell) || day >= 5 && !book.Has(DebtClue.Letter);
             bool mail = day >= book.ReceiptDay && !book.Has(DebtClue.Receipt);
-            Line(0, visiting ? "Paw prints by the house. 14:00 - 17:00" : chest ? "Check the chest inside your house." :
-                mail ? "A receipt arrived in the morning mail." : "Someone swept your step before dawn.");
+            At(Label(page,"DailyHint",visiting ? "Paw prints by the house. 14:00 - 17:00" : chest ? "Check the chest inside your house." :
+                mail ? "A receipt arrived in the morning mail." : RumorLine(out _),28,Ink,TextAnchor.MiddleCenter),0,0,965,86);
+            ActionAt("DailyRumor","Rumor",978,0,304,Whisper,Skin.Plum);
             if (visiting) At(Icon(page, "Nightpaw", DebtPictures.Get(4)), 435, 88, 430, 215);
             if (chest)
             {
