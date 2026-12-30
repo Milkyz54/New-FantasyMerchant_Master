@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Reflection;
+using FantasyMerchant.Core;
 using FantasyMerchant.Plumhollow;
 using FantasyMerchant.UI;
 using NUnit.Framework;
@@ -12,6 +13,9 @@ namespace FantasyMerchant.Tests.Editor
         private const BindingFlags Any = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
 
         private static T Of<T>(string field) => (T)typeof(FarlightScene).GetField(field, Any).GetValue(null);
+
+        [Test]
+        public void TheTownIsInTheBuildSoTheWagonFindsIt() => Assert.True(PlayerPositionSaveBridge.IsSceneInBuildSettings(PlumTown.Scene));
 
         [Test]
         public void StorySpotsStandOnOpenGround()

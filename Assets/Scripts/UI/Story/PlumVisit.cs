@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using FantasyMerchant.Core;
 using FantasyMerchant.Map;
 using FantasyMerchant.Plumhollow;
 using FantasyMerchant.Sea;
@@ -23,7 +24,7 @@ namespace FantasyMerchant.UI
 
         private static bool homeward, firstSight;
 
-        private static bool NewTown => !StreetForTests && Application.CanStreamedLevelBeLoaded(PlumTown.Scene);
+        private static bool NewTown => !StreetForTests && PlayerPositionSaveBridge.IsSceneInBuildSettings(PlumTown.Scene);
         private static DebtJournal Journal => SeaSaveBridge.Owner ? DebtSaveBridge.Current(SeaSaveBridge.Owner) : null;
 
         /// <summary>The road is open and leads on: nobody comes round to the square again.</summary>
