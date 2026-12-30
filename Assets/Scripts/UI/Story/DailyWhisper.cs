@@ -13,6 +13,7 @@ namespace FantasyMerchant.UI
         {
             if(whispers==null) whispers=Resources.Load<TextAsset>("Data/DebtWhispers").text.Trim().Split('\n');
             var sky=FindFirstObjectByType<WeatherSystem>();
+            if(book.Mint.Open(world.Day,world.Hour)){id=20; return whispers[20].Trim().Split('|')[GameLanguage.Code==GameLanguage.Thai?1:0];}
             id=book.DailyRumor(world.Day,sky && (sky.CurrentWeather==WeatherType.Foggy ||
                 sky.CurrentWeather==WeatherType.HeavyRain));
             if(id<0 || id>=whispers.Length) return "...";
