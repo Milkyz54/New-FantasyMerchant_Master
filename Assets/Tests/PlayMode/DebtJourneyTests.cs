@@ -87,6 +87,33 @@ namespace FantasyMerchant.Tests.PlayMode
             b.onClick.Invoke();
         }
 
+        internal static void CaptureWorld(string key)
+        {
+            if(!Application.companyName.StartsWith("MilkyzStudioQA")) return;
+            var camera=Camera.main;
+            Assert.IsNotNull(camera);
+            var oldTarget=camera.targetTexture;
+            var oldActive=RenderTexture.active;
+            var rt=RenderTexture.GetTemporary(1280,720,24);
+            var frame=new Texture2D(1280,720,TextureFormat.RGB24,false);
+            try
+            {
+                camera.targetTexture=rt;
+                camera.Render();
+                RenderTexture.active=rt;
+                frame.ReadPixels(new Rect(0,0,1280,720),0,0);
+                frame.Apply();
+                System.IO.File.WriteAllBytes("Logs/Debt"+key+".png",frame.EncodeToPNG());
+            }
+            finally
+            {
+                camera.targetTexture=oldTarget;
+                RenderTexture.active=oldActive;
+                RenderTexture.ReleaseTemporary(rt);
+                Object.Destroy(frame);
+            }
+        }
+
         internal static IEnumerator Picture(string name)
         {
             if (!Application.companyName.StartsWith("MilkyzStudioQA")) yield break;
@@ -1015,25 +1042,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 Assert.True(home.TryEnterHouseFromDoor(door.transform.position));
                 yield return null;yield return null;
                 Assert.True(GameObject.Find("GuestTeaTrace"));
-                if(Application.companyName.StartsWith("MilkyzStudioQA"))
-                {
-                    var camera=Camera.main;
-                    Assert.IsNotNull(camera);
-                    var oldTarget=camera.targetTexture;
-                    var oldActive=RenderTexture.active;
-                    var rt=RenderTexture.GetTemporary(1280,720,24);
-                    camera.targetTexture=rt;
-                    camera.Render();
-                    RenderTexture.active=rt;
-                    var frame=new Texture2D(1280,720,TextureFormat.RGB24,false);
-                    frame.ReadPixels(new Rect(0,0,1280,720),0,0);
-                    frame.Apply();
-                    System.IO.File.WriteAllBytes("Logs/DebtVisitor.png",frame.EncodeToPNG());
-                    camera.targetTexture=oldTarget;
-                    RenderTexture.active=oldActive;
-                    RenderTexture.ReleaseTemporary(rt);
-                    Object.Destroy(frame);
-                }
+                CaptureWorld("Visitor");
                 Click("JournalButton");
                 Assert.True(GameObject.Find("LostMinute"));
                 Click("Ledger");Click("PageFour");Click("Glass");
