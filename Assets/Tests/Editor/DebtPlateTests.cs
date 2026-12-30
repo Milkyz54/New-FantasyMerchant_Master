@@ -6,6 +6,14 @@ namespace FantasyMerchant.Tests.Editor
 {
     public sealed class DebtPlateTests
     {
+        [TestCase(0,0,"23:59")]
+        [TestCase(22,0,"21:59")]
+        [TestCase(7,32,"07:31")]
+        public void WatchIsOnlyOneMinuteBehind(int hour,int minute,string shown)
+        {
+            Assert.AreEqual(shown,FantasyMerchant.UI.DebtJournalPanel.WatchReading(hour,minute));
+        }
+
         [Test]
         public void LedgerSlotsResolveToTheirOwnPaintedFrames()
         {
