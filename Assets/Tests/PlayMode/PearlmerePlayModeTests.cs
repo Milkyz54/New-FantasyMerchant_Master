@@ -137,6 +137,41 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator FifthLampFollowsFogAndStopsAtNoon()
+        {
+            yield return Begin(WeatherType.Foggy,8);
+            ZoneSceneTeleport.LoadSceneWithSpawn("ForestZone",ForestScenery.Forks[0].At);
+            yield return Until(()=>Here("ForestZone") && GameObject.Find("FogLamp4"),"fog lamps");
+            Hour(8);
+            WeatherSystem.DebugForceWeatherGlobally(WeatherType.Foggy);
+            var memory=Object.FindFirstObjectByType<FifthLamp>();
+            int visit=0;
+            foreach(int i in new[]{0,2,0,1,2,3,4})
+            {
+                var spot=GameObject.Find("FogLamp"+i).GetComponent<SeaSpot>();
+                ZoneSceneTeleport.ApplyToPlayer(spot.transform.position+Vector3.down*.6f);
+                yield return Until(()=>spot.Near,"approach "+i+" "+SeaNow.Sky+" "+SeaNow.Hour,50);
+                spot.Use();
+                yield return null;
+                if(++visit==2)
+                {
+                    Assert.Zero(memory.Count);
+                    Assert.True(GameObject.Find("QuarryLine").GetComponent<Text>().text.Contains("first lamp"));
+                }
+            }
+            Assert.AreEqual(5,memory.Count);
+            Assert.IsTrue(GameObject.Find("QuarryLine").GetComponent<Text>().text.Contains("hammer"));
+            for(int i=0;i<10;i++) yield return null;
+            Assert.True(GameObject.Find("FallingStone"));
+            for(int i=0;i<25;i++) yield return null;
+            DebtJourneyTests.CaptureWorld("FifthLamp");
+            Hour(12);
+            yield return null;yield return null;
+            Assert.False(GameObject.Find("FogLamp4").GetComponentInChildren<SpriteRenderer>().enabled);
+            Assert.False(GameObject.Find("QuarryCaption").GetComponent<Canvas>().enabled);
+        }
+
+        [UnityTest]
         public IEnumerator HeavyRainOpensMintAndFailedStrikeReturnsShovelWear()
         {
             yield return Begin(WeatherType.Sunny, 12);
