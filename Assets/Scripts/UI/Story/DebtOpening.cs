@@ -119,6 +119,7 @@ namespace FantasyMerchant.UI
             if (j.Visit.AtMarket(Day))
             {
                 FarlightScene.Resume(this);
+                if (FantasyMerchant.Plumhollow.PlumTown.Live && ShortcutKeys.Down(KeyCode.O)) Open();
                 return;
             }
             if (last != j) { last = j; rolled = rang = 0; }
