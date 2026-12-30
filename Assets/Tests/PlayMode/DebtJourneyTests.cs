@@ -1166,7 +1166,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         int initialGold=scaleWallet.Gold;
                         var scaleBag=NpcCraftUnifiedPanelInventoryBridge.ResolveMerchantInventory();
                         scaleBag.AddItem("Crystal",12);
-                        Click("JournalButton"); Click("Fair"); Click("Honest");
+                        Click("JournalButton"); Click("Honest");
                         yield return Picture("Scales");
                         SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
                         Click("Weigh"); ErrorModalController.Hide();
