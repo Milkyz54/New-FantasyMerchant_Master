@@ -101,6 +101,7 @@ namespace FantasyMerchant.Tests.PlayMode
             try
             {
                 camera.targetTexture=rt;
+                if(PlumTown.Live) FantasyMerchant.World.WorldMood.FrameFor(camera);
                 camera.Render();
                 RenderTexture.active=rt;
                 frame.ReadPixels(new Rect(0,0,1280,720),0,0);
@@ -110,6 +111,7 @@ namespace FantasyMerchant.Tests.PlayMode
             finally
             {
                 camera.targetTexture=oldTarget;
+                if(PlumTown.Live) FantasyMerchant.World.WorldMood.FrameFor(camera);
                 RenderTexture.active=oldActive;
                 RenderTexture.ReleaseTemporary(rt);
                 Object.Destroy(frame);
