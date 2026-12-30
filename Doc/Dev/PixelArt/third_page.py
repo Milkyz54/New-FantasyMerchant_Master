@@ -2,7 +2,7 @@
 from pathlib import Path
 from PIL import Image
 import random,math
-import kit as k, folk, finish
+import kit as k, folk, finish, ink_room
 rng=random.Random(384)
 sheet=Image.new('RGBA',(864,512))
 rows=[]
@@ -32,11 +32,11 @@ def pot(x,y):
 people=[]
 for i,name in enumerate(['debtWitch','debtSinger']):
     folk.figure(name,skin=i,style=['half','pony'][i],top=['7546a0','168694'][i],hair=['bcb1e5','223f65'][i],kind='robe',lady=True,hat=None,scarf='eab343')
-    pic=finish.finish(k.parts[name+'-0'][0],name)
+    pic=finish.finish(k.parts[name+'-0'][0],name) if i else ink_room.guest(True)
     for f in range(3):
         k.begin(56,56)
         k.im.alpha_composite(pic,(18-pic.width//2,54-pic.height-f%2))
-        y=62-pic.height-f%2
+        y=62-pic.height-f%2 if i else 18-f%2
         if i==0:
             oval(18,y,16,4,ink)
             poly([(6,y),(16,y-16),(28,y-17),(23,y-13),(29,y)],ink)
@@ -108,7 +108,12 @@ for n,key in enumerate(['Pot','Lake','Cuff','City','Tea','Letter','Bell']+list(r
         x=rng.randrange(144);y=rng.randrange(m,h)
         b(x,y,rng.randrange(2,10),1,gold if abs(x-105)<9 else rng.choice(['347698','1d3052',jade]))
     for j in range(34):b(rng.randrange(144),rng.randrange(m),1,1,ice)
+    if n!=1:ink_room.shore(m)
     if n in [0,1]:
+        if n==0:
+            oval(72,76,42,8,'181b36')
+            oval(72,74,41,6,'467975')
+            for x in range(37,106,3):b(x,73+(x%5),2,1,'85b67d')
         k.im.alpha_composite(people[n],(43,24))
         for x in [6,136,123,22]:
             for y in range(87,14,-12):
@@ -127,6 +132,10 @@ for n,key in enumerate(['Pot','Lake','Cuff','City','Tea','Letter','Bell']+list(r
             for y in range(21,h-18,6):b(40,y,rng.randrange(32,62),1,'a46751')
             oval(94,h-24,9,9,red);star(94,h-24,gold)
             if n==5:
+                line([(32,12),(73,33),(114,12)],'c78358')
+                for a in range(7):
+                    b(44+a,46,1,3,'b27456')
+                    b(46+a,45,1,1,gold)
                 k.d.text((40,55),'Tuesday',fill='#702b34')
                 for x in range(32,115,5):b(x,76,5,rng.randrange(2,7),'214564')
             else:

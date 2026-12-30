@@ -2,7 +2,7 @@
 import random, math
 from pathlib import Path
 from PIL import Image,ImageDraw
-import kit as k, folk, finish
+import kit as k, hollow_folk as town
 
 out=Path(k.OUT)
 random.seed(801)
@@ -55,6 +55,11 @@ for y in range(88,162,7):
     for x in range(-9 if y%2 else 0,432,18):
         b(x,y,17,6,random.choice(('56404c','473649','513e4c')))
         b(x+1,y,15,1,'73535b')
+petals=random.Random(201)
+for i in range(120):
+    x,y=petals.randrange(432),petals.randrange(90,159)
+    b(x,y,2,1,'9c5960' if i%2 else 'b07469')
+    if i%4==0:b(x+2,y-1,1,1,'efb487')
 for x in range(432):
     y=round(9+14*abs(math.sin(math.pi*x/108)))
     b(x,y,1,2,'251c2a')
@@ -62,15 +67,17 @@ for x in range(432):
 pack('lanternRow',0,0)
 for i,c in enumerate(('498550','495892','ad4332','2a8492','764e9c','c5813e','633b68','404f67','353248')):
     name='fairKeeper'+str(i)
-    folk.figure(name,skin=i%4,style=['pony','short','bun','swept','half','short','bob','bald','short'][i],
-                top=c,hair=['763821','4d2b23','35223a','593439','d7b681','984c25','c9abc1','977768','221935'][i],
-                kind='robe',lady=i in (0,2,4,6),hat=['flower','band','band','straw','flower','cap',None,'elder',None][i],
-                beard='86452d' if i==1 else None,scarf='eab343')
-    pic=finish.finish(k.parts[name+'-0'][0],name)
+    town.burrow(name,skin=i%4,base=['long','short','bun','swept','long','short','bob','bald','short'][i],
+                style=['loops','topknot','highbun','','loops','topknot','','',''][i],
+                robe=c,hair=['763821','4d2b23','35223a','593439','d7b681','984c25','c9abc1','977768','221935'][i],
+                lady=i in (0,2,4,6),hat=['plum',None,'pin','dou','plum','pin',None,None,None][i],
+                hatc='8b5433',beard='86452d' if i==1 else 'c8bfac' if i==7 else None,
+                trim='ffd28a',sash='964262',ears=.77,frames=(0,))
+    pic=k.parts['hf_'+name+'-0'][0]
     k.begin(80,90)
     for x in (9,67):
         b(x,19,5,68,'361d2a');b(x+1,19,2,66,'9c4f2c')
-    k.im.alpha_composite(pic,(23,23))
+    k.im.alpha_composite(pic,(40-pic.width//2,66-pic.height))
     if i==8:
         for j,col in enumerate(('161125','26203e','44395e')):
             k.d.ellipse((25+j,28+j,55-j,55-j),'#'+col)
@@ -87,7 +94,22 @@ for i,c in enumerate(('498550','495892','ad4332','2a8492','764e9c','c5813e','633
     for y in (62,69,76):
         b(6,y,68,6,'81402c');b(6,y,68,1,'be7341')
     b(2,59,76,4,'582632');b(2,59,76,1,'f1ba63')
-    for x in (11,69):lantern(x,36)
+    for x in range(6,75,7):
+        for y in (8,14,20):
+            b(x,y,4,1,k.light(c,.12))
+            b(x+2,y-2,1,2,k.dark(c,.32))
+        b(x,61,1,18,'4c2a31')
+    for x in (11,69):
+        b(x-3,29,7,2,'ffcd69')
+        b(x-1,40,3,9,'ae3234')
+        b(x,42,1,6,'f58442')
+        lantern(x,36)
+        for z in range(3):
+            b(x-3+z,70-z,1,1,'ffc879')
+            b(x+3-z,70-z,1,1,'ffc879')
+            b(x-3+z,70+z,1,1,'b5703d')
+            b(x+3-z,70+z,1,1,'b5703d')
+        b(x,69,1,3,'f98848')
     stamp('i_'+['Grape','IronOre','HoneyBread','fish_carp','Catnip','BrassGear','Crystal','Apple','RareWood'][i],20,62,18)
     stamp('i_'+['Lettuce','SilverOre','MeatStew','IceFish','Honey','Clay','MT009','GrapeJuice','GoldenMushroom'][i],60,62,18)
     pack('fairStand'+str(i),84*i,180)

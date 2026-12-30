@@ -9,6 +9,8 @@ namespace FantasyMerchant.UI
         public static Sprite Get(int id)
         {
             if (Cache[id]) return Cache[id];
+            if (id<4 && Resources.Load<Texture2D>("PixelArt/DebtClues") is { } sheet)
+                return Cache[id]=Sprite.Create(sheet,new Rect(id*72,0,72,44),new Vector2(.5f,.12f),24,0,SpriteMeshType.FullRect);
             if (id==4 && FantasyMerchant.World.WorldArt.Has("plumWagon"))
                 return Cache[id]=FantasyMerchant.World.WorldArt.Get("plumWagon");
             var tex = new Texture2D(72, 44, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };

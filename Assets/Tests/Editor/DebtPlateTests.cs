@@ -32,6 +32,20 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void GuestScenesAndStallsKeepTheNewTownAndLakeArt()
+        {
+            var clues=Resources.Load<Texture2D>("PixelArt/DebtClues");
+            Assert.AreEqual(288,clues.width);
+            Assert.AreEqual(44,clues.height);
+            Assert.AreEqual(FilterMode.Point,clues.filterMode);
+            for(int i=0;i<9;i++) Assert.AreEqual("LanternFair",WorldArt.Get("fairStand"+i).texture.name);
+            Assert.AreEqual("ThirdPage",WorldArt.Get("debtWitch0").texture.name);
+            Assert.AreEqual("EmptySeal",WorldArt.Get("sealCount").texture.name);
+            Assert.AreEqual("LakeSinger",WorldArt.Get("thirdLake").texture.name);
+            Assert.AreEqual("LakeSinger",WorldArt.Get("debtSinger0").texture.name);
+        }
+
+        [Test]
         public void LedgerSlotsResolveToTheirOwnPaintedFrames()
         {
             var sheet=Resources.Load<Texture2D>("PixelArt/Finale");

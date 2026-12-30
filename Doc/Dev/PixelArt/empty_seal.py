@@ -2,7 +2,7 @@
 from pathlib import Path
 from PIL import Image
 import random
-import kit as k,folk,finish
+import kit as k,ink_room
 r=random.Random(714)
 atlas=Image.new('RGBA',(768,480))
 rows=[]
@@ -34,8 +34,7 @@ def bat(x,y,f):
         line([(x,y),(x+a*8,y-5),(x+a*15,y-10+f*16)],'726598')
         oval(x+3*a,y+6,3,2,ruby)
     oval(x,y,5,5,dark);b(x-3,y,2,1,gold);b(x+2,y,2,1,gold);b(x-1,y+6,3,2,gold)
-folk.figure('valerian',skin=0,style='swept',top='352a48',hair='ded1c7',kind='robe',lady=False,hat=None,scarf='ac2948')
-pic=finish.finish(k.parts['valerian-0'][0],'valerian')
+pic=ink_room.guest(False)
 k.begin(42,50)
 poly([(3,48),(9,25),(4,14),(20,20),(37,14),(32,25),(40,48)],dark)
 poly([(5,46),(11,25),(7,17),(22,24),(34,17),(30,28),(37,46)],red)
@@ -64,7 +63,7 @@ def shelf(x):
 def window(x,dawn):
     box(x-40,2,80,90,ink,'825151')
     cols=['1b1c40','222e57','364b78','556994','7e93b6','94bed4'] if not dawn else ['693758','a45256','de6555','ff9353','ffbc66','ffe597']
-    for i,c in enumerate(cols):b(x-36,6+12*i,72,12,c)
+    for y in range(72):b(x-36,6+y,72,1,k.mix(cols[y//12],cols[min(5,y//12+1)],y%12/12))
     for i in range(37):b(r.randrange(x-33,x+34),r.randrange(9,63),1,1,paper)
     for j,c in enumerate([cols[3],cols[4],paper,'fffbe8']):oval(x+14,29 if not dawn else 51,19-j*3,19-j*3,c)
     for i in range(9):
@@ -96,13 +95,15 @@ for i,name in enumerate(['sealDoor','sealFile','sealMirror','sealReply','sealCel
         if i==4:
             for a in range(47,151,17):juice(a,88)
         else:k.im.alpha_composite(count,(58 if i%2==0 else 105,48))
-        box(14,89,164,25,dark,wood);b(15,90,162,2,gold)
+        box(14,89,164,25,dark,wood);b(15,90,162,2,gold);ink_room.desk()
         if i in [0,8]:mail(92,87);juice(135,97)
         if i==4:juice(81,102);juice(96,102)
         if i in [6,9]:b(51,90,65,10,paper);quill(82,94)
         if i==5:
             for a in range(28):oval(r.randrange(43,93),r.randrange(91,103),4,2,gold)
         if i in [7,10]:oval(95,96,14,4,paper);oval(95,89,9,7,gold);oval(95,86,8,3,wood)
+    for x in (6,185):
+        for j in range(5): b(x-2,64+j,5,1,'ffca67' if j%2 else 'bc7641')
     for a in [28,165]:
         b(a-2,67,5,22,paper);oval(a,64,3,6,gold);b(a,61,1,6,paper);b(a-5,87,11,3,gold)
     for j,c in enumerate([ink,gold,ink]):k.d.rectangle((j,j,191-j,119-j),outline='#'+c)
