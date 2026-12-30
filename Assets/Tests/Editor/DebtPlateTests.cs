@@ -6,6 +6,31 @@ namespace FantasyMerchant.Tests.Editor
 {
     public sealed class DebtPlateTests
     {
+        [TestCase(0,0,"23:59")]
+        [TestCase(22,0,"21:59")]
+        [TestCase(7,32,"07:31")]
+        public void WatchIsOnlyOneMinuteBehind(int hour,int minute,string shown)
+        {
+            Assert.AreEqual(shown,FantasyMerchant.UI.DebtJournalPanel.WatchReading(hour,minute));
+        }
+
+        [Test]
+        public void AllFortyWhispersResolveWithoutEnglishFallback()
+        {
+            string[] lines=Resources.Load<TextAsset>("Data/DebtWhispers").text.Trim().Split('\n');
+            Assert.AreEqual(40,lines.Length);
+            foreach(var locale in FantasyMerchant.UI.GameLanguage.All)
+            {
+                if(locale.Code=="en") continue;
+                var table=FantasyMerchant.UI.LanguageBook.Read(locale.Code);
+                foreach(string raw in lines)
+                {
+                    string line=raw.Trim();
+                    Assert.AreNotEqual(line,table.Say(line),locale.Code+" "+line);
+                }
+            }
+        }
+
         [Test]
         public void LedgerSlotsResolveToTheirOwnPaintedFrames()
         {

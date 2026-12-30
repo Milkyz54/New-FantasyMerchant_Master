@@ -40,6 +40,7 @@ namespace FantasyMerchant.UI
             rt.anchoredPosition = Vector2.zero;
             rt.sizeDelta = new Vector2(1450, 840);
             At(Label(rt, "Title", "Merchant's Journal", 46, Ink), 65, 39, 950, 86);
+            panel.Watch(rt);
             var close = Press(rt, "Close", "Close", Skin.Red, 32);
             At(close, 1160, 44, 220, 78);
             close.onClick.AddListener(panel.Close);

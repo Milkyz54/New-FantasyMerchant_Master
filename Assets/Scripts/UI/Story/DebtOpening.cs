@@ -102,6 +102,7 @@ namespace FantasyMerchant.UI
                 if (!raid) raid = FindFirstObjectByType<BossRaidManager>();
             }
             var j = Book;
+            HouseTrace(j);
             MintFalls.Listen();
             FinalMorning(j);
             PlazaGuests(j);
@@ -172,7 +173,7 @@ namespace FantasyMerchant.UI
             if (NearCat()) DebtJournalPanel.Open(Book,null,this)?.Wagon();
         }
 
-        private void OnDisable() { ReleaseShade(); UnregisterCat(); HideGuest(); HideCount(); }
+        private void OnDisable() { ClearTrace(); ReleaseShade(); UnregisterCat(); HideGuest(); HideCount(); }
 
         private void UnregisterCat()
         {
