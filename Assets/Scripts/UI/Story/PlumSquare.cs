@@ -129,7 +129,7 @@ namespace FantasyMerchant.UI
             SceneArt("lastVow"+n,FarlightScene.People[n],line);
             string partner=n==4?"lian":n==7?"jun":"yushan";
             var portrait=FantasyMerchant.Plumhollow.PlumArt.Get("hf_"+partner);
-            At(Icon(page,"Partner",portrait?portrait:WorldArt.Get("plum"+n)),281,142,97,133);
+            At(Icon(page,"Partner",portrait?portrait:WorldArt.Get("plum"+n)),281,178,97,133);
             var merchant=WorldArt.Get("hero_"+FarmPlotHeroBagBridge.ResolveActiveHeroId()+"-0")??WorldArt.Get("hero_HR000-0");
             if(merchant)At(Icon(page,"Companion",merchant),183,142,96,133);
         }

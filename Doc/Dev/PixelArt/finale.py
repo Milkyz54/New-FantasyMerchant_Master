@@ -71,7 +71,7 @@ for i,key in enumerate(names):
                 if x in (38,65,96,127,154):
                     oval(x,y+11,8,10,plum);oval(x,y+10,6,9,rose)
                     oval(x,y+11,4,7,amber);b(x-3,y+20,7,2,gold);b(x,y+22,1,5,rose)
-            for x in (78,110):poly([(x-6,90),(x+6,90),(x+12,119),(x-11,119)],night)
+            for x in (72,107):oval(x,87,11,2,night)
         elif key=='Vow3':
             for x in range(12,190,21):
                 b(x,80,6,26,wood);b(x-2,79,10,4,gold)
