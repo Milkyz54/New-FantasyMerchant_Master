@@ -33,6 +33,9 @@ namespace FantasyMerchant.Story
             var saved = file.forgottenDebt;
             var journal = saved != null && saved.version == 1 && saved.journal != null
                 ? saved.journal.Copy() : DebtJournal.Start(day);
+            // Earlier page-five saves already received the town gift. Restore access only.
+            if (journal.HasPage(5) && journal.Final.Closed && !journal.Road.Settled)
+                journal.Road.Settle((RoadEnding)journal.Final.Result, journal.Final.SignedOn);
             Worlds.Remove(owner);
             Worlds.Add(owner, journal);
         }

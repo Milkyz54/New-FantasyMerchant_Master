@@ -142,6 +142,7 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
+            if(crossing) return;
             if(!world || world.Book!=book || world.Danger || SleepSequence.IsRunning)
             {
                 if(world && world.Book==book) Visit.Back();
@@ -206,6 +207,9 @@ namespace FantasyMerchant.UI
             hills.anchoredPosition=Vector2.zero;
             SoundHost.Noise("plum_gong",.54f);
             Square();
+            int seller = waitingSeller;
+            waitingSeller = -1;
+            if (seller >= 0 && clock.CurrentHour < 23) Talk(seller);
         }
 
         private void CloseScene()

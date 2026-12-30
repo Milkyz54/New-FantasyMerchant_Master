@@ -1064,11 +1064,13 @@ namespace FantasyMerchant.Tests.PlayMode
                         SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
                         Click("Commit");ErrorModalController.Hide();
                         Assert.False(runtime.Book.Final.Closed);
+                        Assert.False(runtime.Book.Road.Settled);
                         Assert.AreEqual(30000,cash.Gold);
                         Assert.AreEqual(8,nikoEnd.redHearts);
                         yield return null;
                         Click("Commit");
                         Assert.AreEqual((Settlement)path,runtime.Book.Final.Result);
+                        Assert.AreEqual((RoadEnding)path,runtime.Book.Road.Ending);
                         Assert.AreEqual(path==2?9:8,nikoEnd.redHearts);
                         yield return Picture("End"+path);
                         for(int k=0;k<14&&GameObject.Find("Next");k++)Click("Next");
@@ -1077,6 +1079,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         SceneManager.SetActiveScene(main);
                         save.LoadGame();
                         Assert.AreEqual((Settlement)path,runtime.Book.Final.Result);
+                        Assert.AreEqual((RoadEnding)path,runtime.Book.Road.Ending);
                         Assert.AreEqual(30000+FinalAccount.Delta((Settlement)path),Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include).Gold);
                     }
                 }

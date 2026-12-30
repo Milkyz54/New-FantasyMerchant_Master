@@ -14,6 +14,7 @@ using FantasyMerchant.Inventory;
 using FantasyMerchant.Map;
 using FantasyMerchant.Pearlmere;
 using FantasyMerchant.Player;
+using FantasyMerchant.Plumhollow;
 using FantasyMerchant.Sea;
 using FantasyMerchant.Story;
 using FantasyMerchant.UI;
@@ -108,6 +109,31 @@ namespace FantasyMerchant.Tests.PlayMode
             foreach (var clock in Object.FindObjectsByType<GameClock>(FindObjectsInactive.Include, FindObjectsSortMode.None)) clock.SetTime(hour, minute, clock.Day, clock.Month, clock.Year);
         }
 
+        [UnityTest]
+        public IEnumerator PlumhollowStreetAndQuayShareOneTrip()
+        {
+            yield return Begin(WeatherType.Sunny, 15);
+            var book = DebtSaveBridge.Current(save);
+            var board = typeof(FarlightVisit).GetMethod("Board", Any);
+            Assert.True((bool)board.Invoke(book.Visit, new object[] { Elapsed + 1, 1 }));
+            yield return Until(() => GameObject.Find("Riverside"), "market exit");
+            GameObject.Find("Riverside").GetComponent<Button>().onClick.Invoke();
+            yield return Until(() => Here(PlumTown.Scene) && PlumTown.Live && SeaNow.Free, "river landing");
+            yield return Seconds(.5f);
+            Assert.True(Seen(Hero));
+            Assert.AreEqual(PlumFolk.All.Length, PlumTown.Live.Everybody.Count());
+            Assert.NotNull(PlumTown.Live.Who("bao"));
+            var keeper = PlumTown.Live.Who("hua");
+            PlumTown.Live.Bring(PlumFolk.All[1].At + Vector2.down * 1.2f);
+            yield return Until(() => keeper.Spot.Near, "spice merchant");
+            keeper.Spot.Use();
+            yield return Until(() => Here("Main") && GameObject.Find("Square"), "spice counter");
+            var current = Object.FindFirstObjectByType<DebtOpening>();
+            Assert.True(current.Book.Visit.Met(1));
+            Assert.AreEqual(1, current.Book.Visit.Trips);
+            Assert.AreEqual(Purse, Ledger.Gold);
+        }
+
         [UnityTearDown]
         public IEnumerator Leave()
         {
@@ -124,7 +150,7 @@ namespace FantasyMerchant.Tests.PlayMode
             }
             original = null;
             var scene = SceneManager.GetActiveScene();
-            if (scene.name is not ("Main" or "LakeZone" or "OpenSea" or "Pearlmere")) yield break;
+            if (scene.name is not ("Main" or "LakeZone" or "OpenSea" or "Pearlmere" or "Plumhollow")) yield break;
             SceneManager.SetActiveScene(SceneManager.CreateScene("AfterPearlmere" + Time.frameCount));
             yield return SceneManager.UnloadSceneAsync(scene);
         }

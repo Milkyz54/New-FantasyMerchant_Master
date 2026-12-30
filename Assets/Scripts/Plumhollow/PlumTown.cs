@@ -65,6 +65,7 @@ namespace FantasyMerchant.Plumhollow
         {
             foreach (var one in PlumFolk.All)
                 folk[one.Id] = TownFolk.Put(PlumLand.Own, transform, one.Id, one.Id, one.At, one.Roam, PlumWords.TalkTo(one.Id), Talk);
+            FarlightScene.ConnectRiver(this);
             Cast(true);
             Eye.Snap();
         }
@@ -76,7 +77,7 @@ namespace FantasyMerchant.Plumhollow
             PlumArt.Forget();
         }
 
-        private void Talk(TownFolk one) { }
+        private void Talk(TownFolk one) => FarlightScene.RiverTalk(this, one);
 
         // ---- who is where ---------------------------------------------------------------------------------------------------------------
 
@@ -143,6 +144,7 @@ namespace FantasyMerchant.Plumhollow
             if (PartOf(SeaNow.Hour) != part) Cast();
             var hero = PlayerStats.Instance;
             if (!hero || !SeaNow.Free || leaving) return;
+            if (SeaNow.Hour >= 23 || Danger) { FarlightScene.LeaveRiver(this, -1); return; }
             Vector2 at = (Vector2)hero.transform.position + WorldBodies.HeroFeet;
             if (at.x > 46.7f && Mathf.Abs(at.y - PlumMap.WestGate.y) < 3f) Loop();
         }

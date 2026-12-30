@@ -50,6 +50,7 @@ namespace FantasyMerchant.UI
                 At(Icon(overlay,"Minimap",background),1557,64,320,142);
                 pin=At(Box(overlay,"Position",Color.white),0,0,19,19);
                 At(Box(pin,"Heart",new Color(.95f,.14f,.09f)),3,3,13,13);
+                PressAt("Riverside","Plumhollow",1570,855,315,90,Riverside,Skin.Blue);
                 PressAt("Home","Return home",1570,959,315,90,()=>Launch(true),Skin.Green);
                 At(Frame(overlay,"Nameplate",Skin.Night),532,14,844,82);
                 At(Label(overlay,"Town","Plumhollow  /  Farlight Market",36,Cream,TextAnchor.MiddleCenter),540,14,828,82);
