@@ -16,7 +16,6 @@ for r,c in [(13,"442539"),(12,"af6638"),(11,"ffdc76"),(10,"a75d36"),(9,"693d41")
 for j in range(12):
     a=j*math.pi/6
     oval(16+round(7*math.sin(a)),18+round(7*math.cos(a)),0 if j%3 else 1,1,"ad6734")
-d.line([(12,15),(16,18),(16,12)],"#563146",2)
 oval(16,18,1,1,"b6343c")
 im.save(out/"DebtWatch.png")
 

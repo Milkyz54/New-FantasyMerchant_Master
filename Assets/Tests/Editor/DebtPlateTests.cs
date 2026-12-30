@@ -15,6 +15,23 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void AllFortyWhispersResolveWithoutEnglishFallback()
+        {
+            string[] lines=Resources.Load<TextAsset>("Data/DebtWhispers").text.Trim().Split('\n');
+            Assert.AreEqual(40,lines.Length);
+            foreach(var locale in FantasyMerchant.UI.GameLanguage.All)
+            {
+                if(locale.Code=="en") continue;
+                var table=FantasyMerchant.UI.LanguageBook.Read(locale.Code);
+                foreach(string raw in lines)
+                {
+                    string line=raw.Trim();
+                    Assert.AreNotEqual(line,table.Say(line),locale.Code+" "+line);
+                }
+            }
+        }
+
+        [Test]
         public void LedgerSlotsResolveToTheirOwnPaintedFrames()
         {
             var sheet=Resources.Load<Texture2D>("PixelArt/Finale");
