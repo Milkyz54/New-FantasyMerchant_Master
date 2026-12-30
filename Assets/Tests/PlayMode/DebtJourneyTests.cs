@@ -1146,8 +1146,25 @@ namespace FantasyMerchant.Tests.PlayMode
                         Assert.AreEqual((RoadEnding)path,runtime.Book.Road.Ending);
                         Assert.AreEqual(path==2?9:8,nikoEnd.redHearts);
                         yield return Picture("End"+path);
+                        SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                        Click("Next"); ErrorModalController.Hide();
+                        Assert.AreEqual(1,runtime.Book.Final.EndingFrame);
+                        yield return null;
+                        Click("Next");
+                        Assert.AreEqual(2,runtime.Book.Final.EndingFrame);
+                        var sentence=GameObject.Find("Words").GetComponent<Text>().text;
+                        Click("Close");
+                        yield return null;
+                        save.LoadGame();
+                        Assert.AreEqual(2,runtime.Book.Final.EndingFrame);
+                        DebtJournalPanel.Open(runtime.Book,null,runtime);
+                        Assert.AreEqual(sentence,GameObject.Find("Words").GetComponent<Text>().text);
+                        Assert.False(GameObject.Find("Commit"));
+                        Assert.AreEqual(30000+FinalAccount.Delta((Settlement)path),Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include).Gold);
                         for(int k=0;k<14&&GameObject.Find("Next");k++)Click("Next");
-                        if(GameObject.Find("In")){Click("In");Click("Next");}
+                        if(GameObject.Find("In")) Click("In");
+                        for(int k=0;k<3&&GameObject.Find("Next");k++)Click("Next");
+                        Assert.Zero(runtime.Book.Final.EndingFrame);
                         Click("Close");
                         SceneManager.SetActiveScene(main);
                         save.LoadGame();

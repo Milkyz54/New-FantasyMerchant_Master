@@ -6,7 +6,7 @@ namespace FantasyMerchant.Story
     public enum Settlement { None, Pay, Town, Sign }
 
     [Serializable]
-    public sealed class FinalAccount
+    public sealed partial class FinalAccount
     {
         [SerializeField] private Settlement result;
         [SerializeField] private int day,streak,scored,paid,next,story,storyDay;
@@ -70,6 +70,7 @@ namespace FantasyMerchant.Story
             if(!b.RecordPage(5))return false;
             if(choice==Settlement.Town)witnesses=new[]{friends[0],friends[1],friends[2],friends[3]};
             result=choice;day=today;ink=false;
+            endingFrame=1;
             if(result!=Settlement.Sign)b.Visit.FreePass();
             if(choice==Settlement.Sign)next=today+10;
             face=b.Solved(5);name=b.Solved(6);

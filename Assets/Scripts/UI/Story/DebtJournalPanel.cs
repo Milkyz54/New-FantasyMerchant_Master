@@ -53,7 +53,8 @@ namespace FantasyMerchant.UI
             }
             panel.page = Node(rt, "Page");
             At(panel.page, 75, 264, 1300, 500);
-            panel.ShowTab(focus.HasValue ? 3 : 0);
+            if(!focus.HasValue && panel.Live && journal.Final.EndingFrame>0) panel.ReadClosingScene();
+            else panel.ShowTab(focus.HasValue ? 3 : 0);
             if (focus.HasValue && journal.Has(focus.Value) && (uint)focus.Value < Names.Length)
                 panel.Inspect((int)focus.Value);
             MenuPause.Hold();

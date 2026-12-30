@@ -36,7 +36,8 @@ namespace FantasyMerchant.UI
             }
             SceneArt("lastEnd"+i,step!=1?"...":i!=2?"The Accountant":System.Array.Exists(new[]{0,1,2,3},n=>Account.Witness(n)=="marisa")?"Marisa":"Ledger",LastWords[i][step]);
             if(i==2)for(int n=0;n<4;n++)ShowWitness(n);
-            ContinueEnd(()=>Ending(step+1));
+            int next=step+1<LastWords[i].Length ? step+2 : Account.Face?FinalAccount.PortraitFrame:BeforeClerk;
+            ContinueEnd(()=>AdvanceScene(next,()=>Ending(step+1)));
         }
         private void ShowWitness(int n)
         {
@@ -56,7 +57,8 @@ namespace FantasyMerchant.UI
                 return;
             }
             if(i==2)ShowWitness(step);
-            if(i==2&&step<3)ContinueEnd(()=>Portrait(step+1,done));else ContinueEnd(done);
+            if(i==2&&step<3)ContinueEnd(()=>AdvanceScene(FinalAccount.PortraitFrame+step+1,()=>Portrait(step+1,done)));
+            else ContinueEnd(()=>AdvanceScene(BeforeClerk,done));
         }
         private void ChooseTea(bool inside,System.Action done)
         {
@@ -65,13 +67,13 @@ namespace FantasyMerchant.UI
         private void Tea(System.Action done)
         {
             SceneArt(Account.Tea?"lastIn":"lastOut","Grandfather",Account.Tea?"Come in.":"Leave the tea outside.");
-            ContinueEnd(done);
+            ContinueEnd(()=>AdvanceScene(BeforeClerk,done));
         }
         private void ClerkEnd()
         {
             if(!Account.Name){Aftercare();return;}
             SceneArt("lastClerk"+(int)Account.Result,Account.Result==Settlement.Sign?"Corin":"...",Replies[(int)Account.Result]);
-            ContinueEnd(Aftercare);
+            ContinueEnd(()=>AdvanceScene(0,Aftercare));
         }
         private void RevealEnd(bool face)
         {
