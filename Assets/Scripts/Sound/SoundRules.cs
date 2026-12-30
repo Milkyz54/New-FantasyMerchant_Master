@@ -8,6 +8,8 @@ namespace FantasyMerchant.Sounds
     public struct SoundScene
     {
         public string Name;
+        /// <summary>The part of a place that has a tune of its own: the quarters of Pearlmere, and the sea while the Overdue Fleet is near.</summary>
+        public string Part;
         public float Hour;
         public bool InHouse;
         public int Floor;
@@ -17,7 +19,7 @@ namespace FantasyMerchant.Sounds
         public bool BossMet, RaidBoss;
 
         public readonly bool Told => Logo || Title || Story || Wedding || Summon || BossShown;
-        public readonly bool Outdoors => Name is "CityIndoor" or "ForestZone" or "LakeZone" || Name == "Main" && !InHouse;
+        public readonly bool Outdoors => Name is "CityIndoor" or "ForestZone" or "LakeZone" or "OpenSea" or "Plumhollow" || Name == "Main" && !InHouse;
         public readonly bool Dungeon => Name == "Dungeon";
         public readonly bool Shop => Name != null && Name.StartsWith(SoundRules.ShopPrefix, StringComparison.Ordinal);
         public readonly bool Night => SoundRules.IsNight(Hour);
@@ -28,6 +30,8 @@ namespace FantasyMerchant.Sounds
     {
         public float Rain, Snow, Storm, Wind, Winter, Mist, Runoff;
         public float Falls, Brook, Shore, Fire;
+        /// <summary>The waves under the boat, 1 to 4; 0 on land.</summary>
+        public int Swell;
     }
 
     /// <summary>A voice that is heard now and then: one of these, about every so many seconds.</summary>
@@ -52,7 +56,7 @@ namespace FantasyMerchant.Sounds
         public const string ShopPrefix = "ShopInterior_";
         public const float Evening = 19f, Morning = 6f;
 
-        public static readonly string[] Airs = { "mist_air", "flood_street", "wind", "leaves", "falls", "brook", "waves", "rain", "rain_hard", "storm", "snow", "crickets", "cave", "fire" };
+        public static readonly string[] Airs = { "mist_air", "flood_street", "wind", "leaves", "falls", "brook", "waves", "rain", "rain_hard", "storm", "snow", "crickets", "cave", "fire", "sea_waves", "sea_gale", "deep_air" };
 
         public static bool IsNight(float hour) => hour >= Evening || hour < Morning;
 
@@ -70,9 +74,12 @@ namespace FantasyMerchant.Sounds
                 "Main" => now.Night ? "home_night" : now.InHouse ? "house" : "home_day",
                 "CityIndoor" => now.Night ? "market_night" : "market_day",
                 "ForestZone" => "forest",
-                "LakeZone" => "lake",
+                "OpenSea" when now.Part == "fleet" => "fleet",
+                "LakeZone" or "OpenSea" => "lake",
+                "Plumhollow" => now.Night ? "market_night" : "market_day",
                 "Barn" => now.Night ? "home_night" : "barn",
                 "Dungeon" => Floor(now.Floor),
+                "Pearlmere" => now.Part switch { "hall" => "pearl_hall", "old" => "pearl_old", "grey" => "pearl_grey", "day" => "pearl_day", "night" => "pearl_night", _ => now.Night ? "pearl_night" : "pearl_day" },
                 _ => now.Shop ? Shop(now.Name.Substring(ShopPrefix.Length)) : null,
             };
         }
@@ -100,6 +107,7 @@ namespace FantasyMerchant.Sounds
         public static float Air(string id, in SoundScene now, in SoundAround near)
         {
             if (now.Told || now.Name == null) return 0f;
+            if (now.Name == "Pearlmere") return id == "deep_air" ? now.Part == "hall" ? .45f : 1f : 0f;
             if (now.Dungeon)
                 return id switch
                 {
@@ -112,7 +120,7 @@ namespace FantasyMerchant.Sounds
                 return now.InHouse || now.Shop || now.Name == "Barn"
                     ? id switch { "rain" => near.Storm > 0f || near.Rain > .75f ? 0f : .45f * near.Rain, "rain_hard" => near.Rain > .75f ? .45f * near.Rain : 0f, "storm" => .35f * near.Storm, "snow" => .3f * near.Snow, _ => 0f }
                     : 0f;
-            bool wild = now.Name is "ForestZone" or "LakeZone";
+            bool wild = now.Name is "ForestZone" or "LakeZone" or "OpenSea";
             float still = 1f - Mathf.Max(near.Rain, near.Snow), green = 1f - .85f * near.Winter;
             return id switch
             {
@@ -124,6 +132,8 @@ namespace FantasyMerchant.Sounds
                 "brook" => near.Brook * (1f - .8f * near.Winter),
                 "fire" => .8f * near.Fire * (1f - .7f * near.Rain),
                 "waves" => now.Name == "LakeZone" ? .30f + .70f * near.Shore : 0f,
+                "sea_waves" => now.Name == "OpenSea" ? 1f : 0f,
+                "sea_gale" => now.Name == "OpenSea" && near.Swell >= 3 ? near.Swell >= 4 ? 1f : .55f : 0f,
                 "rain" => near.Rain > .75f ? 0f : Mathf.Clamp01(near.Rain * 1.4f),
                 "rain_hard" => near.Rain > .75f ? near.Rain : 0f,
                 "storm" => near.Storm,
@@ -142,6 +152,9 @@ namespace FantasyMerchant.Sounds
             MarketDay = { new(10f, .5f, Birds) },
             LakeDay = { new(8f, .9f, "gull"), new(9f, .8f, "gull_far"), new(21f, .4f, "seal", "seal_low") },
             LakeNight = { new(26f, .5f, "gull_far"), new(24f, .4f, "seal_low"), new(12f, .4f, "frog") },
+            SeaDay = { new(17f, .8f, "sea_gulls"), new(13f, .5f, "gull_far") },
+            Offshore = { new(31f, .35f, "gull_far") },
+            UnderTheSea = { new(17f, .30f, "bubbles"), new(71f, .30f, "whale") },
             Underground = { new(4.6f, .8f, "drip", "drip_low"), new(7.5f, .4f, "drip", "drip_low") },
             Quiet = Array.Empty<SoundCall>();
 
@@ -150,11 +163,14 @@ namespace FantasyMerchant.Sounds
         {
             if (now.Told) return Quiet;
             if (now.Dungeon) return now.Floor is 5 or 6 ? Quiet : Underground;
+            if (now.Name == "Pearlmere") return now.Part == "hall" ? Quiet : UnderTheSea;
             if (!now.Outdoors || near.Rain > .5f || near.Snow > .5f) return Quiet;
             return now.Name switch
             {
                 "ForestZone" => now.Night ? ForestNight : ForestDay,
                 "LakeZone" => now.Night ? LakeNight : LakeDay,
+                "OpenSea" => now.Night ? Quiet : near.Shore > .25f ? SeaDay : Offshore,
+                "Plumhollow" => Quiet,                                          // no bird has found the way in
                 "Main" => now.Night ? HomeNight : HomeDay,
                 _ => now.Night ? Quiet : MarketDay,
             };

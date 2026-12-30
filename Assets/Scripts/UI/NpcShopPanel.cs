@@ -108,6 +108,7 @@ namespace FantasyMerchant.UI
             NpcShopWanderPauseBridge.OnShopClosed();
             gameObject.SetActive(false);
             ItemDetailPanel.Instance?.Close();
+            FurnitureDetailPanelOpenBridge.Close();
         }
 
         /// <summary>The shop closes when the hero walks away from the merchant.</summary>
@@ -431,6 +432,7 @@ namespace FantasyMerchant.UI
             line.childForceExpandWidth = line.childForceExpandHeight = false;
             var coin = PixelUi.Icon(foot, "Coin", PixelUi.Picture("coin")).gameObject.AddComponent<LayoutElement>();
             coin.minWidth = coin.preferredWidth = coin.minHeight = coin.preferredHeight = 28f;
+            coin.gameObject.SetActive(!string.IsNullOrEmpty(price));                           // what is swapped has no price
             Text cost = PixelUi.Label(foot, "Price", price, PixelUi.HeadText, priceInk);
             cost.horizontalOverflow = HorizontalWrapMode.Overflow;
             if (!string.IsNullOrWhiteSpace(note))
@@ -536,9 +538,11 @@ namespace FantasyMerchant.UI
                 return;
             }
 
+            bool tide = activeMerchantKind == NpcMerchantShopKind.NolandFishingShop && AddTideRows();
             List<(string id, int qty, string sortKey)> rows = NpcShopHeroBagSellBridge.CollectSellRows();
             if (rows.Count == 0)
             {
+                if (tide) return;
                 AddSellPlaceholderRow("Nothing to sell from hero bag (I) right now.");
                 return;
             }
@@ -548,6 +552,36 @@ namespace FantasyMerchant.UI
                 (string id, int qty, _) = rows[i];
                 AddSellRow(id, qty);
             }
+        }
+
+        // What came out of The Long Blue, which only Noland buys (Sea/SeaMarket.cs). True when there was any.
+        private bool AddTideRows()
+        {
+            List<(Sea.SeaFish fish, int count)> catches = Sea.SeaMarket.InBag();
+            int litter = Sea.SeaMarket.Litter();
+            if (catches.Count == 0 && litter == 0) return false;
+            Text purse = PixelUi.Label(scrollContent, "TidePurse", Sea.SeaMarket.PurseLine(), PixelUi.BodyText, PixelUi.InkGold, TextAnchor.MiddleCenter);
+            purse.gameObject.AddComponent<LayoutElement>().minHeight = 34f;
+            Text remark = PixelUi.Label(scrollContent, "TideRemark", Sea.SeaMarket.Remark(), PixelUi.BodyText, PixelUi.InkSoft, TextAnchor.MiddleCenter);
+            remark.gameObject.AddComponent<LayoutElement>().minHeight = 34f;
+            void Row(string id, string title, string price, string detail, string button, PixelUi.Skin skin, System.Func<bool> deal, string card = null) =>
+                AddRow("TideRow_" + id + button, id, title, price, PixelUi.InkGold, detail, button, skin, card ?? id).onClick.AddListener(() =>
+                {
+                    if (!deal()) return;
+                    RefreshHeaderTexts();
+                    RebuildRows();
+                });
+            foreach (var (fish, count) in catches)
+            {
+                (int price, string detail) = Sea.SeaMarket.Offer(fish, count);
+                Row(fish.Id, ResolveSellRowSortKey(fish.Id), $"{price:N0}", detail, "Sell", PixelUi.Skin.Gold, () => Sea.SeaMarket.TrySell(fish.Id));
+                if (fish == Sea.SeaFish.All[0] && count >= Sea.SeaMarket.KelpForSilver)
+                    Row(fish.Id, Sea.SeaWords.KelpTrade, "", Sea.SeaWords.KelpTradeLine, Sea.SeaWords.Trade, PixelUi.Skin.Green, Sea.SeaMarket.TradeKelp);
+            }
+            foreach (var piece in Sea.SeaMakings.Ready()) Row(piece.Id, piece.Name, "", piece.Price, Sea.SeaWords.Trade, PixelUi.Skin.Green, () => Sea.SeaMakings.TryBuild(piece),
+                piece.Id == Sea.SeaMakings.Sails ? piece.Needs[0].Fish.Id : null);         // sails are no thing one has; their card is that of the fish
+            if (litter > 0) Row(Sea.SeaFish.Litter[2].Id, Sea.SeaWords.LitterTrade, "", string.Format(Sea.SeaWords.LitterTradeLine, litter), Sea.SeaWords.Trade, PixelUi.Skin.Green, Sea.SeaMarket.TradeLitter);
+            return true;
         }
 
         private void AddSellPlaceholderRow(string message)

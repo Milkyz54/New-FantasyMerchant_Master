@@ -197,7 +197,7 @@ namespace FantasyMerchant.Map
 
         private void BuildSea()
         {
-            WorldArtLoop.Play(WorldArt.Place(layer, "Lighthouse", "lighthouse", new Vector2(29f, -8.8f)), "lighthouse", 1.2f);
+            WorldArtLoop.Play(WorldArt.Place(layer, "Lighthouse", "lighthouse", new Vector2(28.4f, -13.1f)), "lighthouse", 1.2f);   // clear of the boat that lies at the pier
             WorldArt.Place(layer, "Islet", "islet", new Vector2(24.2f, -13.4f), WorldArt.Path + 1);
             Sway(WorldArt.Place(layer, "IsletPalm", "palm2", new Vector2(23.8f, -13.1f)), "FarPalm", 3);
             WorldArt.Place(layer, "FarIslet", "islet", new Vector2(44.6f, -15.6f), WorldArt.Path + 1);

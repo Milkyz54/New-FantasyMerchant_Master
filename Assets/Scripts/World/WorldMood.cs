@@ -17,7 +17,7 @@ namespace FantasyMerchant.World
         public const int Order = 400;
         private const int Motes = 34;
 
-        public enum Place { None, Outdoors, Indoors, Dungeon }
+        public enum Place { None, Outdoors, Indoors, Dungeon, Deep }
 
         private static readonly (float hour, Color tint)[] Day =
         {
@@ -42,9 +42,10 @@ namespace FantasyMerchant.World
 
         public static Place Of(string scene) => scene switch
         {
-            "Main" or "CityIndoor" or "ForestZone" or "LakeZone" => Place.Outdoors,
+            "Main" or "CityIndoor" or "ForestZone" or "LakeZone" or "OpenSea" or Plumhollow.PlumTown.Scene => Place.Outdoors,
             "Dungeon" => Place.Dungeon,
             "Barn" => Place.Indoors,
+            Pearlmere.PearlCity.Scene => Place.Deep,
             _ => scene != null && scene.StartsWith("ShopInterior_", System.StringComparison.Ordinal) ? Place.Indoors : Place.None,
         };
 
@@ -108,9 +109,10 @@ namespace FantasyMerchant.World
             {
                 Place.Outdoors => TintAt(hour),
                 Place.Indoors => Color.Lerp(new Color(1f, .95f, .86f), new Color(.88f, .74f, .66f), DarknessAt(hour)),
+                Place.Deep => Pearlmere.PearlCity.Tint(hour),
                 _ => DungeonFloorScenery.Tint,
             };
-            Darkness = place == Place.Dungeon ? .85f : place == Place.Indoors ? .35f + .5f * DarknessAt(hour) : DarknessAt(hour);
+            Darkness = place == Place.Dungeon ? .85f : place == Place.Deep ? Pearlmere.PearlCity.Dark(hour) : place == Place.Indoors ? .35f + .5f * DarknessAt(hour) : DarknessAt(hour);
             var view = new Vector2(cam.orthographicSize * 2f * cam.aspect, cam.orthographicSize * 2f);
             Vector3 middle = cam.transform.position;
             var sight = new Rect((Vector2)middle - view * .5f, view);
@@ -122,10 +124,21 @@ namespace FantasyMerchant.World
                 Darkness = Mathf.Clamp01(Darkness + weather.Dark);
             }
             veil.color = tint;
-            veil.transform.position = new Vector3(middle.x, middle.y, 0f);
+            Lay(middle, view);
+            Drift(sight);
+        }
+
+        private void Lay(Vector2 middle, Vector2 view)
+        {
+            veil.transform.position = middle;
             Vector2 own = veil.sprite.bounds.size;
             veil.transform.localScale = new Vector3(view.x / own.x * 1.01f, view.y / own.y * 1.01f, 1f);
-            Drift(sight);
+        }
+
+        /// <summary>Takes the light along with a view that glided on after it was laid: the light alone, so that the rain does not begin anew.</summary>
+        public static void Cover(Camera cam)
+        {
+            if (live && live.veil && live.veil.enabled) live.Lay(cam.transform.position, new Vector2(cam.orthographicSize * 2f * cam.aspect, cam.orthographicSize * 2f));
         }
 
         public static void FrameFor(Camera cam)
@@ -137,7 +150,7 @@ namespace FantasyMerchant.World
 
         private float Between(float a, float b) => Mathf.Lerp(a, b, (float)dice.NextDouble());
 
-        // Pollen by day, fireflies after dark, sparks underground, dust indoors.
+        // Pollen by day, fireflies after dark, sparks underground, dust indoors, small bubbles in the deep.
         private void Drift(Rect view)
         {
             Material light = WorldGlow.Shining;
@@ -161,14 +174,14 @@ namespace FantasyMerchant.World
                     m.life = Between(3f, 8f);
                     m.age = Between(0f, m.life * .5f);
                     m.size = i % 4 == 0 ? 2f : 1f;
-                    m.drift = place == Place.Dungeon ? new Vector2(Between(-.2f, .2f), Between(.3f, .9f) * DungeonFloorScenery.Rise) : new Vector2(Between(-.45f, .15f), Between(-.16f, .12f));
+                    m.drift = place == Place.Deep ? new Vector2(Between(-.1f, .1f), Between(.35f, .9f)) : place == Place.Dungeon ? new Vector2(Between(-.2f, .2f), Between(.3f, .9f) * DungeonFloorScenery.Rise) : new Vector2(Between(-.45f, .15f), Between(-.16f, .12f));
                 }
                 m.at += (m.drift + new Vector2(Mathf.Sin(m.age * 1.7f + i), Mathf.Cos(m.age * 1.3f + i)) * .18f) * Time.deltaTime;
                 float fade = Mathf.Sin(Mathf.PI * Mathf.Clamp01(m.age / m.life));
                 bool night = Darkness > .5f;
-                Color tone = place == Place.Dungeon ? DungeonFloorScenery.Spark : place == Place.Indoors ? new Color(1f, .85f, .6f) : night ? new Color(.78f, 1f, .35f) : new Color(1f, .95f, .70f);
+                Color tone = place == Place.Deep ? new Color(.66f, 1f, .96f) : place == Place.Dungeon ? DungeonFloorScenery.Spark : place == Place.Indoors ? new Color(1f, .85f, .6f) : night ? new Color(.78f, 1f, .35f) : new Color(1f, .95f, .70f);
                 float blink = night && place == Place.Outdoors ? Mathf.Clamp01(Mathf.Sin(m.age * 3f + i) + .35f) : 1f;
-                tone.a = (weather ? 1f - Mathf.Max(weather.Now.rain, weather.Now.snow) : 1f) * fade * blink * (place == Place.Indoors ? .22f : place == Place.Dungeon ? .85f : night ? .95f : .42f);
+                tone.a = (weather ? 1f - Mathf.Max(weather.Now.rain, weather.Now.snow) : 1f) * fade * blink * (place == Place.Indoors ? .22f : place == Place.Deep ? .5f : place == Place.Dungeon ? .85f : night ? .95f : .42f);
                 m.dot.enabled = true;
                 m.dot.color = tone;
                 m.dot.transform.localScale = Vector3.one * m.size;

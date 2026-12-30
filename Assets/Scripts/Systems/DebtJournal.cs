@@ -8,7 +8,7 @@ namespace FantasyMerchant.Story
 
     // One instance per loaded world. Store stable IDs only, never translated strings.
     [Serializable]
-    public sealed class DebtJournal
+    public sealed partial class DebtJournal
     {
         [SerializeField] private NightpawVisit wagon = new NightpawVisit();
         public NightpawVisit Wagon => wagon ??= new NightpawVisit();
@@ -47,6 +47,7 @@ namespace FantasyMerchant.Story
             var result = (DebtJournal)MemberwiseClone();
             result.wagon = Wagon.Copy();
             result.visit = Visit.Copy();
+            result.road = Road.Copy();
             result.fair = Fair.Copy();
             result.third = Third.Copy();
             result.fourth = Fourth.Copy();
@@ -61,6 +62,17 @@ namespace FantasyMerchant.Story
             var result = new int[6];
             if (source != null) Array.Copy(source, result, Math.Min(6, source.Length));
             return result;
+        }
+
+        [SerializeField] private PlumRoad road=new PlumRoad();
+        public PlumRoad Road=>road??=new PlumRoad();
+
+        // Accept a resolved page five in the same save transaction as the main story.
+        public bool ApplyRoadEnding(RoadEnding result,int day)
+        {
+            if(!HasPage(5) || !Road.Settle(result,day)) return false;
+            if(result==RoadEnding.Town) Visit.TownGift();
+            return true;
         }
 
         private static int Bit(int index, int count) => index >= 0 && index < count ? 1 << index : 0;

@@ -6,7 +6,7 @@ namespace FantasyMerchant.Story
     [Serializable]
     public sealed partial class FarlightVisit
     {
-        [SerializeField] private int trips, lastDay, purse, met, boughtBait;
+        [SerializeField] private int rightsDay, trips, lastDay, purse, met, boughtBait;
         [SerializeField] private bool away, ate;
         [SerializeField] private int[] sold = new int[5];
         [SerializeField] private int[] talked = new int[8];
@@ -37,7 +37,7 @@ namespace FantasyMerchant.Story
         }
         public int Points(int index) => affection[index];
         public string Request(int index) => Requests[Category][index];
-        public int Left(int index) => 10-sold[index];
+        public int Left(int index) => (Stock.Tiles>=6?12:10)-sold[index];
         public FarlightVisit Copy()
         {
             var v = (FarlightVisit)MemberwiseClone();
@@ -59,9 +59,12 @@ namespace FantasyMerchant.Story
         internal bool Board(int day,int tier)
         {
             if(!CanBoard(day)) return false;
-            trips++;
+            if(rightsDay==0 && trips>0) rightsDay=lastDay;
             lastDay=day;
             away=true;
+            if(trips>0 && day-rightsDay<10) return true;
+            trips++;
+            rightsDay=day;
             purse=Budgets[Mathf.Clamp(tier,0,3)];
             Stock.Refill();
             boughtBait=0;
@@ -70,6 +73,10 @@ namespace FantasyMerchant.Story
             return true;
         }
 
+        internal void TownGift()
+        {
+            foreach(int id in Friends) affection[id]=Math.Min(100,affection[id]+10);
+        }
         internal void Back() => away=false;
         internal bool Greeted(int id)=>talked[id]==trips;
         internal void Greet(int person)

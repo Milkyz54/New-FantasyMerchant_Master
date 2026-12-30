@@ -19,10 +19,11 @@ class _Light(ctypes.Structure): _fields_ = [(n, ctypes.c_float) for n in ('lx', 
 class _Cell(ctypes.Structure): _fields_ = [(n, ctypes.c_float) for n in ('h', 'nx', 'ny', 'nz', 'u', 's', 'tx', 'ty', 'tz')] + [('ramp', ctypes.c_int)]
 
 
-def _load():
-    source = os.path.join(HERE, 'forge.c'); key = hashlib.sha1(open(source, 'rb').read()).hexdigest()[:12]; made = os.path.join(tempfile.gettempdir(), f'fm_forge_{key}.so')
+def _load(file='forge.c', exact=False):
+    """exact: no short cuts in the arithmetic. Whoever makes noise out of the last digits of a sine sees the seams of its cells otherwise."""
+    source = os.path.join(HERE, file); key = hashlib.sha1(open(source, 'rb').read()).hexdigest()[:12] + 'x' * exact; made = os.path.join(tempfile.gettempdir(), f'fm_{file[:-2]}_{key}.so')
     if not os.path.exists(made):
-        part = f'{made}.{os.getpid()}'; subprocess.run([os.environ.get('CC', 'cc'), '-O3', '-ffast-math', '-shared', '-fPIC', '-o', part, source, '-lm'], check=True); os.replace(part, made)
+        part = f'{made}.{os.getpid()}'; subprocess.run([os.environ.get('CC', 'cc'), '-O3', *(('-ffp-contract=off',) if exact else ('-ffast-math',)), '-shared', '-fPIC', '-o', part, source, '-lm'], check=True); os.replace(part, made)
     return ctypes.CDLL(made)
 
 
@@ -81,8 +82,8 @@ def lit(col, rim, level): return col if not level or not rim else blend(col, rim
 
 
 class Light:
-    def __init__(s, rim='ffd8a0', side=(.8, -.35), strength=1.0, key=.80, amb=.34, way=(-.50, -.66, .56), ink=.62, brush=.10, contact=.20, shadow=1.0):
-        s.rim, s.side, s.strength, s.key, s.amb, s.way, s.ink, s.brush, s.contact, s.shadow = rim, side, strength, key, amb, way, ink, brush, contact, shadow
+    def __init__(s, rim='ffd8a0', side=(.8, -.35), strength=1.0, key=.80, amb=.34, way=(-.50, -.66, .56), ink=.62, brush=.10, contact=.20, shadow=1.0, reach=0):
+        s.rim, s.side, s.strength, s.key, s.amb, s.way, s.ink, s.brush, s.contact, s.shadow, s.reach = rim, side, strength, key, amb, way, ink, brush, contact, shadow, reach
 
 
 class Lump(clay.Lump):
@@ -103,7 +104,7 @@ class Lump(clay.Lump):
 
 class Fine(clay.Clay):
     def __init__(s, w, h, k):
-        s.k = k; kit.begin(round(w * k), round(h * k)); s.w, s.h, s.lumps, s.dots, s.after, s.turn = w, h, [], [], [], clay.Turn()
+        s.k = k; kit.begin(round(w * k), round(h * k)); s.w, s.h, s.lumps, s.dots, s.after, s.turn, s.wall = w, h, [], [], [], clay.Turn(), None
 
     def lump(s, z=0, **k): g = Lump(s, z, **k); g.turn = s.turn; s.lumps.append(g); return g
 
@@ -130,6 +131,7 @@ class Fine(clay.Clay):
         for i, (kind, ramp, ch, poly, n, a) in enumerate(prims): p = P[i]; p.kind, p.ramp, p.chain, p.poly, p.count = kind, ramp, ch, poly, n; p.a[:len(a)] = a
         G = (_Group * max(1, len(groups)))(*groups); pts = (ctypes.c_float * max(2, len(points) * 2))(*(v for p in points for v in p)); N = W * H; top, who, tone, rim, extra = (_Cell * N)(), (ctypes.c_int * N)(), (ctypes.c_int * N)(), (ctypes.c_int * N)(), (ctypes.c_float * N)()
         C.model(W, H, G, len(groups), P, pts, top, who)
+        if s.wall: s.wall(W, H, top, who, of)                                          # a ground that is not made of lumps, such as the rock of crag.py
         by_hand = {n: g for n, g in enumerate(s.lumps) if (g.tex and not isinstance(g.tex, Tex)) or g.paint}
         if by_hand:
             for i, n in enumerate(who):
@@ -138,7 +140,7 @@ class Fine(clay.Clay):
                 u, v = g.turn.back((i % W + .5) / K, (i // W + .5) / K)
                 if g.tex and not isinstance(g.tex, Tex): extra[i] = g.tex(u, v)
                 if g.paint and (r := g.paint(u, v)): top[i].ramp = of(r)
-        m = math.hypot(*light.way); L = _Light(*(v / m for v in light.way), light.key, light.amb, *light.side, light.strength * 1.25, K, light.ink, light.brush, 0, light.contact, light.shadow, TONES)
+        m = math.hypot(*light.way); L = _Light(*(v / m for v in light.way), light.key, light.amb, *light.side, light.strength * 1.25, K, light.ink, light.brush, light.reach, light.contact, light.shadow, TONES)
         C.shade(W, H, top, who, G, extra, ctypes.byref(L), tone, rim); table = bytearray()
         for r in order:
             for col in (r.table(light.rim) if isinstance(r, Dye) else [lit(q, light.rim, n) for n in range(3) for q in drawn_out(r)]): table += bytes.fromhex(col) + b'\xff'

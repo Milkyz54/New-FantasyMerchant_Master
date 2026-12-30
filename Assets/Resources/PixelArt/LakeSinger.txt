@@ -1,0 +1,7 @@
+@ debtSinger0 -5 16 24 w
+@ debtSinger1 -5 16 24 w
+@ debtSinger2 -5 16 24 w
+debtSinger0 257 2 59 63 10 37
+debtSinger1 320 2 55 62 10 36
+debtSinger2 198 2 55 64 10 38
+thirdLake 2 2 192 120 96 120

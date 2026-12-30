@@ -80,6 +80,7 @@ namespace FantasyMerchant.UI
         {
             Clear();
             for (int i = 0; i < tabs.Length; i++) tabs[i].interactable = index != i;
+            EndMarketSong();
             pair.Clear();
             switch (index)
             {
@@ -88,6 +89,7 @@ namespace FantasyMerchant.UI
                     for (int p = 1; p <= 5; p++) if(p<4 || !Live) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p == 2 ? "The Black Ledger" : p == 3 ? "The Unsent Letter" : p.ToString()) : p + "   ---");
                     if(Live)
                     {
+                        MirrorLinks();
                         ActionAt("PageFour","The Empty Seal",0,305,625,SealPage,Skin.Plum);
                         ActionAt("PageFive","The Final Account",644,305,642,FinalPage,Skin.Gold);
                     }
@@ -99,6 +101,12 @@ namespace FantasyMerchant.UI
                 case 3:
                     for (int i = 0; i < 12; i++)
                     {
+                        if(i==11 && Live && (book.Road.AllShops || book.Road.Settled))
+                        {
+                            ActionAt("PlumQuestions","Plumhollow",868,300,418,()=>
+                                new PlumInvestigation(world,book,page,()=>ShowTab(3)).Show(),Skin.Gold);
+                            continue;
+                        }
                         int id = i;
                         bool known = i < 11 && book.Has((DebtClue)i);
                         var card = Press(page, "Evidence" + i, known ? EvidenceName(i) : ((char)('A' + i)).ToString(),
@@ -153,8 +161,15 @@ namespace FantasyMerchant.UI
             Destroy(gameObject);
         }
 
+        private static void EndMarketSong()
+        {
+            if (FantasyMerchant.Sounds.SoundHost.PieceNow == "lantern_fair")
+                FantasyMerchant.Sounds.SoundHost.EndPiece();
+        }
+
         private void OnDisable()
         {
+            EndMarketSong();
             ReleaseSilence();
             if (!held) return;
             held = false;

@@ -43,6 +43,22 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(path!=Settlement.Sign,b.Final.DawnPending(81));
         }
         [Test]
+        public void ScalesKeepOneQuoteAndQuotaAcrossSaves()
+        {
+            var b=Setup(1);
+            Assert.True(b.Final.Decide(b,75,2,0,25000,Settlement.Pay,Four));
+            Assert.IsNull(b.Final.ScaleItem(84));
+            Assert.False(b.Final.Weigh(85,"Grape"));
+            for(int n=0;n<10;n++) Assert.True(b.Final.Weigh(85,"Crystal"));
+            var f=JsonUtility.FromJson<DebtJournal>(JsonUtility.ToJson(b)).Final;
+            Assert.False(f.Weigh(85,"Crystal"));
+            Assert.False(f.Weigh(86,"Crystal"));
+            Assert.AreEqual(10,f.ScaleLeft(95));
+            Assert.True(f.Weigh(95,"Grape"));
+            Assert.False(f.Weigh(85,"Crystal"));
+        }
+
+        [Test]
         public void LastMissNeverDoubles()
         {
             var b=Setup(0);

@@ -24,7 +24,7 @@ namespace FantasyMerchant.UI
             return go.AddComponent<HeroSpeechBubbleRunner>();
         }
 
-        public void Play(Transform followTarget, string message, float durationSeconds, float lift = 0f)
+        public void Play(Transform followTarget, string message, float durationSeconds, float lift = 0f, float scale = 1f)
         {
             if (followTarget == null || string.IsNullOrWhiteSpace(message))
             {
@@ -32,13 +32,14 @@ namespace FantasyMerchant.UI
             }
 
             HeroSpeechBubbleSingleActiveGuardRules.ClearActive();
-            StartCoroutine(BubbleRoutine(followTarget, message, durationSeconds, lift));
+            StartCoroutine(BubbleRoutine(followTarget, message, durationSeconds, lift, scale));
         }
 
-        private static IEnumerator BubbleRoutine(Transform followTarget, string message, float durationSeconds, float lift)
+        private static IEnumerator BubbleRoutine(Transform followTarget, string message, float durationSeconds, float lift, float scale)
         {
             float duration = Mathf.Max(0.5f, durationSeconds);
             GameObject root = Build(message, out CanvasGroup look);
+            root.transform.localScale *= scale;
             HeroSpeechBubbleSingleActiveGuardRules.Register(root);
             var art = followTarget.GetComponentInChildren<WorldArtSkin>();
             Vector3 offset = new Vector3(0f, Mathf.Max(HeroSpeechBubbleVisualRules.HeadOffsetY, art ? art.Height + .1f : 0f) + lift, 0f);

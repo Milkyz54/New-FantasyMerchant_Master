@@ -24,10 +24,11 @@ namespace FantasyMerchant.UI
         private readonly List<RectTransform> foes = new();
         private readonly List<RectTransform> landmarks = new();
         private RectTransform board, sheet, hero;
-        private RawImage picture;
+        private RawImage picture, mist;
         private CanvasGroup fade;
         private Text title;
-        private Texture2D plan;
+        private Texture2D plan, haze;
+        private Color32[] veil;
         private string scene;
         private int floor;
         private Rect land;
@@ -37,6 +38,11 @@ namespace FantasyMerchant.UI
         private DungeonSystem dungeon;
         private float nextLook, nextFind;
 
+        /// <summary>Who knows the way in this scene, if its objects do not tell it.</summary>
+        public static IMiniMapGuide Guide { get; set; }
+
+        private static bool Guided => Guide is Object one ? one : Guide != null;
+
         /// <summary>True while the map is on the screen.</summary>
         public bool Shown => board && board.gameObject.activeSelf;
 
@@ -44,6 +50,9 @@ namespace FantasyMerchant.UI
         public IEnumerable<string> Marks => sheet ? sheet.GetComponentsInChildren<Image>().Where(i => i.enabled).Select(i => i.sprite ? i.sprite.name : string.Empty) : Enumerable.Empty<string>();
 
         public Vector2 HeroOnMap => hero ? hero.anchorMin : Vector2.zero;
+
+        /// <summary>True while fog lies over the far part of the map.</summary>
+        public bool Misty => mist && mist.enabled;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void EnsureHost()
@@ -72,13 +81,19 @@ namespace FantasyMerchant.UI
             title = PixelUi.Label(board, "Zone", string.Empty, PixelUi.SmallText, PixelUi.Cream, TextAnchor.MiddleCenter);
             PixelUiInk.Shade(title);
             hero = Mark("Hero", "map_hero");
+            mist = PixelUi.Node(sheet, "Mist").gameObject.AddComponent<RawImage>();
+            mist.raycastTarget = mist.enabled = false;
+            PixelUi.Stretch(mist.rectTransform);
             board.gameObject.SetActive(false);
         }
 
         private void OnDestroy()
         {
             if (plan) Destroy(plan);
+            if (haze) Destroy(haze);
         }
+
+        private Vector2 Here => Guided ? Guide.Hero : player.position;
 
         private void Update()
         {
@@ -91,16 +106,17 @@ namespace FantasyMerchant.UI
                 Find();
             }
             if (dungeon && dungeon.CurrentFloor != floor) Descend(dungeon.CurrentFloor);
-            bool seen = GameSettings.MiniMap && player && MiniMapRules.Shows(land, player.position);
+            bool seen = GameSettings.MiniMap && player && MiniMapRules.Shows(land, Here);
             if (board.gameObject.activeSelf != seen) board.gameObject.SetActive(seen);
             if (!seen) return;
 
-            Move(hero, player.position);
+            Move(hero, Here);
             hero.localScale = Vector3.one * (Mathf.Repeat(Time.unscaledTime, 1.1f) < .55f ? 1f : 1.25f);
             fade.alpha = Mathf.MoveTowards(fade.alpha, HeroIsBehind() ? Behind : 1f, Time.unscaledDeltaTime * 3f);
             if (Time.unscaledTime < nextLook) return;
             nextLook = Time.unscaledTime + LookAgain;
             Foes();
+            Mist(Guided ? Guide.Sight : 0f);
         }
 
         private void Enter(string name)
@@ -121,6 +137,7 @@ namespace FantasyMerchant.UI
             mapped = drawn;
             if (!drawn) return;
             land = zone.Land;
+            Wear(hero, zone.Hero);
             Spread(drawn, zone.Title, UnderPurse);
         }
 
@@ -147,12 +164,45 @@ namespace FantasyMerchant.UI
                 if (!gates.TryGetValue(name, out RectTransform at)) gates[name] = at = Mark(name, mark);
                 Move(at, gate.transform.position);
             }
+            if (Guided) Signs();
+            hero.SetAsLastSibling();
+        }
+
+        // What the guide marks comes and goes: a tide that is open, a place where the fish are.
+        private void Signs()
+        {
+            foreach (RectTransform old in gates.Values) old.gameObject.SetActive(false);
+            foreach (var (name, mark, where) in Guide.Marks)
+            {
+                if (!gates.TryGetValue(name, out RectTransform at)) gates[name] = at = Mark(name, mark);
+                at.gameObject.SetActive(true);
+                Move(at, where);
+            }
+        }
+
+        private void Mist(float sight)
+        {
+            mist.enabled = sight > 0f && picture.texture;
+            if (!mist.enabled) return;
+            int wide = picture.texture.width, high = picture.texture.height;
+            if (!haze || haze.width != wide || haze.height != high)
+            {
+                if (haze) Destroy(haze);
+                haze = new Texture2D(wide, high, TextureFormat.RGBA32, false) { name = "Mist", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+                veil = new Color32[wide * high];
+                mist.texture = haze;
+            }
+            MiniMapRules.Haze(veil, wide, high, land, Here, sight);
+            haze.SetPixels32(veil);
+            haze.Apply(false);
+            mist.transform.SetAsLastSibling();
             hero.SetAsLastSibling();
         }
 
         private void Descend(int to)
         {
             floor = to;
+            Wear(hero, "map_hero");
             foreach (RectTransform mark in landmarks) Destroy(mark.gameObject);
             landmarks.Clear();
             if (!DungeonFloorAsciiLayoutRules.TryGetGrid(to, out string[] rows))
@@ -191,6 +241,14 @@ namespace FantasyMerchant.UI
             picture.texture = drawn;
             title.text = words;
             PixelUi.At(title, Edge, Edge + size.y + 3f, Width - Edge * 2f, Foot);
+        }
+
+        private static void Wear(RectTransform mark, string id)
+        {
+            Sprite sprite = WorldArt.Get(id);
+            if (!sprite) return;
+            mark.GetComponent<Image>().sprite = sprite;
+            mark.sizeDelta = sprite.rect.size * Dot;
         }
 
         private RectTransform Mark(string name, string id)

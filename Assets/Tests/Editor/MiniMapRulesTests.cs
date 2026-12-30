@@ -13,19 +13,25 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void EveryZone_HasAMap_AndNoRoomHas()
         {
-            foreach (string scene in new[] { "Main", "CityIndoor", "ForestZone", "LakeZone", "Dungeon" }) Assert.IsTrue(MiniMapRules.HasMap(scene), scene);
+            foreach (string scene in new[] { "Main", "CityIndoor", "ForestZone", "LakeZone", "Dungeon", "OpenSea", "Pearlmere" }) Assert.IsTrue(MiniMapRules.HasMap(scene), scene);
             foreach (string scene in new[] { "ShopInterior_Seed", "Barn", "", null }) Assert.IsFalse(MiniMapRules.HasMap(scene), scene);
         }
 
         [Test]
         public void ZonePictures_AreDrawnToTheScaleOfTheLand()
         {
-            foreach (var (scene, area) in new[] { ("Main", HomeHillLayoutRules.Area), ("ForestZone", ForestHillLayoutRules.Area), ("LakeZone", LakeHillLayoutRules.Area) })
+            foreach (var (scene, area) in new[]
+            {
+                ("Main", HomeHillLayoutRules.Area), ("ForestZone", ForestHillLayoutRules.Area), ("LakeZone", LakeHillLayoutRules.Area),
+                ("OpenSea", Sea.SeaMap.Painted), ("Pearlmere", Pearlmere.PearlMap.Painted),
+            })
             {
                 Assert.IsTrue(MiniMapRules.TryZone(scene, out MiniMapRules.Zone zone));
                 var picture = Resources.Load<Texture2D>(zone.Picture);
                 Assert.IsNotNull(picture, zone.Picture);
-                Assert.AreEqual(new Vector2Int(MiniMapRules.DotsWide, MiniMapRules.DotsHigh), new Vector2Int(picture.width, picture.height), scene);
+                // The sea and Pearlmere have a scale of their own; their pictures are as wide as the others and as high as the land asks for.
+                int high = scene is "OpenSea" or "Pearlmere" ? Mathf.RoundToInt(MiniMapRules.DotsWide * area.height / area.width) : MiniMapRules.DotsHigh;
+                Assert.AreEqual(new Vector2Int(MiniMapRules.DotsWide, high), new Vector2Int(picture.width, picture.height), scene);
                 Assert.AreEqual(FilterMode.Point, picture.filterMode, scene);
                 Assert.AreEqual(area.width, zone.Land.width, .5f, scene);
                 Assert.AreEqual(area.height, zone.Land.height, .5f, scene);
@@ -42,7 +48,7 @@ namespace FantasyMerchant.Tests.Editor
                 MiniMapRules.TryZone(scene, out MiniMapRules.Zone zone);
                 foreach (var (_, mark) in zone.Gates) Assert.IsTrue(WorldArt.Has(mark), mark);
             }
-            foreach (string mark in new[] { "map_hero", "map_foe" }) Assert.IsTrue(WorldArt.Has(mark), mark);
+            foreach (string mark in new[] { "map_hero", "map_foe", "map_boat", "map_fish", "map_mermaid", "map_air", "map_shell", "map_bowl", "map_star" }) Assert.IsTrue(WorldArt.Has(mark), mark);
             MiniMapRules.TryZone("ForestZone", out MiniMapRules.Zone forest);
             Assert.IsTrue(forest.Land.Contains((Vector2)ForestZoneExpandedLayoutRules.DungeonGateLocalPosition));
             Vector2 dungeon = MiniMapRules.OnMap(forest.Land, ForestZoneExpandedLayoutRules.DungeonGateLocalPosition), lake = MiniMapRules.OnMap(forest.Land, ForestZoneExpandedLayoutRules.LakeGateLocalPosition);

@@ -27,7 +27,7 @@ namespace FantasyMerchant.World
         public const string BlowAtlasPath = "PixelArt/Blows";
         /// <summary>The light a hero stands in when a level goes up (Doc/Dev/PixelArt/glory.py).</summary>
         public const string LevelAtlasPath = "PixelArt/LevelUp";
-        private static readonly string[] SheetPaths = { AtlasPath, BossAtlasPath, ExtraAtlasPath, RoomAtlasPath, BlowAtlasPath, LevelAtlasPath, "PixelArt/Farlight", "PixelArt/Plum", "PixelArt/PlumVale", "PixelArt/PlumPeople", "PixelArt/LanternFair", "PixelArt/ThirdPage" };
+        private static readonly string[] SheetPaths = { AtlasPath, BossAtlasPath, ExtraAtlasPath, RoomAtlasPath, BlowAtlasPath, LevelAtlasPath, "PixelArt/Farlight", "PixelArt/Plum", "PixelArt/PlumVale", "PixelArt/PlumPeople", "PixelArt/LanternFair", "PixelArt/ThirdPage", "PixelArt/LakeSinger", "PixelArt/LongBlue", "PixelArt/LongBlueCatch", "PixelArt/LongBlueBeach" };
         public const float PixelsPerUnit = 24f;
 
         /// <summary>Everything that stands up shares one order; the renderer then sorts by where the feet are.</summary>

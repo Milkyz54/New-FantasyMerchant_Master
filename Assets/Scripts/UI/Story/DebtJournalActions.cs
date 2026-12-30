@@ -55,6 +55,9 @@ namespace FantasyMerchant.UI
             else if(!world.InTown && book.Third.Mermaid(world.Day) && world.Hour<23)
                 At(Label(page,"VisitTime",GameLanguage.Say("Fishing bridge")+"   19:00 - 23:00",29,Ink),0,136,440,113);
             int day = world.Day;
+            if(!world.InTown && book.Road.Open(day) && book.Visit.CanBoard(day))
+                ActionAt("WalkRoad","Plumhollow",880,415,410,()=>FarlightScene.Board(world,this),Skin.Gold)
+                    .interactable=world.AtSign && world.Hour<22 && !world.Danger;
             bool visiting = !world.InTown && book.Wagon.Arrives(day) && world.Hour < 17;
             bool chest = day >= 3 && !book.Has(DebtClue.Bell) || day >= 5 && !book.Has(DebtClue.Letter);
             bool mail = day >= book.ReceiptDay && !book.Has(DebtClue.Receipt);
@@ -121,7 +124,7 @@ namespace FantasyMerchant.UI
             ActionAt("Return", "Back", 120, 410, 320, () => ShowTab(0), Skin.Blue);
             if (book.HasPage(1) && book.Visit.CanBoard(world.Day))
             {
-                int price = book.Visit.Fare;
+                int price = book.Road.Open(world.Day)?0:book.Visit.Fare;
                 var ledger = FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
                 ActionAt("Board","Plumhollow   /   "+price+" G",520,410,704,
                     () => FarlightScene.Board(world,this),Skin.Gold).interactable = ledger && (price == 0 || ledger.Gold >= price);

@@ -1,0 +1,13 @@
+tully-0 161 2 31 43 16 41
+tully-1 50 2 31 44 16 42
+tully_boat 196 2 94 43 42 38
+tully_bucket-0 434 2 17 27 8 26
+tully_bucket-1 455 2 17 27 8 26
+tully_calm 294 2 31 43 16 41
+tully_glad 329 2 31 43 16 41
+tully_rod 2 2 44 55 5 54
+tully_tell-0 364 2 31 43 16 41
+tully_tell-1 399 2 31 43 16 41
+tully_tell-2 85 2 31 44 16 42
+tully_tell-3 120 2 37 44 18 42
+wall_dust 476 2 29 26 14 13

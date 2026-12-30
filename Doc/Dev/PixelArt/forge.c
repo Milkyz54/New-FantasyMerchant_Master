@@ -123,7 +123,7 @@ void shade(int W, int H, Cell *top, const int *who, const Group *gs, const float
             float strand = noise(c.u * G->wide + G->seed * 7, c.s / G->lng, G->seed), fine = .5f; add = ((strand - .5f) * 1.25f + (fine - .5f) * .75f) * G->amp - .20f * G->amp * fmaxf(0, fabsf(c.u) - .72f) * 3.5f;
             float th = c.tx * hx + c.ty * hy + c.tz * hz + (strand - .5f) * .26f, sn = sqrtf(fmaxf(0, 1 - th * th)); shine = powf(sn, 60) * G->shine * clampf(c.nx * L->lx + c.ny * L->ly + c.nz * L->lz + .25f, 0, 1);
         }
-        float dark = 0, ao = 0, reach = 34 * K;
+        float dark = 0, ao = 0, reach = (34 + L->back) * K;
         for (float d = 1.5f; d < reach; d *= 1.16f) { d += .5f; int px = (int)(fx + ux * d), py = (int)(fy + uy * d); if (px < 0 || py < 0 || px >= W || py >= H) break; float up = z[py * W + px] - c.h - d * slope - .5f * K; if (up > 0) { float s = up / (.7f * K + d * .16f); if (s > dark) dark = s; if (dark >= 1) { dark = 1; break; } } }
         static const float dir[12][2] = {{1,0},{.866f,.5f},{.5f,.866f},{0,1},{-.5f,.866f},{-.866f,.5f},{-1,0},{-.866f,-.5f},{-.5f,-.866f},{0,-1},{.5f,-.866f},{.866f,-.5f}}; static const float rad[3] = {1.6f, 4.0f, 9.0f}, wt[3] = {.42f, .36f, .22f};
         for (int r = 0; r < 3; r++) for (int a = 0; a < 12; a++) { float R = rad[r] * K; int px = (int)(fx + dir[a][0] * R), py = (int)(fy + dir[a][1] * R); if (px < 0 || py < 0 || px >= W || py >= H || who[py * W + px] < 0) continue; ao += wt[r] / 12 * clampf((z[py * W + px] - c.h) / R - .15f, 0, 1.2f); }

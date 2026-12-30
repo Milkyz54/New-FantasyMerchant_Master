@@ -1,0 +1,105 @@
+@ h_conch -35 35 25 l
+@ h_conch -6 77 25 l
+@ h_conch 21 81 24 l
+@ h_conch 37 39 25 l
+@ h_conch 6 109 23 l
+@ h_conch_bell -35 35 25 l
+@ h_conch_bell 2 76 34 l
+@ h_conch_bell 37 39 25 l
+@ h_conch_bell 6 109 23 l
+@ h_conch_rose -35 35 25 l
+@ h_conch_rose -6 77 25 l
+@ h_conch_rose 21 81 24 l
+@ h_conch_rose 37 39 25 l
+@ h_conch_rose 6 109 23 l
+@ h_conch_violet -35 35 25 l
+@ h_conch_violet -6 77 25 l
+@ h_conch_violet 21 81 24 l
+@ h_conch_violet 37 39 25 l
+@ h_conch_violet 6 109 23 l
+@ h_coral -21 55 24 l
+@ h_coral 0 89 27 l
+@ h_coral 22 59 24 l
+@ h_gate -109 92 30 c
+@ h_gate 0 70 60 c
+@ h_gate 109 92 30 c
+@ h_gate_open -109 92 30 c
+@ h_gate_open 109 92 30 c
+@ h_hall -55 48 25 l
+@ h_hall -83 48 25 l
+@ h_hall 0 144 44 l
+@ h_hall 56 48 25 l
+@ h_hall 83 48 25 l
+@ h_kelp -32 25 25 l
+@ h_kelp -59 39 46 l
+@ h_kelp 32 25 25 l
+@ h_nautilus -36 111 24 l
+@ h_nautilus -54 33 25 l
+@ h_nautilus -71 71 24 l
+@ h_nautilus 10 100 24 l
+@ h_nautilus 54 33 40 l
+@ h_palace -132 174 25 l
+@ h_palace -206 162 25 l
+@ h_palace -84 44 40 w
+@ h_palace 0 352 120 w
+@ h_palace 206 162 25 l
+@ h_palace 94 174 25 l
+@ h_pot -40 47 26 l
+@ h_pot 0 111 24 l
+@ h_pot 40 47 26 l
+@ h_scallop -33 31 25 l
+@ h_scallop 33 31 25 l
+@ h_scallop_coral -33 31 25 l
+@ h_scallop_coral 33 31 25 l
+@ h_scallop_teal -33 31 25 l
+@ h_scallop_teal 33 31 25 l
+@ h_urchin -34 29 25 l
+@ h_urchin 0 67 24 l
+@ h_urchin 34 29 25 l
+@ h_urchin_teal -34 29 25 l
+@ h_urchin_teal 0 67 24 l
+@ h_urchin_teal 34 29 25 l
+@ o_bakery_lit -35 34 26 l
+@ o_bakery_lit 35 34 26 l
+h_conch 1537 2 121 164 58 162
+h_conch_bell 1662 2 121 164 58 162
+h_conch_bell_dark 319 562 87 115 42 114
+h_conch_dark 410 562 87 115 42 114
+h_conch_rose 1787 2 121 164 58 162
+h_conch_rose_dark 501 562 87 115 42 114
+h_conch_violet 1912 2 121 164 58 162
+h_conch_violet_dark 592 562 87 115 42 114
+h_coral 1372 2 161 184 82 182
+h_coral_dark 1749 562 57 97 28 100
+h_gate 764 2 300 201 150 199
+h_gate_arch 1810 562 185 77 92 187
+h_gate_open 1068 2 300 201 150 199
+h_hall 506 2 254 210 126 204
+h_kelp 1625 404 151 121 71 119
+h_kelp_dark 178 684 80 43 40 46
+h_nautilus 1435 404 186 124 88 122
+h_nautilus_dark 160 562 155 116 77 117
+h_palace 2 2 500 398 250 382
+h_pot 2 404 164 154 77 152
+h_pot_dark 683 562 98 114 49 117
+h_scallop 981 404 146 131 70 129
+h_scallop_coral 675 404 148 133 70 131
+h_scallop_coral_dark 262 684 83 43 41 46
+h_scallop_dark 349 684 83 43 41 46
+h_scallop_teal 1131 404 146 131 70 129
+h_scallop_teal_dark 436 684 83 43 41 46
+h_urchin 785 562 148 111 74 109
+h_urchin_dark 2 684 84 70 42 73
+h_urchin_teal 937 562 148 111 74 109
+h_urchin_teal_dark 90 684 84 70 42 73
+o_bakery 1780 404 154 119 77 117
+o_bakery_lit 521 404 150 136 72 134
+o_claw 359 404 158 137 79 135
+o_cup 827 404 150 133 75 131
+o_drop 1281 404 150 130 75 128
+o_fish 1089 562 168 110 80 108
+o_horse 1261 562 181 110 91 108
+o_house 170 404 185 140 90 138
+o_orange 2 562 154 118 76 116
+o_seed 1446 562 147 109 74 107
+o_stone 1597 562 148 102 75 100

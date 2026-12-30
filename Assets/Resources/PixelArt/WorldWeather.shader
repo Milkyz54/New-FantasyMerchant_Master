@@ -9,6 +9,7 @@ Shader "FantasyMerchant/WorldWeather"
         _Sway ("Bends in the wind", Float) = 0
         _Shimmer ("Air shimmers over it in the heat", Float) = 0
         _Texel ("Size of one pixel", Vector) = (0,0,0,0)
+        _Away ("How far the ground itself has moved past, as at sea", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -49,6 +50,7 @@ Shader "FantasyMerchant/WorldWeather"
                 float _Shimmer;
                 float _Sway;
                 float4 _Texel;
+                float4 _Away;
             CBUFFER_END
             float _WorldSnow;
             float _WorldWet;
@@ -77,14 +79,14 @@ Shader "FantasyMerchant/WorldWeather"
                 {
                     // Only the top corners move, so the foot stays where it is and the crown leans.
                     float3 root = TransformObjectToWorld(float3(0, 0, 0));
-                    o.air = Bend(root.xy);
+                    o.air = Bend(root.xy + _Away.xy);
                     float3 up = TransformObjectToWorld(at) - root;
                     float tall = max(0, up.y);
                     float3 away = TransformObjectToWorld(float3(1, 0, 0)) - root;
                     at.x += o.air * .052 * sqrt(tall) / max(1e-3, abs(away.x));
                 }
                 o.positionCS = TransformObjectToHClip(at);
-                o.world = TransformObjectToWorld(at).xy;
+                o.world = TransformObjectToWorld(at).xy + _Away.xy;
                 o.uv = input.uv;
                 o.color = input.color * _Color * unity_SpriteColor;
                 return o;

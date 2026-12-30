@@ -14,13 +14,17 @@ namespace FantasyMerchant.Tests.Editor
         public void MarketAtlasCoversEveryRoomKeeperAndProduct()
         {
             Assert.AreEqual(new Vector2(960,576), WorldArt.Get("plumTown").rect.size);
+            Assert.AreEqual(1120,WorldArt.Get("plumStudy").texture.height,"Preserve atlas height during import");
+            Assert.GreaterOrEqual(WorldArt.Get("plumStudy").rect.yMin,0f);
             Assert.AreEqual(new Vector2(72,44), WorldArt.Get("plumWagon").rect.size);
             for (int i=0;i<8;i++)
             {
-                Assert.IsNotNull(WorldArt.Get("plum"+i));
+                var grid=WorldArt.Get("hero_HR000").rect.size;
+                Assert.AreEqual(grid,WorldArt.Get("plum"+i).rect.size);
+                foreach(var frame in WorldArt.Frames("passer"+i)) Assert.AreEqual(grid,frame.rect.size);
                 if (i<7) Assert.AreEqual(new Vector2(480,270), WorldArt.Get("plumRoom"+i).rect.size);
             }
-            Assert.AreEqual(new Vector2(2592,1704),WorldArt.Get("plumVale").rect.size);
+            Assert.AreEqual(new Vector2(3840,1704),WorldArt.Get("plumVale").rect.size);
             for(int i=0;i<8;i++) Assert.AreEqual(3,WorldArt.Frames("passer"+i).Length);
             var seen = new HashSet<string>();
             foreach (var offer in FarlightGoods.Catalog)
@@ -40,7 +44,7 @@ namespace FantasyMerchant.Tests.Editor
             var route=(System.Func<int,float,Vector2>)scene.GetMethod("Route",flags).CreateDelegate(typeof(System.Func<int,float,Vector2>));
             var road=(System.Func<Vector2,bool>)scene.GetMethod("OnStreet",flags).CreateDelegate(typeof(System.Func<Vector2,bool>));
             var origin=new Vector2(816,564);
-            for(int i=0;i<96;i++)
+            for(int i=0;i<150;i++)
             {
                 for(int t=0;t<=110;t++) Assert.True(road(route(i,t)-origin),$"{i} at {t}");
                 for(int j=0;j<i;j++)
@@ -51,30 +55,59 @@ namespace FantasyMerchant.Tests.Editor
             }
             foreach(var p in (Vector2[])scene.GetField("Homes",flags).GetValue(null))
                 Assert.True(road(p+Vector2.up*8-origin),p.ToString());
-            for(int i=0;i<3;i++) Assert.AreEqual(new Vector2(480,270),WorldArt.Get("jadeHome"+i).rect.size);
+            for(int i=0;i<4;i++)
+            {
+                Assert.AreEqual(new Vector2(480,270),WorldArt.Get("jadeHome"+i).rect.size);
+                Assert.True(WorldArt.Has("plumBoat"+i));
+                Assert.True(WorldArt.Has("plumRower"+i));
+            }
         }
 
         [Test]
-        public void FourCrossingsStayOpenAndWallsBlockWalking()
+        public void ShopFrontsMatchPaintedStepsAndKeepMerchantIds()
+        {
+            const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Static;
+            var scene=typeof(FarlightScene);
+            var doors=(Vector2[])scene.GetField("Doors",flags).GetValue(null);
+            var road=(System.Func<Vector2,bool>)scene.GetMethod("OnStreet",flags).CreateDelegate(typeof(System.Func<Vector2,bool>));
+            // Steps in plum.py, ordered by visit/save ID rather than street position.
+            Vector2[] steps={new(480,174),new(240,174),new(120,414),new(360,414),
+                             new(600,414),new(840,414),new(720,174)};
+            for(int i=0;i<steps.Length;i++)
+            {
+                Assert.AreEqual(steps[i]+Vector2.up*16,doors[i]);
+                Assert.IsFalse(road(steps[i]));
+                for(int dy=0;dy<=30;dy++)
+                    Assert.IsTrue(road(doors[i]+Vector2.up*dy),$"Door {i} + {dy}");
+            }
+        }
+
+        [Test]
+        public void ThreeMarketCrossingsStayOpenAndWallsBlockWalking()
         {
             var street=typeof(FarlightScene).GetMethod("OnStreet",BindingFlags.NonPublic|BindingFlags.Static);
             bool Open(int x,int y) => (bool)street.Invoke(null,new object[]{new Vector2(x,y)});
-            foreach (int x in new[]{120,360,600,840})
-                for (int y=218;y<=460;y+=2) Assert.IsTrue(Open(x,y),$"{x},{y}");
             foreach (int x in new[]{240,480,720})
+                for (int y=218;y<=460;y+=2) Assert.IsTrue(Open(x,y),$"{x},{y}");
+            foreach (int x in new[]{120,360,600,840})
             {
                 Assert.False(Open(x,400));
                 Assert.True(Open(x,435));
             }
             Assert.False(Open(405,248));
             Assert.False(Open(525,247));
+            foreach(var p in new Vector2[]{new(3060,258),new(3030,695),new(2930,501),new(555,715),new(555,813),new(1960,622),new(1896,520),new(3790,350)})
+                Assert.False(Open((int)p.x-816,(int)p.y-564),p.ToString());
+            var inside=typeof(FarlightScene).GetMethod("InteriorFree",BindingFlags.NonPublic|BindingFlags.Static);
+            Assert.False((bool)inside.Invoke(null,new object[]{0,new Vector2(202,166)}));
+            Assert.False((bool)inside.Invoke(null,new object[]{24,new Vector2(176,176)}));
             Assert.False(Open(466,505));
             foreach(int y in new[]{350,786,1026,1370})
-                for(int x=150;x<2440;x+=4)
+                for(int x=150;x<3700;x+=4)
                     Assert.True(Open(x-816,y-564),$"Blocked street {x},{y}");
             Assert.False(Open(550-816,620-564));
             Assert.False(Open(1896-816,590-564));
-            foreach(int x in new[]{240,720,2352})
+            foreach(int x in new[]{240,720,2352,2700,3160,3620})
                 for(int y=350;y<1370;y+=4) Assert.True(Open(x-816,y-564));
         }
     }

@@ -40,6 +40,24 @@ namespace FantasyMerchant.World
                 return TryGetMainBounds(out bounds);
             }
 
+            if (string.Equals(sceneName, Sea.SeaNow.Scene, System.StringComparison.OrdinalIgnoreCase))
+            {
+                bounds = Sea.SeaBoat.Room;
+                return true;
+            }
+
+            if (string.Equals(sceneName, Pearlmere.PearlCity.Scene, System.StringComparison.OrdinalIgnoreCase))
+            {
+                bounds = Pearlmere.PearlMap.PlayArea;
+                return true;
+            }
+
+            if (string.Equals(sceneName, Plumhollow.PlumTown.Scene, System.StringComparison.OrdinalIgnoreCase))
+            {
+                bounds = Plumhollow.PlumMap.PlayArea;
+                return true;
+            }
+
             if (ShopInteriorRegistry.TryGetBySceneName(sceneName, out ShopInteriorDef interior))
             {
                 // The room is centred on ShopInteriorRoot, not on PlayerSpawn — see ShopInteriorPlayAreaRules.

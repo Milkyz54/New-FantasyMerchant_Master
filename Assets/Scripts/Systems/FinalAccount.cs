@@ -85,6 +85,21 @@ namespace FantasyMerchant.Story
             if(++paid==12)next=0;
             return -2000;
         }
+        [SerializeField] private int weighedOn, weighed;
+        private static readonly string[] Goods = { "Crystal", "Grape", "IronOre", "Apple", "SteelBar" };
+
+        public bool ScaleDay(int today) => result == Settlement.Pay && today > day && (today - day) % 10 == 0;
+        public string ScaleItem(int today) => ScaleDay(today) ? Goods[((today-day)/10-1)%Goods.Length] : null;
+        public int ScaleLeft(int today) => !ScaleDay(today) || today < weighedOn ? 0 :
+            today == weighedOn ? Mathf.Clamp(10-weighed,0,10) : 10;
+        public bool Weigh(int today,string item)
+        {
+            if (ScaleLeft(today) == 0 || item != ScaleItem(today)) return false;
+            if (today != weighedOn) { weighedOn = today; weighed = 0; }
+            weighed++;
+            return true;
+        }
+
         public bool Festival(int today)=>result==Settlement.Town&&today>day&&(today-day)%120==0;
         public int RoadDay(int today)=>result!=Settlement.Sign?today:day+1+Math.Max(0,(today-day+8)/10)*10;
         public bool Open(int today)=>Closed && today>day && RoadDay(today)==today;

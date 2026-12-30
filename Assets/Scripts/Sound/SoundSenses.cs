@@ -88,6 +88,7 @@ namespace FantasyMerchant.Sounds
             if (clock) Scene.Hour = clock.Hour + clock.Minute / 60f;
             Scene.InHouse = Scene.Name == "Main" && HouseInteriorManager.Instance && HouseInteriorManager.Instance.IsInsideHouse;
             Scene.Floor = Scene.Dungeon && DungeonSystem.Instance ? DungeonSystem.Instance.CurrentFloor : 0;
+            Scene.Part = Pearlmere.PearlCity.Live ? Pearlmere.PearlCity.Live.Part : Sea.SeaFleet.Live && Sea.SeaFleet.Live.Near ? "fleet" : null;
             Scene.BossMet = false;
             foreach (BossMeeting meeting in Object.FindObjectsByType<BossMeeting>(FindObjectsSortMode.None)) Scene.BossMet |= meeting.Met && Stands(meeting);
             Scene.RaidBoss = Scene.Name is "CityIndoor" or "Main" && Object.FindFirstObjectByType<RaidBossEnemy>() is { RemainingHp: > 0f };
@@ -104,7 +105,8 @@ namespace FantasyMerchant.Sounds
             foreach (WorldPath one in brooks)
                 foreach (Vector2 point in one.Line) brook = Mathf.Min(brook, (point - Ear).sqrMagnitude);
             Around.Brook = SoundRules.Reach(Mathf.Sqrt(brook), 1.2f, 7f);
-            Around.Shore = Scene.Name == "LakeZone" ? SoundRules.Reach(ToSea(Ear), 1.5f, 16f) : 0f;
+            Around.Shore = Scene.Name == "LakeZone" ? SoundRules.Reach(ToSea(Ear), 1.5f, 16f) : Sea.SeaVoyage.Live ? Sea.SeaVoyage.Live.Coast : 0f;
+            Around.Swell = Sea.SeaVoyage.Live ? Sea.SeaVoyage.Live.Waves : 0;
             Around.Runoff = 0f;
             if (Scene.Name == "CityIndoor")
             {

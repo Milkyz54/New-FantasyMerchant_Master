@@ -145,14 +145,19 @@ namespace FantasyMerchant.UI
 
         private void HonestScales()
         {
-            int price=ItemDatabase.GetSuggestedSellPrice("Crystal");
-            SceneArt("barterScale","Honest Scales",GameLanguage.Say("Crystal")+" ×1   →   "+price+" G");
+            int today=world.Day;
+            string item=Account.ScaleItem(today);
+            if (item==null || !MarketOpen) { FairPage(); return; }
+            int price=Mathf.RoundToInt(ItemDatabase.GetSuggestedSellPrice(item)*1.2f);
+            SceneArt("barterScale","Honest Scales",ItemDatabase.GetItemDisplayName(item)+" ×1   →   "+price+
+                " G\n"+Account.ScaleLeft(today)+" / 10");
             SealBack(FairPage);
             ActionAt("Weigh","Sell",661,401,605,()=>
             {
                 using var bag=new WagonStock();
-                if(Account.Result==Settlement.Pay && bag.Commit(ChangeNight(()=>price>0&&bag.Remove("Crystal",1),price)))HonestScales();
-            }).interactable=WagonStock.Count("Crystal")>0;
+                if(world.Day==today && bag.Commit(ChangeNight(()=>price>0 && Account.Weigh(today,item) &&
+                    bag.Remove(item,1),price))) HonestScales();
+            }).interactable=price>0 && Account.ScaleLeft(today)>0 && WagonStock.Count(item)>0;
         }
     }
 }

@@ -184,6 +184,7 @@ namespace FantasyMerchant.Core
         public string playerHeroId;
         public int savedAtUnixSeconds;
         public FantasyMerchant.Story.DebtSaveSnapshot forgottenDebt;
+        public FantasyMerchant.Sea.SeaLog longBlue;
         /// <summary>Display day index (<see cref="FantasyMerchant.Environment.DailyCycleSystem.TotalDaysElapsed"/> + 1).</summary>
         public int currentDay;
         /// <summary>Matches <see cref="FantasyMerchant.Environment.DailyCycleSystem.TotalDaysElapsed"/> (completed day ticks).</summary>

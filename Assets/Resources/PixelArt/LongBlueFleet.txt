@@ -1,0 +1,101 @@
+@ lf_big_front_l 100 39 44 l
+@ lf_big_front_l 125 45 44 l
+@ lf_big_front_l 150 54 44 l
+@ lf_big_front_r -101 39 44 l
+@ lf_big_front_r -126 45 44 l
+@ lf_big_front_r -151 54 44 l
+@ lf_small_front1_l 66 26 29 l
+@ lf_small_front1_l 83 30 29 l
+@ lf_small_front1_l 99 36 29 l
+@ lf_small_front1_r -100 36 29 l
+@ lf_small_front1_r -67 26 29 l
+@ lf_small_front1_r -84 30 29 l
+@ lf_small_front2_l 66 26 29 l
+@ lf_small_front2_l 83 30 29 l
+@ lf_small_front2_l 99 36 29 l
+@ lf_small_front2_r -100 36 29 l
+@ lf_small_front2_r -67 26 29 l
+@ lf_small_front2_r -84 30 29 l
+lf_ball-0 1055 1121 21 15 13 7
+lf_ball-1 1080 1121 21 15 13 7
+lf_ball-2 1105 1121 21 15 13 7
+lf_ball-3 1130 1121 21 15 13 7
+lf_big_back_l 1518 605 323 123 153 127
+lf_big_back_r 2 777 323 123 170 127
+lf_big_foam_l-0 1358 984 335 64 153 21
+lf_big_foam_l-1 2 1054 335 63 153 21
+lf_big_foam_l-2 2 984 335 66 153 23
+lf_big_foam_l-3 680 984 335 65 153 23
+lf_big_foam_r-0 1697 984 335 64 182 21
+lf_big_foam_r-1 341 1054 335 63 182 21
+lf_big_foam_r-2 341 984 335 66 182 23
+lf_big_foam_r-3 1019 984 335 65 182 23
+lf_big_front_l 448 605 354 140 183 101
+lf_big_front_r 806 605 354 140 171 101
+lf_big_sail_l-0 2 305 333 296 177 305
+lf_big_sail_l-1 1350 2 333 297 177 306
+lf_big_sail_l-2 676 2 333 298 177 307
+lf_big_sail_l-3 2 2 333 299 177 308
+lf_big_sail_r-0 339 305 333 296 156 305
+lf_big_sail_r-1 1687 2 333 297 156 306
+lf_big_sail_r-2 1013 2 333 298 156 307
+lf_big_sail_r-3 339 2 333 299 156 308
+lf_bill-0 1339 1121 12 8 6 4
+lf_bill-1 1319 1121 8 9 4 4
+lf_bill-2 1331 1121 4 9 2 4
+lf_bill-3 1355 1121 9 8 4 4
+lf_glint-0 1155 1121 30 14 16 7
+lf_glint-1 1189 1121 26 14 13 7
+lf_glint-2 1219 1121 30 14 14 7
+lf_glint-3 1253 1121 34 14 17 7
+lf_puff-0 1028 1121 23 21 11 10
+lf_puff-1 995 1121 29 23 13 14
+lf_puff-2 951 1121 40 29 18 20
+lf_puff-3 789 1121 47 34 21 25
+lf_puff-4 689 1121 51 35 23 28
+lf_puff-5 840 1121 51 34 22 29
+lf_puff-6 895 1121 52 33 22 30
+lf_ring-0 2 904 141 76 70 38
+lf_ring-1 147 904 141 76 70 38
+lf_ring-10 292 904 141 76 70 38
+lf_ring-11 437 904 141 76 70 38
+lf_ring-2 582 904 141 76 70 38
+lf_ring-3 727 904 141 76 70 38
+lf_ring-4 872 904 141 76 70 38
+lf_ring-5 1017 904 141 76 70 38
+lf_ring-6 1162 904 141 76 70 38
+lf_ring-7 1307 904 141 76 70 38
+lf_ring-8 1452 904 141 76 70 38
+lf_ring-9 1597 904 141 76 70 38
+lf_shade 1291 1121 24 10 12 5
+lf_small_back_l 1490 777 213 82 101 84
+lf_small_back_r 1707 777 213 82 112 84
+lf_small_foam_l-0 231 1121 225 43 101 14
+lf_small_foam_l-1 1596 1054 225 45 101 16
+lf_small_foam_l-2 680 1054 225 47 101 18
+lf_small_foam_l-3 909 1054 225 47 101 18
+lf_small_foam_r-0 460 1121 225 43 124 14
+lf_small_foam_r-1 2 1121 225 45 124 16
+lf_small_foam_r-2 1138 1054 225 47 124 18
+lf_small_foam_r-3 1367 1054 225 47 124 18
+lf_small_front1_l 538 777 234 91 121 66
+lf_small_front1_r 776 777 234 91 113 66
+lf_small_front2_l 1014 777 234 91 121 66
+lf_small_front2_r 1252 777 234 91 113 66
+lf_small_sail_l-0 1122 305 219 169 115 176
+lf_small_sail_l-1 676 305 219 170 115 177
+lf_small_sail_l-2 2 605 219 168 115 175
+lf_small_sail_l-3 1345 305 219 169 115 176
+lf_small_sail_r-0 1568 305 219 169 104 176
+lf_small_sail_r-1 899 305 219 170 104 177
+lf_small_sail_r-2 225 605 219 168 104 175
+lf_small_sail_r-3 1791 305 219 169 104 176
+lf_spout-0 744 1121 41 35 18 28
+lf_spout-1 1924 777 49 81 24 73
+lf_spout-2 485 777 49 113 24 103
+lf_spout-3 425 777 56 116 27 105
+lf_spout-4 1443 605 71 126 34 114
+lf_spout-5 1353 605 86 130 42 116
+lf_spout-6 1261 605 88 131 50 116
+lf_spout-7 1164 605 93 132 52 115
+lf_spout-8 329 777 92 119 48 102

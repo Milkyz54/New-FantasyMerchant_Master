@@ -1,0 +1,146 @@
+// What is said on The Long Blue and on Amberlake's beach (round 7C). The same form as Pearlmere.txt; the short words are in SeaWords.cs,
+// and Doc/Dev/Languages/words/Sea.txt holds all of it in the other languages.
+
+// ---- Samut and Ink
+
+= ink_first
+you: Is he a dragon or a horse?
+samut glad: Half dragon, half horse, half fish. We don’t do sums on the water.
+samut: I am Samut. This is Ink. He can smell a seashell through three pockets.
+
+= ink_again_0
+samut glad: There you are! Ink said you would be late. He means it kindly.
+
+= ink_again_1
+samut: It was Ink who wanted to come. I only hold on.
+
+= ink_again_2
+samut glad: He heard your bag. Shells have a certain rattle.
+
+= ink_sneeze
+[Ink sneezes. Three gulls leave.]
+samut: It’s the water. Somebody upstream has stopped washing their hands.
+you: That may be my town.
+samut glad: He won’t tell anybody. He can’t stop sneezing for long enough.
+
+= ink_deal
+[Ink eats the shell, thinks about it, and gives back a smaller shell.]
+samut glad: That means yes. Or change.
+samut: For one hour the strange ones will find you. If a fish says your name, don’t answer first.
+you: Why not?
+samut: We’ve all wondered.
+
+= ink_deal_again
+[Ink eats the shells, one after the other, like somebody signing papers.]
+samut glad: One hour. He counts it himself, and only while your line is wet.
+
+= ink_talk_0
+you: Where did you find him?
+samut: I drew him once, on a wet day. Or he drew me. We were both very young.
+
+= ink_talk_1
+you: His hooves leave marks on the water.
+samut: Ink doesn’t wash out. That is the whole trouble with ink.
+
+= ink_talk_2
+you: Does he really bite people who are punctual?
+samut glad: Only once. The man came back to say thank you. He was two days late, and very happy.
+
+= ink_talk_3
+you: What does he eat?
+samut: Shells. Appointments. Once a calendar, as far as June.
+
+= ink_talk_4
+you: Can I ride him?
+samut: Can you arrive somewhere without knowing when?
+you: I do that every day.
+samut glad: Then you are riding already.
+
+// ---- the Overdue Fleet
+
+= fleet_caught
+margo: You are overdue!
+you: For what?
+margo: …Ditto. What are they overdue for?
+ditto: Overdue for.
+carry: I added it up twice. Eleven. Or a Wednesday.
+margo glad: Keep the fish. We’ll take the rest of your day.
+
+= fleet_caught_0
+margo: Overdue again! It is becoming a habit.
+ditto: A habit.
+margo glad: Keep the fish. We’ll take the rest of your day.
+
+= fleet_caught_1
+carry glad: One day, minus the morning, carry the sea. That makes one evening!
+margo: You heard my accountant. One evening, please.
+ditto: Evening, please.
+
+= fleet_caught_2
+you: I was only fishing.
+margo: Everybody is only fishing. Then it is dark, and nobody has paid for the light.
+ditto: For the light.
+
+= fleet_caught_3
+carry: Captain, one island in the book says “Paid in full”. The payer is illegible.
+margo: Then it can be done. Be like that island!
+ditto: That island.
+
+// ---- Tully, at Amberlake's beach: one story a day, ten in all. One of them is true; the game never says which.
+
+= tully_first
+you: Are you catching anything?
+tully: I have never told a lie on a day like today.
+you: That isn’t what I asked.
+tully glad: See? It’s working already.
+tully: I have ten stories. One of them is true. I forget which, and that is the honest part.
+
+= tully_0
+tully glad: I taught that crab to walk sideways. He used to be very direct.
+
+= tully_1
+tully: The lighthouse is just a very tall candle.
+you: Who blows it out?
+tully glad: Nobody has dared to ask.
+
+= tully_2
+tully: Nobody has ever gone missing on that boat. We stopped counting.
+
+= tully_3
+tully glad: I was a pirate once. For lunch.
+
+= tully_4
+tully: The sea is only this deep because nobody complained.
+
+= tully_5
+tully: I never owned scissors.
+you: I didn’t ask.
+tully glad: Good. Keep it up.
+
+= tully_6
+tully: The gull on that boat is called Interest. I knew him when he was a small sum.
+
+= tully_7
+tully: Noland keeps a left boot on his shelf. The right one writes to him every winter.
+
+= tully_8
+tully glad: I walked to the bottom of the sea once. There is a street down there with a very good baker.
+
+= tully_9
+tully: I invented Tuesday. It was a slow week.
+
+= tully_enough
+tully glad: One story a day. If I tell two, people start to compare them.
+
+// ---- beside the boat
+
+= seal
+you: Was that a mermaid?
+wake: Seal.
+you: She waved.
+wake: Polite seal.
+lune: Tell your captain we are not seals. Say it slowly.
+
+= gull
+you: Does the gull have a name?
+wake: Interest. He keeps coming back, and every time there’s more of him.

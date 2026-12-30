@@ -1,0 +1,463 @@
+// Everything that is said in Pearlmere. "= name" begins a talk. A line is "who: words" or "who mood: words" (calm, glad, sad), [ ... ] is told.
+// "? words" is an answer to choose; the lines set in below it follow on it; "> again" asks once more. Doc/Dev/Languages/words/Pearl.txt has the other languages.
+
+= shoal
+[Two voices belong in this song. Only one is singing.]
+nerissa: You came closer. People usually row away. Quickly.
+you: You stopped singing.
+nerissa: I ran out of song. The rest of it is down there.
+nerissa glad: I am Nerissa. I look after the street names of a town nobody lives in.
+? That sounds heavy.
+  nerissa: Only the long ones. Upper Cinnamon Lane takes both arms.
+? Is that a job?
+  nerissa glad: It is a habit. Nobody ever told me to stop.
+nerissa: This floated up last night. It is a receipt. It is wet. Look what it does.
+[The wet receipt unfolds. It has the shape of a crown.]
+nerissa sad: Somebody down there bought something. I have been afraid to ask who.
+nerissa: The gate only opens to the song. Will you sing the other part?
+
+= shoal_pier
+[Two voices belong in this song. Only one is singing.]
+nerissa glad: You are the one from the pier. You came the long way round this time.
+you: You stopped singing.
+nerissa: I ran out of song. The rest of it is down there.
+nerissa glad: I am Nerissa. I look after the street names of a town nobody lives in.
+? That sounds heavy.
+  nerissa: Only the long ones. Upper Cinnamon Lane takes both arms.
+? Is that a job?
+  nerissa glad: It is a habit. Nobody ever told me to stop.
+nerissa: This floated up last night. It is a receipt. It is wet. Look what it does.
+[The wet receipt unfolds. It has the shape of a crown.]
+nerissa sad: Somebody down there bought something. I have been afraid to ask who.
+nerissa: The gate only opens to the song. Will you sing the other part?
+
+= shoal_friend
+[Two voices belong in this song. Only one is singing.]
+nerissa glad: You are the one from the pier. You came the long way round this time.
+you: You stopped singing.
+nerissa: I ran out of song. The rest of it is down there.
+nerissa glad: You know my name. I look after a few hundred more: the streets of a town nobody lives in.
+? That sounds heavy.
+  nerissa: Only the long ones. Upper Cinnamon Lane takes both arms.
+? Is that a job?
+  nerissa glad: It is a habit. Nobody ever told me to stop.
+nerissa: This floated up last night. It is a receipt. It is wet. Look what it does.
+[The wet receipt unfolds. It has the shape of a crown.]
+nerissa sad: Somebody down there bought something. I have been afraid to ask who.
+nerissa: The gate only opens to the song. Will you sing the other part?
+
+= shoal_sung
+you: A passenger, I think. A long time ago.
+nerissa glad: Then they had good ears. Or bad luck. It is usually both.
+nerissa: You cannot breathe water, can you? Most people notice too late.
+nerissa: Two Crystals, a Starfish and a Seashell. I will make you a Breath Pearl.
+
+= pearl_ask
+nerissa: Two Crystals, a Starfish and a Seashell. The sea bed takes no coins.
+nerissa: Or one King Pearl Oyster. They do it alone. They are very proud of it.
+
+= pearl_made
+[She folds the pieces between her hands. They come out round.]
+nerissa glad: One Breath Pearl. Keep it under your tongue. It tastes of Tuesday.
+you: Which Tuesday?
+nerissa: A good one. Take my hand.
+
+= gate
+needle: Halt! Name and business!
+needle sad: …Oh. Oh no. Somebody fetch the Queen. Gently.
+nerissa sad: I know every street down here. I do not know if they will know me.
+you: Then I will go first.
+nerissa glad: It has been shut for four hundred years. Mind the hinges.
+
+= sisters
+puff glad: She is back! And she has brought a person! A dry one!
+maelis sad: …Nerissa?
+nerissa: You got taller.
+maelis: It is the crown.
+nerissa glad: You kept the crown.
+maelis sad: I kept everything. They told me the old town had taken you with it.
+nerissa: Somebody had to stay. The street names were still up.
+[They hold hands for a while. Nobody in the square says anything. Not even the Baron.]
+maelis glad: Cowrie. Every oven. Tonight the city eats.
+
+= hello_pip
+pip glad: I have eleven laughs. Want to hear the wet one?
+? Yes, please.
+  [It is very wet.]
+  pip glad: The dry one is for funerals. I am not allowed.
+? Is it very wet?
+  pip glad: You will want a towel. We do not have towels.
+pip: I keep the best one for last. It is number eleven.
+
+= hello_cowrie
+cowrie glad: You are the one from up there! Sit. No. Float. No. Do what you do.
+cowrie: Tell me. What does “crusty” sound like?
+? Like walking on autumn.
+  cowrie glad: I do not know what autumn is. I want it in a bun.
+? Like a small door closing.
+  cowrie: Then all my doors are open. It is the humidity.
+cowrie sad: My bread is soft. Everything here is soft. One day I will hear it crack.
+
+= hello_murrow
+murrow: New footsteps. Two of them. How extravagant.
+you: You light the lamps?
+murrow glad: I do. I cannot see them. They are warm, and people say thank you.
+murrow: The floor breathes, you know. I set my clock by it.
+
+= hello_bibb
+bibb glad: Why did the wave say nothing?
+you: Why?
+bibb glad: It just waved.
+[Somewhere behind you a clam shuts itself.]
+bibb: I have more. People ask me not to.
+
+= hello_ottoline
+ottoline glad: Eight hands, four scales, one mouth. Welcome to my shop.
+ottoline: Four hands for you, four hands for me. That is fair.
+? What do you buy?
+  ottoline: Things that grew in the sun. We have only heard about it.
+? What do you sell?
+  ottoline glad: Chairs. Curtains. A jar with nothing in it. It is very popular.
+
+= hello_post
+post: Letter for the gate! It is four hundred years late. I walked.
+? Is it urgent?
+  post: Urgent, is it? I shall trot.
+? Can you not swim faster?
+  post: I am a horse. It is a matter of principle.
+
+= hello_veil
+veil: I was not listening. I was drifting. Slowly. Nearby.
+? What did you hear?
+  veil glad: Nothing. Twice. The second time was better.
+? You may listen.
+  veil sad: Then it is no fun at all.
+
+= hello_dulse
+dulse: This one is shy. That one is rude. Mind the rude one.
+[The kelp leans towards you. It is hard to say why that is rude.]
+dulse glad: I grow noodles. Yes, grow. Do not make that face at the noodles.
+
+= hello_lune
+lune: You sing the second part. I heard it through the floor.
+lune: It has always been a lullaby. Nobody asked for whom.
+
+= hello_galen
+galen: You match the description.
+you: What was the description?
+galen: “Someone”.
+
+= glim
+glim sad: Everybody is going to the square. It is nearly nine. It is nearly nine!
+you: What happens at nine?
+glim: Stay by the lamp. I am the lamp. This is a lot of pressure.
+
+= glimthere
+glim glad: The square! We are here! I did not go out once!
+murrow: Hold on to something. It does not help. It is only polite.
+
+= hush_late
+murrow: The floor is late tonight. So is the page.
+
+= hush1
+murrow: Every night we lose one minute. We never counted what was in it.
+bibb: Well. Somebody say something. Pip! Why did the wave say nothing?
+[Pip’s shoulders shake. No sound comes out.]
+pip sad: …
+bibb sad: Come on. That was my best one.
+brine: That was not a blackout. That was an invoice.
+you: An invoice for what?
+brine: I only keep the books. I do not read them. That is how one sleeps.
+nerissa sad: Eleven laughs. It took all eleven. Will you come back tomorrow?
+
+= market
+galen: Halt. The market is closed. Something was stolen in the night.
+you: What was stolen?
+galen: A page. It is blank. Somebody stole a blank page.
+galen: You match the description. The description was “someone”.
+ottoline: Captain, there is an eel behind your spear.
+galen sad: …Everybody stay calm. Especially me.
+silk glad: I steal things. That thing steals people.
+[Silk is already gone.]
+
+= silk1
+silk glad: Slow! You run like furniture.
+
+= silk2
+silk: That was my good fin.
+
+= silk3
+silk sad: All right. All right. Arrest me later. Read it now.
+you: “Paid: laughter.” “Paid…” There is nothing written yet.
+silk: What time is it?
+[20:59]
+
+= hush2
+[All the blue is gone. The roofs, the lamps, the deep. Only grey is left, and a little orange.]
+eelkid sad: Mama? Where did you go?
+silk sad: Here. I am right here, minnow.
+eelkid sad: I cannot see you. You were blue.
+silk: I took the page so that it would stop. It writes without me.
+ottoline sad: I sold that page. I keep a book. Come to my shop, and bring your eyes.
+
+= salesbook
+ottoline: One page, blank, very old. I sold it myself, with four hands shaking.
+[Sales book: “One blank page. Paid in pearls. The buyer wore something pointed.”]
+ottoline: I do not say names. I say hats.
+
+= asked7
+nerissa sad: A crown. Of course it is a crown.
+needle: You may not see the Queen. …You may see her tomorrow. I was never good at this.
+nerissa: She said she kept everything. I thought she meant furniture.
+
+= palacedoor
+needle: Halt! Please halt. I cannot turn quickly.
+needle glad: You were polite yesterday. Nobody is polite to a needle. Go in. I saw nothing.
+
+= painting
+[Two children in a street. The smaller one holds a street sign like a sword.]
+[Below it: “Nerissa and Maelis. Baker’s Row.”]
+nerissa: I was the taller one. She will tell you otherwise.
+
+= queen
+maelis: You have found the hat. Everybody looks at the hat.
+you: You bought the page.
+maelis: I did not steal it. I paid. That is what frightens me.
+maelis: Somebody under this city must not wake. So I wrote: “Let her sleep.”
+maelis sad: The page asked who would pay. I left it blank. It did not.
+nerissa: Maelis. Who is asleep under the city?
+maelis: I have never met her. We only live on her. Ask Lune. Ask the green water.
+
+= pool
+[A sign: “Children keep out.” Somebody has drawn a fish on it.]
+lune: My mother sang here, and hers. Always down. Never to us.
+lune: Sing with me once. Then look. Do not be loud about it.
+
+= poolsung
+lune sad: Her name is Fathom. The city is on her back. We hung curtains.
+you: She looked tired.
+lune: She looked at you. That is different.
+[A bell rings one time. It rings from the palace.]
+
+= line
+maelis sad: It writes by itself now. It says “my sister”. I have only one.
+
+= asked8
+[Nerissa’s shadow ends at the waist. Then a little higher.]
+maelis sad: I would have given it anything. I never said that it could choose.
+maelis: Somebody up there broke a promise to us, long ago. Did you forgive them?
+you: I am still deciding.
+nerissa: You kept my chair.
+maelis: I kept it dusted.
+brine: Ahem. What was paid can be bought back. Not with pearls. With something real.
+brine: Tomorrow. Bring something blue that you would miss. I will bring the scales.
+
+= brine
+brine: Three debts. One laughter, one blue, one name. I accept goods only.
+brine: Nothing new, please. New things cost money. Old things cost something.
+
+= joke
+bibb sad: I have told it eleven times. Once for every laugh. Not a bubble.
+bibb: Once more, for the whole square. Why did the wave say nothing? How do I end it?
+? Louder.
+  bibb: IT JUST WAVED!
+  [Two clams shut. Pip looks at the floor.]
+  > again
+? Slower.
+  bibb: It… just… waved…
+  [Baron Puff falls asleep. Pip looks at the floor.]
+  > again
+? Do not say it. Wave.
+  [Bibb says nothing. Bibb waves.]
+  [Cowrie waves back. Then Post. Then the whole square is waving.]
+pip glad: …Ha.
+[It is the wet one. It is very wet. Nobody minds.]
+pip glad: I have one! I can grow the others!
+brine: One laugh, used. Accepted.
+
+= pan
+[You take a pan out of your bag. You packed it this morning and did not know why.]
+brine: One pan. Blue. Dented. What is it worth?
+? It never leaked.
+  brine: …Accepted.
+? Somebody cooked for me in it.
+  brine: That is not a price. …It is the right answer, though. Accepted.
+[Blue comes back, starting with the pan.]
+
+= panafter
+eelkid glad: Mama! You are so blue!
+silk glad: I have never been so insulted in my life. Come here.
+
+= name
+maelis sad: I always said “my sister”. It was shorter. I was in a hurry.
+nerissa: You are always in a hurry. Give me your hand. You too.
+
+= nameafter
+maelis: Not “my sister”. Nerissa. N, E, R… I had forgotten how much room it takes.
+[Nerissa’s shadow comes back. It has a tail on it. It is a good shadow.]
+brine: One name, spelled correctly. Accepted.
+
+= balance
+brine glad: The account is closed. I have never said that before. I dislike it.
+murrow: Then who is paying for the sleep now?
+[Nobody answers. Far below, something very large breathes in.]
+lune sad: Nobody is.
+nerissa: Go up and rest. Tomorrow we will need your ears.
+
+= waking
+puff sad: I have an announcement. I do not want to make it.
+galen: The floor is standing up. I checked twice.
+lune: She is waking. We can ask her to lie down again. Or we can let her go home.
+maelis: I decided for her once. I will not do it twice. You have sung to her. You ask.
+
+= gate_song
+nerissa: The bell first. It has to reach her. Three, then four, then five.
+
+= lull_song
+maelis glad: Everybody signs. Everybody sings. Three, then four, then five.
+
+= after_gate
+lune: She did not look back. I think that was a compliment.
+maelis: The floor does not breathe. I will not sleep for a week.
+nerissa glad: You are standing next to Baker’s Row. I can walk home from the palace now.
+
+= after_lull
+lune glad: Ten years. She agreed. We asked her this time.
+murrow glad: The floor is on time again. I have set my clock.
+nerissa: And somebody has lit an oven on Baker’s Row. I can smell it from here.
+
+= burn
+brine: The page. The top line is missing. It was cut off, with scissors.
+nerissa: Then somebody signed it before the Queen did.
+maelis: I bought it. It is mine to burn.
+[The page burns green. It smells of ink, and a little of Tuesday.]
+maelis glad: Come back on every seventh day. The tide will hold the stair for you.
+
+= gift_gate
+lune glad: She left this on the stair. It rings when somebody far away turns over.
+
+= gift_lull
+lune glad: Hold it to your ear. It is all of us. Galen is flat.
+
+// ---- what they say when nothing else is to be said --------------------------------------------------------------------------------
+
+= idle_nerissa
+nerissa: They remember the lake. I remember the street under it.
+
+= idle_nerissa_told
+nerissa glad: I read the signs aloud in the morning. People answer now.
+
+= idle_maelis
+maelis: Sit. Not on that one. On that one nobody sits.
+
+= idle_maelis_told
+maelis glad: Two chairs, two crumbs. I have never been so tidy in my life.
+
+= idle_lune
+lune: Listen. No, lower. There.
+
+= idle_lune_told
+lune: I am writing a new song. It is about being awake.
+
+= idle_pip
+pip glad: Do you know what a wave says? I do. I am not telling.
+
+= idle_pip_sad
+pip sad: …
+
+= idle_pip_told
+pip glad: I have thirteen now. Two of them are yours.
+
+= idle_galen
+galen: Move along. Or stay. I cannot decide for you. I tried.
+
+= idle_cowrie
+cowrie: Bun? It is soft. I am sorry. It is always soft.
+
+= idle_cowrie_told
+cowrie glad: Listen. Crack. I bake it twice a day, only for the sound.
+
+= idle_murrow
+murrow: That is the third lamp from the fountain. It hums a little.
+
+= idle_dulse
+dulse: Rain up there, long noodles down here. That is the whole science.
+
+= idle_puff
+puff: I never gossip. I announce early.
+
+= idle_glim
+glim: I am off duty. I am still a lamp. It is complicated.
+
+= idle_needle
+needle: Halt! …Go on. I only wanted to say it.
+
+= idle_bibb
+bibb glad: What do you call a fish with no eyes? Fsh. …Take your time.
+
+= idle_post
+post: Eleven letters today. Ten of them are from me.
+
+= idle_silk
+silk: Your pockets are safe. I looked.
+
+= idle_eelkid
+eelkid glad: Mama says I can steal when I am bigger.
+
+= idle_veil
+veil: You did not hear it from me. You did not hear it at all.
+
+= idle_ottoline
+ottoline: Look with your eyes. I have enough hands for the rest.
+
+= idle_brine
+brine: I count everything twice. It passes the time. I counted that too.
+
+= idle_folk
+folk: You have legs. Both of them! Do they get tired?
+folk: My grandmother saw the sun once. She said it was loud.
+folk: Is it true that you hang your washing in the air?
+folk: Mind the anemones. They hug.
+folk: We used to have a bakery up there. Everybody says so.
+folk: The Baron announced you yesterday. You were not here yet.
+
+// ---- things to look at --------------------------------------------------------------------------------------------------------------
+
+= look_bakery
+[A shelf, a counter, a chair. There is no dust on any of it.]
+nerissa: I dust it every day. Somebody may want to buy bread.
+
+= look_fishing
+[The sign shows a fish. It has looked surprised for four hundred years.]
+
+= look_house
+[A door, a lamp, two hooks for coats. One coat is still there.]
+
+= look_seed
+[Seeds in small drawers. Four hundred years, and not one has given up.]
+
+= look_sign
+[Baker’s Row. Somebody has painted the letters again, not long ago.]
+
+= look_painting
+[“Nerissa and Maelis. Baker’s Row.” The sign in her hand says “Upper Cinnamon Lane”.]
+
+= look_pool
+[A sign: “Children keep out.” Somebody has drawn a fish on it.]
+
+= look_bell
+[The bell tower. The bell has no clapper. It is waiting to be asked.]
+
+= look_stage
+[Bibb’s stage. There is a chair for the audience.]
+
+= king
+you: I have brought you somebody. He says he is a king.
+maelis: Of what?
+you: He will not say.
+maelis glad: I know the feeling. Sit, Your Majesty. Not on that one.
+[He sits down on the steps. He looks as if he had always owned them.]
+maelis: Three shells for the stair? Not from you. Not any more.
+
+= look_king
+[A king. He still will not say of what.]

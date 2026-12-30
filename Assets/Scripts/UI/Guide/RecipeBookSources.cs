@@ -101,6 +101,7 @@ namespace FantasyMerchant.UI
         {
             if (Same(id, FantasyMerchant.Fishing.FishingLakeCatchIdRules.MapLakeRollToFarmCatchId("fish_red"))) to.Add("Fish at the lake");
             else if (Same(id, FantasyMerchant.Fishing.FishingLakeCatchIdRules.MapLakeRollToFarmCatchId("fish_marlin"))) to.Add("Fish at the lake, a rare catch");
+            else if (FantasyMerchant.Sea.SeaFish.Of(id) != null) to.Add("Fish from the boat, far out at sea");
         }
 
         private static void Wild(string id, List<string> to)

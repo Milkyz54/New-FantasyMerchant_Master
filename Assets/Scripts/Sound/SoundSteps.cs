@@ -57,6 +57,7 @@ namespace FantasyMerchant.Sounds
         {
             if (now.Dungeon) return Stone;
             if (now.Name == "Barn") return Grass;                               // straw
+            if (now.Name == "Pearlmere") return Pearlmere.PearlMap.Paved(at) ? Stone : Sand;
             if (!now.Outdoors) return now.InHouse || now.Shop ? Wood : null;
             bool plank = false, lane = false, sand = false;
             switch (now.Name)
@@ -65,6 +66,12 @@ namespace FantasyMerchant.Sounds
                     plank = WorldStream.OnDeck(at, 0f, Footbridges) || WorldStream.OnDeck(at, 0f, ForestHillLayoutRules.Bridges);
                     lane = ForestHillLayoutRules.OnWay(at);
                     break;
+                case "Plumhollow":
+                    plank = Plumhollow.PlumMap.DeckAt(at) > 0f;
+                    lane = Plumhollow.PlumMap.StreetAt(at) < .1f;
+                    break;
+                case "OpenSea":
+                    return Wood;
                 case "LakeZone":
                     plank = WorldStream.OnDeck(at, 0f, LakeHillLayoutRules.Bridges) || LakeBridgeWalkableRules.IsOnBridgeAtWorld(at);
                     lane = LakeHillLayoutRules.Land.OnLane(at) || LakeHillLayoutRules.Land.OnFlight(at);

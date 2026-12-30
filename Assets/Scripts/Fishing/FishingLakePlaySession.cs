@@ -15,6 +15,15 @@ namespace FantasyMerchant.Fishing
 
         public static bool IsActive => s_host != null && s_host.IsSessionRunning;
 
+        /// <summary>The float lies on the water: not while it still flies, and not once a catch is on its way into the hands.</summary>
+        public static bool LineInWater => s_host != null && s_host.LineInWater;
+
+        /// <summary>
+        /// Something else calls: the line comes in at once. Nothing had eaten the bait, so the answer is what was on the hook; null when there was none,
+        /// or when a catch is on its way into the hands already.
+        /// </summary>
+        public static string PutAway() => s_host != null ? s_host.PutAway() : null;
+
         public static void TryBegin(FishingSpot spot, bool skipBaitCheck = false, string baitId = null)
         {
             if (spot == null || IsActive)
@@ -61,9 +70,21 @@ namespace FantasyMerchant.Fishing
         private float greenStart;
         private float greenWidth;
         private FishRarity activeRarity;
+        private IFishingGround ground;                          // the open sea; null at the lake
+        private float greenAt;
         private string statusMessage = string.Empty;
 
         public bool IsSessionRunning => sessionRunning;
+        public bool LineInWater => sessionRunning && !landing && Time.time - castAt >= WorldAngling.InWater;
+
+        public string PutAway()
+        {
+            if (!sessionRunning || landing) return null;
+            string bait = castBait;
+            WorldAngling.Stop();
+            EndSession();
+            return bait;
+        }
 
         private void Awake()
         {
@@ -76,12 +97,16 @@ namespace FantasyMerchant.Fishing
             }
         }
 
+        private int stoodStill = -9;
         private string castBait;
+        private float castAt;
         public void StartSession(FishingSpot spot, string baitId)
         {
             castBait = baitId;
+            castAt = Time.time;
             activeSpot = spot;
             activeRarity = spot.ZoneRarity;
+            ground = spot.GetComponent<IFishingGround>();
             sessionRunning = true;
             roundActive = barShown = landing = false;
             miniGame.ResetMissCount();
@@ -106,7 +131,7 @@ namespace FantasyMerchant.Fishing
 
         private IEnumerator CoRunSession()
         {
-            float wait = Mathf.Max(WorldAngling.InWater, Random.Range(WaitLeast, WaitMost) * FishingCatchOddsBridge.WaitScaleNow());
+            float wait = Mathf.Max(WorldAngling.InWater, Random.Range(WaitLeast, WaitMost) * FishingCatchOddsBridge.WaitScaleNow() * (ground?.Wait ?? 1f));
             yield return new WaitForSeconds(WorldAngling.InWater);
             statusMessage = "Waiting for a bite...";
             yield return new WaitForSeconds(wait - WorldAngling.InWater);
@@ -118,7 +143,8 @@ namespace FantasyMerchant.Fishing
                 while (roundActive && timeout > 0f)
                 {
                     timeout -= Time.deltaTime;
-                    indicatorPos += indicatorDir * Time.deltaTime * miniGame.GetIndicatorSpeed(activeRarity);
+                    indicatorPos += indicatorDir * Time.deltaTime * miniGame.GetIndicatorSpeed(activeRarity) * (ground?.Pace ?? 1f);
+                    greenAt = ground?.Green(greenStart, greenWidth, 4f - timeout) ?? greenStart;
                     if (indicatorPos >= 1f)
                     {
                         indicatorPos = 1f;
@@ -137,6 +163,7 @@ namespace FantasyMerchant.Fishing
                 miniGame.RegisterMiss();
                 statusMessage = roundActive ? "Too slow - the fish got away" : "Missed - the fish got away";
                 roundActive = false;
+                ground?.Escapes();
                 WorldAngling.Lose();
                 yield return new WaitForSeconds(WorldAngling.Gone);
             }
@@ -151,14 +178,17 @@ namespace FantasyMerchant.Fishing
             statusMessage = caughtId != null ? "Got it!" : "No room in the bag - it slips away";
             yield return new WaitForSeconds(caughtId != null ? WorldAngling.Hauled : WorldAngling.Gone);
             if (caughtId == null) WorldAngling.Stop();
+            var water = activeSpot ? ground : null;
             EndSession();
+            if (caughtId != null && water != null && water.Shown(caughtId)) yield break;
             FantasyMerchant.UI.UIManager.Instance?.ShowPrompt(caughtId != null ? "Caught: " + ItemDatabase.GetItemDisplayName(caughtId) : "Could not store catch. Check hero bag.");
         }
 
         private void BeginTimingRound()
         {
+            if (ground != null) activeRarity = ground.Bites(castBait);
             greenWidth = miniGame.GetGreenZoneWidth(activeRarity);
-            greenStart = Random.Range(0f, Mathf.Max(0f, 1f - greenWidth));
+            greenStart = greenAt = Random.Range(0f, Mathf.Max(0f, 1f - greenWidth));
             indicatorPos = 0f;
             indicatorDir = 1f;
             roundActive = barShown = true;
@@ -169,20 +199,23 @@ namespace FantasyMerchant.Fishing
         private void Update()
         {
             if (!sessionRunning) return;
-            if (activeSpot == null || !landing && (Input.GetKeyDown(KeyCode.Escape) || TakenAway()))
+            // While a scene is told over the water the keys are the scene's, the one that ends it included.
+            if (FantasyMerchant.UI.MenuPause.GameStandsStill) stoodStill = Time.frameCount;
+            bool keys = Time.frameCount > stoodStill + 1;
+            if (activeSpot == null || !landing && (keys && Input.GetKeyDown(KeyCode.Escape) || TakenAway()))
             {
                 WorldAngling.Stop();
                 EndSession();
                 return;
             }
             if (angler) angler.CanMove = false;                 // nobody walks off with a line in the water
-            FishingBoard.Play(statusMessage, barShown, indicatorPos, greenStart, greenWidth, miniGame.HintShouldShow && !landing);
+            FishingBoard.Play(statusMessage, barShown, indicatorPos, greenAt, greenWidth, miniGame.HintShouldShow && !landing);
             if (!roundActive)
             {
                 return;
             }
 
-            if (!FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.Space))
+            if (!keys || !FantasyMerchant.UI.ShortcutKeys.Down(KeyCode.Space))
             {
                 return;
             }
@@ -194,7 +227,7 @@ namespace FantasyMerchant.Fishing
         private void Pull()
         {
             roundActive = false;
-            if (!miniGame.IsHit(indicatorPos, greenStart, greenWidth)) return;
+            if (!miniGame.IsHit(indicatorPos, greenAt, greenWidth)) return;
             string caught = ResolveCatch();
             StopAllCoroutines();
             StartCoroutine(CoLand(caught));
@@ -210,6 +243,13 @@ namespace FantasyMerchant.Fishing
             {
                 FishingCatchOddsBridge.EndCast();
                 return null;
+            }
+
+            if (ground != null)
+            {
+                string mine = ground.Caught();
+                FishingCatchOddsBridge.EndCast();
+                return mine;
             }
 
             string id = FishingRandomEvent.TryRollSpecialMaterial(out string special)

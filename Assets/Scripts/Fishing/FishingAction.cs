@@ -56,7 +56,8 @@ namespace FantasyMerchant.Fishing
         private static void Throw(UnityEngine.GameObject hero, string rodId, FishingSpot spot)
         {
             float facing = WorldArtSkin.Of(hero) is { } skin && skin.Picture.flipX ? -1f : 1f;
-            WorldAngling.Cast(hero, rodId, FishingFloatRules.WaterFor(hero.transform.position, facing, FishingFloatRules.AtLake(spot.gameObject)));
+            UnityEngine.Vector2 at = hero.transform.position;
+            WorldAngling.Cast(hero, rodId, spot.TryGetComponent(out IFishingGround ground) ? ground.Float(at, facing) : FishingFloatRules.WaterFor(at, facing, FishingFloatRules.AtLake(spot.gameObject)));
         }
     }
 }

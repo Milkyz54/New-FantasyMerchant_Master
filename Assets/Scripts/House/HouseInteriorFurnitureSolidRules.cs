@@ -45,9 +45,9 @@ namespace FantasyMerchant.House
 
             if (objectName.StartsWith(PlacedPrefix, System.StringComparison.Ordinal))
             {
-                // Floors, wallpaper, windows and ceiling lamps are walked over or under.
+                // Floors, rugs, wallpaper, windows and ceiling lamps are walked over or under.
                 string itemId = objectName.Substring(PlacedPrefix.Length);
-                return !HouseFurnitureSizes.IsSurface(itemId) && !HouseFurnitureSizes.Hangs(itemId);
+                return !HouseFurnitureSizes.IsSurface(itemId) && !HouseFurnitureSizes.IsRug(itemId) && !HouseFurnitureSizes.Hangs(itemId);
             }
 
             return string.Equals(objectName, BedName, System.StringComparison.Ordinal)

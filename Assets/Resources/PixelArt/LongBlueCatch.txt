@@ -1,0 +1,67 @@
+@ furn_MER_03 1 19 30 w
+@ furn_TIDE_01 8 24 62 w
+@ furn_TIDE_02 0 30 30 l
+@ furn_TIDE_04 0 41 26 l
+@ furn_TIDE_05 -9 30 34 w
+@ furn_TIDE_05 17 38 40 l
+@ furn_TIDE_06 -8 20 52 l
+@ furn_TIDE_09 0 24 22 v
+furn_MER_01 184 68 46 50 23 46
+furn_MER_02 164 2 56 58 28 56
+furn_MER_03 82 130 34 42 17 40
+furn_MER_04 2 68 46 58 23 56
+furn_MER_05 2 184 40 36 20 33
+furn_TIDE_01 2 130 34 50 17 48
+furn_TIDE_02 40 130 38 50 19 47
+furn_TIDE_03 112 68 68 55 26 50
+furn_TIDE_04 116 2 44 60 22 57
+furn_TIDE_05 52 68 56 56 28 54
+furn_TIDE_06 46 184 34 36 17 33
+furn_TIDE_07 2 2 58 62 29 59
+furn_TIDE_08 174 130 54 40 27 38
+furn_TIDE_09 120 130 50 42 25 40
+furn_TIDE_10 64 2 48 62 24 58
+i_GrumbleCrabSoup 112 184 24 24 12 21
+i_LanternShrimpTempura 140 184 24 24 12 21
+i_PebbleSquidRings 168 184 24 24 12 21
+i_sea_angler 196 184 24 24 12 12
+i_sea_betta 224 184 24 24 12 12
+i_sea_boot 2 224 24 24 12 12
+i_sea_carpenter 30 224 24 24 12 12
+i_sea_crab 58 224 24 24 12 12
+i_sea_dragon 86 224 24 24 12 12
+i_sea_inkcap 114 224 24 24 12 12
+i_sea_invoice 142 224 24 24 12 12
+i_sea_isopod 170 224 24 24 12 12
+i_sea_jelly 198 224 24 24 12 12
+i_sea_kelp 226 224 24 24 12 12
+i_sea_manta 2 252 24 24 12 12
+i_sea_mirror 30 252 24 24 12 12
+i_sea_moonray 58 252 24 24 12 12
+i_sea_nautilus 86 252 24 24 12 12
+i_sea_oarfish 114 252 24 24 12 12
+i_sea_oyster 142 252 24 24 12 12
+i_sea_receipt 170 252 24 24 12 12
+i_sea_sailfish 198 252 24 24 12 12
+i_sea_sardine 226 252 24 24 12 12
+i_sea_seahorse 2 280 24 24 12 12
+i_sea_shrimp 30 280 24 24 12 12
+i_sea_snail 58 280 24 24 12 12
+i_sea_squid 86 280 24 24 12 12
+i_sea_sunsail 114 280 24 24 12 12
+i_sea_tin 142 280 24 24 12 12
+i_sea_umbrella 170 280 24 24 12 12
+i_sea_uncle 198 280 24 24 12 12
+lb_book 84 184 24 34 12 32
+lb_favour 226 280 24 24 12 12
+lb_glass 2 308 24 20 9 19
+map_air 30 308 11 15 6 8
+map_boat 45 308 15 15 8 8
+map_bowl 140 308 15 13 8 6
+map_fish 195 308 13 9 6 4
+map_ink 64 308 15 15 8 8
+map_light 83 308 15 15 8 8
+map_mermaid 159 308 13 13 6 6
+map_pirate 102 308 15 15 8 8
+map_shell 176 308 15 13 8 6
+map_star 121 308 15 15 8 8

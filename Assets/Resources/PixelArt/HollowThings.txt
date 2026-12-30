@@ -1,0 +1,247 @@
+@ b_barge -2 37 60 l
+@ b_barge -38 38 32 l
+@ b_barge -38 58 25 l
+@ b_barge -72 58 25 l
+@ b_barge 34 38 32 l
+@ b_barge 34 58 25 l
+@ b_barge 68 58 25 l
+@ b_dumpling 73 38 21 l
+@ b_fruit 73 38 21 l
+@ b_jars 73 38 21 l
+@ b_lantern -10 28 25 l
+@ b_lantern -18 49 21 l
+@ b_lantern 26 28 25 l
+@ b_lantern 30 49 21 l
+@ b_lantern 6 49 21 l
+@ b_lantern_long -9 -6 29 l
+@ b_lantern_long -9 12 29 l
+@ b_lantern_long -9 30 29 l
+@ b_lantern_long 9 -6 29 l
+@ b_lantern_long 9 12 29 l
+@ b_lantern_long 9 30 29 l
+@ b_silk 73 38 21 l
+@ b_spice 73 38 21 l
+@ b_tea 11 25 34 l
+@ b_tea 73 38 21 l
+@ b_tea_long 0 -14 28 l
+@ d_body 0 50 34 l
+@ d_pearl 0 56 46 w
+@ p_brazier-0 0 46 74 f
+@ p_brazier-1 0 46 74 f
+@ p_brazier-2 0 46 74 f
+@ p_brazier-3 0 46 74 f
+@ p_farlight 0 91 46 l
+@ p_farlight 0 91 92 l
+@ p_lamp 15 60 34 l
+@ p_lamp2 -21 62 29 l
+@ p_lamp2 21 62 29 l
+@ p_last 26 93 55 l
+@ p_plum0 -85 110 17 l
+@ p_plum0 18 132 17 l
+@ p_plum0 2 137 17 l
+@ p_plum0 50 139 17 l
+@ p_plum0 54 126 17 l
+@ p_plum0 97 103 17 l
+@ p_plum1 -23 79 17 l
+@ p_plum1 16 86 17 l
+@ p_plum1 18 99 17 l
+@ p_plum1 2 62 17 l
+@ p_plum1 24 92 17 l
+@ p_plum1 9 109 17 l
+@ p_plum2 -11 73 17 l
+@ p_plum2 -16 76 17 l
+@ p_plum2 -29 56 17 l
+@ p_plum2 -32 70 17 l
+@ p_plum2 12 90 17 l
+@ p_plum2 27 60 17 l
+@ p_plum2 7 72 17 l
+@ p_stonelamp 0 31 36 l
+@ p_stove 0 7 34 f
+@ p_string236 -13 72 21 l
+@ p_string236 -39 74 25 l
+@ p_string236 -66 81 21 l
+@ p_string236 -92 87 25 l
+@ p_string236 13 71 25 l
+@ p_string236 39 75 21 l
+@ p_string236 66 80 25 l
+@ p_string236 92 88 21 l
+@ p_string332 -140 89 25 l
+@ p_string332 -38 73 25 l
+@ p_string332 -89 79 25 l
+@ p_string332 115 84 25 l
+@ p_string332 13 71 25 l
+@ p_string332 64 75 25 l
+@ p_teafront1 124 29 21 l
+@ p_teafront1 206 29 21 l
+@ p_teafront1 288 29 21 l
+@ p_teafront1 41 29 21 l
+@ p_ting -33 67 25 l
+@ p_ting -58 67 25 l
+@ p_ting 0 64 70 l
+@ p_ting 0 66 34 l
+@ p_ting 33 67 25 l
+@ p_ting 58 67 25 l
+@ s_fire0-0 0 0 60 l
+@ s_fire0-1 0 0 60 l
+@ s_fire0-2 0 0 60 l
+@ s_fire0-3 0 0 60 l
+@ s_fire0-4 0 0 24 l
+@ s_fire0-5 0 0 24 l
+@ s_fire1-0 0 0 60 l
+@ s_fire1-1 0 0 60 l
+@ s_fire1-2 0 0 60 l
+@ s_fire1-3 0 0 60 l
+@ s_fire1-4 0 0 24 l
+@ s_fire1-5 0 0 24 l
+@ s_fire2-0 0 0 60 l
+@ s_fire2-1 0 0 60 l
+@ s_fire2-2 0 0 60 l
+@ s_fire2-3 0 0 60 l
+@ s_fire2-4 0 0 24 l
+@ s_fire2-5 0 0 24 l
+@ s_fire3-0 0 0 60 l
+@ s_fire3-1 0 0 60 l
+@ s_fire3-2 0 0 60 l
+@ s_fire3-3 0 0 60 l
+@ s_fire3-4 0 0 24 l
+@ s_fire3-5 0 0 24 l
+@ s_sky0 0 12 34 l
+@ s_sky1 0 12 34 l
+@ s_sky2 0 12 34 l
+@ w_lotus0 0 4 24 l
+@ w_lotus1 0 4 24 l
+@ w_lotus2 0 4 24 l
+b_barge 231 2 254 181 104 164
+b_dumpling 1470 318 161 73 80 68
+b_dumpling_long 630 194 47 117 23 64
+b_fruit 1577 426 161 51 80 46
+b_fruit_long 681 194 47 117 23 64
+b_jars 1742 426 161 51 80 46
+b_jars_long 732 194 47 117 23 64
+b_lantern 2 426 161 66 80 61
+b_lantern_long 783 194 47 117 23 64
+b_oar-0 873 426 49 56 40 8
+b_oar-1 926 426 47 56 38 8
+b_oar-2 977 426 49 56 40 8
+b_oar-3 1490 426 48 52 39 8
+b_silk 1030 426 161 55 80 50
+b_silk_long 834 194 47 117 23 64
+b_spice 2 496 161 51 80 46
+b_spice_long 885 194 47 117 23 64
+b_tea 1325 426 161 53 80 48
+b_tea_long 936 194 47 117 23 64
+b_wake-0 194 551 179 11 87 0
+b_wake-1 377 551 184 11 89 0
+b_wake-2 565 551 185 11 90 0
+b_wake-3 754 551 186 10 91 0
+d_body 361 496 26 39 13 70
+d_body1 1076 496 23 34 11 68
+d_body2 1280 496 23 29 11 65
+d_head-0 1829 194 101 105 50 104
+d_head-1 1934 194 101 105 50 104
+d_pearl 1635 318 39 72 19 73
+d_pole 430 496 3 38 1 38
+d_tail 1381 496 42 28 35 66
+p_bamboo0 2 318 73 104 39 103
+p_bamboo1 796 318 51 81 28 80
+p_bell 264 318 76 87 38 90
+p_bench 52 551 58 12 29 12
+p_brazier-0 1763 318 32 68 17 68
+p_brazier-1 1834 318 28 67 14 67
+p_brazier-2 1799 318 31 68 17 68
+p_brazier-3 1866 318 28 67 14 67
+p_bush0 114 551 19 12 9 11
+p_bush1 1614 496 26 21 14 21
+p_bush2 1573 496 37 22 18 22
+p_carp-0 1454 2 93 123 6 123
+p_carp-1 1551 2 93 123 6 123
+p_carp-2 1648 2 93 123 6 123
+p_carp-3 1745 2 93 123 6 123
+p_chess 1307 496 70 29 35 28
+p_crates 252 496 59 42 30 42
+p_drum 1898 318 59 67 29 66
+p_farlight 710 2 124 174 62 174
+p_jars 619 496 64 36 32 33
+p_lamp 1091 318 31 80 7 80
+p_lamp2 851 318 57 81 28 81
+p_last 1842 2 54 122 14 122
+p_last_dark 1900 2 54 122 14 122
+p_lion0 1103 496 20 34 10 34
+p_lion1 1127 496 20 34 10 34
+p_mooring 687 496 27 36 13 35
+p_notice 167 426 74 66 37 66
+p_parasols 161 318 99 89 49 89
+p_pine0 1157 2 141 128 31 126
+p_pine1 79 318 78 97 44 95
+p_plum0 489 2 217 181 94 178
+p_plum0r 2 2 225 188 100 185
+p_plum1 1302 2 148 126 65 124
+p_plum1r 995 2 158 131 73 129
+p_plum2 1714 194 111 106 46 104
+p_plum2r 987 194 123 111 58 109
+p_rail 1719 496 100 18 50 18
+p_railred 1823 496 100 18 50 18
+p_rock0 344 318 69 87 32 86
+p_rock1 524 426 48 61 23 60
+p_rock2 167 496 81 47 43 46
+p_rock3 391 496 35 39 16 38
+p_sacks 1427 496 61 28 30 27
+p_seal 1644 496 19 19 9 9
+p_silks 245 426 96 66 48 66
+p_stonelamp 1542 426 31 52 15 52
+p_stove 1195 426 44 54 22 54
+p_string236 1114 194 248 111 124 111
+p_string332 1366 194 344 111 172 111
+p_table 524 496 91 37 45 36
+p_teafront0 1927 496 53 18 3 18
+p_teafront1 718 496 309 36 3 36
+p_ting 838 2 153 148 76 148
+p_trays 1243 426 78 54 42 54
+p_willow-0 2 194 153 120 62 118
+p_willow-1 159 194 153 120 62 118
+p_willow-2 316 194 153 120 62 118
+p_willow-3 473 194 153 120 62 118
+s_fire0-0 1984 496 14 14 6 6
+s_fire0-1 315 496 42 41 20 19
+s_fire0-2 345 426 64 64 31 30
+s_fire0-3 912 318 82 81 40 36
+s_fire0-4 700 318 92 83 45 39
+s_fire0-5 512 318 91 84 41 34
+s_fire1-0 2002 496 14 13 6 5
+s_fire1-1 1031 496 41 36 20 15
+s_fire1-2 806 426 63 57 31 23
+s_fire1-3 1678 318 81 72 40 28
+s_fire1-4 1216 318 83 77 38 30
+s_fire1-5 576 426 93 60 48 27
+s_fire2-0 137 551 12 12 5 5
+s_fire2-1 437 496 38 38 18 18
+s_fire2-2 742 426 60 59 29 27
+s_fire2-3 1303 318 76 76 37 34
+s_fire2-4 1126 318 86 78 42 36
+s_fire2-5 998 318 89 81 42 36
+s_fire3-0 153 551 14 12 6 5
+s_fire3-1 479 496 41 38 20 18
+s_fire3-2 673 426 65 60 32 28
+s_fire3-3 1383 318 83 75 41 34
+s_fire3-4 607 318 89 84 45 36
+s_fire3-5 417 318 91 85 49 36
+s_kite0 413 426 33 64 16 18
+s_kite1 450 426 33 64 16 18
+s_kite2 487 426 33 64 16 18
+s_petal0 1124 551 9 8 4 4
+s_petal1 1137 551 9 8 4 4
+s_petal2 1150 551 9 8 4 4
+s_sky0 1492 496 23 25 11 24
+s_sky1 1519 496 23 25 11 24
+s_sky2 1546 496 23 25 11 24
+w_lotus0 2020 496 21 13 10 8
+w_lotus1 2 551 21 13 10 8
+w_lotus2 27 551 21 13 10 8
+w_pads0 1151 496 56 31 27 14
+w_pads1 1667 496 48 19 23 9
+w_pads2 1211 496 65 30 32 14
+w_pads3 171 551 19 12 10 6
+w_ripple-0 944 551 32 9 16 4
+w_ripple-1 980 551 38 9 19 4
+w_ripple-2 1022 551 44 9 22 4
+w_ripple-3 1070 551 50 9 25 4
