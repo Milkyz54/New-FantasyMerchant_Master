@@ -106,6 +106,7 @@ namespace FantasyMerchant.UI
             PlazaGuests(j);
             j.Fair.Morning(Day,Power,Riot,j.HasPage(1));
             if(!InTown && !j.Visit.AtMarket(Day)) ThirdMorning(j);
+            j.Fair.MaskSchedule(j.Final);
             CountHours(j);
             if (InTown)
             {

@@ -43,6 +43,23 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(path!=Settlement.Sign,b.Final.DawnPending(81));
         }
         [Test]
+        public void SignedTeaReturnsEveryTenDaysAndOneLampStaysDarkUntilDawn()
+        {
+            var b=Setup(1);
+            Assert.True(b.Final.Decide(b,75,2,0,25000,Settlement.Sign,Four));
+            for(int day=76;day<=106;day++)
+            {
+                b.Fair.Morning(day,3,false,true);
+                b.Fair.MaskSchedule(b.Final);
+                Assert.AreEqual((day-75)%10==0,b.Fair.Masked);
+                int lamp=LedgerLamp.Unlit(b,day,22,3);
+                Assert.That(lamp,Is.InRange(0,2));
+                Assert.AreEqual(lamp,LedgerLamp.Unlit(b,day+1,2,3));
+                Assert.AreEqual(-1,LedgerLamp.Unlit(b,day+1,7,3));
+            }
+        }
+
+        [Test]
         public void ScalesKeepOneQuoteAndQuotaAcrossSaves()
         {
             var b=Setup(1);

@@ -42,6 +42,7 @@ namespace FantasyMerchant.Environment
             GameObject lamps = EnsureChildRoot(root.transform, StreetLampsName, new Vector3(5f, 1f, 0f));
             GameObject market = EnsureChildRoot(root.transform, NightMarketName, new Vector3(5f, -2f, 0f));
             EnsureLampVisuals(lamps.transform);
+            if (!lamps.TryGetComponent<Story.LedgerLamp>(out _)) lamps.AddComponent<Story.LedgerLamp>();
             EnsureMarketVisual(market.transform);
 
             WireController(lamps, market);

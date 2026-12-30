@@ -154,7 +154,7 @@ namespace FantasyMerchant.UI
         private void Barter()
         {
             Clear();
-            At(Icon(page,"Masked",WorldArt.Get("fairStand8")),36,12,310,349);
+            MaskedVisitor();
             var season=FindFirstObjectByType<SeasonSystem>();
             for(int i=0;i<4;i++)
             {
@@ -167,7 +167,7 @@ namespace FantasyMerchant.UI
                 ActionAt("OfferPart"+i,ItemDatabase.GetItemDisplayName(key)+"  x"+Need[i]+(done?"   +":""),519,y,750,()=>
                 {
                     Clear();
-                    At(Icon(page,"Scale",WorldArt.Get("barterScale")),0,0,531,354);
+                    WeighingPlate();
                     At(Icon(page,"OnScale",WorldArt.Get("i_"+key)),110,125,83,83);
                     At(Label(page,"Offer",ItemDatabase.GetItemDisplayName(key)+"  x"+Need[slot],37,Ink,TextAnchor.MiddleCenter),540,85,736,155);
                     ActionAt("Cancel","Cancel",35,398,557,Barter,Skin.Blue);
