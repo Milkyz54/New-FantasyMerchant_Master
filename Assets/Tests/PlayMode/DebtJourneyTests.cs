@@ -758,7 +758,22 @@ namespace FantasyMerchant.Tests.PlayMode
                         if(!runtime.Book.Fair.Masked) continue;
                         string barterId=new[]{"RareWood","GoldenMushroom","Crystal"}[trades];
                         inventory.AddItem(barterId,4);
-                        Click("JournalButton"); Click("Mask"); Click("OfferPart"+trades);
+                        var hungry=FantasyMerchant.Player.PlayerStats.Instance;
+                        int hp=hungry.CurrentHp;
+                        if(trades==0) hungry.ApplyRuntimeVitals(1,hungry.CurrentStamina,hungry.MaxHp,hungry.PlainMaxStamina);
+                        Click("JournalButton"); Click("Mask");
+                        if(trades==0)
+                        {
+                            SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                            Click("FreeFish"); ErrorModalController.Hide();
+                            Assert.False(runtime.Book.Fair.SharedFish);
+                            yield return null;
+                            Click("FreeFish");
+                            Assert.True(runtime.Book.Fair.SharedFish);
+                            Assert.IsNull(GameObject.Find("FreeFish"));
+                            hungry.ApplyRuntimeVitals(hp,hungry.CurrentStamina,hungry.MaxHp,hungry.PlainMaxStamina);
+                        }
+                        Click("OfferPart"+trades);
                         if(trades==0) yield return Picture("Scale");
                         Click("Trade");
                         if(trades==2){ yield return Picture("Mirror"); Click("ReadNote"); }

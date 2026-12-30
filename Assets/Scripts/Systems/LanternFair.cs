@@ -28,7 +28,26 @@ namespace FantasyMerchant.Story
         public int Due(int who)=>due[who];
         public int Request(int who)=>due[who]>0?last[who]-1:offers[who];
         public bool Here(int who)=>who>=0 && who<8 && (mask&(1<<who))!=0;
+        [SerializeField] private bool sharedFish, catRecognised;
+        public bool SharedFish => sharedFish;
+        public bool CatRecognised => catRecognised;
         public bool Masked=>day>0 && previous==day;
+        public void MaskSchedule(FinalAccount account)
+        {
+            if(day<=account.SignedOn || account.Result!=Settlement.Sign || !account.Face) return;
+            if((day-account.SignedOn)%10==0) previous=day;
+            else if(previous==day) previous=0;
+        }
+        internal bool ShareFish()
+        {
+            if(!Masked || sharedFish) return false;
+            return sharedFish=true;
+        }
+        internal bool RecogniseCat(DebtJournal book)
+        {
+            if(!Masked || !book.HasPage(3) || catRecognised) return false;
+            return catRecognised=true;
+        }
         public static int Capacity(int tier)=>tier<=0?0:Math.Min(tier,3)+2;
         public static bool Open(int hour,int tier,bool riot)=>!riot && tier>0 && hour>=0 && hour<24 && (hour>=19 || hour<5);
 

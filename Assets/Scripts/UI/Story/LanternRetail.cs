@@ -100,7 +100,7 @@ namespace FantasyMerchant.UI
             Clear();
             int date=Fair.Date;
             var e=LanternFair.Exchanges[idx];
-            At(Icon(page,"Scale",WorldArt.Get("barterScale")),0,0,531,354);
+            WeighingPlate();
             At(Icon(page,"Offer",WorldArt.Get("i_"+e.give)),110,125,83,83);
             At(Label(page,"Cost","- "+ProductName(e.give)+"  x"+e.cost,35,Ink),553,44,730,96);
             At(Label(page,"Gift","+ "+ProductName(e.take)+"  x"+e.amount,35,InkGold),553,149,730,96);
