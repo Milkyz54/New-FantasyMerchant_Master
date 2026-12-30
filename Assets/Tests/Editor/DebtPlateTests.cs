@@ -1,0 +1,27 @@
+using FantasyMerchant.World;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace FantasyMerchant.Tests.Editor
+{
+    public sealed class DebtPlateTests
+    {
+        [Test]
+        public void LedgerSlotsResolveToTheirOwnPaintedFrames()
+        {
+            var sheet=Resources.Load<Texture2D>("PixelArt/Finale");
+            Assert.True(sheet);
+            Assert.AreEqual(FilterMode.Point,sheet.filterMode);
+            string[] keys={"Lake0","Lake1","Lake2","Lake3","End1","End2","End3","Ink",
+                "Curtain","Dawn","Slip","Mask","In","Out","Face0","Face1","Face2","Face3",
+                "Clerk1","Clerk2","Clerk3","Vow4","Vow7","Vow3"};
+            for(int i=0;i<keys.Length;i++)
+            {
+                var frame=WorldArt.Get("last"+keys[i]);
+                Assert.True(frame,keys[i]);
+                Assert.AreSame(sheet,frame.texture,keys[i]);
+                Assert.AreEqual(new Rect(i%4*192,600-i/4*120,192,120),frame.rect,keys[i]);
+            }
+        }
+    }
+}
