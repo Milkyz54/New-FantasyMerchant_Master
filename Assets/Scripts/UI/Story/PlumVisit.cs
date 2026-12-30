@@ -39,6 +39,7 @@ namespace FantasyMerchant.UI
             {
                 Riverside();
                 firstSight = crossing && Visit.Trips == 1;
+                coach.gameObject.SetActive(crossing && elapsed > 0f);    // it flies on until the town is there
             }
             return crossing || flying;
         }
