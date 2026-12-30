@@ -182,6 +182,7 @@ applause,noise,0.40,3.2410,Applause
 thunder,noise,0.72,4.0893,Thunder
 thunder_far,noise,0.60,4.4974,Thunder far away
 plum_gong,noise,0.51,2.1734,Small opera gong
+debt_spoon,noise,1,2.1000,debt_spoon
 debt_pot,noise,0.51,1.8063,debt_pot
 debt_water,noise,0.51,2.2502,debt_water
 last_pen,noise,0.52,1.1928,last_pen

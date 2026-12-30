@@ -97,7 +97,7 @@ namespace FantasyMerchant.Story
         public bool Asked(int i)=>(questions&(1<<i))!=0;
         public bool Ask(DebtJournal b,int i)
         {
-            if(!b.HasPage(4)||i<0||i>2||Asked(i)||questions!=0 && (!b.Solved(2)||(questions&(questions-1))!=0)) return false;
+            if(!b.HasPage(4)||i<0||i>2||Asked(i)||questions!=0 && (!b.ExtraQuestion||(questions&(questions-1))!=0)) return false;
             questions|=1<<i;return true;
         }
         public bool Call(DebtJournal b)

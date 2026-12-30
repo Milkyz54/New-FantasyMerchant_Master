@@ -95,7 +95,7 @@ namespace FantasyMerchant.UI
             if(id==4 && book.HasPage(3))
                 PressAt("InspectLamp","Warm Lantern",627,600,1005,95,()=>Heart(4,-1),Skin.Gold);
             if(id==6 && book.HasPage(3))
-                PressAt("Reflection","...",627,600,1005,95,TeaReflection,Skin.Gold);
+                PressAt("Reflection","...",627,600,1005,95,()=>{ SoundHost.Noise("debt_spoon"); TeaReflection(); },Skin.Gold);
             if(id==3 && Visit.Rewarded(id))
                 PressAt("FreeLure",ItemDatabase.GetItemDisplayName("TideLure"),627,600,1005,95,()=>
                 {
@@ -173,7 +173,7 @@ namespace FantasyMerchant.UI
             int reply=book.Third.ReflectionChoice;
             string[] answers={"A letter. Ask when it was written.","No.","I cannot. I can leave a great deal out.","I used to like the sound of a page turning."};
             At(Icon(overlay,"Tea",WorldArt.Get("thirdTea")),708,247,858,315);
-            if(reply==0)
+            if(reply==0 || book.ExtraQuestion)
             {
                 string[] questions={book.Solved(4)?"Is he dead?":"What did he leave?","Are you lying?","Do you enjoy this?"};
                 for(int i=0;i<3;i++)
@@ -182,8 +182,12 @@ namespace FantasyMerchant.UI
                     PressAt("Ask"+i,questions[i],636,566+96*i,1004,87,()=>
                     {
                         var trade=new ThirdTrade();
-                        if(trade.Commit(world,book,()=>book.Third.Ask(choice))) TeaReflection();
-                    });
+                        if (!trade.Commit(world,book,()=>book.AskMirror(3,choice<=2?0:choice-2))) return;
+                        Dialog(6,true);
+                        At(Icon(overlay,"Tea",WorldArt.Get("thirdTea")),708,247,858,315);
+                        At(Label(overlay,"Answer",answers[choice-1],37,Ink,TextAnchor.MiddleCenter),630,581,1014,217);
+                        PressAt("Back","Back",641,859,510,76,()=>Bond(6),Skin.Blue);
+                    }).interactable=book.MayAsk(3,i);
                 }
             }
             else At(Label(overlay,"Answer",answers[reply-1],37,Ink,TextAnchor.MiddleCenter),630,581,1014,217);

@@ -8,7 +8,7 @@ namespace FantasyMerchant.Story
 
     // One instance per loaded world. Store stable IDs only, never translated strings.
     [Serializable]
-    public sealed class DebtJournal
+    public sealed partial class DebtJournal
     {
         [SerializeField] private NightpawVisit wagon = new NightpawVisit();
         public NightpawVisit Wagon => wagon ??= new NightpawVisit();

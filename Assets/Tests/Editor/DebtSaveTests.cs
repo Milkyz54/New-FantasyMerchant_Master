@@ -15,6 +15,54 @@ namespace FantasyMerchant.Tests.Editor
         [TearDown]
         public void Cleanup() => Object.DestroyImmediate(save.gameObject);
 
+        [TestCase(Settlement.Pay)]
+        [TestCase(Settlement.Town)]
+        [TestCase(Settlement.Sign)]
+        public void LegacyEndingRestoresRoadWithoutRepeatingGift(Settlement ending)
+        {
+            var journal = DebtSaveBridge.Current(save);
+            JsonUtility.FromJsonOverwrite("{\"pages\":31,\"finalAccount\":{\"result\":" +
+                (int)ending + ",\"day\":42}}", journal);
+            int before = journal.Visit.Points(4);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var file = save.CaptureCurrentState();
+                save.ApplySaveFile(JsonUtility.FromJson<GameSaveFile>(JsonUtility.ToJson(file)));
+                var restored = DebtSaveBridge.Current(save);
+                Assert.AreEqual((RoadEnding)ending, restored.Road.Ending);
+                Assert.True(restored.Road.Open(43));
+                Assert.AreEqual(ending != Settlement.Sign, restored.Road.Open(44));
+                Assert.True(restored.Road.Open(53));
+                Assert.AreEqual(before, restored.Visit.Points(4));
+            }
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        public void OneExtraQuestionAcrossAllMirrors(int scene)
+        {
+            var j = DebtSaveBridge.Current(save);
+            for (int p = 1; p <= 4; p++)
+            {
+                Assert.True(j.RecordPage(p));
+                Assert.True(j.AskMirror(p, 1));
+                Assert.False(j.AskMirror(p, 0));
+            }
+            j.Collect(DebtClue.Receipt, 10);
+            j.Collect(DebtClue.Minute, 10);
+            Assert.AreEqual(DebtAnswer.Solved, j.Answer(2, DebtClue.Receipt, DebtClue.Minute, 3, 10));
+            Assert.False(j.AskMirror(scene, 1));
+            Assert.True(j.ExtraQuestion);
+            Assert.True(j.AskMirror(scene, 0));
+            save.ApplySaveFile(save.CaptureCurrentState());
+            var restored = DebtSaveBridge.Current(save);
+            Assert.True(restored.HasReply(scene, 0));
+            Assert.False(restored.ExtraQuestion);
+            for (int p = 1; p <= 4; p++) Assert.False(restored.AskMirror(p, 2));
+        }
+
         [TestCase(1, 0, 9)]
         [TestCase(9, 8, 9)]
         [TestCase(10, 9, 11)]

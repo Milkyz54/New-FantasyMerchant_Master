@@ -88,6 +88,7 @@ namespace FantasyMerchant.UI
                     for (int p = 1; p <= 5; p++) if(p<4 || !Live) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p == 2 ? "The Black Ledger" : p == 3 ? "The Unsent Letter" : p.ToString()) : p + "   ---");
                     if(Live)
                     {
+                        MirrorLinks();
                         ActionAt("PageFour","The Empty Seal",0,305,625,SealPage,Skin.Plum);
                         ActionAt("PageFive","The Final Account",644,305,642,FinalPage,Skin.Gold);
                     }

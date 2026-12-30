@@ -33,15 +33,16 @@ namespace FantasyMerchant.UI
             At(Label(page,"Words",line,31,Ink),619,89,653,292);
         }
 
-        internal void Guest(bool water)
+        internal void Guest(bool water, bool afterTalk=false)
         {
             Clear();
             if(!world.NearGuest(water)){ ShowTab(0); return; }
             var t=book.Third;
             if(!water)
             {
+                if (book.Final.Closed && !afterTalk) { IsoldeAfter(0); return; }
                 crops.Clear();
-                SceneArt("thirdPot","Isolde","Three crops. Two of each. I want the ink that grows in honest soil.");
+                SceneArt("thirdPot","Isolde",book.Final.Ink?"One bottle is quite enough for one promise.":"Three crops. Two of each. I want the ink that grows in honest soil.");
                 ActionAt("Brew","Choose crops",600,404,661,()=>SelectCrops(0)).interactable=t.CanBrew(world.Day);
             }
             else
