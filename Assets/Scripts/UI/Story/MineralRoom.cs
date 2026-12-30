@@ -78,7 +78,7 @@ namespace FantasyMerchant.UI
             {
                 int i=n;
                 float x=i==40?870:112+i%8*213+(i/8%2)*48+((i*37)%53-26);
-                float y=i==40?260:430+i/8*105+((i*19)%45-22);
+                float y=i==40?260:429+i/8*104+((i*13)%19-9);
                 int shape=i==40 ? 7 : (i*13+i/8*3)%7;
                 var icon=Icon(stage,"Seam"+i,Plate(shape==0?"MintOre":"MintOre"+shape));
                 icon.raycastTarget=true;

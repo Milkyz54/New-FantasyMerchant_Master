@@ -153,6 +153,11 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return null;
             Assert.True(MineralRoom.Live);
             yield return DebtJourneyTests.Picture("Mint");
+            for(int i=0;i<=40;i++)
+            {
+                var seam=GameObject.Find("Seam"+i).GetComponent<RectTransform>();
+                Assert.Less(-seam.anchoredPosition.y+seam.rect.height,963f,"Ore overlaps report "+i);
+            }
             var hero=FarmPlotHeroBagBridge.ResolveActiveHeroId();
             if(FarmPlotHeroBagBridge.CountItem("Shovel")==0)
                 Assert.True(HeroInventorySystem.Instance.TryAddItem(hero,"Shovel",1));
