@@ -21,7 +21,16 @@ namespace FantasyMerchant.Story
         };
         [SerializeField] private int[] counts = new int[15];
         [SerializeField] private int learned, tiles, tideDay;
+        [SerializeField] private bool assembled;
+        public bool Assembled => assembled;
         public int Tiles => tiles;
+        internal bool Assemble()
+        {
+            if (assembled || tiles!=6) return false;
+            return assembled=true;
+        }
+        internal int OfferLeft(int index) => index==14 && tiles>=6 && !assembled &&
+            WagonStock.Count("AurethianTile")<6 ? Math.Max(0,Catalog[index].limit-counts[index]) : Left(index);
         public bool Learned(int i) => i>=0 && i<3 && (learned & 1<<i)!=0;
         public int Left(int index) => index < 0 || index >= Catalog.Length ? 0 :
             Learned(index-3) || (index==14 && tiles>=6) ? 0 : Catalog[index].limit-counts[index];

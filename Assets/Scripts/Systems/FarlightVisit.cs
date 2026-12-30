@@ -37,7 +37,7 @@ namespace FantasyMerchant.Story
         }
         public int Points(int index) => affection[index];
         public string Request(int index) => Requests[Category][index];
-        public int Left(int index) => (Stock.Tiles>=6?12:10)-sold[index];
+        public int Left(int index) => (Stock.Assembled?12:10)-sold[index];
         public FarlightVisit Copy()
         {
             var v = (FarlightVisit)MemberwiseClone();
