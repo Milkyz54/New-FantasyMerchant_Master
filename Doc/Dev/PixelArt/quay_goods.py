@@ -88,20 +88,30 @@ def plant(key):
     i=crops.index(name)
     dry=phase=='dry'
     stage=2 if dry else int(phase[0])
-    wind={'a':1,'b':-1}.get(phase[-1],0)
+    disease={'a':1,'b':2}.get(phase[-1],0)
     for n in range(stage+1):
-        x,y=15+wind*n//2,30-5*n
+        x,y=15+(i-1)*n,30-5*n
         rect(x-1,y-5,2,7,tea if dry else deep)
         for s in (-1,1):
-            leaf(x,y+s,s,dry)
+            leaf(x,y+s*(i+1),s,dry)
             if n:
                 leaf(x+s*5,y+1,s,dry)
+    if dry:
+        for n in range(i+1):
+            rect(6+4*n,32,3,1,oak)
+    else:
+        dot(15+(i-1)*stage,25-5*stage,2,(gold,ice,pink)[i])
     if stage>=2 and not dry:
         for x,y in [(15,11),(7,20),(22,22)]:
             if stage==2:
-                dot(x+wind,y+3,2,lime)
+                dot(x,y+3,2,(gold,ice,pink)[i])
             else:
-                fruit(i,x+wind,y,5 if i==0 else 4)
+                fruit(i,x,y,5 if i==0 else 4)
+    if disease:
+        for x,y in [(10,28),(14,26),(19,28),(22,29),(16,23)][:2 if disease==1 else 5]:
+            dot(x,y,2,plum)
+            dot(x,y-1,1,pink)
+            rect(x-1,y-1,1,1,ivory)
 
 
 def food(name):
