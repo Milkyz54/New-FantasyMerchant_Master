@@ -58,6 +58,7 @@ namespace FantasyMerchant.UI
             void Page(int n)
             {
                 ResetPage();
+                Backdrop(key,n,lines.Length);
                 var line=lines[n];
                 At(Frame(overlay,"StoryPaper",Skin.Window),144,655,1632,395);
                 if(town && key=="P02" && n==3)
@@ -76,12 +77,13 @@ namespace FantasyMerchant.UI
                         done();
                     };
                 }
-                if(key.StartsWith("E.") && n>0)
+                int house=n-lines.Length+7;                       // the seven doors come last
+                if(key.StartsWith("E.") && house>=0)
                 {
-                    At(Icon(overlay,"Home",QuayWoodwork.Get(n-1)),436,47,1048,590);
-                    At(Icon(overlay,"Keeper",Portrait(n-1)),927,225,71,96);
-                    if(n==3) At(Icon(overlay,"Spring",WorldArt.Get("flowers1")),640,328,135,118);
-                    if(n==5) At(Icon(overlay,"Shadow",Portrait(4)),994,248,63,86).GetComponent<UnityEngine.UI.Image>().color=new Color(.23f,.14f,.26f,.55f);
+                    At(Icon(overlay,"Home",QuayWoodwork.Get(house)),436,47,1048,590);
+                    At(Icon(overlay,"Keeper",Portrait(house)),927,225,71,96);
+                    if(house==2) At(Icon(overlay,"Spring",WorldArt.Get("flowers1")),640,328,135,118);
+                    if(house==4) At(Icon(overlay,"Shadow",Portrait(4)),994,248,63,86).GetComponent<UnityEngine.UI.Image>().color=new Color(.23f,.14f,.26f,.55f);
                 }
                 StoryDetail(key,n);
                 if(line.speaker!=-2)
@@ -94,7 +96,7 @@ namespace FantasyMerchant.UI
                     if(n+1<lines.Length) Page(n+1); else finish();
                 },Skin.Plum);
             }
-            SoundHost.Noise(key.StartsWith("E.")?"plum_gong":key=="C2"?"plum_eaves":"paper",.42f);
+            if(!OfTheSeat(key)) SoundHost.Noise(key.StartsWith("E.")?"plum_gong":key=="C2"?"plum_eaves":"paper",.42f);
             Page(0);
         }
 
@@ -195,15 +197,15 @@ namespace FantasyMerchant.UI
                 case PlumBeat.Seal:
                     ReadScene("PH2",Save,(-2,PlumInvestigation.Inspect[2]),(-2,"One account. A different loss behind every door.")); break;
                 case PlumBeat.Map:
-                    ReadScene("C3",Save,(6,"If your shelves were empty, would a road look like something to eat?"),
+                    ReadScene("C3",()=>KeptCup(Save),(6,"If your shelves were empty, would a road look like something to eat?"),
                         (6,"If a polite man asked for what you were not using, would you say no?"),
                         (6,"Who do you suppose poured the tea while they signed?"),
                         (-2,"Cha traces a road on a map nearly four centuries old. Her ancestor poured the tea that day."),
                         (-2,PlumInvestigation.Inspect[3])); break;
                 case PlumBeat.Drawer:
-                    ReadScene("PH4",Save,(-2,"Beneath the abacus is an unsigned contract in Jun's name."),(-2,PlumInvestigation.Inspect[4])); break;
+                    ReadScene("PH4",()=>StandStill(Save),(-2,"Beneath the abacus is an unsigned contract in Jun's name."),(-2,PlumInvestigation.Inspect[4])); break;
                 case PlumBeat.Jun:
-                    ReadScene("P02",Save,(7,"Look. No signature. I've spent my life obeying a blank line."),
+                    ReadScene("P02",()=>{ if(Road.Seen(PlumBeat.Drawer)) Save(); else StandStill(Save); },(7,"Look. No signature. I've spent my life obeying a blank line."),
                         (0,"I kept a chair for you. Then I kept you for the chair."),
                         (7,"Tomorrow you can open the shop yourself."),
                         (-2,Road.Open(world.Day)?"Jun steps into the light beyond the lantern.":"Jun takes one step past the lantern. He does not return to the square. The road runs out.")); break;
@@ -214,10 +216,12 @@ namespace FantasyMerchant.UI
                 case PlumBeat.Epilogue:
                     bool ten=Road.Ending==RoadEnding.Sign;
                     bool jun=Road.Evidence(4);
-                    var lines=new (int,string)[8];
+                    int chair=jun && !ten?3:0;
+                    var lines=new (int,string)[8+chair];
                     lines[0]=jun?(7,ten?"One day in ten. I can plan a great deal in nine.":"I'm putting the chair on the other side. Sit when you like."):
                         ten?(6,"Shall I keep the kettle warm for the tenth?"):(0,"Outside prices. I will need a bigger scale.");
-                    for(int i=0;i<7;i++) lines[i+1]=(-2,Restored[i]);
+                    if(chair>0) Array.Copy(FarSide,0,lines,1,chair);
+                    for(int i=0;i<7;i++) lines[i+1+chair]=(-2,Restored[i]);
                     ReadScene(ten?"E.TEN":"E.OPEN",Save,lines); break;
             }
         }

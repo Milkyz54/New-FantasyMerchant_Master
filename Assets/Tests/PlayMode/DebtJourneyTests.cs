@@ -132,6 +132,22 @@ namespace FantasyMerchant.Tests.PlayMode
             }
         }
 
+        /// <summary>One page as it is read in English, Thai, German, Russian and Japanese.</summary>
+        private static IEnumerator Tongues(string name)
+        {
+            yield return Picture(name);
+            if(!Application.companyName.StartsWith("MilkyzStudioQA")) yield break;
+            try
+            {
+                foreach(int tongue in new[]{3,9,7,5})
+                {
+                    GameLanguage.Speak(tongue);
+                    yield return Picture(name+"_"+GameLanguage.All[tongue].Code);
+                }
+            }
+            finally { GameLanguage.Speak(0); }
+        }
+
         internal static IEnumerator Picture(string name,Canvas source=null)
         {
             if (!Application.companyName.StartsWith("MilkyzStudioQA")) yield break;
@@ -478,7 +494,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     {
                         var person=town.Who(PlumFolk.All[i].Id);
                         yield return Use(person.Spot);
-                        Assert.IsNotNull(GameObject.Find("Square"),person.Id);
+                        Assert.IsNotNull(GameObject.Find("Square") ?? GameObject.Find("JUN.FIRST.0"),person.Id);
                     }
                     var weather=Object.FindFirstObjectByType<WeatherSystem>();
                     var seasons=Object.FindFirstObjectByType<SeasonSystem>();
@@ -537,6 +553,17 @@ namespace FantasyMerchant.Tests.PlayMode
                     {
                         if(n==6) Assert.True(bag.TryAddItem(hero,"sea_snail",1));
                         yield return Gate(n);
+                        if(n==7)
+                        {
+                            // The first word with Jun is about the other shore. It is said once; the next time he is spoken to he is at his desk.
+                            yield return null;
+                            Assert.That(Camera.main.transform.position.y,Is.EqualTo(-25.5f).Within(.1f));
+                            CaptureWorld("OtherShore");
+                            yield return Picture("OtherShoreWords");
+                            for(int j=0;j<3;j++) Click("StoryNext");
+                            yield return null; yield return null;
+                            Assert.That(Camera.main.transform.position.x,Is.EqualTo(FantasyMerchant.Player.PlayerStats.Instance.transform.position.x).Within(6f),"the view is back with the hero");
+                        }
                         if(n==6)
                         {
                             SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
@@ -603,8 +630,15 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.That(Camera.main.transform.position.x,Is.EqualTo(PlumMap.Last.x-.7f).Within(.1f));
                     CaptureWorld("JunAtLantern");
                     ContinueStory(1);
+                    Assert.False(book.Road.Seen(PlumBeat.Jun),"first he stands still for a while");
+                    Assert.NotNull(GameObject.Find("KeptPlace"));
+                    Assert.IsNull(GameObject.Find("StoryNext"));
+                    yield return new WaitForSecondsRealtime(2f);
+                    yield return Tongues("StandStill");
+                    ContinueStory(3);
                     yield return null; yield return null;
                     Assert.True(book.Road.Seen(PlumBeat.Jun));
+                    Assert.IsNull(GameObject.Find("KeptPlace"));
                     Assert.IsNull(GameObject.Find("JunAtLantern"));
                     Assert.Less(Camera.main.transform.position.x,30f);
                     JsonUtility.FromJsonOverwrite(beforeRoad,book);
@@ -639,8 +673,19 @@ namespace FantasyMerchant.Tests.PlayMode
                     Click("PQ1"); Click("Card1"); Click("Card2");
                     yield return Picture("PlumQuestions");
                     Click("Answer2"); Click("CloseRoad");
-                    yield return Gate(6); Click("Square"); Click("InspectMap"); ContinueStory(5); Click("Exit");
-                    yield return Gate(0); Click("Square"); Click("InspectDrawer"); ContinueStory(2); Click("Exit");
+                    yield return Gate(6); Click("Square"); Click("InspectMap"); ContinueStory(5);
+                    Assert.False(book.Road.Seen(PlumBeat.Map),"the cup belongs to the map");
+                    Assert.NotNull(GameObject.Find("Steam"));
+                    yield return Tongues("KeptCup");
+                    ContinueStory(3);
+                    Assert.True(book.Road.Seen(PlumBeat.Map));
+                    Click("Exit");
+                    yield return Gate(0); Click("Square"); Click("InspectDrawer"); ContinueStory(2);
+                    yield return new WaitForSecondsRealtime(2f);
+                    Assert.NotNull(GameObject.Find("PH4.STEP.0"));
+                    ContinueStory(3);
+                    Assert.True(book.Road.Evidence(4));
+                    Click("Exit");
                     yield return Gate(6); Click("Square"); Click("InspectReceipt"); ContinueStory(5); Click("Exit");
                     Click("RoadJournal");
                     Click("PQ2"); Click("Card5"); Click("Card3"); Click("Answer0");
@@ -663,6 +708,26 @@ namespace FantasyMerchant.Tests.PlayMode
                     Click("RoadJournal");
                     yield return Picture("PlumJournal");
                     Click("CloseRoad");
+                    // Only a road that is open every day, and only the blank contract, bring the chair to the far side.
+                    foreach(var ending in new[]{RoadEnding.Pay,RoadEnding.Town,RoadEnding.Sign})
+                        foreach(int contract in new[]{16,0})
+                        {
+                            JsonUtility.FromJsonOverwrite("{\"events\":0,\"clues\":"+contract+",\"ending\":"+(int)ending+",\"signedOn\":"+runtime.Day+"}",book.Road);
+                            yield return Gate(0); Click("Square"); Click("Exit");
+                            Click("InspectEpilogue");
+                            int chair=contract!=0 && ending!=RoadEnding.Sign?3:0;
+                            for(int leaf=0;leaf<8+chair;leaf++)
+                            {
+                                string at=ending+" "+contract+" page "+leaf;
+                                Assert.AreEqual(leaf>0 && leaf<=chair,GameObject.Find("KeptPlace")!=null,at);
+                                Assert.AreEqual(leaf>chair,GameObject.Find("Home")!=null,at);
+                                Assert.AreEqual(leaf==chair+3,GameObject.Find("Spring")!=null,at);
+                                if(chair>0 && leaf==3 && ending==RoadEnding.Pay) yield return Tongues("FarSide");
+                                Click("StoryNext");
+                                yield return null;
+                            }
+                            Assert.True(book.Road.Seen(PlumBeat.Epilogue));
+                        }
                     JsonUtility.FromJsonOverwrite(beforeRoad,book);
                     Assert.True(runtime.Save());
                     Assert.AreEqual(1,bag.CountItem(hero,"NolandBaitGold"));

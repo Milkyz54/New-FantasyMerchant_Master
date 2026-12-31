@@ -102,6 +102,43 @@ namespace FantasyMerchant.Tests.Editor
             foreach (string half in new[] { "seatShade0", "seatShade1", "seatShade2", "seatLamp" }) Assert.IsTrue(TaleArt.Whole(half), half);
         }
 
+        /// <summary>A face or a name that is only found after the end adds itself, once. The account it belongs to is not closed, paid or signed again.</summary>
+        [Test]
+        public void WhatIsFoundAfterTheEnd_PaysNothingTwice([Values(Settlement.Pay, Settlement.Town, Settlement.Sign)] Settlement path, [Values(5, 6)] int question)
+        {
+            var book = DebtJournal.Start(1);
+            for (int page = 1; page <= 4; page++) Assert.True(book.RecordPage(page));
+            for (int day = 71; day <= 75; day++) book.Final.Observe(day, 80);
+            Assert.True(book.Final.Mix(book));
+            Assert.True(book.Final.Decide(book, 75, 2, 0, 25000, path, new[] { "niko", "marisa", "set", "astra" }));
+            Assert.False(book.Final.Face || book.Final.Name);
+            JsonUtility.FromJsonOverwrite("{\"solved\":" + (1 << question - 1) + "}", book);
+            Assert.True(book.Solved(question));
+            string Account() => string.Join(" ", book.Final.Result, book.Final.SignedOn, book.Final.Paid, book.Final.Next, string.Join(",", Enumerable.Range(0, 4).Select(book.Final.Witness)));
+            string before = Account();
+            if (question == 5) JsonUtility.FromJsonOverwrite("{\"tapped\":true}", book.Third);
+            Assert.AreEqual(book.Third.Tapped || question == 6, book.Final.CatchUp(book, question == 5));
+            Assert.False(book.Final.CatchUp(book, question == 5), "a second time");
+            Assert.False(book.Final.CatchUp(book, question != 5), "the other question is still open");
+            Assert.AreEqual(before, Account());
+            Assert.False(book.Final.Decide(book, 76, 2, 0, 25000, path, new[] { "niko", "marisa", "set", "astra" }));
+        }
+
+        // ---- Plumhollow --------------------------------------------------------------------------------------------------------------------------------
+
+        /// <summary>The other shore, the kept cup, the step that stops and the chair on the far side: three lines each, whole pictures, a sound of their own.</summary>
+        [Test]
+        public void TheFourPagesOfPlumhollow_AreWhole()
+        {
+            string code = File.ReadAllText("Assets/Scripts/UI/Story/EmptySeat.cs");
+            var lines = Regex.Matches(code, "\\((-1|6|7),\"([^\"]+)\"\\)").Cast<Match>().Select(m => m.Groups[2].Value).ToArray();
+            Assert.AreEqual(12, lines.Length);
+            foreach (string line in lines) Told(line);
+            foreach (string art in new[] { "seatCup", "seatStep0", "seatStep1", "seatStep2", "seatFar" }) Assert.IsTrue(TaleArt.Whole(art), art);
+            for (int i = 0; i < 4; i++) Assert.IsTrue(TaleArt.Get("seatSteam" + i), "steam " + i);
+            foreach (string noise in new[] { "seat_cup", "seat_stone", "debt_water", "step_stone" }) Heard(noise);
+        }
+
         /// <summary>The chapter has no purse, no bag and no page in the save: it may not name them.</summary>
         [Test]
         public void ThePagesOfTheChapter_TouchNoMoney_NoGoods_AndNoSave()
