@@ -29,13 +29,6 @@ namespace FantasyMerchant.Tests.PlayMode
         public IEnumerator EveryGate_IsRaised_CanBeWalkedUpTo_AndIsSeenWhole()
         {
             LogAssert.ignoreFailingMessages = true;
-            // The world is dark until somebody has chosen a game, and whoever ran before may have left it so.
-            OnboardingSaveBridge.ResetForTests();
-            OnboardingSaveBridge.MarkEntryTitleSeen();
-            OnboardingSaveBridge.MarkEntryHeroCreated();
-            OnboardingSaveBridge.MarkEntryCharacterCreated();
-            OnboardingSaveBridge.MarkEntryStoryTold();
-            OnboardingSaveBridge.CompleteTitleSelectionForSession();
             foreach (var (scene, names) in new[]
             {
                 ("Main", new[] { "ForestZoneGate", "CommerceHubGate" }), ("ForestZone", new[] { "DungeonGate", "LakeZoneGate", "ForestExitPortal" }),
@@ -44,6 +37,16 @@ namespace FantasyMerchant.Tests.PlayMode
             {
                 yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/" + scene + ".unity", new LoadSceneParameters(LoadSceneMode.Single));
                 yield return new WaitForSecondsRealtime(.7f);
+                // The world is dark until somebody has chosen a game, and one that finds a saved game asks again each time it is loaded.
+                OnboardingSaveBridge.ResetForTests();
+                OnboardingSaveBridge.MarkEntryTitleSeen();
+                OnboardingSaveBridge.MarkEntryHeroCreated();
+                OnboardingSaveBridge.MarkEntryCharacterCreated();
+                OnboardingSaveBridge.MarkEntryStoryTold();
+                OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                OnboardingTitleScreenModal.Hide();
+                for (int i = 0; i < 3; i++) yield return null;
+                Assert.IsFalse(OnboardingEntryWorldBackdropRules.ShouldHideWorld, scene + " stays dark");
                 Rigidbody2D hero = GameObject.FindGameObjectsWithTag("Player").Select(o => o.GetComponent<Rigidbody2D>()).First(b => b);
                 Camera view = Object.FindFirstObjectByType<CameraFollow2D>()?.GetComponent<Camera>();
                 Assert.IsNotNull(view, scene + " has no camera on the hero");
