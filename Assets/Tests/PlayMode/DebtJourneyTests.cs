@@ -89,6 +89,19 @@ namespace FantasyMerchant.Tests.PlayMode
             b.onClick.Invoke();
         }
 
+        internal static void AssertTintCoverage(Camera camera)
+        {
+            var mood=Object.FindFirstObjectByType<FantasyMerchant.World.WorldMood>();
+            Assert.IsNotNull(mood);
+            var veil=mood.transform.Find("Veil").GetComponent<SpriteRenderer>();
+            Assert.IsTrue(veil.enabled);
+            var bounds=veil.bounds;
+            var min=camera.WorldToViewportPoint(bounds.min);
+            var max=camera.WorldToViewportPoint(bounds.max);
+            Assert.IsTrue(min.x<=0 && min.y<=0 && max.x>=1 && max.y>=1,
+                $"Tint misses the camera edges at aspect {camera.aspect}: {min} to {max}");
+        }
+
         internal static void CaptureWorld(string key)
         {
             if(!Application.companyName.StartsWith("MilkyzStudioQA")) return;
@@ -101,7 +114,8 @@ namespace FantasyMerchant.Tests.PlayMode
             try
             {
                 camera.targetTexture=rt;
-                if(PlumTown.Live) FantasyMerchant.World.WorldMood.FrameFor(camera);
+                FantasyMerchant.World.WorldMood.FrameFor(camera);
+                AssertTintCoverage(camera);
                 camera.Render();
                 RenderTexture.active=rt;
                 frame.ReadPixels(new Rect(0,0,1280,720),0,0);
@@ -111,7 +125,7 @@ namespace FantasyMerchant.Tests.PlayMode
             finally
             {
                 camera.targetTexture=oldTarget;
-                if(PlumTown.Live) FantasyMerchant.World.WorldMood.FrameFor(camera);
+                FantasyMerchant.World.WorldMood.FrameFor(camera);
                 RenderTexture.active=oldActive;
                 RenderTexture.ReleaseTemporary(rt);
                 Object.Destroy(frame);
@@ -399,6 +413,33 @@ namespace FantasyMerchant.Tests.PlayMode
                     yield return Arrive(PlumTown.Scene,"RoadJournal");
                     Assert.False(PlumTown.Live.Eye.Away);
                     CaptureWorld("Market");
+                    if(Application.companyName.StartsWith("MilkyzStudioQA"))
+                    {
+                        var lens=Camera.main.transform;
+                        var originalPosition=lens.position;
+                        void ViewAt(string label,Vector2 center)
+                        {
+                            lens.position=new Vector3(center.x,center.y,originalPosition.z);
+                            CaptureWorld(label);
+                        }
+                        try
+                        {
+                            foreach(var building in PlumMap.Houses)
+                                ViewAt("Front_"+building.Art,building.At+Vector2.up*2f);
+                            ViewAt("SouthGate",PlumMap.SouthBridge);
+                            ViewAt("GrandBridge",PlumMap.GrandBridge);
+                            ViewAt("LanternSquare",PlumMap.Square);
+                            ViewAt("WestGate",PlumMap.WestGate);
+                            ViewAt("Lake",PlumMap.Lake);
+                            foreach(var face in PlumMap.Faces)
+                                ViewAt("Governor"+System.Array.IndexOf(PlumMap.Faces,face),new Vector2(face,PlumMap.FaceY));
+                        }
+                        finally
+                        {
+                            lens.position=originalPosition;
+                            FantasyMerchant.World.WorldMood.FrameFor(Camera.main);
+                        }
+                    }
                     ledger=Object.FindFirstObjectByType<LedgerSystem>();
                     bag=HeroInventorySystem.Instance;
                     var scene=Object.FindFirstObjectByType<FarlightScene>();
@@ -434,6 +475,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         if(!entrance) continue;
                         yield return Use(entrance.GetComponent<SeaSpot>());
                         Assert.NotNull(GameObject.Find("Resident"));
+                        yield return Picture("Room_"+house.Art);
                         Click("Exit");
                     }
                     seasons.RefreshSeason(41);
@@ -775,7 +817,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         Click("OfferPart"+trades);
                         if(trades==0) yield return Picture("Scale");
                         Click("Trade");
-                        if(trades==2){ yield return Picture("Mirror"); Click("ReadNote"); }
+                        if(trades==2){ yield return Picture("TradeMirror"); Click("ReadNote"); }
                         Click("Close");
                         Assert.True(runtime.Book.Has(DebtClue.Note));
                         trades++;

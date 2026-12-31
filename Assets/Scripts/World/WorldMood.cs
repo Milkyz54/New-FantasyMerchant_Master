@@ -11,6 +11,8 @@ namespace FantasyMerchant.World
     /// The light over a whole scene: the colour of the hour, the dark corners of the picture and what drifts in the air.
     /// It only draws; the clock and every rule stay as they are.
     /// </summary>
+    // Fit the tint and weather after CameraFollow2D (500) and the sea and town cameras (510).
+    [DefaultExecutionOrder(520)]
     [DisallowMultipleComponent]
     public sealed class WorldMood : MonoBehaviour
     {
