@@ -47,6 +47,7 @@ namespace FantasyMerchant.Pawprint
         private readonly List<(Transform Node, Vector2 At, float Beat)> afloat = new();
         private readonly SpriteRenderer boat, harborBell, moon, steam;
         private readonly Vector2 chimney, spout;
+        private readonly Color leaves;
         private float bellRings;
 
         public readonly List<Tall> Talls = new();
@@ -58,7 +59,8 @@ namespace FantasyMerchant.Pawprint
         {
             this.root = root;
             WorldArt.LayGround(root, "Paw", PawMap.Painted.center);
-            WorldSea.Lay(root, "Paw", PawMap.Painted.center);
+            if (WorldSea.Lay(root, "Paw", PawMap.Painted.center) is { } sea) sea.color = PawSky.Water(air);
+            leaves = PawSky.Leaves(air);
             WorldCurrent.Still(root, PawMap.Painted.center, PawMap.Painted.size);
             var edge = new GameObject("TheEdgeOfTheLand") { tag = WorldMovementTagDefinitions.Solid };
             edge.transform.SetParent(root, false);
@@ -75,7 +77,7 @@ namespace FantasyMerchant.Pawprint
                 }
                 var frames = PawArt.Frames(house.Art);
                 if (frames.Length > 1) houses.Add(new House { Picture = picture, Frames = frames, Kind = house.Art, Next = 2f + i * 1.3f % 7f, Beat = i * .9f });
-                if (house.Art == "ph_loaf") chimney = house.At + new Vector2(4.1f, 5.1f);
+                if (house.Art == "ph_loaf") chimney = house.At + new Vector2(4.1f, 5.5f);
             }
             foreach (var thing in PawMap.Laid)
             {
@@ -83,6 +85,7 @@ namespace FantasyMerchant.Pawprint
                 if (thing.Art == "pp_harborbell") harborBell = picture;
                 if (thing.Art == "pt_teapot") WorldFlow.Pour(picture, 42f, 120f, 22f, WorldStream.Gentle * .9f);
             }
+            Meadow();
             foreach (var thing in PawMap.Afloat) afloat.Add((PawArt.Stand(root, thing.Art, thing.At, WorldArt.Standing, thing.Speed).transform, thing.At, thing.At.x * 1.3f + thing.At.y));
             for (int i = 0; i < posts.Length; i++) posts[i] = Raise(new PearlThing(i == 8 ? "pp_post9" : "pp_post", PawMap.Posts[i].x, PawMap.Posts[i].y));
             PawArt.Stand(root, "pp_sand", PawMap.Yard, WorldArt.Path);
@@ -97,7 +100,7 @@ namespace FantasyMerchant.Pawprint
             string face = "pp_moonwater" + PawRules.Moon(log.crossingsDone);
             moon = PawArt.Put(root, "MoonOnTheWater", PawArt.Get(face), PawMap.MoonOnWater, WorldArt.Path + 1);
             WorldGlow.With(moon, PawArt.Lamps(face));
-            spout = PawMap.Houses[3].At + new Vector2(3.6f, 5.7f);
+            spout = PawMap.Houses[3].At + new Vector2(3.9f, 7.3f);
             for (int i = 0; i < 5; i++) smoke.Add(PawArt.Put(root, "Smoke", PlumLights.Haze, chimney, WorldArt.Standing + 2));
             steam = PawArt.Put(root, "Steam", PlumLights.Haze, spout, WorldArt.Standing + 2);
             steam.enabled = PawRules.KitchenOpen(air);
@@ -106,12 +109,29 @@ namespace FantasyMerchant.Pawprint
             Mist(log, air);
         }
 
+        // Grass and flowers high enough to show from where the wind comes, wherever nothing else stands.
+        private void Meadow()
+        {
+            var dice = new System.Random(41);
+            for (int i = 0, set = 0; i < 1500 && set < 150; i++)
+            {
+                var at = new Vector2(-36f + 76f * (float)dice.NextDouble(), -34f + 68f * (float)dice.NextDouble());
+                int kind = dice.Next(6), look = dice.Next(4);
+                if (PawMap.Under(at) != PawUnder.Grass || !PawGround.Open(at, .5f)) continue;
+                var tuft = WorldArt.Place(root, "Meadow" + set, kind == 0 ? "flowers" + look : kind == 1 ? "fern" : "tallgrass", at);
+                if (!tuft) continue;
+                tuft.color = leaves;
+                set++;
+            }
+        }
+
         // ---- standing things ---------------------------------------------------------------------------------------------------------------
 
         private SpriteRenderer Raise(PearlThing thing)
         {
-            bool flat = thing.Art.StartsWith("pt_flat", System.StringComparison.Ordinal);
+            bool flat = thing.Art.StartsWith("pt_flat", System.StringComparison.Ordinal) || thing.Art is "pw_sandbox" or "pw_picnic";
             var picture = PawArt.Stand(root, thing.Art, thing.At, flat ? WorldArt.Path : WorldArt.Standing, thing.Art.StartsWith("pp_yarn", System.StringComparison.Ordinal) ? 1.6f : thing.Art == "pp_bench" ? .7f : thing.Speed);
+            if (PawArt.Grows(thing.Art)) picture.color = leaves;
             var edges = PawGround.Of(thing.Art);
             if (!flat && edges.Count > 0)
             {

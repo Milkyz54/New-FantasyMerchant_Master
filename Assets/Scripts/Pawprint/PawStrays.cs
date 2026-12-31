@@ -38,6 +38,7 @@ namespace FantasyMerchant.Pawprint
         private readonly List<Stray> all = new();
         private readonly System.Random dice = new();
         private int most;
+        private float quiet = 3f;
 
         public int Count => all.FindAll(one => one.Picture.enabled).Count;
 
@@ -75,7 +76,7 @@ namespace FantasyMerchant.Pawprint
         /// <summary>In winter the whole street moves up to the stove.</summary>
         private static Vector2 Home(int i) => SeaNow.Winter && PawHarbor.Live.Air < PawAir.Grey ? new Vector2(-18f, -20.6f) : Homes[i % Homes.Length];
 
-        private static readonly Vector2[] Homes = { new(-22f, -8f), new(18f, -7f), new(-13f, 18.8f), new(-10f, -27.4f), new(6f, 27.4f), new(14f, 6.6f), new(-29f, 14.6f), new(-20f, -19.6f), new(24.4f, 6.4f), new(-8f, -6.2f) };
+        private static readonly Vector2[] Homes = { new(-22f, -8f), new(18f, -7f), new(12f, -24.4f), new(33f, -19.6f), new(-13f, 18.8f), new(-10f, -27.4f), new(6f, 27.4f), new(14f, 6.6f), new(-29f, 14.6f), new(-20f, -19.6f), new(24.4f, 6.4f), new(-8f, -6.2f) };
 
         private void Add()
         {
@@ -146,6 +147,20 @@ namespace FantasyMerchant.Pawprint
                 Move(one, dt, feet);
                 Paint(one);
             }
+            if ((quiet -= dt) <= 0f && !town.Telling) Mischief(feet);
+        }
+
+        /// <summary>Now and then one of them has something to say, and now and then something falls over. Whoever sleeps is quiet.</summary>
+        private void Mischief(Vector2 feet)
+        {
+            quiet = Between(4f, 10f);
+            var near = all.FindAll(one => one.Picture.enabled && one.Now != Doing.Sleep && (one.At - feet).sqrMagnitude < 90f);
+            if (near.Count == 0) return;
+            var who = near[dice.Next(near.Count)];
+            float voice = 1f + (who.Look % 5 - 2) * .05f;
+            int roll = dice.Next(100);
+            SoundHost.NoiseAt(who.Now == Doing.Chase || roll < 30 ? "paw_mrrp" : roll < 84 ? "paw_mew" + who.Look % 4 : roll < 94 ? "paw_giggle" : "paw_tumble", who.At, .8f, voice);
+            if (who.Now is Doing.Wash or Doing.Moon) who.Glad = Mathf.Max(who.Glad, 1.8f);
         }
 
         private void Move(Stray one, float dt, Vector2 feet)

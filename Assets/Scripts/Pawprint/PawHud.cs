@@ -18,6 +18,7 @@ namespace FantasyMerchant.Pawprint
         private Text goal, count, place, heard, head, name, line, asks;
         private Image sign, filled;
         private float shown = 99f, sounds, found;
+        private CanvasGroup fish, band;
         private string here;
 
         public string Goal => strip.gameObject.activeSelf ? goal.text : null;
@@ -45,14 +46,21 @@ namespace FantasyMerchant.Pawprint
             goal.horizontalOverflow = HorizontalWrapMode.Overflow;
             count = Label(strip.transform, "Count", "", 26, Gold, TextAnchor.MiddleRight);
             At(count, 786f, 10f, 92f, 44f);
-            place = Label(canvas.transform, "Place", "", 44, Cream, TextAnchor.MiddleCenter);
-            Top(place.rectTransform, -170f, 1400f, 70f);
+            fish = PawSkin.Frame(canvas.transform, "Fish", Skin.Plaque).gameObject.AddComponent<CanvasGroup>();
+            fish.blocksRaycasts = false;
+            Top((RectTransform)fish.transform, -150f, 420f, 80f);
+            place = Label(fish.transform, "Place", "", TitleText, Cream, TextAnchor.MiddleCenter);
+            Stretch(place.rectTransform, 78f, 6f, 86f, 6f);
             PixelUiInk.Shade(place);
+            PawBoards.Dress(gameObject);
             // What is heard is also written, and a find is held up for a moment; both also while the game waits.
             over = Overlay(transform, "Over", 30600);
-            heard = Label(over.transform, "Sound", "", 32, Cream, TextAnchor.MiddleCenter);
-            heard.rectTransform.sizeDelta = new Vector2(1500f, 60f);
-            heard.rectTransform.anchoredPosition = new Vector2(0f, -250f);
+            band = PawSkin.Frame(over.transform, "Band", "hud").gameObject.AddComponent<CanvasGroup>();
+            band.blocksRaycasts = false;
+            ((RectTransform)band.transform).anchoredPosition = new Vector2(0f, -286f);
+            heard = Label(band.transform, "Sound", "", 30, Cream, TextAnchor.MiddleCenter);
+            Stretch(heard.rectTransform);
+            heard.horizontalOverflow = HorizontalWrapMode.Overflow;
             PixelUiInk.Shade(heard);
             sign = PawSkin.Frame(over.transform, "Prompt", Skin.Night);
             sign.raycastTarget = false;
@@ -101,7 +109,8 @@ namespace FantasyMerchant.Pawprint
             if (here == name) return;
             here = name;
             place.text = name ?? "";
-            shown = 0f;
+            ((RectTransform)fish.transform).sizeDelta = new Vector2(Mathf.Max(420f, Mathf.Round((LanguageText.Wide(place) + 190f) * .5f) * 2f), 80f);
+            shown = string.IsNullOrEmpty(name) ? 99f : 0f;
         }
 
         /// <summary>What E does while the hero walks in a shadow or a dream; how far it has been held, from 0 to 1.</summary>
@@ -118,7 +127,11 @@ namespace FantasyMerchant.Pawprint
         public string Asked => sign.gameObject.activeSelf ? asks.text : null;
 
         /// <summary>A sound, or a word that somebody said, in the middle of the picture.</summary>
-        public void Sound(string words, float seconds = 2.4f) => (heard.text, sounds) = (words, seconds);
+        public void Sound(string words, float seconds = 2.4f)
+        {
+            (heard.text, sounds) = (words, seconds);
+            ((RectTransform)band.transform).sizeDelta = new Vector2(Mathf.Round((LanguageText.Wide(heard) + 72f) * .5f) * 2f, 64f);
+        }
 
         public void Hold(string title, string what, string said, Sprite picture, float seconds = 4.6f)
         {
@@ -138,9 +151,9 @@ namespace FantasyMerchant.Pawprint
             float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
             shown += dt;
             sounds -= dt;
-            heard.color = new Color(Cream.r, Cream.g, Cream.b, Mathf.Clamp01(sounds * 2f));
+            band.alpha = Mathf.Clamp01(sounds * 2f);
             if (found > 0f && !PearlTalk.IsOpen && (found -= dt) <= 0f) card.gameObject.SetActive(false);
-            place.color = new Color(Cream.r, Cream.g, Cream.b, Mathf.Clamp01(Mathf.Min(shown * 2.5f, 3.4f - shown)));
+            fish.alpha = Mathf.Clamp01(Mathf.Min(shown * 2.5f, 3.4f - shown));
         }
     }
 }

@@ -64,7 +64,7 @@ namespace FantasyMerchant.Pawprint
         // ---- in the town --------------------------------------------------------------------------------------------------------------------
 
         public const string TalkTo = "Talk to {0}", Pet = "Pet", Knock = "Knock", Look = "Look", Listen = "Listen", GoBack = "Ring for the boat", Enter = "Go in", Leave = "Go out", PickDew = "Pick up the word", LookDoor = "Look at the print",
-            RegisterSpot = "Read the Landing Register", Drawer = "Open the drawer", Drink = "Drink from the fountain", BackTitle = "Home by boat", BackAsk = "“Sit facing me. As always.”", BackRow = "At Amberlake", BackGo = "Row home", Stay = "Stay a little",
+            RegisterSpot = "Read the Landing Register", Drawer = "Open the drawer", Drink = "Drink from the fountain", RideWheel = "Ride the Whisker Wheel", RideRound = "Ride the swan", JoinDance = "Join the dance", Programme = "Read the board", FairStill = "[Nothing turns tonight. There is soot in every cup.]", BackTitle = "Home by boat", BackAsk = "“Sit facing me. As always.”", BackRow = "At Amberlake", BackGo = "Row home", Stay = "Stay a little",
             LastBoat = "[The harbor bell rings by itself. Oar has already cast off.]", Asleep = "[Smudge is asleep on the roof. One of his ears is not.]", MilkCold = "[Milk, cold and sweet. It does not get less.]", BottleFull = "[The bottle is full.]",
             ShutGrey = "[The stove is cold. Kettle is sitting in front of it, drying the same bowl again.]", ShutSoot = "[The scale is covered with a cloth. Biscuit is keeping watch over it.]", TallyShut = "[Nobody answers. Somebody inside turns a page.]",
             MoonSmall = "Moon with a sleeping cat", Sneeze = "[Achoo, somewhere in the fog.]", MeowAbove = "[Meow, from above.]", Purrs = "[It purrs.]", Silent = "[It is silent.]", Creak = "[Creak.]";
@@ -141,7 +141,7 @@ namespace FantasyMerchant.Pawprint
         /// <summary>What the houses are called, by the names of their rooms.</summary>
         public static readonly Dictionary<string, string> Rooms = new()
         {
-            ["tally"] = TallyHouse, ["exchange"] = Exchange, ["loft"] = LoftShop, ["kitchen"] = Galley, ["light"] = "Dry Lighthouse", ["sun"] = "The Sunny Parlour", ["moon"] = "The Moon Bedroom", ["garden"] = "The Glass Garden", ["wool"] = "The Yarn Library",
+            ["tally"] = TallyHouse, ["exchange"] = Exchange, ["loft"] = LoftShop, ["kitchen"] = Galley, ["light"] = "Dry Lighthouse", ["sun"] = "The Sunny Parlour", ["moon"] = "The Moon Bedroom", ["garden"] = "The Glass Garden", ["pearls"] = "The Pearl Tea Bar", ["wool"] = "The Yarn Library",
             ["bread"] = "The Warm Loaf", ["tower"] = "The Climbing House", ["box"] = "The Best Box", ["hulla"] = "Under the Red Boat", ["hullb"] = "Under the Green Boat", ["cup"] = "The Cupcake House", ["shells"] = "The Macaron House", ["ices"] = "The Ice Cream House",
             ["cake"] = "The Layer Cake House", ["cocoa"] = "The Éclair Bakery", ["flan"] = "The Caramel Bath", ["tea"] = "The Pouring Pot",
         };

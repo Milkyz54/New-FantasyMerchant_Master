@@ -21,6 +21,8 @@ namespace FantasyMerchant.Pawprint
         public Transform Whom { get; set; }
         /// <summary>What it looks at for as long as this is set.</summary>
         public Vector2? Look { get; set; }
+        /// <summary>How much farther than usual it sees, or nearer when it is below 0: a turn on the wheel, a ride, a dance.</summary>
+        public float Far { get; set; }
 
         public void Enter(Rect? inside)
         {
@@ -39,7 +41,7 @@ namespace FantasyMerchant.Pawprint
         {
             if (!view) view = Camera.main;
             // The camera takes a new size for the usual one, and lays the player's own zoom over it.
-            if (view) view.orthographicSize = Street;
+            if (view) view.orthographicSize = Street * (1f + .45f * Far);
         }
 
         private void LateUpdate()

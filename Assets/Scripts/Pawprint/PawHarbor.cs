@@ -48,6 +48,7 @@ namespace FantasyMerchant.Pawprint
         public PawTale Tale { get; private set; }
         public PawStrays Strays { get; private set; }
         public PawDrops Drops { get; private set; }
+        public PawFair Fair { get; private set; }
         public PawAir Air { get; private set; }
         /// <summary>The house the hero is in, or null in the streets.</summary>
         public PawRoom Room { get; private set; }
@@ -62,11 +63,27 @@ namespace FantasyMerchant.Pawprint
         /// <summary>What an ear would call the place.</summary>
         public string Part => PawWalker.Live is { Dreams: true } ? "dream" : Room == null ? null : Room.Warm ? "hearth" : "room";
         /// <summary>Something is told or on its way: the keys are the scene's.</summary>
-        public bool Telling => leaving || knocks || fade && fade.Moving || Wanders || Tale && Tale.Busy;
+        public bool Telling => leaving || knocks || fade && fade.Moving || Wanders || PawFair.Riding || Tale && Tale.Busy;
 
         /// <summary>It is always evening there, and the lanterns are lit. The later it gets, the deeper the blue.</summary>
-        public static Color Tint(float hour) => Live && Live.Room != null ? Color.white : Color.Lerp(new Color(1f, .97f, .97f), new Color(.80f, .82f, .97f), Mathf.InverseLerp(17f, 22.5f, hour));
-        public static float Dark(float hour) => Mathf.Lerp(.55f, .85f, Mathf.InverseLerp(17f, 22f, hour));
+        // Gold, then rose, then violet, and then a blue night in which the windows and the lamps are the brightest things there are.
+        private static readonly (float Hour, Color Tint, float Dark)[] Evening =
+        {
+            (0f, new Color(.60f, .66f, .98f), 1f), (5f, new Color(.66f, .70f, .98f), .95f), (6.5f, new Color(1f, .90f, .90f), .6f), (9f, new Color(1f, .98f, .95f), .45f), (15f, new Color(1.02f, .99f, .93f), .45f),
+            (17f, new Color(1.04f, .95f, .86f), .55f), (18.5f, new Color(1.02f, .86f, .82f), .7f), (20f, new Color(.84f, .77f, .97f), .85f), (21.5f, new Color(.64f, .69f, 1f), 1f), (24f, new Color(.60f, .66f, .98f), 1f),
+        };
+
+        private static (Color Tint, float Dark) At(float hour)
+        {
+            hour = Mathf.Repeat(hour, 24f);
+            int i = 1;
+            while (i < Evening.Length - 1 && hour > Evening[i].Hour) i++;
+            float k = Mathf.InverseLerp(Evening[i - 1].Hour, Evening[i].Hour, hour);
+            return (Color.Lerp(Evening[i - 1].Tint, Evening[i].Tint, k), Mathf.Lerp(Evening[i - 1].Dark, Evening[i].Dark, k));
+        }
+
+        public static Color Tint(float hour) => Live && Live.Room != null ? Color.white : At(hour).Tint;
+        public static float Dark(float hour) => At(hour).Dark;
 
         public TownFolk Who(string id) => folk.TryGetValue(id, out var one) && one.gameObject.activeSelf ? one : null;
         public PawBody Body(string id) => bodies.TryGetValue(id, out var one) ? one : null;
@@ -110,6 +127,8 @@ namespace FantasyMerchant.Pawprint
             Hud = PawHud.Build(transform);
             Strays = gameObject.AddComponent<PawStrays>();
             Drops = gameObject.AddComponent<PawDrops>();
+            Fair = gameObject.AddComponent<PawFair>();
+            gameObject.AddComponent<PawSky>();
             Tale = gameObject.AddComponent<PawTale>();
             fade = PearlFade.Build(transform);
             MiniMap.Guide = chart = new PawChart();
@@ -361,7 +380,7 @@ namespace FantasyMerchant.Pawprint
             Built.Step(Step, Beat, feet, PawWalker.Live ? PawWalker.Live.At : feet);
             Behind(PawWalker.Live ? PawWalker.Live.At : feet, dt);
             if (PawPeople.PartOf(SeaNow.Hour) != part && !Telling) Cast();
-            if (!hero || !SeaNow.Free || leaving) return;
+            if (!hero || !SeaNow.Free || leaving || PawFair.Riding) return;
             Arrive(feet);
             if (ShortcutKeys.Down(KeyCode.O)) PawPage.Show();
             if (SeaNow.Hour >= PawRules.LastRide || SeaNow.Danger) Home(true);

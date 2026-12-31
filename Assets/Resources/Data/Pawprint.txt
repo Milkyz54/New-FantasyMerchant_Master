@@ -414,6 +414,22 @@ sal: Then mine is the better bridge.
 = cap_6
 [You knock. The lid of the pot lifts a little, and sinks back.]
 
+= glass_0
+[You knock on the glass. Behind it a palm leaf waves back, and then a tail.]
+
+= act_0
+[A sheet with a wet paw print: “No music tonight. The air scratches in the throat.”]
+= act_1
+[Tonight: the Tail Dance. From six until ten, round the face in the middle. Whoever steps on a tail says sorry and dances on.]
+= act_2
+[Tonight: Jig plays the lyre. From six until ten. Purring along is allowed.]
+= act_3
+[Tonight: the Kitten Choir. Four voices, three of them on purpose. From six until ten.]
+= wheel_top
+[From up here the whole harbor looks like somebody asleep: a moon, a paw, a fish, and a ball of wool.]
+= wheel_winter
+[From up here the harbor is white, and every roof wears a cap that nobody has knitted.]
+
 = look_exchange
 [The scale is polished every evening. One pan is worn down into the shape of a sleeping cat.]
 = look_loft
@@ -452,6 +468,8 @@ sal: Then mine is the better bridge.
 [Éclairs, still warm. A note says “one each”. Somebody has added “every hour”.]
 = look_flan
 [The bath smells of caramel. A small duck floats on it and minds its own business.]
+= look_pearls
+[The kettle is full of black pearls. A sign says “one spoon each”. The spoon is as big as a bed.]
 = look_tea
 [The kettle hums over the fire. Every cup in this room is big enough to sleep in.]
 

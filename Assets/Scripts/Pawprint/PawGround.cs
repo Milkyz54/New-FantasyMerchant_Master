@@ -49,6 +49,8 @@ namespace FantasyMerchant.Pawprint
                 foreach (var list in new[] { PawMap.Houses, PawMap.Laid }) foreach (var one in list) Add(one.Art, one.At);
                 for (int i = 0; i < PawMap.Posts.Length; i++) Add(i == PawMap.Posts.Length - 1 ? "pp_post9" : "pp_post", PawMap.Posts[i]);
                 Add("pp_shop", PawMap.ShopCrate);
+                Add("pw_legs", PawMap.Wheel);
+                Add("pw_floor", PawMap.Carousel);
                 return inTheWay;
             }
         }

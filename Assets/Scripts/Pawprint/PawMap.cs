@@ -25,11 +25,16 @@ namespace FantasyMerchant.Pawprint
         /// <summary>This much of the shore is beach before the grass begins; on the small isles less.</summary>
         public const float Beach = 1.7f, Strand = .8f;
 
-        /// <summary>In the arms of the moon lies the print of a paw: rounds of land, x, y and half their breadth. The first three make the pad, the others are toes, and on every toe stands a house.</summary>
+        /// <summary>
+        /// In the arms of the moon lies what a moon would like for itself. First the print of a paw: rounds of land, x, y and half their breadth; three make the pad, four are toes, and on every
+        /// toe stands a house. Under it swims a fish, with a wheel, a stage and a carousel on its back, and after the fish rolls a ball of wool, on which are a playground and a house of glass.
+        /// </summary>
         public static readonly float[][] Isles =
         {
             new[] { 19f, -2.8f, 6.4f }, new[] { 14.7f, -6.2f, 4.7f }, new[] { 23.3f, -6.2f, 4.7f },
             new[] { 7.9f, 1.2f, 3.8f }, new[] { 13.8f, 8.2f, 3.8f }, new[] { 24.2f, 8.2f, 3.8f }, new[] { 30.1f, 1.2f, 3.8f },
+            new[] { 6.4f, -21f, 4.4f }, new[] { 10.8f, -21f, 5.4f }, new[] { 15.2f, -21f, 5.5f }, new[] { 19.6f, -20.9f, 4.8f }, new[] { 2.8f, -20.9f, 2.6f }, new[] { 1.1f, -18.9f, 2.1f }, new[] { 1.1f, -22.9f, 2.1f },
+            new[] { 33f, -17.4f, 6.3f },
         };
 
         /// <summary>The pool under the spout of the Pouring Pot, and the brook that leaves it for the bay: half the breadth, and then the points.</summary>
@@ -38,6 +43,9 @@ namespace FantasyMerchant.Pawprint
             new[] { 1.5f, 20.2f, -2.7f, 21.4f, -2.7f },
             new[] { .72f, 20.7f, -3.6f, 20.2f, -5.2f, 19.2f, -7.2f, 19f, -10.4f },
         };
+
+        /// <summary>So many of the boards are piers of oak; those after them are bridges of wafer and icing.</summary>
+        public const int Piers = 6;
 
         /// <summary>Boards on posts: from one point to another, x, y, x, y and half their breadth. The Fog Pier, the Nine Bell Walk, the Low Tide Steps, a small pier for whoever fishes.</summary>
         public static readonly float[][] Decks =
@@ -53,6 +61,8 @@ namespace FantasyMerchant.Pawprint
             new[] { 2f, -4.8f, 5.8f, -.6f, .9f }, new[] { 3.6f, 17.4f, 8.4f, 9.8f, .9f }, new[] { 8.4f, 9.8f, 11.4f, 6.9f, .9f },
             new[] { 10.7f, .5f, 12.2f, 5.6f, .85f }, new[] { 16.6f, 7.9f, 21.4f, 7.9f, .85f }, new[] { 26f, 5.7f, 27.3f, .3f, .85f },
             new[] { 9.9f, -1.6f, 12f, -3.8f, .85f }, new[] { 28.1f, -1.6f, 26f, -3.8f, .85f }, new[] { 17f, -7f, 20.6f, -7f, .85f },
+            // to the fish, from it to the wool, and home along its tail
+            new[] { 12.6f, -9.2f, 9.8f, -16.8f, .95f }, new[] { 22.9f, -21.8f, 28.3f, -19.6f, .95f }, new[] { 25.7f, -8.8f, 28.7f, -14.2f, .95f }, new[] { -.7f, -27.6f, 1.4f, -23.4f, .95f },
         };
 
         /// <summary>Paved ways: half their breadth, and then the points they go through.</summary>
@@ -83,10 +93,19 @@ namespace FantasyMerchant.Pawprint
             new[] { .5f, 12f, -3.8f, 13.6f, -6f, 17f, -7f }, new[] { .5f, 20.6f, -7f, 24.4f, -6f, 26f, -3.8f },
             new[] { .5f, 5.8f, -.6f, 7.9f, .1f, 9.9f, -1.6f }, new[] { .5f, 7.9f, .1f, 10.7f, .5f }, new[] { .5f, 11.4f, 6.9f, 13.4f, 6.9f, 16.6f, 7.9f }, new[] { .5f, 12.2f, 5.6f, 13.4f, 6.9f },
             new[] { .5f, 21.4f, 7.9f, 24.2f, 6.8f, 26f, 5.7f }, new[] { .5f, 27.3f, .3f, 30.1f, .1f, 28.1f, -1.6f },
+            // over the fish and round the wool
+            new[] { .55f, 13.6f, -6f, 12.6f, -9.2f }, new[] { .6f, 9.8f, -16.8f, 9.6f, -19f, 10.6f, -21.4f }, new[] { .6f, 1.4f, -23.4f, 3.4f, -22.4f, 7f, -22.2f, 10.4f, -22.2f }, new[] { .6f, 17.4f, -22.4f, 20.4f, -22.9f, 22.9f, -21.8f },
+            new[] { .5f, -.7f, -27.6f, -1.7f, -28.7f, -1.6f, -30.8f }, new[] { .55f, 24.4f, -6f, 25.7f, -8.8f },
+            new[] { .5f, 28.7f, -14.2f, 28.7f, -16.4f, 29.4f, -18.4f, 31.4f, -19.6f, 34f, -19.4f, 36.4f, -17.8f }, new[] { .5f, 28.3f, -19.6f, 30.2f, -19.4f }, new[] { .5f, 33.9f, -15.3f, 33.6f, -17.2f, 33.8f, -19.4f }, new[] { .5f, 31.4f, -19.6f, 32.2f, -21.4f, 34.4f, -22f },
         };
 
         /// <summary>The paved square, how far it reaches sideways and how far up and down.</summary>
         public static readonly Vector2 Square = new(-22.6f, -4.4f), SquareSize = new(6.1f, 5.1f);
+
+        /// <summary>The plaza on the back of the fish, where something is on every evening: its middle, and how far it reaches.</summary>
+        public static readonly Vector2 Plaza = new(13.9f, -21.9f), PlazaSize = new(4.1f, 2.5f);
+        /// <summary>What turns, and the stage: where the middle of the foot of each of them is.</summary>
+        public static readonly Vector2 Wheel = new(5f, -20.1f), Carousel = new(20.2f, -19.8f), Stage = new(13.9f, -18.7f);
 
         /// <summary>The wall between the lower and the upper town: its rim is at a + b sin(c x + d) + e sin(f x), and it is this high.</summary>
         public static readonly float[] Rim = { 12.3f, .34f, .33f, 1f, .16f, .9f };
@@ -111,6 +130,7 @@ namespace FantasyMerchant.Pawprint
             new("ph_boat0", -13.8f, -22.6f), new("ph_boat1", -9.2f, -24.8f), new("ph_boat2", -4.7f, -26.9f), new("ph_boat3", -17.6f, 26.6f),
             new("ph_boat2", -21.4f, -26.6f), new("ph_boat3", -17f, -29.8f), new("ph_boat0", -11.4f, -32.4f), new("ph_boat1", -6.4f, -33.8f),
             new("ph_cap0", 7.9f, 1.4f), new("ph_cap1", 13.4f, 8.4f), new("ph_cap2", 24.4f, 8.4f), new("ph_cap3", 30.1f, 1.4f), new("ph_cap4", -14.6f, 30.4f), new("ph_cap5", 19.3f, 28.9f),
+            new("ph_glass", 33.9f, -14.8f),
         };
 
         /// <summary>A door one can go in at: the number of its house (-1 for the pavilion under the Pouring Pot), the room behind it, and what is told when one knocks.</summary>
@@ -126,9 +146,9 @@ namespace FantasyMerchant.Pawprint
         public static readonly Door[] Doors =
         {
             new(0, "tally"), new(1, "exchange"), new(2, "loft"), new(3, "kitchen"), new(4, "light"),
-            new(5, "sun", "house_0"), new(8, "moon", "house_0"), new(9, "garden", "house_0"), new(11, "wool", "house_0"), new(6, "bread", "house_1"), new(7, "tower", "house_2"), new(10, "box", "house_3"),
+            new(5, "sun", "house_0"), new(8, "moon", "house_0"), new(9, "pearls", "house_0"), new(11, "wool", "house_0"), new(6, "bread", "house_1"), new(7, "tower", "house_2"), new(10, "box", "house_3"),
             new(12, "hulla", "house_4"), new(13, "hullb", "house_5"), new(14, "hulla", "house_6"), new(15, "hullb", "house_7"), new(16, "hulla", "house_7"), new(17, "hullb", "house_4"), new(18, "hulla", "house_6"), new(19, "hullb", "house_5"),
-            new(20, "cup", "cap_0"), new(21, "shells", "cap_1"), new(22, "ices", "cap_2"), new(23, "cake", "cap_3"), new(24, "cocoa", "cap_4"), new(25, "flan", "cap_5"), new(-1, "tea", "cap_6"),
+            new(20, "cup", "cap_0"), new(21, "shells", "cap_1"), new(22, "ices", "cap_2"), new(23, "cake", "cap_3"), new(24, "cocoa", "cap_4"), new(25, "flan", "cap_5"), new(-1, "tea", "cap_6"), new(26, "garden", "glass_0"),
         };
 
         /// <summary>The three of the eight boats that grow faint when everybody has chosen for themselves.</summary>
@@ -137,11 +157,11 @@ namespace FantasyMerchant.Pawprint
         /// <summary>What stands about: lamps, benches, stalls, trees, beds. What begins with pt_flat lies in the lawn, and one walks over it.</summary>
         public static readonly PearlThing[] Laid =
         {
-            new("pp_fountain", -22.6f, -5.2f, 5f), new("pp_harborbell", 1f, -3.4f), new("pp_height", -11.4f, 13.9f), new("pp_shed", -32.6f, -8.6f), new("pp_mill", -24.6f, 24.2f, 6f), new("pt_gate", -22.6f, -14.2f), new("pt_statue0", -6.4f, 31.9f), new("pt_statue1", -15.9f, -8.8f), new("pt_statue2", 24.6f, -7.4f), new("pt_statue3", 16.8f, 24.5f), new("pt_statue4", -28.7f, 3f), new("pt_teapot", 15.4f, -1.9f), new("pt_signpost", -18.4f, 12.3f),
+            new("pp_fountain", -22.6f, -5.2f, 13f), new("pp_harborbell", 1f, -3.4f), new("pp_height", -11.4f, 13.9f), new("pp_shed", -32.6f, -8.6f), new("pp_mill", -24.6f, 24.2f, 6f), new("pt_gate", -22.6f, -14.2f), new("pt_statue0", -6.4f, 31.9f), new("pt_statue1", -15.9f, -8.8f), new("pt_statue2", 24.6f, -7.4f), new("pt_statue3", 16.8f, 24.5f), new("pt_statue4", -28.7f, 3f), new("pt_teapot", 15.4f, -1.9f), new("pt_signpost", -18.4f, 12.3f),
             new("pp_rack", -25.2f, -22f),
             // lamps
             new("pp_yarn0", -28.4f, 0.4f), new("pp_yarn0", -17f, -9.4f), new("pp_yarn0", -24.6f, 14.2f), new("pp_yarn0", -4.9f, 21.6f), new("pp_yarn0", 15f, 25.9f), new("pp_yarn0", -7.2f, -27.3f), new("pp_yarn0", -8.6f, -4.5f),
-            new("pp_yarn1", -16.9f, 0.3f), new("pp_yarn1", -25.4f, -12.2f), new("pp_yarn1", -17.7f, 16.1f), new("pp_yarn1", 1.5f, 24.2f), new("pp_yarn1", 21f, 23.2f), new("pp_yarn1", -2f, -29.2f), new("pp_yarn1", -3.6f, -4.5f),
+            new("pp_yarn1", -16.9f, 0.3f), new("pp_yarn1", -25.4f, -12.2f), new("pp_yarn1", -17.7f, 16.1f), new("pp_yarn1", 1.5f, 24.2f), new("pp_yarn1", 21f, 23.2f), new("pp_yarn1", -3f, -28.6f), new("pp_yarn1", -3.6f, -4.5f),
             new("pp_yarn2", -28.3f, -9.3f), new("pp_yarn2", -20.2f, -16.4f), new("pp_yarn2", -11f, 18.8f), new("pp_yarn2", 8.2f, 26f), new("pp_yarn2", -32.6f, 1.4f), new("pp_yarn2", -11.8f, -25.4f), new("pp_yarn2", -13.4f, -4.5f),
             // to sit, to sell, to play
             new("pp_bench", -26.8f, -8.3f), new("pp_bench", -18.4f, -8.3f), new("pp_bench", -7.4f, 19.2f), new("pp_bench", 6f, 24.8f), new("pp_bench", -10f, -21.8f), new("pt_stall1", 15.6f, 28.2f), new("pt_stall2", -27.6f, -9.6f), new("pt_stall0", 0.6f, -29.4f), new("pt_scratch", -29.6f, -7.6f), new("pt_scratch", -2.5f, 30.6f), new("pt_washing", -13.4f, 24.8f), new("pt_washing", -24.5f, -28.6f),
@@ -160,20 +180,26 @@ namespace FantasyMerchant.Pawprint
             new("pt_lolly0", 12.4f, -5.4f), new("pt_lolly1", 23.9f, -4.6f), new("pt_lolly2", 16.6f, 6.8f), new("pt_lolly0", 21.7f, 6.7f), new("pt_lolly1", 6.7f, -1.7f), new("pt_lolly2", 32.4f, .2f), new("pt_lolly0", 17.4f, -9.2f), new("pt_donut", 14.4f, -7f), new("pt_gums", 13.6f, -9.6f), new("pt_gums", 23.6f, -9.7f), new("pt_gums", 24.6f, 5.2f),
             new("pt_cane", 5f, .7f), new("pt_cane", 16.2f, -7.8f), new("pt_cane", 22f, -7.9f), new("pt_cane", 13.6f, 5.4f), new("pt_cane", 26.4f, 7f), new("pt_cane", 28.2f, -.9f), new("pp_bench", 22.9f, -8.4f), new("pt_scratch", 24.2f, 5.6f),
             new("pp_hydra0", 13.2f, -3.4f), new("pp_hydra1", 24.6f, -4.8f), new("pp_hydra2", 5.8f, 3.2f), new("pp_hydra1", 16f, 9.4f), new("pp_hydra0", 32.6f, -.4f), new("pt_bush0", 10.9f, -5.8f), new("pt_bush1", 27.2f, 7.6f), new("pt_clip0", 29.4f, -1.8f), new("pt_clip1", 21.8f, 6.4f),
+            // the fish
+            new("pw_stage", 13.9f, -18.7f), new("pw_balloons", 9f, -23.3f, 2.4f), new("pw_balloons", 18.4f, -24.2f, 2.2f), new("pw_parasol0", 10.8f, -25.2f), new("pw_parasol1", 17.2f, -25.3f), new("pw_board", 10.6f, -18.9f), new("pw_tunnel", 5f, -24.2f), new("pt_lolly0", 3.2f, -23.9f), new("pt_lolly2", 23.3f, -18.8f), new("pt_lolly1", 18f, -17.3f), new("pt_cane", 8.6f, -18.4f), new("pt_cane", 17.2f, -18.9f), new("pt_cane", 21.6f, -24.4f), new("pt_gums", 7.6f, -25f), new("pt_gums", 19.8f, -25.1f),
+            new("pt_tree1", 1.1f, -18.2f), new("pt_tree3", 23.2f, -19.8f), new("pt_birch", .3f, -22.6f), new("pt_tree1", 14f, -16.6f), new("pt_bush1", 12f, -16.6f), new("pt_bush0", 16.6f, -16.6f), new("pp_hydra0", 2.4f, -18.6f), new("pp_hydra1", 22f, -17.6f), new("pp_hydra2", 20f, -16.9f), new("pp_bench", 14f, -25.6f), new("pt_topfish", 7.6f, -23.9f),
+            // the wool
+            new("pw_slide", 30.6f, -17.4f), new("pw_swing", 35.6f, -18.4f, 6f), new("pw_seesaw", 31f, -22f, 3f), new("pw_yarn", 38.1f, -17f), new("pt_tree1", 29.2f, -13.2f), new("pt_fishtree", 38f, -19.8f), new("pt_tree0", 38.2f, -13.9f), new("pt_lolly0", 30.2f, -15.4f), new("pt_lolly1", 37.6f, -20.9f), new("pt_topcat", 27.7f, -17.9f), new("pp_bench", 33.3f, -22.9f), new("pp_hydra0", 27.7f, -16f), new("pt_bush1", 35.6f, -22.4f), new("pt_cane", 32.2f, -15.6f), new("pt_cane", 35.6f, -15.6f),
             // flat in the lawn
+            new("pw_sandbox", 35.7f, -20.7f), new("pw_picnic", 6.9f, -17.9f), new("pt_flatbloom0", 2.6f, -23.2f), new("pt_flatbloom1", 19.2f, -17.6f), new("pt_flatbloom2", 9.8f, -25.2f), new("pt_flatbloom0", 30f, -23f), new("pt_flatbloom1", 28f, -18.8f), new("pt_flatbloom2", 32.4f, -18.4f), new("pt_flatfern", 38.2f, -18.4f), new("pt_flatpaw", 6.9f, -17.6f),
             new("pt_flatpaw", -14.9f, 27.9f), new("pt_flatpaw", 14.8f, -8.2f), new("pt_flatbloom0", 25.4f, -8.6f), new("pt_flatbloom1", 17.2f, -6f), new("pt_flatbloom2", 21.4f, -5.7f), new("pt_flatbloom0", 7.2f, -1.6f), new("pt_flatbloom1", 24.4f, 5.4f), new("pt_flatbloom2", 14f, 5.4f), new("pt_flatbloom1", 31.4f, -1.5f), new("pt_flatfern", 22f, -8f), new("pt_flatmoon", 27.6f, -5.2f), new("pt_flatmoon", -20.8f, 14.2f), new("pt_flatmoon", -7.4f, 33.6f), new("pt_flatbloom0", -30.2f, 8.2f), new("pt_flatbloom0", -24.4f, -9.9f), new("pt_flatbloom0", -1f, 29.6f), new("pt_flatbloom0", -9.4f, 17.2f), new("pt_flatbloom0", 13.4f, 33f), new("pt_flatbloom0", -16.2f, -9.6f), new("pt_flatbloom0", -19.4f, 20.9f), new("pt_flatbloom1", -33.8f, -1.4f), new("pt_flatbloom1", -28f, 13.6f), new("pt_flatbloom1", 1.8f, 31.8f), new("pt_flatbloom1", -4.2f, 20.3f), new("pt_flatbloom1", 19f, 24f), new("pt_flatbloom1", -12.6f, -15.9f), new("pt_flatbloom1", -2f, -26.8f), new("pt_flatbloom2", -27.8f, 7.6f), new("pt_flatbloom2", -19f, 12.9f), new("pt_flatbloom2", -4.6f, 33.6f), new("pt_flatbloom2", 6.2f, 31.6f), new("pt_flatbloom2", -31.8f, 10f), new("pt_flatbloom2", -15.6f, -31.8f), new("pt_flatbloom2", -9.4f, -29.6f), new("pt_flatfern", -33.4f, 5.6f), new("pt_flatfern", -25.8f, 19.8f), new("pt_flatfern", -9.8f, 30.6f), new("pt_flatfern", -3.8f, -31.9f), new("pt_flatfern", 16.6f, 30.8f), new("pt_flatfern", -34.4f, -6.4f),
         };
 
         /// <summary>What floats on the bay and on the sea round the island.</summary>
         public static readonly PearlThing[] Afloat =
         {
-            new("pt_ship", -3.4f, 6.4f, .9f), new("pt_dinghy0", -5.8f, 13f, .8f), new("pt_dinghy1", 21.6f, -18.8f, .9f), new("pt_dinghy2", 22.4f, 14.6f, .8f), new("pt_dinghy1", -39.4f, 13.6f, .8f), new("pt_dinghy0", 5f, 40.4f, .9f),
-            new("pt_buoy", 36.4f, -6.4f), new("pt_buoy", 29f, -15.6f), new("pt_buoy", -41.4f, -9f), new("pt_buoy", 12f, 40.6f),
-            new("pt_float", -8f, -1.6f), new("pt_float", -6.6f, -11.4f), new("pt_float", -.4f, .4f), new("pt_float", 1.2f, 10.6f), new("pt_float", 6.6f, -13.4f), new("pt_float", 1.4f, -24f), new("pt_float", 14.2f, -25.2f), new("pt_float", 18.6f, -14.6f), new("pt_float", 28.4f, -11.2f), new("pt_float", 34.8f, 6.8f), new("pt_float", 19f, 13.8f), new("pt_float", 9.6f, 17.4f), new("pt_float", -9.4f, 8.6f), new("pt_float", -10.6f, -14f), new("pt_float", 10.4f, 5f), new("pt_float", 8f, -6f),
+            new("pt_ship", -3.4f, 6.4f, .9f), new("pt_dinghy0", -5.8f, 13f, .8f), new("pt_dinghy1", 19.8f, -13.4f, .9f), new("pt_dinghy2", 22.4f, 14.6f, .8f), new("pt_dinghy1", -39.4f, 13.6f, .8f), new("pt_dinghy0", 5f, 40.4f, .9f),
+            new("pt_buoy", 36.4f, -6.4f), new("pt_buoy", 41.4f, -11f), new("pt_buoy", -41.4f, -9f), new("pt_buoy", 12f, 40.6f),
+            new("pt_float", -8f, -1.6f), new("pt_float", -6.6f, -11.4f), new("pt_float", -.4f, .4f), new("pt_float", 1.2f, 10.6f), new("pt_float", 6.6f, -13.4f), new("pt_float", -4.2f, -21.8f), new("pt_float", 14f, -28.2f), new("pt_float", 15.6f, -13.6f), new("pt_float", 31f, -9.4f), new("pt_float", 24.8f, -16f), new("pt_float", 6f, -27.4f), new("pt_float", 25f, -24.6f), new("pt_float", 34.8f, 6.8f), new("pt_float", 19f, 13.8f), new("pt_float", 9.6f, 17.4f), new("pt_float", -9.4f, 8.6f), new("pt_float", -10.6f, -14f), new("pt_float", 10.4f, 5f), new("pt_float", 8f, -6f),
         };
 
-        /// <summary>The moon has its place in the bay, south of the paw.</summary>
-        public static readonly Vector2 MoonOnWater = new(8.6f, -18.6f);
+        /// <summary>The moon has its place in the bay, between the pier and the tail of the fish.</summary>
+        public static readonly Vector2 MoonOnWater = new(-4.6f, -14.2f);
 
         /// <summary>Strings of fish lanterns: where the line begins, where it ends, and how many hang on it.</summary>
         public static readonly (Vector2 From, Vector2 To, int Fish)[] Strings =
@@ -181,6 +207,7 @@ namespace FantasyMerchant.Pawprint
             (new(-27.9f, 3.4f), new(-25.6f, 6.6f), 2), (new(-19.6f, 6.6f), new(-17.3f, 3.4f), 2), (new(-13f, -1.4f), new(-8.2f, -1.4f), 4), (new(-8.2f, -1.4f), new(-3.2f, -1.4f), 4), (new(-3.2f, -1.4f), new(.4f, -.8f), 3),
             (new(-24.1f, 17.3f), new(-17.3f, 19.2f), 5), (new(-17.3f, 19.2f), new(-10.6f, 21.9f), 5), (new(-10.6f, 21.9f), new(-4.5f, 24.7f), 5), (new(-4.5f, 24.7f), new(1.9f, 27.3f), 5), (new(1.9f, 27.3f), new(8.6f, 29.1f), 5), (new(8.6f, 29.1f), new(15.4f, 29f), 5), (new(15.4f, 29f), new(21.4f, 26.3f), 5),
             (new(-11.4f, -22.3f), new(-6.8f, -24.2f), 4), (new(-6.8f, -24.2f), new(-1.6f, -26.1f), 4), (new(-24.4f, -10.5f), new(-20f, -13.3f), 3),
+            (new(9.2f, -21.4f), new(13.9f, -19.6f), 4), (new(13.9f, -19.6f), new(18.6f, -21.4f), 4),
         };
 
         /// <summary>Stones in the shape of a paw, from the pier to the kitchen. Each lights up for whoever steps on it.</summary>
@@ -252,7 +279,7 @@ namespace FantasyMerchant.Pawprint
         {
             if (Boards(at) > 0f) return PawUnder.Wood;
             Vector2 from = (at - Square) / SquareSize;
-            if (from.sqrMagnitude < 1f || Along(at, Streets) > 0f || Mathf.Abs(Wall(at)) < 2f && Mathf.Abs(at.y - RimAt(at.x) + WallHeight * .5f) < WallHeight * .6f) return PawUnder.Stone;
+            if (from.sqrMagnitude < 1f || ((at - Plaza) / PlazaSize).sqrMagnitude < 1f || Along(at, Streets) > 0f || Mathf.Abs(Wall(at)) < 2f && Mathf.Abs(at.y - RimAt(at.x) + WallHeight * .5f) < WallHeight * .6f) return PawUnder.Stone;
             return Shore(at) < (Moon(at) > 0f ? Beach : Strand) || Along(at, Lanes) > 0f ? PawUnder.Sand : PawUnder.Grass;
         }
 
@@ -260,6 +287,7 @@ namespace FantasyMerchant.Pawprint
         {
             ("Fog Pier", Arrival), ("Sprat Exchange", Exchange), ("Net Loft", Loft), ("Kettle’s Galley", Kitchen), ("Tally House", Tally), ("Nine Bell Walk", new Vector2(9f, -32.6f)),
             ("Dry Lighthouse", Light), ("Kitten Stairs", Stairs), ("Upturned Boats", new Vector2(-10.6f, -27.8f)), ("Low Tide Steps", Steps), ("The Toe Beans", new Vector2(19f, -5.8f)),
+            ("Whisker Wheel", Wheel), ("Tail-Up Plaza", Plaza), ("Merry-Meow-Round", Carousel), ("Yarn Ball Park", new Vector2(33f, -20f)),
         };
     }
 }

@@ -226,7 +226,7 @@ namespace FantasyMerchant.Pawprint
                 bool had = (Log.naps & 1 << NapOf(who)) != 0;
                 rows.Add((had ? PawWords.NapAgain : string.Format(PawWords.Nap, PawRules.NapPrice), Skin.Plum, () => PawNaps.Begin(NapOf(who)), had || Log.tokens >= PawRules.NapPrice));
             }
-            Paper(PawPeople.Called(who), 660f, 214f + rows.Count * 80f + 78f);
+            Paper(PawPeople.Called(who), 660f, 214f + rows.Count * 80f + 104f);
             At(Frame(Sheet, "Pane", Skin.Slot), 40f, 58f, 128f, 128f);
             Show(Sheet, PawPeople.Face(who, ""), 46f, 64f, 116f, 116f, 2);
             Write(PawWords.Knots, 196f, 64f, 200f, 40f, 24, InkSoft);

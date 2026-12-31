@@ -69,7 +69,7 @@ namespace FantasyMerchant.Pawprint
         public static PawPlace Place(string who, int part) => Places[who][Mathf.Clamp(part, 0, 2)];
 
         /// <summary>Those who sleep somewhere high: where they are seen, while one talks to them from below.</summary>
-        public static Vector2? Bed(string who, int part) => who switch { Thimble => PawMap.Houses[4].At + new Vector2(0f, 6.3f), Smudge when part == 0 => new Vector2(-32.4f, -7.1f), _ => null };
+        public static Vector2? Bed(string who, int part) => who switch { Thimble => PawMap.Houses[4].At + new Vector2(0f, 6.4f), Smudge when part == 0 => new Vector2(-32.4f, -7.1f), _ => null };
 
         // ---- what they like -------------------------------------------------------------------------------------------------------------
 

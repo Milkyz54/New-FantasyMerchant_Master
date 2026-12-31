@@ -119,8 +119,9 @@ namespace FantasyMerchant.World
             Vector3 middle = cam.transform.position;
             var sight = new Rect((Vector2)middle - view * .5f, view);
             if (!weather) weather = gameObject.AddComponent<WorldWeather>();
-            weather.Step(sight, place == Place.Outdoors, 1f - DarknessAt(hour), atOnce);
-            if (place == Place.Outdoors)
+            WorldWeather.Look? own = place == Place.Harbor ? Pawprint.PawSky.Tonight : null;
+            weather.Step(sight, place == Place.Outdoors || own.HasValue, own.HasValue ? 1f - .6f * Darkness : 1f - DarknessAt(hour), atOnce, own);
+            if (place == Place.Outdoors || own.HasValue)
             {
                 tint *= weather.Tint;
                 Darkness = Mathf.Clamp01(Darkness + weather.Dark);
@@ -181,7 +182,7 @@ namespace FantasyMerchant.World
                 m.at += (m.drift + new Vector2(Mathf.Sin(m.age * 1.7f + i), Mathf.Cos(m.age * 1.3f + i)) * .18f) * Time.deltaTime;
                 float fade = Mathf.Sin(Mathf.PI * Mathf.Clamp01(m.age / m.life));
                 bool night = Darkness > .5f;
-                Color tone = place == Place.Deep ? new Color(.66f, 1f, .96f) : place == Place.Dungeon ? DungeonFloorScenery.Spark : place == Place.Indoors ? new Color(1f, .85f, .6f) : night ? new Color(.78f, 1f, .35f) : new Color(1f, .95f, .70f);
+                Color tone = place == Place.Deep ? new Color(.66f, 1f, .96f) : place == Place.Dungeon ? DungeonFloorScenery.Spark : place == Place.Indoors ? new Color(1f, .85f, .6f) : place == Place.Harbor && WorldWeather.Winter > .5f ? new Color(.86f, .95f, 1f) : night ? new Color(.78f, 1f, .35f) : new Color(1f, .95f, .70f);
                 float blink = night && place == Place.Outdoors ? Mathf.Clamp01(Mathf.Sin(m.age * 3f + i) + .35f) : 1f;
                 tone.a = (weather ? 1f - Mathf.Max(weather.Now.rain, weather.Now.snow) : 1f) * fade * blink * (place == Place.Indoors ? .22f : place == Place.Deep ? .5f : place == Place.Dungeon ? .85f : night ? .95f : .42f);
                 m.dot.enabled = true;

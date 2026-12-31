@@ -26,6 +26,7 @@ namespace FantasyMerchant.Pawprint
         private RectTransform stage;
         private readonly List<Actor> things = new();
         private Text says, asks;
+        private Image strip;
         private Transform numbers;
         private bool asked;
 
@@ -85,11 +86,14 @@ namespace FantasyMerchant.Pawprint
             says = Label(Page, "Says", "", 34, Cream, TextAnchor.MiddleCenter);
             Low(says.rectTransform, 118f, 1500f, 70f);
             PixelUiInk.Shade(says);
-            asks = Label(Page, "Asks", "", 26, CreamSoft, TextAnchor.MiddleCenter);
-            Low(asks.rectTransform, 50f, 1500f, 50f);
+            strip = PawSkin.Frame(Page, "Strip", "hud");
+            strip.raycastTarget = false;
+            asks = Label(Page, "Asks", "", 26, Cream, TextAnchor.MiddleCenter);
+            Low(asks.rectTransform, 40f, 1500f, 60f);
             PixelUiInk.Shade(asks);
             string key = nap switch { 0 => "A", 1 or 2 => "E", 4 => "A / D", 5 => "W", _ => "" }, what = nap switch { 0 => PawWords.NapSlide, 1 => PawWords.NapRow, 2 => PawWords.NapKnot, 3 => PawWords.NapCount, 4 => PawWords.NapMatch, _ => PawWords.NapLook };
             asks.text = (key.Length > 0 ? ShortcutKeys.Labels(key) + "   " : "") + GameLanguage.Say(what) + "      " + GameLanguage.Say(PawWords.NapSkip);
+            Low(strip.rectTransform, 40f, Mathf.Round((LanguageText.Wide(asks) + 80f) * .5f) * 2f, 60f);
             SoundHost.Noise("paw_purr", .5f, .8f);
             wait = 1.2f;
         }
@@ -107,6 +111,7 @@ namespace FantasyMerchant.Pawprint
             over = 0f;
             says.text = PawWords.NapEnds[nap];
             asks.text = "";
+            strip.enabled = false;
             SoundHost.Noise("paw_dew_truth", .5f, .8f);
         }
 

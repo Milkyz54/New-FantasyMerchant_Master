@@ -107,6 +107,7 @@ namespace FantasyMerchant.Pearlmere
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, 0f);
             rt.anchoredPosition = new Vector2(0f, SeaHud.Low);
             rt.sizeDelta = new Vector2(Wide, High);
+            if (paw) Pawprint.PawSkin.Ears(box.transform, Wide, High);
             (leftFrame, left) = Place(box.transform, "Guest", 14f);
             (rightFrame, right) = Place(box.transform, "Hero", Wide - 214f);
             speaker = Label(box.transform, "Who", "", HeadText, Gold);
@@ -141,11 +142,12 @@ namespace FantasyMerchant.Pearlmere
             image.enabled = sprite;
             if (!sprite) return;
             image.sprite = sprite;
-            float w = sprite.rect.width * Dots, h = sprite.rect.height * Dots, room = 184f;
+            int dots = cat ? Dots / 2 : Dots;                    // cats are painted larger for a talk than people are
+            float w = sprite.rect.width * dots, h = sprite.rect.height * dots, room = 184f;
             var rt = At(image, 0f, 0f, w, h);
-            // Tall people from the hat down, small ones on the ground, and cats by their faces, whatever grows on their heads.
+            // Tall ones from the hat down, small ones on the ground.
             rt.pivot = new Vector2(sprite.pivot.x / sprite.rect.width, 1f);
-            rt.anchoredPosition = new Vector2(room * .5f, h < room || cat ? h - room : -4f);
+            rt.anchoredPosition = new Vector2(room * .5f, h < room ? h - room : -4f);
             rt.localScale = new Vector3(faceLeft ? -1f : 1f, 1f, 1f);
             image.color = speaks ? Color.white : Away;
         }
