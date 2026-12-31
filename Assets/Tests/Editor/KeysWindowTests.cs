@@ -81,6 +81,7 @@ namespace FantasyMerchant.Tests.Editor
             ["Return"] = "goes on in a story, as Space does", ["KeypadEnter"] = "the same",
             ["Delete"] = "puts a piece of furniture away, as the right click does", ["Backspace"] = "the same",
             ["U"] = "the old bench, which is switched off where the new one stands",
+            ["LeftArrow"] = "the same as A at the nine bells, and the line on the page says so", ["UpArrow"] = "the same as W there", ["RightArrow"] = "the same as D there",
         };
 
         private static readonly Dictionary<string, string> Written = new() { ["Escape"] = "Esc", ["PageUp"] = "PgUp", ["PageDown"] = "PgDn" };

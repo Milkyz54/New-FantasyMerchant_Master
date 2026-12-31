@@ -45,14 +45,16 @@ namespace FantasyMerchant.House
         }
 
         /// <summary>Hung from the ceiling or on the wall: nobody bumps into it, and things may stand under it.</summary>
-        public static bool Hangs(string itemId) => Overhead(itemId) || Is(itemId, "FEST_") || Is(itemId, "WIN_") || Is(itemId, "SHELF_02") || Is(itemId, "TIDE_08") || Is(itemId, "TIDE_09");
+        public static bool Hangs(string itemId) => Overhead(itemId) || Is(itemId, "FEST_") || Is(itemId, "WIN_") || Is(itemId, "SHELF_02") || Is(itemId, "TIDE_08") || Is(itemId, "TIDE_09")
+            || Is(itemId, "PAW_07") || Is(itemId, "PAW_08") || Is(itemId, "PAW_09") || Is(itemId, "PAW_13") || Is(itemId, "PAW_16") || Is(itemId, "PAW_19");
 
         private static bool Overhead(string itemId) => Is(itemId, "CLAMP_") || Is(itemId, "VASE_07") || Is(itemId, "PLANT_08");
 
         /// <summary>Small enough to stand on a table: televisions without legs, table lamps, vases, little pots, the microwave.</summary>
         public static bool IsSmall(string itemId) =>
             (Is(itemId, "TV_") && !Is(itemId, "TV_04")) || Is(itemId, "DLAMP_") || (Is(itemId, "VASE_") && !Hangs(itemId))
-            || Is(itemId, "PLANT_01") || Is(itemId, "PLANT_07") || Is(itemId, "OVEN_04") || Is(itemId, "OVEN_06") || Is(itemId, "STAT_07") || Is(itemId, "TIDE_06");
+            || Is(itemId, "PLANT_01") || Is(itemId, "PLANT_07") || Is(itemId, "OVEN_04") || Is(itemId, "OVEN_06") || Is(itemId, "STAT_07") || Is(itemId, "TIDE_06")
+            || Is(itemId, "PAW_01") || Is(itemId, "PAW_06") || Is(itemId, "PAW_10") || Is(itemId, "PAW_11") || Is(itemId, "PAW_12") || Is(itemId, "PAW_14") || Is(itemId, "PAW_17") || Is(itemId, "PAW_18");
 
         public static bool IsTable(string itemId) => Is(itemId, "TVTABLE_") || Is(itemId, "DTABLE_") || Is(itemId, "KITCHEN_");
 
@@ -77,7 +79,7 @@ namespace FantasyMerchant.House
         public static bool IsSurface(string itemId) => Is(itemId, "FLOOR_") || Is(itemId, "WALL_");
 
         /// <summary>Lies on the floor to be walked on, and other things may stand on it.</summary>
-        public static bool IsRug(string itemId) => Is(itemId, "TIDE_03");
+        public static bool IsRug(string itemId) => Is(itemId, "TIDE_03") || Is(itemId, "PAW_04");
 
         /// <summary>The ground a piece takes up when its marker is put here. Its foot is half a unit below the marker, as it is drawn.</summary>
         public static Rect Footprint(string itemId, Vector2 marker)

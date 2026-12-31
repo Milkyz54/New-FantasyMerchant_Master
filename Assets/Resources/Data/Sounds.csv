@@ -244,3 +244,49 @@ ink_sigh,noise,0.50,1.5008,"Ink sighs, at length"
 fleet_gun,noise,0.78,1.6101,A gun that has been fired by the book
 fleet_hit,noise,0.74,1.3203,Overdue: the rest of the day is stamped
 fleet_off,noise,0.60,1.2396,Different district
+paw_town,tune,0.58,110.7692,Pawprint Harbor
+paw_dream,tune,0.58,60.0000,The dream under the harbor
+paw_names,piece,0.85,12.0000,The names come home and the ninth bell rings
+paw_sight,piece,0.85,11.5000,The fog opens
+paw_carousel,piece,0.80,17.1429,The Merry-Meow-Round
+paw_ride,piece,0.78,13.8462,Up with the Whisker Wheel
+paw_dance,piece,0.80,6.9565,The Tail Dance
+paw_still,air,0.42,30.0000,Still water under old planks
+paw_bell_1,noise,0.62,1.0537,Bell 1 of the harbor
+paw_bell_2,noise,0.62,1.1478,Bell 2 of the harbor
+paw_bell_3,noise,0.62,1.0949,Bell 3 of the harbor
+paw_bell_4,noise,0.62,1.1904,Bell 4 of the harbor
+paw_bell_5,noise,0.62,1.1053,Bell 5 of the harbor
+paw_bell_6,noise,0.62,1.0927,Bell 6 of the harbor
+paw_bell_7,noise,0.62,1.0397,Bell 7 of the harbor
+paw_bell_8,noise,0.62,1.0554,Bell 8 of the harbor
+paw_bell_9,noise,0.74,2.1871,The ninth bell
+paw_bell_harbor,noise,0.62,1.4642,The bell on the pier
+paw_creak,noise,0.50,0.6341,A plank gives a little
+paw_dew_born,noise,0.46,0.5542,A drop forms in the fog
+paw_dew_pick,noise,0.52,0.5852,A drop is caught
+paw_dew_truth,noise,0.56,0.9500,Two drops belong together
+paw_dew_bounce,noise,0.46,0.1845,Two drops do not
+paw_purr,noise,0.60,2.0000,A cat is content
+paw_stamp,noise,0.66,0.1173,A paw is put on paper
+paw_stamp_breaks,noise,0.72,1.0581,The stamp breaks in two
+paw_knock,noise,0.58,0.4052,"Knuckles, or paws, on wood"
+paw_jump,noise,0.42,0.2793,"Up on a crate, down again"
+paw_mew0,noise,0.44,0.3000,A kitten wants something
+paw_mew1,noise,0.44,0.2400,Another one wants it as well
+paw_mew2,noise,0.44,0.4400,It was not me
+paw_mew3,noise,0.44,0.3400,Somebody is very pleased with themselves
+paw_mrrp,noise,0.46,0.3400,Mrrp?
+paw_giggle,noise,0.46,0.7790,Kittens giggle
+paw_tumble,noise,0.46,1.5433,Something has fallen over. Nobody has been near it
+paw_lyre,noise,0.44,0.7832,One string of the lyre
+paw_clap,noise,0.46,1.5001,Soft paws clap
+paw_poof,noise,0.50,0.8328,"Sugar goes up, and somebody is gone"
+paw_guide,noise,0.52,0.9558,"Small, brave, and it has to sneeze"
+paw_shadow,noise,0.60,1.4000,Something without a face
+paw_water,noise,0.50,0.9049,Water closes over something small
+paw_box,noise,0.52,0.4483,A cardboard box is pushed
+paw_token,noise,0.52,0.2844,Sprat tokens on the scale
+paw_lamp,noise,0.50,0.5036,The lamp on the pier goes out
+paw_oars,noise,0.50,1.0049,One stroke of the oars
+paw_step,noise,0.40,0.0877,A wet paw on a plank

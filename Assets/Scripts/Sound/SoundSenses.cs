@@ -53,6 +53,7 @@ namespace FantasyMerchant.Sounds
                 Cascades(ForestHillLayoutRules.Land, ForestHillLayoutRules.Falls);
             }
             else if (scene == "LakeZone") Cascades(LakeHillLayoutRules.Land, LakeHillLayoutRules.Falls);
+            else if (scene == Pawprint.PawHarbor.Scene) { falls.Add(Pawprint.PawMap.Pool); far.Add(14f); }
         }
 
         private void Cascades(WorldTerraces land, Vector2[] drops)
@@ -88,7 +89,7 @@ namespace FantasyMerchant.Sounds
             if (clock) Scene.Hour = clock.Hour + clock.Minute / 60f;
             Scene.InHouse = Scene.Name == "Main" && HouseInteriorManager.Instance && HouseInteriorManager.Instance.IsInsideHouse;
             Scene.Floor = Scene.Dungeon && DungeonSystem.Instance ? DungeonSystem.Instance.CurrentFloor : 0;
-            Scene.Part = Pearlmere.PearlCity.Live ? Pearlmere.PearlCity.Live.Part : Sea.SeaFleet.Live && Sea.SeaFleet.Live.Near ? "fleet" : null;
+            Scene.Part = Pearlmere.PearlCity.Live ? Pearlmere.PearlCity.Live.Part : Pawprint.PawHarbor.Live ? Pawprint.PawHarbor.Live.Part : Sea.SeaFleet.Live && Sea.SeaFleet.Live.Near ? "fleet" : null;
             Scene.BossMet = false;
             foreach (BossMeeting meeting in Object.FindObjectsByType<BossMeeting>(FindObjectsSortMode.None)) Scene.BossMet |= meeting.Met && Stands(meeting);
             Scene.RaidBoss = Scene.Name is "CityIndoor" or "Main" && Object.FindFirstObjectByType<RaidBossEnemy>() is { RemainingHp: > 0f };

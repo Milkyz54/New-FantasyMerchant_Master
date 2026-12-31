@@ -58,6 +58,7 @@ namespace FantasyMerchant.Sounds
             if (now.Dungeon) return Stone;
             if (now.Name == "Barn") return Grass;                               // straw
             if (now.Name == "Pearlmere") return Pearlmere.PearlMap.Paved(at) ? Stone : Sand;
+            if (now.Name == "PawprintHarbor") return at.y > 60f ? Wood : Pawprint.PawMap.Under(at) switch { Pawprint.PawUnder.Grass => Grass, Pawprint.PawUnder.Stone => Stone, Pawprint.PawUnder.Sand => Sand, _ => Wood };
             if (!now.Outdoors) return now.InHouse || now.Shop ? Wood : null;
             bool plank = false, lane = false, sand = false;
             switch (now.Name)

@@ -48,6 +48,8 @@ always arrives straight in front of the gate they came through (`ZoneReturnAncho
 | LakeZone | Nerissa beside the pier (`PearlPier`), 15:00-20:00 after the first visit | (15.4, -5.2) | Pearlmere |
 | Pearlmere | the Stair of Air (`StairOfAir`), until 23:00 | (36.5, 4.6) | OpenSea beside the boat, or LakeZone at (17.4, -5) |
 | Pearlmere | Nerissa brings everybody home at 23:00 (`PearlTravel.Home`) | anywhere in the city | Main, in front of the house (-1.5, -1.8) |
+| LakeZone | the lamp on the pier (`PawPier`), 15:00-19:00 on a day with paw prints | (12, -4.2) | PawprintHarbor |
+| PawprintHarbor | the harbor bell, or Oar at 23:00 (`PawHarbor`) | beside the landing | LakeZone at (11.4, -5) |
 
 After moving a gate run `grounds.py` and `maps.py` in `Doc/Dev/PixelArt`, so that the road and the small map follow it.
 

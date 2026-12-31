@@ -1,0 +1,754 @@
+// Everything that is said in Pawprint Harbor. "= name" begins a talk. A line is "who: words" or "who mood: words" (glad, sad, calm), [ ... ] is told.
+// "? words" is an answer to choose; the lines set in below it follow on it; "> again" asks once more. Doc/Dev/Languages/words/Pawprint.txt has the other languages.
+// The little one is "kitten" until he says his own name himself, and "nib" from then on. Nobody may use the name before he does.
+
+= c0_print
+[Small wet prints come up out of the lake, one step after another. The last one stops at the edge of a new plank. It is a little paler than the others.]
+you: These start at the water.
+you: Straight out of the lake. So why step over this one?
+
+= c0_plank
+[The pale plank creaks for so long that a whole flock of birds leaves.]
+you: Oh. That is why.
+
+= c0_board
+[The light goes out. A cat with one eye rows out of the mist and backs the boat up to the pier as if it were easy.]
+oar: Put out your light. I can’t find you with it on.
+you: I just did.
+oar: Up this way. Mind the plank that shouts.
+you: I know that one.
+oar: I know you know. I heard it from the middle of the lake.
+you: Where are we going?
+oar: Somewhere you can only reach when you can’t see it.
+oar: Sit facing me. Nobody watches the town on the way in.
+oar: Don’t look. Listen.
+
+= board_again
+oar: Most things start at the water. In you get.
+oar: Don’t look. Listen.
+
+= oar_wrong
+oar: That’s water talking. Try again.
+
+= oar_picks
+oar: This way. Your ears are still wearing shoes.
+
+= oar_perfect
+oar glad: You heard all of it. Something followed you aboard.
+
+= c1_tansy
+[The mist opens. Fish of orange light come first, then the houses under them. The roof of the nearest one twitches an ear.]
+tansy: Welcome. Please leave no marks you don’t mean.
+[A very small cat comes running and arrives out of breath beside your shoe.]
+kitten glad: You’re new! I’m... hold on.
+kitten: You sell things? Then you must be good at remembering customers.
+you: If they come often.
+kitten glad: Good. I will come every day. My name is...
+[His tail stays up. His mouth is still smiling. He tries once more, and nothing comes out.]
+kitten sad: I had one this morning. It was short. I think it was mine.
+you: What shall I call you while you look for it?
+kitten: Anything that sounds like dinner. But quietly, or they all come.
+
+= hello_biscuit
+biscuit: Biscuit, Master of Scales. Fish first, numbers after.
+biscuit: Six, seven, eight. Lovely number. We stop there.
+
+= hello_purl
+purl: Third time this week. Same hole.
+you: Who keeps tearing it?
+purl: Something with teeth and no manners. Mind the thread.
+
+= hello_kettle
+kettle: Eat first. Forgetting is worse hungry.
+[She fills a small bowl before the seaweed goes into the pot. She sets it on a folded cloth in front of an empty chair, and turns its ear to the left.]
+you: Is somebody sitting here?
+kettle: Taken, dear.
+you: By whom?
+kettle: That bowl is taken. I just don’t know by whom.
+kettle sad: If I remembered, I would have dragged them here while it was hot.
+
+= hello_smudge
+smudge: What? It’s ink. Mostly.
+smudge: You did not see me. I was not here. I am very good at both.
+
+= hello_sal
+sal: You came on a Tuesday.
+pepper: They came on the pier.
+sal: Both, then.
+
+= hello_thimble
+[The lighthouse has no light. There is a lilac cat asleep where it used to be.]
+thimble: Zz... ships that way... no... other way...
+
+= hello_oar
+oar: Boat’s here when you are. Back before eleven, or I come and get you.
+
+= hello_tansy
+tansy: The Tally House keeps the book of arrivals. Everyone who came is in it.
+tansy: It is a quiet job. I do most of it at night.
+
+= hello_kitten
+kitten glad: You remembered to come back! Or I remembered you. One of us is very good.
+
+= c1_bells
+you: Eight bells. Nine posts.
+biscuit: Eight posts. That one is a stick.
+[He says it quickly, and he does not look at the stick.]
+
+= c1_doors
+[A print on the first door. A print on the second one. The same tilt. The same gap. In both there is the same tiny notch, down to the splinter.]
+you: No paw lands the same way twice.
+
+= c1_bye
+kitten: Next time, if I forget that we met, how will you know it is me?
+you: Try to sell me something.
+kitten: What?
+you: We will think of that when we meet.
+
+= c2_shop
+[The kitten sits behind a crate. One shell stands on it. He taps a sign with a crooked paw scratched into it.]
+kitten glad: We are open. Today I am selling the seat next to me.
+you: How much is it?
+kitten: You have to sit here until I get up.
+? Sit down
+  [He leans on your arm and is asleep at once. After a while you move. One eye opens.]
+  kitten: Another loss for the shop.
+? Maybe later
+  kitten: It is the last one in stock. I am only saying.
+
+= shop_again
+kitten glad: One seat left. It is the same one.
+? Sit down
+  [He leans on your arm. The shell is warm from the lantern. Nothing else happens, and it takes a while.]
+  kitten: Another loss for the shop.
+? Not now
+  kitten: I will keep it for you. I have no other customers.
+
+= c2_smudge
+smudge: Yes, I’m filthy. Ask who I’m filthy for.
+smudge: Want to follow me? Keep up, and keep low.
+[He puts a paw on your shadow and pulls. It comes loose at the shoes.]
+you: My shadow has ears.
+smudge: Borrowed. Return it dry.
+
+= walk_a2
+[Behind the fish rack somebody is grumbling over a needle.]
+purl: My net smells of ink. Every morning. Ink!
+
+= walk_a3
+[On the roof below, Smudge takes a corner of the net between his teeth. It tears. He folds the piece neatly and carries it off.]
+[There is ink in the knots. Someone has been wiping.]
+
+= walk_a4
+smudge: Stand on that one. Hear anything?
+[Your own wet print purrs, very softly. The one of ink says nothing. Its edge is still and cold.]
+you: Nothing. It’s cold.
+smudge: Now you know why I’m tired.
+
+= c2_end
+smudge: Wipe too hard and the wood comes off. Too softly, and it is still there tomorrow.
+you: Why don’t you tell anybody?
+smudge: I did. In the morning they asked me who I was.
+[He hides the dirty paw under his belly and holds out the clean one for your shadow.]
+smudge: Dry. Good. Next time I will lend you the side that jumps better.
+
+= c3_tansy
+tansy: You may read it. Kindly don’t add to it.
+[Some of the pages have a rim of salt. In the column of arrivals there is a print in every row. The column of returns is clean, even where the paper is almost worn through.]
+you: Everyone arrived. Nobody left.
+tansy: A harbor with no one due is only water.
+you: And those who don’t come back? What does a harbor do about them?
+tansy: We leave a light on.
+you: And if nobody is missing?
+[She moves her cup away from the edge of the table. Then she moves it back to where it was.]
+tansy sad: I remember one night when we could see the far shore. So far that we saw every window.
+
+= c3_drawer
+[A handle of dark wood in the drawer. It is worn where a paw would hold it. It is warm.]
+[There are two hollows in it. One is small. The other one is not.]
+
+= c3_sal
+sal: She counts us at night.
+sal: It was after the third bell.
+
+= c3_pepper
+pepper: No, at night she counts us.
+pepper: It was behind the Tally House. She isn’t lying. Neither am I.
+
+= c3_thimble
+thimble: Zz... the fog was thinning... someone had to be expected...
+
+= c3_same
+[The smallest shop of the harbor has moved in front of the kitchen. The kitten puts a shell into your hand, so that you have something to be the shop with.]
+kitten: The same as always, please.
+you: But we have only just opened.
+kitten: Then open yesterday as well.
+? No seaweed, and the ear of the bowl to the left
+  [Kettle’s ladle stops in the air.]
+? Let me ask the cook first
+  [Kettle fills the small bowl before the seaweed goes in. She sets it on the folded cloth and turns its ear to the left.]
+kitten glad: You remembered me.
+kettle sad: Eh... did I turn it that way myself?
+[A spoon knocks against the rim of the pot. Kettle holds on to her apron for a moment. Then she bends down and folds the cloth once more, so that it is higher. Now he can eat without standing on two legs.]
+
+= c3_bowl
+[There are two small teeth marks on the ear of the bowl. They fit the little gap that shows when he smiles.]
+
+= c3_oar
+oar: I’ve never carried a passenger in that book.
+
+= c4_smudge
+smudge: Want your shadow with paws again? Look behind you this time.
+
+= walk_b1
+[You look back. Your own prints follow you. One of them is crooked, where you stepped round a ball of yarn. You try again, and it is crooked the other way.]
+smudge: Your print. Look at it. Crooked and yours.
+you: The others are all straight.
+smudge: If I want to know who came this way, I look where they changed their mind.
+
+= walk_b2
+[Seven rows of prints in the sand behind the Tally House. The first row is crooked from end to end. In the last one every print is the same.]
+thimble: Zz... she practised on the sand... for a week...
+
+= walk_b3
+[On the ninth post there is a scratch that is older than the others. The dust in it has long taken the colour of the wood. At its foot grows a small weed, the kind that Tansy wears.]
+[Her name was here. She scratched it out first.]
+
+= walk_b4
+[Your print is warm, and it purrs. The print of the stamp is cold, and it is silent.]
+[The third one is large. Most of it lies under the water. You put your foot in it.]
+[Water spills into the print.]
+
+= c4_tansy
+tansy: If you know, you know why the fog is still here.
+tansy: The night the fog opened, they all came to me, with their little ones in their arms. I had no time to clear away the cups.
+you: And the night after?
+tansy sad: They brought the cups back, and put them at my door one by one. Nobody could remember what we had talked about.
+tansy: A kitten cannot sign. So I did the careful thing.
+you: Did you ask them? Did you ask him?
+tansy sad: They would have said yes to me. That is why I didn’t.
+
+= c4_oar
+[Oar is waiting. He is in no hurry.]
+oar: I can row both ways, in case you were wondering.
+you: Then why do you always sit with your back to the town?
+oar: If I turned round now, I would let you off to hug them one more time.
+
+= c5_circle
+[All the cats of the town have lain down in a ring around Tansy. There is a gap in it, just wide enough for one person. The kitten pushes his crate over, so that your shoes stay out of the water.]
+tansy: I am very tired. Will you wake me gently?
+
+= dream_1
+small: I could see everything. So could everyone.
+small: I liked it when we saw the other side. Until I knew that the other side saw me.
+
+= dream_2
+small: I remember theirs so they needn’t.
+small: If I remember them all, everybody can sleep.
+you: And who remembers yours?
+[The topmost step seems about to answer. But the small grey cat has to yawn first.]
+
+= dream_3
+[A very small cat sits on a crate below the ninth bell. The gate behind her is open, and the harbor is empty.]
+small: Is it the boat?
+? Sit down beside her
+  [You shake your head. She moves over and gives you half of the crate.]
+  small: Then stay until it isn’t.
+? Ring the bell
+  [She looks up.]
+  small: Oh. It still works.
+  [She moves over and gives you half of the crate.]
+
+= dream_3_paid
+you: I know what the seat costs.
+
+= c5_stamp
+tansy: You have hands. Keep us hidden.
+kitten: Don’t tell me my name. Wait. I’m finding it.
+you: Why?
+kitten: I want to introduce myself to you. Just once.
+
+= end_break
+you: I won’t hold it. Neither should you.
+tansy: Then look at us while we can be seen.
+[The wood gives way with a small, ordinary sound. The fog grows so thin that the roofs show from far away.]
+[The light is bright enough to see that some cats were hiding under a table.]
+[Sal and Pepper pack everything they own into one face cloth.]
+sal: We leave in the morning.
+pepper: We leave from the pier.
+sal: This time we mean the same thing, don’t we?
+pepper: I hope so. I packed only once.
+
+= end_choose
+you: Ask them. All of them. I’ll wait.
+[Tansy puts the ink on the floor and lays out clean paper. Then she sits down far enough away that a kitten can walk past her.]
+[Real paws, not all at once. One cat lifts a paw, dips it, and wipes it on the curtain instead.]
+tansy: Little one. Would you like to be expected?
+kitten: Yes. But if I am late one day, will you eat without me?
+kettle glad: Of course. I can warm it up again.
+
+= end_keep
+you: I’ll keep it. I won’t promise to use it.
+tansy: That is more than I managed.
+[The stamp lies between the pages of your journal. It is still warm.]
+
+= end_later
+[You close the register. Tansy puts the stamp back into the drawer. The kitten pulls his crate out of the ring and makes way for you.]
+oar: Sit facing me on the way back, as always.
+you: Afraid I might remember the way?
+oar: No. I row all day. I like somebody to talk to.
+
+= keep_ask
+tansy: Give it back?
+? Not yet
+  tansy: It is in good hands. They are hands.
+? Let us talk about it again
+  tansy: Then sit down. I am awake this time.
+
+= later_ask
+tansy: The book is still open.
+? Let us decide tonight
+  tansy: Then sit down.
+? Another night
+  tansy: It has waited longer than that.
+
+= keep_night
+kitten: Do you know my name today?
+? Still looking together
+  kitten glad: Good. Then you have to come back.
+? What shall I call you today?
+  kitten glad: Today it is enough if you call me the owner of the shop.
+[He moves over on the crate.]
+
+= final
+[Kettle fills the small bowl. Her paw is about to stop over the seaweed, as it does every night. This time she pushes the cup over to him.]
+kettle: Seaweed today, little one?
+kitten: No, thank you.
+[She puts the cup away and turns the ear of the bowl to the left. With one paw he turns it back to the middle.]
+kitten glad: I can hold it with both hands now.
+kettle: Eh? When did you grow up?
+[He walks round the crate, stops in front of you, sticks out his chest and takes a breath. It is the sentence he began on the first evening.]
+kitten glad: Hello. My name is Nib.
+nib: And you?
+[HERO]
+nib glad: Hm. Could you say that once more? I want to remember my first customer.
+
+= final_named
+[You say your name. The soup boils over at the same moment.]
+
+= final_whisper
+[You bend down and whisper it into his ear. The soup boils over at the same moment.]
+
+= box_first
+[A dry cardboard box stands under the shelter. Inside the lid somebody has drawn a plank with its mouth open.]
+
+= letter_1
+[I sold two seats today. One for me, and one in case you come.]
+[Below it is a drawing of one round cat who takes up almost the whole bench.]
+
+= letter_2
+[The cook wants to know whether soup gets cold quickly on your side. If it does, I will send you some steam.]
+[The page fogs over. It smells of fish.]
+
+= letter_3
+[I dreamed that you called me. I ran so fast that I woke up before I heard what you said.]
+
+= letter_3_named
+[I dreamed that somebody called my name three times. I heard it the first time. But I wanted to hear it again.]
+
+= letter_4
+[If you come before the shop opens, just sit down and wait. This time the loss is mine.]
+
+= after_rain
+[He stands on his crate, beside a post with lines scratched into it.]
+kitten glad: I slept for forty days. I am this much taller!
+you: Try getting off the crate first?
+kitten: The shop is closed, sir.
+
+= after_print
+[One tiny print on the pale plank. When you stand on it, it purrs, and the warmth runs outwards in rings. The plank does not creak any more.]
+
+= after_cloth
+[A small folded cloth is tucked in under the plank. It is the kind one puts under a bowl.]
+you: Someone mended the pier. The way back must not want to wake anybody.
+
+= shelter_fog
+sal: Mine is the better sun.
+pepper: It is a bridge.
+sal: Then mine is the better bridge.
+
+= shelter_clear
+[Sal draws the arc of the sun into the sand and looks at you. Pepper draws a bridge right beside it. The two pictures fit together.]
+
+= house_0
+[You knock. The two round windows blink, one after the other.]
+= house_1
+[The loaf-shaped house breathes out. A ring of smoke comes from its tail.]
+= house_2
+[Three cats look out, one on every floor. The one at the top pretends to be a pillow.]
+= house_3
+[The lid opens. Somebody small looks at you. The lid closes.]
+= house_4
+[Snoring. The whole boat goes up a little, and down a little.]
+= house_5
+[Behind the door somebody moves a chair, and moves it back.]
+= house_6
+[A tail lies across the doorstep. It is not attached to anybody you can see.]
+= house_7
+[A sign on the door: Back soon. The paw print under it is dry.]
+= house_faded
+[The window with the cat’s eye blinks slowly. Inside, somebody pulls out a chair for a guest.]
+
+= cap_0
+[You knock. The cherry on the roof wobbles. Somebody inside licks a spoon.]
+= cap_1
+[You knock. The house squeaks like something that is too pretty to be eaten.]
+= cap_2
+[You knock. A cold little breath comes out under the door.]
+= cap_3
+[You knock. All three floors answer “Come in” at once.]
+= cap_4
+[You knock. The long house wags its tail, as far as a house can.]
+= cap_5
+[You knock. The whole house jiggles for a while.]
+= cap_6
+[You knock. The lid of the pot lifts a little, and sinks back.]
+
+= glass_0
+[You knock on the glass. Behind it a palm leaf waves back, and then a tail.]
+
+= act_0
+[A sheet with a wet paw print: “The air scratches. Nobody sings or jumps tonight. The shadows play.”]
+= act_1
+[Tonight: the Tail Dance. From six until ten, round the face in the middle. Whoever steps on a tail says sorry and dances on.]
+= act_2
+[Tonight: Jig plays the lyre. From six until ten. Purring along is allowed.]
+= act_3
+[Tonight: the Kitten Choir. Four voices, three of them on purpose. From six until ten.]
+= act_4
+[Tonight: Somersaults. One hoop, two balls, no net. From six until ten.]
+= act_5
+[Tonight: the Flying Sweets. Whatever falls down is eaten at once. From six until ten.]
+= act_6
+[Tonight: the Two Jars. One cat goes in, another comes out. Nobody knows how, least of all the cats. From six until ten.]
+= act_7
+[Tonight: the Shadow Play of the cat who wanted the moon. From six until ten.]
+= act_week
+[Below it, in smaller paws: a new show every evening. After seven evenings it begins again.]
+= show_begins
+[A small bell. The show begins on the plaza of the fish.]
+= wheel_top
+[From up here the whole harbor looks like somebody asleep: a moon, a paw, a fish, and a ball of wool.]
+= wheel_winter
+[From up here the harbor is white, and every roof wears a cap that nobody has knitted.]
+
+= look_exchange
+[The scale is polished every evening. One pan is worn down into the shape of a sleeping cat.]
+= look_loft
+[There is a tail woven into the cloth on the loom. Nobody remembers whose idea it was.]
+= look_kitchen
+[The stove looks like Kettle when somebody lifts the lid too early.]
+= look_light
+[Through the telescope you can see the whole harbor, and a cat who waves because it has seen you first.]
+= look_sun
+[The fire crackles. The clock on the mantelpiece has stopped at “nap”.]
+= look_moon
+[The bed is still warm. The pillow has two hollows, one for each ear.]
+= look_garden
+[Goldfish. They look up every time a whisker touches the water.]
+= look_wool
+[A book about knots lies open. Somebody has fallen asleep on the last page and left some fur there.]
+= look_bread
+[The oven purrs. The loaves have ears, and all of them are listening.]
+= look_tower
+[Scratches all the way up. The highest one has a small flag.]
+= look_box
+[A fireplace, drawn with crayons. It is surprisingly warm.]
+= look_hulla
+[Two bowls on the table. One says “mine”. The other says “also mine”.]
+= look_hullb
+[A map of the bay. Every good place to sleep is marked, and nothing else.]
+= look_cup
+[The mantelpiece is made of gingerbread. One corner is missing, and nobody has seen anything.]
+= look_shells
+[Macarons, piled up to the ceiling. The lowest one is a cushion. You hope.]
+= look_ices
+[Six kinds. The labels say “fish”, “also fish” and “not fish, sorry”.]
+= look_cake
+[A birthday cake. Nobody here knows their birthday, so there is one every evening.]
+= look_cocoa
+[Éclairs, still warm. A note says “one each”. Somebody has added “every hour”.]
+= look_flan
+[The bath smells of caramel. A small duck floats on it and minds its own business.]
+= look_pearls
+[The kettle is full of black pearls. A sign says “one spoon each”. The spoon is as big as a bed.]
+= look_tea
+[The kettle hums over the fire. Every cup in this room is big enough to sleep in.]
+
+= r_fisher_1
+r_fisher: I throw the small ones back. They throw themselves back at me.
+= r_fisher_2
+r_fisher: The bay is quiet tonight. Fish hate that.
+= r_fisher_3
+r_fisher glad: Marina. Imagine that. All this time I was fishing under somebody else’s name.
+= r_yarner_1
+r_yarner: Red yarn for coming, blue yarn for staying. I never have enough blue.
+= r_yarner_2
+r_yarner: Careful, that end is attached to three cats.
+= r_yarner_3
+r_yarner glad: I am Henriette. I knitted it into a scarf, so that it stays.
+= r_grocer_1
+r_grocer: Fresh turnips! Nobody buys them. They are cats.
+= r_grocer_2
+r_grocer: The pumpkins are for sitting on. Small ones for small cats.
+= r_grocer_3
+r_grocer glad: Bertram. Now that is a name for somebody with good cabbage.
+= r_post_1
+r_post: No letters tonight. I deliver the envelopes anyway. Everybody likes an envelope.
+= r_post_2
+r_post: The street is easy. It’s the name above it that nobody can read.
+= r_post_3
+r_post glad: The first letter I ever got begins with “Dear Felix”. I wrote it myself.
+= r_gran_1
+r_gran: Sit down, little one. You look like somebody who forgets supper.
+= r_gran_2
+r_gran: I forgot what my grandchildren are called. So I say “sweetheart”, and all of them come.
+= r_gran_3
+r_gran glad: Rosalind, dear. But Grandma will do.
+= r_watch_1
+r_watch: All is well, and it is late. Or early. The fog won’t say.
+= r_watch_2
+r_watch: I count the lamps. If one is missing, I am usually carrying it.
+= r_watch_3
+r_watch glad: Edmund, of the night watch. All is well. This time I mean it.
+= r_garden_1
+r_garden: The lollipops come up by themselves. It’s the daisies that need talking to.
+= r_garden_2
+r_garden: Mind the paw prints in the lawn. They are planted.
+= r_garden_3
+r_garden glad: I was Daphne all along. The flowers knew. They are bad at keeping secrets.
+= r_fiddler_1
+r_fiddler: I know half a song. If you find the other half, hum it.
+= r_fiddler_2
+r_fiddler: They dance when I play, and they dance when I stop. I try not to think about it.
+= r_fiddler_3
+r_fiddler glad: The song was about somebody called Jasper. That’s me!
+= r_miller_1
+r_miller: The mill turns when it likes. I only take the credit.
+= r_miller_2
+r_miller: Flour on white fur. Nobody ever sees how hard I work.
+= r_miller_3
+r_miller glad: Gustav. As heavy as a sack of flour. I like it.
+= r_painter_1
+r_painter: I paint the fog. It is nearly done. I only need more white.
+= r_painter_2
+r_painter: Hold still. No, not you. The teapot.
+= r_painter_3
+r_painter glad: Look, I signed one! “Celeste”. It takes up half of the picture.
+= r_kid0_1
+r_kid0: I licked the house. Just once. It’s not real sugar.
+= r_kid0_2
+r_kid0 glad: I’m on a toe bean! Nobody can catch me on a toe bean!
+= r_kid0_3
+r_kid0 glad: I’m Theo! Theo, Theo, Theo!
+= r_kid1_1
+r_kid1: Crumb licked the house twice.
+= r_kid1_2
+r_kid1: When I’m big, I’ll live in the ice cream one. When I’m small, too.
+= r_kid1_3
+r_kid1 glad: I’m Mimi. I was Mimi the whole time, and nobody told me!
+
+= story_tansy
+tansy: I borrowed this name from a weed. It never asked for it back.
+= story_smudge
+smudge: I wipe one door a night. She makes three.
+= story_biscuit
+biscuit: I counted nine once. Then I counted eight forever.
+= story_purl
+purl: If I stop mending, I start hearing the bell.
+= story_kettle
+kettle: I cook it the way he liked. I forgot who liked it.
+= story_kitten
+kitten: I practise saying “me”. It’s the one I kept.
+= story_oar
+oar: Look back once and you start rowing back.
+= story_sal
+sal: We forgot one day each.
+pepper: Not the same one.
+= story_thimble
+thimble: Zz... I was the light... then I got comfortable...
+
+= day_tansy_n
+tansy: Mind the wet boards.
+= day_tansy_p
+tansy: The fog tastes of smoke.
+= day_tansy_w
+tansy: A good night to be hard to find.
+= day_tansy_e
+tansy: I sleep now. Badly, but I do.
+= day_smudge_n
+smudge: What? It’s ink. Mostly.
+= day_smudge_p
+smudge: Soot on top of ink. Lovely.
+= day_smudge_w
+smudge: Too cold to be suspicious.
+= day_smudge_e
+smudge: I washed. Don’t stare.
+= day_biscuit_n
+biscuit: Fish first, numbers after.
+= day_biscuit_p
+biscuit: I can’t weigh a fish that smells grey.
+= day_biscuit_w
+biscuit: Fat fish, thin fog. No, other way.
+= day_biscuit_e
+biscuit: Nine. I said it. I’m fine.
+= day_purl_n
+purl: Don’t lean on the net.
+= day_purl_p
+purl: The thread breaks in this air.
+= day_purl_w
+purl: Stiff paws. Slow knots.
+= day_purl_e
+purl: Nothing to mend. Strange feeling.
+= day_kettle_n
+kettle: Sit anywhere but there.
+= day_kettle_p
+kettle: Stove’s cold. Fish is wrong.
+= day_kettle_w
+kettle: Second bowl is on the house.
+= day_kettle_e
+kettle: He finished his bowl today.
+= day_kitten_n
+kitten: Guess my name! Wrong ones count too.
+= day_kitten_p
+kitten: My nose is full of fog.
+= day_kitten_w
+kitten: I slept on three cats.
+= day_kitten_e
+nib glad: Nib. I say it to the shell every morning. The shell is a good listener.
+= day_oar_n
+oar: Sit still. Boat’s shy.
+= day_oar_p
+oar: Can’t see my own oar.
+= day_oar_w
+oar: Good thick night for rowing.
+= day_oar_e
+oar: I looked forward today.
+= day_sal_n
+sal: It’s Tuesday.
+pepper: It’s the pier.
+= day_sal_p
+twins: We can’t smell the time.
+= day_sal_w
+sal: Now.
+pepper: Here.
+= day_sal_e
+twins: We wrote home. It’s two streets away.
+= day_thimble_n
+thimble: Zz... still here...
+= day_thimble_p
+thimble: Zz... who burned something...
+= day_thimble_w
+thimble: Zz... blanket...
+= day_thimble_e
+thimble: Zz... good night, keeper...
+
+= tease_tansy_1
+tansy: You again. I had almost finished enjoying your absence.
+= tease_tansy_2
+tansy: Ask me anything. I have a lovely collection of silences.
+= tease_tansy_3
+tansy: Your question is very good. Keep it.
+= tease_tansy_4
+tansy: I am not avoiding you. I am sitting, professionally, elsewhere.
+= tease_smudge_1
+smudge: Stop looking at my paws. Look at your own. Weird, aren’t they?
+= tease_smudge_2
+smudge: I did it. Whatever it is. No, I didn’t. Now you’re busy.
+= tease_smudge_3
+smudge: You walk very loudly for someone with shoes.
+= tease_smudge_4
+smudge: I’d help, but I’ve already started not helping.
+= tease_biscuit_1
+biscuit: That’s a fine fish. In your bag. Far from me. Cruel.
+= tease_biscuit_2
+biscuit: There is another Biscuit? Can he weigh fish? No? Then I can sleep again.
+= tease_biscuit_3
+biscuit: Count your tokens. Now count again. Made you.
+= tease_biscuit_4
+biscuit: I’m not fat. I’m stored.
+= tease_biscuit_5
+biscuit: I was on a diet. It was a short, sad minute.
+= tease_purl_1
+purl: Don’t touch the yarn. You’re thinking about it.
+= tease_purl_2
+purl: Buy something. Or stand there being free decoration.
+= tease_purl_3
+purl: I mended your shadow. You’re welcome. It looked fine before.
+= tease_purl_4
+purl: Knot now. Get it? Not. Knot. Come back, it’s good.
+= tease_kettle_1
+kettle: Is it good? Don’t answer. I’ve decided it is.
+= tease_kettle_2
+kettle: The soup has one secret. I’m not it.
+= tease_kettle_3
+kettle: You blow on it like it owes you money.
+= tease_kettle_4
+kettle: I don’t shed in the food. The food collects me.
+= tease_kitten_1
+kitten: Guess my name! No. No. Warmer. No, that’s the stove.
+= tease_kitten_2
+kitten: Why are you so tall? Who let you?
+= tease_kitten_3
+kitten: I’ll tell you a secret. ...I forgot it. Good secret, though.
+= tease_kitten_4
+kitten: Are you still here? Good. I mean, ugh.
+= tease_oar_1
+oar: I have one eye and it’s rolling.
+= tease_oar_2
+oar: Tip the boatman. I accept fish, praise, and silence. Mostly silence.
+= tease_oar_3
+oar: You chose left? Bold. We’re not even in the boat.
+= tease_oar_4
+oar: I never get lost. I arrive surprised.
+= tease_sal_1
+sal: That one is ugly.
+pepper: Sal means the fish.
+sal: Do I?
+= tease_sal_2
+sal: Pick one of us.
+pepper: Wrong.
+= tease_sal_3
+twins: We weren’t talking about you. We are now.
+= tease_sal_4
+sal: Say that again.
+pepper: Nobody said anything.
+sal: Again, then.
+= tease_thimble_1
+thimble: Zz... no, you hang up first...
+= tease_thimble_2
+thimble: Zz... I heard that... I didn’t... I did...
+= tease_thimble_3
+thimble: Zz... five more minutes... years...
+= tease_thimble_4
+thimble: Zz... stop poking... that’s my good side...
+
+= gift_like
+[The tail goes straight up.]
+= gift_plain
+[It is sniffed at for a while, and then accepted.]
+= gift_no
+[It is pushed back to you with one paw, very politely.]
+
+= pet_1
+[Pet accepted. Terms unclear.]
+= pet_2
+[Left ear. No, my other left.]
+= pet_3
+[I was walking here. Emotionally.]
+= pet_4
+[You may continue for one more forever.]
+= pet_5
+[I’m not lost. The street moved.]
+= pet_6
+[The moon was looking at me first.]

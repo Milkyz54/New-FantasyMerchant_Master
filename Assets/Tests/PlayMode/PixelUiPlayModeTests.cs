@@ -22,6 +22,13 @@ namespace FantasyMerchant.Tests.PlayMode
     {
         private const BindingFlags Any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
+        // The shop's window outlives its scene: left open it would hide every hint of the tests that follow.
+        [TearDown]
+        public void ShutTheShop()
+        {
+            if (NpcShopPanel.Instance && NpcShopPanel.Instance.gameObject.activeSelf) NpcShopPanel.Instance.Close();
+        }
+
         [Test]
         public void Sheet_HasEveryFrameAndTheFont()
         {

@@ -57,7 +57,7 @@ namespace FantasyMerchant.Utilities
 
         private void HandleHourChanged(int hour)
         {
-            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name is "OpenSea" or "Pearlmere" or "Plumhollow") return; // nobody walks to a market from there
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name is "OpenSea" or "Pearlmere" or "Plumhollow" or "PawprintHarbor") return; // nobody walks to a market from there
             bool scheduleOpen = NightMarketController.ShouldNightMarketBeOpen(hour);
             bool hasPower = UtilityNightMarketPowerRules.CanOpenNightMarket();
             string message = UtilityNightMarketNoticeRules.TryConsumeNotice(

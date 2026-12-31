@@ -55,6 +55,7 @@ The project now runs on the new modular structure under `Assets/Scripts`:
 - `Player` — movement, animator, stats
 - `Map` — zone management, triggers, dungeon gate
 - `Sea` — the open sea The Long Blue: the boat, sailing, islands, waves and sunset, fishing, the Overdue Fleet, Samut with the dragon-horse Ink
+- `Pawprint` — the cat town Pawprint Harbor: its boat, houses, story, fair, sky and windows; it reads the main story and never changes it
 - `Farm` — tile lifecycle, interaction, stamina CSV table
 - `Hero` — single-player hero progression (player-led decisions), swap cooldown, heart-based grade + specialization upgrades (`Berserker`, `Guardian`, `Trader`)
 - `Combat/BossHeart` — drop context, table loader, drop calculator, manager
@@ -74,7 +75,7 @@ The project now runs on the new modular structure under `Assets/Scripts`:
 
 ## Scenes and Build Settings
 
-The project is multi-scene. `Assets/Scenes` holds 22 scenes; Build Settings carries the
+The project is multi-scene. `Assets/Scenes` holds 25 scenes; Build Settings carries the
 playable set:
 
 - **Outdoor zones** — `Main`, `ForestZone`, `LakeZone`
@@ -84,6 +85,7 @@ playable set:
 - **Dungeon** — `Dungeon`
 - **Open sea** — `OpenSea`, reached by the boat at the end of the pier in `LakeZone`
 - **Undersea city** — `Pearlmere`, reached with Nerissa from Mermaid Shoal in `OpenSea`, later also from the pier in `LakeZone`
+- **Cat town** — `PawprintHarbor`, reached by the boat that comes to the pier in `LakeZone` with the mist
 
 `SampleScene` is removed from runtime flow.
 

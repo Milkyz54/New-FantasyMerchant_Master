@@ -158,7 +158,8 @@ namespace FantasyMerchant.World
         }
 
         /// <summary>Draws the weather over what the camera sees. <paramref name="daylight"/> runs from 0 at night to 1.</summary>
-        public void Step(Rect view, bool outdoors, float daylight, bool atOnce = false)
+        /// <param name="own">What a place with a sky of its own looks like, instead of the weather of the day.</param>
+        public void Step(Rect view, bool outdoors, float daylight, bool atOnce = false, Look? own = null)
         {
             // A previous zone can keep a live weather source. Follow the same calendar as the HUD and TV.
             var daily = DailyCycleSystem.Instance;
@@ -169,7 +170,7 @@ namespace FantasyMerchant.World
                 seasons = DailyCycleEnvironmentResolver.ResolveSeasonSystem(daily);
                 nextLook = Time.unscaledTime + 1f;
             }
-            Look goal = outdoors ? Of(WeatherSkyRules.Today(source), seasons ? seasons.CurrentSeason : SeasonType.Summer) : new Look { tint = Color.white };
+            Look goal = own ?? (outdoors ? Of(WeatherSkyRules.Today(source), seasons ? seasons.CurrentSeason : SeasonType.Summer) : new Look { tint = Color.white });
             float step = atOnce || !begun || !outdoors ? 1f : Time.deltaTime * Change;
             begun = outdoors;
             float To(float a, float b, float pace = 1f) => Mathf.MoveTowards(a, b, step * pace);

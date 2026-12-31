@@ -13,7 +13,7 @@ namespace FantasyMerchant.Pearlmere
 {
     /// <summary>
     /// The talk box of the city: whoever speaks stands beside their words, the hero on the other side, and sometimes there is an answer to
-    /// choose. The clock stands still meanwhile, and no answer is a wrong one for good. Above the water the same box is of the game's own dark wood.
+    /// choose. The clock stands still meanwhile, and no answer is a wrong one for good. Above the water the same box is of the game's own dark wood, and among the cats it is of theirs.
     /// </summary>
     [DefaultExecutionOrder(510)]    // after InteractionManager, so the press that closes it does not open it again
     public sealed class PearlTalk : MonoBehaviour
@@ -66,6 +66,7 @@ namespace FantasyMerchant.Pearlmere
             Close();
             live = new GameObject("PearlTalk").AddComponent<PearlTalk>();
             (live.lines, live.done, live.opened, live.folk, live.wood) = (lines, done, Time.frameCount, folk, wood);
+            live.paw = wood && (Pawprint.PawHarbor.Live || lines.Exists(line => line.Answers == null && Pawprint.PawPeople.Name(line.Who) != null));
             // On the water one sees from the first word on who has come by, also when it is only told what they do.
             if (wood) live.guest = lines.Find(line => line.Answers == null && line.Who.Length > 0 && line.Who != PearlWords.You)?.Who;
             MenuPause.Hold();
@@ -75,9 +76,11 @@ namespace FantasyMerchant.Pearlmere
         }
 
         private string folk;
-        private bool wood;
+        private bool wood, paw;
 
-        private Image Panel(Transform parent, string name, string part) => wood ? PixelUi.Frame(parent, name, part == "alcove" ? Skin.Slot : Skin.Night) : PearlSkin.Frame(parent, name, part);
+        private Image Panel(Transform parent, string name, string part) => paw ? Pawprint.PawSkin.Frame(parent, name, Made(part)) : wood ? PixelUi.Frame(parent, name, Made(part)) : PearlSkin.Frame(parent, name, part);
+
+        private static Skin Made(string part) => part == "alcove" ? Skin.Slot : Skin.Night;
 
         public static void Close()
         {
@@ -104,6 +107,7 @@ namespace FantasyMerchant.Pearlmere
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, 0f);
             rt.anchoredPosition = new Vector2(0f, SeaHud.Low);
             rt.sizeDelta = new Vector2(Wide, High);
+            if (paw) Pawprint.PawSkin.Ears(box.transform, Wide, High);
             (leftFrame, left) = Place(box.transform, "Guest", 14f);
             (rightFrame, right) = Place(box.transform, "Hero", Wide - 214f);
             speaker = Label(box.transform, "Who", "", HeadText, Gold);
@@ -133,16 +137,17 @@ namespace FantasyMerchant.Pearlmere
             return (frame, picture);
         }
 
-        private static void Show(Image image, Sprite sprite, bool speaks, bool faceLeft)
+        private static void Show(Image image, Sprite sprite, bool speaks, bool faceLeft, bool cat = false)
         {
             image.enabled = sprite;
             if (!sprite) return;
             image.sprite = sprite;
-            float w = sprite.rect.width * Dots, h = sprite.rect.height * Dots, room = 184f;
+            int dots = cat ? Dots / 2 : Dots;                    // cats are painted larger for a talk than people are
+            float w = sprite.rect.width * dots, h = sprite.rect.height * dots, room = 184f;
             var rt = At(image, 0f, 0f, w, h);
-            // Tall people from the hat down, small ones on the ground.
+            // Tall ones from the hat down, small ones on the ground.
             rt.pivot = new Vector2(sprite.pivot.x / sprite.rect.width, 1f);
-            rt.anchoredPosition = new Vector2(room * .5f, h < room ? -(room - h) : -4f);
+            rt.anchoredPosition = new Vector2(room * .5f, h < room ? h - room : -4f);
             rt.localScale = new Vector3(faceLeft ? -1f : 1f, 1f, 1f);
             image.color = speaks ? Color.white : Away;
         }
@@ -156,6 +161,7 @@ namespace FantasyMerchant.Pearlmere
                 return skin ? WorldArt.Get(skin.Id) : null;
             }
             if (SeaPeople.Name(who) != null) return SeaPeople.Face(who, mood);
+            if (Pawprint.PawPeople.Name(who) != null) return Pawprint.PawPeople.Face(who, mood);
             if (who == "folk") who = folk ?? "c0";
             return PearlArt.Get("mer_" + who + "_" + mood) is { } face && !string.IsNullOrEmpty(mood) ? face : PearlArt.Get("mer_" + who);
         }
@@ -196,9 +202,12 @@ namespace FantasyMerchant.Pearlmere
         {
             bool mine = now.Who == PearlWords.You;
             leftFrame.enabled = guest != null;
-            Show(left, guest == null ? null : Face(guest, now.Who == guest ? shut ? "calm" : now.Mood : "", folk), now.Who == guest, false);
+            Show(left, guest == null ? null : Face(guest, now.Who == guest ? shut ? "calm" : now.Mood : "", folk), now.Who == guest, false, paw && Pawprint.PawPeople.Name(guest) != null);
             Show(right, Face(PearlWords.You, ""), mine, true);
         }
+
+        /// <summary>The number of the answer that was taken last, for whoever asked.</summary>
+        public static int Chosen { get; private set; }
 
         private bool again;
 
@@ -209,11 +218,11 @@ namespace FantasyMerchant.Pearlmere
             for (int i = 0; i < choice.Answers.Count; i++)
             {
                 int which = i;
-                var button = wood ? PixelUi.Press(choices, "Answer" + i, choice.Answers[i].Words, Skin.Wood, HeadText) : PearlSkin.Press(choices, "Answer" + i, choice.Answers[i].Words, "shell");
+                var button = paw ? Pawprint.PawSkin.Press(choices, "Answer" + i, choice.Answers[i].Words, Skin.Wood, HeadText) : wood ? PixelUi.Press(choices, "Answer" + i, choice.Answers[i].Words, Skin.Wood, HeadText) : PearlSkin.Press(choices, "Answer" + i, choice.Answers[i].Words, "shell");
                 var rt = (RectTransform)button.transform;
                 rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, 0f);
-                rt.anchoredPosition = new Vector2(0f, (choice.Answers.Count - 1 - i) * 72f);
-                rt.sizeDelta = new Vector2(720f, 64f);
+                rt.anchoredPosition = new Vector2(0f, (choice.Answers.Count - 1 - i) * (paw ? 78f : 72f));
+                rt.sizeDelta = new Vector2(720f, paw ? 74f : 64f);
                 button.onClick.AddListener(() => Choose(which));
                 answers.Add(button);
             }
@@ -223,7 +232,8 @@ namespace FantasyMerchant.Pearlmere
         private void Light()
         {
             for (int i = 0; i < answers.Count; i++)
-                if (wood) PixelUiLook.Put((Image)answers[i].targetGraphic, i == picked ? Skin.Gold : Skin.Wood);
+                if (paw) Pawprint.PawSkin.Dress((Image)answers[i].targetGraphic, i == picked ? Skin.Gold : Skin.Wood);
+                else if (wood) PixelUiLook.Put((Image)answers[i].targetGraphic, i == picked ? Skin.Gold : Skin.Wood);
                 else PearlSkin.Dress((Image)answers[i].targetGraphic, i == picked ? "coral" : "shell");
         }
 
@@ -236,6 +246,7 @@ namespace FantasyMerchant.Pearlmere
             SoundHost.Noise("tick", .6f);
             talk.after.Add((talk.Now, talk.lines));
             talk.again = answer.Again;
+            Chosen = which;
             var then = new List<PearlLine> { new() { Who = PearlWords.You, Words = answer.Words } };
             then.AddRange(answer.Then);
             talk.lines = then;
