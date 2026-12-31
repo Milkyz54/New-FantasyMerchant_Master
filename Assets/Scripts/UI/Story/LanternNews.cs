@@ -29,25 +29,26 @@ namespace FantasyMerchant.UI
             activeSeller=7;
             var purse=FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
             if(!MarketOpen || !Fair.Here(7) || !purse){ FairPage(); return; }
-            At(Icon(page,"Trader",WorldArt.Get("fairStand7")),0,0,290,326);
-            At(Label(page,"Purse",purse.Gold+" G",32,InkGold,TextAnchor.MiddleCenter),0,320,307,76);
+            Counter("Trader","stall7");
+            Plaque("Purse",purse.Gold+" G",346);
             for(int i=0;i<2;i++)
             {
                 bool sky=i==0;
                 int quote=Fair.NewsPrice(sky),date=world.Day,y=i*122;
                 bool read=Fair.ReportDate(sky)==date;
-                At(Label(page,"Report"+i,sky?"Weather Almanac":"Rumor",32,Ink),335,y,534,90);
+                At(Label(page,"Report"+i,sky?"Weather Almanac":"Rumor",32,Ink),404,y,470,90);
                 ActionAt(sky?"Almanac":"Rumor",read?"...":GameLanguage.Say("Buy")+"   "+quote+" G",884,y,392,()=>
                 {
                     if(read) ShowNews(sky,false);
                     else
                     {
                         Clear();
-                        Line(0,sky?"Weather Almanac":"Rumor");
-                        Line(1,sky?"3 d":"Nightpaw");
-                        Line(2,"-"+quote+" G");
-                        ActionAt("Cancel","Cancel",0,397,565,Rook,Skin.Blue);
-                        ActionAt("ConfirmNews","Confirm",658,397,600,()=>
+                        Counter("Trader","stall7");
+                        At(Label(page,"Paper",sky?"Weather Almanac":"Rumor",40,Ink,TextAnchor.MiddleCenter),426,40,850,90);
+                        At(Label(page,"About",sky?"3 d":"Nightpaw",36,Ink,TextAnchor.MiddleCenter),426,140,850,80);
+                        At(Label(page,"Cost","-"+quote+" G",38,InkGold,TextAnchor.MiddleCenter),426,230,850,80);
+                        ActionAt("Cancel","Cancel",-14,415,332,Rook,Skin.Blue);
+                        ActionAt("ConfirmNews","Confirm",483,402,722,()=>
                         {
                             if((!sky || DailyCycleSystem.Instance.ForecastSource) &&
                                 ChangeNight(()=>Fair.BuyNews(sky,date,quote,book),-quote))
@@ -60,18 +61,18 @@ namespace FantasyMerchant.UI
                     }
                 }).interactable=(read || purse.Gold>=quote) && (!sky || DailyCycleSystem.Instance.ForecastSource);
             }
-            ActionAt("Trail","Old Path Map",337,253,932,TrailClue,Skin.Gold);
-            ActionAt("Back","Back",0,404,350,()=>LeaveCounter(7,()=>Trader(7)),Skin.Blue);
+            ActionAt("Trail","Old Path Map",404,253,872,TrailClue,Skin.Gold);
+            ActionAt("Back","Back",-14,415,332,()=>LeaveCounter(7,()=>Trader(7)),Skin.Blue);
             At(Label(page,"Stars","Rook    "+Fair.Trust(7)+"    /    "+Fair.Stars(7)+" ★",31,Ink),390,402,800,80);
         }
 
         private void TrailClue()
         {
             Clear();
-            At(Icon(page,"Trail",WorldArt.Get("lanternRow")),0,0,1296,486);
-            At(Frame(page,"Night",Skin.Night),131,53,1030,272);
-            At(Label(page,"Hours","06:00 - 12:00   /   "+GameLanguage.Say("Foggy"),34,Cream,TextAnchor.MiddleCenter),166,74,968,80);
-            At(Label(page,"Clue","Five forest lanterns. Follow the sound of stone.",31,Cream,TextAnchor.MiddleCenter),177,164,937,135);
+            Backdrop("desk");
+            At(Icon(page,"Trail",TaleArt.Get("trail")),20,20,520,360);
+            At(Label(page,"Hours","06:00 - 12:00   /   "+GameLanguage.Say("Foggy"),34,InkGold,TextAnchor.MiddleCenter),570,60,706,80);
+            At(Label(page,"Clue","Five forest lanterns. Follow the sound of stone.",33,Ink,TextAnchor.MiddleCenter),570,150,706,180);
             ActionAt("Back","Back",432,394,432,Rook,Skin.Blue);
         }
 
@@ -88,7 +89,7 @@ namespace FantasyMerchant.UI
         private void ShowNews(bool sky,bool archive)
         {
             Clear();
-            At(Icon(page,"Rook",WorldArt.Get("fairStand7")),0,20,315,355);
+            Counter("Rook","stall7");
             At(Label(page,"Title",sky?"Weather Almanac":"Rumor",38,InkGold),419,0,820,85);
             if(sky)
             {

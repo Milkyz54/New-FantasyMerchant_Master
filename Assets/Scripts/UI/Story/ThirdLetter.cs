@@ -74,13 +74,14 @@ namespace FantasyMerchant.UI
             Clear();
             silent=true;
             SoundHost.Hush(.5f,11);
-            At(Icon(page,"Seller",WorldArt.Get("fairStand8")),56,0,334,374);
-            At(Icon(page,"Companion",DebtPictures.Get(4)),465,65,253,164);
-            var hand=Icon(page,"Hand",WorldArt.Get("thirdHand"));
-            At(hand,244,199,74,74);
-            var scale=Icon(page,"Scales",WorldArt.Get("barterScale"));
-            At(scale,655,64,320,238);
-            ActionAt("Skip","Skip",932,402,350,FinishTaps,Skin.Blue);
+            Backdrop("table");
+            var kitten=Icon(page,"Companion",NightpawWagon.Picture("n_cat"));
+            At(kitten,980,-34,261,288);
+            var hand=Icon(page,"Hand",MarketArt("hand"));
+            At(hand,508,150,108,96);
+            var scale=Icon(page,"Scales",MarketArt("small"));
+            At(scale,560,36,180,210);
+            ActionAt("Skip","Skip",1188,598,364,FinishTaps,Skin.Blue);
             StartCoroutine(Knocks(scale.rectTransform,hand.rectTransform));
         }
 
@@ -94,7 +95,7 @@ namespace FantasyMerchant.UI
                 yield return null;
             }
             bool pressed=false;
-            var tap=ActionAt("Tap","Tap twice.",377,303,392,()=>pressed=true,Skin.Gold);
+            var tap=ActionAt("Tap","Tap twice.",452,470,392,()=>pressed=true,Skin.Gold);
             while(!pressed)
             {
                 if(ShortcutKeys.Down(KeyCode.E)) pressed=true;
@@ -103,12 +104,12 @@ namespace FantasyMerchant.UI
             }
             tap.gameObject.SetActive(false);
             hand.anchoredPosition=rest;
-            At(Label(page,"Taps","Tap twice.",37,Ink),415,300,540,85);
+            At(Label(page,"Taps","Tap twice.",40,Cream,TextAnchor.MiddleCenter),378,470,540,85);
             SoundHost.Hush(.5f,8);
             for(int i=0;i<2;i++)
             {
                 SoundHost.Noise("plum_block");
-                At(Box(page,"Knock"+i,InkGold),700+51*i,329,30,24);
+                At(Icon(page,"Knock"+i,MarketArt("knock")),590+66*i,392,54,54);
                 scale.anchoredPosition+=Vector2.down*12;
                 yield return new WaitForSecondsRealtime(.10f);
                 scale.anchoredPosition+=Vector2.up*12;
@@ -116,12 +117,13 @@ namespace FantasyMerchant.UI
             }
             yield return new WaitForSecondsRealtime(4.16f);
             page.Find("Companion").gameObject.SetActive(false);
-            var bell=Icon(page,"Bell",WorldArt.Get("thirdHalf"));
-            At(bell,400,32,335,244);
+            var bell=Icon(page,"Bell",TaleArt.Get("thirdHalf"));
+            At(bell,Stage.x,Stage.y,1920,1080);
+            page.Find("Skip").SetAsLastSibling();
             if(book.Has(DebtClue.Bell))
             {
                 yield return new WaitForSecondsRealtime(.4f);
-                bell.sprite=WorldArt.Get("thirdBell");
+                bell.sprite=TaleArt.Get("thirdBell");
                 SoundHost.Noise("debt_bell");
                 yield return new WaitForSecondsRealtime(2.6f);
             }

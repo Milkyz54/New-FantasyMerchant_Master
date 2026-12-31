@@ -33,7 +33,7 @@ namespace FantasyMerchant.UI
             bool here=CountHere;
             bool invited=here && Seal.Invited(world.Day);
             SceneArt("sealDoor","Valerian",invited?(Seal.Points>=4?NightLines[3]:"Tomato juice. Please."):Seal.LetterAtDoor(world.Day)?"I knocked last night. I will return at eight.":"20:00 - 23:00");
-            At(Label(page,"Trust",Seal.Points+" / 30",29,InkGold),622,293,632,65);
+            At(Label(page,"Trust",Seal.Points+" / 30",34,InkGold),-186,322,420,56);
             SealBack(()=>ShowTab(0));
             if(Seal.CanClaim(world.Day))
                 ActionAt("Delivery","Crimson Grape Concentrate",355,400,534,Delivery).interactable=world.AtDoor;

@@ -32,7 +32,7 @@ namespace FantasyMerchant.UI
             var panel = canvas.gameObject.AddComponent<DebtJournalPanel>();
             panel.book = journal;
             panel.world = source;
-            var shade = Box(canvas.transform, "Shade", Dim);
+            var shade = Box(canvas.transform, "Shade", new Color(.05f, .02f, .06f, .93f));
             Stretch(shade.rectTransform);
             var paper = Frame(shade.transform, "Paper", Skin.Window);
             var rt = paper.rectTransform;
@@ -40,15 +40,17 @@ namespace FantasyMerchant.UI
             rt.anchoredPosition = Vector2.zero;
             rt.sizeDelta = new Vector2(1450, 840);
             panel.Bind(rt);
-            At(Label(rt, "Title", "Merchant's Journal", 46, Ink), 193, 32, 673, 86);
+            At(Label(rt, "Title", "Merchant's Journal", 46, Cream, TextAnchor.MiddleCenter), 398, 41, 654, 70);
             panel.Watch(rt);
             var close = Press(rt, "Close", "Close", Skin.Red, 32);
-            At(close, 1160, 44, 220, 78);
+            At(close, 1151, 24, 204, 81);
+            JournalArt.Dress(close, Skin.Red, 204);
             close.onClick.AddListener(panel.Close);
             if (Pawprint.PawPage.Opens(Sea.SeaSaveBridge.Now.Paw))
             {
                 var harbor = Press(rt, "Harbor", "Harbor", Skin.Blue, 32);
-                At(harbor, 884, 44, 262, 78);
+                At(harbor, 95, 24, 204, 81);
+                JournalArt.Dress(harbor, Skin.Blue, 204);
                 harbor.onClick.AddListener(() =>
                 {
                     panel.Close();
@@ -59,14 +61,16 @@ namespace FantasyMerchant.UI
             {
                 int index = i;
                 var tab = panel.tabs[i] = Press(rt, Tabs[i], Tabs[i], Skin.Wood, 29);
-                At(tab, 60 + i * 268, 146, 258, 93);
+                At(tab, 62 + i * 267, 108, 258, 102);
+                Stretch((RectTransform)tab.transform.Find("Label"), 78, 6, 12, 18);
                 var colors=tab.colors;
                 colors.disabledColor=Color.white;
                 tab.colors=colors;
                 tab.onClick.AddListener(() => panel.LeaveCounter(panel.activeSeller,()=>panel.ShowTab(index)));
             }
             panel.page = Node(rt, "Page");
-            At(panel.page, 75, 264, 1300, 500);
+            At(panel.page, 75, 232, 1300, 500);
+            close.transform.SetAsLastSibling();              // it is there on the street as well
             if(!focus.HasValue && panel.Live && journal.Final.EndingFrame>0) { panel.MarkPage(1); panel.ReadClosingScene(); }
             else panel.ShowTab(focus.HasValue ? 3 : 0);
             if (focus.HasValue && journal.Has(focus.Value) && (uint)focus.Value < Names.Length)
@@ -76,9 +80,40 @@ namespace FantasyMerchant.UI
             return panel;
         }
 
+        private void ClueCard(int id, bool known, float x, float y, UnityEngine.Events.UnityAction open)
+        {
+            var card = JournalArt.Card(page, "Evidence" + id, known ? "card-1" : "card-0", known ? EvidenceName(id) : "?", x, y, 144, known);
+            card.onClick.AddListener(open);
+            if (!known) return;
+            var sign = JournalArt.Put(card.transform, "Sign", "clue" + id, 0, 0).rectTransform;
+            sign.anchoredPosition = new Vector2(75 - sign.sizeDelta.x * .5f, -45 + sign.sizeDelta.y * .5f);
+        }
+
+        /// <summary>The paper a page of the ledger is written on, with its seal.</summary>
+        private void Strip(int row, bool known)
+        {
+            JournalArt.Put(page, "Strip" + row, known ? "strip" : "strip-0", 8, row * 100 + 2);
+        }
+
+        /// <summary>Somebody's face in a round window.</summary>
+        private void Medallion(int who, float x, float y)
+        {
+            JournalArt.Put(page, "Frame" + who, "face", x, y);
+            var window = Node(page, "Window" + who);
+            At(window, x + 15, y + 5, 78, 80);
+            window.gameObject.AddComponent<RectMask2D>();
+            var face = Icon(window, "Face" + who, FarlightScene.Portrait(who));
+            if (!face.sprite) return;
+            // The head is what is looked at: it lies this far above the feet.
+            Vector2 size = face.sprite.rect.size * 3f, foot = face.sprite.pivot * 3f;
+            At(face, 39 - foot.x, 40 - (size.y - foot.y) + 72, size.x, size.y);
+        }
+
         private void Clear()
         {
             ReleaseSilence();
+            Sink(false);
+            WayOut(false);
             foreach (Transform child in page)
             {
                 child.gameObject.SetActive(false);
@@ -102,6 +137,7 @@ namespace FantasyMerchant.UI
             {
                 case 0: Today(); break;
                 case 1:
+                    for (int p = 1; p <= 5; p++) if(p<4 || !Live) Strip(p - 1, book.HasPage(p));
                     for (int p = 1; p <= 5; p++) if(p<4 || !Live) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p == 2 ? "The Black Ledger" : p == 3 ? "The Unsent Letter" : p.ToString()) : p + "   ---");
                     if(Live)
                     {
@@ -123,7 +159,7 @@ namespace FantasyMerchant.UI
                             bool signed=book.Has(DebtClue.Signature);
                             bool town=book.Road.AllShops || book.Road.Settled;
                             if(signed)
-                                At(ActionAt("Evidence11",EvidenceName(11),868,300,418,()=>ReadFile(()=>ShowTab(3))),868,300,418,95);
+                                ClueCard(11,true,868,300,()=>ReadFile(()=>ShowTab(3)));
                             if(town)
                                 ActionAt("PlumQuestions","Plumhollow",signed?1038:868,signed?412:300,signed?250:418,()=>
                                     new PlumInvestigation(world,book,page,()=>ShowTab(3)).Show(),Skin.Gold);
@@ -131,11 +167,7 @@ namespace FantasyMerchant.UI
                         }
                         int id = i;
                         bool known = i < 11 && book.Has((DebtClue)i);
-                        var card = Press(page, "Evidence" + i, known ? EvidenceName(i) : ((char)('A' + i)).ToString(),
-                            known ? Skin.Green : Skin.Grey, 29);
-                        At(card, i % 3 * 434, i / 3 * 100, 418, 95);
-                        card.interactable = known;
-                        card.onClick.AddListener(() => StoryCard(id));
+                        ClueCard(i, known, i % 3 * 434, i / 3 * 100, () => StoryCard(id));
                     }
                     if (Live && book.Has(DebtClue.Collar))
                         ActionAt("Question", "Who is Nightpaw?", 0, 412, 303, Puzzle, Skin.Plum);
@@ -151,10 +183,10 @@ namespace FantasyMerchant.UI
                     for (int n=0;n<8;n++)
                     {
                         if (!book.Visit.Met(n)) continue;
-                        At(Icon(page,"Face"+n,FarlightScene.Portrait(n)),n%2*645+10,98+n/2*95,68,92);
+                        Medallion(n,n%2*653,96+n/2*99);
                         string points=book.Visit.Points(n)>0 ? "   "+book.Visit.Points(n)+" / 100" : "";
                         At(Label(page, "Known"+n, FarlightScene.People[n]+points, 34, Ink, TextAnchor.MiddleCenter),
-                            n%2*645,100+n/2*95,630,90);
+                            n%2*653+118,96+n/2*99,500,84);
                     }
                     break;
                 default: Line(1, "---"); break;
@@ -171,7 +203,8 @@ namespace FantasyMerchant.UI
             if (id == 0) DebtSounds.Play(this, false);
             else FantasyMerchant.Sounds.SoundHost.Noise(id == 1 ? "tick" : "paper", .6f);
             var back = Press(page, "Back", "Back", Skin.Blue, 30);
-            At(back, 500, 415, 300, 84);
+            At(back, 500, 415, 300, 81);
+            JournalArt.Dress(back, Skin.Blue, 300);
             back.onClick.AddListener(() => ShowTab(3));
         }
 

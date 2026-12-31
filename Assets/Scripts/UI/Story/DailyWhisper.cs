@@ -23,10 +23,9 @@ namespace FantasyMerchant.UI
         private void Whisper()
         {
             string line=RumorLine(out int id);
-            string art=id<5?"thirdCuff":id<10?"thirdPot":id<15?"thirdLake":id<20?"sealDoor":
-                id<25?"thirdCity":id<32?"lanternRow":"barterScale";
+            string art=id<5?"cart":id<10?"thirdPot":id<15?"thirdLake":id<20?"sealDoor":
+                id<25?"thirdCity":id<32?"market":"weigh";
             SceneArt(art,"Rumor",line);
-            if(id<5) DrawWagon("Nightpaw",46,54,466,281);
             SoundHost.Noise(id<5?"debt_bell":id<10?"debt_pot":id<15?"debt_water":"paper",.55f);
             SealBack(()=>ShowTab(0));
         }

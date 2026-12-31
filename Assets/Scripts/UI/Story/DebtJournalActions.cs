@@ -20,13 +20,15 @@ namespace FantasyMerchant.UI
         private bool Live => world && world.Book == book;
         private void Update()
         {
+            if (kitten) kitten.sprite = JournalArt.Get(Mathf.Repeat(Time.unscaledTime, 3f) < 1.5f ? "nap-0" : "nap-1");
             if (world && !Live || !ErrorModalController.IsVisible && Input.GetKeyDown(KeyCode.Escape)) Close();
         }
 
         private Button ActionAt(string name, string text, float x, float y, float w, Action run, Skin skin = Skin.Green)
         {
             var b = Press(page, name, text, skin, 30);
-            At(b, x, y, w, 80);
+            At(b, x, y, w, 81);
+            JournalArt.Dress(b, skin, w);
             b.onClick.AddListener(() => { if (b && b.isActiveAndEnabled && Live) run(); });
             return b;
         }
@@ -34,7 +36,7 @@ namespace FantasyMerchant.UI
         private void Art(int index)
         {
             if(index==4) DrawWagon("Memento",0,50,426,285);
-            else At(Icon(page, "Memento", DebtPictures.Get(index)), 0, 50, 426, 285);
+            else JournalArt.Put(page, "Memento", "find" + index, 0, 50);
         }
 
         private void Today()
@@ -62,8 +64,9 @@ namespace FantasyMerchant.UI
             bool visiting = !world.InTown && book.Wagon.Arrives(day) && world.Hour < 17;
             bool chest = day >= 3 && !book.Has(DebtClue.Bell) || day >= 5 && !book.Has(DebtClue.Letter);
             bool mail = day >= book.ReceiptDay && !book.Has(DebtClue.Receipt);
+            JournalArt.Put(page,"HintPaper","strip321",0,0);
             At(Label(page,"DailyHint",visiting ? "Paw prints by the house. 14:00 - 17:00" : chest ? "Check the chest inside your house." :
-                mail ? "A receipt arrived in the morning mail." : RumorLine(out _),28,Ink,TextAnchor.MiddleCenter),0,0,965,86);
+                mail ? "A receipt arrived in the morning mail." : RumorLine(out _),28,Ink,TextAnchor.MiddleCenter),22,4,920,80);
             ActionAt("DailyRumor","Rumor",978,0,304,Whisper,Skin.Plum);
             if (visiting) DrawWagon("Nightpaw",435,88,430,215);
             if (chest)

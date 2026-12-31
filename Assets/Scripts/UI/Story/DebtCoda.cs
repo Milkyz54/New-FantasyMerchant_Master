@@ -42,7 +42,7 @@ namespace FantasyMerchant.UI
         private void ShowWitness(int n)
         {
             string id=Account.Witness(n);
-            At(Icon(page,"Friend"+n,FarlightScene.WitnessPortrait(id)),26+n*136,212,102,137);
+            Someone("Friend"+n,id,n<2?-150+n*200:1250+(n-2)*200,n>=2);
         }
         private void Portrait(int step,System.Action done)
         {

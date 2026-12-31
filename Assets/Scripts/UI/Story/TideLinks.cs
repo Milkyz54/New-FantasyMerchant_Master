@@ -18,11 +18,9 @@ namespace FantasyMerchant.UI
             SceneArt("lastSlip","Future Receipt","ITEM: ONE BLANK PAGE. BUYER: [illegible].");
             ActionAt("WetSlip","Dip the corner in water",655,401,626,()=>
             {
-                Clear();
+                SceneArt("lastCrown","Future Receipt","A crown blooms in the wet paper. Under it, a line of tiny letters: ‘Mermaid Shoal’.");
                 SoundHost.Noise("debt_water",.55f);
-                At(Frame(page,"Pool",Skin.Night),65,24,455,411);
-                At(Icon(page,"Crown",PearlArt.Get("i_receipt_crown")),130,62,325,325);
-                At(Label(page,"Seal","A crown blooms in the wet paper. Under it, a line of tiny letters: ‘Mermaid Shoal’.",35,Ink),563,64,701,260);
+                At(Icon(page,"Crown",TaleArt.Get("crown")),506,-322,288,240);
                 ContinueEnd(Aftercare);
             },Skin.Blue);
         }
@@ -31,7 +29,7 @@ namespace FantasyMerchant.UI
         {
             if(book.SawReflection || WagonStock.Count("sea_mirror")==0) return;
             var fish=Icon(page,"Mirrorfish",SeaArt.Get("sea_mirror"));
-            At(fish,596,2,104,56);
+            At(fish,958,512,104,56);
             StartCoroutine(LateReflection(fish));
         }
 
@@ -41,8 +39,11 @@ namespace FantasyMerchant.UI
             if(!fish || !fish.isActiveAndEnabled || !MarketOpen || WagonStock.Count("sea_mirror")==0 ||
                 !new ThirdTrade().Commit(world,book,book.Glimpse)) yield break;
             SoundHost.Noise("debt_water",.4f);
-            var mask=Icon(page,"LateMask",WorldArt.Get("lastMask"));
-            At(mask,479,65,338,212);
+            var mask=Icon(page,"LateMask",MarketArt("mask"));
+            At(mask,926,566,168,156);
+            mask.color=new Color(.62f,.80f,1f,.86f);
+            mask.rectTransform.localScale=new Vector3(1f,-1f,1f);
+            mask.rectTransform.anchoredPosition+=Vector2.down*156f;
             mask.raycastTarget=false;
             yield return new WaitForSecondsRealtime(.5f);
             if(mask) Destroy(mask.gameObject);
@@ -66,8 +67,9 @@ namespace FantasyMerchant.UI
                     3=>"The crab grumbles. Nightpaw grumbles back. A small paw slides the full saucer over to his guest.",
                     _=>Account.Closed?"Wet the corner of the blank-page receipt. A crown is an address, too.":"At the last lantern, look past the light. Ask Jun where the road ends."
                 };
-                SceneArt(id switch {1=>"fairStand2",2=>"fairStand5",3=>"lastOut",_=>"thirdPot"},name,reply);
-                At(Icon(page,"SeaToken",SeaArt.Get(item)),411,243,169,122);
+                if(id==1 || id==2) AtStall(id==1?"stall2":"stall5",name,reply);
+                else SceneArt(id==3?"lastOut":"thirdPot",name,reply);
+                At(Icon(page,"SeaToken",SeaArt.Get(item)),id<3?767:1290,id<3?230:300,169,122);
                 ActionAt("Back","Back",655,401,626,back,Skin.Blue);
             },Skin.Plum);
         }

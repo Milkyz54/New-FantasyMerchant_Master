@@ -127,9 +127,11 @@ namespace FantasyMerchant.UI
         private void VowScene(int n,string line)
         {
             SceneArt("lastVow"+n,FarlightScene.People[n],line);
-            At(Icon(page,"Partner",FarlightScene.Portrait(n)),281,178,97,133);
-            var merchant=WorldArt.Get("hero_"+FarmPlotHeroBagBridge.ResolveActiveHeroId()+"-0")??WorldArt.Get("hero_HR000-0");
-            if(merchant)At(Icon(page,"Companion",merchant),183,142,96,133);
+            Someone("Partner","plum"+n,770,true);
+            // The traveller as everybody knows them; a hero who has come instead stands there in their own clothes.
+            string hero=FarmPlotHeroBagBridge.ResolveActiveHeroId();
+            var merchant=hero=="HR000"?null:WorldArt.Get("hero_"+hero+"-0");
+            if(merchant)Actor("Companion",merchant,530,150,6); else Someone("Companion","merchant",530,false);
         }
         private void AskPlum(int n)
         {

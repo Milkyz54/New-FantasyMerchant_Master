@@ -13,8 +13,7 @@ namespace FantasyMerchant.UI
     {
         private void WeighingPlate()
         {
-            var plate=At(Icon(page,"Scale",WorldArt.Get("barterScale")),0,0,531,354);
-            StartCoroutine(ScaleTaps(plate));
+            StartCoroutine(ScaleTaps(Counter("Scale","balance").rectTransform));
         }
 
         private IEnumerator ScaleTaps(RectTransform plate)
@@ -41,20 +40,22 @@ namespace FantasyMerchant.UI
         private void MaskedVisitor()
         {
             bool tea=book.Final.Result==Settlement.Sign && book.Final.Face;
-            var man=At(Icon(page,"Masked",WorldArt.Get(tea?"lastMask":"fairStand8")),32,0,344,280);
+            var man=Counter("Masked","stall8").rectTransform;
             if(tea) SoundHost.Noise("debt_spoon");
             if(!Fair.CatRecognised && book.HasPage(3))
-                StartCoroutine(Greeting(man,At(Icon(page,"Kitten",DebtPictures.Get(4)),0,174,172,105)));
+                StartCoroutine(Greeting(man,At(Icon(page,"Kitten",NightpawWagon.Picture("n_cat")),-150,228,174,192)));
             if(!Fair.SharedFish && Hungry())
-                ActionAt("FreeFish",ItemDatabase.GetItemDisplayName("GrilledFish")+" +1",0,298,389,()=>
+                ActionAt("FreeFish",ItemDatabase.GetItemDisplayName("GrilledFish")+" +1",-14,334,332,()=>
                 {
                     if(!Hungry() || !MarketOpen || Fair.SharedFish) return;
                     using var bag=new WagonStock();
                     if(bag.Commit(ChangeNight(()=> Fair.ShareFish() && bag.Give("GrilledFish")))) Barter();
                     else if(!ErrorModalController.IsVisible)
                     {
-                        SceneArt("fairStand8","Masked Merchant","Bag full!");
-                        SealBack(Barter);
+                        Clear();
+                        Counter("Masked","stall8");
+                        At(Label(page,"Full","Bag full!",38,InkRed,TextAnchor.MiddleCenter),426,140,850,90);
+                        ActionAt("Back","Back",-14,415,332,Barter,Skin.Blue);
                     }
                 },Skin.Gold);
         }

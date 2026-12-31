@@ -96,11 +96,11 @@ namespace FantasyMerchant.UI
             var names=Supporters();
             long balance=(wallet?wallet.Gold:0)+(long)FinalAccount.Delta(path);
             SceneArt("lastEnd"+i,EndTitles[i],Terms[i]);
-            if(i==3)At(Label(page,"Debtor",string.IsNullOrWhiteSpace(OnboardingCharacterCreateSaveBridge.DisplayName)?"Merchant":OnboardingCharacterCreateSaveBridge.DisplayName,31,Ink,TextAnchor.MiddleCenter),146,206,283,71);
+            if(i==3)At(Label(page,"Debtor",string.IsNullOrWhiteSpace(OnboardingCharacterCreateSaveBridge.DisplayName)?"Merchant":OnboardingCharacterCreateSaveBridge.DisplayName,38,Ink,TextAnchor.MiddleCenter),430,-72,440,71);
             if(i==2)
                 for(int n=0;n<names.Length;n++)
                 {
-                    At(Icon(page,"Friend"+n,FarlightScene.WitnessPortrait(names[n])),48+n*126,225,92,123);
+                    Someone("Friend"+n,names[n],n<2?-150+n*200:1250+(n-2)*200,n>=2);
                 }
             string label=balance<0?(-balance)+" G":i==2&&names.Length<4?"♥ 8   "+names.Length+" / 4":
                 GameLanguage.Say("Confirm")+"   "+(i==3?"+":"")+FinalAccount.Delta(path)+" G   →   "+balance+" G";
@@ -148,10 +148,14 @@ namespace FantasyMerchant.UI
             string item=Account.ScaleItem(today);
             if (item==null || !MarketOpen) { FairPage(); return; }
             int price=Mathf.RoundToInt(ItemDatabase.GetSuggestedSellPrice(item)*1.2f);
-            SceneArt("barterScale","Honest Scales",ItemDatabase.GetItemDisplayName(item)+" ×1   →   "+price+
-                " G\n"+Account.ScaleLeft(today)+" / 10");
-            SealBack(FairPage);
-            ActionAt("Weigh","Sell",661,401,605,()=>
+            Clear();
+            Counter("Scales","scales");
+            At(Label(page,"Speaker","Honest Scales",40,InkGold),426,14,850,78);
+            At(Icon(page,"Item",WorldArt.Get("i_"+item)),426,113,132,132);
+            At(Label(page,"Words",ItemDatabase.GetItemDisplayName(item)+" ×1   →   "+price+
+                " G\n"+Account.ScaleLeft(today)+" / 10",36,Ink),593,100,680,160);
+            ActionAt("Back","Back",-14,415,332,FairPage,Skin.Blue);
+            ActionAt("Weigh","Sell",483,402,722,()=>
             {
                 using var bag=new WagonStock();
                 if(world.Day==today && bag.Commit(ChangeNight(()=>price>0 && Account.Weigh(today,item) &&

@@ -27,7 +27,9 @@ namespace FantasyMerchant.UI
 
         private void SceneArt(string key,string name,string line)
         {
-            var art=SceneArt(WorldArt.Get(key),name,line);
+            if(!TaleArt.Whole(key)){ SceneArt(TaleArt.Any(key),name,line); return; }
+            var art=Theatre(key,true);
+            Speech(name,line);
             if(key=="sealMirror")
                 StartCoroutine(MirrorPlates.Move(art,4,-1));
         }
