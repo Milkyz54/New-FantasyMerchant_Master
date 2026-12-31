@@ -522,6 +522,8 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Seconds(.4f);
             Assert.IsTrue(InteractionHintRegistry.TryGetBest(Hero, InteractionHintUiRules.DefaultMaxDistance, out var prompt));
             Assert.AreEqual("Nerissa", prompt.Label);
+            DebtJourneyTests.AssertTintCoverage(Camera.main);
+            DebtJourneyTests.CaptureWorld("NerissaPier");
             Assert.Greater(InteractionHintUiRules.GetWorldAnchor(prompt.Point.position, .75f).y - .5f, her.max.y, "the prompt hides her face");
             yield return Until(() => PressE("LakeSinger") == "LakeSinger", "her on the end of the pier", 10f);
             var journal = Object.FindFirstObjectByType<DebtJournalPanel>();
@@ -561,6 +563,8 @@ namespace FantasyMerchant.Tests.PlayMode
             {
                 at.SetValue(SeaVoyage.Live, PearlShoal.Rock + side);
                 yield return Until(() => shoal.Spot && shoal.Spot.Near && Seen(Hero) && Seen(PearlShoal.Rock - SeaVoyage.Live.At) && Seen(PearlShoal.Rock - SeaVoyage.Live.At + Vector2.up * 2.6f), "her and the song, with the boat at " + side, 20f);
+                DebtJourneyTests.AssertTintCoverage(Camera.main);
+                DebtJourneyTests.CaptureWorld("NerissaShoal"+(int)side.x);
             }
             Stand(helm);
             yield return Until(() => PressE("Listen") == "Listen", "her, even at the wheel", 10f);
