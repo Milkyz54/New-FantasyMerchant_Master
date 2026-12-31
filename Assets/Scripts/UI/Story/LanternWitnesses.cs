@@ -87,7 +87,9 @@ namespace FantasyMerchant.UI
         {
             if(id<4){ Inspect(id); return; }
             Clear();
-            At(Icon(page,"Proof",WorldArt.Get(id==8?"heartScene1":id==9?"thirdLetter":id==10?"thirdCuff":id==5?"barterScale":"fairMemory"+(id==4?6:id==6?7:2))),0,23,487,337);
+            string proof=id switch {4=>"postMinute",5=>"barterScale",6=>"postInk",7=>"postTrader",
+                8=>"heartScene1",9=>"postStamp",10=>"postCuff",_=>"postDue"};
+            At(Icon(page,"Proof",WorldArt.Get(proof)),0,23,487,337);
             if(id==5) At(Icon(page,"Script",WorldArt.Get("thirdYesterday")),90,360,306,103);
             At(Label(page,"Name",Cards[id-4],37,InkGold),538,14,731,101);
             At(Label(page,"Text",Captions[id-4],33,Ink),538,115,730,236);

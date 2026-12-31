@@ -107,11 +107,16 @@ namespace FantasyMerchant.UI
                 case 3:
                     for (int i = 0; i < 12; i++)
                     {
-                        if(i==11 && Live && (book.Road.AllShops || book.Road.Settled))
+                        if(i==11 && Live)
                         {
-                            ActionAt("PlumQuestions","Plumhollow",868,300,418,()=>
-                                new PlumInvestigation(world,book,page,()=>ShowTab(3)).Show(),Skin.Gold);
-                            continue;
+                            bool signed=book.Has(DebtClue.Signature);
+                            bool town=book.Road.AllShops || book.Road.Settled;
+                            if(signed)
+                                ActionAt("Evidence11",EvidenceName(11),868,300,town?211:418,()=>ReadFile(()=>ShowTab(3)));
+                            if(town)
+                                ActionAt("PlumQuestions","Plumhollow",signed?1087:868,300,signed?199:418,()=>
+                                    new PlumInvestigation(world,book,page,()=>ShowTab(3)).Show(),Skin.Gold);
+                            if(signed || town) continue;
                         }
                         int id = i;
                         bool known = i < 11 && book.Has((DebtClue)i);

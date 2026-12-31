@@ -172,12 +172,19 @@ namespace FantasyMerchant.UI
             PressAt("Back","Back",641,844,520,79,()=>Bond(id),Skin.Blue);
         }
 
+        private void DrawTea()
+        {
+            var tea=Icon(overlay,"Tea",MirrorPlates.Get(3,0));
+            At(tea,708,247,858,315);
+            StartCoroutine(MirrorPlates.Move(tea,3,-1));
+        }
+
         private void TeaReflection()
         {
             Dialog(6,true);
             int reply=book.Third.ReflectionChoice;
             string[] answers={"A letter. Ask when it was written.","No.","I cannot. I can leave a great deal out.","I used to like the sound of a page turning."};
-            At(Icon(overlay,"Tea",WorldArt.Get("thirdTea")),708,247,858,315);
+            DrawTea();
             if(reply==0 || book.ExtraQuestion)
             {
                 string[] questions={book.Solved(4)?"Is he dead?":"What did he leave?","Are you lying?","Do you enjoy this?"};
@@ -189,7 +196,7 @@ namespace FantasyMerchant.UI
                         var trade=new ThirdTrade();
                         if (!trade.Commit(world,book,()=>book.AskMirror(3,choice<=2?0:choice-2))) return;
                         Dialog(6,true);
-                        At(Icon(overlay,"Tea",WorldArt.Get("thirdTea")),708,247,858,315);
+                        DrawTea();
                         At(Label(overlay,"Answer",answers[choice-1],37,Ink,TextAnchor.MiddleCenter),630,581,1014,217);
                         PressAt("Back","Back",641,859,510,76,()=>Bond(6),Skin.Blue);
                     }).interactable=book.MayAsk(3,i);
