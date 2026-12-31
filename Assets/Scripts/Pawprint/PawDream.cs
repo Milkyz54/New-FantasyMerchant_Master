@@ -251,6 +251,7 @@ namespace FantasyMerchant.Pawprint
                 walker.Waits = true;
                 yield return PawTale.Talk("dream_3");
                 if (Pearlmere.PearlTalk.Chosen == 1) SoundHost.Noise("paw_bell_9", .9f);
+                yield return PawTale.Stage(PawSeat.Crate);
                 if (PawHarbor.Log.Is(PawSeen.SatDown)) yield return PawTale.Talk("dream_3_paid");
                 // Three quiet seconds, and it is morning somewhere.
                 if (small) small.sprite = PawArt.Get("pc_small_glad") ?? small.sprite;

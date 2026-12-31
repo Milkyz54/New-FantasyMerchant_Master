@@ -269,6 +269,7 @@ namespace FantasyMerchant.Pawprint
             if (leaving) return;
             leaving = true;
             Tale.Leave();
+            bool tells = PawSeat.Tells(Log);
             void Row()
             {
                 Log.GoHome();
@@ -276,10 +277,15 @@ namespace FantasyMerchant.Pawprint
                 PawPier.Back(last);
                 ZoneSceneTeleport.LoadSceneWithSpawn(LakeNavContext.LakeSceneName, PawPier.Ashore);
             }
-            if (!last) { Row(); return; }
+            void Go()
+            {
+                if (tells) PearlStage.Show(PawSeat.Joke, Row);
+                else Row();
+            }
+            if (!last) { Go(); return; }
             Built.RingHarbor();
             SoundHost.Noise("paw_bell_harbor", 1f);
-            SeaTalk.Play(Row, ("", PawWords.LastBoat));
+            SeaTalk.Play(Go, ("", PawWords.LastBoat));
         }
 
         /// <summary>The hero to another place at once.</summary>

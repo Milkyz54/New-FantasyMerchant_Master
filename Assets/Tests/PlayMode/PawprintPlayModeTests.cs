@@ -60,6 +60,7 @@ namespace FantasyMerchant.Tests.PlayMode
 
         private IEnumerator Begin(int hour)
         {
+            Told.Clear();
             OnboardingSaveBridge.ResetForTests();
             OnboardingSaveBridge.MarkEntryTitleSeen();
             OnboardingSaveBridge.MarkEntryHeroCreated();
@@ -186,6 +187,16 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return null;
         }
 
+        /// <summary>Every told scene and every line since the test began, in the order in which they came.</summary>
+        private static readonly List<string> Told = new();
+
+        private static void Follow(string first, string then)
+        {
+            int at = Told.IndexOf(first);
+            Assert.GreaterOrEqual(at, 0, "never told: " + first);
+            Assert.AreEqual(then, Told.ElementAtOrDefault(at + 1), "after: " + first);
+        }
+
         /// <summary>Reads on, answers with the first answer, goes home from panels, walks where a shadow is to walk, until this is so.</summary>
         private static IEnumerator PlayOn(Func<bool> done, string what, int answer = 0, int ending = 1, float patience = 150f)
         {
@@ -197,11 +208,13 @@ namespace FantasyMerchant.Tests.PlayMode
                 NobodyInAWall();
                 if (PearlStage.IsOpen)
                 {
+                    if (Told.Count == 0 || Told[^1] != PearlStage.Scene) Told.Add(PearlStage.Scene);
                     if (PearlStage.Age < PearlStage.Length - .1f) PearlStage.Jump(PearlStage.Length - .05f);
                 }
                 else if (SeaTalk.IsOpen) SeaTalk.Press();
                 else if (PearlTalk.IsOpen)
                 {
+                    if (PearlTalk.Line is { } line && (Told.Count == 0 || Told[^1] != line)) Told.Add(line);
                     if (PearlTalk.Choices > 0) PearlTalk.Choose(Mathf.Min(answer, PearlTalk.Choices - 1));
                     else PearlTalk.Press();
                 }
@@ -526,12 +539,173 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsTrue(Log.finalSeen && Log.nibNamed && Log.charmGiven);
             Assert.AreEqual((PawEnding.Choose, PawLog.Chapters), (Log.ending, Log.chapter));
             Assert.AreEqual(63, Log.clues, "not every clue was found");
+            // The pages of The Empty Seat, each once and in its place.
+            CollectionAssert.AreEqual(new[] { PawSeat.Shop, PawSeat.Cloth, PawSeat.Crate, PawSeat.Paper, PawSeat.Bowl }, Told.Where(PawSeat.All.Contains));
+            Follow("[He leans on your arm and is asleep at once. After a while you move. One eye opens.]", PawSeat.Shop);
+            Follow(PawSeat.Shop, "Another loss for the shop.");
+            Follow(PawWords.Lines("c3_same").Last().Words, PawSeat.Cloth);
+            Follow("[Water spills into the print.]", "I nearly copied that print on to a sheet of paper. In the end I kept the paper to wrap fish in.");
+            Follow("Then stay until it isn’t.", PawSeat.Crate);
+            Follow(PawSeat.Crate, "I know what the seat costs.");
+            Follow(PawScenes.Names, PawSeat.Paper);
+            Follow(PawSeat.Bowl, "I can hold it with both hands now.");
             // He is called by it from now on, and a save keeps all of it.
             yield return Seconds(.5f);
             Assert.AreEqual(PawWords.Nib, PawPeople.Called(PawPeople.Kitten));
             string kept = JsonUtility.ToJson(Log);
             save.SaveGame();
             Assert.AreEqual(kept, JsonUtility.ToJson(SeaSaveBridge.Now.Paw));
+        }
+
+        // ---- the pages of The Empty Seat ---------------------------------------------------------------------------------------------------------
+
+        /// <summary>Whoever does not sit down is not told what it is like. Whoever does pays nothing and gets nothing.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheSmallestShop_IsPaidWithALap([Values(0, 1)] int answer)
+        {
+            yield return Over(18, log => { log.chapter = 2; log.crossingsDone = 2; Meet(log); Know(log, 0); });
+            Assert.AreEqual(PawTask.Shop, PawStory.Now(Log));
+            int gold = Ledger.Gold, tokens = Log.tokens;
+            yield return TalkTo(PawPeople.Kitten);
+            yield return Settle("the shop", answer);
+            Assert.AreEqual(answer == 0 ? 1 : 0, Told.Count(one => one == PawSeat.Shop));
+            Assert.AreEqual(answer == 0 ? 1 : 0, Told.Count(one => one == "Another loss for the shop."));
+            Assert.AreEqual((true, answer == 0), (Log.Is(PawSeen.Shop), Log.Is(PawSeen.SatDown)));
+            Assert.AreEqual((gold, tokens), (Ledger.Gold, Log.tokens));
+            Assert.AreEqual(PawTask.Smudge, PawStory.Now(Log), "the story goes on in the same way");
+        }
+
+        /// <summary>The cloth is folded for everybody; the clue in the bowl is for whoever has put its two words together.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheClueOfTheBowl_ComesAfterTheFoldedCloth([Values(true, false)] bool known)
+        {
+            const string Teeth = "[There are two small teeth marks on the ear of the bowl. They fit the little gap that shows when he smiles.]";
+            yield return Over(18, log =>
+            {
+                (log.chapter, log.crossingsDone) = (3, 3);
+                Meet(log);
+                Know(log, 0);
+                Know(log, 1);
+                log.solved |= 1;
+                foreach (int seen in new[] { PawSeen.Shop, PawSeen.Asked, PawSeen.Register, PawSeen.Drawer, PawSeen.Sal, PawSeen.Pepper, PawSeen.Thimble }) log.Set(seen);
+                if (known) Know(log, 5);
+            });
+            Assert.AreEqual(PawTask.Same, PawStory.Now(Log));
+            yield return TalkTo(PawPeople.Kitten);
+            yield return Settle("the same bowl");
+            Follow(PawWords.Lines("c3_same").Last().Words, PawSeat.Cloth);
+            Assert.AreEqual(known, Told.Contains(Teeth));
+            if (known) Follow(PawSeat.Cloth, Teeth);
+            Assert.IsTrue(Log.Is(PawSeen.Same));
+            Assert.AreEqual(PawTask.OarBook, PawStory.Now(Log));
+        }
+
+        /// <summary>Four answers: names in the book, a paper that is moved, a journal that is moved, and a joke in a boat.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator EachOfTheFourAnswers_HasItsOwnPage([Values(0, 1, 2, 3)] int answer)
+        {
+            yield return Over(19, log =>
+            {
+                (log.chapter, log.crossingsDone, log.dreamDone) = (5, 5, true);
+                Meet(log);
+                for (int i = 0; i < 4; i++) Know(log, i);
+                for (int i = 0; i < PawLog.Questions; i++) log.solved |= 1 << i;
+                log.Set(PawSeen.Circle);
+            });
+            Assert.AreEqual(PawTask.Choose, PawStory.Now(Log));
+            yield return TalkTo(PawPeople.Tansy);
+            yield return Settle("the answer", 0, answer);
+            string page = new[] { null, PawSeat.Paper, PawSeat.Lap, null }[answer];
+            CollectionAssert.AreEqual(page == null ? new string[0] : new[] { page }, Told.Where(PawSeat.All.Contains));
+            Assert.AreEqual(new[] { PawEnding.Break, PawEnding.Choose, PawEnding.Keep, PawEnding.None }[answer], Log.ending);
+            Assert.AreEqual((answer == 3 ? 5 : PawLog.Chapters, answer == 3 ? "later" : ""), (Log.chapter, Log.at));
+            Assert.AreEqual(answer < 2 ? PawTask.Final : answer == 3 ? PawTask.Later : PawTask.None, PawStory.Now(Log));
+
+            if (answer < 2)
+            {
+                // His own evening comes for the first two, and it comes once.
+                Told.Clear();
+                Assert.AreEqual(PawWords.Kitten, PawPeople.Called(PawPeople.Kitten));
+                yield return TalkTo(PawPeople.Kitten);
+                yield return Settle("his name", 0, answer);
+                CollectionAssert.AreEqual(new[] { PawSeat.Bowl }, Told.Where(PawSeat.All.Contains));
+                Follow(PawSeat.Bowl, "I can hold it with both hands now.");
+                Follow("Hello. My name is Nib.", "And you?");
+                Follow("And you?", "[You bend down and whisper it into his ear. The soup boils over at the same moment.]");
+                Assert.IsTrue(Log.finalSeen && Log.nibNamed && Log.charmGiven);
+                Assert.AreEqual(PawWords.Nib, PawPeople.Called(PawPeople.Kitten));
+                Told.Clear();
+                yield return TalkTo(PawPeople.Kitten);
+                yield return Settle("another talk", 0, answer);
+                CollectionAssert.DoesNotContain(Told, PawSeat.Bowl);
+            }
+            Told.Clear();
+            Town.Home();
+            yield return PlayOn(() => Here("LakeZone"), "the way home");
+            CollectionAssert.AreEqual(answer == 3 ? new[] { PawSeat.Joke } : new string[0], Told.Where(PawSeat.All.Contains));
+            Assert.AreEqual(CrossingState.Returned, Log.crossing);
+            Assert.AreEqual(answer == 3 ? "later" : "", Log.at, "the question still waits");
+        }
+
+        /// <summary>At the shelter: from ten until six, on the days after the stamp was broken. They speak in the fog; under a clear sky they only draw.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheTwins_DrawInTheSand_AndSpeakOnlyInTheFog([Values(true, false)] bool fog)
+        {
+            yield return Begin(9);
+            (Log.unlocked, Log.chapter, Log.ending, Log.endingDay, Log.crossingsDone) = (true, PawLog.Chapters, PawEnding.Break, SeaSaveBridge.Day - 1, 6);
+            Meet(Log);
+            ZoneSceneTeleport.LoadSceneWithSpawn("LakeZone", PawShelter.At + new Vector2(-.4f, -1.4f) - WorldBodies.HeroFeet);
+            yield return Until(() => Here("LakeZone") && Object.FindFirstObjectByType<PawShelter>(), "the lake");
+            WeatherSystem.DebugForceWeatherGlobally(fog ? WeatherType.Foggy : WeatherType.Sunny);
+            var sand = Object.FindFirstObjectByType<PawSand>();
+            bool There() => Object.FindObjectsByType<SeaSpot>(FindObjectsSortMode.None).Any(one => one.name == "Twins" && one.Near);
+            Hour(fog ? 9 : 18, fog ? 59 : 1);
+            Stand(PawShelter.At + new Vector2(-.4f, -1.4f));
+            yield return Seconds(.5f);
+            Assert.IsFalse(There(), fog ? "one minute to ten" : "one minute after six");
+            Assert.AreEqual((0f, 0f), sand.Drawn);
+            Hour(fog ? 10 : 17, fog ? 0 : 58);
+            Stand(PawShelter.At + new Vector2(-.4f, -1.4f));
+            yield return Until(There, "the twins", 10f);
+            Assert.AreEqual((0f, 0f), sand.Drawn);
+            Told.Clear();
+            Assert.AreEqual("Twins", PressE("Twins"));
+            yield return Until(() => sand.Drawn == (1f, 1f), "the two pictures", 10f);
+            Picture("Sand" + (fog ? "Fog" : "Clear"));
+            foreach (string part in new[] { "Sun", "Bridge" }) Assert.IsTrue(sand.transform.Find(part).GetComponent<SpriteRenderer>().sprite, part);
+            yield return PlayOn(() => !PearlTalk.IsOpen, "what they say");
+            const string Why = "If we know the way here by now, why do we still have to draw the bridge?";
+            Assert.AreEqual(fog, Told.Contains(Why));
+            if (fog) Follow(Why, "So that we know the next time which way we want to go home.");
+            Hour(18, 1);
+            yield return Until(() => sand.Drawn == (0f, 0f), "the sand without them", 10f);
+        }
+
+        /// <summary>The world as the hero sees it, for the people who look at the pictures; only in a copy made for tests.</summary>
+        private static void Picture(string name)
+        {
+            if (!Application.companyName.StartsWith("MilkyzStudioQA") || !Camera.main) return;
+            var screen = new RenderTexture(1280, 720, 24);
+            var seen = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            var (before, active) = (Camera.main.targetTexture, RenderTexture.active);
+            Camera.main.targetTexture = RenderTexture.active = screen;
+            Camera.main.Render();
+            RenderTexture.active = screen;
+            seen.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            System.IO.File.WriteAllBytes("Logs/Seat" + name + ".png", seen.EncodeToPNG());
+            (Camera.main.targetTexture, RenderTexture.active) = (before, active);
+            Object.Destroy(screen);
+            Object.Destroy(seen);
+        }
+
+        private static void Meet(PawLog log) { for (int i = 0; i < PawLog.Cats; i++) log.Meet((PawCat)i); }
+
+        private static void Know(PawLog log, int pair)
+        {
+            PawDew.Take(log, pair * 2 + 1);
+            PawDew.Take(log, pair * 2 + 2);
+            PawDew.Join(log, pair * 2 + 1, pair * 2 + 2);
+            Assert.IsTrue(PawDew.Known(log, pair), "the truth of pair " + pair);
         }
 
         // ---- the last boat -----------------------------------------------------------------------------------------------------------------

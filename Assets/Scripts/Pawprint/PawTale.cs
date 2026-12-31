@@ -398,7 +398,12 @@ namespace FantasyMerchant.Pawprint
         {
             yield return Talk("c2_shop");
             Log.Set(PawSeen.Shop);
-            if (PearlTalk.Chosen == 0) yield return SitDown();
+            if (PearlTalk.Chosen == 0)
+            {
+                yield return Stage(PawSeat.Shop);
+                yield return Talk("c2_loss");
+                yield return SitDown();
+            }
             Town.Cast();
         }
 
@@ -466,7 +471,9 @@ namespace FantasyMerchant.Pawprint
         private IEnumerator Same()
         {
             // The clue in the bowl is for whoever has put two of its words together.
-            yield return PawDew.Known(Log, 5) ? Talk("c3_same", "c3_bowl") : Talk("c3_same");
+            yield return Talk("c3_same");
+            yield return Stage(PawSeat.Cloth);
+            if (PawDew.Known(Log, 5)) yield return Talk("c3_bowl");
             Log.Set(PawSeen.Same);
             Town.Drops.Say(PawPeople.Kettle);
         }
@@ -563,12 +570,14 @@ namespace FantasyMerchant.Pawprint
                     yield return Talk("end_keep");
                     log.End(PawEnding.Keep, SeaSaveBridge.Day);
                     log.at = "";
+                    yield return Stage(PawSeat.Lap);
                     if (log.chapter < PawLog.Chapters) End();
                     else Town.Cast();
                     break;
                 default:
                     yield return Talk("end_later");
                     if (log.ending == PawEnding.None) log.at = "later";
+                    PawSeat.PutOff(log);
                     Town.Cast();
                     break;
             }
@@ -581,6 +590,7 @@ namespace FantasyMerchant.Pawprint
             yield return Stage(PawScenes.Names);
             Log.End(ending, SeaSaveBridge.Day);
             Log.at = "";
+            if (ending == PawEnding.Choose) yield return Stage(PawSeat.Paper);
             if (Log.chapter < PawLog.Chapters) End();
             Town.Cast();
         }
@@ -588,12 +598,18 @@ namespace FantasyMerchant.Pawprint
         private IEnumerator Final()
         {
             var log = Log;
-            var lines = PawWords.Lines("final");
+            yield return Talk("final");
+            yield return Stage(PawSeat.Bowl);
+            var lines = PawWords.Lines("final_held");
             int at = lines.FindIndex(line => line.Words == PawWords.HeroLine);
             lines.RemoveAt(at);
             lines.InsertRange(at, PawWords.Lines("final_whisper"));
             bool done = false;
-            PearlTalk.Play(lines, () => done = true, null, true);
+            PearlTalk.Play(lines.GetRange(0, at), () => done = true, null, true);
+            while (!done) yield return null;
+            done = false;
+            SoundHost.Noise("seat_boil", .9f);
+            PearlTalk.Play(lines.GetRange(at, lines.Count - at), () => done = true, null, true);
             while (!done) yield return null;
             (log.nibNamed, log.finalSeen) = (true, true);
             Town.Body(PawPeople.Kitten)?.Feel("glad", 4f);

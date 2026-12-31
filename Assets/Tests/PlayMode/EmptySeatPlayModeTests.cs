@@ -2,10 +2,12 @@
 using System.Collections;
 using System.Linq;
 using System.Reflection;
+using FantasyMerchant.Pawprint;
 using FantasyMerchant.Pearlmere;
 using FantasyMerchant.Sounds;
 using FantasyMerchant.Story;
 using FantasyMerchant.UI;
+using FantasyMerchant.World;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -117,13 +119,44 @@ namespace FantasyMerchant.Tests.PlayMode
         [UnityTest, Timeout(300000)]
         public IEnumerator TheScenesOfPearlmere_AreToldToTheirEnd()
         {
-            float before = Time.timeScale;
             var looks = new (string Id, float[] At)[]
             {
                 (PearlSeat.Shoal, new[] { 1.6f, 2.72f, 4.6f, 7.6f }), (PearlSeat.Chair, new[] { .7f, 4.6f }), (PearlSeat.Pan, new[] { .8f, 2.2f, 3f, 7f }),
                 (PearlSeat.Cold, new[] { 1.2f, 4.5f }), (PearlSeat.Warm, new[] { 1.7f, 4f }),
             };
             CollectionAssert.AreEquivalent(PearlSeat.All, looks.Select(one => one.Id));
+            yield return ToldToTheEnd(looks);
+        }
+
+        /// <summary>The seven of Pawprint Harbor, in the same way, for him and for her.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheScenesOfTheHarbor_AreToldToTheirEnd()
+        {
+            var looks = new (string Id, float[] At)[]
+            {
+                (PawSeat.Shop, new[] { .4f, 1.6f, 13f }), (PawSeat.Cloth, new[] { .2f, 1.6f, 4f }), (PawSeat.Crate, new[] { 3f, 13f }), (PawSeat.Paper, new[] { .3f, 4f, 13.6f }),
+                (PawSeat.Lap, new[] { 1f, 4f }), (PawSeat.Joke, new[] { 1f, 3f, 7f }), (PawSeat.Bowl, new[] { .6f, 1.8f, 3.2f, 4.6f }),
+            };
+            CollectionAssert.AreEquivalent(PawSeat.All, looks.Select(one => one.Id));
+            var was = MerchantLook.Current;
+            try
+            {
+                Assert.IsTrue(MerchantLook.Wear(new MerchantChoice(1, 1, 1, 1, 2, 1, false)));
+                yield return ToldToTheEnd(looks);
+                Assert.IsTrue(MerchantLook.Wear(new MerchantChoice(1, 1, 1, 1, 5, 1, true)));
+                Assert.IsTrue(PearlStage.Show(PawSeat.Lap, null));
+                var stage = GameObject.Find("PearlStage");
+                Assert.IsTrue(stage.GetComponentsInChildren<Image>(true).Any(i => i.sprite == TaleArt.Get("pawSkirt")), "she wears a skirt");
+                PearlStage.Jump(4f);
+                yield return Look("paw_seat_lap_her", stage.GetComponentInChildren<Canvas>(), 4f);
+                PearlStage.Close();
+            }
+            finally { MerchantLook.Wear(was); }
+        }
+
+        private static IEnumerator ToldToTheEnd((string Id, float[] At)[] looks)
+        {
+            float before = Time.timeScale;
             foreach (var (id, moments) in looks)
             {
                 bool over = false;

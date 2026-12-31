@@ -18,6 +18,10 @@ you: I just did.
 oar: Up this way. Mind the plank that shouts.
 you: I know that one.
 oar: I know you know. I heard it from the middle of the lake.
+[You step over the pale plank. He looks at the place beside you.]
+oar: You can put your bag down there.
+you: I like to leave a place free. I grew up on a cart beside my grandfather, and I am used to it.
+oar: Then keep it on your lap. An empty place is not afraid of getting wet.
 you: Where are we going?
 oar: Somewhere you can only reach when you can’t see it.
 oar: Sit facing me. Nobody watches the town on the way in.
@@ -112,9 +116,11 @@ you: How much is it?
 kitten: You have to sit here until I get up.
 ? Sit down
   [He leans on your arm and is asleep at once. After a while you move. One eye opens.]
-  kitten: Another loss for the shop.
 ? Maybe later
   kitten: It is the last one in stock. I am only saying.
+
+= c2_loss
+kitten: Another loss for the shop.
 
 = shop_again
 kitten glad: One seat left. It is the same one.
@@ -218,6 +224,9 @@ thimble: Zz... she practised on the sand... for a week...
 [Your print is warm, and it purrs. The print of the stamp is cold, and it is silent.]
 [The third one is large. Most of it lies under the water. You put your foot in it.]
 [Water spills into the print.]
+
+= walk_b4_note
+you: I nearly copied that print on to a sheet of paper. In the end I kept the paper to wrap fish in.
 
 = c4_tansy
 tansy: If you know, you know why the fog is still here.
@@ -325,6 +334,8 @@ kitten: Do you know my name today?
 kettle: Seaweed today, little one?
 kitten: No, thank you.
 [She puts the cup away and turns the ear of the bowl to the left. With one paw he turns it back to the middle.]
+
+= final_held
 kitten glad: I can hold it with both hands now.
 kettle: Eh? When did you grow up?
 [He walks round the crate, stops in front of you, sticks out his chest and takes a breath. It is the sentence he began on the first evening.]
@@ -376,6 +387,8 @@ you: Someone mended the pier. The way back must not want to wake anybody.
 sal: Mine is the better sun.
 pepper: It is a bridge.
 sal: Then mine is the better bridge.
+sal: If we know the way here by now, why do we still have to draw the bridge?
+pepper: So that we know the next time which way we want to go home.
 
 = shelter_clear
 [Sal draws the arc of the sun into the sand and looks at you. Pepper draws a bridge right beside it. The two pictures fit together.]

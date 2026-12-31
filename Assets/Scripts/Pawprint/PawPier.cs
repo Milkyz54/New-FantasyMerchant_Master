@@ -279,6 +279,7 @@ namespace FantasyMerchant.Pawprint
         private static readonly Vector2 Box = At + new Vector2(.9f, -.35f);
 
         private SpriteRenderer box, sal, pepper;
+        private PawSand sand;
         private bool open;
 
         private static PawLog Log => SeaSaveBridge.Now.Paw;
@@ -309,6 +310,7 @@ namespace FantasyMerchant.Pawprint
             box = PawArt.Put(transform, "Box", PawArt.Get("pp_cardbox-0"), Box, WorldArt.Standing);
             sal = PawArt.Stand(transform, "pc_sal", At + new Vector2(-1f, -.2f), WorldArt.Standing, 1.2f);
             pepper = PawArt.Stand(transform, "pc_pepper", At + new Vector2(.2f, -.3f), WorldArt.Standing, 1.1f);
+            sand = PawSand.Put(transform, At);
             SeaSpot.Put(transform, "Box", Box, PawWords.LookBox, 1.6f, 30, () => box.enabled, Look);
             SeaSpot.Put(transform, "Twins", At + new Vector2(-.4f, -.5f), string.Format(PawWords.TalkTo, PawPeople.Name(PawPeople.Twins)), 1.8f, 31, () => sal.enabled, Twins);
             house.name = "Shelter";
@@ -320,11 +322,16 @@ namespace FantasyMerchant.Pawprint
             bool rains = SeaNow.Season == Environment.SeasonType.Rainy;
             box.enabled = BoxOut(log, rains);
             sal.enabled = pepper.enabled = TwinsHere(log, SeaNow.Hour);
+            if (!sal.enabled) sand.Clear();
             var now = PawArt.Get(open ? "pp_cardbox-1" : "pp_cardbox-0");
             if (now) box.sprite = now;
         }
 
-        private void Twins() => PawWords.Say(null, SeaRules.Foggy(SeaNow.Sky) ? "shelter_fog" : "shelter_clear", "day_sal_e");
+        private void Twins()
+        {
+            sand.Draw();
+            PawWords.Say(null, SeaRules.Foggy(SeaNow.Sky) ? "shelter_fog" : "shelter_clear", "day_sal_e");
+        }
 
         private void Look()
         {

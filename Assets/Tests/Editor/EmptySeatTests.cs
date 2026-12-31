@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using FantasyMerchant.Pawprint;
 using FantasyMerchant.Pearlmere;
 using FantasyMerchant.Sea;
 using FantasyMerchant.Story;
@@ -201,11 +202,113 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsFalse(PearlSeat.Turns(new PearlLog { ending = 1, toldDay = 40, at = "r5_waking" }), "the story is told");
         }
 
+        // ---- Pawprint Harbor ----------------------------------------------------------------------------------------------------------------------------
+
+        [Test]
+        public void TheScenesOfTheHarbor_HaveTheirPictures_TheirWords_AndTheirSounds()
+        {
+            string code = File.ReadAllText("Assets/Scripts/Pawprint/PawSeat.cs") + File.ReadAllText("Assets/Scripts/Pawprint/PawSand.cs") + File.ReadAllText("Assets/Scripts/Pawprint/PawTale.cs") + File.ReadAllText("Assets/Scripts/Pawprint/PawWalker.cs");
+            foreach (string id in PawSeat.All)
+            {
+                var scene = PearlScene.Of(id);
+                Assert.AreEqual(id, scene.Id);
+                Assert.AreEqual(id == PawSeat.Bowl, scene.Lines.Count == 0, id + ": only the bowl says nothing");
+                Assert.That(scene.Seconds, Is.InRange(4f, 32f), id);
+                float last = 0f;
+                foreach (var (from, to, who, words) in scene.Lines)
+                {
+                    Assert.GreaterOrEqual(from, last, id + ": two speak at once");
+                    Assert.Greater(to - from, words.Length / 34f + 1f, id + ": gone before it is read: " + words);
+                    Assert.IsNotEmpty(PearlWords.Name(who), who);
+                    StringAssert.DoesNotContain(PawWords.Nib, words, "nobody knows his name yet");
+                    Told(words);
+                    last = to;
+                }
+                Assert.LessOrEqual(last, scene.Seconds, id);
+            }
+            foreach (string art in new[] { "pawLap", "pawKnees", "pawSkirt", "pawTable", "pawPerch", "pawQuay" }) Assert.IsTrue(TaleArt.Get(art) is { } whole && whole.rect.size == new Vector2(640f, 360f), art + " fills the stage");
+            foreach (string art in new[] { "pawCloth", "pawKettle", "pawSheet", "pawTansy", "pawFoot", "pawBook" }) Assert.IsTrue(TaleArt.Get(art), art);
+            foreach (var (art, many) in new[] { ("pawKitten", 4), ("pawBowl", 3), ("pawGuest", 3), ("pawToes", 3), ("pawBoots", 3), ("pawMitt", 2) }) for (int i = 0; i < many; i++) Assert.IsTrue(TaleArt.Get(art + i), art + i);
+            foreach (string art in new[] { "pp_drawsun", "pp_drawbridge" }) Assert.IsTrue(PawArt.Get(art), art);
+            var noises = Regex.Matches(code, "\"(seat_\\w+)\"").Cast<Match>().Select(one => one.Groups[1].Value).Distinct().ToArray();
+            CollectionAssert.AreEquivalent(new[] { "seat_breath", "seat_cloth", "seat_lap", "seat_laugh", "seat_sand", "seat_slide", "seat_book", "seat_boil" }, noises);
+            foreach (string noise in noises) Heard(noise);
+        }
+
+        /// <summary>What was written before is still there, word for word, and what is new stands between it.</summary>
+        [Test]
+        public void TheTalksOfTheHarbor_KeepTheirOwnWords()
+        {
+            string[] Said(string talk) => PawWords.Lines(talk).Where(line => line.Answers == null).Select(line => line.Words).ToArray();
+            string[] boat = Said("c0_board");
+            int bag = System.Array.IndexOf(boat, "You can put your bag down there.");
+            Assert.AreEqual("I know you know. I heard it from the middle of the lake.", boat[bag - 2]);
+            Assert.AreEqual("Where are we going?", boat[bag + 3]);
+            CollectionAssert.AreEqual(new[] { "Another loss for the shop." }, Said("c2_loss"));
+            Assert.AreEqual("[Water spills into the print.]", Said("walk_b4").Last());
+            Assert.AreEqual(1, Said("walk_b4_note").Length);
+            // In the fog they talk; under a clear sky there is only what they draw.
+            CollectionAssert.AreEqual(new[] { "Mine is the better sun.", "It is a bridge.", "Then mine is the better bridge." }, Said("shelter_fog").Take(3));
+            Assert.AreEqual(5, Said("shelter_fog").Length);
+            Assert.IsTrue(Said("shelter_clear").Single().StartsWith("["));
+            // His own evening has no new word in it, and his name stands on the box from the line after he has said it.
+            Assert.IsTrue(Said("final").Last().EndsWith("With one paw he turns it back to the middle.]"));
+            var held = PawWords.Lines("final_held");
+            CollectionAssert.AreEqual(new[] { "I can hold it with both hands now.", "Eh? When did you grow up?" }, held.Take(2).Select(line => line.Words));
+            int name = held.FindIndex(line => line.Words == "Hello. My name is Nib.");
+            Assert.AreEqual((PawPeople.Kitten, PawPeople.Nib), (held[name].Who, held[name + 1].Who));
+            Assert.IsFalse(PawWords.Lines("final").Concat(held.Take(name)).Any(line => line.Who == PawPeople.Nib));
+            foreach (string talk in new[] { "c0_board", "walk_b4_note", "shelter_fog" }) foreach (string words in Said(talk)) Told(words);
+        }
+
+        /// <summary>The prints come for whoever has solved the first question and holds the second page, and for nobody else.</summary>
+        [TestCase(false, false, false), TestCase(true, false, false), TestCase(false, true, false), TestCase(true, true, true)]
+        public void TheBoatOfTheCats_WaitsForTheFirstAnswer_AndTheSecondPage(bool answer, bool page, bool comes)
+        {
+            var book = new DebtJournal();
+            const System.Reflection.BindingFlags own = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            if (answer) typeof(DebtJournal).GetField("solved", own).SetValue(book, 1);
+            if (page) typeof(DebtJournal).GetField("pages", own).SetValue(book, 3);
+            Assert.AreEqual((answer, page), (book.Solved(1), book.HasPage(2)), "the book is set up in another way now");
+            Assert.AreEqual(comes, PawDays.Ready(book));
+        }
+
+        [Test]
+        public void HisOwnEvening_IsForTheTwoEndingsThatGiveTheNamesBack_AndOnlyOnce()
+        {
+            foreach (var ending in new[] { PawEnding.Break, PawEnding.Choose, PawEnding.Keep, PawEnding.None })
+            {
+                var log = new PawLog { ending = ending, chapter = ending == PawEnding.None ? 5 : PawLog.Chapters };
+                bool his = ending is PawEnding.Break or PawEnding.Choose;
+                Assert.AreEqual(his, PawStory.Now(log) == PawTask.Final, ending.ToString());
+                log.finalSeen = true;
+                Assert.AreNotEqual(PawTask.Final, PawStory.Now(log), ending.ToString());
+            }
+        }
+
+        /// <summary>Oar has his joke for one crossing, on the evening on which the question was put off.</summary>
+        [Test]
+        public void TheJoke_IsForTheWayHome_OfAnEveningWithoutAnAnswer()
+        {
+            var log = new PawLog { chapter = 5 };
+            Assert.IsFalse(PawSeat.Tells(log));
+            log.at = "later";
+            Assert.IsFalse(PawSeat.Tells(log), "on every other evening he rows in silence");
+            PawSeat.PutOff(log);
+            string before = JsonUtility.ToJson(log);
+            Assert.IsTrue(PawSeat.Tells(log));
+            Assert.IsFalse(PawSeat.Tells(log), "he tells it twice");
+            Assert.AreEqual(before, JsonUtility.ToJson(log), "something of it is kept");
+            PawSeat.PutOff(log);
+            log.at = "";
+            Assert.IsFalse(PawSeat.Tells(log), "the answer has been given after all");
+        }
+
         /// <summary>The chapter has no purse, no bag and no page in the save: it may not name them.</summary>
         [Test]
         public void ThePagesOfTheChapter_TouchNoMoney_NoGoods_AndNoSave()
         {
-            string code = File.ReadAllText("Assets/Scripts/UI/Story/EmptySeat.cs") + File.ReadAllText("Assets/Scripts/Pearlmere/PearlSeat.cs");
+            string code = File.ReadAllText("Assets/Scripts/UI/Story/EmptySeat.cs") + File.ReadAllText("Assets/Scripts/Pearlmere/PearlSeat.cs") + File.ReadAllText("Assets/Scripts/Pawprint/PawSeat.cs") + File.ReadAllText("Assets/Scripts/Pawprint/PawSand.cs");
             foreach (string word in new[] { "PearlMarket", "BuyBack", "Commit(", "TryRecord", "RecordIncome", "AddItem", "TryAddItem", "Deliver(", ".Save(", "SerializeField", "PlayerPrefs", "ApplyGift" })
                 StringAssert.DoesNotContain(word, code, word);
         }
