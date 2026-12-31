@@ -181,7 +181,7 @@ namespace FantasyMerchant.UI
         public const string CanvasName = "KeysCanvas", Click = "Click", RightClick = "RightClick", Wheel = "Wheel";
         public const KeyCode Key = KeyCode.K;
         private const int Order = short.MaxValue - 7;
-        private const float High = 846f, Side = 36f, Top = 88f, Between = 18f, Inside = 22f, Beside = 12f, HeadHigh = 40f, RowHigh = 34f, CapHigh = 30f, Apart = 8f;
+        private const float High = 872f, Side = 36f, Top = 88f, Between = 18f, Inside = 22f, Beside = 12f, HeadHigh = 40f, RowHigh = 34f, CapHigh = 30f, Apart = 8f;
 
         public readonly struct Group
         {
@@ -206,8 +206,7 @@ namespace FantasyMerchant.UI
                     ("Z", "Sit and rest, or get up"), ("P", "Propose marriage"), ("G", "Borrow gold from Ape"), ("Wheel PgUp PgDn", "Look closer or further"),
                     ("Home", "See as far as usual")),
                 new Group("At the lake", ("F", "Cast the line"), ("Space", "Pull in the green"), ("Esc", "Stop fishing")),
-                new Group("In a story", ("Space Click", "Go on"), ("Esc", "Skip")),
-                new Group("At the nine bells", ("A W D", "Ring a bell (arrow keys too)")),
+                new Group("In a story", ("Space Click", "Go on"), ("Esc", "Skip"), ("A W D", "Ring a bell (arrow keys too)")),
             },
             new[]
             {
