@@ -26,6 +26,8 @@ namespace FantasyMerchant.Plumhollow
         public readonly List<SpriteRenderer> Stars = new(), Glows = new();
         public readonly List<(SpriteRenderer Picture, Vector2 At)> Afloat = new(), Moored = new();
         public NightpawWagon Wagon { get; }
+        public PlumStream Stream { get; }
+        public PlumMeadow Meadow { get; }
         public readonly Dictionary<string, SpriteRenderer> Houses = new();
         /// <summary>The trees: blossoms of paper on threads, and in their place real ones once spring is back.</summary>
         public readonly List<SpriteRenderer> Blossoms = new();
@@ -38,8 +40,9 @@ namespace FantasyMerchant.Plumhollow
         {
             this.root = root;
             WorldArt.LayGround(root, "Hollow", PlumMap.Painted.center + new Vector2(PlumMap.Beyond * .5f, 0f));
-            // The river goes round the market and nowhere else. It has ripples and no current, and nobody has ever heard it.
+            // The river goes round the market and nowhere else: ripples over all the water, and on it the light and the foam that run with the stream.
             WorldCurrent.Still(root, PlumMap.Painted.center, PlumMap.Painted.size);
+            Stream = PlumStream.Run(root);
             Heights();
             foreach (var house in PlumMap.Houses) Houses[house.Art] = Raise(house);
             foreach (var thing in PlumMap.Laid)
@@ -60,6 +63,7 @@ namespace FantasyMerchant.Plumhollow
                 Hard(stop, Lines(PlumGround.Of(one.Art)));
             }
             foreach (float x in new[] { -33f, 33f }) PlumArt.Stand(root, "h_bridgerail", new Vector2(x, -9.1f));
+            Meadow = PlumMeadow.Grow(root, Blossoms);
             var ground = new GameObject("TheEdgeOfTheGround") { tag = WorldMovementTagDefinitions.Solid };
             ground.transform.SetParent(root, false);
             Hard(ground, PlumGround.Walls());
