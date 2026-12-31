@@ -1,5 +1,11 @@
 # Fantasy Merchant — สถานะระบบ (เอกสารอ้างอิงหลัก)
 
+## Plumhollow · ภาพจากฉากจริงและการทดสอบ 992b5a1e
+
+- แก้เฉพาะ DebtJourneyTests ใน QA ถ่ายหน้าอาคารและแผงค้า 29 จุด บ้าน 11 หลัง สะพาน ทะเลสาบ และหน้าผา คืนตำแหน่งกล้องและแสงหลังถ่าย แยก TradeMirror จาก Mirror
+- AlbumEdit 2,961 ผ่านและข้าม 2 ตาม Explicit จากนั้น AlbumSpecial เรียก Simulate_7_30_90_Days และ Stress ผ่านทั้งคู่ Album PlayMode 29/29 ครอบคลุม DebtJourney, DebtOpening, DebtSave, DebtLamp และ Pearlmere ไม่ใช่ PlayMode ทั้งโปรเจกต์
+- อัลบั้มส่งแยก 140 ภาพจาก Unity และ 36 แผ่นต้นฉบับ มีทั้งทรัพยากรที่ใช้อยู่และงานเก่า
+
 ## Plumhollow × The Forgotten Debt × Pearlmere · บทเชื่อมเมือง (be6e2df3)
 
 - เติม Debt.csv 29 รายการ รวมคำใบ้ใบเสร็จ ของฝาก Jun กับ Caspian แบบจำลองเมือง และ Corin ครบ 10 คอลัมน์ภาษา ใช้ชื่อปลาและสถานที่จากตารางเกม

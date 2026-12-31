@@ -399,6 +399,33 @@ namespace FantasyMerchant.Tests.PlayMode
                     yield return Arrive(PlumTown.Scene,"RoadJournal");
                     Assert.False(PlumTown.Live.Eye.Away);
                     CaptureWorld("Market");
+                    if(Application.companyName.StartsWith("MilkyzStudioQA"))
+                    {
+                        var lens=Camera.main.transform;
+                        var originalPosition=lens.position;
+                        void ViewAt(string label,Vector2 center)
+                        {
+                            lens.position=new Vector3(center.x,center.y,originalPosition.z);
+                            CaptureWorld(label);
+                        }
+                        try
+                        {
+                            foreach(var building in PlumMap.Houses)
+                                ViewAt("Front_"+building.Art,building.At+Vector2.up*2f);
+                            ViewAt("SouthGate",PlumMap.SouthBridge);
+                            ViewAt("GrandBridge",PlumMap.GrandBridge);
+                            ViewAt("LanternSquare",PlumMap.Square);
+                            ViewAt("WestGate",PlumMap.WestGate);
+                            ViewAt("Lake",PlumMap.Lake);
+                            foreach(var face in PlumMap.Faces)
+                                ViewAt("Governor"+System.Array.IndexOf(PlumMap.Faces,face),new Vector2(face,PlumMap.FaceY));
+                        }
+                        finally
+                        {
+                            lens.position=originalPosition;
+                            FantasyMerchant.World.WorldMood.FrameFor(Camera.main);
+                        }
+                    }
                     ledger=Object.FindFirstObjectByType<LedgerSystem>();
                     bag=HeroInventorySystem.Instance;
                     var scene=Object.FindFirstObjectByType<FarlightScene>();
@@ -434,6 +461,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         if(!entrance) continue;
                         yield return Use(entrance.GetComponent<SeaSpot>());
                         Assert.NotNull(GameObject.Find("Resident"));
+                        yield return Picture("Room_"+house.Art);
                         Click("Exit");
                     }
                     seasons.RefreshSeason(41);
@@ -775,7 +803,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         Click("OfferPart"+trades);
                         if(trades==0) yield return Picture("Scale");
                         Click("Trade");
-                        if(trades==2){ yield return Picture("Mirror"); Click("ReadNote"); }
+                        if(trades==2){ yield return Picture("TradeMirror"); Click("ReadNote"); }
                         Click("Close");
                         Assert.True(runtime.Book.Has(DebtClue.Note));
                         trades++;
