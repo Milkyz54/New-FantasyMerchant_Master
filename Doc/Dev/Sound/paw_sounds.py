@@ -33,6 +33,14 @@ CAT = "l8 o5 a4 >c <a f4 c4 | d f a4 g4 f4 | b4 a g d4 f4 | g4 e c g2 | a4 >c <a
 CAT_CHORDS = 'F | Dm7 | Gm7 | C7 | F/A | Bb | Gm7 C7 | F5'
 QUAY = 'l4 o5 d2 f b | g2. e | c2 e a | f2. d | <b2 >d g | f2 e c | a2 g e | g2 r2'
 QUAY_CHORDS = 'Bb | C/Bb | Am7 | Dm7 | Gm7 | C7sus4 C7 | F | C7'
+SNEAK = "l8 o5 d' r e' f' r f+' g4 | b' r a' g' r4 d4 | e' r f' f+' g' r b4 | a2 r2 | d' r e' f' r f+' g4 | b' a' b' >d' <r b4 g | e' e' g' g' b' b' >c4 | r2 <g' g' r4"
+SNEAK_CHORDS = 'Dm | Gm | C7 | F/A | Dm | Bb | C7 | C7'
+ROUND = "l8 o5 a4 >c4 <a4 | f4 c2 | d4 f4 a4 | g2. | b4 a4 g4 | d4 f4 b4 | a4 g4 e4 | c2. | a4 >c4 <a4 | f4 c4 f4 | d4 f4 b4 | a4 g4 f4 | b4 a4 g4 | e4 g4 b4 | a4 g4 e4 | g2."
+ROUND_CHORDS = 'F | F | Dm7 | C7 | Gm7 | Bb | C7 | C7 | F | F/A | Bb | Dm7 | Gm7 | C7 | C7 | C7'
+UPWARD = 'l4 o5 d f b | g2 e | c e a | f2 d | d g b | >c2 <b | a >c <a | g2.'
+UPWARD_CHORDS = 'Bb | C | Am7 | Dm7 | Gm7 | C7 | F/A | C'
+CHASE = "l8 o5 d d f f e e d4 | g g b b a a g4 | e e g g f e c4 | d f a b g' g' r4"
+CHASE_CHORDS = 'Dm | Gm | C7 | Bb C7'
 SLEEP = 'l4 o5 a >c <a | f2 c | d f a | g2. | b a g | d2 f | e g b | a2 r'
 SLEEP_CHORDS = 'F/A | Dm7 | Bb | C | Gm7 | Bb/D | C7 | Dm'
 BELLS = 'C5 D5 E5 G5 A5 A#5 C6 E6'.split()                       # no F among them
@@ -40,8 +48,8 @@ BELLS = 'C5 D5 E5 G5 A5 A#5 C6 E6'.split()                       # no F among th
 
 @made('tune', .58, 'Pawprint Harbor')
 def paw_town():
-    """Paws on planks, a kettle somewhere, and a tune that always stops one note short."""
-    t = Tune('paw_town', 86, key='F', swing=.22, hall=(1.7, 1.0, 4800, .30), echo=(.52, .34, 2600, .5), lufs=-18.5)
+    """Paws on planks, a kettle somewhere, and a tune that always stops one note short. In between somebody is up to no good on tiptoe."""
+    t = Tune('paw_town', 104, key='F', swing=.34, hall=(1.7, 1.0, 4800, .30), echo=(.52, .34, 2600, .5), lufs=-18.5)
     def paws(full): t.drum('wood', '..o...o.' if full else '......o.', .20); t.drum('shaker', 'i.o.i.o.', .26); t.drum('skin', 'o...o..i' if full else 'o.......', .24)
     with t.part('F | Dm7 | Gm7 | C7', 'planks'):
         t.arp('pizz', '0.2.1.2.', near=53, loud=.46, pan=-.2); t.bass('round', '1---5---', loud=.50); t.pad('glass', near=60, loud=.24); t.arp('celesta', '........|....4.3.|........|..2.3.4.', near=74, loud=.24, pan=.3); paws(False)
@@ -53,6 +61,11 @@ def paw_town():
     with t.part(CAT_CHORDS, 'everybody is out'):
         t.sing('ocarina', CAT, loud=.62, double=('pizz', -12, .60)); t.sing('reed', CAT, up=-12, loud=.24, main=False, pan=-.25); t.strum('uke', '..o...o.', near=58, loud=.32); t.arp('marimba', '0.2.1.2.', near=55, loud=.28, pan=.25)
         t.pad('accordion', near=57, loud=.17); t.bass('round', '1--.5-.1', loud=.56); paws(True); t.arp('chimes', '........|........|........|4.......|........|........|........|..2.3.4.', near=72, loud=.22)
+    with t.part(SNEAK_CHORDS, 'up to no good'):
+        t.sing('reed', SNEAK, up=-12, loud=.52, double=('pizz', 0, .85)); t.arp('marimba', '........|....4.2.|........|..4.2.0.|........|....2.4.|........|........', near=62, loud=.38, pan=.3); t.bass('plucked', '1...5...|1...5...|1...5...|1.5.1...|1...5...|1...5...|1...5...|1.......', loud=.50)
+        t.drum('wood', 'o..o..o.|o..o..o.|o..o..o.|o.......|o..o..o.|o..o..o.|o.o.o.o.|x.......', .22); t.drum('shaker', '..i...i.', .20); t.arp('whistle', '........|........|........|....4-2-|........|........|........|........', near=72, loud=.26, pan=-.3); t.hit('triangle', 28.5, .20); t.hit('bells', 30.0, .16)
+    with t.part(CAT_CHORDS, 'and nobody saw it'):
+        t.sing('whistle', CAT, loud=.46, double=('marimba', -12, .60)); t.strum('uke', '.o.o.o.o', near=60, loud=.34); t.arp('pizz', '0.2.1.2.', near=53, loud=.40, pan=-.2); t.bass('round', '1--.5-.1', loud=.56); t.drum('clap', '........|......o.', .16); paws(True)
     with t.part('Bb | F/A | Gm7 | C7', 'eight bells'):
         t.arp('celesta', '0.1.2.3.|........|0.1.2.3.|........', near=70, loud=.36, pan=.2); t.arp('chimes', '........|4...3...|........|4.......', near=68, loud=.26); t.arp('harp', '01232123', near=57, loud=.32, wide=.4); t.pad('glass', near=58, loud=.28); t.bass('round', '1---5---', loud=.48)
     return t
@@ -98,6 +111,33 @@ def paw_sight():
     put(t, 'brass', 6.9, 2.0, 'f3 c4 f4 a4', .42); put(t, 'strings', 6.9, 2.2, 'f3 a3 c4 f4', .40); put(t, 'choir', 6.9, 2.2, 'c4 f4 a4 c5', .40); put(t, 'deep', 6.9, 2.0, 'f1', .62); beat(t, 'cymbal', 6.9, .30); run(t, 'harp', 6.9, .07, 'f3 a3 c4 f4 a4 c5 f5 a5 c6', .42, .9)
     for at, long, name in ((6.95, .55, 'a5'), (7.5, .27, 'c6'), (7.78, .27, 'a5'), (8.05, .55, 'f5'), (8.6, .55, 'c5'), (9.15, .27, 'd5'), (9.42, .27, 'f5'), (9.7, 1.5, 'g5')): put(t, 'ocarina', at, long, name, .52, main=True); put(t, 'pizz', at, long, name.replace('5', '4').replace('6', '5'), .34, -.2)
     put(t, 'strings', 9.0, 2.4, 'bb3 d4 f4', .30); put(t, 'choir', 9.7, 1.8, 'c4 e4 g4', .30); put(t, 'deep', 9.0, .8, 'bb1', .46); put(t, 'deep', 9.7, 1.7, 'c2', .46); put(t, 'chimes', 9.7, 2, 'g5 c6', .22, roll=.06)
+    return t
+
+
+@made('piece', .80, 'The Merry-Meow-Round')
+def paw_carousel():
+    """A fairground organ with paws: the tune of the town as a waltz, and it stops one note short here as well."""
+    t = Tune('paw_carousel', 168, beats=3, key='F', hall=(1.8, 1.0, 5200, .32), echo=(.36, .30, 2800, .4), lufs=-17.5)
+    with t.part(ROUND_CHORDS, 'round and round'):
+        t.sing('whistle', ROUND, loud=.52, double=('organ', -12, .62)); t.sing('musicbox', ROUND, up=12, loud=.22, main=False, pan=.3); t.strum('accordion', '..v.v.', near=60, loud=.40); t.bass('round', '1-----|5-----', loud=.60); t.drum('triangle', 'o.....', .20); t.drum('skin', 'x.....', .30); t.drum('snare', '..i.i.', .14); t.arp('celesta', '......|......|......|0.2.4.|......|......|......|4.2.4.', near=72, loud=.30, pan=-.3)
+    return t
+
+
+@made('piece', .78, 'Up with the Whisker Wheel')
+def paw_ride():
+    """One turn of the wheel: up out of the lamps, a held breath over the harbor, and down again."""
+    t = Tune('paw_ride', 104, beats=3, key='F', hall=(2.6, 1.3, 5200, .42), echo=(.58, .36, 2600, .5), lufs=-18)
+    with t.part(UPWARD_CHORDS, 'up'):
+        t.sing('ocarina', UPWARD, loud=.56, double=('celesta', 12, .40)); t.arp('harp', '012345|543210', near=57, loud=.42, wide=.45); t.pad('strings', near=58, loud=.30); t.pad('glass', near=60, loud=.24); t.bass('round', '1-----', loud=.50); t.drum('triangle', 'i.....|......', .16)
+    return t
+
+
+@made('piece', .80, 'The Tail Dance')
+def paw_dance():
+    """In a ring, faster than one meant to, and whoever has a tail holds it up."""
+    t = Tune('paw_dance', 138, key='F', hall=(1.3, .9, 4800, .24), echo=(.33, .24, 2600, .3), lufs=-17)
+    with t.part(CHASE_CHORDS, 'in a ring'):
+        t.sing('lute', CHASE, loud=.74, double=('whistle', 12, .34)); t.strum('uke', '.x.x.x.x', near=60, loud=.42); t.bass('plucked', '1.5.1.5.', loud=.62); t.drum('clap', '..x...x.|..x...x.|..x...x.|..x.x.x.', .34); t.drum('conga', 'x..o..o.', .30); t.drum('shaker', 'oioioioi', .22); t.arp('marimba', '0.2.1.2.', near=62, loud=.30, pan=.3)
     return t
 
 
@@ -209,6 +249,37 @@ def meow(long, low, high, seed=3):
 def paw_guide():
     d = Din(1.35).add(meow(.46, 560, 830)); d.add(Din(.14).hiss([(0, 0), (.10, .20), (.14, 0)], seed=4).high(3200), .70)
     return d.add(Din(.26).hiss(fall(.8, .004, .09), seed=5).band([(0, 3000), (.2, 1300)], 1.0).tone('pulse', [(0, 900), (.12, 520)], fall(.20, .004, .08), duty=.4), .86)
+
+
+def mew(i, long, low, high):
+    @made('noise', .44, ('A kitten wants something', 'Another one wants it as well', 'It was not me', 'Somebody is very pleased with themselves')[i])
+    def f(): return meow(long, low, high, 30 + i)
+    ALL[f'paw_mew{i}'] = ALL.pop('f')
+
+
+for i, one in enumerate(((.30, 700, 1010), (.24, 860, 1260), (.44, 610, 880), (.34, 760, 1180))): mew(i, *one)
+
+
+@made('noise', .46, 'Mrrp?')
+def paw_mrrp(): return throat(.34, [(0, 430), (.14, 540), (.34, 800)], [(0, 0), (.04, .7), (.24, .8), (.34, 0)], ((820, 2.2, 1), (1900, 3.2, .6), (3100, 4, .2)), rough=.62, often=27, breath=.12, seed=41, roof=4800)
+
+
+@made('noise', .46, 'Kittens giggle')
+def paw_giggle():
+    d = Din(.86)
+    for i, (at, low) in enumerate(((0, 980), (.12, 1100), (.24, 1020), (.36, 1180), (.53, 900))): d.add(meow(.11 if i < 4 else .24, low, low * 1.22, 50 + i), at, 1 - .10 * i)
+    return d
+
+
+@made('noise', .46, 'Something has fallen over. Nobody has been near it')
+def paw_tumble():
+    d = Din(1.75); at = .0
+    for i, gap in enumerate((.17, .15, .13, .11, .095, .08, .07, .06, .05)): d.add(Din(.12).tone('tri', [(0, 620 - 14 * i), (.03, 470 - 10 * i)], fall(.62 - .055 * i, .0008, .04)).hiss(fall(.14, .0005, .010), seed=60 + i).low(3000), at); at += gap
+    return d.add(throat(.30, [(0, 470), (.10, 640), (.30, 560)], [(0, 0), (.04, .6), (.2, .5), (.30, 0)], ((860, 2.2, 1), (2000, 3.2, .5)), rough=.5, often=26, breath=.1, seed=70, roof=4400), 1.24, .8)
+
+
+@made('noise', .44, 'One string of the lyre')
+def paw_lyre(): return room(Din(1.1).strum(key('C5'), 1.0, .60, .9, 80).strum(key('C6'), .5, .5, .22, 81).low(5200), (1.1, .9, 4600, .24))
 
 
 @made('noise', .60, 'Something without a face')
