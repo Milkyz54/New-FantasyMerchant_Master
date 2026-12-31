@@ -1,122 +1,385 @@
-@ ph_boat0-0 -22 29 22 l
-@ ph_boat0-0 0 16 14 l
-@ ph_boat0-0 22 29 22 l
-@ ph_boat0-1 -22 30 22 l
-@ ph_boat0-1 0 16 14 l
-@ ph_boat0-1 22 30 22 l
-@ ph_boat1-0 0 16 14 l
-@ ph_boat1-1 0 16 14 l
-@ ph_boat2-0 -22 29 22 l
-@ ph_boat2-0 0 16 14 l
-@ ph_boat2-0 22 29 22 l
-@ ph_boat2-1 -22 30 22 l
-@ ph_boat2-1 0 16 14 l
-@ ph_boat2-1 22 30 22 l
-@ ph_boat3-0 0 16 14 l
-@ ph_boat3-1 0 16 14 l
-@ ph_box-0 -12 12 35 l
-@ ph_box-0 -13 69 34 l
-@ ph_box-0 14 66 34 l
-@ ph_box-1 -12 12 35 l
-@ ph_box-1 -13 69 34 l
-@ ph_box-1 14 66 34 l
-@ ph_condo-0 0 121 40 l
-@ ph_condo-0 0 17 14 l
-@ ph_condo-0 0 74 40 l
-@ ph_condo-1 0 121 40 l
-@ ph_condo-1 0 17 14 l
-@ ph_condo-1 0 74 40 l
-@ ph_condo-2 0 121 40 l
-@ ph_condo-2 0 17 14 l
-@ ph_condo-2 0 74 40 l
-@ ph_exchange -24 40 60 l
-@ ph_exchange 24 40 60 l
-@ ph_face0-0 -17 51 35 l
-@ ph_face0-0 0 16 14 l
-@ ph_face0-0 17 51 35 l
-@ ph_face0-1 -17 51 35 l
-@ ph_face0-1 0 16 14 l
-@ ph_face0-1 17 51 35 l
-@ ph_face0-2 0 16 14 l
-@ ph_face1-0 -17 67 35 l
-@ ph_face1-0 0 16 14 l
-@ ph_face1-0 17 67 35 l
-@ ph_face1-1 -17 67 35 l
-@ ph_face1-1 0 16 14 l
-@ ph_face1-1 17 67 35 l
-@ ph_face1-2 0 16 14 l
-@ ph_face2-0 -17 49 35 l
-@ ph_face2-0 0 16 14 l
-@ ph_face2-0 17 49 35 l
-@ ph_face2-1 -17 49 35 l
-@ ph_face2-1 0 16 14 l
-@ ph_face2-1 17 49 35 l
-@ ph_face2-2 0 16 14 l
-@ ph_face3-0 -17 59 35 l
-@ ph_face3-0 0 16 14 l
-@ ph_face3-0 17 59 35 l
-@ ph_face3-1 -17 59 35 l
-@ ph_face3-1 0 16 14 l
-@ ph_face3-1 17 59 35 l
-@ ph_face3-2 0 16 14 l
-@ ph_kitchen-0 -24 46 70 l
-@ ph_kitchen-0 -60 50 26 l
-@ ph_kitchen-0 24 46 70 l
-@ ph_kitchen-0 60 50 26 l
-@ ph_kitchen-1 -60 50 26 l
-@ ph_kitchen-1 60 50 26 l
-@ ph_light 0 16 14 l
-@ ph_loaf-0 -15 54 31 l
-@ ph_loaf-0 -30 13 14 l
-@ ph_loaf-0 -45 54 31 l
-@ ph_loaf-0 18 25 26 l
-@ ph_loaf-0 42 25 26 l
-@ ph_loaf-1 -15 54 31 l
-@ ph_loaf-1 -30 13 14 l
-@ ph_loaf-1 -45 54 31 l
-@ ph_loaf-1 18 25 26 l
-@ ph_loaf-1 42 25 26 l
-@ ph_loaf-2 -30 13 14 l
-@ ph_loft -24 76 40 l
-@ ph_loft 0 14 38 l
-@ ph_loft 24 76 40 l
-@ ph_tally -26 40 26 l
-@ ph_tally -58 34 40 l
-@ ph_tally 0 25 14 l
-@ ph_tally 0 74 60 l
-@ ph_tally 26 40 26 l
-@ ph_tally 58 34 40 l
-ph_boat0-0 1297 182 93 57 46 55
-ph_boat0-1 909 182 93 58 46 56
-ph_boat1-0 1394 182 93 57 46 55
-ph_boat1-1 1006 182 93 58 46 56
-ph_boat2-0 1491 182 93 57 46 55
-ph_boat2-1 1103 182 93 58 46 56
-ph_boat3-0 1588 182 93 57 46 55
-ph_boat3-1 1200 182 93 58 46 56
-ph_box-0 802 182 103 92 51 90
-ph_box-1 2 182 103 111 51 109
-ph_condo-0 73 2 93 160 41 158
-ph_condo-1 170 2 93 160 41 158
-ph_condo-2 267 2 93 160 41 158
-ph_exchange 988 2 143 131 71 129
-ph_face0-0 1681 2 87 113 43 109
-ph_face0-1 1772 2 87 113 43 109
-ph_face0-2 1863 2 87 113 43 109
-ph_face1-0 1135 2 89 129 44 125
-ph_face1-1 1228 2 89 129 44 125
-ph_face1-2 1321 2 89 129 44 125
-ph_face2-0 109 182 83 111 41 107
-ph_face2-1 196 182 83 111 41 107
-ph_face2-2 283 182 83 111 41 107
-ph_face3-0 1414 2 85 121 42 117
-ph_face3-1 1503 2 85 121 42 117
-ph_face3-2 1592 2 85 121 42 117
-ph_kitchen-0 682 2 149 132 65 130
-ph_kitchen-1 835 2 149 132 65 130
-ph_light 2 2 67 176 33 174
-ph_loaf-0 370 182 140 99 69 97
-ph_loaf-1 514 182 140 99 69 97
-ph_loaf-2 658 182 140 99 69 97
-ph_loft 364 2 127 159 63 157
-ph_tally 495 2 183 159 91 154
+@ ph_boat0-0 -13 48 24 l
+@ ph_boat0-0 -15 29 40 l
+@ ph_boat0-0 13 48 24 l
+@ ph_boat0-1 -13 49 24 l
+@ ph_boat0-1 -15 29 40 l
+@ ph_boat0-1 13 49 24 l
+@ ph_boat1-0 -15 29 40 l
+@ ph_boat1-0 0 52 32 l
+@ ph_boat1-0 18 20 22 l
+@ ph_boat1-1 -15 29 40 l
+@ ph_boat1-1 0 53 32 l
+@ ph_boat1-1 18 20 22 l
+@ ph_boat2-0 -13 48 24 l
+@ ph_boat2-0 -15 29 40 l
+@ ph_boat2-0 13 48 24 l
+@ ph_boat2-1 -13 49 24 l
+@ ph_boat2-1 -15 29 40 l
+@ ph_boat2-1 13 49 24 l
+@ ph_boat3-0 -15 29 40 l
+@ ph_boat3-0 0 52 32 l
+@ ph_boat3-0 18 20 22 l
+@ ph_boat3-1 -15 29 40 l
+@ ph_boat3-1 0 53 32 l
+@ ph_boat3-1 18 20 22 l
+@ ph_box-0 -24 32 27 l
+@ ph_box-0 34 32 27 l
+@ ph_box-1 -24 32 27 l
+@ ph_box-1 34 32 27 l
+@ ph_cap0-0 -19 92 40 l
+@ ph_cap0-0 -25 38 25 l
+@ ph_cap0-0 0 53 26 l
+@ ph_cap0-0 19 92 40 l
+@ ph_cap0-0 25 38 25 l
+@ ph_cap0-1 -19 92 30 l
+@ ph_cap0-1 -25 38 25 l
+@ ph_cap0-1 0 53 26 l
+@ ph_cap0-1 19 92 30 l
+@ ph_cap0-1 25 38 25 l
+@ ph_cap0-2 -25 38 25 l
+@ ph_cap0-2 0 53 26 l
+@ ph_cap0-2 25 38 25 l
+@ ph_cap1-0 -19 102 40 l
+@ ph_cap1-0 -23 34 25 l
+@ ph_cap1-0 0 52 26 l
+@ ph_cap1-0 19 102 40 l
+@ ph_cap1-0 23 34 25 l
+@ ph_cap1-1 -19 102 30 l
+@ ph_cap1-1 -23 34 25 l
+@ ph_cap1-1 0 52 26 l
+@ ph_cap1-1 19 102 30 l
+@ ph_cap1-1 23 34 25 l
+@ ph_cap1-2 -23 34 25 l
+@ ph_cap1-2 0 52 26 l
+@ ph_cap1-2 23 34 25 l
+@ ph_cap2-0 -19 90 40 l
+@ ph_cap2-0 -25 34 25 l
+@ ph_cap2-0 0 54 26 l
+@ ph_cap2-0 19 90 40 l
+@ ph_cap2-0 25 34 25 l
+@ ph_cap2-1 -19 90 30 l
+@ ph_cap2-1 -25 34 25 l
+@ ph_cap2-1 0 54 26 l
+@ ph_cap2-1 19 90 30 l
+@ ph_cap2-1 25 34 25 l
+@ ph_cap2-2 -25 34 25 l
+@ ph_cap2-2 0 54 26 l
+@ ph_cap2-2 25 34 25 l
+@ ph_cap3-0 -18 96 40 l
+@ ph_cap3-0 -29 32 25 l
+@ ph_cap3-0 0 52 26 l
+@ ph_cap3-0 18 96 40 l
+@ ph_cap3-0 29 32 25 l
+@ ph_cap3-1 -18 96 30 l
+@ ph_cap3-1 -29 32 25 l
+@ ph_cap3-1 0 52 26 l
+@ ph_cap3-1 18 96 30 l
+@ ph_cap3-1 29 32 25 l
+@ ph_cap3-2 -29 32 25 l
+@ ph_cap3-2 0 52 26 l
+@ ph_cap3-2 29 32 25 l
+@ ph_cap4-0 -19 57 40 l
+@ ph_cap4-0 108 44 24 l
+@ ph_cap4-0 18 25 26 l
+@ ph_cap4-0 19 57 40 l
+@ ph_cap4-0 58 44 24 l
+@ ph_cap4-0 60 24 24 l
+@ ph_cap4-0 84 44 24 l
+@ ph_cap4-0 94 24 24 l
+@ ph_cap4-1 -19 57 30 l
+@ ph_cap4-1 108 44 24 l
+@ ph_cap4-1 18 25 26 l
+@ ph_cap4-1 19 57 30 l
+@ ph_cap4-1 58 44 24 l
+@ ph_cap4-1 60 24 24 l
+@ ph_cap4-1 84 44 24 l
+@ ph_cap4-1 94 24 24 l
+@ ph_cap4-2 108 44 24 l
+@ ph_cap4-2 18 25 26 l
+@ ph_cap4-2 58 44 24 l
+@ ph_cap4-2 60 24 24 l
+@ ph_cap4-2 84 44 24 l
+@ ph_cap4-2 94 24 24 l
+@ ph_cap5-0 -19 86 40 l
+@ ph_cap5-0 -27 30 25 l
+@ ph_cap5-0 0 50 26 l
+@ ph_cap5-0 19 86 40 l
+@ ph_cap5-0 27 30 25 l
+@ ph_cap5-1 -19 86 30 l
+@ ph_cap5-1 -27 30 25 l
+@ ph_cap5-1 0 50 26 l
+@ ph_cap5-1 19 86 30 l
+@ ph_cap5-1 27 30 25 l
+@ ph_cap5-2 -27 30 25 l
+@ ph_cap5-2 0 50 26 l
+@ ph_cap5-2 27 30 25 l
+@ ph_condo-0 -20 30 25 l
+@ ph_condo-0 22 30 25 l
+@ ph_condo-0 35 104 36 l
+@ ph_condo-1 -20 30 25 l
+@ ph_condo-1 22 30 25 l
+@ ph_condo-1 35 104 36 l
+@ ph_condo-2 -20 30 25 l
+@ ph_condo-2 22 30 25 l
+@ ph_condo-2 35 104 36 l
+@ ph_exchange -19 75 36 l
+@ ph_exchange -20 38 40 l
+@ ph_exchange -40 118 21 l
+@ ph_exchange -51 34 46 l
+@ ph_exchange -62 77 26 l
+@ ph_exchange 41 34 46 l
+@ ph_exchange 81 81 20 l
+@ ph_face0-0 -13 35 40 l
+@ ph_face0-0 -18 66 36 l
+@ ph_face0-0 -22 28 26 l
+@ ph_face0-0 18 66 36 l
+@ ph_face0-0 22 28 26 l
+@ ph_face0-0 46 34 20 l
+@ ph_face0-1 -13 35 40 l
+@ ph_face0-1 -18 66 27 l
+@ ph_face0-1 -22 28 26 l
+@ ph_face0-1 18 66 27 l
+@ ph_face0-1 22 28 26 l
+@ ph_face0-1 46 34 20 l
+@ ph_face0-2 -13 35 40 l
+@ ph_face0-2 -22 28 26 l
+@ ph_face0-2 22 28 26 l
+@ ph_face0-2 46 34 20 l
+@ ph_face1-0 -13 35 40 l
+@ ph_face1-0 -20 67 36 l
+@ ph_face1-0 -24 28 26 l
+@ ph_face1-0 -49 34 20 l
+@ ph_face1-0 20 67 36 l
+@ ph_face1-0 24 28 26 l
+@ ph_face1-1 -13 35 40 l
+@ ph_face1-1 -20 67 27 l
+@ ph_face1-1 -24 28 26 l
+@ ph_face1-1 -49 34 20 l
+@ ph_face1-1 20 67 27 l
+@ ph_face1-1 24 28 26 l
+@ ph_face1-2 -13 35 40 l
+@ ph_face1-2 -24 28 26 l
+@ ph_face1-2 -49 34 20 l
+@ ph_face1-2 24 28 26 l
+@ ph_face2-0 -13 35 40 l
+@ ph_face2-0 -17 66 36 l
+@ ph_face2-0 -22 28 26 l
+@ ph_face2-0 17 66 36 l
+@ ph_face2-0 22 28 26 l
+@ ph_face2-0 44 34 20 l
+@ ph_face2-1 -13 35 40 l
+@ ph_face2-1 -17 66 27 l
+@ ph_face2-1 -22 28 26 l
+@ ph_face2-1 17 66 27 l
+@ ph_face2-1 22 28 26 l
+@ ph_face2-1 44 34 20 l
+@ ph_face2-2 -13 35 40 l
+@ ph_face2-2 -22 28 26 l
+@ ph_face2-2 22 28 26 l
+@ ph_face2-2 44 34 20 l
+@ ph_face3-0 -13 35 40 l
+@ ph_face3-0 -19 66 36 l
+@ ph_face3-0 -24 28 26 l
+@ ph_face3-0 -48 34 20 l
+@ ph_face3-0 19 66 36 l
+@ ph_face3-0 24 28 26 l
+@ ph_face3-1 -13 35 40 l
+@ ph_face3-1 -19 66 27 l
+@ ph_face3-1 -24 28 26 l
+@ ph_face3-1 -48 34 20 l
+@ ph_face3-1 19 66 27 l
+@ ph_face3-1 24 28 26 l
+@ ph_face3-2 -13 35 40 l
+@ ph_face3-2 -24 28 26 l
+@ ph_face3-2 -48 34 20 l
+@ ph_face3-2 24 28 26 l
+@ ph_kitchen-0 -15 37 40 l
+@ ph_kitchen-0 -24 80 21 l
+@ ph_kitchen-0 -43 32 42 l
+@ ph_kitchen-0 -43 38 42 l
+@ ph_kitchen-0 37 33 54 l
+@ ph_kitchen-0 37 40 54 l
+@ ph_kitchen-0 81 42 20 l
+@ ph_kitchen-1 -15 37 40 l
+@ ph_kitchen-1 -24 80 21 l
+@ ph_light -15 32 40 l
+@ ph_light -4 118 24 l
+@ ph_light -6 52 24 l
+@ ph_light 32 26 23 l
+@ ph_light 4 86 24 l
+@ ph_loaf-0 -15 34 40 l
+@ ph_loaf-0 -26 28 27 l
+@ ph_loaf-0 -8 66 32 l
+@ ph_loaf-0 30 28 27 l
+@ ph_loaf-0 45 66 32 l
+@ ph_loaf-0 56 28 27 l
+@ ph_loaf-0 90 34 20 l
+@ ph_loaf-1 -15 34 40 l
+@ ph_loaf-1 -26 28 27 l
+@ ph_loaf-1 -8 66 24 l
+@ ph_loaf-1 30 28 27 l
+@ ph_loaf-1 45 66 24 l
+@ ph_loaf-1 56 28 27 l
+@ ph_loaf-1 90 34 20 l
+@ ph_loaf-2 -15 34 40 l
+@ ph_loaf-2 -26 28 27 l
+@ ph_loaf-2 30 28 27 l
+@ ph_loaf-2 56 28 27 l
+@ ph_loaf-2 90 34 20 l
+@ ph_loft -28 38 32 l
+@ ph_loft 0 128 20 l
+@ ph_loft 19 101 36 l
+@ ph_loft 30 38 32 l
+@ ph_loft 30 70 26 l
+@ ph_tally -77 94 23 l
+@ ph_tally 0 122 46 l
+@ ph_tally 21 78 40 l
+@ ph_tally 24 41 40 l
+@ ph_tally 47 35 30 l
+@ ph_tally 48 80 27 l
+@ ph_tally 77 94 23 l
+@ pt_buoy 0 30 30 l
+@ pt_cane 16 37 44 l
+@ pt_float-0 -1 10 34 l
+@ pt_float-1 -1 10 34 l
+@ pt_float-2 -1 10 34 l
+@ pt_gate -12 105 24 l
+@ pt_gate -33 66 40 l
+@ pt_gate 12 105 24 l
+@ pt_gate 33 66 40 l
+@ pt_ship-0 -16 9 16 l
+@ pt_ship-0 -36 42 21 l
+@ pt_ship-0 -36 9 16 l
+@ pt_ship-0 -54 42 21 l
+@ pt_ship-0 -6 108 36 l
+@ pt_ship-0 24 108 36 l
+@ pt_ship-0 24 9 16 l
+@ pt_ship-0 4 9 16 l
+@ pt_ship-1 -16 9 16 l
+@ pt_ship-1 -36 42 21 l
+@ pt_ship-1 -36 9 16 l
+@ pt_ship-1 -54 42 21 l
+@ pt_ship-1 -6 109 36 l
+@ pt_ship-1 24 109 36 l
+@ pt_ship-1 24 9 16 l
+@ pt_ship-1 4 9 16 l
+@ pt_stall0 31 26 40 l
+@ pt_stall1 31 26 40 l
+@ pt_stall2 31 26 40 l
+@ pt_statue1 0 54 30 l
+@ pt_statue2 12 82 12 l
+@ pt_statue2 20 76 12 l
+@ pt_statue2 27 64 12 l
+@ pt_teapot -38 28 29 l
+@ pt_teapot 38 28 29 l
+ph_boat0-0 82 739 105 91 40 85
+ph_boat0-1 191 739 105 91 40 85
+ph_boat1-0 300 739 105 91 40 85
+ph_boat1-1 409 739 105 91 40 85
+ph_boat2-0 518 739 105 91 40 85
+ph_boat2-1 627 739 105 91 40 85
+ph_boat3-0 736 739 105 91 40 85
+ph_boat3-1 845 739 105 91 40 85
+ph_box-0 1178 600 127 122 50 115
+ph_box-1 1309 600 127 122 50 115
+ph_cap0-0 1841 255 128 163 59 156
+ph_cap0-1 2 433 128 163 59 156
+ph_cap0-2 134 433 128 163 59 156
+ph_cap1-0 1433 433 126 154 61 147
+ph_cap1-1 1563 433 126 154 61 147
+ph_cap1-2 1693 433 126 154 61 147
+ph_cap2-0 194 255 126 170 63 163
+ph_cap2-1 324 255 126 170 63 163
+ph_cap2-2 454 255 126 170 63 163
+ph_cap3-0 1031 433 130 157 63 150
+ph_cap3-1 1165 433 130 157 63 150
+ph_cap3-2 1299 433 130 157 63 150
+ph_cap4-0 560 600 202 125 54 118
+ph_cap4-1 766 600 202 125 54 118
+ph_cap4-2 972 600 202 125 54 118
+ph_cap5-0 1418 255 137 164 65 157
+ph_cap5-1 1559 255 137 164 65 157
+ph_cap5-2 1700 255 137 164 65 157
+ph_condo-0 518 2 138 195 58 188
+ph_condo-1 660 2 138 195 58 188
+ph_condo-2 802 2 138 195 58 188
+ph_exchange 944 2 189 195 86 187
+ph_face0-0 266 433 129 163 60 157
+ph_face0-1 399 433 129 163 60 157
+ph_face0-2 532 433 129 163 60 157
+ph_face1-0 584 255 136 169 72 163
+ph_face1-1 724 255 136 169 72 163
+ph_face1-2 864 255 136 169 72 163
+ph_face2-0 665 433 118 163 51 157
+ph_face2-1 787 433 118 163 51 157
+ph_face2-2 909 433 118 163 51 157
+ph_face3-0 1004 255 134 166 71 160
+ph_face3-1 1142 255 134 166 71 160
+ph_face3-2 1280 255 134 166 71 160
+ph_kitchen-0 1673 2 188 174 84 166
+ph_kitchen-1 2 255 188 174 84 166
+ph_light 2 2 115 249 53 241
+ph_loaf-0 2 600 182 135 60 128
+ph_loaf-1 188 600 182 135 60 128
+ph_loaf-2 374 600 182 135 60 128
+ph_loft 381 2 133 202 56 195
+ph_tally 1137 2 202 193 101 185
+pt_birch 1127 739 51 86 25 82
+pt_box0 916 841 49 24 24 23
+pt_box1 969 841 49 24 24 23
+pt_box2 1058 841 49 23 24 22
+pt_buoy 515 841 23 39 11 33
+pt_bush0 583 841 41 36 20 32
+pt_bush1 683 841 37 30 18 26
+pt_cane 1879 739 31 67 8 63
+pt_clip0 1526 739 39 71 19 67
+pt_clip1 1569 739 40 71 20 67
+pt_dinghy0-0 258 841 66 45 32 39
+pt_dinghy0-1 328 841 66 44 32 38
+pt_dinghy1-0 118 841 66 49 32 43
+pt_dinghy1-1 188 841 66 48 32 42
+pt_dinghy2-0 724 841 65 30 32 24
+pt_dinghy2-1 793 841 65 30 32 24
+pt_donut 542 841 37 38 18 33
+pt_fence 862 841 50 28 25 27
+pt_fishtree 1410 739 56 74 27 69
+pt_flatbloom0 1022 841 32 24 15 21
+pt_flatbloom1 1277 841 36 19 17 16
+pt_flatbloom2 1111 841 34 23 16 20
+pt_flatfern 1317 841 34 17 17 16
+pt_flatmoon 398 841 113 40 56 26
+pt_flatpaw 1779 600 119 100 59 53
+pt_float-0 1149 841 25 22 11 17
+pt_float-1 1178 841 25 22 11 17
+pt_float-2 1207 841 25 22 11 17
+pt_gate 1823 433 127 137 63 132
+pt_gums 1355 841 60 12 30 8
+pt_lolly0 1914 739 25 61 12 57
+pt_lolly1 93 841 21 51 10 47
+pt_lolly2 2 841 23 56 11 52
+pt_pine0 954 739 53 91 26 87
+pt_pine1 1353 739 53 75 26 71
+pt_rock0 1236 841 37 21 18 19
+pt_rock1 628 841 51 31 25 29
+pt_scratch 1943 739 32 60 14 56
+pt_ship-0 1508 2 161 180 74 172
+pt_ship-1 1343 2 161 181 74 173
+pt_signpost 1838 739 37 68 18 64
+pt_stall0 1613 739 71 69 35 63
+pt_stall1 1688 739 71 69 35 63
+pt_stall2 1763 739 71 69 35 63
+pt_statue0 1239 739 53 81 26 76
+pt_statue1 1296 739 53 81 26 76
+pt_statue2 1011 739 55 89 26 84
+pt_statue3 1182 739 53 83 26 78
+pt_statue4 1070 739 53 89 26 84
+pt_teapot 121 2 256 221 104 212
+pt_topcat 1470 739 52 72 23 66
+pt_topfish 29 841 60 54 27 48
+pt_tree0 1440 600 76 117 38 112
+pt_tree1 1520 600 77 117 38 112
+pt_tree2 1902 600 75 98 37 93
+pt_tree3 1601 600 76 117 38 112
+pt_tree4 2 739 76 98 38 93
+pt_washing 1979 739 62 58 30 54
+pt_willow 1681 600 94 105 46 100

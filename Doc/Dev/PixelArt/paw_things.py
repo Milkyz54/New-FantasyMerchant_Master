@@ -39,56 +39,23 @@ def posts():
         l([(30, g - 54), (x, g - 48)], INK, 2); solid(shape(lambda m: m.polygon([(x - 6, g - 48), (x + 6, g - 48), (x + 9, g - 30), (x + 13, g - 25), (x - 13, g - 25), (x - 9, g - 30)], fill=255)), BRASS, 7, base=3); o(x - (0, -3, 3)[i], g - 23, 2.6, 2.6, BRASS[1]); b(x - 5, g - 45, 2, 11, BRASS[5]); b(x + 1, g - 21, 1, 9, 'c0444c'); keep('pp_harborbell-%d' % i, 30, g)
 
 
-def yarn(n, f=0):
-    """A lamp at the corner of a street: a ball of yarn that unwinds a little and winds itself up again."""
-    begin(44, 82); g = 78; k = YARN['abc'[n]]; solid(shape(lambda m: m.rectangle((20, g - 46, 24, g), fill=255)), WOOD, 2, boards(11, n)); solid(shape(lambda m: m.rounded_rectangle((13, g - 4, 31, g), 2, fill=255)), STONE, 2); cx, cy = 22, g - 57; r = 12 - f * .6
-    o(cx, cy, r + 1, r + 1, INK); o(cx, cy, r, r, k[0]); o(cx - 1, cy - 1, r - 1.6, r - 1.6, k[1]); o(cx - 1.6, cy - 2, r - 5, r - 5, mix(k[2], 'ffe9a8', .7)); [kit.d.arc((cx - r + i * 3, cy - r + 1, cx + r - 6 + i * 4, cy + r - 1), 100 + i * 24, 290 + i * 8, fill='#' + k[2]) for i in range(3)]; [kit.d.arc((cx - r + 2, cy - r + 3 + i * 4, cx + r - 2, cy + r - 2 + i * 3), 200, 340, fill='#' + k[0]) for i in range(2)]
-    y = cy + r; l([(cx + 5, y - 2), (cx + 8, y + 5 + f * 2), (cx + 6, y + 11 + f * 5)], k[1]); lamp(cx, cy, 58); keep('pp_yarn%d-%d' % (n, f), 22, g)
-
-
-def bench():
-    """The backbone of a very large fish, and a cat on it. There is always a cat on it."""
-    begin(82, 50); g = 46; [solid(shape(lambda m: m.rectangle((x, g - 12, x + 4, g), fill=255)), STONE, 2) for x in (14, 60)]; solid(shape(lambda m: m.rounded_rectangle((8, g - 17, 70, g - 10), 3, fill=255)), WALL['cream'], 3)
-    for i in range(6): x = 18 + i * 8; solid(shape(lambda m: m.rounded_rectangle((x, g - 30 + abs(i - 2) * 1.4, x + 3, g - 15), 1, fill=255)), WALL['cream'], 2)
-    solid(shape(lambda m: m.polygon([(66, g - 14), (80, g - 26), (76, g - 14), (80, g - 4)], fill=255)), WALL['cream'], 3); solid(shape(lambda m: m.ellipse((0, g - 25, 18, g - 7), fill=255)), WALL['cream'], 5); o(6, g - 17, 1.6, 1.6, INK)
-    for i in range(2):
-        im = kit.im.copy(); lit = kit._lit[:]; t.guest(lambda: cats.sleep(cats.CATS['s4'], i), 42, g - 14); keep('pp_bench-%d' % i, 41, g); kit.im = im; kit.d = ImageDraw.Draw(im)
-
-
-def fountain(f):
-    """A bowl of milk that never gets empty."""
-    begin(104, 82); g = 74; cx = 52; solid(shape(lambda m: m.ellipse((2, g - 34, 102, g + 6), fill=255)), STONE, 6, plaster(1)); o(cx, g - 16, 44, 14, WALL['blue'][2]); o(cx, g - 15, 42, 12.4, 'f7f0e6'); o(cx - 6, g - 18, 30, 7, 'fffdf6')
-    q = f / 4; r = 12 + q * 26; kit.d.ellipse((cx - r, g - 15 - r * .3, cx + r, g - 15 + r * .3), outline='#d8cfe2'); solid(shape(lambda m: m.rectangle((cx - 4, g - 42, cx + 4, g - 15), fill=255)), STONE, 3); solid(shape(lambda m: m.chord((cx - 22, g - 62, cx + 22, g - 32), 0, 180, fill=255)), WALL['pink'], 6); o(cx, g - 47, 22, 4.6, WALL['pink'][5]); o(cx, g - 47, 20, 3.4, 'fffaf0')
-    for s in (-1, 1):
-        for i in range(5): a = ((i + q) / 5); b(cx + s * (20 + a * 9), g - 45 + a * a * 28, 2, 3, 'fffaf0')
-    solid(shape(lambda m: m.ellipse((cx - 7, g - 66, cx + 7, g - 52), fill=255)), WALL['yellow'], 4); [poly([(cx + s * 5 - 3, g - 63), (cx + s * 6, g - 70), (cx + s * 5 + 2, g - 62)], WALL['yellow'][4]) for s in (-1, 1)]; [b(cx + s * 3 - 1, g - 60, 2, 2, INK) for s in (-1, 1)]; lamp(cx, g - 24, 60, 'w'); keep('pp_fountain-%d' % f, cx, g + 4)
-
-
-def mill(f):
-    """Four tails that turn in the wind."""
-    begin(82, 126); g = 122; cx = 41; cy = g - 82; solid(shape(lambda m: m.polygon([(cx - 4, cy), (cx + 4, cy), (cx + 6, g), (cx - 6, g)], fill=255)), WOOD, 3, boards(12, 2)); solid(shape(lambda m: m.rounded_rectangle((cx - 11, g - 5, cx + 11, g), 2, fill=255)), STONE, 2)
-    for i in range(4):
-        a = math.radians(i * 90 + f * 22.5); R = (WALL['peach'], ROOF['lilac'], WALL['white'], IRON)[i]; pts = [(cx + math.cos(a + j * .045) * (5 + j * 3), cy + math.sin(a + j * .045) * (5 + j * 3), 3 + j * .32) for j in range(11)]; solid(shape(lambda m: [m.ellipse((x - r, y - r, x + r, y + r), fill=255) for x, y, r in pts]), R, 4)
-    o(cx, cy, 5, 5, INK); o(cx, cy, 4, 4, BRASS[3]); b(cx - 2, cy - 2, 2, 2, BRASS[5]); keep('pp_mill-%d' % f, cx, g)
+def fire(n):
+    """A flame for the hearths: four pictures of it."""
+    begin(34, 34); x, g = 17, 31; lean = (0, 2, 0, -2)[n]; tall = (0, 3, 1, 4)[n]
+    for c, w, h, a in (('b4400c', 11, 20, 0), ('e87020', 8.4, 16, -1), ('f8b03c', 5.8, 11, 1), ('ffe898', 3.2, 7, 0)): h += tall * h / 20; a += lean * .3; kit.d.polygon([(x + a - w, g), (x + a - w * .8, g - h * .42), (x + a - w * .34 + lean * .4, g - h * .62), (x + a + lean, g - h), (x + a + w * .42, g - h * .55), (x + a + w * .84, g - h * .46), (x + a + w, g)], fill='#' + c)
+    [b(x + a, g - 22 - (n * 5 + i * 4) % 9, 1, 1, 'ffc860') for i, a in enumerate((-6, 3, 7))]; kit.lamp(x, g - 8, 46); keep('pp_fire-%d' % n, x, g)
 
 
 def small():
-    begin(40, 40); g = 36; solid(shape(lambda m: m.polygon([(9, g - 13), (31, g - 13), (28, g), (12, g)], fill=255)), ROOF['rose'], 3); b(8, g - 15, 25, 3, ROOF['rose'][5]); r = random.Random(3)
-    for i in range(18): x = 20 + r.uniform(-11, 11); y = g - 15 - r.uniform(0, 15); l([(20 + (x - 20) * .4, g - 14), (x, y)], LEAFY[2]); o(x, y, 2.2, 1.8, LEAFY[r.choice((3, 4, 5))])
-    [b(20 + a, g - 27 + abs(a) * .6, 2, 4, 'd6bcf4') for a in (-7, 0, 7)]; keep('pp_catnip', 20, g)
-    for i, tint in enumerate((('7a8cd8', 'a4b8f0', 'd4e0ff'), ('9a7cd0', 'bea4ec', 'e4d4ff'), ('d07ca4', 'eca4c4', 'ffd8e8'))): begin(50, 40); flowers(25, 36, 40, i + 4, tint); keep('pp_hydra%d' % i, 25, 36)
+    [fire(n) for n in range(4)]
     begin(56, 50); g = 46; solid(shape(lambda m: m.rectangle((4, g - 22, 28, g), fill=255)), WOOD, 3, boards(6, 1)); solid(shape(lambda m: m.rectangle((29, g - 18, 52, g), fill=255)), BOARD, 3, boards(6, 2)); solid(shape(lambda m: m.rectangle((14, g - 41, 37, g - 22), fill=255)), BOARD, 3, boards(6, 3)); [fish(20 + i * 6, g - 42 + i % 2 * 2, 1, k=.8) for i in range(3)]; t.nose(40, g - 11, 3); keep('pp_crates', 28, g)
     begin(34, 40); g = 36; solid(shape(lambda m: m.rounded_rectangle((5, g - 28, 29, g), 6, fill=255)), WOOD, 8, boards(5, 2, True)); [b(5, g - q, 25, 2, IRON[4]) for q in (22, 8)]; o(17, g - 28, 11, 4, WOOD[1]); o(17, g - 28, 9, 3, WALL['blue'][3]); keep('pp_barrel', 17, g)
     begin(86, 66); g = 62; [solid(shape(lambda m: m.rectangle((x, g - 50, x + 4, g), fill=255)), WOOD, 2) for x in (4, 78)]; b(4, g - 50, 78, 3, WOOD[5]); b(4, g - 28, 78, 2, WOOD[4])
     for i in range(6): b(14 + i * 12, g - 48, 1, 5, ROPE[3]); q = Image.new('RGBA', (30, 30)); im, d = kit.im, kit.d; kit.im, kit.d = q, ImageDraw.Draw(q); fish(14, 15, 1, (('5c88b4', '88b4d8', 'c8e4f4'), ('d87a3c', 'f8a85c', 'ffd89a'), ('8a7cc0', 'b4a6e4', 'e2daff'))[i % 3], 1.2); kit.im, kit.d = im, d; im.alpha_composite(q.rotate(90), (i * 12, g - 49))
     keep('pp_rack', 43, g)
     begin(70, 46); g = 42; solid(shape(lambda m: m.rectangle((5, g - 22, 64, g), fill=255)), WALL['lilac'], 4, boards(7, 3, True)); solid(shape(lambda m: m.polygon([(1, g - 20), (8, g - 36), (61, g - 36), (68, g - 20)], fill=255)), ROOF['rose'], 5, t.shingles(8, 5, 2)); keep('pp_shed', 35, g)
-    begin(28, 30); g = 27; l([(13, g), (12, g - 9), (14, g - 18)], LEAFY[2], 2); [l([(13, g - 4 - i * 4), (13 + s * 6, g - 8 - i * 4)], LEAFY[3 + (s > 0)], 2) for i in range(3) for s in (-1, 1)]; [o(14 + a, g - 20 + e, 2.4, 2, 'f0c050') or b(13 + a, g - 22 + e, 2, 1, 'fff0a0') for a, e in ((-5, 1), (0, -2), (5, 0))]; keep('pp_tansy', 14, g)
     begin(74, 92); g = 88; [solid(shape(lambda m: m.rectangle((x, g - 66, x + 5, g), fill=255)), WALL['white'], 2) for x in (8, 60)]; [b(3, g - 70 + i * 4, 68, 2, WALL['white'][4 - i]) for i in range(2)]; vine(4, 70, g - 70, 5, 30); keep('pp_wisteria', 37, g)
-    # the stairs that are only as high as a kitten, and the post on which it measures itself
-    begin(104, 66); g = 62
-    for i, c in enumerate(('pink', 'yellow', 'mint', 'blue')): solid(shape(lambda m: m.rounded_rectangle((4 + i * 24, g - 13 - i * 13, 100, g), 3, fill=255)), WALL[c], 4, boards(6, i)); pad(15 + i * 24, g - 6 - i * 13, 1.2, WALL[c][1])
-    keep('pp_steps', 52, g)
+    # the post on which the kitten measures itself
     begin(24, 62); g = 58; solid(shape(lambda m: m.rectangle((8, g - 52, 14, g), fill=255)), WALL['white'], 2, boards(13, 1)); [b(8, g - 10 - i * 5, 4 + (i % 2) * 3, 1, 'c0444c' if i < 5 else INK) for i in range(8)]; keep('pp_height', 11, g)
     begin(20, 12); pad(10, 6, 2, 'cdb394', 'e0c8a6'); keep('pp_paw', 10, 6)
     begin(20, 12); pad(10, 6, 2, 'ffd98a', 'fff2c0'); lamp(10, 6, 20); keep('pp_pawlit', 10, 6)
@@ -127,10 +94,10 @@ def prints():
     begin(20, 20); pad(10, 10, 2, '2b2f6a', '2b2f6a'); b(12, 11, 1, 2, '6a74c4'); b(4, 8, 1, 1, 'b9a48c'); keep('pp_ink', 10, 10)
     begin(20, 20); pad(10, 10, 2.1, 'a4685c', 'c08674', 13); keep('pp_own', 10, 10)
     begin(64, 54); pad(32, 27, 8, '3a5f80', '3a5f80'); pad(32, 28, 6.6, '33567a', '2f5074'); [b(x, y, 5, 1, '8fbccc') for x, y in ((20, 39), (33, 44), (18, 14), (42, 12))]; keep('pp_big', 32, 27)
-    begin(120, 92); solid(shape(lambda m: m.rounded_rectangle((2, 4, 117, 88), 16, fill=255)), ['8a7a72', 'a8968a', 'c4b09a', 'd9c7aa', 'e8dabc', 'f4ebd2'], 5, lambda x, y: (noise(x / 3, y / 3, 3) - .5) * .9, base=3.2); r = random.Random(5)
+    begin(74, 116); r = random.Random(5)                                               # seven rows in the raked sand of the ground
     for j in range(7):
-        for i in range(6): q = (6 - j) / 6; pad(16 + i * 17.5 + r.uniform(-3, 3) * q, 78 - j * 11.4 + r.uniform(-2, 2) * q, 1.15, 'a08a78', None, r.uniform(-32, 32) * q + 4 * (1 - q))
-    keep('pp_sand', 60, 46)
+        for i in range(5): q = (6 - j) / 6; pad(11 + i * 13 + r.uniform(-2.4, 2.4) * q, 104 - j * 15 + r.uniform(-2, 2) * q, 1.15, '8a6a52', None, r.uniform(-32, 32) * q + 4 * (1 - q))
+    keep('pp_sand', 37, 58)
     begin(70, 14); solid(shape(lambda m: m.rectangle((1, 2, 68, 10), fill=255)), ['8a6a58', 'b08c70', 'd2b08c', 'e8cca4', 'f6e2be', 'fff4da'], 2, boards(20, 3, True)); [b(x, 6, 1, 1, '7a5c50') for x in (5, 64)]; keep('pp_plank', 35, 6)
     begin(52, 40); kit.d.arc((8, 8, 44, 44), 180, 360, fill='#8d7560', width=2); [l([(26 + math.cos(a) * 19, 26 + math.sin(a) * 19), (26 + math.cos(a) * 24, 26 + math.sin(a) * 24)], '8d7560', 2) for a in (math.radians(200 + i * 28) for i in range(6))]; keep('pp_drawsun', 26, 28)
     begin(60, 34); kit.d.arc((8, 8, 52, 44), 180, 360, fill='#8d7560', width=2); l([(2, 26), (58, 26)], '8d7560', 2); [l([(x, 26), (x, 14 + abs(x - 30) * .35)], '8d7560') for x in range(14, 48, 8)]; keep('pp_drawbridge', 30, 24)
@@ -168,9 +135,8 @@ def strings():
 
 
 def everything():
-    posts(); bench(); small(); prints(); lakeside(); strings()
-    for n in range(3): [yarn(n, f) for f in range(3)]
-    for f in range(4): fountain(f); mill(f); dew(f); moon(f)
+    posts(); small(); prints(); lakeside(); strings()
+    for f in range(4): dew(f); moon(f)
     for f in range(2): boat(f)
     bare = ('pp_string', 'pp_moon', 'pp_wet', 'pp_ink', 'pp_own', 'pp_big', 'pp_draw', 'pp_paw', 'pp_hydra', 'pp_sand')
     for n in list(kit.parts):

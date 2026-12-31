@@ -1,13 +1,16 @@
 """Puts the pictures of Pawprint Harbor into the sheets of the game and measures what nobody walks through.
-    python3 paw_pack.py        writes PawTown, PawThings, PawCats, PawFaces (.png/.txt) and PawSolids.txt"""
+    python3 paw_pack.py        writes PawTown, PawThings, PawCats, PawFaces, PawPapers, PawHome (.png/.txt) and PawSolids.txt; paw_rooms.py writes the large ones"""
 import os
-import kit, longblue, pearl, paw_cats as cats, paw_things as things, paw_town as town
+import kit, longblue, pearl, paw_cats as cats, paw_home as home, paw_papers as papers, paw_things as things, paw_houses as houses_, paw_sweets as sweets, paw_garden as garden
 
 # Nothing to walk into: what lies on the ground, floats or hangs.
-SOFT = ('pp_string', 'pp_moon', 'pp_wet', 'pp_ink', 'pp_own', 'pp_big', 'pp_draw', 'pp_paw', 'pp_sand', 'pp_plank', 'pp_dew', 'pp_ticket', 'pp_boat', 'pp_catnip', 'pp_tansy', 'pp_hydra', 'pp_lamp', 'pp_bowl')
-# Posts: half the width and the height of the box at the foot, and how far its middle is from the foot point. An arch has two of them.
-POSTS = {'pp_post': [(.2, .3, 0)], 'pp_post9': [(.2, .3, 0)], 'pp_yarn0': [(.25, .3, 0)], 'pp_yarn1': [(.25, .3, 0)], 'pp_yarn2': [(.25, .3, 0)], 'pp_mill': [(.4, .4, 0)], 'pp_height': [(.2, .3, 0)], 'pp_harborbell': [(.2, .3, -.78), (.2, .3, .8)],
-         'pp_wisteria': [(.2, .3, -1.1), (.2, .3, 1.06)], 'pp_bench': [(1.4, .5, 0)], 'pp_rack': [(1.7, .3, 0)], 'pp_fountain': [(2.0, 1.2, 0)], 'pp_shop': [(.7, .5, 0)], 'pp_chair': [(.45, .4, 0)], 'pp_cardbox': [(.8, .5, 0)]}
+SOFT = ('pp_string', 'pp_moon', 'pp_wet', 'pp_ink', 'pp_own', 'pp_big', 'pp_draw', 'pp_paw', 'pp_sand', 'pp_plank', 'pp_dew', 'pp_ticket', 'pp_boat', 'pp_catnip', 'pp_tansy', 'pp_hydra', 'pp_lamp', 'pp_bowl', 'pp_heart', 'pp_spark', 'pp_mark', 'pp_name', 'pp_ring', 'pp_ball', 'pp_snack', 'pp_broth', 'pp_wish', 'pp_bottle', 'pp_dream', 'pp_fire',
+        'pt_flat', 'pt_ship', 'pt_dinghy', 'pt_buoy', 'pt_float', 'pt_box', 'pt_gums')
+# Posts: half the width and the height of the box at the foot, and how far its middle is from the foot point. A gate has two of them.
+POST, TRUNK = [(.2, .3, 0)], [(.42, .5, 0)]
+POSTS = {'pp_post': POST, 'pp_post9': POST, 'pp_yarn0': POST, 'pp_yarn1': POST, 'pp_yarn2': POST, 'pp_height': POST, 'pt_signpost': POST, 'pt_cane': POST, 'pt_lolly0': POST, 'pt_lolly1': POST, 'pt_lolly2': POST, 'pp_harborbell': [(.2, .3, -.78), (.2, .3, .8)], 'pt_scratch': [(.5, .4, 0)],
+         'pp_wisteria': [(.2, .3, -1.1), (.2, .3, 1.06)], 'pt_gate': [(.5, .6, -1.98), (.5, .6, 1.98)], 'pt_washing': [(.2, .3, -1.5), (.2, .3, 1.5)], 'pp_bench': [(1.4, .5, 0)], 'pp_rack': [(1.7, .3, 0)], 'pp_shop': [(.7, .5, 0)], 'pp_chair': [(.45, .4, 0)], 'pp_cardbox': [(.8, .5, 0)], 'pt_donut': [(.7, .5, 0)],
+         **{'pt_' + n: TRUNK for n in ('tree0', 'tree1', 'tree2', 'tree3', 'tree4', 'willow', 'birch', 'pine0', 'pine1', 'fishtree')}, **{'pt_' + n: [(.55, .5, 0)] for n in ('clip0', 'clip1', 'topcat', 'topfish')}, **{'pt_statue%d' % n: [(.95, .8, 0)] for n in range(5)}, 'pt_teapot': [(2.5, 1.58, 0)]}
 FLOOR = 1.6                                                                       # houses are this deep: behind them one can walk
 
 
@@ -23,9 +26,10 @@ def solids(pics):
 
 
 if __name__ == '__main__':
-    town.everything(); houses = longblue.crop(kit.parts); longblue.pack(houses, 'PawTown'); lamps = dict(kit.lamps); kit.parts.clear(); kit.lamps.clear()
-    things.everything(); rest = longblue.crop(kit.parts); longblue.pack(rest, 'PawThings', 1024); kit.parts.clear(); kit.lamps.clear(); solids({**houses, **rest})
+    houses_.everything(); sweets.everything(); garden.everything(); houses = {n: q for n, q in kit.parts.items() if n[:3] != 'pp_'}; low = {n: q for n, q in kit.parts.items() if n not in houses}; kit.parts.clear(); kit.parts.update(houses); houses = longblue.crop(kit.parts); longblue.pack(houses, 'PawTown'); kit.parts.clear()
+    kit.parts.update(low); things.everything(); papers.small(); rest = longblue.crop(kit.parts); longblue.pack(rest, 'PawThings', 2048); kit.parts.clear(); kit.lamps.clear(); solids({**houses, **rest})
+    papers.papers(); longblue.pack(longblue.crop(kit.parts), 'PawPapers', 1024); kit.parts.clear(); kit.lamps.clear(); home.furniture(); longblue.pack(longblue.crop(kit.parts), 'PawHome', 512); kit.parts.clear(); kit.lamps.clear()
     small = cats.everybody(); kit.lamps.clear(); longblue.pack(longblue.crop(small), 'PawCats', 1024); faces = {}
-    for who in list(cats.CATS)[:11]:
-        for mood in ('', 'glad', 'sad', 'calm', 'scared', 'asleep'): im = cats.portrait(cats.CATS[who], mood); faces['pf_' + who + ('_' + mood if mood else '')] = (im, im.width / 2, im.height, False)
+    for who in list(cats.CATS)[:11] + ['r_' + n for n in cats.FOLK]:
+        for mood in ('', 'glad') if who[:2] == 'r_' else ('', 'glad', 'sad', 'calm', 'scared', 'asleep'): im = cats.portrait(cats.CATS[who], mood); faces['pf_' + who + ('_' + mood if mood else '')] = (im, im.width / 2, im.height, False)
     kit.lamps.clear(); longblue.pack(longblue.crop(faces), 'PawFaces')

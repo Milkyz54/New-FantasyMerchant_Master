@@ -18,11 +18,14 @@ def ramp(base, warm='fff4d8', cool='3a3560'):
 
 COAT = {k: ramp(v) for k, v in dict(grey='a4a8b4', ash='dfe2e6', black='3e3d4a', soot='5c5a68', orange='eda04e', cream='fbe3bd', milk='f7eddd', white='f8f4ec', beige='e0c8a0', oat='fff3dc', brown='8f8474', sand='cfc4b2', slate='6c6a78', night='474654', lilac='cdb4da', mist='efe4f4', patch='c2c0ba', rust='d98338').items()}
 COAT['black'] = ['1c1b28', '282734', '34333f', '43424f', '5a5966', '7b7a86']; COAT['night'] = ['26253a', '32313f', '3e3d4a', '4a4956', '5e5d6a', '7d7c88']
+COAT['shadow'] = ['1a1430', '241c40', '30264f', '3c3060', '4c3e74', '6a5a94']                # whoever borrows a shadow is made of it
+# what statues are made of
+COAT.update(bronze=['183028', '27483c', '3c6a58', '58907a', '80b49c', 'b4dcc4'], gilt=['5a3208', '8c5a14', 'c48c28', 'eab840', 'fbde7c', 'fff8d0'], marble=['6e6a80', '9490a4', 'bcb8c4', 'dcd8dc', 'f2eeea', 'ffffff'], stone=['2b2830', '4c4a54', '6c6a72', '8a8789', 'a9a5a0', 'c9c4b8'], jet=['08080e', '14141e', '22222e', '343444', '505066', '80809a'])
 PINK = ['a85a6a', 'c87884', 'e79a9e', 'f6b8b4', 'ffd6cc', 'ffeee4']
 
 
 class Look:
-    def __init__(s, coat, belly, eye='open', size=1.0, wide=1.0, patches=(), wears=(), feet=None): s.coat, s.belly, s.eye, s.size, s.wide, s.patches, s.wears, s.feet = COAT[coat], COAT[belly], eye, size, wide, patches, wears, COAT[feet or coat]
+    def __init__(s, coat, belly, eye='open', size=1.0, wide=1.0, patches=(), wears=(), feet=None, stone=False): s.stone = stone; s.coat, s.belly, s.eye, s.size, s.wide, s.patches, s.wears, s.feet = COAT[coat], COAT[belly], eye, size, wide, patches, wears, COAT[feet or coat]
 
 
 # patches: where on the head (h) or on the body (b), how large, and which coat, in the numbers of the model
@@ -44,6 +47,12 @@ STRAYS = [('orange', 'cream', ()), ('white', 'white', ()), ('black', 'black', ()
           ('slate', 'ash', ()), ('beige', 'oat', ()), ('white', 'white', (('h', 0, -5, 7, 3.4, 'orange'), ('b', 4, -2, 6, 4, 'orange'))), ('black', 'white', ()), ('lilac', 'mist', ()), ('rust', 'milk', ()),
           ('sand', 'oat', (('h', 0, -6, 3, 3, 'brown'), ('b', 0, -4, 8, 2, 'brown'))), ('white', 'white', (('h', -5, -3, 4, 5, 'night'), ('b', 6, 0, 5, 5, 'night'))), ('orange', 'white', (('h', 0, -6, 2, 3, 'rust'), ('b', 3, -4, 7, 2, 'rust'))),
           ('grey', 'white', (('h', 0, -6, 2.4, 3, 'slate'), ('b', 3, -4, 7, 2, 'slate'))), ('cream', 'oat', (('h', 0, 2, 4, 3, 'brown'),)), ('soot', 'milk', ())]
+CATS['shadow'] = Look('shadow', 'shadow')
+# The people of the town, each with a trade. They are called by it.
+FOLK = dict(fisher=Look('soot', 'milk', wears=('bandana', 'apron')), yarner=Look('cream', 'white', 'glad', patches=(('h', 6, -5, 3, 2.6, 'orange'),), wears=('scarf', 'yarn')), grocer=Look('orange', 'white', wide=1.12, wears=('straw', 'apron')), post=Look('grey', 'white', wears=('cap', 'bag')),
+            gran=Look('white', 'white', 'half', size=.92, wears=('shawl', 'glasses')), watch=Look('brown', 'sand', 'sly', wide=1.1, wears=('helm', 'lantern')), garden=Look('milk', 'milk', patches=(('h', -4, -4, 5, 4, 'soot'), ('b', 7, -1, 4.4, 4, 'rust')), wears=('crown',)), fiddler=Look('black', 'white', 'glad', wears=('top', 'fiddle')),
+            miller=Look('white', 'white', 'half', wide=1.2, wears=('hat', 'spoon')), painter=Look('sand', 'oat', wears=('beret', 'brush')), kid0=Look('orange', 'cream', 'glad', size=.68, wears=('scarf',)), kid1=Look('slate', 'ash', size=.66, wears=('crown',)))
+for who, look in FOLK.items(): CATS['r_' + who] = look
 for i, (a, e, p) in enumerate(STRAYS): CATS['s%d' % i] = Look(a, e, ('open', 'half', 'open', 'glad')[i % 4], size=(1, .92, .86)[i % 3], wide=(1, 1.1, .96, 1.16)[i % 4], patches=p)
 
 W, H, MX, G = 46, 42, 21, 36
@@ -77,13 +86,13 @@ class Cat:
     def head(s, cx, cy, eye=None, mouth='w', turn=1.4, back=False, z=12, tilt=0, ears=0, rx=9.6, ry=7.9):
         c = s.c; eye = eye or s.look.eye; c.pose(tilt, cx, cy)
         for e in (-1, 1):
-            x = cx + e * 5.6; g = c.lump(z=z - 2, paint=None if back else (lambda x, e: lambda u, v: PINK if abs(u - x - e * .5) < 1.4 and v > cy - 8.9 + ears else None)(x, e))
+            x = cx + e * 5.6; g = c.lump(z=z - 2, paint=None if back or s.look.stone else (lambda x, e: lambda u, v: PINK if abs(u - x - e * .5) < 1.4 and v > cy - 8.9 + ears else None)(x, e))
             g.slab(s.look.coat, [(x - 3.3, cy - 3.6), (x - 2.7 + e * .7, cy - 7.8 + ears), (x + e * 1.5 - .5, cy - 10.6 + ears * 1.6), (x + e * 1.5 + .5, cy - 10.6 + ears * 1.6), (x + 2.7 + e * .7, cy - 7.8 + ears), (x + 3.3, cy - 3.6)], rise=1.6)
         c.lump(z=z, paint=s.patch('h', cx, cy, None)).ball(s.look.coat, cx, cy, rx, ry, rz=6.4)
         if back: c.pose(0, 0, 0); s.top = (cx, cy); return
-        x, y = cx + turn, cy + .6; pale = s.look.coat in (COAT['black'], COAT['night'], COAT['slate'], COAT['soot']); line = 'f2d79c' if pale else INK
+        x, y = cx + turn, cy + .6; pale = s.look.coat in (COAT['black'], COAT['night'], COAT['slate'], COAT['soot'], COAT['shadow'], COAT['jet']); line = 'f0c860' if s.look.stone and pale else 'f2d79c' if pale else s.look.coat[0] if s.look.stone else INK
         for e in (-1, 1): s.eye(x + e * 3.9, y, eye if not (eye == 'wink' and e < 0) else 'open', line, e, pale)
-        for e in (-1, 1): s.cheek(x + e * (5.9 if e < 0 else 5.2), y + 2.6, 'a8606e' if pale else CHEEK)
+        for e in (() if s.look.stone else (-1, 1)): s.cheek(x + e * (5.9 if e < 0 else 5.2), y + 2.6, 'a8606e' if pale else CHEEK)
         s.mouth(x, y + 2.2, mouth, line)
         c.pose(0, 0, 0); s.top = (cx, cy)
 
@@ -154,6 +163,38 @@ class Cat:
             if one == 'ink' and front:
                 for a, e, q in ((3.4, -1, 1.8), (-3.6, 4.6, 1.3)): c.lump(z=16).ball(INKY, cx + a, cy + e, q, rz=.5)
             if one == 'yarn' and front and props: y_ = c.lump(z=24); y_.ball(RED, cx + 11.4, G - 2.8, 3.6); c.after.append(lambda d, K, x=cx + 11.4: [d.arc((round((x - 3) * K), round((G - 6 + j * 1.7) * K), round((x + 3) * K), round((G - 1.6 + j * 1.7) * K)), 200, 330, fill='#ffb8a8', width=max(1, round(K * .4))) for j in (0, 1)])
+            if one == 'apron' and front:
+                g = c.lump(z=15); g.slab(CLOTH, [(cx - 5.4, cy - 2), (cx + 7, cy - 2), (cx + 8.4, G - 3.4), (cx - 6.4, G - 3.4)], rise=1.2); s.px(cx + .4, cy + 2, 'd8737e', 2, 2)
+            if one == 'bandana':
+                g = c.lump(z=22); g.slab(RED, [(hx - 8.6, hy - 2.8), (hx - 6, hy - 7.4), (hx, hy - 9), (hx + 6, hy - 7.4), (hx + 8.8, hy - 2.8), (hx, hy - 4.6)], rise=1.4); [g.ball(CLOTH, hx + a, hy - 6.2 + abs(a) * .2, .8, .8) for a in (-4, 0, 4)]; c.lump(z=20).slab(RED, [(hx - 8, hy - 3), (hx - 12.4, hy - 1.4), (hx - 11, hy + 1.4)])
+            if one == 'straw':
+                g = c.lump(z=22); g.ball(HAY, hx + .2, hy - 6, 11.4, 2.6, rz=1.4); g.ball(HAY, hx + .2, hy - 9, 6, 4.2); c.lump(z=24).limb(RED, (hx - 5.6, hy - 7.4, .9), (hx + .2, hy - 6.4, .9), (hx + 6, hy - 7.4, .9))
+            if one == 'cap':
+                g = c.lump(z=22); g.ball(NAVY, hx, hy - 7.6, 7.4, 3.6); g.slab(NAVY, [(hx + 1, hy - 6), (hx + 10.4, hy - 4.8), (hx + 9.6, hy - 3.2), (hx + 1, hy - 4)], rise=1); c.lump(z=25).ball(GOLD, hx + 3.6, hy - 8, 1.5)
+            if one == 'bag' and front:
+                c.lump(z=16).limb(OAK, (cx - 6, cy - 5.6, .9), (cx + 1, cy - 1.6, .9), (cx + 8.6, cy + 2, .9)); g = c.lump(z=18); g.slab(OAK, [(cx + 5.4, cy + 1), (cx + 13.4, cy + 1), (cx + 13, G - 2.8), (cx + 5.8, G - 2.8)], rise=1.4); c.lump(z=20).ball(GOLD, cx + 9.4, cy + 3.6, 1)
+            if one == 'shawl' and front:
+                g = c.lump(z=15); g.limb(PLUM, *[(cx + math.cos(math.radians(a)) * 9.6, cy - 5 + math.sin(math.radians(a)) * 5.4, 2.4) for a in range(0, 181, 18)]); c.lump(z=18).ball(GOLD, cx + 1, cy + 1.4, 1.5)
+            if one == 'glasses' and front: c.after.append(lambda d, K, x=hx + 1.4, y=hy + .4: [d.ellipse((round((x + e * 3.9 - 2.7) * K), round((y - 2.6) * K), round((x + e * 3.9 + 2.7) * K), round((y + 2.6) * K)), outline='#8a5a1c') for e in (-1, 1)] + [d.line((round((x - 1.4) * K), round(y * K), round((x + 1.4) * K), round(y * K)), fill='#8a5a1c')])
+            if one == 'helm':
+                g = c.lump(z=22); g.ball(STEEL, hx, hy - 6.8, 7.8, 4.8); g.slab(STEEL, [(hx - 8.4, hy - 3.6), (hx + 8.8, hy - 3.6), (hx + 8.8, hy - 5.2), (hx - 8.4, hy - 5.2)], rise=1.2); c.lump(z=23).slab(RED, [(hx - 1.4, hy - 11), (hx + 1.4, hy - 11), (hx - 4.4, hy - 16), (hx - 7, hy - 13.6)], rise=1.4)
+            if one == 'lantern' and front and props:
+                g = c.lump(z=26); g.limb(OAK, (cx + 12.6, cy - 13, 1), (cx + 11.4, G - 1, 1)); c.lump(z=27).ball(GOLD, cx + 15.4, cy - 8.4, 2.8, 3.4)
+            if one == 'top':
+                g = c.lump(z=22); g.slab(PLUM, [(hx - 8.2, hy - 5.4), (hx + 8.6, hy - 5.4), (hx + 8.6, hy - 7), (hx - 8.2, hy - 7)], rise=1.2); g.slab(PLUM, [(hx - 5, hy - 7), (hx + 5.4, hy - 7), (hx + 5.8, hy - 14.4), (hx - 5.4, hy - 14.4)], rise=1.6); c.lump(z=24).slab(GOLD, [(hx - 5, hy - 7.4), (hx + 5.4, hy - 7.4), (hx + 5.4, hy - 9), (hx - 5, hy - 9)], rise=1)
+            if one == 'fiddle' and front and props:
+                g = c.lump(z=25); g.ball(REDWOOD, cx + 8.6, cy + 1.4, 3.8, 4.4, rz=1.6); g.ball(REDWOOD, cx + 9.6, cy - 3.6, 3, 3, rz=1.5); g.limb(OAK, (cx + 10, cy - 5, .9), (cx + 13, cy - 13.6, .9)); c.after.append(lambda d, K, x=cx, y=cy: d.line((round((x - 1) * K), round((y + 5) * K), round((x + 14.6) * K), round((y - 1.6) * K)), fill='#fff4d8'))
+            if one == 'beret': g = c.lump(z=22); g.ball(TEAL, hx - 1.6, hy - 7.6, 8.4, 3.2); c.lump(z=23).ball(TEAL, hx - 1.4, hy - 11.2, 1.1, 1.5)
+            if one == 'brush' and front and props: g = c.lump(z=26); g.limb(OAK, (cx + 10, cy + 4, .9), (cx + 13, cy - 8, .9)); c.lump(z=27).ball(RED, cx + 13.4, cy - 10, 1.7, 2.6)
+            if one == 'scarf' and front:
+                g = c.lump(z=14); g.limb(HAY, *[(hx + .6 + math.cos(math.radians(a)) * 7, hy + 2.8 + math.sin(math.radians(a)) * 5, 1.7) for a in range(10, 171, 16)]); c.lump(z=19).slab(HAY, [(hx + 3, hy + 7), (hx + 7, hy + 6.4), (hx + 8.4, hy + 13.4), (hx + 4.8, hy + 14)], rise=1.2)
+            if one == 'crown': [c.lump(z=23).ball(q, hx + a, hy - 7.4 + abs(a) * .26, 1.8, 1.7) for a, q in ((-6.4, PINK), (-3.2, GOLD), (0, CLOTH), (3.2, PINK), (6.4, GOLD))]
+            if one == 'spoon' and front and props: g = c.lump(z=26); g.limb(OAK, (cx + 11, G - 4, .9), (cx + 13, cy - 7, .9)); c.lump(z=27).ball(OAK, cx + 13.4, cy - 9.6, 2.2, 2.8, rz=1.2)
+            if one == 'tricorn':
+                q = STEEL if s.look.stone else NAVY; g = c.lump(z=22); g.ball(q, hx, hy - 8.8, 5.4, 4.2); g = c.lump(z=24); g.slab(q, [(hx - 11.6, hy - 8.6), (hx - 5, hy - 7), (hx, hy - 9.4), (hx + 5.4, hy - 7), (hx + 12, hy - 8.6), (hx + 8, hy - 3.8), (hx, hy - 2.8), (hx - 7.6, hy - 3.8)], rise=1.5); c.lump(z=26).ball(GOLD if not s.look.stone else s.look.coat, hx + .4, hy - 5.8, 1.5)
+            if one == 'glass' and front and props: g = c.lump(z=26); g.limb(s.look.coat, (cx + 5, cy - 1, 1.8), (cx + 13.6, cy - 6.4, 2.1), (cx + 17.4, cy - 8.8, 2.5))
+            if one == 'jewel' and front:
+                g = c.lump(z=14); g.limb(GOLD, *[(hx + 1 + math.cos(math.radians(a)) * 7, hy + 3 + math.sin(math.radians(a)) * 5.6, 1.5) for a in range(10, 171, 16)]); c.lump(z=20).ball(TEAL, hx + 1.4, hy + 9.6, 1.9)
             if one == 'oar' and front and props:
                 g = c.lump(z=26); g.limb(OAK, (cx - 12.6, cy - 12, 1.1), (cx - 7.4, G - 5, 1.1)); g.slab(OAK, [(cx - 9.4, G - 6), (cx - 5.6, G - 6.6), (cx - 4.2, G), (cx - 7.6, G)], rise=1.4)
 
@@ -161,6 +202,7 @@ class Cat:
         s.c.fire(); kit.outline(INK); return kit.im
 
 
+HAY = ['5a3a14', '8a5e22', 'bf8e3a', 'e6bc5c', 'f8dc90', 'fff4cc']; NAVY = ['10183a', '1c2a5c', '2e4284', '4a64ac', '7a94d0', 'b8c8f0']; PLUM = ['2a1036', '461c56', '6a3280', '9250a8', 'bc84cc', 'e6c0f0']; STEEL = ['1c202c', '383e4e', '5c6478', '8890a2', 'b8bec8', 'f0f4f6']; REDWOOD = ['3a100c', '641e14', '963820', 'c05c34', 'e08c58', 'f8c090']
 LEAF = ['1f4a34', '2f6a3e', '4c8c44', '74b04e', 'a8d468', 'e0f4a0']; CLOTH = ['9a8f94', 'c4b8b0', 'e4dac8', 'f8f0dc', 'fffaee', 'ffffff']; INKY = ['1d2350', '28306e', '35439a', '4a5cc0', '7486dc', 'a8b4f0']; OAK = ['4a2c22', '6a4230', '8f6244', 'b08660', 'd0ac84', 'ecd2ac']
 
 
@@ -208,6 +250,11 @@ def startled(look, f=0, zoom=1.0):
     s.feet((cx - 5, G - 1.5), (cx + 5, G - 1.5)); hx, hy = cx + 1, cy - 9; s.head(hx, hy, 'wide', 'o'); s.wear(cx, cy, hx, hy, props=False); return s.done()
 
 
+def jump(look):
+    """In the air: all of it in one long line."""
+    s = Cat(look); cx, cy = MX - 1, 24; s.tail(cx - 9, cy + 1, 168, 10, .05); s.body(cx, cy, 12, 5.8, belly=False); s.feet((cx - 11, cy + 6), (cx - 7, cy + 7.4)); s.feet((cx + 12, cy + 4.4), (cx + 9, cy + 6.4), z=-3); s.head(cx + 8.4, cy - 5.4, 'wide', turn=2.6, tilt=-8); return s.done()
+
+
 def peek(look):
     """Only the head and two paws, for windows and lids."""
     s = Cat(look); s.head(MX, 24); s.feet((MX - 5, 31), (MX + 6, 31), z=20); return s.done()
@@ -226,18 +273,19 @@ def everybody():
     out = {}
     def add(name, im, look): out[name] = (im, round(MX * look.size), round(G * look.size) + 1, False)
     for who, look in CATS.items():
-        n = 'pc_' + who; stray = who[0] == 's' and who[1:].isdigit()
+        n = 'pc_' + who; stray = who[0] == 's' and who[1:].isdigit(); town = who.startswith('r_')
         for i, im in enumerate((stand(look, 0), stand(look, 1, True), stand(look, 3, True), stand(look, 3))): add(f'{n}-{i}', im, look)
         for i in range(4): add(f'{n}_side-{i}', side(look, i), look); add(f'{n}_back-{i}', back(look, i), look)
         for i in range(2): add(f'{n}_sit-{i}', sit(look, i), look); add(f'{n}_sleep-{i}', sleep(look, i), look)
         for i in range(4 if stray else 0): add(f'{n}_groom-{i}', groom(look, i), look)
-        if not stray: add(n + '_scared', startled(look), look); add(n + '_glad', sit(look, 0, 'glad', 'open'), look); add(n + '_sad', sit(look, 0, 'sad' if look.eye != 'shut' else 'shut', 'sad'), look)
+        if who == 'shadow': add(n + '_jump-0', jump(look), look)
+        if not stray and not town: add(n + '_scared', startled(look), look); add(n + '_glad', sit(look, 0, 'glad', 'open'), look); add(n + '_sad', sit(look, 0, 'sad' if look.eye != 'shut' else 'shut', 'sad'), look)
         add(n + '_peek', peek(look), look)
     return out
 
 
 def sheet(path, zoom=4):
-    names = list(CATS)[:14]; rows = []
+    names = [n for n in CATS if n.startswith('r_')] if zoom == 3 else list(CATS)[:14]; rows = []
     for who in names:
         k = CATS[who]; rows.append([stand(k), stand(k, 1, True), stand(k, 3, True), side(k, 1), side(k, 3), back(k, 1), sit(k), groom(k, 2), sleep(k), startled(k), peek(k)])
     w, h = 50, 44; out = Image.new('RGBA', (w * 11, h * len(rows)), '#4a5c84')
