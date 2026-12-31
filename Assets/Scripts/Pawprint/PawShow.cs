@@ -75,7 +75,8 @@ namespace FantasyMerchant.Pawprint
             light.gameObject.SetActive(false);
             bool Free() => !PawHarbor.Live.Telling;
             SeaSpot.Put(transform, "Programme", new Vector2(10.6f, -19.4f), PawWords.Programme, 1.3f, TownFolk.Weight + 1, Free, () => PawWords.Say(null, Board(SeaSaveBridge.Day, PawHarbor.Live.Air), "act_week"), 1.2f);
-            SeaSpot.Put(transform, "Clap", PawMap.Plaza + new Vector2(0f, .3f), PawWords.Clap, 1.6f, TownFolk.Weight - 6, () => Free() && Now != PawAct.None && Now != PawAct.Dance && quiet <= 0f, Clap, .8f);
+            // At the lower end of the plaza, so that its sign does not hang before the stage.
+            SeaSpot.Put(transform, "Clap", PawMap.Plaza + new Vector2(0f, -1.7f), PawWords.Clap, 1.6f, TownFolk.Weight - 6, () => Free() && Now != PawAct.None && Now != PawAct.Dance && quiet <= 0f, Clap, .8f);
         }
 
         /// <summary>One claps, and everybody claps along.</summary>
