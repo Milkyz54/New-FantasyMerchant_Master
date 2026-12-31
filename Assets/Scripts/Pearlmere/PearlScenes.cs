@@ -381,6 +381,9 @@ namespace FantasyMerchant.Pearlmere
             for (int i = 0; i < 3; i++) fronts.Add((Put("pv_front", 320f, 0f), 350f + i * 22f, i * 1.3f));
             pier = Put("pv_pier", 0f, 322f);
             noland = Own("Noland", WorldArt.Frames("npc_noland"), 150f, 266f);
+            Own("Jun", new[] { FantasyMerchant.Plumhollow.PlumArt.Get("hf_jun") }, 105f, 266f);
+            Say(1f, 4.3f, "jun", "Listen. The whole lake is ringing.");
+            Say(5f, 9.8f, "caspian", "I built the roofs first. I was looking down.");
             Say(10f, 16f, "noland", PearlWords.Stood);
             Piece(.1f, "pearl_rise");
             Noise(1.8f, "crumble", .9f, .6f);

@@ -118,11 +118,11 @@ namespace FantasyMerchant.Tests.PlayMode
             }
         }
 
-        internal static IEnumerator Picture(string name)
+        internal static IEnumerator Picture(string name,Canvas source=null)
         {
             if (!Application.companyName.StartsWith("MilkyzStudioQA")) yield break;
             var panel = Object.FindFirstObjectByType<DebtJournalPanel>();
-            Canvas canvas = MineralRoom.Live ? MineralRoom.Live.GetComponent<Canvas>() : panel ? panel.GetComponent<Canvas>() : Object.FindFirstObjectByType<FarlightScene>().GetComponent<Canvas>();
+            Canvas canvas = source ? source : MineralRoom.Live ? MineralRoom.Live.GetComponent<Canvas>() : panel ? panel.GetComponent<Canvas>() : Object.FindFirstObjectByType<FarlightScene>().GetComponent<Canvas>();
             var eye = new GameObject("JournalCamera").AddComponent<Camera>();
             eye.clearFlags = CameraClearFlags.SolidColor;
             eye.backgroundColor = new Color(.23f,.17f,.25f);
@@ -283,7 +283,10 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.IsNotNull(witch);
                     HouseInteriorPlayerPositionBridge.SnapPlayerToWorld(witch.transform.position);
                     yield return null;
-                    Click("JournalButton"); Click("Guest"); yield return Picture("Isolde");
+                    Assert.True(bag.TryAddItem(hero,"sea_inkcap",1));
+                    Click("JournalButton"); Click("Guest"); Click("SeaGift");
+                    Assert.Zero(bag.CountItem(hero,"sea_inkcap"));
+                    Click("Back"); yield return Picture("Isolde");
                     Click("Brew"); Click("Crop0"); Click("Crop1"); Click("Crop2"); Click("ChooseBrew"); Click("Potion2");
                     SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
                     Click("Mix"); ErrorModalController.Hide();
@@ -504,6 +507,17 @@ namespace FantasyMerchant.Tests.PlayMode
                     yield return Gate(3); Click("Square"); Click("Exit");
                     Assert.AreEqual(2,book.Visit.Points(3));
                     // Exercise the road as an optional detour. Restore the campaign for the day 11+ tests.
+                    var dusk=Object.FindFirstObjectByType<TimeSystem>();
+                    var priorHour=dusk.CurrentHour;
+                    dusk.SetHourSilently(19);
+                    var priorFair=JsonUtility.ToJson(book.Fair);
+                    JsonUtility.FromJsonOverwrite("{\"gifts\":32}",book.Fair);
+                    yield return Use(GameObject.Find("DreamBridge").GetComponent<SeaSpot>());
+                    ContinueStory(2);
+                    yield return Picture("DreamBridge");
+                    ContinueStory(3);
+                    JsonUtility.FromJsonOverwrite(priorFair,book.Fair);
+                    dusk.SetHourSilently(priorHour);
                     string beforeRoad=JsonUtility.ToJson(book);
                     void ContinueStory(int pages)
                     {
@@ -797,7 +811,16 @@ namespace FantasyMerchant.Tests.PlayMode
                         int job=night.Request(5);
                         Assert.True(night.Take(5,3,job) && night.Complete(5,job));
                         if(night.Trust(5)<60) continue;
-                        Click("JournalButton"); Click("Shopkeeper5"); Click("Shop");
+                        Assert.True(buyer.TryAddItem(buyerId,"sea_mirror",1));
+                        Assert.True(buyer.TryAddItem(buyerId,"sea_manta",1));
+                        Click("JournalButton");
+                        yield return new WaitForSecondsRealtime(.67f);
+                        Assert.True(runtime.Book.SawReflection);
+                        Assert.AreEqual(1,buyer.CountItem(buyerId,"sea_mirror"));
+                        yield return Picture("Mirrorfish");
+                        Click("Shopkeeper5"); Click("SeaGift");
+                        Assert.AreEqual(1,buyer.CountItem(buyerId,"sea_manta"));
+                        Click("Back"); Click("Shop");
                         int oldCount=giftStore.GetVirtualCount("FAIR_09");
                         Click("Buy8"); Click("BuyNow");
                         Assert.AreEqual(oldCount+1,giftStore.GetVirtualCount("FAIR_09"));
@@ -1115,6 +1138,12 @@ namespace FantasyMerchant.Tests.PlayMode
                         if(GameObject.Find("In")) Click("In");
                         for(int k=0;k<3&&GameObject.Find("Next");k++)Click("Next");
                         Assert.Zero(runtime.Book.Final.EndingFrame);
+                        var journal=Object.FindFirstObjectByType<DebtJournalPanel>();
+                        typeof(DebtJournalPanel).GetMethod("MorningScene",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(journal,null);
+                        Click("Next"); Click("Next"); Click("WetSlip");
+                        Assert.IsNotNull(GameObject.Find("Crown").GetComponent<UnityEngine.UI.Image>().sprite);
+                        if(path==3) yield return Picture("SealReceipt");
+                        Click("Next");
                         Click("Close");
                         SceneManager.SetActiveScene(main);
                         save.LoadGame();

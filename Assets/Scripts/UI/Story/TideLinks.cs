@@ -32,14 +32,14 @@ namespace FantasyMerchant.UI
             if(book.SawReflection || WagonStock.Count("sea_mirror")==0) return;
             var fish=Icon(page,"Mirrorfish",SeaArt.Get("sea_mirror"));
             At(fish,596,2,104,56);
-            if(!new ThirdTrade().Commit(world,book,book.Glimpse)) return;
             StartCoroutine(LateReflection(fish));
         }
 
         private IEnumerator LateReflection(UnityEngine.UI.Image fish)
         {
             yield return new WaitForSecondsRealtime(.5f);
-            if(!fish || !fish.isActiveAndEnabled) yield break;
+            if(!fish || !fish.isActiveAndEnabled || !MarketOpen || WagonStock.Count("sea_mirror")==0 ||
+                !new ThirdTrade().Commit(world,book,book.Glimpse)) yield break;
             SoundHost.Noise("debt_water",.4f);
             var mask=Icon(page,"LateMask",WorldArt.Get("lastMask"));
             At(mask,479,65,338,212);
@@ -78,7 +78,7 @@ namespace FantasyMerchant.UI
         private void SnailTea()
         {
             if(!book.CanOfferSea(world.Day,0) || WagonStock.Count("sea_snail")==0) return;
-            PressAt("SeaGift","Give Teapot Snail x1",691,615,869,86,()=>
+            PressAt("SeaGift","Give Teapot Snail x1",691,635,869,70,()=>
             {
                 var trade=new ThirdTrade();
                 if(!trade.Commit(world,book,()=>room==6 && Visit.AtMarket(world.Day) &&

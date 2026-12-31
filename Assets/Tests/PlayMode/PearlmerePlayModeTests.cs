@@ -657,13 +657,13 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Use("LittleTown",PearlMap.OldStreet);
             Assert.AreEqual(PearlMap.OldHouses.Length,GameObject.Find("OldStreet").transform.childCount);
             yield return Seconds(.4f);
-            DebtJourneyTests.CaptureWorld("Miniature");
+            yield return DebtJourneyTests.Picture("Miniature",Object.FindFirstObjectByType<SeaTalk>().GetComponentInChildren<Canvas>());
             SeaTalk.Close();
             yield return null;
             yield return Use("FreeClerk",new Vector2(-20f,-25.3f));
             Assert.IsTrue(SeaTalk.IsOpen);
             yield return Seconds(.6f);
-            DebtJourneyTests.CaptureWorld("Corin");
+            yield return DebtJourneyTests.Picture("Corin",Object.FindFirstObjectByType<SeaTalk>().GetComponentInChildren<Canvas>());
             SeaTalk.Close();
         }
 
