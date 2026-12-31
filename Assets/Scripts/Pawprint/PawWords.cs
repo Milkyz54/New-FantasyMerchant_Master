@@ -152,7 +152,7 @@ namespace FantasyMerchant.Pawprint
             get
             {
                 foreach (var field in typeof(PawWords).GetFields(BindingFlags.Public | BindingFlags.Static))
-                    if (field.IsLiteral && field.FieldType == typeof(string) && field.Name != nameof(File) && (string)field.GetRawConstantValue() != Unknown) yield return (string)field.GetRawConstantValue();
+                    if (field.IsLiteral && field.FieldType == typeof(string) && field.Name != nameof(File) && field.Name != nameof(HeroLine) && (string)field.GetRawConstantValue() != Unknown) yield return (string)field.GetRawConstantValue();
                 foreach (var list in new[] { Clues, ClueLines, Questions, Answers[0], Answers[1], Answers[2] }) foreach (string one in list) yield return one;
                 foreach (var (name, _) in PawMap.Places) yield return name;
                 foreach (string name in Rooms.Values) yield return name;

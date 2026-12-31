@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FantasyMerchant.Environment;
 using FantasyMerchant.Pawprint;
+using FantasyMerchant.UI;
 using FantasyMerchant.Sea;
 using NUnit.Framework;
 using UnityEngine;
@@ -366,6 +367,24 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual((false, 0, CrossingState.None), (old.unlocked, old.chapter, old.crossing));
             Assert.AreEqual((PawLog.Cats, PawLog.Questions), (old.trust.Length, old.misses.Length));
             Assert.DoesNotThrow(() => old.Chat(PawCat.Oar));
+        }
+
+        // ---- the words --------------------------------------------------------------------------------------------------------------
+
+        [Test]
+        public void EveryWordOfTheHarbor_IsInTheOtherLanguages()
+        {
+            var said = new HashSet<string>(PawWords.Sentences().Concat(PawWords.Short));
+            Assert.Greater(said.Count, 600);
+            var rows = Resources.LoadAll<TextAsset>(LanguageBook.Folder).SelectMany(table => LanguageBook.Cells(table.text)).GroupBy(row => row[0]).ToDictionary(row => row.Key, row => row.First());
+            CollectionAssert.IsEmpty(said.Where(line => !rows.ContainsKey(line)), "not in Doc/Dev/Languages/words");
+            // What is narrated stays between its brackets in every language, and nobody but himself says the kitten's name before he has found it.
+            foreach (string line in said)
+                foreach (string cell in rows[line].Skip(1))
+                {
+                    if (line[0] == '[') Assert.IsTrue(cell[0] == '[' && cell[cell.Length - 1] == ']', cell);
+                    Assert.AreEqual(line.Contains("Nib"), cell.Contains("Nib"), cell);
+                }
         }
     }
 }
