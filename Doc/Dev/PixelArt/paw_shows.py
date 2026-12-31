@@ -94,12 +94,13 @@ def sheet():
 
 
 def puppets():
-    """Cut from card, each on a stick: a moon, a boat, a fish and three waves. The game darkens the cats that play with them."""
+    """Cut from card: a moon with its stick, a boat, a fish and three waves. The game darkens the cats that play with them."""
     ink = '3c1c40'; pale = '6a3a58'
     def stick(x, y, long): b(x, y, 1, long, pale)
-    begin(30, 64); stick(12, 25, 37); [b(x, y, 1, 1, ink) for x in range(30) for y in range(28) if (x - 14) ** 2 + (y - 14) ** 2 <= 150 and (x - 19) ** 2 + (y - 10) ** 2 > 88]; b(6, 15, 2, 1, 'f8d48c'); keep('pw_show_moon', 14, 14)
-    begin(48, 60); stick(24, 34, 24); poly([(3, 25), (45, 25), (37, 35), (11, 35)], ink); b(23, 4, 2, 21, ink); poly([(26, 5), (41, 21), (26, 21)], ink); poly([(21, 8), (10, 21), (21, 21)], ink); poly([(3, 25), (1, 19), (8, 25)], ink); poly([(45, 25), (47, 17), (39, 25)], ink); keep('pw_show_boat', 24, 34)
-    begin(26, 40); stick(13, 12, 26); o(15, 8, 9, 5.6, ink); poly([(8, 8), (0, 2), (2, 8), (0, 14)], ink); b(19, 6, 2, 2, 'f8d48c'); keep('pw_show_fish', 13, 8)
+    begin(3, 24); stick(1, 0, 24); keep('pw_show_stick', 1, 24)
+    begin(30, 30); [b(x, y, 1, 1, ink) for x in range(30) for y in range(28) if (x - 14) ** 2 + (y - 14) ** 2 <= 150 and (x - 19) ** 2 + (y - 10) ** 2 > 88]; b(6, 15, 2, 1, 'f8d48c'); keep('pw_show_moon', 14, 14)
+    begin(48, 40); poly([(3, 25), (45, 25), (37, 35), (11, 35)], ink); b(23, 4, 2, 21, ink); poly([(26, 5), (41, 21), (26, 21)], ink); poly([(21, 8), (10, 21), (21, 21)], ink); poly([(3, 25), (1, 19), (8, 25)], ink); poly([(45, 25), (47, 17), (39, 25)], ink); keep('pw_show_boat', 24, 34)
+    begin(26, 20); o(15, 8, 9, 5.6, ink); poly([(8, 8), (0, 2), (2, 8), (0, 14)], ink); b(19, 6, 2, 2, 'f8d48c'); keep('pw_show_fish', 13, 8)
     begin(134, 16); [b(x, 6 + round(3.4 * math.sin(x * .19) + 1.4 * math.sin(x * .41)), 1, 16, ink) for x in range(1, 133)]; keep('pw_show_waves', 67, 15)
 
 
