@@ -89,6 +89,19 @@ namespace FantasyMerchant.Tests.PlayMode
             b.onClick.Invoke();
         }
 
+        internal static void AssertTintCoverage(Camera camera)
+        {
+            var mood=Object.FindFirstObjectByType<FantasyMerchant.World.WorldMood>();
+            Assert.IsNotNull(mood);
+            var veil=mood.transform.Find("Veil").GetComponent<SpriteRenderer>();
+            Assert.IsTrue(veil.enabled);
+            var bounds=veil.bounds;
+            var min=camera.WorldToViewportPoint(bounds.min);
+            var max=camera.WorldToViewportPoint(bounds.max);
+            Assert.IsTrue(min.x<=0 && min.y<=0 && max.x>=1 && max.y>=1,
+                $"Tint misses the camera edges at aspect {camera.aspect}: {min} to {max}");
+        }
+
         internal static void CaptureWorld(string key)
         {
             if(!Application.companyName.StartsWith("MilkyzStudioQA")) return;
@@ -101,7 +114,8 @@ namespace FantasyMerchant.Tests.PlayMode
             try
             {
                 camera.targetTexture=rt;
-                if(PlumTown.Live) FantasyMerchant.World.WorldMood.FrameFor(camera);
+                FantasyMerchant.World.WorldMood.FrameFor(camera);
+                AssertTintCoverage(camera);
                 camera.Render();
                 RenderTexture.active=rt;
                 frame.ReadPixels(new Rect(0,0,1280,720),0,0);
@@ -111,7 +125,7 @@ namespace FantasyMerchant.Tests.PlayMode
             finally
             {
                 camera.targetTexture=oldTarget;
-                if(PlumTown.Live) FantasyMerchant.World.WorldMood.FrameFor(camera);
+                FantasyMerchant.World.WorldMood.FrameFor(camera);
                 RenderTexture.active=oldActive;
                 RenderTexture.ReleaseTemporary(rt);
                 Object.Destroy(frame);
