@@ -646,6 +646,28 @@ namespace FantasyMerchant.Tests.PlayMode
         // ---- the ways ------------------------------------------------------------------------------------------------------------------------
 
         [UnityTest, Timeout(300000)]
+        public IEnumerator DebtOldStreetKeepsTheModelAndTheFreedClerk()
+        {
+            yield return Down("r1_gate",PearlMap.OldStreet,more:log=>
+            {
+                var book=DebtSaveBridge.Current(save);
+                JsonUtility.FromJsonOverwrite("{\"result\":1}",book.Final);
+                JsonUtility.FromJsonOverwrite("{\"gifts\":32}",book.Fair);
+            });
+            yield return Use("LittleTown",PearlMap.OldStreet);
+            Assert.AreEqual(PearlMap.OldHouses.Length,GameObject.Find("OldStreet").transform.childCount);
+            yield return Seconds(.4f);
+            yield return DebtJourneyTests.Picture("Miniature",Object.FindFirstObjectByType<SeaTalk>().GetComponentInChildren<Canvas>());
+            SeaTalk.Close();
+            yield return null;
+            yield return Use("FreeClerk",new Vector2(-20f,-25.3f));
+            Assert.IsTrue(SeaTalk.IsOpen);
+            yield return Seconds(.6f);
+            yield return DebtJourneyTests.Picture("Corin",Object.FindFirstObjectByType<SeaTalk>().GetComponentInChildren<Canvas>());
+            SeaTalk.Close();
+        }
+
+        [UnityTest, Timeout(300000)]
         public IEnumerator EveryDoor_EverybodyAndEverySpot_CanBeWalkedTo_AndTheGateHoldsUntilItIsOpened()
         {
             yield return Down("r1_gate", PearlMap.OldStreet);

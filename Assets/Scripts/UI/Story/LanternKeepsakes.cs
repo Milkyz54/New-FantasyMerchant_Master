@@ -12,7 +12,7 @@ namespace FantasyMerchant.UI
     {
         private int activeSeller=-1;
         private static readonly string[] GiftNames={
-            "Wayfarer Planter","Miner’s Lamp","Copper Stewpot","Net Lantern","Corked Vials","Dream Rooftops",
+            "Wayfarer Planter","Miner’s Lamp","Copper Stewpot","Net Lantern","Corked Vials","Little Drowned Town",
             "Lost Things Cabinet","Sealed News Pouch","Lantern String","Stall Miniature","Moon Gate"
         };
         private static readonly string[] Stories={

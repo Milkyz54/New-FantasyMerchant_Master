@@ -113,7 +113,8 @@ namespace FantasyMerchant.UI
             Clear();
             Art(4);
             At(Label(page, "Goal", book.HasPage(1) ? "The Hollow Coin" : "60 crops, 4 or more kinds, up to 20 each.",
-                37, Ink, TextAnchor.MiddleCenter), 448, 65, 810, 130);
+                37, Ink, TextAnchor.MiddleCenter), 448, 20, 810, 130);
+            SeaGift(3,542,157,610,()=>world.AtWagon,Wagon);
             if (!book.HasPage(1))
                 ActionAt("Pack", "Choose crops", 542, 242, 610, () => Pack(0));
             else if (!book.Has(DebtClue.Collar))
