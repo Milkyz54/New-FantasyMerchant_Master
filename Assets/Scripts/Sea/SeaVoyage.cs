@@ -42,7 +42,7 @@ namespace FantasyMerchant.Sea
         private Material soil;
         private SeaSpot wheel, captain, rail, book, glass, gull;
         private Vector2 at, way, wind, lead, crestGoes;
-        private bool resized, noName, steering, touring, leaving, warned, late, met, bumped;
+        private bool noName, steering, touring, leaving, warned, late, met, bumped;
         private Vector2 gazed;
         private float gazing;
         private float looking, asked, tour, took, spin, nextMumble, storm, nextCrest = SeaRules.StormWarning, arrived, rough, gold, aurora;
@@ -586,7 +586,6 @@ namespace FantasyMerchant.Sea
                 eye = Vector2.Lerp(eye, (Vector2)hands.transform.position + Between(Apart) + Vector2.up * 1.2f, Mathf.SmoothStep(0f, 1f, gazing));
                 eye = CameraFollow2D.Within(Vector2.Lerp(eye, new Vector2(-18f, 0f) - at, tour), Half, new Rect(SeaMap.Painted.position - at, SeaMap.Painted.size));
                 view.transform.position = new Vector3(eye.x, eye.y, view.transform.position.z);
-                if (resized) WorldMood.FrameFor(view);
             }
             Rect sight = view ? new Rect((Vector2)view.transform.position - Half, Half * 2f) : new Rect(-20f, -12f, 40f, 24f);
             Town();
@@ -638,8 +637,7 @@ namespace FantasyMerchant.Sea
             float both = Mathf.Clamp(Mathf.Max(Mathf.Abs(apart.y) * .5f + 4.4f, Mathf.Abs(apart.x) / (apart.x < 0f ? 1.06f : .95f) / view.aspect), DeckView, WheelView);
             size = Mathf.Lerp(size, both, Mathf.SmoothStep(0f, 1f, gazing));
             size = Mathf.Lerp(size, FarView, tour);
-            resized = Mathf.Abs(size - asked) > .0005f;
-            if (resized) view.orthographicSize = asked = size;
+            if (Mathf.Abs(size - asked) > .0005f) view.orthographicSize = asked = size;
         }
 
         private void OnDestroy()
