@@ -101,7 +101,7 @@ namespace FantasyMerchant.Pearlmere
             },
             new(3, "r3_page", "The bell rang in the palace. Go to the Queen.")
             {
-                Hall = true, Who = new[] { "maelis" }, Cast = new[] { "brine 3.4 66.8" }, Do = new[] { "talk line", "stage page", "clue Line", "paid Name", "ask 8", "talk asked8", "rest" },
+                Hall = true, Who = new[] { "maelis" }, Cast = new[] { "brine 3.4 66.8" }, Do = new[] { "talk line", "stage page", "clue Line", "paid Name", "ask 8", "talk asked8", "stage " + PearlSeat.Chair, "talk scales", "rest" },
             },
             new(3, "r3_rest", "Go up the Stair of Air. Come back on another evening.") { Rest = true },
 
@@ -110,7 +110,7 @@ namespace FantasyMerchant.Pearlmere
             new(4, "r4_debts", "Buy back what was paid: Bibb, Brine, Queen Maelis.")
             {
                 Who = new[] { "bibb", "brine", "maelis" }, Need = 3, Cast = new[] { "bibb -10.5 5.2", "pip -8.4 3.9", "cowrie -12.8 3.8", "post -6.4 5.4", "silk -4.2 -4.4", "eelkid -1.8 -4.6" },
-                Each = new[] { new[] { "talk joke", "back Laughter" }, new[] { "talk pan", "back Blue", "talk panafter" }, new[] { "talk name", "hand 3", "back Name", "talk nameafter" } },
+                Each = new[] { new[] { "talk joke", "back Laughter" }, new[] { "talk pan", "stage " + PearlSeat.Pan, "back Blue", "talk panafter" }, new[] { "talk name", "hand 3", "back Name", "talk nameafter" } },
             },
             new(4, "r4_balance", AtSquare) { At = new Vector2(0f, -4.6f), Reach = 3.4f, Cast = Also("maelis 0 -2.4"), Do = new[] { "talk balance", "rest" } },
             new(4, "r4_rest", "Go up the Stair of Air. Come back on another evening.") { Rest = true },
@@ -119,7 +119,7 @@ namespace FantasyMerchant.Pearlmere
             new(5, "r5_waking", AtSquare)
             {
                 At = new Vector2(0f, -4.6f), Reach = 3.4f, Cast = Also("maelis 0 -2.4"),
-                Do = new[] { "quake", "talk waking", "choose", "stage rise", "stage ending", "stage loaf", "end", "talk after", "talk burn", "gift" },
+                Do = new[] { "quake", "talk waking", "talk " + PearlSeat.Promise, "choose", "stage rise", "stage ending", "stage loaf", "end", "stage " + PearlSeat.Morning, "talk after", "talk burn", "gift" },
             },
         };
 

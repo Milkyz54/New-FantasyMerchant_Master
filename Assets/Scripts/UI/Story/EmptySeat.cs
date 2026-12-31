@@ -26,6 +26,7 @@ namespace FantasyMerchant.UI
                 foreach(Transform child in page) if(child.name=="Illustration") stage=child;
                 if(art=="seatShade0") StartCoroutine(LateShadow(stage.GetComponent<Image>()));
                 if(art=="seatRain") StartCoroutine(Rain(stage));
+                if(art=="lastSlip") StartCoroutine(Creep(stage,n));
                 if(back!=null) SealBack(back);
                 ContinueEnd(()=>{ if(n+1<beats.Length) Show(n+1); else then(); });
             }
@@ -163,6 +164,35 @@ namespace FantasyMerchant.UI
                 default:
                     Aftercare();
                     break;
+            }
+        }
+
+        /// <summary>The corner of the receipt is in the water. This time nobody dabs it dry.</summary>
+        private void Soak(Action then)
+        {
+            SoundHost.Noise("seat_soak",.8f);
+            Beats(then,null,
+                ("lastSlip","You","I got a receipt wet once when I was small. Grandfather told me to dab it dry, quickly."),
+                ("lastSlip","You","Today I just sit and wait until the water has reached the other edge."));
+        }
+
+        private float soaked;                                       // when the water began to go over the paper
+        private IEnumerator Creep(Transform stage,int page)
+        {
+            if(page==0) soaked=Time.unscaledTime;
+            var wet=Icon(stage,"Wet",TaleArt.Get("seatSoak0"));
+            wet.preserveAspect=false;
+            wet.raycastTarget=false;
+            var spot=wet.rectTransform;
+            spot.anchorMin=spot.anchorMax=spot.pivot=new Vector2(0,1);
+            spot.sizeDelta=new Vector2(190,236)*TaleArt.Dot;
+            spot.anchoredPosition=new Vector2(146,-4)*TaleArt.Dot;
+            // Half way while the first thought is thought, and to the crown with the second.
+            for(int now=-1;stage;)
+            {
+                int step=Mathf.Min((int)((Time.unscaledTime-soaked)*4f),page==0?3:7);
+                if(step!=now) wet.sprite=TaleArt.Get("seatSoak"+(now=step));
+                yield return null;
             }
         }
 

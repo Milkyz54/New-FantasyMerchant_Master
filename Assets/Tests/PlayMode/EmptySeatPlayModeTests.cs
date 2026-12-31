@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Linq;
 using System.Reflection;
+using FantasyMerchant.Pearlmere;
 using FantasyMerchant.Sounds;
 using FantasyMerchant.Story;
 using FantasyMerchant.UI;
@@ -30,7 +31,7 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         /// <summary>What is on the screen, for the people who look at the pictures; only in a copy made for tests.</summary>
-        private static IEnumerator Look(string name, Canvas only = null, params string[] codes)
+        private static IEnumerator Look(string name, Canvas only = null, float at = -1f, params string[] codes)
         {
             if (!Qa) yield break;
             var eye = new GameObject("SeatEye").AddComponent<Camera>();
@@ -46,7 +47,8 @@ namespace FantasyMerchant.Tests.PlayMode
             {
                 // The language changes in front of the camera: a line ends where it has room on the screen it is seen on.
                 if (code != "") GameLanguage.Speak(System.Array.FindIndex(GameLanguage.All, l => l.Code == code));
-                for (int i = 0; i < 4; i++) yield return null;
+                // A told scene does not wait for the pictures: it is brought back to the line they are taken of.
+                for (int i = 0; i < 4; i++) { if (at >= 0f) PearlStage.Jump(at); yield return null; }
                 Canvas.ForceUpdateCanvases();
                 eye.Render();
                 var old = RenderTexture.active;
@@ -65,7 +67,7 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         /// <summary>The same picture in the languages with the most and the tallest letters.</summary>
-        private static IEnumerator Abroad(string name, Canvas only = null) => Look(name, only, "th", "de", "ru", "ja");
+        private static IEnumerator Abroad(string name, Canvas only = null, float at = -1f) => Look(name, only, at, "th", "de", "ru", "ja");
 
         private static string Words(string node) => GameObject.Find(node)?.GetComponent<Text>().text ?? string.Empty;
 
@@ -109,6 +111,46 @@ namespace FantasyMerchant.Tests.PlayMode
                 Time.timeScale = before;
             }
             yield return null;
+        }
+
+        /// <summary>The five scenes of Pearlmere from beginning to end: every line in its turn, no picture left out, and the game goes on after them.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheScenesOfPearlmere_AreToldToTheirEnd()
+        {
+            float before = Time.timeScale;
+            var looks = new (string Id, float[] At)[]
+            {
+                (PearlSeat.Shoal, new[] { 1.6f, 2.72f, 4.6f, 7.6f }), (PearlSeat.Chair, new[] { .7f, 4.6f }), (PearlSeat.Pan, new[] { .8f, 2.2f, 3f, 7f }),
+                (PearlSeat.Cold, new[] { 1.2f, 4.5f }), (PearlSeat.Warm, new[] { 1.7f, 4f }),
+            };
+            CollectionAssert.AreEquivalent(PearlSeat.All, looks.Select(one => one.Id));
+            foreach (var (id, moments) in looks)
+            {
+                bool over = false;
+                Assert.IsTrue(PearlStage.Show(id, () => over = true), id);
+                var stage = GameObject.Find("PearlStage");
+                var screen = stage.GetComponentInChildren<Canvas>();
+                foreach (var image in stage.GetComponentsInChildren<Image>(true).Where(i => i.transform.parent.name == "Stage")) Assert.IsTrue(image.sprite, id + ": nothing is painted on " + image.name);
+                foreach (float at in moments)
+                {
+                    PearlStage.Jump(at);
+                    yield return null;
+                    yield return Look($"{id}_{Mathf.RoundToInt(at * 10f)}", screen);
+                }
+                foreach (var line in PearlScene.Of(id).Lines)
+                {
+                    PearlStage.Jump(line.To - .2f);
+                    for (int i = 0; i < 900 && Words("Words") != line.Words; i++) { PearlStage.Jump(line.To - .2f); yield return null; }
+                    Assert.AreEqual(line.Words, Words("Words"), id);
+                    Assert.AreEqual(PearlWords.Name(line.Who), Words("Who"), id);
+                    if (line == PearlScene.Of(id).Lines.OrderBy(one => one.Words.Length).Last()) yield return Abroad(id, screen, line.To - .2f);
+                }
+                PearlStage.Jump(PearlStage.Length - .05f);
+                float until = Time.realtimeSinceStartup + 5f;
+                while (PearlStage.IsOpen && Time.realtimeSinceStartup < until) yield return null;
+                Assert.IsTrue(over && !PearlStage.IsOpen, id + " does not end");
+                Assert.AreEqual(before, Time.timeScale, id + " leaves the game standing still");
+            }
         }
 
         [UnityTest]

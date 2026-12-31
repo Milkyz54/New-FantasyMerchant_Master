@@ -16,13 +16,13 @@ namespace FantasyMerchant.UI
         private void SeaReceipt()
         {
             SceneArt("lastSlip","Future Receipt","ITEM: ONE BLANK PAGE. BUYER: [illegible].");
-            ActionAt("WetSlip","Dip the corner in water",655,401,626,()=>
+            ActionAt("WetSlip","Dip the corner in water",655,401,626,()=>Soak(()=>
             {
                 SceneArt("lastCrown","Future Receipt","A crown blooms in the wet paper. Under it, a line of tiny letters: ‘Mermaid Shoal’.");
                 SoundHost.Noise("debt_water",.55f);
                 At(Icon(page,"Crown",TaleArt.Get("crown")),506,-322,288,240);
                 ContinueEnd(Aftercare);
-            },Skin.Blue);
+            }),Skin.Blue);
         }
 
         private void ReflectFish()

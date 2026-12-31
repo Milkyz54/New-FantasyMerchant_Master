@@ -1266,6 +1266,91 @@ namespace FantasyMerchant.Tests.PlayMode
             }
         }
 
+        /// <summary>The last page comes when the story is told: cold after the gate, warm after the lullaby. Whoever closes the game on it has everything, once.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator TheFirstMorning_IsColdOrWarm_AndGivesNothingTwice([Values(1, 2)] int ending)
+        {
+            yield return Down("r5_waking", new Vector2(0f, -8f), hour: 17, more: log => (log.paid, log.back, log.clues) = (7, 7, 31));
+            static int InTheHouse(string id) => HouseDecorationSystem.Instance.CopyVirtualInventory().TryGetValue(id, out int n) ? n : 0;
+            // The house keeps its things outside of the save file: what an earlier test has given is still in it, and what this one gives is taken out again.
+            var had = HouseDecorationSystem.Instance.CopyVirtualInventory();
+            var (bells, shells) = (InTheHouse(PearlMarket.Bell), InTheHouse(PearlMarket.Shell));
+            var presents = (ending == 1 ? 1 : 0, ending == 2 ? 1 : 0);
+            (int, int) Given() => (InTheHouse(PearlMarket.Bell) - bells, InTheHouse(PearlMarket.Shell) - shells);
+            Stand(PearlStory.Of("r5_waking").At);
+            var heard = new List<string>();
+            yield return PlayOn(() =>
+            {
+                if (PearlTalk.IsOpen && PearlTalk.Line is { } line && !heard.Contains(line)) heard.Add(line);
+                return PearlPanel.Now<PearlChoose>();
+            }, "the question of what becomes of the city", ending);
+            CollectionAssert.IsSubsetOf(PearlWords.Talk(PearlSeat.Promise).Select(line => line.Words), heard, "the promise is given before the choice");
+            Assert.AreEqual((0, 0), Given());
+            yield return PlayOn(() => PearlStage.Scene is PearlSeat.Cold or PearlSeat.Warm, "the first morning", ending);
+            Assert.AreEqual(PearlSeat.After(ending), PearlStage.Scene);
+            Assert.AreEqual((ending, SeaSaveBridge.Day), (Log.ending, Log.toldDay));
+            Assert.AreEqual(presents, Given());
+            var kept = JsonUtility.FromJson<GameSaveFile>(JsonUtility.ToJson(save.CaptureCurrentState()));
+
+            yield return PlayOn(() => !City.Tale.Busy && !SeaNow.Telling, "what is said afterwards", ending);
+            Assert.AreEqual(presents, Given());
+            Assert.AreEqual(Purse, Ledger.Gold);
+            Assert.IsNull(City.Tale.Now, "the story begins again");
+
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            for (int i = 0; i < 20; i++) yield return null;
+            Quiet();
+            save = Object.FindFirstObjectByType<SaveSystem>();
+            EditorPrefs.DeleteKey(PlayModeTestRuntimeGuard.EditorPrefsKey);
+            try
+            {
+                save.ApplySaveFile(kept);
+                Quiet();
+                yield return Until(() => Here(PearlCity.Scene) && City, "the city after loading");
+            }
+            finally { EditorPrefs.SetBool(PlayModeTestRuntimeGuard.EditorPrefsKey, true); }
+            yield return Seconds(1f);
+            Assert.AreEqual(ending, Log.ending);
+            Assert.IsTrue(Log.Told);
+            Assert.AreEqual(presents, Given(), "after loading");
+            Assert.AreEqual(Purse, Ledger.Gold);
+            Assert.IsNull(City.Tale.Now, "the story begins again after loading");
+            Assert.IsFalse(PearlStage.IsOpen || City.Tale.Busy);
+            HouseDecorationSystem.Instance.ReplaceVirtualInventoryFromSave(had);
+        }
+
+        /// <summary>On the way to the song the fish beside the boat turn away, once, and the song is where it was.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator BeforeTheSong_TheShoalTurns_Once()
+        {
+            yield return Begin(WeatherType.Sunny, 17);
+            Assert.IsTrue(SeaSaveBridge.Now.Board(SeaSaveBridge.Day, 10, fare => true));
+            ZoneSceneTeleport.LoadSceneWithSpawn(SeaNow.Scene, SeaBoat.HelmAt + new Vector2(1.6f, -.3f));
+            yield return Until(() => Here(SeaNow.Scene), "the sea");
+            var at = typeof(SeaVoyage).GetField("at", Any)!;
+            yield return Seconds(.5f);
+            Assert.IsFalse(PearlStage.IsOpen, "from the other end of the sea");
+            string before = JsonUtility.ToJson(Log);
+            // Halfway across the sea it would come between the captain and his way home, or before the sunset.
+            at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 34f));
+            yield return Seconds(1f);
+            Assert.IsFalse(PearlStage.IsOpen, "too far from the song");
+            at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 30f));
+            yield return Until(() => PearlStage.Scene == PearlSeat.Shoal, "the shoal", 20f);
+            Assert.AreEqual(before, JsonUtility.ToJson(Log));
+            yield return PlayOn(() => !PearlStage.IsOpen, "the end of it");
+            Assert.AreEqual(before, JsonUtility.ToJson(Log));
+            at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 60f));
+            yield return Seconds(.5f);
+            at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 30f));
+            yield return Seconds(1.5f);
+            Assert.IsFalse(PearlStage.IsOpen, "it turns a second time");
+            at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 10f));
+            var shoal = Object.FindFirstObjectByType<PearlShoal>();
+            yield return Until(() => shoal.Sings && shoal.Spot && shoal.Spot.Near, "the song", 20f);
+            Assert.AreEqual(PearlStory.Listen, PearlStory.Now(Log).Id);
+        }
+
         [UnityTest, Timeout(300000)]
         public IEnumerator SavedInTheCity_TheGameGoesOnThere()
         {

@@ -1,6 +1,8 @@
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using FantasyMerchant.Pearlmere;
+using FantasyMerchant.Sea;
 using FantasyMerchant.Story;
 using FantasyMerchant.UI;
 using NUnit.Framework;
@@ -139,12 +141,72 @@ namespace FantasyMerchant.Tests.Editor
             foreach (string noise in new[] { "seat_cup", "seat_stone", "debt_water", "step_stone" }) Heard(noise);
         }
 
+        // ---- Pearlmere ----------------------------------------------------------------------------------------------------------------------------------
+
+        [Test]
+        public void TheScenesOfPearlmere_HaveTheirPictures_TheirWords_AndTheirSounds()
+        {
+            string code = File.ReadAllText("Assets/Scripts/Pearlmere/PearlSeat.cs");
+            foreach (string id in PearlSeat.All)
+            {
+                var scene = PearlScene.Of(id);
+                Assert.AreEqual(id, scene.Id);
+                Assert.IsNotEmpty(scene.Lines, id);
+                Assert.That(scene.Seconds, Is.InRange(8f, 24f), id);
+                float last = 0f;
+                foreach (var (from, to, who, words) in scene.Lines)
+                {
+                    Assert.GreaterOrEqual(from, last, id + ": two speak at once");
+                    Assert.Greater(to - from, words.Length / 34f + 1f, id + ": gone before it is read: " + words);
+                    Assert.IsNotEmpty(PearlWords.Name(who), who);
+                    Told(words);
+                    last = to;
+                }
+                Assert.LessOrEqual(last, scene.Seconds, id);
+            }
+            Assert.IsNull(PearlScene.Of(PearlSeat.Morning), "which morning it is has to be known");
+            Assert.AreEqual((PearlSeat.Cold, PearlSeat.Warm), (PearlSeat.After(1), PearlSeat.After(2)));
+            foreach (string art in new[] { "seatChair", "seatScale", "seatCold", "seatWarm", "seatSea" }) Assert.IsTrue(TaleArt.Get(art) is { } whole && whole.rect.width >= 640f && whole.rect.height >= 360f, art + " fills the stage");
+            foreach (string art in new[] { "seatSister", "seatPan", "seatWeed", "seatCast", "seatSide", "seatClothStill", "air_dust0" }) Assert.IsTrue(TaleArt.Get(art), art);
+            foreach (string art in new[] { "seatFish", "seatFoam", "seatCloth", "seatFire", "seatEmber" }) for (int i = 0; i < 4; i++) Assert.IsTrue(TaleArt.Get(art + i), art + i);
+            for (int i = 0; i < 8; i++) Assert.IsTrue(TaleArt.Get("seatSoak" + i), "the water on the receipt, " + i);
+            foreach (Match noise in Regex.Matches(code, "\"(seat_(?:hull|timber|draught)|pearl_note|bubbles)\"")) Heard(noise.Groups[1].Value);
+            foreach (var line in PearlWords.Talk(PearlSeat.Promise)) Told(line.Words);
+        }
+
+        /// <summary>The pages stand in their place: after the dusted chair, before the blue comes back, before the choice, and when the story is told already.</summary>
+        [Test]
+        public void ThePagesOfPearlmere_StandWhereTheyBelong()
+        {
+            string[] page = PearlStory.Of("r3_page").Do, waking = PearlStory.Of("r5_waking").Do, pan = PearlStory.Of("r4_debts").Each[1];
+            Assert.AreEqual("I kept it dusted.", PearlWords.Talk("asked8").Last().Words);
+            CollectionAssert.AreEqual(new[] { "talk asked8", "stage seat_chair", "talk scales", "rest" }, page.Skip(System.Array.IndexOf(page, "ask 8") + 1));
+            CollectionAssert.AreEqual(new[] { "talk pan", "stage seat_pan", "back Blue", "talk panafter" }, pan);
+            CollectionAssert.AreEqual(new[] { "quake", "talk waking", "talk promise", "choose" }, waking.Take(4));
+            Assert.AreEqual("stage seat_morning", waking[System.Array.IndexOf(waking, "end") + 1], "the present is in the house before the last page");
+            Assert.AreEqual(1, waking.Count(act => act == "end"));
+            Assert.AreEqual(1, waking.Count(act => act == "gift"));
+        }
+
+        /// <summary>The shoal turns for whoever is on the way to the song for the first time, and only once.</summary>
+        [Test]
+        public void TheShoal_TurnsOnce_AndOnlyBeforeTheSong()
+        {
+            var log = new PearlLog();
+            string before = JsonUtility.ToJson(log);
+            Assert.IsTrue(PearlSeat.Turns(log));
+            Assert.IsFalse(PearlSeat.Turns(log), "a second time");
+            Assert.AreEqual(before, JsonUtility.ToJson(log), "something of it is kept");
+            foreach (var step in PearlStory.Steps.Where(step => step.Id != PearlStory.Listen)) Assert.IsFalse(PearlSeat.Turns(new PearlLog { at = step.Id }), step.Id);
+            Assert.IsFalse(PearlSeat.Turns(new PearlLog { ending = 1, toldDay = 40, at = "r5_waking" }), "the story is told");
+        }
+
         /// <summary>The chapter has no purse, no bag and no page in the save: it may not name them.</summary>
         [Test]
         public void ThePagesOfTheChapter_TouchNoMoney_NoGoods_AndNoSave()
         {
-            string code = File.ReadAllText("Assets/Scripts/UI/Story/EmptySeat.cs");
-            foreach (string word in new[] { "Commit(", "TryRecord", "RecordIncome", "AddItem", "TryAddItem", "Deliver(", ".Save(", "SerializeField", "PlayerPrefs", "ApplyGift" })
+            string code = File.ReadAllText("Assets/Scripts/UI/Story/EmptySeat.cs") + File.ReadAllText("Assets/Scripts/Pearlmere/PearlSeat.cs");
+            foreach (string word in new[] { "PearlMarket", "BuyBack", "Commit(", "TryRecord", "RecordIncome", "AddItem", "TryAddItem", "Deliver(", ".Save(", "SerializeField", "PlayerPrefs", "ApplyGift" })
                 StringAssert.DoesNotContain(word, code, word);
         }
     }

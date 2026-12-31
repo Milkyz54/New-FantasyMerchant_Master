@@ -249,6 +249,8 @@ maelis: Somebody up there broke a promise to us, long ago. Did you forgive them?
 you: I am still deciding.
 nerissa: You kept my chair.
 maelis: I kept it dusted.
+
+= scales
 brine: Ahem. What was paid can be bought back. Not with pearls. With something real.
 brine: Tomorrow. Bring something blue that you would miss. I will bring the scales.
 
@@ -309,6 +311,12 @@ puff sad: I have an announcement. I do not want to make it.
 galen: The floor is standing up. I checked twice.
 lune: She is waking. We can ask her to lie down again. Or we can let her go home.
 maelis: I decided for her once. I will not do it twice. You have sung to her. You ask.
+
+= promise
+you: At home, whoever orders bread writes their own name on a piece of paper. When they come for it, they cross it out themselves.
+nerissa: And if nobody comes for it?
+you: I keep it until the evening. The next day I ask again.
+nerissa: Then I will try asking tomorrow, too.
 
 = gate_song
 nerissa: The bell first. It has to reach her. Three, then four, then five.

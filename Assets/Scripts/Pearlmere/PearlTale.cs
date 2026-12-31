@@ -213,10 +213,11 @@ namespace FantasyMerchant.Pearlmere
             switch (part[0])
             {
                 case "talk":
+                    if (value == PearlSeat.Promise) SoundHost.Hush(.35f, 16f);
                     PearlTalk.Play(value == "after" ? chosen == 1 ? "after_gate" : "after_lull" : value, next);
                     break;
                 case "stage":
-                    PearlStage.Show(value == "ending" ? chosen == 1 ? "home" : "lullaby" : value, next);
+                    PearlStage.Show(value == "ending" ? chosen == 1 ? "home" : "lullaby" : value == PearlSeat.Morning ? PearlSeat.After(chosen) : value, next);
                     break;
                 case "song":
                     PearlSong.Play(PearlWords.TheSong, PearlWords.MissNote, next, int.Parse(value));
