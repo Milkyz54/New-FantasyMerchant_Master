@@ -49,6 +49,7 @@ namespace FantasyMerchant.Farm
         private readonly Dictionary<string, AnimalPenState> pens =
             new Dictionary<string, AnimalPenState>(StringComparer.Ordinal);
 
+        // Asked for again when it is gone: ??= would keep a destroyed one for ever.
         private InventorySystem inventory;
         private DailyCycleSystem dailyCycle;
 
@@ -282,7 +283,7 @@ namespace FantasyMerchant.Farm
         /// <summary>Remove pen data and return animals (and queued products from ready slots) to inventory.</summary>
         public bool RemovePenRefundContents(string instanceGuid)
         {
-            inventory ??= InventorySystem.Instance;
+            if (!inventory) inventory = InventorySystem.Instance;
             if (inventory == null || string.IsNullOrWhiteSpace(instanceGuid))
             {
                 return false;
@@ -328,7 +329,7 @@ namespace FantasyMerchant.Farm
         public bool TryAssignAnimalToSlot(string instanceGuid, int slotIndex, string animalItemId)
         {
             ItemDatabase.EnsureLoaded();
-            inventory ??= InventorySystem.Instance;
+            if (!inventory) inventory = InventorySystem.Instance;
             if (inventory == null ||
                 string.IsNullOrWhiteSpace(instanceGuid) ||
                 !pens.TryGetValue(instanceGuid.Trim(), out AnimalPenState pen) ||
@@ -365,7 +366,7 @@ namespace FantasyMerchant.Farm
 
         public bool TryRemoveAnimalFromSlot(string instanceGuid, int slotIndex)
         {
-            inventory ??= InventorySystem.Instance;
+            if (!inventory) inventory = InventorySystem.Instance;
             if (inventory == null ||
                 string.IsNullOrWhiteSpace(instanceGuid) ||
                 !pens.TryGetValue(instanceGuid.Trim(), out AnimalPenState pen) ||
@@ -398,7 +399,7 @@ namespace FantasyMerchant.Farm
         public bool TryFeedSlot(string instanceGuid, int slotIndex)
         {
             ItemDatabase.EnsureLoaded();
-            inventory ??= InventorySystem.Instance;
+            if (!inventory) inventory = InventorySystem.Instance;
             if (inventory == null ||
                 string.IsNullOrWhiteSpace(instanceGuid) ||
                 !pens.TryGetValue(instanceGuid.Trim(), out AnimalPenState pen) ||
@@ -493,7 +494,7 @@ namespace FantasyMerchant.Farm
         {
             collectedQuantity = 0;
             ItemDatabase.EnsureLoaded();
-            inventory ??= InventorySystem.Instance;
+            if (!inventory) inventory = InventorySystem.Instance;
             if (inventory == null ||
                 string.IsNullOrWhiteSpace(instanceGuid) ||
                 !pens.TryGetValue(instanceGuid.Trim(), out AnimalPenState pen) ||
