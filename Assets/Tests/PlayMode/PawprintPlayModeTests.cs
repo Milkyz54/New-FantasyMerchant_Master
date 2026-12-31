@@ -381,6 +381,41 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.AreEqual(0, show.Cast);
         }
 
+        // ---- the save and the clock --------------------------------------------------------------------------------------------------------
+
+        /// <summary>Through the game's own save file, as the pause menu writes it: the harbor, the day and the show of that evening come back, and the hero is at home.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator ASaveMadeInTheHarbor_BringsEverythingBack_AndTheHeroHome()
+        {
+            yield return Over(19, log =>
+            {
+                (log.chapter, log.at, log.tokens, log.snacks, log.letters, log.naps, log.crossingsDone) = (3, "register", 17, 2, 1, 1, 4);
+                log.Solve(0, true, SeaSaveBridge.Day);
+                PawDew.Take(log, 5);
+                log.Chat(PawCat.Kettle);
+            });
+            yield return Until(() => Town.Show.Now != PawAct.None, "the show", 10f);
+            var act = Town.Show.Now;
+            int day = SeaSaveBridge.Day;
+            string harbor = JsonUtility.ToJson(Log), file = JsonUtility.ToJson(save.CaptureCurrentState());
+
+            save.ApplySaveFile(new GameSaveFile { currentDay = 2, totalGameDaysElapsed = 1, gold = 5 });
+            Assert.IsFalse(Log.unlocked, "another game knows nothing of the harbor");
+            Assert.AreNotEqual(day, SeaSaveBridge.Day);
+
+            save.ApplySaveFile(JsonUtility.FromJson<GameSaveFile>(file));
+            Assert.AreEqual(harbor, JsonUtility.ToJson(Log));
+            Assert.AreEqual(day, SeaSaveBridge.Day);
+            Hour(19);
+            Assert.AreEqual(act, PawShow.ActOf(SeaSaveBridge.Day, Town.Air), "the same evening has the same show");
+
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            Quiet();
+            yield return Until(() => !Log.inside, "the boat to have brought everybody back", 30f);
+            Assert.AreEqual(CrossingState.Returned, Log.crossing);
+            Assert.AreEqual((3, 17, 2, 4), (Log.chapter, Log.tokens, Log.snacks, Log.crossingsDone), "nothing got lost on the way");
+        }
+
         // ---- the whole story ---------------------------------------------------------------------------------------------------------------
 
         [UnityTest, Timeout(1200000)]
