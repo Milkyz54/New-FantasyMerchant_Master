@@ -324,6 +324,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.True(runtime.AtWagon,"wagon");
                     var cat=GameObject.Find("Nightpaw");
                     Assert.IsNotNull(cat);
+                    Assert.IsNotNull(cat.GetComponent<FantasyMerchant.World.NightpawWagon>());
                     HouseInteriorPlayerPositionBridge.SnapPlayerToWorld(cat.transform.position + new Vector3(-1.35f,-.7f,0));
                     yield return null;
                     if(Application.companyName.StartsWith("MilkyzStudioQA"))
@@ -354,6 +355,8 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.AreEqual(FilterMode.Point,binding.sprite.texture.filterMode);
                     Assert.AreEqual(5,binding.transform.parent.GetComponentsInChildren<UnityEngine.UI.Image>()
                         .Count(image=>image.name.StartsWith("Folio") && image.sprite && !image.raycastTarget));
+                    Assert.AreSame(FantasyMerchant.World.NightpawWagon.Picture("n_wagon"),
+                        GameObject.Find("LanternCoach").GetComponent<UnityEngine.UI.Image>().sprite);
                     yield return Picture("Wagon"); Click("Pack");
                     foreach (var id in ids) Click("Max"+id);
                     Click("Check"); Click("Revise"); Click("Check");
@@ -1023,6 +1026,13 @@ namespace FantasyMerchant.Tests.PlayMode
                 yield return Picture("TwelveClues");
                 Click("Evidence11");Click("Read");Click("Back");
                 Assert.NotNull(GameObject.Find("Evidence11"));
+                string archiveRoad=JsonUtility.ToJson(runtime.Book.Road);
+                JsonUtility.FromJsonOverwrite("{\"shops\":127}",runtime.Book.Road);
+                Click("Today");Click("Clues");
+                yield return Picture("BothClues");
+                Click("PlumQuestions");Click("CloseRoad");
+                Click("Evidence11");Click("Back");
+                JsonUtility.FromJsonOverwrite(archiveRoad,runtime.Book.Road);
                 Click("Ledger");Click("PageFour");
                 Click("Q6");Click("Pick10");Click("Pick11");Click("Answer3");
                 Assert.True(runtime.Book.Solved(6));Assert.False(runtime.Book.Fourth.Called);

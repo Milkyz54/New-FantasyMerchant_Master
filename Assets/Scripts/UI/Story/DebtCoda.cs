@@ -117,7 +117,8 @@ namespace FantasyMerchant.UI
         private void WagonTale(int n)
         {
             bool hear=world.AtWagon&&Account.CanHear(world.Day);
-            SceneArt("lastFace3","Grandfather",Account.Stories==0?"Nightpaw":WagonTales[n]);
+            SceneArt(Account.Stories==0?"lastFace3":Recollections[n],"Grandfather",Account.Stories==0?"Nightpaw":WagonTales[n]);
+            FantasyMerchant.Sounds.SoundHost.Noise(n==1?"debt_bell":n==4?"debt_spoon":n==7?"debt_water":"paper",.38f);
             SealBack(Aftercare);
             if(n+1<Account.Stories)ActionAt("Read","...",354,402,442,()=>WagonTale(n+1),Skin.Blue);
             if(hear)ActionAt("Listen",Account.Stories+" / 10",812,402,463,()=>

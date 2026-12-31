@@ -105,6 +105,7 @@ namespace FantasyMerchant.UI
                     break;
                 case 2: if(Live) Orders(); break;
                 case 3:
+                    bool both=Live && book.Has(DebtClue.Signature) && (book.Road.AllShops || book.Road.Settled);
                     for (int i = 0; i < 12; i++)
                     {
                         if(i==11 && Live)
@@ -112,9 +113,9 @@ namespace FantasyMerchant.UI
                             bool signed=book.Has(DebtClue.Signature);
                             bool town=book.Road.AllShops || book.Road.Settled;
                             if(signed)
-                                ActionAt("Evidence11",EvidenceName(11),868,300,town?211:418,()=>ReadFile(()=>ShowTab(3)));
+                                At(ActionAt("Evidence11",EvidenceName(11),868,300,418,()=>ReadFile(()=>ShowTab(3))),868,300,418,95);
                             if(town)
-                                ActionAt("PlumQuestions","Plumhollow",signed?1087:868,300,signed?199:418,()=>
+                                ActionAt("PlumQuestions","Plumhollow",signed?1038:868,signed?412:300,signed?250:418,()=>
                                     new PlumInvestigation(world,book,page,()=>ShowTab(3)).Show(),Skin.Gold);
                             if(signed || town) continue;
                         }
@@ -128,10 +129,10 @@ namespace FantasyMerchant.UI
                     }
                     if (Live && book.Has(DebtClue.Collar))
                         ActionAt("Question", "Who is Nightpaw?", 0, 412, 303, Puzzle, Skin.Plum);
-                    if(Live && book.Has(DebtClue.Minute)) ActionAt("Q2","Q2",311,412,238,()=>Deduction(2),Skin.Plum);
-                    if(Live && book.Has(DebtClue.DueDate)) ActionAt("Q3","Q3",557,412,238,()=>Deduction(3),Skin.Plum);
-                    if(Live && (book.Has(DebtClue.Postmark)||book.Has(DebtClue.Lantern))) ActionAt("Q4","Q4",803,412,238,()=>Deduction(4),Skin.Plum);
-                    if(Live && book.Solved(4)) ActionAt("Q5","Q5",1049,412,238,()=>Deduction(5),Skin.Plum);
+                    if(Live && book.Has(DebtClue.Minute)) ActionAt("Q2","Q2",both?311:311,412,both?174:238,()=>Deduction(2),Skin.Plum);
+                    if(Live && book.Has(DebtClue.DueDate)) ActionAt("Q3","Q3",both?493:557,412,both?174:238,()=>Deduction(3),Skin.Plum);
+                    if(Live && (book.Has(DebtClue.Postmark)||book.Has(DebtClue.Lantern))) ActionAt("Q4","Q4",both?675:803,412,both?174:238,()=>Deduction(4),Skin.Plum);
+                    if(Live && book.Solved(4)) ActionAt("Q5","Q5",both?857:1049,412,both?174:238,()=>Deduction(5),Skin.Plum);
                     break;
                 case 4:
                     Line(0, book.HasPage(1) ? "Nightpaw" : "---");

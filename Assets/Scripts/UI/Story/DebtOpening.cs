@@ -137,13 +137,9 @@ namespace FantasyMerchant.UI
             }
             if (door && here && !wagon)
             {
-                wagon = new GameObject("Nightpaw");
-                wagon.transform.SetParent(transform);
+                wagon = FantasyMerchant.World.NightpawWagon.Put(transform,Vector2.zero).gameObject;
                 wagon.transform.position = door.transform.position + new Vector3(2.1f, .15f, 0);
-                var image = wagon.AddComponent<SpriteRenderer>();
-                image.sprite = DebtPictures.Get(4);
-                image.sortingOrder = FantasyMerchant.World.WorldArt.Standing;
-                image.spriteSortPoint = SpriteSortPoint.Pivot;
+                wagon.transform.localScale = Vector3.one*.58f;
             }
             if (wagon && wagon.activeSelf != (here && !Inside)) wagon.SetActive(here && !Inside);
             var manager=InteractionManager.Instance;
