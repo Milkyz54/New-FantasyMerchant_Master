@@ -320,6 +320,118 @@ namespace FantasyMerchant.Tests.PlayMode
             }
         }
 
+        private static string[] LitScenes => UnityEditor.EditorBuildSettings.scenes
+            .Where(s => s.enabled && s.path.StartsWith("Assets/Scenes/"))
+            .Select(s => System.IO.Path.GetFileNameWithoutExtension(s.path)).ToArray();
+
+        // Exercise a last-moment pan and zoom after the scene controllers, before WorldMood.
+        [DefaultExecutionOrder(515)]
+        private sealed class Reframe : MonoBehaviour
+        {
+            public float Aspect;
+            public void LateUpdate()
+            {
+                var camera = GetComponent<Camera>();
+                camera.aspect = Aspect;
+                camera.orthographicSize *= 1.08f;
+                transform.position += new Vector3(.75f, -.5f);
+                enabled = false;
+            }
+        }
+
+        [DefaultExecutionOrder(30000)]
+        private sealed class Coverage : MonoBehaviour
+        {
+            public System.Exception Failure;
+            private void LateUpdate()
+            {
+                try { DebtJourneyTests.AssertTintCoverage(GetComponent<Camera>()); }
+                catch (System.Exception error) { Failure = error; }
+                enabled = false;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TintFollowsCameraInScene([ValueSource(nameof(LitScenes))] string scene)
+        {
+            OnboardingSaveBridge.ResetForTests();
+            OnboardingSaveBridge.MarkEntryTitleSeen();
+            OnboardingSaveBridge.MarkEntryHeroCreated();
+            OnboardingSaveBridge.MarkEntryCharacterCreated();
+            OnboardingSaveBridge.MarkEntryStoryTold();
+            OnboardingSaveBridge.CompleteTitleSelectionForSession();
+            try
+            {
+                if (scene == "Barn")
+                {
+                    yield return LoadForTint("Main");
+                    Assert.IsTrue(AnimalFarmSystem.Instance.TryRegisterPen("light-test", AnimalFarmSystem.LivestockPenBuildingId));
+                    BarnNavContext.SetEntering("light-test", Vector3.zero);
+                }
+                yield return LoadForTint(scene);
+                yield return CheckTint(scene);
+                if (scene == "Main")
+                {
+                    var house = HouseInteriorManager.Instance;
+                    if (!house.IsInsideHouse)
+                        Assert.IsTrue(house.TryEnterHouseFromDoor(HomeYardLayoutRules.Spots["House"].Use));
+                    yield return null;
+                    Assert.IsTrue(house.IsInsideHouse);
+                    yield return CheckTint(scene);
+                    house.ExitHouse();
+                    yield return null;
+                    yield return CheckTint(scene);
+                }
+            }
+            finally
+            {
+                if (scene == "Barn") BarnNavContext.Clear();
+                OnboardingSaveBridge.ResetForTests();
+                if (SceneManager.GetActiveScene().path.StartsWith("Assets/Scenes/"))
+                    before = SceneManager.CreateScene("AfterTint");
+            }
+        }
+
+        private static IEnumerator LoadForTint(string scene)
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/" + scene + ".unity", new LoadSceneParameters(LoadSceneMode.Single));
+            for (int frame = 0; frame < 12; frame++) yield return null;
+        }
+
+        private static IEnumerator CheckTint(string scene)
+        {
+            Assert.AreEqual(scene, SceneManager.GetActiveScene().name);
+            Assert.AreNotEqual(WorldMood.Place.None, WorldMood.Of(scene));
+            var camera = Camera.main;
+            Assert.IsNotNull(camera, scene);
+            var position = camera.transform.position;
+            float size = camera.orthographicSize;
+            var move = camera.gameObject.AddComponent<Reframe>();
+            var sample = camera.gameObject.AddComponent<Coverage>();
+            try
+            {
+                foreach (float aspect in new[] { 4f / 3, 16f / 9, 21f / 9 })
+                {
+                    move.Aspect = aspect;
+                    move.enabled = sample.enabled = true;
+                    yield return null;
+                    Assert.IsFalse(move.enabled || sample.enabled, scene);
+                    if (sample.Failure != null) throw sample.Failure;
+                }
+            }
+            finally
+            {
+                Object.Destroy(move);
+                Object.Destroy(sample);
+                if (camera)
+                {
+                    camera.ResetAspect();
+                    camera.orthographicSize = size;
+                    camera.transform.position = position;
+                }
+            }
+        }
+
         private IEnumerator Open(string id)
         {
             before = SceneManager.GetActiveScene();

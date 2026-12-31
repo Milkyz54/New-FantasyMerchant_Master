@@ -608,7 +608,6 @@ namespace FantasyMerchant.Pearlmere
                 shakes += Mathf.Min(Time.unscaledDeltaTime, .05f);
                 view.transform.position += new Vector3(Mathf.Round(Mathf.Sin(shakes * 47f) * shake * 24f) / 24f, Mathf.Round(Mathf.Cos(shakes * 39f) * shake * 24f) / 24f);
             }
-            if (hall || shake > 0f) WorldMood.FrameFor(view);
             if (hush.enabled)
             {
                 hush.transform.position = at + Vector2.up * .8f;
