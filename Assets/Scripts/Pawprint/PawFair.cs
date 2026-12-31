@@ -11,11 +11,8 @@ using UnityEngine.Rendering;
 
 namespace FantasyMerchant.Pawprint
 {
-    /// <summary>What is on at the plaza in the evening.</summary>
-    public enum PawAct { None, Dance, Fiddle, Choir }
-
     /// <summary>
-    /// The isle of the fish: the Whisker Wheel, the Merry-Meow-Round and the Tail-Up Plaza. It puts together what was painted in parts, keeps it turning, dot
+    /// The isle of the fish: the Whisker Wheel and the Merry-Meow-Round; what is on at the plaza is in PawShow. It puts together what was painted in parts, keeps it turning, dot
     /// by dot, and lets the hero have a ride or a dance. None of it costs or brings anything. In a grey air everything goes slower, and in soot it stands still.
     /// </summary>
     [DefaultExecutionOrder(506)]
@@ -27,38 +24,20 @@ namespace FantasyMerchant.Pawprint
         /// <summary>Seconds for one turn.</summary>
         public const float WheelTurn = 34f, RoundTurn = 13f;
         private const float RoundX = 2.5f, RoundY = .5f, Roof = 96f / 24f, Rider = 44f / 24f;
-        public const int From = 18, Until = 22;
 
         private static readonly string[] Riders = { "s2", "r_kid0", null, "s9", null, null };
-        private static readonly string[] Dancers = { "s1", "s4", "s7", "s10", "s13", "s16" }, Singers = { "r_kid0", "s3", "r_kid1", "s12" }, Listeners = { "s5", "s6", "s8", "s11", "s14" };
 
         /// <summary>The hero rides or dances. The evening goes on meanwhile, and nobody else is talked to.</summary>
         public static bool Riding { get; private set; }
 
-        /// <summary>Every evening something else.</summary>
-        public static PawAct ActOf(int day, PawAir air) => air == PawAir.Soot ? PawAct.None : (PawAct)(1 + ((day % 3) + 3) % 3);
-        public static bool Plays(float hour) => hour >= From && hour < Until;
         /// <summary>How fast everything goes in this air.</summary>
         public static float Pace(PawAir air) => air switch { PawAir.Grey => .55f, PawAir.Soot => 0f, _ => 1f };
 
-        private sealed class Actor
-        {
-            public Transform Node;
-            public SpriteRenderer Picture;
-            public string Who;
-            public Vector2 At;
-        }
-
         private readonly SpriteRenderer[] cups = new SpriteRenderer[Cups], mounts = new SpriteRenderer[Mounts], riders = new SpriteRenderer[Mounts];
         private readonly List<SpriteRenderer> wheel = new(), round = new();
-        private readonly List<Actor> cast = new();
-        private readonly List<(SpriteRenderer Picture, float Left, Vector2 Way)> notes = new();
-        private SpriteRenderer rim, roof, passenger, stageLight;
+        private SpriteRenderer rim, roof, passenger;
         private Transform shine;
-        private float turn, went, speed, nextNote, wheelInk = 1f, roundInk = 1f;
-        private int sung;
-        private PawAct act;
-        private bool on;
+        private float turn, went, speed, wheelInk = 1f, roundInk = 1f;
 
         private static Transform Group(Transform parent, string name, Vector2 at)
         {
@@ -103,19 +82,12 @@ namespace FantasyMerchant.Pawprint
             Light("RoundLight", PawMap.Carousel + Vector2.up * Roof, "pw_roof-0", pace);
             Light("PillarLight", PawMap.Carousel, "pw_pillar", pace);
 
-            // The stage has its own light as long as somebody is on it.
-            stageLight = new GameObject("StageLight").AddComponent<SpriteRenderer>();
-            stageLight.transform.SetParent(transform, false);
-            stageLight.transform.localPosition = PawMap.Stage;
-            WorldGlow.With(stageLight, new[] { new WorldGlow.Lamp(new Vector2(-1.5f, 2.1f), 1.7f, 'l'), new WorldGlow.Lamp(new Vector2(0f, 2.4f), 2.2f, 'v'), new WorldGlow.Lamp(new Vector2(1.5f, 2.1f), 1.7f, 'l'), new WorldGlow.Lamp(PawMap.Plaza - PawMap.Stage, 3f, 'w') });
-            stageLight.gameObject.SetActive(false);
             Rails(transform);
             const int Same = TownFolk.Weight;
             bool Free() => !PawHarbor.Live.Telling;
             SeaSpot.Put(transform, "RideWheel", PawMap.Wheel + new Vector2(.2f, -.5f), PawWords.RideWheel, 1.7f, Same, Free, () => Ride(true), 1f);
             SeaSpot.Put(transform, "RideRound", PawMap.Carousel + new Vector2(0f, -1.7f), PawWords.RideRound, 1.7f, Same, Free, () => Ride(false), 1f);
-            SeaSpot.Put(transform, "Programme", new Vector2(10.6f, -19.4f), PawWords.Programme, 1.3f, Same + 1, Free, () => PawWords.Say(null, "act_" + (int)ActOf(SeaSaveBridge.Day, PawHarbor.Live.Air)), 1.2f);
-            SeaSpot.Put(transform, "Dance", PawMap.Plaza + new Vector2(0f, .3f), PawWords.JoinDance, 1.6f, Same - 6, () => Free() && on && act == PawAct.Dance, () => { if (!Riding) StartCoroutine(Dancing()); }, .8f);
+            SeaSpot.Put(transform, "Dance", PawMap.Plaza + new Vector2(0f, .3f), PawWords.JoinDance, 1.6f, Same - 6, () => Free() && PawHarbor.Live.Show.Now == PawAct.Dance, () => { if (!Riding) StartCoroutine(Dancing()); }, .8f);
         }
 
         /// <summary>Posts with a light at the corners of the bridges: four where the bridge is long, two where it is short.</summary>
@@ -160,7 +132,11 @@ namespace FantasyMerchant.Pawprint
 
         private void OnDestroy()
         {
-            if (Riding) Hold(false);
+            if (Riding)
+            {
+                Away(false);
+                Hold(false);
+            }
             Riding = false;
         }
 
@@ -174,7 +150,6 @@ namespace FantasyMerchant.Pawprint
             Wheel();
             Round();
             Behind(dt);
-            Show(dt);
         }
 
         /// <summary>Where a cup hangs, from the hub.</summary>
@@ -238,105 +213,6 @@ namespace FantasyMerchant.Pawprint
             if (ink == to && all[0].color.a == to) return;
             ink = Mathf.MoveTowards(ink, to, dt * 3.4f);
             foreach (var one in all) one.color = new Color(one.color.r, one.color.g, one.color.b, ink);
-        }
-
-        // ---- the evening on the plaza --------------------------------------------------------------------------------------------------------
-
-        private void Show(float dt)
-        {
-            bool now = Plays(SeaNow.Hour);
-            var tonight = now ? ActOf(SeaSaveBridge.Day, PawHarbor.Live.Air) : PawAct.None;
-            if (tonight != act)
-            {
-                act = tonight;
-                foreach (var one in cast) Destroy(one.Node.gameObject);
-                cast.Clear();
-                if (act == PawAct.Dance) for (int i = 0; i < Dancers.Length; i++) Add(Dancers[i], PawMap.Plaza);
-                if (act == PawAct.Fiddle) Add("r_fiddler", PawMap.Stage + new Vector2(0f, -.02f), 1.25f);
-                if (act == PawAct.Choir) for (int i = 0; i < Singers.Length; i++) Add(Singers[i], PawMap.Stage + new Vector2((i - 1.5f) * 1.15f, -.02f), 1.25f);
-                if (act is PawAct.Fiddle or PawAct.Choir) for (int i = 0; i < Listeners.Length; i++) Add(Listeners[i], PawMap.Plaza + new Vector2((i - 2f) * 1.35f, i % 2 == 0 ? -.1f : -.75f));
-            }
-            on = act != PawAct.None;
-            if (stageLight.gameObject.activeSelf != on) stageLight.gameObject.SetActive(on);
-            float beat = PawHarbor.Beat;
-            for (int i = 0; i < cast.Count; i++) Act(cast[i], i, beat);
-            Notes(dt);
-        }
-
-        private void Add(string who, Vector2 at, float up = 0f)
-        {
-            var node = Group(transform, "Act_" + who, at);
-            cast.Add(new Actor { Node = node, Who = who, At = at, Picture = PawArt.Put(node, who, PawArt.Get("pc_" + who), Vector2.up * up, 0) });
-        }
-
-        private static Sprite Of(string id, float beat) => PawArt.Frames(id) is { Length: > 0 } all ? all[(int)Mathf.Repeat(beat, all.Length) % all.Length] : null;
-
-        private void Act(Actor one, int i, float beat)
-        {
-            string id = "pc_" + one.Who;
-            float hop = Mathf.Abs(Mathf.Sin(beat * 4.2f + i * .5f));
-            if (act == PawAct.Dance)
-            {
-                // Once round the face in the middle, a hop on every beat, and now and then all of them turn about.
-                bool about = Mathf.Repeat(beat, 12f) > 8f;
-                float a = (about ? -1f : 1f) * beat * .42f + i * Mathf.PI * 2f / Dancers.Length, s = Mathf.Sin(a) * (about ? -1f : 1f);
-                Vector2 at = PawMap.Plaza + new Vector2(Mathf.Cos(a) * 2.9f, Mathf.Sin(a) * 1.55f);
-                one.Node.localPosition = at;
-                one.Picture.transform.localPosition = Dots(Vector2.up * (hop * .28f));
-                one.Picture.flipX = s > 0f;
-                if (Of(id + "_side", beat * 6f + i) is { } step) one.Picture.sprite = step;
-                return;
-            }
-            bool stage = i < (act == PawAct.Fiddle ? 1 : Singers.Length);
-            if (stage)
-            {
-                one.Picture.transform.localPosition = Dots(Vector2.up * (1.25f + (act == PawAct.Choir ? hop * .16f * (Mathf.Repeat(beat * .67f, Singers.Length) < i + 1 && Mathf.Repeat(beat * .67f, Singers.Length) >= i ? 2f : .3f) : hop * .06f)));
-                one.Picture.flipX = act == PawAct.Fiddle && Mathf.Repeat(beat, 6f) > 3f;
-                if (Of(id, act == PawAct.Fiddle ? beat * 3f : beat * 1.5f + i) is { } sings) one.Picture.sprite = sings;
-                return;
-            }
-            // Those who listen show their backs, and their tails keep time.
-            one.Picture.transform.localPosition = Dots(Vector2.up * (Mathf.Max(0f, Mathf.Sin(beat * 2.1f + i * 1.7f) - .8f) * .5f));
-            if (PawArt.Get(id + "_back") is { } back) one.Picture.sprite = back;
-        }
-
-        // The tune of the town, by steps from a C: it never gets to its last note, not even here.
-        private static readonly int[] Tune = { 9, 12, 9, 5, 0, 2, 5, 9, 7, 5, 10, 9, 7, 2, 5, 7, 4, 0, 7, 7 };
-
-        /// <summary>What is heard from the stage: a string of the lyre, or one kitten after the other. One hears it near the plaza only.</summary>
-        private void Sing()
-        {
-            if (Riding || SoundHost.PieceNow != null) return;
-            float high = Mathf.Pow(2f, (Tune[sung % Tune.Length] - 5) / 12f);
-            if (act == PawAct.Fiddle) SoundHost.NoiseAt("paw_lyre", PawMap.Stage, .7f, high);
-            else if (act == PawAct.Choir && sung % 2 == 0) SoundHost.NoiseAt("paw_mew" + sung / 2 % Singers.Length, PawMap.Stage, .5f, high);
-            else if (act == PawAct.Dance && sung % 9 == 0) SoundHost.NoiseAt("paw_giggle", PawMap.Plaza, .5f, 1f + .04f * (sung % 4));
-            sung++;
-        }
-
-        private void Notes(float dt)
-        {
-            if (on && (nextNote -= dt) <= 0f)
-            {
-                nextNote = .55f;
-                Sing();
-                Vector2 from = act == PawAct.Dance ? PawMap.Plaza + new Vector2(Mathf.Sin(PawHarbor.Beat * 3.1f) * 2.6f, 1.6f) : PawMap.Stage + new Vector2(Mathf.Sin(PawHarbor.Beat * 2.3f) * 1.6f, 3.1f);
-                notes.Add((PawArt.Put(transform, "Note", PawArt.Get("pw_note" + notes.Count % 3), from, WorldMood.Order + 6), 2.2f, new Vector2(.35f * Mathf.Sin(PawHarbor.Beat * 5f), .8f)));
-            }
-            for (int i = notes.Count - 1; i >= 0; i--)
-            {
-                var (picture, left, way) = notes[i];
-                left -= dt;
-                if (left <= 0f)
-                {
-                    Destroy(picture.gameObject);
-                    notes.RemoveAt(i);
-                    continue;
-                }
-                picture.transform.localPosition += (Vector3)(way + Vector2.right * (.4f * Mathf.Sin(left * 5f))) * dt;
-                picture.color = new Color(1f, 1f, 1f, Mathf.Clamp01(left * 1.4f));
-                notes[i] = (picture, left, way);
-            }
         }
 
         // ---- the hero takes part ---------------------------------------------------------------------------------------------------------------

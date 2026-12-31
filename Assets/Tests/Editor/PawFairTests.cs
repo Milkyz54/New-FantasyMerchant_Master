@@ -36,17 +36,41 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void EveryEveningHasSomethingElse_ButNotInSoot()
+        public void EveryEveningOfTheWeekHasItsOwnShow_AndThenItBeginsAgain()
         {
-            var week = Enumerable.Range(10, 3).Select(day => PawFair.ActOf(day, PawAir.Plain)).ToList();
-            CollectionAssert.AreEquivalent(new[] { PawAct.Dance, PawAct.Fiddle, PawAct.Choir }, week);
-            for (int day = 0; day < 6; day++) Assert.AreEqual(PawAct.None, PawFair.ActOf(day, PawAir.Soot));
-            for (int act = 0; act < 4; act++) Assert.IsNotEmpty(PawWords.Told("act_" + act));
-            Assert.IsFalse(PawFair.Plays(17.9f));
-            Assert.IsTrue(PawFair.Plays(18f) && PawFair.Plays(21.9f));
-            Assert.IsFalse(PawFair.Plays(22f));
+            Assert.AreEqual(7, PawShow.Evenings);
+            foreach (int first in new[] { 0, 1, 10, 363 })
+            {
+                var week = Enumerable.Range(first, 7).Select(day => PawShow.ActOf(day, PawAir.Plain)).ToList();
+                CollectionAssert.AllItemsAreUnique(week, "from day " + first);
+                CollectionAssert.DoesNotContain(week, PawAct.None);
+                for (int i = 0; i < 7; i++) Assert.AreEqual(week[i], PawShow.ActOf(first + i + 7, PawAir.Plain), "a week later");
+            }
+            // In soot nobody has to stay without a show either: the shadows play, and the board says why.
+            for (int day = 0; day < 9; day++)
+            {
+                Assert.AreEqual(PawAct.Shadows, PawShow.ActOf(day, PawAir.Soot));
+                Assert.AreEqual("act_0", PawShow.Board(day, PawAir.Soot));
+                Assert.AreEqual("act_" + (int)PawShow.ActOf(day, PawAir.Grey), PawShow.Board(day, PawAir.Grey));
+            }
+            for (int act = 0; act < 8; act++) Assert.IsNotEmpty(PawWords.Told("act_" + act), "act " + act);
+            Assert.IsNotEmpty(PawWords.Told("act_week"));
+            Assert.IsNotEmpty(PawWords.Told("show_begins"));
+            Assert.IsFalse(PawShow.Plays(17.9f));
+            Assert.IsTrue(PawShow.Plays(18f) && PawShow.Plays(21.9f));
+            Assert.IsFalse(PawShow.Plays(22f));
             Assert.AreEqual(0f, PawFair.Pace(PawAir.Soot));
             Assert.Less(PawFair.Pace(PawAir.Grey), PawFair.Pace(PawAir.Silver));
+        }
+
+        [Test]
+        public void WhatTheShowsNeed_IsPainted()
+        {
+            foreach (string part in new[] { "hoop0", "hoop1", "toss0", "toss1", "toss2", "toss3", "jar0", "jar1", "sheet", "moon", "boat", "fish", "waves" }) Assert.NotNull(PawArt.Get("pw_show_" + part), part);
+            for (int i = 0; i < 2; i++) Assert.AreEqual(6, PawArt.Frames("pw_show_ball" + i).Length);
+            Assert.AreEqual(5, PawArt.Frames("pw_show_puff").Length);
+            foreach (string who in new[] { "s1", "s2", "s4", "s16" }) Assert.NotNull(PawArt.Get("pc_" + who + "_jump"), who + " in the air");
+            foreach (string who in new[] { "s1", "s4", "s15", "s16" }) Assert.NotNull(PawArt.Get("pc_" + who + "_peek"), who + " in the jar");
         }
 
         [Test]

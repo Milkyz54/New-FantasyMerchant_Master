@@ -49,6 +49,27 @@ namespace FantasyMerchant.Tools.Editor
         [MenuItem(Root + "Before The Stage", false, 2715)]
         private static void Stage() => Town(19, PawMap.Plaza);
 
+        [MenuItem(Root + "The Shows/The Tail Dance", false, 2740)]
+        private static void ShowDance() => Show(PawAct.Dance);
+
+        [MenuItem(Root + "The Shows/Somersaults", false, 2741)]
+        private static void ShowSomersaults() => Show(PawAct.Somersaults);
+
+        [MenuItem(Root + "The Shows/Jig And The Lyre", false, 2742)]
+        private static void ShowLyre() => Show(PawAct.Lyre);
+
+        [MenuItem(Root + "The Shows/The Flying Sweets", false, 2743)]
+        private static void ShowSweets() => Show(PawAct.Sweets);
+
+        [MenuItem(Root + "The Shows/The Kitten Choir", false, 2744)]
+        private static void ShowChoir() => Show(PawAct.Choir);
+
+        [MenuItem(Root + "The Shows/The Two Jars", false, 2745)]
+        private static void ShowJars() => Show(PawAct.Jars);
+
+        [MenuItem(Root + "The Shows/The Cat Who Wanted The Moon", false, 2746)]
+        private static void ShowShadows() => Show(PawAct.Shadows);
+
         [MenuItem(Root + "Story/Part 1, The Bells", false, 2720)]
         private static void One() => Tale(1);
 
@@ -78,6 +99,14 @@ namespace FantasyMerchant.Tools.Editor
 
         [MenuItem(Root + "Told Scenes/The Names", false, 2734)]
         private static void TellNames() => Tell(PawScenes.Names);
+
+        /// <summary>The next evening on which this is on.</summary>
+        private static void Show(PawAct act)
+        {
+            if (!Playing()) return;
+            for (int i = 0; i < PawShow.Evenings && PawShow.ActOf(SeaSaveBridge.Day, PawAir.Plain) != act; i++) DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(DailyCycleSystem.Instance.TotalDaysElapsed + 1);
+            Town(19, PawMap.Plaza + new Vector2(0f, -1.7f));
+        }
 
         private static void Tell(string scene)
         {

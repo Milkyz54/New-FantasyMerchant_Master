@@ -44,7 +44,7 @@ namespace FantasyMerchant.Pawprint
             new[] { .72f, 20.7f, -3.6f, 20.2f, -5.2f, 19.2f, -7.2f, 19f, -10.4f },
         };
 
-        /// <summary>So many of the boards are piers of oak; those after them are bridges of wafer and icing.</summary>
+        /// <summary>So many of the boards are piers, which reach beyond their ends and have no rail; those after them are bridges with a light at their corners. All are of wafer and icing.</summary>
         public const int Piers = 6;
 
         /// <summary>Boards on posts: from one point to another, x, y, x, y and half their breadth. The Fog Pier, the Nine Bell Walk, the Low Tide Steps, a small pier for whoever fishes.</summary>
@@ -65,7 +65,7 @@ namespace FantasyMerchant.Pawprint
             new[] { 12.6f, -9.2f, 9.8f, -16.8f, .95f }, new[] { 22.9f, -21.8f, 28.3f, -19.6f, .95f }, new[] { 25.7f, -8.8f, 28.7f, -14.2f, .95f }, new[] { -.7f, -27.6f, 1.4f, -23.4f, .95f },
         };
 
-        /// <summary>Paved ways: half their breadth, and then the points they go through.</summary>
+        /// <summary>Streets of iced biscuit: half their breadth, and then the points they go through.</summary>
         public static readonly float[][] Streets =
         {
             new[] { 1.15f, -13.6f, -6.2f, -17f, -6f, -20f, -5f },
@@ -78,7 +78,7 @@ namespace FantasyMerchant.Pawprint
             new[] { .95f, -14.8f, 12.6f, -14.8f, 15.4f, -14.6f, 18.6f },
         };
 
-        /// <summary>Trodden paths of shell sand: half their breadth, and then the points they go through.</summary>
+        /// <summary>Lanes of pink sugar between gumdrops: half their breadth, and then the points they go through.</summary>
         public static readonly float[][] Lanes =
         {
             new[] { .42f, -17.4f, -24.8f, -20f, -27f, -22.6f, -28.6f },

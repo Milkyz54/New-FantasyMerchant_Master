@@ -49,6 +49,7 @@ namespace FantasyMerchant.Pawprint
         public PawStrays Strays { get; private set; }
         public PawDrops Drops { get; private set; }
         public PawFair Fair { get; private set; }
+        public PawShow Show { get; private set; }
         public PawAir Air { get; private set; }
         /// <summary>The house the hero is in, or null in the streets.</summary>
         public PawRoom Room { get; private set; }
@@ -128,6 +129,7 @@ namespace FantasyMerchant.Pawprint
             Strays = gameObject.AddComponent<PawStrays>();
             Drops = gameObject.AddComponent<PawDrops>();
             Fair = gameObject.AddComponent<PawFair>();
+            Show = gameObject.AddComponent<PawShow>();
             gameObject.AddComponent<PawSky>();
             Tale = gameObject.AddComponent<PawTale>();
             fade = PearlFade.Build(transform);

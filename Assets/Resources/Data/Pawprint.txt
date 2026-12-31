@@ -418,13 +418,25 @@ sal: Then mine is the better bridge.
 [You knock on the glass. Behind it a palm leaf waves back, and then a tail.]
 
 = act_0
-[A sheet with a wet paw print: “No music tonight. The air scratches in the throat.”]
+[A sheet with a wet paw print: “The air scratches. Nobody sings or jumps tonight. The shadows play.”]
 = act_1
 [Tonight: the Tail Dance. From six until ten, round the face in the middle. Whoever steps on a tail says sorry and dances on.]
 = act_2
 [Tonight: Jig plays the lyre. From six until ten. Purring along is allowed.]
 = act_3
 [Tonight: the Kitten Choir. Four voices, three of them on purpose. From six until ten.]
+= act_4
+[Tonight: Somersaults. One hoop, two balls, no net. From six until ten.]
+= act_5
+[Tonight: the Flying Sweets. Whatever falls down is eaten at once. From six until ten.]
+= act_6
+[Tonight: the Two Jars. One cat goes in, another comes out. Nobody knows how, least of all the cats. From six until ten.]
+= act_7
+[Tonight: the Shadow Play of the cat who wanted the moon. From six until ten.]
+= act_week
+[Below it, in smaller paws: a new show every evening. After seven evenings it begins again.]
+= show_begins
+[A small bell. The show begins on the plaza of the fish.]
 = wheel_top
 [From up here the whole harbor looks like somebody asleep: a moon, a paw, a fish, and a ball of wool.]
 = wheel_winter

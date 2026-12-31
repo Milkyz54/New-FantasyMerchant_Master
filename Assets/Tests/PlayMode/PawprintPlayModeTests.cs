@@ -339,6 +339,48 @@ namespace FantasyMerchant.Tests.PlayMode
             }
         }
 
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheShow_IsAnotherOneEveryEvening_AndNobodyStandsStill()
+        {
+            yield return Over(19);
+            Stand(PawMap.Plaza + new Vector2(0f, -2f) - WorldBodies.HeroFeet);
+            var show = Town.Show;
+            var seen = new HashSet<PawAct>();
+            for (int evening = 0; evening < PawShow.Evenings; evening++)
+            {
+                DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(Elapsed + evening);
+                Hour(19);
+                var act = PawShow.ActOf(SeaSaveBridge.Day, Town.Air);
+                yield return Until(() => show.Now == act, act + " to begin", 10f);
+                Assert.IsTrue(seen.Add(act), act + " twice in a week");
+                Assert.Greater(show.Cast, 0, act + ": the stage is empty");
+                yield return Seconds(1f);
+                var all = Town.GetComponentsInChildren<SpriteRenderer>().Where(one => one.transform.parent && (one.transform.parent.name == "ShowStage" || one.transform.parent.name.StartsWith("Act_", StringComparison.Ordinal))).ToList();
+                Assert.Greater(all.Count, 0, act.ToString());
+                var before = all.Select(one => (one.transform.position, one.sprite)).ToList();
+                var moved = new HashSet<int>();
+                for (float t = 0f; t < 9f; t += Time.deltaTime)
+                {
+                    yield return null;
+                    for (int i = 0; i < all.Count; i++)
+                    {
+                        Assert.NotNull(all[i].sprite, act + ": " + all[i].name + " has no picture");
+                        Assert.Less(Vector2.Distance(all[i].transform.position, PawMap.Stage), 7f, act + ": " + all[i].name + " ran away");
+                        if (all[i].transform.position != before[i].position || all[i].sprite != before[i].sprite) moved.Add(i);
+                    }
+                }
+                Assert.Greater(moved.Count, 0, act + ": nobody moves");
+                if (act != PawAct.Dance)
+                {
+                    Assert.IsTrue(PressE("Clap") != null, act + ": nothing to do on the plaza");
+                    yield return Seconds(.3f);
+                }
+            }
+            Hour(22);
+            yield return Until(() => show.Now == PawAct.None, "the evening to end", 10f);
+            Assert.AreEqual(0, show.Cast);
+        }
+
         // ---- the whole story ---------------------------------------------------------------------------------------------------------------
 
         [UnityTest, Timeout(1200000)]

@@ -207,6 +207,7 @@ namespace FantasyMerchant.UI
                     ("Home", "See as far as usual")),
                 new Group("At the lake", ("F", "Cast the line"), ("Space", "Pull in the green"), ("Esc", "Stop fishing")),
                 new Group("In a story", ("Space Click", "Go on"), ("Esc", "Skip")),
+                new Group("At the nine bells", ("A W D", "Ring a bell (arrow keys too)")),
             },
             new[]
             {
