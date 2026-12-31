@@ -123,6 +123,7 @@ namespace FantasyMerchant.UI
                     SoundHost.Noise("coins_out",.65f);
                     Talk(6);
                 },Skin.Green).interactable=!Visit.Ate && hero && hero.CurrentStamina<hero.MaxStamina && cash.Gold>=40;
+                SnailTea();
                 PressAt("Road",Road.Exploring?"Road Questions":"How far does the road go?",691,712,869,100,Tea,Skin.Blue);
             }
             else

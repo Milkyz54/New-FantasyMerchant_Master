@@ -40,6 +40,7 @@ namespace FantasyMerchant.UI
             activeSeller=-1;
             SoundHost.Noise("plum_eaves",.43f);
             At(Icon(page,"Skyline",WorldArt.Get("lanternRow")),0,0,1296,486);
+            if(MarketOpen && Fair.Lineup!=0) ReflectFish();
             if(!MarketOpen || Fair.Lineup==0)
             {
                 At(Frame(page,"Hours",Skin.Night),200,131,900,158);
@@ -88,7 +89,8 @@ namespace FantasyMerchant.UI
             var entry=LanternFair.Requests[id];
             At(Icon(page,"Item",WorldArt.Get("i_"+entry.item)),426,63,132,132);
             At(Label(page,"Request",ItemDatabase.GetItemDisplayName(entry.item)+"  x"+entry.amount,36,Ink),593,52,680,90);
-            At(Label(page,"Terms","6 d    /    +"+entry.gold+" G",35,InkGold),593,148,680,75);
+            At(Label(page,"Terms","6 d    /    +"+entry.gold+" G",35,InkGold),593,140,680,58);
+            if(who==2 || who==5) SeaGift(who==2?1:2,483,201,722,()=>MarketOpen && Fair.Here(who),()=>Trader(who));
             ActionAt("TakeOrder","Accept order",483,284,722,()=>
             {
                 if(MarketOpen && Fair.Here(who)) ChangeNight(()=>Fair.Take(who,world.Power,id,FantasyMerchant.NPC.PlumCourt.Spouse(7)));

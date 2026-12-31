@@ -460,7 +460,19 @@ namespace FantasyMerchant.Tests.PlayMode
                     Click("Exit");
                     for(int n=1;n<8;n++)
                     {
+                        if(n==6) Assert.True(bag.TryAddItem(hero,"sea_snail",1));
                         yield return Gate(n);
+                        if(n==6)
+                        {
+                            SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                            Click("SeaGift"); ErrorModalController.Hide();
+                            Assert.AreEqual(1,bag.CountItem(hero,"sea_snail"));
+                            Click("SeaGift");
+                            Assert.AreEqual(0,bag.CountItem(hero,"sea_snail"));
+                            yield return Picture("Snail");
+                            Click("StoryNext");
+                            Assert.IsNull(GameObject.Find("SeaGift"));
+                        }
                         yield return Picture("Person"+n);
                         if(n==4)
                         {

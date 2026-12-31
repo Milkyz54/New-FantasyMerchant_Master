@@ -111,8 +111,7 @@ namespace FantasyMerchant.UI
             ContinueEnd(()=>
             {
                 SceneArt("lastInk","Isolde","Yesterday, this wrinkle wasn’t here.");
-                if(sign)ContinueEnd(Aftercare);
-                else ContinueEnd(()=>{SceneArt("lastSlip","Future Receipt","ITEM: ONE BLANK PAGE. BUYER: [illegible].");ContinueEnd(Aftercare);});
+                ContinueEnd(SeaReceipt);
             });
         }
         private void WagonTale(int n)

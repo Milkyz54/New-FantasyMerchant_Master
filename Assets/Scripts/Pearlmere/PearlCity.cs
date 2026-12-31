@@ -305,6 +305,7 @@ namespace FantasyMerchant.Pearlmere
             }, Over);
             Look("LookFishing", Old(-34.4f), "look_fishing");
             Look("LookHouse", Old(-27f), "look_house");
+            PearlAccounts.Place(this);
             Look("LookSeed", Old(-41f), "look_seed");
             Look("LookSign", Old(-4.6f), "look_sign");
         }

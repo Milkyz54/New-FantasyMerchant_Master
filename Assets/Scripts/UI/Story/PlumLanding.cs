@@ -40,6 +40,7 @@ namespace FantasyMerchant.UI
         {
             transform.Find("Night").gameObject.SetActive(false);
             foreach(Transform child in stage) child.gameObject.SetActive(false);
+            BridgeMeeting();
             SeaSpot.Put(town.transform,"Records",new Vector2(18.8f,23f),"Records",2.3f,30,
                 ()=>!town.Telling,()=>Counter(Study));
             SeaSpot.Put(town.transform,"LastLamp",PlumMap.Last,"Last lantern",3f,32,

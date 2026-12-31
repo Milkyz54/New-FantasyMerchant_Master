@@ -31,6 +31,7 @@ namespace FantasyMerchant.Sea
 
         /// <summary>There are words at the bottom of the picture, a talk or a caption; nothing else is written there meanwhile.</summary>
         public static bool Shown => live;
+        internal static Transform Illustration => live && live.canvas ? live.canvas.transform : null;
 
         /// <summary>The line that is on the screen, for whoever wants to know.</summary>
         public static string Line => live && live.at < live.lines.Length ? live.lines[live.at].words : null;

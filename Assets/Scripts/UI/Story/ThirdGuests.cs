@@ -43,6 +43,7 @@ namespace FantasyMerchant.UI
                 if (book.Final.Closed && !afterTalk) { IsoldeAfter(0); return; }
                 crops.Clear();
                 SceneArt("thirdPot","Isolde",book.Final.Ink?"One bottle is quite enough for one promise.":"Three crops. Two of each. I want the ink that grows in honest soil.");
+                SeaGift(4,600,310,661,()=>world.NearGuest(false),()=>Guest(false,true));
                 ActionAt("Brew","Choose crops",600,404,661,()=>SelectCrops(0)).interactable=t.CanBrew(world.Day);
             }
             else
