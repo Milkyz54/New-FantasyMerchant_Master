@@ -39,7 +39,8 @@ namespace FantasyMerchant.UI
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, .5f);
             rt.anchoredPosition = Vector2.zero;
             rt.sizeDelta = new Vector2(1450, 840);
-            At(Label(rt, "Title", "Merchant's Journal", 46, Ink), 65, 39, 950, 86);
+            panel.Bind(rt);
+            At(Label(rt, "Title", "Merchant's Journal", 46, Ink), 193, 32, 673, 86);
             panel.Watch(rt);
             var close = Press(rt, "Close", "Close", Skin.Red, 32);
             At(close, 1160, 44, 220, 78);
@@ -48,12 +49,15 @@ namespace FantasyMerchant.UI
             {
                 int index = i;
                 var tab = panel.tabs[i] = Press(rt, Tabs[i], Tabs[i], Skin.Wood, 29);
-                At(tab, 60 + i * 268, 146, 258, 94);
+                At(tab, 60 + i * 268, 146, 258, 93);
+                var colors=tab.colors;
+                colors.disabledColor=Color.white;
+                tab.colors=colors;
                 tab.onClick.AddListener(() => panel.LeaveCounter(panel.activeSeller,()=>panel.ShowTab(index)));
             }
             panel.page = Node(rt, "Page");
             At(panel.page, 75, 264, 1300, 500);
-            if(!focus.HasValue && panel.Live && journal.Final.EndingFrame>0) panel.ReadClosingScene();
+            if(!focus.HasValue && panel.Live && journal.Final.EndingFrame>0) { panel.MarkPage(1); panel.ReadClosingScene(); }
             else panel.ShowTab(focus.HasValue ? 3 : 0);
             if (focus.HasValue && journal.Has(focus.Value) && (uint)focus.Value < Names.Length)
                 panel.Inspect((int)focus.Value);
@@ -81,7 +85,7 @@ namespace FantasyMerchant.UI
         private void ShowTab(int index)
         {
             Clear();
-            for (int i = 0; i < tabs.Length; i++) tabs[i].interactable = index != i;
+            MarkPage(index);
             EndMarketSong();
             pair.Clear();
             switch (index)
