@@ -30,6 +30,9 @@ namespace FantasyMerchant.Sea
         /// <summary>Pearlmere (round 7B): how far the story has come, and what was bought there.</summary>
         public Pearlmere.PearlLog pearl = new();
 
+        /// <summary>Pawprint Harbor: the days of its boat, the story, and what the cats think of the hero.</summary>
+        public Pawprint.PawLog paw = new();
+
         /// <summary>Samut and Ink (round 7C): the day of their last visit, and whether they have been met.</summary>
         public int inkDay;
         public bool inkMet, inkShells;
@@ -65,12 +68,14 @@ namespace FantasyMerchant.Sea
 
         public SeaCatchLog Fish => fish ??= new SeaCatchLog();
         public Pearlmere.PearlLog Pearl => pearl ??= new Pearlmere.PearlLog();
+        public Pawprint.PawLog Paw => paw ??= new Pawprint.PawLog();
 
         public SeaLog Copy()
         {
             var copy = (SeaLog)MemberwiseClone();
             copy.fish = Fish.Copy();
             copy.pearl = Pearl.Copy();
+            copy.paw = Paw.Copy();
             return copy;
         }
 
