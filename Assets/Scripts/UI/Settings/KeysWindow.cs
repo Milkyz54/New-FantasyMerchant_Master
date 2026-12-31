@@ -181,7 +181,7 @@ namespace FantasyMerchant.UI
         public const string CanvasName = "KeysCanvas", Click = "Click", RightClick = "RightClick", Wheel = "Wheel";
         public const KeyCode Key = KeyCode.K;
         private const int Order = short.MaxValue - 7;
-        private const float High = 872f, Side = 36f, Top = 88f, Between = 18f, Inside = 22f, Beside = 12f, HeadHigh = 40f, RowHigh = 34f, CapHigh = 30f, Apart = 8f;
+        private const float High = 880f, Side = 36f, Top = 88f, Between = 18f, Inside = 22f, Beside = 12f, HeadHigh = 40f, RowHigh = 34f, CapHigh = 30f, Apart = 8f;
 
         public readonly struct Group
         {
