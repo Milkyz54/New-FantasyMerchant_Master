@@ -79,6 +79,7 @@ namespace FantasyMerchant.Tests.Editor
             foreach (var one in PawNeighbours.All)
                 if (!PawGround.Open(one.At, .25f)) bad.Add($"{one.Name} stands in something at {one.At}");
                 else if (!Reached(one.At)) bad.Add($"{one.Name} cannot be reached at {one.At}");
+            if (!PawGround.Open(PawTale.AtTheNinth, .25f)) bad.Add($"Biscuit at the ninth bell stands in something at {PawTale.AtTheNinth}");
             Assert.IsEmpty(bad, string.Join("\n", bad));
         }
 

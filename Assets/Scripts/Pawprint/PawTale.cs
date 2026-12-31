@@ -251,13 +251,16 @@ namespace FantasyMerchant.Pawprint
             Run(Bells());
         }
 
+        /// <summary>Where Biscuit comes to: beside the ninth bell and still on the boards.</summary>
+        public static readonly Vector2 AtTheNinth = PawMap.NinthBell + new Vector2(1.1f, -.45f);
+
         private IEnumerator Bells()
         {
             yield return Stage(PawScenes.Bells);
             var biscuit = Town.Who(PawPeople.Biscuit);
             if (biscuit)
             {
-                biscuit.Live(PawMap.NinthBell + new Vector2(1.5f, -.8f), 0f, true);
+                biscuit.Live(AtTheNinth, 0f, true);
                 for (float t = 0f; t < 3f && biscuit.Moves; t += Time.deltaTime) yield return null;
                 biscuit.Look(Hero.x);
             }
