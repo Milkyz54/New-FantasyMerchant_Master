@@ -280,6 +280,8 @@ paw_mrrp,noise,0.46,0.3400,Mrrp?
 paw_giggle,noise,0.46,0.7790,Kittens giggle
 paw_tumble,noise,0.46,1.5433,Something has fallen over. Nobody has been near it
 paw_lyre,noise,0.44,0.7832,One string of the lyre
+paw_clap,noise,0.46,1.5001,Soft paws clap
+paw_poof,noise,0.50,0.8328,"Sugar goes up, and somebody is gone"
 paw_guide,noise,0.52,0.9558,"Small, brave, and it has to sneeze"
 paw_shadow,noise,0.60,1.4000,Something without a face
 paw_water,noise,0.50,0.9049,Water closes over something small

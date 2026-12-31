@@ -8,7 +8,7 @@ the ninth bell rings and it is there.
 
 What goes into Assets/Resources/Data/Sounds.csv is printed at the end; how loud each one is stays as it stands there.
 """
-import os, random, subprocess, sys
+import math, os, random, subprocess, sys
 from pathlib import Path
 import pearl_sounds as sea
 from band import Tune
@@ -280,6 +280,20 @@ def paw_tumble():
 
 @made('noise', .44, 'One string of the lyre')
 def paw_lyre(): return room(Din(1.1).strum(key('C5'), 1.0, .60, .9, 80).strum(key('C6'), .5, .5, .22, 81).low(5200), (1.1, .9, 4600, .24))
+
+
+@made('noise', .46, 'Soft paws clap')
+def paw_clap():
+    d = Din(1.7); r = random.Random(23)
+    for i in range(46): t = .02 + 1.45 * (i / 46) ** .92 + r.uniform(0, .03); loud = math.sin(min(1, t / .25) * math.pi / 2) * (1 - max(0, t - .8) / .9); d.add(Din(.09).hiss(fall(r.uniform(.16, .42) * loud, .0012, .018), 'pink', seed=200 + i).band(r.uniform(520, 1500), 1.3).tone('tri', [(0, r.uniform(190, 280)), (.03, 130)], fall(.22 * loud, .001, .025)), t)
+    d.add(meow(.26, 800, 1150, 61), .34, .13); d.add(meow(.30, 640, 930, 62), .78, .10); return d.low(5200)
+
+
+@made('noise', .50, 'Sugar goes up, and somebody is gone')
+def paw_poof():
+    d = Din(1.1).hiss([(0, 0), (.02, .8), (.16, .3), (.5, 0)], 'pink', seed=24).band([(0, 2400), (.12, 900), (.5, 420)], .8).tone('sine', [(0, 180), (.12, 90)], fall(.4, .002, .09))
+    for i, n in enumerate('C6 E6 G6 B6 E7'.split()): ping(d, key(n), .10 + .055 * i, .26, .13 - .014 * i, ((1, 1), (2.76, .25)))
+    return room(d.low(7000), (1.0, .8, 5000, .24))
 
 
 @made('noise', .60, 'Something without a face')
