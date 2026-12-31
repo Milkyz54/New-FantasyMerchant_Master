@@ -604,12 +604,217 @@ def hotter():
     return t.finish(list(t.SPARE) + [t.glow(170, 184, 128, 'ff9a40', .52), t.glow(230, 186, 90, 'ffb060', .26)], 90).convert('RGB')
 
 
+# ---- Plumhollow --------------------------------------------------------------------------------------------------------------------------------------------
+CHINA = '4c5078 7a82a8 a8b4cc ccd6e0 e8ecec f8f6ec fffef8'                    # the cups of the teahouse: white, with a blue band and a plum blossom
+
+
+def bowl(x, g, r, tall, over=False, tea=None, warm=-1):
+    """A small teacup without a handle, seen a little from above. g: where it stands, over: it stands on its rim, warm: the side the lantern is on."""
+    from hollow import BLUE
+    T = v.ramp(CHINA); B = v.ramp(' '.join(BLUE)); px = kit.im.load(); flat = .30; top, low = g - tall, g
+    def wide(k): return r * (.50 + .50 * clip(k) ** .55)                       # k: 0 at the foot, 1 at the rim
+    for y in range(round(top - r * flat) - 2, round(low + r * flat) + 3):
+        for x_ in range(round(x - r) - 1, round(x + r) + 2):
+            if not (0 <= x_ < W and 0 <= y < H): continue
+            u = (x_ - x) / r; best = None
+            for i in range(round(tall) + 1):                                  # the nearest ring of the wall that covers this dot
+                k = i / tall; w_ = wide(k); e = (x_ - x) / w_
+                if abs(e) > 1: continue
+                cy = (low - i) if not over else (top + i); f = cy + math.sqrt(1 - e * e) * w_ * flat
+                if abs(f - y) < .62: best = (k, e); break
+            if best:
+                k, e = best; t = .60 + warm * e * .34 - .20 * e * e - (.16 if k < .16 else 0) + (noise(x_ * .3, y * .3, 4) - .5) * .06; band = .60 < k < .76; c_ = (B if band else T)[int(clip(t if not band else t * .8, 0, .999) * 7)]
+                if .24 < k < .52 and any((e * r - q) ** 2 + ((k - .38) * tall * 1.1) ** 2 < 3.0 for q in (-r * .52, 0, r * .52)): c_ = B[int(clip(t * .7, 0, .999) * 7)]
+                px[x_, y] = c_ + (255,)
+    if over:                                                               # its foot looks up: a ring, unglazed inside
+        w_ = wide(0); o(x, top, w_, w_ * flat + .6, 'ccd6e0'); o(x + warm * .6, top - .6, w_, w_ * flat, 'fffef8'); o(x, top, w_ * .72, w_ * flat * .62, 'a89a94'); o(x, top + .8, w_ * .62, w_ * flat * .46, 'c8b8a8')
+    else:
+        o(x, top, r, r * flat + .4, 'f8f6ec'); o(x, top, r - 1.4, r * flat - .8, '8a94b8'); o(x, top + 1, r - 1.8, r * flat - 1.6, tea or 'a87030')
+        if tea: o(x + warm * r * .28, top + .6, r * .42, r * flat * .34, 'e8c46c'); o(x + warm * r * .36, top + .2, r * .16, r * flat * .16, 'fff4c4')
+        l([(x + math.cos(math.radians(a)) * r, top + math.sin(math.radians(a)) * r * flat) for a in (range(150, 236, 8) if warm < 0 else range(304, 390, 8))], 'ffe8a0', 1)
+
+
+def kept():
+    """Madam Cha's table by the window: one cup steams beside a hand, one lies upside down on a folded cloth, and the lantern touches the rim of both."""
+    import hollow as z, tales as t
+    from hollow import AMBER, BLUE, DARKWOOD, GILT, JADE, RED, WHITE
+    begin(); wood = ' '.join(DARKWOOD); im = kit.im; t.on(im)
+    # the wall: panels of teal lacquer between red posts, and the round window over the lake at dusk
+    J = v.ramp(' '.join(JADE)); px = im.load()
+    for y in range(0, 124):
+        for x in range(0, W):
+            i, j = (x + 4) % 48, (y + 6) % 62; e = min(i, 47 - i, j, 61 - j); inner = e >= 8; edge = e in (5, 6, 7); face = (1 if min(i, j) == e else -1) if edge else 0        # a sunk panel in its frame
+            k = (.30 if inner else .40) + face * .12 - .05 * (e == 0) * 3 + .24 * math.exp(-((x - 262) / 130) ** 2 - ((y - 30) / 76) ** 2) - .10 * clip((x - 380) / 100) + (noise(x * .05, y * .02, 301) - .5) * .08 + (noise(x * .7, y * .05, 302) - .5) * .05; px[x, y] = J[int(clip(k, 0, .999) * 7)] + (255,)
+            if e == 4: px[x, y] = hx(GILT[3 if face_(i, j) else 1]) + (255,)
+            if inner and (i - 23.5) ** 2 / 90 + (j - 30.5) ** 2 / 90 < 1 and ((i - 23.5) ** 2 + (j - 30.5) ** 2) ** .5 > 7.6: px[x, y] = hx(GILT[2]) + (255,)
+            if inner and abs(i - 23.5) + abs(j - 30.5) < 4: px[x, y] = hx(RED[3] if abs(i - 23.5) + abs(j - 30.5) > 1.6 else GILT[4]) + (255,)
+    cx, cy, r = 344, 58, 66; begin(); v.heaven('2c2454 4c3270 80487c b8687c e8946c fcc47c fce4a8', 302, 82); v.orb(378, 64, 11, 'fff4c8', 'ffc078', 3, 1.7); v.wisps(9, 'f8b080 d88088 fcd0a0', 303, 14, 60, (24, 70), False)
+    v.cliffs([(300, 48, 60, 1.7), (400, 56, 56, 1.8)], '3a2c5c 54406c 745478 986c80 c08c84', 304, 86, 'c88884', 378, 1, None, fall=1, blur=.5); story.rippled(84, 130, lambda x, y: True, '2c2858 4a3c70 7a5480 bc7080 f0a878', 305, glint=.8); out = kit.im
+    m = Image.new('L', (W * 4, H * 4)); ImageDraw.Draw(m).ellipse(((cx - r) * 4, (cy - r) * 4, (cx + r) * 4, (cy + r) * 4), fill=255); m = m.resize((W, H), Image.BOX).point(lambda q: 255 if q > 127 else 0)
+    kit.im = im; kit.d = ImageDraw.Draw(im); [o(cx, cy, r + q, r + q, c_) for q, c_ in ((9, RED[0]), (8, RED[2]), (6, RED[3]), (4, GILT[2]), (3, GILT[4]), (2, DARKWOOD[0]))]; im.paste(out, (0, 0), m); kit.d = ImageDraw.Draw(im)
+    px = im.load()
+    for a in range(0, 360, 2):                                             # the ring is turned wood and has a lit side
+        q = math.radians(a); x, y = cx + math.cos(q) * (r + 7.4), cy + math.sin(q) * (r + 7.4); 0 <= x < W and 0 <= y < H and math.cos(q) < -.2 and b(x, y, 1, 1, RED[4])
+    for x in (cx - 30, cx + 30): b(x - 1, cy - 60, 3, 120, DARKWOOD[1]); b(x - 1, cy - 60, 1, 120, DARKWOOD[4])
+    b(cx - r, cy - 26, r * 2, 3, DARKWOOD[1]); b(cx - r, cy - 26, r * 2, 1, DARKWOOD[4]); [b(cx - 47 + i * 31, cy - 26, 2, -36 + 66, DARKWOOD[1]) for i in ()]
+    for x in (0, 232, 462): z.column(x + 9, 0, 130, 19, RED, False)
+    # the table: one broad old board, worn pale where cups are put down
+    v.planks(0, W, 121, 270, wood, 311, True, 38, lambda x, y: .02 + .22 * math.exp(-((x - 214) / 150) ** 2 - ((y - 140) / 46) ** 2) - .10 * clip((y - 170) / 90)); b(0, 119, W, 3, DARKWOOD[5]); b(0, 119, W, 1, 'f8d8a0'); b(0, 122, W, 1, DARKWOOD[1])
+    for x, y, r_ in ((262, 146, 17), (90, 152, 15)): kit.im.alpha_composite(ring(x, y, r_))
+    # a folded cloth under the window, blue with a white hem, and on it the cup nobody drinks from
+    poly([(296, 141), (398, 137), (420, 157), (308, 163)], BLUE[1]); poly([(294, 137), (396, 133), (418, 152), (306, 158)], BLUE[3]); poly([(294, 137), (396, 133), (401, 137.6), (297, 142)], BLUE[4]); q = random.Random(5)
+    px = kit.im.load()
+    for y in range(133, 160):                                              # its weave, and the mark of the fold
+        for x in range(292, 420):
+            if px[x, y][:3] in (hx(BLUE[3]), hx(BLUE[4])): d = ((x + y) % 4 == 0) * 8 - ((x - y) % 5 == 0) * 10 + (noise(x * .08, y * .12, 6) - .5) * 46; px[x, y] = tuple(int(clip(a + d, 0, 255)) for a in px[x, y][:3]) + (255,)
+    l([(306, 158), (418, 152)], WHITE[5], 2); l([(396, 133), (418, 152)], WHITE[4], 1); l([(347, 135), (362, 155)], BLUE[2], 1); l([(348, 135), (363, 155)], BLUE[5], 1); [b(300 + i * 11, 139 - i * .42, 5, 1, WHITE[4]) for i in range(9)]
+    spread([(338, 149), (384, 146), (404, 156), (356, 160)], '0c0a28', 90); bowl(356, 147, 25, 27, True)
+    # the other one, and the hand that has poured it: an old woman's, out of a sleeve of ochre silk with a green hem
+    spread([(172, 158), (226, 156), (258, 166), (196, 170)], '1c0a14', 120); o(196, 158, 34, 9.6, DARKWOOD[1]); o(195, 156, 34, 9.2, DARKWOOD[4]); o(195, 155.4, 32, 8.2, DARKWOOD[3]); l([(195 + math.cos(math.radians(a)) * 34, 156 + math.sin(math.radians(a)) * 9.2) for a in range(180, 270, 9)], 'f0c080', 1); bowl(195, 154, 27, 32, False, 'b87c34', 1)
+    import clay; back = kit.im; clay.SCALE = 1.5; c = Clay(W / 1.5, H / 1.5); SILK = '3a1a1c 6a3420 985428 c47c38 e4a858 f8d494'.split(); HEM = JADE[1:7]; SKIN = '5a2a2c 8c4a3c c07c58 e4a878 f8cc9c ffe8c4'.split(); CREAM = '7a6470 b09c94 dcccb0 f4e8cc fcf6e4 ffffff'.split(); fold = lambda a, s: fur(.6, a, 13, 2.6, s)
+    q = c.lump(z=0, tex=fold(-14, 3)); q.slab(SILK, [(-20, 44), (30, 60), (64, 76), (67, 96), (65, 114), (24, 118), (-20, 122)], rise=20); q = c.lump(z=24, tex=lambda x, y: .5 if int(y) % 7 < 1 else 0); q.limb(HEM, (60, 77, 3.8), (64.5, 86, 4.6), (66, 96, 4.8), (64.5, 106, 4.6), (61, 114, 3.8))
+    q = c.lump(z=-2); q.limb(CREAM, (69, 96.5, 10.6), (73, 97, 9.6)); q = c.lump(z=2, gloss=.1); q.limb(SKIN, (62, 97, 7.4), (76, 98, 8)); q = c.lump(z=8, gloss=.15); q.ball(SKIN, 82, 98, 12, 9.4)
+    for i, (e, n, d_, r_) in enumerate(((-6.0, 17, 0, 3.3), (-1.4, 21, 2, 3.5), (3.4, 20, 2, 3.4), (7.6, 15, 1, 3.0))): f = c.lump(z=12 + i * .8, gloss=.25); f.limb(SKIN, (84, 98 + e * .8, r_), (84 + n * .55, 96.4 + e, r_ * 1.02), (84 + n, 98.6 + e + d_, r_ * .82)); c.mark(round(84 + n + 1), round(97.6 + e + d_), 'f8d8b8', 1, 2)
+    f = c.lump(z=20, gloss=.25); f.limb(SKIN, (80, 91, 4.2), (90, 86.4, 3.7), (98, 87.4, 2.9)); c.mark(100, 86, 'f8d8b8', 1, 2)
+    q = c.lump(z=22, gloss=1); q.limb('0d2230 1c6563 2f8c74 5fb68c a6dcab f4ffe8'.split(), (70, 90, 1.7), (72.5, 98, 2.0), (70, 106, 1.7))          # a ring of jade at her wrist
+    c.fire(); clay.SCALE = 1; who = kit.im; back.alpha_composite(under(who, 5, 5, a=120)); back.alpha_composite(who); kit.im = back; kit.d = ImageDraw.Draw(back)
+    # the lantern between them
+    import extras
+    z.lantern(270, -8, 22, AMBER, True, True, 8); im = kit.im; t.on(im)
+    glow_ = [t.glow(270, 24, 150, 'ffb860', .40), t.glow(270, 24, 66, 'ffe0a0', .30), t.glow(378, 64, 60, 'ffa868', .20)]
+    return t.finish(glow_, 96).convert('RGB')
+
+
+def face_(i, j): return min(i, j) <= min(47 - i, 61 - j)
+
+
+def ring(x, y, r):
+    """The pale ring a hot cup leaves in the varnish."""
+    im = Image.new('RGBA', kit.im.size); d = ImageDraw.Draw(im); d.ellipse((x - r, y - r * .32, x + r, y + r * .32), outline=(248, 214, 160, 74), width=2); return im
+
+
+def steam(n):
+    """What rises from the cup: four times the same breath of steam, each a little later."""
+    im = Image.new('RGBA', (W, H)); px = im.load()
+    for x0, late, tall, a0 in ((189, 0, 74, 225), (202, 2.1, 58, 185)):
+        for i in range(tall):
+            k = i / tall; ph = n / 4 * math.tau; x = x0 + math.sin(i * .105 - ph + late) * (2 + 8 * k); w_ = 1.4 + 3.4 * math.sin(k * math.pi) * (.6 + .4 * math.sin(i * .21 - ph + late)); a = a0 * (1 - k) ** .8 * (.55 + .45 * math.sin(i * .16 - ph * 1 + late * 2))
+            for q in range(math.floor(x - w_), math.ceil(x + w_) + 1):
+                y = 118 - i; e = abs(q - x) / max(.5, w_)
+                if e <= 1 and 0 <= y < H and a * (1 - e * .6) > 16: px[q, y] = (255, 244, 224, min(255, round(a * (1 - e * .6) / 22) * 22))
+    return im.crop((168, 40, 232, 120))
+
+
+def paved(mid, half, y0, y1, far, seed, light, across_=6, long=1.5):
+    """The pale stones of Plumhollow's road as they lie when one stands on it: they grow towards the feet, and their joints run to where it ends. mid(y) and
+    half(y): its middle and how far it reaches to either side, far: the height at which it would be endless."""
+    from hollow import STONE
+    T = v.ramp(' '.join(STONE)); px = kit.im.load(); way = lambda y: 46 * math.log((y - far) / 4)
+    for y in range(round(y0), round(y1)):
+        s = way(y); step = way(y + 1) - s; deep = max(long * 4, 1); row = math.floor(s / deep); tall = deep / step; q = (s - row * deep) / deep; m, h = mid(y), half(y)
+        for x in range(max(0, round(m - h - 3)), min(W, round(m + h + 3))):
+            u = (x - m) / h; edge = 1 + (noise(s * .30, 3 if u > 0 else 9, seed) - .5) * .16
+            if abs(u) > edge: continue
+            a = (u + 1) / 2 * across_ + (row % 2) * .5 + (noise(row * 3.7, 1, seed) - .5) * .5; i = math.floor(a); e = min(a - i, i + 1 - a) * 2 * h / across_; lift = (noise(i * 7.3, row * 5.1, seed) - .5)
+            if e < .55 or (1 - q) * tall < .9: px[x, y] = T[0 if h > 30 else 1] + (255,); continue
+            k = .56 + lift * .34 + (.15 if q * tall < 1.2 else .07 if (a - i) * 2 * h / across_ < 1.8 else 0) - (.10 if (1 - q) * tall < 2 and tall > 6 else 0) + (noise(x * .35, y * .5, seed) - .5) * .20 + (noise(x * .05, y * .12, seed + 1) - .5) * .16 + light(x, y); px[x, y] = T[1 + int(clip(k, 0, .999) * 6)] + (255,)
+
+
+def across():
+    """The road has opened, and Jun has put his chair on the other side of it. Whoever looks stands behind its back and sees how far the stones go."""
+    import hollow as z, hollow_things as things, tales as t, clay
+    from hollow import BLUE, DARKWOOD, GILT, JADE, RED
+    begin(); v.heaven('343068 54407c 845488 bc6c84 e8946c fcc484 fff0c0', 321, 74); v.orb(330, 60, 13, 'fff8d8', 'ffc888', 3, 1.8); v.wisps(16, 'fcc090 e498a0 ffe0b0', 323, 10, 52, (30, 90), False)
+    v.cliffs([(60, 34, 90, 1.7), (196, 50, 60, 1.6), (452, 40, 70, 1.8)], '40386c 5a4c7c 7c648c a07c90 cc9c90', 324, 96, 'e0a088', 330, 1, None, fall=1.1, blur=.6)
+    story.rippled(74, 96, lambda x, y: 232 < x < 480, '54487c 8c6c94 c88c8c f4b880 ffe8b0', 325, glint=.86)                    # the lake Jun has only heard about
+    G = '10262c 1c4440 2f6848 4c8c4c 7cb058 b4cc68 ecdc90'; line = lambda x: 86 + 5 * math.sin(x * .021 + 1) + 3 * math.sin(x * .06); v.conifers(lambda x: line(x) + 2, '1c2c48 2c4454 40605c 5c7c60', 326, (8, 16), 6, hx('b08088'), x0=0, x1=236)
+    v.meadow(line, G, 327, 270, lambda x, y: .16 * math.exp(-((x - 330) / 110) ** 2 - ((y - 90) / 26) ** 2) + .20 * math.exp(-((x - 120) / 90) ** 2 - ((y - 150) / 34) ** 2) - .12, 1.1, tufts=.9)
+    # the road: it bends once and then it goes on, a lantern every so often
+    mid = lambda y: 318 - 104 * clip((y - 86) / 84) ** .62 + 10 * math.sin(clip((y - 86) / 60) * math.pi); half = lambda y: 3 + 1.42 * max(0, y - 86) ** 1.03
+    paved(mid, half, 89, H, 78, 328, lambda x, y: .06 + .22 * math.exp(-((x - 330) / 60) ** 2 - ((y - 92) / 16) ** 2) + .24 * math.exp(-((x - 150) / 86) ** 2 - ((y - 150) / 26) ** 2) - .10 * clip((y - 170) / 70)); r_ = random.Random(7)
+    v.creep(lambda q: (lambda y: (mid(y) + q.choice((-1, 1)) * half(y), y + 3))(q.uniform(96, 262)), 120, G, 329, 6, 4); v.blooms(34, lambda q: (lambda y: (mid(y) + q.choice((-1, 1)) * (half(y) + q.uniform(6, 60)), y))(q.uniform(104, 200)), [('f4a8bc', 'fff0c0'), ('fcf4e8', 'f8c860'), ('e87c94', 'ffe0c0')], 330, 1.1)
+    for y, s in ((94, -1), (99, 1), (106, -1), (116, 1)):                    # lanterns, small and smaller
+        k = (y - 80) / 46; x = mid(y) + s * (half(y) + 3 + 5 * k); h = 26 * k; l([(x, y), (x, y - h)], RED[1], max(1, round(2 * k))); l([(x, y - h), (x - s * 4 * k, y - h)], DARKWOOD[1], 1); o(x - s * 4 * k, y - h + 3.4 * k, max(1, 3.6 * k), max(1, 3.4 * k), 'f2bd4e'); b(x - s * 4 * k, y - h + 3 * k, 1, 1, 'fff6cc')
+    # shadows go away from the last lantern
+    for q in ([(206, 160), (214, 160), (330, 180), (316, 184)], [(258, 160), (266, 160), (396, 176), (384, 181)], [(216, 146), (222, 146), (322, 160), (312, 163)], [(252, 146), (258, 146), (366, 158), (356, 162)], [(206, 157), (266, 157), (300, 163), (232, 166)], [(300, 166), (372, 160), (412, 172), (336, 184)]): spread(q, '1a1234', 104)
+    things.last(96, 158); im = kit.im; clay.SCALE = 1.5; back = im; c = Clay(W / 1.5, H / 1.5); W_ = 'sc'; RW = '2a0c1c 581828 8c2c34 bc4c40 e07c58 f8b888'.split(); grain = fur(.35, 88, 11, 1.6, 4); X = 157.5
+    # ---- the chair from behind: a yoke for the shoulders, one board for the back, and his blue cushion
+    for s in (-1, 1):                                                      # what is farther away first: front legs and arms
+        c.lump(z=-24, tex=grain).limb(RW, (X + s * 13.5, 70, 2.0), (X + s * 14, 98, 2.0)); c.lump(z=-20, tex=grain).limb(RW, (X + s * 18.5, 53, 2.1), (X + s * 17, 50, 2.1), (X + s * 14, 50.5, 2.2)); c.lump(z=-22, tex=grain).limb(RW, (X + s * 14.6, 51, 1.6), (X + s * 13.8, 70, 1.6))
+    c.lump(z=-23, tex=grain).limb(RW, (X - 14, 88, 1.5), (X + 14, 88, 1.5))
+    c.fire(); clay.SCALE = 1; back.alpha_composite(kit.im); kit.im = back; kit.d = ImageDraw.Draw(back); cx = X * 1.5; seat(cx - 27, cx + 28, 100, 109, seed=5, deep=6, at=cx + 9); clay.SCALE = 1.5; c = Clay(W / 1.5, H / 1.5)
+    q = c.lump(z=0, tex=grain); q.limb(RW, (X, 27, 5.4), (X, 40, 4.9), (X, 56, 5.0), (X, 72, 5.6), )
+    for s in (-1, 1): c.lump(z=6, tex=grain).limb(RW, (X + s * 15.6, 23, 2.3), (X + s * 17.6, 46, 2.5), (X + s * 19.4, 74, 2.8), (X + s * 20.4, 106, 2.8))
+    q = c.lump(z=10, tex=grain, gloss=.4); q.limb(RW, (X - 24, 21, 2.1), (X - 14, 25, 2.9), (X - 5, 22.6, 3.5), (X, 22, 3.6), (X + 5, 22.6, 3.5), (X + 14, 25, 2.9), (X + 24, 21, 2.1)); c.lump(z=8, tex=grain).limb(RW, (X - 20, 78, 2.4), (X + 20, 78, 2.4)); c.lump(z=8, tex=grain).limb(RW, (X - 20, 95, 1.8), (X + 20, 95, 1.8))
+    c.fire(); clay.SCALE = 1; who = kit.im; back.alpha_composite(who); kit.im = back; kit.d = ImageDraw.Draw(back)
+    z.blossom(round(cx), 66, 5, (RED[4], GILT[4]), GILT[5]); [b(cx - 38 + s_, 30, 2, 3, GILT[4]) for s_ in (0, 74)]; [b(cx + s * 29 - 2, 155, 5, 3, GILT[3]) or b(cx + s * 29 - 2, 155, 5, 1, GILT[5]) for s in (-1, 1)]
+    # petals on the road, and one on the yoke of the chair
+    for i in range(44): x, y = r_.uniform(10, 470), 96 + 70 * r_.random() ** .7; b(x, y, 2, 1, r_.choice(('f8c0cc', 'f49cb0', 'fce4e4'))); i % 4 == 0 and b(x + 1, y + 1, 1, 1, 'd87898')
+    t.on(kit.im); return t.finish([t.glow(122, 48, 130, 'ffb050', .42), t.glow(122, 48, 50, 'ffe4a0', .36), t.glow(330, 66, 90, 'ffc080', .24)], 90).convert('RGB')
+
+
+def halt(n):
+    """One step before the seam in the stones Jun stands still, both feet side by side. n: how far the wind has lifted the hem of his robe, 0 to 2. Behind the
+    seam the road is not there yet: a few stones, and mist."""
+    import hollow as z, tales as t, clay
+    from hollow import BLUE, DARKWOOD, GILT, STONE, WHITE
+    begin(); v.heaven('3a3468 544a80 746490 98809c bc9ca4 dcbcac f0dcc0', 341, 84); G = '10262c 1c4440 2c6044 44804a 6ca454 a0c064 dcd888'
+    v.conifers(lambda x: 66 + 4 * math.sin(x * .03), '2c3054 40486a 5c6884 7c8c98', 342, (14, 30), 7, hx('a494a8')); v.meadow(lambda x: 66 + 3 * math.sin(x * .031), G, 343, 104, lambda x, y: .10 * math.exp(-((x - 60) / 90) ** 2) - .10, .8, tufts=.9)
+    for x, g, k in ((44, 92, .62), (262, 86, .40)):                        # the foot of a lantern post, and one that is farther away
+        z.column(round(x), 0, round(g), round(10 * k) + 2, z.RED); b(x - 12 * k, g - 8 * k, 24 * k, 8 * k, STONE[2]); b(x - 12 * k, g - 8 * k, 24 * k, 1, STONE[5]); b(x - 16 * k, g - 2, 32 * k, 5 * k, STONE[1]); b(x - 16 * k, g - 2, 32 * k, 1, STONE[4])
+    # the road from the side: three courses of long stones, and where the last mason stopped a dark joint
+    T = v.ramp(' '.join(STONE)); px = kit.im.load(); rows = ((92, 13), (105, 20), (125, 31), (156, 44), (200, 70)); seam = lambda y: 322 + (y - 92) * .30
+    glow = lambda x, y: .20 * math.exp(-((x - 120) / 130) ** 2 - ((y - 132) / 46) ** 2) - .12 * clip((x - 250) / 120) - .10 * clip((y - 190) / 60)
+    def slab_(x, y, y0, tall, j, off, dim=0.0):
+        L = tall * 3.1; a = (x - (y - 92) * .30 - off) / L; i = math.floor(a); e = min(a - i, i + 1 - a) * L; q = y - y0
+        if e < .8 or q >= tall - 1: return T[0]
+        k = .56 + (noise(i * 5.3, j * 7.1, 344) - .5) * .30 + (.18 if q < 1.4 else .08 if (a - i) * L < 2.4 else 0) - (.14 if tall - q < 3.4 else 0) + (noise(x * .30, y * .5, 345) - .5) * .18 + (noise(x * .04, y * .10, 346) - .5) * .18 + glow(x, y) - dim; return T[1 + int(clip(k, 0, .999) * 6)]
+    for j, (y0, tall) in enumerate(rows):
+        for y in range(y0, min(H, y0 + tall)):
+            for x in range(0, W):
+                if x < seam(y) - 1: px[x, y] = slab_(x, y, y0, tall, j, j * 37) + (255,)
+                elif x < seam(y) + 2: px[x, y] = (18, 12, 40, 255)
+    # past the seam: mist, and stones that have come loose in it
+    MIST = v.ramp('4c4a78 686490 8a80a4 ac9cb4 ccb8c0 e6d4cc f6ecdc')
+    for y in range(0, H):
+        for x in range(260, W):
+            s = seam(max(92, y)) + 2; far_ = y < 92; d = clip((x - s + 40 + (noise(x * .030, y * .085, 353) - .5) * 110 + (y - 60) * .35) / 66) if far_ else 1.0 if x >= s else 0
+            if d <= 0: continue
+            k = .46 + .22 * clip((x - s) / 150) + (noise(x * .011, y * .075, 347) - .5) * .50 + (noise(x * .034, y * .22, 348) - .5) * .20 - .20 * clip((y - 160) / 90) + ((x + y) % 2) * .035; c_ = MIST[int(clip(k, 0, .999) * 7)]
+            if d < 1: d = clip(math.floor(d * 5 + ((x + y) % 2) * .5) / 5)
+            px[x, y] = lerp(px[x, y][:3], c_, d) + (255,)
+    for i, (x, y, w_, h_n, fade) in enumerate(((346, 107, 52, 12, .20), (420, 103, 34, 9, .52), (352, 134, 74, 18, .12), (446, 131, 40, 14, .58), (372, 172, 84, 24, .30))):
+        spread([(x + 6, y + h_n + 4), (x + w_ + 2, y + h_n + 4), (x + w_ - 6, y + h_n + 9), (x + 10, y + h_n + 9)], '2c2850', round(90 * (1 - fade))); px = kit.im.load()
+        for yy in range(h_n + 5):
+            for xx in range(w_):
+                X, Y = x + xx + round((yy) * .30), y + yy; edge = xx in (0, w_ - 1) or yy in (h_n - 1, h_n + 4); side = yy >= h_n; k = .60 + (noise(i * 3.3, 7, 349) - .5) * .2 + (.16 if yy < 2 else 0) - (.40 if side else 0) + (noise(X * .3, Y * .5, 350) - .5) * .2 - .06
+                if 0 <= X < W and 0 <= Y < H: c_ = T[0] if edge else T[1 + int(clip(k, 0, .999) * 6)]; px[X, Y] = lerp(c_, MIST[4], fade) + (255,)
+    v.creep(lambda q: (q.uniform(0, 316), 95), 90, G, 351, 7, 4); v.creep(lambda q: (seam(q.uniform(100, 200)) + q.uniform(-3, 1), q.uniform(100, 200)), 9, G, 352, 5, 3)
+    # Jun, from the knees down: a clerk's pale robe with a blue hem, black shoes with thick soles. His feet are side by side; neither is ahead.
+    back = kit.im; fx, fy = 196, 146; clay.SCALE = 1.5; c = Clay(W / 1.5, H / 1.5); ROBE = '4a4870 74749c a4a6c4 ccced8 e8e6e6 f8f6f0'.split(); HEM = '10173c 1a2a66 25478f 3b70b4 6ba1d2 abd0e8'.split(); SHOE = '0a0814 1a1626 2e2a40 4a465e 706c84 a09cb0'.split(); SOLE = '6a5a58 9a8878 c8b698 e8dcbc fcf4dc ffffff'.split(); X, Y = fx / 1.5, fy / 1.5; fold = lambda a, s, m=.6: fur(m, a, 12, 2.4, s)
+    lift = (0, 1, 1.9)[n]
+    for i, (dx, z_) in enumerate(((-11, 0), (10, 6))):
+        q = c.lump(z=z_, gloss=.2); q.limb(SOLE, (X + dx - 9, Y + 1.4 + i * 1.6, 3.4), (X + dx + 5, Y + 2 + i * 1.6, 3.6), (X + dx + 16, Y + 1.2 + i * 1.6, 2.8)); q = c.lump(z=z_ + 3, gloss=.5); q.ball(SHOE, X + dx - 3, Y - 5 + i * 1.6, 9, 7); q.limb(SHOE, (X + dx, Y - 4 + i * 1.6, 6.4), (X + dx + 9, Y - 3 + i * 1.6, 5.2), (X + dx + 16, Y - 2.6 + i * 1.6, 3.6)); q = c.lump(z=z_ + 1); q.limb(SOLE, (X + dx - 3, Y - 18, 5.4), (X + dx - 3, Y - 8, 5.6))
+    low = [(X - 31 - 9 * lift, Y - 17 - 5.5 * lift), (X - 20 - 5 * lift, Y - 11 - 3.4 * lift), (X - 4 - 2 * lift, Y - 10 - 1.4 * lift), (X + 12 - lift, Y - 9.4 - .4 * lift), (X + 26 - lift, Y - 12 - .3 * lift)]
+    q = c.lump(z=16, tex=fold(84 + 5 * lift, 3)); q.slab(ROBE, [(X - 20, -30), (X + 19, -30), (X + 23, 40), low[4], low[3], low[2], low[1], low[0], (X - 24 - 3 * lift, 40)], rise=16)
+    for i, (a, w_) in enumerate(((-14, 2.6), (2, 3.0), (15, 2.4))): e = low[min(4, i + 1)]; c.lump(z=30 + i, tex=fold(86, 7 + i, .4)).limb(ROBE, (X + a, -20, w_), (X + a * 1.1 - lift, 44, w_ + .6), (e[0], e[1] - 5, w_ + 1.4))
+    q = c.lump(z=40, tex=fold(90, 11, .4)); q.limb(HEM, *[(x, y - 1.6, 2.7) for x, y in low]); c.lump(z=41).limb('b47a28 e0ad42 f8d877 fff4c0 fff4c0 ffffff'.split(), *[(x, y - 5.4, .8) for x, y in low])
+    q = c.lump(z=44, tex=fold(88, 13, .5)); q.limb(HEM, (X + 7, -20, 3.4), (X + 8 - lift * .6, 30, 3.6), (X + 8 - lift * 2.6, 58 - lift, 4.0)); c.lump(z=46).ball('4a2618 b47a28 e0ad42 f8d877 fff4c0 ffffff'.split(), X + 8 - lift * 2.8, 63 - lift, 2.6, 2.6); [c.lump(z=45 + k).limb('5a1627 86212f ad332f d05a42 ee8f63 ffc79a'.split(), (X + 8 - lift * 2.8 + k - 1, 65 - lift, 1.3), (X + 7.4 - lift * 3.6 + (k - 1) * 2.2, 74 - lift * 1.6, .9)) for k in range(3)]
+    c.fire(); clay.SCALE = 1; who = kit.im; kit.im = back; kit.d = ImageDraw.Draw(back)
+    sh = Image.new('RGBA', back.size); d = ImageDraw.Draw(sh); [d.polygon([(fx - 42 + i * 2, fy + 4), (fx + 44 - i * 2, fy + 6), (fx + 150 - i * 10, fy + 34 - i * 2), (fx + 44 + i * 4, fy + 40 - i * 3)], fill=(20, 14, 52, 46 + i * 22)) for i in range(3)]
+    q = sh.load(); [q.__setitem__((x, y), (0, 0, 0, 0)) for y in range(92, H) for x in range(round(seam(y)) - 1, W) if q[x, y][3]]; back.alpha_composite(sh); back.alpha_composite(who); kit.im = back; kit.d = ImageDraw.Draw(back)
+    r_ = random.Random(9)
+    for i in range(20): x, y = r_.uniform(6, 316), r_.uniform(98, 162); (abs(x - fx) > 48) and (b(x, y, 3, 2, r_.choice(('f8c0cc', 'f49cb0', 'fce4e4'))), b(x + 1, y + 2, 2, 1, 'b86480'))
+    t.on(kit.im); return t.finish([t.glow(96, 40, 150, 'ffb860', .30), t.glow(96, 118, 90, 'ffd890', .16)], 90).convert('RGB')
+
+
 def h_(ramp, k):
     from hollow import hexa
     return hexa(ramp, k)
 
 
-ALL = {'chairs': (chairs, 'Story'), 'seatFlour': (flour, 'Tales'), 'seatCart': (cart, 'Tales'), 'seatSun': (lambda: bench(False), 'Tales'), 'seatRain': (lambda: bench(True), 'Tales'), 'seatPapers': (papers, 'Tales'), 'seatSign': (sign, 'Tales'), 'seatBench': (through, 'Tales'), 'seatLamp': (lamp, 'Tales'), 'seatPot': (hotter, 'Tales'), **{f'seatShade{i}': (lambda i=i: shade(i), 'Tales') for i in range(3)}}
+ALL = {'seatStep': (lambda: {f'seatStep{n}': halt(n) for n in range(3)}, 'Tales'), 'seatFar': (across, 'Tales'), 'seatCup': (kept, 'Tales'), 'seatSteam': (lambda: {f'seatSteam{n}': steam(n) for n in range(4)}, 'Tales'),
+       'chairs': (chairs, 'Story'), 'seatFlour': (flour, 'Tales'), 'seatCart': (cart, 'Tales'), 'seatSun': (lambda: bench(False), 'Tales'), 'seatRain': (lambda: bench(True), 'Tales'), 'seatPapers': (papers, 'Tales'), 'seatSign': (sign, 'Tales'), 'seatBench': (through, 'Tales'), 'seatLamp': (lamp, 'Tales'), 'seatPot': (hotter, 'Tales'), **{f'seatShade{i}': (lambda i=i: shade(i), 'Tales') for i in range(3)}}
 
 
 def look(out):

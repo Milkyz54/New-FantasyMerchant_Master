@@ -243,5 +243,96 @@ namespace FantasyMerchant.UI
             PressAt("Skip","Skip",980,250,339,80,FinishFlight,Skin.Blue);
             PressAt("StoryNext",n==0?"Next":"Continue",1342,250,339,80,()=>{ if(n==0) Thought(1); else { ResetPage(); gaze=-1; elapsed=Window+.001f; } },Skin.Plum);
         }
+
+        // ---- Plumhollow: four places in its own story where somebody keeps a seat, a cup or a step free.
+        private static readonly (int,string)[] FarSide={
+            (7,"Care to sit?"),(-1,"I thought you had put it there for me."),
+            (7,"It’s for anybody who comes back tired from walking. That could be you.")
+        };
+        private static bool OfTheSeat(string key)=>key is "JUN.FIRST" or "C3.CUP" or "PH4.STEP";   // these bring their own sound
+
+        /// <summary>The whole picture behind the words, where a page has one.</summary>
+        private Image Backdrop(string key,int n,int pages)
+        {
+            string art=key switch
+            {
+                "C3.CUP"=>"seatCup",
+                "PH4.STEP"=>"seatStep0",
+                "E.OPEN" when pages>8 && n is >=1 and <=3=>"seatFar",
+                _=>null
+            };
+            if(town) transform.Find("Night").gameObject.SetActive(art!=null);   // on a screen of another shape the town does not look out from behind it
+            if(art==null) return null;
+            var whole=Icon(overlay,"KeptPlace",TaleArt.Get(art));
+            At(whole,0,0,1920,1080);
+            if(art=="seatCup") StartCoroutine(Breath(At(Icon(overlay,"Steam",TaleArt.Get("seatSteam0")),672,160,256,320).GetComponent<Image>()));
+            if(art=="seatFar" && n==1) SoundHost.Noise("seat_stone",.6f);
+            return whole;
+        }
+
+        /// <summary>The first word with Jun: over the water stands the blue gate, and the white bridge goes that way.</summary>
+        private void OtherShore(Action then)
+        {
+            if(town) town.Eye.Enter(new Rect(-18.67f,-36f,37.34f,21f));
+            SoundHost.Noise("debt_water",.5f);
+            ReadScene("JUN.FIRST",()=>
+                {
+                    if(town) town.Eye.Enter(null);
+                    if(Road.Evidence(4)) StandStill(then); else then();
+                },
+                (-1,"If I set up shop over there, would customers walk the long way round?"),
+                (7,"Not if they only came to buy something."),
+                (7,"If they came to see you, they’d say they had got lost."));
+        }
+
+        /// <summary>After the map: Madam Cha only asks.</summary>
+        private void KeptCup(Action then)
+        {
+            SoundHost.Noise("seat_cup",.6f);
+            ReadScene("C3.CUP",()=>Before(then),
+                (6,"Have you ever kept a cup for somebody who never came?"),
+                (-1,"If they never come, how long should I keep it?"),
+                (6,"If they never asked you to keep it, who is there to ask?"));
+        }
+
+        /// <summary>After the blank contract, once: Jun does not sign and does not cross. Whoever has not met him, or finds the road open, does not see it.</summary>
+        private void StandStill(Action then)
+        {
+            if(Visit.Met(7) && !Road.Open(world.Day)) StartCoroutine(Halt(then)); else then();
+        }
+
+        private IEnumerator Halt(Action then)
+        {
+            ResetPage();
+            var feet=Backdrop("PH4.STEP",0,1);
+            SoundHost.Noise("step_stone",.65f);
+            yield return new WaitForSecondsRealtime(.42f);
+            SoundHost.Noise("step_stone",.65f);
+            yield return new WaitForSecondsRealtime(.2f);
+            foreach(int hem in new[]{1,2,1,0,1,2,1,0})                 // not a sound any more, and the wind lifts his robe twice
+            {
+                if(feet) feet.sprite=TaleArt.Get("seatStep"+hem);
+                yield return new WaitForSecondsRealtime(.14f);
+            }
+            ReadScene("PH4.STEP",()=>Before(then),
+                (7,"I have always measured the bridge in steps. On days when I walk slowly, it seems to grow longer."),
+                (-1,"And today?"),
+                (7,"Today I’ll just stand here for a while. I’d like to know which way I would walk if nobody called me."));
+        }
+
+        private void Before(Action then)
+        {
+            if(town) transform.Find("Night").gameObject.SetActive(false);
+            then();
+        }
+
+        private static IEnumerator Breath(Image steam)
+        {
+            for(int i=0;steam;i++)
+            {
+                steam.sprite=TaleArt.Get("seatSteam"+i%4);
+                yield return new WaitForSecondsRealtime(.22f);
+            }
+        }
     }
 }

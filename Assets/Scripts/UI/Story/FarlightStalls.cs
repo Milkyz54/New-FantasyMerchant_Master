@@ -76,11 +76,13 @@ namespace FantasyMerchant.UI
 
         private void Talk(int id)
         {
+            bool stranger=id==7 && !Visit.Met(7);
             if(!Visit.Greeted(id))
             {
                 var receipt=new ThirdTrade();
                 if(!receipt.Commit(world,book,()=>{Visit.Greet(id);return true;})) return;
             }
+            if(stranger) { OtherShore(()=>Talk(7)); return; }
             Dialog(id);
             if(FarlightVisit.Friend(id))
                 PressAt("Bond","Friendship",610,844,450,82,()=>Bond(id),Skin.Plum);
