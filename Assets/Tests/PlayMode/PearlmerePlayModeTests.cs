@@ -35,6 +35,32 @@ namespace FantasyMerchant.Tests.PlayMode
     /// <summary>Pearlmere as it is played: the song at the rocks, five evenings in the city, both endings, the counter, a save, the last ride home.</summary>
     public sealed class PearlmerePlayModeTests
     {
+        // SeaVoyage changes zoom in Update. Measure after camera motion and lighting in LateUpdate.
+        [DefaultExecutionOrder(30000)]
+        private sealed class TintCheck : MonoBehaviour
+        {
+            public Exception Failure;
+            private void LateUpdate()
+            {
+                try { DebtJourneyTests.AssertTintCoverage(Camera.main); }
+                catch (Exception error) { Failure=error; }
+                finally { enabled=false; }
+            }
+        }
+
+        private static IEnumerator CheckAndCapture(string label)
+        {
+            var check=Camera.main.gameObject.AddComponent<TintCheck>();
+            try
+            {
+                yield return null;
+                Assert.IsFalse(check.enabled,"Missing late camera sample");
+                if(check.Failure!=null) throw check.Failure;
+                DebtJourneyTests.CaptureWorld(label);
+            }
+            finally { Object.Destroy(check); }
+        }
+
         private const int Elapsed = 13, Purse = 1000;
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         private SaveSystem save;
@@ -522,8 +548,7 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Seconds(.4f);
             Assert.IsTrue(InteractionHintRegistry.TryGetBest(Hero, InteractionHintUiRules.DefaultMaxDistance, out var prompt));
             Assert.AreEqual("Nerissa", prompt.Label);
-            DebtJourneyTests.AssertTintCoverage(Camera.main);
-            DebtJourneyTests.CaptureWorld("NerissaPier");
+            yield return CheckAndCapture("NerissaPier");
             Assert.Greater(InteractionHintUiRules.GetWorldAnchor(prompt.Point.position, .75f).y - .5f, her.max.y, "the prompt hides her face");
             yield return Until(() => PressE("LakeSinger") == "LakeSinger", "her on the end of the pier", 10f);
             var journal = Object.FindFirstObjectByType<DebtJournalPanel>();
@@ -563,8 +588,7 @@ namespace FantasyMerchant.Tests.PlayMode
             {
                 at.SetValue(SeaVoyage.Live, PearlShoal.Rock + side);
                 yield return Until(() => shoal.Spot && shoal.Spot.Near && Seen(Hero) && Seen(PearlShoal.Rock - SeaVoyage.Live.At) && Seen(PearlShoal.Rock - SeaVoyage.Live.At + Vector2.up * 2.6f), "her and the song, with the boat at " + side, 20f);
-                DebtJourneyTests.AssertTintCoverage(Camera.main);
-                DebtJourneyTests.CaptureWorld("NerissaShoal"+(int)side.x);
+                yield return CheckAndCapture("NerissaShoal"+(int)side.x);
             }
             Stand(helm);
             yield return Until(() => PressE("Listen") == "Listen", "her, even at the wheel", 10f);
