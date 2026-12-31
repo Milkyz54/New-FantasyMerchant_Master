@@ -290,3 +290,5 @@ paw_token,noise,0.52,0.2844,Sprat tokens on the scale
 paw_lamp,noise,0.50,0.5036,The lamp on the pier goes out
 paw_oars,noise,0.50,1.0049,One stroke of the oars
 paw_step,noise,0.40,0.0877,A wet paw on a plank
+seat_wheels,noise,0.44,2.0303,A wagon goes away over the cobbles
+seat_leaves,noise,0.40,2.1564,Wind in the leaves of the forest road

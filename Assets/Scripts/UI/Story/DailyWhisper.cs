@@ -23,6 +23,7 @@ namespace FantasyMerchant.UI
         private void Whisper()
         {
             string line=RumorLine(out int id);
+            if(id==Story.DebtJournal.CarterRumor){ Carter(); return; }
             string art=id<5?"cart":id<10?"thirdPot":id<15?"thirdLake":id<20?"sealDoor":
                 id<25?"thirdCity":id<32?"market":"weigh";
             SceneArt(art,"Rumor",line);
