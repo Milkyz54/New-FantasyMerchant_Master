@@ -274,7 +274,8 @@ namespace FantasyMerchant.Pawprint
     /// </summary>
     public sealed class PawShelter : MonoBehaviour
     {
-        public static readonly Vector2 At = new(-4.6f, -2.2f);
+        /// <summary>Between the two paths over the sand, on neither of them.</summary>
+        public static readonly Vector2 At = new(-4.6f, -3.7f);
         private static readonly Vector2 Box = At + new Vector2(.9f, -.35f);
 
         private SpriteRenderer box, sal, pepper;
