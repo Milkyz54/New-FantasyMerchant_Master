@@ -1268,8 +1268,7 @@ namespace FantasyMerchant.Tests.PlayMode
                             Assert.True(HeroInventorySystem.Instance.TryAddItem(FarmPlotHeroBagBridge.ResolveActiveHeroId(),"WeddingRing",1));
                             Click("Close");yield return null;
                             Click("JournalButton");Click("Plaza");Click("Meet"+visitor);Click("Proposal");
-                            string partnerArt=visitor==4?"lian":visitor==7?"jun":"yushan";
-                            var expectedPortrait=FantasyMerchant.Plumhollow.PlumArt.Get("hf_"+partnerArt);
+                            var expectedPortrait=TaleArt.Get("who_plum"+visitor);
                             Assert.True(expectedPortrait);
                             Assert.AreSame(expectedPortrait,GameObject.Find("Partner").GetComponent<UnityEngine.UI.Image>().sprite);
                             yield return Picture("Vow"+visitor);
