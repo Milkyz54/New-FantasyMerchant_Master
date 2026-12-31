@@ -1,6 +1,7 @@
 """Nightpaw, a cat as large as a pony, and the wooden wagon with the lanterns. Nobody else goes in and out of Plumhollow.
     python3 nightpaw.py             a look at them (nightpaw.png)
     python3 nightpaw.py pack        writes Nightpaw.png/.txt
+The sheet in the game is now painted by lantern_coach.py, with the same names; packing here would bring the old wagon back.
 n_cat-0..7 sits and waits, the tail goes from side to side, -8 is -5 with its eyes shut; n_run-0..5 runs to the right; n_wagon stands; n_wheel-0..3 for the way."""
 import math, os, random, sys
 import kit
