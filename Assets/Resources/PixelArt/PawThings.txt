@@ -1,0 +1,211 @@
+@ pp_boat-0 40 40 46 l
+@ pp_boat-1 40 39 46 l
+@ pp_dew-0 0 12 26 c
+@ pp_dew-1 0 13 26 c
+@ pp_dew-2 0 14 26 c
+@ pp_dew-3 0 13 26 c
+@ pp_fountain-0 0 28 60 w
+@ pp_fountain-1 0 28 60 w
+@ pp_fountain-2 0 28 60 w
+@ pp_fountain-3 0 28 60 w
+@ pp_lamp-0 0 28 48 l
+@ pp_pawlit 0 0 20 l
+@ pp_string0-0 25 -18 34 l
+@ pp_string0-0 61 -20 34 l
+@ pp_string0-0 94 -11 34 l
+@ pp_string0-1 26 -18 34 l
+@ pp_string0-1 59 -20 34 l
+@ pp_string0-1 95 -11 34 l
+@ pp_string0-2 24 -18 34 l
+@ pp_string0-2 60 -20 34 l
+@ pp_string0-2 96 -11 34 l
+@ pp_string1-0 124 74 34 l
+@ pp_string1-0 33 3 34 l
+@ pp_string1-0 80 32 34 l
+@ pp_string1-1 125 74 34 l
+@ pp_string1-1 34 3 34 l
+@ pp_string1-1 78 32 34 l
+@ pp_string1-2 126 74 34 l
+@ pp_string1-2 32 3 34 l
+@ pp_string1-2 79 32 34 l
+@ pp_string2-0 102 -57 34 l
+@ pp_string2-0 141 -60 34 l
+@ pp_string2-0 27 -27 34 l
+@ pp_string2-0 66 -46 34 l
+@ pp_string2-1 103 -57 34 l
+@ pp_string2-1 142 -60 34 l
+@ pp_string2-1 28 -27 34 l
+@ pp_string2-1 64 -46 34 l
+@ pp_string2-2 104 -57 34 l
+@ pp_string2-2 140 -60 34 l
+@ pp_string2-2 26 -27 34 l
+@ pp_string2-2 65 -46 34 l
+@ pp_string3-0 21 -23 34 l
+@ pp_string3-0 52 -32 34 l
+@ pp_string3-0 79 -31 34 l
+@ pp_string3-1 22 -23 34 l
+@ pp_string3-1 50 -32 34 l
+@ pp_string3-1 80 -31 34 l
+@ pp_string3-2 20 -23 34 l
+@ pp_string3-2 50 -32 34 l
+@ pp_string3-2 81 -31 34 l
+@ pp_string4-0 135 -1 34 l
+@ pp_string4-0 172 14 34 l
+@ pp_string4-0 26 -14 34 l
+@ pp_string4-0 63 -15 34 l
+@ pp_string4-0 98 -11 34 l
+@ pp_string4-1 136 -1 34 l
+@ pp_string4-1 170 14 34 l
+@ pp_string4-1 27 -14 34 l
+@ pp_string4-1 61 -15 34 l
+@ pp_string4-1 98 -11 34 l
+@ pp_string4-2 100 -11 34 l
+@ pp_string4-2 134 -1 34 l
+@ pp_string4-2 171 14 34 l
+@ pp_string4-2 25 -14 34 l
+@ pp_string4-2 62 -15 34 l
+@ pp_string5-0 131 -35 34 l
+@ pp_string5-0 180 -35 34 l
+@ pp_string5-0 230 -30 34 l
+@ pp_string5-0 277 -20 34 l
+@ pp_string5-0 34 -20 34 l
+@ pp_string5-0 84 -30 34 l
+@ pp_string5-1 132 -35 34 l
+@ pp_string5-1 181 -35 34 l
+@ pp_string5-1 228 -30 34 l
+@ pp_string5-1 278 -20 34 l
+@ pp_string5-1 35 -20 34 l
+@ pp_string5-1 82 -30 34 l
+@ pp_string5-2 133 -35 34 l
+@ pp_string5-2 179 -35 34 l
+@ pp_string5-2 229 -30 34 l
+@ pp_string5-2 279 -20 34 l
+@ pp_string5-2 33 -20 34 l
+@ pp_string5-2 83 -30 34 l
+@ pp_string6-0 131 -35 34 l
+@ pp_string6-0 180 -35 34 l
+@ pp_string6-0 230 -30 34 l
+@ pp_string6-0 277 -20 34 l
+@ pp_string6-0 34 -20 34 l
+@ pp_string6-0 84 -30 34 l
+@ pp_string6-1 132 -35 34 l
+@ pp_string6-1 181 -35 34 l
+@ pp_string6-1 228 -30 34 l
+@ pp_string6-1 278 -20 34 l
+@ pp_string6-1 35 -20 34 l
+@ pp_string6-1 82 -30 34 l
+@ pp_string6-2 133 -35 34 l
+@ pp_string6-2 179 -35 34 l
+@ pp_string6-2 229 -30 34 l
+@ pp_string6-2 279 -20 34 l
+@ pp_string6-2 33 -20 34 l
+@ pp_string6-2 83 -30 34 l
+@ pp_string7-0 26 -21 34 l
+@ pp_string7-0 64 -26 34 l
+@ pp_string7-0 98 -21 34 l
+@ pp_string7-1 27 -21 34 l
+@ pp_string7-1 62 -26 34 l
+@ pp_string7-1 99 -21 34 l
+@ pp_string7-2 100 -21 34 l
+@ pp_string7-2 25 -21 34 l
+@ pp_string7-2 62 -26 34 l
+@ pp_yarn0-0 0 57 58 l
+@ pp_yarn0-1 0 57 58 l
+@ pp_yarn0-2 0 57 58 l
+@ pp_yarn1-0 0 57 58 l
+@ pp_yarn1-1 0 57 58 l
+@ pp_yarn1-2 0 57 58 l
+@ pp_yarn2-0 0 57 58 l
+@ pp_yarn2-1 0 57 58 l
+@ pp_yarn2-2 0 57 58 l
+pp_barrel 214 538 27 35 13 33
+pp_bench-0 276 538 83 34 42 32
+pp_bench-1 363 538 83 34 42 32
+pp_big 240 393 56 41 28 17
+pp_boat-0 897 324 94 53 45 45
+pp_boat-1 2 393 94 53 45 44
+pp_bowl 330 579 31 16 15 14
+pp_cardbox-0 887 538 43 27 21 25
+pp_cardbox-1 300 393 56 41 27 39
+pp_catnip 245 538 27 35 13 33
+pp_chair 429 494 25 37 12 35
+pp_crates 185 393 51 48 25 46
+pp_dew-0 956 538 19 26 9 28
+pp_dew-1 979 538 19 26 9 29
+pp_dew-2 1002 538 19 26 9 30
+pp_dew-3 2 579 19 26 9 29
+pp_drawbridge 269 579 57 20 28 16
+pp_drawsun 25 579 46 25 23 26
+pp_fountain-0 461 131 103 79 51 75
+pp_fountain-1 568 131 103 79 51 75
+pp_fountain-2 675 131 103 79 51 75
+pp_fountain-3 782 131 103 79 51 75
+pp_harborbell-0 2 244 59 76 29 74
+pp_harborbell-1 65 244 59 76 29 74
+pp_harborbell-2 128 244 59 76 29 74
+pp_height 781 324 9 55 4 53
+pp_hydra0 75 579 44 25 21 25
+pp_hydra1 123 579 44 24 22 24
+pp_hydra2 171 579 45 24 22 24
+pp_ink 419 579 14 11 7 5
+pp_lamp-0 393 494 14 38 7 36
+pp_lamp-1 411 494 14 38 7 36
+pp_mill-0 176 2 78 123 39 121
+pp_mill-1 747 2 68 118 34 116
+pp_mill-2 2 2 82 125 41 123
+pp_mill-3 88 2 84 125 42 123
+pp_moon0 819 2 109 109 54 54
+pp_moon1 2 131 109 109 54 54
+pp_moon2 115 131 109 109 54 54
+pp_moon3 228 131 109 109 54 54
+pp_own 399 579 16 12 8 5
+pp_paw 437 579 14 11 7 5
+pp_pawlit 455 579 14 11 7 5
+pp_plank 473 579 70 11 35 5
+pp_post-0 476 244 33 69 8 67
+pp_post-1 513 244 33 69 8 67
+pp_post-2 550 244 36 69 8 67
+pp_post9 590 244 33 69 8 67
+pp_rack 100 393 81 53 40 51
+pp_sand 341 131 116 85 58 42
+pp_shed 319 494 70 39 35 37
+pp_shop 450 538 43 33 15 31
+pp_steps 794 324 99 55 49 53
+pp_string0-0 458 494 121 37 0 12
+pp_string0-1 583 494 121 37 0 12
+pp_string0-2 708 494 121 37 0 12
+pp_string1-0 258 2 159 122 0 120
+pp_string1-1 421 2 159 122 0 120
+pp_string1-2 584 2 159 122 0 120
+pp_string2-0 627 244 169 65 0 0
+pp_string2-1 800 244 169 65 0 0
+pp_string2-2 2 324 169 65 0 0
+pp_string3-0 833 494 102 37 0 0
+pp_string3-1 2 538 102 37 0 0
+pp_string3-2 108 538 102 37 0 0
+pp_string4-0 175 324 198 58 0 38
+pp_string4-1 377 324 198 58 0 38
+pp_string4-2 579 324 198 58 0 38
+pp_string5-0 360 393 313 40 0 0
+pp_string5-1 677 393 313 40 0 0
+pp_string5-2 2 450 313 40 0 0
+pp_string6-0 319 450 313 40 0 0
+pp_string6-1 636 450 313 40 0 0
+pp_string6-2 2 494 313 40 0 0
+pp_string7-0 497 538 126 31 0 0
+pp_string7-1 627 538 126 31 0 0
+pp_string7-2 757 538 126 31 0 0
+pp_tansy 934 538 18 27 9 25
+pp_ticket 220 579 45 22 23 11
+pp_wet 365 579 30 14 15 7
+pp_wet1 547 579 14 11 7 5
+pp_wisteria 889 131 73 77 37 75
+pp_yarn0-0 191 244 29 73 14 71
+pp_yarn0-1 224 244 28 73 14 71
+pp_yarn0-2 386 244 26 72 13 70
+pp_yarn1-0 256 244 29 73 14 71
+pp_yarn1-1 289 244 28 73 14 71
+pp_yarn1-2 416 244 26 72 13 70
+pp_yarn2-0 321 244 29 73 14 71
+pp_yarn2-1 354 244 28 73 14 71
+pp_yarn2-2 446 244 26 72 13 70
