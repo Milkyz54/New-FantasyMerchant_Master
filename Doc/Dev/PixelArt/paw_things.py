@@ -21,8 +21,12 @@ def pad(x, y, k, main, toes=None, tilt=0, n=4):
 
 def post(ring=0, bell=True):
     """One of the nine posts. ring: the bell in the middle, to the left, to the right."""
-    begin(46, 74); g = 70; solid(shape(lambda m: m.rectangle((12, g - 56, 18, g), fill=255)), WOOD, 3, boards(9, 1)); solid(shape(lambda m: m.rounded_rectangle((8, g - 60, 38, g - 54), 2, fill=255)), WOOD, 2); l([(18, g - 42), (27, g - 54)], WOOD[2], 2)
-    for s in (-1, 1): poly([(15 + s * 2 - 3, g - 59), (15 + s * 4, g - 66), (15 + s * 2 + 3, g - 59)], WOOD[4])
+    begin(46, 74); g = 70
+    if bell:                                                                            # rock of lilac and cream, but for the ninth: that one is older than sugar
+        from paw_sweets import cane, soft_ear, LILAC, PINKC; cane(15, g - 56, 15, g, 7, LILAC); l([(18, g - 42), (27, g - 54)], LILAC[1], 3); l([(18, g - 42), (27, g - 54)], LILAC[4]); cane(8, g - 57, 38, g - 57, 7, LILAC); [soft_ear(15 + s * 4, g - 59, 5, 8, LILAC, s, PINKC, thick=1) for s in (-1, 1)]
+    else:
+        solid(shape(lambda m: m.rectangle((12, g - 56, 18, g), fill=255)), WOOD, 3, boards(9, 1)); solid(shape(lambda m: m.rounded_rectangle((8, g - 60, 38, g - 54), 2, fill=255)), WOOD, 2); l([(18, g - 42), (27, g - 54)], WOOD[2], 2)
+        for s in (-1, 1): poly([(15 + s * 2 - 3, g - 59), (15 + s * 4, g - 66), (15 + s * 2 + 3, g - 59)], WOOD[4])
     if bell:
         x = 31 + (0, -3, 3)[ring]; l([(31, g - 54), (x, g - 47)], INK); solid(shape(lambda m: m.polygon([(x - 3, g - 48), (x + 3, g - 48), (x + 5, g - 38), (x + 7, g - 35), (x - 7, g - 35), (x - 5, g - 38)], fill=255)), BRASS, 4, base=3); o(x - (0, -2, 2)[ring], g - 34, 1.6, 1.6, BRASS[1]); b(x - 3, g - 46, 1, 6, BRASS[5])
     else: b(31, g - 54, 1, 5, ROPE[3]); [l([(13 + i, g - 34 - i * 2), (17 - i, g - 26 + i)], WOOD[0]) for i in range(2)]; l([(12, g - 28), (18, g - 33)], WOOD[0])
@@ -34,7 +38,7 @@ def posts():
     g = post(0, False); keep('pp_post9', 15, g)
     for i in range(3):                                                                  # the bell by which one calls the boat
         begin(60, 78); g = 74; x = 30 + (0, -3, 3)[i]
-        for a in (9, 47): solid(shape(lambda m: m.rectangle((a, g - 56, a + 5, g), fill=255)), WOOD, 3, boards(9, 2))
+        from paw_sweets import cane, BERRY; [cane(a + 3, g - 56, a + 3, g, 6, BERRY) for a in (9, 46)]
         solid(shape(lambda m: m.polygon([(2, g - 54), (12, g - 66), (48, g - 66), (58, g - 54)], fill=255)), ROOF['lilac'], 5, t.shingles(7, 5)); [poly([(a - 5, g - 64), (a + (a > 30) * 4 - 2, g - 73), (a + 5, g - 64)], ROOF['lilac'][3]) for a in (16, 44)]
         l([(30, g - 54), (x, g - 48)], INK, 2); solid(shape(lambda m: m.polygon([(x - 6, g - 48), (x + 6, g - 48), (x + 9, g - 30), (x + 13, g - 25), (x - 13, g - 25), (x - 9, g - 30)], fill=255)), BRASS, 7, base=3); o(x - (0, -3, 3)[i], g - 23, 2.6, 2.6, BRASS[1]); b(x - 5, g - 45, 2, 11, BRASS[5]); b(x + 1, g - 21, 1, 9, 'c0444c'); keep('pp_harborbell-%d' % i, 30, g)
 

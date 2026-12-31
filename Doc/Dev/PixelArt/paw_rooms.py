@@ -45,6 +45,18 @@ def planks(x, y, top, R=PLANK, high=11, wide=74, k=3.4):
     return R, v - 1.4 * (e == 0) + .45 * (e == 1) - 1.1 * (j == 0) - 1.2 * (j in (3, wide - 4) and e == high // 2)
 
 
+WAFERS = [q.split() for q in ('2e2450 4a3c78 6c5a9c 8c7abc aa9ad4 c4b6e6 dcd2f4 f2eefc', '1e3258 345484 5078a8 709cc8 92bce2 b2d4f0 d2e8fa f0f8ff', '4c3444 7a5c60 a48680 c8ac9c e2ccb8 f2e2d0 fbf2e6 ffffff')]
+def wafers(x, y, top, high=16, wide=72, k=4.0):
+    """The boards of the bell walk: wafers of lilac, blue and cream, with the small squares of wafers pressed into them."""
+    row = (y - top) // high; q = x + int(H_(row, 1) * 70); j = q % wide; e = (y - top) % high
+    return WAFERS[(q // wide + row * 2) % 3], k + (noise(x / 12, y / 5, 5) - .5) * .5 - 2.6 * (e == 0 or j == 0) + .8 * (e == 1 or j == 1) - .9 * (e == high - 1) - .55 * ((j % 8 == 0 or e == high // 2) and 2 < j < wide - 2 and 2 < e < high - 2)
+
+
+def icing(x0, x1, y):
+    """What has run over the edge of them; y(x) is the edge."""
+    for x in range(x0, x1): j = round(y(x)); t = 5 + round(2.6 * abs(math.sin(x * .16))); b(x, j - 3, 1, t + 3, 'fffaf4'); b(x, j - 4, 1, 1, '6a4450'); b(x, j + t - 1, 1, 1, 'dcc4c0'); b(x, j + t, 1, 1, '8a6470')
+
+
 def moon(x, y, r, who='purl', n=2):
     for i in range(7): q = Image.new('RGBA', kit.im.size); ImageDraw.Draw(q).ellipse((x - r - 16 + i * 3, y - r - 16 + i * 3, x + r + 16 - i * 3, y + r + 16 - i * 3), fill=(255, 236, 180, 14)); kit.im.alpha_composite(q)
     kit.d = ImageDraw.Draw(kit.im); solid(shape(lambda m: m.ellipse((x - r, y - r, x + r, y + r), fill=255)), ['c89a5c', 'dcb470', 'eccc88', 'f8dea0', 'ffecb8', 'fff6d8'], 10, plaster(6), base=3.5)
@@ -144,7 +156,7 @@ def stars(x, y, n): [b(x - (n - i) // 3, y - i, (n - i) // 3 * 2 + 1, i * 2 + 1,
 
 
 def nap_posts():
-    begin(640, 360); hz = 190; fill(lambda x, y: sky(x, y, hz, moon=(120, 70)) if y < hz else water(x, y, hz, 290, 120) if y < 286 else planks(x, y, 286, PLANK, 15, 100, 3.5)); moon(120, 70, 34, 'biscuit'); b(0, 284, 640, 3, WOOD[1]); haze([(190, 26, .5, 2)]); return kit.im
+    begin(640, 360); hz = 190; fill(lambda x, y: sky(x, y, hz, moon=(120, 70)) if y < hz else water(x, y, hz, 290, 120) if y < 286 else wafers(x, y, 286)); moon(120, 70, 34, 'biscuit'); icing(0, 640, lambda x: 285); haze([(190, 26, .5, 2)]); return kit.im
 
 
 def nap_halves():
@@ -184,10 +196,10 @@ def faraway(x0, x1, hz, seed=7, R=NIGHT, near=1.0):
 def scene_bells():
     """Wider than the screen: whoever listens goes along the bells."""
     W2 = 1120; begin(W2, 360); hz = 176; mx = 560; deck = lambda x: 268 - (x - 120) * .02
-    fill(lambda x, y: sky(x, y, hz, moon=(mx, 74)) if y < hz else water(x, y, hz, 270, mx) if y < deck(x) else planks(x, y + int((x - 120) * .02), 268, PLANK, 14, 88, 3.4)); moon(mx, 74, 36, 'purl'); faraway(70, 330, hz, 11, near=1.3); faraway(800, 1050, hz, 5, near=1.3)
+    fill(lambda x, y: sky(x, y, hz, moon=(mx, 74)) if y < hz else water(x, y, hz, 270, mx) if y < deck(x) else wafers(x, y + int((x - 120) * .02), 268)); moon(mx, 74, 36, 'purl'); faraway(70, 330, hz, 11, near=1.3); faraway(800, 1050, hz, 5, near=1.3)
     for x, k in ((300, .5), (705, .6), (1010, .45)): stand('pt_ship', x, 208 + k * 20, k)
-    haze([(178, 22, .5, 2)]); [l([(0, deck(0) + i), (W2 - 1, deck(W2 - 1) + i)], WOOD[c]) for i, c in ((0, 5), (1, 1))]
-    for x in range(20, W2, 105): solid(shape(lambda m: m.rounded_rectangle((x - 46, 244 - x * .02, x - 36, 286 - x * .02), 3, fill=255)), WOOD, 4, boards(20, x))
+    haze([(178, 22, .5, 2)]); icing(0, W2, deck); from paw_sweets import cane, ball, LEMON, BERRY
+    for x in range(20, W2, 105): cane(x - 41, 246 - x * .02, x - 41, 288 - x * .02, 8, BERRY); ball(x - 41, 242 - x * .02, 7, LEMON)
     [l([(x - 41, 252 - x * .02), (x + 8, 260 - x * .02), (x + 64, 250 - x * .02)], ROPE[c], w) for x in range(20, W2, 105) for c, w in ((1, 4), (4, 2))]
     shade(lambda x, y: (.90, .90, 1.02)); return kit.im
 

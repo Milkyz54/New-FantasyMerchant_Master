@@ -315,7 +315,7 @@ def everybody():
         for i in range(4): add(f'{n}_side-{i}', side(look, i), look); add(f'{n}_back-{i}', back(look, i), look)
         for i in range(2): add(f'{n}_sit-{i}', sit(look, i), look); add(f'{n}_sleep-{i}', sleep(look, i), look)
         for i in range(4 if stray else 0): add(f'{n}_groom-{i}', groom(look, i), look)
-        if who == 'shadow': add(n + '_jump-0', jump(look), look)
+        if who in ('shadow', 's1', 's2', 's4', 's16'): add(n + '_jump-0', jump(look), look)                 # and those who are on in the evening (paw_shows.py)
         if not stray and not town: add(n + '_scared', startled(look), look); add(n + '_glad', sit(look, 0, 'glad', 'open'), look); add(n + '_sad', sit(look, 0, 'sad' if look.eye != 'shut' else 'shut', 'sad'), look)
         add(n + '_peek', peek(look), look)
     return out
