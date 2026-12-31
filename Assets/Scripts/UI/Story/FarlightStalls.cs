@@ -58,6 +58,7 @@ namespace FantasyMerchant.UI
         {
             ResetPage();
             Stretch(Box(overlay,"Shade",Dim).rectTransform);
+            Lacquer(overlay,194,110,1532,860);
             var sheet=Frame(overlay,"Window",Skin.Window);
             At(sheet,194,110,1532,860);
             PixelUiDrag.Hang(sheet,overlay,true);

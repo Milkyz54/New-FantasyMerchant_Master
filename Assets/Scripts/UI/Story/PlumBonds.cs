@@ -83,7 +83,12 @@ namespace FantasyMerchant.UI
         private void Bond(int id)
         {
             Dialog(id,true);
-            At(Label(overlay,"Hearts",Visit.Points(id)+" / 100",38,InkGold),645,260,900,81);
+            At(Label(overlay,"Hearts",Visit.Points(id)+" / 100",38,InkGold),645,260,270,81);
+            for(int i=0;i<10;i++)
+            {
+                At(Frame(overlay,"Enamel"+i,i*10+10<=Visit.Points(id)?Skin.Gold:Skin.Well),935+i*68,271,59,50);
+                if(Visit.Points(id)>=i*10+10) At(Label(overlay,"Lit",(i+1).ToString(),28,Ink,TextAnchor.MiddleCenter),935+i*68,271,59,50);
+            }
             PressAt("Gift","Gift",627,350,1005,92,()=>PickGift(id,0),Skin.Green)
                 .interactable=Visit.CanGive(id,world.Day,false);
             for(int i=0;i<3;i++)

@@ -59,6 +59,7 @@ namespace FantasyMerchant.UI
         private void Counter(int id)
         {
             if(held) return;
+            Sounds.SoundHost.Noise(Cues[id<7?id:7],.48f);
             if(id!=7)
             {
                 room=id;
