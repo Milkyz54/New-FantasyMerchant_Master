@@ -48,6 +48,7 @@ namespace FantasyMerchant.Tests.Editor
                 switch (part[0])
                 {
                     case "talk" when value != "after": Assert.IsNotNull(PearlWords.Talk(value), $"{step.Id}: nobody knows the talk \"{value}\""); break;
+                    case "stage" when value == PearlSeat.Morning: foreach (int way in new[] { 1, 2 }) Assert.IsNotNull(PearlScene.Of(PearlSeat.After(way)), "no morning after ending " + way); break;
                     case "stage" when value != "ending": Assert.IsNotNull(PearlScene.Of(value), $"{step.Id}: no scene \"{value}\""); break;
                     case "clue": Assert.IsTrue(Enum.IsDefined(typeof(PearlClue), value), act); break;
                     case "paid" or "back": Assert.IsTrue(Enum.IsDefined(typeof(PearlDebt), value), act); break;

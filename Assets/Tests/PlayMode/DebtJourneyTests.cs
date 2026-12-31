@@ -1316,6 +1316,8 @@ namespace FantasyMerchant.Tests.PlayMode
                         var journal=Object.FindFirstObjectByType<DebtJournalPanel>();
                         typeof(DebtJournalPanel).GetMethod("MorningScene",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(journal,null);
                         Click("Next"); Click("Next"); Click("WetSlip");
+                        if(path==3) yield return Picture("SoakedReceipt");
+                        Click("Next"); Click("Next");
                         Assert.IsNotNull(GameObject.Find("Crown").GetComponent<UnityEngine.UI.Image>().sprite);
                         if(path==3) yield return Picture("SealReceipt");
                         Click("Next");
