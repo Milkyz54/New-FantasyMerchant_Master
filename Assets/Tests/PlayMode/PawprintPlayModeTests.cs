@@ -270,10 +270,12 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.AreEqual((1, 1, CrossingState.AtHarbor), (log.chapter, log.crossingsDone, log.crossing));
             yield return PlayOn(() => log.Is(PawSeen.Arrived) && !Town.Tale.Busy, "the welcome");
             Assert.IsTrue(log.Met(PawCat.Tansy) && log.Met(PawCat.Kitten));
+            Assert.AreEqual(6, Object.FindFirstObjectByType<PawBoards>().Worn, "the boards on the screen wear the harbor's frames");
             yield return Use("HarborBell", PawMap.HarborBell + new Vector2(0f, -1.1f));
             yield return PlayOn(() => Here("LakeZone"), "the way home");
             Assert.IsFalse(log.inside);
             Assert.Less(Vector2.Distance(Hero, PawPier.Ashore), 1.5f);
+            Assert.IsNull(GameObject.Find("HarborFrame"), "the harbor's frames came home with the hero");
         }
 
         // ---- the houses --------------------------------------------------------------------------------------------------------------------
@@ -316,6 +318,24 @@ namespace FantasyMerchant.Tests.PlayMode
                 Assert.AreEqual("Folk_" + one.Id, PressE("Folk_" + one.Id), one.Name);
                 yield return Until(() => PearlTalk.IsOpen, one.Name + " to speak", 5f);
                 yield return PlayOn(() => !PearlTalk.IsOpen && SeaNow.Free, one.Name);
+            }
+        }
+
+        // ---- the fair ----------------------------------------------------------------------------------------------------------------------
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheWheelAndTheCarousel_CarryTheHero_AndLetThemGoWhereTheyGotOn()
+        {
+            yield return Over(19);
+            foreach (var (name, feet) in new[] { ("RideWheel", PawMap.Wheel + new Vector2(.2f, -1f)), ("RideRound", PawMap.Carousel + new Vector2(0f, -2.2f)) })
+            {
+                yield return Use(name, feet);
+                yield return Until(() => PawFair.Riding, name, 10f);
+                Assert.IsFalse(PlayerStats.Instance.GetComponent<PlayerController>().CanMove, name + ": the hero could walk off in the air");
+                yield return Until(() => !PawFair.Riding && SeaNow.Free, name + " to stop", 90f);
+                Assert.IsTrue(PlayerStats.Instance.GetComponent<PlayerController>().CanMove, name + ": the hero cannot walk any more");
+                Assert.IsTrue(PawGround.Open(Hero, .1f), $"{name} left the hero in something at {Hero}");
+                Assert.Less(Vector2.Distance(Hero, feet), 2.5f, name);
             }
         }
 

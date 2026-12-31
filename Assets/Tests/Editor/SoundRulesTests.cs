@@ -216,7 +216,7 @@ namespace FantasyMerchant.Tests.Editor
         public void EveryAirAndEveryCallExists()
         {
             foreach (string air in SoundRules.Airs) Assert.AreEqual(SoundKind.Air, SoundTable.Find(air)?.Kind, air);
-            foreach (string scene in new[] { "Main", "CityIndoor", "ForestZone", "LakeZone", "Dungeon", "OpenSea", "Pearlmere" })
+            foreach (string scene in new[] { "Main", "CityIndoor", "ForestZone", "LakeZone", "Dungeon", "OpenSea", "Pearlmere", Pawprint.PawHarbor.Scene })
                 foreach (float hour in new[] { 12f, 23f })
                     foreach (SoundCall call in SoundRules.Calls(At(scene, hour, 1), default))
                     {

@@ -13,7 +13,7 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void EveryZone_HasAMap_AndNoRoomHas()
         {
-            foreach (string scene in new[] { "Main", "CityIndoor", "ForestZone", "LakeZone", "Dungeon", "OpenSea", "Pearlmere" }) Assert.IsTrue(MiniMapRules.HasMap(scene), scene);
+            foreach (string scene in new[] { "Main", "CityIndoor", "ForestZone", "LakeZone", "Dungeon", "OpenSea", "Pearlmere", Pawprint.PawHarbor.Scene }) Assert.IsTrue(MiniMapRules.HasMap(scene), scene);
             foreach (string scene in new[] { "ShopInterior_Seed", "Barn", "", null }) Assert.IsFalse(MiniMapRules.HasMap(scene), scene);
         }
 
@@ -23,14 +23,14 @@ namespace FantasyMerchant.Tests.Editor
             foreach (var (scene, area) in new[]
             {
                 ("Main", HomeHillLayoutRules.Area), ("ForestZone", ForestHillLayoutRules.Area), ("LakeZone", LakeHillLayoutRules.Area),
-                ("OpenSea", Sea.SeaMap.Painted), ("Pearlmere", Pearlmere.PearlMap.Painted),
+                ("OpenSea", Sea.SeaMap.Painted), ("Pearlmere", Pearlmere.PearlMap.Painted), (Pawprint.PawHarbor.Scene, Pawprint.PawMap.Painted),
             })
             {
                 Assert.IsTrue(MiniMapRules.TryZone(scene, out MiniMapRules.Zone zone));
                 var picture = Resources.Load<Texture2D>(zone.Picture);
                 Assert.IsNotNull(picture, zone.Picture);
-                // The sea and Pearlmere have a scale of their own; their pictures are as wide as the others and as high as the land asks for.
-                int high = scene is "OpenSea" or "Pearlmere" ? Mathf.RoundToInt(MiniMapRules.DotsWide * area.height / area.width) : MiniMapRules.DotsHigh;
+                // The sea, Pearlmere and Pawprint Harbor have a scale of their own; their pictures are as wide as the others and as high as the land asks for.
+                int high = scene is "OpenSea" or "Pearlmere" or Pawprint.PawHarbor.Scene ? Mathf.RoundToInt(MiniMapRules.DotsWide * area.height / area.width) : MiniMapRules.DotsHigh;
                 Assert.AreEqual(new Vector2Int(MiniMapRules.DotsWide, high), new Vector2Int(picture.width, picture.height), scene);
                 Assert.AreEqual(FilterMode.Point, picture.filterMode, scene);
                 Assert.AreEqual(area.width, zone.Land.width, .5f, scene);

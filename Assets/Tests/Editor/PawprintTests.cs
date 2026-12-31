@@ -347,6 +347,41 @@ namespace FantasyMerchant.Tests.Editor
             foreach (float hour in new[] { 16f, 19f, 21f }) Assert.LessOrEqual(PawRules.Strays(hour, air), 12);
         }
 
+        // ---- trade ------------------------------------------------------------------------------------------------------------------
+
+        [Test]
+        public void ANap_IsPaidOnce_AlsoWhenTheGameWasLoadedInBetween()
+        {
+            var sea = SeaLog.Start(Seed);
+            sea.Paw.tokens = PawRules.NapPrice + 1;
+            Assert.IsTrue(PawNaps.Pay(sea.Paw, 2));
+            Assert.AreEqual(1, sea.Paw.tokens);
+            var loaded = JsonUtility.FromJson<SeaLog>(JsonUtility.ToJson(sea.Copy())).Copy().Paw;
+            Assert.IsTrue(PawNaps.Pay(loaded, 2), "the same dream again costs nothing");
+            Assert.AreEqual(1, loaded.tokens);
+            Assert.IsFalse(PawNaps.Pay(loaded, 3), "another one has its price");
+            Assert.AreEqual(1, loaded.tokens);
+        }
+
+        [Test]
+        public void NothingOfTheHarbor_IsSoldAtHome()
+        {
+            var all = JsonUtility.FromJson<Shelf>(Resources.Load<TextAsset>("Data/HouseFurnitureData").text).furniture;
+            var ids = PawShop.Loft.Concat(PawShop.Counter).Select(one => one.Id).Concat(PawShop.Gifts).Append(PawShop.Charm).ToList();
+            Assert.AreEqual(19, ids.Distinct().Count());
+            foreach (string id in ids)
+            {
+                var thing = all.Single(one => one.id == id);
+                Assert.AreEqual(PawShop.Kind, thing.category, id + " must stay out of the furniture shop at home");
+            }
+            // For gold in the loft it costs what the counter says; what is paid in tokens or given has no price in gold.
+            foreach (var (id, price) in PawShop.Loft) Assert.AreEqual(price, all.Single(one => one.id == id).price, id);
+            foreach (string id in ids.Skip(PawShop.Loft.Length)) Assert.AreEqual(0, all.Single(one => one.id == id).price, id);
+        }
+
+        [Serializable] private sealed class Shelf { public Piece[] furniture = Array.Empty<Piece>(); }
+        [Serializable] private sealed class Piece { public string id = "", category = ""; public int price = 0; }
+
         // ---- the save ---------------------------------------------------------------------------------------------------------------
 
         [Test]

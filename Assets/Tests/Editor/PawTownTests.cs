@@ -109,7 +109,7 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void NobodyWalksIntoTheWater_OrThroughTheWall()
         {
-            foreach (var at in new[] { new Vector2(4f, 8f), PawMap.MoonOnWater, PawMap.Pool, new Vector2(20.2f, -5.2f), new Vector2(-42f, 0f), new Vector2(38f, -20f) }) Assert.IsFalse(PawGround.Open(at, .1f), $"water at {at}");
+            foreach (var at in new[] { new Vector2(4f, 8f), PawMap.MoonOnWater, PawMap.Pool, new Vector2(20.2f, -5.2f), new Vector2(-42f, 0f), new Vector2(38f, -27f) }) Assert.IsFalse(PawGround.Open(at, .1f), $"water at {at}");
             for (float x = -33f; x < PawMap.WallEnds - 3f; x += .5f)
             {
                 if (PawMap.Flights.Any(one => Mathf.Abs(x - one[0]) < one[1] * .5f + .4f)) continue;
@@ -135,7 +135,7 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void EveryDoor_LeadsIntoARoom()
         {
-            Assert.AreEqual(21, PawRooms.Houses.Count);
+            Assert.AreEqual(22, PawRooms.Houses.Count);
             CollectionAssert.AreEquivalent(PawRooms.Houses.Keys, PawMap.Doors.Select(one => one.Room).Distinct());
             foreach (var (name, room) in PawRooms.Houses)
             {
