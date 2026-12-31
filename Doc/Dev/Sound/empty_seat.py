@@ -82,6 +82,36 @@ def seat_stone():
     return d.add(Din(.10).hiss(fall(.10, .001, .05), 'pink', seed=65).low(1800), .035)
 
 
+@noise(.40, 'Water creeps through a sheet of paper')
+def seat_soak():
+    d = Din(2.2).hiss([(0, 0), (.06, .30), (.5, .16), (1.4, .12), (2.15, 0)], 'pink', seed=81).band([(0, 3400), (.6, 2300), (2.1, 1200)], .9); r = random.Random(82)
+    d.add(Din(.2).tone('sine', [(0, 620), (.05, 1180), (.16, 900)], fall(.42, .002, .09)), .02)
+    for i in range(34): t = .10 + 1.85 * (i / 34) ** .8 + r.uniform(-.02, .02); d.add(Din(.05).tone('sine', [(0, r.uniform(1100, 2300)), (.02, r.uniform(700, 1300))], fall(r.uniform(.04, .13) * (1 - t / 2.4), .001, r.uniform(.006, .016))), t)
+    return d.low([(0, 5200), (2.1, 2200)])
+
+
+@noise(.50, 'A wave comes along the side of a boat')
+def seat_hull():
+    d = Din(2.3).hiss([(0, 0), (.30, .16), (.62, .52), (.9, .22), (1.35, .30), (2.2, 0)], 'pink', seed=84).band([(0, 420), (.6, 980), (1.0, 620), (1.4, 760), (2.2, 340)], .6); r = random.Random(85)
+    d.add(Din(.5).tone('sine', [(0, 118), (.10, 92), (.4, 70)], fall(.50, .006, .24)), .56).add(Din(.4).tone('sine', [(0, 132), (.3, 88)], fall(.26, .006, .18)), 1.30)
+    for i in range(20): t = .60 + r.random() * 1.3; d.add(Din(.08).tone('sine', [(0, r.uniform(420, 900)), (.04, r.uniform(700, 1400))], fall(r.uniform(.03, .10), .002, .025)), t)
+    return d.low([(0, 1800), (.6, 3000), (2.2, 1000)])
+
+
+@noise(.42, 'Wind comes in through a door and lifts a cloth')
+def seat_draught():
+    d = Din(2.5).hiss([(0, 0), (.45, .34), (.9, .20), (1.4, .36), (2.45, 0)], 'pink', seed=87).band([(0, 520), (.5, 900), (1.0, 640), (1.45, 980), (2.4, 460)], 1.0); d.tone('sine', [(0, 330), (.5, 402), (1.0, 356), (1.5, 415), (2.4, 320)], [(0, 0), (.5, .045), (1.5, .05), (2.45, 0)], wobble=10, often=5)
+    for i, t in enumerate((.42, .60, .81, 1.38, 1.55, 1.78, 2.02)): d.add(Din(.14).hiss(fall(.30 - .03 * i, .012, .05), 'brown', seed=90 + i).band(620 + 70 * (i % 3), .8), t)
+    return d
+
+
+@noise(.44, 'Old boards move slowly down and up')
+def seat_timber():
+    d = Din(2.3); r = random.Random(95)
+    for i in range(15): t = .06 + i * .125 + r.uniform(-.03, .03); d.add(knock(.30 * (.55 + .45 * abs(1 - i / 7.5)), 128 + 9 * (i % 4), .09, 96 + i, dark=760), t)
+    d.tone('tri', [(0, 84), (.5, 101), (1.0, 92), (1.5, 106), (2.2, 80)], [(0, 0), (.15, .13), (1.0, .07), (1.4, .12), (2.25, 0)], wobble=9, often=13); return d.low([(0, 1000), (2.2, 640)])
+
+
 if __name__ == '__main__':
     for name in sys.argv[1:] or ALL:
         f, loud, what = ALL[name]; d = f(); d.level(.8, 40, 8500); d.save(str(HOME / (name + '.wav')), half=True)

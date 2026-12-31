@@ -300,3 +300,7 @@ seat_rain,noise,0.46,3.2498,Rain on the cover of a wagon
 seat_scrape,noise,0.46,0.9029,A long bench is pushed over a window sill
 seat_cup,noise,0.44,0.1851,A cup is set down on wood
 seat_stone,noise,0.48,0.1342,A chair leg touches stone
+seat_soak,noise,0.40,2.1509,Water creeps through a sheet of paper
+seat_hull,noise,0.50,2.1975,A wave comes along the side of a boat
+seat_draught,noise,0.42,2.4541,Wind comes in through a door and lifts a cloth
+seat_timber,noise,0.44,2.2514,Old boards move slowly down and up
