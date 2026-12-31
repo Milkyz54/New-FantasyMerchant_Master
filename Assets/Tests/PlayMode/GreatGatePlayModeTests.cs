@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using FantasyMerchant.Map;
 using FantasyMerchant.Player;
+using FantasyMerchant.UI;
 using FantasyMerchant.World;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -28,6 +29,13 @@ namespace FantasyMerchant.Tests.PlayMode
         public IEnumerator EveryGate_IsRaised_CanBeWalkedUpTo_AndIsSeenWhole()
         {
             LogAssert.ignoreFailingMessages = true;
+            // The world is dark until somebody has chosen a game, and whoever ran before may have left it so.
+            OnboardingSaveBridge.ResetForTests();
+            OnboardingSaveBridge.MarkEntryTitleSeen();
+            OnboardingSaveBridge.MarkEntryHeroCreated();
+            OnboardingSaveBridge.MarkEntryCharacterCreated();
+            OnboardingSaveBridge.MarkEntryStoryTold();
+            OnboardingSaveBridge.CompleteTitleSelectionForSession();
             foreach (var (scene, names) in new[]
             {
                 ("Main", new[] { "ForestZoneGate", "CommerceHubGate" }), ("ForestZone", new[] { "DungeonGate", "LakeZoneGate", "ForestExitPortal" }),
