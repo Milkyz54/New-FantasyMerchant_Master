@@ -41,15 +41,17 @@ namespace FantasyMerchant.UI
             }
             SealBack(SealPage);
         }
-        private void ReadFile()
+        private void ReadFile() => ReadFile(SealPage);
+
+        private void ReadFile(System.Action back)
         {
             SceneArt("sealFile","Lich","This archive is closed. It has been closed for four hundred years.");
-            SealBack(SealPage);
+            SealBack(back);
             ActionAt("Read","...",654,400,601,()=>
             {
                 SceneArt("sealFile","First Signature","First clerk • …RIN • Paid in name. Service ends at zero.");
                 if(book.Solved(3)) At(Label(page,"Date","You have the date. Now read what fell due.",25,Ink),611,303,662,92);
-                SealBack(SealPage);
+                SealBack(back);
             });
         }
         private void Glass()
@@ -58,7 +60,9 @@ namespace FantasyMerchant.UI
             string[] prompts={"Who signed first?","What is the book?",Seal.Called?"Do you remember it now?":"What was your name?"};
             string[] answers={"A clerk. He thought he was signing for the paper.","A book that gives you exactly what you write.",
                 Seal.Called?"Only while someone is saying it.":"I would rather not say. I would rather know."};
-            At(Icon(page,"Mirror",WorldArt.Get("sealMirror")),0,0,555,356);
+            var glass=Icon(page,"Mirror",MirrorPlates.Get(4,0));
+            At(glass,0,0,555,356);
+            StartCoroutine(MirrorPlates.Move(glass,4,-1));
             for(int n=0;n<3;n++)
             {
                 int i=n;

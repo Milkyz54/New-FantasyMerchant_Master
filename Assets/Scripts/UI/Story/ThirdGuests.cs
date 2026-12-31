@@ -25,14 +25,21 @@ namespace FantasyMerchant.UI
             "A boy and a kitten asked how to settle the account. I said: with honest trade. He laughed, and then he did not.",
             "A name is a very small house. I live in it."};
 
-        private void SceneArt(string key,string name,string line) => SceneArt(WorldArt.Get(key),name,line);
+        private void SceneArt(string key,string name,string line)
+        {
+            var art=SceneArt(WorldArt.Get(key),name,line);
+            if(key=="sealMirror")
+                StartCoroutine(MirrorPlates.Move(art,4,-1));
+        }
 
-        private void SceneArt(Sprite picture,string name,string line)
+        private UnityEngine.UI.Image SceneArt(Sprite picture,string name,string line)
         {
             Clear();
-            At(Icon(page,"Illustration",picture),4,0,584,371);
+            var art=Icon(page,"Illustration",picture);
+            At(art,4,0,584,371);
             At(Label(page,"Speaker",name,39,InkGold),618,10,650,78);
             At(Label(page,"Words",line,31,Ink),619,89,653,292);
+            return art;
         }
 
         internal void Guest(bool water, bool afterTalk=false)

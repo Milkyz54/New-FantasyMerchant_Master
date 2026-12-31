@@ -10,6 +10,11 @@ namespace FantasyMerchant.UI
 
         internal static Sprite Get(int scene,int frame)
         {
+            if(scene==3 || scene==4)
+            {
+                string id=frame==0 ? (scene==3?"thirdTea":"sealMirror") : (scene==3?"teaEcho":"sealEcho")+frame;
+                return FantasyMerchant.World.WorldArt.Get(id);
+            }
             int row = scene - 1;
             if (!Frames[row,frame])
             {

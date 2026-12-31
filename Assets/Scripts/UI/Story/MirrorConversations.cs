@@ -41,10 +41,9 @@ namespace FantasyMerchant.UI
         private void LookAgain(int scene, int answer = -1)
         {
             Clear();
-            var image = Icon(page,"ReflectionArt", scene <= 2 ? MirrorPlates.Get(scene,0) :
-                WorldArt.Get(scene == 3 ? "thirdTea" : "sealMirror"));
+            var image = Icon(page,"ReflectionArt", MirrorPlates.Get(scene,0));
             At(image, 0, 0, 550, 355);
-            if (scene <= 2) StartCoroutine(MirrorPlates.Move(image, scene, answer));
+            StartCoroutine(MirrorPlates.Move(image, scene, answer));
             if (answer < 0) SoundHost.Noise(scene == 1 ? "debt_water" : scene == 3 ? "debt_spoon" : "step_wood", .55f);
             int offset = (scene - 1) * 3;
             bool later = scene == 3 && (book.HasReply(3,0) ? book.TeaTruth : book.Solved(4));

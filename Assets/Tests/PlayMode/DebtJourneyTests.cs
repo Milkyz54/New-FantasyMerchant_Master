@@ -1018,6 +1018,12 @@ namespace FantasyMerchant.Tests.PlayMode
                 runtime.Book.Collect(DebtClue.Clerk,runtime.Day);
                 Click("JournalButton");Click("Ledger");Click("PageFour");
                 Click("File");Click("Read");yield return Picture("FirstSignature");Click("Back");
+                Click("Clues");
+                Assert.AreEqual(runtime.Book.Road.AllShops || runtime.Book.Road.Settled,GameObject.Find("PlumQuestions")!=null);
+                yield return Picture("TwelveClues");
+                Click("Evidence11");Click("Read");Click("Back");
+                Assert.NotNull(GameObject.Find("Evidence11"));
+                Click("Ledger");Click("PageFour");
                 Click("Q6");Click("Pick10");Click("Pick11");Click("Answer3");
                 Assert.True(runtime.Book.Solved(6));Assert.False(runtime.Book.Fourth.Called);
                 Click("Name");Click("Call");yield return new WaitForSecondsRealtime(1.5f);
