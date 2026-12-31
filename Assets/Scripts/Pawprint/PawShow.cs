@@ -45,7 +45,7 @@ namespace FantasyMerchant.Pawprint
         private readonly Dictionary<string, SpriteRenderer> things = new();
         private readonly List<(SpriteRenderer Picture, float Left, Vector2 Way)> notes = new();
         private SpriteRenderer light;
-        private Transform stage;
+        private Transform stage, glow;
         private float nextNote, since, cheer, quiet;
         private int sung, trick;
 
@@ -129,7 +129,8 @@ namespace FantasyMerchant.Pawprint
             foreach (var one in cast) if (one.Node != stage) Destroy(one.Node.gameObject);
             foreach (var one in house) Destroy(one.Node.gameObject);
             if (stage) Destroy(stage.gameObject);
-            stage = null;
+            if (glow) Destroy(glow.gameObject);
+            stage = glow = null;
             cast.Clear();
             house.Clear();
             things.Clear();
@@ -171,6 +172,7 @@ namespace FantasyMerchant.Pawprint
                     Thing("HoopFar", "pw_show_hoop0", 1);
                     Player("s2", 2);
                     Thing("HoopNear", "pw_show_hoop1", 3);
+                    Shine("pw_show_hoop1");
                     foreach (string who in new[] { "s0", "s9" })
                     {
                         var one = Outside(who, PawMap.Plaza + Vector2.up * 1.4f, cast);
@@ -196,6 +198,7 @@ namespace FantasyMerchant.Pawprint
                 case PawAct.Shadows:
                     Player("s15", 0, 1.6f, Boards + 1.9f);
                     Thing("Sheet", "pw_show_sheet", 1);
+                    Shine("pw_show_sheet");
                     Player("s2", 4).Picture.color = Shade;
                     Thing("Moon", "pw_show_moon", 2).color = Color.Lerp(Color.white, Lit, .1f);
                     Thing("Boat", "pw_show_boat", 3);
@@ -203,6 +206,15 @@ namespace FantasyMerchant.Pawprint
                     Thing("Waves", "pw_show_waves", 5, 0f, Boards + .32f);
                     break;
             }
+        }
+
+        // What shines lies over the evening; inside the group of the stage it would lie under it.
+        private void Shine(string art)
+        {
+            glow = new GameObject("ShowLight").transform;
+            glow.SetParent(transform, false);
+            glow.localPosition = PawMap.Stage + Vector2.up * Boards;
+            WorldGlow.With(glow.gameObject.AddComponent<SpriteRenderer>(), PawArt.Lamps(art));
         }
 
         private static int Many(int thrower) => thrower == 1 ? 5 : 3;
