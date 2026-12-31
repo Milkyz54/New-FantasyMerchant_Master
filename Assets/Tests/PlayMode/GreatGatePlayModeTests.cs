@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.Linq;
+using FantasyMerchant.Core;
 using FantasyMerchant.Map;
 using FantasyMerchant.Player;
 using FantasyMerchant.UI;
@@ -45,7 +46,9 @@ namespace FantasyMerchant.Tests.PlayMode
                 OnboardingSaveBridge.MarkEntryStoryTold();
                 OnboardingSaveBridge.CompleteTitleSelectionForSession();
                 OnboardingTitleScreenModal.Hide();
-                for (int i = 0; i < 3; i++) yield return null;
+                // It also holds the hero at the place of the save for 90 pictures; taken to a gate before that, the hero would be fetched back.
+                for (int i = 0; i < 3 || i < 120 && PlayerPositionMainLateApplyBridge.HasPendingRestore; i++) yield return null;
+                Assert.IsFalse(PlayerPositionMainLateApplyBridge.HasPendingRestore, scene + " still holds the hero");
                 Assert.IsFalse(OnboardingEntryWorldBackdropRules.ShouldHideWorld, scene + " stays dark");
                 Rigidbody2D hero = GameObject.FindGameObjectsWithTag("Player").Select(o => o.GetComponent<Rigidbody2D>()).First(b => b);
                 Camera view = Object.FindFirstObjectByType<CameraFollow2D>()?.GetComponent<Camera>();
