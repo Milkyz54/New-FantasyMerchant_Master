@@ -45,6 +45,16 @@ namespace FantasyMerchant.UI
             var close = Press(rt, "Close", "Close", Skin.Red, 32);
             At(close, 1160, 44, 220, 78);
             close.onClick.AddListener(panel.Close);
+            if (Pawprint.PawPage.Opens(Sea.SeaSaveBridge.Now.Paw))
+            {
+                var harbor = Press(rt, "Harbor", "Harbor", Skin.Blue, 32);
+                At(harbor, 884, 44, 262, 78);
+                harbor.onClick.AddListener(() =>
+                {
+                    panel.Close();
+                    Pawprint.PawPage.Show();
+                });
+            }
             for (int i = 0; i < Tabs.Length; i++)
             {
                 int index = i;

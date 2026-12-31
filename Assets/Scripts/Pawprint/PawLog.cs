@@ -56,7 +56,7 @@ namespace FantasyMerchant.Pawprint
         public int dewThisVisit;
 
         // ---- trade and trust ----
-        public int tokens, tokenValueThisVisit, bought, given, naps, brothThisVisit, snacksThisVisit;
+        public int tokens, snacks, tokenValueThisVisit, bought, given, naps, brothThisVisit, snacksThisVisit;
         public int[] trust = new int[Cats], chats = new int[Cats];
         public int giftedThisVisit;
 

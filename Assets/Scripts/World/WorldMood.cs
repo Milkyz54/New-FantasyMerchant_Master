@@ -17,7 +17,7 @@ namespace FantasyMerchant.World
         public const int Order = 400;
         private const int Motes = 34;
 
-        public enum Place { None, Outdoors, Indoors, Dungeon, Deep }
+        public enum Place { None, Outdoors, Indoors, Dungeon, Deep, Harbor }
 
         private static readonly (float hour, Color tint)[] Day =
         {
@@ -46,6 +46,7 @@ namespace FantasyMerchant.World
             "Dungeon" => Place.Dungeon,
             "Barn" => Place.Indoors,
             Pearlmere.PearlCity.Scene => Place.Deep,
+            Pawprint.PawHarbor.Scene => Place.Harbor,
             _ => scene != null && scene.StartsWith("ShopInterior_", System.StringComparison.Ordinal) ? Place.Indoors : Place.None,
         };
 
@@ -110,9 +111,10 @@ namespace FantasyMerchant.World
                 Place.Outdoors => TintAt(hour),
                 Place.Indoors => Color.Lerp(new Color(1f, .95f, .86f), new Color(.88f, .74f, .66f), DarknessAt(hour)),
                 Place.Deep => Pearlmere.PearlCity.Tint(hour),
+                Place.Harbor => Pawprint.PawHarbor.Tint(hour),
                 _ => DungeonFloorScenery.Tint,
             };
-            Darkness = place == Place.Dungeon ? .85f : place == Place.Deep ? Pearlmere.PearlCity.Dark(hour) : place == Place.Indoors ? .35f + .5f * DarknessAt(hour) : DarknessAt(hour);
+            Darkness = place == Place.Dungeon ? .85f : place == Place.Deep ? Pearlmere.PearlCity.Dark(hour) : place == Place.Harbor ? Pawprint.PawHarbor.Dark(hour) : place == Place.Indoors ? .35f + .5f * DarknessAt(hour) : DarknessAt(hour);
             var view = new Vector2(cam.orthographicSize * 2f * cam.aspect, cam.orthographicSize * 2f);
             Vector3 middle = cam.transform.position;
             var sight = new Rect((Vector2)middle - view * .5f, view);

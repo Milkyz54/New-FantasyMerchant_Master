@@ -233,6 +233,25 @@
     { "id": "TIDE_07", "nameEn": "Shark Shelf", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
     { "id": "TIDE_08", "nameEn": "Star Map", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
     { "id": "TIDE_09", "nameEn": "Coral Antlers", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
-    { "id": "TIDE_10", "nameEn": "Squid Umbrella", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false }
+    { "id": "TIDE_10", "nameEn": "Squid Umbrella", "category": "tide", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_01", "nameEn": "Fog Lantern", "category": "paw", "price": 350, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_02", "nameEn": "Harbor Bell", "category": "paw", "price": 280, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_03", "nameEn": "Net Hammock", "category": "paw", "price": 420, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_04", "nameEn": "Pawprint Rug", "category": "paw", "price": 520, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_05", "nameEn": "Driftwood Cat Tower", "category": "paw", "price": 680, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_06", "nameEn": "Nightpaw’s Ribbon", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_07", "nameEn": "Paw Frame", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_08", "nameEn": "Cat Nameplate", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_09", "nameEn": "Nine Bell Chime", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_10", "nameEn": "Tansy Pot", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_11", "nameEn": "Dry Ink Vase", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_12", "nameEn": "Paw Scale", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_13", "nameEn": "Net Curtain", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_14", "nameEn": "Second Bowl", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_15", "nameEn": "Height Ruler", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_16", "nameEn": "Tiny Oar", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_17", "nameEn": "Two-Faced Clock", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_18", "nameEn": "Sleeping Cat Lamp", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "PAW_19", "nameEn": "Paw Print Charm", "category": "paw", "price": 0, "autoLamp": false, "isTv": false, "isWardrobe": false }
   ]
 }

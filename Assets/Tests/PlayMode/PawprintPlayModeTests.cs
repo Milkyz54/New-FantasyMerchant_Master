@@ -1,0 +1,500 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using FantasyMerchant.Core;
+using FantasyMerchant.Economy;
+using FantasyMerchant.Environment;
+using FantasyMerchant.Farm;
+using FantasyMerchant.Map;
+using FantasyMerchant.Pawprint;
+using FantasyMerchant.Pearlmere;
+using FantasyMerchant.Player;
+using FantasyMerchant.Sea;
+using FantasyMerchant.UI;
+using FantasyMerchant.World;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace FantasyMerchant.Tests.PlayMode
+{
+    /// <summary>Pawprint Harbor as it is played: the ticket and the bells, every house from inside, the whole story, and the last boat.</summary>
+    public sealed class PawprintPlayModeTests
+    {
+        private const int Elapsed = 13, Purse = 1000;
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        private static readonly FieldInfo SecondsOfTheHour = typeof(GameBootstrapper).GetField("hourTickTimer", Any);
+        private SaveSystem save;
+        private GameSaveFile original;
+        private WeatherType sky;
+
+        private static PawLog Log => SeaSaveBridge.Now.Paw;
+        private static PawHarbor Town => PawHarbor.Live;
+        private static LedgerSystem Ledger => Object.FindFirstObjectByType<LedgerSystem>();
+        private static Vector2 Hero => (Vector2)PlayerStats.Instance.transform.position + WorldBodies.HeroFeet;
+        private static bool Here(string scene) => SceneManager.GetActiveScene().name == scene && !SceneCurtain.Covers;
+
+        // ---- how a test begins and ends ----------------------------------------------------------------------------------------------------
+
+        private static void Quiet()
+        {
+            OnboardingSaveBridge.CompleteTitleSelectionForSession();
+            OnboardingSaveBridge.MarkWelcomeSeen();
+            OnboardingSaveBridge.MarkCoachMarkComplete();
+            WelcomeModal.Hide();
+            OnboardingTitleScreenModal.Hide();
+        }
+
+        private static void Hour(int hour, int minute = 0)
+        {
+            foreach (var game in Object.FindObjectsByType<GameBootstrapper>(FindObjectsInactive.Include, FindObjectsSortMode.None)) SecondsOfTheHour.SetValue(game, minute * 50f / 60f);
+            foreach (var hours in Object.FindObjectsByType<TimeSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None)) hours.SetHourSilently(hour);
+            foreach (var clock in Object.FindObjectsByType<GameClock>(FindObjectsInactive.Include, FindObjectsSortMode.None)) clock.SetTime(hour, minute, clock.Day, clock.Month, clock.Year);
+        }
+
+        private IEnumerator Begin(int hour)
+        {
+            OnboardingSaveBridge.ResetForTests();
+            OnboardingSaveBridge.MarkEntryTitleSeen();
+            OnboardingSaveBridge.MarkEntryHeroCreated();
+            OnboardingSaveBridge.MarkEntryCharacterCreated();
+            OnboardingSaveBridge.MarkEntryStoryTold();
+            Quiet();
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            OnboardingTitleScreenModal.Hide();
+            for (int i = 0; i < 40; i++) yield return null;
+            save = Object.FindFirstObjectByType<SaveSystem>();
+            original = save.CaptureCurrentState();
+            save.ApplySaveFile(new GameSaveFile { currentDay = Elapsed + 1, totalGameDaysElapsed = Elapsed, gold = Purse });
+            Quiet();
+            sky = Object.FindFirstObjectByType<WeatherSystem>().CurrentWeather;
+            DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(Elapsed);
+            Hour(hour);
+            WeatherSystem.DebugForceWeatherGlobally(WeatherType.Foggy);
+            SeaSaveBridge.Now.sunsetDay = SeaSaveBridge.Day;
+            Time.captureDeltaTime = 1f / 30f;
+        }
+
+        /// <summary>In the harbor, with the story at this chapter.</summary>
+        private IEnumerator Over(int hour, Action<PawLog> more = null)
+        {
+            yield return Begin(hour);
+            var log = Log;
+            (log.unlocked, log.chapter, log.crossingsDone, log.firstRideUsed, log.inside, log.crossing) = (true, 1, 1, true, true, CrossingState.AtHarbor);
+            log.day = SeaSaveBridge.Day;
+            log.Set(PawSeen.Arrived);
+            more?.Invoke(log);
+            yield return ToTown();
+        }
+
+        private static IEnumerator ToTown()
+        {
+            ZoneSceneTeleport.LoadSceneWithSpawn(PawHarbor.Scene, PawMap.Arrival - WorldBodies.HeroFeet);
+            yield return Until(() => Here(PawHarbor.Scene) && Town && Town.Tale, "the harbor");
+            yield return Seconds(1f);
+        }
+
+        [UnityTearDown]
+        public IEnumerator Leave()
+        {
+            PearlStage.Close();
+            PearlTalk.Close();
+            PearlPanel.Shut();
+            PawWalker.End();
+            Time.captureDeltaTime = 0f;
+            Time.timeScale = 1f;
+            if (save && original != null)
+            {
+                WeatherSystem.DebugForceWeatherGlobally(sky);
+                save.ApplySaveFile(original);
+            }
+            original = null;
+            var scene = SceneManager.GetActiveScene();
+            if (scene.name is not ("Main" or "LakeZone" or PawHarbor.Scene)) yield break;
+            SceneManager.SetActiveScene(SceneManager.CreateScene("AfterPawprint" + Time.frameCount));
+            yield return SceneManager.UnloadSceneAsync(scene);
+        }
+
+        private static IEnumerator Seconds(float s)
+        {
+            for (float t = 0f; t < s; t += Mathf.Max(Time.deltaTime, .01f)) yield return null;
+        }
+
+        private static IEnumerator Until(Func<bool> done, string what, float patience = 40f)
+        {
+            float from = Time.realtimeSinceStartup;
+            while (!done())
+            {
+                Assert.Less(Time.realtimeSinceStartup - from, patience, $"waited for {what} in {SceneManager.GetActiveScene().name}, chapter {Log.chapter}, task {PawStory.Now(Log)}, talk {PearlTalk.IsOpen}, stage {PearlStage.IsOpen}, panel {PearlPanel.IsOpen}, telling {(Town ? Town.Telling : false)}, free {SeaNow.Free}, hero {Hero}");
+                yield return null;
+            }
+        }
+
+        // ---- somebody who plays ------------------------------------------------------------------------------------------------------------
+
+        private static void Stand(Vector2 feet) => ZoneSceneTeleport.ApplyToPlayer(PlayerStats.Instance.gameObject, feet - WorldBodies.HeroFeet);
+
+        /// <summary>What the E key does here and now: the game's own choice among everything near the hero.</summary>
+        private static string PressE(string only)
+        {
+            var choice = typeof(InteractionManager).GetMethod("PickClosest", Any)!.Invoke(InteractionManager.Instance, new object[] { PlayerStats.Instance.transform.position });
+            if (choice == null) return null;
+            var owner = (MonoBehaviour)choice.GetType().GetField("owner", Any)!.GetValue(choice);
+            string name = owner.name == "Talk" ? owner.transform.parent.name : owner.name;
+            if (only == name) ((Action)choice.GetType().GetField("onInteract", Any)!.GetValue(choice))();
+            return name;
+        }
+
+        private static IEnumerator Use(string name, Vector2 feet)
+        {
+            Stand(feet);
+            yield return Until(() => SeaNow.Free && Object.FindObjectsByType<SeaSpot>(FindObjectsSortMode.None).Any(one => one.name == name && one.Near), name, 15f);
+            yield return Seconds(.1f);
+            Assert.AreEqual(name, PressE(name), "E does something else there");
+        }
+
+        private static Vector2 Free(Vector2 at)
+        {
+            foreach (var step in new Vector2[] { new(0f, -.9f), new(.9f, -.4f), new(-.9f, -.4f), new(1.2f, .3f), new(-1.2f, .3f), new(0f, 1f) }) if (PawLand.Own.Open(at + step, .3f)) return at + step;
+            return at + new Vector2(0f, -.9f);
+        }
+
+        private static IEnumerator TalkTo(string who)
+        {
+            TownFolk one = null;
+            yield return Until(() => (one = Town.Who(who)) != null, who, 10f);
+            float from = Time.realtimeSinceStartup;
+            while (!one.Picture.enabled || !one.Spot.Near)
+            {
+                if (!one.Picture.enabled) break;                                    // asleep somewhere high: E is for the place below
+                if (!one.Moves && Vector2.Distance(Hero, one.At) > 1.6f) Stand(Free(one.At));
+                Assert.Less(Time.realtimeSinceStartup - from, 20f, $"{who} cannot be talked to: at {one.At} of {one.Home}, on the way {one.Moves}, hero {Hero}, chapter {Log.chapter}, task {PawStory.Now(Log)}");
+                yield return null;
+            }
+            if (!one.Picture.enabled) yield return Use("Bed_" + who, Free(one.At));
+            else Assert.AreEqual("Folk_" + who, PressE("Folk_" + who), $"beside {who} E talks to somebody else");
+            yield return null;
+        }
+
+        /// <summary>Reads on, answers with the first answer, goes home from panels, walks where a shadow is to walk, until this is so.</summary>
+        private static IEnumerator PlayOn(Func<bool> done, string what, int answer = 0, int ending = 1, float patience = 150f)
+        {
+            float from = Time.realtimeSinceStartup;
+            PawPanel over = null;
+            while (!done())
+            {
+                Assert.Less(Time.realtimeSinceStartup - from, patience, $"waited for {what} in {SceneManager.GetActiveScene().name}, chapter {Log.chapter}, task {PawStory.Now(Log)}, at {Log.at}, talk {PearlTalk.IsOpen}, said {SeaTalk.Shown}, free {SeaNow.Free}, hour {SeaNow.Hour}, stage {PearlStage.IsOpen}, panel {PearlPanel.Now<PawPanel>()}, walker {(PawWalker.Live ? PawWalker.Live.At.ToString() : "-")}");
+                NobodyInAWall();
+                if (PearlStage.IsOpen)
+                {
+                    if (PearlStage.Age < PearlStage.Length - .1f) PearlStage.Jump(PearlStage.Length - .05f);
+                }
+                else if (SeaTalk.IsOpen) SeaTalk.Press();
+                else if (PearlTalk.IsOpen)
+                {
+                    if (PearlTalk.Choices > 0) PearlTalk.Choose(Mathf.Min(answer, PearlTalk.Choices - 1));
+                    else PearlTalk.Press();
+                }
+                else if (PearlPanel.Now<PawChoice>() is { } choice)
+                {
+                    if (over != choice) choice.Pick(ending);
+                    else choice.Accept();
+                    over = choice;
+                }
+                else if (PearlPanel.Now<PawBoard>()) PawBoard.Take(true);
+                else if (PearlPanel.Now<PawBells>() is { } bells)
+                {
+                    if (Log.Listening) bells.Go(Log.bellDirection);
+                }
+                else if (PearlPanel.Now<PawVisit>()) PearlPanel.Shut();
+                else if (PawWalker.Live) Follow(PawWalker.Live);
+                yield return null;
+            }
+        }
+
+        // Whoever walks as a shadow or in a dream goes to what glows, and presses E there.
+        private static void Follow(PawWalker walker)
+        {
+            if (walker.Dreams && PawDreamPlayer.Push(walker)) return;
+            var open = walker.Spots.Where(one => one.Open == null || one.Open()).ToList();
+            if (open.Count == 0) return;
+            var goal = open[0];
+            if (walker.Near == goal) { walker.Press(); return; }
+            var way = PawLand.Own.Ways.Find(walker.At, goal.At);
+            Vector2 next = way.FirstOrDefault(one => (one - walker.At).sqrMagnitude > .04f);
+            if (next == default) next = goal.At;
+            walker.Walk(1f / 30f, (next - walker.At).normalized);
+        }
+
+        private static void NobodyInAWall()
+        {
+            if (!Town) return;
+            foreach (var one in Town.Everybody)
+                if (one.Picture.enabled && one.gameObject.activeSelf) Assert.IsTrue(PawLand.Own.Open(one.At, 0f), $"{one.Id} stands in something at {one.At}");
+        }
+
+        private static IEnumerator Settle(string what, int answer = 0, int ending = 1) => PlayOn(() => !Town.Tale.Busy && !Town.Telling && !PearlPanel.IsOpen && !PearlTalk.IsOpen, what, answer, ending);
+
+        // ---- the first crossing ------------------------------------------------------------------------------------------------------------
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator TheFirstTicket_TheBells_AndTheHarbor()
+        {
+            yield return Begin(8);
+            var log = Log;
+            log.unlocked = true;
+            ZoneSceneTeleport.LoadSceneWithSpawn("LakeZone", PawPier.FirstPlank - WorldBodies.HeroFeet);
+            yield return Until(() => Here("LakeZone") && Object.FindFirstObjectByType<PawPier>(), "the lake");
+            WeatherSystem.DebugForceWeatherGlobally(WeatherType.Foggy);
+            Hour(8);
+            yield return Until(() => log.crossing == CrossingState.PrintAtDoor, "the prints", 20f);
+            yield return Use("Prints", PawPier.FirstPlank);
+            Assert.AreEqual(CrossingState.TicketHeld, log.crossing);
+            var pier = Object.FindFirstObjectByType<PawPier>();
+            yield return PlayOn(() => !pier.Busy && log.Is(PawSeen.Printed) && SeaNow.Free, "the ticket");
+            Hour(14);
+            Stand(PawPier.Lamp + new Vector2(0f, -.9f));
+            yield return Seconds(1f);
+            Assert.IsFalse(Object.FindObjectsByType<SeaSpot>(FindObjectsSortMode.None).Any(one => one.name == "PutOut" && one.Near), "the boat comes before three");
+            Hour(15);
+            int gold = Ledger.Gold;
+            yield return Use("PutOut", PawPier.Lamp + new Vector2(0f, -.9f));
+            yield return PlayOn(() => Here(PawHarbor.Scene) && Town, "the way over");
+            Assert.AreEqual(gold, Ledger.Gold, "the first ride is free");
+            Assert.AreEqual((1, 1, CrossingState.AtHarbor), (log.chapter, log.crossingsDone, log.crossing));
+            yield return PlayOn(() => log.Is(PawSeen.Arrived) && !Town.Tale.Busy, "the welcome");
+            Assert.IsTrue(log.Met(PawCat.Tansy) && log.Met(PawCat.Kitten));
+            yield return Use("HarborBell", PawMap.HarborBell + new Vector2(0f, -1.1f));
+            yield return PlayOn(() => Here("LakeZone"), "the way home");
+            Assert.IsFalse(log.inside);
+            Assert.Less(Vector2.Distance(Hero, PawPier.Ashore), 1.5f);
+        }
+
+        // ---- the houses --------------------------------------------------------------------------------------------------------------------
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator EveryHouse_CanBeEnteredAndLeft()
+        {
+            yield return Over(18, log => log.chapter = 4);
+            foreach (var one in PawMap.Doors)
+            {
+                var door = one;
+                yield return Use(door.Room == "tally" ? "TallyDoor" : "Door" + door.House, door.At + new Vector2(0f, -.25f));
+                yield return Until(() => Town.Room != null && !Town.Telling && SeaNow.Free, "the room " + door.Room, 15f);
+                Assert.AreEqual(door.Room, Town.Room.Name);
+                Assert.IsTrue(Town.Room.View.Contains(Hero), door.Room);
+                Assert.IsTrue(Camera.main.transform.position.y > 60f, "the eye stayed in the street");
+                yield return Use("WayOut_" + door.Room, Town.Room.Door);
+                yield return Until(() => Town.Room == null && !Town.Telling && SeaNow.Free, "the street before " + door.Room, 15f);
+                Assert.Less(Vector2.Distance(Hero, door.At), 1.2f, door.Room);
+                Assert.IsTrue(PawGround.Open(Hero, .1f), $"in a wall before {door.Room} at {Hero}");
+            }
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator WallsAndWater_StopTheHero_AndNeighboursTalk()
+        {
+            yield return Over(18);
+            // From dry ground to the water, to the wall of the terrace, into a house: something hard lies between.
+            foreach (var (from, to, what) in new[] { (PawMap.Arrival, new Vector2(-1f, -12f), "the water of the bay"), (new Vector2(-24f, 8.4f), new Vector2(-24f, 13.6f), "the wall"), (new Vector2(-22.6f, -.6f), new Vector2(-22.6f, 5f), "the Tally House"),
+                         (new Vector2(18.2f, -5.2f), new Vector2(20.2f, -5.2f), "the brook"), (new Vector2(18.6f, -2.6f), PawMap.Pool, "the pool"), (new Vector2(7.9f, -.4f), new Vector2(7.9f, 2.4f), "the cupcake") })
+                Assert.IsTrue(Physics2D.LinecastAll(from - WorldBodies.HeroFeet, to - WorldBodies.HeroFeet).Any(hit => hit.collider.CompareTag(WorldMovementTagDefinitions.Solid) && !hit.collider.isTrigger), what);
+            foreach (var one in PawNeighbours.All)
+            {
+                var folk = GameObject.Find("Folk_" + one.Id).GetComponent<TownFolk>();
+                yield return Until(() =>
+                {
+                    if (!folk.Moves && Vector2.Distance(Hero, folk.At) > 1.6f) Stand(Free(folk.At));
+                    return folk.Spot.Near;
+                }, one.Name, 20f);
+                Assert.AreEqual("Folk_" + one.Id, PressE("Folk_" + one.Id), one.Name);
+                yield return Until(() => PearlTalk.IsOpen, one.Name + " to speak", 5f);
+                yield return PlayOn(() => !PearlTalk.IsOpen && SeaNow.Free, one.Name);
+            }
+        }
+
+        // ---- the whole story ---------------------------------------------------------------------------------------------------------------
+
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator TheWholeStory_UntilHeSaysHisName()
+        {
+            yield return Over(18);
+            for (int step = 0; step < 90 && !Log.finalSeen; step++)
+            {
+                var task = PawStory.Now(Log);
+                int chapter = Log.chapter;
+                var log = Log;
+                if (task == PawTask.None)
+                {
+                    Assert.Less(log.chapter, PawLog.Chapters, "the story stands still at the end");
+                    // The next evening: home, and back with the next boat.
+                    (log.crossingsDone, log.dewThisVisit) = (log.crossingsDone + 1, 0);
+                    log.askedDay = new int[PawLog.Questions];
+                    yield return ToTown();
+                    continue;
+                }
+                switch (task)
+                {
+                    case PawTask.Meet:
+                        foreach (string who in new[] { PawPeople.Biscuit, PawPeople.Purl, PawPeople.Kettle, PawPeople.Oar, PawPeople.Sal })
+                        {
+                            yield return TalkTo(who);
+                            yield return Settle("hello from " + who);
+                        }
+                        break;
+                    case PawTask.Bells:
+                        yield return Use("NinthBell", PawMap.NinthBell + new Vector2(0f, -.7f));
+                        yield return Settle("the bells");
+                        break;
+                    case PawTask.Doors:
+                        foreach (int which in PawStory.Printed)
+                        {
+                            yield return Use("Print" + which, PawMap.Houses[which].At + new Vector2(0f, -.7f));
+                            yield return Settle("the doors");
+                        }
+                        break;
+                    case PawTask.Dew:
+                    case PawTask.Join:
+                        int pair = chapter == 1 ? 0 : chapter - 2;
+                        foreach (int drop in new[] { pair * 2 + 1, pair * 2 + 2 }) if (!PawDew.Holds(log, drop)) Assert.IsTrue(PawDew.Take(log, drop), $"no room for word {drop}");
+                        PawPage.Show();
+                        yield return null;
+                        var page = PearlPanel.Now<PawPage>();
+                        Assert.NotNull(page);
+                        page.Hold(pair * 2 + 1);
+                        page.Hold(pair * 2 + 2);
+                        PearlPanel.Shut();
+                        Assert.IsTrue(PawDew.Known(log, pair), "the two words do not join");
+                        yield return Seconds(.2f);
+                        break;
+                    case PawTask.Bye: case PawTask.Shop: case PawTask.Same: case PawTask.Final: yield return TalkTo(PawPeople.Kitten); yield return Settle(task.ToString()); break;
+                    case PawTask.Smudge: case PawTask.WalkA: case PawTask.SmudgeAgain: case PawTask.WalkB:
+                        if (SeaNow.Hour < 19f) { Hour(19); yield return Seconds(1.5f); }
+                        yield return TalkTo(PawPeople.Smudge);
+                        yield return Settle(task.ToString());
+                        break;
+                    case PawTask.Register:
+                        // She takes one in with her, and there lies the book.
+                        yield return TalkTo(PawPeople.Tansy);
+                        yield return Until(() => Town.Inside && !Town.Telling && SeaNow.Free, "the Tally House", 15f);
+                        yield return Use("Register", PawRooms.Register + new Vector2(0f, -.9f));
+                        yield return Settle("the Landing Register");
+                        break;
+                    case PawTask.TansyTold: case PawTask.Circle: case PawTask.Dream: case PawTask.Choose: case PawTask.Later: yield return TalkTo(PawPeople.Tansy); yield return Settle(task.ToString()); break;
+                    case PawTask.Drawer:
+                        if (!Town.Inside)
+                        {
+                            yield return Use("TallyDoor", PawMap.Doors[0].At + new Vector2(0f, -.25f));
+                            yield return Until(() => Town.Inside && !Town.Telling && SeaNow.Free, "the Tally House", 15f);
+                        }
+                        yield return Use("Drawer", PawRooms.Drawer + new Vector2(0f, -.8f));
+                        yield return Settle("the drawer");
+                        yield return Use("WayOut_tally", PawRooms.Tally.Door);
+                        yield return Until(() => Town.Room == null && !Town.Telling && SeaNow.Free, "the street", 15f);
+                        break;
+                    case PawTask.Twins: yield return TalkTo(log.Is(PawSeen.Sal) ? PawPeople.Pepper : PawPeople.Sal); yield return Settle("the twins"); break;
+                    case PawTask.Thimble: yield return TalkTo(PawPeople.Thimble); yield return Settle("Thimble"); break;
+                    case PawTask.OarBook: case PawTask.OarWays: yield return TalkTo(PawPeople.Oar); yield return Settle("Oar"); break;
+                    case PawTask.AskOne: case PawTask.AskTwo: case PawTask.AskThree:
+                        int question = task == PawTask.AskOne ? 0 : task == PawTask.AskTwo ? 1 : 2;
+                        Assert.IsTrue(PawPage.Knows(question), "the clues are not there: " + question);
+                        PawPage.Show(PawPage.Tab.Clues);
+                        yield return null;
+                        page = PearlPanel.Now<PawPage>();
+                        page.Begin(question);
+                        page.Pick(PawWords.Keys[question].One);
+                        page.Pick(PawWords.Keys[question].Other);
+                        page.Say(PawWords.Keys[question].Answer);
+                        page.Try();
+                        PearlPanel.Shut();
+                        Assert.IsTrue(log.Solved(question), "the right answer is not taken");
+                        yield return Seconds(.2f);
+                        break;
+                    default: Assert.Fail("nobody knows what to do with " + task); break;
+                }
+                Assert.IsTrue(Log.finalSeen || PawStory.Now(Log) != task || Log.chapter != chapter || task is PawTask.Twins or PawTask.Dream, $"{task} in chapter {chapter} does not go on");
+            }
+            Assert.IsTrue(Log.finalSeen && Log.nibNamed && Log.charmGiven);
+            Assert.AreEqual((PawEnding.Choose, PawLog.Chapters), (Log.ending, Log.chapter));
+            Assert.AreEqual(63, Log.clues, "not every clue was found");
+            // He is called by it from now on, and a save keeps all of it.
+            yield return Seconds(.5f);
+            Assert.AreEqual(PawWords.Nib, PawPeople.Called(PawPeople.Kitten));
+            string kept = JsonUtility.ToJson(Log);
+            save.SaveGame();
+            Assert.AreEqual(kept, JsonUtility.ToJson(SeaSaveBridge.Now.Paw));
+        }
+
+        // ---- the last boat -----------------------------------------------------------------------------------------------------------------
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheLastBoat_BringsEverybodyHome_AlsoOutOfAHouse()
+        {
+            yield return Over(22);
+            yield return Use("Door20", PawMap.Doors.First(one => one.House == 20).At + new Vector2(0f, -.25f));
+            yield return Until(() => Town.Room != null && !Town.Telling && SeaNow.Free, "the cupcake", 15f);
+            Hour(23);
+            yield return PlayOn(() => Here("LakeZone"), "the last boat");
+            yield return Seconds(1f);
+            Assert.IsFalse(Log.inside);
+            Assert.AreEqual(CrossingState.Returned, Log.crossing);
+            Assert.Less(Vector2.Distance(Hero, PawPier.Ashore), 1.5f);
+        }
+    }
+
+    /// <summary>Pushes the boxes of the dream under the bell, as somebody would who has understood it: the first along its row, the others along their own rows and then up.</summary>
+    internal static class PawDreamPlayer
+    {
+        private const float Net = .2f, Behind = 1.05f, Below = .95f;
+
+        /// <summary>One step of it. False when there is nothing to push, now or any more.</summary>
+        public static bool Push(PawWalker walker)
+        {
+            var stage = GameObject.Find("DreamOne");
+            if (!stage || walker.Waits) return false;
+            var room = PawRooms.Dream[0];
+            var boxes = stage.transform.Cast<Transform>().Where(one => one.name == "Box").Select(one => (Vector2)one.localPosition - room.Middle).ToArray();
+            Vector2 feet = walker.At - room.Middle;
+            for (int i = 0; i < boxes.Length; i++)
+            {
+                Vector2 mark = PawDream.Marks[i], box = boxes[i], way = mark - box;
+                if (Mathf.Abs(way.x) < .05f && way.y > -1.2f && way.y < .05f) continue;                         // it lies on its mark, or stands above it as a step
+                bool along = i == 0 || way.x > .25f;
+                Vector2 at = box + (along ? new Vector2(-Behind, 0f) : new Vector2(0f, -Below)), by = along ? Vector2.right : Vector2.up;
+                bool behind = along ? feet.x < box.x - .9f && Mathf.Abs(feet.y - box.y) < .25f : feet.y < box.y - .75f && Mathf.Abs(feet.x - box.x) < .25f;
+                walker.Walk(1f / 30f, behind ? by : Towards(feet, at, boxes, room));
+                return true;
+            }
+            return false;
+        }
+
+        // Around the boxes, never against one.
+        private static Vector2 Towards(Vector2 from, Vector2 to, Vector2[] boxes, PawRoom room)
+        {
+            bool Open(Vector2 at) => room.Floor(at + room.Middle, .3f) && boxes.All(box => Mathf.Abs(at.x - box.x) >= .94f || Mathf.Abs(at.y - box.y) >= .8f);
+            var start = Vector2Int.RoundToInt(to / Net);
+            var next = new Dictionary<Vector2Int, Vector2Int> { [start] = start };
+            var open = new Queue<Vector2Int>(next.Keys);
+            while (open.Count > 0)
+            {
+                var one = open.Dequeue();
+                if (((Vector2)one * Net - from).sqrMagnitude < Net * Net) return ((next[one] == one ? to : (Vector2)next[one] * Net) - from).normalized;
+                foreach (var step in new[] { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down })
+                {
+                    var there = one + step;
+                    if (next.ContainsKey(there) || !Open((Vector2)there * Net)) continue;
+                    next[there] = one;
+                    open.Enqueue(there);
+                }
+            }
+            return (to - from).normalized;
+        }
+    }
+}
+#endif

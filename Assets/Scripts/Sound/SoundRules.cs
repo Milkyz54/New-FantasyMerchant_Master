@@ -56,7 +56,7 @@ namespace FantasyMerchant.Sounds
         public const string ShopPrefix = "ShopInterior_";
         public const float Evening = 19f, Morning = 6f;
 
-        public static readonly string[] Airs = { "mist_air", "flood_street", "wind", "leaves", "falls", "brook", "waves", "rain", "rain_hard", "storm", "snow", "crickets", "cave", "fire", "sea_waves", "sea_gale", "deep_air" };
+        public static readonly string[] Airs = { "mist_air", "flood_street", "wind", "leaves", "falls", "brook", "waves", "rain", "rain_hard", "storm", "snow", "crickets", "cave", "fire", "sea_waves", "sea_gale", "deep_air", "paw_still" };
 
         public static bool IsNight(float hour) => hour >= Evening || hour < Morning;
 
@@ -77,6 +77,7 @@ namespace FantasyMerchant.Sounds
                 "OpenSea" when now.Part == "fleet" => "fleet",
                 "LakeZone" or "OpenSea" => "lake",
                 "Plumhollow" => now.Night ? "market_night" : "market_day",
+                "PawprintHarbor" => now.Part == "dream" ? "paw_dream" : "paw_town",
                 "Barn" => now.Night ? "home_night" : "barn",
                 "Dungeon" => Floor(now.Floor),
                 "Pearlmere" => now.Part switch { "hall" => "pearl_hall", "old" => "pearl_old", "grey" => "pearl_grey", "day" => "pearl_day", "night" => "pearl_night", _ => now.Night ? "pearl_night" : "pearl_day" },
@@ -107,6 +108,7 @@ namespace FantasyMerchant.Sounds
         public static float Air(string id, in SoundScene now, in SoundAround near)
         {
             if (now.Told || now.Name == null) return 0f;
+            if (now.Name == "PawprintHarbor") return id switch { "paw_still" => now.Part == null ? 1f : .3f, "falls" => .7f * near.Falls, "fire" => now.Part == "hearth" ? .55f : 0f, _ => 0f };
             if (now.Name == "Pearlmere") return id == "deep_air" ? now.Part == "hall" ? .45f : 1f : 0f;
             if (now.Dungeon)
                 return id switch

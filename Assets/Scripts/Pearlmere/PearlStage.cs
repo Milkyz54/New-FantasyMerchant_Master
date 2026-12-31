@@ -260,7 +260,7 @@ namespace FantasyMerchant.Pearlmere
             PearlScene scene = id switch
             {
                 "song" => new SongScene(), "dive" => new DiveScene(), "down" => new StairScene(true), "up" => new StairScene(false), "gate" => new GateScene(), "eye" => new EyeScene(), "page" => new PageScene(),
-                "rise" => new RiseScene(), "home" => new HomeScene(), "lullaby" => new LullabyScene(), "loaf" => new LoafScene(), _ => SeaTales.Of(id),
+                "rise" => new RiseScene(), "home" => new HomeScene(), "lullaby" => new LullabyScene(), "loaf" => new LoafScene(), _ => SeaTales.Of(id) ?? Pawprint.PawScenes.Of(id),
             };
             if (scene != null) scene.Id = id;
             return scene;
