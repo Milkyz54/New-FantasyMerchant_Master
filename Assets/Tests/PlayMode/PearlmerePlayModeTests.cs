@@ -1272,7 +1272,8 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             yield return Down("r5_waking", new Vector2(0f, -8f), hour: 17, more: log => (log.paid, log.back, log.clues) = (7, 7, 31));
             static int InTheHouse(string id) => HouseDecorationSystem.Instance.CopyVirtualInventory().TryGetValue(id, out int n) ? n : 0;
-            // The house keeps its things outside of the save file, so what an earlier test has given is still in it.
+            // The house keeps its things outside of the save file: what an earlier test has given is still in it, and what this one gives is taken out again.
+            var had = HouseDecorationSystem.Instance.CopyVirtualInventory();
             var (bells, shells) = (InTheHouse(PearlMarket.Bell), InTheHouse(PearlMarket.Shell));
             var presents = (ending == 1 ? 1 : 0, ending == 2 ? 1 : 0);
             (int, int) Given() => (InTheHouse(PearlMarket.Bell) - bells, InTheHouse(PearlMarket.Shell) - shells);
@@ -1315,6 +1316,7 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.AreEqual(Purse, Ledger.Gold);
             Assert.IsNull(City.Tale.Now, "the story begins again after loading");
             Assert.IsFalse(PearlStage.IsOpen || City.Tale.Busy);
+            HouseDecorationSystem.Instance.ReplaceVirtualInventoryFromSave(had);
         }
 
         /// <summary>On the way to the song the fish beside the boat turn away, once, and the song is where it was.</summary>
@@ -1329,14 +1331,18 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Seconds(.5f);
             Assert.IsFalse(PearlStage.IsOpen, "from the other end of the sea");
             string before = JsonUtility.ToJson(Log);
-            at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 33f));
+            // Halfway across the sea it would come between the captain and his way home, or before the sunset.
+            at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 34f));
+            yield return Seconds(1f);
+            Assert.IsFalse(PearlStage.IsOpen, "too far from the song");
+            at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 30f));
             yield return Until(() => PearlStage.Scene == PearlSeat.Shoal, "the shoal", 20f);
             Assert.AreEqual(before, JsonUtility.ToJson(Log));
             yield return PlayOn(() => !PearlStage.IsOpen, "the end of it");
             Assert.AreEqual(before, JsonUtility.ToJson(Log));
             at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 60f));
             yield return Seconds(.5f);
-            at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 33f));
+            at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 30f));
             yield return Seconds(1.5f);
             Assert.IsFalse(PearlStage.IsOpen, "it turns a second time");
             at.SetValue(SeaVoyage.Live, PearlShoal.Rock + new Vector2(-2f, 10f));

@@ -152,7 +152,7 @@ namespace FantasyMerchant.Pearlmere
     /// <summary>Nerissa on the rocks of Mermaid Shoal, on the evenings on which the song is heard.</summary>
     public sealed class PearlShoal : MonoBehaviour
     {
-        private const float Hears = 26f, Reaches = 17f, Seat = 1.35f;
+        private const float Hears = 26f, Reaches = 17f, Seat = 1.35f, Turns = 6f;       // the shoal turns only this little way before the song
         private SeaVoyage voyage;
         private GameObject song;
         private SpriteRenderer rock, singer, shine;
@@ -200,7 +200,7 @@ namespace FantasyMerchant.Pearlmere
                 notes[i].transform.localPosition = Rock + new Vector2((singer.flipX ? -1f : 1f) * (.6f + k * 2.6f) + .2f * Mathf.Sin(k * 9f + i), Seat + 1.7f + k * 2.2f);
                 notes[i].color = new Color(1f, 1f, 1f, Mathf.Clamp01(Mathf.Min(k * 6f, (1f - k) * 3f)));
             }
-            if (Sings && far > Hears && far < Hears + 14f && !voyage.Telling && !busy && SeaNow.Free && SeaTalk.Line == null && PearlSeat.Turns(log)) PearlStage.Show(PearlSeat.Shoal, null);
+            if (Sings && far > Hears && far < Hears + Turns && !voyage.Telling && !busy && SeaNow.Free && SeaTalk.Line == null && PearlSeat.Turns(log)) PearlStage.Show(PearlSeat.Shoal, null);
             if (!Sings || far > Hears || voyage.Telling || busy || !SeaNow.Free) return;
             if (Time.time > next)
             {
