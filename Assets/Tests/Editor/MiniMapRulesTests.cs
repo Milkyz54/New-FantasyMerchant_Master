@@ -23,7 +23,7 @@ namespace FantasyMerchant.Tests.Editor
             foreach (var (scene, area) in new[]
             {
                 ("Main", HomeHillLayoutRules.Area), ("ForestZone", ForestHillLayoutRules.Area), ("LakeZone", LakeHillLayoutRules.Area),
-                ("OpenSea", Sea.SeaMap.Painted), ("Pearlmere", Pearlmere.PearlMap.Painted), (Pawprint.PawHarbor.Scene, Pawprint.PawMap.Painted),
+                ("OpenSea", Sea.SeaMap.Painted), ("Pearlmere", Pearlmere.PearlMap.Painted), (Pawprint.PawHarbor.Scene, Pawprint.PawMap.Charted),
             })
             {
                 Assert.IsTrue(MiniMapRules.TryZone(scene, out MiniMapRules.Zone zone));

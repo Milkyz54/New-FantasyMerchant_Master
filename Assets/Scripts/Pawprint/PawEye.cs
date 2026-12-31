@@ -1,5 +1,4 @@
 using FantasyMerchant.Player;
-using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.Pawprint
@@ -53,7 +52,6 @@ namespace FantasyMerchant.Pawprint
             {
                 view.orthographicSize = Mathf.Min(inside.height * .5f, inside.width * .5f / view.aspect);
                 view.transform.position = new Vector3(inside.center.x, inside.center.y, depth);
-                WorldMood.Cover(view);
                 return;
             }
             float half = view.orthographicSize;
@@ -63,7 +61,6 @@ namespace FantasyMerchant.Pawprint
             // The hero is followed closely, as everywhere; only what is looked at is glided to.
             at = Vector2.SmoothDamp(at, to, ref speed, Look.HasValue || Whom || (to - at).sqrMagnitude > 9f ? Glide : .06f, 1e8f, Mathf.Min(Time.unscaledDeltaTime, .05f));
             view.transform.position = new Vector3(at.x, at.y, depth);
-            WorldMood.Cover(view);
         }
     }
 }
