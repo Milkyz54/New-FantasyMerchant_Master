@@ -339,7 +339,8 @@ def bench(rain):
         im.alpha_composite(lay_)
         for i in range(74):                                                # where a drop breaks
             x, y = q.uniform(4, 476), q.choice((q.uniform(97, 126), q.uniform(145, 157), q.uniform(233, 248), q.uniform(98, 126))); b(x, y, 1, 1, 'f0f8ff'); b(x - 2, y + 1, 1, 1, 'a8c0e4'); b(x + 2, y + 1, 1, 1, 'a8c0e4'); i % 3 == 0 and b(x - 1, y - 2, 1, 1, 'd0e0f8')
-        for x in range(4, W, 23): b(x + x % 7, 70, 2, 2, 'c8dcf4'); b(x + x % 7, 72, 1, 1, 'f4fcff')
+        for x in range(4, W, 23):                                          # what hangs under the rail, where nobody sits in front of it
+            if who.getpixel((x + x % 7, 70))[3] == 0: b(x + x % 7, 70, 2, 2, 'c8dcf4'); b(x + x % 7, 72, 1, 1, 'f4fcff')
         return framed('060a20', 130, .72)
     spread([(120, 0), (210, 0), (48, 270), (-58, 270)], 'ffe8a8', 34); spread([(300, 0), (400, 0), (265, 270), (124, 270)], 'ffe8a8', 38); q = random.Random(4); [b(q.uniform(4, 476), q.uniform(0, 180), 1, 1, 'fff4c8') for _ in range(46)]
     return framed('1a0c20', 60, .80)
@@ -562,12 +563,53 @@ def shade(n):
     return sunny([(150, 40, .30), (206, 30, .30), (268, 24, .30)], 'ffe8b8', 34, '120818', 90, .80)
 
 
+def lamp():
+    """Over the last of the flight, 640 by 360 dots: the town grows quiet, and one house beside the canal, which has nothing to sell, has a light in its window
+    for whoever is still on the road. Its door and its other window stay dark."""
+    im = Image.new('RGBA', (640, 360)); px = im.load(); hx_, hy = 109, 334
+    for y in range(360):
+        for x in range(640):
+            d = math.hypot((x - hx_) / 1.15, y - hy); near = math.exp(-(d / 30) ** 2); a = 176 - 150 * math.exp(-(d / 62) ** 2); a = round(a / 13) * 13                    # bands, not a smear
+            c_ = lerp((14, 10, 40), (255, 176, 84), .85 * near); px[x, y] = c_ + (round(max(a, 96 * near)),)
+    d = ImageDraw.Draw(im)
+    d.ellipse((hx_ - 6, hy - 6, hx_ + 6, hy + 6), fill=hx('5a2a24') + (255,)); d.ellipse((hx_ - 5, hy - 5, hx_ + 5, hy + 5), fill=hx('f0a23c') + (255,)); d.ellipse((hx_ - 4, hy - 3, hx_ + 3, hy + 4), fill=hx('ffd470') + (255,)); d.ellipse((hx_ - 2, hy - 1, hx_ + 2, hy + 3), fill=hx('fff4c0') + (255,))
+    d.line([(hx_, hy - 5), (hx_, hy + 5)], fill=hx('7a3a24') + (255,)); d.line([(hx_ - 5, hy), (hx_ + 5, hy)], fill=hx('7a3a24') + (255,)); d.rectangle((hx_ - 1, hy + 1, hx_ + 1, hy + 3), fill=hx('fffbe0') + (255,))
+    for k in range(9): y = hy + 9 + k; w_ = 4 + k * 1.5; [px.__setitem__((x, y), hx('ffc868') + (round(120 - k * 11),)) for x in range(round(hx_ + 1 - w_), round(hx_ + 3 + w_)) if 0 <= x < 640 and y < 360 and noise(x / 3, y, 8) > .34]      # light on the grass
+    r_ = random.Random(6)
+    for k in range(17): x = 121 + r_.randrange(17); y = 315 + r_.randrange(10); n = r_.randrange(2, 6); [px.__setitem__((x + i, y), hx(r_.choice(('ffd070', 'f4a848', 'fff0b0'))) + (230,)) for i in range(n) if 0 <= y < 360]                               # and on the canal beside it
+    return im
+
+
+def tongue(x, g, h, w, lean, seed, tones='8a2418 c8401c ec6c24 fca038 ffcc58 fff0a8'):
+    """A flame, drawn row by row: red at its edge, almost white at its heart."""
+    T = [hx(c_) + (255,) for c_ in tones.split()]; px = kit.im.load()
+    for i in range(round(h)):
+        t = i / h; y = math.floor(g) - i; r = w * (1 - t) ** .75 * (.72 + .55 * math.sin(clip(t * 1.25 + .12) * math.pi)) + .4; m = x + lean * t * t * h * .5 + 2.4 * math.sin(t * 5.5 + seed) * t
+        for x_ in range(math.ceil(m - r), math.floor(m + r) + 1):
+            k = 1 - abs(x_ - m) / max(.7, r); k = k * 1.15 * (1 - t * .62) + .10 + (noise(x_ * .6, y * .4, seed) - .5) * .22
+            if 0 <= x_ < W and 0 <= y < H: px[x_, y] = T[int(clip(k, 0, .999) * 6)]
+
+
+def hotter():
+    """Isolde's pot once more, on a day when the fire under it is stronger than yesterday."""
+    import tales as t
+    t.SPARE.clear(); t.forest(); begin_ = kit.im; q = random.Random(12)
+    for k in range(11): u = k / 10 * 2 - 1; tongue(170 + u * 50, 192 - 7 * u * u, 30 + 26 * abs(u) ** .7 + q.uniform(-5, 7), 7.5, u * .28, k * 1.7)
+    t.cauldron(170, 186); [tongue(170 + (k - 4) * 10.5, 194 - ((k - 4) / 4) ** 2 * 6, 13 + q.uniform(0, 9) + abs(k - 4) * 1.6, 5.4, (k - 4) * .06, k * 2.3 + 1) for k in range(9)]
+    for x0, y0, x1, y1 in ((118, 188, 162, 197), (222, 188, 176, 198), (140, 199, 204, 195)): l([(x0, y0 + 2), (x1, y1 + 2)], '1c0e14', 6); l([(x0, y0), (x1, y1)], '4a2624', 5); l([(x0, y0 - 1), (x1, y1 - 1)], '7a4630', 2); o(x1, y1, 3, 3, 'b87c4c'); o(x1, y1, 1.4, 1.4, 'e8a45c')
+    for k in range(9): a = k / 8 * 2 - 1; o(170 + a * 32, 132 - (1 - a * a) * 5 - k * 7 % 5, 3.4 + k % 3, 2.8 + k % 3 * .9, 'f0ffd8' if k % 2 else '9af07c')                                                             # it boils over, almost
+    for k in range(13): b(round(170 + q.uniform(-64, 64)), round(170 - q.uniform(0, 74)), 1 + k % 2, 1 + k % 2, ('ffcc58', 'fca038', 'ec6c24')[k % 3])                                                                  # sparks
+    t.actor('isolde', 292, 186, True); x = 96; b(x - 24, 160, 48, 5, t.DARKWOOD[4]); b(x - 24, 160, 48, 1, t.DARKWOOD[6]); [b(x + s * 20 - 2, 165, 4, 22, t.DARKWOOD[2]) for s in (-1, 1)]
+    [t.flask(x - 16 + k * 11, 160, c_) for k, c_ in enumerate(('58b8e8', 'e87ab8', 'f8c040', '8ad870'))]; t.crow(376, 126)
+    return t.finish(list(t.SPARE) + [t.glow(170, 184, 128, 'ff9a40', .52), t.glow(230, 186, 90, 'ffb060', .26)], 90).convert('RGB')
+
+
 def h_(ramp, k):
     from hollow import hexa
     return hexa(ramp, k)
 
 
-ALL = {'chairs': (chairs, 'Story'), 'seatFlour': (flour, 'Tales'), 'seatCart': (cart, 'Tales'), 'seatSun': (lambda: bench(False), 'Tales'), 'seatRain': (lambda: bench(True), 'Tales'), 'seatPapers': (papers, 'Tales'), 'seatSign': (sign, 'Tales'), 'seatBench': (through, 'Tales'), **{f'seatShade{i}': (lambda i=i: shade(i), 'Tales') for i in range(3)}}
+ALL = {'chairs': (chairs, 'Story'), 'seatFlour': (flour, 'Tales'), 'seatCart': (cart, 'Tales'), 'seatSun': (lambda: bench(False), 'Tales'), 'seatRain': (lambda: bench(True), 'Tales'), 'seatPapers': (papers, 'Tales'), 'seatSign': (sign, 'Tales'), 'seatBench': (through, 'Tales'), 'seatLamp': (lamp, 'Tales'), 'seatPot': (hotter, 'Tales'), **{f'seatShade{i}': (lambda i=i: shade(i), 'Tales') for i in range(3)}}
 
 
 def look(out):
@@ -585,7 +627,7 @@ if __name__ == '__main__':
     for n in names: f, home = ALL[n]; got[n] = (f(), home)
     if mode == 'pack':
         for n, (out, home) in got.items():
-            for k, p in (out.items() if isinstance(out, dict) else [(n, out)]): (p.convert('RGB') if home == 'Tales' else p).save(os.path.join(HOME, home, k + '.png'), optimize=True); print(home, k, p.size)
+            for k, p in (out.items() if isinstance(out, dict) else [(n, out)]): (p.convert('RGB') if home == 'Tales' and p.size == (W, H) else p).save(os.path.join(HOME, home, k + '.png'), optimize=True); print(home, k, p.size)
     else:
         ims = [look(x[0]) for x in got.values()]; s = Image.new('RGB', (max(i.width for i in ims) * 2, sum(i.height * 2 + 6 for i in ims))); y = 0
         for i in ims: s.paste(i.convert('RGB').resize((i.width * 2, i.height * 2), 0), (0, y)); y += i.height * 2 + 6
