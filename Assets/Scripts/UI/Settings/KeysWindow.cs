@@ -206,7 +206,7 @@ namespace FantasyMerchant.UI
                     ("Z", "Sit and rest, or get up"), ("P", "Propose marriage"), ("G", "Borrow gold from Ape"), ("Wheel PgUp PgDn", "Look closer or further"),
                     ("Home", "See as far as usual")),
                 new Group("At the lake", ("F", "Cast the line"), ("Space", "Pull in the green"), ("Esc", "Stop fishing")),
-                new Group("In a story", ("Space Click", "Go on"), ("Esc", "Skip"), ("A W D", "Ring a bell (arrow keys too)")),
+                new Group("In a story", ("Space Click", "Go on"), ("Esc", "Skip"), ("A W D", "Ring a bell (arrows too)")),
             },
             new[]
             {
