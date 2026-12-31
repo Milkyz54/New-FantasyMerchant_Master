@@ -201,15 +201,11 @@ namespace FantasyMerchant.Pawprint
                     Thing("Sheet", "pw_show_sheet", 1);
                     Shine("pw_show_sheet");
                     Player("s2", 4).Picture.color = Shade;
+                    Thing("Stick", "pw_show_stick", 2);
                     Thing("Moon", "pw_show_moon", 2).color = Color.Lerp(Color.white, Lit, .1f);
                     Thing("Boat", "pw_show_boat", 3);
                     Thing("Fish", "pw_show_fish", 3);
                     Thing("Waves", "pw_show_waves", 5, 0f, Boards + .32f);
-                    // The sticks end where the sheet does.
-                    var edge = new GameObject("Edge").AddComponent<SpriteMask>();
-                    edge.transform.SetParent(things["Sheet"].transform, false);
-                    edge.sprite = things["Sheet"].sprite;
-                    foreach (var one in new[] { cast[1].Picture, things["Moon"], things["Boat"], things["Fish"], things["Waves"] }) one.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                     break;
             }
         }
@@ -419,11 +415,15 @@ namespace FantasyMerchant.Pawprint
             cat.transform.localPosition = Dots(x, Boards + up);
             cat.color = new Color(Shade.r, Shade.g, Shade.b, Shade.a * ink);
             moon.transform.localPosition = Dots(moonX, Boards + moonY);
+            // Its stick stands on the boards, however high it is held.
+            var stick = things["Stick"];
+            stick.transform.localPosition = Dots(moonX, Boards) + new Vector2(-2f, 0f) / WorldArt.PixelsPerUnit;
+            stick.transform.localScale = new Vector3(1f, Mathf.Round(moonY * WorldArt.PixelsPerUnit - 10f) / WorldArt.PixelsPerUnit, 1f);
             boat.transform.localPosition = Dots(x, Boards + .62f + Mathf.Sin(beat * 1.7f) * .05f);
             float swim = Mathf.Repeat(t, 3f) / 3f;
             fish.transform.localPosition = Dots(Mathf.Lerp(-1.6f, 1.8f, Mathf.Repeat(t * .137f, 1f)), Boards + .2f + Mathf.Sin(swim * Mathf.PI) * .95f);
             waves.transform.localPosition = new Vector2(0f, Boards + Mathf.Lerp(-.1f, .3f, sea) + Mathf.Sin(beat * 1.3f) * .03f);
-            moon.color = new Color(1f, 1f, 1f, ink);
+            moon.color = stick.color = new Color(1f, 1f, 1f, ink);
             boat.color = fish.color = waves.color = new Color(1f, 1f, 1f, ink * sea);
             // Now and then the one who holds the sticks has to see whether anybody is still there.
             float look = Mathf.Repeat(since, 11f) - 9f;
