@@ -399,7 +399,9 @@ namespace FantasyMerchant.Tests.PlayMode
             int day = SeaSaveBridge.Day;
             string harbor = JsonUtility.ToJson(Log), file = JsonUtility.ToJson(save.CaptureCurrentState());
 
-            save.ApplySaveFile(new GameSaveFile { currentDay = 2, totalGameDaysElapsed = 1, gold = 5 });
+            var other = JsonUtility.FromJson<GameSaveFile>(file);
+            (other.currentDay, other.totalGameDaysElapsed, other.longBlue) = (2, 1, null);
+            save.ApplySaveFile(other);
             Assert.IsFalse(Log.unlocked, "another game knows nothing of the harbor");
             Assert.AreNotEqual(day, SeaSaveBridge.Day);
 
