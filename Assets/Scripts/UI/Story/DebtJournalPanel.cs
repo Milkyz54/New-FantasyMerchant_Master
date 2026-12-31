@@ -135,7 +135,7 @@ namespace FantasyMerchant.UI
                     for (int n=0;n<8;n++)
                     {
                         if (!book.Visit.Met(n)) continue;
-                        At(Icon(page,"Face"+n,FantasyMerchant.World.WorldArt.Get("plum"+n)),n%2*645+10,98+n/2*95,68,92);
+                        At(Icon(page,"Face"+n,FarlightScene.Portrait(n)),n%2*645+10,98+n/2*95,68,92);
                         string points=book.Visit.Points(n)>0 ? "   "+book.Visit.Points(n)+" / 100" : "";
                         At(Label(page, "Known"+n, FarlightScene.People[n]+points, 34, Ink, TextAnchor.MiddleCenter),
                             n%2*645,100+n/2*95,630,90);

@@ -100,8 +100,7 @@ namespace FantasyMerchant.UI
             if(i==2)
                 for(int n=0;n<names.Length;n++)
                 {
-                    string key=names[n].StartsWith("plum")?names[n]:"npc_"+names[n]+"-0";
-                    At(Icon(page,"Friend"+n,WorldArt.Get(key)),48+n*126,225,92,123);
+                    At(Icon(page,"Friend"+n,FarlightScene.WitnessPortrait(names[n])),48+n*126,225,92,123);
                 }
             string label=balance<0?(-balance)+" G":i==2&&names.Length<4?"♥ 8   "+names.Length+" / 4":
                 GameLanguage.Say("Confirm")+"   "+(i==3?"+":"")+FinalAccount.Delta(path)+" G   →   "+balance+" G";
