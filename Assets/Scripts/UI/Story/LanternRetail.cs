@@ -20,8 +20,8 @@ namespace FantasyMerchant.UI
             activeSeller=who;
             var wallet=FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include);
             if(!MarketOpen || !wallet || !Fair.Here(who)){ FairPage(); return; }
-            At(Icon(page,"Vendor",WorldArt.Get("fairStand"+who)),27,6,275,310);
-            At(Label(page,"Purse",wallet.Gold+" G",36,InkGold,TextAnchor.MiddleCenter),0,314,345,82);
+            Counter("Vendor","stall"+who);
+            Plaque("Purse",wallet.Gold+" G",346);
             int row=0;
             for(int i=0;i<LanternFair.Stock.Length;i++)
             {
@@ -40,7 +40,7 @@ namespace FantasyMerchant.UI
                 At(Label(page,"Coin",ProductName("Aurethian Coin")+"  x"+Fair.Coins,30,Ink),392,102,522,87);
                 ActionAt("SellCoin",GameLanguage.Say("Sell")+"   180 G",929,106,345,()=>NightReceipt(-1,who,180),Skin.Gold).interactable=Fair.Coins>0;
             }
-            ActionAt("Back","Back",0,404,345,()=>LeaveCounter(who,()=>Trader(who)),Skin.Blue);
+            ActionAt("Back","Back",-14,415,332,()=>LeaveCounter(who,()=>Trader(who)),Skin.Blue);
             At(Label(page,"Stars",LanternFair.Names[who]+"    "+Fair.Trust(who)+"    /    "+Fair.Stars(who)+" ★",31,Ink),397,404,834,80);
         }
 
@@ -50,13 +50,13 @@ namespace FantasyMerchant.UI
             int date=Fair.Date;
             bool sale=idx<0;
             string key=idx==-2?"InscriptionShard":sale?"Aurethian Coin":LanternFair.Stock[idx].item;
-            At(Icon(page,"Vendor",WorldArt.Get("fairStand"+who)),20,0,320,360);
+            Counter("Vendor","stall"+who);
             At(Label(page,"Product",ProductName(key)+"   x1",39,Ink),443,45,815,105);
             At(Label(page,"Amount",(sale?"+":"-")+price+" G",38,InkGold),443,166,815,88);
             var info=NightSupplies.Hint(key);
             if(info!=null) At(Label(page,"Info",info,28,Ink),443,255,815,120);
-            ActionAt("Cancel","Cancel",0,402,575,()=>Retail(who),Skin.Blue);
-            ActionAt("BuyNow","Confirm",660,402,610,()=>
+            ActionAt("Cancel","Cancel",-14,415,332,()=>Retail(who),Skin.Blue);
+            ActionAt("BuyNow","Confirm",483,402,722,()=>
             {
                 bool full=false,ok;
                 if(who==5)
@@ -81,6 +81,7 @@ namespace FantasyMerchant.UI
         private void Swaps()
         {
             Clear();
+            Backdrop("desk");
             for(int i=0;i<LanternFair.Exchanges.Length;i++)
             {
                 int idx=i,y=i*99;
@@ -101,11 +102,11 @@ namespace FantasyMerchant.UI
             int date=Fair.Date;
             var e=LanternFair.Exchanges[idx];
             WeighingPlate();
-            At(Icon(page,"Offer",WorldArt.Get("i_"+e.give)),110,125,83,83);
-            At(Label(page,"Cost","- "+ProductName(e.give)+"  x"+e.cost,35,Ink),553,44,730,96);
-            At(Label(page,"Gift","+ "+ProductName(e.take)+"  x"+e.amount,35,InkGold),553,149,730,96);
-            ActionAt("Cancel","Cancel",0,402,575,Swaps,Skin.Blue);
-            ActionAt("SwapNow","Confirm",660,402,610,()=>
+            At(Icon(page,"Offer",WorldArt.Get("i_"+e.give)),17,141,84,84);
+            At(Label(page,"Cost","- "+ProductName(e.give)+"  x"+e.cost,36,Ink),483,64,790,96);
+            At(Label(page,"Gift","+ "+ProductName(e.take)+"  x"+e.amount,36,InkGold),483,169,790,96);
+            ActionAt("Cancel","Cancel",-14,415,332,Swaps,Skin.Blue);
+            ActionAt("SwapNow","Confirm",483,402,722,()=>
             {
                 bool full=false,ok;
                 using(var bag=new WagonStock())

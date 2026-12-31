@@ -14,13 +14,12 @@ namespace FantasyMerchant.UI
 {
     public sealed partial class FarlightScene : MonoBehaviour
     {
-        private static Sprite sky, roofs;
         private static readonly Sprite[] locals = new Sprite[8];
         private DebtOpening world;
         private DebtJournal book;
         private TimeSystem clock;
         private LedgerSystem cash;
-        private RectTransform stage, city, coach, overlay;
+        private RectTransform stage, coach, overlay;
         private RectTransform[] petals;
         private Sprite rider;
         private bool held, returning, flying, moving;
@@ -94,21 +93,10 @@ namespace FantasyMerchant.UI
             stage.anchorMin=stage.anchorMax=stage.pivot=new Vector2(.5f,.5f);
             stage.sizeDelta=new Vector2(1920,1080);
             stage.gameObject.AddComponent<RectMask2D>();
-            if(!sky) sky=new PlumPainter(480,270).Sky();
-            if(!roofs) roofs=new PlumPainter(960,144).Town();
-            Layer("Dusk",sky,1920,1080);
-            city=Layer("Amberlake",roofs,3840,576);
-            coach=Node(stage,"Wagon");
-            At(coach,0,0,576,352);
             var hero=HouseInteriorActivePlayerResolver.Resolve();
             costume=WorldArtCatalog.Hero(hero ? hero.PlayerHeroId : null);
             rider=WorldArt.Get(costume);
-            At(Icon(coach,"Rider",rider),325,-102,173,194);
-            At(Icon(coach,"Nightpaw",NightpawWagon.Picture("n_cat")),0,41,267,278);
-            At(Icon(coach,"Lanterns",NightpawWagon.Picture("n_wagon")),223,48,353,271);
-            petals=new RectTransform[36];
-            for(int i=0;i<petals.Length;i++)
-                petals[i]=At(Box(stage,"Petal",i%2==0?new Color(1,.65f,.62f):Cream),0,0,6+i%4*2,5);
+            Scenery();
         }
 
         private void Launch(bool home)
@@ -120,8 +108,8 @@ namespace FantasyMerchant.UI
             coach.gameObject.SetActive(true);
             SoundHost.Noise("shop_bell",.55f,.86f);
             ResetPage();
-            At(Label(overlay,"Destination",home ? "Amberlake" : "Plumhollow",58,Cream,TextAnchor.MiddleCenter),
-                440,36,1040,92);
+            Silk("Banner",960,150);
+            Stitch("Destination",home ? "Amberlake" : "Plumhollow",68,Cream,0,120);
             PressAt("Skip","Skip",1650,925,200,78,FinishFlight,Skin.Plum);
             DrawFlight();
         }
@@ -129,15 +117,7 @@ namespace FantasyMerchant.UI
         private void DrawFlight()
         {
             if(town) { Arrival(elapsed); return; }
-            float t=Mathf.Clamp01(elapsed/7f);
-            float p=returning?1-t:t;
-            float ease=Mathf.SmoothStep(0,1,p);
-            city.anchoredPosition=new Vector2(-1900+ease*1810,-510-590*Mathf.SmoothStep(0,1,Mathf.Min(1,p*2.4f)));
-            float x=1650-1780*ease;
-            float y=-490+249*Mathf.Sin(Mathf.PI*p)+13*Mathf.Sin(4.3f*elapsed);
-            coach.anchoredPosition=new Vector2(x+(returning?576:0),y);
-            coach.localScale=new Vector3(returning?-1:1,1,1);
-            coach.localEulerAngles=new Vector3(0,0,(returning?1:-1)*7*Mathf.Cos(t*Mathf.PI));
+            Voyage(elapsed);
         }
 
         private void Update()
@@ -161,7 +141,9 @@ namespace FantasyMerchant.UI
                 float before=elapsed;
                 elapsed+=dt;
                 if(!town && before<1.1f && elapsed>=1.1f) SoundHost.Noise("warp",.58f,.78f);
+                if(!town && before<2.1f && elapsed>=2.1f) SoundHost.Noise("paw_mrrp",.5f,.8f);
                 if(!town && before<5.4f && elapsed>=5.4f) SoundHost.Noise("step_wood",.6f);
+                if(town && before<Flyover*.89f && elapsed>=Flyover*.89f) SoundHost.Noise("step_wood",.6f);
                 DrawFlight();
                 if(elapsed>=(town?Flyover:7f) || Input.GetKeyDown(KeyCode.Escape)) FinishFlight();
                 return;
@@ -207,6 +189,7 @@ namespace FantasyMerchant.UI
                 return;
             }
             flying=false;
+            Hud(true);
             town.Built.Wagon.gameObject.SetActive(true);
             town.Eye.Snap();
             coach.gameObject.SetActive(false);
@@ -223,6 +206,7 @@ namespace FantasyMerchant.UI
         private void OnDisable()
         {
             if(current==this) current=null;
+            Hud(true);
             if(town && flying && town.Built.Wagon) town.Built.Wagon.gameObject.SetActive(true);
             if(!held) return;
             held=false;

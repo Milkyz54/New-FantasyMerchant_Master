@@ -21,7 +21,10 @@ namespace FantasyMerchant.UI
             int first=0;
             while(first<8 && !Fair.Here(first)) first++;
             if(first<8)
-                At(Label(page,"Tonight",LanternFair.Names[first]+(FantasyMerchant.NPC.PlumCourt.Spouse(4)&&Fair.SecondTrader()!=null?" + "+Fair.SecondTrader():"")+"   /   19:00",30,Ink,TextAnchor.MiddleCenter),880,125,410,75);
+            {
+                JournalArt.Put(page,"FairBoard","board",866,84);
+                At(Label(page,"Tonight",LanternFair.Names[first]+(FantasyMerchant.NPC.PlumCourt.Spouse(4)&&Fair.SecondTrader()!=null?" + "+Fair.SecondTrader():"")+"   /   19:00",30,Cream,TextAnchor.MiddleCenter),884,126,402,50);
+            }
             if(world.Power>0 && !world.Riot && Fair.Date==world.Day)
             {
                 var forecast=Fair.Copy();
@@ -29,7 +32,7 @@ namespace FantasyMerchant.UI
                 var names=new System.Collections.Generic.List<string>();
                 for(int i=0;i<8;i++) if(Fair.Stars(i)>0 && forecast.Here(i)) names.Add(LanternFair.Names[i]);
                 if(names.Count>0)
-                    At(Label(page,"Tomorrow",GameLanguage.Say("Tomorrow night")+"\n"+string.Join(", ",names),24,Ink,TextAnchor.MiddleCenter),880,203,410,110);
+                    At(Label(page,"Tomorrow",GameLanguage.Say("Tomorrow night")+"\n"+string.Join(", ",names),24,CreamSoft,TextAnchor.MiddleCenter),884,174,402,76);
             }
             ActionAt("Fair","Night Market",885,415,405,FairPage,Skin.Gold);
         }
@@ -39,40 +42,21 @@ namespace FantasyMerchant.UI
             Clear();
             activeSeller=-1;
             SoundHost.Noise("plum_eaves",.43f);
-            At(Icon(page,"Skyline",WorldArt.Get("lanternRow")),0,0,1296,486);
-            if(MarketOpen && Fair.Lineup!=0) ReflectFish();
-            if(!MarketOpen || Fair.Lineup==0)
+            bool lit=MarketOpen && Fair.Lineup!=0;
+            Street(lit);
+            if(lit)
             {
-                At(Frame(page,"Hours",Skin.Night),200,131,900,158);
-                At(Label(page,"Closed","Amberlake   /   19:00 - 05:00",39,Cream,TextAnchor.MiddleCenter),220,143,860,70);
-                At(Label(page,"Power",world.Power<1?"Electricity required":world.Riot?"Riot":!world.InTown?"City":"Closed",30,Cream,TextAnchor.MiddleCenter),220,208,860,63);
+                if (SoundHost.PieceNow == null) SoundHost.Piece("lantern_fair");
+                ReflectFish();
             }
             else
             {
-                int n=0;
-                for(int i=0;i<8;i++) if(Fair.Here(i)) n++;
-                if (SoundHost.PieceNow == null) SoundHost.Piece("lantern_fair");
-                bool scales=book.Final.ScaleDay(world.Day);
-                int width=scales?212:250;
-                int x=(1296-(n+(scales?1:0))*width)/2;
-                for(int i=0;i<8;i++)
-                {
-                    if(!Fair.Here(i)) continue;
-                    int who=i;
-                    At(Icon(page,"Stall"+i,WorldArt.Get("fairStand"+i)),x+20,58,width-40,236);
-                    ActionAt("Shopkeeper"+i,LanternFair.Names[i],x+4,285,width-8,()=>Trader(who),Skin.Wood);
-                    x+=width;
-                }
-                if(scales)
-                {
-                    At(Icon(page,"Scales",WorldArt.Get("barterScale")),x+9,58,width-18,236);
-                    ActionAt("Honest","Honest Scales",x+4,285,width-8,HonestScales,Skin.Gold);
-                }
-                if(Fair.Masked)
-                    ActionAt("Mask","Masked Merchant",451,397,394,()=>{if(book.Solved(5)&&book.Third.Due(world.Day)) TwoTaps(); else Barter();},Skin.Plum);
+                JournalArt.Put(page,"Hours","board",431,42);
+                At(Label(page,"Closed","Amberlake   /   19:00 - 05:00",30,Cream,TextAnchor.MiddleCenter),452,84,396,56);
+                At(Label(page,"Power",world.Power<1?"Electricity required":world.Riot?"Riot":!world.InTown?"City":"Closed",28,CreamSoft,TextAnchor.MiddleCenter),452,138,396,56);
             }
-            ActionAt("Notes","Orders",905,397,364,Commissions,Skin.Blue);
-            ActionAt("FairBack","Back",24,397,364,()=>ShowTab(0),Skin.Blue);
+            ActionAt("Notes","Orders",1188,598,364,Commissions,Skin.Blue);
+            ActionAt("FairBack","Back",-252,598,364,()=>ShowTab(0),Skin.Blue);
         }
 
         private void Trader(int who)
@@ -80,8 +64,8 @@ namespace FantasyMerchant.UI
             Clear();
             if(!MarketOpen || !Fair.Here(who)){ FairPage(); return; }
             activeSeller=who;
-            At(Icon(page,"Trader",WorldArt.Get("fairStand"+who)),18,0,310,349);
-            At(Label(page,"Name",LanternFair.Names[who]+"   /   "+Fair.Trust(who),32,Ink,TextAnchor.MiddleCenter),0,333,365,64);
+            Counter("Trader","stall"+who);
+            Plaque("Name",LanternFair.Names[who]+"   /   "+Fair.Trust(who),346);
             if(who==7) ActionAt("Shop","Shop",483,402,722,Rook,Skin.Gold);
             else if(Array.Exists(LanternFair.Stock,p=>p.who==who))
                 ActionAt("Shop","Shop",483,402,722,()=>Retail(who),Skin.Gold);
@@ -96,7 +80,7 @@ namespace FantasyMerchant.UI
                 if(MarketOpen && Fair.Here(who)) ChangeNight(()=>Fair.Take(who,world.Power,id,FantasyMerchant.NPC.PlumCourt.Spouse(7)));
                 Commissions();
             }).interactable=Fair.CanTake(who,world.Power,FantasyMerchant.NPC.PlumCourt.Spouse(7));
-            ActionAt("FairBack","Back",0,415,362,()=>LeaveCounter(who,FairPage),Skin.Blue);
+            ActionAt("FairBack","Back",-14,415,332,()=>LeaveCounter(who,FairPage),Skin.Blue);
         }
 
         private bool ChangeNight(Func<bool> change,int gold=0)
@@ -117,6 +101,7 @@ namespace FantasyMerchant.UI
         {
             activeSeller=-1;
             Clear();
+            if(MarketOpen) Backdrop("desk");
             int n=0;
             for(int i=0;i<8;i++)
             {
@@ -136,11 +121,13 @@ namespace FantasyMerchant.UI
         {
             Clear();
             var req=LanternFair.Requests[id];
-            Line(0,LanternFair.Names[who]);
-            Line(1,ItemDatabase.GetItemDisplayName(req.item)+"  x"+req.amount);
-            Line(2,"+"+req.gold+" G");
-            ActionAt("Cancel","Cancel",40,388,545,Commissions,Skin.Blue);
-            ActionAt("Fulfil","Confirm",680,388,580,()=>
+            Counter("Client","stall"+who);
+            Plaque("Name",LanternFair.Names[who]+"   /   "+Fair.Trust(who),346);
+            At(Icon(page,"Item",WorldArt.Get("i_"+req.item)),426,83,132,132);
+            At(Label(page,"Request",ItemDatabase.GetItemDisplayName(req.item)+"  x"+req.amount,38,Ink),593,72,680,90);
+            At(Label(page,"Terms","+"+req.gold+" G",38,InkGold),593,160,680,64);
+            ActionAt("Cancel","Cancel",-14,415,332,Commissions,Skin.Blue);
+            ActionAt("Fulfil","Confirm",483,402,722,()=>
             {
                 using(var bag=new WagonStock())
                 {
@@ -170,10 +157,10 @@ namespace FantasyMerchant.UI
                 {
                     Clear();
                     WeighingPlate();
-                    At(Icon(page,"OnScale",WorldArt.Get("i_"+key)),110,125,83,83);
-                    At(Label(page,"Offer",ItemDatabase.GetItemDisplayName(key)+"  x"+Need[slot],37,Ink,TextAnchor.MiddleCenter),540,85,736,155);
-                    ActionAt("Cancel","Cancel",35,398,557,Barter,Skin.Blue);
-                    ActionAt("Trade","Confirm",675,398,570,()=>
+                    At(Icon(page,"OnScale",WorldArt.Get("i_"+key)),17,141,84,84);
+                    At(Label(page,"Offer",ItemDatabase.GetItemDisplayName(key)+"  x"+Need[slot],38,Ink,TextAnchor.MiddleCenter),426,105,850,155);
+                    ActionAt("Cancel","Cancel",-14,415,332,Barter,Skin.Blue);
+                    ActionAt("Trade","Confirm",483,402,722,()=>
                     {
                         bool saved;
                         using(var bag=new WagonStock())
@@ -183,23 +170,17 @@ namespace FantasyMerchant.UI
                     });
                 }).interactable=MarketOpen && !Fair.Exchanged && !done && WagonStock.Count(key)>=Need[i];
             }
-            ActionAt("FairBack","Back",0,411,355,FairPage,Skin.Blue);
+            ActionAt("FairBack","Back",-14,415,332,FairPage,Skin.Blue);
             ActionAt("Exchange","Exchange",396,411,440,Swaps,Skin.Green);
             if(book.Has(DebtClue.Note)) ActionAt("ReadNote","Barter Note",860,411,422,Note,Skin.Gold);
         }
 
         private void Mirror()
         {
-            Clear();
-            At(Frame(page,"Glass",Skin.Night),44,0,457,380);
-            var copy=Icon(page,"Collector",WorldArt.Get("npc_ape-0"));
-            At(copy,107,28,224,298);
-            copy.color=new Color(.54f,.74f,.91f);
-            At(Icon(page,"Ape",WorldArt.Get("npc_ape-0")),270,96,233,314);
-            At(Label(page,"Copy","COLLECTOR",27,Cream),84,305,218,56);
-            At(Label(page,"Broken","I collect for—",39,Ink),553,37,711,82);
-            At(Label(page,"Lips","[His mouth keeps moving in the glass.]",29,InkSoft),553,123,711,105);
-            At(Label(page,"Outside","That’s odd. I can say it perfectly well outside.",33,Ink),553,231,711,145);
+            Theatre("collector",true);
+            Speech("COLLECTOR","I collect for—");
+            At(Label(page,"Lips","[His mouth keeps moving in the glass.]",31,InkSoft),-186,276,1672,56);
+            At(Label(page,"Outside","That’s odd. I can say it perfectly well outside.",38,Ink),-186,332,1672,64);
             SoundHost.Noise("plum_gong",.48f,.72f);
             ActionAt("ReadNote","Barter Note",420,413,468,Note,Skin.Gold);
         }
@@ -213,10 +194,11 @@ namespace FantasyMerchant.UI
                 if(book.Collect(DebtClue.Note,world.Day) && !world.Save()) JsonUtility.FromJsonOverwrite(prior,book);
             }
             SoundHost.Noise("plum_block",.62f);
-            At(Icon(page,"Scale",WorldArt.Get("barterScale")),0,0,531,354);
-            At(Label(page,"Receipt","Received yesterday. Weighed again today.",37,Ink,TextAnchor.MiddleCenter),562,53,696,187);
-            if(book.HasPage(2)) At(Label(page,"Ledger","The Black Ledger",35,InkGold,TextAnchor.MiddleCenter),562,267,696,87);
-            ActionAt("Back","Back",440,409,426,()=>ShowTab(1),Skin.Blue);
+            Counter("Scale","balance");
+            JournalArt.Put(page,"Slip","find5",638,2);
+            At(Label(page,"Receipt","Received yesterday. Weighed again today.",35,Ink,TextAnchor.MiddleCenter),410,292,884,72);
+            if(book.HasPage(2)) At(Label(page,"Ledger","The Black Ledger",33,InkGold,TextAnchor.MiddleCenter),410,360,884,54);
+            ActionAt("Back","Back",638,420,426,()=>ShowTab(1),Skin.Blue);
         }
     }
 }

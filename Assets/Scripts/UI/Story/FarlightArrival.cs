@@ -15,35 +15,41 @@ namespace FantasyMerchant.UI
             {
                 town.Built.Wagon.gameObject.SetActive(false);
                 town.Eye.LookUp(true);
-                overlay.Find("Destination").gameObject.SetActive(false);
-                At(Frame(overlay,"Silk",Skin.Night),484,848,952,154);
-                At(Label(overlay,"Place","Plumhollow",68,Cream,TextAnchor.MiddleCenter),484,850,952,92);
-                At(Label(overlay,"Quarter","Farlight Market",32,new Color(1,.75f,.39f),TextAnchor.MiddleCenter),484,935,952,52);
+                Hud(false);
+                overlay.Find("Banner").gameObject.SetActive(false);
+                Silk("Silk",960,150);
+                Stitch("Place","Plumhollow",68,Cream,21,92);
+                Stitch("Quarter","Farlight Market",30,new Color(1,.85f,.5f),-47,46);
                 for(int i=0;i<sparks.Length;i++)
-                    sparks[i]=At(Box(overlay,"Blossom",i%2==0?new Color(1,.69f,.25f):new Color(1,.8f,.84f)),0,0,9,15);
+                {
+                    var spark=Piece(overlay,"Blossom",i%3==0?"v_spark-2":"v_petal-"+i%4);
+                    spark.rectTransform.anchorMin=spark.rectTransform.anchorMax=new Vector2(0,1);
+                    sparks[i]=spark.rectTransform;
+                }
+                veil.gameObject.SetActive(true);
+                foreach(var petal in petals) petal.gameObject.SetActive(true);
                 SoundHost.Noise("plum_eaves",.68f);
             }
             float t=Mathf.Clamp01(seconds/Flyover);
-            float u=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.23f,1,t));
             if(t>=.5f) town.Eye.LookUp(false);
             coach.gameObject.SetActive(t<.89f);
             if(t>=.89f) town.Built.Wagon.gameObject.SetActive(true);
-            float approach=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.62f,1,t));
-            // Keep the wagon below the carved faces until the camera leaves the ridge.
-            float lift=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.23f,.54f,t));
-            float x=Mathf.Lerp(-130,86,Mathf.SmoothStep(0,1,t/.20f));
-            float y=Mathf.Lerp(-692,-490+167*Mathf.Sin(t*Mathf.PI),lift);
-            coach.anchoredPosition=new Vector2(Mathf.Lerp(x,1076,u),y+12*Mathf.Sin(seconds*4)-60*approach);
-            coach.localScale=Vector3.one*Mathf.Lerp(Mathf.Lerp(.56f,.84f,lift),.5f,approach);
-            coach.localEulerAngles=Vector3.forward*(7*Mathf.Cos(6*t)*(1-t));
+            coach.localScale=Vector3.one;
+            Vector3 here=Descent(seconds), berth=Berth();
+            Gallop(seconds,here,here.z,5*Mathf.Sin(Ease(2.5f,Flyover*.89f,seconds)*Mathf.PI));
+            Trail(seconds,Descent,0);
+            Unroll(Ease(.35f,1.15f,seconds)-Ease(5.2f,5.7f,seconds));
+            veil.color=new Color(1,.93f,.91f,1-Ease(0,.8f,seconds));
             for(int i=0;i<sparks.Length;i++)
             {
                 int burst=i/18;
-                float age=Mathf.Clamp01((seconds-.45f-burst*1.15f)/1.64f);
+                // Two over the rock, the last one where the wheels touch the ground.
+                float age=Mathf.Clamp01((seconds-(burst==2?Flyover*.89f-.1f:.45f+burst*1.15f))/(burst==2?.8f:1.64f));
                 float angle=i*Mathf.PI/9;
                 float radius=(1-(1-age)*(1-age))*(160+i%2*48);
-                sparks[i].anchoredPosition=new Vector2((burst==0?399:burst==1?1480:873)+radius*Mathf.Cos(angle),
-                    -371+radius*Mathf.Sin(angle)-173*age*age);
+                Vector2 middle=burst==0?new Vector2(399,-371):burst==1?new Vector2(1480,-371):new Vector2(berth.x,-berth.y+12)*Dot;
+                sparks[i].anchoredPosition=middle+new Vector2(radius*Mathf.Cos(angle),
+                    radius*Mathf.Sin(angle)*(burst==2?.45f:1)-(burst==2?40:173)*age*age);
                 sparks[i].localScale=Vector3.one*Mathf.Sin(age*Mathf.PI);
                 sparks[i].localEulerAngles=Vector3.forward*(angle*Mathf.Rad2Deg+90);
             }

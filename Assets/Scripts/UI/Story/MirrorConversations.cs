@@ -40,9 +40,7 @@ namespace FantasyMerchant.UI
 
         private void LookAgain(int scene, int answer = -1)
         {
-            Clear();
-            var image = Icon(page,"ReflectionArt", MirrorPlates.Get(scene,0));
-            At(image, 0, 0, 550, 355);
+            var image = Theatre(scene == 4 ? "sealMirror" : "mirror"+scene+"_0", answer >= 0);
             StartCoroutine(MirrorPlates.Move(image, scene, answer));
             if (answer < 0) SoundHost.Noise(scene == 1 ? "debt_water" : scene == 3 ? "debt_spoon" : "step_wood", .55f);
             int offset = (scene - 1) * 3;
@@ -50,7 +48,7 @@ namespace FantasyMerchant.UI
             if (answer >= 0)
             {
                 string reply = later && answer == 0 ? "No." : MirrorAnswers[offset+answer];
-                At(Label(page,"Answer",reply,34,Ink,TextAnchor.MiddleCenter),570,20,705,310);
+                Speech(book.Fourth.Called ? "Corin" : "???",reply);
                 SealBack(()=>LookAgain(scene));
                 return;
             }
@@ -66,7 +64,7 @@ namespace FantasyMerchant.UI
                     LookAgain(scene,i);
                 },heard?Skin.Blue:Skin.Plum).interactable=heard || AtMirror(scene) && book.MayAsk(scene,i);
             }
-            SealBack(()=>ShowTab(1));
+            ActionAt("Back","Back",-252,598,364,()=>ShowTab(1),Skin.Blue);
         }
 
         private void IsoldeAfter(int line)

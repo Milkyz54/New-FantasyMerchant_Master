@@ -6,7 +6,8 @@ Shader "FantasyMerchant/WorldWeather"
         _MainTex ("Sprite Texture", 2D) = "white" {}
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
         _Stands ("Lies flat (0), stands up (1) or stands without catching snow (2)", Float) = 0
-        _Sway ("Bends in the wind", Float) = 0
+        _Sway ("Bends in the wind; above 1 so many times as far", Float) = 0
+        _Meadow ("Gusts go over the grass that is painted into it", Float) = 0
         _Shimmer ("Air shimmers over it in the heat", Float) = 0
         _Texel ("Size of one pixel", Vector) = (0,0,0,0)
         _Away ("How far the ground itself has moved past, as at sea", Vector) = (0,0,0,0)
@@ -49,6 +50,7 @@ Shader "FantasyMerchant/WorldWeather"
                 float _Stands;
                 float _Shimmer;
                 float _Sway;
+                float _Meadow;
                 float4 _Texel;
                 float4 _Away;
             CBUFFER_END
@@ -83,7 +85,10 @@ Shader "FantasyMerchant/WorldWeather"
                     float3 up = TransformObjectToWorld(at) - root;
                     float tall = max(0, up.y);
                     float3 away = TransformObjectToWorld(float3(1, 0, 0)) - root;
-                    at.x += o.air * .052 * sqrt(tall) / max(1e-3, abs(away.x));
+                    float far = o.air * .052 * max(1, _Sway) * sqrt(tall);
+                    // However hard it blows, what bends further than usual does not lie down flat.
+                    if (_Sway > 1.01) far = tall * .6 * tanh(far / max(1e-3, tall * .6));
+                    at.x += far / max(1e-3, abs(away.x));
                 }
                 o.positionCS = TransformObjectToHClip(at);
                 o.world = TransformObjectToWorld(at).xy + _Away.xy;
@@ -123,6 +128,16 @@ Shader "FantasyMerchant/WorldWeather"
                     float stir = sin(px.x * .55 + px.y * .31 + _Time.y * 2.1) * sin(px.y * .47 - px.x * .13 - _Time.y * 1.4) * (1 + abs(i.air));
                     half4 near = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, uv + float2(stir > .62 ? _Texel.x : stir < -.62 ? -_Texel.x : 0, 0), 0);
                     if (near.a > .5 && c.a > .5 && c.g > c.r * .8) c = near;
+                }
+                if (_Meadow > .5 && c.g > c.r * 1.06 && c.g > c.b * 1.18)
+                {
+                    // Long broken bands of wind: where one passes, the blades lie over by a pixel or two and show their pale side.
+                    float2 at = px / 24;
+                    float broken = Smooth(at * .17 - _Time.y * float2(.16, .03)), own = Hash(floor(px / float2(4, 3)));
+                    float laid = saturate(sin(at.x * .62 + at.y * .24 + broken * 5 - _Time.y * 2.1) * 1.5 - .45) * saturate(broken * 1.9 - .35) * (.35 + .65 * _WorldWind) * (1 - _WorldSnow);
+                    half4 over = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, uv - float2(floor(laid * 1.8 + own + .22 * sin(_Time.y * 1.6 + own * 20)) * _Texel.x, 0), 0);
+                    if (over.g > over.r * 1.06 && over.g > over.b * 1.18) c.rgb = over.rgb;
+                    if (Hash(floor(px / float2(1, 3)) + 7) < laid * 1.5) c.rgb = c.rgb * half3(1.30, 1.24, 1.12) + half3(.035, .035, .01);
                 }
                 half light = dot(c.rgb, half3(.3, .59, .11));
 

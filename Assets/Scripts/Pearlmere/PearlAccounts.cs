@@ -20,7 +20,7 @@ namespace FantasyMerchant.Pearlmere
                     SoundHost.Noise("pearl_note",.48f);
                     SeaTalk.Play(null,("Corin","Seven. Eight. That striped one twice, I think."),
                         ("You","Still keeping accounts?"),("Corin","No. Counting fish. Because I want to."));
-                    At(Icon(SeaTalk.Illustration,"Corin",WorldArt.Get("lastClerk1")),590,130,740,470);
+                    At(Icon(SeaTalk.Illustration,"Corin",FantasyMerchant.UI.TaleArt.Get("lastClerk1")),590,130,740,470);
                 });
             if(book.Fair.Received(5))
                 SeaSpot.Put(city.transform,"LittleTown",PearlMap.OldStreet,"Little Drowned Town",1.65f,26,()=>!city.Telling,()=>

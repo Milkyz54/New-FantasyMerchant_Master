@@ -48,7 +48,7 @@ namespace FantasyMerchant.UI
             for(int i=0;i<6;i++)
             {
                 int who=i,x=i%3*432,y=i/3*193;
-                At(Icon(page,"Face"+i,WorldArt.Get("npc_"+TownNames[i].ToLowerInvariant()+"-0")),x+151,y,79,106);
+                At(Icon(page,"Face"+i,TaleArt.Get("bust_"+TownNames[i].ToLowerInvariant())),x+130,y-4,168,112);
                 bool known=Fair.Heard(i);
                 ActionAt("Witness"+i,TownNames[i]+(known?"   +":"   "+Hearts(i)+" / 2"),x+20,y+109,389,
                     ()=>Listen(who),known?Skin.Green:Skin.Wood).interactable=known || world.InTown && Hearts(i)>=2;
@@ -66,11 +66,9 @@ namespace FantasyMerchant.UI
                 if(!world.InTown || !Fair.Listen(i,Hearts(i),book,world.Day)) return;
                 if(!world.Save()){ JsonUtility.FromJsonOverwrite(old,book); return; }
             }
-            Clear();
-            At(Icon(page,"Witness",WorldArt.Get("npc_"+TownNames[i].ToLowerInvariant()+"-0")),36,67,205,276);
-            At(Icon(page,"Memory",WorldArt.Get("fairMemory"+i)),318,0,372,186);
-            At(Label(page,"Name",TownNames[i],37,InkGold),725,39,527,93);
-            At(Label(page,"Said",known && i==3?"I got the morning right. Just not the day.":Statements[i],33,Ink),315,190,940,188);
+            Theatre("memory"+i,true);
+            Someone("Witness",TownNames[i].ToLowerInvariant(),-70,false);
+            Speech(TownNames[i],known && i==3?"I got the morning right. Just not the day.":Statements[i]);
             SoundHost.Noise("shop_bell",.45f,.72f);
             ActionAt("Back","Back",0,413,376,Witnesses,Skin.Blue);
             if(i==2 && !book.Has(DebtClue.Trader) && world.InTown)
@@ -87,9 +85,7 @@ namespace FantasyMerchant.UI
         {
             if(id<4){ Inspect(id); return; }
             Clear();
-            string proof=id switch {4=>"postMinute",5=>"barterScale",6=>"postInk",7=>"postTrader",
-                8=>"heartScene1",9=>"postStamp",10=>"postCuff",_=>"postDue"};
-            At(Icon(page,"Proof",WorldArt.Get(proof)),0,23,487,337);
+            JournalArt.Put(page,"Proof","find"+id,28,36);
             if(id==5) At(Icon(page,"Script",WorldArt.Get("thirdYesterday")),90,360,306,103);
             At(Label(page,"Name",Cards[id-4],37,InkGold),538,14,731,101);
             At(Label(page,"Text",Captions[id-4],33,Ink),538,115,730,236);

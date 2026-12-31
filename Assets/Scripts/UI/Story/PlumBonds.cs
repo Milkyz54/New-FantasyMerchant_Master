@@ -166,7 +166,7 @@ namespace FantasyMerchant.UI
             }
             int index=Array.IndexOf(FarlightVisit.Friends,id)*3+Math.Max(0,stage);
             Dialog(id,true);
-            At(Icon(overlay,"Memory",WorldArt.Get("heartScene"+(stage<0?1:index))),634,245,1004,409);
+            At(Icon(overlay,"Memory",TaleArt.Get("heartScene"+(stage<0?1:index))),634,245,1004,409);
             At(Label(overlay,"Story",stage<0?"A lantern cools when its keeper dies.":HeartLines[index],32,Ink,TextAnchor.MiddleCenter),640,659,997,157);
             SoundHost.Noise(new[]{"plum_eaves","debt_water","keepsake_3","paper"}[index/3],.62f);
             PressAt("Back","Back",641,844,520,79,()=>Bond(id),Skin.Blue);
@@ -174,9 +174,9 @@ namespace FantasyMerchant.UI
 
         private void DrawTea()
         {
-            var tea=Icon(overlay,"Tea",MirrorPlates.Get(3,0));
-            At(tea,708,247,858,315);
-            StartCoroutine(MirrorPlates.Move(tea,3,-1));
+            var tea=Icon(overlay,"Tea",MirrorPlates.Get(5,0));
+            At(tea,706,245,860,316);
+            StartCoroutine(MirrorPlates.Move(tea,5,-1));
         }
 
         private void TeaReflection()

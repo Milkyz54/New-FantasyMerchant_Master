@@ -8,7 +8,7 @@ namespace FantasyMerchant.Plumhollow
     public static class PlumArt
     {
         public static readonly TownArt Sheets = new(() => PlumTown.Beat, Dress,
-            ("hf_", "PixelArt/HollowFolk"), ("h_", "PixelArt/HollowTown"), ("c_glow", "PixelArt/HollowGlow"), ("c_", "PixelArt/HollowFalls"), ("g_", "PixelArt/HollowFalls"), ("", "PixelArt/HollowThings"));
+            ("hf_", "PixelArt/HollowFolk"), ("h_", "PixelArt/HollowTown"), ("c_glow", "PixelArt/HollowGlow"), ("c_", "PixelArt/HollowFalls"), ("g_", "PixelArt/HollowFalls"), ("m_", "PixelArt/HollowMeadow"), ("", "PixelArt/HollowThings"));
 
         public static Sprite Get(string id) => Sheets.Get(id);
         public static Sprite[] Frames(string id) => Sheets.Frames(id);
@@ -26,6 +26,7 @@ namespace FantasyMerchant.Plumhollow
             "p_" when id.StartsWith("p_bush", System.StringComparison.Ordinal) || id.StartsWith("p_bamboo", System.StringComparison.Ordinal) => "bush",
             "p_" when id.StartsWith("p_pine", System.StringComparison.Ordinal) => "pine",
             "p_" => id,
+            "m_" => "tallgrass",
             _ => null,
         };
 

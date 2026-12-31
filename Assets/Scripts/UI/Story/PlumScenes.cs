@@ -85,7 +85,7 @@ namespace FantasyMerchant.UI
                 }
                 StoryDetail(key,n);
                 if(line.speaker!=-2)
-                    At(Icon(overlay,"Face",line.speaker==-3?WorldArt.Get("fairStand5"):line.speaker<0?rider:Portrait(line.speaker)),208,700,184,248);
+                    At(Icon(overlay,"Face",line.speaker==-3?DebtJournalPanel.MarketArt("caspian"):line.speaker<0?rider:Portrait(line.speaker)),208,700,184,248);
                 string name=line.speaker==-2?"Plumhollow":line.speaker==-3?"Caspian":line.speaker<0?"You":People[line.speaker];
                 At(Label(overlay,key+".Speaker",name,34,InkGold),428,703,880,65);
                 At(Label(overlay,key+"."+n,line.words,34,Ink),428,765,1210,136);

@@ -83,9 +83,9 @@ namespace FantasyMerchant.UI
         private void Keepsake(int who,Action next)
         {
             Clear();
-            At(Frame(page,"Dusk",Skin.Night),0,0,569,480);
-            At(Icon(page,"Seller",WorldArt.Get("fairStand"+who)),20,15,369,415);
-            At(Icon(page,"Gift",WorldArt.Get("furn_"+GiftKey(who))),342,134,188,264);
+            Counter("Seller","stall"+who);
+            var gift=Icon(page,"Gift",WorldArt.Get("furn_"+GiftKey(who)));
+            if(gift.sprite) At(gift,512-gift.sprite.rect.width*2.5f,170,gift.sprite.rect.width*5f,gift.sprite.rect.height*5f);
             At(Label(page,"Name",LanternFair.Names[who],44,Ink),618,14,650,72);
             At(Label(page,"Keepsake",GiftNames[who],31,InkGold),618,90,650,64);
             ActionAt("Listen","...",616,391,650,()=>

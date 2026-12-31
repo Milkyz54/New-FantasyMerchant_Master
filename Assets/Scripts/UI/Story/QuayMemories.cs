@@ -60,7 +60,7 @@ namespace FantasyMerchant.UI
                 _=>null
             };
             if(art==null) return;
-            var sprite=WorldArt.Get(art);
+            var sprite=TaleArt.Any(art);
             if(!sprite) return;
             At(Icon(overlay,"StoryDetail",sprite),510,166,900,456);
             string sound=key switch

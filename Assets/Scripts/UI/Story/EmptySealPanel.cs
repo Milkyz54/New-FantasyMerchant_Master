@@ -50,18 +50,16 @@ namespace FantasyMerchant.UI
             ActionAt("Read","...",654,400,601,()=>
             {
                 SceneArt("sealFile","First Signature","First clerk • …RIN • Paid in name. Service ends at zero.");
-                if(book.Solved(3)) At(Label(page,"Date","You have the date. Now read what fell due.",25,Ink),611,303,662,92);
+                if(book.Solved(3)) At(Label(page,"Date","You have the date. Now read what fell due.",34,InkGold),-186,322,1672,56);
                 SealBack(back);
             });
         }
         private void Glass()
         {
-            Clear();
+            var glass=Theatre("sealMirror",false);
             string[] prompts={"Who signed first?","What is the book?",Seal.Called?"Do you remember it now?":"What was your name?"};
             string[] answers={"A clerk. He thought he was signing for the paper.","A book that gives you exactly what you write.",
                 Seal.Called?"Only while someone is saying it.":"I would rather not say. I would rather know."};
-            var glass=Icon(page,"Mirror",MirrorPlates.Get(4,0));
-            At(glass,0,0,555,356);
             StartCoroutine(MirrorPlates.Move(glass,4,-1));
             for(int n=0;n<3;n++)
             {
@@ -74,7 +72,7 @@ namespace FantasyMerchant.UI
                     SealBack(Glass);
                 },Seal.Asked(i)?Skin.Blue:Skin.Plum).interactable=Seal.Asked(i)||copy.Ask(book,i);
             }
-            SealBack(SealPage);
+            ActionAt("Back","Back",-252,598,364,SealPage,Skin.Blue);
         }
         private void SpeakName()
         {
