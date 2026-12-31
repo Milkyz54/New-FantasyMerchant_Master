@@ -349,6 +349,11 @@ namespace FantasyMerchant.Tests.PlayMode
                         .Invoke(InteractionManager.Instance,new object[]{HouseInteriorActivePlayerResolver.Resolve().transform.position});
                     Assert.AreSame(runtime,choice.GetType().GetField("owner").GetValue(choice));
                     ((System.Action)choice.GetType().GetField("onInteract").GetValue(choice)).Invoke();
+                    var binding=GameObject.Find("NightpawBinding").GetComponent<UnityEngine.UI.Image>();
+                    Assert.False(binding.raycastTarget);
+                    Assert.AreEqual(FilterMode.Point,binding.sprite.texture.filterMode);
+                    Assert.AreEqual(5,binding.transform.parent.GetComponentsInChildren<UnityEngine.UI.Image>()
+                        .Count(image=>image.name.StartsWith("Folio") && image.sprite && !image.raycastTarget));
                     yield return Picture("Wagon"); Click("Pack");
                     foreach (var id in ids) Click("Max"+id);
                     Click("Check"); Click("Revise"); Click("Check");
@@ -790,7 +795,12 @@ namespace FantasyMerchant.Tests.PlayMode
                     }
                     Assert.AreEqual(3,buyer.CountItem(buyerId,"StarMelonSeed"));
                     yield return null;
-                    Click("JournalButton"); Click("Clues"); Click("Q3"); Click("Pick6"); Click("Pick7"); Click("Answer1");
+                    Click("JournalButton"); Click("Clues");
+                    yield return Picture("EvidenceTabs");
+                    var menu=GameObject.Find("NightpawBinding").transform.parent;
+                    Assert.AreNotSame(menu.Find("Today").GetComponent<Button>().image.sprite,menu.Find("Clues").GetComponent<Button>().image.sprite);
+                    Assert.AreNotSame(menu.Find("Folio1").GetComponent<UnityEngine.UI.Image>().sprite,menu.Find("Folio5").GetComponent<UnityEngine.UI.Image>().sprite);
+                    Click("Q3"); Click("Pick6"); Click("Pick7"); Click("Answer1");
                     Click("Close");
                     save.LoadGame();
                     Assert.True(runtime.Book.Solved(3));
