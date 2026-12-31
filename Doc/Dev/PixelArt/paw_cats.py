@@ -25,7 +25,7 @@ PINK = ['a85a6a', 'c87884', 'e79a9e', 'f6b8b4', 'ffd6cc', 'ffeee4']
 
 
 class Look:
-    def __init__(s, coat, belly, eye='open', size=1.0, wide=1.0, patches=(), wears=(), feet=None, stone=False): s.stone = stone; s.coat, s.belly, s.eye, s.size, s.wide, s.patches, s.wears, s.feet = COAT[coat], COAT[belly], eye, size, wide, patches, wears, COAT[feet or coat]
+    def __init__(s, coat, belly, eye='open', size=1.0, wide=1.0, patches=(), wears=(), feet=None, stone=False, robe=None): s.robe = robe; s.stone = stone; s.coat, s.belly, s.eye, s.size, s.wide, s.patches, s.wears, s.feet = COAT[coat], COAT[belly], eye, size, wide, patches, wears, COAT[feet or coat]
 
 
 # patches: where on the head (h) or on the body (b), how large, and which coat, in the numbers of the model
@@ -49,9 +49,9 @@ STRAYS = [('orange', 'cream', ()), ('white', 'white', ()), ('black', 'black', ()
           ('grey', 'white', (('h', 0, -6, 2.4, 3, 'slate'), ('b', 3, -4, 7, 2, 'slate'))), ('cream', 'oat', (('h', 0, 2, 4, 3, 'brown'),)), ('soot', 'milk', ())]
 CATS['shadow'] = Look('shadow', 'shadow')
 # The people of the town, each with a trade. They are called by it.
-FOLK = dict(fisher=Look('soot', 'milk', wears=('bandana', 'apron')), yarner=Look('cream', 'white', 'glad', patches=(('h', 6, -5, 3, 2.6, 'orange'),), wears=('scarf', 'yarn')), grocer=Look('orange', 'white', wide=1.12, wears=('straw', 'apron')), post=Look('grey', 'white', wears=('cap', 'bag')),
-            gran=Look('white', 'white', 'half', size=.92, wears=('shawl', 'glasses')), watch=Look('brown', 'sand', 'sly', wide=1.1, wears=('helm', 'lantern')), garden=Look('milk', 'milk', patches=(('h', -4, -4, 5, 4, 'soot'), ('b', 7, -1, 4.4, 4, 'rust')), wears=('crown',)), fiddler=Look('black', 'white', 'glad', wears=('top', 'fiddle')),
-            miller=Look('white', 'white', 'half', wide=1.2, wears=('hat', 'spoon')), painter=Look('sand', 'oat', wears=('beret', 'brush')), kid0=Look('orange', 'cream', 'glad', size=.68, wears=('scarf',)), kid1=Look('slate', 'ash', size=.66, wears=('crown',)))
+FOLK = dict(fisher=Look('soot', 'milk', wears=('pilos',)), yarner=Look('cream', 'white', 'glad', patches=(('h', 6, -5, 3, 2.6, 'orange'),), wears=('fillet', 'yarn')), grocer=Look('orange', 'white', wide=1.12, wears=('straw', 'pin')), post=Look('grey', 'white', wears=('wings', 'bag')),
+            gran=Look('white', 'white', 'half', size=.92, wears=('shawl', 'glasses')), watch=Look('brown', 'sand', 'sly', wide=1.1, wears=('helm', 'lantern')), garden=Look('milk', 'milk', patches=(('h', -4, -4, 5, 4, 'soot'), ('b', 7, -1, 4.4, 4, 'rust')), wears=('crown',)), fiddler=Look('black', 'white', 'glad', wears=('laurel', 'lyre')),
+            miller=Look('white', 'white', 'half', wide=1.2, wears=('fillet', 'spoon')), painter=Look('sand', 'oat', wears=('laurel', 'brush')), kid0=Look('orange', 'cream', 'glad', size=.68, wears=('laurel',)), kid1=Look('slate', 'ash', size=.66, wears=('crown',)))
 for who, look in FOLK.items(): CATS['r_' + who] = look
 for i, (a, e, p) in enumerate(STRAYS): CATS['s%d' % i] = Look(a, e, ('open', 'half', 'open', 'glad')[i % 4], size=(1, .92, .86)[i % 3], wide=(1, 1.1, .96, 1.16)[i % 4], patches=p)
 
@@ -71,9 +71,24 @@ class Cat:
             return base(u, v) if base else None
         return paint
 
-    def body(s, cx, cy, rx, ry, z=0, belly=True, back=False):
+    def robed(s, cx, cy, rx, low, base):
+        """A chiton: linen in folds down to the ankles, a woven border at the hem, and for some a cloak across from one shoulder."""
+        main, hem, cloak = s.look.robe; dark = lambda r: [r[0]] + r[:5]; deep = dark(main); veil = dark(cloak) if cloak else None
+        def paint(u, v):
+            a, up = u - cx, low - v; fall = math.sin(a * 1.45 + math.copysign(abs(a) ** 1.3 * .10, a))
+            if up < 1.0: return base(u, v) if base else None
+            if up < 1.9: return GOLD
+            if up < 3.5: return GOLD if (int(math.floor(u)) + (up > 2.7)) % 3 == 0 else hem
+            if cloak and -4.6 < (v - cy) - a * .62 < 2.6: return veil if math.sin((v - cy - a * .62) * 2.3) < -.45 else cloak
+            return deep if fall < -.42 else main
+        return paint
+
+    def body(s, cx, cy, rx, ry, z=0, belly=True, back=False, low=None):
         rx *= s.look.wide; white = (lambda u, v: s.look.belly if ((u - cx - 1) / (rx * .62)) ** 2 + ((v - cy - ry * .30) / (ry * .74)) ** 2 < 1 else None) if belly and not back else None
-        g = s.c.lump(z=z, paint=s.patch('b', cx, cy, white)); g.ball(s.look.coat, cx, cy, rx, ry, rz=ry * .9); return g
+        low = low or cy + ry; skin = s.patch('b', cx, cy, white)
+        g = s.c.lump(z=z, paint=s.robed(cx, cy, rx, low, skin) if s.look.robe else skin); g.ball(s.look.coat, cx, cy, rx, ry, rz=ry * .9)
+        if s.look.robe: g.ball(s.look.coat, cx, low - 3.4, rx * 1.06, 3.4, rz=ry * .62)
+        return g
 
     def tail(s, x, y, angle, long=9, curl=.0, z=-4):
         g = s.c.lump(z=z); a = math.radians(angle); px, py = x, y
@@ -185,6 +200,19 @@ class Cat:
             if one == 'fiddle' and front and props:
                 g = c.lump(z=25); g.ball(REDWOOD, cx + 8.6, cy + 1.4, 3.8, 4.4, rz=1.6); g.ball(REDWOOD, cx + 9.6, cy - 3.6, 3, 3, rz=1.5); g.limb(OAK, (cx + 10, cy - 5, .9), (cx + 13, cy - 13.6, .9)); c.after.append(lambda d, K, x=cx, y=cy: d.line((round((x - 1) * K), round((y + 5) * K), round((x + 14.6) * K), round((y - 1.6) * K)), fill='#fff4d8'))
             if one == 'beret': g = c.lump(z=22); g.ball(TEAL, hx - 1.6, hy - 7.6, 8.4, 3.2); c.lump(z=23).ball(TEAL, hx - 1.4, hy - 11.2, 1.1, 1.5)
+            if one == 'laurel':
+                for q in (-1, 1):
+                    for i, (a, e) in enumerate(((8.6, -2.6), (7.6, -5.0), (5.8, -6.9), (3.6, -8.2))): c.lump(z=22 + i * .1).ball(LEAF, hx + q * a, hy + e, 1.9, 1.15, a=q * (62 - i * 14))
+                c.lump(z=24).ball(GOLD, hx, hy - 8.4, 1.3)
+            if one == 'fillet': g = c.lump(z=21); g.limb(GOLD, *[(hx + a, hy - 6.6 + abs(a) ** 1.7 * .075, 1.0) for a in range(-8, 9, 2)]); c.lump(z=23).ball(RED, hx + .4, hy - 6.8, 1.3)
+            if one == 'pilos': g = c.lump(z=22); g.ball(TERRA, hx, hy - 7.0, 7.2, 3.4); g.ball(TERRA, hx, hy - 10.0, 4.6, 3.8); g.ball(TERRA, hx, hy - 12.8, 1.9, 1.7)
+            if one == 'wings':
+                g = c.lump(z=22); g.ball(HAY, hx + .2, hy - 6.2, 10.4, 2.4, rz=1.4); g.ball(HAY, hx + .2, hy - 8.8, 5.4, 3.6)
+                for q in (-1, 1): [c.lump(z=25).limb(CLOTH, (hx + q * 5, hy - 8 - i * .5, 1.5), (hx + q * (10.6 - i * 1.7), hy - 11 - i * 2.0, .7)) for i in range(3)]
+            if one == 'lyre' and front and props:
+                g = c.lump(z=25); x0, y0 = cx + 9.4, cy + 1.6; g.ball(GOLD, x0, y0 + 2.2, 4.4, 3.2, rz=1.6); [g.limb(GOLD, (x0 + q * 3.4, y0 + 1, 1.1), (x0 + q * 4.6, y0 - 4, 1.0), (x0 + q * 3.0, y0 - 8, .9), (x0 + q * 4.4, y0 - 10.4, .9)) for q in (-1, 1)]; g.limb(OAK, (x0 - 4, y0 - 7.4, .8), (x0 + 4, y0 - 7.4, .8))
+                c.after.append(lambda d, K, x=x0, y=y0: [d.line((round((x + a) * K), round((y - 6.8) * K), round((x + a * .8) * K), round((y + 2) * K)), fill='#fff4d8') for a in (-1.6, 0, 1.6)])
+            if one == 'pin' and front: [c.lump(z=21).ball(GOLD, hx + a, hy + 7.0, 1.35) for a in (-5.6, 6.4)]
             if one == 'brush' and front and props: g = c.lump(z=26); g.limb(OAK, (cx + 10, cy + 4, .9), (cx + 13, cy - 8, .9)); c.lump(z=27).ball(RED, cx + 13.4, cy - 10, 1.7, 2.6)
             if one == 'scarf' and front:
                 g = c.lump(z=14); g.limb(HAY, *[(hx + .6 + math.cos(math.radians(a)) * 7, hy + 2.8 + math.sin(math.radians(a)) * 5, 1.7) for a in range(10, 171, 16)]); c.lump(z=19).slab(HAY, [(hx + 3, hy + 7), (hx + 7, hy + 6.4), (hx + 8.4, hy + 13.4), (hx + 4.8, hy + 14)], rise=1.2)
@@ -203,7 +231,16 @@ class Cat:
 
 
 HAY = ['5a3a14', '8a5e22', 'bf8e3a', 'e6bc5c', 'f8dc90', 'fff4cc']; NAVY = ['10183a', '1c2a5c', '2e4284', '4a64ac', '7a94d0', 'b8c8f0']; PLUM = ['2a1036', '461c56', '6a3280', '9250a8', 'bc84cc', 'e6c0f0']; STEEL = ['1c202c', '383e4e', '5c6478', '8890a2', 'b8bec8', 'f0f4f6']; REDWOOD = ['3a100c', '641e14', '963820', 'c05c34', 'e08c58', 'f8c090']
+TERRA = ['4c1c14', '7a3020', 'a84c30', 'd07448', 'eaa070', 'fcd0a4']; AEGEAN = ['16305c', '224c88', '3470b4', '5a98d4', '92c4ec', 'd4ecfc']; SAFFRON = ['7a4210', 'a8681c', 'd8962c', 'f2bc4c', 'fbd980', 'fff2c4']; OLIVE = ['343c1c', '505c28', '748238', '9cac54', 'c4d084', 'eaf0c0']; WINE = ['3c0e24', '641a38', '8e2c4e', 'b84c6c', 'dc8298', 'f8c4cc']; ROSE = ['7c3450', 'a45068', 'd07c8c', 'eea8ac', 'fccccc', 'ffeceb']; SEAGREEN = ['124444', '1e6460', '348a80', '5cb0a0', '98d4c0', 'd8f4e8']; VIOLET = ['30205c', '4a3484', '6c52ac', '947cce', 'c0ace8', 'e8dcfc']; LINEN = ['8c8496', 'b4aab4', 'd8cec8', 'f2e8d8', 'fff8ea', 'ffffff']
 LEAF = ['1f4a34', '2f6a3e', '4c8c44', '74b04e', 'a8d468', 'e0f4a0']; CLOTH = ['9a8f94', 'c4b8b0', 'e4dac8', 'f8f0dc', 'fffaee', 'ffffff']; INKY = ['1d2350', '28306e', '35439a', '4a5cc0', '7486dc', 'a8b4f0']; OAK = ['4a2c22', '6a4230', '8f6244', 'b08660', 'd0ac84', 'ecd2ac']
+
+
+# Everybody goes about in the dress of old Greece: linen first, the woven border, and a cloak for whoever has somewhere to be.
+DRESSED = dict(tansy=(LINEN, SEAGREEN, OLIVE), smudge=(LINEN, INKY, INKY), biscuit=(SAFFRON, TERRA, None), purl=(ROSE, WINE, LINEN), kettle=(LINEN, RED, TERRA), kitten=(LINEN, AEGEAN, None), oar=(LINEN, AEGEAN, AEGEAN), sal=(AEGEAN, NAVY, LINEN), pepper=(TERRA, WINE, LINEN), thimble=(VIOLET, PLUM, None), small=(LINEN, SEAGREEN, None),
+               r_fisher=(AEGEAN, NAVY, None), r_yarner=(LINEN, WINE, ROSE), r_grocer=(LINEN, OLIVE, OLIVE), r_post=(LINEN, RED, AEGEAN), r_gran=(LINEN, PLUM, None), r_watch=(TERRA, RED, RED), r_garden=(SEAGREEN, OLIVE, LINEN), r_fiddler=(LINEN, WINE, WINE), r_miller=(LINEN, SAFFRON, SAFFRON), r_painter=(LINEN, AEGEAN, VIOLET), r_kid0=(LINEN, SEAGREEN, None), r_kid1=(ROSE, WINE, None))
+CLOAKS = [AEGEAN, None, SAFFRON, WINE, SEAGREEN, TERRA, None, OLIVE, VIOLET]; GOWNS = [LINEN, ROSE, LINEN, LINEN, SAFFRON, LINEN, SEAGREEN, LINEN, LINEN]; HEMS = [AEGEAN, WINE, TERRA, WINE, RED, OLIVE, SEAGREEN, OLIVE, VIOLET]
+for i in range(len(STRAYS)): DRESSED['s%d' % i] = (GOWNS[i % 9], HEMS[i % 9], CLOAKS[(i + i // 9 * 2) % 9]); CATS['s%d' % i].wears = ('laurel',) if i % 5 == 1 else ('fillet',) if i % 5 == 3 else ('crown',) if i % 9 == 6 else ()
+for who, robe in DRESSED.items(): CATS[who].robe = robe
 
 
 def stand(look, f=0, walking=False, zoom=1.0, eye=None, mouth='w', props=True):
@@ -227,13 +264,13 @@ def back(look, f=0):
 
 def sit(look, f=0, eye=None, mouth='w', zoom=1.0, tilt=0):
     """A lump with ears."""
-    s = Cat(look, zoom); cx, cy = MX, 27.6 + (.5 if f % 2 else 0); s.tail(cx - 7 * look.wide, G - 3, 20 if f % 2 else 40, 8, .16, z=-3); g = s.body(cx, cy, 9, 8.2); g.ball(look.coat, cx, cy + 3.4, 10 * look.wide, 5.2); s.feet((cx - 3, G - 1.5), (cx + 4, G - 1.5))
+    s = Cat(look, zoom); cx, cy = MX, 27.6 + (.5 if f % 2 else 0); s.tail(cx - 7 * look.wide, G - 3, 20 if f % 2 else 40, 8, .16, z=-3); g = s.body(cx, cy, 9, 8.2, low=G); g.ball(look.coat, cx, cy + 3.4, 10 * look.wide, 5.2); s.feet((cx - 3, G - 1.5), (cx + 4, G - 1.5))
     hx, hy = cx + 1, cy - 9.6; s.head(hx, hy, eye, mouth, tilt=tilt); s.wear(cx, cy, hx, hy); return s.done()
 
 
 def groom(look, f=0):
     """One paw goes over one ear, again and again."""
-    s = Cat(look); cx, cy = MX, 27.8; s.tail(cx - 7 * look.wide, G - 3, 24, 8, .16, z=-3); g = s.body(cx, cy, 9, 8.2); g.ball(look.coat, cx, cy + 3.4, 10 * look.wide, 5.2); s.feet((cx - 3, G - 1.5)); q = (0, 2.4, 5, 2.4)[f % 4]
+    s = Cat(look); cx, cy = MX, 27.8; s.tail(cx - 7 * look.wide, G - 3, 24, 8, .16, z=-3); g = s.body(cx, cy, 9, 8.2, low=G); g.ball(look.coat, cx, cy + 3.4, 10 * look.wide, 5.2); s.feet((cx - 3, G - 1.5)); q = (0, 2.4, 5, 2.4)[f % 4]
     s.head(cx + .4, cy - 9 + (f % 2) * .4, 'shut', turn=2); a = s.c.lump(z=24); a.limb(look.coat, (cx + 6.4, cy - 1, 2.6), (cx + 8.6, cy - 6 - q * .4, 2.3), (cx + 6.4, cy - 8 - q, 2.4)); return s.done()
 
 

@@ -53,7 +53,6 @@ def small():
     begin(86, 66); g = 62; [solid(shape(lambda m: m.rectangle((x, g - 50, x + 4, g), fill=255)), WOOD, 2) for x in (4, 78)]; b(4, g - 50, 78, 3, WOOD[5]); b(4, g - 28, 78, 2, WOOD[4])
     for i in range(6): b(14 + i * 12, g - 48, 1, 5, ROPE[3]); q = Image.new('RGBA', (30, 30)); im, d = kit.im, kit.d; kit.im, kit.d = q, ImageDraw.Draw(q); fish(14, 15, 1, (('5c88b4', '88b4d8', 'c8e4f4'), ('d87a3c', 'f8a85c', 'ffd89a'), ('8a7cc0', 'b4a6e4', 'e2daff'))[i % 3], 1.2); kit.im, kit.d = im, d; im.alpha_composite(q.rotate(90), (i * 12, g - 49))
     keep('pp_rack', 43, g)
-    begin(70, 46); g = 42; solid(shape(lambda m: m.rectangle((5, g - 22, 64, g), fill=255)), WALL['lilac'], 4, boards(7, 3, True)); solid(shape(lambda m: m.polygon([(1, g - 20), (8, g - 36), (61, g - 36), (68, g - 20)], fill=255)), ROOF['rose'], 5, t.shingles(8, 5, 2)); keep('pp_shed', 35, g)
     begin(74, 92); g = 88; [solid(shape(lambda m: m.rectangle((x, g - 66, x + 5, g), fill=255)), WALL['white'], 2) for x in (8, 60)]; [b(3, g - 70 + i * 4, 68, 2, WALL['white'][4 - i]) for i in range(2)]; vine(4, 70, g - 70, 5, 30); keep('pp_wisteria', 37, g)
     # the post on which the kitten measures itself
     begin(24, 62); g = 58; solid(shape(lambda m: m.rectangle((8, g - 52, 14, g), fill=255)), WALL['white'], 2, boards(13, 1)); [b(8, g - 10 - i * 5, 4 + (i % 2) * 3, 1, 'c0444c' if i < 5 else INK) for i in range(8)]; keep('pp_height', 11, g)

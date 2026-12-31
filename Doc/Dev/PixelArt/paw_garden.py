@@ -8,7 +8,7 @@ from clay import noise
 from tudor import *
 from tudor import GLOW
 from leaves import BARK, LEAF, PALE, canopy, pine, trunk
-import kit, paw_cats as cats
+import kit, paw_cats as cats, paw_sweets as sw
 from paw_houses import BLUSH, IRON, MOON, ROPE, ball_, crescent, ear, eye, guest, little_fish, net, nose, print_, sign, whiskers, fish_sign, yarn_sign, look
 
 PINKS = ['ffffff', 'ffd2d8', 'f27c8c']; SUNNY = ['fff9ce', 'ffd45c', 'ffffff']; MAUVE = ['d8a8f0', 'ffffff', 'b8c8ff']
@@ -147,60 +147,43 @@ def bench():
         b(6, g - 17, 72, 7, OAK[0]); Face((7, g - 16), (1, 0), (0, 1)).paint(70, 5, boards(OAK, 70, 5, -.6, 3, True, 2)); b(7, g - 16, 70, 1, OAK[5]); guest(lambda: cats.sleep(cats.CATS['s4'], f), 46, g - 14); keep('pp_bench-%d' % f, 43, g)
 
 
+def rgb_(h): return tuple(bytes.fromhex(h)) + (255,)
+
+
 def fountain(f):
-    """A cat of stone with a fish in its arms, over three bowls of milk that never get empty."""
-    begin(146, 142); g = 132; cx = 73; milk = ('d8c8b0', 'f4ead8', 'fffaf0', 'ffffff'); q = f / 4; px = kit.im.load(); shade(cx, g - 6, 70, 13)
-    def bowl(y, w, h, wall, seed):
-        o(cx, y + wall, w + 1, h + 1, ROCK[0]); face = rubble(ROCK, w * 2 + 2, wall + h, 0, 7, seed)
-        for i in range(-w, w + 1):
-            e = h * math.sqrt(max(0, 1 - (i / w) ** 2)); u = i / w
-            for j in range(int(y), int(y + wall + e) + 1): c_ = face((math.asin(max(-1, min(1, u))) / math.pi + .5) * w * 1.9, max(0, j - y - e + h * .6) % (wall + h)); s = 1.12 - .5 * ((u + 1) / 2) ** 1.4 - (.18 if j > y + wall + e - 3 else 0); px[cx + i, j] = tuple(min(255, round(v * s)) for v in c_[:3]) + (255,)
-        o(cx, y, w + 3, h + 2.4, ROCK[0]); o(cx, y - 1, w + 2, h + 2, ROCK[5]); o(cx, y - 1.6, w + 1, h + 1.4, ROCK[6]); o(cx, y, w - 3, h - 1.6, ROCK[1]); o(cx, y + .8, w - 4, h - 2.4, milk[1]); o(cx - w * .12, y, w * .7, h * .5, milk[2])
-        for k in range(2): r = ((q + k / 2) % 1) * w * .8 + 4; kit.d.arc((cx - r, y + 1 - r * h / w, cx + r, y + 1 + r * h / w), 0, 360, fill='#' + milk[0])
-    def fall(y0, w0, y1, w1):
-        for s in (-1, -.36, .36, 1):
-            for i in range(0, int(y1 - y0)): t = i / (y1 - y0); x = cx + s * (w0 + (w1 - w0) * math.sqrt(t)); e = y0 + i + (4 if abs(s) < 1 else 0); b(x - 1, e, 3, 1, milk[2 if (i + f * 3) % 7 < 4 else 0]); b(x, e, 1, 1, milk[3])
-    bowl(g - 26, 66, 21, 12, 3); [print_(cx + a, g - 8 - abs(a) * .11, 1.2, ROCK[0]) for a in (-34, 0, 34)]
-    b(cx - 9, g - 58, 18, 34, ROCK[0]); Face((cx - 8, g - 58), (1, 0), (0, 1)).paint(16, 33, rubble(ROCK, 16, 33, 0, 6, 4)); fall(g - 60, 33, g - 26, 38); bowl(g - 62, 34, 10, 7, 5); b(cx - 6, g - 84, 12, 22, ROCK[0]); Face((cx - 5, g - 84), (1, 0), (0, 1)).paint(10, 21, rubble(ROCK, 10, 21, 0, 5, 6)); fall(g - 86, 17, g - 62, 20); bowl(g - 87, 18, 6, 4, 7)
+    """A cat of rose marble with a fish that spouts, over three bowls with rims of icing. The milk runs from bowl to bowl and never gets less: eight pictures, after which it is where it began."""
+    begin(158, 152); g = 142; cx = 79; milk = ('a49cc8', 'c8c0e0', 'dfd9f0', 'ffffff'); M_ = ['5c3040', '8c5060', 'b87884', 'd8a0a4', 'ecc0c0', 'f8dcd8', 'fff2ee']; GILT = ['5a3410', '946020', 'cc942c', 'f0c44c', 'ffe48c', 'fff6cc']; px = kit.im.load(); shade(cx, g - 6, 74, 13); dice = lambda *q: (math.sin(sum(v * k for v, k in zip(q, (12.9898, 78.233, 37.719)))) * 43758.5453) % 1
+    def bowl(y, w, h, wall, seed, icing):
+        o(cx, y + wall, w + 1, h + 1, M_[0])
+        for i in range(-w, w + 1):                                                     # marble, fluted like a cake tin, and icing that has run over it
+            u = i / w; e = h * math.sqrt(max(0, 1 - u * u)); a = math.asin(max(-1, min(1, u))) / math.pi; flute = abs(((a * w * .36) % 1) - .5) * 2; run = 3 + 4 * (.5 + .5 * math.sin(a * w * .9 + seed)) ** 2
+            for q in range(int(y), int(y + wall + e) + 1): deep = q - y - e; k = 4.4 - (u + .5) * 1.7 - flute * 1.2 - (1.3 if q > y + wall + e - 3 else 0); px[cx + i, q] = rgb_((icing if deep < run else M_)[max(0, min(6, round((4.9 - (u + .4) * 1.4 - (1.8 if deep > run - 1.5 else 0)) if deep < run else k)))])
+        o(cx, y, w + 3, h + 2.4, M_[0]); o(cx, y - 1, w + 2, h + 2, icing[4]); o(cx, y - 1.8, w + 1, h + 1.4, icing[6]); o(cx, y, w - 3, h - 1.6, M_[1]); o(cx, y + .8, w - 4, h - 2.4, milk[2])
+        for k in range(3):                                                             # rings that go outwards
+            r = (((f / 8) + k) / 3) * (w - 5) + 2; kit.d.arc((cx - r, y + 1 - r * h / w, cx + r, y + 1 + r * h / w), 0, 360, fill='#' + milk[1 if k < 2 else 0]); kit.d.arc((cx - r + 1, y + 2 - r * h / w, cx + r - 1, y + 2 + r * h / w), 200, 340, fill='#' + milk[3])
+        for i in range(0, 24): a = math.pi * (i + .5) / 24; x, q = cx + math.cos(a) * (w + 1), y + math.sin(a) * (h + 1); i % 2 or (o(x, q, 1.8, 1.6, M_[1]), o(x, q, 1, 1, GILT[4]), b(x, q - 1, 1, 1, GILT[5]))
+    def curtain(y0, w0, h0, y1, w1, h1):
+        """Milk over the whole rim. It runs three dots a picture, in strands that are torn in some places."""
+        for i in range(-w0 - 1, w0 + 2):
+            u = i / (w0 + 1.5); own = dice(i // 2, y0); thin = dice(i, y0 + 3); q0 = y0 + h0 * math.sqrt(max(0, 1 - u * u)) + 1; q1 = y1 + h1 * .55 * math.sqrt(max(0, 1 - u * u)); long = q1 - q0
+            if own < .30: continue
+            for k in range(int(long)):
+                t = k / long; x = cx + i + round(u * (w1 - w0) * t * t); p = (k - f * 3 + int(own * 24)) % 24; torn = own < .62 and p > 14 + own * 8
+                if torn: continue
+                c_ = milk[3] if p < 5 or thin > .82 else milk[2] if p < 13 or abs(u) < .4 else milk[1]; q = int(q0 + k); px[x, q] = rgb_(milk[0] if u > .86 else c_)
+            crown = (int(own * 8) + f) % 4; [b(cx + i + round(u * (w1 - w0)) + a, q1 - e, 1, 1, milk[3]) for a, e in (((0, 1), (-1, 3)), ((1, 2), (0, 4)), ((0, 3), (2, 4)), ((-1, 1), (1, 1)))[crown]]
+    def spout(x0, y0, x1, y1, high, n=9, size=1.5):
+        for k in range(n * 2): t = (k + f / 4) / (n * 2); x = x0 + (x1 - x0) * t; q = y0 + (y1 - y0) * t - high * 4 * t * (1 - t); o(x, q, size, size, milk[0]); o(x, q, size - .5, size - .5, milk[3])
+        for a in range(3): r = ((f + a * 3) % 8) / 8; b(x1 + (a - 1) * (2 + r * 5), y1 - 2 - 7 * r * (1 - r) * 2, 1, 1, milk[3])
+    bowl(g - 27, 71, 22, 13, 3, sw.CREAM); [print_(cx + a, g - 5 - abs(a) * .13, 1.2, GILT[4]) for a in (-36, 0, 36)]
+    def stem(y, w, h):
+        b(cx - w - 1, y, w * 2 + 3, h, M_[0])
+        for i in range(-w, w + 1): b(cx + i, y, 1, h, M_[max(1, min(6, round(4.4 - (i / w + .4) * 1.6 - abs(((i + 40) % 5) - 2) * .4)))])
+    stem(g - 62, 9, 34); [spout(cx + s * 30, g - 62, cx + s * 58, g - 25, 7) for s in (-1, 1)]; curtain(g - 66, 36, 10, g - 27, 41, 15); bowl(g - 66, 36, 11, 8, 5, sw.PINKC); stem(g - 91, 6, 22); curtain(g - 93, 19, 6, g - 66, 22, 7); bowl(g - 93, 19, 7, 5, 7, sw.CREAM)
     # the cat
-    y = g - 89; [o(cx + a, y - e, w, h, c_) for a, e, w, h, c_ in ((0, 8, 10, 9, ROCK[0]), (0, 8, 9, 8, ROCK[3]), (-2, 9, 6, 7, ROCK[4]), (0, 23, 10, 8, ROCK[0]), (0, 23, 9, 7, ROCK[4]), (-2, 25, 6, 4, ROCK[5]))]
-    for s in (-1, 1): poly([(cx + s * 9, y - 25), (cx + s * 9, y - 38), (cx + s * 1, y - 29)], ROCK[0]); poly([(cx + s * 8, y - 26), (cx + s * 8, y - 35), (cx + s * 2, y - 29)], ROCK[4 if s < 0 else 3]); b(cx + s * 4 - 1, y - 24, 2, 3, ROCK[0]); b(cx + s * 4 - 1, y - 24, 1, 1, ROCK[6])
-    b(cx - 1, y - 20, 2, 1, ROCK[1]); little_fish(cx + 1, y - 11, 'e0a83c', 1); l([(cx - 6, y - 12), (cx - 9, y - 13 + f % 2), (cx - 12, y - 6), (cx - 13, y + 2)], milk[3], 2); keep('pp_fountain-%d' % f, cx, g)
-
-
-def mill(f):
-    """A mill of stone and oak whose sails are four fish."""
-    begin(140, 188); g = 180; cx = 70; px = kit.im.load(); shade(cx + 6, g, 48, 6); top = g - 92; cover = rubble(ROCK, 90, 92, -.2, 7, 5); wall = plaster(PLASTER['cream'], 90, 60, 0, 6)
-    for y in range(top, g):
-        w = 22 + 12 * ((y - top) / 92) ** 1.2
-        for i in range(int(-w), int(w) + 1):
-            u = i / w; t = (math.asin(max(-1, min(1, u))) / math.pi + .5) * 88; c_ = wall(t, y - top) if y < top + 44 else cover(t, y - top); s = 1.1 - .45 * ((u + 1) / 2) ** 1.4; px[cx + i, y] = tuple(min(255, round(v * s)) for v in c_[:3]) + (255,) if abs(u) < .97 else tone(OAK, 0)
-    [beam(cx - w, y, cx + w, y, 4) for y, w in ((top + 44, 26), (top + 2, 22))]; [beam(cx + a, top + 4, cx + a * 1.14, top + 43, 3) for a in (-19, -7, 7, 19)]; beam(cx - 18, top + 40, cx - 8, top + 6, 2); beam(cx + 18, top + 40, cx + 8, top + 6, 2)
-    R_ = SHINGLE['plum']; skin = shingles(R_, 60, 36, 0, 4, 5)
-    for j in range(36):
-        k = 30 * math.sqrt(1 - (1 - j / 35) ** 2) * .55 + 30 * .45 * j / 35
-        for i in range(-int(k), int(k) + 1): c_ = skin((i / max(1, k) * .5 + .5) * 58, j); s = 1.1 - .42 * (i / max(1, k) * .5 + .5); px[cx + i, top - 32 + j] = tuple(min(255, round(v * s)) for v in c_[:3]) + (255,)
-    [ear(cx + a, top - 15, 25, 27, R_, s) for a, s in ((-18, -1), (18, 1))]; door(cx, g - 5, 18, 32, '3f6a5a'); steps(cx, g - 5, 24, 2); window(cx - 5, top + 52, 9, 12, arch=True); print_(cx, g - 27, 1.2, 'ffe08a')
-    hx, hy = cx, top - 6; turn = f * math.pi / 8
-    for n in range(4):
-        a = turn + n * math.pi / 2; ca, sa = math.cos(a), math.sin(a); at = lambda u, v: (hx + u * ca - v * sa, hy + u * sa + v * ca); col = ('d0584c', 'f0e4c6', '3f8a80', 'e8b44c')[n]; l([at(0, 0), at(58, 0)], OAK[0], 5); l([at(0, 0), at(57, 0)], OAK[4], 3)
-        body = [at(14 + t * 34, 9 * math.sin(math.pi * t) ** .8) for t in (i / 12 for i in range(13))] + [at(14 + t * 34, -9 * math.sin(math.pi * t) ** .8) for t in (i / 12 for i in range(12, -1, -1))]; poly(body, OAK[0]); poly([(hx + (p - hx) * .985, hy + (q - hy) * .985) for p, q in body], col); poly([at(46, 0), at(59, 9), at(56, 0), at(59, -9)], OAK[0]); poly([at(47, 0), at(57, 7), at(54, 0), at(57, -7)], light(col, .25))
-        [l([at(24 + i * 6, -6), at(26 + i * 6, 0), at(24 + i * 6, 6)], dark(col, .3)) for i in range(3)]; p = at(19, -2); o(*p, 1.5, 1.5, OAK[0])
-    o(hx, hy, 5, 5, OAK[0]); o(hx, hy, 4, 4, 'f0c860'); b(hx - 2, hy - 2, 2, 2, 'fff3c4'); keep('pp_mill-%d' % f, cx, g)
-
-
-def gate():
-    """A round gate of dressed stone, with ears, over the street."""
-    begin(132, 152); g = 144; cx = 66; cy = g - 58; px = kit.im.load(); RO, RI = 56, 39
-    for y in range(g - 120, g):
-        for x in range(4, 128):
-            u, v = x + .5 - cx, y + .5 - cy; d_ = math.hypot(u, v) if v < 0 else abs(u)
-            if not RI <= d_ <= RO: continue
-            q = (math.atan2(-v, u) * 48 if v < 0 else (v if u > 0 else 151 - v)) / 11.5; f = q - math.floor(q); r = (d_ - RI) / (RO - RI); ring = 0 if r < .42 else 1
-            f2 = (q * 1.0 + ring * .5); f = f2 - math.floor(f2); k = 3.9 - u / RO * .9 + (noise(math.floor(f2), ring, 3) - .5) * 1.7 + (noise(x / 2, y / 2, 5) - .5) * .8 + (.9 if f < .28 else 0) - (1.2 if f > .88 else 0); px[x, y] = tone(ROCK, .5 if f < .10 or abs(r - .42) < .05 or r < .05 or r > .95 else k)
-    for s in (-1, 1): x = cx + s * 47.5; b(x - 12, g - 9, 24, 10, ROCK[0]); Face((x - 11, g - 8), (1, 0), (0, 1)).paint(22, 8, rubble(ROCK, 22, 8, 0, 4, 3 + s)); b(x - 11, g - 8, 22, 1, ROCK[6]); ivy(x + s * 4, g - 8, 46, 8, ('ffffff', 'ffd2d8', 'd8a8f0'))
-    [ear(cx + a, cy - RO + 14, 30, 30, SHINGLE['violet'], s) for a, s in ((-32, -1), (32, 1))]; crescent(cx, cy - RO - 6, 10); [eye(cx + a, cy - RO + 9, 6, 'amber', 0, 'violet') for a in (-12, 12)]; nose(cx, cy - RO + 13, .9)
-    l([(cx - 22, cy - 33), (cx - 22, cy - 24)], IRON[2]); l([(cx + 22, cy - 33), (cx + 22, cy - 24)], IRON[2]); nameboard(cx, cy - 25, 'PAWPRINT', face='3a2a5a'); [lantern(cx + s * 33, cy - 8) for s in (-1, 1)]; shade(cx - 47, g, 16, 4); shade(cx + 47, g, 16, 4); keep('pt_gate', cx, g)
+    y = g - 95; S_ = ['6a5068', '9c8098', 'ccb4c4', 'e8d8e0', 'f8f0f2', 'ffffff']; [o(cx + a, y - e, w, h, c_) for a, e, w, h, c_ in ((0, 8, 11, 10, S_[0]), (0, 8, 10, 9, S_[2]), (-2, 9, 7, 8, S_[3]), (0, 24, 12, 10, S_[0]), (0, 24, 11, 9, S_[3]), (-2, 26, 8, 6, S_[4]))]
+    for s in (-1, 1): poly([(cx + s * 11, y - 26), (cx + s * 11, y - 41), (cx + s * 1, y - 31)], S_[0]); poly([(cx + s * 10, y - 27), (cx + s * 10, y - 38), (cx + s * 2, y - 31)], S_[3]); poly([(cx + s * 8, y - 29), (cx + s * 9, y - 35), (cx + s * 4, y - 31)], 'f4a8b8'); kit.d.arc((cx + s * 5 - 3, y - 26, cx + s * 5 + 2, y - 21), 0, 180, fill='#' + S_[0]); b(cx + s * 9 - 1, y - 20, 3, 1, 'f4a8b8')
+    nose(cx, y - 20, .6); [b(cx + a, y - 35 - e, 3, 3 + e, GILT[4]) for a, e in ((-4, 0), (-1, 2), (2, 0))]; b(cx - 4, y - 32, 9, 1, GILT[2]); little_fish(cx + 1, y - 11, 'f0a83c', 1); spout(cx - 7, y - 12, cx - 15, y + 2, 5, 5, 1.2); spout(cx + 9, y - 12, cx + 15, y + 2, 5, 5, 1.2); keep('pp_fountain-%d' % f, cx, g)
 
 
 def carved(look, how, lift=0, wide=74, high=104, base='stone', plate=True, zoom=1.5, extra=None):
@@ -234,13 +217,7 @@ def put_(x, y, R_, k):
     if 0 <= x < kit.im.width and 0 <= y < kit.im.height: kit.im.load()[round(x), round(y)] = tone(R_, k)
 
 
-def stalls():
-    for n, (col, goods, what) in enumerate((('3f6ea8', ['5c88b4', 'd87a3c', 'c8e4f0', '8ab0c8'], fish_sign), ('a8405a', ['d05a6c', '58ac9c', 'e8b44c', '9a82d4'], yarn_sign), ('5a8a3c', ['e36844', '82ba5a', 'f5da64', 'c04a5a'], None))):
-        begin(78, 74); g = 66; shade(38, g, 34, 5); stall(10, g, 54, col, goods, 36); [ear(37 + a, g - 43, 19, 18, [dark(col, .7), dark(col, .5), dark(col, .25), col, light(col, .2), light(col, .5)], s) for a, s in ((-19, -1), (19, 1))]
-        if n == 0: [l([(18 + i * 11, g - 31), (18 + i * 11, g - 28)], ROPE[3]) or little_fish(18 + i * 11, g - 25, ('5c88b4', 'd87a3c')[i % 2]) for i in range(4)]
-        elif n == 1: [ball_(18 + i * 12, g - 25, 4, c_) for i, c_ in enumerate(('d05a6c', 'e8b44c', '58ac9c', '9a82d4'))]
-        else: [o(18 + i * 11, g - 26, 3, 3, dark(c_, .4)) or o(17.5 + i * 11, g - 26.5, 2, 2, c_) for i, c_ in enumerate(('e36844', 'f5da64', '82ba5a', 'e36844'))]
-        lantern(68, g - 26); crate(2, g + 4, 16, 10, goods); keep('pt_stall%d' % n, 37, g)
+def scratch():
     begin(40, 74); g = 69; shade(20, g, 14, 3); b(6, g - 6, 29, 7, OAK[0]); b(7, g - 5, 27, 5, OAK[3]); b(7, g - 5, 27, 1, OAK[5])                 # a post to scratch, and a mouse of wool on a string
     for y in range(g - 48, g - 5): [b(15 + i, y, 1, 1, ROPE[max(0, min(5, round(3.8 - i * .24 - (1.6 if (y + i // 3) % 4 == 0 else 0))))]) for i in range(11)]
     b(14, g - 48, 1, 43, ROPE[0]); b(26, g - 48, 1, 43, ROPE[0]); o(20, g - 51, 12, 5, SHINGLE['crimson'][0]); o(20, g - 52, 11, 4, SHINGLE['crimson'][3]); o(18, g - 53, 7, 2, SHINGLE['crimson'][4]); l([(30, g - 50), (33, g - 38)], ROPE[4]); ball_(33, g - 33, 4, 'b8b4bc'); [l([(12, g - 30 + i * 4), (17, g - 34 + i * 4)], ROPE[0]) for i in range(3)]; keep('pt_scratch', 20, g)
@@ -322,7 +299,7 @@ def _dim(im):
 
 
 def everything():
-    random.seed(7); trees(); topiary(); beds(); fences(); lamps_(); bench(); [fountain(f) for f in range(4)]; [mill(f) for f in range(4)]; gate(); statues(); stalls(); ship(0); ship(1); dinghies(); [moonwater(n) for n in range(4)]
+    random.seed(7); trees(); topiary(); beds(); fences(); lamps_(); bench(); [fountain(f) for f in range(8)]; statues(); scratch(); ship(0); ship(1); dinghies(); [moonwater(n) for n in range(4)]
 
 
 if __name__ == '__main__': everything(); look(sys.argv[1] if len(sys.argv) > 1 else 'paw_garden.png', sys.argv[2:], k=1 if len(sys.argv) < 3 else 2)

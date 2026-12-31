@@ -137,4 +137,26 @@ def tea():
     [(planked(x - 8, 184 - q, 16, 12, WHITE_, 20, .4), 0) for x, q in ((36, 0), (54, 0), (45, 12), (332, 0), (350, 0))]; r.hard(28, 184, 62, 197); r.hard(324, 184, 358, 197); cupboard(r, 18, 40, 52, ('mug', 'jar', 'cake'), 3, WHITEWOOD, 3); cupboard(r, 326, 40, 52, ('jar', 'mug', 'cupcake'), 9, WHITEWOOD, 3); macaroon(r, 132, 192, 26, ROSY, who='sit'); macaroon(r, 252, 192, 26, CUST); r.cat(110, 116, 'groom'); r.lanterns(108, 276, reach=116); r.light(192, 150, 150, .36); r.closer(192, 98); r.close()
 
 
-SWEET = dict(cup=cup, shells=shells, ices=ices, cake=cake_, cocoa=eclair_, flan=flan, tea=tea)
+def bigtea(x, g, w, h, liquid, lid, seed=1):
+    """A glass of milk tea as high as a door, with pearls that sink and a straw."""
+    dice = random.Random(seed); [kit.d.line((x + a, g - h - 26, x + a - 7, g - h + 4), fill=tone(ROSY if a < 2 else WHITE_, 3.4)) for a in range(5)]
+    for j in range(h):
+        t = j / h; hw = w * (1 - .20 * t)
+        for i in range(-int(hw), int(hw) + 1): u = i / hw; put(x + i, g - h + j, (GLASS if t < .10 or abs(u) > .90 else liquid), .5 if abs(u) > .97 or j > h - 2 else 4.4 - (u + .5) * 1.3 - t * .7 + (1.2 if -.66 < u < -.50 else 0) + (.7 if noise(i * .16, j * .12, seed) > .62 else 0))
+    [ball(x + dice.uniform(-.70, .70) * w * .86, g - 4 - dice.uniform(0, h * .30), 2.8, 2.8, COCOA, .4) for _ in range(int(w * .9))]; face(x - w - 2, g - h - 9, w * 2 + 5, 11, lambda a, e: None if math.hypot((a - w - 2) / (w + 2), (e - 9) / 9.5) > 1 or e > 9 else tone(lid, 4.6 - e * .12 - a / w * .5)); timber(x - w - 2, g - h, w * 2 + 5, 3, WHITE_, .5, True)
+    [ear(x + q * w * .5, g - h - 5, w * .5, w * .55, SHINGLE['pink'], q) for q in (-1, 1)]; [kit.d.arc((x + q * w * .42 - 4, g - h * .62, x + q * w * .42 + 4, g - h * .62 + 7), 10, 170, fill='#2c1420', width=2) for q in (-1, 1)]; nose(x, g - h * .50, .9)
+
+
+def pearls():
+    """The pearl tea bar: whoever drinks through a straw here has to be quick, because the cats like the pearls as well."""
+    r = Inside('pearls', .54, (.56, .50, .66), (1.10, 1.02, .90), OAK); coat_(['4a2c1c', '7a4e30', 'ac7a50', 'd4a87c', 'eccca4', 'fcecd0'], 'dot', WHITE_); panels(BISCUIT, sw.PINKC); icing(ROSY, seed=9, high=12); boarded(SIDE, W - SIDE, TOP, LOW, PINE, 13, 7, .5); catpane(56, 38, 17, 'sea', ROSE, 4); catpane(328, 38, 17, 'sea', ROSE, 6)
+    [bigtea(x, 92, 17, 56, c_, l_, sd) for x, c_, l_, sd in ((112, CARA, ROSY, 1), (152, MINTY, WHITE_, 2), (232, LILA, WHITE_, 3), (272, ROSY, CUST, 4))]; r.light(132, 60, 74, .4); r.light(252, 60, 74, .4)
+    # a kettle for the pearls in the middle, and it bubbles
+    ball(192, 78, 20, 15, COPPER, .5, gloss=True); timber(170, 88, 44, 6, OAK, .5, True); face(174, 62, 37, 9, lambda a, e: None if math.hypot((a - 18) / 18, (e - 4) / 4.4) > 1 else tone(COCOA, 2.2 + 2 * noise(a * .5, e * .8, 5))); [ball(192 + a, 64 - e, 2.6, 2.6, COCOA, .6) for a, e in ((-9, 0), (-3, 2), (4, 1), (10, 0))]; [ear(192 + q * 13, 68, 11, 11, COPPER, q) for q in (-1, 1)]; [seam([(192 + a, 56), (194 + a, 48), (190 + a, 40)], WHITE_, 4.6) for a in (-6, 6)]
+    planked(86, 112, 212, 30, BISCUIT, 12, .2); timber(82, 108, 220, 6, ROSY, .7, True); [sw.gum(98 + i * 21, 128, 5, sw.CANDY[i % 7]) for i in range(10)]; r.hard(82, 114, 302, 143); r.cat(116, 108, 'sit'); [(tube(x - 5, 96, 10, 12, GLASS, .4), face(x - 4, 100, 9, 8, lambda a, e, c_=c_: tone(c_, 3.6 - a * .15)), kit.d.line((x + 1, 88, x - 1, 100), fill=tone(ROSY, 3), width=2)) for x, c_ in ((156, CARA), (176, MINTY), (196, LILA), (216, ROSY), (236, CARA))]
+    [macaroon(r, x, 168, 26, c_) for x, c_ in ((132, ROSY), (192, LILA), (252, MINTY))]; rug(192, 184, 128, 26, ROSE, GOLD, 'paw', True); nest_(r, 46, 142, ROSE, 'sleep', 1.1); nest_(r, 338, 142, VIOLET, 'groom', 1.1)
+    for x, c_ in ((48, CARA), (336, MINTY)): low_table(r, x, 186, 58, 18, ROSE, lambda y, x=x, c_=c_: [(tube(x - 16 + a, y - 11, 10, 12, GLASS, .4), face(x - 15 + a, y - 7, 9, 7, lambda q, e: tone(c_, 3.6 - q * .15))) for a in (0, 22)])
+    r.cat(192, 180, 'sleep'); r.lanterns(74, 146, 238, 310, reach=108, k=.6); r.light(192, 130, 150, .36); r.closer(192, 150); r.close()
+
+
+SWEET = dict(pearls=pearls, cup=cup, shells=shells, ices=ices, cake=cake_, cocoa=eclair_, flan=flan, tea=tea)

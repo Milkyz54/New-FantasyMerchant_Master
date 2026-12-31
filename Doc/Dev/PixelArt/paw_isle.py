@@ -77,14 +77,18 @@ def isle():
     water = [v + (ground[k] < 0) * 0 for k, v in enumerate(sea)]
     im = gr.paint(g, water=[v - 26 for v in water], high=0, ways=streets, kind='cobble', lanes=lanes, low='sand', sand=sand, plaza=square_, square=square, shallow=70, rows=MEADOW)
     raked(g, im, yard); land.build(g, im, MEADOW); g.im = im
-    for one in decks: boards(g, im, one)
+    px = im.load()
+    for i, j, c in plaza_(g, point('Plaza'), point('PlazaSize')): px[i, j] = c
+    piers = int(re.search(r'Piers = (\d+)', CODE).group(1))
+    for n, one in enumerate(decks): boards(g, im, one, n == 0) if n < piers else wafers(g, im, one, n)
     free = lambda gap: lambda k: ground[k] > strand[k] + 5 and streets[k] < -gap and lanes[k] < -gap and square_[k] < -gap and land.free(g, k, gap) and g.open[k] == 1
     g.tufts(im, 2600, free(7), MEADOW); g.blossoms(im, 1900, free(11)); g.daisies(im, 6000, free(6)); g.pebbles(im, 500, lambda k: 14 < ground[k] < beach - 6); shells(g, im, ground, beach); g.save(im)
     # how far every point of the sea is from the beach, for WorldSea.shader: 40 is the waterline, one step a pixel, at half size
     far = Image.new('F', (W, H)); far.putdata(sea); far = far.resize((W // 2, H // 2), Image.BILINEAR); out = Image.new('L', far.size); out.putdata([max(0, min(255, round(v + 40))) for v in far.getdata()]); d = ImageDraw.Draw(out)
     for ax, ay, bx, by, half in decks:                                          # no surf runs over the boards
-        n = max(1, round(math.dist((ax, ay), (bx, by)) * 4))
-        for q in range(n + 1): x, y = g.at(ax + (bx - ax) * q / n, ay + (by - ay) * q / n); r = half * PPU / 2; d.rectangle((x / 2 - r, y / 2 - r, x / 2 + r, y / 2 + r + 3), fill=0)
+        long = math.dist((ax, ay), (bx, by)) or 1; ux, uy = (bx - ax) / long, (by - ay) / long; nx, ny = -uy * half, ux * half; e = .15
+        four = [g.at(x, y) for x, y in ((ax - ux * e + nx, ay - uy * e + ny), (bx + ux * e + nx, by + uy * e + ny), (bx + ux * e - nx, by + uy * e - ny), (ax - ux * e - nx, ay - uy * e - ny))]
+        for q in range(4): d.polygon([(x / 2, y / 2 + q) for x, y in four], fill=0)
     out.save(os.path.join(kit.OUT, 'Sea_Paw.png'), optimize=True); return im
 
 
@@ -106,7 +110,98 @@ def raked(g, im, at):
             else: q = math.sin((j - Y) * .8 + math.sin((i - X) * .09) * 1.4); px[i, j] = SHELL[max(0, min(7, int(5.6 + dice * .7 - (1.3 if q > .55 else 0) - (1.4 if corner > -3 else 0))))]
 
 
-def boards(g, im, one):
+def plaza_(g, at, span):
+    """The plaza of the fish: rings of sugar tiles, petals between them, and in the middle the face of a cat."""
+    sweet = [[gr.rgb(v) for v in q.split()] for q in ('7a4a58 b87a84 e8b4b8 f8d0d0 fde4e0 fff4ee', '3a6a66 6aa89a a4d8c6 c4ead8 dcf6ea f4fff8', '7a5a30 b89050 e8c884 f6dea6 fcecc4 fff8e2', '54487a 8a7cb4 bcaede d4caee e6def8 f8f4ff', '6a5850 a89484 dcccb8 eee2d0 f8f0e2 fffaf2')]
+    ink, rose, dark_ = gr.rgb('4a2c3c'), gr.rgb('f09cac'), gr.rgb('6a4456')
+    def lay(i, j, k):
+        u, v = ((i - g.W / 2) / PPU - at[0]) / span[0], ((g.H / 2 - j) / PPU - at[1]) / span[1]; r = math.hypot(u, v); t = math.atan2(v, u) / math.tau % 1; dust = g.hash[(i * 131 + j * 71) & 8191] - .5; tile = lambda c, w: sweet[c][max(0, min(5, int(w + dust * .7)))]
+        if r > .955: return tile(4, 1.2 if r > .985 or r < .965 else 4.4 - (1.6 if (t * 96) % 1 < .12 else 0))
+        if r > .80: q = (t * 32) % 1; return tile(int(t * 32) % 2 * 4, 4.0 - (2.6 if q < .06 or r < .815 or r > .94 else 0) + (.8 if .06 < q < .2 else 0))
+        if r > .42:                                                              # eight petals, and small diamonds between them
+            q = (t * 8) % 1 - .5; h = (r - .42) / .38; w = .40 * math.sin(math.pi * min(1, h * .92 + .06)); c = (0, 1, 2, 3)[int(t * 8) % 4]
+            if abs(q) < w: return tile(c, 4.2 - abs(q) / w * .9 - (2.4 if abs(abs(q) - w) < .035 else 0) + (.7 if abs(q) < .03 else 0))
+            return tile(4, 3.6 - (1.6 if int(r * 34) % 3 == 0 or int(t * 128) % 4 == 0 else 0))
+        x, y = u * 10, v * 10                                                    # the cat, 4 wide
+        if abs(r - .42) < .012 or abs(r - .39) < .008: return ink
+        ear = any(abs(x - s * 2.0) < 1.1 * (1 - max(0, y - 1.2) / 2.0) and 1.0 < y < 3.2 for s in (-1, 1)); face = (x / 3.1) ** 2 + ((y + .3) / 2.4) ** 2
+        if face < 1 or ear:
+            if any((x - s * 1.25) ** 2 / .22 + (y - .1) ** 2 / .42 < 1 for s in (-1, 1)) or x * x / .10 + (y + .75) ** 2 / .06 < 1: return ink
+            if any((x - s * 2.1) ** 2 / .30 + (y + .9) ** 2 / .10 < 1 for s in (-1, 1)): return rose
+            return tile(2, 4.6 - (2.6 if .90 < face < 1 and not ear else 0))
+        return tile(3, 3.4 - (1.5 if int(t * 48) % 2 and r > .34 else 0))
+    for j in range(round((g.H / 2 / PPU - at[1] - span[1]) * PPU) - 1, round((g.H / 2 / PPU - at[1] + span[1]) * PPU) + 2):
+        for i in range(round((at[0] - span[0]) * PPU + g.W / 2) - 1, round((at[0] + span[0]) * PPU + g.W / 2) + 2):
+            u, v = ((i - g.W / 2) / PPU - at[0]) / span[0], ((g.H / 2 - j) / PPU - at[1]) / span[1]
+            if u * u + v * v < 1: k = j * g.W + i; g.open[k] = 0; yield i, j, lay(i, j, k)
+
+
+SWEET = [[gr.rgb(v) for v in q.split()] for q in ('5a2e3c 9a5668 d88a9c f2b0bc fccdd2 ffe8e6', '5c4232 9a7a5c d6b890 eed8b4 faecd2 fffaec', '24504c 4a8a7e 80c4b2 a8e0cc cdf2e2 f0fff8', '6a5018 a88830 dcbc58 f4dc84 fdeeb0 fffbe0', '3e3060 6c5a9c a48ed0 c4b2e6 decff4 f8f2ff', '28446c 4c78a8 80aedc a8ceee cee6fa f4fcff')]
+ICING = [gr.rgb(v) for v in '6a4450 b08c90 dcc4c0 f2e4dc fffaf4 ffffff'.split()]; ROCKS = [gr.rgb(v) for v in '6a1424 a82c3c d84c58 f07c80 fcb4b0'.split()]
+
+
+def wafers(g, im, one, n_):
+    """A bridge for whoever has a sweet tooth: planks of coloured wafer, icing along both sides, a rail of rock with a garland on it, and canes that stand in the water."""
+    ax, ay, bx, by, half = one; px = im.load(); W, H = g.W, g.H; (x0, y0), (x1, y1) = g.at(ax, ay), g.at(bx, by); r = half * PPU + 3; n = math.hypot(x1 - x0, y1 - y0) or 1; ux, uy = (x1 - x0) / n, (y1 - y0) / n; far = r * 1.45; ends = r * .55
+    local = lambda i, j: ((i + .5 - x0) * ux + (j + .5 - y0) * uy, (j + .5 - y0) * ux - (i + .5 - x0) * uy); inside = lambda a, e: max(-a - ends, a - n - ends, abs(e) - r)
+    box = (int(min(x0, x1) - far - 3), int(max(x0, x1) + far + 4), int(min(y0, y1) - far - 3), int(max(y0, y1) + far + 30))
+    # first what is under it: a shadow on the water, the canes, the icing that hangs over the front
+    for i in range(box[0], box[1]):
+        low = None
+        for j in range(box[3] - 28, box[2], -1):
+            if 0 <= i < W and 0 <= j < H and inside(*local(i, j)) < 0: low = j; break
+        if low is None: continue
+        wet = shore((i - W / 2) / PPU, (H / 2 - low) / PPU) < .15; post = wet and i % 34 < 7; long = 5 + round(3.4 * math.sin((i % 9) / 9 * math.pi))
+        for t in range(1, 26 if post else 15):
+            if low + t >= H: break
+            c = px[i, low + t]
+            if t <= long: px[i, low + t] = ICING[4 if t < 3 else 3 if t < long else 1]
+            elif post: q = i % 34; px[i, low + t] = gr.rgb('4a2030') if q in (0, 6) else mixed((ROCKS[2] if (t + q) // 4 % 2 else ICING[3]), (30, 10, 40), .10 * q)
+            elif wet: px[i, low + t] = mixed(c, (6, 22, 52), .42)
+            elif t < long + 4: px[i, low + t] = mixed(c, (24, 20, 40), .34)
+    for j in range(max(0, box[2]), min(H, box[3])):
+        for i in range(max(0, box[0]), min(W, box[1])):
+            a, e = local(i, j); past = inside(a, e)
+            if past >= 0: continue
+            k = j * W + i; g.open[k] = 0; dice = g.hash[(i * 131 + j * 71) & 8191] - .5; plank = math.floor((a + ends) / 9); f = (a + ends) - plank * 9; rows_ = SWEET[(plank + n_ * 2) % 6]; up = math.sin(max(0, min(1, (a + ends) / (n + 2 * ends))) * math.pi); v = 3.0 + up * .9 - abs(e) / r * .5 + dice * .5
+            if f < 1: v = .6
+            elif f < 2.2: v += 1.2
+            elif f > 7.8: v -= 1.1
+            grid = (int(e + 60) % 7 == 0 or int(f) == 5) and 2 < f < 8 and abs(e) < r - 7
+            if grid: v -= .8
+            c = rows_[max(0, min(5, int(v)))]; rim_ = r - abs(e)
+            if rim_ < 6.4: wave = 5.2 + 1.2 * math.sin(a * .7); c = ICING[0 if rim_ < 1 else 5 if rim_ < 3 else 4 if rim_ < wave - 1 else 2 if rim_ < wave else 0] if rim_ < wave else c
+            px[i, j] = c
+    rail(px, W, H, (x0, y0), (ux, uy), n, ends, r - 1.6)
+
+
+def rail(px, W, H, at, along, n, ends, r, ink=None, light_=None, red=None, knob=((255, 240, 176), (246, 196, 92), (206, 140, 60)), sides=(-1, 1)):
+    """Posts, a stick of rock from one to the next, and a garland on it."""
+    (x0, y0), (ux, uy) = at, along; ink, light_, red = ink or gr.rgb('5a2438'), light_ or ICING, red or ROCKS; count = max(2, round((n + ends) / 23)); steps_ = [(q / count) * (n + ends * 1.2) - ends * .6 for q in range(count + 1)]
+    for s in sorted(sides, key=lambda s: s * ux):
+        side = lambda a: (x0 + ux * a - uy * s * r, y0 + uy * a + ux * s * r); front = s * ux > .3; rise = 6 if front else 11
+        for q in range(count):
+            a0, a1 = steps_[q], steps_[q + 1]; m = max(4, round(a1 - a0))
+            for z in range(m * 2 + 1):
+                t = z / (m * 2); x, y = side(a0 + (a1 - a0) * t); y -= rise - 1; sag = 4 * math.sin(math.pi * t) * (.6 if front else 1)
+                for w in range(-1, 2): put(px, W, H, x + (w if abs(ux) < .5 else 0), y + (w if abs(ux) >= .5 else 0), ink if w == 1 else red[3] if int(z / 5) % 2 else light_[5 if w < 0 else 4])
+                if z % 3 == 0: put(px, W, H, x, y + 2 + sag, LEAVES[(z // 3) % 3])
+                if z % 9 == 4: [put(px, W, H, x + p, y + 2 + sag + o_, BLOOM[(z // 9 + q) % 4] if (p, o_) != (0, 0) else (255, 244, 170)) for p, o_ in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
+        for a in steps_:
+            x, y = side(a); x, y = round(x), round(y)
+            for t in range(-1, rise + 1):
+                for w in range(-2, 3): put(px, W, H, x + w, y - t, ink if abs(w) == 2 or t == -1 else red[2 + (w < 0)] if (t + w) // 3 % 2 else light_[4 if w < 1 else 2])
+            [put(px, W, H, x + p, y - rise - 2 + o_, ink if p * p + o_ * o_ > 7 else knob[0] if p + o_ < -1 else knob[1] if p + o_ < 2 else knob[2]) for p in range(-3, 4) for o_ in range(-3, 4) if p * p + o_ * o_ < 11]
+
+
+LEAVES = [gr.rgb(v) for v in ('3c7a48', '5aa05c', '82c474')]; BLOOM = [gr.rgb(v) for v in ('f8a0b4', 'fff4ea', 'c8a8f0', 'f8d468')]
+def put(px, W, H, x, y, c):
+    x, y = round(x), round(y)
+    if 0 <= x < W and 0 <= y < H: px[x, y] = c
+
+
+CARPET = [gr.rgb(v) for v in ('5c1828', '7e2434', 'a03444', 'b84654', 'd06268')]
+def boards(g, im, one, carpet=False):
     """Planks across a way on posts, with a beam along each side; where it ends in the water one sees the posts."""
     ax, ay, bx, by, half = one; px = im.load(); W, H = g.W, g.H; (x0, y0), (x1, y1) = g.at(ax, ay), g.at(bx, by); r = half * PPU; n = math.hypot(x1 - x0, y1 - y0) or 1; ux, uy = (x1 - x0) / n, (y1 - y0) / n; oak = [gr.rgb(q) for q in ('24140f', '442617', '6b4022', '8a562e', 'a86f3e', 'c48c54', 'dcaa70', 'f0cb94')]
     far = r * 1.45                                                         # the corners of a pier that lies aslant
@@ -122,6 +217,10 @@ def boards(g, im, one):
                 elif abs(r - abs(e) - 8) < 1 and 3 < f < 5: v = 1.2
                 if past > -1.3: v = .5
                 px[i, j] = oak[max(0, min(7, int(v)))]
+                if carpet and abs(e) < 13 and past < -r * .2:                    # a runner of red with a gold hem, and prints on it
+                    q = ((a + r) % 44) - 22; far_ = abs(e); toe = pawprint(e / 6.4, q / 6.4, 1.0) if abs(q) < 9 and far_ < 8 else 0; w = 3 + dice * .8 + (.5 if e < 0 else 0) - (.8 if f < 1 else 0)
+                    px[i, j] = (90, 40, 30) if far_ > 12 else gr.rgb(('b8862c', 'e4b84c', 'fae08a')[1 + (e < 0)]) if far_ > 10.4 else gr.rgb('f6d47c') if toe else CARPET[max(0, min(4, int(w)))]
+    if carpet: OAK_ = [gr.rgb(v) for v in ('6b4022', '8a562e', 'a86f3e', 'c48c54', 'dcaa70', 'f0cb94')]; rail(px, W, H, (x0, y0), (ux, uy), n, r * .3, r - 1, gr.rgb('24140f'), OAK_, OAK_, sides=(-1,))
     # the front of the boards, and their posts in the water
     for i in range(int(min(x0, x1) - far), int(max(x0, x1) + far) + 1):
         low = None

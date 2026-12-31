@@ -271,7 +271,7 @@ NEEDS = {'Paw_Room3', 'Paw_Scene1', 'Paw_Scene2', 'Paw_Scene3', 'Paw_Scene4'}   
 
 
 def one(name):
-    if name in NEEDS: import paw_houses, paw_sweets, paw_garden, paw_things as things; paw_houses.everything(); paw_sweets.everything(); paw_garden.everything(); things.small(); papers.things()
+    if name in NEEDS: import paw_cakes, paw_sweets, paw_garden, paw_things as things; paw_sweets.everything(); paw_garden.everything(); paw_cakes.everything(); things.small(); papers.things()
     im = ALL[name]().convert('RGB'); return name, im.size, im.tobytes()
 
 

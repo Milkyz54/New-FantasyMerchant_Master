@@ -1,0 +1,105 @@
+@ pw_legs -58 35 34 l
+@ pw_pillar 0 24 30 l
+@ pw_pillar 0 72 30 l
+@ pw_roof-0 -19 24 36 l
+@ pw_roof-0 -60 -8 40 l
+@ pw_roof-0 0 -8 40 l
+@ pw_roof-0 19 24 36 l
+@ pw_roof-0 60 -8 40 l
+@ pw_roof-1 -19 24 36 l
+@ pw_roof-1 -60 -8 40 l
+@ pw_roof-1 0 -8 40 l
+@ pw_roof-1 19 24 36 l
+@ pw_roof-1 60 -8 40 l
+@ pw_roof-2 -19 24 36 l
+@ pw_roof-2 -60 -8 40 l
+@ pw_roof-2 0 -8 40 l
+@ pw_roof-2 19 24 36 l
+@ pw_roof-2 60 -8 40 l
+@ pw_roof-3 -19 24 36 l
+@ pw_roof-3 -60 -8 40 l
+@ pw_roof-3 0 -8 40 l
+@ pw_roof-3 19 24 36 l
+@ pw_roof-3 60 -8 40 l
+@ pw_slide -33 84 32 l
+@ pw_slide 1 84 32 l
+@ pw_stage -66 41 30 l
+@ pw_stage 0 53 70 l
+@ pw_stage 66 41 30 l
+pw_ash-0 303 750 3 2 1 1
+pw_ash-1 230 750 2 3 1 1
+pw_backlegs 876 180 110 140 55 3
+pw_balloons-0 515 356 53 101 27 97
+pw_balloons-1 190 491 54 100 26 96
+pw_balloons-2 572 356 53 101 27 97
+pw_balloons-3 248 491 52 100 28 96
+pw_board 879 596 40 58 20 54
+pw_cup0 267 688 40 54 20 3
+pw_cup1 311 688 40 54 20 3
+pw_cup2 355 688 40 54 20 3
+pw_cup3 399 688 40 54 20 3
+pw_cup4 443 688 40 54 20 3
+pw_cup5 487 688 40 54 20 3
+pw_cup6 531 688 40 54 20 3
+pw_cup7 575 688 40 54 20 3
+pw_cup8 619 688 40 54 20 3
+pw_cup9 663 688 40 54 20 3
+pw_floor 2 688 173 58 86 20
+pw_legs 2 2 201 174 100 165
+pw_mount0 304 491 53 91 30 90
+pw_mount1 361 491 54 91 30 90
+pw_mount2 419 491 55 91 25 90
+pw_mount3 478 491 55 91 29 90
+pw_mount4 537 491 48 91 19 90
+pw_mount5 589 491 55 91 30 90
+pw_note0 162 750 8 14 6 12
+pw_note1 174 750 12 14 6 12
+pw_note2 190 750 12 14 6 12
+pw_parasol0 562 596 71 84 35 78
+pw_parasol1 637 596 71 84 35 78
+pw_petal0-0 236 750 4 3 2 2
+pw_petal0-1 244 750 2 3 1 2
+pw_petal0-2 310 750 4 1 2 1
+pw_petal0-3 250 750 2 3 1 2
+pw_petal1-0 256 750 4 3 2 2
+pw_petal1-1 264 750 2 3 1 2
+pw_petal1-2 318 750 4 1 2 1
+pw_petal1-3 270 750 2 3 1 2
+pw_petal2-0 276 750 4 3 2 2
+pw_petal2-1 284 750 2 3 1 2
+pw_petal2-2 326 750 4 1 2 1
+pw_petal2-3 290 750 2 3 1 2
+pw_picnic 179 688 84 58 42 30
+pw_pillar 629 356 44 101 22 99
+pw_rim-0 207 2 172 172 86 86
+pw_rim-1 383 2 172 172 86 86
+pw_rim-2 559 2 172 172 86 86
+pw_rim-3 735 2 172 172 86 86
+pw_rim-4 2 180 172 172 86 86
+pw_rim-5 178 180 172 172 86 86
+pw_rim-6 354 180 172 172 86 86
+pw_rim-7 530 180 172 172 86 86
+pw_roof-0 677 356 184 101 92 76
+pw_roof-1 139 356 184 103 92 76
+pw_roof-2 2 491 184 101 92 76
+pw_roof-3 327 356 184 103 92 76
+pw_sandbox 712 596 103 63 51 31
+pw_seesaw-0 707 688 80 52 40 47
+pw_seesaw-1 875 688 80 46 40 41
+pw_seesaw-2 791 688 80 52 40 47
+pw_seesaw-3 2 750 80 46 40 41
+pw_slide 2 356 133 131 57 124
+pw_stage 706 180 166 142 83 133
+pw_swing-0 648 491 108 88 54 82
+pw_swing-1 760 491 108 88 54 82
+pw_swing-2 872 491 108 88 54 82
+pw_swing-3 2 596 108 88 54 82
+pw_swing-4 114 596 108 88 54 82
+pw_swing-5 226 596 108 88 54 82
+pw_swing-6 338 596 108 88 54 82
+pw_swing-7 450 596 108 88 54 82
+pw_tunnel 86 750 72 44 36 39
+pw_twinkle-0 296 750 3 3 1 1
+pw_twinkle-1 219 750 7 7 3 3
+pw_twinkle-2 206 750 9 9 4 4
+pw_yarn 819 596 56 59 24 53

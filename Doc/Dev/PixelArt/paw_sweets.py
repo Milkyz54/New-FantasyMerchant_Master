@@ -1,4 +1,4 @@
-"""The sweet houses of Pawprint Harbor: capsules that are cats, and cakes: a cupcake, a macaron, an ice cream, a layer cake, a pudding and an
+"""The sweet houses of Pawprint Harbor on the isle of the paw: capsules that are cats, and cakes: a cupcake, a macaron, an ice cream, a layer cake, a pudding and an
 eclair, and the great cat teapot whose spout pours the waterfall. Round things are turned bodies under one light from the top left, in seven tones, with
 the dark outline of the main town.
 
@@ -362,27 +362,6 @@ def garden_sweets():
             if 5 < q <= 16: s = (q - 10.5) / 5.5; k = 2.1 + 3.3 * lit_(i / q * s, j / q * s, math.sqrt(max(0, 1 - s * s))); dot(25 + i, g - 16 + j, PINKC if q < 14 + 1.4 * math.sin(math.atan2(j, i) * 7) else BUN, k)
     o(25, g - 16, 5, 5, LINE); sprinkle([(25 + 10 * math.cos(t), g - 16 + 10 * math.sin(t)) for t in (q * .7 for q in range(9))], 7); keep('pt_donut', 25, g)
     begin(60, 22); g = 18; shade(30, g, 26, 3); [gum(6 + i * 12, g, 5, CANDY[i]) for i in range(5)]; keep('pt_gums', 30, g)
-
-
-def iced(q, seed=1, ramp=CREAM, beads_=True, at=(0, 1), long=(3, 9)):
-    """Icing on the ridge and along the eaves of a roof that is there already, and sweets on the ridge."""
-    dice = random.Random(seed * 13); tall = q.eave + 3 - q.ridge; n = round(q.w); run = []; x = 0
-    while x < n: w = dice.randint(8, 13); run.append((x, w, dice.uniform(*long))); x += w
-    for x0, w, deep in run:
-        for i in range(w):
-            a = x0 + i
-            if a >= n or not at[0] <= a / n <= at[1]: continue
-            e = 4 + deep * math.sqrt(max(0, 1 - ((i + .5 - w / 2) / (w / 2)) ** 2)); sag = 3 * math.sin(math.pi * a / n)
-            for j in range(-3, int(e) + 1): x, y = q.slope.to(a, j); dot(x, y + sag, ramp, 5.2 - a / n * 1.2 - (2.0 if j > e - 1.4 else 0) - (1 if j == -3 else 0))
-            x, y = q.slope.to(a, e + 1); dot(x, y + sag, ramp, .4)
-            d_ = deep * .8 * math.sqrt(max(0, 1 - ((i + .5 - w / 2) / (w / 2)) ** 2)) + 2; x, y = q.slope.to(a, tall)
-            for j in range(-3, int(d_) + 1): dot(x, y + j, ramp, 4.9 - a / n * 1.2 - (2.2 if j >= int(d_) - 1 else 0))
-            dot(x, y + int(d_) + 1, ramp, .4)
-    if beads_:
-        k = int(n / 13)
-        for i in range(1, k):
-            a = i * n / k
-            if .24 < a / n < .76: x, y = q.slope.to(a, -2); gum(x, y + 3 * math.sin(math.pi * a / n), 3.4, CANDY[(i + seed) % len(CANDY)])
 
 
 def everything(): capsules(); teapot(); garden_sweets()

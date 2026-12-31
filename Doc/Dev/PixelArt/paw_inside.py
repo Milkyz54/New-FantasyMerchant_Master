@@ -311,7 +311,7 @@ def hullb(): hull_('hullb', TEAL, OAK, GOLD, 1, 6)
 
 
 ALL = dict(tally=tally, exchange=exchange, loft=loft, kitchen=kitchen, light=light_, sun=sun, moon=moonroom, garden=garden, wool=wool, bread=bread, tower=tower, box=boxroom, hulla=hulla, hullb=hullb)
-SWEETS = ('cup', 'shells', 'ices', 'cake', 'cocoa', 'flan', 'tea')
+SWEETS = ('cup', 'shells', 'ices', 'cake', 'cocoa', 'flan', 'tea', 'pearls')
 FLOOR = (SIDE + 5, TOP + 6, W - SIDE - 5, LOW - 2)
 # Where a fire burns, and whether its flame is seen: the game sets it in motion.
 FIRES = dict(kitchen=(192, 84, 0), sun=(192, 80, 1), bread=(192, 80, 0), cup=(193, 79, 1), cake=(196, 79, 1), cocoa=(192, 79, 1), tea=(192, 79, 1))
