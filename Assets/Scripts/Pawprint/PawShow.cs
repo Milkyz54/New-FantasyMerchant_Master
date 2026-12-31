@@ -205,6 +205,11 @@ namespace FantasyMerchant.Pawprint
                     Thing("Boat", "pw_show_boat", 3);
                     Thing("Fish", "pw_show_fish", 3);
                     Thing("Waves", "pw_show_waves", 5, 0f, Boards + .32f);
+                    // The sticks end where the sheet does.
+                    var edge = new GameObject("Edge").AddComponent<SpriteMask>();
+                    edge.transform.SetParent(things["Sheet"].transform, false);
+                    edge.sprite = things["Sheet"].sprite;
+                    foreach (var one in new[] { cast[1].Picture, things["Moon"], things["Boat"], things["Fish"], things["Waves"] }) one.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
                     break;
             }
         }
