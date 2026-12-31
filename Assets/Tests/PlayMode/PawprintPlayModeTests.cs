@@ -156,7 +156,11 @@ namespace FantasyMerchant.Tests.PlayMode
             Stand(feet);
             yield return Until(() => SeaNow.Free && Object.FindObjectsByType<SeaSpot>(FindObjectsSortMode.None).Any(one => one.name == name && one.Near), name, 15f);
             yield return Seconds(.1f);
-            Assert.AreEqual(name, PressE(name), "E does something else there");
+            string did = PressE(name);
+            if (did != name)
+                Assert.Fail($"E is for {did ?? "nothing"} there and not for {name}: hero {Hero}, day {SeaSaveBridge.Day}, hour {SeaNow.Hour:0.00}, crossing {Log.crossing} of day {Log.ferryDay}, world free {SeaNow.Free}, still {MenuPause.GameStandsStill}, " +
+                    $"curtain {SceneCurtain.Covers}, telling {SeaNow.Telling}, keys held back {OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys}, error {ErrorModalController.IsVisible}, fishing {FantasyMerchant.Fishing.FishingLakePlaySession.IsActive}, " +
+                    "near " + string.Join(" ", Object.FindObjectsByType<SeaSpot>(FindObjectsSortMode.None).Where(one => one.Near).Select(one => one.name)));
         }
 
         private static Vector2 Free(Vector2 at)
