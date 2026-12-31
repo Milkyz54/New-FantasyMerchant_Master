@@ -46,7 +46,15 @@ namespace FantasyMerchant.UI
             return b;
         }
 
-        private static Sprite Portrait(int i)
+        internal static Sprite WitnessPortrait(string id)
+        {
+            // The ledger persists the old plumN identifier, even when the art changes.
+            if(id.Length==5 && id.StartsWith("plum",System.StringComparison.Ordinal) && id[4]>='0' && id[4]<='7')
+                return Portrait(id[4]-'0');
+            return FantasyMerchant.World.WorldArt.Get("npc_"+id+"-0");
+        }
+
+        internal static Sprite Portrait(int i)
         {
             if(!locals[i]) locals[i]=FantasyMerchant.Plumhollow.PlumArt.Get("hf_"+FantasyMerchant.Plumhollow.PlumFolk.All[i].Id);
             return locals[i];

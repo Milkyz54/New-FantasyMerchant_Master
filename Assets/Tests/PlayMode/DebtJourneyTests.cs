@@ -612,7 +612,16 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.False(MenuPause.Held);
                     inventory.AddItem("CatchFishRare",1);
                     yield return null; yield return null;
-                    Click("JournalButton"); Click("Known Faces"); yield return Picture("Locals"); Click("Orders"); Click("Tide"); Click("Cook0"); Click("Close");
+                    Click("JournalButton"); Click("Known Faces");
+                    var idsInTown=new[]{"bao","hua","dou","yushan","lian","gu","cha","jun"};
+                    for(int i=0;i<idsInTown.Length;i++)
+                    {
+                        Assert.AreEqual(idsInTown[i],PlumFolk.All[i].Id);
+                        var face=PlumArt.Get("hf_"+idsInTown[i]);
+                        Assert.IsNotNull(face,idsInTown[i]);
+                        Assert.AreSame(face,GameObject.Find("Face"+i).GetComponent<UnityEngine.UI.Image>().sprite,idsInTown[i]);
+                    }
+                    yield return Picture("Locals"); Click("Orders"); Click("Tide"); Click("Cook0"); Click("Close");
                     Assert.AreEqual(1,bag.CountItem(hero,"SunspiceFish"));
                     Assert.True(runtime.Book.Visit.Stock.TideActive(10));
                     save.LoadGame();

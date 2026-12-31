@@ -30,7 +30,7 @@ namespace FantasyMerchant.UI
                 {
                     v=visitors[i]=new GameObject("Plaza_"+Courting[i]).AddComponent<SpriteRenderer>();
                     v.transform.SetParent(transform);
-                    v.sprite=WorldArt.Get("plum"+Courting[i]);
+                    v.sprite=FarlightScene.Portrait(Courting[i]);
                     v.sortingOrder=WorldArt.Standing;
                     v.spriteSortPoint=SpriteSortPoint.Pivot;
                     if(v.sprite)v.transform.localScale=Vector3.one*(1.65f/v.sprite.bounds.size.y);
@@ -55,7 +55,7 @@ namespace FantasyMerchant.UI
             {
                 int n=DebtOpening.Courting[i];
                 int x=16+i*428;
-                At(Icon(page,"Guest"+n,WorldArt.Get("plum"+n)),x+135,102,137,174);
+                At(Icon(page,"Guest"+n,FarlightScene.Portrait(n)),x+135,102,137,174);
                 ActionAt("Meet"+n,FarlightScene.People[n]+"   ♥ "+book.Visit.Points(n)+"/100",x,296,403,()=>Meet(n),Skin.Plum);
             }
             SealBack(Aftercare);
@@ -78,7 +78,7 @@ namespace FantasyMerchant.UI
             Clear();
             bool ready=CourtReady(n,out var state);
             string id=PlumCourt.Id(n);
-            At(Icon(page,"Guest",WorldArt.Get("plum"+n)),87,35,222,303);
+            At(Icon(page,"Guest",FarlightScene.Portrait(n)),87,35,222,303);
             At(Label(page,"Name",FarlightScene.People[n],42,InkGold),402,0,807,85);
             At(Label(page,"Hearts",PlumCourt.Spouse(n)?GameLanguage.Say("Married"):
                 GameLanguage.Say("Friendship")+"   "+book.Visit.Points(n)+" / 100",33,Ink),402,80,807,84);
@@ -106,7 +106,7 @@ namespace FantasyMerchant.UI
                 string key=keys[i];
                 ActionAt("GivePlum"+i,ItemDatabase.GetItemDisplayName(key)+" ×1",i%2*650,(i-start)/2*96,626,()=>
                 {
-                    SceneArt("plum"+n,FarlightScene.People[n],ItemDatabase.GetItemDisplayName(key)+" ×1");
+                    SceneArt(FarlightScene.Portrait(n),FarlightScene.People[n],ItemDatabase.GetItemDisplayName(key)+" ×1");
                     SealBack(()=>Meet(n));
                     ActionAt("SendPlum","Confirm",624,401,630,()=>
                     {
@@ -127,9 +127,7 @@ namespace FantasyMerchant.UI
         private void VowScene(int n,string line)
         {
             SceneArt("lastVow"+n,FarlightScene.People[n],line);
-            string partner=n==4?"lian":n==7?"jun":"yushan";
-            var portrait=FantasyMerchant.Plumhollow.PlumArt.Get("hf_"+partner);
-            At(Icon(page,"Partner",portrait?portrait:WorldArt.Get("plum"+n)),281,178,97,133);
+            At(Icon(page,"Partner",FarlightScene.Portrait(n)),281,178,97,133);
             var merchant=WorldArt.Get("hero_"+FarmPlotHeroBagBridge.ResolveActiveHeroId()+"-0")??WorldArt.Get("hero_HR000-0");
             if(merchant)At(Icon(page,"Companion",merchant),183,142,96,133);
         }
