@@ -163,6 +163,67 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator PlumhollowMeadowsBendAndItsWaterRuns()
+        {
+            yield return Begin(WeatherType.Sunny, 15);
+            Assert.True((bool)typeof(FarlightVisit).GetMethod("Board", Any).Invoke(DebtSaveBridge.Current(save).Visit, new object[] { Elapsed + 1, 1 }));
+            yield return Until(() => Here(PlumTown.Scene) && PlumTown.Live && SeaNow.Free, "river landing");
+            yield return Seconds(.5f);
+            var built = PlumTown.Live.Built;
+            var meadow = built.Meadow;
+            Assert.Greater(meadow.Plants.Count, 380);
+            Assert.True(meadow.Plants.All(one => one.sprite && one.sharedMaterial.GetFloat("_Sway") > .5f && !one.GetComponent<Collider2D>()), "a tuft does not bend, or is hard");
+            foreach (var tree in built.Blossoms) Assert.Greater(tree.sharedMaterial.GetFloat("_Sway"), .5f, tree.name);
+            Assert.AreEqual(PlumMeadow.Grasses, meadow.Plants[0].sharedMaterial.GetFloat("_Sway"), .001f);
+            Assert.AreEqual(1f, GameObject.Find("Ground_Hollow").GetComponent<SpriteRenderer>().sharedMaterial.GetFloat("_Meadow"), "no gusts over the painted grass");
+            Assert.AreEqual(4, built.Stream.Waters.Count);
+            // On a still and sunny day there is wind in the town all the same, and it comes in gusts.
+            float low = 1f, high = 0f;
+            for (float t = 0f; t < 6f; t += Time.deltaTime)
+            {
+                low = Mathf.Min(low, meadow.Blows);
+                high = Mathf.Max(high, meadow.Blows);
+                yield return null;
+            }
+            Assert.GreaterOrEqual(low, PlumMeadow.Breeze - .001f);
+            Assert.Greater(high - low, .04f);
+            Assert.Greater(meadow.Flying, 9);
+            if (!Application.companyName.StartsWith("MilkyzStudioQA")) yield break;
+            var lens = Camera.main.transform;
+            var home = lens.position;
+            // Looked at twice, half a second apart: the water has moved on, the crowns and the grass have bent, and the stones lie still.
+            var views = new (string Name, Vector2 At)[]
+            {
+                ("RiverBend", new(-31f, -21f)), ("Brook", new(-25f, 18f)), ("Meadow", new(-41f, 3f)), ("Bay", new(27f, -19f)), ("GardenMeadow", new(38f, 12f)), ("SouthMeadow", new(-18f, -31f)), ("Trees", built.Blossoms[0].transform.position),
+            };
+            foreach (var (name, at) in views)
+            {
+                lens.position = new Vector3(at.x, at.y, home.z);
+                DebtJourneyTests.CaptureWorld("Wind_" + name + "0");
+                yield return Seconds(.5f);
+                lens.position = new Vector3(at.x, at.y, home.z);
+                DebtJourneyTests.CaptureWorld("Wind_" + name + "1");
+                float moved = Moved(name);
+                Debug.Log($"[Wind] {name} {moved:P1}");
+                Assert.Greater(moved, .015f, name + " stands still");
+            }
+            lens.position = home;
+
+            static float Moved(string name)
+            {
+                Texture2D a = new(2, 2), b = new(2, 2);
+                a.LoadImage(System.IO.File.ReadAllBytes($"Logs/DebtWind_{name}0.png"));
+                b.LoadImage(System.IO.File.ReadAllBytes($"Logs/DebtWind_{name}1.png"));
+                Color32[] one = a.GetPixels32(), other = b.GetPixels32();
+                int off = 0;
+                for (int i = 0; i < one.Length; i++) if (Mathf.Abs(one[i].g - other[i].g) > 10) off++;
+                Object.Destroy(a);
+                Object.Destroy(b);
+                return off / (float)one.Length;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator FifthLampFollowsFogAndStopsAtNoon()
         {
             yield return Begin(WeatherType.Foggy,8);
