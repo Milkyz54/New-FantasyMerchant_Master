@@ -21,6 +21,7 @@ namespace FantasyMerchant.Story
         public bool Witch(int d)=>d>0 && witchDay==d;
         public bool Mermaid(int d)=>d>0 && waterDay==d;
         [SerializeField] private int extraBrew;
+        public bool Brewed=>brewed>0;
         public bool CanBrew(int d)=>Witch(d) && (brewed!=d || extraBrew==d);
         internal void SecondPot(int d){if(brewed!=d)extraBrew=d;}
         public bool CanOffer(int d)=>Mermaid(d) && offered!=d;

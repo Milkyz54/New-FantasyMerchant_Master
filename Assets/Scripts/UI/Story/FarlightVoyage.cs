@@ -136,8 +136,8 @@ namespace FantasyMerchant.UI
             Lay(moon, 470f + t * 1.5f, 96f + open * 6f);
             Lay(peaks, 360f + t * 13f, 300f + open * 40f);
             Lay(rocks, 330f + t * 34f, 338f + open * 60f);
-            Lay(clouds, 120f + t * 62f, 342f + open * 104f);
-            Lay(deck, 12f + t * 88f, 382f + open * 34f);
+            Lay(clouds, 120f + t * 62f, 342f + open * 104f + apart * 20f);
+            Lay(deck, 12f + t * 88f, 382f + open * 34f + apart * 67f);
             if (!goal.sprite)
             {
                 Face(goal, Painted.Get(returning ? "v_home" : "v_town"));
@@ -165,7 +165,7 @@ namespace FantasyMerchant.UI
             }
 
             var here = Way(t);
-            Gallop(t, here, here.z, -4f * Mathf.Cos(Mathf.Clamp01(t / 1.9f) * Mathf.PI) * (t < 1.9f ? 1f : 0f) + 5f * Mathf.Sin(Ease(4.9f, 6.9f, t) * Mathf.PI));
+            Gallop(t + Mathf.Max(0f, gaze), here, here.z, -4f * Mathf.Cos(Mathf.Clamp01(t / 1.9f) * Mathf.PI) * (t < 1.9f ? 1f : 0f) + 5f * Mathf.Sin(Ease(4.9f, 6.9f, t) * Mathf.PI));
             Trail(t, Way, 88f);
 
             Lay(branch, 640f + Mathf.Max(0f, t - .5f) * 150f, -4f + 2f * Mathf.Sin(t * 1.4f));
@@ -174,8 +174,8 @@ namespace FantasyMerchant.UI
             Lay(puffs[0], -260f + t * 300f, 436f);
             Lay(puffs[1], -900f + t * 330f, 444f);
             Lay(puffs[2], -1500f + t * 380f, 440f);
-            Lay(puffs[3], Mathf.Lerp(-130f, 120f, shut), Mathf.Lerp(470f - 40f * open, 420f, shut));
-            Lay(puffs[4], Mathf.Lerp(770f, 520f, shut), Mathf.Lerp(470f - 40f * open, 420f, shut));
+            Lay(puffs[3], Mathf.Lerp(-130f - 200f * apart, 120f, shut), Mathf.Lerp(470f - 40f * open + 60f * apart, 420f, shut));
+            Lay(puffs[4], Mathf.Lerp(770f + 200f * apart, 520f, shut), Mathf.Lerp(470f - 40f * open + 60f * apart, 420f, shut));
             puffs[3].transform.localScale = puffs[4].transform.localScale = Vector3.one * (1f + 1.6f * shut);
             veil.color = new Color(1f, .93f, .91f, Mathf.Max(1f - t / .7f, Ease(6.3f, 7f, t)));
             Unroll(Ease(3.9f, 4.7f, t) - Ease(6.2f, 6.6f, t));

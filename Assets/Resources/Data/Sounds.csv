@@ -292,3 +292,9 @@ paw_oars,noise,0.50,1.0049,One stroke of the oars
 paw_step,noise,0.40,0.0877,A wet paw on a plank
 seat_wheels,noise,0.44,2.0303,A wagon goes away over the cobbles
 seat_leaves,noise,0.40,2.1564,Wind in the leaves of the forest road
+seat_wood,noise,0.42,0.9844,A wagon seat gives under a hand
+seat_wind,noise,0.36,2.3570,Wind over the roofs from above
+seat_taps,noise,0.50,0.5252,Two taps on dry wood
+seat_pen,noise,0.34,0.9847,A pen writes and stops
+seat_rain,noise,0.46,3.2498,Rain on the cover of a wagon
+seat_scrape,noise,0.46,0.9029,A long bench is pushed over a window sill

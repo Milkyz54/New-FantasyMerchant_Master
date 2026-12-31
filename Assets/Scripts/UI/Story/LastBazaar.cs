@@ -58,7 +58,7 @@ namespace FantasyMerchant.UI
         private void Rendezvous(int step)
         {
             if(!Appointment()){FinalPage();return;}
-            if(step==LakeLines.Length){Paths();return;}
+            if(step==LakeLines.Length){RainyDay(book.Fourth.Called?"Corin":"???");return;}
             if(step==0)SoundHost.Noise("debt_water");
             SceneArt("lastLake"+Math.Min(step,3),step%2==1?"...":book.Fourth.Called?"Corin":"???",LakeLines[step]);
             SealBack(FinalPage);

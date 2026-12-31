@@ -140,6 +140,12 @@ namespace FantasyMerchant.UI
             {
                 float before=elapsed;
                 elapsed+=dt;
+                if(LastWindow(before,dt))
+                {
+                    DrawFlight();
+                    if(Input.GetKeyDown(KeyCode.Escape)) FinishFlight();
+                    return;
+                }
                 if(!town && before<1.1f && elapsed>=1.1f) SoundHost.Noise("warp",.58f,.78f);
                 if(!town && before<2.1f && elapsed>=2.1f) SoundHost.Noise("paw_mrrp",.5f,.8f);
                 if(!town && before<5.4f && elapsed>=5.4f) SoundHost.Noise("step_wood",.6f);

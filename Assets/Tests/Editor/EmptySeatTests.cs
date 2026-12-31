@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using FantasyMerchant.Story;
 using FantasyMerchant.UI;
 using NUnit.Framework;
@@ -77,6 +78,37 @@ namespace FantasyMerchant.Tests.Editor
             StringAssert.Contains("flour", lines[DebtJournal.CarterRumor]);
             Assert.IsTrue(TaleArt.Whole("seatFlour"));
             Heard("seat_leaves");
+        }
+
+        // ---- the pages in the journal ----------------------------------------------------------------------------------------------------------------
+
+        /// <summary>Whatever a page names is there: its picture, its words in ten languages, its sound.</summary>
+        [Test]
+        public void EveryPageInTheJournal_HasItsPicture_ItsWords_AndItsSound()
+        {
+            string code = File.ReadAllText("Assets/Scripts/UI/Story/EmptySeat.cs");
+            var pages = Regex.Matches(code, "\\(\"(\\w+)\",(?:\"([^\"]+)\"|\\w+),\"([^\"]+)\"\\)").Cast<Match>().ToArray();
+            Assert.Greater(pages.Length, 25);
+            foreach (Match page in pages)
+            {
+                string art = page.Groups[1].Value, who = page.Groups[2].Value;
+                if (art.StartsWith("find")) StringAssert.Contains("\nj_" + art + " ", Resources.Load<TextAsset>("PixelArt/Journal").text, art);
+                else Assert.IsTrue(TaleArt.Any(art), art);
+                if (art.StartsWith("seat")) Assert.IsTrue(TaleArt.Whole(art), art + " fills the stage");
+                if (who.Contains(' ')) Told(who);
+                Told(page.Groups[3].Value);
+            }
+            foreach (Match noise in Regex.Matches(code, "SoundHost\\.Noise\\(\"(\\w+)\"")) Heard(noise.Groups[1].Value);
+            foreach (string half in new[] { "seatShade0", "seatShade1", "seatShade2", "seatLamp" }) Assert.IsTrue(TaleArt.Whole(half), half);
+        }
+
+        /// <summary>The chapter has no purse, no bag and no page in the save: it may not name them.</summary>
+        [Test]
+        public void ThePagesOfTheChapter_TouchNoMoney_NoGoods_AndNoSave()
+        {
+            string code = File.ReadAllText("Assets/Scripts/UI/Story/EmptySeat.cs");
+            foreach (string word in new[] { "Commit(", "TryRecord", "RecordIncome", "AddItem", "TryAddItem", "Deliver(", ".Save(", "SerializeField", "PlayerPrefs", "ApplyGift" })
+                StringAssert.DoesNotContain(word, code, word);
         }
     }
 }

@@ -197,6 +197,8 @@ namespace FantasyMerchant.Tests.PlayMode
                 Assert.IsTrue(door && home && clock && inventory, "Main references");
                 save.ApplySaveFile(new GameSaveFile { currentDay=1, gold=1000 });
                 OnboardingSaveBridge.CompleteTitleSelectionForSession();
+                // Loading puts the hero back once more 45 frames later. Ten days pass faster than that here, so wait for it.
+                for (int i=0;i<50;i++) yield return null;
                 OnboardingSaveBridge.MarkWelcomeSeen();
                 WelcomeModal.Hide();
                 OnboardingTitleScreenModal.Hide();
@@ -239,7 +241,18 @@ namespace FantasyMerchant.Tests.PlayMode
                         Click(day==9?"Mail":"Chest");
                         Assert.True(book.Has(day==3 ? DebtClue.Bell : day==5 ? DebtClue.Letter : DebtClue.Receipt));
                         yield return Picture(day.ToString());
-                        if (day==3) Assert.AreEqual("BellClick",Object.FindFirstObjectByType<DebtJournalPanel>().GetComponent<AudioSource>().clip.name);
+                        if (day==3)
+                        {
+                            Assert.AreEqual("BellClick",Object.FindFirstObjectByType<DebtJournalPanel>().GetComponent<AudioSource>().clip.name);
+                            // The thought about the driver's ear comes once, with the find, and not when the clue is read again.
+                            Click("Back");
+                            StringAssert.Contains("driver",GameObject.Find("Words").GetComponent<Text>().text);
+                            yield return Picture("DriversEar");
+                            Click("Next"); Click("Next");
+                            Click("Evidence0"); Click("Back");
+                            Assert.IsNull(GameObject.Find("Words"));
+                            Assert.IsNotNull(GameObject.Find("Evidence0"));
+                        }
                         Click("Close");
                     }
                     if (day == 16)
@@ -301,7 +314,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     Click("JournalButton"); Click("Guest"); Click("SeaGift");
                     Assert.Zero(bag.CountItem(hero,"sea_inkcap"));
                     Click("Back"); yield return Picture("Isolde");
-                    Click("Brew"); Click("Crop0"); Click("Crop1"); Click("Crop2"); Click("ChooseBrew"); Click("Potion2");
+                    Click("Brew"); Click("Next"); yield return Picture("TodaysFire"); Click("Next"); Click("Crop0"); Click("Crop1"); Click("Crop2"); Click("ChooseBrew"); Click("Potion2");
                     SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
                     Click("Mix"); ErrorModalController.Hide();
                     Assert.True(runtime.Book.Third.CanBrew(10));
@@ -372,6 +385,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.AreSame(FantasyMerchant.World.NightpawWagon.Picture("n_wagon"),
                         GameObject.Find("LanternCoach").GetComponent<UnityEngine.UI.Image>().sprite);
                     yield return Picture("Wagon"); Click("Pack");
+                    yield return Picture("Cushion"); Click("Next"); Click("Next");
                     foreach (var id in ids) Click("Max"+id);
                     Click("Check"); Click("Revise"); Click("Check");
                     SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
@@ -402,6 +416,14 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.True(book.Visit.AtMarket(10));
                     yield return new WaitForSecondsRealtime(2.7f);
                     yield return Picture("Flight");
+                    // The first time the wagon waits above the roofs, at the one window that is lit for nobody in particular.
+                    for(float until=Time.realtimeSinceStartup+20f;Time.realtimeSinceStartup<until && !GameObject.Find("Thought");) yield return null;
+                    yield return new WaitForSecondsRealtime(1.7f);
+                    yield return Picture("LastWindow");
+                    Click("StoryNext");
+                    StringAssert.Contains("nothing to sell",GameObject.Find("Thought").GetComponent<Text>().text);
+                    Click("StoryNext");
+                    Assert.IsNull(GameObject.Find("Thought"));
                     yield return Arrive(PlumTown.Scene,"Silk");
                     Assert.IsNull(GameObject.Find("Riverside"));
                     yield return new WaitForSecondsRealtime(2.6f);
@@ -818,6 +840,14 @@ namespace FantasyMerchant.Tests.PlayMode
                         if(trades==0) yield return Picture("Scale");
                         Click("Trade");
                         if(trades==2){ yield return Picture("TradeMirror"); Click("ReadNote"); }
+                        if(trades==0)
+                        {
+                            Click("Back");
+                            Assert.AreEqual("Masked Merchant",GameObject.Find("Speaker").GetComponent<Text>().text);
+                            yield return Picture("WeighingHand");
+                            Click("Next"); Click("Next"); Click("Next");
+                            Assert.IsNull(GameObject.Find("Words"));
+                        }
                         Click("Close");
                         Assert.True(runtime.Book.Has(DebtClue.Note));
                         trades++;
@@ -1181,7 +1211,9 @@ namespace FantasyMerchant.Tests.PlayMode
                         if(path==1) yield return Picture("LakeMirror");
                         Click("Back"); Click("Back");
                         Click("PageFive");Click("Lake");
-                        for(int k=0;k<5;k++)Click("Next");
+                        int told=0;
+                        for(;told<20&&!GameObject.Find("Path1");told++)Click("Next");
+                        if(path==1) Assert.AreEqual(13,told,"five answers and the rainy day");
                         Click("Path"+path);
                         yield return Picture("EndTerms"+path);
                         SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
@@ -1213,7 +1245,8 @@ namespace FantasyMerchant.Tests.PlayMode
                         Assert.AreEqual(30000+FinalAccount.Delta((Settlement)path),Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include).Gold);
                         for(int k=0;k<14&&GameObject.Find("Next");k++)Click("Next");
                         if(GameObject.Find("In")) Click("In");
-                        for(int k=0;k<3&&GameObject.Find("Next");k++)Click("Next");
+                        for(int k=0;k<5&&GameObject.Find("Next");k++)Click("Next");
+                        Assert.IsNotNull(GameObject.Find("Replay"));
                         Assert.Zero(runtime.Book.Final.EndingFrame);
                         var journal=Object.FindFirstObjectByType<DebtJournalPanel>();
                         typeof(DebtJournalPanel).GetMethod("MorningScene",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(journal,null);

@@ -33,6 +33,43 @@ def seat_leaves():
     return d
 
 
+@noise(.42, 'A wagon seat gives under a hand')
+def seat_wood():
+    d = Din(1.05); r = random.Random(9)
+    for i, t in enumerate((.03, .11, .17, .26, .30, .41, .47, .60)): d.add(knock(.34 * (1 - t * .9), 176 + 13 * (i % 3), .06, 20 + i, dark=900), t + r.uniform(-.008, .008))
+    d.tone('tri', [(0, 128), (.22, 151), (.55, 139), (.95, 112)], [(0, 0), (.05, .10), (.4, .07), (.98, 0)], wobble=14, often=23); return d.low([(0, 1500), (1, 700)])
+
+
+@noise(.36, 'Wind over the roofs from above')
+def seat_wind(): return Din(2.4).hiss([(0, 0), (.5, .34), (1.2, .26), (1.7, .33), (2.35, 0)], 'pink', seed=21).band([(0, 420), (.7, 760), (1.4, 560), (2.3, 340)], .8).tone('sine', [(0, 410), (.8, 505), (1.6, 455), (2.3, 380)], [(0, 0), (.6, .035), (1.6, .03), (2.3, 0)], wobble=11, often=.9)
+
+
+@noise(.50, 'Two taps on dry wood')
+def seat_taps(): return Din(.64).add(knock(.80, 520, .10, 31, dark=2600)).add(knock(.72, 505, .10, 32, dark=2500), .42)
+
+
+@noise(.34, 'A pen writes and stops')
+def seat_pen():
+    d = Din(1.5); r = random.Random(13); at = .02
+    for word in (4, 6, 3):
+        for i in range(word): long = r.uniform(.028, .055); d.add(Din(long + .02).hiss(fall(r.uniform(.22, .42), .006, long), 'pink', seed=70 + i + word).band(r.uniform(2600, 4300), 1.5), at); at += long + r.uniform(.008, .02)
+        at += .07
+    return d.add(Din(.03).hiss(fall(.30, .001, .012), 'brown', seed=3).low(2200), at)
+
+
+@noise(.46, 'Rain on the cover of a wagon')
+def seat_rain():
+    d = Din(3.3).hiss([(0, 0), (.4, .20), (2.2, .17), (3.25, 0)], 'pink', seed=17).band(2100, .45); r = random.Random(18)
+    for i in range(120): t = .05 + r.random() * 2.9; d.add(Din(.06).tone('sine', [(0, r.uniform(700, 1500)), (.02, r.uniform(380, 640))], fall(r.uniform(.04, .17) * min(1, (3.2 - t) * 1.2), .001, r.uniform(.010, .030))).hiss(fall(.06, .001, .01), seed=200 + i), t)
+    return d.low([(0, 3600), (2.4, 3000), (3.3, 1400)])
+
+
+@noise(.46, 'A long bench is pushed over a window sill')
+def seat_scrape():
+    d = Din(.95).hiss([(0, 0), (.05, .42), (.28, .30), (.40, .50), (.66, .22), (.74, 0)], 'brown', seed=41).band([(0, 520), (.3, 700), (.45, 610), (.75, 430)], 1.3).tone('tri', [(0, 212), (.2, 236), (.42, 221), (.74, 190)], [(0, 0), (.05, .13), (.6, .09), (.74, 0)], wobble=38, often=31)
+    return d.add(knock(.36, 150, .16, 44, dark=1000), .74)
+
+
 if __name__ == '__main__':
     for name in sys.argv[1:] or ALL:
         f, loud, what = ALL[name]; d = f(); d.level(.8, 40, 8500); d.save(str(HOME / (name + '.wav')), half=True)

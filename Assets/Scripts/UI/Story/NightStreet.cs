@@ -133,8 +133,9 @@ namespace FantasyMerchant.UI
         /// <summary>What hangs in the air of a scene: petals by the water, sparks over a fire, dust in the light of a lamp.</summary>
         internal void Drift(Transform stage, string id)
         {
+            if (id == "seatRain") return;                                      // it rains there
             var (bits, count) = id.StartsWith("last") && id is not ("lastCurtain" or "lastDawn" or "lastInk") || id.StartsWith("mirror1") || id is "cart" or "market" ? ("petal", 16)
-                : id is "thirdPot" or "lastInk" or "trail" ? ("glow", 18) : id is "thirdCity" ? ("bubble", 14) : ("dust", 12);
+                : id is "thirdPot" or "seatPot" or "lastInk" or "trail" ? ("glow", 18) : id is "thirdCity" ? ("bubble", 14) : ("dust", 12);
             for (int i = 0; i < count; i++)
             {
                 var one = Icon(stage, "Air" + i, TaleArt.Get("air_" + bits + i % 2));
