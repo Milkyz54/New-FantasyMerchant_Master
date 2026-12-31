@@ -109,6 +109,7 @@ namespace FantasyMerchant.UI
             ActionAt("SwapNow","Confirm",483,402,722,()=>
             {
                 bool full=false,ok;
+                newNote=!book.Has(DebtClue.Note);
                 using(var bag=new WagonStock())
                     ok=bag.Commit(ChangeNight(()=>
                     {

@@ -109,7 +109,7 @@ namespace FantasyMerchant.UI
 
         private void Take(DebtClue clue)
         {
-            if (world.Take(clue)) Inspect((int)clue);
+            if (world.Take(clue)) Inspect((int)clue, true);
         }
 
         internal void Wagon()
@@ -120,7 +120,7 @@ namespace FantasyMerchant.UI
                 37, Ink, TextAnchor.MiddleCenter), 448, 20, 810, 130);
             SeaGift(3,542,157,610,()=>world.AtWagon,Wagon);
             if (!book.HasPage(1))
-                ActionAt("Pack", "Choose crops", 542, 242, 610, () => Pack(0));
+                ActionAt("Pack", "Choose crops", 542, 242, 610, Cushion);
             else if (!book.Has(DebtClue.Collar))
                 ActionAt("Collar", "Inspect collar", 542, 242, 610, () => Take(DebtClue.Collar));
             else ActionAt("Question", "Who is Nightpaw?", 542, 242, 610, Puzzle, Skin.Plum);

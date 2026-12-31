@@ -193,7 +193,7 @@ namespace FantasyMerchant.UI
             }
         }
 
-        private void Inspect(int id)
+        private void Inspect(int id, bool found = false)
         {
             Clear();
             Art(id);
@@ -205,7 +205,7 @@ namespace FantasyMerchant.UI
             var back = Press(page, "Back", "Back", Skin.Blue, 30);
             At(back, 500, 415, 300, 81);
             JournalArt.Dress(back, Skin.Blue, 300);
-            back.onClick.AddListener(() => ShowTab(3));
+            back.onClick.AddListener(() => { if (found && id == 0) DriversEar(); else ShowTab(3); });
         }
 
         public void Close()

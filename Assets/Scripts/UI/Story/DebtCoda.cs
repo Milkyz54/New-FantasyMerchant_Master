@@ -29,6 +29,7 @@ namespace FantasyMerchant.UI
         private void Ending(int step)
         {
             int i=(int)Account.Result;
+            wholeEnding=true;
             if(step==LastWords[i].Length)
             {
                 if(Account.Face)Portrait(0,ClerkEnd);else ClerkEnd();
@@ -71,13 +72,14 @@ namespace FantasyMerchant.UI
         }
         private void ClerkEnd()
         {
-            if(!Account.Name){Aftercare();return;}
+            if(!Account.Name){FirstMorning();return;}
             SceneArt("lastClerk"+(int)Account.Result,Account.Result==Settlement.Sign?"Corin":"...",Replies[(int)Account.Result]);
-            ContinueEnd(()=>AdvanceScene(0,Aftercare));
+            ContinueEnd(()=>AdvanceScene(0,FirstMorning));
         }
         private void RevealEnd(bool face)
         {
             if(!(face?world.FairOpen:world.LakeHour)||!new ThirdTrade().Commit(world,book,()=>Account.CatchUp(book,face)))return;
+            wholeEnding=false;
             if(face)Portrait(0,Aftercare);else ClerkEnd();
         }
         private void Aftercare()

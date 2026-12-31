@@ -86,7 +86,7 @@ namespace FantasyMerchant.UI
                 if(!CountHere || !t.Commit(world,book,()=>
                     (id>=4?Seal.Present(world.Day,id-4):Seal.Choose(world.Day,id))
                     && (id==3||t.Bag.Remove(Fee[id],Units[id])))) return;
-                if(id==3) CountArt("lesson"+Seal.Lessons,NightLines[Seal.Lessons-1],CountMenu);
+                if(id==3) CountArt("lesson"+Seal.Lessons,NightLines[Seal.Lessons-1],Seal.Lessons==2?TwoSheets:CountMenu);
                 else CountMenu();
             });
         }

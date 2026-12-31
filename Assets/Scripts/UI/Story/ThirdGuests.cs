@@ -55,7 +55,7 @@ namespace FantasyMerchant.UI
                 crops.Clear();
                 SceneArt("thirdPot","Isolde",book.Final.Ink?"One bottle is quite enough for one promise.":"Three crops. Two of each. I want the ink that grows in honest soil.");
                 SeaGift(4,600,310,661,()=>world.NearGuest(false),()=>Guest(false,true));
-                ActionAt("Brew","Choose crops",600,404,661,()=>SelectCrops(0)).interactable=t.CanBrew(world.Day);
+                ActionAt("Brew","Choose crops",600,404,661,TodaysFire).interactable=t.CanBrew(world.Day);
             }
             else
             {
@@ -200,7 +200,7 @@ namespace FantasyMerchant.UI
                 if(index!=3){ LakeMemory();return; }
                 SceneArt("thirdCuff","Nerissa","Did you write it down?\nOn his cuff. He used that hand to wipe his eyes.");
                 SoundHost.Noise("keepsake_3");
-                ActionAt("Next","...",420,402,460,LakeMemory);
+                ActionAt("Next","...",420,402,460,()=>OtherCuff("Nerissa"));
             });
         }
         private void LakeMemory()

@@ -153,6 +153,85 @@ namespace FantasyMerchant.Tests.PlayMode
             }
             finally { panel.Close(); }
         }
+
+        /// <summary>The pages of The Forgotten Debt that the long journey through the real doors does not come to, or comes to in one language only.</summary>
+        [UnityTest]
+        public IEnumerator ThePagesOfTheForgottenDebt_LeadOn_GiveNothing_AndAreTold_Once()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            OnboardingTitleScreenModal.Hide();
+            for (int i = 0; i < 20; i++) yield return null;
+            var world = Object.FindFirstObjectByType<DebtOpening>();
+            var book = world.Book;
+            const BindingFlags inside = BindingFlags.Instance | BindingFlags.NonPublic;
+            var panel = DebtJournalPanel.Open(book, null, world);
+            Assert.IsNotNull(panel);
+            var canvas = panel.GetComponent<Canvas>();
+            void Tell(string page, params object[] with) => typeof(DebtJournalPanel).GetMethod(page, inside).Invoke(panel, with);
+            void Click(string name) => panel.GetComponentsInChildren<Button>().First(b => b.name == name && b.isActiveAndEnabled).onClick.Invoke();
+            bool There(string name) => panel.GetComponentsInChildren<Button>().Any(b => b.name == name && b.isActiveAndEnabled);
+            string bag = JsonUtility.ToJson(book);
+            try
+            {
+                Tell("TwoSheets");
+                Assert.AreEqual("seat_pen", SoundHost.LastNoise);
+                Assert.AreEqual("Valerian", Words("Speaker"));
+                yield return Look("Lesson", canvas);
+                yield return Abroad("Lesson", canvas);
+                Click("Next"); Assert.AreEqual("You", Words("Speaker"));
+                Click("Next"); StringAssert.Contains("two sheets", Words("Words"));
+
+                Tell("OtherCuff", "Nerissa");
+                Click("Next"); StringAssert.Contains("other cuff", Words("Words"));
+                yield return Look("Cuff", canvas);
+
+                Tell("RainyDay", "???");
+                yield return Look("Sun", canvas);
+                yield return Abroad("Sun", canvas);
+                var voices = new System.Collections.Generic.List<string>();
+                for (int i = 0; i < 6; i++) { voices.Add(Words("Speaker")); Click("Next"); }
+                Assert.AreEqual("... ... ??? ... ??? ...", string.Join(" ", voices));
+                Assert.AreEqual("seat_rain", SoundHost.LastNoise);
+                yield return new WaitForSecondsRealtime(.8f);
+                Assert.Greater(panel.GetComponentsInChildren<Image>().Count(i => i.name == "Drop" && i.enabled), 30, "it rains");
+                yield return Look("Rain", canvas);
+                Click("Next");
+                yield return Abroad("Rain", canvas);
+                Click("Next");
+                Assert.IsTrue(There("Path1") && There("Path2") && There("Path3") && There("Leave"), "after the rain the three ways are as they were");
+                Tell("RainyDay", "???");
+                Assert.IsTrue(There("Path1"), "the same evening it is not told again");
+                Assert.AreEqual(bag, JsonUtility.ToJson(book), "none of these pages changes the book");
+
+                var result = typeof(FinalAccount).GetField("result", inside);
+                foreach (var way in new[] { Settlement.Pay, Settlement.Town, Settlement.Sign })
+                {
+                    result.SetValue(book.Final, way);
+                    string before = SoundHost.LastNoise;
+                    Tell("FirstMorning");
+                    if (way == Settlement.Pay) Assert.AreEqual("paper", SoundHost.LastNoise);
+                    if (way == Settlement.Town) Assert.AreEqual("seat_scrape", SoundHost.LastNoise);
+                    if (way == Settlement.Sign) Assert.AreEqual(before, SoundHost.LastNoise, "the morning with the shadow is silent");
+                    yield return Look("Morning" + way, canvas);
+                    if (way == Settlement.Sign)
+                    {
+                        var stage = panel.GetComponentsInChildren<Image>().Last(i => i.name == "Illustration");
+                        Assert.AreSame(TaleArt.Get("seatShade0"), stage.sprite, "he sits, his shadow stands");
+                        yield return new WaitForSecondsRealtime(2.6f);
+                        Assert.AreSame(TaleArt.Get("seatShade1"), stage.sprite, "it has sat down as well");
+                        yield return Look("MorningSignLater", canvas);
+                    }
+                    yield return Abroad("Morning" + way, canvas);
+                    Click("Next");
+                    yield return Look("Morning" + way + "2", canvas);
+                    yield return Abroad("Morning" + way + "2", canvas);
+                    Click("Next");
+                    Assert.IsTrue(There("Replay"), way + " leads to the page of the closed account");
+                }
+                result.SetValue(book.Final, Settlement.None);
+            }
+            finally { panel.Close(); }
+        }
     }
 }
 #endif

@@ -163,6 +163,7 @@ namespace FantasyMerchant.UI
                     ActionAt("Trade","Confirm",483,402,722,()=>
                     {
                         bool saved;
+                        newNote=!book.Has(DebtClue.Note);
                         using(var bag=new WagonStock())
                             saved=bag.Commit(ChangeNight(()=>Fair.Masked && (slot!=3 || season && season.CurrentSeason!=SeasonType.Rainy)
                                 && Fair.Offer(part,book) && bag.Remove(key,Need[slot])));
@@ -188,6 +189,7 @@ namespace FantasyMerchant.UI
         private void Note()
         {
             Clear();
+            newNote|=!book.Has(DebtClue.Note);
             if(!book.Has(DebtClue.Note) && (Fair.Stamp!=0 || book.HasPage(2)))
             {
                 string prior=JsonUtility.ToJson(book);
@@ -198,7 +200,7 @@ namespace FantasyMerchant.UI
             JournalArt.Put(page,"Slip","find5",638,2);
             At(Label(page,"Receipt","Received yesterday. Weighed again today.",35,Ink,TextAnchor.MiddleCenter),410,292,884,72);
             if(book.HasPage(2)) At(Label(page,"Ledger","The Black Ledger",33,InkGold,TextAnchor.MiddleCenter),410,360,884,54);
-            ActionAt("Back","Back",638,420,426,()=>ShowTab(1),Skin.Blue);
+            ActionAt("Back","Back",638,420,426,AfterNote,Skin.Blue);
         }
     }
 }
