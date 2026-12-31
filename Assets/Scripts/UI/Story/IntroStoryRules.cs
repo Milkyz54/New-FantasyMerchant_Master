@@ -29,6 +29,8 @@ namespace FantasyMerchant.UI
     public sealed class StoryPage
     {
         public string Id, Text;
+        /// <summary>The noise that is heard when the page opens; none when empty.</summary>
+        public string Sound;
         public StoryLayer[] Layers;
         public Color Dust;
         /// <summary>How fast the specks in the air rise, in pixels a second.</summary>
@@ -39,8 +41,8 @@ namespace FantasyMerchant.UI
     }
 
     /// <summary>
-    /// The opening story: why the hero became a merchant and came to this town. Six short pages between creating the character and the
-    /// first morning. The pictures are painted by Doc/Dev/PixelArt/story.py.
+    /// The opening story: why the hero became a merchant and came to this town. Eight short pages between creating the character and the
+    /// first morning. The pictures are painted by Doc/Dev/PixelArt/story.py and empty_seat.py.
     /// </summary>
     public static class IntroStoryRules
     {
@@ -63,6 +65,12 @@ namespace FantasyMerchant.UI
         {
             new("arrive_sky", Still, 0, 0), new("arrive_far", Wrap, 0, 14, -2f), new("arrive_near", Wrap, -160, 10, -4f), new("arrive_valley", Still, 0, 0), new("arrive_glint", Still, 0, 146, 0f, 3f),
             new("bird", Fly, 60, 66, 11f, 5f, 3f), new("bird", Fly, 86, 74, 11f, 6f, 3f), new("bird", Fly, 300, 40, 14f, 5f, 4f), new("arrive_hill", Still, 0, 0), new("arrive_oak", Still, 0, 0), new("arrive_leaves", Sway, -6, 0),
+        };
+
+        // The letter lies there until the last words about it are said, so both pages show the same layers.
+        private static readonly StoryLayer[] Letter =
+        {
+            new("letter_sky", Still, 0, 0), new("bird", Fly, 150, 60, 10f, 5f, 3f), new("bird", Fly, 172, 66, 10f, 6f, 3f), new("letter_room", Still, 0, 0), new("letter_light", Light, 0, 0), new("candle", Still, 361, 122, 0f, 7f),
         };
 
         public static readonly StoryPage[] Pages =
@@ -100,9 +108,21 @@ namespace FantasyMerchant.UI
             },
             new()
             {
-                Id = "letter", Dust = new Color(1f, .95f, .75f, .6f), Rise = -3f,
+                Id = "chairs", Petals = DuskLeaves, PetalCount = 9, Dust = new Color(1f, .80f, .50f, .8f), Rise = 3f, Sound = "seat_wheels",
+                Text = "The wheelwright was the first to close. You remember, because that day Grandfather had to mend the wheel himself. When the two of you came by again, the chairs outside the shop were gone.",
+                Layers = new StoryLayer[] { new("chairs_sky", Still, 0, 0), new("chairs_lane", Still, 0, 0), new("chairs_wagon", Slide, 366, 138, 4f, 6f), new("chairs_shop", Still, 0, 0), new("chairs_light", Light, 0, 0) },
+            },
+            new()
+            {
+                Id = "letter", Sound = "paper", Dust = new Color(1f, .95f, .75f, .6f), Rise = -3f,
                 Text = "Years later, a letter. \"{0}, my house in " + TownName + " is yours now. The town has heroes enough. What it needs is a merchant, to give people a reason to stay.\"",
-                Layers = new StoryLayer[] { new("letter_sky", Still, 0, 0), new("bird", Fly, 150, 60, 10f, 5f, 3f), new("bird", Fly, 172, 66, 10f, 6f, 3f), new("letter_room", Still, 0, 0), new("letter_light", Light, 0, 0), new("candle", Still, 361, 122, 0f, 7f) },
+                Layers = Letter,
+            },
+            new()
+            {
+                Id = "asked", Dust = new Color(1f, .95f, .75f, .6f), Rise = -3f,
+                Text = "He left one thing out. If the first person through the door asks for him, what do you say?",
+                Layers = Letter,
             },
             new()
             {
@@ -142,6 +162,9 @@ namespace FantasyMerchant.UI
             string love = string.IsNullOrWhiteSpace(favourite) ? "a head full of prices" : "your love of " + favourite.Trim();
             return page.Text.Replace("{0}", who).Replace("{1}", place).Replace("{2}", love);
         }
+
+        /// <summary>True when a page only says more about the picture before it; then nothing fades in between.</summary>
+        public static bool StaysOn(int page) => page > 0 && page < Pages.Length && ReferenceEquals(Pages[page].Layers, Pages[page - 1].Layers);
 
         /// <summary>How many letters can be read after so many seconds.</summary>
         public static int LettersAt(string text, float seconds) => Mathf.Clamp(Mathf.FloorToInt(seconds * LettersPerSecond), 0, text?.Length ?? 0);

@@ -10,11 +10,11 @@ namespace FantasyMerchant.Tests.Editor
         public void DailyNewsStaysOnReloadAndNeverRepeatsWithinFifteenDays()
         {
             var journal=DebtJournal.Start(1);
-            var previous=new int[40];
+            var previous=new int[DebtJournal.Rumors];
             for(int day=1;day<=180;day++)
             {
                 int id=journal.DailyRumor(day,day%6==0);
-                Assert.That(id,Is.InRange(0,39));
+                Assert.That(id,Is.InRange(0,DebtJournal.Rumors-1));
                 Assert.True(previous[id]==0 || day-previous[id]>15);
                 previous[id]=day;
                 journal=JsonUtility.FromJson<DebtJournal>(JsonUtility.ToJson(journal.Copy()));

@@ -15,10 +15,10 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
-        public void AllFortyWhispersResolveWithoutEnglishFallback()
+        public void EveryWhisperResolvesWithoutEnglishFallback()
         {
             string[] lines=Resources.Load<TextAsset>("Data/DebtWhispers").text.Trim().Split('\n');
-            Assert.AreEqual(40,lines.Length);
+            Assert.AreEqual(Story.DebtJournal.Rumors,lines.Length);
             foreach(var locale in FantasyMerchant.UI.GameLanguage.All)
             {
                 if(locale.Code=="en") continue;

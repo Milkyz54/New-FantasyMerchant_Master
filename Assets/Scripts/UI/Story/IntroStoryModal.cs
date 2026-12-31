@@ -1,5 +1,6 @@
 using FantasyMerchant.Core;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Sounds;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -86,11 +87,13 @@ namespace FantasyMerchant.UI
 
         private void Open(int page)
         {
+            bool stays = IntroStoryRules.StaysOn(page) && at == page - 1;
             at = page;
-            age = 0f;
+            age = stays ? Fade : 0f;
             shown = 0;
             leaving = -1f;
-            stage.Show(IntroStoryRules.Pages[page]);
+            if (!stays) stage.Show(IntroStoryRules.Pages[page]);
+            if (IntroStoryRules.Pages[page].Sound is { } noise) SoundHost.Noise(noise);
             line = IntroStoryRules.Tell(IntroStoryRules.Pages[page], OnboardingCharacterCreateSaveBridge.DisplayName, OnboardingCharacterCreateSaveBridge.FarmName, OnboardingCharacterCreateSaveBridge.FavoriteThing);
             words.text = string.Empty;
         }
@@ -100,6 +103,7 @@ namespace FantasyMerchant.UI
         {
             if (leaving >= 0f) return;
             if (shown < line.Length) age = Mathf.Max(age, Fade + line.Length / IntroStoryRules.LettersPerSecond + .01f);
+            else if (IntroStoryRules.StaysOn(at + 1)) Open(at + 1);
             else leaving = 0f;
         }
 

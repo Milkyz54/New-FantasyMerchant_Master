@@ -5,18 +5,20 @@ namespace FantasyMerchant.Story
 {
     public sealed partial class DebtJournal
     {
+        /// <summary>The carter's news about the forest road; the last of them, so that the numbers of the others stay what they are in old saves.</summary>
+        public const int CarterRumor = 40, Rumors = 41;
         [SerializeField] private int rumorDay, rumorId;
-        [SerializeField] private int[] lastHeard = new int[40];
+        [SerializeField] private int[] lastHeard = new int[Rumors];
 
         public int DailyRumor(int today, bool mist = false)
         {
             if (today < 1) return -1;
-            if (today == rumorDay && rumorId >= 0 && rumorId < 40) return rumorId;
-            if (lastHeard == null || lastHeard.Length != 40) Array.Resize(ref lastHeard,40);
+            if (today == rumorDay && rumorId >= 0 && rumorId < Rumors) return rumorId;
+            if (lastHeard == null || lastHeard.Length != Rumors) Array.Resize(ref lastHeard,Rumors);
             int first = Wagon.Arrives(today) ? 0 : Third.Witch(today) ? 5 : Third.Mermaid(today) ? 10 :
                 Fourth.Coming(today) ? 15 : mist ? 20 : 25;
-            int pick = Choose(first, first == 25 ? 15 : 5, today);
-            if (pick < 0) pick = Choose(25,15,today);
+            int pick = Choose(first, first == 25 ? 16 : 5, today);
+            if (pick < 0) pick = Choose(25,16,today);
             if (pick < 0) pick = Choose(20,5,today);
             if (pick < 0) return -1;
             rumorDay = lastHeard[pick] = today;

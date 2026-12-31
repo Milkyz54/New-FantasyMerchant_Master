@@ -82,7 +82,7 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void Story_PagesHavePicturesAndUseWhatThePlayerWrote()
         {
-            Assert.AreEqual(6, IntroStoryRules.Pages.Length);
+            CollectionAssert.AreEqual(new[] { "road", "town", "raid", "chairs", "letter", "asked", "arrive", "home" }, System.Array.ConvertAll(IntroStoryRules.Pages, p => p.Id));
             foreach (StoryPage page in IntroStoryRules.Pages)
             {
                 foreach (StoryLayer layer in page.Layers)
@@ -95,8 +95,8 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.IsFalse(IntroStoryRules.Tell(page, "", null, " ").Contains("{"), page.Id);
             }
 
-            StringAssert.Contains("Mali", IntroStoryRules.Tell(IntroStoryRules.Pages[3], "Mali", null, null));
-            StringAssert.Contains("Sunny Farm", IntroStoryRules.Tell(IntroStoryRules.Pages[5], null, "Sunny Farm", null));
+            StringAssert.Contains("Mali", IntroStoryRules.Tell(IntroStoryRules.Pages[4], "Mali", null, null));
+            StringAssert.Contains("Sunny Farm", IntroStoryRules.Tell(IntroStoryRules.Pages[7], null, "Sunny Farm", null));
             Assert.AreEqual(0, IntroStoryRules.LettersAt("Hello", -1f));
             Assert.AreEqual(5, IntroStoryRules.LettersAt("Hello", 60f));
         }
