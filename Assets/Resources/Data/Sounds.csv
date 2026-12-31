@@ -298,3 +298,5 @@ seat_taps,noise,0.50,0.5252,Two taps on dry wood
 seat_pen,noise,0.34,0.9847,A pen writes and stops
 seat_rain,noise,0.46,3.2498,Rain on the cover of a wagon
 seat_scrape,noise,0.46,0.9029,A long bench is pushed over a window sill
+seat_cup,noise,0.44,0.1851,A cup is set down on wood
+seat_stone,noise,0.48,0.1342,A chair leg touches stone

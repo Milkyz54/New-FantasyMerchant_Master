@@ -70,6 +70,18 @@ def seat_scrape():
     return d.add(knock(.36, 150, .16, 44, dark=1000), .74)
 
 
+@noise(.44, 'A cup is set down on wood')
+def seat_cup():
+    d = Din(.60).add(knock(.46, 262, .07, 61, dark=1500)); d.tone('sine', [(0, 1716), (.4, 1708)], fall(.24, .0008, .19, .004)).tone('sine', [(0, 2874), (.3, 2866)], fall(.12, .0008, .10, .004)).tone('sine', [(0, 4410), (.2, 4400)], fall(.05, .0006, .05, .004))
+    return d.hiss(fall(.10, .0006, .010, .002), 'pink', seed=62)
+
+
+@noise(.48, 'A chair leg touches stone')
+def seat_stone():
+    d = Din(.62).add(knock(.66, 196, .13, 63, dark=1250)); d.hiss(fall(.34, .0006, .030, .001), 'brown', seed=64).tone('sine', [(0, 940), (.03, 820)], fall(.13, .0008, .035, .002))
+    return d.add(Din(.10).hiss(fall(.10, .001, .05), 'pink', seed=65).low(1800), .035)
+
+
 if __name__ == '__main__':
     for name in sys.argv[1:] or ALL:
         f, loud, what = ALL[name]; d = f(); d.level(.8, 40, 8500); d.save(str(HOME / (name + '.wav')), half=True)
