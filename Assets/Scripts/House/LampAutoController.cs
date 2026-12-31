@@ -1,4 +1,5 @@
 using FantasyMerchant.Core;
+using FantasyMerchant.World;
 using UnityEngine;
 
 namespace FantasyMerchant.House
@@ -16,6 +17,8 @@ namespace FantasyMerchant.House
         private bool usesSleepSchedule;
         private bool isOn = true;
         private SpriteRenderer spriteRenderer;
+        private Color litColor;
+        private bool dressed;
         private bool playerNearby;
 
         private void Awake()
@@ -23,6 +26,7 @@ namespace FantasyMerchant.House
             Collider2D c = GetComponent<Collider2D>();
             c.isTrigger = true;
             spriteRenderer = GetComponent<SpriteRenderer>();
+            if (spriteRenderer) litColor = spriteRenderer.color;
         }
 
         public void Configure(string id)
@@ -115,22 +119,40 @@ namespace FantasyMerchant.House
                 && (other.CompareTag(playerTag) || other.transform.CompareTag(playerTag));
         }
 
+        // Configure runs before WorldArtDresser attaches the visible furniture.
+        private void Start()
+        {
+            dressed = true;
+            ShowLamp();
+        }
+
+        private void ShowLamp()
+        {
+            if (!dressed || !spriteRenderer) return;
+            spriteRenderer.color = isOn ? litColor : new Color(.58f, .59f, .68f, litColor.a);
+            var skin = WorldArtSkin.Of(gameObject);
+            if (!skin || !skin.Picture) return;
+            if (!isOn)
+                WorldGlow.With(skin.Picture, System.Array.Empty<WorldGlow.Lamp>());
+            else if (WorldArt.Lamps(skin.Id).Count > 0)
+                WorldGlow.On(skin.Picture, skin.Id);
+            else if (skin.Picture.sprite)
+                WorldGlow.With(skin.Picture, new[] { new WorldGlow.Lamp(
+                    (Vector2)skin.Picture.sprite.bounds.center, 1.6f, 'l') });
+        }
+
         public void TurnOn()
         {
+            if (isOn) return;
             isOn = true;
-            if (spriteRenderer != null)
-            {
-                spriteRenderer.enabled = true;
-            }
+            ShowLamp();
         }
 
         public void TurnOff()
         {
+            if (!isOn) return;
             isOn = false;
-            if (spriteRenderer != null)
-            {
-                spriteRenderer.enabled = false;
-            }
+            ShowLamp();
         }
 
         public void ToggleManual()
