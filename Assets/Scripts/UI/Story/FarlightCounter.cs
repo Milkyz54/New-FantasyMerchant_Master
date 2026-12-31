@@ -16,8 +16,9 @@ namespace FantasyMerchant.UI
         {
             At(Frame(overlay,"Wallet",Skin.Night),245,149,335,86);
             At(Label(overlay,"Gold",Words("Gold")+"   "+cash.Gold+" G",31,Cream,TextAnchor.MiddleCenter),248,150,330,82);
-            At(Icon(overlay,"Portrait",Portrait(id)),290,258,254,302);
-            At(Label(overlay,"Name",People[id],39,Ink,TextAnchor.MiddleCenter),222,554,388,74);
+            MerchantFrame(id);
+            At(Icon(overlay,"Portrait",Portrait(id)),302,313,222,237);
+            At(Label(overlay,"Name",People[id],34,Cream,TextAnchor.MiddleCenter),222,554,388,74);
             At(Label(overlay,"Line",Lines[id],27,InkSoft,TextAnchor.MiddleCenter),242,627,344,196);
             if(id==7 && !friendship) return;
             At(Frame(overlay,"TitleBar",Skin.Night),610,148,1068,82);

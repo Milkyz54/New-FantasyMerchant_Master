@@ -37,7 +37,8 @@ namespace FantasyMerchant.UI
             view=Node(stage,"Market");
             overlay.SetAsLastSibling();
             At(view,0,0,outdoors?Width*4:1920,outdoors?Height*4:1080);
-            Sprite background=WorldArt.Get(outdoors?"plumVale":room==Study?"plumStudy":room>=9?"jadeHome"+HomeStyle[room-(room>LanternTarget?10:9)]:"plumRoom"+room);
+            int key=room==Study?7:room>=9?8+HomeStyle[room-(room>LanternTarget?10:9)]:room;
+            Sprite background=outdoors?WorldArt.Get("plumVale"):QuayWoodwork.Get(key);
             scenery=Icon(view,"Street",background);
             Stretch(scenery.rectTransform);
             if(outdoors)
@@ -59,8 +60,7 @@ namespace FantasyMerchant.UI
             else
             {
                 pin=null;
-                if(room>=9 && room!=Study) At(Icon(view,"Resident",WorldArt.Get("passer"+room%8)),636,520,136,184);
-                else if(room<7) At(Icon(view,"Keeper",Portrait(room)),740,480,136,184);
+                Furnish(key);
                 PressAt("Exit","Back",1640,957,245,86,LeaveShop,Skin.Blue);
             }
             walker=Icon(view,"Walker",rider);

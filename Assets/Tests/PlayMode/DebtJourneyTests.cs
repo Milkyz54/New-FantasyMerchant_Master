@@ -456,6 +456,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.AreEqual(1,inventory.GetCount("Tomato"));
                     Assert.AreEqual(startGold+unit*10,ledger.Gold);
                     Click("Square");
+                    yield return Picture("QuayRoom0");
                     Click("Exit");
                     for(int n=1;n<8;n++)
                     {
@@ -485,7 +486,7 @@ namespace FantasyMerchant.Tests.PlayMode
                             if(n==1) { Click("Offer3"); Click("Buy"); }
                         }
                         Click("Square");
-                        if(n<7) Click("Exit");
+                        if(n<7) { Assert.NotNull(GameObject.Find("Keeper")); yield return Picture("QuayRoom"+n); Click("Exit"); }
                         Assert.True(book.Visit.Met(n));
                     }
                     yield return Gate(3); Click("Square"); Click("Exit");

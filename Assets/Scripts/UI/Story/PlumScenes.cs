@@ -45,6 +45,8 @@ namespace FantasyMerchant.UI
         {
             ResetPage();
             Stretch(Box(overlay,"Shade",Dim).rectTransform);
+            SoundHost.Noise("paper",.48f);
+            Lacquer(overlay,235,185,1450,710);
             At(Frame(overlay,"Journal",Skin.Window),235,185,1450,710);
             var pane=Node(overlay,"Plumhollow");
             At(pane,310,280,1300,500);
@@ -76,7 +78,7 @@ namespace FantasyMerchant.UI
                 }
                 if(key.StartsWith("E.") && n>0)
                 {
-                    At(Icon(overlay,"Home",WorldArt.Get("plumRoom"+(n-1))),436,47,1048,590);
+                    At(Icon(overlay,"Home",QuayWoodwork.Get(n-1)),436,47,1048,590);
                     At(Icon(overlay,"Keeper",Portrait(n-1)),927,225,71,96);
                     if(n==3) At(Icon(overlay,"Spring",WorldArt.Get("flowers1")),640,328,135,118);
                     if(n==5) At(Icon(overlay,"Shadow",Portrait(4)),994,248,63,86).GetComponent<UnityEngine.UI.Image>().color=new Color(.23f,.14f,.26f,.55f);
@@ -91,6 +93,7 @@ namespace FantasyMerchant.UI
                     if(n+1<lines.Length) Page(n+1); else finish();
                 },Skin.Plum);
             }
+            SoundHost.Noise(key.StartsWith("E.")?"plum_gong":key=="C2"?"plum_eaves":"paper",.42f);
             Page(0);
         }
 

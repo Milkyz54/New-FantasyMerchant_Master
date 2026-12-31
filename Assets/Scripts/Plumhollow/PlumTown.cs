@@ -203,6 +203,10 @@ namespace FantasyMerchant.Plumhollow
             get
             {
                 yield return ("Wagon", "map_home", PlumMap.Landing);
+                for(int i=0;i<7;i++)
+                    yield return (PlumFolk.All[i].Id, "map_market", PlumFolk.All[i].At);
+                yield return ("Records", "map_star", PlumFolk.All[7].At);
+                yield return ("Lantern", "map_star", PlumMap.Last);
             }
         }
     }
