@@ -83,6 +83,7 @@ namespace FantasyMerchant.UI
                     if(n==3) At(Icon(overlay,"Spring",WorldArt.Get("flowers1")),640,328,135,118);
                     if(n==5) At(Icon(overlay,"Shadow",Portrait(4)),994,248,63,86).GetComponent<UnityEngine.UI.Image>().color=new Color(.23f,.14f,.26f,.55f);
                 }
+                StoryDetail(key,n);
                 if(line.speaker!=-2)
                     At(Icon(overlay,"Face",line.speaker==-3?WorldArt.Get("fairStand5"):line.speaker<0?rider:Portrait(line.speaker)),208,700,184,248);
                 string name=line.speaker==-2?"Plumhollow":line.speaker==-3?"Caspian":line.speaker<0?"You":People[line.speaker];

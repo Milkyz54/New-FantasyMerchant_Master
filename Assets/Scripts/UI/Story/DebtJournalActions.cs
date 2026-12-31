@@ -33,7 +33,8 @@ namespace FantasyMerchant.UI
 
         private void Art(int index)
         {
-            At(Icon(page, "Memento", DebtPictures.Get(index)), 0, 50, 426, 285);
+            if(index==4) DrawWagon("Memento",0,50,426,285);
+            else At(Icon(page, "Memento", DebtPictures.Get(index)), 0, 50, 426, 285);
         }
 
         private void Today()
@@ -64,7 +65,7 @@ namespace FantasyMerchant.UI
             At(Label(page,"DailyHint",visiting ? "Paw prints by the house. 14:00 - 17:00" : chest ? "Check the chest inside your house." :
                 mail ? "A receipt arrived in the morning mail." : RumorLine(out _),28,Ink,TextAnchor.MiddleCenter),0,0,965,86);
             ActionAt("DailyRumor","Rumor",978,0,304,Whisper,Skin.Plum);
-            if (visiting) At(Icon(page, "Nightpaw", DebtPictures.Get(4)), 435, 88, 430, 215);
+            if (visiting) DrawWagon("Nightpaw",435,88,430,215);
             if (chest)
             {
                 var clue = !book.Has(DebtClue.Bell) ? DebtClue.Bell : DebtClue.Letter;
