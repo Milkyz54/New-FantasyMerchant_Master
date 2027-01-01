@@ -1,0 +1,36 @@
+# The words of the trophy hall and its notices: English|zh-Hans|th|ko|ja|es|ru|nl|de. What the game's own tables already say is left out by Data/make.py.
+Progress|进度|ความก้าวหน้า|진행|進みぐあい|Progreso|Прогресс|Voortgang|Fortschritt
+Trophies|奖杯|ถ้วยรางวัล|트로피|トロフィー|Trofeos|Трофеи|Trofeeën|Trophäen
+All Trophies|全部奖杯|ถ้วยทั้งหมด|모든 트로피|すべてのトロフィー|Todos los trofeos|Все трофеи|Alle trofeeën|Alle Trophäen
+Everything|全部|ทั้งหมด|전체|すべて|Todo|Всё|Alles|Alles
+Earned|已获得|ได้แล้ว|획득함|獲得ずみ|Logrados|Получены|Behaald|Erhalten
+Not Yet|未获得|ยังไม่ได้|아직|まだ|Pendientes|Ещё нет|Nog niet|Noch nicht
+Not earned yet|尚未获得|ยังไม่ได้รับ|아직 얻지 못함|まだ獲得していない|Aún sin lograr|Ещё не получено|Nog niet behaald|Noch nicht erhalten
+# ---- the ten groups, short for the list and full for the head
+Trade|贸易|การค้า|장사|商い|Comercio|Торговля|Handel|Handel
+Farm & Fish|农场与钓鱼|ฟาร์มและปลา|농장과 낚시|農場と釣り|Granja y pesca|Ферма и рыбалка|Boerderij en vis|Hof & Fische
+My Town|我的小镇|เมืองของฉัน|나의 마을|わたしの町|Mi pueblo|Мой город|Mijn stad|Meine Stadt
+Battle|战斗|การต่อสู้|전투|戦い|Combate|Сражения|Strijd|Kampf
+Hearts & Rings|情谊与戒指|หัวใจและแหวน|마음과 반지|心と指輪|Amor y anillos|Сердца и кольца|Harten en ringen|Herz & Ringe
+The Forgotten Debt|遗忘的债|หนี้ที่ถูกลืม|잊힌 빚|忘れられた借り|La deuda olvidada|Забытый долг|De vergeten schuld|Die vergessene Schuld
+Secrets|秘密|ความลับ|비밀|ひみつ|Secretos|Секреты|Geheimen|Geheimes
+Trade and Income|贸易与收入|การค้าและรายได้|장사와 수입|商いと収入|Comercio e ingresos|Торговля и доход|Handel en inkomen|Handel und Einnahmen
+Farming and Fishing|耕种与钓鱼|การทำฟาร์มและตกปลา|농사와 낚시|畑しごとと釣り|Cultivo y pesca|Ферма и рыбалка|Boeren en vissen|Ackern und Angeln
+Building a Town|建设小镇|การสร้างเมือง|마을 만들기|町づくり|Levantar un pueblo|Строительство города|Een stad bouwen|Eine Stadt bauen
+Battles and Dungeons|战斗与地下城|การต่อสู้และดันเจี้ยน|전투와 던전|戦いとダンジョン|Combates y mazmorras|Сражения и подземелья|Strijd en kerkers|Kämpfe und Verliese
+Friendship and Marriage|友情与婚姻|มิตรภาพและการแต่งงาน|우정과 결혼|友情と結婚|Amistad y matrimonio|Дружба и свадьба|Vriendschap en huwelijk|Freundschaft und Ehe
+Pearlmere and the Long Blue|Pearlmere 与深蓝|Pearlmere และทะเลสีคราม|Pearlmere와 긴 푸름|Pearlmere と長い青|Pearlmere y el Azul Largo|Pearlmere и Долгая Синева|Pearlmere en het Lange Blauw|Pearlmere und das Lange Blau
+The Forgotten Debt and The Empty Seat|遗忘的债与留着的座位|หนี้ที่ถูกลืม และที่นั่งที่ว่างไว้|잊힌 빚과 비워 둔 자리|忘れられた借りと空けておいた席|La deuda olvidada y el asiento vacío|Забытый долг и свободное место|De vergeten schuld en de lege plek|Die vergessene Schuld und der freie Platz
+Secrets and Laughter|秘密与欢笑|ความลับและเสียงหัวเราะ|비밀과 웃음|ひみつと笑い|Secretos y risas|Секреты и смех|Geheimen en gelach|Geheimes und Gelächter
+# ---- hidden ones
+Hidden Trophy|隐藏奖杯|ถ้วยลับ|숨겨진 트로피|隠しトロフィー|Trofeo oculto|Скрытый трофей|Verborgen trofee|Geheime Trophäe
+Nobody will tell you about this one. Keep playing, and it will find you.|没有人会告诉你这一个是什么。继续玩下去，它会来找你。|ไม่มีใครบอกได้ว่าถ้วยนี้คืออะไร เล่นต่อไป แล้วมันจะมาหาเอง|이 트로피가 무엇인지는 아무도 말해 주지 않아요. 계속 플레이하면 먼저 찾아올 거예요.|これが何かは、だれも教えてくれません。遊びつづければ、むこうから見つけてくれます。|Nadie va a contarte nada de este. Sigue jugando y te encontrará.|Об этом никто не расскажет. Играйте дальше, и он сам вас найдёт.|Niemand vertelt hier iets over. Speel verder, dan vindt hij jou.|Hierüber verrät niemand etwas. Spiel weiter, dann findet sie dich.
+# ---- nothing to show
+No trophies here yet. The first one is waiting for you.|这里还没有奖杯。第一个正等着你。|ตรงนี้ยังไม่มีถ้วย ใบแรกกำลังรออยู่|아직 트로피가 없어요. 첫 번째 트로피가 기다리고 있어요.|ここにはまだトロフィーがありません。最初のひとつが待っています。|Aquí todavía no hay trofeos. El primero te está esperando.|Здесь пока нет трофеев. Первый уже ждёт вас.|Hier staan nog geen trofeeën. De eerste wacht op je.|Hier steht noch keine Trophäe. Die erste wartet schon.
+You have found everything here. Well done!|这里的你都找到了。真了不起！|ที่นี่เก็บครบแล้ว เก่งมาก!|여기 있는 것은 모두 찾았어요. 대단해요!|ここにあるものは全部見つけました。おみごと！|Aquí ya lo has encontrado todo. ¡Bien hecho!|Здесь всё найдено. Отличная работа!|Hier heb je alles gevonden. Goed gedaan!|Hier hast du alles gefunden. Gut gemacht!
+# ---- the notices
+Trophy Earned!|获得奖杯！|ได้ถ้วยแล้ว!|트로피 획득!|トロフィー獲得！|¡Trofeo logrado!|Трофей получен!|Trofee behaald!|Trophäe erhalten!
+A Special Trophy!|特别奖杯！|ถ้วยพิเศษ!|특별한 트로피!|特別なトロフィー！|¡Un trofeo especial!|Особый трофей!|Een bijzondere trofee!|Eine besondere Trophäe!
+The Last Trophy!|最后一个奖杯！|ถ้วยใบสุดท้าย!|마지막 트로피!|最後のトロフィー！|¡El último trofeo!|Последний трофей!|De laatste trofee!|Die letzte Trophäe!
+{0} Trophies Earned!|获得 {0} 个奖杯！|ได้ถ้วย {0} ใบ!|트로피 {0}개 획득!|トロフィーを{0}個獲得！|¡{0} trofeos logrados!|Получено трофеев: {0}!|{0} trofeeën behaald!|{0} Trophäen erhalten!
+They are all in your trophy hall.|它们都在你的奖杯厅里。|ทุกใบอยู่ในห้องถ้วยรางวัลแล้ว|모두 트로피 방에 있어요.|すべてトロフィーの間にあります。|Están todos en tu sala de trofeos.|Все они в вашем зале трофеев.|Ze staan allemaal in je trofeeënzaal.|Sie stehen alle in deiner Trophäenhalle.

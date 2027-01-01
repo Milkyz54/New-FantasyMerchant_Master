@@ -23,7 +23,7 @@ def picture(n, off=False):
 
 
 # ---- writing them down ------------------------------------------------------------------------------------------------------------------
-OUT = os.path.join(studio.ROOT, 'Assets', 'Resources', 'Achievements'); STEAM = os.path.join(studio.HERE, '..', 'Steam'); ACROSS = 10
+OUT = os.path.join(studio.ROOT, 'Assets', 'Achievements', 'Resources', 'Achievements'); STEAM = os.path.join(studio.HERE, '..', 'Steam'); ACROSS = 10
 
 
 def rows():
