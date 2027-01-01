@@ -690,6 +690,7 @@ namespace FantasyMerchant.Tests.PlayMode
             (Log.unlocked, Log.chapter, Log.ending, Log.endingDay, Log.crossingsDone, Log.finalSeen, Log.nibNamed) = (true, PawLog.Chapters, PawEnding.Break, SeaSaveBridge.Day - 1, 6, true, true);
             Meet(Log);
             Log.Set(PawSeen.Plank);
+            (Log.day, Log.ferryDay, Log.crossing) = (SeaSaveBridge.Day, SeaSaveBridge.Day, CrossingState.Returned);      // home with the boat; no new prints lie there yet
             ZoneSceneTeleport.LoadSceneWithSpawn("LakeZone", PawPier.Pale - WorldBodies.HeroFeet);
             yield return Until(() => Here("LakeZone") && Object.FindFirstObjectByType<PawPier>(), "the lake");
             WeatherSystem.DebugForceWeatherGlobally(WeatherType.Sunny);
