@@ -169,6 +169,12 @@ namespace FantasyMerchant.Tests.PlayMode
                     PearlStage.Jump(at);
                     yield return null;
                     yield return Look($"{id}_{Mathf.RoundToInt(at * 10f)}", screen);
+                    // A picture just as wide as the stage may not be pushed aside: one would see where it ends.
+                    foreach (var image in stage.GetComponentsInChildren<Image>().Where(i => i.enabled && i.transform.parent.name == "Stage" && i.sprite.rect.size == new Vector2(640f, 360f)))
+                    {
+                        var room = RectTransformUtility.CalculateRelativeRectTransformBounds(image.transform.parent, image.rectTransform);
+                        Assert.IsTrue(room.min.x < -319.9f && room.max.x > 319.9f && room.min.y < -179.9f && room.max.y > 179.9f, $"{id} at {at}: {image.name} leaves an edge of the stage empty, {room}");
+                    }
                 }
                 foreach (var line in PearlScene.Of(id).Lines)
                 {

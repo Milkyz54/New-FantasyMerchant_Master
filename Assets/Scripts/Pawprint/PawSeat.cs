@@ -270,7 +270,7 @@ namespace FantasyMerchant.Pawprint
     {
         private const float Stroke = 1.7f;
         private readonly List<(Actor One, float X, float Y)> fog = new();
-        private Actor back, boat;
+        private Actor boat;
         public override float Seconds => 11.6f;
 
         public JokeScene()
@@ -281,7 +281,7 @@ namespace FantasyMerchant.Pawprint
 
         protected override void Lay()
         {
-            back = Back("Paw_Crossing");
+            Back("Paw_Crossing");                       // just as wide as the stage: it stands still, the boat and the fog move
             boat = Paint("pu_rower", 320f, 292f, 2f);
             var dice = new System.Random(6);
             for (int i = 0; i < 18; i++)
@@ -296,7 +296,6 @@ namespace FantasyMerchant.Pawprint
         public override void Play(float t)
         {
             float pull = Mathf.Repeat(t / Stroke, 1f);
-            back.At(-6f + 6f * Mathf.Sin(t * .3f), 0f);
             boat.Frame(pull < .5f ? 0f : 1f).At(320f, 292f + Mathf.Round(2f * Mathf.Sin(t * 1.3f)));
             foreach (var (one, x, y) in fog)
             {
