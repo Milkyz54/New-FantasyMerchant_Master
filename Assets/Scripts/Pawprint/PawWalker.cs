@@ -435,6 +435,8 @@ namespace FantasyMerchant.Pawprint
                     Town.Eye.Look = Vector2.Lerp(here, PawMap.Drowned, .6f);
                     SoundHost.Noise("paw_water", .7f);
                     yield return PawTale.Talk("walk_b4");
+                    SoundHost.Noise("seat_lap", .9f);
+                    yield return PawTale.Talk("walk_b4_note");
                     Town.Eye.Look = null;
                     passed();
                     break;

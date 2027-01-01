@@ -112,6 +112,62 @@ def seat_timber():
     d.tone('tri', [(0, 84), (.5, 101), (1.0, 92), (1.5, 106), (2.2, 80)], [(0, 0), (.15, .13), (1.0, .07), (1.4, .12), (2.25, 0)], wobble=9, often=13); return d.low([(0, 1000), (2.2, 640)])
 
 
+@noise(.40, 'Somebody small breathes in his sleep')
+def seat_breath():
+    d = Din(2.1); d.hiss([(0, 0), (.35, .20), (.78, .05), (.92, .02), (1.25, .26), (1.95, 0)], 'pink', seed=101).band([(0, 900), (.6, 1500), (.95, 1200), (1.3, 1000), (2.0, 520)], 1.1)
+    d.tone('tri', [(0, 58), (2.0, 52)], [(0, 0), (.3, .10), (.8, .05), (1.2, .13), (2.0, 0)], wobble=16, often=22); return d.low([(0, 2600), (2.0, 1200)])
+
+
+@noise(.40, 'A folded cloth is drawn over wood')
+def seat_cloth():
+    d = Din(1.05).hiss([(0, 0), (.08, .34), (.36, .22), (.52, .38), (.82, .16), (1.0, 0)], 'pink', seed=104).band([(0, 1500), (.4, 2300), (.6, 1900), (1.0, 1100)], .8); r = random.Random(105)
+    for i in range(16): t = .06 + i * .054 + r.uniform(-.01, .01); d.add(Din(.05).hiss(fall(r.uniform(.05, .13), .002, .014), 'brown', seed=106 + i).band(r.uniform(700, 1300), 1.2), t)
+    return d.low([(0, 4200), (1, 2400)])
+
+
+@noise(.42, 'Small waves touch the bank')
+def seat_lap():
+    d = Din(2.2); r = random.Random(131)
+    for at, k in ((.02, 1.0), (.74, .72), (1.36, .5)): d.add(Din(.8).hiss([(0, 0), (.10, .34 * k), (.32, .16 * k), (.75, 0)], 'pink', seed=int(132 + at * 10)).band([(0, 560), (.12, 1300), (.7, 480)], .7), at)
+    for i in range(22): t = .06 + r.random() * 1.8; d.add(Din(.09).tone('sine', [(0, r.uniform(380, 760)), (.05, r.uniform(820, 1500))], fall(r.uniform(.05, .15) * (1 - t / 2.5), .003, .028)), t)
+    return d.low([(0, 3400), (2.1, 1500)])
+
+
+@noise(.42, 'A laugh that is no more than a breath')
+def seat_laugh():
+    d = Din(.80)
+    for at, k in ((.02, .9), (.17, .7), (.33, .42)): d.add(Din(.22).hiss([(0, 0), (.018, .46 * k), (.07, .18 * k), (.18, 0)], 'pink', seed=int(150 + at * 100)).band([(0, 1500), (.05, 2500), (.18, 1300)], 1.5).tone('sine', [(0, 610), (.05, 720), (.14, 560)], fall(.09 * k, .010, .05)), at)
+    return d.low(5200)
+
+
+@noise(.42, 'A line is drawn in the sand')
+def seat_sand():
+    d = Din(1.1).hiss([(0, 0), (.05, .30), (.30, .38), (.62, .26), (.86, .34), (1.05, 0)], 'pink', seed=161).band([(0, 2600), (.3, 3400), (.7, 2700), (1.05, 2100)], .9); r = random.Random(162)
+    for i in range(48): t = .03 + r.random() * .98; d.add(Din(.03).hiss(fall(r.uniform(.05, .20), .0008, r.uniform(.003, .009)), seed=163 + i).band(r.uniform(2800, 5600), 1.6), t)
+    return d.low(6800)
+
+
+@noise(.42, 'A sheet of paper is pushed over boards')
+def seat_slide():
+    d = Din(1.1).hiss([(0, 0), (.06, .26), (.40, .40), (.80, .20), (1.05, 0)], 'pink', seed=171).band([(0, 2200), (.4, 3300), (1.0, 1800)], .8).add(Din(.2).hiss(fall(.24, .002, .05), 'pink', seed=172).band(3600, 1.0), .92)
+    for i, t in enumerate((.22, .55, .83)): d.add(Din(.06).hiss(fall(.17, .001, .016), 'brown', seed=173 + i).band(820, 1.2), t)                # the gaps between the boards
+    return d
+
+
+@noise(.46, 'A soft book is closed and laid down')
+def seat_book():
+    d = Din(.75).hiss([(0, 0), (.05, .22), (.16, .10), (.24, 0)], 'pink', seed=181).band(2400, .8); d.add(knock(.44, 148, .10, 182, dark=820), .22); d.add(Din(.3).hiss(fall(.42, .002, .06), 'brown', seed=183).low(900), .22)
+    return d.add(Din(.2).tone('sine', [(0, 1240), (.1, 1230)], fall(.05, .001, .05)), .30)
+
+
+@noise(.50, 'Soup boils over on to a hot stove')
+def seat_boil():
+    d = Din(2.2).hiss([(0, 0), (.30, .10), (.62, .56), (.95, .34), (1.4, .20), (2.15, 0)], 'pink', seed=191).band([(0, 1200), (.6, 4200), (1.2, 3500), (2.1, 2400)], .6); r = random.Random(192)
+    for i in range(30): t = .02 + r.random() * 1.3; d.add(Din(.10).tone('sine', [(0, r.uniform(180, 330)), (.05, r.uniform(420, 780))], fall(r.uniform(.10, .26), .004, .03)), t)
+    for i in range(40): t = .60 + r.random() * 1.2; d.add(Din(.03).hiss(fall(r.uniform(.08, .26), .0006, .006), seed=193 + i).band(r.uniform(3200, 6400), 1.4), t)
+    d.tone('tri', [(.4, 92), (1.4, 84)], [(0, 0), (.45, .10), (1.3, .05), (1.5, 0)], wobble=8, often=11); return d.low([(0, 5200), (2.1, 3600)])
+
+
 if __name__ == '__main__':
     for name in sys.argv[1:] or ALL:
         f, loud, what = ALL[name]; d = f(); d.level(.8, 40, 8500); d.save(str(HOME / (name + '.wav')), half=True)

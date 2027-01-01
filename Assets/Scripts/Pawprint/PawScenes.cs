@@ -12,7 +12,7 @@ namespace FantasyMerchant.Pawprint
         public const string Prints = "paw_prints", Sight = "paw_sight", Bells = "paw_bells", Stamp = "paw_stamp", Names = "paw_names";
         public static readonly string[] All = { Prints, Sight, Bells, Stamp, Names };
 
-        public static PearlScene Of(string id) => id switch { Prints => new PrintsScene(), Sight => new SightScene(), Bells => new BellsScene(), Stamp => new StampScene(), Names => new NamesScene(), _ => null };
+        public static PearlScene Of(string id) => id switch { Prints => new PrintsScene(), Sight => new SightScene(), Bells => new BellsScene(), Stamp => new StampScene(), Names => new NamesScene(), _ => PawSeat.Of(id) };
 
         private static readonly Dictionary<string, Sprite> sheets = new();
 
