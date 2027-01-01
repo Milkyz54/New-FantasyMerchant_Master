@@ -205,6 +205,14 @@ namespace FantasyMerchant.UI
             return HasCharacterProfileInKey(MainSaveKey) || HasCharacterProfileInKey(OldSlotKey);
         }
 
+        /// <summary>The game that "Play The Old One" opens, and that the first save of a new game replaces.</summary>
+        public static bool TryReadOldGame(out GameSaveFile old)
+        {
+            old = null;
+            return HasAnyLegacyProfile() &&
+                (SaveSystemSavePayloadParseRules.TryParseRaw(PlayerPrefs.GetString(OldSlotKey), out old) || SaveSystemSavePayloadParseRules.TryParseStoredSave(out old));
+        }
+
         public static bool HasOldSlot()
         {
             return HasCharacterProfileInKey(OldSlotKey);

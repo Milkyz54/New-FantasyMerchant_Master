@@ -122,7 +122,7 @@ namespace FantasyMerchant.UI
             newGameButton = CreateButton(bgGo.transform, uiFont, new Vector2(0f, -200f));
             Text newLabel = newGameButton.GetComponentInChildren<Text>();
             newLabel.text = OnboardingEntryCopyRules.TitleNewGameLabel;
-            newGameButton.onClick.AddListener(OnNewGameClicked);
+            newGameButton.onClick.AddListener(() => NewGameQuestion.Ask(rootRt, OnNewGameClicked));
 
             playOldButton = CreateButton(bgGo.transform, uiFont, new Vector2(0f, -276f));
             Text oldLabel = playOldButton.GetComponentInChildren<Text>();
