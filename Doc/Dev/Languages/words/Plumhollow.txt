@@ -112,7 +112,7 @@ Look around each shop. Try {0} next.|观察各店。下一站：{0}|สำรว
 Close ledger page 2 to read the seals.|合上第二页再查印记。|ปิดบัญชีหน้า 2 เพื่ออ่านตรา|2쪽을 닫고 인장을 보세요.|二頁目を閉じて印を調べよう。|Cierra la página 2 para leer los sellos.|Закройте страницу 2 для осмотра печатей.|Sluit pagina 2 om de zegels te lezen.|Schließe Seite 2 für die Siegel.
 Inspect the last lantern east of the teahouse.|查看茶馆东边最后的灯。|ตรวจโคมสุดท้ายทางตะวันออกของโรงน้ำชา|찻집 동쪽 마지막 등을 살펴보세요.|茶屋の東の最後の灯籠を調べよう。|Revisa el último farol al este de la casa de té.|Осмотрите фонарь восточнее чайной.|Bekijk de laatste lampion ten oosten van het theehuis.|Prüfe die letzte Laterne östlich vom Teehaus.
 Inspect a black seal at a house or shop.|检查民宅或商店的黑印。|ตรวจตราดำที่บ้านหรือร้านค้า|집이나 상점의 검은 도장을 보세요.|家か店の黒い印を調べよう。|Mira el sello en una casa o tienda.|Изучите печать в доме или лавке.|Bekijk een zegel in een huis of winkel.|Prüfe ein Siegel im Haus oder Laden.
-Compare two clues in PQ1.|在PQ1对比两条线索。|เทียบหลักฐานสองใบใน PQ1|PQ1에서 단서 두 개를 비교하세요.|PQ1で二つの証拠を比べよう。|Compara dos pistas en PQ1.|Сравните две улики в PQ1.|Vergelijk twee aanwijzingen in PQ1.|Vergleiche zwei Hinweise in PQ1.
+Compare two clues about the square.|对比两条关于广场的线索。|เทียบหลักฐานสองใบเรื่องลาน|광장에 관한 단서 두 개를 비교하세요.|広場の手がかりを二つ比べよう。|Compara dos pistas sobre la plaza.|Сравните две улики о площади.|Vergelijk twee aanwijzingen over het plein.|Vergleiche zwei Hinweise zum Platz.
 Close ledger page 3, then visit Madam Cha.|合上第三页再去茶馆。|ปิดบัญชีหน้า 3 แล้วไปหามาดามฉา|3쪽을 닫고 찻집으로 가세요.|三頁目を閉じて茶屋へ。|Cierra la página 3 y visita a Cha.|Закройте страницу 3 и посетите Ча.|Sluit pagina 3 en bezoek Cha.|Schließe Seite 3 und besuche Cha.
 Ask Madam Cha for a map.|向茶夫人要地图。|ขอแผนที่จากมาดามฉา|차에게 지도를 요청하세요.|茶夫人に地図を頼もう。|Pide un mapa a Cha.|Попросите карту у Ча.|Vraag Cha om een kaart.|Bitte Cha um eine Karte.
 Look beneath Bao's abacus, or speak with Jun at eight hearts.|查包的算盘下，或八心时找俊。|ดูใต้ลูกคิดเปา หรือคุยกับจวิ้นเมื่อมีแปดหัวใจ|바오의 주판 밑을 보거나 하트 8개에 준과 대화하세요.|包のそろばんの下か、ハート八つで俊に話そう。|Mira bajo el ábaco de Bao o habla con Jun con ocho corazones.|Загляните под счёты Бао или поговорите с Цзюнем при восьми сердцах.|Kijk onder het telraam of praat met Jun bij acht harten.|Schau unter Baos Abakus oder sprich mit Jun bei acht Herzen.
@@ -130,3 +130,5 @@ Select two cards, then choose an answer.|先选两张卡，再回答。|เล�
 Last lantern|最后的灯|โคมสุดท้าย|끝의 등|最後の灯|Farol final|Последний фонарь|Laatste licht|Letztes Licht
 Blank contract|空白契约|สัญญาเปล่า|빈 계약|白紙の契約|Contrato vacío|Пустой договор|Leeg contract|Leerer Vertrag
 The road|道路|ถนน|길|道|El camino|Дорога|De weg|Die Straße
+The Square|广场|ลาน|광장|広場|La plaza|Площадь|Het plein|Der Platz
+The Road|那条路|ถนน|길|道|El camino|Дорога|De weg|Die Straße

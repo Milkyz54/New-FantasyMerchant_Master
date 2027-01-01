@@ -20,6 +20,7 @@ namespace FantasyMerchant.UI
         internal static readonly string[] Inspect={"","Warm glass. The wick has never burned.",
             "The same seal as the black ledger. Every door.","The map shows a road. Your feet do not agree.",
             "A seal is waiting. The line is empty.","ITEM: ONE ROAD. HELD AS PLEDGE. RETURNED WHEN THE ACCOUNT CLOSES."};
+        private static readonly string[] Topics={"","The Square","The Road","Jun"};
         private static readonly string[] Questions={"","Why does the walk end at the square?","Where is the road now?","Why does Jun not come round again?"};
         private static readonly string[] Hints={"","Compare the mark with the light.","A pledge is not the same as a payment.","Every door has a seal. Does every person have a signature?"};
         private static readonly string[][] Options={null,
@@ -67,7 +68,7 @@ namespace FantasyMerchant.UI
             if(!book.HasPage(2)) return "Close ledger page 2 to read the seals.";
             if(!Road.Evidence(1)) return "Inspect the last lantern east of the teahouse.";
             if(!Road.Evidence(2)) return "Inspect a black seal at a house or shop.";
-            if(!Road.Solved(1)) return "Compare two clues in PQ1.";
+            if(!Road.Solved(1)) return "Compare two clues about the square.";
             if(!book.HasPage(3)) return "Close ledger page 3, then visit Madam Cha.";
             if(!Road.Evidence(3)) return "Ask Madam Cha for a map.";
             if(!Road.Evidence(4)) return "Look beneath Bao's abacus, or speak with Jun at eight hearts.";
@@ -86,12 +87,12 @@ namespace FantasyMerchant.UI
             for(int i=1;i<=5;i++)
             {
                 int id=i;
-                Add("PH"+i,Road.Evidence(i)?Cards[i]:"PH"+i+"   ---",(i-1)*260,155,248,()=>Card(id)).interactable=Road.Evidence(i);
+                Add("PH"+i,Road.Evidence(i)?Cards[i]:"---",(i-1)*260,155,248,()=>Card(id)).interactable=Road.Evidence(i);
             }
             for(int i=1;i<=3;i++)
             {
                 int q=i;
-                Add("PQ"+i,"PQ"+i+(Road.Solved(i)?"    "+GameLanguage.Say("Solved"):""),(i-1)*435,245,418,()=>Ask(q),Skin.Plum)
+                Add("PQ"+i,Road.Solved(i)?GameLanguage.Say(Topics[i])+"    "+GameLanguage.Say("Solved"):Topics[i],(i-1)*435,245,418,()=>Ask(q),Skin.Plum)
                     .interactable=Road.Ready(i) && !Road.Solved(i);
             }
             if(Road.Complete && Road.Settled)
@@ -104,7 +105,7 @@ namespace FantasyMerchant.UI
         private void Card(int id)
         {
             Clear();
-            TextAt("Title","PH"+id+"    "+GameLanguage.Say(Cards[id]),20);
+            TextAt("Title",Cards[id],20);
             TextAt("Inspect",Inspect[id],112,170);
             Add("Return","Back",460,390,380,Show,Skin.Blue);
         }

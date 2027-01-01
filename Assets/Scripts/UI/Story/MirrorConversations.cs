@@ -22,6 +22,8 @@ namespace FantasyMerchant.UI
             "I used to like the sound of a page turning.", "A clerk. He thought he was signing for the paper.",
             "A book that gives you exactly what you write.", "I would rather not say. I would rather know." };
 
+        private static readonly string[] MirrorPlaces = { "Lake Mirror", "Shop Mirror", "Tea Mirror", "House Mirror" };
+
         private bool LakeMirror => SceneManager.GetActiveScene().name == LakeNavContext.LakeSceneName;
         private bool AtMirror(int scene) => !world.Danger && (scene == 1 && LakeMirror ||
             scene == 2 && world.InTown && world.Hour >= 18 ||
@@ -33,8 +35,8 @@ namespace FantasyMerchant.UI
             {
                 int scene = n;
                 if (!book.HasPage(scene) || !(AtMirror(scene) || book.VisitedMirror(scene))) continue;
-                ActionAt("Reflection"+scene, "R"+scene+(AtMirror(scene) && !book.Final.Closed?"   ?":""),
-                    scene <= 2 ? 8 : 1090, (scene - 1)%2 * 100 + 10, 185, () => LookAgain(scene), Skin.Blue);
+                ActionAt("Reflection"+scene, GameLanguage.Say(MirrorPlaces[scene-1])+(AtMirror(scene) && !book.Final.Closed?"   ?":""),
+                    scene <= 2 ? 8 : 925, (scene - 1)%2 * 100 + 10, 350, () => LookAgain(scene), Skin.Blue);
             }
         }
 

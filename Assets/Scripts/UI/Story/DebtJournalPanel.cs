@@ -138,7 +138,7 @@ namespace FantasyMerchant.UI
                 case 0: Today(); break;
                 case 1:
                     for (int p = 1; p <= 5; p++) if(p<4 || !Live) Strip(p - 1, book.HasPage(p));
-                    for (int p = 1; p <= 5; p++) if(p<4 || !Live) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p == 2 ? "The Black Ledger" : p == 3 ? "The Unsent Letter" : p.ToString()) : p + "   ---");
+                    for (int p = 1; p <= 5; p++) if(p<4 || !Live) Line(p - 1, book.HasPage(p) ? (p == 1 ? "The Hollow Coin" : p == 2 ? "The Black Ledger" : p == 3 ? "The Unsent Letter" : p == 4 ? "The Empty Seal" : "The Final Account") : p + "   ---");
                     if(Live)
                     {
                         MirrorLinks();
@@ -171,10 +171,10 @@ namespace FantasyMerchant.UI
                     }
                     if (Live && book.Has(DebtClue.Collar))
                         ActionAt("Question", "Who is Nightpaw?", 0, 412, 303, Puzzle, Skin.Plum);
-                    if(Live && book.Has(DebtClue.Minute)) ActionAt("Q2","Q2",both?311:311,412,both?174:238,()=>Deduction(2),Skin.Plum);
-                    if(Live && book.Has(DebtClue.DueDate)) ActionAt("Q3","Q3",both?493:557,412,both?174:238,()=>Deduction(3),Skin.Plum);
-                    if(Live && (book.Has(DebtClue.Postmark)||book.Has(DebtClue.Lantern))) ActionAt("Q4","Q4",both?675:803,412,both?174:238,()=>Deduction(4),Skin.Plum);
-                    if(Live && book.Solved(4)) ActionAt("Q5","Q5",both?857:1049,412,both?174:238,()=>Deduction(5),Skin.Plum);
+                    if(Live && book.Has(DebtClue.Minute)) ActionAt("Q2","The Lamps",both?311:311,412,both?174:238,()=>Deduction(2),Skin.Plum);
+                    if(Live && book.Has(DebtClue.DueDate)) ActionAt("Q3","The Dungeon",both?493:557,412,both?174:238,()=>Deduction(3),Skin.Plum);
+                    if(Live && (book.Has(DebtClue.Postmark)||book.Has(DebtClue.Lantern))) ActionAt("Q4","The Trader",both?675:803,412,both?174:238,()=>Deduction(4),Skin.Plum);
+                    if(Live && book.Solved(4)) ActionAt("Q5","The Mask",both?857:1049,412,both?174:238,()=>Deduction(5),Skin.Plum);
                     break;
                 case 4:
                     Line(0, book.HasPage(1) ? "Nightpaw" : "---");
