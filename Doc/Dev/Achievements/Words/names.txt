@@ -1,0 +1,92 @@
+# The names of the 80 achievements: English|zh-Hans|th|ko|ja|es|ru|nl|de. English and Thai are the owner's own (FM-Achievements.json, 1 January 2027).
+# Towns and people are called what Doc/Dev/Languages/words calls them.
+# ---- trade
+My First Coin|我的第一枚金币|เหรียญแรกของฉัน|나의 첫 동전|はじめてのコイン|Mi primera moneda|Моя первая монета|Mijn eerste munt|Meine erste Münze
+Open for Business|开门大吉|เปิดร้านแล้วจ้า|영업 시작!|本日開店|¡Abrimos!|Открыто!|We zijn open!|Wir haben geöffnet
+A Thousand Dreams|一千个梦想|พันความฝัน|천 개의 꿈|千の夢|Mil sueños|Тысяча мечтаний|Duizend dromen|Tausend Träume
+Money Talks|有钱能说话|เงินพูดได้|돈이 말한다|お金は語る|El dinero habla|Деньги говорят|Geld praat|Geld spricht
+Millionaire|百万富翁|เศรษฐีเงินล้าน|백만장자|ミリオネア|Un millón|Миллионер|Miljonair|Millionär
+Merchant Emperor|商业帝王|จักรพรรดิการค้า|상업의 황제|商いの皇帝|Imperio comercial|Торговая империя|Keizer van de handel|Handelsimperium
+Back in Black|无债一身轻|ปลดหนี้แล้ว|빚 청산|借金完済|Adiós, deuda|Без долгов|Uit de schulden|Schuldenfrei
+The Perfect Deal|完美交易|ปิดดีลในฝัน|완벽한 거래|最高の取引|El trato perfecto|Идеальная сделка|De perfecte deal|Das perfekte Geschäft
+# ---- farm and fishing
+Little Sprout|小小嫩芽|ต้นกล้าต้นแรก|작은 새싹|小さな芽|Brotecito|Росточек|Klein kiempje|Kleiner Spross
+Fruits of Labor|劳动的果实|ผลจากน้ำพักน้ำแรง|땀의 결실|汗の実り|El fruto del trabajo|Плоды труда|Vruchten van je werk|Früchte der Arbeit
+Green Thumb|园艺高手|มือเย็น|초록 손|緑の手|Mano verde|Золотые руки|Groene vingers|Grüner Daumen
+Four Seasons|家乡四季|สี่ฤดูที่บ้านเรา|우리 집 사계절|四つの季節|Cuatro estaciones|Четыре времени года|Vier seizoenen|Vier Jahreszeiten
+Animal Lover|新成员|สมาชิกใหม่|새 식구|新しい家族|Nueva familia|Новый жилец|Nieuw gezinslid|Neues Familienmitglied
+Happy Barn|热闹的畜栏|คอกนี้มีครบ|행복한 우리|にぎやかな家畜小屋|Corral feliz|Дружный хлев|Vrolijke stal|Fröhlicher Stall
+Master Angler|钓鱼大师|เจ้าแห่งคันเบ็ด|낚시의 달인|釣り名人|Gran pesca|Мастер удочки|Meestervisser|Meister der Angel
+Something Legendary|传说上钩了|ตำนานติดเบ็ด|전설이 물었다|伝説がかかった|Algo legendario|Легенда на крючке|Iets legendarisch|Etwas Legendäres
+# ---- building the town
+First Foundation|第一块砖|อิฐก้อนแรก|첫 벽돌|最初のれんが|La primera piedra|Первый камень|De eerste steen|Der erste Stein
+Growing Town|小镇长大了|เมืองเริ่มโต|커 가는 마을|育つ町|El pueblo crece|Город растёт|Een groeiende stad|Die Stadt wächst
+Bigger and Better|更大更好|สูงสุดได้อีกไหม|더 크게, 더 좋게|もっと大きく、もっと立派に|Más grande y mejor|Больше и лучше|Groter en beter|Größer und besser
+Happy Together|全城欢喜|สุขกันทั้งเมือง|다 함께 행복하게|みんなで幸せ|Felices todos|Счастье на всех|Samen gelukkig|Gemeinsam glücklich
+Clean Tomorrow|重见蓝天|ฟ้าใสอีกครั้ง|다시 맑은 하늘|澄んだ明日|Un mañana limpio|Чистое завтра|Een schone morgen|Ein sauberes Morgen
+Rise Again|重新站起来|กลับมายืนอีกครั้ง|다시 일어서다|もう一度立ち上がる|En pie otra vez|Снова на ногах|Weer overeind|Wieder aufgestanden
+Master Architect|城市建筑师|สถาปนิกประจำเมือง|마을의 건축가|町の建築家|Arquitectura total|Главный архитектор|Meesterbouwer|Baumeisterwerk
+Oops, Wrong Building!|哎呀，拆错了！|อ้าว ผิดหลัง!|앗, 이 집이 아니네!|あっ、建物ちがい！|¡Uy, ese no era!|Ой, не то здание!|Oeps, verkeerd gebouw!|Hoppla, falsches Haus!
+# ---- adventure
+Into the Darkness|步入黑暗|ก้าวสู่ความมืด|어둠 속으로|闇の中へ|Hacia la oscuridad|Во тьму|De duisternis in|In die Dunkelheit
+First Blood|首场胜利|ชัยชนะครั้งแรก|첫 승리|初めての勝利|Primera victoria|Первая победа|Eerste overwinning|Der erste Sieg
+Monster Hunter|怪物猎人|นักล่ามอนสเตอร์|몬스터 사냥꾼|モンスターを狩る者|A la caza de monstruos|Охота на монстров|Monsterjacht|Monsterjagd
+Halfway to Hell|地狱的半路|ครึ่งทางใต้พิภพ|지옥으로 가는 중간쯤|地の底への半ば|A medio camino del abismo|На полпути в бездну|Halverwege de afgrond|Auf halbem Weg zur Hölle
+The Deepest Floor|地底最深处|ลึกสุดใต้ดิน|가장 깊은 층|いちばん深い階|El piso más profundo|Самый нижний этаж|De diepste verdieping|Die tiefste Ebene
+Slayer of Darkness|黑暗征服者|ผู้พิชิตความมืด|어둠의 정복자|闇を討つ者|Fin de la oscuridad|Победа над тьмой|Bedwinger van het duister|Bezwinger der Finsternis
+City Protector|城市守护者|ผู้พิทักษ์เมือง|마을의 수호자|町の守り手|Escudo de la ciudad|Защита города|Beschermer van de stad|Schutz der Stadt
+Untouchable|毫发无伤|ไร้รอยขีดข่วน|상처 하나 없이|かすり傷ひとつなく|Sin un rasguño|Ни царапины|Onaantastbaar|Unantastbar
+# ---- people
+Nice to Meet You|很高兴认识你|ยินดีที่ได้รู้จัก|만나서 반가워요|はじめまして|Mucho gusto|Приятно познакомиться|Aangenaam|Freut mich
+A Little Something|小小心意|ของฝากเล็ก ๆ|작은 선물|ほんの気持ち|Un detallito|Маленький подарок|Een kleinigheidje|Eine Kleinigkeit
+Best Friends|最好的朋友|เพื่อนสนิท|단짝 친구|親友|Amistad del alma|Лучшие друзья|Beste vrienden|Beste Freunde
+Everybody Knows Me|全城都认识我|รู้จักกันทั้งเมือง|모두가 나를 안다|町じゅうが顔なじみ|Todo el mundo me conoce|Меня знают все|Iedereen kent me|Alle kennen mich
+Will You Marry Me?|你愿意和我结婚吗？|แต่งงานกันไหม|결혼해 줄래요?|結婚してくれますか？|¿Nos casamos?|Поженимся?|Wil je met me trouwen?|Willst du mich heiraten?
+Happily Ever After|从此以后|จากนี้ไปด้วยกัน|오래오래 행복하게|いつまでも幸せに|Y vivieron felices|Долго и счастливо|Lang en gelukkig|Glücklich bis ans Ende
+Love Beyond Borders|雾那边的爱|รักข้ามหมอก|안개 너머의 사랑|霧を越えた恋|Amor sin fronteras|Любовь за туманом|Liefde zonder grenzen|Liebe ohne Grenzen
+A Home Together|我们的家|บ้านของสองเรา|우리 둘의 집|ふたりの家|Un hogar para dos|Общий дом|Samen thuis|Ein Zuhause zu zweit
+# ---- Plumhollow
+A Cat at My Door|门前的猫|แมวที่หน้าบ้าน|문 앞의 고양이|戸口の猫|Un gato en mi puerta|Кот у двери|Een kat aan mijn deur|Eine Katze vor der Tür
+Above the Clouds|云端之上|เหนือเมฆ|구름 위로|雲の上へ|Sobre las nubes|Выше облаков|Boven de wolken|Über den Wolken
+City of Lanterns|灯笼之城|นครโคมไฟ|등불의 도시|灯籠の町|Ciudad de faroles|Город фонарей|Stad van lantaarns|Stadt der Laternen
+Seven Shops|河畔七店|เจ็ดร้านริมคลอง|일곱 가게|七つの店|Siete tiendas|Семь лавок|Zeven winkels|Sieben Läden
+A Cup of Tea|喝杯茶吧|ชาสักถ้วยไหม|차 한 잔|お茶を一杯|Una taza de té|Чашка чая|Een kopje thee|Eine Tasse Tee
+The Road Remembers|路还记得|ถนนยังจำได้|길은 기억한다|道は覚えている|El camino recuerda|Дорога помнит|De weg herinnert zich|Die Straße erinnert sich
+The Empty Chair|对面的椅子|เก้าอี้อีกฝั่ง|맞은편 의자|向かいの椅子|La silla vacía|Пустой стул|De lege stoel|Der leere Stuhl
+Friends Across the Mist|雾那边的朋友|เพื่อนอีกฟากหมอก|안개 건너 친구들|霧の向こうの友|Amistades en la niebla|Друзья за туманом|Vrienden achter de mist|Freunde jenseits des Nebels
+# ---- Pearlmere and the Long Blue
+Beyond the Shore|离岸远航|ไกลฝั่ง|바닷가 너머|岸の向こう|Más allá de la orilla|Вдали от берега|Voorbij de kust|Jenseits der Küste
+A Voice in the Waves|浪中歌声|เสียงกลางคลื่น|파도 속 목소리|波間の声|Una voz entre las olas|Голос в волнах|Een stem in de golven|Eine Stimme in den Wellen
+Beneath the Blue|碧海之下|ใต้ทะเลสีคราม|푸른 바다 아래|青の底へ|Bajo el azul|Под синевой|Onder het blauw|Unter dem Blau
+The Forgotten Sister|被遗忘的妹妹|น้องสาวที่เลือนหาย|잊힌 동생|忘れられた妹|La hermana olvidada|Забытая сестра|De vergeten zus|Die vergessene Schwester
+A Little Blue|一点点蓝|สีน้ำเงินนิดเดียว|파랑 조금|ほんの少しの青|Un poco de azul|Немного синего|Een beetje blauw|Ein wenig Blau
+The World Beneath Us|脚下的世界|โลกที่รองรับเรา|우리 발밑의 세상|足もとの世界|El mundo que nos sostiene|Мир под нами|De wereld onder ons|Die Welt unter uns
+Go Home, Fathom|回家吧，Fathom|กลับบ้านเถอะ Fathom|집으로 가, Fathom|おかえり、Fathom|Vuelve a casa, Fathom|Домой, Fathom|Ga naar huis, Fathom|Geh heim, Fathom
+Ten More Years|再十年|อีกสิบปี|십 년 더|あと十年|Diez años más|Ещё десять лет|Nog tien jaar|Noch zehn Jahre
+# ---- Pawprint Harbor
+A Ticket in the Fog|雾中的船票|ตั๋วในหมอก|안개 속의 표|霧の中の切符|Un billete en la niebla|Билет в тумане|Een kaartje in de mist|Ein Fahrschein im Nebel
+Meow Welcome|喵迎光临|ยินดีต้อนเหมียว|어서 오라냥|いらっしゃいニャ|Miauvenida|Мяу пожаловать|Miauwelkom|Miauwillkommen
+The Smallest Shop|最小的店|ร้านเล็กที่สุด|세상에서 가장 작은 가게|いちばん小さなお店|La tienda más pequeña|Самая маленькая лавка|Het kleinste winkeltje|Der kleinste Laden
+Soup for Two|两个人的汤|ซุปสำหรับสองคน|두 사람 몫의 수프|ふたり分のスープ|Sopa para dos|Суп на двоих|Soep voor twee|Suppe für zwei
+Walking in Their Paws|循着爪印|ก้าวตามอุ้งเท้า|고양이 발로 걷기|猫の足で歩く|En sus patitas|По их следам|In hun pootjes|Auf ihren Pfoten
+Wake Up Gently|轻轻醒来|ปลุกเบา ๆ นะ|살며시 깨워 줘|やさしく起こして|Despierta despacito|Просыпайся тихо|Word zachtjes wakker|Wach sanft auf
+My Name Is…|我的名字是……|ฉันชื่อ…|내 이름은…|ぼくの名前は……|Me llamo…|Меня зовут…|Ik heet…|Ich heiße …
+The Quiet Bridge|安静的桥|สะพานที่เงียบลง|조용해진 다리|静かになった橋|El puente callado|Притихший мост|De stille brug|Die stille Brücke
+# ---- The Forgotten Debt and The Empty Seat
+An Old Promise|旧日约定|สัญญาเก่า|오래된 약속|古い約束|Una vieja promesa|Старое обещание|Een oude belofte|Ein altes Versprechen
+The First Page|第一页|หน้าแรก|첫 장|最初のページ|La primera página|Первая страница|De eerste bladzijde|Die erste Seite
+Two Taps|敲两下|เคาะสองครั้ง|두 번 톡톡|二度のノック|Dos golpecitos|Два стука|Twee tikjes|Zweimal geklopft
+The Accountant|会计|นักบัญชี|회계사|会計士|La contabilidad|Счетовод|De boekhouder|Der Buchhalter
+Paid in Full|全部付清|จ่ายครบแล้ว|모두 갚다|全額支払い|Pagado por completo|Уплачено сполна|Alles betaald|Alles bezahlt
+It Takes a Town|全城一起|ด้วยกันทั้งเมือง|온 마을이 함께|町のみんなで|Entre todo el pueblo|Всем городом|De hele stad samen|Die ganze Stadt zusammen
+Signed in My Name|签下我的名字|ลงชื่อด้วยตัวเอง|내 이름으로|自分の名で|Firmado en mi nombre|Моя подпись|In mijn naam getekend|In meinem Namen
+The Empty Seat|留一个座位|ทิ้งที่ไว้หนึ่งที่|비워 둔 자리|空けておいた席|El asiento vacío|Свободное место|De lege plek|Der freie Platz
+# ---- unexpected things
+Just Five More Minutes|再玩五分钟|ขออีกห้านาที|5분만 더|あと五分だけ|Cinco minutitos más|Ещё пять минут|Nog vijf minuutjes|Nur noch fünf Minuten
+My Bag Is Full!|背包满了！|ยัดไม่ลงแล้ว|가방이 꽉 찼어!|かばんがいっぱい！|¡No cabe nada más!|Сумка полна!|Mijn tas zit vol!|Meine Tasche ist voll!
+Professional Demolisher|专业拆楼师傅|อาแปะมืออาชีพ|철거 전문가|解体のプロ|Demoliciones y cía.|Мастер сноса|Professionele sloper|Abriss vom Profi
+Financial Genius|理财天才|อัจฉริยะการเงิน|재테크 천재|お金の天才|Genialidad financiera|Финансовый гений|Financieel genie|Finanzgenie
+Not Today|今天算了|วันนี้ขอผ่าน|오늘은 패스|今日はやめとく|Hoy no|Не сегодня|Vandaag niet|Heute nicht
+I Meant To Do That|我是故意的|ตั้งใจอยู่แล้ว|일부러 그런 거야|わざとだよ|Lo hice a propósito|Так и было задумано|Dat was de bedoeling|Das war Absicht
+Just One More Day|再过一天|ขอเล่นอีกวัน|하루만 더|あと一日だけ|Un día más|Ещё один день|Nog één dagje|Nur noch ein Tag
+Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant|Fantasy Merchant

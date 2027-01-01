@@ -1,0 +1,82 @@
+# What the code says about each condition (read on 1 January 2027, main 523600ba; read, not played). number|ok, ask or stop|where Phase B listens|what an old save can prove|note in Thai
+# ok: the game can do it today. ask: it works, but the owner should decide something. stop: as written it cannot be reached, or not in one save.
+1|ok|MerchantExpSaleBridge.OnSaleGoldEarned (การขายจริงทุกทางผ่านจุดนี้)|ไม่มี|ขายครั้งแรกทางไหนก็นับ
+2|stop|BuildingSystem.TryPlaceFromInventory (ถ้าใช้ข้อเสนอ)|placedBuildings|ในเกมไม่มีสถานะ "เปิดร้านของตัวเอง" เลย เสนอให้นับตอนวางอาคารพาณิชย์หลังแรก
+3|ok|MerchantExpSaleBridge.OnSaleGoldEarned|ไม่มี (เซฟเก็บแค่ยอดวันนี้)|นับสะสมตั้งแต่เริ่มเชื่อมระบบ
+4|ok|MerchantExpSaleBridge.OnSaleGoldEarned|ไม่มี|นับสะสมตั้งแต่เริ่มเชื่อมระบบ
+5|ok|MerchantExpSaleBridge.OnSaleGoldEarned|ไม่มี|ประมาณ 133 วันเกม หรือ 33 ถึง 44 ชั่วโมง ถ้าขายราววันละ 7,500 G
+6|ask|MerchantExpSaleBridge.OnSaleGoldEarned|ไม่มี|10,000,000 G ใช้ราว 1,333 วันเกม หรือมากกว่า 330 ชั่วโมง เสนอ 3,000,000 G
+7|ok|CityFinanceSystem.TryRepayOutstandingDebt|ไม่มี|งวดสุดท้ายที่หักอัตโนมัติก็ต้องนับด้วย
+8|stop|MerchantExpSaleBridge.OnSaleGoldEarned (ถ้าใช้ข้อเสนอ)|ไม่มี|เกมไม่เก็บต้นทุนต่อบิล และร้านขายทีละชิ้น ของแพงสุดฐาน 2,565 G เสนอ "ขายครั้งเดียวได้ 2,000 G ขึ้นไป"
+9|ok|FarmTile.Plant|ไม่มี|
+10|ok|LedgerSystem.RecordTodayItemCollected|ไม่มี|
+11|ok|LedgerSystem.RecordTodayItemCollected|ไม่มี|นับสะสมตั้งแต่เริ่มเชื่อมระบบ
+12|ok|FarmTile.Plant กับฤดูของวันนั้น|ไม่มี|ฤดูละ 40 วัน หน้าหนาวมีพืชให้ปลูกได้จริง
+13|ok|AnimalFarmSystem.TryAssignAnimalToSlot|animalFarmPens|
+14|ok|AnimalFarmSystem.TryAssignAnimalToSlot|animalFarmPens|มีสัตว์ 4 ชนิดพอดี: ผึ้ง ไก่ วัว หมู
+15|ok|จุดรับปลาของทะเลสาบและทะเล|ไม่มี|
+16|ok|จุดรับปลา เมื่อ FishRarity.Legendary|ไม่มี|โอกาส 2 ถึง 12% ตามเหยื่อ คันเบ็ด และทักษะ
+17|ok|BuildingSystem.PlacementsChanged|placedBuildings|
+18|ok|BuildingSystem.PlacementsChanged|placedBuildings|
+19|ok|BuildingSystem.TryUpgradePlaced และ CityBuildingSystem.UpgradeBuildingTier|placedBuildings|
+20|ask|CityScoreManager.GetLastSentimentScore|ค่าล่าสุดของเมือง|ความสุขเป็นค่าเฉลี่ยของอาคาร 100 เต็มแทบเป็นไปไม่ได้ในเมืองที่มีร้านค้า เสนอ 80 ขึ้นไป (ช่วง "มีความสุข")
+21|ok|CityScoreManager.GetLastNetCarbon|ไม่มี|เคยถึง 51 แล้วกลับมาที่ 0 หรือต่ำกว่า
+22|ask|CityScoreManager.GetLastSentimentScore|ไม่มี|จลาจลเกิดได้เมื่อปล่อยเมืองให้พังเอง เสนอ "ซ่อมอาคารที่บอสบุกทำพัง" แทน จะได้ไม่บังคับให้เสียความก้าวหน้า
+23|ask|BuildingSystem.PlacementsChanged|placedBuildings|ตอนนี้มีอาคาร 38 แบบ รวม 295,700 G ต้องทดสอบใน Phase B ว่าสร้างได้จริงครบทั้ง 38
+24|stop|BuildingSystem.TryReturnPlacedToInventory|ไม่มี|เกมไม่มีปุ่มทุบอาคาร ผู้เล่นเก็บอาคารกลับกระเป๋าได้อย่างเดียว เสนอให้นับการเก็บครั้งแรก
+25|ok|DungeonSystem ตอนเข้าชั้นแรก|ชั้นที่ไปถึง|
+26|ok|SimpleEnemy.OnAnyDefeated|ไม่มี|
+27|ok|SimpleEnemy.OnAnyDefeated|ไม่มี|นับสะสมตั้งแต่เริ่มเชื่อมระบบ
+28|ok|DungeonFloorAscendAuthority.CompleteFloorClear|ชั้นที่ผ่าน|
+29|ok|DungeonSystem.CurrentFloor|ชั้นที่ไปถึง|
+30|ok|DungeonFloorAscendAuthority.CompleteFloorClear|ชั้นที่ผ่าน|
+31|ok|เหตุการณ์ OnDefeated ของบอสบุกเมือง|ไม่มี|
+32|ok|PlayerStats.OnHpChanged ระหว่างเริ่มและจบบอส|ไม่มี|
+33|ok|NPCRelationshipSystem.RegisterDailyTalk|ค่าความสัมพันธ์มากกว่า 0|
+34|ok|GiftInteraction.TryGiveGift|ไม่มี|
+35|ask|NPCRelationshipSystem.OnRelationshipChanged|ค่าความสัมพันธ์|หัวใจแดงเต็มที่ 10 ดวง ส่วนหัวใจชมพูอีก 10 เป็นของคนรัก เสนอนับหัวใจแดง 10 ดวง
+36|ok|NPCRelationshipSystem.OnRelationshipChanged|ค่าความสัมพันธ์|ชาวเมืองที่นับมี 10 คน
+37|ok|MarriageSystem.OnProposalAccepted|สถานะหมั้นหรือแต่งงาน|
+38|ok|หลังฉากแต่งงานจบ|สถานะแต่งงาน|
+39|ask|MarriageSystem.OnProposalAccepted ของเหลียน จวิ้น หรืออวี้ซาน|ชื่อคู่ครอง|เกมไม่มีการหย่า ใครแต่งกับชาวเมืองไปแล้วจะเก็บข้อนี้ในเซฟนั้นไม่ได้
+40|ok|MarriageSystem.OnDailyGiftFromSpouse|spouseGiftDay|
+41|ok|DebtOpening ตอนรถของ Nightpaw มาถึงป้าย|เบาะแสปลอกคอ|ในเกม Nightpaw สีน้ำเงินคราม ไม่ใช่สีดำตามเอกสาร ภาพใช้ตัวจริงของเกม
+42|ok|FarlightScene.Board|จำนวนเที่ยว|
+43|ok|ตอนถึง Plumhollow|จำนวนเที่ยว|
+44|ok|Road.AllShops|ร้านที่แวะ|
+45|ok|Road.Seen(PlumBeat.Tea)|เหตุการณ์ที่เห็น|
+46|ok|Road.Solved|ปริศนาที่แก้|
+47|ok|ฉากเก้าอี้ใน Plumhollow|หลักฐานชิ้นที่ 4|
+48|ok|Visit.Points ของเหลียน จวิ้น อวี้ซาน|คะแนนปัจจุบัน|คะแนนลดได้ จึงต้องจำว่าเคยถึง 100 ไม่ต้องแต่งงาน
+49|ok|SeaLog ตอนออกเรือครั้งแรก|จำนวนเที่ยว|
+50|ok|PearlTravel ตอนพบครั้งแรก|Pearl.met|
+51|ok|ตอนถึง Pearlmere|จำนวนเที่ยว|
+52|ok|เนื้อเรื่อง Pearlmere ขั้นหน้ากระดาษ|เบาะแส|
+53|ok|BuyBack(PearlDebt.Blue)|รายการที่ซื้อคืน|
+54|ok|บทสนทนาที่สระ|บทที่ผ่าน|
+55|stop|Pearl.ending = 1|Pearl.ending|เลือกได้ทางเดียวต่อหนึ่งเซฟ คู่กับข้อ 56
+56|stop|Pearl.ending = 2|Pearl.ending|เลือกได้ทางเดียวต่อหนึ่งเซฟ คู่กับข้อ 55
+57|ok|PawSeen ตอนเห็นรอยตั๋ว|สิ่งที่เห็น|
+58|ok|PawLog.Arrive|จำนวนครั้งที่ข้าม|
+59|ask|PawSeen.SatDown|สิ่งที่เห็น|หลังคืนชื่อให้แมวแล้ว ลูกแมวไม่ชวนนั่งอีก ใครข้ามไปแล้วจะเก็บไม่ได้ในเซฟนั้น
+60|ok|PawSeen.Same|สิ่งที่เห็น|
+61|ok|WalkA และ WalkB|ทางที่เดินแล้ว|
+62|ok|dreamDone|dreamDone|
+63|ok|NamesBack|ชื่อที่คืนแล้ว|ถ้าเลือก "เก็บไว้" ครั้งแรก ยังกลับไปเปลี่ยนใจได้
+64|ok|afterCloth|afterCloth|
+65|ok|DebtClue.Bell|เบาะแสกระดิ่ง|
+66|ok|HasPage(1)|หน้าบัญชี|
+67|ok|Final.Face|เบาะแส|ตามเก็บหลังจบเรื่องได้
+68|ok|Final.Name|ปริศนาที่แก้|
+69|stop|FinalAccount.Result = Pay|ตอนจบ|เลือกได้ทางเดียวต่อหนึ่งเซฟ กลุ่มเดียวกับ 70 และ 71
+70|stop|FinalAccount.Result = Town|ตอนจบ|เลือกได้ทางเดียวต่อหนึ่งเซฟ กลุ่มเดียวกับ 69 และ 71
+71|stop|FinalAccount.Result = Sign|ตอนจบ|เลือกได้ทางเดียวต่อหนึ่งเซฟ กลุ่มเดียวกับ 69 และ 70
+72|ok|Pearl.Told ของฉากแหวนสองวง|ฉากที่เล่าแล้ว|อ่านซ้ำได้
+73|ok|StaminaDepletionHandler ตอนเที่ยงคืน|ไม่มี|
+74|ok|ErrorToastBridge.ShowBagFull|ไม่มี|
+75|ask|BuildingSystem.TryReturnPlacedToInventory|ไม่มี|เก็บอาคารกลับกระเป๋า 10 ครั้ง ไม่เสียเงิน (ไม่มีปุ่มทุบ เหมือนข้อ 24)
+76|ask|LedgerSystem.TryRecordExpense|ไม่มี|เหลือ 0 G พอดีทำยากและชวนให้ใช้เงินหมด เสนอ "เหลือต่ำกว่า 10 G หลังซื้อของ"
+77|ok|DungeonSystem.RequestExitFromDungeon|ไม่มี|
+78|ask|DeathPenaltyHandler|ไม่มี|การแพ้ทำให้เสียเงิน เสนอ "ออกจากชั้น 1 โดยเหลือ HP ต่ำกว่า 10%"
+79|ask|DayCycle เมื่อขึ้นวันใหม่|totalGameDaysElapsed|ปีในเกมยาว 160 วัน 365 วันใช้ราว 91 ชั่วโมง เสนอ 160 วัน หรือครบ 1 ปีของเกม ราว 40 ชั่วโมง
+80|ask|เมื่อได้ข้ออื่นครบ|นับจากข้ออื่น|เก็บครบในเซฟเดียวไม่ได้ เพราะข้อ 55, 56 และ 69 ถึง 71 ขัดกัน ต้องตัดสินใจก่อน
