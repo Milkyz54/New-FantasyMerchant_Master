@@ -57,7 +57,7 @@ namespace FantasyMerchant.Core
         public static bool TryParseRaw(string raw, out GameSaveFile file)
         {
             file = null;
-            if (string.IsNullOrWhiteSpace(raw))
+            if (string.IsNullOrWhiteSpace(raw) || NewerGame.Wrote(raw))
             {
                 return false;
             }

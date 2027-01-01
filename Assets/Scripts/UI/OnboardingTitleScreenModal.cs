@@ -153,16 +153,17 @@ namespace FantasyMerchant.UI
         {
             PhaseUnlockPopup.Hide();
             // ENTRY-T01: first-time players must see New Game button.
-            bool hasOld = OnboardingEntrySaveSlotBridge.HasAnyLegacyProfile();
+            bool newer = NewerGame.Waits, hasOld = !newer && OnboardingEntrySaveSlotBridge.HasAnyLegacyProfile();
             continueButton.gameObject.SetActive(false);
             newGameButton.gameObject.SetActive(true);
             playOldButton.gameObject.SetActive(true);
             playOldButton.interactable = hasOld;
-            hintText.text = hasOld ? string.Empty : OnboardingEntryCopyRules.TitlePlayOldMissingHint;
+            hintText.text = hasOld ? string.Empty : newer ? SaveNotice.NewerHint : OnboardingEntryCopyRules.TitlePlayOldMissingHint;
             if (hintPlate) hintPlate.SetActive(!hasOld);
             rootRt.gameObject.SetActive(true);
             rootCanvas.enabled = true;
             scenery.gameObject.SetActive(true);
+            SaveNotice.ShowIfNeeded(rootRt);
         }
 
         private void OnContinueClicked()
@@ -190,6 +191,7 @@ namespace FantasyMerchant.UI
 
         private void OnPlayOldClicked()
         {
+            if (NewerGame.Waits) return;
             SaveSystem save = Object.FindFirstObjectByType<SaveSystem>(FindObjectsInactive.Include);
             if (save != null)
             {

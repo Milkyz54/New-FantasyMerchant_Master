@@ -24,7 +24,8 @@ namespace FantasyMerchant.UI
         public static void Ask(Transform titlePage, Action start)
         {
             if (open) return;
-            if (!OnboardingEntrySaveSlotBridge.TryReadOldGame(out GameSaveFile old))
+            bool newer = NewerGame.Waits;
+            if (!OnboardingEntrySaveSlotBridge.TryReadOldGame(out GameSaveFile old) && !newer)
             {
                 start();
                 return;
@@ -50,7 +51,7 @@ namespace FantasyMerchant.UI
             Image card = PixelUi.Frame(sheet, "OldGame", PixelUi.Skin.Card);
             PixelUi.At(card, Side, 92f, within, 88f);
             PixelUi.At(PixelUi.Label(card.transform, "Title", "Your old game", PixelUi.SmallText, PixelUi.InkSoft, TextAnchor.MiddleCenter), 12f, 10f, within - 24f, 28f);
-            string which = "Day " + Mathf.Max(1, old.currentDay, old.totalGameDaysElapsed + 1) + " · " + old.gold.ToString("N0") + " G";
+            string which = newer ? SaveNotice.NewerName : "Day " + Mathf.Max(1, old.currentDay, old.totalGameDaysElapsed + 1) + " · " + old.gold.ToString("N0") + " G";
             PixelUi.At(PixelUi.Label(card.transform, OldGameName, which, PixelUi.HeadText, PixelUi.Ink, TextAnchor.MiddleCenter), 12f, 38f, within - 24f, 40f);
             PixelUi.At(PixelUi.Label(sheet, "Warning", Warning, PixelUi.HeadText, PixelUi.InkRed, TextAnchor.MiddleCenter), Side, 188f, within, 132f);
 

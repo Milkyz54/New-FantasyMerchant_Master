@@ -90,7 +90,8 @@ namespace FantasyMerchant.Core
                 return;
             }
 
-            GameSaveFile file = TryParsePayload(raw);
+            // Saved by a newer version of the game: it stays closed (NewerGame).
+            GameSaveFile file = NewerGame.Wrote(raw) ? null : TryParsePayload(raw);
             if (file == null)
             {
                 return;

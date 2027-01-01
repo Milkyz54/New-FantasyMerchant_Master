@@ -183,6 +183,8 @@ namespace FantasyMerchant.Core
         public int gold;
         public string playerHeroId;
         public int savedAtUnixSeconds;
+        /// <summary>The version of the game that wrote it (<see cref="NewerGame"/>). Legacy saves: none.</summary>
+        public string savedByGame;
         public FantasyMerchant.Story.DebtSaveSnapshot forgottenDebt;
         public FantasyMerchant.Sea.SeaLog longBlue;
         /// <summary>Display day index (<see cref="FantasyMerchant.Environment.DailyCycleSystem.TotalDaysElapsed"/> + 1).</summary>

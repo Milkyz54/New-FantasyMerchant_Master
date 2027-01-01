@@ -60,12 +60,24 @@ namespace FantasyMerchant.Core
 
         private static string At(string name) => Path.Combine(Folder, name);
 
+        /// <summary>A newer version of the game wrote the file (<see cref="NewerGame"/>). It is not opened, and nothing but a new game is written over it.</summary>
+        public static bool HoldsNewer
+        {
+            get
+            {
+                try { return Raw(FileName) is { } sheet && (sheet.format > Format || NewerGame.Is(sheet.game) || NewerGame.Wrote(sheet.save)); }
+                catch (IOException) { return false; } // Write verifies the file again before replacing it.
+                catch (UnauthorizedAccessException) { return false; }
+            }
+        }
+
         // Ahead of everything: the records go back to their save and the slots are looked after right after this, and then each system reads its own key.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void OpenWhatCameFromElsewhere()
         {
             try
             {
+                if (NewerGame.Waits) return;
                 string mine = Mine(out GameSaveFile here);
                 Sheet file = Read(FileName);
                 if (file == null)
@@ -123,7 +135,7 @@ namespace FantasyMerchant.Core
         {
             try
             {
-                if (PlayerPrefs.HasKey(Pending) || !SaveSystemSavePayloadParseRules.TryParseStoredSave(out _)) return;
+                if (NewerGame.Waits || PlayerPrefs.HasKey(Pending) || !SaveSystemSavePayloadParseRules.TryParseStoredSave(out _)) return;
                 string save = PlayerPrefs.GetString(Main);
                 if (Read(FileName)?.save == save) return;
                 if (!OnboardingEntrySaveSlotBridge.BelongTogether(save, PlayerPrefs.GetString(Records))) OnboardingEntrySaveSlotBridge.KeepProfileWithSave();
@@ -137,13 +149,14 @@ namespace FantasyMerchant.Core
         {
             try
             {
+                if (HoldsNewer && PlayerPrefs.GetString(Active) != "new") return false;
                 string save = PlayerPrefs.GetString(Main), records = PlayerPrefs.GetString(Records);
                 if (!OnboardingEntrySaveSlotBridge.BelongTogether(save, records)) return false;
                 Sheet sheet = Of(save, records);
                 Put(TempName, sheet);
                 if (Read(TempName)?.seal != sheet.seal) throw new IOException("What was written does not read the same.");
                 // A damaged file never pushes the good one before it out of its place.
-                if (File.Exists(At(FileName))) Move(FileName, Read(FileName) != null ? BackupName : DamagedName);
+                if (File.Exists(At(FileName))) Move(FileName, Read(FileName) != null ? BackupName : HoldsNewer ? ReplacedName : DamagedName);
                 Move(TempName, FileName);
                 PlayerPrefs.SetString(Known, sheet.seal);
                 PlayerPrefs.Save();
@@ -180,13 +193,17 @@ namespace FantasyMerchant.Core
             File.Move(At(from), At(to));
         }
 
+        private static Sheet Raw(string name)
+        {
+            if (!File.Exists(At(name))) return null;
+            try { return JsonUtility.FromJson<Sheet>(File.ReadAllText(At(name), Encoding.UTF8)); }
+            catch (ArgumentException) { return null; }
+        }
+
         /// <summary>A file that is whole from end to end, or null.</summary>
         private static Sheet Read(string name)
         {
-            if (!File.Exists(At(name))) return null;
-            Sheet sheet;
-            try { sheet = JsonUtility.FromJson<Sheet>(File.ReadAllText(At(name), Encoding.UTF8)); }
-            catch (ArgumentException) { return null; }
+            Sheet sheet = Raw(name);
             return sheet != null && sheet.format == Format && sheet.seal == Seal(sheet) && SaveSystemSavePayloadParseRules.TryParseRaw(sheet.save, out _) &&
                 OnboardingEntrySaveSlotBridge.BelongTogether(sheet.save, sheet.records) ? sheet : null;
         }
