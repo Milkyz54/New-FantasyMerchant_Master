@@ -91,9 +91,10 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         // Waits with the hero held in place, whatever the zone would do with someone set down there.
+        // By the game's own clock: one frame that takes long would use up the computer's time before the game has looked around even once.
         private static IEnumerator Stay(PlayerStats hero, Vector2 at, float s)
         {
-            for (float end = Time.realtimeSinceStartup + s; Time.realtimeSinceStartup < end;)
+            for (float end = Time.unscaledTime + s; Time.unscaledTime < end;)
             {
                 hero.transform.position = at;
                 yield return null;
