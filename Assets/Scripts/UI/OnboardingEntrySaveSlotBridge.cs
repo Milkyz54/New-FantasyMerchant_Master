@@ -90,6 +90,10 @@ namespace FantasyMerchant.UI
         {
             try
             {
+                // These two also write themselves when the game is closed, and that goes back to the save. What they know now has to be in it: an ending
+                // gives hearts without telling anyone, and a blueprint is bought long before the next night.
+                FantasyMerchant.NPC.NPCRelationshipSaveBridge.FlushRelationships();
+                if (FantasyMerchant.Utilities.UtilitiesManager.Instance) FantasyMerchant.Utilities.UtilityPlacedBuildingSaveBridge.CaptureAndSave();
                 PendingProfile kept = ProfileNow();
                 kept.of = Seal(PlayerPrefs.GetString(MainSaveKey, string.Empty), kept);
                 PlayerPrefs.SetString(KeptProfileKey, JsonUtility.ToJson(kept));

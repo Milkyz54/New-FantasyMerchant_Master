@@ -5,16 +5,19 @@ using System.Reflection;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Equipment;
+using FantasyMerchant.Farm;
 using FantasyMerchant.Hero;
 using FantasyMerchant.House;
 using FantasyMerchant.Inventory;
 using FantasyMerchant.NPC;
 using FantasyMerchant.Pearlmere;
 using FantasyMerchant.UI;
+using FantasyMerchant.Utilities;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -142,6 +145,212 @@ namespace FantasyMerchant.Tests.Editor
             Title("OnPlayOldClicked");
             Told("opened again");
             Assert.AreEqual(1, Rings + Worn, "the ring is gone");
+            yield return new ExitPlayMode();
+        }
+
+        /// <summary>The town ending of The Forgotten Debt gives four neighbours a heart each without telling anyone, and saves. Nobody but the end of the game
+        /// wrote such a heart down, and what is written after the save goes back to the save.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator HeartsGivenQuietlyBeforeTheSave_AreStillThere()
+        {
+            Blank();
+            yield return new EnterPlayMode();
+            while (!Up) yield return null;
+            Title("OnNewGameClicked");
+            Assert.IsTrue(NPCRelationshipSystem.Instance.RegisterDailyTalk("niko"));
+            Assert.IsTrue(NPCRelationshipSystem.Instance.TryGetRelationshipState("niko", out var niko));
+            niko.redHearts = 9;
+            Assert.IsTrue(new MikChangShop(null).TryPurchaseBlueprint("UT001", out string said), said);
+            SaveAndQuit();
+            yield return new ExitPlayMode();
+            NothingCameAfterTheSave();
+            yield return new EnterPlayMode();
+            while (!Up) yield return null;
+            Title("OnPlayOldClicked");
+            Debug.Log($"RESTART opened again: niko has {NPCRelationshipSystem.Instance.GetRedHearts("niko")} hearts");
+            Assert.AreEqual(9, NPCRelationshipSystem.Instance.GetRedHearts("niko"), "the hearts of the ending are gone after Save & Quit");
+            yield return new ExitPlayMode();
+        }
+
+        [Serializable]
+        private sealed class Kept
+        {
+            public string[] keys, values;
+            public bool[] present;
+        }
+
+        /// <summary>Several systems write their record once more while the game closes. After Save and Quit that has to be what the save holds already: the next start takes back whatever is newer.</summary>
+        private static void NothingCameAfterTheSave()
+        {
+            var kept = JsonUtility.FromJson<Kept>(PlayerPrefs.GetString("FantasyMerchant.SaveFile.Profile.v1"));
+            Assert.Greater(kept.keys.Length, 30);
+            CollectionAssert.IsEmpty(kept.keys.Where((key, i) => kept.present[i] && PlayerPrefs.GetString(key, string.Empty) != kept.values[i]), "written while the game closed, and unknown to the save");
+        }
+
+        private static readonly Vector3 Plot = new(3f, -2f, 0f);
+
+        private static (bool owned, bool built, int tier) Station => (UtilityBlueprintRegistry.IsUnlocked("UT001"), UtilityBlueprintRegistry.IsBuilt("UT001"), UtilitiesManager.Instance.Electricity.Tier);
+
+        private static Vector3[] Stations => Object.FindObjectsByType<UtilityPlacedBuildingMarkerTag>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(one => one.BuildingCode == "UT001").Select(one => one.transform.position).ToArray();
+
+        private static string City => FantasyMerchant.Map.CityNavContext.CityIndoorSceneName;
+
+        /// <summary>The way every door goes, for it takes the tilled ground along. 45 frames after a game was opened the hero is put back to the place of its save;
+        /// a player is still choosing the hero then, and the test waits before it leaves.</summary>
+        private static IEnumerator Go(string scene)
+        {
+            for (int i = 0; i < 90; i++) yield return null;
+            FantasyMerchant.Map.ZoneSceneTeleport.LoadSceneWithSpawn(scene, Vector3.zero);
+            yield return Awake(scene);
+        }
+
+        private static IEnumerator Awake(string scene)
+        {
+            for (int i = 0; i < 1200 && (SceneManager.GetActiveScene().name != scene || FantasyMerchant.Map.SceneCurtain.Covers); i++) yield return null;
+            Assert.AreEqual(scene, SceneManager.GetActiveScene().name, "the hero is somewhere else");
+            for (int i = 0; i < 60; i++) yield return null;
+        }
+
+        private static void StationTold(string when) => Debug.Log($"RESTART {when}: power station (owned, built, level) {Station}, gold {LedgerSystem.Instance.Gold}, record {PlayerPrefs.GetString(UtilityPlacedBuildingSaveBridge.PlayerPrefsKey, "none")}");
+
+        /// <summary>What the city owns is read from its record when the city is entered. A day spent at home before that must not write an empty record over it.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator PowerStation_StandsAfterADayAtHome()
+        {
+            Blank();
+            yield return new EnterPlayMode();
+            while (!Up) yield return null;
+            Title("OnNewGameClicked");
+            yield return Go(City);
+            Assert.IsTrue(new MikChangShop(null).TryPurchaseBlueprint("UT001", out string said), said);
+            Assert.IsTrue(UtilityBlueprintPlacementGateBridge.TryPlaceUtilityBuilding("UT001", Plot));
+            Assert.AreEqual(1, Stations.Length);
+            yield return Go("Main");
+            SaveAndQuit();
+            StationTold("saved at home");
+            yield return new ExitPlayMode();
+            yield return new EnterPlayMode();
+            while (!Up) yield return null;
+            Title("OnPlayOldClicked");
+            StationTold("opened again at home");
+            SaveAndQuit();
+            StationTold("saved again without a visit to the city");
+            yield return new ExitPlayMode();
+            yield return new EnterPlayMode();
+            while (!Up) yield return null;
+            Title("OnPlayOldClicked");
+            yield return Go(City);
+            StationTold("in the city");
+            Assert.AreEqual((true, true, 1), Station, "the power station is gone after a day at home");
+            CollectionAssert.AreEqual(new[] { Plot }, Stations, "it does not stand where it was built");
+            yield return new ExitPlayMode();
+        }
+
+        private static (bool power, bool waste, int levels, GamePhase phase, bool upkeep) Works => (UtilityBlueprintRegistry.IsBuilt("UT001"), UtilityBlueprintRegistry.IsBuilt("UT002"),
+            UtilitiesManager.Instance.Electricity.Tier + UtilitiesManager.Instance.Sanitation.Tier, GamePhaseManager.Current, MaintenanceSystem.EnsureInstance().GetTotalUtilityDailyCost() > 0);
+
+        /// <summary>The works of the last game are read before anyone has chosen a game. A new one begins without them and without their upkeep; if it is closed unsaved, the old one still has them.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator NewGame_BeginsWithoutTheOldWorks_AndTheOldGameKeepsThem()
+        {
+            Blank();
+            yield return new EnterPlayMode();
+            while (!Up) yield return null;
+            Title("OnNewGameClicked");
+            foreach (string code in new[] { "UT001", "UT002" })
+            {
+                Assert.IsTrue(new MikChangShop(null).TryPurchaseBlueprint(code, out string said), said);
+                Assert.IsTrue(UtilitiesManager.Instance.TryBuildUtilityStructure(code, null));
+                UtilityPlacedBuildingPlacementPersistBridge.NotifyPlaced(code);
+            }
+            SaveAndQuit();
+            Debug.Log($"RESTART saved: works {Works}");
+            Assert.AreEqual((true, true, 2, GamePhase.Phase2, true), Works);
+            yield return new ExitPlayMode();
+            NothingCameAfterTheSave();
+            yield return new EnterPlayMode();
+            while (!Up) yield return null;
+            Debug.Log($"RESTART title of the next start: works {Works}");
+            Title("OnNewGameClicked");
+            Debug.Log($"RESTART new game: works {Works}, gold {LedgerSystem.Instance.Gold}");
+            Assert.AreEqual((false, false, 0, GamePhase.Phase1, false, 5000), (Works.power, Works.waste, Works.levels, Works.phase, Works.upkeep, LedgerSystem.Instance.Gold), "the new game inherits the old works");
+            yield return new ExitPlayMode();
+            yield return new EnterPlayMode();
+            while (!Up) yield return null;
+            Title("OnPlayOldClicked");
+            Debug.Log($"RESTART old game after an unsaved new one: works {Works}, gold {LedgerSystem.Instance.Gold}");
+            Assert.AreEqual((true, true, 2, GamePhase.Phase2, true), Works, "a new game that was never saved took the old works along");
+            yield return new ExitPlayMode();
+        }
+
+        /// <summary>Every part of the stored save but the hour it was made and the spot where the hero stood, one line each.</summary>
+        private static string Belongings()
+        {
+            Assert.IsTrue(SaveSystemSavePayloadParseRules.TryParseStoredSave(out GameSaveFile file));
+            string[] moving = { "savedAtUnixSeconds", "playerSceneName", "playerWorldX", "playerWorldY", "playerInsideProceduralHouse", "playerMainReturnX", "playerMainReturnY", "raidTimeRemaining" };
+            return string.Join("\n", typeof(GameSaveFile).GetFields(BindingFlags.Instance | BindingFlags.Public).Where(part => !moving.Contains(part.Name)).Select(part =>
+            {
+                var only = new GameSaveFile();
+                part.SetValue(only, part.GetValue(file));
+                return part.Name + " " + JsonUtility.ToJson(only);
+            }));
+        }
+
+        private static void HoldsTheWholeFarm(string when)
+        {
+            string[] was = SessionState.GetString("farm", string.Empty).Split('\n'), now = Belongings().Split('\n');
+            string[] other = was.Except(now).Concat(now.Except(was)).ToArray();
+            Debug.Log($"RESTART {when}, in {SceneManager.GetActiveScene().name}: {now.Length} parts of the save, {other.Length} of them not as before");
+            foreach (string part in other) Debug.Log("RESTART not as before: " + part);
+            CollectionAssert.IsEmpty(other.Select(part => part.Split(' ')[0]).Distinct(), when + ": the save holds something else");
+        }
+
+        /// <summary>Two evenings in a row the game is closed in the city. The farm belongs to another scene, and nobody has been there in between.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator SavedInTheCityTwice_TheFarmAtHomeIsStillWhole()
+        {
+            Blank();
+            yield return new EnterPlayMode();
+            while (!Up) yield return null;
+            Title("OnNewGameClicked");
+            int day = FantasyMerchant.Environment.DailyCycleSystem.Instance.TotalDaysElapsed;
+            Vector2 cell = WorldFarmTileRules.CentreOf(WorldFarmTileRules.CellOf(new Vector2(12f, -6f)));
+            string pen = AnimalFarmSystem.LivestockPenBuildingId;
+            GameSaveFile file = Save.CaptureCurrentState();
+            file.placedBuildings = new[]
+            {
+                new PlacedBuildingSnapshot { instanceGuid = "far-pen", buildingId = pen, worldX = 16f, worldY = -9f, placementSceneName = "Main" },
+                new PlacedBuildingSnapshot { instanceGuid = "far-field", buildingId = FarmPlotWorldInteract.FarmPlotBuildingId, worldX = -9f, worldY = -9f, placementSceneName = "Main" },
+                new PlacedBuildingSnapshot { instanceGuid = "near-home", buildingId = "RS001", worldX = 4f, worldY = 4f, placementSceneName = "CityIndoor", cumulativeInvestGold = 900 }
+            };
+            file.animalFarmPens = new[] { new AnimalFarmPenSnapshot { instanceGuid = "far-pen", buildingId = pen, slots = new[]
+                { new AnimalFarmSlotSnapshot { animalDefId = "AN002", phase = (int)AnimalFarmSlotPhase.Producing, productionDaysAccumulated = 1, lastFedDayIndex = day, affection = 40 } } } };
+            file.farmPlots = new[] { new FarmPlotSnapshot { instanceGuid = "far-field", state = "Growing", cropId = "Tomato", daysGrown = 1, totalGrowDays = 4, worldX = -9f, worldY = -9f, growthProgress = 1f, lastGrowthDayIndex = day } };
+            file.worldFarmTiles = new[] { new WorldFarmTileSnapshot { worldX = cell.x, worldY = cell.y, state = "Growing", plantedSeedItemId = "TomatoSeed", plantedCropId = "Tomato", harvestItemId = "Tomato",
+                harvestYieldCount = 3, requiredGrowthDays = 4, elapsedGrowthDays = 1, plotGrowthProgress = 1f, lastGrowthDayIndex = day } };
+            file.farmDecorations = new[] { new FarmDecorationPlacedEntry { instanceGuid = "far-lamp", itemId = "FarmDecoLt01", cellX = 3, cellY = -2, rotation = 90 } };
+            file.farmDecorationTabInventory = new[] { new InventoryItemSnapshot { itemId = "FarmDecoWp01", quantity = 2 } };
+            file.inventoryItems = new[] { new InventoryItemSnapshot { itemId = "Wood", quantity = 12 } };
+            Save.ApplySaveFile(file);
+            yield return Go(City);
+            SaveAndQuit();
+            SessionState.SetString("farm", Belongings());
+            foreach (string one in new[] { "far-pen", "far-field", "near-home", "AN002", "TomatoSeed", "far-lamp", "FarmDecoWp01", "Wood" }) StringAssert.Contains(one, Belongings(), "nothing to compare");
+            yield return new ExitPlayMode();
+            yield return new EnterPlayMode();
+            while (!Up) yield return null;
+            Title("OnPlayOldClicked");
+            yield return Awake(City);
+            SaveAndQuit();
+            HoldsTheWholeFarm("second evening in the city");
+            yield return new ExitPlayMode();
+            yield return new EnterPlayMode();
+            while (!Up) yield return null;
+            Title("OnPlayOldClicked");
+            yield return Awake(City);
+            yield return Go("Main");
+            SaveAndQuit();
+            HoldsTheWholeFarm("home at last");
             yield return new ExitPlayMode();
         }
 

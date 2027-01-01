@@ -8,7 +8,8 @@ using UnityEngine.SceneManagement;
 namespace FantasyMerchant.Utilities
 {
     /// <summary>
-    /// After main save load, restores utility markers + registry when CityIndoor becomes active.
+    /// After main save load, restores utility markers + registry when CityIndoor becomes active. Blueprints and service levels are read at the start of the
+    /// game wherever the hero wakes up: every save writes them, so one made before the first visit to the city would write that there are none.
     /// </summary>
     [DefaultExecutionOrder(410)]
     public sealed class UtilityPlacedBuildingRestoreBridge : MonoBehaviour
@@ -79,13 +80,7 @@ namespace FantasyMerchant.Utilities
                 yield break;
             }
 
-            Scene active = SceneManager.GetActiveScene();
-            if (!IsCityIndoorScene(active))
-            {
-                yield break;
-            }
-
-            TryRestoreCityIndoorOnce(active);
+            TryRestoreCityIndoorOnce(SceneManager.GetActiveScene());
         }
 
         private static void TryRestoreCityIndoorOnce(Scene scene)

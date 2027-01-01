@@ -40,6 +40,7 @@ namespace FantasyMerchant.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator LeaveTheScene()
         {
+            FantasyMerchant.UI.BossVictoryPanel.Hide();     // it lies over everything until somebody presses Continue, over the next test as well
             var last = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
             if (!last.path.StartsWith("Assets/Scenes/")) yield break;
             UnityEngine.SceneManagement.SceneManager.SetActiveScene(UnityEngine.SceneManagement.SceneManager.CreateScene("AfterTheFights"));

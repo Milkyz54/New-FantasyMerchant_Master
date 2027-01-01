@@ -37,6 +37,7 @@ namespace FantasyMerchant.Tests.PlayMode
         private readonly PearlmerePlayModeTests host = new();
         private Dictionary<string, int> stored;
         private FurnitureItem[] placed;
+        private Dictionary<string, string> belongings;
 
         private object Call(string name, params object[] with) => typeof(PearlmerePlayModeTests).GetMethod(name, Any).Invoke(host, with);
 
@@ -92,7 +93,80 @@ namespace FantasyMerchant.Tests.PlayMode
             HeroUnlockStateSystem.Instance.ApplyUnlockedHeroIds(new[] { First, Second }, First);
             HeroInventorySystem.Instance.ClearAllBags();
             Assert.IsTrue(HeroInventorySystem.Instance.TryAddItem(First, Fruit, 3));
-            Assert.IsTrue(AnimalFarmSystem.Instance.TryRegisterPen("links-test", AnimalFarmSystem.LivestockPenBuildingId));
+            Settle();
+        }
+
+        /// <summary>One of everything that stands, grows or lives somewhere, put there the way a saved game puts it there.</summary>
+        private void Settle()
+        {
+            int day = DailyCycleSystem.Instance.TotalDaysElapsed;
+            Vector2 cell = WorldFarmTileRules.CentreOf(WorldFarmTileRules.CellOf(new Vector2(12f, -6f)));
+            GameSaveFile file = Object.FindFirstObjectByType<SaveSystem>().CaptureCurrentState();
+            file.placedBuildings = new[]
+            {
+                new PlacedBuildingSnapshot { instanceGuid = "links-test", buildingId = AnimalFarmSystem.LivestockPenBuildingId, worldX = 16f, worldY = -9f, placementSceneName = "Main" },
+                new PlacedBuildingSnapshot { instanceGuid = "links-field", buildingId = FarmPlotWorldInteract.FarmPlotBuildingId, worldX = -9f, worldY = -9f, placementSceneName = "Main" },
+                new PlacedBuildingSnapshot { instanceGuid = "links-home", buildingId = "RS001", worldX = 4f, worldY = 4f, placementSceneName = "CityIndoor", isDamaged = true, cumulativeInvestGold = 900 }
+            };
+            file.animalFarmPens = new[]
+            {
+                new AnimalFarmPenSnapshot
+                {
+                    instanceGuid = "links-test", buildingId = AnimalFarmSystem.LivestockPenBuildingId,
+                    slots = new[] { new AnimalFarmSlotSnapshot { animalDefId = "AN002", phase = (int)AnimalFarmSlotPhase.Producing, productionDaysAccumulated = 1, lastFedDayIndex = day, affection = 40 } }
+                }
+            };
+            file.farmPlots = new[]
+            {
+                new FarmPlotSnapshot { instanceGuid = "links-field", state = "Growing", cropId = "Tomato", daysGrown = 1, totalGrowDays = 4, worldX = -9f, worldY = -9f, growthProgress = 1f, lastGrowthDayIndex = day }
+            };
+            file.worldFarmTiles = new[]
+            {
+                new WorldFarmTileSnapshot
+                {
+                    worldX = cell.x, worldY = cell.y, state = "Growing", plantedSeedItemId = "TomatoSeed", plantedCropId = "Tomato", harvestItemId = "Tomato", harvestYieldCount = 3,
+                    requiredGrowthDays = 4, elapsedGrowthDays = 1, plotGrowthProgress = 1f, lastGrowthDayIndex = day
+                }
+            };
+            file.farmDecorations = new[] { new FarmDecorationPlacedEntry { instanceGuid = "links-lamp", itemId = "FarmDecoLt01", cellX = 3, cellY = -2, rotation = 90 } };
+            file.farmDecorationTabInventory = new[] { new InventoryItemSnapshot { itemId = "FarmDecoWp01", quantity = 2 } };
+            file.inventoryItems = new[] { new InventoryItemSnapshot { itemId = "Wood", quantity = 12 } };
+            (file.hasCityBuildingState, file.cityBuildingStates) = (true, new[] { new CityBuildingStateSnapshot { buildingId = "WATCH_TOWER", tier = 2, isDamaged = true } });
+            file.wateringCanCharge = 3;
+            Object.FindFirstObjectByType<SaveSystem>().ApplySaveFile(file);
+            GameSaveFile held = Object.FindFirstObjectByType<SaveSystem>().CaptureCurrentState();
+            Assert.AreEqual((3, 1, 1, 1, 1, 1, 1, 1, 3), (held.placedBuildings.Length, held.animalFarmPens.Length, held.farmPlots.Length, held.worldFarmTiles.Length, held.farmDecorations.Length,
+                held.farmDecorationTabInventory.Length, held.inventoryItems.Length, held.cityBuildingStates.Length, held.wateringCanCharge), "nothing to compare");
+            belongings = Belongings();
+        }
+
+        // Where the hero stands, the clock of a raid, and the books of the two stories: those belong to the save itself, not to a scene, and a visit to the lake turns a page.
+        private static readonly string[] Moving = { "savedAtUnixSeconds", "playerSceneName", "playerWorldX", "playerWorldY", "playerInsideProceduralHouse", "playerMainReturnX", "playerMainReturnY", "raidTimeRemaining",
+            "forgottenDebt", "longBlue" };
+
+        /// <summary>Every part of a save made at this moment, by name. Each is taken from the system that owns it, and several of those look after one scene only.</summary>
+        private static Dictionary<string, string> Belongings()
+        {
+            GameSaveFile file = Object.FindFirstObjectByType<SaveSystem>().CaptureCurrentState();
+            return typeof(GameSaveFile).GetFields(BindingFlags.Instance | BindingFlags.Public).Where(part => !Moving.Contains(part.Name)).ToDictionary(part => part.Name, part =>
+            {
+                var only = new GameSaveFile();
+                part.SetValue(only, part.GetValue(file));
+                return JsonUtility.ToJson(only);
+            });
+        }
+
+        private void HoldsEveryBelonging(string place)
+        {
+            var now = Belongings();
+            string[] other = belongings.Where(one => now[one.Key] != one.Value).Select(one => one.Key).ToArray();
+            foreach (string part in other)
+            {
+                int at = Enumerable.Range(0, Math.Min(now[part].Length, belongings[part].Length)).FirstOrDefault(i => now[part][i] != belongings[part][i]);
+                string Near(string all) => all.Substring(Math.Max(0, at - 80), Math.Min(260, all.Length - Math.Max(0, at - 80)));
+                Debug.Log($"SCENE {place}: {part} was ..{Near(belongings[part])}.. and is ..{Near(now[part])}..");
+            }
+            CollectionAssert.IsEmpty(other, place + ": a save made here holds something else");
         }
 
         [UnityTest, Timeout(600000)]
@@ -109,7 +183,7 @@ namespace FantasyMerchant.Tests.PlayMode
             }
         }
 
-        private static IEnumerator Look(string place, (int Gold, int Fruits, int Benches, string Room, int Day, WeatherType Sky, string Hero) was)
+        private IEnumerator Look(string place, (int Gold, int Fruits, int Benches, string Room, int Day, WeatherType Sky, string Hero) was)
         {
             Assert.AreEqual(was, Now, place);
             int then = Minutes;
@@ -128,6 +202,7 @@ namespace FantasyMerchant.Tests.PlayMode
             bool outdoor = WeatherOutdoorScopeRules.IsOutdoor(place, false);
             Debug.Log($"SCENE {place}: gold {was.Gold}, bag {was.Fruits}, furniture {was.Benches}, day {was.Day + 1}, clock {(runs ? "runs" : "stands")}, sky {was.Sky} {(outdoor ? "felt outdoors" : "stays outside")}, swap {swap.reason}, saved as {named}");
             Assert.IsTrue(runs, place + ": the clock stands still");
+            HoldsEveryBelonging(place);
         }
 
         /// <summary>The boat asks for its fare; the harbor behind the fog is entered with a ticket that was won before.</summary>
@@ -136,6 +211,7 @@ namespace FantasyMerchant.Tests.PlayMode
         {
             yield return Begin();
             yield return (IEnumerator)typeof(LongBlueVoyagePlayModeTests).GetMethod("AtSea", Any).Invoke(null, null);
+            foreach (string fare in new[] { "gold", "operatingExpenseToday" }) belongings[fare] = Belongings()[fare];
             yield return Look("OpenSea", Now);
             var was = Now;
             yield return Go("LakeZone", Vector2.zero);
@@ -156,6 +232,7 @@ namespace FantasyMerchant.Tests.PlayMode
             {
                 yield return Go(new[] { "LakeZone", "Main", "ForestZone", "CityIndoor" }[i % 4], Vector2.zero);
                 Assert.AreEqual(was, Now, "trip " + (i + 1));
+                HoldsEveryBelonging("trip " + (i + 1));
                 var now = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(one => !one.parent && one.gameObject.scene.name == "DontDestroyOnLoad")
                     .GroupBy(one => one.name).ToDictionary(one => one.Key, one => one.Count());
                 if (i == 3) hosts = now;
