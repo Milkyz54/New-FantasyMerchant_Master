@@ -323,11 +323,10 @@ def toes(n=0):
     s = Near('small', 5.0, 48, 40); c = s.c; look = s.look
     for i, x in enumerate((15, 31)):
         up = ((0, 0), (1.5, 0), (0, 1.5))[n][i]; g = c.lump(z=0, tex=fur(.42, 90, 2.4, .42, 3 + i)); g.limb(look.coat, (x, 4, 5.4), (x - .4 + i * .8, 14, 4.7), (x - .8 + i * 1.6, 20.4, 4.4))
-        for k, y in enumerate((9.4, 14.8)): f = c.lump(z=4.6 - k * .3); f.limb(cats.COAT['slate'], (x - 2.9, y, .55), (x, y + .9, .7), (x + 2.9, y, .55))         # the rings of her coat
-        fx, fy = x - 1.2 + i * 2.4, 25.4 - up * .5; q = c.lump(z=3, tex=fur(.36, 90, 2.4, .42, 7 + i)); q.ball(look.belly, fx, fy, 6.2, 5.2, rz=5)
-        for j, dx in enumerate((-3.7, 0, 3.7)): t = c.lump(z=6.4 + (j == 1) * .4); t.ball(look.belly, fx + dx, fy + 2.7 - up * (1.3 if j == 1 else .9) - (j == 1) * -.5, 2.05, 2.0)
+        fx, fy = x - 1.2 + i * 2.4, 25.4 - up * .5; q = c.lump(z=3, tex=fur(.36, 90, 2.4, .42, 7 + i)); q.ball(look.feet, fx, fy, 6.2, 5.2, rz=5)
+        for j, dx in enumerate((-3.7, 0, 3.7)): t = c.lump(z=6.4 + (j == 1) * .4); t.ball(look.feet, fx + dx, fy + 2.7 - up * (1.3 if j == 1 else .9) - (j == 1) * -.5, 2.05, 2.0)
     q = c.lump(z=8, tex=lambda u, v: math.sin(u * 1.35) * .55); q.slab(cats.LINEN, [(5.4, -3), (42.6, -3), (41.4, 5.4), (33, 6.6), (24, 5.6), (15, 6.8), (6.4, 5.4)], rise=2.4)
-    q = c.lump(z=9.4); q.limb(cats.SEAGREEN, (6.6, 4.4, .85), (15, 5.8, .85), (24, 4.7, .85), (33, 5.7, .85), (41.4, 4.4, .85)); c.fire(); kit.outline(cats.INK); return kit.im
+    q = c.lump(z=9.4, paint=lambda u, v: cats.GOLD if int(u * .9 + v * .9) % 3 == 0 else None); q.limb(cats.SEAGREEN, (6.6, 4.4, .95), (15, 5.8, .95), (24, 4.7, .95), (33, 5.7, .95), (41.4, 4.4, .95)); c.fire(); kit.outline(cats.INK); return kit.im
 
 
 def boots(n=0):
@@ -399,23 +398,21 @@ def sheet():
 
 
 def tansy():
-    """The forearm of Tansy, grey with rings, and the white paw that lies on the edge of the paper."""
+    """The forearm of Tansy and the paw that lies on the edge of the paper, grey as she is in the town."""
     s = Near('tansy', 3.0, 112, 76); c = s.c; look = s.look; hair = lambda a, n: fur(.5, a, 6, .9, n)
     q = c.lump(z=0, tex=hair(28, 3)); q.limb(look.coat, (-8, 72, 18), (18, 57, 15), (44, 43, 12.4), (62, 34, 11))
-    for i, k in enumerate((.18, .36, .54, .72)):
-        x, y = -4 + 70 * k, 70 - 38 * k; r = 16.4 - 6.4 * k; f = c.lump(z=5 + i * .1, tex=hair(28, 9 + i)); f.limb(cats.COAT['slate'], (x - r * .42, y - r * .80, 1.0), (x + r * .16, y - r * .22, 1.9), (x + r * .50, y + r * .72, 1.0), z=r * .55)
-    q = c.lump(z=3, tex=hair(20, 5)); q.limb(look.belly, (60, 35, 11.2), (70, 30.4, 11)); q.ball(look.belly, 78, 27, 13.6, 11.4)
-    for i, (x, y) in enumerate(((84, 16.6), (90.6, 22.4), (91.6, 30.4), (86.4, 36.8))): f = c.lump(z=9 + i * .3, tex=hair(20, 8 + i)); f.ball(look.belly, x, y, 5.2, 4.6)
+    q = c.lump(z=3, tex=hair(20, 5)); q.limb(look.feet, (60, 35, 11.2), (70, 30.4, 11)); q.ball(look.feet, 78, 27, 13.6, 11.4)
+    for i, (x, y) in enumerate(((84, 16.6), (90.6, 22.4), (91.6, 30.4), (86.4, 36.8))): f = c.lump(z=9 + i * .3, tex=hair(20, 8 + i)); f.ball(look.feet, x, y, 5.2, 4.6)
     # the cuff of her coat, with its green hem
-    q = c.lump(z=12, tex=lambda x, y: math.sin((x - y) * .62) * .55); q.slab(cats.LINEN, [(-6, 34), (8, 40), (22, 53), (27, 66), (24, 80), (-6, 80)], rise=8); q = c.lump(z=17); q.limb(cats.SEAGREEN, (7, 38.6, 1.6), (22.4, 52.4, 1.6), (27.6, 66, 1.6), (25, 79, 1.6))
+    q = c.lump(z=12, tex=lambda x, y: math.sin((x - y) * .62) * .55); q.slab(cats.LINEN, [(-6, 34), (8, 40), (22, 53), (27, 66), (24, 80), (-6, 80)], rise=8); q = c.lump(z=17, paint=lambda u, v: cats.GOLD if int(u * .9 + v * .9) % 3 == 0 else None); q.limb(cats.SEAGREEN, (7, 38.6, 1.6), (22.4, 52.4, 1.6), (27.6, 66, 1.6), (25, 79, 1.6))
     c.fire(); kit.outline(cats.INK); return kit.im
 
 
 def foot():
     """His foot, and the hem of his robe above it: he looks where to put it and does not hurry."""
     s = Near('kitten', 5.4, 46, 62); c = s.c; look = s.look; c.pose(0, 0, 0, 0, 22)
-    q = c.lump(z=0, tex=fur(.42, 250, 2.4, .42, 3)); q.limb(look.coat, (39, 10, 6.4), (31, 16, 5.8), (24, 21, 5.6)); q = c.lump(z=2, tex=fur(.36, 250, 2.4, .42, 5)); q.ball(look.belly, 19.4, 24.4, 7.6, 6.4, rz=6)
-    for i, (x, y) in enumerate(((13.0, 21.4), (12.8, 26.2), (16.4, 30.2), (21.8, 31.0))): t = c.lump(z=5 + i * .2); t.ball(look.belly, x, y, 2.5, 2.3)
+    q = c.lump(z=0, tex=fur(.42, 250, 2.4, .42, 3)); q.limb(look.coat, (39, 10, 6.4), (31, 16, 5.8), (24, 21, 5.6)); q = c.lump(z=2, tex=fur(.36, 250, 2.4, .42, 5)); q.ball(look.feet, 19.4, 24.4, 7.6, 6.4, rz=6)
+    for i, (x, y) in enumerate(((13.0, 21.4), (12.8, 26.2), (16.4, 30.2), (21.8, 31.0))): t = c.lump(z=5 + i * .2); t.ball(look.feet, x, y, 2.5, 2.3)
     q = c.lump(z=9, tex=lambda u, v: math.sin((u + v * .4) * 1.3) * .5); q.slab(cats.LINEN, [(27, -26), (24.6, -14), (24, -3), (26, 5), (31, 12), (38, 18), (49, 21), (49, -26)], rise=3.4); q = c.lump(z=11, paint=lambda u, v: cats.GOLD if int(u * .9 + v * .9) % 3 == 0 else None); q.limb(cats.AEGEAN, (27.4, -26, 1.2), (25.2, -14, 1.2), (24.6, -4, 1.2), (25.2, 1, 1.2), (26.6, 5.4, 1.2), (31.4, 12.2, 1.2), (38.2, 18, 1.2), (48, 21, 1.2))
     c.fire(); kit.outline(cats.INK); return kit.im
 
