@@ -44,6 +44,8 @@ namespace FantasyMerchant.Plumhollow
         /// <summary>How many small lights burn beyond the last lantern, and how thick the haze is there.</summary>
         public int Farther { get; private set; } = 3;
         public float Haze => 1f;
+        /// <summary>The colour of the air under the smoke of the city; white when it is clean.</summary>
+        public Color Smog { get; private set; } = Color.white;
 
         public TownFolk Who(string id) => folk.TryGetValue(id, out var one) && one.Picture.enabled ? one : null;
         public IEnumerable<TownFolk> Everybody => folk.Values;
@@ -52,6 +54,7 @@ namespace FantasyMerchant.Plumhollow
         {
             Live = this;
             Beat = 0f;
+            Smog = Color.Lerp(Color.white, SeaRules.Murk(City.CityRepute.Carbon), .6f);
             Built = new PlumBuild(transform);
             PlumLand.Own.Ways.Learn();
             Eye = gameObject.AddComponent<PlumEye>();
@@ -90,8 +93,14 @@ namespace FantasyMerchant.Plumhollow
             part = PartOf(SeaNow.Hour);
             int guest = 0, guests = 0;
             foreach (var one in PlumFolk.All) if (one.Goes) guests++;
+            guests = City.CityRepute.Out(guests);
             foreach (var one in PlumFolk.All)
             {
+                if (one.Goes && guest >= guests)
+                {
+                    folk[one.Id].Show(false);       // stays at home
+                    continue;
+                }
                 Vector2 to = one.At;
                 float around = one.Roam;
                 if (one.Goes && part == 1) (to, around) = (Ring(guest, guests), 0f);

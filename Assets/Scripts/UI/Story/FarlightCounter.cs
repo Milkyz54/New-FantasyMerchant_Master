@@ -6,6 +6,9 @@ namespace FantasyMerchant.UI
     public sealed partial class FarlightScene
     {
         private static string Words(string key) => GameLanguage.Say(key);
+        /// <summary>What the shops here ask of the hero who stands at the counter: the Merchant and the rings pay less, as in the city.</summary>
+        private static int Asks(int price) => FantasyMerchant.Hero.HeroStatsAndRingsRules.ApplyShopDiscount(Story.FinalRewards.Price(price));
+        private static int Bait => FantasyMerchant.Hero.HeroStatsAndRingsRules.ApplyShopDiscount(34);
         private static string Cost(string verb,int price) => Words(verb)+"   "+price+" G";
         private void Row(int row,int y)
         {
@@ -46,8 +49,8 @@ namespace FantasyMerchant.UI
             Dialog(3);
             At(Label(overlay,"Name","Gold Bait",38,Ink,TextAnchor.MiddleCenter),615,295,1020,101);
             At(Label(overlay,"Detail","x 1",32,Ink,TextAnchor.MiddleCenter),615,409,1020,95);
-            ChangeBalance(-34);
-            PressAt("ConfirmBait",Cost("Buy",34),770,550,708,106,BuyBait,Skin.Green);
+            ChangeBalance(-Bait);
+            PressAt("ConfirmBait",Cost("Buy",Bait),770,550,708,106,BuyBait,Skin.Green);
             PressAt("Cancel","Cancel",770,801,708,88,()=>Talk(3),Skin.Blue);
         }
     }

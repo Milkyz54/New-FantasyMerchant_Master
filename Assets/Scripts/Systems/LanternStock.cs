@@ -40,6 +40,12 @@ namespace FantasyMerchant.Story
         public int Coins=>coins;
         public int Stars(int who)=>Trust(who)>=60?3:Trust(who)>=30?2:Trust(who)>=10?1:0;
         public int Left(int i)=>Math.Max(0,Stock[i].limit-Sales[i]);
+        /// <summary>What these goods cost at the night market today; 0 when nobody there has them.</summary>
+        public static int Asks(string item)
+        {
+            foreach(var p in Stock) if(p.item==item) return FinalRewards.Price(p.price);
+            return 0;
+        }
         public int Price(int i)
         {
             var p=Stock[i];

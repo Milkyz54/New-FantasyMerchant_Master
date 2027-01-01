@@ -65,7 +65,7 @@ namespace FantasyMerchant.Story
             if(trips>0 && day-rightsDay<10) return true;
             trips++;
             rightsDay=day;
-            purse=Budgets[Mathf.Clamp(tier,0,3)];
+            purse=City.CityRepute.Pays(Budgets[Mathf.Clamp(tier,0,3)]);
             Stock.Refill();
             boughtBait=0;
             ate=false;
@@ -95,9 +95,12 @@ namespace FantasyMerchant.Story
             var cycle=FantasyMerchant.Environment.DailyCycleSystem.Instance;
             if(Application.isPlaying && cycle)
             {
-                price=Mathf.RoundToInt(price*cycle.GetMarketMultiplier());
+                price=Mathf.RoundToInt(price*cycle.GetMarketMultiplier()*City.CityRepute.Factor);
                 int source=Economy.ItemDatabase.GetNpcBuyPrice(Request(index));
                 if(source>0) price=Math.Min(source,price);
+                // Nothing bought at the night market may be sold here with a gain (plan §4.3).
+                int night=LanternFair.Asks(Request(index));
+                if(night>0) price=Math.Min(night*95/100,price);
             }
             return price>0 && price<=purse/count ? price*count : 0;
         }

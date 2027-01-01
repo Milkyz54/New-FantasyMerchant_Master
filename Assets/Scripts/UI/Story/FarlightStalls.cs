@@ -89,7 +89,8 @@ namespace FantasyMerchant.UI
             if(id==0)
             {
                 Columns(true);
-                At(Label(overlay,"Budget","Old Bao   "+Visit.Purse+" G",28,Ink,TextAnchor.MiddleCenter),630,857,1015,75);
+                string news=City.CityRepute.News("    ");
+                At(Label(overlay,"Budget","Old Bao   "+Visit.Purse+" G"+(news.Length>0?"        "+news:""),28,Ink,TextAnchor.MiddleCenter),630,857,1015,75);
                 for(int i=0;i<5;i++)
                 {
                     int row=i;
@@ -113,8 +114,8 @@ namespace FantasyMerchant.UI
                 At(Icon(overlay,"Bait",FantasyMerchant.World.WorldArt.Get("i_NolandBaitGold")),625,319,70,70);
                 At(Label(overlay,"Stock","Gold Bait",30,Ink),710,310,377,90);
                 At(Label(overlay,"Left",Visit.BaitLeft.ToString(),30,Ink,TextAnchor.MiddleCenter),1110,310,179,90);
-                PressAt("BuyBait",Visit.BaitLeft>0?Cost("Buy",34):"Sold out",1300,315,357,79,ReviewBait,Skin.Green)
-                    .interactable=cash.Gold>=34 && Visit.BaitLeft>0 && WagonStock.Count("NolandBaitGold")<int.MaxValue;
+                PressAt("BuyBait",Visit.BaitLeft>0?Cost("Buy",Bait):"Sold out",1300,315,357,79,ReviewBait,Skin.Green)
+                    .interactable=cash.Gold>=Bait && Visit.BaitLeft>0 && WagonStock.Count("NolandBaitGold")<int.MaxValue;
             }
             else if(id==6)
             {
@@ -158,6 +159,7 @@ namespace FantasyMerchant.UI
                 if(price<=0 || Visit.Quote(row,1)!=price || cash.Gold>1000000000-price || !stock.Remove(item,1)) return;
                 if(!stock.Commit(Visit.Sell(row,1,price))) return;
                 cash.RecordIncome("Jade Abacus",price);
+                MerchantExpSaleBridge.OnSaleGoldEarned(price);
                 world.Save();
                 SoundHost.Noise("coins_in",.66f);
                 Talk(0);
@@ -168,8 +170,9 @@ namespace FantasyMerchant.UI
         private void BuyBait()
         {
             using var stock=new WagonStock();
-            if(Visit.BaitLeft<=0 || cash.Gold<34 || WagonStock.Count("NolandBaitGold")==int.MaxValue ||
-                !stock.Give("NolandBaitGold") || !stock.Commit(cash.TryRecordExpense("Teacup Tackle",34))) return;
+            int price=Bait;
+            if(Visit.BaitLeft<=0 || cash.Gold<price || WagonStock.Count("NolandBaitGold")==int.MaxValue ||
+                !stock.Give("NolandBaitGold") || !stock.Commit(cash.TryRecordExpense("Teacup Tackle",price))) return;
             Visit.BuyBait();
             world.Save();
             SoundHost.Noise("coins_out",.65f);

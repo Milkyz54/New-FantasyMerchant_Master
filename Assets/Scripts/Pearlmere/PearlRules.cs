@@ -42,7 +42,8 @@ namespace FantasyMerchant.Pearlmere
 
         public static int Pays(int basePrice) => Mathf.CeilToInt(basePrice * 1.5f);
 
-        public static int Purse(int power) => 1000 + 500 * Mathf.Clamp(power, 0, 3);
+        /// <summary>More with the electricity of the city, and with a good name of it.</summary>
+        public static int Purse(int power) => City.CityRepute.Pays(1000 + 500 * Mathf.Clamp(power, 0, 3));
 
         public static int TideOf(int day) => day / Week;
 

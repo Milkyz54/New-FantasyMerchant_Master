@@ -27,6 +27,9 @@ namespace FantasyMerchant.Hero
                 && string.Equals(active.name, DungeonSceneName, System.StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>On Nightpaw's wagon nobody changes places (owner, 1 January 2027).</summary>
+        public static bool IsRiding() => FantasyMerchant.UI.FarlightScene.Riding;
+
         public static bool IsInCombat()
         {
             if (OverrideIsInCombatForTests != null)

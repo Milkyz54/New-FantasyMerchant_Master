@@ -33,24 +33,28 @@
       "minInclusive": -999999,
       "maxInclusive": 0,
       "label": "EcoCity",
+      "traderPriceMultiplier": 1.0,
       "sentimentBonusAllBuildings": 5
     },
     {
       "minInclusive": 1,
       "maxInclusive": 50,
       "label": "Normal",
+      "traderPriceMultiplier": 1.0,
       "sentimentBonusAllBuildings": 0
     },
     {
       "minInclusive": 51,
       "maxInclusive": 100,
       "label": "Polluted",
+      "traderPriceMultiplier": 0.95,
       "sentimentPenaltyResidential": 3
     },
     {
       "minInclusive": 101,
       "maxInclusive": 999999,
       "label": "Crisis",
+      "traderPriceMultiplier": 0.9,
       "sentimentPenaltyAll": 10,
       "blockNewBuildings": true
     }

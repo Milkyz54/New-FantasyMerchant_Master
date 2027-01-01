@@ -13,7 +13,8 @@ namespace FantasyMerchant.Hero
         InCombat,
         InDungeon,
         OnCooldown,
-        Fishing
+        Fishing,
+        Riding
     }
 
     public readonly struct HeroSwapResult
@@ -67,6 +68,11 @@ namespace FantasyMerchant.Hero
 
             if (FantasyMerchant.Fishing.FishingLakePlaySession.IsActive)
                 return HeroSwapResult.Fail(HeroSwapFailReason.Fishing, "Finish the current cast before swapping.");
+
+            if (HeroSwapContextRules.IsRiding())
+            {
+                return HeroSwapResult.Fail(HeroSwapFailReason.Riding, "Wait until the wagon stops.");
+            }
 
             if (HeroSwapContextRules.IsInCombat())
             {
