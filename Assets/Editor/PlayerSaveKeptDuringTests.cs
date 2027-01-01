@@ -50,6 +50,9 @@ public sealed class PlayerSaveKeptDuringTests : IPrebuildSetup, IPostBuildCleanu
             return;
         }
 
+        // The tests have a save file of their own (SaveFileOnDisk.Folder). What the last run left there is nobody's.
+        if (Directory.Exists(FantasyMerchant.Core.SaveFileOnDisk.FolderOfTests)) Directory.Delete(FantasyMerchant.Core.SaveFileOnDisk.FolderOfTests, true);
+
         string snapshot = Copy();
         string temp = CopyPath + ".tmp";
         File.WriteAllText(temp, snapshot);

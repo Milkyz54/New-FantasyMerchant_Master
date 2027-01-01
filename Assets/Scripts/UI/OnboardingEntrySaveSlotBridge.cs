@@ -106,6 +106,13 @@ namespace FantasyMerchant.UI
             }
         }
 
+        /// <summary>Whether these records are whole and were kept beside this very save.</summary>
+        internal static bool BelongTogether(string save, string records)
+        {
+            try { return JsonUtility.FromJson<PendingProfile>(records) is { } kept && Whole(kept) && kept.of == Seal(save, kept); }
+            catch (System.ArgumentException) { return false; }
+        }
+
         // One mark for both questions: is the copy whole, and does it belong to this save?
         private static string Seal(string save, PendingProfile kept) =>
             Hash128.Compute(save + "\n" + string.Join("\n", kept.keys) + "\n" + string.Join("\n", kept.values)).ToString();
