@@ -1,5 +1,12 @@
 # Fantasy Merchant — สถานะระบบ (เอกสารอ้างอิงหลัก)
 
+## 1 มกราคม 2027 · The Empty Seat ช่วงที่ 5 · Pawprint Harbor (§EMPTY-SEAT)
+
+- เพิ่มสิบจุดในเรื่องของเมืองแมวตามเอกสาร H01–H07 เจ็ดฉากมีภาพ (`PawSeat.cs`) ภาพวาดของแฝดในทราย (`PawSand.cs`) และบทพูดใน `Pawprint.txt` จุดเรียกฉากอยู่ใน `PawTale.cs`, `PawDream.cs`, `PawHarbor.cs`, `PawPier.cs`, `PawWalker.cs`
+- เงื่อนไข เบาะแส ทางจบ ของขวัญ เงิน และเหรียญปลาเดิมไม่เปลี่ยน ไม่มีระบบ ของ ปุ่ม หรือตัวแปรเซฟใหม่
+- เช็กลิสต์อยู่ใน [Empty_Seat_Audit.md](Empty_Seat_Audit.md)
+- **ผลเทส** EditMode ผ่าน 3,044 ข้อ อีก 2 ข้อเป็นตัวจำลองที่ต้องเรียกโดยชื่อ · PlayMode ที่เกี่ยวข้องผ่าน 106 จาก 106 ข้อ
+
 ## 1 มกราคม 2027 · The Empty Seat ช่วงที่ 4 · Pearlmere (§EMPTY-SEAT)
 
 - เพิ่มเจ็ดจุดในเรื่องของ Pearlmere ใบเสร็จที่เปียกน้ำ ฝูงปลาหันกลับ เก้าอี้ริมหน้าต่าง รอยบุบบนกระทะ คำถามก่อนเลือก และเช้าวันแรกของสองทางจบ (`PearlSeat.cs` และจุดต่อใน `PearlStory.cs`, `PearlTale.cs`, `PearlTravel.cs`, `TideLinks.cs`) ไม่มีระบบ ของ รางวัล ปุ่ม หรือตัวแปรเซฟใหม่
