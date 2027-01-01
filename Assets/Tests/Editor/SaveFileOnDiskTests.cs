@@ -75,7 +75,7 @@ namespace FantasyMerchant.Tests.Editor
             // EnterPlayMode reruns SetUp after startup recovery. Keep the restarted profile intact.
             if (EditorApplication.isPlaying) return;
             Assert.AreEqual(SaveFileOnDisk.FolderOfTests, SaveFileOnDisk.Folder, "the tests would write into the folder of a real game");
-            before = Keys.Concat(OfTheMachine).Distinct().ToDictionary(key => key, key => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null);
+            before = Keys.Concat(OfTheMachine).Append(HouseDecorationSaveBridge.PlayerPrefsKey + ".Unreadable").Distinct().ToDictionary(key => key, key => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null);
             Lose();
             Wipe();
         }
@@ -244,6 +244,65 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void DamagedRecordWithoutCopyReportsResetNotRecovery()
+        {
+            Saved(178, "one bed");
+            PlayerPrefs.DeleteKey(Kept);
+            PlayerPrefs.SetString(HouseDecorationSaveBridge.PlayerPrefsKey, "{");
+            Step(typeof(SaveFileOnDisk), "OpenWhatCameFromElsewhere");
+            var read = typeof(SaveSystemSavePayloadParseRules).GetMethod("ReadRecord", Any).MakeGenericMethod(typeof(Page));
+            Assert.IsNull(read.Invoke(null, new object[] { HouseDecorationSaveBridge.PlayerPrefsKey }));
+            Assert.IsTrue(RecoveryReport.Take(out string text, out bool hint));
+            Assert.IsFalse(hint);
+            Assert.AreEqual(RecoveryReport.FurnitureReset, text);
+
+        }
+
+        [Test]
+        public void BrokenMainAnnouncesTheMirrorOnce()
+        {
+            Saved(178, "one bed");
+            PlayerPrefs.SetString(Old, PlayerPrefs.GetString(Main));
+            PlayerPrefs.SetString(Main, "{");
+            Assert.AreEqual(178, Opens().gold);
+            Assert.IsTrue(RecoveryReport.Take(out var text, out bool hint));
+            Assert.IsFalse(hint);
+            StringAssert.Contains("178 G", text);
+            int language = GameLanguage.Now;
+            try
+            {
+                for (int i = 1; i < GameLanguage.All.Length; i++)
+                {
+                    GameLanguage.Speak(i);
+                    foreach (string line in new[] { text, RecoveryReport.Heading, RecoveryReport.Back, RecoveryReport.Furniture,
+                        RecoveryReport.FurnitureReset, RecoveryReport.Restored, RecoveryReport.Reset })
+                        Assert.AreNotEqual(line, GameLanguage.Drawn(line), GameLanguage.Code + " " + line);
+                }
+            }
+            finally { GameLanguage.Speak(language); }
+            Assert.IsFalse(RecoveryReport.Take(out _, out _));
+            Opens();
+            Assert.IsFalse(RecoveryReport.Take(out _, out _));
+        }
+
+        [Test]
+        public void SideRecordRollbackAndStartupDefaultsAreDistinct()
+        {
+            PlayerPrefs.DeleteKey(HouseTierSaveBridge.PlayerPrefsKey);
+            PlayerPrefs.DeleteKey("FantasyMerchant.HeartEventSave.v1");
+            Saved(178, "one bed");
+            PlayerPrefs.SetString(HouseTierSaveBridge.PlayerPrefsKey, "{\"schemaVersion\":1,\"houseTier\":1}");
+            PlayerPrefs.SetString("FantasyMerchant.HeartEventSave.v1", "{\"version\":1,\"entries\":[]}");
+            Opens();
+            Assert.IsFalse(RecoveryReport.Take(out _, out _));
+            PlayerPrefs.SetString(HouseDecorationSaveBridge.PlayerPrefsKey, "two beds");
+            Opens();
+            Assert.IsTrue(RecoveryReport.Take(out string text, out bool hint));
+            Assert.IsTrue(hint);
+            Assert.AreEqual(RecoveryReport.Back, text);
+        }
+
+        [Test]
         public void ADamagedFile_NeitherStopsTheGame_NorCostsTheGoodOneBeforeIt()
         {
             Saved(100, "one bed");
@@ -271,6 +330,12 @@ namespace FantasyMerchant.Tests.Editor
             if (theFileIsDamagedToo) Tear(SaveFileOnDisk.FileName);
             Lose();
             Assert.AreEqual(theFileIsDamagedToo ? (100, "one bed") : (200, "two beds"), Opens());
+            Assert.AreEqual(theFileIsDamagedToo, RecoveryReport.Take(out string message, out bool hint));
+            if (theFileIsDamagedToo)
+            {
+                StringAssert.Contains("100 G", message);
+                Assert.IsFalse(hint);
+            }
         }
 
         /// <summary>The power may go between any two steps of writing.</summary>

@@ -77,13 +77,18 @@ namespace FantasyMerchant.Core
         {
             try
             {
+                RecoveryReport.Begin();
                 if (NewerGame.Waits) return;
                 string mine = Mine(out GameSaveFile here);
                 Sheet file = Read(FileName);
                 if (file == null)
                 {
                     // Nothing else to play from, and the file itself is damaged or was never swapped in: the one before it.
-                    if (here == null) Take(Read(BackupName));
+                    if (here == null && Read(BackupName) is { } previous)
+                    {
+                        Take(previous);
+                        RecoveryReport.Backup(previous.save);
+                    }
                     return;
                 }
 
@@ -98,7 +103,10 @@ namespace FantasyMerchant.Core
                 // The two meet for the first time, and nobody has chosen between them: the one that was saved later.
                 if (here != null && known.Length == 0 && SaveSystemSavePayloadParseRules.TryParseRaw(file.save, out GameSaveFile there) && there.savedAtUnixSeconds < here.savedAtUnixSeconds) return;
                 if (here != null) Put(ReplacedName, Of(mine, PlayerPrefs.GetString(Records)));
+                bool restore = here == null && (PlayerPrefs.HasKey(Main) || file.seal == known);
                 Take(file);
+                if (restore) RecoveryReport.Backup(file.save);
+                else RecoveryReport.Transfer();
             }
             catch (Exception refused) { Told("The save file could not be opened", refused); }
         }

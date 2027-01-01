@@ -31,6 +31,7 @@ namespace FantasyMerchant.Core
             {
                 Debug.LogWarning("[SaveRecords] " + key + " cannot be read. Its bytes are kept under " + key + ".Unreadable.");
                 PlayerPrefs.SetString(key + ".Unreadable", raw);
+                RecoveryReport.Record(key, false);
                 PlayerPrefs.DeleteKey(key);
                 PlayerPrefs.Save();
                 return null;
