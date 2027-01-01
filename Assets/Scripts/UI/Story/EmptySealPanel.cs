@@ -18,7 +18,7 @@ namespace FantasyMerchant.UI
             Line(1,book.HasPage(4)?"Your name is under the ink.":archive?"Invite Valerian at home after 20:00.":"Defeat Lich on floor 7 with the Hollow Coin.");
             ActionAt("File","First Signature",0,202,421,ReadFile,Skin.Wood).interactable=archive;
             ActionAt("Glass","Mirror",435,202,421,Glass,Skin.Plum).interactable=book.HasPage(4)&&world.Inside;
-            ActionAt("Q6","Q6",870,202,416,()=>Deduction(6),Skin.Gold).interactable=book.HasPage(4);
+            ActionAt("Q6","Who is the Accountant?",870,202,416,()=>Deduction(6),Skin.Gold).interactable=book.HasPage(4);
             ActionAt("Lessons","Night Lesson",0,302,421,Lessons,Skin.Blue);
             if(Seal.CanTakeSofa) ActionAt("Sofa","Velvet Coffin Sofa",435,302,610,()=>
             {

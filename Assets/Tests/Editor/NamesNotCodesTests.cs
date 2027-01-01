@@ -59,6 +59,18 @@ namespace FantasyMerchant.Tests.Editor
             Assert.That(wrong, Is.Empty);
         }
 
+        /// <summary>The questions, clues and mirrors of the journals were once called Q2, PQ1, PH3 and R1 (owner, 2027-01-01).</summary>
+        [Test]
+        public void NoPageOfTheJournals_ShowsTheNumberOfAQuestion()
+        {
+            var shown = new Regex(@"(ActionAt|Add|TextAt|Line)\((""\w*""(\+\w+)?|\w+),[^;]*?""(Q|PQ|PH|R)\d?""|in PQ\d", RegexOptions.Compiled);
+            var wrong = new List<string>();
+            foreach (string file in Directory.GetFiles(Path.Combine(Application.dataPath, "Scripts/UI/Story"), "*.cs"))
+                foreach (string line in File.ReadLines(file))
+                    if (shown.IsMatch(line)) wrong.Add(Path.GetFileName(file) + ": " + line.Trim());
+            Assert.That(wrong, Is.Empty);
+        }
+
         [Test]
         public void EveryThing_IsCalledByItsName_AndToldAboutInWords()
         {

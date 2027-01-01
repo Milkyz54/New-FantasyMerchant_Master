@@ -96,3 +96,11 @@ Stamina full|体力已满|พลังงานเต็มแล้ว|기력 �
 Already eaten|已用餐|กินแล้วในเที่ยวนี้|이미 식사함|食事済み|Ya comiste|Уже поели|Al gegeten|Schon gegessen
 Tile collection|瓦片收藏|กระเบื้องที่สะสม|타일 수집|瓦の収集|Colección de baldosas|Коллекция плиток|Tegelcollectie|Fliesensammlung
 Not enough gold|金币不足|เงินไม่พอ|골드 부족|所持金不足|Falta oro|Мало золота|Te weinig goud|Zu wenig Gold
+The Lamps|那些灯|โคมไฟ|등불|灯り|Las lámparas|Фонари|De lampen|Die Lampen
+The Dungeon|地牢|ดันเจี้ยน|던전|迷宮|La mazmorra|Подземелье|De kerker|Das Verlies
+The Trader|商人|พ่อค้า|상인|商人|El mercader|Купец|De koopman|Der Händler
+The Mask|面具|หน้ากาก|가면|仮面|La máscara|Маска|Het masker|Die Maske
+Lake Mirror|湖中倒影|เงาในทะเลสาบ|호수에 비친 모습|湖に映る影|Reflejo del lago|Отражение в озере|Spiegeling in het meer|Spiegelbild im See
+Shop Mirror|店里的镜子|กระจกในร้าน|가게 거울|店の鏡|Espejo de la tienda|Зеркало в лавке|Winkelspiegel|Ladenspiegel
+Tea Mirror|茶中倒影|เงาในถ้วยชา|차에 비친 모습|お茶に映る影|Reflejo en el té|Отражение в чае|Spiegeling in de thee|Spiegelbild im Tee
+House Mirror|家中的镜子|กระจกในบ้าน|집 거울|家の鏡|Espejo de casa|Зеркало в доме|Huisspiegel|Hausspiegel

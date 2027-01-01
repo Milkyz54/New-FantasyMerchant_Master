@@ -150,6 +150,8 @@ namespace FantasyMerchant.Tests.PlayMode
 
         internal static IEnumerator Picture(string name,Canvas source=null)
         {
+            foreach(var label in Object.FindObjectsByType<Text>(FindObjectsSortMode.None))
+                Assert.False(System.Text.RegularExpressions.Regex.IsMatch(label.text??"",@"\b(Q|PQ|PH|R)\d\b"),name+" shows a code: "+label.text);
             if (!Application.companyName.StartsWith("MilkyzStudioQA")) yield break;
             var panel = Object.FindFirstObjectByType<DebtJournalPanel>();
             Canvas canvas = source ? source : MineralRoom.Live ? MineralRoom.Live.GetComponent<Canvas>() : panel ? panel.GetComponent<Canvas>() : Object.FindFirstObjectByType<FarlightScene>().GetComponent<Canvas>();
@@ -706,7 +708,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     ContinueStory(5);
                     Assert.True(book.Road.Seen(PlumBeat.Epilogue));
                     Click("RoadJournal");
-                    yield return Picture("PlumJournal");
+                    yield return Tongues("PlumJournal");
                     Click("CloseRoad");
                     // Only a road that is open every day, and only the blank contract, bring the chair to the far side.
                     foreach(var ending in new[]{RoadEnding.Pay,RoadEnding.Town,RoadEnding.Sign})
@@ -945,7 +947,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.AreEqual(3,buyer.CountItem(buyerId,"StarMelonSeed"));
                     yield return null;
                     Click("JournalButton"); Click("Clues");
-                    yield return Picture("EvidenceTabs");
+                    yield return Tongues("EvidenceTabs");
                     var menu=GameObject.Find("NightpawBinding").transform.parent;
                     Assert.AreNotSame(menu.Find("Today").GetComponent<Button>().image.sprite,menu.Find("Clues").GetComponent<Button>().image.sprite);
                     Assert.AreNotSame(menu.Find("Folio1").GetComponent<UnityEngine.UI.Image>().sprite,menu.Find("Folio5").GetComponent<UnityEngine.UI.Image>().sprite);
@@ -1166,7 +1168,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 string archiveRoad=JsonUtility.ToJson(runtime.Book.Road);
                 JsonUtility.FromJsonOverwrite("{\"shops\":127}",runtime.Book.Road);
                 Click("Today");Click("Clues");
-                yield return Picture("BothClues");
+                yield return Tongues("BothClues");
                 Click("PlumQuestions");Click("CloseRoad");
                 Click("Evidence11");Click("Back");
                 JsonUtility.FromJsonOverwrite(archiveRoad,runtime.Book.Road);
@@ -1181,7 +1183,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 CaptureWorld("Visitor");
                 Click("JournalButton");
                 Assert.True(GameObject.Find("LostMinute"));
-                Click("Ledger");Click("PageFour");Click("Glass");
+                Click("Ledger");yield return Tongues("LedgerMirrors");Click("PageFour");yield return Tongues("EmptySeal");Click("Glass");
                 Click("Mirror2");yield return Picture("Mirror");Click("Close");
                 yield return null; yield return null;
                 JsonUtility.FromJsonOverwrite("{\"tiles\":6}",runtime.Book.Visit.Stock);
@@ -1271,7 +1273,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         SceneManager.SetActiveScene(shore);
                         DebtJournalPanel.Open(runtime.Book,null,runtime);
                         Click("Ledger");
-                        Click("Reflection1"); Click("Reflect2");
+                        yield return Tongues("LedgerLake"); Click("Reflection1"); Click("Reflect2");
                         Assert.True(runtime.Book.HasReply(1,2));
                         if(path==1) yield return Picture("LakeMirror");
                         Click("Back"); Click("Back");
