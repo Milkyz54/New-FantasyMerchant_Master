@@ -134,7 +134,7 @@ namespace FantasyMerchant.UI
             MarketSystem market = UnityEngine.Object.FindFirstObjectByType<MarketSystem>();
             return market != null
                 ? market.QuoteSellTotal(id, 1, basePrice, MarketSellChannel.NpcShop) // K4: 0.95
-                : MarketPriceRules.QuoteTotal(basePrice, 1, MarketDemandState.GetQ(id), 1.0, 1.0, 1.0,
+                : MarketPriceRules.QuoteTotal(basePrice, 1, MarketDemandState.GetQ(id), SeasonalPriceRules.SaleFactor(id, null, PriceVolatilitySystem.Active), 1.0, 1.0,
                     MarketChannelRules.Multiplier(MarketSellChannel.NpcShop),
                     MarketPriceRules.ResolveShopBuyBackCap(id)); // §4.3
         }
