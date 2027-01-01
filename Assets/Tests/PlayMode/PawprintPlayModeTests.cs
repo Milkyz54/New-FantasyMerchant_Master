@@ -588,6 +588,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 Know(log, 1);
                 log.solved |= 1;
                 foreach (int seen in new[] { PawSeen.Shop, PawSeen.Asked, PawSeen.Register, PawSeen.Drawer, PawSeen.Sal, PawSeen.Pepper, PawSeen.Thimble }) log.Set(seen);
+                log.dewThisVisit = 0;       // three drops for each visit: these two were heard on another one
                 if (known) Know(log, 5);
             });
             Assert.AreEqual(PawTask.Same, PawStory.Now(Log));
