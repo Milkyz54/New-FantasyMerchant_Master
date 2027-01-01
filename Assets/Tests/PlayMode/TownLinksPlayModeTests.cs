@@ -75,9 +75,10 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         /// <summary>The button of the heroes' page, for one of them; the page stays open.</summary>
-        private static IEnumerator Press(string id, string where)
+        private static IEnumerator Press(string id, string where, bool open = false)
         {
-            Assert.IsTrue(HeroSwapUnifiedOpenBridge.TryOpenProgressionHeroPanel(), where + ": the heroes' page stays shut");
+            if (open) HeroActiveSwapPanel.Instance.OpenPanel();
+            else Assert.IsTrue(HeroSwapUnifiedOpenBridge.TryOpenProgressionHeroPanel(), where + ": the heroes' page stays shut");
             yield return null;
             HeroActiveSwapPanel page = HeroActiveSwapPanel.Instance;
             Assert.IsTrue(page.IsPanelOpen, where);
@@ -211,14 +212,15 @@ namespace FantasyMerchant.Tests.PlayMode
             Debug.Log($"LINK back from {where} to {SceneManager.GetActiveScene().name}: figure {Figure()}, health {PlayerStats.Instance.MaxHp}");
         }
 
-        /// <summary>On Nightpaw's wagon the button says why not, nobody changes places, and whoever is out sits on it.</summary>
+        /// <summary>On Nightpaw's wagon the heroes' page does not open. Had it been open before, its button says why not. Whoever is out sits on the wagon.</summary>
         private static IEnumerator OnTheWagon(string other, string sits)
         {
             float until = Time.realtimeSinceStartup + 40f;
             while (!(HeroSwapContextRules.IsRiding() && !SceneCurtain.Covers && GameObject.Find("Skip")) && Time.realtimeSinceStartup < until) yield return null;
             Assert.IsTrue(HeroSwapContextRules.IsRiding(), "no ride");
             HeroSwapCooldownBridge.ClearCooldown();
-            yield return Press(other, "the wagon");
+            Assert.IsFalse(HeroSwapUnifiedOpenBridge.TryOpenProgressionHeroPanel(), "the heroes' page opens on the wagon");
+            yield return Press(other, "the wagon", true);
             Assert.AreEqual(sits, HeroStatsAndRingsRules.ActiveId, "the heroes change places on the wagon");
             Assert.IsTrue(HeroActiveSwapPanel.Instance.GetComponentsInChildren<Text>().Any(t => t.text == "Wait until the wagon stops."), "nobody says why");
             Assert.AreEqual(HeroSwapFailReason.Riding, HeroSwapSystem.TrySwap(other).reason);
