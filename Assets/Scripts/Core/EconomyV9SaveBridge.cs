@@ -29,6 +29,8 @@ namespace FantasyMerchant.Core
             file.financingExpenseToday = LedgerOperatingIncomeTracker.FinancingExpenseToday;
             file.refundIncomeToday = LedgerOperatingIncomeTracker.RefundIncomeToday;
             ClosedDayTotals.CaptureForSave(out file.summaryShownEarned, out file.summaryShownSpent);
+            file.monthSoFar = MonthlySummaryTracker.Totals;
+            file.monthLastDay = MonthlySummaryTracker.LastCapturedDayNumber;
             MarketDemandState.Capture(out file.marketDemandItemIds, out file.marketDemandQ, out file.marketDemandLastDecayDay);
             file.merchantSaleGoldToday = MerchantExpSaleBridge.SaleGoldToday;
             file.transactionReplayOwners = TransactionReplayGuard.Capture();
@@ -72,6 +74,7 @@ namespace FantasyMerchant.Core
                 file.financingExpenseToday,
                 file.refundIncomeToday);
             ClosedDayTotals.RestoreFromSave(file.summaryShownEarned, file.summaryShownSpent);
+            MonthlySummaryTracker.RestoreFromSave(file.monthSoFar, file.monthLastDay);
             FantasyMerchant.UI.EconomyDashboardHistoryDayAdvanceBridge.StartDayFromLoadedTallies();
             MarketDemandState.Restore(
                 has ? file.marketDemandItemIds : null,

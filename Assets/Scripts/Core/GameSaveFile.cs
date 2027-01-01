@@ -327,6 +327,13 @@ namespace FantasyMerchant.Core
         public int summaryShownEarned;
         public int summaryShownSpent;
 
+        /// <summary>
+        /// The month-end report so far, and the last day it has counted. Kept in memory only, it reported the days since
+        /// the game was last opened instead of the month. Legacy saves: nothing so far.
+        /// </summary>
+        public FantasyMerchant.Economy.MonthlyTotals monthSoFar;
+        public int monthLastDay;
+
         /// <summary>V9 J2 — market Q per item (parallel arrays) and the last day Q decayed (-1 = never). Legacy: none → Q 0.</summary>
         public string[] marketDemandItemIds;
         public float[] marketDemandQ;

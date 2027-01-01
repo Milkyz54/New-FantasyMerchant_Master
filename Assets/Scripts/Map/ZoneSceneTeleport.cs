@@ -88,6 +88,7 @@ namespace FantasyMerchant.Map
 
             playerGo.transform.position = worldPosition;
             Physics2D.SyncTransforms();
+            PlayerPositionMovementClampSafeSyncBridge.SyncUnlessWalled(playerGo, worldPosition);
         }
     }
 }

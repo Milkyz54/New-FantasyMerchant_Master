@@ -81,6 +81,7 @@ namespace FantasyMerchant.Map
             GameObject playerGo = GameObject.FindGameObjectWithTag(playerTag);
             Vector3 ret = playerGo != null ? playerGo.transform.position : transform.position;
             ret.z = 0f;
+            LakeShopNavContext.Clear();     // whoever was carried home out of the shop at the lake comes from the street now
             ShopNavContext.SetEntering(ret);
             ZoneSceneTeleport.LoadSceneWithSpawn(targetSceneName, interiorSpawnPosition);
         }

@@ -15,6 +15,7 @@ namespace FantasyMerchant.Core
         public static void ApplySavedPositionRestore(string sceneName, Vector3 worldPosition, bool isInsideProceduralHouse, Vector3 mainReturnPosition)
         {
             PlayerPositionBarnNavPersistBridge.TryApplyBeforeSceneRestore(sceneName);
+            PlayerPositionSaveBridge.RecallShopDoor(sceneName);
             PlayerPositionSaveBridge.ApplyRestore(sceneName, worldPosition, isInsideProceduralHouse, mainReturnPosition);
 
             if (string.Equals(sceneName, BarnNavContext.BarnSceneName, System.StringComparison.OrdinalIgnoreCase))

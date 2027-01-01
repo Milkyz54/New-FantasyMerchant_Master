@@ -85,7 +85,8 @@ namespace FantasyMerchant.World
             WorldMovementPlayerLateClampBridge.EnsureOnPlayer(player);
         }
 
-        private static void EnsurePerimeter()
+        /// <summary>Also for whoever makes the ground larger: until the edge has moved with it, the old one bars the way across the middle of the zone.</summary>
+        internal static void EnsurePerimeter()
         {
             if (!WorldMovementPlayAreaBoundsRules.TryGetPlayAreaBounds(out Bounds playArea))
             {

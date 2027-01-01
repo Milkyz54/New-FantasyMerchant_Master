@@ -198,7 +198,7 @@ def loft():
     r.cat(57, 126, 'sleep')
     # the loom
     [timber(x, 146, 5, 46, OAK, .4, False) for x in (302, 352)]; timber(298, 146, 63, 5, OAK, .9, True); timber(298, 178, 63, 6, OAK, .7, True); [b(309 + i * 3, 151, 1, 28, LINEN[4 - i % 2]) for i in range(14)]; face(309, 165, 41, 14, lambda a, e: tone((TEAL, GOLD, ROSE)[(e // 4) % 3], 3.4 + (a % 3 == 0) * .7)); print_(329, 171, 1.2, 'fff4dc'); r.hard(298, 182, 362, 193)
-    yarnbasket(r, 40, 184); yarnbasket(r, 72, 192, 2); r.cat(262, 184, 'groom'); ball_(244, 188, 5, 'd05a6c'); seam([(249, 190), (262, 192), (280, 188)], ROSE, 3); r.closer(330, 196); r.lanterns(96, 288, reach=130); r.light(192, 150, 160, .36); r.close()
+    yarnbasket(r, 40, 184); yarnbasket(r, 72, 192, 2); r.cat(262, 184, 'groom'); ball_(244, 188, 5, 'd05a6c'); seam([(249, 190), (262, 192), (280, 188)], ROSE, 3); r.closer(316, 186); r.lanterns(96, 288, reach=130); r.light(192, 150, 160, .36); r.close()
 
 
 def kitchen():
@@ -224,7 +224,7 @@ def light_():
     ball(192, 116, 40, 13, STEEL, .2, .6); tube(168, 84, 48, 32, BRASS, .1); [b(168, y, 48, 2, BRASS[1]) for y in (90, 108)]; face(164, 24, 56, 62, lambda a, e: None if (abs(a - 27.5) / 28) ** 2.6 + (abs(e - 34) / 34) ** 2.6 > 1 else tone(BRASS, 1) if (abs(a - 27.5) / 28) ** 2.6 + (abs(e - 34) / 34) ** 2.6 > .90 else tone(MOON, 2.6 + 2.6 * max(0, 1 - math.hypot(a - 27.5, e - 38) / 30) + (.9 if (a - e) % 14 < 2 else 0) - (1.2 if e % 11 == 0 else 0))); tube(172, 12, 40, 14, BRASS, .3); [ear(192 + q * 15, 14, 14, 13, BRASS, q) for q in (-1, 1)]; [eye(192 + q * 12, 52, 7, 'amber', .5) for q in (-1, 1)]; nose(192, 62, 1); r.hard(154, 100, 230, 129); lamp(192, 54, 90, 'w'); r.light(192, 58, 170, .86)
     # charts and a glass to look through
     case(r, 318, TOP + 6, 48, 66, ('books', 'shell', 'orb'), 8, DARK, 3); low_table(r, 312, 158, 76, 20, None, lambda y: (face(280, y - 10, 62, 12, lambda a, e: tone(CREAM, 4.2 - e * .1) if not (noise(a * .16, e * .3, 5) > .62) else tone(BLUE, 4)), print_(330, y - 5, 1.1, '2b2f6a'), wax(344, y, random.Random(4)))); r.light(344, 128, 60, .4)
-    nest_(r, 70, 146, VIOLET, 'sleep', 1.15); rug(192, 172, 112, 46, BLUE, GOLD, 'star', True); [seam([(72 + q, 192), (76, 172)], OAK, 3, 2) for q in (-10, 0, 12)]; seam([(60, 178), (92, 160)], BRASS, 3, 5); seam([(60, 177), (92, 159)], BRASS, 5, 1); r.hard(60, 184, 88, 194); r.cat(250, 182, 'sit'); r.closer(76, 200); r.close()
+    nest_(r, 70, 146, VIOLET, 'sleep', 1.15); rug(192, 172, 112, 46, BLUE, GOLD, 'star', True); [seam([(72 + q, 192), (76, 172)], OAK, 3, 2) for q in (-10, 0, 12)]; seam([(60, 178), (92, 160)], BRASS, 3, 5); seam([(60, 177), (92, 159)], BRASS, 5, 1); r.hard(60, 184, 88, 194); r.cat(250, 182, 'sit'); r.closer(80, 188); r.close()
 
 
 def sun():
@@ -253,7 +253,7 @@ def garden():
     r.hard(20, TOP, 154, TOP + 14); r.hard(230, TOP, 366, TOP + 14)
     [(seam([(x, 4), (x, 18)], STRAW, 3), ball(x, 22, 8, 5, COPPER, .2), leaves(x, 28, 11, 9, 46, GREEN, x, (c_,))) for x, c_ in ((70, VIOLET), (126, GOLD), (258, ROSE), (314, VIOLET))]
     # a pond with a fish that is only looked at
-    face(148, 112, 88, 40, lambda a, e: None if math.hypot((a - 43.5) / 44, (e - 19.5) / 20) > 1 else tone(ROCK, 4.2 - e * .05 + (noise(a // 7, e // 5, 2) - .5) * 1.8 - (1.4 if a % 7 == 0 else 0)) if math.hypot((a - 43.5) / 44, (e - 19.5) / 20) > .80 else tone(SEA, 2.8 + (1.5 if noise(a * .2, e * .8, 3) > .62 else 0))); [little_fish(x, y, c_, s_) for x, y, c_, s_ in ((178, 128, 'e8743c', 1), (204, 136, 'f4ead0', -1), (192, 121, 'e8b44c', 1))]; [ball(x, y, 5, 2.4, GREEN, .8) for x, y in ((166, 137), (216, 124))]; r.hard(148, 116, 236, 152)
+    face(148, 112, 88, 40, lambda a, e: None if math.hypot((a - 43.5) / 44, (e - 19.5) / 20) > 1 else tone(ROCK, 4.2 - e * .05 + (noise(a // 7, e // 5, 2) - .5) * 1.8 - (1.4 if a % 7 == 0 else 0)) if math.hypot((a - 43.5) / 44, (e - 19.5) / 20) > .80 else tone(SEA, 2.8 + (1.5 if noise(a * .2, e * .8, 3) > .62 else 0))); [little_fish(x, y, c_, s_) for x, y, c_, s_ in ((178, 128, 'e8743c', 1), (204, 136, 'f4ead0', -1), (192, 121, 'e8b44c', 1))]; [ball(x, y, 5, 2.4, GREEN, .8) for x, y in ((166, 137), (216, 124))]; r.hard(148, 116, 236, 150)
     [(planked(x - 34, 164, 68, 22, OAK, 8, .1, True, x), leaves(x, 160, 32, 8, 110, GREEN, x, (VIOLET, LINEN)), print_(x, 176, 1.2, 'e8c080'), r.hard(x - 34, 164, x + 34, 187)) for x in (68, 316)]
     nest_(r, 76, 134, GREEN, 'sleep'); r.cat(300, 134, 'groom'); r.cat(130, 142, 'sit'); r.closer(192, 158); r.lanterns(104, 280, reach=130); r.light(300, 24, 90, .35); r.light(192, 130, 150, .34); r.close()
 

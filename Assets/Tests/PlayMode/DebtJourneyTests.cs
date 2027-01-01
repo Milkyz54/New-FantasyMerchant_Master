@@ -92,6 +92,17 @@ namespace FantasyMerchant.Tests.PlayMode
             b.onClick.Invoke();
         }
 
+        /// <summary>The words on the open page of the journal. The card of an item stays in the background unseen once it was opened, and has a text of the same name.</summary>
+        private static GameObject Words
+        {
+            get
+            {
+                var panel = Object.FindFirstObjectByType<DebtJournalPanel>();
+                var words = panel ? panel.GetComponentsInChildren<Text>().FirstOrDefault(x => x.name == "Words") : null;
+                return words ? words.gameObject : null;
+            }
+        }
+
         internal static void AssertTintCoverage(Camera camera)
         {
             var mood=Object.FindFirstObjectByType<FantasyMerchant.World.WorldMood>();
@@ -256,7 +267,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         Assert.IsFalse(StudioLogoScene.IsVisible,"logo");
                         Click("JournalButton");
                         Click("DailyRumor");
-                        Assert.IsNotEmpty(GameObject.Find("Words").GetComponent<Text>().text);
+                        Assert.IsNotEmpty(Words.GetComponent<Text>().text);
                         if(day==3) yield return Picture("DailyRumor");
                         Click("Back");
                         Click(day==9?"Mail":"Chest");
@@ -267,11 +278,11 @@ namespace FantasyMerchant.Tests.PlayMode
                             Assert.AreEqual("BellClick",Object.FindFirstObjectByType<DebtJournalPanel>().GetComponent<AudioSource>().clip.name);
                             // The thought about the driver's ear comes once, with the find, and not when the clue is read again.
                             Click("Back");
-                            StringAssert.Contains("driver",GameObject.Find("Words").GetComponent<Text>().text);
+                            StringAssert.Contains("driver",Words.GetComponent<Text>().text);
                             yield return Picture("DriversEar");
                             Click("Next"); Click("Next");
                             Click("Evidence0"); Click("Back");
-                            Assert.IsNull(GameObject.Find("Words"));
+                            Assert.IsNull(Words);
                             Assert.IsNotNull(GameObject.Find("Evidence0"));
                         }
                         Click("Close");
@@ -920,7 +931,7 @@ namespace FantasyMerchant.Tests.PlayMode
                             Assert.AreEqual("Masked Merchant",GameObject.Find("Speaker").GetComponent<Text>().text);
                             yield return Picture("WeighingHand");
                             Click("Next"); Click("Next"); Click("Next");
-                            Assert.IsNull(GameObject.Find("Words"));
+                            Assert.IsNull(Words);
                         }
                         Click("Close");
                         Assert.True(runtime.Book.Has(DebtClue.Note));
@@ -1303,6 +1314,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         Assert.AreEqual((Settlement)path,runtime.Book.Final.Result);
                         Assert.AreEqual((RoadEnding)path,runtime.Book.Road.Ending);
                         Assert.AreEqual(path==2?9:8,nikoEnd.redHearts);
+                        StringAssert.Contains("\"npcId\":\"niko\",\"redHearts\":"+(path==2?9:8),PlayerPrefs.GetString("FantasyMerchant.NPCRelationshipSave.v1"),"the hearts of ending "+path+" are not in its save");
                         yield return Picture("End"+path);
                         SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
                         Click("Next"); ErrorModalController.Hide();
@@ -1310,13 +1322,13 @@ namespace FantasyMerchant.Tests.PlayMode
                         yield return null;
                         Click("Next");
                         Assert.AreEqual(2,runtime.Book.Final.EndingFrame);
-                        var sentence=GameObject.Find("Words").GetComponent<Text>().text;
+                        var sentence=Words.GetComponent<Text>().text;
                         Click("Close");
                         yield return null;
                         save.LoadGame();
                         Assert.AreEqual(2,runtime.Book.Final.EndingFrame);
                         DebtJournalPanel.Open(runtime.Book,null,runtime);
-                        Assert.AreEqual(sentence,GameObject.Find("Words").GetComponent<Text>().text);
+                        Assert.AreEqual(sentence,Words.GetComponent<Text>().text);
                         Assert.False(GameObject.Find("Commit"));
                         Assert.AreEqual(30000+FinalAccount.Delta((Settlement)path),Object.FindFirstObjectByType<LedgerSystem>(FindObjectsInactive.Include).Gold);
                         for(int k=0;k<14&&GameObject.Find("Next");k++)Click("Next");

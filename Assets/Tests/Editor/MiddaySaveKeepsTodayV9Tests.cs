@@ -86,6 +86,47 @@ namespace FantasyMerchant.Tests.Editor
         }
 
         [Test]
+        public void TheMonthEndReport_CountsTheDaysBeforeTheGameWasClosed()
+        {
+            string report = null;
+            System.Action<int, string> read = (month, text) => report = text;
+            MonthlySummaryTracker.MonthCompleted += read;
+            try
+            {
+                for (int day = 1; day <= 30; day++)
+                {
+                    // Closed and opened again twice within the month, once of it on the very evening a day was counted.
+                    if (day == 9 || day == 21) EconomyV9SaveBridge.ApplyFromSaveFile(SaveAndRelaunch());
+                    if (day == 21) Assert.IsFalse(MonthlySummaryTracker.CaptureDay(Earned(20, 5)), "The evening before the save was counted twice.");
+                    MonthlySummaryTracker.CaptureDay(Earned(day, day == 4 ? 900 : 10));
+                }
+            }
+            finally
+            {
+                MonthlySummaryTracker.MonthCompleted -= read;
+            }
+
+            StringAssert.Contains("Days recorded: 30", report);
+            StringAssert.Contains("Best day: Day 4", report);
+            Assert.AreEqual((0, 30), (MonthlySummaryTracker.Totals.DaysRecorded, MonthlySummaryTracker.LastCapturedDayNumber), "The next month does not begin at nothing.");
+        }
+
+        [Test]
+        public void AnotherGame_AndASaveFromBefore_BeginTheirMonthAtNothing()
+        {
+            MonthlySummaryTracker.CaptureDay(Earned(7, 300));
+            EconomyV9SaveBridge.ApplyFromSaveFile(new GameSaveFile());
+            Assert.AreEqual((0, -1), (MonthlySummaryTracker.Totals.DaysRecorded, MonthlySummaryTracker.LastCapturedDayNumber), "A new game has days of the game before it.");
+
+            MonthlySummaryTracker.CaptureDay(Earned(7, 300));
+            EconomyV9SaveBridge.ApplyFromSaveFile(JsonUtility.FromJson<GameSaveFile>("{\"saveDataVersion\":1,\"gold\":0}"));
+            Assert.AreEqual((0, -1), (MonthlySummaryTracker.Totals.DaysRecorded, MonthlySummaryTracker.LastCapturedDayNumber));
+            Assert.IsTrue(MonthlySummaryTracker.CaptureDay(Earned(7, 300)), "The first evening after an older save is not counted.");
+        }
+
+        private static MonthlyDayRecord Earned(int day, int gold) => new() { DayNumber = day, GoldEarned = gold };
+
+        [Test]
         public void ASaveFromBefore_StartsTheDayAtZero()
         {
             ledger.RecordIncome("MarketSell", 300);
@@ -117,6 +158,7 @@ namespace FantasyMerchant.Tests.Editor
             ClosedDayTotals.Clear();
             DailySettlementCoordinator.ResetForTests();
             ActivePlayDayTracker.ResetForNewDay();
+            MonthlySummaryTracker.ResetMonth();
         }
     }
 }

@@ -118,8 +118,69 @@ namespace FantasyMerchant.Tests.Editor
                 if (PawMap.Shore(at) > .5f) Assert.IsFalse(PawGround.Open(at, .1f), $"wall at {at}");
             }
             foreach (var one in PawMap.Flights) for (float y = -PawMap.WallHeight - .4f; y < .5f; y += .2f) Assert.IsTrue(PawGround.Open(new Vector2(one[0], PawMap.RimAt(one[0]) + y), .2f), $"steps at {one[0]}");
-            // Every net point one can get to is dry, and none lies in a house.
-            foreach (var (x, y) in Streets) Assert.Greater(PawMap.Dry(new Vector2(x, y) * Net), .3f, $"wet at {new Vector2(x, y) * Net}");
+            // Every net point even a cat can get to is dry, and none lies in a house. How much is left beside a hero, the next test says.
+            foreach (var (x, y) in Streets) Assert.Greater(PawMap.Dry(new Vector2(x, y) * Net), .1f, $"wet at {new Vector2(x, y) * Net}");
+        }
+
+        /// <summary>
+        /// A hero is half a unit round and walks in four directions. With a tenth to spare on every side they get from the pier to everything there is, also over the
+        /// bridges, and their feet stay on the boards. Measured against the very lines that stop them.
+        /// </summary>
+        [Test]
+        public void ARealHero_GetsToEverythingOnFoot()
+        {
+            const float net = .1f, body = .6f;
+            var hard = new Dictionary<(int, int), List<(Vector2 A, Vector2 B)>>();
+            void Line(Vector2 a, Vector2 b)
+            {
+                for (int x = Mathf.FloorToInt(Mathf.Min(a.x, b.x) - body); x <= Mathf.FloorToInt(Mathf.Max(a.x, b.x) + body); x++)
+                    for (int y = Mathf.FloorToInt(Mathf.Min(a.y, b.y) - body); y <= Mathf.FloorToInt(Mathf.Max(a.y, b.y) + body); y++)
+                    {
+                        if (!hard.TryGetValue((x, y), out var list)) hard[(x, y)] = list = new List<(Vector2, Vector2)>();
+                        list.Add((a, b));
+                    }
+            }
+            foreach (var line in PawGround.Walls()) for (int i = 0; i < line.Length; i++) Line(line[i], line[(i + 1) % line.Length]);
+            foreach (var (at, edge) in PawGround.InTheWay) for (int i = 0; i < edge.Points.Length; i++) Line(at + edge.Points[i], at + edge.Points[(i + 1) % edge.Points.Length]);
+            bool Fits(Vector2 feet)
+            {
+                if (!hard.TryGetValue((Mathf.FloorToInt(feet.x), Mathf.FloorToInt(feet.y)), out var list)) return true;
+                foreach (var (a, b) in list)
+                {
+                    Vector2 way = b - a;
+                    float k = way.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(feet - a, way) / way.sqrMagnitude) : 0f;
+                    if ((feet - a - way * k).sqrMagnitude < body * body) return false;
+                }
+                return true;
+            }
+            (int, int) start = (Mathf.RoundToInt(PawMap.Arrival.x / net), Mathf.RoundToInt(PawMap.Arrival.y / net));
+            var seen = new HashSet<(int, int)> { start };
+            var open = new Queue<(int, int)>(seen);
+            Vector2 outmost = PawMap.Arrival;
+            while (open.Count > 0)
+            {
+                var (x, y) = open.Dequeue();
+                if (PawMap.Dry(new Vector2(x, y) * net) < PawMap.Dry(outmost)) outmost = new Vector2(x, y) * net;
+                foreach (var next in new[] { (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1) })
+                    if (!seen.Contains(next) && Fits(new Vector2(next.Item1, next.Item2) * net)) { seen.Add(next); open.Enqueue(next); }
+            }
+            Assert.Greater(PawMap.Dry(outmost), .2f, $"a tenth nearer to the rail the feet are off the boards at {outmost}");
+            var far = new List<string>();
+            void Near(string what, Vector2 at, float reach)                     // E measures from the middle of the hero, half a unit above their feet
+            {
+                int r = Mathf.CeilToInt(reach / net), cx = Mathf.RoundToInt(at.x / net), cy = Mathf.RoundToInt((at.y - PawGround.Lift) / net);
+                for (int y = cy - r; y <= cy + r; y++)
+                    for (int x = cx - r; x <= cx + r; x++)
+                        if (seen.Contains((x, y)) && (new Vector2(x, y) * net + Vector2.up * PawGround.Lift - at).magnitude <= reach - .05f) return;
+                far.Add($"{what} at {at}");
+            }
+            foreach (var door in PawMap.Doors) Near($"door {door.House} {door.Room}", door.At, 1.25f);
+            foreach (string who in PawPeople.All) for (int part = 0; part < 3; part++) Near($"{who} in part {part} of the day", PawPeople.Place(who, part).At, 2.1f);
+            foreach (var one in PawNeighbours.All) Near(one.Name, one.At, 2.1f);
+            foreach (string which in new[] { PawWalk.First, PawWalk.Second }) for (int i = 1; i <= PawWalk.Last(which); i++) Near($"print {which}{i}", PawWalk.PlaceOf(which, i) + Vector2.down * .5f, 1.4f);
+            foreach (var (name, at) in PawMap.Places) Near(name, at, 2.5f);
+            Near("Biscuit at the ninth bell", PawTale.AtTheNinth, 2.1f);
+            Assert.IsEmpty(far, string.Join("\n", far));
         }
 
         [Test]
@@ -171,6 +232,38 @@ namespace FantasyMerchant.Tests.Editor
                 if (name == "tally") foreach (var at in new[] { PawRooms.Register, PawRooms.Drawer }) Assert.IsTrue(Near(at, 1.2f), "tally " + at);
                 Assert.IsTrue(room.Cats.Any(cat => Near(cat.At, 1.5f)), name + ": no cat to stroke");
             }
+        }
+
+        /// <summary>A cat needs less room than the hero, who is half a step wide to every side. With that body one is put down inside the door, gets to what there is and out again.</summary>
+        [Test]
+        public void InEveryRoom_TheHeroGetsAboutWithTheirRealBody()
+        {
+            const float step = .1f, body = .51f;
+            var ring = Enumerable.Range(0, 32).Select(i => new Vector2(Mathf.Cos(i * Mathf.PI / 16f), Mathf.Sin(i * Mathf.PI / 16f)) * body).ToArray();
+            var shut = new List<string>();
+            foreach (var (name, room) in PawRooms.Houses)
+            {
+                bool Stands(Vector2 feet) => ring.All(off => room.Floor(feet + off, 0f));
+                Vector2 start = room.Inwards;
+                if (!Stands(start)) { shut.Add(name + ": whoever comes in is put down in something"); continue; }
+                var seen = new HashSet<(int, int)> { (0, 0) };
+                var open = new Queue<(int, int)>(seen);
+                while (open.Count > 0)
+                {
+                    var (x, y) = open.Dequeue();
+                    foreach (var next in new[] { (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1) }) if (!seen.Contains(next) && Stands(start + new Vector2(next.Item1, next.Item2) * step)) { seen.Add(next); open.Enqueue(next); }
+                }
+                void Near(Vector2 at, float reach, string what)                 // E measures from the middle of the hero, half a step above their feet
+                {
+                    float away = seen.Min(one => (start + new Vector2(one.Item1, one.Item2) * step + Vector2.up * .5f - at).magnitude);
+                    if (away > reach - .05f) shut.Add($"{name}: {what} is {away:0.00} away and answers within {reach}");
+                }
+                Near(room.Door, .8f, "the way out");
+                if (room.Closer is { } closer) Near(closer, 1.6f, "the thing to look at");
+                Near(room.Cats.OrderBy(cat => seen.Min(one => (start + new Vector2(one.Item1, one.Item2) * step + Vector2.up * .5f - cat.At).magnitude)).First().At, 1.6f, "the nearest cat");
+                if (name == "tally") { Near(PawRooms.Register, 1.8f, "the book"); Near(PawRooms.Drawer, 1.7f, "the drawer"); }
+            }
+            Assert.IsEmpty(shut, string.Join("; ", shut));
         }
 
         [Test]

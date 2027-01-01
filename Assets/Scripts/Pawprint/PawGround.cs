@@ -55,7 +55,7 @@ namespace FantasyMerchant.Pawprint
             }
         }
 
-        public static float Free(Vector2 at) => Mathf.Min(PawMap.Dry(at), PawMap.Wall(at)) - Hem;
+        public static float Free(Vector2 at) => Mathf.Min(PawMap.Room(at), PawMap.Wall(at)) - Hem;
 
         /// <summary>Whether somebody can stand here: on dry ground, not in the wall of the terrace, and not in anything that is hard.</summary>
         public static bool Open(Vector2 at, float margin = .35f)

@@ -44,14 +44,14 @@ def teacup(r, x, g, ramp, flower, who='sleep', k=1.0, solid_=True):
     if who: r.cat(x, g - h + 2 * k, who)
 
 
-def bigcake(r, x, g, tiers, seed=1, top='berry'):
-    """A cake of so many tiers: (half width, height, ramp)."""
+def bigcake(r, x, g, tiers, seed=1, top='berry', up=0):
+    """A cake of so many tiers: (half width, height, ramp). Where one passes close in front of it, what is hard lies so much further up."""
     y = g; ball(x, g - 2, tiers[0][0] + 9, 5, WHITE_, .2)
     for n, (w, h, ramp) in enumerate(tiers):
         for j in range(h):
             for i in range(-w, w + 1): u = i / w; put(x + i, y - j - 3 + round(3 * math.sqrt(1 - u * u)), ramp, .4 if abs(u) > .98 else 4.3 - (u + 1) * 1.1 - (.6 if j % 9 == 0 else 0))
         y -= h; face(x - w, y - 3, w * 2 + 1, 7, lambda a, e, w=w: None if math.hypot((a - w) / w, (e - 3) / 3.4) > 1 else tone(WHITE_, 4.6)); sw.drip(x, y, w, 3, sw.CREAM, seed + n, 2, 7, 9, 3); [sw.ball(x + q * w / 3.4, y + 1 + (3 - abs(q)) * .7, 2.6, c_) for q, c_ in zip(range(-3, 4), sw.CANDY)] if n else None
-    sw.ball(x, y - 6, 5, sw.BERRY); r.hard(x - tiers[0][0] - 6, g - 8, x + tiers[0][0] + 6, g + 1)
+    sw.ball(x, y - 6, 5, sw.BERRY); r.hard(x - tiers[0][0] - 6, g - 8 - up, x + tiers[0][0] + 6, g + 1 - up)
 
 
 def ginger(r, x, wide=70, high=70, seed=4):
@@ -96,13 +96,14 @@ def ices():
     # a sundae as high as the wall
     kit.d.polygon([(168, 46), (216, 46), (202, 88), (182, 88)], fill=tone(GLASS, 1)); kit.d.polygon([(171, 48), (213, 48), (200, 86), (184, 86)], fill=tone(ROSY, 3.4)); kit.d.polygon([(175, 60), (209, 60), (203, 78), (181, 78)], fill=tone(WHITE_, 4)); tube(188, 88, 8, 14, GLASS, .4); ball(192, 103, 20, 4, GLASS, .4); [ball(192 + a, 40 - e, 14, 12, c_, .4) for a, e, c_ in ((-13, 0, ROSY), (13, 0, MINTY), (0, 11, WHITE_))]; ball(192, 18, 5, 5, RED, .8); [ear(192 + q * 9, 22, 10, 11, SHINGLE['pink'], q) for q in (-1, 1)]; [o(192 + q * 5, 30, 1.6, 2, '2c1420') for q in (-1, 1)]; nose(192, 32, .7); r.hard(170, 90, 214, 108); r.light(192, 50, 110, .5)
     planked(96, 116, 192, 30, WHITEWOOD, 12, .2); timber(92, 112, 200, 6, ROSY, .7, True); face(104, 122, 176, 14, lambda a, e: tone(GLASS, .5) if a % 22 in (0, 21) or e in (0, 13) else tone((ROSY, MINTY, CUST, LILA, WHITE_, COCOA, SKYE, ROSY)[a // 22], 3.4 + (noise(a * .4, e * .5, 3) - .5) * 1.6 - e * .05)); r.hard(92, 118, 292, 147); cones(120, 104, (ROSY, MINTY, CUST), 10); r.cat(250, 112, 'sit')
-    [macaroon(r, x, 176, 26, c_) for x, c_ in ((132, ROSY), (192, MINTY), (252, CUST))]; nest_(r, 50, 142, SKYE, 'sleep'); nest_(r, 334, 142, ROSE, 'sleep'); low_table(r, 48, 186, 54, 18, BLUE, lambda y: cones(34, y - 7, (WHITE_, ROSY, SKYE), 14)); low_table(r, 336, 186, 54, 18, BLUE, lambda y: cones(322, y - 7, (LILA, CUST, MINTY), 14)); r.lanterns(74, 146, 238, 310, reach=104, k=.5); r.closer(192, 154); r.close()
+    [(macaroon(r, x, 176, 26, c_, False), r.hard(x - 13, 161, x + 13, 169)) for x, c_ in ((132, ROSY), (192, MINTY), (252, CUST))]; nest_(r, 50, 142, SKYE, 'sleep'); nest_(r, 334, 142, ROSE, 'sleep'); low_table(r, 48, 186, 54, 18, BLUE, lambda y: cones(34, y - 7, (WHITE_, ROSY, SKYE), 14)); low_table(r, 336, 186, 54, 18, BLUE, lambda y: cones(322, y - 7, (LILA, CUST, MINTY), 14)); r.lanterns(74, 146, 238, 310, reach=104, k=.5); r.closer(192, 154); r.close()
+    r.hard_[1] = (100, 118, 284, 147)                                            # painted as it is, but one gets past both of its ends
 
 
 def cake_():
     """The layer cake: a party that has been going on since somebody was born."""
     r = Inside('cake', .54, (.52, .58, .62), (1.10, 1.02, .90), REDWOOD); framed(SIDE, W - SIDE, 9, 62, 'mint', (14, 140, 244, 370)); panels(ROSY); [catpane(x, 38, 17, 'sea', ROSE, x) for x in (78, 306)]; icing(seed=11); ginger(r, 192, 66, 66, 6); boarded(SIDE, W - SIDE, TOP, LOW, PINE, 13, 9, .3)
-    garland(SIDE + 4, 150, 10, 8, (RED, GOLD, TEAL, ROSE, BLUE), 11); garland(234, W - SIDE - 4, 10, 8, (BLUE, ROSE, TEAL, GOLD, RED), 11); rug(192, 164, 170, 66, TEAL, WHITE_, 'paw', True); bigcake(r, 192, 172, ((40, 17, MINTY), (30, 16, ROSY), (20, 14, WHITE_), (10, 11, ROSY)), 5); r.light(192, 130, 120, .5); [(b(192 + a, 108 - abs(a) // 3, 2, 7, 'fffaf0'), o(192.5 + a, 106 - abs(a) // 3, 1.4, 2.2, 'ffd860'), lamp(192 + a, 106 - abs(a) // 3, 20)) for a in (-7, 7)]
+    garland(SIDE + 4, 150, 10, 8, (RED, GOLD, TEAL, ROSE, BLUE), 11); garland(234, W - SIDE - 4, 10, 8, (BLUE, ROSE, TEAL, GOLD, RED), 11); rug(192, 164, 170, 66, TEAL, WHITE_, 'paw', True); bigcake(r, 192, 172, ((40, 17, MINTY), (30, 16, ROSY), (20, 14, WHITE_), (10, 11, ROSY)), 5, up=4); r.light(192, 130, 120, .5); [(b(192 + a, 108 - abs(a) // 3, 2, 7, 'fffaf0'), o(192.5 + a, 106 - abs(a) // 3, 1.4, 2.2, 'ffd860'), lamp(192 + a, 106 - abs(a) // 3, 20)) for a in (-7, 7)]
     [macaroon(r, x, y, 26, c_, who=h) for x, y, c_, h in ((124, 158, ROSY, 'sit'), (260, 158, CUST, 'sit'))]; nest_(r, 60, 142, ROSE, 'sleep', 1.1); nest_(r, 324, 142, TEAL, 'sleep', 1.1); [(gift(x, y, random.Random(x)), 0) for x, y in ((22, 192), (34, 194), (28, 184), (340, 193), (352, 190), (346, 182))]; r.hard(20, 184, 46, 196); r.hard(338, 184, 364, 196); cupboard(r, 18, 36, 48, ('cake', 'cupcake'), 4, WHITEWOOD, 2); cupboard(r, 330, 36, 48, ('cake', 'jar'), 7, WHITEWOOD, 2); r.cat(84, 184, 'groom'); r.lanterns(118, 266, reach=112); r.closer(192, 180); r.close()
 
 
@@ -116,7 +117,7 @@ def eclair_():
 def flan():
     """The pudding: in its middle a warm bath of caramel. Nobody has ever washed in it."""
     r = Inside('flan', .52, (.58, .50, .56), (1.12, 1.02, .84), OAK); coat_(CUST, 'dot', WHITE_); panels(CARA, sw.CARAMEL); catpane(192, 36, 21, 'hill', ORANGE, 4); icing(CARA, seed=7, high=18); flagged(SIDE, W - SIDE, TOP, LOW, ['7a4a1c', '9c6a2c', 'c08c44', 'dcac60', 'f0cc84', 'fce8b4'], 24, 5)
-    face(116, 112, 152, 66, lambda a, e: None if math.hypot((a - 75.5) / 76, (e - 32.5) / 33) > 1 else tone(CUST, 4.6 - e * .03 - (1.6 if a % 19 == 0 else 0)) if math.hypot((a - 75.5) / 76, (e - 32.5) / 33) > .84 else tone(CARA, 1.2) if math.hypot((a - 75.5) / 76, (e - 32.5) / 33) > .81 else tone(CARA, 3.3 + (1.3 if noise(a * .10, e * .5, 6) > .64 else 0) - e * .012)); [seam([(166 + i * 16, 128 - i % 2 * 3), (168 + i * 16, 118 - i % 2 * 3), (165 + i * 16, 108)], WHITE_, 4) for i in range(4)]; r.hard(118, 118, 266, 176); r.light(192, 142, 120, .5)
+    face(116, 112, 152, 66, lambda a, e: None if math.hypot((a - 75.5) / 76, (e - 32.5) / 33) > 1 else tone(CUST, 4.6 - e * .03 - (1.6 if a % 19 == 0 else 0)) if math.hypot((a - 75.5) / 76, (e - 32.5) / 33) > .84 else tone(CARA, 1.2) if math.hypot((a - 75.5) / 76, (e - 32.5) / 33) > .81 else tone(CARA, 3.3 + (1.3 if noise(a * .10, e * .5, 6) > .64 else 0) - e * .012)); [seam([(166 + i * 16, 128 - i % 2 * 3), (168 + i * 16, 118 - i % 2 * 3), (165 + i * 16, 108)], WHITE_, 4) for i in range(4)]; r.hard(118, 118, 266, 169); r.light(192, 142, 120, .5)
     [guest_(who, x, y) for who, x, y in (('s2', 158, 146), ('s9', 222, 150))]; ball(192, 160, 9, 4, CUST, .6); ball(192, 156, 6, 3, CARA, .6); sw.ball(192, 151, 2.4, sw.BERRY)
     [(cushion(x - 26, 128, 52, 22, c_, .2, True), cushion(x - 13, 124, 26, 9, LINEN, .4), r.hard(x - 26, 134, x + 26, 151), r.cat(x, 140, 'sleep')) for x, c_ in ((62, GOLD), (322, ORANGE))]; cupboard(r, 20, 50, 58, ('cloths', 'jar'), 5, OAK, 3); cupboard(r, 314, 50, 58, ('jar', 'cloths'), 8, OAK, 3); [leaves(x, 96, 11, 13, 60, GREEN, x, (GOLD,)) or tube(x - 8, 98, 16, 14, COPPER, .2) or r.hard(x - 9, 100, x + 9, 113) for x in (112, 272)]; yarnbasket(r, 40, 192); bowl(334, 192, ORANGE); bowl(354, 194, GOLD, STRAW); r.hard(326, 186, 362, 195); r.cat(286, 188, 'sit'); r.lanterns(124, 260, reach=118); r.closer(192, 184); r.close()
 
@@ -133,7 +134,7 @@ def tea():
     timber(SIDE, 0, W - SIDE * 2, 8, BRASS, .4, True); [kit.d.arc((x, 4, x + 16, 14), 0, 180, fill=tone(BRASS, 3.6), width=1) for x in range(SIDE, W - SIDE, 16)]; wainscot(SIDE, W - SIDE, 60, TOP, WHITEWOOD); timber(SIDE, 58, W - SIDE * 2, 3, BRASS, .5, True); checked(SIDE, W - SIDE, TOP, LOW, WHITE_, LILA, 20, 2, .1)
     # a stove with a kettle on it that is the little sister of the house
     ginger(r, 192, 78, 46, 3); ball(192, 32, 21, 15, china, .4, gloss=True); [ear(192 + q * 11, 22, 11, 12, china, q) for q in (-1, 1)]; ball(192, 15, 3, 3, BRASS, .8); kit.d.arc((206, 22, 226, 42), 270, 450, fill=tone(china, 1), width=5); kit.d.arc((207, 23, 225, 41), 270, 450, fill=tone(china, 4), width=2); seam([(172, 34), (160, 26), (157, 20)], china, .6, 7); seam([(172, 34), (160, 26), (157, 20)], china, 4.2, 4); [kit.d.arc((192 + q * 8 - 4, 27, 192 + q * 8 + 4, 34), 10, 170, fill='#2c1420', width=2) for q in (-1, 1)]; nose(192, 34, .8); [seam([(155 + a, 14), (157 + a, 9), (154 + a, 3)], WHITE_, 5) for a in (-3, 3)]
-    teacup(r, 78, 150, china, sw.PINKC); teacup(r, 306, 150, china, sw.LILAC); teacup(r, 192, 170, MINTY, sw.PINKC, 'sleep', 1.25)
+    teacup(r, 78, 150, china, sw.PINKC); teacup(r, 306, 150, china, sw.LILAC); teacup(r, 192, 170, MINTY, sw.PINKC, 'sleep', 1.25, False); r.hard(170, 156, 214, 169)
     [(planked(x - 8, 184 - q, 16, 12, WHITE_, 20, .4), 0) for x, q in ((36, 0), (54, 0), (45, 12), (332, 0), (350, 0))]; r.hard(28, 184, 62, 197); r.hard(324, 184, 358, 197); cupboard(r, 18, 40, 52, ('mug', 'jar', 'cake'), 3, WHITEWOOD, 3); cupboard(r, 326, 40, 52, ('jar', 'mug', 'cupcake'), 9, WHITEWOOD, 3); macaroon(r, 132, 192, 26, ROSY, who='sit'); macaroon(r, 252, 192, 26, CUST); r.cat(110, 116, 'groom'); r.lanterns(108, 276, reach=116); r.light(192, 150, 150, .36); r.closer(192, 98); r.close()
 
 
