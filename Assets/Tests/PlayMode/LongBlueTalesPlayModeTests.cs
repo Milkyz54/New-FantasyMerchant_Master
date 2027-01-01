@@ -236,7 +236,7 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.AreEqual(SeaFavour.Whole, Log.favour, "the hour runs while nobody fishes");
             yield return Until(() => !ink.Present, "Ink on his way", 40f);
             var spot = voyage.Fishing.GetComponent<FishingSpot>();
-            ZoneSceneTeleport.ApplyToPlayer(PlayerStats.Instance.gameObject, voyage.Fishing.transform.position);
+            ZoneSceneTeleport.ApplyToPlayer(PlayerStats.Instance.gameObject, HeroRoom.Near(voyage.Fishing.transform.position));
             yield return Until(() => spot.ShouldShowFishingPrompt, "F at the rail", 10f);
             Assert.IsTrue(FishingAction.TryStartLakeCast(spot, out string why), why);
             yield return Until(() => FishingLakePlaySession.LineInWater, "the line in the water", 10f);
@@ -275,7 +275,7 @@ namespace FantasyMerchant.Tests.PlayMode
             var voyage = SeaVoyage.Live;
             var fleet = voyage.Fleet;
             var spot = voyage.Fishing.GetComponent<FishingSpot>();
-            ZoneSceneTeleport.ApplyToPlayer(PlayerStats.Instance.gameObject, voyage.Fishing.transform.position);
+            ZoneSceneTeleport.ApplyToPlayer(PlayerStats.Instance.gameObject, HeroRoom.Near(voyage.Fishing.transform.position));
             yield return Until(() => spot.ShouldShowFishingPrompt, "F at the rail", 10f);
             Assert.IsTrue(FishingAction.TryStartLakeCast(spot, out string why), why);
             Assert.AreEqual(4, Bag.CountItem(Hero, FishingBaitUseBridge.BasicBaitId));

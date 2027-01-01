@@ -57,6 +57,13 @@ namespace FantasyMerchant.Map
             FantasyMerchant.Farm.SceneryGather.Tend(transform, area);
         }
 
+        // Before anybody takes a step: a hero who comes home to where they have built must not be stopped by a tree that gave way long ago.
+        private void Start()
+        {
+            Physics2D.SyncTransforms();
+            MakeRoom(planted.Count);
+        }
+
         private void Update()
         {
             MakeRoom(Mathf.CeilToInt(planted.Count * Time.unscaledDeltaTime / RecheckSeconds));

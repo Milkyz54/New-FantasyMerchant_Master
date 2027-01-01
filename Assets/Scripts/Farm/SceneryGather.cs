@@ -91,6 +91,9 @@ namespace FantasyMerchant.Farm
                 list.Add(thing);
             }
             seenDay = int.MinValue;
+            // Out of the way at once, and not only after the first look around: whoever comes back to where a rock was must not be set down in it.
+            foreach (Thing thing in things)
+                if (FarmGatherDepletionStore.TryGetDepletedDay(Book, Page(thing), out _)) Show(thing, false);
         }
 
         /// <summary>For what stands in a gap the hero does not fit into: it is reached for from <paramref name="spot"/>, a step in front.</summary>

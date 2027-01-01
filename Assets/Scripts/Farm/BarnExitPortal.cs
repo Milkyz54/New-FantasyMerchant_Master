@@ -99,6 +99,9 @@ namespace FantasyMerchant.Farm
             {
                 playerGo.transform.position = s_pendingReturnWorld;
             }
+
+            // They stood here when they went in, so nothing that seems to be in the way now sends them elsewhere.
+            PlayerPositionMovementClampSafeSyncBridge.Sync(playerGo, s_pendingReturnWorld);
         }
 
         private bool IsPlayerCollider(Collider2D other)

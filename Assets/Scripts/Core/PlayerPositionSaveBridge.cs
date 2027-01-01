@@ -26,6 +26,10 @@ namespace FantasyMerchant.Core
             public float mainReturnX;
             public float mainReturnY;
             public float mainReturnZ;
+            /// <summary>For a save made inside a shop, the door one came in by: 1 the street of the city, 2 the shore of the lake, 0 not known.</summary>
+            public int shopDoor;
+            public float shopDoorX;
+            public float shopDoorY;
         }
 
         public static void CaptureAndSave()
@@ -62,6 +66,14 @@ namespace FantasyMerchant.Core
                 root.mainReturnX = mainReturn.x;
                 root.mainReturnY = mainReturn.y;
                 root.mainReturnZ = mainReturn.z;
+            }
+
+            if (ShopInteriorRegistry.IsShopInteriorScene(active.name) && (LakeShopNavContext.IsFromLake || ShopNavContext.HasReturn))
+            {
+                Vector3 door = LakeShopNavContext.IsFromLake ? LakeShopNavContext.LakeReturnWorldPosition : ShopNavContext.CityReturnWorldPosition;
+                root.shopDoor = LakeShopNavContext.IsFromLake ? 2 : 1;
+                root.shopDoorX = door.x;
+                root.shopDoorY = door.y;
             }
 
             string json = JsonUtility.ToJson(root);
@@ -109,6 +121,27 @@ namespace FantasyMerchant.Core
             mainReturnPosition = new Vector3(root.mainReturnX, root.mainReturnY, root.mainReturnZ);
             mainReturnPosition.z = 0f;
             return true;
+        }
+
+        /// <summary>A game closed inside a shop has forgotten the door; told of it before the shop loads, its way out leads there again.</summary>
+        public static void RecallShopDoor(string sceneName)
+        {
+            if (!ShopInteriorRegistry.IsShopInteriorScene(sceneName) || LakeShopNavContext.IsFromLake || ShopNavContext.HasReturn
+                || !TryLoad(out string savedIn, out _, out _, out _) || !string.Equals(savedIn, sceneName, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            SaveRootV1 root = JsonUtility.FromJson<SaveRootV1>(PlayerPrefs.GetString(PlayerPrefsKey));
+            Vector3 door = new Vector3(root.shopDoorX, root.shopDoorY, 0f);
+            if (root.shopDoor == 1)
+            {
+                ShopNavContext.SetEntering(door);
+            }
+            else if (root.shopDoor == 2)
+            {
+                LakeShopNavContext.SetEnteringFromLake(door);
+            }
         }
 
         public static bool IsSceneInBuildSettings(string sceneName)

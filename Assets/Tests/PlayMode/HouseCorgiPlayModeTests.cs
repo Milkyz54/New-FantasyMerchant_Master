@@ -77,6 +77,28 @@ namespace FantasyMerchant.Tests.PlayMode
             return false;
         }
 
+        /// <summary>The spot it is going to may be the very one the hero stands on. It comes up to them, stops there and goes on with its day.</summary>
+        [UnityTest]
+        public IEnumerator WhereTheHeroStands_ItStopsBesideThem()
+        {
+            Set(9);
+            yield return Enter();
+            var corgi = Object.FindFirstObjectByType<HouseCorgi>();
+            Assert.IsNotNull(corgi, "nobody is home");
+            corgi.StopAllCoroutines();
+            Vector2 feet = (Vector2)PlayerStats.Instance.transform.position + WorldBodies.HeroFeet;
+            bool there = false;
+            corgi.StartCoroutine(Come());
+            yield return Until(() => there, 20f, "it treads beside the hero and never stops");
+            Assert.Less(Vector2.Distance(corgi.transform.position, feet), 1.1f, "it stopped somewhere else");
+
+            IEnumerator Come()
+            {
+                yield return (IEnumerator)typeof(HouseCorgi).GetMethod("Go", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(corgi, new object[] { feet, 3.1f });
+                there = true;
+            }
+        }
+
         [UnityTest]
         [Timeout(170000)]
         public IEnumerator Corgi_LivesItsDay_AndLovesAStroke()

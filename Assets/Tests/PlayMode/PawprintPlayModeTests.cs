@@ -139,7 +139,7 @@ namespace FantasyMerchant.Tests.PlayMode
 
         // ---- somebody who plays ------------------------------------------------------------------------------------------------------------
 
-        private static void Stand(Vector2 feet) => ZoneSceneTeleport.ApplyToPlayer(PlayerStats.Instance.gameObject, feet - WorldBodies.HeroFeet);
+        private static void Stand(Vector2 feet) => ZoneSceneTeleport.ApplyToPlayer(PlayerStats.Instance.gameObject, HeroRoom.Near(feet - WorldBodies.HeroFeet));
 
         /// <summary>What the E key does here and now: the game's own choice among everything near the hero.</summary>
         private static string PressE(string only)
@@ -164,10 +164,24 @@ namespace FantasyMerchant.Tests.PlayMode
                     "near " + string.Join(" ", Object.FindObjectsByType<SeaSpot>(FindObjectsSortMode.None).Where(one => one.Near).Select(one => one.name)));
         }
 
-        private static Vector2 Free(Vector2 at)
+        /// <summary>Beside somebody: where the hero has room and E is for them, not for a door or for whoever else is there.</summary>
+        private static Vector2 Free(Vector2 at, SeaSpot whose = null)
         {
-            foreach (var step in new Vector2[] { new(0f, -.9f), new(.9f, -.4f), new(-.9f, -.4f), new(1.2f, .3f), new(-1.2f, .3f), new(0f, 1f) }) if (PawLand.Own.Open(at + step, .3f)) return at + step;
+            bool Good(Vector2 step) => HeroRoom.Fits(at + step - WorldBodies.HeroFeet) && (!whose || HeroRoom.Answers(whose, at + step - WorldBodies.HeroFeet));
+            foreach (var step in new Vector2[] { new(0f, -.9f), new(.9f, -.4f), new(-.9f, -.4f), new(1.2f, .3f), new(-1.2f, .3f), new(0f, 1f) }) if (Good(step)) return at + step;
+            for (int i = 0; i < 48; i++)
+            {
+                float turn = (i % 16 - 4) * Mathf.PI / 8f, far = .8f + i / 16 * .4f;
+                var step = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * far + WorldBodies.HeroFeet;
+                if (Good(step)) return at + step;
+            }
             return at + new Vector2(0f, -.9f);
+        }
+
+        /// <summary>To somebody who stands, and round to their other side when E is for somebody or something else there.</summary>
+        private static void Beside(TownFolk one)
+        {
+            if (!one.Moves && (Vector2.Distance(Hero, one.At) > 1.6f || SeaNow.Free && !one.Spot.Near)) Stand(Free(one.At, one.Spot));
         }
 
         private static IEnumerator TalkTo(string who)
@@ -178,7 +192,7 @@ namespace FantasyMerchant.Tests.PlayMode
             while (!one.Picture.enabled || !one.Spot.Near)
             {
                 if (!one.Picture.enabled) break;                                    // asleep somewhere high: E is for the place below
-                if (!one.Moves && Vector2.Distance(Hero, one.At) > 1.6f) Stand(Free(one.At));
+                Beside(one);
                 Assert.Less(Time.realtimeSinceStartup - from, 20f, $"{who} cannot be talked to: at {one.At} of {one.Home}, on the way {one.Moves}, hero {Hero}, chapter {Log.chapter}, task {PawStory.Now(Log)}");
                 yield return null;
             }
@@ -235,7 +249,11 @@ namespace FantasyMerchant.Tests.PlayMode
             }
         }
 
-        // Whoever walks as a shadow or in a dream goes to what glows, and presses E there.
+        private static readonly Queue<Vector2> corners = new();
+        private static (PawWalker Who, Vector2 Goal, Vector2 At) led;
+
+        // Whoever walks as a shadow or in a dream goes to what glows, and presses E there. They keep to the way they chose: looked for anew at every step, it can lead to and fro
+        // between two places for ever.
         private static void Follow(PawWalker walker)
         {
             if (walker.Dreams && PawDreamPlayer.Push(walker)) return;
@@ -243,10 +261,15 @@ namespace FantasyMerchant.Tests.PlayMode
             if (open.Count == 0) return;
             var goal = open[0];
             if (walker.Near == goal) { walker.Press(); return; }
-            var way = PawLand.Own.Ways.Find(walker.At, goal.At);
-            Vector2 next = way.FirstOrDefault(one => (one - walker.At).sqrMagnitude > .04f);
-            if (next == default) next = goal.At;
-            walker.Walk(1f / 30f, (next - walker.At).normalized);
+            float gone = (led.At - walker.At).sqrMagnitude;
+            if (led.Who != walker || led.Goal != goal.At || gone < 1e-6f || gone > 1f || corners.Count == 0)      // something else to go to, no farther this way, or put down elsewhere
+            {
+                corners.Clear();
+                foreach (var one in PawLand.Own.Ways.Find(walker.At, goal.At)) corners.Enqueue(one);
+            }
+            while (corners.Count > 1 && (corners.Peek() - walker.At).sqrMagnitude < .05f) corners.Dequeue();
+            led = (walker, goal.At, walker.At);
+            walker.Walk(1f / 30f, (corners.Peek() - walker.At).normalized);
         }
 
         private static void NobodyInAWall()
@@ -309,7 +332,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 Assert.AreEqual(door.Room, Town.Room.Name);
                 Assert.IsTrue(Town.Room.View.Contains(Hero), door.Room);
                 Assert.IsTrue(Camera.main.transform.position.y > 60f, "the eye stayed in the street");
-                yield return Use("WayOut_" + door.Room, Town.Room.Door);
+                yield return Use("WayOut_" + door.Room, Town.Room.Door + Vector2.up * .15f);         // as far down as the wall lets one walk
                 yield return Until(() => Town.Room == null && !Town.Telling && SeaNow.Free, "the street before " + door.Room, 15f);
                 Assert.Less(Vector2.Distance(Hero, door.At), 1.2f, door.Room);
                 Assert.IsTrue(PawGround.Open(Hero, .1f), $"in a wall before {door.Room} at {Hero}");
@@ -329,7 +352,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 var folk = GameObject.Find("Folk_" + one.Id).GetComponent<TownFolk>();
                 yield return Until(() =>
                 {
-                    if (!folk.Moves && Vector2.Distance(Hero, folk.At) > 1.6f) Stand(Free(folk.At));
+                    Beside(folk);
                     return folk.Spot.Near;
                 }, one.Name, 20f);
                 Assert.AreEqual("Folk_" + one.Id, PressE("Folk_" + one.Id), one.Name);

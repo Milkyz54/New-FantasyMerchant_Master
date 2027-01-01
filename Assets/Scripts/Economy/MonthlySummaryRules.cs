@@ -19,6 +19,7 @@ namespace FantasyMerchant.Economy
     }
 
     /// <summary>Running totals for a 30-day GameClock month.</summary>
+    [System.Serializable]
     public struct MonthlyTotals
     {
         public int DaysRecorded;

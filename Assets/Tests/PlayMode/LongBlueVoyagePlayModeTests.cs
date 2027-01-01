@@ -107,7 +107,7 @@ namespace FantasyMerchant.Tests.PlayMode
 
         private static bool KeysBelongToAScene => OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys;
 
-        private static void Stand(Vector2 at) => ZoneSceneTeleport.ApplyToPlayer(PlayerStats.Instance.gameObject, at);
+        private static void Stand(Vector2 at) => ZoneSceneTeleport.ApplyToPlayer(PlayerStats.Instance.gameObject, HeroRoom.Near(at));
 
         private static IEnumerator Seconds(float s)
         {

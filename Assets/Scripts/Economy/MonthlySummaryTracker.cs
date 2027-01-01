@@ -37,6 +37,15 @@ namespace FantasyMerchant.Economy
         }
 
         /// <summary>
+        /// The month as far as the save has it. Saves from before hold nothing of it and their month counts from here on, as it always did.
+        /// </summary>
+        public static void RestoreFromSave(MonthlyTotals soFar, int lastDay)
+        {
+            s_totals = soFar;
+            s_lastCapturedDayNumber = lastDay > 0 ? lastDay : -1;
+        }
+
+        /// <summary>
         /// Adds a day. The daily panel can be shown twice for the same day — it says so itself — so a
         /// repeat of the day already captured is ignored rather than counted twice.
         /// </summary>

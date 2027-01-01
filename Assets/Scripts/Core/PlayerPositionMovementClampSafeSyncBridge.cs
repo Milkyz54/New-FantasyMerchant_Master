@@ -23,5 +23,36 @@ namespace FantasyMerchant.Core
                 player.GetComponent<WorldMovementPlayerFixedClampBridge>();
             fixedClamp?.SyncSafePosition(safe);
         }
+
+        /// <summary>
+        /// For a hero who is set down somewhere, above all at a door. Somebody walking past that very spot would send them back to where the
+        /// clamps saw them last, which in a scene just opened is the middle of the map. A spot inside a wall or off the map stays the clamps' to put right.
+        /// </summary>
+        public static void SyncUnlessWalled(GameObject player, Vector3 worldPosition)
+        {
+            if (player == null)
+            {
+                return;
+            }
+
+            float radius = WorldMovementBlockingRules.ResolveBodyRadius(
+                player.GetComponent<Rigidbody2D>(), player.GetComponent<Collider2D>());
+            if (WorldMovementPlayAreaBoundsRules.IsOutsidePlayArea(worldPosition, radius)
+                || LakeBridgeWalkableRules.BlocksHeroMovement(worldPosition))
+            {
+                return;
+            }
+
+            foreach (Collider2D hit in Physics2D.OverlapCircleAll(worldPosition, radius))
+            {
+                if (!hit.isTrigger && WorldMovementTagBlockingRules.HasSolidTag(hit.transform)
+                    && !WorldMovementActorRootRules.TryResolveActorRoot(hit, out _))
+                {
+                    return;
+                }
+            }
+
+            Sync(player, worldPosition);
+        }
     }
 }

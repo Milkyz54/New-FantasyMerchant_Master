@@ -194,7 +194,7 @@ namespace FantasyMerchant.Plumhollow
             new("meian", 0f, 17f, .6f), new("luo", -3.4f, -22f), new("ruo", -15f, -32.1f), new("yin", 14.8f, -32.1f), new("shen", 12f, -10.2f, 1f), new("shuang", -20.4f, -22.2f), new("ren", -40f, 15.6f, .8f), new("ming", -6f, -13.6f, .6f),
             new("fan", -8.4f, -13.4f, .6f), new("fei", 6.2f, -13.2f, .6f),
             new("c1", 2f, -5.8f, 3f, true), new("c2", -13.4f, -8.4f, 3f, true), new("c6", 23.6f, -9f, 3f, true), new("c7", -1.4f, 2f, 3f, true), new("c9", 1.2f, -17.4f, 3f, true), new("c10", 13.4f, -12.4f, 2f, true),
-            new("c11", 12.6f, -16.8f, 2f, true), new("c12", -18.6f, 7.2f, 4f, true), new("c14", 14.4f, 7.2f, 4f, true), new("c15", 6f, -32.8f, 3f), new("c16", -12.6f, -9.6f, 2f, true),
+            new("c11", 16f, -16.8f, 2f, true), new("c12", -18.6f, 7.2f, 4f, true), new("c14", 14.4f, 7.2f, 4f, true), new("c15", 6f, -32.8f, 3f), new("c16", -12.6f, -9.6f, 2f, true),
         };
     }
 

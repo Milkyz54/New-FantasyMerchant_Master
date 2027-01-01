@@ -406,7 +406,9 @@ namespace FantasyMerchant.House
             float stuck = 0f;
             while (((Vector2)transform.position - to).sqrMagnitude > .004f && stuck < .25f)
             {
-                Vector2 from = transform.position, next = WorldBodies.RoundHero(half, from, Vector2.MoveTowards(from, to, pace * Time.deltaTime), to);
+                Vector2 from = transform.position, step = Vector2.MoveTowards(from, to, pace * Time.deltaTime), next = WorldBodies.RoundHero(half, from, step, to);
+                // The hero stands on the very spot it was going to: beside them is near enough, or it would tread there for as long as they stay.
+                bool taken = next != step && WorldBodies.WalksIntoHero(from, to, half);
                 if (Mathf.Abs(to.x - from.x) > .05f) picture.flipX = to.x < from.x;
                 if (Shut(next))
                 {
@@ -416,7 +418,7 @@ namespace FantasyMerchant.House
                 }
 
                 bool Shut(Vector2 spot) => Blocked(spot) && !Blocked(from) || WorldBodies.WalksIntoHero(from, spot, half);
-                stuck = (next - from).sqrMagnitude < 1e-7f && Time.deltaTime > 0f ? stuck + Time.deltaTime : 0f;
+                stuck = (taken || (next - from).sqrMagnitude < 1e-7f) && Time.deltaTime > 0f ? stuck + Time.deltaTime : 0f;
                 transform.position = next;
                 yield return null;
             }

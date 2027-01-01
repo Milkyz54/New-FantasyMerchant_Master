@@ -40,7 +40,9 @@ namespace FantasyMerchant.Core
             s_framesLeft = 0;
         }
 
-        public static bool HasPendingRestore => s_hasPending && s_framesLeft > 0;
+        /// <summary>Only Main holds the hero in place. Whoever has left it before the frames were up meets the walls of where they are now.</summary>
+        public static bool HasPendingRestore => s_hasPending && s_framesLeft > 0
+            && string.Equals(SceneManager.GetActiveScene().name, CityNavContext.MainSceneName, System.StringComparison.OrdinalIgnoreCase);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetForPlayMode()

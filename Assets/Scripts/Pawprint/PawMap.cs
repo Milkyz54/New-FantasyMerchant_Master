@@ -169,7 +169,7 @@ namespace FantasyMerchant.Pawprint
             // trees
             new("pt_tree0", -29f, 5.4f), new("pt_tree0", -26.9f, 21f), new("pt_tree0", -1.4f, 33f), new("pt_tree0", 11.4f, 31.8f), new("pt_tree1", -12f, 34f), new("pt_tree1", 4.8f, 32.7f), new("pt_tree1", -19.6f, 29.2f), new("pt_tree1", -13f, -12.4f), new("pt_tree2", -33.4f, 8.2f), new("pt_tree2", 22.4f, 28.4f), new("pt_tree2", -14.6f, -14f), new("pt_tree3", -17.9f, 29.6f), new("pt_tree3", 8.4f, 32.6f), new("pt_tree4", -28.6f, 18.9f), new("pt_tree4", -20.2f, -22.7f),
             new("pt_willow", -6.7f, 17.4f), new("pt_willow", 9.6f, 24.6f), new("pt_willow", -13.8f, 8.2f), new("pt_birch", -2.8f, 28.8f), new("pt_birch", 3.6f, 30.6f), new("pt_birch", -31.6f, -12.6f), new("pt_pine0", -21.6f, 28.9f), new("pt_pine0", 13.9f, 31.2f), new("pt_pine0", -33.6f, -11.4f), new("pt_pine1", -19.4f, 30.6f), new("pt_pine1", 15.6f, 30.4f), new("pt_pine1", 22.6f, 27f), new("pt_fishtree", -20.6f, 27.3f), new("pt_fishtree", -33.6f, 4.3f), new("pt_fishtree", 10f, 29.6f),
-            new("pt_clip0", -30.1f, 13.3f), new("pt_clip0", -15.8f, 20.4f), new("pt_clip0", -2.6f, 24f), new("pt_clip0", 10f, 28.2f), new("pt_clip0", -24.9f, -11f), new("pt_clip1", -9f, 25.8f), new("pt_clip1", 3.9f, 26.9f), new("pt_clip1", 21.6f, 22.9f), new("pt_clip1", -20f, -10.6f), new("pt_topcat", -33.6f, 0.6f), new("pt_topcat", -33.2f, 13.6f), new("pt_topcat", -17.1f, 2.3f), new("pt_topcat", 27.6f, 22.4f), new("pt_topfish", -12.2f, 16.4f), new("pt_topfish", -1.2f, 21.6f),
+            new("pt_clip0", -30.1f, 13.3f), new("pt_clip0", -15.8f, 20.4f), new("pt_clip0", -2.6f, 24f), new("pt_clip0", 10f, 28.2f), new("pt_clip0", -24.9f, -11f), new("pt_clip1", -9f, 25.8f), new("pt_clip1", 3.9f, 26.9f), new("pt_clip1", 21.6f, 22.4f), new("pt_clip1", -20f, -10.6f), new("pt_topcat", -33.6f, 0.6f), new("pt_topcat", -33.2f, 13.6f), new("pt_topcat", -17.1f, 2.3f), new("pt_topcat", 27.6f, 22.4f), new("pt_topfish", -12.2f, 16.4f), new("pt_topfish", -1.2f, 21.6f),
             // what grows low
             new("pp_catnip", -29.9f, -2.3f), new("pp_catnip", -24.6f, 21.2f), new("pp_catnip", -13.2f, -24.9f), new("pp_catnip", 8.8f, 28.8f), new("pp_catnip", 20.6f, 24.9f), new("pp_tansy", 20.8f, -28.4f), new("pp_tansy", -26.6f, 1.5f), new("pp_tansy", -18f, 1.2f), new("pt_box0", -27.4f, 1.8f), new("pt_box0", -12.2f, 19.6f), new("pt_box0", 2.2f, 26.6f), new("pt_box1", -17.6f, 2f), new("pt_box1", 8.7f, 28.8f), new("pt_box1", -32.4f, -2.8f), new("pt_box2", -22.6f, 17.4f), new("pt_box2", -3.6f, 24.8f), new("pt_box2", 26f, 23.9f),
             new("pp_hydra0", -26.6f, 9.1f), new("pp_hydra0", -31.8f, 14.9f), new("pp_hydra0", -7.8f, 23.9f), new("pp_hydra0", -9.8f, -23.6f), new("pp_hydra0", -20.2f, -21.9f), new("pp_hydra1", -18.8f, 9f), new("pp_hydra1", -16.2f, 17.3f), new("pp_hydra1", -1.6f, 26.4f), new("pp_hydra1", -5.4f, -25.4f), new("pp_hydra1", 11.4f, 28.4f), new("pp_hydra2", -33.8f, 7f), new("pp_hydra2", -18.4f, 18.2f), new("pp_hydra2", 4.9f, 28.4f), new("pp_hydra2", -14.8f, -20.9f), new("pp_hydra2", -26.4f, -20.9f),
@@ -242,10 +242,14 @@ namespace FantasyMerchant.Pawprint
             return most;
         }
 
-        private static float Boards(Vector2 at)
+        private static float Boards(Vector2 at, float give = 0f)
         {
             float most = -99f;
-            foreach (var one in Decks) most = Mathf.Max(most, Tube(at, new Vector2(one[0], one[1]), new Vector2(one[2], one[3]), one[4]));
+            for (int i = 0; i < Decks.Length; i++)
+            {
+                var one = Decks[i];
+                most = Mathf.Max(most, Tube(at, new Vector2(one[0], one[1]), new Vector2(one[2], one[3]), one[4] + (i < Piers ? 0f : give)));
+            }
             return most;
         }
 
@@ -263,6 +267,13 @@ namespace FantasyMerchant.Pawprint
 
         /// <summary>How far it is to the water; below 0 one stands in it.</summary>
         public static float Dry(Vector2 at) => Mathf.Max(Shore(at), Boards(at));
+
+        /// <summary>
+        /// How far it is to where feet have to stop: the water, or the rail of a bridge. The bridges are no wider than they are painted, but whoever crosses
+        /// them is half a unit round and walks in four directions only: so their rails give way a little.
+        /// </summary>
+        public static float Room(Vector2 at) => Mathf.Max(Shore(at), Boards(at, Give));
+        private const float Give = .4f;
 
         public static float RimAt(float x) => Rim[0] + Rim[1] * Mathf.Sin(Rim[2] * x + Rim[3]) + Rim[4] * Mathf.Sin(Rim[5] * x);
 

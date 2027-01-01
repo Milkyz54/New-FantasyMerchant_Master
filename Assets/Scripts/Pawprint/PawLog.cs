@@ -35,6 +35,8 @@ namespace FantasyMerchant.Pawprint
         public CrossingState crossing;
         public int crossingsDone, bellRound, wrongThisRound, bellDirection;
         public bool perfectRun = true, farePaid, firstRideUsed, inside;
+        /// <summary>The door the hero went in at, counted from one, or 0 in the streets. Some of the boats look the same inside.</summary>
+        public int door;
 
         // ---- the story ----
         /// <summary>The chapter that is told next; 6 when all of them are.</summary>
@@ -190,6 +192,7 @@ namespace FantasyMerchant.Pawprint
             crossing = CrossingState.AtHarbor;
             crossingsDone++;
             inside = true;
+            door = 0;
             (dewThisVisit, tokenValueThisVisit, brothThisVisit, snacksThisVisit, giftedThisVisit) = (0, 0, 0, 0, 0);
             chats = new int[Cats];
         }
@@ -197,6 +200,7 @@ namespace FantasyMerchant.Pawprint
         public void GoHome()
         {
             inside = false;
+            door = 0;
             if (crossing == CrossingState.AtHarbor) crossing = CrossingState.Returned;
         }
 

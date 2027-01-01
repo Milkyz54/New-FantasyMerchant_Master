@@ -89,6 +89,7 @@ namespace FantasyMerchant.Map
             private void Start()
             {
                 ForestZoneExpandedLayoutBootstrap.ApplyExpandedForestLayout();
+                World.WorldMovementColliderBootstrap.EnsurePerimeter();
                 ForestLakeZoneEntryBootstrap.EnsureLakeEntryGate();
                 ForestZoneLakeReturnSpawnFinalizeBridge.ApplyAfterLayoutIfPending();
                 Destroy(gameObject);

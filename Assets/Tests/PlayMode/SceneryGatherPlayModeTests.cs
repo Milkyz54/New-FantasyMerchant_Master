@@ -41,7 +41,8 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/" + scene + ".unity", new LoadSceneParameters(LoadSceneMode.Additive));
             zone = SceneManager.GetSceneByName(scene);
             SceneManager.SetActiveScene(zone);
-            for (int i = 0; i < 6; i++) yield return null;
+            // A save that the test before has put back sets its hero down in Main a while later and holds them there.
+            for (int i = 0; i < 6 || i < 200 && (FantasyMerchant.Core.PlayerPositionPendingRestoreBridge.HasPending || FantasyMerchant.Core.PlayerPositionMainLateApplyBridge.HasPendingRestore); i++) yield return null;
             foreach (Collider2D other in Object.FindObjectsByType<Collider2D>(FindObjectsSortMode.None))
                 if (other.enabled && other.gameObject.scene != zone) { other.enabled = false; elsewhere.Add(other); }
             // Nor may a shopkeeper of the scene below, which lies at the same place, offer the wares of the shop beside a tree.

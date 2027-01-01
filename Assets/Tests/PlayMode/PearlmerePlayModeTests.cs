@@ -236,7 +236,7 @@ namespace FantasyMerchant.Tests.PlayMode
             foreach(int i in new[]{0,2,0,1,2,3,4})
             {
                 var spot=GameObject.Find("FogLamp"+i).GetComponent<SeaSpot>();
-                ZoneSceneTeleport.ApplyToPlayer(spot.transform.position+Vector3.down*.6f);
+                Stand(spot.transform.position+Vector3.down*.6f);
                 yield return Until(()=>spot.Near,"approach "+i+" "+SeaNow.Sky+" "+SeaNow.Hour,50);
                 spot.Use();
                 yield return null;
@@ -269,7 +269,7 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.True(journal.Mint.Dawn(today,true,0));
             Hour(12);
             var spot=GameObject.Find("BehindTheFalls").GetComponent<SeaSpot>();
-            ZoneSceneTeleport.ApplyToPlayer(spot.transform.position+Vector3.down*1.8f);
+            Stand(spot.transform.position+Vector3.down*1.8f);
             yield return Until(()=>spot.Near,"the opening",10);
             spot.Use();
             yield return null;
@@ -343,7 +343,7 @@ namespace FantasyMerchant.Tests.PlayMode
 
         // ---- somebody who plays ------------------------------------------------------------------------------------------------------------
 
-        private static void Stand(Vector2 at) => ZoneSceneTeleport.ApplyToPlayer(PlayerStats.Instance.gameObject, at);
+        private static void Stand(Vector2 at) => ZoneSceneTeleport.ApplyToPlayer(PlayerStats.Instance.gameObject, HeroRoom.Near(at));
 
         private static void Bag(string id, int count) => Assert.IsTrue(HeroInventorySystem.Instance.TryAddItem(NpcShopHeroBagSellBridge.ResolveActiveHeroId(), id, count), id);
 
@@ -371,7 +371,7 @@ namespace FantasyMerchant.Tests.PlayMode
         private static Vector2 Free(Vector2 at)
         {
             foreach (var step in new Vector2[] { new(.7f, -.5f), new(-.7f, -.5f), new(1.1f, .5f), new(-1.1f, .5f), new(0f, -.7f) })
-                if (PearlMap.Open(at + step, .5f)) return at + step;
+                if (HeroRoom.Fits(at + step)) return at + step;
             return at + new Vector2(.7f, -.5f);
         }
 

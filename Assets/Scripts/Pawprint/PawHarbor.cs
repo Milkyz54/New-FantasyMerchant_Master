@@ -147,6 +147,7 @@ namespace FantasyMerchant.Pawprint
             foreach (string who in new[] { PawPeople.Thimble, PawPeople.Smudge })
                 beds[who] = PawArt.Stand(transform, "pc_" + who + "_sleep", Vector2.zero, WorldArt.Standing + 1, .7f);
             Spots();
+            Wake();
             Cast(true);
             Eye.Snap();
             Tale.Begin();
@@ -295,6 +296,19 @@ namespace FantasyMerchant.Pawprint
             Eye.Snap();
         }
 
+        /// <summary>A game closed in one of the houses opens there again. The room has to be put up, or one stands in the dark and the way out is shut.</summary>
+        private void Wake()
+        {
+            var hero = PlayerStats.Instance;
+            if (!hero || PawRooms.Of((Vector2)hero.transform.position + WorldBodies.HeroFeet) is not { } room) return;
+            int at = Log.door - 1;
+            if (at < 0 || at >= PawMap.Doors.Length || PawMap.Doors[at].Room != room.Name) at = Array.FindIndex(PawMap.Doors, one => one.Room == room.Name);
+            if (at < 0) return;
+            (Room, Door) = (room, PawMap.Doors[at]);
+            Room.Open(transform);
+            Eye.Enter(Room.View);
+        }
+
         /// <summary>Into the Tally House, or out of it again.</summary>
         public void GoIn(bool inside, Action then)
         {
@@ -326,6 +340,7 @@ namespace FantasyMerchant.Pawprint
                 fade.Through(() =>
                 {
                     (Room, Door) = (PawRooms.For(door.Room), door);
+                    Log.door = Array.IndexOf(PawMap.Doors, door) + 1;
                     Room.Open(transform);
                     Bring(Room.Inwards);
                     Eye.Enter(Room.View);
@@ -342,6 +357,7 @@ namespace FantasyMerchant.Pawprint
             {
                 bool tally = Inside;
                 Room = null;
+                Log.door = 0;
                 Bring(Door.At + new Vector2(0f, -.5f));
                 Eye.Enter(null);
                 if (tally) Cast(true);

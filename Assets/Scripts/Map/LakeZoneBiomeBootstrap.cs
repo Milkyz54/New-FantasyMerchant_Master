@@ -131,6 +131,7 @@ namespace FantasyMerchant.Map
             private void Start()
             {
                 LakeZoneBiomeBootstrap.ApplyDesertAndSeaLayout();
+                World.WorldMovementColliderBootstrap.EnsurePerimeter();
                 LakeForestExitBootstrap.EnsureForestExitGate();
                 LakeZoneContentBootstrap.EnsureLakeContent();
                 Destroy(gameObject);

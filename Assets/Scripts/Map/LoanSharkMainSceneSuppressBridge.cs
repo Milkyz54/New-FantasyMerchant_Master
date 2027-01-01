@@ -43,6 +43,7 @@ namespace FantasyMerchant.Map
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            SuppressMainSceneApe(); // at once as well, or the hidden ape bars the way for one step
             SceneDeferredInvoke.NextFrame(SuppressMainSceneApe);
         }
 
