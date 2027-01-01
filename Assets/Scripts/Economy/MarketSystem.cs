@@ -136,14 +136,11 @@ namespace FantasyMerchant.Economy
 
         private void ResolveQuoteFactors(string itemId, out double marketFactor, out double hero)
         {
-            // Steps 2–4: csvMult × season from PriceVolatilitySystem (Phase 3+ only, as before); event = 1 (no event system yet — VERIFY).
+            // Steps 2–4: the season, within a tenth (plan §24.6, owner 2027-01-01). csvMult × season from PriceVolatilitySystem in Phase 3+ only,
+            // as before; event = 1 (no event system yet — VERIFY).
             var pricing = priceVolatility != null ? priceVolatility : PriceVolatilitySystem.Active;
-            float csvTimesSeason = GamePhaseManager.Current >= GamePhase.Phase3 && volatilityEnabled && pricing != null
-                ? pricing.GetMultiplier(itemId)
-                : 1f;
-            DailyCycleSystem cycle = dailyCycle != null ? dailyCycle : DailyCycleSystem.Instance;
-            int dayNumber = cycle != null ? cycle.TotalDaysElapsed + 1 : 1;
-            marketFactor = MarketPriceRules.MarketFactor(csvTimesSeason, 1f, dayNumber, softIntroVolatilityEnabled, softIntroVolatilityPercent);
+            marketFactor = SeasonalPriceRules.SaleFactor(itemId, dailyCycle, volatilityEnabled ? pricing : null,
+                softIntroVolatilityEnabled, softIntroVolatilityPercent);
             hero = heroRoster != null ? heroRoster.GetActiveHeroMarketProfitMultiplier() : 1f;
         }
 

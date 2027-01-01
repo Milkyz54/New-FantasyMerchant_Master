@@ -64,6 +64,29 @@ namespace FantasyMerchant.Economy
             return 1f;
         }
 
+        /// <summary>Plan §24.6: whatever the table above says, a season moves what shops and the market pay by no more than a tenth.</summary>
+        public const float LeastPaid = .90f, MostPaid = 1.10f;
+
+        /// <summary>What today's season does to the price at which the town buys this (plan §4.1, step 3). 1 for goods that no season changes.</summary>
+        public static float Paid(string itemId, DailyCycleSystem dailyCycle = null)
+        {
+            var cycle = dailyCycle != null ? dailyCycle : DailyCycleSystem.Instance;
+            if (!cycle) return 1f;
+            var season = Farm.DailyCycleEnvironmentResolver.ResolveSeasonSystem(cycle);
+            return season ? Mathf.Clamp(GetMultiplier(itemId, season.CurrentSeason), LeastPaid, MostPaid) : 1f;
+        }
+
+        // A float 0.9 becomes 0.899999976 as a double. Restore the table precision before flooring gold.
+        internal static double SaleFactor(string itemId, DailyCycleSystem cycle, PriceVolatilitySystem pricing,
+            bool softIntro = true, float introPercent = .1f)
+        {
+            cycle = cycle != null ? cycle : DailyCycleSystem.Instance;
+            float factor = Core.GamePhaseManager.Current >= Core.GamePhase.Phase3 && pricing
+                ? pricing.SaleMultiplier(itemId) : Paid(itemId, cycle);
+            int day = cycle != null ? cycle.TotalDaysElapsed + 1 : 1;
+            return Math.Round(MarketPriceRules.MarketFactor(factor, 1f, day, softIntro, introPercent), 6);
+        }
+
         public static SeasonType ResolveCurrentSeason(DailyCycleSystem dailyCycle = null)
         {
             dailyCycle ??= DailyCycleSystem.Instance;
