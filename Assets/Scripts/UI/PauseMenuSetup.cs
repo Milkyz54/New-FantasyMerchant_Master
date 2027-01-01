@@ -100,7 +100,11 @@ namespace FantasyMerchant.UI
         /// </summary>
         internal void Escape()
         {
-            if (LanguagePage.IsOpen)
+            if (NewGameQuestion.IsOpen)
+            {
+                NewGameQuestion.Close();
+            }
+            else if (LanguagePage.IsOpen)
             {
                 LanguagePage.Close();
             }
