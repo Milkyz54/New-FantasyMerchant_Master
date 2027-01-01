@@ -88,6 +88,16 @@ namespace FantasyMerchant.Pearlmere
             return true;
         }
 
+        /// <summary>It lies in the house or stands there.</summary>
+        public static bool Owns(string id)
+        {
+            var home = HouseDecorationSystem.Instance;
+            if (!home) return false;
+            if (home.GetVirtualCount(id) > 0) return true;
+            foreach (var one in home.GetPlacedItems()) if (one != null && one.itemId == id) return true;
+            return false;
+        }
+
         /// <summary>One bowl for each visit; rain above makes it a fuller one.</summary>
         public static bool TryEat(PearlLog log, int day)
         {

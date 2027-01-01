@@ -17,6 +17,10 @@ namespace FantasyMerchant.Core
             HeroInventorySaveBridge.CaptureAndSave();
             EquipmentUpgradeSaveBridge.CaptureAndSave();
             EquipmentDurabilitySaveBridge.CaptureAndSave();
+
+            // Fights and field work only change these in memory: without this, Save & Quit forgot what heroes had learned since the last swap.
+            FantasyMerchant.Hero.HeroProgressionSaveBridge.CaptureAndSave();
+            FantasyMerchant.Hero.SkillProgressionSaveBridge.CaptureAndSave();
         }
 
         public static void PopulateCaptureFields(GameSaveFile file)

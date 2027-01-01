@@ -13,6 +13,7 @@ namespace FantasyMerchant.UI
         private const string ActiveNew = "new";
 
         private const string PendingProfileKey = "FantasyMerchant.PendingNewProfile.v1";
+        private const string KeptProfileKey = "FantasyMerchant.SaveFile.Profile.v1";
 
         [System.Serializable]
         private sealed class PendingProfile
@@ -20,6 +21,8 @@ namespace FantasyMerchant.UI
             public string[] keys;
             public string[] values;
             public bool[] present;
+            /// <summary>Which main save these belong to. Empty in the copy that New Game makes.</summary>
+            public string of;
         }
 
         // Only the per-profile string keys cleared by ResetProfileScopedProgress. Never
@@ -45,7 +48,8 @@ namespace FantasyMerchant.UI
                 GameClockSaveBridge.PlayerPrefsKey, PlayerPositionSaveBridge.PlayerPrefsKey,
                 PlayerPositionBarnNavPersistBridge.PlayerPrefsKey,
                 "FantasyMerchant.NPCRelationshipSave.v1", "FantasyMerchant.HeartEventSave.v1",
-                "FantasyMerchant.MerchantExpMilestones.Buy.v1", "FantasyMerchant.MerchantExpMilestones.Place.v1"
+                "FantasyMerchant.MerchantExpMilestones.Buy.v1", "FantasyMerchant.MerchantExpMilestones.Place.v1",
+                "fm.activeSeed", "fm.activeFarmTool", "fm.activeAnimalFeed"
             };
             foreach (var hero in FantasyMerchant.Hero.HeroProgressionDataCatalog.HeroRoster?.heroes
                      ?? new FantasyMerchant.Hero.HeroRosterEntryJson[0])
@@ -58,6 +62,12 @@ namespace FantasyMerchant.UI
 
         private static void BackUpProfile()
         {
+            PlayerPrefs.SetString(PendingProfileKey, JsonUtility.ToJson(ProfileNow()));
+            PlayerPrefs.Save();
+        }
+
+        private static PendingProfile ProfileNow()
+        {
             var keys = ProfileKeys();
             var pending = new PendingProfile
             {
@@ -68,8 +78,67 @@ namespace FantasyMerchant.UI
                 pending.present[i] = PlayerPrefs.HasKey(keys[i]);
                 pending.values[i] = PlayerPrefs.GetString(keys[i], string.Empty);
             }
-            PlayerPrefs.SetString(PendingProfileKey, JsonUtility.ToJson(pending));
+            return pending;
+        }
+
+        /// <summary>
+        /// Called after every main save that succeeded (plan 11.5: never open half of one state and half of another). Worn rings, furniture, hearts,
+        /// experience and the like are written the moment they change, gold and the bag only with the main save. What they held at that save is kept
+        /// beside it, so that the next start finds both halves of the same moment even if the window was simply closed.
+        /// </summary>
+        public static void KeepProfileWithSave()
+        {
+            try
+            {
+                PendingProfile kept = ProfileNow();
+                kept.of = Seal(PlayerPrefs.GetString(MainSaveKey, string.Empty), kept);
+                PlayerPrefs.SetString(KeptProfileKey, JsonUtility.ToJson(kept));
+                PlayerPrefs.Save();
+            }
+            catch (PlayerPrefsException refused)
+            {
+                // The main save is written and good. The older copy beside it does not match it any more and will be passed over.
+                Debug.LogWarning("[SaveSlot] The profile could not be kept beside the save: " + refused.Message);
+            }
+        }
+
+        // One mark for both questions: is the copy whole, and does it belong to this save?
+        private static string Seal(string save, PendingProfile kept) =>
+            Hash128.Compute(save + "\n" + string.Join("\n", kept.keys) + "\n" + string.Join("\n", kept.values)).ToString();
+
+        // Before anything reads its own key. Saves older than this copy, and copies of another save, are left exactly as they are.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+        private static void PutProfileBackBesideItsSave()
+        {
+            if (!PlayerPrefs.HasKey(KeptProfileKey)) return;
+            string save = PlayerPrefs.GetString(MainSaveKey, string.Empty);
+            if (!SaveSystemSavePayloadParseRules.TryParseRaw(save, out _)) save = PlayerPrefs.GetString(OldSlotKey, string.Empty);
+            PendingProfile kept;
+            try { kept = JsonUtility.FromJson<PendingProfile>(PlayerPrefs.GetString(KeptProfileKey)); }
+            catch (System.ArgumentException) { return; }
+            if (!Whole(kept) || kept.of != Seal(save, kept)) return;
+            int changed = PutBack(kept);
+            if (changed == 0) return;
             PlayerPrefs.Save();
+            Debug.Log("[SaveSlot] " + changed + " record(s) were newer than the last save and went back to it.");
+        }
+
+        private static bool Whole(PendingProfile one) => one?.keys != null && one.values != null && one.present != null &&
+            one.keys.Length == one.values.Length && one.keys.Length == one.present.Length;
+
+        private static int PutBack(PendingProfile from)
+        {
+            var allowed = ProfileKeys();
+            int changed = 0;
+            for (int i = 0; i < from.keys.Length; i++)
+            {
+                string key = from.keys[i];
+                if (!allowed.Contains(key) || PlayerPrefs.HasKey(key) == from.present[i] && PlayerPrefs.GetString(key, string.Empty) == from.values[i]) continue;
+                if (from.present[i]) PlayerPrefs.SetString(key, from.values[i]);
+                else PlayerPrefs.DeleteKey(key);
+                changed++;
+            }
+            return changed;
         }
 
         // Recover before any scene host reads its own key. A successfully written new
@@ -91,16 +160,8 @@ namespace FantasyMerchant.UI
                 pending = JsonUtility.FromJson<PendingProfile>(PlayerPrefs.GetString(PendingProfileKey));
             }
             catch (System.ArgumentException) { return; }
-            if (pending?.keys == null || pending.values == null || pending.present == null ||
-                pending.keys.Length != pending.values.Length || pending.keys.Length != pending.present.Length) return;
-            var allowed = ProfileKeys();
-            for (int i = 0; i < pending.keys.Length; i++)
-            {
-                string key = pending.keys[i];
-                if (!allowed.Contains(key)) continue;
-                if (pending.present[i]) PlayerPrefs.SetString(key, pending.values[i]);
-                else PlayerPrefs.DeleteKey(key);
-            }
+            if (!Whole(pending)) return;
+            PutBack(pending);
             PlayerPrefs.SetString(MainSaveKey, raw);
             PlayerPrefs.SetString(ActiveSlotKey, ActiveOld);
             PlayerPrefs.DeleteKey(PendingProfileKey);
@@ -350,6 +411,11 @@ namespace FantasyMerchant.UI
             FantasyMerchant.Economy.MerchantExpMilestoneStore.ClearForTests();
             FantasyMerchant.Hero.HeroSwapCooldownBridge.ClearCooldown();
             FantasyMerchant.Farm.FarmGatherDepletionStore.ResetSession();
+
+            // What the last hero held in hand: a seed left chosen told the new hero's first lesson that it was already done.
+            FantasyMerchant.Farm.ActiveSeedStore.Clear();
+            FantasyMerchant.Farm.ActiveFarmToolStore.Clear();
+            FantasyMerchant.Farm.ActiveAnimalFeedStore.Clear();
             FantasyMerchant.Combat.Dungeon.DungeonChestSaveBridge.ClearSaved();
 
             // Day 1, 06:00. The reset that follows a night's sleep also brings TimeSystem along.

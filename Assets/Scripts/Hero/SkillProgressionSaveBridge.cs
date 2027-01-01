@@ -120,7 +120,7 @@ namespace FantasyMerchant.Hero
                 return false;
             }
 
-            root = JsonUtility.FromJson<SaveRootV1>(json);
+            root = Core.SaveSystemSavePayloadParseRules.ReadRecord<SaveRootV1>(PlayerPrefsKey);
             return root != null;
         }
     }
