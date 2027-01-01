@@ -39,6 +39,7 @@ Further|更远|ไกลขึ้น|더 멀리|遠い|Más lejos|Дальше|V
 Furthest|最远|ไกลที่สุด|가장 멀리|最も遠い|La más lejana|Дальше всего|Verst|Am weitesten
 Full screen|全屏|เต็มจอ|전체 화면|全画面表示|Pantalla completa|Полный экран|Volledig scherm|Vollbild
 Small map|小地图|แผนที่ย่อ|미니맵|ミニマップ|Minimapa|Миникарта|Minikaart|Minikarte
+Reduce motion|减弱动态效果|ลดการเคลื่อนไหว|동작 줄이기|動きを減らす|Reducir movimiento|Меньше движения|Minder beweging|Weniger Bewegung
 Tutorial tips|教学提示|คำแนะนำสอนเล่น|도움말 표시|ヒント表示|Consejos del tutorial|Подсказки|Speltips|Spieltipps
 Controls|操作|ปุ่มควบคุม|조작|操作|Controles|Управление|Besturing|Steuerung
 Walk|移动|เดิน|이동|歩く|Andar|Идти|Lopen|Gehen

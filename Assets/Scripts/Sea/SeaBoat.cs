@@ -147,7 +147,7 @@ namespace FantasyMerchant.Sea
                 if (turn >= 1f) Breadth = 1f;
             }
             shake = Mathf.MoveTowards(shake, 0f, dt * .9f);
-            float heave = Mathf.Lerp(.02f, .16f, Mathf.InverseLerp(0f, 4f, Sea)), roll = Mathf.Lerp(0f, 2.6f, Mathf.InverseLerp(1f, 4f, Sea)) + shake * 5f;
+            float calm = UI.ReduceMotion.Rocking, heave = calm * Mathf.Lerp(.02f, .16f, Mathf.InverseLerp(0f, 4f, Sea)), roll = calm * Mathf.Lerp(0f, 2.6f, Mathf.InverseLerp(1f, 4f, Sea)) + UI.ReduceMotion.Shaking * shake * 5f;
             float slow = Mathf.Lerp(1.1f, 1.9f, Mathf.InverseLerp(1f, 4f, Sea));
             // Whole pixels, so the drawing stays sharp.
             sway.localPosition = new Vector3(0f, Mathf.Round(Mathf.Sin(clock * slow) * heave * P) / P, 0f);

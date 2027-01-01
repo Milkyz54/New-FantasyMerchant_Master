@@ -133,7 +133,7 @@ namespace FantasyMerchant.UI
             travel+=dt;
             WaterSound(dt);
             for(int i=0;i<petals.Length;i++)
-                petals[i].anchoredPosition=new Vector2(Mathf.Repeat(i*347+travel*(flying?400:27)+35*Mathf.Sin(travel+i),1920),
+                petals[i].anchoredPosition=new Vector2(Mathf.Repeat(i*347+travel*(flying?400*ReduceMotion.Passing:27)+35*Mathf.Sin(travel+i),1920),
                     -Mathf.Repeat(i*183+travel*(22+i%4*7),1080));
             if(flying)
             {

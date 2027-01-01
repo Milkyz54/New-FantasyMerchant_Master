@@ -66,7 +66,7 @@ namespace FantasyMerchant.Plumhollow
             if (!known) (size, lift, grow, rise, known) = (to, up, 0f, 0f, true);
             size = Mathf.SmoothDamp(size, to, ref grow, .5f, 1e8f, dt);
             lift = Mathf.SmoothDamp(lift, up, ref rise, .5f, 1e8f, dt);
-            far = Mathf.MoveTowards(far, whole ? 1f : 0f, dt / Turn);
+            far = Mathf.MoveTowards(far, whole ? 1f : 0f, UI.ReduceMotion.On ? 1f : dt / Turn);
             // The camera takes a new size for the usual one, and lays the player's own zoom over it.
             view.orthographicSize = size;
         }

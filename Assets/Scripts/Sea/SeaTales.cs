@@ -250,7 +250,8 @@ namespace FantasyMerchant.Sea
             foreach (float at in Strikes)
             {
                 float s = t - at;
-                if (s >= 0f) bright = Mathf.Max(bright, s < .08f ? 1f : s < .15f ? .15f : s < .34f ? .95f : Mathf.Clamp01(.9f - (s - .34f) * 2.2f));
+                // Whoever wants a calm picture gets one soft glow that fades, not two beats.
+                if (s >= 0f) bright = Mathf.Max(bright, ReduceMotion.On ? ReduceMotion.Light * Mathf.Clamp01(1.25f - s * 1.5f) : s < .08f ? 1f : s < .15f ? .15f : s < .34f ? .95f : Mathf.Clamp01(.9f - (s - .34f) * 2.2f));
             }
             return bright;
         }
@@ -258,11 +259,11 @@ namespace FantasyMerchant.Sea
         public override void Play(float t)
         {
             float bright = Flash(t), shake = 0f;
-            foreach (float at in Strikes) if (t > at + 1f) shake += 2.4f * Rock(t, at + 1f, .085f, 3.6f);
+            foreach (float at in Strikes) if (t > at + 1f) shake += 2.4f * ReduceMotion.Shaking * Rock(t, at + 1f, .085f, 3.6f);
             lit.Alpha = bright;
             for (int i = 0; i < bolts.Length; i++)
             {
-                bolts[i].Shown = bright > .4f && t >= Strikes[i] && t < Strikes[i] + .5f;
+                bolts[i].Shown = (bright > .4f || ReduceMotion.On) && t >= Strikes[i] && t < Strikes[i] + .5f;
                 bolts[i].Flip = i == 1;
                 bolts[i].At(i == 0 ? 470f : 214f, 6f);
             }
@@ -409,7 +410,7 @@ namespace FantasyMerchant.Sea
 
         public override void Play(float t)
         {
-            white.color = new Color(1f, .97f, .88f, 1f - Soft(t, .15f, again ? .7f : 1.5f));
+            white.color = new Color(1f, .97f, .88f, ReduceMotion.Light * (1f - Soft(t, .15f, again ? .7f : 1.5f)));
             bool awake = t > Eyes;
             float up = Soft(t, Eyes, Eyes + .5f), breath = awake ? 0f : Mathf.Round(.5f + .5f * Wave(t, 2.4f)), y = 112f - 3f * up + breath;
             sleeps.Shown = !awake;

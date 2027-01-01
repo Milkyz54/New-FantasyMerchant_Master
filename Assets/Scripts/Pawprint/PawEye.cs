@@ -57,9 +57,10 @@ namespace FantasyMerchant.Pawprint
             float half = view.orthographicSize;
             Vector2 to = Look ?? (Vector2)(Whom ? Whom.position : hero.transform.position) + Vector2.up * Lift;
             to = CameraFollow2D.Within(to, new Vector2(half * view.aspect, half), PawMap.Painted);
-            if (!known) (at, speed, known) = (to, Vector2.zero, true);
+            bool away = (to - at).sqrMagnitude > 9f;
+            if (!known || UI.ReduceMotion.On && (away || Look.HasValue)) (at, speed, known) = (to, Vector2.zero, true);
             // The hero is followed closely, as everywhere; only what is looked at is glided to.
-            at = Vector2.SmoothDamp(at, to, ref speed, Look.HasValue || Whom || (to - at).sqrMagnitude > 9f ? Glide : .06f, 1e8f, Mathf.Min(Time.unscaledDeltaTime, .05f));
+            at = Vector2.SmoothDamp(at, to, ref speed, Look.HasValue || Whom || away ? Glide : .06f, 1e8f, Mathf.Min(Time.unscaledDeltaTime, .05f));
             view.transform.position = new Vector3(at.x, at.y, depth);
         }
     }
