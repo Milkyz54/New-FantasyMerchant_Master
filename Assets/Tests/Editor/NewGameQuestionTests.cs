@@ -102,6 +102,8 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsFalse(OnboardingTitleScreenModal.IsVisible, "the first game of all does not start at once");
             DailyCycleSystem.Instance.ApplyLoadedTotalDaysElapsed(13);
             LedgerSystem.Instance.SetStartingGold(1250);
+            LedgerSystem.Instance.Initialize();                    // only now it is the gold the old game has
+            Assert.AreEqual((1250, 14), Now);
             SaveAndQuit();
             yield return new ExitPlayMode();
 
