@@ -334,6 +334,39 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.LessOrEqual(Resources.FindObjectsOfTypeAll<Texture2D>().Length - sheets, 6);
         }
 
+        /// <summary>A spark belongs to the trophy it was lit on: it does not wait for the next opening, when its picture would be a white square, and no other trophy inherits it.</summary>
+        [UnityTest]
+        public IEnumerator ASpark_GoesOut_WithItsTrophy()
+        {
+            trial.Player.First(40);
+            IEnumerable<Image> Sparks() => Sheet.GetComponentsInChildren<Image>(true).Where(i => i.name == "Spark");
+            for (int round = 0; round < 6; round++)
+            {
+                Page.Open();
+                Page.Choose(0, TrophyFilter.Everything);
+                for (int i = 0; i < 400 && (i < 120 || !Sparks().Any()); i++) Page.Move(.02f);
+                Assert.IsTrue(Sparks().Any(), "No spark was lit at all, so this test would prove nothing.");
+                if (round % 2 == 0)
+                {
+                    Page.Close();
+                    yield return null;
+                    Page.Open();
+                }
+                else Page.Choose(10, TrophyFilter.Everything);                                     // nothing of this group is earned
+
+                Page.Move(.02f);
+                yield return null;
+                foreach (Image spark in Sparks())
+                {
+                    Assert.IsTrue(spark.sprite, "A spark of the last opening is left as a white square.");
+                    Assert.AreEqual("niche-on", Seen(spark.transform.parent.Find("Niche")), "A trophy that is not earned has inherited a spark.");
+                }
+
+                Page.Close();
+                yield return null;
+            }
+        }
+
         // ---- the notices ------------------------------------------------------------------------------------------------------------------
 
         private IEnumerator Until(System.Func<bool> so, float seconds)
@@ -454,6 +487,15 @@ namespace FantasyMerchant.Tests.PlayMode
                 Fits(head, head.text, .6f, wrong);
             }
 
+            for (int g = 0; g <= 10; g++)                                                          // the name of a group ends where its number begins
+            {
+                Text name0 = Sheet.Find($"Group{g}/Name").GetComponent<Text>(), count = Sheet.Find($"Group{g}/Count").GetComponent<Text>();
+                float ends = name0.rectTransform.anchoredPosition.x + name0.rectTransform.rect.xMax, begins = count.rectTransform.anchoredPosition.x + count.rectTransform.rect.xMax - count.preferredWidth;
+                if (ends > begins) wrong.Add($"Group{g}: the name may reach to {ends:0.0} and the number begins at {begins:0.0}");
+            }
+
+            Text title = Sheet.Find("Title").GetComponent<Text>();                                 // the ribbon behind it is 22 dots high between its golden lines
+            if (GameLanguage.Code is "zh-Hans" or "zh-Hant" or "ja" or "ko" && title.fontSize > 18f * Sheet.sizeDelta.x / 736f + 1f) wrong.Add("The title stands out of its ribbon.");
             foreach (string chip in new[] { "Filter0", "Filter1", "Filter2" }) Fits(Sheet.Find(chip + "/Words").GetComponent<Text>(), null, .7f, wrong);
             foreach (string tab in new[] { "ProgressTab", "TrophiesTab" }) Fits(Sheet.Find(tab + "/Words").GetComponent<Text>(), null, .7f, wrong);
             Assert.IsEmpty(wrong, string.Join("\n", wrong));
@@ -529,16 +571,20 @@ namespace FantasyMerchant.Tests.PlayMode
         [UnityTest]
         public IEnumerator ItIsLight_InMemoryAndInTime()
         {
-            long bytes = 0;
+            long bytes = 0, editor = 0;
             foreach (string path in new[] { TrophyPictures.TrophyPath, TrophyPictures.HallPath })
             {
                 var sheet = Resources.Load<Texture2D>(path);
-                bytes += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(sheet);
+                // What the finished game holds: four bytes to a dot, once. The editor's own count (beside it in the log) is twice that, because it keeps a second copy.
+                Assert.AreEqual(TextureFormat.RGBA32, sheet.format, path);
+                Assert.AreEqual(1, sheet.mipmapCount, path);
+                bytes += sheet.width * (long)sheet.height * 4;
+                editor += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(sheet);
                 Assert.AreEqual(FilterMode.Point, sheet.filterMode, path);
                 Assert.IsFalse(sheet.isReadable, path + " is kept twice.");
             }
 
-            Assert.Less(bytes, 12 * 1024 * 1024);
+            Assert.Less(bytes, 8 * 1024 * 1024);
             trial.Player.Some(40);
             yield return Window(1920, 1080);
             var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -551,7 +597,7 @@ namespace FantasyMerchant.Tests.PlayMode
             clock.Restart();
             for (int i = 0; i < 100; i++) Page.ScrollTo(i * 24f, true);
             double scroll = clock.Elapsed.TotalMilliseconds / 100;
-            Debug.Log($"TROPHIES pictures {bytes / 1048576f:0.0} MB, open {open:0.0} ms, a frame {each:0.000} ms, scrolling {scroll:0.000} ms");
+            Debug.Log($"TROPHIES pictures {bytes / 1048576f:0.0} MB (the editor counts {editor / 1048576f:0.0}), open {open:0.0} ms, a frame {each:0.000} ms, scrolling {scroll:0.000} ms");
             Assert.Less(each, 1.5, "A sixtieth of a second has 16 ms.");
             Assert.Less(scroll, 3.0);
         }

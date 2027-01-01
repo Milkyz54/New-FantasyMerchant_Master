@@ -1,5 +1,5 @@
 # What the code says about each condition (read on 1 January 2027, main 523600ba; read, not played). number|ok, ask or stop|where Phase B listens|what an old save can prove|note in Thai
-# ok: the game can do it today. ask: it works, but the owner should decide something. stop: as written it cannot be reached, or not in one save.
+# ok: the game can do it today. ask: it works, but the owner should decide something. stop: as written it cannot be reached, or not in one save. wait: it needs the button that TEAM A will make.
 1|ok|MerchantExpSaleBridge.OnSaleGoldEarned (การขายจริงทุกทางผ่านจุดนี้)|ไม่มี|ขายครั้งแรกทางไหนก็นับ
 2|stop|BuildingSystem.TryPlaceFromInventory (ถ้าใช้ข้อเสนอ)|placedBuildings|ในเกมไม่มีสถานะ "เปิดร้านของตัวเอง" เลย เสนอให้นับตอนวางอาคารพาณิชย์หลังแรก
 3|ok|MerchantExpSaleBridge.OnSaleGoldEarned|ไม่มี (เซฟเก็บแค่ยอดวันนี้)|นับสะสมตั้งแต่เริ่มเชื่อมระบบ
@@ -23,7 +23,7 @@
 21|ok|CityScoreManager.GetLastNetCarbon|ไม่มี|เคยถึง 51 แล้วกลับมาที่ 0 หรือต่ำกว่า
 22|ask|CityScoreManager.GetLastSentimentScore|ไม่มี|จลาจลเกิดได้เมื่อปล่อยเมืองให้พังเอง เสนอ "ซ่อมอาคารที่บอสบุกทำพัง" แทน จะได้ไม่บังคับให้เสียความก้าวหน้า
 23|ask|BuildingSystem.PlacementsChanged|placedBuildings|ตอนนี้มีอาคาร 38 แบบ รวม 295,700 G ต้องทดสอบใน Phase B ว่าสร้างได้จริงครบทั้ง 38
-24|stop|BuildingSystem.TryReturnPlacedToInventory|ไม่มี|เกมไม่มีปุ่มทุบอาคาร ผู้เล่นเก็บอาคารกลับกระเป๋าได้อย่างเดียว เสนอให้นับการเก็บครั้งแรก
+24|wait|เหตุการณ์ TornDown ของปุ่มรื้อ|ไม่มี|วันนี้เกมยังไม่มีปุ่มรื้อ ทีม A จะทำให้ตามใบงานใน ACHIEVEMENT_HANDOFF.md เก็บอาคารเข้ากระเป๋าไม่นับ
 25|ok|DungeonSystem ตอนเข้าชั้นแรก|ชั้นที่ไปถึง|
 26|ok|SimpleEnemy.OnAnyDefeated|ไม่มี|
 27|ok|SimpleEnemy.OnAnyDefeated|ไม่มี|นับสะสมตั้งแต่เริ่มเชื่อมระบบ
@@ -74,7 +74,7 @@
 72|ok|Pearl.Told ของฉากแหวนสองวง|ฉากที่เล่าแล้ว|อ่านซ้ำได้
 73|ok|StaminaDepletionHandler ตอนเที่ยงคืน|ไม่มี|
 74|ok|ErrorToastBridge.ShowBagFull|ไม่มี|
-75|ask|BuildingSystem.TryReturnPlacedToInventory|ไม่มี|เก็บอาคารกลับกระเป๋า 10 ครั้ง ไม่เสียเงิน (ไม่มีปุ่มทุบ เหมือนข้อ 24)
+75|wait|เหตุการณ์ TornDown ของปุ่มรื้อ|ไม่มี|เหมือนข้อ 24 ใช้อาคารราคาถูกสุดเสียเงินราว 750 G ต่อ 10 หลัง
 76|ask|LedgerSystem.TryRecordExpense|ไม่มี|เหลือ 0 G พอดีทำยากและชวนให้ใช้เงินหมด เสนอ "เหลือต่ำกว่า 10 G หลังซื้อของ"
 77|ok|DungeonSystem.RequestExitFromDungeon|ไม่มี|
 78|ask|DeathPenaltyHandler|ไม่มี|การแพ้ทำให้เสียเงิน เสนอ "ออกจากชั้น 1 โดยเหลือ HP ต่ำกว่า 10%"

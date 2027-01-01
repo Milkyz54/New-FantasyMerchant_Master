@@ -188,11 +188,11 @@ def boards():
     for part, at in zip(H.corners(), ((6, 30), (w - 52, 30), (6, h - 48), (w - 52, h - 48))): im.alpha_composite(part, at)
     im.alpha_composite(H.crest(), (w // 2 - 160, 0)); hold('board-last', im)
     for name, cols in (('ray', ramp('7a3c14 b46820 e8a038 fcd068 fff2b4')), ('royal', ramp('4a2a7c 7c4cb0 c07ccc f4b4c8 fff4d8'))): rays(name, 120 if name == 'ray' else 200, cols, 12 if name == 'ray' else 16, 6, 1)
-    im = blank(22, 84); p = im.load()
-    for y in range(84):
-        for x in range(22):
-            k = 1 - abs(x - 10 - (42 - y) * .0) / 9
-            if k > 0 and (x + y) % 2 == 0: dot(p, x, y, 'fff6d0', int(120 * k))
+    im = blank(60, 112); p = im.load()                                          # a slanting band of light in three steps, and a thin one after it
+    for y in range(112):
+        for x in range(60):
+            at = x - (111 - y) // 3; k = 64 if 8 <= at < 13 else 40 if 5 <= at < 16 else 20 if 2 <= at < 19 else 30 if 21 <= at < 23 else 0
+            if k: dot(p, x, y, 'fff6d0', k)
     hold('glint', im)
 
 

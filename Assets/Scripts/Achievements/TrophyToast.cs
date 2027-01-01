@@ -13,7 +13,7 @@ namespace FantasyMerchant.UI
     public sealed class TrophyToast : MonoBehaviour
     {
         private const int OverlayCanvasSortingOrder = short.MaxValue - 3;                          // over every window, under the words at the mouse
-        private const float SideTop = 128f, SideGap = 8f, MiddleTop = 40f, ComeFor = .38f, GoFor = .30f;
+        private const float SideGap = 8f, MiddleTop = 6f, ComeFor = .38f, GoFor = .30f;
         private static readonly Color Gilt = new(1f, .85f, .48f);
 
         private struct Flake
@@ -29,7 +29,7 @@ namespace FantasyMerchant.UI
         private readonly List<Flake> flakes = new();
         private Canvas rootCanvas;
         private CanvasGroup group;
-        private RectTransform board, sky;
+        private RectTransform board, sky, behind;
         private Image rays, glint, art;
         private TrophyQueue.Notice notice;
         private Vector2 size;
@@ -102,6 +102,8 @@ namespace FantasyMerchant.UI
             size = sprite ? sprite.rect.size : new Vector2(300f, 84f);
             dot = Dot();
 
+            behind = PixelUi.Node(rootCanvas.transform, "Behind");
+            PixelUi.Stretch(behind);
             board = PixelUi.Node(rootCanvas.transform, "Board");
             board.anchorMin = board.anchorMax = last ? new Vector2(.5f, 1f) : Vector2.one;
             board.pivot = last ? new Vector2(.5f, 1f) : Vector2.one;
@@ -112,6 +114,7 @@ namespace FantasyMerchant.UI
             float artSize = last ? 128f : 64f, artX = last ? 22f : loud ? 16f : 10f, artY = last ? 30f : loud ? 10f : 4f;
             rays = loud || last ? Picture(inside, "Rays", last ? "royal-0" : "ray-0", 0f, 0f) : null;
             if (rays) At(rays, artX + artSize * .5f - rays.sprite.rect.width * .5f, artY + artSize * .5f - rays.sprite.rect.height * .5f, rays.sprite.rect.width, rays.sprite.rect.height);
+            glint = Picture(inside, "Glint", "glint", -64f, 0f);                                     // under the words, so that they can be read all the time
             float textX = artX + artSize + (last ? 18f : 12f), textWide = size.x - (last ? 40f : 12f) - textX - (last ? 14f : 8f);
             if (notice.Together) Fan(inside, artX, artY, textWide, textX);
             else
@@ -132,8 +135,6 @@ namespace FantasyMerchant.UI
                 art.rectTransform.anchoredPosition += new Vector2(half.x, -half.y);
             }
 
-            glint = Picture(inside, "Glint", "glint", -40f, 0f);
-            At(glint, -40f, 0f, 24f, size.y);
             sky = PixelUi.Node(rootCanvas.transform, "Sky");
             PixelUi.Stretch(sky);
         }
@@ -153,6 +154,13 @@ namespace FantasyMerchant.UI
             if (notice.About.Count > shown) Words(inside, "More", "+" + (notice.About.Count - shown), textX + shown * 34f, y + 22f, 40f, 32f, 15f, Gilt);
             Words(inside, "Tale", "They are all in your trophy hall.", textX, y + 57f, wide, 22f, 10f, PixelUi.CreamSoft, TextAnchor.UpperLeft);
         }
+
+        /// <summary>
+        /// In dots from the top. The purse, the small map and the row of buttons end 416 units under the edge and the weather begins 276 above the lower one; they
+        /// and this stand on canvases of the same measure, so the place between them is the same in every window.
+        /// </summary>
+        private float SideTop => Mathf.Ceil(UnderTheButtons / dot);
+        private const float UnderTheButtons = 424f;
 
         /// <summary>The dot of every other window, or a smaller one where the plaque would take more than three fifths of a narrow window.</summary>
         private float Dot()
@@ -217,7 +225,7 @@ namespace FantasyMerchant.UI
 
             float glide = (age - .7f) / .6f;
             glint.enabled = !calm && glide is > 0f and < 1f;
-            if (glint.enabled) glint.rectTransform.anchoredPosition = new Vector2(Mathf.Round(Mathf.Lerp(-30f, size.x, glide)) * dot, 0f);
+            if (glint.enabled) glint.rectTransform.anchoredPosition = new Vector2(Mathf.Round(Mathf.Lerp(-64f, size.x, glide)) * dot, 0f);
             if (calm) return;
             if (last && age < notice.Seconds - 2.4f && (shower += step) >= .09f)
             {
@@ -244,26 +252,26 @@ namespace FantasyMerchant.UI
         {
             for (int i = 0; i < many; i++)
             {
-                float turn = Mathf.Lerp(20f, 160f, (i + Random.value * .6f) / many) * Mathf.Deg2Rad, fast = Random.Range(90f, 150f);
-                Throw("coin-", 6, Middle + new Vector2(Random.Range(-20f, 20f), -10f), new Vector2(Mathf.Cos(turn) * fast * .8f, Mathf.Sin(turn) * fast), .35f + i * .02f, 1.3f, 260f, 12f);
+                float along = (i + Random.value * .6f) / many;                                       // they hop up behind the plaque, all along its upper edge
+                Throw(behind, "coin-", 6, Middle + new Vector2(along * (size.x - 40f) - 34f, size.y * .5f - 26f), new Vector2((along - .5f) * 60f, Random.Range(150f, 195f)), .35f + i * .03f, 1.3f, 260f, 12f);
             }
         }
 
         private void Sparks(int many)
         {
-            for (int i = 0; i < many; i++) Throw("spark-", 4, Middle + new Vector2(Random.Range(-36f, 36f), Random.Range(-34f, 34f)), Vector2.zero, i * .09f, .44f, 0f, 9f);
+            for (int i = 0; i < many; i++) Throw(sky, "spark-", 4, Middle + new Vector2(Random.Range(-36f, 36f), Random.Range(-34f, 34f)), Vector2.zero, i * .09f, .44f, 0f, 9f);
         }
 
         private void Rain()
         {
             Vector2 half = ((RectTransform)rootCanvas.transform).rect.size * .5f / dot;
             bool coin = Random.value < .34f;
-            Throw(coin ? "coin-" : "paper-" + Random.Range(0, 6) + "-", coin ? 6 : 3, new Vector2(Random.Range(-half.x * .8f, half.x * .8f), half.y + 10f), new Vector2(Random.Range(-14f, 14f), Random.Range(-70f, -40f)), 0f, 5f, coin ? 60f : 8f, coin ? 11f : 5f);
+            Throw(coin ? behind : sky, coin ? "coin-" : "paper-" + Random.Range(0, 6) + "-", coin ? 6 : 3, new Vector2(Random.Range(-half.x * .8f, half.x * .8f), half.y + 10f), new Vector2(Random.Range(-14f, 14f), Random.Range(-70f, -40f)), 0f, 5f, coin ? 60f : 8f, coin ? 11f : 5f);
         }
 
-        private void Throw(string picture, int frames, Vector2 from, Vector2 going, float wait, float lasts, float falls, float rate)
+        private void Throw(RectTransform on, string picture, int frames, Vector2 from, Vector2 going, float wait, float lasts, float falls, float rate)
         {
-            Image image = PixelUi.Icon(sky, "Flake", TrophyPictures.Hall(picture + "0"));
+            Image image = PixelUi.Icon(on, "Flake", TrophyPictures.Hall(picture + "0"));
             image.preserveAspect = false;
             RectTransform rt = image.rectTransform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, .5f);

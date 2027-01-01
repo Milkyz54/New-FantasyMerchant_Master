@@ -73,8 +73,23 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator TheNotice_CoversNothingOfTheHud([Values(2, 1)] int number)
+        public IEnumerator TheNotice_CoversNothingOfTheHud([Values(2, 1)] int number, [Values("640x480", "1024x768", "1280x720", "1920x1080", "2560x1080", "3440x1440")] string size)
         {
+            string[] p = size.Split('x');
+            var eye = new GameObject("Eye").AddComponent<Camera>();
+            eye.transform.SetParent(toast.transform);
+            eye.transform.position = new Vector3(5000f, 5000f, -10f);
+            eye.orthographic = true;
+            var glass = new RenderTexture(int.Parse(p[0]), int.Parse(p[1]), 24);
+            eye.targetTexture = glass;
+            foreach (Canvas one in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!one.isRootCanvas || one.renderMode != RenderMode.ScreenSpaceOverlay) continue;
+                one.renderMode = RenderMode.ScreenSpaceCamera;                                      // a window of that size, for the HUD and for the notice alike
+                one.worldCamera = eye;
+            }
+
+            for (int i = 0; i < 4; i++) yield return null;
             List<(string name, Rect at)> hud = Hud(toast.Canvas);
             Assert.Greater(hud.Count, 5, "The game shows nothing over the town; this looked in the wrong place.");
             toast.Tell(number);
@@ -83,6 +98,9 @@ namespace FantasyMerchant.Tests.PlayMode
             for (int i = 0; i < 20; i++) toast.Move(.05f);
             Rect board = On(toast.Canvas, toast.Board);
             string[] under = hud.Where(h => h.at.Overlaps(board)).Select(h => $"{h.name} {h.at}").ToArray();
+            Assert.IsTrue(new Rect(0f, 0f, glass.width, glass.height).Contains(board.min) && new Rect(0f, 0f, glass.width, glass.height).Contains(board.max), $"The notice at {board} is not in the window.");
+            eye.targetTexture = null;
+            Object.Destroy(glass);
             Assert.IsEmpty(under, $"The notice at {board} covers:\n" + string.Join("\n", under));
         }
     }

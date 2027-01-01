@@ -39,11 +39,11 @@ namespace FantasyMerchant.UI
         private Canvas rootCanvas;
         private RectTransform page, view, shown, glintRoom;
         private Image headEmblem, headFlow, knob, chosenFrame, art, state, wayBed, wayFlow, groupEmblem, glint;
-        private Text total, headName, headCount, nothing, artName, stateWords, tale, wayWords, groupName;
+        private Text title, total, headName, headCount, nothing, artName, stateWords, tale, wayWords, groupName;
         private readonly List<(Image face, Text name, Text count)> rows = new();
         private readonly List<(Image face, Text words)> chips = new();
         private readonly List<Tile> tiles = new();
-        private readonly List<(Image image, float born)> sparks = new();
+        private readonly List<(Image image, float born, Tile on, int number)> sparks = new();
         private List<Trophy> list = new();
         private float dot, age, scroll, target, speed, barShown, wayShown, wayTarget, barTarget, pickedAt, nextSpark;
         private int over = -1;
@@ -174,6 +174,7 @@ namespace FantasyMerchant.UI
 
             (int got, int all) = TrophyRules.Sum(0, record);
             total.text = $"{got} / {all} · {TrophyRules.Percent(got, all)}%";
+            title.fontSize = Mathf.RoundToInt((GameLanguage.Code is "zh-Hans" or "zh-Hant" or "ja" or "ko" ? 18f : 20f) * dot);     // their signs fill the whole line and would stand out of the ribbon
             for (int i = 0; i < rows.Count; i++)
             {
                 (int some, int of) = TrophyRules.Sum(i, record);
@@ -307,7 +308,8 @@ namespace FantasyMerchant.UI
             Image leaf = Picture(page, "Leaf", "leaf", 0f, 0f);
             PixelUiDrag.Hang(leaf, fits: true);                                                     // nothing under the page is pressed through it, and it is pulled aside by it
             TrophyTabs.Press(page, dot, true, () => ProgressAsked?.Invoke());
-            Words(page, "Title", 228f, 21f, 280f, 28f, 20f, PixelUi.Cream, TextAnchor.MiddleCenter).text = HeroDetailPanel.Title;
+            title = Words(page, "Title", 228f, 21f, 280f, 28f, 20f, PixelUi.Cream, TextAnchor.MiddleCenter);
+            title.text = HeroDetailPanel.Title;
             total = Words(page, "Total", 548f, 42f, 140f, 14f, 10f, Gilt, TextAnchor.MiddleRight);
             Button close = PixelUi.Press(page, "Close", "X", PixelUi.Skin.Red);
             At(close, Wide - 38f, 14f, 30f, 30f);
@@ -365,7 +367,7 @@ namespace FantasyMerchant.UI
                 face.sprite = TrophyPictures.Hall(group == Group ? "row-on" : on ? "row-over" : "row-off");
             });
             Trophy(face.rectTransform, "Emblem", "group" + group, 3f, 0f, 32f);
-            Text name = Words(face.rectTransform, "Name", 38f, 2f, 74f, RowHigh - 4f, 10f, PixelUi.CreamSoft);
+            Text name = Words(face.rectTransform, "Name", 38f, 2f, group == 0 ? 70f : 74f, RowHigh - 4f, 10f, PixelUi.CreamSoft);
             name.text = TrophyList.Short[group];
             rows.Add((face, name, Words(face.rectTransform, "Count", RowWide - 36f, 2f, 30f, RowHigh - 4f, 10f, PixelUi.CreamSoft, TextAnchor.MiddleRight)));
         }
@@ -559,14 +561,15 @@ namespace FantasyMerchant.UI
             {
                 nextSpark = age + .45f;
                 Tile on = tiles[UnityEngine.Random.Range(0, tiles.Count)];
-                if (on.Index >= 0 && on.Index < list.Count && record.Has(list[on.Index].Number)) sparks.Add((Picture(on.Root, "Spark", "spark-0", UnityEngine.Random.Range(6, 58), UnityEngine.Random.Range(8, 60)), age));
+                if (on.Index >= 0 && on.Index < list.Count && record.Has(list[on.Index].Number)) sparks.Add((Picture(on.Root, "Spark", "spark-0", UnityEngine.Random.Range(6, 58), UnityEngine.Random.Range(8, 60)), age, on, list[on.Index].Number));
             }
 
             for (int i = sparks.Count - 1; i >= 0; i--)
             {
-                (Image image, float born) = sparks[i];
-                int frame = (int)((age - born) / .11f);
-                if (image && frame < 4 && !calm)
+                (Image image, float born, Tile on, int number) = sparks[i];
+                int frame = Mathf.FloorToInt((age - born) / .11f);                                  // below nothing: the page has been opened anew since, and its clock with it
+                bool there = on.Index >= 0 && on.Index < list.Count && list[on.Index].Number == number;
+                if (image && there && frame is >= 0 and < 4 && !calm)
                 {
                     image.sprite = TrophyPictures.Hall("spark-" + frame);
                     continue;

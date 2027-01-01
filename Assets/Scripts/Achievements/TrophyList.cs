@@ -43,7 +43,7 @@ namespace FantasyMerchant.UI
         public const int Groups = 10, PerGroup = 8;
 
         /// <summary>The groups as the list on the left calls them, and as they are written over the niches. The first stands for all of them.</summary>
-        public static readonly string[] Short = { "All Trophies", "Trade", "Farm & Fish", "My Town", "Battle", "Hearts & Rings", "Plumhollow", "Pearlmere", "Pawprint Harbor", "The Forgotten Debt", "Secrets" };
+        public static readonly string[] Short = { "All Trophies", "Trading", "Farm & Fish", "My Town", "Battle", "Hearts & Rings", "Plumhollow", "Pearlmere", "Pawprint Harbor", "The Forgotten Debt", "Secrets" };
         public static readonly string[] Full =
         {
             "All Trophies", "Trade and Income", "Farming and Fishing", "Building a Town", "Battles and Dungeons", "Friendship and Marriage", "Plumhollow", "Pearlmere and the Long Blue", "Pawprint Harbor",

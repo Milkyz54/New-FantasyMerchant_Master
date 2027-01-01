@@ -40,6 +40,9 @@ def main():
         for line in open(path, encoding='utf-8'):
             cells = line.rstrip('\n').split('|')
             if len(cells) == 9 and line[0] != '#': known[cells[0]] = (os.path.basename(path), cells)
+    for path in glob.glob(os.path.join(ROOT, 'Assets', 'Resources', 'Languages', '*.csv')):                                          # some tables were written without a list in words/
+        for cells in list(csv.reader(open(path, encoding='utf-8-sig', newline='')))[1:]:
+            if len(cells) == 10: known.setdefault(cells[0], (os.path.basename(path), [cells[0], cells[1], *(c.replace('\u200b', '') for c in cells[3:])]))
     rows, done, same = [], set(), []
     for row in names + tales + window:
         en = row['en']
