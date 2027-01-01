@@ -123,8 +123,9 @@ namespace FantasyMerchant.Story
             var save=UnityEngine.Object.FindFirstObjectByType<SaveSystem>();
             if(!save) return;
             var b=DebtSaveBridge.Current(save);
-            if(b.Fourth.Archive(b,DailyCycleSystem.Instance.TotalDaysElapsed+1,floor,id))
-                SaveSystemErrorNotifyBridge.TrySaveGame(save);
+            if(!b.Fourth.Archive(b,DailyCycleSystem.Instance.TotalDaysElapsed+1,floor,id)) return;
+            GameClockSaveBridge.CaptureAndSave();
+            if(SaveSystemErrorNotifyBridge.TrySaveGame(save)) UI.OnboardingEntrySaveSlotBridge.SyncActiveSlotAfterSave();
         }
     }
 }

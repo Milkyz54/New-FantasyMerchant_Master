@@ -44,6 +44,7 @@ namespace FantasyMerchant.Pearlmere
         {
             if (Busy || !SeaNow.Free) return;
             if (known != Mark) Cast();      // another save was loaded over this one
+            if (Log.Told && !Log.given) Owed();
             var step = Now;
             Tell(step);
             if (step == null || step.Rest) return;
@@ -186,7 +187,18 @@ namespace FantasyMerchant.Pearlmere
 
         // ---- what happens -------------------------------------------------------------------------------------------------------------
 
-        private string Present => chosen == 1 ? PearlMarket.Bell : PearlMarket.Shell;
+        private string Present => Log.ending == 1 ? PearlMarket.Bell : PearlMarket.Shell;
+
+        /// <summary>Told, and nothing says that the present arrived: a save from before this was written down, or a house that could not take it then.</summary>
+        private void Owed()
+        {
+            if (PearlMarket.Owns(Present)) Log.given = true;
+            else if (Hand()) Thank();
+        }
+
+        private bool Hand() => Log.given = Log.given || PearlMarket.Give(Present);
+
+        private void Thank() => UIManager.Instance?.ShowGlobalStatus(string.Format(PearlWords.Gift, Log.ending == 1 ? PearlWords.GiftGate : PearlWords.GiftLullaby));
 
         private void Play(string[] acts, Action then)
         {
@@ -275,14 +287,14 @@ namespace FantasyMerchant.Pearlmere
                     log.toldDay = SeaSaveBridge.Day;
                     SeaSaveBridge.Now.Fish.lastLetter = true;
                     // From here on a save knows the story as told, so the present has to be in the house by now. It is spoken of a little later.
-                    PearlMarket.Give(Present);
+                    Hand();
                     next();
                     break;
                 case "gift":
                     SoundHost.Piece("found");
                     PearlTalk.Play(chosen == 1 ? "gift_gate" : "gift_lull", () =>
                     {
-                        UIManager.Instance?.ShowGlobalStatus(string.Format(PearlWords.Gift, chosen == 1 ? PearlWords.GiftGate : PearlWords.GiftLullaby));
+                        if (Hand()) Thank();
                         next();
                     });
                     break;

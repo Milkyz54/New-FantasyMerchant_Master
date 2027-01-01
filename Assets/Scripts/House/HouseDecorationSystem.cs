@@ -278,11 +278,7 @@ namespace FantasyMerchant.House
                     continue;
                 }
 
-                if (!definitionsById.ContainsKey(kv.Key.Trim()))
-                {
-                    continue;
-                }
-
+                // A piece this version does not know (another version of the game put it there) is kept, as placed ones are. The lists pass it over.
                 virtualInventory[kv.Key.Trim()] = kv.Value;
             }
 

@@ -83,7 +83,7 @@ namespace FantasyMerchant.House
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused)
+            if (paused && loadedOnce)
             {
                 Save();
             }
@@ -91,7 +91,7 @@ namespace FantasyMerchant.House
 
         private void OnApplicationQuit()
         {
-            Save();
+            if (loadedOnce) Save();        // never write an empty house over one that was not read yet
         }
 
         private void HandleInventoryChanged()
@@ -117,7 +117,7 @@ namespace FantasyMerchant.House
                 return;
             }
 
-            SaveRootV1 root = JsonUtility.FromJson<SaveRootV1>(json);
+            SaveRootV1 root = Core.SaveSystemSavePayloadParseRules.ReadRecord<SaveRootV1>(PlayerPrefsKey);
             if (root == null || root.virtualInventory == null)
             {
                 return;

@@ -21,6 +21,22 @@ namespace FantasyMerchant.Core
             public string signature;
         }
 
+        /// <summary>One of the smaller records. A damaged one counts as missing, and its bytes are put aside instead of being written over.</summary>
+        internal static T ReadRecord<T>(string key) where T : class
+        {
+            string raw = PlayerPrefs.GetString(key, string.Empty);
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            try { return JsonUtility.FromJson<T>(raw); }
+            catch (ArgumentException)
+            {
+                Debug.LogWarning("[SaveRecords] " + key + " cannot be read. Its bytes are kept under " + key + ".Unreadable.");
+                PlayerPrefs.SetString(key + ".Unreadable", raw);
+                PlayerPrefs.DeleteKey(key);
+                PlayerPrefs.Save();
+                return null;
+            }
+        }
+
         public static bool HasSaveKey()
         {
             return PlayerPrefs.HasKey(SaveKey) || PlayerPrefs.HasKey(UnreadableKey);

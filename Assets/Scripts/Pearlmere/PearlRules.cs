@@ -90,6 +90,8 @@ namespace FantasyMerchant.Pearlmere
         /// <summary>0 not told yet, 1 the gate was opened, 2 the lullaby was sung.</summary>
         public int ending;
         public int toldDay;
+        /// <summary>The present of the ending went to the house. Older saves do not know; the tale looks into the house then.</summary>
+        public bool given;
         public int noodleDay, loafDay;
         /// <summary>A King Pearl Oyster was given to the Queen. He sits in her hall, and the stair takes no shells from whoever brought him.</summary>
         public bool king;

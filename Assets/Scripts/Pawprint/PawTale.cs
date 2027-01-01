@@ -138,6 +138,7 @@ namespace FantasyMerchant.Pawprint
                 yield return Talk("after_rain");
             }
             else log.rained = false;
+            if (log.finalSeen) Charm();
             Town.Hud.Tell(PawStory.Goal(log, SeaNow.Hour));
         }
 
@@ -613,14 +614,18 @@ namespace FantasyMerchant.Pawprint
             while (!done) yield return null;
             (log.nibNamed, log.finalSeen) = (true, true);
             Town.Body(PawPeople.Kitten)?.Feel("glad", 4f);
-            if (!log.charmGiven && PearlMarket.Give(PawShop.Charm))
-            {
-                log.charmGiven = true;
-                SoundHost.Piece("found");
-                Town.Hud.Hold(PawWords.FromFriend, PawShop.NameOf(PawShop.Charm), PawWords.BoughtFor, PawShop.Picture(PawShop.Charm), 6f);
-            }
+            Charm();
             Town.Rename();
             Town.Cast();
+        }
+
+        /// <summary>The present of the last evening. If the house could not take it then, it comes on the next visit.</summary>
+        private void Charm()
+        {
+            if (Log.charmGiven || !PearlMarket.Give(PawShop.Charm)) return;
+            Log.charmGiven = true;
+            SoundHost.Piece("found");
+            Town.Hud.Hold(PawWords.FromFriend, PawShop.NameOf(PawShop.Charm), PawWords.BoughtFor, PawShop.Picture(PawShop.Charm), 6f);
         }
 
         // ---- how it is told ---------------------------------------------------------------------------------------------------------------

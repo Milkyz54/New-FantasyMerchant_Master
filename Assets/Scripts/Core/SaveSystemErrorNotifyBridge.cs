@@ -31,6 +31,7 @@ namespace FantasyMerchant.Core
             {
                 save.SaveGame();
                 PlayerPrefs.Save();
+                OnboardingEntrySaveSlotBridge.KeepProfileWithSave();
                 return true;
             }
             catch (System.Exception ex)

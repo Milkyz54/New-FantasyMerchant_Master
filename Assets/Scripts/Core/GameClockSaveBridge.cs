@@ -73,7 +73,7 @@ namespace FantasyMerchant.Core
                 return false;
             }
 
-            SaveRootV1 root = JsonUtility.FromJson<SaveRootV1>(json);
+            SaveRootV1 root = SaveSystemSavePayloadParseRules.ReadRecord<SaveRootV1>(PlayerPrefsKey);
             if (root == null || root.schemaVersion < 1)
             {
                 return false;
