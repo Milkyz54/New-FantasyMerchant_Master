@@ -91,6 +91,8 @@ namespace FantasyMerchant.Plumhollow
             // The bay leaves the band of the river to the river.
             Vector2 round = PlumMap.River * px, wide = PlumMap.RiverHalf * px;
             water.SetVector("_Ring", new Vector4(round.x, round.y, wide.x, wide.y));
+            int dirt = City.CityRepute.Carbon;
+            water.SetVector("_Murk", new Vector4(.16f, .17f, .07f, dirt <= 50 ? 0f : dirt <= 100 ? .36f : .62f));
             water.SetVector("_Band", new Vector4(PlumMap.RiverCorner * px, bay ? PlumMap.RiverBreadth * px : 0f));
             var picture = node.AddComponent<MeshRenderer>();
             picture.sharedMaterial = water;

@@ -8,6 +8,7 @@ Shader "FantasyMerchant/PlumStream"
         _Land ("Left and bottom of the ground in pixels, its width and height", Vector) = (0,0,1,1)
         _Run ("Pixels a second, length, half its breadth, 1 when it closes to a ring", Vector) = (17,100,50,0)
         _Ring ("Middle and half size of the river in pixels", Vector) = (0,0,1,1)
+        _Murk ("What the city sends down the river, and how much", Vector) = (0,0,0,0)
         _Band ("Its corner and half its breadth; 0 to draw everywhere", Vector) = (0,0,0,0)
     }
     SubShader
@@ -44,6 +45,7 @@ Shader "FantasyMerchant/PlumStream"
                 float4 _Run;
                 float4 _Ring;
                 float4 _Band;
+                float4 _Murk;
             CBUFFER_END
             float _WorldWinter;
 
@@ -122,6 +124,9 @@ Shader "FantasyMerchant/PlumStream"
 
                 float ends = _Run.w > .5 ? 1 : saturate(min(down, _Run.y - down) / 26);
                 clip(ends - bay - .5);
+                half thick = 1 - (1 - c.a) * (1 - _Murk.a);
+                c.rgb = lerp((c.rgb * c.a + _Murk.rgb * _Murk.a * (1 - c.a)) / max(thick, .001), _Murk.rgb, _Murk.a * .5);
+                c.a = thick;
                 return c;
             }
             ENDHLSL

@@ -81,6 +81,9 @@ namespace FantasyMerchant.Tests.PlayMode
             }
         }
 
+        /// <summary>The Merchant walks here, and pays five in a hundred less.</summary>
+        private static int Pays(int price) => price-price*5/100;
+
         private static void Click(string name)
         {
             var b = Object.FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(x =>
@@ -285,7 +288,9 @@ namespace FantasyMerchant.Tests.PlayMode
                         int prior = account.Gold;
                         Click("JournalButton"); Click("Wagon"); Click("Board");
                         yield return Arrive(PlumTown.Scene,"Silk");
+                        Assert.True(FantasyMerchant.Hero.HeroSwapContextRules.IsRiding());
                         Click("Skip");
+                        Assert.False(FantasyMerchant.Hero.HeroSwapContextRules.IsRiding());
                         yield return null;
                         Assert.IsNull(GameObject.Find("Silk"));
                         account=Object.FindFirstObjectByType<LedgerSystem>();
@@ -544,10 +549,12 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.AreEqual(11,inventory.GetCount("Tomato"));
                     int unit=book.Visit.Quote(0,1);
                     Assert.Greater(unit,0);
+                    int soldToday=MerchantExpSaleBridge.SaleGoldToday;
                     for(int n=0;n<10;n++) { Click("Sell0"); Click("ConfirmSale"); }
                     Assert.Zero(book.Visit.Left(0));
                     Assert.AreEqual(1,inventory.GetCount("Tomato"));
                     Assert.AreEqual(startGold+unit*10,ledger.Gold);
+                    Assert.AreEqual(soldToday+unit*10,MerchantExpSaleBridge.SaleGoldToday,"Old Bao's gold is a sale like any other");
                     Click("Square");
                     yield return Picture("QuayRoom0");
                     Click("Exit");
@@ -741,7 +748,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.False(book.Visit.CanBoard(10));
                     Assert.False(book.Visit.AtMarket(10));
                     Assert.AreEqual(16,clock.CurrentHour);
-                    Assert.AreEqual(startGold+unit*10-34-60-400-90-120-320-250,ledger.Gold);
+                    Assert.AreEqual(startGold+unit*10-new[]{34,60,400,90,120,320,250}.Sum(Pays),ledger.Gold);
                     Assert.AreEqual(100,book.Visit.Fare);
                     Assert.False(MenuPause.Held);
                     inventory.AddItem("CatchFishRare",1);
@@ -759,7 +766,7 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.AreEqual(1,bag.CountItem(hero,"SunspiceFish"));
                     Assert.True(runtime.Book.Visit.Stock.TideActive(10));
                     save.LoadGame();
-                    Assert.AreEqual(startGold+unit*10-34-60-400-90-120-320-250,ledger.Gold);
+                    Assert.AreEqual(startGold+unit*10-new[]{34,60,400,90,120,320,250}.Sum(Pays),ledger.Gold);
                     Assert.False(runtime.Book.Visit.CanBoard(10));
                     Assert.AreEqual(2,runtime.Book.Visit.Points(3));
                     Assert.True(runtime.Book.Visit.Stock.Learned(0));
@@ -857,11 +864,11 @@ namespace FantasyMerchant.Tests.PlayMode
                     Assert.AreEqual(goods.limit,runtime.Book.Fair.Left(product));
                     yield return null;
                     Click("Buy"+product); Click("BuyNow"); Click("Close");
-                    Assert.AreEqual(funds-goods.price,wallet.Gold);
+                    Assert.AreEqual(funds-(goods.fixedPrice?goods.price:Pays(goods.price)),wallet.Gold);
                     save.LoadGame();
                     Assert.AreEqual(goods.limit-1,runtime.Book.Fair.Left(product));
                     Assert.AreEqual(1,buyer.CountItem(buyerId,goods.item));
-                    Assert.AreEqual(funds-goods.price,wallet.Gold);
+                    Assert.AreEqual(funds-(goods.fixedPrice?goods.price:Pays(goods.price)),wallet.Gold);
                     OnboardingSaveBridge.CompleteTitleSelectionForSession();
                     OnboardingSaveBridge.MarkWelcomeSeen();
                     OnboardingTitleScreenModal.Hide(); WelcomeModal.Hide();
@@ -1058,8 +1065,10 @@ namespace FantasyMerchant.Tests.PlayMode
                         inventory.AddItem("InscriptionShard",1);
                         Click("JournalButton"); Click("Shopkeeper6"); Click("Shop");
                         yield return Picture("Moth");
+                        int soldBefore=MerchantExpSaleBridge.SaleGoldToday;
                         Click("SellShard"); Click("BuyNow");
                         Assert.AreEqual(purse+360,wallet.Gold);
+                        Assert.AreEqual(soldBefore+360,MerchantExpSaleBridge.SaleGoldToday);
                         Click("Parcel"); Click("Cancel");
                         Assert.AreEqual(2,stall.ParcelsLeft);
                         SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);

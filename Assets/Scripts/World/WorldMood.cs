@@ -112,7 +112,7 @@ namespace FantasyMerchant.World
             {
                 Place.Outdoors => TintAt(hour),
                 Place.Indoors => Color.Lerp(new Color(1f, .95f, .86f), new Color(.88f, .74f, .66f), DarknessAt(hour)),
-                Place.Deep => Pearlmere.PearlCity.Tint(hour),
+                Place.Deep => Pearlmere.PearlCity.Tint(hour) * Pearlmere.PearlCity.Murk,
                 Place.Harbor => Pawprint.PawHarbor.Tint(hour),
                 _ => DungeonFloorScenery.Tint,
             };
@@ -126,6 +126,7 @@ namespace FantasyMerchant.World
             if (place == Place.Outdoors || own.HasValue)
             {
                 tint *= weather.Tint;
+                if (Plumhollow.PlumTown.Live) tint *= Plumhollow.PlumTown.Live.Smog;
                 Darkness = Mathf.Clamp01(Darkness + weather.Dark);
             }
             veil.color = tint;

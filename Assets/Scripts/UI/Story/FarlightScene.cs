@@ -21,11 +21,13 @@ namespace FantasyMerchant.UI
         private LedgerSystem cash;
         private RectTransform stage, coach, overlay;
         private RectTransform[] petals;
-        private Sprite rider;
+        private static Sprite rider=>WorldArt.Get(costume);
         private bool held, returning, flying, moving;
         private float elapsed, watch, travel;
         private FarlightVisit Visit => book.Visit;
         private static FarlightScene current;
+        /// <summary>Nightpaw's wagon is on its way, there or back.</summary>
+        internal static bool Riding=>current && (current.flying || !current.town);
 
         internal static void Board(DebtOpening origin, DebtJournalPanel journal)
         {
@@ -93,9 +95,6 @@ namespace FantasyMerchant.UI
             stage.anchorMin=stage.anchorMax=stage.pivot=new Vector2(.5f,.5f);
             stage.sizeDelta=new Vector2(1920,1080);
             stage.gameObject.AddComponent<RectMask2D>();
-            var hero=HouseInteriorActivePlayerResolver.Resolve();
-            costume=WorldArtCatalog.Hero(hero ? hero.PlayerHeroId : null);
-            rider=WorldArt.Get(costume);
             Scenery();
         }
 

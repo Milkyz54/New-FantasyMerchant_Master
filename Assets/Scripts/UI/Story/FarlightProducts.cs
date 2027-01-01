@@ -29,8 +29,8 @@ namespace FantasyMerchant.UI
                 At(Label(overlay,"Product"+n,name,29,Ink),710,y,386,89);
                 int left=Visit.Stock.OfferLeft(n);
                 At(Label(overlay,"Stock"+n,n>=3 && n<=5 ? "Recipe" : left.ToString(),27,Ink,TextAnchor.MiddleCenter),1110,y,179,90);
-                PressAt("Offer"+n,left>0?Cost("Buy",FinalRewards.Price(product.price)):Visit.Stock.Learned(n-3)?"Owned":"Sold out",1300,y+5,357,79,()=>Review(index),Skin.Green)
-                    .interactable=left>0 && cash.Gold>=FinalRewards.Price(product.price);
+                PressAt("Offer"+n,left>0?Cost("Buy",Asks(product.price)):Visit.Stock.Learned(n-3)?"Owned":"Sold out",1300,y+5,357,79,()=>Review(index),Skin.Green)
+                    .interactable=left>0 && cash.Gold>=Asks(product.price);
             }
             if(seller==5) At(Label(overlay,"Tiles",Words("Tile collection")+"    "+Visit.Stock.Tiles+" / 6",40,Ink,TextAnchor.MiddleCenter),665,524,925,110);
         }
@@ -46,10 +46,10 @@ namespace FantasyMerchant.UI
             At(Label(overlay,"Name",name,38,Ink,TextAnchor.MiddleCenter),615,295,1020,101);
             string note=recipe ? "Learn recipe" : i==9 ? "Orders" : "x 1";
             At(Label(overlay,"Detail",note,32,Ink,TextAnchor.MiddleCenter),615,409,1020,95);
-            ChangeBalance(-FinalRewards.Price(p.price));
-            PressAt("Buy",Cost(recipe?"Learn recipe":"Buy",FinalRewards.Price(p.price)),770,550,708,106,()=>
+            ChangeBalance(-Asks(p.price));
+            PressAt("Buy",Cost(recipe?"Learn recipe":"Buy",Asks(p.price)),770,550,708,106,()=>
             {
-                if(!Visit.AtMarket(world.Day) || Visit.Stock.OfferLeft(i)<=0 || cash.Gold<FinalRewards.Price(p.price)) return;
+                if(!Visit.AtMarket(world.Day) || Visit.Stock.OfferLeft(i)<=0 || cash.Gold<Asks(p.price)) return;
                 using var stock=new WagonStock();
                 if(p.who==4)
                 {
@@ -67,13 +67,13 @@ namespace FantasyMerchant.UI
                     try
                     {
                         Visit.Stock.Bought(i);
-                        saved=stock.Commit(cash.TrySaveTrade(-FinalRewards.Price(p.price),world.Save));
+                        saved=stock.Commit(cash.TrySaveTrade(-Asks(p.price),world.Save));
                     }
                     finally { if(!saved) JsonUtility.FromJsonOverwrite(previous,Visit.Stock); }
                     if (saved) { SoundHost.Noise("coins_out",.6f); Talk(p.who); }
                     return;
                 }
-                if(!stock.Commit(cash.TryRecordExpense("Farlight Market",FinalRewards.Price(p.price)))) return;
+                if(!stock.Commit(cash.TryRecordExpense("Farlight Market",Asks(p.price)))) return;
                 if(p.who==4) home.AddToVirtualInventory(p.id,1);
                 Visit.Stock.Bought(i);
                 world.Save();

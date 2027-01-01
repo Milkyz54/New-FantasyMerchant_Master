@@ -327,7 +327,7 @@ namespace FantasyMerchant.Pearlmere
         /// <summary>Everybody home, and those the step needs to where it needs them.</summary>
         public void Cast(PearlStep step)
         {
-            int out_ = PearlRules.Crowd(SeaNow.Sky, SeaNow.Hour);
+            int out_ = City.CityRepute.Out(PearlRules.Crowd(SeaNow.Sky, SeaNow.Hour));
             foreach (var (id, at, roam) in Homes)
             {
                 var one = folk[id];
@@ -556,12 +556,15 @@ namespace FantasyMerchant.Pearlmere
             return Live && Live.inHall ? Color.Lerp(new Color(1f, .96f, .93f), new Color(.86f, .78f, .88f), night) : Color.Lerp(new Color(.82f, .96f, .98f), new Color(.46f, .54f, .86f), night);
         }
 
+        /// <summary>What the city above sends down the river; the throne hall keeps its doors shut.</summary>
+        public static Color Murk => Live && Live.inHall ? Color.white : SeaRules.Murk(City.CityRepute.Carbon);
+
         /// <summary>How brightly the lamps show. It is never quite day down here, and never quite night.</summary>
         public static float Dark(float hour) => Live && Live.inHall ? .45f + .3f * WorldMood.DarknessAt(hour) : .30f + .62f * WorldMood.DarknessAt(hour);
 
         private void Light(SkyKind sky, float hour)
         {
-            float day = 1f - WorldMood.DarknessAt(hour), above = PearlRules.Light(sky);
+            float day = 1f - WorldMood.DarknessAt(hour), above = PearlRules.Light(sky) * City.CityRepute.Clear(City.CityRepute.Carbon);
             if (inHall) (day, above) = (.3f, .4f);
             var tone = Color.Lerp(new Color(.38f, .52f, 1f), new Color(.80f, 1f, .92f), day);
             Shader.SetGlobalVector(Net, new Vector4(tone.r, tone.g, tone.b, frozen ? 0f : Mathf.Lerp(.30f, 1.05f, day) * (.35f + .65f * above)));

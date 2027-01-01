@@ -43,7 +43,7 @@ namespace FantasyMerchant.Pearlmere
         }
 
         /// <summary>What she pays for one of them.</summary>
-        public static int Price(string id) => PearlRules.Pays(ItemDatabase.GetSuggestedSellPrice(id));
+        public static int Price(string id) => City.CityRepute.Pays(PearlRules.Pays(ItemDatabase.GetSuggestedSellPrice(id)));
 
         /// <summary>How many of those in the bag she takes now.</summary>
         public static int Takes(string id, int price) => Mathf.Min(Count(id), SeaSaveBridge.Now.Pearl.Takes(id, price, SeaSaveBridge.Day, SeaNow.Power));
@@ -65,6 +65,9 @@ namespace FantasyMerchant.Pearlmere
             SoundHost.Noise("coins_in", .6f);
             return true;
         }
+
+        /// <summary>What her furniture costs the hero at the counter: the Merchant and the rings pay less, as in the city.</summary>
+        public static int Asks(int price) => HeroStatsAndRingsRules.ApplyShopDiscount(price);
 
         public static bool TryBuy(string id, int price)
         {
@@ -162,6 +165,7 @@ namespace FantasyMerchant.Pearlmere
             int day = SeaSaveBridge.Day, most = PearlRules.Purse(SeaNow.Power), left = log.Left(day, SeaNow.Power);
             Counter(day, left, most);
             Harvest(log, day);
+            Put(City.CityRepute.News("\n"), 118f, 684f, 208f, 72f, BodyText, PearlSkin.Ink);          // what she has heard of the city, beside the pages
             for (int i = 0; i < 9; i++) PearlSkin.Piece(Card, "string", 834f, 226f + i * 48f);
             PearlSkin.Piece(Card, "drop", 824f, 658f);
             House();
@@ -256,7 +260,8 @@ namespace FantasyMerchant.Pearlmere
             var purse = PearlMarket.Purse;
             for (int i = 0; i < PearlMarket.Furniture.Length; i++)
             {
-                var (id, price) = PearlMarket.Furniture[i];
+                string id = PearlMarket.Furniture[i].Id;
+                int price = PearlMarket.Asks(PearlMarket.Furniture[i].Price);
                 bool may = home && purse && purse.Gold >= price;
                 var row = PearlSkin.Frame(Card, id, "card");
                 At(row, 872f, 286f + i * 134f, 448f, 128f);

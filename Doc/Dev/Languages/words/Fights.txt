@@ -73,6 +73,7 @@ Invalid hero id.|没有这位英雄。|ไม่มีฮีโร่คนน�
 Finish the current cast before swapping.|请先钓完这一竿再更换。|ตกปลาให้เสร็จก่อนเปลี่ยนฮีโร่|낚시를 마친 뒤 교체하세요.|釣りを終えてから交代しよう。|Termina de pescar antes de cambiar.|Сначала закончите рыбалку.|Haal eerst je lijn binnen.|Beende erst das Angeln.
 Cannot swap during combat.|战斗中不能更换。|เปลี่ยนฮีโร่ระหว่างต่อสู้ไม่ได้|전투 중에는 교체할 수 없습니다.|戦闘中は交代できない。|No puedes cambiar en combate.|В бою менять героя нельзя.|Wisselen kan niet tijdens een gevecht.|Im Kampf ist kein Wechsel möglich.
 Leave the dungeon before swapping.|离开地牢后才能更换。|ออกจากดันเจี้ยนก่อนเปลี่ยนฮีโร่|던전에서 나온 뒤 교체하세요.|ダンジョンを出てから交代しよう。|Sal de la mazmorra antes de cambiar.|Сначала выйдите из подземелья.|Verlaat eerst de kerker.|Verlasse erst den Dungeon.
+Wait until the wagon stops.|等马车停下后才能更换。|รอให้เกวียนจอดก่อนเปลี่ยนฮีโร่|마차가 멈춘 뒤 교체하세요.|荷車が止まってから交代しよう。|Espera a que pare el carro.|Дождитесь, пока повозка остановится.|Wacht tot de wagen stopt.|Warte, bis der Wagen hält.
 Swap available in {0}.|{0} 后可更换。|เปลี่ยนได้ในอีก {0}|{0} 뒤 교체 가능.|あと {0} で交代できる。|Cambio disponible en {0}.|Смена через {0}.|Wisselen kan over {0}.|Wechsel möglich in {0}.
 Could not set active hero {0}.|无法换成{0}。|เปลี่ยนเป็น{0}ไม่สำเร็จ|{0}(으)로 바꾸지 못했습니다.|{0}に交代できなかった。|No se pudo activar a: {0}.|Не удалось выбрать героя: {0}.|Wisselen naar {0} mislukte.|Wechsel zu {0} misslang.
 Active hero: {0}|当前英雄：{0}|ฮีโร่ที่ใช้: {0}|현재 영웅: {0}|今の英雄：{0}|Héroe activo: {0}|Активный герой: {0}|Actieve held: {0}|Aktiver Held: {0}

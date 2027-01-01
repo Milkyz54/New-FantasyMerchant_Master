@@ -31,8 +31,8 @@ namespace FantasyMerchant.UI
                 if(p.item=="AurethianTile" && book.Visit.Stock.Tiles>=6) left=0;
                 At(Icon(page,"Goods"+i,WorldArt.Get((p.who==5?"furn_":"i_")+p.item)),381,y,95,95);
                 At(Label(page,"Description"+i,ProductName(p.item)+"   x"+left,30,Ink),492,y,427,95);
-                ActionAt("Buy"+i,left>0?GameLanguage.Say("Buy")+"   "+price+" G":"Sold out",929,y+8,345,
-                    ()=>NightReceipt(idx,who,price),Skin.Green).interactable=left>0 && wallet.Gold>=price;
+                ActionAt("Buy"+i,left>0?GameLanguage.Say("Buy")+"   "+NightAsks(i,price)+" G":"Sold out",929,y+8,345,
+                    ()=>NightReceipt(idx,who,price),Skin.Green).interactable=left>0 && wallet.Gold>=NightAsks(i,price);
             }
             if(who==6)
             {
@@ -44,15 +44,20 @@ namespace FantasyMerchant.UI
             At(Label(page,"Stars",LanternFair.Names[who]+"    "+Fair.Trust(who)+"    /    "+Fair.Stars(who)+" ★",31,Ink),397,404,834,80);
         }
 
+        /// <summary>The Merchant and the rings pay less here too; what has a fixed price keeps it for everybody.</summary>
+        private static int NightAsks(int idx,int price)=>idx<0 || LanternFair.Stock[idx].fixedPrice?price:
+            FantasyMerchant.Hero.HeroStatsAndRingsRules.ApplyShopDiscount(price);
+
         private void NightReceipt(int idx,int who,int price)
         {
+            int pay=NightAsks(idx,price);
             Clear();
             int date=Fair.Date;
             bool sale=idx<0;
             string key=idx==-2?"InscriptionShard":sale?"Aurethian Coin":LanternFair.Stock[idx].item;
             Counter("Vendor","stall"+who);
             At(Label(page,"Product",ProductName(key)+"   x1",39,Ink),443,45,815,105);
-            At(Label(page,"Amount",(sale?"+":"-")+price+" G",38,InkGold),443,166,815,88);
+            At(Label(page,"Amount",(sale?"+":"-")+pay+" G",38,InkGold),443,166,815,88);
             var info=NightSupplies.Hint(key);
             if(info!=null) At(Label(page,"Info",info,28,Ink),443,255,815,120);
             ActionAt("Cancel","Cancel",-14,415,332,()=>Retail(who),Skin.Blue);
@@ -60,7 +65,7 @@ namespace FantasyMerchant.UI
             {
                 bool full=false,ok;
                 if(who==5)
-                    ok=SaveFurniture(key,()=>Fair.Purchase(idx,date,price),-price);
+                    ok=SaveFurniture(key,()=>Fair.Purchase(idx,date,price),-pay);
                 else using(var bag=new WagonStock())
                     ok=bag.Commit(ChangeNight(()=>
                     {
@@ -71,7 +76,8 @@ namespace FantasyMerchant.UI
                         if(!bag.Give(key)){ full=true; return false; }
                         if(key=="AurethianTile") book.Visit.Stock.CollectTile();
                         return true;
-                    },sale?price:-price));
+                    },sale?price:-pay));
+                if(ok && sale) MerchantExpSaleBridge.OnSaleGoldEarned(price);
                 if(ok) SoundHost.Noise(sale?"coins_in":"coins_out",.6f);
                 if(full) { if(page.Find("Info")) page.Find("Info").gameObject.SetActive(false); At(Label(page,"Full","Bag full!",30,InkRed),443,265,785,80); }
                 else Retail(who);

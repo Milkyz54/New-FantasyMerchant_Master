@@ -23,7 +23,8 @@ namespace FantasyMerchant.UI
         private RectTransform view, pin;
         private Image walker;
         private Button hint;
-        private string costume;
+        /// <summary>Whoever is out now; they can change places in the town.</summary>
+        private static string costume=>FantasyMerchant.World.WorldArtCatalog.Hero(FantasyMerchant.Hero.HeroStatsAndRingsRules.ActiveId);
         private float steps;
 
         private void Explore()

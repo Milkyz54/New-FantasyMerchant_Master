@@ -119,6 +119,8 @@ namespace FantasyMerchant.City
         public int sentimentPenaltyResidential;
         public int sentimentPenaltyAll;
         public bool blockNewBuildings;
+        /// <summary>What the traders of Plumhollow and Pearlmere pay for goods from a city with this air; 0 in the file counts as 1.</summary>
+        public float traderPriceMultiplier;
     }
 
     [Serializable]
