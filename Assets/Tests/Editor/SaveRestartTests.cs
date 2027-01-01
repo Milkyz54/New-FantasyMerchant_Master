@@ -717,6 +717,12 @@ namespace FantasyMerchant.Tests.Editor
             yield return new EnterPlayMode();
             LogAssert.ignoreFailingMessages = true;
             while (!Up) yield return null;
+            Assert.IsTrue(SaveNotice.IsOpen);
+            var notice = GameObject.Find(SaveNotice.PageName);
+            StringAssert.Contains(RecoveryReport.Furniture, notice.GetComponentsInChildren<UnityEngine.UI.Text>().Single(t => t.name == SaveNotice.TextName).text);
+            notice.GetComponentInChildren<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return null;
+            Assert.IsFalse(SaveNotice.IsOpen);
             Title("OnPlayOldClicked");
             Told("opened again");
             Assert.AreEqual(1, Benches, "the furniture is gone with the damaged record");

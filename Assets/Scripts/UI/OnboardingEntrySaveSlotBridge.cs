@@ -128,7 +128,7 @@ namespace FantasyMerchant.UI
             try { kept = JsonUtility.FromJson<PendingProfile>(PlayerPrefs.GetString(KeptProfileKey)); }
             catch (System.ArgumentException) { return; }
             if (!Whole(kept) || kept.of != Seal(save, kept)) return;
-            int changed = PutBack(kept);
+            int changed = PutBack(kept, true);
             if (changed == 0) return;
             PlayerPrefs.Save();
             Debug.Log("[SaveSlot] " + changed + " record(s) were newer than the last save and went back to it.");
@@ -137,7 +137,7 @@ namespace FantasyMerchant.UI
         private static bool Whole(PendingProfile one) => one?.keys != null && one.values != null && one.present != null &&
             one.keys.Length == one.values.Length && one.keys.Length == one.present.Length;
 
-        private static int PutBack(PendingProfile from)
+        private static int PutBack(PendingProfile from, bool report = false)
         {
             var allowed = ProfileKeys();
             int changed = 0;
@@ -145,6 +145,7 @@ namespace FantasyMerchant.UI
             {
                 string key = from.keys[i];
                 if (!allowed.Contains(key) || PlayerPrefs.HasKey(key) == from.present[i] && PlayerPrefs.GetString(key, string.Empty) == from.values[i]) continue;
+                if (report) RecoveryReport.BeforeRestore(key, from.present[i], from.values[i]);
                 if (from.present[i]) PlayerPrefs.SetString(key, from.values[i]);
                 else PlayerPrefs.DeleteKey(key);
                 changed++;
@@ -198,6 +199,7 @@ namespace FantasyMerchant.UI
             {
                 PlayerPrefs.SetString(MainSaveKey, oldRaw);
                 PlayerPrefs.Save();
+                RecoveryReport.Backup(oldRaw);
             }
             else if (PlayerPrefs.HasKey(MainSaveKey))
             {

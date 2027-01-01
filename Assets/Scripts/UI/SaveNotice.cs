@@ -22,6 +22,22 @@ namespace FantasyMerchant.UI
         public static void ShowIfNeeded(Transform titlePage)
         {
             if (NewerGame.Waits) Show(titlePage, NewerTitle, NewerText);
+            else if (RecoveryReport.Take(out string message, out bool hint))
+            {
+                if (!hint) Show(titlePage, RecoveryReport.Heading, message);
+                else
+                {
+                    Image plate = PixelUi.Frame(titlePage, "LastSaveHint", PixelUi.Skin.Night);
+                    plate.raycastTarget = false;
+                    var rt = plate.rectTransform;
+                    rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(.5f, .5f);
+                    rt.anchoredPosition = new Vector2(0f, -346f);
+                    rt.sizeDelta = new Vector2(590f, 38f);
+                    var label = PixelUi.Label(rt, "Hint", message, 20, PixelUi.Cream, TextAnchor.MiddleCenter);
+                    label.raycastTarget = false;
+                    PixelUi.Stretch(label.rectTransform);
+                }
+            }
         }
 
         private static void Show(Transform titlePage, string heading, string text)
@@ -42,7 +58,11 @@ namespace FantasyMerchant.UI
             Text title = PixelUi.Label(ribbon.transform, "Title", heading, PixelUi.TitleText, PixelUi.Cream, TextAnchor.MiddleCenter);
             PixelUi.Stretch(title.rectTransform, 0f, 0f, 0f, 4f);
             PixelUiInk.Shade(title);
-            PixelUi.At(PixelUi.Label(sheet, TextName, text, PixelUi.HeadText, PixelUi.Ink, TextAnchor.MiddleCenter), Side, 92f, Wide - Side * 2f, 190f);
+            Text body = PixelUi.Label(sheet, TextName, text, PixelUi.HeadText, PixelUi.Ink, TextAnchor.MiddleCenter);
+            body.resizeTextForBestFit = true;
+            body.resizeTextMinSize = 16;
+            body.resizeTextMaxSize = PixelUi.HeadText;
+            PixelUi.At(body, Side, 92f, Wide - Side * 2f, 190f);
             Button ok = PixelUi.Press(sheet, CloseName, "OK", PixelUi.Skin.Green, PixelUi.HeadText);
             PixelUi.At(ok, (Wide - 300f) * .5f, High - 100f, 300f, 68f);
             ok.onClick.AddListener(Close);
