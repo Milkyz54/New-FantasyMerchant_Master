@@ -1,7 +1,7 @@
 """The trophy hall: the second leaf of the achievements page. The same walnut, brass, damask and velvet as the first one (Doc/Dev/PixelArt/honours.py, whose
 wall, frame, corners and ribbon are used as they are), and on the wall lit niches for the trophies, a list of the groups and a large plaque for the chosen
 one. And the plaques that come down when a trophy is earned. Writes TrophyHall.png/.txt; TrophyPage.cs and TrophyToast.cs use the same places.
-    trophy_hall.py            trophy_hall.py look out.png   (the leaf put together, to look at)
+    trophy_hall.py
 """
 import math, os, random, sys
 from PIL import Image, ImageDraw
