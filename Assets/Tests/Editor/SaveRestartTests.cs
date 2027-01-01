@@ -217,6 +217,7 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsTrue(HeroInventorySystem.Instance.TryAddItem(Merchant, Ring, 1));
             Assert.IsTrue(HeroFiveSlotEquipBridge.TryEquipFromHeroBag(Ring, 0, out string said), said);
             HeroProgressionSystem.Instance.AddExp(Merchant, 500);
+            Assert.IsTrue(WardrobeSystem.Instance.TryDeposit(Ring));
             SaveAndQuit();
             Told("saved");
             yield return new ExitPlayMode();
@@ -226,6 +227,9 @@ namespace FantasyMerchant.Tests.Editor
             Title("OnPlayOldClicked");
             Told("opened on the other machine");
             Assert.AreEqual((4520, 1, 1, 500), (LedgerSystem.Instance.Gold, Benches, Worn, Exp));
+            // A machine that never saw this game empties wardrobes of very old saves at its first start. What the save itself holds has to come after that.
+            Assert.AreEqual(1, WardrobeSystem.Instance.GetSlotsReadOnly().Where(slot => slot.itemId == Ring).Sum(slot => slot.quantity), "the wardrobe is empty on the other machine");
+            Debug.Log("RESTART the wardrobe came along");
             yield return new ExitPlayMode();
         }
 
