@@ -181,6 +181,10 @@ namespace FantasyMerchant.Tests.Editor
         {
             string[] page = PearlStory.Of("r3_page").Do, waking = PearlStory.Of("r5_waking").Do, pan = PearlStory.Of("r4_debts").Each[1];
             Assert.AreEqual("I kept it dusted.", PearlWords.Talk("asked8").Last().Words);
+            // Maelis asks about a promise somebody broke. The answer is the same whether or not the ledger is read to its end, and nobody down there names him.
+            string[] asked = PearlWords.Talk("asked8").Select(line => line.Words).ToArray();
+            Assert.AreEqual("I am still deciding.", asked[System.Array.FindIndex(asked, line => line.EndsWith("Did you forgive them?")) + 1]);
+            Assert.IsFalse(PearlWords.Sentences().Any(line => line.Contains("randfather")), "the city below does not know whose promise it was");
             CollectionAssert.AreEqual(new[] { "talk asked8", "stage seat_chair", "talk scales", "rest" }, page.Skip(System.Array.IndexOf(page, "ask 8") + 1));
             CollectionAssert.AreEqual(new[] { "talk pan", "stage seat_pan", "back Blue", "talk panafter" }, pan);
             CollectionAssert.AreEqual(new[] { "quake", "talk waking", "talk promise", "choose" }, waking.Take(4));
