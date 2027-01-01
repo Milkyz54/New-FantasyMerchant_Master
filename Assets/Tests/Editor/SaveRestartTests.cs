@@ -43,6 +43,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             if (!Application.companyName.Contains("QA")) Assert.Ignore("Only in a copy of the project with a company name of its own.");
             PlayerPrefs.DeleteAll();
+            SaveFileOnDiskTests.Wipe();
             PlayerPrefs.Save();
             EditorSceneManager.OpenScene(Main);
         }
@@ -694,6 +695,7 @@ namespace FantasyMerchant.Tests.Editor
             keys.AddRange(new[] { save, save + ".OldSlot", save + ".ActiveSlot", save + ".Profile.v1" });
             var taken = keys.Where(PlayerPrefs.HasKey).ToDictionary(key => key, key => PlayerPrefs.GetString(key));
             PlayerPrefs.DeleteAll();
+            SaveFileOnDiskTests.Wipe();
             foreach (var one in taken) PlayerPrefs.SetString(one.Key, one.Value);
             PlayerPrefs.Save();
         }

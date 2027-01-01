@@ -92,6 +92,7 @@ namespace FantasyMerchant.Tests.Editor
         {
             if (!Application.companyName.Contains("QA")) Assert.Ignore("Only in a copy of the project with a company name of its own.");
             PlayerPrefs.DeleteAll();
+            SaveFileOnDiskTests.Wipe();
             PlayerPrefs.Save();
             EditorSceneManager.OpenScene("Assets/Scenes/Main.unity");
             yield return new EnterPlayMode();
