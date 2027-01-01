@@ -1343,9 +1343,16 @@ namespace FantasyMerchant.Tests.PlayMode
                 var stage = GameObject.Find("PearlStage");
                 bool there = stage.GetComponentsInChildren<UnityEngine.UI.Image>().Any(image => image.name == "Jun");
                 Assert.AreEqual(comes, there, $"{way}, day {since} after it was signed");
-                PearlStage.Jump(3.9f);
-                yield return Seconds(.3f);
-                Assert.AreEqual(comes, stage.GetComponentsInChildren<UnityEngine.UI.Text>().Any(text => text.text == "Listen. The whole lake is ringing."), way.ToString());
+                // He says it between the first and the fifth second; the letters come one after the other.
+                const string Rings = "Listen. The whole lake is ringing.";
+                PearlStage.Jump(1f);
+                bool said = false;
+                while (!said && PearlStage.Age < 4.8f)
+                {
+                    yield return null;
+                    said = stage.GetComponentsInChildren<UnityEngine.UI.Text>().Any(text => text.text == Rings);
+                }
+                Assert.AreEqual(comes, said, $"{way}, day {since}: what he says");
                 PearlStage.Close();
                 yield return null;
             }
