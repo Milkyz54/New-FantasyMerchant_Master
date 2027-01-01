@@ -261,12 +261,9 @@ namespace FantasyMerchant.Pearlmere
         private static void Pearl(PearlLog log)
         {
             if (!PearlMarket.TakePearl()) return;
+            PearlStory.Next(log);       // noted with the taking: the game may be closed while she speaks
             SoundHost.Piece("found");
-            PearlTalk.Play("pearl_made", () =>
-            {
-                PearlStory.Next(log);
-                PearlTravel.Offer(true);
-            });
+            PearlTalk.Play("pearl_made", () => PearlTravel.Offer(true));
         }
     }
 

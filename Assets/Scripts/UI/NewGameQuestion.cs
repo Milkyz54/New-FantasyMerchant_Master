@@ -13,7 +13,7 @@ namespace FantasyMerchant.UI
     public sealed class NewGameQuestion : MonoBehaviour
     {
         public const string PageName = "NewGameQuestion", StartName = "StartNewGameButton", BackName = "KeepOldGameButton", OldGameName = "WhichGame";
-        public const string Warning = "Only one game is kept. The first time the new one is saved, this one is gone for good.";
+        public const string Warning = "Only one game is kept. Once you play the new one, this one is gone for good.";
         private const float Wide = 760f, High = 430f, Side = 40f, Between = 20f, Up = 70f;
 
         private static NewGameQuestion open;
