@@ -72,6 +72,8 @@ namespace FantasyMerchant.Tests.Editor
         [SetUp]
         public void Begin()
         {
+            // EnterPlayMode reruns SetUp after startup recovery. Keep the restarted profile intact.
+            if (EditorApplication.isPlaying) return;
             Assert.AreEqual(SaveFileOnDisk.FolderOfTests, SaveFileOnDisk.Folder, "the tests would write into the folder of a real game");
             before = Keys.Concat(OfTheMachine).Distinct().ToDictionary(key => key, key => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null);
             Lose();

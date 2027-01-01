@@ -121,7 +121,7 @@ namespace FantasyMerchant.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         private static void PutProfileBackBesideItsSave()
         {
-            if (!PlayerPrefs.HasKey(KeptProfileKey)) return;
+            if (NewerGame.Waits || !PlayerPrefs.HasKey(KeptProfileKey)) return;
             string save = PlayerPrefs.GetString(MainSaveKey, string.Empty);
             if (!SaveSystemSavePayloadParseRules.TryParseRaw(save, out _)) save = PlayerPrefs.GetString(OldSlotKey, string.Empty);
             PendingProfile kept;
@@ -157,7 +157,7 @@ namespace FantasyMerchant.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         private static void RecoverInterruptedNewGame()
         {
-            if (!PlayerPrefs.HasKey(PendingProfileKey)) return;
+            if (!PlayerPrefs.HasKey(PendingProfileKey) || NewerGame.Waits) return;
             if (SaveSystemSavePayloadParseRules.TryParseStoredSave(out _))
             {
                 SyncActiveSlotAfterSave();
@@ -182,6 +182,7 @@ namespace FantasyMerchant.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void RestoreActiveSlotIntoMainBeforeBootstrap()
         {
+            if (NewerGame.Waits) return;
             // A save can finish before the mirror is updated. Prefer the valid main record.
             if (SaveSystemSavePayloadParseRules.TryParseStoredSave(out _))
             {
@@ -273,7 +274,7 @@ namespace FantasyMerchant.UI
             if (PlayerPrefs.HasKey(MainSaveKey))
             {
                 string existing = PlayerPrefs.GetString(MainSaveKey, string.Empty);
-                if (SaveSystemSavePayloadParseRules.TryParseRaw(existing, out _))
+                if (SaveSystemSavePayloadParseRules.TryParseRaw(existing, out _) || NewerGame.Wrote(existing))
                 {
                     PlayerPrefs.SetString(OldSlotKey, existing);
                     BackUpProfile();

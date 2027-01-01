@@ -20,6 +20,8 @@ namespace FantasyMerchant.Core
                 return false;
             }
 
+            if (NewerGame.Waits && PlayerPrefs.GetString("FantasyMerchant.SaveFile.ActiveSlot") != "new") return false;
+
             if (s_forceNextSaveFailForTests)
             {
                 s_forceNextSaveFailForTests = false;
@@ -45,7 +47,7 @@ namespace FantasyMerchant.Core
 
         public static bool TryLoadGame(SaveSystem save)
         {
-            if (save == null)
+            if (save == null || NewerGame.Waits)
             {
                 return false;
             }
@@ -69,7 +71,7 @@ namespace FantasyMerchant.Core
 
         public static void NotifyCorruptSaveOnStartupIfNeeded()
         {
-            if (!SaveSystemSavePayloadParseRules.HasSaveKey())
+            if (!SaveSystemSavePayloadParseRules.HasSaveKey() || NewerGame.Waits)
             {
                 return;
             }

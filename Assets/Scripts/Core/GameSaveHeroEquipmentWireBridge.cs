@@ -32,6 +32,7 @@ namespace FantasyMerchant.Core
 
             CaptureBeforeMainSave();
 
+            file.savedByGame = Application.version;
             file.heroInventorySaveJson = ReadPrefs(HeroInventorySaveBridge.PlayerPrefsKey);
             file.equipmentUpgradeSaveJson = ReadPrefs(EquipmentUpgradeSaveBridge.PlayerPrefsKey);
             file.equipmentDurabilitySaveJson = ReadPrefs(EquipmentDurabilitySaveBridge.PlayerPrefsKey);
