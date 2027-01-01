@@ -555,8 +555,13 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Use("Loaf", new Vector2(PearlMap.Bakery.x, -24.6f));
             Assert.AreEqual(tired + PearlRules.LoafStamina, hero.CurrentStamina, 1f);
             yield return Seconds(.3f);
-            Assert.AreNotEqual("Loaf", PressE(), "one loaf for each visit");
-            PearlTalk.Close();
+            // One loaf for each visit. Whoever stays a little longer reads the last page again; it costs nothing and gives nothing.
+            int gold = Ledger.Gold;
+            string told = JsonUtility.ToJson(Log);
+            yield return Use("TwoLoaves", new Vector2(PearlMap.Bakery.x, -24.6f));
+            Assert.AreEqual(PearlSeat.Rings, PearlStage.Scene);
+            yield return PlayOn(() => !PearlStage.IsOpen && SeaNow.Free, "the last page");
+            Assert.AreEqual((gold, told), (Ledger.Gold, JsonUtility.ToJson(Log)));
             yield return TalkTo("maelis");
             Assert.AreEqual(PearlWords.Talk("idle_maelis_told")[0].Words, PearlTalk.Line);
             PearlTalk.Close();
@@ -1290,6 +1295,8 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.AreEqual(PearlSeat.After(ending), PearlStage.Scene);
             Assert.AreEqual((ending, SeaSaveBridge.Day), (Log.ending, Log.toldDay));
             Assert.AreEqual(presents, Given());
+            yield return PlayOn(() => PearlStage.Scene == PearlSeat.Rings, "the two rings", ending);
+            Assert.AreEqual(presents, Given());
             var kept = JsonUtility.FromJson<GameSaveFile>(JsonUtility.ToJson(save.CaptureCurrentState()));
 
             yield return PlayOn(() => !City.Tale.Busy && !SeaNow.Telling, "what is said afterwards", ending);
@@ -1317,6 +1324,33 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.IsNull(City.Tale.Now, "the story begins again after loading");
             Assert.IsFalse(PearlStage.IsOpen || City.Tale.Busy);
             HouseDecorationSystem.Instance.ReplaceVirtualInventoryFromSave(had);
+        }
+
+        /// <summary>When the city rises, Jun is on Amberlake's pier only if his road is open on that day: always after two of its endings, every tenth day after the third.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Jun_HearsTheLakeRing_OnlyWhenHisRoadIsOpen()
+        {
+            yield return Begin(WeatherType.Sunny, 17);
+            var road = DebtSaveBridge.Current(save).Road;
+            var (ending, signed) = (typeof(PlumRoad).GetField("ending", Any), typeof(PlumRoad).GetField("signedOn", Any));
+            int today = SeaSaveBridge.Day;
+            foreach (var (way, since, comes) in new[] { (RoadEnding.None, 0, false), (RoadEnding.Pay, 0, true), (RoadEnding.Town, 0, true), (RoadEnding.Sign, 1, true), (RoadEnding.Sign, 2, false), (RoadEnding.Sign, 10, false), (RoadEnding.Sign, 11, true) })
+            {
+                ending.SetValue(road, way);
+                signed.SetValue(road, today - since);
+                Assert.IsTrue(PearlStage.Show("rise", null));
+                yield return null;
+                var stage = GameObject.Find("PearlStage");
+                bool there = stage.GetComponentsInChildren<UnityEngine.UI.Image>().Any(image => image.name == "Jun");
+                Assert.AreEqual(comes, there, $"{way}, day {since} after it was signed");
+                PearlStage.Jump(3.9f);
+                yield return Seconds(.3f);
+                Assert.AreEqual(comes, stage.GetComponentsInChildren<UnityEngine.UI.Text>().Any(text => text.text == "Listen. The whole lake is ringing."), way.ToString());
+                PearlStage.Close();
+                yield return null;
+            }
+            ending.SetValue(road, RoadEnding.None);
+            signed.SetValue(road, 0);
         }
 
         /// <summary>On the way to the song the fish beside the boat turn away, once, and the song is where it was.</summary>

@@ -12,14 +12,14 @@ namespace FantasyMerchant.Pearlmere
     /// </summary>
     public static class PearlSeat
     {
-        public const string Shoal = "seat_shoal", Chair = "seat_chair", Pan = "seat_pan", Cold = "seat_cold", Warm = "seat_warm", Morning = "seat_morning", Promise = "promise";
+        public const string Shoal = "seat_shoal", Chair = "seat_chair", Pan = "seat_pan", Cold = "seat_cold", Warm = "seat_warm", Morning = "seat_morning", Promise = "promise", Rings = "seat_rings";
         public static readonly string[] All = { Shoal, Chair, Pan, Cold, Warm };
 
         private static PearlLog turned;
 
         internal static PearlScene Of(string id) => id switch
         {
-            Shoal => new ShoalScene(), Chair => new ChairScene(), Pan => new PanScene(), Cold => new BakeryScene(false), Warm => new BakeryScene(true), _ => null,
+            Shoal => new ShoalScene(), Chair => new ChairScene(), Pan => new PanScene(), Cold => new BakeryScene(false), Warm => new BakeryScene(true), Rings => new RingsScene(), _ => null,
         };
 
         /// <summary>The bakery after the gate was opened, or after she was asked to stay.</summary>
