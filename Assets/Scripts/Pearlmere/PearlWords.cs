@@ -40,7 +40,7 @@ namespace FantasyMerchant.Pearlmere
         {
             "nerissa" => "Nerissa", "maelis" => "Queen Maelis", "lune" => "Lune", "pip" => "Pip", "galen" => "Captain Galen", "cowrie" => "Mother Cowrie", "murrow" => "Murrow", "dulse" => "Dulse",
             "puff" => "Baron Puff", "glim" => "Glim", "needle" => "Sir Needle", "bibb" => "Bibb", "post" => "Post", "silk" => "Silk", "veil" => "Veil", "ottoline" => "Ottoline", "brine" => "Brine",
-            "eelkid" => "Silk’s child", "folk" => "Citizen", "noland" => "Noland", "caspian" => "Caspian", "jun" => "Jun", You => SeaWords.You, _ => SeaPeople.Name(who) ?? Pawprint.PawPeople.Name(who) ?? "",
+            "eelkid" => "Silk’s child", "folk" => "Citizen", "noland" => "Noland", "caspian" => "Caspian", "jun" => "Jun", "grandfather" => "Grandfather", You => SeaWords.You, _ => SeaPeople.Name(who) ?? Pawprint.PawPeople.Name(who) ?? "",
         };
 
         /// <summary>How high somebody's soft tones are.</summary>

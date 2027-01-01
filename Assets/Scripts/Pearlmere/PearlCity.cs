@@ -303,6 +303,8 @@ namespace FantasyMerchant.Pearlmere
             {
                 if (PearlMarket.TryLoaf(Log, SeaSaveBridge.Day)) HeroSpeechBubbleVisualRules.Spawn(folk["cowrie"].transform, PearlWords.Crack, 3f, 2.7f);
             }, Over);
+            // With the loaf in one's hand the last page can be read once more, also by whoever finished the story before there was one.
+            SeaSpot.Put(transform, "TwoLoaves", Old(PearlMap.Bakery.x), PearlWords.Look, 2f, 12, () => !Telling && Told() && Log.loafDay == SeaSaveBridge.Day, () => PearlStage.Show(PearlSeat.Rings, null), Over);
             Look("LookFishing", Old(-34.4f), "look_fishing");
             Look("LookHouse", Old(-27f), "look_house");
             PearlAccounts.Place(this);

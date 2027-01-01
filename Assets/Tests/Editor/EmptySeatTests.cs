@@ -185,6 +185,7 @@ namespace FantasyMerchant.Tests.Editor
             CollectionAssert.AreEqual(new[] { "talk pan", "stage seat_pan", "back Blue", "talk panafter" }, pan);
             CollectionAssert.AreEqual(new[] { "quake", "talk waking", "talk promise", "choose" }, waking.Take(4));
             Assert.AreEqual("stage seat_morning", waking[System.Array.IndexOf(waking, "end") + 1], "the present is in the house before the last page");
+            Assert.AreEqual("stage seat_rings", waking[System.Array.IndexOf(waking, "stage seat_morning") + 1], "the last page follows the bakery, whichever way it ended");
             Assert.AreEqual(1, waking.Count(act => act == "end"));
             Assert.AreEqual(1, waking.Count(act => act == "gift"));
         }
@@ -200,6 +201,32 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreEqual(before, JsonUtility.ToJson(log), "something of it is kept");
             foreach (var step in PearlStory.Steps.Where(step => step.Id != PearlStory.Listen)) Assert.IsFalse(PearlSeat.Turns(new PearlLog { at = step.Id }), step.Id);
             Assert.IsFalse(PearlSeat.Turns(new PearlLog { ending = 1, toldDay = 40, at = "r5_waking" }), "the story is told");
+        }
+
+        /// <summary>The page that closes the chapter: his voice and nobody else's face, two rings and no word on the picture, and a paper that is folded at the very end.</summary>
+        [Test]
+        public void TheLastPage_IsTheSameForBothEndings_AndEndsWithTheFoldedPaper()
+        {
+            var scene = PearlScene.Of(PearlSeat.Rings);
+            Assert.AreEqual(15, scene.Lines.Count);
+            float last = 0f;
+            foreach (var (from, to, who, words) in scene.Lines)
+            {
+                Assert.GreaterOrEqual(from, last, "two speak at once");
+                Assert.Greater(to - from, words.Length / 34f + 1f, "gone before it is read: " + words);
+                CollectionAssert.Contains(new[] { PearlWords.You, "grandfather", "cowrie" }, who);
+                Assert.IsNotEmpty(PearlWords.Name(who), who);
+                Told(words);
+                last = to;
+            }
+            Assert.AreEqual("Ask me again tomorrow.", scene.Lines.Last().Words);
+            Assert.Greater(scene.Seconds, last + 1f, "the paper is folded after the last word");
+            Assert.Less(scene.Seconds, 90f);
+            Assert.IsTrue(TaleArt.Get("seatTable") is { } whole && whole.rect.size == new Vector2(640f, 360f));
+            foreach (var (art, many) in new[] { ("seatRing", 6), ("seatWrap", 3), ("seatInk", 8), ("seatSteam", 4) }) for (int i = 0; i < many; i++) Assert.IsTrue(TaleArt.Get(art + i), art + i);
+            Assert.IsTrue(TaleArt.Get("seatRound"));
+            string code = File.ReadAllText("Assets/Scripts/Pearlmere/LastSeat.cs");
+            foreach (Match noise in Regex.Matches(code, "\"(seat_[a-z]+|crust|paper)\"")) Heard(noise.Groups[1].Value);
         }
 
         // ---- Pawprint Harbor ----------------------------------------------------------------------------------------------------------------------------
@@ -312,7 +339,7 @@ namespace FantasyMerchant.Tests.Editor
         [Test]
         public void ThePagesOfTheChapter_TouchNoMoney_NoGoods_AndNoSave()
         {
-            string code = File.ReadAllText("Assets/Scripts/UI/Story/EmptySeat.cs") + File.ReadAllText("Assets/Scripts/Pearlmere/PearlSeat.cs") + File.ReadAllText("Assets/Scripts/Pawprint/PawSeat.cs") + File.ReadAllText("Assets/Scripts/Pawprint/PawSand.cs");
+            string code = File.ReadAllText("Assets/Scripts/UI/Story/EmptySeat.cs") + File.ReadAllText("Assets/Scripts/Pearlmere/PearlSeat.cs") + File.ReadAllText("Assets/Scripts/Pearlmere/LastSeat.cs") + File.ReadAllText("Assets/Scripts/Pawprint/PawSeat.cs") + File.ReadAllText("Assets/Scripts/Pawprint/PawSand.cs");
             foreach (string word in new[] { "PearlMarket", "BuyBack", "Commit(", "TryRecord", "RecordIncome", "AddItem", "TryAddItem", "Deliver(", ".Save(", "SerializeField", "PlayerPrefs", "ApplyGift" })
                 StringAssert.DoesNotContain(word, code, word);
         }

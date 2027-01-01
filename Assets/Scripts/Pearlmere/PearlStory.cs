@@ -119,7 +119,7 @@ namespace FantasyMerchant.Pearlmere
             new(5, "r5_waking", AtSquare)
             {
                 At = new Vector2(0f, -4.6f), Reach = 3.4f, Cast = Also("maelis 0 -2.4"),
-                Do = new[] { "quake", "talk waking", "talk " + PearlSeat.Promise, "choose", "stage rise", "stage ending", "stage loaf", "end", "stage " + PearlSeat.Morning, "talk after", "talk burn", "gift" },
+                Do = new[] { "quake", "talk waking", "talk " + PearlSeat.Promise, "choose", "stage rise", "stage ending", "stage loaf", "end", "stage " + PearlSeat.Morning, "stage " + PearlSeat.Rings, "talk after", "talk burn", "gift" },
             },
         };
 

@@ -682,6 +682,31 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Until(() => sand.Drawn == (0f, 0f), "the sand without them", 10f);
         }
 
+        /// <summary>On the morning after his name the pale plank purrs, the time after that it shows a cloth, and from then on it only purrs. It gives nothing.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator ThePalePlank_PurrsOnceHisNameIsKnown_AndShowsTheClothTheSecondTime()
+        {
+            yield return Begin(9);
+            (Log.unlocked, Log.chapter, Log.ending, Log.endingDay, Log.crossingsDone, Log.finalSeen, Log.nibNamed) = (true, PawLog.Chapters, PawEnding.Break, SeaSaveBridge.Day - 1, 6, true, true);
+            Meet(Log);
+            Log.Set(PawSeen.Plank);
+            (Log.day, Log.ferryDay, Log.crossing) = (SeaSaveBridge.Day, SeaSaveBridge.Day, CrossingState.Returned);      // home with the boat; no new prints lie there yet
+            ZoneSceneTeleport.LoadSceneWithSpawn("LakeZone", PawPier.Pale - WorldBodies.HeroFeet);
+            yield return Until(() => Here("LakeZone") && Object.FindFirstObjectByType<PawPier>(), "the lake");
+            WeatherSystem.DebugForceWeatherGlobally(WeatherType.Sunny);
+            int gold = Ledger.Gold;
+            foreach (var (talk, print, cloth) in new[] { ("after_print", true, false), ("after_cloth", true, true), (null, true, true) })
+            {
+                Told.Clear();
+                yield return Use("Plank", PawPier.Pale);
+                yield return Seconds(.3f);
+                yield return PlayOn(() => !PearlTalk.IsOpen, "the plank");
+                CollectionAssert.AreEqual(talk == null ? new string[0] : PawWords.Lines(talk).Select(line => line.Words), Told);
+                Assert.AreEqual((print, cloth), (Log.afterPrint, Log.afterCloth));
+            }
+            Assert.AreEqual(gold, Ledger.Gold);
+        }
+
         /// <summary>The world as the hero sees it, for the people who look at the pictures; only in a copy made for tests.</summary>
         private static void Picture(string name)
         {

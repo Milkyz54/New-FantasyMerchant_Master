@@ -128,6 +128,21 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return ToldToTheEnd(looks);
         }
 
+        /// <summary>The page that closes the chapter: the wagon on the map, a ring, a night, another ring, and a paper that is folded.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheLastPage_IsToldToItsEnd()
+        {
+            var lines = PearlScene.Of(PearlSeat.Rings).Lines;
+            yield return ToldToTheEnd(new[]
+            {
+                (PearlSeat.Rings, new[]
+                {
+                    1.2f, lines[3].From + 2f, lines[4].From + 1.4f, lines[5].From + 2f, lines[5].To, lines[7].To, lines[10].From + 3.9f, lines[10].To - .2f, lines[11].From + 1.5f,
+                    lines[12].From + 3f, lines[13].To, lines[14].To + 1f,
+                }),
+            });
+        }
+
         /// <summary>The seven of Pawprint Harbor, in the same way, for him and for her.</summary>
         [UnityTest, Timeout(300000)]
         public IEnumerator TheScenesOfTheHarbor_AreToldToTheirEnd()
