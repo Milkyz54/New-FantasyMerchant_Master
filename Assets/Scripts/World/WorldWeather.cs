@@ -50,7 +50,7 @@ namespace FantasyMerchant.World
         private SpriteRenderer fogNear, fogFar, clouds, beams;
 
         /// <summary>Colour the sky adds to the hour's own light.</summary>
-        public Color Tint => Color.Lerp(now.tint, new Color(1.15f, 1.2f, 1.35f), flash * .7f);
+        public Color Tint => Color.Lerp(now.tint, new Color(1.15f, 1.2f, 1.35f), flash * .7f * UI.ReduceMotion.Light);
         public float Dark => now.dark;
         public Look Now => now;
 

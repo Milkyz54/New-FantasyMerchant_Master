@@ -326,7 +326,7 @@ namespace FantasyMerchant.UI
 
             flashOverlay.gameObject.SetActive(true);
             Color original = flashOverlay.color;
-            flashOverlay.color = FlashColor;
+            flashOverlay.color = new Color(FlashColor.r, FlashColor.g, FlashColor.b, FlashColor.a * ReduceMotion.Light);
             yield return new WaitForSecondsRealtime(flashDuration);
             flashOverlay.color = new Color(original.r, original.g, original.b, 0f);
         }

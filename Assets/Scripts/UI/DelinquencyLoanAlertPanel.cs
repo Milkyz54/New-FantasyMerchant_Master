@@ -355,6 +355,7 @@ namespace FantasyMerchant.UI
             paper.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, drop);
             float shake = since is > 0f and < ShakeFor ? 1f - since / ShakeFor : 0f;
             if (stampedAt >= 0f && age - stampedAt - StampFor is > 0f and < .16f) shake = .7f;
+            shake *= ReduceMotion.Shaking;
             page.anchoredPosition = hand.Place + new Vector2(Mathf.Round(Mathf.Sin(age * 91f) * 3f * shake), Mathf.Round(Mathf.Cos(age * 73f) * 3f * shake)) * dot;
             int puff = since < 0f ? -1 : Mathf.FloorToInt(since / .07f);
             poof.enabled = puff is >= 0 and < 4;

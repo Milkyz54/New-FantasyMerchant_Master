@@ -97,7 +97,7 @@ namespace FantasyMerchant.UI
         {
             float since = age - RoarAt;
             if (since < 0f) return Vector2.zero;
-            float strong = 4.2f * Mathf.Exp(-since * 2.8f);
+            float strong = 4.2f * ReduceMotion.Shaking * Mathf.Exp(-since * 2.8f);
             return new Vector2(Mathf.Sin(since * 61f), Mathf.Sin(since * 47f + 1f)) * strong;
         }
 
@@ -105,11 +105,11 @@ namespace FantasyMerchant.UI
         public static float Zoom(float age)
         {
             float since = age - RoarAt;
-            return 1.04f + .03f * Soft(0f, Seconds, age) + (since > 0f ? .03f * Mathf.Exp(-since * 3.2f) * Mathf.Clamp01(since * 14f) : 0f);
+            return 1.04f + ReduceMotion.Shaking * (.03f * Soft(0f, Seconds, age) + (since > 0f ? .03f * Mathf.Exp(-since * 3.2f) * Mathf.Clamp01(since * 14f) : 0f));
         }
 
         /// <summary>One pale flash with the roar, not a flicker.</summary>
-        public static float Flash(float age) => age < RoarAt ? 0f : .09f * Mathf.Clamp01(1f - (age - RoarAt) / .4f);
+        public static float Flash(float age) => age < RoarAt ? 0f : .09f * ReduceMotion.Light * Mathf.Clamp01(1f - (age - RoarAt) / .4f);
 
         public static float Dark(float age) => Mathf.Max(1f - Mathf.Clamp01(age / Fade), Mathf.Clamp01((age - Seconds + Fade) / Fade));
 

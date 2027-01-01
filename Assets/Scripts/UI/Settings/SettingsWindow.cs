@@ -14,7 +14,7 @@ namespace FantasyMerchant.UI
     {
         public const string CanvasName = "SettingsCanvas";
         private const int Order = short.MaxValue - 9;
-        private const float Wide = 1080f, High = 726f, Left = 40f, Middle = 270f, RowTop = 112f, RowHigh = 84f;
+        private const float Wide = 1080f, High = 726f, Left = 40f, Middle = 270f, RowTop = 112f, RowHigh = 72f;
 
         public static readonly (string key, string does)[] Keys =
         {
@@ -91,8 +91,9 @@ namespace FantasyMerchant.UI
             Slide(page, 1, "View distance", Views.Length - 1, () => GameSettings.View, v => GameSettings.View = v, v => Views[v]);
             Switch(page, 2, "Full screen", () => GameSettings.FullScreen, v => GameSettings.FullScreen = v);
             Switch(page, 3, "Small map", () => GameSettings.MiniMap, v => GameSettings.MiniMap = v);
-            Switch(page, 4, "Tutorial tips", () => GameSettings.TutorialTips, v => GameSettings.TutorialTips = v, () => GameSettings.TipsLeft);
-            PixelUi.At(LanguagePage.Key(page), Middle, Row(page, 5, "Language"), 290f, 56f);
+            Switch(page, 4, "Reduce motion", () => ReduceMotion.On, v => ReduceMotion.On = v);
+            Switch(page, 5, "Tutorial tips", () => GameSettings.TutorialTips, v => GameSettings.TutorialTips = v, () => GameSettings.TipsLeft);
+            PixelUi.At(LanguagePage.Key(page), Middle, Row(page, 6, "Language"), 290f, 56f);
 
             Button back = PixelUi.Press(page, "BackButton", "Back", PixelUi.Skin.Green, PixelUi.HeadText);
             PixelUi.At(back, Left, High - 104f, 520f, 68f);

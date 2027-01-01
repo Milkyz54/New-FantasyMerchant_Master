@@ -39,7 +39,7 @@ namespace FantasyMerchant.UI
             Gallop(seconds,here,here.z,5*Mathf.Sin(Ease(2.5f,Flyover*.89f,seconds)*Mathf.PI));
             Trail(seconds,Descent,0);
             Unroll(Ease(.35f,1.15f,seconds)-Ease(5.2f,5.7f,seconds));
-            veil.color=new Color(1,.93f,.91f,1-Ease(0,.8f,seconds));
+            veil.color=new Color(1,.93f,.91f,ReduceMotion.Light*(1-Ease(0,.8f,seconds)));
             for(int i=0;i<sparks.Length;i++)
             {
                 int burst=i/18;

@@ -303,12 +303,12 @@ namespace FantasyMerchant.UI
 
             Speak(dt);
             float dark = Mathf.Max(part == Part.Listen ? 1f - age / Fade : 0f, leaving ? gone / Fade : 0f);
-            float white = part == Part.Answer && hero != null ? 1f - age / SummonRules.FlashSeconds : part == Part.Call ? .8f * (1f - Mathf.Abs(age - SummonRules.Rising) / .22f) : 0f;
+            float white = ReduceMotion.Light * (part == Part.Answer && hero != null ? 1f - age / SummonRules.FlashSeconds : part == Part.Call ? .8f * (1f - Mathf.Abs(age - SummonRules.Rising) / .22f) : 0f);
             Color tone = dark > 0f ? Color.black : Color.white;
             tone.a = Mathf.Clamp01(Mathf.Max(dark, white));
             veil.color = tone;
             if (part == Part.Eyes) white = Mathf.Max(1f - age / .14f, (age - SummonRules.Eyes + .10f) / .10f);
-            float shake = part == Part.Answer && hero != null ? Mathf.Clamp01(1.5f - age / .4f) : part == Part.Call ? Mathf.Clamp01((age - SummonRules.CallSeconds + SummonRules.Holding) / SummonRules.Holding) * .6f : 0f;
+            float shake = ReduceMotion.Shaking * (part == Part.Answer && hero != null ? Mathf.Clamp01(1.5f - age / .4f) : part == Part.Call ? Mathf.Clamp01((age - SummonRules.CallSeconds + SummonRules.Holding) / SummonRules.Holding) * .6f : 0f);
             if (scene) scene.anchoredPosition = shake <= 0f ? Vector2.zero : new Vector2(Mathf.Round(3f * shake * Mathf.Sin(age * 71f)), Mathf.Round(3f * shake * Mathf.Sin(age * 93f)));
         }
 

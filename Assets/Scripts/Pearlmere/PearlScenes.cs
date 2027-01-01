@@ -313,7 +313,7 @@ namespace FantasyMerchant.Pearlmere
         public override void Play(float t)
         {
             int n = t < 2f ? 0 : t < 2.6f ? 1 : t < 3.3f ? 2 : t < 4f ? 3 : t < 7.6f ? 4 : t < 7.75f ? 3 : t < 7.9f ? 1 : t < 8.1f ? 2 : t < 8.3f ? 3 : 4;
-            float wake = Soft(t, .4f, 4f), shake = t is > 1.6f and < 3.4f ? Mathf.Round(Mathf.Sin(t * 46f)) : 0f;
+            float wake = Soft(t, .4f, 4f), shake = t is > 1.6f and < 3.4f ? Mathf.Round(Mathf.Sin(t * 46f)) * ReduceMotion.Shaking : 0f;
             for (int i = 0; i < eyes.Count; i++)
             {
                 eyes[i].Shown = i == n;
@@ -399,7 +399,7 @@ namespace FantasyMerchant.Pearlmere
         public override void Play(float t)
         {
             float up = Soft(t, 3f, 9.4f), stir = Soft(t, 1.6f, 4f) * (1f - Soft(t, 8.6f, 11f));
-            float shake = Mathf.Round(Mathf.Sin(t * 41f) * 1.6f * stir);
+            float shake = Mathf.Round(Mathf.Sin(t * 41f) * 1.6f * stir) * ReduceMotion.Shaking;
             lake.At(320f, 360f + shake * .5f);
             city.At(330f, Mathf.Lerp(640f, 322f, up) + shake);
             crown.Alpha = up * (.75f + .1f * Wave(t, 4f));

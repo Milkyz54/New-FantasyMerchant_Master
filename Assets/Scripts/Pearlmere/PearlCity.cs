@@ -475,7 +475,7 @@ namespace FantasyMerchant.Pearlmere
             Hud.Sound(PearlWords.FloorMoves, 2.4f);
             for (float t = 0f; t < 2.6f; t += Mathf.Min(Time.unscaledDeltaTime, .05f))
             {
-                shake = .16f * Mathf.Sin(t / 2.6f * Mathf.PI);
+                shake = .16f * ReduceMotion.Shaking * Mathf.Sin(t / 2.6f * Mathf.PI);
                 yield return null;
             }
             shake = 0f;

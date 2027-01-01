@@ -483,7 +483,7 @@ namespace FantasyMerchant.Sea
                 PixelUi.Stretch(flash.rectTransform);
             }
             flash.enabled = true;
-            flash.color = new Color(1f, 1f, 1f, Mathf.Min(1f, white * 1.3f));
+            flash.color = new Color(1f, 1f, 1f, Mathf.Min(1f, white * 1.3f) * ReduceMotion.Light);
             white -= Mathf.Min(Time.unscaledDeltaTime, .05f) / .8f;
         }
 

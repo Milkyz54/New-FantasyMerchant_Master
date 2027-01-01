@@ -548,7 +548,7 @@ namespace FantasyMerchant.Sea
             for (float t = 0f; t < 1f; t += Time.deltaTime / whole)
             {
                 if (t > .06f && (SeaTalk.Pressed || Input.GetKeyDown(KeyCode.Escape))) break;
-                tour = Mathf.SmoothStep(0f, 1f, t / .34f) * (1f - Mathf.SmoothStep(0f, 1f, (t - .70f) / .30f));
+                tour = ReduceMotion.On ? t < .85f ? 1f : 0f : Mathf.SmoothStep(0f, 1f, t / .34f) * (1f - Mathf.SmoothStep(0f, 1f, (t - .70f) / .30f));
                 int n = 0;
                 foreach (var node in Risen()) node.localScale = Vector3.one * Pop((t - .20f - .045f * n++) / .10f);
                 at = SeaShores.Keep(at, at + Vector2.right * (1.1f * Time.deltaTime), noName, out _);
@@ -628,9 +628,10 @@ namespace FantasyMerchant.Sea
         // The follower of the hero sets the size with the player's own zoom on top; this only says what the usual size is, before it looks.
         private void Widen(SkyKind sky, float dt)
         {
-            looking = Mathf.MoveTowards(looking, steering ? 1f : 0f, dt / ViewSeconds);
-            if (Watched is { } there) gazed = gazing <= 0f ? there : Vector2.Lerp(gazed, there, 1f - Mathf.Exp(-3f * dt));
-            gazing = Mathf.MoveTowards(gazing, Watched != null && !steering && !touring && !leaving ? 1f : 0f, dt / ViewSeconds);
+            float step = ReduceMotion.On ? 1f : dt / ViewSeconds;
+            looking = Mathf.MoveTowards(looking, steering ? 1f : 0f, step);
+            if (Watched is { } there) gazed = gazing <= 0f || ReduceMotion.On ? there : Vector2.Lerp(gazed, there, 1f - Mathf.Exp(-3f * dt));
+            gazing = Mathf.MoveTowards(gazing, Watched != null && !steering && !touring && !leaving ? 1f : 0f, step);
             if (!view) return;
             float size = Mathf.Lerp(DeckView, SeaRules.Foggy(sky) && !(Fleet && Fleet.Present) ? FogView : WheelView, Mathf.SmoothStep(0f, 1f, looking));
             var apart = Apart;
