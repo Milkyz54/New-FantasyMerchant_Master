@@ -24,7 +24,7 @@ namespace FantasyMerchant.Pearlmere
     /// <summary>What is said in Pearlmere. The talks are in Resources/Data/Pearlmere.txt, the short words of the panels here.</summary>
     public static class PearlWords
     {
-        public const string File = "Data/Pearlmere", You = "you", Grandfather = "grandfather";
+        public const string File = "Data/Pearlmere", You = "you";
 
         /// <summary>Everybody with a name. The place in this list is what a save remembers of a meeting, so new ones go to the end.</summary>
         public static readonly string[] Cast =
@@ -40,7 +40,7 @@ namespace FantasyMerchant.Pearlmere
         {
             "nerissa" => "Nerissa", "maelis" => "Queen Maelis", "lune" => "Lune", "pip" => "Pip", "galen" => "Captain Galen", "cowrie" => "Mother Cowrie", "murrow" => "Murrow", "dulse" => "Dulse",
             "puff" => "Baron Puff", "glim" => "Glim", "needle" => "Sir Needle", "bibb" => "Bibb", "post" => "Post", "silk" => "Silk", "veil" => "Veil", "ottoline" => "Ottoline", "brine" => "Brine",
-            "eelkid" => "Silk’s child", "folk" => "Citizen", "noland" => "Noland", "caspian" => "Caspian", "jun" => "Jun", Grandfather => "Grandfather", You => SeaWords.You, _ => SeaPeople.Name(who) ?? Pawprint.PawPeople.Name(who) ?? "",
+            "eelkid" => "Silk’s child", "folk" => "Citizen", "noland" => "Noland", "caspian" => "Caspian", "jun" => "Jun", "grandfather" => "Grandfather", You => SeaWords.You, _ => SeaPeople.Name(who) ?? Pawprint.PawPeople.Name(who) ?? "",
         };
 
         /// <summary>How high somebody's soft tones are.</summary>

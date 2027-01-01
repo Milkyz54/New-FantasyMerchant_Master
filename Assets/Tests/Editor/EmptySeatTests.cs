@@ -214,7 +214,7 @@ namespace FantasyMerchant.Tests.Editor
             {
                 Assert.GreaterOrEqual(from, last, "two speak at once");
                 Assert.Greater(to - from, words.Length / 34f + 1f, "gone before it is read: " + words);
-                CollectionAssert.Contains(new[] { PearlWords.You, PearlWords.Grandfather, "cowrie" }, who);
+                CollectionAssert.Contains(new[] { PearlWords.You, "grandfather", "cowrie" }, who);
                 Assert.IsNotEmpty(PearlWords.Name(who), who);
                 Told(words);
                 last = to;

@@ -10,6 +10,7 @@ namespace FantasyMerchant.Pearlmere
     /// </summary>
     internal sealed class RingsScene : SeatScene
     {
+        private const string Grandfather = "grandfather";
         private const float Rests = 2.6f;
         private const float MapX = 320f, MapY = 176f, Lean = -3f * Mathf.Deg2Rad;      // the map on the table (Doc/Dev/PixelArt/last_seat.py: MAP)
 
@@ -34,9 +35,9 @@ namespace FantasyMerchant.Pearlmere
             (PearlWords.You, "I always told him to steer around it, and he always did."),
             (PearlWords.You, "Except on the day I was allowed to drive."),
             (PearlWords.You, "Grandfather, why did you not tell me there was a hole?"),
-            (PearlWords.Grandfather, "I did tell you. Yesterday."),
+            (Grandfather, "I did tell you. Yesterday."),
             (PearlWords.You, "Yesterday you were driving."),
-            (PearlWords.Grandfather, "So I was. Then I will tell you again tomorrow."),
+            (Grandfather, "So I was. Then I will tell you again tomorrow."),
             (PearlWords.You, "I was afraid that we would both forget. So that night I drew a ring on the map with charcoal."),
             (PearlWords.You, "In the morning there was another ring around mine. Beside it stood: “Ask the driver here.”"),
             (PearlWords.You, "I smoothed out the paper from the bread, wrote those words on it and folded it to put in my pocket."),
