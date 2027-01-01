@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace FantasyMerchant.Pawprint
 {
-    /// <summary>What Sal and Pepper draw into the sand before the shelter: his sun first, and then her bridge, which goes on from it. It stays for as long as they do.</summary>
+    /// <summary>What Sal and Pepper draw into the sand beside the shelter, where no palm hangs over it: his sun first, and then her bridge, which goes on from it. It stays for as long as they do.</summary>
     public sealed class PawSand : MonoBehaviour
     {
         private const float SunTakes = .7f, BridgeTakes = 1f;
@@ -22,8 +22,8 @@ namespace FantasyMerchant.Pawprint
         {
             var sand = new GameObject("Sand").AddComponent<PawSand>();
             sand.transform.SetParent(parent, false);
-            sand.sun = PawArt.Put(sand.transform, "Sun", null, at + new Vector2(-1.35f, -1.35f), WorldArt.Path + 1);
-            sand.bridge = PawArt.Put(sand.transform, "Bridge", null, at + new Vector2(.80f, -1.35f), WorldArt.Path + 1);
+            sand.sun = PawArt.Put(sand.transform, "Sun", null, at + new Vector2(3.35f, -.95f), WorldArt.Path + 1);
+            sand.bridge = PawArt.Put(sand.transform, "Bridge", null, at + new Vector2(5.55f, -.95f), WorldArt.Path + 1);
             Cut(PawArt.Get("pp_drawsun"), sand.sunLines);
             Cut(PawArt.Get("pp_drawbridge"), sand.bridgeLines);
             return sand;
