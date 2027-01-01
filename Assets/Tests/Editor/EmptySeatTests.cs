@@ -204,6 +204,10 @@ namespace FantasyMerchant.Tests.Editor
 
         // ---- Pawprint Harbor ----------------------------------------------------------------------------------------------------------------------------
 
+        /// <summary>Outside of the game a picture is gone when a scene is opened. What was read here is put away, so that the next test reads it anew.</summary>
+        [TearDown]
+        public void PutAway() => PawArt.Forget();
+
         [Test]
         public void TheScenesOfTheHarbor_HaveTheirPictures_TheirWords_AndTheirSounds()
         {
