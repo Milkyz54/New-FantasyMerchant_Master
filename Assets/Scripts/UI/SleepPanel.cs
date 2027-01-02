@@ -52,6 +52,10 @@ namespace FantasyMerchant.UI
         /// <summary>From pressing Sleep until waking: something is waiting to be closed, or the screen is fading.</summary>
         public bool IsEndingTheDay => isSleeping || IsWaitingToBeClosed;
 
+        // The summary already belongs to tomorrow, but SleepSequenceRoutine restores vitals only after dismissal.
+        internal Vector2 PendingRestoration => dayAdvancedForPendingSleep
+            ? new Vector2(hpRestorePercent, staminaRestorePercent) : Vector2.zero;
+
         /// <summary>The day has ended and the player is reading: the summary, or the Ape's warning before it.</summary>
         private bool IsWaitingToBeClosed => pendingSleepAfterSummary
             || (dayAdvancedForPendingSleep && apeWarningPanel != null && apeWarningPanel.gameObject.activeInHierarchy);
