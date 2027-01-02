@@ -613,3 +613,9 @@ def fire(side):
     d = Din(16).hiss(breathing(16, .3, .55, .4, 14 + side), 'brown', seed=171 + side).low(700); r = random.Random(71 + side)
     for i in range(90): d.add(Din(.03).hiss(fall(r.uniform(.1, .6) ** 1.5, .0006, .01), seed=i + 5).band(r.uniform(1200, 3600), 1.4), r.uniform(0, 15.8))
     return round_(d, 1.5)
+def demolish():
+    r = random.Random(24); d = Din(1.75)
+    for at, loud in ((0, .75), (.24, 1.0)): d.add(Din(.2).tone('tri', [(0, 400), (.02, 220)], fall(.7 * loud, .0008, .06)).tone('sine', [(0, 150), (.05, 74)], fall(.7 * loud, .001, .12)).hiss(fall(.45 * loud, .0006, .02), seed=7).low(2800), at)
+    d.add(Din(.16).tone('saw', [(0, 210), (.1, 120)], fall(.25, .002, .1)).hiss(fall(.35, .001, .05), 'chip', 2600, 5).low(1900), .34); t = .42
+    for i in range(11): d.add(thump(.14, r.uniform(150, 360), 84, .46 * .90 ** i, i + 3, 1500), t); t += r.uniform(.035, .11)
+    return d.add(Din(1.3).hiss([(0, 0), (.05, .42), (.4, .24), (1.25, 0)], 'brown', seed=9).low([(0, 1500), (1.1, 300)]), .40)

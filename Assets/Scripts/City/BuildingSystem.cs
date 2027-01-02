@@ -704,7 +704,7 @@ namespace FantasyMerchant.City
         {
             BuildingDataCatalog.EnsureLoaded();
             ResolveServices();
-            if (string.IsNullOrWhiteSpace(instanceGuid) || ledger == null)
+            if (string.IsNullOrWhiteSpace(instanceGuid) || ledger == null || IsPlacedDamaged(instanceGuid))
             {
                 return false;
             }
@@ -758,7 +758,8 @@ namespace FantasyMerchant.City
                 }
 
                 string bid = placed[i].buildingId;
-                if (!BuildingPlacedReturnToHeroBagBridge.CanFitInActiveHeroBag(bid))
+                if (IsPlacedDamaged(instanceGuid) || PlacedBuildingDemolishBridge.Timed(bid)
+                    || !BuildingPlacedReturnToHeroBagBridge.CanFitInActiveHeroBag(bid))
                 {
                     return false;
                 }

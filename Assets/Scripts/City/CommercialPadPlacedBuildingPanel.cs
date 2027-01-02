@@ -20,6 +20,8 @@ namespace FantasyMerchant.City
         private TextMeshProUGUI bodyText;
         private Button upgradeButton;
         private Button storeButton;
+        private Button demolishButton;
+        private bool wasDamaged;
         private Button closeButton;
         private Button serviceButton;
         private string served;
@@ -44,6 +46,7 @@ namespace FantasyMerchant.City
         public void Open(CommercialPadPlacedBuildingPick pick)
         {
             servedUntil = 0f;
+            PlacedBuildingDemolishPanel.Cancel();
             boundPick = pick;
             if (boundPick != null
                 && string.IsNullOrWhiteSpace(boundPick.InstanceGuid)
@@ -84,6 +87,8 @@ namespace FantasyMerchant.City
 
         public void Close()
         {
+            PlacedBuildingDemolishPanel.Cancel();
+            PlacedBuildingStoreConfirmPanel.Hide();
             if (panelRoot != null)
             {
                 panelRoot.SetActive(false);
@@ -102,6 +107,7 @@ namespace FantasyMerchant.City
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
+                if (PlacedBuildingDemolishPanel.Cancel()) return;
                 Close();
                 return;
             }
@@ -109,7 +115,9 @@ namespace FantasyMerchant.City
             // The hero gets tired and rested, and gold comes and goes, while the window is open.
             if (Time.unscaledTime >= nextLook)
             {
-                RefreshService();
+                if (boundPick != null && BuildingSystem.Instance &&
+                    BuildingSystem.Instance.IsPlacedDamaged(boundPick.InstanceGuid) != wasDamaged) Refresh();
+                else RefreshService();
             }
         }
 
@@ -166,6 +174,7 @@ namespace FantasyMerchant.City
             upgradeButton.onClick.AddListener(OnUpgradeClicked);
             storeButton.onClick.AddListener(OnStoreClicked);
             closeButton.onClick.AddListener(Close);
+            demolishButton = PlacedBuildingDemolishPanel.Add(panelRoot, 216, OnDemolish);
 
             serviceButton = CreateButton(panelRoot.transform, "ServiceButton", string.Empty, new Vector2(0f, CommercialPadPlacedBuildingPanelLayoutBridge.ServiceAnchoredY));
             serviceButton.GetComponent<Image>().color = new Color(0.24f, 0.55f, 0.3f, 1f);
@@ -236,6 +245,13 @@ namespace FantasyMerchant.City
                 return;
             }
 
+            bool damaged = BuildingSystem.Instance && BuildingSystem.Instance.IsPlacedDamaged(boundPick.InstanceGuid);
+            bool timed = PlacedBuildingDemolishBridge.Timed(boundPick.BuildingId);
+            storeButton.gameObject.SetActive(!timed || damaged);
+            storeButton.interactable = !damaged && !timed;
+            wasDamaged = damaged;
+            storeButton.GetComponentInChildren<TextMeshProUGUI>().text = damaged ? "repair it first" : "Store in bag";
+            demolishButton.interactable = !damaged && !string.IsNullOrEmpty(boundPick.InstanceGuid);
             string buildingName = BuildingDataCatalog.GetBuildingDisplayName(boundPick.BuildingId);
             if (titleText != null)
             {
@@ -298,6 +314,13 @@ namespace FantasyMerchant.City
                 KeepNear(marker.transform);
                 return;
             }
+        }
+
+        private void OnDemolish()
+        {
+            if (boundPick != null)
+                PlacedBuildingDemolishPanel.Ask(panelRoot, BuildingDataCatalog.GetBuildingDisplayName(boundPick.BuildingId),
+                    boundPick.BuildingId, boundPick.InstanceGuid, boundPick.MarkerRoot, Close, Refresh);
         }
 
         private void OnStoreClicked()

@@ -277,6 +277,121 @@ namespace FantasyMerchant.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        public IEnumerator DemolishAtThePad_RepairCancelRefundAndPlaceAgain()
+        {
+            yield return Open("CityIndoor");
+            var ledger = Service<LedgerSystem>();
+            Service<InventorySystem>();
+            Service<PlayerStats>();
+            var purse = typeof(LedgerSystem).GetProperty("Gold");
+            int beforeGold = ledger.Gold;
+            var events = new List<string>();
+            PlacedBuildingDemolishBridge.TornDown += events.Add;
+            const string guid = "bbbb7777-room";
+            try
+            {
+                purse.SetValue(ledger, 500000);
+                var rows = BuildingDataCatalog.Database.buildings.Where(d =>
+                    d.category != "Utility" && d.category != "Farm" && d.category != "Livestock").ToArray();
+                Assert.AreEqual(32, rows.Length);
+                foreach (var row in rows)
+                {
+                    string id = row.id;
+                    Vector2 at = Free(id, 0);
+                    Put(Lot(guid, id, at));
+                    yield return Frames(3);
+                    Assert.IsTrue(lots.SetPlacedDamaged(guid, true), id);
+                    Click(at);
+                    var root = GameObject.Find("CommercialPadPanelRoot").transform;
+                    var hammer = root.Find("DemolishButton").GetComponent<UnityEngine.UI.Button>();
+                    var store = root.Find("Footer/StoreButton").GetComponent<UnityEngine.UI.Button>();
+                    Assert.IsFalse(hammer.interactable || store.interactable, id);
+                    Assert.IsFalse(lots.TrySellBackPlaced(guid));
+                    Assert.IsFalse(CommercialPadBuildingSystemStoreToBagBridge.TryStoreToBag(id, guid, null));
+                    Assert.IsFalse(lots.TryReturnPlacedToInventory(guid));
+                    Assert.IsTrue(Upgrade.interactable, id);
+                    Upgrade.onClick.Invoke();
+                    Assert.IsFalse(lots.IsPlacedDamaged(guid), id);
+                    Assert.IsTrue(hammer.interactable, id);
+                    if (row.category == "Recovery") Assert.IsTrue(root.Find("ServiceButton").gameObject.activeSelf, id);
+                    if (ResearchBuildingRules.TryGetDurationDays(row, out _))
+                    {
+                        Assert.IsFalse(store.interactable);
+                        Assert.IsFalse(lots.TryReturnPlacedToInventory(guid));
+                        Assert.AreEqual(5000, row.sellBackPrice);
+                    }
+                    else Assert.IsTrue(store.interactable, id);
+                    if (id == "RD003" || id == "SE003")
+                    {
+                        int language = FantasyMerchant.UI.GameLanguage.Now;
+                        try
+                        {
+                            for (int i = 0; i < FantasyMerchant.UI.GameLanguage.All.Length; i++)
+                            {
+                                FantasyMerchant.UI.GameLanguage.Speak(i);
+                                hammer.onClick.Invoke();
+                                yield return Frames(5);
+                                Canvas.ForceUpdateCanvases();
+                                var dialog = GameObject.Find("DemolishConfirm");
+                                Assert.IsTrue(dialog, FantasyMerchant.UI.GameLanguage.Code);
+                                foreach (var graphic in dialog.GetComponentsInChildren<UnityEngine.UI.Graphic>())
+                                {
+                                    var type = graphic.GetType();
+                                    if (type.GetProperty("text") == null) continue;
+                                    type.GetMethod("ForceMeshUpdate").Invoke(graphic, new object[] { false, false });
+                                    var text = (string)type.GetProperty("text").GetValue(graphic);
+                                    Assert.IsNotEmpty(text);
+                                    StringAssert.DoesNotContain("{0}", text);
+                                    if (graphic.name == "Refund" && i > 0) StringAssert.DoesNotContain("You get", text);
+                                    Assert.IsFalse((bool)type.GetProperty("isTextOverflowing").GetValue(graphic), text);
+                                }
+                                dialog.transform.Find("Cancel").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                            }
+                        }
+                        finally { FantasyMerchant.UI.GameLanguage.Speak(language); }
+                    }
+                    int gold = ledger.Gold, count = events.Count;
+                    hammer.onClick.Invoke();
+                    GameObject.Find("DemolishConfirm").transform.Find("Cancel").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    Assert.AreEqual(gold, ledger.Gold);
+                    Assert.AreEqual(count, events.Count);
+                    Assert.AreEqual(id, IdOf(guid));
+                    hammer.onClick.Invoke();
+                    var panel = GameObject.Find("DemolishConfirm").transform;
+                    var amount = panel.Find("Refund").GetComponent<UnityEngine.UI.Graphic>();
+                    StringAssert.Contains(row.sellBackPrice.ToString(), (string)amount.GetType().GetProperty("text").GetValue(amount));
+                    var yes = panel.Find("Confirm").GetComponent<UnityEngine.UI.Button>();
+                    yes.onClick.Invoke();
+                    yes.onClick.Invoke();
+                    Assert.AreEqual(gold + row.sellBackPrice, ledger.Gold, id);
+                    Assert.AreEqual(count + 1, events.Count, id);
+                    Assert.AreEqual(id, events.Last());
+                    Assert.IsEmpty(lots.GetPlacedBuildings());
+                    yield return Frames(2);
+                    Assert.IsFalse(BuildingRoom.InTheWay(zone, id, at, out string why), id + why);
+                    if ((row.category is "Production" or "Recovery" or "Waste" or "RD")
+                        && !ResearchBuildingRules.TryGetDurationDays(row, out _))
+                    {
+                        Put(Lot(guid, id, at));
+                        yield return Frames(3);
+                        Click(at);
+                        store.onClick.Invoke();
+                        GameObject.Find("ConfirmRoot").transform.Find("Yes").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                        Assert.IsEmpty(lots.GetPlacedBuildings(), id);
+                        Assert.AreEqual(count + 1, events.Count);
+                        Assert.AreEqual(gold + row.sellBackPrice, ledger.Gold);
+                        yield return Frames(2);
+                    }
+                }
+            }
+            finally
+            {
+                PlacedBuildingDemolishBridge.TornDown -= events.Add;
+                purse.SetValue(ledger, beforeGold);
+            }
+        }
+
         // The hero stands beside it, or the window would close again at once.
         private static void Click(Vector2 at)
         {

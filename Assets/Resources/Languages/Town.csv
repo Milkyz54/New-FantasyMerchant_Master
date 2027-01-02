@@ -171,3 +171,6 @@ City buff caps (all amusement stacks),城市加成上限（全部娱乐建筑）
 Hero swap cooldown,英雄更换冷却,英雄更換冷卻,คู​ลดา​วน์​สลับ​ฮีโร่,영웅 교체 대기,英雄交代の待ち時間,Espera al cambiar de héroe,Ожидание смены героя,Wachttijd heldenwissel,Wartezeit Heldenwechsel
 +{0}% ({1} placed),+{0}%（需 {1} 座）,+{0}%（需 {1} 座）,+{0}% (วาง {1} หลัง),+{0}% ({1}채 배치),+{0}%（{1}軒設置）,+{0}% (colocados: {1}),+{0}% (построено: {1}),+{0}% ({1} geplaatst),+{0}% ({1} gebaut)
 +{0}/hour,+{0}/小时,+{0}/小時,+{0}/​ชั่วโมง,+{0}/시간,+{0}/時間,+{0}/hora,+{0}/час,+{0}/uur,+{0}/Std.
+Tear Down,拆除,拆除,รื้อ,철거,取り壊す,Demoler,Снести,Slopen,Abreißen
+Tear down {0}?,要拆除{0}吗？,要拆除{0}嗎？,จะรื้อ{0}ใช่ไหม?,{0}을(를) 철거할까요?,{0}を取り壊しますか？,¿Demoler {0}?,Снести: {0}?,{0} slopen?,{0} abreißen?
+You get {0}G back. This cannot be undone.,可以拿回 {0}G。拆除后无法恢复。,可以拿回 {0}G。拆除後無法恢復。,ได้เงินคืน {0}G และย้อนกลับไม่ได้,{0}G를 돌려받아요. 되돌릴 수 없어요.,{0}Gが戻ります。元には戻せません。,Recuperas {0}G. No se puede deshacer.,Вернётся {0}G. Отменить это нельзя.,Je krijgt {0}G terug. Dit kan niet ongedaan worden gemaakt.,Du bekommst {0}G zurück. Das lässt sich nicht rückgängig machen.

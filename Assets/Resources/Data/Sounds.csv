@@ -312,3 +312,4 @@ seat_sand,noise,0.42,1.0588,A line is drawn in the sand
 seat_slide,noise,0.42,1.0567,A sheet of paper is pushed over boards
 seat_book,noise,0.46,0.3444,A soft book is closed and laid down
 seat_boil,noise,0.50,2.1526,Soup boils over on to a hot stove
+demolish,noise,0.56,1.6366,A building is torn down
