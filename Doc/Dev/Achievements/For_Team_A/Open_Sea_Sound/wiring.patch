@@ -1,0 +1,96 @@
+diff --git a/Assets/Resources/Data/Sounds.csv b/Assets/Resources/Data/Sounds.csv
+index 1b25ae2..e3c2a0a 100644
+--- a/Assets/Resources/Data/Sounds.csv
++++ b/Assets/Resources/Data/Sounds.csv
+@@ -210,6 +210,15 @@ plum_eaves,noise,0.51,1.6644,Bronze chimes under the eaves
+ sea_waves,air,0.50,27.0000,Open water under a boat
+ sea_gale,air,0.52,24.0000,Gale over the open sea
+ sea_gulls,noise,0.40,6.5000,Gulls over an island
++sea_day,tune,0.54,105.6000,The Long Blue by day
++sea_night,tune,0.57,120.0000,The Long Blue by night
++boat_wake,air,0.70,16.0000,Water runs along the boat
++boat_sails_up,noise,0.54,1.9736,The sails go up
++boat_sails_down,noise,0.48,1.4522,The sails come down
++boat_anchor,noise,0.44,1.7800,The anchor goes down
++boat_about,noise,0.42,0.9776,The boat comes about
++boat_creak,noise,0.34,1.1794,Her timbers give a little
++boat_rope,noise,0.30,0.8679,A rope pulls at its block
+ pearl_day,tune,0.58,74.2857,Pearlmere by day
+ pearl_night,tune,0.60,76.3636,Pearlmere by night
+ pearl_hall,tune,0.55,66.3158,Tide Palace
+diff --git a/Assets/Scripts/Sea/SeaVoyage.cs b/Assets/Scripts/Sea/SeaVoyage.cs
+index c90880a..06ec947 100644
+--- a/Assets/Scripts/Sea/SeaVoyage.cs
++++ b/Assets/Scripts/Sea/SeaVoyage.cs
+@@ -107,6 +107,7 @@ namespace FantasyMerchant.Sea
+             Grow();
+             boat = SeaBoat.Build(transform, Vector2.zero, true);
+             if (boat) boat.Face(log.facesLeft ? -1 : 1, true);
++            if (boat) boat.gameObject.AddComponent<SeaBoatSounds>();
+             life = SeaLife.Build(transform, sea, noName);
+             life.Smoke(isles.Find(one => one.name == "Isle_teapot"));
+             if (life.Ear(isles.Find(one => one.name == "Isle_cat")) is { } ear && ear) Soil(ear);
+diff --git a/Assets/Scripts/Sound/SoundRules.cs b/Assets/Scripts/Sound/SoundRules.cs
+index cec9a33..859fad0 100644
+--- a/Assets/Scripts/Sound/SoundRules.cs
++++ b/Assets/Scripts/Sound/SoundRules.cs
+@@ -32,6 +32,8 @@ namespace FantasyMerchant.Sounds
+         public float Falls, Brook, Shore, Fire;
+         /// <summary>The waves under the boat, 1 to 4; 0 on land.</summary>
+         public int Swell;
++        /// <summary>How fast the boat runs, 0 at anchor to 1.</summary>
++        public float Way;
+     }
+ 
+     /// <summary>A voice that is heard now and then: one of these, about every so many seconds.</summary>
+@@ -56,7 +58,7 @@ namespace FantasyMerchant.Sounds
+         public const string ShopPrefix = "ShopInterior_";
+         public const float Evening = 19f, Morning = 6f;
+ 
+-        public static readonly string[] Airs = { "mist_air", "flood_street", "wind", "leaves", "falls", "brook", "waves", "rain", "rain_hard", "storm", "snow", "crickets", "cave", "fire", "sea_waves", "sea_gale", "deep_air", "paw_still" };
++        public static readonly string[] Airs = { "mist_air", "flood_street", "wind", "leaves", "falls", "brook", "waves", "rain", "rain_hard", "storm", "snow", "crickets", "cave", "fire", "sea_waves", "sea_gale", "deep_air", "paw_still", "boat_wake" };
+ 
+         public static bool IsNight(float hour) => hour >= Evening || hour < Morning;
+ 
+@@ -75,7 +77,8 @@ namespace FantasyMerchant.Sounds
+                 "CityIndoor" => now.Night ? "market_night" : "market_day",
+                 "ForestZone" => "forest",
+                 "OpenSea" when now.Part == "fleet" => "fleet",
+-                "LakeZone" or "OpenSea" => "lake",
++                "OpenSea" => now.Night ? "sea_night" : "sea_day",
++                "LakeZone" => "lake",
+                 "Plumhollow" => now.Night ? "plum_night" : "plum_day",
+                 "PawprintHarbor" => now.Part == "dream" ? "paw_dream" : "paw_town",
+                 "Barn" => now.Night ? "home_night" : "barn",
+@@ -135,6 +138,7 @@ namespace FantasyMerchant.Sounds
+                 "fire" => .8f * near.Fire * (1f - .7f * near.Rain),
+                 "waves" => now.Name == "LakeZone" ? .30f + .70f * near.Shore : 0f,
+                 "sea_waves" => now.Name == "OpenSea" ? 1f : 0f,
++                "boat_wake" => now.Name == "OpenSea" ? near.Way : 0f,
+                 "sea_gale" => now.Name == "OpenSea" && near.Swell >= 3 ? near.Swell >= 4 ? 1f : .55f : 0f,
+                 "rain" => near.Rain > .75f ? 0f : Mathf.Clamp01(near.Rain * 1.4f),
+                 "rain_hard" => near.Rain > .75f ? near.Rain : 0f,
+diff --git a/Assets/Scripts/Sound/SoundSenses.cs b/Assets/Scripts/Sound/SoundSenses.cs
+index 7a8062c..f58d95c 100644
+--- a/Assets/Scripts/Sound/SoundSenses.cs
++++ b/Assets/Scripts/Sound/SoundSenses.cs
+@@ -108,6 +108,7 @@ namespace FantasyMerchant.Sounds
+             Around.Brook = SoundRules.Reach(Mathf.Sqrt(brook), 1.2f, 7f);
+             Around.Shore = Scene.Name == "LakeZone" ? SoundRules.Reach(ToSea(Ear), 1.5f, 16f) : Sea.SeaVoyage.Live ? Sea.SeaVoyage.Live.Coast : 0f;
+             Around.Swell = Sea.SeaVoyage.Live ? Sea.SeaVoyage.Live.Waves : 0;
++            Around.Way = Sea.SeaBoatSounds.Way;
+             Around.Runoff = 0f;
+             if (Scene.Name == "CityIndoor")
+             {
+diff --git a/Assets/Scripts/Sound/SoundTurn.cs b/Assets/Scripts/Sound/SoundTurn.cs
+index 9d2b1a6..e96b064 100644
+--- a/Assets/Scripts/Sound/SoundTurn.cs
++++ b/Assets/Scripts/Sound/SoundTurn.cs
+@@ -25,6 +25,6 @@ namespace FantasyMerchant.Sounds
+         /// <summary>True for the tunes of a place, which go on where they were when the hero comes back. The others begin anew every time.</summary>
+         public static bool GoesOn(string tune) => tune is not ("boss" or "raid" or "wedding" or "title" or "story");
+ 
+-        private static bool Hours(string tune) => tune is "home_day" or "home_night" or "market_day" or "market_night" or "barn" or "pearl_day" or "pearl_night" or "plum_day" or "plum_night";
++        private static bool Hours(string tune) => tune is "home_day" or "home_night" or "market_day" or "market_night" or "barn" or "pearl_day" or "pearl_night" or "plum_day" or "plum_night" or "sea_day" or "sea_night";
+     }
+ }

@@ -1,0 +1,2 @@
+# the patch must keep its line ends
+wiring.patch -text

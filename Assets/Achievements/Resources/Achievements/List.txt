@@ -1,0 +1,80 @@
+1|ACH_FM_001|shown|1|loud|My First Coin|Sell your first item.
+2|ACH_FM_002|shown|1|plain|Open for Business|Build your first place of business.
+3|ACH_FM_003|shown|1000|plain|A Thousand Dreams|Sell goods for 1,000 G in all.
+4|ACH_FM_004|shown|100000|plain|Money Talks|Sell goods for 100,000 G in all.
+5|ACH_FM_005|shown|1000000|plain|Millionaire|Sell goods for 1,000,000 G in all.
+6|ACH_FM_006|shown|3000000|loud|Merchant Emperor|Sell goods for 3,000,000 G in all.
+7|ACH_FM_007|shown|1|plain|Back in Black|Pay off a loan down to the last coin.
+8|ACH_FM_008|shown|1|plain|The Perfect Deal|Earn 2,000 G or more from a single sale.
+9|ACH_FM_009|shown|1|plain|Little Sprout|Plant your first crop.
+10|ACH_FM_010|shown|1|plain|Fruits of Labor|Harvest your first crop.
+11|ACH_FM_011|shown|1000|plain|Green Thumb|Gather 1,000 pieces of produce from your plots.
+12|ACH_FM_012|shown|4|plain|Four Seasons|Plant and harvest in all four seasons.
+13|ACH_FM_013|shown|1|plain|Animal Lover|Welcome the first animal to your farm.
+14|ACH_FM_014|shown|4|plain|Happy Barn|Raise every kind of farm animal at least once.
+15|ACH_FM_015|shown|100|plain|Master Angler|Catch 100 fish.
+16|ACH_FM_016|shown|1|loud|Something Legendary|Catch a legendary fish.
+17|ACH_FM_017|shown|1|plain|First Foundation|Put up your first building in the city.
+18|ACH_FM_018|shown|10|plain|Growing Town|Have 10 buildings of your own standing at once.
+19|ACH_FM_019|shown|1|plain|Bigger and Better|Upgrade one building as far as it goes.
+20|ACH_FM_020|shown|1|plain|Happy Together|Bring the happiness of the city to 80 or more.
+21|ACH_FM_021|shown|1|plain|Clean Tomorrow|Turn a polluted city into a clean one.
+22|ACH_FM_022|hidden|1|plain|Rise Again|Repair a building that a raid has wrecked.
+23|ACH_FM_023|shown|38|loud|Master Architect|Build every kind of building at least once.
+24|ACH_FM_024|hidden|1|loud|Oops, Wrong Building!|Take a building down for the first time.
+25|ACH_FM_025|shown|1|plain|Into the Darkness|Enter a dungeon for the first time.
+26|ACH_FM_026|shown|1|plain|First Blood|Defeat your first monster.
+27|ACH_FM_027|shown|500|plain|Monster Hunter|Defeat 500 monsters.
+28|ACH_FM_028|shown|1|plain|Halfway to Hell|Clear floor 5 of the dungeon.
+29|ACH_FM_029|shown|1|plain|The Deepest Floor|Reach floor 10 of the dungeon.
+30|ACH_FM_030|shown|1|loud|Slayer of Darkness|Bring down the boss of the last floor.
+31|ACH_FM_031|shown|1|plain|City Protector|Stop a boss that attacks the city.
+32|ACH_FM_032|shown|1|plain|Untouchable|Beat a boss without losing a single HP.
+33|ACH_FM_033|shown|1|plain|Nice to Meet You|Get to know somebody from the city.
+34|ACH_FM_034|shown|1|plain|A Little Something|Give somebody a gift for the first time.
+35|ACH_FM_035|shown|1|plain|Best Friends|Fill all 10 red hearts with one person of the city.
+36|ACH_FM_036|shown|10|plain|Everybody Knows Me|Get to know everybody who keeps the city running.
+37|ACH_FM_037|shown|1|plain|Will You Marry Me?|Propose, and hear a yes.
+38|ACH_FM_038|shown|1|loud|Happily Ever After|Celebrate your wedding.
+39|ACH_FM_039|shown|1|plain|Love Beyond Borders|Marry Lian, Jun or Yu Shan.
+40|ACH_FM_040|shown|1|plain|A Home Together|Receive the first gift from your spouse.
+41|ACH_FM_041|shown|1|plain|A Cat at My Door|Meet Nightpaw for the first time.
+42|ACH_FM_042|shown|1|plain|Above the Clouds|Ride the flying wagon for the first time.
+43|ACH_FM_043|shown|1|plain|City of Lanterns|Arrive in Plumhollow for the first time.
+44|ACH_FM_044|shown|7|plain|Seven Shops|Look around all 7 shops of Plumhollow.
+45|ACH_FM_045|shown|1|plain|A Cup of Tea|Be a guest of the teahouse for the first time.
+46|ACH_FM_046|hidden|3|plain|The Road Remembers|Answer all 3 questions about the road.
+47|ACH_FM_047|hidden|1|plain|The Empty Chair|See Jun put out a chair.
+48|ACH_FM_048|shown|3|plain|Friends Across the Mist|Become the best of friends with Lian, Jun and Yu Shan.
+49|ACH_FM_049|shown|1|plain|Beyond the Shore|Sail out on the open sea for the first time.
+50|ACH_FM_050|shown|1|plain|A Voice in the Waves|Meet Nerissa on the rocks.
+51|ACH_FM_051|shown|1|plain|Beneath the Blue|Enter the kingdom of Pearlmere.
+52|ACH_FM_052|hidden|1|plain|The Forgotten Sister|Learn the truth about two sisters.
+53|ACH_FM_053|hidden|1|plain|A Little Blue|Bring the colour blue back.
+54|ACH_FM_054|hidden|1|plain|The World Beneath Us|Learn the truth about Fathom.
+55|ACH_FM_055|hidden|1|plain|Go Home, Fathom|Open the Sea Gate for Fathom.
+56|ACH_FM_056|hidden|1|plain|Ten More Years|Choose together to sing the lullaby.
+57|ACH_FM_057|shown|1|plain|A Ticket in the Fog|Find the print of a ticket on the pier.
+58|ACH_FM_058|shown|1|plain|Meow Welcome|Arrive at Pawprint Harbor.
+59|ACH_FM_059|shown|1|plain|The Smallest Shop|Sit down as a customer of the kitten.
+60|ACH_FM_060|shown|1|plain|Soup for Two|See what is done with a soup bowl in Kettle’s galley.
+61|ACH_FM_061|shown|2|plain|Walking in Their Paws|Walk both paths as a cat.
+62|ACH_FM_062|hidden|1|plain|Wake Up Gently|Come through Tansy’s dream.
+63|ACH_FM_063|hidden|1|plain|My Name Is…|Hear the kitten say its name.
+64|ACH_FM_064|hidden|1|plain|The Quiet Bridge|Find the cloth hidden under the plank.
+65|ACH_FM_065|hidden|1|plain|An Old Promise|Find Grandfather’s bell.
+66|ACH_FM_066|hidden|1|plain|The First Page|Close the first page of the account.
+67|ACH_FM_067|hidden|1|plain|Two Taps|Discover who the masked merchant is.
+68|ACH_FM_068|hidden|1|plain|The Accountant|Discover the accountant’s true name.
+69|ACH_FM_069|hidden|1|plain|Paid in Full|Settle the account by paying all of it.
+70|ACH_FM_070|hidden|1|plain|It Takes a Town|Settle the account together with the town.
+71|ACH_FM_071|hidden|1|plain|Signed in My Name|Settle the account by signing in your own name.
+72|ACH_FM_072|hidden|1|loud|The Empty Seat|Read the epilogue of the two rings to the end.
+73|ACH_FM_073|hidden|1|plain|Just Five More Minutes|Be carried home at midnight.
+74|ACH_FM_074|hidden|1|plain|My Bag Is Full!|Miss out on something because your bag is full.
+75|ACH_FM_075|hidden|10|loud|Professional Demolisher|Take 10 buildings down in all.
+76|ACH_FM_076|hidden|1|plain|Financial Genius|Buy something and be left with less than 10 G.
+77|ACH_FM_077|hidden|1|plain|Not Today|Come back from a dungeon without defeating anything.
+78|ACH_FM_078|hidden|1|plain|I Meant To Do That|Leave the very first floor with less than 10% HP.
+79|ACH_FM_079|hidden|160|plain|Just One More Day|Live through 160 days in the game.
+80|ACH_FM_080|shown|76|last|Fantasy Merchant|Earn 76 others. One ending per story is enough.

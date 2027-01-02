@@ -1,0 +1,82 @@
+# What the code says about each condition (read on 1 January 2027, main 523600ba; read, not played). number|ok, ask or stop|where Phase B listens|what an old save can prove|note in Thai
+# ok: the game can do it today. ask: it works, but the owner should decide something. stop: as written it cannot be reached, or not in one save. wait: it needs the button that TEAM A will make.
+1|ok|MerchantExpSaleBridge.OnSaleGoldEarned (การขายจริงทุกทางผ่านจุดนี้)|ไม่มี|ขายครั้งแรกทางไหนก็นับ
+2|ok|BuildingSystem.PlacementsChanged|placedBuildings|อาคารพาณิชย์ = หมวด Economic หรือ Service ใน BuildingDB (ตลาด ห้าง ธนาคาร โรงเตี๊ยม ร้านอาหาร คาเฟ่ โรงแรม) ต่างจากข้อ 17 ที่นับอาคารใดก็ได้
+3|ok|MerchantExpSaleBridge.OnSaleGoldEarned|ไม่มี (เซฟเก็บแค่ยอดวันนี้)|นับสะสมตั้งแต่เริ่มเชื่อมระบบ
+4|ok|MerchantExpSaleBridge.OnSaleGoldEarned|ไม่มี|นับสะสมตั้งแต่เริ่มเชื่อมระบบ
+5|ok|MerchantExpSaleBridge.OnSaleGoldEarned|ไม่มี|ประมาณ 133 วันเกม หรือ 33 ถึง 44 ชั่วโมง ถ้าขายราววันละ 7,500 G
+6|ok|MerchantExpSaleBridge.OnSaleGoldEarned|ไม่มี|3,000,000 G (เดิม 10,000,000)
+7|ok|CityFinanceSystem.TryRepayOutstandingDebt|ไม่มี|งวดสุดท้ายที่หักอัตโนมัติก็ต้องนับด้วย
+8|ok|MerchantExpSaleBridge.OnSaleGoldEarned|ไม่มี|ยอดเงินของการขายครั้งเดียว 2,000 G ขึ้นไป ไม่ใช่กำไร (เดิมกำไร 10,000 G)
+9|ok|FarmTile.Plant|ไม่มี|
+10|ok|LedgerSystem.RecordTodayItemCollected|ไม่มี|
+11|ok|LedgerSystem.RecordTodayItemCollected|ไม่มี|นับสะสมตั้งแต่เริ่มเชื่อมระบบ
+12|ok|FarmTile.Plant กับฤดูของวันนั้น|ไม่มี|ฤดูละ 40 วัน หน้าหนาวมีพืชให้ปลูกได้จริง
+13|ok|AnimalFarmSystem.TryAssignAnimalToSlot|animalFarmPens|
+14|ok|AnimalFarmSystem.TryAssignAnimalToSlot|animalFarmPens|มีสัตว์ 4 ชนิดพอดี: ผึ้ง ไก่ วัว หมู
+15|ok|จุดรับปลาของทะเลสาบและทะเล|ไม่มี|
+16|ok|จุดรับปลา เมื่อ FishRarity.Legendary|ไม่มี|โอกาส 2 ถึง 12% ตามเหยื่อ คันเบ็ด และทักษะ
+17|ok|BuildingSystem.PlacementsChanged|placedBuildings|
+18|ok|BuildingSystem.PlacementsChanged|placedBuildings|
+19|ok|BuildingSystem.TryUpgradePlaced และ CityBuildingSystem.UpgradeBuildingTier|placedBuildings|
+20|ok|CityScoreManager.GetLastSentimentScore|ค่าล่าสุดของเมือง|80 ขึ้นไป (เดิมค่าสูงสุด)
+21|ok|CityScoreManager.GetLastNetCarbon|ไม่มี|เคยถึง 51 แล้วกลับมาที่ 0 หรือต่ำกว่า
+22|ok|CityBuildingSystem.TryRepairInTown สำเร็จ|ไม่มี|ก่อนซ่อม GetRaidDurability ต้องเป็น 0: ความทนทานลดจากบอสบุกเท่านั้น (ApplyRaidDamage) อาคารที่ลิงทวงหนี้ทำพังจึงไม่นับ (เดิมฟื้นเมืองหลังจลาจล)
+23|ok|BuildingSystem.PlacementsChanged|placedBuildings|คงเดิม 38 แบบ **ต้องพิสูจน์ก่อนเปิดใช้ว่าสร้างได้ครบทั้ง 38** รวม 295,700 G
+24|ok|PlacedBuildingDemolishBridge.TornDown|ไม่มี|ปุ่มรื้ออยู่ใน main แล้ว (7a5a3d72) เก็บเข้ากระเป๋าหรือยกเลิกไม่นับ รื้อแบบแปลนนับด้วย
+25|ok|DungeonSystem ตอนเข้าชั้นแรก|ชั้นที่ไปถึง|
+26|ok|SimpleEnemy.OnAnyDefeated|ไม่มี|
+27|ok|SimpleEnemy.OnAnyDefeated|ไม่มี|นับสะสมตั้งแต่เริ่มเชื่อมระบบ
+28|ok|DungeonFloorAscendAuthority.CompleteFloorClear|ชั้นที่ผ่าน|
+29|ok|DungeonSystem.CurrentFloor|ชั้นที่ไปถึง|
+30|ok|DungeonFloorAscendAuthority.CompleteFloorClear|ชั้นที่ผ่าน|
+31|ok|เหตุการณ์ OnDefeated ของบอสบุกเมือง|ไม่มี|
+32|ok|PlayerStats.OnHpChanged ระหว่างเริ่มและจบบอส|ไม่มี|
+33|ok|NPCRelationshipSystem.RegisterDailyTalk|ค่าความสัมพันธ์มากกว่า 0|
+34|ok|GiftInteraction.TryGiveGift|ไม่มี|
+35|ok|NPCRelationshipSystem.OnRelationshipChanged|ค่าความสัมพันธ์|หัวใจแดง 10 ดวง
+36|ok|NPCRelationshipSystem.OnRelationshipChanged|ค่าความสัมพันธ์|ชาวเมืองที่นับมี 10 คน
+37|ok|MarriageSystem.OnProposalAccepted|สถานะหมั้นหรือแต่งงาน|
+38|ok|หลังฉากแต่งงานจบ|สถานะแต่งงาน|
+39|ok|MarriageSystem.OnProposalAccepted ของเหลียน จวิ้น หรืออวี้ซาน|ชื่อคู่ครอง|คงเดิม ใครแต่งกับคนอื่นแล้วเก็บได้ในเกมใหม่ เพราะถ้วยอยู่กับผู้เล่น ไม่ได้อยู่กับเซฟ
+40|ok|MarriageSystem.OnDailyGiftFromSpouse|spouseGiftDay|
+41|ok|DebtOpening ตอนรถของ Nightpaw มาถึงป้าย|เบาะแสปลอกคอ|ในเกม Nightpaw สีน้ำเงินคราม ไม่ใช่สีดำตามเอกสาร ภาพใช้ตัวจริงของเกม
+42|ok|FarlightScene.Board|จำนวนเที่ยว|
+43|ok|ตอนถึง Plumhollow|จำนวนเที่ยว|
+44|ok|Road.AllShops|ร้านที่แวะ|
+45|ok|Road.Seen(PlumBeat.Tea)|เหตุการณ์ที่เห็น|
+46|ok|Road.Solved|ปริศนาที่แก้|
+47|ok|ฉากเก้าอี้ใน Plumhollow|หลักฐานชิ้นที่ 4|
+48|ok|Visit.Points ของเหลียน จวิ้น อวี้ซาน|คะแนนปัจจุบัน|คะแนนลดได้ จึงต้องจำว่าเคยถึง 100 ไม่ต้องแต่งงาน
+49|ok|SeaLog ตอนออกเรือครั้งแรก|จำนวนเที่ยว|
+50|ok|PearlTravel ตอนพบครั้งแรก|Pearl.met|
+51|ok|ตอนถึง Pearlmere|จำนวนเที่ยว|
+52|ok|เนื้อเรื่อง Pearlmere ขั้นหน้ากระดาษ|เบาะแส|
+53|ok|BuyBack(PearlDebt.Blue)|รายการที่ซื้อคืน|
+54|ok|บทสนทนาที่สระ|บทที่ผ่าน|
+55|ok|Pearl.ending = 1|Pearl.ending|คงเดิม ข้อ 80 นับ 55 หรือ 56 เพียงใบเดียว
+56|ok|Pearl.ending = 2|Pearl.ending|คงเดิม ข้อ 80 นับ 55 หรือ 56 เพียงใบเดียว
+57|ok|PawSeen ตอนเห็นรอยตั๋ว|สิ่งที่เห็น|
+58|ok|PawLog.Arrive|จำนวนครั้งที่ข้าม|
+59|ok|PawSeen.SatDown|สิ่งที่เห็น|คงเดิม หลังคืนชื่อให้แมวแล้วเก็บไม่ได้ในเซฟนั้น แต่เก็บได้ในเกมใหม่
+60|ok|PawSeen.Same|สิ่งที่เห็น|
+61|ok|WalkA และ WalkB|ทางที่เดินแล้ว|
+62|ok|dreamDone|dreamDone|
+63|ok|NamesBack|ชื่อที่คืนแล้ว|ถ้าเลือก "เก็บไว้" ครั้งแรก ยังกลับไปเปลี่ยนใจได้
+64|ok|afterCloth|afterCloth|
+65|ok|DebtClue.Bell|เบาะแสกระดิ่ง|
+66|ok|HasPage(1)|หน้าบัญชี|
+67|ok|Final.Face|เบาะแส|ตามเก็บหลังจบเรื่องได้
+68|ok|Final.Name|ปริศนาที่แก้|
+69|ok|FinalAccount.Result = Pay|ตอนจบ|คงเดิม ข้อ 80 นับ 69, 70 หรือ 71 เพียงใบเดียว
+70|ok|FinalAccount.Result = Town|ตอนจบ|คงเดิม ข้อ 80 นับ 69, 70 หรือ 71 เพียงใบเดียว
+71|ok|FinalAccount.Result = Sign|ตอนจบ|คงเดิม ข้อ 80 นับ 69, 70 หรือ 71 เพียงใบเดียว
+72|ok|Pearl.Told ของฉากแหวนสองวง|ฉากที่เล่าแล้ว|อ่านซ้ำได้
+73|ok|StaminaDepletionHandler ตอนเที่ยงคืน|ไม่มี|
+74|ok|ErrorToastBridge.ShowBagFull|ไม่มี|
+75|ok|PlacedBuildingDemolishBridge.TornDown|ไม่มี|ปุ่มรื้ออยู่ใน main แล้ว (7a5a3d72) เก็บเข้ากระเป๋าหรือยกเลิกไม่นับ รื้อแบบแปลนนับด้วย
+76|ok|LedgerSystem.TryRecordExpense|ไม่มี|เงินเหลือต่ำกว่า 10 G หลังซื้อของ (เดิม 0 G พอดี)
+77|ok|DungeonSystem.RequestExitFromDungeon|ไม่มี|
+78|ok|จุดที่ผู้เล่นออกจากชั้น 1 ของดันเจี้ยน (ทีม A เลือกจุดเชื่อม)|ไม่มี|HP ต่ำกว่า 10% ตอนออก และยังไม่แพ้ (เดิมแพ้มอนสเตอร์ชั้นแรก)
+79|ok|DayCycle เมื่อขึ้นวันใหม่|totalGameDaysElapsed|160 วัน เท่ากับหนึ่งปีในเกม (เดิม 365)
+80|ok|เมื่อได้ข้ออื่นครบ|นับจากข้ออื่น|นับข้ออื่นทั้งหมด โดย 55/56 รวมเป็น 1 และ 69/70/71 รวมเป็น 1 จึงเต็มที่ 76 (79 − 1 − 2)
