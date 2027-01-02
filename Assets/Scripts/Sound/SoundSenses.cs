@@ -108,6 +108,7 @@ namespace FantasyMerchant.Sounds
             Around.Brook = SoundRules.Reach(Mathf.Sqrt(brook), 1.2f, 7f);
             Around.Shore = Scene.Name == "LakeZone" ? SoundRules.Reach(ToSea(Ear), 1.5f, 16f) : Sea.SeaVoyage.Live ? Sea.SeaVoyage.Live.Coast : 0f;
             Around.Swell = Sea.SeaVoyage.Live ? Sea.SeaVoyage.Live.Waves : 0;
+            Around.Way = Sea.SeaBoatSounds.Way;
             Around.Runoff = 0f;
             if (Scene.Name == "CityIndoor")
             {

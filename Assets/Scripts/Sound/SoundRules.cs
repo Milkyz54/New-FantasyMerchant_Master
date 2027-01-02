@@ -32,6 +32,8 @@ namespace FantasyMerchant.Sounds
         public float Falls, Brook, Shore, Fire;
         /// <summary>The waves under the boat, 1 to 4; 0 on land.</summary>
         public int Swell;
+        /// <summary>How fast the boat runs, 0 at anchor to 1.</summary>
+        public float Way;
     }
 
     /// <summary>A voice that is heard now and then: one of these, about every so many seconds.</summary>
@@ -56,7 +58,7 @@ namespace FantasyMerchant.Sounds
         public const string ShopPrefix = "ShopInterior_";
         public const float Evening = 19f, Morning = 6f;
 
-        public static readonly string[] Airs = { "mist_air", "flood_street", "wind", "leaves", "falls", "brook", "waves", "rain", "rain_hard", "storm", "snow", "crickets", "cave", "fire", "sea_waves", "sea_gale", "deep_air", "paw_still" };
+        public static readonly string[] Airs = { "mist_air", "flood_street", "wind", "leaves", "falls", "brook", "waves", "rain", "rain_hard", "storm", "snow", "crickets", "cave", "fire", "sea_waves", "sea_gale", "deep_air", "paw_still", "boat_wake" };
 
         public static bool IsNight(float hour) => hour >= Evening || hour < Morning;
 
@@ -75,7 +77,8 @@ namespace FantasyMerchant.Sounds
                 "CityIndoor" => now.Night ? "market_night" : "market_day",
                 "ForestZone" => "forest",
                 "OpenSea" when now.Part == "fleet" => "fleet",
-                "LakeZone" or "OpenSea" => "lake",
+                "OpenSea" => now.Night ? "sea_night" : "sea_day",
+                "LakeZone" => "lake",
                 "Plumhollow" => now.Night ? "plum_night" : "plum_day",
                 "PawprintHarbor" => now.Part == "dream" ? "paw_dream" : "paw_town",
                 "Barn" => now.Night ? "home_night" : "barn",
@@ -135,6 +138,7 @@ namespace FantasyMerchant.Sounds
                 "fire" => .8f * near.Fire * (1f - .7f * near.Rain),
                 "waves" => now.Name == "LakeZone" ? .30f + .70f * near.Shore : 0f,
                 "sea_waves" => now.Name == "OpenSea" ? 1f : 0f,
+                "boat_wake" => now.Name == "OpenSea" ? near.Way : 0f,
                 "sea_gale" => now.Name == "OpenSea" && near.Swell >= 3 ? near.Swell >= 4 ? 1f : .55f : 0f,
                 "rain" => near.Rain > .75f ? 0f : Mathf.Clamp01(near.Rain * 1.4f),
                 "rain_hard" => near.Rain > .75f ? near.Rain : 0f,

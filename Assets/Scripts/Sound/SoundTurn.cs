@@ -25,6 +25,6 @@ namespace FantasyMerchant.Sounds
         /// <summary>True for the tunes of a place, which go on where they were when the hero comes back. The others begin anew every time.</summary>
         public static bool GoesOn(string tune) => tune is not ("boss" or "raid" or "wedding" or "title" or "story");
 
-        private static bool Hours(string tune) => tune is "home_day" or "home_night" or "market_day" or "market_night" or "barn" or "pearl_day" or "pearl_night" or "plum_day" or "plum_night";
+        private static bool Hours(string tune) => tune is "home_day" or "home_night" or "market_day" or "market_night" or "barn" or "pearl_day" or "pearl_night" or "plum_day" or "plum_night" or "sea_day" or "sea_night";
     }
 }
