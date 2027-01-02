@@ -107,6 +107,7 @@ namespace FantasyMerchant.Sea
             Grow();
             boat = SeaBoat.Build(transform, Vector2.zero, true);
             if (boat) boat.Face(log.facesLeft ? -1 : 1, true);
+            if (boat) boat.gameObject.AddComponent<SeaBoatSounds>();
             life = SeaLife.Build(transform, sea, noName);
             life.Smoke(isles.Find(one => one.name == "Isle_teapot"));
             if (life.Ear(isles.Find(one => one.name == "Isle_cat")) is { } ear && ear) Soil(ear);
