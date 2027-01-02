@@ -63,10 +63,10 @@
   "marriageResults": [
     {
       "npcId": "puri",
-      "title": "Puri said yes!",
+      "title": "Lavender said yes!",
       "acceptLine": "I... I accept! Don't make this weird, okay?!",
       "benefitLines": [
-        "Puri moves into your home.",
+        "Lavender moves into your home.",
         "New heart events unlocked.",
         "Permanent buff: ATK +5%"
       ],

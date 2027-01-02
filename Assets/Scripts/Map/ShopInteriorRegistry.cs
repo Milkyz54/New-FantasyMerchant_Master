@@ -181,7 +181,7 @@ namespace FantasyMerchant.Map
                     {
                         new ShopNpcSpawnDef("Niko", "niko", new Color(0.45f, 0.62f, 0.88f, 1f),
                             new Vector3(-1f, 0.5f, 0f), ShopNpcSpawnRole.Cashier, NpcMerchantShopKind.MaterialShop),
-                        new ShopNpcSpawnDef("Puri", "puri", new Color(1f, 0.26f, 0.71f, 1f),
+                        new ShopNpcSpawnDef("Lavender", "puri", new Color(1f, 0.26f, 0.71f, 1f),
                             new Vector3(1.5f, 0.5f, 0f), ShopNpcSpawnRole.Partner)
                     }),
                 new ShopInteriorDef(

@@ -137,7 +137,7 @@ namespace FantasyMerchant.Tests.Editor
             Assert.AreSame(sys, NPCRelationshipSystem.Instance);
 
             Assert.IsTrue(sys.TryGetNPCData("puri", out NPCData puri));
-            Assert.AreEqual("Puri", puri.nameEn);
+            Assert.AreEqual("Lavender", puri.nameEn);
             Assert.AreEqual("Apple", puri.lovedGiftId);
             Assert.IsTrue(puri.dateable);
 

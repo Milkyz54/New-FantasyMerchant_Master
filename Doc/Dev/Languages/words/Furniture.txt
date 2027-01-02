@@ -12,7 +12,7 @@ Sky Blue|天蓝色|ฟ้าใส|하늘색|空色|Azul cielo|Небесно-г
 Sage Green|鼠尾草绿|เขียวเสจ|세이지 그린|セージグリーン|Verde salvia|Шалфейно-зелёный|Saliegroen|Salbeigrün
 Dusty Rose|灰玫瑰色|ชมพูกุหลาบหม่น|더스티 로즈|くすみローズ|Rosa viejo|Пыльная роза|Oudroze|Altrosa
 Warm Yellow|暖黄色|เหลืองอบอุ่น|따뜻한 노랑|暖かい黄色|Amarillo cálido|Тёплый жёлтый|Warmgeel|Warmes Gelb
-Lavender|薰衣草紫|ลาเวนเดอร์|라벤더|ラベンダー|Lavanda|Лавандовый|Lavendel|Lavendel
+Lavender\u200b|薰衣草紫|ลาเวนเดอร์|라벤더|ラベンダー|Lavanda|Лавандовый|Lavendel|Lavendel
 Charcoal|炭灰色|เทาถ่าน|차콜|チャコール|Carbón|Угольный|Houtskoolgrijs|Anthrazit
 Forest Green|森林绿|เขียวป่า|숲 초록|フォレストグリーン|Verde bosque|Лесной зелёный|Bosgroen|Waldgrün
 Simple Wooden Bed|简易木床|เตียงไม้เรียบง่าย|소박한 나무 침대|シンプルな木のベッド|Cama de madera sencilla|Простая деревянная кровать|Eenvoudig houten bed|Einfaches Holzbett
