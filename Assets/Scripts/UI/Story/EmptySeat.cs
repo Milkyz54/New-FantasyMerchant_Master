@@ -149,14 +149,17 @@ namespace FantasyMerchant.UI
                         ("seatSign","You","I opened earlier than usual and carried the chair out in front of the shop. Then it struck me that I never knew the wheelwright’s name."),
                         ("seatSign","You","I wrote ‘Sit and rest’ on the back of some wrapping paper. It was my first sign that needed no price."));
                     SoundHost.Noise("paper",.6f);
+                    Sing("last_dawn");
                     break;
                 case Settlement.Town:
                     Beats(Aftercare,null,
                         ("seatBench","You","Four people stood waiting. I carried out my only chair. All of them said never mind, they could stand."),
                         ("seatBench","You","A little later somebody came back with a long bench. We had to lift it in through the window."));
                     SoundHost.Noise("seat_scrape",.6f);
+                    Sing("last_dawn");
                     break;
                 case Settlement.Sign:                                // not a sound here
+                    Sing(null);
                     Beats(Aftercare,null,
                         ("seatShade0","You","This morning I tried sitting down quickly. My shadow stayed on its feet for a while."),
                         ("seatShade2","You","So I moved over and left it half the seat. I know it can sit anywhere. I just wanted to make room."));

@@ -22,6 +22,8 @@ boss,tune,0.62,59.1781,Fight with a boss
 raid,tune,0.62,50.1493,A boss is in the market
 wedding,tune,0.80,61.7143,Wedding
 story,tune,0.60,90.8108,First pages of a new game
+plum_day,tune,0.55,110.0000,Plumhollow by day
+plum_night,tune,0.58,101.8182,Plumhollow by night
 mist_air,air,0.29,20.0000,Mist drifting over the valley
 flood_street,air,0.68,16.0000,Water along the market streets
 wind,air,0.50,24.0000,Wind
@@ -37,6 +39,10 @@ crickets,air,0.34,15.0000,Crickets at night
 cave,air,0.60,24.0000,Under the ground
 fire,air,0.55,14.5000,Fire
 lantern_fair,piece,0.54,40.0000,Lantern Fair at the night market
+last_song1,piece,0.66,38.8235,The Final Account: paid in full
+last_song2,piece,0.68,48.5714,The Final Account: the town is told
+last_song3,piece,0.66,44.0000,The Final Account: signed again
+last_dawn,piece,0.66,37.1429,The first morning after the account was closed
 opening,piece,0.85,4.6000,A boss is shown: roar at 1.62 s and title at 2.45 s
 victory,piece,0.80,9.4737,A boss has fallen
 joy,piece,0.80,5.6000,The hero dances with a boss's heart
@@ -183,7 +189,7 @@ applause,noise,0.40,3.2410,Applause
 thunder,noise,0.72,4.0893,Thunder
 thunder_far,noise,0.60,4.4974,Thunder far away
 plum_gong,noise,0.51,2.1734,Small opera gong
-debt_spoon,noise,1,2.1000,debt_spoon
+debt_spoon,noise,0.42,1.6137,A spoon in a tea cup
 debt_pot,noise,0.51,1.8063,debt_pot
 debt_water,noise,0.51,2.2502,debt_water
 last_pen,noise,0.52,1.1928,last_pen
