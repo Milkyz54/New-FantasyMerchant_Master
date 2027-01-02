@@ -51,16 +51,16 @@
     "german": "Wir haben geöffnet"
    },
    "description": {
-    "english": "Open a shop of your own for the first time.",
-    "schinese": "第一次开一家自己的店。",
-    "tchinese": "第一次開一家自己的店。",
-    "thai": "เปิดร้านของตัวเองครั้งแรก",
-    "koreana": "처음으로 내 가게를 연다.",
-    "japanese": "はじめて自分の店を開く。",
-    "spanish": "Abre tu propia tienda por primera vez.",
-    "russian": "Впервые откройте свою лавку.",
-    "dutch": "Open voor het eerst een eigen winkel.",
-    "german": "Eröffne zum ersten Mal einen eigenen Laden."
+    "english": "Build your first place of business.",
+    "schinese": "第一次建起一栋商业建筑。",
+    "tchinese": "第一次建起一棟商業建筑。",
+    "thai": "วางอาคารพาณิชย์หลังแรก",
+    "koreana": "첫 상업 건물을 짓는다.",
+    "japanese": "はじめて商業の建物を建てる。",
+    "spanish": "Construye tu primer local comercial.",
+    "russian": "Постройте своё первое торговое здание.",
+    "dutch": "Bouw je eerste bedrijfspand.",
+    "german": "Baue dein erstes Geschäftshaus."
    }
   },
   {
@@ -159,7 +159,7 @@
   {
    "name": "ACH_FM_006",
    "hidden": 0,
-   "goal": 10000000,
+   "goal": 3000000,
    "icon": "ACH_FM_006_on.png",
    "icongray": "ACH_FM_006_off.png",
    "displayName": {
@@ -175,16 +175,16 @@
     "german": "Handelsimperium"
    },
    "description": {
-    "english": "Sell goods for 10,000,000 G in all.",
-    "schinese": "累计销售额达到 10,000,000 G。",
-    "tchinese": "累計銷售額達到 10,000,000 G。",
-    "thai": "ขายของสะสม 10,000,000 G",
-    "koreana": "모두 10,000,000 G어치를 판다.",
-    "japanese": "合計 10,000,000 G 分を売る。",
-    "spanish": "Vende por un total de 10,000,000 G.",
-    "russian": "Продайте товаров на 10,000,000 G.",
-    "dutch": "Verkoop in totaal voor 10,000,000 G.",
-    "german": "Verkaufe Waren für insgesamt 10,000,000 G."
+    "english": "Sell goods for 3,000,000 G in all.",
+    "schinese": "累计销售额达到 3,000,000 G。",
+    "tchinese": "累計銷售額達到 3,000,000 G。",
+    "thai": "ขายของสะสม 3,000,000 G",
+    "koreana": "모두 3,000,000 G어치를 판다.",
+    "japanese": "合計 3,000,000 G 分を売る。",
+    "spanish": "Vende por un total de 3,000,000 G.",
+    "russian": "Продайте товаров на 3,000,000 G.",
+    "dutch": "Verkoop in totaal voor 3,000,000 G.",
+    "german": "Verkaufe Waren für insgesamt 3,000,000 G."
    }
   },
   {
@@ -237,16 +237,16 @@
     "german": "Das perfekte Geschäft"
    },
    "description": {
-    "english": "Make a profit of 10,000 G in a single sale.",
-    "schinese": "单笔交易赚取 10,000 G 利润。",
-    "tchinese": "單筆交易賺取 10,000 G 利潤。",
-    "thai": "ทำกำไร 10,000 G ในการขายครั้งเดียว",
-    "koreana": "한 번의 거래로 10,000 G를 번다.",
-    "japanese": "一度の売買で 10,000 G もうける。",
-    "spanish": "Gana 10,000 G en una sola venta.",
-    "russian": "Заработайте 10,000 G на одной продаже.",
-    "dutch": "Maak 10,000 G winst met één verkoop.",
-    "german": "Mache bei einem einzigen Verkauf 10,000 G Gewinn."
+    "english": "Earn 2,000 G or more from a single sale.",
+    "schinese": "单笔交易卖得 2,000 G 或更多。",
+    "tchinese": "單筆交易賣得 2,000 G 或更多。",
+    "thai": "ขายครั้งเดียวได้ 2,000 G ขึ้นไป",
+    "koreana": "한 번의 거래로 2,000 G 이상을 받는다.",
+    "japanese": "一度の売買で 2,000 G 以上を受け取る。",
+    "spanish": "Consigue 2,000 G o más con una sola venta.",
+    "russian": "Выручите не меньше 2,000 G за одну продажу.",
+    "dutch": "Krijg 2,000 G of meer voor één verkoop.",
+    "german": "Nimm bei einem einzigen Verkauf mindestens 2,000 G ein."
    }
   },
   {
@@ -609,16 +609,16 @@
     "german": "Gemeinsam glücklich"
    },
    "description": {
-    "english": "Bring the happiness of the city to its highest.",
-    "schinese": "让城市幸福度达到最高。",
-    "tchinese": "讓城市幸福度達到最高。",
-    "thai": "ทำให้ความสุขเมืองถึงค่าสูงสุด",
-    "koreana": "도시의 행복도를 최고로 올린다.",
-    "japanese": "町の幸福度を最高にする。",
-    "spanish": "Lleva la felicidad de la ciudad a lo más alto.",
-    "russian": "Поднимите счастье города до предела.",
-    "dutch": "Breng het geluk van de stad tot het hoogste punt.",
-    "german": "Bringe das Glück der Stadt auf den Höchstwert."
+    "english": "Bring the happiness of the city to 80 or more.",
+    "schinese": "让城市幸福度达到 80 以上。",
+    "tchinese": "讓城市幸福度達到 80 以上。",
+    "thai": "ทำให้ความสุขเมืองถึง 80 ขึ้นไป",
+    "koreana": "도시의 행복도를 80 이상으로 올린다.",
+    "japanese": "町の幸福度を 80 以上にする。",
+    "spanish": "Lleva la felicidad de la ciudad a 80 o más.",
+    "russian": "Поднимите счастье города до 80 или выше.",
+    "dutch": "Breng het geluk van de stad op 80 of hoger.",
+    "german": "Bringe das Glück der Stadt auf 80 oder mehr."
    }
   },
   {
@@ -671,16 +671,16 @@
     "german": "Wieder aufgestanden"
    },
    "description": {
-    "english": "Help the city back up after a riot.",
-    "schinese": "在暴动平息后让城市恢复。",
-    "tchinese": "在暴動平息後讓城市恢復。",
-    "thai": "ฟื้นเมืองหลังเหตุจลาจลสิ้นสุด",
-    "koreana": "폭동이 끝난 도시를 다시 일으킨다.",
-    "japanese": "暴動のあとの町を立て直す。",
-    "spanish": "Levanta la ciudad tras unos disturbios.",
-    "russian": "Поднимите город на ноги после бунта.",
-    "dutch": "Help de stad overeind na een oproer.",
-    "german": "Hilf der Stadt nach einem Aufruhr wieder auf."
+    "english": "Repair a building that a raid has wrecked.",
+    "schinese": "修好一栋被袭击毁坏的建筑。",
+    "tchinese": "修好一棟被襲擊毀壞的建筑。",
+    "thai": "ซ่อมอาคารที่บอสบุกทำพัง",
+    "koreana": "습격으로 부서진 건물을 고친다.",
+    "japanese": "襲撃で壊された建物を直す。",
+    "spanish": "Repara un edificio destrozado en un ataque.",
+    "russian": "Почините здание, разрушенное при набеге.",
+    "dutch": "Repareer een gebouw dat bij een aanval is verwoest.",
+    "german": "Repariere ein Gebäude, das bei einem Angriff zerstört wurde."
    }
   },
   {
@@ -1074,16 +1074,16 @@
     "german": "Beste Freunde"
    },
    "description": {
-    "english": "Fill every heart with one person of the city.",
-    "schinese": "与一位居民的好感度达到最高。",
-    "tchinese": "與一位居民的好感度達到最高。",
-    "thai": "มีความสัมพันธ์เต็มกับชาวเมืองหนึ่งคน",
-    "koreana": "마을 사람 한 명과 호감도를 가득 채운다.",
-    "japanese": "町の人ひとりとの好感度を最大にする。",
-    "spanish": "Llena todos los corazones con una persona de la ciudad.",
-    "russian": "Заполните все сердца с одним из горожан.",
-    "dutch": "Vul alle harten met één persoon uit de stad.",
-    "german": "Fülle alle Herzen bei einer Person aus der Stadt."
+    "english": "Fill all 10 red hearts with one person of the city.",
+    "schinese": "与一位居民的红心达到 10 颗。",
+    "tchinese": "與一位居民的紅心達到 10 顆。",
+    "thai": "มีหัวใจแดงครบ 10 ดวงกับชาวเมืองหนึ่งคน",
+    "koreana": "마을 사람 한 명과 빨간 하트 10개를 채운다.",
+    "japanese": "町の人ひとりと赤いハート 10 個をためる。",
+    "spanish": "Llena los 10 corazones rojos con una persona de la ciudad.",
+    "russian": "Заполните все 10 красных сердец с одним из горожан.",
+    "dutch": "Vul alle 10 rode harten met één persoon uit de stad.",
+    "german": "Fülle alle 10 roten Herzen bei einer Person aus der Stadt."
    }
   },
   {
@@ -2345,16 +2345,16 @@
     "german": "Finanzgenie"
    },
    "description": {
-    "english": "Buy something and be left with exactly 0 G.",
-    "schinese": "买东西后正好剩下 0 G。",
-    "tchinese": "買東西後正好剩下 0 G。",
-    "thai": "ซื้อของจนเหลือ 0 G พอดี",
-    "koreana": "물건을 사고 정확히 0 G를 남긴다.",
-    "japanese": "買い物をして所持金をちょうど 0 G にする。",
-    "spanish": "Compra algo y quédate con 0 G exactos.",
-    "russian": "Купите что-нибудь и останьтесь ровно с 0 G.",
-    "dutch": "Koop iets en houd precies 0 G over.",
-    "german": "Kaufe etwas und behalte genau 0 G übrig."
+    "english": "Buy something and be left with less than 10 G.",
+    "schinese": "买东西后剩下不到 10 G。",
+    "tchinese": "買東西後剩下不到 10 G。",
+    "thai": "ซื้อของจนเหลือต่ำกว่า 10 G",
+    "koreana": "물건을 사고 10 G 미만을 남긴다.",
+    "japanese": "買い物をして所持金を 10 G 未満にする。",
+    "spanish": "Compra algo y quédate con menos de 10 G.",
+    "russian": "Купите что-нибудь и останьтесь меньше чем с 10 G.",
+    "dutch": "Koop iets en houd minder dan 10 G over.",
+    "german": "Kaufe etwas und behalte weniger als 10 G übrig."
    }
   },
   {
@@ -2407,22 +2407,22 @@
     "german": "Das war Absicht"
    },
    "description": {
-    "english": "Lose to a monster on the very first floor.",
-    "schinese": "在第一层输给怪物。",
-    "tchinese": "在第一層輸給怪物。",
-    "thai": "แพ้มอนสเตอร์บนชั้นแรก",
-    "koreana": "바로 첫 층에서 몬스터에게 진다.",
-    "japanese": "いちばん最初の階でモンスターに負ける。",
-    "spanish": "Pierde contra un monstruo en el primer piso.",
-    "russian": "Проиграйте монстру на первом же этаже.",
-    "dutch": "Verlies op de allereerste verdieping van een monster.",
-    "german": "Verliere gleich auf der ersten Ebene gegen ein Monster."
+    "english": "Leave the very first floor with less than 10% HP.",
+    "schinese": "以不到 10% 的 HP 离开第一层。",
+    "tchinese": "以不到 10% 的 HP 離開第一層。",
+    "thai": "ออกจากชั้นแรกโดยเหลือ HP ต่ำกว่า 10%",
+    "koreana": "HP가 10% 미만인 채로 첫 층에서 나온다.",
+    "japanese": "HP 10% 未満で最初の階から出る。",
+    "spanish": "Sal del primer piso con menos del 10% de HP.",
+    "russian": "Покиньте первый этаж, имея меньше 10% HP.",
+    "dutch": "Verlaat de eerste verdieping met minder dan 10% HP.",
+    "german": "Verlasse die erste Ebene mit weniger als 10% HP."
    }
   },
   {
    "name": "ACH_FM_079",
    "hidden": 1,
-   "goal": 365,
+   "goal": 160,
    "icon": "ACH_FM_079_on.png",
    "icongray": "ACH_FM_079_off.png",
    "displayName": {
@@ -2438,22 +2438,22 @@
     "german": "Nur noch ein Tag"
    },
    "description": {
-    "english": "Live through 365 days in the game.",
-    "schinese": "在游戏中度过 365 天。",
-    "tchinese": "在遊戲中度過 365 天。",
-    "thai": "ใช้ชีวิตครบ 365 วันในเกม",
-    "koreana": "게임에서 365일을 보낸다.",
-    "japanese": "ゲームの中で 365 日を過ごす。",
-    "spanish": "Vive 365 días en el juego.",
-    "russian": "Проживите в игре 365 дней.",
-    "dutch": "Beleef 365 dagen in het spel.",
-    "german": "Erlebe 365 Tage im Spiel."
+    "english": "Live through 160 days in the game.",
+    "schinese": "在游戏中度过 160 天。",
+    "tchinese": "在遊戲中度過 160 天。",
+    "thai": "ใช้ชีวิตครบ 160 วันในเกม",
+    "koreana": "게임에서 160일을 보낸다.",
+    "japanese": "ゲームの中で 160 日を過ごす。",
+    "spanish": "Vive 160 días en el juego.",
+    "russian": "Проживите в игре 160 дней.",
+    "dutch": "Beleef 160 dagen in het spel.",
+    "german": "Erlebe 160 Tage im Spiel."
    }
   },
   {
    "name": "ACH_FM_080",
    "hidden": 0,
-   "goal": 79,
+   "goal": 76,
    "icon": "ACH_FM_080_on.png",
    "icongray": "ACH_FM_080_off.png",
    "displayName": {
@@ -2469,16 +2469,16 @@
     "german": "Fantasy Merchant"
    },
    "description": {
-    "english": "Earn the other 79 achievements.",
-    "schinese": "获得其余 79 个成就。",
-    "tchinese": "獲得其餘 79 個成就。",
-    "thai": "ปลดล็อกอีก 79 ข้อ",
-    "koreana": "나머지 업적 79개를 모두 얻는다.",
-    "japanese": "ほかの 79 の実績をすべて手に入れる。",
-    "spanish": "Consigue los otros 79 logros.",
-    "russian": "Получите остальные 79 достижений.",
-    "dutch": "Verdien de andere 79 prestaties.",
-    "german": "Erhalte die anderen 79 Erfolge."
+    "english": "Earn 76 others. One ending per story is enough.",
+    "schinese": "获得其余 76 个成就，每个故事只需一个结局。",
+    "tchinese": "獲得其餘 76 個成就，每個故事只需一個結局。",
+    "thai": "ปลดล็อกอีก 76 ข้อ แต่ละเรื่องนับตอนจบเดียว",
+    "koreana": "나머지 업적 76개를 얻는다. 이야기마다 결말은 하나면 된다.",
+    "japanese": "ほかの実績を 76 個手に入れる。結末は物語ごとにひとつでよい。",
+    "spanish": "Consigue otros 76 logros. Basta un final por historia.",
+    "russian": "Получите ещё 76 достижений. Хватит одной концовки на историю.",
+    "dutch": "Verdien 76 andere prestaties. Eén einde per verhaal is genoeg.",
+    "german": "Erhalte 76 weitere Erfolge. Ein Ende je Geschichte genügt."
    }
   }
  ]

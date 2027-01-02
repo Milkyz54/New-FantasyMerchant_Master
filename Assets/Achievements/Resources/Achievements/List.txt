@@ -1,11 +1,11 @@
 1|ACH_FM_001|shown|1|loud|My First Coin|Sell your first item.
-2|ACH_FM_002|shown|1|plain|Open for Business|Open a shop of your own for the first time.
+2|ACH_FM_002|shown|1|plain|Open for Business|Build your first place of business.
 3|ACH_FM_003|shown|1000|plain|A Thousand Dreams|Sell goods for 1,000 G in all.
 4|ACH_FM_004|shown|100000|plain|Money Talks|Sell goods for 100,000 G in all.
 5|ACH_FM_005|shown|1000000|plain|Millionaire|Sell goods for 1,000,000 G in all.
-6|ACH_FM_006|shown|10000000|loud|Merchant Emperor|Sell goods for 10,000,000 G in all.
+6|ACH_FM_006|shown|3000000|loud|Merchant Emperor|Sell goods for 3,000,000 G in all.
 7|ACH_FM_007|shown|1|plain|Back in Black|Pay off a loan down to the last coin.
-8|ACH_FM_008|shown|1|plain|The Perfect Deal|Make a profit of 10,000 G in a single sale.
+8|ACH_FM_008|shown|1|plain|The Perfect Deal|Earn 2,000 G or more from a single sale.
 9|ACH_FM_009|shown|1|plain|Little Sprout|Plant your first crop.
 10|ACH_FM_010|shown|1|plain|Fruits of Labor|Harvest your first crop.
 11|ACH_FM_011|shown|1000|plain|Green Thumb|Gather 1,000 pieces of produce from your plots.
@@ -17,9 +17,9 @@
 17|ACH_FM_017|shown|1|plain|First Foundation|Put up your first building in the city.
 18|ACH_FM_018|shown|10|plain|Growing Town|Have 10 buildings of your own standing at once.
 19|ACH_FM_019|shown|1|plain|Bigger and Better|Upgrade one building as far as it goes.
-20|ACH_FM_020|shown|1|plain|Happy Together|Bring the happiness of the city to its highest.
+20|ACH_FM_020|shown|1|plain|Happy Together|Bring the happiness of the city to 80 or more.
 21|ACH_FM_021|shown|1|plain|Clean Tomorrow|Turn a polluted city into a clean one.
-22|ACH_FM_022|hidden|1|plain|Rise Again|Help the city back up after a riot.
+22|ACH_FM_022|hidden|1|plain|Rise Again|Repair a building that a raid has wrecked.
 23|ACH_FM_023|shown|38|loud|Master Architect|Build every kind of building at least once.
 24|ACH_FM_024|hidden|1|loud|Oops, Wrong Building!|Take a building down for the first time.
 25|ACH_FM_025|shown|1|plain|Into the Darkness|Enter a dungeon for the first time.
@@ -32,7 +32,7 @@
 32|ACH_FM_032|shown|1|plain|Untouchable|Beat a boss without losing a single HP.
 33|ACH_FM_033|shown|1|plain|Nice to Meet You|Get to know somebody from the city.
 34|ACH_FM_034|shown|1|plain|A Little Something|Give somebody a gift for the first time.
-35|ACH_FM_035|shown|1|plain|Best Friends|Fill every heart with one person of the city.
+35|ACH_FM_035|shown|1|plain|Best Friends|Fill all 10 red hearts with one person of the city.
 36|ACH_FM_036|shown|10|plain|Everybody Knows Me|Get to know everybody who keeps the city running.
 37|ACH_FM_037|shown|1|plain|Will You Marry Me?|Propose, and hear a yes.
 38|ACH_FM_038|shown|1|loud|Happily Ever After|Celebrate your wedding.
@@ -73,8 +73,8 @@
 73|ACH_FM_073|hidden|1|plain|Just Five More Minutes|Be carried home at midnight.
 74|ACH_FM_074|hidden|1|plain|My Bag Is Full!|Miss out on something because your bag is full.
 75|ACH_FM_075|hidden|10|loud|Professional Demolisher|Take 10 buildings down in all.
-76|ACH_FM_076|hidden|1|plain|Financial Genius|Buy something and be left with exactly 0 G.
+76|ACH_FM_076|hidden|1|plain|Financial Genius|Buy something and be left with less than 10 G.
 77|ACH_FM_077|hidden|1|plain|Not Today|Come back from a dungeon without defeating anything.
-78|ACH_FM_078|hidden|1|plain|I Meant To Do That|Lose to a monster on the very first floor.
-79|ACH_FM_079|hidden|365|plain|Just One More Day|Live through 365 days in the game.
-80|ACH_FM_080|shown|79|last|Fantasy Merchant|Earn the other 79 achievements.
+78|ACH_FM_078|hidden|1|plain|I Meant To Do That|Leave the very first floor with less than 10% HP.
+79|ACH_FM_079|hidden|160|plain|Just One More Day|Live through 160 days in the game.
+80|ACH_FM_080|shown|76|last|Fantasy Merchant|Earn 76 others. One ending per story is enough.

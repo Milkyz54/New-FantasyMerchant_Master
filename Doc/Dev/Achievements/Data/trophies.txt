@@ -1,11 +1,11 @@
 # The 80 achievements: number|API name|shown or hidden|goal (1: a single deed)|loud (a greater show) or plain. Names and words: ../Words/names.txt and tales.txt, in the same order.
-# From FM-Achievements.json of 1 January 2027. The goals are the owner's; what still waits for a decision stands in ../ACHIEVEMENT_CHECKLIST.md.
+# From FM-Achievements.json of 1 January 2027. The goals are the owner's; the last eighteen conditions were decided on 2 January 2027.
 1|ACH_FM_001|shown|1|loud
 2|ACH_FM_002|shown|1|plain
 3|ACH_FM_003|shown|1000|plain
 4|ACH_FM_004|shown|100000|plain
 5|ACH_FM_005|shown|1000000|plain
-6|ACH_FM_006|shown|10000000|loud
+6|ACH_FM_006|shown|3000000|loud
 7|ACH_FM_007|shown|1|plain
 8|ACH_FM_008|shown|1|plain
 9|ACH_FM_009|shown|1|plain
@@ -78,5 +78,5 @@
 76|ACH_FM_076|hidden|1|plain
 77|ACH_FM_077|hidden|1|plain
 78|ACH_FM_078|hidden|1|plain
-79|ACH_FM_079|hidden|365|plain
-80|ACH_FM_080|shown|79|last
+79|ACH_FM_079|hidden|160|plain
+80|ACH_FM_080|shown|76|last
