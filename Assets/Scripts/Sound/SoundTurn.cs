@@ -18,13 +18,13 @@ namespace FantasyMerchant.Sounds
             if (after == "boss") return new SoundTurn(.2f, 0f, .05f);                       // straight out of the last chord of the opening
             if (after == "wedding") return new SoundTurn(.8f, 0f, .05f);                    // on the scene's own clock
             if (before == null) return new SoundTurn(0f, .1f, .9f);
-            if (Hours(before) && Hours(after) && before[0] == after[0]) return new SoundTurn(5f, 3f, 5f); // dusk and dawn are slow
+            if (Hours(before) && Hours(after) && before[0] == after[0] && before[1] == after[1]) return new SoundTurn(5f, 3f, 5f); // dusk and dawn are slow
             return new SoundTurn(.8f, .45f, 1.1f);
         }
 
         /// <summary>True for the tunes of a place, which go on where they were when the hero comes back. The others begin anew every time.</summary>
         public static bool GoesOn(string tune) => tune is not ("boss" or "raid" or "wedding" or "title" or "story");
 
-        private static bool Hours(string tune) => tune is "home_day" or "home_night" or "market_day" or "market_night" or "barn" or "pearl_day" or "pearl_night";
+        private static bool Hours(string tune) => tune is "home_day" or "home_night" or "market_day" or "market_night" or "barn" or "pearl_day" or "pearl_night" or "plum_day" or "plum_night";
     }
 }

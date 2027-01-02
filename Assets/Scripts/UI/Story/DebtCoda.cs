@@ -30,6 +30,7 @@ namespace FantasyMerchant.UI
         {
             int i=(int)Account.Result;
             wholeEnding=true;
+            Sing("last_song"+i);
             if(step==LastWords[i].Length)
             {
                 if(Account.Face)Portrait(0,ClerkEnd);else ClerkEnd();
@@ -109,6 +110,7 @@ namespace FantasyMerchant.UI
         internal void MorningScene()
         {
             bool sign=Account.Result==Settlement.Sign;
+            if(!sign) Sing("last_dawn");
             SceneArt(sign?"lastCurtain":"lastDawn","Valerian",sign?"Describe it badly. I’d like to correct you.":"It’s orange. I thought I’d made that part up.");
             ContinueEnd(()=>
             {

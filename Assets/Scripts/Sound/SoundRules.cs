@@ -76,7 +76,7 @@ namespace FantasyMerchant.Sounds
                 "ForestZone" => "forest",
                 "OpenSea" when now.Part == "fleet" => "fleet",
                 "LakeZone" or "OpenSea" => "lake",
-                "Plumhollow" => now.Night ? "market_night" : "market_day",
+                "Plumhollow" => now.Night ? "plum_night" : "plum_day",
                 "PawprintHarbor" => now.Part == "dream" ? "paw_dream" : "paw_town",
                 "Barn" => now.Night ? "home_night" : "barn",
                 "Dungeon" => Floor(now.Floor),

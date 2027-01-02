@@ -132,6 +132,7 @@ namespace FantasyMerchant.UI
             Clear();
             MarkPage(index);
             EndMarketSong();
+            EndStorySong();
             pair.Clear();
             switch (index)
             {
@@ -225,6 +226,7 @@ namespace FantasyMerchant.UI
         private void OnDisable()
         {
             EndMarketSong();
+            EndStorySong();
             ReleaseSilence();
             if (!held) return;
             held = false;
