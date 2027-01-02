@@ -54,6 +54,43 @@ namespace FantasyMerchant.Tests.Editor
         private static void Told(string when) => Debug.Log($"CLOSING {when}: {SceneManager.GetActiveScene().name}, day {Now.day}, {Hour}:00, gold {Now.gold}, benches {Benches}");
 
         [UnityTest, Timeout(600000)]
+        public IEnumerator PhaseTwo_BlueprintPricesFromShopToPlacement()
+        {
+            Blank();
+            yield return new EnterPlayMode();
+            yield return Into("OnNewGameClicked");
+            yield return SceneManager.LoadSceneAsync("CityIndoor");
+            yield return Seconds(.6f);
+            var ledger = LedgerSystem.Instance;
+            ledger.SetStartingGold(50000);
+            ledger.Initialize();
+            var shop = new MikChangShop(Resources.Load<UtilityBlueprintData>("Data/UtilityBlueprintData"));
+            var panel = MikChangShopPanel.EnsureInstance();
+            int i = 0;
+            foreach (int price in new[] { 3000, 2000, 2500, 2800 })
+            {
+                string id = "UT00" + (++i);
+                panel.Open(shop);
+                var buy = GameObject.Find("Buy_" + id).GetComponent<Button>();
+                Assert.IsTrue(buy.interactable, id);
+                StringAssert.Contains(price + "G", buy.GetComponentInChildren<TMPro.TextMeshProUGUI>().text);
+                int start = ledger.Gold;
+                buy.onClick.Invoke();
+                Assert.IsFalse(buy.interactable);
+                Assert.IsFalse(shop.TryPurchaseBlueprint(id, out _));
+                Assert.AreEqual(start - price, ledger.Gold, id);
+                Assert.AreEqual(1, UtilityBlueprintHeroBagCountBridge.CountInActiveHero(id));
+                panel.Close();
+                Assert.IsTrue(BuildingSystem.Instance.TryPlaceFromInventory(id), id);
+                Assert.IsFalse(BuildingSystem.Instance.TryPlaceFromInventory(id));
+                Assert.AreEqual(0, UtilityBlueprintHeroBagCountBridge.CountInActiveHero(id));
+                Assert.AreEqual(start - price, ledger.Gold, id);
+                StringAssert.Contains($"Build: 0G \u00b7 Total: {price}G", UtilityBlueprintInfoCatalog.BuildInfoPanelBody(id));
+                Assert.AreEqual(i < 2 ? GamePhase.Phase1 : GamePhase.Phase2, GamePhaseManager.Current);
+            }
+        }
+
+        [UnityTest, Timeout(600000)]
         public IEnumerator DemolishUtilities_RefundNoFreeTokenAndRestart()
         {
             Blank();

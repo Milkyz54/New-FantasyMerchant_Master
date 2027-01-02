@@ -66,15 +66,15 @@ namespace FantasyMerchant.Utilities
 
         public static int GetBuildCostGold(string buildingCode)
         {
-            UtilityTierEntry tier1 = GetTier1(ResolveServiceDefinition(buildingCode));
-            return tier1 != null ? tier1.buildOrUpgradeCostGold : 0;
+            // Placing a purchased blueprint consumes its token, with no second charge.
+            return 0;
         }
 
         private static string BuildUt001Body()
         {
             UtilityTierEntry t1 = GetTier1(ResolveServiceDefinition("UT001"));
             int daily = t1 != null ? t1.dailyCostGold : 50;
-            int build = t1 != null ? t1.buildOrUpgradeCostGold : 3000;
+            int build = GetBuildCostGold("UT001");
             int blueprint = GetBlueprintPriceGold("UT001");
             return
                 "What: Main city power — unlocks Street Lamps and Night Market.\n\n" +
@@ -97,7 +97,7 @@ namespace FantasyMerchant.Utilities
         {
             UtilityTierEntry t1 = GetTier1(ResolveServiceDefinition("UT002"));
             int daily = t1 != null ? t1.dailyCostGold : 35;
-            int build = t1 != null ? t1.buildOrUpgradeCostGold : 2000;
+            int build = GetBuildCostGold("UT002");
             int blueprint = GetBlueprintPriceGold("UT002");
             return
                 "What: City sanitation — supports pedestrians and tourism.\n\n" +
@@ -119,7 +119,7 @@ namespace FantasyMerchant.Utilities
         {
             UtilityTierEntry t1 = GetTier1(ResolveServiceDefinition("UT003"));
             int daily = t1 != null ? t1.dailyCostGold : 40;
-            int build = t1 != null ? t1.buildOrUpgradeCostGold : 2500;
+            int build = GetBuildCostGold("UT003");
             int blueprint = GetBlueprintPriceGold("UT003");
             return
                 "What: City water — farm yield and residential revenue.\n\n" +
@@ -141,7 +141,7 @@ namespace FantasyMerchant.Utilities
         {
             UtilityTierEntry t1 = GetTier1(ResolveServiceDefinition("UT004"));
             int daily = t1 != null ? t1.dailyCostGold : 45;
-            int build = t1 != null ? t1.buildOrUpgradeCostGold : 2800;
+            int build = GetBuildCostGold("UT004");
             int blueprint = GetBlueprintPriceGold("UT004");
             return
                 "What: Public transport — tourism and Trade Harbor income.\n\n" +
