@@ -82,6 +82,7 @@ namespace FantasyMerchant.Economy
             IsBalanceNegativeOrBlocked = Gold <= 0;
             todaySummary.GoldSpent += amount;
             LedgerOperatingIncomeTracker.NotifyExpense(source, amount);
+            UI.TrophyBook.Purchase(source, amount, Gold);
             OnBalanceChanged?.Invoke(Gold);
             return true;
         }
@@ -125,6 +126,7 @@ namespace FantasyMerchant.Economy
             if (amount > 0)
             {
                 todaySummary.ItemsCollected += amount;
+                UI.TrophyBook.Harvest(amount);
             }
         }
 

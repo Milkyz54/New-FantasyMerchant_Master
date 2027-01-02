@@ -9,7 +9,7 @@
 9|ACH_FM_009|shown|1|plain|Little Sprout|Plant your first crop.
 10|ACH_FM_010|shown|1|plain|Fruits of Labor|Harvest your first crop.
 11|ACH_FM_011|shown|1000|plain|Green Thumb|Gather 1,000 pieces of produce from your plots.
-12|ACH_FM_012|shown|4|plain|Four Seasons|Plant and harvest in all four seasons.
+12|ACH_FM_012|shown|3|plain|Three Seasons|Plant and harvest in all three seasons.
 13|ACH_FM_013|shown|1|plain|Animal Lover|Welcome the first animal to your farm.
 14|ACH_FM_014|shown|4|plain|Happy Barn|Raise every kind of farm animal at least once.
 15|ACH_FM_015|shown|100|plain|Master Angler|Catch 100 fish.

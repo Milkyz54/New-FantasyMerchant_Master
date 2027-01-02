@@ -35,13 +35,20 @@ namespace FantasyMerchant.Tests.PlayMode
             float until = Time.realtimeSinceStartup + 8f;
             yield return new WaitForSecondsRealtime(1.5f);
             while (OnboardingWelcomeUiBlockRules.ShouldBlockWorldHotkeys && Time.realtimeSinceStartup < until) yield return null;
-            toast = TrophyToast.Make(null);
+            toast = Object.FindFirstObjectByType<TrophyToast>();
+            Assert.NotNull(toast);
+            PhaseUnlockPopup.Hide();
+            // Start on the normal HUD after any notifications from the preceding fixture.
+            for (int i = ToastQueueManager.PendingCount; i >= 0 && ToastQueueManager.IsDisplaying; i--)
+                ToastQueueManager.NotifyDisplayComplete();
+            yield return new WaitForSecondsRealtime(3f);
+            toast.Forget();
         }
 
         [UnityTearDown]
         public IEnumerator Leave()
         {
-            Object.Destroy(toast.gameObject);
+            if (toast) toast.Forget();
             Scene last = SceneManager.GetActiveScene();
             SceneManager.SetActiveScene(SceneManager.CreateScene("AfterThePlace"));
             yield return SceneManager.UnloadSceneAsync(last);
@@ -99,8 +106,15 @@ namespace FantasyMerchant.Tests.PlayMode
             Rect board = On(toast.Canvas, toast.Board);
             string[] under = hud.Where(h => h.at.Overlaps(board)).Select(h => $"{h.name} {h.at}").ToArray();
             Assert.IsTrue(new Rect(0f, 0f, glass.width, glass.height).Contains(board.min) && new Rect(0f, 0f, glass.width, glass.height).Contains(board.max), $"The notice at {board} is not in the window.");
+            foreach (Canvas one in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!one.isRootCanvas || one.worldCamera != eye) continue;
+                one.renderMode = RenderMode.ScreenSpaceOverlay;
+                one.worldCamera = null;
+            }
             eye.targetTexture = null;
             Object.Destroy(glass);
+            Object.Destroy(eye.gameObject);
             Assert.IsEmpty(under, $"The notice at {board} covers:\n" + string.Join("\n", under));
         }
     }

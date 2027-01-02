@@ -197,13 +197,18 @@ namespace FantasyMerchant.Tests.Editor
             Assert.IsFalse(queue.Next(out _));
         }
 
-        /// <summary>The first phase: the hall is not joined to the game, so nothing of the game may be asked or changed from here.</summary>
+        /// <summary>The hall stays a view. Only the record may access local awards and relationship evidence.</summary>
         [Test]
-        public void TheHall_IsNotJoinedToTheGameYet()
+        public void TheHall_OnlyUsesTheRecordAndNoSteam()
         {
             var forbidden = new Regex(@"\b(SaveSystem|PlayerPrefs|LedgerSystem|InventorySystem|MarketSystem|GameBootstrapper|CsvDataLibrary|HeroRosterSystem|MarriageSystem|CityFinanceSystem|Steamworks|SteamManager)\b");
             foreach (string file in Directory.GetFiles(Path.Combine(Application.dataPath, "Scripts/Achievements"), "*.cs", SearchOption.AllDirectories))
-                Assert.IsFalse(forbidden.IsMatch(File.ReadAllText(file)), Path.GetFileName(file));
+            {
+                string source = File.ReadAllText(file);
+                if (Path.GetFileName(file) == "TrophyBook.cs") source = source.Replace("PlayerPrefs", "");
+                if (Path.GetFileName(file) == "TrophyTown.cs") source = source.Replace("MarriageSystem", "");
+                Assert.IsFalse(forbidden.IsMatch(source), Path.GetFileName(file));
+            }
             foreach (string file in Directory.GetFiles(Path.Combine(Application.dataPath, "Scripts"), "*.cs", SearchOption.AllDirectories))
                 if (!file.Replace('\\', '/').Contains("/Achievements/")) Assert.IsFalse(Regex.IsMatch(File.ReadAllText(file), @"\bTrophy(Page|Toast|List|Sounds)\b"), Path.GetFileName(file));
             Assert.IsFalse(UnityEditor.EditorBuildSettings.scenes.Any(s => s.path.Contains("AchievementTrial")), "The trial scene is in no build.");

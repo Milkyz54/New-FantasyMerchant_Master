@@ -140,6 +140,13 @@ namespace FantasyMerchant.Tests.Editor
                 foreach (Match named in Regex.Matches(code, "KeyCode\\.([A-Za-z0-9]+)"))
                 {
                     string key = named.Groups[1].Value;
+                    // Local navigation in the grid uses the four existing arrow keys, like walking.
+                    if (file == "TrophyPage.cs" && key is "LeftArrow" or "RightArrow" or "UpArrow" or "DownArrow")
+                    {
+                        Assert.IsTrue(KeysWindow.Columns.SelectMany(c => c).SelectMany(g => g.Lines)
+                            .Any(line => line.keys == "W A S D" && line.does.Contains("arrow keys")));
+                        continue;
+                    }
                     if (!Silent.ContainsKey(key)) heard.TryAdd(Written.TryGetValue(key, out string word) ? word : key, file);
                 }
             Assert.Greater(heard.Count, 20, "This looked in the wrong place.");

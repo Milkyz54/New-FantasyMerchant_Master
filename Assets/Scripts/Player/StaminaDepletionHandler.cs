@@ -133,6 +133,7 @@ namespace FantasyMerchant.Player
             // midnight path: running out of stamina is a different failure and keeps its own handling.
             FantasyMerchant.Combat.Dungeon.DungeonHaulPenaltyBridge.ApplyHaulLoss("Midnight caught you");
             StartCoroutine(HandleWarpAndSleep(midnightMessage));
+            UI.TrophyBook.Did(73);
         }
 
         /// <summary>

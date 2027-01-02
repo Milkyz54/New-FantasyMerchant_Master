@@ -491,6 +491,8 @@ namespace FantasyMerchant.UI
         private void Keys()
         {
             int step = Input.GetKeyDown(KeyCode.RightArrow) ? 1 : Input.GetKeyDown(KeyCode.LeftArrow) ? -1 : 0;
+            if (Input.GetKeyDown(KeyCode.UpArrow)) step = -Across;
+            else if (Input.GetKeyDown(KeyCode.DownArrow)) step = Across;
             if (step != 0) Walk(step);
         }
 

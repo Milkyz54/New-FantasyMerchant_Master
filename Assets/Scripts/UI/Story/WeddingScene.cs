@@ -207,6 +207,7 @@ namespace FantasyMerchant.UI
 
         private void Finish()
         {
+            TrophyBook.Did(38);
             Destroy(gameObject);
             live = null;
             Time.timeScale = before;

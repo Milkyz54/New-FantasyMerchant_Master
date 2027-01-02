@@ -151,6 +151,8 @@ namespace FantasyMerchant.UI
                 }
                 SoundHost.Noise(n==4?"plum_eaves":"debt_water");
                 VowScene(n,"Married");
+                TrophyBook.Proposed(PlumCourt.Id(n));
+                TrophyBook.Did(38);
                 ContinueEnd(Aftercare);
             },Skin.Gold);
         }

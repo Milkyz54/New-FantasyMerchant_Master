@@ -491,6 +491,7 @@ namespace FantasyMerchant.City
             bool removed = damagedBuildingIds.Remove(buildingId);
             if (removed)
             {
+                if (GetRaidDurability(buildingId, out _) == 0) UI.TrophyBook.Did(22);
                 ResetRaidDurability(buildingId);
             }
 
@@ -568,6 +569,7 @@ namespace FantasyMerchant.City
                 return false;
             }
 
+            if (GetRaidDurability(buildingId, out _) == 0) UI.TrophyBook.Did(22);
             damagedBuildingIds.Remove(buildingId);
             damagedBuildingIds.Remove(CommercialPadApeSabotageBuildingIdBridge.ToDataBuildingId(buildingId));
             ResetRaidDurability(buildingId);
@@ -662,6 +664,7 @@ namespace FantasyMerchant.City
             }
 
             buildingTiers[buildingId] = currentTier + 1;
+            if (currentTier + 1 == maxTier) UI.TrophyBook.Did(19);
             RecordSinkOrLedgerIncome("BuildingTierSink", sinkValue);
 
             return true;

@@ -356,6 +356,7 @@ namespace FantasyMerchant.Farm
             }
 
             s.animalDefId = def.id;
+            UI.TrophyBook.Animal(def.id);
             s.phase = AnimalFarmSlotPhase.IdleNeedsFeed;
             s.productionDaysAccumulated = 0;
             s.lastFedDayIndex = -1;

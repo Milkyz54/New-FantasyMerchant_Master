@@ -79,6 +79,7 @@ namespace FantasyMerchant.Farm
             }
 
             ErrorToastBridge.Show($"Planted {displayName} — press E to water");
+            UI.TrophyBook.Plant();
             FantasyMerchant.UI.CoachMarkAdvanceBridge.NotifyWorldFarmTilePlanted();
             return true;
         }

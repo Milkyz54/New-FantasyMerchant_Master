@@ -255,7 +255,10 @@ namespace FantasyMerchant.Fishing
             string id = FishingRandomEvent.TryRollSpecialMaterial(out string special)
                 ? special : FishingLakeCatchIdRules.MapLakeRollToFarmCatchId(fishingSystem.RollFishWithBait(castBait));
             FishingCatchOddsBridge.EndCast();
-            return FishingCatchHeroBagBridge.TryStoreAndAwardExperience(id) ? id : null;
+            if (!FishingCatchHeroBagBridge.TryStoreAndAwardExperience(id)) return null;
+            if (Economy.FarmCatchFishItemRules.IsFarmCatchFishItemId(id) || id == "SalmonMeat")
+                UI.TrophyBook.Fish(id == Economy.FarmCatchFishItemRules.LegendaryFishId);
+            return id;
         }
 
         private void SetDayNightRef(DayNightSystem dayNight)

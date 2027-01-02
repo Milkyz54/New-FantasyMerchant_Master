@@ -43,6 +43,7 @@ namespace FantasyMerchant.UI
 
         public static void ShowBagFull(string itemId, int amount)
         {
+            TrophyBook.Did(74);
             if (!Application.isPlaying || string.IsNullOrWhiteSpace(itemId))
             {
                 return;

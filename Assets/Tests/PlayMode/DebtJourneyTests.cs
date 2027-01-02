@@ -411,6 +411,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         .Invoke(InteractionManager.Instance,new object[]{HouseInteriorActivePlayerResolver.Resolve().transform.position});
                     Assert.AreSame(runtime,choice.GetType().GetField("owner").GetValue(choice));
                     ((System.Action)choice.GetType().GetField("onInteract").GetValue(choice)).Invoke();
+                    Assert.IsTrue(TrophyBook.Current.Has(41), "Meeting Nightpaw precedes inspecting the collar.");
                     var binding=GameObject.Find("NightpawBinding").GetComponent<UnityEngine.UI.Image>();
                     Assert.False(binding.raycastTarget);
                     Assert.AreEqual(FilterMode.Point,binding.sprite.texture.filterMode);
@@ -1396,11 +1397,14 @@ namespace FantasyMerchant.Tests.PlayMode
                             Assert.AreSame(expectedPortrait,GameObject.Find("Partner").GetComponent<UnityEngine.UI.Image>().sprite);
                             yield return Picture("Vow"+visitor);
                             SaveSystemErrorNotifyBridge.SetForceNextSaveFailForTests(true);
+                            bool hadVow = TrophyBook.Current.Has(39);
                             Click("Vow");ErrorModalController.Hide();
+                            Assert.AreEqual(hadVow, TrophyBook.Current.Has(39));
                             Assert.False(partner.married);
                             Assert.True(MarriageWeddingRingInventoryBridge.HasWeddingRing("WeddingRing"));
                             yield return null;
                             Click("Vow");Click("Close");
+                            Assert.IsTrue(TrophyBook.Current.Has(37) && TrophyBook.Current.Has(38) && TrophyBook.Current.Has(39));
                             Assert.AreEqual(code,marriage.GetMarriedNpcId());
                             var bridge=Object.FindFirstObjectByType<FantasyMerchant.NPC.NPCRelationshipSaveBridge>();
                             Assert.IsNotNull(bridge);

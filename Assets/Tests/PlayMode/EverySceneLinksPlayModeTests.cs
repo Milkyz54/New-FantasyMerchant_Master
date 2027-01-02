@@ -94,6 +94,9 @@ namespace FantasyMerchant.Tests.PlayMode
             HeroInventorySystem.Instance.ClearAllBags();
             Assert.IsTrue(HeroInventorySystem.Instance.TryAddItem(First, Fruit, 3));
             Settle();
+            // Give existing animals and buildings one survey before comparing scenes.
+            yield return new WaitForSecondsRealtime(.6f);
+            belongings["trophyProgress"] = Belongings()["trophyProgress"];
         }
 
         /// <summary>One of everything that stands, grows or lives somewhere, put there the way a saved game puts it there.</summary>
@@ -159,6 +162,18 @@ namespace FantasyMerchant.Tests.PlayMode
         private void HoldsEveryBelonging(string place)
         {
             var now = Belongings();
+            // Three visits are themselves objectives. Only those flags may advance.
+            var before = JsonUtility.FromJson<GameSaveFile>(belongings["trophyProgress"]).trophyProgress;
+            var after = JsonUtility.FromJson<GameSaveFile>(now["trophyProgress"]).trophyProgress;
+            int visit = place switch { "Dungeon" => 25, "OpenSea" => 49, "PawprintHarbor" => 58, _ => 0 };
+            if (visit != 0)
+            {
+                Assert.That(after.counts[visit], Is.InRange(before.counts[visit], 1L));
+                before.counts[visit] = after.counts[visit];
+                if (visit == 25 && after.dungeon) before.dungeon = true;
+                Assert.AreEqual(JsonUtility.ToJson(before), JsonUtility.ToJson(after), place);
+                belongings["trophyProgress"] = now["trophyProgress"];
+            }
             string[] other = belongings.Where(one => now[one.Key] != one.Value).Select(one => one.Key).ToArray();
             foreach (string part in other)
             {

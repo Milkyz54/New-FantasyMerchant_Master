@@ -16,6 +16,7 @@ namespace FantasyMerchant.Economy
                 return;
             }
 
+            UI.TrophyBook.Sale(totalGold);
             int exp = MerchantExpRules.GetExpForSale(SaleGoldToday, totalGold);
             long next = (long)SaleGoldToday + totalGold;
             SaleGoldToday = next > int.MaxValue ? int.MaxValue : (int)next;

@@ -115,6 +115,7 @@ namespace FantasyMerchant.Sea
             if (hooked == null || !FishingCatchHeroBagBridge.TryStoreAndAwardExperience(hooked.Id)) return null;
             Next = null;
             SeaSaveBridge.Now.favourOwed = false;
+            if (hooked.Tier != SeaTier.Trash) UI.TrophyBook.Fish(hooked.Tier == SeaTier.Special);
             first = SeaSaveBridge.Now.Fish.Write(hooked, size, SeaSaveBridge.Day, out record);
             return hooked.Id;
         }

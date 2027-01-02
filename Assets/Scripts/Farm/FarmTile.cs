@@ -51,6 +51,7 @@ namespace FantasyMerchant.Farm
             growthProgress = 0f;
             IsWateredToday = false;
             State = FarmTileState.Seeded;
+            UI.TrophyBook.Plant();
             RefreshVisual();
         }
 

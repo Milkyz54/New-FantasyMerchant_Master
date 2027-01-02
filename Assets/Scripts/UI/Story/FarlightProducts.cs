@@ -70,7 +70,7 @@ namespace FantasyMerchant.UI
                         saved=stock.Commit(cash.TrySaveTrade(-Asks(p.price),world.Save));
                     }
                     finally { if(!saved) JsonUtility.FromJsonOverwrite(previous,Visit.Stock); }
-                    if (saved) { SoundHost.Noise("coins_out",.6f); Talk(p.who); }
+                    if (saved) { TrophyBook.Purchase("Farlight Market", Asks(p.price), cash.Gold); SoundHost.Noise("coins_out",.6f); Talk(p.who); }
                     return;
                 }
                 if(!stock.Commit(cash.TryRecordExpense("Farlight Market",Asks(p.price)))) return;

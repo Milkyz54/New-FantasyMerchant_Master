@@ -345,32 +345,32 @@
   {
    "name": "ACH_FM_012",
    "hidden": 0,
-   "goal": 4,
+   "goal": 3,
    "icon": "ACH_FM_012_on.png",
    "icongray": "ACH_FM_012_off.png",
    "displayName": {
-    "english": "Four Seasons",
-    "schinese": "家乡四季",
-    "tchinese": "家鄉四季",
-    "thai": "สี่ฤดูที่บ้านเรา",
-    "koreana": "우리 집 사계절",
-    "japanese": "四つの季節",
-    "spanish": "Cuatro estaciones",
-    "russian": "Четыре времени года",
-    "dutch": "Vier seizoenen",
-    "german": "Vier Jahreszeiten"
+    "english": "Three Seasons",
+    "schinese": "家乡三季",
+    "tchinese": "家鄉三季",
+    "thai": "สามฤดูที่บ้านเรา",
+    "koreana": "우리 집 세 계절",
+    "japanese": "三つの季節",
+    "spanish": "Tres estaciones",
+    "russian": "Три времени года",
+    "dutch": "Drie seizoenen",
+    "german": "Drei Jahreszeiten"
    },
    "description": {
-    "english": "Plant and harvest in all four seasons.",
-    "schinese": "在四个季节都种植并收获。",
-    "tchinese": "在四個季節都種植並收穫。",
-    "thai": "ปลูกและเก็บเกี่ยวครบทั้งสี่ฤดู",
-    "koreana": "네 계절 모두 심고 거둔다.",
-    "japanese": "四つの季節すべてで植えて収穫する。",
-    "spanish": "Planta y cosecha en las cuatro estaciones.",
-    "russian": "Сажайте и собирайте урожай во все четыре сезона.",
-    "dutch": "Zaai en oogst in alle vier de seizoenen.",
-    "german": "Pflanze und ernte in allen vier Jahreszeiten."
+    "english": "Plant and harvest in all three seasons.",
+    "schinese": "在三个季节都种植并收获。",
+    "tchinese": "在三個季節都種植並收穫。",
+    "thai": "ปลูกและเก็บเกี่ยวครบทั้งสามฤดู",
+    "koreana": "세 계절 모두 심고 거둔다.",
+    "japanese": "三つの季節すべてで植えて収穫する。",
+    "spanish": "Planta y cosecha en las tres estaciones.",
+    "russian": "Сажайте и собирайте урожай во все три сезона.",
+    "dutch": "Zaai en oogst in alle drie de seizoenen.",
+    "german": "Pflanze und ernte in allen drei Jahreszeiten."
    }
   },
   {

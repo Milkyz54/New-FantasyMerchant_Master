@@ -192,6 +192,12 @@ namespace FantasyMerchant.UI
 
         private void Update()
         {
+            if (transform.parent && (PhaseUnlockPopup.IsVisible || ToastQueueManager.IsDisplaying))
+            {
+                if (up) rootCanvas.gameObject.SetActive(false);
+                return;
+            }
+            if (up && !rootCanvas.gameObject.activeSelf) rootCanvas.gameObject.SetActive(true);
             if (!up && queue.Next(out TrophyQueue.Notice next)) Up(next);
             if (up) Move(Mathf.Min(.05f, Time.unscaledDeltaTime));
         }

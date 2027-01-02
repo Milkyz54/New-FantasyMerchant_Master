@@ -204,7 +204,11 @@ namespace FantasyMerchant.Pearlmere
             }
             look.alpha = scene.Hard ? 1f : Mathf.Clamp01(age / Fade);
             if (age > .3f && Input.GetKeyDown(KeyCode.Escape)) Turn();
-            else if (age >= scene.Seconds) Turn();
+            else if (age >= scene.Seconds)
+            {
+                if (shut < 0f && scene.Id == PearlSeat.Rings) UI.TrophyBook.Did(72);
+                Turn();
+            }
         }
 
         private void Tell(float dt)

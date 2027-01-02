@@ -63,6 +63,31 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         private static Transform Page => HeroDetailPanel.Instance.transform.Find("HeroDetailCanvas/Page");
+        [UnityTest]
+        public IEnumerator RealSaleShowsOnceAndTabsKeepTimeStopped()
+        {
+            var record = TrophyBook.Current;
+            bool first = !record.Has(1);
+            MerchantExpSaleBridge.OnSaleGoldEarned(1);
+            Assert.IsTrue(record.Has(1));
+            var toast = Object.FindFirstObjectByType<TrophyToast>();
+            int notices = toast.Waiting;
+            MerchantExpSaleBridge.OnSaleGoldEarned(1);
+            Assert.AreEqual(notices, toast.Waiting);
+            if (first) Assert.IsTrue(notices > 0 || toast.IsUp);
+            HeroDetailPanel.Instance.Open();
+            Page.Find("ToTrophies").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            var hall = Object.FindFirstObjectByType<TrophyPage>();
+            Assert.IsTrue(hall.IsOpen);
+            Assert.AreEqual(0, Time.timeScale);
+            hall.Canvas.transform.Find("Page/ToProgress").GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            Assert.IsFalse(hall.IsOpen);
+            Assert.IsTrue(HeroDetailPanel.Instance.IsPanelOpen);
+            HeroDetailPanel.Instance.Close();
+        }
+
         private static string Said(string path) => Page.Find(path).GetComponent<Text>().text;
 
         // The bag is written with TextMesh Pro, which the tests do not refer to.
