@@ -54,6 +54,44 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return SceneManager.UnloadSceneAsync(last);
         }
 
+        [UnityTest]
+        public IEnumerator APhaseAndAnAlertHoldTheTrophyUntilBothHaveGone()
+        {
+            try
+            {
+                PhaseUnlockPopup.Show(Core.GamePhase.Phase3);
+                Assert.IsTrue(PhaseUnlockPopup.IsVisible);
+                Assert.IsTrue(toast.Tell(1));
+                Assert.IsTrue(toast.Tell(2));
+                yield return null;
+                yield return null;
+                Assert.IsFalse(toast.IsUp);
+                Assert.AreEqual(2, toast.Waiting);
+                ToastQueueManager.Enqueue(ToastQueuePriority.P3_Normal, "Bag full!", durationOverrideSeconds: 10f);
+                PhaseUnlockPopup.Hide();
+                yield return null;
+                Assert.IsTrue(ToastQueueManager.IsDisplaying);
+                Assert.IsFalse(toast.IsUp);
+                ToastQueueManager.NotifyDisplayComplete();
+                yield return null;
+                yield return null;
+                Assert.IsTrue(toast.IsUp && toast.Canvas.gameObject.activeInHierarchy);
+                PhaseUnlockPopup.Show(Core.GamePhase.Phase2);
+                yield return null;
+                yield return null;
+                Assert.IsFalse(toast.Canvas.gameObject.activeInHierarchy);
+                PhaseUnlockPopup.Hide();
+                yield return null;
+                yield return null;
+                Assert.IsTrue(toast.Canvas.gameObject.activeInHierarchy);
+            }
+            finally
+            {
+                PhaseUnlockPopup.Hide();
+                toast.Forget();
+            }
+        }
+
         public static Rect On(Canvas canvas, RectTransform rt)
         {
             var corners = new Vector3[4];

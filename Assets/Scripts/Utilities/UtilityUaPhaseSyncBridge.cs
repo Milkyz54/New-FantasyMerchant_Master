@@ -14,6 +14,7 @@ namespace FantasyMerchant.Utilities
 
             if (GamePhaseManager.Current >= GamePhase.Phase2)
             {
+                City.CityPhaseProgress.Check();
                 return;
             }
 
@@ -25,6 +26,7 @@ namespace FantasyMerchant.Utilities
             {
                 GamePhaseManager.SetPhase(GamePhase.Phase2);
             }
+            City.CityPhaseProgress.Check();
         }
     }
 }

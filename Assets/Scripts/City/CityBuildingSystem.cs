@@ -70,7 +70,6 @@ namespace FantasyMerchant.City
         private readonly Dictionary<string, int> buildingTiers = new Dictionary<string, int>();
         private int delinquentDays;
         private int lastApeSabotageDayIndex = -1;
-        private const string Phase3UnlockAnnouncement = "The city has grown! Watch out... a boss raid is coming.";
 
         public int UnlockedBuildingCount => unlockedBuildingIds.Count;
 
@@ -189,7 +188,6 @@ namespace FantasyMerchant.City
 
             RecordSinkOrLedgerIncome("HeartSink", sinkValue);
 
-            CheckPhase3Unlock();
             return true;
         }
 
@@ -977,15 +975,6 @@ namespace FantasyMerchant.City
             }
 
             buildingRepairCosts = loaded.Count > 0 ? loaded : new List<BuildingRepairCostConfig>();
-        }
-
-        private void CheckPhase3Unlock()
-        {
-            if (UnlockedBuildingCount >= 3 && GamePhaseManager.Current == GamePhase.Phase2)
-            {
-                GamePhaseManager.Instance?.TryAdvance(GamePhase.Phase3);
-                UIManager.Instance?.ShowAnnouncement(Phase3UnlockAnnouncement);
-            }
         }
 
         private BuildingUpgradeCostConfig FindUpgradeCost(string buildingId, int targetTier)

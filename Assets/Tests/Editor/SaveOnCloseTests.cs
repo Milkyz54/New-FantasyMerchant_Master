@@ -54,7 +54,80 @@ namespace FantasyMerchant.Tests.Editor
         private static void Told(string when) => Debug.Log($"CLOSING {when}: {SceneManager.GetActiveScene().name}, day {Now.day}, {Hour}:00, gold {Now.gold}, benches {Benches}");
 
         [UnityTest, Timeout(600000)]
-        public IEnumerator PhaseTwo_ThreeDistinctHeartUnlocksAdvanceTheCity()
+        public IEnumerator PhaseTwo_PlacedCitySurvivesRemovalAndRestart()
+        {
+            Blank();
+            yield return new EnterPlayMode();
+            yield return Into("OnNewGameClicked");
+            var lots = BuildingSystem.Instance;
+            void Place(string code)
+            {
+                InventorySystem.Instance.AddItem(code, 1);
+                Assert.IsTrue(lots.TryPlaceFromInventory(code), code);
+            }
+            Place("FP001");
+            Place("AF001");
+            yield return SceneManager.LoadSceneAsync("CityIndoor");
+            yield return Seconds(.6f);
+            Place("RS001");
+            Place("RS001");
+            Place("EC001");
+            var shop = new MikChangShop(null);
+            foreach (string id in new[] { "UT001", "UT002" })
+            {
+                Assert.IsTrue(shop.TryPurchaseBlueprint(id, out string why), why);
+                Assert.IsTrue(lots.TryPlaceFromInventory(id));
+            }
+            Assert.AreEqual(GamePhase.Phase2, GamePhaseManager.Current);
+            Place("RS002");
+            Assert.AreEqual(GamePhase.Phase3, GamePhaseManager.Current);
+            var save = Object.FindFirstObjectByType<SaveSystem>();
+            var old = save.CaptureCurrentState();
+            old.cityPhase = 0;
+            GamePhaseManager.SetPhase(GamePhase.Phase1);
+            save.ApplySaveFile(old);
+            Assert.AreEqual(GamePhase.Phase3, GamePhaseManager.Current, "old slot with all requirements");
+            var last = lots.GetPlacedBuildings().Single(p => p.buildingId == "RS002");
+            Assert.IsTrue(lots.TryReturnPlacedToInventory(last.instanceGuid));
+            Assert.AreEqual(GamePhase.Phase3, GamePhaseManager.Current);
+            yield return Seconds(SaveOnClose.SettleSeconds + 1f);
+            Assert.IsTrue(SaveOnClose.MayClose());
+            yield return new ExitPlayMode();
+            yield return new EnterPlayMode();
+            yield return Into("OnPlayOldClicked");
+            Assert.AreEqual(GamePhase.Phase3, GamePhaseManager.Current);
+            yield return new ExitPlayMode();
+            yield return new EnterPlayMode();
+            yield return Into("OnNewGameClicked");
+            Assert.AreEqual(GamePhase.Phase1, GamePhaseManager.Current);
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator PhaseTwo_UtilitiesLastAdvanceTheCity()
+        {
+            Blank();
+            yield return new EnterPlayMode();
+            yield return Into("OnNewGameClicked");
+            yield return SceneManager.LoadSceneAsync("CityIndoor");
+            yield return Seconds(.6f);
+            var lots = BuildingSystem.Instance;
+            foreach (string id in new[] { "EC001", "EC002", "EC003" })
+            {
+                InventorySystem.Instance.AddItem(id, 1);
+                Assert.IsTrue(lots.TryPlaceFromInventory(id));
+            }
+            Assert.AreEqual(GamePhase.Phase1, GamePhaseManager.Current);
+            var shop = new MikChangShop(null);
+            foreach (string id in new[] { "UT002", "UT001" })
+            {
+                Assert.IsTrue(shop.TryPurchaseBlueprint(id, out string why), why);
+                Assert.IsTrue(lots.TryPlaceFromInventory(id));
+            }
+            Assert.AreEqual(GamePhase.Phase3, GamePhaseManager.Current);
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator PhaseTwo_HeartsAloneNoLongerAdvanceTheCity()
         {
             Blank();
             yield return new EnterPlayMode();
@@ -80,8 +153,18 @@ namespace FantasyMerchant.Tests.Editor
                 Assert.IsTrue(city.Unlock(code, BossHeartItemRules.HeartT1));
                 Assert.AreEqual(i, city.UnlockedBuildingCount);
                 Assert.AreEqual(3 - i, BossHeartItemRules.CountTier(InventorySystem.Instance, BossHeartItemRules.HeartT1));
-                Assert.AreEqual(i == 3 ? GamePhase.Phase3 : GamePhase.Phase2, GamePhaseManager.Current);
+                Assert.AreEqual(GamePhase.Phase2, GamePhaseManager.Current);
             }
+            var save = Object.FindFirstObjectByType<SaveSystem>();
+            var slot = save.CaptureCurrentState();
+            save.ApplySaveFile(slot);
+            Assert.AreEqual(GamePhase.Phase2, GamePhaseManager.Current, "new saves need actual construction");
+            UtilityPlacedBuildingSaveBridge.CaptureAndSave();
+            UtilityBlueprintRegistry.ResetForTests();
+            slot.cityPhase = 0;
+            GamePhaseManager.SetPhase(GamePhase.Phase1);
+            save.ApplySaveFile(slot);
+            Assert.AreEqual(GamePhase.Phase3, GamePhaseManager.Current, "legacy heart unlock before utility restore");
         }
 
         [UnityTest, Timeout(600000)]

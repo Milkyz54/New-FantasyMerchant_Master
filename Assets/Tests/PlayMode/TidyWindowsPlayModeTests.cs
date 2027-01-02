@@ -175,7 +175,7 @@ namespace FantasyMerchant.Tests.PlayMode
 
         private static bool Meet(Rect a, Rect b) => a.xMin < b.xMax - 1f && b.xMin < a.xMax - 1f && a.yMin < b.yMax - 1f && b.yMin < a.yMax - 1f;
 
-        private IEnumerator IsTidyInEveryLanguage(Component window, string what, List<string> wrong)
+        private IEnumerator IsTidyInEveryLanguage(Component window, string what, List<string> wrong, int minimum = 3)
         {
             yield return OnAWholeScreen(window);
             for (int i = 0; i < GameLanguage.All.Length; i++)
@@ -187,7 +187,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 Rect frame = Place(window);
                 Graphic[] words = window.GetComponentsInChildren<Graphic>().Where(g => g.GetType().GetProperty("text") != null && Of<string>(g, "text").Trim('\u200b', ' ').Length > 0).ToArray();
                 Button[] buttons = window.GetComponentsInChildren<Button>();
-                Assert.That(words.Length, Is.GreaterThan(2), where);
+                Assert.That(words.Length, Is.GreaterThanOrEqualTo(minimum), where);
                 foreach (Graphic one in words)
                 {
                     string said = Of<string>(one, "text").Split('\n')[0];
@@ -210,6 +210,134 @@ namespace FantasyMerchant.Tests.PlayMode
             }
             GameLanguage.Speak(0);
             AsBefore(window);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator EventWindows_ChoicesAndGrowthInTenLanguages()
+        {
+            yield return Go("Main");
+            int language = GameLanguage.Now;
+            var wrong = new List<string>();
+            try
+            {
+                foreach (var phase in new[] { Core.GamePhase.Phase2, Core.GamePhase.Phase3 })
+                {
+                    PhaseUnlockPopup.Show(phase);
+                    yield return Frames(3);
+                    yield return IsTidyInEveryLanguage(GameObject.Find("PhaseUnlockPopupCanvas/Panel").transform, phase.ToString(), wrong);
+                    PhaseUnlockPopup.Hide();
+                }
+                foreach (bool paw in new[] { false, true })
+                {
+                    if (paw) Pawprint.PawChoice.Ask(_ => { });
+                    else Pearlmere.PearlChoose.Ask(_ => { });
+                    yield return Frames(3);
+                    var panel = Pearlmere.PearlPanel.Now<Pearlmere.PearlPanel>();
+                    yield return IsTidyInEveryLanguage(panel.GetComponentInChildren<Canvas>().transform, panel.name, wrong);
+                    Pearlmere.PearlPanel.Shut();
+                    yield return Frames(2);
+                }
+            }
+            finally
+            {
+                Pearlmere.PearlPanel.Shut();
+                PhaseUnlockPopup.Hide();
+                GameLanguage.Speak(language);
+            }
+            Assert.That(wrong, Is.Empty);
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator BranchText_AnswersAndRepliesInTenLanguages()
+        {
+            yield return Go("Main");
+            int language = GameLanguage.Now;
+            var wrong = new List<string>();
+            try
+            {
+                foreach (bool paw in new[] { false, true })
+                {
+                    var talks = paw ? Pawprint.PawWords.Talks : Pearlmere.PearlWords.Talks;
+                    int count = 0;
+                    foreach (var pair in talks)
+                    foreach (var choice in pair.Value.Where(line => line.Answers != null))
+                    for (int index = 0; index < choice.Answers.Count; index++)
+                    {
+                        count++;
+                        var lines = new List<Pearlmere.PearlLine> { choice };
+                        lines.AddRange(pair.Value.Where(line => line.Answers == null));
+                        Pearlmere.PearlTalk.Play(lines, null, wood: paw);
+                        var canvas = Object.FindFirstObjectByType<Pearlmere.PearlTalk>().GetComponentInChildren<Canvas>();
+                        string id = pair.Key + "/" + index;
+                        Assert.AreEqual(choice.Answers.Count, Pearlmere.PearlTalk.Choices, id);
+                        if (index == 0) yield return IsTidyInEveryLanguage(canvas.transform, id, wrong, choice.Answers.Count);
+                        Pearlmere.PearlTalk.Choose(index);
+                        foreach (var reply in new[] { choice.Answers[index].Words }.Concat(choice.Answers[index].Then.Select(t => t.Words)))
+                        {
+                            Assert.AreEqual(reply, Pearlmere.PearlTalk.Line, id);
+                            Pearlmere.PearlTalk.Press();
+                            yield return Frames(2);
+                            yield return IsTidyInEveryLanguage(canvas.transform, id, wrong, 1);
+                            Pearlmere.PearlTalk.Press();
+                        }
+                        Pearlmere.PearlTalk.Close();
+                        yield return Frames(2);
+                    }
+                    Assert.Greater(count, 0);
+                }
+            }
+            finally
+            {
+                Pearlmere.PearlTalk.Close();
+                GameLanguage.Speak(language);
+            }
+            Assert.That(wrong, Is.Empty);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator BranchText_ThreeDebtEndingsInTenLanguages()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            OnboardingTitleScreenModal.Hide();
+            yield return Frames(20);
+            var world = Object.FindFirstObjectByType<DebtOpening>();
+            var account = world.Book.Final;
+            var field = typeof(Story.FinalAccount).GetField("result", Any);
+            var before = account.Result;
+            int language = GameLanguage.Now;
+            DebtJournalPanel panel = null;
+            var wrong = new List<string>();
+            try
+            {
+                foreach (var way in new[] { Story.Settlement.Pay, Story.Settlement.Town, Story.Settlement.Sign })
+                {
+                    field.SetValue(account, way);
+                    panel = DebtJournalPanel.Open(world.Book, null, world);
+                    Assert.IsNotNull(panel, way.ToString());
+                    typeof(DebtJournalPanel).GetMethod("Aftercare", Any).Invoke(panel, null);
+                    yield return Frames(2);
+                    Button Find(string key) => panel.GetComponentsInChildren<Button>().FirstOrDefault(b => b.name == key && b.isActiveAndEnabled);
+                    Find("Replay").onClick.Invoke();
+                    yield return Frames(2);
+                    int page = 0;
+                    while (!Find("Replay") && page < 10)
+                    {
+                        yield return IsTidyInEveryLanguage(panel, way + "/" + page++, wrong);
+                        Find("Next").onClick.Invoke();
+                        yield return Frames(2);
+                    }
+                    Assert.That(page, Is.InRange(2, 9));
+                    Find("Close").onClick.Invoke();
+                    yield return Frames(3);
+                }
+            }
+            finally
+            {
+                field.SetValue(account, before);
+                if (panel) panel.Close();
+                GameLanguage.Speak(language);
+            }
+            Assert.That(wrong, Is.Empty);
         }
 
         [UnityTest]

@@ -474,6 +474,7 @@ namespace FantasyMerchant.City
                 farm?.TryRegisterPen(pb.instanceGuid, def.id);
             }
 
+            CityPhaseProgress.Check();
             PlacementsChanged?.Invoke();
             if (worldSpawnPosition.HasValue)
             {

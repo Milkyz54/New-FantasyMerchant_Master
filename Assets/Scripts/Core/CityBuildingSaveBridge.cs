@@ -17,6 +17,7 @@ namespace FantasyMerchant.Core
                 return;
             }
 
+            file.cityPhase = (int)GamePhaseManager.Current;
             CityBuildingSystem city = Object.FindFirstObjectByType<CityBuildingSystem>(FindObjectsInactive.Include);
             if (city != null)
             {
@@ -33,6 +34,7 @@ namespace FantasyMerchant.Core
                 return;
             }
 
+            CityPhaseProgress.Restore(file);
             if (file.hasCityBuildingState)
             {
                 CityBuildingSystem city = Object.FindFirstObjectByType<CityBuildingSystem>(FindObjectsInactive.Include);

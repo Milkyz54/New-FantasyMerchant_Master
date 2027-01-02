@@ -300,6 +300,9 @@ namespace FantasyMerchant.Core
         /// <summary>V9 H — true when <see cref="cityBuildingStates"/> was written (legacy saves: false → CityBuildingSystem state left unchanged on load).</summary>
         public bool hasCityBuildingState;
 
+        // Zero denotes a save from before phase persistence.
+        public int cityPhase;
+
         /// <summary>V9 H — CityBuildingSystem unlocked buildings with tier and damaged flag.</summary>
         public CityBuildingStateSnapshot[] cityBuildingStates;
 
