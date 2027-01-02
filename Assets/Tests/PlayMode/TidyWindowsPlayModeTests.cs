@@ -213,6 +213,23 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator BlueprintDetails_HaveRoomForEveryWord()
+        {
+            yield return Go("CityIndoor");
+            var wrong = new List<string>();
+            var shop = new Utilities.MikChangShop(null);
+            var panel = Utilities.UtilityInfoPanel.EnsureInstance();
+            foreach (var entry in shop.Data.entries)
+            {
+                panel.Open(entry.buildingCode, shop);
+                yield return Frames(3);
+                yield return IsTidyInEveryLanguage(GameObject.Find("InfoPanelRoot").transform, entry.buildingCode, wrong);
+                panel.CloseImmediate();
+            }
+            Assert.That(wrong, Is.Empty);
+        }
+
+        [UnityTest]
         public IEnumerator ThePen_TheGiftForZincrae_AndTheUtilities_HaveRoomForEveryWord()
         {
             yield return Go("Main");
