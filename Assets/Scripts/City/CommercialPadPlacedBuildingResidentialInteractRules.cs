@@ -29,6 +29,7 @@ namespace FantasyMerchant.City
             }
 
             return string.Equals(def.category, "Residential", System.StringComparison.OrdinalIgnoreCase)
+                || def.category is "Recovery" or "Production" or "Waste" or "RD"
                 || CommercialPadPlacedBuildingVisualRules.IsCommercialPadBuffBuilding(def);
         }
     }

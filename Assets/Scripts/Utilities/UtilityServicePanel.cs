@@ -19,6 +19,7 @@ namespace FantasyMerchant.Utilities
         private TextMeshProUGUI bodyText;
         private Button upgradeButton;
         private Button storeButton;
+        private Button demolishButton;
         private Button closeButton;
         private UtilityService boundService;
         private string boundBuildingCode = string.Empty;
@@ -46,6 +47,7 @@ namespace FantasyMerchant.Utilities
 
         public void OpenPlacedBuilding(UtilityService service, string buildingCode, GameObject markerRoot = null)
         {
+            PlacedBuildingDemolishPanel.Cancel();
             boundService = service;
             boundBuildingCode = buildingCode ?? string.Empty;
             boundMarkerRoot = markerRoot;
@@ -74,6 +76,8 @@ namespace FantasyMerchant.Utilities
 
         public void Close()
         {
+            PlacedBuildingDemolishPanel.Cancel();
+            PlacedBuildingStoreConfirmPanel.Hide();
             if (panelRoot != null)
             {
                 panelRoot.SetActive(false);
@@ -94,6 +98,7 @@ namespace FantasyMerchant.Utilities
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
+                if (PlacedBuildingDemolishPanel.Cancel()) return;
                 Close();
             }
         }
@@ -136,11 +141,13 @@ namespace FantasyMerchant.Utilities
             storeButton.onClick.AddListener(OnStoreClicked);
             upgradeButton.onClick.AddListener(OnUpgradeClicked);
             closeButton.onClick.AddListener(Close);
+            demolishButton = PlacedBuildingDemolishPanel.Add(panelRoot, 144, OnDemolish);
             panelRoot.SetActive(false);
         }
 
         private void Refresh()
         {
+            demolishButton.interactable = boundMarkerRoot && UtilityBlueprintRegistry.IsBuilt(boundBuildingCode);
             if (titleText != null)
             {
                 titleText.text = UtilityBlueprintInfoCatalog.GetDisplayTitle(boundBuildingCode);
@@ -162,6 +169,13 @@ namespace FantasyMerchant.Utilities
                     label.text = state.Label;
                 }
             }
+        }
+
+        private void OnDemolish()
+        {
+            if (boundMarkerRoot)
+                PlacedBuildingDemolishPanel.Ask(panelRoot, UtilityBlueprintInfoCatalog.GetDisplayTitle(boundBuildingCode),
+                    boundBuildingCode, null, boundMarkerRoot, Close, Refresh);
         }
 
         private void OnStoreClicked()

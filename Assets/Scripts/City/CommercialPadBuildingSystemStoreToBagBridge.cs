@@ -14,7 +14,8 @@ namespace FantasyMerchant.City
             }
 
             BuildingSystem bs = Object.FindFirstObjectByType<BuildingSystem>(FindObjectsInactive.Include);
-            if (bs == null || !bs.TryReturnPlacedToInventory(instanceGuid))
+            if (bs == null || PlacedBuildingDemolishBridge.Timed(buildingId)
+                || bs.IsPlacedDamaged(instanceGuid) || !bs.TryReturnPlacedToInventory(instanceGuid))
             {
                 return false;
             }

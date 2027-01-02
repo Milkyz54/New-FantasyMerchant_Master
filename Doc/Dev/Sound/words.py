@@ -150,6 +150,7 @@ wedding_bells - Wedding bells
 applause - Applause
 thunder - Thunder
 thunder_far - Thunder far away
+demolish - A building is torn down
 """)
 HEROES = 'the merchant|the warrior|the archer|the mage|the paladin|the assassin|the dragon knight'.split('|')
 for i, who in enumerate(HEROES): WORDS[f'swing_HR00{i}'] = f'Weapon of {who} through the air'; WORDS[f'hit_HR00{i}'] = f'Weapon of {who} meets a monster'

@@ -14,6 +14,8 @@ using FantasyMerchant.Map;
 using FantasyMerchant.Pearlmere;
 using FantasyMerchant.Player;
 using FantasyMerchant.Sea;
+using FantasyMerchant.City;
+using FantasyMerchant.Utilities;
 using FantasyMerchant.UI;
 using NUnit.Framework;
 using UnityEditor;
@@ -48,6 +50,81 @@ namespace FantasyMerchant.Tests.Editor
         private static string Stored() => string.Join("\n", Stores.Select(key => key + "=" + (PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : "-")));
 
         private static void Told(string when) => Debug.Log($"CLOSING {when}: {SceneManager.GetActiveScene().name}, day {Now.day}, {Hour}:00, gold {Now.gold}, benches {Benches}");
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator DemolishUtilities_RefundNoFreeTokenAndRestart()
+        {
+            Blank();
+            yield return new EnterPlayMode();
+            yield return Into("OnNewGameClicked");
+            var shop = new MikChangShop(null);
+            var ledger = LedgerSystem.Instance;
+            typeof(LedgerSystem).GetProperty("Gold").SetValue(ledger, 50000);
+            foreach (var entry in shop.Data.entries)
+            {
+                string code = entry.buildingCode;
+                UtilityBlueprintRegistry.UnlockBlueprint(code);
+                UtilityBlueprintRegistry.MarkBuilt(code);
+                var marker = new GameObject("Test_" + code);
+                marker.AddComponent<UtilityPlacedBuildingMarkerTag>().Configure(code);
+                Assert.IsTrue(UtilityPlacedBuildingUpgradeBridge.TryOpenUpgradePanel(code, marker));
+                UtilityServicePanel.EnsureInstance().Close();
+            }
+
+            var events = new System.Collections.Generic.List<string>();
+            PlacedBuildingDemolishBridge.TornDown += events.Add;
+            foreach (var entry in shop.Data.entries)
+            {
+                string code = entry.buildingCode;
+                int gold = ledger.Gold;
+                var marker = GameObject.Find("Test_" + code);
+                Assert.IsTrue(UtilityPlacedBuildingUpgradeBridge.TryOpenUpgradePanel(code, marker));
+                var hammer = GameObject.Find("UtilityPanelRoot").transform.Find("DemolishButton").GetComponent<Button>();
+                Assert.IsTrue(hammer.interactable);
+                hammer.onClick.Invoke();
+                var yes = GameObject.Find("DemolishConfirm").transform.Find("Confirm").GetComponent<Button>();
+                yes.onClick.Invoke();
+                yes.onClick.Invoke();
+                Assert.AreEqual(gold + entry.blueprintPriceGold / 2, ledger.Gold, code);
+                Assert.IsFalse(UtilityBlueprintRegistry.IsUnlocked(code));
+                Assert.IsFalse(UtilityBlueprintRegistry.IsBuilt(code));
+                var manager = UtilitiesManager.GetOrCreateForTests();
+                UtilityService Service(string id) => manager.GetServiceByBuildingCode(id) ?? UtilityUbServicesRuntimeBridge.GetService(id);
+                Assert.AreEqual(0, Service(code).Tier);
+                if (code == "UT001" || code == "UT002")
+                {
+                    Assert.Greater(Service("UT003").Tier, 0);
+                    Assert.Greater(Service("UT004").Tier, 0);
+                }
+                UtilityBlueprintInventorySyncBridge.SyncMissingTokens(shop.Data);
+                Assert.IsFalse(UtilityBlueprintHeroBagCountBridge.HasTokenInActiveHero(code), code);
+                gold = ledger.Gold;
+                Assert.IsTrue(shop.TryPurchaseBlueprint(code, out var reason), reason);
+                Assert.AreEqual(gold - entry.blueprintPriceGold, ledger.Gold);
+                Assert.IsTrue(UtilityBlueprintHeroBagCountBridge.HasTokenInActiveHero(code));
+                // Replace the first pair before purchasing water and transit.
+                if (code == "UT001" || code == "UT002")
+                {
+                    Assert.IsTrue(MikChangShopInventoryBridge.TryConsumeBlueprintToken(code));
+                    UtilityBlueprintRegistry.MarkBuilt(code);
+                    Service(code).SetTierForTesting(1);
+                }
+                yield return null;
+                Assert.IsFalse(marker);
+            }
+            PlacedBuildingDemolishBridge.TornDown -= events.Add;
+            CollectionAssert.AreEqual(new[] { "UT001", "UT002", "UT003", "UT004" }, events);
+            Assert.AreEqual(44850, ledger.Gold);
+            Assert.IsTrue(SaveOnClose.MayClose());
+            yield return new ExitPlayMode();
+            yield return new EnterPlayMode();
+            yield return Into("OnPlayOldClicked");
+            Assert.AreEqual(44850, LedgerSystem.Instance.Gold);
+            Assert.IsFalse(UtilityBlueprintRegistry.IsBuilt("UT003"));
+            Assert.IsFalse(UtilityBlueprintRegistry.IsBuilt("UT004"));
+            Assert.IsTrue(UtilityBlueprintHeroBagCountBridge.HasTokenInActiveHero("UT004"));
+            yield return new ExitPlayMode();
+        }
 
         private static void Blank()
         {
