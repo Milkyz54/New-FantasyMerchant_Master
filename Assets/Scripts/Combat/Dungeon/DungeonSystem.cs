@@ -201,6 +201,7 @@ namespace FantasyMerchant.Combat.Dungeon
                 }
 
                 DungeonFloorAscendAuthority.PrepareDungeonEntry(this);
+                UI.TrophyBook.Enter(currentFloor, true);
                 ApplyDungeonSpawnForCurrentFloor();
                 DungeonArenaLayoutBootstrap.EnsureArenaLayout(currentFloor, relocatePlayerToEntrySpawn: true);
                 spawner?.SpawnAll();
@@ -287,6 +288,7 @@ namespace FantasyMerchant.Combat.Dungeon
 
         public void RequestExitFromDungeon()
         {
+            if (SceneManager.GetActiveScene().name == DungeonSceneName) UI.TrophyBook.ExitDungeon(currentFloor);
             LoadReturnFromDungeon();
         }
 
@@ -348,6 +350,7 @@ namespace FantasyMerchant.Combat.Dungeon
             }
 
             bossAnnounced = false;
+            if (SceneManager.GetActiveScene().name == DungeonSceneName) UI.TrophyBook.Enter(currentFloor, false);
 
             List<DungeonFloorConfigRow> floorRows = BuildDungeonFloorRowsForFloor(currentFloor);
             if (floorRows != null && floorRows.Count > 0)
@@ -448,6 +451,11 @@ namespace FantasyMerchant.Combat.Dungeon
                     ? runtimeClearRewardGold
                     : 0
             });
+            if (SceneManager.GetActiveScene().name == DungeonSceneName && fallen != null && fallen.FloorBoss != null)
+            {
+                if (currentFloor == 5) UI.TrophyBook.Did(28);
+                if (currentFloor == 10) UI.TrophyBook.Did(30);
+            }
             DungeonFloorAscendAuthority.CompleteFloorClear(currentFloor);
         }
 
@@ -460,6 +468,7 @@ namespace FantasyMerchant.Combat.Dungeon
 
             Scene activeScene = SceneManager.GetActiveScene();
             bool isDungeonScene = string.Equals(activeScene.name, DungeonSceneName, System.StringComparison.OrdinalIgnoreCase);
+            if (isDungeonScene) UI.TrophyBook.Killed(enemy.FloorBoss != null);
             if (!isDungeonScene && !allowDropsOutsideDungeonForTesting)
             {
                 return;
@@ -986,6 +995,9 @@ namespace FantasyMerchant.Combat.Dungeon
             {
                 return;
             }
+
+            if (enemy.FloorBoss != null && SceneManager.GetActiveScene().name == DungeonSceneName)
+                UI.TrophyBook.BeginBoss(false);
 
             if (skipFloorScalingForCurrentDungeonEntry)
             {

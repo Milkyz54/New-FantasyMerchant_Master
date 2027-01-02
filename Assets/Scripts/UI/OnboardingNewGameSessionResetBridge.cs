@@ -8,6 +8,7 @@ namespace FantasyMerchant.UI
     {
         public static void ApplyForNewGame()
         {
+            TrophyBook.Load(null);
             PhaseUnlockPopup.Hide();
             PhaseUnlockPopupRestoreSuppressBridge.ResetForTests();
             UtilityBlueprintRegistry.ResetForTests();

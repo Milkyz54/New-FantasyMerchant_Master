@@ -39,6 +39,7 @@ namespace FantasyMerchant.UI
 
         public static void ShowBagFull()
         {
+            TrophyBook.Did(74);
             Show(ErrorToastRules.FormatBagFull());
         }
 

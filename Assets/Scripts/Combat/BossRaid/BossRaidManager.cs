@@ -357,6 +357,7 @@ namespace FantasyMerchant.Combat.BossRaid
 
             State = RaidState.Active;
             raidTimeRemaining = RaidActiveDurationSeconds;
+            UI.TrophyBook.BeginBoss(true);
             raidFiveMinuteWarningIssued = false;
             buildingDestroyedThisRaid = false; // V9 R8 §8.3: per-raid flags
             raidClearPaidThisRaid = false;
@@ -441,6 +442,7 @@ namespace FantasyMerchant.Combat.BossRaid
 
         private void OnBossDefeated()
         {
+            UI.TrophyBook.Defended();
             OnRaidCleared();
         }
 

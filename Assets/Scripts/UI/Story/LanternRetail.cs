@@ -78,6 +78,7 @@ namespace FantasyMerchant.UI
                         return true;
                     },sale?price:-pay));
                 if(ok && sale) MerchantExpSaleBridge.OnSaleGoldEarned(price);
+                if(ok && !sale && LedgerSystem.Instance) TrophyBook.Purchase("Farlight Market", pay, LedgerSystem.Instance.Gold);
                 if(ok) SoundHost.Noise(sale?"coins_in":"coins_out",.6f);
                 if(full) { if(page.Find("Info")) page.Find("Info").gameObject.SetActive(false); At(Label(page,"Full","Bag full!",30,InkRed),443,265,785,80); }
                 else Retail(who);

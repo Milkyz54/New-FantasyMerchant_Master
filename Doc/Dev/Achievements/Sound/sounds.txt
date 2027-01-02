@@ -1,0 +1,8 @@
+sound    seconds  peak dB  loudest 1/20 s dB
+earned     2.90    -12.8    -20.6
+special    4.40     -6.5    -17.0
+last       9.40     -8.5    -17.9
+open       0.60    -10.5    -17.5
+group      0.25    -11.7    -19.9
+choose     0.12    -11.7    -22.3
+look       0.42    -12.4    -19.3

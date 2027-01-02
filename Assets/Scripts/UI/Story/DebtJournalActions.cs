@@ -114,6 +114,7 @@ namespace FantasyMerchant.UI
 
         internal void Wagon()
         {
+            if (world && world.AtWagon) TrophyBook.Did(41);
             Clear();
             Art(4);
             At(Label(page, "Goal", book.HasPage(1) ? "The Hollow Coin" : "60 crops, 4 or more kinds, up to 20 each.",

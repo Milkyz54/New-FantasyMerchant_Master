@@ -319,6 +319,7 @@ namespace FantasyMerchant.Farm
             requiredGrowthDays = Mathf.Max(1, chosen.GrowDays);
             elapsedGrowthDays = 0;
             state = PlotState.Seeded;
+            UI.TrophyBook.Plant();
             ResetSeasonalWateringOnPlant();
             ResetFungusOnPlant();
             RefreshVisual();

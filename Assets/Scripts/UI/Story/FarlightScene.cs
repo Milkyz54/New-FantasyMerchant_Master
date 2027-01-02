@@ -187,6 +187,7 @@ namespace FantasyMerchant.UI
 
         private void Land()
         {
+            TrophyBook.Did(43);
             if(!town)
             {
                 if(headingBack || clock.CurrentHour>=23) { headingBack=false; Launch(true); }

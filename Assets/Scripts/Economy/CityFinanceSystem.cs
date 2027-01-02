@@ -211,6 +211,7 @@ namespace FantasyMerchant.Economy
             activeLoan.outstandingDebt = Mathf.Max(0, activeLoan.outstandingDebt - repayment);
             if (activeLoan.outstandingDebt == 0)
             {
+                UI.TrophyBook.Did(7);
                 activeLoan = null;
                 delinquencySystem?.RecordPayment();
             }
@@ -316,6 +317,7 @@ namespace FantasyMerchant.Economy
                     if (activeLoan.outstandingDebt == 0)
                     {
                         activeLoan = null;
+                        UI.TrophyBook.Did(7);
                         // Match manual payoff. An overdue loan must not keep triggering
                         // sabotage once both the loan and unpaid maintenance are settled.
                         if (unpaidMaintenanceDebt == 0) delinquentDays = 0;

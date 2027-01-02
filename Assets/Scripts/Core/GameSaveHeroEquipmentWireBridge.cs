@@ -34,6 +34,7 @@ namespace FantasyMerchant.Core
 
             file.savedByGame = Application.version;
             file.heroCondition = HeroConditionSaveBridge.Capture();
+            file.trophyProgress = UI.TrophyBook.Capture();
             file.heroInventorySaveJson = ReadPrefs(HeroInventorySaveBridge.PlayerPrefsKey);
             file.equipmentUpgradeSaveJson = ReadPrefs(EquipmentUpgradeSaveBridge.PlayerPrefsKey);
             file.equipmentDurabilitySaveJson = ReadPrefs(EquipmentDurabilitySaveBridge.PlayerPrefsKey);
@@ -72,6 +73,7 @@ namespace FantasyMerchant.Core
             PlayerPositionGameSaveWireBridge.ApplyFromSaveFile(file);
             OnboardingGameSaveWireBridge.ApplyFromSaveFile(file);
             HeroConditionSaveBridge.Load(file.heroCondition);
+            UI.TrophyBook.Load(file.trophyProgress);
         }
 
         private static string ReadPrefs(string key)

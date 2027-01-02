@@ -50,7 +50,9 @@ namespace FantasyMerchant.Pawprint
         private static bool Spend(int gold)
         {
             var purse = PearlMarket.Purse;
-            return purse && purse.Gold >= gold && purse.TryRecordExpense("Pawprint Harbor", gold);
+            if (!purse || purse.Gold < gold || !purse.TryRecordExpense("Pawprint Harbor", gold)) return false;
+            UI.TrophyBook.Purchase("Pawprint Shop", gold, purse.Gold);
+            return true;
         }
 
         public static bool Buy(string id)

@@ -238,6 +238,7 @@ namespace FantasyMerchant.NPC
             state.giftGivenToday = true;
 
             AdvanceHearts(state, 2);
+            UI.TrophyBook.Did(34);
             OnRelationshipChanged?.Invoke(state.npcId);
             return true;
         }
@@ -257,6 +258,7 @@ namespace FantasyMerchant.NPC
             state.talkedToday = true;
 
             AdvanceHearts(state, 1);
+            UI.TrophyBook.Talk(state.npcId);
             OnRelationshipChanged?.Invoke(state.npcId);
             return true;
         }

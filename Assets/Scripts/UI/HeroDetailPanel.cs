@@ -76,6 +76,7 @@ namespace FantasyMerchant.UI
             }
 
             Instance = this;
+            TrophyRuntime.Install(this);
             DontDestroyOnLoad(gameObject);
             rootCanvas = PixelUi.Overlay(transform, "HeroDetailCanvas", OverlayCanvasSortingOrder);
             rootCanvas.gameObject.SetActive(false);
@@ -246,6 +247,7 @@ namespace FantasyMerchant.UI
             page = PixelUi.Node(rootCanvas.transform, "Page");
             page.anchorMin = page.anchorMax = page.pivot = new Vector2(.5f, .5f);
             page.sizeDelta = new Vector2(Wide, High) * dot;
+            TrophyTabs.Hang(page, dot, false);
 
             RectTransform opening = At(PixelUi.Node(page, "Opening"), Arch.x, Arch.y, Arch.width, Arch.height);
             opening.gameObject.AddComponent<RectMask2D>();
@@ -267,6 +269,7 @@ namespace FantasyMerchant.UI
 
             Image hall = Picture(page, "Hall", "hall", 0f, 0f);
             PixelUiDrag.Hang(hall, fits: true);                                                                 // nothing under the page is pressed through it, and it is pulled aside by it
+            TrophyTabs.Press(page, dot, false, () => GetComponent<TrophyRuntime>().Show(rootCanvas));
             Text title = Words(page, "Title", 228f, 21f, 280f, 28f, 20f, PixelUi.Cream, TextAnchor.MiddleCenter);
             title.text = Title;
             count = Words(page, "Count", 548f, 42f, 140f, 14f, 10f, Gilt, TextAnchor.MiddleRight);
