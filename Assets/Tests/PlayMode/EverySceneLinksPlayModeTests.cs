@@ -237,6 +237,31 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return Look("PawprintHarbor", was);
         }
 
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator RepeatedTravel_MemoryAfterWarmup()
+        {
+            yield return Begin();
+            string[] route = { "LakeZone", "Main", "ForestZone", "CityIndoor" };
+            long baseline = 0, managed = 0;
+            for (int lap = 1; lap <= 12; lap++)
+            {
+                foreach (string scene in route) yield return Go(scene, Vector2.zero);
+                yield return Resources.UnloadUnusedAssets();
+                yield return null;
+                long heap = GC.GetTotalMemory(true);
+                long bytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong();
+                Debug.Log($"TRAVEL_MEMORY lap={lap} allocated={bytes} managed={heap}");
+                Assert.Greater(bytes, 0);
+                if (lap == 3) { baseline = bytes; managed = heap; }
+                // Editor noise allowance, measured in the same scene after three warm-up laps.
+                if (lap > 3)
+                {
+                    Assert.Less(bytes - baseline, 32L * 1024 * 1024, "allocated growth at lap " + lap);
+                    Assert.Less(heap - managed, 8L * 1024 * 1024, "managed growth at lap " + lap);
+                }
+            }
+        }
+
         [UnityTest, Timeout(600000)]
         public IEnumerator ComingAndGoingManyTimes_LosesAndDoublesNothing()
         {
