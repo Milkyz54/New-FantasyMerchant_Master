@@ -190,7 +190,7 @@ namespace FantasyMerchant.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator EveryWindowOfTheHouse_CanBePulled_AlsoOnesThatLetTheMouseThrough()
+        public IEnumerator EveryWindowOfTheHouse_CanBePulled_AlsoOnesThatLetTheMouseThrough([Values(false, true)] bool inspectLanguages)
         {
             void Do(object on, string method) => on.GetType().GetMethod(method, Any, null, Type.EmptyTypes, null).Invoke(on, null);
             T One<T>() where T : Object => Object.FindFirstObjectByType<T>(FindObjectsInactive.Include);
@@ -205,7 +205,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 ("hero swap", () => One<HeroActiveSwapPanel>().OpenPanel(), () => One<HeroActiveSwapPanel>().ClosePanel()),
                 ("recipe book", RecipeBook.Open, RecipeBook.Close),
                 ("shortcut keys", KeysWindow.Open, KeysWindow.Close),
-                ("ledger", OpenLedger, () => Object.Destroy(One<EconomyDashboard>().transform.GetComponentInChildren<PixelUiDrag>().gameObject)),
+                ("ledger", OpenLedger, () => Do(One<EconomyDashboard>(), "CloseDashboard")),
                 ("pause menu", PauseMenuSetup.Open, () => Do(One<PauseMenuSetup>(), "HandleResumePressed")),
             };
             foreach ((string name, Action open, Action close) in windows)
@@ -215,6 +215,13 @@ namespace FantasyMerchant.Tests.PlayMode
                 yield return Frames(25);
                 PixelUiDrag window = Object.FindObjectsByType<PixelUiDrag>(FindObjectsSortMode.None).FirstOrDefault(w => IsOpen(w) && !before.Contains(w));
                 Assert.IsNotNull(window, name + ": it cannot be pulled.");
+                if (inspectLanguages)
+                {
+                    yield return CheckWindowLanguages(window, name, before);
+                    close();
+                    yield return Frames(5);
+                    continue;
+                }
                 Window(window);
                 Rect r = Seen(window);
                 PointerEventData hand = null;
@@ -235,6 +242,67 @@ namespace FantasyMerchant.Tests.PlayMode
                 Assert.IsFalse(IsOpen(window), name + ": it did not close.");
                 Assert.IsFalse(window && CountsAsSeen(window), name + ": the game still takes it for an open window, and whatever waits until none is open waits for ever.");
             }
+        }
+
+        private static IEnumerator CheckWindowLanguages(PixelUiDrag window, string name, HashSet<PixelUiDrag> before)
+        {
+            int original = GameLanguage.Now;
+            var problems = new List<string>();
+            try
+            {
+                for (int i = 0; i < GameLanguage.All.Length; i++)
+                {
+                    GameLanguage.Speak(i);
+                    if (name == "shortcut keys" && !KeysWindow.IsOpen) KeysWindow.Open();
+                    yield return Frames(6);
+                    Canvas.ForceUpdateCanvases();
+                    // Some translated windows rebuild their content when the language changes.
+                    if (!IsOpen(window))
+                        window = Object.FindObjectsByType<PixelUiDrag>(FindObjectsSortMode.None).SingleOrDefault(w => IsOpen(w) && !before.Contains(w));
+                    Assert.IsNotNull(window, name + " disappeared in " + GameLanguage.Code);
+                    Rect frame = Seen(window);
+                    int visible = 0;
+                    foreach (var label in window.GetComponentsInChildren<Graphic>())
+                    {
+                        if (!label.isActiveAndEnabled || label.GetType().GetProperty("text")?.GetValue(label) is not string words || string.IsNullOrWhiteSpace(words)) continue;
+                        // Scroll masks intentionally hide the rows beyond the viewport.
+                        Component mask = label.GetComponentInParent<RectMask2D>();
+                        if (!mask) mask = label.GetComponentInParent<Mask>();
+                        if (mask && !On(mask).Overlaps(On(label))) continue;
+                        Bounds bounds;
+                        if (label is Text)
+                        {
+                            using var drawn = new VertexHelper();
+                            typeof(Text).GetMethod("OnPopulateMesh", Any, null, new[] { typeof(VertexHelper) }, null).Invoke(label, new object[] { drawn });
+                            foreach (var effect in label.GetComponents<IMeshModifier>()) effect.ModifyMesh(drawn);
+                            if (drawn.currentVertCount == 0) continue;
+                            var mesh = new Mesh();
+                            drawn.FillMesh(mesh);
+                            bounds = mesh.bounds;
+                            Object.Destroy(mesh);
+                        }
+                        else if (label.GetType().GetProperty("textBounds")?.GetValue(label) is Bounds tmp) bounds = tmp;
+                        else continue;
+                        visible++;
+                        Vector3 lo = label.transform.TransformPoint(bounds.min);
+                        Vector3 hi = label.transform.TransformPoint(bounds.max);
+                        if (mask)
+                        {
+                            lo = Vector3.Max(lo, On(mask).min);
+                            hi = Vector3.Min(hi, On(mask).max);
+                            if (lo.x >= hi.x || lo.y >= hi.y) { visible--; continue; }
+                        }
+                        // Tabs and close buttons can be deliberately outside the book cover.
+                        var button = label.GetComponentInParent<Button>();
+                        Rect room = button && !frame.Contains(On(button).center) ? On(button) : frame;
+                        if (lo.x < room.xMin - 1 || hi.x > room.xMax + 1 || lo.y < room.yMin - 1 || hi.y > room.yMax + 1)
+                            problems.Add($"{name} {GameLanguage.Code} {label.name} extends outside the window");
+                    }
+                    if (visible == 0) problems.Add($"{name} {GameLanguage.Code} has no visible words");
+                }
+            }
+            finally { GameLanguage.Speak(original); }
+            Assert.IsEmpty(problems);
         }
 
         private static bool CountsAsSeen(PixelUiDrag window) => (bool)typeof(FantasyMerchant.Sounds.SoundHost).Assembly.GetType("FantasyMerchant.Sounds.SoundHands").GetMethod("IsSeen", Any).Invoke(null, new object[] { window });
