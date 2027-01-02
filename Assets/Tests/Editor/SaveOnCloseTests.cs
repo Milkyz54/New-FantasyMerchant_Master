@@ -54,6 +54,37 @@ namespace FantasyMerchant.Tests.Editor
         private static void Told(string when) => Debug.Log($"CLOSING {when}: {SceneManager.GetActiveScene().name}, day {Now.day}, {Hour}:00, gold {Now.gold}, benches {Benches}");
 
         [UnityTest, Timeout(600000)]
+        public IEnumerator PhaseTwo_ThreeDistinctHeartUnlocksAdvanceTheCity()
+        {
+            Blank();
+            yield return new EnterPlayMode();
+            yield return Into("OnNewGameClicked");
+            Assert.AreEqual(GamePhase.Phase1, GamePhaseManager.Current);
+            yield return SceneManager.LoadSceneAsync("CityIndoor");
+            yield return Seconds(.6f);
+            var shop = new MikChangShop(Resources.Load<UtilityBlueprintData>("Data/UtilityBlueprintData"));
+            foreach (var code in new[] { "UT001", "UT002" })
+            {
+                Assert.IsTrue(shop.TryPurchaseBlueprint(code, out string why), why);
+                Assert.IsTrue(BuildingSystem.Instance.TryPlaceFromInventory(code), code);
+            }
+            Assert.AreEqual(GamePhase.Phase2, GamePhaseManager.Current);
+            var city = Object.FindFirstObjectByType<CityBuildingSystem>();
+            Assert.Zero(city.UnlockedBuildingCount);
+            Assert.IsFalse(city.Unlock("EC001", BossHeartItemRules.HeartT1));
+            InventorySystem.Instance.AddItem(BossHeartItemRules.HeartT1, 3);
+            for (int i = 1; i <= 3; i++)
+            {
+                string code = "EC00" + i;
+                Assert.IsTrue(city.Unlock(code, BossHeartItemRules.HeartT1), code);
+                Assert.IsTrue(city.Unlock(code, BossHeartItemRules.HeartT1));
+                Assert.AreEqual(i, city.UnlockedBuildingCount);
+                Assert.AreEqual(3 - i, BossHeartItemRules.CountTier(InventorySystem.Instance, BossHeartItemRules.HeartT1));
+                Assert.AreEqual(i == 3 ? GamePhase.Phase3 : GamePhase.Phase2, GamePhaseManager.Current);
+            }
+        }
+
+        [UnityTest, Timeout(600000)]
         public IEnumerator PhaseTwo_BlueprintPricesFromShopToPlacement()
         {
             Blank();
