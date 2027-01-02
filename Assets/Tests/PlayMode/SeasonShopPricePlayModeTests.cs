@@ -77,6 +77,43 @@ namespace FantasyMerchant.Tests.PlayMode
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator Noland_BaitPricesAndOneUsePerCast()
+        {
+            var shop = NpcShopPanel.Instance;
+            var bag = HeroInventorySystem.Instance;
+            string[] ids = { "NolandBaitBasic", "NolandBaitSilver", "NolandBaitGold" };
+            int[] basePrices = { 15, 23, 34 };
+            int[] prices = { 15, 22, 33 }; // HR000 gets 5% off, rounding the discount down.
+            Assert.AreEqual("HR000", Hero);
+            shop.Open(NpcMerchantShopKind.NolandFishingShop);
+            yield return null;
+            yield return null;
+            for (int n = 0; n < ids.Length; n++)
+            {
+                string id = ids[n];
+                Assert.Zero(bag.CountItem(Hero, id));
+                Assert.AreEqual(basePrices[n], ItemDatabase.GetNpcBuyPrice(id));
+                var row = shop.GetComponentsInChildren<Transform>().Single(t => t.name == "Row_" + id);
+                Assert.AreEqual(prices[n].ToString(), row.GetComponentsInChildren<Text>().Single(t => t.name == "Price").text);
+                int gold = LedgerSystem.Instance.Gold;
+                var buy = row.GetComponentsInChildren<Button>().Single(b => b.name == "Buy");
+                Assert.IsTrue(buy.interactable);
+                buy.onClick.Invoke();
+                yield return null;
+                Assert.AreEqual(gold - prices[n], LedgerSystem.Instance.Gold);
+                Assert.AreEqual(1, bag.CountItem(Hero, id));
+            }
+            shop.Close();
+            for (int n = 2; n >= 0; n--)
+            {
+                Assert.IsTrue(Fishing.FishingBaitUseBridge.TryConsumeBaitForCast(out string used, out _));
+                Assert.AreEqual(ids[n], used);
+                Assert.Zero(bag.CountItem(Hero, used));
+            }
+            Assert.IsFalse(Fishing.FishingBaitUseBridge.TryConsumeBaitForCast(out _, out _));
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator TheShopPaysByTheSeason_OutsideAndBehindADoor()
         {
