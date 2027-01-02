@@ -1,0 +1,128 @@
+diff --git a/Assets/Resources/Data/Sounds.csv b/Assets/Resources/Data/Sounds.csv
+index e875fc27..1b25ae20 100644
+--- a/Assets/Resources/Data/Sounds.csv
++++ b/Assets/Resources/Data/Sounds.csv
+@@ -22,6 +22,8 @@ boss,tune,0.62,59.1781,Fight with a boss
+ raid,tune,0.62,50.1493,A boss is in the market
+ wedding,tune,0.80,61.7143,Wedding
+ story,tune,0.60,90.8108,First pages of a new game
++plum_day,tune,0.55,110.0000,Plumhollow by day
++plum_night,tune,0.58,101.8182,Plumhollow by night
+ mist_air,air,0.29,20.0000,Mist drifting over the valley
+ flood_street,air,0.68,16.0000,Water along the market streets
+ wind,air,0.50,24.0000,Wind
+@@ -37,6 +39,10 @@ crickets,air,0.34,15.0000,Crickets at night
+ cave,air,0.60,24.0000,Under the ground
+ fire,air,0.55,14.5000,Fire
+ lantern_fair,piece,0.54,40.0000,Lantern Fair at the night market
++last_song1,piece,0.66,38.8235,The Final Account: paid in full
++last_song2,piece,0.68,48.5714,The Final Account: the town is told
++last_song3,piece,0.66,44.0000,The Final Account: signed again
++last_dawn,piece,0.66,37.1429,The first morning after the account was closed
+ opening,piece,0.85,4.6000,A boss is shown: roar at 1.62 s and title at 2.45 s
+ victory,piece,0.80,9.4737,A boss has fallen
+ joy,piece,0.80,5.6000,The hero dances with a boss's heart
+@@ -183,7 +189,7 @@ applause,noise,0.40,3.2410,Applause
+ thunder,noise,0.72,4.0893,Thunder
+ thunder_far,noise,0.60,4.4974,Thunder far away
+ plum_gong,noise,0.51,2.1734,Small opera gong
+-debt_spoon,noise,1,2.1000,debt_spoon
++debt_spoon,noise,0.42,1.6137,A spoon in a tea cup
+ debt_pot,noise,0.51,1.8063,debt_pot
+ debt_water,noise,0.51,2.2502,debt_water
+ last_pen,noise,0.52,1.1928,last_pen
+diff --git a/Assets/Scripts/Sound/SoundRules.cs b/Assets/Scripts/Sound/SoundRules.cs
+index 1ffd5167..cec9a33f 100644
+--- a/Assets/Scripts/Sound/SoundRules.cs
++++ b/Assets/Scripts/Sound/SoundRules.cs
+@@ -76,7 +76,7 @@ namespace FantasyMerchant.Sounds
+                 "ForestZone" => "forest",
+                 "OpenSea" when now.Part == "fleet" => "fleet",
+                 "LakeZone" or "OpenSea" => "lake",
+-                "Plumhollow" => now.Night ? "market_night" : "market_day",
++                "Plumhollow" => now.Night ? "plum_night" : "plum_day",
+                 "PawprintHarbor" => now.Part == "dream" ? "paw_dream" : "paw_town",
+                 "Barn" => now.Night ? "home_night" : "barn",
+                 "Dungeon" => Floor(now.Floor),
+diff --git a/Assets/Scripts/Sound/SoundTurn.cs b/Assets/Scripts/Sound/SoundTurn.cs
+index 98d24f65..9d2b1a68 100644
+--- a/Assets/Scripts/Sound/SoundTurn.cs
++++ b/Assets/Scripts/Sound/SoundTurn.cs
+@@ -18,13 +18,13 @@ namespace FantasyMerchant.Sounds
+             if (after == "boss") return new SoundTurn(.2f, 0f, .05f);                       // straight out of the last chord of the opening
+             if (after == "wedding") return new SoundTurn(.8f, 0f, .05f);                    // on the scene's own clock
+             if (before == null) return new SoundTurn(0f, .1f, .9f);
+-            if (Hours(before) && Hours(after) && before[0] == after[0]) return new SoundTurn(5f, 3f, 5f); // dusk and dawn are slow
++            if (Hours(before) && Hours(after) && before[0] == after[0] && before[1] == after[1]) return new SoundTurn(5f, 3f, 5f); // dusk and dawn are slow
+             return new SoundTurn(.8f, .45f, 1.1f);
+         }
+ 
+         /// <summary>True for the tunes of a place, which go on where they were when the hero comes back. The others begin anew every time.</summary>
+         public static bool GoesOn(string tune) => tune is not ("boss" or "raid" or "wedding" or "title" or "story");
+ 
+-        private static bool Hours(string tune) => tune is "home_day" or "home_night" or "market_day" or "market_night" or "barn" or "pearl_day" or "pearl_night";
++        private static bool Hours(string tune) => tune is "home_day" or "home_night" or "market_day" or "market_night" or "barn" or "pearl_day" or "pearl_night" or "plum_day" or "plum_night";
+     }
+ }
+diff --git a/Assets/Scripts/UI/Story/DebtCoda.cs b/Assets/Scripts/UI/Story/DebtCoda.cs
+index 0a4b5c2d..0c1227eb 100644
+--- a/Assets/Scripts/UI/Story/DebtCoda.cs
++++ b/Assets/Scripts/UI/Story/DebtCoda.cs
+@@ -30,6 +30,7 @@ namespace FantasyMerchant.UI
+         {
+             int i=(int)Account.Result;
+             wholeEnding=true;
++            Sing("last_song"+i);
+             if(step==LastWords[i].Length)
+             {
+                 if(Account.Face)Portrait(0,ClerkEnd);else ClerkEnd();
+@@ -109,6 +110,7 @@ namespace FantasyMerchant.UI
+         internal void MorningScene()
+         {
+             bool sign=Account.Result==Settlement.Sign;
++            if(!sign) Sing("last_dawn");
+             SceneArt(sign?"lastCurtain":"lastDawn","Valerian",sign?"Describe it badly. I’d like to correct you.":"It’s orange. I thought I’d made that part up.");
+             ContinueEnd(()=>
+             {
+diff --git a/Assets/Scripts/UI/Story/DebtJournalPanel.cs b/Assets/Scripts/UI/Story/DebtJournalPanel.cs
+index 27ce0fc1..70c6713c 100644
+--- a/Assets/Scripts/UI/Story/DebtJournalPanel.cs
++++ b/Assets/Scripts/UI/Story/DebtJournalPanel.cs
+@@ -132,6 +132,7 @@ namespace FantasyMerchant.UI
+             Clear();
+             MarkPage(index);
+             EndMarketSong();
++            EndStorySong();
+             pair.Clear();
+             switch (index)
+             {
+@@ -225,6 +226,7 @@ namespace FantasyMerchant.UI
+         private void OnDisable()
+         {
+             EndMarketSong();
++            EndStorySong();
+             ReleaseSilence();
+             if (!held) return;
+             held = false;
+diff --git a/Assets/Scripts/UI/Story/EmptySeat.cs b/Assets/Scripts/UI/Story/EmptySeat.cs
+index 06cc63a3..ab5a2174 100644
+--- a/Assets/Scripts/UI/Story/EmptySeat.cs
++++ b/Assets/Scripts/UI/Story/EmptySeat.cs
+@@ -149,14 +149,17 @@ namespace FantasyMerchant.UI
+                         ("seatSign","You","I opened earlier than usual and carried the chair out in front of the shop. Then it struck me that I never knew the wheelwright’s name."),
+                         ("seatSign","You","I wrote ‘Sit and rest’ on the back of some wrapping paper. It was my first sign that needed no price."));
+                     SoundHost.Noise("paper",.6f);
++                    Sing("last_dawn");
+                     break;
+                 case Settlement.Town:
+                     Beats(Aftercare,null,
+                         ("seatBench","You","Four people stood waiting. I carried out my only chair. All of them said never mind, they could stand."),
+                         ("seatBench","You","A little later somebody came back with a long bench. We had to lift it in through the window."));
+                     SoundHost.Noise("seat_scrape",.6f);
++                    Sing("last_dawn");
+                     break;
+                 case Settlement.Sign:                                // not a sound here
++                    Sing(null);
+                     Beats(Aftercare,null,
+                         ("seatShade0","You","This morning I tried sitting down quickly. My shadow stayed on its feet for a while."),
+                         ("seatShade2","You","So I moved over and left it half the seat. I know it can sit anywhere. I just wanted to make room."));
