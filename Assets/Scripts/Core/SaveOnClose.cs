@@ -47,6 +47,7 @@ namespace FantasyMerchant.Core
         {
             if (InPlay)
             {
+                if (HeroConditionSaveBridge.Pending && !Nowhere) HeroConditionSaveBridge.Resume();
                 played += Time.unscaledDeltaTime;
                 frames++;
             }

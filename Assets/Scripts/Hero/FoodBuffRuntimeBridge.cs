@@ -211,6 +211,27 @@ namespace FantasyMerchant.Hero
         /// <summary>How strong an effect is now; 0 if there is none.</summary>
         public static int PercentOf(FoodBuffStatKind kind) => GetPercent(kind);
 
+        internal static double RefreshFraction => Active.ContainsKey(FoodBuffStatKind.Refresh) ? drops : 0;
+
+        internal static void RestoreEffects(Core.HeroCondition.Effect[] saved, double fraction)
+        {
+            bool hadEffects = Active.Count > 0;
+            Active.Clear();
+            lastRefresh = Time.time;
+            drops = 0;
+            if (saved != null)
+            {
+                foreach (var effect in saved)
+                {
+                    if (effect == null || !Enum.IsDefined(typeof(FoodBuffStatKind), effect.stat) ||
+                        effect.percent <= 0 || !(effect.secondsLeft > 0f) || float.IsInfinity(effect.secondsLeft)) continue;
+                    Put(effect.stat, effect.percent, effect.secondsLeft, effect.ofAHouse);
+                }
+                if (Active.ContainsKey(FoodBuffStatKind.Refresh) && fraction >= 0 && fraction < 1) drops = fraction;
+            }
+            if (hadEffects || Active.Count > 0) OnBuffsChanged?.Invoke();
+        }
+
         private static double drops;
         private static float lastRefresh;
 

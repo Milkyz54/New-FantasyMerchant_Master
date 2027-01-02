@@ -33,6 +33,7 @@ namespace FantasyMerchant.Core
             CaptureBeforeMainSave();
 
             file.savedByGame = Application.version;
+            file.heroCondition = HeroConditionSaveBridge.Capture();
             file.heroInventorySaveJson = ReadPrefs(HeroInventorySaveBridge.PlayerPrefsKey);
             file.equipmentUpgradeSaveJson = ReadPrefs(EquipmentUpgradeSaveBridge.PlayerPrefsKey);
             file.equipmentDurabilitySaveJson = ReadPrefs(EquipmentDurabilitySaveBridge.PlayerPrefsKey);
@@ -70,6 +71,7 @@ namespace FantasyMerchant.Core
             FarmEquipmentAutoWateringCanSaveMigrateBridge.MigrateRuntimeIfNeeded();
             PlayerPositionGameSaveWireBridge.ApplyFromSaveFile(file);
             OnboardingGameSaveWireBridge.ApplyFromSaveFile(file);
+            HeroConditionSaveBridge.Load(file.heroCondition);
         }
 
         private static string ReadPrefs(string key)

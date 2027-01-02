@@ -6,6 +6,7 @@ using FantasyMerchant.Combat.BossRaid;
 using FantasyMerchant.Core;
 using FantasyMerchant.Economy;
 using FantasyMerchant.Environment;
+using FantasyMerchant.Equipment;
 using FantasyMerchant.Hero;
 using FantasyMerchant.House;
 using FantasyMerchant.Inventory;
@@ -119,6 +120,75 @@ namespace FantasyMerchant.Tests.Editor
         {
             for (float until = Time.unscaledTime + SaveOnClose.LongestWait + 8f; asked == 0 && Time.unscaledTime < until;) yield return null;
             Assert.AreEqual((1, true), (asked, may), "the window does not close after the wait " + where);
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ConditionAfterRestart_UsesLiveLimitsAndRemainingTime()
+        {
+            Blank();
+            yield return new EnterPlayMode();
+            yield return Into("OnNewGameClicked");
+            var stats = PlayerStats.Instance;
+            const string warrior = "HR001";
+            HeroUnlockStateSystem.Instance.UnlockHero(warrior);
+            Assert.IsTrue(HeroUnlockStateSystem.Instance.SetActiveHero(warrior));
+            yield return Seconds(.5f);
+            float plain = stats.MaxHp;
+            Assert.IsTrue(HeroInventorySystem.Instance.TryAddItem(warrior, "RG-WR01", 1));
+            Assert.IsTrue(HeroFiveSlotEquipBridge.TryEquipFromHeroBag("RG-WR01", 0, out string reason), reason);
+            yield return Seconds(.5f);
+            Assert.AreEqual(plain + 15, stats.MaxHp);
+            FoodBuffRuntimeBridge.ApplyFoodBuffs("Whetstone");
+            FoodBuffRuntimeBridge.Give(FoodBuffStatKind.Stamina, 20, 125f);
+            stats.StretchStamina();
+            stats.ApplyRuntimeVitals(43, 32.5f, stats.MaxHp, stats.PlainMaxStamina);
+            Assert.IsTrue(SaveOnClose.MayClose());
+            Assert.IsTrue(SaveSystemSavePayloadParseRules.TryParseStoredSave(out var file));
+            Assert.AreEqual(43, file.heroCondition.hp);
+            Assert.AreEqual(32.5f, file.heroCondition.stamina);
+            yield return new ExitPlayMode();
+
+            yield return new EnterPlayMode();
+            yield return Into("OnPlayOldClicked");
+            stats = PlayerStats.Instance;
+            Assert.AreEqual(43, stats.CurrentHp);
+            Assert.AreEqual(32.5f, stats.CurrentStamina, .01f);
+            Assert.AreEqual(Mathf.Round(stats.PlainMaxStamina * 1.2f), stats.MaxStamina);
+            Assert.AreEqual(6, FoodBuffRuntimeBridge.PercentOf(FoodBuffStatKind.ATK));
+            var active = FoodBuffRuntimeBridge.GetActiveSnapshot();
+            Assert.IsFalse(active.Single(e => e.Stat == FoodBuffStatKind.ATK).OfAHouse);
+            var spa = active.Single(e => e.Stat == FoodBuffStatKind.Stamina);
+            Assert.IsTrue(spa.OfAHouse);
+            Assert.That(spa.ExpiresAt - Time.time, Is.InRange(105f, 125f));
+            Assert.IsTrue(HeroUnlockStateSystem.Instance.SetActiveHero(warrior));
+            yield return Seconds(.5f);
+            float withRing = stats.MaxHp;
+            var ring = new[] { EquipmentFiveSlotKind.RingLeft, EquipmentFiveSlotKind.RingRight }
+                .Single(slot => HeroFiveSlotEquipmentStore.GetEquipped(warrior, slot) == "RG-WR01");
+            Assert.IsTrue(HeroFiveSlotEquipBridge.TryUnequip(ring, out string why), why);
+            yield return Seconds(.5f);
+            Assert.AreEqual(withRing - 15, stats.MaxHp);
+            Assert.AreEqual(43, stats.CurrentHp);
+            stats.RestoreHpPercent(1);
+            stats.RestoreStaminaPercent(1);
+            Assert.IsTrue(SaveOnClose.MayClose());
+            yield return new ExitPlayMode();
+
+            yield return new EnterPlayMode();
+            yield return Into("OnPlayOldClicked");
+            stats = PlayerStats.Instance;
+            Assert.AreEqual(stats.MaxHp, stats.CurrentHp);
+            Assert.AreEqual(stats.MaxStamina, stats.CurrentStamina);
+            foreach (var hand in new[] { EquipmentFiveSlotKind.RingLeft, EquipmentFiveSlotKind.RingRight })
+                Assert.AreNotEqual("RG-WR01", HeroFiveSlotEquipmentStore.GetEquipped(warrior, hand));
+            yield return new ExitPlayMode();
+
+            yield return new EnterPlayMode();
+            yield return Into("OnNewGameClicked");
+            Assert.AreEqual(0, FoodBuffRuntimeBridge.GetActiveSnapshot().Count);
+            Assert.AreEqual(PlayerStats.Instance.MaxHp, PlayerStats.Instance.CurrentHp);
+            Assert.AreEqual(PlayerStats.Instance.MaxStamina, PlayerStats.Instance.CurrentStamina);
+            yield return new ExitPlayMode();
         }
 
         [UnityTest, Timeout(600000)]
@@ -261,6 +331,8 @@ namespace FantasyMerchant.Tests.Editor
 
             // In the own bed: over the summary it is the next morning already.
             var bed = Object.FindFirstObjectByType<SleepPanel>(FindObjectsInactive.Include);
+            var tired = PlayerStats.Instance;
+            tired.ApplyRuntimeVitals(31, 22, tired.MaxHp, tired.PlainMaxStamina);
             bed.Show();
             yield return Seconds(1f);
             bed.transform.Find("SleepButton").GetComponent<Button>().onClick.Invoke();
@@ -272,6 +344,8 @@ namespace FantasyMerchant.Tests.Editor
             yield return new EnterPlayMode();
             yield return Into("OnPlayOldClicked");
             Assert.AreEqual(3, Now.day, "the night in bed is undone");
+            Assert.AreEqual(PlayerStats.Instance.MaxHp, PlayerStats.Instance.CurrentHp);
+            Assert.AreEqual(PlayerStats.Instance.MaxStamina, PlayerStats.Instance.CurrentStamina);
             Assert.AreEqual(6, Hour);
 
             // A curtain that never opens does not hold the window for ever, and nothing is written down behind it.
