@@ -5,30 +5,30 @@
       "id": "niko",
       "stranger": [
         "Welcome. If you need medicine, the shop's open.",
-        "Puri mentioned you. She talks about everyone who comes through.",
+        "Lavender mentioned you. She talks about everyone who comes through.",
         "Don't push yourself too hard out there. I've patched up enough adventurers.",
         "The Ape's been around again. Business has been... interesting."
       ],
       "friend": [
         "You look tired. Did you sleep last night?",
         "I kept some apple tea warm. Take it — you need it more than I do.",
-        "Puri worries about you, you know. Not that she'd ever say it directly.",
+        "Lavender worries about you, you know. Not that she'd ever say it directly.",
         "Some days I wonder if I made the right choice staying in this town."
       ],
       "closeFriend": [
-        "When I was your age, I thought I'd leave too. Then Puri happened.",
+        "When I was your age, I thought I'd leave too. Then Lavender happened.",
         "I don't say this to many people... but I'm glad you're here.",
         "Promise me something. Don't let this town chew you up.",
-        "Puri smiles more when you're around. I notice things like that."
+        "Lavender smiles more when you're around. I notice things like that."
       ],
       "romantic": [
-        "I trust you. With the shop, with this town... with Puri.",
+        "I trust you. With the shop, with this town... with Lavender.",
         "You came back. Good. I had a feeling you would.",
         "If you're planning to stay... the town could use someone like you.",
         "I made extra dinner. Just come sit down. No questions."
       ],
       "married": [
-        "Puri's been humming all morning. I'm pretending not to notice.",
+        "Lavender's been humming all morning. I'm pretending not to notice.",
         "The Ape left a note. It says 'congratulations.' I don't know what to do with that.",
         "You're part of this family now. That means apple tea whether you like it or not."
       ]
@@ -37,7 +37,7 @@
       "id": "puri",
       "stranger": [
         "Oh! You're the new one? Dad mentioned you. Or maybe I just assumed.",
-        "I'm Puri. I help run the pharmacy. It's exactly as exciting as it sounds.",
+        "I'm Lavender. I help run the pharmacy. It's exactly as exciting as it sounds.",
         "Don't die in the dungeon, okay? It makes the paperwork worse.",
         "Heard the Ape's after you again. Classic."
       ],
@@ -269,7 +269,7 @@
         "I grilled extra fish. It seemed like the right thing to do.",
         "You listen when I talk. Most people don't notice I'm talking.",
         "The fish have names. I won't tell you which ones. You'll get attached.",
-        "I made a joke once. Puri laughed for three minutes. I've been chasing that feeling ever since."
+        "I made a joke once. Lavender laughed for three minutes. I've been chasing that feeling ever since."
       ],
       "closeFriend": [
         "I think I'm funny. I just... can't deliver it right.",

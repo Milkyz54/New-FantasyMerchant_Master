@@ -35,7 +35,7 @@
     { "id": "WALL_03", "nameEn": "Sage Green", "category": "wallpaper", "price": 150, "autoLamp": false, "isTv": false, "isWardrobe": false },
     { "id": "WALL_04", "nameEn": "Dusty Rose", "category": "wallpaper", "price": 150, "autoLamp": false, "isTv": false, "isWardrobe": false },
     { "id": "WALL_05", "nameEn": "Warm Yellow", "category": "wallpaper", "price": 150, "autoLamp": false, "isTv": false, "isWardrobe": false },
-    { "id": "WALL_06", "nameEn": "Lavender", "category": "wallpaper", "price": 150, "autoLamp": false, "isTv": false, "isWardrobe": false },
+    { "id": "WALL_06", "nameEn": "Lavender\u200b", "category": "wallpaper", "price": 150, "autoLamp": false, "isTv": false, "isWardrobe": false },
     { "id": "WALL_07", "nameEn": "Charcoal", "category": "wallpaper", "price": 200, "autoLamp": false, "isTv": false, "isWardrobe": false },
     { "id": "WALL_08", "nameEn": "Forest Green", "category": "wallpaper", "price": 200, "autoLamp": false, "isTv": false, "isWardrobe": false },
 

@@ -57,6 +57,52 @@ namespace FantasyMerchant.Tests.PlayMode
         private static Button Named(string canvas, string name) => GameObject.Find(canvas).GetComponentsInChildren<Button>().Single(b => b.name == name);
         private static T Its<T>(Object of, string field) => (T)of.GetType().GetField(field, Any).GetValue(of);
 
+        [UnityTest]
+        public IEnumerator Lavender_KeepsTheOldHeartsAndIsNotTheWallpaper()
+        {
+            yield return Load();
+            var rel = FantasyMerchant.NPC.NPCRelationshipSystem.Instance;
+            Assert.IsTrue(rel.TryGetNPCData("puri", out var npc));
+            Assert.AreEqual("Lavender", npc.nameEn);
+            const string key = "FantasyMerchant.NPCRelationshipSave.v1";
+            string original = PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
+            var bridge = Object.FindFirstObjectByType<FantasyMerchant.NPC.NPCRelationshipSaveBridge>();
+            var panel = Object.FindFirstObjectByType<RelationshipPanel>();
+            Assert.IsTrue(bridge && panel);
+            var toggle = typeof(RelationshipPanel).GetMethod("TogglePanel", Any);
+            var load = bridge.GetType().GetMethod("TryLoad", Any);
+            Assert.IsTrue(rel.TryGetRelationshipState("puri", out var state));
+            string before = JsonUtility.ToJson(state);
+            try
+            {
+                PlayerPrefs.SetString(key, "{\"version\":1,\"states\":[{\"npcId\":\"puri\",\"redHearts\":10,\"pinkHearts\":4,\"married\":true}]}");
+                load.Invoke(bridge, null);
+                Assert.AreEqual(10, rel.GetRedHearts("puri"));
+                Assert.AreEqual(4, rel.GetPinkHearts("puri"));
+                Assert.IsTrue(state.married);
+                toggle.Invoke(panel, null);
+                for (int i = 0; i < GameLanguage.All.Length; i++)
+                {
+                    GameLanguage.Speak(i);
+                    for (int frame = 0; frame < 5; frame++) yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    Assert.AreEqual("Lavender", GameLanguage.Say("Lavender"));
+                    if (i > 0) Assert.AreNotEqual("Lavender", GameLanguage.Say("Lavender\u200b").TrimEnd('\u200b'), GameLanguage.Code);
+                    var content = (RectTransform)typeof(RelationshipPanel).GetField("listContentRt", Any).GetValue(panel);
+                    var label = content.GetComponentsInChildren<Text>().FirstOrDefault(t => t.text == "Lavender");
+                    Assert.IsTrue(label, GameLanguage.Code);
+                    Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width + 1f, GameLanguage.Code);
+                }
+            }
+            finally
+            {
+                typeof(RelationshipPanel).GetMethod("SetPanelVisible", Any).Invoke(panel, new object[] { false });
+                JsonUtility.FromJsonOverwrite(before, state);
+                if (original == null) PlayerPrefs.DeleteKey(key);
+                else PlayerPrefs.SetString(key, original);
+            }
+        }
+
         private IEnumerator Load()
         {
             LogAssert.ignoreFailingMessages = inTheGame = true;

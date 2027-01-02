@@ -5,20 +5,20 @@
       "id": "niko",
       "events": [
         { "milestone": 2,  "lines": ["Niko gives you a small medicine kit 'just in case.' Won't explain why."] },
-        { "milestone": 4,  "lines": ["Niko quietly mentions he used to travel before Puri was born."] },
+        { "milestone": 4,  "lines": ["Niko quietly mentions he used to travel before Lavender was born."] },
         { "milestone": 6,  "lines": ["Niko asks you, very seriously, what your intentions are with this town."] },
-        { "milestone": 8,  "lines": ["Niko gives you an old family recipe. 'Puri likes this one.'"] },
+        { "milestone": 8,  "lines": ["Niko gives you an old family recipe. 'Lavender likes this one.'"] },
         { "milestone": 10, "lines": ["Niko simply nods when you show him the wedding ring. 'I know.'"] }
       ]
     },
     {
       "id": "puri",
       "events": [
-        { "milestone": 2,  "lines": ["Puri trips and blames you. Then laughs. Gives you an apple."] },
-        { "milestone": 4,  "lines": ["Puri admits she applied to study medicine in the city once. Didn't go."] },
-        { "milestone": 6,  "lines": ["Puri finds you after a rough dungeon run and doesn't say anything. Just sits."] },
-        { "milestone": 8,  "lines": ["Puri gives you her old adventure journal. 'You're allowed to read the last page.'"] },
-        { "milestone": 10, "lines": ["Puri sees the ring. 'Oh. OH. Wait— is this— are you SERIOUS right now?!'"] }
+        { "milestone": 2,  "lines": ["Lavender trips and blames you. Then laughs. Gives you an apple."] },
+        { "milestone": 4,  "lines": ["Lavender admits she applied to study medicine in the city once. Didn't go."] },
+        { "milestone": 6,  "lines": ["Lavender finds you after a rough dungeon run and doesn't say anything. Just sits."] },
+        { "milestone": 8,  "lines": ["Lavender gives you her old adventure journal. 'You're allowed to read the last page.'"] },
+        { "milestone": 10, "lines": ["Lavender sees the ring. 'Oh. OH. Wait— is this— are you SERIOUS right now?!'"] }
       ]
     },
     {

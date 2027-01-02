@@ -1,6 +1,6 @@
 # English|zh-Hans|th|ko|ja|es|ru|nl|de
 # ---- names of people and places stay as they are, in Latin letters
-Puri|Puri|Puri|Puri|Puri|Puri|Puri|Puri|Puri
+Lavender|Lavender|Lavender|Lavender|Lavender|Lavender|Lavender|Lavender|Lavender
 Marisa|Marisa|Marisa|Marisa|Marisa|Marisa|Marisa|Marisa|Marisa
 Marin|Marin|Marin|Marin|Marin|Marin|Marin|Marin|Marin
 Namisa|Namisa|Namisa|Namisa|Namisa|Namisa|Namisa|Namisa|Namisa
