@@ -461,10 +461,10 @@ namespace FantasyMerchant.Tests.PlayMode
         // ---- the whole story ---------------------------------------------------------------------------------------------------------------
 
         [UnityTest, Timeout(1200000)]
-        public IEnumerator TheWholeStory_UntilHeSaysHisName()
+        public IEnumerator TheWholeStory_UntilHeSaysHisName([Values(0, 1, 2)] int ending)
         {
             yield return Over(18);
-            for (int step = 0; step < 90 && !Log.finalSeen; step++)
+            for (int step = 0; step < 90 && !Log.finalSeen && Log.ending != PawEnding.Keep; step++)
             {
                 var task = PawStory.Now(Log);
                 int chapter = Log.chapter;
@@ -525,7 +525,7 @@ namespace FantasyMerchant.Tests.PlayMode
                         yield return Use("Register", PawRooms.Register + new Vector2(0f, -.9f));
                         yield return Settle("the Landing Register");
                         break;
-                    case PawTask.TansyTold: case PawTask.Circle: case PawTask.Dream: case PawTask.Choose: case PawTask.Later: yield return TalkTo(PawPeople.Tansy); yield return Settle(task.ToString()); break;
+                    case PawTask.TansyTold: case PawTask.Circle: case PawTask.Dream: case PawTask.Choose: case PawTask.Later: yield return TalkTo(PawPeople.Tansy); yield return Settle(task.ToString(), 0, ending); break;
                     case PawTask.Drawer:
                         if (!Town.Inside)
                         {
@@ -558,6 +558,16 @@ namespace FantasyMerchant.Tests.PlayMode
                     default: Assert.Fail("nobody knows what to do with " + task); break;
                 }
                 Assert.IsTrue(Log.finalSeen || PawStory.Now(Log) != task || Log.chapter != chapter || task is PawTask.Twins or PawTask.Dream, $"{task} in chapter {chapter} does not go on");
+            }
+            if (ending != 1)
+            {
+                Assert.AreEqual(ending == 0 ? PawEnding.Break : PawEnding.Keep, Log.ending);
+                Assert.AreEqual(PawLog.Chapters, Log.chapter);
+                Assert.AreEqual(ending == 0, Log.finalSeen);
+                Assert.AreEqual(ending == 0, Log.nibNamed);
+                Assert.AreEqual(ending == 0, Log.charmGiven);
+                Assert.AreEqual(PawTask.None, PawStory.Now(Log));
+                yield break;
             }
             Assert.IsTrue(Log.finalSeen && Log.nibNamed && Log.charmGiven);
             Assert.AreEqual((PawEnding.Choose, PawLog.Chapters), (Log.ending, Log.chapter));

@@ -305,6 +305,8 @@ namespace FantasyMerchant.Tests.PlayMode
             Assert.False(MineralRoom.Live);
         }
 
+        private Dictionary<string, int> homeBeforeJourney;
+
         [UnityTearDown]
         public IEnumerator Leave()
         {
@@ -319,6 +321,9 @@ namespace FantasyMerchant.Tests.PlayMode
                 WeatherSystem.DebugForceWeatherGlobally(sky);
                 save.ApplySaveFile(original);
             }
+            if (homeBeforeJourney != null && HouseDecorationSystem.Instance)
+                HouseDecorationSystem.Instance.ReplaceVirtualInventoryFromSave(homeBeforeJourney);
+            homeBeforeJourney = null;
             original = null;
             var scene = SceneManager.GetActiveScene();
             if (scene.name is not ("Main" or "LakeZone" or "OpenSea" or "Pearlmere" or "Plumhollow" or "ForestZone")) yield break;
@@ -480,9 +485,10 @@ namespace FantasyMerchant.Tests.PlayMode
         // ---- the story ----------------------------------------------------------------------------------------------------------------------
 
         [UnityTest, Timeout(900000)]
-        public IEnumerator TheWholeStory_FromTheSongAtTheRocks_ToTheNightTheLakeStoodUp()
+        public IEnumerator TheWholeStory_FromTheSongAtTheRocks_ToTheNightTheLakeStoodUp([Values(1, 2)] int ending)
         {
             yield return Begin(WeatherType.Sunny, 17);
+            homeBeforeJourney = HouseDecorationSystem.Instance.CopyVirtualInventory();
             foreach (var (id, count) in PearlRules.BreathPearl) Bag(id, count);
             Bag(PearlRules.Shell, 12);
             Assert.IsTrue(SeaSaveBridge.Now.Board(SeaSaveBridge.Day, 10, fare => true));
@@ -531,7 +537,7 @@ namespace FantasyMerchant.Tests.PlayMode
                 yield return PlayOn(() => Here(PearlCity.Scene) && City && SeaNow.Free, "the city");
                 Assert.AreEqual(shells - PearlRules.Fare, PearlMarket.Count(PearlRules.Shell));
                 Assert.IsTrue(City.GateOpen);
-                yield return Evening(round);
+                yield return Evening(round, ending);
                 if (round == 5) break;
                 Assert.IsTrue(PearlStory.Now(Log).Rest, "evening " + round);
                 if (round == 2) Assert.IsTrue(Log.Missing(PearlDebt.Blue) && Log.Has(PearlClue.SalesBook) && City.Part == "grey");
@@ -542,8 +548,17 @@ namespace FantasyMerchant.Tests.PlayMode
                 pier = Object.FindFirstObjectByType<PearlPier>();
             }
 
-            Assert.AreEqual((1, SeaSaveBridge.Day), (Log.ending, Log.toldDay));
-            Assert.AreEqual(1, HouseDecorationSystem.Instance.CopyVirtualInventory()[PearlMarket.Bell], "the bell is not in the house");
+            Assert.AreEqual((ending, SeaSaveBridge.Day), (Log.ending, Log.toldDay));
+            var home = HouseDecorationSystem.Instance.CopyVirtualInventory();
+            int Given(string id) => (home.TryGetValue(id, out int now) ? now : 0)
+                - (homeBeforeJourney.TryGetValue(id, out int had) ? had : 0);
+            Assert.AreEqual((ending == 1 ? 1 : 0, ending == 2 ? 1 : 0),
+                (Given(PearlMarket.Bell), Given(PearlMarket.Shell)), "exactly one gift for the chosen ending");
+            if (ending == 2)
+            {
+                Assert.AreEqual(Purse, Ledger.Gold);
+                yield break;
+            }
             Assert.IsTrue(SeaSaveBridge.Now.Fish.lastLetter);
             Assert.AreEqual(Purse, Ledger.Gold, "the story costs and brings no gold");
             Assert.IsNull(City.Tale.Now);
